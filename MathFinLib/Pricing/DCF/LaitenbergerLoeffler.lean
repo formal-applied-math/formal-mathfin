@@ -51,20 +51,9 @@ namespace MathFinLib.DCF.LaitenbergerLoeffler
 variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω}
   {F : Filtration ℕ m} {CF V : ℕ → Ω → ℝ} {t : ℕ}
 
-/-- A deterministic next-period price-dividend ratio factors out of the
-conditional expectation of the combined payment and ex-dividend value. -/
-theorem condExp_payoff_of_deterministic_ratio {B : ℝ}
-    (h : V (t + 1) =ᵐ[P] B • CF (t + 1)) :
-    P[CF (t+1) + V (t+1) | F t] =ᵐ[P] (1+B) • P[CF (t+1) | F t] := by
-  have he : CF (t+1) + V (t+1) =ᵐ[P] (1+B) • CF (t+1) := by
-    filter_upwards [h] with w hw
-    change V (t + 1) w = B * CF (t + 1) w at hw
-    change CF (t + 1) w + V (t + 1) w = (1 + B) * CF (t + 1) w
-    rw [hw]
-    ring
-  exact (condExp_congr_ae (m := F t) he).trans (condExp_smul _ _ _)
-
-/-- Proposition 1, (ii) and (iii) imply (i). No limit is taken. -/
+/-- Proposition 1, (ii) and (iii) imply (i). No limit is taken. The conditional expectations are
+Mathlib's, which vanish for a non-integrable payoff, so reading the conclusion as an expected
+return needs the next cash flow and value integrable. -/
 theorem cost_of_growth_ratio {a b d : ℝ}
     (ha : a ≠ 0) (hv : ∀ᵐ w ∂P, V t w ≠ 0)
     (h0 : V t =ᵐ[P] a • CF t) (h1 : V (t + 1) =ᵐ[P] b • CF (t + 1))

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev, Raphael Coelho, Yang Ye
+Authors: Pavel Gusev, Raphael Coelho, Yang Ye, axknxla
 -/
 module
 
@@ -43,6 +43,7 @@ statement about a random variable `X` under a measure `μ` is derived from it th
 ## Main definitions
 
 * `callTransform ρ K`: `∫ (x − K)⁺ dρ(x)`, the call price at strike `K` of the law `ρ`.
+* `overshoot c x y`: the distance by which a move from `x` to `y` ends beyond the level `c`.
 
 ## Main results
 
@@ -63,6 +64,8 @@ statement about a random variable `X` under a measure `μ` is derived from it th
 * `lintegral_rpow_neg_callTransform_mul_tail_lt_top`: `∫_{K₀}^∞ C(u)^{−θ} ρ(u, ∞) du < ∞` for
   `0 ≤ θ < 1`, where `C` is the call transform of a law with a finite mean and full support on the
   right (`C' = −ρ(u, ∞)`, so the integral is that of `−C^{−θ} C'`).
+* `integral_overshoot`: for two dates of a martingale, the mean distance by which the pair crosses a
+  level is a difference of two call prices, so it depends only on the two laws.
 
 ## Tags
 
@@ -444,5 +447,64 @@ theorem tendsto_integral_call_atTop (hX : Integrable X μ) :
   exact tendsto_callTransform_atTop hid
 
 end Variable
+
+/-! ### Crossing a level -/
+
+section Crossing
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsFiniteMeasure Q] {X Y : Ω → ℝ}
+
+/-- The distance by which a move from `x` to `y` ends beyond the level `c`: it is `(y − c)⁺` if the
+move starts below `c`, and `(c − y)⁺` if it starts at `c` or above. It is zero if the move stays on
+its side of the level. -/
+noncomputable def overshoot (c x y : ℝ) : ℝ := if x < c then max (y - c) 0 else max (c - y) 0
+
+theorem overshoot_nonneg (c x y : ℝ) : 0 ≤ overshoot c x y := by
+  unfold overshoot; split_ifs <;> exact le_max_right _ _
+
+theorem measurable_overshoot (c : ℝ) : Measurable fun p : ℝ × ℝ ↦ overshoot c p.1 p.2 :=
+  .ite (measurableSet_lt measurable_fst measurable_const) (by fun_prop) (by fun_prop)
+
+/-- The overshoot is a difference of two call payoffs, minus the gain of one unit that is held if
+the move starts at the level or above. -/
+theorem overshoot_eq_sub (c x y : ℝ) :
+    overshoot c x y = max (y - c) 0 - max (x - c) 0 - if c ≤ x then y - x else 0 := by
+  unfold overshoot
+  rcases lt_or_ge x c with h | h
+  · rw [ite_eq_left h, ite_eq_right h.not_ge, max_eq_right (by linarith : x - c ≤ 0)]
+    ring
+  · rw [ite_eq_right h.not_gt, ite_eq_left h, max_eq_left (by linarith : 0 ≤ x - c)]
+    rcases le_total y c with h' | h'
+    · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; ring
+    · rw [max_eq_right (by linarith), max_eq_left (by linarith)]; ring
+
+/-- The overshoot of two integrable random variables is integrable, for a finite measure. -/
+theorem integrable_overshoot (hX : Integrable X Q) (hY : Integrable Y Q) (c : ℝ) :
+    Integrable (fun ω ↦ overshoot c (X ω) (Y ω)) Q := by
+  have hs : NullMeasurableSet {ω | c ≤ X ω} Q :=
+    nullMeasurableSet_le aemeasurable_const hX.1.aemeasurable
+  simp_rw [overshoot_eq_sub]
+  exact ((integrable_call hY c).sub (integrable_call hX c)).sub ((hY.sub hX).indicator₀ hs)
+
+/-- **Crossing a level.** Let `X` and `Y` be integrable for a finite measure, with
+`E[Y − X; X ≥ c] = 0`, for instance a martingale with two dates. Then the mean overshoot at the
+level `c` is the difference of the prices of the calls with strike `c` on `Y` and on `X`. So it
+depends only on the laws of `X` and of `Y`, not on their joint law. -/
+theorem integral_overshoot (hX : Integrable X Q) (hY : Integrable Y Q) {c : ℝ}
+    (h : ∫ ω in {ω | c ≤ X ω}, (Y ω - X ω) ∂Q = 0) :
+    ∫ ω, overshoot c (X ω) (Y ω) ∂Q = callTransform (Q.map Y) c - callTransform (Q.map X) c := by
+  have hs : NullMeasurableSet {ω | c ≤ X ω} Q :=
+    nullMeasurableSet_le aemeasurable_const hX.1.aemeasurable
+  have h0 : ∫ ω, (if c ≤ X ω then Y ω - X ω else 0) ∂Q = 0 := by
+    rw [← integral_indicator₀ hs] at h
+    exact h
+  have hYX : Integrable (fun ω ↦ if c ≤ X ω then Y ω - X ω else 0) Q := (hY.sub hX).indicator₀ hs
+  have hYX' : Integrable (fun ω ↦ max (Y ω - c) 0 - max (X ω - c) 0) Q :=
+    (integrable_call hY c).sub (integrable_call hX c)
+  simp_rw [overshoot_eq_sub]
+  rw [integral_sub hYX' hYX, h0, sub_zero, integral_sub (integrable_call hY c)
+    (integrable_call hX c), callTransform_map hY.aemeasurable, callTransform_map hX.aemeasurable]
+
+end Crossing
 
 end MathFinLib

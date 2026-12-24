@@ -232,11 +232,7 @@ theorem trim_eq_of_isPricingMeasure_withDensity (hWcont : ∀ ω, Continuous fun
     filter_upwards [hψc] with z hz
     rw [hz]
     exact hσ
-  have hX0 : MemLp (X 0) 2 μ := by
-    refine (memLp_const S_0).ae_eq ?_
-    filter_upwards [hW.eval_zero_ae_eq_zero] with ω h
-    simp [X, h]
-  exact trim_eq_of_martingale_withDensity hW hWmeas hWcont T hX ψ hψ' hψ0 hX0 D hD hQD hXQ
+  exact trim_eq_of_martingale_withDensity hW hWmeas hWcont T hX ψ hψ' hψ0 D hD hQD hXQ
 
 include hW in
 /-- **Every pricing measure with a square-integrable density prices the European call at the

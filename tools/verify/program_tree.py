@@ -268,7 +268,7 @@ def problem_data(records: list[dict], log: list[dict]) -> list[dict]:
         out.append(dict(id=r["id"], title=r["title"], mathematical_status=r["mathematical_status"],
                         lean_status=ls["status"], blueprint=ls.get("blueprint"),
                         needs=ls.get("needs", []), next=catedra.next_chair(r, log)[0],
-                        issue=r.get("issue_number")))
+                        issue=r.get("issue_number"), credit=research_problems.credit_text(r)))
     return out
 
 

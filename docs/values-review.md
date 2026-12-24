@@ -139,6 +139,247 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-23 — corpus 1483, modules 1728 — the integral with jumps, control, optimal portfolios and superhedging
+
+Four independent reviews split the eight lenses over the 50 entries and the new modules of fourteen
+pull requests by axknxla (#926, #929, #930, #932, #933, #934, #936, #937, #938, #939, #940,
+#941, #942, #944), on the merged tree. The findings below were fixed on this branch unless they
+appear under next work. No statement was found to say something false.
+
+- **Mathematical quality.** The integral of a predictable locally bounded process against every
+  semimartingale, jumps included, is the center of the group: its rules, the quadratic covariation,
+  Itô's formula, the bracket and Burkholder's inequality all start from it. The next best is a pair on
+  one-period portfolios. For a strictly concave utility bounded above, an optimal one exists exactly
+  when there is no arbitrage. The marginal utility there is a pricing density if all portfolios nearby
+  have finite expected utility, and a counterexample shows that the condition matters.
+- **Concept clarity.** This is where most findings were. Fifteen entries left out a hypothesis or named
+  a stronger theorem than they prove: the strict concavity in the theorem on cosets, a positive
+  strike, a filtration that contains the null sets, a positive wealth and horizon in Merton's problem, a
+  formula that holds at each time and not at all times at once.
+- **Proof economy.** The Itô formula with predictable coefficients proved again that a time integral is
+  adapted and continuous and that the clock is predictable. It uses `DriftPath.lean` and
+  `WienerIntegralIto.lean` now. The cut-off of an integrand at a stopping time was proved twice and is
+  `PathwiseSquareIntegrable.stopFactor_mul`.
+- **Architecture.** Measurability of the power utility sat with Merton's problem and is with the
+  utility. Two structures were called `IsItoProcess`, one private; that one is `IsItoSystem`.
+- **Mathlib and BrownianMotion.** The dual formula for the relative entropy had its easy half proved
+  twice. The library has several words for an interval that ends at a stopping time, one of them
+  BrownianMotion's. That is next work.
+- **Credit.** Modules that took over older code name both authors on both header lines.
+- **Elegance.** One convex function, `√(1 + x²)`, controls the integral against every local martingale
+  (`isIntegrator_of_isLocalMartingale`). It is the argument to imitate.
+- **Public use.** Merton's theorem and the optional decomposition had no worked application. The first
+  says now what a wrong fraction of stocks costs (`WrongFraction.lean`), the second what the seller of a
+  call at the upper price keeps (`CallUpperPrice.lean`).
+
+### Next work in order
+
+1. Agreement of the integral with jumps with the older integrals, and Itô's formula for continuous
+   semimartingales in that notation. [#951]
+2. One notion of an Itô process, and one word for an interval that ends at a stopping time. [#951]
+3. Contracts and portfolios that are defined twice, and credit payments at default with a random
+   intensity. [#951]
+
+## 2026-12-23 — corpus 1433, modules 1679 — the Zakai equation, robust Snell envelopes and Schrödinger potentials
+
+Three independent reviews split the eight lenses over the 20 entries and the new modules of six pull
+requests by axknxla (#925, #928, #935, #943, #945, #946), among them the Lean proofs for MF-OP-004,
+MF-OP-012 and the aggregation half of MF-OP-010. The findings below were fixed on this branch unless
+they appear under next work. No statement was found to say something false.
+
+- **Credit.** Zhouding Liu's preprints are the first public written accounts of the three answers. The
+  Lean proofs are by axknxla, later and independent. The records, the entries, the map and the modules
+  say so in the same words, and that the proofs in the preprints were not checked here.
+- **First principles.** The moving-frame identity asked for a path of finite variation that follows from
+  the first hypothesis. The hypothesis is gone. The entry on the American price dropped the property
+  that makes the process a Snell envelope at every stopping time. It states it now.
+- **Concept clarity.** About a dozen sentences left out a hypothesis that the theorem has: nonempty families,
+  countably many assets, laws relative to which entropy is finite, schedules of finite variation, the
+  means that a smile must have.
+- **Mathlib and BrownianMotion.** An optional time is a stopping time of the right-continuous filtration
+  (`isOptional_iff_isStoppingTime_rightCont`). The library had both notions and no link.
+- **Proof economy.** The dyadic time after a random time was defined twice, with the same two bounds.
+  One definition is left (`dyadicAfter`), and the older proof of thirty lines is ten.
+- **Architecture.** The map tagged a corollary of the closedness theorem that no proof uses. It tags the
+  theorem that the calibration uses, `exists_change_tendsto_measurable`.
+- **Register.** The lemmas on optional processes are named `isOptionalProcess_*`, apart from those on
+  optional times.
+- **Elegance.** The energy identity for the Zakai equation removes the whole control by a moving frame,
+  so the jump times never enter. It is the argument to imitate.
+
+### Next work in order
+
+1. An explicit solution of the Zakai equation, and one notion of an Itô process. [#948]
+2. A path space that satisfies the rules of a concatenation, and a worked exponential hedge on an
+   infinite space. [#948]
+3. Shorter proofs of the kernel estimates, and one heat kernel. [#948]
+
+## 2026-12-23 — corpus 1413, modules 1636 — Lipschitz equations, ruin bounds, Carr–Madan and tranche correlation
+
+Three independent reviews split the eight lenses over the 16 entries and the new modules of six pull
+requests by two contributors (#916, #921, #922, #924, #927, #931). The findings below were fixed on
+this branch unless they appear under next work. No statement was found to say something false.
+
+- **Credit.** An earlier Lean proof of the uniqueness of the Kyle equilibrium (MF-OP-008), by Ali
+  Shehral, has been public since 3 November 2026. We missed it, because our searches had not covered
+  GitHub. The record, the map, the entry and the module name it now, before the proof in this library
+  by Alfredo Garcia. The searches of MF-OP-006, 007 and 017 were extended in the same way and found no
+  proof that we had missed. Every solved record names the author of the Lean proof, and of the first
+  written account where there is one.
+- **Mathematical quality.** The theory of Lipschitz equations is complete in the usual sense: existence
+  and uniqueness for any start, Yamada–Watanabe, the Markov property, and a price that is a function of
+  the state (`Market.priceAt_ae_eq_value_solutionKernel`). The SDE landmark was the L² fixed point. It is
+  `IsLipschitzCoeff.exists_unique_solvesSDE` now.
+- **Mathlib and BrownianMotion.** The half-line integral in Plackett's identity was a dominated
+  convergence argument by hand. It is `integral_Iic_of_hasDerivAt_of_tendsto'`.
+- **Proof economy.** The bound `φ ≤ 1/√(2π)` was proved twice, and the derivative of the conditional
+  density twice. Each is one lemma. The derivative of a tranche in the correlation repeated the one of
+  the stop-loss. It is the difference of two stop-losses.
+- **Architecture.** The mean of the conditional default probability was proved from the bivariate
+  normal distribution. It is the smoothing of `Φ` over a Gaussian, which sat in a file on dividends and
+  has its own module now (`NormalSmoothing.lean`).
+- **First principles.** A solution on `[0, ∞)` is a solution up to an exit time
+  (`SolvesSDE.isSolutionIn`). The bridge asked for a start on every path and existence gave it almost
+  surely. `IsLipschitzCoeff.exists_solvesSDE_forall_start` closes the gap.
+- **Concept clarity.** `SDEPathwise.lean` named the wrong definition as the textbook solution. A text on
+  tranches said more about the regimes in between than is proved. Two texts called MF-OP-018 open after
+  a preprint had reported an answer.
+- **Elegance and public use.** The equations have worked applications. Carr–Madan, the tranche theorem
+  and the ruin bound in continuous time have none yet.
+
+### Next work in order
+
+1. One theory of stochastic differential equations with a scalar interface, and uniqueness in law for
+   CIR and Heston. [#947]
+2. A wider regime for the tranche theorem, and public examples for Carr–Madan, tranches and ruin. [#947]
+3. A test that compares the text on an open problem with the status in its record. [#947]
+
+## 2026-12-23 — corpus 1397, modules 1616 — the absorbed SABR process and its right tail
+
+Three independent reviews split the eight lenses over the two entries, the 15 new modules and the
+worked application of two pull requests by one contributor (#909, #910). A fourth reader compared the
+statement of MF-OP-015 with its source and found that it asks the authors' question. The findings
+below were fixed on this branch unless they appear under next work.
+
+- **Mathematical quality.** A catalogued conjecture is settled. For absorbed SABR with `ρ < 0`, minus
+  the logarithm of the right tail is `c₋ k² + c_{3/2} k ^ (3 / 2) + O(k ^ (4 / 3))`
+  (`sabr_right_tail`, MF-OP-015). The process it speaks of exists and is pathwise unique
+  (`exists_isAbsorbedSABR`, `IsAbsorbedSABR.ae_eq`), and the definition assumes nothing about
+  integrability or the law. The rate of growth of a moment depends on the ratio of forward to
+  volatility alone, and both bounds come from it.
+- **Mathlib and BrownianMotion.** The σ-algebra of a family of processes as a supremum was proved
+  again. It is `MeasurableSpace.comap_process_pi`.
+- **Proof economy.** Gronwall's inequality for the time measure was proved in the Heston files with a
+  power series, and a special case again for Volterra paths. It is one short lemma in
+  `VolterraPicard`, from the bound on iterated integrals (`gronwall_timeMeasure`). Two hypotheses of
+  the exit form of Dynkin's formula were one hypothesis at two points (`generator_congr`). Seven lemmas
+  that nothing used are gone.
+- **Architecture.** The upper and the lower bound each defined an exponential in time times a power of
+  the radius. It is one function with one rate (`timeMoment`, `hasIto_timeMoment`).
+- **First principles.** `HasIto` computes a generator by algebra from the noise of each factor, so no
+  proof expands a second derivative by hand. The estimate that makes the subsolution work was one
+  long computation. It is a lemma about four rates (`product_drift_nonneg`).
+- **Lean idiom.** The main theorem asked for proofs inside its own statement. They are hypotheses now.
+- **Concept clarity.** The text says why the orders `l ± 1` appear, and which two errors balance at
+  `k ^ (4 / 3)`. The map called the solution weak, a word with another meaning there. A name that said
+  "support" for a set that is not one is `domain`.
+- **Elegance and public use.** The example compares a far digital call with the first term of the
+  expansion alone. That term was called a quote. It is an estimate of the tail, and the example says
+  that its figures are the size of one term and not a bound on the error.
+
+### Next work in order
+
+1. Exit times stated once, the discounted product from `HasIto.mul`, and general lemmas moved to
+   general files. [#912]
+2. Absorbed CEV from the same ordinary equation, the forward as a supermartingale, and a smaller
+   error in the tail. [#912]
+
+## 2026-12-23 — corpus 1395, modules 1601 — robust duality, Kellerer's theorem and the worst value-at-risk
+
+Three independent reviews split the eight lenses over the nine entries, the 18 new modules and the
+three worked applications added since the previous record. They came with four pull requests by two
+contributors (#896, #897, #902, #905). A fourth reader compared the statement of MF-OP-014 with its
+sources and found that it asks the authors' question. The findings below were fixed on this branch
+unless they appear under next work.
+
+- **Mathematical quality.** Two catalogued open problems are settled. A weakly continuous peacock in
+  finite dimension has a martingale that is Markov for its raw filtration
+  (`IsPeacock.exists_isMarkovMartingale`, MF-OP-011, after Liu). The duality `l(L^∞) = E'` in the
+  robust binomial model holds on some extension exactly when all laws are purely atomic
+  (`RobustBinomialModel.hasLInftyDuality_tfae`, MF-OP-014).
+- **Mathlib and BrownianMotion.** The extension of a measure to a completed σ-algebra was built by
+  hand. It is now Mathlib's completion, restricted. The independence of a coin-flip history and the
+  next flip was proved again from the product measure. It now follows from the flip filtration.
+- **Proof economy.** A density with values in `[0, 1]` was constructed in two modules, the law of a
+  mixed one-step prior in three proofs, and the duality for atomic laws in three. Each is one lemma
+  (`exists_withDensity_eq_of_le`, `smul_add_smul_mem_binomialPriors`,
+  `IsExtension.hasLInftyDuality`). Both results on Bernoulli mixtures use one lemma that conditions
+  on the mixing variable (`measureReal_prodMk_mem_eq_integral`).
+- **Architecture.** That spreading a law away from its mean raises it in convex order was proved
+  inside an example. It is a library lemma (`ConvexOrder.map_add_smul_sub_mono`).
+- **First principles.** Strassen's and Kellerer's theorems were stated in one direction. The converses
+  are Jensen's inequality and are now proved (`convexOrder_iff_exists_martingaleKernel`,
+  `isPeacock_of_martingale`).
+- **Lean idiom.** The expected shortfall is the mean of the tail law, a fact with a name
+  (`integral_tailLaw`) and no longer a step inside a proof.
+- **Concept clarity.** The coverage note said that the worst value-at-risk at the level `α` itself has
+  the same supremum. The two-loan example refutes it: at exactly 99% no joint law needs capital, and
+  one unit is needed just above (`valueAtRisk_two_loans_nonpos`). The finite-pool law says that the
+  model with correlation `ρ` is the case `0 ≤ ρ < 1`. The signal example says that its positive answer
+  is on the completion.
+- **Elegance and public use.** The three applications price every basket call of a joint surface with
+  one Markov martingale, find the capital that two loans can need together, and decide when an
+  unmodelled signal breaks the robust duality.
+
+### Next work in order
+
+1. Compositions of a set of laws with a set-valued universally measurable kernel, for any model with
+   multiple priors: convexity, atoms and marginals are proved inside the binomial model. [#539]
+2. Liu's theorem for any ordered time set, and his criterion for càdlàg paths. [#906]
+
+## 2026-12-23 — corpus 1386, modules 1582 — the integral, several drivers, and one theorem for each foundation
+
+Three independent reviews, for the mathematics, the reuse of existing results and the architecture,
+covered the 37 entries, the 40 new modules and the seven worked applications of the second
+foundations round. They read each topic when it was finished and then the whole tree. The findings
+below were fixed on this branch unless they appear under next work.
+
+- **Mathematical quality.** The library has the stochastic integral of a predictable locally bounded
+  process against a continuous semimartingale: existence, uniqueness whatever the decomposition,
+  dominated convergence, and left-point sums (`IsSemimartingaleDecomposition.exists_integral`). It
+  rests on a bracket for every continuous local martingale, the limit of sums of squared increments,
+  with no Doob–Meyer decomposition (`exists_isLocalBracket`).
+- **Mathlib and BrownianMotion.** The new bracket had its own exit times beside `exitTime`, with four
+  lemmas proved again. They are gone. BrownianMotion's bound on simple processes and Mathlib's
+  iterated stopping lemmas replace local ones.
+- **Proof economy.** Linearity of the integral was proved by approximation, twice. A continuous
+  martingale is determined by its terminal value, so it follows from linearity of the `L²` integral
+  (`ae_forall_eq_zero_of_martingale_of_terminal`). Uniqueness of the pricing law with one Brownian
+  motion repeated the proof for several and is now an instance.
+- **Architecture.** Representation and completeness with one driver are the case of one driver of the
+  theorems for several. The covered-parity theorems follow from one forward theorem for any
+  market. The interval form of a local martingale is moved to the half-line by one lemma.
+- **First principles.** The predicates for the integral said nothing when the integrand is not
+  locally bounded: many processes satisfied them. Local boundedness is now part of the definition,
+  and the theorems no longer ask for it. The first put example defined the price as the expectation it
+  was meant to prove. It now starts from the closed formula.
+- **Lean idiom.** A local bracket extends an increasing process, so its path properties are inherited.
+- **Concept clarity.** Three docstrings, the map and the scope of Lévy's theorem still said that no
+  quadratic variation is constructed. The text on stochastic differential equations claimed more than
+  the scalar theorem. The gains in `IntegralGains` are integrals under one pricing law, and the
+  entry says so.
+- **Elegance and public use.** A solution of the pricing equation for a kinked payoff is a martingale
+  up to maturity, and the put example reads a one-year premium between 7.9 and 8 from it. The
+  Riemann-sum theorem asks only for an adapted left-continuous integrand.
+
+### Next work in order
+
+1. Quadratic variation and left-point sums along any partitions, one construction of the `L²`
+   integral, and Itô's formula for semimartingales. [#898]
+2. Separable volatilities in Heath–Jarrow–Morton, and general holdings as integrals against the
+   prices. [#899]
+3. When the supremum over the laws representing a coherent risk measure is attained. [#900]
+
 ## 2026-12-22 — corpus 1347, modules 1541 — one theorem per idea across the tree
 
 Three independent reviews, for the mathematics, the architecture and the sources, covered the 17

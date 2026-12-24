@@ -5,7 +5,7 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.Process.HittingTime
 import MathFinLib.Probability.Martingales.ContinuousExit
@@ -43,9 +43,14 @@ process formula to general `C³` `f`.
   attained, so `hittingAfter X s n ω ≤ i` iff `X_t ω ∈ s` for some `t ∈ [n, i]`.
 * `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
   adapted process (with values in a pseudometric space) is a stopping time, for any filtration.
+* `measurableSet_forall_mem_of_isOpen`: for such a process and an open set `V`, the event
+  `{X_s ∈ V for all s ≤ t}` is known at time `t`.
 * `nullMeasurableSet_hittingAfter_le`: for a measurable process with values in a pseudometric
   space and almost surely continuous paths, and a closed set `s`, the event
   `{hittingAfter X s 0 ≤ i}` is null-measurable.
+* `exists_measurableSet_ae_eq_exists_le_mem`: for an adapted process with almost surely continuous
+  paths and a closed set `s`, the event `{∃ u ≤ t, X_u ∈ s}` agrees almost surely with an event
+  known at time `t`.
 * `exitTime_le_iff`: for a process with continuous paths, `exitTime B N ω ≤ i` iff
   `|B_s ω| ≥ N` for some `s ≤ i`.
 * `isStoppingTime_exitTime_of_measurable`: for a continuous adapted process the exit time is a
@@ -54,6 +59,9 @@ process formula to general `C³` `f`.
 * `isLocalizingSequence_exitTime_of_measurable`: the exit times of a continuous adapted process
   form a localizing sequence.
 * `abs_le_of_le_exitTime`: up to a positive exit time the path stays in `[−N, N]`.
+* `bot_lt_exitTime_succ`, `isLocalizingSequence_exitTime_succ`,
+  `abs_stoppedProcess_exitTime_le`: for a continuous process started at `0`, the exit times from
+  `(−n−1, n+1)` are positive, localise, and the process stopped there is bounded by `n + 1`.
 * `martingale_stoppedProcess_of_ae_eq`: if an adapted right-continuous `B` agrees almost surely
   with a right-continuous martingale `M` on `[0, τ]` when `τ > 0`, then `B` stopped at `τ` (zeroed
   on `{τ = 0}`) is a martingale.
@@ -191,6 +199,20 @@ theorem isStoppingTime_hittingAfter_of_isClosed {β : Type*} [PseudoMetricSpace 
   ext ω
   exact hittingAfter_le_iff_forall_infDist_lt hs hne (hXcont ω) i
 
+/-- That a continuous adapted process stays in an open set up to time `t` is known at time `t`. -/
+theorem measurableSet_forall_mem_of_isOpen {β : Type*} [PseudoMetricSpace β] [MeasurableSpace β]
+    [BorelSpace β] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → β} (hX : ∀ t, Measurable[𝓕 t] (X t))
+    (hXc : ∀ ω, Continuous fun t ↦ X t ω) {V : Set β} (hV : IsOpen V) (t : ℝ≥0) :
+    MeasurableSet[𝓕 t] {ω | ∀ s ≤ t, X s ω ∈ V} := by
+  have hset : {ω | ∀ s ≤ t, X s ω ∈ V} = {ω | hittingAfter X Vᶜ 0 ω ≤ t}ᶜ := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff,
+      hittingAfter_le_iff_of_isClosed hV.isClosed_compl (hXc ω) 0 t]
+    push Not
+    exact ⟨fun h s hs ↦ h s hs.2, fun h s hs ↦ h s ⟨zero_le, hs⟩⟩
+  rw [hset]
+  exact (isStoppingTime_hittingAfter_of_isClosed hX hXc hV.isClosed_compl t).compl
+
 /-- **Almost surely continuous paths: the hitting event is null-measurable.** For a measurable
 process whose paths are continuous almost surely, `{hittingAfter X s 0 ≤ i}` agrees almost
 everywhere with the measurable rational event of `hittingAfter_le_iff_forall_infDist_lt`. This is
@@ -205,6 +227,24 @@ lemma nullMeasurableSet_hittingAfter_le {β : Type*} [PseudoMetricSpace β] [Mea
   rw [Filter.eventuallyEqSet_iff]
   filter_upwards [hXcont] with ω hω
   exact (hittingAfter_le_iff_forall_infDist_lt hs hne hω i).symm
+
+/-- **Touching a closed set by time `t` is known at time `t`, up to a null event.** For an adapted
+process with almost surely continuous paths and a closed set `s`, the event `{∃ u ≤ t, X_u ∈ s}`
+agrees almost surely with an event of `𝓕 t`. For continuous paths it is itself in `𝓕 t`
+(`measurableSet_forall_mem_of_isOpen`, for the complement). -/
+theorem exists_measurableSet_ae_eq_exists_le_mem {β : Type*} [PseudoMetricSpace β]
+    [MeasurableSpace β] [OpensMeasurableSpace β] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → β}
+    (hX : ∀ t, Measurable[𝓕 t] (X t)) (hXc : ∀ᵐ ω ∂μ, Continuous fun t ↦ X t ω) {s : Set β}
+    (hs : IsClosed s) (t : ℝ≥0) :
+    ∃ A, MeasurableSet[𝓕 t] A ∧ {ω | ∃ u ≤ t, X u ω ∈ s} =ᵐ[μ] A := by
+  rcases s.eq_empty_or_nonempty with rfl | hne
+  · exact ⟨∅, @MeasurableSet.empty _ (𝓕 t), by simp⟩
+  have hXt : ∀ u ≤ t, Measurable[𝓕 t] (X u) := fun u hu ↦ (hX u).mono (𝓕.mono hu) le_rfl
+  refine ⟨_, measurableSet_forall_infDist_lt s t hXt, ?_⟩
+  rw [Filter.eventuallyEqSet_iff]
+  filter_upwards [hXc] with ω hω
+  refine Iff.trans ?_ (hittingAfter_le_iff_forall_infDist_lt hs hne hω t)
+  simp only [hittingAfter_le_iff_of_isClosed hs hω, Set.mem_Icc, zero_le, true_and]
 
 /-- **The closed-set `≤` characterization** (continuity ⇒ the `sInf` is attained):
 `exitTime N ω ≤ i ↔ ∃ s ∈ [0,i], N ≤ |B_s ω|`. -/
@@ -292,6 +332,31 @@ lemma abs_le_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s
   · by_contra hN
     exact hpos.not_ge <| (exitTime_le_iff hBcont N 0 ω).mpr ⟨0, ⟨le_rfl, le_rfl⟩, (not_le.mp hN).le⟩
   · exact abs_le_N_of_le_exitTime hBcont hs0 h
+
+/-- A continuous path started at `0` leaves `(−n−1, n+1)` at a positive time. -/
+lemma bot_lt_exitTime_succ (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (hB0 : ∀ ω, B 0 ω = 0) (n : ℕ) (ω : Ω) : ⊥ < exitTime B (n + 1) ω := by
+  refine lt_of_not_ge fun h ↦ ?_
+  obtain ⟨s, hs, hge⟩ := (exitTime_le_iff hBcont (n + 1) 0 ω).1 h
+  rw [le_antisymm hs.2 zero_le, hB0, abs_zero] at hge
+  exact absurd hge (not_le.2 (by positivity))
+
+/-- The exit times from `(−n−1, n+1)` form a localizing sequence. -/
+theorem isLocalizingSequence_exitTime_succ {𝓕 : Filtration ℝ≥0 mΩ}
+    (hBmeas : ∀ t, Measurable[𝓕 t] (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) :
+    IsLocalizingSequence 𝓕 (fun n ↦ exitTime B (n + 1)) μ where
+  isStoppingTime n := isStoppingTime_exitTime_of_measurable hBmeas hBcont (n + 1)
+  tendsto_top := .of_forall fun ω ↦
+    (exitTime_tendsto_top hBcont ω).comp (tendsto_add_atTop_nat 1)
+  mono := .of_forall fun ω _ _ h ↦ exitTime_mono hBcont (Nat.add_le_add_right h 1) ω
+
+/-- A continuous process started at `0`, stopped when it leaves `(−n−1, n+1)`, is bounded by
+`n + 1`. -/
+lemma abs_stoppedProcess_exitTime_le (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+    (hB0 : ∀ ω, B 0 ω = 0) (n : ℕ) (t : ℝ≥0) (ω : Ω) :
+    |stoppedProcess B (exitTime B (n + 1)) t ω| ≤ ((n + 1 : ℕ) : ℝ) :=
+  abs_le_of_le_exitTime hBcont (bot_lt_exitTime_succ hBcont hB0 n ω)
+    ((coe_untopA_min t _).le.trans (min_le_right _ _))
 
 /-- **A process that is a martingale up to a stopping time, stopped there, is a martingale.** If
 the adapted right-continuous `X` is almost surely the right-continuous martingale `M` on the

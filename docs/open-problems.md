@@ -153,7 +153,9 @@ jumps accumulate at time zero.
 Among Borel strategies and Borel pricing rules, with optimality at every value, Kyle's affine
 equilibrium is the only one. The theorem is `MathFinLib.kyleEquilibrium_unique` in
 `MathFinLib/Markets/Microstructure/KyleUniqueness.lean`, after Monteiro and Tourky (ANU Working Paper
-708, 2026). The continuous-time Kyle–Back question needs its own exact hypotheses and is not
+708, 2026); the proof in this library is by Alfredo Garcia. Ali Shehral had an
+[earlier Lean proof](https://github.com/shehral/kyle-uniqueness-lean), public since 3 November 2026.
+The continuous-time Kyle–Back question needs its own exact hypotheses and is not
 catalogued.
 
 ### 10. Microfoundation of the square-root impact law
@@ -172,7 +174,8 @@ Tier 2 propagator-endogeneity residual and to §5.
 ### 11. Equilibrium existence with action-dependent diffusion: [MF-OP-003](research-problems/README.md)
 
 Existence of relaxed equilibria for time-inconsistent control when the control enters the
-diffusion coefficient.
+diffusion coefficient. A preprint of Zhouding Liu (21 December 2026) states an answer; it is not
+checked here.
 
 ### 12. Epstein–Zin consumption–investment in incomplete markets
 **Class A + B · "absent from the literature" (2025–26), with an intrinsic nonuniqueness theorem**
@@ -238,7 +241,7 @@ more useful fact.
 | No-trade region shape, multi-asset proportional costs | An **ellipsoid** around the frictionless target, shape given by a matrix-valued algebraic Riccati equation, even in high dimensions | Exact solutions beyond independent assets; the case *with return predictability* |
 | MOT dual attainment / duality gap | Beiglböck–Nutz–Touzi complete quasi-sure duality on the line; Beiglböck–Lim–Obłój sharpness (`C²` attains, `C^{2−ε}` counterexamples) | Higher dimensions; continuous-time multi-marginal |
 | Stability of MOT | Backhoff-Veraguas–Pammer and Wiesel, in great generality — answered Alfonsi–Corbetta–Jourdain positively | Quantitative stability rates |
-| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary*; the question is the minimal one |
+| Kellerer / mimicking Markov martingales in `d ≥ 2` | Regularized version proven: after Gaussian regularization a strongly Markovian mimicking Itô diffusion exists | Regularization is provably *necessary* for the usual-conditions Markov property. For the raw filtration none is needed: Liu (2026), proved here for weakly continuous families on `[0, 1]` ([MF-OP-011](research-problems/README.md)) |
 | N-player → MFG convergence without uniqueness | Lacker (2018): every closed-loop limit point is a weak MFG equilibrium, uniqueness not required | The **converse** — which weak equilibria arise as limits |
 | Sharp rates for Markovian approximation of rough vol | Strong rates proven (Bayer–Breneis; superpolynomial in `N` under Lipschitz coefficients) | Weak rates; non-Lipschitz coefficients |
 | Characterization of arbitrage-free IV surfaces | Roper (sufficient, close to necessary); Fukasawa (2012); Lucic extended to general continuous IV, linking calendar and strike arbitrage | Folds into the parametric-family problem (§2) |
@@ -248,7 +251,7 @@ more useful fact.
 | Deep hedging / signature methods lack theory | Universal approximation with convergence guarantees; tight dual bounds; convergence proofs for signature methods, primal and dual | Generalization / sample-complexity bounds explaining practice |
 | Uniqueness of clearing vectors | Non-uniqueness under bankruptcy costs + fire sales + cross-holdings is *established*; the equilibrium set need not be connected | Characterization and equilibrium selection |
 | Ross recovery conditions | Borovička–Hansen–Scheinkman: valid only if the martingale component of the pricing kernel is constant | What identifying restrictions restore recovery |
-| Joint SPX/VIX smile calibration (the continuum question is [MF-OP-004](research-problems/README.md) and [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
+| Joint SPX/VIX smile calibration (integrable potentials for a continuum of strikes: [MF-OP-004](research-problems/README.md), answered by Liu (2026) and proved in Lean under a test on the three smiles; the no-arbitrage criterion is [MF-OP-005](research-problems/README.md)) | Guyon (2020) via dispersion-constrained martingale transport; continuous time by martingale interpolation; signature and Gaussian-polynomial models (2025) | A parsimonious low-dimensional continuous-time model |
 | Positivity-constrained term structure | Filipović–Tappe–Teichmann characterized positivity-preserving models via characteristic coefficients | Essentially closed |
 | Minimax rates for risk-measure estimation | Optimal nonparametric ES estimation (2024): optimal properties under minimal assumptions at all finite sample sizes | Essentially closed |
 
@@ -360,14 +363,14 @@ supersedes the text below where the two differ.
 |---|---|
 | D38 | Structure of optimal **multi-marginal** Skorokhod embeddings in `d ≥ 2` |
 | D39 | Quantitative stability *rates* for MOT (qualitative stability is proved — Tier 2) |
-| D40 | Promoted in the raw-filtration form: [MF-OP-011](research-problems/README.md) |
+| D40 | Promoted in the raw-filtration form and solved: [MF-OP-011](research-problems/README.md) |
 
 ### Filtering and partial information
 
 | # | candidate question |
 |---|---|
 | D41 | Pathwise uniqueness for Kushner–Stratonovich / Zakai equations under general observation structures ⚑ |
-| D42 | Promoted as Zakai uniqueness when control jumps accumulate: [MF-OP-012](research-problems/README.md) |
+| D42 | Promoted as Zakai uniqueness when control jumps accumulate, and solved (first public written account: Zhouding Liu, preprint, December 2026; Lean proof: axknxla, later and independent): [MF-OP-012](research-problems/README.md) |
 | D43 | Filtering under model ambiguity: existence of a robust filter for non-dominated prior sets ⚑ |
 
 ### Insurance and actuarial control

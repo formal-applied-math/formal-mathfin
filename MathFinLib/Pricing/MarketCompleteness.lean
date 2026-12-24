@@ -45,8 +45,10 @@ The middle step is the load-bearing one, and it is unavailable here. The wealth 
 martingale representation is an integral against `B`, whereas an EMM `Q` for `S` is a measure
 under which `S` — not `B` — is a martingale; `S` and `B` share only a filtration. Nothing in
 `IsEMM 𝓕 P S T Q` makes `∫₀ᵀ φ dB` a `Q`-fair game, so the uniqueness statement does **not** follow
-from `IsEMM` alone. The missing link is the stochastic integral `∫ φ dS`, whose absence
-`ContinuousMarket` already records as deliberate.
+from `IsEMM` alone. The missing link is a stochastic integral `∫ φ dS` for this strategy class. The
+gain of a locally bounded holding is the same integral against the price under every equivalent law
+(`Market.isIntegralOperator_holdingGain`), but the hedge which the representation theorem returns
+need not be locally bounded.
 
 The traded-gains condition is therefore hypothesised, under its own name: `PricesGainsAtZero Q`
 says every terminal Itô integral is `Q`-integrable with zero `Q`-mean — a fair game for this
@@ -82,8 +84,8 @@ For continuous paths `Pricing/FTAP/Continuous/ExtremePricingLaw` characterizes a
 equivalent local martingale law by `L¹` density of cash and elementary trades in the
 stopped prices. `existsUnique_trim_localMartingaleLaw_iff_boundedReplication` equates
 uniqueness on a chosen σ-algebra with NFLVR and exact bounded replication of its bounded
-claims. The hedge is a limit of elementary gains with uniform two-sided bounds. Identifying
-these gains with general semimartingale integrals is a separate problem.
+claims. The hedge is a limit of elementary gains with uniform two-sided bounds. Whether
+each limit is one integral against the prices (`SemimartingaleIntegral`) is a separate problem.
 
 The Brownian `superReplication_eq_emm_price` follows from representation. Finite-state
 duality is `superhedgingPrice_isLUB` in `Risk/Superhedging`. In the continuous admissible
@@ -114,8 +116,8 @@ local martingale law realizes the supremum.
 * `measure_eq_of_pricesGainsAtZero` — and agrees with `μ` on `𝓕ᴮ_T`.
 * `emm_unique_of_complete` — **uniqueness of gains-neutral measures from completeness**, stated on
   `IsEMM`: two EMMs that both satisfy `PricesGainsAtZero` agree on `𝓕ᴮ_T`. That hypothesis is not
-  derived from `IsEMM` (there is no `∫ φ dS` in the library), so the martingale field of `IsEMM`
-  is not used.
+  derived from `IsEMM` (the library's `∫ φ dS` against a general price takes locally bounded `φ`
+  only), so the martingale field of `IsEMM` is not used.
 * `Market.IsPricingMeasure.of_pricesGainsAtZero` — on the trunk: in a market on `𝓕ᴮ` for which
   `μ` is a pricing measure up to `T`, so is every measure dominated by `μ` that prices the traded
   gains at zero.

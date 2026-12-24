@@ -316,13 +316,13 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.emm_implies_no_arbitrage at horizon 1. The general-Ω multi-period DMW (measurable selection) is out of scope. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriod.lean. Scope: one trading period, one scalar L⁰ return Y, arbitrary probability space (Ω, P). The theorem is a corollary of OnePeriodVector.ftap_one_period_vector at F = ℝ (OnePeriod.noArbitrage_iff_vector identifies the scalar and vector no-arbitrage conditions; the scalar IsEMM is the vector IsEMM): backward direction by a bounded strictly-positive density reduction (P̃ = P.withDensity of (1+‖Y‖)⁻¹/κ) making Y integrable, then the softplus-potential minimiser's logistic weight as the EMM density; forward via MathFinLib.emm_implies_no_arbitrage at horizon 1. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
       }
     },
     {
       "id": "mf-ftap-one-period-vector",
       "name": "d-Asset One-Period FTAP (Esscher EMM, finite-dimensional market)",
-      "description": "On an arbitrary probability space, for a ℝᵈ-valued discounted excess return Y, no arbitrage ⟺ there is an equivalent martingale measure Q ~ P with Y integrable and E_Q[Y] = 0 ∈ ℝᵈ — with no non-redundancy hypothesis. The backward direction is an explicit logistic-tilt construction (the softplus analogue of the Esscher measure, not the Esscher measure itself): minimise the smooth convex potential θ ↦ E[log(1 + exp⟪θ,Y⟫)]. The potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and coercive on its orthogonal complement Nᗮ, so a minimiser on Nᗮ is automatically global (redundant directions absorbed); its first-order condition E[Y·σ⟪θ₀,Y⟫] = 0 (σ logistic) yields a strictly-positive bounded density.",
+      "description": "On an arbitrary probability space, for a ℝᵈ-valued discounted excess return Y, no arbitrage ⟺ there is an equivalent martingale measure Q ~ P with Y integrable and E_Q[Y] = 0 ∈ ℝᵈ — with no non-redundancy hypothesis. The backward direction is an explicit logistic-tilt construction (the softplus analogue of the Esscher measure, not the Esscher measure itself): minimise the smooth convex potential θ ↦ E[log(1 + exp⟪θ,Y⟫)], which is to maximise the expected utility -log(1 + e^(-x)). The potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and grows at least linearly on its orthogonal complement Nᗮ, so a minimiser on Nᗮ is automatically global (redundant directions absorbed); its first-order condition E[Y·σ⟪θ₀,Y⟫] = 0 (σ logistic) yields a strictly-positive bounded density.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **d-asset one-period FTAP** (Föllmer–Schied §1.2, full). For a measurable\n    `ℝᵈ`-valued discounted excess return `Y` on an arbitrary probability space and\n    constant portfolios `θ ∈ ℝᵈ`, no arbitrage holds iff there is an equivalent martingale\n    measure `Q ~ P` with `Y` integrable and `E_Q[Y] = 0` — with **no non-redundancy\n    hypothesis** (redundant assets are absorbed by minimising the potential over the gains\n    kernel's orthogonal complement). Backward: an explicit logistic-tilt EMM (the softplus\n    analogue of the Esscher measure) from minimising `θ ↦ E[log(1+exp⟪θ,Y⟫)]`. Re-exports\n    `MathFinLib.OnePeriodVector.ftap_one_period_vector` at `F = EuclideanSpace ℝ (Fin d)`. -/\ntheorem ftap_one_period_vector_market {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : Measurable Y) :\n    MathFinLib.OnePeriodVector.NoArbitrage P Y ↔ ∃ Q, MathFinLib.OnePeriodVector.IsCentringMeasure P Y Q :=\n  MathFinLib.OnePeriodVector.ftap_one_period_vector P Y hY"
@@ -338,7 +338,65 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Honest derivation of the biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriodVector.lean, the FULL unrestricted one-period d-asset FTAP — no non-redundancy hypothesis. The MathFinLib theorem is stated for a discounted excess return valued in any finite-dimensional real inner-product space F (the ℝᵈ market is F = EuclideanSpace ℝ (Fin d)). Scope: one trading period, finite-dimensional market, trivial ℱ₀ (constant θ), arbitrary probability space. Backward direction (NA ⟹ EMM): minimise the smooth convex softplus potential θ ↦ ∫ log(1+exp⟪θ,Y⟫); it is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and, under no arbitrage, coercive on Nᗮ (via the unit-sphere minimum of g(θ)=∫⟪θ,Y⟫⁺ together with N ⊓ Nᗮ = ⊥), so a minimiser on Nᗮ exists and — because the potential is N-translation-invariant — is global over all of F; its first-order condition (differentiation under the integral) is ∫ Y·σ⟪θ₀,Y⟫ = 0, so z = σ⟪θ₀,Y⟫ ∈ (0,1) is a strictly-positive bounded fair density and Q = P.withDensity(z/∫z) is the EMM; integrability is dropped by a bounded-density reduction P̃ = P.withDensity((1+‖Y‖)⁻¹/κ). Redundant assets are thereby absorbed (no quotient by the gains kernel or measurable selection needed). No Hahn–Banach, no L⁰-cone closedness, no measurable selection. Only the general-Ω multi-period DMW remains out of scope. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Honest derivation of the biconditional NoArbitrage ⟺ ∃ EMM re-exported from MathFinLib/Pricing/FTAP/FTAPOnePeriodVector.lean, the FULL unrestricted one-period d-asset FTAP — no non-redundancy hypothesis. The MathFinLib theorem is stated for a discounted excess return valued in any finite-dimensional real inner-product space F (the ℝᵈ market is F = EuclideanSpace ℝ (Fin d)). Scope: one trading period, finite-dimensional market, trivial ℱ₀ (constant θ), arbitrary probability space. Backward direction (NA ⟹ EMM): the softplus potential θ ↦ ∫ log(1+exp⟪θ,Y⟫) is the expected loss of an investor with the utility -log(1+e^(-x)), so its minimiser is an optimal portfolio of MathFinLib/Pricing/FTAP/OnePeriodUtility.lean: the potential is constant along the gains kernel N = {θ : ⟪θ,Y⟫ = 0 a.e.} and, under no arbitrage, grows at least linearly on Nᗮ, because the expected downside E[⟪θ,Y⟫⁻] does. The first-order condition at the minimiser is ∫ Y·σ⟪θ₀,Y⟫ = 0, so z = σ⟪θ₀,Y⟫ ∈ (0,1) is a strictly positive bounded density and Q = P.withDensity(z/∫z) is the EMM; integrability of Y is dropped by a bounded-density reduction P̃ = P.withDensity((1+‖Y‖)⁻¹/κ). Redundant assets are thereby absorbed (no quotient by the gains kernel or measurable selection needed). No Hahn–Banach, no L⁰-cone closedness, no measurable selection. The general-Ω multi-period theorem is the entry mf-dmw-several-assets. No axioms beyond Mathlib defaults."
+      }
+    },
+    {
+      "id": "mf-one-period-optimal-portfolio-iff-no-arbitrage",
+      "name": "An Optimal Portfolio Exists iff There Is No Arbitrage (One Period, Utility Bounded Above on the Line)",
+      "description": "For d assets with a discounted excess return Y on any probability space, not assumed integrable, and a strictly concave, monotone utility u on the real line that is bounded above: from any capital w, a portfolio θ maximising E[u(w + ⟪θ,Y⟫)] exists if and only if there is no arbitrage, and exactly one exists if and only if moreover no portfolio but 0 has almost surely zero gain.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.OnePeriodUtility\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **An optimal portfolio exists if and only if there is no arbitrage** (Spreij's notes,\n    Theorem 6.5, utility on the whole line). For `d` assets with a.e. measurable discounted\n    excess return `Y` on any probability space, a strictly concave, monotone utility `u` bounded\n    above and any capital `w`: an optimal portfolio exists iff there is no arbitrage, and\n    exactly one exists iff moreover no portfolio but `0` has almost surely zero gain. Re-exports\n    `MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage` and\n    `MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff`. -/\ntheorem one_period_optimal_portfolio_iff_no_arbitrage {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : AEMeasurable Y P) {u : ℝ → ℝ} (hu : StrictConcaveOn ℝ Set.univ u) (hmono : Monotone u)\n    (hbdd : BddAbove (Set.range u)) (w : ℝ) :\n    ((∃ θ, MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ) ↔\n        MathFinLib.OnePeriodVector.NoArbitrage P Y) ∧\n      ((∃! θ, MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ) ↔\n        MathFinLib.OnePeriodVector.NoArbitrage P Y ∧\n          MathFinLib.OnePeriodVector.gainsKernel P Y = ⊥) :=\n  ⟨MathFinLib.OnePeriodVector.exists_isOptimalPortfolio_iff_noArbitrage hY hu.concaveOn\n      (StrictConcaveOn.strictMono_of_monotone hu hmono) hbdd w,\n    MathFinLib.OnePeriodVector.existsUnique_isOptimalPortfolio_iff hY hu hmono hbdd w⟩\n"
+      },
+      "metadata": {
+        "reference": "P. J. C. Spreij, Portfolio Theory (lecture notes, University of Amsterdam, version of 6 June 2021), Theorem 6.5 under Assumption 6.2(i); after H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1",
+        "citations": [
+          {
+            "key": "Spreij2021",
+            "locator": "Theorem 6.5"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both equivalences, for a utility on the whole real line that is bounded above. Portfolios are compared among those with finite expected utility; the others have expected utility -∞ (isOptimalPortfolio_iff_lintegral states the optimality over all portfolios). Theorem 6.5 also covers a utility on a half-line [a,∞) with admissible portfolios; that case is not formalised. Existence holds for every concave, strictly increasing u bounded above. For a strictly concave u bounded above, the optimal portfolios with redundant assets are a coset of the portfolios with almost surely zero gain (IsOptimalPortfolio.iff_sub_mem_gainsKernel). Proof: without arbitrage the expected downside E[⟪θ,Y⟫⁻] is bounded below by a positive multiple of ‖θ‖ on the orthogonal complement of the redundant portfolios, and so, up to a constant, is the expected loss below the upper bound of u; the expected loss is lower semicontinuous by Fatou's lemma, so it attains its minimum. Conversely an arbitrage added to an optimal portfolio raises its expected utility. The notes follow Föllmer and Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/OnePeriodUtility.lean. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-one-period-marginal-utility-emm",
+      "name": "Marginal Utility at the Optimal Wealth Is a Pricing Density (One Period)",
+      "description": "For d assets with a discounted excess return Y on any probability space, a concave, strictly increasing and differentiable utility u on the real line, and a portfolio θ such that every portfolio near θ has finite expected utility: θ maximises E[u(w + ⟪θ,Y⟫)] if and only if u'(w + ⟪θ,Y⟫) / E[u'(w + ⟪θ,Y⟫)] is the density of an equivalent measure under which Y is integrable with mean zero.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.OnePeriodUtility\nimport Mathlib.Analysis.InnerProductSpace.PiL2\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory\n\n/-- **Marginal utility at the optimal wealth is a pricing density** (Spreij's notes, Theorem 6.6\n    and Proposition 6.7, utility on the whole line). For `d` assets with a.e. measurable\n    discounted excess return `Y` on any probability space, a concave, strictly increasing and\n    differentiable utility `u`, and a portfolio `θ` near which every portfolio has finite\n    expected utility: `θ` is optimal iff `u'(w + ⟪θ, Y⟫)`, normalised, is the density of an\n    equivalent martingale measure. Re-exports\n    `MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure`. -/\ntheorem one_period_marginal_utility_emm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (P : Measure Ω) [IsProbabilityMeasure P] {d : ℕ} (Y : Ω → EuclideanSpace ℝ (Fin d))\n    (hY : AEMeasurable Y P) {u : ℝ → ℝ} (hu : ConcaveOn ℝ Set.univ u) (hmono : StrictMono u)\n    (hd : Differentiable ℝ u) (w : ℝ) (θ : EuclideanSpace ℝ (Fin d))\n    (hfin : ∀ᶠ θ' in nhds θ, Integrable (fun ω ↦ u (w + inner ℝ θ' (Y ω))) P) :\n    MathFinLib.OnePeriodVector.IsOptimalPortfolio P Y u w θ ↔\n      MathFinLib.OnePeriodVector.IsCentringMeasure P Y (P.withDensity fun ω ↦ ENNReal.ofReal\n        (deriv u (w + inner ℝ θ (Y ω)) / ∫ x, deriv u (w + inner ℝ θ (Y x)) ∂P)) :=\n  MathFinLib.OnePeriodVector.isOptimalPortfolio_iff_isCentringMeasure hY hu hmono hd hfin\n"
+      },
+      "metadata": {
+        "reference": "P. J. C. Spreij, Portfolio Theory (lecture notes, University of Amsterdam, version of 6 June 2021), Theorem 6.6 and Proposition 6.7; after H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1",
+        "citations": [
+          {
+            "key": "Spreij2021",
+            "locator": "Theorem 6.6; Proposition 6.7"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§3.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the equivalence as written, for a utility on the whole real line; u need not be bounded above. The notes assume that every portfolio has finite expected utility; here only those near θ do. The hypothesis cannot be replaced by integrability of u'(w + ⟪θ,Y⟫)Y: MathFinLib.Examples.HeavyTailedClaims.square_claim has the exponential utility and one asset without arbitrage where θ = 0 is optimal, the marginal utility is integrable against Y, and it does not price Y. Without the hypothesis optimality is equivalent to the variational inequality isOptimalPortfolio_iff_integral_deriv_mul_inner_nonpos. Proof: at an optimal θ the difference quotients of the expected utility towards θ' are at most zero, and their integrands are bounded below by an integrable one, so Fatou's lemma gives the integrability of the limit and its sign; a direction and its opposite give zero. The converse is the tangent-line inequality for a concave function. The notes follow Föllmer and Schied, Stochastic Finance: An Introduction in Discrete Time, §3.1. The book itself was not opened, so its hypotheses are not compared here. Lives in MathFinLib/Pricing/FTAP/OnePeriodUtility.lean; isOptimalPortfolio_iff_isEMM is the same statement for prices at two dates and MathFinLib.IsEMM. No axioms beyond Mathlib defaults.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -591,6 +649,36 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.covered_eq_uncovered_interest_parity (MathFinLib/Models/Forwards/FxForwardParity.lean), composing covered_interest_parity (from forward_price_from_no_arbitrage) with uncovered_interest_parity (from expected_terminal_eq_forward, MathFinLib/Models/BlackScholes/Forward.lean, the Gaussian MGF, at drift r_d − r_f, the hypothesis of bs_dividends_call_formula at q = r_f). SCOPE: the finite-state market and the lognormal model are separate hypotheses sharing spot and rates; that one model realizes both is not constructed. The uncovered-parity half is risk-neutral (pricing-measure) only: uncovered parity under the physical measure is an economic hypothesis and is not formalized. K plays no part in the conclusion; it is carried because BSCallHyp requires K > 0. The uncovered-parity half is the same expected_terminal_eq_forward as mf-forward-price (benchmarks/black_scholes.json), at drift r_d − r_f instead of a generic r."
+      }
+    },
+    {
+      "id": "mf-fx-forward-market",
+      "name": "The FX Forward and the Drift in a Market",
+      "domain": "mathematical_finance",
+      "description": "In a market where the deflator and the deflated spot are integrable, the forward on an exchange rate is worth zero exactly at F = X0 P_f / P_d. Here P_d is the price of the domestic zero-coupon bond, assumed nonzero, and X0 P_f is the price of the claim that delivers one unit of foreign currency. If the numeraire is the domestic money-market account at the constant rate r_d, the spot is lognormal under the law Q used for pricing and that claim is priced at X0 e^{-r_f t}, then the lognormal drift is r_d - r_f and the expected spot is the forward rate. Lognormality is assumed and no stochastic differential equation is stated.",
+      "code": {
+        "lean": "import MathFinLib.Models.Forwards.FxForwardMarket\n\nopen MathFinLib MeasureTheory\nopen scoped NNReal\n\ntheorem fx_forward_market_parity_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    (M : MathFinLib.Market Unit Ω) (Q : Measure Ω) (T : ℝ≥0) {X₀ P_d P_f F : ℝ}\n    (hD : Integrable (M.deflator T) Q)\n    (hX : Integrable (fun ω ↦ M.deflator T ω * M.asset () T ω) Q)\n    (h_dom : M.price Q (Contracts.zeroCouponBond T) = P_d) (hPd : P_d ≠ 0)\n    (h_for : M.price Q (.pay T (.obs () T)) = X₀ * P_f) :\n    M.price Q (.pay T (.sub (.obs () T) (.const F))) = 0 ↔ F = X₀ * P_f / P_d := by\n  subst h_dom\n  exact h_for ▸ MathFinLib.Market.price_forward_eq_zero_iff hD hX hPd F\n\ntheorem fx_forward_market_drift_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {M : MathFinLib.Market Unit Ω} {t : ℝ≥0}\n    {X₀ r_d r_f μ σ : ℝ} {Z : Ω → ℝ} (hN : M.IsMoneyMarket r_d)\n    (h : LognormalHyp Q X₀ μ σ t Z)\n    (hX : ∀ᵐ ω ∂Q, M.asset () t ω = bsTerminal X₀ μ σ t (Z ω))\n    (h_for : M.price Q (.pay t (.obs () t)) = X₀ * Real.exp (-(r_f * t))) :\n    μ = r_d - r_f ∧ ∫ ω, M.asset () t ω ∂Q = fxForward X₀ r_d r_f t :=\n  ⟨MathFinLib.market_fx_drift_eq_rate_differential hN h hX h_for,\n    MathFinLib.market_fx_expected_terminal_eq_fxForward hN h hX h_for⟩\n"
+      },
+      "metadata": {
+        "chapter": 14,
+        "reference": "Covered interest parity in bond-ratio form and the derived drift (Bagaria, Notes on Fixed Income Derivative Pricing, ch. 17 Calculation 17.1, eqs. (17.1)-(17.3); Hull, Options, Futures, and Other Derivatives, ch. 5 eq. 5.9; Bossens-Rayee-Skantzos-Deelstra, Vanna-Volga methods applied to FX derivatives, arXiv:0904.1074, sec. 5.1 eqs. (35)-(36))",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 17, Calculation 17.1"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 5, eq. 5.9"
+          },
+          {
+            "key": "BossensRayeeSkantzosDeelstra2010",
+            "locator": "sec. 5.1, eqs. (35)-(36)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The bond-ratio parity is Market.price_forward_eq_zero_iff, stated for any market, with the two bond prices left general; market_covered_interest_parity is its case of deterministic rates. The drift comes from the lognormal mean (expected_terminal_eq_forward) and the injectivity of the exponential. The drift is the parameter of the lognormal law of the spot at one date."
       }
     },
     {
@@ -856,6 +944,63 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Market.price_eq_of_map_observation_eq in MathFinLib/Pricing/Market.lean, from Contract.value_eq_of_map_observation_eq in MathFinLib/Pricing/Value.lean: a fixed-dated contract's deflated present value is a measurable function (Contract.pvOf, measurable by Contract.measurable_pathPV) of its observation (the assets at c.obsList and the deflator at c.dates; Contract.pathPV_congr), so the price is the integral of that function against the observation's law (integral_map). Contracts that pay at a hitting time are excluded: their payment date is not among finitely many fixed dates. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-weak-solution-price-invariance",
+      "name": "The Price in a Diffusion Model Does Not Depend on the Space or on the Driver",
+      "description": "Two markets on two sample spaces, with measures Q and Q'. On each space a state solves the equation dX = b(t, X) dt + σ(t, X) dB, for a filtration and a finite Brownian family with continuous paths of its own, under Q and under Q', with paths in a Borel set 𝒞 almost surely, and the two starts have the same law. The assets and the numéraire of the two markets are, almost surely at each date, the same measurable functions of the path of the state. If the coefficients are jointly measurable, and along every continuous path b is integrable and σ is square integrable in time on bounded intervals, and the equation has uniqueness in law among the solutions with paths in 𝒞, then every contract with fixed payment dates (no payment at a hitting time) has the same Market.price in both. That Q and Q' are pricing measures is not assumed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.DiffusionMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem weak_solution_price_invariance {ι κ J Ω Ω' : Type*} [mΩ : MeasurableSpace Ω]\n    [mΩ' : MeasurableSpace Ω'] [Finite ι] [Fintype J] {Q : Measure Ω} {Q' : Measure Ω'}\n    [IsProbabilityMeasure Q] [IsProbabilityMeasure Q'] {b : ℝ≥0 → (ι → ℝ) → ι → ℝ}\n    {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {𝒞 : Set C(ℝ≥0, ι → ℝ)} (hu : SDEUniqueInLawOn b σ 𝒞)\n    (hbσ : IsPathIntegrableCoeff b σ) (h𝒞 : MeasurableSet 𝒞)\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ Q}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X)\n    (hX𝒞 : ∀ᵐ ω ∂Q, X ω ∈ 𝒞) {ℱ' : Filtration ℝ≥0 mΩ'} {B' : J → ℝ≥0 → Ω' → ℝ}\n    {hB' : IsBrownianFamily B' ℱ' Q'} (hBc' : ∀ j ω, Continuous fun t ↦ B' j t ω)\n    {X' : Ω' → C(ℝ≥0, ι → ℝ)} (hX' : SolvesSDE hB' b σ X') (hX'𝒞 : ∀ᵐ ω ∂Q', X' ω ∈ 𝒞)\n    (h0 : Q.map (fun ω ↦ X ω 0) = Q'.map fun ω ↦ X' ω 0)\n    {S : κ → ℝ≥0 → C(ℝ≥0, ι → ℝ) → ℝ} {N : ℝ≥0 → C(ℝ≥0, ι → ℝ) → ℝ}\n    (hSm : ∀ i t, Measurable (S i t)) (hNm : ∀ t, Measurable (N t))\n    (M : Market κ Ω) (M' : Market κ Ω')\n    (hS : ∀ i t, M.asset i t =ᵐ[Q] fun ω ↦ S i t (X ω))\n    (hN : ∀ t, M.numeraire t =ᵐ[Q] fun ω ↦ N t (X ω))\n    (hS' : ∀ i t, M'.asset i t =ᵐ[Q'] fun ω ↦ S i t (X' ω))\n    (hN' : ∀ t, M'.numeraire t =ᵐ[Q'] fun ω ↦ N t (X' ω)) (c : Contract κ) (hc : c.FixedDated) :\n    M.price Q c = M'.price Q' c :=\n  Market.price_eq_of_sdeUniqueInLawOn hu hbσ h𝒞 hBc hX hX𝒞 hBc' hX' hX'𝒞 h0 hSm hNm hS hN hS'\n    hN' hc\n"
+      },
+      "metadata": {
+        "reference": "Bilokon, The Contract Is Not the Model (2026), for the law invariance of the price; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.4, for uniqueness in law",
+        "citations": [
+          {
+            "key": "Bilokon2026"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Definition 5.3.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Market.price_eq_of_sdeUniqueInLawOn (MathFinLib/Pricing/DiffusionMarket.lean). The two states have one law on path space (SDEUniqueInLawOn.map_eq), and what a fixed-dated contract reads is a measurable function of the path, so mf-market-price-law-invariance applies. LIMITS: uniqueness in law is a hypothesis; for Lipschitz coefficients it is sc-sde-lipschitz-unique-law. The price is a price in the financial sense only when Q and Q' are pricing measures and the deflated cash flows are integrable, and neither is assumed or proved. Contracts paid at a hitting time are excluded. MathFinLibExamples/Applications/TwoEngines.lean applies it to a stock whose driver is correlated with a volatility factor in one of two implementations. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-markov-state-price",
+      "name": "The Price of a Claim Is a Function of the State",
+      "description": "Under a probability measure Q the state X, with finitely many coordinates, solves dX = b(t, X) dt + σ(t, X) dB on the filtration of the market, for a finite Brownian family with continuous paths; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. The numéraire is the bank account exp(∫₀ᵗ ρ(u, X_u) du), with ρ jointly measurable and integrable in time along almost every path. A contract pays at fixed dates t ≥ s and reads only prices of the form a_i(t, X_t) with a_i measurable and t ≥ s. If its deflated cash flows are integrable, its Market.priceAt at s is almost surely v(X_s), where v(x) is the value of the contract for the solution that is at x at s, discounted at the rate ρ along its own path. That Q is a pricing measure is not assumed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.MarkovMarket\n\nopen MeasureTheory Set MathFinLib MathFinLib.Contracts\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem markov_state_price {ι κ J Ω : Type*} [Fintype ι] [Fintype J] [mΩ : MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] (M : Market κ Ω) {b : ℝ≥0 → (ι → ℝ) → ι → ℝ}\n    {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B M.𝓕 Q} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X) {s : ℝ≥0} {ρ : ℝ≥0 → (ι → ℝ) → ℝ}\n    (hρ : Measurable (Function.uncurry ρ))\n    (hρi : ∀ᵐ ω ∂Q, ∀ t, IntegrableOn (fun u ↦ ρ u (X ω u)) (Ioc 0 t) timeMeasure)\n    (hN : ∀ t, M.numeraire t =ᵐ[Q] fun ω ↦ Real.exp (∫ u in Ioc 0 t, ρ u (X ω u) ∂timeMeasure))\n    {a : κ → ℝ≥0 → (ι → ℝ) → ℝ} (ha : ∀ i t, Measurable (a i t)) {c : Contract κ}\n    (hcf : c.FixedDated)\n    (hS : ∀ p ∈ c.obsList, s ≤ p.2 ∧ M.asset p.1 p.2 =ᵐ[Q] fun ω ↦ a p.1 p.2 (X ω p.2))\n    (hcs : ∀ t ∈ c.dates, s ≤ t)\n    (hi : Integrable (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)) Q) :\n    M.priceAt Q s c =ᵐ[Q] fun ω ↦ c.value (solutionKernel (hc.shift s) (X ω s))\n      (fun t w ↦ Real.exp (-∫ u in Ioc 0 (t - s), ρ (s + u) (w u) ∂timeMeasure))\n      fun i t w ↦ a i t (w (t - s)) :=\n  Market.priceAt_ae_eq_value_of_bankAccount hc hBc hX hρ hρi hN ha hcf hS hcs hi\n"
+      },
+      "metadata": {
+        "reference": "Brigo and Mercurio, Interest Rate Models, Section 3.2, for short-rate models; Øksendal, Stochastic Differential Equations, Theorem 7.1.2, for the Markov property",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "Section 3.2"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 7.1.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of Market.priceAt_ae_eq_value_of_bankAccount (MathFinLib/Pricing/MarkovMarket.lean), the case of a bank account of Market.priceAt_ae_eq_value_solutionKernel, where the assets and the discount factors are any functions of the path after s. The cash flows deflated to time zero are the deflator at s times a function of the path after s, and the Markov property of sc-sde-lipschitz-markov is applied to the path with the deflator held fixed. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous, so CIR and Heston are not covered; contracts with a payment or an observation before s, and payments at a hitting time, are excluded; integrability of the deflated cash flows is a hypothesis. The price is a price in the financial sense only if Q is a pricing measure, which is neither assumed nor proved. No equation for v is given. Market.bondPrice_ae_eq_integral_solutionKernel is the zero-coupon bond, and MathFinLibExamples/Applications/ShadowRateBond.lean applies it to Black's shadow-rate model. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -1916,6 +2061,343 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The bond's deflated martingale property is a hypothesis; no term-structure model is constructed."
+      }
+    },
+    {
+      "id": "mf-vector-market-completeness",
+      "name": "Completeness of a Market Driven by Several Brownian Motions",
+      "description": "For as many assets as independent Brownian drivers, with prices S0 plus Itô integrals of a predictable square-integrable loading matrix that is invertible almost everywhere, every square-integrable claim known at T on the joint natural filtration is its mean plus the gains of predictable holdings whose exposures to the drivers are square integrable; the constant and the holdings are unique.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.VectorMarketCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_market_completeness [DecidableEq J]\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)\n    (Λ : J → J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n    (hΛ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (Matrix.of fun i j ↦ Λ i j z).det ≠ 0)\n    (H : Lp ℝ 2 μ) (hH : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑H) μ) :\n    ∃ (Δ : J → ℝ≥0 × Ω → ℝ)\n      (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas))),\n      (∀ i, Measurable[(jointNatFiltration hBmeas).predictable] (Δ i)) ∧\n      (∀ j, φ j =ᵐ[trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)]\n        fun z ↦ ∑ i, Δ i z * Λ i j z) ∧\n      (⇑H) =ᵐ[μ] (fun ω ↦ (∫ x, H x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω) ∧\n      ∀ (d : ℝ) (Δ' : J → ℝ≥0 × Ω → ℝ)\n        (φ' : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas))),\n        (∀ j, φ' j =ᵐ[trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)]\n          fun z ↦ ∑ i, Δ' i z * Λ i j z) →\n        (⇑H) =ᵐ[μ] (fun ω ↦ d + (∑ j, itoIntegralCLMT (h.filtered j) T (φ' j)) ω) →\n        d = (∫ x, H x ∂μ) ∧\n          ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)), ∀ i, Δ' i z = Δ i z :=\n  exists_replicating_holdings_ae_unique h T Λ rfl hBcont hΛ H hH\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Methods of Mathematical Finance, Theorem 1.6.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1998",
+            "locator": "Theorem 1.6.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The reference law is the pricing law: prices carry no drift and the numeraire is the unit of account. Square loading matrix. The gains are written as the Itô integrals of the exposures (holdings times loadings) against the drivers. The physical drift, the change of measure and the converse (completeness forces invertibility) are not proved."
+      }
+    },
+    {
+      "id": "mf-vector-martingale-law-unique",
+      "name": "One Martingale Law for Prices Spanning Several Brownian Motions",
+      "description": "On the joint natural filtration of finitely many independent Brownian motions with continuous paths, take any family of martingales whose increments up to T are sums of Itô integrals of square-integrable kernels. If no nonzero vector of square-integrable predictable integrands is orthogonal to the kernels of every martingale, then any probability absolutely continuous with respect to the reference law under which all the martingales, stopped at T, remain martingales agrees with the reference law on the information at T.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.VectorMarketCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_martingale_law_unique\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ) (T : ℝ≥0)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω)\n    {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ}\n    (hX : ∀ i, Martingale (X i) (jointNatFiltration hBmeas) μ)\n    (ψ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n    (hψ : ∀ i, (fun ω ↦ X i T ω - X i 0 ω)\n      =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ i j)))\n    (horth : ∀ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (∀ i, (fun z ↦ ∑ j, φ j z * ψ i j z)\n        =ᵐ[trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)] 0) → φ = 0)\n    {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ μ)\n    (hmart : ∀ i, Martingale (fun t ↦ X i (min t T)) (jointNatFiltration hBmeas) Q) :\n    Q.trim ((jointNatFiltration hBmeas).le T) = μ.trim ((jointNatFiltration hBmeas).le T) :=\n  MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero h T rfl hBcont hX ψ hψ\n    horth hQ hmart\n"
+      },
+      "metadata": {
+        "reference": "Jacod and Yor, Étude des solutions extrémales et représentation intégrale des solutions pour certains problèmes de martingales; Karatzas and Shreve, Methods of Mathematical Finance",
+        "citations": [
+          {
+            "key": "JacodYor1977"
+          },
+          {
+            "key": "KaratzasShreve1998"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Any number of martingales, finitely many drivers. The kernels are square integrable, and uniqueness is on the information at T only. The converse, that a nonzero orthogonal integrand gives a second law, is not proved here."
+      }
+    },
+    {
+      "id": "mf-vector-market-pricing-law",
+      "name": "Uniqueness of the Pricing Law in a Market with Several Brownian Motions",
+      "description": "For as many assets as independent Brownian drivers with continuous paths, an almost everywhere invertible loading matrix and the joint natural filtration of the drivers as the information, there is exactly one law on the information at T that extends to a pricing measure of the market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.VectorMarketCompleteness\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {hBmeas : ∀ j t, Measurable (B j t)}\n\ntheorem verify_vector_market_pricing_law [DecidableEq J]\n    (h : IsBrownianFamily B (jointNatFiltration hBmeas) μ)\n    (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)\n    (Λ : J → J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))\n    (S0 : J → ℝ)\n    (hΛ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),\n      (Matrix.of fun i j ↦ Λ i j z).det ≠ 0) :\n    ∃! ν, ∃ Q : Measure Ω, (vectorMarket h T Λ S0).IsPricingMeasure T Q ∧\n      Q.trim ((jointNatFiltration hBmeas).le T) = ν :=\n  existsUnique_trim_pricingLaw h T Λ S0 rfl hBcont hΛ\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Methods of Mathematical Finance, §1.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1998",
+            "locator": "§1.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Uniqueness on the information at T for the driftless square case; the existence of a pricing measure is that of the reference law. No physical drift."
+      }
+    },
+    {
+      "id": "mf-missing-driver-hedge-bound",
+      "name": "An Untraded Brownian Driver Cannot Be Hedged",
+      "description": "In a Brownian family, the L² distance from the integral of a kernel against one driver to any constant plus integrals against other drivers is at least the L² norm of the kernel.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)\nopen MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : J → ℝ≥0 → Ω → ℝ} [Fintype J]\n\nvariable {ℱ : Filtration ℝ≥0 mΩ}\n\nomit [Fintype J] in\ntheorem verify_missing_driver_bound (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0)\n    {k : J} {S : Finset J} (hk : k ∉ S) (a : ℝ) (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))\n    (χ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    ‖ψ‖ ≤ ‖itoIntegralCLMT (h.filtered k) T ψ\n      - (Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLMT (h.filtered j) T (χ j))‖ :=\n  h.norm_le_norm_itoIntegral_sub T hk a ψ χ\n"
+      },
+      "metadata": {
+        "reference": "Föllmer and Schied, Stochastic Finance, chapter 10",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "Chapter 10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "A lower bound on the hedging error in L² under the law μ for integrands against the listed drivers only."
+      }
+    },
+    {
+      "id": "mf-integral-gains-no-arbitrage",
+      "name": "A Local Pricing Law Excludes Arbitrage by Stochastic-Integral Gains",
+      "description": "Let Q be a local pricing law of a market up to T whose deflated prices have continuous paths, on a filtration complete for Q. Predictable locally bounded holdings have gains, the stochastic integrals against the deflated prices stopped at T. For finitely many assets, if the total gain is bounded below at all times and nonnegative at a date t, it vanishes at t almost surely.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}\n  [IsProbabilityMeasure Q] [M.𝓕.IsComplete Q]\n\ntheorem verify_no_arbitrage_integralGains (hQ : Q ∈ M.localPricingLaws T) {H : ι → ℝ≥0 × Ω → ℝ}\n    (hc : ∀ i ω, Continuous fun t ↦ M.deflated i (min t T) ω)\n    (hHm : ∀ i, StronglyMeasurable[M.𝓕.predictable] (H i))\n    (hH : ∀ i, IsLocallyBounded M.𝓕 Q (H i)) :\n    ∃ (A N : ι → ℝ≥0 → Ω → ℝ) (hI : ∀ i, IsIntegrandFor M.𝓕 Q (M.priceGain T i) (A i) (H i)),\n      (∀ i, IsLocalMartingaleIntegral (hI i) (N i)) ∧\n      ∀ (s : Finset ι) (C : ℝ), (∀ᵐ ω ∂Q, ∀ t, -C ≤ ∑ i ∈ s, N i t ω) →\n        ∀ t, (∀ᵐ ω ∂Q, 0 ≤ ∑ i ∈ s, N i t ω) → ∀ᵐ ω ∂Q, ∑ i ∈ s, N i t ω = 0 := by\n  obtain ⟨A, N, hI, hN⟩ := MathFinLib.Market.exists_integralGains hQ hc hHm hH\n  exact ⟨A, N, hI, hN, fun s _ hb t hpos ↦\n    MathFinLib.Market.no_arbitrage_integralGains s hI hN hb t hpos⟩\n"
+      },
+      "metadata": {
+        "reference": "F. Delbaen and W. Schachermayer, A general version of the fundamental theorem of asset pricing, Math. Ann. 300 (1994)",
+        "citations": [
+          {
+            "key": "DelbaenSchachermayer1994",
+            "locator": "§2 and §4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The direction from a local pricing law to no arbitrage, for continuous prices and locally bounded holdings. That such a law exists when there is no arbitrage is not part of the statement. The gains are integrals taken under Q; that every local pricing law gives the same gains, on a filtration complete for the law of the market, is in entry mf-jump-price-gains."
+      }
+    },
+    {
+      "id": "mf-robust-binomial-duality",
+      "name": "The Duality l(L^∞) = E' in the Robust Multi-Period Binomial Model",
+      "description": "In the robust binomial model of Blanchard and Carassus the stock moves in step t+1 by a factor Y_{t+1} that equals u with probability p and d with probability 1-p, where u, d and p are known only to lie in intervals that depend on the history. The laws up to time T are the compositions of universally measurable kernels of one-step priors, and the outcomes of each step form a standard Borel space. Let E be the space of signed measures dominated by one of these laws. For every horizon T: every bounded linear functional on E is μ ↦ ∫ h dμ for a bounded measurable h, on some extension of the Borel σ-algebra, if and only if this holds on the completion for the laws, if and only if for each move y that the box allows at a reachable history the level set {Y_{t+1} = y} is countable. On the Borel σ-algebra itself it holds if and only if in addition the box leaves one up move and one down move at every reachable history. The question is that of Cuchiero, Klein, Köstenberger and Schmidt (catalogued as MF-OP-014), who take the factor maps bijective. For bijective factor maps the answer is yes on the completion, and no on the Borel σ-algebra unless the box is degenerate. Blanchard and Carassus allow factor maps that are not injective; then the answer is no on every extension as soon as an allowed move has an uncountable level set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.RobustDuality\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem robust_binomial_duality {X : ℕ → Type*} [∀ t, MeasurableSpace (X t)]\n    [∀ t, StandardBorelSpace (X t)] (M : RobustBinomialModel X) (T : ℕ) :\n    List.TFAE [∃ (m' : MeasurableSpace (History X T)) (𝒬' : Set (Measure[m'] (History X T))),\n        IsExtension (M.laws T) 𝒬' ∧ HasLInftyDuality 𝒬',\n      HasLInftyDuality (completedFamily (M.laws T)),\n      ∀ t < T, ∀ ω ∈ M.reachable t, ∀ y ∈ M.moves t ω, (M.factor t ⁻¹' {y}).Countable] ∧\n    (HasLInftyDuality (M.laws T) ↔\n      (∀ t < T, ∀ ω ∈ M.reachable t, M.uLo t ω = M.uHi t ω ∧ M.dLo t ω = M.dHi t ω) ∧\n      ∀ t < T, ∀ ω ∈ M.reachable t, ∀ y ∈ M.moves t ω, (M.factor t ⁻¹' {y}).Countable) := by\n  have h := RobustBinomialModel.hasLInftyDuality_tfae M T\n  refine ⟨?_, RobustBinomialModel.hasLInftyDuality_laws_iff M T⟩\n  tfae_have 1 ↔ 2 := h.out 1 2\n  tfae_have 2 ↔ 3 := h.out 2 4\n  tfae_finish\n"
+      },
+      "metadata": {
+        "reference": "Cuchiero, Klein, Köstenberger and Schmidt, Quantitative Halmos-Savage theorems and robust large financial markets (arXiv:2504.06686v3, 2026), Remark 4.8, for the question; Blanchard and Carassus, No-arbitrage with multiple-priors in discrete time (2020), Section 4.1, for the model",
+        "citations": [
+          {
+            "key": "CuchieroKleinKostenbergerSchmidt2026",
+            "locator": "Remark 4.8"
+          },
+          {
+            "key": "BlanchardCarassus2020",
+            "locator": "Section 4.1"
+          },
+          {
+            "key": "KleinKostenberger2026",
+            "locator": "Section 5.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The outcome spaces are arbitrary standard Borel spaces and may change with time; the conditions on the box are those of Blanchard and Carassus, Assumption 4.2. The charged points are the histories in which every factor is allowed (reached with kernels built from a Jankov-von Neumann section of the factor map), they form a Borel set that carries every law, and the abstract theorem mf-nondominated-linfty-duality applies; countable levels are equivalent to all laws being purely atomic. For bijective factor maps, the duality on the completion and its failure on the Borel σ-algebra are the maintainer's argument on issue #550; in the terms of Klein and Köstenberger the first is their Theorem 4 for the localization by point masses (Example 30), which the Lean proof does not use. A functional on E is bounded for the total variation norm. L^∞ is represented by functions that are bounded everywhere, without a quotient. Not covered: that l is isometric with weak-* dense range, and the σ-convex hull of the priors. The Hahn extension of Klein and Köstenberger is not defined; hasLInftyDuality_iff_of_measurableSet_subset decides the duality on any extension in which every set of reachable histories is measurable. Lives in MathFinLib/Models/Binomial/RobustDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-nondominated-linfty-duality",
+      "name": "The Duality l(L^∞) = E' Holds on an Extension iff All Laws Are Purely Atomic",
+      "description": "Let Q be a set of finite measures on a measurable space whose points are measurable, and suppose that every member gives full mass to the points charged by some member. Let E be the linear span of the signed measures dominated by a member of Q. The following are equivalent: on some larger σ-algebra, with a set of measures that restrict exactly to Q, every bounded linear functional on E is μ ↦ ∫ h dμ for a bounded measurable h; the same holds on the completion of the σ-algebra for Q; every member of Q is carried by a countable set.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.NondominatedDuality\n\nopen MeasureTheory\nopen MathFinLib\n\ntheorem nondominated_linfty_duality {Ω : Type*} {m : MeasurableSpace Ω}\n    [MeasurableSingletonClass Ω] {𝒬 : Set (Measure Ω)} (hfin : ∀ P ∈ 𝒬, IsFiniteMeasure P)\n    (hcharged : ∀ P ∈ 𝒬, ∀ᵐ ω ∂P, ∃ Q ∈ 𝒬, Q {ω} ≠ 0) :\n    List.TFAE [∃ (m' : MeasurableSpace Ω) (𝒬' : Set (Measure[m'] Ω)),\n        IsExtension 𝒬 𝒬' ∧ HasLInftyDuality 𝒬',\n      HasLInftyDuality (completedFamily 𝒬),\n      ∀ P ∈ 𝒬, ∃ C : Set Ω, C.Countable ∧ P Cᶜ = 0] :=\n  MathFinLib.hasLInftyDuality_tfae hfin hcharged\n"
+      },
+      "metadata": {
+        "reference": "Klein and Köstenberger, Can the L1-L∞ duality be restored for non-dominated families of probability measures? (arXiv:2605.04912, 2026), Section 1 (Question 1) and Section 4, for the problem of extensions; Cuchiero, Klein, Köstenberger and Schmidt (arXiv:2504.06686v3, 2026), Section 2, for the duality",
+        "citations": [
+          {
+            "key": "KleinKostenberger2026",
+            "locator": "Section 1, Question 1; Section 4"
+          },
+          {
+            "key": "CuchieroKleinKostenbergerSchmidt2026",
+            "locator": "Section 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. If every member is purely atomic, every set belongs to the completion and h(ω) = F(δ_ω) at the charged points represents F. If the duality holds on an extension, the functional μ ↦ μ(Ω) - ∑ μ{ω} vanishes on Dirac masses, so its representing function vanishes at every charged point and the functional is zero on Q. The hypothesis on the charged points is needed for this argument and holds in the robust binomial model. Lives in MathFinLib/Probability/Laws/NondominatedDuality.lean, which also decides the duality on extensions inside the universal completion (hasLInftyDuality_iff_countable). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-self-financing-numeraire-invariance",
+      "name": "Self-Financing Does Not Depend on the Numéraire",
+      "description": "Let finitely many prices Sⁱ and a process N, positive on [0, T], be Itô processes, with predictable coefficients, of a finite Brownian family with continuous paths on a filtration that contains the null sets at time zero. Predictable holdings φ are self-financing in the prices Sⁱ, that is, d(Σᵢ φⁱSⁱ) = Σᵢ φⁱ dSⁱ, if and only if they are self-financing in the prices Sⁱ/N. For a bank account dN = rN dt, positive on [0, T], predictable holdings φ of the assets and ψ of the account are self-financing if and only if the discounted wealth V/N satisfies d(V/N) = Σᵢ φⁱ (bⁱ − rSⁱ)/N dt + Σⱼ Σᵢ φⁱ σⁱʲ/N dBʲ, where dSⁱ = bⁱ dt + Σⱼ σⁱʲ dBʲ.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.SelfFinancingNumeraire\n\nopen MathFinLib MathFinLib.ContinuousMarket MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem verify_mf_self_financing_numeraire_invariance {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J ι : Type*} [Fintype J]\n    [Fintype ι] {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (T : ℝ≥0)\n    {S φ : ι → ℝ≥0 → Ω → ℝ} {N ν : ℝ≥0 → Ω → ℝ} {η : J → ℝ≥0 → Ω → ℝ}\n    (hN : HasItoDifferential hB T N ν η) (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < N t ω) :\n    IsSelfFinancingPortfolio hB T S φ ↔\n      IsSelfFinancingPortfolio hB T (fun i t ω ↦ S i t ω / N t ω) φ :=\n  (isSelfFinancingPortfolio_div_iff hBc h0 hN\n    (by filter_upwards [hpos] with _ h t ht using (h t ht).ne')).symm\n\ntheorem verify_mf_self_financing_bank_account {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J ι : Type*} [Fintype J]\n    [Fintype ι] {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (T : ℝ≥0)\n    {S φ b : ι → ℝ≥0 → Ω → ℝ} {σ : ι → J → ℝ≥0 → Ω → ℝ} {N r ψ : ℝ≥0 → Ω → ℝ}\n    (hS : ∀ i, HasItoDifferential hB T (S i) (b i) (σ i))\n    (hN : HasItoDifferential hB T N (fun s ω ↦ r s ω * N s ω) fun _ _ _ ↦ 0)\n    (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < N t ω) :\n    IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim N S) (fun k ↦ k.elim ψ φ) ↔\n      ((∀ i, IsStronglyPredictable ℱ (φ i)) ∧ IsStronglyPredictable ℱ ψ) ∧\n      HasItoDifferential hB T (fun t ω ↦ (∑ i, φ i t ω * S i t ω + ψ t ω * N t ω) / N t ω)\n        (fun s ω ↦ ∑ i, φ i s ω * ((b i s ω - r s ω * S i s ω) / N s ω))\n        fun j s ω ↦ ∑ i, φ i s ω * (σ i j s ω / N s ω) :=\n  isSelfFinancingPortfolio_bank_iff hBc h0 hN\n    (by filter_upwards [hpos] with _ h t ht using (h t ht).ne') hS\n"
+      },
+      "metadata": {
+        "reference": "H. Geman, N. El Karoui and J.-C. Rochet, Changes of numéraire, changes of probability measure and option pricing, J. Appl. Probab. 32 (1995); S. E. Shreve, Stochastic Calculus for Finance II, §4.5 (bank account) and §9.2",
+        "citations": [
+          {
+            "key": "GemanElKarouiRochet1995"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "§4.5, §9.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Itô prices of a finite Brownian family with continuous paths, null sets in the initial information, one finite horizon; no jumps, dividends or consumption. Integrability is asked for the gain of the whole portfolio along almost every path, not for each asset, and it carries over between the two units in both directions. The library's one-stock notion IsSelfFinancing asks for the integrability of each gain separately. For it the equivalence with a bank account between two positive constants is proved with the condition that the interest on the bank holdings is integrable (MathFinLib.ContinuousMarket.isSelfFinancing_deflated_iff). In the Black–Scholes market with σ ≠ 0 the condition holds by itself (MathFinLib.Contracts.BlackScholes.isSelfFinancing_itoMarket_iff_discounted_of_ne_zero). A market without noise shows that it cannot be dropped in general (MathFinLibExamples/Applications/NumeraireChange.lean). Admissibility is not treated. The two sources were not opened for this entry; the paper is cited without a theorem number. Lives in MathFinLib/Pricing/SelfFinancingNumeraire.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-price-gains",
+      "name": "Trading Gains Against a Price with Jumps Do Not Depend on the Pricing Law",
+      "description": "Let a market have a finite law P, a filtration complete for P and a local pricing law Q up to T, and let the deflated price of an asset have càdlàg paths on [0, T]. The gain of a predictable locally bounded holding of the asset is its stochastic integral against the deflated price stopped at T. (i) The gains are the integral under every finite measure with the null sets of P, hence under P, under Q and under every other local pricing law. (ii) On a simple holding the gain is the sum of the holdings times the increments of the deflated price, almost surely at all times up to T. (iii) For every ε > 0 there is a level that the gains of a predictable holding with values in [-1, 1] reach on [0, T] with P-probability at most ε, the same level for all these holdings. (iv) If the price is a continuous semimartingale under P, a probability measure, then the integral of a holding against it and the one built from the bracket of the price under the pricing law Q are indistinguishable.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\ntheorem jump_price_gains {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : Q ∈ M.localPricingLaws T) (i : ι) (hc : ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) :\n    (∀ (R : Measure Ω) [IsFiniteMeasure R], R ≪ M.P → M.P ≪ R →\n      IsIntegralOperator M.𝓕 R (M.priceGain T i) (M.holdingGain T i)) ∧\n    (∀ V : SimpleProcess ℝ M.𝓕, ∀ᵐ ω ∂M.P, ∀ t ≤ T, M.holdingGain T i (Function.uncurry ⇑V) t ω\n      = ∑ p ∈ V.value.support,\n        V.value p ω * (M.deflated i (min p.2 t) ω - M.deflated i (min p.1 t) ω)) ∧\n    ∀ ε : ℝ≥0∞, 0 < ε → ∃ K : ℝ≥0, ∀ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[M.𝓕.predictable] H →\n      (∀ z, |H z| ≤ 1) → M.P {ω | K ≤ supUpTo T (M.holdingGain T i H) ω} ≤ ε :=\n  ⟨fun _ _ hR hR' ↦ Market.isIntegralOperator_holdingGain hQ i hc hR hR',\n    Market.holdingGain_simple hQ i hc,\n    fun _ hε ↦ Market.exists_forall_measure_holdingGain_le hQ i hc hε⟩\n\ntheorem continuous_price_gains_agree {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsProbabilityMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] [M.𝓕.IsComplete Q] (hQ : Q ∈ M.localPricingLaws T) {i : ι}\n    {H : ℝ≥0 × Ω → ℝ} {A N Y : ℝ≥0 → Ω → ℝ} {hI : IsIntegrandFor M.𝓕 Q (M.priceGain T i) A H}\n    (hY : IsSemimartingaleIntegral M.𝓕 M.P (M.priceGain T i) H Y)\n    (hN : IsLocalMartingaleIntegral hI N) : ∀ᵐ ω ∂M.P, ∀ t, Y t ω = N t ω :=\n  Market.isSemimartingaleIntegral_ae_eq hQ hY hN\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. One asset; the gain of a portfolio is the sum of the gains in its assets. That a local pricing law exists is a hypothesis. Each gain is a local martingale under Q (Market.isLocalMartingale_holdingGain). That total gains bounded below exclude arbitrage is entry mf-jump-gains-no-arbitrage; for continuous prices and gains built from the bracket it is entry mf-integral-gains-no-arbitrage. For continuous prices the gains agree with the ones of that entry, whichever local pricing law is used there (Market.integralGains_ae_eq_holdingGain, Market.integralGains_ae_eq). Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-revealed-market-gains",
+      "name": "Trading a Price That Jumps Once at a Random Time",
+      "description": "In the revealed market the discounted price is a quote s₀ before a random time θ and D from θ on, under a finite law P. The law of θ is arbitrary, and the filtration need not be complete. Let H be a predictable locally bounded holding. (i) Almost surely, at every time t, the gain of H stopped at T is H at the time θ times D − s₀ if 0 < θ ≤ t ∧ T, and 0 otherwise. (ii) Let the value be drawn from a probability law μ, independently of the time θ, be integrable and be quoted at its mean. If the number of units held at θ, counted when 0 < θ ≤ t ∧ T, is integrable, then the gain of H at the time t is integrable and has mean 0. (iii) This holds for every bounded predictable H.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.RevealedMarketGains\n\nopen MathFinLib MathFinLib.Market MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem revealed_market_gain {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {D θ : Ω → ℝ}\n    {hD : Measurable D} {hθ : Measurable θ} {s₀ r : ℝ} {T : ℝ≥0} {H : ℝ≥0 × Ω → ℝ}\n    [IsFiniteMeasure P] (hH : StronglyMeasurable[(revealedFiltration θ).predictable] H)\n    (hb : IsLocallyBounded (revealedFiltration θ) P H) :\n    ∀ᵐ ω ∂P, ∀ t, (revealed P hD hθ s₀ r).holdingGain T () H t ω\n      = if 0 < θ ω ∧ θ ω ≤ (min t T : ℝ≥0) then H ((θ ω).toNNReal, ω) * (D ω - s₀) else 0 :=\n  Market.holdingGain_revealed hH hb\n\nvariable {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω'] {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {ν : Measure Ω'} [IsProbabilityMeasure ν] {X : Ω → ℝ}\n  {hX : Measurable fun ω : Ω × Ω' ↦ X ω.1} {g : Ω' → ℝ} {hg : Measurable fun ω : Ω × Ω' ↦ g ω.2}\n  {r : ℝ} {T : ℝ≥0} {H : ℝ≥0 × Ω × Ω' → ℝ}\n\ntheorem revealed_market_mean_gain (hint : Integrable X μ)\n    (hH : StronglyMeasurable[(revealedFiltration fun ω : Ω × Ω' ↦ g ω.2).predictable] H)\n    (hb : IsLocallyBounded (revealedFiltration fun ω : Ω × Ω' ↦ g ω.2) (μ.prod ν) H) {t : ℝ≥0}\n    (hi : Integrable (fun ω : Ω × Ω' ↦ if 0 < g ω.2 ∧ g ω.2 ≤ (min t T : ℝ≥0)\n      then H ((g ω.2).toNNReal, ω) else 0) (μ.prod ν)) :\n    Integrable ((revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t) (μ.prod ν) ∧\n      ∫ ω, (revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t ω ∂μ.prod ν = 0 :=\n  Market.mean_holdingGain_revealed_prod hint hH hb hi\n\ntheorem revealed_market_mean_gain_of_bounded (hint : Integrable X μ)\n    (hH : StronglyMeasurable[(revealedFiltration fun ω : Ω × Ω' ↦ g ω.2).predictable] H) {c : ℝ}\n    (hc : ∀ z, |H z| ≤ c) (t : ℝ≥0) :\n    Integrable ((revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t) (μ.prod ν) ∧\n      ∫ ω, (revealed (μ.prod ν) hX hg (∫ x, X x ∂μ) r).holdingGain T () H t ω ∂μ.prod ν = 0 :=\n  Market.mean_holdingGain_revealed_prod_of_bounded hint hH hc t\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981), for gains as stochastic integrals; the computation is not in the paper",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration of the revealed market knows every event from θ on and before θ only that nothing is revealed. It is not assumed to be complete: the gain is given by an explicit integral operator. Statement (i) needs no pricing law. In (ii) the mean is computed under the law of the market, which there is a pricing measure. The market has one jump and no trading costs. Lives in MathFinLib/Pricing/RevealedMarketGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-gains-no-arbitrage",
+      "name": "A Local Pricing Law Excludes Arbitrage When Prices Jump",
+      "description": "Let a market have a finite law P, a filtration complete for P and a local pricing law Q up to T. Take finitely many assets whose deflated prices have càdlàg paths on [0, T], and in each a predictable locally bounded holding; the total gain is the sum of the stochastic integrals of the holdings against the deflated prices stopped at T. If P-almost surely the total gain stays above a constant −C on [0, T], then: (i) under Q the total gain is a supermartingale, so it is integrable at each time, with nonpositive mean; (ii) if at a time t it is nonnegative P-almost surely, then it is 0 at t P-almost surely. The prices may jump.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n  [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω} {s : Finset ι}\n  {H : ι → ℝ≥0 × Ω → ℝ} {C : ℝ}\n\ntheorem jump_gains_supermartingale (hQ : Q ∈ M.localPricingLaws T)\n    (hc : ∀ i ∈ s, ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω)\n    (hH : ∀ i ∈ s, StronglyMeasurable[M.𝓕.predictable] (H i))\n    (hb : ∀ i ∈ s, IsLocallyBounded M.𝓕 M.P (H i))\n    (hC : ∀ᵐ ω ∂M.P, ∀ t ≤ T, -C ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) :\n    Supermartingale (fun t ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) M.𝓕 Q ∧\n      ∀ t, Integrable (fun ω ↦ ∑ i ∈ s, M.holdingGain T i (H i) t ω) Q ∧\n        ∫ ω, ∑ i ∈ s, M.holdingGain T i (H i) t ω ∂Q ≤ 0 :=\n  ⟨Market.supermartingale_sum_holdingGain hQ s hc hH hb hC,\n    Market.integral_sum_holdingGain_nonpos hQ s hc hH hb hC⟩\n\ntheorem jump_gains_no_arbitrage (hQ : Q ∈ M.localPricingLaws T)\n    (hc : ∀ i ∈ s, ∀ ω, IsCadlag fun t ↦ M.deflated i (min t T) ω)\n    (hH : ∀ i ∈ s, StronglyMeasurable[M.𝓕.predictable] (H i))\n    (hb : ∀ i ∈ s, IsLocallyBounded M.𝓕 M.P (H i))\n    (hC : ∀ᵐ ω ∂M.P, ∀ t ≤ T, -C ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) {t : ℝ≥0}\n    (hpos : ∀ᵐ ω ∂M.P, 0 ≤ ∑ i ∈ s, M.holdingGain T i (H i) t ω) :\n    ∀ᵐ ω ∂M.P, ∑ i ∈ s, M.holdingGain T i (H i) t ω = 0 :=\n  Market.no_arbitrage_sum_holdingGain hQ s hc hH hb hC hpos\n"
+      },
+      "metadata": {
+        "reference": "Harrison and Pliska, Martingales and stochastic integrals in the theory of continuous trading (Stochastic Processes and their Applications 11, 1981); Delbaen and Schachermayer, A general version of the fundamental theorem of asset pricing (Mathematische Annalen 300, 1994), for admissible strategies",
+        "citations": [
+          {
+            "key": "HarrisonPliska1981"
+          },
+          {
+            "key": "DelbaenSchachermayer1994"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. This is one direction, from a local pricing law to no arbitrage, for this class of strategies; it is not the first fundamental theorem of asset pricing. No pricing law is constructed from the absence of arbitrage, and holdings which are integrable against the price without being locally bounded are not covered. That a local pricing law exists is a hypothesis, and so is the lower bound: without it the statement is false in general. For continuous prices and gains built from the bracket under Q, the conclusion is entry mf-integral-gains-no-arbitrage. Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-position-limit-gain-bound",
+      "name": "A Position Limit Bounds the Probability of a Large Gain or Loss",
+      "description": "Let Q be a pricing measure up to T which is equivalent to the finite law P of a market, let the filtration be complete for P, and let the deflated prices D have càdlàg paths on [0, T]. Hold one asset, with a predictable position of at most c in absolute value. Then for every r, r times the Q-probability that the gain reaches r in absolute value by the time T is at most 2 c E_Q|D_T − D_0|, whatever the position does. The price may jump.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\ntheorem position_limit_gain_bound {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω}\n    [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P] {T : ℝ≥0} {Q : Measure Ω}\n    (hQ : M.IsPricingMeasure T Q) (hq : IsEquivProbMeasure M.P Q)\n    (hc : ∀ i ω, IsCadlag fun t ↦ M.deflated i (min t T) ω) (i : ι) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[M.𝓕.predictable] H) {c : ℝ≥0} (hb : ∀ z, |H z| ≤ c) (r : ℝ≥0∞) :\n    r * Q {ω | r ≤ supUpTo T (M.holdingGain T i H) ω}\n      ≤ 2 * c * ∫⁻ ω, ‖M.deflated i T ω - M.deflated i 0 ω‖ₑ ∂Q :=\n  Market.mul_measure_holdingGain_le hQ hq hc i hH hb\n"
+      },
+      "metadata": {
+        "reference": "Burkholder, Sharp inequalities for martingales and stochastic integrals (Astérisque 157–158, 1988), Theorem 2.3 with p = 1, for the inequality; the application to trading gains is not in the paper",
+        "citations": [
+          {
+            "key": "Burkholder1988",
+            "locator": "Theorem 2.3 with p = 1"
+          },
+          {
+            "key": "HarrisonPliska1981"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The deflated price is a martingale under Q and not only a local martingale. The probability is the one of the pricing measure, not the historical one. One asset: for a portfolio the bounds can be added, which is not stated. With a money market account at a constant rate the mean on the right is the price of the straddle struck at the forward price; that is proved in the worked example MathFinLibExamples/Applications/PositionLimit.lean. Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-delta-hedge-jump-gain",
+      "name": "The Gain of a Delta-Hedged Option When the Price Jumps",
+      "description": "Let a market have a finite law P, a filtration complete for P and a local pricing law up to T. (i) Let S be the deflated price of one asset, stopped at T, with càdlàg paths which stay with their left limits in an open set D. For s in [0, T] and x in D let θ, δ and γ be the derivatives of a function v(s, x) in s, in x and twice in x, all continuous in both variables. Then almost surely, for all t ≤ T at once, v(t, S_t) − v(0, S_0) minus the gain of holding δ(s, S_{s−}) units of the asset is ∫₀ᵗ θ(s, S_s) ds + ½ ∫ γ(s, S_{s−}) d[S, S]ᶜ + ∑_{0<s≤t} [v(s, S_s) − v(s, S_{s−}) − δ(s, S_{s−}) ΔS_s], where [S, S]ᶜ is the continuous part of the quadratic variation. The sum over the jumps converges absolutely. (ii) The same holds for a function v(s, x) of finitely many asset prices which is once continuously differentiable in s and twice in x, with one holding ∂ₖv for each asset, half the double sum of the integrals of ∂ₖₗv against the continuous parts [Sₖ, Sₗ]ᶜ in place of the integral of γ, and the tangent plane in place of the tangent line. (iii) If in (ii) v is convex in x on D, then v(t, S_t) − v(0, S_0) minus the gains of the holdings is at least the integral of θ plus half that double sum.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.FTAP.Continuous.IntegralGains\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonIto\nopen scoped NNReal ENNReal\n\ntheorem delta_hedge_jump_gain {ι Ω : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0}\n    {Q : Measure Ω} [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]\n    (hQ : Q ∈ M.localPricingLaws T) (i : ι) {S : ℝ≥0 → Ω → ℝ}\n    (hS : ∀ t ω, S t ω = M.deflated i (min t T) ω) (hSc : ∀ ω, IsCadlag (S · ω)) {D : Set ℝ}\n    (hD : IsOpen D) (hSD : ∀ t ω, S t ω ∈ D ∧ leftProcess S (t, ω) ∈ D) {v θ δ γ : ℝ → ℝ → ℝ}\n    (hθ : ∀ s ∈ Set.Ioo 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v · x) (θ s x) s)\n    (hδ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (v s) (δ s x) x)\n    (hγ : ∀ s ∈ Set.Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (δ s) (γ s x) x)\n    (hvc : ContinuousOn (Function.uncurry v) (Set.Icc 0 (T : ℝ) ×ˢ D))\n    (hθc : ContinuousOn (Function.uncurry θ) (Set.Icc 0 (T : ℝ) ×ˢ D))\n    (hδc : ContinuousOn (Function.uncurry δ) (Set.Icc 0 (T : ℝ) ×ˢ D))\n    (hγc : ContinuousOn (Function.uncurry γ) (Set.Icc 0 (T : ℝ) ×ˢ D)) :\n    ∀ᵐ ω ∂M.P, ∀ t ≤ T,\n      Summable (fun s : Set.Ioc 0 t ↦ v (s : ℝ≥0) (S s ω) - v (s : ℝ≥0) (leftProcess S (s, ω))\n        - δ (s : ℝ≥0) (leftProcess S (s, ω)) * (S s ω - leftProcess S (s, ω))) ∧\n      v t (S t ω) - v 0 (S 0 ω)\n          - M.holdingGain T i (fun z ↦ δ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω\n        = ∫ s in Set.Ioc 0 t, θ s (S s ω) ∂ItoIntegralL2.timeMeasure\n          + (1 / 2) * stochInt M.𝓕 M.P\n            (covariationContinuousPart (M.holdingGain T i) (M.holdingGain T i) S S)\n            (fun z ↦ γ (min z.1 T : ℝ≥0) (leftProcess S z)) t ω\n          + ∑' s : Set.Ioc 0 t, (v (s : ℝ≥0) (S s ω) - v (s : ℝ≥0) (leftProcess S (s, ω))\n            - δ (s : ℝ≥0) (leftProcess S (s, ω)) * (S s ω - leftProcess S (s, ω))) :=\n  Market.value_sub_holdingGain_ae_eq hQ i hS hSc hD hSD hθ hδ hγ hvc hθc hδc hγc\n\nvariable {ι Ω κ : Type*} {m : MeasurableSpace Ω} {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}\n  [Fintype κ] [DecidableEq κ] {a : κ → ι} {S : κ → ℝ≥0 → Ω → ℝ} {D : Set (κ → ℝ)}\n  {v θ : ℝ × (κ → ℝ) → ℝ}\n\ntheorem delta_hedge_jump_gain_assets [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]\n    (hQ : Q ∈ M.localPricingLaws T) (hS : ∀ k t ω, S k t ω = M.deflated (a k) (min t T) ω)\n    (hSc : ∀ k ω, IsCadlag (S k · ω)) (hD : IsOpen D)\n    (hSD : ∀ t ω, (S · t ω) ∈ D ∧ leftVector S (t, ω) ∈ D) (hv : IsC12On v θ D T) :\n    ∀ᵐ ω ∂M.P, ∀ t ≤ T,\n      Summable (fun s : Set.Ioc 0 t ↦ v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))\n        - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))\n          * (S k s ω - leftProcess (S k) (s, ω))) ∧\n      v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)\n            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω\n        = ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure\n          + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart\n              (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))\n            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω\n          + ∑' s : Set.Ioc 0 t, (v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))\n            - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))\n              * (S k s ω - leftProcess (S k) (s, ω))) :=\n  Market.value_sub_sum_holdingGain_ae_eq hQ a hS hSc hD hSD hv\n\ntheorem jumps_never_hurt_the_holder [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P]\n    (hQ : Q ∈ M.localPricingLaws T) (hS : ∀ k t ω, S k t ω = M.deflated (a k) (min t T) ω)\n    (hSc : ∀ k ω, IsCadlag (S k · ω)) (hD : IsOpen D)\n    (hSD : ∀ t ω, (S · t ω) ∈ D ∧ leftVector S (t, ω) ∈ D) (hv : IsC12On v θ D T)\n    (hconv : ∀ s ∈ Set.Icc 0 (T : ℝ), ConvexOn ℝ D fun y ↦ v (s, y)) :\n    ∀ᵐ ω ∂M.P, ∀ t ≤ T,\n      ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure\n          + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart\n              (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))\n            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω\n        ≤ v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)\n            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω :=\n  Market.theta_gamma_le_value_sub_sum_holdingGain hQ a hS hSc hD hSD hv hconv\n"
+      },
+      "metadata": {
+        "reference": "Itô's formula with jumps: Protter, Stochastic Integration and Differential Equations (2005), chapter II, section 7",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II, section 7; cited for the subject, only the table of contents was read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. All amounts are deflated, so theta contains the financing. The function v is any function with these derivatives; that it is a price of the option is neither assumed nor concluded, and no hedge is claimed to replicate. The derivatives must be continuous up to T, so an option with a kink in its payoff is covered up to a horizon before its expiry. The local pricing law is used only for the integral against the price to exist. In (ii) and (iii) the paths of the prices and their left limits stay in an open set D of ℝ^κ, and one asset may be listed twice. The worked example MathFinLibExamples/Applications/DeltaHedgeJumps.lean uses the case of one asset. Lives in MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

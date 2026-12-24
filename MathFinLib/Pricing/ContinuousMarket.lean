@@ -55,7 +55,8 @@ local martingale law (`Market.localPricingLaws_nonempty_iff`). An almost sure un
 bound for each asset gives the version with `Market.IsPricingMeasure`.
 
 This leaves open the general locally bounded semimartingale theorem, including jumps
-and identification of the admissible limits with stochastic integrals `∫ φ dS`.
+and identification of the admissible limits with the integrals `∫ φ dS` of
+`Pricing/FTAP/Continuous/IntegralGains`.
 No converse for `NoArbitrageSimple` alone is asserted. The Brownian representation
 in `Pricing/MarketCompleteness` uses square-integrable predictable integrands.
 

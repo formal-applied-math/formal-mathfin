@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.StochVol.Heston.CommonYamada
 public import MathFinLib.Models.StochVol.Heston.CommonHestonState
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 
 /-!
 # The Heston state as a three-dimensional Itô process
@@ -24,8 +24,6 @@ times.
 
 ## Main results
 
-* `itoContinuousMod_smul_ae`
-* `itoContinuousMod_correlated`
 * `hestonItoProc`
 
 ## References
@@ -69,57 +67,6 @@ lemma contProcess_const_mul_sqrt {T : ℝ≥0} (c : ℝ) {V : ℝ≥0 → Ω →
   cont := by
     filter_upwards [hV.cont] with ω hω
     exact continuousOn_const.mul (Real.continuous_sqrt.comp_continuousOn hω)
-
-/-! ### Linearity and rotation of continuous Itô integrals -/
-
-theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) {T : ℝ≥0} (c : ℝ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (c • φ) t ω
-      = c * itoContinuousMod T hW.measurable_eval φ t ω := by
-  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
-    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
-    ?_ fun t ht => ?_
-  · filter_upwards [itoContinuousMod_continuousOn hW T hW.measurable_eval hWc φ] with ω h
-    exact continuousOn_const.mul h
-  · filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc (c • φ) ht,
-      itoContinuousMod_modification hW T hW.measurable_eval hWc φ ht,
-      Lp.coeFn_smul c (itoProcessCLM hW T t φ)] with ω e1 e2 e3
-    rw [e1, map_smul, e3, Pi.smul_apply, smul_eq_mul, ← e2]
-
-/-- **Rotation of the continuous integrals.** Almost surely, for every `t ≤ T`, the continuous
-integral against the correlated noise is `ρ` times the `B`-integral plus `√(1 - ρ²)` times the
-`Z`-integral. -/
-theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
-    (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
-    {ρ : ℝ} (hρ : |ρ| ≤ 1) {T : ℝ≥0} (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval φ t ω
-      = ρ * itoContinuousMod T hP.left.measurable_eval φ t ω
-        + orthogonalWeight ρ * itoContinuousMod T hP.right.measurable_eval φ t ω := by
-  have hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ correlatedNoise ρ B Z u ω := fun ω =>
-    ((hBc ω).const_mul ρ).add ((hZc ω).const_mul (orthogonalWeight ρ))
-  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
-    (itoContinuousMod_continuousOn (hP.correlated_brownian hρ) T
-      (hP.correlated_brownian hρ).measurable_eval hWc φ) ?_ fun t ht => ?_
-  · filter_upwards [itoContinuousMod_continuousOn hP.left T hP.left.measurable_eval hBc φ,
-      itoContinuousMod_continuousOn hP.right T hP.right.measurable_eval hZc φ] with ω h1 h2
-    exact (continuousOn_const.mul h1).add (continuousOn_const.mul h2)
-  · have hrot := hP.itoIntegral_correlated hρ t (restrictKernel ht φ)
-    rw [itoIntegralCLMT_restrictKernel (hP.correlated_brownian hρ) ht
-        (hP.correlated_brownian hρ).measurable_eval,
-      itoIntegralCLMT_restrictKernel hP.left ht hP.left.measurable_eval,
-      itoIntegralCLMT_restrictKernel hP.right ht hP.right.measurable_eval] at hrot
-    filter_upwards [itoContinuousMod_modification (hP.correlated_brownian hρ) T
-        (hP.correlated_brownian hρ).measurable_eval hWc φ ht,
-      itoContinuousMod_modification hP.left T hP.left.measurable_eval hBc φ ht,
-      itoContinuousMod_modification hP.right T hP.right.measurable_eval hZc φ ht,
-      Lp.coeFn_add (ρ • itoProcessCLM hP.left T t φ)
-        (orthogonalWeight ρ • itoProcessCLM hP.right T t φ),
-      Lp.coeFn_smul ρ (itoProcessCLM hP.left T t φ),
-      Lp.coeFn_smul (orthogonalWeight ρ) (itoProcessCLM hP.right T t φ)]
-      with ω e1 e2 e3 e4 e5 e6
-    rw [e1, hrot, e4, Pi.add_apply, e5, e6, Pi.smul_apply, Pi.smul_apply, smul_eq_mul,
-      smul_eq_mul, ← e2, ← e3]
 
 /-! ### The Heston state as an `ItoProc` on `Fin 3` -/
 

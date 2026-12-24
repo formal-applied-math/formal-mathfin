@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Granville Gu, Anoop R. Menon
+Authors: Granville Gu, Anoop R. Menon, axknxla
 -/
 module
 
@@ -33,6 +33,7 @@ cross-variation (`tendsto_covariation_same_L2`, `tendsto_covariation_cross_L2`).
 ## Main definitions
 
 * `pd2`
+* `generator`: the generator `L f(z)` for the coefficients `a`, `A = (∑ⱼ bⁱʲ bᵏʲ)`.
 * `ItoTest`
 * `itoFamilyMod`
 * `ItoProcFrom`: a finite-dimensional state with a possibly random starting point.
@@ -423,6 +424,41 @@ lemma fderiv2_apply_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι] (f : (ι �
   simp only [smul_eq_mul]
   ring
 
+/-- Operator norm of a bilinear form on `ι → ℝ` (sup norm) is at most the sum of the absolute
+values of its entries. -/
+lemma opNorm_bilinear_le_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (A : (ι → ℝ) →L[ℝ] (ι → ℝ) →L[ℝ] ℝ) :
+    ‖A‖ ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| := by
+  have hM : 0 ≤ ∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)| :=
+    Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun k _ => abs_nonneg _
+  refine ContinuousLinearMap.opNorm_le_bound _ hM fun v => ?_
+  refine ContinuousLinearMap.opNorm_le_bound _ (mul_nonneg hM (norm_nonneg v)) fun w => ?_
+  have hexp : A v w = ∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1) := by
+    rw [clm_apply_eq_sum A v, _root_.sum_apply]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [_root_.smul_apply, clm_apply_eq_sum (A (Pi.single i 1)) w, Finset.smul_sum]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    simp only [smul_eq_mul]
+    ring
+  rw [hexp, Real.norm_eq_abs]
+  calc |∑ i, ∑ k, v i * w k * A (Pi.single i 1) (Pi.single k 1)|
+      ≤ ∑ i, ∑ k, |v i * w k * A (Pi.single i 1) (Pi.single k 1)| :=
+        (Finset.abs_sum_le_sum_abs _ _).trans
+          (Finset.sum_le_sum fun i _ => Finset.abs_sum_le_sum_abs _ _)
+    _ ≤ ∑ i, ∑ k, ‖v‖ * ‖w‖ * |A (Pi.single i 1) (Pi.single k 1)| := by
+        refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun k _ => ?_
+        rw [abs_mul, abs_mul]
+        have hv : |v i| ≤ ‖v‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm v i
+        have hw : |w k| ≤ ‖w‖ := by rw [← Real.norm_eq_abs]; exact norm_le_pi_norm w k
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul hv hw (abs_nonneg _) (norm_nonneg _)) (abs_nonneg _)
+    _ = (∑ i, ∑ k, |A (Pi.single i 1) (Pi.single k 1)|) * ‖v‖ * ‖w‖ := by
+        rw [Finset.sum_mul, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [Finset.sum_mul, Finset.sum_mul]
+        refine Finset.sum_congr rfl fun k _ => ?_
+        ring
+
 lemma norm_sq_le_sum_sq {ι : Type*} [Fintype ι] (h : ι → ℝ) : ‖h‖ ^ 2 ≤ ∑ i, h i ^ 2 := by
   have hs : ‖h‖ ≤ Real.sqrt (∑ i, h i ^ 2) := by
     refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i => ?_
@@ -444,6 +480,12 @@ def pd {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i : ι) (y : ι
 /-- The second partial derivative `∂ᵢ∂ₖ f(y)`. -/
 def pd2 {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i k : ι) (y : ι → ℝ) : ℝ :=
   fderiv ℝ (fderiv ℝ f) y (Pi.single i 1) (Pi.single k 1)
+
+/-- The generator `∑ᵢ aⁱ ∂ᵢf + ½ ∑ᵢₖ Aⁱᵏ ∂ᵢₖf` of a diffusion with drift `a` and diffusion
+matrix `A = (∑ⱼ bⁱʲ bᵏʲ)`, at the point `z`. -/
+def generator {ι : Type*} [Fintype ι] [DecidableEq ι] (a : ι → ℝ) (A : ι → ι → ℝ)
+    (f : (ι → ℝ) → ℝ) (z : ι → ℝ) : ℝ :=
+  ∑ i, pd f i z * a i + (1 / 2) * ∑ i, ∑ k, pd2 f i k z * A i k
 
 /-- Test functions for Itô's formula: `C²`, bounded first and second derivatives, uniformly
 continuous second derivative. -/

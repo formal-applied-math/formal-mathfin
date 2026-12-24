@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -101,6 +101,12 @@ noncomputable def nullAugmentation (𝓕 : Filtration ℝ≥0 m0) (μ : Measure 
 
 @[simp] lemma nullAugmentation_apply (𝓕 : Filtration ℝ≥0 m0) (i : ℝ≥0) :
     nullAugmentation 𝓕 μ i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
+
+/-- For a complete measure the null augmentation of a filtration is complete. -/
+theorem isComplete_nullAugmentation [μ.IsComplete] (𝓕 : Filtration ℝ≥0 m0) :
+    (nullAugmentation 𝓕 μ).IsComplete μ :=
+  ⟨fun _ hs i ↦ (le_sup_right : nullsAlg m0 μ ≤ 𝓕 i ⊔ nullsAlg m0 μ) _
+    (MeasurableSpace.measurableSet_generateFrom ⟨measurableSet_of_null hs, hs⟩)⟩
 
 /-- Adding the null events of `μ` preserves every martingale whose law is
 absolutely continuous with respect to `μ`. -/

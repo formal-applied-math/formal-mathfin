@@ -6,6 +6,7 @@ Authors: Robert Martin, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Martingales.DominatedLimit
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 
@@ -35,6 +36,9 @@ not silently treated as pointwise adaptation on exceptional null outcomes.
 * `exists_martingale_eqOn`: a continuous-path local martingale with `X 0 = 0` almost surely has a
   localising sequence `σ` such that each `N` has a continuous-path martingale `Y` agreeing almost
   surely with `X` at each time `t ≤ σ N`.
+* `Martingale.mul_of_stronglyMeasurable_bot`, `IsLocalMartingale.mul_of_measurable_bot`: a
+  factor known at the initial time keeps a martingale or a local martingale one.
+* `isLocalMartingale_min_const`: a continuous local martingale frozen at a fixed time.
 * `isLocalMartingale_congr_ae`: a process `Y` adapted with càdlàg paths and almost surely equal
   to a local martingale `X` (`X ≡ᵐ[P] Y`) is a local martingale.
 
@@ -88,6 +92,65 @@ theorem Locally.martingale_of_dominated {E : Type*} [NormedAddCommGroup E]
   · intro t
     filter_upwards [hσ.eventuallyEq_stoppedProcess_indicator S t] with ω hω
     exact tendsto_const_nhds.congr' (EventuallyEq.symm hω)
+
+omit [TopologicalSpace ι] [OrderTopology ι] in
+/-- **A bounded factor known at the initial time keeps a martingale a martingale.** -/
+theorem _root_.MeasureTheory.Martingale.mul_of_stronglyMeasurable_bot {M : ι → Ω → ℝ}
+    (hM : Martingale M 𝓕 P) {g : Ω → ℝ} (hg : StronglyMeasurable[𝓕 ⊥] g) {C : ℝ}
+    (hC : ∀ ω, ‖g ω‖ ≤ C) : Martingale (fun t ω ↦ g ω * M t ω) 𝓕 P := by
+  have hgm (s : ι) : StronglyMeasurable[𝓕 s] g := hg.mono (𝓕.mono bot_le)
+  refine ⟨fun t ↦ (hgm t).mul (hM.stronglyAdapted t), fun s t hst ↦ ?_⟩
+  filter_upwards [condExp_stronglyMeasurable_mul_of_bound (𝓕.le s) (hgm s) (hM.integrable t) C
+    (ae_of_all _ hC), hM.condExp_ae_eq hst] with ω h1 h2
+  exact h1.trans (congrArg (g ω * ·) h2)
+
+/-- **A factor known at the initial time keeps a local martingale a local martingale.** No
+bound or integrability is asked of the factor: localise further on the events `|g| ≤ n`. -/
+theorem IsLocalMartingale.mul_of_measurable_bot {M : ι → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)
+    {g : Ω → ℝ} (hg : Measurable[𝓕 ⊥] g) : IsLocalMartingale (fun t ω ↦ g ω * M t ω) 𝓕 P := by
+  obtain ⟨σ, hσ, hloc⟩ := hM
+  classical
+  let G (n : ℕ) : Set Ω := {ω | ‖g ω‖ ≤ n}
+  have hG (n : ℕ) : MeasurableSet[𝓕 ⊥] (G n) :=
+    measurableSet_le (continuous_norm.measurable.comp hg) measurable_const
+  let θ (n : ℕ) (ω : Ω) : WithTop ι := if ω ∈ G n then ⊤ else ⊥
+  have hθ (n : ℕ) : IsStoppingTime 𝓕 (θ n) := fun t ↦ by
+    have he : {ω | θ n ω ≤ (t : WithTop ι)} = (G n)ᶜ := by
+      ext ω
+      by_cases hω : ω ∈ G n
+      · simp [θ, hω]
+      · simp [θ, hω]
+    exact he ▸ 𝓕.mono bot_le _ (hG n).compl
+  have hθloc : IsLocalizingSequence 𝓕 θ P := by
+    refine ⟨⟨hθ, ae_of_all _ fun ω ↦ ?_⟩, ae_of_all _ fun ω m n hmn ↦ ?_⟩
+    · obtain ⟨N, hN⟩ := exists_nat_ge ‖g ω‖
+      refine tendsto_const_nhds.congr' ((eventually_ge_atTop N).mono fun n hn ↦ ?_)
+      exact (ite_eq_left (show ω ∈ G n from hN.trans (Nat.cast_le.mpr hn))).symm
+    · by_cases hω : ω ∈ G m
+      · have hω' : ω ∈ G n :=
+          show ‖g ω‖ ≤ n from (show ‖g ω‖ ≤ m from hω).trans (Nat.cast_le.mpr hmn)
+        simp [θ, hω, hω']
+      · simp [θ, hω]
+  refine ⟨σ ⊓ θ, hσ.min hθloc, fun n ↦ ?_⟩
+  have he : stoppedProcess (fun t ↦ {ω | ⊥ < (σ ⊓ θ) n ω}.indicator fun ω ↦ g ω * M t ω)
+        ((σ ⊓ θ) n) = fun t ω ↦ (G n).indicator g ω
+          * stoppedProcess (fun i ↦ {ω | ⊥ < σ n ω}.indicator (M i)) (σ n) t ω := by
+    funext t ω
+    by_cases hω : ω ∈ G n
+    · have h : (σ ⊓ θ) n ω = σ n ω := by simp [θ, hω]
+      simp only [stoppedProcess, Set.indicator_apply, Set.mem_ofPred_eq, h, ite_eq_left hω]
+      split_ifs <;> simp
+    · have h' : θ n ω = ⊥ := ite_eq_right hω
+      have h : (σ ⊓ θ) n ω = ⊥ := by simp [h']
+      simp [stoppedProcess, h, h', hω]
+  rw [he]
+  refine ⟨(hloc n).1.mul_of_stronglyMeasurable_bot (hg.indicator (hG n)).stronglyMeasurable
+    (C := n) fun ω ↦ ?_, fun ω ↦ ((hloc n).2 ω).const_smul ((G n).indicator g ω)⟩
+  by_cases hω : ω ∈ G n
+  · rw [Set.indicator_of_mem hω]
+    exact hω
+  · rw [Set.indicator_of_notMem hω, norm_zero]
+    exact n.cast_nonneg
 
 end ProbabilityTheory
 
@@ -154,6 +217,30 @@ theorem exists_martingale_eqOn (hX : IsLocalMartingale X 𝓕 P)
       rw [h0]
       simp only [stoppedProcess]
       rw [Set.indicator_of_notMem (show ω ∉ {ω | ⊥ < σ N ω} from hpos)]
+
+/-- A continuous local martingale frozen at a fixed time is a local martingale. -/
+theorem isLocalMartingale_min_const {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)
+    (hMc : ∀ ω, Continuous fun t ↦ M t ω) (S : ℝ≥0) :
+    IsLocalMartingale (fun t ↦ M (min t S)) 𝓕 P := by
+  obtain ⟨τ, hτ, hloc⟩ := hM
+  refine ⟨τ, hτ, fun n ↦ ⟨?_, isStable_isCadlag (fun t ↦ M (min t S))
+    (fun ω ↦ ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag) _
+    (hτ.isStoppingTime n)⟩⟩
+  have h : stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M (min i S))) (τ n)
+      = fun t ↦ stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M i)) (τ n) (min t S) := by
+    funext t ω
+    have e : min (min (t : WithTop ℝ≥0) (τ n ω)).untopA S
+        = (min ((min t S : ℝ≥0) : WithTop ℝ≥0) (τ n ω)).untopA := by
+      cases τ n ω using WithTop.recTopCoe with
+      | top =>
+        rw [min_eq_left (le_top : ((min t S : ℝ≥0) : WithTop ℝ≥0) ≤ ⊤)]
+        rfl
+      | coe u =>
+        simp only [← WithTop.coe_min]
+        exact min_right_comm t u S
+    exact congrArg (fun s ↦ {ω | ⊥ < τ n ω}.indicator (M s) ω) e
+  rw [h]
+  exact martingale_min_of_martingale (hloc n).1 S
 
 omit [IsFiniteMeasure P] in
 /-- **A process indistinguishable from a local martingale is one**, provided it is adapted with

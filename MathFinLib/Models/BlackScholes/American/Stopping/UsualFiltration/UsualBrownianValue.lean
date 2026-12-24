@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -39,6 +39,10 @@ public import
   the completed measure.
 * `brownianUsualAmericanPut_eq_raw`: for a `DividendPutSolution`, `0 < K`, `0 ≤ r`, `0 < σ` and
   `0 < S`, the usual-filtration American put value equals the raw one.
+* `brownianUsualExerciseBoundary_bounds`, `brownianUsualExerciseBoundary_at_expiry`,
+  `brownianUsualExerciseBoundary_antitone`, `brownianUsualAmericanPut_boundary`: for `0 ≤ K` and
+  `0 ≤ r` the usual exercise boundary lies in `[0, K]`, is `K` at maturity and nonincreasing in the
+  time to maturity, and the put is worth `K - S` there.
 * `brownianUsual_boundary_eq_classical`: under the same solution and parameter hypotheses, for
   `τ > 0` the usual exercise boundary at `τ` equals `K exp (b (σ²/2 · τ))`.
 * `brownianUsual_boundary_conclusions`: under the same hypotheses, for `τ > 0`, the second
@@ -200,6 +204,44 @@ Gaussian limit measure. -/
 noncomputable def brownianUsualExerciseBoundary (K r q σ : ℝ) (T : ℝ≥0) : ℝ :=
   @exerciseThreshold (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit)
     (completedMeasure gaussianLimit) brownianUsualFiltration brownian K r q σ T
+
+/-- The exercise boundary lies between `0` and the strike. -/
+theorem brownianUsualExerciseBoundary_bounds {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (τ : ℝ≥0) :
+    0 ≤ brownianUsualExerciseBoundary K r q σ τ ∧
+      brownianUsualExerciseBoundary K r q σ τ ≤ K := by
+  let μ := completedMeasure gaussianLimit
+  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  exact threshold_bounds (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
+    hz hK hr
+
+/-- At maturity the exercise boundary is the strike. -/
+theorem brownianUsualExerciseBoundary_at_expiry {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) :
+    brownianUsualExerciseBoundary K r q σ 0 = K := by
+  let μ := completedMeasure gaussianLimit
+  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  exact threshold_at_expiry (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
+    hz hK hr
+
+/-- The exercise boundary is nonincreasing in the time to maturity. -/
+theorem brownianUsualExerciseBoundary_antitone {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) :
+    Antitone (brownianUsualExerciseBoundary K r q σ) := by
+  let μ := completedMeasure gaussianLimit
+  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  exact threshold_antitone_horizon (P := μ) (𝓕 := brownianUsualFiltration)
+    brownian_completed_measurable hz hK hr
+
+/-- At the exercise boundary the American put is worth its exercise value. -/
+theorem brownianUsualAmericanPut_boundary {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (τ : ℝ≥0) :
+    brownianUsualAmericanPut K r q σ (brownianUsualExerciseBoundary K r q σ τ) τ =
+      K - brownianUsualExerciseBoundary K r q σ τ := by
+  let μ := completedMeasure gaussianLimit
+  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  exact (threshold_mem_exerciseSet (P := μ) (𝓕 := brownianUsualFiltration)
+    brownian_completed_measurable hz hK hr).2.2
 
 theorem brownianUsual_boundary_eq_classical {K r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}

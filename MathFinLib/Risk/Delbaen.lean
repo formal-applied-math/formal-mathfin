@@ -1,39 +1,45 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Probability.Analysis.BoundedConvergenceCone
 public import MathFinLib.Probability.Analysis.Sublinear
-public import MathFinLib.Risk.Coherent
+public import MathFinLib.Risk.ConvexRepresentation
 
-import Mathlib.MeasureTheory.Function.AEEqOfIntegral
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv
 
 /-!
 # Delbaen's representation on essentially bounded losses
 
 On a probability space, coherence and the Fatou property give a representation in the
-`L∞`–`L¹` duality. The acceptance cone is weak-star closed by Krein–Šmulian. Separating a
-rejected loss from that cone produces a nonnegative integrable test, which has positive
-mass because it separates strictly. Cash invariance then gives the least upper bound
-over the normalized tests.
+`L∞`–`L¹` duality. A coherent risk measure is convex, so the representation of convex risk
+measures with the least penalty applies (`convexRisk_representation`). Positive homogeneity
+leaves only the values `0` and `∞` for that penalty: it is `0` at the measures whose expected
+losses are dominated by the risk measure, and `∞` at all others
+(`IsCoherentOnBoundedLosses.leastPenalty_eq`). A supremum with such a penalty is the least upper
+bound of the expected losses over the measures of penalty zero.
 
 The loss convention is related to Delbaen's monetary utility on gains by
-`ρ(X) = -φ(-X)`. The four coherence axioms in the representation are on `L∞` itself.
+`ρ(X) = -φ(-X)`. The four coherence axioms in the representation are on `L∞` itself:
+`IsCoherentOnBoundedLosses`. The structure `IsCoherentRiskMeasure` asks for a finite risk of
+every integrable loss, which a risk measure of bounded losses such as the essential supremum
+does not give, so the two have different domains. A coherent risk measure on integrable losses
+restricts to one on bounded losses.
 
 ## Main definitions
 
-* `HasFatouProperty` is lower semicontinuity along uniformly essentially bounded
-  almost surely convergent sequences.
+* `IsCoherentOnBoundedLosses`: monotonicity, translation invariance, positive homogeneity and
+  subadditivity of a functional on `L∞(P)`.
 * `riskRepresentingDensities` is the family of all nonnegative unit-mass integrable
   densities whose expected losses are dominated by the risk measure.
 
 ## Main results
 
+* `IsCoherentRiskMeasure.on_bounded_losses`: the restriction to bounded losses is coherent.
+* `IsCoherentOnBoundedLosses.isConvexOnBoundedLosses`: a coherent risk measure of bounded losses is
+  convex.
+* `IsCoherentOnBoundedLosses.leastPenalty_eq`: its least penalty takes only the values `0` and `∞`.
 * `fatou_iff_weakStarClosure_riskAcceptance_eq` identifies the Fatou property with weak-star
   closedness of the acceptance cone.
 * `delbaen_density_representation` represents coherent Fatou risk by the canonical
@@ -41,6 +47,8 @@ The loss convention is related to Delbaen's monetary utility on gains by
 * `delbaen_representation` represents it by expectations under absolutely continuous
   probability measures.
 * `hasFatouProperty_of_isLUB_probabilities` proves the converse by dominated convergence.
+* `exists_probabilities_of_isLUB_densities` turns a representing family of densities into one
+  of probability measures.
 * `isClosed_riskRepresentingDensities_weak` and `convex_riskRepresentingDensities` give the
   closedness and convexity of the largest representing family.
 
@@ -63,41 +71,27 @@ open scoped ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
-/-- The Fatou property of a loss risk measure on `L∞(P)`. -/
-def HasFatouProperty (ρ : Lp ℝ ∞ P → ℝ) : Prop :=
-  ∀ (X : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), (∃ C, ∀ n, ‖X n‖ ≤ C) →
-    (∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 (Y ω))) →
-    ρ Y ≤ liminf (fun n ↦ ρ (X n)) atTop
+/-- The four axioms of a **coherent risk measure** on the bounded losses `L∞(P)`, in the loss
+convention of `IsCoherentRiskMeasure`: monotonicity for the almost-sure order, translation
+invariance, positive homogeneity and subadditivity. -/
+structure IsCoherentOnBoundedLosses [IsFiniteMeasure P] (ρ : Lp ℝ ∞ P → ℝ) : Prop where
+  mono : Monotone ρ
+  add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m
+  const_mul : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X
+  add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y
 
 /-- All probability densities whose expectations lie below `ρ` on bounded losses. -/
 def riskRepresentingDensities (ρ : Lp ℝ ∞ P → ℝ) : Set (Lp ℝ 1 P) :=
   {z | 0 ≤ z ∧ (∫ ω, z ω ∂P) = 1 ∧ ∀ X, Lp.integralPairing P X z ≤ ρ X}
 
-/-- A convex risk measure on integrable losses depends only on the almost-sure class. -/
-theorem IsConvexRiskMeasure.congr_ae {r : (Ω → ℝ) → ℝ} (hr : IsConvexRiskMeasure P r)
-    {X Y : Ω → ℝ} (hX : Integrable X P) (hY : Integrable Y P)
-    (hXY : X =ᵐ[P] Y) : r X = r Y :=
-  (hr.mono hX hY (hXY.mono fun _ h ↦ h.le)).antisymm
-    (hr.mono hY hX (hXY.symm.mono fun _ h ↦ h.le))
-
 /-- Restrict the library's coherent risk measure on integrable losses to `L∞`. -/
 theorem IsCoherentRiskMeasure.on_bounded_losses [IsFiniteMeasure P]
     {r : (Ω → ℝ) → ℝ} (hr : IsCoherentRiskMeasure P r) :
-    let ρ : Lp ℝ ∞ P → ℝ := fun X ↦ r X
-    Monotone ρ ∧
-      (∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m) ∧
-      (∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X) ∧
-      (∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y) := by
-  intro ρ
+    IsCoherentOnBoundedLosses (fun X : Lp ℝ ∞ P ↦ r X) := by
   have hI (X : Lp ℝ ∞ P) : Integrable X P :=
     (Lp.memLp X).integrable_of_ac_top Measure.AbsolutelyContinuous.rfl
-  refine ⟨fun X Y h ↦ hr.mono (hI X) (hI Y) ((Lp.coeFn_le X Y).mpr h), ?_, ?_, ?_⟩
-  · intro X m
-    have he : (X + Lp.const ∞ P m : Lp ℝ ∞ P) =ᵐ[P] fun ω ↦ X ω + m := by
-      filter_upwards [Lp.coeFn_add X (Lp.const ∞ P m), Lp.coeFn_const ∞ P m] with ω h h'
-      rw [h, Pi.add_apply, h', Function.const_apply]
-    exact (hr.toIsConvexRiskMeasure.congr_ae (hI _) ((hI X).add (integrable_const m)) he).trans
-      (hr.add_const (hI X) m)
+  have hc := hr.toIsConvexRiskMeasure.on_bounded_losses
+  refine ⟨hc.mono, hc.add_const, ?_, ?_⟩
   · intro X c hc
     exact (hr.toIsConvexRiskMeasure.congr_ae (hI _) ((hI X).const_mul c) (Lp.coeFn_smul c X)).trans
       (hr.const_mul (hI X) hc)
@@ -107,246 +101,139 @@ theorem IsCoherentRiskMeasure.on_bounded_losses [IsFiniteMeasure P]
 
 variable {ρ : Lp ℝ ∞ P → ℝ}
 
-private theorem lp_nonneg_iff_indicators [IsFiniteMeasure P] (z : Lp ℝ 1 P) :
-    0 ≤ z ↔ ∀ A : {s : Set Ω // MeasurableSet s},
-      0 ≤ Lp.integralPairing P (indicatorConstLp ∞ A.2 (measure_ne_top P A.1) 1) z := by
-  constructor
-  · intro hz A
-    rw [KrepsYan.pair_indicator]
-    exact integral_nonneg_of_ae (ae_restrict_of_ae ((Lp.coeFn_nonneg z).mpr hz))
-  · intro h
-    apply (Lp.coeFn_nonneg z).mp
-    refine ae_nonneg_of_forall_setIntegral_nonneg (L1.integrable_coeFn z) fun s hs _ ↦ ?_
-    rw [← KrepsYan.pair_indicator s hs z]
-    exact h ⟨s, hs⟩
+/-- A coherent risk measure of bounded losses is a convex one. -/
+theorem IsCoherentOnBoundedLosses.isConvexOnBoundedLosses [IsFiniteMeasure P]
+    (hρ : IsCoherentOnBoundedLosses ρ) : IsConvexOnBoundedLosses ρ where
+  mono := hρ.mono
+  add_const := hρ.add_const
+  convexOn := convexOn_of_smul_of_add_le (by simp) (by simp) (fun X _ ↦ hρ.const_mul X)
+    fun X _ Y _ ↦ hρ.add_le X Y
+
+/-- **The least penalty of a coherent risk measure takes only the values `0` and `∞`.** At a finite
+measure `Q ≪ P` it is `0` if `E_Q[X] ≤ ρ(X)` for every bounded loss `X`, and `∞` otherwise. -/
+theorem IsCoherentOnBoundedLosses.leastPenalty_eq [IsFiniteMeasure P]
+    (hρ : IsCoherentOnBoundedLosses ρ) {Q : Measure Ω} [IsFiniteMeasure Q] (hQP : Q ≪ P)
+    [Decidable (∀ X : Lp ℝ ∞ P, ∫ ω, X ω ∂Q ≤ ρ X)] :
+    leastPenalty ρ Q = if ∀ X : Lp ℝ ∞ P, ∫ ω, X ω ∂Q ≤ ρ X then 0 else ⊤ := by
+  have zero := (sublevel_zero_of_smul_of_add_le hρ.const_mul hρ.add_le).1
+  obtain ⟨z, -, -, hz⟩ := KrepsYan.exists_density hQP
+  split_ifs with h
+  · refine le_antisymm (iSup_le fun X ↦ ?_) ?_
+    · rw [← EReal.coe_zero, EReal.coe_le_coe_iff]
+      exact sub_nonpos.2 (h X)
+    · have := integral_sub_le_leastPenalty ρ Q 0
+      rwa [← hz, zero, map_zero, LinearMap.zero_apply, sub_zero, EReal.coe_zero] at this
+  · push Not at h
+    obtain ⟨X, hX⟩ := h
+    refine EReal.eq_top_iff_forall_lt _ |>.2 fun c ↦ ?_
+    -- the excess of `E_Q[X]` over `ρ(X)` grows without bound along the multiples of `X`
+    obtain ⟨n, hn⟩ := exists_nat_gt (c / (∫ ω, X ω ∂Q - ρ X))
+    have h := integral_sub_le_leastPenalty ρ Q ((n : ℝ) • X)
+    rw [← hz, map_smul, LinearMap.smul_apply, hz, smul_eq_mul, hρ.const_mul _ _ n.cast_nonneg,
+      ← mul_sub] at h
+    exact (EReal.coe_lt_coe_iff.2 ((div_lt_iff₀ (sub_pos.2 hX)).1 hn)).trans_le h
 
 variable [IsProbabilityMeasure P]
 
 /-- A coherent Fatou risk measure has a weak-star closed acceptance cone. -/
-theorem weakStarClosure_riskAcceptance_eq (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
+theorem weakStarClosure_riskAcceptance_eq (hρ : IsCoherentOnBoundedLosses ρ)
     (fatou : HasFatouProperty ρ) :
-    Lp.weakStarClosure {X | ρ X ≤ 0} = {X | ρ X ≤ 0} := by
-  obtain ⟨zero, cone, convex⟩ := sublevel_zero_of_smul_of_add_le smul_nonneg add_le
-  refine (Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence zero.le convex cone).2 ?_
-  rintro X Y hX ⟨C, hC⟩ hlim
-  have hbounded (n : ℕ) : ‖X n‖ ≤ max C 0 := by
-    simpa using Lp.norm_le_of_ae_bound (le_max_right C 0)
-      ((hC n).mono fun _ h ↦ h.trans (le_max_left C 0))
-  have hlower (n : ℕ) : -C ≤ ρ (X n) := by
-    have hle : Lp.const ∞ P (-C) ≤ X n := by
-      apply (Lp.coeFn_le _ _).mp
-      filter_upwards [hC n, Lp.coeFn_const ∞ P (-C)] with ω hnorm hconst
-      rw [hconst]
-      exact (abs_le.mp hnorm).1
-    have h := mono (show 0 + Lp.const ∞ P (-C) ≤ X n by simpa using hle)
-    rwa [add_const, zero, zero_add] at h
-  have hbelow : atTop.IsBoundedUnder (· ≥ ·) (fun n ↦ ρ (X n)) :=
-    ⟨-C, (eventually_map.mpr (.of_forall hlower))⟩
-  exact (fatou X Y ⟨max C 0, hbounded⟩ hlim).trans
-    (liminf_le_of_frequently_le (.of_forall hX) hbelow)
-
-private theorem pairing_const (c : ℝ) (z : Lp ℝ 1 P) :
-    Lp.integralPairing P (Lp.const ∞ P c) z = c * ∫ ω, z ω ∂P := by
-  rw [Lp.integralPairing_apply, ← integral_const_mul]
-  exact integral_congr_ae ((Lp.coeFn_const ∞ P c).mono fun ω h ↦ congrArg (· * z ω) h)
-
-/-- Every strict underbid of a coherent Fatou risk measure is exceeded by the expectation
-under a nonnegative, normalized density which is dominated by the risk measure. -/
-private theorem exists_density_of_lt_risk (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
-    (closed : Lp.weakStarClosure {Y | ρ Y ≤ 0} = {Y | ρ Y ≤ 0})
-    (X : Lp ℝ ∞ P) {b : ℝ} (hb : b < ρ X) :
-    ∃ z ∈ riskRepresentingDensities ρ, b < Lp.integralPairing P X z := by
-  obtain ⟨zero, cone, convex⟩ := sublevel_zero_of_smul_of_add_le smul_nonneg add_le
-  let A := {Y | ρ Y ≤ 0}
-  have hX : X + Lp.const ∞ P (-b) ∉ Lp.weakStarClosure A := by
-    rw [show Lp.weakStarClosure A = A from closed]
-    change ¬ ρ (X + Lp.const ∞ P (-b)) ≤ 0
-    rw [add_const, ← sub_eq_add_neg]
-    exact (sub_pos.mpr hb).not_ge
-  obtain ⟨z, hz, hpos⟩ := KrepsYan.separate (Lp.integralPairing P) A zero.le convex cone _ hX
-  have hz_nonneg : 0 ≤ z := (lp_nonneg_iff_indicators z).2 fun B ↦ by
-    let u := indicatorConstLp ∞ B.2 (measure_ne_top P B.1) (1 : ℝ)
-    have hu : -u ∈ A :=
-      (mono (neg_nonpos.mpr (KrepsYan.indicator_nonneg B.1 B.2))).trans_eq zero
-    have h := hz (-u) hu
-    rwa [map_neg, LinearMap.neg_apply, neg_nonpos] at h
-  have hz0 : ∀ᵐ ω ∂P, 0 ≤ z ω := (Lp.coeFn_nonneg z).mpr hz_nonneg
-  let mass := ∫ ω, z ω ∂P
-  have hmass : 0 < mass := by
-    refine lt_of_le_of_ne (integral_nonneg_of_ae hz0) fun he ↦ ?_
-    have hz' : z = 0 := Lp.ext
-      (((integral_eq_zero_iff_of_nonneg_ae hz0 (L1.integrable_coeFn z)).1 he.symm).trans
-        (Lp.coeFn_zero ℝ 1 P).symm)
-    simp [hz'] at hpos
-  let w : Lp ℝ 1 P := mass⁻¹ • z
-  have hw_pair (Y : Lp ℝ ∞ P) :
-      Lp.integralPairing P Y w = mass⁻¹ * Lp.integralPairing P Y z := by
-    unfold w
-    rw [map_smul, smul_eq_mul]
-  have hw_mass : (∫ ω, w ω ∂P) = 1 := calc
-    _ = ∫ ω, mass⁻¹ * z ω ∂P := integral_congr_ae (Lp.coeFn_smul _ _)
-    _ = 1 := by rw [integral_const_mul, inv_mul_cancel₀ hmass.ne']
-  have hshift (Y : Lp ℝ ∞ P) (r : ℝ) :
-      Lp.integralPairing P (Y + Lp.const ∞ P (-r)) w = Lp.integralPairing P Y w - r := by
-    rw [map_add, LinearMap.add_apply, pairing_const, hw_mass, mul_one, sub_eq_add_neg]
-  refine ⟨w, ⟨?_, hw_mass, fun Y ↦ ?_⟩, ?_⟩
-  · apply (Lp.coeFn_nonneg w).mp
-    filter_upwards [hz0, Lp.coeFn_smul mass⁻¹ z] with ω hω he
-    rw [he]
-    exact mul_nonneg (inv_nonneg.mpr hmass.le) hω
-  · have hY : Y + Lp.const ∞ P (-ρ Y) ∈ A :=
-      ((add_const Y _).trans (add_neg_cancel _)).le
-    apply sub_nonpos.mp
-    rw [← hshift, hw_pair]
-    exact mul_nonpos_of_nonneg_of_nonpos (inv_nonneg.mpr hmass.le) (hz _ hY)
-  · apply sub_pos.mp
-    rw [← hshift, hw_pair]
-    exact mul_pos (inv_pos.mpr hmass) hpos
-
-private theorem riskDensity_isLUB_of_weakStarClosure_eq (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
-    (closed : Lp.weakStarClosure {Y | ρ Y ≤ 0} = {Y | ρ Y ≤ 0}) (X : Lp ℝ ∞ P) :
-    IsLUB ((fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ) (ρ X) := by
-  refine ⟨?_, fun b hb ↦ ?_⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    exact hz.2.2 X
-  · apply le_of_not_gt
-    intro h
-    obtain ⟨z, hz, ht⟩ := exists_density_of_lt_risk mono add_const smul_nonneg add_le closed X h
-    exact ht.not_ge (hb ⟨z, hz, rfl⟩)
-
-/-- A coherent Fatou risk measure is the upper expectation over its canonical `L¹` densities. -/
-theorem delbaen_density_representation (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
-    (fatou : HasFatouProperty ρ) (X : Lp ℝ ∞ P) :
-    IsLUB ((fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ) (ρ X) :=
-  riskDensity_isLUB_of_weakStarClosure_eq mono add_const smul_nonneg add_le
-    (weakStarClosure_riskAcceptance_eq mono add_const smul_nonneg add_le fatou) X
-
-private noncomputable def measureOfDensity (z : Lp ℝ 1 P) : Measure Ω :=
-  P.withDensity fun ω ↦ ENNReal.ofReal (z ω)
+    Lp.weakStarClosure {X | ρ X ≤ 0} = {X | ρ X ≤ 0} :=
+  hρ.isConvexOnBoundedLosses.weakStarClosure_acceptance_eq fatou
 
 omit [IsProbabilityMeasure P] in
-private theorem measureOfDensity_isProbabilityMeasure {z : Lp ℝ 1 P}
-    (hz : 0 ≤ z) (hz1 : (∫ ω, z ω ∂P) = 1) : IsProbabilityMeasure (measureOfDensity z) := by
-  refine ⟨?_⟩
-  rw [measureOfDensity, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ,
-    ← ofReal_integral_eq_lintegral_ofReal (L1.integrable_coeFn z) ((Lp.coeFn_nonneg z).mpr hz),
-    hz1, ENNReal.ofReal_one]
-
-omit [IsProbabilityMeasure P] in
-private theorem integral_measureOfDensity {z : Lp ℝ 1 P} (hz : 0 ≤ z) (X : Lp ℝ ∞ P) :
-    (∫ ω, X ω ∂measureOfDensity z) = Lp.integralPairing P X z := by
-  rw [measureOfDensity, Lp.integralPairing_apply,
-    integral_withDensity_eq_integral_toReal_smul
-      (Lp.stronglyMeasurable z).measurable.ennreal_ofReal
-      (.of_forall fun _ ↦ ENNReal.ofReal_lt_top)]
-  refine integral_congr_ae (((Lp.coeFn_nonneg z).mpr hz).mono fun ω hω ↦ ?_)
-  change (ENNReal.ofReal (z ω)).toReal * X ω = X ω * z ω
-  rw [ENNReal.toReal_ofReal hω, mul_comm]
-
-omit [IsProbabilityMeasure P] in
-private theorem exists_measure_representation
-    (hρ : ∀ X, IsLUB ((fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ) (ρ X)) :
-    ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧
-      ∀ X : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) '' S) (ρ X) := by
-  refine ⟨measureOfDensity '' riskRepresentingDensities ρ, ?_, fun X ↦ ?_⟩
-  · rintro _ ⟨z, hz, rfl⟩
-    exact ⟨measureOfDensity_isProbabilityMeasure hz.1 hz.2.1, withDensity_absolutelyContinuous _ _⟩
-  · have he : (fun z : Lp ℝ 1 P ↦ ∫ ω, X ω ∂measureOfDensity z) '' riskRepresentingDensities ρ =
-        (fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ :=
-      Set.image_congr fun z hz ↦ integral_measureOfDensity hz.1 X
-    rw [Set.image_image, he]
-    exact hρ X
+/-- For a coherent risk measure, representation by the least penalty is representation by the
+expectations that the risk measure dominates. -/
+theorem IsCoherentOnBoundedLosses.isLUB_of_isRepresentedByPenalty [IsFiniteMeasure P]
+    (hρ : IsCoherentOnBoundedLosses ρ) (h : IsRepresentedByPenalty ρ (leastPenalty ρ))
+    (X : Lp ℝ ∞ P) :
+    IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) ''
+      {Q | (IsProbabilityMeasure Q ∧ Q ≪ P) ∧ ∀ Y : Lp ℝ ∞ P, ∫ ω, Y ω ∂Q ≤ ρ Y}) (ρ X) := by
+  classical
+  let S : Set (Measure Ω) :=
+    {Q | (IsProbabilityMeasure Q ∧ Q ≪ P) ∧ ∀ Y : Lp ℝ ∞ P, ∫ ω, Y ω ∂Q ≤ ρ Y}
+  refine (isRepresentedByPenalty_zero_top_iff (S := S) fun Q hQ ↦ hQ.1).1
+    (h.congr fun Q hQ hQP ↦ ?_) X
+  rw [hρ.leastPenalty_eq hQP]
+  exact if_congr (and_iff_right ⟨hQ, hQP⟩).symm rfl rfl
 
 /-- **Delbaen's representation theorem.** A coherent risk measure on `L∞(P)` with the
 Fatou property is the supremum of expected loss over a common family of absolutely
-continuous probability measures. -/
-theorem delbaen_representation (ρ : Lp ℝ ∞ P → ℝ)
-    (mono : ∀ X Y : Lp ℝ ∞ P, (X : Ω → ℝ) ≤ᵐ[P] Y → ρ X ≤ ρ Y)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y)
-    (fatou : HasFatouProperty ρ) :
+continuous probability measures. This is the representation of convex risk measures with the least
+penalty, which takes only the values `0` and `∞` here. -/
+theorem delbaen_representation (hρ : IsCoherentOnBoundedLosses ρ) (fatou : HasFatouProperty ρ) :
     ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧
       ∀ X : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) '' S) (ρ X) :=
-  exists_measure_representation
-    (delbaen_density_representation (fun X Y h ↦ mono X Y ((Lp.coeFn_le X Y).mpr h))
-      add_const smul_nonneg add_le fatou)
+  ⟨{Q | (IsProbabilityMeasure Q ∧ Q ≪ P) ∧ ∀ Y : Lp ℝ ∞ P, ∫ ω, Y ω ∂Q ≤ ρ Y}, fun _ hQ ↦ hQ.1,
+    hρ.isLUB_of_isRepresentedByPenalty
+      (convexRisk_representation hρ.isConvexOnBoundedLosses fatou)⟩
+
+/-- A coherent Fatou risk measure is the upper expectation over its canonical `L¹` densities. -/
+theorem delbaen_density_representation (hρ : IsCoherentOnBoundedLosses ρ)
+    (fatou : HasFatouProperty ρ) (X : Lp ℝ ∞ P) :
+    IsLUB ((fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ) (ρ X) := by
+  refine ⟨forall_mem_image.2 fun z hz ↦ hz.2.2 X, fun b hb ↦ ?_⟩
+  refine (hρ.isLUB_of_isRepresentedByPenalty
+    (convexRisk_representation hρ.isConvexOnBoundedLosses fatou) X).2 ?_
+  rintro _ ⟨Q, ⟨⟨_, hQP⟩, hQ⟩, rfl⟩
+  obtain ⟨z, hz0, -, hz⟩ := KrepsYan.exists_density hQP
+  have hmass : (∫ ω, z ω ∂P) = 1 := by
+    have h := hz (Lp.const ∞ P 1)
+    rw [Lp.integralPairing_const, one_mul,
+      integral_congr_ae (hQP.ae_eq (Lp.coeFn_const ∞ P 1))] at h
+    simpa using h
+  exact (hz X).symm.trans_le (hb ⟨z, ⟨hz0, hmass, fun Y ↦ (hz Y).trans_le (hQ Y)⟩, rfl⟩)
 
 omit [IsProbabilityMeasure P] in
-/-- An upper expectation over absolutely continuous probabilities has the Fatou property.
-Each stress expectation converges by dominated convergence and is bounded above by the risk
-along the sequence. -/
+/-- Least upper bounds over a family of unit-mass densities are least upper bounds over the
+absolutely continuous probabilities with those densities. -/
+theorem exists_probabilities_of_isLUB_densities {D : Set (Lp ℝ 1 P)}
+    (hD : ∀ z ∈ D, 0 ≤ z ∧ (∫ ω, z ω ∂P) = 1)
+    (hρ : ∀ X, IsLUB ((fun z ↦ Lp.integralPairing P X z) '' D) (ρ X)) :
+    ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧
+      ∀ X : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) '' S) (ρ X) := by
+  refine ⟨(fun z : Lp ℝ 1 P ↦ P.withDensity fun ω ↦ ENNReal.ofReal (z ω)) '' D, ?_, fun X ↦ ?_⟩
+  · rintro _ ⟨z, hz, rfl⟩
+    exact ⟨KrepsYan.isProbabilityMeasure_withDensity (hD z hz).1 (hD z hz).2,
+      withDensity_absolutelyContinuous _ _⟩
+  · rw [Set.image_image, Set.image_congr fun z hz ↦
+      KrepsYan.integral_withDensity_eq_pairing (hD z hz).1 X]
+    exact hρ X
+
+omit [IsProbabilityMeasure P] in
+/-- An upper expectation over absolutely continuous probabilities has the Fatou property: it is
+represented by the penalty that is `0` on the family and `∞` elsewhere. -/
 theorem hasFatouProperty_of_isLUB_probabilities {S : Set (Measure Ω)}
     (hS : ∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P)
     (hρ : ∀ X, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) '' S) (ρ X)) :
     HasFatouProperty ρ := by
-  rintro X Y ⟨C, hC⟩ hlim
-  have hbound (Q : Measure Ω) (hQ : Q ∈ S) (n : ℕ) :
-      ∀ᵐ ω ∂Q, ‖X n ω‖ ≤ C :=
-    (hS Q hQ).2.ae_le ((Lp.ae_le_norm_top (X n)).mono fun _ h ↦ h.trans (hC n))
-  have hnorm (Q : Measure Ω) (hQ : Q ∈ S) (n : ℕ) : |∫ ω, X n ω ∂Q| ≤ C := by
-    let := (hS Q hQ).1
-    simpa using norm_integral_le_of_norm_le_const (hbound Q hQ n)
-  have hupper (n : ℕ) : ρ (X n) ≤ C := by
-    apply (hρ (X n)).2
-    rintro _ ⟨Q, hQ, rfl⟩
-    exact (abs_le.mp (hnorm Q hQ n)).2
-  apply (hρ Y).2
-  rintro _ ⟨Q, hQ, rfl⟩
-  let := (hS Q hQ).1
-  have hconv : Tendsto (fun n ↦ ∫ ω, X n ω ∂Q) atTop (𝓝 (∫ ω, Y ω ∂Q)) :=
-    tendsto_integral_of_dominated_convergence (fun _ ↦ C)
-      (fun n ↦ (Lp.stronglyMeasurable (X n)).aestronglyMeasurable) (integrable_const C)
-      (hbound Q hQ) ((hS Q hQ).2.ae_le hlim)
-  have hbelow : atTop.IsBoundedUnder (· ≥ ·) (fun n ↦ ∫ ω, X n ω ∂Q) :=
-    ⟨-C, eventually_map.mpr (.of_forall fun n ↦ (abs_le.mp (hnorm Q hQ n)).1)⟩
-  change (∫ ω, Y ω ∂Q) ≤ _
-  rw [← hconv.liminf_eq]
-  exact liminf_le_liminf (.of_forall fun n ↦ (hρ (X n)).1 ⟨Q, hQ, rfl⟩)
-    hbelow (isCoboundedUnder_ge_of_le atTop hupper)
+  classical
+  exact ((isRepresentedByPenalty_zero_top_iff hS).2 hρ).hasFatouProperty
 
 omit [IsProbabilityMeasure P] in
 /-- The Fatou property also follows from a representation by the canonical densities. -/
 theorem hasFatouProperty_of_isLUB_riskRepresentingDensities
     (hρ : ∀ X, IsLUB ((fun z ↦ Lp.integralPairing P X z) '' riskRepresentingDensities ρ) (ρ X)) :
     HasFatouProperty ρ := by
-  obtain ⟨S, hS, hrepr⟩ := exists_measure_representation hρ
+  obtain ⟨S, hS, hrepr⟩ :=
+    exists_probabilities_of_isLUB_densities (D := riskRepresentingDensities ρ)
+    (fun _ hz ↦ ⟨hz.1, hz.2.1⟩) hρ
   exact hasFatouProperty_of_isLUB_probabilities hS hrepr
 
 /-- For coherent risk measures, the Fatou property is equivalent to weak-star closedness
-of the acceptance cone. In the reverse direction, separation gives the canonical dual
-representation and the Fatou inequality follows by dominated convergence. -/
-theorem fatou_iff_weakStarClosure_riskAcceptance_eq (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y) :
+of the acceptance cone. The full list of equivalent conditions is `tfae_hasFatouProperty`. -/
+theorem fatou_iff_weakStarClosure_riskAcceptance_eq (hρ : IsCoherentOnBoundedLosses ρ) :
     HasFatouProperty ρ ↔ Lp.weakStarClosure {X | ρ X ≤ 0} = {X | ρ X ≤ 0} :=
-  ⟨weakStarClosure_riskAcceptance_eq mono add_const smul_nonneg add_le, fun closed ↦
-    hasFatouProperty_of_isLUB_riskRepresentingDensities
-      (riskDensity_isLUB_of_weakStarClosure_eq mono add_const smul_nonneg add_le closed)⟩
+  hρ.isConvexOnBoundedLosses.hasFatouProperty_iff_weakStarClosure_acceptance_eq
 
-/-- Delbaen's equivalence for a coherent risk measure on bounded losses. -/
-theorem fatou_iff_exists_probability_representation (mono : Monotone ρ)
-    (add_const : ∀ (X : Lp ℝ ∞ P) (m : ℝ), ρ (X + Lp.const ∞ P m) = ρ X + m)
-    (smul_nonneg : ∀ (X : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • X) = c * ρ X)
-    (add_le : ∀ X Y : Lp ℝ ∞ P, ρ (X + Y) ≤ ρ X + ρ Y) :
+/-- The Fatou property of a coherent risk measure on bounded losses is equivalent to
+representation by absolutely continuous probabilities. The full list of equivalent conditions
+is `tfae_hasFatouProperty`. -/
+theorem fatou_iff_exists_probability_representation (hρ : IsCoherentOnBoundedLosses ρ) :
     HasFatouProperty ρ ↔
       ∃ S : Set (Measure Ω), (∀ Q ∈ S, IsProbabilityMeasure Q ∧ Q ≪ P) ∧
         ∀ X : Lp ℝ ∞ P, IsLUB ((fun Q : Measure Ω ↦ ∫ ω, X ω ∂Q) '' S) (ρ X) :=
-  ⟨delbaen_representation ρ (fun X Y h ↦ mono ((Lp.coeFn_le X Y).mp h))
-    add_const smul_nonneg add_le, fun ⟨_, hS, hrepr⟩ ↦
+  ⟨delbaen_representation hρ, fun ⟨_, hS, hrepr⟩ ↦
     hasFatouProperty_of_isLUB_probabilities hS hrepr⟩
 
 private theorem riskRepresentingDensities_eq_intersections :
@@ -356,7 +243,8 @@ private theorem riskRepresentingDensities_eq_intersections :
       {z | Lp.integralPairing P (Lp.const ∞ P 1) z = 1} ∩
       ⋂ X : Lp ℝ ∞ P, {z | Lp.integralPairing P X z ≤ ρ X} := by
   ext z
-  simp [riskRepresentingDensities, lp_nonneg_iff_indicators z, pairing_const, and_assoc]
+  simp [riskRepresentingDensities, KrepsYan.nonneg_iff_pair_indicator z,
+    Lp.integralPairing_const, and_assoc]
 
 /-- The family of all dominated probability densities is convex. By its defining dominance
 inequalities it contains every other representing family of probability densities. -/

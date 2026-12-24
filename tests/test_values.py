@@ -575,6 +575,11 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("pp-thm-3.3.10", ".sub"): "Mathlib's `Measurable.sub`, by dot notation on a term",
     ("mart-thm-2.6.7", "MeasureTheory.Martingale.integrable"): "Mathlib's `Martingale.integrable`, cited by full name",
     ("dist-exp-memoryless", "congr"): "the `congr 1` tactic, not `IsFilteredPreBrownian.congr`",
+    ("mf-bs-funded-call-strip", "Finset.range"): "Mathlib's `Finset.range`, in a `let` of the statement",
+    ("mf-heston-characteristic-function", "μ.map"):
+        "Mathlib's `Measure.map` on the law of the log-spot, not `IsPurelyAtomic.map`",
+    ("mf-sortino-translation", "shift"):
+        "a real variable of the statement, not `IsBrownianFamily.shift` or `IsLipschitzCoeff.shift`",
 }
 
 

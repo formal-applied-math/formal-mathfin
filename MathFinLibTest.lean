@@ -12,6 +12,7 @@ public import MathFinLibTest.Manual
 public import MathFinLibTest.MarketFTAP
 public import MathFinLibTest.PortfolioRisk
 public import MathFinLibTest.Readme
+public import MathFinLibTest.RiskRepresentation
 public import MathFinLibTest.TerminalClaim
 
 /-!

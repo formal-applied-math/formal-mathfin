@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -13,12 +13,13 @@ import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.MeasureTheory.Function.LpSeminorm.LpNorm
 
 /-!
-# Weak-star closed cones and bounded convergence
+# Weak-star closed convex sets and bounded convergence
 
-In `L∞` of a probability space, a convex cone is weak-star closed exactly when it
+In `L∞` of a probability space, a convex set is weak-star closed exactly when it
 is closed under uniformly bounded almost sure limits. In the harder direction,
-the unit slice can be separated in `L¹`. Use `L¹` duality twice, first to obtain
-the separating test on the unit slice, then to pass from that slice to the cone.
+a point outside the set can be separated in `L¹` from each bounded part of the set. Use `L¹`
+duality twice, first to turn the separating functional on `L¹` into an integrable test, then to
+pass from the bounded parts to the whole set by the Krein–Šmulian theorem.
 
 ## Main definitions
 
@@ -28,7 +29,7 @@ the separating test on the unit slice, then to pass from that slice to the cone.
 ## Main results
 
 * `Lp.weakStarClosure_eq_iff_closedUnderBoundedConvergence` characterises the weak-star
-  closed convex cones of real bounded random variables on a probability space.
+  closed convex sets of real bounded random variables on a probability space.
 
 ## References
 
@@ -36,7 +37,7 @@ the separating test on the unit slice, then to pass from that slice to the cone.
 
 ## Tags
 
-Fatou property, weak-star closed cone, bounded convergence, MSC 46E30
+Fatou property, weak-star closed convex set, bounded convergence, Krein–Šmulian, MSC 46E30
 -/
 
 @[expose] public section
@@ -69,40 +70,40 @@ lemma ae_le_norm_top (x : Lp ℝ ∞ P) : ∀ᵐ ω ∂P, ‖x ω‖ ≤ ‖x‖
 
 variable [IsProbabilityMeasure P]
 
-/-- A point outside the cone stays outside the `L¹` closure of the bounded slice. -/
+/-- A point outside the set stays outside the `L¹` closure of each bounded part of it. -/
 lemma toL1_notMem_closure {K : Set (Lp ℝ ∞ P)}
-    (hs : Lp.ClosedUnderBoundedConvergence K) {x : Lp ℝ ∞ P} (hx : x ∉ K) :
-    toL1OfProb ∞ x ∉ closure (toL1OfProb ∞ '' (K ∩ closedBall 0 1)) := by
+    (hs : Lp.ClosedUnderBoundedConvergence K) {x : Lp ℝ ∞ P} (hx : x ∉ K) (r : ℝ) :
+    toL1OfProb ∞ x ∉ closure (toL1OfProb ∞ '' (K ∩ closedBall 0 r)) := by
   intro h
   obtain ⟨v, hv, ht⟩ := mem_closure_iff_seq_limit.mp h
   choose u hu he using hv
   have hlim : Tendsto (fun n ↦ toL1OfProb ∞ (u n)) atTop (𝓝 (toL1OfProb ∞ x)) := by
     simpa only [he] using ht
   obtain ⟨s, _, hseq⟩ := (tendstoInMeasure_of_tendsto_Lp hlim).exists_seq_tendsto_ae
-  refine hx (hs (fun n ↦ u (s n)) x (fun n ↦ (hu (s n)).1) ⟨1, fun n ↦ ?_⟩ hseq)
-  have hn : ‖u (s n)‖ ≤ 1 := mem_closedBall_zero_iff.mp (hu (s n)).2
+  refine hx (hs (fun n ↦ u (s n)) x (fun n ↦ (hu (s n)).1) ⟨r, fun n ↦ ?_⟩ hseq)
+  have hn : ‖u (s n)‖ ≤ r := mem_closedBall_zero_iff.mp (hu (s n)).2
   exact (ae_le_norm_top (u (s n))).mono fun _ hω ↦ hω.trans hn
 
-lemma bound_polar {K : Set (Lp ℝ ∞ P)}
-    (h0 : 0 ∈ K) (hc : Convex ℝ K) (hs : Lp.ClosedUnderBoundedConvergence K)
-    (x : Lp ℝ ∞ P) (hx : x ∉ K) :
-    ∃ z : Lp ℝ 1 P, (∀ y ∈ K, ‖y‖ ≤ 1 → Lp.integralPairing P y z ≤ 1) ∧
-      1 < Lp.integralPairing P x z := by
-  have hv := (hc.inter (convex_closedBall 0 1)).linear_image (toL1OfProb (Q := P) ∞).toLinearMap
+/-- The weak-star closure of each bounded part of a convex set closed under bounded convergence
+stays inside the set. -/
+lemma weakStarClosure_inter_closedBall_subset {K : Set (Lp ℝ ∞ P)}
+    (hc : Convex ℝ K) (hs : Lp.ClosedUnderBoundedConvergence K) (r : ℝ) :
+    Lp.weakStarClosure (K ∩ closedBall 0 r) ⊆ K := by
+  intro x hx
+  by_contra hn
+  have hv := (hc.inter (convex_closedBall 0 r)).linear_image (toL1OfProb (Q := P) ∞).toLinearMap
   obtain ⟨F, a, hF, ha⟩ := geometric_hahn_banach_closed_point hv.closure
-    isClosed_closure (toL1_notMem_closure hs hx)
-  have ht (y : Lp ℝ ∞ P) (hy : y ∈ K) (hn : ‖y‖ ≤ 1) : F (toL1OfProb ∞ y) < a :=
-    hF _ (subset_closure ⟨y, ⟨hy, mem_closedBall_zero_iff.mpr hn⟩, rfl⟩)
-  have hp : 0 < a := by simpa using ht 0 h0 (by simp)
+    isClosed_closure (toL1_notMem_closure hs hn r)
   obtain ⟨v, _, he⟩ := Lp.exists_bounded_dual F
   have hm (y : Lp ℝ ∞ P) : Lp.integralPairing P y (toL1OfProb ∞ v) = F (toL1OfProb ∞ y) := by
     rw [Lp.integralPairing_apply, he]
     exact integral_congr_ae (ae_of_all _ fun ω ↦ mul_comm (y ω) (v ω))
-  refine ⟨a⁻¹ • toL1OfProb ∞ v, fun y hy hn ↦ ?_, ?_⟩
-  · rw [map_smul, smul_eq_mul, hm, inv_mul_le_iff₀ hp, mul_one]
-    exact (ht y hy hn).le
-  · rw [map_smul, smul_eq_mul, hm, lt_inv_mul_iff₀ hp, mul_one]
-    exact ha
+  have hle : Lp.integralPairing P x (toL1OfProb ∞ v) ≤ a :=
+    closure_minimal (X := WeakBilin (Lp.integralPairing P))
+      (t := {y | Lp.integralPairing P y (toL1OfProb ∞ v) ≤ a})
+      (fun y hy ↦ (hm y).trans_le (hF _ (subset_closure ⟨y, hy, rfl⟩)).le)
+      (isClosed_le (WeakBilin.eval_continuous _ _) continuous_const) hx
+  exact (ha.trans_eq (hm x).symm).not_ge hle
 
 lemma integralPairing_rep (F : Lp ℝ 1 P →L[ℝ] ℝ) :
     ∃ x : Lp ℝ ∞ P, ‖x‖ ≤ ‖F‖ ∧ ∀ z, Lp.integralPairing P x z = F z := by
@@ -110,11 +111,10 @@ lemma integralPairing_rep (F : Lp ℝ 1 P →L[ℝ] ℝ) :
   refine ⟨x, ?_, fun z ↦ by rw [Lp.integralPairing_apply, he]⟩
   simpa using Lp.norm_le_of_ae_bound (norm_nonneg F) hx
 
-/-- A convex cone of bounded functions is weak-star closed exactly when it is
-closed under uniformly bounded almost sure convergence. -/
+/-- **Weak-star closed convex sets.** A convex set of bounded functions is weak-star closed exactly
+when it is closed under uniformly bounded almost sure convergence. -/
 theorem weakStarClosure_eq_iff_closedUnderBoundedConvergence
-    {K : Set (Lp ℝ ∞ P)} (h0 : 0 ∈ K) (hc : Convex ℝ K)
-    (hm : ∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) :
+    {K : Set (Lp ℝ ∞ P)} (hc : Convex ℝ K) :
     Lp.weakStarClosure K = K ↔ Lp.ClosedUnderBoundedConvergence K := by
   constructor
   · rintro he u f hu ⟨c, hb⟩ ht
@@ -122,8 +122,8 @@ theorem weakStarClosure_eq_iff_closedUnderBoundedConvergence
   · intro hs
     have hv (x : Lp ℝ ∞ P) : Continuous (Lp.integralPairing P x) :=
       (((ContinuousLinearMap.mul ℝ ℝ).lpPairing P ∞ 1) x).continuous
-    exact (WeakBilin.isClosed_of_unitSlice_separation (Lp.integralPairing P) K
-      integralPairing_rep hm (bound_polar h0 hc hs) hv).closure_eq
+    exact ((WeakBilin.isClosed_iff_closure_inter_closedBall_subset (Lp.integralPairing P)
+      integralPairing_rep hc hv).2 (weakStarClosure_inter_closedBall_subset hc hs)).closure_eq
 
 end Lp
 

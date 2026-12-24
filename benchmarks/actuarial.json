@@ -922,7 +922,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a martingale for the increment filtration (martingale_exp_sub_of_indep_increments), Doob's maximal inequality bounds the probability of reaching 1, and ruin is the increasing union of the bounded events. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
+        "formalization_scope": "Full formal proof of the statement as written, in MathFinLib/Insurance/Lundberg.lean: the exponential e^{−R U_n} is a supermartingale for the increment filtration (lundbergExp_supermartingale; a martingale at an adjustment coefficient, lundbergExp_martingale), and the exponential ruin bound (measure_exists_neg_le_exp, mf-exponential-ruin-bound) applies at the times ℕ, where every path is right-continuous. Discrete time only; the adjustment coefficient is assumed, not constructed, and E[Y_0] > 0 is not used."
       }
     },
     {
@@ -1079,6 +1079,109 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Discrete-time random walk. Neither existence of R nor E[Y_0] > 0 is used."
+      }
+    },
+    {
+      "id": "mf-exponential-ruin-bound",
+      "name": "The Exponential Ruin Bound for Any Surplus",
+      "description": "A surplus X in continuous time that starts at u and has right-continuous paths, both almost surely. If exp(−γX) is a supermartingale for some γ ≥ 0, the probability that X_t < 0 for some t ≥ 0 is at most exp(−γu). Nothing is assumed about the law of the increments, and u is any real number; for u < 0 and for γ = 0 the bound is at least 1. That a positive γ exists is not claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.Lundberg\n\nopen MeasureTheory MathFinLib\nopen scoped NNReal\n\ntheorem exponential_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {γ u : ℝ} (hγ : 0 ≤ γ)\n    (h0 : ∀ᵐ ω ∂P, X 0 ω = u) (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω))\n    (hX : Supermartingale (fun t ω ↦ Real.exp (-γ * X t ω)) 𝓕 P) :\n    P {ω | ∃ t, X t ω < 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  measure_exists_neg_le_exp hγ h0 hX hc\n"
+      },
+      "metadata": {
+        "reference": "Lundberg's inequality by the exponential supermartingale (Asmussen and Albrecher, Ruin Probabilities)",
+        "citations": [
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of measure_exists_neg_le_exp (MathFinLib/Insurance/Lundberg.lean), whose times are any linear order with a first element and a second-countable order topology. When the surplus is negative, exp(−γX) is at least 1, and a nonnegative right-continuous supermartingale reaches the level 1 with probability at most its initial mean (Supermartingale.measure_exists_le_le, MathFinLib/Probability/Martingales/SupermartingaleMaximal.lean). The random-walk bounds mf-lundberg-inequality-random-walk and mf-lundberg-bound-at-nonpositive-entropic-risk are the case of the times ℕ. The bounds for Poisson claims are that case for the walk at the claim times, not the case of continuous time. The module also has the bound for the event X_t ≤ 0 (measure_exists_nonpos_le_exp), for a random initial capital (measure_exists_nonpos_le_integral_exp), and for the last exponent of a range (measure_exists_nonpos_le_exp_of_forall_lt). LIMITS: the exponent γ and the supermartingale property are hypotheses; for increments independent of the past with exponential mean at most 1 the property is supermartingale_exp_of_indep_increments. The bound is an upper bound only. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-jump-diffusion-ruin-bound",
+      "name": "Ruin Bounds for a Jump-Diffusion Surplus and for the Perturbed Cramér–Lundberg Model",
+      "description": "A surplus u + X, where X is a jump-diffusion process (JumpDiffusionProcess) with drift b, volatility σ, jump rate Λ and jump law ν, and almost surely right-continuous paths. (1) If γ ≥ 0, ∫ exp(−γx) dν < ∞ and the Laplace exponent κ(θ) = bθ + σ²θ²/2 + Λ(∫ exp(θx) dν − 1) satisfies κ(−γ) ≤ 0, the surplus is ever at or below zero with probability at most exp(−γu). (2) Let the surplus have premium rate p, volatility σ ≠ 0 and claims at rate β of law Exp(α), subtracted from it. For u ≥ 0 it is ever at or below zero with probability at most exp(−γ₋u), where γ₋ = (σ²α + 2p − √((σ²α − 2p)² + 8σ²β))/(2σ²), which is positive exactly when p > β/α.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.CompensatedClaims\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem jump_diffusion_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    [IsProbabilityMeasure ν] (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {γ : ℝ} (hγ : 0 ≤ γ)\n    (hν : Integrable (fun x ↦ Real.exp (-γ * x)) ν)\n    (hκ : b * -γ + σ ^ 2 * (-γ) ^ 2 / 2 + Λ * (∫ x, Real.exp (-γ * x) ∂ν - 1) ≤ 0) (u : ℝ) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp (-γ * u)) :=\n  h.measure_exists_nonpos_le_exp hc hγ hν hκ u\n\ntheorem perturbed_cramer_lundberg_ruin_bound {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {p σ α : ℝ} {β : ℝ≥0} (hσ : σ ≠ 0) (hα : 0 < α)\n    (h : JumpDiffusionProcess P 𝓕 X p σ β ((expMeasure α).map fun x ↦ -x))\n    (hc : ∀ᵐ ω ∂P, IsRightContinuous (X · ω)) {u : ℝ} (hu : 0 ≤ u) :\n    P {ω | ∃ t, u + X t ω ≤ 0} ≤ ENNReal.ofReal (Real.exp\n      (-((σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)) * u)) :=\n  perturbed_ruin_le hσ hα h hc hu\n\ntheorem perturbed_ruin_rate_pos_iff {p σ β α : ℝ} (hσ : σ ≠ 0) (hα : 0 < α) (hβ : 0 ≤ β) :\n    0 < (σ ^ 2 * α + 2 * p - √((σ ^ 2 * α - 2 * p) ^ 2 + 8 * σ ^ 2 * β)) / (2 * σ ^ 2)\n      ↔ β / α < p :=\n  perturbedRuinRate_pos_iff hσ hα hβ\n"
+      },
+      "metadata": {
+        "reference": "Spielmann, Classification of the bounds on the probability of ruin for Lévy processes with light-tailed jumps (2017), Theorem 1 (B) and Proposition 1",
+        "citations": [
+          {
+            "key": "Spielmann2017",
+            "locator": "Theorem 1 (B) and Proposition 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of JumpDiffusionProcess.measure_exists_nonpos_le_exp, perturbed_ruin_le and perturbedRuinRate_pos_iff (MathFinLib/Insurance/CompensatedClaims.lean). The increments are independent of the past and exp(−γX) has mean exp(κ(−γ)(t − s)) over an increment, so exp(−γ(u + X)) is a supermartingale and mf-exponential-ruin-bound applies in continuous time. In (2) γ₋ is the smaller root of a quadratic and never exceeds α (perturbedRuinRate_le), so κ(−γ) ≤ 0 for all γ in (0, γ₋), and the bound passes to the limit (measure_exists_nonpos_le_exp_of_forall_lt). DIFFERENCES FROM THE SOURCE: the source treats Lévy processes; JumpDiffusionProcess has finitely many jumps in bounded time and fixes the laws of the increments only, so right-continuity of the paths is a hypothesis. In (1) the exponent only has to be nonpositive at −γ. In (2) p > β/α is not assumed; without it the bound is at least 1. The source also lists the case γ₋ ≥ α with the bound exp(−αu); it is not needed, since γ₋ ≤ α (on paper γ₋ < α when β > 0). The claims process of the Cramér–Lundberg model is the case b = σ = 0 (claimsProcess_ruin_le). That a sum built from a Poisson process is a JumpDiffusionProcess is not proved. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-optimal-dividend-problem",
+      "name": "The Optimal Dividend Problem of Several Insurers along a Poisson Process",
+      "description": "Insurers i ∈ ι, finitely many, collect premiums at rates p_i. Claims arrive at the times of a Poisson process; each claim is a vector on the orthant, and the claims are i.i.d. and independent of the process. The insurers pay dividends until a claim makes one surplus negative. (1) The optimal value is the supremum over the admissible strategies, which are functions of the waiting times and the claims, of the expected discounted weighted dividends along these claims. (2) From an initial surplus x ≥ 0 it is at most a·x + a·p/c, with the weights a and the discount rate c, so it is finite. A penalty at ruin and switching to another business are not in the model. No HJB equation is proved, and no optimal strategy is claimed.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.OptimalDividends.FirstClaim\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped ENNReal NNReal\n\ntheorem optimal_dividend_value_eq {ι : Type*} [Fintype ι] (M : DividendModel ι) (x : ι → ℝ)\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P)\n    (hrate : (rate : ℝ) = M.intensity) {U : ℕ → Ω → ι → ℝ} (hU : ∀ k, Measurable (U k))\n    (hlaw : ∀ k, P.map (U k) = M.claimLaw) (hindep : iIndepFun U P)\n    (hNU : IndepFun (fun ω t ↦ N t ω) (fun ω k ↦ U k ω) P) :\n    M.value x\n      = ⨆ L : M.Strategy x, ∫⁻ ω, M.payoff (L.pay fun k ↦ (interarrival N k ω, U k ω)) ∂P :=\n  M.value_eq_iSup_lintegral x hN hrate hU hlaw hindep hNU\n\ntheorem optimal_dividend_value_le {ι : Type*} [Fintype ι] (M : DividendModel ι) {x : ι → ℝ}\n    (hx : 0 ≤ x) :\n    M.value x ≤ ENNReal.ofReal (M.weight ⬝ᵥ x + M.weight ⬝ᵥ M.premium / M.discount) :=\n  iSup_le fun L ↦ DividendModel.Strategy.value_le_ofReal L hx\n"
+      },
+      "metadata": {
+        "reference": "Azcue and Muler, A multidimensional problem of optimal dividends with irreversible switching (arXiv 1804.02547), Section 2",
+        "citations": [
+          {
+            "key": "AzcueMuler2018",
+            "locator": "Section 2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of DividendModel.value_eq_iSup_lintegral and Strategy.value_le_ofReal (MathFinLib/Insurance/OptimalDividends/FirstClaim.lean) for the model of MathFinLib/Insurance/OptimalDividends/Model.lean. There the scenarios are sequences of waiting times and claim vectors with a product law. By IsPoissonProcess.iIndepFun_interarrival the interarrival times of a Poisson process with independent i.i.d. claims have this law (hasLaw_scenario), which gives (1). Information at time t is generated by the times and sizes of the claims up to t. A claim that brings a surplus to exactly 0 is survived. Between claims the surplus of each company is cramerLundbergSurplus (reserve_eq_cramerLundbergSurplus). DIFFERENCES FROM THE SOURCE: the penalty at ruin and the irreversible switch are left out; coverage and the stop at ruin are asked only on scenarios with positive waiting times and nonnegative claims, which have full measure; a finite first moment of the claims and no atom at 0 are not asked. NOT PROVED: the HJB variational inequality, regularity of the value and the existence of an optimal strategy in general. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-dividend-boundary-waiting",
+      "name": "Waiting Is Optimal on a Piece of the Free Boundary for Two Insurers",
+      "description": "Two insurers pay dividends until one is ruined. (1) Premium rates 1 and 17, claim rate, discount rate and weights 1; a claim costs the first insurer 2 and the second an Exp(1) amount. For 0 < T < 1/250 and t = log(1 + (e^(17T) − e^(−2T))/19 − (1 − e^(−2T))/2)/2, the point (2 − t, log 8 − 17(T + t)) is on the boundary between the region in which the second insurer pays a lump and the region in which both wait. An optimal strategy from there exists, and each optimal strategy pays nothing before the time t > 0 and the first claim. (2) So at each of these points no optimal strategy pays a lump at once, and none keeps the surplus in the closed payment regions, in particular not on the boundary. (3) The same holds on a piece of the boundary for any premium rates, weights, claim rate and discount rate, if a claim costs the first insurer a fixed amount m and the second an Exp(d) amount, under three explicit conditions on these numbers. This does not decide the conjecture of Azcue and Muler about the boundaries in their two examples, where a claim hits one company and the companies may merge.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Insurance.OptimalDividends.ExponentialClaims\n\nopen Set MathFinLib MathFinLib.DividendModel\n\ntheorem dividend_boundary_waiting {T : ℝ} (hT : 0 < T) (hT1 : T < 1 / 250) :\n    let t := Real.log (1 + (Real.exp (17 * T) - Real.exp (-(2 * T))) / 19\n      - (1 - Real.exp (-(2 * T))) / 2) / 2\n    twoInsurers.IsWaitingBoundaryPoint 1 ![2 - t, Real.log 8 - 17 * (T + t)] t :=\n  twoInsurers_isWaitingBoundaryPoint hT hT1\n\ntheorem dividend_boundary_not_lump_not_slide {T : ℝ} (hT : 0 < T) (hT1 : T < 1 / 250) :\n    let t := Real.log (1 + (Real.exp (17 * T) - Real.exp (-(2 * T))) / 19\n      - (1 - Real.exp (-(2 * T))) / 2) / 2\n    let P : Fin 2 → ℝ := ![2 - t, Real.log 8 - 17 * (T + t)]\n    P ∈ frontier (twoInsurers.payRegion 1) ∧ P ∈ closure (interior twoInsurers.waitRegion) ∧\n      (∃ L : twoInsurers.Strategy P, L.IsOptimal) ∧\n      ∀ L : twoInsurers.Strategy P, L.IsOptimal →\n        ¬ L.LumpAtStart ∧ ¬ L.StaysIn (⋃ i, closure (twoInsurers.payRegion i)) :=\n  twoInsurers_not_lump_not_slide hT hT1\n\ntheorem dividend_boundary_waiting_exponential {M : DividendModel (Fin 2)} {m d : ℝ}\n    (hF : M.HasExponentialClaims m d) (hd : 0 < d) (hκ : 1 < M.levelRatio d)\n    (hγ : M.IsThreshold m (M.levelGain m (Real.log (M.levelRatio d) / d)))\n    (hpos : 0 < M.levelGain m (Real.log (M.levelRatio d) / d)) :\n    ∃ T₁ > 0, ∀ T, 0 < T → T < T₁ → M.IsWaitingBoundaryPoint 1\n      (M.approach m (Real.log (M.levelRatio d) / d) (M.waitTime (M.exponentialSlope d) T) T)\n      (M.waitTime (M.exponentialSlope d) T) :=\n  HasExponentialClaims.exists_isWaitingBoundaryPoint hF hd hκ hγ hpos\n"
+      },
+      "metadata": {
+        "reference": "Azcue and Muler (arXiv 1804.02547), Section 6; Azcue, Muler and Palmowski (arXiv 1603.07019), Section 6; the example is from issue #549",
+        "citations": [
+          {
+            "key": "AzcueMuler2018",
+            "locator": "Section 6"
+          },
+          {
+            "key": "AzcueMulerPalmowski2019",
+            "locator": "Section 6"
+          }
+        ],
+        "difficulty": "research",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. Re-export of twoInsurers_isWaitingBoundaryPoint, twoInsurers_not_lump_not_slide and HasExponentialClaims.exists_isWaitingBoundaryPoint (MathFinLib/Insurance/OptimalDividends/ExponentialClaims.lean). IsWaitingBoundaryPoint says: the point is in the closure of the interior of the payment region of company 2 and of the waiting region, and in no payment region; an optimal strategy exists; every optimal strategy pays nothing before t and the first claim; and the premiums carry the surplus through the interior of the waiting region until t. The value near the point is computed exactly (IsWaitingArc.value_eq_arcGain): conditioning on the first claim bounds every strategy by the mean gain at the next claim (Strategy.value_le_of_holdGain), and the path that pays only what is above (m, log κ/d) attains the bound (follow_value). The criterion behind it (IsWaitingArc.isWaitingBoundaryPoint, exists_isWaitingArc) holds for every claim law of company 2 if IsThreshold holds and the gain at the level m is concave, with a positive largest value at some y > 0, and is continuously differentiable and strictly smaller just below y. The regions are defined by the optimal controls: a point is in a payment region if some immediate lump of that company loses nothing, and in the waiting region if an optimal strategy exists and every optimal one pays nothing before some time t > 0 and the first claim. The source reads them off the HJB equation; no relation between the two definitions is proved. SCOPE: company 1 loses the same amount at each claim, there are two companies, no penalty at ruin and no switching. (3) gives no length of the piece. NOT PROVED: the form of the optimal control at other points of the boundary, the conjecture of Azcue and Muler (2018, Section 6) for the boundaries in their two examples, and any claim about their numerical scheme. A control of this kind was described from numerical results by Azcue, Muler and Palmowski (Section 6). Part of MF-OP-013, which stays open. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

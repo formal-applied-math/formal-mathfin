@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import Mathlib.MeasureTheory.Function.Floor
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 
 /-!
 # Predictable Brownian integration under pathwise square integrability
@@ -118,46 +119,18 @@ theorem energy_monotone (hσ : PathwiseSquareIntegrable ℱ T σ) (ω : Ω) :
 theorem energy_stronglyAdapted (hσ : PathwiseSquareIntegrable ℱ T σ) :
     StronglyAdapted ℱ (energy T σ) := by
   intro t
-  let u := min t T
-  have hProg := hσ.predictable.isStronglyProgressive u
-  let : MeasurableSpace Ω := ℱ u
-  have htime : Measurable (fun s : ℝ≥0 ↦ (⟨min s u, min_le_right s u⟩ : Set.Iic u)) :=
-    (measurable_id.min measurable_const).subtype_mk
-  have hjoint : StronglyMeasurable (fun p : Ω × ℝ≥0 ↦ σ (min p.2 u) p.1) :=
-    hProg.comp_measurable ((htime.comp measurable_snd).prodMk measurable_fst)
-  have hEq : energy T σ t = fun ω ↦ ∫ s in Set.Ioc 0 u, σ (min s u) ω ^ 2 ∂timeMeasure := by
-    funext ω
-    rw [energy_eq]
-    exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by rw [min_eq_left hs.2]
-  rw [hEq]
-  exact (hjoint.pow 2).integral_prod_right |>.mono (ℱ.mono (min_le_left t T))
+  have hsq : IsStronglyPredictable ℱ fun s ω ↦ σ s ω ^ 2 :=
+    (continuous_pow 2).comp_stronglyMeasurable hσ.predictable
+  rw [show energy T σ t = AdaptedDrift.driftPath (fun s ω ↦ σ s ω ^ 2) (min t T) from
+    funext fun ω ↦ energy_eq t ω]
+  exact (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyPredictable hsq (min t T)).mono
+    (ℱ.mono (min_le_left t T))
 
 theorem energy_continuous (hσ : PathwiseSquareIntegrable ℱ T σ) (ω : Ω) :
     Continuous fun t ↦ energy T σ t ω := by
-  have hEq : (fun t ↦ energy T σ t ω) =
-      fun t ↦ ∫ s, (Set.Iic t).indicator (fun r ↦ σ r ω ^ 2) s ∂(timeMeasureT T) := by
-    funext t
-    rw [energy, integral_indicator measurableSet_Iic]
-  rw [hEq, continuous_iff_continuousAt]
-  intro t
-  have hInt := hσ.integrable_sq ω
-  refine continuousAt_of_dominated (bound := fun s ↦ σ s ω ^ 2)
-    (Eventually.of_forall fun _ ↦ hInt.aestronglyMeasurable.indicator measurableSet_Iic) ?_ hInt ?_
-  · exact Eventually.of_forall fun u ↦ ae_of_all _ fun s ↦
-      (norm_indicator_le_norm_self _ _).trans_eq (Real.norm_of_nonneg (sq_nonneg (σ s ω)))
-  · have hne : ∀ᵐ s ∂(timeMeasureT T), s ≠ t := by
-      refine (ae_mono Measure.restrict_le_self) ?_
-      change ∀ᵐ s ∂timeMeasure, s ≠ t
-      rw [ae_iff]
-      simpa only [not_not, Set.ofPred_eq_eq_singleton] using timeMeasure_singleton t
-    filter_upwards [hne] with s hst
-    rcases lt_or_gt_of_ne hst with hlt | hgt
-    · refine (continuousAt_congr ?_).mpr (continuousAt_const (y := σ s ω ^ 2))
-      filter_upwards [Ioi_mem_nhds hlt] with u hu
-      exact Set.indicator_of_mem hu.le _
-    · refine (continuousAt_congr ?_).mpr (continuousAt_const (y := (0 : ℝ)))
-      filter_upwards [Iio_mem_nhds hgt] with u hu
-      exact Set.indicator_of_notMem (not_le.mpr hu) _
+  simp only [energy_eq]
+  exact (AdaptedDrift.continuousOn_setIntegral_Ioc (hσ.integrable_sq ω)).comp_continuous
+    (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right t T⟩
 
 /-- First time the energy reaches `n + 1`, capped at `T`. -/
 def energyStop (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ≥0 :=

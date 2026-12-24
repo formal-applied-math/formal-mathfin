@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -32,6 +32,7 @@ of their price increments), so the transform is real-valued. The scalar theorem 
 * `martingaleTransform_succ`: a new period contributes its holding paired with the price increment.
 * `integral_inner_sub_eq_zero`: a bounded `𝓖 s`-measurable weight `φ` against a martingale
   increment has zero mean, `∫ ⟪φ, N t − N s⟫ dμ = 0` for `s ≤ t`.
+* `stronglyAdapted_martingaleTransform`: the transform of an adapted sequence is adapted.
 * `martingaleTransform_isMartingale`: the transform of a martingale `M` by a bounded process `A`
   with `A (n + 1)` adapted is a martingale (Theorem 2.2.9).
 
@@ -135,20 +136,26 @@ end Increment
 omit [CompleteSpace F] in
 /-- Each summand `⟪A_{k+1}(ω), M_{k+1}(ω) − M_k(ω)⟫` is `𝓕 n`-measurable when `k < n`. -/
 lemma stronglyMeasurable_inner_succ_sub
-    (hM : Martingale M 𝓕 μ) (hA : StronglyAdapted 𝓕 (fun n ↦ A (n + 1)))
+    (hM : StronglyAdapted 𝓕 M) (hA : StronglyAdapted 𝓕 (fun n ↦ A (n + 1)))
     (n k : ℕ) (hk : k < n) :
     StronglyMeasurable[𝓕 n] (fun ω ↦ ⟪A (k + 1) ω, M (k + 1) ω - M k ω⟫_ℝ) :=
   (hA.stronglyMeasurable_le hk.le).inner
-    ((hM.stronglyAdapted.stronglyMeasurable_le (Nat.succ_le_of_lt hk)).sub
-      (hM.stronglyAdapted.stronglyMeasurable_le hk.le))
+    ((hM.stronglyMeasurable_le (Nat.succ_le_of_lt hk)).sub (hM.stronglyMeasurable_le hk.le))
 
 omit [CompleteSpace F] in
-/-- The martingale transform is adapted. -/
-private lemma martingaleTransform_adapted
-    (hM : Martingale M 𝓕 μ) (hA : StronglyAdapted 𝓕 (fun n ↦ A (n + 1))) :
+/-- The transform of an adapted sequence is adapted if `A (n + 1)` is known at time `n`. -/
+theorem stronglyAdapted_martingaleTransform
+    (hM : StronglyAdapted 𝓕 M) (hA : StronglyAdapted 𝓕 (fun n ↦ A (n + 1))) :
     StronglyAdapted 𝓕 (martingaleTransform A M) := fun n ↦
   Finset.stronglyMeasurable_fun_sum (m := 𝓕 n) (M := ℝ) (Finset.range n) fun k hk ↦
     stronglyMeasurable_inner_succ_sub hM hA n k (Finset.mem_range.mp hk)
+
+/-- The scalar transform of an adapted sequence is adapted, written as a sum. -/
+theorem stronglyAdapted_transform {f v : ℕ → Ω → ℝ} (hf : StronglyAdapted 𝓕 f)
+    (hv : ∀ n, StronglyMeasurable[𝓕 n] (v (n + 1))) :
+    StronglyAdapted 𝓕 fun n ω ↦ ∑ k ∈ Finset.range n, v (k + 1) ω * (f (k + 1) ω - f k ω) := by
+  have h : StronglyAdapted 𝓕 (martingaleTransform v f) := stronglyAdapted_martingaleTransform hf hv
+  simpa only [← martingaleTransform_real] using h
 
 /-- Each summand is integrable (bounded `A` paired with an integrable martingale increment). -/
 lemma integrable_inner_succ_sub
@@ -187,7 +194,8 @@ theorem martingaleTransform_isMartingale
     (hM : Martingale M 𝓕 μ) (hA : StronglyAdapted 𝓕 (fun n ↦ A (n + 1)))
     (hA_bdd : ∃ K : ℝ, ∀ᵐ ω ∂μ, ∀ n, ‖A n ω‖ ≤ K) :
     Martingale (martingaleTransform A M) 𝓕 μ :=
-  martingale_of_condExp_sub_eq_zero_nat (martingaleTransform_adapted hM hA)
+  martingale_of_condExp_sub_eq_zero_nat
+    (stronglyAdapted_martingaleTransform hM.stronglyAdapted hA)
     (integrable_martingaleTransform hM hA hA_bdd)
     (martingaleTransform_condExp_increment hM hA hA_bdd)
 

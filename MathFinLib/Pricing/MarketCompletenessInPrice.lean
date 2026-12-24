@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Pricing.MarketCompleteness
+public import MathFinLib.Pricing.VectorMarketCompleteness
 
 /-! # Replication as a holding in the price
 
@@ -116,9 +117,9 @@ theorem pricePath_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (S₀ : �
 wealth `𝔼_μ[H] + ∫₀ᵀ ψ dS` of a **unique** holding `ψ` in the price, provided the volatility
 is a.e. nonzero.
 
-Martingale representation supplies the hedge `φ` against `B`; surjectivity of multiplication by
-`σ` rewrites it as `σψ`; and the chain rule turns `∫ψ dS` back into `∫φ dB`. Uniqueness is
-injectivity of an isometry. -/
+This is the market with one asset and one driver of `exists_replicating_holdings_ae_unique`, whose
+exposure to `B` is `φ`; surjectivity of multiplication by `σ` rewrites `φ` as `σψ`, and the chain
+rule turns `∫ψ dS` back into `∫φ dB`. Uniqueness is injectivity of an isometry. -/
 theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
@@ -128,7 +129,24 @@ theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
       (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
         + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
-  obtain ⟨φ, hφ, -⟩ := exists_replicating_strategy hB hBmeas hBcont T H hHmeas
+  -- the hedge against `B`, from the market with the single loading `σ`
+  obtain ⟨φ, hφ⟩ : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM hB T hBmeas φ ω := by
+    have key (ℱ : Filtration ℝ≥0 mΩ)
+        (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
+        (hW : IsFilteredPreBrownian B ℱ μ) (v : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (hv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), v z ≠ 0)
+        (hm : AEStronglyMeasurable[ℱ T] (⇑H) μ) :
+        ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+          (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
+            + FilteredIto.CommonIntegral.itoIntegralCLMT hW T φ ω := by
+      have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
+      obtain ⟨_, φ, -, -, hrep, -⟩ := exists_replicating_holdings_ae_unique h T (fun _ _ ↦ v)
+        hℱ (fun _ ↦ hBcont) (by simpa only [Matrix.det_unique, Matrix.of_apply] using hv) H hm
+      refine ⟨φ (), ?_⟩
+      simpa only [Finset.univ_unique, Finset.sum_singleton] using hrep
+    have hunique := jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas
+    exact key _ hunique.symm (hB.isFilteredPreBrownian hBmeas) σ hσ hHmeas
   -- the type ascription matters: `exists_mulLI_eq` produces the `sqWeight` form, which is
   -- `bracketMeasure` only up to unfolding, and instance search does not unfold it
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),

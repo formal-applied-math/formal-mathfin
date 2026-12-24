@@ -22,6 +22,10 @@ stochastic integrals coincide by stopping-time locality. For an arbitrary spatia
 test, the stochastic term is the eventually constant limit of the integrals of smooth
 cutoffs, on each almost surely bounded state path on the horizon.
 
+When the initial σ-algebra contains the null sets, `ito_formula_localState_gradient` names that
+limit as the sum of the local integrals of the true gradient, and `ito_formula_localState_c12`
+adds time dependence.  The statements here need no such hypothesis.
+
 ## Main definitions
 
 * `localState`: the finite-dimensional state driven by the predictable localized Brownian integrals.
@@ -75,10 +79,8 @@ theorem localState_contProcess (hB : IsBrownianFamily B ℱ μ)
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (fun t ↦ (hy i).stronglyMeasurable.mono (ℱ.mono (zero_le (a := t))))
       (fun _ _ ↦ continuousWithinAt_const)
-  have haC (ω : Ω) : Continuous fun t ↦ driftPath (a i) t ω := by
-    refine continuous_iff_continuousAt.mpr fun t ↦ ?_
-    exact (continuousOn_primitive (T := t + 1) (haCont i ω).continuousOn).continuousAt
-      (mem_of_superset (Iio_mem_nhds (lt_add_one t)) fun s hs ↦ ⟨zero_le, hs.le⟩)
+  have haC (ω : Ω) : Continuous fun t ↦ driftPath (a i) t ω :=
+    continuous_timeMeasure_primitive (haCont i ω)
   have haP : IsStronglyPredictable ℱ (driftPath (a i)) :=
     StronglyAdapted.isStronglyPredictable_of_leftContinuous
       (stronglyAdapted_driftPath_of_continuous (ha i) (haCont i))

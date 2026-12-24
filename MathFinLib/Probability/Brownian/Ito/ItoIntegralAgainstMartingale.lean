@@ -17,9 +17,9 @@ For a fixed predictable `φ ∈ L²(trim_T)` write `M := φ●B` for the Itô in
 
 In the standard theory `M` is a continuous `L²` martingale with bracket `d⟨M⟩ = φ² ds ⊗ dμ`, so
 the integrands square-integrable against it are `L²(⟨M⟩) = L²(φ²·trim_T)`. That is the
-motivation for `bracketMeasure` below, and it is worth being exact about its status here: the
-library has no quadratic-variation *object*, so `bracketMeasure` is *defined* as `φ²·trim_T`
-and "bracket" is a name for it. What earns the name is `norm_sq_increment_eq_bracket`: the
+motivation for `bracketMeasure` below, which is *defined* as `φ²·trim_T`, with no bracket process.
+`ItoBracket` constructs that process and shows that `bracketMeasure` is its Doléans measure
+(`trim_doleans_itoProcess`). Here the name is earned by `norm_sq_increment_eq_bracket`: the
 unconditional second moment of an increment is the measure of its time band,
 
   `𝔼[(M_b − M_a)²] = ⟨M⟩((a,b] × Ω)`,
@@ -27,8 +27,8 @@ unconditional second moment of an increment is the measure of its time band,
 which is the defining property quadratic variation is for, at the level of expectations. The
 conditional refinement (`𝔼[(M_b−M_a)² | 𝓕_a] = 𝔼[⟨M⟩_b−⟨M⟩_a | 𝓕_a]`) is not claimed *here* but does
 ship, in `PointwiseBracket` (`condExp_band_second_moment`) and `BracketCompensator`
-(`condExp_sq_sub_bracket`). What is claimed nowhere yet is a pathwise bracket; pathwise continuity
-of `M` lives in `ItoIntegralProcessContinuousModification`, not here. The integral itself is
+(`condExp_sq_sub_bracket`). Pathwise continuity of `M` lives in
+`ItoIntegralProcessContinuousModification`, not here. The integral itself is
 
   `∫ψ dM := ∫ ψφ dB`,
 

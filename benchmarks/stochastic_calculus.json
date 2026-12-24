@@ -181,16 +181,16 @@
         "citations": [],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal derivation (MathFinLib.ito_formula_itoProcess): the Ito formula for f(X) where X_t = X0 + b*t + sigma*B_t is a constant-coefficient Ito process (constant drift b, constant diffusion sigma) and f is any C^3 function of at-most-exponential growth (|f^(k) x| <= C*exp(lam*|x|), k=1,2,3). f(X_T) - f(X_0) decomposes as the GENUINE continuous Ito integral itoIntegralCLM of the diffusion s |-> sigma*f'(X_s), plus the drift integral of f'(X_s)*b + (1/2)*f''(X_s)*sigma^2 -- i.e. integral f'(X)dX + (1/2) integral f''(X)sigma^2 ds, exposing the dX = b ds + sigma dB structure. GENERALIZES ito_formula_gbm (the f = S0*exp, b = m-sigma^2/2 case) from the exponential value function to an arbitrary C^3 exponential-growth f. Method = the SAME time-localization: the inner exponent b*t is t-unbounded, so the localized formula is applied to the time-localized inner map (t,x) |-> X0 + b*phi_n(t) + sigma*x with phi_n = SmoothTrunc.cut n, n = ceil(T), the identity on [0,T] yet globally bounded, so the exponential-in-x growth bounds on the six partials hold UNIFORMLY in time; on [0,T] phi_n = id, phi_n' = 1, so the cutoff drops out. Constant coefficients keep the diffusion integrand sigma*f'(X_s) a function of B_s (handled directly by the tower); general adapted coefficients (the full semimartingale Ito formula, needing the Ito integral against random integrands) remain the open frontier. Lives in MathFinLib/Probability/Brownian/Ito/ItoFormulaItoProcess.lean. Axioms-clean. The statement NAMES the diffusion integrand (gfx =ae sigma*f'(X_.)), the time cutoff erasing itself because the trim measure charges only (0,T] x Omega where it is the identity."
+        "formalization_scope": "Full formal derivation (MathFinLib.ito_formula_itoProcess): the Ito formula for f(X) where X_t = X0 + b*t + sigma*B_t is a constant-coefficient Ito process (constant drift b, constant diffusion sigma) and f is any C^3 function of at-most-exponential growth (|f^(k) x| <= C*exp(lam*|x|), k=1,2,3). f(X_T) - f(X_0) decomposes as the GENUINE continuous Ito integral itoIntegralCLM of the diffusion s |-> sigma*f'(X_s), plus the drift integral of f'(X_s)*b + (1/2)*f''(X_s)*sigma^2 -- i.e. integral f'(X)dX + (1/2) integral f''(X)sigma^2 ds, exposing the dX = b ds + sigma dB structure. GENERALIZES ito_formula_gbm (the f = S0*exp, b = m-sigma^2/2 case) from the exponential value function to an arbitrary C^3 exponential-growth f. Method = the SAME time-localization: the inner exponent b*t is t-unbounded, so the localized formula is applied to the time-localized inner map (t,x) |-> X0 + b*phi_n(t) + sigma*x with phi_n = SmoothTrunc.cut n, n = ceil(T), the identity on [0,T] yet globally bounded, so the exponential-in-x growth bounds on the six partials hold UNIFORMLY in time; on [0,T] phi_n = id, phi_n' = 1, so the cutoff drops out. Constant coefficients keep the diffusion integrand sigma*f'(X_s) a function of B_s (handled directly by the tower); continuous adapted coefficients are entry sc-ito-formula-adapted-process, and general semimartingales are entries sc-ito-formula-continuous-semimartingale and sc-ito-formula-jumps. Lives in MathFinLib/Probability/Brownian/Ito/ItoFormulaItoProcess.lean. Axioms-clean. The statement NAMES the diffusion integrand (gfx =ae sigma*f'(X_.)), the time cutoff erasing itself because the trim measure charges only (0,T] x Omega where it is the identity."
       }
     },
     {
       "id": "sc-ito-formula-td-process",
       "name": "The Time-Dependent Itô Formula as a Process (Semimartingale Decomposition)",
-      "description": "Itô's lemma as a process identity holding for every t ≤ T simultaneously: f(t,B_t) − f(0,B_0) =ᵐ (f_x(·,B) ● B)_t + ∫₀ᵗ (f_t + ½f_xx)(s,B_s) ds, the stochastic term the genuine Itô-integral PROCESS itoProcessL2Inf t F — a continuous L² martingale admitting an everywhere-continuous local-martingale modification on the null-augmented Brownian filtration. Lifts the terminal Itô formula (single fixed-T statement) to the full semimartingale decomposition: the compensated process f(t,B_t)−f(0,B_0)−∫₀ᵗ drift is (a modification of) a continuous local martingale.",
+      "description": "Itô's lemma as a process identity, for f with bounded partial derivatives: one square-integrable predictable integrand F serves every t ≤ T, and at each t ≤ T, almost surely, f(t,B_t) − f(0,B_0) = (F ● B)_t + ∫₀ᵗ (f_t + ½f_xx)(s,B_s) ds. The null set may depend on t. The stochastic term is a martingale and has a modification with continuous paths that is a local martingale on the null-augmented Brownian filtration. So f(t,B_t) − f(0,B_0) − ∫₀ᵗ (f_t + ½f_xx)(s,B_s) ds is a modification, on [0, T], of a continuous local martingale.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess\n\nopen MathFinLib.ItoIntegralL2 (natFiltration)\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessL2Infinite\n  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral MathFinLib.ItoLocalMartingale\nopen scoped NNReal ENNReal\n\n/-- **Itô's lemma as a process (semimartingale decomposition).** For `f(t,x) ∈ C^{1,2}` with\nbounded partials, there is a `[0,∞)` predictable `L²` integrand `F` (realizing `f_x(s,B_s)` on\n`(0,T]`) such that, for **every** `t ≤ T` simultaneously,\n`f(t,B_t) − f(0,B_0) =ᵐ (itoProcessL2Inf t F) + ∫₀ᵗ (f_t + ½f_xx)(s,B_s) ds`, the stochastic term\nthe Itô-integral *process* `(f_x(·,B) ● B)_t`. That process is a continuous `L²` martingale and\nadmits an everywhere-continuous local-martingale modification on the null-augmented Brownian\nfiltration — so the compensated process `f(t,B_t) − f(0,B_0) − ∫₀ᵗ drift` is (a modification of) a\ncontinuous local martingale. Lives in `MathFinLib/Probability/Brownian/Ito/ItoFormulaProcess.lean`. -/\ntheorem ito_formula_td_process_corpus\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 => B s ω))\n    (T : ℝ≥0) {f f_t f_x f_xx f_tt f_tx f_xxx : ℝ → ℝ → ℝ}\n    (hf_t : ∀ t x, HasDerivAt (fun s => f s x) (f_t t x) t)\n    (hf_tt : ∀ t x, HasDerivAt (fun s => f_t s x) (f_tt t x) t)\n    (hf_tx : ∀ t x, HasDerivAt (fun u => f_t t u) (f_tx t x) x)\n    (hf_x : ∀ t x, HasDerivAt (fun u => f t u) (f_x t x) x)\n    (hf_xx : ∀ t x, HasDerivAt (fun u => f_x t u) (f_xx t x) x)\n    (hf_xxx : ∀ t x, HasDerivAt (fun u => f_xx t u) (f_xxx t x) x)\n    (hf_x_cont : Continuous fun p : ℝ × ℝ => f_x p.1 p.2)\n    (hf_xx_cont : Continuous fun p : ℝ × ℝ => f_xx p.1 p.2)\n    {Ct C1 C2 Ctt Ctx Cxxx : ℝ}\n    (hbd_t : ∀ t x, |f_t t x| ≤ Ct) (hbd_x : ∀ t x, |f_x t x| ≤ C1)\n    (hbd_xx : ∀ t x, |f_xx t x| ≤ C2)\n    (hbd_tt : ∀ t x, |f_tt t x| ≤ Ctt) (hbd_tx : ∀ t x, |f_tx t x| ≤ Ctx)\n    (hbd_xxx : ∀ t x, |f_xxx t x| ≤ Cxxx) :\n    ∃ F : Lp ℝ 2 ((timeMeasure.prod μ).trim\n      (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod),\n      (∀ t : ℝ≥0, t ≤ T →\n        (fun ω => f (t : ℝ) (B t ω) - f 0 (B 0 ω)) =ᵐ[μ]\n          (fun ω => (itoProcessL2Inf hB t hBmeas F) ω\n            + ∫ s in Set.Ioc 0 t,\n                (f_t s (B s ω) + (1 / 2) * f_xx s (B s ω)) ∂ItoIntegralL2.timeMeasure)) ∧\n      (∀ (i j : ℝ≥0), i ≤ j →\n        μ[(itoProcessL2Inf hB j hBmeas F : Ω → ℝ) | natFiltration hBmeas i]\n          =ᵐ[μ] (itoProcessL2Inf hB i hBmeas F : Ω → ℝ)) ∧\n      (∃ X : ℝ≥0 → Ω → ℝ,\n        (∀ t, X t =ᵐ[μ] (itoProcessL2Inf hB t hBmeas F : Ω → ℝ)) ∧\n        (∀ ω, Continuous fun t => X t ω) ∧\n        IsLocalMartingale X (augFiltration (μ := μ) hBmeas) μ) :=\n  MathFinLib.ito_formula_td_process hB hBmeas hBcont T hf_t hf_tt hf_tx hf_x hf_xx hf_xxx\n    hf_x_cont hf_xx_cont hbd_t hbd_x hbd_xx hbd_tt hbd_tx hbd_xxx\n"
+        "lean": "import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess\n\nopen MathFinLib.ItoIntegralL2 (natFiltration)\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessL2Infinite\n  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral MathFinLib.ItoLocalMartingale\nopen scoped NNReal ENNReal\n\n/-- **Itô's lemma as a process (semimartingale decomposition).** For `f(t,x) ∈ C^{1,2}` with\nbounded partials, there is a `[0,∞)` predictable `L²` integrand `F` (realizing `f_x(s,B_s)` on\n`(0,T]`), the same for every `t ≤ T`, such that for each `t ≤ T`\n`f(t,B_t) − f(0,B_0) =ᵐ (itoProcessL2Inf t F) + ∫₀ᵗ (f_t + ½f_xx)(s,B_s) ds`, the stochastic term\nthe Itô-integral *process* `(f_x(·,B) ● B)_t`. That process is a continuous `L²` martingale and\nadmits an everywhere-continuous local-martingale modification on the null-augmented Brownian\nfiltration — so the compensated process `f(t,B_t) − f(0,B_0) − ∫₀ᵗ drift` is (a modification of) a\ncontinuous local martingale. Lives in `MathFinLib/Probability/Brownian/Ito/ItoFormulaProcess.lean`. -/\ntheorem ito_formula_td_process_corpus\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous (fun s : ℝ≥0 => B s ω))\n    (T : ℝ≥0) {f f_t f_x f_xx f_tt f_tx f_xxx : ℝ → ℝ → ℝ}\n    (hf_t : ∀ t x, HasDerivAt (fun s => f s x) (f_t t x) t)\n    (hf_tt : ∀ t x, HasDerivAt (fun s => f_t s x) (f_tt t x) t)\n    (hf_tx : ∀ t x, HasDerivAt (fun u => f_t t u) (f_tx t x) x)\n    (hf_x : ∀ t x, HasDerivAt (fun u => f t u) (f_x t x) x)\n    (hf_xx : ∀ t x, HasDerivAt (fun u => f_x t u) (f_xx t x) x)\n    (hf_xxx : ∀ t x, HasDerivAt (fun u => f_xx t u) (f_xxx t x) x)\n    (hf_x_cont : Continuous fun p : ℝ × ℝ => f_x p.1 p.2)\n    (hf_xx_cont : Continuous fun p : ℝ × ℝ => f_xx p.1 p.2)\n    {Ct C1 C2 Ctt Ctx Cxxx : ℝ}\n    (hbd_t : ∀ t x, |f_t t x| ≤ Ct) (hbd_x : ∀ t x, |f_x t x| ≤ C1)\n    (hbd_xx : ∀ t x, |f_xx t x| ≤ C2)\n    (hbd_tt : ∀ t x, |f_tt t x| ≤ Ctt) (hbd_tx : ∀ t x, |f_tx t x| ≤ Ctx)\n    (hbd_xxx : ∀ t x, |f_xxx t x| ≤ Cxxx) :\n    ∃ F : Lp ℝ 2 ((timeMeasure.prod μ).trim\n      (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod),\n      (∀ t : ℝ≥0, t ≤ T →\n        (fun ω => f (t : ℝ) (B t ω) - f 0 (B 0 ω)) =ᵐ[μ]\n          (fun ω => (itoProcessL2Inf hB t hBmeas F) ω\n            + ∫ s in Set.Ioc 0 t,\n                (f_t s (B s ω) + (1 / 2) * f_xx s (B s ω)) ∂ItoIntegralL2.timeMeasure)) ∧\n      (∀ (i j : ℝ≥0), i ≤ j →\n        μ[(itoProcessL2Inf hB j hBmeas F : Ω → ℝ) | natFiltration hBmeas i]\n          =ᵐ[μ] (itoProcessL2Inf hB i hBmeas F : Ω → ℝ)) ∧\n      (∃ X : ℝ≥0 → Ω → ℝ,\n        (∀ t, X t =ᵐ[μ] (itoProcessL2Inf hB t hBmeas F : Ω → ℝ)) ∧\n        (∀ ω, Continuous fun t => X t ω) ∧\n        IsLocalMartingale X (augFiltration (μ := μ) hBmeas) μ) :=\n  MathFinLib.ito_formula_td_process hB hBmeas hBcont T hf_t hf_tt hf_tx hf_x hf_xx hf_xxx\n    hf_x_cont hf_xx_cont hbd_t hbd_x hbd_xx hbd_tt hbd_tx hbd_xxx\n"
       },
       "metadata": {
         "chapter": 7,
@@ -198,7 +198,7 @@
         "citations": [],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal derivation (MathFinLib.ito_formula_td_process): lifts the terminal time-dependent Ito formula ito_formula_td_L2_bddDeriv (a single fixed-horizon-T statement, f(T,B_T)-f(0,B_0) = itoIntegralCLM gfx + drift, an Lp 2 mu element) to a PROCESS IDENTITY holding for EVERY t <= T simultaneously: f(t,B_t) - f(0,B_0) =ae (itoProcessL2Inf t F) + integral_0^t (f_t + (1/2) f_xx)(s,B_s) ds, with the stochastic term the genuine Ito-integral PROCESS (f_x(.,B) bullet B)_t. That process is a continuous L^2 martingale (itoProcessL2Inf_isMartingale) and admits an everywhere-continuous LOCAL-MARTINGALE modification on the null-augmented Brownian filtration (exists_continuous_localMartingale_modification_infinite) -- so the compensated process M_t = f(t,B_t) - f(0,B_0) - integral_0^t drift is (a modification of) a continuous local martingale, i.e. this is Ito's lemma as a SEMIMARTINGALE DECOMPOSITION. Method, entirely inside the Ito tower (no Markov property, no PDE): the single new ingredient is the CANONICAL WITNESS now exposed by ito_formula_td_L2_bddDeriv -- the terminal integrand gfx is the explicit L^2 class [f_x(s,B_s)], not a bare existential (the strengthened time-dependent Riemann-CLM bridge itoIntegralCLM_of_bdd_cont_td exposes its witness, already built as toLp of the integrand). Then (1) zero-extension exists_fullHorizon_extension: the horizon-T witness gfx, supported on (0,T], extends to a [0,infinity) predictable L^2 integrand F = indicator_(0,T] * gfx in Lp 2 trim_full (bounded f_x ==> integral_0^T E[f_x^2] < infinity), agreeing with gfx on the band (restrictToBand T F = gfx), the predictability being the extension by zero of gfx's predictable representative across the predictable rectangle (0,T] x Omega; (2) the EXISTING horizon consistency itoProcessL2Inf_eq_itoProcessCLM matches itoProcessL2Inf t F with the horizon-t terminal integral of the band restriction, which is again [f_x], hence the horizon-t terminal witness gfx_t. So at each t <= T the terminal formula at horizon t reads M_t =ae itoIntegralCLM_t gfx_t = (itoProcessCLM t t) gfx_t = itoProcessL2Inf t F -- one process, all t. This makes the [0,infinity) continuous-local-martingale tower load-bearing as an Ito-FORMULA consumer for the first time, and is the prerequisite for the unrestricted-C^2 (stopping-time localization) Ito formula. Bounded-derivative scope (the localized/exp-growth process form lifts by the same cutoff); general ADAPTED coefficients (the full random-integrand semimartingale Ito formula) remain the open frontier. Lives in MathFinLib/Probability/Brownian/Ito/ItoFormulaProcess.lean. Axioms-clean."
+        "formalization_scope": "Full formal derivation (MathFinLib.ito_formula_td_process): lifts the terminal time-dependent Ito formula ito_formula_td_L2_bddDeriv (a single fixed-horizon-T statement, f(T,B_T)-f(0,B_0) = itoIntegralCLM gfx + drift, an Lp 2 mu element) to a PROCESS IDENTITY with one integrand F for every t <= T, almost surely at each t (the null set may depend on t): f(t,B_t) - f(0,B_0) =ae (itoProcessL2Inf t F) + integral_0^t (f_t + (1/2) f_xx)(s,B_s) ds, with the stochastic term the genuine Ito-integral PROCESS (f_x(.,B) bullet B)_t. That process is a continuous L^2 martingale (itoProcessL2Inf_isMartingale) and admits an everywhere-continuous LOCAL-MARTINGALE modification on the null-augmented Brownian filtration (exists_continuous_localMartingale_modification_infinite) -- so the compensated process M_t = f(t,B_t) - f(0,B_0) - integral_0^t drift is (a modification of) a continuous local martingale, i.e. this is Ito's lemma as a SEMIMARTINGALE DECOMPOSITION. Method, entirely inside the Ito tower (no Markov property, no PDE): the single new ingredient is the CANONICAL WITNESS now exposed by ito_formula_td_L2_bddDeriv -- the terminal integrand gfx is the explicit L^2 class [f_x(s,B_s)], not a bare existential (the strengthened time-dependent Riemann-CLM bridge itoIntegralCLM_of_bdd_cont_td exposes its witness, already built as toLp of the integrand). Then (1) zero-extension exists_fullHorizon_extension: the horizon-T witness gfx, supported on (0,T], extends to a [0,infinity) predictable L^2 integrand F = indicator_(0,T] * gfx in Lp 2 trim_full (bounded f_x ==> integral_0^T E[f_x^2] < infinity), agreeing with gfx on the band (restrictToBand T F = gfx), the predictability being the extension by zero of gfx's predictable representative across the predictable rectangle (0,T] x Omega; (2) the EXISTING horizon consistency itoProcessL2Inf_eq_itoProcessCLM matches itoProcessL2Inf t F with the horizon-t terminal integral of the band restriction, which is again [f_x], hence the horizon-t terminal witness gfx_t. So at each t <= T the terminal formula at horizon t reads M_t =ae itoIntegralCLM_t gfx_t = (itoProcessCLM t t) gfx_t = itoProcessL2Inf t F -- one process, all t. This makes the [0,infinity) continuous-local-martingale tower load-bearing as an Ito-FORMULA consumer for the first time, and is the prerequisite for the unrestricted-C^2 (stopping-time localization) Ito formula. Bounded-derivative scope (the localized/exp-growth process form lifts by the same cutoff); continuous adapted coefficients are entry sc-ito-formula-adapted-process, and general semimartingales are entries sc-ito-formula-continuous-semimartingale and sc-ito-formula-jumps. Lives in MathFinLib/Probability/Brownian/Ito/ItoFormulaProcess.lean. Axioms-clean."
       }
     },
     {
@@ -552,7 +552,7 @@
     {
       "id": "sc-ito-formula-adapted-process",
       "name": "Itô's Formula as an Identity of Processes, with Unbounded Adapted Coefficients",
-      "description": "For B a Brownian motion and σ, b adapted to the natural (uncompleted) filtration of B, every path of B, σ and b being continuous but σ and b not necessarily bounded, let M be the Itô integral of σ of sc-ito-integral-continuous-adapted-unbounded (localItoIntegral) and X_t = x₀ + ∫₀ᵗ b_s ds + M_t. For f(t, x) with jointly continuous partials f_t, f_x, f_xx and no bound on f or its partials, almost surely, for every t ∈ [0, T] simultaneously, f(t, X_t) = f(0, x₀) + ∫₀ᵗ (f_t(s, X_s) + f_x(s, X_s) b_s + ½ f_xx(s, X_s) σ_s²) ds + I_t, where I is the integral, as a process in t, of the integrand f_x(s, X_s) σ_s, which is predictable with almost surely continuous paths, constructed in sc-ito-integral-predictable-ae-continuous (predItoIntegral). The second theorem is the case f(x) with f twice differentiable and f'' continuous. The third gives a process with every path continuous that is a local martingale for the natural filtration of B augmented by the null sets and is almost surely, at every t ∈ [0, T] at once, f(t, X_t) − f(0, x₀) − ∫₀ᵗ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds. The start x₀ is deterministic, the horizon T is finite, there is one driving Brownian motion, and the local martingale is for the augmented filtration; Itô's formula for a continuous semimartingale not built from B is not covered.",
+      "description": "For B a Brownian motion and σ, b adapted to the natural (uncompleted) filtration of B, every path of B, σ and b being continuous but σ and b not necessarily bounded, let M be the Itô integral of σ of sc-ito-integral-continuous-adapted-unbounded (localItoIntegral) and X_t = x₀ + ∫₀ᵗ b_s ds + M_t. For f(t, x) with jointly continuous partials f_t, f_x, f_xx and no bound on f or its partials, almost surely, for every t ∈ [0, T] simultaneously, f(t, X_t) = f(0, x₀) + ∫₀ᵗ (f_t(s, X_s) + f_x(s, X_s) b_s + ½ f_xx(s, X_s) σ_s²) ds + I_t, where I is the integral, as a process in t, of the integrand f_x(s, X_s) σ_s, which is predictable with almost surely continuous paths, constructed in sc-ito-integral-predictable-ae-continuous (predItoIntegral). The second theorem is the case f(x) with f twice differentiable and f'' continuous. The third gives a process with every path continuous that is a local martingale for the natural filtration of B augmented by the null sets and is almost surely, at every t ∈ [0, T] at once, f(t, X_t) − f(0, x₀) − ∫₀ᵗ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds. The start x₀ is deterministic, the horizon T is finite, there is one driving Brownian motion, and the local martingale is for the augmented filtration; Itô's formula for a continuous semimartingale not built from B is entry sc-ito-formula-continuous-semimartingale.",
       "domain": "stochastic_calculus",
       "code": {
         "lean": "import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess\n\nopen MathFinLib.ItoIntegralL2 (natFiltration)\n\nopen MeasureTheory ProbabilityTheory Filter MathFinLib\nopen MathFinLib.ItoIntegralL2 MathFinLib.ItoFormulaAdapted MathFinLib.ItoIntegralLocalised\n  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral\nopen scoped NNReal Topology\n\n/-- **Itô's formula as an identity of processes.** Let `B` be a Brownian motion with every path\n    continuous, `σ` and `b` adapted to the natural filtration of `B` with every path continuous,\n    not necessarily bounded, `X = x₀ + ∫ b ds + ∫ σ dB` (`localItoProcess`), and `f(t, x)` with\n    jointly continuous partials `f_t`, `f_x`, `f_xx`. Almost surely, for every `t ∈ [0, T]` at\n    once, `f(t, X_t) = f(0, x₀) + ∫₀ᵗ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds + I_t`, where `I` is\n    `predItoIntegral` of the predictable integrand `f_x(s, X_s) σ_s`. Re-export of\n    `MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process`. -/\ntheorem ito_formula_process\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {σ : ℝ≥0 → Ω → ℝ}\n    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))\n    (hcont : ∀ ω, Continuous fun t ↦ σ t ω)\n    {b : ℝ≥0 → Ω → ℝ}\n    (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))\n    (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) (x₀ : ℝ) {f f_t f_x f_xx : ℝ → ℝ → ℝ}\n    (hf_t : ∀ t x, HasDerivAt (fun s ↦ f s x) (f_t t x) t)\n    (hf_x : ∀ t x, HasDerivAt (fun u ↦ f t u) (f_x t x) x)\n    (hf_xx : ∀ t x, HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x)\n    (hf_t_cont : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_x_cont : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xx_cont : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc 0 T,\n      f t (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b t ω) = f 0 x₀\n        + ∫ (s : ℝ≥0) in Set.Ioc 0 t,\n            (f_t s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω)\n              + f_x s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω) * b s ω\n              + 1 / 2 * (f_xx s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω)\n                * σ s ω ^ 2)) ∂timeMeasure\n        + predItoIntegral (μ := μ) T hBmeas (itoIntegrand_isStronglyPredictable hB T hBmeas hBcont\n            hadap hcont hb_adap hb_cont x₀ hf_x_cont) t ω :=\n  ito_formula_adapted_unbounded_process hB T hBmeas hBcont hadap hcont hb_adap hb_cont x₀ hf_t\n    hf_x hf_xx hf_t_cont hf_x_cont hf_xx_cont\n\n/-- **Itô's formula for a `C²` function, as an identity of processes.** For `f` twice\n    differentiable with `f''` continuous, almost surely, for every `t ∈ [0, T]` at once,\n    `f(X_t) = f(x₀) + ∫₀ᵗ (f'(X_s) b_s + ½ f''(X_s) σ_s²) ds + I_t`, where `I` is\n    `predItoIntegral` of `f'(X_s) σ_s`. Re-export of\n    `MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_C2_process`. -/\ntheorem ito_formula_process_C2\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {σ : ℝ≥0 → Ω → ℝ}\n    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))\n    (hcont : ∀ ω, Continuous fun t ↦ σ t ω)\n    {b : ℝ≥0 → Ω → ℝ}\n    (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))\n    (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) (x₀ : ℝ) {f f' f'' : ℝ → ℝ}\n    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)\n    (hf'' : Continuous f'') :\n    ∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc 0 T,\n      f (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b t ω) = f x₀\n        + ∫ (s : ℝ≥0) in Set.Ioc 0 t,\n            (f' (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω) * b s ω\n              + 1 / 2 * (f'' (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω)\n                * σ s ω ^ 2)) ∂timeMeasure\n        + predItoIntegral (μ := μ) T hBmeas (itoIntegrand_isStronglyPredictable hB T hBmeas hBcont\n            hadap hcont hb_adap hb_cont x₀ (f_x := fun _ x ↦ f' x)\n            ((Differentiable.continuous fun x ↦ (hf' x).differentiableAt).comp continuous_snd))\n            t ω :=\n  ito_formula_adapted_unbounded_C2_process hB T hBmeas hBcont hadap hcont hb_adap hb_cont x₀ hf\n    hf' hf''\n\n/-- **`f(t, X_t)` minus its drift integral is a continuous local martingale**: some `Y` with every\n    path continuous, a local martingale for the null-augmented Brownian filtration, is almost\n    surely, at every `t ∈ [0, T]`, `f(t, X_t) − f(0, x₀) − ∫₀ᵗ (f_t + f_x b + ½ f_xx σ²)(s, X_s) ds`.\n    Re-export of `MathFinLib.ItoFormulaAdapted.exists_localMartingale_ito_formula`. -/\ntheorem ito_formula_process_localMartingale\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {σ : ℝ≥0 → Ω → ℝ}\n    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))\n    (hcont : ∀ ω, Continuous fun t ↦ σ t ω)\n    {b : ℝ≥0 → Ω → ℝ}\n    (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))\n    (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) (x₀ : ℝ) {f f_t f_x f_xx : ℝ → ℝ → ℝ}\n    (hf_t : ∀ t x, HasDerivAt (fun s ↦ f s x) (f_t t x) t)\n    (hf_x : ∀ t x, HasDerivAt (fun u ↦ f t u) (f_x t x) x)\n    (hf_xx : ∀ t x, HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x)\n    (hf_t_cont : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_x_cont : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xx_cont : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :\n    ∃ Y : ℝ≥0 → Ω → ℝ,\n      (∀ᵐ ω ∂μ, ∀ t ∈ Set.Icc 0 T,\n        Y t ω = f t (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b t ω) - f 0 x₀\n          - ∫ (s : ℝ≥0) in Set.Ioc 0 t,\n              (f_t s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω)\n                + f_x s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω) * b s ω\n                + 1 / 2 * (f_xx s (localItoProcess (μ := μ) T hBmeas hadap hcont x₀ b s ω)\n                  * σ s ω ^ 2)) ∂timeMeasure) ∧\n      (∀ ω, Continuous fun t ↦ Y t ω) ∧\n      IsLocalMartingale Y (augFiltration (μ := μ) hBmeas) μ :=\n  exists_localMartingale_ito_formula hB T hBmeas hBcont hadap hcont hb_adap hb_cont x₀ hf_t hf_x\n    hf_xx hf_t_cont hf_x_cont hf_xx_cont\n"
@@ -572,7 +572,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Re-export of MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process, ito_formula_adapted_unbounded_C2_process and exists_localMartingale_ito_formula (MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedProcess.lean). Proof: at each t <= T the Riemann-Stieltjes sums of f_x(s, X_s) against M on [0, t] converge in probability to f(t, X_t) - f(0, x0) - the drift integral (ito_formula_adapted_unbounded_le, sc-ito-formula-adapted-unbounded-coefficients) and to predItoIntegral of f_x(s, X_s) sigma_s at t (tendstoInMeasure_riemannStieltjes_localItoIntegral, sc-ito-integral-predictable-ae-continuous), so the two agree almost surely (tendstoInMeasure_ae_unique). The integrand is predictable: the level t -> pathLevel t sigma of a continuous path is left-continuous (eventually_pathLevel_eq), so localItoIntegral is predictable (isStronglyPredictable_localItoIntegral, through Degenne's StronglyAdapted.isStronglyPredictable_of_leftContinuous and measurable_apply_countable on the predictable sigma-algebra); the drift path of an unbounded continuous adapted rate is continuous and adapted, hence predictable (driftPath_isStronglyPredictable_of_continuous); so is X (isStronglyPredictable_localItoProcess) and f_x(s, X_s) sigma_s (itoIntegrand_isStronglyPredictable). Its paths are continuous on [0, T] almost surely because X's are (ae_continuousOn_localItoProcess). Both sides have paths continuous on [0, T] almost surely: f is jointly continuous, as f(t, x) = f(0, 0) + int_0^t f_t(s, 0) ds + int_0^x f_x(t, u) du (continuous_uncurry_of_continuous_partials, via intervalIntegral.continuous_parametric_intervalIntegral_of_continuous), and the drift integral is continuous in its upper limit along a path continuous on [0, T] (continuousOn_driftPath); processes with almost surely continuous paths that agree almost surely at each time are indistinguishable on [0, T] (ae_forall_eq_of_continuousOn). The C2 case is f(t, x) = f(x), f_t = 0. The local martingale is the version of the stochastic term given by exists_continuous_localMartingale_predItoIntegral. No Doob-Meyer theorem is used. SCOPE. (1) Every path of B, sigma and b is assumed continuous (not merely almost every path), and sigma, b are adapted to the natural uncompleted filtration of B; X is built with the stochastic integral localItoIntegral on a horizon [0, T]. (2) f has partials f_t, f_x everywhere and f_xx = d/dx f_x everywhere, jointly continuous; no growth condition. (3) Deterministic starting point x0. (4) The identity holds almost surely for all t in [0, T] simultaneously; the stochastic term is predItoIntegral of the predictable integrand f_x(s, X_s) sigma_s. (5) The local martingale is for the natural filtration augmented by the mu-null measurable sets, and is a version of f(t, X_t) - f(0, x0) - drift on [0, T] frozen past T. (6) One driving Brownian motion; Ito's formula for a general continuous semimartingale is not covered. Axioms: propext, Classical.choice, Quot.sound."
+        "formalization_scope": "Re-export of MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process, ito_formula_adapted_unbounded_C2_process and exists_localMartingale_ito_formula (MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedProcess.lean). Proof: at each t <= T the Riemann-Stieltjes sums of f_x(s, X_s) against M on [0, t] converge in probability to f(t, X_t) - f(0, x0) - the drift integral (ito_formula_adapted_unbounded_le, sc-ito-formula-adapted-unbounded-coefficients) and to predItoIntegral of f_x(s, X_s) sigma_s at t (tendstoInMeasure_riemannStieltjes_localItoIntegral, sc-ito-integral-predictable-ae-continuous), so the two agree almost surely (tendstoInMeasure_ae_unique). The integrand is predictable: the level t -> pathLevel t sigma of a continuous path is left-continuous (eventually_pathLevel_eq), so localItoIntegral is predictable (isStronglyPredictable_localItoIntegral, through Degenne's StronglyAdapted.isStronglyPredictable_of_leftContinuous and measurable_apply_countable on the predictable sigma-algebra); the drift path of an unbounded continuous adapted rate is continuous and adapted, hence predictable (driftPath_isStronglyPredictable_of_continuous); so is X (isStronglyPredictable_localItoProcess) and f_x(s, X_s) sigma_s (itoIntegrand_isStronglyPredictable). Its paths are continuous on [0, T] almost surely because X's are (ae_continuousOn_localItoProcess). Both sides have paths continuous on [0, T] almost surely: f is jointly continuous, as f(t, x) = f(0, 0) + int_0^t f_t(s, 0) ds + int_0^x f_x(t, u) du (continuous_uncurry_of_continuous_partials, via intervalIntegral.continuous_parametric_intervalIntegral_of_continuous), and the drift integral is continuous in its upper limit along a path continuous on [0, T] (continuousOn_driftPath); processes with almost surely continuous paths that agree almost surely at each time are indistinguishable on [0, T] (ae_forall_eq_of_continuousOn). The C2 case is f(t, x) = f(x), f_t = 0. The local martingale is the version of the stochastic term given by exists_continuous_localMartingale_predItoIntegral. No Doob-Meyer theorem is used. SCOPE. (1) Every path of B, sigma and b is assumed continuous (not merely almost every path), and sigma, b are adapted to the natural uncompleted filtration of B; X is built with the stochastic integral localItoIntegral on a horizon [0, T]. (2) f has partials f_t, f_x everywhere and f_xx = d/dx f_x everywhere, jointly continuous; no growth condition. (3) Deterministic starting point x0. (4) The identity holds almost surely for all t in [0, T] simultaneously; the stochastic term is predItoIntegral of the predictable integrand f_x(s, X_s) sigma_s. (5) The local martingale is for the natural filtration augmented by the mu-null measurable sets, and is a version of f(t, X_t) - f(0, x0) - drift on [0, T] frozen past T. (6) One driving Brownian motion; Ito's formula for a general continuous semimartingale is entry sc-ito-formula-continuous-semimartingale. Axioms: propext, Classical.choice, Quot.sound."
       }
     },
     {
@@ -1640,6 +1640,256 @@
       }
     },
     {
+      "id": "sc-sde-lipschitz-filtered-exists-unique",
+      "name": "Existence and Pathwise Uniqueness for a Lipschitz SDE on a Filtered Space",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates, driven by a finite family B of independent Brownian motions with continuous paths on a filtration ℱ. The coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0, with constants that may depend on T. If ℱ contains the null sets at time zero, then for every random start y that is measurable at time zero there is an adapted process with every path continuous that solves the integral equation on every [0, T] and starts from y almost surely. Any two such processes agree almost surely at all times. No moment of y is assumed.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem sde_lipschitz_filtered_exists_unique {Ω ι J : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hc : IsLipschitzCoeff b σ) (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {y : Ω → ι → ℝ} (hy : Measurable[ℱ 0] y) :\n    ∃ X, SolvesSDE hB b σ X ∧ (∀ᵐ ω ∂μ, X ω 0 = y ω) ∧\n      ∀ X', SolvesSDE hB b σ X' → (∀ᵐ ω ∂μ, X' ω 0 = y ω) → ∀ᵐ ω ∂μ, X' ω = X ω :=\n  hc.exists_unique_solvesSDE h0 hB hBc hy\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.2.5 (uniqueness) and Theorem 5.2.9 (existence)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorems 5.2.5 and 5.2.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_unique_solvesSDE (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). Uniqueness: Doob's inequality and Gronwall's inequality (Volterra.gronwall_timeMeasure) bound E sup ‖X - X'‖² by a constant times E‖X_0 - X'_0‖², and the right side is zero for starts that agree almost surely. Existence: Picard iteration for a square-integrable start; a general start is cut into countably many bounded pieces, known at time zero, and the solutions are pasted. DIFFERENCES FROM THE SOURCE: the coefficients must be integrable on every path, not almost surely, which holds here for every continuous process; the filtration need not be right continuous; the book's existence theorem takes a start with a second moment. Uniqueness uses neither the null sets nor anything of the coefficients but the Lipschitz bounds (sdePathwiseUnique_of_lipschitzWith). LIMITS: existence uses the null sets in the σ-algebra at time zero, and whether it can fail without them is not treated; the coefficients are globally Lipschitz in the state; the state space is ℝ^ι with ι finite. Uniqueness in law is not stated in this entry. IsLipschitzSDESolution.exists_solvesSDE relates the scalar solution of sc-sde-strong-solution-any-horizon to this one. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-weak-solution-initial-law",
+      "name": "A Weak Solution of a Lipschitz SDE for Every Initial Law",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB as in sc-sde-lipschitz-filtered-exists-unique, with coefficients that are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For every probability measure μ₀ on ℝ^ι there are a filtered probability space, a finite Brownian family on it and a continuous adapted solution whose start has the law μ₀. In terms of laws: some law on C(ℝ≥0, ℝ^ι) of a weak solution has the marginal μ₀ at time zero. That there is only one such law is not part of this entry.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolution\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_weak_solution_initial_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃ Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.exists_isWeakSolutionLaw μ₀\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Definition 5.3.1 (weak solution) and Theorem 5.2.9 (existence)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Definition 5.3.1; Theorem 5.2.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/LipschitzSolution.lean). The space is the product of the state space, with the law μ₀, and of a space with a Brownian family (exists_isBrownianFamily_start); the null sets are added to the filtration and the existence theorem of sc-sde-lipschitz-filtered-exists-unique is applied to the first coordinate as the start. DIFFERENCES FROM THE SOURCE: IsWeakSolutionLaw does not ask that the filtration contain the null sets or be right continuous, it asks integrability of the coefficients on every path, and it asks that all paths of the Brownian family be continuous. The spaces are those of one universe, which has room for the paths of the solution and of the driver. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-yamada-watanabe-uniqueness-in-law",
+      "name": "Pathwise Uniqueness Implies Uniqueness in Law (Yamada–Watanabe)",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B. The coefficients are jointly measurable, and along every continuous path b is integrable and σ is square integrable in time on bounded intervals; for example they are bounded on bounded sets of times and states. 𝒞 is a Borel set of continuous paths. Assume pathwise uniqueness among the solutions with paths in 𝒞: two such solutions on one filtered space, for one B, with the same start, agree almost surely. Then two weak solutions with paths in 𝒞, on two spaces, whose starts have the same law, have the same law on C(ℝ≥0, ℝ^ι). That there is a solution is neither assumed nor proved.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem yamada_watanabe_uniqueness_in_law {ι : Type u} {J : Type v} [Finite ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {𝒞 : Set C(ℝ≥0, ι → ℝ)}\n    (hc : IsPathIntegrableCoeff b σ) (h𝒞 : MeasurableSet 𝒞)\n    (h : SDEPathwiseUniqueOn b σ 𝒞) : SDEUniqueInLawOn b σ 𝒞 :=\n  h.sdeUniqueInLawOn hc h𝒞\n"
+      },
+      "metadata": {
+        "reference": "Yamada and Watanabe, On the uniqueness of solutions of stochastic differential equations (1971); the proof is that of Kurtz, Weak and strong solutions of general stochastic models (2014)",
+        "citations": [
+          {
+            "key": "YamadaWatanabe1971"
+          },
+          {
+            "key": "Kurtz2014",
+            "locator": "Theorem 1.5"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.3.D"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SDEPathwiseUniqueOn.sdeUniqueInLawOn (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean). The law of (solution, Brownian path) is moved to path space (SolvesSDE.map_mem_solutionPairs, with the transport localItoMod_comp of the Itô integral); two such laws with one law of the start are coupled so that the solutions are conditionally independent given the start and the driver; the driver stays a Brownian family for the filtration of all three, so the solutions agree and their conditional laws are point masses (PathwiseUnique.eq_of_snd_eq). DIFFERENCES FROM THE SOURCE: the coefficients are integrable and square integrable in time along every continuous path (IsPathIntegrableCoeff), where the usual definition asks this of the solution only, almost surely; here a solution has admissible integrands on every path, and the condition gives this on the whole path space, where the proof takes place; coefficients that are bounded on bounded sets of times and states satisfy it (IsPathIntegrableCoeff.of_locallyBounded); the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; uniqueness is among the solutions with paths in 𝒞. The filtrations need not contain the null sets. Pathwise uniqueness is a hypothesis; the library has it in this form for Lipschitz coefficients (sc-sde-lipschitz-filtered-exists-unique). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-yamada-watanabe-strong-solution",
+      "name": "Strong Solutions from Pathwise Uniqueness and Weak Existence (Yamada–Watanabe)",
+      "description": "The equation, the coefficients and the Borel set 𝒞 as in sc-yamada-watanabe-uniqueness-in-law, with pathwise uniqueness among the solutions with paths in 𝒞. (1) For each law μ₀ on the state space there is one measurable F with X = F(X₀, B) almost surely for every solution X with paths in 𝒞 whose start has the law μ₀, on every space and for every B; F is adapted to the filtration of the start and the driver, completed with the null sets of the law of (X₀, B). (2) Let Q be the law of a weak solution with paths in 𝒞. On every filtered space with the null sets in the σ-algebra at time zero, for every B and every start y known at time zero that has the law of the start under Q, there is a solution from y with paths in 𝒞, and its law is Q.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe\n\nopen MeasureTheory MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\nuniverse u v w\n\ntheorem yamada_watanabe_strong_solution {ι : Type u} {J : Type v} [Finite ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {𝒞 : Set C(ℝ≥0, ι → ℝ)}\n    (hc : IsPathIntegrableCoeff b σ) (h𝒞 : MeasurableSet 𝒞)\n    (h : SDEPathwiseUniqueOn b σ 𝒞) :\n    (∀ μ₀ : Measure (ι → ℝ), ∃ F : (ι → ℝ) × C(ℝ≥0, J → ℝ) → C(ℝ≥0, ι → ℝ), Measurable F ∧\n      ∀ (Ω : Type w) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n        (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : J → ℝ≥0 → Ω → ℝ)\n        (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n        (X : Ω → C(ℝ≥0, ι → ℝ)), SolvesSDE hB b σ X → (∀ᵐ ω ∂P, X ω ∈ 𝒞) →\n        P.map (fun ω ↦ X ω 0) = μ₀ →\n          (∀ᵐ ω ∂P, X ω = F (X ω 0, brownianPath hBc ω)) ∧\n          ∀ t, Measurable[startFiltration (ι → ℝ) J t ⊔ nullsAlg inferInstance\n            (P.map fun ω ↦ (X ω 0, brownianPath hBc ω)), pathFiltration (ι → ℝ) t] F) ∧\n    ∀ {Q : Measure C(ℝ≥0, ι → ℝ)}, IsWeakSolutionLaw b σ Q → (∀ᵐ x ∂Q, x ∈ 𝒞) →\n      ∀ {Ω : Type w} [mΩ : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n        {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}, nullsAlg mΩ P ≤ ℱ 0 →\n        ∀ (hB : IsBrownianFamily B ℱ P), (∀ j ω, Continuous fun t ↦ B j t ω) →\n        ∀ {y : Ω → ι → ℝ}, Measurable[ℱ 0] y → P.map y = Q.map (fun x ↦ x 0) →\n          ∃ X, SolvesSDE hB b σ X ∧ (∀ᵐ ω ∂P, X ω ∈ 𝒞) ∧ (∀ᵐ ω ∂P, X ω 0 = y ω) ∧ P.map X = Q :=\n  ⟨fun μ₀ ↦ h.exists_solutionMap hc h𝒞 μ₀, fun hQ hQ𝒞 _ _ _ _ _ _ h0 hB hBc _ hy hyQ ↦\n    h.exists_solvesSDE hc h𝒞 hQ hQ𝒞 h0 hB hBc hy hyQ⟩\n"
+      },
+      "metadata": {
+        "reference": "Yamada and Watanabe, On the uniqueness of solutions of stochastic differential equations (1971); the proof is that of Kurtz, Weak and strong solutions of general stochastic models (2014)",
+        "citations": [
+          {
+            "key": "YamadaWatanabe1971"
+          },
+          {
+            "key": "Kurtz2014",
+            "locator": "Theorem 1.5"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.3.D"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SDEPathwiseUniqueOn.exists_solutionMap and SDEPathwiseUniqueOn.exists_solvesSDE (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean). The conditional law of a solution given the start and the driver is a point mass F(X₀, B); the solution on a given space is F(y, B). DIFFERENCES FROM THE SOURCE: the coefficients are integrable and square integrable in time along every continuous path (IsPathIntegrableCoeff), where the usual definition asks this of the solution only, almost surely; here a solution has admissible integrands on every path, and the condition gives this on the whole path space, where the proof takes place; coefficients that are bounded on bounded sets of times and states satisfy it (IsPathIntegrableCoeff.of_locallyBounded); the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous. LIMITS: F is chosen for one law μ₀ of the start; one F for all starts is sc-sde-lipschitz-solution-map, for Lipschitz coefficients. The null sets at time zero are used in (2), because F is adapted only up to null sets; whether existence can fail without them is not treated. In (1), if no solution has a start with the law μ₀ the statement is empty. sdePathwiseUniqueOn_iff has the converse of (1), and SDEPathwiseUniqueOn.ae_eq_of_filtrations deduces the uniqueness of Karatzas and Shreve, Definition 5.3.2, where the two solutions may be adapted to different filtrations. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-unique-law",
+      "name": "A Lipschitz SDE Has Exactly One Law of the Solution for Each Initial Law",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family. The coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For every probability measure μ₀ on ℝ^ι there is exactly one probability measure on C(ℝ≥0, ℝ^ι) that is the law of a weak solution whose start has the law μ₀. No moment of μ₀ is assumed.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem sde_lipschitz_unique_law {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ)\n    (μ₀ : Measure (ι → ℝ)) [IsProbabilityMeasure μ₀] :\n    ∃! Q, IsWeakSolutionLaw b σ Q ∧ Q.map (fun x ↦ x 0) = μ₀ :=\n  hc.existsUnique_isWeakSolutionLaw μ₀\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorems 5.2.5 and 5.2.9 and Section 5.3.D",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorems 5.2.5 and 5.2.9; Section 5.3.D"
+          },
+          {
+            "key": "YamadaWatanabe1971"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.existsUnique_isWeakSolutionLaw (MathFinLib/Probability/Brownian/SDE/YamadaWatanabe.lean): existence is sc-sde-lipschitz-weak-solution-initial-law, and uniqueness is sc-yamada-watanabe-uniqueness-in-law applied to the pathwise uniqueness of sc-sde-lipschitz-filtered-exists-unique. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite; the weak solutions are those whose Brownian families have all paths continuous. The Markov property is sc-sde-lipschitz-markov. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-l2-dependence-start",
+      "name": "The Solution of a Lipschitz SDE Depends Continuously in L² on Its Start",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B with continuous paths on a filtration. The coefficients are jointly measurable and, for t ≤ T, Lipschitz in x and bounded at x = 0, with the constant K. For any two solutions X and Y for the same B on the same filtration, E sup_{t ≤ T} ‖X_t - Y_t‖² ≤ C E‖X_0 - Y_0‖², where C depends only on T, K and the numbers of coordinates and of drivers. The starts are any random points known at time zero; if E‖X_0 - Y_0‖² is infinite the bound is empty.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal ENNReal\n\ntheorem sde_lipschitz_l2_dependence_start {Ω ι J : Type*} [mΩ : MeasurableSpace Ω]\n    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    {T K : ℝ≥0} (hc : LipschitzCoeff b σ T K) {hB : IsBrownianFamily B ℱ P}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X Y : Ω → C(ℝ≥0, ι → ℝ)}\n    (hX : SolvesSDE hB b σ X) (hY : SolvesSDE hB b σ Y) :\n    ∫⁻ ω, (⨆ t ≤ T, ‖X ω t - Y ω t‖ₑ) ^ 2 ∂P\n      ≤ sdeConst ι J T K * ∫⁻ ω, ‖X ω 0 - Y ω 0‖ₑ ^ 2 ∂P :=\n  IsSDESolution.lintegral_iSup_sub_sq_le hBc hc.lipschitz_drift hc.lipschitz_diffusion (hX T) (hY T)\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, the estimate in the proofs of Theorems 5.2.5 and 5.2.9",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsSDESolution.lintegral_iSup_sub_sq_le (MathFinLib/Probability/Brownian/SDE/LipschitzEstimate.lean): Doob's inequality and Gronwall's inequality, with stopping times that keep the moments finite. The integrals are in [0, ∞]. The norm on ℝ^ι is the maximum norm. sdeConst is the constant of the proof and not the best one. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; the two solutions are adapted to one filtration. Only the Lipschitz bounds are used. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-solution-map",
+      "name": "One Measurable Solution Map for All Starts of a Lipschitz SDE",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family B; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. There is one measurable map F from pairs (point, path of the driver) to paths such that, on every probability space of a given universe, for every filtration and every Brownian family B with continuous paths: (1) every solution X is F(X_0, B) almost surely; (2) for every start y known at time zero there is a solution Y from y, on the filtration with the null sets added, and Y = F(y, B) almost surely. No moment of the starts is assumed.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzSolutionMap\n\nopen MeasureTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\nuniverse u v w\n\ntheorem sde_lipschitz_solution_map {ι : Type u} {J : Type v} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) :\n    ∃ F : (ι → ℝ) × C(ℝ≥0, J → ℝ) → C(ℝ≥0, ι → ℝ), Measurable F ∧\n      ∀ (Ω : Type w) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n        (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (B : J → ℝ≥0 → Ω → ℝ)\n        (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω),\n        (∀ X, SolvesSDE hB b σ X → ∀ᵐ ω ∂P, X ω = F (X ω 0, brownianPath hBc ω)) ∧\n        ∀ y, Measurable[ℱ 0] y → ∃ Y, SolvesSDE hB.nullAugmentation b σ Y ∧\n          ∀ᵐ ω ∂P, Y ω 0 = y ω ∧ Y ω = F (y ω, brownianPath hBc ω) :=\n  hc.exists_solutionMap\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Sections 5.2 and 5.3",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Sections 5.2 and 5.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsLipschitzCoeff.exists_solutionMap (MathFinLib/Probability/Brownian/SDE/LipschitzSolutionMap.lean). The maps of sc-yamada-watanabe-strong-solution for the points of a dense sequence are pasted: with starts from the sequence at distance at most 2^(-n) from X_0 the solutions converge almost surely, by sc-sde-lipschitz-l2-dependence-start and a sum over n. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; F is not shown to be adapted or continuous in the start. The spaces Ω are those of one universe, and F may depend on it. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-markov",
+      "name": "Solutions of a Lipschitz SDE Are Markov",
+      "description": "Let X solve dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates, on a filtration ℱ for which B is a finite Brownian family with continuous paths; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. For s ≤ t there is a Markov kernel κ on the state space with two properties. (1) κ(x) is the law of Y_{t-s} for every solution Y from the point x, on any space, of the equation with the coefficients b(s + ·, ·) and σ(s + ·, ·); if the coefficients do not depend on time this is the equation itself, started at x and run for t - s. (2) For every strongly measurable f with values in a Banach space and f(X_t) integrable, E[f(X_t) | ℱ_s] = ∫ f dκ(X_s) almost surely. The filtration need not contain the null sets or be right continuous, and X_0 needs no moment.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem sde_lipschitz_markov {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hc : IsLipschitzCoeff b σ) {hB : IsBrownianFamily B ℱ P}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X : Ω → C(ℝ≥0, ι → ℝ)} (hX : SolvesSDE hB b σ X)\n    {s t : ℝ≥0} (hst : s ≤ t) :\n    ∃ κ : Kernel (ι → ℝ) (ι → ℝ), IsMarkovKernel κ ∧\n      (∀ {Ω' : Type*} [mΩ' : MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']\n        {ℱ' : Filtration ℝ≥0 mΩ'} {B' : J → ℝ≥0 → Ω' → ℝ} {hB' : IsBrownianFamily B' ℱ' P'},\n        (∀ j ω, Continuous fun t ↦ B' j t ω) → ∀ {Y : Ω' → C(ℝ≥0, ι → ℝ)},\n        SolvesSDE hB' (fun u ↦ b (s + u)) (fun u ↦ σ (s + u)) Y → ∀ {x : ι → ℝ},\n        (∀ᵐ ω ∂P', Y ω 0 = x) → P'.map (fun ω ↦ Y ω (t - s)) = κ x) ∧\n      ∀ {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {f : (ι → ℝ) → E},\n        StronglyMeasurable f → Integrable (fun ω ↦ f (X ω t)) P →\n        P[fun ω ↦ f (X ω t) | ℱ s] =ᵐ[P] fun ω ↦ ∫ z, f z ∂(κ (X ω s)) :=\n  ⟨transitionKernel hc s t, inferInstance,\n    fun hBc' _ hY _ hx ↦ SolvesSDE.map_eq_transitionKernel hc hBc' hY hx t,\n    fun hf hfi ↦ hX.condExp_eq hc hBc hst hf hfi⟩\n"
+      },
+      "metadata": {
+        "reference": "Øksendal, Stochastic Differential Equations, Theorem 7.1.2; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 5.4",
+        "citations": [
+          {
+            "key": "Oksendal2003",
+            "locator": "Theorem 7.1.2"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of SolvesSDE.condExp_eq and SolvesSDE.map_eq_transitionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean); κ is transitionKernel hc s t. The path after s solves the equation moved by s for the increments of B after s (SolvesSDE.restart), so it is F(X_s, W) with the map of sc-sde-lipschitz-solution-map and W independent of ℱ_s, and the freezing lemma applies. The result is a textbook theorem. DIFFERENCES FROM THE SOURCES: the coefficients may depend on time; the filtration is any filtration on which B is a Brownian family. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; s and t are fixed times, and the strong Markov property is not proved. SolvesSDE.hasCondDistrib says with Mathlib's HasCondDistrib that κ is the conditional law of X_t given X_s, SolvesSDE.isMarkovProcess with the library's IsMarkovProcess, and IsLipschitzSDESolution.condExp_eq gives it for the scalar solution of sc-sde-strong-solution-any-horizon. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-sde-lipschitz-transition-kernels",
+      "name": "Chapman–Kolmogorov and the Feller Property for a Lipschitz SDE",
+      "description": "The equation dX = b(t, X) dt + σ(t, X) dB for a state with finitely many coordinates and a finite Brownian family; the coefficients are jointly measurable and, on each [0, T], Lipschitz in x uniformly in t and bounded at x = 0. Let transitionKernel(s, t)(x) be the law at t of the solution that is at x at s, and solutionKernel(x) the law on C(ℝ≥0, ℝ^ι) of the solution from x at time zero. (1) transitionKernel(s, s)(x) is the point mass at x. (2) For r ≤ s ≤ t, transitionKernel(r, t) is transitionKernel(r, s) followed by transitionKernel(s, t). (3) If the coefficients do not depend on time, transitionKernel(s, t) = transitionKernel(0, t - s). (4) For every bounded continuous real function f of the state, x ↦ ∫ f d(transitionKernel(s, t)(x)) is continuous. (5) For every bounded continuous real function G of the path, x ↦ ∫ G d(solutionKernel(x)) is continuous.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto\nopen scoped NNReal BoundedContinuousFunction\n\ntheorem sde_lipschitz_transition_kernels {ι J : Type*} [Fintype ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hc : IsLipschitzCoeff b σ) :\n    (∀ s x, transitionKernel hc s s x = Measure.dirac x) ∧\n    (∀ {r s t : ℝ≥0}, r ≤ s → s ≤ t →\n      transitionKernel hc s t ∘ₖ transitionKernel hc r s = transitionKernel hc r t) ∧\n    ((∀ t, b t = b 0) → (∀ t, σ t = σ 0) →\n      ∀ s t, transitionKernel hc s t = transitionKernel hc 0 (t - s)) ∧\n    (∀ s t (f : (ι → ℝ) →ᵇ ℝ), Continuous fun x ↦ ∫ z, f z ∂(transitionKernel hc s t x)) ∧\n    ∀ G : C(ℝ≥0, ι → ℝ) →ᵇ ℝ, Continuous fun x ↦ ∫ w, G w ∂(solutionKernel hc x) :=\n  ⟨fun _ x ↦ transitionKernel_of_le hc le_rfl x, fun hrs hst ↦ transitionKernel_comp hc hrs hst,\n    transitionKernel_eq_of_const hc, continuous_integral_transitionKernel hc,\n    continuous_integral_solutionKernel hc⟩\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Section 5.4; Øksendal, Stochastic Differential Equations, Section 8.1",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Section 5.4"
+          },
+          {
+            "key": "Oksendal2003",
+            "locator": "Section 8.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of transitionKernel_of_le, transitionKernel_comp, transitionKernel_eq_of_const, continuous_integral_transitionKernel and continuous_integral_solutionKernel (MathFinLib/Probability/Brownian/SDE/LipschitzMarkov.lean). (2) is sc-sde-lipschitz-markov for the solution from a point. (5), which gives (4): along a subsequence of the starts the solutions on one space converge almost surely in the space of paths, by sc-sde-lipschitz-l2-dependence-start. That the kernels are the laws of the solutions is SolvesSDE.map_eq_solutionKernel and SolvesSDE.map_eq_transitionKernel. LIMITS: the coefficients are globally Lipschitz in the state on each [0, T]; the state space is ℝ^ι with ι finite, and the driver is a finite Brownian family with all paths continuous; continuity in the times, and a semigroup on functions vanishing at infinity, are not stated. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-reflected-sde-strong-solution",
       "name": "Strong Solutions of the Scalar Reflected Lipschitz SDE on Every Horizon, Unique up to Indistinguishability",
       "description": "For Lipschitz b and sigma, a Brownian motion B with continuous paths on its natural filtration, any horizon T and any x0 >= 0, the SDE dX = b(X) dt + sigma(X) dB + dL reflected at zero has a strong solution (X, L, H): X predictable and square integrable on [0,T], H = sigma(X) a.e., X_t = x0 + int_0^t b(X_s) ds + int_0^t H dB + L_t for all t <= T almost surely at once, and L the Skorokhod regulator of X - L (zero at 0, continuous, nondecreasing, X >= 0, flat where X > 0). X has almost surely continuous paths on [0,T], and every strong solution agrees with it, together with its regulator, at all t <= T almost surely. One horizon at a time, zero floor only, natural filtration; the vector equation with floors and caps is not proved.",
@@ -2156,6 +2406,913 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "The process agrees with the integral almost surely at each t up to T and moves with the increments of B after T. Every path of B is assumed continuous."
+      }
+    },
+    {
+      "id": "sc-ito-formula-local-c12",
+      "name": "Itô's formula for C^{1,2} functions of a family state",
+      "description": "For a finite family of Brownian drivers, continuous adapted coefficients, a time-zero random start, a filtration containing the null sets at time zero and a function with continuous time derivative and continuous first and second space derivatives, Itô's formula holds almost surely at all times up to a finite horizon, the stochastic term being a sum of localized integrals.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime\n\nopen MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\n  MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ}\nvariable {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    (hf_t : ∀ p, HasLineDerivAt ℝ f (f_t p) p (1, 0))\n    (hf_x : ∀ i p, HasLineDerivAt ℝ f (f_x i p) p (0, Pi.single i 1))\n    (hf_xx : ∀ i k p, HasLineDerivAt ℝ (f_x i) (f_xx i k p) p (0, Pi.single k 1))\n    (hfc : Continuous f) (hf_tc : Continuous f_t) (hf_xc : ∀ i, Continuous (f_x i))\n    (hf_xxc : ∀ i k, Continuous (f_xx i k)) {g : ι → J → ℝ≥0 → Ω → ℝ}\n    (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, g i j s ω = f_x i ((s : ℝ), fun k ↦ Y k s ω) * b i j s ω) →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, f ((t : ℝ), fun i ↦ Y i t ω) = f (0, fun i ↦ y i ω)\n        + ∫ s in Set.Ioc 0 t, (f_t ((s : ℝ), fun k ↦ Y k s ω)\n          + ∑ i, f_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n          + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ Y k s ω)\n              * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure\n        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω :=\n  ito_formula_localState_c12 h0 hB hBc hy ha haCont hb hbCont hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hg\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derivatives are line derivatives on the whole of time and space; the coefficients have continuous paths. The proof is pathwise, by the formula of entry sc-pathwise-ito-formula. For a function given on an open set which almost every path of the state does not leave, the library has ito_formula_localState_of_isC12On."
+      }
+    },
+    {
+      "id": "sc-ito-formula-scalar-c12",
+      "name": "Itô's Formula for a C^{1,2} Function of an Itô Process with a Local Integral",
+      "description": "Let X = x + integral of a ds + integral of sigma dB with a random start known at time zero and continuous adapted coefficients, on a filtration that contains the null sets at time zero, and let f be continuous with continuous f_t, f_x and f_xx. Almost surely, for all t up to a finite horizon, f(t,X_t) is f(0,x) plus the integral of f_t + f_x a + f_xx sigma^2 / 2 plus the local Itô integral of f_x sigma against B. The second theorem is the case X = B.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar\n\nopen MeasureTheory ProbabilityTheory Filter Topology MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n  {x : Ω → ℝ} {B a σ : ℝ≥0 → Ω → ℝ} {f f_t f_x f_xx : ℝ → ℝ → ℝ}\n\ntheorem verify_ito_formula_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)\n    (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)\n    (hf_t : ∀ t z, HasDerivAt (fun s ↦ f s z) (f_t t z) t)\n    (hf_x : ∀ t z, HasDerivAt (fun u ↦ f t u) (f_x t z) z)\n    (hf_xx : ∀ t z, HasDerivAt (fun u ↦ f_x t u) (f_xx t z) z)\n    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)\n    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}\n    (hg : PathwiseSquareIntegrable ℱ T g) :\n    let X := localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ x) (fun _ ↦ a)\n      (T := T) (b := fun _ _ ↦ σ) (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσCont) ()\n    (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →\n      ∀ᵐ ω ∂μ, ∀ t ≤ T, f t (X t ω) = f 0 (x ω)\n        + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω\n            + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure\n        + localItoMod hB hg t ω :=\n  ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont hf_t hf_x hf_xx hfc hf_tc\n    hf_xc hf_xxc hg\n\ntheorem verify_ito_formula_brownian (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)\n    (hf_t : ∀ t z, HasDerivAt (fun s ↦ f s z) (f_t t z) t)\n    (hf_x : ∀ t z, HasDerivAt (fun u ↦ f t u) (f_x t z) z)\n    (hf_xx : ∀ t z, HasDerivAt (fun u ↦ f_x t u) (f_xx t z) z)\n    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)\n    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)\n    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)\n    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}\n    (hg : PathwiseSquareIntegrable ℱ T g)\n    (hgEq : ∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (B s ω)) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, f t (B t ω) = f 0 (B 0 ω)\n      + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure\n      + localItoMod hB hg t ω :=\n  ito_formula_brownian_localItoMod h0 hB hBc hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc hg hgEq\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 3.3.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "One state and one Brownian driver; the case of finitely many is sc-ito-formula-local-c12. The coefficients have continuous paths, the horizon is finite, and the integrator is a Brownian motion; for general semimartingales see sc-ito-formula-continuous-semimartingale and sc-ito-formula-jumps."
+      }
+    },
+    {
+      "id": "sc-discounted-pricing-equation-local-martingale",
+      "name": "The discounted solution of the pricing equation is a local martingale",
+      "description": "Let a function of time and state have a continuous time derivative and continuous first and second space derivatives at all times before a time tau, and let it solve the discounted pricing equation with a constant rate, up to a time S below tau and at most the horizon, along a diffusion state with continuous adapted coefficients driven by finitely many independent Brownian motions. If the filtration contains the null sets at time zero, the discounted value less the initial value, frozen at S, has a continuous local martingale version.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.DiscountedSolution\n\nopen MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\n  MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ}\nvariable {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_exists_isLocalMartingale_discounted_of_pde (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ) (hST : S ≤ T)\n    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < τ → HasLineDerivAt ℝ u (u_t p) p (1, 0))\n    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < τ →\n      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < τ →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))\n    (huc : ContinuousOn u {p | p.1 < τ}) (hu_tc : ContinuousOn u_t {p | p.1 < τ})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < τ})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < τ}) (r : ℝ) :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioc 0 S, u_t ((s : ℝ), fun k ↦ Y k s ω)\n      + ∑ i, u_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n      + (1 / 2) * ∑ i, ∑ k, u_xx i k ((s : ℝ), fun k ↦ Y k s ω) * ∑ m, b i m s ω * b k m s ω\n      - r * u ((s : ℝ), fun k ↦ Y k s ω) = 0) →\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      IsLocalMartingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-r * (min t S : ℝ≥0)) * u (((min t S : ℝ≥0) : ℝ), fun i ↦ Y i (min t S) ω)\n          - u (0, fun i ↦ y i ω) :=\n  exists_isLocalMartingale_discounted_of_pde h0 hB hBc hy ha haCont hb hbCont hSτ hST hu_t hu_x\n    hu_xx huc hu_tc hu_xc hu_xxc r\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. No derivative is asked at or after tau, so a payoff with a kink at tau is allowed; the conclusion stops at S < tau. The martingale form up to the horizon, for a bounded solution, is the entry sc-discounted-pricing-equation-martingale. The rate is constant."
+      }
+    },
+    {
+      "id": "sc-discounted-pricing-equation-martingale",
+      "name": "Discounted Solutions of the Pricing Equation Are Martingales up to Maturity",
+      "description": "Let a function of time and state be smooth, once in time and twice in space, before the horizon T only, and solve the discounted pricing equation with a constant rate along a diffusion state with continuous adapted coefficients driven by finitely many independent Brownian motions, on a filtration that contains the null sets at time zero. If its values along the state are bounded before T and tend to the terminal value as t increases to T, the discounted value less the initial value has a continuous martingale version up to T. No derivative is asked at T, so the terminal payoff may have a kink.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.DiscountedSolution\n\nopen MeasureTheory ProbabilityTheory Filter Topology MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.CommonIto\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0} {ι J : Type*} [Fintype J] [Fintype ι] [DecidableEq ι]\n  {B : J → ℝ≥0 → Ω → ℝ} {y : ι → Ω → ℝ} {a : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n\ntheorem verify_discounted_solution_martingale (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0)\n    (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))\n    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)\n    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)\n    {u u_t : ℝ × (ι → ℝ) → ℝ} {u_x : ι → ℝ × (ι → ℝ) → ℝ} {u_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    (hu_t : ∀ p : ℝ × (ι → ℝ), p.1 < T → HasLineDerivAt ℝ u (u_t p) p (1, 0))\n    (hu_x : ∀ i, ∀ p : ℝ × (ι → ℝ), p.1 < T →\n      HasLineDerivAt ℝ u (u_x i p) p (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ p : ℝ × (ι → ℝ), p.1 < T →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k p) p (0, Pi.single k 1))\n    (huc : ContinuousOn u {p | p.1 < (T : ℝ)}) (hu_tc : ContinuousOn u_t {p | p.1 < (T : ℝ)})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {p | p.1 < (T : ℝ)})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {p | p.1 < (T : ℝ)}) {r C : ℝ} :\n    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=\n      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)\n    let Y := localState hB y a hL\n    (∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioo 0 T, u_t ((s : ℝ), fun k ↦ Y k s ω)\n      + ∑ i, u_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω\n      + (1 / 2) * ∑ i, ∑ k, u_xx i k ((s : ℝ), fun k ↦ Y k s ω) * ∑ m, b i m s ω * b k m s ω\n      - r * u ((s : ℝ), fun k ↦ Y k s ω) = 0) →\n    (∀ᵐ ω ∂μ, ∀ s < T, |u ((s : ℝ), fun k ↦ Y k s ω)| ≤ C) →\n    (∀ᵐ ω ∂μ, Tendsto (fun s : ℝ≥0 ↦ u ((s : ℝ), fun k ↦ Y k s ω)) (𝓝[<] T)\n      (𝓝 (u ((T : ℝ), fun k ↦ Y k T ω)))) →\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      Martingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-r * (min t T : ℝ≥0)) * u (((min t T : ℝ≥0) : ℝ), fun i ↦ Y i (min t T) ω)\n          - u (0, fun i ↦ y i ω) :=\n  exists_martingale_discounted_of_pde h0 hB hBc hy ha haCont hb hbCont hu_t hu_x hu_xx huc\n    hu_tc hu_xc hu_xxc\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. The value along the state must be bounded, which covers a put and not a call. The rate is constant. The library applies the theorem to the Black-Scholes put."
+      }
+    },
+    {
+      "id": "sc-heston-discounted-pricing-equation",
+      "name": "A solution of the Heston equation discounts to a local martingale",
+      "description": "Take a Heston state on a filtration containing the null sets at time zero, and a function of time, log-price and variance with a continuous time derivative and continuous first and second space derivatives at all times before a time tau. If the function solves the Heston pricing equation for nonnegative variance up to a time S below tau and at most the horizon, its discounted value less the initial value, frozen at S, has a continuous local martingale version.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.Heston\n  MathFinLib.Heston.CommonAffineTransform\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_heston_discounted {hP : IsBrownianFamily ![B, Z] ℱ μ}\n    {T : ℝ≥0} {p : Parameters} {hρ : |p.rho| ≤ 1} {x₀ v₀ : ℝ} {X V : ℝ≥0 → Ω → ℝ}\n    (hS : IsHestonState hP T p hρ x₀ v₀ X V) (h0 : nullsAlg mΩ μ ≤ ℱ 0)\n    (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (hZc : ∀ ω, Continuous fun t : ℝ≥0 ↦ Z t ω)\n    {u u_t : ℝ × (Fin 2 → ℝ) → ℝ} {u_x : Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}\n    {u_xx : Fin 2 → Fin 2 → ℝ × (Fin 2 → ℝ) → ℝ}\n    {τ : ℝ} {S : ℝ≥0} (hSτ : (S : ℝ) < τ) (hST : S ≤ T)\n    (hu_t : ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ → HasLineDerivAt ℝ u (u_t z) z (1, 0))\n    (hu_x : ∀ i, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →\n      HasLineDerivAt ℝ u (u_x i z) z (0, Pi.single i 1))\n    (hu_xx : ∀ i k, ∀ z : ℝ × (Fin 2 → ℝ), z.1 < τ →\n      HasLineDerivAt ℝ (u_x i) (u_xx i k z) z (0, Pi.single k 1))\n    (huc : ContinuousOn u {z | z.1 < τ}) (hu_tc : ContinuousOn u_t {z | z.1 < τ})\n    (hu_xc : ∀ i, ContinuousOn (u_x i) {z | z.1 < τ})\n    (hu_xxc : ∀ i k, ContinuousOn (u_xx i k) {z | z.1 < τ})\n    (hpde : ∀ (t : ℝ≥0) (x v : ℝ), t ≤ S → 0 ≤ v →\n      u_t ((t : ℝ), ![x, v]) + (p.r - p.q - v / 2) * u_x 0 ((t : ℝ), ![x, v])\n        + p.kappa * (p.theta - v) * u_x 1 ((t : ℝ), ![x, v])\n        + 1 / 2 * (v * u_xx 0 0 ((t : ℝ), ![x, v])\n          + p.rho * p.xi * v * (u_xx 0 1 ((t : ℝ), ![x, v]) + u_xx 1 0 ((t : ℝ), ![x, v]))\n          + p.xi ^ 2 * v * u_xx 1 1 ((t : ℝ), ![x, v]))\n        - p.r * u ((t : ℝ), ![x, v]) = 0) :\n    ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ StronglyAdapted ℱ M ∧\n      IsLocalMartingale M ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, M t ω\n        = Real.exp (-p.r * (min t S : ℝ≥0))\n            * u (((min t S : ℝ≥0) : ℝ), ![X (min t S) ω, V (min t S) ω])\n          - u (0, ![x₀, v₀]) :=\n  IsHestonState.exists_isLocalMartingale_discounted hS h0 hBc hZc hSτ hST\n    hu_t hu_x hu_xx huc hu_tc hu_xc hu_xxc hpde\n"
+      },
+      "metadata": {
+        "reference": "S. Heston, A closed-form solution for options with stochastic volatility",
+        "citations": [
+          {
+            "key": "Heston1993",
+            "locator": "equation (6)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The solution of the equation is assumed, not constructed. No derivative is asked at or after tau, so a payoff with a kink at tau is allowed; the conclusion stops at S < tau. The library also proves the expectation form up to the horizon for a bounded solution continuous there; that is not part of this entry. The market price of volatility risk is absorbed in the drift parameters."
+      }
+    },
+    {
+      "id": "sc-continuous-local-martingale-bracket",
+      "name": "The Bracket of a Continuous Local Martingale",
+      "description": "A continuous adapted local martingale M started at zero, on a filtration complete for the probability, has a bracket: an adapted continuous nondecreasing process A started at zero such that M squared minus A is a local martingale. The sums of squared increments of M along the dyadic grids of [0, T] converge to A uniformly on [0, T] in probability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_isLocalBracket {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMartingale M 𝓕 P)\n    (had : StronglyAdapted 𝓕 M) (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) :\n    ∃ A, IsLocalBracket 𝓕 P M A ∧ ∀ (T : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n ↦ P {ω | ∃ t ≤ T,\n      ε ≤ |sqSum M (fun k ↦ min (dyadicNode T n k) t) (2 ^ n) ω - A t ω|}) atTop (𝓝 0) := by\n  obtain ⟨A, hA, -⟩ := exists_isLocalBracket hM had hc h0\n  exact ⟨A, hA, fun T _ hε ↦ MathFinLib.IsLocalBracket.tendsto_measure_sqSum hA hM had hc h0 T hε⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §1.5",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§1.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous paths, start at zero and a complete filtration are assumed. The convergence is along dyadic grids, not every partition of vanishing mesh. The bracket is unique up to indistinguishability (IsLocalBracket.ae_eq), which is not restated here."
+      }
+    },
+    {
+      "id": "sc-quadratic-variation-l1",
+      "name": "Realized quadratic variation converges in mean",
+      "description": "For a square-integrable continuous martingale started at zero with bracket A, on a complete filtration, the sums of squared increments along the dyadic grids of [0, S] converge to A at time S in L1.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.ItoBracket\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_integral_abs_sqSum_sub {M A : ℝ≥0 → Ω → ℝ} (hA : IsBracket 𝓕 P M A)\n    (hM : Martingale M 𝓕 P) (hL2 : ∀ t, MemLp (M t) 2 P)\n    (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) (S : ℝ≥0) :\n    Tendsto (fun n ↦ ∫ ω, |sqSum M (dyadicNode S n) (2 ^ n) ω - A S ω| ∂P) atTop (𝓝 0) :=\n  hA.tendsto_integral_abs_sqSum_sub hM hL2 hc h0 S\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §1.5",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§1.5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Dyadic grids only, not arbitrary partitions of vanishing mesh. Convergence is at one time."
+      }
+    },
+    {
+      "id": "sc-semimartingale-integral",
+      "name": "Integral against a continuous semimartingale",
+      "description": "For a continuous semimartingale X = X0 + M + F on a complete filtration and a predictable locally bounded integrand H, there is a continuous adapted process Y, started at zero, which is the sum of the stochastic integral of H against M and the pathwise integral of H against F.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.SemimartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_exists_integral {X M F : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hHb : IsLocallyBounded 𝓕 P H) :\n    ∃ Y, IsSemimartingaleIntegral 𝓕 P X H Y ∧ (∀ ω, Y 0 ω = 0) := by\n  obtain ⟨Y, -, -, hY, -, h0, -⟩ := hX.exists_integral hH hHb\n  exact ⟨Y, hY, h0⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Continuous semimartingales only; the integral for semimartingales with jumps is entry sc-general-semimartingale-integral. The integrand is bounded along a localizing sequence of stopping times."
+      }
+    },
+    {
+      "id": "sc-semimartingale-riemann-sums",
+      "name": "Left-point sums of a semimartingale integral",
+      "description": "On a complete filtration, let Y be the integral of a locally bounded h against a continuous semimartingale X. If h is adapted and left-continuous, its left-point Riemann sums on the dyadic grids against X converge to Y, uniformly on [0, T] in probability.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem verify_tendsto_measure_leftPointSum {X M F Y h : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M F) (had : StronglyAdapted 𝓕 h)\n    (hlc : ∀ ω a, ContinuousWithinAt (fun t ↦ h t ω) (Set.Iio a) a)\n    (hY : IsSemimartingaleIntegral 𝓕 P X (Function.uncurry h) Y) (T : ℝ≥0) {ε : ℝ}\n    (hε : 0 < ε) :\n    Tendsto (fun k : ℕ ↦ P {ω | ∃ u ≤ T, ε ≤ |∑ i ∈ Finset.range (k * 2 ^ k),\n      h (i / 2 ^ k) ω * (X (min ((i + 1 : ℕ) / 2 ^ k) u) ω - X (min (i / 2 ^ k) u) ω)\n        - Y u ω|}) atTop (𝓝 0) :=\n  IsSemimartingaleIntegral.tendsto_measure_leftPointSum hX had hlc hY T hε\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Dyadic grids only. Local boundedness on (0, t] is part of Y being the integral of h; the value of h at 0 is not restricted. No claim is made for general predictable integrands, for which left-point sums can fail."
+      }
+    },
+    {
+      "id": "mf-ito-by-parts-finite-variation",
+      "name": "Integration by Parts for an Itô Process and a Path of Finite Variation",
+      "description": "Let B be a finite Brownian family with continuous paths on a filtration and X = c + ∫ α ds + ∑ ∫ γ_j dB^j an Itô process on [0, T]. The initial value c may be random; the drift α is jointly measurable, adapted and integrable in time on every path; the γ_j are predictable with square integrable paths; α and the γ_j have finite mean energy on [0, T]. Let v be adapted and right-continuous, bounded by a constant, with paths of finite variation on the half-line. Then for each t in [0, T], almost surely, v_t X_t - ∫_{(0,t]} X dv = v_0 c + ∫_0^t v α ds + ∑ ∫_0^t v_{s-} γ_j dB^j. The process v may jump, and its jump times may accumulate. The integral against dv is the one against the Stieltjes vector measure of the path.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess\n\nopen MeasureTheory Set MathFinLib\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen scoped ENNReal NNReal\n\ntheorem ito_by_parts_finite_variation {Ω J : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0} {c : Ω → ℝ}\n    {α v : ℝ≥0 → Ω → ℝ} {γ : J → ℝ≥0 → Ω → ℝ} (hα : IsSquareIntegrableDrift ℱ P T α)\n    (hγ : ∀ j, PathwiseSquareIntegrable ℱ T (γ j))\n    (hE : ∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure ∂P < ∞)\n    (hv : ∀ ω, BoundedVariationOn (fun s ↦ v s ω) univ) (hva : ∀ s, Measurable[ℱ s] (v s))\n    {C : ℝ} (hvC : ∀ s ω, |v s ω| ≤ C)\n    (hr : ∀ ω s, ContinuousWithinAt (fun r ↦ v r ω) (Ici s) s) :\n    let X := fun s ω ↦ c ω + ∫ r in Ioc 0 s, α r ω ∂timeMeasure\n      + ∑ j, localItoMod (hB.filtered j) (hγ j) s ω\n    ∃ hvγ : ∀ j, PathwiseSquareIntegrable ℱ T fun s ω ↦\n        Function.leftLim (fun r ↦ v r ω) s * γ j s ω,\n      ∀ t ≤ T, ∀ᵐ ω ∂P, v t ω * X t ω - ∫ᵛ s in Ioc 0 t, X s ω ∂•(hv ω).vectorMeasure\n        = v 0 ω * c ω + ∫ s in Ioc 0 t, v s ω * α s ω ∂timeMeasure\n          + ∑ j, localItoMod (hB.filtered j) (hvγ j) t ω :=\n  have h := isItoProcess_mul_sub_integral (hB := hB) hBc hα hγ hE hv hva hvC hr\n  ⟨h.integrand, h.eq⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.3, for integration by parts between continuous semimartingales; J. Jacod and A. N. Shiryaev, Limit Theorems for Stochastic Processes, for semimartingales with jumps, which covers a factor of finite variation with jumps",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.3"
+          },
+          {
+            "key": "JacodShiryaev2003"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The equality holds almost surely at each time, not at all times at once. The path v has finite variation on the whole half-line and is bounded by one constant for all outcomes; X is continuous. The proof takes the limit of Riemann sums in two ways and uses no Itô formula. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/IntegrationByParts.lean and ItoProcess.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-zakai-uniqueness-singular-control",
+      "name": "Uniqueness for the Zakai Equation with a Singular Control",
+      "description": "A signal in a finite-dimensional Euclidean space has drift b and volatility σ and is moved by a control ν. It is observed with drift g; under a reference measure the observation is a finite Brownian family with continuous paths. The coefficients are jointly measurable, adapted and bounded, may depend on time and on the outcome, and b and σ are Lipschitz in space. The control is adapted and right-continuous with paths of finite variation; its jump times are not restricted and may accumulate. The initial law has a square integrable density. Then the Zakai equation has at most one solution with values in the finite measures: two adapted solutions that are right-continuous with left limits against bounded continuous functions agree almost surely at all times of [0, T]. The integrands ζ_{s-}(φ g_j) of the stochastic integrals are assumed predictable with square integrable paths, which holds when g does not depend on the outcome and the left limit at time zero is taken to be ζ_0. Calvia and Ferrari prove this when the jump times of the control do not accumulate and leave the general case open (catalogued as MF-OP-012). The first public written account of the general case is Zhouding Liu's (preprint, December 2026); the Lean proof is by axknxla, later and independent.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Filtering.ZakaiUniqueness\n\nopen MeasureTheory Real Set\nopen scoped ENNReal NNReal\nopen MathFinLib MathFinLib.FilteredIto.CommonNoise\n\ntheorem zakai_uniqueness_singular_control {E : Type*} [NormedAddCommGroup E]\n    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {ι J : Type*} [Fintype ι] [Fintype J] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ P) (T : ℝ≥0) {b : ℝ≥0 → Ω → E → E}\n    {σ : ℝ≥0 → Ω → E → PiLp 2 fun _ : ι ↦ E} {g : ℝ≥0 → Ω → E → EuclideanSpace ℝ J}\n    {ν : ℝ≥0 → Ω → E} {Lb Lσ : ℝ≥0} {Kb Kσ Cg : ℝ}\n    (hS : ZakaiSetting B ℱ b σ g ν Lb Lσ Kb Kσ Cg)\n    (hν : ∀ ω, BoundedVariationOn (fun s ↦ ν s ω) univ)\n    {ξ : Measure E} {p₀ : E → ℝ} (hp : Measurable p₀) (hp0 : ∀ x, 0 ≤ p₀ x)\n    (hp2 : MemLp p₀ 2) (hξ : ξ = volume.withDensity fun x ↦ ENNReal.ofReal (p₀ x))\n    {ζ₁ ζm₁ ζ₂ ζm₂ : ℝ≥0 → Ω → Measure E} [∀ t ω, IsFiniteMeasure (ζ₁ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm₁ t ω)] [∀ t ω, IsFiniteMeasure (ζ₂ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm₂ t ω)] (h₁ : IsZakaiSolution hB T b σ g hν ξ ζ₁ ζm₁)\n    (h₂ : IsZakaiSolution hB T b σ g hν ξ ζ₂ ζm₂) :\n    ∀ᵐ ω ∂P, ∀ t ≤ T, ζ₁ t ω = ζ₂ t ω :=\n  ae_forall_eq_of_isZakaiSolution hS hp hp0 hp2 hξ h₁ h₂\n"
+      },
+      "metadata": {
+        "reference": "Calvia and Ferrari, Nonlinear Filtering of Partially Observed Systems Arising in Singular Stochastic Optimal Control (Applied Mathematics & Optimization, 2022), equation (3.8) for the equation and Theorem 4.7 for the case of jump times that do not accumulate; Kurtz and Xiong, Particle representations for a class of nonlinear SPDEs (1999), for the smoothing estimate and the L² method; Liu, Uniqueness for the Zakai equation with accumulating control jumps (preprint, 2026), Theorem 1.1",
+        "citations": [
+          {
+            "key": "CalviaFerrari2022",
+            "locator": "equation (3.8); Theorem 4.7"
+          },
+          {
+            "key": "KurtzXiong1999",
+            "locator": "the L² method, as followed by Calvia and Ferrari in Section 4"
+          },
+          {
+            "key": "Liu2026Zakai",
+            "locator": "Theorem 1.1"
+          },
+          {
+            "key": "XiongXuYang2026",
+            "locator": "Theorem 3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, which is about solutions of the equation. Not proved: that the unnormalised filter solves the equation (Theorem 3.4 of the source), hence that a solution exists; the filter is not defined. The equation, the setting and the density argument are those of Calvia and Ferrari; the smoothing estimate is that of Kurtz and Xiong, as used by Calvia and Ferrari in Proposition 4.4. The first public written account of uniqueness for accumulating jump times is Zhouding Liu's (preprint dated 19 December 2026, on GitHub since 18 December UTC); its proof was not checked here. The Lean proof is by axknxla, later and independent. Liu's argument rests on this remark: a jump of the control translates the solution, and a translation does not change the L² norm, so the control drops out of the energy identity. Theorem 1.1 of Liu's preprint also states that the filter is a solution, quoted from Theorem 3.4 of the source, and that its density has càdlàg paths in L²; neither is proved here. In Lean the control is removed at one frequency at a time by the factor exp(-i⟨l, ν_t⟩), and the energy identity is integrated over the frequencies. Test functions do not depend on time, which gives a larger class of solutions than in the source. Liu has uniqueness among solutions adapted to the observation; here the filtration is any one that carries the Brownian family. The coefficients may depend on the outcome. The total variation of the control is finite on each path and not bounded by a constant, and no moment of the initial law is assumed; the source and Liu assume both. Xiong, Xu and Yang prove uniqueness for path-dependent coefficients with bounded derivatives in space up to order ⌊d/2⌋ + 4, among solutions with a locally bounded moment of order d + 4. Lives in MathFinLib/Probability/Filtering/ZakaiUniqueness.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-zakai-density-bound",
+      "name": "Solutions of the Zakai Equation with a Singular Control Have a Density in L²",
+      "description": "A signal in a finite-dimensional Euclidean space has drift b and volatility σ and is moved by a control ν. It is observed with drift g; under a reference measure the observation is a finite Brownian family with continuous paths. The coefficients are jointly measurable, adapted and bounded, may depend on time and on the outcome, and b and σ are Lipschitz in space. The control is adapted and right-continuous with paths of finite variation; its jump times are not restricted and may accumulate. The initial law has a square integrable density. Let ζ be a solution of the Zakai equation with values in the finite measures. The integrands ζ_{s-}(φ g_j) of the stochastic integrals are assumed predictable with square integrable paths, which holds when g does not depend on the outcome and the left limit at time zero is taken to be ζ_0. Then for each t in [0, T] the measure ζ_t is almost surely absolutely continuous, and the expected squared L² norm of its density is at most ‖p₀‖² exp(M t), where p₀ is the initial density and M depends only on the dimension, the Lipschitz constants of b and σ and the bound of g.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Filtering.ZakaiUniqueness\n\nopen MeasureTheory Real Set\nopen scoped ENNReal NNReal\nopen MathFinLib MathFinLib.FilteredIto.CommonNoise\n\ntheorem zakai_density_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {ι J : Type*} [Fintype ι]\n    [Fintype J] {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ P) (T : ℝ≥0)\n    {b : ℝ≥0 → Ω → E → E} {σ : ℝ≥0 → Ω → E → PiLp 2 fun _ : ι ↦ E}\n    {g : ℝ≥0 → Ω → E → EuclideanSpace ℝ J} {ν : ℝ≥0 → Ω → E} {Lb Lσ : ℝ≥0} {Kb Kσ Cg : ℝ}\n    (hS : ZakaiSetting B ℱ b σ g ν Lb Lσ Kb Kσ Cg)\n    (hν : ∀ ω, BoundedVariationOn (fun s ↦ ν s ω) univ)\n    {ξ : Measure E} {p₀ : E → ℝ} (hp : Measurable p₀) (hp0 : ∀ x, 0 ≤ p₀ x)\n    (hp2 : MemLp p₀ 2) (hξ : ξ = volume.withDensity fun x ↦ ENNReal.ofReal (p₀ x))\n    {ζ ζm : ℝ≥0 → Ω → Measure E} [∀ t ω, IsFiniteMeasure (ζ t ω)]\n    [∀ t ω, IsFiniteMeasure (ζm t ω)] (h : IsZakaiSolution hB T b σ g hν ξ ζ ζm) :\n    ∀ t ≤ T, (∀ᵐ ω ∂P, ζ t ω ≪ volume) ∧\n      ∫⁻ ω, (∫⁻ x, (ζ t ω).rnDeriv volume x ^ 2) ∂P\n        ≤ ENNReal.ofReal ((∫ x, p₀ x ^ 2)\n          * exp (zakaiConst (Module.finrank ℝ E) Lb Lσ Cg * t)) :=\n  density_of_isZakaiSolution hS hp hp0 hp2 hξ h\n"
+      },
+      "metadata": {
+        "reference": "Calvia and Ferrari, Nonlinear Filtering of Partially Observed Systems Arising in Singular Stochastic Optimal Control (Applied Mathematics & Optimization, 2022), Propositions 4.4 and 4.5 and Theorem 4.7; Kurtz and Xiong, Particle representations for a class of nonlinear SPDEs (1999), for the smoothing estimate; Liu, Uniqueness for the Zakai equation with accumulating control jumps (preprint, 2026), Theorem 1.1",
+        "citations": [
+          {
+            "key": "CalviaFerrari2022",
+            "locator": "Propositions 4.4 and 4.5; Theorem 4.7"
+          },
+          {
+            "key": "KurtzXiong1999",
+            "locator": "the L² method, as followed by Calvia and Ferrari in Section 4"
+          },
+          {
+            "key": "Liu2026Zakai",
+            "locator": "Theorem 1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The density is the Radon–Nikodym derivative at each fixed time. The first public written account of a density when jump times accumulate is Zhouding Liu's preprint (Theorem 1.1), whose proof was not checked here; this Lean proof is by axknxla, later and independent. Not proved: that the densities form an adapted process in L² that is right-continuous with left limits, which Theorem 4.7 of the source states and Liu states for every control, and that the filter solves the equation. The solution is convolved with a Gaussian density of variance ε; its squared norm grows in expectation at rate at most M, uniformly in ε (zakaiForm_le), and a finite measure whose smoothings are bounded in L² has a density in L² (exists_nonneg_density_of_smoothEnergy_le). The constant M is explicit (zakaiConst). Lives in MathFinLib/Probability/Filtering/ZakaiUniqueness.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-levy-characterization-family",
+      "name": "Lévy's Characterization for a Family of Local Martingales",
+      "description": "Let M_j be continuous processes from zero, adapted to a filtration, for j in any index set. They are independent Brownian motions for that filtration (the vector of all increments after s is independent of the past at s) if and only if every M_j is a local martingale, every M_j² - t is a local martingale, and every product M_i M_j with i ≠ j is a local martingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.LevyFamily\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem levy_characterization_family {Ω J : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {M : J → ℝ≥0 → Ω → ℝ}\n    (hadapt : ∀ j, StronglyAdapted 𝓕 (M j)) (hcont : ∀ j ω, Continuous fun t ↦ M j t ω)\n    (hzero : ∀ j ω, M j 0 ω = 0) :\n    IsBrownianFamily M 𝓕 P ↔ (∀ j, IsLocalMartingale (M j) 𝓕 P) ∧\n      (∀ j, IsLocalMartingale (fun t ω ↦ M j t ω ^ 2 - (t : ℝ)) 𝓕 P) ∧\n      ∀ i j, i ≠ j → IsLocalMartingale (fun t ω ↦ M i t ω * M j t ω) 𝓕 P :=\n  isBrownianFamily_iff_isLocalMartingale hadapt hcont hzero\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.3.16",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.16"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The index set may be infinite; the book has finitely many processes. All paths are continuous and start at zero, not only almost all of them. The filtration need not contain the null sets. Lives in MathFinLib/Probability/Brownian/LevyFamily.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-brackets-iff-ito-integrals",
+      "name": "Brackets ∫σσᵀ and Itô Integrals of σ Are the Same Thing",
+      "description": "Let M_i be countably many continuous adapted processes from zero, on a filtration that contains the measurable null sets, and let σ be a predictable matrix with finitely many columns whose entries are square integrable on every bounded interval of time. Suppose that σ, as a map on column vectors, is injective at almost every time and outcome. The M_i are local martingales with brackets ⟨M_i, M_j⟩ = ∫ (σσᵀ)_ij ds if and only if M_i = ∑_k ∫ σ_ik dB_k for a Brownian family B_k of the same filtration with continuous paths: independent Brownian motions whose increments after each time s are independent of the events of the filtration at s.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.FilteredIto.MartingaleIsometry\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem brackets_iff_ito_integrals {Ω ι L : Type*} [Countable ι] [Fintype L]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}\n    {M : ι → ℝ≥0 → Ω → ℝ} {σ : ι → L → ℝ≥0 → Ω → ℝ} (h0 : nullsAlg mΩ P ≤ 𝓕 0)\n    (hM : ∀ i, StronglyAdapted 𝓕 (M i)) (hMc : ∀ i ω, Continuous fun t ↦ M i t ω)\n    (hM0 : ∀ i ω, M i 0 ω = 0) (hσ : ∀ i k T, PathwiseSquareIntegrable 𝓕 T (σ i k))\n    (hinj : ∀ᵐ x ∂(predMeasure 𝓕 P), ∀ y : L → ℝ, (∀ i, ∑ k, σ i k x.1 x.2 * y k = 0) → y = 0) :\n    HasMatrixBracket 𝓕 P M σ ↔\n      ∃ (B : L → ℝ≥0 → Ω → ℝ) (hB : IsBrownianFamily B 𝓕 P),\n        (∀ k ω, Continuous fun t ↦ B k t ω) ∧\n        ∀ T i, ∀ᵐ ω ∂P, ∀ t ≤ T,\n          M i t ω = ∑ k, localItoMod (hB.filtered k) (hσ i k T) t ω :=\n  hasMatrixBracket_iff_exists_brownianFamily h0 hM hMc hM0 hσ hinj\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.4.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.2"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "Theorem V.3.9"
+          },
+          {
+            "key": "Doob1953"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. 'Almost every time and outcome' is for ds × P on the predictable sets. The integrability of σ is asked at every outcome, not at almost every one. The direction from the integrals to the brackets needs no condition on the rank of σ and allows uncountably many rows (hasMatrixBracket_of_isBrownianFamily). The other direction fails for uncountably many rows (not proved in Lean: on a one-point space take one column and the rows σ_i(s) = 1 if s = i and 0 otherwise, one for each time i; every M_i is zero and there is no Brownian motion). Lives in MathFinLib/Probability/Brownian/Ito/Filtered/MatrixBracket.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-doob-representation-extension",
+      "name": "Doob's Representation of Continuous Local Martingales on an Extension",
+      "description": "Let M_i be countably many continuous local martingales from zero with brackets ∫ (σσᵀ)_ij ds, for a predictable matrix σ with finitely many columns whose entries are square integrable on every bounded interval of time. On some extension of the filtered probability space, in which every local martingale stays a local martingale, there are independent Brownian motions B_k, one for each column, with M_i = ∑_k ∫ σ_ik dB_k. Nothing is asked of the rank of σ or of the null sets of the filtration.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem doob_representation {Ω : Type u} {ι : Type*} {L : Type v} [Countable ι] [Fintype L]\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}\n    {M : ι → ℝ≥0 → Ω → ℝ} {σ : ι → L → ℝ≥0 → Ω → ℝ} (h : HasMatrixBracket 𝓕 P M σ) :\n    ∃ (Ω₁ : Type max u v) (m₁ : MeasurableSpace Ω₁) (P₁ : Measure Ω₁)\n      (_ : IsProbabilityMeasure P₁) (𝓕₁ : Filtration ℝ≥0 m₁) (π : Ω₁ → Ω),\n      MeasurePreserving π P₁ P ∧\n      (∀ X : ℝ≥0 → Ω → ℝ, IsLocalMartingale X 𝓕 P →\n        IsLocalMartingale (fun t z ↦ X t (π z)) 𝓕₁ P₁) ∧\n      ∃ (B : L → ℝ≥0 → Ω₁ → ℝ) (hB : IsBrownianFamily B 𝓕₁ P₁)\n        (hσ : ∀ i k T, PathwiseSquareIntegrable 𝓕₁ T fun t z ↦ σ i k t (π z)),\n        ∀ T i, ∀ᵐ z ∂P₁, ∀ t ≤ T,\n          M i t (π z) = ∑ k, localItoMod (hB.filtered k) (hσ i k T) t z := by\n  obtain ⟨Ω₁, m₁, P₁, hP₁, 𝓕₁, π, hπ, -, -, hloc, B, hB, hσ, -, -, hrep⟩ :=\n    HasMatrixBracket.exists_extension h\n  exact ⟨Ω₁, m₁, P₁, hP₁, 𝓕₁, π, hπ, hloc, B, hB, hσ, hrep⟩\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus (Springer, 2nd ed. 1991), Theorem 3.4.2",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.4.2"
+          },
+          {
+            "key": "IkedaWatanabe1989",
+            "locator": "Theorem II.7.1'"
+          },
+          {
+            "key": "Doob1953"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The sources have finitely many martingales; here countably many. The brackets are given with a factor σ; where they are given by a positive semidefinite matrix, a measurable square root is such a factor (exists_measurable_matrixSqrt). The integrability of σ is asked at every outcome. The converse is proved on the space that carries the Brownian motions (hasMatrixBracket_of_isBrownianFamily). That brackets found on an extension hold on the original space is not stated. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/EnlargedRepresentation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-ito-formula-predictable-coefficients",
+      "name": "Itô's Formula for Predictable Coefficients on an Open Set",
+      "description": "Let B be a finite family of Brownian motions with continuous paths and let X have continuous adapted paths with dXⁱ = aⁱ dt + Σⱼ bⁱʲ dBʲ up to a stopping time τ ≤ T, with an initial value that is measurable at time zero. The coefficients are predictable, aⁱ is integrable up to τ along almost every path and bⁱʲ is square integrable in time along every path. Let f be of class C^{1,2} on an open set U of times and states. Almost surely, for every t ≤ τ such that (s, X_s) is in U for all s ≤ t, f(t, X_t) = f(0, X_0) + ∫₀ᵗ (∂ₜf + Σᵢ ∂ᵢf aⁱ + ½ Σᵢₖ ∂ᵢₖf Σⱼ bⁱʲbᵏʲ)(s, X_s) ds + Σᵢⱼ ∫₀ᵗ ∂ᵢf(s, X_s) bⁱʲ dBʲ. The integrands of the stochastic term are any predictable processes with finite energy along every path that agree with ∂ᵢf(s, X_s) bⁱʲ at almost all these times. Such processes are a hypothesis: near the boundary of U the energy of ∂ᵢf(s, X_s) bⁱʲ can be infinite. Then the formula holds up to stopping times only.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonStopping\nopen MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.FilteredIto.CommonPredictable\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem verify_ito_formula_predictable_coefficients {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J ι : Type*} [Fintype J]\n    [Fintype ι] [DecidableEq ι] {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}\n    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {U : Set (ℝ × (ι → ℝ))} (hU : IsOpen U) (hf : HasC12On f f_t f_x f_xx U)\n    {y : ι → Ω → ℝ} {a X : ι → ℝ≥0 → Ω → ℝ} {b : ι → J → ℝ≥0 → Ω → ℝ}\n    (hy : ∀ i, Measurable[ℱ 0] (y i)) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (hτT : ∀ ω, τ ω ≤ T)\n    (h : IsItoProcessUntil hB T τ y a b X)\n    {g : ι → J → ℝ≥0 → Ω → ℝ} (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j))\n    (hgEq : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, s ≤ τ ω →\n      (∀ r ≤ s, ((r : ℝ), fun k ↦ X k r ω) ∈ U) →\n        ∀ i j, g i j s ω = f_x i ((s : ℝ), fun k ↦ X k s ω) * b i j s ω) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ τ ω, (∀ s ≤ t, ((s : ℝ), fun k ↦ X k s ω) ∈ U) →\n      f ((t : ℝ), fun k ↦ X k t ω) = f (0, fun k ↦ y k ω)\n        + ∫ s in Ioc 0 t, (f_t ((s : ℝ), fun k ↦ X k s ω)\n            + ∑ i, f_x i ((s : ℝ), fun k ↦ X k s ω) * a i s ω\n            + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ X k s ω)\n              * ∑ j, b i j s ω * b k j s ω) ∂timeMeasure\n        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω :=\n  ito_formula_predictable hB hBc hU hf hy hτ hτT h hg hgEq\n"
+      },
+      "metadata": {
+        "reference": "I. Karatzas and S. E. Shreve, Brownian Motion and Stochastic Calculus, §3.2 and §3.3 (Theorem 3.3.6)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Itô processes of a finite Brownian family, not general continuous semimartingales. HasC12On gives the derivatives as line derivatives and asks that f and all of them be continuous on U. The stochastic term is the localized Itô integral of the library. No coefficient has to be continuous or bounded, no moment is assumed, and the filtration need not contain the null sets. Nothing is claimed after the state has left U. The formula up to stopping times, without processes given in advance, is exists_localized_ito_formula; it also has that the integrand of the time integral is integrable. The source was not opened for this entry. Proof: bounded coefficients are averaged over short intervals of the past, the formula for continuous adapted coefficients applies, and the limit uses that the integrals converge uniformly along a subsequence when the energies tend to zero; then truncation and stopping before the state leaves a compact subset of U. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-local-martingale-integrator",
+      "name": "Every Càdlàg Local Martingale Is an Integrator",
+      "description": "Let M be an adapted local martingale with càdlàg paths, at every scenario, for a finite measure P, on any filtration. For each T there is a finite measure ν on the predictable sets such that, for every bound c and every ε > 0, there is a δ > 0 with this property: if V is a simple predictable process with |V| ≤ c and the mean of |V| under ν is at most δ, then the probability that the supremum over t ≤ T of |∫₀ᵗ V dM| reaches ε is at most ε. M may jump and need not be locally square integrable.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegrator\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem local_martingale_integrator [IsFiniteMeasure P] {M : ℝ≥0 → Ω → ℝ}\n    (hM : IsLocalMartingale M 𝓕 P) (ha : StronglyAdapted 𝓕 M) (hc : ∀ ω, IsCadlag (M · ω))\n    (T : ℝ≥0) : ∃ ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable, @IsFiniteMeasure _ 𝓕.predictable ν ∧\n      ∀ (c : ℝ) (ε : ℝ≥0∞), 0 < ε → ∃ δ : ℝ≥0∞, 0 < δ ∧ ∀ V : SimpleProcess ℝ 𝓕,\n        (∀ t ω, |V t ω| ≤ c) → ∫⁻ z, ‖V z.1 z.2‖ₑ ∂ν ≤ δ →\n          P {ω | ε ≤ supUpTo T (simpleInt V M) ω} ≤ ε := by\n  obtain ⟨ν, hν⟩ := IsIntegrator.control (isIntegrator_of_isLocalMartingale hM ha hc) T\n  exact ⟨ν, hν.finite, hν.small⟩\n"
+      },
+      "metadata": {
+        "reference": "In the spirit of Bichteler, Stochastic integration and L^p-theory of semimartingales (Annals of Probability 9, 1981), and Métivier and Pellaumail, Mesures stochastiques à valeurs dans des espaces L_0 (Z. Wahrscheinlichkeitstheorie verw. Gebiete 40, 1977); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "Bichteler1981",
+            "locator": "cited for the approach through integrators; the paper was not read"
+          },
+          {
+            "key": "MetivierPellaumail1977",
+            "locator": "cited for the approach through measures on the predictable sets; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The process is a local martingale in the sense of BrownianMotion: stopped at the times of a localizing sequence it is a martingale with càdlàg paths. For a martingale M the measure ν is the Doléans measure of the submartingale √(1 + M²), and the bound is a maximal inequality for the transforms of a discrete martingale. The theorem of Bichteler and Dellacherie, that every process with this property is a semimartingale, is not proved. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean and SubmartingaleDoleans.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-general-semimartingale-integral",
+      "name": "The Stochastic Integral Against a Semimartingale with Jumps",
+      "description": "(i) Let P be a finite measure, 𝓕 a filtration complete for P, and X = X₀ + M + A a semimartingale: X₀ is known at time zero, M is an adapted local martingale with càdlàg paths and A an adapted càdlàg process with paths of locally bounded variation. Both may jump. Then X has an integral H ↦ ∫ H dX of the locally bounded predictable processes: its values are adapted and càdlàg, it is linear, it equals the elementary sum on simple integrands, and it is continuous under dominated convergence, uniformly on bounded time intervals in probability. Any two maps with these properties give indistinguishable processes. (ii) For every map I with these properties and every time t, the map H ↦ I(H)ₜ, extended to the processes which are indistinguishable from a predictable locally bounded one, is a stochastic integral for X stopped at t in the sense of BrownianMotion's IsStochasticIntegral: it extends the elementary integral, is linear and continuous in measure under dominated convergence, and agrees with every other map with these rules on the common domain.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Integral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem general_semimartingale_integral [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} (hX : IsSemimartingale 𝓕 P X) :\n    ∃ I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ, IsIntegralOperator 𝓕 P X I ∧\n      ∀ J, IsIntegralOperator 𝓕 P X J → ∀ H, StronglyMeasurable[𝓕.predictable] H →\n        IsLocallyBounded 𝓕 P H → ∀ᵐ ω ∂P, ∀ t, J H t ω = I H t ω :=\n  IsSemimartingale.exists_isIntegralOperator hX\n\ntheorem general_semimartingale_integral_at_time [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (t : ℝ≥0) : ∃ J : (ℝ≥0 → Ω → ℝ) → Ω → ℝ,\n      IsStochasticIntegral P (fun s ↦ X (min s t)) 𝓕 J\n        {H | ∃ G : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] G ∧ IsLocallyBounded 𝓕 P G ∧\n          ∀ᵐ ω ∂P, ∀ s, H s ω = G (s, ω)} ∧\n      ∀ G : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] G → IsLocallyBounded 𝓕 P G →\n        J (fun s ω ↦ G (s, ω)) =ᵐ[P] I G t :=\n  IsIntegralOperator.isStochasticIntegral hI t\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005); in the spirit of Bichteler, Stochastic integration and L^p-theory of semimartingales (Annals of Probability 9, 1981), and Métivier and Pellaumail, Mesures stochastiques à valeurs dans des espaces L_0 (Z. Wahrscheinlichkeitstheorie verw. Gebiete 40, 1977)",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          },
+          {
+            "key": "Bichteler1981",
+            "locator": "cited for the approach through integrators; the paper was not read"
+          },
+          {
+            "key": "MetivierPellaumail1977",
+            "locator": "cited for the approach through measures on the predictable sets; the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration contains the null sets; it need not be right-continuous. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ increasing to infinity. These are stopping times of 𝓕, so without right-continuity a predictable process with bounded paths need not be locally bounded. Integrands which are not locally bounded are outside the statement, and so is Itô's formula with jumps. That ∫ H dM is a local martingale when M jumps is entry sc-jump-integral-local-martingale. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and IntegralOperator.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-semimartingale-integral-decomposition",
+      "name": "The Integral Against a Semimartingale from Its Parts",
+      "description": "Let 𝓕 be complete for P and let H be predictable and locally bounded. (i) For a finite measure P, if X = X₀ + M + A with A adapted, càdlàg and of locally bounded variation, started at 0, then almost surely, at all times, ∫ H dX is the sum of ∫ H dM and the Stieltjes integral of H against A along the paths, for any integrals against X and M. (ii) If X = A is itself such a process, with P finite, then almost surely, for all t ≤ T, ∫₀ᵗ H dX is the integral of H over (0, t] against the vector measure of the path stopped at T. (iii) For a probability measure P and a continuous semimartingale X, a process is the integral of H against X built from the bracket and the Stieltjes integral if and only if it is adapted, has continuous paths and is indistinguishable from ∫ H dX.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.Integral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [𝓕.IsComplete P] {X M A : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}\n\ntheorem integral_eq_add_stieltjes [IsFiniteMeasure P] (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P M J) (hA : IsCadlagFiniteVariation 𝓕 A)\n    (h : ∀ t ω, X t ω = X 0 ω + M t ω + A t ω) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) :\n    ∀ᵐ ω ∂P, ∀ t, I H t ω = J H t ω + hA.integral H t ω :=\n  IsIntegralOperator.ae_eq_add_integral hI hJ hA h hH hb\n\ntheorem integral_eq_vectorMeasure [IsFiniteMeasure P] (hI : IsIntegralOperator 𝓕 P A I)\n    (hA : IsCadlagFiniteVariation 𝓕 A) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ T, ∀ t ≤ T, I H t ω\n      = ∫ᵛ s in Set.Ioc 0 t, H (s, ω) ∂•(hA.boundedVariationOn_stopped T ω).vectorMeasure :=\n  IsIntegralOperator.ae_eq_setIntegral_vectorMeasure hI hA hH hb\n\ntheorem integral_continuous_iff [IsProbabilityMeasure P]\n    (hX : IsSemimartingaleDecomposition 𝓕 P X M A) (hI : IsIntegralOperator 𝓕 P X I)\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) (Y : ℝ≥0 → Ω → ℝ) :\n    IsSemimartingaleIntegral 𝓕 P X H Y ↔ StronglyAdapted 𝓕 Y ∧ (∀ ω, Continuous (Y · ω)) ∧\n      ∀ᵐ ω ∂P, ∀ t, Y t ω = I H t ω :=\n  IsSemimartingaleDecomposition.isSemimartingaleIntegral_iff hX hI hH hb\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005); Revuz and Yor, Continuous Martingales and Brownian Motion, IV.2, for the continuous case",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapters II to IV; cited for the subject, the book was not read"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "IV.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The integrals against X and against M are any maps with the properties of entry sc-general-semimartingale-integral. The Stieltjes integral over (0, t] is taken against the total variation of the path and against the variation minus the path. On paths along which H is not bounded on bounded time intervals, which have probability zero, its value has no meaning. Lives in MathFinLib/Probability/Martingales/Semimartingale/Integral.lean and MathFinLib/Probability/Martingales/FiniteVariationIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-jump-integral-rules",
+      "name": "Rules of the Stochastic Integral with Jumps",
+      "description": "Let H ↦ ∫ H dX be an integral of the locally bounded predictable processes for the measure P and the filtration 𝓕, and let H be such a process. Each of the following holds almost surely, at all times. (i) The jump of the integral is the integrand times the jump of X, Δ(∫ H dX) = H ΔX. (ii) For a stopping time τ, any integral of H against the stopped process X^τ is the integral of H 1_{(0, τ]} against X. (iii) If 𝓖 is a smaller filtration, Q a measure whose null sets contain those of P, and H is predictable for 𝓖 and locally bounded for both pairs, then any integral of H against X for 𝓖 and Q is the integral for 𝓕 and P, almost surely for Q.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  {X : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}\n\ntheorem integral_jump (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ t,\n      I H t ω - Function.leftLim (I H · ω) t = H (t, ω) * (X t ω - Function.leftLim (X · ω) t) :=\n  IsIntegralOperator.jump_ae_eq hI hH hb\n\ntheorem integral_stopped {τ : Ω → WithTop ℝ≥0} (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P (stoppedProcess X τ) J) (hτ : IsStoppingTime 𝓕 τ)\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :\n    ∀ᵐ ω ∂P, ∀ t, J H t ω = I (cutIoc τ H) t ω :=\n  IsIntegralOperator.ae_eq_cutIoc_of_stopped hI hJ hτ hH hb\n\ntheorem integral_smaller_filtration {𝓖 : Filtration ℝ≥0 mΩ} {Q : Measure Ω}\n    (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓖 Q X J) (hle : 𝓖 ≤ 𝓕) (hQ : Q ≪ P)\n    (hH : StronglyMeasurable[𝓖.predictable] H) (hb : IsLocallyBounded 𝓕 P H)\n    (hb' : IsLocallyBounded 𝓖 Q H) : ∀ᵐ ω ∂Q, ∀ t, J H t ω = I H t ω :=\n  IsIntegralOperator.ae_eq_of_le_of_absolutelyContinuous hI hJ hle hQ hH hb hb'\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral, and the statements hold for every such map; that one exists is that entry. The left limit at time 0 is the value at 0, so there is no jump there. H 1_{(0, τ]} is written cutIoc τ H. A process is locally bounded when it is bounded on (0, ρₙ] along stopping times ρₙ of the filtration which increase to infinity. Lives in MathFinLib/Probability/Martingales/Semimartingale/IntegralRules.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-jump-integral-local-martingale",
+      "name": "The Integral Against a Local Martingale with Jumps Is a Local Martingale",
+      "description": "Let P be a finite measure and H ↦ ∫ H dM an integral of the locally bounded predictable processes against M. (i) If M is a local martingale with càdlàg paths and H is predictable and locally bounded, then ∫ H dM is a local martingale. M may jump. (ii) If M is a martingale with right-continuous paths and M_T is square integrable, then there is a finite measure ν on the predictable sets, the same for all integrands, such that ∫₀ᵀ H dM and H have the same L² norm, under P and under ν, for all bounded predictable H (Itô's isometry). (iii) If M is a martingale with right-continuous paths and every M_t is square integrable, then ∫ H dM is a square integrable martingale for every bounded predictable H.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] {M : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n\ntheorem integral_isLocalMartingale (hI : IsIntegralOperator 𝓕 P M I)\n    (hM : IsLocalMartingale M 𝓕 P) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)\n    (hb : IsLocallyBounded 𝓕 P H) : IsLocalMartingale (I H) 𝓕 P :=\n  IsIntegralOperator.isLocalMartingale hI hM hH hb\n\ntheorem integral_isometry (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsRightContinuous (M · ω)) {T : ℝ≥0} (hL2 : MemLp (M T) 2 P) :\n    ∃ ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable, @IsFiniteMeasure _ 𝓕.predictable ν ∧\n      ∀ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] H → (∃ c, ∀ z, |H z| ≤ c) →\n        eLpNorm (I H T) 2 P = eLpNorm H 2 ν :=\n  let ⟨ν, hνf, hν⟩ := exists_isometry_measure hM hc hL2\n  ⟨ν, hνf, fun _ hH hb ↦ IsIntegralOperator.eLpNorm_two_eq hI hν hH hb⟩\n\ntheorem integral_martingale (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsRightContinuous (M · ω)) (hL2 : ∀ t, MemLp (M t) 2 P) {H : ℝ≥0 × Ω → ℝ}\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : ∃ c, ∀ z, |H z| ≤ c) :\n    Martingale (I H) 𝓕 P ∧ ∀ t, MemLp (I H t) 2 P :=\n  IsIntegralOperator.martingale hI hM hc hL2 hH hb\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The filtration need be neither right-continuous nor complete. For the integral against a continuous local martingale which is built from the bracket, (i) is IsLocalMartingaleIntegral.isLocalMartingale. In (ii) the measure ν depends on T; it is the Doléans measure of the submartingale M². (ii) and (iii) are for bounded integrands only. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegral.lean and SubmartingaleDoleans.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-burkholder-weak-type",
+      "name": "Burkholder's Weak-Type Inequality for Stochastic Integrals",
+      "description": "For a finite measure P: (i) if f is a martingale in discrete time and v is predictable with |v| ≤ 1, then for every r, r times the probability that the transform ∑_{k<n} v_{k+1} (f_{k+1} − f_k) reaches r in absolute value for some n ≤ N is at most 2 E|f_N − f_0|. (ii) If M is a martingale with càdlàg paths and H is predictable with |H| ≤ c, then for every r, r P(sup_{t ≤ T} |∫₀ᵗ H dM| ≥ r) ≤ 2 c E|M_T − M_0|. M may jump and need not be square integrable. The integral is taken as given; it exists if the filtration contains the null sets.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P]\n\ntheorem burkholder_transform {𝓖 : Filtration ℕ mΩ} {f v : ℕ → Ω → ℝ} (hf : Martingale f 𝓖 P)\n    (hv : ∀ n, StronglyMeasurable[𝓖 n] (v (n + 1))) (hv1 : ∀ n ω, |v n ω| ≤ 1) (N : ℕ)\n    (r : ℝ≥0∞) :\n    r * P {ω | ∃ n ≤ N, r ≤ ‖∑ k ∈ Finset.range n, v (k + 1) ω * (f (k + 1) ω - f k ω)‖ₑ}\n      ≤ 2 * ∫⁻ ω, ‖f N ω - f 0 ω‖ₑ ∂P := by\n  simpa only [martingaleTransform_real] using\n    mul_measure_le_martingaleTransform_le hf hv hv1 N (r := r)\n\ntheorem burkholder_integral {𝓕 : Filtration ℝ≥0 mΩ} {M : ℝ≥0 → Ω → ℝ}\n    {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P M I) (hM : Martingale M 𝓕 P)\n    (hc : ∀ ω, IsCadlag (M · ω)) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)\n    {c : ℝ≥0} (hb : ∀ z, |H z| ≤ c) (T : ℝ≥0) (r : ℝ≥0∞) :\n    r * P {ω | r ≤ supUpTo T (I H) ω} ≤ 2 * c * ∫⁻ ω, ‖M T ω - M 0 ω‖ₑ ∂P :=\n  IsIntegralOperator.mul_measure_supUpTo_le hI hM hc hH hb T\n"
+      },
+      "metadata": {
+        "reference": "Burkholder, Sharp inequalities for martingales and stochastic integrals (Astérisque 157–158, 1988), Theorem 2.3 with p = 1; Burkholder, Martingale transforms (Annals of Mathematical Statistics 37, 1966)",
+        "citations": [
+          {
+            "key": "Burkholder1988",
+            "locator": "Theorem 2.3 with p = 1"
+          },
+          {
+            "key": "Burkholder1966",
+            "locator": "weak-type inequality for transforms, with another constant; cited for the subject, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for real-valued martingales. Theorem 2.3 of the 1988 paper treats martingales with values in a Hilbert space and differential subordination, for exponents 1 ≤ p ≤ 2, and states that the constant 2 is the best one for p = 1; here p = 1, the integrand multiplies a real martingale, and optimality is not proved. The paper counts the first value of f as a difference; here the difference f_N − f_0 is used. In (ii) the integral is any map with the properties of entry sc-general-semimartingale-integral. Lives in MathFinLib/Probability/Martingales/Semimartingale/BurkholderInequality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-quadratic-covariation-jumps",
+      "name": "Quadratic Covariation and the Product Rule for Processes with Jumps",
+      "description": "Let P be a finite measure and let X and Y be adapted processes with càdlàg paths which both have an integral of the locally bounded predictable processes, for instance semimartingales on a complete filtration. Take grids of deterministic times which start at 0, whose last points tend to infinity and whose steps on bounded intervals tend to 0. (i) The left-point sums ∑ Y(tₖ) (X(tₖ₊₁ ∧ t) − X(tₖ ∧ t)) converge to ∫ Y₋ dX. (ii) The sums of the products of the increments of X and Y converge to [X, Y] = XY − X₀Y₀ − ∫ Y₋ dX − ∫ X₋ dY. Both converge uniformly on bounded time intervals in probability. (iii) Almost surely [X, X] is increasing, and the jumps of [X, Y] are ΔX ΔY. (iv) Let A also be adapted with càdlàg paths and have such an integral. If almost every path of A has locally bounded variation, then almost surely, at all times t, [A, X]_t is the absolutely convergent sum of ΔA_s ΔX_s over 0 < s ≤ t. (v) If the filtration is complete, then XY has an integral as well, and ∫ H d(XY) = ∫ H Y₋ dX + ∫ H X₋ dY + ∫ H d[X, Y].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsFiniteMeasure P] {A X Y : ℝ≥0 → Ω → ℝ} {I J K : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n\ntheorem left_point_sums (hI : IsIntegralOperator 𝓕 P X I) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) :\n    TendstoUcp P (fun m t ω ↦ ∑ k ∈ Finset.range (n m),\n      Y (g m k) ω * (X (min (g m (k + 1)) t) ω - X (min (g m k) t) ω)) Filter.atTop\n        (I (leftProcess Y)) :=\n  IsIntegralOperator.tendstoUcp_leftSum hI hY hYc hg\n\ntheorem product_sums (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓕 P Y J)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} (hg : IsGridSequence g n) :\n    TendstoUcp P (fun m t ω ↦ ∑ k ∈ Finset.range (n m),\n      (X (min (g m (k + 1)) t) ω - X (min (g m k) t) ω)\n        * (Y (min (g m (k + 1)) t) ω - Y (min (g m k) t) ω)) Filter.atTop\n      fun t ω ↦ X t ω * Y t ω - X 0 ω * Y 0 ω - I (leftProcess Y) t ω - J (leftProcess X) t ω :=\n  tendstoUcp_productSum hI hJ hX hXc hY hYc hg\n\ntheorem covariation_increasing (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X)\n    (hXc : ∀ ω, IsCadlag (X · ω)) : ∀ᵐ ω ∂P, Monotone (covariation I I X X · ω) :=\n  ae_monotone_covariation_self hI hX hXc\n\nomit [IsFiniteMeasure P] in\ntheorem covariation_jump (hI : IsIntegralOperator 𝓕 P X I) (hJ : IsIntegralOperator 𝓕 P Y J)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) (hY : StronglyAdapted 𝓕 Y)\n    (hYc : ∀ ω, IsCadlag (Y · ω)) : ∀ᵐ ω ∂P, ∀ t,\n      covariation I J X Y t ω - Function.leftLim (covariation I J X Y · ω) t\n        = (X t ω - Function.leftLim (X · ω) t) * (Y t ω - Function.leftLim (Y · ω) t) :=\n  jump_covariation_ae_eq hI hJ hX hXc hY hYc\n\ntheorem covariation_finite_variation (hI : IsIntegralOperator 𝓕 P A I)\n    (hJ : IsIntegralOperator 𝓕 P X J) (hA : StronglyAdapted 𝓕 A) (hAc : ∀ ω, IsCadlag (A · ω))\n    (hAv : ∀ᵐ ω ∂P, LocallyBoundedVariationOn (A · ω) Set.univ) (hX : StronglyAdapted 𝓕 X)\n    (hXc : ∀ ω, IsCadlag (X · ω)) : ∀ᵐ ω ∂P, ∀ t,\n      HasSum (fun s : Set.Ioc 0 t ↦ (A s ω - Function.leftLim (A · ω) s)\n        * (X s ω - Function.leftLim (X · ω) s)) (covariation I J A X t ω) :=\n  ae_hasSum_covariation hI hJ hA hAc hAv hX hXc\n\ntheorem product_rule [𝓕.IsComplete P] (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P Y J) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, IsCadlag (Y · ω)) :\n    ∃ L, IsIntegralOperator 𝓕 P (covariation I J X Y) L ∧ IsIntegralOperator 𝓕 P (X * Y)\n      fun H ↦ I (H * leftProcess Y) + J (H * leftProcess X) + L H :=\n  let ⟨L, hL⟩ := exists_isIntegralOperator_covariation hI hJ hX hXc hY hYc\n  ⟨L, hL, IsIntegralOperator.mul hI hJ hL hX hXc hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral. The covariation is defined by the formula in (ii); the grids are deterministic, partitions by stopping times are not treated. leftProcess Y is the process of the left limits of Y, with the value Y₀ at time 0. For a continuous local martingale [M, M] is the bracket of entry sc-continuous-local-martingale-bracket (IsLocalBracket.covariation_ae_eq). When M jumps, [M, M] is not the predictable bracket (BrownianMotion's predQuadVariation); the two are not related here. Lives in MathFinLib/Probability/Martingales/Semimartingale/QuadraticCovariation.lean and LeftPointSums.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-pathwise-ito-formula",
+      "name": "Föllmer's Itô Formula for One Path",
+      "description": "Let x be a càdlàg path in ℝ^ι for a finite index set ι. Suppose that along grids from 0, whose steps tend to 0 and whose last dates tend to infinity, the sums of the products of the increments of xᵢ and xⱼ, stopped at s, converge to qᵢⱼ(s) for each s ≤ T, with right-continuous qᵢᵢ. Let x and its left limits stay in an open set D up to t ≤ T, and let f(s, y) be once continuously differentiable in s and twice in y for s in [0, t] and y in D. Then the sums ∑ₖ ∑ᵢ ∂ᵢf(tₖ, x(tₖ)) (xᵢ(tₖ₊₁) − xᵢ(tₖ)) converge, and f(t, x_t) − f(0, x_0) is their limit plus ∫₀ᵗ ∂ₛf(s, x_s) ds plus ½ ∑ᵢⱼ ∫_{(0,t]} ∂ᵢⱼf(s, x_{s−}) dqᵢⱼ plus the absolutely convergent sum over the jumps in (0, t] of the remainders of Taylor's formula of second order. No probability is involved.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\ntheorem pathwise_ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι] {x : ℝ≥0 → ι → ℝ}\n    {q : ι → ι → ℝ≥0 → ℝ} {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {T t : ℝ≥0} {D : Set (ι → ℝ)}\n    {f f_t : ℝ × (ι → ℝ) → ℝ} (h : HasCovariationAlong g n T x q) (hg : IsGridSequence g n)\n    (hx : IsCadlag x) (ht : t ≤ T) (hD : IsOpen D) (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D)\n    (hf : IsC12On f f_t D t) :\n    Summable (fun s : Ioc 0 t ↦\n        taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s)) ∧\n      Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ pd (fun y ↦ f (s, y)) i (x s)) (x · i)\n          (g m) (n m) t) atTop\n        (𝓝 (f (t, x t) - f (0, x 0) - ∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure\n          - (1 / 2) * ∑ i, ∑ j, ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim x s)\n              ∂•(h.boundedVariationOn hg hx i j).vectorMeasure\n          - ∑' s : Ioc 0 t, taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s))) :=\n  h.ito_formula hg hx ht hD hxD hf\n"
+      },
+      "metadata": {
+        "reference": "Föllmer, Calcul d'Itô sans probabilités (1981), the theorem on p. 144",
+        "citations": [
+          {
+            "key": "Follmer1981",
+            "locator": "the theorem on p. 144 with formula (5), and Remark 1 on p. 147"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The convergence of the sums of products at each date is a hypothesis on the path. In Föllmer's paper the function depends on space alone and is defined on the whole space, and the atoms of the covariation are the products of the jumps by definition; here time and an open set are allowed, and the atoms are not needed for this form. With that condition on the atoms, HasCovariationAlong.ito_formula_continuousPart is the form with the continuous part of the covariation. The limit of the sums depends on the grids. The value of f(s, y) is used for s in [0, t] only, and the time derivative is asked for on the open interval. Lives in MathFinLib/Probability/Martingales/Semimartingale/PathwiseIto.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-ito-formula-jumps",
+      "name": "Itô's Formula for Finitely Many Processes with Jumps",
+      "description": "Let P be a finite measure and 𝓕 any filtration. Let X₁, …, X_d be adapted càdlàg processes with integrals H ↦ ∫ H dXᵢ of the locally bounded predictable processes. Let all paths and their left limits stay in an open set D of ℝ^d, and let f(s, y) be once continuously differentiable in s and twice in y for s in [0, T] and y in D. (i) If the covariations [Xᵢ, Xⱼ] have integrals, then almost surely, for all t ≤ T at once, f(t, X_t) = f(0, X_0) + ∫₀ᵗ ∂ₛf(s, X_s) ds + ∑ᵢ ∫ ∂ᵢf(s, X_{s−}) dXᵢ + ½ ∑ᵢⱼ ∫ ∂ᵢⱼf(s, X_{s−}) d[Xᵢ, Xⱼ] + ∑_{0<s≤t} R_s, where R_s is the remainder of Taylor's formula of second order from X_{s−} to X_s. (ii) If the continuous parts [Xᵢ, Xⱼ]ᶜ have integrals, the same holds with them in place of [Xᵢ, Xⱼ] and with the remainder of first order. The sums over the jumps converge absolutely. (iii) The integrands are predictable and locally bounded.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  {ι : Type*} [Fintype ι] [DecidableEq ι] {X : ι → ℝ≥0 → Ω → ℝ}\n  {I : ι → (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {L : ι → ι → (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n  {D : Set (ι → ℝ)} {T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ}\n\ntheorem ito_formula_jumps [IsFiniteMeasure P]\n    (hI : ∀ i, IsIntegralOperator 𝓕 P (X i) (I i)) (hX : ∀ i, StronglyAdapted 𝓕 (X i))\n    (hXc : ∀ i ω, IsCadlag (X i · ω))\n    (hL : ∀ i j, IsIntegralOperator 𝓕 P (covariation (I i) (I j) (X i) (X j)) (L i j))\n    (hD : IsOpen D) (hf : IsC12On f f_t D T)\n    (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,\n      Summable (fun s : Ioc 0 t ↦\n        taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftVector X (s, ω)) (X · s ω)) ∧\n      f (t, (X · t ω)) = f (0, (X · 0 ω)) + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure\n        + ∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω\n        + (1 / 2) * ∑ i, ∑ j,\n          L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω\n        + ∑' s : Ioc 0 t,\n          taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftVector X (s, ω)) (X · s ω) :=\n  ito_formula_cadlag hI hX hXc hL hD hf hXD\n\ntheorem ito_formula_jumps_continuous_part [IsFiniteMeasure P]\n    (hI : ∀ i, IsIntegralOperator 𝓕 P (X i) (I i)) (hX : ∀ i, StronglyAdapted 𝓕 (X i))\n    (hXc : ∀ i ω, IsCadlag (X i · ω))\n    (hL : ∀ i j, IsIntegralOperator 𝓕 P (covariationContinuousPart (I i) (I j) (X i) (X j)) (L i j))\n    (hD : IsOpen D) (hf : IsC12On f f_t D T)\n    (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,\n      Summable (fun s : Ioc 0 t ↦ f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))\n        - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftVector X (s, ω))\n          * (X i s ω - leftProcess (X i) (s, ω))) ∧\n      f (t, (X · t ω)) = f (0, (X · 0 ω)) + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure\n        + ∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω\n        + (1 / 2) * ∑ i, ∑ j,\n          L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω\n        + ∑' s : Ioc 0 t, (f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))\n          - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftVector X (s, ω))\n            * (X i s ω - leftProcess (X i) (s, ω))) :=\n  ito_formula_cadlag_continuousPart hI hX hXc hL hD hf hXD\n\ntheorem integrand_admissible (hX : ∀ i, StronglyAdapted 𝓕 (X i)) (hXc : ∀ i ω, IsCadlag (X i · ω))\n    (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) (hf : IsC12On f f_t D T) (i j : ι) :\n    (StronglyMeasurable[𝓕.predictable]\n        (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) ∧\n      IsLocallyBounded 𝓕 P\n        fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) ∧\n    StronglyMeasurable[𝓕.predictable]\n        (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) ∧\n      IsLocallyBounded 𝓕 P\n        fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z) :=\n  ⟨isPredictable_isLocallyBounded_comp_leftVector hX hXc hXD\n      (continuousOn_clamp (IsC12On.continuousOn_pd hf i)),\n    isPredictable_isLocallyBounded_comp_leftVector hX hXc hXD\n      (continuousOn_clamp (IsC12On.continuousOn_pd2 hf i j))⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II, section 7",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II, section 7; cited for the subject, only the table of contents was read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I, §4e; cited for the subject, only the table of contents was read"
+          },
+          {
+            "key": "Follmer1981",
+            "locator": "the theorem on p. 144 with formula (5), and Remark 1 on p. 147"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integral is a map with the properties of entry sc-general-semimartingale-integral, and the formula holds for every choice of such maps. Every semimartingale has one on a complete filtration, and then so have the covariation and its continuous part. The filtration need be neither complete nor right-continuous: that the integrands are locally bounded is proved with the times at which the running supremum of an adapted càdlàg process reaches a level, which are stopping times for every filtration to which it is adapted. The left limits must stay in D too, and all paths must, not only almost all; for a complete filtration and a function of space alone, almost all are enough (ito_formula_cadlag_continuousPart_of_ae_mem). The integrands are written with the time min(s, T), because nothing is assumed about f after T. Not covered: functions which are not C² in space, and processes with infinitely many coordinates. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormula.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-ito-formula-jumps-real",
+      "name": "Itô's Formula for One Process with Jumps",
+      "description": "Let P be a finite measure and 𝓕 a filtration complete for P. Let X be an adapted càdlàg process with an integral H ↦ ∫ H dX of the locally bounded predictable processes. (i) Let almost all paths of X stay with their left limits in an open set D of real numbers, and let f be twice continuously differentiable on D. Then almost surely, for all t at once, f(X_t) = f(X_0) + ∫ f′(X₋) dX + ½ ∫ f″(X₋) d[X, X]ᶜ + ∑_{0<s≤t} [f(X_s) − f(X_{s−}) − f′(X_{s−}) ΔX_s], and the sum over the jumps converges absolutely. Here [X, X]ᶜ is the continuous part of the quadratic variation. (ii) The integral against [X, X]ᶜ exists.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  {X : ℝ≥0 → Ω → ℝ} {I L : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {D : Set ℝ} {f : ℝ → ℝ}\n\ntheorem ito_formula_jumps_real [IsFiniteMeasure P] [𝓕.IsComplete P]\n    (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hL : IsIntegralOperator 𝓕 P (covariationContinuousPart I I X X) L)\n    (hD : IsOpen D) (hf : ContDiffOn ℝ 2 f D)\n    (hXD : ∀ᵐ ω ∂P, ∀ t, X t ω ∈ D ∧ leftProcess X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t,\n      Summable (fun s : Ioc 0 t ↦ f (X s ω) - f (leftProcess X (s, ω))\n        - deriv f (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) ∧\n      f (X t ω) = f (X 0 ω) + I (fun z ↦ deriv f (leftProcess X z)) t ω\n        + (1 / 2) * L (fun z ↦ deriv (deriv f) (leftProcess X z)) t ω\n        + ∑' s : Ioc 0 t, (f (X s ω) - f (leftProcess X (s, ω))\n          - deriv f (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) :=\n  ito_formula_cadlag_real hI hX hXc hL hD hf hXD\n\ntheorem continuous_part_integral [IsFiniteMeasure P] [𝓕.IsComplete P]\n    (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) :\n    ∃ L, IsIntegralOperator 𝓕 P (covariationContinuousPart I I X X) L :=\n  exists_isIntegralOperator_covariationContinuousPart hI hI hX hXc hX hXc\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II, section 7",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II, section 7; cited for the subject, only the table of contents was read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I, §4e; cited for the subject, only the table of contents was read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The continuous part is the quadratic variation, defined by integration by parts, minus the sum of the squared jumps; up to indistinguishability it is a continuous process of finite variation (exists_isFiniteVariationProcess_covariationContinuousPart), and its integral is the Stieltjes integral along the paths. The filtration need not be right-continuous. Completeness is used for the null set of paths which leave D and for the integral against the continuous part. The left limits must stay in D: for a positive price which can jump to 0 from above this is a condition, and a path in (0, ∞) with the left limit 0 is not covered. The case of finitely many processes with time is entry sc-ito-formula-jumps. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-semimartingale-smooth-image",
+      "name": "Smooth Functions of Semimartingales Are Semimartingales",
+      "description": "Let P be a finite measure and 𝓕 a filtration which is complete for P. A semimartingale is an adapted process X = X_0 + M + A with a càdlàg local martingale M and an adapted càdlàg process A of locally bounded variation, both started at 0. (i) If X₁, …, X_d are semimartingales whose paths and left limits all stay in an open set D of ℝ^d, and f is twice continuously differentiable on D, then f(X₁, …, X_d) is a semimartingale. (ii) If X is a semimartingale and H is predictable and locally bounded, then ∫ H dX is a semimartingale.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem semimartingale_smooth_image [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {ι : Type*} [Fintype ι] {X : ι → ℝ≥0 → Ω → ℝ} {D : Set (ι → ℝ)} {f : (ι → ℝ) → ℝ}\n    (hX : ∀ i, IsSemimartingale 𝓕 P (X i)) (hD : IsOpen D) (hf : ContDiffOn ℝ 2 f D)\n    (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) :\n    IsSemimartingale 𝓕 P fun t ω ↦ f (X · t ω) :=\n  isSemimartingale_comp hX hD hf hXD\n\ntheorem semimartingale_integral [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {H : ℝ≥0 × Ω → ℝ}\n    (hI : IsIntegralOperator 𝓕 P X I) (hX : IsSemimartingale 𝓕 P X)\n    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :\n    IsSemimartingale 𝓕 P (I H) :=\n  hI.isSemimartingale hX hH hb\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II, section 7",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II, section 7; cited for the subject, only the table of contents was read"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter I, §4e; cited for the subject, only the table of contents was read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration need not be right-continuous. Paths are càdlàg everywhere, and all of them stay in D. The decomposition of f(X) which the proof gives is not stated: its local martingale part is the sum of the integrals of ∂ᵢf(X₋) against the local martingale parts. Convex functions which are not C² are not covered. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-ito-formula-continuous-semimartingale",
+      "name": "Itô's Formula for Continuous Semimartingales on an Open Set",
+      "description": "Let P be a probability measure and 𝓕 a filtration complete for P. Let Xᵢ = Xᵢ(0) + Mᵢ + Fᵢ be finitely many continuous semimartingales: Mᵢ a continuous local martingale, Fᵢ a continuous adapted process of locally bounded variation, both started at 0, and Xᵢ(0) known at time 0. Let Qᵢⱼ be continuous processes of finite variation for which Mᵢ Mⱼ − Qᵢⱼ is a local martingale. Let almost all paths of X stay in the open set D and let f be twice continuously differentiable on D. Let Yᵢ be the integral ∫ ∂ᵢf(X) dXᵢ. Then almost surely, for all t at once, f(X_t) = f(X_0) + ∑ᵢ Yᵢ(t) + ½ ∑ᵢⱼ ∫₀ᵗ ∂ᵢⱼf(X_s) dQᵢⱼ(s).",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem ito_formula_continuous_semimartingale [IsProbabilityMeasure P] [𝓕.IsComplete P]\n    {ι : Type*} [Fintype ι] [DecidableEq ι] {X M F Y : ι → ℝ≥0 → Ω → ℝ}\n    {Q : ι → ι → ℝ≥0 → Ω → ℝ} {D : Set (ι → ℝ)} {f : (ι → ℝ) → ℝ}\n    (hX : ∀ i, IsSemimartingaleDecomposition 𝓕 P (X i) (M i) (F i))\n    (hX0 : ∀ i, StronglyMeasurable[𝓕 0] (X i 0))\n    (hQ : ∀ i j, IsFiniteVariationProcess 𝓕 (Q i j))\n    (hMQ : ∀ i j, IsLocalMartingale (fun t ω ↦ M i t ω * M j t ω - Q i j t ω) 𝓕 P)\n    (hD : IsOpen D) (hf : ContDiffOn ℝ 2 f D) (hXD : ∀ᵐ ω ∂P, ∀ t, (X · t ω) ∈ D)\n    (hY : ∀ i, IsSemimartingaleIntegral 𝓕 P (X i) (fun z ↦ pd f i (X · z.1 z.2)) (Y i)) :\n    ∀ᵐ ω ∂P, ∀ t, f (X · t ω) = f (X · 0 ω) + ∑ i, Y i t ω\n      + (1 / 2) * ∑ i, ∑ j, (hQ i j).integral (fun z ↦ pd2 f i j (X · z.1 z.2)) t ω :=\n  ito_formula_isSemimartingaleDecomposition hX hX0 hQ hMQ hD hf hXD hY\n"
+      },
+      "metadata": {
+        "reference": "Revuz and Yor, Continuous Martingales and Brownian Motion (3rd ed.), chapter IV, §3",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "chapter IV, §3; cited for the subject"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, as a special case of the formula for processes with jumps. The integral Yᵢ is that of entry sc-semimartingale-integral, whose existence is stated there; that it is taken with this integrand is a hypothesis here. For i = j the process Q is the bracket of entry sc-continuous-local-martingale-bracket. The function depends on space alone; time can be one of the processes if f is twice continuously differentiable in it. The probability law is asked for because the brackets of the library are. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-local-ito-integral-operator",
+      "name": "The Local Itô Integral on Every Horizon at Once",
+      "description": "Let B be a Brownian motion with continuous paths for a filtration 𝓕 and a probability measure P, and let σ be adapted with continuous paths. (i) If H ↦ ∫ H dB is an integral of the locally bounded predictable processes, then the local Itô integral of σ on [0, T], built from the L² integral by stopping at levels of the energy, is ∫ σ dB in this sense, almost surely at all times t ≤ T. (ii) If 𝓕 is complete for P, there is one local martingale Y on [0, ∞), with almost surely continuous paths, which is the local Itô integral of σ on [0, T] for every horizon T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set Function\nopen MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal Topology\n\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n  [IsProbabilityMeasure P] {B σ : ℝ≥0 → Ω → ℝ}\n\ntheorem local_ito_integral_is_operator {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    (hI : IsIntegralOperator 𝓕 P B I) (hB : IsFilteredPreBrownian B 𝓕 P)\n    (hBc : ∀ ω, Continuous (B · ω)) (hσ : StronglyAdapted 𝓕 σ) (hσc : ∀ ω, Continuous (σ · ω))\n    (h : PathwiseSquareIntegrable 𝓕 T σ) :\n    ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = I (leftProcess σ) t ω :=\n  hI.localItoMod_ae_eq hB hBc hσ hσc h\n\ntheorem local_ito_integral_every_horizon [𝓕.IsComplete P] (hB : IsFilteredPreBrownian B 𝓕 P)\n    (hBc : ∀ ω, Continuous (B · ω)) (hσ : StronglyAdapted 𝓕 σ) (hσc : ∀ ω, Continuous (σ · ω)) :\n    ∃ Y, IsLocalMartingale Y 𝓕 P ∧ StronglyAdapted 𝓕 Y ∧ (∀ᵐ ω ∂P, Continuous (Y · ω)) ∧\n      ∀ (T : ℝ≥0) (h : PathwiseSquareIntegrable 𝓕 T σ),\n        ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω :=\n  exists_isLocalMartingale_localItoMod_ae_eq hB hBc hσ hσc\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), chapter II",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Every path of B and of σ is continuous. The exceptional null set depends on the horizon T; for countably many horizons there is a common one. Integrands which are predictable with finite energy but whose paths are not continuous are not covered. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaComplete.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-stochastic-exponential-jumps",
+      "name": "The Stochastic Exponential of a Process with Jumps",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and X an adapted càdlàg process with an integral I of the locally bounded predictable processes, for example a semimartingale. Its jumps are arbitrary. An adapted càdlàg process Z satisfies Z_t = Z₀ + ∫₀ᵗ Z₋ dX for all t, almost surely, if and only if Z_t = Z₀ ℰ(X)_t for all t, almost surely, where ℰ(X)_t = exp(X_t − X₀ − [X, X]ᶜ_t / 2) ∏_{0 < s ≤ t} (1 + ΔX_s) e^{−ΔX_s} and [X, X]ᶜ is the quadratic variation without the jumps. There is a solution with Z₀ = 1. For almost every path ℰ(X)_t is 0 if and only if X has a jump −1 at a time s ≤ t, so ℰ(X) stays at 0 after the first such jump.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_exponential_jumps [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) :\n    (∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Z ∧ (∀ ω, IsCadlag (Z · ω)) ∧\n      (∀ᵐ ω ∂P, ∀ t, Z t ω = stochasticExp I X t ω) ∧\n      ∀ᵐ ω ∂P, ∀ t, Z t ω = 1 + I (leftProcess Z) t ω) ∧\n    (∀ᵐ ω ∂P, ∀ t, stochasticExp I X t ω = 0 ↔\n      ∃ s ∈ Ioc 0 t, X s ω - leftProcess X (s, ω) = -1) ∧\n    ∀ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Z → (∀ ω, IsCadlag (Z · ω)) →\n      ((∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω + I (leftProcess Z) t ω) ↔\n        ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp I X t ω) :=\n  ⟨exists_eq_stochasticExp hI hX hXc,\n    by filter_upwards [ae_stochasticExp_ne_zero_iff hI hX hXc] with ω h t\n       simpa [and_assoc] using not_congr (h t).1,\n    fun _ hZ hZc ↦ eq_add_integral_iff_eq_mul_stochasticExp hI hX hXc hZ hZc⟩\n"
+      },
+      "metadata": {
+        "reference": "Doléans-Dade, Quelques applications de la formule de changement de variables pour les semimartingales (1970); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "DoleansDade1970",
+            "locator": "the stochastic exponential and its equation; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The theorem is classical. Itô's formula with jumps shows that e^X solves a linear equation, and the product rule for linear equations reduces the equation of Z to one driven by the jumps (1 + ΔX) e^{−ΔX} − 1 alone, which is solved along each path. The product converges absolutely for almost every path (ae_summable_stochasticExp); where a product does not converge it is read as 1. The coefficient is Z₋ itself: equations with other coefficients are not treated. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and JumpSeries.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-yor-product-formula",
+      "name": "Yor's Formula for the Product of Two Stochastic Exponentials",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and X and Y adapted càdlàg processes with integrals of the locally bounded predictable processes. Both may jump. Then X + Y + [X, Y] has such an integral as well, and ℰ(X)_t ℰ(Y)_t = ℰ(X + Y + [X, Y])_t for all t, almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem yor_product_formula [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X Y : ℝ≥0 → Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (hJ : IsIntegralOperator 𝓕 P Y J) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, IsCadlag (Y · ω)) :\n    (∃ K, IsIntegralOperator 𝓕 P (X + Y + covariation I J X Y) K) ∧\n      ∀ K, IsIntegralOperator 𝓕 P (X + Y + covariation I J X Y) K → ∀ᵐ ω ∂P, ∀ t,\n        stochasticExp I X t ω * stochasticExp J Y t ω\n          = stochasticExp K (X + Y + covariation I J X Y) t ω := by\n  obtain ⟨L, hL⟩ := exists_isIntegralOperator_covariation hI hJ hX hXc hY hYc\n  exact ⟨⟨_, IsIntegralOperator.add (IsIntegralOperator.add hI hJ) hL⟩,\n    fun K hK ↦ stochasticExp_mul_ae_eq hI hJ hK hX hXc hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Yor, Sur les intégrales stochastiques optionnelles et une suite remarquable de formules exponentielles (1976); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "Yor1976",
+            "locator": "the product formula; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The formula is classical. By integration by parts and [∫ H dX, ∫ K dY] = ∫ H K d[X, Y] the product solves the linear equation driven by X + Y + [X, Y], and the solution is unique. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean and CovariationOfIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-stochastic-logarithm",
+      "name": "The Stochastic Logarithm Inverts the Stochastic Exponential",
+      "description": "Let P be a finite measure, 𝓕 a filtration complete for P, and S an adapted càdlàg process with an integral of the locally bounded predictable processes. Suppose that almost surely neither the path of S nor its left limits vanish. Then 1/S₋ is locally bounded, and S = S₀ ℰ(∫ dS/S₋). An adapted càdlàg process Y with an integral satisfies S = S₀ ℰ(Y) if and only if Y − Y₀ = ∫ dS/S₋. The jumps are ΔY = S/S₋ − 1. All identities hold for all times at once, almost surely.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_logarithm [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {S : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P S I)\n    (hS : StronglyAdapted 𝓕 S) (hSc : ∀ ω, IsCadlag (S · ω))\n    (h0 : ∀ᵐ ω ∂P, ∀ t, S t ω ≠ 0 ∧ leftProcess S (t, ω) ≠ 0) :\n    IsLocallyBounded 𝓕 P (fun z ↦ (leftProcess S z)⁻¹) ∧\n    (∀ᵐ ω ∂P, ∀ t, S t ω = S 0 ω * stochasticExp (fun K ↦ I (K * fun z ↦ (leftProcess S z)⁻¹))\n      (stochasticLog I S) t ω) ∧\n    (∀ᵐ ω ∂P, ∀ t, 1 + (stochasticLog I S t ω - leftProcess (stochasticLog I S) (t, ω))\n      = S t ω / leftProcess S (t, ω)) ∧\n    ∀ (Y : ℝ≥0 → Ω → ℝ) (J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ), IsIntegralOperator 𝓕 P Y J →\n      StronglyAdapted 𝓕 Y → (∀ ω, IsCadlag (Y · ω)) →\n      ((∀ᵐ ω ∂P, ∀ t, S t ω = S 0 ω * stochasticExp J Y t ω) ↔\n        ∀ᵐ ω ∂P, ∀ t, Y t ω - Y 0 ω = stochasticLog I S t ω) :=\n  ⟨isLocallyBounded_inv_leftProcess hS hSc h0, eq_mul_stochasticExp_stochasticLog hI hS hSc h0,\n    one_add_jump_stochasticLog_ae_eq hI hS hSc h0, fun _ _ hJ hY hYc ↦\n      eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog hI hS hSc h0 hJ hY hYc⟩\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), for the exponential",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is standard. The hypothesis asks for left limits different from 0, which does not follow from S ≠ 0: a positive path may have the left limit 0 before a jump. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-stochastic-exponential-local-martingale",
+      "name": "The Stochastic Exponential of a Local Martingale Is a Local Martingale",
+      "description": "Let P be a finite measure and 𝓕 a complete filtration, which need not be right-continuous. Let X be an adapted càdlàg local martingale with an integral of the locally bounded predictable processes; X may jump. Then ℰ(X) is indistinguishable from an adapted càdlàg local martingale. All its values are positive if and only if all jumps of X are greater than −1, for almost every path.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_exponential_local_martingale [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {X : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n    (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))\n    (hXm : IsLocalMartingale X 𝓕 P) :\n    (∃ Z, IsLocalMartingale Z 𝓕 P ∧ StronglyAdapted 𝓕 Z ∧ (∀ ω, IsCadlag (Z · ω)) ∧\n      ∀ᵐ ω ∂P, ∀ t, Z t ω = stochasticExp I X t ω) ∧\n    ∀ᵐ ω ∂P, (∀ t, 0 < stochasticExp I X t ω) ↔ ∀ t, -1 < X t ω - leftProcess X (t, ω) := by\n  obtain ⟨Z, hZ, hZc, hZe, h1⟩ := exists_eq_stochasticExp hI hX hXc\n  refine ⟨⟨Z, isLocalMartingale_of_eq_mul_stochasticExp hI hX hXc hXm hZ hZc ?_, hZ, hZc, hZe⟩,\n    by filter_upwards [ae_stochasticExp_pos_iff hI hX hXc] with ω h using h.1⟩\n  have h2 := hI.zero_ae_eq (stronglyMeasurable_leftProcess hZ hZc)\n    (isLocallyBounded_leftProcess (P := P) hZ hZc)\n  filter_upwards [hZe, h1, h2] with ω h3 h4 h5 t\n  rw [h3 t, h4 0, h5, add_zero, one_mul]\n"
+      },
+      "metadata": {
+        "reference": "Doléans-Dade, Quelques applications de la formule de changement de variables pour les semimartingales (1970); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "DoleansDade1970",
+            "locator": "the stochastic exponential and its equation; the paper was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is classical. Local martingale is meant in the sense of BrownianMotion: stopped at the times of a localizing sequence the process is a martingale with càdlàg paths. Whether ℰ(X) is a martingale, so whether it can be the density of a change of measure, is not addressed. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticExponential.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-hjb-verification",
+      "name": "Verification Theorem for the Hamilton–Jacobi–Bellman Equation",
+      "description": "A controlled diffusion dX = b(t, X, u) dt + σ(t, X, u) dB with a predictable control u is run from a point x of an open domain, at a time t₀ before the horizon, until its state leaves the domain, or until the horizon. The reward is the integral of a running reward and a payoff at the end. Let V be a classical supersolution of the Hamilton–Jacobi–Bellman equation, in particular a solution, and let 𝒜 be a class of controls with their states along which V plus the collected rewards has an integrable lower bound. If for one control of 𝒜 the expression ∂ₜV + b·∇V + ½ tr(σσᵀ∇²V) + f is zero along its path, and it collects the payoff V at its end and has ∂ᵢV σⁱʲ in L²(dt ⊗ P), then V(t₀, x) is the greatest expected reward over the controls of 𝒜 with an integrable reward.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.HJBVerification\n\nopen MeasureTheory Set MathFinLib.StochasticControl\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\ntheorem verify_hjb_verification {ι J A Ω : Type*} [Fintype ι] [Fintype J] [DecidableEq ι]\n    [MeasurableSpace A] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (P : ControlProblem ι J A)\n    {V V_t : ℝ × (ι → ℝ) → ℝ} {V_x : ι → ℝ × (ι → ℝ) → ℝ} {V_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}\n    {U : Set (ℝ × (ι → ℝ))} (hV : P.IsSupersolution V V_t V_x V_xx U)\n    {t₀ : ℝ≥0} (ht₀ : t₀ < P.horizon) {x : ι → ℝ} (hx : x ∈ P.domain)\n    {𝒜 : (ℝ≥0 → Ω → A) → (ι → ℝ≥0 → Ω → ℝ) → Prop}\n    (h𝒜 : ∀ u X, 𝒜 u X → P.IsControlled hB t₀ x u X ∧ P.IsLowerBounded μ V t₀ u X)\n    {u : ℝ≥0 → Ω → A} {X : ι → ℝ≥0 → Ω → ℝ} (hu : 𝒜 u X)\n    (hgap : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasure.restrict (Ioc t₀ (P.exit X ω)),\n      P.gap V_t V_x V_xx s (fun k ↦ X k s ω) (u s ω) = 0)\n    (hpay : ∀ᵐ ω ∂μ, P.payoff (P.exit X ω) (fun k ↦ X k (P.exit X ω) ω)\n      = V ((P.exit X ω : ℝ), fun k ↦ X k (P.exit X ω) ω))\n    (hL2 : ∀ i j, ∫⁻ ω, ∫⁻ s in Ioc t₀ (P.exit X ω), ENNReal.ofReal\n      ((V_x i ((s : ℝ), fun k ↦ X k s ω) * P.noise i j s (fun k ↦ X k s ω) (u s ω)) ^ 2)\n      ∂timeMeasure ∂μ < ∞) :\n    IsGreatest {r | ∃ v Y, 𝒜 v Y ∧ Integrable (P.reward t₀ v Y) μ\n      ∧ r = ∫ ω, P.reward t₀ v Y ω ∂μ} (V ((t₀ : ℝ), x)) :=\n  MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest hV hBc ht₀ hx h𝒜 hu hgap\n    hpay hL2\n"
+      },
+      "metadata": {
+        "reference": "B. Øksendal, Stochastic Differential Equations, 6th ed., Chapter 11; H. Pham, Continuous-time Stochastic Control and Optimization with Financial Applications, Chapter 3",
+        "citations": [
+          {
+            "key": "Oksendal2003",
+            "locator": "Chapter 11"
+          },
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finite horizon, finitely many Brownian motions with continuous paths, coefficients that are only measurable. A control comes with its state process: the equation holds along the path until control ends, and no existence or uniqueness theorem for it is used or proved. V has to be C^{1,2} on an open set that contains the domain at every time before the horizon. The time 0 is one of them, so V extends to small negative times. IsControlled and IsLowerBounded bound the class; a control whose reward is not integrable has the expected reward -∞ (integrable_reward_posPart). That a value function is C^{1,2}, or that a maximiser exists, is not proved, and there is no dynamic programming principle and no viscosity solution. The bound for one control and the shortfall are separate theorems (lintegral_gap_le, gap_ae_eq_zero). The sources were not opened for this entry; they are cited by chapter. Lives in MathFinLib/Probability/Brownian/SDE/HJBVerification.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

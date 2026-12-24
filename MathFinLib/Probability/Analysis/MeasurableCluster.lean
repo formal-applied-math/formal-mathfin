@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
+public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.MeasureTheory.Function.StronglyMeasurable.Inner
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metric
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
@@ -14,9 +16,13 @@ public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
 public import Mathlib.Order.Filter.Extr
 public import Mathlib.Topology.Order.Compact
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.Analysis.Matrix.MeasurableSpace
+import Mathlib.Analysis.Matrix.Order
+import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
 
 /-!
-# Measurable cluster points and measurable minimisers
+# Measurable cluster points, minimisers, projections and square roots
 
 Two selection lemmas for functions that are measurable for an arbitrary sigma-algebra `m` on the
 sample space (a sub-sigma-algebra of some ambient one, as in conditional expectations and
@@ -34,6 +40,10 @@ A family of continuous coercive functions that is `m`-measurable in the paramete
 sequence are measurable and stay in a compact sublevel set, and a cluster point of them is a
 minimiser by continuity.
 
+Two constructions of linear algebra are measurable too: the orthogonal projection on the span of
+countably many measurable vectors (`MathFinLib.stronglyMeasurable_starProjection_span`), and a
+square root of a positive semidefinite matrix (`MathFinLib.exists_measurable_matrixSqrt`).
+
 ## Main results
 
 * `IsCompact.exists_frequently_mem_inter_closedBall`: a sequence frequently in a compact set is
@@ -45,11 +55,16 @@ minimiser by continuity.
   measurable maps into a finite-dimensional real normed space.
 * `exists_measurable_isMinOn`: a measurable minimiser of a family of continuous coercive
   functions, measurable in the parameter.
+* `MathFinLib.stronglyMeasurable_starProjection_span`: the orthogonal projection on the span of
+  countably many measurable vectors is measurable.
+* `MathFinLib.exists_measurable_matrixSqrt`: a measurable map sends each positive semidefinite
+  matrix `C` to a matrix `R` with `R * Rᵀ = C`.
 
 ## Tags
 
 measurable selection, cluster point, Bolzano-Weierstrass, measurable minimiser, argmin,
-M-estimator, coercive function, MSC 28B20
+M-estimator, coercive function, orthogonal projection, Gram-Schmidt, matrix square root,
+MSC 28B20
 -/
 
 @[expose] public section
@@ -244,3 +259,114 @@ theorem exists_measurable_isMinOn {f : Ω → E → ℝ} (hf : ∀ θ, Measurabl
   linarith [hnear k ω y]
 
 end Selection
+
+/-! ### The projection on a measurable span -/
+
+section Projection
+
+namespace MathFinLib
+
+open MeasureTheory Set Submodule
+open scoped InnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- The projection on `U ⊔ ℝ ∙ v` adds to that on `U` the component along `v - U.starProjection v`.
+If `v ∈ U` the added term is zero. -/
+theorem starProjection_sup_span_singleton (U : Submodule ℝ E) (v e : E) :
+    (U ⊔ ℝ ∙ v).starProjection e = U.starProjection e
+      + (⟪v - U.starProjection v, e⟫_ℝ / ‖v - U.starProjection v‖ ^ 2)
+        • (v - U.starProjection v) := by
+  set w := v - U.starProjection v with hw
+  have hU {u : E} (hu : u ∈ U) : ⟪w, u⟫_ℝ = 0 := starProjection_inner_eq_zero v u hu
+  have hmem {u : E} (hu : u ∈ U) : u ∈ U ⊔ ℝ ∙ v := le_sup_left (a := U) hu
+  have hwm : w ∈ U ⊔ ℝ ∙ v := sub_mem (le_sup_right (a := U) (mem_span_singleton_self v))
+    (hmem (starProjection_apply_mem U v))
+  refine eq_starProjection_of_mem_of_inner_eq_zero
+    (add_mem (hmem (starProjection_apply_mem U e)) (smul_mem _ _ hwm)) fun y hy ↦ ?_
+  obtain ⟨u, hu, z, hz, rfl⟩ := mem_sup.1 hy
+  obtain ⟨c, rfl⟩ := mem_span_singleton.1 hz
+  have hsplit : u + c • v = (u + c • U.starProjection v) + c • w := by
+    rw [hw, smul_sub]
+    abel
+  have hu' : u + c • U.starProjection v ∈ U :=
+    add_mem hu (smul_mem _ _ (starProjection_apply_mem U v))
+  have h1 : ⟪e - U.starProjection e, u + c • U.starProjection v⟫_ℝ = 0 :=
+    starProjection_inner_eq_zero e _ hu'
+  have h2 : ⟪e - U.starProjection e, w⟫_ℝ = ⟪w, e⟫_ℝ := by
+    rw [real_inner_comm, inner_sub_right, hU (starProjection_apply_mem U e), sub_zero]
+  rw [hsplit, ← sub_sub, inner_sub_left, inner_add_right, h1, inner_smul_right, h2,
+    inner_smul_left, inner_add_right, hU hu', inner_smul_right, real_inner_self_eq_norm_sq]
+  rcases eq_or_ne w 0 with h0 | h0
+  · simp [h0]
+  · have : ‖w‖ ^ 2 ≠ 0 := pow_ne_zero 2 (norm_ne_zero_iff.2 h0)
+    simp only [conj_trivial]
+    field_simp
+    ring
+
+/-- **The projection on the span of measurable vectors is measurable.** For finitely many vectors
+it is built one vector at a time (`starProjection_sup_span_singleton`); in finite dimension the span
+of countably many vectors is that of finitely many of them, so the general case is a limit. -/
+theorem stronglyMeasurable_starProjection_span {X ι : Type*} {m : MeasurableSpace X} [Countable ι]
+    {v : ι → X → E} (hv : ∀ i, StronglyMeasurable (v i)) {e : X → E} (he : StronglyMeasurable e) :
+    StronglyMeasurable fun x ↦ (span ℝ (range fun i ↦ v i x)).starProjection (e x) := by
+  classical
+  have hfin (s : Finset ι) : ∀ e : X → E, StronglyMeasurable e →
+      StronglyMeasurable fun x ↦ (span ℝ ((fun i ↦ v i x) '' s)).starProjection (e x) := by
+    induction s using Finset.induction_on with
+    | empty =>
+      intro e _
+      simp only [Finset.coe_empty, image_empty, span_empty, starProjection_bot,
+        zero_apply]
+      exact stronglyMeasurable_const
+    | insert i s _ ih =>
+      intro e he
+      have hspan (x : X) : span ℝ ((fun i ↦ v i x) '' (insert i s : Finset ι))
+          = span ℝ ((fun i ↦ v i x) '' s) ⊔ span ℝ {v i x} := by
+        rw [Finset.coe_insert, image_insert_eq, span_insert, sup_comm]
+      simp only [hspan, starProjection_sup_span_singleton]
+      have hw := (hv i).sub (ih (v i) (hv i))
+      exact (ih e he).add (((hw.inner he).div (hw.norm.pow 2)).smul hw)
+  obtain ⟨s, hs, hst⟩ := exists_seq_monotone_tendsto_atTop_atTop (Finset ι)
+  refine stronglyMeasurable_of_tendsto atTop (fun n ↦ hfin (s n) e he) ?_
+  rw [tendsto_pi_nhds]
+  intro x
+  let U : ℕ →o Submodule ℝ E :=
+    ⟨fun n ↦ span ℝ ((fun i ↦ v i x) '' s n), fun a b h ↦ span_mono (image_mono (hs h))⟩
+  obtain ⟨n, hn⟩ := monotone_stabilizes_iff_noetherian.2 (inferInstance : IsNoetherian ℝ E) U
+  have hUn : span ℝ (range fun i ↦ v i x) = U n := by
+    refine le_antisymm (span_le.2 ?_) (span_mono (image_subset_range _ _))
+    rintro _ ⟨i, rfl⟩
+    obtain ⟨k, hk⟩ := (hst.eventually (eventually_ge_atTop {i})).exists_forall_of_atTop
+    have hmem : v i x ∈ U (max n k) := subset_span
+      ⟨i, Finset.singleton_subset_iff.1 (hk _ (le_max_right n k)), rfl⟩
+    rwa [← hn _ (le_max_left n k)] at hmem
+  refine tendsto_const_nhds.congr' ?_
+  filter_upwards [eventually_ge_atTop n] with k hk
+  simp only [hUn.trans (hn k hk)]
+  rfl
+
+end MathFinLib
+
+end Projection
+
+/-! ### Square roots of matrices -/
+
+section MatrixSqrt
+
+open scoped Matrix Matrix.Norms.L2Operator MatrixOrder
+
+/-- **A measurable square root.** There is a measurable map `R` on the square matrices with
+`R C * (R C)ᵀ = C` for every positive semidefinite `C`: the positive semidefinite square root. -/
+theorem MathFinLib.exists_measurable_matrixSqrt (ι : Type*) [Fintype ι] :
+    ∃ R : Matrix ι ι ℝ → Matrix ι ι ℝ, Measurable R ∧
+      ∀ C : Matrix ι ι ℝ, C.PosSemidef → R C * (R C)ᵀ = C := by
+  classical
+  refine ⟨CFC.sqrt, CFC.measurable_sqrt, fun C hC ↦ ?_⟩
+  have h : (CFC.sqrt C)ᵀ = CFC.sqrt C := by
+    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact (Matrix.nonneg_iff_posSemidef.1 (CFC.sqrt_nonneg C)).isHermitian
+  rw [h]
+  exact CFC.sqrt_mul_sqrt_self C hC.nonneg
+
+end MatrixSqrt

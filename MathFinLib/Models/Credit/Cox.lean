@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Jumps.PoissonInterarrival
 public import MathFinLib.Probability.Laws.ExpMin
+import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import MathFinLib.Models.Credit.Credit
 public import MathFinLib.Models.Credit.HazardCurve
@@ -52,8 +53,11 @@ The module layers:
   probability as the integral of the default density (undiscounted).
 * **Restricted Cox mixing** — on the product of a path space with the clock
   space, `(μ₁ ⊗ Exp(1)){Λ_t < ξ} = ∫ e^{−Λ_t} dμ₁` for any `Λ ≥ 0` with
-  measurable time sections; a default time enters only when hypothesized
-  (`cox_mixed_survival`).
+  measurable time sections, and the mixed survival of any time whose survival event
+  is the clock beating `Λ_t` (`cox_mixed_survival`). The default time of a random
+  intensity is constructed in `Models/Credit/CoxConstruction.lean`
+  (`Cox.defaultTime`), with its conditional law and the pricing of claims subject
+  to default.
 
 Faithfulness note: `cdsFairSpreadTV_balances` is a direct instantiation of the
 cash-flow balance `cdsFairSpread_TV_cash_flow_balance`
@@ -225,8 +229,8 @@ private theorem cumHazard_deriv {h : ℝ → ℝ} (hh : Continuous h) (s : ℝ) 
   intervalIntegral.integral_hasDerivAt_right (hh.intervalIntegrable 0 s)
     (hh.stronglyMeasurableAtFilter _ _) hh.continuousAt
 
-/-- Continuity of the cumulative hazard (via its differentiability). -/
-private theorem cumHazard_continuous {h : ℝ → ℝ} (hh : Continuous h) : Continuous (cumHazard h) :=
+/-- The cumulative hazard of a continuous hazard rate is continuous (via its differentiability). -/
+theorem cumHazard_continuous {h : ℝ → ℝ} (hh : Continuous h) : Continuous (cumHazard h) :=
   Differentiable.continuous fun s ↦ (cumHazard_deriv hh s).differentiableAt
 
 /-- Under a continuous hazard intensity, strictly positive for all calendar time,
@@ -267,24 +271,12 @@ theorem expClock_Ioi {x : ℝ} (hx : 0 ≤ x) :
     expMeasure 1 (Set.Ioi x) = ENNReal.ofReal (rexp (-x)) := by
   simpa using expMeasure_Ioi 1 one_pos hx
 
-/-- The unit exponential clock is almost surely nonnegative. -/
-theorem expClock_null_neg {ξ : Ω → ℝ} (hξmeas : Measurable ξ)
-    (hξlaw : Measure.map ξ μ = expMeasure 1) : μ {ω | ξ ω < 0} = 0 := by
-  have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
-  rw [show {ω | ξ ω < 0} = ξ ⁻¹' Set.Iio 0 from rfl,
-    ← Measure.map_apply hξmeas measurableSet_Iio, hξlaw]
-  refine le_antisymm
-    (le_trans (measure_mono (show {y : ℝ | y < 0} ⊆ Set.Iic 0 from Set.Iio_subset_Iic_self)) ?_)
-    zero_le
-  rw [expClock_Iic le_rfl]
-  norm_num
-
 /-- Almost-sure nonnegativity of the clock. -/
 theorem expClock_nonneg_ae {ξ : Ω → ℝ} (hξmeas : Measurable ξ)
     (hξlaw : Measure.map ξ μ = expMeasure 1) : ∀ᵐ ω ∂μ, 0 ≤ ξ ω := by
-  rw [ae_iff]
-  simp only [not_le]
-  exact expClock_null_neg hξmeas hξlaw
+  refine ae_of_ae_map hξmeas.aemeasurable ?_
+  rw [hξlaw]
+  exact (ae_expMeasure_pos one_pos).mono fun _ h ↦ h.le
 
 /-- **The Cox default time (deterministic-intensity layer)**: invert a
 unit-exponential clock through the cumulative hazard `Λ`. -/
@@ -617,9 +609,10 @@ theorem cox_mixing_survival {Λ : ℝ → Ω₁ → ℝ} (hΛmeas : ∀ t, Measu
 /-- **Mixed survival of a restricted-Cox default time**: a `τ` on the product
 space whose survival event at the single time `t` is the clock beating `Λ_t`
 (hypothesis `hτ`) has survival `P(τ > t) = E[e^{−Λ_t}]` — `cox_mixing_survival`
-rewritten by `hτ`. Constructing such a `τ` would need paths of `Λ` that are
-continuous, strictly increasing and divergent with `Λ(0) = 0`; those are not
-assumed, and the construction is not done here. -/
+rewritten by `hτ`. For `Λ` with nondecreasing right-continuous paths,
+`Models/Credit/CoxConstruction.lean` constructs a time with this survival event at
+every date (`lt_defaultTime_iff`), and `measure_lt_defaultTime_prod` is this
+identity for it; that time may be `⊤`, no default. -/
 theorem cox_mixed_survival {τ : Ω₁ × ℝ → ℝ} {Λ : ℝ → Ω₁ → ℝ}
     (hΛmeas : ∀ t, Measurable fun ω ↦ Λ t ω)
     (hΛnn : ∀ t ω, 0 ≤ Λ t ω)

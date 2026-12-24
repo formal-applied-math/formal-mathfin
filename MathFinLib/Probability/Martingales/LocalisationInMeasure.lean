@@ -1,18 +1,20 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
 public import Mathlib.Probability.Process.Adapted
+public import Mathlib.Probability.Process.LocalProperty
+import Mathlib.MeasureTheory.Integral.Indicator
 
 /-! # Localisation in the sample space
 
 A statement about a process with continuous paths is often proved first on the event that the
 path stays in `[−N, N]` up to `T`, where the process may be replaced by a bounded one, and then
-on all of `Ω`. This file collects what that needs, without stopping times.
+on all of `Ω`. This file collects what that needs, almost all of it without stopping times.
 
 * **Convergence in measure is local** (`tendstoInMeasure_of_ae_eqOn`, `tendstoInMeasure_of_eqOn`):
   if, on each of a sequence of events whose complements have measure tending to `0`, the sequence
@@ -32,6 +34,9 @@ on all of `Ω`. This file collects what that needs, without stopping times.
 * **Reading a process at a random level** (`measurableSet_forall_abs_le`,
   `measurable_apply_countable`): for continuous paths "bounded by `R` on `[0, T]`" is an event, and
   `ω ↦ f (n ω) ω` is measurable for a measurable `n` with countably many values.
+* **Localising by stopping times** (`ProbabilityTheory.IsPreLocalizingSequence.tendsto_measure_le`):
+  for a finite measure, stopping times that tend to infinity almost surely come before `T` with a
+  probability that tends to `0`.
 
 ## Main results
 
@@ -49,6 +54,10 @@ on all of `Ω`. This file collects what that needs, without stopping times.
   `[0, T]`" is an event.
 * `tendsto_measure_compl_abs_le`, `tendsto_measure_compl_abs_le_of_stronglyAdapted`: the measure
   of the complement of `{∀ t ∈ [0, T], |X t| ≤ N}` tends to `0` as `N → ∞`.
+* `ae_eventually_lt_two_inv_pow`: Borel–Cantelli for functions that exceed `2⁻ᵏ` with probability at
+  most `2⁻ᵏ`.
+* `exists_subseq_ae_tendsto_zero`, `exists_subseq_ae_tendsto`: countably many sequences which
+  converge in measure converge almost everywhere along one common subsequence.
 
 ## Tags
 
@@ -59,10 +68,74 @@ sample space event, MSC 60G07, MSC 28A25
 @[expose] public section
 
 namespace MathFinLib
-namespace LocalisationInMeasure
 
-open MeasureTheory Filter Topology Set
+open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
+
+/-! ### Localising sequences, and Borel–Cantelli along powers of `1/2` -/
+
+/-- Let stopping times tend to infinity almost surely, for a finite measure. The probability that
+the `n`-th of them comes no later than `T` tends to `0`. -/
+theorem _root_.ProbabilityTheory.IsPreLocalizingSequence.tendsto_measure_le {Ω : Type*}
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}
+    {σ : ℕ → Ω → WithTop ℝ≥0} (hσ : IsPreLocalizingSequence 𝓕 σ P) (T : ℝ≥0) :
+    Tendsto (fun n ↦ P {ω | σ n ω ≤ T}) atTop (𝓝 0) := by
+  have h := tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure (μ := P) atTop
+    (A := ∅) (As := fun n ↦ {ω | σ n ω ≤ T}) MeasurableSet.empty
+    (fun n ↦ (𝓕.le T) _ (hσ.isStoppingTime n T))
+    (hσ.tendsto_top.mono fun ω hω ↦ by
+      filter_upwards [hω.eventually (eventually_gt_nhds (WithTop.coe_lt_top T))] with n hn
+      exact iff_of_false hn.not_ge (Set.notMem_empty ω))
+  simpa using h
+
+/-- Borel–Cantelli along the powers of `1/2`: if `fₖ` exceeds `2⁻ᵏ` with probability at most `2⁻ᵏ`,
+then almost surely `fₖ < 2⁻ᵏ` for all large `k`. -/
+theorem ae_eventually_lt_two_inv_pow {Ω : Type*} {_ : MeasurableSpace Ω} {P : Measure Ω}
+    {f : ℕ → Ω → ℝ≥0∞}
+    (h : ∀ k, P {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ f k ω} ≤ 2⁻¹ ^ k) :
+    ∀ᵐ ω ∂P, ∀ᶠ k in atTop, f k ω < 2⁻¹ ^ k := by
+  have hs : ∑' k, P {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ f k ω} ≠ ∞ := by
+    refine ne_top_of_le_ne_top ?_ (tsum_le_tsum h)
+    rw [ENNReal.tsum_geometric, ENNReal.one_sub_inv_two, inv_inv]
+    exact ENNReal.ofNat_ne_top
+  exact (ae_eventually_notMem hs).mono fun ω hω ↦ hω.mono fun k hk ↦ not_le.1 hk
+
+/-- **One subsequence for countably many sequences.** If each of countably many sequences of
+functions converges to `0` in measure, then all of them converge to `0` almost everywhere along one
+common subsequence. The functions need not be measurable. -/
+theorem exists_subseq_ae_tendsto_zero {Ω κ : Type*} {_ : MeasurableSpace Ω} {P : Measure Ω}
+    [Countable κ] {f : κ → ℕ → Ω → ℝ≥0∞}
+    (h : ∀ k, ∀ ε, 0 < ε → Tendsto (fun n ↦ P {ω | ε ≤ f k n ω}) atTop (𝓝 0)) :
+    ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ᵐ ω ∂P, ∀ k, Tendsto (fun m ↦ f k (φ m) ω) atTop (𝓝 0) := by
+  obtain ⟨e, he⟩ := Countable.exists_injective_nat κ
+  have h2 (m : ℕ) : (0 : ℝ≥0∞) < 2⁻¹ ^ m := ENNReal.pow_pos (by simp) m
+  obtain ⟨φ, hφ, hP⟩ := extraction_forall_of_eventually fun m : ℕ ↦
+    ((finite_Iic m).preimage he.injOn).eventually_all.2 fun k _ ↦
+      ENNReal.tendsto_nhds_zero.1 (h k _ (h2 m)) _ (h2 m)
+  refine ⟨φ, hφ, ae_all_iff.2 fun k ↦ ?_⟩
+  have h3 := ae_eventually_lt_two_inv_pow (P := P)
+    (f := fun m ω ↦ if e k ≤ m then f k (φ m) ω else 0) fun m ↦ by
+      by_cases hk : e k ≤ m
+      · simpa [hk] using hP m k hk
+      · simp [hk]
+  filter_upwards [h3] with ω hω
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (ENNReal.tendsto_pow_atTop_nhds_zero_of_lt_one (ENNReal.inv_lt_one.2 ENNReal.one_lt_two))
+    (.of_forall fun _ ↦ zero_le) ?_
+  filter_upwards [hω, eventually_ge_atTop (e k)] with m h1 h3
+  simpa [h3] using h1.le
+
+/-- Countably many sequences which converge in measure converge almost everywhere along one common
+subsequence. -/
+theorem exists_subseq_ae_tendsto {Ω κ E : Type*} {_ : MeasurableSpace Ω} {P : Measure Ω}
+    [PseudoEMetricSpace E] [Countable κ] {f : κ → ℕ → Ω → E} {g : κ → Ω → E}
+    (h : ∀ k, TendstoInMeasure P (f k) atTop (g k)) : ∃ φ : ℕ → ℕ, StrictMono φ ∧
+      ∀ᵐ ω ∂P, ∀ k, Tendsto (fun m ↦ f k (φ m) ω) atTop (𝓝 (g k ω)) :=
+  have ⟨φ, hφ, h1⟩ := exists_subseq_ae_tendsto_zero h
+  ⟨φ, hφ, h1.mono fun _ h2 k ↦ tendsto_iff_edist_tendsto_0.2 (h2 k)⟩
+
+namespace LocalisationInMeasure
 
 /-! ### Limits in measure are local -/
 

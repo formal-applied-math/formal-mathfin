@@ -9,6 +9,8 @@ when trading is allowed and the restrictions on losses.
 | Setting | Start here |
 |---|---|
 | A finite state space and one period | [Superhedging](../MathFinLib/Risk/Superhedging.lean) gives the coherent risk measure and its dual probability vectors. |
+| One period, arbitrary probability space, an investor with a utility on the real line | [OnePeriodUtility](../MathFinLib/Pricing/FTAP/OnePeriodUtility.lean) shows that for a utility bounded above an optimal portfolio exists exactly when there is no arbitrage. It also gives a condition under which marginal utility at the optimal wealth is a pricing density. |
+| Finitely many assets and dates, arbitrary probability space, superhedging | Without arbitrage, [GeneralSuperhedging](../MathFinLib/Pricing/FTAP/GeneralSuperhedging.lean) shows that the infimum of the constant capitals that superhedge a nonnegative claim is the supremum of its prices under the equivalent martingale measures, attained when that is finite. [OptionalDecomposition](../MathFinLib/Risk/OptionalDecomposition.lean) writes every process that is a supermartingale under all of them as its initial value plus trading gains less an adapted increasing process. |
 | A finite-state market on a trading grid | [SuperhedgingOnGrid](../MathFinLib/Risk/SuperhedgingOnGrid.lean) relates those bounds to pricing measures on the grid. |
 | Finitely many dates, arbitrary probability space | [MartingaleRepresentation](../MathFinLib/Pricing/FTAP/MartingaleRepresentation.lean) gives the second theorem for bounded predictable positions. |
 | A Brownian driver, square-integrable claims and Itô hedges | [MarketCompleteness](../MathFinLib/Pricing/MarketCompleteness.lean) gives replication, superreplication and uniqueness under `PricesGainsAtZero`. |
@@ -225,9 +227,15 @@ finite trading grid ending at positive time.
 
 ## Scope
 
-The proofs work directly with the specified limits of trading gains. Identifying these
-limits with admissible stochastic integrals against general semimartingales and treating
-jumps in the first theorem remain open in
-[#503](https://github.com/formal-applied-math/mathfinlib/issues/503) and
-[#505](https://github.com/formal-applied-math/mathfinlib/issues/505). The
-[coverage table](coverage.md) lists the corresponding corpus statements.
+The proofs work directly with the specified limits of trading gains. The integral of a locally
+bounded process against a semimartingale, jumps included, is in
+[`Semimartingale/Integral`](../MathFinLib/Probability/Martingales/Semimartingale/Integral.lean).
+[`IntegralGains`](../MathFinLib/Pricing/FTAP/Continuous/IntegralGains.lean) takes the gains of
+predictable locally bounded holdings as such integrals against the deflated prices. When the market
+has a finite law, a filtration complete for it, a local pricing law and càdlàg deflated prices, the
+gains are the same under every equivalent law, and the local pricing law excludes arbitrage by these
+holdings when the total gain is bounded below, also when prices jump. Two steps remain open: that
+the limits of trading gains are stochastic integrals
+([#181](https://github.com/formal-applied-math/mathfinlib/issues/181)), and jumps in the first
+theorem ([#505](https://github.com/formal-applied-math/mathfinlib/issues/505)). The [coverage
+table](coverage.md) lists the corresponding corpus statements.

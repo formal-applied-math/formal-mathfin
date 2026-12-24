@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib
+public import MathFinLibExamples.Applications.FairCoin
 
 /-!
 # The prospective reserve before and after a premium
@@ -36,16 +37,6 @@ namespace MathFinLib.Examples.PolicyReserve
 open MathFinLib MathFinLib.Contracts MathFinLib.SurvivalModel MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
-/-- The second-year death probability. -/
-noncomputable def half : Icc (0 : ℝ) 1 := ⟨1 / 2, by norm_num, by norm_num⟩
-
-/-- The mortality law assigns probability one half to each state. -/
-noncomputable def Q : Measure Bool := bernoulliMeasure true false half
-
-instance : IsProbabilityMeasure Q := by
-  unfold Q
-  infer_instance
-
 /-- Death occurs at the end of year two on one outcome and after maturity on the other. -/
 def lifetime (died : Bool) : ℝ := if died then 2 else 3
 
@@ -54,14 +45,14 @@ def deathBenefit (died : Bool) : ℝ := if died then 100 else 0
 
 /-- The traded mortality claim realizes the death benefit at year two. -/
 noncomputable def market : Market Unit Bool :=
-  Market.oneDate Q (X := deathBenefit) Measurable.of_discrete 50 0 2
+  Market.oneDate FairCoin.law (X := deathBenefit) Measurable.of_discrete 50 0 2
 
-private theorem benefit_mean : (∫ b, deathBenefit b ∂Q) = 50 := by
-  rw [Q, integral_bernoulliMeasure]
-  norm_num [deathBenefit, half, smul_eq_mul]
+private theorem benefit_mean : (∫ b, deathBenefit b ∂FairCoin.law) = 50 := by
+  rw [FairCoin.integral_eq]
+  norm_num [deathBenefit]
 
 /-- The mortality law also prices the one traded claim through the policy's maturity. -/
-theorem market_prices : market.IsPricingMeasure 2 Q := by
+theorem market_prices : market.IsPricingMeasure 2 FairCoin.law := by
   apply Market.isPricingMeasure_oneDate .rfl .rfl Integrable.of_finite
   simpa using benefit_mean
 
@@ -69,7 +60,7 @@ private theorem deflator_eq (t : ℝ≥0) (ω : Bool) : market.deflator t ω = 1
   simp [market, Market.oneDate, Market.deflator]
 
 private theorem benefit_asset (ω : Bool) : market.asset () 2 ω = deathBenefit ω :=
-  Market.asset_oneDate_self Q Measurable.of_discrete 50 0 2 ω
+  Market.asset_oneDate_self FairCoin.law Measurable.of_discrete 50 0 2 ω
 
 /-- Payments at issue and renewal are premiums. The last date pays the benefit. -/
 def payoff (k : ℕ) : Payoff Unit :=
@@ -79,10 +70,10 @@ def payoff (k : ℕ) : Payoff Unit :=
 noncomputable def policy : Contract Unit := payFlows (fun k ↦ k) payoff 3
 
 /-- The issue-date value is zero, since two premiums fund the expected benefit of 50. -/
-theorem issueValue : market.price Q policy = 0 := by
+theorem issueValue : market.price FairCoin.law policy = 0 := by
   rw [Market.price_contract, Contract.value_eq_integral]
   change (∫ ω, (payFlows (fun k ↦ k) payoff 3).pathPV
-    (fun t ↦ market.deflator t ω) (scenarioAt market.asset ω) ∂Q) = 0
+    (fun t ↦ market.deflator t ω) (scenarioAt market.asset ω) ∂FairCoin.law) = 0
   simp only [pathPV_payFlows, Finset.sum_range_succ, Finset.sum_range_zero]
   simp only [deflator_eq, one_mul]
   norm_num [payoff, Payoff.eval]
@@ -109,7 +100,7 @@ private theorem yearOne_filtration : market.𝓕 1 = ⊥ :=
   Market.dateFiltration_of_lt (by norm_num : (1 : ℝ≥0) < 2)
 
 /-- The remaining benefit is worth 50 just after the date-1 premium. -/
-theorem afterPremium : market.exDividendPriceAt Q 1 policy = fun _ ↦ 50 := by
+theorem afterPremium : market.exDividendPriceAt FairCoin.law 1 policy = fun _ ↦ 50 := by
   unfold Market.exDividendPriceAt
   rw [yearOne_remaining, yearOne_filtration, condExp_bot, benefit_mean]
   funext ω
@@ -123,22 +114,20 @@ private theorem alive_two : alive lifetime 2 = {false} := by
   ext b
   cases b <;> norm_num [alive, lifetime]
 
-private theorem alive_two_mass : Q.real (alive lifetime 2) = 1 / 2 := by
-  rw [alive_two, Q, bernoulliMeasure_real_apply_of_notMem_of_mem half
-    (measurableSet_singleton _) (by simp) (by simp)]
-  norm_num [half]
+private theorem alive_two_mass : FairCoin.law.real (alive lifetime 2) = 1 / 2 := by
+  rw [alive_two, FairCoin.real_singleton]
 
-private theorem secondYearSurvival : survive Q lifetime 1 1 = 1 / 2 := by
+private theorem secondYearSurvival : survive FairCoin.law lifetime 1 1 = 1 / 2 := by
   rw [survive_eq_survivalFunction_div Measurable.of_discrete 1 zero_le_one]
-  change Q.real (alive lifetime (1 + 1)) / Q.real (alive lifetime 1) = 1 / 2
+  change FairCoin.law.real (alive lifetime (1 + 1)) / FairCoin.law.real (alive lifetime 1) = 1 / 2
   rw [show (1 : ℝ) + 1 = 2 by norm_num, alive_two_mass, alive_one, probReal_univ, div_one]
 
 private theorem actuarialReserveOne :
-    netReserve Q lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 = 25 := by
-  have h1 : Q (alive lifetime (0 + ((1 : ℕ) : ℝ))) ≠ 0 := by
+    netReserve FairCoin.law lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 = 25 := by
+  have h1 : FairCoin.law (alive lifetime (0 + ((1 : ℕ) : ℝ))) ≠ 0 := by
     rw [Nat.cast_one, zero_add, alive_one, measure_univ]
     exact one_ne_zero
-  have h2 : Q (alive lifetime (0 + ((2 : ℕ) : ℝ))) ≠ 0 := by
+  have h2 : FairCoin.law (alive lifetime (0 + ((2 : ℕ) : ℝ))) ≠ 0 := by
     norm_num only [Nat.cast_ofNat, zero_add]
     intro hz
     have hm := alive_two_mass
@@ -151,11 +140,11 @@ private theorem actuarialReserveOne :
 /-- The actuarial reserve before the second premium agrees with the cum-dividend market
 value of the contract, and the paid premium accounts for the 25 difference. -/
 theorem beforePremium :
-    market.cumDividendPriceAt Q 1 policy =ᵐ[Q]
-      fun _ ↦ netReserve Q lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 := by
+    market.cumDividendPriceAt FairCoin.law 1 policy =ᵐ[FairCoin.law]
+      fun _ ↦ netReserve FairCoin.law lifetime 0 1 (fun _ ↦ 100) (fun _ ↦ 25) 0 2 1 := by
   have hPay : Measurable[market.𝓕 1] (market.paymentAt 1 policy) :=
     yearOne_payment ▸ measurable_const
-  have h := Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment (Q := Q) 1 hPay
+  have h := Market.cumDividendPriceAt_eq_exDividendPriceAt_add_payment (Q := FairCoin.law) 1 hPay
     Integrable.of_finite Integrable.of_finite
   filter_upwards [h] with ω hω
   rw [hω, afterPremium, yearOne_payment, actuarialReserveOne]

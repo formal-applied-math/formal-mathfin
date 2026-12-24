@@ -94,13 +94,6 @@ lemma measurable_integral_sq {g : ℝ≥0 → Ω → ℝ} (hg : StronglyMeasurab
   (StronglyMeasurable.integral_prod_left' (μ := timeMeasureT T)
     (f := fun z : ℝ≥0 × Ω ↦ Function.uncurry g z ^ 2) (hg.pow 2)).measurable
 
-/-- Clipping does not increase the absolute value. -/
-lemma abs_clampM_le_abs {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x| ≤ |x| := by
-  rw [clampM, abs_le]
-  have h : -|x| ≤ min M x := le_min (by linarith [abs_nonneg x]) (neg_abs_le x)
-  exact ⟨le_max_of_le_right h,
-    max_le (by linarith [abs_nonneg x]) ((min_le_right _ _).trans (le_abs_self x))⟩
-
 /-- For a class `φ ∈ L²(trimMeasureT T)` of `θ`, almost every slice `θ_·(ω)²` is integrable on
 `(0,T]`: Fubini for `timeMeasureT T ⊗ μ`. -/
 lemma ae_integrable_sq_slice (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}

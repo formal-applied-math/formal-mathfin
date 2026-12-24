@@ -32,7 +32,10 @@ For expected shortfall the worst case is known exactly. Subadditivity bounds `ES
 transforms of one uniform variable (the comonotonicity copula with the given margins), attains the
 bound (`isGreatest_expectedShortfall_add`). The same coupling has additive value-at-risk
 (`valueAtRisk_quantile_add_quantile`), but that is not the largest value-at-risk over the
-couplings in general, and no such claim is made here.
+couplings in general, and no such claim is made here. When the tail above `α` of `n` equal
+integrable marginals is completely mixable, `n · ES_α` is the largest `x` for which some coupling
+gives the sum a value-at-risk of at least `x` at every level in `(α, 1)`
+(`Risk/CompleteMixability/WorstValueAtRisk.lean`).
 
 ## Main definitions
 

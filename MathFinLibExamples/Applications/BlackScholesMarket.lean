@@ -28,6 +28,9 @@ checked by `norm_num`.
    replication at its event probability under `sampleQ`. Its physical probability is at least
    one half and zero initial capital cannot cover it. At the sample inputs the call's
    time-to-maturity sensitivity exceeds the carry term of the pricing PDE.
+6. Two calls struck at `100`, paying at six months and at one year, are financed by the sum of
+   their values and one admissible gain. Between the two dates the account is the discounted
+   first payoff plus the discounted value of the second call.
 
 ## What the library supplies
 
@@ -204,5 +207,60 @@ theorem sampleCall_timeSensitivity_gt_carry :
     exact div_pos (gaussianPDFReal_pos 0 1 _ one_ne_zero) (by positivity)
   rw [hτ.deriv, hS.deriv]
   linarith only [hpde, hpos]
+
+/-- Two calls struck at 100, paying at six months and one year. Capital equal to the sum of their
+Black–Scholes values finances both through one admissible gain, and between the two dates the
+account holds the discounted first payoff and the second call. -/
+theorem sampleMarket_two_calls_funded :
+    let a := bsCallPrice 100 0.05 0.2 100 (1 / 2 : ℝ≥0) + bsCallPrice 100 0.05 0.2 100 (1 : ℝ≥0)
+    ∃ X, IsAdmissibleGain (sampleMarket.intervalFiltration 1) gaussianLimit
+        (sampleMarket.continuousGains 1) X ∧
+      ∀ t : Icc (0 : ℝ≥0) 1, 1 / 2 ≤ t.val → t.val < 1 →
+        (fun ω ↦ a + X t ω) =ᵐ[sampleQ] fun ω ↦
+          Real.exp (-0.05 * (1 / 2)) * max (sampleMarket.asset () (1 / 2) ω - 100) 0 +
+          Real.exp (-0.05 * t.val) *
+            bsCallFormula 100 0.05 0.2 (sampleMarket.asset () t ω) (1 - t.val : ℝ≥0) := by
+  intro a
+  let date : ℕ → ℝ≥0 := fun i ↦ if i = 0 then 1 / 2 else 1
+  have hhalf : (1 / 2 : ℝ≥0) ≤ 1 := by norm_num
+  obtain ⟨X, hx, -, h⟩ := exists_admissibleGain_callStrip
+    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian
+    (S_0 := 100) (m := 0.08) (r := 0.05) (σ := 0.2) (T := 1) (by norm_num) (by norm_num)
+    (fun _ ↦ 100) date 2 (fun _ _ ↦ by norm_num)
+    (fun i _ ↦ by simp only [date]; split_ifs <;> norm_num)
+    (fun i _ ↦ by simp only [date]; split_ifs; exacts [hhalf, le_rfl])
+  have ha : ∑ i ∈ Finset.range 2, bsCallPrice 100 0.05 0.2 100 (date i) = a := by
+    simp [a, date, Finset.sum_range_succ]
+  refine ⟨X, hx, fun t h₁ h₂ ↦ ?_⟩
+  have h' := (h sampleQ sampleMarket_checked.1 t).2
+  rw [ha] at h'
+  refine h'.trans (.of_forall fun ω ↦ ?_)
+  have hf : (Finset.range 2).filter (fun i ↦ t.val < date i) = {1} := by
+    ext i
+    rw [Finset.mem_filter, Finset.mem_range, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hi, hti⟩
+      obtain rfl | rfl : i = 0 ∨ i = 1 := by omega
+      · exact absurd (show t.val < 1 / 2 from hti) h₁.not_gt
+      · rfl
+    · rintro rfl
+      exact ⟨one_lt_two, h₂⟩
+  have hp : sampleMarket.paidPV t
+      (payFlows date (fun i ↦ europeanCallPayoff 100 (date i)) 2) ω
+      = Real.exp (-0.05 * (1 / 2)) * max (sampleMarket.asset () (1 / 2) ω - 100) 0 := by
+    have hd : sampleMarket.deflator (1 / 2) ω = Real.exp (-0.05 * (1 / 2)) := by
+      rw [show sampleMarket.deflator (1 / 2) ω = _ from
+        deflator_market gaussianLimit measurable_brownian 100 0.08 0.05 0.2 (1 / 2) ω]
+      norm_num
+    have h₁' : (2 : ℝ≥0)⁻¹ ≤ t.val := by rwa [← one_div]
+    rw [Market.paidPV_payFlows, Finset.sum_apply, Finset.sum_filter]
+    simp only [Finset.sum_range_succ, Finset.sum_range_zero, zero_add, date, ↓reduceIte,
+      one_ne_zero, h₂.not_ge, add_zero, one_div, h₁']
+    rw [← one_div, hd]
+    simp [europeanCallPayoff, Payoff.eval, scenarioAt]
+  change sampleMarket.paidPV t (payFlows date (fun i ↦ europeanCallPayoff 100 (date i)) 2) ω
+    + _ * ∑ i ∈ (Finset.range 2).filter (fun i ↦ t.val < date i), _ = _
+  rw [hp, hf, Finset.sum_singleton]
+  rfl
 
 end MathFinLibExamples.BlackScholesMarket

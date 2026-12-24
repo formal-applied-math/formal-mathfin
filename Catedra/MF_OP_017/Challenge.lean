@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-!
 # MF-OP-017: the pinned statement
@@ -23,7 +23,7 @@ Surveys 12, 2015).
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Filter
+open MeasureTheory Filter
 
 /-- **MF-OP-017: bounded absolutely continuous laws are eventually completely mixable** (Wang
 2015, Open Problem 7). If `F` is an absolutely continuous probability law carried by a bounded

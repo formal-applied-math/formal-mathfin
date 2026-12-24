@@ -32,8 +32,8 @@ this market for `Y = S 1 − S 0` (`isEMM_one_iff_onePeriod`, `noArbitrage_one_i
 
 One trading period, **one scalar asset**, arbitrary `(Ω, P)`. The `d`-asset
 generalisation is `Pricing/FTAP/FTAPOnePeriodVector.lean`; the general-Ω **multi-period**
-Dalang–Morton–Willinger theorem (which glues one-period conditional markets and needs a
-measurable selection theorem) is not formalised.
+Dalang–Morton–Willinger theorem, which glues one-period conditional markets, is
+`Pricing/FTAP/DalangMortonWillinger.lean`.
 
 ## Main definitions
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -14,12 +14,13 @@ import Mathlib.Analysis.Normed.Operator.NNNorm
 import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
-# Krein–Šmulian for convex cones
+# Krein–Šmulian for convex cones and convex sets
 
 Suppose a normed space `E` is paired with a real Banach space `F` and every
 continuous functional on `F` has a representative in `E` of no greater norm.
 If the unit slice of a convex cone in `E` is weak-star closed, the whole cone
-is weak-star closed.
+is weak-star closed. A convex set is weak-star closed as soon as its intersection
+with every closed ball around zero is.
 
 Write `D a` for the vectors of `F` giving evaluations at most `a` on the unit
 slice. Separation on `F` shows that a vector in `D a` can be approximated to
@@ -28,15 +29,26 @@ positive `b`. Iteration with summable errors gives a true polar vector. The
 proof also yields the conclusion from the weaker hypothesis that the unit slice
 separates all points outside the cone.
 
+For a convex set `K` containing zero, the pairs `(x, s)` with `s ≥ 0` and `t x ∈ K` whenever
+`t ≥ 0` and `t s < 1` form a convex cone in `E × ℝ`. The bounded parts of `K` control the unit slice
+of this cone, so the cone is weakly closed if they are, and then `K` is its section at height one. A
+translation removes the assumption that zero belongs to `K`.
+
 ## Main definitions
 
 * `WeakBilin.slicePolar` tests a vector on the unit slice of a set at a given threshold.
 
 ## Main results
 
+* `WeakBilin.exists_lt_of_notMem_closure` separates a point from a convex set whose weak closure
+  does not contain it.
 * `WeakBilin.isClosed_of_unitSlice_separation` turns separation on the unit slice into a
   separation theorem on the cone.
 * `WeakBilin.isClosed_of_isClosed_unitSlice` gives weak closedness from the unit slice.
+* `WeakBilin.continuous_of_forall_eval_eq` tests continuity between two weak topologies.
+* `WeakBilin.isClosed_iff_closure_inter_closedBall_subset` is the Krein–Šmulian theorem for convex
+  sets: a convex set is weakly closed exactly when the weak closures of its bounded parts stay
+  inside it.
 
 ## References
 
@@ -44,7 +56,7 @@ separates all points outside the cone.
 
 ## Tags
 
-weak topology, polar cone, Krein–Šmulian, MSC 46E30
+weak topology, polar cone, convex set, Krein–Šmulian, homogenization, MSC 46E30
 -/
 
 @[expose] public section
@@ -53,6 +65,19 @@ open Filter Metric Set
 open scoped Topology
 
 namespace WeakBilin
+
+/-- **Separation in a weak topology.** A point outside the weak closure of a convex set is
+strictly separated from the set by an element of the paired space. -/
+theorem exists_lt_of_notMem_closure {E F : Type*} [AddCommGroup E] [Module ℝ E] [AddCommGroup F]
+    [Module ℝ F] (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) {C : Set E} (hc : Convex ℝ C) {x : E}
+    (hx : x ∉ @closure (WeakBilin B) _ C) :
+    ∃ (z : F) (a : ℝ), (∀ y ∈ C, B y z < a) ∧ a < B x z := by
+  let C' : Set (WeakBilin B) := C
+  have hC : Convex ℝ C' := hc
+  obtain ⟨l, a, hl, hla⟩ := geometric_hahn_banach_closed_point (E := WeakBilin B)
+    hC.closure isClosed_closure hx
+  obtain ⟨z, rfl⟩ := LinearMap.dualEmbedding_surjective B l
+  exact ⟨z, a, fun y hy ↦ hl y (subset_closure hy), hla⟩
 
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
@@ -224,6 +249,23 @@ theorem isClosed_of_unitSlice_separation
     isClosed_le (WeakBilin.eval_continuous _ w) continuous_const
   exact hp.not_ge (closure_minimal (s := C) (fun y hy ↦ hw y hy) hc hx)
 
+/-- A convex cone is weakly closed if the weak closure of its unit slice stays inside it. -/
+theorem isClosed_of_closure_unitSlice_subset
+    (hrep : ∀ G : F →L[ℝ] ℝ, ∃ x : E, ‖x‖ ≤ ‖G‖ ∧ ∀ z, B x z = G z)
+    (hcone : ∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) (h0 : 0 ∈ K)
+    (hc : Convex ℝ K) (hev : ∀ x, Continuous (B x))
+    (hs : @closure (WeakBilin B) _ (K ∩ @closedBall E _ 0 1) ⊆ K) :
+    @IsClosed (WeakBilin B) _ K := by
+  refine isClosed_of_unitSlice_separation B K hrep hcone (fun x hx ↦ ?_) hev
+  obtain ⟨z, a, hz, ha⟩ := exists_lt_of_notMem_closure B
+    (hc.inter (convex_closedBall 0 1)) (fun h ↦ hx (hs h))
+  have ha' : 0 < a := by simpa using hz 0 ⟨h0, mem_closedBall_self zero_le_one⟩
+  refine ⟨a⁻¹ • z, fun y hy hny ↦ ?_, ?_⟩
+  · rw [map_smul, smul_eq_mul, inv_mul_le_iff₀ ha', mul_one]
+    exact (hz y ⟨hy, mem_closedBall_zero_iff.mpr hny⟩).le
+  · rw [map_smul, smul_eq_mul, lt_inv_mul_iff₀ ha', mul_one]
+    exact ha
+
 /-- **Krein–Šmulian for a convex cone.** In a Banach dual, weak-star closedness
 of the unit slice implies weak-star closedness of the whole cone. -/
 theorem isClosed_of_isClosed_unitSlice
@@ -231,21 +273,167 @@ theorem isClosed_of_isClosed_unitSlice
     (hcone : ∀ c : ℝ, 0 ≤ c → ∀ x ∈ K, c • x ∈ K) (h0 : 0 ∈ K)
     (hc : Convex ℝ K) (hev : ∀ x, Continuous (B x))
     (hs : @IsClosed (WeakBilin B) _ (K ∩ @closedBall E _ 0 1)) :
-    @IsClosed (WeakBilin B) _ K := by
-  refine isClosed_of_unitSlice_separation B K hrep hcone ?_ hev
-  intro x hx
-  let S : Set (WeakBilin B) := K ∩ @closedBall E _ 0 1
-  have hS : Convex ℝ S := hc.inter (convex_closedBall _ _)
-  have hnx : x ∉ S := fun h ↦ hx h.1
-  obtain ⟨L, a, hL, ha⟩ := geometric_hahn_banach_closed_point hS hs hnx
-  obtain ⟨z, rfl⟩ := LinearMap.dualEmbedding_surjective B L
-  have ha' : 0 < a := by
-    have hz : (0 : E) ∈ closedBall (0 : E) 1 := mem_closedBall_self zero_le_one
-    simpa using hL 0 ⟨h0, hz⟩
-  refine ⟨a⁻¹ • z, fun y hy hny ↦ ?_, ?_⟩
-  · rw [map_smul, smul_eq_mul, inv_mul_le_iff₀ ha', mul_one]
-    exact (hL y ⟨hy, mem_closedBall_zero_iff.mpr hny⟩).le
-  · rw [map_smul, smul_eq_mul, lt_inv_mul_iff₀ ha', mul_one]
-    exact ha
+    @IsClosed (WeakBilin B) _ K :=
+  isClosed_of_closure_unitSlice_subset B K hrep hcone h0 hc hev
+    ((@IsClosed.closure_eq (WeakBilin B) _ _ hs).subset.trans inter_subset_left)
+
+/-! ### Convex sets -/
+
+/-- The homogenization of a set `K` consists of the pairs `(x, s)` with `s ≥ 0` and `t x ∈ K` for
+every `t ≥ 0` with `t s < 1`. At `s = 0` these are the directions `x` with `t x ∈ K` for all
+`t ≥ 0`. -/
+private def homogenization : Set (E × ℝ) :=
+  {p | 0 ≤ p.2 ∧ ∀ t : ℝ, 0 ≤ t → t * p.2 < 1 → t • p.1 ∈ K}
+
+variable {K}
+
+private lemma smul_mem_homogenization {c : ℝ} (hc : 0 ≤ c) {p : E × ℝ}
+    (hp : p ∈ homogenization K) : c • p ∈ homogenization K := by
+  refine ⟨mul_nonneg hc hp.1, fun t ht hts ↦ ?_⟩
+  rw [Prod.smul_fst, smul_smul]
+  exact hp.2 _ (mul_nonneg ht hc) (by simpa [mul_assoc] using hts)
+
+private lemma convex_homogenization (hK : Convex ℝ K) : Convex ℝ (homogenization K) := by
+  intro p hp q hq a b ha hb _
+  replace hp := smul_mem_homogenization ha hp
+  replace hq := smul_mem_homogenization hb hq
+  generalize a • p = p at hp
+  generalize b • q = q at hq
+  refine ⟨add_nonneg hp.1 hq.1, fun t ht hts ↦ ?_⟩
+  rw [Prod.snd_add, mul_add] at hts
+  -- split `1` into two weights exceeding `t` times the two heights
+  let δ := (1 - (t * p.2 + t * q.2)) / 2
+  have hδ : 0 < δ := by unfold δ; linarith
+  have hp0 : 0 ≤ t * p.2 := mul_nonneg ht hp.1
+  have hq0 : 0 ≤ t * q.2 := mul_nonneg ht hq.1
+  have hu : 0 < t * p.2 + δ := by positivity
+  have hv : 0 < t * q.2 + δ := by positivity
+  have h := hK (hp.2 (t / (t * p.2 + δ)) (by positivity)
+      (by rw [div_mul_eq_mul_div, div_lt_one hu]; linarith))
+    (hq.2 (t / (t * q.2 + δ)) (by positivity)
+      (by rw [div_mul_eq_mul_div, div_lt_one hv]; linarith)) hu.le hv.le (by unfold δ; ring)
+  rwa [smul_smul, smul_smul, mul_div_cancel₀ _ hu.ne', mul_div_cancel₀ _ hv.ne', ← smul_add] at h
+
+/-- A map between weak topologies is continuous if every test of its values is a test of the
+argument up to a constant. -/
+lemma continuous_of_forall_eval_eq {E F E' F' : Type*} [AddCommGroup E] [Module ℝ E]
+    [AddCommGroup F] [Module ℝ F] [AddCommGroup E'] [Module ℝ E'] [AddCommGroup F'] [Module ℝ F']
+    (B : E →ₗ[ℝ] F →ₗ[ℝ] ℝ) (B' : E' →ₗ[ℝ] F' →ₗ[ℝ] ℝ) {f : E → E'}
+    (hf : ∀ z', ∃ z c, ∀ x, B' (f x) z' = B x z + c) :
+    @Continuous (WeakBilin B) (WeakBilin B') _ _ f := by
+  refine continuous_of_continuous_eval (α := WeakBilin B) B' fun z' ↦ ?_
+  obtain ⟨z, c, h⟩ := hf z'
+  exact ((eval_continuous B z).add continuous_const).congr fun x ↦ (h x).symm
+
+/-- The pairing of `E × ℝ` with `F × ℝ`. -/
+private noncomputable def prodPairing : (E × ℝ) →ₗ[ℝ] (F × ℝ) →ₗ[ℝ] ℝ :=
+  B.compl₁₂ (LinearMap.fst ℝ E ℝ) (LinearMap.fst ℝ F ℝ) +
+    (LinearMap.mul ℝ ℝ).compl₁₂ (LinearMap.snd ℝ E ℝ) (LinearMap.snd ℝ F ℝ)
+
+omit [CompleteSpace F] in
+private lemma prodPairing_apply (p : E × ℝ) (q : F × ℝ) :
+    prodPairing B p q = B p.1 q.1 + p.2 * q.2 := rfl
+
+/-- The homogenization of a convex set containing zero is weakly closed if the weak closures of the
+bounded parts of the set stay inside it. -/
+private lemma isClosed_homogenization
+    (hrep : ∀ G : F →L[ℝ] ℝ, ∃ x : E, ‖x‖ ≤ ‖G‖ ∧ ∀ z, B x z = G z)
+    (h0 : 0 ∈ K) (hc : Convex ℝ K) (hev : ∀ x, Continuous (B x))
+    (hs : ∀ r : ℝ, @closure (WeakBilin B) _ (K ∩ @closedBall E _ 0 r) ⊆ K) :
+    @IsClosed (WeakBilin (prodPairing B)) _ (homogenization K) := by
+  let B' := prodPairing B
+  refine isClosed_of_closure_unitSlice_subset B' _ (fun G ↦ ?_)
+    (fun c hc p hp ↦ smul_mem_homogenization hc hp) ⟨le_rfl, fun t _ _ ↦ by simpa using h0⟩
+    (convex_homogenization hc)
+    (fun p ↦ ((hev p.1).comp continuous_fst).add (continuous_const.mul continuous_snd)) ?_
+  · obtain ⟨x, hx, he⟩ := hrep (G.comp (ContinuousLinearMap.inl ℝ F ℝ))
+    refine ⟨(x, G (0, 1)), max_le (hx.trans ?_) ?_, fun q ↦ ?_⟩
+    · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg G) fun z ↦ ?_
+      exact (G.le_opNorm _).trans_eq (by simp [Prod.norm_def])
+    · exact (G.le_opNorm _).trans_eq (by simp [Prod.norm_def])
+    · rw [prodPairing_apply, he, ContinuousLinearMap.comp_apply, ContinuousLinearMap.inl_apply,
+        mul_comm, ← smul_eq_mul, ← map_smul, ← map_add]
+      simp
+  · intro p hp
+    have hsnd : @Continuous (WeakBilin B') ℝ _ _ Prod.snd :=
+      (eval_continuous B' ((0 : F), (1 : ℝ))).congr fun q ↦
+        (prodPairing_apply B q (0, 1)).trans (by simp)
+    refine ⟨?_, fun t ht hts ↦ ?_⟩
+    · have hpos : @IsClosed (WeakBilin B') _ {q : E × ℝ | 0 ≤ q.2} :=
+        isClosed_le (α := ℝ) continuous_const hsnd
+      exact closure_minimal (X := WeakBilin B') (fun q (hq : q ∈ homogenization K ∩ _) ↦ hq.1.1)
+        hpos hp
+    · have hφ : @Continuous (WeakBilin B') (WeakBilin B) _ _ fun q : E × ℝ ↦ t • q.1 :=
+        continuous_of_forall_eval_eq B' B fun z ↦ ⟨(t • z, 0), 0, fun q ↦ by
+          simp [B', prodPairing_apply]⟩
+      have hU : @IsOpen (WeakBilin B') _ {q : E × ℝ | t * q.2 < 1} :=
+        isOpen_lt (α := ℝ) (continuous_const.mul hsnd) continuous_const
+      have hp' : p ∈ @closure (WeakBilin B') _
+          ({q : E × ℝ | t * q.2 < 1} ∩ (homogenization K ∩ @closedBall (E × ℝ) _ 0 1)) :=
+        IsOpen.inter_closure (X := WeakBilin B') hU ⟨hts, hp⟩
+      refine hs t (map_mem_closure (X := WeakBilin B') (Y := WeakBilin B) hφ hp' fun q hq ↦
+        ⟨hq.2.1.2 t ht hq.1, mem_closedBall_zero_iff.mpr ?_⟩)
+      rw [norm_smul, Real.norm_of_nonneg ht]
+      exact mul_le_of_le_one_right ht
+        ((norm_fst_le _).trans (mem_closedBall_zero_iff.mp hq.2.2))
+
+omit [CompleteSpace F] in
+/-- A convex set containing zero is the section of its homogenization at height one if the weak
+closures of its bounded parts stay inside it. -/
+private lemma preimage_homogenization (h0 : 0 ∈ K) (hc : Convex ℝ K)
+    (hs : ∀ r : ℝ, @closure (WeakBilin B) _ (K ∩ @closedBall E _ 0 r) ⊆ K) :
+    (fun x : E ↦ (x, (1 : ℝ))) ⁻¹' homogenization K = K := by
+  ext x
+  refine ⟨fun hx ↦ hs ‖x‖ ?_, fun hx ↦ ⟨zero_le_one, fun t ht hts ↦ ?_⟩⟩
+  · have hψ : @Continuous ℝ (WeakBilin B) _ _ fun t ↦ t • x :=
+      continuous_of_continuous_eval B fun z ↦
+        (continuous_id.mul (continuous_const (y := B x z))).congr fun t ↦ by simp
+    have h1 : (1 : ℝ) ∈ closure (Ico (0 : ℝ) 1) := by
+      rw [closure_Ico zero_ne_one]
+      exact right_mem_Icc.mpr zero_le_one
+    have hmem (t : ℝ) (ht : t ∈ Ico (0 : ℝ) 1) : t • x ∈ K ∩ closedBall (0 : E) ‖x‖ := by
+      refine ⟨hx.2 t ht.1 (by simpa using ht.2), mem_closedBall_zero_iff.mpr ?_⟩
+      rw [norm_smul, Real.norm_of_nonneg ht.1]
+      exact mul_le_of_le_one_left (norm_nonneg _) ht.2.le
+    have h : (1 : ℝ) • x ∈ @closure (WeakBilin B) _ (K ∩ @closedBall E _ 0 ‖x‖) :=
+      map_mem_closure (Y := WeakBilin B) (f := fun t : ℝ ↦ t • x) hψ h1 hmem
+    rwa [one_smul] at h
+  · exact hc.smul_mem_of_zero_mem h0 hx ⟨ht, by simpa using hts.le⟩
+
+/-- **Krein–Šmulian for a convex set.** Suppose that the elements of `E` act continuously on the
+Banach space `F` and that every continuous functional on `F` has a representative in `E` of no
+greater norm. A convex set in `E` is weakly closed exactly when the weak closure of its intersection
+with each closed ball around zero stays inside the set. In particular it is weakly closed if all
+these intersections are. -/
+theorem isClosed_iff_closure_inter_closedBall_subset
+    (hrep : ∀ G : F →L[ℝ] ℝ, ∃ x : E, ‖x‖ ≤ ‖G‖ ∧ ∀ z, B x z = G z)
+    (hc : Convex ℝ K) (hev : ∀ x, Continuous (B x)) :
+    @IsClosed (WeakBilin B) _ K ↔
+      ∀ r : ℝ, @closure (WeakBilin B) _ (K ∩ @closedBall E _ 0 r) ⊆ K := by
+  refine ⟨fun h r ↦ closure_minimal (X := WeakBilin B) inter_subset_left h, fun hs ↦ ?_⟩
+  rcases K.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
+  · exact isClosed_empty (X := WeakBilin B)
+  have htrans (b : E) : @Continuous (WeakBilin B) (WeakBilin B) _ _ fun x : E ↦ x + b :=
+    continuous_of_forall_eval_eq B B fun z ↦ ⟨z, B b z, fun x ↦ by simp⟩
+  have hι : @Continuous (WeakBilin B) (WeakBilin (prodPairing B)) _ _ fun x : E ↦ (x, (1 : ℝ)) :=
+    continuous_of_forall_eval_eq B _ fun q ↦ ⟨q.1, 1 * q.2, fun x ↦ prodPairing_apply B (x, 1) q⟩
+  have h0 : (0 : E) ∈ {x : E | x + a ∈ K} := by simpa using ha
+  have hcT : Convex ℝ {x : E | x + a ∈ K} :=
+    hc.affine_preimage (AffineMap.id ℝ E + AffineMap.const ℝ E a)
+  have hsT (r : ℝ) : @closure (WeakBilin B) _ ({x : E | x + a ∈ K} ∩ @closedBall E _ 0 r) ⊆
+      {x : E | x + a ∈ K} := fun x hx ↦ by
+    refine hs (r + ‖a‖) (map_mem_closure (X := WeakBilin B) (Y := WeakBilin B)
+      (f := fun y : E ↦ y + a) (htrans a) hx
+      fun y hy ↦ ⟨hy.1, mem_closedBall_zero_iff.mpr ?_⟩)
+    exact (norm_add_le _ _).trans (add_le_add (mem_closedBall_zero_iff.mp hy.2) le_rfl)
+  have hT : @IsClosed (WeakBilin B) _ {x : E | x + a ∈ K} :=
+    (congrArg (@IsClosed (WeakBilin B) _) (preimage_homogenization B h0 hcT hsT)).mp
+      (IsClosed.preimage (X := WeakBilin B) (Y := WeakBilin (prodPairing B)) hι
+        (isClosed_homogenization B hrep h0 hcT hev hsT))
+  have he : K = (fun x : E ↦ x + -a) ⁻¹' {x : E | x + a ∈ K} := by
+    ext x
+    simp
+  rw [he]
+  exact IsClosed.preimage (X := WeakBilin B) (Y := WeakBilin B) (htrans (-a)) hT
 
 end WeakBilin

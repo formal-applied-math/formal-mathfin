@@ -5,29 +5,23 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Models.StochVol.Heston.CommonAffineTransform
-public import MathFinLib.Probability.Brownian.SDE.FeynmanKacFamily
+public import MathFinLib.Models.StochVol.Heston.CommonDiscountedValue
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 
 /-! # Feynman–Kac for the Heston state
 
-The Heston state `(t, X_t, V_t)` (clock, log-price, variance, `CommonHestonIto.hestonItoProc`) is
-an `ItoProc` on `Fin 3` driven by the independent pair `(B, Z)`, with coefficients that are the
-feedback of the state: drift `(1, r − q − V/2, κ(θ − V))` and diffusion matrix rows
-`(0, 0)`, `(ρ√V, √(1−ρ²)√V)`, `(ξ√V, 0)`. The verification theorem `feynman_kac_family` therefore
-gives the Feynman–Kac representation for a `C²` function `u(t, x, v)`, bounded for
-`t ∈ [0, T]` and `v ≥ 0`, with
+For a `C²` function `u(t, x, v)`, bounded for `t ∈ [0, T]` and `v ≥ 0`, with
 
 `∂ₜu + (r − q − v/2) ∂ₓu + κ(θ − v) ∂ᵥu + ½ v ∂ₓₓu + ρ ξ v ∂ₓᵥu + ½ ξ² v ∂ᵥᵥu − r u = 0`
 
-on `t ∈ [0, T]`, `v ≥ 0` (the Heston generator, the correlation entering through the mixing
-matrix of the family): `𝔼[e^{−rT} u(T, X_T, V_T)] = u(0, x₀, v₀)`
-(`IsHestonState.feynman_kac`).
+on `t ∈ [0, T]`, `v ≥ 0`, the Heston state satisfies
+`𝔼[e^{−rT} u(T, X_T, V_T)] = u(0, x₀, v₀)`. This is the case of a `C²` function on all of `ℝ³` of
+`IsHestonState.integral_discounted_eq`, which asks less of `u`.
 
-The diffusion coefficient `√v` is not Lipschitz at `v = 0`, which the verification theorem does
-not need: it asks the state to be an `ItoProc`, which `IsHestonState` provides (existence is
-`exists_isHestonState`, pathwise uniqueness `heston_unique_common`), and the equation only on the
-region `v ≥ 0` the variance does not leave. No bound on the derivatives of `u` is assumed.
+The diffusion coefficient `√v` is not Lipschitz at `v = 0`, which the argument does not need: the
+state is an Itô process (existence is `exists_isHestonState`, pathwise uniqueness
+`heston_unique_common`), and the equation is asked only on the region `v ≥ 0` the variance does
+not leave. No bound on the derivatives of `u` is assumed.
 
 ## Main results
 
@@ -60,7 +54,6 @@ namespace CommonAffineTransform
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
-  MathFinLib.Heston.CommonHestonIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -84,36 +77,61 @@ theorem IsHestonState.feynman_kac {hP : IsBrownianFamily ![B, Z] ℱ μ} {T : �
         + 1 / 2 * (z 2 * pd2 u 1 1 z + 2 * p.rho * p.xi * z 2 * pd2 u 1 2 z
           + p.xi ^ 2 * z 2 * pd2 u 2 2 z) - p.r * u z = 0) :
     ∫ ω, Real.exp (-p.r * T) * u ![(T : ℝ), X T ω, V T ω] ∂μ = u ![0, x₀, v₀] := by
-  obtain ⟨Hv, Hx, hHv, hHx, heqV, heqX⟩ := hS.kernels
-  have hY := hestonItoProc hP hBc hZc p hρ hS.predX hS.predV hS.contX hS.contV hHv hHx heqV heqX
-  have h := feynman_kac_family hP (fun j ω ↦ by fin_cases j; exacts [hBc ω, hZc ω]) hY
-    (0 : Fin 3) (fun _ _ ↦ rfl) rfl
-    ![fun _ ↦ 1, fun z ↦ (p.r - p.q) - (1 / 2 : ℝ) * z 2, fun z ↦ p.kappa * (p.theta - z 2)]
-    (fun i j z ↦ ![![fun _ ↦ (0 : ℝ), fun _ ↦ 0],
-      ![fun z ↦ p.rho * Real.sqrt (z 2), fun z ↦ orthogonalWeight p.rho * Real.sqrt (z 2)],
-      ![fun z ↦ p.xi * Real.sqrt (z 2), fun _ ↦ 0]] i j z)
-    (fun i s ω ↦ by fin_cases i <;> rfl) (fun i m s ω ↦ by fin_cases i <;> fin_cases m <;> rfl)
-    (fun _ ↦ rfl) (fun m z ↦ by fin_cases m <;> rfl) {z | 0 ≤ z 0 ∧ z 0 ≤ T ∧ 0 ≤ z 2}
-    (by
-      filter_upwards [hS.nonneg] with ω h s hs
-      exact ⟨s.2, by exact_mod_cast hs, h s hs⟩)
-    (r := p.r) hu (fun z hz ↦ hbu z hz.1 hz.2.1 hz.2.2)
-    (fun z hz ↦ by
-      have hsq : Real.sqrt (z 2) ^ 2 = z 2 := Real.sq_sqrt hz.2.2
-      have hos := sq_add_orthogonalWeight_sq hρ
-      have hsym : pd2 u 1 2 z = pd2 u 2 1 z := by
-        have := ContDiffAt.isSymmSndFDerivAt (hu.contDiffAt (x := z))
-          (by rw [minSmoothness_of_isRCLikeNormedField])
-        exact this _ _
-      have := hpde z hz.1 hz.2.1 hz.2.2
-      simp [Fin.sum_univ_three, Fin.sum_univ_two]
-      rw [← hsym]
-      linear_combination this + (1 / 2 * pd2 u 1 1 z * Real.sqrt (z 2) ^ 2) * hos
-        + (1 / 2 * pd2 u 1 1 z + p.rho * p.xi * pd2 u 1 2 z
-          + 1 / 2 * p.xi ^ 2 * pd2 u 2 2 z) * hsq)
-  have hst : ∀ ω, (fun i ↦ hestonY X V i T ω) = ![(T : ℝ), X T ω, V T ω] := fun ω ↦ by
-    funext i; fin_cases i <;> rfl
-  simpa [hst, hestonY0] using h
+  -- the function of time and of the pair (log-price, variance)
+  let L (z : ℝ × (Fin 2 → ℝ)) : Fin 3 → ℝ := ![z.1, z.2 0, z.2 1]
+  have hL : Continuous L := by
+    refine continuous_pi fun i ↦ ?_
+    fin_cases i
+    exacts [continuous_fst, (continuous_apply 0).comp continuous_snd,
+      (continuous_apply 1).comp continuous_snd]
+  have hline (c : ℝ) (z w : ℝ × (Fin 2 → ℝ)) : L (z + c • w) = L z + c • L w := by
+    funext i
+    fin_cases i <;> simp [L]
+  have ht : L (1, 0) = Pi.single 0 1 := by
+    funext i
+    fin_cases i <;> simp [L]
+  have hx (i : Fin 2) : L (0, Pi.single i 1) = Pi.single i.succ 1 := by
+    funext j
+    fin_cases i <;> fin_cases j <;> simp [L]
+  have hcomp {f : (Fin 3 → ℝ) → ℝ} {f' : (Fin 3 → ℝ) →L[ℝ] ℝ} {z w : ℝ × (Fin 2 → ℝ)}
+      (hf : HasFDerivAt f f' (L z)) : HasLineDerivAt ℝ (fun z ↦ f (L z)) (f' (L w)) z w := by
+    have h := hf.hasLineDerivAt (L w)
+    unfold HasLineDerivAt at h ⊢
+    simpa only [hline] using h
+  have hdu : Differentiable ℝ u := hu.differentiable two_ne_zero
+  have hdu' : ContDiff ℝ 1 (fderiv ℝ u) := hu.fderiv_right one_add_one_eq_two.le
+  have hut (z : ℝ × (Fin 2 → ℝ)) :
+      HasLineDerivAt ℝ (fun z ↦ u (L z)) (pd u 0 (L z)) z (1, 0) := by
+    have h := hcomp (w := (1, 0)) (hdu (L z)).hasFDerivAt
+    rwa [ht] at h
+  have hux (i : Fin 2) (z : ℝ × (Fin 2 → ℝ)) :
+      HasLineDerivAt ℝ (fun z ↦ u (L z)) (pd u i.succ (L z)) z (0, Pi.single i 1) := by
+    have h := hcomp (w := (0, Pi.single i 1)) (hdu (L z)).hasFDerivAt
+    rwa [hx] at h
+  have huxx (i k : Fin 2) (z : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ (fun z ↦ pd u i.succ (L z))
+      (pd2 u k.succ i.succ (L z)) z (0, Pi.single k 1) := by
+    have h := hcomp (w := (0, Pi.single k 1))
+      ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i.succ (1 : ℝ))).hasFDerivAt.comp (L z)
+        ((hdu'.differentiable one_ne_zero) (L z)).hasFDerivAt)
+    rwa [hx] at h
+  have hc1 (j : Fin 3) : Continuous fun z ↦ pd u j (L z) :=
+    ((hdu'.continuous.clm_apply continuous_const).comp hL :)
+  have hc2 (j k : Fin 3) : Continuous fun z ↦ pd2 u j k (L z) :=
+    ((((hdu'.continuous_fderiv one_ne_zero).clm_apply continuous_const).clm_apply
+      continuous_const).comp hL :)
+  have h := hS.integral_discounted_eq hBc hZc (u := fun z ↦ u (L z))
+    (u_t := fun z ↦ pd u 0 (L z)) (u_x := fun i z ↦ pd u i.succ (L z))
+    (u_xx := fun i k z ↦ pd2 u k.succ i.succ (L z)) (fun z _ ↦ hut z) (fun i z _ ↦ hux i z)
+    (fun i k z _ ↦ huxx i k z) (hu.continuous.comp hL).continuousOn (hc1 0).continuousOn
+    (fun i ↦ (hc1 _).continuousOn) (fun i k ↦ (hc2 _ _).continuousOn) (C := Cu)
+    (fun t x v htT hv ↦ hbu _ t.2 (NNReal.coe_le_coe.mpr htT.le) hv) (fun t x v htT hv ↦ by
+      have hz := hpde (L ((t : ℝ), ![x, v])) t.2 (NNReal.coe_le_coe.mpr htT.le) hv
+      have hsym : pd2 u 2 1 (L ((t : ℝ), ![x, v])) = pd2 u 1 2 (L ((t : ℝ), ![x, v])) :=
+        (hu.contDiffAt.isSymmSndFDerivAt (by rw [minSmoothness_of_isRCLikeNormedField])) _ _
+      simp only [Fin.succ_zero_eq_one, Fin.succ_one_eq_two, hsym]
+      simp only [L, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val] at hz ⊢
+      linear_combination hz)
+  exact h
 
 end CommonAffineTransform
 end MathFinLib.Heston

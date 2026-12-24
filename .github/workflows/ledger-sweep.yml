@@ -21,9 +21,9 @@ name: ledger sweep
 #
 # Triggering: pin-file PRs (a bump is exactly when the whole corpus restales)
 # plus manual dispatch. It is deliberately NOT on every PR — an ordinary proof
-# change restales a handful of entries, which the local daemon path handles in
-# minutes. When that path is unavailable (the one local Lean slot is taken), a
-# manual dispatch with `scope: stale` re-verifies just those entries here;
+# change restales a handful of entries, which build.yml verifies in the pull
+# request's own run (up to 60). For more than that, or on a branch without a
+# pull request, dispatch it with `scope: stale` to re-verify just those entries;
 # `scope: all` (the default, and what pin-file PRs get) re-verifies everything.
 #
 # Loop safety: the merge job pushes a commit to the PR branch, which re-triggers

@@ -45,12 +45,15 @@ barrier `B = H` and with a dividend yield `q`; the printed ratio with dividend y
 `ptDownOutCall_eq_image`. Lean proves that the image form equals `ptDownOutCall`, the transcribed
 Haug (2007) / Reiner–Rubinstein form ([Haug2007], ch. 4; [ReinerRubinstein1991]; see also [Hull]
 for the barrier formulas in `q` and in/out form) for a strike above the barrier. That
-`ptDownOutCall` is that formula is a matter of transcription, not proved in Lean.
+`ptDownOutCall` is the formula printed there is a matter of transcription, not proved in Lean. That
+it is the price of the continuously monitored contract is a theorem (`value_continuousDownOutCall`,
+`price_continuousDownOutCall_of_isPricingMeasure`).
 
 ## Main definitions
 
 * `bgkDownBarrier`, `bgkUpBarrier`: the shifted barriers `H e^{∓βσ√(T/m)}`; the up-barrier shift
-  `bgkUpBarrier` is defined without a price (no up-and-out closed form in this library).
+  `bgkUpBarrier` is defined without a price. The up-and-out call of the library is `ptCA (-1)` with
+  `t₁ = T` (`value_partialBarrierCall`).
 * `bgkDownOutCall`: `ptDownOutCall` at the shifted down barrier, the BGK approximation to the
   discretely monitored down-and-out call. It reads as a price only for `σ > 0`, `0 < T`,
   `1 ≤ m`, `0 < S, K, H`, a shifted barrier at most `K` and spot above it.
@@ -83,7 +86,10 @@ proved here. Howison and Steinberg themselves note that the accuracy of BGK's st
 written, is limited ([HowisonSteinberg2005], §1). Nothing here is a model of discrete monitoring:
 the discretely monitored value never appears, except as the hypothesised benchmark in
 `abs_knockIn_sub_bgkKnockIn_le`. The continuous benchmark is priced by reflection in
-`ContinuousBarrierPrice.lean`, with `0 < H < S`, `H ≤ K`, and positive volatility and maturity.
+`ContinuousBarrierPrice.lean`, with `0 < H ≤ S`, `H ≤ K`, positive volatility and maturity, and a
+driver all of whose paths are continuous: `ptDownOutCall S K H r r σ T` is the price of
+`Contracts.ContinuousDownOutCall` in the Black–Scholes market under every pricing measure up to a
+horizon at or after `T` (`price_continuousDownOutCall_of_isPricingMeasure`).
 The shift used here specializes that result to zero dividends.
 The library's discretely monitored objects
 (`Contracts.upAndIn` and `Contracts.upAndInPayoff` in `Contracts/Instruments/Options.lean`,

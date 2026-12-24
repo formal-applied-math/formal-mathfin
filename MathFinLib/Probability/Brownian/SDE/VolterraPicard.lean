@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Granville Gu
 -/
 module
 
@@ -21,6 +21,10 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 ## Main results
 
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
+* `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
+  other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
+* `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. If `u(t) ≤ A + C ∫₀ᵗ u` on
+  `[0, T]` and `u` is integrable and bounded above there, then `u(t) ≤ A e^{C t}`.
 * `MathFinLib.Volterra.volterra_iterate_le`: the band energy of the `n`-th iterate difference is at
   most `(K s)ⁿ / n!` times the squared norm of the starting difference.
 * `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a self-map of a complete normed group
@@ -32,8 +36,8 @@ that argument from the particular map, so that the Lipschitz SDE and its reflect
 
 ## Tags
 
-Picard iteration, Volterra inequality, Banach fixed point, stochastic differential equation,
-MSC 60H10
+Picard iteration, Volterra inequality, Gronwall's inequality, Banach fixed point, stochastic
+differential equation, MSC 60H10
 -/
 
 @[expose] public section
@@ -60,6 +64,67 @@ theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
   rw [timeMeasure_Ioc_eq_interval (g := fun u : ℝ≥0 ↦ (u : ℝ) ^ n), hcongr, integral_pow]
   simp
 
+/-- **Iterated integration gains a factorial.** If `u₀ ≤ M` and `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ(s) ds` on
+`[0, T]`, then `uₙ(t) ≤ M (K t)ⁿ / n!` there. -/
+theorem iterate_integral_le {u : ℕ → ℝ≥0 → ℝ} {T : ℝ≥0} {K M : ℝ} (hK : 0 ≤ K)
+    (hint : ∀ n, ∀ t ≤ T, IntegrableOn (u n) (Set.Ioc 0 t) timeMeasure)
+    (h0 : ∀ t ≤ T, u 0 t ≤ M)
+    (h : ∀ n, ∀ t ≤ T, u (n + 1) t ≤ K * ∫ s in Set.Ioc 0 t, u n s ∂timeMeasure) (n : ℕ) :
+    ∀ t ≤ T, u n t ≤ M * ((K * t) ^ n / n.factorial) := by
+  induction n with
+  | zero => simpa using h0
+  | succ n ih =>
+    intro t ht
+    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
+    have hmono : ∫ s in Set.Ioc (0 : ℝ≥0) t, u n s ∂timeMeasure
+        ≤ ∫ s in Set.Ioc (0 : ℝ≥0) t, (M * K ^ n / n.factorial) * (s : ℝ) ^ n ∂timeMeasure := by
+      refine setIntegral_mono_on (hint n t ht) ?_ measurableSet_Ioc fun s hs ↦ ?_
+      · exact ((continuous_const.mul (NNReal.continuous_coe.pow n)).integrableOn_Icc).mono_set
+          Set.Ioc_subset_Icc_self
+      · calc _ ≤ M * ((K * s) ^ n / n.factorial) := ih s (hs.2.trans ht)
+          _ = _ := by rw [mul_pow]; ring
+    rw [integral_const_mul, setIntegral_pow_Ioc_timeMeasure] at hmono
+    refine ((h n t ht).trans (mul_le_mul_of_nonneg_left hmono hK)).trans_eq ?_
+    rw [Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+
+/-- **Gronwall's inequality** for integrals over `(0, t]`. The function `A e^{C t}` solves the
+equality, so the difference `v = u - A e^{C t}` satisfies `v(t) ≤ C ∫₀ᵗ v`, and iterating this gives
+`v ≤ 0`. -/
+theorem gronwall_timeMeasure {u : ℝ≥0 → ℝ} {A C M : ℝ} {T : ℝ≥0} (hA : 0 ≤ A) (hC : 0 ≤ C)
+    (hu_int : IntegrableOn u (Set.Ioc 0 T) timeMeasure)
+    (huM : ∀ t ≤ T, u t ≤ M)
+    (h : ∀ t ≤ T, u t ≤ A + C * ∫ s in Set.Ioc 0 t, u s ∂timeMeasure) :
+    ∀ t ≤ T, u t ≤ A * Real.exp (C * t) := by
+  have hc (t : ℝ≥0) : IntegrableOn (fun s : ℝ≥0 ↦ A * Real.exp (C * s)) (Set.Ioc 0 t) timeMeasure :=
+    Continuous.integrableOn_Ioc (by fun_prop)
+  have hexp (t : ℝ≥0) : C * ∫ s in Set.Ioc 0 t, A * Real.exp (C * s) ∂timeMeasure
+      = A * Real.exp (C * t) - A := by
+    have hcongr : ∫ x in (0 : ℝ)..t, A * Real.exp (C * (Real.toNNReal x : ℝ))
+        = ∫ x in (0 : ℝ)..t, A * Real.exp (C * x) :=
+      intervalIntegral.integral_congr fun x hx ↦ by
+        rw [Set.uIcc_of_le t.coe_nonneg] at hx
+        simp only [Real.coe_toNNReal _ hx.1]
+    rw [timeMeasure_Ioc_eq_interval (g := fun s : ℝ≥0 ↦ A * Real.exp (C * s)), hcongr,
+      ← intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun x ↦ A * Real.exp (C * x))
+        (fun x _ ↦ ((hasDerivAt_const_mul C).exp.const_mul A).congr_deriv (by ring))
+        (Continuous.intervalIntegrable (by fun_prop) _ _), mul_zero, Real.exp_zero, mul_one]
+  have hu (t : ℝ≥0) (ht : t ≤ T) : IntegrableOn u (Set.Ioc 0 t) timeMeasure :=
+    hu_int.mono_set (Set.Ioc_subset_Ioc_right ht)
+  intro t ht
+  have hv := iterate_integral_le (u := fun _ s ↦ u s - A * Real.exp (C * s)) (T := T) (M := M) hC
+    (fun _ t ht ↦ (hu t ht).sub (hc t))
+    (fun t ht ↦ (sub_le_self _ (mul_nonneg hA (Real.exp_pos _).le)).trans (huM t ht))
+    fun _ t ht ↦ by
+      rw [integral_sub (hu t ht) (hc t), mul_sub, hexp]
+      linarith [h t ht]
+  have hlim : Tendsto (fun n : ℕ ↦ M * ((C * t) ^ n / n.factorial)) atTop (𝓝 0) := by
+    simpa using (FloorSemiring.tendsto_pow_div_factorial_atTop (C * (t : ℝ))).const_mul M
+  exact sub_nonpos.1 (ge_of_tendsto' hlim fun n ↦ hv n t ht)
+
 section Picard
 
 variable {E : Type*} [NormedAddCommGroup E] (Φ : E → E) (band : ℝ≥0 → E → ℝ) (T : ℝ≥0) (K : ℝ)
@@ -76,28 +141,12 @@ theorem volterra_iterate_le (hK : 0 ≤ K)
     (x y : E) (n : ℕ) :
     ∀ s : ℝ≥0, s ≤ T →
       band s (Φ^[n] x - Φ^[n] y) ≤ (K * (s : ℝ)) ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2 := by
-  induction n with
-  | zero =>
-    intro s hsT
-    simpa using hband_le s (x - y) hsT
-  | succ n ih =>
-    intro s hsT
-    rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
-    refine (hΦ _ _ s hsT).trans ?_
-    have hf : (n.factorial : ℝ) ≠ 0 := by positivity
-    have hmono : ∫ u in Set.Ioc (0 : ℝ≥0) s, band u (Φ^[n] x - Φ^[n] y) ∂timeMeasure
-        ≤ ∫ u in Set.Ioc (0 : ℝ≥0) s,
-            (K ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2) * (u : ℝ) ^ n ∂timeMeasure := by
-      refine setIntegral_mono_on (hint _ s) ?_ measurableSet_Ioc fun u hu ↦ ?_
-      · exact ((continuous_const.mul (NNReal.continuous_coe.pow n)).integrableOn_Icc).mono_set
-          Set.Ioc_subset_Icc_self
-      · calc _ ≤ (K * (u : ℝ)) ^ n / (n.factorial : ℝ) * ‖x - y‖ ^ 2 := ih u (hu.2.trans hsT)
-          _ = _ := by rw [mul_pow]; ring
-    rw [integral_const_mul, setIntegral_pow_Ioc_timeMeasure] at hmono
-    refine (mul_le_mul_of_nonneg_left hmono hK).trans_eq ?_
-    rw [Nat.factorial_succ]
-    push_cast
-    first | (field_simp; done) | (field_simp; ring)
+  intro s hsT
+  rw [mul_comm]
+  refine iterate_integral_le (T := T) (u := fun n s ↦ band s (Φ^[n] x - Φ^[n] y)) hK
+    (fun n t _ ↦ hint _ t) (fun t ht ↦ hband_le t _ ht) (fun n t ht ↦ ?_) n s hsT
+  rw [Function.iterate_succ_apply', Function.iterate_succ_apply']
+  exact hΦ _ _ t ht
 
 /-- **A Volterra map has a unique fixed point.** Under the hypotheses of `volterra_iterate_le`, with
 `‖z‖² ≤ band T z` and a complete space, `Φ` has exactly one fixed point: some iterate is a

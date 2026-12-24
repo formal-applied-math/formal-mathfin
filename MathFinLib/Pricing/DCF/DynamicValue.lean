@@ -71,7 +71,9 @@ This identifies the conditional valuation under `Q`. The market pricing interpre
 requires `M.IsPricingMeasure u Q` and observable, integrable deflated payments. One
 sufficient observability condition is that every observation in `a i` dates from at
 most `i` and every observation in `b` dates from at most `u`, as for
-`Market.CashflowValueInputs.payFlows`. -/
+`Market.CashflowValueInputs.payFlows`. `dynamicValue_payFlows_withContinuation`
+(`Pricing/DCF/ScheduleValue.lean`) has these conditions as hypotheses and produces the
+valuation inputs. -/
 theorem exDividendPriceAt_payFlows_withContinuation {P Q : Measure Ω} {F : Filtration ℕ m}
     {T : ℕ} (htu : t < u) (hu : u ≤ T)
     (hQ : IsEMM F P (discountedGains r CF V) T Q)
