@@ -9792,4 +9792,16 @@
   "latexEnv": "theorem",
   "label": "thm:gbm-sde-solution",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/BlackScholesSDE.lean"},
+ {"uses": ["thm:compound-poisson-mgf"],
+  "title": "The noncentral chi-squared law",
+  "text":
+  "For $\\delta > 0$ degrees of freedom and noncentrality $\\lambda \\ge 0$, let\n  $\\chi'^2_\\delta(\\lambda)$ be the $\\mathrm{Poisson}(\\lambda/2)$ mixture over $n$ of the gamma laws\n  of shape $\\delta/2 + n$ and rate $1/2$ (`noncentralChiSquaredMeasure`). Its Laplace transform at\n  $s > -1/2$ is $(1 + 2s)^{-\\delta/2} e^{-\\lambda s/(1 + 2s)}$. A sum of squares of $k \\ge 1$\n  independent $N(m_i, 1)$ variables has the law $\\chi'^2_k(\\sum_i m_i^2)$\n  (`hasLaw_sum_sq_noncentralChiSquaredMeasure`).",
+  "name": "MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure",
+  "module": "MathFinLib.Probability.Laws.NoncentralChiSquared",
+  "line": 123,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "def:noncentral-chi-squared",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/NoncentralChiSquared.lean"}]

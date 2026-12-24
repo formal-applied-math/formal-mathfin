@@ -966,14 +966,6 @@ area = "probability/analysis"
 ground = "Mathlib: semicontinuity, convex analysis in finite dimensions"
 
 [[node]]
-label = "def:noncentral-chi-squared"
-title = "The noncentral chi-squared law"
-statement = "For δ > 0 degrees of freedom and noncentrality λ ≥ 0, the Poisson(λ/2) mixture of the gamma laws of shape δ/2 + n and rate 1/2: its Laplace transform is (1 + 2s)^(−δ/2) exp(−λs/(1 + 2s)), and for integer δ it is the law of a sum of squares of independent unit normals whose squared means add to λ."
-uses = []
-area = "probability/laws"
-ground = "Mathlib: the gamma and Poisson laws"
-
-[[node]]
 label = "thm:marchenko-pastur-limit"
 title = "The Marchenko-Pastur theorem"
 statement = "Let X be p × n with independent, identically distributed entries of mean 0 and variance σ², and let p/n → c > 0. Almost surely the empirical distribution of the eigenvalues of XXᵀ/n converges weakly to the Marchenko-Pastur law of parameters σ and c."
