@@ -10,8 +10,13 @@ You have file tools on this checkout and one `shell` tool, for example
   python3 -B -m tools.verify.find --index CONTEXT/decl-index.json discounted bond
 The shell runs in a sealed container over the same checkout, at the same paths, with the library already compiled
 and no network. Mathlib and BrownianMotion sources are in CONTEXT. Put experiments in scratch/, which is not part of
-the change. The machine has one Lean slot, shared with other work: build one module at a time, and expect to wait
-for it. A Lean command stops after 15 minutes, and what lake finished stays. Git is there to read, not to commit.
+the change. The machine is yours, with four cores: put checks that do not depend on each other into one call and run
+them side by side, at most three Lean processes at once. A Lean command stops after 15 minutes, and what lake finished
+stays. Git is there to read, not to commit.
+
+Time counts. An ordinary issue should be finished in half an hour and a hard one in an hour. Write a whole module, then
+repair all of its errors together. Build the module you changed, and the whole library only once at the end. While a
+long build runs, write the corpus entry, the docs and the application.
 
 Work in this order.
 1. Say in one sentence, in words, what the issue asks. Write the Lean statement before any proof. Test it on a
