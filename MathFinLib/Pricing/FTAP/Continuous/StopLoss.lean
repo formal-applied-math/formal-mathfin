@@ -115,7 +115,7 @@ variable [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I] [Den
 namespace IsStableProcessSpace
 
 lemma no_low_tail (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G) (hz : ∀ n, Z n ∈ G) {c : ℝ}
     (hlo : ∀ n, ∀ᵐ ω ∂P, ∀ t, c ≤ Z n t ω) (hc : CauchyUniformInProbability P Z)
     (he : ∀ᵐ ω ∂P, ∃ y, Tendsto (fun n ↦ Z n ⊤ ω) atTop (𝓝 y) ∧ b ≤ y)
@@ -207,7 +207,7 @@ lemma stopLoss (hg : IsStableProcessSpace 𝓕 G) (hx : X ∈ G) {a : ℝ} (ha :
 /-- The terminal lower bound of a covered claim controls the loss bound
 needed for its elementary approximations. -/
 theorem candidate_of_covered (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hna : NoCoveredEvent 𝓕 P G) {f : Ω → ℝ} (hf : Measurable f)
     (hl : ∀ᵐ ω ∂P, b ≤ f ω) (h : Covered 𝓕 P G f) {a : ℝ} (ha : 0 < a)
     (hab : -a < b - 1) {r : ℝ} (hr : 0 < r) :

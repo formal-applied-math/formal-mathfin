@@ -5,155 +5,78 @@ Authors: Raphael Coelho
 -/
 module
 
--- `import Mathlib` comes transitively through `ItoLemma`; this file's surface
--- needs only the `Real.exp` chain rule + `Finset` sum lemmas it already pulls.
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma
+public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 
-/-! # Itô's lemma for `f(t, x)` — time-dependent (2D), items 4 & 5
+/-!
+# The drift coefficient of Itô's formula, and geometric Brownian motion
 
-The classical Itô formula for a `C^{1,2}` function `f(t, x)` of time and a
-diffusion `X_t` with `dX_t = μ_X dt + σ_X dB_t`:
+For a function `f(t, x)` and a process with `dX_t = μ_X dt + σ_X dB_t`, Itô's formula is
 
-  `df(t, X_t) = [∂_t f + μ_X · ∂_x f + ½ σ_X² · ∂_xx f] dt + σ_X · ∂_x f dB_t`.
+  `df(t, X_t) = (f_t + μ_X f_x + ½ σ_X² f_xx) dt + σ_X f_x dB_t`.
 
-This file gives:
+`itoDrift2D` is the coefficient of `dt`. This file computes it in the two cases that Black–Scholes
+rests on. For `S(t, x) = S₀ exp((μ − ½σ²) t + σ x)` along Brownian motion it is `μ S`, so the
+geometric Brownian motion `S(t, B_t)` has the coefficients of `dS = μ S dt + σ S dB`. For the
+logarithm of a process with these coefficients it is `μ − ½σ²`. In both cases the derivatives enter
+as `HasDerivAt` hypotheses, so they are the derivatives of the function and not free parameters.
 
-* **Item 4** — the *pathwise discrete* 2D Itô formula
-  (`discrete_ito_formula_2d`): an exact-by-construction telescoping
-  identity for `f(t_N, X_N) − f(t_0, X_0)`, with a 2D Taylor remainder
-  (`discreteTaylorRemainder2D`) absorbing the higher-order time/mixed
-  terms. Mirrors the 1D `discrete_ito_formula` (`DiscreteIto.lean`), now
-  carrying the `∂_t f · Δt` term. The 2D drift coefficient `itoDrift2D`.
-
-* **Item 5** — **geometric Brownian motion solves the GBM SDE**
-  (`gbm_solves_sde`, `gbm_diffusion`). For the exp value function
-  `S(t, x) = S₀ · exp((μ − ½σ²) t + σ x)`, the *genuine partial
-  derivatives* (`hasDerivAt_gbmValue_time`, `_space`, `_space_space`,
-  proved from `Real.exp` chain rule) plug into `itoDrift2D` with the
-  Brownian generator `(μ_X, σ_X) = (0, 1)` to give Itô drift `μ · S` and
-  diffusion `σ · S` — i.e., `S_t = S(t, B_t)` satisfies
-  `dS_t = μ S_t dt + σ S_t dB_t`. The famous `−½σ²` in the exponent is
-  exactly the Itô correction that makes the drift `μ` (not `μ + ½σ²`).
-
-The continuous-time L² statement (dropping the remainder in the partition
-limit via the third-moment bound) is deferred; the discrete identity +
-the GBM partials are the algebraic and analytic content that the limit
-argument consumes.
+These are statements on coefficients. Itô's formula as an identity of processes is in
+`Probability/Brownian/Ito/ItoFormulaAdaptedTD.lean`.
 
 ## Main definitions
 
-* `discreteTaylorRemainder2D`: the deviation of `f(t_{k+1}, X_{k+1}) − f(t_k, X_k)` from its
-  first-order-in-time, second-order-in-space Taylor expansion around `(t_k, X_k)`.
-* `itoDrift2D`: the 2D Itô drift coefficient `f_t + μ_X f_x + ½ σ_X² f_xx`.
-* `gbmValue`: the exponential value function `S(t, x) = S₀ exp((μ − ½σ²) t + σ x)`.
+* `itoDrift2D`: the drift coefficient `f_t + μ_X f_x + ½ σ_X² f_xx`.
+* `gbmValue`: the function `S(t, x) = S₀ exp((μ − ½σ²) t + σ x)`.
 
 ## Main results
 
-* `discrete_ito_formula_2d`: along a time grid and a space path, `f(t_N, X_N) − f(t_0, X_0)` is
-  `∑ f_t Δt + ∑ f_x ΔX + ½ ∑ f_xx (ΔX)² + ∑ R_k`, with `R_k` the 2D discrete Taylor remainder.
-* `itoDrift2D_no_time`: with `f_t = 0`, `itoDrift2D` is the 1D `itoDrift`.
+* `itoDrift2D_log`: the drift of the logarithm at a process with drift `μ S` and volatility `σ S` is
+  `μ − σ² / 2`.
 * `hasDerivAt_gbmValue_space`, `hasDerivAt_gbmValue_time`, `hasDerivAt_gbmValue_space_space`: the
   partials of `gbmValue` are `σ S`, `(μ − ½σ²) S` and `σ² S`.
-* `gbm_solves_sde`: with `HasDerivAt` partials of `gbmValue` and generator `(μ_X, σ_X) = (0, 1)`,
-  the 2D Itô drift is `μ S` and the diffusion coefficient is `σ S`. This is coefficient matching,
-  not a pathwise SDE solution.
+* `gbm_solves_sde`: along Brownian motion `gbmValue` has the drift `μ S` and the diffusion
+  coefficient `σ S`.
 
 ## Tags
 
 Itô lemma, time-dependent function, geometric Brownian motion, SDE for stock price, Itô correction,
-discrete Itô formula, MSC 60H05, MSC 60H10, JEL G13
+log-price, MSC 60H05, MSC 60H10, JEL G13
 -/
 
 @[expose] public section
 
 namespace MathFinLib
 
-
-/-! ## Item 4 — the discrete 2D Itô formula -/
-
-/-- **2D discrete Taylor remainder** over a step from `(tk, Xk)` to
-`(tk1, Xk1)`: the deviation of `f(tk1, Xk1) − f(tk, Xk)` from its
-first-order-in-time, second-order-in-space Taylor expansion around
-`(tk, Xk)`. *Defined* so the 2D discrete Itô formula is a definitional
-identity:
-
-  `R := f(tk1, Xk1) − f(tk, Xk) − f_t·Δt − f_x·ΔX − ½ f_xx·ΔX²`.
-
-The substantive content is the *bound* on `R` under `f ∈ C^{1,2}` plus
-the Brownian third-moment estimate (`|ΔX|³` and `Δt·|ΔX|` are both
-`o(Δt)` in sum), which governs the continuous limit and is deferred. -/
-noncomputable def discreteTaylorRemainder2D
-    (f f_t f_x f_xx : ℝ → ℝ → ℝ) (tk tk1 Xk Xk1 : ℝ) : ℝ :=
-  f tk1 Xk1 - f tk Xk
-    - f_t tk Xk * (tk1 - tk)
-    - f_x tk Xk * (Xk1 - Xk)
-    - (1 / 2) * (f_xx tk Xk * (Xk1 - Xk) ^ 2)
-
-/-- **Discrete 2D Itô formula** (time + space). For any time grid `t : ℕ → ℝ`,
-space path `X : ℕ → ℝ`, and formal partials `f_t, f_x, f_xx`,
-
-  `f(t_N, X_N) − f(t_0, X_0)
-     = ∑ f_t(t_k,X_k)·Δt_k
-       + ∑ f_x(t_k,X_k)·ΔX_k
-       + ½ ∑ f_xx(t_k,X_k)·(ΔX_k)²
-       + ∑ R_k`,
-
-where `R_k = discreteTaylorRemainder2D …`. Proof: telescoping
-`f(t_N,X_N) − f(t_0,X_0) = ∑ (f(t_{k+1},X_{k+1}) − f(t_k,X_k))` via
-`Finset.sum_range_sub`, then substituting the definition of `R_k` into
-each summand. No probabilistic content; the time-drift term `∑ f_t·Δt`
-joins the 1D Itô structure purely algebraically. -/
-theorem discrete_ito_formula_2d
-    (N : ℕ) (t X : ℕ → ℝ) (f f_t f_x f_xx : ℝ → ℝ → ℝ) :
-    f (t N) (X N) - f (t 0) (X 0) =
-      (∑ k ∈ Finset.range N, f_t (t k) (X k) * (t (k + 1) - t k)) +
-      (∑ k ∈ Finset.range N, f_x (t k) (X k) * (X (k + 1) - X k)) +
-      (1 / 2) *
-        (∑ k ∈ Finset.range N, f_xx (t k) (X k) * (X (k + 1) - X k) ^ 2) +
-      ∑ k ∈ Finset.range N,
-        discreteTaylorRemainder2D f f_t f_x f_xx (t k) (t (k + 1)) (X k) (X (k + 1)) := by
-  -- Telescoping.
-  have h_tele : f (t N) (X N) - f (t 0) (X 0) =
-      ∑ k ∈ Finset.range N, (f (t (k + 1)) (X (k + 1)) - f (t k) (X k)) :=
-    (Finset.sum_range_sub (fun n ↦ f (t n) (X n)) N).symm
-  rw [h_tele]
-  -- Per-summand 2D Taylor decomposition (definitional).
-  have h_summand : ∀ k,
-      f (t (k + 1)) (X (k + 1)) - f (t k) (X k) =
-        f_t (t k) (X k) * (t (k + 1) - t k) +
-        f_x (t k) (X k) * (X (k + 1) - X k) +
-        (1 / 2) * (f_xx (t k) (X k) * (X (k + 1) - X k) ^ 2) +
-        discreteTaylorRemainder2D f f_t f_x f_xx (t k) (t (k + 1)) (X k) (X (k + 1)) := by
-    intro k
-    unfold discreteTaylorRemainder2D
-    ring
-  rw [Finset.sum_congr rfl (fun k _ ↦ h_summand k)]
-  -- Distribute the four-term sum and pull the (1/2) constant out.
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib, Finset.sum_add_distrib,
-      ← Finset.mul_sum]
+/-! ### The drift coefficient -/
 
 /-- **2D Itô drift coefficient** of `f(t, X_t)` for `X_t` with local drift
 `μ_X` and local volatility `σ_X`:
 
   `itoDrift2D f_t f_x f_xx μ_X σ_X := f_t + μ_X · f_x + ½ σ_X² · f_xx`.
 
-This is the per-time-unit `dt` coefficient in
-`df(t, X_t) = itoDrift2D … dt + σ_X · f_x dB_t`. The `f_t` summand is
-the new time-dependent term over the 1D `itoDrift`. -/
+This is the coefficient of `dt` in `df(t, X_t) = itoDrift2D … dt + σ_X · f_x dB_t`. For a function
+of `x` alone, `f_t` is zero. -/
 noncomputable def itoDrift2D (f_t f_x f_xx μ_X σ_X : ℝ) : ℝ :=
   f_t + μ_X * f_x + (1 / 2) * σ_X ^ 2 * f_xx
 
-/-- With no time dependence (`f_t = 0`), `itoDrift2D` collapses to the 1D
-`itoDrift`. The two layers agree where they overlap. -/
-lemma itoDrift2D_no_time (f_x f_xx μ_X σ_X : ℝ) :
-    itoDrift2D 0 f_x f_xx μ_X σ_X = itoDrift f_x f_xx μ_X σ_X := by
-  unfold itoDrift2D itoDrift
-  ring
+/-- **The drift of the log-price is `μ − σ² / 2`**, for a price with drift `μ S` and volatility
+`σ S`. The derivatives of the logarithm at `S` enter as hypotheses. -/
+theorem itoDrift2D_log {μ σ S f_x f_xx : ℝ} (hS : S ≠ 0) (h_x : HasDerivAt Real.log f_x S)
+    (h_xx : HasDerivAt (fun y ↦ y⁻¹) f_xx S) :
+    itoDrift2D 0 f_x f_xx (μ * S) (σ * S) = μ - σ ^ 2 / 2 := by
+  obtain rfl := h_x.unique (Real.hasDerivAt_log hS)
+  obtain rfl := h_xx.unique (hasDerivAt_inv hS)
+  have h1 : μ * S * S⁻¹ = μ := mul_inv_cancel_right₀ hS μ
+  have h2 : (σ * S) ^ 2 * (S ^ 2)⁻¹ = σ ^ 2 := by
+    rw [mul_pow, mul_inv_cancel_right₀ (pow_ne_zero 2 hS)]
+  rw [itoDrift2D]
+  linear_combination h1 - 1 / 2 * h2
 
-/-! ## Item 5 — geometric Brownian motion solves the GBM SDE
+/-! ### Geometric Brownian motion
 
 `S(t, x) := S₀ · exp((μ − ½σ²) t + σ x)`. With `X_t = B_t` (so `μ_X = 0`,
 `σ_X = 1`), the Itô drift of `S(t, B_t)` is `μ · S` and the diffusion is
@@ -206,7 +129,7 @@ Brownian generator `(μ_X, σ_X) = (0, 1)`, the 2D Itô drift of `f(t, B_t)` is
 and the diffusion coefficient `σ_X · ∂_x S = σ S`. Reading both off:
 `S_t := S(t, B_t)` matches `dS_t = μ S_t dt + σ S_t dB_t` at the level of Itô
 coefficients (the coefficient-matching the continuous Itô lemma turns into a
-genuine SDE solution; that limit step is deferred — see module header).
+genuine SDE solution).
 
 The `−½σ²` carried in the exponent cancels the `+½σ²` of the Itô second-order
 term — this cancellation *is* the Itô correction, and the reason a GBM with

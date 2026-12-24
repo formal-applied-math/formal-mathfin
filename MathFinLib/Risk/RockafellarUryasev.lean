@@ -20,11 +20,7 @@ theorem characterizes CVaR as the *minimum* of the one-parameter objective
 
 attained at `c = VaR_α(L)`. This file proves the full variational statement
 (`gaussianCVaR_isLeast_ruObjective`) for the quantile-parametrized Gaussian
-closed forms of `Risk/Gaussian.lean` (`z` with `Φ(z) = α`; the repo
-carries no `Φ⁻¹` API because Mathlib has none at the pin). The file previously
-recorded only the algebraic additive decomposition
-(`gaussianCVaR_eq_VaR_plus_tail_term`, kept below) and explicitly deferred the
-variational theorem; that debt is now discharged.
+closed forms of `Risk/Gaussian.lean` (`z` with `Φ(z) = α`).
 
 The minimality proof is the *pointwise certificate* argument, not calculus:
 for every threshold `c`,
@@ -53,8 +49,6 @@ The expected-shortfall integral is the standard-normal stop-loss transform
 * `gaussianCVaR_le_ruObjective`: `g(c) ≥ CVaR_α` for every `c` (minimality).
 * `gaussianCVaR_isLeast_ruObjective`: the packaged R-U theorem —
   `CVaR_α = min_c g(c)`, attained at `VaR_α`.
-* `gaussianCVaR_eq_VaR_plus_tail_term`: the algebraic additive decomposition
-  `CVaR = VaR + σ·(ϕ(z)/(1−α) − z)` (the original scope of this file).
 
 ## References
 
@@ -210,20 +204,5 @@ theorem gaussianCVaR_isLeast_ruObjective (μ σ z α : ℝ) (hσ : 0 < σ)
     IsLeast (Set.range (ruObjective μ σ α)) (gaussianCVaR μ σ z α) :=
   ⟨⟨gaussianVaR μ σ z, ruObjective_at_gaussianVaR μ σ z α hσ hzα hα1⟩,
     by rintro y ⟨c, rfl⟩; exact gaussianCVaR_le_ruObjective μ σ z α c hzα hα1⟩
-
-/-- **Gaussian CVaR additive decomposition** (the original, purely algebraic
-content of this file): rearranging the gaussian closed forms,
-
-`CVaR_α = VaR_α + σ · [ϕ(z)/(1 − α) − z]`.
-
-Pure `ring` rearrangement of the definitions — the same content as
-`gaussianCVaR_sub_VaR`, in additive form. The variational theorem it used to
-defer is now `gaussianCVaR_isLeast_ruObjective` above. -/
-lemma gaussianCVaR_eq_VaR_plus_tail_term (μ σ z α : ℝ) :
-    gaussianCVaR μ σ z α =
-      gaussianVaR μ σ z +
-        σ * (gaussianPDFReal 0 1 z / (1 - α) - z) := by
-  unfold gaussianCVaR gaussianVaR
-  ring
 
 end MathFinLib

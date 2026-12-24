@@ -35,9 +35,9 @@ from `t` on, where `σ*(s,t) = 0`). Three of the integrability hypotheses are de
 corollary `integral_discount_eq_of_detVol` of `Models/Rates/HJMDeterministicVol.lean`, where the
 volatility itself is deterministic (the drift integrability and the joint measurability of the
 stochastic term stay hypotheses), and the Ho–Lee model (`F(s) = σ(t − s)` on `(0,t]`) satisfies
-every hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). Without the determinism the
-conclusion is the martingale property of the discounted bond, which needs the Itô formula for the
-exponential and is not proved.
+every hypothesis of that corollary (`Models/Rates/HJMHoLee.lean`). For a random volatility the
+discounted bond is a martingale in a regular model with the drift condition and a bounded `σ*`
+(`HJMModel.IsRegular.martingale_discountedBond`, `Models/Rates/HJMDiscountedBond.lean`).
 
 ## Main results
 

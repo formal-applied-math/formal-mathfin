@@ -53,20 +53,19 @@ also = [
 ]
 
 [[landmark]]
-decl = "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd"
+decl = "MathFinLib.isFilteredPreBrownian_of_novikov"
 title = "Girsanov's theorem"
-summary = """For bounded predictable θ and a horizon T, under the measure with density \
-exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² dt), an adapted modification of B_t + ∫₀^{t∧T} θ_s ds is a Brownian motion \
-for the Brownian filtration F: it starts at 0, has N(0,t−s) increments, and each increment is independent of F_s, \
-on all of [0,∞). If B has continuous paths so does the new process."""
-scope = """The Brownian change of measure uses bounded θ and an adapted modification. Its density \
-depends on the horizon T and the drift stays fixed after T. For predictable θ with almost surely \
-finite energy satisfying Novikov's exponential moment condition, the density has unit mean at T. \
-The Brownian change of measure for this wider class remains open."""
+summary = """Let θ be predictable for the Brownian filtration F and satisfy Novikov's condition \
+E exp(½∫₀ᵀ θ² dt) < ∞. Under the measure with density exp(−∫₀ᵀ θ dB − ½∫₀ᵀ θ² dt), an adapted \
+modification of B_t + ∫₀^{t∧T} θ_s ds is a Brownian motion for F: it starts at 0, has N(0,t−s) \
+increments, and each increment is independent of F_s, on all of [0,∞). If B has continuous paths so \
+does the new process."""
+scope = """The density depends on the horizon T, and the drift stays fixed after T. That the density \
+process t ↦ Z_t is a martingale is not stated."""
 also = [
   "MathFinLib.exists_integral_contDoleansExp_eq_one_of_novikov",
-  "MathFinLib.Btheta_isBrownianReal_predictable_of_bdd",
-  "MathFinLib.Btheta_isBrownianOn_predictable_of_bdd",
+  "MathFinLib.isBrownianReal_of_novikov",
+  "MathFinLib.Btheta_isFilteredPreBrownian_predictable_of_bdd",
 ]
 
 [[landmark]]
@@ -101,8 +100,10 @@ on a finite probability space of full support admits no arbitrage exactly when a
 equivalent martingale measure exists."""
 scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
 on an arbitrary probability space without assuming integrability of the original prices. \
-For continuous paths, no free lunch with vanishing risk is equivalent to existence of an \
-equivalent local martingale law for the stated trading limits. The case with jumps remains open."""
+In continuous time, no free lunch with vanishing risk is equivalent to existence of an \
+equivalent local martingale law: for continuous paths with the stated trading limits, and for \
+finitely many locally bounded semimartingale prices, jumps included, with admissible vector \
+stochastic integrals under a complete filtration."""
 also = [
   "MathFinLib.OnePeriodVector.ftap_one_period_vector",
   "MathFinLib.ftap_two",
@@ -110,6 +111,7 @@ also = [
   "MathFinLib.exists_isEMM_of_onePeriodDensities",
   "MathFinLib.noArbitrage_iff_exists_isEMM",
   "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
+  "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
 ]
 
 [[landmark]]
@@ -121,12 +123,13 @@ terminal law induced by an equivalent martingale measure."""
 scope = """Replication uses bounded predictable holdings. Laws are compared on events known \
 at maturity. For continuous paths under no free lunch with vanishing risk, uniqueness on \
 terminal information is equivalent to bounded replication of every bounded terminal claim. \
-This uses limits of localized gains. That each limit is one integral against the prices \
-is open."""
+This uses limits of localized gains. For finitely many prices and a complete filtration the \
+bounded replicating gain is one vector stochastic integral against them."""
 also = [
   "MathFinLib.encard_support_map_le_of_existsUnique_isEMM",
   "MathFinLib.exists_replicatingStrategy_of_existsUnique_isEMM",
   "ProbabilityTheory.existsUnique_trim_localMartingaleLaw_iff_boundedReplication",
+  "MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral",
 ]
 
 [[landmark]]
@@ -242,9 +245,10 @@ summary = """For K, r, σ > 0 and dividend yield 0 ≤ q ≤ r, the early-exerci
 American put, defined from its value over stopping times of the completed Brownian filtration, is \
 strictly convex in the time to expiry on (0, ∞), and the logarithm of the strike-normalised \
 boundary is convex. This settled an open question (MF-OP-006), proved by Robert Martin."""
-scope = """Convexity is in the chord sense: no second derivative of the boundary is asserted. For \
-q > r the boundary is known not to be convex, and that case is not treated."""
-also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn"]
+scope = """The second derivative of the boundary is positive too; for the logarithm only convexity is \
+proved. For q > r the boundary is known not to be convex, and that case is not treated."""
+also = ["MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualLogBoundary_convexOn",
+  "MathFinLib.BlackScholes.AmericanPut.Stopping.deriv_deriv_brownianUsualExerciseBoundary_pos"]
 
 [[landmark]]
 decl = "MathFinLib.binomialPrice_call_tendsto_bs_closed"

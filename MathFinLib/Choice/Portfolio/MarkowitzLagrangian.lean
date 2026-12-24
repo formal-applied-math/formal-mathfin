@@ -36,8 +36,8 @@ Minimize `(1/2) · w^T Σ w` (portfolio variance) subject to
 
 `∂L/∂w_i = (Σw)_i − lam_1 − lam_2 · μ_i = 0`,    i.e.,    `Σw = lam_1 · 1 + lam_2 · μ`.
 
-This says the marginal variance vector lies in the 2-d span of the
-constraint normals — the canonical "two-fund separation" structural fact.
+This says that the marginal variance vector `Σw` lies in the span of the two
+constraint normals `1` and `μ`.
 
 ## Variational characterisation
 
@@ -79,6 +79,8 @@ that polynomial in `t` (no derivative statement is proved).
   `lagrangian_FOC_of_isMin` through `dotProduct_mulVec_covariance_eq_variance`.
 * `isMinOn_variance_iff_lagrangian_FOC`: the corresponding characterization of a
   minimum-variance portfolio by its covariance with the assets.
+* `isMin_iff_eq_two_fund`, `isMinOn_variance_iff_eq_two_fund`: the two-fund theorem. For a positive
+  definite covariance matrix the minimum-variance portfolios are the mixes of any two of them.
 * `isTangentPortfolioN_covariance_and_variance_le`: the tangent-portfolio theorem for random
   returns, from `variance_le_of_lagrangian_FOC`.
 * `posSemidef_covariance`, `variance_le_of_lagrangian_FOC`: the same for the covariance
@@ -314,6 +316,92 @@ theorem isMinOn_variance_iff_lagrangian_FOC {Ω : Type*} {mΩ : MeasurableSpace 
   simp only [isMinOn_iff, Set.mem_ofPred_eq, and_imp, ← mulVec_covariance_eq_covariance R hR w]
   exact ⟨lagrangian_FOC_of_variance_isMin R hR hw₁ hwμ,
     fun ⟨_, _, h⟩ _ hv₁ hvμ ↦ variance_le_of_lagrangian_FOC R hR hw₁ hwμ h hv₁ hvμ⟩
+
+/-- For positive definite `Σ`, two portfolios with the same budget and return target that both
+satisfy the Lagrangian FOC are equal: their difference `d` has `dᵀΣd = 0`. -/
+lemma eq_of_lagrangian_FOC {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ w v : ι → ℝ}
+    {m l₁ l₂ k₁ k₂ : ℝ} (hw₁ : ∑ i, w i = 1) (hwμ : w ⬝ᵥ μ = m)
+    (hw : ∀ i, (Sg *ᵥ w) i = l₁ + l₂ * μ i) (hv₁ : ∑ i, v i = 1) (hvμ : v ⬝ᵥ μ = m)
+    (hv : ∀ i, (Sg *ᵥ v) i = k₁ + k₂ * μ i) : w = v := by
+  by_contra hne
+  have hpos := hSg.dotProduct_mulVec_pos (sub_ne_zero.2 hne)
+  have hzero : (w - v) ⬝ᵥ (Sg *ᵥ (w - v)) = 0 := by
+    have h₁ : ∑ i, (w i - v i) = 0 := by rw [sum_sub_distrib, hw₁, hv₁, sub_self]
+    have h₂ : ∑ i, (w i - v i) * μ i = 0 := by
+      have := sub_dotProduct w v μ
+      rw [hwμ, hvμ, sub_self] at this
+      simpa [dotProduct] using this
+    have h (i : ι) : (w - v) i * (Sg *ᵥ (w - v)) i
+        = (l₁ - k₁) * (w i - v i) + (l₂ - k₂) * ((w i - v i) * μ i) := by
+      rw [mulVec_sub, Pi.sub_apply, Pi.sub_apply, hw i, hv i]
+      ring
+    rw [dotProduct, sum_congr rfl fun i _ ↦ h i, sum_add_distrib, ← mul_sum, ← mul_sum, h₁, h₂]
+    ring
+  rw [star_trivial, hzero] at hpos
+  exact hpos.false
+
+/-- **The two-fund theorem.** Let `Σ` be positive definite, and let `w₁` and `w₂` have the least
+variance among the fully invested portfolios with expected returns `m₁ ≠ m₂`. Then the portfolio of
+least variance at any other expected return `m` is the mix of these two funds with weight
+`(m − m₁) / (m₂ − m₁)` in the second: the minimum-variance portfolios form the line through
+`w₁` and `w₂`. -/
+theorem isMin_iff_eq_two_fund {Sg : Matrix ι ι ℝ} (hSg : Sg.PosDef) {μ w₁ w₂ : ι → ℝ} {m₁ m₂ : ℝ}
+    (hm : m₁ ≠ m₂) (h₁ : ∑ i, w₁ i = 1) (hμ₁ : w₁ ⬝ᵥ μ = m₁)
+    (hmin₁ : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m₁ → w₁ ⬝ᵥ (Sg *ᵥ w₁) ≤ v ⬝ᵥ (Sg *ᵥ v))
+    (h₂ : ∑ i, w₂ i = 1) (hμ₂ : w₂ ⬝ᵥ μ = m₂)
+    (hmin₂ : ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m₂ → w₂ ⬝ᵥ (Sg *ᵥ w₂) ≤ v ⬝ᵥ (Sg *ᵥ v))
+    {w : ι → ℝ} {m : ℝ} :
+    (∑ i, w i = 1 ∧ w ⬝ᵥ μ = m ∧
+        ∀ v : ι → ℝ, ∑ i, v i = 1 → v ⬝ᵥ μ = m → w ⬝ᵥ (Sg *ᵥ w) ≤ v ⬝ᵥ (Sg *ᵥ v)) ↔
+      w = w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁) := by
+  have hsymm : Sg.IsSymm := isHermitian_iff_isSymm.mp hSg.isHermitian
+  obtain ⟨l₁, l₂, hl⟩ := lagrangian_FOC_of_isMin hsymm h₁ hμ₁ hmin₁
+  obtain ⟨k₁, k₂, hk⟩ := lagrangian_FOC_of_isMin hsymm h₂ hμ₂ hmin₂
+  set a := (m - m₁) / (m₂ - m₁)
+  have ha : a * (m₂ - m₁) = m - m₁ := div_mul_cancel₀ _ (sub_ne_zero.2 hm.symm)
+  have hu₁ : ∑ i, (w₁ + a • (w₂ - w₁)) i = 1 := by
+    simp only [Pi.add_apply, Pi.smul_apply, Pi.sub_apply, smul_eq_mul, sum_add_distrib, ← mul_sum,
+      sum_sub_distrib, h₁, h₂]
+    ring
+  have huμ : (w₁ + a • (w₂ - w₁)) ⬝ᵥ μ = m := by
+    rw [add_dotProduct, smul_dotProduct, sub_dotProduct, hμ₁, hμ₂, smul_eq_mul, ha]
+    ring
+  have hu (i : ι) : (Sg *ᵥ (w₁ + a • (w₂ - w₁))) i
+      = (l₁ + a * (k₁ - l₁)) + (l₂ + a * (k₂ - l₂)) * μ i := by
+    rw [mulVec_add, mulVec_smul, mulVec_sub, Pi.add_apply, Pi.smul_apply, Pi.sub_apply, hl i, hk i,
+      smul_eq_mul]
+    ring
+  constructor
+  · rintro ⟨hw₁, hwμ, hmin⟩
+    obtain ⟨c₁, c₂, hc⟩ := lagrangian_FOC_of_isMin hsymm hw₁ hwμ hmin
+    exact eq_of_lagrangian_FOC hSg hw₁ hwμ hc hu₁ huμ hu
+  · rintro rfl
+    exact ⟨hu₁, huμ, fun _ hv₁ hvμ ↦
+      dotProduct_mulVec_le_of_lagrangian_FOC hSg.posSemidef hu₁ huμ hu hv₁ hvμ⟩
+
+/-- **The two-fund theorem for random returns.** Let the covariance matrix of the square-integrable
+returns `R` be positive definite, and let `w₁` and `w₂` minimise the variance of the portfolio
+return over the fully invested portfolios with expected returns `m₁ ≠ m₂`. Then the minimiser at
+any expected return `m` is the mix of these two funds with weight `(m − m₁) / (m₂ − m₁)` in the
+second. -/
+theorem isMinOn_variance_iff_eq_two_fund {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] (R : ι → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)
+    (hcov : (Matrix.of fun i j ↦ cov[R i, R j; P]).PosDef) {w₁ w₂ : ι → ℝ} {m₁ m₂ : ℝ}
+    (hm : m₁ ≠ m₂) (hw₁ : ∑ i, w₁ i = 1 ∧ w₁ ⬝ᵥ (fun i ↦ P[R i]) = m₁)
+    (hmin₁ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])
+      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₁} w₁)
+    (hw₂ : ∑ i, w₂ i = 1 ∧ w₂ ⬝ᵥ (fun i ↦ P[R i]) = m₂)
+    (hmin₂ : IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])
+      {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m₂} w₂)
+    {w : ι → ℝ} {m : ℝ} :
+    (∑ i, w i = 1 ∧ w ⬝ᵥ (fun i ↦ P[R i]) = m) ∧
+        IsMinOn (fun v ↦ Var[∑ i, v i • R i; P])
+          {v | (∑ i, v i) = 1 ∧ v ⬝ᵥ (fun i ↦ P[R i]) = m} w ↔
+      w = w₁ + ((m - m₁) / (m₂ - m₁)) • (w₂ - w₁) := by
+  simp only [isMinOn_iff, Set.mem_ofPred_eq, and_imp,
+    ← dotProduct_mulVec_covariance_eq_variance _ R hR] at hmin₁ hmin₂ ⊢
+  rw [and_assoc]
+  exact isMin_iff_eq_two_fund hcov hm hw₁.1 hw₁.2 hmin₁ hw₂.1 hw₂.2 hmin₂
 
 /-- **The tangent portfolio is mean–variance efficient.** If `Σw = λ(μ − r_f)` and `∑ wᵢ = 1`,
 then `w` is a tangent portfolio, and it has the least variance among the portfolios with the same

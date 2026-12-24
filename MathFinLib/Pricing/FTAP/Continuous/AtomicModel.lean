@@ -77,7 +77,7 @@ omit [IsProbabilityMeasure P] in
 /-- With a stable process space, positive mass on a prescribed trajectory
 forces the entire trajectory of each gain to be zero. -/
 theorem IsStableProcessSpace.eq_zero_of_path_mass (hg : IsStableProcessSpace 𝓕 G)
-    (ht : MeasureTheory.Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤)))
+    (ht : MeasureTheory.Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
     (hX : X ∈ G) {ω₀ : Ω} (h : P {ω | ∀ u, X u ω = X u ω₀} ≠ 0) (t : I) :
     X t ω₀ = 0 := by
   have upper (Y : I → Ω → ℝ) (hy : Y ∈ G) (hY : P {ω | ∀ u, Y u ω = Y u ω₀} ≠ 0) :

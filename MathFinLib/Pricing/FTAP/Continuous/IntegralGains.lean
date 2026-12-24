@@ -64,6 +64,8 @@ locally bounded are not treated.
 
 * `MathFinLib.Market.isLocalMartingale_of_interval`: a càdlàg local martingale on `[0, T]`,
   frozen at `T`, is a local martingale on the half-line.
+* `MathFinLib.Market.isLocalMartingale_interval`: a process which is a local martingale when stopped
+  at `T` is a local martingale on `[0, T]`.
 * `MathFinLib.Market.isLocalMartingale_gain_of_mem_localPricingLaws`: a deflated price gain is a
   local martingale of the market filtration.
 * `MathFinLib.Market.isIntegrator_priceGain`: a price with a local pricing law is an integrator
@@ -301,6 +303,81 @@ theorem isLocalMartingale_of_interval [IsFiniteMeasure Q] {Y : ℝ≥0 → Ω �
   exact ⟨h, fun ω ↦
     IsCadlag.stoppedProcess (X := G) (ω := ω) ((hc ω).sub .const) (ρ n)⟩
 
+/-- **From the half-line to the interval**: a process which is a local martingale when stopped at
+`T` is a local martingale on `[0, T]`. -/
+theorem isLocalMartingale_interval {Y : ℝ≥0 → Ω → ℝ}
+    (hY : IsLocalMartingale (fun t ω ↦ Y (min t T) ω) M.𝓕 Q) :
+    IsLocalMartingale (fun t : Icc 0 T ↦ Y t) (M.intervalFiltration T) Q := by
+  obtain ⟨σ, hσ, hσY⟩ := hY
+  -- the localising times, read on `[0, T]`, where a time after `T` becomes `⊤`
+  have hr (x : WithTop ℝ≥0) : ∃ y : WithTop (Icc (0 : ℝ≥0) T), ∀ s : Icc (0 : ℝ≥0) T,
+      y ≤ s ↔ x ≤ ((s : ℝ≥0) : WithTop ℝ≥0) := by
+    by_cases h : x ≤ T
+    · lift x to ℝ≥0 using ne_top_of_le_ne_top WithTop.coe_ne_top h
+      exact ⟨((⟨x, zero_le, WithTop.coe_le_coe.1 h⟩ : Icc (0 : ℝ≥0) T) : WithTop _), fun s ↦
+        (WithTop.coe_le_coe (α := Icc (0 : ℝ≥0) T)).trans
+          (WithTop.coe_le_coe (a := (s : ℝ≥0)) (b := x)).symm⟩
+    · exact ⟨⊤, fun s ↦ iff_of_false (by simp)
+        fun hs ↦ h (hs.trans (WithTop.coe_le_coe.2 s.2.2))⟩
+  choose r hr using hr
+  have hrl {x : WithTop ℝ≥0} {s : Icc (0 : ℝ≥0) T} (h : ((s : ℝ≥0) : WithTop ℝ≥0) ≤ x) :
+      (s : WithTop (Icc (0 : ℝ≥0) T)) ≤ r x := by
+    induction h' : r x using WithTop.recTopCoe with
+    | top => exact le_top
+    | coe z =>
+      exact WithTop.coe_le_coe.2 (WithTop.coe_le_coe (α := ℝ≥0).1 (h.trans ((hr x z).1 h'.le)))
+  have hrt {x : WithTop ℝ≥0} (hx : (T : WithTop ℝ≥0) < x) : r x = ⊤ := by
+    by_contra h
+    lift r x to Icc (0 : ℝ≥0) T using h with s hs
+    exact (hx.trans_le ((hr x s).1 hs.symm.le)).not_ge (WithTop.coe_le_coe.2 s.2.2)
+  have hrm : Monotone r := fun x y hxy ↦ by
+    induction h : r y using WithTop.recTopCoe with
+    | top => exact le_top
+    | coe s => exact (hr x s).2 (hxy.trans ((hr y s).1 h.le))
+  have hr0 (x : WithTop ℝ≥0) : ⊥ < r x ↔ ⊥ < x := by
+    have h := hr x ⊥
+    rw [← not_le, ← not_le]
+    exact not_congr h
+  refine ⟨fun n ω ↦ r (σ n ω), ⟨⟨fun n s ↦ ?_, ?_⟩, hσ.mono.mono fun ω hω a b hab ↦ hrm (hω hab)⟩,
+    fun n ↦ ?_⟩
+  · have e : {ω | r (σ n ω) ≤ (s : WithTop (Icc (0 : ℝ≥0) T))}
+        = {ω | σ n ω ≤ ((s : ℝ≥0) : WithTop ℝ≥0)} := ext fun ω ↦ hr _ s
+    rw [e]
+    exact hσ.isStoppingTime n s
+  · filter_upwards [hσ.tendsto_top] with ω hω
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hω.eventually (Ioi_mem_nhds (WithTop.coe_lt_top T))] with n hn
+    exact (hrt hn).symm
+  · have e : stoppedProcess (fun s : Icc (0 : ℝ≥0) T ↦ {ω | ⊥ < r (σ n ω)}.indicator (Y s))
+          (fun ω ↦ r (σ n ω))
+        = fun s : Icc (0 : ℝ≥0) T ↦ stoppedProcess
+          (fun t ↦ {ω | ⊥ < σ n ω}.indicator fun ω ↦ Y (min t T) ω) (σ n) s := by
+      funext s ω
+      have hu (x : WithTop ℝ≥0) :
+          (((min (s : WithTop (Icc (0 : ℝ≥0) T)) (r x)).untopA : Icc (0 : ℝ≥0) T) : ℝ≥0)
+            = (min ((s : ℝ≥0) : WithTop ℝ≥0) x).untopA := by
+        rcases le_total x ((s : ℝ≥0) : WithTop ℝ≥0) with h | h
+        · rw [min_eq_right h, min_eq_right ((hr x s).2 h)]
+          lift x to ℝ≥0 using ne_top_of_le_ne_top WithTop.coe_ne_top h
+          have ex : r x = ((⟨x, zero_le, (WithTop.coe_le_coe.1 h).trans s.2.2⟩ :
+              Icc (0 : ℝ≥0) T) : WithTop (Icc (0 : ℝ≥0) T)) :=
+            le_antisymm ((hr _ _).2 le_rfl) (hrl le_rfl)
+          rw [ex]
+          rfl
+        · rw [min_eq_left h, min_eq_left (hrl h)]
+          rfl
+      change {ω | ⊥ < r (σ n ω)}.indicator (Y _) ω = {ω | ⊥ < σ n ω}.indicator _ ω
+      by_cases hω : ⊥ < σ n ω
+      · rw [indicator_of_mem (show ω ∈ {ω | ⊥ < r (σ n ω)} from (hr0 _).2 hω),
+          indicator_of_mem (show ω ∈ {ω | ⊥ < σ n ω} from hω), ← hu,
+          min_eq_left (b := T) (min (s : WithTop (Icc (0 : ℝ≥0) T)) (r (σ n ω))).untopA.2.2]
+      · rw [indicator_of_notMem (show ω ∉ {ω | ⊥ < r (σ n ω)} from mt (hr0 _).1 hω),
+          indicator_of_notMem (show ω ∉ {ω | ⊥ < σ n ω} from hω)]
+    rw [e]
+    exact ⟨ContinuousMarket.martingale_comp_monotone (hσY n).1 (Subtype.mono_coe _), fun ω ↦
+      ((hσY n).2 ω).comp_of_monotone_of_continuous (ψ := ((↑) : Icc 0 T → ℝ≥0))
+        (Subtype.mono_coe _) continuous_subtype_val⟩
+
 /-- **Under a local pricing law a deflated price gain is a local martingale** of the market
 filtration. The price may jump. -/
 theorem isLocalMartingale_gain_of_mem_localPricingLaws (hQ : Q ∈ M.localPricingLaws T) (i : ι)
@@ -312,7 +389,7 @@ theorem isLocalMartingale_gain_of_mem_localPricingLaws (hQ : Q ∈ M.localPricin
 /-- A filtration complete for the market's law is complete for every local pricing law. -/
 theorem isComplete_of_mem_localPricingLaws [M.𝓕.IsComplete M.P]
     (hQ : Q ∈ M.localPricingLaws T) : M.𝓕.IsComplete Q :=
-  ⟨fun _ hs t ↦ Filtration.IsComplete.measurableSet_of_null (hQ.1.ac' hs) t⟩
+  .of_absolutelyContinuous hQ.1.ac'
 
 /-! ### Gains under the law of the market, jumps allowed -/
 
@@ -326,6 +403,18 @@ theorem isIntegrator_priceGain [IsFiniteMeasure M.P] (hQ : Q ∈ M.localPricingL
   (isIntegrator_of_isLocalMartingale (isLocalMartingale_gain_of_mem_localPricingLaws hQ i hc)
     (M.stronglyAdapted_priceGain T i) fun ω ↦ isCadlag_priceGain (hc ω)).of_absolutelyContinuous
       hQ.1.ac'
+
+/-- Prices continuous on `[0, T]` and frozen at `T` are continuous. -/
+theorem continuous_deflated_min (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))
+    (i : ι) (ω : Ω) : Continuous fun t ↦ M.deflated i (min t T) ω :=
+  (hc i ω).comp_continuous (by fun_prop) fun t ↦ ⟨zero_le, min_le_right t T⟩
+
+/-- If there is a local pricing law, the gain of each asset with a deflated price continuous on
+`[0, T]` is an integrator under the law of the market. -/
+theorem isIntegrator_priceGain_of_continuousOn [IsFiniteMeasure M.P]
+    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))
+    (hQ : (M.localPricingLaws T).Nonempty) (i : ι) : IsIntegrator M.𝓕 M.P (M.priceGain T i) :=
+  isIntegrator_priceGain hQ.some_mem i fun ω ↦ (continuous_deflated_min hc i ω).isCadlag
 
 /-- **The gain of a holding.** `M.holdingGain T i H` is the stochastic integral, under the law of
 the market, of the holding `H` in asset `i` against the deflated price, stopped at `T`. It has its

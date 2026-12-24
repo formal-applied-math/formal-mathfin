@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Analysis.BoundedVariationPath
 public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 
@@ -29,13 +30,17 @@ and including this time, although `Z` itself may jump by an unbounded amount the
 
 ## Main results
 
+* `sub_leftProcess_of_eq_add`: the jumps of a sum are the sums of the jumps.
+* `measurable_uncurry_supUpTo`: the running supremum is jointly measurable.
 * `isLocalizingSequence_supReachTime`: these times localise an adapted càdlàg process.
 * `stronglyMeasurable_leftProcess`, `isLocallyBounded_leftProcess`: the left limits of an adapted
   càdlàg process are predictable and locally bounded.
-* `isLocallyBounded_uncurry_of_continuous`: an adapted process with continuous paths is locally
-  bounded.
-* `leftProcess_comp`, `leftProcess_mul`: the left limits of a continuous function of a process and
-  of a product.
+* `isLocallyBounded_of_jump_le`, `isLocallyBounded_of_continuous`: an adapted càdlàg process with
+  bounded jumps is locally bounded, so every adapted continuous process is.
+* `isLocallyBounded_of_ae_jump_le`: a bound for the jumps of almost every path is enough, for a
+  complete filtration.
+* `leftProcess_comp`, `leftProcess_mul`, `leftProcess_sub`, `leftProcess_finsetSum`: the left limits
+  of a continuous function of a process, of a product, a difference and a finite sum.
 * `IsIntegralOperator.tendstoUcp_leftSum`: the left-point sums of an adapted càdlàg process.
 * `IsIntegralOperator.tendstoUcp_leftSum_of_leftContinuous`: the left-point sums of an adapted,
   left-continuous and locally bounded process.
@@ -94,12 +99,79 @@ theorem leftProcess_mul (hX : ∀ ω, IsCadlag (X · ω)) (hY : ∀ ω, IsCadlag
   · exact leftLim_eq_of_tendsto (((hX ω).tendsto_nhdsLT_leftLim t).mul
       ((hY ω).tendsto_nhdsLT_leftLim t))
 
+/-- The left limits of a difference are the differences of the left limits. -/
+theorem leftProcess_sub (hX : ∀ ω, IsCadlag (X · ω)) (hY : ∀ ω, IsCadlag (Y · ω)) :
+    leftProcess (X - Y) = leftProcess X - leftProcess Y :=
+  funext fun z ↦ by
+    have h := leftLim_add_mul (hX z.2) (hY z.2) (-1) z.1
+    simp only [neg_one_mul, ← sub_eq_add_neg] at h
+    exact h
+
+/-- The jumps of a sum `X = X₀ + M + A` are the sums of the jumps. -/
+theorem sub_leftProcess_of_eq_add {M A : ℝ≥0 → Ω → ℝ}
+    (h : ∀ t ω, X t ω = X 0 ω + M t ω + A t ω)
+    (hM : ∀ ω, IsCadlag (M · ω)) (hA : ∀ ω, IsCadlag (A · ω)) (t : ℝ≥0) (ω : Ω) :
+    X t ω - leftProcess X (t, ω) =
+      M t ω - leftProcess M (t, ω) + (A t ω - leftProcess A (t, ω)) := by
+  have h4 := leftLim_add_mul (IsCadlag.const (c := X 0 ω)) (hM ω) 1 t
+  have h5 := leftLim_add_mul (f := fun s ↦ X 0 ω + 1 * M s ω)
+    (IsCadlag.const.add ((hM ω).const_smul (1 : ℝ))) (hA ω) 1 t
+  rw [h4, continuous_const.continuousWithinAt.leftLim_eq] at h5
+  have h6 : leftProcess X (t, ω) = X 0 ω + 1 * leftProcess M (t, ω) + 1 * leftProcess A (t, ω) := by
+    rw [leftProcess, show (X · ω) = fun s ↦ X 0 ω + 1 * M s ω + 1 * A s ω from
+      funext fun s ↦ by rw [h s ω, one_mul, one_mul]]
+    exact h5
+  rw [h6, h t ω]
+  ring
+
 theorem tendsto_leftProcess (h : ∃ y, Tendsto (Z · ω) (𝓝[<] t) (𝓝 y)) :
     Tendsto (Z · ω) (𝓝[<] t) (𝓝 (leftProcess Z (t, ω))) :=
   tendsto_leftLim_of_tendsto h
 
 theorem neBot_nhdsLT_of_pos (ht : 0 < t) : (𝓝[<] t).NeBot :=
   nhdsLT_neBot_of_exists_lt ⟨0, ht⟩
+
+/-- The left limits of a finite sum. -/
+theorem leftProcess_finsetSum {κ : Type*} (s : Finset κ) {Y : κ → ℝ≥0 → Ω → ℝ}
+    (hY : ∀ k ∈ s, IsCadlag (Y k · ω)) :
+    leftProcess (fun t ω ↦ ∑ k ∈ s, Y k t ω) (t, ω) = ∑ k ∈ s, leftProcess (Y k) (t, ω) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp only [leftProcess_zero]
+  have := neBot_nhdsLT_of_pos (pos_iff_ne_zero.2 ht)
+  exact leftLim_eq_of_tendsto (tendsto_finsetSum _ fun k hk ↦ (hY k hk).tendsto_nhdsLT_leftLim t)
+
+/-- A finite sum of càdlàg paths is càdlàg. -/
+theorem isCadlag_finsetSum {κ : Type*} (s : Finset κ) {Y : κ → ℝ≥0 → Ω → ℝ}
+    (hY : ∀ k ∈ s, IsCadlag (Y k · ω)) : IsCadlag fun t ↦ ∑ k ∈ s, Y k t ω := by
+  have h := Finset.sum_induction (fun k t ↦ Y k t ω) IsCadlag (fun _ _ ↦ .add) .const hY
+  convert h using 1
+  exact funext fun t ↦ by rw [Finset.sum_apply]
+
+/-- The left limits of a nonnegative path are nonnegative. -/
+theorem leftProcess_nonneg (hX : IsCadlag (X · ω)) (h : ∀ t, 0 ≤ X t ω) :
+    0 ≤ leftProcess X (t, ω) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · rw [leftProcess_zero]
+    exact h 0
+  have := neBot_nhdsLT_of_pos (pos_iff_ne_zero.2 ht)
+  exact ge_of_tendsto' (hX.tendsto_nhdsLT_leftLim t) h
+
+/-- If a path is constant from time `T` on, its left limit at a later time is the value at `T`. So
+the path does not jump after `T`. -/
+theorem leftProcess_eq_of_forall_ge {T : ℝ≥0} (h : ∀ s, T ≤ s → X s ω = X T ω)
+    (ht : T < t) : leftProcess X (t, ω) = X T ω := by
+  have := neBot_nhdsLT_of_pos (zero_le.trans_lt ht)
+  refine leftLim_eq_of_tendsto (tendsto_const_nhds.congr' ?_)
+  filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds ht)] with s hs using (h s hs.le).symm
+
+/-- Up to `σ` the left limits of the stopped process are those of the process. -/
+theorem leftProcess_stoppedProcess {σ : Ω → WithTop ℝ≥0} (hXc : ∀ ω, IsCadlag (X · ω))
+    {t : ℝ≥0} {ω : Ω} (h0 : 0 < t) (ht : (t : WithTop ℝ≥0) ≤ σ ω) :
+    leftProcess (stoppedProcess X σ) (t, ω) = leftProcess X (t, ω) :=
+  have := neBot_nhdsLT_of_pos h0
+  leftLim_eq_of_tendsto (((hXc ω).tendsto_nhdsLT_leftLim t).congr' (by
+    filter_upwards [self_mem_nhdsWithin] with s (hs : s < t)
+    exact (stoppedProcess_eq_of_le ((WithTop.coe_le_coe.2 hs.le).trans ht)).symm))
 
 /-- The left limits of an adapted process whose paths have left limits form a predictable
 process. -/
@@ -125,6 +197,23 @@ theorem stronglyMeasurable_leftProcess (hZ : StronglyAdapted 𝓕 Z) (hc : ∀ �
   stronglyMeasurable_leftProcess_of_tendsto hZ fun ω ↦ (hc ω).tendsto_nhdsLT
 
 /-! ### The time at which the running supremum reaches a level -/
+
+/-- The running supremum of a right-continuous process is jointly measurable. -/
+theorem measurable_uncurry_supUpTo (hZ : ∀ t, Measurable (Z t))
+    (hc : ∀ ω, IsRightContinuous (Z · ω)) :
+    Measurable fun p : ℝ≥0 × Ω ↦ supUpTo p.1 Z p.2 := by
+  refine measurable_of_Ioi fun r ↦ ?_
+  have e : (fun p : ℝ≥0 × Ω ↦ supUpTo p.1 Z p.2) ⁻¹' Ioi r = {p | r < ‖Z p.1 p.2‖ₑ} ∪
+      ⋃ n, {p | TopologicalSpace.denseSeq ℝ≥0 n ≤ p.1} ∩
+        {p | r < ‖Z (TopologicalSpace.denseSeq ℝ≥0 n) p.2‖ₑ} := by
+    ext p
+    simpa using lt_supUpTo_iff (hc p.2) (TopologicalSpace.denseRange_denseSeq ℝ≥0)
+  rw [e]
+  refine (measurableSet_lt measurable_const
+    (measurable_uncurry_of_rightContinuous hZ fun ω t ↦ ?_).eNorm).union (.iUnion fun n ↦
+      (measurableSet_le measurable_const measurable_fst).inter
+        (measurableSet_lt measurable_const ((hZ _).comp measurable_snd).eNorm))
+  exact continuousWithinAt_Ioi_iff_Ici.1 (hc ω t)
 
 /-- The first time at which `sup_{s ≤ t} |Z s|` reaches the level `r`. -/
 noncomputable def supReachTime (Z : ℝ≥0 → Ω → ℝ) (r : ℝ≥0∞) : Ω → WithTop ℝ≥0 :=
@@ -213,11 +302,37 @@ theorem isLocallyBounded_leftProcess (hZ : StronglyAdapted 𝓕 Z) (hc : ∀ ω,
   (isPrelocallyBounded_of_isCadlag hZ hc).isLocallyBounded_leftProcess
     fun ω ↦ (hc ω).tendsto_nhdsLT
 
-/-- **An adapted process with continuous paths is locally bounded.** -/
-theorem isLocallyBounded_uncurry_of_continuous (hZ : StronglyAdapted 𝓕 Z)
-    (hc : ∀ ω, Continuous (Z · ω)) : IsLocallyBounded 𝓕 P (Function.uncurry Z) :=
-  ⟨_, _, isLocalizingSequence_exitTime_of_measurable (fun t ↦ (hZ t).measurable) hc,
-    fun _ _ _ h0 ht ↦ abs_le_N_of_le_exitTime hc h0 ht⟩
+/-- **Bounded jumps give local boundedness**: an adapted càdlàg process whose jumps are at most `c`
+in absolute value is locally bounded. -/
+theorem isLocallyBounded_of_jump_le {c : ℝ} (ha : StronglyAdapted 𝓕 X)
+    (hX : ∀ ω, IsCadlag (X · ω)) (hc : ∀ ω t, |X t ω - Function.leftLim (X · ω) t| ≤ c) :
+    IsLocallyBounded 𝓕 P (Function.uncurry X) := by
+  obtain ⟨ρ, b, hρ, hb⟩ := isLocallyBounded_leftProcess (P := P) ha hX
+  refine ⟨ρ, fun n ↦ c + b n, hρ, fun n ω t h0 ht ↦ ?_⟩
+  have h := abs_add_le (X t ω - Function.leftLim (X · ω) t) (Function.leftLim (X · ω) t)
+  rw [sub_add_cancel] at h
+  exact h.trans (add_le_add (hc ω t) (hb n ω t h0 ht))
+
+/-- An adapted càdlàg process whose jumps are almost surely bounded by one constant is locally
+bounded, if the filtration is complete. If the bound holds on every path, see
+`isLocallyBounded_of_jump_le`. -/
+theorem isLocallyBounded_of_ae_jump_le [𝓕.IsComplete P] (ha : StronglyAdapted 𝓕 X)
+    (hX : ∀ ω, IsCadlag (X · ω)) {c : ℝ}
+    (hc : ∀ᵐ ω ∂P, ∀ t, |X t ω - leftProcess X (t, ω)| ≤ c) :
+    IsLocallyBounded 𝓕 P (Function.uncurry X) := by
+  obtain ⟨Z, hZa, hZ, hAZ⟩ := exists_stronglyAdapted_forall_of_ae (P := P) ha
+    (p := fun x ↦ IsCadlag x ∧ ∀ t, |x t - Function.leftLim x t| ≤ |c|) (c := fun _ ↦ 0)
+    ⟨.const, fun t ↦ by
+      rw [continuous_const.continuousWithinAt.leftLim_eq, sub_self, abs_zero]; exact abs_nonneg c⟩
+    (hc.mono fun ω h ↦ ⟨hX ω, fun t ↦ (h t).trans (le_abs_self c)⟩)
+  exact (isLocallyBounded_of_jump_le (P := P) hZa (fun ω ↦ (hZ ω).1) fun ω t ↦ (hZ ω).2 t).congr_ae
+    (hAZ.mono fun ω h t ↦ (h t).symm)
+
+/-- **An adapted continuous process is locally bounded.** -/
+theorem isLocallyBounded_of_continuous (ha : StronglyAdapted 𝓕 X)
+    (hX : ∀ ω, Continuous (X · ω)) : IsLocallyBounded 𝓕 P (Function.uncurry X) :=
+  isLocallyBounded_of_jump_le (c := 0) ha (fun ω ↦ (hX ω).isCadlag) fun ω t ↦ by
+    rw [(hX ω).continuousWithinAt.leftLim_eq, sub_self, abs_zero]
 
 /-! ### Dominated convergence along a localising sequence -/
 

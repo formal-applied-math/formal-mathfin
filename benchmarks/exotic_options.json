@@ -64,7 +64,7 @@
     {
       "id": "mf-chooser-decompose",
       "name": "Chooser Option Payoff Decomposition (via Put-Call Parity)",
-      "description": "At the chooser date t, max(C_t, P_t) = C_t + max(0, K·e^{-r(T-t)} - S_t). Hence a chooser = long call (strike K, mat. T) + long put-payoff at date t with adjusted strike.",
+      "description": "Assuming put-call parity at the chooser date, C − P = S − K' with K' = K e^{-r(T−t)}, the chooser payoff satisfies max(C, P) = C + max(0, K' − S): the call plus a put payoff with strike K'. Parity is a hypothesis of this algebraic identity.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.Chooser\n\nopen Real\nopen MathFinLib\n\ntheorem chooser_via_pcp_thm (C P S K_disc : ℝ) (hPCP : C - P = S - K_disc) :\n    max C P = C + max 0 (K_disc - S) :=\n  MathFinLib.chooser_via_pcp _ _ _ _ hPCP\n"
@@ -110,7 +110,7 @@
     {
       "id": "mf-lookback-payoff-ge-vanilla",
       "name": "Lookback Call Payoff ≥ Vanilla Call Payoff",
-      "description": "Since the running max M ≥ S_T, max(M - K, 0) ≥ max(S_T - K, 0). Hence lookback call ≥ vanilla call (static lower bound).",
+      "description": "For real numbers S ≤ M and any strike K, max(S − K, 0) ≤ max(M − K, 0). With M read as the running maximum, the lookback call payoff is at least the vanilla call payoff; the inequality M ≥ S is assumed, and no price comparison is stated.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.Lookback\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem lookback_payoff_ge_vanilla_thm (M S K : ℝ) (h : S ≤ M) :\n    max (S - K) 0 ≤ max (M - K) 0 :=\n  MathFinLib.lookback_payoff_ge_vanilla M S K h\n"
@@ -157,7 +157,7 @@
       "id": "mf-asian-geom-driver-gaussian",
       "name": "Two-Date Geometric-Asian Log-Driver is Gaussian",
       "domain": "mathematical_finance",
-      "description": "The geometric-average Asian option's log-driver at two sampling dates s <= t is Gaussian: the average of the Brownian values (B_s + B_t)/2 -- the Gaussian part of log sqrt(S_s * S_t) under GBM -- has the centred Gaussian law N(0, (3s+t)/4), the variance being the covariance sum (s + 2*min(s,t) + t)/4. Turns the geometric average into a priceable lognormal, complementing the AM-GM payoff bound (mf-asian-geom-le-arith-two). The derivation reads the sum of Brownian values as a single Wiener integral of the deterministic step kernel 1/2*(1_{(0,s]} + 1_{(0,t]}) via the new identity int 1_{(0,u]} dB = B_u, so wienerIntegralLp_hasLaw_gaussian gives the Gaussian law and the variance is the kernel L2-norm evaluated through the Brownian covariance int B_s * B_t = min(s,t).",
+      "description": "For a pre-Brownian motion B and dates s ≤ t, the average (B_s + B_t)/2, which is the Brownian part (up to the factor sigma) of log sqrt(S_s·S_t) under geometric Brownian motion, has the Gaussian law N(0, (3s+t)/4). It is the Wiener integral of the step kernel 1/2·(1_(0,s] + 1_(0,t]), whose squared L² norm is (s + 2·min(s,t) + t)/4.",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.AsianGeometric\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\n/-- **Two-date geometric-Asian log-driver is Gaussian.**\nFor a Black–Scholes GBM `S_u = S₀·exp((r−σ²/2)u + σ B_u)` sampled at two dates\n`s ≤ t`, the geometric average `√(S_s·S_t)` is lognormal because its log-driver —\nthe average of the Brownian values `(B_s + B_t)/2` — is Gaussian with the\ncovariance-sum variance `(s + 2·min(s,t) + t)/4 = (3s+t)/4`.\nRe-exports `MathFinLib.asianGeom_driver_hasLaw`. -/\ntheorem asian_geom_driver_gaussian\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    {s t : ℝ≥0} (hst : s ≤ t) (hsT : s ≤ T) (htT : t ≤ T) :\n    HasLaw (fun ω => (B s ω + B t ω) / 2)\n      (gaussianReal 0 ((3 * (s : ℝ) + t) / 4).toNNReal) μ :=\n  MathFinLib.asianGeom_driver_hasLaw hB T hst hsT htT\n"
       },
@@ -167,7 +167,7 @@
         "citations": [],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Models.BlackScholes.AsianGeometric (asianGeom_driver_hasLaw). The two-date geometric-Asian log-driver (B_s + B_t)/2 has law N(0, (3s+t)/4). Route: (B_s + B_t)/2 = int 1/2*(1_{(0,s]} + 1_{(0,t]}) dB is a single Wiener integral of a deterministic step kernel, using the new foundational identity wienerIntegralLp_stepIndicator (MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator: int 1_{(s,t]} dB = B_t - B_s, from LinearMap.extendOfNorm_eq on the single-basis coefficient); so wienerIntegralLp_hasLaw_gaussian gives the centred Gaussian law, its variance the kernel L2-norm computed on the Omega-side through the Brownian covariance integral_mul_eval (int B_u * B_v = min(u,v)) plus zero-start B_0 = 0 a.s. (from int B_0^2 = 0). Same 'sum of Brownian values as a Wiener integral of a step kernel' route as the Vasicek bond price for the integrated rate; here the kernel is a sum of indicators. Honest scope: two dates (matching the AM-GM entry mf-asian-geom-le-arith-two); the n-date extension is the Finset covariance sum (1/n^2) sum sum min(t_i, t_j), unblocked by the same crux. Axioms-clean: [propext, Classical.choice, Quot.sound]."
+        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Models.BlackScholes.AsianGeometric (asianGeom_driver_hasLaw). The two-date geometric-Asian log-driver (B_s + B_t)/2 has law N(0, (3s+t)/4). Route: (B_s + B_t)/2 = int 1/2*(1_{(0,s]} + 1_{(0,t]}) dB is a single Wiener integral of a deterministic step kernel, using the new foundational identity wienerIntegralLp_stepIndicator (MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator: int 1_{(s,t]} dB = B_t - B_s, from LinearMap.extendOfNorm_eq on the single-basis coefficient); so wienerIntegralLp_hasLaw_gaussian gives the centred Gaussian law, its variance the kernel L2-norm computed on the Omega-side through the Brownian covariance integral_mul_eval (int B_u * B_v = min(u,v)) plus zero-start B_0 = 0 a.s. (from int B_0^2 = 0). Same 'sum of Brownian values as a Wiener integral of a step kernel' route as the Vasicek bond price for the integrated rate; here the kernel is a sum of indicators. Honest scope: two dates (matching the AM-GM entry mf-asian-geom-le-arith-two); the n-date law is the entry mf-asian-geom-n-driver. Axioms-clean: [propext, Classical.choice, Quot.sound]."
       }
     },
     {
@@ -215,7 +215,7 @@
     {
       "id": "mf-quanto-forward-grounded",
       "name": "Quanto Forward Derived from a Joint-Gaussian FX Model",
-      "description": "FX-density-weighted foreign expectation of the terminal equals quantoForward; the -rho sigma_S sigma_FX drift is derived, not posited.",
+      "description": "In a joint-Gaussian FX model in which one rate r is both the foreign asset's drift before the change of measure and the domestic rate, with T ≥ 0, correlation ρ² ≤ 1 and independent standard normal drivers, the FX-density-weighted expectation of the foreign terminal price equals S0·exp((r − ρ·σ_S·σ_FX)·T). The drift adjustment −ρ·σ_S·σ_FX is computed from the density, not posited.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Models.BlackScholes.QuantoGrounding\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Girsanov-grounded quanto forward.** The FX-density-weighted foreign expectation of the\nforeign terminal equals the quanto-adjusted forward `S₀·exp((r_dom − ρ σ_S σ_FX)T)` — the\n`−ρ σ_S σ_FX` drift adjustment is the log-covariance produced by the change of measure, not an\nassumption. Re-exports `MathFinLib.quantoForward_of_gaussian`. -/\ntheorem quanto_forward_grounded\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (S₀ r_dom σ_S σ_FX ρ T : ℝ) (hT : 0 ≤ T) (hρ : ρ ^ 2 ≤ 1)\n    {Z_S Z_perp : Ω → ℝ}\n    (hZS : HasLaw Z_S (gaussianReal 0 1) μ) (hZperp : HasLaw Z_perp (gaussianReal 0 1) μ)\n    (hZSm : Measurable Z_S) (hZperpm : Measurable Z_perp)\n    (hindep : IndepFun Z_S Z_perp μ) :\n    ∫ ω, (S₀ * Real.exp ((r_dom - σ_S ^ 2 / 2) * T + σ_S * Real.sqrt T * Z_S ω))\n        * Real.exp (-(σ_FX * Real.sqrt T)\n            * (ρ * Z_S ω + Real.sqrt (1 - ρ ^ 2) * Z_perp ω) - σ_FX ^ 2 * T / 2) ∂μ\n      = quantoForward S₀ r_dom ρ σ_S σ_FX T :=\n  MathFinLib.quantoForward_of_gaussian S₀ r_dom σ_S σ_FX ρ T hT hρ hZS hZperp hZSm hZperpm hindep\n"

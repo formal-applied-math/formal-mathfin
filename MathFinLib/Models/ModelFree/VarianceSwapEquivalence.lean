@@ -9,16 +9,16 @@ public import MathFinLib.Models.ModelFree.VarianceSwapLimit
 public import MathFinLib.Models.ModelFree.VarianceSwap
 
 /-!
-# Variance-swap form equivalence (phase 45)
+# Variance-swap form equivalence
 
 Two *functionals* of the BS price process both yield the variance-swap
 fair strike `σ²`:
 
-1. **Log-payoff replication** (Demeterfi-Derman-Kamal 1999, pre-existing
+1. **Log-payoff replication** (Demeterfi-Derman-Kamal 1999,
    `Models/ModelFree/VarianceSwap.lean` `varianceSwap_log_contribution`):
    `(2/T) · E_Q[log(F/S_T)] = σ²`.
 
-2. **Realised-variance QV limit** (Phase 34 `tendsto_expected_bsLogPrice_equipartition_sum`):
+2. **Realised-variance QV limit** (`tendsto_expected_bsLogPrice_equipartition_sum`):
    `lim_n E_Q[Σ_k (log S_{(k+1)T/(n+1)} − log S_{kT/(n+1)})²] = σ²·T`.
 
 The two forms compute the same `σ²` from different *integrals* of the same
@@ -46,9 +46,8 @@ volatility.
   `Tendsto`, `tendsto_expected_bsLogPrice_equipartition_sum`), under a
   Brownian-quadratic-variation hypothesis on the driver.
 
-The full equivalence at the *random-variable* level (showing both functionals
-coincide on the path of `S_t`, not just on their values) would require the
-continuous Itô-to-log identity, which is gated.
+The agreement is one of values. That the two functionals agree path by path is not
+stated here.
 
 ## References
 
@@ -76,15 +75,9 @@ log-price both yield `σ²`:
   (`varianceSwap_log_contribution`), and
 * the **realised-variance QV limit** — the *actual* equipartition functional
   `lim_n E_Q[Σ_k (Δlog S)²]` — converges to `σ²·T`
-  (`tendsto_expected_bsLogPrice_equipartition_sum`, Phase 34).
+  (`tendsto_expected_bsLogPrice_equipartition_sum`).
 
-Unlike a tautological `σ² = σ²` restatement, **both conjuncts here are the
-genuine functionals**: the second is the honest `Tendsto` of the squared-
-increment sum, not a placeholder. `hB` is load-bearing (it feeds the QV-limit
-theorem), and `hT : 0 < T` feeds both conjuncts — its `≠ 0` half the log
-form, its `≤` half the QV limit. This is the real model-level equivalence of
-the static-replication and realised-variance characterisations of the fair
-strike. -/
+`hB` is used for the limit and `0 < T` for both parts. -/
 theorem varianceSwap_log_eq_QV_limit_value
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {B : ℝ → Ω → ℝ} (hB : BrownianQuadraticVariation μ B)

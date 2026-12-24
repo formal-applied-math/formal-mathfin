@@ -5,7 +5,7 @@ Authors: Yang Ye, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Jumps.PoissonInterarrival
+public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Laws.ExpMin
 import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
@@ -31,10 +31,9 @@ constructed `τ` (`DefaultDensity.protectionLeg_eq_integral_coxDefaultTime`), us
 
 The module layers:
 
-* **The counting/first-arrival substrate in credit variables** — the
-  constant-intensity reading of the Poisson first-arrival laws
-  (`PoissonInterarrival.survival_eq`,
-  `PoissonInterarrival.map_firstArrival_eq_expMeasure`).
+* **The first arrival in credit variables** — the constant-intensity reading of the law of the
+  first arrival of a Poisson process (`IsPoissonProcess.measure_count_eq_zero`,
+  `IsPoissonProcess.map_interarrival`).
 * **Constant intensity** — the two CDS legs in closed form: the risky annuity
   `(1 − e^{−(r+λ)T})/(r+λ)`, the protection leg as hazard times the annuity,
   and the leg balance realizing `cds_leg_equality` at the concrete integral
@@ -80,8 +79,8 @@ this.
 
 ## Main results
 
-* `defaultSurvival_const`: if `τ` is the first arrival of a counting process with Poisson
-  increments of rate `rate`, then `P(τ > t) = e^{−rate·t}` for `t ≥ 0`.
+* `defaultSurvival_const`: if `τ` is the first arrival of a Poisson process of rate `rate`, then
+  `P(τ > t) = e^{−rate·t}`.
 * `riskyAnnuity_eq`, `riskyAnnuity_pos`: the constant-intensity risky annuity equals
   `(1 − e^{−(r+λ)T})/(r+λ)` when `r + λ ≠ 0`, and is positive for `T > 0`.
 * `cdsLegs_balance_const`: for `T > 0`, premium and protection legs at constant intensity
@@ -124,20 +123,14 @@ section FirstArrival
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
-/-- **Survival of the default time under constant intensity** — the credit
-reading of the first-arrival survival law: under a rate-`rate` Poisson
-counting process, a default time `τ` characterized by `τ > t ↔ N_t = 0` has
-`P(τ > t) = e^{−rate·t}`. Consumes `PoissonInterarrival.survival_eq`. -/
-theorem defaultSurvival_const {rate : ℝ≥0} {N : ℝ → Ω → ℕ}
-    (hmeas : ∀ t, Measurable (N t)) (hzero : ∀ ω, N 0 ω = 0)
-    (hincr : ∀ ⦃s t : ℝ⦄, 0 ≤ s → (hst : s ≤ t) →
-      Measure.map (fun ω ↦ N t ω - N s ω) μ
-        = poissonMeasure (rate * ⟨t - s, sub_nonneg.mpr hst⟩))
-    {τ : Ω → ℝ} (hτfirst : ∀ ⦃t : ℝ⦄, 0 ≤ t → {ω | t < τ ω} = {ω | N t ω = 0})
-    {t : ℝ} (ht : 0 ≤ t) :
-    μ {ω | t < τ ω} = ENNReal.ofReal (rexp (-((rate : ℝ) * t))) := by
-  rw [hτfirst ht]
-  exact PoissonInterarrival.survival_eq hmeas hzero hincr ht
+/-- **Survival of the default time under constant intensity**: if default is the first arrival of
+a Poisson process `N` of rate `rate`, that is, `τ > t ↔ N_t = 0`, then `P(τ > t) = e^{−rate·t}`. -/
+theorem defaultSurvival_const [IsProbabilityMeasure μ] {rate : ℝ≥0} {N : ℝ≥0 → Ω → ℕ}
+    (hN : IsPoissonProcess N rate μ) {τ : Ω → ℝ}
+    (hτ : ∀ (t : ℝ≥0) ω, (t : ℝ) < τ ω ↔ N t ω = 0) (t : ℝ≥0) :
+    μ {ω | (t : ℝ) < τ ω} = ENNReal.ofReal (rexp (-((rate : ℝ) * t))) := by
+  simp_rw [hτ t]
+  exact hN.measure_count_eq_zero t
 
 end FirstArrival
 

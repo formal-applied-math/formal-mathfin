@@ -5,10 +5,10 @@
     {
       "id": "mf-gaussian-var-affine",
       "name": "Gaussian VaR Affine Invariance",
-      "description": "For a gaussian loss L ~ N(μ, σ²), VaR_α(aL + b) = a·VaR_α(L) + b for a ≥ 0.",
+      "description": "For a Gaussian loss X, a level α ∈ (0, 1), a ≥ 0 and a constant b: VaR_α(aX + b) = a(E X + sd(X)·Φ⁻¹(α)) + b, that is a·VaR_α(X) + b in closed form. VaR is the α-quantile of the loss.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib\n\ntheorem gaussian_var_affine_thm (μ σ z a b : ℝ) (ha : 0 ≤ a) :\n    MathFinLib.gaussianVaR (a * μ + b) (|a| * σ) z =\n      a * MathFinLib.gaussianVaR μ σ z + b :=\n  MathFinLib.gaussianVaR_affine μ σ z a b ha\n"
+        "lean": "import MathFinLib.Risk.GaussianValueAtRisk\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_var_affine_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasGaussianLaw X P) {α : ℝ} (hα : α ∈ Ioo 0 1) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :\n    valueAtRisk (fun ω ↦ a * X ω + b) P α = a * (P[X] + √Var[X; P] * PhiInv α) + b :=\n  valueAtRisk_affine_of_hasGaussianLaw hX hα ha b"
       },
       "metadata": {
         "chapter": 13,
@@ -21,16 +21,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring on the definition VaR = μ + σ·z. Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. valueAtRisk_affine_of_hasGaussianLaw in MathFinLib/Risk/GaussianValueAtRisk.lean: translation invariance and positive homogeneity of value-at-risk, which hold for every loss (valueAtRisk_add_const, valueAtRisk_const_mul), and the closed form of the Gaussian quantile. A degenerate (constant) Gaussian is allowed. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-cvar-affine",
       "name": "Gaussian CVaR Affine Invariance",
-      "description": "For a gaussian loss L ~ N(μ, σ²), CVaR_α(aL + b) = a·CVaR_α(L) + b for a ≥ 0.",
+      "description": "For a Gaussian loss X, a level α ∈ (0, 1), a ≥ 0 and a constant b: ES_α(aX + b) = a(E X + sd(X)·ϕ(Φ⁻¹(α))/(1 − α)) + b, that is a·ES_α(X) + b in closed form. ES_α is the average of the value-at-risk over the levels in (α, 1).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib\n\ntheorem gaussian_cvar_affine_thm (μ σ z α a b : ℝ) (ha : 0 ≤ a) :\n    MathFinLib.gaussianCVaR (a * μ + b) (|a| * σ) z α =\n      a * MathFinLib.gaussianCVaR μ σ z α + b :=\n  MathFinLib.gaussianCVaR_affine μ σ z α a b ha\n"
+        "lean": "import MathFinLib.Risk.GaussianExpectedShortfall\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_cvar_affine_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasGaussianLaw X P) {α : ℝ} (hα : α ∈ Ioo 0 1) {a : ℝ} (ha : 0 ≤ a) (b : ℝ) :\n    expectedShortfall (fun ω ↦ a * X ω + b) P α =\n      a * gaussianCVaR P[X] √Var[X; P] (PhiInv α) α + b :=\n  expectedShortfall_affine_of_hasGaussianLaw hX hα ha b"
       },
       "metadata": {
         "chapter": 13,
@@ -43,16 +43,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring on the definition CVaR = μ + σ·φ(z)/(1-α). Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. expectedShortfall_affine_of_hasGaussianLaw in MathFinLib/Risk/GaussianExpectedShortfall.lean: translation invariance and positive homogeneity of expected shortfall, which hold for every integrable loss, and the Gaussian closed form gaussianCVaR. A degenerate (constant) Gaussian is allowed. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-var-standard",
       "name": "Gaussian VaR for Standard Normal",
-      "description": "Standard normal VaR collapses to the quantile: VaR_α(N(0,1)) = z_α.",
+      "description": "The value-at-risk of a standard normal loss at a level α ∈ (0, 1) is the normal quantile: VaR_α(X) = Φ⁻¹(α) for X ~ N(0, 1).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib\n\ntheorem gaussian_var_standard_thm (z : ℝ) :\n    MathFinLib.gaussianVaR 0 1 z = z :=\n  MathFinLib.gaussianVaR_standard z\n"
+        "lean": "import MathFinLib.Risk.GaussianValueAtRisk\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_var_standard_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasLaw X (gaussianReal 0 1) P) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    valueAtRisk X P α = PhiInv α :=\n  valueAtRisk_of_hasLaw_stdNormal hX hα"
       },
       "metadata": {
         "chapter": 13,
@@ -65,16 +65,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from the definition 0 + 1·z = z. Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. valueAtRisk_of_hasLaw_stdNormal in MathFinLib/Risk/GaussianValueAtRisk.lean, the case m = 0, σ = 1 of valueAtRisk_of_hasLaw_gaussianReal. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-cvar-standard",
       "name": "Gaussian CVaR for Standard Normal",
-      "description": "Standard normal CVaR equals ϕ(z)/(1-α): CVaR_α(N(0,1)) = ϕ(z_α)/(1-α).",
+      "description": "The expected shortfall of a standard normal loss at a level α ∈ (0, 1) is the normal density at the quantile over the tail probability: ES_α(X) = ϕ(Φ⁻¹(α))/(1 − α) for X ~ N(0, 1).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib ProbabilityTheory\n\ntheorem gaussian_cvar_standard_thm (z α : ℝ) :\n    MathFinLib.gaussianCVaR 0 1 z α = gaussianPDFReal 0 1 z / (1 - α) :=\n  MathFinLib.gaussianCVaR_standard z α\n"
+        "lean": "import MathFinLib.Risk.GaussianExpectedShortfall\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_cvar_standard_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {X : Ω → ℝ} (hX : HasLaw X (gaussianReal 0 1) P) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    expectedShortfall X P α = gaussianPDFReal 0 1 (PhiInv α) / (1 - α) :=\n  expectedShortfall_of_hasLaw_stdNormal hX hα"
       },
       "metadata": {
         "chapter": 13,
@@ -87,16 +87,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from the definition 0 + 1·ϕ(z)/(1-α). Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. expectedShortfall_of_hasLaw_stdNormal in MathFinLib/Risk/GaussianExpectedShortfall.lean, the case m = 0, σ = 1 of expectedShortfall_of_hasLaw_gaussianReal. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-cvar-sub-var",
       "name": "Gaussian CVaR Minus VaR",
-      "description": "CVaR_α(L) − VaR_α(L) = σ·(ϕ(z)/(1-α) − z) for gaussian L ~ N(μ, σ²). The two coincide only when ϕ(z)/(1-α) = z (rarely true in practice).",
+      "description": "For a Gaussian loss X and a level α ∈ (0, 1): ES_α(X) − VaR_α(X) = sd(X)·(ϕ(z)/(1 − α) − z) with z = Φ⁻¹(α). The gap is the standard deviation times a factor that depends on the level only.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib ProbabilityTheory\n\ntheorem gaussian_cvar_sub_var_thm (μ σ z α : ℝ) :\n    MathFinLib.gaussianCVaR μ σ z α - MathFinLib.gaussianVaR μ σ z =\n      σ * (gaussianPDFReal 0 1 z / (1 - α) - z) :=\n  MathFinLib.gaussianCVaR_sub_VaR μ σ z α\n"
+        "lean": "import MathFinLib.Risk.GaussianExpectedShortfall\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_cvar_sub_var_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X : Ω → ℝ}\n    (hX : HasGaussianLaw X P) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    expectedShortfall X P α - valueAtRisk X P α =\n      √Var[X; P] * (gaussianPDFReal 0 1 (PhiInv α) / (1 - α) - PhiInv α) :=\n  expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw hX hα"
       },
       "metadata": {
         "chapter": 13,
@@ -109,16 +109,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring on the definitions. Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw in MathFinLib/Risk/GaussianExpectedShortfall.lean, the difference of the two closed forms. A degenerate (constant) Gaussian is allowed. That the factor is positive is not part of the entry. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-var-vol-scaling",
       "name": "Gaussian VaR Time Aggregation",
-      "description": "For iid gaussian increments aggregating to L_T ~ N(T·μ, T·σ²), VaR_α(L_T) = T·μ + σ·√T·z. The √T volatility scaling rule.",
+      "description": "The square-root-of-time rule for independent Gaussian losses: if L_0, L_1, … are independent with the law N(m, v), then VaR_α(L_0 + … + L_{n−1}) = n·m + √n·√v·Φ⁻¹(α) for every n and every level α ∈ (0, 1). The mean term grows with the horizon and the volatility term with its square root.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Gaussian\n\nopen MathFinLib Real\n\ntheorem gaussian_var_vol_scaling_thm (μ σ z T : ℝ) :\n    MathFinLib.gaussianVaR (T * μ) (σ * Real.sqrt T) z =\n      T * μ + σ * Real.sqrt T * z :=\n  MathFinLib.gaussianVaR_volatility_scaling μ σ z T\n"
+        "lean": "import MathFinLib.Risk.SquareRootOfTime\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_var_vol_scaling_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {L : ℕ → Ω → ℝ}\n    {m : ℝ} {v : ℝ≥0} (hL : ∀ i, HasLaw (L i) (gaussianReal m v) P) (hind : iIndepFun L P)\n    (n : ℕ) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    valueAtRisk (fun ω ↦ ∑ i ∈ Finset.range n, L i ω) P α = n * m + √n * √v * PhiInv α :=\n  valueAtRisk_sum_range_of_hasLaw_gaussianReal hL hind n hα"
       },
       "metadata": {
         "chapter": 13,
@@ -131,7 +131,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring on VaR(T·μ, σ√T, z) = T·μ + σ√T·z. Lives in MathFinLib/Risk/Gaussian.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. valueAtRisk_sum_range_of_hasLaw_gaussianReal in MathFinLib/Risk/SquareRootOfTime.lean: the sum has the law N(n m, n v) (hasLaw_sum_range_gaussianReal, by convolution), whose quantile is explicit. The rule is exact because the losses are Gaussian and independent with one law. Axioms-clean."
       }
     },
     {
@@ -523,10 +523,10 @@
     {
       "id": "mf-gaussian-var-additive-rho-one",
       "name": "Gaussian VaR Additivity at Perfect Positive Correlation",
-      "description": "At ρ = 1 (perfect positive correlation), gaussian VaR is additive: VaR(L₁+L₂) = VaR(L₁) + VaR(L₂). The extremal case where diversification gives no benefit.",
+      "description": "For a jointly Gaussian pair of losses with correlation one (cov(X, Y) = sd(X)·sd(Y)), value-at-risk is additive at every level α ∈ (0, 1): VaR_α(X + Y) = VaR_α(X) + VaR_α(Y). Holding both positions brings no diversification.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Additivity\n\nopen MathFinLib\n\ntheorem gaussian_var_additive_thm {μ₁ μ₂ σ₁ σ₂ z : ℝ}\n    (h₁ : 0 ≤ σ₁) (h₂ : 0 ≤ σ₂) :\n    MathFinLib.gaussianVaR (μ₁ + μ₂)\n        (Real.sqrt (σ₁^2 + 2 * 1 * σ₁ * σ₂ + σ₂^2)) z =\n      MathFinLib.gaussianVaR μ₁ σ₁ z + MathFinLib.gaussianVaR μ₂ σ₂ z :=\n  MathFinLib.gaussianVaR_additive_at_rho_one h₁ h₂\n"
+        "lean": "import MathFinLib.Risk.VaRSuperadditivity\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_var_additive_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X Y : Ω → ℝ}\n    (h : HasGaussianLaw (fun ω ↦ (X ω, Y ω)) P)\n    (hcorr : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    valueAtRisk (fun ω ↦ X ω + Y ω) P α = valueAtRisk X P α + valueAtRisk Y P α :=\n  valueAtRisk_add_of_covariance_eq h hcorr hα"
       },
       "metadata": {
         "chapter": 13,
@@ -539,16 +539,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: σ₁²+2σ₁σ₂+σ₂² = (σ₁+σ₂)² + Real.sqrt_sq + ring. Lives in MathFinLib/Risk/Additivity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. valueAtRisk_add_of_covariance_eq in MathFinLib/Risk/VaRSuperadditivity.lean: standard deviations add up at correlation one (sqrt_variance_add_of_covariance_eq) and the value-at-risk of a Gaussian loss is E + sd·Φ⁻¹(α). Degenerate margins are allowed. For correlation below one see qrm-var-gaussian-subadditive-iff. Axioms-clean."
       }
     },
     {
       "id": "mf-gaussian-cvar-additive-rho-one",
       "name": "Gaussian CVaR Additivity at Perfect Positive Correlation",
-      "description": "At ρ = 1, gaussian CVaR is additive: CVaR(L₁+L₂) = CVaR(L₁) + CVaR(L₂).",
+      "description": "For a jointly Gaussian pair of losses with correlation one (cov(X, Y) = sd(X)·sd(Y)), expected shortfall is additive at every level α ∈ (0, 1): ES_α(X + Y) = ES_α(X) + ES_α(Y).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Additivity\n\nopen MathFinLib\n\ntheorem gaussian_cvar_additive_thm {μ₁ μ₂ σ₁ σ₂ z α : ℝ}\n    (h₁ : 0 ≤ σ₁) (h₂ : 0 ≤ σ₂) :\n    MathFinLib.gaussianCVaR (μ₁ + μ₂)\n        (Real.sqrt (σ₁^2 + 2 * 1 * σ₁ * σ₂ + σ₂^2)) z α =\n      MathFinLib.gaussianCVaR μ₁ σ₁ z α + MathFinLib.gaussianCVaR μ₂ σ₂ z α :=\n  MathFinLib.gaussianCVaR_additive_at_rho_one h₁ h₂\n"
+        "lean": "import MathFinLib.Risk.GaussianExpectedShortfall\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gaussian_cvar_additive_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {X Y : Ω → ℝ}\n    (h : HasGaussianLaw (fun ω ↦ (X ω, Y ω)) P)\n    (hcorr : cov[X, Y; P] = √Var[X; P] * √Var[Y; P]) {α : ℝ} (hα : α ∈ Ioo 0 1) :\n    expectedShortfall (fun ω ↦ X ω + Y ω) P α =\n      expectedShortfall X P α + expectedShortfall Y P α :=\n  expectedShortfall_add_of_covariance_eq h hcorr hα"
       },
       "metadata": {
         "chapter": 13,
@@ -561,7 +561,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof: σ₁²+2σ₁σ₂+σ₂² = (σ₁+σ₂)² + Real.sqrt_sq + ring. Lives in MathFinLib/Risk/Additivity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. expectedShortfall_add_of_covariance_eq in MathFinLib/Risk/GaussianExpectedShortfall.lean: standard deviations add up at correlation one (sqrt_variance_add_of_covariance_eq) and the expected shortfall of a Gaussian loss is E + sd·ϕ(Φ⁻¹(α))/(1 − α). Degenerate margins are allowed. For a general jointly Gaussian pair the inequality ≤ is mf-gaussian-cvar-subadditive-jointly-gaussian. Axioms-clean."
       }
     },
     {
@@ -582,7 +582,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation (upgraded-properly 2026-06-04): the genuine Rockafellar-Uryasev VARIATIONAL theorem for the Gaussian loss L = mu + sigma*Z — IsLeast: CVaR_alpha is the least value of g(c) = c + E[(L-c)+]/(1-alpha) over all thresholds c, attained at c = VaR_alpha (gaussianCVaR_isLeast_ruObjective, Risk/RockafellarUryasev.lean). Minimality by the pointwise certificate (L-c)+ >= (L-c)*1_{Z>z} integrated against the Gaussian density; the attained value via the expected-shortfall closed form E[(Z-z)+] = phi(z) - z(1-Phi(z)) built on the truncated-first-moment primitive. Quantile-parametrized (z with Phi(z) = alpha; no Phi-inverse API exists at the Mathlib pin). Replaces the former algebraic additive-identity shadow. Axioms-clean."
+        "formalization_scope": "Full derivation: the Rockafellar-Uryasev VARIATIONAL theorem for the Gaussian loss L = mu + sigma*Z — IsLeast: CVaR_alpha is the least value of g(c) = c + E[(L-c)+]/(1-alpha) over all thresholds c, attained at c = VaR_alpha (gaussianCVaR_isLeast_ruObjective, Risk/RockafellarUryasev.lean). Minimality by the pointwise certificate (L-c)+ >= (L-c)*1_{Z>z} integrated against the Gaussian density; the attained value via the expected-shortfall closed form E[(Z-z)+] = phi(z) - z(1-Phi(z)) built on the truncated-first-moment primitive. Quantile-parametrized (z with Phi(z) = alpha). Axioms-clean."
       }
     },
     {
@@ -670,7 +670,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full proof re-exported from MathFinLib/Risk/PositionsConvention.lean. The library has one coherence structure, IsCoherentRiskMeasure (MathFinLib/Risk/Coherent.lean), in the loss convention; the positions axioms are written out in the statement rather than bundled in a second structure. SCOPE: finite state space with a finite measure charging every state (counting measure is the model case), where almost-sure order is the pointwise order and every function is integrable; for a measure with null states, or an infinite space, the two conventions are related by the same sign flip but the equivalence is not stated. The Challenge/Solution pair (Challenge.lean, Solution.lean) discharges the positions-convention representation theorem through this equivalence. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full proof re-exported from MathFinLib/Risk/PositionsConvention.lean. The library has one coherence structure, IsCoherentRiskMeasure (MathFinLib/Risk/Coherent.lean), in the loss convention; the positions axioms are written out in the statement rather than bundled in a second structure. SCOPE: finite state space with a finite measure charging every state (counting measure is the model case), where almost-sure order is the pointwise order and every function is integrable; for a measure with null states, or an infinite space, the two conventions are related by the same sign flip but the equivalence is not stated. The Challenge/Solution pair in Palomar/ADEH/ discharges the positions-convention representation theorem through this equivalence. No axioms beyond Mathlib defaults."
       }
     },
     {
@@ -929,9 +929,9 @@
       "id": "mf-utility-acceptance-not-cone",
       "name": "Expected-Utility Acceptance Sets Are Convex but Need Not Be Coherent",
       "domain": "mathematical_finance",
-      "description": "On a finite state space with weights p ≥ 0, a position X is acceptable to an expected-utility agent with utility u and wealth W if u(W) ≤ Σ p_i u(W + X_i). For u concave on a set S of wealth levels, every convex combination of two acceptable positions whose wealth stays in S is acceptable; log utility is the instance S = (0, ∞). A binary Kelly bet of fraction f at odds b (win probability p) is acceptable under log utility at unit wealth iff its expected log-growth p log(1 + fb) + (1 − p) log(1 − f) is nonnegative. On a fair coin at unit wealth, log utility accepts X = (1/2, −1/4) but rejects 3X (both keep wealth positive), so no coherent risk measure of losses (Artzner–Delbaen–Eber–Heath axioms in the loss convention, for any finite measure on the two states) has the log-utility acceptance set {L : ρ(L) ≤ 0} on the losses that keep wealth positive, where a loss L is acceptable when the position −L is. Only this explicit counterexample is proved, not a general statement about all strictly concave utilities.",
+      "description": "On a finite state space with weights p ≥ 0, a position X is acceptable to an expected-utility agent with utility u and wealth W if u(W) ≤ Σ p_i u(W + X_i). For u concave on a set S of wealth levels, every convex combination of two acceptable positions whose wealth stays in S is acceptable; log utility is the instance S = (0, ∞). A binary Kelly bet of fraction f < 1 at odds b with 1 + fb > 0 (win probability p) is acceptable under log utility at unit wealth iff its expected log-growth p log(1 + fb) + (1 − p) log(1 − f) is nonnegative. On a fair coin at unit wealth, log utility accepts X = (1/2, −1/4) but rejects 3X (both keep wealth positive), so no coherent risk measure of losses (Artzner–Delbaen–Eber–Heath axioms in the loss convention, for any finite measure on the two states) has the log-utility acceptance set {L : ρ(L) ≤ 0} on the losses that keep wealth positive, where a loss L is acceptable when the position −L is. Only this explicit counterexample is proved, not a general statement about all strictly concave utilities.",
       "code": {
-        "lean": "import MathFinLib.Risk.UtilityDerivation\n\nopen MathFinLib\n\n/-- A utility concave on a set `S` of wealth levels makes the acceptance set convex, for\npositions that keep wealth in `S`. -/\ntheorem utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) {S : Set ℝ}\n    {u : ℝ → ℝ} (hu : ConcaveOn ℝ S u) (W : ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)\n    {X Y : ι → ℝ} (hXS : ∀ i ∈ s, W + X i ∈ S) (hYS : ∀ i ∈ s, W + Y i ∈ S)\n    {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p u W X) (hY : acceptableUnderUtility s p u W Y) :\n    acceptableUnderUtility s p u W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_convex s p hu W hp hXS hYS hα hα1 hX hY\n\n/-- Log utility, concave on positive wealth, gives a convex acceptance set there. -/\ntheorem log_utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) (W : ℝ)\n    (hp : ∀ i ∈ s, 0 ≤ p i) {X Y : ι → ℝ} (hXS : ∀ i ∈ s, 0 < W + X i)\n    (hYS : ∀ i ∈ s, 0 < W + Y i) {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p Real.log W X) (hY : acceptableUnderUtility s p Real.log W Y) :\n    acceptableUnderUtility s p Real.log W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_log_convex s p W hp hXS hYS hα hα1 hX hY\n\n/-- A Kelly bet is acceptable under log utility at unit wealth iff its expected log-growth is\nnonnegative. -/\ntheorem kelly_log_acceptance_thm (p b f : ℝ) :\n    acceptableUnderUtility Finset.univ ![p, 1 - p] Real.log 1 ![f * b, -f] ↔\n      0 ≤ kellyGrowth p b f :=\n  acceptableUnderUtility_log_iff_kellyGrowth p b f\n\n/-- The log-utility acceptance set of a fair coin, on the losses that keep wealth positive, is\nthe acceptance set of no coherent risk measure of losses: it is not a cone. -/\ntheorem log_acceptance_not_coherent_thm :\n    ¬∃ (P : MeasureTheory.Measure (Fin 2)) (_ : MeasureTheory.IsFiniteMeasure P)\n      (ρ : (Fin 2 → ℝ) → ℝ), IsCoherentRiskMeasure P ρ ∧\n      ∀ L, (∀ i, 0 < 1 + (-L) i) →\n        (ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L)) :=\n  not_exists_isCoherentRiskMeasure_log_acceptance\n"
+        "lean": "import MathFinLib.Risk.UtilityDerivation\n\nopen MathFinLib\n\n/-- A utility concave on a set `S` of wealth levels makes the acceptance set convex, for\npositions that keep wealth in `S`. -/\ntheorem utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) {S : Set ℝ}\n    {u : ℝ → ℝ} (hu : ConcaveOn ℝ S u) (W : ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)\n    {X Y : ι → ℝ} (hXS : ∀ i ∈ s, W + X i ∈ S) (hYS : ∀ i ∈ s, W + Y i ∈ S)\n    {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p u W X) (hY : acceptableUnderUtility s p u W Y) :\n    acceptableUnderUtility s p u W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_convex s p hu W hp hXS hYS hα hα1 hX hY\n\n/-- Log utility, concave on positive wealth, gives a convex acceptance set there. -/\ntheorem log_utility_acceptance_convex_thm {ι : Type*} (s : Finset ι) (p : ι → ℝ) (W : ℝ)\n    (hp : ∀ i ∈ s, 0 ≤ p i) {X Y : ι → ℝ} (hXS : ∀ i ∈ s, 0 < W + X i)\n    (hYS : ∀ i ∈ s, 0 < W + Y i) {α : ℝ} (hα : 0 ≤ α) (hα1 : α ≤ 1)\n    (hX : acceptableUnderUtility s p Real.log W X) (hY : acceptableUnderUtility s p Real.log W Y) :\n    acceptableUnderUtility s p Real.log W (fun i ↦ α * X i + (1 - α) * Y i) :=\n  acceptableUnderUtility_log_convex s p W hp hXS hYS hα hα1 hX hY\n\n/-- A Kelly bet that keeps wealth positive in both outcomes is acceptable under log utility at unit\nwealth iff its expected log-growth is nonnegative. -/\ntheorem kelly_log_acceptance_thm (p : ℝ) {b f : ℝ} (_hwin : 0 < 1 + f * b) (_hlose : f < 1) :\n    acceptableUnderUtility Finset.univ ![p, 1 - p] Real.log 1 ![f * b, -f] ↔\n      0 ≤ kellyGrowth p b f :=\n  acceptableUnderUtility_log_iff_kellyGrowth p b f\n\n/-- The log-utility acceptance set of a fair coin, on the losses that keep wealth positive, is\nthe acceptance set of no coherent risk measure of losses: it is not a cone. -/\ntheorem log_acceptance_not_coherent_thm :\n    ¬∃ (P : MeasureTheory.Measure (Fin 2)) (_ : MeasureTheory.IsFiniteMeasure P)\n      (ρ : (Fin 2 → ℝ) → ℝ), IsCoherentRiskMeasure P ρ ∧\n      ∀ L, (∀ i, 0 < 1 + (-L) i) →\n        (ρ L ≤ 0 ↔ acceptableUnderUtility Finset.univ ![1 / 2, 1 / 2] Real.log 1 (-L)) :=\n  not_exists_isCoherentRiskMeasure_log_acceptance\n"
       },
       "metadata": {
         "chapter": 13,
@@ -1410,7 +1410,7 @@
     {
       "id": "mf-symmetric-complete-mixability",
       "name": "Centrally Symmetric Uniform Laws Are Completely Mixable in Even Numbers",
-      "description": "Let E be a finite-dimensional real vector space with a Haar measure (for instance ℝᵈ with Lebesgue measure), and let C be a measurable set in E of finite positive measure, symmetric about a point c (x ∈ C implies 2c − x ∈ C), and let k ≥ 1. Then there are 2k random vectors, each uniformly distributed on C, whose sum is almost surely constant. Convexity is not needed. For closed centrally symmetric convex bodies (parallelograms, discs, ellipsoids, boxes) this proves the case of the open problem MF-OP-016 (Wang 2015) for every even n ≥ d + 1; odd n, such as three copies of the uniform law on a parallelogram, is not covered.",
+      "description": "Let E be a finite-dimensional real vector space with a Haar measure (for instance ℝᵈ with Lebesgue measure), and let C be a measurable set in E of finite positive measure, symmetric about a point c (x ∈ C implies 2c − x ∈ C), and let k ≥ 1. Then there are 2k random vectors, each uniformly distributed on C, whose sum is almost surely constant. Convexity is not needed. For closed centrally symmetric convex bodies (parallelograms, discs, ellipsoids, boxes) this proves the case of the open problem MF-OP-016 (Wang 2015) for every even n ≥ d + 1. This entry says nothing about odd n; parallelotopes with any n ≥ 2 are mf-parallelotope-complete-mixability.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.CompleteMixability\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib\n\ntheorem symmetric_completelyMixable_thm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]\n    [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]\n    {C : Set E} (_hC : MeasurableSet C) (h0 : μ C ≠ 0) (htop : μ C ≠ ⊤) (c : E)\n    (hsymm : ∀ x ∈ C, 2 • c - x ∈ C) {k : ℕ} (hk : 1 ≤ k) :\n    ∃ π : Measure (Fin (k * 2) → E), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = μ[|C]) ∧ ∃ s, ∀ᵐ x ∂π, ∑ i, x i = s :=\n  completelyMixable_of_symmetric μ h0 htop c hsymm hk\n"
@@ -1431,7 +1431,7 @@
     {
       "id": "mf-parallelotope-complete-mixability",
       "name": "The Uniform Law on a Parallelotope Is Completely Mixable",
-      "description": "Let P be a parallelotope in ℝᵈ, the image of the unit cube [0, 1]ᵈ under an affine bijection (for d = 2, any non-degenerate parallelogram), and let n ≥ 2. Then there are n random vectors, each uniformly distributed on P, whose sum is almost surely constant. For d ≥ 1 this proves the parallelotope case of the open problem MF-OP-016 (Wang 2015, Open Problem 5), for every n ≥ 2 and not only n ≥ d + 1; the problem itself, for every convex body, is not resolved (open cases include, e.g., a triangle with n not a multiple of 3 and a general convex body at n = d + 1).",
+      "description": "Let P be a parallelotope in ℝᵈ, the image of the unit cube [0, 1]ᵈ under an affine bijection (for d = 2, any non-degenerate parallelogram), and let n ≥ 2. Then there are n random vectors, each uniformly distributed on P, whose sum is almost surely constant. For d ≥ 1 this proves the parallelotope case of the open problem MF-OP-016 (Wang 2015, Open Problem 5), for every n ≥ 2 and not only n ≥ d + 1; the problem itself, for every convex body, is not resolved.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.CompleteMixability.Parallelotope\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib\n\n/-- The uniform law on a parallelotope of `ℝᵈ` (the image of the unit cube under an affine\nbijection) is `n`-completely mixable for every `n ≥ 2`. -/\ntheorem parallelotope_completelyMixable_thm {d : ℕ}\n    (f : EuclideanSpace ℝ (Fin d) ≃ᵃ[ℝ] EuclideanSpace ℝ (Fin d)) {n : ℕ} (hn : 2 ≤ n) :\n    ∃ π : Measure (Fin n → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure π ∧\n      (∀ i, π.map (fun x ↦ x i) = volume[|f '' {x | ∀ j, x j ∈ Icc (0 : ℝ) 1}]) ∧\n      ∃ c, ∀ᵐ x ∂π, ∑ i, x i = c :=\n  completelyMixable_parallelotope f hn\n"
@@ -1771,7 +1771,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "All laws on a probability space are allowed, including laws with atoms. The exercise gives the expected-shortfall dual. The library also identifies the maximal Delbaen family on bounded losses. The optimizer and the sufficiency of the density cap use the library’s expected-shortfall dual for integrable losses."
+        "formalization_scope": "All laws on a probability space are allowed, including laws with atoms. The library also identifies the maximal Delbaen family on bounded losses. The optimizer and the sufficiency of the density cap use the library’s expected-shortfall dual for integrable losses."
       }
     },
     {
@@ -2033,7 +2033,7 @@
     {
       "id": "mf-finite-exponential-position-scaling",
       "name": "Position Scaling of Exponential Indifference Prices",
-      "description": "The seller's price of a positive multiple of a claim equals that multiple of the unit price at risk aversion multiplied by the position size.",
+      "description": "For a positive position size a, the quantity exponentialSellerPrice of the claim aH at risk aversion γ equals a times that of H at risk aversion aγ. This is an identity between differences of real infima, for any reference measure, gain subspace and γ; it reads as a price only where those infima are finite, which is not assumed.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Risk.ExponentialHedging\n\nopen MathFinLib MeasureTheory\n\nvariable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {G : Submodule ℝ (Ω → ℝ)}\n  {H : Ω → ℝ} {γ : ℝ}\n\ntheorem finite_exponential_position_scaling {a : ℝ} (ha : 0 < a) :\n    exponentialSellerPrice P G (a • H) γ = a * exponentialSellerPrice P G H (a * γ) :=\n  MathFinLib.exponentialSellerPrice_smul ha\n"
@@ -2414,10 +2414,10 @@
     {
       "id": "mf-delbaen-continuity-from-above",
       "name": "Continuity from Above is Stronger than the Fatou Property",
-      "description": "A coherent risk measure of bounded losses that is continuous along losses decreasing almost surely to a limit has the Fatou property. On an atomless probability space the converse fails: the essential supremum is coherent and has the Fatou property, yet some bounded losses decreasing to zero all have essential supremum one.",
+      "description": "On any probability space, a coherent risk measure of bounded losses that is continuous along losses decreasing almost surely to a limit has the Fatou property. On an atomless space the converse fails: the essential supremum is coherent and has the Fatou property, yet some bounded losses decreasing to zero all have essential supremum one.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal Topology\n\ntheorem coherent_continuity_from_above_is_stronger_than_fatou {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    (atomless : ∀ B : Set Ω, MeasurableSet B → P B ≠ 0 →\n      ∃ C ⊆ B, MeasurableSet C ∧ P C ≠ 0 ∧ P (B \\ C) ≠ 0) :\n    (∀ ρ : Lp ℝ ∞ P → ℝ, Monotone ρ →\n      (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L) →\n      (∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) →\n      (∀ (L : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), Antitone L →\n        (∀ᵐ ω ∂P, Tendsto (fun n ↦ L n ω) atTop (𝓝 (Y ω))) →\n        Tendsto (fun n ↦ ρ (L n)) atTop (𝓝 (ρ Y))) →\n      HasFatouProperty ρ) ∧\n    Monotone (essSupLoss P) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), essSupLoss P (L + Lp.const ∞ P c) = essSupLoss P L + c) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → essSupLoss P (c • L) = c * essSupLoss P L) ∧\n    (∀ L Y : Lp ℝ ∞ P, essSupLoss P (L + Y) ≤ essSupLoss P L + essSupLoss P Y) ∧\n    HasFatouProperty (essSupLoss P) ∧\n    ∃ X : ℕ → Lp ℝ ∞ P, Antitone X ∧\n      (∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 ((0 : Lp ℝ ∞ P) ω))) ∧\n      (∀ n, essSupLoss P (X n) = 1) ∧ essSupLoss P 0 = 0 := by\n  obtain ⟨A, hA, hanti, hpos, hnull⟩ := exists_antitone_events_of_atomless atomless\n  obtain ⟨X, _, hX⟩ := exists_antitone_essSupLoss_eq_one hA hanti hpos hnull\n  obtain ⟨h₁, h₂, h₃, h₄⟩ := essSupLoss_isCoherent (P := P)\n  exact ⟨fun _ h h₀ h₁ h₂ ↦ hasFatouProperty_of_tendsto_of_antitone h\n      (by simpa using h₀ 0 0 le_rfl) h₁ h₂,\n    h₁, h₂, h₃, h₄, hasFatouProperty_essSupLoss, X, hX⟩\n"
+        "lean": "import MathFinLib.Risk.DelbaenFatou\n\nopen MathFinLib MeasureTheory Filter Set\nopen scoped ENNReal Topology\n\ntheorem coherent_continuity_from_above_is_stronger_than_fatou {Ω : Type*}\n    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P] :\n    (∀ ρ : Lp ℝ ∞ P → ℝ, Monotone ρ →\n      (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → ρ (c • L) = c * ρ L) →\n      (∀ L Y : Lp ℝ ∞ P, ρ (L + Y) ≤ ρ L + ρ Y) →\n      (∀ (L : ℕ → Lp ℝ ∞ P) (Y : Lp ℝ ∞ P), Antitone L →\n        (∀ᵐ ω ∂P, Tendsto (fun n ↦ L n ω) atTop (𝓝 (Y ω))) →\n        Tendsto (fun n ↦ ρ (L n)) atTop (𝓝 (ρ Y))) →\n      HasFatouProperty ρ) ∧\n    Monotone (essSupLoss P) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), essSupLoss P (L + Lp.const ∞ P c) = essSupLoss P L + c) ∧\n    (∀ (L : Lp ℝ ∞ P) (c : ℝ), 0 ≤ c → essSupLoss P (c • L) = c * essSupLoss P L) ∧\n    (∀ L Y : Lp ℝ ∞ P, essSupLoss P (L + Y) ≤ essSupLoss P L + essSupLoss P Y) ∧\n    HasFatouProperty (essSupLoss P) ∧\n    ((∀ B : Set Ω, MeasurableSet B → P B ≠ 0 →\n        ∃ C ⊆ B, MeasurableSet C ∧ P C ≠ 0 ∧ P (B \\ C) ≠ 0) →\n      ∃ X : ℕ → Lp ℝ ∞ P, Antitone X ∧\n        (∀ᵐ ω ∂P, Tendsto (fun n ↦ X n ω) atTop (𝓝 ((0 : Lp ℝ ∞ P) ω))) ∧\n        (∀ n, essSupLoss P (X n) = 1) ∧ essSupLoss P 0 = 0) := by\n  obtain ⟨h₁, h₂, h₃, h₄⟩ := essSupLoss_isCoherent (P := P)\n  exact ⟨fun _ h h₀ h₁ h₂ ↦ hasFatouProperty_of_tendsto_of_antitone h\n      (by simpa using h₀ 0 0 le_rfl) h₁ h₂,\n    h₁, h₂, h₃, h₄, hasFatouProperty_essSupLoss, fun atomless ↦\n      have ⟨_, hA, hanti, hpos, hnull⟩ := exists_antitone_events_of_atomless atomless\n      have ⟨X, _, hX⟩ := exists_antitone_essSupLoss_eq_one hA hanti hpos hnull\n      ⟨X, hX⟩⟩\n"
       },
       "metadata": {
         "chapter": 8,
@@ -2430,7 +2430,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Atomless means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
+        "formalization_scope": "Only the counterexample uses that the space is atomless, which means that every event of positive probability splits into two events of positive probability. The equivalence of continuity from above with weak compactness of the representing densities is not proved."
       }
     },
     {
@@ -2535,6 +2535,97 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof on any probability space, for bounded losses, where every exponential moment is finite. That the penalty H(Q | P)/γ represents ρ_γ is Gibbs' inequality with the Esscher tilt as maximiser (mf-entropic-risk-gaussian-dual). That it is the least penalty is the Donsker–Varadhan formula, proved here for two arbitrary probability measures and bounded measurable functions (MathFinLib.isLUB_klDiv_donskerVaradhan): the logarithm of the density is truncated, and Fatou's lemma gives the bound without assuming that the entropy is finite. The two sources were not opened for this entry and are cited without theorem numbers. That every other penalty representing ρ_γ is at least this one is the minimality in mf-convex-risk-representation. Lives in MathFinLib/Risk/EntropicRisk.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-exponential-entropy-duality",
+      "name": "Exponential Hedging and Relative Entropy",
+      "description": "Let finitely many prices of a market, in units of the numéraire, be adapted and continuous on [0, T], on a probability space (Ω, P) with a complete filtration, and let some equivalent local martingale law on [0, T] have finite entropy relative to P. Let the claim H be measurable and bounded, and γ > 0. Over the gains k at T of the strategies whose gain is a martingale on [0, T] under every local martingale law of finite entropy, the least value of E[exp(γ(H − k))] is exp(v), where v is the greatest value of γ E_Q[H] − H(Q|P) over these laws Q. Both are attained, and the law with density proportional to exp(γ(H − g)), for an optimal gain g, is optimal.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {M : Market ι Ω}\n  [IsProbabilityMeasure M.P] [M.𝓕.IsComplete M.P]\n\ntheorem exponential_entropy_duality {H : Ω → ℝ} {T : ℝ≥0} {γ C : ℝ} (hγ : 0 < γ)\n    (hH : AEStronglyMeasurable H M.P) (hC : ∀ᵐ ω ∂M.P, |H ω| ≤ C)\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hne : ∃ Q ∈ M.localPricingLaws T, klDiv Q M.P ≠ ∞) :\n    ∃ g ∈ M.entropyMartingaleGains T, ∃ v : ℝ,\n      M.P.tilted (fun ω ↦ γ * (H ω - g ω)) ∈ M.finiteEntropyPricingLaws T ∧\n      ∫⁻ ω, ENNReal.ofReal (Real.exp (γ * (H ω - g ω))) ∂M.P = ENNReal.ofReal (Real.exp v) ∧\n      IsLeast ((fun k : Ω → ℝ ↦ ∫⁻ ω, ENNReal.ofReal (Real.exp (γ * (H ω - k ω))) ∂M.P) ''\n        M.entropyMartingaleGains T) (ENNReal.ofReal (Real.exp v)) ∧\n      γ * ∫ ω, H ω ∂(M.P.tilted fun ω ↦ γ * (H ω - g ω))\n        - (klDiv (M.P.tilted fun ω ↦ γ * (H ω - g ω)) M.P).toReal = v ∧\n      IsGreatest ((fun Q : Measure Ω ↦ γ * ∫ ω, H ω ∂Q - (klDiv Q M.P).toReal) ''\n        M.finiteEntropyPricingLaws T) v :=\n  Market.exists_isLeast_isGreatest_exponentialHedge_of_continuousOn hγ hH hC hc hne\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On the optimal portfolio for the exponential utility maximization: remarks to the six-author paper (ibid.)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "KabanovStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The laws are absolutely continuous and need not be equivalent to P. A strategy is any predictable vector integrable against the prices. That an equivalent law of finite entropy exists is a hypothesis. The duality is stated at the time 0 only. The module also has locally bounded prices with jumps, unbounded claims with exponential moments, and the uniqueness of both optimizers. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-exponential-seller-price-entropy",
+      "name": "The Exponential Indifference Price as a Penalised Mean",
+      "description": "Let finitely many price processes be integrators on a probability space (Ω, P) with a complete filtration, let their increments from time 0 be locally bounded, let some equivalent local martingale law on [0, T] have finite entropy relative to P, and let Q₀ be the local martingale law of least entropy. Let 0 < γ < β and δ > 0, and let exp(βH) and exp(−δH) be integrable under P. The seller's exponential indifference price of H at the risk aversion γ is the greatest value of E_Q[H] − H(Q|Q₀)/γ over the local martingale laws Q of finite entropy, and it is at least E_{Q₀}[H].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P Q₀ : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 m} [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem exponential_seller_price_entropy {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {H : Ω → ℝ}\n    {γ β δ : ℝ} (hS : ∀ i, IsIntegrator 𝓕 P (S i))\n    (hb : ∀ i, IsLocallyBounded 𝓕 P (Function.uncurry fun t ω ↦ S i t ω - S i 0 ω))\n    (hne : ∃ Q ∈ localMartingaleLaws 𝓕 P (fun i t ω ↦ S i (min t T) ω - S i 0 ω),\n      klDiv Q P ≠ ∞)\n    (hQ₀ : IsMinEntropy (finiteEntropyMartingaleLaws 𝓕 P S T) P Q₀)\n    (hγ : 0 < γ) (hβ : γ < β) (hδ : 0 < δ)\n    (hHβ : Integrable (fun ω ↦ Real.exp (β * H ω)) P)\n    (hHδ : Integrable (fun ω ↦ Real.exp (-δ * H ω)) P) :\n    IsGreatest ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q - γ⁻¹ * (klDiv Q Q₀).toReal) ''\n        finiteEntropyMartingaleLaws 𝓕 P S T)\n        (exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ) ∧\n      ∫ ω, H ω ∂Q₀ ≤ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ :=\n  ⟨isGreatest_exponentialSellerPrice_klDiv hS hb hne hQ₀ hγ hβ hδ hHβ hHδ,\n    (integral_le_exponentialSellerPrice_le_entropicRisk hS hb hne hQ₀ hγ hβ hδ hHβ hHδ).1⟩\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On the optimal portfolio for the exponential utility maximization: remarks to the six-author paper (ibid.)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "KabanovStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "MusielaZariphopoulou2004",
+            "locator": "propositions 2 and 7, for one period; see the worked example UnlistedClaim"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The strategies are those whose gain is a martingale under every local martingale law of finite entropy. The price at later times is not treated. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-seller-price-superhedging-limit",
+      "name": "The Indifference Price Tends to the Superhedging Price",
+      "description": "Let finitely many price processes with continuous paths be integrators on a probability space (Ω, P) with a complete filtration, let some equivalent local martingale law on [0, T] have finite entropy relative to P, and let the claim H be measurable and bounded. There is a least capital from which an admissible strategy covers H, and the seller's exponential indifference price tends to it as the risk aversion tends to infinity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 m} [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem seller_price_superhedging_limit {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {H : Ω → ℝ} {C : ℝ}\n    (hcont : ∀ i ω, Continuous (S i · ω)) (hS : ∀ i, IsIntegrator 𝓕 P (S i))\n    (hne : ∃ Q ∈ localMartingaleLaws 𝓕 P (fun i t ω ↦ S i (min t T) ω - S i 0 ω),\n      klDiv Q P ≠ ∞)\n    (hH : AEStronglyMeasurable H P) (hC : ∀ᵐ ω ∂P, |H ω| ≤ C) :\n    ∃ p, IsLeast {a : ℝ | ∃ g ∈ admissibleGains 𝓕 P S T, H ≤ᵐ[P] fun ω ↦ a + g ω} p ∧\n      Tendsto (fun γ ↦ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ)\n        atTop (𝓝 p) :=\n  exists_isLeast_superhedge_tendsto_exponentialSellerPrice_atTop hcont hS hne hH hC\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On equivalent martingale measures with bounded densities (Séminaire de Probabilités XXXV, 2001)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "proposition 11, as quoted in the paper of Kabanov and Stricker of 2001; not read"
+          },
+          {
+            "key": "KabanovStricker2001",
+            "locator": "section 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Continuous prices only. For prices with jumps the module shows that the limit is the supremum of E_Q[H] over the local martingale laws of finite entropy. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

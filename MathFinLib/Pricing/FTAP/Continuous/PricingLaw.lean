@@ -101,8 +101,7 @@ theorem IsPricingMeasure.existsUnique_localPricingLaw_of_withDensity
   have := hq.isProb
   apply hQ.existsUnique_localPricingLaw_of_bounded_changes hc hq
   intro R hR hb
-  have := hR.isProb
-  obtain ⟨D, hd, hr⟩ := exists_memLp_withDensity_of_le_smul p (by norm_num) (by norm_num) hb
+  obtain ⟨D, hd, hr⟩ := exists_memLp_withDensity_of_le_smul p (by norm_num) hb
   exact hu R hR D hd hr
 
 /-- A unique local pricing law on an information set also fixes the

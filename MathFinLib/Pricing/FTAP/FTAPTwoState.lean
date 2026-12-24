@@ -1,71 +1,51 @@
 /-
-This file is a **Lean 4 derivative work** based on Section 7 ("The
-Fundamental Theorem of Asset Pricing") of:
-
-  Tamás Nagy, "From Itô to Black–Scholes: A Machine-Verified Derivation in
-  Lean 4", SSRN Working Paper 6336503, March 2026.
-  <https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6336503>
-
-Theorem 7.1 (forward FTAP `EMM ⟹ no arbitrage`), Theorem 7.2 (signs of
-no-arb implies opposite-sign components), and Theorem 7.3 (explicit EMM
-construction from sign data) are adapted from Nagy's Lean 4 snippets in
-the paper, restricted to the one-period, one-asset, two-state case for
-concreteness. The general finite-state FTAP — both directions, multiple
-assets — is in `Pricing/FTAP/FTAPMultiState.lean`.
-
-Author of this MathFinLib Lean 4 adaptation: Raphael Coelho.
-Original Lean derivation: Tamás Nagy (SSRN 6336503, 2026).
-Copyright (c) 2026 Raphael Coelho (this adaptation).
-Mathematical content and original Lean code © Tamás Nagy 2026, used here
-under academic fair use for derivative work with attribution.
+Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Init
-public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import MathFinLib.Pricing.FTAP.FTAPMultiState
+public import Mathlib.Tactic.LinearCombination
 
 /-!
-# FTAP both directions, two-state market (after Nagy 2026)
+# The market with two states
 
-In a one-period, one-asset market with two states (`up`, `down`) and
-excess-return vector `z = (z_up, z_down)`, the **Fundamental Theorem of
-Asset Pricing** asserts
+One asset is traded over one period. Its excess return is `a` in one state and `b` in the other.
+This is the market `fun _ : Fin 1 ↦ ![a, b]` of `Pricing/FTAP/FTAPMultiState.lean`. With two states
+the absence of arbitrage is a condition on signs: either both returns are zero, or one is positive
+and the other is negative.
 
-  **no arbitrage  ⟺  there exists an Equivalent Martingale Measure (EMM)**.
+A martingale measure gives the two states weights for which the mean return is zero, so it writes
+`0` as an average of `a` and `b`. When `a ≠ b` there is only one way to do this. The state with
+return `a` has the weight `b / (b - a)`, and by symmetry the state with return `b` has the weight
+`a / (a - b)`. One function, `centringWeight`, gives both.
 
-An EMM is a probability `q = (q_up, q_down)` with `q_up, q_down ∈ (0, 1)`,
-`q_up + q_down = 1`, and `q_up · z_up + q_down · z_down = 0` (zero excess
-return under `Q`).
-
-**Arbitrage** is a portfolio `θ : ℝ` with `θ · z` componentwise non-
-negative and strictly positive in at least one state.
+`Pricing/PricingKernel.lean` discounts these weights to state prices, and
+`Models/Binomial/BinomialFromFTAP.lean` finds the risk-neutral probability of the binomial model
+among them.
 
 ## Main definitions
 
-* `HasEMMTwoState`: `(z_up, z_down)` admits a strictly positive probability `(q_up, q_down)`
-  with `q_up · z_up + q_down · z_down = 0`.
-* `HasArbitrageTwoState`: a portfolio `θ : ℝ` with `θ · z` componentwise non-negative and
-  strictly positive in at least one state.
-* `emmWeightUp`, `emmWeightDown`: the weights `−z_down / (z_up − z_down)` and
-  `z_up / (z_up − z_down)` used to construct the EMM.
+* `centringWeight`: the weight of the state with return `a` when the other state has return `b`.
 
 ## Main results
 
-* `noArbitrage_of_emm` (Nagy 7.1, forward): EMM exists ⟹ no arbitrage.
-* `emm_of_signs` (Nagy 7.3, backward construction): if `z_up > 0` and
-  `z_down < 0`, the named weights form an EMM.
-* `emm_of_signs_swapped` / `emm_of_trivial_market`: the mirrored sign
-  regime, and the trivial market `z = 0` (EMM `(1/2, 1/2)`).
+* `centringWeight_add_swap`, `centringWeight_mul_add_swap`, `centringWeight_pos`: the two weights
+  sum to one and centre the return, and they are positive when the returns have opposite signs.
+* `eq_centringWeight`: no other weights sum to one and centre the return.
+* `hasEMMMultiState_two_iff`: there is a martingale measure exactly when both returns are zero or
+  they have opposite signs.
+* `not_hasArbitrageMultiState_two_iff`: the same condition for the absence of arbitrage.
 
-The packaged two-state biconditional and Nagy 7.2 (no arbitrage and `z ≠ 0` ⟹
-opposite strict signs) are proved in `Pricing/FTAP/FTAPMultiState.lean`
-(`hasEMMTwoState_iff_not_hasArbitrage`,
-`signs_opposite_of_not_hasArbitrageTwoState`): this market is the `N = 2`, `M = 1`
-multi-state market (`hasEMMTwoState_iff_multi`, `hasArbitrageTwoState_iff_multi`), so
-they are instances of the multi-state FTAP. The backward *construction* here is what
-`Pricing/PricingKernel` consumes: it builds the discounted state prices directly from the
-named weights.
+## References
+
+* [H. Föllmer and A. Schied, *Stochastic Finance: An Introduction in Discrete Time*][FollmerSchied],
+  §1.2
+* [S. E. Shreve, *Stochastic Calculus for Finance I: The Binomial Asset Pricing Model*][ShreveSCFI],
+  §1.1
+* [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026], §7, an
+  earlier Lean proof for two states
 
 ## Tags
 
@@ -77,93 +57,69 @@ one-period binomial, JEL G13, MSC 91G20
 
 namespace MathFinLib
 
-/-- **EMM existence in a two-state market**: there exists a strictly
-positive probability `(q_up, q_down)` summing to `1` such that
-`q_up · z_up + q_down · z_down = 0` (zero risk-neutral excess return). The `N = 2`,
-`M = 1` case of `HasEMMMultiState` (`hasEMMTwoState_iff_multi`). -/
-def HasEMMTwoState (z_up z_down : ℝ) : Prop :=
-  ∃ q_up q_down : ℝ,
-    0 < q_up ∧ 0 < q_down ∧ q_up + q_down = 1 ∧
-    q_up * z_up + q_down * z_down = 0
+variable {a b : ℝ}
 
-/-- **Arbitrage in a two-state market**: a portfolio `θ : ℝ` with `θ·z`
-componentwise non-negative and strictly positive in at least one state. -/
-def HasArbitrageTwoState (z_up z_down : ℝ) : Prop :=
-  ∃ θ : ℝ, 0 ≤ θ * z_up ∧ 0 ≤ θ * z_down ∧
-    (0 < θ * z_up ∨ 0 < θ * z_down)
+/-! ### The weights -/
 
-/-- **Forward FTAP** (Nagy 2026, Theorem 7.1): if an EMM exists then
-there is no arbitrage.
+/-- The weight of the state with return `a` when the other state has return `b`. With the weights
+`centringWeight a b` and `centringWeight b a` the mean return is zero. -/
+noncomputable def centringWeight (a b : ℝ) : ℝ :=
+  b / (b - a)
 
-Proof: under EMM, any portfolio satisfies `q_up · (θ z_up) + q_down · (θ
-z_down) = θ · 0 = 0`. If both terms are non-negative and one is strictly
-positive, the EMM-weighted sum is strictly positive — contradiction. -/
-theorem noArbitrage_of_emm (z_up z_down : ℝ)
-    (h_emm : HasEMMTwoState z_up z_down) :
-    ¬ HasArbitrageTwoState z_up z_down := by
-  obtain ⟨q_up, q_down, hq_up_pos, hq_down_pos, _hq_sum, h_zero⟩ := h_emm
-  rintro ⟨θ, h_up_nn, h_down_nn, h_one_pos⟩
-  -- q_up * (θ * z_up) + q_down * (θ * z_down) = θ * (q_up * z_up + q_down * z_down) = 0
-  have h_sum_zero :
-      q_up * (θ * z_up) + q_down * (θ * z_down) = 0 := by
-    have : q_up * (θ * z_up) + q_down * (θ * z_down) =
-           θ * (q_up * z_up + q_down * z_down) := by ring
-    rw [this, h_zero, mul_zero]
-  -- But each term is ≥ 0 and at least one strictly > 0 ⟹ sum > 0. Contradiction.
-  have h_up_term_nn : 0 ≤ q_up * (θ * z_up) := mul_nonneg hq_up_pos.le h_up_nn
-  have h_down_term_nn : 0 ≤ q_down * (θ * z_down) := mul_nonneg hq_down_pos.le h_down_nn
-  rcases h_one_pos with h_up_pos | h_down_pos
-  · have h_up_term_pos : 0 < q_up * (θ * z_up) := mul_pos hq_up_pos h_up_pos
-    linarith
-  · have h_down_term_pos : 0 < q_down * (θ * z_down) := mul_pos hq_down_pos h_down_pos
-    linarith
+/-- The two weights sum to one. -/
+theorem centringWeight_add_swap (h : a ≠ b) : centringWeight a b + centringWeight b a = 1 := by
+  rw [centringWeight, centringWeight, ← neg_sub b a, div_neg, ← sub_eq_add_neg, ← sub_div,
+    div_self (sub_ne_zero.2 h.symm)]
 
-/-- **The canonical backward-FTAP up-state weight** (Nagy 2026, Theorem 7.3):
-`q_up = −z_down / (z_up − z_down)`. Named — rather than left as an
-existential witness inside `emm_of_signs` — so downstream constructions
-(the discounted state prices of `Pricing/PricingKernel`) can consume
-the weights themselves, making their FTAP lineage definitional. -/
-noncomputable def emmWeightUp (z_up z_down : ℝ) : ℝ :=
-  -z_down / (z_up - z_down)
+/-- The mean return is zero for the two weights. -/
+theorem centringWeight_mul_add_swap (a b : ℝ) :
+    centringWeight a b * a + centringWeight b a * b = 0 := by
+  rw [centringWeight, centringWeight, ← neg_sub b a, div_neg]
+  ring
 
-/-- **The canonical backward-FTAP down-state weight**:
-`q_down = z_up / (z_up − z_down)`. See `emmWeightUp`. -/
-noncomputable def emmWeightDown (z_up z_down : ℝ) : ℝ :=
-  z_up / (z_up - z_down)
+/-- The weights are positive when the returns have opposite signs. -/
+theorem centringWeight_pos (h : a * b < 0) : 0 < centringWeight a b := by
+  rw [centringWeight]
+  rcases mul_neg_iff.1 h with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · exact div_pos_of_neg_of_neg hb (by linarith)
+  · exact div_pos hb (by linarith)
 
-/-- **Backward FTAP — EMM construction** (Nagy 2026, Theorem 7.3): if
-`z_up > 0` and `z_down < 0`, the named weights
-`emmWeightUp = −z_down / (z_up − z_down)`, `emmWeightDown = z_up / (z_up −
-z_down)` form an EMM. -/
-theorem emm_of_signs (z_up z_down : ℝ)
-    (h_up_pos : 0 < z_up) (h_down_neg : z_down < 0) :
-    HasEMMTwoState z_up z_down := by
-  have h_diff_pos : 0 < z_up - z_down := by linarith
-  refine ⟨emmWeightUp z_up z_down, emmWeightDown z_up z_down, ?_, ?_, ?_, ?_⟩ <;>
-      simp only [emmWeightUp, emmWeightDown]
-  · exact div_pos (neg_pos.mpr h_down_neg) h_diff_pos
-  · exact div_pos h_up_pos h_diff_pos
-  · field_simp
-    ring
-  · field_simp
-    ring
+/-- **The weights are unique**: if `p + q = 1` and `p a + q b = 0`, then `p` is the weight of the
+state with return `a`. -/
+theorem eq_centringWeight {p q : ℝ} (h : a ≠ b) (hsum : p + q = 1) (h0 : p * a + q * b = 0) :
+    p = centringWeight a b := by
+  rw [centringWeight, eq_div_iff (sub_ne_zero.2 h.symm)]
+  linear_combination b * hsum - h0
 
-/-- **Companion variant** of `emm_of_signs`: with `z_up < 0` and `z_down >
-0`, the same construction (with roles reversed) yields an EMM. -/
-theorem emm_of_signs_swapped (z_up z_down : ℝ)
-    (h_up_neg : z_up < 0) (h_down_pos : 0 < z_down) :
-    HasEMMTwoState z_up z_down := by
-  have h_diff_pos : 0 < z_down - z_up := by linarith
-  refine ⟨z_down / (z_down - z_up), -z_up / (z_down - z_up), ?_, ?_, ?_, ?_⟩
-  · exact div_pos h_down_pos h_diff_pos
-  · exact div_pos (neg_pos.mpr h_up_neg) h_diff_pos
-  · field_simp; ring
-  · field_simp; ring
+/-! ### No arbitrage -/
 
-/-- **Trivial market**: when `z_up = z_down = 0`, the uniform measure
-`(1/2, 1/2)` is an EMM and there is no arbitrage. -/
-theorem emm_of_trivial_market :
-    HasEMMTwoState 0 0 :=
-  ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by norm_num⟩
+/-- **A market with two states has a martingale measure exactly when both returns are zero or they
+have opposite signs.** -/
+theorem hasEMMMultiState_two_iff :
+    HasEMMMultiState (fun _ : Fin 1 ↦ ![a, b]) ↔ (a = 0 ∧ b = 0) ∨ a * b < 0 := by
+  constructor
+  · rintro ⟨q, hq, -, hfair⟩
+    have h : q 0 * a + q 1 * b = 0 := by simpa [Fin.sum_univ_two] using hfair 0
+    rcases eq_or_ne b 0 with rfl | hb
+    · exact Or.inl ⟨by simpa [(hq 0).ne'] using h, rfl⟩
+    · have h1 : 0 < q 1 * b ^ 2 := mul_pos (hq 1) (by positivity)
+      have h2 : q 0 * (a * b) = -(q 1 * b ^ 2) := by linear_combination b * h
+      exact Or.inr <| not_le.1 fun hab ↦ by linarith [mul_nonneg (hq 0).le hab]
+  · rintro (⟨rfl, rfl⟩ | h)
+    · exact hasEMM_multi_of_pos_dual (q := fun _ ↦ 1) (fun _ ↦ one_pos) fun _ ↦ by
+        simp [Fin.sum_univ_two]
+    · have hne : a ≠ b := by
+        rintro rfl
+        exact (mul_self_nonneg a).not_gt h
+      exact ⟨![centringWeight a b, centringWeight b a],
+        Fin.forall_fin_two.2 ⟨centringWeight_pos h, centringWeight_pos (mul_comm a b ▸ h)⟩,
+        by simpa [Fin.sum_univ_two] using centringWeight_add_swap hne,
+        fun _ ↦ by simpa [Fin.sum_univ_two] using centringWeight_mul_add_swap a b⟩
+
+/-- **A market with two states has no arbitrage exactly when both returns are zero or they have
+opposite signs.** -/
+theorem not_hasArbitrageMultiState_two_iff :
+    ¬ HasArbitrageMultiState (fun _ : Fin 1 ↦ ![a, b]) ↔ (a = 0 ∧ b = 0) ∨ a * b < 0 :=
+  (hasEMM_multi_iff_not_hasArbitrage _).symm.trans hasEMMMultiState_two_iff
 
 end MathFinLib
