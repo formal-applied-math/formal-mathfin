@@ -43,6 +43,8 @@ A one-dimensional equation is here the equation of `WeakSolution.lean` with the 
 * `HolderCoeff.ae_forall_le`: the solution is monotone in the start and in the drift.
 * `HolderCoeff.ae_forall_nonneg`: a solution that starts at or above zero stays there if the
   diffusion coefficient vanishes at zero and the drift is nonnegative there.
+* `HolderCoeff.lintegral_runningSup_sq_ne_top`: the maximum of the solution has a finite second
+  moment if the start has one.
 * `IsHolderCoeff.exists_unique_solvesSDE`: existence and uniqueness on `[0, ∞)`.
 * `IsHolderCoeff.existsUnique_isWeakSolutionLaw`: each law of the start gives one law of the
   solution.
@@ -286,6 +288,49 @@ theorem HolderCoeff.ae_forall_nonneg (hBc : ∀ j ω, Continuous fun t ↦ B j t
     have h2 := hc.sum_sq_sub_le s hs.2 0 (X s ω ())
     rw [abs_of_pos (sub_pos.2 h1)] at h2
     simpa only [hσ0 s hs.2] using h2
+
+omit [IsProbabilityMeasure μ] mΩ in
+private lemma enorm_le_of_norm_le {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
+    {x : E} {z : F} {C : ℝ≥0} (h : ‖z‖ ≤ C * (‖x‖ + 1)) : ‖z‖ₑ ≤ C * (‖x‖ₑ + (1 : ℝ≥0)) := by
+  have h1 := ENNReal.ofReal_le_ofReal h
+  rwa [ENNReal.ofReal_mul C.coe_nonneg, ENNReal.ofReal_add (norm_nonneg x) zero_le_one,
+    ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_one, ofReal_norm, ofReal_norm, ← ENNReal.coe_one]
+    at h1
+
+/-- **The maximum of a solution has a finite second moment** if the start has one. -/
+theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : HolderCoeff b σ T K A)
+    (hX : IsSDESolution hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T x X)
+    (hx : ∫⁻ ω, ‖x ω‖ₑ ^ 2 ∂μ ≠ ∞) : ∫⁻ ω, runningSup (fun t ↦ X t ω) T ^ 2 ∂μ ≠ ∞ := by
+  refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
+    ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hx, by finiteness⟩) ENNReal.ofReal_ne_top)
+    (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc hX.adapted
+      hX.continuous hX.diffusion hX.equation (fun ω s hs ↦ enorm_le_of_norm_le ?_)
+      fun ω s hs ↦ enorm_le_of_norm_le ?_)
+  · have h1 : |X s ω ()| ≤ ‖X s ω‖ := norm_le_pi_norm (X s ω) ()
+    have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω ()) 0
+    rw [Real.dist_eq, Real.dist_eq, sub_zero] at h2
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦ ?_
+    calc |b s (X s ω ())| ≤ |b s (X s ω ()) - b s 0| + |b s 0| := by
+          simpa using abs_add_le (b s (X s ω ()) - b s 0) (b s 0)
+      _ ≤ K * ‖X s ω‖ + K := add_le_add (h2.trans (mul_le_mul_of_nonneg_left h1 K.coe_nonneg))
+          (hc.abs_drift_zero_le s hs)
+      _ = K * (‖X s ω‖ + 1) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_right (by push_cast; linarith [A.coe_nonneg]) (by positivity)
+  · have h1 : |X s ω ()| ≤ ‖X s ω‖ := norm_le_pi_norm (X s ω) ()
+    have h2 : (1 : ℝ) ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (‖X s ω‖ + 1) := by
+      have h3 : (1 : ℝ) ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) := by
+        push_cast
+        linarith [K.coe_nonneg, A.coe_nonneg]
+      exact one_le_mul_of_one_le_of_one_le h3 (by linarith [norm_nonneg (X s ω)])
+    refine (pi_norm_le_iff_of_nonneg (by positivity)).2 fun _ ↦
+      (pi_norm_le_iff_of_nonneg (by positivity)).2 fun j ↦
+        abs_le_of_sq_le_sq ?_ (zero_le_one.trans h2)
+    calc σ s (X s ω ()) j ^ 2 ≤ 2 * (A * |X s ω ()|) + 2 * A := hc.sq_diffusion_le hs _ j
+      _ ≤ 2 * A * (‖X s ω‖ + 1) := by nlinarith [mul_le_mul_of_nonneg_left h1 A.coe_nonneg]
+      _ ≤ ((K + 2 * A + 1 : ℝ≥0) : ℝ) * (‖X s ω‖ + 1) :=
+          mul_le_mul_of_nonneg_right (by push_cast; linarith [K.coe_nonneg]) (by positivity)
+      _ ≤ _ := le_self_pow₀ h2 two_ne_zero
 
 end Comparison
 

@@ -86,7 +86,7 @@ private lemma affineExp_add_single [DecidableEq ι] (p : ℝ × (ι → ℝ)) (k
     rw [Finset.sum_eq_single k (fun i _ hi ↦ by simp [hi])
       fun h ↦ (h (Finset.mem_univ k)).elim, Pi.single_eq_same, mul_one, mul_comm]
   simp only [affineExp, Prod.fst_add, Prod.smul_fst, smul_zero, add_zero, Prod.snd_add,
-    Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Complex.ofReal_add, mul_add,
+    Prod.smul_snd, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_zero, Complex.ofReal_add, mul_add,
     Finset.sum_add_distrib, h, add_assoc]
 
 private lemma hasDerivAt_cexp_add_mul (z w c : ℂ) :
@@ -121,7 +121,7 @@ theorem hasC12On_affineExp [DecidableEq ι] (ℓ : ℂ →L[ℝ] ℝ)
     ℓ.continuous.comp_continuousOn (hE.mul ((hc hφ').add (hsum hψ'))),
     fun i ↦ ℓ.continuous.comp_continuousOn (hE.mul (hψc i)),
     fun i k ↦ ℓ.continuous.comp_continuousOn ((hE.mul (hψc k)).mul (hψc i))⟩
-  · have hpI : p.1 ∈ I := interior_subset hp
+  · have hpI : p.1 ∈ I := mem_preimage.1 (interior_subset hp)
     have h1 : HasDerivAt (fun s : ℝ ↦ φ (p.1 + s) + ∑ i, ψ i (p.1 + s) * p.2 i)
         (φ' p.1 + ∑ i, ψ' i p.1 * p.2 i) 0 :=
       (HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact hφ _ hpI)).add
@@ -199,11 +199,12 @@ theorem condExp_affineExp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (Real.exp (-driftPath ρ s ω) : ℂ) * affineExp φ ψ (s, fun i ↦ X i s ω)
   have hℓ (ℓ : ℂ →L[ℝ] ℝ) (r : ℝ) (z : ℂ) : ℓ (r * z) = r * ℓ z := by
     rw [← Complex.real_smul, map_smul, smul_eq_mul]
-  have hXv (s : ℝ≥0) (hs : s ≤ T) : Measurable[ℱ s] fun ω i ↦ X i s ω :=
-    measurable_pi_iff.2 fun i ↦ (hXm i s hs).measurable
+  have hXv (s : ℝ≥0) (hs : s ≤ T) : Measurable[ℱ s] fun ω i ↦ X i s ω := by
+    let : MeasurableSpace Ω := ℱ s
+    exact Measurable.of_eval fun i ↦ (hXm i s hs).measurable
   have hEm (s : ℝ≥0) (hs : s ≤ T) :
       StronglyMeasurable[ℱ s] fun ω ↦ affineExp φ ψ (s, fun i ↦ X i s ω) :=
-    ((continuous_affineExp (s : ℝ)).measurable.comp (hXv s hs)).stronglyMeasurable
+    (continuous_affineExp (s : ℝ)).comp_stronglyMeasurable (hXv s hs).stronglyMeasurable
   have hRa : StronglyAdapted ℱ (driftPath ρ) :=
     AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hρ.isStronglyProgressive
   have hFi : Integrable (F T) μ :=
@@ -242,7 +243,8 @@ theorem condExp_affineExp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
       (hVG.mono fun ω h s hs ↦ by
         rw [← hℓ, ← Real.norm_eq_abs]
         exact (ℓ.le_opNorm _).trans (mul_le_mul_of_nonneg_left (h s hs) (norm_nonneg ℓ))) ht
-    simpa only [← hℓ] using h
+    simp only [← hℓ] at h
+    exact h
   filter_upwards [Complex.reCLM.comp_condExp_comm hFi (m := ℱ t),
     Complex.imCLM.comp_condExp_comm hFi (m := ℱ t), key Complex.reCLM, key Complex.imCLM]
     with ω h1 h2 h3 h4
@@ -289,11 +291,13 @@ theorem condExp_exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
       rw [hE, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by positivity)]
       exact h1 s hs) ht
   simp only [hE] at h
-  have hFm := (Real.continuous_exp.comp_stronglyMeasurable
-    (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hρ.isStronglyProgressive
-      T).neg).mul (Real.continuous_exp.comp_stronglyMeasurable
-        (stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦
-          (hXm i T le_rfl).const_mul (ψ i T))) (g := Real.exp))
+  have hFm : StronglyMeasurable[ℱ T]
+      fun ω ↦ Real.exp (-driftPath ρ T ω) * Real.exp (φ T + ∑ i, ψ i T * X i T ω) :=
+    (Real.continuous_exp.comp_stronglyMeasurable
+      (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive hρ.isStronglyProgressive
+        T).neg).mul (Real.continuous_exp.comp_stronglyMeasurable
+          (stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum Finset.univ fun i _ ↦
+            (hXm i T le_rfl).const_mul (ψ i T))))
   have hFi : Integrable
       (fun ω ↦ Real.exp (-driftPath ρ T ω) * Real.exp (φ T + ∑ i, ψ i T * X i T ω)) μ :=
     hG.mono' (hFm.mono (ℱ.le T)).aestronglyMeasurable (hVG.mono fun ω h1 ↦ by
