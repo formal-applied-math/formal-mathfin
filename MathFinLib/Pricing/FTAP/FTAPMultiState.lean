@@ -102,6 +102,7 @@ the EMM. Together with the forward direction this is the biconditional
   §1.2
 * [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
   continuous trading*][HarrisonPliska1981]
+* [T. Nagy, *From Itô to Black--Scholes: A Machine-Verified Derivation in Lean 4*][Nagy2026], §7
 
 ## Tags
 

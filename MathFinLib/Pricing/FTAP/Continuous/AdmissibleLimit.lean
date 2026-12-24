@@ -161,7 +161,8 @@ variable [TopologicalSpace I] [OrderTopology I] [SecondCountableTopology I] [Den
 /-- A common lower bound and simple approximate coverage in probability
 suffice under the small-loss test. -/
 theorem covered_of_candidates (hg : IsStableProcessSpace 𝓕 G)
-    (ht : Payoff.NoSmallLoss P (G.map (LinearMap.proj ⊤))) {a : ℝ} (ha : 0 < a)
+    (ht : Payoff.NoSmallLoss P (PointedCone.ofSubmodule (G.map (LinearMap.proj ⊤))))
+    {a : ℝ} (ha : 0 < a)
     (hf : ∀ r : ℝ, 0 < r → ∃ X, Switching.Candidate P G a f r X) : Covered 𝓕 P G f := by
   obtain ⟨Y, hy, hc⟩ := Switching.exists_cauchy_candidates hg ht ha hf
   have hm (n) := (hy n).mem

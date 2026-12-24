@@ -43,8 +43,9 @@ of a continuous martingale is one of them, and its Doléans measure is the one o
 
 * `IsCadlagIncreasing.lintegral_doleans`, `IsCadlagIncreasing.integral_doleans`: integration against
   the Doléans measure is integration in `t` against `dA_t(ω)`, then in `ω`.
-* `IsCadlagIncreasing.doleans_eq_trimMeasureT`: for `A_t = t` it is the time-probability product
-  measure.
+* `IsCadlagIncreasing.pathMeasure_eq_timeMeasureT`, `IsCadlagIncreasing.doleans_eq_trimMeasureT`:
+  for `A_t = t` the path measure is Lebesgue measure, and the Doléans measure is the
+  time-probability product measure.
 * `IsCadlagIncreasing.stronglyAdapted_pathIntegral`, `IsCadlagIncreasing.isCadlag_pathIntegral`: the
   integral is adapted and càdlàg.
 * `IsCadlagIncreasing.pathIntegral_sub_leftLim`: the jumps of the integral.
@@ -122,6 +123,23 @@ structure IsCadlagIncreasing (𝓕 : Filtration ℝ≥0 mΩ) (A : ℝ≥0 → Ω
   zero : ∀ ω, A 0 ω = 0
   mono : ∀ ω, Monotone (A · ω)
 
+/-- The time is an increasing process. -/
+theorem isCadlagIncreasing_time : IsCadlagIncreasing 𝓕 fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ) :=
+  ⟨fun _ ↦ stronglyMeasurable_const, fun _ ↦ NNReal.continuous_coe.isRightContinuous, fun _ ↦ rfl,
+    fun _ ↦ NNReal.coe_mono⟩
+
+/-- An increasing process frozen at the date `T` is increasing, over every filtration `𝓖` which
+knows the frozen values. For `𝓖 = 𝓕` the values are known because `min t T ≤ t`; the constant
+filtration `𝓖 t = 𝓕 T` turns `A` up to `T` into a process over a single σ-algebra. -/
+theorem IsCadlagIncreasing.min_const (hA : IsCadlagIncreasing 𝓕 A) (T : ℝ≥0)
+    {m : MeasurableSpace Ω} {𝓖 : Filtration ℝ≥0 m}
+    (h : StronglyAdapted 𝓖 fun t ↦ A (min t T)) : IsCadlagIncreasing 𝓖 fun t ↦ A (min t T) where
+  adapted := h
+  rightContinuous ω := (hA.rightContinuous ω).comp_of_monotone_of_continuous
+    (fun _ _ h ↦ min_le_min_right T h) (continuous_id.min continuous_const)
+  zero ω := by simp only [zero_min, hA.zero]
+  mono ω _ _ h := hA.mono ω (min_le_min_right T h)
+
 namespace IsCadlagIncreasing
 
 variable (hA : IsCadlagIncreasing 𝓕 A) (T : ℝ≥0)
@@ -148,6 +166,20 @@ theorem const_smul {c : ℝ} (hc : 0 ≤ c) : IsCadlagIncreasing 𝓕 (c • A) 
   rightContinuous ω := (hA.rightContinuous ω).const_smul c
   zero ω := by simp [hA.zero]
   mono ω _ _ h := mul_le_mul_of_nonneg_left (hA.mono ω h) hc
+
+omit hA in
+/-- A finite sum of increasing processes is increasing. -/
+theorem sum {κ : Type*} {C : κ → ℝ≥0 → Ω → ℝ} (s : Finset κ)
+    (h : ∀ k, IsCadlagIncreasing 𝓕 (C k)) : IsCadlagIncreasing 𝓕 (∑ k ∈ s, C k) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+    rw [Finset.sum_empty]
+    exact ⟨fun _ ↦ stronglyMeasurable_zero, fun _ _ ↦ continuousWithinAt_const, fun _ ↦ rfl,
+      fun _ _ _ _ ↦ le_rfl⟩
+  | insert k s hk ih =>
+    rw [Finset.sum_insert hk]
+    exact (h k).add ih
 
 end Basic
 
@@ -351,17 +383,21 @@ theorem integral_doleans [SFinite P] {E : Type*} [NormedAddCommGroup E] [NormedS
   rw [integral_smul, integral_smul_measure, smul_smul, ENNReal.toReal_inv,
     mul_inv_cancel₀ (ENNReal.toReal_ne_zero.2 ⟨mass_ne_zero T ω, mass_ne_top T ω⟩), one_smul]
 
+/-- For the clock `A_t = t` the path measure is Lebesgue measure on `(0, T]`. -/
+theorem pathMeasure_eq_timeMeasureT {ω : Ω} (hclock : ∀ t, A t ω = t) :
+    hA.pathMeasure T ω = timeMeasureT T := by
+  refine Measure.ext_of_Iic _ _ fun x ↦ ?_
+  have h : Iic x ∩ Ioc 0 T = Ioc 0 (min x T) := by
+    ext y
+    simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
+    tauto
+  rw [pathMeasure_Iic, hclock, timeMeasureT, Measure.restrict_apply measurableSet_Iic, h,
+    ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
+
 /-- **For the clock `A_t = t` the Doléans measure is the time-probability product measure.** -/
 theorem doleans_eq_trimMeasureT [IsProbabilityMeasure P] (hclock : ∀ t ω, A t ω = t) :
     hA.doleans T P = trimMeasureT (μ := P) T 𝓕 := by
-  have hpath (ω : Ω) : hA.pathMeasure T ω = timeMeasureT T := by
-    refine Measure.ext_of_Iic _ _ fun x ↦ ?_
-    have h : Iic x ∩ Ioc 0 T = Ioc 0 (min x T) := by
-      ext y
-      simp only [mem_inter_iff, mem_Iic, mem_Ioc, le_min_iff]
-      tauto
-    rw [pathMeasure_Iic, hclock, timeMeasureT, Measure.restrict_apply measurableSet_Iic, h,
-      ItoIntegralL2.timeMeasure_Ioc, NNReal.coe_zero, sub_zero]
+  have hpath (ω : Ω) := hA.pathMeasure_eq_timeMeasureT T fun t ↦ hclock t ω
   refine @Measure.ext _ 𝓕.predictable _ _ fun S hS ↦ ?_
   rw [hA.doleans_apply T hS, trimMeasureT, trim_measurableSet_eq _ hS,
     Measure.prod_apply_symm (𝓕.predictable_le_prod S hS)]

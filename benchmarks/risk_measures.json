@@ -2540,6 +2540,97 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-exponential-entropy-duality",
+      "name": "Exponential Hedging and Relative Entropy",
+      "description": "Let finitely many prices of a market, in units of the numéraire, be adapted and continuous on [0, T], on a probability space (Ω, P) with a complete filtration, and let some equivalent local martingale law on [0, T] have finite entropy relative to P. Let the claim H be measurable and bounded, and γ > 0. Over the gains k at T of the strategies whose gain is a martingale on [0, T] under every local martingale law of finite entropy, the least value of E[exp(γ(H − k))] is exp(v), where v is the greatest value of γ E_Q[H] − H(Q|P) over these laws Q. Both are attained, and the law with density proportional to exp(γ(H − g)), for an optimal gain g, is optimal.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {M : Market ι Ω}\n  [IsProbabilityMeasure M.P] [M.𝓕.IsComplete M.P]\n\ntheorem exponential_entropy_duality {H : Ω → ℝ} {T : ℝ≥0} {γ C : ℝ} (hγ : 0 < γ)\n    (hH : AEStronglyMeasurable H M.P) (hC : ∀ᵐ ω ∂M.P, |H ω| ≤ C)\n    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))\n    (hne : ∃ Q ∈ M.localPricingLaws T, klDiv Q M.P ≠ ∞) :\n    ∃ g ∈ M.entropyMartingaleGains T, ∃ v : ℝ,\n      M.P.tilted (fun ω ↦ γ * (H ω - g ω)) ∈ M.finiteEntropyPricingLaws T ∧\n      ∫⁻ ω, ENNReal.ofReal (Real.exp (γ * (H ω - g ω))) ∂M.P = ENNReal.ofReal (Real.exp v) ∧\n      IsLeast ((fun k : Ω → ℝ ↦ ∫⁻ ω, ENNReal.ofReal (Real.exp (γ * (H ω - k ω))) ∂M.P) ''\n        M.entropyMartingaleGains T) (ENNReal.ofReal (Real.exp v)) ∧\n      γ * ∫ ω, H ω ∂(M.P.tilted fun ω ↦ γ * (H ω - g ω))\n        - (klDiv (M.P.tilted fun ω ↦ γ * (H ω - g ω)) M.P).toReal = v ∧\n      IsGreatest ((fun Q : Measure Ω ↦ γ * ∫ ω, H ω ∂Q - (klDiv Q M.P).toReal) ''\n        M.finiteEntropyPricingLaws T) v :=\n  Market.exists_isLeast_isGreatest_exponentialHedge_of_continuousOn hγ hH hC hc hne\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On the optimal portfolio for the exponential utility maximization: remarks to the six-author paper (ibid.)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "KabanovStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The laws are absolutely continuous and need not be equivalent to P. A strategy is any predictable vector integrable against the prices. That an equivalent law of finite entropy exists is a hypothesis. The duality is stated at the time 0 only. The module also has locally bounded prices with jumps, unbounded claims with exponential moments, and the uniqueness of both optimizers. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-exponential-seller-price-entropy",
+      "name": "The Exponential Indifference Price as a Penalised Mean",
+      "description": "Let finitely many price processes be integrators on a probability space (Ω, P) with a complete filtration, let their increments from time 0 be locally bounded, let some equivalent local martingale law on [0, T] have finite entropy relative to P, and let Q₀ be the local martingale law of least entropy. Let 0 < γ < β and δ > 0, and let exp(βH) and exp(−δH) be integrable under P. The seller's exponential indifference price of H at the risk aversion γ is the greatest value of E_Q[H] − H(Q|Q₀)/γ over the local martingale laws Q of finite entropy, and it is at least E_{Q₀}[H].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P Q₀ : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 m} [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem exponential_seller_price_entropy {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {H : Ω → ℝ}\n    {γ β δ : ℝ} (hS : ∀ i, IsIntegrator 𝓕 P (S i))\n    (hb : ∀ i, IsLocallyBounded 𝓕 P (Function.uncurry fun t ω ↦ S i t ω - S i 0 ω))\n    (hne : ∃ Q ∈ localMartingaleLaws 𝓕 P (fun i t ω ↦ S i (min t T) ω - S i 0 ω),\n      klDiv Q P ≠ ∞)\n    (hQ₀ : IsMinEntropy (finiteEntropyMartingaleLaws 𝓕 P S T) P Q₀)\n    (hγ : 0 < γ) (hβ : γ < β) (hδ : 0 < δ)\n    (hHβ : Integrable (fun ω ↦ Real.exp (β * H ω)) P)\n    (hHδ : Integrable (fun ω ↦ Real.exp (-δ * H ω)) P) :\n    IsGreatest ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q - γ⁻¹ * (klDiv Q Q₀).toReal) ''\n        finiteEntropyMartingaleLaws 𝓕 P S T)\n        (exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ) ∧\n      ∫ ω, H ω ∂Q₀ ≤ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ :=\n  ⟨isGreatest_exponentialSellerPrice_klDiv hS hb hne hQ₀ hγ hβ hδ hHβ hHδ,\n    (integral_le_exponentialSellerPrice_le_entropicRisk hS hb hne hQ₀ hγ hβ hδ hHβ hHδ).1⟩\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On the optimal portfolio for the exponential utility maximization: remarks to the six-author paper (ibid.)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "KabanovStricker2002",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "MusielaZariphopoulou2004",
+            "locator": "propositions 2 and 7, for one period; see the worked example UnlistedClaim"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. An integrator is an adapted càdlàg process whose elementary integrals on each [0, T] are controlled by a finite measure on the predictable sets; under the usual conditions these are the semimartingales (entry sc-bichteler-dellacherie). The strategies are those whose gain is a martingale under every local martingale law of finite entropy. The price at later times is not treated. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-seller-price-superhedging-limit",
+      "name": "The Indifference Price Tends to the Superhedging Price",
+      "description": "Let finitely many price processes with continuous paths be integrators on a probability space (Ω, P) with a complete filtration, let some equivalent local martingale law on [0, T] have finite entropy relative to P, and let the claim H be measurable and bounded. There is a least capital from which an admissible strategy covers H, and the seller's exponential indifference price tends to it as the risk aversion tends to infinity.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ExponentialEntropyDuality\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Filter\nopen scoped NNReal ENNReal Topology\n\nvariable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 m} [IsProbabilityMeasure P] [𝓕.IsComplete P]\n\ntheorem seller_price_superhedging_limit {S : ι → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {H : Ω → ℝ} {C : ℝ}\n    (hcont : ∀ i ω, Continuous (S i · ω)) (hS : ∀ i, IsIntegrator 𝓕 P (S i))\n    (hne : ∃ Q ∈ localMartingaleLaws 𝓕 P (fun i t ω ↦ S i (min t T) ω - S i 0 ω),\n      klDiv Q P ≠ ∞)\n    (hH : AEStronglyMeasurable H P) (hC : ∀ᵐ ω ∂P, |H ω| ≤ C) :\n    ∃ p, IsLeast {a : ℝ | ∃ g ∈ admissibleGains 𝓕 P S T, H ≤ᵐ[P] fun ω ↦ a + g ω} p ∧\n      Tendsto (fun γ ↦ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ)\n        atTop (𝓝 p) :=\n  exists_isLeast_superhedge_tendsto_exponentialSellerPrice_atTop hcont hS hne hH hC\n"
+      },
+      "metadata": {
+        "reference": "Delbaen, Grandits, Rheinländer, Samperi, Schweizer and Stricker, Exponential hedging and entropic penalties (Mathematical Finance 12, 2002); Kabanov and Stricker, On equivalent martingale measures with bounded densities (Séminaire de Probabilités XXXV, 2001)",
+        "citations": [
+          {
+            "key": "DelbaenGranditsRheinlanderSamperiSchweizerStricker2002",
+            "locator": "proposition 11, as quoted in the paper of Kabanov and Stricker of 2001; not read"
+          },
+          {
+            "key": "KabanovStricker2001",
+            "locator": "section 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Continuous prices only. For prices with jumps the module shows that the limit is the supremum of E_Q[H] over the local martingale laws of finite entropy. Lives in MathFinLib/Risk/ExponentialEntropyDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

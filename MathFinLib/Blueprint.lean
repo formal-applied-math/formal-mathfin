@@ -77,6 +77,11 @@ import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.SDEExistence
+import MathFinLib.Probability.Brownian.SDE.BackwardComparison
+import MathFinLib.Choice.Utility.StochasticDifferentialUtility
+import MathFinLib.Probability.Martingales.BMOMartingale
+import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
+import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 import MathFinLib.Pricing.FTAP.NoArbitrageLocal
 import MathFinLib.Pricing.FTAP.PredictableHedge
@@ -445,6 +450,44 @@ import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
 import MathFinLib.Probability.Brownian.LevyFamily
 import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
+import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
+import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegral
+import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralCriteria
+import MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralClosed
+import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie
+import MathFinLib.Probability.Martingales.Semimartingale.Compensator
+import MathFinLib.Probability.Martingales.Semimartingale.Special
+import MathFinLib.Probability.Martingales.Semimartingale.PredictableSection
+import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
+import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracketIntegral
+import MathFinLib.Probability.Martingales.Semimartingale.PredictableProjection
+import MathFinLib.Probability.Martingales.Semimartingale.KunitaWatanabe
+import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquation
+import MathFinLib.Probability.Martingales.Semimartingale.SemimartingaleEquationStability
+import MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale
+import MathFinLib.Probability.Martingales.Semimartingale.WealthProcesses
+import MathFinLib.Pricing.FTAP.Continuous.DelbaenSchachermayer
+import MathFinLib.Pricing.FTAP.Continuous.JumpSuperhedging
+import MathFinLib.Pricing.FTAP.Continuous.SigmaMartingaleLaw
+import MathFinLib.Pricing.FTAP.Continuous.QuadraticHedge
+import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
+import MathFinLib.Pricing.MarketPriceOfRisk
+import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
+import MathFinLib.Models.Jumps.JumpDiffusionMeasureChange
+import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
+import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
+import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
+import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
+import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
+import MathFinLib.Probability.Analysis.BipolarL0
+import MathFinLib.Pricing.FTAP.SuperhedgingPolar
+import MathFinLib.Choice.Utility.InadaUtility
+import MathFinLib.Choice.Utility.UtilityDualityOptimisers
+import MathFinLib.Choice.Utility.MarketUtilityDuality
+import MathFinLib.Choice.Utility.RobustMarketUtility
+import MathFinLib.Probability.Martingales.Semimartingale.MartingaleGains
+import MathFinLib.Pricing.FTAP.Continuous.MinimalEntropyMeasure
+import MathFinLib.Risk.ExponentialEntropyDuality
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -6766,3 +6809,710 @@ attribute [blueprint "thm:jump-ruin-probability"
   $f(x)=\ell(e^x-1)$ these are the probabilities that a position with constant leverage $\ell$
   survives until $T$ and that it is ruined. -/)]
   MathFinLib.JumpDiffusionDrivers.measure_forall_stochasticExp_pos
+
+attribute [blueprint "def:emery-topology"
+  (title := "Convergence in the semimartingale topology")
+  (uses := ["def:integral-operator"])
+  (statement := /-- Processes $Y_n$ converge to $Y$ in the semimartingale topology of Émery if
+  $|Y_n(0)-Y(0)|\to0$ in probability and, for each $T$ and $\varepsilon>0$, the probability that
+  $\sup_{t\le T}|\int_0^tV\,d(Y_n-Y)|$ reaches $\varepsilon$ tends to $0$ uniformly over the simple
+  predictable $V$ with $|V|\le1$. For a finite measure and adapted right-continuous processes this
+  is convergence for Émery's distance (`tendstoEmery_iff_tendsto_emeryEDist`). It implies uniform
+  convergence on bounded time intervals in probability. -/)]
+  MathFinLib.TendstoEmery
+
+attribute [blueprint "thm:emery-complete"
+  (title := "The integrators are complete in the semimartingale topology")
+  (uses := ["def:emery-topology", "thm:general-semimartingale-integral"])
+  (statement := /-- Let the filtration be complete for the measure. A sequence of integrators, that
+  is, of adapted càdlàg processes with a control measure on each $[0,T]$, which is Cauchy in the
+  semimartingale topology has a limit, and the limit is an integrator. Under the usual conditions
+  the integrators are the semimartingales (\ref{thm:bichteler-dellacherie}). -/)]
+  MathFinLib.exists_isIntegrator_tendstoEmery_of_cauchy
+
+attribute [blueprint "def:stochastic-integral-general"
+  (title := "The vector stochastic integral of integrands that are not locally bounded")
+  (uses := ["def:emery-topology", "thm:general-semimartingale-integral"])
+  (statement := /-- Let $S_1,\dots,S_d$ be integrators and $H_1,\dots,H_d$ predictable. An adapted
+  càdlàg process $Y$ is the vector integral $\int H\,dS$ if the integrals $\sum_i\int H_i\mathbf
+  1_{\{|H_j|\le n\ \forall j\}}\,dS_i$ of the truncations converge to $Y$ in the semimartingale
+  topology. The components $\int H_i\,dS_i$ need not exist one by one
+  (`exists_isVectorIntegrable_not_component`). For a finite measure and a complete filtration, $Y$
+  is this integral if and only if it is an integrator from $0$ with
+  $\int\varphi\,dY=\sum_i\int\varphi H_i\,dS_i$ for all bounded predictable $\varphi$ for which the
+  $\varphi H_i$ are bounded (`isVectorIntegral_iff_forall`). It is linear in $H$, associative, and
+  the same under an equivalent finite measure (`isVectorIntegral_iff_of_absolutelyContinuous`). -/)]
+  MathFinLib.IsVectorIntegral
+
+attribute [blueprint "thm:integrability-continuous-semimartingale"
+  (title := "Integrability against a continuous semimartingale")
+  (uses := ["def:stochastic-integral-general", "thm:semimartingale-integral"])
+  (statement := /-- Let $X=X_0+M+F$ with $X_0$ known at time $0$, a continuous local martingale $M$
+  from $0$, its bracket $A$, and a continuous adapted $F$ of finite variation from $0$, on a
+  probability space with a complete filtration. A predictable $K$ is integrable against $X$, in the
+  sense of \ref{def:stochastic-integral-general}, if and only if almost surely
+  $\int_0^TK^2\,dA<\infty$ and $\int_0^T|K|\,|dF|<\infty$ for all $T$. -/)]
+  MathFinLib.IsSemimartingaleDecomposition.isVectorIntegrable_iff
+
+attribute [blueprint "thm:vector-integral-closed"
+  (title := "The integrals against a vector of semimartingales are closed (Mémin, Jacod)")
+  (uses := ["def:stochastic-integral-general", "thm:emery-complete"])
+  (statement := /-- Let the measure be finite, the filtration complete and $S_1,\dots,S_d$
+  integrators. If vector integrals $\int H^n\,dS$ tend to an adapted càdlàg process $Y$ in the
+  semimartingale topology, then $Y=\int H\,dS$ for an integrable predictable $H$. A subsequence of
+  integrands $G^n$ with the same integrals as the $H^n$ converges to $H$ at every time and in every
+  state (`exists_isVectorIntegral_tendsto_of_tendstoEmery`). -/)]
+  MathFinLib.exists_isVectorIntegral_of_tendstoEmery
+
+attribute [blueprint "thm:martingale-integrals-closed"
+  (title := "Integrals which are martingales are closed in $L^1$")
+  (uses := ["def:stochastic-integral-general", "thm:vector-integral-closed"])
+  (statement := /-- Let finitely many processes $S^i$ be integrators for a finite measure and a
+  complete filtration. If the integrals $Y_n=\int H^n\,dS$ are martingales on $[0,T]$ and
+  $Y_n(T)\to f$ in $L^1$, then $f=Y(T)$ almost surely for an integral $Y=\int H\,dS$ which is a
+  martingale on $[0,T]$. -/)]
+  MathFinLib.exists_isVectorIntegral_martingale_min_of_tendsto
+
+attribute [blueprint "thm:bichteler-dellacherie"
+  (title := "Bichteler–Dellacherie: integrators are semimartingales")
+  (uses := ["thm:local-martingale-integrator", "thm:semimartingale-smooth-image"])
+  (statement := /-- Let $P$ be a finite measure and let the filtration be right-continuous and
+  complete for $P$. An adapted càdlàg process $X$ is a semimartingale if and only if for each $T$
+  the elementary integrals $\int_0^TV\,dX$ of the simple predictable $V$ with deterministic times
+  and $|V|\le1$ are bounded in probability. So the integrators are the semimartingales
+  (`isIntegrator_iff_isSemimartingale`). Every càdlàg quasimartingale is a semimartingale (Rao,
+  `isSemimartingale_of_isRealQuasimartingale`), in particular every càdlàg submartingale and
+  supermartingale. -/)]
+  MathFinLib.isSemimartingale_iff_bounded_in_probability
+
+attribute [blueprint "def:compensator"
+  (title := "Predictable compensator")
+  (uses := ["def:local-martingale"])
+  (statement := /-- A predictable càdlàg process $B$ of finite variation from $0$ is a compensator
+  of $A$ if $A-B$ is a local martingale. For a finite measure and a complete filtration it is unique
+  up to indistinguishability (`IsCompensator.ae_eq`), because a predictable càdlàg local martingale
+  of finite variation from $0$ vanishes
+  (`ae_eq_zero_of_isLocalMartingale_of_isStronglyPredictable`). -/)]
+  MathFinLib.IsCompensator
+
+attribute [blueprint "thm:compensator"
+  (title := "Existence of the predictable compensator")
+  (uses := ["def:compensator", "thm:finite-variation-local-martingale",
+    "thm:stochastic-exponential-equation"])
+  (statement := /-- Let the measure be finite and let the filtration satisfy the usual conditions.
+  An adapted càdlàg process $A$ of finite variation from $0$ has a compensator if and only if along
+  a localising sequence $\sup_{s\le t}|A_s|$ has an integrable bound for each $t$. For increasing
+  $A$ a predictable increasing $B$ is the compensator if and only if
+  $E\int_{(0,T]}H\,dA=E\int_{(0,T]}H\,dB$ for all $T$ and all predictable $H\ge0$, that is, if both
+  have the same Doléans measures (`isCompensator_iff_doleans_eq`). -/)]
+  MathFinLib.IsCadlagFiniteVariation.exists_isCompensator_iff
+
+attribute [blueprint "thm:special-semimartingale"
+  (title := "Special semimartingales and their canonical decomposition")
+  (uses := ["thm:compensator", "thm:general-semimartingale-integral"])
+  (statement := /-- Let the measure be finite and let the filtration satisfy the usual conditions. A
+  process is $X_0+M+A$ with $X_0$ known at time $0$, an adapted càdlàg local martingale $M$ and a
+  predictable càdlàg process $A$ of finite variation, both from $0$, if and only if it is a
+  semimartingale whose jumps are locally dominated. The decomposition is unique up to
+  indistinguishability (`IsCanonicalDecomposition.ae_eq`). If $X$ is locally bounded, so are $M$ and
+  the total variation of $A$ (`IsCanonicalDecomposition.isLocallyBounded`). The integral of a
+  locally bounded predictable process decomposes into the integrals against $M$ and $A$
+  (`IsCanonicalDecomposition.integral`). -/)]
+  MathFinLib.isSpecialSemimartingale_iff
+
+attribute [blueprint "thm:semimartingale-equation"
+  (title := "Stochastic differential equations driven by semimartingales")
+  (uses := ["def:integral-operator", "thm:general-semimartingale-integral",
+    "thm:special-semimartingale"])
+  (statement := /-- Let the measure be finite and the filtration complete for it. Let
+  $Z_1,\dots,Z_m$ be integrators, for example semimartingales, and $J_1,\dots,J_d$ adapted càdlàg
+  processes. Let $F$ map $d$-tuples of adapted càdlàg processes to adapted càdlàg processes
+  $F_{ik}(X)$ with $|F_{ik}(X)_t-F_{ik}(Y)_t|\le K_t\sup_{s\le t}\max_j|X^j_s-Y^j_s|$ for all $t$,
+  almost surely, where $K$ is adapted, finite and nondecreasing in $t$. Then
+  $X^i=J_i+\sum_k\int F_{ik}(X)_-\,dZ_k$ for $i\le d$ has an adapted càdlàg solution on
+  $[0,\infty)$, and it is unique up to indistinguishability
+  (`IsSemimartingaleEquationSolution.ae_eq`). The component $X^i$ is an integrator if and only if
+  $J_i$ is (`IsSemimartingaleEquationSolution.isIntegrator_iff`). Coefficients $f(t,\omega,X_t)$
+  with $f$ adapted and càdlàg in $t$ and Lipschitz in the state with such a constant are of this
+  kind (`isFunctionalLipschitz_of_lipschitz`). For one unknown, $J=X_0$ and $F(X)=X$ the solution is
+  $X_0\,\mathcal E(Z)$ (`isSemimartingaleEquationSolution_iff_eq_mul_stochasticExp`). -/)]
+  MathFinLib.exists_isSemimartingaleEquationSolution
+
+attribute [blueprint "thm:semimartingale-equation-stability"
+  (title := "Stability of equations driven by semimartingales")
+  (uses := ["thm:semimartingale-equation", "def:emery-topology"])
+  (statement := /-- Let the measure be finite and the filtration complete for it. Let $X$ solve the
+  equation of \ref{thm:semimartingale-equation} with integrators $Z_k$, processes $J_i$ and
+  coefficients which are adapted and càdlàg along $X$, and let $X_n$ solve it with integrators
+  $Z^n_k$, processes $J^n_i$ and Lipschitz coefficients $F^n$ with one constant $K$ for all $n$. Let
+  $J^n_i\to J_i$ and $F^n_{ik}(X)\to F_{ik}(X)$ uniformly on bounded intervals in probability and
+  $Z^n_k\to Z_k$ in the semimartingale topology. Then $X^i_n\to X^i$ uniformly on bounded intervals
+  in probability. If $J^n_i\to J_i$ in the semimartingale topology, then $X^i_n\to X^i$ in it
+  (`IsSemimartingaleEquationSolution.tendstoEmery`). -/)]
+  MathFinLib.IsSemimartingaleEquationSolution.tendstoUcp
+
+attribute [blueprint "def:sigma-martingale"
+  (title := "σ-martingales")
+  (uses := ["def:integral-operator", "def:local-martingale"])
+  (statement := /-- An integrator $X$ is a σ-martingale if $\int\varphi\,dX$ is a local martingale
+  for some bounded predictable $\varphi>0$. For a finite measure and a complete filtration every
+  càdlàg adapted local martingale is one, and the converse is false
+  (`exists_isSigmaMartingale_not_isLocalMartingale`). -/)]
+  MathFinLib.IsSigmaMartingale
+
+attribute [blueprint "thm:ansel-stricker"
+  (title := "Admissible gains are supermartingales (Ansel–Stricker)")
+  (uses := ["def:sigma-martingale", "def:stochastic-integral-general"])
+  (statement := /-- Let $S_1,\dots,S_d$ be σ-martingales, for example local martingales with jumps,
+  for a finite measure and a complete filtration. If the gain $\int H\,dS$ of a predictable
+  integrable $H$ has an integrable lower bound on each $[0,T]$, it is a local martingale
+  (`IsVectorIntegral.isLocalMartingale_of_le`) and a supermartingale. -/)]
+  MathFinLib.IsVectorIntegral.supermartingale_of_le
+
+attribute [blueprint "thm:wealth-processes-emery"
+  (title := "Wealth processes with a maximal limit converge in the semimartingale topology")
+  (uses := ["def:emery-topology", "thm:emery-complete"])
+  (statement := /-- Let the measure be finite and the filtration complete. Let $\mathcal X$ be a
+  convex and fork convex set of adapted càdlàg processes which start from $1$, are nonnegative on
+  $[0,T]$ and include the constant $1$, with final values bounded in probability. If final values
+  $X_n(T)$ of processes in $\mathcal X$ tend in probability to an asymptotically maximal $\xi$, then
+  the $X_n$ stopped at $T$ converge in the semimartingale topology to an adapted càdlàg process with
+  the value $\xi$ at $T$. The sequence itself converges: one does not pass to convex combinations of
+  its tail. -/)]
+  MathFinLib.IsWealthProcessSet.exists_tendstoEmery
+
+attribute [blueprint "thm:delbaen-schachermayer"
+  (title := "Delbaen–Schachermayer: no free lunch with vanishing risk")
+  (uses := ["thm:continuous-nflvr", "thm:wealth-processes-emery", "thm:vector-integral-closed",
+    "thm:ansel-stricker", "thm:no-arbitrage-jumps"])
+  (statement := /-- Let the prices of finitely many assets be integrators, for example
+  semimartingales, locally bounded and possibly with jumps, on a probability space with a complete
+  filtration. Some equivalent probability makes the increments of each price from time $0$, stopped
+  at $T$, a local martingale if and only if there is no free lunch with vanishing risk for the final
+  gains of admissible strategies: predictable vectors, integrable in the sense of
+  \ref{def:stochastic-integral-general}, whose gain stays above a constant on $[0,T]$. Without local
+  boundedness the same holds with the laws under which each admissible gain has a mean of at most
+  $0$ (`separatingLaws_nonempty_iff_noFreeLunchVanishingRisk`). The set of superhedged claims is
+  then closed under almost sure limits with a common lower bound (`isFatouClosed_admissibleGains`).
+  Continuous prices satisfy the condition of \ref{thm:continuous-nflvr} if and only if they are
+  integrators and satisfy this one
+  (`Market.noFreeLunchVanishingRisk_admissibleGains_iff_continuousGains`). -/)]
+  MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk
+
+attribute [blueprint "thm:jump-superhedging"
+  (title := "Superhedging duality for prices with jumps")
+  (uses := ["thm:delbaen-schachermayer", "thm:integrable-superhedging"])
+  (statement := /-- In the setting of \ref{thm:delbaen-schachermayer} let there be an equivalent
+  local martingale law. A claim bounded below is dominated by the capital $a$ and an admissible gain
+  on $[0,T]$ if and only if its mean is at most $a$ under every equivalent local martingale law. If
+  there is such an $a$, there is a least one (`exists_isLeast_superhedge_admissibleGains`). -/)]
+  MathFinLib.exists_le_add_admissibleGain_iff
+
+attribute [blueprint "thm:delbaen-schachermayer-sigma"
+  (title := "Delbaen–Schachermayer for prices with unbounded jumps")
+  (uses := ["thm:delbaen-schachermayer", "def:sigma-martingale", "thm:ansel-stricker",
+    "thm:dmw-multi-asset", "thm:special-semimartingale", "thm:compensator",
+    "def:stochastic-exponential"])
+  (statement := /-- Let the prices of finitely many assets be integrators, with jumps of any size,
+  on a probability space with a complete filtration. If the filtration is right-continuous, the
+  integrators are the semimartingales. Some equivalent probability makes every price stopped at $T$
+  a σ-martingale if and only if there is no free lunch with vanishing risk for the final gains of
+  admissible strategies on $[0,T]$, as in \ref{thm:delbaen-schachermayer}. For each equivalent
+  probability $Q$ under which every admissible gain has a mean of at most $0$, and each
+  $\varepsilon>0$, there is such a law with a density $\zeta$ with respect to $Q$ and
+  $E_Q|\zeta-1|\le\varepsilon$. The density is known at $T$ if the filtration is right-continuous
+  (`exists_mem_sigmaMartingaleLaws_near`), and otherwise at each time after $T$
+  (`exists_mem_sigmaMartingaleLaws_near_rightCont`). These laws are a convex set
+  (`convex_sigmaMartingaleLaws`). -/)]
+  MathFinLib.sigmaMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk
+
+attribute [blueprint "thm:unbounded-jump-superhedging"
+  (title := "Superhedging duality for prices with unbounded jumps")
+  (uses := ["thm:delbaen-schachermayer-sigma", "thm:jump-superhedging"])
+  (statement := /-- In the setting of \ref{thm:delbaen-schachermayer-sigma} let there be an
+  equivalent σ-martingale law for the prices stopped at $T$. A claim bounded below is dominated by
+  the capital $a$ and an admissible gain on $[0,T]$ if and only if under every equivalent
+  σ-martingale law it has a mean, and the mean is at most $a$. -/)]
+  MathFinLib.exists_le_add_admissibleGain_iff_sigmaMartingaleLaws
+
+attribute [blueprint "def:density-process"
+  (title := "The density process of a change of measure")
+  (uses := ["def:local-martingale"])
+  (statement := /-- Let $P$, $Q$ be measures on a space with a filtration $(\mathcal F_t)$. An
+  adapted càdlàg process $Z$, almost surely nonnegative at each time, is the density process of $Q$
+  with respect to $P$ if $Z_t$ is a density of $Q$ on $\mathcal F_t$ for every $t$. Let $P$ and $Q$
+  be finite. The density process is unique up to indistinguishability (`IsDensityProcess.ae_eq`),
+  and for $Q\ll P$ and the usual conditions it exists (`exists_isDensityProcess`). An adapted $Y$ is
+  a martingale for $Q$ if and only if $YZ$ is one for $P$ (`IsDensityProcess.martingale_iff`), and
+  for equivalent measures the same holds for local martingales with càdlàg paths
+  (`IsDensityProcess.isLocalMartingale_iff`). For $Q$ almost every path of $Z$ stays above a
+  positive number (`IsDensityProcess.ae_exists_pos_forall_le`). -/)]
+  MathFinLib.IsDensityProcess
+
+attribute [blueprint "thm:girsanov-semimartingale"
+  (title := "The theorem of Girsanov and Meyer")
+  (uses := ["def:density-process", "thm:compensator", "thm:quadratic-covariation"])
+  (statement := /-- Let $P$ and $Q\ll P$ be finite measures, let the filtration satisfy the usual
+  conditions for $P$, let $Z$ be the density process and $M$ an adapted càdlàg local martingale for
+  $P$. Let $U$ be the jump of $M$ at the time at which $Z$ jumps to zero, and $C$ its compensator
+  for $P$, which exists (`IsDensityProcess.exists_isCompensator_jump_zero`). Every adapted càdlàg
+  process which equals $M-\int Z^{-1}\,d[M,Z]+C$ for $Q$-almost every path is a local martingale
+  for $Q$. If $1/Z$, with $1/0=0$, is bounded on bounded time intervals along $P$-almost every path,
+  the process itself is one (`IsDensityProcess.isLocalMartingale_sub_integral_inv_add`). That such a
+  version exists without the bound is not proved: the filtration is complete for $P$ and not for
+  $Q$. For equivalent measures the bound holds and $C$ is absent
+  (`IsDensityProcess.isLocalMartingale_sub_integral_inv`). If $[M,Z]$ has a compensator $D$, the
+  same holds for $M-\int Z_-^{-1}\,dD$
+  (`IsDensityProcess.isLocalMartingale_of_ae_eq_sub_integral_compensator`,
+  `IsDensityProcess.isLocalMartingale_sub_integral_inv_leftProcess`). -/)]
+  MathFinLib.IsDensityProcess.isLocalMartingale_of_ae_eq_sub_integral_add
+
+attribute [blueprint "thm:girsanov-canonical-decomposition"
+  (title := "The canonical decomposition after a change of measure")
+  (uses := ["thm:special-semimartingale", "def:stochastic-exponential", "def:density-process"])
+  (statement := /-- Let $P$ and $Q$ be equivalent finite measures, let the filtration satisfy the
+  usual conditions, and let $Z=Z_0\,\mathcal E(L)$ be the density process; such an $L$ exists and is
+  a local martingale for $P$ (`IsDensityProcess.exists_eq_mul_stochasticExp`). An adapted càdlàg $X$
+  with an integral is a local martingale for $Q$ if and only if $X+[X,L]$ is one for $P$
+  (`IsDensityProcess.isLocalMartingale_iff_add_covariation`). If $X=X_0+M+A$ is the canonical
+  decomposition for $P$ and $C$ the compensator of $[M,L]$, then $X=X_0+(M-C)+(A+C)$ is the one for
+  $Q$. For a Brownian motion $M$ and $L=L_0-\int\theta\,dM$ this is Girsanov's theorem
+  (`IsDensityProcess.isFilteredPreBrownian_add_integral`). -/)]
+  MathFinLib.IsDensityProcess.isCanonicalDecomposition_of_isCompensator
+
+attribute [blueprint "thm:predictable-density"
+  (title := "The predictable density of a process of finite variation")
+  (uses := ["thm:compensator"])
+  (statement := /-- Let the measure be finite and let the filtration satisfy the usual conditions.
+  Let $A$ be càdlàg, predictable and of finite variation from $0$, and let $B$ be càdlàg,
+  predictable and increasing from $0$. Then $dA\ll dB$ along almost every path if and only if
+  there is a predictable $H$ with $A_T=\int_{(0,T]}H\,dB$ and $|dA|=|H|\,dB$ on $(0,T]$ for all
+  $T$, almost surely. If $A$ is increasing and $dA\le c\,dB$ on $(0,T]$, then $dA=H\,dB$ there for
+  a predictable $H$ with values in $[0,c]$ (`IsCadlagIncreasing.exists_density_of_le`). -/)]
+  MathFinLib.IsCadlagFiniteVariation.absolutelyContinuous_iff_exists_density
+
+attribute [blueprint "thm:market-price-of-risk-jumps"
+  (title := "The market price of risk with jumps")
+  (uses := ["thm:girsanov-canonical-decomposition", "thm:predictable-density",
+    "def:predictable-bracket"])
+  (statement := /-- Let $P$ and $Q$ be equivalent finite measures, let the filtration satisfy the
+  usual conditions, let $Z=Z_0\,\mathcal E(L)$ be the density process and $S=S_0+M+A$ a price with
+  its canonical decomposition for $P$. Then $S$ is a local martingale for $Q$ if and only if $-A$ is
+  the predictable bracket $\langle M,L\rangle$
+  (`IsDensityProcess.isLocalMartingale_iff_isPredictableBracket_neg`). So if the bracket exists, the
+  condition is $A=-\langle M,L\rangle$ almost surely. For $L=L_0-\int H\,dM$ with a predictable
+  locally bounded $H$ and an existing $\langle M,M\rangle$ this
+  says $A=\int H\,d\langle M,M\rangle$ (`IsDensityProcess.isLocalMartingale_iff_ae_eq_integral`). If
+  $S$ is continuous and a local martingale for $Q$, then there is a predictable $H$ with
+  $A=\int H\,d[M,M]$ and $\int_0^TH^2\,d[M,M]<\infty$ for all $T$, almost surely
+  (`exists_eq_integral_of_isLocalMartingale_of_continuous`). -/)]
+  MathFinLib.IsDensityProcess.isLocalMartingale_iff_ae_eq_neg
+
+attribute [blueprint "thm:jump-risk-premium"
+  (title := "The premium for jump risk in a jump-diffusion")
+  (uses := ["def:jump-diffusion-drivers", "thm:jump-diffusion-price-equation",
+    "thm:girsanov-canonical-decomposition", "def:pricing-measure"])
+  (statement := /-- For drivers on a complete filtration, a number $\theta$ and a measurable
+  $\varphi>-1$ with $\int\varphi\,d\nu$ finite let
+  $Z_t=\exp(-(\Lambda\int\varphi\,d\nu+\theta^2/2)t-\theta W_t)\prod_{i<N_t}(1+\varphi(J_i))$, and
+  let $Q$ have the density $Z_T$ for a $T>0$. Let $\int e^x(1+\varphi)\,d\nu$ be finite and
+  $S_0\ne0$. Then $Q$ is a pricing measure up to $T$ for the stock with the returns
+  $(r-k)t+\sigma W_t+\sum_{i<N_t}(e^{J_i}-1)$ if and only if
+  $\Lambda\int(e^x-1)(1+\varphi)\,d\nu=k+\sigma\theta$
+  (`JumpDiffusionDrivers.isPricingMeasure_market_iff_integral_mul`). If $\int e^x\,d\nu$ is finite,
+  this is $\Lambda\int(e^x-1)\,d\nu-k=\sigma\theta-\Lambda\int(e^x-1)\varphi\,d\nu$: the excess
+  return is a premium for the diffusion plus a premium for the jumps. Under $Q$ the process
+  $W_t+\theta t$ and the jumps up to $T$ have the Laplace functional of a Brownian motion and of
+  independent Poisson jumps with intensity $\Lambda(1+\varphi)\,d\nu$
+  (`JumpDiffusionDrivers.martingale_exp_withDensity`). If $\sigma\ne0$, every such $\varphi$ belongs
+  to a pricing measure (`JumpDiffusionDrivers.exists_isPricingMeasure`). -/)]
+  MathFinLib.JumpDiffusionDrivers.isPricingMeasure_market_iff
+
+attribute [blueprint "thm:predictable-section"
+  (title := "The predictable section theorem")
+  (statement := /-- Let $P$ be a finite measure and let the filtration be right-continuous and
+  complete for $P$. For a predictable set $E\subseteq[0,\infty)\times\Omega$ and $\delta>0$ there is
+  a predictable time $\tau$ with $(\tau(\omega),\omega)\in E$ whenever $\tau(\omega)<\infty$, and
+  $P(\mathrm{proj}\,E)\le P(\tau<\infty)+\delta$, with the outer measure of the projection. Hence
+  two predictable processes which are almost surely equal at every predictable time, where it is
+  finite, are indistinguishable (`ae_forall_eq_of_predictableTimes`). -/)]
+  MathFinLib.exists_isPredictableTime_section
+
+attribute [blueprint "thm:predictable-projection"
+  (title := "The predictable projection")
+  (uses := ["thm:predictable-section", "thm:compensator"])
+  (statement := /-- Let the measure be finite and let the filtration satisfy the usual conditions.
+  For every jointly measurable process $X$ with values in $[0,\infty]$ there is a predictable
+  process ${}^pX$ with ${}^pX_\tau\mathbf 1_{\{\tau<\infty\}}
+  =E[X_\tau\mathbf 1_{\{\tau<\infty\}}\mid\mathcal F_{\tau-}]$ for every predictable time $\tau$. It
+  is unique up to indistinguishability (`IsPredictableLProjection.ae_forall_eq`). If $A$ is
+  predictable, càdlàg and increasing from $0$, then $E\int_{(0,T]}{}^pX\,dA=E\int_{(0,T]}X\,dA$ for
+  all $T$ (`IsPredictableLProjection.lintegral_lintegral_eq`). A real measurable process, projected
+  as the difference of its positive and negative parts, has a projection with finite values if and
+  only if the one of its absolute value is finite at all times, almost surely
+  (`exists_isPredictableProjection_iff`).
+  The projection of an adapted càdlàg local martingale $M$ is $M_-$, with $M_{0-}=M_0$
+  (`ProbabilityTheory.IsLocalMartingale.isPredictableProjection`). -/)]
+  MathFinLib.exists_isPredictableLProjection
+
+attribute [blueprint "def:predictable-bracket"
+  (title := "The predictable bracket")
+  (uses := ["def:compensator", "thm:compensator", "thm:quadratic-covariation"])
+  (statement := /-- The predictable bracket $\langle M,N\rangle$ is the compensator of
+  $MN-M_0N_0$: a predictable càdlàg process of finite variation from $0$ whose difference to
+  $MN-M_0N_0$ is a local martingale. Locally square integrable means here that $M$, stopped at the
+  times $\tau_n$ of a localising sequence and set to $0$ where $\tau_n=0$, is a martingale bounded
+  in $L^2$. So $M_0$ need not be square integrable, and the bracket compensates $M^2-M_0^2$. Let the
+  measure be finite and $M$, $N$ adapted càdlàg local martingales. Then it is the compensator of $[M,N]$ (`isPredictableBracket_iff_covariation`). Under
+  the usual conditions $\langle M,M\rangle$ exists if and only if $M$ is locally square integrable
+  (`exists_isPredictableBracket_self_iff`), and $\langle M,N\rangle$ exists if both are
+  (`exists_isPredictableBracket`). If the filtration is complete and $M$ has continuous paths
+  almost surely, then $\langle M,N\rangle$ exists for every such $N$ and is $[M,N]$
+  (`exists_isPredictableBracket_covariation_ae_eq`). -/)]
+  MathFinLib.IsPredictableBracket
+
+attribute [blueprint "thm:predictable-bracket-isometry"
+  (title := "Square-integrable integrals against a local martingale with jumps")
+  (uses := ["def:predictable-bracket", "def:stochastic-integral-general", "def:sigma-martingale"])
+  (statement := /-- Let the measure be finite and let the filtration satisfy the usual conditions.
+  Let $M$ be an adapted càdlàg local martingale with the increasing bracket $\langle M\rangle$ and
+  $K$ predictable, not necessarily locally bounded. The integral $\int K\,dM$ exists and is locally
+  square integrable if and only if $\int_{(0,T]}K^2\,d\langle M\rangle<\infty$ for all $T$, almost
+  surely. If the integral $\int K\,dM$ exists and is a martingale, then
+  $E(\int_0^TK\,dM)^2=E\int_{(0,T]}K^2\,d\langle M\rangle$ for all $T$, also if one side is infinite
+  (`IsPredictableBracket.lintegral_sq_eq`). -/)]
+  MathFinLib.IsPredictableBracket.exists_isVectorIntegral_isLocallySquareIntegrable_iff
+
+attribute [blueprint "thm:kunita-watanabe-decomposition"
+  (title := "The decomposition of Galtchouk, Kunita and Watanabe")
+  (uses := ["def:predictable-bracket", "thm:predictable-bracket-isometry",
+    "thm:vector-integral-closed", "thm:local-martingale-integrator"])
+  (statement := /-- Let the measure be finite and the filtration complete. Let $S^1,\dots,S^d$ be
+  adapted càdlàg processes which are locally square-integrable martingales, and $V$ a martingale
+  bounded in $L^2$ with càdlàg paths. Then $V=V_0+\int H\,dS+L$ for a predictable $H$, where the
+  vector integral and $L$ are martingales bounded in $L^2$ and each $LS^i$ is a local martingale.
+  Let the filtration also be right-continuous. Then $\int H\,dS$ and $L$ are unique up to
+  indistinguishability (`IsKunitaWatanabeDecomposition.ae_eq_of_isKunitaWatanabeDecomposition`),
+  and for one process $S$ a predictable $G$ is an integrand of the decomposition if and only if
+  $\langle V,S\rangle=\int G\,d\langle S\rangle$, with $G$ integrable for $d\langle S\rangle$ on
+  each $(0,T]$, almost surely (`exists_isKunitaWatanabeDecomposition_iff`). -/)]
+  MathFinLib.exists_isKunitaWatanabeDecomposition
+
+attribute [blueprint "thm:variance-optimal-hedge-jumps"
+  (title := "The variance-optimal hedge when prices jump")
+  (uses := ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedging"])
+  (statement := /-- Let $P$ be a probability measure and let the filtration satisfy the usual
+  conditions. Let the prices $S^1,\dots,S^d$ be adapted càdlàg processes which are locally
+  square-integrable martingales, and let $X\in L^2$ and $T\ge0$. Among all capitals $c$ and all
+  gains $g=\int_0^TH\,dS$ of strategies whose gain process is a martingale up to $T$ with a value in
+  $L^2$ at $T$ (`mem_squareIntegrableGains_iff`), the mean of $(X-c-g)^2$ has a minimum. It is attained exactly by $c=E[X]$ and one gain, which is
+  unique almost surely. If $X=V_T$ for a martingale $V$ bounded in $L^2$ with the decomposition
+  $V=V_0+Y+L$ of \ref{thm:kunita-watanabe-decomposition}, then this gain is $Y_T$ and the smallest
+  error is $\mathrm{Var}(V_0)+E[L_T^2]$ (`IsKunitaWatanabeDecomposition.isVarianceOptimal_iff`,
+  `IsKunitaWatanabeDecomposition.integral_sq_hedgingError_eq`). For one price with $\langle
+  V,S\rangle=\int G\,d\langle S\rangle$ the strategy which holds $G$ shares is optimal
+  (`exists_isVarianceOptimal_of_bracket`). -/)]
+  MathFinLib.exists_forall_isVarianceOptimal_iff
+
+attribute [blueprint "thm:optional-decomposition-jumps"
+  (title := "Optional decomposition for prices with jumps")
+  (uses := ["def:sigma-martingale", "def:emery-topology", "thm:vector-integral-closed"])
+  (statement := /-- Let the prices of finitely many assets be integrators, for example
+  semimartingales, with jumps of any size, on a probability space with a complete filtration, and
+  let some equivalent probability make every price stopped at $T$ a σ-martingale. An adapted
+  right-continuous $V$ which is bounded below on $[0,T]$ by a constant is a supermartingale up to
+  $T$ under every such law if and only if $V_0$ is integrable under each of them and
+  $V=V_0+H\cdot S-C$ on $[0,T]$, for a predictable $H$ integrable against $S$ and an adapted
+  right-continuous increasing $C$ from $0$. If the increments of the prices from the time $0$ are
+  locally bounded, the same holds with the equivalent local martingale laws of these increments
+  (`forall_supermartingale_localMartingaleLaws_iff_exists_optionalDecomposition`). -/)]
+  MathFinLib.forall_supermartingale_sigmaMartingaleLaws_iff_exists_optionalDecomposition
+
+attribute [blueprint "thm:seller-price-process"
+  (title := "The seller's price process")
+  (uses := ["thm:unbounded-jump-superhedging"])
+  (statement := /-- In the setting of \ref{thm:optional-decomposition-jumps} let the filtration also
+  be right-continuous. Let the claim $B$, due at $T$, be bounded below by a constant, and let its
+  means under the equivalent σ-martingale laws have a finite upper bound. There is an adapted càdlàg
+  process $V$ whose value at each $t\le T$ is the essential supremum of the conditional means
+  $E_Q[B\mid\mathcal F_t]$ over these laws, and $V=V_0+H\cdot S-C$ on $[0,T]$ with $V_T=B$, for one
+  strategy $H$ and an adapted right-continuous increasing $C$ from $0$. -/)]
+  MathFinLib.exists_isSellerPriceProcess_sigmaMartingaleLaws
+
+attribute [blueprint "thm:second-ftap-jumps"
+  (title := "The second fundamental theorem for prices with jumps")
+  (uses := ["thm:delbaen-schachermayer", "thm:martingale-integrals-closed"])
+  (statement := /-- Let the prices of finitely many assets be integrators, with jumps of any size,
+  on a probability space with a complete filtration. All equivalent laws which make every price
+  stopped at $T$ a σ-martingale have the same restriction to a chosen σ-algebra, and there is one,
+  if and only if there is no free lunch with vanishing risk and every bounded claim measurable there
+  is $a+(H\cdot S)_T$ for a constant $a$ and a bounded vector integral $H\cdot S$. For one such law
+  $Q$ the following are equivalent: all these laws agree with $Q$ on the σ-algebra; the restriction
+  of $Q$ is an extreme point of the set of restrictions; every $Q$-integrable claim measurable there
+  is $a+(H\cdot S)_T$ with a $Q$-martingale $H\cdot S$ (`tfae_sigmaMartingaleLaws`). If the
+  filtration is also right-continuous, the laws agree on the events known at $T$ if and only if
+  every local martingale under $Q$ is $a+H\cdot S$ on $[0,T]$
+  (`forall_trim_eq_iff_forall_isLocalMartingale`). -/)]
+  MathFinLib.existsUnique_trim_sigmaMartingaleLaws_iff_exists_isVectorIntegral
+
+attribute [blueprint "thm:minimal-entropy-martingale-measure"
+  (title := "The local martingale law of least entropy")
+  (uses := ["def:entropy-projection", "thm:csiszar-inequality", "thm:martingale-integrals-closed",
+    "thm:delbaen-schachermayer", "thm:ansel-stricker"])
+  (statement := /-- Let finitely many prices be integrators for a probability $P$ and a complete
+  filtration, with locally bounded increments, and let some equivalent local martingale law on
+  $[0,T]$ have finite entropy relative to $P$. Among the local martingale laws $Q\ll P$ exactly one
+  has the least entropy, and it is equivalent to $P$
+  (`existsUnique_isMinEntropy_finiteEntropyMartingaleLaws`). It is the local martingale law of
+  finite entropy whose density is proportional to $e^g$ for the gain $g$ at $T$ of a strategy whose
+  gain is a martingale on $[0,T]$ under every local martingale law of finite entropy. -/)]
+  MathFinLib.isMinEntropy_finiteEntropyMartingaleLaws_iff
+
+attribute [blueprint "thm:second-ftap-integral"
+  (title := "Completeness through integrals against the price")
+  (uses := ["thm:continuous-second-ftap", "thm:semimartingale-integral",
+    "thm:vector-integral-closed"])
+  (statement := /-- Let finitely many deflated prices be continuous on $[0,T]$, on a probability
+  space with a complete filtration. All equivalent local martingale laws have the same restriction
+  to a chosen σ-algebra, and there is one, if and only if there is no free lunch with vanishing
+  risk, in the sense of \ref{thm:continuous-nflvr}, and every bounded claim measurable there is
+  $a+(H\cdot S)_T$ for a constant $a$ and a bounded vector integral $H\cdot S$ against the prices.
+  This integral is a martingale from $0$ under each of these laws
+  (`Market.martingale_of_isVectorIntegral_of_bounded`). The predictable $H$ need not be locally
+  bounded. -/)]
+  MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral
+
+attribute [blueprint "thm:optional-decomposition-continuous"
+  (title := "Optional decomposition in continuous time")
+  (uses := ["def:emery-topology", "thm:vector-integral-closed"])
+  (statement := /-- Let finitely many deflated prices be continuous on $[0,T]$ and have an
+  equivalent local martingale law, on a probability space with a complete filtration. A
+  right-continuous adapted $V$ which is bounded below on $[0,T]$ is a supermartingale up to $T$
+  under every such law if and only if $V_0$ is integrable under each of them and $V=V_0+H\cdot S-C$
+  on $[0,T]$, for a predictable $H$ integrable against $S$ and an adapted right-continuous
+  increasing $C$ from $0$. This is a case of the theorem for locally bounded prices with jumps, see
+  \ref{thm:optional-decomposition-jumps}. It is not claimed that $C$ is predictable, as the
+  compensator in the Doob–Meyer decomposition is. For continuous prices the gain $H\cdot S$ and $C$
+  are unique up to $T$ (`Market.optionalDecomposition_unique`). -/)]
+  MathFinLib.Market.forall_supermartingale_iff_exists_optionalDecomposition
+
+attribute [blueprint "thm:bipolar-l0"
+  (title := "The bipolar theorem for nonnegative random variables")
+  (uses := [])
+  (statement := /-- The polar of a set $C$ of nonnegative random variables is the set of nonnegative
+  $h$ with $E[gh]\le1$ for all $g\in C$. On a σ-finite measure space the bipolar of a nonempty $C$
+  is the smallest set of nonnegative random variables which contains $C$ and is convex, solid ($0\le
+  f\le g$ and $g$ in the set give $f$ in it) and closed under almost everywhere limits of sequences.
+  For a finite measure one may say closed in probability
+  (`isLeast_polarL0_polarL0_tendstoInMeasure`). -/)]
+  MathFinLib.isLeast_polarL0_polarL0
+
+attribute [blueprint "thm:superhedging-polar"
+  (title := "Superhedged claims and pricing densities are polar to each other")
+  (uses := ["thm:bipolar-l0", "thm:discrete-superhedging-duality", "thm:integrable-superhedging",
+    "thm:jump-superhedging"])
+  (statement := /-- Let a set $K$ of final gains and a nonempty set $\mathcal Q$ of equivalent
+  probabilities satisfy the superhedging duality for nonnegative claims. Then the claims superhedged
+  from capital $1$ are the polar of the densities of $\mathcal Q$. If $\mathcal Q$ is convex, a
+  nonnegative $f$ has $E[fX]\le1$ for all these claims if and only if $\min(f,Z_n)\to f$ almost
+  surely for some densities $Z_n$ of $\mathcal Q$ (`IsSuperhedgingPair.mem_polarL0_setOf_iff`). The
+  duality holds for finitely many dates, for continuous prices and for locally bounded prices with
+  jumps, each time with the equivalent (local) martingale laws (`isSuperhedgingPair_isEMM`,
+  `isSuperhedgingPair_localizedGains`, `isSuperhedgingPair_admissibleGains`). -/)]
+  MathFinLib.IsSuperhedgingPair.setOf_eq_polarL0
+
+attribute [blueprint "def:utility-conjugate"
+  (title := "Inada utility functions, their conjugates and asymptotic elasticity")
+  (uses := [])
+  (statement := /-- An Inada utility $U$ on $(0,\infty)$ is strictly concave and differentiable with
+  $U'(0+)=\infty$ and $U'(\infty)=0$. It is then strictly increasing and continuously
+  differentiable. With the inverse $I$ of $U'$, the conjugate $V(y)=\sup_{x>0}(U(x)-xy)$ is convex,
+  decreasing and continuously differentiable on $(0,\infty)$ with $V'=-I$, and
+  $U(x)=\inf_{y>0}(V(y)+xy)$. The asymptotic elasticity $\limsup_{x\to\infty}xU'(x)/U(x)$ is at most
+  $1$ if $U$ is positive somewhere. -/)]
+  MathFinLib.utilityConjugate
+
+attribute [blueprint "thm:abstract-utility-duality"
+  (title := "Utility duality between two polar sets of random variables")
+  (uses := ["def:utility-conjugate", "thm:bipolar-l0"])
+  (statement := /-- Let $C$ and $D$ be sets of nonnegative random variables on a probability space,
+  each the polar of the other, with $1\in C$ and an almost surely positive element of $D$. Let $U$
+  be an Inada utility, $u(x)=\sup_{g\in C}E[U(xg)]$ and $v(y)=\inf_{h\in D}E[V(yh)]$, with $u$
+  finite somewhere. Then $u$ is finite and continuously differentiable, $u$ and $v$ are conjugate,
+  $v$ is finite for all large $y$ and strictly convex where it is finite, and a finite $v(y)$ is
+  attained by a unique $h$. If the asymptotic elasticity of $U$ is below $1$, then $v$ is finite
+  everywhere, $u$ is again an Inada utility, and for $x>0$ and $y=u'(x)$ the dual optimiser $h$ is
+  positive, $X=I(yh)$ lies in $xC$ with $E[U(X)]=u(x)$ and $E[Xyh]=xy$, and it is the only primal
+  optimiser. -/)]
+  MathFinLib.IsUtilityDualPair.exists_optimisers_of_asymptoticElasticity_lt_one
+
+attribute [blueprint "thm:kramkov-schachermayer"
+  (title := "Kramkov–Schachermayer: utility maximisation in an incomplete market")
+  (uses := ["thm:abstract-utility-duality", "thm:superhedging-polar", "thm:integrable-superhedging",
+    "thm:continuous-nflvr"])
+  (statement := /-- Let continuous adapted prices on a finite horizon, on a probability space, have
+  an equivalent local martingale law, let $U$ be an Inada utility with asymptotic elasticity below
+  $1$, and let $u(x)$, the supremum of $E[U(x+G_T)]$ over admissible gains $G$ with $x+G_T\ge0$, be
+  finite for some $x>0$. Let $D$ be the smallest convex, solid set, closed in probability, which
+  contains the densities of these laws. For $x>0$ and $y=u'(x)$ the minimum of $E[V(yY)]$ over $D$
+  is attained by a unique $Y$, which is positive, some admissible gain attains $u(x)$, its final
+  value is unique, $x+G_T=I(yY)$ and $E[(x+G_T)yY]=xy$. The same holds for finitely many locally
+  bounded semimartingale prices with jumps and a complete filtration
+  (`exists_optimal_admissibleGain`) and, if the dual value is finite everywhere, for all gains and
+  laws with superhedging duality (`IsSuperhedgingPair.exists_optimal_gain`), for example with
+  finitely many dates. -/)]
+  MathFinLib.exists_optimal_localizedGain
+
+attribute [blueprint "thm:robust-utility-duality"
+  (title := "Robust utility maximisation by duality (Schied–Wu)")
+  (uses := ["thm:abstract-utility-duality", "thm:superhedging-polar", "thm:integrable-superhedging",
+    "thm:continuous-nflvr"])
+  (statement := /-- Let continuous adapted prices on a finite horizon, on a probability space
+  $(\Omega,P)$, have an equivalent local martingale law, and let $U$ be an Inada utility. Let
+  $\mathcal Q$ be a convex set of probability measures $Q\ll P$ whose densities are closed in
+  probability, such that an event null under all of them is null under $P$. Let $u(x)$ be the
+  supremum over admissible gains $G$ with $x+G_T\ge0$ of $\inf_{Q\in\mathcal Q}E_Q[U(x+G_T)]$, and
+  $u_Q$ the supremum of $E_Q[U(x+G_T)]$ over the same gains. Let $u_Q$ be finite somewhere for a
+  $Q\in\mathcal Q$ equivalent to $P$. Then $u(x)=\min_{Q\in\mathcal Q}u_Q(x)$, which is also the
+  infimum over the $Q$ equivalent to $P$, and $u$ is finite and concave. Let $v$ be the infimum over
+  these $Q$ of the dual values $v_Q$, taken over the smallest convex, solid set, closed in
+  probability, which contains the densities of the local martingale laws with respect to $Q$. Then
+  $u(x)=\inf_{y>0}(v(y)+xy)$ and, where $v(y)<\infty$, $v(y)=\sup_{x>0}(u(x)-xy)$. If the asymptotic
+  elasticity of $U$ is below $1$, then $v$ is finite everywhere. The same holds for finitely many
+  locally bounded semimartingale prices with jumps and a complete filtration
+  (`robust_duality_admissibleGains`). -/)]
+  MathFinLib.robust_duality_localizedGains
+
+attribute [blueprint "thm:exponential-entropy-duality"
+  (title := "Exponential hedging and the minimal entropy martingale measure")
+  (uses := ["thm:minimal-entropy-martingale-measure", "def:hedged-entropic-risk",
+    "thm:entropic-gibbs-gap"])
+  (statement := /-- Let finitely many adapted prices, in units of the numéraire, be continuous on
+  $[0,T]$, on a probability space with a complete filtration, let some equivalent local martingale
+  law have finite entropy relative to $P$, let $H$ be a measurable bounded claim and $\gamma>0$. Let
+  $k$ run through the gains at $T$ of strategies whose gain is a martingale under every local
+  martingale law $Q\ll P$ of finite entropy. Then
+  $\inf_kE[e^{\gamma(H-k)}]=\exp\bigl(\sup_Q(\gamma E_Q[H]-H(Q\mid P))\bigr)$ over these gains and
+  laws. Both are attained, and the optimal law has a density proportional to $e^{\gamma(H-g)}$ for
+  an optimal gain $g$. The same holds for locally bounded càdlàg prices and a claim for which
+  $e^{\beta H}$ and $e^{-\delta H}$ are integrable for some $\beta>\gamma$ and $\delta>0$
+  (`Market.exists_isLeast_isGreatest_exponentialHedge`). The optimizers are unique
+  (`sub_klDiv_le_log_integral_exp`, `lintegral_exp_le_lintegral_exp`), and bounded gains give the
+  same infimum (`isGLB_lintegral_exp_boundedGains_admissibleGains`). -/)]
+  MathFinLib.Market.exists_isLeast_isGreatest_exponentialHedge_of_continuousOn
+
+attribute [blueprint "thm:indifference-price-superhedging-limit"
+  (title := "The indifference price for large risk aversion")
+  (uses := ["thm:exponential-entropy-duality", "thm:jump-superhedging"])
+  (statement := /-- Let finitely many continuous prices be integrators for a probability $P$ and a
+  complete filtration, let some equivalent local martingale law on $[0,T]$ have finite entropy, and
+  let $H$ be a measurable bounded claim. There is a least capital from which an admissible strategy
+  covers $H$, and the seller's exponential indifference price tends to it as the risk aversion tends
+  to infinity. -/)]
+  MathFinLib.exists_isLeast_superhedge_tendsto_exponentialSellerPrice_atTop
+
+attribute [blueprint "thm:bsde-lipschitz"
+  (title := "Lipschitz backward stochastic differential equations: existence and uniqueness")
+  (uses := ["thm:martingale-representation-vector", "def:brownian-family"])
+  (statement := /-- On the filtration generated by a finite family of independent Brownian motions
+  with continuous paths and the null sets, let $\xi$ be square integrable and known at $T$, and let
+  the driver $f(t,y,z)$ be predictable at fixed $(y,z)$ and Lipschitz in $(y,z)$, with
+  $\int_0^T|f(s,0,0)|\,ds$ square integrable. Then exactly one pair of an adapted continuous $Y$ and
+  a predictable $Z$, both square integrable in time and outcome, solves
+  $Y_t=\xi+\int_t^Tf(s,Y_s,Z_s)\,ds-\int_t^TZ_s\,dB_s$, where $Y$ is unique on $[0,T]$ almost surely
+  and $Z$ almost everywhere. $Y$ may be a vector. The distance of two solutions is bounded by the
+  distances of their data (`IsBSDESolution.lintegral_sub_sq_le`). -/)]
+  MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration
+
+attribute [blueprint "thm:bsde-comparison"
+  (title := "Comparison of backward stochastic differential equations")
+  (uses := ["thm:bsde-lipschitz"])
+  (statement := /-- Let $(Y,Z)$ and $(Y',Z')$ be square-integrable solutions of scalar backward
+  equations with the data $(f,\xi)$ and $(f',\xi')$, on any filtration for which the noise is a
+  finite Brownian family with continuous paths, and let $f$ be Lipschitz in $(y,z)$. If $\xi\le\xi'$
+  and $f\le f'$ along $(Y',Z')$, then $Y\le Y'$ on $[0,T]$ almost surely. If $f$ and $f'$ are both
+  predictable at fixed $(y,z)$, Lipschitz, and have square-integrable $\int_0^T|f(s,0,0)|\,ds$ and
+  $\int_0^T|f'(s,0,0)|\,ds$, and $\xi,\xi'$ are square integrable, then on the event $\{Y_t=Y'_t\}$
+  the solutions agree on $[t,T]$, $\xi=\xi'$, and $Z=Z'$ and $f=f'$ along $(Y',Z')$ almost
+  everywhere on $(t,T]$ (`IsScalarBSDESolution.ae_eq_of_eq`). -/)]
+  MathFinLib.FilteredIto.IsScalarBSDESolution.ae_le
+
+attribute [blueprint "def:stochastic-differential-utility"
+  (title := "Stochastic differential utility")
+  (uses := ["thm:bsde-lipschitz", "thm:bsde-comparison"])
+  (statement := /-- The utility process of a consumption rate $c$ and a terminal variable $\xi$ for
+  the aggregator $f(c,v)$ is the adapted continuous square-integrable $V$ with
+  $V_t=E[\xi+\int_t^Tf(c_s,V_s)\,ds\mid\mathcal F_t]$. On the filtration generated by a finite
+  family of Brownian motions and the null sets, for a predictable $c$, a square-integrable $\xi$ and
+  $f$ Lipschitz in $v$ with $\int_0^T|f(c_s,0)|\,ds$ square integrable, it exists and is unique
+  (`exists_unique_isStochasticDifferentialUtility_jointNatFiltration`). For consumption rates that
+  all satisfy these conditions it increases with $c$ and $\xi$ if $f$ increases with $c$, and it is
+  concave in $(c,\xi)$ if $f$ is concave in $(c,v)$. The Epstein–Zin aggregator is not Lipschitz and
+  is not covered. -/)]
+  MathFinLib.IsStochasticDifferentialUtility
+
+attribute [blueprint "thm:kazamaki-bmo"
+  (title := "Exponentials of BMO martingales are martingales (Kazamaki)")
+  (uses := ["def:local-martingale", "thm:continuous-martingale-bracket",
+    "def:stochastic-exponential"])
+  (statement := /-- Let $M$ be a continuous local martingale from $0$ on a complete filtration, with
+  bracket $\langle M\rangle$, and let $E[\langle M\rangle_T-\langle M\rangle_t\mid\mathcal F_t]\le
+  K<\infty$ for all $t\le T$. Then $\exp(M-\tfrac12\langle M\rangle)$ is a martingale on $[0,T]$,
+  and its values at the stopping times up to $T$ are uniformly integrable. The horizon $T$ is
+  finite; Kazamaki's theorem is for an infinite horizon. The bound at all $t\le T$ is the bound at
+  all stopping times (`condMeanLE_iff_stoppingTime`). It implies
+  $E[(\langle M\rangle_T-\langle M\rangle_t)^n\mid\mathcal F_t]\le n!\,K^n$ (`condMeanLE_pow`) and
+  $E[e^{l(\langle M\rangle_T-\langle M\rangle_t)}\mid\mathcal F_t]\le1/(1-lK)$ for $0\le l<1/K$
+  (`condMeanLE_exp`). -/)]
+  MathFinLib.IsLocalBracket.martingale_exp_of_condMeanLE
+
+attribute [blueprint "thm:bsde-quadratic"
+  (title := "Backward equations with quadratic growth and bounded terminal value")
+  (uses := ["thm:martingale-representation-vector", "def:brownian-family", "thm:bsde-lipschitz"])
+  (statement := /-- On the filtration generated by a finite family of independent Brownian motions
+  with continuous paths and the null sets, let $\xi$ be known at $T$ with $|\xi|\le M$, and let the
+  driver $f(t,y,z)$ be predictable at fixed $(y,z)$ with $|f(t,0,0)|\le K$ and
+  $|f(t,y,z)-f(t,y',z')|\le K(|y-y'|+(1+|z|+|z'|)|z-z'|)$ for $t\le T$. Then
+  $Y_t=\xi+\int_t^Tf(s,Y_s,Z_s)\,ds-\int_t^TZ_s\,dB_s$ has a solution with $Z$ square integrable in
+  time and outcome and $|Y|\le e^{(2K+K^2/2)T}(M+1+KT)$, and every solution with a bounded $Y$
+  agrees with it. If $\xi\le\xi'$ and $f\le f'$ along the solution for $(f',\xi')$, and both
+  solutions have a bounded $Y$ and a square-integrable $Z$, then $Y\le Y'$
+  (`IsScalarBSDESolution.ae_le_of_quadratic`); of $f'$ no growth condition is asked, and the
+  filtration need not be the one of the Brownian motions. -/)]
+  MathFinLib.FilteredIto.IsQuadraticDriver.exists_unique_isScalarBSDESolution_jointNatFiltration
+
+attribute [blueprint "thm:exponential-utility-constraints"
+  (title := "Exponential utility with trading constraints (Hu-Imkeller-Müller)")
+  (uses := ["thm:bsde-quadratic", "thm:kazamaki-bmo", "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- On the filtration generated by finitely many independent Brownian motions $B$
+  with continuous paths and the null sets, let finitely many stocks have a predictable drift $b$ and
+  volatility $\sigma$, both bounded, with $\sigma\sigma^\top$ uniformly elliptic, let the interest
+  rate be $0$ and $\theta=\sigma^\top(\sigma\sigma^\top)^{-1}b$. Let the amounts invested lie in a
+  nonempty closed set $A$, put $C_t=A\sigma_t$, and let the liability $F$ be bounded and known at
+  $T$, and $\alpha>0$. Consider the strategies $\pi$ in $A$ whose exposure $\pi\sigma$ has a
+  predictable version with square-integrable paths, and for which $e^{-\alpha X}$, taken at all
+  stopping times up to $T$, is uniformly integrable, where $X$ is the wealth from $x$. Every bounded
+  predictable strategy in $A$ is one of them
+  (`IsEllipticMarket.exists_isConstrainedInvestment_of_norm_le`). The backward equation $Y_T=F$,
+  $dY=\bigl(-\tfrac\alpha2\operatorname{dist}^2(Z+\theta/\alpha,C)
+  +Z\theta+\tfrac{|\theta|^2}{2\alpha}\bigr)dt+Z\,dB$
+  has exactly one solution with a bounded $Y$ and a square-integrable $Z$, $Y_0$ is a number, and
+  the largest value of $E[-e^{-\alpha(X_T-F)}]$ is $-e^{-\alpha(x-Y_0)}$. A predictable strategy
+  with $E\int_0^T|\pi\sigma|^2dt<\infty$ reaches it, and a strategy reaches it if and only if its
+  exposure is a projection of $Z+\theta/\alpha$ on $C$ at almost all times. $A$ need not be convex.
+  -/)]
+  MathFinLib.IsEllipticMarket.exists_isGreatest_integral_caraUtility
+
+attribute [blueprint "thm:merton-exponential-constraints"
+  (title := "Merton's problem with exponential utility and trading constraints")
+  (uses := ["thm:kazamaki-bmo", "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- Let finitely many Brownian motions with continuous paths be a Brownian family
+  for a filtration that contains the null sets, let the drift $b$ and the volatility $\sigma$ of
+  finitely many stocks be predictable and bounded with $\sigma\sigma^\top$ uniformly elliptic, let
+  the interest rate be $0$, $A$ closed and $\alpha>0$, and let $g(t)=\max_{a\in A}\bigl(a\cdot
+  b_t-\tfrac\alpha2|a\sigma_t|^2\bigr)$ be deterministic for $t\le T$. Over the strategies of
+  \ref{thm:exponential-utility-constraints} the largest value of $E[-e^{-\alpha X_T}]$ from the
+  wealth $x$ is $-e^{-\alpha(x+\int_0^Tg\,dt)}$. A predictable strategy with
+  $E\int_0^T|\pi\sigma|^2dt<\infty$ reaches it, and a strategy reaches it if and only if its amounts
+  attain the maximum at almost all times. -/)]
+  MathFinLib.IsEllipticMarket.isGreatest_integral_caraUtility_of_deterministic

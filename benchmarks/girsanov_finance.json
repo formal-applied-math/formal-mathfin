@@ -792,6 +792,64 @@
         "formalization_status": "full",
         "formalization_scope": "Finite horizon, joint natural filtration."
       }
+    },
+    {
+      "id": "gir-market-price-of-risk-jumps",
+      "name": "The Market Price of Risk for Prices with Jumps",
+      "description": "Let P and Q be equivalent finite measures, let the filtration satisfy the usual conditions, let Z be the density process and S = S₀ + M + A a price with its canonical decomposition for P. (i) Z = Z₀ ℰ(L) for a local martingale L for P. (ii) S is a local martingale for Q if and only if −A is the predictable bracket ⟨M, L⟩ for P, that is the predictable process of finite variation for which M L − M₀ L₀ − ⟨M, L⟩ is a local martingale. If ⟨M, L⟩ exists, then S = S₀ + (M − ⟨M, L⟩) + (A + ⟨M, L⟩) is the canonical decomposition for Q, and S is a local martingale for Q if and only if A = −⟨M, L⟩ almost surely. (iii) If S has continuous paths and is a local martingale for Q, there is a predictable H with A_T = ∫₀ᵀ H d[M, M] and ∫₀ᵀ H² d[M, M] < ∞ for all T, almost surely.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.MarketPriceOfRisk\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem market_price_of_risk_jumps [IsFiniteMeasure P] [IsFiniteMeasure Q] [𝓕.IsComplete P]\n    [𝓕.IsRightContinuous] {S M A Z : ℝ≥0 → Ω → ℝ} (hZ : IsDensityProcess 𝓕 P Q Z) (hPQ : P ≪ Q)\n    (hS : IsCanonicalDecomposition 𝓕 P S M A) (hS0 : StronglyMeasurable[𝓕 0] (S 0)) :\n    (∃ L K, IsIntegralOperator 𝓕 P L K ∧ StronglyAdapted 𝓕 L ∧ (∀ ω, IsCadlag (L · ω)) ∧\n      IsLocalMartingale L 𝓕 P ∧ ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp K L t ω) ∧\n    ∀ L K, IsIntegralOperator 𝓕 P L K → StronglyAdapted 𝓕 L → (∀ ω, IsCadlag (L · ω)) →\n      (∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp K L t ω) →\n      (IsLocalMartingale S 𝓕 Q ↔ IsPredictableBracket 𝓕 P M L (-A)) ∧\n      ∀ C, IsPredictableBracket 𝓕 P M L C →\n        IsCanonicalDecomposition 𝓕 Q S (M - C) (A + C) ∧\n        (IsLocalMartingale S 𝓕 Q ↔ ∀ᵐ ω ∂P, ∀ t, A t ω = -C t ω) := by\n  have ⟨hM, hMa, hMc, _, _, _, _⟩ := hS\n  have hI : IsIntegralOperator 𝓕 P M (stochInt 𝓕 P M) :=\n    IsIntegrator.isIntegralOperator_stochInt (isIntegrator_of_isLocalMartingale hM hMa hMc)\n  exact ⟨hZ.exists_eq_mul_stochasticExp hPQ, fun _ _ hK hL hLc h ↦\n    ⟨hZ.isLocalMartingale_iff_isPredictableBracket_neg hPQ hS hS0 hK hL hLc h, fun _ hC ↦\n      ⟨hZ.isCanonicalDecomposition_of_isCompensator hPQ hS hI hK hL hLc h\n          ((isPredictableBracket_iff_covariation hM hMa hMc\n            (hZ.isLocalMartingale_log hPQ hK hL hLc h) hL hLc hI hK).1 hC),\n        hZ.isLocalMartingale_iff_ae_eq_neg hPQ hS hS0 hK hL hLc h hC⟩⟩⟩\n\ntheorem structure_condition [IsFiniteMeasure P] [IsFiniteMeasure Q] [𝓕.IsComplete P]\n    [𝓕.IsRightContinuous] {S M A B : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}\n    (hQP : Q ≪ P) (hPQ : P ≪ Q) (hS : IsCanonicalDecomposition 𝓕 P S M A)\n    (hS0 : StronglyMeasurable[𝓕 0] (S 0)) (hSc : ∀ᵐ ω ∂P, Continuous (S · ω))\n    (hSQ : IsLocalMartingale S 𝓕 Q) (hI : IsIntegralOperator 𝓕 P M I)\n    (hB : IsCadlagIncreasing 𝓕 B) (hBe : ∀ᵐ ω ∂P, ∀ t, covariation I I M M t ω = B t ω) :\n    ∃ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] H ∧ ∀ᵐ ω ∂P, ∀ T,\n      ∫⁻ s, ‖H (s, ω)‖ₑ ^ 2 ∂hB.pathMeasure T ω < ∞ ∧\n        A T ω = ∫ s, H (s, ω) ∂hB.pathMeasure T ω :=\n  exists_eq_integral_of_isLocalMartingale_of_continuous hQP hPQ hS hS0 hSc hSQ hI hB hBe\n"
+      },
+      "metadata": {
+        "reference": "Jacod and Shiryaev, Limit Theorems for Stochastic Processes (2003); Delbaen and Schachermayer, The Mathematics of Arbitrage (2006)",
+        "citations": [
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "section III.3; cited for the subject, the source was not read"
+          },
+          {
+            "key": "DelbaenSchachermayer",
+            "locator": "cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. One price. (iii) is necessary for an equivalent local martingale measure, not sufficient. The predictable density H comes from PredictableDensity.lean in Probability/Martingales/Semimartingale. Lives in MathFinLib/Pricing/MarketPriceOfRisk.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "gir-brownian-density-process",
+      "name": "Girsanov's Theorem for a Brownian Motion on a Filtration under the Usual Conditions",
+      "description": "Let P be a probability measure, let the filtration 𝓕 satisfy the usual conditions for P, and let W be a Brownian motion of 𝓕 with continuous paths. (i) Let θ be predictable and locally bounded, and let D = exp(−∫₀ᵀ θ dW − ½ ∫₀ᵀ θ² ds) have a mean of at least 1. Then D P is a probability measure, and W_t + ∫₀^{t ∧ T} θ_s ds is a Brownian motion of 𝓕 for it. (ii) Let Q be a probability measure equivalent to P whose density process is Z = Z₀ ℰ(L); it may jump. Then W − [W, L] is a Brownian motion of 𝓕 for Q.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess\n\nopen MathFinLib MeasureTheory ProbabilityTheory Filter Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem girsanov_brownian_horizon [IsProbabilityMeasure P] [𝓕.IsComplete P] [𝓕.IsRightContinuous]\n    {W θ : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W 𝓕 P)\n    (hWc : ∀ ω, Continuous (W · ω)) (hI : IsIntegralOperator 𝓕 P W I)\n    (hθ : IsStronglyPredictable 𝓕 θ) (hb : IsLocallyBounded 𝓕 P (Function.uncurry θ)) {T : ℝ≥0}\n    (h1 : 1 ≤ ∫ ω, contDoleansExp (I (Function.uncurry θ) T) θ T ω ∂P) :\n    let Q : Measure Ω := P.withDensity fun ω ↦\n      ENNReal.ofReal (contDoleansExp (I (Function.uncurry θ) T) θ T ω)\n    IsProbabilityMeasure Q ∧ IsFilteredPreBrownian\n      (fun t ω ↦ W t ω + ∫ s in Ioc 0 (min t T), θ s ω ∂ItoIntegralL2.timeMeasure) 𝓕 Q :=\n  ⟨isProbabilityMeasure_withDensity_contDoleansExp_of_one_le hW hWc hI hθ hb h1,\n    isFilteredPreBrownian_withDensity_contDoleansExp hW hWc hI hθ hb h1⟩\n\ntheorem girsanov_brownian_density_process [IsProbabilityMeasure P] [IsProbabilityMeasure Q]\n    [𝓕.IsComplete P] [𝓕.IsRightContinuous] {W L Z : ℝ≥0 → Ω → ℝ}\n    {I K : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hZ : IsDensityProcess 𝓕 P Q Z) (hPQ : P ≪ Q)\n    (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω))\n    (hI : IsIntegralOperator 𝓕 P W I) (hK : IsIntegralOperator 𝓕 P L K)\n    (hL : StronglyAdapted 𝓕 L) (hLc : ∀ ω, IsCadlag (L · ω))\n    (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp K L t ω) :\n    IsFilteredPreBrownian (W - covariation I K W L) 𝓕 Q :=\n  hZ.isFilteredPreBrownian_sub_covariation hPQ hW hWc hI hK hL hLc h\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus (1991); Protter, Stochastic Integration and Differential Equations (2005)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "section 3.5; cited for the subject, the source was not read"
+          },
+          {
+            "key": "Protter2005",
+            "locator": "chapter III; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The mean of the density is a hypothesis in (i); that Novikov's condition implies it is not proved for this integral. Entry gir-novikov-filtered-brownian has Novikov's condition, for the filtration generated by W and square integrable θ; neither entry contains the other. The integral ∫ θ dW is the value of an integral operator of W, as in the semimartingale files. Lives in MathFinLib/Probability/Brownian/Girsanov/GirsanovDensityProcess.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

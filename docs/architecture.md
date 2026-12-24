@@ -38,13 +38,12 @@ layer counts at zero.
 `ratchet.json` also counts what the broader coherence work has left: the corpus
 entries without a recorded connection to the program map (`corpus_off_blueprint`)
 and the finance theorems more than three statement dependencies from the spine
-(`chain_beyond_r3`). The [roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
-uniqueness to completeness in larger continuous-time filtrations and the common-filtration
-inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
+(`chain_beyond_r3`). The [roadmap](roadmap.md) tracks stronger connections and deeper
+results. The common-filtration inflation dynamics remain open.
+[Inflation model][inflation-model].
 
 [pricing-snapshot]: https://github.com/formal-applied-math/mathfinlib/commit/cb223138eca0450819f0ebe5437c10e4e02094a4
 [one-trunk]: https://github.com/formal-applied-math/mathfinlib/issues/450
-[continuous-ftap]: https://github.com/formal-applied-math/mathfinlib/issues/181
 [inflation-model]: https://github.com/formal-applied-math/mathfinlib/issues/605
 
 ## Principles
