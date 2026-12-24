@@ -8,11 +8,11 @@ rule it applies instead of repeating it. Terms such as corpus, frontier and ledg
 ## 1. Pick a task
 
 - Open issues labelled
-  [`good first issue`](https://github.com/formal-applied-math/formal-mathfin/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
+  [`good first issue`](https://github.com/formal-applied-math/mathfinlib/issues?q=is%3Aopen+label%3A%22good+first+issue%22).
   [`issue-labels.md`](issue-labels.md) explains the other labels.
 - The [frontier](glossary.md#frontier): results stated on the blueprint and not yet formalized,
   listed in [`blueprint_frontier.toml`](blueprint_frontier.toml) and drawn on the
-  [blueprint page](https://formal-applied-math.github.io/formal-mathfin/blueprint.html). Each node
+  [blueprint page](https://formal-applied-math.github.io/mathfinlib/blueprint.html). Each node
   names the nodes it builds on and has an open issue.
 - [`research-problems/`](research-problems/README.md): sourced open questions, some already
   stated in Lean.
@@ -47,8 +47,8 @@ Then, for either route, set up the merge driver and hook once per clone. The led
 a custom driver, and the hook blocks a push to main whose ledger is stale:
 
 ```bash
-git config merge.mathfin-ledger.name "semantic merge for verification_ledger.json"
-git config merge.mathfin-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
+git config merge.mathfinlib-ledger.name "semantic merge for verification_ledger.json"
+git config merge.mathfinlib-ledger.driver "python3 tools/verify/ledger_merge.py %O %A %B %L %P"
 git config core.hooksPath .githooks
 ```
 
@@ -71,14 +71,14 @@ Then read the module docstrings of the area you are entering. Extend or instanti
 The layers and the one-home rule are in CONTRIBUTING, section 2. The tree:
 
 ```
-MathFin/
+MathFinLib/
   Probability/   Contracts/   Pricing/                      the roots, the payoffs, the pricing functional
   Models/   Risk/   Choice/   Insurance/   Markets/          the limbs
-MathFinExamples/   worked demonstrations (Tour.lean first)
-MathFinTest/       API checks
+MathFinLibExamples/   worked demonstrations (Tour.lean first)
+MathFinLibTest/       API checks
 ```
 
-A module has this shape. `MathFin/Models/Binomial/Model.lean` is a full example; the docstring
+A module has this shape. `MathFinLib/Models/Binomial/Model.lean` is a full example; the docstring
 sections are specified in CONTRIBUTING, section 4.
 
 ```lean
@@ -89,7 +89,7 @@ Authors: Your Name
 -/
 module
 
-public import MathFin.Init
+public import MathFinLib.Init
 public import Mathlib.Algebra.CharP.Defs
 
 /-!
@@ -121,20 +121,20 @@ theorem myTheorem ... := by
   ...
 ```
 
-Import the library modules you build on instead of `public import MathFin.Init` alone. Add the
-module to the umbrella `MathFin.lean`.
+Import the library modules you build on instead of `public import MathFinLib.Init` alone. Add the
+module to the umbrella `MathFinLib.lean`.
 
 Check the file as you go. In the daemon route:
 
 ```bash
 docker compose -f docker/docker-compose.yml up -d lean-repl
 docker compose -f docker/docker-compose.yml logs lean-repl     # repeat until READY appears
-./scripts/lean-check.sh MathFin/Models/Binomial/Model.lean     # JSON: success, errors, sorry_count
+./scripts/lean-check.sh MathFinLib/Models/Binomial/Model.lean     # JSON: success, errors, sorry_count
 ./scripts/bench-check.sh benchmarks/black_scholes.json mf-put-call-parity
 docker compose -f docker/docker-compose.yml down lean-repl
 ```
 
-With elan, `lake build MathFin.Models.Binomial.Model` builds one module. Finish with
+With elan, `lake build MathFinLib.Models.Binomial.Model` builds one module. Finish with
 `lake build && lake lint`; CI runs the linter, and a green build alone still fails on a missing
 definition docstring.
 

@@ -1,0 +1,149 @@
+/* The builder page. Colours come from site.css; a block's shape says what it is:
+   amounts are round, contracts are square with a heavy left edge, proof steps are notched. */
+main:has(#mfb) { max-width: 1680px; }
+#mfb { margin-top: 12px; }
+#mfb [hidden] { display: none !important; }
+#mfb .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+#mfb .tabs { display: inline-flex; margin-right: 6px; }
+#mfb .tabs button, #mfb .btn, #mfb select, #mfb .groups button {
+  font: inherit; font-size: 0.88rem; border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-2); border-radius: 7px; padding: 5px 11px; cursor: pointer; }
+#mfb .tabs button { border-radius: 0; font-weight: 600; padding: 5px 16px; }
+#mfb .tabs button:first-child { border-radius: 7px 0 0 7px; }
+#mfb .tabs button:last-child { border-radius: 0 7px 7px 0; border-left: 0; }
+#mfb .tabs button[aria-selected="true"], #mfb .btn[aria-pressed="true"], #mfb .groups button[aria-pressed="true"] {
+  background: var(--ink); color: var(--plane); border-color: var(--ink); }
+#mfb button:disabled { opacity: 0.45; cursor: default; }
+#mfb :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#mfb .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 16px; align-items: start; }
+#mfb .work { display: grid; gap: 14px; min-width: 0; }
+#mfb .work > * { min-width: 0; }
+#mfb .panel h2 { margin: 0 0 8px; font-size: 1.2rem; }
+#mfb .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+#mfb .two > div { display: grid; gap: 14px; min-width: 0; }
+@media (min-width: 1200px) { #mfb .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+/* palette */
+#mfb .palette { position: sticky; top: 66px; max-height: calc(100vh - 80px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+#mfb .palette .groups { display: none; }
+#mfb .palette h3 { font: 600 0.72rem var(--sans); letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--muted); margin: 10px 0 6px; }
+#mfb .palette .set:first-of-type h3 { margin-top: 0; }
+#mfb .chips-blk { display: flex; flex-wrap: wrap; gap: 6px; }
+#mfb .chip-blk { font: inherit; font-size: 0.83rem; line-height: 1.3; color: var(--ink); background: var(--raised);
+  border: 1.5px solid var(--axis); padding: 4px 10px; cursor: grab; touch-action: none; user-select: none;
+  -webkit-user-select: none; }
+#mfb .chip-blk.payoff { border-radius: 999px; border-color: var(--s2); }
+#mfb .chip-blk.contract { border-radius: 3px; border-color: var(--s1); border-left-width: 6px; }
+#mfb .chip-blk.step { border-color: var(--s3); border-radius: 3px 12px 12px 3px; }
+#mfb .chip-blk.demo { cursor: default; font-size: 0.75rem; }
+#mfb .shapes { margin: 14px 0 0; }
+
+/* blocks */
+#mfb .canvas, #mfb .proof { overflow-x: auto; }
+#mfb .blk { display: inline-block; max-width: 100%; vertical-align: top; background: var(--raised);
+  border: 1.5px solid var(--axis); padding: 4px 8px 6px; }
+#mfb .blk.contract { border-color: var(--s1); border-left-width: 6px; border-radius: 4px; }
+#mfb .blk.payoff { border-color: var(--s2); border-radius: 18px; padding: 4px 12px 6px; }
+#mfb .blk.made { background: color-mix(in srgb, var(--s1) 7%, var(--raised)); }
+#mfb .blk .bar { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+#mfb .blk .head { font: 600 0.82rem var(--sans); color: var(--ink); background: none; border: 0; padding: 1px 2px;
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; text-align: left; }
+#mfb .blk.fixed .head { cursor: default; }
+#mfb .tools { display: inline-flex; gap: 4px; }
+#mfb .tools button, #mfb .mini { font: 0.75rem var(--sans); border: 1px solid var(--line); background: var(--surface);
+  color: var(--ink-2); border-radius: 5px; padding: 0 7px; min-height: 22px; cursor: pointer; }
+#mfb .blk .body { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 3px; }
+#mfb .arg { display: grid; gap: 1px; justify-items: start; max-width: 100%; }
+#mfb .lbl { font-size: 0.72rem; color: var(--muted); margin-right: 4px; }
+#mfb .fld { display: inline-flex; align-items: center; flex-wrap: wrap; }
+#mfb input[type="text"], #mfb input[type="number"] { font: 0.85rem var(--mono); background: var(--surface);
+  color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; max-width: 100%; }
+#mfb input[aria-invalid="true"] { border-color: var(--s3); border-width: 2px; }
+#mfb .rows td { padding: 2px 6px 2px 0; }
+#mfb .rows input { width: 6em; }
+#mfb .sym { font: 600 1.05rem var(--serif); color: var(--ink-2); }
+#mfb .slot { display: inline-flex; gap: 6px; align-items: baseline; font: italic 0.85rem var(--serif); color: var(--ink-2);
+  background: transparent; border: 1.5px dashed var(--axis); padding: 6px 12px; min-height: 34px; cursor: pointer; }
+#mfb .slot small { font: 0.68rem var(--sans); color: var(--muted); }
+#mfb .slot.payoff { border-radius: 999px; }
+#mfb .slot.contract { border-radius: 4px; border-left-width: 6px; }
+#mfb .slot.step { border-radius: 3px 14px 14px 3px; border-color: var(--s3); }
+#mfb.holding [data-target].can { box-shadow: 0 0 0 3px var(--hl); border-color: var(--accent); }
+#mfb.holding .slot.can { background: var(--hl); }
+#mfb [data-target].over { box-shadow: 0 0 0 4px var(--accent); }
+.ghost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; background: var(--raised);
+  color: var(--ink); border: 2px solid var(--accent); border-radius: 8px; padding: 5px 12px; font: 0.85rem var(--sans);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+.ghost.payoff { border-radius: 999px; }
+#mfb .hand { position: fixed; left: 50%; transform: translateX(-50%); bottom: 12px; z-index: 40; display: flex;
+  gap: 10px; align-items: center; width: max-content; max-width: calc(100vw - 20px); background: var(--raised);
+  border: 1px solid var(--accent); border-radius: 10px; padding: 8px 12px; font-size: 0.86rem;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+#mfb .trash { font: inherit; font-size: 0.85rem; border: 1.5px dashed var(--s3); background: transparent;
+  color: var(--ink); border-radius: 7px; padding: 4px 12px; cursor: pointer; }
+#mfb .trash:not(.can) { display: none; }
+#mfb .msg { margin: 0; border-left: 3px solid var(--s3); background: var(--surface); padding: 8px 12px; }
+
+/* results */
+#mfb .sheet { margin: 0; padding-left: 1.3em; font-family: var(--serif); font-size: 1.02rem; }
+#mfb .sheet li { margin: 3px 0; }
+#mfb .chart { display: block; width: 100%; height: auto; max-width: 620px; font: 12px var(--sans); }
+#mfb .chart text { fill: var(--muted); }
+#mfb .chart .grid { stroke: var(--line); stroke-width: 1; }
+#mfb .chart .axis { stroke: var(--axis); stroke-width: 1.5; }
+#mfb .chart .line { fill: none; stroke: var(--s1); stroke-width: 2.5; stroke-linejoin: round; }
+#mfb .chart .end { fill: var(--s1); }
+#mfb .chart .cross { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+#mfb .chart .dot { fill: var(--raised); stroke: var(--s1); stroke-width: 2.5; }
+#mfb .chart .handle { fill: var(--raised); stroke: var(--s1); stroke-width: 3; cursor: ns-resize; touch-action: none; }
+#mfb .chart .handle:focus-visible { stroke: var(--ink); outline: none; }
+#mfb input[type="range"] { width: 100%; accent-color: var(--accent); }
+#mfb .readout { display: block; font-size: 0.9rem; color: var(--ink-2); }
+#mfb .prices { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+#mfb .prices label { display: grid; font-size: 0.75rem; color: var(--muted); }
+#mfb .prices input { width: 6.5em; }
+#mfb .rate { display: grid; grid-template-columns: auto minmax(0, 1fr) 4em; gap: 10px; align-items: center; font-size: 0.86rem; }
+#mfb .flows { overflow-x: auto; }
+#mfb .flows td, #mfb .flows tfoot th:last-child { font-variant-numeric: tabular-nums; }
+#mfb .hedge { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+#mfb .claim { border-top: 1px solid var(--line); padding: 8px 0; }
+#mfb .claim summary { cursor: pointer; font-weight: 600; }
+#mfb .claim p { margin: 6px 0; max-width: 75ch; }
+#mfb .needs { color: var(--ink-2); font-size: 0.9rem; }
+#mfb .uses { font-size: 0.82rem; color: var(--muted); overflow-wrap: anywhere; }
+#mfb .decl-ref { font-family: var(--mono); }
+#mfb .not { padding-left: 1.2em; color: var(--ink-2); font-size: 0.92rem; }
+#mfb pre { white-space: pre; word-break: normal; overflow: auto; max-height: 420px; font-size: 0.78rem; }
+#mfb .honest { max-width: 75ch; }
+
+/* proof */
+#mfb .puzzles { display: flex; flex-wrap: wrap; gap: 6px; }
+#mfb .say { margin: 0; font-family: var(--serif); font-size: 1.05rem; }
+#mfb .pf { display: grid; gap: 6px; justify-items: start; border-left: 3px solid var(--line); padding: 4px 0 4px 10px; }
+#mfb .pf.open { border-left-color: var(--s3); }
+#mfb .pf.closed { border-left-color: var(--good); }
+#mfb .pf .sub { display: grid; gap: 12px; margin-top: 4px; padding-left: 6px; }
+#mfb .goal { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+#mfb .goal > .blk, #mfb .goal > .slot { max-width: 100%; }
+#mfb .equiv { font: 600 1.5rem var(--serif); }
+#mfb .blk.step { border-color: var(--s3); border-radius: 4px 14px 14px 4px; }
+#mfb .why { color: var(--ink); border-left: 3px solid var(--s3); padding-left: 8px; margin: 4px 0; font-size: 0.86rem; max-width: 60ch; }
+#mfb .complete { border-left: 3px solid var(--good); padding: 6px 10px; margin: 0 0 10px; }
+
+@media (max-width: 860px) {
+  #mfb .chart { font-size: 18px; }
+  #mfb .chart .handle { stroke-width: 4; r: 13px; }
+  #mfb .layout { grid-template-columns: minmax(0, 1fr); }
+  #mfb .palette { position: static; max-height: none; }
+  #mfb .palette .groups { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+  #mfb .palette .groups button { font-size: 0.78rem; padding: 4px 8px; }
+  #mfb .palette .set { display: none; }
+  #mfb .palette .set.on { display: block; }
+  #mfb .palette h3 { display: none; }
+  #mfb .panel { padding: 12px; }
+  #mfb .chip-blk { padding: 7px 12px; }
+  #mfb .tools button { min-height: 28px; padding: 0 10px; }
+}

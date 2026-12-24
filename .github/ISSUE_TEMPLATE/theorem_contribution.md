@@ -20,9 +20,9 @@ Blueprint: thm:<node-label>
 
 ## Lean location
 
-<!-- Where does this belong in MathFin/? Which existing module is the closest neighbour? -->
+<!-- Where does this belong in MathFinLib/? Which existing module is the closest neighbour? -->
 
-**Proposed file:** `MathFin/<Section>/<Module>.lean`
+**Proposed file:** `MathFinLib/<Section>/<Module>.lean`
 **Benchmark id:** `<domain>-<id>`
 **Proposed status:** `full` / `library_wrapper` / `reduced_core`
 
@@ -32,7 +32,7 @@ Blueprint: thm:<node-label>
 
 ## Prerequisites
 
-<!-- Any MathFin modules this depends on. Flag if it is blocked on upstream (Mathlib / Degenne). -->
+<!-- Any MathFinLib modules this depends on. Flag if it is blocked on upstream (Mathlib / Degenne). -->
 
 ## Scope honesty
 

@@ -8,28 +8,20 @@
 # these.
 
 [project]
-# v0.4 / Palomar: `name` is the public entry title of the root (ADEH) entry.
-name = "The Artzner–Delbaen–Eber–Heath representation of coherent risk measures on a finite state space"
-authors = ["Raphael Coelho"]
+name = "MathFinLib"
+authors = ["Raphael Coelho", "MathFinLib contributors"]
 license = "Apache-2.0"
-# v0.4 / Palomar: the people answerable for this formalization.
 responsible_maintainers = ["Raphael Coelho"]
-# v0.4 / Palomar: the concise public abstract. States what the registered
-# declarations prove, then places them in the library.
 description = """\
 A Lean 4 library of formally verified mathematical finance, built on Mathlib \
-and Rémy Degenne's BrownianMotion package. The declarations registered from \
-this repository are the Artzner–Delbaen–Eber–Heath representation theorem for \
-coherent risk measures on a finite state space — a coherent risk measure is the \
-least upper bound of expected loss over its representing set of probability \
-vectors, obtained by separating a rejected loss from the acceptance cone — \
-together with the coherence of worst-case loss, which witnesses on a nonempty \
-state space that the representation theorem's hypothesis is satisfiable. They sit in a wider corpus \
-covering continuous-time stochastic processes and mathematical finance: the \
-Itô integral and Itô formula, Girsanov's theorem and the equivalent martingale \
-measure, martingale representation and market completeness, SDE existence and \
-uniqueness, the fundamental theorem of asset pricing, and Black–Scholes \
-pricing and its exotics."""
+and Rémy Degenne's BrownianMotion package. It connects probability and stochastic \
+calculus to markets, contracts and pricing measures. Its results include the \
+terminal representation of square-integrable variables in the natural Brownian \
+filtration, the first fundamental theorem of asset pricing for finitely many risky assets \
+on a filtered probability space over a finite discrete horizon, and the coherent-risk \
+representation on a finite state space. The corpus records the scope and \
+literature source of each entry. The contributor notes and Lean module headers \
+document the authorship of individual developments."""
 
 # v0.4 / Palomar: classify the MATHEMATICS, not the use of Lean.
 # arXiv: 1-2 official identifiers. MSC2020: 1-8 five-character identifiers.
@@ -42,8 +34,8 @@ pricing and its exotics."""
 # 46A22 replaces it and is the better fit anyway -- the representation theorem is
 # a Hahn-Banach separation, and a code may describe the mathematics in the proof.
 [classification]
-arxiv = ["q-fin.RM", "q-fin.MF"]
-msc2020 = ["91G70", "46A22", "91G20", "60H05", "46N10"]
+arxiv = ["q-fin.MF", "math.PR"]
+msc2020 = ["91G20", "91G70", "60H05", "60G44"]
 
 # Informal sources the corpus formalizes. `relationship` is one of:
 # formalizes | adapts | independently-proves | background | other.
@@ -58,7 +50,29 @@ location = "Mathematical Finance 9 (1999) 203-228; doi:10.1111/1467-9965.00068"
 relationship = "formalizes"
 license = "unknown"
 author_endorsement = "not-contacted"
-note = "The registered declarations formalize the finite-state case treated in this paper: the four coherence axioms, the representing set of probability vectors, and the representation of the risk measure as a least upper bound of expected loss. The paper's general (infinite-dimensional) statement is not claimed."
+note = "The library formalizes the four coherence axioms, the representing set of probability vectors and the representation of a coherent risk measure as a least upper bound of expected loss on a finite state space."
+
+[[sources]]
+id = "dalang-morton-willinger-1990"
+title = "Equivalent martingale measures and no-arbitrage in stochastic securities market models"
+authors = ["Robert C. Dalang", "Andrew Morton", "Walter Willinger"]
+type = "article"
+location = "Stochastics and Stochastic Reports 29 (1990) 185-201; doi:10.1080/17442509008833613"
+relationship = "formalizes"
+license = "unknown"
+author_endorsement = "not-contacted"
+note = "The library proves the finite-horizon theorem for a finite-dimensional real discounted price on an arbitrary filtered probability space."
+
+[[sources]]
+id = "ito-1951-multiple-wiener-integral"
+title = "Multiple Wiener integral"
+authors = ["Kiyosi Itô"]
+type = "article"
+location = "Journal of the Mathematical Society of Japan 3 (1951) 157-169; doi:10.2969/jmsj/00310157"
+relationship = "formalizes"
+license = "unknown"
+author_endorsement = "not-contacted"
+note = "The library proves the terminal representation theorem for a one-dimensional Brownian motion and its natural filtration on a finite horizon."
 
 [[sources]]
 id = "saporito-stochastic-processes"
@@ -69,7 +83,7 @@ location = ""
 relationship = "formalizes"
 license = "unknown"
 author_endorsement = "not-contacted"
-note = "The spine the wider corpus follows chapter by chapter; not a source for the registered declarations."
+note = "The source the stochastic-processes corpus follows chapter by chapter."
 
 [[sources]]
 id = "standard-mathematical-finance-literature"
@@ -85,18 +99,23 @@ note = "Canonical results whose textbook statements the wider corpus tracks."
 # Headline results to surface under status.main_results. Each: the Lean
 # declaration, its file, and (optionally) the informal statement it tracks.
 [[main_results]]
-declaration = "MathFin.coherentRisk_isLUB"
-file = "MathFin/Risk/AcceptanceSet.lean"
+declaration = "MathFinLib.coherentRisk_isLUB"
+file = "MathFinLib/Risk/AcceptanceSet.lean"
 literature = "Coherent-risk representation on a finite state space (Artzner-Delbaen-Eber-Heath 1999)"
 source = "artzner-delbaen-eber-heath-1999"
 
 [[main_results]]
-declaration = "MathFin.worstCase_isCoherent"
-file = "MathFin/Risk/WorstCaseRisk.lean"
-literature = "Worst-case loss is a coherent risk measure (witness that the axioms are satisfiable)"
-source = "artzner-delbaen-eber-heath-1999"
+declaration = "MathFinLib.exists_itoIntegral_representation"
+file = "MathFinLib/Probability/Brownian/MartingaleRepresentation.lean"
+literature = "Terminal representation in the natural filtration of one-dimensional Brownian motion"
+source = "ito-1951-multiple-wiener-integral"
 
-[review]
+[[main_results]]
+declaration = "MathFinLib.noArbitrage_iff_exists_isEMM"
+file = "MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean"
+literature = "Dalang–Morton–Willinger theorem for finitely many assets on a general probability space"
+source = "dalang-morton-willinger-1990"
+
 # Human/agent reviewers of record for the values-review panel.
 reviewers = ["Raphael Coelho"]
 
@@ -107,11 +126,51 @@ acknowledgements = "Built on Mathlib and Rémy Degenne's BrownianMotion package.
 # public entry title), `description` (the public abstract), classification, sources and main
 # results. The root files above are the ADEH entry.
 [[entries]]
+dir = "Palomar/ADEH"
+name = "The Artzner–Delbaen–Eber–Heath representation of coherent risk measures on a finite state space"
+authors = ["Raphael Coelho"]
+description = """\
+On a finite state space, a coherent risk measure is the least upper bound of \
+expected loss over its representing set of probability vectors. The proof \
+separates a rejected loss from the acceptance cone. Worst-case loss also \
+satisfies the coherence axioms, giving a witness on a nonempty state space. \
+The two results are formalized in MathFinLib over Mathlib."""
+
+[entries.classification]
+arxiv = ["q-fin.RM", "q-fin.MF"]
+msc2020 = ["91G70", "46A22", "91G20", "60H05", "46N10"]
+
+[[entries.sources]]
+id = "artzner-delbaen-eber-heath-1999"
+title = "Coherent Measures of Risk"
+authors = ["Philippe Artzner", "Freddy Delbaen", "Jean-Marc Eber", "David Heath"]
+type = "article"
+location = "Mathematical Finance 9 (1999) 203-228; doi:10.1111/1467-9965.00068"
+relationship = "formalizes"
+license = "unknown"
+author_endorsement = "not-contacted"
+note = "The compared declarations formalize the finite-state case treated in this paper: the four coherence axioms, the representing set of probability vectors, and the representation of the risk measure as a least upper bound of expected loss. The paper's general (infinite-dimensional) statement is not claimed."
+
+[[entries.main_results]]
+declaration = "MathFinLib.coherentRisk_isLUB"
+file = "MathFinLib/Risk/AcceptanceSet.lean"
+literature = "Coherent-risk representation on a finite state space (Artzner-Delbaen-Eber-Heath 1999)"
+source = "artzner-delbaen-eber-heath-1999"
+
+[[entries.main_results]]
+declaration = "MathFinLib.worstCase_isCoherent"
+file = "MathFinLib/Risk/WorstCaseRisk.lean"
+literature = "Worst-case loss is a coherent risk measure (witness that the axioms are satisfiable)"
+source = "artzner-delbaen-eber-heath-1999"
+
+[review]
+[[entries]]
 dir = "Palomar/FTAP"
+authors = ["Raphael Coelho"]
 name = "The fundamental theorems of asset pricing in discrete time, one risky asset"
 description = """\
 The fundamental theorems of asset pricing in discrete time for one risky asset, formalized in \
-Lean 4 on Mathlib. The first registered theorem is the one-asset case of the \
+Lean 4 on Mathlib. The first compared theorem is the one-asset case of the \
 Dalang–Morton–Willinger theorem: on an arbitrary filtered probability space and a finite horizon, \
 an adapted real price process admits no arbitrage (no bounded predictable strategy has an almost \
 surely nonnegative gain that is not almost surely zero) if and only if some probability measure \
@@ -123,7 +182,7 @@ the weights backward and normalises the total mass once, at the end. The second 
 theorem is the second fundamental theorem on a finite space: when the reference measure gives \
 every state positive mass, every event is observable at the horizon and there is no arbitrage, every bounded \
 claim is replicable if and only if the equivalent martingale measure is unique. The several-asset \
-Dalang–Morton–Willinger theorem is not claimed. The development sits in formal-mathfin, a library \
+Dalang–Morton–Willinger theorem is not claimed. The development sits in mathfinlib, a library \
 of formally verified mathematical finance built on Mathlib and Rémy Degenne's BrownianMotion \
 package."""
 
@@ -140,7 +199,7 @@ location = "Stochastics and Stochastic Reports 29 (1990) 185-201; doi:10.1080/17
 relationship = "formalizes"
 license = "unknown"
 author_endorsement = "not-contacted"
-note = "The first registered theorem is the case of one risky asset of this paper's theorem, on a general filtered probability space and a finite horizon, with arbitrage tested by bounded predictable strategies. The several-asset case is not claimed."
+note = "The first compared theorem is the case of one risky asset of this paper's theorem, on a general filtered probability space and a finite horizon, with arbitrage tested by bounded predictable strategies. The several-asset case is not claimed."
 
 [[entries.sources]]
 id = "harrison-pliska-1981"
@@ -151,7 +210,7 @@ location = "Stochastic Processes and their Applications 11 (1981) 215-260; doi:1
 relationship = "formalizes"
 license = "unknown"
 author_endorsement = "not-contacted"
-note = "The second registered theorem is the finite-space second fundamental theorem of this paper: under no arbitrage, completeness is equivalent to uniqueness of the equivalent martingale measure. Stated for one risky asset."
+note = "The second compared theorem is the finite-space second fundamental theorem of this paper: under no arbitrage, completeness is equivalent to uniqueness of the equivalent martingale measure. Stated for one risky asset."
 
 [[entries.sources]]
 id = "follmer-schied-stochastic-finance"
@@ -165,19 +224,20 @@ author_endorsement = "not-contacted"
 note = "The proofs follow this book's one-asset argument for the first theorem and its proof of the second, with one change in the first: the one-period weights are left unnormalised and the total mass is normalised once, at the end, since a conditional one-period density of mean one can fail to exist."
 
 [[entries.main_results]]
-declaration = "MathFin.OneAsset.noArbitrage_iff_exists_isEMM"
-file = "MathFin/Pricing/FTAP/OneAssetDMW.lean"
+declaration = "MathFinLib.noArbitrage_iff_exists_isEMM"
+file = "MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean"
 literature = "Dalang-Morton-Willinger theorem, one risky asset (Dalang, Morton and Willinger 1990)"
 source = "dalang-morton-willinger-1990"
 
 [[entries.main_results]]
-declaration = "MathFin.ftap_two"
-file = "MathFin/Pricing/FTAP/FTAPComplete.lean"
+declaration = "MathFinLib.ftap_two"
+file = "MathFinLib/Pricing/FTAP/FTAPComplete.lean"
 literature = "Second fundamental theorem of asset pricing on a finite space (Harrison and Pliska 1981)"
 source = "harrison-pliska-1981"
 
 [[entries]]
 dir = "Palomar/MartingaleRepresentation"
+authors = ["Raphael Coelho"]
 name = "The martingale representation theorem for Brownian motion"
 description = """\
 The martingale representation theorem for one-dimensional Brownian motion, in terminal form, \
@@ -185,16 +245,16 @@ formalized in Lean 4 on Mathlib. The Itô integral is not taken as a primitive: 
 characterized as a continuous linear map from the predictable square-integrable integrands on \
 the horizon (0, T] to the square-integrable random variables, sending the indicator of each \
 predictable rectangle (s, t] x F, with F observable at time s, to the increment B_t - B_s on F. \
-The first registered theorem shows that exactly one such map exists, so the later statements are \
+The first compared theorem shows that exactly one such map exists, so the later statements are \
 about the Itô integral itself; the second is the Itô isometry. The third is the representation \
 theorem: for a process with the finite-dimensional laws of Brownian motion, measurable \
 coordinates and continuous paths, every square-integrable random variable that is measurable for \
 the natural filtration at the horizon, up to a null set, is almost surely its mean plus the Itô \
 integral of an integrand, and that integrand is unique up to a null predictable set. The process \
-form of the theorem and the local-martingale form are not claimed in the registered statements. \
+form of the theorem and the local-martingale form are not claimed in the compared statements. \
 The proof identifies the range of the Itô isometry by the totality of step-integrand Doléans \
 exponentials in the square-integrable variables of the Brownian filtration. The development sits \
-in formal-mathfin, a library of formally verified mathematical finance built on Mathlib and Rémy \
+in mathfinlib, a library of formally verified mathematical finance built on Mathlib and Rémy \
 Degenne's BrownianMotion package."""
 
 [entries.classification]
@@ -210,7 +270,7 @@ location = "Journal of the Mathematical Society of Japan 3 (1951) 157-169; doi:1
 relationship = "formalizes"
 license = "unknown"
 author_endorsement = "not-contacted"
-note = "The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The registered theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration."
+note = "The representation of square-integrable functionals of Brownian motion as their mean plus an Itô integral goes back to this paper's chaos expansion. The compared theorem is the terminal form for one-dimensional Brownian motion on a finite horizon and its natural filtration."
 
 [[entries.sources]]
 id = "karatzas-shreve-1991"
@@ -224,13 +284,13 @@ author_endorsement = "not-contacted"
 note = "Textbook treatment of the representation of Brownian martingales; the registered statement is its terminal form for one-dimensional Brownian motion."
 
 [[entries.main_results]]
-declaration = "MathFin.exists_itoIntegral_representation"
-file = "MathFin/Probability/Brownian/MartingaleRepresentation.lean"
+declaration = "MathFinLib.exists_itoIntegral_representation"
+file = "MathFinLib/Probability/Brownian/MartingaleRepresentation.lean"
 literature = "Martingale representation theorem for Brownian motion, terminal form (Itô 1951)"
 source = "ito-1951-multiple-wiener-integral"
 
 [[entries.main_results]]
-declaration = "MathFin.ItoIntegralCLM.itoIntegralCLM_norm"
-file = "MathFin/Probability/Brownian/Ito/ItoIntegralCLM.lean"
+declaration = "MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm"
+file = "MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean"
 literature = "Itô isometry on a finite horizon"
 source = "karatzas-shreve-1991"
