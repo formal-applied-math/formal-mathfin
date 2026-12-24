@@ -48,6 +48,7 @@ Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Def. 2.3.1 / Thm
 
 * `poissonMeasure_integral_id`, `poissonMeasure_integral_sq`: the Poisson mean `r` and second
   moment `r² + r`.
+* `PoissonRandomMeasure.measureReal_count_eq_zero`: the probability `exp(-ν̂(B))` of no jump in `B`.
 * `compensated_integral_zero`: `𝔼[Ñ(B)] = 0` for measurable `B` of finite intensity.
 * `compensated_integral_sq`: `𝔼[Ñ(B)²] = ν̂(B)` for measurable `B` of finite intensity.
 * `memLp_compensated`: `Ñ(D) ∈ L²(P)` for measurable `D` of finite intensity.
@@ -203,6 +204,24 @@ private theorem integral_poissonMeasureENN (μ : ℝ≥0) (g : ℝ≥0∞ → �
   rw [integral_map (by fun_prop) hg.aestronglyMeasurable]
 
 variable {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
+
+/-- **The void probability**: a set `B` of finite intensity contains no jump with probability
+`exp(-ν̂(B))`. -/
+theorem PoissonRandomMeasure.measureReal_count_eq_zero (N : PoissonRandomMeasure P ν)
+    {B : Set (ℝ × E)} (hB : MeasurableSet B) (hfin : referenceIntensity ν B ≠ ⊤) :
+    P.real {ω | N.N ω B = 0} = Real.exp (-(referenceIntensity ν B).toReal) := by
+  have h : P {ω | N.N ω B = 0} = poissonMeasure (referenceIntensity ν B).toNNReal {0} := by
+    have h' := congrArg (fun m : Measure ℝ≥0∞ ↦ m {0}) (N.poisson_law hB hfin)
+    simp only [poissonMeasureENN] at h'
+    rw [Measure.map_apply (N.measurable_eval hB) (measurableSet_singleton 0),
+      Measure.map_apply (by fun_prop) (measurableSet_singleton 0)] at h'
+    have e : (fun n : ℕ ↦ (n : ℝ≥0∞)) ⁻¹' {0} = {0} := by
+      ext n
+      simp
+    rwa [e] at h'
+  rw [measureReal_def, h, ← measureReal_def, poissonMeasure_real_singleton,
+    ENNReal.coe_toNNReal_eq_toReal]
+  simp
 
 /-- Transport `∫ g(N(B)) ∂P` to a Poisson `ℕ`-integral, via the `poisson_law` field. -/
 private theorem integral_count_g (N : PoissonRandomMeasure P ν) {B : Set (ℝ × E)}
