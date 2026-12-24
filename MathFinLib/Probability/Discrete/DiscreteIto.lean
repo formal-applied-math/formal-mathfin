@@ -15,7 +15,8 @@ public import Mathlib.Tactic.LinearCombination
 
 Let `f(t, x)` be a function of time and space, and let `f_t`, `f_x`, `f_xx` be functions that
 stand for its derivatives. The remainder of a step from `(t₀, x)` to `(t₁, y)` is the increment of
-`f` less its Taylor terms, of first order in time and second order in space, at the start of the step.
+`f` less its Taylor terms at the start of the step, of first order in time and second order in
+space.
 Summing over the steps of a path gives
 
   `f(t_N, X_N) − f(t₀, X₀) = ∑ f_t Δt + ∑ f_x ΔX + ½ ∑ f_xx (ΔX)² + ∑ R_k`.

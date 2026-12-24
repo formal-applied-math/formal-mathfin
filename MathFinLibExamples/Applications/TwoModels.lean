@@ -47,7 +47,7 @@ utility under a mixture is at least the smaller of the two expected utilities.
 * `twoModelValue_eq`: doubt about two models is doubt about their mixtures.
 * `exists_mixture`: one mixture gives the value of the doubtful investor, in every market with
   superhedging duality.
-* `exists_mixture_localizedGains`: the same for continuous prices.
+* `exists_mixture_localizedGains`: one mixture gives the value for continuous prices.
 
 ## References
 

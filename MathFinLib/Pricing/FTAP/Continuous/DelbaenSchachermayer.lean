@@ -123,7 +123,7 @@ private lemma setIntegral_eq_of_separating
     simp only [Real.norm_eq_abs] at h
     exact h.trans ((abs_sub _ _).trans (add_le_add (hc _ _) (hc _ _)))
   have hle {c' : ℝ} (hc' : |c'| = 1) : ∫ ω, c' * Z T ω ∂Q ≤ 0 := by
-    have h : IsAdmissibleGain 𝓕 P S T (2 * c) (c' • Z) := by
+    have h : IsAdmissibleIntegral 𝓕 P S T (2 * c) (c' • Z) := by
       refine ⟨hG.exists_smul c', hZb.mono fun ω hω t _ ↦ (abs_le.1 ?_).1⟩
       rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, abs_mul, hc', one_mul]
       exact hω t

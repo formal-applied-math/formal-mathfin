@@ -45,12 +45,12 @@ come from the optional decomposition of the price process, and the hedge for a k
 theorem that a claim with one price can be replicated.
 
 **Limits.** It is assumed that the market has no free lunch with vanishing risk. That there are
-markets of this kind with an uncertain loss is not proved here, and neither is that the bounds are
-sharp. The case of interest is `c > 0`. For `c < 0` and `T > 0` the swap has no pricing law, and for
-`c = 0` there is one only if almost surely no default comes up to `T`. The premium is constant and
-the swap can be traded at any time without costs. The company
-defaults at some finite time, which may be long after `T`. The strategy of the seller is not
-computed. For the known loss the hedge exists, and it is not computed either.
+markets of this kind is not proved here, and neither is that the bounds are sharp. The case of
+interest is `c > 0`. For `c < 0` and `T > 0` the swap has no pricing law, and for `c = 0` there is
+one only if almost surely no default comes up to `T`. The premium is constant and the swap can be
+traded at any time without costs. The company defaults at some finite time, which may be long after
+`T`. The strategy of the seller is not computed. For the known loss the hedge exists, and it is not
+computed either.
 
 ## Main results
 

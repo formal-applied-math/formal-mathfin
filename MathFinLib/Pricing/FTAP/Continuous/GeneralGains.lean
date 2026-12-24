@@ -28,7 +28,7 @@ and the final gains of the strategies whose losses are at most `1` are bounded i
 
 ## Main definitions
 
-* `IsAdmissibleGain`: a vector integral which is at least `-a` on `[0, T]`.
+* `IsAdmissibleIntegral`: a vector integral which is at least `-a` on `[0, T]`.
 * `admissibleGains`: the final gains of admissible strategies.
 * `Market.admissibleGains`: the same for the deflated prices of a market.
 
@@ -39,7 +39,7 @@ and the final gains of the strategies whose losses are at most `1` are bounded i
   implies the same for simple ones.
 * `admissibleGains_stoppedProcess`: the gains on `[0, T]` see the prices up to `T` only.
 * `admissibleGains_eq_of_isEquivProbMeasure`: equivalent laws have the same admissible gains.
-* `IsAdmissibleGain.of_noArbitrage`: without arbitrage the final gain bounds the losses.
+* `IsAdmissibleIntegral.of_noArbitrage`: without arbitrage the final gain bounds the losses.
 * `noFreeLunchVanishingRisk_admissibleGains_iff`: no arbitrage and boundedness in probability.
 
 ## References
@@ -69,8 +69,8 @@ variable {Ω ι : Type*} [Fintype ι] {m : MeasurableSpace Ω} {P : Measure Ω}
 /-- `Y` is the gain of an **admissible strategy** on `[0, T]` whose losses are at most `a`: the
 vector integral `∫ H dS` of some integrable predictable `H`, with `Y t ≥ -a` for all `t ≤ T`. All
 `S i` are integrators then, since this is part of `IsVectorIntegral`. -/
-structure IsAdmissibleGain (𝓕 : Filtration ℝ≥0 m) (P : Measure Ω) (S : ι → ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
-    (a : ℝ) (Y : ℝ≥0 → Ω → ℝ) : Prop where
+structure IsAdmissibleIntegral (𝓕 : Filtration ℝ≥0 m) (P : Measure Ω) (S : ι → ℝ≥0 → Ω → ℝ)
+    (T : ℝ≥0) (a : ℝ) (Y : ℝ≥0 → Ω → ℝ) : Prop where
   exists_integrand : ∃ H, IsVectorIntegral 𝓕 P S H Y
   le : ∀ᵐ ω ∂P, ∀ t ≤ T, -a ≤ Y t ω
 
@@ -81,14 +81,14 @@ integrator: then nothing is integrable, not even `H = 0`. The theorems on this s
 -/
 def admissibleGains (𝓕 : Filtration ℝ≥0 m) (P : Measure Ω) (S : ι → ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
     Set (Ω → ℝ) :=
-  {g | ∃ a Y, IsAdmissibleGain 𝓕 P S T a Y ∧ g = Y T}
+  {g | ∃ a Y, IsAdmissibleIntegral 𝓕 P S T a Y ∧ g = Y T}
 
 /-- The final gains of admissible strategies in a market whose prices, in units of the numéraire,
 are stopped at `T`. -/
 noncomputable def Market.admissibleGains (M : Market ι Ω) (T : ℝ≥0) : Set (Ω → ℝ) :=
   MathFinLib.admissibleGains M.𝓕 M.P (M.priceGain T) T
 
-theorem IsAdmissibleGain.mem_admissibleGains (h : IsAdmissibleGain 𝓕 P S T a Y) :
+theorem IsAdmissibleIntegral.mem_admissibleGains (h : IsAdmissibleIntegral 𝓕 P S T a Y) :
     Y T ∈ admissibleGains 𝓕 P S T := ⟨a, Y, h, rfl⟩
 
 /-- If there is an admissible gain at all, then all prices are integrators. -/
@@ -98,11 +98,11 @@ theorem isIntegrator_of_mem_admissibleGains {g : Ω → ℝ} (hg : g ∈ admissi
   obtain ⟨_, hH⟩ := hY.exists_integrand
   exact hH.integrator i
 
-theorem IsAdmissibleGain.mono (h : IsAdmissibleGain 𝓕 P S T a Y) (hab : a ≤ b) :
-    IsAdmissibleGain 𝓕 P S T b Y :=
+theorem IsAdmissibleIntegral.mono (h : IsAdmissibleIntegral 𝓕 P S T a Y) (hab : a ≤ b) :
+    IsAdmissibleIntegral 𝓕 P S T b Y :=
   ⟨h.exists_integrand, h.le.mono fun _ hω t ht ↦ (neg_le_neg hab).trans (hω t ht)⟩
 
-theorem IsAdmissibleGain.stronglyMeasurable (h : IsAdmissibleGain 𝓕 P S T a Y) (t : ℝ≥0) :
+theorem IsAdmissibleIntegral.stronglyMeasurable (h : IsAdmissibleIntegral 𝓕 P S T a Y) (t : ℝ≥0) :
     StronglyMeasurable[𝓕 t] (Y t) :=
   let ⟨_, hY⟩ := h.exists_integrand
   hY.adapted t
@@ -114,8 +114,8 @@ theorem stronglyMeasurable_of_mem_admissibleGains {g : Ω → ℝ} (hg : g ∈ a
 
 variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
-theorem IsAdmissibleGain.add (hY : IsAdmissibleGain 𝓕 P S T a Y)
-    (hZ : IsAdmissibleGain 𝓕 P S T b Z) : IsAdmissibleGain 𝓕 P S T (a + b) (Y + Z) := by
+theorem IsAdmissibleIntegral.add (hY : IsAdmissibleIntegral 𝓕 P S T a Y)
+    (hZ : IsAdmissibleIntegral 𝓕 P S T b Z) : IsAdmissibleIntegral 𝓕 P S T (a + b) (Y + Z) := by
   obtain ⟨H, hH⟩ := hY.exists_integrand
   obtain ⟨G, hG⟩ := hZ.exists_integrand
   refine ⟨⟨_, by simpa only [one_smul] using hH.add_smul hG 1⟩, ?_⟩
@@ -125,14 +125,14 @@ theorem IsAdmissibleGain.add (hY : IsAdmissibleGain 𝓕 P S T a Y)
 
 /-- The strategy which does nothing. -/
 theorem isAdmissibleGain_zero (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (T : ℝ≥0) :
-    IsAdmissibleGain 𝓕 P S T 0 (0 : ℝ≥0 → Ω → ℝ) := by
+    IsAdmissibleIntegral 𝓕 P S T 0 (0 : ℝ≥0 → Ω → ℝ) := by
   have h0 : IsVectorIntegral 𝓕 P S (0 : ι → ℝ≥0 × Ω → ℝ) (sumInt 𝓕 P S 0) :=
     isVectorIntegral_sumInt hS (fun _ ↦ stronglyMeasurable_const)
       fun _ ↦ isLocallyBounded_of_bounded (c := 0) (by simp)
   exact ⟨by simpa only [zero_smul] using h0.exists_smul 0, .of_forall fun ω t _ ↦ by simp⟩
 
-theorem IsAdmissibleGain.smul (hY : IsAdmissibleGain 𝓕 P S T a Y) {c : ℝ} (hc : 0 ≤ c) :
-    IsAdmissibleGain 𝓕 P S T (c * a) (c • Y) := by
+theorem IsAdmissibleIntegral.smul (hY : IsAdmissibleIntegral 𝓕 P S T a Y) {c : ℝ} (hc : 0 ≤ c) :
+    IsAdmissibleIntegral 𝓕 P S T (c * a) (c • Y) := by
   obtain ⟨H, hH⟩ := hY.exists_integrand
   refine ⟨hH.exists_smul c, ?_⟩
   filter_upwards [hY.le] with ω h1 t ht
@@ -192,16 +192,16 @@ theorem admissibleGains_stoppedProcess (hS : ∀ i, IsIntegrator 𝓕 P (S i)) (
 
 /-- **Without arbitrage the final gain bounds the losses.** If an admissible strategy ends with at
 least `-b`, its losses are at most `b` on all of `[0, T]`. -/
-theorem IsAdmissibleGain.of_noArbitrage (hY : IsAdmissibleGain 𝓕 P S T a Y)
+theorem IsAdmissibleIntegral.of_noArbitrage (hY : IsAdmissibleIntegral 𝓕 P S T a Y)
     (h : Payoff.NoArbitrage P (admissibleGains 𝓕 P S T))
-    (hb : ∀ᵐ ω ∂P, -b ≤ Y T ω) : IsAdmissibleGain 𝓕 P S T b Y := by
+    (hb : ∀ᵐ ω ∂P, -b ≤ Y T ω) : IsAdmissibleIntegral 𝓕 P S T b Y := by
   obtain ⟨H, hH⟩ := hY.exists_integrand
   -- at each fixed time the losses are at most `b`
   have key (s : ℝ≥0) (hs : s ≤ T) : ∀ᵐ ω ∂P, -b ≤ Y s ω := by
     let A : Set Ω := {ω | Y s ω < -b}
     have hA : MeasurableSet[𝓕 s] A := measurableSet_lt (hH.adapted s).measurable measurable_const
     obtain ⟨G, Z, hG, hZ⟩ := hH.exists_between hs hA
-    have hZa : IsAdmissibleGain 𝓕 P S T (max (a - b) 0) Z := by
+    have hZa : IsAdmissibleIntegral 𝓕 P S T (max (a - b) 0) Z := by
       refine ⟨⟨G, hG⟩, ?_⟩
       filter_upwards [hZ, hY.le] with ω h1 h2 t ht
       rw [h1 t, neg_le]
@@ -262,7 +262,7 @@ strategies whose losses are at most `1` are bounded in probability. -/
 theorem noFreeLunchVanishingRisk_admissibleGains_iff (hS : ∀ i, IsIntegrator 𝓕 P (S i)) :
     Payoff.NoFreeLunchVanishingRisk P (admissibleGains 𝓕 P S T) ↔
       Payoff.NoArbitrage P (admissibleGains 𝓕 P S T) ∧ ∀ δ : ℝ, 0 < δ → ∃ R : ℝ, 0 < R ∧
-        ∀ Y, IsAdmissibleGain 𝓕 P S T 1 Y → P.real {ω | R ≤ Y T ω} < δ := by
+        ∀ Y, IsAdmissibleIntegral 𝓕 P S T 1 Y → P.real {ω | R ≤ Y T ω} < δ := by
   have hm : ∀ g ∈ admissibleGainsCone hS T, AEStronglyMeasurable g P := fun g hg ↦
     ((stronglyMeasurable_of_mem_admissibleGains hg).mono (𝓕.le T)).aestronglyMeasurable
   constructor
@@ -278,7 +278,7 @@ theorem noFreeLunchVanishingRisk_admissibleGains_iff (hS : ∀ i, IsIntegrator �
     obtain ⟨R, hR, h1⟩ := hb (P.real A) (ENNReal.toReal_pos hA0 (measure_ne_top P A))
     -- cover `A` up to a loss of `ε = 1 / (R + 1)`, and take `1 / ε` times that strategy
     obtain ⟨x, ⟨a, Y, hY, rfl⟩, hx⟩ := hc (R + 1)⁻¹ (by positivity)
-    have hY1 : IsAdmissibleGain 𝓕 P S T (R + 1)⁻¹ Y := hY.of_noArbitrage hna (by
+    have hY1 : IsAdmissibleIntegral 𝓕 P S T (R + 1)⁻¹ Y := hY.of_noArbitrage hna (by
       filter_upwards [hx] with ω hω
       refine le_trans ?_ hω
       rw [neg_eq_zero_sub]

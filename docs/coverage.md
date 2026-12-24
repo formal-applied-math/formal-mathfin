@@ -709,8 +709,8 @@ for the hedge) and the filtration satisfies the usual conditions.
 - A square-integrable martingale is its initial value plus an integral against finitely many locally
   square-integrable local martingales plus an orthogonal martingale, and the two parts are unique
   (`MathFinLib.exists_isKunitaWatanabeDecomposition`).
-- When prices jump and are local martingales, the hedge with the smallest mean square error exists
-  and is unique as a gain (`MathFinLib.exists_forall_isVarianceOptimal_iff`). For one price it holds
+- When prices jump and are locally square-integrable martingales, the hedge with the smallest mean
+  square error exists and is unique as a gain (`MathFinLib.exists_forall_isVarianceOptimal_iff`). For one price it holds
   `d⟨V, S⟩ / d⟨S⟩` shares.
 
 Not proved: the optional projection, agreement with `predQuadVariation` of BrownianMotion, risk

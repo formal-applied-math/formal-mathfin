@@ -2979,7 +2979,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The process is a local martingale in the sense of BrownianMotion: stopped at the times of a localizing sequence it is a martingale with càdlàg paths. For a martingale M the measure ν is the Doléans measure of the submartingale √(1 + M²), and the bound is a maximal inequality for the transforms of a discrete martingale. The theorem of Bichteler and Dellacherie, that every process with this property is a semimartingale, is not proved. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean and SubmartingaleDoleans.lean. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. The process is a local martingale in the sense of BrownianMotion: stopped at the times of a localizing sequence it is a martingale with càdlàg paths. For a martingale M the measure ν is the Doléans measure of the submartingale √(1 + M²), and the bound is a maximal inequality for the transforms of a discrete martingale. That every process with this property is a semimartingale is the entry sc-bichteler-dellacherie. Lives in MathFinLib/Probability/Martingales/Semimartingale/LocalMartingaleIntegrator.lean and SubmartingaleDoleans.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -3515,6 +3515,29 @@
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "sc-vector-integral-rules",
+      "name": "Rules for the Vector Stochastic Integral",
+      "description": "Let P be a finite measure and 𝓕 a filtration complete for P, and let Y = ∫ H dS and Z = ∫ G dS be vector stochastic integrals against integrators S₁, …, S_d, possibly with jumps, of predictable integrands that need not be locally bounded. Then H + aG is integrable with the integral Y + aZ. For a predictable K the integral ∫ K dY exists exactly if ∫ K H dS does, and they are equal. If Q is a finite measure absolutely continuous with respect to P, and 𝓖 a filtration contained in 𝓕, complete for Q, to which S is adapted and for which H is predictable, then Y is also the integral for 𝓖 and Q. If each Sᵢ is a σ-martingale, so is Y.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.SigmaMartingale\nimport MathFinLib.Probability.Martingales.Semimartingale.VectorIntegralRules\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω ι : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ} [IsFiniteMeasure P] [𝓕.IsComplete P]\n  {S : ι → ℝ≥0 → Ω → ℝ} {H G : ι → ℝ≥0 × Ω → ℝ} {Y Z : ℝ≥0 → Ω → ℝ}\n\n/-- `∫ (H + a G) dS = ∫ H dS + a ∫ G dS`. -/\ntheorem vector_integral_linear (hY : IsVectorIntegral 𝓕 P S H Y)\n    (hZ : IsVectorIntegral 𝓕 P S G Z) (a : ℝ) :\n    IsVectorIntegral 𝓕 P S (H + a • G) (Y + a • Z) :=\n  hY.add_smul hZ a\n\n/-- `∫ K d(∫ H dS) = ∫ K H dS`, and one side exists exactly if the other does. -/\ntheorem vector_integral_assoc (hY : IsVectorIntegral 𝓕 P S H Y) {K : ℝ≥0 × Ω → ℝ}\n    (hK : StronglyMeasurable[𝓕.predictable] K) :\n    IsVectorIntegral 𝓕 P (fun _ : Unit ↦ Y) (fun _ ↦ K) Z ↔\n      IsVectorIntegral 𝓕 P S (fun i ↦ K * H i) Z :=\n  hY.assoc hK\n\n/-- The integral is the same for an absolutely continuous finite measure and for a smaller filtration\nwhich is complete for it and still contains the prices and the integrands. -/\ntheorem vector_integral_change_of_measure {Q : Measure Ω} [IsFiniteMeasure Q]\n    {𝓖 : Filtration ℝ≥0 mΩ} [𝓖.IsComplete Q] (hY : IsVectorIntegral 𝓕 P S H Y) (hle : 𝓖 ≤ 𝓕)\n    (hQ : Q ≪ P) (hSa : ∀ i, StronglyAdapted 𝓖 (S i))\n    (hH : ∀ i, StronglyMeasurable[𝓖.predictable] (H i)) : IsVectorIntegral 𝓖 Q S H Y :=\n  hY.of_le_of_absolutelyContinuous hle hQ hSa hH\n\n/-- An integral against σ-martingales is a σ-martingale. -/\ntheorem vector_integral_sigma_martingale (hY : IsVectorIntegral 𝓕 P S H Y)\n    (hS : ∀ i, IsSigmaMartingale 𝓕 P (S i)) : IsSigmaMartingale 𝓕 P Y :=\n  hY.isSigmaMartingale hS\n"
+      },
+      "metadata": {
+        "reference": "Chou, Meyer and Stricker, Sur les intégrales stochastiques de processus prévisibles non bornés (Séminaire de Probabilités XIV, 1980); Jacod, Intégrales stochastiques par rapport à une semi-martingale vectorielle et changements de filtration (ibid.)",
+        "citations": [
+          {
+            "key": "ChouMeyerStricker1980"
+          },
+          {
+            "key": "Jacod1980"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proofs, in VectorIntegral.lean (IsVectorIntegral.add_smul, IsVectorIntegral.assoc), VectorIntegralRules.lean (IsVectorIntegral.of_le_of_absolutelyContinuous) and SigmaMartingale.lean (IsVectorIntegral.isSigmaMartingale) of MathFinLib/Probability/Martingales/Semimartingale. The integral is the one of the entry sc-vector-integral: IsVectorIntegral 𝓕 P S H Y contains that each Sᵢ is an integrator and that H is predictable. Axioms-clean."
       }
     },
     {

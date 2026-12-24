@@ -119,7 +119,7 @@ private lemma exists_forall_condExp_le (hS : ∀ i, IsIntegrator 𝓕 P (S i))
     (hB : StronglyMeasurable[𝓕 T] B) (hBb : ∀ᵐ ω ∂P, b ≤ B ω)
     (hBa : ∀ Q ∈ Payoff.separatingLaws P (admissibleGains 𝓕 P S T),
       Integrable B Q ∧ ∫ ω, B ω ∂Q ≤ a) :
-    ∃ c Y, IsAdmissibleGain 𝓕 P S T c Y ∧ ∀ t ≤ T,
+    ∃ c Y, IsAdmissibleIntegral 𝓕 P S T c Y ∧ ∀ t ≤ T,
       ∀ Q ∈ Payoff.separatingLaws P (admissibleGains 𝓕 P S T),
         Q[B | 𝓕 t] ≤ᵐ[P] fun ω ↦ a + Y t ω := by
   obtain ⟨_, ⟨c, Y, hY, rfl⟩, hYB⟩ :=

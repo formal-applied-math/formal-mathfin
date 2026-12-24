@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2459 MathFinLib constants, 30 upstream). Citations
+corpus (2463 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2837,9 +2837,25 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsVectorIntegral
 
+/-- info: 'MathFinLib.IsVectorIntegral.add_smul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsVectorIntegral.add_smul
+
+/-- info: 'MathFinLib.IsVectorIntegral.assoc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsVectorIntegral.assoc
+
 /-- info: 'MathFinLib.IsVectorIntegral.integrable_and_integral_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsVectorIntegral.integrable_and_integral_nonpos
+
+/-- info: 'MathFinLib.IsVectorIntegral.isSigmaMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsVectorIntegral.isSigmaMartingale
+
+/-- info: 'MathFinLib.IsVectorIntegral.of_le_of_absolutelyContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsVectorIntegral.of_le_of_absolutelyContinuous
 
 /-- info: 'MathFinLib.IsWealthProcessSet.exists_tendstoEmery' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

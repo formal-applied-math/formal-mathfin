@@ -96,10 +96,10 @@ separating law. -/
 theorem IsVectorIntegral.integral_eq_zero_of_abs_le (hY : IsVectorIntegral 𝓕 P S H Y)
     (hQ : Q ∈ Payoff.separatingLaws P (admissibleGains 𝓕 P S T))
     (hc : ∀ᵐ ω ∂P, ∀ t ≤ T, |Y t ω| ≤ c) : Integrable (Y T) Q ∧ ∫ ω, Y T ω ∂Q = 0 := by
-  have h1 : IsAdmissibleGain 𝓕 P S T c Y :=
+  have h1 : IsAdmissibleIntegral 𝓕 P S T c Y :=
     ⟨⟨H, hY⟩, hc.mono fun ω h t ht ↦ (abs_le.1 (h t ht)).1⟩
   obtain ⟨G, hG⟩ := hY.exists_smul (-1)
-  have h2 : IsAdmissibleGain 𝓕 P S T c ((-1 : ℝ) • Y) := ⟨⟨G, hG⟩, hc.mono fun ω h t ht ↦ by
+  have h2 : IsAdmissibleIntegral 𝓕 P S T c ((-1 : ℝ) • Y) := ⟨⟨G, hG⟩, hc.mono fun ω h t ht ↦ by
     have := (abs_le.1 (h t ht)).2
     simp only [Pi.smul_apply, smul_eq_mul]
     linarith⟩

@@ -29,7 +29,7 @@ same for all laws, where `V 0` has a mean under every law. There are three choic
 The plan of the proof is that of [Kramkov1996], §5. It has three steps.
 
 * Under a separating law admissible gains are supermartingales
-  (`IsAdmissibleGain.supermartingale`), although the law bounds only their means at `T`. Two
+  (`IsAdmissibleIntegral.supermartingale`), although the law bounds only their means at `T`. Two
   separating laws can be pasted at a time `s`: the first one up to `s`, then the conditional law of
   the second one. So by superhedging duality trading after `s` covers the increment of `V` over
   `[s, t]`, and strategies joined along a finite set of times give a wealth which increases at least
@@ -69,8 +69,8 @@ the gain `0` less `2 r t`, and it is also the gain `S t` less `N t + r t` (not p
 
 ## Main results
 
-* `MathFinLib.IsAdmissibleGain.supermartingale`: admissible gains are supermartingales under every
-  separating law.
+* `MathFinLib.IsAdmissibleIntegral.supermartingale`: admissible gains are supermartingales under
+  every separating law.
 * `MathFinLib.IsVectorIntegral.supermartingale_of_neg_le`: so is an integral with a lower bound
   which is known at the time `0` and has a mean.
 * `MathFinLib.exists_isVectorIntegral_ae_eq_of_tendstoEmery`: limits of integrals in the
@@ -183,12 +183,12 @@ private lemma admissibleGains_pricesAfter_subset (hS : ∀ i, IsIntegrator 𝓕 
 
 private lemma integrable_and_setIntegral_sub_nonpos
     (hQ : Q ∈ Payoff.separatingLaws P (admissibleGains 𝓕 P (pricesAfter S s) T)) {a : ℝ}
-    (hY : IsAdmissibleGain 𝓕 P S T a Y) (hst : s ≤ t) (htT : t ≤ T) {A : Set Ω}
+    (hY : IsAdmissibleIntegral 𝓕 P S T a Y) (hst : s ≤ t) (htT : t ≤ T) {A : Set Ω}
     (hA : MeasurableSet[𝓕 s] A) {k : ℝ} (hk : ∀ ω ∈ A, Y s ω ≤ k) :
     Integrable (A.indicator fun ω ↦ Y t ω - Y s ω) Q ∧ ∫ ω in A, (Y t ω - Y s ω) ∂Q ≤ 0 := by
   obtain ⟨H, hH⟩ := hY.exists_integrand
   obtain ⟨G, Z, hG, hZ⟩ := (isVectorIntegral_pricesAfter hH s).exists_between hst hA
-  have h1 : IsAdmissibleGain 𝓕 P (pricesAfter S s) T (max (a + k) 0) Z := by
+  have h1 : IsAdmissibleIntegral 𝓕 P (pricesAfter S s) T (max (a + k) 0) Z := by
     refine ⟨⟨G, hG⟩, ?_⟩
     filter_upwards [hZ, hY.le] with ω h1 h2 u hu
     rw [h1, neg_le]
@@ -213,7 +213,7 @@ private lemma integrable_and_setIntegral_sub_nonpos
 
 /-- **Admissible gains are supermartingales** up to `T` under every separating law. The law bounds
 only the means of the gains at `T`. -/
-theorem IsAdmissibleGain.supermartingale {a : ℝ} (hY : IsAdmissibleGain 𝓕 P S T a Y)
+theorem IsAdmissibleIntegral.supermartingale {a : ℝ} (hY : IsAdmissibleIntegral 𝓕 P S T a Y)
     (hQ : Q ∈ Payoff.separatingLaws P (admissibleGains 𝓕 P S T)) :
     Supermartingale (fun t ↦ Y (min t T)) 𝓕 Q := by
   have := hQ.1.isProb
@@ -269,7 +269,7 @@ theorem IsVectorIntegral.supermartingale_of_neg_le (hY : IsVectorIntegral 𝓕 P
     filter_upwards [hZ k, hY.zero_ae_eq] with ω h1 h2 t
     rw [h1, min_eq_left zero_le, h2, sub_zero]
     by_cases hω : ω ∈ B k <;> simp [hω]
-  have hZa (k : ℕ) : IsAdmissibleGain 𝓕 P S T k (Z k) := by
+  have hZa (k : ℕ) : IsAdmissibleIntegral 𝓕 P S T k (Z k) := by
     refine ⟨⟨_, hG k⟩, ?_⟩
     filter_upwards [hZ' k, hb] with ω h1 h2 t ht
     rw [h1]
@@ -303,7 +303,7 @@ theorem IsVectorIntegral.supermartingale_of_neg_le (hY : IsVectorIntegral 𝓕 P
 /-- After `s` an admissible gain decreases in the mean under a law which separates only the gains
 after `s`, against every nonnegative weight known at `s`. -/
 private lemma lintegral_mul_ofReal_add_le (hR : R ∈ Payoff.separatingLaws P
-      (admissibleGains 𝓕 P (pricesAfter S s) T)) {a : ℝ} (hY : IsAdmissibleGain 𝓕 P S T a Y)
+      (admissibleGains 𝓕 P (pricesAfter S s) T)) {a : ℝ} (hY : IsAdmissibleIntegral 𝓕 P S T a Y)
     (hsT : s ≤ T) {g : Ω → ℝ≥0∞} (hg : Measurable[𝓕 s] g) :
     ∫⁻ ω, g ω * ENNReal.ofReal (Y T ω + a) ∂R ≤ ∫⁻ ω, g ω * ENNReal.ofReal (Y s ω + a) ∂R := by
   have := hR.1.isProb
@@ -963,7 +963,7 @@ theorem condExp_le_of_isVectorIntegral
       filter_upwards [hZ, hY0] with ω h1 h2 t
       rw [h1, h2 _ (min_le_left _ _), sub_zero]
       by_cases hω : ω ∈ B <;> simp [hω]
-    have hZa : IsAdmissibleGain 𝓕 P S T (max (k - c) 0) Z := by
+    have hZa : IsAdmissibleIntegral 𝓕 P S T (max (k - c) 0) Z := by
       refine ⟨⟨_, hG⟩, ?_⟩
       filter_upwards [hZ', hc] with ω h1 h2 t ht
       rw [h1, neg_le]

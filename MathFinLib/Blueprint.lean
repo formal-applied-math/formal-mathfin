@@ -7432,9 +7432,9 @@ attribute [blueprint "thm:bsde-comparison"
   finite Brownian family with continuous paths, and let $f$ be Lipschitz in $(y,z)$. If $\xi\le\xi'$
   and $f\le f'$ along $(Y',Z')$, then $Y\le Y'$ on $[0,T]$ almost surely. If $f$ and $f'$ are both
   predictable at fixed $(y,z)$, Lipschitz, and have square-integrable $\int_0^T|f(s,0,0)|\,ds$ and
-  $\int_0^T|f'(s,0,0)|\,ds$, and $\xi,\xi'$ are square integrable, then on the event $\{Y_t=Y'_t\}$
-  the solutions agree on $[t,T]$, $\xi=\xi'$, and $Z=Z'$ and $f=f'$ along $(Y',Z')$ almost
-  everywhere on $(t,T]$ (`IsScalarBSDESolution.ae_eq_of_eq`). -/)]
+  $\int_0^T|f'(s,0,0)|\,ds$, and $\xi,\xi'$ are square integrable, and still $\xi\le\xi'$ and
+  $f\le f'$ along $(Y',Z')$, then on the event $\{Y_t=Y'_t\}$ the solutions agree on $[t,T]$,
+  $\xi=\xi'$, and $Z=Z'$ and $f=f'$ along $(Y',Z')$ almost everywhere on $(t,T]$ (`IsScalarBSDESolution.ae_eq_of_eq`). -/)]
   MathFinLib.FilteredIto.IsScalarBSDESolution.ae_le
 
 attribute [blueprint "def:stochastic-differential-utility"

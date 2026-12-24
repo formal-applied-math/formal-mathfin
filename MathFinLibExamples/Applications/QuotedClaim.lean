@@ -17,7 +17,7 @@ the claim together with the assets. Which quotes leave no free lunch with vanish
 * **The quotes.** Precisely the conditional means `C t = E_Q[C T | 𝓕 t]` under some local pricing
   law `Q` of the assets. The law may be chosen by the exchange, and it has to be the same at all
   times. So a model which prices by an expected value is not a convention: every safe quote is of
-  this kind.
+  this kind, among the bounded quotes which are semimartingales.
 * **The limit.** If the capital `x` and an admissible strategy in the assets pay at least the claim
   at `T`, then the first quote is not above `x` with certainty.
 

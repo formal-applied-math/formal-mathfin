@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# Two investors with the same maximal target hold the same wealth at all times
+# Two investors who approach the same maximal target have close wealths at all times
 
 Two investors trade in the same market with the initial capital `1` and without debt. With other
 strategies each of them approaches at the time `T` the same final wealth `ξ`, and `ξ` cannot be

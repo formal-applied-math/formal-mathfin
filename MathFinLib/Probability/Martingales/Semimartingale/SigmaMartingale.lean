@@ -78,6 +78,10 @@ not be right-continuous. The integrals are `stochInt` for a locally bounded inte
   intégrables*][Emery1980], proposition 2
 * [J.-P. Ansel and C. Stricker, *Couverture des actifs contingents et prix
   maximum*][AnselStricker1994], proposition 3.3 and corollary 3.5
+* [C.-S. Chou, P.-A. Meyer and C. Stricker, *Sur les intégrales stochastiques de processus
+  prévisibles non bornés*][ChouMeyerStricker1980], the vector integral
+* [J. Jacod, *Intégrales stochastiques par rapport à une semi-martingale vectorielle et changements
+  de filtration*][Jacod1980], the vector integral
 * [P. Protter, *Stochastic Integration and Differential Equations*][Protter2005], chapter IV
 * [F. Delbaen and W. Schachermayer, *The Mathematics of Arbitrage*][DelbaenSchachermayer]
 * [J. Jacod and A. Shiryaev, *Limit Theorems for Stochastic Processes*][JacodShiryaev2003],

@@ -375,7 +375,7 @@ private theorem Splitting.drift_le_of_separating (D : Splitting 𝓕 P X T ε)
     change L (u k 0 ω) ω = 0
     rw [h3]
     exact Finset.sum_eq_zero fun i _ ↦ h0 i
-  have hN1 (k : ℕ) := hP _ (IsAdmissibleGain.mem_admissibleGains (a := |c k| + cF)
+  have hN1 (k : ℕ) := hP _ (IsAdmissibleIntegral.mem_admissibleGains (a := |c k| + cF)
     ⟨⟨_, hN.stoppedProcess (hσ.isStoppingTime k)⟩, by
       filter_upwards [hNe, hHn, hLu] with ω h1 h2 h3 t ht
       change _ ≤ N (u k t ω) ω

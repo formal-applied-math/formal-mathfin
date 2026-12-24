@@ -78,7 +78,7 @@ keep a nonnegative wealth on `[0, T]`. As for `admissibleGains`, the set is empt
 not an integrator. -/
 def admissibleWealth (𝓕 : Filtration ℝ≥0 m) (P : Measure Ω) (S : ι → ℝ≥0 → Ω → ℝ) (T : ℝ≥0) :
     Set (ℝ≥0 → Ω → ℝ) :=
-  {X | IsAdmissibleGain 𝓕 P S T 1 (X - 1)}
+  {X | IsAdmissibleIntegral 𝓕 P S T 1 (X - 1)}
 
 variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
@@ -202,7 +202,7 @@ theorem isFatouClosed_admissibleGains (hS : ∀ i, IsIntegrator 𝓕 P (S i))
   choose g hg hug using hug
   choose a Y hY hgY using hg
   -- by the absence of arbitrage all losses are at most `1`
-  have hY1 (n : ℕ) : IsAdmissibleGain 𝓕 P S T 1 (Y n) := (hY n).of_noArbitrage hNA (by
+  have hY1 (n : ℕ) : IsAdmissibleIntegral 𝓕 P S T 1 (Y n) := (hY n).of_noArbitrage hNA (by
     filter_upwards [hu1 n, hug n] with ω h1 h2
     exact h1.trans (h2.trans_eq (congrFun (hgY n) ω)))
   have hW := isWealthProcessSet_admissibleWealth (P := P) (𝓕 := 𝓕) hS T
