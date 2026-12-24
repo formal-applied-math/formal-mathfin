@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
+public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoMaximal
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
 

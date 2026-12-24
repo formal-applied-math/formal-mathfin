@@ -96,7 +96,9 @@ theorem continuous_of_sum_sq_sub_le (hf : ∀ x y, ∑ j, (f j x - f j y) ^ 2 �
     Continuous (f j) := by
   refine continuous_iff_continuousAt.2 fun y ↦ tendsto_iff_dist_tendsto_zero.2 ?_
   have h1 : Continuous fun x : ℝ ↦ √(A * |x - y|) := by fun_prop
-  refine squeeze_zero (fun _ ↦ dist_nonneg) (fun x ↦ ?_) (by simpa using h1.tendsto y)
+  have h2 : Tendsto (fun x : ℝ ↦ √(A * |x - y|)) (𝓝 y) (𝓝 0) := by
+    simpa only [sub_self, abs_zero, mul_zero, Real.sqrt_zero] using h1.tendsto y
+  refine squeeze_zero (fun _ ↦ dist_nonneg) (fun x ↦ ?_) h2
   rw [Real.dist_eq]
   exact Real.abs_le_sqrt ((Finset.single_le_sum (f := fun j ↦ (f j x - f j y) ^ 2)
     (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ j)).trans (hf x y))
@@ -117,7 +119,8 @@ theorem sum_sq_steklovAverage_sub_le (hf : ∀ x y, ∑ j, (f j x - f j y) ^ 2 �
   have hc := continuous_of_sum_sq_sub_le hf
   have hs (x : ℝ) (j : J) : Continuous fun u ↦ f j (x + h * u) := (hc j).comp (by fun_prop)
   simp only [steklovAverage_sub (hc _) (hc _)]
-  refine sum_sq_intervalIntegral_le (fun j ↦ (hs x j).sub (hs y j)) fun u _ ↦ ?_
+  refine sum_sq_intervalIntegral_le (g := fun j u ↦ f j (x + h * u) - f j (y + h * u))
+    (fun j ↦ (hs x j).sub (hs y j)) fun u _ ↦ ?_
   simpa only [add_sub_add_right_eq_sub] using hf (x + h * u) (y + h * u)
 
 /-- **The averages are close to the family**, uniformly. -/
@@ -131,7 +134,8 @@ theorem sum_sq_steklovAverage_sub_self_le (hf : ∀ x y, ∑ j, (f j x - f j y) 
     rw [intervalIntegral.integral_sub ((hs j).intervalIntegrable _ _) intervalIntegrable_const,
       intervalIntegral.integral_const, sub_zero, one_smul, steklovAverage]
   simp only [h1]
-  refine sum_sq_intervalIntegral_le (fun j ↦ (hs j).sub continuous_const) fun u hu ↦ ?_
+  refine sum_sq_intervalIntegral_le (g := fun j u ↦ f j (x + h * u) - f j x)
+    (fun j ↦ (hs j).sub continuous_const) fun u hu ↦ ?_
   refine (hf _ _).trans (mul_le_mul_of_nonneg_left ?_ hA)
   rw [add_sub_cancel_left, abs_of_nonneg (mul_nonneg hh hu.1.le)]
   exact mul_le_of_le_one_right hh hu.2
@@ -156,10 +160,13 @@ theorem lipschitzWith_steklovAverage (hf : ∀ x y, ∑ j, (f j x - f j y) ^ 2 �
     rw [intervalIntegral.integral_interval_sub_interval_comm (hi _ _) (hi _ _) (hi _ _),
       intervalIntegral.integral_sub (hi _ _) (hc'.intervalIntegrable _ _),
       intervalIntegral.integral_comp_add_right]
+  have h4 : ‖∫ u in x..y, (f j u - f j (u + h))‖ ≤ √(A * h) * |y - x| :=
+    intervalIntegral.norm_integral_le_of_norm_le_const
+      fun u _ ↦ (Real.norm_eq_abs _).trans_le (h2 u)
+  rw [Real.norm_eq_abs] at h4
   rw [Real.dist_eq, Real.dist_eq, h1, h1, ← mul_sub, h3, abs_mul, abs_of_pos (inv_pos.2 hh),
     Real.coe_toNNReal (√(A * h) / h) (by positivity), abs_sub_comm x y, div_eq_inv_mul, mul_assoc]
-  exact mul_le_mul_of_nonneg_left
-    (intervalIntegral.norm_integral_le_of_norm_le_const fun u _ ↦ h2 u) (inv_nonneg.2 hh.le)
+  exact mul_le_mul_of_nonneg_left h4 (inv_nonneg.2 hh.le)
 
 end Holder
 
