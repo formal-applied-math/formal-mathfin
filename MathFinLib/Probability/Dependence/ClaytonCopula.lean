@@ -96,8 +96,8 @@ variable {θ : ℝ}
 
 /-! ### Pointwise facts about the conditional functions -/
 
-/-- For `θ > 0`, `0 < x` and `0 < y ≤ 1`, the base is at least `1`: `y ≤ 1` makes the `y`-power at
-least `1`, which dominates the `−x^{−θ}` term. -/
+/-- For `θ > 0`, `0 < x` and `0 < y ≤ 1`, the base of `claytonCondInv θ x y` is at least `1`:
+`y ≤ 1` makes the `y`-power at least `1`, which dominates the `−x^{−θ}` term. -/
 lemma one_le_claytonCondInv_base (hθ : 0 < θ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
     (hy1 : y ≤ 1) : 1 ≤ (y * x ^ (θ + 1)) ^ (-θ / (θ + 1)) + 1 - x ^ (-θ) := by
   have hθ1 : 0 < θ + 1 := by linarith
@@ -293,12 +293,9 @@ lemma ae_mem_Ioo_prod_uniformIoo :
   rw [Measure.prod_restrict]
   exact ae_restrict_mem (measurableSet_Ioo.prod measurableSet_Ioo)
 
-/-- The pair map `(x, y) ↦ ![x, t(x, y)]` is almost everywhere measurable for the product of two
-uniform laws on `(0, 1)`. -/
-private lemma aemeasurable_claytonMap :
-    AEMeasurable (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2])
-      ((volume.restrict (Ioo (0 : ℝ) 1)).prod (volume.restrict (Ioo (0 : ℝ) 1))) := by
-  refine Measurable.aemeasurable ?_
+/-- The pair map `(x, y) ↦ ![x, t(x, y)]` is measurable. -/
+private lemma measurable_claytonMap :
+    Measurable (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) := by
   unfold claytonCondInv
   refine measurable_pi_iff.2 fun i ↦ ?_
   fin_cases i <;> dsimp <;> fun_prop
@@ -432,8 +429,8 @@ private theorem claytonCopula_mass (hθ : 0 < θ) {u w : ℝ} (hu : 0 < u) (hu1 
 /-- The first margin of the constructed law is the uniform law on `(0, 1)`. -/
 private lemma claytonCopula_map_eval_zero :
     (claytonCopula θ).map (fun v ↦ v 0) = volume.restrict (Ioo (0 : ℝ) 1) := by
-  rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 0).aemeasurable
-    aemeasurable_claytonMap]
+  rw [claytonCopula, Measure.map_map (measurable_pi_apply 0)
+    measurable_claytonMap]
   have hcomp : ((fun v : Fin 2 → ℝ ↦ v 0) ∘
       fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) = Prod.fst := by
     funext p
@@ -446,14 +443,14 @@ mass at `u = 1`. -/
 private lemma claytonCopula_map_eval_one (hθ : 0 < θ) :
     (claytonCopula θ).map (fun v ↦ v 1) = volume.restrict (Ioo (0 : ℝ) 1) := by
   have hprob1 : IsProbabilityMeasure ((claytonCopula θ).map (fun v ↦ v 1)) := by
-    rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
-      aemeasurable_claytonMap]
+    rw [claytonCopula, Measure.map_map (measurable_pi_apply 1)
+      measurable_claytonMap]
     infer_instance
   refine Measure.ext_of_Iic _ _ fun t ↦ ?_
-  rw [claytonCopula, AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply 1).aemeasurable
-    aemeasurable_claytonMap]
-  rw [Measure.map_apply_of_aemeasurable
-    ((measurable_pi_apply 1).comp_aemeasurable aemeasurable_claytonMap) measurableSet_Iic]
+  rw [claytonCopula, Measure.map_map (measurable_pi_apply 1)
+    measurable_claytonMap]
+  rw [Measure.map_apply
+    ((measurable_pi_apply 1).comp measurable_claytonMap) measurableSet_Iic]
   rw [show ((fun v : Fin 2 → ℝ ↦ v 1) ∘
       fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) ⁻¹' Iic t
       = {p : ℝ × ℝ | claytonCondInv θ p.1 p.2 ≤ t} from (by
@@ -514,7 +511,7 @@ instead of the copula value `0` (`claytonCopulaFun_zero_coord`), so no agreement
 closed square. -/
 theorem claytonCopula_real_Iic (hθ : 0 < θ) (u : Fin 2 → ℝ) (hu : ∀ i, u i ∈ Ioc (0 : ℝ) 1) :
     (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1) := by
-  rw [claytonCopula, map_measureReal_apply_of_aemeasurable aemeasurable_claytonMap
+  rw [claytonCopula, map_measureReal_apply measurable_claytonMap
     measurableSet_Iic, measureReal_def,
     show (fun p : ℝ × ℝ ↦ ![p.1, claytonCondInv θ p.1 p.2]) ⁻¹' Iic u
       = {p : ℝ × ℝ | p.1 ≤ u 0 ∧ claytonCondInv θ p.1 p.2 ≤ u 1} from by
