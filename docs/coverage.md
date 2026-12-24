@@ -561,6 +561,27 @@ its two-regime market one such day raises the probability of another on the next
 Not covered: observation laws with densities, the estimation of the switching probabilities, and
 the detection delay `ln(1/α)/D` of the source.
 
+### The normalized price is a mean plus a covariance (2026-12-25)
+
+One `full` entry, `mf-market-pricing-kernel-covariance`, in
+`MathFinLib/Choice/Portfolio/MarketSDF.lean` (corpus counts 1549 to 1550, full 1510 to 1511). The
+kernel is `Market.sdf Q T`, the density of `Q` against `P` on the events known at `T` times the
+deflator `N 0 / N T`. For a payoff `X` known at `T`, with `X` and the kernel square integrable
+under `P`, `IsPricingMeasure.price_eq_expectation_add_cov` proves
+`E_Q[(N 0 / N T) X] = E_P[sdf] E_P[X] + Cov_P(sdf, X)`, and
+`IsPricingMeasure.price_div_sdf_eq_expectation_add_cov` divides by the mean of the kernel, which
+gives the right side `E_P[X] + Cov_P(sdf, X) / E_P[sdf]` (Bagaria, ch. 6, eq. (6.18)).
+`IsPricingMeasure.integral_sdf_pos` proves that mean positive. With `u'(W) = μ sdf` and `μ ≠ 0` as
+a hypothesis, `IsPricingMeasure.price_div_sdf_eq_expectation_add_cov_of_marginalUtility` states
+the shift as `Cov_P(u'(W), X) / E_P[u'(W)]`.
+
+Not proved: the source calls the ratio a forward price, and no forward contract is constructed.
+`Inflation.KernelGap.forwardMeasure_mean_eq_add_cov` has the same shape for a forward measure
+defined by a numéraire, over any probability measure. Here the kernel is built from a pricing
+measure (`IsPricingMeasure`), and its positive mean is proved rather than assumed.
+
+Worked example: [CompleteLogMarket](../MathFinLibExamples/Applications/CompleteLogMarket.lean).
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`

@@ -176,7 +176,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call
   spread, with model-free price limits under a pricing measure.
 * `Applications.CompleteLogMarket`: computes the optimal wealth of a complete two-state market and
-  evaluates its Kelly state-price density.
+  evaluates its Kelly state-price density. The covariance of the bet with that density offsets its
+  positive mean.
 * `Applications.ContinuousMarginal`: the digital quotes of a uniform terminal stock fix the price
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
