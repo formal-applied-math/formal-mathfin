@@ -5,6 +5,8 @@ GitHub write is involved, and no script of the contribution runs on this machine
 """
 from __future__ import annotations
 
+from collections import Counter
+from contextlib import contextmanager
 import importlib.util
 import io
 import json
@@ -250,12 +252,39 @@ def client(names: list[str]) -> str:
         f"alias use{i} := {n}\nexample := @{n}\n" for i, n in enumerate(names))
 
 
+COUNTS = r"(records )\d+( results\b.*?Of these, )\d+( are\s+proved\s+in\s+full,\s+)\d+( restate a\s+lemma .*?,\s+and )\d+( are\s)"
+REVIEW = "tests/test_values.py::test_values_review_is_current"
+
+
+def recount(tree: Path) -> None:
+    """The README states how many results the corpus holds, and each delivery changes that."""
+    status = Counter(row["metadata"]["formalization_status"] for path in (tree / "benchmarks").glob("*.json")
+                     for data in [json.loads(path.read_text())]
+                     for row in (data["theorems"] if isinstance(data, dict) else data))
+    numbers = [status.total(), *(status[k] for k in ("full", "library_wrapper", "reduced_core"))]
+    readme = tree / "README.md"
+    text, found = re.subn(COUNTS, lambda m: "".join(f"{words}{n}" for words, n in zip(m.groups(), numbers)) + m[5],
+                          readme.read_text(), count=1, flags=re.S)
+    if not found:
+        raise RuntimeError("Verifier unavailable: the README no longer states the counts in the expected sentence")
+    readme.write_text(text)
+
+
+@contextmanager
+def noted(found: list[str]):
+    """Keep a refusal for later, so that one long build answers every question it can."""
+    try:
+        yield
+    except Rejected as e:
+        found.append(str(e))
+
+
 def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
     """The verified change with every generated file, as one patch against the base. ``out`` keeps the log and the
     index of the candidate."""
     equipped()
     index, fresh = Path(job["context"]) / "decl-index.json", out / "candidate-index.json"
-    log = out / "checks.log"
+    log, found = out / "checks.log", []
     with tempfile.TemporaryDirectory(dir=out) as tmp, log.open("wb") as stream:
         tree, built, used = (Path(tmp) / x for x in ("tree", "built", "client"))
         used.mkdir()
@@ -302,6 +331,7 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
                      set(job["labels"]))
         gate("tools.verify.axiom_audit_gen", "--write")
         gate("tools.formalization_yaml", "--write")
+        recount(tree)
         said = gate("tools.verify.ledger", "status", capture=True, ok=(0, 1)).decode()
         stale = re.findall(r"^\s+(?:STALE|MISSING)\s+\S+\s+(\S+)$", said, re.M)
         if len(stale) != sum(int(n) for n in re.findall(r"\b(?:stale|missing): (\d+)", said)):
@@ -342,22 +372,29 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
             (Path(tmp) / "frontier.json").write_bytes(run(*judge, "cat", "/tmp/frontier.json", capture=True))
             gate("tools.verify.decl_index", "check-frontier", Path(tmp) / "frontier.json")
             gate("tools.verify.decl_diff", index, fresh)
-            check_api(index, fresh, set(job["results"]), set().union(*sides))
-            check_reach(index, fresh, set(job["results"]), sides)
+            with noted(found):
+                check_api(index, fresh, set(job["results"]), set().union(*sides))
+            with noted(found):
+                check_reach(index, fresh, set(job["results"]), sides)
             with lean_slot():
                 raw = run(*judge, "lake", "env", "lean", "-j1", "--run", "/trial/MathFinLibTools/Blueprint.lean",
                           "MathFinLib.Blueprint", capture=True, timeout=900).decode()
             check(name, "use")
             raw = exported(raw, before)
-            check_nodes(json.loads(before), json.loads(raw), job, fresh)
+            with noted(found):
+                check_nodes(json.loads(before), json.loads(raw), job, fresh)
             nodes.write_text(raw)
             run(sys.executable, "-B", "tools/blueprint_render.py")
-            gate("tools.verify.decl_index", "check", fresh)
-            try:
-                gate("tools.verify.ratchet", "check", "--index", fresh)
-            except Rejected:
-                gate("tools.verify.decl_index", "report", fresh)  # names what the counts only count
-                raise
+            with noted(found):
+                gate("tools.verify.decl_index", "check", fresh)
+            with noted(found):
+                try:
+                    gate("tools.verify.ratchet", "check", "--index", fresh)
+                except Rejected:
+                    gate("tools.verify.decl_index", "report", fresh)  # names what the counts only count
+                    raise
+            if found:
+                raise Rejected("\n\n".join(found))
             env = {k: v for k, v in os.environ.items() if k != "LEDGER_EXEC_LOCAL"} | dict(LEDGER_EXEC_CONTAINER=name)
             # The entries the agent wrote elaborate last, after every other verdict has left the container.
             for part in (sorted(set(stale) - set(job["entries"])), sorted(set(stale) & set(job["entries"]))):
@@ -368,20 +405,23 @@ def assemble(job: dict, issues: Path, out: Path, patch: bytes) -> bytes:
         finally:
             run("docker", "stop", "--timeout", "2", name, setup=True)
         gate("tools.formalization_yaml", "--check")
-        gate("pytest", "tests/", "-q", "--tb=short", timeout=600)
+        gate("pytest", "tests/", "-q", "--tb=short", "--deselect", REVIEW, timeout=600)
+        # Whether the library is due for a values review is the maintainer's to settle. CI still holds the merge to it.
+        if b"1 failed" in gate("pytest", REVIEW, "-q", "--tb=line", capture=True, ok=(0, 1)):
+            workspace.write(out / "review-due", b"")
 
         # The issues are today's and the base is older, so the base alone may already disagree with them.
         listed = json.loads(issues.read_text())
         linked = Path(tmp) / "issues.json"
         pull = dict(number=PULL, title="", state="open", is_pr=True, body=links(job["issue"], job, True))
         linked.write_text(json.dumps([*listed, pull]))
-        if found := disagree("--pr", PULL, "--issues", linked):
+        if new := disagree("--pr", PULL, "--issues", linked):
             workspace.snapshot(job["base"], Path(tmp) / "untouched")
-            if added := found - disagree("--issues", issues, cwd=Path(tmp) / "untouched"):
+            if added := new - disagree("--issues", issues, cwd=Path(tmp) / "untouched"):
                 raise Rejected("The blueprint and the issues disagree:\n" + "\n".join(sorted(added)))
         run("git", "add", "-u")
         run("git", "diff", "--cached", "--check")
         written = git("diff", "--cached", "--no-renames", "--name-only", "-z", submitted).split("\0")[:-1]
-        if source := [p for p in written if not derived(p)]:
+        if source := [p for p in written if not derived(p) and p != "README.md"]:
             raise RuntimeError(f"Verifier unavailable: a gate changed {', '.join(source)}")
         return run("git", "diff", "--cached", "--binary", "--full-index", capture=True)

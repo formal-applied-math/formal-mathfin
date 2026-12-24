@@ -4,6 +4,7 @@ from __future__ import annotations
 import fcntl
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -542,6 +543,30 @@ def test_the_agents_own_check_separates_advice_from_refusals(desk):
     fill(src, {"MathFinLib/A.lean": "theorem a : p := q\n", "benchmarks/x.json": "[{"})
     done = ask()
     assert done.returncode == 1 and "does not load" in done.stderr and "Traceback" not in done.stderr
+
+
+def test_the_verifier_writes_the_counts_of_the_readme(tmp_path):
+    """#1002 was refused on 2026-12-24 for three proved results that the README did not count."""
+    readme = Path("README.md").read_text()
+    shutil.copytree("benchmarks", tmp_path / "benchmarks")
+    for text in (readme, re.sub(r"(records |these, |full, |and )\d+(?= )", r"\g<1>7", readme)):
+        fill(tmp_path, {"README.md": text})
+        verifier.recount(tmp_path)
+        assert (tmp_path / "README.md").read_text() == readme
+    fill(tmp_path, {"README.md": "The corpus records many results.\n"})
+    with pytest.raises(RuntimeError, match="Verifier unavailable"):
+        verifier.recount(tmp_path)
+
+
+def test_one_build_answers_with_every_refusal():
+    found = []
+    for reason in ("idle", "unused", ""):
+        with verifier.noted(found):
+            if reason:
+                raise verifier.Rejected(reason)
+    assert found == ["idle", "unused"]
+    with pytest.raises(RuntimeError), verifier.noted(found):  # a broken verifier is no finding
+        raise RuntimeError("Verifier unavailable")
 
 
 def test_a_new_name_without_a_user_is_pointed_out_before_the_build():
