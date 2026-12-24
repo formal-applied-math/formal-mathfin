@@ -107,6 +107,10 @@ public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFinLib.Probability.Laws.Esscher
+-- The noncentral chi-squared law: the Poisson mixture of gamma laws, its Laplace transform, and
+-- the sum of squares of unit normals, through the MGF of a squared Gaussian
+public import MathFinLib.Probability.Gaussian.GaussianSquareMGF
+public import MathFinLib.Probability.Laws.NoncentralChiSquared
 public import MathFinLib.Probability.Laws.ConvolutionSemigroup
 public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
@@ -332,6 +336,12 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKacSDE
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
+
+-- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
+public import MathFinLib.Probability.Analysis.Osgood
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
+public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
+public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 
 -- Feynman–Kac with a discount rate that depends on the state
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKacRate
@@ -1151,6 +1161,8 @@ public import MathFinLib.Models.Rates.ABCDVolatility
 -- GSR (Gaussian short rate): two-piece piecewise-constant-volatility bond price
 public import MathFinLib.Models.Rates.GSRPiecewiseVol
 public import MathFinLib.Models.Rates.GSRBondPriceAt
+-- GSR with an n-piece piecewise-constant volatility, its forward-measure law and bond put
+public import MathFinLib.Models.Rates.GSRPiecewiseVolN
 -- LSV calibration: the leverage-posterior core (L²·E[v | S = K] = σ_loc²)
 public import MathFinLib.Models.StochVol.LSVLeverage
 -- Upstream (Degenne BrownianMotion) modules consumed ONLY by benchmark
@@ -1444,6 +1456,8 @@ public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Risk.Credit.CreditMetrics
 public import MathFinLib.Risk.Credit.VasicekIRB
+-- The market-value loss of rating migrations at a shorter horizon (Vasicek 2002)
+public import MathFinLib.Risk.Credit.MigrationLoss
 public import MathFinLib.Risk.Credit.FinitePool
 -- LHP tranche expected loss: the Vasicek (2002) stop-loss closed form and the finite-pool limit
 public import MathFinLib.Risk.Credit.TrancheLoss

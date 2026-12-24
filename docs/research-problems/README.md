@@ -109,11 +109,11 @@ updated together.
 ## Catalogue
 
 Last literature review: 2026-11-19 (round 6, [audit](audit-2026-11-19.md)). MF-OP-004, MF-OP-010 and
-MF-OP-012 were reviewed again on 2026-12-23, and MF-OP-019 was added that day. Of the nineteen records
-six are open questions, four have a reported resolution that is not checked here (MF-OP-003,
-MF-OP-009, MF-OP-010 and MF-OP-018), and nine have a proof in this library. Of MF-OP-010 the
-aggregation half is proved here. Two are stated in Lean, closed by `sorry`, in
-`MathFinLibFrontier/OpenProblems/`: MF-OP-016 and MF-OP-019. An `open` status records a
+MF-OP-012 were reviewed again on 2026-12-23. MF-OP-019 was added that day, with its Lean statement,
+and solved the next. Of the nineteen records five are open questions, four have a reported
+resolution that is not checked here (MF-OP-003, MF-OP-009, MF-OP-010 and MF-OP-018), and ten have a
+proof in this library. Of MF-OP-010 the aggregation half is proved here. One is stated in Lean,
+closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open` status records a
 sourced assessment as of its review date. The [first audit](audit-2026-10-21.md) explains the
 first batch.
 A [note on MF-OP-005](semistatic-entropy-obstruction.md) gives a two-date example whose only
@@ -139,7 +139,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-016 | Complete mixability of the uniform law on a convex body of ℝ^d for n ≥ d + 1 | open | stated (`sorry`) | — | [#552](https://github.com/formal-applied-math/mathfinlib/issues/552) |
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | — | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
-| MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | open | stated (`sorry`) | — | [#1012](https://github.com/formal-applied-math/mathfinlib/issues/1012) |
+| MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | solved | proved | — | [#1012](https://github.com/formal-applied-math/mathfinlib/issues/1012) |
 
 ### Who solved what
 
@@ -152,10 +152,11 @@ calibrated equivalent martingale measure has infinite entropy.
 - MF-OP-014: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Models/Binomial/RobustDuality.lean).
 - MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
+- MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
 
 The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
-were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014 the searches found no
-earlier proof.
+were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014 and MF-OP-019 the
+searches found no earlier proof.
 
 ## Record conventions
 

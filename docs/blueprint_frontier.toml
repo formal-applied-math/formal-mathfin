@@ -185,14 +185,6 @@ uses = ["def:brownian-motion", "thm:reflection-principle"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:gbm-sde-solution"
-title = "Geometric Brownian motion is the solution of its equation"
-statement = "S₀exp((r − σ²/2)t + σB_t) is the strong solution of dX = rX dt + σX dB, unique up to indistinguishability on every horizon."
-uses = ["thm:sde-strong-solution", "def:black-scholes-law"]
-area = "probability/brownian"
-family = "diffusions"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."
@@ -449,15 +441,6 @@ title = "Optimal dividends of several insurers on the free boundary"
 statement = "Open (MF-OP-013): the form of the optimal local control on the free boundaries of the dividend problem for n ≥ 2 insurers."
 uses = ["def:optimal-dividend-problem"]
 area = "risk/insurance"
-
-[[node]]
-label = "thm:unit-ball-pathwise-uniqueness"
-title = "Pathwise uniqueness for a diffusion in the unit ball"
-statement = "Open (MF-OP-019, DeBlassie 2004): whether, for n ≥ 2 and 0 < c ≤ 2(√2 − 1), the equation dX = −cX dt + √(2(1 − |X|²)) dB with an n-dimensional Brownian motion B has pathwise uniqueness among the solutions that stay in the closed unit ball. It is known for c = 0 and for larger c."
-uses = ["def:sde-pathwise-uniqueness", "thm:yamada-watanabe"]
-lean = "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall"
-area = "probability/brownian"
-family = "diffusions"
 
 [[node]]
 label = "thm:uniform-convex-complete-mixability"
@@ -981,14 +964,6 @@ statement = "Viscosity sub- and supersolutions of degenerate elliptic equations,
 uses = []
 area = "probability/analysis"
 ground = "Mathlib: semicontinuity, convex analysis in finite dimensions"
-
-[[node]]
-label = "def:noncentral-chi-squared"
-title = "The noncentral chi-squared law"
-statement = "For δ > 0 degrees of freedom and noncentrality λ ≥ 0, the Poisson(λ/2) mixture of the gamma laws of shape δ/2 + n and rate 1/2: its Laplace transform is (1 + 2s)^(−δ/2) exp(−λs/(1 + 2s)), and for integer δ it is the law of a sum of squares of independent unit normals whose squared means add to λ."
-uses = []
-area = "probability/laws"
-ground = "Mathlib: the gamma and Poisson laws"
 
 [[node]]
 label = "thm:marchenko-pastur-limit"

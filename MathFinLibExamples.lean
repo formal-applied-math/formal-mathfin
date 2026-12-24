@@ -40,6 +40,7 @@ public import MathFinLibExamples.Applications.DriftSampleSize
 public import MathFinLibExamples.Applications.DynamicHedge
 public import MathFinLibExamples.Applications.EarningsGap
 public import MathFinLibExamples.Applications.EarlyExercisePremium
+public import MathFinLibExamples.Applications.EquationOnlyCall
 public import MathFinLibExamples.Applications.ExerciseBoundaryInterpolation
 public import MathFinLibExamples.Applications.ExitValuation
 public import MathFinLibExamples.Applications.ExponentialIndifference
@@ -82,8 +83,10 @@ public import MathFinLibExamples.Applications.RiskMeasureFreeHedge
 public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
+public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
@@ -192,6 +195,8 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.EarlyExercisePremium`: bounds what the European formula misses of an American put by
   the interest on the strike, at every spot and volatility.
+* `Applications.EquationOnlyCall`: a stock given only by the equation `dX = rX dt + σX dB` stays
+  positive and its call has the Black–Scholes value, however the solution was built.
 * `Applications.ExerciseBoundaryInterpolation`: the American put exercise boundary lies strictly
   below its chord from expiry, which bounds its level at other expiries from the one-year level.
 * `Applications.ExitValuation`: a firm that exits at a random date: discounting forecasts at the
@@ -287,6 +292,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.SemimartingaleGains`: gains of a continuously held position in a stock whose random
   part stops at a random time while its drift goes on, as the limit of rebalancing on the dyadic
   dates; and a holding on rational dates for which such sums mislead.
+* `Applications.SharedNoiseWeights`: the weights of a long-only fund in three sectors move as a
+  diffusion in a disc with weak mean reversion. Two managers who run the model on one noise see the
+  same weights at all times, and on two noises the same law.
 * `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative

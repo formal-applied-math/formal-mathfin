@@ -7,6 +7,7 @@ module
 
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
+import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
@@ -428,6 +429,7 @@ import MathFinLib.Models.Binomial.RobustDuality
 import MathFinLib.Models.StochVol.SABR.WellPosedness
 import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
+import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
@@ -1098,6 +1100,16 @@ attribute [blueprint "thm:gaussian-quantile"
 
 -- ===== probability/laws: Laws =====
 
+attribute [blueprint "def:noncentral-chi-squared"
+  (title := "The noncentral chi-squared law")
+  (statement := /-- For $\delta > 0$ degrees of freedom and noncentrality $\lambda \ge 0$, let
+  $\chi'^2_\delta(\lambda)$ be the $\mathrm{Poisson}(\lambda/2)$ mixture over $n$ of the gamma laws
+  of shape $\delta/2 + n$ and rate $1/2$ (`noncentralChiSquaredMeasure`). Its Laplace transform at
+  $s > -1/2$ is $(1 + 2s)^{-\delta/2} e^{-\lambda s/(1 + 2s)}$. A sum of squares of $k \ge 1$
+  independent $N(m_i, 1)$ variables has the law $\chi'^2_k(\sum_i m_i^2)$
+  (`hasLaw_sum_sq_noncentralChiSquaredMeasure`). -/)]
+  MathFinLib.integral_exp_neg_mul_noncentralChiSquaredMeasure
+
 attribute [blueprint "def:quantile"
   (title := "Quantile function")
   (statement := /-- The quantile function of a law $\mu$ on $\mathbb{R}$, $q_\mu(p) = \inf\{x
@@ -1508,6 +1520,16 @@ attribute [blueprint "thm:self-financing-numeraire-invariance"
   (`isSelfFinancing_deflated_iff`), and none in the Black–Scholes market with $\sigma\neq0$
   (`isSelfFinancing_itoMarket_iff_discounted_of_ne_zero`). -/)]
   MathFinLib.ContinuousMarket.isSelfFinancingPortfolio_div_iff
+
+attribute [blueprint "thm:gbm-sde-solution"
+  (title := "Geometric Brownian motion is the solution of its equation")
+  (statement := /-- For a Brownian motion $B$ with continuous paths, its natural filtration, any
+  horizon $T$ and any reals $S_0$, $r$, $\sigma$, the path
+  $S_t = S_0\exp((r - \sigma^2/2)t + \sigma B_t)$ is a strong solution on $[0,T]$ of
+  $dX = rX\,dt + \sigma X\,dB$, $X_0 = S_0$, and every predictable solution that is square
+  integrable for $dt \otimes dP$ is indistinguishable from it on $[0,T]$, with no continuity
+  assumed of the competitor. -/)]
+  MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
 
 attribute [blueprint "thm:bs-discounted-stock"
   (title := "Discounted Black–Scholes stock")
@@ -5823,6 +5845,50 @@ attribute [blueprint "thm:yamada-watanabe-strong"
   filtered space that has the null sets at time zero, from every start with the law $\mu_0$ known at
   time zero (`SDEPathwiseUniqueOn.exists_solvesSDE`). -/)]
   MathFinLib.FilteredIto.SDEPathwiseUniqueOn.exists_solutionMap
+
+attribute [blueprint "thm:osgood-lemma"
+  (title := "Osgood's lemma")
+  (statement := /-- Let $\kappa$ be nondecreasing on $[0,r]$ and positive on $(0,r]$, and let
+  $1/\kappa$ not be integrable at $0$. If $f\ge0$ on $[0,T]$, $\kappa\circ f$ is integrable and
+  $f(t)\le\int_0^t\kappa(f(s))\,ds$ for all $t\le T$, then $f=0$ on $[0,T]$. Neither function has to
+  be continuous. For $\kappa(x)=Lx$ this is Grönwall's lemma with the initial value zero
+  (`gronwall_zero_of_le_const_mul_integral`). The modulus $\kappa(x)=x(a-b\log x)$ with $b>0$ is
+  another case (`eq_zero_of_le_integral_mul_sub_log`). -/)]
+  MathFinLib.eq_zero_of_le_integral_of_not_integrableOn_inv
+
+attribute [blueprint "thm:dynkin-formula-bounded-ito-process"
+  (title := "Dynkin's formula for a bounded Itô process")
+  (uses := ["def:brownian-family", "thm:ito-formula-predictable-coefficients"])
+  (statement := /-- Let $dX^i=a^i\,dt+\sum_jb^{ij}\,dB^j$ on $[0,T]$ for a finite Brownian family
+  with continuous paths, with predictable coefficients and a start that is measurable at time zero.
+  Let almost surely the path stay in a compact set up to $T$ and the coefficients be bounded by one
+  constant. Then for every function $f$ that is $C^2$ on an open set containing the compact set
+  $E f(X_T)=E f(X_0)+E\int_0^T\bigl(\sum_i a^i\,\partial_if
+  +\tfrac12\sum_{i,k}\sum_jb^{ij}b^{kj}\,\partial_{ik}f\bigr)(X_s)\,ds$, and the integrand is
+  integrable for the product of time and probability. The coefficients may depend on the past. -/)]
+  MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
+
+attribute [blueprint "thm:unit-ball-pathwise-uniqueness"
+  (title := "Pathwise uniqueness for a diffusion in the unit ball")
+  (uses := ["def:sde-pathwise-uniqueness", "thm:osgood-lemma",
+    "thm:dynkin-formula-bounded-ito-process"])
+  (statement := /-- Let $B$ be a Brownian motion in $\mathbb R^n$ and
+  $dX=b(t,X)\,dt+\gamma(t)\sqrt{1-|X|^2}\,dB$. Let $b$ be jointly measurable, and on each $[0,T]$
+  let $b(t,\cdot)$ be Lipschitz on the closed unit ball uniformly in $t$, with $b(t,0)$ and
+  $\gamma(t)$ bounded. Then pathwise uniqueness holds among the solutions that stay in the closed
+  unit ball. For $b(t,x)=-cx$ and $\gamma=\sqrt2$ this holds for every real $c$ and every $n$
+  (`sdePathwiseUniqueOn_unitBall_neg_mul`); for $c<0$ and $n\ge1$ no solution stays in the ball
+  (`SolvesSDE.not_ae_forall_sum_sq_le_one`), so the content is $c\ge0$. It solves MF-OP-019, which asks for $n\ge2$ and
+  $0<c\le2(\sqrt2-1)$: the first question in Section 5 of DeBlassie (2004). That paper proves it
+  for $c>2(\sqrt2-1)$, after Swart (2002) for $c\ge1$; for $c=0$ standard methods suffice. The proof
+  here is by axknxla. A function $F$ of two points with $|x-y|\le F$ has, up to errors that vanish
+  with its two parameters, a drift of at most $C\,|x-y|\,(5-2\log|x-y|)$ along two solutions, and
+  Osgood's lemma applies to $E|X_t-X'_t|$.
+  That a solution stays in the ball, or that there is one, is not proved. For the linear drift the
+  law of such a solution is determined by the law of its start, and the path is one function of the
+  start and the noise, by the theorem of Yamada and Watanabe
+  (`exists_solutionMap_unitBall_neg_mul`). -/)]
+  MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall
 
 attribute [blueprint "thm:sde-lipschitz-unique-law"
   (title := "One law of the solution for Lipschitz coefficients")

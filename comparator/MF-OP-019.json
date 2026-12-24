@@ -1,5 +1,5 @@
 {
-  "challenge_module": "MathFinLibFrontier.OpenProblems.UnitBallDiffusion",
+  "challenge_module": "Catedra.MF_OP_019.Challenge",
   "solution_module": "Catedra.MF_OP_019.Solution",
   "theorem_names": [
     "MathFinLibFrontier.sdePathwiseUniqueOn_unitBall"

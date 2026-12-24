@@ -2142,7 +2142,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Models/BlackScholes/HigherGreeks.lean, beside vanna/volga/charm, stated for the call price itself. The speed formula, a private quotient rule on the gamma expression, uses the chain rule ϕ'(d₁) = -d₁·ϕ(d₁) to supply the numerator derivative; the σ²τ denominator (not σ√τ) is where the two contributions combine. It is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean) twice: the delta Φ(d₁) is ∂V/∂S on all of S > 0, so ∂²V/∂S² is the gamma expression there (hasDerivAt_deriv_bsCallFormula_S), and so ∂³V/∂S³ is its derivative. Re-export from MathFinLib. Axioms-clean. The derivative of the canonical price follows from its equality to the closed form on the positive-parameter neighbourhood."
+        "formalization_scope": "Full formal proof in MathFinLib/Models/BlackScholes/HigherGreeks.lean, beside vanna/volga/charm, stated for the call price itself. The speed formula, a private quotient rule on the gamma expression, uses the chain rule ϕ'(d₁) = -d₁·ϕ(d₁) to supply the numerator derivative; the σ²τ denominator (not σ√τ) is where the two contributions combine. It is transported to `deriv` of the price by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean) twice: the delta Φ(d₁) is ∂V/∂S on all of S > 0, so ∂²V/∂S² is the gamma expression there (hasDerivAt_deriv_bsCallFormula_S), and so ∂³V/∂S³ is its derivative. Re-export from MathFinLib. Axioms-clean. The derivative of the canonical price follows from its equality to the closed form on the positive-parameter neighbourhood. Mert Unsal contributed the original Lean derivation in PR #36, with the correction to the formula the issue asked for."
       }
     },
     {
@@ -2164,7 +2164,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form."
+        "formalization_scope": "The derivative of the Black-76 contract value at positive forward, strike, volatility and maturity. The proof uses neighbourhood equality with the closed form. Mert Unsal contributed the original Lean derivation in PR #36."
       }
     },
     {

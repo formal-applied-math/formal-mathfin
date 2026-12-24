@@ -9,7 +9,7 @@ incomplete; see `docs/bridges.md`).
 The structural drift formula — `μ_X · f' + (1/2) σ_X² · f''` — is the
 *per-unit-time* coefficient of `dt` in `df(X_t)` and is everything you
 need for the canonical applications (GBM log-drift, BS PDE derivation).
-It is also what Nagy uses downstream (his §5).
+It is also what Nagy uses downstream (§5 of the paper).
 
 Adapted from Theorem 5.1 ("Itô's Lemma") and Theorem 5.2 ("GBM Drift") of:
 
