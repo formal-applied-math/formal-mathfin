@@ -2039,15 +2039,15 @@
       },
       "metadata": {
         "chapter": 4,
-        "reference": "Hull (2021) ch. 23, eq. 23.5, table 23.1 and the section on correlations; MFE (2015) Section 4.2",
+        "reference": "Hull (2021) ch. 23, eq. 23.5, table 23.1 and the section on correlations; Bollerslev (1986)",
         "citations": [
           {
             "key": "Hull",
             "locator": "ch. 23, eq. 23.5, table 23.1"
           },
           {
-            "key": "McNeilFreyEmbrechts",
-            "locator": "Section 4.2"
+            "key": "Bollerslev1986",
+            "locator": "Journal of Econometrics 31(3) (1986) 307–327"
           }
         ],
         "difficulty": "intermediate",

@@ -15,8 +15,7 @@ public import Mathlib.Analysis.Matrix.PosDef
 The variance-recursion family of volatility forecasting: the exponentially weighted moving
 average (EWMA, Hull's equation 23.7) and GARCH(1,1) (Hull's equations 23.8 and 23.9,
 Bollerslev's 1986 model), with ARCH(m) (Hull's equation 23.5), the Gaussian log-likelihood of
-GARCH(1,1) and the EWMA covariance matrix. Each recursion is deterministic on a supplied squared-return sequence and
-defines the output `σ²ₜ`.
+GARCH(1,1) and the EWMA covariance matrix. Each recursion is a function of supplied returns.
 
 ## Main definitions
 
@@ -70,7 +69,8 @@ sum to one (`γ + α + β = 1` with `ω = γV_L`) and that the EWMA weights decl
 but the formulas themselves are images; the printed recursions were verified against the
 documentation of the `arch` volatility-process library (Sheppard: the EWMA recursion
 `σ²ₜ = λσ²ₜ₋₁ + (1−λ)ε²ₜ₋₁` and the GARCH power form) and the GARCH(p,q) specification in
-Bollerslev's notation. The closed forms proved here are derived from the recursions.
+Bollerslev's notation, whose case `p = 0` is the ARCH form. The closed
+forms proved here are derived from the recursions.
 
 ## Tags
 

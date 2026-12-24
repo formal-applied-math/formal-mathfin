@@ -550,7 +550,8 @@ theorem integral_rpow_gammaMeasure {a q r : ℝ} (ha : 0 < a) (hr : 0 < r) (hq :
   have hset : ∫ x, x ^ q ∂(gammaMeasure a r)
       = ∫ x in Set.Ioi 0, r ^ a / Gamma a * (x ^ (a + q - 1) * exp (-(r * x))) := by
     have hdens : Measurable (gammaPDF a r) := (measurable_gammaPDFReal a r).ennreal_ofReal
-    rw [gammaMeasure, integral_withDensity_eq_integral_toReal_smul hdens (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
+    rw [gammaMeasure, integral_withDensity_eq_integral_toReal_smul hdens
+        (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top),
       ← integral_Ici_eq_integral_Ioi, ← setIntegral_eq_integral_of_forall_compl_eq_zero
         (s := Set.Ici 0) fun x hx ↦ by simp [gammaPDF_of_neg (not_le.1 hx)],
       integral_Ici_eq_integral_Ioi, integral_Ici_eq_integral_Ioi]

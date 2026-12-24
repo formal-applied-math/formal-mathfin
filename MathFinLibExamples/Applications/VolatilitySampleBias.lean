@@ -55,18 +55,26 @@ noncomputable def estimator (ω : ℝ≥0 → ℝ) : ℝ := √((∑ i, dailyRet
 /-- Each annualized return is `N(0, 0.2²)`. -/
 theorem hasLaw_dailyReturn (i : Fin 4) :
     HasLaw (dailyReturn i) (gaussianReal 0 (1 / 25)) gaussianLimit := by
-  convert gaussianReal_const_mul (isBrownianReal_brownian.toIsPreBrownianReal.hasLaw_sub
-    ((i + 1 : ℕ) / 252) ((i : ℕ) / 252)) (√252 * (1 / 5)) using 2
+  have hdist : nndist (((i + 1 : ℕ) / 252 : ℝ≥0) : ℝ) (((i : ℕ) / 252 : ℝ≥0) : ℝ) = 1 / 252 := by
+    ext
+    rw [coe_nndist, dist_eq]
+    push_cast
+    rw [← sub_div, add_sub_cancel_left, abs_of_pos (by norm_num)]
+  have hincr : HasLaw (brownian ((i + 1 : ℕ) / 252) - brownian ((i : ℕ) / 252))
+      (gaussianReal 0 (1 / 252)) gaussianLimit :=
+    hdist ▸ isBrownianReal_brownian.toIsPreBrownianReal.hasLaw_sub _ _
+  convert gaussianReal_const_mul hincr (√252 * (1 / 5)) using 2
+  · rfl
   · rw [mul_zero]
   · ext
-    simp only [NNReal.coe_mul, NNReal.coe_mk, mul_pow, coe_nndist, Subtype.dist_eq, dist_eq]
     push_cast
-    rw [sq_sqrt (by norm_num), ← sub_div, add_sub_cancel_left, abs_of_pos (by norm_num)]
+    rw [mul_pow, sq_sqrt (by norm_num)]
     norm_num
 
 /-- The four returns are independent. -/
 theorem iIndepFun_dailyReturn : iIndepFun dailyReturn gaussianLimit := by
-  have hmono : Monotone fun k : ℕ ↦ (k : ℝ≥0) / 252 := fun _ _ h ↦ by gcongr
+  have hmono : Monotone fun k : ℕ ↦ (k : ℝ≥0) / 252 := fun a b h ↦
+    div_le_div_of_nonneg_right (Nat.cast_le.2 h) zero_le
   exact ((hasIndepIncrements_brownian.nat hmono).precomp Fin.val_injective).comp
     (fun _ x ↦ √252 * (1 / 5) * x) fun _ ↦ by fun_prop
 
@@ -76,7 +84,10 @@ private lemma factor_four :
     have h := Gamma_nat_add_half 2
     norm_num [Nat.doubleFactorial] at h ⊢
     exact h
-  rw [hG, show (4 : ℝ) / 2 = 2 by norm_num, Gamma_two, div_one, sqrt_mul zero_le_two,
+  have hG' : Gamma 2 = 1 := by
+    rw [show (2 : ℝ) = (1 : ℕ) + 1 by norm_num, Gamma_nat_eq_factorial, Nat.factorial_one,
+      Nat.cast_one]
+  rw [hG, show (4 : ℝ) / 2 = 2 by norm_num, hG', div_one, sqrt_mul zero_le_two,
     show (2 : ℝ) / 4 = 2 / 2 ^ 2 by norm_num, sqrt_div zero_le_two, sqrt_sq zero_le_two]
   ring
 
