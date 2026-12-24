@@ -2093,8 +2093,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
       "elapsed_s": 2.3,
-      "input_hash": "3892643c9483ff65e344e84cb2441a81e2a72fe1fe05acb185568d50efd62d57",
-      "verified_at_commit": "aeb24c438"
+      "input_hash": "e24794beed0ce1f9658317be851347a46996e4da3529ba762408f282a8c2e9fa",
+      "verified_at_commit": "f5b713771"
     },
     "mf-bs-physical-call": {
       "benchmark_file": "contracts.json",

@@ -57,7 +57,7 @@ open scoped NNReal Topology
 variable {f : ℝ → ℝ} {L : ℝ≥0} {S K r σ τ : ℝ}
 
 /-- The terminal price moves with the rate at speed `τ S_T`. -/
-lemma hasDerivAt_bsTerminal_r (S r σ τ z : ℝ) :
+private lemma hasDerivAt_bsTerminal_r (S r σ τ z : ℝ) :
     HasDerivAt (fun r' ↦ bsTerminal S r' σ τ z) (τ * bsTerminal S r σ τ z) r := by
   have h := ((((hasDerivAt_id' r).sub_const (σ ^ 2 / 2)).mul_const τ).add_const
     (σ * √τ * z)).exp.const_mul S

@@ -100,23 +100,6 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.pathwiseDelta_deriv
 
-/-! ## Prices and rho read off the payoff -/
-
-/-- info: 'MathFinLib.sum_mul_price_nonneg_of_payoff' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.sum_mul_price_nonneg_of_payoff
-
-/-- info: 'MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r
-
-/-- info: 'MathFinLib.pathwiseRho_call' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.pathwiseRho_call
-
 /-- info: 'MathFinLib.hasDerivAt_marketPrice_S' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_marketPrice_S
@@ -136,6 +119,23 @@ namespace MathFinLib.AxiomAudit
 /-- info: 'MathFinLib.eulerGbmStep_variance_le_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.eulerGbmStep_variance_le_exact
+
+/-! ## Prices and rho read off the payoff -/
+
+/-- info: 'MathFinLib.sum_mul_price_nonneg_of_payoff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.sum_mul_price_nonneg_of_payoff
+
+/-- info: 'MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r
+
+/-- info: 'MathFinLib.pathwiseRho_call' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.pathwiseRho_call
 
 /-! ## Feynman–Kac → Black–Scholes-PDE keystone -/
 

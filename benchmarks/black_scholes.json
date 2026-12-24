@@ -2308,7 +2308,11 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The source states the chain rule under the integral for a general parameter and a simulated path. The entry is the case of the rate and the exact lognormal terminal price, with the discount factor differentiated too. The payoff is Lipschitz on the real line and does not depend on the rate; deriv f is Mathlib's derivative, zero where f has none, and the set of samples where that occurs is proved to be null. The value for the call is obtained by uniqueness of the derivative from the closed-form rho hasDerivAt_bsCallPrice_r, not by a separate integration. No statement is made about the variance of the Monte Carlo estimator, about payoffs with jumps, or about the derivative in the maturity."
+        "formalization_scope": "The source states the chain rule under the integral for a general parameter and a simulated path. The entry is the case of the rate and the exact lognormal terminal price, with the discount factor differentiated too. The payoff is Lipschitz on the real line and does not depend on the rate; deriv f is Mathlib's derivative, zero where f has none, and the set of samples where that occurs is proved to be null. The value for the call is obtained by uniqueness of the derivative from the closed-form rho hasDerivAt_bsCallPrice_r, not by a separate integration. No statement is made about the variance of the Monte Carlo estimator, about payoffs with jumps, or about the derivative in the maturity.",
+        "provenance": {
+          "model": "ZCode/GLM-5.3-flash, Claude Opus 5.6",
+          "note": "Co-worked with ZCode (GLM-5.3-Flash) under the contributor's direction; the present proofs are by Claude Opus 5.6."
+        }
       }
     },
     {
