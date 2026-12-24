@@ -53,8 +53,9 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
 * `IsSDESolution.mono_horizon`: a solution on `[0, T]` is one on each shorter interval.
 * `integrableOn_comp_of_norm_le`, `pathwiseSquareIntegrable_comp_of_norm_le`: a coefficient that is
   bounded along each path of a continuous adapted process gives integrands of the two integrals.
-* `IsPathIntegrableCoeff.of_locallyBounded`: coefficients that are bounded on bounded sets of times
-  and states are path-integrable.
+* `IsPathIntegrableCoeff.of_locallyBounded`, `IsPathIntegrableCoeff.of_continuous`: coefficients
+  that are bounded on bounded sets of times and states are path-integrable, and so are continuous
+  coefficients that do not depend on time.
 * `IsSDESolution.congr`, `SolvesSDE.exists_forall_start`: a solution may be changed on a null set.
 
 ## References
@@ -356,6 +357,18 @@ theorem IsPathIntegrableCoeff.of_locallyBounded [Fintype ι] [Fintype J]
     (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
     (h : ∀ T R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C) :
     IsPathIntegrableCoeff b σ := fun T ↦ .of_locallyBounded hb hσ (h T)
+
+/-- **Continuous coefficients that do not depend on time are path-integrable.** -/
+theorem IsPathIntegrableCoeff.of_continuous [Fintype ι] [Fintype J] {b : (ι → ℝ) → ι → ℝ}
+    {σ : (ι → ℝ) → ι → J → ℝ} (hb : Continuous b) (hσ : Continuous σ) :
+    IsPathIntegrableCoeff (fun _ ↦ b) fun _ ↦ σ := by
+  refine .of_locallyBounded (hb.measurable.comp measurable_snd) (hσ.measurable.comp measurable_snd)
+    fun _ R ↦ ?_
+  have hK : IsCompact (Metric.closedBall (0 : ι → ℝ) R) := isCompact_closedBall 0 _
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hb.continuousOn
+  obtain ⟨C', hC'⟩ := hK.exists_bound_of_continuousOn hσ.continuousOn
+  exact ⟨max C C', fun _ _ x hx ↦ ⟨(hC x (mem_closedBall_zero_iff.2 hx)).trans (le_max_left _ _),
+    (hC' x (mem_closedBall_zero_iff.2 hx)).trans (le_max_right _ _)⟩⟩
 
 variable [Finite ι] {X Y : ℝ≥0 → Ω → ι → ℝ}
 
