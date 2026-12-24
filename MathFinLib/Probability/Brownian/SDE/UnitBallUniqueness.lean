@@ -576,7 +576,8 @@ theorem SolvesSDE.not_ae_forall_sum_sq_le_one [Nonempty ι]
         * if k = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (fun z ↦ ∑ i, z i ^ 2) x := by
     have h := (hasIto_sum_sq (A := fun i ↦ -c * x i)
       (S := fun i j ↦ if i = j then √(2 * (1 - ∑ l, x l ^ 2)) else 0) (f := fun i q ↦ q i)
-      (d := fun i ↦ -c * x i) (w := √(2 * (1 - ∑ l, x l ^ 2))) (p := x) fun i ↦ HasIto.coord i).drift
+      (d := fun i ↦ -c * x i) (w := √(2 * (1 - ∑ l, x l ^ 2))) (p := x)
+      fun i ↦ HasIto.coord i).drift
     have h1 : ∑ i, x i * (-c * x i) = -c * ∑ i, x i ^ 2 := by
       rw [Finset.mul_sum]
       exact Finset.sum_congr rfl fun i _ ↦ by ring

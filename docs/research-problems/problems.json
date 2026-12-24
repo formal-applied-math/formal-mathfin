@@ -1694,7 +1694,7 @@
           "date": "2026-12-08",
           "locator": "Théorème 7.1; introduction, pp. 4-5",
           "role": "partial_result",
-          "finding": "Claims that the uniform law on every convex quadrilateral is n-CM for every n >= 3 (n >= 2 for a parallelogram). Attributes to the author's unpublished manuscript (its ref. [17]) simplices, ellipsoids, triangles and trapezoids, and every convex body for n beyond a body-dependent threshold (n >= 891 in the plane). Not checked here; [17] is not public."
+          "finding": "Claims that the uniform law on every convex quadrilateral is n-CM for every n >= 3 (n >= 2 for a parallelogram). Attributes to the author's unpublished manuscript (its ref. [17]) simplices, ellipsoids, triangles and trapezoids, and every convex body for n beyond a body-dependent threshold (n >= 891 in the plane). Version 2 (2026-12-23, zenodo.25563853) gives a new proof without certified computation. Not checked here; [17] is not public."
         },
         {
           "id": "boulden-2026-planar",
@@ -1722,12 +1722,21 @@
           "locator": "Abstract",
           "role": "partial_result",
           "finding": "Claims that there is an absolute constant C such that the uniform law on every convex body of R^d is n-CM for every n >= C d. The conjecture asks for n >= d + 1. Not checked here."
+        },
+        {
+          "id": "kulhia-2026-explicit",
+          "title": "Kulhia, Explicit Complete and Joint Mixes for Monotone, Concave and Unimodal Densities, with Convex Bodies (Zenodo preprint, unrefereed)",
+          "url": "https://doi.org/10.5281/zenodo.25421222",
+          "date": "2026-12-19",
+          "locator": "Abstract",
+          "role": "partial_result",
+          "finding": "Claims explicit mixes that show n-complete mixability of the uniform law for every n >= d + 1 on simplices, frusta, joins and related bodies, for every n >= 3 on regular polygons other than the pentagon and the heptagon, and for all large n on every convex body. Not checked here."
         }
       ],
       "review": {
         "checked_at": "2026-12-24",
         "evidence_type": "explicit_open_statement",
-        "latest_openness_evidence_date": "2026-12-17",
+        "latest_openness_evidence_date": "2026-12-19",
         "resolution_searches": [
           "\"Current open questions in complete mixability\" solved answer open problem",
           "complete mixability bounded interval absolutely continuous n-CM large n resolved",
@@ -1742,7 +1751,7 @@
           "Shmalo 2026, zenodo.24432310 (Line projections do not determine complete mixability): answers Wang's Open Problem 6 negatively, not this one.",
           "2026-12-13: no paper found that claims the general case; the reported results cover quadrilaterals (Grunspan) and centrally symmetric bodies (Boulden), unrefereed and not checked here."
         ],
-        "conclusion": "Open as of the 2026-12-24 search (web, arXiv and Zenodo): no paper claims the general case. The reported results cover convex quadrilaterals (Grunspan, 2026-12-08), centrally symmetric bodies (Boulden, 2026-12-10) and every convex body for n at least a constant times d (Shmalo, 2026-12-17); all are unrefereed preprints and not checked here. The latest openness evidence is Shmalo's bound (2026-12-17), which leaves the range from d + 1 to C d; the Class A source remains Wang (2015). No citation-graph sweep of papers citing Wang 2015 was done.",
+        "conclusion": "Open as of the 2026-12-24 search (web, arXiv and Zenodo): no paper claims the general case. The reported results cover convex quadrilaterals (Grunspan, 2026-12-08), centrally symmetric bodies (Boulden, 2026-12-10), every convex body for n at least a constant times d (Shmalo, 2026-12-17), and frusta, joins and most regular polygons (Kulhia, 2026-12-19); all are unrefereed preprints and not checked here. The latest openness evidence is that Shmalo's bound leaves the range from d + 1 to C d, and that Kulhia leaves out the regular pentagon; the Class A source remains Wang (2015). No citation-graph sweep of papers citing Wang 2015 was done.",
         "referee": {
           "verdict": "faithful",
           "date": "2026-11-26",
