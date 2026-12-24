@@ -899,6 +899,32 @@ Worked examples: [DriftAndNoise](../MathFinLibExamples/Applications/DriftAndNois
 [ModelErrorHedge](../MathFinLibExamples/Applications/ModelErrorHedge.lean) and
 [VarianceBudget](../MathFinLibExamples/Applications/VarianceBudget.lean).
 
+### The cost-of-carry remainders (2026-12-19)
+
+`mf-cost-of-carry-remainders` (`MathFinLib/Models/Forwards/ContangoBackwardation.lean`, extending
+the contango/backwardation module) states, on the deterministic closed form `fxForward S r δ T`
+= `S·e^{(r−δ)T}` of `FxForwardParity.lean`, the three statements Hull keeps beside the forward
+formula. `consumptionForwardBound` and `consumptionForwardBound_additive` are the
+consumption-asset bounds of Hull ch. 5 eqs. 5.11–5.12: in a finite-state market whose
+zero-value forward strike `F` prices a stored commodity whose holding claim — the terminal
+spot shrunk by a continuous storage proportion `u`, or less the delivery-date amount `U e^{rT}`
+of a present-value cost — is worth at most the spot, `F ≤ fxForward S₀ r (−u) T = S₀e^{(r+u)T}`
+and `F ≤ fxForward (S₀+U) r 0 T = (S₀+U)e^{rT}`; equality holds exactly when the holding
+inequality is an equality (a remark, not a theorem of the entry). `expectedSpot_eq_carryForward`,
+`expectedSpot_lt_fxForward_iff`, `fxForward_lt_expectedSpot_iff` and
+`expectedSpot_eq_fxForward_iff` are Hull eq. 5.20: an asset whose expected terminal spot is
+`S₀e^{kT}` satisfies `fxForward S₀ r (r−k) T = E[S_T]`, and the no-income forward sits below,
+above or at the expected spot exactly as `k` is above, below or at `r` (positive, negative or
+zero systematic risk). `hedgeNetReceived_eq_lockedIn_add_basis` and
+`hedgeNetPaid_eq_lockedIn_add_basis` are Hull ch. 3's hedge decomposition: a short hedger's
+net receipt and a long hedger's net payment equal the locked-in forward plus the basis
+`fxForwardBasis S r δ τ = S − F(τ)` at the remaining maturity, over the second-maturity object
+`fxForward S_t r δ (T−t)`. Corpus counts: 1546 → 1547 entries (1507 → 1508 full). Not proved:
+the derivation of the expected return `k` from a model (it enters as the hypothesis
+`E[S_T] = S₀e^{kT}`), the futures–forward convexity adjustment, and Hull eq. 5.20's exponential
+printed form itself, which is an equation image on the slide — the identity is derived from the
+hypothesis by algebra, and the slides' case table is the source-checked form.
+
 ### The noncentral chi-squared law (2026-12-24)
 
 Two `full` entries in `benchmarks/distributions.json`: `dist-noncentral-chi-squared-laplace` and
@@ -4465,11 +4491,16 @@ entry to the corpus.
   (`fxForward_basis_tendsto_zero`). Pure `Real.exp` monotonicity; no new definitions, and
   nothing probabilistic. Hull's cost of carry is read as the financing rate alone (zero
   storage cost), and ch. 18's normal/inverted terminology, stated there for futures
-  prices, is applied to this forward curve; neither identification is a proved claim. Not proved: normal backwardation (futures below the expected spot
-  under the physical measure) — a different statement about a different object; and the
-  second-maturity basis-risk decomposition of hedging, which needs a contract object the
-  library does not have. Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23 and 26
-  of the respective chapter files), Kaldor (1939), Working (1949).
+  prices, is applied to this forward curve; neither identification is a proved claim. Two companion
+  statements are not part of this entry and are proved in `mf-cost-of-carry-remainders`, from the
+  same module. Normal backwardation (the forward below the expected spot) is
+  `fxForward_lt_expectedSpot_iff`: with `E[S_T] = S₀e^{kT}` as a hypothesis, the no-income forward
+  is below `E[S_T]` iff `r < k`. The hedge closed out before
+  maturity is `hedgeNetReceived_eq_lockedIn_add_basis` and `hedgeNetPaid_eq_lockedIn_add_basis`:
+  the net amount is the locked-in forward plus the basis at the remaining maturity, an algebraic
+  identity on the same asset. Not proved: either statement for futures prices, and any law for
+  that basis (basis risk). Cited: Hull ch. 3, ch. 5 and ch. 18 (11th ed. slide decks, slides 5, 23
+  and 26 of the respective chapter files), Kaldor (1939), Working (1949).
 
 ### American put early-exercise premium, strict (2026-11-24)
 
