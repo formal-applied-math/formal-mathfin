@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.BlackScholes.Call
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma
+public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -22,7 +22,7 @@ by Mathlib's affine maps of `gaussianReal` (`gaussianReal_const_mul`,
 `gaussianReal_const_add`). Its mean `(r − σ²/2)T` and variance `σ²T` are read off the law.
 
 The mean is the drift that Itô's formula gives `log S` for GBM with drift `r`: the
-`dt`-coefficient `itoDrift_log_gbm`, `r − σ²/2` (`Probability/Brownian/Ito/ItoLemma.lean`), times
+`dt`-coefficient `r − σ²/2` of `itoDrift2D_log` (`Probability/Brownian/Ito/ItoLemma2D.lean`), times
 `T` (`bsLogReturn_mean_eq_itoDrift`). That identity compares two computations of the same
 number: the Itô drift is computed algebraically from `f = log`, and the mean from the Gaussian
 law. This file does not prove Itô's formula for `log S`.
@@ -106,11 +106,11 @@ theorem bsLogReturn_variance (h : BSCallHyp Q S_0 K r σ T Z) :
     Real.coe_toNNReal _ (mul_nonneg (sq_nonneg σ) h.T_pos.le)]
 
 /-- **The mean log-return is `T` times the Itô drift of `log S`**: for any `S ≠ 0`,
-`E_Q[log(S_T/S₀)] = itoDrift (1/S) (−1/S²) (rS) (σS) · T`, where the right side is the
-`dt`-coefficient of `log` along GBM with drift `r` and volatility `σ` (`itoDrift_log_gbm`,
+`E_Q[log(S_T/S₀)] = itoDrift2D 0 S⁻¹ (−S⁻²) (rS) (σS) · T`, where the right side is the
+`dt`-coefficient of `log` along GBM with drift `r` and volatility `σ` (`itoDrift2D_log`,
 `r − σ²/2`), integrated over `[0, T]`. -/
 theorem bsLogReturn_mean_eq_itoDrift (h : BSCallHyp Q S_0 K r σ T Z) {S : ℝ} (hS : S ≠ 0) :
-    ∫ ω, bsLogReturn r σ T (Z ω) ∂Q = itoDrift (1 / S) (-1 / S ^ 2) (r * S) (σ * S) * T := by
-  rw [bsLogReturn_mean h, itoDrift_log_gbm r σ S hS]
+    ∫ ω, bsLogReturn r σ T (Z ω) ∂Q = itoDrift2D 0 S⁻¹ (-(S ^ 2)⁻¹) (r * S) (σ * S) * T := by
+  rw [bsLogReturn_mean h, itoDrift2D_log hS (Real.hasDerivAt_log hS) (hasDerivAt_inv hS)]
 
 end MathFinLib

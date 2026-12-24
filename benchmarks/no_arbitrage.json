@@ -103,15 +103,23 @@
     {
       "id": "mf-pricing-kernel-butterfly",
       "name": "Pricing Kernel: Butterfly No-Arbitrage from FTAP",
-      "description": "In a two-state market, the FTAP-derived discounted state prices make call-price butterfly spreads cost ≥ 0 — the canonical static no-arbitrage constraint, derived not assumed.",
+      "description": "In a market with two states and one asset with excess returns z_up > 0 > z_down, let q be the weights of the martingale measure discounted by exp(−rT). For every payoff vector S of the two states and all strikes K₁ and K₃, the butterfly Σ q_i (S_i − K₁)⁺ − 2 Σ q_i (S_i − (K₁+K₃)/2)⁺ + Σ q_i (S_i − K₃)⁺ is non-negative. The state prices are built from the returns and not assumed.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.PricingKernel\n\n/-- **No-arbitrage ⟹ butterfly spreads cost ≥ 0** (Phase 53). For sign data\n    `z_up > 0 > z_down`, the discounted FTAP state prices are non-negative, so the\n    finite-state call-price functional `K ↦ Σᵢ qᵢ · max(Sᵢ − K, 0)` is convex in\n    the strike and the butterfly combination `C(K₁) − 2·C((K₁+K₃)/2) + C(K₃)` has\n    non-negative cost. The state prices come from the Phase 37 backward-FTAP EMM\n    construction, so this static no-arbitrage constraint is derived, not assumed.\n    Re-exports `MathFinLib.stateprice_call_butterfly_nonneg`. -/\ntheorem pricing_kernel_butterfly_nonneg\n    (z_up z_down rT : ℝ) (h_up : 0 < z_up) (h_down : z_down < 0)\n    (S : Fin 2 → ℝ) (K₁ K₃ : ℝ) :\n    0 ≤ (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i * max (S i - K₁) 0)\n        - 2 * (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i *\n              max (S i - (K₁ + K₃) / 2) 0)\n        + (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i * max (S i - K₃) 0) :=\n  MathFinLib.stateprice_call_butterfly_nonneg z_up z_down rT h_up h_down S K₁ K₃\n"
+        "lean": "import MathFinLib.Pricing.PricingKernel\n\n/-- **A butterfly spread costs at least zero in a market with two states.** For excess returns\n`z_up > 0 > z_down` the discounted weights of the martingale measure are non-negative, so the call\nprice `K ↦ ∑ i, q i * max (S i - K) 0` is convex in the strike. Re-exports\n`MathFinLib.stateprice_call_butterfly_nonneg`. -/\ntheorem pricing_kernel_butterfly_nonneg\n    (z_up z_down rT : ℝ) (h_up : 0 < z_up) (h_down : z_down < 0)\n    (S : Fin 2 → ℝ) (K₁ K₃ : ℝ) :\n    0 ≤ (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i * max (S i - K₁) 0)\n        - 2 * (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i *\n              max (S i - (K₁ + K₃) / 2) 0)\n        + (∑ i, MathFinLib.statePricesTwoState z_up z_down rT i * max (S i - K₃) 0) :=\n  MathFinLib.stateprice_call_butterfly_nonneg z_up z_down rT h_up h_down S K₁ K₃\n"
       },
       "metadata": {
         "chapter": 14,
-        "reference": "Pricing kernel / state prices from FTAP (Phase 53; Nagy 2026 §7 backward FTAP)",
+        "reference": "S. E. Shreve, Stochastic Calculus for Finance I: The Binomial Asset Pricing Model, §1.1 (risk-neutral probabilities of the one-period model); H. Föllmer and A. Schied, Stochastic Finance, §1.2; T. Nagy, From Itô to Black–Scholes: A Machine-Verified Derivation in Lean 4, SSRN 6336503 (2026), §7",
         "citations": [
+          {
+            "key": "ShreveSCFI",
+            "locator": "§1.1"
+          },
+          {
+            "key": "FollmerSchied",
+            "locator": "§1.2"
+          },
           {
             "key": "Nagy2026",
             "locator": "§7"
@@ -119,7 +127,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation re-exported from MathFinLib/Pricing/PricingKernel.lean: discounted FTAP state prices are non-negative (stateprices_nonneg, from z_up>0>z_down), feeding ConvexPricingFunctional.callPrice_finiteState_butterfly_nonneg. No axioms beyond Mathlib defaults."
+        "formalization_scope": "Full proof, re-exported from MathFinLib/Pricing/PricingKernel.lean: the discounted weights of the martingale measure are non-negative (statePricesTwoState_nonneg, from z_up > 0 > z_down), and a finite sum of calls with non-negative weights is convex in the strike (callPrice_finiteState_butterfly_nonneg in Pricing/ConvexPricingFunctional.lean). The strikes are not ordered and the vector S is arbitrary; no relation between S and the excess returns is assumed. SCOPE: two states, one period, and only the butterfly with the middle strike (K₁+K₃)/2."
       }
     },
     {
@@ -443,11 +451,11 @@
     },
     {
       "id": "mf-ftap-two-state-iff",
-      "name": "Two-State FTAP Biconditional",
+      "name": "The Market with Two States: a Martingale Measure Exists Exactly When the Returns Have Opposite Signs",
       "domain": "mathematical_finance",
-      "description": "In a one-period, one-asset market with two states and excess returns z_up, z_down, an equivalent martingale measure (q_up, q_down > 0, q_up + q_down = 1, q_up·z_up + q_down·z_down = 0) exists iff there is no arbitrage (no position θ with θ·z_up, θ·z_down ≥ 0 and one of them > 0). Proved as the N = 2, M = 1 case of the multi-state FTAP: the two-state EMM and arbitrage notions are shown equivalent to the multi-state ones for the matrix (z_up, z_down).",
+      "description": "One asset is traded over one period with two states, and its excess returns in them are a and b. An equivalent martingale measure (p, q > 0, p + q = 1, p a + q b = 0) exists if and only if a = b = 0 or a b < 0, and the same condition is equivalent to the absence of arbitrage (no position θ with θ a, θ b ≥ 0 and one of them > 0). If a ≠ b, weights with p + q = 1 and p a + q b = 0 are unique: p = b/(b − a) and q = a/(a − b).",
       "code": {
-        "lean": "import MathFinLib.Pricing.FTAP.FTAPMultiState\n\n/-- **Two-state FTAP biconditional.** In a one-period, one-asset, two-state market with\n    excess returns `z_up`, `z_down`, an equivalent martingale measure exists iff there is no\n    arbitrage. The `N = 2`, `M = 1` case of the multi-state FTAP. Re-exports\n    `MathFinLib.hasEMMTwoState_iff_not_hasArbitrage`. -/\ntheorem ftap_two_state_iff (z_up z_down : ℝ) :\n    MathFinLib.HasEMMTwoState z_up z_down ↔ ¬ MathFinLib.HasArbitrageTwoState z_up z_down :=\n  MathFinLib.hasEMMTwoState_iff_not_hasArbitrage z_up z_down\n"
+        "lean": "import MathFinLib.Pricing.FTAP.FTAPTwoState\n\nopen MathFinLib\n\n/-- **The market with two states.** For excess returns `a` and `b`, a martingale measure exists\nexactly when both are zero or they have opposite signs. The same condition is equivalent to the\nabsence of arbitrage, and when `a ≠ b` the weights that centre the return are unique. -/\ntheorem ftap_two_state_iff (a b : ℝ) :\n    (HasEMMMultiState (fun _ : Fin 1 ↦ ![a, b]) ↔ (a = 0 ∧ b = 0) ∨ a * b < 0) ∧\n      (¬ HasArbitrageMultiState (fun _ : Fin 1 ↦ ![a, b]) ↔ (a = 0 ∧ b = 0) ∨ a * b < 0) ∧\n      (a ≠ b → ∀ p q : ℝ, p + q = 1 → p * a + q * b = 0 →\n        p = b / (b - a) ∧ q = a / (a - b)) :=\n  ⟨hasEMMMultiState_two_iff, not_hasArbitrageMultiState_two_iff, fun h p q hsum h0 ↦\n    ⟨eq_centringWeight h hsum h0,\n      eq_centringWeight h.symm ((add_comm q p).trans hsum) ((add_comm _ _).trans h0)⟩⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -464,7 +472,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.hasEMMTwoState_iff_not_hasArbitrage (MathFinLib/Pricing/FTAP/FTAPMultiState.lean). SCOPE: one period, one asset, two states; the EMM and arbitrage notions are those of MathFinLib/Pricing/FTAP/FTAPTwoState.lean, proved equal to the multi-state ones at N = 2, M = 1 (hasEMMTwoState_iff_multi, hasArbitrageTwoState_iff_multi); the biconditional is then hasEMM_multi_iff_not_hasArbitrage (separation of the payoff span from the simplex). No hypotheses beyond the two real excess returns."
+        "formalization_scope": "Full formal proof of the statement as written, from MathFinLib/Pricing/FTAP/FTAPTwoState.lean: hasEMMMultiState_two_iff, not_hasArbitrageMultiState_two_iff and eq_centringWeight. The market is the case of one asset and two states of the market with finitely many states (HasEMMMultiState and HasArbitrageMultiState at the matrix ![a, b]). When the returns have opposite signs the weights are given explicitly; that no arbitrage gives a martingale measure is the general theorem hasEMM_multi_iff_not_hasArbitrage. SCOPE: one period, one asset, two states, excess returns."
       }
     },
     {

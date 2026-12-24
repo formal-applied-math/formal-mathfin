@@ -437,7 +437,8 @@ theorem thinned_streams_of_arrival_times [IsProbabilityMeasure μ] {r : ℝ≥0}
         = poissonMeasure ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * (r * t)) ∧
       IndepFun (fun ω ↦ marksIn Y A (N t ω) ω) (fun ω ↦ marksIn Y Aᶜ (N t ω) ω) μ :=
   thinned_streams_of_iid_marks hA
-    ⟨hN.aemeasurable_count hξm t, PoissonCounting.map_count_eq_poissonMeasure hr hξm hξlaw hξind hN t⟩
+    ⟨hN.aemeasurable_count hξm t,
+      PoissonCounting.map_count_eq_poissonMeasure hr hξm hξlaw hξind hN t⟩
     hY hind hid (hN.indepFun t hξY)
 
 end IidMarks

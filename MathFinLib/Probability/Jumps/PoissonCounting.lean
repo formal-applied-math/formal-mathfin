@@ -326,7 +326,8 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
       (measure_ne_top μ _), measure_congr (hge k), measure_congr (hge (k + 1))]
   -- assemble per singleton
   refine Measure.ext_of_singleton fun k ↦ ?_
-  rw [Measure.map_apply_of_aemeasurable (hcount.aemeasurable_count hmeas t) (measurableSet_singleton k),
+  rw [Measure.map_apply_of_aemeasurable (hcount.aemeasurable_count hmeas t)
+      (measurableSet_singleton k),
     poissonMeasure_singleton, hdiff k]
   have hco : ((rate * t : ℝ≥0) : ℝ) = (rate : ℝ) * t := rfl
   rcases Nat.eq_zero_or_pos k with rfl | hkpos

@@ -10,32 +10,30 @@ public import MathFinLib.Pricing.FTAP.FTAPTwoState
 public import MathFinLib.Pricing.ConvexPricingFunctional
 
 /-!
-# Pricing kernel of the two-state market
+# The pricing kernel of a market with two states
 
-`Pricing/StatePrices.lean` defines the linear pricing functional `V_0(X) = Σ q_i · X_i` of
-Arrow–Debreu state prices `q_i`. `Pricing/FTAP/FTAPTwoState.lean` shows that a two-state market with
-discounted excess returns `z_up > 0 > z_down` has the pricing weights
-`emmWeightUp = −z_down/(z_up − z_down)` and `emmWeightDown = z_up/(z_up − z_down)`
-(`emm_of_signs`).
+In a market with two states and one asset with excess returns `z_up > 0 > z_down`, the martingale
+measure has the weights `centringWeight z_up z_down` and `centringWeight z_down z_up`
+(`Pricing/FTAP/FTAPTwoState.lean`). Discounted by `e^{−rT}` they are state prices, and with state
+prices the value of a claim is the linear functional `statePricePricing` of
+`Pricing/StatePrices.lean`.
 
-Here the state prices are those weights times the discount factor, `statePricesTwoState`, and
-`pricingKernelTwoState` is `statePricePricing` at them, so its linearity, bond price and
-monotonicity come from `StatePrices`. That the state prices are nonnegative and sum to the bond
-price follows from the signs, that is, from the absence of arbitrage.
+`statePricesTwoState` is defined by the martingale weights, and `pricingKernelTwoState` is the case
+of two states of `statePricePricing`. So the state prices are positive and sum to the bond price
+because the weights are positive and sum to one, and linearity and monotonicity are those of the
+general functional.
 
 ## Main definitions
 
-* `statePricesTwoState`: the two-state state-price vector, `exp (-rT)` times the canonical EMM
-  weights built from `z_up` and `z_down`.
+* `statePricesTwoState`: the state prices, `exp (-rT)` times the weights of the martingale
+  measure.
 * `pricingKernelTwoState`: the two-state instance of `statePricePricing` with those state
   prices, applied to the payoff `(X_up, X_down)`.
 
 ## Main results
 
-* `statePricesTwoState_nonneg`: under the FTAP sign data `z_up > 0 > z_down`, the state prices
-  are non-negative.
-* `statePricesTwoState_sum_eq_bond`: under the same data, the state prices sum to `e^{−rT}`
-  (the zero-coupon bond price) — Π(`1` payoff) consistency.
+* `statePricesTwoState_nonneg`: for `z_up > 0 > z_down` the state prices are non-negative.
+* `statePricesTwoState_sum_eq_bond`: they sum to `e^{−rT}`, the price of the zero-coupon bond.
 * `pricingKernelTwoState_linear`, `pricingKernelTwoState_bond`, `pricingKernelTwoState_nonneg`:
   linearity of the pricing functional, the unit payoff priced at `e^{−rT}`, and non-negative
   payoffs priced non-negatively (the last two under the sign data), consumed from `StatePrices`.
@@ -57,31 +55,18 @@ two-state market, MSC 91G20, MSC 91G15, JEL G12
 
 namespace MathFinLib
 
-/-- **Two-state state-price vector**: the EMM weights of the
-two-state market (`emm_of_signs`) times the discount factor:
-
-  `q_state_up = e^{−rT} · emmWeightUp`,
-  `q_state_down = e^{−rT} · emmWeightDown`. -/
+/-- **The state prices of a market with two states**: the weights of the martingale measure,
+discounted by `e^{−rT}`. -/
 noncomputable def statePricesTwoState (z_up z_down rT : ℝ) : Fin 2 → ℝ :=
-  ![Real.exp (-rT) * emmWeightUp z_up z_down,
-    Real.exp (-rT) * emmWeightDown z_up z_down]
+  ![Real.exp (-rT) * centringWeight z_up z_down, Real.exp (-rT) * centringWeight z_down z_up]
 
-/-- **State prices are non-negative** when the FTAP sign condition
-holds (`z_up > 0, z_down < 0`): positivity of the EMM weights
-times positivity of the discount factor `e^{−rT}`. -/
+/-- **The state prices are non-negative** when `z_up > 0 > z_down`. -/
 theorem statePricesTwoState_nonneg (z_up z_down rT : ℝ)
     (h_up : 0 < z_up) (h_down : z_down < 0) :
-    ∀ i, 0 ≤ statePricesTwoState z_up z_down rT i := by
-  intro i
-  have h_diff_pos : 0 < z_up - z_down := by linarith
-  have h_exp_pos : 0 < Real.exp (-rT) := Real.exp_pos _
-  have hup : 0 ≤ Real.exp (-rT) * emmWeightUp z_up z_down :=
-    mul_nonneg h_exp_pos.le (div_pos (neg_pos.mpr h_down) h_diff_pos).le
-  have hdown : 0 ≤ Real.exp (-rT) * emmWeightDown z_up z_down :=
-    mul_nonneg h_exp_pos.le (div_pos h_up h_diff_pos).le
-  fin_cases i
-  · exact hup
-  · exact hdown
+    ∀ i, 0 ≤ statePricesTwoState z_up z_down rT i :=
+  Fin.forall_fin_two.2
+    ⟨(mul_pos (Real.exp_pos _) (centringWeight_pos (mul_neg_of_pos_of_neg h_up h_down))).le,
+      (mul_pos (Real.exp_pos _) (centringWeight_pos (mul_neg_of_neg_of_pos h_down h_up))).le⟩
 
 /-- **State prices sum to the bond price** `e^{−rT}` (the zero-coupon
 bond pays `1` in both states; its no-arb price equals `Σ q_state_i · 1
@@ -90,14 +75,9 @@ theorem statePricesTwoState_sum_eq_bond (z_up z_down rT : ℝ)
     (h_up : 0 < z_up) (h_down : z_down < 0) :
     statePricesTwoState z_up z_down rT 0 +
       statePricesTwoState z_up z_down rT 1 = Real.exp (-rT) := by
-  have h_diff_ne : z_up - z_down ≠ 0 := by
-    have h : 0 < z_up - z_down := by linarith
-    exact h.ne'
-  change Real.exp (-rT) * emmWeightUp z_up z_down +
-      Real.exp (-rT) * emmWeightDown z_up z_down = Real.exp (-rT)
-  unfold emmWeightUp emmWeightDown
-  field_simp
-  ring
+  change Real.exp (-rT) * centringWeight z_up z_down +
+      Real.exp (-rT) * centringWeight z_down z_up = Real.exp (-rT)
+  rw [← mul_add, centringWeight_add_swap (h_down.trans h_up).ne', mul_one]
 
 /-- **Pricing kernel for a two-state market** (FTAP-derived): the
 two-state instance of the `StatePrices` linear pricing functional,
@@ -105,7 +85,7 @@ two-state instance of the `StatePrices` linear pricing functional,
   `V_0(X) = statePricePricing univ q_state ![X_up, X_down]
           = q_state_up · X_up + q_state_down · X_down`,
 
-with `q_state` the discounted EMM weights. -/
+with `q_state` the discounted weights of the martingale measure. -/
 noncomputable def pricingKernelTwoState
     (z_up z_down rT : ℝ) (X_up X_down : ℝ) : ℝ :=
   statePricePricing Finset.univ (statePricesTwoState z_up z_down rT)

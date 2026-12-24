@@ -478,7 +478,7 @@
       "id": "mf-binomial-law-of-one-price",
       "name": "Law of One Price in the One-Period Binomial Model",
       "domain": "mathematical_finance",
-      "description": "In the one-period binomial model with S₀ > 0 and 0 < d < e^r < u, the portfolio replicating a claim (V_u, V_d) is unique, and every portfolio (Δ, B) paying V_u in the up state and V_d in the down state costs ΔS₀ + B = e^{−r}(qV_u + (1−q)V_d), q = (e^r − d)/(u − d). This price equals the two-state pricing-kernel value whose state prices e^{−r}·(−z_d, z_u)/(z_u − z_d) are the discounted backward-FTAP martingale weights of the excess returns z_u = u − e^r, z_d = d − e^r. One period, two states.",
+      "description": "In the one-period binomial model with S₀ > 0 and 0 < d < e^r < u, the portfolio replicating a claim (V_u, V_d) is unique, and every portfolio (Δ, B) paying V_u in the up state and V_d in the down state costs ΔS₀ + B = e^{−r}(qV_u + (1−q)V_d), q = (e^r − d)/(u − d). This price equals the two-state pricing-kernel value whose state prices e^{−r}·(−z_d, z_u)/(z_u − z_d) are the discounted martingale weights of the excess returns z_u = u − e^r, z_d = d − e^r. One period, two states.",
       "code": {
         "lean": "import MathFinLib.Models.Binomial.BinomialFromFTAP\n\nopen MathFinLib\n\n/-- **Law of one price, one-period binomial.** Re-export of\n`MathFinLib.binomial_replicatingPortfolio_unique`, `binomial_replication_cost_eq_price` and\n`binomial_replication_cost_eq_pricingKernel`. -/\ntheorem binomial_law_of_one_price {S₀ u d r V_u V_d : ℝ} (hS₀ : 0 < S₀)\n    (h : BinomialNoArb u d r) :\n    (∃! p : ℝ × ℝ, p.1 * (S₀ * u) + p.2 * Real.exp r = V_u ∧\n        p.1 * (S₀ * d) + p.2 * Real.exp r = V_d) ∧\n    ∀ Δ B : ℝ, Δ * (S₀ * u) + B * Real.exp r = V_u → Δ * (S₀ * d) + B * Real.exp r = V_d →\n      Δ * S₀ + B = binomialOptionPriceOnePeriod u d r V_u V_d ∧\n        Δ * S₀ + B = pricingKernelTwoState (u - Real.exp r) (d - Real.exp r) r V_u V_d :=\n  ⟨binomial_replicatingPortfolio_unique hS₀ h, fun _ _ h_up h_down ↦\n    ⟨binomial_replication_cost_eq_price hS₀ h h_up h_down,\n      binomial_replication_cost_eq_pricingKernel hS₀ h h_up h_down⟩⟩\n"
       },
@@ -496,7 +496,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.binomial_replicatingPortfolio_unique and binomial_replication_cost_eq_price (MathFinLib/Models/Binomial/ReplicatingUniqueness.lean) and binomial_replication_cost_eq_pricingKernel (MathFinLib/Models/Binomial/BinomialFromFTAP.lean). Uniqueness is the nonzero determinant S₀(u − d)e^r; the kernel identity rests on binomial_q_eq_emm and binomial_emmWeightDown_eq (the FTAPTwoState weights are q and 1 − q) and pricingKernelTwoState (Pricing/PricingKernel). SCOPE: one period, two states; the multi-period tree is not covered here."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.binomial_replicatingPortfolio_unique and binomial_replication_cost_eq_price (MathFinLib/Models/Binomial/ReplicatingUniqueness.lean) and binomial_replication_cost_eq_pricingKernel (MathFinLib/Models/Binomial/BinomialFromFTAP.lean). Uniqueness is the nonzero determinant S₀(u − d)e^r; the kernel identity rests on centringWeight_binomial_up and centringWeight_binomial_down (the weights of Pricing/FTAP/FTAPTwoState.lean are q and 1 − q) and pricingKernelTwoState (Pricing/PricingKernel). SCOPE: one period, two states; the multi-period tree is not covered here."
       }
     },
     {
