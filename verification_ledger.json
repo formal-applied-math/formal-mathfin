@@ -10401,9 +10401,9 @@
     "sc-local-ito-integral-operator": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
-      "elapsed_s": 2.0,
-      "input_hash": "8ec87fef4ba52c193d214c95c85123237ab8793dfd020987499fadd001f6784f",
-      "verified_at_commit": "97efd05"
+      "elapsed_s": 2.9,
+      "input_hash": "6e3d93d4c98366985d19650b11743668e26586811fa6d2bb17153320b9d069a8",
+      "verified_at_commit": "924a9ab97"
     },
     "sc-local-martingale-iff-zero-drift": {
       "benchmark_file": "stochastic_calculus.json",
