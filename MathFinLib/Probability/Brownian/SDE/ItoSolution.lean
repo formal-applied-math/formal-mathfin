@@ -97,8 +97,8 @@ theorem isSDESolution_iff_hasItoDifferential (hBc : ∀ j ω, Continuous fun t �
     (ae_all_iff.2 h1).mono fun ω h t ht i ↦ h i t ht⟩
 
 /-- **A solution on the filtration with the null sets added is a solution on the filtration
-itself**, if it is adapted there. Existence theorems ask for the null sets, to have a version that is
-continuous on every path. A solution that is given by a formula does not need them. -/
+itself**, if it is adapted there. Existence theorems ask for the null sets, to have a version that
+is continuous on every path. A solution that is given by a formula does not need them. -/
 theorem IsSDESolution.of_nullAugmentation (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : PathIntegrableCoeff b σ T) (hX : StronglyAdapted ℱ X)
     (h : IsSDESolution hB.nullAugmentation b σ T y X) : IsSDESolution hB b σ T y X where

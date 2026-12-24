@@ -307,8 +307,11 @@ theorem HolderCoeff.lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous f
     ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hx2, by finiteness⟩) ENNReal.ofReal_ne_top)
     (lintegral_runningSup_sq_le_of_affine (T := T) (K := K + 2 * A + 1) (g := 1) hB hBc
       (IsSDESolution.adapted hX) (IsSDESolution.continuous hX) (IsSDESolution.diffusion hX)
-      (IsSDESolution.equation hX) (fun ω s hs ↦ enorm_le_of_norm_le ?_)
-      fun ω s hs ↦ enorm_le_of_norm_le ?_)
+      (IsSDESolution.equation hX)
+      (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
+        (mul_enorm_add_le_mul_runningSup_add _ (fun r (_ : Unit) ↦ X r ω) s _))
+      (ae_of_all _ fun ω s hs ↦ (enorm_le_of_norm_le ?_).trans
+        (mul_enorm_add_le_mul_runningSup_add _ (fun r (_ : Unit) ↦ X r ω) s _)))
   · rw [pi_norm_const (X s ω), Real.norm_eq_abs]
     have h2 := (hc.lipschitz_drift s hs).dist_le_mul (X s ω) 0
     rw [Real.dist_eq, Real.dist_eq, sub_zero] at h2
@@ -407,7 +410,8 @@ theorem IsPicardStep.lintegral_runningSup_sub_sq_le_of_holder
     (β := fun s ω _ ↦ b s (X s ω ()) - b s (Y s ω ()))
     (γ := fun s ω _ j ↦ σ s (X s ω ()) j - σ' s (Y s ω ()) j)
     (G := fun s ω ↦ ENNReal.ofReal √(g s ω)) (aemeasurable_const (b := ‖(0 : Unit → ℝ)‖ₑ)) hγ heq
-    (fun ω ↦ ((hgc ω).sqrt.measurable).ennreal_ofReal) (fun ω s hs ↦ ?_) (fun ω s hs ↦ ?_) hstop ht
+    (fun ω ↦ ((hgc ω).sqrt.measurable).ennreal_ofReal) (ae_of_all _ fun ω s hs ↦ ?_)
+    (ae_of_all _ fun ω s hs ↦ ?_) hstop ht
   · have hg2 (s : ℝ≥0) (ω : Ω) : ENNReal.ofReal √(g s ω) ^ 2
         = (K : ℝ≥0∞) ^ 2 * ‖X s ω - Y s ω‖ₑ ^ 2 + A * ‖X s ω - Y s ω‖ₑ + c :=
       ofReal_sqrt_sq K A c (X s ω - Y s ω)

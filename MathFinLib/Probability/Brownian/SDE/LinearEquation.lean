@@ -112,8 +112,7 @@ theorem mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg m
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_) fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
   · simp only [zero_mul, Finset.sum_const_zero]
     ring
-  · simp only
-    ring
+  · ring
 
 /-- **The linear equation has one solution.** If `dX = a X dt + ∑ⱼ σⱼ X dBʲ` and
 `dL = (a - ½ ∑ⱼ σⱼ²) dt + ∑ⱼ σⱼ dBʲ`, then `X_t = X_0 e^{L_t - L_0}` for all `t ≤ T`, almost
@@ -125,8 +124,8 @@ theorem ae_forall_eq_mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
   -- `X e^{-L}` has neither drift nor noise
   have h1 := (hX.nullAugmentation hBc).mul hBc le_sup_right
     (((const hB.nullAugmentation hBc T 0).sub (hL.nullAugmentation hBc) hBc).exp hBc le_sup_right)
-  have h2 : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ X t ω * Real.exp (0 - L t ω)) (fun _ _ ↦ 0)
-      fun _ _ _ ↦ 0 := by
+  have h2 : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ X t ω * Real.exp (0 - L t ω))
+      (fun _ _ ↦ 0) fun _ _ _ ↦ 0 := by
     refine h1.congr (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
       fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
     · have h3 : ∑ j, σ j s ω * X s ω * ((0 - σ j s ω) * Real.exp (0 - L s ω))
@@ -137,8 +136,7 @@ theorem ae_forall_eq_mul_exp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
         Finset.sum_congr rfl fun j _ ↦ by ring
       simp only [h3, h4]
       ring
-    · simp only
-      ring
+    · ring
   filter_upwards [ae_forall_eq_zero hBc h2] with ω h t ht
   calc X t ω = X t ω * Real.exp (0 - L t ω) * Real.exp (L t ω) := by
         rw [mul_assoc, ← Real.exp_add, sub_add_cancel, Real.exp_zero, mul_one]
@@ -175,7 +173,8 @@ theorem isScalarSDESolution_geometric (hB : IsBrownianFamily B ℱ μ)
   have hle (t : ℝ≥0) : ℱ t ≤ nullAugmentation ℱ μ t := le_sup_left
   refine IsSDESolution.of_nullAugmentation hBc (hc T) (fun t ↦ Measurable.stronglyMeasurable <|
     @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ hX t)
-    ((isScalarSDESolution_iff_hasItoDifferential hBc (hc T)).2 ⟨fun t ↦
+    ((isScalarSDESolution_iff_hasItoDifferential (b := fun _ x ↦ m * x)
+      (σ := fun _ x j ↦ v j * x) hBc (hc T)).2 ⟨fun t ↦
       ((hX t).mono (hle t) le_rfl).stronglyMeasurable, fun ω ↦ ?_, ?_,
       (HasItoDifferential.brownian hB.nullAugmentation hBc T (m - 1 / 2 * ∑ j, v j ^ 2) v).mul_exp
         (a := fun _ _ ↦ m) hBc le_sup_right (hξ.mono (hle 0) le_rfl)⟩)

@@ -12,9 +12,8 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModificati
 # Reflected processes: the Skorokhod map on adapted processes
 
 The Skorokhod map `Γ y = y + sup_{s ≤ t} (−y s)⁺` of `Skorokhod` acts on paths indexed by a compact
-real interval. A reflected stochastic process lives on `ℝ≥0 × Ω` and has to be adapted and, in the
-filtered Itô layer, predictable with no completeness assumption on the filtration. This file moves
-the map to that setting in three steps.
+real interval. A reflected stochastic process lives on `ℝ≥0 × Ω` and has to be adapted. This file
+moves the map to that setting in two steps.
 
 * `runMax y t` is the same running maximum, taken over the countable grid `{j / (n + 1)}` only, so
   that it is a countable supremum and hence `ℱ t`-measurable when `y` is adapted. On a path that is
@@ -22,8 +21,6 @@ the map to that setting in three steps.
   approximating each time by grid points from below.
 * `reflectedProc Y t ω = Y t ω + runMax (Y · ω) t` is adapted when `Y` is, and has continuous paths
   where `Y` does.
-* `exists_predictable_reflection` makes it predictable everywhere, for an adapted `Y` with
-  almost surely continuous paths, by the left-grid modification of `PredictableModification`.
 
 ## Main definitions
 
@@ -35,13 +32,15 @@ the map to that setting in three steps.
 ## Main results
 
 * `MathFinLib.ReflectedProcess.runMax_eq_regulator`: on a path continuous on `[0, T]`, `runMax`
-  is the
-  regulator of the Skorokhod problem.
-* `MathFinLib.ReflectedProcess.stronglyAdapted_reflectedProc`: adaptedness of `reflectedProc Y`.
+  is the regulator of the Skorokhod problem.
+* `MathFinLib.ReflectedProcess.stronglyAdapted_runMax`,
+  `MathFinLib.ReflectedProcess.stronglyAdapted_reflectedProc`: adaptedness of `runMax` and of
+  `reflectedProc Y`.
 * `MathFinLib.ReflectedProcess.reflectedProc_error`: the Skorokhod map is `2`-Lipschitz in the
   running supremum norm, at the level of `reflectedProc`.
-* `MathFinLib.ReflectedProcess.exists_predictable_reflection`: a predictable version, with no
-  completeness assumption.
+* `MathFinLib.ReflectedProcess.isRegulatorOn_runMax`,
+  `MathFinLib.ReflectedProcess.IsRegulatorOn.eq_runMax`: `runMax` solves the Skorokhod problem on
+  `[0, T]`, and nothing else does.
 
 ## References
 
@@ -52,8 +51,7 @@ the map to that setting in three steps.
 
 ## Tags
 
-Skorokhod map, reflected process, running maximum, adapted process, predictable process,
-MSC 60J65, MSC 60H10
+Skorokhod map, reflected process, running maximum, adapted process, MSC 60J65, MSC 60H10
 -/
 
 @[expose] public section
@@ -139,20 +137,22 @@ def reflectedProc {Ω : Type*} (Y : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : 
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
 
-/-- **The reflected process of an adapted process is adapted.** `runMax` is a countable
-supremum of `ℱ t`-measurable terms. -/
-theorem stronglyAdapted_reflectedProc {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
-    StronglyAdapted ℱ (reflectedProc Y) := by
+/-- The running maximum of an adapted process is adapted: it is a countable supremum of
+`ℱ t`-measurable terms. -/
+theorem stronglyAdapted_runMax {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
+    StronglyAdapted ℱ fun t ω ↦ runMax (fun s ↦ Y s ω) t := by
   intro t
-  letI : MeasurableSpace Ω := ℱ t
-  refine Measurable.stronglyMeasurable ?_
-  refine (hY t).measurable.add ?_
-  refine Measurable.iSup fun p ↦ ?_
+  let : MeasurableSpace Ω := ℱ t
+  refine Measurable.stronglyMeasurable (Measurable.iSup fun p ↦ ?_)
   by_cases h : gridTime p ≤ t
   · simp only [h, if_true]
     exact ((hY (gridTime p)).measurable.mono (ℱ.mono h) le_rfl).neg.max measurable_const
   · simp only [h, if_false]
     exact measurable_const
+
+/-- **The reflected process of an adapted process is adapted.** -/
+theorem stronglyAdapted_reflectedProc {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) :
+    StronglyAdapted ℱ (reflectedProc Y) := fun t ↦ (hY t).add (stronglyAdapted_runMax hY t)
 
 /-- The reflected process has continuous paths wherever the input does. -/
 theorem continuousOn_reflectedProc {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) :
@@ -168,6 +168,17 @@ theorem continuousOn_reflectedProc {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Con
     Set.projIcc_of_mem _ ⟨t.coe_nonneg, by exact_mod_cast htT⟩
   show y t + runMax y t = reflection P (Set.projIcc (0 : ℝ) (T : ℝ) T.coe_nonneg (t : ℝ))
   rw [hproj, reflection_pathOf_apply hy htT]
+
+/-- The reflection of a continuous path is continuous. -/
+theorem continuous_reflectedProc {y : ℝ≥0 → ℝ} (hy : Continuous y) :
+    Continuous fun t ↦ y t + runMax y t :=
+  continuous_iff_continuousAt.2 fun t ↦
+    (continuousOn_reflectedProc (T := t + 1) hy.continuousOn).continuousAt
+      (mem_of_superset (Iic_mem_nhds (lt_add_one t)) fun _ hs ↦ ⟨zero_le, hs⟩)
+
+/-- The running maximum of a continuous path is continuous. -/
+theorem continuous_runMax {y : ℝ≥0 → ℝ} (hy : Continuous y) : Continuous (runMax y) :=
+  ((continuous_reflectedProc hy).sub hy).congr fun _ ↦ add_sub_cancel_left _ _
 
 /-- **The Skorokhod map is `2`-Lipschitz in the running supremum norm.** If two paths continuous on
 `[0, T]` stay within `δ` of each other up to `t`, their reflections at `t` are within `2δ`. -/
@@ -206,62 +217,6 @@ theorem reflectedProc_enorm_le {y y' : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Cont
         ≤ ENNReal.ofReal (2 * S.toReal) := ENNReal.ofReal_le_ofReal h3
       _ = 2 * S := by rw [ENNReal.ofReal_mul zero_le_two, ENNReal.ofReal_toReal h,
           ENNReal.ofReal_ofNat]
-
-/-- The running supremum `sup_{s ≤ t} ‖y s‖` over the countable grid, in `ℝ≥0∞`. -/
-def gridSup (y : ℝ≥0 → ℝ) (t : ℝ≥0) : ℝ≥0∞ :=
-  ⨆ p : ℕ × ℕ, if gridTime p ≤ t then ‖y (gridTime p)‖ₑ else 0
-
-theorem gridSup_le_iSup (y : ℝ≥0 → ℝ) (t : ℝ≥0) : gridSup y t ≤ ⨆ s ≤ t, ‖y s‖ₑ :=
-  iSup_le fun p ↦ by
-    split_ifs with h
-    · exact le_iSup₂ (f := fun s (_ : s ≤ t) ↦ ‖y s‖ₑ) _ h
-    · exact zero_le
-
-/-- The grid supremum of an adapted process is measurable. -/
-theorem measurable_gridSup {Ω : Type*} {mΩ : MeasurableSpace Ω} {Y : ℝ≥0 → Ω → ℝ}
-    (hY : ∀ s, Measurable (Y s)) (t : ℝ≥0) : Measurable fun ω ↦ gridSup (fun s ↦ Y s ω) t :=
-  Measurable.iSup fun p ↦ by
-    split_ifs
-    · exact (hY _).enorm
-    · exact measurable_const
-
-/-- On a path continuous on `[0, T]`, every value up to `t ≤ T` is below the grid supremum. -/
-theorem enorm_le_gridSup {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T)) {s t : ℝ≥0}
-    (hst : s ≤ t) (htT : t ≤ T) : ‖y s‖ₑ ≤ gridSup y t := by
-  have hsT : s ≤ T := hst.trans htT
-  have hlim : Tendsto (fun n : ℕ ↦ ‖y (gridPoint n s)‖ₑ) atTop (𝓝 ‖y s‖ₑ) := by
-    have hmem : ∀ n, gridPoint n s ∈ Icc (0 : ℝ≥0) T := fun n ↦
-      ⟨zero_le, (gridPoint_le n s).trans hsT⟩
-    exact ((hy s ⟨zero_le, hsT⟩).tendsto.comp
-      (tendsto_nhdsWithin_iff.mpr ⟨tendsto_gridPoint s, Eventually.of_forall hmem⟩)).enorm
-  refine le_of_tendsto' hlim fun n ↦ ?_
-  set m := ⌈s * ((n : ℝ≥0) + 1)⌉₊ - 1 with hm
-  have hgt : gridTime (n, m) = gridPoint n s := rfl
-  have hle : gridTime (n, m) ≤ t := hgt ▸ (gridPoint_le n s).trans hst
-  have : (if gridTime (n, m) ≤ t then ‖y (gridTime (n, m))‖ₑ else 0) ≤ gridSup y t :=
-    le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖y (gridTime p)‖ₑ else 0) (n, m)
-  rw [if_pos hle, hgt] at this
-  exact this
-
-/-- On a path continuous on `[0, T]`, the grid supremum is the supremum over all times. -/
-theorem iSup_enorm_eq_gridSup {y : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : ContinuousOn y (Icc 0 T))
-    {u : ℝ≥0} (hu : u ≤ T) : ⨆ s ≤ u, ‖y s‖ₑ = gridSup y u :=
-  le_antisymm (iSup₂_le fun s hs ↦ enorm_le_gridSup hy hs hu) (gridSup_le_iSup y u)
-
-theorem gridSup_add_le (f g : ℝ≥0 → ℝ) (t : ℝ≥0) :
-    gridSup (fun s ↦ f s + g s) t ≤ gridSup f t + gridSup g t :=
-  iSup_le fun p ↦ by
-    split_ifs with h
-    · have hf : (if gridTime p ≤ t then ‖f (gridTime p)‖ₑ else 0) ≤ gridSup f t :=
-        le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖f (gridTime p)‖ₑ else 0) p
-      have hg : (if gridTime p ≤ t then ‖g (gridTime p)‖ₑ else 0) ≤ gridSup g t :=
-        le_iSup (fun p : ℕ × ℕ ↦ if gridTime p ≤ t then ‖g (gridTime p)‖ₑ else 0) p
-      rw [if_pos h] at hf hg
-      exact (enorm_add_le _ _).trans (add_le_add hf hg)
-    · exact zero_le
-
-theorem gridSup_const_le (c : ℝ) (t : ℝ≥0) : gridSup (fun _ ↦ c) t ≤ ‖c‖ₑ :=
-  iSup_le fun p ↦ by split_ifs <;> simp
 
 /-- **The Skorokhod problem at the zero floor on `[0, T]`**, for paths indexed by `ℝ≥0`: `k` is a
 regulator of `y` if it starts at `0`, is continuous and nondecreasing, keeps `y + k` nonnegative,
@@ -351,15 +306,5 @@ theorem IsRegulatorOn.eq_runMax {y k : ℝ≥0 → ℝ} {T : ℝ≥0} (hy : Cont
   rw [pathOf_apply hk.continuousOn ht] at h
   rw [h, runMax_eq_regulator hy ht]
   rfl
-
-/-- **A predictable reflected process.** For an adapted process with almost surely continuous paths
-on `[0, T]`, the reflected process has a predictable modification, indistinguishable from it on
-`[0, T]`, with no completeness assumption on the filtration. -/
-theorem exists_predictable_reflection {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted ℱ Y) (T : ℝ≥0)
-    (hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Icc 0 T)) :
-    ∃ W : ℝ≥0 → Ω → ℝ, IsStronglyPredictable ℱ W ∧
-      ∀ᵐ ω ∂μ, ∀ t ≤ T, W t ω = Y t ω + runMax (fun s ↦ Y s ω) t :=
-  exists_predictable_modification (stronglyAdapted_reflectedProc hY) T
-    (hc.mono fun ω hω ↦ continuousOn_reflectedProc hω)
 
 end MathFinLib.ReflectedProcess

@@ -90,6 +90,11 @@ theorem runningSup_le {f : ℝ≥0 → E} {t : ℝ≥0} {c : ℝ≥0∞} (h : �
 theorem runningSup_mono (f : ℝ≥0 → E) : Monotone (runningSup f) := fun _ _ h ↦
   runningSup_le fun _ hs ↦ enorm_le_runningSup f (hs.trans h)
 
+/-- An affine bound by the value of a path is one by its running maximum. -/
+theorem mul_enorm_add_le_mul_runningSup_add (K : ℝ≥0∞) (f : ℝ≥0 → E) (s : ℝ≥0) (g : ℝ≥0∞) :
+    K * (‖f s‖ₑ + g) ≤ K * (runningSup f s + g) :=
+  mul_le_mul_right (add_le_add (enorm_le_runningSup f le_rfl) le_rfl) _
+
 /-- Paths converge in the space of paths when on each `[0, N]` the maximum of the distance tends to
 zero. -/
 theorem tendsto_of_runningSup_sub {κ : Type*} {l : Filter κ} {f : κ → C(ℝ≥0, E)} {x : C(ℝ≥0, E)}
@@ -176,8 +181,8 @@ def stepConst (ι J : Type*) [Fintype ι] [Fintype J] (T K : ℝ≥0) : ℝ≥0 
   3 * K ^ 2 * (T + 4 * (Fintype.card (ι × J)) ^ 2)
 
 /-- **The basic estimate.** Let `D` solve the integral equation with the start `d`, the drift `β`
-and the integrands `γ` on `[0, T]`, and let `‖β‖, ‖γ‖ ≤ K G`. Then the second moment of the maximum
-of `D` up to `t ∧ τ` is at most `3 E‖d‖² + stepConst · E ∫₀^{t ∧ τ} G²`. -/
+and the integrands `γ` on `[0, T]`, and let `‖β‖, ‖γ‖ ≤ K G` almost surely. Then the second moment
+of the maximum of `D` up to `t ∧ τ` is at most `3 E‖d‖² + stepConst · E ∫₀^{t ∧ τ} G²`. -/
 theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {D : ℝ≥0 → Ω → ι → ℝ} {d : Ω → ι → ℝ}
     {β : ℝ≥0 → Ω → ι → ℝ} {γ : ℝ≥0 → Ω → ι → J → ℝ} {G : ℝ≥0 → Ω → ℝ≥0∞}
@@ -186,7 +191,8 @@ theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
     (heq : ∀ᵐ ω ∂μ, ∀ t ≤ T, ∀ i, D t ω i = d ω i + ∫ s in Ioc 0 t, β s ω i ∂timeMeasure
       + ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω)
     (hG : ∀ ω, Measurable fun s ↦ G s ω)
-    (hβG : ∀ ω, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * G s ω) (hγG : ∀ ω, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * G s ω)
+    (hβG : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * G s ω)
+    (hγG : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * G s ω)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) {t : ℝ≥0} (ht : t ≤ T) :
     ∫⁻ ω, runningSup (fun s ↦ D s ω) (min t (τ ω)) ^ 2 ∂μ
       ≤ 3 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + stepConst ι J T K *
@@ -208,7 +214,8 @@ theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
   have hM (p : ι × J) : ∫⁻ ω, M p ω ^ 2 ∂μ ≤ 4 * K ^ 2 * ∫⁻ ω, A ω ∂μ := by
     refine (lintegral_iSup_localItoMod_sq_le (hB.filtered p.2) (hBc p.2) (hγτ p) ht).trans ?_
     rw [mul_assoc, ← lintegral_const_mul' (K ^ 2 : ℝ≥0∞) _ (by finiteness)]
-    refine mul_le_mul_right (lintegral_mono fun ω ↦ ?_) _
+    refine mul_le_mul_right (lintegral_mono_ae ?_) _
+    filter_upwards [hγG] with ω hω
     have h1 (s : ℝ≥0) : ‖stopFactor τ (s, ω) * γ s ω p.1 p.2‖ₑ ^ 2
         = (Iic (τ ω)).indicator (fun s ↦ ‖γ s ω p.1 p.2‖ₑ ^ 2) s := by
       by_cases hs : s ≤ τ ω <;> simp [stopFactor_apply, hs]
@@ -218,14 +225,14 @@ theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
     refine setLIntegral_mono' measurableSet_Ioc fun s hs ↦ ?_
     rw [← mul_pow]
     exact pow_le_pow_left₀ zero_le ((eNorm_le_iff_norm_le.2 ((norm_le_pi_norm _ p.2).trans
-      (norm_le_pi_norm _ p.1))).trans (hγG ω s (hs.2.trans ((min_le_left _ _).trans ht)))) 2
+      (norm_le_pi_norm _ p.1))).trans (hω s (hs.2.trans ((min_le_left _ _).trans ht)))) 2
   -- the bound on each path
   have hpath : ∀ᵐ ω ∂μ, runningSup (fun s ↦ D s ω) (min t (τ ω)) ^ 2
       ≤ 3 * ‖d ω‖ₑ ^ 2 + 3 * (K ^ 2 * T * A ω)
         + 3 * (Fintype.card (ι × J) * ∑ p, M p ω ^ 2) := by
     have hstop (p : ι × J) := localItoMod_eq_until (hB.filtered p.2) (hBc p.2) (hγ p.1 p.2) (hγτ p)
       hτ (ae_of_all _ fun ω s _ hs ↦ by rw [stopFactor_apply, ite_eq_left hs, one_mul])
-    filter_upwards [heq, ae_all_iff.2 hstop] with ω h1 h2
+    filter_upwards [heq, ae_all_iff.2 hstop, hβG] with ω h1 h2 hω
     have h3 : runningSup (fun s ↦ D s ω) (min t (τ ω))
         ≤ ‖d ω‖ₑ + K * ∫⁻ s in Ioc 0 (min t (τ ω)), G s ω ∂timeMeasure + ∑ p, M p ω := by
       refine runningSup_le fun s hs ↦ ?_
@@ -241,7 +248,7 @@ theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
         refine (setLIntegral_mono' measurableSet_Ioc fun r hr ↦ ?_).trans
           (lintegral_mono_set (Ioc_subset_Ioc_right hs))
         exact (eNorm_le_iff_norm_le.2 (norm_le_pi_norm _ i)).trans
-          (hβG ω r (hr.2.trans (hst.trans ht)))
+          (hω r (hr.2.trans (hst.trans ht)))
       · refine (eNorm_sum_le _ _).trans ?_
         rw [Fintype.sum_prod_type]
         refine le_trans (Finset.sum_le_sum fun j _ ↦ ?_)
@@ -408,32 +415,34 @@ variable {D : ℝ≥0 → Ω → ι → ℝ} {d : Ω → ι → ℝ} {β : ℝ�
 /-- The second moment of the running maximum before the stop `τ`, as a function of time, satisfies
 an integral inequality. -/
 private lemma lintegral_stopped_step (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hDc : ∀ ω, Continuous fun t ↦ D t ω)
-    (hd : AEMeasurable (fun ω ↦ ‖d ω‖ₑ) μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hd : AEMeasurable (fun ω ↦ ‖d ω‖ₑ) μ)
     (hγ : ∀ i j, PathwiseSquareIntegrable ℱ T fun s ω ↦ γ s ω i j)
     (heq : ∀ᵐ ω ∂μ, ∀ t ≤ T, ∀ i, D t ω i = d ω i + ∫ s in Ioc 0 t, β s ω i ∂timeMeasure
       + ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω)
-    (hβD : ∀ ω, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * (‖D s ω‖ₑ + g))
-    (hγD : ∀ ω, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * (‖D s ω‖ₑ + g)) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
+    (hβD : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * (runningSup (fun r ↦ D r ω) s + g))
+    (hγD : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * (runningSup (fun r ↦ D r ω) s + g))
+    {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
     (hSm : Measurable fun p : Ω × ℝ≥0 ↦ runningSup (fun s ↦ D s p.1) (min p.2 (τ p.1)) ^ 2)
     {t : ℝ≥0} (ht : t ≤ T) :
     ∫⁻ ω, runningSup (fun s ↦ D s ω) (min t (τ ω)) ^ 2 ∂μ
       ≤ (3 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + 2 * stepConst ι J T K * T * g ^ 2)
         + (2 * stepConst ι J T K : ℝ≥0) * ∫⁻ r in Ioc 0 t,
           ∫⁻ ω, runningSup (fun s ↦ D s ω) (min r (τ ω)) ^ 2 ∂μ ∂timeMeasure := by
-  refine (lintegral_runningSup_sq_le hB hBc (G := fun s ω ↦ ‖D s ω‖ₑ + g) hd hγ heq
-    (fun ω ↦ (hDc ω).measurable.eNorm.add_const _) hβD hγD hτ ht).trans ?_
-  have h1 : ∫⁻ ω, ∫⁻ s in Ioc 0 (min t (τ ω)), (‖D s ω‖ₑ + g) ^ 2 ∂timeMeasure ∂μ
+  refine (lintegral_runningSup_sq_le hB hBc (G := fun s ω ↦ runningSup (fun r ↦ D r ω) s + g) hd hγ
+    heq (fun ω ↦ (runningSup_mono fun r ↦ D r ω).measurable.add_const _) hβD hγD hτ ht).trans ?_
+  have h1 : ∫⁻ ω, ∫⁻ s in Ioc 0 (min t (τ ω)), (runningSup (fun r ↦ D r ω) s + g) ^ 2
+        ∂timeMeasure ∂μ
       ≤ 2 * ∫⁻ r in Ioc 0 t, ∫⁻ ω, runningSup (fun s ↦ D s ω) (min r (τ ω)) ^ 2 ∂μ ∂timeMeasure
         + 2 * T * g ^ 2 := by
-    calc ∫⁻ ω, ∫⁻ s in Ioc 0 (min t (τ ω)), (‖D s ω‖ₑ + g) ^ 2 ∂timeMeasure ∂μ
+    calc ∫⁻ ω, ∫⁻ s in Ioc 0 (min t (τ ω)), (runningSup (fun r ↦ D r ω) s + g) ^ 2
+          ∂timeMeasure ∂μ
       _ ≤ ∫⁻ ω, ∫⁻ s in Ioc 0 t, (2 * runningSup (fun s ↦ D s ω) (min s (τ ω)) ^ 2
           + 2 * (g : ℝ≥0∞) ^ 2) ∂timeMeasure ∂μ := by
         refine lintegral_mono fun ω ↦ (setLIntegral_mono' measurableSet_Ioc
           fun s hs ↦ ?_).trans (lintegral_mono_set (Ioc_subset_Ioc_right (min_le_left _ _)))
         refine (sq_add_two_le _ _).trans (add_le_add (mul_le_mul_right
           (pow_le_pow_left₀ zero_le ?_ 2) _) le_rfl)
-        exact enorm_le_runningSup (fun s ↦ D s ω) (le_min le_rfl (hs.2.trans (min_le_right _ _)))
+        exact runningSup_mono _ (le_min le_rfl (hs.2.trans (min_le_right _ _)))
       _ = 2 * ∫⁻ ω, ∫⁻ s in Ioc 0 t, runningSup (fun s ↦ D s ω) (min s (τ ω)) ^ 2 ∂timeMeasure ∂μ
           + 2 * t * g ^ 2 := by
         simp_rw [lintegral_add_right _ measurable_const, lintegral_const_mul' _ _
@@ -469,16 +478,17 @@ private lemma lintegral_stopped_bound (h0 : D 0 =ᵐ[μ] d) {τ : Ω → ℝ≥0
         lintegral_const, measure_univ, mul_one]
 
 /-- **The a priori bound.** A continuous adapted process that solves the integral equation with
-coefficients bounded by `K (‖D‖ + g)` has a running maximum whose second moment is controlled by
-the second moment of the start and by `g`. -/
+coefficients bounded by `K (M + g)`, where `M` is the running maximum of `‖D‖`, has a running
+maximum whose second moment is controlled by the second moment of the start and by `g`. The bound of
+the coefficients may see the whole past of the path, as it does for a reflected equation. -/
 theorem lintegral_runningSup_sq_le_of_affine (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hD : StronglyAdapted ℱ D)
     (hDc : ∀ ω, Continuous fun t ↦ D t ω)
     (hγ : ∀ i j, PathwiseSquareIntegrable ℱ T fun s ω ↦ γ s ω i j)
     (heq : ∀ᵐ ω ∂μ, ∀ t ≤ T, ∀ i, D t ω i = d ω i + ∫ s in Ioc 0 t, β s ω i ∂timeMeasure
       + ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω)
-    (hβD : ∀ ω, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * (‖D s ω‖ₑ + g))
-    (hγD : ∀ ω, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * (‖D s ω‖ₑ + g)) :
+    (hβD : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖β s ω‖ₑ ≤ K * (runningSup (fun r ↦ D r ω) s + g))
+    (hγD : ∀ᵐ ω ∂μ, ∀ s ≤ T, ‖γ s ω‖ₑ ≤ K * (runningSup (fun r ↦ D r ω) s + g)) :
     ∫⁻ ω, runningSup (fun s ↦ D s ω) T ^ 2 ∂μ
       ≤ (3 * ∫⁻ ω, ‖d ω‖ₑ ^ 2 ∂μ + 2 * stepConst ι J T K * T * g ^ 2)
         * ENNReal.ofReal (Real.exp (2 * stepConst ι J T K * T)) := by
@@ -509,7 +519,7 @@ theorem lintegral_runningSup_sq_le_of_affine (hB : IsBrownianFamily B ℱ μ)
         pow_le_pow_left₀ zero_le (runningSup_mono _ (min_le_min_right _ hst)) 2
     simpa only [NNReal.coe_mul, NNReal.coe_ofNat] using
       le_mul_exp_of_le_add_lintegral hu.measurable hM (fun t _ ↦ h1 t)
-        (fun t ht ↦ lintegral_stopped_step hB hBc hDc hd hγ heq hβD hγD (hτ N) (hSm N) ht) le_rfl
+        (fun t ht ↦ lintegral_stopped_step hB hBc hd hγ heq hβD hγD (hτ N) (hSm N) ht) le_rfl
   refine lintegral_le_of_ae_eventually_le
     (fun N ↦ ((hSm N).comp measurable_prodMk_right).aemeasurable) (ae_of_all _ fun ω ↦ ?_) hN
   filter_upwards [hτT ω] with N h
@@ -539,10 +549,10 @@ theorem IsSDESolution.lintegral_iSup_sub_sq_le {hB : IsBrownianFamily B ℱ μ}
     (β := fun s ω ↦ b s (X s ω) - b s (Y s ω)) (γ := fun s ω ↦ σ s (X s ω) - σ s (Y s ω))
     (fun t ↦ (hX.adapted t).sub (hY.adapted t)) (fun ω ↦ (hX.continuous ω).sub (hY.continuous ω))
     (fun i j ↦ (hX.diffusion i j).sub (hY.diffusion i j)) ?_
-    (fun ω s hs ↦ by
-      simpa using enorm_sub_le_of_lipschitzWith (hb s hs) (X s ω) (Y s ω))
-    (fun ω s hs ↦ by
-      simpa using enorm_sub_le_of_lipschitzWith (hσ s hs) (X s ω) (Y s ω))
+    (ae_of_all _ fun ω s hs ↦ (enorm_sub_le_of_lipschitzWith (hb s hs) _ _).trans
+      (mul_le_mul_right ((enorm_le_runningSup (fun r ↦ X r ω - Y r ω) le_rfl).trans le_self_add) _))
+    (ae_of_all _ fun ω s hs ↦ (enorm_sub_le_of_lipschitzWith (hσ s hs) _ _).trans
+      (mul_le_mul_right ((enorm_le_runningSup (fun r ↦ X r ω - Y r ω) le_rfl).trans le_self_add) _))
   · refine h.trans ?_
     rw [sdeConst]
     simp only [ENNReal.coe_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero,
@@ -567,8 +577,11 @@ theorem IsSDESolution.lintegral_iSup_sq_le {hB : IsBrownianFamily B ℱ μ}
     (hX : IsSDESolution hB b σ T x X) :
     ∫⁻ ω, (⨆ t ≤ T, ‖X t ω‖ₑ) ^ 2 ∂μ ≤ sdeConst ι J T K * (∫⁻ ω, ‖x ω‖ₑ ^ 2 ∂μ + 1) := by
   refine (lintegral_runningSup_sq_le_of_affine (T := T) (K := K) (g := 1) hB hBc hX.adapted
-    hX.continuous hX.diffusion hX.equation (fun ω s hs ↦ hc.enorm_drift_le hs _)
-    (fun ω s hs ↦ hc.enorm_diffusion_le hs _)).trans ?_
+    hX.continuous hX.diffusion hX.equation
+    (ae_of_all _ fun ω s hs ↦ (hc.enorm_drift_le hs _).trans
+      (mul_enorm_add_le_mul_runningSup_add _ (fun r ↦ X r ω) s _))
+    (ae_of_all _ fun ω s hs ↦ (hc.enorm_diffusion_le hs _).trans
+      (mul_enorm_add_le_mul_runningSup_add _ (fun r ↦ X r ω) s _))).trans ?_
   rw [sdeConst]
   push_cast
   rw [one_pow, mul_one, mul_right_comm _ _ (∫⁻ ω, ‖x ω‖ₑ ^ 2 ∂μ + 1)]
