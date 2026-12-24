@@ -21,11 +21,12 @@ kernel `1` to the **integrated kernel**
 
 so `∫₀ᵀ r_s ds = M(T) + σ·∫₀ᵀ g(u) dB_u`, with deterministic mean `M(T) = ∫₀ᵀ (r₀ + ∫₀ˢ θ) ds`.
 As in the Vasicek and Hull–White files, the integrated rate is carried in this Wiener
-representation (the time-order swap is the modelling bridge). The bond price is then a Gaussian
-Laplace transform, the instance `f = g` of `integral_exp_neg_add_mul_wienerIntegralLp`, and the
-variance of the diffusion part is `∫₀ᵀ (T − u)² du = T³/3`
-(`brownianIntegratedKernelLp_integral_sq`). The affine loading is `B(T) = T`, the
-`κ → 0` limit of Vasicek's `(1 − e^{−κT})/κ`.
+representation; `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`
+(`Models/Rates/GaussianShortRateSDE.lean`) proves that it is the time integral of the solution of
+the rate equation. The bond price is then a Gaussian Laplace transform, the instance `f = g` of
+`integral_exp_neg_add_mul_wienerIntegralLp`, and the variance of the diffusion part is
+`∫₀ᵀ (T − u)² du = T³/3` (`brownianIntegratedKernelLp_integral_sq`). The affine loading is
+`B(T) = T`, the `κ → 0` limit of Vasicek's `(1 − e^{−κT})/κ`.
 
 ## Main definitions
 

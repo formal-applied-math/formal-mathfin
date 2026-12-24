@@ -53,8 +53,8 @@ of the Wiener bond-price lemma `integral_exp_neg_add_mul_wienerIntegralLp`.
 ## Scope (disclosed)
 
 * The driftless model is carried, like `vasicekIntegratedRate`, in its Wiener representation
-  `∫₀ᵀ r_s ds = r₀T + σ∫₀ᵀ (T − u) dB_u`; the time-order swap `∫₀ᵀ B_s ds = ∫₀ᵀ (T − u) dB_u`
-  is the cited modelling bridge, not proved.
+  `∫₀ᵀ r_s ds = r₀T + σ∫₀ᵀ (T − u) dB_u`. The exchange `∫₀ᵀ B_s ds = ∫₀ᵀ (T − u) dB_u` is
+  `Rates.setIntegral_gaussRatePath_ae_eq_bondRate` (`Models/Rates/GaussianShortRateSDE.lean`).
 * The limits are stated for the closed forms. For each `κ > 0` the closed form is the
   expectation (`vasicekBondPrice_eq`, `vasicekBondPrice_girsanov_eq`); no convergence of the
   random variables `∫₀ᵀ r^κ_s ds` as `κ → 0⁺` is claimed.
@@ -269,8 +269,8 @@ lemma brownianIntegratedKernelLp_integral_sq (T : ℝ≥0) :
   norm_num
 
 /-- The **integrated driftless Gaussian short rate** in its Wiener representation:
-`∫₀ᵀ (r₀ + σB_s) ds = r₀·T + σ·∫₀ᵀ (T − u) dB_u` — the `κ = 0` model, with the same
-time-order-swap modelling bridge as `vasicekIntegratedRate` (cited, not proved). -/
+`∫₀ᵀ (r₀ + σB_s) ds = r₀·T + σ·∫₀ᵀ (T − u) dB_u` — the `κ = 0` model, the case of zero forcing
+of `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/
 noncomputable def brownianIntegratedRate (hB : IsPreBrownianReal B μ) (r₀ σ : ℝ) (T : ℝ≥0)
     (ω : Ω) : ℝ :=
   r₀ * T + σ * wienerIntegralLp B hB T (brownianIntegratedKernelLp T) ω

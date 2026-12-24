@@ -3862,35 +3862,22 @@ the mesh times the discounted grid losses. For a constant funding rate and conti
 positive intensity the rolls converge to the funded integral, equal to `Cox.cdsAnnuity`.
 The integral factorization holds separately for interval-integrable signed intensities.
 
-### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
+### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE
 
-Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
-`MathFinLib/Models/Rates/GaussianShortRateSDE.lean`. The Itô-process form of the Gaussian short
-rate, `Rates.gaussRatePath` (the deterministic part `HullWhite.deterministic` plus `σ·e^{−κt}`
-times the driver integral `∫₀ᵗ e^{κu} dB_u` of `Rates.gaussDriver`), solves its SDE as an
-identity of processes (`Rates.gaussRatePath_solves_sde`: drift `θ(t) − κ·r`, diffusion `σ`, by
-`ito_formula_adapted_unbounded_process`). At constant forcing `θ ≡ κθ_v` and `κ ≠ 0` the Vasicek
-affine form at remaining maturity `T − t` satisfies the bond-price SDE (`Rates.vasicekBondPrice_sde`):
-`dP/P = r·dt − vasicekBondB κ (T−t)·σ·dB`. The drift is the Vasicek pricing PDE read in calendar
-time, and the diffusion coefficient is `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. For `0 < κ`
-the Vasicek market's price of the unit payment is the affine form
-(`Rates.price_pay_vasicekMarket`, existing). For `0 < κ` and each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek
-discount factor is almost surely the affine form at the library's short rate
-(`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
-Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
-driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
-`Rates.shortRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
-`e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
-entries; 76 in `interest_rates.json`.
-
-`Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
-surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
-`Rates.shortRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
-For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
-of the proved SDE. The fixed-time identification permits a different null set at each time.
-The Hull–White bond SDE with a
-time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the CIR volatility case
-`dP/P = r dt − B σ √r dz` are not treated.
+Entries `mf-hull-white-rate-equation` and `mf-gaussian-short-rate-sde`
+(`benchmarks/interest_rates.json`), module `MathFinLib/Models/Rates/GaussianShortRateSDE.lean`.
+`Rates.gaussRatePath` is the short rate on each continuous path of the Brownian motion, the
+deterministic part `HullWhite.deterministic` plus `e^{−κt} ∫₀ᵗ σ e^{κs} dB_s` with the Wiener
+integral by parts. It solves `dr = (θ(t) − κ r) dt + σ dB` for a continuous forcing and every real
+`κ` (`Rates.isScalarSDESolution_gaussRatePath`), and every solution agrees with it
+(`Rates.ae_forall_eq_gaussRatePath`). For `κ > 0` its value at a time is `HullWhite.shortRate` and
+its integral over `[0, T]` is `HullWhite.integratedRate`, almost surely
+(`Rates.shortRate_ae_eq_gaussRatePath`, `Rates.setIntegral_gaussRatePath_ae_eq_integratedRate`); for
+`κ = 0` the integral is `HoLee.bondRate`. The bond price with the discount factor of the solution is
+the affine function `HullWhite.bondFormula` of the current rate (`Rates.bondPrice_gaussRatePath`),
+and for `κ ≠ 0` it satisfies `dP = r P dt − vasicekBondB κ (T − t) σ P dB`
+(`Rates.hasItoDifferential_bondFormula`), with time-dependent forcing; Vasicek is the constant
+forcing. The CIR case `dP/P = r dt − B σ √r dB` is not treated.
 
 ### Ho–Lee as an HJM model, and the HJM integrability hypotheses derived (2026-12-07)
 

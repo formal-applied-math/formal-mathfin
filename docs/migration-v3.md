@@ -140,6 +140,31 @@ and statements and are the case of one driver.
 | `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
 | `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
 
+### The Gaussian short rate
+
+The short rate is defined on every continuous path of the Brownian motion, so it no longer takes the
+measure, the measurability of `B` or a horizon: `Rates.gaussRatePath θ κ σ r₀ μ hBm T` is
+`Rates.gaussRatePath θ κ σ r₀ B`.
+
+| Earlier API | Current API |
+|---|---|
+| `Rates.gaussDriver` | `WienerByParts.expWienerIntegral κ 1 B`; the rate uses `expWienerIntegral κ σ B`. |
+| `Rates.gaussRatePath_solves_sde` | `Rates.isScalarSDESolution_gaussRatePath`, or `Rates.gaussRatePath_eq_add_integral` for the integral equation on a path. |
+| `Rates.gaussDriver_ae_eq_wienerIntegralLp` | `WienerByParts.expWienerIntegral_ae_eq_wienerIntegralLp` |
+| `Rates.expKernelLp`, `Rates.expKernel_memLp` | `WienerByParts.kernelLp` and `memLp_kernel` at a continuous kernel. The constant kernel `expKernelLp 0 u` is `stepIndicatorLp u (StepIndex.whole u)`. |
+| `Rates.wienerIntegralLp_kernel_eq`, `Rates.vasicekShortRate_ae_eq_driver`, `Rates.shortRate_ae_eq_driver` | `WienerByParts.exp_neg_mul_expWienerIntegral_ae_eq`; for the rate, `Rates.shortRate_ae_eq_gaussRatePath`, now without a horizon. |
+| `Rates.vasicekBondPrice_sde` | `Rates.hasItoDifferential_vasicekBondFormula`, the constant forcing of `Rates.hasItoDifferential_bondFormula`. |
+| `Rates.isStronglyPredictable_bondIntegrand` | Removed. The Itô differential carries the predictability. |
+| `Rates.contracts_bondPrice_eq`, `Rates.contracts_bondPrice_eq_gaussRatePath` | `Rates.bondPrice_gaussRatePath`, with the discount factor of the short rate itself; `HullWhite.bondFormula_const` gives the Vasicek formula. |
+| `Rates.continuous_deterministic` | `HullWhite.continuous_deterministic` |
+| `Inflation.JarrowYildirim.jyAccount_integral`, `jyAccount_kernel` | `Rates.setIntegral_gaussRatePath_ae_eq_integratedRate` |
+| `Inflation.JarrowYildirim.jyIndex_driver` | `WienerIntegralL2.eval_ae_eq_wienerIntegralLp_stepIndicator`, with the sides swapped. |
+| `Inflation.JarrowYildirim.jyIndex_kernel_variance` | `norm_smul` and `WienerIntegralL2.norm_stepIndicatorLp_whole_sq` |
+| `ReflectedOU.integralProcess` | `WienerByParts.expWienerIntegral` |
+| `ReflectedOU.integralProcess_continuous`, `measurable_integralProcess`, `integralProcess_ae_eq_wiener`, `isGaussianProcess_integralProcess`, `integralProcess_mean` | `WienerByParts.continuous_expWienerIntegral`, `measurable_expWienerIntegral`, `expWienerIntegral_ae_eq_wienerIntegralLp`, `isGaussianProcess_expWienerIntegral`, `integral_expWienerIntegral` |
+| `ReflectedOU.integralProcess_covariance`, `integralProcess_clock` | `ReflectedOU.covariance_expWienerIntegral`, `expWienerIntegral_clock` |
+| `ReflectedOU.continuous_expKernel`, `hasDerivAt_expKernel`, `kernelRestrict_kernelLp` | The same names in `WienerByParts`. |
+
 ### No arbitrage in one period
 
 The theorem for finitely many assets is now a case of the one on optimal portfolios in

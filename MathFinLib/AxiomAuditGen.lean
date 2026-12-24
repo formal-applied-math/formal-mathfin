@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2482 MathFinLib constants, 30 upstream). Citations
+corpus (2486 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2305,6 +2305,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HoLee.bondPrice_affine
 
+/-- info: 'MathFinLib.HullWhite.bondFormula_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HullWhite.bondFormula_const
+
 /-- info: 'MathFinLib.HullWhite.forwardMeasure_shortRate_mean_eq_forwardCurve' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HullWhite.forwardMeasure_shortRate_mean_eq_forwardCurve
@@ -4033,21 +4037,21 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Propagator.posSemidef_propagatorMatrix_exp
 
+/-- info: 'MathFinLib.Rates.ae_forall_eq_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.ae_forall_eq_gaussRatePath
+
 /-- info: 'MathFinLib.Rates.bondPortfolioValue_eq_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.bondPortfolioValue_eq_price
 
+/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.bondPrice_gaussRatePath
+
 /-- info: 'MathFinLib.Rates.cirBondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.cirBondPrice_eq
-
-/-- info: 'MathFinLib.Rates.contracts_bondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.contracts_bondPrice_eq
-
-/-- info: 'MathFinLib.Rates.contracts_bondPrice_eq_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.contracts_bondPrice_eq_gaussRatePath
 
 /-- info: 'MathFinLib.Rates.hasDerivAt_deriv_price_yield' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4057,6 +4061,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.hasDerivAt_price_yield
 
+/-- info: 'MathFinLib.Rates.hasItoDifferential_bondFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.hasItoDifferential_bondFormula
+
 /-- info: 'MathFinLib.Rates.isPricingMeasure_deterministicMarket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.isPricingMeasure_deterministicMarket
@@ -4064,6 +4072,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Rates.isPricingMeasure_vasicekMarket' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.isPricingMeasure_vasicekMarket
+
+/-- info: 'MathFinLib.Rates.isScalarSDESolution_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.isScalarSDESolution_gaussRatePath
 
 /-- info: 'MathFinLib.Rates.price_fixedFlows_vasicek' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4085,6 +4097,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.price_surplus_isLocalMin
 
+/-- info: 'MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate
+
+/-- info: 'MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate
+
 /-- info: 'MathFinLib.Rates.sum_deriv_keyRate_eq_deriv_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.sum_deriv_keyRate_eq_deriv_price
@@ -4092,10 +4112,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Rates.vasicekBondPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Rates.vasicekBondPrice
-
-/-- info: 'MathFinLib.Rates.vasicekBondPrice_sde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.vasicekBondPrice_sde
 
 /-- info: 'MathFinLib.Rates.vasicekBondPrice_solves_pde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

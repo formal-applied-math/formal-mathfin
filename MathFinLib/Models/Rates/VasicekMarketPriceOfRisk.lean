@@ -21,8 +21,9 @@ measure `Q_λ = μ.withDensity(exp(−λB_T − λ²T/2))`, dynamics `dr = κ(θ
 with `B^λ_t = B_t + λt`. The risk-adjusted long-run level is `θ − λσ/κ`. In the Lean, `r_T` and
 `∫₀ᵀ r_s ds` are carried in their Wiener representations (`vasicekShortRate_hasLaw_gaussian`,
 `vasicekIntegratedRate`), as elsewhere in the Vasicek layer.
-The equation for `r` is `gaussRatePath_solves_sde` (`Models/Rates/GaussianShortRateSDE.lean`); that
-`vasicekIntegratedRate` is the time integral of the rate is not proved here.
+The equation for `r` is `isScalarSDESolution_gaussRatePath`, and `vasicekIntegratedRate` is the time
+integral of its solution by `setIntegral_gaussRatePath_ae_eq_integratedRate`
+(`Models/Rates/GaussianShortRateSDE.lean`) and `HullWhite.integratedRate_const`.
 `Q_λ` is the measure the library constructs: `isProbabilityMeasure_withDensity_girsanov` shows
 it is a probability measure, and with a filtration `Btheta_isBrownianOn` shows that `B^λ`
 has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.

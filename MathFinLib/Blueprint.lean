@@ -3470,9 +3470,21 @@ attribute [blueprint "thm:vasicek-short-rate-law"
   (statement := /-- For a pre-Brownian motion $B$ and $\kappa > 0$, the short rate in its Wiener
   representation $r_T = r_0e^{-\kappa T} + \theta(1 - e^{-\kappa T}) +
   \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
-  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. That this representation solves
-  the Vasicek equation is cited, not proved. -/)]
+  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. It is the value at $T$ of the
+  solution of the rate equation (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.vasicekShortRate_hasLaw_gaussian
+
+attribute [blueprint "thm:vasicek-integrated-rate"
+  (title := "The integral of the Gaussian short rate")
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths, $\theta$ continuous and
+  $\kappa > 0$, and let $r$ be the solution of $dr = (\theta(t) - \kappa r)\,dt + \sigma\,dB$,
+  $r_0$ constant. Then almost surely
+  $\int_0^T r_s\,ds = \int_0^T \alpha(s)\,ds + \sigma\int_0^T \frac{1 -
+  e^{-\kappa(T-u)}}{\kappa}\,dB_u$, with $\alpha$ the solution of $\alpha' = \theta -
+  \kappa\alpha$, $\alpha(0) = r_0$. So the bond price, the conditional expectation of the discount
+  factor of the solution, is the affine formula (`Rates.bondPrice_gaussRatePath`). The Ho–Lee
+  rate, $\kappa = 0$, is `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/)]
+  MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate
 
 attribute [blueprint "thm:vasicek-bond-pde"
   (title := "The Vasicek bond price solves the term-structure equation")

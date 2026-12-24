@@ -63,6 +63,7 @@ open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonIto (itoDriftND)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
 namespace MathFinLib
@@ -202,11 +203,12 @@ theorem exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
   refine h.congr (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
     fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
   · simp only [hE, Complex.reCLM_apply, Complex.ofReal_re]
-  · rw [itoDriftND_affineExp]
+  · refine (itoDriftND_affineExp (φ := fun t ↦ (φ t : ℂ)) (φ' := fun t ↦ (φ' t : ℂ))
+      (ψ := fun i t ↦ (ψ i t : ℂ)) (ψ' := fun i t ↦ (ψ' i t : ℂ)) Complex.reCLM _ _ _).trans ?_
     simp only [hE, Complex.reCLM_apply]
     refine (congrArg Complex.re ?_).trans (Complex.ofReal_re _)
-    push_cast
-    rfl
+    simp only [Complex.ofReal_mul, Complex.ofReal_add, Complex.ofReal_sum, Complex.ofReal_div,
+      Complex.ofReal_one, Complex.ofReal_ofNat]
   · rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [hE, Complex.reCLM_apply, ← Complex.ofReal_mul, Complex.ofReal_re]

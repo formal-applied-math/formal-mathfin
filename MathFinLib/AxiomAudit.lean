@@ -5914,19 +5914,27 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Funding.unitStream_const_eq_cdsAnnuity
 
-/-! ### The Gaussian short-rate and bond-price SDEs (2026-11-30) -/
+/-! ### The Gaussian short rate, its integral and its bond price as processes -/
 
-/-- info: 'MathFinLib.Rates.gaussRatePath_solves_sde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Rates.isScalarSDESolution_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.gaussRatePath_solves_sde
+#print axioms MathFinLib.Rates.isScalarSDESolution_gaussRatePath
 
-/-- info: 'MathFinLib.Rates.vasicekBondPrice_sde' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.vasicekBondPrice_sde
+#print axioms MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate
 
-/-- info: 'MathFinLib.Rates.contracts_bondPrice_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Rates.contracts_bondPrice_eq
+#print axioms MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_bondRate
+
+/-- info: 'MathFinLib.Rates.bondPrice_gaussRatePath' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.bondPrice_gaussRatePath
+
+/-- info: 'MathFinLib.Rates.hasItoDifferential_bondFormula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Rates.hasItoDifferential_bondFormula
 
 /-! ### Jarrow–Yildirim: the identification and the real-rate drift shift (2026-12-02) -/
 

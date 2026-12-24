@@ -89,7 +89,8 @@ and what each took:
   `ReflectedOUGaussian.lean`, `ReflectedOUHalfNormal.lean`: the integrating factor, the clock,
   the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
   integral is identified with the pathwise integral through
-  `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
+  `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`,
+  and the integral process is `ExponentialWienerIntegral.lean` in the same folder
   (Riemann sums, cut-off kernels) in place of the Itô filtration of the source, and the law is stated as the
   pushforward of a Gaussian by `abs`.
 * `MathFinLib/Probability/Brownian/Reflected/BrownianDrawup.lean` and
