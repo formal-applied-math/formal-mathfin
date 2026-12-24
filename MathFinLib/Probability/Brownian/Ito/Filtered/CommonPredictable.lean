@@ -485,7 +485,7 @@ theorem ext_rectangleIndicators {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 /-- **A path of a simple process is `L²` in time** on `(0, T]`: it is a bounded step function. -/
 theorem memLp_slice (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
-    MemLp (fun s ↦ ⇑V s ω) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
+    MemLp (fun s ↦ ⇑V s ω) 2 (ItoIntegralL2.timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
   refine MemLp.of_bound
     (((V.isStronglyPredictable.mono ℱ.predictable_le_prod).comp_measurable
         (measurable_id.prodMk measurable_const)).aestronglyMeasurable)
@@ -511,7 +511,7 @@ trim). -/
 theorem drift_slice_energy_eq (T : ℝ≥0) {ℱ : Filtration ℝ≥0 mΩ}
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
         (W : TBoundedSP T ℱ) :
-    (∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω - ⇑g (s, ω)) ^ 2 ∂timeMeasure ∂μ)
+    (∫ ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑W.val s ω - ⇑g (s, ω)) ^ 2 ∂ItoIntegralL2.timeMeasure ∂μ)
       = ‖simpleAssemblyT (μ := μ) T ℱ W - g‖ ^ 2 := by
   set h := simpleAssemblyT (μ := μ) T ℱ W - g with hh
   -- ⇑h agrees a.e. with the pointwise difference
