@@ -1566,7 +1566,6 @@ right-continuous; the integral of a progressive nonnegative intensity, finite at
   up to `T`, and the assets are known at `T`, a terminal claim paid if `τ > T` is worth the claim
   discounted at the short rate plus the intensity (`IsIntensity.value_defaultable`).
 - The mixed survival probability of the constructed time is `measure_lt_defaultTime_prod`.
-  `cox_mixed_survival` keeps its statement, for any time with the survival event as a hypothesis.
 
 Proved for the solution `V` of `dV = κ(θ − V) dt + ξ√V dB` with `κθ ≥ 0`, `V_0 ≥ 0` and `ξ ≠ 0`,
 without the Feller condition: `𝔼[exp(−∫₀ᵀ V)]` is `cirBondFormula` at `V_0` (`cirBondPrice_eq`), with

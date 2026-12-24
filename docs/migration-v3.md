@@ -311,6 +311,8 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+| `Cox.cox_mixing_survival` for a family `Λ : ℝ → Ω₁ → ℝ` at a time `t` | Same name, for one measurable level `L` that is almost surely nonnegative: `L := Λ t`. |
+| `Cox.cox_mixed_survival` | `Cox.measure_lt_defaultTime_prod`, for the first time the hazard reaches the clock. For another time, rewrite the survival event and use `Cox.cox_mixing_survival`. |
 
 ### Arrival times of a claim or Poisson stream
 
