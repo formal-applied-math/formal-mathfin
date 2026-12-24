@@ -1,11 +1,7 @@
-"""Solve one issue in one long session, check the result apart from it, and publish nothing."""
+"""The parts of one issue's session: its workspace, its turns, what it claims to deliver, and the reader."""
 from __future__ import annotations
 
-import argparse
-from contextlib import contextmanager
-import fcntl
 import json
-import os
 from pathlib import Path
 import re
 import shutil
@@ -20,16 +16,14 @@ from tools.verify import blueprint_issues as bi
 from tools.verify.decl_diff import diff
 from tools.verify.decl_index import DeclIndex
 from tools.verify.mathfinlib_index import strip_comments
-from . import client, pick, slot, verifier, workspace
+from . import client, gates, pick, verifier, workspace
 from .records import CACHES, FRONTIER, LETTERS, MAINTAINER, OWN, derived
 from .verifier import Rejected
 
 HERE = Path(__file__).resolve().parent
 ENDINGS = ("ready", "partial", "blocked")
 MODEL = "claude-sonnet-5-6"
-CHECKS, READINGS = 8, 3
 HANDOVER = 1.5  # USD kept back, so that a session that runs out still says where it stands
-HOURS = 8
 PULL = """PULL.md is the pull request as the maintainer will post it from their own account, in their own voice. Its first
 line is the title. Then at most 150 words: what is proved, with its exact hypotheses, what is not, and what else the
 change touches. Lowercase, short plain sentences, no headings, no commands you ran, no mention of an AI or of this
@@ -41,17 +35,6 @@ VERDICT = {"type": "object", "additionalProperties": False,
                           "gaps": {"type": "array", "items": {"type": "string"}},
                           "overstated": {"type": "array", "items": {"type": "string"}}},
            "required": ["claim", "delivers", "gaps", "overstated"]}
-SHELL = """#!/bin/bash
-umask 0
-export PATH=/slot:/root/.elan/bin:$PATH HOME=/root
-exec bash -c "$1"
-"""
-# A child of a running Lean process already holds the slot.
-LEAN = """#!/bin/sh
-[ -n "$LEAN_SLOT" ] && exec /root/.elan/bin/{0} "$@"
-export LEAN_SLOT=1
-exec flock -w 4800 /slot/lock timeout 900 /root/.elan/bin/{0} "$@"
-"""
 
 
 def save(root: Path, state: dict, **changes) -> None:
@@ -106,39 +89,17 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
     """The whole workspace. The agent edits ``src`` and nothing else in it."""
     root.mkdir(mode=0o700, parents=True)
     context = workspace.references(root.parent / "refs", base)
-    tools, slot = root / "tools", root / "slot"
+    tools = root / "tools"
     checkout(root, base)
     shutil.copyfile(HERE / "records.py", tools / "records.py")
     text, labels = assignment(number, tools / "original")
     write(tools / "issue.md", text)
     (root / "issues.json").write_bytes(workspace.tracker())
-    write(slot / "shell", SHELL, 0o755)
-    for tool in ("lake", "lean"):
-        write(slot / tool, LEAN.format(tool), 0o755)
     state = dict(cfg, issue=number, labels=labels, base=base, context=str(context), container=fresh(number),
                  session=str(uuid.uuid4()), opened=False, turns=0, usd=0.0, reader_usd=0.0,
                  checks=0, readings=0, started=time.time())
     save(root, state, phase="work", pending=brief(root, state), note=f"#{number} on {base[:8]}")
     return state
-
-
-def container(root: Path, state: dict) -> None:
-    """A full shell with no network, no credentials and nothing of the host but this workspace."""
-    name, src = state["container"], root / "src"
-    lock = slot.lock_file()  # first: after a reboot Docker would make a folder of the missing file
-    if subprocess.run(["docker", "start", name], capture_output=True, timeout=120).returncode == 0:
-        return
-    # This machine reads the checkout's Git settings, so the container must not write them.
-    mounts = [f"{src}:{src}", *(f"{p}:{p}:ro" for p in (src / ".git", root / "tools", state["context"])),
-              f"{root / 'slot'}:/slot:ro", f"{lock}:/slot/lock:ro"]
-    (root / "slot/lock").touch()
-    subprocess.run(["docker", "run", "-d", "--init", "--name", name, "--pull=never", "--network=none",
-                    "--cap-drop=ALL", "--cap-add=DAC_OVERRIDE", "--cap-add=FOWNER",
-                    "--security-opt=no-new-privileges", "--cpuset-cpus=0-3", "--memory=6g", "--pids-limit=512",
-                    "--entrypoint=sleep", *(x for m in mounts for x in ("-v", m)),
-                    workspace.image(state["base"]), "infinity"], check=True, stdout=subprocess.DEVNULL, timeout=300)
-    subprocess.run(["docker", "exec", name, "git", "config", "--global", "--add", "safe.directory", "*"],
-                   check=True, timeout=60)
 
 
 def command(root: Path, state: dict, limit: float) -> list[str]:
@@ -151,9 +112,8 @@ def command(root: Path, state: dict, limit: float) -> list[str]:
             "--max-budget-usd", f"{limit:.2f}", "--resume" if state["opened"] else "--session-id", state["session"]]
 
 
-def turn(root: Path, state: dict, limit: float, seconds: float = HOURS * 3600, room=None) -> None:
+def turn(root: Path, state: dict, limit: float, seconds: float) -> None:
     """Continue the one session. It keeps everything it has read and tried."""
-    (room or container)(root, state)
     prompt, n = state.get("news", "") + state["pending"], state["turns"] + 1
     unfinished = root / f"turns/{n}.events"
     if unfinished.is_file():  # the provider or this machine stopped the same turn earlier
@@ -247,8 +207,8 @@ def job(root: Path, state: dict, files: list[str], known: set[str], word: str) -
                 entries=entries, reworded=reworded, results=names)
 
 
-def check(root: Path, state: dict, word: str, assemble=verifier.assemble) -> tuple[bool, str]:
-    """Rebuild the sources in containers the agent never touched. CI's gates, with the sealed audit."""
+def check(root: Path, state: dict, word: str) -> tuple[bool, str]:
+    """Hold what the session left to the gates. What they refuse, or nothing."""
     out = root / f"checks/{state['checks'] + 1}"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
@@ -257,7 +217,7 @@ def check(root: Path, state: dict, word: str, assemble=verifier.assemble) -> tup
         files, patch = collect(root, state, out)
         item = job(root, state, files, set(DeclIndex.load(index).decls), word)
         write(out / "job.json", json.dumps(item, indent=2))
-        (out / "verified.patch").write_bytes(assemble(item, root / "issues.json", out, patch))
+        (out / "verified.patch").write_bytes(gates.assemble(item, root / "issues.json", out, patch))
         return True, ""
     except (ValueError, KeyError) as e:  # Rejected is a ValueError, and so is a file that does not parse
         log = (out / "checks.log").read_text(errors="replace") if (out / "checks.log").is_file() else ""
@@ -336,18 +296,6 @@ New and changed public declarations, as Lean elaborated them:
 {statements(Path(state['context']) / 'decl-index.json', out / 'candidate-index.json')[:60000]}""")
 
 
-def finish(root: Path, state: dict, outcome: str) -> None:
-    """Leave the change, the text for the pull request and what the reader said. Post nothing."""
-    subprocess.run(["docker", "rm", "-f", state["container"]], capture_output=True, timeout=120)
-    last = root / f"checks/{state['checks']}"
-    for name, source in (("contribution.patch", last / "verified.patch"), ("reading.json", last / "reading.json"),
-                         *((x, root / "src" / x) for x in LETTERS)):
-        if source.is_file() and not source.is_symlink():
-            shutil.copyfile(source, root / name)
-    save(root, state, phase=outcome, note=f"{state['usd'] + state['reader_usd']:.2f} USD, {state['turns']} turns, "
-         f"{state['checks']} checks")
-
-
 def brief(root: Path, state: dict) -> str:
     text = (HERE / "brief.txt").read_text()
     for key, value in dict(NUMBER=state["issue"], ISSUE=root / "tools/issue.md", TOOLS=root / "tools",
@@ -357,7 +305,7 @@ def brief(root: Path, state: dict) -> str:
 
 
 def settled(number: int) -> str:
-    """Why nobody should work on this issue now, if so. A private run is invisible, so others may solve it meanwhile."""
+    """Why nobody should work on this issue now, if so. Others may have solved it meanwhile."""
     def ask(*cmd):
         return json.loads(subprocess.check_output(["gh", *cmd, "--repo", bi.REPO], timeout=120))
     if ask("issue", "view", str(number), "--json", "state")["state"] != "OPEN":
@@ -365,105 +313,3 @@ def settled(number: int) -> str:
     raw = ask("pr", "list", "--state", "open", "--limit", "500", "--json", "number,body")
     rivals = sorted(p["number"] for p in raw if number in pick.closes(p["body"]))
     return "closed by " + ", ".join(f"#{n}" for n in rivals) if rivals else ""
-
-
-def solve(root: Path, state: dict) -> str:
-    """Work, verify, read, and carry each finding back to the same session."""
-    before = state.get("before", dict(checks=0, readings=0))  # what was spent before main moved
-    while state["phase"] in ("work", "check", "read"):
-        try:
-            taken = "" if state.get("compare") else settled(state["issue"])
-        except (subprocess.SubprocessError, ValueError):
-            taken = ""  # GitHub is out of reach. The next turn asks again.
-        if taken:
-            finish(root, state, "taken")
-            save(root, state, note=taken)
-            break
-        word = ending(root)
-        if state["phase"] == "work":
-            limit = state["limit_usd"] - HANDOVER
-            if state["usd"] >= limit or state["checks"] - before["checks"] >= CHECKS:
-                state["pending"] = ("Your budget is used. Stop the work now. Update REPORT.md for whoever continues: what "
-                                    "is proved, what is left, what you tried and why it failed.")
-                turn(root, state, state["usd"] + HANDOVER)
-                finish(root, state, "exhausted")
-                break
-            turn(root, state, limit)
-            word = ending(root)
-            if word == "blocked":
-                finish(root, state, "blocked")
-            elif word and (wrong := letter(root)):
-                state["pending"] = f"{wrong} Write it, and change nothing else.\n\n{PULL}"
-            elif word:
-                save(root, state, phase="check", note=f"the agent says {word}")
-            else:
-                state["pending"] = ("Your turn ended without a REPORT.md that begins with ready, partial or blocked. "
-                                    "Continue the work, or write it if you have finished.")
-        elif state["phase"] == "check":
-            ok, log = check(root, state, word)
-            again = not ok and state["checks"] > before["checks"] and repeated(root, state["checks"] + 1)
-            save(root, state, checks=state["checks"] + 1, phase="read" if ok else "work",
-                 note="verified" if ok else "refused: " + log.splitlines()[0][:160],
-                 pending=f"The verifier refused the change. Fix the cause and update REPORT.md.\n\n{log}")
-            if again:  # the agent answered a refusal without a change, so the operator has to look
-                finish(root, state, "disputed")
-        else:
-            verdict = reading(root, state)
-            if not verdict["overstated"] and (verdict["delivers"] == "all" or
-                                              word == "partial" and verdict["delivers"] == "part"):
-                finish(root, state, word)
-            elif state["readings"] - before["readings"] >= READINGS:
-                finish(root, state, "disputed")
-            else:
-                save(root, state, phase="work", note="the reading goes back to the agent", pending=(
-                    "The change is verified. A reader who saw the issue and the statements, not your reasoning, "
-                    "found this. Test each point. Close a gap if you can. If you cannot, say so in REPORT.md and "
-                    "make its first word partial. If the reader is wrong, leave the work as it is and say why "
-                    "in REPORT.md.\n\n" + json.dumps(verdict, indent=2, ensure_ascii=False)))
-    return state["phase"]
-
-
-@contextmanager
-def held(root: Path):
-    """The state of one issue. Only one process works on it at a time."""
-    with (root / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield json.loads((root / "state.json").read_text())
-
-
-def carry(root: Path, **changes) -> str:
-    """Take one issue from wherever it stands to an ending."""
-    with held(root) as state:
-        return solve(root, state | changes)
-
-
-def main() -> int:
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("issue", type=int)
-    cli.add_argument("home", type=Path, help="a private folder outside any checkout")
-    cli.add_argument("--base", help="full commit of main with a finished build and image")
-    cli.add_argument("--author", default=MODEL)
-    cli.add_argument("--reader", default=MODEL)
-    cli.add_argument("--compare", action="store_true", help="go on when somebody's open pull request closes the issue")
-    cli.add_argument("--usd", type=float, default=20.0, help="spending limit for this issue")
-    args = cli.parse_args()
-    verifier.equipped()  # now, not after an hour of work
-    home = args.home.resolve()
-    if home.is_relative_to(workspace.REPO):
-        cli.error("choose a folder outside the checkout")
-    root = home / str(args.issue)
-    if not root.exists():
-        if not args.base or not re.fullmatch(r"[0-9a-f]{40}", args.base):
-            cli.error("a new issue needs --base, the full commit id")
-        if not args.compare and (taken := settled(args.issue)):
-            cli.error(f"#{args.issue} is not free: {taken}")
-        start(root, args.issue, args.base, dict(author=args.author, reader=args.reader, limit_usd=args.usd))
-    try:
-        return 0 if carry(root, compare=args.compare) in ("ready", "partial", "blocked", "taken") else 3
-    except client.Refused as e:
-        print(f"The provider refused the call. Run the same command later. {e}")
-        return 2
-
-
-if __name__ == "__main__":
-    sys.exit(main())

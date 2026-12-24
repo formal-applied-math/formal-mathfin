@@ -101,8 +101,8 @@ def preserved(path: str, before: str, after: str, job: dict, strip=None) -> bool
 
 
 # Commands that run code while Lean compiles, add an axiom or loosen a check. Mathematics needs none
-# of them. This tells the agent early and cheaply. The guarantee is Axioms.lean, which reads the
-# compiled files: their axioms, and whether importing them would run anything.
+# of them. This reads text, so it is no proof of absence. The axiom audit in the pull request's build
+# reads the compiled library, and a person reads the change before it is merged.
 COMMANDS = re.compile(r"""(?<![\w.'])(?:
     run_(?:cmd|elab|tac|meta) | by_elab | eval_expr | (?:builtin_)?initialize | macro(?:_rules)? | elab(?:_rules)?
   | syntax | binder_predicate | (?:declare|register)_\w+ | d?simproc(?:_decl)? | unsafe | implemented_by | extern

@@ -20,7 +20,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
     words, gate, read, build, clash = map(iter, (words, gate, read, build, clash))
     sent, log = [], []
 
-    def turn(root, st, limit, seconds, room):
+    def turn(root, st, limit, seconds):
         sent.append(st["pending"])
         st.update(turns=st["turns"] + 1, usd=st["usd"] + 1)
         if draft:
@@ -28,7 +28,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
         solve.write(root / "src/PULL.md", "a title\n\nwhat is proved.")
         solve.write(root / "src/REPORT.md", next(words))
 
-    def check(root, st, word, assemble):
+    def check(root, st, word):
         log.append("gates")
         ok, said = next(gate)
         for name in ("source.patch", "verified.patch"):
@@ -46,7 +46,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
         log.append("follow")
         st.update(phase="check", pending="moved", moves=st.get("moves", 0) + 1)
     for where, name, new in ((solve, "turn", turn), (solve, "check", check), (solve, "reading", verdict("reader")),
-                             (cloud, "statement", verdict("statement")), (cloud.land, "commit", lambda *a: None),
+                             (cloud, "statement", verdict("statement")), (cloud, "room", lambda *a: None), (cloud.land, "commit", lambda *a: None),
                              (cloud, "clashes", lambda tree: next(clash, False)), (cloud, "follow", follow),
                              (cloud, "draft", lambda *a: log.append("draft") or "sha"),
                              (cloud, "built", lambda sha: log.append("build") or next(build))):
@@ -138,6 +138,33 @@ def test_the_solver_passes_over_what_it_tried_before(monkeypatch):
     monkeypatch.setattr(solve, "settled", lambda n: "closed by #9")
     with pytest.raises(SystemExit, match="closed by #9"):
         cloud.choose(5)
+
+
+def test_the_claim_is_posted_once_and_with_the_operators_token(monkeypatch):
+    comments = [dict(author=dict(login="somebody"), body=cloud.CLAIM)]
+    monkeypatch.setenv("PUSH_TOKEN", "theirs")
+    monkeypatch.setattr(cloud.subprocess, "check_output", lambda *a, **k: json.dumps(dict(comments=comments)))
+    monkeypatch.setattr(cloud.subprocess, "run", lambda cmd, env, **k: comments.append(
+        dict(author=dict(login=pick.MAINTAINER), body=cmd[-1], token=env["GH_TOKEN"])))
+    cloud.claim(608)
+    cloud.claim(608)
+    assert [(c["body"], c["token"]) for c in comments[1:]] == [(cloud.CLAIM, "theirs")]
+
+
+def test_the_agents_own_count_leaves_the_generated_file_as_it_was(tmp_path, monkeypatch):
+    monkeypatch.setattr(cloud.subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
+    monkeypatch.setattr(gates, "box", lambda *a: None)
+    cloud.room(tmp_path, dict(container="x", context="c"))
+    src, slot = tmp_path / "src", tmp_path / "slot"
+    for at, text in (("src/docs", "base"), ("tools/original/docs", "base")):
+        solve.write(tmp_path / at / "blueprint_nodes.json", text)
+    (slot / "lake").write_text('#!/bin/sh\ncase "$*" in *index.json*) echo i > scratch/index.json;; *export*Blue*) echo new;; esac\n')
+    (slot / "python3").write_text('#!/bin/sh\ncat docs/blueprint_nodes.json\nexit 1\n')
+    (slot / "python3").chmod(0o755)
+    monkeypatch.undo()
+    done = subprocess.run(["bash", slot / "counts"], cwd=src, env=dict(PATH=f"{slot}:/usr/bin:/bin"), capture_output=True, text=True)
+    assert (done.returncode, done.stdout, done.stderr) == (1, "new\n", "")
+    assert (src / "docs/blueprint_nodes.json").read_text() == "base"
 
 
 def test_a_conflict_with_main_is_seen_before_the_push(tmp_path, monkeypatch):

@@ -1,4 +1,4 @@
-"""Hold a change to everything CI will ask of it, and to this package's own rules, and name every fault at once.
+"""Hold a change to everything CI will ask of it, and to the rules in ``verifier.py``, and name every fault at once.
 
 This is no judge. It runs over the library the agent compiled, so that it takes minutes. The pull request's own build
 decides: it starts from main's compiled files, on another machine, under a workflow no contribution can change.
@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from concurrent.futures import ThreadPoolExecutor
 import json
-import os
 from pathlib import Path
 import re
 import shutil

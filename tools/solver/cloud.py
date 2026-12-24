@@ -23,9 +23,9 @@ import time
 from tools.verify import blueprint_issues as bi
 from . import client, gates, land, pick, solve, verifier, workspace
 from .records import SOURCE, derived
-from .run import CLAIM, claim
 
 CHECKS, READINGS, MOVES = 8, 5, 3
+CLAIM = "working on this one now. i'll write here if i get stuck."
 DRAFT = "scratch/Statement.lean"
 STATEMENT = f"""This first turn ends with step 1. Look at what the library has and plan the proof, so that the statement is one
 you can prove. Then leave the definitions and statements you will deliver in {DRAFT}, compiled, with `sorry` for each
@@ -67,20 +67,6 @@ def write_token() -> dict[str, str]:
 
 # --- The machine -----------------------------------------------------------------------------------------------------
 
-def library(refs: Path, base: str) -> Path:
-    """What an agent may read of this commit: the declaration index and the sources of the pinned packages."""
-    context = refs / base
-    if not context.exists():
-        refs.mkdir(parents=True, exist_ok=True)
-        made = refs / f"{base}.tmp"
-        shutil.rmtree(made, ignore_errors=True)
-        workspace.index_of(base, made)
-        for package, folder in (("mathlib", "Mathlib"), ("BrownianMotion", "BrownianMotion")):
-            shutil.copytree(workspace.REPO / ".lake/packages" / package / folder, made / package / folder)
-        made.rename(context)
-    return context
-
-
 TOOL = """#!/bin/sh
 exec timeout 900 /lean/bin/{0} "$@"
 """
@@ -88,6 +74,18 @@ SHELL = """#!/bin/bash
 umask 0
 export PATH=/slot:/lean/bin:$PATH HOME=/root
 exec bash -c "$1"
+"""
+# What the gates will count, over the library the agent has just built. The generated file it needs goes back at the end.
+COUNTS = """#!/bin/bash
+set -e
+mkdir -p scratch
+lake build MathFinLib mathfinlib_index blueprint_export
+lake env .lake/build/bin/mathfinlib_index scratch/index.json 2 & index=$!
+lake env .lake/build/bin/blueprint_export MathFinLib.Blueprint > scratch/nodes.json
+wait $index
+trap 'cp {0}/original/{1} {1}' EXIT
+cp scratch/nodes.json {1}
+python3 -B -m tools.verify.ratchet check --index scratch/index.json
 """
 
 
@@ -98,6 +96,7 @@ def room(root: Path, state: dict) -> None:
     solve.write(root / "slot/shell", SHELL, 0o755)
     for tool in ("lake", "lean"):
         solve.write(root / "slot" / tool, TOOL.format(tool), 0o755)
+    solve.write(root / "slot/counts", COUNTS.format(root / "tools", bi.NODES_JSON), 0o755)
     src = root / "src"
     gates.box(state["container"], f"{src}:{src}", *(f"{p}:{p}:ro" for p in (src / ".git", root / "tools", state["context"])),
               f"{root / 'slot'}:/slot:ro")
@@ -119,6 +118,15 @@ def choose(number: int | None) -> int:
     raise SystemExit("No issue is left that is free, ready and untried")
 
 
+def claim(number: int) -> None:
+    """Tell people that the issue is being worked on, once, from the operator's account."""
+    raw = json.loads(subprocess.check_output(
+        ["gh", "issue", "view", str(number), "--repo", bi.REPO, "--json", "comments"], timeout=120))
+    if not any(c["author"]["login"] == pick.MAINTAINER and c["body"].strip() == CLAIM for c in raw["comments"]):
+        subprocess.run(["gh", "issue", "comment", str(number), "--repo", bi.REPO, "--body", CLAIM], check=True,
+                       stdout=subprocess.DEVNULL, timeout=120, env=write_token())
+
+
 def clashes(tree: Path) -> bool:
     """Whether the commit conflicts with main as it is now. GitHub builds no pull request that does."""
     subprocess.run(["git", "fetch", "--quiet", f"https://github.com/{bi.REPO}.git", "main"], cwd=tree, check=True, timeout=600)
@@ -138,7 +146,6 @@ def follow(root: Path, state: dict) -> None:
     else:
         raise RuntimeError("Main holds a conflicting change, and no build of it has passed yet")
     subprocess.run(["docker", "rm", "-f", state["container"]], capture_output=True, timeout=120)
-    library(root.parent / "refs", base)
     land.move(root, state, base)
 
 
@@ -238,9 +245,11 @@ def work(root: Path, state: dict, minutes: float) -> str:
             if time.time() > end or state["usd"] >= limit or state["checks"] >= CHECKS or state["readings"] >= READINGS:
                 state["pending"] = ("Stop the work now. Update REPORT.md for whoever continues: what is proved, what is left, "
                                     "what you tried and why it failed.")
-                timed(state, "agent", solve.turn, root, state, state["usd"] + solve.HANDOVER, 600, room)
+                room(root, state)
+                timed(state, "agent", solve.turn, root, state, state["usd"] + solve.HANDOVER, 600)
                 return "exhausted"
-            timed(state, "agent", solve.turn, root, state, limit, max(60, end - time.time()), room)
+            room(root, state)
+            timed(state, "agent", solve.turn, root, state, limit, max(60, end - time.time()))
             idle = 0 if ran(root, state) else idle + 1
             if idle == 3:
                 raise RuntimeError("Three turns in a row did no work. The client or the provider is at fault")
@@ -261,7 +270,7 @@ def work(root: Path, state: dict, minutes: float) -> str:
         if wrong := solve.letter(root):
             state.update(phase="work", pending=f"{wrong} Write it, and change nothing else.\n\n{solve.PULL}")
             continue
-        ok, log = timed(state, "gates", solve.check, root, state, word, gates.assemble)
+        ok, log = timed(state, "gates", solve.check, root, state, word)
         again = state["checks"] and solve.repeated(root, state["checks"] + 1)
         solve.save(root, state, checks=state["checks"] + 1, phase="work",
                    note="passes the gates" if ok else "refused: " + log.splitlines()[0][:160],
@@ -330,9 +339,9 @@ def replay(home: Path, commit: str) -> None:
     old, new = (solve.frontier(git("show", f"{c}:{solve.FRONTIER}").decode()) for c in (base, commit))
     said = git("log", "-1", "--format=%b", commit).decode()
     state = dict(issue=min(pick.closes(said), default=0), base=base, labels=sorted(old.keys() - new.keys()), checks=0,
-                 context=str(library(home / "refs", parent)))
+                 context=str(workspace.references(home / "refs", parent)))
     began = time.time()
-    ok, log = solve.check(root, state, "ready", gates.assemble)
+    ok, log = solve.check(root, state, "ready")
     print(f"{'accepted' if ok else 'refused'} {commit[:9]} in {(time.time() - began) / 60:.1f} minutes")
     print((root / "checks/1/steps.log").read_text())
     if not ok:
@@ -355,14 +364,9 @@ def main() -> int:
         return 0
     number, base = choose(args.issue), land.newest()
     say(f"#{number} on {base[:9]}")
-    library(home / "refs", base)
     root = home / str(number)
     state = solve.start(root, number, base, dict(author=solve.MODEL, reader=solve.MODEL, limit_usd=args.usd))
-    os.environ["GH_TOKEN"], job = os.environ["PUSH_TOKEN"], os.environ.get("GH_TOKEN", "")
-    try:
-        claim(number)
-    finally:
-        os.environ["GH_TOKEN"] = job
+    claim(number)
     outcome = "stopped"
     try:
         outcome = work(root, state, args.minutes)
