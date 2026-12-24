@@ -298,9 +298,8 @@ theorem exists_two_strikes_fxPremiumIncludedDelta_call (hS : 0 < S) (hσ : 0 < �
   exact ⟨K₁, K₂, hK₁, h1A.lt_of_ne fun h ↦ hgA.ne' (h ▸ h1),
     h2A.lt_of_ne fun h ↦ hgA.ne' (h ▸ h2), (hg hK₁).trans h1, (hg hK₂).trans h2⟩
 
-/-- **A premium-included put delta determines the strike.** Every negative level is the
-premium-included delta of exactly one put. Levels below `−1` occur too: deep in the money the
-premium exceeds one unit of the foreign currency. -/
+/-- **A premium-included put delta determines the strike.** Every negative level,
+below `−1` too, is the premium-included delta of exactly one put. -/
 theorem existsUnique_strike_fxPremiumIncludedDelta_put (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)
     {Δ : ℝ} (hΔ : Δ < 0) :
     ∃! K, 0 < K ∧ fxPremiumIncludedDelta (fun s ↦ bsDivPutPrice K r_d r_f σ s τ) S = Δ := by

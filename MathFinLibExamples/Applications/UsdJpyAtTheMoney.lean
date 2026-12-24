@@ -15,8 +15,8 @@ premium-included delta. On 28 November 2008 the spot was 95.47 yen, the one-year
 rates were 1.74% and 3.74%, and the one-year at-the-money volatility was 14.85% (Bossens, Rayée,
 Skantzos and Deelstra, Table 1).
 
-* That volatility belongs to a strike between 92.5 and 92.6 yen (`atm_strike`). A reader who uses the
-  Black–Scholes delta puts it between 94.6 and 94.7 yen, two yen higher
+* That volatility belongs to a strike between 92.5 and 92.6 yen (`atm_strike`). A reader who uses
+  the Black–Scholes delta puts it between 94.6 and 94.7 yen, two yen higher
   (`atm_strike_blackScholes_delta`).
 * A call of premium-included delta 1/4 exists on both sides of the at-the-money strike
   (`quarter_delta_call_strikes`). So "25-delta call" names a strike only with a further
@@ -93,7 +93,8 @@ on the two sides of the at-the-money strike, both have premium-included delta 1/
 theorem quarter_delta_call_strikes :
     ∃ K₁ K₂ : ℝ, 0 < K₁ ∧ K₁ < K₂ ∧ K₁ < 92.6 ∧ 92.5 < K₂ ∧
       fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₁ 0.0174 0.0374 0.1485 s 1) 95.47 = 1 / 4 ∧
-      fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₂ 0.0174 0.0374 0.1485 s 1) 95.47 = 1 / 4 := by
+      fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₂ 0.0174 0.0374 0.1485 s 1) 95.47
+        = 1 / 4 := by
   have hΔ : (1 / 4 : ℝ) < exp (-(0.0374 * 1)) * exp (-(0.1485 ^ 2 * 1 / 2)) / 2 := by
     rw [← Real.exp_add]
     linarith [(exp_mem_Ioo (x := -(0.0374 * 1) + -(0.1485 ^ 2 * 1 / 2)) (a := 0.95) (b := 1)
