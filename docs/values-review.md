@@ -139,6 +139,47 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1546, modules 1809 — finance models on one Itô differential
+
+Three reviewers split the eight lenses and read the branch after it compiled. They found no false or
+vacuous theorem. The delta hedge, simple strategies, the change of numéraire, loss-versus-rebalancing,
+Merton's equity and the bond market each had their own notion of a price process and of its gain. They
+are stated now with `HasItoDifferential` and one notion of a self-financing portfolio. The findings
+below were fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** All three reports met at one missing rule. Hold `φ` in the assets and put
+  the rest of `X` in the bank account: this is self-financing if and only if `X` moves by the gains of
+  the assets and the interest on the rest (`isSelfFinancingPortfolio_residual_iff`). The Black–Scholes
+  hedge and the rebalancing strategy of a pool are the case of one asset. The delta hedge of a pricing
+  function is now a differential of the price, and the hedge follows from the rule.
+- **First principles.** The hedge is self-financing on the closed interval up to the maturity. It asks
+  only that the price be positive with constant volatility: the drift may be random and there may be
+  several Brownian motions. The settlement at the expiry was a separate module and is gone.
+- **Prose against statement.** A docstring said that a rebalancing strategy exists, and the module
+  proved its uniqueness only. `exists_isRebalancingValue` is the existence, and it is in the corpus
+  entry. The module on delta hedging claimed stochastic volatility; it says now that the pricing
+  function depends on the time and the prices, and what that covers.
+- **Proof economy.** Constant holdings were proved by hand twice beside a lemma with no user, and the
+  exponential of an integral was differentiated twice. Each has one proof
+  (`isSelfFinancingPortfolio_elim_const`, `exp_setIntegral_Ioc_eq_one_add`). Two processes with the same
+  differential differ by their initial values (`HasItoDifferential.ae_forall_sub_eq`), which replaces a
+  subtraction written out by hand. The loss of a pool with a concave value is not negative without any
+  hypothesis on the volatility.
+- **Public use.** `NumeraireChange.lean` takes the call hedge to shares of the stock, and has holdings
+  that are self-financing although the interest on the debt alone is not integrable.
+
+### Next work in order
+
+1. State the short-rate models and the remaining users of the older integral with
+   `HasItoDifferential`, and remove that integral. [#951]
+2. A market form of `IsSelfFinancing` that ties the measure and the filtration of the Brownian family
+   to those of the market. [#951]
+3. One finite-variation argument for the two theorems that a local martingale has no drift, and one
+   lemma that a measurable function of time is predictable. [#1022]
+4. Reindexing of a portfolio, so that a traded asset can be the numéraire of a `Market`. [#951]
+5. Retire `ItoProductRule.lean`, `gbm_solves_sde` and `europeanCall_hedge_in_price`, or connect them.
+   [#951]
+
 ## 2026-12-24 — corpus 1546, modules 1804 — one theory of stochastic differential equations
 
 Three reviewers split the eight lenses and read the branch after its first form. Three others then read
