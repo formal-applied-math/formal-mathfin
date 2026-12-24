@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 public import MathFinLib.Probability.Martingales.Semimartingale.BichtelerDellacherie
@@ -344,8 +345,7 @@ theorem exists_slices_eLpNorm_supBefore_le [Fintype κ] [Countable ι] [IsFinite
           ≤ a * eLpNorm (supBefore V fun ω ↦ min (ζ ω) (σ j ω)) 2 P
             + θ * eLpNorm (supBefore V fun ω ↦ min (ζ ω) (σ (j + 1) ω)) 2 P := by
   classical
-  have hcomp : 𝓕₊.IsComplete P := ⟨fun s hs t ↦
-    𝓕.le_rightCont t _ (Filtration.IsComplete.measurableSet_of_null hs t)⟩
+  have hcomp : 𝓕₊.IsComplete P := isComplete_rightCont
   have hZ' (k : κ) : IsIntegrator 𝓕₊ P (Z k) :=
     (isIntegrator_iff_isSemimartingale_rightCont.1 (hZ k)).2.isIntegrator
   -- the size of one slice

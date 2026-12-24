@@ -1792,6 +1792,7 @@ public import MathFinLib.Probability.Laws.Entropy.LogDensityClosure
 
 -- families of laws, optional sections, robust Snell envelopes, robust American prices
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws

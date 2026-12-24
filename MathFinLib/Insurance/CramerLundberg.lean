@@ -35,8 +35,8 @@ equation is the case of equality (`cramerLundberg_embedded_ruin_le`).
 
 This proof uses the law of the first waiting time, independence of the first waiting time and
 claim, and i.i.d. gaps `c Tₖ − Xₖ`. The path comparison in `CramerLundbergProcess` identifies
-ruin of the walk with ruin in continuous time. The application in `PoissonRuin` derives the
-waiting-time and gap hypotheses from the Poisson model with independent i.i.d. claims.
+ruin of the walk with ruin in continuous time. For the claims of a Poisson process `PoissonRuin` has
+the bound without these hypotheses on the walk, from the inequality in continuous time.
 
 ## Main definitions
 
