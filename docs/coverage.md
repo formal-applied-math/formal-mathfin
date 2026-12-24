@@ -603,6 +603,33 @@ In the [worked example](../MathFinLibExamples/Applications/JointDefaultClayton.l
 default together under this copula. The probability of the second default given the first tends to
 `2^(−1/θ)` as the names get safer, and to `0` under independence.
 
+### The bond yield under the forward measure, and the cash-settled swaption (2026-12-25)
+
+Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
+`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
+corpus goes from 1549 to 1551 entries, of which 1512 are `full` (1510 before).
+
+- The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
+  yield at the forward price is at most the mean yield under the `T₀`-forward measure
+  (`HasBondPrice.discYield_forward_le_integral`), and the contract which pays the yield at `T₀` is
+  worth at least the discounted forward yield (`HasBondPrice.discYield_forward_le_value`; Hull,
+  lecture slides, ch. 30, slides 2–4). The bond price is positive, and the discounted yield is
+  integrable. No model of the short rate is assumed.
+- The cash-settled payer swaption pays `annCash n δ S · (S - K)⁺`, with the annuity of a flat curve
+  at the swap rate `S` (Bagaria, §15.4). With `K ≥ 0` it is worth at most the physically settled
+  swaption if the last bond yields at least the swap rate whenever the option is exercised
+  (`SwapModel.value_cashSettledPayerSwaption_le`), and at least the physically settled one if the
+  last bond yields at most the swap rate then (`SwapModel.le_value_cashSettledPayerSwaption`).
+
+Not proved: the size of the yield adjustment, the case of a curve which rises in some exercised
+states and falls in others, and the growth of the difference between the settlements with the
+volatility. Bagaria's exercise claims the first inequality at the forward strike without a condition
+on the curve. In the example
+[CashOrPhysicalSettlement](../MathFinLibExamples/Applications/CashOrPhysicalSettlement.lean) the
+curve falls and the inequality is reversed. The example does not impose Bagaria's on-average
+agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
+ratio 36/35.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`

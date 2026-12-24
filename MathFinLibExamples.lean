@@ -19,6 +19,7 @@ public import MathFinLibExamples.Applications.BrownianDigital
 public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
+public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
@@ -171,6 +172,8 @@ Each application states what the library supplies and what it does not.
   that price holds one share and keeps the smaller of stock and strike.
 * `Applications.CappedCall`: a term sheet written in the payoff language and priced in a
   Black–Scholes market, with static bounds.
+* `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
+  settlement by sufficient conditions on the yield of the last bond.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the

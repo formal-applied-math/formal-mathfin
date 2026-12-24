@@ -865,6 +865,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.DiscreteMarket.noArbitrage_iff_exists_isPricingMeasure_of_finite
 
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral
+
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value
+
 /-- info: 'MathFinLib.Contracts.HasCashflows.pathPV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.HasCashflows.pathPV
@@ -912,6 +920,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Contracts.SwapModel.integral_swapRate' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.SwapModel.integral_swapRate
+
+/-- info: 'MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption
+
+/-- info: 'MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le
 
 /-- info: 'MathFinLib.Contracts.SwapModel.value_cmsSwaplet_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

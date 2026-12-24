@@ -1309,6 +1309,7 @@ public import MathFinLib.Models.Rates.LiborMartingale
 public import MathFinLib.Models.Rates.BermudanClaims
 public import MathFinLib.Models.Rates.CMSContract
 public import MathFinLib.Models.Rates.CMSAdjustment
+public import MathFinLib.Models.Rates.ConvexityAdjustment
 public import MathFinLib.Models.Rates.ShortRate
 public import MathFinLib.Models.Rates.TwoFactorShortRate
 public import MathFinLib.Models.Rates.ShortRateMarket

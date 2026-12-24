@@ -1564,6 +1564,13 @@
       "input_hash": "343d806e65c7b1873fc3ae5ccc8c308ed871b24d3a979e83f6df58a248ad0e80",
       "verified_at_commit": "a79db837f"
     },
+    "mf-contract-bond-yield-convexity-adjustment": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "dfb5e03914f7b3aa61b9567e2e6d595e69bf4f8d848fcf8387b32c98842ba443",
+      "verified_at_commit": "b70f8480b"
+    },
     "mf-contract-book-es-subadditive": {
       "benchmark_file": "contracts.json",
       "date": "2026-12-24",
@@ -1619,6 +1626,13 @@
       "elapsed_s": 4.0,
       "input_hash": "90cfb5ee7afd56b74222a39fd2f8cf3f8c2c42ae070626e571ce45a38130ef5e",
       "verified_at_commit": "3afc429f1"
+    },
+    "mf-contract-cash-settled-swaption": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "66beab1269b571cf2ef47385c8646c66970b1c7b8df8f0c7a6b3ca049d940a20",
+      "verified_at_commit": "b70f8480b"
     },
     "mf-contract-coupon-bond-gsr": {
       "benchmark_file": "contracts.json",

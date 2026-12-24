@@ -2093,6 +2093,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_payerSwaption_black
 
+/-- info: 'MathFinLib.Contracts.discYield_convexOn' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.discYield_convexOn
+
+/-- info: 'MathFinLib.Contracts.zcbPriceDisc_discYield' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.zcbPriceDisc_discYield
+
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_integral
+
+/-- info: 'MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.HasBondPrice.discYield_forward_le_value
+
+/-- info: 'MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption
+
+/-- info: 'MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.value_cashSettledPayerSwaption_le
+
+/-- info: 'MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.SwapModel.le_value_cashSettledPayerSwaption
+
 /-- info: 'MathFinLib.Contracts.value_cdsBuyer_eq_zero_iff' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
