@@ -156,11 +156,11 @@ theorem real_default_constGirsanovMeasure {V₀ F m r σ : ℝ} {T H : ℝ≥0} 
   have hB := isPreBrownianReal_constBtheta hW hWmeas ((m - r) / σ) H
   have hkmv := kmvPD_eq_one_sub_survival_probability_via_brownian
     (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-    (constBtheta (μ := μ) hWmeas ((m - r) / σ) H) hB hV₀ hF hσ hT (r := r)
+    (constBtheta W ((m - r) / σ) H) hB hV₀ hF hσ hT (r := r)
   simp only [Real.toNNReal_coe] at hkmv
   have hae : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H),
       (market μ hWmeas V₀ m r σ).asset () T ω
-        = bsTerminal V₀ r σ T (constBtheta (μ := μ) hWmeas ((m - r) / σ) H T ω / Real.sqrt T) := by
+        = bsTerminal V₀ r σ T (constBtheta W ((m - r) / σ) H T ω / Real.sqrt T) := by
     filter_upwards [pathAssets_physical_ae_eq hW hWmeas (S_0 := V₀) (m := m) (r := r) hσ.ne' H
       hTH] with ω hω
     exact hω.trans (pathAssets_eq_bsTerminal _ hT V₀ r σ ω)
@@ -169,7 +169,7 @@ theorem real_default_constGirsanovMeasure {V₀ F m r σ : ℝ} {T H : ℝ≥0} 
   have hcompl : {ω | (market μ hWmeas V₀ m r σ).asset () T ω ≤ F}ᶜ
       =ᵐ[constGirsanovMeasure hW hWmeas ((m - r) / σ) H]
       {ω | bsTerminal V₀ r σ T
-        (constBtheta (μ := μ) hWmeas ((m - r) / σ) H T ω / Real.sqrt T) > F} :=
+        (constBtheta W ((m - r) / σ) H T ω / Real.sqrt T) > F} :=
     Filter.eventuallyEqSet_iff.2 (hae.mono fun ω h ↦ by simp [h])
   have := probReal_compl_eq_one_sub (μ := constGirsanovMeasure hW hWmeas ((m - r) / σ) H) hA
   rw [measureReal_congr hcompl] at this

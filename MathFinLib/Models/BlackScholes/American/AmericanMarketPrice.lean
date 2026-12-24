@@ -22,9 +22,8 @@ put price of the free-boundary problem, `K · canonicalPrice`.
 
 Three steps chain.
 
-* **A continuous version of `B^θ`.** The Girsanov drift is frozen after the horizon `H`
-  (`driftContinuousMod_of_ge`), so at every time `u`, almost surely,
-  `B^θ_u = W_u + θ min(u, H)` (`constBtheta_ae_eq_path`). The right side, `constBthetaPath`, is
+* **`B^θ` path by path.** The Girsanov drift stops at the horizon `H`, so at every time `u`
+  `B^θ_u = W_u + θ min(u, H)` (`constBtheta_eq_path`). The right side, `constBthetaPath`, is
   adapted to the information of `W` and has continuous paths wherever `W` does, and as an adapted
   modification of `B^θ` it is a filtered pre-Brownian motion under `Q`
   (`isFilteredPreBrownian_constBthetaPath`, through `IsFilteredPreBrownian.congr`).
@@ -70,7 +69,7 @@ open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal
 open MathFinLib MathFinLib.BlackScholes.AmericanPut.Stopping
     MathFinLib.BlackScholes.AmericanPut.Boundary
-  ItoIntegralL2 ItoIntegralProcessContinuousModification
+  ItoIntegralL2
 
 namespace MathFinLib.Contracts.BlackScholes
 
@@ -91,20 +90,13 @@ theorem continuous_constBthetaPath {ω : Ω} (hpaths : Continuous fun t ↦ W t 
 
 variable (hWmeas : ∀ t, Measurable (W t))
 
-/-- **`B^θ` is `W_u + θ min(u, H)` at each time.** Up to `H` this is `constBtheta_drift_ae`; after
-`H` the drift is frozen at its value at `H` (`driftContinuousMod_of_ge`). -/
-theorem constBtheta_ae_eq_path (θ : ℝ) (H u : ℝ≥0) :
-    constBtheta (μ := μ) hWmeas θ H u =ᵐ[μ] constBthetaPath W θ H u := by
-  rcases le_total u H with hu | hu
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H hu] with ω hω
-    rw [hω, constBthetaPath, min_eq_left hu]
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H le_rfl] with ω hω
-    have hfreeze : constBtheta (μ := μ) hWmeas θ H u ω - W u ω
-        = constBtheta (μ := μ) hWmeas θ H H ω - W H ω := by
-      simp only [constBtheta, BthetaPred, add_sub_cancel_left]
-      exact driftContinuousMod_of_ge _ _ _ hu ω
-    rw [constBthetaPath, min_eq_right hu]
-    linarith
+omit mΩ in
+/-- **`B^θ` is `W_u + θ min(u, H)`**, the drift of the constant price of risk being `θ min(u, H)`.
+-/
+theorem constBtheta_eq_path (θ : ℝ) (H u : ℝ≥0) :
+    constBtheta W θ H u = constBthetaPath W θ H u := by
+  ext ω
+  rw [constBtheta, BthetaPred, AdaptedDrift.driftPath_const, constBthetaPath, mul_comm]
 
 variable (hW : IsPreBrownianReal W μ)
 
@@ -115,7 +107,8 @@ theorem isFilteredPreBrownian_constBthetaPath (θ : ℝ) (H : ℝ≥0) :
       (constGirsanovMeasure hW hWmeas θ H) :=
   (isFilteredPreBrownian_constBtheta hW hWmeas θ H).congr
     (fun u ↦ ((stronglyAdapted_natFiltration hWmeas u).measurable.add_const _).stronglyMeasurable)
-    fun u ↦ (withDensity_absolutelyContinuous _ _).ae_le (constBtheta_ae_eq_path hWmeas θ H u)
+    fun u ↦ (withDensity_absolutelyContinuous _ _).ae_le (ae_of_all _ (congrFun
+        (constBtheta_eq_path θ H u)))
 
 omit [IsProbabilityMeasure μ] in
 /-- **The deflated exercise value of the put is the risk-neutral put reward**, at every time up to

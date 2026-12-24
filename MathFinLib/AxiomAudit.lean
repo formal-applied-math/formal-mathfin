@@ -2334,9 +2334,10 @@ on the finite trim space. -/
 through the trim↔product transfer), so a subsequence has `Dₙₖ(ω) → 0` a.e., and the interval
 Cauchy–Schwarz `|∫₀ᵗ(⇑Vₙₖ − ⇑g)| ≤ √(T·Dₙₖ(ω)) → 0` matches the limits. -/
 
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.drift_slice_energy_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.drift_slice_energy_eq
+#print axioms MathFinLib.FilteredIto.CommonPredictable.drift_slice_energy_eq
 
 /-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2993,7 +2994,7 @@ model. -/
 
 `gainsDrift_eq_setIntegral` identifies the drift part of `∫ψ dS` with the pathwise Lebesgue
 integral of `ψb`. `gainsDrift_zero_drift` recovers the driftless integral at `b = 0`, a.e. rather
-than definitionally, since `driftContinuousMod 0` is a `limUnder` along a chosen sequence. -/
+than definitionally, since `0 : Lp` is zero only almost everywhere. -/
 
 /-- info: 'MathFinLib.PricePathDrift.gainsDrift_eq_setIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

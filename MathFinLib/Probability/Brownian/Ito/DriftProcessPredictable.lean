@@ -87,7 +87,8 @@ MSC 60H10, MSC 60H05
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT)
+    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT
+    memLp_slice)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 
@@ -270,28 +271,6 @@ theorem memLp_uncurry_driftSimpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurab
     linarith
   exact mul_le_mul hval hc (abs_nonneg _) (le_trans (abs_nonneg _) hval)
 
-/-- **The elementary-drift slice is `L²` in the time variable** (bounded step process on the
-finite measure `timeMeasure.restrict (Ioc 0 T)`). -/
-theorem memLp_slice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (V : SimpleProcess ℝ (natFiltration hBmeas)) (ω : Ω) :
-    MemLp (fun s ↦ ⇑V s ω) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := by
-  refine MemLp.of_bound
-    (((V.isStronglyPredictable.mono (natFiltration hBmeas).predictable_le_prod).comp_measurable
-        (measurable_id.prodMk measurable_const)).aestronglyMeasurable)
-    (V.valueBotBound + ∑ p ∈ V.value.support, V.valueBound) (ae_of_all _ fun s ↦ ?_)
-  rw [SimpleProcess.apply_eq, Real.norm_eq_abs]
-  refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
-  · rw [Set.indicator]
-    split_ifs with h
-    · exact V.valueBot_le_valueBotBound ω
-    · rw [abs_zero]; exact V.valueBotBound_nonneg
-  · rw [Finsupp.sum]
-    refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun p _ ↦ ?_)
-    rw [Set.indicator]
-    split_ifs with h
-    · rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω
-    · rw [abs_zero]; exact V.valueBound_nonneg
-
 /-- **Pointwise `L²` bound of the elementary drift** (bridge + Cauchy–Schwarz + interval
 extension): for `t ≤ T`, `(driftSimpleProcess V t ω)² ≤ T·∫₀ᵀ (⇑V s ω)² ds`. -/
 theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
@@ -300,14 +279,14 @@ theorem driftSimpleProcess_sq_le (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)
       ≤ (T : ℝ) * ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑V s ω) ^ 2 ∂timeMeasure := by
   rw [driftSimpleProcess_eq_setIntegral]
   have hCS := sq_integral_le_measureReal_mul (ν := timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) t))
-    (f := fun s ↦ ⇑V s ω) ((memLp_slice T hBmeas V ω).mono_measure (Measure.restrict_mono
+    (f := fun s ↦ ⇑V s ω) ((memLp_slice T V ω).mono_measure (Measure.restrict_mono
       (Set.Ioc_subset_Ioc_right htT) le_rfl))
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc,
     ENNReal.toReal_ofReal (by rw [NNReal.coe_zero, sub_zero]; exact t.coe_nonneg),
     NNReal.coe_zero, sub_zero] at hCS
   refine hCS.trans (mul_le_mul (by exact_mod_cast htT) ?_ (integral_nonneg fun s ↦ sq_nonneg _)
     T.coe_nonneg)
-  exact setIntegral_mono_set ((memLp_slice T hBmeas V ω).integrable_sq)
+  exact setIntegral_mono_set ((memLp_slice T V ω).integrable_sq)
     (ae_of_all _ fun s ↦ sq_nonneg _) (Set.Ioc_subset_Ioc_right htT).eventuallySubset
 
 /-- **Additivity** of the elementary drift in the simple process (`Finsupp.sum_add_index'`,

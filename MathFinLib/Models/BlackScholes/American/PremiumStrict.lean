@@ -195,18 +195,18 @@ which is strictly below the intrinsic value `K - S`, which the tower value domin
 theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H)
-    (hB : Measurable (constBtheta (μ := μ) hWmeas ((m - r) / σ) H).uncurry)
+    (hB : Measurable (constBtheta W ((m - r) / σ) H).uncurry)
     (hK : 0 < K) (hr : 0 < r) (hS : 0 < S_0) (hT : 0 < (T : ℝ))
     (hregion : S_0 < K * (1 - Real.exp (-(r * T)))) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanPut K T) <
       americanPutValue (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (natFiltration hWmeas)
-        (constBtheta (μ := μ) hWmeas ((m - r) / σ) H) K r 0 σ S_0 T := by
+        (constBtheta W ((m - r) / σ) H) K r 0 σ S_0 T := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hBmeas : ∀ t, Measurable (constBtheta (μ := μ) hWmeas ((m - r) / σ) H t) :=
+  have hBmeas : ∀ t, Measurable (constBtheta W ((m - r) / σ) H t) :=
     fun t => hB.comp (measurable_const.prodMk measurable_id)
   have hzeroQ : ∀ᵐ ω ∂(constGirsanovMeasure hW hWmeas ((m - r) / σ) H),
-      constBtheta (μ := μ) hWmeas ((m - r) / σ) H 0 ω = 0 :=
+      constBtheta W ((m - r) / σ) H 0 ω = 0 :=
     ItoIntegralBrownian.eval_zero_ae (isPreBrownianReal_constBtheta hW hWmeas ((m - r) / σ) H)
       hBmeas
   have hprice : (market μ hWmeas S_0 m r σ).price
@@ -218,7 +218,7 @@ theorem price_europeanPut_lt_americanPutValue_of_deep_in_the_money
   have h1 := bsPutFormula_lt_intrinsic_of_deep_in_the_money (K := K) (r := r) (σ := σ) (S := S_0)
     (T := T) hr hT hS hregion
   have h2 := payoff_le_value (P := constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-    (𝓕 := natFiltration hWmeas) (W := constBtheta (μ := μ) hWmeas ((m - r) / σ) H)
+    (𝓕 := natFiltration hWmeas) (W := constBtheta W ((m - r) / σ) H)
     (K := K) (r := r) (q := 0) (σ := σ) (S := S_0) (T := T)
     hB hzeroQ hK.le hr.le hS.le
   rw [hprice]

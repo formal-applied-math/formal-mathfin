@@ -67,7 +67,7 @@ open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2
 
 namespace MathFinLib.Contracts.BlackScholes
 
@@ -105,20 +105,12 @@ lemma natFiltration_girsanovDriver (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ)
 
 variable (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
 
-/-- `B^θ` is, at every date, the driver: for `u ≤ H` by `constBtheta_drift_ae`, and past `H` the
-drift of `B^θ` is frozen (`driftContinuousMod_of_ge`) at its value at `H`. -/
-lemma constBtheta_ae_eq_girsanovDriver (θ : ℝ) (H u : ℝ≥0) :
-    constBtheta (μ := μ) hWmeas θ H u =ᵐ[μ] girsanovDriver W θ H u := by
-  rcases le_total u H with huH | hHu
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H huH] with ω hω
-    rw [hω, girsanovDriver, min_eq_left huH]
-  · filter_upwards [constBtheta_drift_ae (μ := μ) hWmeas θ H le_rfl] with ω hω
-    have hfrozen := driftContinuousMod_of_ge H hWmeas
-      (processToLpPredictable (μ := μ) H hWmeas (isStronglyPredictable_const hWmeas θ)
-        (fun _ _ ↦ le_rfl)) hHu ω
-    simp only [constBtheta, BthetaPred] at hω ⊢
-    rw [hfrozen, girsanovDriver, min_eq_right hHu]
-    linarith
+omit [IsProbabilityMeasure μ] mΩ in
+/-- `B^θ` of the constant price of risk `θ` is the driver. -/
+lemma constBtheta_eq_girsanovDriver (θ : ℝ) (H u : ℝ≥0) :
+    constBtheta W θ H u = girsanovDriver W θ H u := by
+  ext ω
+  rw [constBtheta, BthetaPred, AdaptedDrift.driftPath_const, girsanovDriver, mul_comm θ]
 
 include hW in
 /-- **The driver is a pre-Brownian motion under the Girsanov measure.** -/
@@ -126,7 +118,7 @@ theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
     IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW hWmeas θ H) :=
   (isPreBrownianReal_constBtheta hW hWmeas θ H).congr fun u ↦
     (withDensity_absolutelyContinuous _ _).ae_le
-      (constBtheta_ae_eq_girsanovDriver (μ := μ) hWmeas θ H u)
+      (ae_of_all _ (congrFun (constBtheta_eq_girsanovDriver θ H u)))
 
 /-- The Doléans density `Z_H(θ)` of the constant integrand `θ` at the horizon `H` (`ZTpred` for
 `θ`), the density of the Girsanov measure `constGirsanovMeasure`. -/

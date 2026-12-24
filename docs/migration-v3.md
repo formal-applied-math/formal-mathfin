@@ -105,6 +105,23 @@ still require a level strictly above the median.
 
 ## Changes after v3.1.0
 
+### Girsanov drift
+
+The drift of the Girsanov theorems is the pathwise integral `AdaptedDrift.driftPath` of the market
+price of risk itself, stopped at the horizon.
+
+| Earlier API | Current API |
+|---|---|
+| `BthetaPred T hBmeas hpred hbdd` | `BthetaPred B θ T`, the process `B_u + ∫₀^{u∧T} θ ds`. |
+| `B_u + driftContinuousMod T hBmeas φ u` in the Novikov theorems | `BthetaPred B θ T u` |
+| `constBtheta hWmeas θ H` | `constBtheta W θ H` |
+| `BthetaPred_ae_eq_BthetaCont` | `BthetaPred_eq_BthetaCont`, an equality at every path. |
+| `constBtheta_ae_eq_path` | `constBtheta_eq_path`, an equality at every path. |
+| `constBtheta_ae_eq_girsanovDriver` | `constBtheta_eq_girsanovDriver`, an equality at every path. |
+| `driftContinuousMod_of_ge`, `ae_continuous_driftContinuousMod`, `driftSimpleProcess_of_ge`, `driftContinuousMod_ae_eq_integral`, `ae_ae_slice_eq` | Removed. The drift path stops at the horizon by definition and is continuous where `θ` is integrable. |
+| `memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le`, for any filtration. |
+| `drift_slice_energy_eq`, `drift_slice_sq_integrable`, `memLp_slice` | Same names in `FilteredIto.CommonPredictable`, for any filtration. |
+
 ### Martingale representation
 
 The representation theorem, replication and the uniqueness of the pricing law are proved for

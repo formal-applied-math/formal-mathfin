@@ -162,13 +162,14 @@ open Filter Topology
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
-  ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+  ItoIntegralRiemannBridge SimpleDoleansMoments
   ItoIntegralLocalised
 
 /-- **The Girsanov measure of a predictable market price of risk is an equivalent martingale
 measure.** Let `B` be a Brownian motion with its natural filtration, `θ` a predictable market price
 of risk with `E exp(½∫₀ᵀθ² ds) < ∞`, `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` the Doléans density built
-from the Itô integral of the class `φ` of `θ`, `Q = Z_T·μ`, and `B^θ_t = B_t + ∫₀ᵗθ ds`. Then the
+from the Itô integral of the class `φ` of `θ`, `Q = Z_T·μ`, and `B^θ_t
+= B_t + ∫₀^{t∧T}θ ds` (`BthetaPred`). Then the
 discounted price `D_t = S_0·exp(σ B^θ_t − ½σ² t)`, the price of a stock of volatility `σ` and
 physical drift `r + σθ_t`, is a `Q`-martingale on `[0, T]` and `Q ≈ μ`: `Q` is an `IsEMM` of the
 continuous-market frame at the horizon `T`.
@@ -187,7 +188,7 @@ theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ 
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (S_0 σ : ℝ) :
     IsEMM (natFiltration hBmeas) μ
       (fun (t : ℝ≥0) ω ↦ S_0 * Real.exp
-        (σ * (B t ω + driftContinuousMod T hBmeas φ t ω) - σ ^ 2 * (t : ℝ) / 2)) T
+        (σ * BthetaPred B θ T t ω - σ ^ 2 * (t : ℝ) / 2)) T
       (μ.withDensity fun ω ↦
         ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
   have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov

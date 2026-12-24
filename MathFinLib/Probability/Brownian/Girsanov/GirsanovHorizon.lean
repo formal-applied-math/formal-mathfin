@@ -9,22 +9,16 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFinLib.Probability.Brownian.ExpMartingaleBrownian
 public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Gaussian.GaussianMoments
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 /-! # The Girsanov drift and density after the horizon
 
-The drift `driftContinuousMod T φ` of the Girsanov theorems is built from simple processes
-supported in `[0, T]`, so after `T` it is frozen and the drift-corrected process
-`B^θ_u = B_u + driftContinuousMod T φ u` moves as `B` does. A density `Z ≥ 0` known at `T` therefore
+The drift `∫₀^{t∧T} θ ds` of the Girsanov theorems stops at `T`, so after `T` the drift-corrected
+process `B^θ_t = B_t + ∫₀^{t∧T} θ ds` moves as `B` does. A density `Z ≥ 0` known at `T` therefore
 leaves the increments of `B` after `T` Brownian: every `exp(a·B^θ − ½a²t)` keeps the martingale step
 under `Z·μ` past `T`. The density of the bounded theorem is such a `Z`.
 
 ## Main results
 
-* `MathFinLib.ItoIntegralProcessContinuousModification.driftContinuousMod_of_ge`: the drift is
-  frozen after `T`.
-* `MathFinLib.ItoIntegralProcessContinuousModification.ae_continuous_driftContinuousMod`: almost
-  surely the drift has continuous paths.
 * `MathFinLib.aestronglyMeasurable_ZTpred`: the bounded Girsanov density is a.e. `𝓕_T`-measurable.
 * `MathFinLib.setIntegral_expDrift_tail`: the exponential martingale step past the horizon.
 
@@ -43,120 +37,15 @@ MSC 60J65, MSC 60G44
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.AdaptedDrift (driftPath)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
-open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
-open MathFinLib.FilteredIto.CommonContinuous (approxSeq)
+open ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
-
-/-! ### The drift is frozen after the horizon and has continuous paths -/
-
-namespace ItoIntegralProcessContinuousModification
-
-/-- A simple process supported in `[0, T]` has elementary drift constant on `[T, ∞)`. -/
-lemma driftSimpleProcess_of_ge (hBmeas : ∀ t, Measurable (B t))
-    (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) {T t : ℝ≥0}
-    (hV : ∀ p ∈ V.value.support, p.2 ≤ T) (hTt : T ≤ t) (ω : Ω) :
-    driftSimpleProcess hBmeas V t ω = driftSimpleProcess hBmeas V T ω := by
-  unfold driftSimpleProcess
-  refine Finsupp.sum_congr fun p hp ↦ ?_
-  have h2 := hV p hp
-  have h1 := V.le_of_mem_support_value p hp
-  simp only [min_eq_left h2, min_eq_left (h2.trans hTt), min_eq_left (h1.trans h2),
-    min_eq_left (h1.trans (h2.trans hTt))]
-
-variable {μ : Measure Ω} [IsProbabilityMeasure μ]
-
-/-- **The limit drift is frozen after `T`.** `driftContinuousMod T φ t = driftContinuousMod T φ T`
-for `t ≥ T`: each approximant is `T`-bounded, so its drift is constant past `T`. -/
-lemma driftContinuousMod_of_ge (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {t : ℝ≥0} (hTt : T ≤ t) (ω : Ω) :
-    driftContinuousMod T hBmeas φ t ω = driftContinuousMod T hBmeas φ T ω := by
-  unfold driftContinuousMod
-  congr 1
-  funext n
-  exact driftSimpleProcess_of_ge hBmeas _ ((approxSeq T hBmeas φ).choose n).property hTt ω
-
-/-- **Path continuity of the limit drift.** Almost surely `t ↦ driftContinuousMod T φ t ω` is
-continuous. On `[0, T]` the elementary drifts `Dₙ` of the approximating sequence have
-`sup |Dₙ − Dₙ₊₁| < (3/4)ⁿ` eventually (`drift_ae_eventually_sup_lt`), so `D_N + ∑ₖ (D_{N+k+1} −
-D_{N+k})` is a Weierstrass series of continuous functions (`continuousOn_tsum`) and equals the
-pointwise limit; past `T` the drift is frozen (`driftContinuousMod_of_ge`). -/
-theorem ae_continuous_driftContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ∀ᵐ ω ∂μ, Continuous fun t ↦ driftContinuousMod T hBmeas φ t ω := by
-  set V := (approxSeq T hBmeas φ).choose with hVdef
-  have hV := (approxSeq T hBmeas φ).choose_spec
-  filter_upwards [drift_ae_eventually_sup_lt T hBmeas φ V hV,
-    driftContinuousMod_tendsto T hBmeas φ] with ω hω htend
-  obtain ⟨N, hN⟩ := eventually_atTop.mp hω
-  have hDcont (n : ℕ) : Continuous fun t ↦ driftSimpleProcess hBmeas (V n).val t ω :=
-    driftSimpleProcess_continuous hBmeas (V n).val ω
-  have hbound (k : ℕ) (t : ℝ≥0) (ht : t ≤ T) :
-      ‖driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-          - driftSimpleProcess hBmeas (V (N + k)).val t ω‖ ≤ (3 / 4 : ℝ) ^ (N + k) := by
-    have hlin : driftSimpleProcess hBmeas (V (N + k)).val t ω
-          - driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-        = driftSimpleProcess hBmeas (V (N + k) - V (N + (k + 1))).val t ω := by
-      have hcoe : ((V (N + k) - V (N + (k + 1))).val : SimpleProcess ℝ (natFiltration hBmeas))
-          = (V (N + k)).val - (V (N + (k + 1))).val := rfl
-      rw [hcoe]
-      exact (congrFun (driftSimpleProcess_sub hBmeas (V (N + k)).val (V (N + (k + 1))).val t)
-        ω).symm
-    rw [Real.norm_eq_abs, abs_sub_comm, hlin]
-    exact (drift_norm_le_iSup_Iic hBmeas (V (N + k) - V (N + (k + 1))).val ω ht).trans
-      (hN (N + k) (Nat.le_add_right N k)).le
-  have hsum : Summable fun k : ℕ ↦ (3 / 4 : ℝ) ^ (N + k) := by
-    simp_rw [pow_add]
-    exact (summable_geometric_of_lt_one (by norm_num) (by norm_num)).mul_left _
-  have hon : ContinuousOn (fun t ↦ driftContinuousMod T hBmeas φ t ω) (Set.Iic T) := by
-    have hcts : ContinuousOn (fun t ↦ driftSimpleProcess hBmeas (V N).val t ω
-        + ∑' k, (driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-          - driftSimpleProcess hBmeas (V (N + k)).val t ω)) (Set.Iic T) :=
-      (hDcont N).continuousOn.add (continuousOn_tsum
-        (fun k ↦ ((hDcont _).sub (hDcont _)).continuousOn) hsum
-        (fun k t ht ↦ hbound k t ht))
-    refine hcts.congr fun t ht ↦ ?_
-    have hS : Summable fun k : ℕ ↦ (driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-        - driftSimpleProcess hBmeas (V (N + k)).val t ω) :=
-      Summable.of_norm (Summable.of_nonneg_of_le (fun k ↦ norm_nonneg _)
-        (fun k ↦ hbound k t ht) hsum)
-    have h1 : Tendsto (fun K ↦ driftSimpleProcess hBmeas (V (N + K)).val t ω) atTop
-        (𝓝 (driftContinuousMod T hBmeas φ t ω)) :=
-      (htend t ht).comp (tendsto_atTop_mono (fun K ↦ Nat.le_add_left K N) tendsto_id)
-    have h2 : Tendsto (fun K ↦ driftSimpleProcess hBmeas (V N).val t ω
-        + ∑ k ∈ Finset.range K, (driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-          - driftSimpleProcess hBmeas (V (N + k)).val t ω)) atTop
-        (𝓝 (driftSimpleProcess hBmeas (V N).val t ω
-          + ∑' k, (driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-            - driftSimpleProcess hBmeas (V (N + k)).val t ω))) :=
-      hS.hasSum.tendsto_sum_nat.const_add _
-    have h3 : (fun K ↦ driftSimpleProcess hBmeas (V (N + K)).val t ω)
-        = fun K ↦ driftSimpleProcess hBmeas (V N).val t ω
-          + ∑ k ∈ Finset.range K, (driftSimpleProcess hBmeas (V (N + (k + 1))).val t ω
-            - driftSimpleProcess hBmeas (V (N + k)).val t ω) := by
-      funext K
-      have := Finset.sum_range_sub (fun k ↦ driftSimpleProcess hBmeas (V (N + k)).val t ω) K
-      simp only [add_zero] at this
-      linarith
-    rw [h3] at h1
-    exact tendsto_nhds_unique h1 h2
-  have hmin : (fun t ↦ driftContinuousMod T hBmeas φ t ω)
-      = fun t ↦ driftContinuousMod T hBmeas φ (min t T) ω := by
-    funext t
-    rcases le_total t T with h | h
-    · rw [min_eq_left h]
-    · rw [min_eq_right h]
-      exact driftContinuousMod_of_ge T hBmeas φ h ω
-  rw [hmin]
-  exact hon.comp_continuous (continuous_id.min continuous_const) (fun t ↦ min_le_right t T)
-
-end ItoIntegralProcessContinuousModification
 
 /-! ### The density is `𝓕_T`-measurable and Brownian increments are mean-one exponentials -/
 
@@ -221,18 +110,18 @@ lemma integral_exp_increment (hBr : IsPreBrownianReal B μ) {s t : ℝ≥0} (hst
 
 include hB in
 /-- **The exponential martingale step past the horizon.** Let `Z ≥ 0` be a.e. `𝓕_T`-measurable and
-`B^θ = B + driftContinuousMod T φ`. For `T ≤ s ≤ t` and `A ∈ 𝓕_s`, the integrals of
-`exp(a B^θ − a²·/2)` at `t` and at `s` over `A` agree under `Z·μ`. Past `T` the drift is frozen,
+`B^θ_t = B_t + ∫₀^{t∧T} θ ds` with `θ` predictable. For `T ≤ s ≤ t` and `A ∈ 𝓕_s`, the integrals of
+`exp(a B^θ − a²·/2)` at `t` and at `s` over `A` agree under `Z·μ`. Past `T` the drift is constant,
 so the value at `t` is the value at `s` times `exp(a(B_t − B_s) − a²(t−s)/2)`, which is
 independent of `𝓕_s` with mean one (`integral_exp_increment`). -/
 theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {Z : Ω → ℝ}
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {Z : Ω → ℝ}
     (hZ : AEStronglyMeasurable[natFiltration hBmeas T] Z μ) (hZpos : ∀ ω, 0 ≤ Z ω) (a : ℝ)
     {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[natFiltration hBmeas s] A) :
-    ∫ ω in A, Real.exp (a * (B t ω + driftContinuousMod T hBmeas φ t ω) - a ^ 2 * (t : ℝ) / 2)
+    ∫ ω in A, Real.exp (a * (B t ω + driftPath θ (min t T) ω) - a ^ 2 * (t : ℝ) / 2)
         ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω))
-      = ∫ ω in A, Real.exp (a * (B s ω + driftContinuousMod T hBmeas φ s ω)
+      = ∫ ω in A, Real.exp (a * (B s ω + driftPath θ (min s T) ω)
           - a ^ 2 * (s : ℝ) / 2)
         ∂(μ.withDensity fun ω ↦ ENNReal.ofReal (Z ω)) := by
   have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
@@ -243,14 +132,13 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
   rw [setIntegral_withDensity_ofReal hZamb hZpos _ hAm,
     setIntegral_withDensity_ofReal hZamb hZpos _ hAm]
   obtain ⟨Ns, hNsdef⟩ : ∃ Ns : Ω → ℝ, ∀ ω, Ns ω =
-      Real.exp (a * (B s ω + driftContinuousMod T hBmeas φ s ω) - a ^ 2 * (s : ℝ) / 2) :=
+      Real.exp (a * (B s ω + driftPath θ (min s T) ω) - a ^ 2 * (s : ℝ) / 2) :=
     ⟨_, fun _ ↦ rfl⟩
   obtain ⟨G, hGdef⟩ : ∃ G : Ω → ℝ, ∀ ω,
       G ω = Real.exp (a * (B t ω - B s ω) - a ^ 2 * ((t : ℝ) - s) / 2) := ⟨_, fun _ ↦ rfl⟩
-  have hM : ∀ ω, driftContinuousMod T hBmeas φ t ω = driftContinuousMod T hBmeas φ s ω :=
-    fun ω ↦ (driftContinuousMod_of_ge T hBmeas _ (hTs.trans hst) ω).trans
-      (driftContinuousMod_of_ge T hBmeas _ hTs ω).symm
-  have hsplit (ω : Ω) : Real.exp (a * (B t ω + driftContinuousMod T hBmeas φ t ω)
+  have hM : ∀ ω, driftPath θ (min t T) ω = driftPath θ (min s T) ω := fun ω ↦ by
+    rw [min_eq_right (hTs.trans hst), min_eq_right hTs]
+  have hsplit (ω : Ω) : Real.exp (a * (B t ω + driftPath θ (min t T) ω)
       - a ^ 2 * (t : ℝ) / 2) = Ns ω * G ω := by
     rw [hNsdef, hGdef, ← Real.exp_add]
     congr 1
@@ -260,12 +148,11 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
   have hZ'sm : StronglyMeasurable[natFiltration hBmeas s] Z' :=
     hZ.stronglyMeasurable_mk.mono ((natFiltration hBmeas).mono hTs)
   have hNssm : StronglyMeasurable[natFiltration hBmeas s] Ns := by
-    have : Ns = fun ω ↦ Real.exp (a * (B s ω + driftContinuousMod T hBmeas φ s ω)
+    have : Ns = fun ω ↦ Real.exp (a * (B s ω + driftPath θ (min s T) ω)
         - a ^ 2 * (s : ℝ) / 2) := funext hNsdef
     rw [this]
     exact Real.continuous_exp.comp_stronglyMeasurable
-      ((((hFB.stronglyAdapted s).add
-        (driftContinuousMod_stronglyAdapted T hBmeas φ s)).const_mul a).sub
+      (((stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T s).const_mul a).sub
         stronglyMeasurable_const)
   have hfsm : StronglyMeasurable[natFiltration hBmeas s]
       (A.indicator fun ω ↦ Ns ω * Z' ω) := (hNssm.mul hZ'sm).indicator hA
@@ -304,7 +191,7 @@ theorem setIntegral_expDrift_tail (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥
           refine setIntegral_congr_ae hAm ?_
           filter_upwards [hZ.ae_eq_mk] with ω hω _
           rw [hω]
-  calc ∫ ω in A, Real.exp (a * (B t ω + driftContinuousMod T hBmeas φ t ω)
+  calc ∫ ω in A, Real.exp (a * (B t ω + driftPath θ (min t T) ω)
           - a ^ 2 * (t : ℝ) / 2) * Z ω ∂μ
       = ∫ ω in A, (Ns ω * G ω) * Z ω ∂μ := by simp only [hsplit]
     _ = ∫ ω in A, Ns ω * Z ω ∂μ := key

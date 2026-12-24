@@ -62,12 +62,12 @@ is the market price because the physical asset is `Q`-almost surely the risk-neu
 `B^θ`. -/
 theorem price_europeanPut_le_americanPutValue (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) {S_0 m r σ K : ℝ} {T H : ℝ≥0} (hσ : σ ≠ 0) (hTH : T ≤ H)
-    (hB : Measurable (constBtheta (μ := μ) hWmeas ((m - r) / σ) H).uncurry)
+    (hB : Measurable (constBtheta W ((m - r) / σ) H).uncurry)
     (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S_0) :
     (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanPut K T) ≤
       americanPutValue (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (natFiltration hWmeas)
-        (constBtheta (μ := μ) hWmeas ((m - r) / σ) H) K r 0 σ S_0 T := by
+        (constBtheta W ((m - r) / σ) H) K r 0 σ S_0 T := by
   haveI := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
   rw [price_market, europeanPut, europeanPutPayoff, Contract.value_pay]
   refine (integral_congr_ae ?_).trans_le (european_expectation_le_value hB hK hr hS)

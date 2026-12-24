@@ -6526,26 +6526,24 @@ One entry added, `sc-ito-integral-against-drifted-price` (`full`). Corpus 373 �
 
 `Pricing/PricePathDrift.lean` adds `S = S₀ + ∫b ds + (σ●B)` next to the driftless
 `MarketCompletenessInPrice.pricePath`, which is unchanged, so nothing downstream of it moves.
-The drift is `driftContinuousMod`, the pathwise object the Girsanov track built. No second
-time-integral is constructed. `∫ψ dS` is `gainsDrift`, the drift integral of `ψb` plus
+The drift is `AdaptedDrift.driftPath`, the pathwise integral of the representative of `b`, stopped
+at `T`. `∫ψ dS` is `gainsDrift`, the drift integral of `ψb` plus
 `itoIntegralAgainstCLM`.
 
 `gainsDrift_eq_setIntegral`, the entry, proves the gains are a.e. `∫₀ᵀ ψ(s,ω) b(s,ω) ds + ∫ψ dM`.
-The Itô half holds by definition. The work is on the drift half: `driftContinuousMod_eq_setIntegral`
-identifies the limit object for an `L²` integrand, and `ae_slice_of_ae_trim` moves the
+The Itô half holds by definition. The work is on the drift half: `ae_slice_of_ae_trim` moves the
 `trim`-a.e. identity `toLp (ψb) = ψb` onto a.e. path. Predictability makes the set measurable,
-which is what lets the two a.e. quantifiers swap. `pricePathDrift_eq_setIntegral` is the same
-identification for the price itself.
+which is what lets the two a.e. quantifiers swap. `pricePathDrift_eq_setIntegral` reads the
+price the same way.
 
 `b = 0` recovers the driftless objects a.e. (`pricePathDrift_zero_drift`,
-`gainsDrift_zero_drift`), not definitionally. `driftContinuousMod 0` is a `limUnder` along a chosen
-approximating sequence, and nothing makes that sequence vanish pointwise.
+`gainsDrift_zero_drift`), not definitionally: the representative of `0` vanishes only almost
+everywhere.
 `memLp_mul_zero_drift` shows the side condition holds for every holding at `b = 0`, so
 `gainsDrift_zero_drift` discharges it rather than assuming it.
 
 Scope. `ψb ∈ L²(trim)` is a hypothesis. Square-integrability against the bracket does not imply
-it, and `L²` is more than a pathwise integral needs. It is what `driftContinuousMod`'s domain
-asks for. The drift term also reads `ψ` where the bracket does not: a holding in `L²(σ²·trim)` is
+it, and `L²` is more than a pathwise integral needs. The drift term also reads `ψ` where the bracket does not: a holding in `L²(σ²·trim)` is
 determined only where `σ ≠ 0`, while `∫ψb ds` reads it wherever `b ≠ 0`. On `{σ = 0, b ≠ 0}` the
 gains depend on the representative, not only on the class. That is the set where a drift can be
 collected without risk. For a discounted price, no arbitrage forces `b = σλ` and then it is

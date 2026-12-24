@@ -171,7 +171,7 @@ theorem isPricingMeasure_constGirsanovMeasure (hσ : σ ≠ 0) {T H : ℝ≥0} (
   refine .of_isEquivProbMeasure (isEquivProbMeasure_constGirsanovMeasure hW hWmeas _ H)
     fun _ ↦ Martingale.congr_ae (martingale_min_of_martingale
       ((IsFilteredPreBrownian.waldExponential_isMartingale
-        (X := constBtheta (μ := μ) hWmeas ((m - r) / σ) H) (𝓕 := natFiltration hWmeas)
+        (X := constBtheta W ((m - r) / σ) H) (𝓕 := natFiltration hWmeas)
         (P := constGirsanovMeasure hW hWmeas ((m - r) / σ) H) σ).smul S_0) T)
       (fun t ↦ ((market μ hWmeas S_0 m r σ).stronglyAdapted_deflated () (min t T)).mono
         ((market μ hWmeas S_0 m r σ).𝓕.mono (min_le_left t T))) fun t ↦ ?_

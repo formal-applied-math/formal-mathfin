@@ -77,7 +77,7 @@ lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
   let M := market μ hWmeas S_0 m r σ
   let θ := (m - r) / σ
   let G := constGirsanovMeasure hW hWmeas θ T
-  let B := constBtheta (μ := μ) hWmeas θ T
+  let B := constBtheta W θ T
   let Y (ω) := Real.exp (-r * (T - t : ℝ≥0)) * f (pathAssets S_0 r σ B () T ω)
   let F (ω) := c.pathPV (fun u ↦ M.deflator u ω) (scenarioAt M.asset ω)
   have := hQ.isProb
