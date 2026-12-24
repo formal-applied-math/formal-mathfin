@@ -4427,6 +4427,13 @@
       "input_hash": "2ba60e8d80b025aa01ad22de2cf41bbd7c6d9a90cf05aa559515e6fd76a4b620",
       "verified_at_commit": "ad8ddbe"
     },
+    "mf-explicit-finite-differences": {
+      "benchmark_file": "binomial.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "a6605d87ff6f58a9deb261f2b948857b3c8c1c71af0c5e46f041aae31542f3f1",
+      "verified_at_commit": "c0e224b6f"
+    },
     "mf-exponential-entropy-duality": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-24",
