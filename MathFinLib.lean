@@ -53,6 +53,14 @@ public import MathFinLib.Probability.Discrete.FiniteMarkovErgodicity
 public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
 public import MathFinLib.Probability.Discrete.MarkovAlmostSure
 public import MathFinLib.Probability.Discrete.MarkovErgodic
+-- renewal theory: convolution powers, the renewal equation, the key renewal theorem
+public import MathFinLib.Probability.Analysis.TranslationContinuity
+public import MathFinLib.Probability.Laws.ChoquetDeny
+public import MathFinLib.Probability.Laws.ConvolutionPower
+public import MathFinLib.Probability.Laws.EquilibriumLaw
+public import MathFinLib.Probability.Laws.KeyRenewal
+public import MathFinLib.Probability.Laws.ProductShift
+public import MathFinLib.Probability.Laws.RenewalEquation
 public import MathFinLib.Probability.Laws.ErlangSum
 -- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
 -- first-interarrival law (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
@@ -1682,6 +1690,8 @@ public import MathFinLib.Insurance.AggregateClaims
 -- exponential martingale and the ruin bound for jump-diffusion surpluses
 public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
+public import MathFinLib.Insurance.CramerAsymptotics
+public import MathFinLib.Insurance.PollaczekKhinchine
 public import MathFinLib.Insurance.CompensatedClaims
 -- Dividends of several insurers until ruin, and a free boundary on which waiting is optimal
 public import MathFinLib.Insurance.OptimalDividends.Model

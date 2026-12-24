@@ -55,7 +55,7 @@ sources:
     location: De Gruyter, Chapter 5
     note: "The proofs follow this book's one-asset argument for the first theorem and its proof of the second, with one change in the first: the one-period weights are left unnormalised and the total mass is normalised once, at the end, since a conditional one-period density of mean one can fail to exist."
 status:
-  scope: 1549 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1529 delivery-ready (full + library-wrapper).
+  scope: 1552 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1532 delivery-ready (full + library-wrapper).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -128,9 +128,9 @@ alignment:
   namespace: MathFinLib
   statements:
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 50 statements
+      lean: 52 statements
       module: benchmarks/actuarial.json
-      status: full 50 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 52 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "MathFinLib; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63; Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 39 statements
@@ -238,9 +238,9 @@ alignment:
       status: full 116 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: poisson_processes (Saporito, Stochastic Processes)
-      lean: 6 statements
+      lean: 7 statements
       module: benchmarks/poisson_processes.json
-      status: full 6 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 7 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 108 statements
