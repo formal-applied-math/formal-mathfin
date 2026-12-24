@@ -104,6 +104,7 @@ struck at `K` pays a positive amount where the value is revealed by `t` and exce
 
 ## Main results
 
+* `Market.isMoneyMarket_revealed`: the market is the money market at the rate `r`.
 * `Market.measurableSet_revealedSpace_iff`, `Market.revealedSpace_le`,
   `Market.revealedSpace_mono`: the events known at `t`, a sub-σ-algebra that grows with `t`.
 * `Market.measurable_revealedSpace_of_const_on`, `Market.measurable_revealedSpace_ite`: a

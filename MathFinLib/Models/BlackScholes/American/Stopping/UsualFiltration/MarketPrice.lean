@@ -26,6 +26,7 @@ the market, and the market's American price equals the usual-filtration stopping
 
 ## Main results
 
+* `isMoneyMarket_brownianUsualTotalReturnMarket`: the market is the money market at the rate `r`.
 * `brownianUsualAmericanPut_market`: pricing-measure validity and identification of the price.
 * `brownianUsualMarketExerciseBoundary_eq`: the market and stopping boundaries agree.
 

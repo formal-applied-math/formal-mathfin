@@ -47,6 +47,7 @@ non-constant price of risk in the clock, and the uniqueness of the pricing measu
 
 ## Main results
 
+* `MathFinLib.Contracts.TimeDepVol.isMoneyMarket`: the market is the money market at the rate `r`.
 * `MathFinLib.Contracts.TimeDepVol.deflated_market`: the deflated asset is the Black–Scholes asset
   `S₀ exp((θ − 1/2) u + W_u)` at the clock time `u = v t`.
 * `MathFinLib.Contracts.TimeDepVol.isPricingMeasure_constGirsanovMeasure`: the Girsanov measure

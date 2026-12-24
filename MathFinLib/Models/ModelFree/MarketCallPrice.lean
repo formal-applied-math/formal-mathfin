@@ -27,7 +27,8 @@ function, is `exists_market_of_isNormalizedCallPrice` (`RoperConverse.lean`).
 
 * `isNormalizedCallPrice_integral_call`: for a positive integrable `X` of mean one under a
   probability measure, `k ↦ 𝔼[(X − k)⁺]` is a normalised call price function.
-* `Market.IsPricingMeasure.price_obs_pos`: the forward of a positive asset is positive.
+* `Market.IsPricingMeasure.price_obs_pos`: the claim delivering a positive asset has a positive
+  price.
 * `Market.IsPricingMeasure.isNormalizedCallPrice`: the same for the calls of a market with unit
   numéraire and a positive asset under a pricing measure, in units of the forward.
 
@@ -73,9 +74,9 @@ namespace Market
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
 
-/-- **The forward of a positive asset is positive.** With the money-market numéraire and a
-positive asset, the price under a pricing measure of the claim that delivers the asset at `T` is
-positive: it is the discounted mean of a positive integrable variable. -/
+/-- **The claim delivering a positive asset has a positive price**; at rate zero that price is the
+forward. With the money-market numéraire the price under a pricing measure is the discounted mean
+of a positive integrable variable. -/
 theorem IsPricingMeasure.price_obs_pos (hQ : M.IsPricingMeasure T Q)
     {r : ℝ} (hN : M.IsMoneyMarket r) (hpos : ∀ ω, 0 < M.asset () T ω) :
     0 < M.price Q (.pay T (.obs () T)) := by

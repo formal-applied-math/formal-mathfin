@@ -49,6 +49,7 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 
 ## Main results
 
+* `MathFinLib.Contracts.BlackScholes.isMoneyMarket`: the market is the money market at the rate `r`.
 * `MathFinLib.Contracts.BlackScholes.deflator_market`, `deflated_market`: the deflator is `e^{−rt}`
   and the deflated asset `S₀ exp((m − r − σ²/2)t + σ W_t)`.
 * `MathFinLib.Contracts.BlackScholes.isEquivProbMeasure_constGirsanovMeasure`: the Girsanov measure

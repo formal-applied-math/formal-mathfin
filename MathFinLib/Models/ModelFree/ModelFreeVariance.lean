@@ -29,8 +29,8 @@ is no bounded range of strikes.
 
 ## Main results
 
-* `Market.IsPricingMeasure.integral_asset_pos`: the forward of an almost surely positive asset is
-  positive.
+* `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp`: under the money-market
+  numéraire the forward of an almost surely positive asset is positive.
 * `Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp`: if the strip is integrable,
   `log S_T` is integrable and `𝔼_Q[log(F/S_T)]` is `e^{rT}` times the strip, for any pricing
   measure `Q` with `𝔼_Q[S_T] = F`; `integral_log_eq_strip` is the case of unit numéraire.
@@ -68,12 +68,6 @@ theorem IsPricingMeasure.integral_asset_pos_of_numeraire_exp {r : ℝ}
   rw [measure_congr (ae_eq_univ.2 (ae_iff.1 (hpos.mono fun x h ↦ h.ne')) :
     Function.support (M.asset () T) =ᵐ[Q] univ)]
   simp
-
-/-- The forward of a positive asset is positive. -/
-theorem IsPricingMeasure.integral_asset_pos (hQ : M.IsPricingMeasure T Q)
-    (hN : M.IsMoneyMarket 0) (hpos : ∀ᵐ x ∂Q, 0 < M.asset () T x) :
-    0 < ∫ x, M.asset () T x ∂Q :=
-  hQ.integral_asset_pos_of_numeraire_exp hN hpos
 
 /-- The `K⁻²`-weighted put and call payoffs of the asset's `Q`-law are `e^{rT}` times the market
 prices divided by `K²`. -/

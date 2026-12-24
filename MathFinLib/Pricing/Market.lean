@@ -249,8 +249,7 @@ theorem deflator_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
 
 /-- **The money market at the rate `r`**: the numéraire is the bank account `e^{rt}`. The
 Black–Scholes, clocked-volatility, one-date and revealed markets are instances, each stating a
-named `isMoneyMarket` lemma; a market with unit numéraire is the case `r = 0`, constructed
-directly. -/
+named `isMoneyMarket` lemma; a market with unit numéraire is the case `r = 0`. -/
 structure IsMoneyMarket (M : Market ι Ω) (r : ℝ) : Prop where
   /-- The numéraire at date `t` is `e^{rt}`, in every scenario. -/
   numeraire_eq : ∀ (t : ℝ≥0) (ω : Ω), M.numeraire t ω = Real.exp (r * t)

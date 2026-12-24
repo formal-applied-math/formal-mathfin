@@ -50,6 +50,7 @@ which law of `X` and which `Q` they read in it.
 
 ## Main results
 
+* `Market.isMoneyMarket_oneDate`: the market is the money market at the rate `r`.
 * `Market.dateFiltration_of_lt`, `Market.dateFiltration_of_not_lt`: the information is trivial
   before `τ` and complete from `τ` on.
 * `Market.asset_revealed_eq_asset_oneDate`: up to `τ`, the market that reveals `e^{−rτ} X` at the
