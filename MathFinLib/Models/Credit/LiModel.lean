@@ -66,7 +66,8 @@ open MathFinLib.Cox
 variable {n : ℕ} {ρ : ℝ}
 
 /-- **Li's default time** at hazard rate `h` and latent value `x`: the Cox default time
-`Λ⁻¹(−log(1 − Φ(x)))` with `Λ = cumHazard h`. -/
+`Λ⁻¹(−log(1 − Φ(x)))` with `Λ = cumHazard h`. The value is junk when the clock value is outside
+the range of `Λ`, for example when the total hazard is finite and the clock exceeds it. -/
 noncomputable def liDefaultTime (h : ℝ → ℝ) : ℝ → ℝ :=
   coxDefaultTime h fun x ↦ -Real.log (1 - Phi x)
 

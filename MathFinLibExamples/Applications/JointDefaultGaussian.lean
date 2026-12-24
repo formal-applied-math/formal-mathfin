@@ -13,7 +13,7 @@ public import MathFinLib
 Two names have the same flat hazard rate `λ`, so each defaults by `T` with probability
 `p = 1 − exp(−λT)`. Their default times are joined by Li's one-factor Gaussian copula model with
 loading `ρ`. A desk has the credit curves and one more number, the probability `q` that both names
-default by `T`. The question is which `q` some loading can explain, and what the fitted model then
+default by `T`. The question is whether some loading explains `q`, and what the fitted model then
 says about early defaults.
 
 The loading leaves each name's own default probability at `p`. The joint default probability runs
@@ -40,8 +40,8 @@ number from `1%` to `10%`.
 ## What it does not
 
 There are two names with one common flat hazard rate, and one joint probability to fit. The loading
-is shown to exist. It is not computed, and its uniqueness is not proved. Recoveries and prices are
-not modelled.
+is shown to exist. It is not computed, and its uniqueness is not proved. That no loading explains a
+`q` outside `[p², p]` is not proved. Recoveries and prices are not modelled.
 
 ## References
 

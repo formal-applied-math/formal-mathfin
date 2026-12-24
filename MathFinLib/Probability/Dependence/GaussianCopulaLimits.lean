@@ -20,8 +20,8 @@ Three facts about `gaussianFactorCopula n ρ`, the copula of `Xᵢ = ρ Z₀ + �
 **No tail dependence.** For a standard bivariate normal pair with correlation `r`, `r² < 1`, the
 sum `X + Y` is normal with variance `2 + 2r < 4`, so
 `N₂(t, t; r) ≤ P(X + Y ≤ 2t) = Φ(a t)` with `a = 2/√(2 + 2r) > 1`. Since `Φ(a t)/Φ(t) → 0` as
-`t → −∞`, one name's extreme says nothing in the limit about the other's. The lower and the upper
-tail coefficient of the copula both reduce to this limit.
+`t → −∞`, given that one name is extreme, the probability that the other is too tends to `0`. The
+lower and the upper tail coefficient of the copula both reduce to this limit.
 
 **The loading.** The latent vector is continuous in `ρ` and its margins have no atoms, so the
 distribution function of the copula is continuous in the loading on `[−1, 1]`, at every point. The
