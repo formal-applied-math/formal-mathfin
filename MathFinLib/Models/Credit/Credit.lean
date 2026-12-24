@@ -24,8 +24,8 @@ equals the hazard rate itself:
 
 This is structurally identical to the ZCB-yield identity in `ZCB.lean`
 (`zcbPrice_yield_eq_rate`), with the hazard `h` playing the role of the risk-free
-rate. The continuous-time stochastic-intensity model (Cox process / doubly
-stochastic Poisson) is gated on the Itô integral and is not formalized here.
+rate. The model with a stochastic intensity (Cox, doubly stochastic Poisson) is in
+`Models/Credit/CoxConstruction.lean` and `Models/Credit/CIRIntensity.lean`.
 
 ## Main definitions
 

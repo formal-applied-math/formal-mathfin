@@ -1,6 +1,6 @@
 # Library practices: what the best Lean libraries do that we do not — design
 
-**Date:** 2026-11-05 · **Status:** design, Phase 0 in progress on `feat/library-practices`
+**Date:** 2026-11-05 · **Status:** implemented; the practices are described in `CLAUDE.md`
 **Corpus at design time:** 779 entries, 709 modules
 **Companions:** [`design.md`](../design.md) (principle 5, "an abstraction comes with its
 interface"), [`values-review.md`](../values-review.md),

@@ -89,8 +89,7 @@ theorem digital_price_of_bounded_change (R : Measure (ℝ≥0 → ℝ))
     (∫ ω, digitalPayoff ω ∂R) = 1 / 2 := by
   have hpricing : digitalMarket.IsPricingMeasure 1 R :=
     Market.IsPricingMeasure.of_isEquivProbMeasure hR hm
-  have := hR.isProb
-  obtain ⟨D, hD, hRD⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) (by norm_num) hdom
+  obtain ⟨D, hD, hRD⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) hdom
   have htrim := Bachelier.trim_eq_of_isPricingMeasure_withDensity hW measurable_brownian
     continuous_brownian one_ne_zero hpricing D hD hRD
   rw [digitalPayoff_measurable.stronglyMeasurable.integral_eq_of_trim_eq htrim, digitalPayoff_price]

@@ -59,6 +59,8 @@ ruined at the first jump with `U_i ≤ -1`, and the probability of this is expli
 * `JumpDiffusionDrivers.jumpDiffusionProcess`, `JumpDiffusionDrivers.jumpDiffusionHyp`: the link
   with the two descriptions of the library.
 * `JumpDiffusionDrivers.of_indepFun`, `exists_jumpDiffusionDrivers`: drivers exist.
+* `isIntegrator_jumpDiffusion`, `JumpDiffusionDrivers.isIntegrator_returns`: the returns are an
+  integrator.
 * `exists_isIntegralOperator_jumpDiffusion`, `stochasticExp_jumpDiffusion_ae_eq`,
   `jumpDiffusion_ae_eq_add_integral`: integral, stochastic exponential and equation for adapted
   relative jumps.
@@ -455,7 +457,28 @@ variable {X S : ℝ≥0 → Ω → ℝ} {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0
 
 /-! ### The price of a jump-diffusion -/
 
-/-- **The driving process of a jump-diffusion is an integrator.** Let `P` be a probability measure,
+/-- The compound sums `∑_{i < N_t} U_i` along a Poisson process are a process of finite variation,
+if they are adapted. -/
+theorem isCadlagFiniteVariation_compoundSum (hN : IsPoissonProcess N Λ P)
+    (hU : StronglyAdapted 𝓕 fun t ↦ compoundSum (N t) U) :
+    IsCadlagFiniteVariation 𝓕 fun t ↦ compoundSum (N t) U :=
+  have hV (ω : Ω) := hasSum_jump_compoundSum (hN.mono ω) (hN.rightCont ω) (U := U) rfl
+  ⟨hU, fun ω ↦ (hV ω).1, fun ω ↦ by simp [compoundSum, hN.zero],
+    fun ω ↦ locallyBoundedVariationOn_of_hasSum
+      (w := fun s ↦ compoundSum (N s) U ω - leftProcess (fun t ↦ compoundSum (N t) U) (s, ω))
+      (hV ω).2⟩
+
+/-- `b t + σ W_t + ∑_{i < N_t} U_i` is an integrator, for every filtration: a Brownian motion `W` of
+the filtration with continuous paths, a Poisson process `N`, adapted compound sums and a probability
+measure. -/
+theorem isIntegrator_jumpDiffusion [IsProbabilityMeasure P] (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) (hN : IsPoissonProcess N Λ P)
+    (hU : StronglyAdapted 𝓕 fun t ↦ compoundSum (N t) U) (b σ : ℝ) :
+    IsIntegrator 𝓕 P fun t ω ↦ b * t + σ * W t ω + compoundSum (N t) U ω :=
+  (isIntegrator_drift_brownian hW hWc b σ).add
+    (isCadlagFiniteVariation_compoundSum hN hU).isIntegrator
+
+/-- **The driving process of a jump-diffusion has an integral.** Let `P` be a probability measure,
 `𝓕` complete, `W` a Brownian motion of `𝓕` with continuous paths, `N` a Poisson process, and let the
 compound sums `∑_{i < N_t} U_i` be adapted. Then `X_t = b t + σ W_t + ∑_{i < N_t} U_i` is adapted
 and càdlàg and has an integral operator. -/
@@ -464,21 +487,8 @@ theorem exists_isIntegralOperator_jumpDiffusion [IsProbabilityMeasure P] [𝓕.I
     (hN : IsPoissonProcess N Λ P) (hU : StronglyAdapted 𝓕 fun t ↦ compoundSum (N t) U) {b σ : ℝ}
     (hX : X = fun t ω ↦ b * t + σ * W t ω + compoundSum (N t) U ω) :
     StronglyAdapted 𝓕 X ∧ (∀ ω, IsCadlag (X · ω)) ∧ ∃ I, IsIntegralOperator 𝓕 P X I := by
-  have hYa : StronglyAdapted 𝓕 fun (t : ℝ≥0) ω ↦ b * t + σ * W t ω := fun t ↦
-    stronglyMeasurable_const.add ((hW.stronglyAdapted t).const_mul σ)
-  have hYc (ω : Ω) : IsCadlag fun t : ℝ≥0 ↦ b * t + σ * W t ω := by
-    have := hWc ω
-    exact Continuous.isCadlag (by fun_prop)
-  have hV (ω : Ω) := hasSum_jump_compoundSum (hN.mono ω) (hN.rightCont ω) (U := U) rfl
-  have hVf : IsCadlagFiniteVariation 𝓕 fun t ↦ compoundSum (N t) U :=
-    ⟨hU, fun ω ↦ (hV ω).1, fun ω ↦ by simp [compoundSum, hN.zero],
-      fun ω ↦ locallyBoundedVariationOn_of_hasSum
-        (w := fun s ↦ compoundSum (N s) U ω - leftProcess (fun t ↦ compoundSum (N t) U) (s, ω))
-        (hV ω).2⟩
-  obtain ⟨⟨J, hJ⟩, -⟩ := isIntegralOperator_drift_brownian hW hWc (b := b) (σ := σ) rfl
-  have hX' : X = (fun (t : ℝ≥0) ω ↦ b * t + σ * W t ω) + fun t ↦ compoundSum (N t) U := hX
-  exact ⟨hX' ▸ hYa.add hU, fun ω ↦ hX' ▸ (hYc ω).add (hV ω).1,
-    _, hX' ▸ hJ.add (hVf.isIntegralOperator (P := P))⟩
+  have h := isIntegrator_jumpDiffusion hW hWc hN hU b σ
+  exact hX ▸ ⟨h.adapted, h.cadlag, h.exists_isIntegralOperator⟩
 
 /-- **The stochastic exponential of the driving process of a jump-diffusion.** Let `P` be a
 probability measure, `𝓕` complete, `W` a Brownian motion of `𝓕` with continuous paths, `N` a Poisson
@@ -567,6 +577,14 @@ noncomputable def jumpDiffusionPrice (S₀ r σ k : ℝ) (W : ℝ≥0 → Ω →
   S₀ * Real.exp ((r - σ ^ 2 / 2) * t - k * t + σ * W t ω + compoundSum (N t) J ω)
 
 namespace JumpDiffusionDrivers
+
+/-- The returns of the jump-diffusion model are an integrator. The filtration need not be
+complete. -/
+theorem isIntegrator_returns (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) (r σ k : ℝ) :
+    IsIntegrator 𝓕 P (jumpDiffusionReturns r σ k W N J) :=
+  have := h.isProbabilityMeasure
+  isIntegrator_jumpDiffusion h.brownian h.continuous h.poisson
+    (h.stronglyAdapted_compoundSum (f := fun x ↦ Real.exp x - 1) (by fun_prop)) (r - k) σ
 
 /-- **The price of the jump-diffusion model solves `dS = S₋ dX`.** Let `W`, `N` and `J` be drivers
 for a filtration which is complete for `P`. Let `X` be the returns `jumpDiffusionReturns` and `S`

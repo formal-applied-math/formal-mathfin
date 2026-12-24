@@ -36,6 +36,9 @@ theorem brownianUsualStockBoundary_strictConvexOn {K r q σ : ℝ}
       (fun τ : ℝ => brownianUsualExerciseBoundary K r q σ τ.toNNReal)
 ```
 
+The boundary is analytic in positive time, and `deriv_deriv_brownianUsualExerciseBoundary_pos`
+(`Hypertranscendence/Boundary/DividendSolution.lean`) gives `0 < B''(τ)` under the same hypotheses.
+
 `τ.toNNReal` makes the function total; the domain is strictly positive real time, where the
 conversion does not change time. Corpus entries: `mf-american-put-log-boundary-convex` and
 `mf-american-put-stock-boundary-strict-convex`
@@ -224,8 +227,7 @@ time. That monotonicity is proved by the classical comparison
 (`canonicalPrice_monotone_time`). The identification theorem in `Stopping/Classical/ClassicalBridge.lean`
 states what is needed to transfer a curvature result from another classical price to the
 Brownian stopping value. The hypertranscendence theorem follows the stopping construction
-directly. The landmark entry in [`landmarks.toml`](landmarks.toml) separately records the
-verification principle `value_eq_of_attained`, with a supermartingale hypothesis.
+directly.
 
 ## Verification
 

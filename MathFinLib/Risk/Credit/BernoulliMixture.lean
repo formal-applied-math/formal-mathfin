@@ -211,7 +211,7 @@ lemma injective_oneFactorPD (π : ℝ) {ρ : ℝ} (hρ : ρ ∈ Ioo 0 1) :
     Function.Injective (oneFactorPD π ρ) := fun x y hxy ↦ by
   have hs : 0 < √(1 - ρ) := Real.sqrt_pos.2 (sub_pos.2 hρ.2)
   have h := strictMono_Phi.injective hxy
-  rw [div_left_inj' hs.ne'] at h
+  rw [div_left_inj₀ hs.ne'] at h
   exact mul_left_cancel₀ (Real.sqrt_pos.2 hρ.1).ne' (by linarith)
 
 omit [IsProbabilityMeasure P] in
@@ -300,13 +300,12 @@ theorem oneFactor_measureReal_iInter_default [Finite ι] {π ρ : ℝ} {F : Ω �
   rfl
 
 omit [IsProbabilityMeasure P] in
-/-- **Each obligor defaults with probability `π`** in the one-factor Gaussian threshold model: the
-asset value `√ρ F + √(1 − ρ) ε` of independent standard normals is again standard normal, and it
-falls below `Φ⁻¹(π)` with probability `Φ(Φ⁻¹(π)) = π`. -/
-theorem oneFactor_measureReal_default {π ρ : ℝ} {F e : Ω → ℝ}
-    (hF : HasLaw F (gaussianReal 0 1) P) (he : HasLaw e (gaussianReal 0 1) P) (hFe : F ⟂ᵢ[P] e)
-    (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :
-    P.real {ω | √ρ * F ω + √(1 - ρ) * e ω ≤ PhiInv π} = π := by
+/-- **The asset value of the one-factor Gaussian threshold model is standard normal**: for
+independent standard normals `F` and `e` and a correlation `0 ≤ ρ ≤ 1`, so is
+`√ρ F + √(1 − ρ) e`. -/
+theorem hasLaw_oneFactor {ρ : ℝ} {F e : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
+    (he : HasLaw e (gaussianReal 0 1) P) (hFe : F ⟂ᵢ[P] e) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :
+    HasLaw (fun ω ↦ √ρ * F ω + √(1 - ρ) * e ω) (gaussianReal 0 1) P := by
   have hsum := gaussianReal_add_gaussianReal_of_indepFun
     (hFe.comp (measurable_const_mul √ρ) (measurable_const_mul √(1 - ρ)))
     (gaussianReal_const_mul hF √ρ) (gaussianReal_const_mul he √(1 - ρ))
@@ -315,11 +314,27 @@ theorem oneFactor_measureReal_default {π ρ : ℝ} {F e : Ω → ℝ}
     apply NNReal.coe_injective
     simp [Real.sq_sqrt hρ0, Real.sq_sqrt (sub_nonneg.2 hρ1)]
   rw [mul_zero, mul_zero, add_zero, hvar] at hsum
-  have hlaw : HasLaw (fun ω ↦ √ρ * F ω + √(1 - ρ) * e ω) (gaussianReal 0 1) P :=
-    ⟨(hF.aemeasurable.const_mul _).add (he.aemeasurable.const_mul _), by rw [← hsum]; rfl⟩
-  rw [hlaw.measureReal_eq (p := (· ≤ PhiInv π)) measurableSet_Iic]
-  change (gaussianReal 0 1).real (Iic (PhiInv π)) = π
-  rw [← cdf_eq_real, cdf_gaussianReal_zero_one, Phi_PhiInv hπ]
+  exact ⟨(hF.aemeasurable.const_mul _).add (he.aemeasurable.const_mul _), by rw [← hsum]; rfl⟩
+
+omit [IsProbabilityMeasure P] in
+/-- In the one-factor Gaussian threshold model the asset value `√ρ F + √(1 − ρ) e` falls below a
+threshold `c` with probability `Φ(c)`. -/
+theorem oneFactor_measureReal_le {ρ : ℝ} {F e : Ω → ℝ} (hF : HasLaw F (gaussianReal 0 1) P)
+    (he : HasLaw e (gaussianReal 0 1) P) (hFe : F ⟂ᵢ[P] e) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) (c : ℝ) :
+    P.real {ω | √ρ * F ω + √(1 - ρ) * e ω ≤ c} = Phi c := by
+  rw [(hasLaw_oneFactor hF he hFe hρ0 hρ1).measureReal_eq (p := (· ≤ c)) measurableSet_Iic]
+  change (gaussianReal 0 1).real (Iic c) = Phi c
+  rw [← cdf_eq_real, cdf_gaussianReal_zero_one]
+
+omit [IsProbabilityMeasure P] in
+/-- **Each obligor defaults with probability `π`** in the one-factor Gaussian threshold model: the
+asset value `√ρ F + √(1 − ρ) ε` of independent standard normals is again standard normal, and it
+falls below `Φ⁻¹(π)` with probability `Φ(Φ⁻¹(π)) = π`. -/
+theorem oneFactor_measureReal_default {π ρ : ℝ} {F e : Ω → ℝ}
+    (hF : HasLaw F (gaussianReal 0 1) P) (he : HasLaw e (gaussianReal 0 1) P) (hFe : F ⟂ᵢ[P] e)
+    (hπ : π ∈ Ioo 0 1) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1) :
+    P.real {ω | √ρ * F ω + √(1 - ρ) * e ω ≤ PhiInv π} = π := by
+  rw [oneFactor_measureReal_le hF he hFe hρ0 hρ1, Phi_PhiInv hπ]
 
 omit [Fintype ι] in
 /-- **The default covariance in the one-factor Gaussian threshold model is a variance**

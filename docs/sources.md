@@ -151,19 +151,18 @@ infrastructure, and the entry is credited in each module docstring. See the modu
 ## Nagy, *From Itô to Black–Scholes* (2026)
 
 Tamás Nagy, *From Itô to Black–Scholes: A Machine-Verified Derivation in Lean 4*, SSRN working
-paper 6336503, March 2026. Three modules adapt Lean printed in the paper, and their headers name
-Nagy as the author of the original derivation:
+paper 6336503, March 2026. The paper has earlier Lean proofs of the discrete Itô formula (Theorem
+3.1), of the drift of the logarithm of geometric Brownian motion (Theorem 5.2) and of the
+fundamental theorem for a market with two states (Theorems 7.1 to 7.3).
 
-* `MathFinLib/Probability/Discrete/DiscreteIto.lean`: the discrete Itô formula (Theorem 3.1), its
-  statement and the outline of its proof;
-* `MathFinLib/Pricing/FTAP/FTAPTwoState.lean`: Theorems 7.1 and 7.3, that a martingale measure rules
-  out arbitrage and the explicit measure built from the signs of the two payoffs;
-* `MathFinLib/Probability/Brownian/Ito/ItoLemma.lean`: the drift of Itô's formula as an operator, with
-  the drift of the logarithm of geometric Brownian motion (Theorem 5.2).
-
-Theorem 7.2, opposite signs under no arbitrage, is proved in `MathFinLib/Pricing/FTAP/FTAPMultiState.lean`
-as a case of the theorem for finitely many states. `Models/Binomial/BinomialFromFTAP.lean` uses
-the weights of Theorem 7.3.
+Until December 2026 three modules here adapted the Lean printed in the paper. They have since been
+replaced. The market with two states is now a case of the market with finitely many states, with a
+condition on signs and unique weights (`MathFinLib/Pricing/FTAP/FTAPTwoState.lean`). The discrete Itô
+formula is proved in time and space by induction on the number of steps, and the formula for a
+function of space is a case of it (`MathFinLib/Probability/Discrete/DiscreteIto.lean`). The drift of
+the log-price is computed from the derivatives of the logarithm
+(`MathFinLib/Probability/Brownian/Ito/ItoLemma2D.lean`). The modules cite the paper as the earlier
+Lean proof.
 
 ## Pusceddu and Bartoletti, automated market makers
 

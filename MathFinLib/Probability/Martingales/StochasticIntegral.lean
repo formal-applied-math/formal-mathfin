@@ -29,6 +29,8 @@ dominated convergence, uniformly on `[0, T]` in probability. For local martingal
 
 ## Main results
 
+* `supermartingale_of_isLocalMartingale_of_integrable_le`: a local martingale with integrable lower
+  bounds is a supermartingale.
 * `IsIntegrandFor.exists_isLocalMartingaleIntegral`, `IsLocalMartingaleIntegral.ae_eq`:
   existence and uniqueness.
 * `IsLocalMartingaleIntegral.isLocalMartingale`.
@@ -91,39 +93,41 @@ theorem IsLocallyBounded.exists_bound_of_pos {h : ℝ≥0 → Ω → ℝ}
     · rw [Set.piecewise_eq_of_notMem _ _ _ hn] at hpos
       exact absurd hpos (lt_irrefl _)
 
-/-- **An adapted local martingale from `0` which is bounded below is a supermartingale**, for a
-finite measure. The start at `0` and the bound are needed almost surely only, and the paths may
-jump. -/
+/-- **A local martingale with integrable lower bounds is a supermartingale.** Let `P` be finite and
+`X` an adapted local martingale with an integrable starting value. If on each time interval `[0, T]`
+some integrable random variable is almost surely a lower bound for `X`, then `X` is a
+supermartingale. The paths may jump. -/
+theorem supermartingale_of_isLocalMartingale_of_integrable_le [IsFiniteMeasure P]
+    {X : ℝ≥0 → Ω → ℝ} (hX : IsLocalMartingale X 𝓕 P) (ha : StronglyAdapted 𝓕 X)
+    (h0 : Integrable (X 0) P)
+    (hb : ∀ T : ℝ≥0, ∃ B : Ω → ℝ, Integrable B P ∧ ∀ᵐ ω ∂P, ∀ t ≤ T, B ω ≤ X t ω) :
+    Supermartingale X 𝓕 P := by
+  obtain ⟨σ, hσ, hσX⟩ := hX
+  refine supermartingale_of_lower_bounded_limits ha (fun n ↦ (hσX n).1.supermartingale)
+    (c := ∫ ω, |X 0 ω| ∂P) (fun n ↦ ?_) (fun t ↦ ?_) fun t ↦ ?_
+  · refine integral_mono ((hσX n).1.integrable 0) h0.abs fun ω ↦ (le_abs_self _).trans ?_
+    simp only [stoppedProcess, bot_eq_zero, untopA_min_zero]
+    exact norm_indicator_le_norm_self (X 0) ω
+  · obtain ⟨B, hB, hBt⟩ := hb t
+    refine ⟨fun ω ↦ -|B ω|, hB.abs.neg, fun n ↦ ?_⟩
+    filter_upwards [hBt] with ω hω
+    have hs : (min (t : WithTop ℝ≥0) (σ n ω)).untopA ≤ t :=
+      WithTop.coe_le_coe.1 ((coe_untopA_min _ _).trans_le (min_le_left _ _))
+    by_cases h : ω ∈ {ω | ⊥ < σ n ω}
+    · exact (neg_abs_le _).trans ((hω _ hs).trans_eq (indicator_of_mem h _).symm)
+    · exact (neg_nonpos.2 (abs_nonneg _)).trans_eq (indicator_of_notMem h _).symm
+  · filter_upwards [hσ.eventuallyEq_stoppedProcess_indicator X t] with ω hω
+    exact tendsto_const_nhds.congr' (EventuallyEq.symm hω)
+
+/-- An adapted local martingale from `0` which is bounded below is a supermartingale, for a finite
+measure. The start at `0` and the bound are needed almost surely only, and the paths may jump. -/
 theorem supermartingale_of_isLocalMartingale_of_le [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
     (hX : IsLocalMartingale X 𝓕 P) (had : StronglyAdapted 𝓕 X)
     (h0 : ∀ᵐ ω ∂P, X 0 ω = 0) {b : ℝ}
-    (hb : ∀ᵐ ω ∂P, ∀ t, b ≤ X t ω) : Supermartingale X 𝓕 P := by
-  obtain ⟨σ, hσ, hσX⟩ := hX
-  -- where the stopping time is `0` the stopped process is `0`, and so is `X` at the time `0`
-  have key : ∀ᵐ ω ∂P, ∀ n t, stoppedProcess (fun i ↦ {ω | ⊥ < σ n ω}.indicator (X i)) (σ n) t ω
-      = X (min (t : WithTop ℝ≥0) (σ n ω)).untopA ω := by
-    filter_upwards [h0] with ω hω n t
-    by_cases h : ⊥ < σ n ω
-    · exact indicator_of_mem (s := {ω | ⊥ < σ n ω}) h _
-    · have h1 : (min (t : WithTop ℝ≥0) (σ n ω)).untopA = 0 := by
-        rw [not_bot_lt_iff.1 h, min_bot_right]
-        rfl
-      rw [h1, hω]
-      exact indicator_of_notMem (s := {ω | ⊥ < σ n ω}) h _
-  refine supermartingale_of_lower_bounded_limits had (fun n ↦ (hσX n).1) (fun n ↦ ?_) (b := b)
-    (fun n t ↦ ?_) fun t ↦ ?_
-  · filter_upwards [key, h0] with ω h1 h2
-    refine (h1 n 0).trans ?_
-    rw [untopA_min_zero, h2]
-    rfl
-  · filter_upwards [key, hb] with ω h1 h2
-    rw [h1]
-    exact h2 _
-  · filter_upwards [key, hσ.tendsto_top] with ω h1 h2
-    refine tendsto_const_nhds.congr' ?_
-    filter_upwards [h2.eventually (eventually_gt_nhds (WithTop.coe_lt_top t))] with n hn
-    rw [h1, min_eq_left hn.le]
-    rfl
+    (hb : ∀ᵐ ω ∂P, ∀ t, b ≤ X t ω) : Supermartingale X 𝓕 P :=
+  supermartingale_of_isLocalMartingale_of_integrable_le hX had
+    ((integrable_congr h0).2 (integrable_zero _ _ _))
+    fun _ ↦ ⟨fun _ ↦ b, integrable_const b, hb.mono fun _ h t _ ↦ h t⟩
 
 /-- **A nonnegative process cannot have a negative rate.** If `Z ≥ 0` starts at `0` and
 `Z t - c (t ∧ T)` is a local martingale with `0 < T`, then `0 ≤ c`: for `c < 0` it would be a

@@ -14,7 +14,8 @@ The abstract heart of Girsanov's theorem, isolated from any stochastic-calculus
 machinery. Fix a measure `P`, a `σ`-finite filtration `𝓕` over a preordered time index (discrete
 or continuous), and a **density process**
 `Z` that is a `P`-martingale with `Z_T ≥ 0`. Let `Q := P.withDensity Z_T` be the
-tilted measure. Then a process `D` is a **`Q`-martingale on `[0, T]`** when
+tilted measure. For a `Z` with càdlàg paths in continuous time the predicate is `IsDensityProcess`
+(`Semimartingale/DensityProcess.lean`). Then a process `D` is a **`Q`-martingale on `[0, T]`** when
 the product `Z · D` is a `P`-martingale (one direction; the set-integral form is proved):
 
   `∫_A D_t dQ = ∫_A Z_t D_t dP = ∫_A Z_s D_s dP = ∫_A D_s dQ`  for `A ∈ 𝓕_s`.

@@ -45,7 +45,10 @@ the integral.
 
 ## Main results
 
+* `IsCadlagFiniteVariation.add`, `const_smul`, `sub`, `stoppedProcess`: processes of finite
+  variation form a vector space, closed under stopping.
 * `IsCadlagFiniteVariation.integral_eq_sub`: independence of the decomposition of `A`.
+* `IsCadlagIncreasing.integral_eq_pathIntegral`: the integral against an increasing process.
 * `IsCadlagFiniteVariation.integral_simple`: on simple integrands it is the elementary sum.
 * `IsCadlagFiniteVariation.eNorm_integral_le`: `|∫ H dA| ≤ ∫ |H| |dA|`.
 * `IsCadlagFiniteVariation.integral_sub_leftLim`, `IsCadlagFiniteVariation.integral_of_single_jump`:
@@ -167,6 +170,39 @@ theorem IsCadlagFiniteVariation.add (hA : IsCadlagFiniteVariation 𝓕 A)
   zero ω := by simp [hA.zero, hB.zero]
   boundedVariation ω :=
     locallyBoundedVariationOn_add (hA.boundedVariation ω) (hB.boundedVariation ω)
+
+/-- A multiple of a process of finite variation has finite variation. -/
+theorem IsCadlagFiniteVariation.const_smul (hA : IsCadlagFiniteVariation 𝓕 A) (a : ℝ) :
+    IsCadlagFiniteVariation 𝓕 (a • A) where
+  adapted t := (hA.adapted t).const_smul a
+  cadlag ω := (hA.cadlag ω).const_smul a
+  zero ω := by simp [hA.zero]
+  boundedVariation ω :=
+    (lipschitzWith_smul a).comp_locallyBoundedVariationOn (hA.boundedVariation ω)
+
+/-- The negative of a process of finite variation has finite variation. -/
+theorem IsCadlagFiniteVariation.neg (hA : IsCadlagFiniteVariation 𝓕 A) :
+    IsCadlagFiniteVariation 𝓕 (-A) := by
+  simpa only [neg_one_smul] using hA.const_smul (-1)
+
+/-- The difference of two processes of finite variation has finite variation. -/
+theorem IsCadlagFiniteVariation.sub (hA : IsCadlagFiniteVariation 𝓕 A)
+    (hB : IsCadlagFiniteVariation 𝓕 B) : IsCadlagFiniteVariation 𝓕 (A - B) :=
+  sub_eq_add_neg A B ▸ hA.add hB.neg
+
+/-- A process of finite variation stopped at a stopping time has finite variation. -/
+theorem IsCadlagFiniteVariation.stoppedProcess (hA : IsCadlagFiniteVariation 𝓕 A)
+    {τ : Ω → WithTop ℝ≥0} (hτ : IsStoppingTime 𝓕 τ) :
+    IsCadlagFiniteVariation 𝓕 (MeasureTheory.stoppedProcess A τ) where
+  adapted := stronglyAdapted_stoppedProcess hA.adapted (fun ω ↦ (hA.cadlag ω).isRightContinuous) hτ
+  cadlag ω := (hA.cadlag ω).comp_of_monotone_of_continuous (monotone_untopA_min (τ ω))
+    (continuous_untopA_min (τ ω))
+  zero ω := by simp only [MeasureTheory.stoppedProcess, untopA_min_zero, hA.zero]
+  boundedVariation ω := fun a b _ _ ↦ by
+    have hm := monotone_untopA_min (τ ω)
+    exact ne_top_of_le_ne_top (hA.boundedVariation ω _ _ (mem_univ _) (mem_univ _))
+      (eVariationOn.comp_le_of_monotoneOn (A · ω) _ (hm.monotoneOn _)
+        fun _ ht ↦ ⟨mem_univ _, hm ht.2.1, hm ht.2.2⟩)
 
 namespace IsCadlagFiniteVariation
 
@@ -485,16 +521,10 @@ theorem isControlMeasure [IsFiniteMeasure P] (T : ℝ≥0) :
     set D := mass (variationProcess A 0) T
     -- the variation is bounded by some `n` outside a set of probability `ε / 2`
     obtain ⟨n, hn⟩ : ∃ n : ℕ, P {ω | (n : ℝ≥0∞) < D ω} ≤ ε / 2 := by
-      have h := tendsto_measure_iInter_atTop (μ := P) (s := fun n : ℕ ↦ {ω | (n : ℝ≥0∞) < D ω})
-        (fun n ↦ (measurableSet_lt measurable_const (hV.measurable_mass T)).nullMeasurableSet)
-        (fun m n hmn ω (hω : (n : ℝ≥0∞) < D ω) ↦
-          show (m : ℝ≥0∞) < D ω from (Nat.cast_le.2 hmn).trans_lt hω) ⟨0, measure_ne_top _ _⟩
-      have h0 : ⋂ n : ℕ, {ω | (n : ℝ≥0∞) < D ω} = ∅ := by
-        refine eq_empty_of_forall_notMem fun ω hω ↦ ?_
-        obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt (mass_ne_top (A := variationProcess A 0) T ω)
-        exact lt_asymm hn (mem_iInter.1 hω n)
-      rw [h0, measure_empty] at h
-      exact (ENNReal.tendsto_nhds_zero.1 h _ (ENNReal.half_pos hε.ne')).exists
+      obtain ⟨n, hn⟩ := exists_nat_forall_measure_le (P := P) (hV.measurable_mass T)
+        (mass_ne_top T) (ENNReal.half_pos hε.ne')
+      exact ⟨n, le_trans (measure_mono fun ω (hω : (n : ℝ≥0∞) < D ω) ↦
+        show (n : ℝ≥0∞) ≤ D ω from hω.le) (hn n le_rfl)⟩
     set r := ε / (n + 1)
     have hr0 : r ≠ 0 := (ENNReal.div_pos hε.ne' (by finiteness)).ne'
     have hrt : r ≠ ∞ := ENNReal.div_ne_top hε' (by simp)
@@ -656,6 +686,22 @@ theorem isIntegralOperator [IsFiniteMeasure P] [𝓕.IsComplete P] :
     exact (hω T).imp fun c hc n s hs ↦ (hle n _).trans ((le_abs_self _).trans (hc s hs))
 
 end IsCadlagFiniteVariation
+
+/-- For an increasing process the integral along the paths is the one against its path measure, for
+every integrand. -/
+theorem IsCadlagIncreasing.integral_eq_pathIntegral (hA : IsCadlagIncreasing 𝓕 A)
+    (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    hA.isCadlagFiniteVariation.integral H t ω = hA.pathIntegral H t ω := by
+  have hv (s : ℝ≥0) : variationProcess A 0 s ω = A s ω := by
+    rw [variationProcess_eq_toReal_eVariationOn_Icc A zero_le, ← univ_inter (Icc 0 s),
+      ((hA.mono ω).monotoneOn univ).eVariationOn_eq (mem_univ _) (mem_univ _), hA.zero, sub_zero,
+      ENNReal.toReal_ofReal (hA.nonneg s ω)]
+  have h1 := hA.isCadlagFiniteVariation.variation.pathMeasure_congr t hA fun s _ ↦ hv s
+  have h2 : hA.isCadlagFiniteVariation.variationSub.pathMeasure t ω = 0 := by
+    rw [← Measure.measure_univ_eq_zero, IsCadlagIncreasing.pathMeasure_univ, Pi.sub_apply,
+      Pi.sub_apply, hv, sub_self, ENNReal.ofReal_zero]
+  simp only [IsCadlagFiniteVariation.integral, IsCadlagIncreasing.pathIntegral, h1, h2,
+    integral_zero_measure, sub_zero]
 
 /-! ### The vector measure of a path -/
 
@@ -839,6 +885,11 @@ theorem isFiniteVariationProcess_const_mul_time (b : ℝ) :
       ((NNReal.coe_mono.const_mul hc).monotoneOn _).locallyBoundedVariationOn
     convert locallyBoundedVariationOn_sub (h (le_max_right b 0)) (h (le_max_right (-b) 0)) using 2
     rw [← sub_mul, max_zero_sub_max_neg_zero_eq_self]
+
+/-- The time `t` is an integrator, for a finite measure. -/
+theorem isIntegrator_time [IsFiniteMeasure P] :
+    IsIntegrator 𝓕 P fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ) :=
+  isCadlagIncreasing_time.isCadlagFiniteVariation.isIntegrator
 
 namespace IsFiniteVariationProcess
 

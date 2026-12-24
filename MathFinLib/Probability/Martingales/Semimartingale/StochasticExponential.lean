@@ -72,6 +72,10 @@ jumps, without a quotient `Z / ℰ(X)` and without a positive solution.
 * `eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog`: the logarithm inverts the exponential.
 * `isLocalMartingale_of_eq_mul_stochasticExp`: the adapted càdlàg version of `ℰ(X)` is a local
   martingale if `X` is one.
+* `isLocalMartingale_iff_of_eq_mul_stochasticExp`: a stochastic exponential without zeros is a
+  local martingale exactly if its logarithm is one.
+* `stoppedProcess_eq_mul_stochasticExp`: a stopped exponential is the exponential of the stopped
+  process.
 * `stochasticExp_of_continuous`: `ℰ(X) = exp (X - X₀ - [X, X] / 2)` along a continuous path.
 * `stochasticExp_add_ae_eq`: `ℰ(Y + V) = exp (Y - Y₀ - [Y, Y] / 2) ∏ (1 + ΔV)` for a continuous `Y`
   and a sum of jumps `V`. The jump-diffusion of `Models/Jumps/JumpDiffusionPrice.lean` is a case.
@@ -753,6 +757,29 @@ theorem exists_stochasticExp_mul_eq_one (hI : IsIntegralOperator 𝓕 P X I)
           linear_combination h3 t - h3 0)] with ω h1 h2 t
     rw [h1, h2]
 
+/-- **A stopped exponential is the exponential of the stopped process.** If `Z = Z₀ ℰ(X)` and `σ`
+is a stopping time, then `Z^σ = Z₀ ℰ(X^σ)`. -/
+theorem stoppedProcess_eq_mul_stochasticExp
+    (hI : IsIntegralOperator 𝓕 P X I) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
+    (hZ : StronglyAdapted 𝓕 Z) (hZc : ∀ ω, IsCadlag (Z · ω))
+    (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp I X t ω) {σ : Ω → WithTop ℝ≥0}
+    (hσ : IsStoppingTime 𝓕 σ) :
+    ∀ᵐ ω ∂P, ∀ t, stoppedProcess Z σ t ω = stoppedProcess Z σ 0 ω
+      * stochasticExp (fun H ↦ stoppedProcess (I H) σ) (stoppedProcess X σ) t ω := by
+  have hZa := stronglyAdapted_stoppedProcess hZ (fun ω ↦ (hZc ω).isRightContinuous) hσ
+  have hZc' (ω : Ω) : IsCadlag (stoppedProcess Z σ · ω) := (hZc ω).stoppedProcess σ
+  have hXa := stronglyAdapted_stoppedProcess hX (fun ω ↦ (hXc ω).isRightContinuous) hσ
+  refine (eq_add_integral_iff_eq_mul_stochasticExp (hI.stopped hσ) hXa
+    (fun ω ↦ (hXc ω).stoppedProcess σ) hZa hZc').1 ?_
+  filter_upwards [(eq_add_integral_iff_eq_mul_stochasticExp hI hX hXc hZ hZc).2 h,
+    hI.ae_eq_of_eqOn hσ (stronglyMeasurable_leftProcess hZa hZc')
+      (isLocallyBounded_leftProcess hZa hZc') (stronglyMeasurable_leftProcess hZ hZc)
+      (isLocallyBounded_leftProcess hZ hZc) fun ω t h0 ht ↦ leftProcess_stoppedProcess hZc h0 ht]
+    with ω h1 h2 t
+  have h3 := h2 _ ((coe_untopA_min t (σ ω)).trans_le (min_le_right _ _))
+  rw [stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ σ ω from bot_le)]
+  exact (h1 _).trans (congrArg (Z 0 ω + ·) h3.symm)
+
 end Equation
 
 /-! ### The stochastic logarithm
@@ -908,6 +935,33 @@ theorem isLocalMartingale_of_eq_mul_stochasticExp [IsFiniteMeasure P] [𝓕.IsCo
   refine isLocalMartingale_congr_ae h1 hZ hZc ?_
   filter_upwards [h, hE1, hE2] with ω h1 h2 h3 t
   rw [h1 t, ← h2, h3 t]
+
+/-- **A stochastic exponential without zeros is a local martingale exactly if its logarithm is.**
+Let `Z = Z₀ ℰ(X)`, where neither `Z` nor its left limits vanish. Then `Z` is a local martingale if
+and only if `X` is one. For a price `Z` the process `X` is the cumulative return. -/
+theorem isLocalMartingale_iff_of_eq_mul_stochasticExp [IsFiniteMeasure P] [𝓕.IsComplete P]
+    (hZ : StronglyAdapted 𝓕 Z) (hZc : ∀ ω, IsCadlag (Z · ω))
+    (h0 : ∀ᵐ ω ∂P, ∀ t, Z t ω ≠ 0 ∧ leftProcess Z (t, ω) ≠ 0) (hI : IsIntegralOperator 𝓕 P X I)
+    (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
+    (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp I X t ω) :
+    IsLocalMartingale Z 𝓕 P ↔ IsLocalMartingale X 𝓕 P := by
+  refine ⟨fun hm ↦ ?_, fun hm ↦ isLocalMartingale_of_eq_mul_stochasticExp hI hX hXc hm hZ hZc h⟩
+  have hs := stronglyMeasurable_leftProcess hZ hZc
+  have hb := isLocallyBounded_leftProcess (P := P) hZ hZc
+  have hJ : IsIntegralOperator 𝓕 P Z _ := (hI.assoc hs hb).iff_of_sub_zero.2 (by
+    filter_upwards [(eq_add_integral_iff_eq_mul_stochasticExp hI hX hXc hZ hZc).2 h,
+      hI.zero_ae_eq hs hb] with ω h1 h2 t
+    rw [h2, h1 t]
+    ring)
+  have h1 := (eq_mul_stochasticExp_iff_sub_zero_eq_stochasticLog hJ hZ hZc h0 hI hX hXc).1 h
+  refine isLocalMartingale_congr_ae (isLocalMartingale_add
+    (isLocalMartingale_const (P := P) (hX 0)) (hJ.isLocalMartingale hm
+      (stronglyMeasurable_inv_leftProcess hZ hZc)
+      (isLocallyBounded_inv_leftProcess hZ hZc h0))) hX hXc ?_
+  filter_upwards [h1] with ω h1 t
+  have := h1 t
+  rw [stochasticLog] at this
+  linarith
 
 /-- Along a continuous path the stochastic exponential is `exp (X - X₀ - [X, X] / 2)`. -/
 theorem stochasticExp_of_continuous {ω : Ω} (h : Continuous (X · ω)) (t : ℝ≥0) :
