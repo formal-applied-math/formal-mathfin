@@ -2,7 +2,7 @@ name: lean build
 
 # A Lean-only build of a branch, without build.yml's Python gates, for work in progress whose
 # corpus entries, ledger rows and audit regeneration come later. Dispatch it on the branch:
-#   gh workflow run lean-build.yml --ref <branch> [-f targets="MathFin.X MathFin.Y"] [-f blueprint=true]
+#   gh workflow run lean-build.yml --ref <branch> [-f targets="MathFinLib.X MathFinLib.Y"] [-f blueprint=true]
 # With blueprint=true it also runs `lake exe blueprint_export` and uploads docs/blueprint_nodes.json
 # as the artifact `blueprint-nodes`; render it host-side with `python3 tools/blueprint_render.py`.
 # With no targets it builds the default targets. The log keeps every error (no `| tail`).
@@ -31,12 +31,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Lean + Mathlib cache
-        uses: leanprover/lean-action@v1
-        with:
-          build: "false"
-          lint: "false"
-          use-mathlib-cache: "true"
+      - name: Lean, Mathlib and the compiled library
+        uses: ./.github/actions/lean-setup
 
       - name: lake build
         env:
@@ -44,6 +40,9 @@ jobs:
         run: |
           set -o pipefail
           lake build $TARGETS 2>&1 | tee build.log
+      - name: Save the compiled library
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/library-cache-save
       - name: Errors
         if: always()
         run: grep -nE '^error|error:' build.log | head -200 || true
@@ -52,8 +51,8 @@ jobs:
         if: ${{ inputs.blueprint }}
         run: |
           set -o pipefail
-          lake build MathFin.Blueprint blueprint_export
-          lake exe blueprint_export MathFin.Blueprint > blueprint_nodes.json
+          lake build MathFinLib.Blueprint blueprint_export
+          lake exe blueprint_export MathFinLib.Blueprint > blueprint_nodes.json
 
       - name: Upload blueprint nodes
         if: ${{ inputs.blueprint }}

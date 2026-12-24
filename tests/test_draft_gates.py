@@ -7,9 +7,9 @@ import pytest
 from tools.verify import draft_gates as g
 
 DRAFT = """module
-import MathFin.Pricing.Foo
+import MathFinLib.Pricing.Foo
 
-namespace MathFin
+namespace MathFinLib
 
 private lemma helper (x : ℝ) : x = x := rfl
 
@@ -17,7 +17,7 @@ theorem target {r : ℝ} (h : 0 < r) (f : ℕ → ℝ) :
     ∀ n, price r (f n) = r := by
   sorry
 
-end MathFin
+end MathFinLib
 """
 
 
@@ -53,11 +53,11 @@ def test_vacuity_and_disproof_swap_the_conclusion_and_keep_the_binders():
 
 
 def test_depth_probe_names_its_scope_and_marker():
-    text = g.probe_text("depth", DRAFT, namespace="MathFin", pointers=["MathFin/Pricing/Foo.lean"],
-                        objects=["MathFin.Market.price"])
+    text = g.probe_text("depth", DRAFT, namespace="MathFinLib", pointers=["MathFinLib/Pricing/Foo.lean"],
+                        objects=["MathFinLib.Market.price"])
     assert text.startswith(DRAFT.rstrip())
-    assert "env.find? `MathFin.target" in text
-    assert "`MathFin.Pricing.Foo" in text and "`MathFin.Market.price" in text
+    assert "env.find? `MathFinLib.target" in text
+    assert "`MathFinLib.Pricing.Foo" in text and "`MathFinLib.Market.price" in text
     assert g.DEPTH_MARKER in text
 
 
@@ -67,18 +67,18 @@ def test_depth_skips_with_nothing_to_build_on():
 
 
 def test_map_probe_carries_anchors_and_trunk_probe_walks_the_proof():
-    scope = {"anchors": ["MathFin.A"], "prices": ["MathFin.P"], "functional": ["MathFin.T"]}
-    m = g.probe_text("map", DRAFT, namespace="MathFin", scope=scope)
-    t = g.probe_text("trunk", DRAFT, namespace="MathFin", scope=scope)
-    assert "`MathFin.A" in m and g.MAP_MARKER in m and "ci.value?" not in m
-    assert "`MathFin.P" in t and "`MathFin.T" in t and "ci.value?" in t
+    scope = {"anchors": ["MathFinLib.A"], "prices": ["MathFinLib.P"], "functional": ["MathFinLib.T"]}
+    m = g.probe_text("map", DRAFT, namespace="MathFinLib", scope=scope)
+    t = g.probe_text("trunk", DRAFT, namespace="MathFinLib", scope=scope)
+    assert "`MathFinLib.A" in m and g.MAP_MARKER in m and "ci.value?" not in m
+    assert "`MathFinLib.P" in t and "`MathFinLib.T" in t and "ci.value?" in t
     assert "the program map" not in t       # no anchors in the trunk probe: its map half is off
 
 
 def test_library_scope_reads_the_librarys_tables():
     scope = g.library_scope()
-    assert scope["anchors"] and all(a.startswith("MathFin.") for a in scope["anchors"])
-    assert "MathFin.IsEMM" in scope["functional"] and scope["prices"]
+    assert scope["anchors"] and all(a.startswith("MathFinLib.") for a in scope["anchors"])
+    assert "MathFinLib.IsEMM" in scope["functional"] and scope["prices"]
 
 
 def test_marker_verdict():

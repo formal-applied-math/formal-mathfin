@@ -37,6 +37,10 @@ def test_named_nodes_parses_the_line() -> None:
     assert bi.named_nodes("- Blueprint: thm:a") == ["thm:a"]
     assert bi.named_nodes("no line here") == []
     assert bi.named_nodes("Blueprint: thm:<node-label>") == []  # template placeholder
+    # words around the labels explain them (#858); a misspelt label is still a name to report
+    assert bi.named_nodes("Blueprint: `thm:a` (now on `MathFinLib.x`, the form) and `thm:f`. "
+                          "No new tag: it is placed by its proof.") == ["thm:a", "thm:f"]
+    assert bi.named_nodes("Blueprint: thm:a, thm:Not_A_Label.") == ["thm:a", "thm:Not_A_Label"]
 
 
 def test_connected_program_has_no_problems() -> None:
@@ -113,6 +117,9 @@ def test_an_open_pull_request_may_name_the_node_it_adds() -> None:
     msgs = [p.message for p in bi.check(
         base + [_issue(11, "Blueprint: thm:new", is_pr=True, state="closed")], NODES)]
     assert any("#11 names `thm:new`" in m for m in msgs)
+    # the pull request's own build (`check --branch --pr 10`) does check them, before the merge
+    own = bi.check(base + [_issue(10, "Blueprint: thm:new", is_pr=True)], NODES, own_pr=10)
+    assert any("#10 names `thm:new`" in p.message for p in own)
 
 
 def test_every_frontier_node_grows_from_the_wood() -> None:
@@ -145,12 +152,12 @@ def test_frontier_file_is_well_formed() -> None:
 
 
 def test_connectors_and_their_nodes_are_one_to_one() -> None:
-    nodes = {"thm:k": bi.Node("thm:k", "K", "frontier", lean="MathFinFrontier.k"),
-             "thm:j": bi.Node("thm:j", "J", "frontier", lean="MathFinFrontier.gone")}
-    msgs = bi.connector_problems(nodes, {"MathFinFrontier.k", "MathFinFrontier.orphan"})
-    assert any("`MathFinFrontier.gone`" in m for m in msgs)
-    assert any("`MathFinFrontier.orphan` is named by 0" in m for m in msgs)
-    assert not any("`MathFinFrontier.k`" in m for m in msgs)
+    nodes = {"thm:k": bi.Node("thm:k", "K", "frontier", lean="MathFinLibFrontier.k"),
+             "thm:j": bi.Node("thm:j", "J", "frontier", lean="MathFinLibFrontier.gone")}
+    msgs = bi.connector_problems(nodes, {"MathFinLibFrontier.k", "MathFinLibFrontier.orphan"})
+    assert any("`MathFinLibFrontier.gone`" in m for m in msgs)
+    assert any("`MathFinLibFrontier.orphan` is named by 0" in m for m in msgs)
+    assert not any("`MathFinLibFrontier.k`" in m for m in msgs)
 
 
 RETIRED = {"thm:old": bi.Retired("thm:old", "thm:a", "a waypoint")}
@@ -184,8 +191,8 @@ def test_a_retired_label_is_never_a_node_and_folds_into_one() -> None:
 
 def test_load_nodes_drops_a_retired_label_from_an_older_export(tmp_path) -> None:
     nodes_json = tmp_path / "nodes.json"
-    nodes_json.write_text(json.dumps([{"label": "thm:a", "title": "A", "module": "MathFin.X"},
-                                      {"label": "thm:old", "title": "O", "module": "MathFin.X"}]))
+    nodes_json.write_text(json.dumps([{"label": "thm:a", "title": "A", "module": "MathFinLib.X"},
+                                      {"label": "thm:old", "title": "O", "module": "MathFinLib.X"}]))
     retired = tmp_path / "retired.toml"
     retired.write_text('[[retired]]\nlabel = "thm:old"\nfolded_into = "thm:a"\nreason = "x"\n')
     frontier = tmp_path / "frontier.toml"
@@ -201,7 +208,7 @@ def test_load_nodes_drops_a_retired_label_from_an_older_export(tmp_path) -> None
 
 
 def _lean_tag_labels() -> set[str]:
-    text = (REPO / "MathFin/Blueprint.lean").read_text(encoding="utf-8")
+    text = (REPO / "MathFinLib/Blueprint.lean").read_text(encoding="utf-8")
     return set(re.findall(r'^attribute \[blueprint "([^"]+)"', text, re.M))
 
 
@@ -228,7 +235,7 @@ def test_frontier_uses_name_live_nodes() -> None:
 
 def test_exported_nodes_match_the_lean_tags() -> None:
     lean = set(re.findall(r'attribute \[blueprint "([^"]+)"',
-                          (REPO / "MathFin/Blueprint.lean").read_text(encoding="utf-8")))
+                          (REPO / "MathFinLib/Blueprint.lean").read_text(encoding="utf-8")))
     exported = {n["label"] for n in json.loads((REPO / bi.NODES_JSON).read_text())}
     assert lean == exported, (
         f"docs/blueprint_nodes.json is stale (Lean only: {sorted(lean - exported)}, "

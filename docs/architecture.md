@@ -18,6 +18,35 @@ Probability is load-bearing only when the modules above it consume it, so a join
 constructor `X.of_isPreBrownian` or an equality between two encodings, is built in the module that
 uses it. There is no separate bridges directory.
 
+## The pricing trunk
+
+The [one-trunk design](specs/2026-11-07-one-trunk-design.md) is implemented for its
+audited pricing inventory. `Market` and `IsEMM` supply pricing measures, and
+`Market.price` and `Contract.value` express valuation under those measures.
+The state-price, change-of-numéraire and superhedging interfaces connect through
+proved bridges with their own hypotheses. The model price is a valuation of a
+contract in a specified market. Its closed-form equality states the domain on
+which that formula gives the value.
+
+The compiled audit at [`cb223138`][pricing-snapshot] found zero off-trunk price
+definitions and corpus entries, zero unbridged pricing devices, zero unmapped
+concept duplicates and zero layer violations. All twelve [hinges in the program][one-trunk]
+are proved in their stated scope, and every model family in the taxonomy has a
+proved connection to the pricing spine. `ratchet.json` holds the pricing and
+layer counts at zero.
+
+The broader coherence work has two measurable gaps. The program map leaves 178
+corpus entries without a recorded connection, and 74.9% of the finance theorems
+outside the spine are within three statement dependencies of it. The
+[roadmap](roadmap.md) tracks stronger connections and deeper results. The converse from
+uniqueness to completeness in larger continuous-time filtrations and the common-filtration
+inflation dynamics remain open. [Continuous FTAP][continuous-ftap], [inflation model][inflation-model].
+
+[pricing-snapshot]: https://github.com/formal-applied-math/mathfinlib/commit/cb223138eca0450819f0ebe5437c10e4e02094a4
+[one-trunk]: https://github.com/formal-applied-math/mathfinlib/issues/450
+[continuous-ftap]: https://github.com/formal-applied-math/mathfinlib/issues/181
+[inflation-model]: https://github.com/formal-applied-math/mathfinlib/issues/605
+
 ## Principles
 
 1. **Name the structural fact, do not repeat the algebra.** When one mathematical principle
@@ -52,7 +81,7 @@ Each corpus entry declares `full`, `library_wrapper` or `reduced_core` (see the
 ## The structural-principle modules
 
 
-Every path in this table exists under `MathFin/`.
+Every path in this table exists under `MathFinLib/`.
 
 | Principle module | The fact | Where it's load-bearing |
 |---|---|---|
@@ -101,7 +130,7 @@ historical audit that first listed them is [`bridges.md`](bridges.md).
 
 ## Naming and organisation
 
-- Files are organised by layer and topic under `MathFin/<Layer>/…/`. One
+- Files are organised by layer and topic under `MathFinLib/<Layer>/…/`. One
   theorem per file when the theorem is non-trivial; helper lemmas in the
   same file as `private`.
 - Below the layer, directory names are user-facing: `Models/BlackScholes/`,
@@ -127,11 +156,11 @@ records each one's scope. They fall in four groups.
   `Models/Binomial/PathReflection.lean`.
 - **Stochastic calculus beyond the proved cases.** Itô's formula is proved for `C²` functions of
   Brownian motion (`f`, `f_t`, `f_x`, `f_xx` jointly continuous, with `HasDerivAt` witnesses) with
-  no growth condition, in local-martingale form, and for Itô processes with bounded adapted coefficients;
-  Girsanov's theorem for bounded predictable `θ`. Still reduced: the two-dimensional Itô formula,
-  Girsanov for general progressive `θ` under Novikov, and Novikov's condition itself. Lévy's
-  characterization of Brownian motion is proved, with the bracket as the hypothesis that
-  `M² − t` is a local martingale.
+  no growth condition, in local-martingale form, for Itô processes with continuous adapted
+  coefficients, and for finitely many semimartingales, jumps included (`ito_formula_cadlag`).
+  Girsanov's theorem holds for a predictable `θ` under Novikov's condition
+  (`isFilteredPreBrownian_of_novikov`). Lévy's characterization of Brownian motion is proved, with
+  the bracket as the hypothesis that `M² − t` is a local martingale.
 - **Markov chains.** The strong Markov property, the recurrence criterion, uniqueness of the
   stationary distribution, the ergodic theorem and convergence to equilibrium.
 - **Single results elsewhere.** The first arrival of a Poisson process is exponential; the
