@@ -5,8 +5,9 @@ Authors: Robert Martin, axknxla
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.CompletedSpace
+public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
 public import MathFinLib.Probability.Brownian.BrownianUsualFiltered
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import
   MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.ClassicalSupermartingale
 
@@ -148,8 +149,8 @@ theorem brownianClassicalCandidate_usual_supermartingale {K r q σ S : ℝ}
       brownianUsualFiltration (completedMeasure gaussianLimit) := by
   have hb (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : ‖classicalCandidate brownian K r q σ S p T t ω‖ ≤ K :=
     classicalCandidate_norm_le hp.toPutEnvelope brownian hK hr T t ω
-  have hu := bounded_supermartingale_completion gaussianLimit
-    (brownianClassicalCandidate_supermartingale hp.toPutEnvelope hp.putWaiting hK hr hσ T) hb
+  have hu := supermartingale_completion gaussianLimit
+    (brownianClassicalCandidate_supermartingale (S := S) hp.toPutEnvelope hp.putWaiting hK hr hσ T)
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact bounded_continuous_supermartingale_rightCont (supermartingale_nullAugmentation hu)
     (classicalCandidate_continuous hp.toPutEnvelope continuous_brownian T) hb

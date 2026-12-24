@@ -161,6 +161,17 @@ The theorem for finitely many assets is now a case of the one on optimal portfol
 | `Heston.gronwall_timeMeasure` | `Volterra.gronwall_timeMeasure` |
 | `expPartial`, `continuous_expPartial_mul`, `mul_setIntegral_pow_div_factorial`, `one_add_mul_setIntegral_expPartial` | Removed with the earlier proof of Grönwall's inequality. |
 
+### Completed probability spaces
+
+The completed space is in `Probability.Martingales.CompletedFiltration`, for every probability model.
+The earlier names below are relative to `MathFinLib.BlackScholes.AmericanPut.Stopping`, the current
+ones to `MathFinLib`.
+
+| Earlier API | Current API |
+|---|---|
+| `completedMeasurableSpace`, `completedMeasure`, `completedAmbientFiltration`, `ambient_le_completion`, `completion_trim_original`, `integral_completion_original`, `completedMeasure_apply_of_measurableSet`, `hasLaw_completion`, `indep_completion` | Same names. |
+| `bounded_supermartingale_completion` | `supermartingale_completion`, with no bound on the process |
+
 ### One stochastic calculus
 
 The Itô integral of a locally bounded integrand against Brownian motion is proved to be the integral

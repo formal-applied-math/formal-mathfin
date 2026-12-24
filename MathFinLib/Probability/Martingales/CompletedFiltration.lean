@@ -5,14 +5,16 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.FiltrationExtension
+public import MathFinLib.Init
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Martingale.Basic
 
 /-! # Completing the ambient probability space
 
-Original measurable integrals are unchanged, and bounded supermartingales lift
-to the same filtration regarded inside the completed ambient space.
+The completed σ-algebra has the sets that agree almost everywhere with a measurable set. Original
+measurable integrals are unchanged, a filtration is also one of the completed ambient space, and a
+supermartingale stays one there.
 
 ## Main definitions
 
@@ -33,16 +35,16 @@ to the same filtration regarded inside the completed ambient space.
   measurable sets.
 * `hasLaw_completion`, `indep_completion`: a law, and an independence of ambient σ-algebras,
   holding under `P` also hold under the completed measure.
+* `supermartingale_completion`: a supermartingale stays one on the completed space.
 
 ## Tags
 
-completion of probability space, null sets, supermartingale lifting, ambient measure, filtration,
-MSC 60G40, MSC 60G44
+completion of probability space, null sets, ambient measure, filtration, MSC 60G05, MSC 28A12
 -/
 
 @[expose] public section
 
-namespace MathFinLib.BlackScholes.AmericanPut.Stopping
+namespace MathFinLib
 
 open Set Filter MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -83,27 +85,6 @@ instance completion_isProbabilityMeasure [IsProbabilityMeasure P] : IsProbabilit
 instance completedMeasure_isComplete : (completedMeasure P).IsComplete :=
   ⟨fun _ hs => NullMeasurableSet.of_null hs⟩
 
-theorem bounded_supermartingale_completion [IsProbabilityMeasure P]
-    {𝓕 : Filtration ℝ≥0 mΩ} {U : ℝ≥0 → Ω → ℝ}
-    (hU : Supermartingale U 𝓕 P) {C : ℝ} (hb : ∀ t ω, ‖U t ω‖ ≤ C) :
-    Supermartingale U (completedAmbientFiltration P 𝓕) (completedMeasure P) := by
-  have hA := hU.stronglyAdapted
-  apply supermartingale_of_setIntegral_ge (mΩ := completedMeasurableSpace P)
-    (𝓕 := completedAmbientFiltration P 𝓕)
-    (P := completedMeasure P) (fun t => hA t)
-    (fun t => (integrable_const C).mono'
-      ((hA t).mono (((𝓕.le t).trans (ambient_le_completion P)))).aestronglyMeasurable
-      (Eventually.of_forall (hb t)))
-  intro i j hij s hs
-  have hs0 : MeasurableSet[mΩ] s := 𝓕.le i s hs
-  have hs1 : MeasurableSet[completedMeasurableSpace P] s :=
-    ambient_le_completion P s hs0
-  have he (t : ℝ≥0) : (∫ ω in s, U t ω ∂completedMeasure P) = ∫ ω in s, U t ω ∂P := by
-    rw [← integral_indicator hs1,← integral_indicator hs0]
-    exact integral_completion_original P (((hA t).mono (𝓕.le t)).indicator hs0)
-  rw [he j,he i]
-  exact hU.setIntegral_le hij hs
-
 theorem completedMeasure_apply_of_measurableSet {s : Set Ω} (hs : MeasurableSet s) :
     completedMeasure P s = P s := by
   rw [← trim_measurableSet_eq (ambient_le_completion P) hs, completion_trim_original]
@@ -133,4 +114,23 @@ theorem indep_completion {m₁ m₂ : MeasurableSpace Ω} (h₁ : m₁ ≤ mΩ) 
     completedMeasure_apply_of_measurableSet (mΩ := mΩ) P (ha'.inter hb')]
   exact h a b ha hb
 
-end MathFinLib.BlackScholes.AmericanPut.Stopping
+/-- A supermartingale stays one on the completed probability space: the sets of `𝓕 i` and the
+integrals over them are the same. -/
+theorem supermartingale_completion [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ}
+    {U : ℝ≥0 → Ω → ℝ} (hU : Supermartingale U 𝓕 P) :
+    Supermartingale U (completedAmbientFiltration P 𝓕) (completedMeasure P) := by
+  have hi (i : ℝ≥0) : Integrable (U i) (completedMeasure P) :=
+    integrable_of_integrable_trim (ambient_le_completion P)
+      ((completion_trim_original P).symm ▸ hU.integrable i)
+  have he (i : ℝ≥0) {s : Set Ω} (hs : MeasurableSet s) :
+      ∫ ω in s, U i ω ∂completedMeasure P = ∫ ω in s, U i ω ∂P := by
+    rw [← integral_indicator (ambient_le_completion P s hs), ← integral_indicator hs]
+    exact integral_completion_original P (((hU.stronglyAdapted i).mono (𝓕.le i)).indicator hs)
+  have h : Submartingale (-U) (completedAmbientFiltration P 𝓕) (completedMeasure P) :=
+    submartingale_of_setIntegral_le hU.stronglyAdapted.neg (fun i ↦ (hi i).neg)
+      fun i j hij s hs ↦ by
+        simpa only [Pi.neg_apply, integral_neg, he _ (𝓕.le i s hs), neg_le_neg_iff]
+          using hU.setIntegral_le hij hs
+  simpa only [neg_neg] using h.neg
+
+end MathFinLib
