@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.FTAP.FTAPMultiState
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The market with two states

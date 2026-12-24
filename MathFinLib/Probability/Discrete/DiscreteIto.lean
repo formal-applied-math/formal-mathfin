@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The discrete Itô formula

@@ -22,8 +22,8 @@ finite-dimensional geometric Hahn–Banach separation of the
 attainable-payoff span from the standard simplex
 (`exists_pos_dual_of_disjoint_stdSimplex`, `Pricing/Duality/ConvexSeparation.lean`).
 The two-state market is the case `N = 2`, `M = 1` (`Pricing/FTAP/FTAPTwoState.lean`), and the
-finite-state market is the one-period market of `Pricing/FTAP/FTAPOnePeriodVector.lean` on the state space `Fin N`
-(see "Relation to the other EMM notions" below).
+finite-state market is the one-period market of `Pricing/FTAP/FTAPOnePeriodVector.lean` on the
+state space `Fin N` (see "Relation to the other EMM notions" below).
 
 ## Setup
 
