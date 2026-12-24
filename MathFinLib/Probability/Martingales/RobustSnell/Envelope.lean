@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Martingales.RobustSnell.RightLimit
+import MathFinLib.Probability.Analysis.CountableSpanning
 import MathFinLib.Probability.Martingales.EquivMeasure
 
 /-!
@@ -46,6 +47,8 @@ No theorem on the paths of strong supermartingales is used.
 
 ## Main results
 
+* `exists_isEssSup`: a family of random variables known in a σ-algebra and below one random variable
+  has an essential supremum known in this σ-algebra.
 * `ConditionalLaws.isSnellEnvelope_envelope`, `ConditionalLaws.isSnellEnvelope_iff`: `V` is a Snell
   envelope, and an optional process is one if and only if it is equal to `V` up to `T`, almost
   surely under every law.
@@ -123,6 +126,41 @@ theorem IsStrongSupermartingale.congr {𝓗 : Filtration ℝ≥0 m} {T : ℝ≥0
 theorem IsEssSup.ae_eq {P : Measure Ω} {S : Set (Ω → ℝ)} {Z Z' : Ω → ℝ}
     (h : IsEssSup P S Z) (h' : IsEssSup P S Z') : Z =ᵐ[P] Z' :=
   (h.least Z' h'.aemeasurable h'.le).antisymm (h'.least Z h.aemeasurable h.le)
+
+/-- **Existence of the essential supremum.** Random variables measurable for a σ-algebra `m'` and
+almost surely below one random variable have an essential supremum which is measurable for `m'`. It
+is the supremum of countably many of them. -/
+theorem exists_isEssSup {Ω : Type*} {m' m : MeasurableSpace Ω} {P : Measure Ω} [SFinite P]
+    {J : Type*} [Nonempty J] (hm : m' ≤ m) (f : J → Ω → ℝ)
+    (hf : ∀ j, StronglyMeasurable[m'] (f j)) {g : Ω → ℝ} (hg : ∀ j, f j ≤ᵐ[P] g) :
+    ∃ Z, StronglyMeasurable[m'] Z ∧ IsEssSup P (range f) Z := by
+  have hfm (j : J) : Measurable (f j) := ((hf j).mono hm).measurable
+  -- countably many of the regions below the graphs cover all others
+  obtain ⟨D, hD, h1⟩ := exists_countable_ae_cover (P.prod volume)
+    (fun (j : J) ↦ {z : Ω × ℝ | z.2 ≤ f j z.1})
+    fun j ↦ measurableSet_le measurable_snd ((hfm j).comp measurable_fst)
+  obtain ⟨j₀⟩ := ‹Nonempty J›
+  set C := insert j₀ D
+  have : Countable C := (hD.insert j₀).to_subtype
+  have : Nonempty C := ⟨⟨j₀, mem_insert _ _⟩⟩
+  have hbdd : ∀ᵐ ω ∂P, BddAbove (range fun j : C ↦ f j ω) := by
+    filter_upwards [ae_all_iff.2 fun j : C ↦ hg j] with ω h
+    exact ⟨g ω, forall_mem_range.2 h⟩
+  refine ⟨fun ω ↦ ⨆ j : C, f j ω,
+    (Measurable.iSup fun j : C ↦ (hf j).measurable).stronglyMeasurable,
+    (Measurable.iSup fun j : C ↦ hfm j).aemeasurable, ?_, fun Z _ hZ ↦ ?_⟩
+  · rintro _ ⟨j, rfl⟩
+    filter_upwards [Measure.ae_ae_of_ae_prod (h1 j), hbdd] with ω h2 h3
+    refine le_of_forall_lt fun y hy ↦ ?_
+    have h4 : ∃ᵐ x, x ∈ Ioo y (f j ω) := frequently_ae_iff.2 (by
+      change volume (Ioo y (f j ω)) ≠ 0
+      simpa using hy)
+    obtain ⟨x, ⟨hyx, hxf⟩, hx⟩ := (h4.and_eventually h2).exists
+    obtain ⟨c, hc, hxc⟩ := mem_iUnion₂.1 (hx hxf.le)
+    exact hyx.trans_le ((show x ≤ f c ω from hxc).trans
+      (le_ciSup h3 (⟨c, mem_insert_of_mem _ hc⟩ : C)))
+  · filter_upwards [ae_all_iff.2 fun j : C ↦ hZ _ (mem_range_self (j : J))] with ω h
+    exact ciSup_le h
 
 /-- The essential supremum depends on the random variables only up to null sets. The two laws may
 live on different σ-algebras, as long as they have the same null sets and the same almost everywhere

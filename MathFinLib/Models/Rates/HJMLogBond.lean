@@ -28,13 +28,13 @@ deterministic facts about one scenario.
   `{0 < v ≤ t, v < w ≤ T}` turns it into `∫₀ᵗ α*(v,T) dv`
   (`integral_integral_Ioc_min_swap`, for a drift jointly integrable on `(0,T]²`).
 
-**What is not proved here**: that `Ξ(t,T)` is the Itô integral `∫₀ᵗ σ*(v,T) dW_v` of the integrated
-volatility. That is the stochastic Fubini interchange for the family of integrals
+**What is not proved in this module**: that `Ξ(t,T)` is the Itô integral `∫₀ᵗ σ*(v,T) dW_v` of the
+integrated volatility. That is the stochastic Fubini interchange for the family of integrals
 `w ↦ ∫₀^{w∧t} σ(v,w) dW_v`. `HJMLogBondDynamics` proves it almost surely at each fixed `t`, under
-integrability hypotheses (`logBondNoise_ae_eq`); the identity as processes is the open frontier node
-`thm:hjm-log-bond-dynamics`. Here `Ξ` is only named, and `stochTerm_ae_eq` records that `S(s,u)`
-is, almost surely, the Itô integral of `σ(·,u)` up to `s`, which is the hypothesis `fwd_ito` of the
-model bundle.
+integrability hypotheses (`logBondNoise_ae_eq`), and `HJMModel.IsRegular.log_bond_eq`
+(`Models/Rates/HJMBondDynamics.lean`) gives it as an identity of processes for regular models. Here
+`Ξ` is only named, and `stochTerm_ae_eq` records that `S(s,u)` is, almost surely, the Itô integral
+of `σ(·,u)` up to `s`, which is the hypothesis `fwd_ito` of the model bundle.
 
 ## Main definitions
 

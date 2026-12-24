@@ -459,12 +459,22 @@ def _gh(*args: str) -> None:
     subprocess.run(["gh", "api", *args], check=True, capture_output=True)
 
 
+def _drop_label(repo: str, number: int, name: str) -> None:
+    """Remove a label from an issue. A merge that closes an issue starts two syncs, one for the push
+    and one for the issue, so the label may be gone already; that is no failure."""
+    from urllib.parse import quote
+
+    cmd = ["gh", "api", "-X", "DELETE",
+           f"repos/{repo}/issues/{number}/labels/{quote(name, safe='')}"]
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    if done.returncode and "HTTP 404" not in done.stderr:
+        raise subprocess.CalledProcessError(done.returncode, cmd, done.stdout, done.stderr)
+
+
 def apply_labels(repo: str, issues: list[Issue], nodes: dict[str, Node], *,
                  dry_run: bool) -> int:
     """Create the taxonomy's labels that GitHub lacks, then set each open issue's area:/family:
     labels to the ones its nodes derive. Returns the number of issues changed."""
-    from urllib.parse import quote
-
     if not dry_run:
         existing = set(subprocess.run(
             ["gh", "api", "--paginate", f"repos/{repo}/labels?per_page=100", "--jq",
@@ -486,7 +496,7 @@ def apply_labels(repo: str, issues: list[Issue], nodes: dict[str, Node], *,
             _gh("-X", "POST", f"repos/{repo}/issues/{i.number}/labels",
                 *[a for name in sorted(add) for a in ("-f", f"labels[]={name}")])
         for name in sorted(drop):
-            _gh("-X", "DELETE", f"repos/{repo}/issues/{i.number}/labels/{quote(name, safe='')}")
+            _drop_label(repo, i.number, name)
     return changed
 
 

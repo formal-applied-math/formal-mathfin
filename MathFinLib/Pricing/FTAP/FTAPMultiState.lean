@@ -5,7 +5,6 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Pricing.FTAP.FTAPTwoState
 public import MathFinLib.Pricing.Duality.ConvexSeparation
 public import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 public import MathFinLib.Pricing.StatePrices
@@ -15,17 +14,16 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 /-!
 # Multi-state FTAP (both directions)
 
-`Pricing/FTAP/FTAPTwoState.lean` treats the **one-period, one-asset,
-two-state** market. This file proves the Fundamental Theorem of Asset Pricing for
-**arbitrary finite-state markets with multiple assets**, in **both directions**: the
+This file proves the Fundamental Theorem of Asset Pricing for one-period markets with
+**finitely many states and several assets**, in **both directions**: the
 forward direction (EMM ⟹ no arbitrage) and the backward direction
 (no arbitrage ⟹ EMM) — the latter constructs the EMM by
 finite-dimensional geometric Hahn–Banach separation of the
 attainable-payoff span from the standard simplex
 (`exists_pos_dual_of_disjoint_stdSimplex`, `Pricing/Duality/ConvexSeparation.lean`).
-The two-state market is the case `N = 2`, `M = 1`, and the finite-state market is the
-one-period market of `Pricing/FTAP/FTAPOnePeriodVector.lean` on the state space `Fin N`
-(see "Relation to the other EMM notions" below).
+The two-state market is the case `N = 2`, `M = 1` (`Pricing/FTAP/FTAPTwoState.lean`), and the
+finite-state market is the one-period market of `Pricing/FTAP/FTAPOnePeriodVector.lean` on the
+state space `Fin N` (see "Relation to the other EMM notions" below).
 
 ## Setup
 
@@ -61,11 +59,8 @@ the EMM. Together with the forward direction this is the biconditional
 
 `HasEMMMultiState` is the library's EMM notion for finite-state one-period markets.
 
-* **Two states.** `HasEMMTwoState` and `HasArbitrageTwoState` are the `N = 2`, `M = 1`
-  cases (`hasEMMTwoState_iff_multi`, `hasArbitrageTwoState_iff_multi`), so the
-  two-state FTAP biconditional (`hasEMMTwoState_iff_not_hasArbitrage`) and Nagy's
-  opposite-signs lemma (`signs_opposite_of_not_hasArbitrageTwoState`) are instances of
-  the multi-state theorem.
+* **Two states.** For one asset and two states an EMM exists exactly when both excess returns are
+  zero or they have opposite signs (`hasEMMMultiState_two_iff`, `Pricing/FTAP/FTAPTwoState.lean`).
 * **Measure form.** On `Ω = Fin N` with any full-support probability `P`, the return matrix
   is an `ℝᴹ`-valued random vector `multiStateReturn z`. An arbitrage in the matrix sense is
   exactly a failure of `OnePeriodVector.NoArbitrage`
@@ -95,7 +90,6 @@ the EMM. Together with the forward direction this is the biconditional
 * `hasEMM_multi_of_pos_dual`: a strictly positive pricing vector normalises to an EMM.
 * `hasEMM_multi_of_not_hasArbitrage`: backward FTAP (no arbitrage ⟹ EMM).
 * `hasEMM_multi_iff_not_hasArbitrage`: the multi-state FTAP biconditional.
-* `hasEMMTwoState_iff_not_hasArbitrage`: the two-state FTAP biconditional.
 * `hasEMMMultiState_iff_exists_isEMM`: the measure form of the finite-state EMM, for a measure `P`
   on `Fin N` with `P {i} ≠ 0` for every state, through the correspondence `q i = Q.real {i}`
   (`isEMMVector_real_singleton`, `exists_isCentringMeasure_real_singleton`).
@@ -284,64 +278,6 @@ theorem hasEMM_multi_iff_not_hasArbitrage {N M : ℕ} [NeZero N]
     (z : Fin M → Fin N → ℝ) :
     HasEMMMultiState z ↔ ¬ HasArbitrageMultiState z :=
   ⟨noArbitrage_of_emm_multi z, hasEMM_multi_of_not_hasArbitrage z⟩
-
-/-! ### The two-state market is the `N = 2`, `M = 1` multi-state market -/
-
-/-- **The two-state EMM is the multi-state EMM** of the one-asset, two-state matrix
-`(z_up, z_down)`. -/
-theorem hasEMMTwoState_iff_multi (z_up z_down : ℝ) :
-    HasEMMTwoState z_up z_down ↔ HasEMMMultiState (fun _ : Fin 1 ↦ ![z_up, z_down]) := by
-  constructor
-  · rintro ⟨a, b, ha, hb, hsum, hfair⟩
-    refine ⟨![a, b], fun i ↦ ?_, by simpa [Fin.sum_univ_two] using hsum,
-      fun _ ↦ by simpa [Fin.sum_univ_two] using hfair⟩
-    fin_cases i <;> simp [ha, hb]
-  · rintro ⟨q, hq, hsum, hfair⟩
-    exact ⟨q 0, q 1, hq 0, hq 1, by simpa [Fin.sum_univ_two] using hsum,
-      by simpa [Fin.sum_univ_two] using hfair 0⟩
-
-/-- **Two-state arbitrage is multi-state arbitrage** for the one-asset, two-state matrix
-`(z_up, z_down)`: a position `θ` in the single asset is a portfolio `Fin 1 → ℝ`. -/
-theorem hasArbitrageTwoState_iff_multi (z_up z_down : ℝ) :
-    HasArbitrageTwoState z_up z_down ↔
-      HasArbitrageMultiState (fun _ : Fin 1 ↦ ![z_up, z_down]) := by
-  constructor
-  · rintro ⟨θ, hup, hdown, hpos⟩
-    refine ⟨fun _ ↦ θ, fun i ↦ ?_, ?_⟩
-    · fin_cases i
-      · simpa using hup
-      · simpa using hdown
-    · rcases hpos with h | h
-      · exact ⟨0, by simpa using h⟩
-      · exact ⟨1, by simpa using h⟩
-  · rintro ⟨θ, hnn, i₀, hi₀⟩
-    refine ⟨θ 0, by simpa using hnn 0, by simpa using hnn 1, ?_⟩
-    fin_cases i₀
-    · exact Or.inl (by simpa using hi₀)
-    · exact Or.inr (by simpa using hi₀)
-
-/-- **Two-state FTAP biconditional**: in the one-period, one-asset, two-state market an
-EMM exists iff there is no arbitrage. The `N = 2`, `M = 1` case of
-`hasEMM_multi_iff_not_hasArbitrage`. -/
-theorem hasEMMTwoState_iff_not_hasArbitrage (z_up z_down : ℝ) :
-    HasEMMTwoState z_up z_down ↔ ¬ HasArbitrageTwoState z_up z_down := by
-  rw [hasEMMTwoState_iff_multi, hasArbitrageTwoState_iff_multi]
-  exact hasEMM_multi_iff_not_hasArbitrage _
-
-/-- **Opposite signs under no arbitrage** (Nagy 2026, Theorem 7.2): in an arbitrage-free
-two-state market whose excess returns are not both zero, one is strictly positive and the
-other strictly negative. The EMM `q_up z_up + q_down z_down = 0` with `q_up, q_down > 0`
-forces it. -/
-theorem signs_opposite_of_not_hasArbitrageTwoState {z_up z_down : ℝ}
-    (h : ¬ HasArbitrageTwoState z_up z_down) (hz : z_up ≠ 0 ∨ z_down ≠ 0) :
-    (0 < z_up ∧ z_down < 0) ∨ (z_up < 0 ∧ 0 < z_down) := by
-  obtain ⟨a, b, ha, hb, -, hfair⟩ := (hasEMMTwoState_iff_not_hasArbitrage z_up z_down).mpr h
-  rcases lt_trichotomy z_up 0 with hu | hu | hu
-  · exact Or.inr ⟨hu, by nlinarith [mul_pos ha (neg_pos.mpr hu)]⟩
-  · subst hu
-    have hd : z_down = 0 := (mul_eq_zero.mp (by linarith : b * z_down = 0)).resolve_left hb.ne'
-    simp [hd] at hz
-  · exact Or.inl ⟨hu, by nlinarith [mul_pos ha hu]⟩
 
 section MeasureForm
 

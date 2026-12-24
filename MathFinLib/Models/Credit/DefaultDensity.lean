@@ -239,8 +239,8 @@ theorem integral_indicator_Iic_eq [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : C
 
 /-- **Cross-check against Mathlib's exponential law** (constant hazard `λ > 0`): the
 `lawDensity` of the flat curve reproduces `expMeasure λ`, the law that
-`MathFinLib.PoissonInterarrival.map_firstArrival_eq_expMeasure`
-(`Probability/Jumps/PoissonInterarrival.lean`) assigns to the first arrival of a rate-`λ` Poisson
+`MathFinLib.IsPoissonProcess.map_interarrival`
+(`Probability/Jumps/PoissonInterarrivalIID.lean`) assigns to the first arrival of a rate-`λ` Poisson
 process. Obtained from `map_eq_withDensity` with `τ = id`. -/
 theorem expMeasure_eq_withDensity {r : ℝ} (hr : 0 < r) :
     ProbabilityTheory.expMeasure r = volume.withDensity (lawDensity fun _ ↦ r) := by

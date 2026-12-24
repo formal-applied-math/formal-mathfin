@@ -14,10 +14,9 @@ public import MathFinLib.Probability.Laws.ExpMin
 # Ruin under Poisson arrivals and independent claim sizes
 
 For a Poisson counting process of positive rate, the waiting times are independent
-exponentials. Each arrival is finite almost surely. On one event of full measure
-the counts therefore agree with the successive sums of these waiting times at
-every date. This permits the pathwise comparison even for the event of ruin at
-an arbitrary real time.
+exponentials, and the process counts their arrivals at every date at once, outside one null set
+(`IsPoissonProcess.isArrivalCount`). This permits the pathwise comparison even for the event of
+ruin at an arbitrary real time.
 
 Independence of the claim sequence from the entire count path gives independence
 from the waiting times. Pairing the two sequences then supplies the independent
@@ -25,7 +24,6 @@ identically distributed increments required by Lundberg's inequality.
 
 ## Main results
 
-* `IsPoissonProcess.claimCount_ae` identifies counts at all times simultaneously.
 * `IsPoissonProcess.ruin_eq_embedded` identifies the two ruin events almost surely.
 * `IsPoissonProcess.nullMeasurableSet_ruin` gives measurability in the completion.
 * `IsPoissonProcess.embedded_ruin_le` bounds the surplus shortfall event at claim times.
@@ -53,41 +51,13 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMe
 
 include hN hr
 
-/-- The sums of the waiting times recover the count on one event of full measure.
-A missing arrival would give a nonpositive interarrival after taking `toReal`. -/
-theorem claimCount_ae :
-    ∀ᵐ ω ∂P, (∀ k, 0 < interarrival N k ω) ∧
-      ∀ (t : ℝ≥0) n, n ≤ N t ω ↔ arrivalTime (interarrival N) n ω ≤ t := by
-  have hp (k : ℕ) : ∀ᵐ ω ∂P, 0 < interarrival N k ω := by
-    rw [ae_iff]
-    have he := expMeasure_Iic rate hr (le_refl 0)
-    rw [← hN.map_interarrival hr k, Measure.map_apply (measurable_interarrival hN k)
-      measurableSet_Iic] at he
-    simpa [Set.preimage, not_lt] using he
-  filter_upwards [ae_all_iff.mpr hp] with ω hω
-  refine ⟨hω, fun t n ↦ ?_⟩
-  have hf : countArrivalTime N n ω ≠ ⊤ := by
-    cases n with
-    | zero => simp [countArrivalTime_zero]
-    | succ n =>
-      intro h
-      have he := hω n
-      rw [interarrival, h, ENNReal.toReal_top, zero_sub] at he
-      exact (neg_nonpos.mpr ENNReal.toReal_nonneg).not_gt he
-  have hs : arrivalTime (interarrival N) n ω = (countArrivalTime N n ω).toReal := by
-    unfold arrivalTime interarrival
-    rw [Finset.sum_range_sub (fun j ↦ (countArrivalTime N j ω).toReal), countArrivalTime_zero,
-      ENNReal.toReal_zero, sub_zero]
-  rw [hs, ← countArrivalTime_le_iff (hN.mono ω) (hN.rightCont ω)]
-  exact (ENNReal.toReal_le_toReal hf (ENNReal.coe_ne_top : (t : ℝ≥0∞) ≠ ⊤)).symm
-
 /-- Ruin in continuous time and ruin at an arrival coincide almost surely. -/
 theorem ruin_eq_embedded {X : ℕ → Ω → ℝ} (hX : ∀ k, 0 ≤ᵐ[P] X k) (u : ℝ)
     {c : ℝ} (hc : 0 ≤ c) :
     {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0} =ᵐ[P]
-      {ω | ∃ n, surplus u (fun k ω ↦ c * interarrival N k ω - X k ω) n ω < 0} := by
-  filter_upwards [hN.claimCount_ae hr, ae_all_iff.mpr hX] with ω h hω
-  exact exists_surplus_neg_iff_of_path hc ω h.2 (fun k ↦ (h.1 k).le) hω
+      {ω | ∃ n, surplus u (fun k ω ↦ c * interarrival N k ω - X k ω) n ω < 0} :=
+  ruin_ae_eq_embedded u hc (hN.isArrivalCount hr)
+    (fun k ↦ (hN.ae_interarrival_pos hr).mono fun _ h ↦ (h k).le) hX
 
 /-- The event of ruin at some real time agrees almost surely with a countable
 union of measurable events. No completeness assumption on the space is needed. -/

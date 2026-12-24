@@ -319,21 +319,6 @@ uses = ["thm:vector-brownian-market-completeness", "thm:girsanov-continuous-emm"
 area = "valuation/general"
 family = "diffusions"
 
-[[node]]
-label = "thm:second-ftap-integral"
-title = "Completeness through integrals against the price"
-statement = "For continuous adapted prices on a general filtration, the equivalent local martingale law is unique on the terminal events exactly when there is no free lunch with vanishing risk and every bounded terminal claim is a constant plus the integral of a predictable process against the vector of prices, that integral being a bounded martingale. The process need not be locally bounded, so the integral of thm:semimartingale-integral has to be extended first. The version with limits of elementary gains in place of the integral is proved."
-uses = ["thm:continuous-second-ftap", "thm:semimartingale-integral", "def:stochastic-integral-general"]
-area = "market"
-
-[[node]]
-label = "thm:delbaen-schachermayer"
-title = "Delbaen–Schachermayer: no free lunch with vanishing risk"
-statement = "For a locally bounded semimartingale price process, possibly with jumps, no free lunch with vanishing risk for admissible stochastic integrals holds if and only if there is an equivalent local martingale measure. The continuous-path theorem for limits of localized gains is thm:continuous-nflvr. The integral of thm:general-semimartingale-integral allows jumps and asks for locally bounded integrands; admissible integrands need not be locally bounded, so it has to be extended first. For locally bounded integrands with gains bounded below thm:no-arbitrage-jumps gives the absence of arbitrage from a local martingale measure."
-uses = ["thm:continuous-nflvr", "thm:general-semimartingale-integral", "thm:no-arbitrage-jumps", "thm:dmw-multi-asset", "def:stochastic-integral-general"]
-core = ["mf-continuous-nflvr", "mf-market-continuous-ftap", "mf-jump-gains-no-arbitrage"]
-area = "market"
-
 # The objects the catalogued open problems need before they can be stated in Lean
 # (docs/research-problems/problems.json, `formalization.lean_statement.needs`). A problem that
 # cannot be stated yet stays in the catalogue; these nodes are what the library builds toward.
@@ -576,14 +561,6 @@ area = "choice/dynamic"
 family = "diffusions"
 
 [[node]]
-label = "def:utility-conjugate"
-title = "Inada utility functions, their conjugates and asymptotic elasticity"
-statement = "A utility U on (0, ∞) that is strictly increasing, strictly concave and continuously differentiable with U'(0+) = ∞ and U'(∞) = 0; the inverse I of U'; the conjugate V(y) = sup_{x>0} (U(x) − xy), which is convex, decreasing, continuously differentiable with V' = −I and U(x) = inf_{y>0} (V(y) + xy); and the asymptotic elasticity AE(U) = limsup_{x→∞} x U'(x)/U(x), at most 1 when U(∞) > 0."
-uses = []
-area = "choice/preferences"
-ground = "Mathlib: convex conjugation of one-variable concave functions, derivatives and limits"
-
-[[node]]
 label = "thm:complete-market-optimal-wealth"
 title = "The martingale method: optimal terminal wealth in a complete market"
 statement = "Let one stock and a bank account have bounded predictable coefficients on the natural Brownian filtration, with volatility bounded away from 0, let H_T be the state-price density, and let U be an Inada utility with E[H_T I(yH_T)] and E|U(I(yH_T))| finite for every y > 0. For every initial wealth x > 0 there is one y > 0 with E[H_T I(yH_T)] = x, some self-financing strategy with nonnegative wealth replicates I(yH_T) from x, and its expected utility is the largest among all such strategies from x."
@@ -597,65 +574,6 @@ title = "Utility maximisation in discrete time on any probability space"
 statement = "Let a market with finitely many assets and dates on any probability space have no arbitrage, and let U on the line be concave, nondecreasing, non-constant and bounded above. From every initial capital some predictable strategy attains the supremum of the expected utility of terminal wealth."
 uses = ["thm:one-period-utility-maximisation", "thm:dmw-multi-asset"]
 area = "choice/dynamic"
-
-[[node]]
-label = "thm:bipolar-l0"
-title = "The bipolar theorem for nonnegative random variables"
-statement = "For a nonempty set C of nonnegative random variables on a probability space, let the polar C° be the set of nonnegative h with E[gh] ≤ 1 for all g in C. Then C°°, the set of nonnegative g with E[gh] ≤ 1 for all h in C°, is the smallest set containing C that is convex, closed in probability and solid (0 ≤ f ≤ g and g in it give f in it)."
-uses = []
-area = "probability/analysis"
-ground = "Mathlib: L^0 convergence in measure, geometric Hahn-Banach in L^p; BrownianMotion: the Komlós lemma"
-
-[[node]]
-label = "thm:abstract-utility-duality"
-title = "Utility duality between two polar sets of random variables"
-statement = "Let C and D be sets of nonnegative random variables, each the polar of the other for E[gh] ≤ 1, with C bounded in probability and containing 1 and D containing a strictly positive element, let U be an Inada utility, u(x) = sup_{g∈C} E[U(xg)] and v(y) = inf_{h∈D} E[V(yh)], with u finite somewhere. Then u is finite, u and v are conjugate, u is continuously differentiable, v is finite for all large y and strictly convex where finite, and a finite v(y) is attained by a unique h. If moreover AE(U) < 1, then v is finite everywhere, u is strictly concave, both optimisers exist and are unique, and with y = u'(x) the primal optimiser is I of the dual one and the expectation of their product is xy."
-uses = ["def:utility-conjugate"]
-area = "choice/dynamic"
-ground = "Mathlib: minimax and uniform integrability; BrownianMotion: the Komlós lemma"
-
-[[node]]
-label = "thm:kramkov-schachermayer"
-title = "Kramkov-Schachermayer: utility maximisation in an incomplete market"
-statement = "Let continuous adapted prices on a finite horizon have an equivalent local martingale measure, let U be an Inada utility with AE(U) < 1, and let u(x), the supremum of E[U(x + G_T)] over admissible gains G with x + G_T ≥ 0, be finite for some x > 0. Then for every x > 0 an optimal terminal wealth exists and is unique, it is I(Y_T) for the unique minimiser Y_T of E[V] over y = u'(x) times the closed solid hull of the densities of the local martingale measures, and E[X_T Y_T] = xy."
-uses = ["thm:abstract-utility-duality", "thm:bipolar-l0", "thm:integrable-superhedging", "thm:continuous-nflvr"]
-area = "choice/dynamic"
-
-[[node]]
-label = "thm:exponential-entropy-duality"
-title = "Exponential hedging and the minimal entropy martingale measure"
-statement = "Let continuous adapted prices admit an equivalent local martingale measure of finite relative entropy, let H be a bounded claim and α > 0. Over the strategies whose gain is a martingale under every local martingale measure of finite entropy, the infimum of E[exp(α(H − G_T))] equals exp of the supremum of αE_Q[H] − H(Q|P) over those measures; both are attained, and the optimal measure has the density proportional to exp(α(H − G*_T))."
-uses = ["def:entropy-projection", "thm:csiszar-inequality", "thm:continuous-nflvr", "def:stochastic-integral-general"]
-area = "choice/dynamic"
-
-[[node]]
-label = "thm:bsde-lipschitz"
-title = "Lipschitz backward stochastic differential equations: existence, uniqueness, comparison"
-statement = "On the natural filtration of a finite family of Brownian motions, let ξ be square integrable and the driver f(t, y, z) predictable, Lipschitz in (y, z), with f(·, 0, 0) square integrable. Then exactly one pair of an adapted continuous Y and a predictable Z, both square integrable, solves Y_t = ξ + ∫_t^T f(s, Y_s, Z_s) ds − ∫_t^T Z_s dB_s; and if ξ ≤ ξ' and f ≤ f' along (Y', Z') then Y ≤ Y'."
-uses = ["thm:martingale-representation-vector", "def:brownian-family"]
-area = "probability/brownian"
-
-[[node]]
-label = "thm:bsde-quadratic"
-title = "Backward equations with quadratic growth and bounded terminal value"
-statement = "On the natural filtration of a finite family of Brownian motions, let ξ be bounded and the driver f(t, z) predictable with |f(t, 0)| ≤ C and |f(t, z) − f(t, z')| ≤ C(1 + |z| + |z'|)|z − z'|. Then exactly one solution with bounded Y and square-integrable Z of Y_t = ξ + ∫_t^T f(s, Z_s) ds − ∫_t^T Z_s dB_s exists, and solutions are monotone in ξ and f."
-uses = ["thm:bsde-lipschitz", "thm:girsanov-brownian-characterisation"]
-area = "probability/brownian"
-
-[[node]]
-label = "thm:exponential-utility-constraints"
-title = "Exponential utility with trading constraints (Hu-Imkeller-Müller)"
-statement = "On the natural filtration of an m-dimensional Brownian motion B let d ≤ m stocks have bounded predictable drift and volatility σ with σσᵀ uniformly elliptic, interest 0 and market price of risk θ, let the amounts invested lie in a nonempty closed set A and set C_t = Aσ_t, let F be a bounded liability and α > 0, over strategies of square-integrable exposure for which exp(−α times the wealth), taken at all stopping times, is uniformly integrable. The largest expected value of −exp(−α(x + G_T − F)) is −exp(−α(x − Y_0)), where Y is the bounded solution of the backward equation with Y_T = F and dY = (−(α/2) dist²(Z + θ/α, C) + Zθ + |θ|²/(2α)) dt + Z dB, and the strategies whose exposure projects Z + θ/α on C are optimal."
-uses = ["thm:bsde-quadratic"]
-area = "choice/dynamic"
-family = "diffusions"
-
-[[node]]
-label = "def:stochastic-differential-utility"
-title = "Stochastic differential utility"
-statement = "On the natural filtration of a finite family of Brownian motions, for a predictable consumption rate c, a square-integrable ξ and an aggregator f(c, v) Lipschitz in v with f(c, 0) square integrable in time and outcome, the utility process V solving V_t = E[∫_t^T f(c_s, V_s) ds + ξ | F_t] exists and is unique, increases with c when f does, and is concave in c when f is concave in (c, v). The Epstein-Zin aggregator is not Lipschitz and is not covered."
-uses = ["thm:bsde-lipschitz"]
-area = "choice/preferences"
 
 [[node]]
 label = "thm:constrained-auxiliary-market"
@@ -672,14 +590,6 @@ statement = "In the Black-Scholes market let discounted wealth X have to stay ab
 uses = ["thm:merton-adapted-strategies", "def:gbm"]
 area = "choice/dynamic"
 family = "diffusions"
-
-[[node]]
-label = "thm:robust-utility-duality"
-title = "Robust utility maximisation by duality (Schied-Wu)"
-statement = "For continuous adapted prices with an equivalent local martingale measure and an Inada utility U with AE(U) < 1, let a convex set Q of measures, absolutely continuous with respect to P with densities closed in probability and having the same null events as P, express the investor's doubt, and let u(x) be the supremum over wealths of the infimum over Q of E_Q[U(X_T)], with the value under some element of Q equivalent to P finite. Then u(x) is the infimum over Q of the values u_Q(x), and it is conjugate to v(y), the infimum over the elements of Q equivalent to P of the dual values v_Q(y)."
-uses = ["thm:kramkov-schachermayer"]
-area = "choice/dynamic"
-ground = "Mathlib: Sion's minimax theorem"
 
 [[node]]
 label = "def:proportional-cost-market"
@@ -906,20 +816,6 @@ family = "mechanisms"
 # ---- Joints: definitions and theorems that several planned results wait for
 
 [[node]]
-label = "def:stochastic-integral-general"
-title = "The vector stochastic integral of integrands that are not locally bounded"
-statement = "For a vector semimartingale S, the predictable H for which the integrals of the truncations H·1{|H| ≤ n} converge in the semimartingale topology, with the limit H·S: linear in H, associative, stable under an equivalent change of measure, and a sigma-martingale when S is a local martingale."
-uses = ["thm:general-semimartingale-integral", "def:integral-operator"]
-area = "probability/martingales"
-
-[[node]]
-label = "thm:optional-decomposition-continuous"
-title = "Optional decomposition in continuous time"
-statement = "Let continuous prices have an equivalent local martingale measure. A nonnegative càdlàg adapted V is a supermartingale under every such measure if and only if V = V₀ + H·S − C for a predictable S-integrable H and an adapted increasing C starting at 0."
-uses = ["thm:discrete-optional-decomposition", "thm:continuous-nflvr", "def:stochastic-integral-general"]
-area = "market"
-
-[[node]]
 label = "thm:sde-flow-derivative"
 title = "The solution of an SDE is differentiable in its starting point"
 statement = "If the coefficients of an SDE, bounded at x = 0, have bounded continuous derivatives in x of orders one and two, the solution has a version continuously differentiable in the starting point, and the derivative solves the linearised equation and has moments of every order bounded on compacts; the solution is moreover twice differentiable in the starting point in every Lᵖ, the second derivative solving the twice linearised equation."
@@ -964,14 +860,6 @@ statement = "Viscosity sub- and supersolutions of degenerate elliptic equations,
 uses = []
 area = "probability/analysis"
 ground = "Mathlib: semicontinuity, convex analysis in finite dimensions"
-
-[[node]]
-label = "def:noncentral-chi-squared"
-title = "The noncentral chi-squared law"
-statement = "For δ > 0 degrees of freedom and noncentrality λ ≥ 0, the Poisson(λ/2) mixture of the gamma laws of shape δ/2 + n and rate 1/2: its Laplace transform is (1 + 2s)^(−δ/2) exp(−λs/(1 + 2s)), and for integer δ it is the law of a sum of squares of independent unit normals whose squared means add to λ."
-uses = []
-area = "probability/laws"
-ground = "Mathlib: the gamma and Poisson laws"
 
 [[node]]
 label = "thm:marchenko-pastur-limit"
@@ -1140,3 +1028,11 @@ statement = "Let an integrable X be split as X = X_1 + … + X_n into integrable
 uses = ["def:convex-order", "def:law-invariant", "thm:comonotone-worst-case"]
 area = "risk/insurance"
 family = "insurance"
+
+[[node]]
+label = "thm:poisson-process-from-waiting-times"
+title = "Independent exponential waiting times give a Poisson process"
+statement = "If the waiting times are independent and exponential with rate r > 0, then the number of arrivals by time t, as a process in t, has independent increments and the increment over [s, t] has the Poisson law with mean r(t − s). So the sum of two independent Poisson processes is a Poisson process, and independent marks split one into independent ones. The converse, that the waiting times of a Poisson process are independent and exponential, is proved."
+uses = ["def:poisson-process", "thm:poisson-interarrival-iid"]
+area = "probability/jumps"
+core = ["pp-thm-3.3.9"]

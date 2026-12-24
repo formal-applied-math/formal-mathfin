@@ -9,9 +9,9 @@ public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import Mathlib.MeasureTheory.Order.Group.Lattice
 
 /-!
-# The simple Doléans exponential — the martingale foundation of adapted Girsanov (Track α)
+# The simple Doléans exponential — the martingale foundation of adapted Girsanov
 
-Route-α, brick α1 (`docs/plans/2026-07-06-girsanov-track-alpha.md`). The market price
+The market price
 of risk `θ` of the general Girsanov theorem (`gir-thm-9.1.8`) is **adapted** (path
 dependent), so the Doléans density `exp(∫θ dB − ½∫θ² ds)` has a *random* multiplier in
 each partition cell. The constant-θ Wald exponential (`waldExponential_isMartingale`)
@@ -19,7 +19,7 @@ freezes each increment against a **deterministic** function of the past
 (`IsFilteredPreBrownian.condExp_comp_increment_eq_const`); the adapted case needs the same
 freezing against an `𝓕_r`-measurable **random** multiplier `c`.
 
-This file proves that genuinely new estimate:
+This file proves that estimate:
 
 * `MathFinLib.condExp_exp_adapted_mul_increment` —
   `𝔼[exp(c·(X_t − X_r)) | 𝓕_r] = exp(½ c² (t − r))` a.e., for `c` `𝓕_r`-measurable and
@@ -31,9 +31,9 @@ factorizes (`indepFun_iff_map_prod_eq_prod_map_map`), and Fubini (`integral_prod
 `c` while the inner Gaussian MGF `∫ exp(c·z) d𝒩(0,t−r) = exp(½c²(t−r))`
 (`integral_exp_mul_gaussianReal_zero`) collapses the increment.
 
-Everything else in Track α (the running exponential's martingale property α2, the simple-θ
-Girsanov α3) reuses the constant-θ apparatus in `GirsanovConstantTheta.lean` once this
-brick lands.
+The martingale property of the running exponential and Girsanov's theorem for a simple `θ`
+(`GirsanovSimpleTheta.lean`) follow from it as in the constant case
+(`GirsanovConstantTheta.lean`).
 
 ## Main definitions
 

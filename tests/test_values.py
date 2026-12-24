@@ -568,6 +568,7 @@ ESCAPED_2026_09_25 = (
 # (entry id, identifier) pairs the resolver cannot resolve, each checked by hand
 # not to be a MathFinLib citation.
 UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
+    ("mf-one-factor-heterogeneous-thresholds", "IndepFun.comp"): "Mathlib's `IndepFun.comp`",
     ("mf-asian-avgstrike-conditioning-lower-bound", "Fin.castSucc"):
         "Lean's Fin embedding for the fixing indices, distinct from IsSeparated.castSucc",
     ("mf-asian-avgstrike-bs-conditioning-bound", "Fin.castSucc"):

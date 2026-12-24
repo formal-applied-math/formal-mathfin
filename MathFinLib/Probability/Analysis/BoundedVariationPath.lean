@@ -46,6 +46,8 @@ difference quotient, and the Riemann sums are against a path that is only contin
 ## Main results
 
 * `measurable_uncurry_of_rightContinuous`: joint measurability of a right-continuous process.
+* `isCadlag_of_forall_eqOn`, `locallyBoundedVariationOn_of_forall_eqOn`: a path which agrees on each
+  `[0, T]` with a càdlàg path, or with one of locally bounded variation, is one.
 * `countable_leftJumpSet`, `vectorMeasure_singleton_eq_jump`: the jumps are the atoms.
 * `stronglyMeasurable_jump`, `summable_norm_jump`: the jumps are measurable in time and absolutely
   summable.
@@ -84,6 +86,33 @@ lemma measurable_uncurry_of_rightContinuous {X : Type*} [mX : MeasurableSpace X]
     tendsto_const_nhds.congr' ?_)
   filter_upwards [eventually_ge_atTop ⌈p.1⌉₊] with n h
   rw [min_eq_left ((Nat.le_ceil _).trans (by exact_mod_cast h))]
+
+/-! ### Paths which are given on each bounded interval -/
+
+/-- A path which agrees with a càdlàg path on each `[0, T]` is càdlàg. -/
+lemma isCadlag_of_forall_eqOn {f : ℝ≥0 → ℝ}
+    (h : ∀ T, ∃ g : ℝ≥0 → ℝ, IsCadlag g ∧ ∀ t ≤ T, f t = g t) : IsCadlag f where
+  isRightContinuous x := by
+    obtain ⟨g, hg, hfg⟩ := h (x + 1)
+    refine (hg.isRightContinuous x).congr_of_eventuallyEq ?_ (hfg x le_self_add)
+    filter_upwards [mem_nhdsWithin_of_mem_nhds (Iio_mem_nhds (lt_add_one x))] with t ht
+    exact hfg t (le_of_lt ht)
+  tendsto_nhdsLT x := by
+    obtain ⟨g, hg, hfg⟩ := h x
+    obtain ⟨l, hl⟩ := hg.tendsto_nhdsLT x
+    refine ⟨l, hl.congr' ?_⟩
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    exact (hfg t (le_of_lt ht)).symm
+
+/-- A path which agrees with one of locally bounded variation on each `[0, T]` has locally bounded
+variation. -/
+lemma locallyBoundedVariationOn_of_forall_eqOn {f : ℝ≥0 → ℝ}
+    (h : ∀ T, ∃ g : ℝ≥0 → ℝ, LocallyBoundedVariationOn g univ ∧ ∀ t ≤ T, f t = g t) :
+    LocallyBoundedVariationOn f univ := fun a b ha hb ↦ by
+  obtain ⟨g, hg, hfg⟩ := h b
+  rw [BoundedVariationOn, eVariationOn.congr (g := g) (s := univ ∩ Icc a b)
+    fun t ht ↦ hfg t (mem_Icc.1 ht.2).2]
+  exact hg a b ha hb
 
 section Jumps
 

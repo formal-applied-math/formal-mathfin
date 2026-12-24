@@ -188,7 +188,7 @@ theorem exists_brownian_replication_iff_bounded_changes (hBc : ∀ ω, Continuou
   constructor
   · intro h R hr hb hxR
     have := hr.isProb
-    obtain ⟨D, hd, hR⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) (by norm_num) hb
+    obtain ⟨D, hd, hR⟩ := exists_memLp_withDensity_of_le_smul 2 (by norm_num) hb
     exact integral_eq_of_brownian_replication hB hBmeas hx σ hs h hd hR hxR
   intro h
   have hu : μ ≤ (2 : ℝ≥0∞) • μ := by

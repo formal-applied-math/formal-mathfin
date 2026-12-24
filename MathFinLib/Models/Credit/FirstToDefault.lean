@@ -13,7 +13,7 @@ public import MathFinLib.Models.Credit.Credit
 
 In the reduced-form (intensity-based) credit model, each name `i` in a basket
 defaults at an exponential time `τ_i ∼ Exp(rates i)` — the constant-hazard
-survival law derived in `Probability/Jumps/PoissonInterarrival.lean` and assumed
+survival law of `Probability/Jumps/PoissonInterarrivalIID.lean`, assumed
 calibrated per name. A *first-to-default* (FtD) instrument references the
 basket's first default time `min_i τ_i`.
 

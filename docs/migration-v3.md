@@ -206,3 +206,77 @@ theorem behind them holds for convex sets.
 | Earlier API | Current API |
 |---|---|
 | `Cox.expClock_null_neg` | Removed. `Cox.expClock_nonneg_ae` says the same as an almost sure statement. |
+
+### Arrival times of a claim or Poisson stream
+
+The counting hypothesis was stated at every real time, which no process satisfies: at a negative time
+no arrival count exists. It is now `IsArrivalCount ξ N μ`: almost surely, for every `t : ℝ≥0` and `n`,
+`n ≤ N t ω ↔ arrivalTime ξ n ω ≤ t`. A Poisson process counts its own interarrival times
+(`IsPoissonProcess.isArrivalCount`).
+
+| Earlier API | Current API |
+|---|---|
+| `IsClaimCount` | `IsArrivalCount` |
+| `claimCount_ae` | `IsPoissonProcess.isArrivalCount` |
+| `exists_surplus_neg_iff_of_path` | `exists_surplus_neg_iff`, for the path of one scenario. |
+| `map_count_eq_poissonMeasure`, `map_add_count_eq_poissonMeasure`, `thinned_streams_of_arrival_times` | Same names, with `N : ℝ≥0 → Ω → ℕ` and `IsArrivalCount`. |
+| `measurable_count_comap` | Removed. `IsArrivalCount.indepFun` gives the independence it was used for. |
+| `PoissonInterarrival.survival_eq`, `survival_factorizes`, `map_firstArrival_eq_expMeasure` | Removed. `IsPoissonProcess.interarrival_iid` gives the law of every interarrival time, and `Cox.defaultSurvival_const` the survival probability, for a time `τ` that is almost surely the first arrival. |
+
+### Bond markets indexed by the yield
+
+A market with numéraire `(1 + y)^⌊t⌋` exists for `y > -1` only, and the statements about a family of
+such markets asked for one at every real yield.
+
+| Earlier API | Current API |
+|---|---|
+| `price_family_eq_bondPriceDisc` | `price_family_eventuallyEq_bondPriceDisc`, near a yield `y > -1`. |
+| `sum_deriv_keyRate_eq_deriv_price`, `hasDerivAt_price_yield`, `hasDerivAt_deriv_price_yield` | Same names, with `0 < 1 + y` in the hypotheses. `exists_yieldFamily` gives such a family. |
+
+### Gaussian value-at-risk and expected shortfall
+
+`Risk/Gaussian.lean` keeps the closed forms `gaussianVaR` and `gaussianCVaR`. Its statements about the
+formulas alone are gone, and its theorems are about losses.
+
+| Earlier API | Current API |
+|---|---|
+| `gaussianVaR_affine`, `gaussianCVaR_affine` | `valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_standard`, `gaussianCVaR_standard` | `valueAtRisk_of_hasLaw_stdNormal`, `expectedShortfall_of_hasLaw_stdNormal` |
+| `gaussianCVaR_sub_VaR`, `gaussianCVaR_eq_VaR_plus_tail_term` | `expectedShortfall_sub_valueAtRisk_of_hasGaussianLaw` |
+| `valueAtRisk_add_const_of_hasGaussianLaw`, `valueAtRisk_const_mul_of_hasGaussianLaw` | `valueAtRisk_affine_of_hasGaussianLaw` |
+| `expectedShortfall_add_const_of_hasGaussianLaw`, `expectedShortfall_const_mul_of_hasGaussianLaw` | `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_volatility_scaling` | `valueAtRisk_sum_range_of_hasLaw_gaussianReal` |
+| `gaussianVaR_additive_at_rho_one`, `gaussianCVaR_additive_at_rho_one` (`Risk/Additivity.lean`) | `valueAtRisk_add_of_covariance_eq`, `expectedShortfall_add_of_covariance_eq` |
+
+### Pricing measures with a bounded density
+
+| Earlier API | Current API |
+|---|---|
+| `price_europeanCall_of_isPricingMeasure_bdd`, `exists_memLp_two_density_of_bdd`, `exists_memLp_two_withDensity_of_bdd`, `integrable_inv_ZTpred_const`, `ae_mul_ZTpred_const_neg`, `processToLpPredictable_neg` | Removed. `trim_eq_of_isPricingMeasure` (`Models/BlackScholes/Completeness.lean`) needs no bound on the density. |
+
+### The market with two states and the discrete Itô formula
+
+A market with two states is the market `fun _ : Fin 1 ↦ ![a, b]` with finitely many states. It has no
+definitions of its own any more.
+
+| Earlier API | Current API |
+|---|---|
+| `HasEMMTwoState a b`, `HasArbitrageTwoState a b` | `HasEMMMultiState (fun _ : Fin 1 ↦ ![a, b])`, `HasArbitrageMultiState (fun _ : Fin 1 ↦ ![a, b])` |
+| `hasEMMTwoState_iff_multi`, `hasArbitrageTwoState_iff_multi` | Removed. The two sides are the same statement now. |
+| `noArbitrage_of_emm`, `hasEMMTwoState_iff_not_hasArbitrage` | `noArbitrage_of_emm_multi`, `hasEMM_multi_iff_not_hasArbitrage` |
+| `emm_of_signs`, `emm_of_signs_swapped`, `emm_of_trivial_market` | `hasEMMMultiState_two_iff` |
+| `signs_opposite_of_not_hasArbitrageTwoState` | `not_hasArbitrageMultiState_two_iff` |
+| `emmWeightUp z_up z_down`, `emmWeightDown z_up z_down` | `centringWeight z_up z_down`, `centringWeight z_down z_up` |
+| `binomial_q_eq_emm`, `binomial_emmWeightDown_eq` | `centringWeight_binomial_up`, `centringWeight_binomial_down` |
+| `itoDrift f' f'' μ σ` | `itoDrift2D 0 f' f'' μ σ` in `Probability.Brownian.Ito.ItoLemma2D` |
+| `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
+| `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
+| Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
+
+### Corpus entries that were removed
+
+| Entry | Now |
+|---|---|
+| `mf-gaussian-var-translation-law`, `mf-gaussian-var-pos-homog-law`, `mf-gaussian-es-translation-law`, `mf-gaussian-es-pos-homog-law` | `mf-gaussian-var-affine`, `mf-gaussian-cvar-affine`: one affine rule for each risk measure. |
+| `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
+| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |

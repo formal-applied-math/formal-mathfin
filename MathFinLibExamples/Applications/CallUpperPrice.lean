@@ -219,10 +219,10 @@ theorem call_price_lt_one {K : ℝ} (hK : 0 < K) {Q : Measure ℝ}
 /-- The call at its upper price: the price of the stock today, the payoff at the horizon. -/
 noncomputable def upperValue (K : ℝ) (t : ℕ) (n : ℝ) : ℝ := if t = 0 then 1 else call K n
 
-private theorem upperValue_zero (K n : ℝ) : upperValue K 0 n = 1 := if_pos rfl
+private theorem upperValue_zero (K n : ℝ) : upperValue K 0 n = 1 := ite_eq_left rfl
 
 private theorem upperValue_succ (K : ℝ) (t : ℕ) (n : ℝ) : upperValue K (t + 1) n = call K n :=
-  if_neg t.succ_ne_zero
+  ite_eq_right t.succ_ne_zero
 
 /-- The upper price is a supermartingale under every equivalent martingale measure: each of them
 expects the seller to keep something. -/

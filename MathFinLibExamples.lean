@@ -29,6 +29,7 @@ public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
 public import MathFinLibExamples.Applications.CreditCorrelation
+public import MathFinLibExamples.Applications.DefaultSwap
 public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DeltaHedgeJumps
@@ -63,7 +64,9 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JumpGains
+public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.PositionLimit
+public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
@@ -84,14 +87,17 @@ public import MathFinLibExamples.Applications.RuinCapital
 public import MathFinLibExamples.Applications.SemimartingaleGains
 public import MathFinLibExamples.Applications.ShadowRateBond
 public import MathFinLibExamples.Applications.SharedNoiseWeights
+public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoEngines
+public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.UnboundedAttainability
@@ -101,6 +107,23 @@ public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
 public import MathFinLibExamples.Applications.AccumulatingPayouts
+public import MathFinLibExamples.Applications.CheapestSuperhedge
+public import MathFinLibExamples.Applications.CoveredCallFinancing
+public import MathFinLibExamples.Applications.CrashInsurance
+public import MathFinLibExamples.Applications.CreditLineTarget
+public import MathFinLibExamples.Applications.DefaultCompensator
+public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.GrowthBenchmark
+public import MathFinLibExamples.Applications.LimitsOfPortfolios
+public import MathFinLibExamples.Applications.MarketComparison
+public import MathFinLibExamples.Applications.ModelErrorHedge
+public import MathFinLibExamples.Applications.OutageNews
+public import MathFinLibExamples.Applications.QuotedClaim
+public import MathFinLibExamples.Applications.SameTargetSameWealth
+public import MathFinLibExamples.Applications.TwoFunds
+public import MathFinLibExamples.Applications.TwoModels
+public import MathFinLibExamples.Applications.UnlistedClaim
+public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Tour
 
 /-!
@@ -162,6 +185,8 @@ Each application states what the library supplies and what it does not.
   drift.
 * `Applications.CreditCorrelation`: default probabilities and default correlation in a one-factor
   Gaussian threshold pool.
+* `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
+  default, for a loss known only up to an interval, and the seller of default cover has a hedge.
 * `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
   whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
@@ -243,12 +268,17 @@ Each application states what the library supplies and what it does not.
 * `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
   90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
   gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.
+* `Applications.PortfolioInsurance`: a fund with a floor holds a multiple of its cushion in a stock
+  that can crash. The wealth exists and is unique, and the size of the largest crash decides whether
+  the floor holds.
 * `Applications.PositionLimit`: a desk with a position limit in a stock whose price can gap. Twice
   the limit times the price of the forward straddle bounds the `Q`-probability of a gain or loss of
   a given size. A desk with a loss limit which can win can also lose.
 * `Applications.DeltaHedgeJumps`: what a gap in the price costs a desk which has sold an option and
   holds the delta. Jumps never help the seller of a convex option, and a straddle marked at 8 costs
   at least 12 when the stock opens at 80 from 100 and the delta was 0.
+* `Applications.JumpRiskHedge`: how much stock to hold against a claim when the price also jumps,
+  and the risk that is left.
 * `Applications.LeveragedCrash`: a position with constant leverage in a stock which can crash by
   40%. The equity is a stochastic exponential. With leverage 2 no crash ruins it; with leverage 3
   the first crash does, and the probability of ruin within `T` years is `1 − e^{−T/10}` at one crash
@@ -260,6 +290,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.MarketValueFinancing`: compare two positive quotes with the same financing cost
   and identify which has vanishing adjusted continuation.
 * `Applications.MinimumVariance`: the minimum-variance split between two assets.
+* `Applications.TwoFunds`: a fund house needs two funds to give each client the portfolio of least
+  variance for the expected return the client names.
 * `Applications.NumeraireChange`: a call hedge measured in shares, and holdings that are
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
@@ -294,6 +326,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.SharedNoiseWeights`: the weights of a long-only fund in three sectors move as a
   diffusion in a disc with weak mean reversion. Two managers who run the model on one noise see the
   same weights at all times, and on two noises the same law.
+* `Applications.ShortSaleBan`: what a ban on short sales costs a fund with exponential utility, and
+  how it changes the seller's price of a claim.
 * `Applications.SmileView`: an investor with exponential utility and a view of the joint law of an
   index and its volatility index trades three option smiles. The best portfolio is given by the
   Schrödinger potentials of the calibrated law closest to the view, and it is worth their relative
@@ -331,4 +365,37 @@ Each application states what the library supplies and what it does not.
 * `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
   dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
   business risk and reports it is the first estimate moved down by the amount paid.
+* `Applications.CheapestSuperhedge`: when prices jump and allow no free lunch with vanishing risk,
+  hedging two claims in one book needs at most the sum of the two least capitals.
+* `Applications.CoveredCallFinancing`: the smaller of today's price and the strike is enough to
+  deliver a covered call when nobody knows the volatility, with a bound on what can be withdrawn.
+* `Applications.CrashInsurance`: a stock that can crash earns more than the money account. Every
+  positive price of an insurance against the crash agrees with the price of the stock.
+* `Applications.CreditLineTarget`: a trader who may lose 1 reaches a gain of 99 with a probability
+  of at most one percent under the pricing law, whatever the strategy, also when prices jump.
+* `Applications.DefaultCompensator`: every default time has a compensator, and the mean of the
+  protection against it prices each predictable amount and each maturity.
+* `Applications.DriftAndNoise`: a price which is a supermartingale for the market has a drift and a
+  noise for a trader with another law and less information.
+* `Applications.GrowthBenchmark`: in a market with jumps, a fund ends with twice the growth-optimal
+  wealth with a probability of at most one half.
+* `Applications.LimitsOfPortfolios`: a limit of self-financing portfolios in the semimartingale
+  topology is self-financing, and its holdings are limits of holdings.
+* `Applications.MarketComparison`: one of two markets superhedges all that the other does exactly
+  when its martingale measures are limits of those of the other.
+* `Applications.ModelErrorHedge`: a small error in the price model makes a small error in the gain
+  of a holding, uniformly in time.
+* `Applications.OutageNews`: a power price moves once, by an unbounded amount. Nobody can trade with
+  bounded losses, and a pricing law is as near to the real law as one likes.
+* `Applications.QuotedClaim`: the quotes of a new claim which leave no free lunch with vanishing
+  risk are the conditional means of its payoff under one pricing law.
+* `Applications.SameTargetSameWealth`: two investors whose final wealths approach the same maximal
+  target hold nearly the same wealth at all times before.
+* `Applications.TwoModels`: an investor who trusts neither of two models gets the value of the
+  market under one mixture of them.
+* `Applications.UnlistedClaim`: a payment that depends on an unlisted company, hedged with a listed
+  share. The news is priced with the quoted probability, the rest with the seller's certainty
+  equivalent.
+* `Applications.VarianceBudget`: a limit on the variance taken by an unbounded holding bounds the
+  probability of a large loss.
 -/

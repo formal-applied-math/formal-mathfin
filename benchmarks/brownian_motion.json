@@ -20,7 +20,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "full",
-        "formalization_scope": "Faithful Lean encoding of the standard Brownian motion definition on the time axis t ≥ 0 (ℝ≥0): zero start, N(0, t − s) increments for s ≤ t (which makes them stationary), jointly independent increments over any t₀ ≤ ⋯ ≤ tₙ (Mathlib's HasIndepIncrements), and a.s. continuous paths. Restated 2026-09-25: the previous structure was indexed by ℝ, so its increment law also constrained negative times, and it required independence of two increments at a time only."
+        "formalization_scope": "Faithful Lean encoding of the standard Brownian motion definition on the time axis t ≥ 0 (ℝ≥0): zero start, N(0, t − s) increments for s ≤ t (which makes them stationary), jointly independent increments over any t₀ ≤ ⋯ ≤ tₙ (Mathlib's HasIndepIncrements), and a.s. continuous paths."
       }
     },
     {
@@ -126,10 +126,10 @@
     {
       "id": "bm-cor-5.3.4",
       "name": "Nowhere Differentiability",
-      "description": "Corollary 5.3.4: for a Brownian motion B, almost surely the path is differentiable at no x ≥ 0 (for the extension t ↦ B(max(t,0)) to ℝ); the proof shows that almost surely there is not even a right derivative at any x ≥ 0. Derived from the independent Gaussian increments (Paley–Wiener–Zygmund), not assumed.",
+      "description": "Corollary 5.3.4: for a Brownian motion B, almost surely the path is differentiable at no x ≥ 0 (for the extension t ↦ B(max(t,0)) to ℝ), and has no right derivative at any x ≥ 0 either. Derived from the independent Gaussian increments (Paley–Wiener–Zygmund), not assumed.",
       "domain": "brownian_motion",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.NowhereDifferentiable\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- Corollary 5.3.4 (nowhere differentiability): almost surely, the path of a Brownian motion is\n    differentiable at no `x ≥ 0` (for the extension `t ↦ B (max t 0)` to the real line). -/\ntheorem brownian_nowhere_differentiable_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P, ∀ x : ℝ≥0, ¬ DifferentiableAt ℝ (fun t : ℝ ↦ B t.toNNReal ω) x :=\n  ProbabilityTheory.IsPreBrownianReal.ae_not_differentiableAt hB.toIsPreBrownianReal\n"
+        "lean": "import MathFinLib.Probability.Brownian.NowhereDifferentiable\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\n/-- Almost surely, a Brownian path has no right derivative at any `x ≥ 0`. -/\ntheorem brownian_no_right_derivative_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P, ∀ x : ℝ≥0, ∀ d : ℝ,\n      ¬ HasDerivWithinAt (fun t : ℝ ↦ B t.toNNReal ω) d (Set.Ici (x : ℝ)) x :=\n  ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici hB.toIsPreBrownianReal\n\n/-- Corollary 5.3.4 (nowhere differentiability): almost surely, the path of a Brownian motion is\n    differentiable at no `x ≥ 0` (for the extension `t ↦ B (max t 0)` to the real line). -/\ntheorem brownian_nowhere_differentiable_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P, ∀ x : ℝ≥0, ¬ DifferentiableAt ℝ (fun t : ℝ ↦ B t.toNNReal ω) x :=\n  ProbabilityTheory.IsPreBrownianReal.ae_not_differentiableAt hB.toIsPreBrownianReal\n"
       },
       "metadata": {
         "chapter": 5,
@@ -142,7 +142,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.NowhereDifferentiable for every pre-Brownian motion (IsPreBrownianReal, so in particular IsBrownianReal): almost surely no x ≥ 0 admits a right derivative (hence no derivative) of t ↦ B(max(t,0)). Paley–Wiener–Zygmund: a right derivative at x ≤ N forces three consecutive grid increments of size ≤ M/n for all large n; by independence and the Gaussian small-ball bound the probability that some k ≤ nN has this is ≤ (N+1)M²·M/√n → 0. The statement is for the extension to ℝ because the textbook's differentiability is two-sided; the right-derivative version proved is stronger. The previous structure encoded the conclusion as a field."
+        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.NowhereDifferentiable for every pre-Brownian motion (IsPreBrownianReal, so in particular IsBrownianReal): almost surely no x ≥ 0 admits a right derivative (hence no derivative) of t ↦ B(max(t,0)). Paley–Wiener–Zygmund: a right derivative at x ≤ N forces three consecutive grid increments of size ≤ M/n for all large n; by independence and the Gaussian small-ball bound the probability that some k ≤ nN has this is ≤ (N+1)M²·M/√n → 0. The statement is for the extension to ℝ because the textbook's differentiability is two-sided; the right-derivative version is stronger."
       }
     },
     {
@@ -164,7 +164,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "The textbook σ-algebra statement (shifted process is pre-Brownian AND independent of the natural filtration at t0), upgraded in MathFinLib.Probability.Brownian.BrownianMarkov from Degenne's function-valued indepFun_shift via Filtration.natural_eq_comap + IndepFun_iff_Indep. Previous entry stated only the pairwise increment independence its own docstring conceded was weaker. Axioms-clean.",
+        "formalization_scope": "The textbook σ-algebra statement: the shifted process is pre-Brownian and independent of the natural filtration at t0, proved in MathFinLib.Probability.Brownian.BrownianMarkov from BrownianMotion's function-valued indepFun_shift via Filtration.natural_eq_comap and IndepFun_iff_Indep. Axioms-clean.",
         "v430_recovery": {
           "from": "placeholder",
           "to": "library_wrapper",
@@ -242,7 +242,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Real Lean derivation of Theorem 5.1.6 (square version) in MathFinLib/Probability/Brownian/BrownianMartingale.lean. The structure BrownianMartingaleHyp encodes pre-Brownian + adaptedness + independence-of-past-from-future-increment hypotheses; square_minus_time_is_martingale derives the martingale property of B_t² − t via condExp_add (linearity), condExp_mul_of_stronglyMeasurable_left (pull-out of B_s), condExp_indep_eq (collapse of independent quantities to their integrals), and the second-moment computation ∫ x² ∂(gaussianReal 0 v) = v derived from variance_id_gaussianReal + variance_of_integral_eq_zero."
+        "formalization_scope": "Real Lean derivation of Theorem 5.1.6 (square version) in MathFinLib/Probability/Brownian/BrownianMartingale.lean. IsFilteredPreBrownian encodes pre-Brownian, adaptedness and independence of the future increment from the past; IsFilteredPreBrownian.squareSubTime_isMartingale derives the martingale property of B_t² − t via condExp_add (linearity), condExp_mul_of_stronglyMeasurable_left (pull-out of B_s), condExp_indep_eq (collapse of independent quantities to their integrals), and the second-moment computation ∫ x² ∂(gaussianReal 0 v) = v derived from variance_id_gaussianReal + variance_of_integral_eq_zero."
       }
     },
     {
@@ -286,7 +286,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "library_wrapper",
-        "formalization_scope": "Lean library wrapper of Mathlib's `ProbabilityTheory.IsGaussianProcess.isPreBrownianReal_of_covariance` (`Mathlib/Probability/BrownianMotion/Basic.lean`; the result moved there from Degenne's BrownianMotion), whose axioms are pinned in MathFinLib/AxiomAuditGen.lean: propext, Classical.choice, Quot.sound, checked at every build. The textbook claim \"centered Gaussian process with covariance min(s,t) is a Brownian motion\" is exactly what `IsPreBrownianReal` packages (modulo path continuity, separately addressed by Kolmogorov-Chentsov in `bm-thm-5.3.2`). The previous structural reduced_core encoding was replaced by this direct library wrap.",
+        "formalization_scope": "Lean library wrapper of Mathlib's `ProbabilityTheory.IsGaussianProcess.isPreBrownianReal_of_covariance` (`Mathlib/Probability/BrownianMotion/Basic.lean`; the result moved there from Degenne's BrownianMotion), whose axioms are pinned in MathFinLib/AxiomAuditGen.lean: propext, Classical.choice, Quot.sound, checked at every build. The textbook claim \"centered Gaussian process with covariance min(s,t) is a Brownian motion\" is exactly what `IsPreBrownianReal` packages (modulo path continuity, separately addressed by Kolmogorov-Chentsov in `bm-thm-5.3.2`).",
         "v430_recovery": {
           "from": "placeholder",
           "to": "library_wrapper",
@@ -403,7 +403,7 @@
     {
       "id": "mf-wiener-measurable-path",
       "name": "The Measurable-Path Bundle on a Pre-Brownian Driver",
-      "description": "For a Brownian motion or any filtered pre-Brownian driver X, the Wiener API's repeated pair of hypotheses IsPreBrownianReal X P (the finite-dimensional Gaussian laws) and the measurability of every path X t is one class IsMeasurablePathPreBrownian X P, extending IsPreBrownianReal with the field measurable : forall t, Measurable (X t). The entry's statement: a filtered pre-Brownian driver (adapted, with independent increments) is a measurable-path pre-Brownian one, because strong adaptedness makes each X t strongly measurable. The reverse reading on the natural filtration of the measurable paths is IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural. The class carries no continuity of paths; path continuity is not stated (IsBrownianReal's a.s. continuity does not give path measurability). A second statement shows the bundle at work in the library: the Girsanov step numeraireMeasure_wiener_isBrownianOn takes its driver hypothesis as one IsMeasurablePathPreBrownian.",
+      "description": "For a filtered pre-Brownian driver X, the Wiener API's repeated pair of hypotheses IsPreBrownianReal X P (the finite-dimensional Gaussian laws) and the measurability of every path X t is one class IsMeasurablePathPreBrownian X P, extending IsPreBrownianReal with the field measurable : forall t, Measurable (X t). The entry's statement: a filtered pre-Brownian driver (adapted, with independent increments) is a measurable-path pre-Brownian one, because strong adaptedness makes each X t strongly measurable. The reverse reading on the natural filtration of the measurable paths is IsMeasurablePathPreBrownian.isFilteredPreBrownian_natural. The class carries no continuity of paths; path continuity is not stated (IsBrownianReal's a.s. continuity does not give path measurability). A second statement shows the bundle at work in the library: the Girsanov step numeraireMeasure_wiener_isBrownianOn takes its driver hypothesis as one IsMeasurablePathPreBrownian.",
       "domain": "brownian_motion",
       "code": {
         "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath\nimport MathFinLib.Pricing.WienerIntegralNumeraireDrift\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.WienerIntegralL2\nopen scoped NNReal\n\n/-- The measurable-path bundle on a pre-Brownian driver: the Wiener API's repeated\npair `IsPreBrownianReal` + `∀ t, Measurable (X t)` as one hypothesis. A filtered\npre-Brownian driver is a measurable-path one, so every statement on the filtered\nbundle reads as a statement on the bundle. -/\ntheorem wiener_measurable_path_bundle\n    {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {X : ℝ≥0 → Ω → ℝ}\n    {𝓕 : Filtration ℝ≥0 mΩ} (h : IsFilteredPreBrownian X 𝓕 μ) :\n    IsMeasurablePathPreBrownian X μ :=\n  ProbabilityTheory.IsFilteredPreBrownian.toIsMeasurablePathPreBrownian h\n\n/-- The bundle at work in the library: the Girsanov step\n`numeraireMeasure_wiener_isBrownianOn` takes its driver as one\n`IsMeasurablePathPreBrownian` — the finite-dimensional laws and the path\nmeasurability in a single hypothesis. -/\ntheorem wiener_measurable_path_girsanov\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hW : IsMeasurablePathPreBrownian W μ) (T : ℝ≥0)\n    (m_A m_B c_A c_B : ℝ) (g_A g_B : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (A₀ : ℝ) (hA₀ : A₀ ≠ 0)\n    (h : ℝ → ℝ) (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)\n    (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))\n    (hkernel : c_B • g_B - c_A • g_A = MemLp.toLp h hmem) :\n    IsBrownianOn\n      (numeraireMeasure μ (fun ω ↦ Real.exp (m_A + c_A * wienerIntegralLp W\n          hW.toIsPreBrownianReal T g_A ω))\n        (fun ω ↦ Real.exp (m_B + c_B * wienerIntegralLp W hW.toIsPreBrownianReal T g_B ω)) A₀\n        (wienerNumeraireB0 T m_A m_B c_A c_B g_A g_B A₀)) T\n      (BthetaCont W (fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ))) :=\n  numeraireMeasure_wiener_isBrownianOn hW T m_A m_B c_A c_B g_A g_B A₀ hA₀\n    h hcont hbdd hmem hkernel\n"

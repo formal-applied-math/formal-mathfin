@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaRemainder
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Discrete.DiscreteIto
 public import Mathlib.Algebra.Order.Chebyshev
 
 /-! # The time-dependent Itô–Taylor remainder vanishes in `L²`

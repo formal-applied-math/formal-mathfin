@@ -1,7 +1,7 @@
 # Design: the adapted-coefficient Itô formula
 
 - **Date:** 2026-07-05
-- **Status:** approved design, pre-implementation
+- **Status:** implemented; the status update below says how
 - **Author:** Raphael Coelho
 - **Topic:** Itô's formula for an Itô process with **adapted** drift/diffusion
   coefficients, `X_t = X₀ + ∫₀ᵗ b_s ds + ∫₀ᵗ σ_s dB_s`; the analytic keystone is
