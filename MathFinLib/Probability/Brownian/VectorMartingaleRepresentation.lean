@@ -118,14 +118,7 @@ theorem exists_itoIntegralCLMT_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
         =ᵐ[μ] ⇑(itoIntegralCLMT hW T φ) := by
   have haT : a ≤ T := hab.trans hbT
   have hWm := hW.measurable_eval
-  have hW₀ : IsPreBrownianReal W μ := hW.toIsPreBrownianReal
-  obtain ⟨ψ₀, hψ₀⟩ := constDoleans_sub_one_mem_range hW₀ hWm hWc T σ
-  set ψ := FilteredIto.CommonLift.lpLift (FilteredIto.CommonLift.natural_le hW) T ψ₀ with hψdef
-  have hψ : (fun ω ↦ Real.exp (σ * W T ω - σ ^ 2 * (T : ℝ) / 2) - 1)
-      =ᵐ[μ] ⇑(itoIntegralCLMT hW T ψ) := by
-    rw [hψdef, FilteredIto.CommonLift.integral_commutes (FilteredIto.CommonLift.natural_le hW)
-      (hW₀.isFilteredPreBrownian hWm) hW T ψ₀]
-    exact hψ₀
+  obtain ⟨ψ, -, hψ⟩ := constDoleans_sub_one_mem_range hW hWc T σ
   have hproc (u : ℝ≥0) (huT : u ≤ T) : ⇑(itoProcessCLM hW T u ψ)
       =ᵐ[μ] fun ω ↦ Real.exp (σ * W u ω - σ ^ 2 * (u : ℝ) / 2) - 1 := by
     have hcond : ⇑(itoProcessCLM hW T u ψ) =ᵐ[μ] μ[⇑(itoIntegralCLMT hW T ψ) | ℱ u] := by

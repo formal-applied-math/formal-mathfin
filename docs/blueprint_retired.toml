@@ -479,3 +479,8 @@ reason = "Girsanov's theorem is now stated under Novikov's condition"
 label = "thm:sde-strong-solution"
 folded_into = "thm:sde-lipschitz-solution"
 reason = "the scalar equation on the natural filtration, a case of the theorem on a filtered space"
+
+[[retired]]
+label = "thm:ito-formula-2d"
+folded_into = "thm:ito-formula-predictable-coefficients"
+reason = "two processes and one driver, a case of the formula for finitely many states and drivers"

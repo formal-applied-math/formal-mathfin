@@ -40,6 +40,7 @@ public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
 public import MathFinLib.Probability.Brownian.FirstPassage
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
@@ -188,6 +189,7 @@ public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Brownian.Wiener.WienerMeasurablePath
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralCut
+public import MathFinLib.Probability.Brownian.Wiener.ExponentialWienerIntegral
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
 -- Structural / principle modules:
@@ -303,8 +305,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 -- Continuous modification of the general-integrand Itô process on [0,T] (the gate)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
--- Predictability of the assembled Itô process (the SDE-existence keystone)
-public import MathFinLib.Probability.Brownian.Ito.ItoProcessPredictable
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
@@ -335,13 +335,10 @@ public import MathFinLib.Probability.Analysis.StdSimplexProd
 public import MathFinLib.Probability.Analysis.SubalgebraWeight
 public import MathFinLib.Probability.Analysis.SteklovAverage
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessPredictable
 -- σ-realization: a bounded adapted continuous process as an Itô-integrand L² class (α4 gap)
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 -- Bounded-in-L² ⟹ uniformly-integrable-in-L¹ (Chebyshev truncation; the α4 Vitali producer)
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
--- The assembled drift's pathwise realization: convergence + coeFn = driftContinuousMod
-public import MathFinLib.Probability.Brownian.Ito.DriftProcessModification
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.PicardIteration
 public import MathFinLib.Probability.Brownian.SDE.Pasting
@@ -364,6 +361,7 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 public import MathFinLib.Probability.Analysis.Osgood
 public import MathFinLib.Probability.Analysis.YamadaFunction
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BoundedDynkin
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianItoLocalMartingale
 public import MathFinLib.Probability.Brownian.SDE.UnitBallLyapunov
 public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 
@@ -405,7 +403,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
 -- Summit A: bounded-derivative continuous-time Itô formula in L² (CLM-identified)
 public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaRemainder
 -- Riemann↔CLM bridge for a bounded adapted continuous integrand θ (α4 brick b): ∫θdB CLM
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 -- Step B1 of the adapted-coefficient Itô formula: freezing the integrand on a partition
@@ -417,37 +414,15 @@ public import MathFinLib.Probability.Brownian.AdaptedRiemannStieltjes
 -- The drift of the adapted Itô formula: A = ∫b ds is Lipschitz, predictable, and ∑ g(tₖ)ΔAₖ → ∫ g·b
 -- ds
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdapted
 -- Itô's formula for adapted coefficients, localised to every C² f and every t ≤ T
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
--- Itô's formula for f(t, X_t) along an Itô process with adapted coefficients, every t ≤ T
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedTD
--- The Itô integral of an unbounded continuous adapted integrand, by localisation
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalised
--- The Itô integral of an unbounded continuous adapted integrand is a local martingale
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedLocalMartingale
--- Itô's formula along an Itô process with unbounded adapted coefficients
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedUnbounded
--- Riemann sums of a bounded predictable integrand with almost surely continuous paths
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableRiemann
--- The Itô integral of a predictable integrand with almost surely continuous paths
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocalisedPredictable
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
--- Itô's formula as an identity of processes; its stochastic term is a local martingale
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
--- The product rule for two Itô processes driven by one Brownian motion
-public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorTaylor
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactor
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorCutoff
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorLocal
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 -- Deterministic drift Riemann-convergence (α4 brick b-tail): ∑θ(tₖ)²·Δτ → ∫₀ᵀθ²ds
 public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 public import MathFinLib.Probability.Martingales.DriftPath
 public import MathFinLib.Probability.Martingales.DriftUniqueness
 -- Continuous adapted-θ Girsanov assembly (α4 (c)): convergence core toward
 -- Btheta_isBrownianOn_adapted
+public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
 -- Rung 1 (bounded predictable θ Girsanov, Route B): marshal a SimpleProcess into single-partition
 -- (s,c) form; generic simple-Doléans moment bounds; the predictable distributional Girsanov
@@ -461,36 +436,12 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovHorizon
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCLM
 -- Summit A′: time-dependent Itô formula in L² — TD Taylor remainder vanishes,
 -- TD Riemann↔CLM bridge, and the assembly f(T,B_T) = f(0,B₀) + ∫f_x dB + ∫(f_t+½f_xx)ds
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTDRemainder
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeTD
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
 public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.BrownianLinearFunctionals
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaLocalized
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaItoProcess
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaGBM
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftExpectation
--- The integrated Itô–drift identity for adapted coefficients along `X_t = c + ∫β + M`,
--- conditional on a hypothesized adapted, path-continuous version `M` of the Itô integral
--- (the library does not construct one for general δ)
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftIncrementEnergy
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftWeightedIsometry
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftGapDecay
-public import MathFinLib.Probability.Brownian.Ito.ItoStepSumFourthMoment
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftMomentBounds
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftBlock
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftQuadraticCorrections
-public import MathFinLib.Probability.Brownian.Ito.ItoDriftTaylorRemainder
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDrift
--- The companion with no hypothesized M (for B with continuous paths): the same identity for
--- the constructed process, derived from ito_formula_adapted (centering + Fubini)
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed
 -- Cross-horizon consistency of the CLM Itô integral: one pinned `M` (`hMeq`) represents
 -- the CLM integral at every horizon `τ ≤ T` (band-transfer kernel + freeze law)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCrossHorizon
 public import MathFinLib.Probability.Brownian.SDE.GyongyMimicry
 -- Martingale representation, step 3: the Doléans exponential of a deterministic step
 -- integrand is an Itô integral (time locality of `∫·dB` + unbounded `𝓕_a`-scaling)
@@ -502,12 +453,8 @@ public import MathFinLib.Probability.Brownian.Ito.DoleansStepRepresentation
 public import MathFinLib.Probability.Brownian.MartingaleRepresentation
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
 public import MathFinLib.Probability.Brownian.OrthogonalIncrements
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaProcess
 public import MathFinLib.Probability.Brownian.ExitTime
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 -- The drift coefficient of Itô's formula and geometric Brownian motion
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
 -- Shared change-of-measure helper: a positive normalised density gives an
 -- equivalent probability measure (consumed by the one-period FTAP files)
 public import MathFinLib.Probability.Martingales.EquivMeasure
@@ -1294,7 +1241,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.Market
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Models.BlackScholes.Completeness
 public import MathFinLib.Models.BlackScholes.PriceProcess
 public import MathFinLib.Models.BlackScholes.RunningMinimumDrift

@@ -121,18 +121,17 @@ theorem coeFn_integral_ae_eq [IsFiniteMeasure m] [SFinite ν] (φ : A → Lp ℝ
 
 /-- **Stochastic Fubini for a continuous linear integral** (tower-agnostic). If `I` is a
 continuous linear map out of `Lp ℝ 2 m` (a Wiener, Itô or Lévy integral), `φ : A → Lp ℝ 2 m`
-is Bochner integrable (`∫ ‖φ u‖₂ dν < ∞`, Veraar's sharp condition), `ψ` is a jointly integrable
-family of representatives of `φ`, and `g ∈ Lp ℝ 2 m` represents the integrated integrand
-`x ↦ ∫ u, ψ u x ∂ν`, then
-`∫ u, I (φ u) ∂ν = I g`: the parameter integral of the stochastic integrals is the stochastic
-integral of the parameter integral. -/
+is Bochner integrable (`∫ ‖φ u‖₂ dν < ∞`, Veraar's sharp condition), `ψ` is jointly integrable and
+represents `φ u` for almost every `u`, and `g ∈ Lp ℝ 2 m` represents the integrated integrand
+`x ↦ ∫ u, ψ u x ∂ν`, then `∫ u, I (φ u) ∂ν = I g`: the parameter integral of the stochastic
+integrals is the stochastic integral of the parameter integral. -/
 theorem stochFubini_ofCLM {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
     [IsFiniteMeasure m] [SFinite ν] (I : Lp ℝ 2 m →L[ℝ] F) (φ : A → Lp ℝ 2 m)
     (hφ : Integrable φ ν) (ψ : A → S → ℝ) (hψ : JointIntegrable ψ ν m)
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[m] ψ u) (g : Lp ℝ 2 m) (hg : ⇑g =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν) :
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[m] ψ u) (g : Lp ℝ 2 m) (hg : ⇑g =ᵐ[m] fun x ↦ ∫ u, ψ u x ∂ν) :
     ∫ u, I (φ u) ∂ν = I g := by
   rw [I.integral_comp_comm hφ]
-  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ (ae_of_all _ hφψ)).trans hg.symm))
+  exact congrArg I (Lp.ext ((coeFn_integral_ae_eq φ hφ ψ hψ hφψ).trans hg.symm))
 
 /-- **On a finite measure the `L¹` norm is dominated by the `L²` norm**:
 `∫ ‖g‖ ≤ ‖g‖₂ · m(univ)^{1/2}` (the exponent is written `1/1 - 1/2`, as in

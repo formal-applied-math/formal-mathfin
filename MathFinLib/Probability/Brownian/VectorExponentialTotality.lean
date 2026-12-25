@@ -345,7 +345,7 @@ theorem eq_zero_of_orthogonal_prod_stepDoleans [IsProbabilityMeasure μ] [Fintyp
       have hkey : ∀ᵐ ω ∂μ, ∑ j, ∑ i ∈ Finset.range N, h j i * (B j (s (i + 1)) ω - B j (s i) ω)
           = ∑ p, lam p * X p ω := by
         filter_upwards [ae_all_iff.mpr fun j ↦
-          ItoIntegralBrownian.eval_zero_ae (hB j) (hBmeas j)] with ω hω
+          (hB j).eval_zero_ae_eq_zero] with ω hω
         rw [Fintype.sum_prod_type_right]
         refine Finset.sum_congr rfl fun j _ ↦ ?_
         simp only [hh, Finset.sum_mul]

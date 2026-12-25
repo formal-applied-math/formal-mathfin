@@ -38,10 +38,11 @@ over `s ∈ [0, T]` and swapping the (deterministic-after-integration) time orde
 so `∫₀ᵀ r_s ds = M(T) + σ·∫₀ᵀ g(u) dB_u`, with deterministic mean
 `M(T) = r₀·B(T) + θ·(T − B(T))`. This is the exact analogue, one integration up,
 of the OU-solution model that `VasicekSDEGaussian` already takes as `full`: the
-integrated rate is carried in its Wiener representation (the time-order swap is
-the modelling bridge, cited, not the conclusion), and everything downstream is
-derived. `∫₀ᵀ g(u) dB_u` is the Wiener integral of the *deterministic* integrand
-`g`, hence centred Gaussian with variance its `L²`-norm
+integrated rate is carried in its Wiener representation, and everything downstream is
+derived. That it is the time integral of the solution of the rate equation is
+`Rates.setIntegral_gaussRatePath_ae_eq_integratedRate`
+(`Models/Rates/GaussianShortRateSDE.lean`). `∫₀ᵀ g(u) dB_u` is the Wiener integral of the
+*deterministic* integrand `g`, hence centred Gaussian with variance its `L²`-norm
 
   `V(T) = ∫₀ᵀ g(u)² du = T/κ² − 2(1 − e^{−κT})/κ³ + (1 − e^{−2κT})/(2κ³)`.
 

@@ -8,8 +8,7 @@ module
 public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaCutoff
-public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 
 /-!
 # An integral equation with additive forcing, path by path
