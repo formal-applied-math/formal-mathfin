@@ -78,7 +78,8 @@ the Lean statements of selected results below and describes the scope of each.
   if its total discounted payoff is square-integrable. Its initial cost is the contract value.
   For the European call the holding agrees with Φ(d₁) almost everywhere for the stock's bracket
   measure. An autocall redeems at the first scheduled barrier hit or at maturity.
-- **Trees and the limit.** Cox–Ross–Rubinstein converges to Black–Scholes.
+- **Trees and the limit.** Cox–Ross–Rubinstein converges to Black–Scholes: the call price, and the
+  American put price with the premium for early exercise.
 - **The smile.** An exact polynomial-sign certificate for butterfly-free raw SVI; calendar
   arbitrage as monotone total variance; Dupire's equation in the sense of distributions, with no
   smoothness assumed of the call surface.

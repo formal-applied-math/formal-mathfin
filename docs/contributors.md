@@ -90,7 +90,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   Brownian integrals, Itô's formula for predictable coefficients with the change of numéraire
   for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation
   with Merton's portfolio problem, the early-exercise premium of the American put with the integral
-  equation of its boundary, the equilibrium of Kyle's model with several auctions, the
+  equation of its boundary, the limit of the American put price on the binomial tree,
+  the equilibrium of Kyle's model with several auctions, the
   Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
   and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
   martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a

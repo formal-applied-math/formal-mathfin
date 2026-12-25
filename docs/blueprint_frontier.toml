@@ -499,14 +499,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:crr-american-put-limit"
-title = "The binomial American put converges to the American put"
-statement = "The American put price of the Cox–Ross–Rubinstein market with n steps converges, as n tends to infinity, to the Black–Scholes American put value."
-uses = ["thm:binomial-american-market", "thm:bs-american-market", "thm:crr-market-call-limit", "thm:donsker-invariance"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:brownian-superreplication-duality"
 title = "One superhedging duality for the Brownian market"
 statement = "For a deflated price X_0 + ∫σ dB with σ ≠ 0 almost everywhere and a bounded terminal claim, the superreplication price over square-integrable Itô strategies equals the least admissible superhedging capital of the no-free-lunch duality, and both equal the expectation under the unique local martingale law."

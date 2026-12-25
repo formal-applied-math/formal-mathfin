@@ -33,6 +33,7 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.WalkStopping
 public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Empirical
@@ -245,6 +246,7 @@ public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Laws.UniformWeakConvergence
 public import MathFinLib.Probability.Martingales.MarkovMartingale
 public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
 public import MathFinLib.Probability.Martingales.Kellerer.Forecast
@@ -1059,6 +1061,7 @@ public import MathFinLib.Models.Binomial.American
 public import MathFinLib.Models.Binomial.AmericanMarket
 public import MathFinLib.Models.Binomial.AmericanHedge
 public import MathFinLib.Models.Binomial.AmericanPutPremium
+public import MathFinLib.Models.Binomial.AmericanLimit
 public import MathFinLib.Models.Binomial.CRRConvergence
 public import MathFinLib.Models.Binomial.DriftLimit
 public import MathFinLib.Models.Binomial.Bermudan
@@ -1378,6 +1381,7 @@ public import MathFinLib.Models.BlackScholes.American.PremiumStrict
 -- exercise boundary, and when the premium is positive
 public import MathFinLib.Models.BlackScholes.American.PremiumIntegral
 public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.IndependentIncrements
 public import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFinLib.Models.Rates.OUHermiteVasicek
 -- the OU semigroup is the Vasicek short rate's transition: variance and expectation

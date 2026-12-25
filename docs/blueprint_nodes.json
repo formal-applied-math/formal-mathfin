@@ -11363,4 +11363,55 @@
   "latexEnv": "theorem",
   "label": "thm:martingale-representation-l1",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LocalMartingaleRepresentation.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LocalMartingaleRepresentation.lean"},
+ {"uses":
+  ["thm:ito-formula-c2",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "Two-process Itô formula",
+  "text":
+  "For $X = x_0 + \\int b\\,ds + \\int \\sigma\\,dB$ and $Y = y_0 + \\int c\\,ds + \\int\n  \\tau\\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$\n  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost\n  surely for every $t \\in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \\int_0^t (f_t + f_x b +\n  f_y c + \\tfrac12 f_{xx}\\sigma^2 + f_{xy}\\sigma\\tau + \\tfrac12 f_{yy}\\tau^2)\\,ds + \\bigl(\\int\n  (f_x\\sigma + f_y\\tau)\\,dB\\bigr)_t$; the cross term $\\sigma\\tau$ is derived. One driver, the\n  natural filtration; the formula for a finite state driven by a Brownian family on one\n  filtration is `ito_formula` and `ito_formula_localised`.",
+  "name": "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process",
+  "module": "MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-2d",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"},
+ {"uses":
+  ["thm:bs-american-market",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "thm:binomial-american-market",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "def:american-price",
+   "def:state-price-pricing",
+   "def:common-filtration-ito-integral",
+   "def:emm",
+   "def:continuous-doleans-exponential",
+   "thm:girsanov-brownian-characterisation",
+   "thm:bs-pricing-measure-unique-general",
+   "def:coin-flip-measure",
+   "def:crr-risk-neutral-probability",
+   "def:contract",
+   "def:contract-value",
+   "def:snell-envelope"],
+  "title": "The binomial American put converges to the American put",
+  "text":
+  "For positive spot, volatility and maturity and any real strike and interest\n  rate, the American put price of the Cox–Ross–Rubinstein market with $n$ steps converges, as\n  $n \\to \\infty$, to the American put price of the Black–Scholes market. On both sides any pricing\n  measure may be taken; the driving Brownian motion has continuous paths. The same holds for\n  every payoff of the spot that is bounded and uniformly continuous in the log price\n  (`tendsto_americanPrice_crrMarket`), and the early-exercise premium of the put converges\n  (`tendsto_americanPrice_sub_price_crrMarket_put`). No rate of convergence is stated.",
+  "name":
+  "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff",
+  "module": "MathFinLib.Models.Binomial.AmericanLimit",
+  "line": 272,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:crr-american-put-limit",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/AmericanLimit.lean"}]

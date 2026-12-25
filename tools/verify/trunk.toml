@@ -306,6 +306,12 @@ name = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue"
 instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue_eq"
 target = "MathFinLib.stoppingValue"
 
+# The backward recursion of a walk with independent increments.
+[[device]]
+name = "MathFinLib.walkStoppingValue"
+instance = "MathFinLib.stoppingValue_eq_walkStoppingValue"
+target = "MathFinLib.stoppingValue"
+
 [[device]]
 name = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeAmericanPutValue"
 instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeAmericanPutValue_eq"

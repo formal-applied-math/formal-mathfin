@@ -65,7 +65,7 @@ theorem brownianGridPrice_tendsto_usual {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 
     funext (fun n => brownianGridPrice_eq_usualGridValue hK hr T (gridStep_pos n) x)
   rw [he]
   exact gridValue_tendsto_americanValue brownian_completed_measurable continuous_brownian hK hr
-      (Real.exp_pos x).le
+      (Real.exp_pos x).le gridStep_pos gridStep_tendsto_zero
 
 /-- No classical solution, volatility sign, or dividend restriction is needed. -/
 theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ}
