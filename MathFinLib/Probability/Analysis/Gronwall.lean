@@ -22,6 +22,8 @@ continuous.
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
+* `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a map of a complete normed group whose
+  energies satisfy a Volterra inequality has exactly one fixed point.
 * `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. Let `A, C ≥ 0`. If
   `u(t) ≤ A + C ∫₀ᵗ u` on `[0, T]` and `u` is integrable and bounded above there, then
   `u(t) ≤ A e^{C t}`.

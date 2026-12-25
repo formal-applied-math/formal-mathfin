@@ -366,7 +366,7 @@ theorem IsRebalancingValue.sub_cpPoolValue_eq {Ω : Type*} [mΩ : MeasurableSpac
 source). Let `P_t = S₀ exp((m − σ²/2)t + σB_t)` with `S₀ > 0`, and let the liquidity be `L ≥ 0`.
 There is a rebalancing strategy, and its value `R` satisfies
 `0 ≤ R_t − V(P_t) = (σ²/8) ∫₀ᵗ V(P_s) ds`, almost surely at every `t ≤ T` at once. Every other
-rebalancing strategy has the same value, by `isRebalancingValue_iff`. -/
+rebalancing strategy has the same value, by `IsRebalancingValue.eq_poolValue_sub`. -/
 theorem exists_isRebalancingValue_geometricBrownian {Ω : Type*} [mΩ : MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)

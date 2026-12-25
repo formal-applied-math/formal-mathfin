@@ -120,7 +120,8 @@ namespace IsHestonState
 variable {hB : IsBrownianFamily B ℱ μ}
 
 /-- **The Itô differential of the Heston state**: `dX = (r - q - V/2) dt + √V dW` and
-`dV = κ(θ - V) dt + ξ √V dB`, with `W` of correlation `ρ` with `B`. -/
+`dV = κ(θ - V) dt + ξ √V dB`, where `B = B⁰` and `W = ρ B⁰ + √(1 - ρ²) B¹`, a Brownian motion of
+correlation `ρ` with `B` when `|ρ| ≤ 1`. -/
 theorem hasItoDifferential (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h : IsHestonState hB T p x₀ v₀ X V) (i : Fin 2) :
     HasItoDifferential hB T (fun t ω ↦ ![X t ω, V t ω] i)
@@ -231,44 +232,46 @@ private lemma exists_isLocalMartingale_aux (hBc : ∀ j ω, Continuous fun t ↦
   exact (congrArg ℓ (affineExp_eq p u w T t (X t ω) (V t ω))).symm.trans
     (h3.trans (congrArg (ℓ · + M t ω) h4))
 
-/-- **The transform is a local martingale on the closed strip.** Let `0 ≤ Re u ≤ 1` and
+/-- **The transform is a local martingale on the closed strip.** Let `κθ ≥ 0`, `0 ≤ Re u ≤ 1` and
 `Re w ≤ 0`, and let `ℱ_0` contain the null sets. A real linear functional `ℓ` of
 `exp(C(T - t) + u X_t + D(T - t) V_t)`, such as its real or its imaginary part, moves on `[0, T]` by
 a continuous local martingale that starts at zero. For `Re u > 0` the transform need not be bounded,
 and nothing is said about whether it is a martingale. -/
 theorem exists_isLocalMartingale_transform (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi)
-    (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ}
+    (hρ : |p.rho| ≤ 1) (hκθ : 0 ≤ p.kappa * p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ}
     (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0) (ℓ : ℂ →L[ℝ] ℝ) :
     ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
       (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
       ∀ᵐ ω ∂μ, ∀ t ≤ T, ℓ (globalAffineTransform p u w (X t ω) (V t ω) (T - t))
         = ℓ (globalAffineTransform p u w x₀ v₀ T) + M t ω := by
   obtain ⟨M, hM, hMa, hMc, hM0, h1⟩ := exists_isLocalMartingale_aux hBc h0
-    (h.hasItoDifferential hBc) (h.ae_forall_nonneg hBc (mul_nonneg hκ hθ) hv₀) hξ hρ hu hw ℓ
+    (h.hasItoDifferential hBc) (h.ae_forall_nonneg hBc hκθ hv₀) hξ hρ hu hw ℓ
   refine ⟨M, hM, hMa, hMc, hM0, ?_⟩
   filter_upwards [h1, h.zero_ae hBc] with ω h2 h3
   rwa [h3.1, h3.2] at h2
 
-/-- **The mean of the transform at a stopping time, on the closed strip.** Let `0 ≤ Re u ≤ 1` and
-`Re w ≤ 0`, and let `τ ≤ T` be a stopping time before which the log-price stays below a constant.
+/-- **The mean of the transform at a stopping time, on the closed strip.** Let `κθ ≥ 0`,
+`0 ≤ Re u ≤ 1` and `Re w ≤ 0`, and let `τ ≤ T` be a stopping time before which the log-price stays
+below a constant.
 Then `E[exp(C(T - τ) + u X_τ + D(T - τ) V_τ)] = exp(C(T) + u x₀ + D(T) v₀)`. The filtration need not
 contain the null sets. -/
 theorem integral_transform_stopped (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hκ : 0 ≤ p.kappa)
-    (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ} (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0)
-    {τ : Ω → ℝ≥0} (hτ : IsStoppingTime ℱ fun ω ↦ (τ ω : WithTop ℝ≥0)) (hτT : ∀ ω, τ ω ≤ T) {K : ℝ}
+    (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1)
+    (hκθ : 0 ≤ p.kappa * p.theta) (hv₀ : 0 ≤ v₀) {u w : ℂ} (hu : inClosedLaplaceStrip u)
+    (hw : w.re ≤ 0) {τ : Ω → ℝ≥0} (hτ : IsStoppingTime ℱ fun ω ↦ (τ ω : WithTop ℝ≥0))
+    (hτT : ∀ ω, τ ω ≤ T) {K : ℝ}
     (hK : ∀ᵐ ω ∂μ, ∀ t ≤ τ ω, X t ω ≤ K) :
     ∫ ω, globalAffineTransform p u w (X (τ ω) ω) (V (τ ω) ω) (T - τ ω) ∂μ
       = globalAffineTransform p u w x₀ v₀ T := by
-  have hV := h.ae_forall_nonneg hBc (mul_nonneg hκ hθ) hv₀
+  have hV := h.ae_forall_nonneg hBc hκθ hv₀
   let C : ℝ := Real.exp (|p.r - p.q| * T + |K|)
   -- before `τ` the transform is bounded
   have hG : ∀ᵐ ω ∂μ, ∀ t ≤ τ ω, ‖globalAffineTransform p u w (X t ω) (V t ω) (T - t)‖ ≤ C := by
     filter_upwards [hV, hK] with ω h1 h2 t ht
     have htT : t ≤ T := ht.trans (hτT ω)
     have hs : (0 : ℝ) ≤ T - t := sub_nonneg.2 (NNReal.coe_le_coe.2 htT)
-    refine (globalAffineTransform_norm_bound p u w hξ hρ hu hw hκ hθ _ _ _ (h1 t htT) hs).trans
+    refine (globalAffineTransform_norm_bound p u w hξ hρ hu hw hκθ _ _ _ (h1 t htT) hs).trans
       (Real.exp_le_exp.2 (add_le_add ?_ ?_))
     · calc (p.r - p.q) * u.re * (T - t) ≤ |p.r - p.q| * u.re * (T - t) :=
             mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) hu.1) hs

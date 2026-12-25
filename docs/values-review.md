@@ -151,10 +151,10 @@ findings below were fixed on the branch unless they appear under next work.
   characterisation of the integral and Girsanov's theorem hold for any filtration now. There was also
   a second operator that cuts an integrand to a time interval; `CommonLocality.bandRestrict` is the one
   that stays.
-- **First principles.** The continuous version of the integral on `[0, ∞)` was glued from versions on
-  bounded intervals. It is one application of the regularisation of a martingale, because the integral
-  up to `T` reads the integrand on `(0, T]` only. The statement now also says that the version starts
-  at zero.
+- **First principles.** The integral up to `T` reads the integrand on `(0, T]` only. So the continuous
+  version of the integral on `[0, ∞)` is glued from the versions on `[0, n]`, by the lemma that also
+  serves the local integral and the martingale isometry (`exists_continuous_version_of_forall`). The
+  statement now also says that the version starts at zero.
 - **Inspired math.** The conversion had dropped that the half-line integral is a martingale at every
   time, not only for its continuous version. It is back, with the conditional expectation formula it
   rests on.
@@ -163,16 +163,17 @@ findings below were fixed on the branch unless they appear under next work.
   (`Volterra.existsUnique_fixedPoint_of_volterra`), Riemann sums on equal steps for an unbounded
   integrand (`tendstoInMeasure_riemannσ_localItoMod`), the Heston transform on the closed strip, as a
   local martingale and at a stopping time (`IsHestonState.integral_transform_stopped`), the loss of a
-  constant-product pool for a geometric Brownian price, and the integral past its horizon.
+  constant-product pool for a geometric Brownian price, and the integral past its horizon. The Heston
+  identity now asks `κθ ≥ 0`, and the pool result asks `L ≥ 0` and the null sets at time zero.
 - **Prose against statement.** Thirty rows of the migration notes named a replacement that asks for
   more or proves less than the old statement, or were missing. They say now what changed. Descriptions
   that spoke of the natural filtration say "any filtration" where the statement takes one.
 
 ### Next work in order
 
-1. The fourth moment of the Itô integral, the mean of Itô's formula for unbounded coefficients with
-   bounded derivatives, and the second moment of the reflected solution: they were proved for the
-   earlier objects and are not stated for the present ones.
+1. The mean of Itô's formula for square-integrable coefficients, and the second moment of the
+   reflected solution: they held for the earlier objects and are not stated for the present ones.
+   [#1083]
 2. State the Heath–Jarrow–Morton model for any filtration. It is on the Brownian filtration. [#951]
 3. The small lemmas that repeat Mathlib or BrownianMotion: delete ours and use theirs.
 

@@ -237,9 +237,10 @@ theorem exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
     ring
 
 /-- **The discounted exponential of an affine function is a local martingale.** Let
-`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]` and let `φ` and `ψ` be continuously differentiable on
-`[0, T]`, with `φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ = ρ` along the path. On a
-filtration that contains the null sets at time zero, a real linear functional `ℓ` of
+`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let `ρ` be predictable and integrable in time, and let `φ`
+and `ψ` be continuously differentiable on `[0, T]`, with
+`φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ = ρ` along the path. On a filtration that
+contains the null sets at time zero, a real linear functional `ℓ` of
 `e^{-∫₀ᵗ ρ ds} e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}`, such as its real or its imaginary part, moves on `[0, T]`
 by a continuous local martingale that starts at zero. Nothing is asked of the size of the
 exponential. -/

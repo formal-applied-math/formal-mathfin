@@ -299,9 +299,9 @@ theorem tendstoInMeasure_pathLeftSum_brownian (hB : IsFilteredPreBrownian B ℱ 
 /-- **Riemann sums on equal steps.** For an adapted `σ` with continuous paths, not necessarily
 bounded, the sums `∑ σ(tₖ) (B(tₖ₊₁) - B(tₖ))` over the partitions of `[0, t]` into `n` equal steps
 converge in probability to the local Itô integral at `t ≤ T`. Clip `σ` to `[-N, N]`: for a bounded
-integrand the sums converge in `L²` (`tendstoInMeasure_riemannσ`), and on the event that `σ` stays
-in `[-N, N]` up to `t`, whose probability tends to one, neither the sums nor the integral see the
-clipping. -/
+integrand the sums converge in probability to the `L²` integral (`tendstoInMeasure_riemannσ`), and
+on the event that `σ` stays in `[-N, N]` up to `t`, whose probability tends to one, neither the sums
+nor the integral see the clipping. -/
 theorem tendstoInMeasure_riemannσ_localItoMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)
     (hσc : ∀ ω, Continuous fun t ↦ σ t ω) (hσL : PathwiseSquareIntegrable ℱ T σ) (hT : 0 < T)
