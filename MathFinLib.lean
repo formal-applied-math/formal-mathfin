@@ -1079,6 +1079,7 @@ public import MathFinLib.Models.BlackScholes.BisectionIV
 public import MathFinLib.Models.BlackScholes.StrikeConvexity
 public import MathFinLib.Models.BlackScholes.SpotConvexity
 public import MathFinLib.Models.BlackScholes.PayoffFlow
+public import MathFinLib.Models.BlackScholes.PathwiseRho
 public import MathFinLib.Models.ModelFree.PriceBounds
 public import MathFinLib.Models.ModelFree.CallPriceFunction
 public import MathFinLib.Models.ModelFree.MarketCallPrice
