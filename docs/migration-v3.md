@@ -760,21 +760,20 @@ These names repeated something upstream. They are gone, and the library uses the
 | `sc-ito-formula-adapted-process` | `sc-ito-formula-scalar-c12`. For `X = B` the local martingale is `sc-ito-formula-unrestricted-islocalmartingale`; for a general `X` it is no longer an entry (`HasItoDifferential.exists_isLocalMartingale` applied to `HasItoDifferential.comp_time`). |
 | `sc-ito-integral-unbounded-local-martingale` | `sc-local-ito-integral-operator`. Its predictable version with continuous paths needs a complete filtration; the localizing sequence of exit times is no longer stated. |
 | `mf-survival-at-zero`, `mf-survival-pos` | `mf-hazard-survival-const`, `mf-cox-default-time-random-intensity` |
-| `mf-survival-ccdf-zero` | `mf-survival-ccdf-ratio` |
+| `mf-survival-ccdf-zero` | Removed: a lemma of the library, `MathFinLib.SurvivalModel.survivalFunction_zero`. |
 | `mf-state-price-pricing-linear`, `mf-state-price-risk-neutral` | `mf-market-state-prices`, `mf-ftap-multi-state-measure-form` |
-| `mf-chooser-decompose` | `mf-chooser-brownian-markov` |
-| `mf-ju-zhong-raw-eq-stable` | `mf-ju-zhong-zero-rate-limit` |
+| `mf-chooser-decompose` | Removed: a lemma of the library, `MathFinLib.chooser_via_pcp`. |
 | `mf-quanto-correction-factor` | `mf-quanto-forward-grounded` |
 | `mf-merton-call-series` | `mf-merton-call-formula` |
-| `mf-jump-diffusion-terminal-law` | `mf-jump-diffusion-exponential-martingales`, `mf-jump-diffusion-log-contract-on-process` |
+| `mf-jump-diffusion-terminal-law` | Removed: a lemma of the library, `MathFinLib.JumpDiffusionProcess.hasLaw`. |
 | `mf-lognormal-cov-differential` | `mf-black-scholes-price-law` |
 | `mf-gaussianPDF-symmetry` | Removed: a helper of the library, `MathFinLib.gaussianPDFReal_zero_one_neg`. |
 | `cv-poisson-def` | `pp-poisson-process-from-waiting-times`, `pp-thm-3.3.5` |
-| `sc-ito-chain-rule` | `sc-ito-integral-band`, `sc-ito-is-stochastic-integral` |
+| `sc-ito-chain-rule` | Removed: a theorem of the library, `MathFinLib.ItoIntegralAgainstMartingale.itoIntegralAgainst_eq_itoIntegral`. |
 | `mf-gaussian-var-translation`, `mf-gaussian-var-pos-homog` | `mf-gaussian-var-affine` |
 | `mf-gaussian-cvar-translation`, `mf-gaussian-cvar-pos-homog` | `mf-gaussian-cvar-affine` |
 | `mf-gaussian-cvar-monotone` | `qrm-es-coherent` |
-| `mf-insurance-premium-principles` | `mf-sd-principle-gaussian-var-es`, on a random loss. |
+| `mf-insurance-premium-principles` | Removed: lemmas of the library, `MathFinLib.expectedValuePremium_ge_mean`, `variancePremium_ge_mean`, `stdDevPremium_ge_mean`. |
 
 ### Corpus entries that proved less than their name
 

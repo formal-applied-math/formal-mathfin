@@ -532,7 +532,7 @@ also = [
 decl = "MathFinLib.IsPeacock.exists_isMarkovMartingale"
 title = "Open problems solved in the library"
 summary = """Proofs of problems from the research catalogue (docs/research-problems): Markov \
-martingales mimicking a peacock, and below, integrable potentials for SPX/VIX calibration, \
+martingales mimicking a weakly continuous peacock, and below, integrable potentials for SPX/VIX calibration, \
 uniqueness of the Gaussian Kyle equilibrium, uniqueness for a Zakai equation, a robust binomial \
 duality, the right tail of absorbed SABR, complete mixability for all large n and pathwise \
 uniqueness in the unit ball."""

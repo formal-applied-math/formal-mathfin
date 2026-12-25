@@ -875,7 +875,7 @@
     {
       "id": "mf-tangent-portfolio-N-sufficient",
       "name": "The Tangent Portfolio Maximises the Sharpe Ratio",
-      "description": "For square-integrable asset returns, excess expected returns μ and weights w whose covariances with the assets equal λμ with λ > 0 (Σw = λμ), every portfolio v of positive variance has Sharpe ratio v·μ/sd(v) at most that of w. Sufficiency only.",
+      "description": "For square-integrable asset returns, excess expected returns μ and weights w of positive variance whose covariances with the assets equal λμ with λ > 0 (Σw = λμ), every portfolio v of positive variance has Sharpe ratio v·μ/sd(v) at most that of w. Sufficiency only.",
       "domain": "mathematical_finance",
       "code": {
         "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix MathFinLib\n\n/-- The tangent portfolio maximises the Sharpe ratio. -/\ntheorem tangent_portfolio_max_sharpe {κ Ω : Type*} [Fintype κ] {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsFiniteMeasure P] (R : κ → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)\n    {μ w v : κ → ℝ} {lam : ℝ} (hlam : 0 < lam)\n    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * μ i)\n    (hw : 0 < Var[∑ i, w i • R i; P]) (hv : 0 < Var[∑ i, v i • R i; P]) :\n    v ⬝ᵥ μ / Real.sqrt Var[∑ i, v i • R i; P]\n      ≤ w ⬝ᵥ μ / Real.sqrt Var[∑ i, w i • R i; P] :=\n  MathFinLib.sharpe_le_of_covariance_proportional R hR hlam h hw hv\n"

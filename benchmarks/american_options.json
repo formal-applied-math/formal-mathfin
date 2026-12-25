@@ -189,6 +189,31 @@
       }
     },
     {
+      "id": "mf-ju-zhong-raw-eq-stable",
+      "name": "Ju-Zhong Approximation: Limit-Stable Form Equals the Direct Form for r != 0",
+      "description": "For every nonzero volatility sigma, time-to-expiry T, and risk-free rate r, two Lean transcriptions of the Ju-Zhong (1999) modified quadratic-approximation price agree: the direct form juValueRaw (computing alpha/h = (2r/sigma^2)/(1 - e^{-rT}) directly, which is 0/0 at r = 0 on paper) equals the limit-stable form juValue (using rho, the extension of alpha/h by its limit 2/(sigma^2 T) at r = 0), identically in the critical price S* and the spot S. This is an identity between these two Lean transcriptions of the printed formulas; it is not tied to an American option price or to QuantLib's code (Lean has no NaN: x/0 = 0), and it says nothing at r = 0.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.American.JuZhongZeroRateLimit\n\nopen MathFinLib\n\ntheorem ju_zhong_raw_eq_stable_thm (φ K q : ℝ) {σ T r : ℝ} (hσ : σ ≠ 0) (hT : T ≠ 0)\n    (hr : r ≠ 0) (Sk S : ℝ) :\n    MathFinLib.juValueRaw φ K q σ T r Sk S = MathFinLib.juValue φ K q σ T r Sk S :=\n  MathFinLib.juValueRaw_eq_juValue φ K q hσ hT hr Sk S\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "N. Ju and R. Zhong, \"An approximate formula for pricing American options\", Journal of Derivatives 7(2) (1999), 31-40; M. Li, \"Analytical approximations for the critical stock prices of American options: a performance comparison\", MPRA Paper 15018 (2009), the restatement of the formulas used here.",
+        "citations": [
+          {
+            "key": "JuZhong1999"
+          },
+          {
+            "key": "Li2009"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, identically in the critical price S* and spot S, for every sigma != 0, T != 0 and r != 0. Pure algebra: alpha*(X/hA) = (alpha*X)/hA holds in Lean even when hA = 0, so no hypothesis on hA or on 1 - chi is needed. The statement is an identity between two Lean transcriptions of the Ju-Zhong formulas (juValueRaw, juValue); it is not tied to an American option price or to QuantLib's code, the formulas are transcribed rather than derived, and nothing is stated at r = 0. Lives in MathFinLib/Models/BlackScholes/American/JuZhongZeroRateLimit.lean. Axioms-clean.",
+        "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
+      }
+    },
+    {
       "id": "mf-ju-zhong-zero-rate-limit",
       "name": "Ju-Zhong Quadratic Approximation: Conditional Zero-Rate Limit",
       "description": "Let Sk be any function with Sk(r) -> S0 > 0 as r -> 0+. If the Ju-Zhong (1999) early-exercise premium coefficient hA(0, S0) is nonzero and 1 - chi(0, S0, S) is nonzero, then, for phi = 1 or -1 and K, sigma, T, S > 0, the direct-form Ju-Zhong price juValueRaw along (r, Sk(r)) tends, as r -> 0+, to the limit-stable price juValue at (0, S0). Sk is an arbitrary input: that it is the Barone-Adesi-Whaley critical price (its existence, uniqueness and continuity in r) is not formalized, and the two nonvanishing side conditions are hypotheses, not derived. This is a conditional limit of the direct form to the limit-stable form, not a statement about American option prices.",
