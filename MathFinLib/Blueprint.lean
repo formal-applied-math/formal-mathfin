@@ -868,6 +868,17 @@ attribute [blueprint "thm:quadratic-variation"
   pricing. -/)]
   MathFinLib.QuadraticVariationL2.tendsto_qv
 
+attribute [blueprint "def:simple-ito-integral"
+  (title := "Itô integral of a simple process")
+  (uses := ["def:filtered-brownian-motion"])
+  (statement := /-- A simple process of the filtration $\mathcal F$ is a finite sum
+  $V=\sum_i \xi_i\,1_{(s_i,t_i]}$, with $\xi_i$ bounded and $\mathcal F_{s_i}$-measurable. Its
+  integral up to time $t$ is $(V\cdot B)_t=\sum_i \xi_i\,(B_{t_i\wedge t}-B_{s_i\wedge t})$. The
+  sum makes sense for any process $B$; when $B$ is a Brownian motion of $\mathcal F$, it is a
+  martingale of $\mathcal F$, and the integral of a square-integrable predictable integrand is the
+  $L^2$ limit of such sums. -/)]
+  MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess
+
 attribute [blueprint "def:full-horizon-ito-integral"
   (title := "Itô integral on the half-line")
   (statement := /-- Let $B$ be a Brownian motion relative to a filtration: adapted to it, with
