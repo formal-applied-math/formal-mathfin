@@ -1561,14 +1561,14 @@ One `full` entry in `benchmarks/volatility_smile.json`: `mf-cev-european-call` (
 
 Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`, absorbed at zero:
 
-- The process exists on every filtration whose first σ-algebra contains the null sets
-  (`exists_isAbsorbedCEV`), and some space carries one (`exists_space_isAbsorbedCEV`). The proof is
+- The process exists on every filtration that carries a Brownian motion with every path continuous
+  and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space carries one (`exists_space_isAbsorbedCEV`). The proof is
   the one for the SABR forward, now stated for any continuous adapted volatility
   (`SABR.exists_absorbed_of_version`).
 - `P(S_T > K)` is a noncentral chi-squared probability for every `K ≥ 0`
   (`IsAbsorbedCEV.measure_gt`). The derivation starts from the stochastic equation and uses no
   transition density. `E[S_T] = S₀e^{rT}` follows (`IsAbsorbedCEV.integral_eq`).
-- The given measure is a pricing measure of the market of `S` and `e^{rt}`
+- The given measure is a pricing measure of the market of `S` and `e^{rt}` up to the horizon `T`
   (`isPricingMeasure_market`), and the call has the printed closed form
   (`price_europeanCall_of_rate_ne_zero`; `price_europeanCall` includes the rate zero).
 
