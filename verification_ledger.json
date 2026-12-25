@@ -59,13 +59,6 @@
       "input_hash": "ed1b676ba4029bab5f4520099e59bbbc50cfa570c496dadfa151cbe8e0796562",
       "verified_at_commit": "4323d24"
     },
-    "bm-strong-markov-property": {
-      "benchmark_file": "brownian_motion.json",
-      "date": "2026-12-23",
-      "elapsed_s": 2.9,
-      "input_hash": "1bbcc96d6eb4af1f403c3b1f657db37677df2724e44d65b9b48e462c06559084",
-      "verified_at_commit": "1565329"
-    },
     "bm-thm-5.1.4": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-22",
@@ -2215,13 +2208,6 @@
       "input_hash": "dfc4c9b7b3f453be1addcdd0c5c455fdaf23b564e2b89c4e89b2c8e07045134a",
       "verified_at_commit": "4323d24"
     },
-    "mf-poisson-thinning-iid-marks": {
-      "benchmark_file": "stochastic_foundations.json",
-      "date": "2026-12-24",
-      "elapsed_s": 1.9,
-      "input_hash": "2804aba8b8925d1f2ad42c1997937e6fb89faab888fec132eafd2617309eb9f0",
-      "verified_at_commit": "ad8ddbe"
-    },
     "mf-power-forward-price": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-22",
@@ -2796,19 +2782,33 @@
       "input_hash": "7bdc65dd97008d81d7ca239c98562c8200d4f5c56895b90898ffd0cae874884d",
       "verified_at_commit": "ad8ddbe"
     },
-    "pp-thm-3.3.10": {
+    "pp-poisson-process-from-waiting-times": {
       "benchmark_file": "poisson_processes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 1.9,
-      "input_hash": "36dda81203576c5f1ec773f41d0ed11ea2bfe6a0f98262ded5e70bc906919670",
-      "verified_at_commit": "ad8ddbe"
+      "date": "2026-12-25",
+      "elapsed_s": 8.2,
+      "input_hash": "ff8d47318761a14f02b14acd9cb88ae2f2f97773e717f3522caaaac251377b34",
+      "verified_at_commit": "531f820b9"
     },
-    "pp-thm-3.3.5": {
+    "pp-poisson-random-measure-counts": {
       "benchmark_file": "poisson_processes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.7,
-      "input_hash": "c40fc71c698071ebf492180d153dbe32badc3e4202daa5230eb21da095208f81",
-      "verified_at_commit": "ad8ddbe"
+      "date": "2026-12-25",
+      "elapsed_s": 9.7,
+      "input_hash": "2e96517e62c71aefec59fadafeb1448a2e2da04292a2cfc65c1a73fdf62d34d0",
+      "verified_at_commit": "531f820b9"
+    },
+    "pp-poisson-random-measure-exists": {
+      "benchmark_file": "poisson_processes.json",
+      "date": "2026-12-25",
+      "elapsed_s": 8.3,
+      "input_hash": "d38241b5668b3ab11947325cc930f1545afc4db1a81324b6a4b227eeb4d6c74f",
+      "verified_at_commit": "531f820b9"
+    },
+    "pp-poisson-random-measure-laplace": {
+      "benchmark_file": "poisson_processes.json",
+      "date": "2026-12-25",
+      "elapsed_s": 8.3,
+      "input_hash": "4c4dfafeb337f739f998a923e5ca53540b8f9a40163153f5d8a51415a9d96db2",
+      "verified_at_commit": "531f820b9"
     },
     "pp-thm-3.3.8": {
       "benchmark_file": "poisson_processes.json",
@@ -2816,13 +2816,6 @@
       "elapsed_s": 2.2,
       "input_hash": "d2384ec23ff1a1c3f67d5413f08fe05587d4c90f9f5f24dfa90dda7d83153006",
       "verified_at_commit": "4323d24"
-    },
-    "pp-thm-3.3.9": {
-      "benchmark_file": "poisson_processes.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.8,
-      "input_hash": "5276a9e4ce94062657a3535b96eca9096850350233dcf9ebe7b25dd38171e866",
-      "verified_at_commit": "ad8ddbe"
     },
     "qrm-backtest-exceptions-binomial": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -3236,20 +3229,6 @@
       "elapsed_s": 7.0,
       "input_hash": "ee6309f387cd6bce8d3ad2822672f40f92733735a74331a63260f76bdda9488f",
       "verified_at_commit": "531f820b9"
-    },
-    "sc-levy-bilinear-pairing": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.0,
-      "input_hash": "0fd025944a994b3ae160c0512f9a792368f102db34a7948162f48f62aab22bbe",
-      "verified_at_commit": "f43e4a0"
-    },
-    "sc-levy-isometry-compensated-simple": {
-      "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.7,
-      "input_hash": "5d02e85401d24cc445a6faa377f879a531d479b131d9c9ef721da25e0b42f509",
-      "verified_at_commit": "f43e4a0"
     },
     "sc-osgood-lemma": {
       "benchmark_file": "stochastic_calculus.json",

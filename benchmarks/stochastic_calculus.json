@@ -1155,7 +1155,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The process Ñ(A) is a difference of increasing processes, so its stochastic integral is the Stieltjes integral along the paths, which is the integral against the random measure on the box. Part (ii) extends this from the simple processes by a monotone class argument. For sets of marks of infinite intensity there is only the L² integral of entry sc-levy-integral-clm-isometry. The Poisson random measure is a hypothesis: the library does not construct one. Lives in MathFinLib/Probability/Jumps/PoissonStochasticIntegral.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. The process Ñ(A) is a difference of increasing processes, so its stochastic integral is the Stieltjes integral along the paths, which is the integral against the random measure on the box. Part (ii) extends this from the simple processes by a monotone class argument. For sets of marks of infinite intensity there is only the L² integral of entry sc-levy-integral-clm-isometry. The Poisson random measure is a hypothesis; there is one for every σ-finite ν (entry pp-poisson-random-measure-exists). Lives in MathFinLib/Probability/Jumps/PoissonStochasticIntegral.lean. Axioms-clean."
       }
     },
     {

@@ -663,3 +663,16 @@ and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
 | `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedCoeffItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
 | `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
 | `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
+
+### Poisson processes and Poisson random measures
+
+The structure `PoissonRandomMeasure P ν` has two fields: the family `N` of measures and a proof of
+`IsPoissonRandomMeasure N (referenceIntensity ν) P`. The earlier fields are theorems with the same
+names and statements, so only code which builds the structure changes.
+
+| Earlier API | Current API |
+|---|---|
+| The constructor of `PoissonRandomMeasure` with `measurable_eval`, `poisson_law` and `indep_of_disjoint_region` | `⟨N, IsPoissonRandomMeasure.of_sigmaFinite hm hlaw hind⟩` with the same three proofs. `IsPoissonRandomMeasure.of_iIndepFun_count` takes the independence of the counts of finitely many disjoint sets instead. |
+| `IsArrivalCount.exists_measurable_ae_eq` | `IsArrivalCount.ae_eq_arrivalCount` with `measurable_arrivalCount`: one measurable function of the waiting times for all times at once. |
+| `PoissonSuperposition.map_add_count_eq_poissonMeasure`, `PoissonThinning.thinned_streams_of_arrival_times` | Same names. The laws of the waiting times are `HasLaw (ξ i) (expMeasure r) μ`, and their measurability is not a hypothesis. `PoissonSuperposition.exists_isPoissonProcess_add_count` and `PoissonThinning.exists_thinned_streams_of_arrival_times` give the processes. |
+| `IsPoissonProcess.indep_increment`, `interarrival_iid`, `isArrivalCount` and the other theorems on one Poisson process | Same names, without the argument `[IsProbabilityMeasure μ]`: it is `IsPoissonProcess.isProbabilityMeasure`. |

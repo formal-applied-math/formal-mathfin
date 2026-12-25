@@ -771,6 +771,41 @@ sample contract, and shows that a one-touch is worth two digital calls when `r =
 Not proved: a rate of convergence, the limit of the American put (`thm:crr-american-put-limit`), and
 the limit of other barrier contracts in the trees.
 
+### Poisson processes from waiting times, and Poisson random measures (2026-12-25)
+
+Four new `full` entries in benchmarks/poisson_processes.json, and two which now speak of processes.
+Modules in `Probability/Jumps`: `PoissonWaitingTimes`, `PoissonMarks`, `PoissonRandomMeasureLaplace`,
+`PoissonRandomMeasureExistence` and `PoissonRandomMeasureCounts`, all new, with `PoissonSuperposition`
+and `PoissonThinning`.
+
+- `pp-poisson-process-from-waiting-times`: a process counts the arrivals of some i.i.d. `Exp(r)`
+  waiting times if and only if it is almost surely equal, for all times at once, to a Poisson process
+  of rate `r > 0` (`exists_isArrivalCount_iff`). The converse of `pp-prop-3.3.6` is one half of it.
+  Such waiting times always have a count, and so do all i.i.d. nonnegative ones with a finite positive
+  mean (`isArrivalCount_arrivalCount_of_iid`).
+- `pp-thm-3.3.9` and `pp-thm-3.3.10`: the sum of two independent Poisson processes is a Poisson
+  process (`IsPoissonProcess.add`), and i.i.d. marks split one into two independent ones
+  (`IsPoissonProcess.thinned_streams`). Both entries stated the laws at one time before.
+- `pp-poisson-random-measure-exists`: there is a Poisson random measure for every σ-finite intensity
+  (`exists_isPoissonRandomMeasure`), so the hypothesis of the `sc-levy-*` entries can be met for every
+  σ-finite `ν` (`exists_poissonRandomMeasure`). The definition is equivalent to the one with
+  independent counts of finitely many disjoint sets (`isPoissonRandomMeasure_iff_iIndepFun_count`).
+- `pp-poisson-random-measure-laplace`: `E[exp(−∫ f dN)] = exp(−∫ (1 − exp(−f)) dm)` for every measurable
+  `f ≥ 0` and every intensity `m` (`IsPoissonRandomMeasure.lintegral_exp_neg_lintegral`).
+- `pp-poisson-random-measure-counts`: the numbers of jumps with marks in pairwise disjoint sets of
+  finite intensity are independent Poisson processes
+  (`PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess`), and almost surely no two jumps share an
+  instant (`PoissonRandomMeasure.ae_count_instant`).
+
+[`WrittenDownBond`](../MathFinLibExamples/Applications/WrittenDownBond.lean) prices a bond that loses
+a fraction of its claim at every credit event, and
+[`OrderFlow`](../MathFinLibExamples/Applications/OrderFlow.lean) asks how long a market maker waits on
+each side.
+
+Not proved: that a Poisson random measure is almost surely a sum of point masses, that its law is
+determined by the Laplace functional, and the enumeration of its jumps as a sequence of times and
+marks.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
@@ -9084,7 +9119,8 @@ for two independent families of i.i.d. exponential interarrival times, the merge
 `A` and in `Aᶜ` are independent with laws `Poisson(p r t)` and `Poisson((1 - p) r t)`. Both are the
 time-`t` marginals from time `0`; the law of an increment `N_t - N_s` needs the increment law of the
 arrival-time construction, which is not in the library, so the former increment form is not stated
-and the entries say so.
+and the entries say so. (Since 2026-12-25 it is, and both entries state their theorems for the
+processes.)
 
 ### Callable bonds and Bermudan swaptions as exercise claims (2026-12-10)
 

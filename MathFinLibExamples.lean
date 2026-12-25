@@ -86,6 +86,7 @@ public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
 public import MathFinLibExamples.Applications.OneTouchOnTree
+public import MathFinLibExamples.Applications.OrderFlow
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
@@ -125,6 +126,7 @@ public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
+public import MathFinLibExamples.Applications.WrittenDownBond
 public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Applications.CheapestSuperhedge
 public import MathFinLibExamples.Applications.CoveredCallFinancing
@@ -216,9 +218,9 @@ Each application states what the library supplies and what it does not.
   Gaussian threshold pool.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
-* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest, the
-  gain on default protection at the fair premium has mean zero, and its variance is the probability
-  of a default before the maturity.
+* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,
+  protection pays 1 at the first default and nothing after it. The gain at the fair premium has mean
+  zero, and its variance is the probability of a default before the maturity.
 * `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
   whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
@@ -345,6 +347,10 @@ Each application states what the library supplies and what it does not.
   puts struck at one critical short rate, with bounds on its value.
 * `Applications.OneTouchOnTree`: the limit of the tree prices of a one-touch, and why the contract
   costs exactly two digital calls when the interest rate is half the squared volatility.
+
+* `Applications.OrderFlow`: how long a market maker waits for an order on each side, when one order
+  in four is a buy: no buy in two minutes and no sell in one has the probability `exp (-5/2)`,
+  because the two sides are independent as processes.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
@@ -432,6 +438,9 @@ Each application states what the library supplies and what it does not.
   volatility is known, and one scenario rule that is nearly the worst at every price.
 * `Applications.WrongFraction`: a saver who holds the wrong constant share of stocks loses as much
   as by a yearly fee of γσ²(π − π*)²/2, and no trading rule makes up for it.
+* `Applications.WrittenDownBond`: a bond that loses a fraction of its claim at every credit event.
+  Its spread is the rate of the events weighted with the fraction lost, also for infinitely many
+  small losses: 1% if events come at 2% a year and each halves the claim.
 
 * `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
   dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
