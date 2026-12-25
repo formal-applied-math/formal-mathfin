@@ -1827,28 +1827,6 @@
       }
     },
     {
-      "id": "mf-impliedvol-bracket",
-      "name": "Unique Root in a Bracket for a Continuous Strictly Increasing Function",
-      "description": "For f continuous and strictly increasing on [a, b], any level c strictly between f(a) and f(b) is attained at a unique x in (a, b): the intermediate value theorem gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method, for example for the implied volatility. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Probability.Analysis.BisectionStraddle\n\nopen Set\nopen MathFinLib\n\ntheorem existsUnique_root_Ioo_of_strictMonoOn_thm {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b)\n    (hcont : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))\n    (hc : f a < c ∧ c < f b) : ∃! x : ℝ, x ∈ Ioo a b ∧ f x = c :=\n  MathFinLib.existsUnique_root_Ioo_of_strictMonoOn hab hcont hmono hc\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Intermediate value theorem; bracketing for bisection (Press et al., Numerical Recipes, 3rd ed. (Cambridge University Press, 2007), section 9.1)",
-        "citations": [
-          {
-            "key": "PressEtAlNumericalRecipes",
-            "locator": "§9.1"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-implied-vol-safeguarded-newton",
       "name": "Bracketed Iteration with a Newton Proposal: Enclosure and Bisection Rate",
       "description": "For K, S, T > 0 and a volatility bracket 0 < sigma_lo < sigma_hi with bsCallFormula(sigma_lo) < C <= bsCallFormula(sigma_hi), an iteration that splits the bracket at a proposed point, replaces a proposal outside the open bracket by the midpoint, and then takes one bisection step keeps every bracket inside [sigma_lo, sigma_hi] and around the unique positive volatility pricing to C, at least halves the bracket at every step (so the width after n steps is at most (sigma_hi - sigma_lo)/2^n), keeps every iterate in its bracket, and has iterates converging to that volatility, within (sigma_hi - sigma_lo)/2^n after n steps, with the midpoint estimate within half the current width. This holds for an arbitrary proposal (bsCallFormula_safeguarded_tendsto_root). With the Newton step of bsCallFormula - C from the bracket midpoint as proposal, the derivative being the Black-Scholes vega (hasDerivAt_bsCallFormula_sub_bsVega; the vega lemma justifies that the proposal is the Newton step with the actual vega, and the convergence guarantee does not use it), the limit is impliedVol, and no hypothesis on C beyond the bracket is needed. On the call price of the Black-Scholes market under the Girsanov pricing measure, the iteration's points converge to the model's own volatility (the snippet pins this through impliedVol_eq_model_vol, which needs no range hypothesis on C). The guarantee is that of bisection. The local quadratic convergence of Newton's method is not derived for the iteration, and the iteration is a definition over the reals: floating-point rounding and stopping rules are not modelled.",
@@ -2035,11 +2013,11 @@
     },
     {
       "id": "mf-newton-raphson-fixed-at-root",
-      "name": "Newton-Raphson Iteration: Local Quadratic Convergence",
-      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement.",
+      "name": "Newton-Raphson: Local Quadratic Convergence, and the Implied Volatility",
+      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement. For the implied volatility: if C is the Black-Scholes call price at a volatility σ > 0, with K, S, T > 0, there are ε > 0 and M ≥ 0 such that from every start within ε of σ the Newton iterates with the vega converge to σ, and each error is at most M times the square of the one before. ε and M are not explicit.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) ∧\n      ∀ (K rate S σ T C : ℝ), 0 < K → 0 < S → 0 < σ → 0 < T → bsCallFormula K rate σ S T = C →\n        ∃ ε > 0, ∃ M ≥ 0, ∀ y₀, |y₀ - σ| ≤ ε →\n          Tendsto (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C) (bsVega K rate S T) y₀)\n            atTop (𝓝 σ) ∧\n          ∀ n, |newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ (n + 1) - σ|\n            ≤ M * (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ n - σ) ^ 2 :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin,\n    fun _ _ _ _ _ _ hK hS hσ hT hC => impliedVol_newton_converges hK hS hσ hT hC⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -2047,7 +2025,7 @@
         "citations": [],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). In the implied-vol application f' = vega > 0 (bsCallFormula_vega_pos) discharges the simple-root hypothesis. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). The implied-volatility statement is impliedVol_newton_converges: the vega is positive and the volga bounded on [σ/2, 3σ/2], which gives the lower bound and the Lipschitz constant; floating-point error and stopping rules are not modelled. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
       }
     },
     {
