@@ -516,6 +516,29 @@ second construction of a localised Itô integral that they used. Removed entries
 replacements are listed in [migration-v3.md](migration-v3.md). The dated sections below this one
 record earlier states of the library and name declarations that no longer exist.
 
+### The forward equation of the Ornstein–Uhlenbeck density (2026-12-25)
+
+One new `full` entry in benchmarks/interest_rates.json, `mf-ou-forward-equation`
+([`OUSemigroupForward.lean`](../MathFinLib/Probability/Brownian/SDE/OUSemigroupForward.lean)). The
+transition density of `dX = −κX dt + σ dW` from a point is an explicit Gaussian (`ouDensity`). It
+satisfies `∂_t p = −∂_y J[p]` with the flux `J[p] = −κy·p − ∂_y(½σ²p)` (`ouDensity_continuity_eq`),
+which is the Fokker–Planck equation (`ouDensity_forward_eq`).
+
+From any finite initial law `μ` the density is the mixture `p_t` (`ouMarginalDensity`). It is
+nonnegative and keeps the mass of `μ`. For a bounded measurable payoff
+`⟨f, p_t⟩ = ⟨P_t f, μ⟩` (`integral_mul_ouMarginalDensity`), and the same holds in the printed form
+for an initial law with a density (`integral_mul_integral_ouDensity`). For a law with a finite first
+moment and a `C²` test function bounded with its two derivatives,
+`d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩` (`hasDerivAt_integral_mul_ouMarginalDensity`). The proof moves both
+pairings to `μ` and uses the backward equation there.
+
+The [two-scenario example](../MathFinLibExamples/Applications/TwoRateScenarios.lean) checks every
+hypothesis for `f = sin` and an initial law of two atoms, and reads the integral of the unbounded
+`Lf` against `p_t` off a closed form.
+
+Not proved: the pointwise equation for `p_t` from a general law, that `p_t` is the law of a solution
+started from `μ`, and uniqueness for the forward equation.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`

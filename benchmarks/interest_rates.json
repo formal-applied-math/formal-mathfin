@@ -2384,6 +2384,32 @@
       }
     },
     {
+      "id": "mf-ou-forward-equation",
+      "name": "The Ornstein–Uhlenbeck Forward Equation, the Flux and the Duality",
+      "description": "For κ > 0, σ ≠ 0 and t > 0, the explicit Gaussian transition density p(t, y) of dX = −κX dt + σ dW from a point satisfies the continuity equation ∂_t p = −∂_y J[p] with the flux J[p] = −κy·p − ∂_y(½σ²p). From any finite initial law μ, with p_t the mixture of these densities over μ, the pairing with a bounded measurable f is ⟨f, p_t⟩ = ⟨P_t f, μ⟩, where P_t is the OU semigroup. If μ has a finite first moment and f is C² and bounded with its two derivatives, then d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩, where Lf = −κy·f' + ½σ²·f''.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward\n\nopen MeasureTheory MathFinLib.OUSemigroup\n\n/-- The continuity equation of the OU transition density: `∂_t p = -∂_y J[p]` with the flux\n`J[p] = -κy·p - ∂_y(½σ²p)`, which is differentiable. -/\ntheorem ou_continuity_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (x y : ℝ) :\n    Differentiable ℝ (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n        - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z)\n      ∧ HasDerivAt (fun s ↦ ouDensity σ κ x s y)\n        (-deriv (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n          - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z) y) t :=\n  ⟨differentiable_ouFlux_ouDensity hσ hκ ht x, ouDensity_continuity_eq hσ hκ ht x y⟩\n\n/-- The duality of the forward and the backward evolution, for any finite initial law. -/\ntheorem ou_forward_backward_duality {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, |f y| ≤ C)\n    (μ : Measure ℝ) [IsFiniteMeasure μ] :\n    ∫ y, f y * ∫ x, ouDensity σ κ x t y ∂μ = ∫ x, ouSemigroup f σ κ t x ∂μ :=\n  integral_mul_ouMarginalDensity hσ hκ ht hf hC μ\n\n/-- The weak forward equation `d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩`, `Lf(y) = -κy·f'(y) + ½σ²·f''(y)`. -/\ntheorem ou_weak_forward_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f f' f'' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y) (hf' : ∀ y, HasDerivAt f' (f'' y) y)\n    (hc : Continuous f'') {C C' C'' : ℝ} (hC : ∀ y, |f y| ≤ C) (hC' : ∀ y, |f' y| ≤ C')\n    (hC'' : ∀ y, |f'' y| ≤ C'') {μ : Measure ℝ} [IsFiniteMeasure μ]\n    (hμ : Integrable (fun x ↦ |x|) μ) :\n    HasDerivAt (fun s ↦ ∫ y, f y * ∫ x, ouDensity σ κ x s y ∂μ)\n      (∫ y, (-(κ * y) * f' y + σ ^ 2 / 2 * f'' y) * ∫ x, ouDensity σ κ x t y ∂μ) t :=\n  hasDerivAt_integral_mul_ouMarginalDensity hσ hκ ht hf hf' hc hC hC' hC'' hμ\n"
+      },
+      "metadata": {
+        "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), §3.3 (eq. 3.10, the probability flux; calculation 3.10 and eq. 3.11, the forward equation; eq. 3.12, the duality), at drift −κx and constant volatility",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "§3.3, eqs. (3.10) to (3.12)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The pointwise equation is for a point start, where the density is an explicit Gaussian. From an initial law only the weak equation is proved. The mixture p_t is a definition here: that it is the law of a solution of the stochastic differential equation from μ is not proved, and neither is uniqueness for the forward equation. The first moment is needed because Lf can grow linearly. σ = 0, κ ≤ 0 and t = 0 are excluded.",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "Drafted by ZCode (GLM-5.3-flash) and Claude (Opus 5.6) under the contributor's direction, following Bagaria, §3.3."
+        }
+      }
+    },
+    {
       "id": "mf-vasicek-ou-semigroup",
       "name": "The Vasicek Short Rate Carries the Ornstein–Uhlenbeck Semigroup",
       "description": "For the Vasicek short rate at a time T > 0 in its Wiener representation, r_T = vasicekSDEMean r₀ θ κ T + σ ∫₀ᵀ e^{−κ(T−s)} dB_s on a pre-Brownian motion under a probability measure, with σ ≠ 0 and κ > 0, and every continuous f: E[f(r_T − θ)] = P_T f(r₀ − θ), where P_T is the Ornstein–Uhlenbeck semigroup ouSemigroup (the heat-kernel integral at variance σ²(1 − e^{−2κT})/(2κ) centred at e^{−κT}(r₀ − θ)); and the OU terminal variance ouVar is the Vasicek SDE variance. f is assumed only continuous: when it is not integrable against that Gaussian law, both sides are integrals of a non-integrable function, which Lean sets to 0.",

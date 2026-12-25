@@ -543,6 +543,7 @@ public import MathFinLib.Probability.Brownian.SDE.OUHermite
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
+public import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward
 public import MathFinLib.Probability.Brownian.SDE.OUDynkin
 -- the Skorokhod map and the reflected ODE with a continuous driver
 public import MathFinLib.Probability.Brownian.Reflected.Skorokhod

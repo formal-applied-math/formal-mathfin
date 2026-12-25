@@ -4161,19 +4161,19 @@
       "input_hash": "03e779f43b924f41e10ea22e1beb86ccd41c042107865eaf5c2e625974d45e07",
       "verified_at_commit": "ad8ddbe"
     },
+    "mf-ou-forward-equation": {
+      "benchmark_file": "interest_rates.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "32b88b8ecd3a3f578ce37ef50b1674dc03050b4abd4cbe30a6043efdff5b528d",
+      "verified_at_commit": "4278b3420"
+    },
     "mf-ou-hermite-modes-decay": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-23",
       "elapsed_s": 2.7,
       "input_hash": "5fc5c28a627a7184e32840f3983345f61fbacf2c1992e912d8a9c024e215f512",
       "verified_at_commit": "1565329"
-    },
-    "mf-ou-semigroup": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-24",
-      "elapsed_s": 5.2,
-      "input_hash": "31730bc8e39a6f757ad127822c15b77c8026975100b1e59c63f9517b145944c5",
-      "verified_at_commit": "d313cbafc"
     },
     "mf-panjer-aggregate-loss-law": {
       "benchmark_file": "actuarial.json",
