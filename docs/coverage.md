@@ -527,8 +527,8 @@ common random scale.
 
 In the [worked example](../MathFinLibExamples/Applications/JointDefaultStudentT.lean) two names
 default with probability `p` each. For every `M` the joint default probability under a Student-t
-copula is more than `M` times the one under a Gaussian copula once `p` is small enough, whatever the
-two correlations.
+copula is more than `M` times the one under a Gaussian copula once `p` is small enough, for every
+Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`.
 
 ### One Itô integral (2026-12-25)
 

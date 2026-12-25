@@ -302,7 +302,8 @@ theorem studentTCopula_map_one_sub (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
 
 /-- The **tail dependence coefficient of the Student-t copula**, `BagariaFIDP` eq. (18.6):
 `λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ)))`, with `t_{ν+1}` the distribution function. That it is
-the coefficient of the copula for `ρ² < 1` and `ν > 0` is `tendsto_studentTCopula_upperTail`. -/
+the coefficient of the copula for `ρ² < 1` and `ν > 0` is `tendsto_studentTCopula_upperTail`;
+outside `ρ² < 1` the formula is not claimed to be the coefficient, and at `ρ = −1` it is junk. -/
 noncomputable def studentTTailDependence (ρ ν : ℝ) : ℝ :=
   2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ)))
 
@@ -315,8 +316,8 @@ private lemma cdf_studentT_pos (hν : 0 < ν) (x : ℝ) : 0 < cdf (studentT ν) 
   exact (ENNReal.toReal_pos (isOpen_Iio.measure_pos _ nonempty_Iio).ne'
     (measure_ne_top _ _)).trans_le (measureReal_mono Iio_subset_Iic_self)
 
-/-- The coefficient is strictly positive for every `ν > 0` and every `ρ`, negative ones
-included. -/
+/-- The closed form is positive for every `ν > 0` and every `ρ`; it is the tail dependence
+coefficient only for `ρ² < 1`, and at `ρ = −1` it is junk. -/
 theorem studentTTailDependence_pos (ρ : ℝ) (hν : 0 < ν) : 0 < studentTTailDependence ρ ν :=
   mul_pos two_pos (cdf_studentT_pos (by linarith) _)
 

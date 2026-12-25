@@ -18,10 +18,10 @@ by how much the two disagree on the probability that both names default, as the 
 They disagree without bound. Under the Student-t copula the second name defaults, given that the
 first does, with a probability that tends to the tail dependence coefficient `λ > 0`. Under the
 Gaussian copula that probability tends to `0`. So for every factor `M`, the Student-t joint default
-probability is more than `M` times the Gaussian one once `p` is small enough. This holds whatever
-the two correlations are, for instance at 30% in both models with four degrees of freedom. At
-`r = 0` the Gaussian copula is independence, so two uncorrelated names with a Student-t copula are
-not independent.
+probability is more than `M` times the Gaussian one once `p` is small enough. This holds for every
+Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`, for instance at 30%
+in both models with four degrees of freedom. At `r = 0` the Gaussian copula is independence, so two
+names with a Student-t copula are not independent, at `ρ = 0` as well.
 
 ## Main results
 
@@ -94,7 +94,7 @@ theorem eventually_mul_jointDefault_lt (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (hr : r
   rw [← mul_div_assoc, ← sub_div] at hp
   exact sub_pos.1 ((div_pos_iff_of_pos_right hp0).1 hp)
 
-/-- **A Student-t pair is never close to independent in the tail**, uncorrelated or not: its joint
+/-- **A Student-t pair is never close to independent in the tail**, at `ρ = 0` as well: its joint
 default probability exceeds every multiple of `p²` once `p` is small enough. -/
 theorem eventually_mul_sq_lt (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (M : ℝ) :
     ∀ᶠ p in 𝓝[>] 0, M * p ^ 2 < jointDefault (studentTCopula ρ ν) p := by
