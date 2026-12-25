@@ -299,9 +299,9 @@ theorem yield_eq (h : IsEquilibrium μ C D H k z I) (hD : IsInverseDemand C D)
   · rw [convenienceYield, max_eq_right (sub_nonpos.2 (le_of_not_ge fun hS ↦
       hI.ne' ((h.eq_zero_iff hD hH hint hz).2 hS))), h.forward_eq hI, sub_self]
 
-/-- **Cash and carry in equilibrium.** Under `μ`, with no discounting, the forward contract struck at
-the spot plus the storage cost is worth minus the convenience yield. So to store a unit and sell it
-forward at that strike breaks even when something is stored, and the contract is worth less than
+/-- **Cash and carry in equilibrium.** Under `μ`, with no discounting, the forward contract struck
+at the spot plus the storage cost is worth minus the convenience yield. So to store a unit and sell
+it forward at that strike breaks even when something is stored, and the contract is worth less than
 zero to its buyer at a stockout with a positive yield. -/
 theorem value_forward_spot_add_cost (h : IsEquilibrium μ C D H k z I) (hD : IsInverseDemand C D)
     (hH : ∀ᵐ ω ∂μ, H ω ∈ C) (hint : ∀ J ∈ Icc 0 z, Integrable (fun ω ↦ D (H ω + J)) μ)
