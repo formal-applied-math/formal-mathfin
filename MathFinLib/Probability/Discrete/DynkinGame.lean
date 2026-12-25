@@ -204,6 +204,7 @@ private theorem ae_value_le : ∀ᵐ ω ∂P, ∀ i < N, V i ω ≤ Y i ω := by
   · exact ae_of_all _ fun ω h' ↦ absurd h' hi
 
 include h hX hY hXi hYi hXY in
+omit hX hY in
 /-- **The first player secures the value** with a stopping time `τ` at which the value is at most
 `X`, and before which the value is a submartingale step. -/
 theorem integral_le_payoff {τ σ : Ω → ℕ}
@@ -238,6 +239,7 @@ theorem integral_le_payoff {τ σ : Ω → ℕ}
     simpa only [min_eq_right hlt.le] using h3 (σ ω) (hlt.trans_le (hτN ω))
 
 include h hX hY hXi hYi in
+omit hX hY in
 /-- **The second player pays at most the value** with a stopping time `σ` before which the value is
 a supermartingale step, and at which, if it is before the horizon, `Y` is at most the value. -/
 theorem integral_payoff_le {τ σ : Ω → ℕ}

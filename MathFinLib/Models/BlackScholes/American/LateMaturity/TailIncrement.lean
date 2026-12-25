@@ -205,7 +205,7 @@ theorem canonicalIncrementGauge_pos_on_flat_slice {k h δ A x t U : ℝ} (hk : 0
 
 theorem canonicalIncrementGauge_fit_of_same_boundary {k h δ t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : k < h) (hδ : 0 ≤ δ) (ht : 0 < t)
-    (heq : canonicalLogBoundary k h (t+δ) = canonicalLogBoundary k h t) :
+    (heq : canonicalLogBoundary k h (t + δ) = canonicalLogBoundary k h t) :
     canonicalIncrementGauge k h δ (canonicalLogBoundary k h t) t = 0 ∧
       HasDerivAt (fun x => canonicalIncrementGauge k h δ x t) 0
         (canonicalLogBoundary k h t) := by

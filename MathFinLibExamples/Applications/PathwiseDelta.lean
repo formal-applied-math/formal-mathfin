@@ -34,14 +34,14 @@ question here.
 
 Limits: `a` is continuous in time and price and has bounded continuous derivatives in the price of
 the orders one and two (the delta along the path asks only for a bounded derivative of the order
-one); `a(t, 0) = 0` is not asked, and `a(t, S) = S ^ β` with `0 < β < 1`, which is
-not Lipschitz at zero, is excluded. The worked coefficient `a(t, S) = 2 + sin S` shows that the
-hypotheses can be met; it is not a model of a stock, since its price can be negative. For the delta
-along the path the payoff `g` is differentiable with a bounded derivative, and for the pricing
-equation it has bounded continuous derivatives of the orders one and two. The payoff of a call has a kink, so neither covers it; that its price solves the
-equation is not shown. That a pricing measure exists, that the measure under which the asset solves
-the equation is one, that the claim can be hedged and that the hedge holds `V_S` units of the asset
-is not shown either.
+one); `a(t, 0) = 0` is not asked, and `a(t, S) = S ^ β` with `0 < β < 1`, which is not Lipschitz at
+zero, is excluded. The worked coefficient `a(t, S) = 2 + sin S` shows that the hypotheses can be
+met; it is not a model of a stock, since its price can be negative. For the delta along the path the
+payoff `g` is differentiable with a bounded derivative, and for the pricing equation it has bounded
+continuous derivatives of the orders one and two. The payoff of a call has a kink, so neither covers
+it; that its price solves the equation is not shown. That a pricing measure exists, that the measure
+under which the asset solves the equation is one, that the claim can be hedged and that the hedge
+holds `V_S` units of the asset is not shown either.
 
 ## Main definitions
 
