@@ -58,6 +58,7 @@ public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
 public import MathFinLib.Probability.Discrete.MarkovAlmostSure
 public import MathFinLib.Probability.Discrete.MarkovErgodic
 -- renewal theory: convolution powers, the renewal equation, the key renewal theorem
+public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
 public import MathFinLib.Probability.Laws.ChoquetDeny
 public import MathFinLib.Probability.Laws.ConvolutionPower
