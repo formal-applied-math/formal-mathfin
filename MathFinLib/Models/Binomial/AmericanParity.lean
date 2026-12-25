@@ -53,7 +53,7 @@ namespace MathFinLib
 
 /-- **Put–call parity bounds for Bermudan options in the binomial tree.** Without arbitrage, with
 `r ≥ 0` and `K ≥ 0`, the call and the put on an underlying without dividends that can be exercised
-early at the same dates `E` satisfy `S − K ≤ C − P ≤ S − K e^{−nr}` after `n` steps. -/
+early at the same dates `E` satisfy `S − K ≤ C − P ≤ S − K e^{−nr}` with `n` steps to maturity. -/
 theorem bermudanPrice_call_sub_put_mem_Icc {u d r K : ℝ} (h : BinomialNoArb u d r)
     (hr : 0 ≤ r) (hK : 0 ≤ K) (E : Set ℕ) (n : ℕ) (S : ℝ) :
     bermudanPrice E u d r (fun x ↦ max (x - K) 0) n S
@@ -80,8 +80,8 @@ theorem bermudanPrice_call_sub_put_mem_Icc {u d r K : ℝ} (h : BinomialNoArb u 
 
 /-- **American put–call parity bounds in the binomial tree** (Hull, eq. (11.7)): on an underlying
 without dividends, with `r ≥ 0` and `K ≥ 0`, the American call and put satisfy
-`S − K ≤ C − P ≤ S − K e^{−nr}` after `n` steps. This is `bermudanPrice_call_sub_put_mem_Icc` with
-every date an exercise date. -/
+`S − K ≤ C − P ≤ S − K e^{−nr}` with `n` steps to maturity. This is
+`bermudanPrice_call_sub_put_mem_Icc` with every date an exercise date. -/
 theorem americanPrice_call_sub_put_mem_Icc {u d r K : ℝ} (h : BinomialNoArb u d r)
     (hr : 0 ≤ r) (hK : 0 ≤ K) (n : ℕ) (S : ℝ) :
     americanPrice u d r (fun x ↦ max (x - K) 0) n S

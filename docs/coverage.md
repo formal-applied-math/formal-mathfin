@@ -520,6 +520,9 @@ the same holds with `S₀ e^{−qT}` in place of `S₀` (`value_europeanCall_ge_
 (`discount_eq_of_two_strikes`). The lower bounds with discrete dividends in
 [`DividendProcess.lean`](../MathFinLib/Models/BlackScholes/DividendProcess.lean) now follow from the
 model-free ones, with unchanged statements.
+[`Price.lean`](../MathFinLib/Models/BlackScholes/Price.lean) now imports `ParityBounds.lean`, and
+`bsCallPrice_ge_forward_lower_bound` follows from `value_europeanCall_ge_of_integral`; its statement
+is unchanged.
 
 [`AmericanParity.lean`](../MathFinLib/Models/Binomial/AmericanParity.lean) proves
 `S − K ≤ C − P ≤ S − K e^{−nr}` in the binomial tree without dividends, for `r ≥ 0` and `K ≥ 0`:
