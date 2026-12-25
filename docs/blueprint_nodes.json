@@ -11196,4 +11196,32 @@
   "latexEnv": "theorem",
   "label": "thm:marchenko-pastur-mean",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"},
+ {"uses":
+  ["thm:alexandrov",
+   "thm:coherent-risk-representation",
+   "def:coherent-risk-measure",
+   "def:convex-risk-measure"],
+  "title": "Risk contributions are unique at almost every portfolio",
+  "text":
+  "Let $\\rho$ be a coherent risk measure on a finite state space and $X$ the matrix\n  of the losses of one unit of each line in each state. A worst-case scenario of a loss $L$ is a\n  representing probability vector $q$ with $\\sum_i q_iL_i = \\rho(L)$, and $\\rho$ has the gradient $q$\n  at $L$ if and only if $q$ is the only one (`IsCoherentRiskMeasure.hasGradientAt_iff`). At almost\n  every vector $w$ of sizes all worst-case scenarios of $wX$ give the lines the same expected\n  losses $Xq$. They are the gradient of $w \\mapsto \\rho(wX)$, the Euler allocation, and are\n  differentiable at $w$ for every choice of the scenarios. Nothing is said about a given $w$.",
+  "name": "MathFinLib.IsCoherentRiskMeasure.ae_exists_contribution_eq",
+  "module": "MathFinLib.Risk.ScenarioGradient",
+  "line": 177,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:coherent-risk-contributions",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ScenarioGradient.lean"},
+ {"uses": [],
+  "title": "Alexandrov's theorem",
+  "text":
+  "A convex function $f$ on an open convex set of a finite-dimensional real inner\n  product space has at almost every point $x$ of the set, for Lebesgue measure, the expansion\n  $f(x+h) = f(x) + \\langle p, h\\rangle + \\tfrac12\\langle Ah, h\\rangle + o(\\|h\\|^2)$ with a positive\n  semidefinite symmetric operator $A$. At these points every choice of subgradients is\n  differentiable with the derivative $A$. The proof applies Rademacher's theorem to the proximal\n  map. The second-order step of the theory of viscosity solutions rests on it.",
+  "name": "ConvexOn.ae_exists_hasFDerivAt_subgradient",
+  "module": "MathFinLib.Probability.Analysis.AlexandrovTheorem",
+  "line": 781,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:alexandrov",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AlexandrovTheorem.lean"}]
