@@ -2226,7 +2226,7 @@ family = "mechanisms"
 [[node]]
 label = "thm:liquidation-limit-orders"
 title = "Selling a block with limit orders: the value in closed form"
-statement = "Let λ, κ, T > 0. A seller holds n units. While units remain, a quote at distance s ≥ 0 above a constant reference price sells one unit at the rate λe^{−κs}, s a predictable process. She maximises the expected sum of the distances s earned on [0,T]; unsold units are worth nothing extra. The value is V(n,T) = κ⁻¹ log Σ_{j=0}^{n} (λT/e)^j / j!, and it is attained by quoting, with k units and time τ left, s = 1/κ + V(k,τ) − V(k−1,τ)."
+statement = "Let λ, κ, T > 0. A seller holds n units. While units remain, a quote at distance s ≥ 0 above a constant reference price sells one unit at the rate λe^{−κs}, s a predictable process. The seller maximises the expected sum of the distances s earned on [0,T]; unsold units are worth nothing extra. The value is V(n,T) = κ⁻¹ log Σ_{j=0}^{n} (λT/e)^j / j!, and it is attained by quoting, with k units and time τ left, s = 1/κ + V(k,τ) − V(k−1,τ)."
 uses = ["thm:verification-controlled-jumps"]
 area = "choice/trading"
 family = "mechanisms"
