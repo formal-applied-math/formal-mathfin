@@ -11347,4 +11347,19 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
 
+/-- info: 'MathFinLib.firstToDefault_survivalFromIntensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.firstToDefault_survivalFromIntensity
+
+/-- info: 'MathFinLib.IsDynkinValue.exists_saddle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsDynkinValue.exists_saddle
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution
+
 end MathFinLib.AxiomAudit

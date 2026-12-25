@@ -182,7 +182,7 @@ theorem sub_hamiltonian_value (hσ : σ ≠ 0) (hδ : 0 < δ) (b : ℝ) (t : ℝ
     (hy : y ∈ (dividendProblem m σ K).domain) (a : Icc (0 : ℝ) K) :
     δ * value δ b (decayRate m σ b δ) y
       - (dividendProblem m σ K).hamiltonian (fun i p ↦ pd (value δ b (decayRate m σ b δ)) i p.2)
-        (fun i k p ↦ pd2 (value δ b (decayRate m σ b δ)) k i p.2) t y a
+        (fun i k p ↦ pd2 (value δ b (decayRate m σ b δ)) i k p.2) t y a
       = (b - a) * (1 - b * decayRate m σ b δ / δ * Real.exp (-(decayRate m σ b δ * y ()))) := by
   obtain ⟨-, h1, h2⟩ := value_derivatives δ b (decayRate m σ b δ) (dividendProblem m σ K).domain
     (dividendProblem m σ K).isOpen_domain
@@ -265,7 +265,7 @@ private theorem hamiltonian_const (hB : IsFilteredPreBrownian B ℱ μ)
     ∀ᵐ p ∂(timeMeasure.prod μ).restrict
         ((dividendProblem m σ K).activeSet 0 (rateSurplus m σ a x B)),
       (dividendProblem m σ K).hamiltonian (fun i p ↦ pd (value δ a (decayRate m σ a δ)) i p.2)
-        (fun i k p ↦ pd2 (value δ a (decayRate m σ a δ)) k i p.2) p.1
+        (fun i k p ↦ pd2 (value δ a (decayRate m σ a δ)) i k p.2) p.1
         (fun k ↦ rateSurplus m σ a x B k p.1 p.2) a
       = δ * value δ a (decayRate m σ a δ) fun k ↦ rateSurplus m σ a x B k p.1 p.2 := by
   filter_upwards [ae_restrict_mem

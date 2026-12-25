@@ -218,8 +218,8 @@ theorem ConvexOrder.of_callTransform_le {μ ν : Measure ℝ} [IsFiniteMeasure �
   rw [← sub_nonneg, (integral_convex_sub_integral_convex hμ hν hmass hmean hφ hφμ hφν).2]
   exact integral_nonneg fun K ↦ sub_nonneg.2 (h K)
 
-/-- **Convex order is the order of the call prices at a common mean**, for two finite laws with first
-moments and the same mass. -/
+/-- **Convex order is the order of the call prices at a common mean**, for two finite laws with
+first moments and the same mass. -/
 theorem convexOrder_iff_callTransform_le {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)
     (hmass : μ.real univ = ν.real univ) :
@@ -229,10 +229,10 @@ theorem convexOrder_iff_callTransform_le {μ ν : Measure ℝ} [IsFiniteMeasure 
       (hμ.sub (integrable_const K)).pos_part (hν.sub (integrable_const K)).pos_part⟩,
     fun h ↦ .of_callTransform_le hμ hν hmass h.1 h.2⟩
 
-/-- **Two laws are the marginals of a martingale step exactly when the call prices are ordered.** For
-probability laws `μ` and `ν` on `ℝ` with first moments there is a Markov kernel with barycentre `x`
-at `μ`-almost every `x` that carries `μ` to `ν` if and only if the means agree and the call price of
-`μ` is at most that of `ν` at every strike. -/
+/-- **Two laws are the marginals of a martingale step exactly when the call prices are ordered.**
+For probability laws `μ` and `ν` on `ℝ` with first moments there is a Markov kernel with barycentre
+`x` at `μ`-almost every `x` that carries `μ` to `ν` if and only if the means agree and the call
+price of `μ` is at most that of `ν` at every strike. -/
 theorem exists_martingaleKernel_iff_callTransform_le {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν) :
     (∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧

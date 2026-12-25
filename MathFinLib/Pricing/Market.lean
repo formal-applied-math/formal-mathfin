@@ -210,6 +210,12 @@ noncomputable def price {C : Type*} [HasCashflows ι C]
 theorem price_contract (M : Market ι Ω) (Q : Measure Ω) (c : Contract ι) :
     M.price Q c = c.value Q M.deflator M.asset := rfl
 
+/-- The price of the zero-coupon bond is the mean of the deflator at its maturity. -/
+theorem price_zeroCouponBond (M : Market ι Ω) (Q : Measure Ω) (T : ℝ≥0) :
+    M.price Q (zeroCouponBond T) = ∫ ω, M.deflator T ω ∂Q := by
+  rw [price_contract, Contract.value_pay]
+  simp [Payoff.eval]
+
 /-- The price of a measurable terminal claim is its discounted terminal-payoff integral.
 As for any price, the financial interpretation requires a pricing measure and integrability. -/
 theorem price_terminalClaim (M : Market ι Ω) (Q : Measure Ω) (c : TerminalClaim ι) :
@@ -575,9 +581,7 @@ theorem IsPricingMeasure.le_price_european {M : Market Unit Ω} {T : ℝ≥0} {Q
       max (K * M.price Q (zeroCouponBond T) - x₀) 0 ≤ M.price Q (europeanPut K T) := by
   have hX := hQ.integrable_deflator_mul_asset hN₀ ()
   have hm := hQ.integral_deflator_mul_asset_of_ae_eq hN₀ () h0 le_rfl
-  have hZ : M.price Q (zeroCouponBond T) = ∫ ω, M.deflator T ω ∂Q := by
-    rw [price_contract, Contract.value_pay]
-    simp [Payoff.eval]
+  have hZ := M.price_zeroCouponBond Q T
   have hpos (ω : Ω) := (M.deflator_pos T ω).le
   have hC : M.price Q (europeanCall K T)
       = ∫ ω, max (M.deflator T ω * M.asset () T ω - M.deflator T ω * K) 0 ∂Q := by
@@ -630,9 +634,7 @@ theorem IsPricingMeasure.price_european_le {M : Market Unit Ω} {T : ℝ≥0} {Q
       M.price Q (europeanPut K T) ≤ K * M.price Q (zeroCouponBond T) := by
   have hX := hQ.integrable_deflator_mul_asset hN₀ ()
   have hm := hQ.integral_deflator_mul_asset_of_ae_eq hN₀ () h0 le_rfl
-  have hZ : M.price Q (zeroCouponBond T) = ∫ ω, M.deflator T ω ∂Q := by
-    rw [price_contract, Contract.value_pay]
-    simp [Payoff.eval]
+  have hZ := M.price_zeroCouponBond Q T
   have hpos (ω : Ω) := (M.deflator_pos T ω).le
   constructor
   · rw [price_contract, europeanCall, Contract.value_pay, ← hm]

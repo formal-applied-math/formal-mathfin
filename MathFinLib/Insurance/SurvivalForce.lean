@@ -17,8 +17,8 @@ of mortality, `survivalFromIntensity μ t = exp(−∫₀ᵗ μ)`. The probabili
 function `S_X(t) = P(X > t)`. This file is the seam between them: the force of mortality of the
 lifetime `X` is `μ(u) = −d/du log S_X(u)` (`forceOfMortality`), and the survival function of `X`
 is rebuilt from it, `S_X = survivalFromIntensity μ`, on the interval where it is positive and
-differentiable (`survivalFunction_eq_survivalFromIntensity_forceOfMortality`). Hence the survival probability of a
-life aged `x` is the exponential of the integrated force,
+differentiable (`survivalFunction_eq_survivalFromIntensity_forceOfMortality`). Hence the survival
+probability of a life aged `x` is the exponential of the integrated force,
 `tpₓ = exp(−∫ₓ^{x+t} μ)` (`survive_eq_exp_neg_integral_force`).
 
 The hypotheses are the classical regularity ones, and they say what a force of mortality needs:
@@ -40,8 +40,8 @@ here from the mathematics.
 
 ## Main results
 
-* `survivalFunction_eq_survivalFromIntensity_forceOfMortality`: `S_X(t) = survivalFromIntensity μ t`, the survival
-  function rebuilt from its force.
+* `survivalFunction_eq_survivalFromIntensity_forceOfMortality`:
+  `S_X(t) = survivalFromIntensity μ t`, the survival function rebuilt from its force.
 * `survive_eq_exp_neg_integral_force`: `tpₓ = exp(−∫ₓ^{x+t} μ)`.
 * `forceOfMortality_eq_of_survivalFunction_eq`: a lifetime whose survival function is
   `survivalFromIntensity μ` has the force `μ`.
@@ -113,7 +113,8 @@ theorem survive_eq_exp_neg_integral_force [IsProbabilityMeasure P] (hX : Measura
     hint.mono_set (by
       rw [Set.uIcc_of_le hx, Set.uIcc_of_le (hx.trans hxt)]
       exact Set.Icc_subset_Icc le_rfl hxt)
-  have h1 := survivalFunction_eq_survivalFromIntensity_forceOfMortality hpos (hx.trans hxt) hSxt hcont hdiff hint
+  have h1 := survivalFunction_eq_survivalFromIntensity_forceOfMortality hpos (hx.trans hxt) hSxt
+    hcont hdiff hint
   have h2 := survivalFunction_eq_survivalFromIntensity_forceOfMortality hpos hx hSx
     (hcont.mono (Set.Icc_subset_Icc le_rfl hxt))
     (fun s hs ↦ hdiff s ⟨hs.1, hs.2.trans_le hxt⟩) hint_x

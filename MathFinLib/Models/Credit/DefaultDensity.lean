@@ -53,8 +53,8 @@ mixing) density is not treated.
 
 ## Main results
 
-* `hasDerivAt_survivalFromIntensity`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h` continuous at
-  `t`.
+* `hasDerivAt_survivalFromIntensity`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h`
+  continuous at `t`.
 * `integral_defaultDensity`, `integral_defaultDensity_zero`: `∫ₐᵇ f = Q(a) − Q(b)` and
   `∫₀ᵀ f = 1 − Q(T)` for a continuous hazard.
 * `map_eq_withDensity`: for a continuous nonnegative hazard `h` and an a.e.-measurable `τ` with CDF

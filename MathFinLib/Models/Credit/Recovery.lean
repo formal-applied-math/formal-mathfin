@@ -38,8 +38,8 @@ recovery's per-path scale `R·D(T)/D(τ⁺)` is the instance that closes it.
 
 ## Main results
 
-* `survivalFromIntensity_lossHazard_split`, `survivalFromIntensity_const_lossHazard` — the market-value
-  discount factor at `r + λ·L`.
+* `survivalFromIntensity_lossHazard_split`, `survivalFromIntensity_const_lossHazard` — the
+  market-value discount factor at `r + λ·L`.
 * `value_treasuryRecoveryBond` — the treasury-recovery bond's contract value.
 * `value_treasuryRecoveryAtDefault` — the at-default timing has the same value.
 * `value_treasuryRecoveryBond_coxDefaultTime` — the value under the Cox default time, off the

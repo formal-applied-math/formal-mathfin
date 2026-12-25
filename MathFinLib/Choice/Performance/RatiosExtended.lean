@@ -247,9 +247,9 @@ theorem variance_sub_eq_beta_sub_one_sq_add {Ω : Type*} {mΩ : MeasurableSpace 
   ring
 
 /-- **Leverage does not change the Sharpe, Sortino or information ratio.** For square-integrable
-returns `R`, `R_b` and a leverage `c > 0`, borrowing or lending at the reference return `h` turns a return
-`X` into `h + c (X − h)`. This leaves unchanged the Sharpe ratio (`h` the risk-free rate), the
-Sortino ratio with downside deviation `√E[((τ − R)⁺)²]` (`h` the target `τ`) and the information
+returns `R`, `R_b` and a leverage `c > 0`, borrowing or lending at the reference return `h` turns a
+return `X` into `h + c (X − h)`. This leaves unchanged the Sharpe ratio (`h` the risk-free rate),
+the Sortino ratio with downside deviation `√E[((τ − R)⁺)²]` (`h` the target `τ`) and the information
 ratio (`h` the benchmark return `R_b`). Shifting the return and the target together also leaves
 the Sortino ratio unchanged, and the information ratio is the Sharpe ratio of the active return
 `R − R_b` at rate zero. -/

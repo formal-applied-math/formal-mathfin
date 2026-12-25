@@ -443,6 +443,7 @@ public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- and on an infinite horizon, for a value in time and state and for a discounted reward
 public import MathFinLib.Probability.Brownian.SDE.HJBVerificationInfinite
 public import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
+public import MathFinLib.Probability.Brownian.SDE.HJBViscosity
 -- backward stochastic differential equations
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
@@ -1189,6 +1190,7 @@ public import MathFinLib.Models.BlackScholes.StockNumeraire
 public import MathFinLib.Models.BlackScholes.GaussianExerciseTilt
 -- Phase 24: powered call closed form via reduction to BS-call (effective spot/vol)
 public import MathFinLib.Models.BlackScholes.PowerCall
+public import MathFinLib.Models.BlackScholes.PerpetualPowerStream
 -- BS-family Garman normal form (`V = A·Φ(d_1) − K·DF·Φ(d_2)`): the single
 -- numéraire-parameterised template consumed by ExchangeOption, Black-76, KMVMerton
 public import MathFinLib.Models.BlackScholes.GarmanNormalForm

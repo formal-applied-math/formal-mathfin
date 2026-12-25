@@ -495,6 +495,12 @@ a probability measure, the infinite product is the zero measure. -/
 noncomputable def creditPathLaw (u d r lam : ℝ) : Measure (ℕ → CreditMove) :=
   Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam
 
+private lemma isProbabilityMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam))
+    (hlam : 0 ≤ lam) : IsProbabilityMeasure (creditPathLaw u d r lam) := by
+  have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
+  unfold creditPathLaw
+  infer_instance
+
 /-- **The hazard-adjusted law is a pricing measure of the market with default**, when
 `0 < d < e^{r+λ} < u` and `λ > 0`, for any physical law of i.i.d. draws in which all three
 moves are possible. The deflated stock is a martingale because `p_u u + p_d d = e^r`. -/
@@ -503,7 +509,7 @@ theorem isPricingMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam)) (hlam
     (creditMarket (Measure.infinitePi fun _ ↦ ν) S₀ u d r).IsPricingMeasure T
       (creditPathLaw u d r lam) := by
   have := CreditMove.isProbabilityMeasure_stepLaw hna hlam.le
-  have : IsProbabilityMeasure (creditPathLaw u d r lam) := by unfold creditPathLaw; infer_instance
+  have := isProbabilityMeasure_creditPathLaw hna hlam.le
   have hdefl : (fun t ↦ (creditMarket (Measure.infinitePi fun _ ↦ ν) S₀ u d r).deflated () t)
       = fun (t : ℝ≥0) ω ↦ Real.exp (-(r * ⌊t⌋₊)) * creditSpot S₀ u d ⌊t⌋₊ ω := by
     funext t ω
@@ -885,7 +891,7 @@ private lemma isDynkinValue_nodePrice (hna : BinomialNoArb u d (r + lam)) (hlam 
       (gameProcess r b.recovery (nodeCall S₀ u d b))
       (gameProcess r b.recovery (nodePrice S₀ u d r lam b N)) N := by
   have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
-  have : IsProbabilityMeasure (creditPathLaw u d r lam) := by unfold creditPathLaw; infer_instance
+  have := isProbabilityMeasure_creditPathLaw hna hlam
   have hV := pathAdaptedAt_gameProcess r b.recovery
     (pathAdaptedAt_nodePrice (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam) b N)
   refine ⟨fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hV n)).measurable,
@@ -1022,7 +1028,7 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
         convertibleGameValue S₀ u d r lam b N τ (callTime S₀ u d r lam b N)
           ≤ convertibleBondPrice u d r lam b N S₀ := by
   have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
-  have : IsProbabilityMeasure (creditPathLaw u d r lam) := by unfold creditPathLaw; infer_instance
+  have := isProbabilityMeasure_creditPathLaw hna hlam
   have hgame := isDynkinValue_nodePrice b hna hlam S₀ N
   have hXa (f : ℕ → (ℕ → CreditMove) → ℝ) (hf : ∀ n, PathAdaptedAt n (f n)) (n : ℕ) :=
     pathAdaptedAt_gameProcess r b.recovery hf n

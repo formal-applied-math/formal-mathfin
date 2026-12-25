@@ -29,9 +29,9 @@ positive-scaling invariance of the Calmar ratio.
 
 * `omega_upside_sub_downside`: expected upside minus expected downside is the mean excess return.
 * `omegaRatio_nonneg`: the finite-state Omega ratio is nonnegative.
-* `omegaRatio_eq_value_call_div_value_put`: valued under the weights as a measure on the
-  states, with no discounting, the Omega ratio is the value of the call struck at the threshold over the value of
-  the put, and the two values differ by the mean excess return (put–call parity).
+* `omegaRatio_eq_value_call_div_value_put`: valued under the weights as a measure on the states,
+  with no discounting, the Omega ratio is the value of the call struck at the threshold over the
+  value of the put, and the two values differ by the mean excess return (put–call parity).
 * `omegaRatio_threshold_identity`: when the expected downside is nonzero,
   `omegaRatio − 1 = (𝔼[R] − threshold) / omegaDownside`.
 * `sub_le_maximumDrawdown`: every chronological peak-to-trough decline `E s − E t`, `s ≤ t`, is at
@@ -123,8 +123,8 @@ theorem omegaRatio_threshold_identity (hw : w ∈ stdSimplex ℝ ι) (R : ι →
     _ = (finiteExpectedReturn w R - threshold) / omegaDownside w R threshold := by
           rw [omega_upside_sub_downside hw]
 
-/-- **Omega is a call over a put.** Take the states `ι` with the weights `w` as a measure on them, no
-discounting, and the return `R` as the observed underlying. The Omega ratio at the threshold
+/-- **Omega is a call over a put.** Take the states `ι` with the weights `w` as a measure on them,
+no discounting, and the return `R` as the observed underlying. The Omega ratio at the threshold
 `L` is the value of the call struck at `L` over the value of the put struck at `L`, and the call
 less the put is worth `𝔼[R] − L`, which is put–call parity. -/
 theorem omegaRatio_eq_value_call_div_value_put [MeasurableSpace ι] [MeasurableSingletonClass ι]

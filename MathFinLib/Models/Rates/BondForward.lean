@@ -115,9 +115,8 @@ theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω
         (scenarioAt M.asset ω'))).congr ?_
     filter_upwards [hV] with ω h
     rw [h, M.deflator_mul_priceAt]
-  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T := by
-    rw [M.price_contract, Contract.value_pay]
-    simp [zeroCurve, Payoff.eval]
+  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T :=
+    M.price_zeroCouponBond Q T
   have hS : M.price Q (.pay T (.obs i T))
       = M.price Q (fixedFlows s' a m : Contract κ) := by
     rw [← M.integral_deflator_mul_priceAt Q T (fixedFlows s' a m), M.price_contract,

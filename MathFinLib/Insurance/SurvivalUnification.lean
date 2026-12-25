@@ -170,8 +170,8 @@ theorem survive_eq_survivalProbability {h₀ : ℝ} (hh : 0 < h₀) (hτ : Measu
     survivalFunction_div_eq_survivalProbability hh hτ hlaw ht (ht.trans htT)]
 
 /-- **The actuarial `ₜpₓ` of a lifetime with hazard `h`**: under the hypotheses of
-`survivalFunction_eq_survivalFromIntensity` with `h` continuous, a life aged `x ≥ 0` survives a further
-`t ≥ 0` years with probability `ₜpₓ = exp(−∫ₓ^{x+t} h)`. -/
+`survivalFunction_eq_survivalFromIntensity` with `h` continuous, a life aged `x ≥ 0` survives a
+further `t ≥ 0` years with probability `ₜpₓ = exp(−∫ₓ^{x+t} h)`. -/
 theorem survive_eq_exp_neg_integral (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
     (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {x t : ℝ}
     (hx : 0 ≤ x) (ht : 0 ≤ t) :

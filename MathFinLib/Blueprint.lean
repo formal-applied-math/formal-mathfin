@@ -5539,10 +5539,24 @@ attribute [blueprint "thm:hjb-verification-infinite-horizon"
   controls $v(x)$ is the greatest reward if one of them attains equality at almost all times, has
   $v\leq g$ at its exit, a transversal positive part and a reward that is not $-\infty$. For
   $\delta>0$ and a bounded $v$ both parts are transversal along every control
-  (`isGreatest_of_bounded`). If a control attains equality at almost all times and $v=g$ at its
+  (`isGreatest_of_bounded`). They also are if a majorant of $|v|$ stays, up to each time, below an
+  integrable variable along the control and its mean there grows at a rate below $\delta$
+  (`isTransversal_discount_of_moment`). If a control attains equality at almost all times
+  and $v=g$ at its
   exit, both parts are transversal and its reward is not $-\infty$, then the reward is $v(x)$,
   optimal or not (`expectedReward_discount_eq`). -/)]
   MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest
+
+attribute [blueprint "thm:hjb-stationary-viscosity"
+  (title := "The value of a discounted problem is the only bounded viscosity solution")
+  (uses := ["thm:hjb-verification-infinite-horizon", "thm:hjb-viscosity-comparison"])
+  (statement := /-- Let $v$ be a bounded $C^2$ solution on $\mathbb R^n$ of
+  $\delta v=\sup_a(b_a\cdot\nabla v+\tfrac12\mathrm{tr}(\sigma_a\sigma_a^\top\nabla^2v)+f_a)$ with
+  $\delta>0$, for coefficients that satisfy the hypotheses of \ref{thm:hjb-viscosity-comparison}.
+  Then every bounded viscosity solution of the equation is $v$. If an admissible control from $x$
+  attains the maximum along its path and its reward is not $-\infty$, then $v(x)$ is the greatest
+  expected discounted reward. That a $C^2$ solution exists is a hypothesis. -/)]
+  MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution
 
 attribute [blueprint "thm:merton-portfolio-fraction"
   (title := "The Merton fraction")

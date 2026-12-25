@@ -22,8 +22,8 @@ first-to-default spread is the sum of the single-name spreads. Dependent default
 
 ## Main results
 
-* `firstToDefault_survivalFromIntensity`: for independent names with hazard curves `hᵢ` integrable on
-  `[0, t]`, `P(min_i τ_i > t)` is the survival probability of the hazard curve `∑ᵢ hᵢ`.
+* `firstToDefault_survivalFromIntensity`: for independent names with hazard curves `hᵢ` integrable
+  on `[0, t]`, `P(min_i τ_i > t)` is the survival probability of the hazard curve `∑ᵢ hᵢ`.
 * `firstToDefault_survival`: for exponential default times `τ_i ∼ Exp(rates i)` with positive rates
   and `t ≥ 0`, it is the constant-hazard survival probability at the intensity `∑ i, rates i`.
 * `firstToDefault_spread_eq_sum_hazards`: under the same hypotheses and `t > 0`, the spread

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -17,10 +17,12 @@ value is `exp (-δ t) v(x)`, and the Hamilton–Jacobi–Bellman equation is the
 
 The theorems of `HJBVerificationInfinite` become statements about `v`. The transversality condition
 is on the parts of `exp (-δ t) v(X_t)`. It holds along every admissible path if `v` is bounded and
-`δ > 0`, and its half for the upper bound is empty if `v ≥ 0`; for other `v` it is a hypothesis that
-the library does not discharge. In general it cannot be dropped: if the state is `exp (-t)`, nothing
-is ever earned and `δ = 1`, then `v (y) = -1 / y` solves the equation on `y > 0`, and `v 1 = -1` is
-less than the reward `0`. The discount rate `δ` may have any sign.
+`δ > 0`, and its half for the upper bound is empty if `v ≥ 0`. For an unbounded `v` it follows from
+moment bounds on the state: a majorant `φ` of `|v|` whose mean along the path grows at a rate below
+`δ`, and which is bounded up to each time by an integrable variable. In general it cannot be
+dropped: if the state is `exp (-t)`, nothing is ever earned and `δ = 1`, then `v (y) = -1 / y`
+solves the equation on `y > 0`, and `v 1 = -1` is less than the reward `0`. The discount rate `δ`
+may have any sign.
 
 ## Main definitions
 
@@ -37,6 +39,8 @@ less than the reward `0`. The discount rate `δ` may have any sign.
   `ControlProblem.IsStationarySupersolution.le_expectedReward`: the two bounds.
 * `ControlProblem.IsStationarySupersolution.hamiltonian_ae_eq`: an optimal control attains the
   maximum in the equation.
+* `ControlProblem.IsPerpetualControl.isTransversal_discount_of_moment`: the transversality
+  condition for an unbounded value, from moment bounds.
 * `ControlProblem.IsStationarySupersolution.expectedReward_le_of_nonneg`: a value `v ≥ 0` bounds
   every control.
 * `ControlProblem.IsStationarySupersolution.isGreatest_of_bounded`: the verification theorem for a
@@ -275,35 +279,88 @@ theorem IsStationarySupersolution.isGreatest (hv : P.IsStationarySupersolution �
   exact hv.expectedReward_le (h𝒜 w Y hw).1 hBc hx (h𝒜 w Y hw).2
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- With a positive discount rate a function `v` that is continuous and bounded on `states`
-satisfies both transversality conditions along every admissible path. -/
-theorem IsPerpetualControl.isTransversal_discount [Finite ι]
-    (h : P.IsPerpetualControl hB t₀ x u X) (hx : x ∈ P.domain) (hδ : 0 < δ)
-    (hvc : ContinuousOn v P.states) {C : ℝ} (hC : ∀ y ∈ P.states, |v y| ≤ C) :
+/-- **Transversality from moment bounds.** Let `v` be continuous on `states` with `|v| ≤ φ` there.
+Suppose that for each `T` the values `φ (X_t)`, `t ≤ T`, are below one integrable variable, and that
+`E[φ (X_T)] ≤ K exp (κ T)` with `κ < δ`. Then both parts of `exp (-δ t) v (X_t)` satisfy the
+transversality condition. For polynomial growth take `φ y = C (1 + ‖y‖ ^ p)`. -/
+theorem IsPerpetualControl.isTransversal_discount_of_moment [Finite ι]
+    (h : P.IsPerpetualControl hB t₀ x u X) (hx : x ∈ P.domain) (hvc : ContinuousOn v P.states)
+    {φ : (ι → ℝ) → ℝ} (hφ : ∀ y ∈ P.states, |v y| ≤ φ y)
+    (hsup : ∀ T : ℝ≥0, ∃ M : Ω → ℝ, Integrable M μ ∧ ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      (fun k ↦ X k t ω) ∈ P.states → φ (fun k ↦ X k t ω) ≤ M ω)
+    {K κ : ℝ} (hmom : ∀ T : ℝ≥0, ∫⁻ ω, ENNReal.ofReal (φ fun k ↦ X k T ω) ∂μ
+      ≤ ENNReal.ofReal (K * Real.exp (κ * T))) (hκ : κ < δ) :
     P.IsTransversal ℱ μ (fun p ↦ max (-(Real.exp (-(δ * p.1)) * v p.2)) 0) t₀ X ∧
       P.IsTransversal ℱ μ (fun p ↦ max (Real.exp (-(δ * p.1)) * v p.2) 0) t₀ X := by
-  have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC x (P.domain_subset hx))
   have hc : ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ Real.exp (-(δ * p.1)) * v p.2)
       (Ici 0 ×ˢ P.states) := (by fun_prop : Continuous fun p : ℝ × (ι → ℝ) ↦
     Real.exp (-(δ * p.1))).continuousOn.mul (hvc.comp continuousOn_snd fun _ h ↦ h.2)
   have hb (t : ℝ≥0) (y : ι → ℝ) (hy : y ∈ P.states) :
-      |Real.exp (-(δ * t)) * v y| ≤ Real.exp (-(δ * t)) * C := by
+      |Real.exp (-(δ * t)) * v y| ≤ Real.exp (-(δ * t)) * φ y := by
     rw [abs_mul, Real.abs_exp]
-    exact mul_le_mul_of_nonneg_left (hC y hy) (Real.exp_pos _).le
-  have hbC (t : ℝ≥0) : Real.exp (-(δ * t)) * C ≤ C :=
-    mul_le_of_le_one_left hC0 (Real.exp_le_one_iff.2 (neg_nonpos.2 (by positivity)))
-  have hlim : Tendsto (fun t : ℝ≥0 ↦ Real.exp (-(δ * t)) * C) atTop (𝓝 0) := by
-    have h1 : Tendsto (fun t : ℝ≥0 ↦ δ * (t : ℝ)) atTop atTop :=
-      (NNReal.tendsto_coe_atTop.2 tendsto_id).const_mul_atTop hδ
-    simpa using (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).mul_const C
-  refine ⟨h.isTransversal hx (hc.neg.sup continuousOn_const) (fun t y hy ↦ ?_) hbC hlim,
-    h.isTransversal hx (hc.sup continuousOn_const) (fun t y hy ↦ ?_) hbC hlim⟩
+    exact mul_le_mul_of_nonneg_left (hφ y hy) (Real.exp_pos _).le
+  have hlim : Tendsto (fun T : ℝ≥0 ↦ Real.exp (-(δ * T)) * (K * Real.exp (κ * T))) atTop
+      (𝓝 0) := by
+    have h1 : Tendsto (fun T : ℝ≥0 ↦ (δ - κ) * (T : ℝ)) atTop atTop :=
+      (NNReal.tendsto_coe_atTop.2 tendsto_id).const_mul_atTop (sub_pos.2 hκ)
+    have h2 := (Real.tendsto_exp_neg_atTop_nhds_zero.comp h1).const_mul K
+    rw [mul_zero] at h2
+    refine h2.congr fun T ↦ ?_
+    rw [Function.comp_apply, mul_left_comm, ← Real.exp_add]
+    congr 2
+    ring
+  have key (Y : ℝ × (ι → ℝ) → ℝ) (hY : ContinuousOn Y (Ici 0 ×ˢ P.states))
+      (hYb : ∀ t : ℝ≥0, ∀ y ∈ P.states, |Y (t, y)| ≤ Real.exp (-(δ * t)) * φ y) :
+      P.IsTransversal ℱ μ Y t₀ X := by
+    refine h.isTransversal_of_dominated hx hY (fun T ↦ ?_) ?_
+    · obtain ⟨M, hM, hMb⟩ := hsup T
+      refine ⟨fun ω ↦ Real.exp (|δ| * T) * M ω, hM.const_mul _,
+        hMb.mono fun ω hω t ht hy ↦ ?_⟩
+      refine (hYb t _ hy).trans (mul_le_mul ?_ (hω t ht hy) ((abs_nonneg _).trans (hφ _ hy))
+        (Real.exp_pos _).le)
+      rw [Real.exp_le_exp]
+      calc -(δ * t) ≤ |δ| * t := by
+            rw [← neg_mul]
+            exact mul_le_mul_of_nonneg_right (neg_le_abs δ) t.coe_nonneg
+        _ ≤ |δ| * T := mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) (abs_nonneg δ)
+    · refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+        (by simpa using (ENNReal.continuous_ofReal.tendsto 0).comp hlim) (fun _ ↦ zero_le)
+        fun T ↦ ?_
+      have h1 : ∫⁻ ω in {ω | (T : WithTop ℝ≥0) < P.lifetime X ω},
+            ENNReal.ofReal (Y ((T : ℝ), fun k ↦ X k T ω)) ∂μ
+          ≤ ∫⁻ ω, ENNReal.ofReal (Real.exp (-(δ * T)))
+            * ENNReal.ofReal (φ fun k ↦ X k T ω) ∂μ := by
+        refine (setLIntegral_mono' (measurableSet_lt_lifetime h T) fun ω hω ↦ ?_).trans
+          (setLIntegral_le_lintegral _ _)
+        have hmem : (fun k ↦ X k T ω) ∈ P.domain :=
+          not_not.1 (notMem_of_lt_hittingAfter hω zero_le)
+        rw [← ENNReal.ofReal_mul (Real.exp_pos _).le]
+        exact ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hYb T _ (P.domain_subset hmem)))
+      rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at h1
+      refine h1.trans ?_
+      rw [Function.comp_apply, ENNReal.ofReal_mul (Real.exp_pos _).le]
+      gcongr
+      exact hmom T
+  refine ⟨key _ (hc.neg.sup continuousOn_const) fun t y hy ↦ ?_,
+    key _ (hc.sup continuousOn_const) fun t y hy ↦ ?_⟩
   · refine le_trans ?_ (hb t y hy)
     rw [abs_of_nonneg (le_max_right _ _)]
     exact max_le (neg_le_abs _) (abs_nonneg _)
   · refine le_trans ?_ (hb t y hy)
     rw [abs_of_nonneg (le_max_right _ _)]
     exact max_le (le_abs_self _) (abs_nonneg _)
+
+omit [Fintype ι] [DecidableEq ι] in
+/-- With a positive discount rate a function `v` that is continuous and bounded on `states`
+satisfies both transversality conditions along every admissible path. -/
+theorem IsPerpetualControl.isTransversal_discount [Finite ι]
+    (h : P.IsPerpetualControl hB t₀ x u X) (hx : x ∈ P.domain) (hδ : 0 < δ)
+    (hvc : ContinuousOn v P.states) {C : ℝ} (hC : ∀ y ∈ P.states, |v y| ≤ C) :
+    P.IsTransversal ℱ μ (fun p ↦ max (-(Real.exp (-(δ * p.1)) * v p.2)) 0) t₀ X ∧
+      P.IsTransversal ℱ μ (fun p ↦ max (Real.exp (-(δ * p.1)) * v p.2) 0) t₀ X :=
+  h.isTransversal_discount_of_moment hx hvc (φ := fun _ ↦ C) hC
+    (fun _ ↦ ⟨fun _ ↦ C, integrable_const C, ae_of_all _ fun _ _ _ _ ↦ le_rfl⟩) (K := C) (κ := 0)
+    (fun T ↦ by simp) hδ
 
 /-- **Nonnegative values need no condition.** A supersolution `v ≥ 0` of the stationary equation
 bounds the expected discounted reward of every admissible control. -/
