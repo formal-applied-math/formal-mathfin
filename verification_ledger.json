@@ -4206,9 +4206,9 @@
     "mf-dividend-process-layer": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "df66ca323cdf66a58513827a2b8377db9c94c1bc5c5cc8cf44b2499d002ade45",
-      "verified_at_commit": "8de0c411d"
+      "elapsed_s": 3.2,
+      "input_hash": "3ffbc2dde97150b34b21439c102cd94268b840a7279d301b7893431054140ac4",
+      "verified_at_commit": "9657713cc"
     },
     "mf-dmw-conditional": {
       "benchmark_file": "no_arbitrage.json",
@@ -7436,6 +7436,13 @@
       "elapsed_s": 2.0,
       "input_hash": "7a1435e869dd66cedba1e820ac6a1ee87c2ea170a69e89dc693644fb7b1a0422",
       "verified_at_commit": "80b02bb"
+    },
+    "mf-parity-corollaries": {
+      "benchmark_file": "contracts.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.3,
+      "input_hash": "94ce17716f4bb9403e1fdfa8e871ddb28ae38e13fed0fe370a34a7266689e7bd",
+      "verified_at_commit": "9657713cc"
     },
     "mf-partial-time-barrier-down-add-up": {
       "benchmark_file": "exotic_options.json",
