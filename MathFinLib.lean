@@ -122,6 +122,9 @@ public import MathFinLib.Probability.Jumps.JumpIntensity
 public import MathFinLib.Probability.Jumps.JumpMeasure
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasureAtoms
 public import MathFinLib.Probability.Jumps.MarkedPointMeasure
+public import MathFinLib.Probability.Jumps.ItoLevyFormula
+public import MathFinLib.Probability.Jumps.ItoLevyGenerator
+public import MathFinLib.Probability.Jumps.PoissonItoLevy
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 public import MathFinLib.Probability.Gaussian.GaussianMoments
@@ -934,6 +937,7 @@ public import MathFinLib.Models.Jumps.JumpDiffusionCanonical
 public import MathFinLib.Models.Jumps.JumpDiffusionProcess
 public import MathFinLib.Models.Jumps.JumpDiffusionLevy
 public import MathFinLib.Models.Jumps.JumpDiffusionPrice
+public import MathFinLib.Models.Jumps.JumpDiffusionIto
 public import MathFinLib.Models.Jumps.JumpDiffusionMeasureChange
 public import MathFinLib.Models.Jumps.KouJumpDiffusion
 public import MathFinLib.Models.Jumps.JumpDiffusionCarrMadan
