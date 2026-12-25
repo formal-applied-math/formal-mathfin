@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1557 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1518 are proved in
+The [corpus](docs/glossary.md#corpus) records 1560 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1521 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -68,6 +68,8 @@ the Lean statements of selected results below and describes the scope of each.
   call and put values. The call price equals the terminal superreplication cost for holdings
   square-integrable under the stock's bracket measure and funds the terminal delta hedge.
   An admissible trading gain plus that price tracks the discounted call value through expiry.
+  The delta of a Lipschitz payoff is the mean of the discounted payoff times one weight that does
+  not depend on the payoff, by the Malliavin derivative on Brownian paths.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give

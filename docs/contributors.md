@@ -91,7 +91,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   equation of its boundary, the equilibrium of Kyle's model with several auctions, the
   Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
   and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
-  martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a
+  martingales with Lévy's characterization of a Brownian family, the Malliavin derivative with its
+  duality to the Itô integral, Lipschitz stochastic equations on a
   filtered space, the Yamada–Watanabe theorem, the Markov property of Lipschitz stochastic
   equations, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
   parts for an Itô process and a path of finite variation, measurable selection from analytic sets
