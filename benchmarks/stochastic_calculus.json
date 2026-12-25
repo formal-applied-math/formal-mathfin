@@ -4385,19 +4385,19 @@
       "domain": "stochastic_calculus",
       "description": "For a geometric Brownian motion X from x > 0 with drift m and volatility sigma, and delta > kappa = p m + p (p - 1) sigma^2 / 2, the discounted power exp(-delta t) X_t^p is integrable in time and outcome, and its expected integral over all times is x^p / (delta - kappa).",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.PerpetualPowerStream\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {m σ p x δ : ℝ}\n\ntheorem perpetual_power_of_geometric_brownian (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hx : 0 < x)\n    (hκ : p * m + p * (p - 1) * σ ^ 2 / 2 < δ) :\n    Integrable (fun q : ℝ≥0 × Ω ↦ Real.exp (-(δ * q.1))\n        * (x * Real.exp ((m - σ ^ 2 / 2) * q.1 + σ * (B q.1 q.2 - B 0 q.2))) ^ p)\n        ((timeMeasure.restrict (Ioi 0)).prod μ) ∧\n      ∫ ω, (∫ t in Ioi 0, Real.exp (-(δ * t))\n          * (x * Real.exp ((m - σ ^ 2 / 2) * t + σ * (B t ω - B 0 ω))) ^ p ∂timeMeasure) ∂μ\n        = x ^ p / (δ - (p * m + p * (p - 1) * σ ^ 2 / 2)) :=\n  integral_discounted_rpow_geometricBrownian hB hBc hx hκ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.PerpetualPowerStream\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {B : ℝ≥0 → Ω → ℝ} {m σ p x δ : ℝ}\n\ntheorem perpetual_power_of_geometric_brownian (hB : IsPreBrownianReal B μ)\n    (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hx : 0 < x)\n    (hκ : p * m + p * (p - 1) * σ ^ 2 / 2 < δ) :\n    Integrable (fun q : ℝ≥0 × Ω ↦ Real.exp (-(δ * q.1)) * gbmValue x m σ q.1 (B q.1 q.2) ^ p)\n        ((timeMeasure.restrict (Ioi 0)).prod μ) ∧\n      ∫ ω, (∫ t in Ioi 0, Real.exp (-(δ * t)) * gbmValue x m σ t (B t ω) ^ p ∂timeMeasure) ∂μ\n        = x ^ p / (δ - (p * m + p * (p - 1) * σ ^ 2 / 2)) :=\n  integral_discounted_rpow_geometricBrownian hB hBm hBc hx hκ\n"
       },
       "metadata": {
         "reference": "Pham, Chapter 3",
         "citations": [
           {
             "key": "Pham2009",
-            "locator": "Chapter 3; cited for the method"
+            "locator": "Chapter 3; cited for the setting"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof for a filtered pre-Brownian motion with continuous paths, every real p, m, sigma and delta with delta > kappa. Proved through the verification theorem on the infinite horizon, with transversality from moment bounds. Lives in MathFinLib/Models/BlackScholes/PerpetualPowerStream.lean."
+        "formalization_scope": "Full formal proof for a pre-Brownian motion with measurable values and continuous paths, every real p, m, sigma and delta with delta > kappa, x > 0. Uses the lognormal moment E[X_t^p] = x^p exp(kappa t), Tonelli and Fubini. Lives in MathFinLib/Models/BlackScholes/PerpetualPowerStream.lean."
       }
     }
   ]
