@@ -137,27 +137,6 @@
       }
     },
     {
-      "id": "mf-bond-single-value",
-      "name": "Single-Bond Portfolio Value",
-      "description": "A single-bond portfolio's value reduces to w·exp(-r(T - t)), matching the ZCB price.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Rates.Immunization\n\nopen MathFinLib\n\ntheorem bond_single_value_thm\n    {ι : Type*} [DecidableEq ι] (i : ι) (w T : ι → ℝ) (t r : ℝ) :\n    MathFinLib.bondPortfolioValue {i} w T t r =\n      w i * Real.exp (-(r * (T i - t))) :=\n  MathFinLib.bondPortfolio_single_bond_value i w T t r\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Single ZCB price as a degenerate portfolio (Fabozzi, Fixed Income Mathematics)",
-        "citations": [
-          {
-            "key": "FabozziFIM"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.sum_singleton. Lives in MathFinLib/Models/Rates/Immunization.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bond-immunization-first-order",
       "name": "Bond Portfolio First-Order Immunization",
       "description": "If the duration-times-value of the asset portfolio matches that of the liability, the net portfolio's first-order rate sensitivity is zero: ∂(A - L)/∂r = 0.",
@@ -400,28 +379,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.value_fixedFlows_succ_eq_iff (Models/Rates/YieldCurve.lean), from value_fixedFlows. Linear algebra on the value of fixed flows; positivity of the solved factor is not claimed."
-      }
-    },
-    {
-      "id": "mf-bootstrap-solve-first",
-      "name": "Yield Curve Bootstrap: First Bond (Base Case)",
-      "description": "For a single-period coupon bond with cash flow c + F at maturity, B_1 = P/(c + F).",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MathFinLib\n\ntheorem bootstrap_first_thm (P c_last F B_last : ℝ) (h : c_last + F ≠ 0)\n    (hP : P = (c_last + F) * B_last) :\n    B_last = P / (c_last + F) :=\n  MathFinLib.bootstrap_solve_first P c_last F B_last h hP\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Yield curve bootstrapping base case (Fabozzi Ch 9)",
-        "citations": [
-          {
-            "key": "FabozziFIM",
-            "locator": "Ch 9"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp. Lives in MathFinLib/Models/Rates/YieldCurve.lean. Axioms-clean."
       }
     },
     {

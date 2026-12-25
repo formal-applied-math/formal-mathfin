@@ -773,6 +773,9 @@ These names repeated something upstream. They are gone, and the library uses the
 | `mf-gaussian-var-translation`, `mf-gaussian-var-pos-homog` | `mf-gaussian-var-affine` |
 | `mf-gaussian-cvar-translation`, `mf-gaussian-cvar-pos-homog` | `mf-gaussian-cvar-affine` |
 | `mf-gaussian-cvar-monotone` | `qrm-es-coherent` |
+| `mf-bootstrap-solve-first` and `bootstrap_solve_first` | `mf-bootstrap-solve`, with no earlier dates; `bootstrap_solve`. |
+| `mf-bond-single-value` and `bondPortfolio_single_bond_value` | Removed: the definition `bondPortfolioValue` on one bond. |
+| `mf-storage-forward-kink-invariant` | `mf-storage-forward-convenience-yield` at zero rates; the lemma `storageForward_at_availability` stays in the library. |
 | `mf-insurance-premium-principles` | Removed: lemmas of the library, `MathFinLib.expectedValuePremium_ge_mean`, `variancePremium_ge_mean`, `stdDevPremium_ge_mean`. |
 
 ### Corpus entries that proved less than their name

@@ -6318,7 +6318,7 @@ split by area. What each bridge proves, by area:
   (`mf-ou-hermite-modes-decay`).
 - **Commodities** (`commodities.json`). The storage forward with convenience yield and the
   Sraffa own rate derived from `forward_price_from_no_arbitrage`
-  (`mf-storage-forward-convenience-yield`, `mf-storage-forward-kink-invariant`,
+  (`mf-storage-forward-convenience-yield`,
   `mf-sraffa-own-rate-from-forward`); the one-step AR(1) residual of the OU short rate
   (`mf-ar1-ou-one-step-residual`; multi-step not formalized).
 - **Credit** (`credit.json`; issues #286, #289). The bivariate normal is now on Mathlib's Gaussian

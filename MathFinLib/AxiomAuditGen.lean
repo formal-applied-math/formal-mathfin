@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2667 MathFinLib constants, 30 upstream). Citations
+corpus (2664 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -5269,17 +5269,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bondPortfolio_single_bond_dur
 
-/-- info: 'MathFinLib.bondPortfolio_single_bond_value' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.bondPortfolio_single_bond_value
-
 /-- info: 'MathFinLib.bondPortfolio_surplus_isLocalMin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bondPortfolio_surplus_isLocalMin
-
-/-- info: 'MathFinLib.bootstrap_solve_first' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.bootstrap_solve_first
 
 /-- info: 'MathFinLib.bootstrap_solve_second' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9652,10 +9644,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.stoppingValue_valuedIn_range_eq_integral_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.stoppingValue_valuedIn_range_eq_integral_snellEnvelope
-
-/-- info: 'MathFinLib.storageForward_at_availability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.storageForward_at_availability
 
 /-- info: 'MathFinLib.storageForward_from_no_arbitrage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

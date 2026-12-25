@@ -139,6 +139,44 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-25 — corpus 1584, modules 1870 — the clean-up of the calculus, and entries that prove their name
+
+The branch finishes the clean-up of the stochastic calculus and raises the standard of the corpus, the
+examples and the landmarks. Four reviewers split the eight lenses on the joined branch: prose against
+statement, first principles, coherence and register, architecture and examples. No statement is
+contradictory and none is weaker than the one it replaces. The findings below were fixed on the
+branch unless they appear under next work.
+
+- **First principles.** A solution of a semimartingale equation has drivers with an integral, by
+  definition. Before, on a filtration that is not complete, the integral could be the process `0` by
+  convention, and `X = J` would have solved every equation. The binomial entry says that exactly one
+  probability is fair and, apart from that, that every claim is replicated; as one statement it said
+  less.
+- **Architectural ingenuity.** One differentiability hypothesis, `HasC12On`, serves every Itô formula,
+  with jumps and without. The local integral is one local martingale on the half-line, and the
+  integral of a locally bounded integrand is a case of it. The dependence of the indifference price on
+  the risk aversion uses two facts on attained maxima with a penalty, and says so.
+- **Coherence.** The kernel `e^{−κ(T−s)}` and its variance were proved for the Vasicek model and again
+  for the Ornstein–Uhlenbeck density. They are one file in the probability layer. The bound of a
+  Gaussian density and the predictability of the clock had two proofs each.
+- **Concept clarity.** The notes on distortion risk measures explain why value-at-risk and expected
+  shortfall are distortions; they had said that this was not proved. The notes on the first contact
+  time explain why it is optimal.
+- **Prose against statement.** Three descriptions left out a hypothesis. Five rows of the migration
+  guide named a replacement that does not state the removed result; each names the library lemma now.
+  Three worked examples claimed a little more than they proved, and prove it now.
+- **Credit.** One removed entry was by Yang Ye and says something no other entry does; it is back.
+  Three others of theirs were folded into more general ones after they agreed on #1024.
+
+### Next work in order
+
+1. The optimality of the first contact for every set of exercise dates, so that the Bermudan and the
+   American statements are one. [#1102]
+2. Itô's formula for one state on an open set, with a short name for its differentiability
+   hypothesis. [#1102]
+3. A pricing measure equivalent up to the horizon only, for self-financing portfolios. [#1102]
+4. The second name of the American exercise boundary in `MarketPrice.lean`. [#1102]
+
 ## 2026-12-25 — corpus 1606, modules 1871 — local time, viscosity solutions, flows and the Malliavin derivative
 
 The branch joins sixteen contributed pull requests, ten by axknxla and six by Yang Ye. One reader took

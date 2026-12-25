@@ -69,29 +69,6 @@
       }
     },
     {
-      "id": "mf-storage-forward-kink-invariant",
-      "name": "Theory-of-Storage Forward Is Sbar + C at Every Availability",
-      "domain": "mathematical_finance",
-      "description": "In the canonical theory-of-storage model the spot price at availability A is S(A) = max(Sbar, f⁻¹(A)) and the convenience yield is Y(A) = max(f⁻¹(A) − Sbar, 0). With zero rates (state prices summing to 1) and the stored commodity priced at S(A) as the claim on S_T − C + Y(A), the forward with zero value has strike F = Sbar + C at every availability A: the convenience yield offsets exactly the spot's premium over the floor Sbar. The inverse demand-for-storage curve f⁻¹ is arbitrary; no monotonicity is assumed.",
-      "code": {
-        "lean": "import MathFinLib.Models.Forwards.TheoryOfStorage\n\nopen MathFinLib\n\n/-- **The storage forward does not see availability.** With `Σ q = 1`, spot `S(A)` and\nconvenience yield `Y(A)`, the zero-value forward strike is `Sbar + C` for every `A`.\nRe-exports `MathFinLib.storageForward_at_availability`. -/\ntheorem storage_forward_kink_invariant {ι : Type*} (s : Finset ι) (q S : ι → ℝ)\n    (Sbar C F : ℝ) (invDemand : ℝ → ℝ) (A : ℝ) (h_bond : ∑ i ∈ s, q i = 1)\n    (h_carry : ∑ i ∈ s, q i * (S i - C + convenienceYield Sbar invDemand A)\n      = storageSpotPrice Sbar invDemand A) :\n    (∑ i ∈ s, q i * (S i - F) = 0) ↔ F = Sbar + C :=\n  storageForward_at_availability s q S Sbar C F invDemand A h_bond h_carry\n"
-      },
-      "metadata": {
-        "reference": "N. Kaldor, Speculation and Economic Stability, Review of Economic Studies 7 (1939), 1–27; H. Working, The Theory of Price of Storage, American Economic Review 39 (1949), 1254–1262",
-        "citations": [
-          {
-            "key": "Kaldor1939"
-          },
-          {
-            "key": "Working1949"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.storageForward_at_availability (MathFinLib/Models/Forwards/TheoryOfStorage.lean): MathFinLib.storageForward_from_no_arbitrage at DF = 1 with the kink identity Y(A) = S(A) − Sbar (convenienceYield_eq_storageSpotPrice_sub). SCOPE: finite state space, zero rates, deterministic storage cost and convenience yield paid at delivery; the pricing of the stored commodity at S(A) is a hypothesis."
-      }
-    },
-    {
       "id": "mf-sraffa-own-rate-from-forward",
       "name": "Sraffa's Formula Recovers the Own Rate in a Market",
       "domain": "mathematical_finance",

@@ -55,8 +55,6 @@ recovers the factor named by `bootstrap_solve`.
 
 * `bootstrap_solve`: from the pricing equation, recovers `B_last` as a
   closed-form ratio.
-* `bootstrap_solve_first`: bootstrap base case for the first bond with empty
-  previous schedule: `B_1 = P_1 / (c_1 + F)`.
 * `bootstrap_solve_second`: bootstrap step for the second bond:
   `B_2 = (P_2 − c · B_1) / (c + F)`.
 * `bootstrap_consistency`: the bootstrapped price, plugged back into the pricing
@@ -102,14 +100,6 @@ lemma bootstrap_solve {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
   unfold couponBondPricingEq at hP
   field_simp
   linarith
-
-/-- **First-bond bootstrap** (empty previous schedule): a single-period coupon
-bond with cash flow `c_last + F` at maturity gives `B_last = P / (c_last + F)`. -/
-lemma bootstrap_solve_first (P c_last F B_last : ℝ) (h : c_last + F ≠ 0)
-    (hP : P = (c_last + F) * B_last) :
-    B_last = P / (c_last + F) := by
-  rw [hP]
-  field_simp
 
 /-- **Second-bond bootstrap step**: with one previous ZCB price `B_1` and a
 two-period bond paying coupon `c` at both dates plus face `F` at the second,
