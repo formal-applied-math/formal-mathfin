@@ -101,6 +101,7 @@ public import MathFinLib.Probability.Analysis.Sublinear
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 -- The Esscher measure of a process with independent increments: up to the horizon the increments
 -- stay independent of the past, and the law of each one is tilted
+public import MathFinLib.Probability.Jumps.EsscherIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
 public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
