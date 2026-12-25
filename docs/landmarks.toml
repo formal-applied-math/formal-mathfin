@@ -410,3 +410,23 @@ also = [
   "MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff",
   "MathFinLib.HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top",
 ]
+
+[[landmark]]
+decl = "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_hasDerivAt_feynmanKacValue"
+title = "Feynman–Kac: the expectation solves the equation"
+summary = """For dX = b(t,X) dt + ∑ⱼ σⱼ(t,X) dBʲ with one real state, smooth coefficients and a smooth \
+payoff g, the discounted mean u(t,x) = e^{−r(T−t)} E[g(X_T)], for X at x at the time t, has one \
+continuous derivative in time and two in the state on [0,T] and solves \
+u_t + b u_x + ½ (∑ⱼ σⱼ²) u_xx = ru with u(T,x) = g(x)."""
+scope = """The coefficients are continuous in time and state, with derivatives in the state of the \
+orders one and two that are continuous and bounded on bounded intervals of time; the derivatives of g \
+of these orders are continuous and bounded. The payoff of a call or a put has a kink and is not \
+covered. The rate is a constant. The derivative in time is stated for 0 < t < T. The statements below \
+are the same for several states; that u is the only solution of polynomial growth; and that every \
+classical solution of polynomial growth is the mean of its terminal value, which needs Lipschitz \
+coefficients only and no smooth terminal value."""
+also = [
+  "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue",
+  "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff",
+  "MathFinLib.eqOn_feynmanKacValue",
+]

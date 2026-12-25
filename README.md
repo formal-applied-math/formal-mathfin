@@ -12,8 +12,8 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1550 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1511 are proved in
+The [corpus](docs/glossary.md#corpus) records 1552 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1513 are proved in
 full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
@@ -49,7 +49,8 @@ the Lean statements of selected results below and describes the scope of each.
   their left limits do not leave; Lévy's characterization; Girsanov's theorem under
   Novikov's condition; martingale representation for finitely many independent Brownian motions; for
   Lipschitz coefficients, a stochastic differential equation in several dimensions has exactly one
-  solution, path by path.
+  solution, path by path; for smooth coefficients and a smooth payoff the discounted expectation is
+  the only solution of the Feynman–Kac equation.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
   many assets and trading dates on a general probability space. For continuous paths, no free
   lunch with vanishing risk for limits of localized gains is equivalent to the existence of an

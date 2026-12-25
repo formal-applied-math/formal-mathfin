@@ -187,7 +187,9 @@ state, it discounts to a martingale up to `T`, with no derivative asked there. T
 [put from its pricing equation](../MathFinLibExamples/Applications/PutPricingEquation.lean) is an
 example: with stock and strike at 100, no interest and a volatility of 20 %, the one-year premium is
 proved to lie between 7.9 and 8.
-The solution is assumed in the general theorems.
+The solution is assumed in the general theorems, except in
+[the construction](../MathFinLib/Probability/Brownian/SDE/FeynmanKacConstruction.lean) for smooth
+coefficients, a smooth payoff and a constant rate.
 
 ## Dynamic hedges on a finite state space
 
@@ -506,6 +508,51 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The solution of the Feynman–Kac equation is constructed (2026-12-25)
+
+Two new `full` entries in benchmarks/stochastic_calculus.json, `sc-feynman-kac-construction` and
+`sc-feynman-kac-construction-scalar`. Modules:
+[`FlowDependence`](../MathFinLib/Probability/Brownian/SDE/FlowDependence.lean),
+[`SolutionMean`](../MathFinLib/Probability/Brownian/SDE/SolutionMean.lean),
+[`KolmogorovBackward`](../MathFinLib/Probability/Brownian/SDE/KolmogorovBackward.lean),
+[`TransitionRegularity`](../MathFinLib/Probability/Brownian/SDE/TransitionRegularity.lean),
+[`FeynmanKacConstruction`](../MathFinLib/Probability/Brownian/SDE/FeynmanKacConstruction.lean) and
+[`ScalarFeynmanKac`](../MathFinLib/Probability/Brownian/SDE/ScalarFeynmanKac.lean) for one real
+state, with the limits in [`EveryLpLimit`](../MathFinLib/Probability/Analysis/EveryLpLimit.lean).
+Blueprint: `thm:feynman-kac-variable-coefficient`, which was a frontier node.
+
+Proved for `dX = b(t,X) dt + σ(t,X) dB` with finitely many states and Brownian motions, and
+`u(t,x) = e^{−r(T−t)} E[g(X_T)]` for the solution that is at `x` at the time `t`, with a constant
+rate `r`:
+
+- If `b` and `σ` are continuous, with continuous derivatives in the state of the orders one and two
+  that are bounded on bounded intervals of time, and `g` has bounded continuous derivatives of these
+  orders, then `u` is of class `C^{1,2}` on `[0,T] × ℝⁿ` and solves
+  `u_t + b·u_x + ½ tr(σσᵀu_xx) = ru`, `u(T,·) = g`
+  (`MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue`). It is the
+  only solution that is continuous and of polynomial growth
+  (`MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff`). The matrix `σσᵀ`
+  may be degenerate.
+- For Lipschitz coefficients every classical solution of polynomial growth is the expectation of its
+  terminal value, which may have a kink (`MathFinLib.eqOn_feynmanKacValue`).
+- For Lipschitz coefficients and a continuous `g` of polynomial growth `u` is continuous in time and
+  state up to the time `T` (`MathFinLib.continuous_feynmanKacValue`). If the mean `E[g(X_T)]` has
+  derivatives in the state of the orders one and two that are continuous, and bounded on
+  `[0,T'] × ℝⁿ` for each `T' < T`, then `u` solves the equation before `T`
+  (`MathFinLib.exists_hasC12On_feynmanKacValue_of_forall_lt`).
+- For one real state the same existence and uniqueness are stated with ordinary derivatives
+  (`MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_hasDerivAt_feynmanKacValue`,
+  `MathFinLib.eq_feynmanKacValue_of_hasDerivAt`).
+
+The example `PathwiseDelta` now also shows that in a local volatility model with smooth coefficients
+the price of a smooth payoff solves the pricing equation, and that a solution of polynomial growth is
+the price.
+
+Not proved: that the expectation solves the equation for a payoff with a kink, such as that of a call
+or a put (the usual argument takes derivatives of the transition law, for a diffusion matrix bounded
+away from zero). Also not: a rate that depends on time and state, a source term, derivatives of `g`
+that grow, and a domain with a boundary.
+
 ### The solution of an equation is differentiable in its starting point (2026-12-25)
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-flow-derivative` and
@@ -785,7 +832,7 @@ Lipschitz approximations of the diffusion coefficient, here its averages over sh
 
 Not proved: a general modulus of continuity of Yamada and Watanabe, locally Lipschitz coefficients,
 that the conditional expectation of a payoff solves the equation
-(`thm:feynman-kac-variable-coefficient` on the blueprint frontier), and existence for general Riccati
+(proved since for smooth data, `sc-feynman-kac-construction`), and existence for general Riccati
 systems. The rate of convergence `(2 (T L_b² + L_σ²) T)ⁿ / n!` of the Picard iterates was in the
 earlier theory and is not in the library any more.
 
@@ -1388,7 +1435,7 @@ space does (`IsLipschitzCoeff.exists_solvesSDE`), and the solution in part (2) o
 
 Not proved: the strong Markov property, local Lipschitz conditions, so CIR and Heston are not
 covered by it, and that the price function solves the backward equation
-(`thm:feynman-kac-variable-coefficient` on the blueprint frontier).
+(proved since for smooth data, `sc-feynman-kac-construction`).
 
 ### The Yamada–Watanabe theorem, and prices in a diffusion model (2026-12-23)
 

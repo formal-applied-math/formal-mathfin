@@ -188,7 +188,8 @@ every path and twice differentiable in every `Lᵖ`, and the derivatives solve t
 A price is both a risk-neutral expectation and the solution of a PDE. The bridge is the
 infinitesimal generator: Itô's formula gives the Kolmogorov backward equation, and Feynman–Kac
 identifies the expectation with its solution. In the library the constant-coefficient case is
-proved through the heat kernel.
+proved through the heat kernel, and the case of smooth coefficients and a smooth payoff through the
+derivatives of the solution in its starting point.
 
 * Root: `heatKernel` (`Probability/Gaussian/GaussianKernel.lean`) and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
@@ -204,9 +205,16 @@ that terminal value
 (`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
 with a killing rate, the Heston equation and the exponential-affine transforms
 (`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
-of it. Not proved: that the expectation is a classical solution of the
-equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
-equation and the Vasicek PDE are instances.
+of it.
+
+In the other direction the solution is constructed. If `b` and `σ` are continuous with bounded
+continuous derivatives of the orders one and two in the state, and so are the derivatives of the
+payoff, then the expectation, discounted at a constant rate, is a classical solution of the equation
+and the only one of polynomial growth (`IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff`,
+`Probability/Brownian/SDE/FeynmanKacConstruction.lean`). The diffusion matrix may be degenerate. Not
+proved: the same for a payoff with a kink, such as that of a call, or for a rate that depends on the
+state, and one generator object of which the Black–Scholes PDE, the heat equation and the Vasicek PDE
+are instances.
 
 ## IV. Intensities and exponential families
 

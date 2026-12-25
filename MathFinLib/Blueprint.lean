@@ -433,6 +433,7 @@ import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 import MathFinLib.Probability.Brownian.SDE.HolderSolution
 import MathFinLib.Probability.Brownian.SDE.FeynmanKac
+import MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction
 import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Pricing.DiffusionMarket
@@ -1112,8 +1113,8 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
   `hasDerivAt_feynmanU_xx`), obtained by differentiating the kernel so that the call's kink is
   never differentiated. The expectation form $E[f(B_t)] = f(0) + \tfrac12\int_0^t
   E[f''(B_s)]\,ds$ for $f$ with $f, f', f''$ bounded and $f''$ continuous is
-  `expectation_ito`. Only the heat-equation case: variable coefficients, killing and the
-  terminal-value form are the frontier node `thm:feynman-kac-variable-coefficient`. -/)]
+  `expectation_ito`. Only the heat-equation case: variable coefficients, with a constant discount
+  rate and the terminal-value form, are `thm:feynman-kac-variable-coefficient`. -/)]
   MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation
 
 attribute [blueprint "thm:gyongy-mimicking"
@@ -6140,6 +6141,25 @@ attribute [blueprint "thm:sde-flow-derivative"
   $x \mapsto Y^x$ is differentiable, and its derivative solves the twice linearised equation. The
   second derivative is not a derivative on paths, and no flow in two times is stated. -/)]
   MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow
+
+attribute [blueprint "thm:feynman-kac-variable-coefficient"
+  (title := "Feynman–Kac: the expectation solves the equation")
+  (uses := ["thm:sde-flow-derivative", "def:sde-transition-kernel",
+    "thm:ito-formula-predictable-coefficients", "thm:discounted-pricing-equation-martingale"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be continuous in time and state, with
+  continuous derivatives in $x$ of the orders one and two that are bounded on each
+  $[0,T]\times\mathbb R^\iota$, $\iota$ finite. Let $g$ have bounded continuous derivatives of the
+  orders one and two, and let $r$ be a constant. Then $u(t,x) = e^{-r(T-t)}E[g(X_T)]$, for the
+  solution $X$ of $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ that is at $x$ at the time $t$, is the only
+  function on $[0,T]\times\mathbb R^\iota$ that is continuous and of polynomial growth, is of
+  class $C^{1,2}$ for $0<t<T$, solves $u_t + b\cdot u_x +
+  \frac12\operatorname{tr}(\sigma\sigma^\top u_{xx}) = ru$ there and equals $g$ at $T$. Its
+  derivatives are continuous up to the ends of $[0,T]$, and those in $x$ are bounded
+  (`IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue`). The matrix $\sigma\sigma^\top$
+  may be degenerate. That $u$ is the only solution needs Lipschitz coefficients only, and $g$ may
+  have a kink there (`eqOn_feynmanKacValue`); that $u$ is a solution is not proved for a payoff
+  with a kink, nor for a rate $c(t,x)$. -/)]
+  MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff
 
 attribute [blueprint "thm:markov-state-price"
   (title := "The price is a function of the state")
