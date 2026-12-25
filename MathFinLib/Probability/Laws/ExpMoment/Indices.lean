@@ -781,47 +781,40 @@ theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}
       (integral_nonneg (f := fun y : ℝ ↦ max (y - K) 0) fun _ ↦ le_max_right _ _)] at h2
 
 /-- **`expAtomLaw` is the exponential tilt of the unweighted atomic measure**: the count of the
-atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for atoms whose scale grows past every
-integer (`(n : ℝ) + 1 ≤ w (x n)`, which makes the masses summable). The tilt normalises the
-masses `exp (−w (x n))` by their total, which is the normalisation the mixture law performs
-with Dirac masses; the identification is the Esscher identity
-`ofReal_integral_exp_smul_tilted`. -/
-theorem expAtomLaw_eq_tilted {w : ℝ → ℝ} (hw : Measurable w) (x : ℕ → ℝ)
-    (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) :
+atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for every scale and every sequence of
+atoms. When the masses `exp (−w (x n))` have a finite total, the tilt divides them by it, which is
+the normalisation the mixture law performs with Dirac masses (`ofReal_integral_exp_smul_tilted`);
+when the total is infinite, both measures are zero. -/
+theorem expAtomLaw_eq_tilted (w : ℝ → ℝ) (x : ℕ → ℝ) :
     expAtomLaw w x =
       (Measure.sum fun n : ℕ ↦ Measure.dirac (x n)).tilted (fun y ↦ -w y) := by
-  classical
   set ν : Measure ℝ := Measure.sum fun n : ℕ ↦ Measure.dirac (x n) with hν
-  set S : ℝ≥0∞ := ∑' n, ENNReal.ofReal (rexp (-w (x n))) with hSdef
-  have hint : ∫⁻ y, ENNReal.ofReal (rexp (-w y)) ∂ν = S := by
+  set S : ℝ≥0∞ := ∑' n, ENNReal.ofReal (rexp (-w (x n))) with hS
+  have hmass : ∫⁻ y, ENNReal.ofReal (rexp (-w y)) ∂ν = S := by
     rw [hν, lintegral_sum_measure]
     exact tsum_congr fun n ↦ lintegral_dirac _ _
-  have hS : S ≠ ∞ := tsum_ofReal_exp_neg_ne_top hx
-  have hSlt : S < ∞ := lt_top_iff_ne_top.2 hS
-  have hS0 : S ≠ 0 := by
-    have h1 : (0 : ℝ≥0∞) < ∑' n : ℕ, ENNReal.ofReal (rexp (-w (x n))) :=
-      lt_of_lt_of_le (ENNReal.ofReal_pos.2 (exp_pos _))
-        (le_tsum (f := fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n)))) (a := 0))
-    rw [hSdef]
-    exact h1.ne'
-  have hint2 : Integrable (fun y ↦ rexp (-w y)) ν :=
-    ⟨(measurable_exp.comp (measurable_neg.comp hw)).aestronglyMeasurable, by
-      rw [hasFiniteIntegral_iff_ofReal (.of_forall fun _ ↦ (exp_pos _).le), hint]
-      exact hSlt⟩
-  have hintS : ENNReal.ofReal (∫ y, rexp (-w y) ∂ν) = S := by
-    rw [ofReal_integral_eq_lintegral_ofReal hint2 (ae_of_all _ fun _ ↦ (exp_pos _).le), hint]
   have hdens : ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y)))
       = Measure.sum fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n) := by
     rw [hν, withDensity_sum]
-    refine congrArg Measure.sum (funext fun n ↦ ?_)
-    exact dirac_withDensity _ (x n)
-  calc expAtomLaw w x
-      = S⁻¹ • (Measure.sum fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n)) :=
-      rfl
-    _ = S⁻¹ • ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y))) := by rw [hdens]
-    _ = ν.tilted (fun y ↦ -w y) := by
-        rw [← ofReal_integral_exp_smul_tilted hint2, hintS, ← mul_smul,
-          ENNReal.inv_mul_cancel hS0 hS, one_smul]
+    exact congrArg Measure.sum (funext fun n ↦ dirac_withDensity _ (x n))
+  have hlaw : expAtomLaw w x = S⁻¹ • ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y))) := by
+    rw [hdens]
+    rfl
+  by_cases htop : S = ∞
+  · have hni : ¬Integrable (fun y ↦ rexp (-w y)) ν := fun h ↦
+      h.lintegral_lt_top.ne (hmass.trans htop)
+    rw [hlaw, htop, tilted_of_not_integrable hni, ENNReal.inv_top, zero_smul]
+  · have hmeas : AEStronglyMeasurable (fun y ↦ rexp (-w y)) ν := by
+      rw [hν, aestronglyMeasurable_sum_measure_iff]
+      exact fun n ↦ aestronglyMeasurable_dirac
+    have hint : Integrable (fun y ↦ rexp (-w y)) ν := ⟨hmeas, by
+      rw [hasFiniteIntegral_iff_ofReal (.of_forall fun _ ↦ (exp_pos _).le), hmass]
+      exact lt_top_iff_ne_top.2 htop⟩
+    have hS0 : S ≠ 0 := fun h ↦
+      (ENNReal.ofReal_pos.2 (exp_pos _)).ne' (tsum_eq_zero_iff.1 h 0)
+    rw [hlaw, ← ofReal_integral_exp_smul_tilted hint,
+      ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ ↦ (exp_pos _).le), hmass,
+      ← mul_smul, ENNReal.inv_mul_cancel hS0 htop, one_smul]
 
 end Atoms
 

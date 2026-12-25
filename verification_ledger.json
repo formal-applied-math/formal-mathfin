@@ -4381,9 +4381,9 @@
     "mf-exp-moment-indices-agree-iff-no-sharp-rises": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.1,
-      "input_hash": "9807f720ccd882b4bfada338854f81761782fd664e11ac1c2e512031c39d3e0a",
-      "verified_at_commit": "30f525543"
+      "elapsed_s": 1.9,
+      "input_hash": "ee773df936d1a7277a0124f16fcfb0ff6141a921316d2adc7a803307bbe3e3be",
+      "verified_at_commit": "27f8212da"
     },
     "mf-expected-exposure-gaussian-law": {
       "benchmark_file": "credit.json",
@@ -5516,8 +5516,8 @@
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
       "elapsed_s": 2.4,
-      "input_hash": "a5862380b92ec0cb12a8029f4279c296417affe6e2a2a9e76686df360f1dd3b1",
-      "verified_at_commit": "2c44ce9d9"
+      "input_hash": "2fac069c7bbfd7defa736236077df4486d17e0372c01da68b5accd18749a2c90",
+      "verified_at_commit": "27f8212da"
     },
     "mf-implied-vol-safeguarded-newton": {
       "benchmark_file": "black_scholes.json",
@@ -7489,30 +7489,30 @@
     "mf-piterbarg-counterexample-limsup": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "f53b123c85f83d36172a7bef80be5c9b5f7f3c678e9a111b20e5271a08ac0f86",
-      "verified_at_commit": "2c44ce9d9"
+      "elapsed_s": 2.1,
+      "input_hash": "0001847f5b088f6e355a1c60ff10b2a4f96dfdd45c25745ec53de7ab615c0794",
+      "verified_at_commit": "27f8212da"
     },
     "mf-piterbarg-formula-counterexample": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
       "elapsed_s": 2.1,
-      "input_hash": "e60c1dc8e0b6fdda04605fff51ac711245d49c49d040d67ea9f15194b50cd32a",
-      "verified_at_commit": "2c44ce9d9"
+      "input_hash": "ab6a5c272ac87129f88cf2224151cfe66856381586a8b911853cb04ab807d999",
+      "verified_at_commit": "27f8212da"
     },
     "mf-piterbarg-formula-iff-indices-agree": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "ea913cd224159457858ab9151e4a15726b9d93a75c90eff0dd21b3d1a0d909ea",
-      "verified_at_commit": "2c44ce9d9"
+      "elapsed_s": 2.4,
+      "input_hash": "c61244f91b50ee0d20314a96d3d88f5ff0ca21acfc3fa8e402178bd48921722c",
+      "verified_at_commit": "27f8212da"
     },
     "mf-piterbarg-formula-iff-no-sharp-rises": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
       "elapsed_s": 2.5,
-      "input_hash": "3247dc2dbcb8fe3c55914eb7742191ec8b5dbabfc0ca6779bdc62b31572a665d",
-      "verified_at_commit": "2c44ce9d9"
+      "input_hash": "46031060bc76882ea09ac30909db36f80d6dad66207d74cfe14b1bb81fef4ca6",
+      "verified_at_commit": "27f8212da"
     },
     "mf-poisson-thinning-iid-marks": {
       "benchmark_file": "stochastic_foundations.json",
@@ -8707,16 +8707,16 @@
     "mf-tripling-scale-exp-moment-indices": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.2,
-      "input_hash": "1b7b68ee5c4e343c280aa4431967cc1a3c15c86e567ef9a10ee0260205390f19",
-      "verified_at_commit": "30f525543"
+      "elapsed_s": 2.1,
+      "input_hash": "3fee3f3159f043ca77ac460a653f58f48c350adbf248f07da6f812d815538466",
+      "verified_at_commit": "27f8212da"
     },
     "mf-tripling-scale-spread-laws": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.0,
-      "input_hash": "d7b3e65c63a3be4d4499e5536c3f1ef2ea6a07adfdd2ff6692352dfb8aef021e",
-      "verified_at_commit": "30f525543"
+      "elapsed_s": 2.2,
+      "input_hash": "d88541115e7aa6af98dffe593a5c83bcd843aa89e82ec2b451a052cf6e5d73a1",
+      "verified_at_commit": "27f8212da"
     },
     "mf-two-correlated-gaussian-drivers": {
       "benchmark_file": "black_scholes.json",
