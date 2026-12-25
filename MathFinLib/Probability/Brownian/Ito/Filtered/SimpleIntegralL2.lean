@@ -6,7 +6,7 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!

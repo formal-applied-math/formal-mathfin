@@ -6,8 +6,8 @@ Authors: Raphael Coelho, Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralVersion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 
 /-!
 # Joint Stochastic Integral

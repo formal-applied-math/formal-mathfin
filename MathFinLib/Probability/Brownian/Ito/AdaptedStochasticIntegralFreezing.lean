@@ -11,7 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 public import Mathlib.Algebra.Order.Archimedean.Real.Hom
 public import Mathlib.Order.SuccPred.IntervalSucc
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-! # Freezing an adapted integrand on a partition
 

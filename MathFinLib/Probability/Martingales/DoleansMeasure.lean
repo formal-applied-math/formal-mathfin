@@ -8,7 +8,7 @@ module
 public import BrownianMotion.StochasticIntegral.MonotoneProcess
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.MeasureTheory.Measure.Stieltjes
 

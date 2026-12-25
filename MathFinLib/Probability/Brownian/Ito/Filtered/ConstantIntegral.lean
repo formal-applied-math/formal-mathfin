@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 

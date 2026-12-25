@@ -981,11 +981,11 @@ integral, and the orthogonality argument that identifies the representation.
 
 The shape: build the two sides as continuous linear maps and equalize them on the dense range of
 simple-process assemblies via `DenseRange.equalizer`, exactly as
-`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`'s `itoProcessCLM_zero_time` and
+`Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean`'s `itoProcessCLM_zero_time` and
 `itoProcessCLM_eq_terminal_of_ge` already do. Both are worth reading as templates before
 writing a third instance of this technique.
 
-The wrinkle that made it non-obvious (`Probability/Brownian/Ito/Filtered/CommonLocality.lean`): multiplying an
+The wrinkle that made it non-obvious (`Probability/Brownian/Ito/Filtered/AdaptedMultiplier.lean`): multiplying an
 Itô integrand by a merely `𝓕_a`-measurable `Z` is *not* predictable. Predictability of
 `(t,ω) ↦ Z ω` would need `Z` to be `𝓕_0`-measurable, and the trim measure `trim_T` charges the whole
 band `(0,a]`, not just `{0}`, so no a.e.-equal predictable representative exists either. The statement
@@ -1004,7 +1004,7 @@ Extracted along the way: `mulBddCLM` — multiplication by a bounded measurable 
 ### An unbounded multiplier, without truncation machinery
 
 The obvious route to extend the bounded-`Z` result to unbounded `Z` is `clampM` plus dominated
-convergence. `itoIntegralCLM_smulAdapted_of_memLp` (`Probability/Brownian/Ito/Filtered/CommonLocality.lean`) doesn't
+convergence. `itoIntegralCLM_smulAdapted_of_memLp` (`Probability/Brownian/Ito/Filtered/AdaptedMultiplier.lean`) doesn't
 do that: for each `M : ℕ`, let `A = {|Z| ≤ M} ∈ 𝓕_a` and apply the *bounded* theorem twice — once
 factoring `𝟙_A` (bound `1`) against the sample-side integrand, once factoring `𝟙_A · Z` (bound `M`)
 against the trim-side one. The two scaled results coincide a.e. (both reduce to `𝟙_{a<t}·𝟙_A·Z·φ`), so
@@ -1191,7 +1191,7 @@ theory. A localizing family that is eventually inert pointwise is usually identi
 
 ### A trim measure erases a time cutoff
 
-`ae_fst_mem_Ioc_trimMeasureT` (`Probability/Brownian/Ito/Filtered/CommonPredictable.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
+`ae_fst_mem_Ioc_trimMeasureT` (`Probability/Brownian/Ito/Filtered/PredictableKernel.lean`): trim-a.e. `z`, `z.1 ∈ Ioc 0 T`, the
 pointwise reading of `trimMeasureT_eq_restrict`. In the localized Itô formulas, since removed, it
 allowed the integrand `σ·f'(X₀ + b·z.1 + σ·B)` where the localization gave
 `σ·f'(X₀ + b·φₙ(z.1) + σ·B)`: past the horizon the trim charges nothing, and inside it `φₙ = id`. The

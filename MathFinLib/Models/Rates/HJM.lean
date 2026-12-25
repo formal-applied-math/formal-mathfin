@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.ZCB
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 
 /-!
 # The Heath–Jarrow–Morton model bundle

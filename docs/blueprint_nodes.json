@@ -737,13 +737,13 @@
   "text":
   "For a Brownian motion $B$ relative to a filtration and a horizon $T$, the Itô\n  integral is a linear isometry from the predictable $L^2(P \\otimes dt)$ integrands on $[0,T]$\n  into $L^2(P)$: $E[(\\int_0^T \\varphi\\,dB)^2] = E\\int_0^T \\varphi_t^2\\,dt$. It is the integral on\n  the half-line of the integrand extended by zero. On simple integrands the cross terms of the\n  isometry vanish because the increments of $B$ are independent of the past, and the Wiener\n  integral of a deterministic integrand is a special case.",
   "name": "MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral",
   "line": 165,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:ito-integral-clm",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean"},
  {"uses": [],
   "title": "Consistency of the Monte Carlo sample mean",
   "text":
@@ -2789,13 +2789,13 @@
   "text":
   "For a general predictable $L^2$ integrand $\\varphi$ on $[0,T]$, the Itô\n  integral process $t \\mapsto \\int_0^t \\varphi\\,dB$, taken with an $\\mathcal{F}_t$-measurable\n  representative at each time, is a `Martingale` in Mathlib's bundled sense, at all times\n  $t \\ge 0$, for any filtration $\\mathcal{F}$ relative to which $B$ is a Brownian motion. It is the object on which the gains-martingale\n  guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths\n  are not claimed continuous here; a version with every path continuous is\n  `exists_continuous_martingale_itoProcessCLM`.",
   "name": "MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess",
   "line": 285,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-integral-martingale",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean"},
  {"uses": ["def:brownian-motion", "def:wiener-integral"],
   "title": "The Vasicek short rate is Gaussian",
   "text":
@@ -6437,13 +6437,13 @@
   "text":
   "A continuous finite-dimensional Itô process with a random initial\n  state and predictable square-integrable diffusion kernels satisfies the $C^2$\n  change-of-variables formula almost surely for all times on a finite horizon. The first\n  and second derivatives must be bounded and the Hessian uniformly continuous. The\n  Brownian drivers share a filtration, and the covariance correction sums the diffusion\n  coefficient products over the driver index.",
   "name": "MathFinLib.FilteredIto.CommonIto.ito_formula_all",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped",
   "line": 201,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-formula-family-random-start",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoTime.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaStopped.lean"},
  {"uses":
   ["def:dcf-fundamental-deflated-value",
    "def:risk-neutral-transversality",
@@ -11853,13 +11853,13 @@
   "text":
   "A simple process of the filtration $\\mathcal F$ is a finite sum\n  $V=\\sum_i \\xi_i\\,1_{(s_i,t_i]}$, with $\\xi_i$ bounded and $\\mathcal F_{s_i}$-measurable. Its\n  integral up to time $t$ is $(V\\cdot B)_t=\\sum_i \\xi_i\\,(B_{t_i\\wedge t}-B_{s_i\\wedge t})$. The\n  sum makes sense for any process $B$; when $B$ is a Brownian motion of $\\mathcal F$, it is a\n  martingale of $\\mathcal F$, and the integral of a square-integrable predictable integrand is the\n  $L^2$ limit of such sums.",
   "name": "MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcess",
   "line": 55,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:simple-ito-integral",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/SimpleProcess.lean"},
  {"uses": [],
   "title": "Viscosity solutions of second-order equations",
   "text":

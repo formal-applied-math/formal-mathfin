@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.TimeClamp
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 public import MathFinLib.Probability.Martingales.EquivMeasure
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
 

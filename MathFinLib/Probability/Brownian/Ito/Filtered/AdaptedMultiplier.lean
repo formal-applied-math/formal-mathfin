@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ProcessIsometry
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 
 /-!

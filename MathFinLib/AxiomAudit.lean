@@ -1579,7 +1579,7 @@ namespace MathFinLib.AxiomAudit
 
 -- Summit B / B1a (2026-06-10): the elementary Itô integral, viewed as a process
 -- `t ↦ (V●B)_t`, is an adapted L² martingale
--- (Probability/Brownian/Ito/Filtered/CommonProcessMartingale.lean). Infrastructure for the
+-- (Probability/Brownian/Ito/Filtered/SimpleProcessMartingale.lean). Infrastructure for the
 -- gated Girsanov/Lévy/martingale-representation/SDE cluster; no corpus entry
 -- yet (the `full` entry lands with B1b, the general integrand).
 
@@ -1609,7 +1609,7 @@ namespace MathFinLib.AxiomAudit
 
 -- Summit B / B3 (2026-06-13): the elementary Itô integral as a continuous LOCAL
 -- MARTINGALE — pathwise continuity (given continuous Brownian paths) + Degenne's
--- `Martingale.IsLocalMartingale` (`Probability/Brownian/Ito/Filtered/CommonProcessLocalMartingale.lean`).
+-- `Martingale.IsLocalMartingale` (`Probability/Brownian/Ito/Filtered/SimpleProcessLocalMartingale.lean`).
 -- The localization entry point; consumes the upstream local-martingale class.
 
 /-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_pathContinuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -1627,7 +1627,7 @@ namespace MathFinLib.AxiomAudit
 
 -- Summit B / B1b (2026-06-12): the GENERAL-integrand Itô integral
 -- `(φ●B)_t = ∫₀ᵗ φ dB` for `φ ∈ L2Predictable[0,T]`, built by extending B1a's
--- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`).
+-- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean`).
 -- The key identity `(φ●B)_t = E[∫₀ᵀ φ dB | 𝓕_t]` gives the L² martingale property,
 -- a.e.-adaptedness, the contraction and terminal Itô isometry, and L²-continuity.
 
@@ -1656,7 +1656,7 @@ namespace MathFinLib.AxiomAudit
 #print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous
 
 -- The Itô isometry at each `t`, `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ²`
--- (`Probability/Brownian/Ito/Filtered/CommonProcessIsometry.lean`), proved by density-transferring the
+-- (`Probability/Brownian/Ito/Filtered/ProcessIsometry.lean`), proved by density-transferring the
 -- band-restricted simple-process isometry against the band-truncation CLM.
 /-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1692,7 +1692,7 @@ namespace MathFinLib.AxiomAudit
 -- subsequence), so their uniform limit `itoContinuousMod` is pathwise continuous,
 -- equals the L² process `itoProcessCLM T t φ` a.e. at every `t ≤ T` (a modification,
 -- via `tendstoInMeasure_ae_unique`), and is bundled by `exists_continuous_modification_itoProcess`
--- (`Probability/Brownian/Ito/Filtered/CommonContinuous.lean`). Non-redundant: Degenne's
+-- (`Probability/Brownian/Ito/Filtered/ContinuousModification.lean`). Non-redundant: Degenne's
 -- general càdlàg modification is `sorry`-backed, and this L²+Doob route yields a
 -- genuinely continuous (not merely càdlàg) version.
 

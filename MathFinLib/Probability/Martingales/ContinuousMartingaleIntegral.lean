@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Brownian.BrownianMartingale
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
 
 /-!

@@ -4,7 +4,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Raphael Coelho
 -/
 module
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 /-! # Covariation of Itô integrals: the bilinear Itô isometry
 
 The Itô isometry `‖∫φ dB‖ = ‖φ‖` (`itoIntegralCLM_norm`) says

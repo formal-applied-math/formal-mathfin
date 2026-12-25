@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CrossIsometry
 public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 
 /-!

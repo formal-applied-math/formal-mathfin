@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.PartialDerivatives
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTest
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 import Mathlib.Geometry.Manifold.PartitionOfUnity

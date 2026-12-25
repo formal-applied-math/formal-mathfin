@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PathCLM
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 
 /-!

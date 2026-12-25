@@ -9,7 +9,7 @@ public import MathFinLib.Probability.Jumps.PoissonCompensatedSimpleIntegrand
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-!
 # The compensated-Poisson integral operator on marked simple integrands
@@ -27,7 +27,7 @@ pairing `integral_bilinear_pairing`, and the `extendOfNorm` CLM are built on the
 
 ## Provenance
 
-Mirrors the assembly of the Itô integral against Brownian motion (`Ito/Filtered/CommonL2`); the
+Mirrors the assembly of the Itô integral against Brownian motion (`Ito/Filtered/SimpleIntegralL2`); the
 compensated-integral content is our own.
 
 ## Main definitions

@@ -5,7 +5,7 @@ Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
 
 /-!
 # The clock and the zero kernel in the filtered Itô stack

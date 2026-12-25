@@ -5,7 +5,7 @@ Authors: Anoop R. Menon, Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonOptional
+public import MathFinLib.Probability.Brownian.Ito.Filtered.OptionalTime
 public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 
 /-!
@@ -34,7 +34,7 @@ starting at or outside the boundary, `τₙ = 0`. The stochastic term is integra
 The argument, a cutoff of the test function stopped where the state leaves the ball, is
 that of `localizedRowIto` in Anoop R. Menon's MindFormal (commit f21542b); here it is carried out
 for the Brownian family on one filtration, with the exit time and the stochastic integrals of
-`CommonOptional` in place of MindFormal's row structures.
+`OptionalTime` in place of MindFormal's row structures.
 
 ## References
 

@@ -10,7 +10,7 @@ public import MathFinLib.Probability.Brownian.Ito.DoleansStepRepresentation
 public import MathFinLib.Probability.Laws.Esscher
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
 public import MathFinLib.Probability.Analysis.IndepFreezing
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 
 /-!
 # Totality of the Wiener exponentials for several Brownian motions

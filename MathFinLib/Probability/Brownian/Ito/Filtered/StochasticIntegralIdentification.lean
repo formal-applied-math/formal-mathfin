@@ -6,8 +6,8 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralVersion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
 
 /-!

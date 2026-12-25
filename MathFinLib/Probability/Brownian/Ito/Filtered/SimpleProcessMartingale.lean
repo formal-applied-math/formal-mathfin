@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcess
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import Mathlib.Tactic.Polynomial.Basic
 

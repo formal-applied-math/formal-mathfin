@@ -8,9 +8,9 @@ module
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
 public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcess
 
 /-! # Marshalling a `SimpleProcess` into single-partition `(s,c)` form (Girsanov Rung 1, Route B)
 

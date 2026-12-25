@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
 public import MathFinLib.Probability.Martingales.DoobLp
 
 /-!

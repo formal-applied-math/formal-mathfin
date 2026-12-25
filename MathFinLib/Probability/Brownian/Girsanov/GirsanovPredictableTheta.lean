@@ -14,7 +14,7 @@ public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Analysis.Convex.Integral
 public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
 

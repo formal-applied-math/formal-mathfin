@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessLocalMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcessLocalMartingale
 public import BrownianMotion.StochasticIntegral.DoobLp
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 

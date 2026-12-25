@@ -5,8 +5,8 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessMartingale
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcessMartingale
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 
 /-!
 # The filtered Itô integral process

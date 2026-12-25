@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Pricing.ContinuousMarket
 public import MathFinLib.Pricing.ContinuousSelfFinancing
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 
 /-!
 # Simple holdings as self-financing continuous-time strategies

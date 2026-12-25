@@ -5,12 +5,12 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonCovariation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegralCovariation
 
 /-!
 # Covariation of continuous `L²` kernels
 
-The covariation theorems of `CommonCovariation` are extended from bounded to merely
+The covariation theorems of `IntegralCovariation` are extended from bounded to merely
 continuous (adapted, predictable, `L²`) kernel representatives by truncation
 `h ↦ max (-k) (min k h)`: the frozen bilinear sums are uniformly `L¹`-continuous in the kernels,
 

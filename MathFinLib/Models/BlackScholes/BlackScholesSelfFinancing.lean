@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.Market
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 
 /-!
 # Trading in the Black–Scholes market

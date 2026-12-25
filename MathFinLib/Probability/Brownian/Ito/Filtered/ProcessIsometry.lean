@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 public import MathFinLib.Probability.Analysis.LpIndicator
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import Mathlib.Probability.CondVar

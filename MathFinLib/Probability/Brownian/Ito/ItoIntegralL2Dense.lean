@@ -5,15 +5,15 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 
 /-!
 # Infinite-horizon Itô integral on `[0,∞)` as a continuous linear isometry
 
 On any filtration `𝓕` for which `B` is a filtered pre-Brownian motion, this file
 constructs the predictable `L²` Itô integral on `[0,∞)` as a continuous linear map.
-The density proof uses the finite-horizon results of `Filtered/CommonPredictable`
+The density proof uses the finite-horizon results of `Filtered/PredictableKernel`
 on an increasing sequence of bounded time intervals.
 
 `itoIntegralL2 : Lp ℝ 2 trim_full →L[ℝ] Lp ℝ 2 μ`
@@ -29,7 +29,7 @@ argument cannot use the finite-measure complement shortcut.
 The embedding and the Itô isometry on simple processes are already built
 (`FilteredIto.CommonL2.simpleAssembly` / `assembly_isometry`). The one remaining step is
 **density** of the simple-process embedding in the predictable `L²`. We obtain it
-from the *finite-horizon* density machinery (`Filtered/CommonPredictable`) by a σ-finite
+from the *finite-horizon* density machinery (`Filtered/PredictableKernel`) by a σ-finite
 exhaustion of the time axis:
 
 * the basic predictable rectangles `Ioc a b ×ˢ F` / `{0} ×ˢ F₀` are a π-system

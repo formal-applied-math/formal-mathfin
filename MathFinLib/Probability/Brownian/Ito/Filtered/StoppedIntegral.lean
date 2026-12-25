@@ -5,8 +5,8 @@ Authors: Granville Gu, Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Martingales.StochasticInterval
 import MathFinLib.Probability.Martingales.StoppedProcessPaths

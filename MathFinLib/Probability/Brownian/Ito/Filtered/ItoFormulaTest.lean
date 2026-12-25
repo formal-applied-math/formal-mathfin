@@ -6,7 +6,7 @@ Authors: Granville Gu, Anoop R. Menon, axknxla
 module
 
 public import Mathlib.Order.Interval.Set.Union
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonCovariationL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegralCovariationL2
 
 /-!
 # Itô's formula on the common filtration
@@ -24,7 +24,7 @@ second derivative,
 
 The proof is by uniform partitions: telescoping, second-order Taylor expansion with a
 uniform remainder, `L¹` convergence of the Riemann–Stieltjes and covariation sums
-(`CommonRiemann`, `CommonCovariationL2`), pathwise convergence of the drift sums, and a
+(`RiemannSums`, `IntegralCovariationL2`), pathwise convergence of the drift sums, and a
 common almost surely convergent subsequence. The martingale part is the sum over the members
 `j` of the continuous versions of the integrals (`itoFamilyMod`); in the covariation sums the
 same member contributes its quadratic variation and two different members a vanishing

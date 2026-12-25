@@ -7,8 +7,8 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ClockKernel
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaUnbounded
 
 /-!
 # Itô's formula with locally square-integrable continuous diffusion coefficients

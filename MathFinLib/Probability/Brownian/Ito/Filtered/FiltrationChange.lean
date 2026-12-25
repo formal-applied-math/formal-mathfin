@@ -5,9 +5,9 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 public import MathFinLib.Probability.Analysis.AeTrim
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
 

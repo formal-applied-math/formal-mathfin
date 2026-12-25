@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.Rates.HJMBondDynamics
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.HorizonConsistency
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 
 /-!

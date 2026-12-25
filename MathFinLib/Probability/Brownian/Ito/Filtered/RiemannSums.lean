@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonStopping
+public import MathFinLib.Probability.Brownian.Ito.Filtered.StoppedIntegral
 public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 
 /-!

@@ -6,7 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.StochasticIntegralCharacterisation
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
 
 /-!
 # Predictable versions of stochastic integrals

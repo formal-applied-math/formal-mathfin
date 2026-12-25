@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.StochasticIntegral.Predictable
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!

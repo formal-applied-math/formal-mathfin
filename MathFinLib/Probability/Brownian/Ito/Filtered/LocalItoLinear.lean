@@ -6,7 +6,7 @@ Authors: Granville Gu, axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.HorizonConsistency
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 
 /-!

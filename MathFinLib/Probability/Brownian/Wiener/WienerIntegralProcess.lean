@@ -5,7 +5,7 @@ Authors: Huishu Xue
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.HorizonConsistency
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 
 /-!

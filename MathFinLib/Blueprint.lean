@@ -13,8 +13,8 @@ import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
@@ -60,7 +60,7 @@ import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
 import MathFinLib.Models.Forwards.FxForwardParity

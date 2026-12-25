@@ -8,8 +8,8 @@ module
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PathCLM
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import Mathlib.Geometry.Manifold.PartitionOfUnity

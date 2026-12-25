@@ -913,3 +913,43 @@ also where the moment-generating function is infinite on one side of `θ`.
 |---|---|
 | `pairFlipMeasure_flips_preimage_pos` | Removed. `map_flips_absolutelyContinuous` gives the equivalence it was a step of, for every law of the single moves. |
 | `continuousOn_gammaPDFReal`, `intervalIntegrable_gammaPDFReal` with `1 ≤ a` | `integrable_gammaPDFReal`, for `0 < a` and on the whole line. |
+
+### Modules of the filtered Itô integral
+
+The modules `MathFinLib.Probability.Brownian.Ito.Filtered.Common…` are named after what they contain.
+Only the module names change; the declarations keep theirs.
+
+| Earlier module | Current module |
+|---|---|
+| `CommonClock` | `ClockKernel` |
+| `CommonContinuous` | `ContinuousModification` |
+| `CommonCovariation` | `IntegralCovariation` |
+| `CommonCovariationL2` | `IntegralCovariationL2` |
+| `CommonHorizon` | `HorizonConsistency` |
+| `CommonIntegral` | `ItoIntegral` |
+| `CommonItoFormula` | `ItoFormulaTest` |
+| `CommonItoLocal` | `ItoFormulaUnbounded` |
+| `CommonItoTime` | `ItoFormulaStopped` |
+| `CommonL2` | `SimpleIntegralL2` |
+| `CommonLift` | `FiltrationChange` |
+| `CommonLocality` | `AdaptedMultiplier` |
+| `CommonMixed` | `CrossIsometry` |
+| `CommonMixedQv` | `CrossVariation` |
+| `CommonOptional` | `OptionalTime` |
+| `CommonPathCLM` | `PathCLM` |
+| `CommonPredictable` | `PredictableKernel` |
+| `CommonPredictableProcess` | `PredictableVersion` |
+| `CommonProcess` | `SimpleProcess` |
+| `CommonProcessGeneral` | `ItoIntegralProcess` |
+| `CommonProcessIsometry` | `ProcessIsometry` |
+| `CommonProcessLocalMartingale` | `SimpleProcessLocalMartingale` |
+| `CommonProcessMartingale` | `SimpleProcessMartingale` |
+| `CommonRiemann` | `RiemannSums` |
+| `CommonStopping` | `StoppedIntegral` |
+
+### Semimartingale equations and the normal distribution function
+
+| Earlier API | Current API |
+|---|---|
+| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the field `integrator`: the drivers are integrators. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take this as hypotheses, and `isSemimartingaleEquationSolution_unit_iff` takes it. |
+| `Phi x` as `(gaussianReal 0 1 (Set.Iic x)).toReal` | `Phi x` is `cdf (gaussianReal 0 1) x`. The earlier form is `Phi_def`, no longer by `rfl`. |

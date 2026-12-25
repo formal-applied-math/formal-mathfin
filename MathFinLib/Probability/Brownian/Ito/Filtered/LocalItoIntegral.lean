@@ -5,12 +5,12 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonStopping
+public import MathFinLib.Probability.Brownian.Ito.Filtered.StoppedIntegral
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import Mathlib.MeasureTheory.Function.Floor
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableVersion
 public import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 

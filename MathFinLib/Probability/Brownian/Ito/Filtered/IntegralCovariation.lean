@@ -5,8 +5,8 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixedQv
+public import MathFinLib.Probability.Brownian.Ito.Filtered.RiemannSums
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CrossVariation
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 
 /-!

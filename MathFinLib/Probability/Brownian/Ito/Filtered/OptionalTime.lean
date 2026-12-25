@@ -5,10 +5,10 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 import MathFinLib.Probability.Analysis.DominatedConvergence
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableVersion
 import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!

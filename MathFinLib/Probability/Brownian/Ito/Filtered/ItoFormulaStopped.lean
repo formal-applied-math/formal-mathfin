@@ -6,17 +6,17 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTest
+public import MathFinLib.Probability.Brownian.Ito.Filtered.HorizonConsistency
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableVersion
 
 /-!
 # Itô's formula at all times, at random times and for stopped processes
 
 The terminal-time formula `CommonIto.ito_formula` is transported to every `t ≤ T` through the
-cross-horizon identity of `CommonHorizon`: an Itô process on `[0, T]` restricts to an Itô
+cross-horizon identity of `HorizonConsistency`: an Itô process on `[0, T]` restricts to an Itô
 process on `[0, t]` with restricted kernels, and the horizon-`t` integrals of the restricted
 kernels are the horizon-`T` continuous Itô processes at time `t`. Continuity in `t` then gives
 the formula simultaneously for all `t ≤ T`, hence at random times and for stopped processes.

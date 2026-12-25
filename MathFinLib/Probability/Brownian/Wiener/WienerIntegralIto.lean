@@ -6,9 +6,9 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.IntegralBase
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!

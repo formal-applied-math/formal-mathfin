@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ProcessIsometry
 public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 
 /-!
