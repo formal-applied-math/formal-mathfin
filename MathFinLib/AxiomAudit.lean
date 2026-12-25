@@ -2556,6 +2556,10 @@ module doc says so. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.prefersEU_affine_invariant
 
+/-- info: 'MathFinLib.cdf_le_cdf_iff_integral_monotone_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.cdf_le_cdf_iff_integral_monotone_le
+
 /-! ### The Itô chain rule, the integral against a price, and the pricing measure
 
 The phase that closed the `∫ φ dS` gap `MarketCompleteness` recorded. For a driver `φ` and

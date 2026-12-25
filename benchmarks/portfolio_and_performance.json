@@ -624,6 +624,33 @@
       }
     },
     {
+      "id": "mf-first-order-dominance-real-laws",
+      "name": "First-Order Stochastic Dominance for Real Probability Laws",
+      "description": "For probability laws μ and ν on ℝ, the CDF of ν is pointwise at most that of μ exactly when the expectation under μ is at most that under ν for every bounded nondecreasing real-valued utility.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.StochasticDominance\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem first_order_dominance_real_laws (μ ν : Measure ℝ)\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] :\n    (∀ x, cdf ν x ≤ cdf μ x) ↔\n      ∀ u : ℝ → ℝ, Monotone u → (∃ C, ∀ x, |u x| ≤ C) → ∫ x, u x ∂μ ≤ ∫ x, u x ∂ν :=\n  cdf_le_cdf_iff_integral_monotone_le μ ν\n"
+      },
+      "metadata": {
+        "chapter": 15,
+        "reference": "Hadar and Russell (1969), first-order stochastic dominance",
+        "citations": [
+          {
+            "key": "HadarRussell1969"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Both implications for probability measures on the real line and bounded nondecreasing real-valued utilities. Quantile comparison gives the forward implication and upper-half-line indicators give the converse.",
+        "provenance": {
+          "source": "ai-assisted",
+          "upstream": "https://github.com/formal-applied-math/mathfinlib/issues/957",
+          "note": "Uses the MathFinLib quantile transform and the proof outline in issue #957.",
+          "model": "OpenAI Codex"
+        }
+      }
+    },
+    {
       "id": "mf-relative-drawdown-scale-invariant",
       "name": "Relative Drawdown Is Invariant Under Scaling the Equity Curve",
       "description": "For an equity curve E on a finite time grid and c > 0, the relative drawdown 1 − E_t / max_{s≤t} E_s (running peak = Mathlib's partialSups) of c·E equals that of E at every time t, and so does the maximum relative drawdown up to every t; by contrast the absolute maximumDrawdown of c·E is c times that of E. The identity holds for every E; the value is a drawdown fraction only where the running peak is positive.",
