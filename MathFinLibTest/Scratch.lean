@@ -16,6 +16,8 @@ import MathFinLib.Models.Rates.VasicekBondPriceAt
 import MathFinLib.Models.Rates.HullWhiteBondPriceAt
 import MathFinLib.Models.Rates.VasicekOUSemigroup
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
+import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
+import MathFinLib.Probability.Brownian.SDE.TransitionRegularity
 import MathFinLib.Probability.Brownian.SDE.ScalarFlow
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
@@ -494,6 +496,50 @@ theorem brownian_quadratic_variation
 
 end
 end S_sc_thm_6_1_1
+
+namespace S_sc_sde_flow_derivative
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal
+
+theorem sde_flow_derivative
+    {Ω ι J : Type*} [Fintype ι] [Fintype J] [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (hb2 : ∀ t, ContDiff ℝ 2 (b t)) (hσ2 : ∀ t, ContDiff ℝ 2 (σ t))
+    (hz : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ‖b t 0‖ ≤ K ∧ ‖σ t 0‖ ≤ K)
+    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖fderiv ℝ (b t) x‖ ≤ K ∧ ‖fderiv ℝ (σ t) x‖ ≤ K)
+    (h2 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x,
+      ‖fderiv ℝ (fderiv ℝ (b t)) x‖ ≤ K ∧ ‖fderiv ℝ (fderiv ℝ (σ t)) x‖ ≤ K) :
+    ∃ X Y Z, IsSDEFlow hB b σ X ∧ IsTangentFlow hB b σ X Y ∧ IsSecondTangentFlow hB b σ X Y Z ∧
+      (∀ ω, Continuous fun x ↦ Y x ω) ∧
+      (∀ ω x t, HasFDerivAt (fun y ↦ X y ω t) (Y x ω t) x) ∧
+      (∀ p : ℝ, 0 < p → ∀ T x, HasLpFDerivAt μ p T X (Y x) x ∧ HasLpFDerivAt μ p T Y (Z x) x) ∧
+      (∀ p : ℝ, 0 < p → ∀ T, ∃ M : ℝ≥0, ∀ x, ∫⁻ ω, runningSup (fun t ↦ Y x ω t) T ^ p ∂μ ≤ M) ∧
+      (∀ x h k, ∀ᵐ ω ∂μ, ∀ t, Z x ω t h k = Z x ω t k h) ∧
+      ∃ hL : IsLipschitzCoeff b σ, ∀ (g : (ι → ℝ) → ℝ) (L : ℝ≥0), Differentiable ℝ g → LipschitzWith L g →
+        ∀ t x, HasFDerivAt (fun y ↦ ∫ z, g z ∂transitionKernel hL 0 t y)
+          (∫ ω, (fderiv ℝ g (X x ω t)).comp (Y x ω t) ∂μ) x := by
+  have hc := isTwiceDifferentiableCoeff_of_contDiff hb hσ hb2 hσ2 hz h1 h2
+  obtain ⟨X, Y, Z, hX, hY, hZ, hYc, hd, hp⟩ :=
+    IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow hc h0 hB hBc
+  refine ⟨X, Y, Z, hX, hY, hZ, hYc, hd, hp, fun p h T ↦
+    IsTangentFlow.exists_lintegral_runningSup_rpow_le hY hBc hc.isLipschitzCoeff h T,
+    fun x h k ↦ hZ.ae_forall_apply_comm hc hBc x h k, hc.isLipschitzCoeff, fun g L hg hgL t x ↦ ?_⟩
+  have hY0 : IsTangentFlow hB (fun t ↦ b (0 + t)) (fun t ↦ σ (0 + t)) X Y := by
+    simpa only [zero_add] using hY
+  have hX0 : ∀ y, SolvesSDE hB (fun t ↦ b (0 + t)) (fun t ↦ σ (0 + t)) (X y) := fun y ↦ by
+    simpa only [zero_add] using hX.solves y
+  simpa only [tsub_zero] using hY0.hasFDerivAt_integral_transitionKernel hX0
+    (fun y ↦ ae_of_all _ fun ω ↦ hX.start y ω) hc.toIsDifferentiableCoeff hBc hg hgL t x
+
+end
+end S_sc_sde_flow_derivative
 
 namespace S_sc_sde_mean_derivative_start
 section
