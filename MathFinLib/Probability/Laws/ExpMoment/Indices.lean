@@ -7,10 +7,12 @@ module
 
 public import MathFinLib.Probability.Analysis.LogDominated
 public import MathFinLib.Probability.Laws.CallTransform
+public import MathFinLib.Probability.Laws.Esscher
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Measure.Tilted
 public import Mathlib.Probability.Moments.IntegrableExpMul
 
 /-!
@@ -41,14 +43,16 @@ integrals at every `0 ≤ q < p` finite (`lintegral_tail_lt_top_of_integral_call
 The first index is at most the second, and the two need not agree. For points `x n` along which
 `w` grows at least linearly, the law `expAtomLaw w x`, which puts mass proportional to
 `exp (−w (x n))` at `x n`, has `expMomentIndex` equal to `1` whatever `w` does between the atoms,
-while its `tailExpMomentIndex` depends on the values of `w` below each atom (`TriplingScale.lean`,
-`SharpRises.lean`). It is the mixture law `expMixtureLaw w x κ`, masses proportional to
-`exp (−w (x n))` on a family `κ` of measures, for the Dirac masses at the points;
+while its `tailExpMomentIndex` depends on the values of `w` below each atom (`SharpRises.lean`
+and, for the tripling scale, `Models/ModelFree/LargeStrike/TriplingScale.lean`). It is the
+mixture law `expMixtureLaw w x κ`, masses proportional to `exp (−w (x n))` on a family `κ` of
+measures, for the Dirac masses at the points;
 `SpreadAtoms.lean` takes the uniform laws on intervals.
 
 ## Main definitions
 
-* `expMomentIndex`, `tailExpMomentIndex`: the two indices, with values in `ℝ≥0∞`.
+* `expMomentIndex`, `tailExpMomentIndex`: the two indices, with values in `ℝ≥0∞`; the integral
+  whose finiteness defines the second is the named object `tailExpIntegral ρ w p`.
 * `expMixture`, `expMixtureLaw`: the measure `∑ₙ exp (−w (x n)) • κ n` for a family `κ` of
   measures, and its normalisation by the total of the masses.
 * `expAtoms`, `expAtomLaw`: the measure with mass `exp (−w (x n))` at `x n`, and its
@@ -76,6 +80,12 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
   frequently at least `exp (−p · w K)`.
 * `expMomentIndex_le_tailExpMomentIndex`: `p̃_w ≤ p̂_w` for a scale that is nondecreasing on
   `(0, ∞)` and dominates the logarithm.
+* `eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le`,
+  `eventually_le_one_add_mul_of_le_add`: along points with `n + 1 ≤ w (x n)`, a constant factor
+  does not change the exponential rate of a sequence, and a bounded gain of the scale is a
+  vanishing fraction of its height.
+* `ofReal_lt_ofReal_log_inv_div_iff`: the rate `−log d / u` of a width `d > 0` at a height `u > 0`
+  exceeds `a ≥ 0` exactly when `d < exp (−a · u)`.
 * `lintegral_expMixture`, `tsum_mul_le_lintegral_expMixture`, `lintegral_expMixture_le_tsum_mul`,
   `expMixture_univ`, `isProbabilityMeasure_expMixtureLaw`, `lintegral_expMixtureLaw_lt_top_iff`,
   `ae_expMixtureLaw_of_forall`, `expMixtureLaw_absolutelyContinuous`, `expMixtureLaw_ne_zero`,
@@ -90,6 +100,8 @@ while its `tailExpMomentIndex` depends on the values of `w` below each atom (`Tr
   the masses of sets under `expAtomLaw` are series and statements about the atoms.
 * `mul_exp_le_integral_call_expAtomLaw`: the call price of `expAtomLaw` is at least the
   contribution of one atom.
+* `expAtomLaw_eq_tilted`: with Dirac masses the mixture law is the count of the atoms tilted by
+  `−w`, the exponential tilt of the unweighted atomic measure.
 
 ## References
 
@@ -111,6 +123,18 @@ open scoped ENNReal NNReal Topology
 
 /-! ### The two indices -/
 
+/-- **The tail integral of order `p`**: `∫ (∫_0^x exp (p · w y) dy) dρ(x)`, the integral whose
+finiteness defines `tailExpMomentIndex`. For a scale `w` that is nondecreasing on `(0, ∞)` and
+`p ≥ 0`, a finite value bounds the call prices of `ρ` by a multiple of `exp (−p · w K)`
+(`integral_call_le_mul_exp`). Both integrals are lower integrals, defined for every `w`; where
+`w` is not Lebesgue-measurable on `(0, ∞)` the value is junk. A scale nondecreasing on `(0, ∞)`
+is measurable there, and the theorems that read the value as a decay rate assume that. The two
+indices and this integral take the measure first, the scale second; Mathlib's set of integrable
+exponents `integrableExpSet w ρ`, of which `expMomentIndex` is the right end, takes the scale
+first. -/
+noncomputable def tailExpIntegral (ρ : Measure ℝ) (w : ℝ → ℝ) (p : ℝ) : ℝ≥0∞ :=
+  ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
+
 /-- **The exponential-moment index** `p̃_w` of a law `ρ` in the scale `w`: the supremum of the
 `p ≥ 0` for which `exp (p · w)` is `ρ`-integrable, the right end of `integrableExpSet w ρ`. If
 `w` is not `ρ`-almost everywhere measurable, no `p ≠ 0` qualifies and the index is `0`. The
@@ -121,9 +145,10 @@ noncomputable def expMomentIndex (ρ : Measure ℝ) (w : ℝ → ℝ) : ℝ≥0�
   ⨆ (p : ℝ≥0) (_ : (p : ℝ) ∈ integrableExpSet w ρ), (p : ℝ≥0∞)
 
 /-- **The tail exponential-moment index** `p̂_w` of a law `ρ` in the scale `w` (the tail index,
-for short): the supremum of the `p ≥ 0` for which `∫ (∫_0^x exp (p · w y) dy) dρ(x)` is finite. -/
+for short): the supremum of the `p ≥ 0` for which the tail integral `tailExpIntegral ρ w p` is
+finite. -/
 noncomputable def tailExpMomentIndex (ρ : Measure ℝ) (w : ℝ → ℝ) : ℝ≥0∞ :=
-  ⨆ (p : ℝ≥0) (_ : ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ < ∞), (p : ℝ≥0∞)
+  ⨆ (p : ℝ≥0) (_ : tailExpIntegral ρ w p < ∞), (p : ℝ≥0∞)
 
 variable {ρ : Measure ℝ} {w : ℝ → ℝ}
 
@@ -177,30 +202,28 @@ theorem integrable_pow_of_integrable_exp_mul_of_tendsto_div_log [IsFiniteMeasure
 
 /-- If the tail integrals of order `p < c` are finite, then `c ≤ tailExpMomentIndex`. -/
 theorem le_tailExpMomentIndex {c : ℝ≥0∞}
-    (h : ∀ p : ℝ≥0, (p : ℝ≥0∞) < c →
-      ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ < ∞) :
+    (h : ∀ p : ℝ≥0, (p : ℝ≥0∞) < c → tailExpIntegral ρ w p < ∞) :
     c ≤ tailExpMomentIndex ρ w :=
   ENNReal.le_of_forall_nnreal_lt fun p hp ↦ le_iSup₂_of_le p (h p hp) le_rfl
 
 /-- If the tail integrals of order `p > c` are infinite, then `tailExpMomentIndex ≤ c`. -/
 theorem tailExpMomentIndex_le {c : ℝ≥0∞}
-    (h : ∀ p : ℝ≥0, c < p →
-      ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ = ∞) :
+    (h : ∀ p : ℝ≥0, c < p → tailExpIntegral ρ w p = ∞) :
     tailExpMomentIndex ρ w ≤ c :=
   iSup₂_le fun p hfin ↦ not_lt.1 fun hp ↦ hfin.ne (h p hp)
 
 /-- The tail integrals grow with the exponent, for a scale that is nonnegative on `(0, ∞)`. -/
 theorem lintegral_tail_mono (hpos : ∀ u, 0 < u → 0 ≤ w u) {p q : ℝ} (hpq : p ≤ q) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ
-      ≤ ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ :=
-  lintegral_mono fun _ ↦ setLIntegral_mono' measurableSet_Ioo fun y hy ↦
+    tailExpIntegral ρ w p ≤ tailExpIntegral ρ w q := by
+  simp only [tailExpIntegral]
+  exact lintegral_mono fun _ ↦ setLIntegral_mono' measurableSet_Ioo fun y hy ↦
     ENNReal.ofReal_le_ofReal (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hpq (hpos y hy.1)))
 
 /-- **Below the tail index the tail integrals are finite**, for a scale that is nonnegative on
 `(0, ∞)`. -/
 theorem lintegral_tail_lt_top_of_lt_tailExpMomentIndex (hpos : ∀ u, 0 < u → 0 ≤ w u) {p : ℝ≥0}
     (hp : (p : ℝ≥0∞) < tailExpMomentIndex ρ w) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ < ∞ := by
+    tailExpIntegral ρ w p < ∞ := by
   obtain ⟨q, hq⟩ := lt_iSup_iff.1 hp
   obtain ⟨hqfin, hq⟩ := lt_iSup_iff.1 hq
   exact (lintegral_tail_mono hpos (by exact_mod_cast hq.le)).trans_lt hqfin
@@ -214,8 +237,8 @@ theorem lintegral_tail_lt_top_of_lt_tailExpMomentIndex (hpos : ∀ u, 0 < u → 
 theorem lintegral_call_le_mul_lintegral_tail (ρ : Measure ℝ) (hw : MonotoneOn w (Ioi 0))
     {p K : ℝ} (hp : 0 ≤ p) (hK : 0 < K) :
     ∫⁻ x, ENNReal.ofReal (max (x - K) 0) ∂ρ ≤
-      ENNReal.ofReal (rexp (-p * w K)) *
-        ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ := by
+      ENNReal.ofReal (rexp (-p * w K)) * tailExpIntegral ρ w p := by
+  simp only [tailExpIntegral]
   rw [← lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
   refine lintegral_mono fun x ↦ ?_
   rcases le_or_gt x K with hx | hx
@@ -237,9 +260,8 @@ theorem lintegral_call_le_mul_lintegral_tail (ρ : Measure ℝ) (hw : MonotoneOn
 if `M = ∫ (∫_0^x exp (p · w y) dy) dρ(x)` is finite for some `p ≥ 0`, then
 `∫ (x − K)⁺ dρ ≤ M · exp (−p · w K)` at every strike `K > 0`. -/
 theorem integral_call_le_mul_exp (hw : MonotoneOn w (Ioi 0)) {p K : ℝ} (hp : 0 ≤ p) (hK : 0 < K)
-    (hfin : ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ ≠ ∞) :
-    callTransform ρ K ≤
-      (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * w y))) ∂ρ).toReal * rexp (-p * w K) := by
+    (hfin : tailExpIntegral ρ w p ≠ ∞) :
+    callTransform ρ K ≤ (tailExpIntegral ρ w p).toReal * rexp (-p * w K) := by
   have h := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
     (lintegral_call_le_mul_lintegral_tail ρ hw hp hK)
   rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal (exp_pos _).le, mul_comm] at h
@@ -258,9 +280,9 @@ theorem lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call {ι : Type
     {a p q : ℝ} (ha : 0 < a) (hq : 0 ≤ q) (hpq : p < q)
     (h : ∃ᶠ i in l, 0 < K i ∧
       ENNReal.ofReal (a * rexp (-p * w (K i))) ≤ ∫⁻ x, ENNReal.ofReal (max (x - K i) 0) ∂ρ) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ = ∞ := by
+    tailExpIntegral ρ w q = ∞ := by
   by_contra hfin
-  set M := (∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ).toReal
+  set M := (tailExpIntegral ρ w q).toReal
   obtain ⟨i, ⟨hK0, hi⟩, hMK⟩ := (h.and_eventually
     (eventually_le_exp_mul_of_tendsto_atTop hK (M / a + 1) (sub_pos.2 hpq))).exists
   have hup := ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hfin)
@@ -284,7 +306,7 @@ theorem lintegral_tail_eq_top_of_frequently_mul_exp_le_integral_call
     (hmono : MonotoneOn w (Ioi 0)) (hW : Tendsto w atTop atTop) {a p q : ℝ} (ha : 0 < a)
     (hq : 0 ≤ q) (hpq : p < q)
     (h : ∃ᶠ K in atTop, a * rexp (-p * w K) ≤ callTransform ρ K) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ = ∞ := by
+    tailExpIntegral ρ w q = ∞ := by
   refine lintegral_tail_eq_top_of_frequently_mul_exp_le_lintegral_call (K := id) hmono hW ha hq
     hpq ((h.and_eventually (eventually_gt_atTop 0)).mono fun K hK ↦ ⟨hK.2, ?_⟩)
   have hint : Integrable (fun x : ℝ ↦ max (x - K) 0) ρ :=
@@ -313,7 +335,8 @@ theorem lintegral_tail_lt_top_of_integral_call_le [IsFiniteMeasure ρ]
     (hmono : MonotoneOn w (Ioi 0)) (hint : Integrable (fun x : ℝ ↦ x) ρ) {p q : ℝ}
     (hq0 : 0 ≤ q) (hqp : q < p)
     (hC : ∀ᶠ K in atTop, callTransform ρ K ≤ rexp (-p * w K)) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (q * w y))) ∂ρ < ∞ := by
+    tailExpIntegral ρ w q < ∞ := by
+  simp only [tailExpIntegral]
   by_cases hsupp : ∃ B, ρ (Ioi B) = 0
   · -- a law with bounded support: the inner integral is bounded
     obtain ⟨B, hB⟩ := hsupp
@@ -438,6 +461,61 @@ theorem expMomentIndex_le_tailExpMomentIndex [IsFiniteMeasure ρ] (hmono : Monot
         rw [lintegral_add_left measurable_const, lintegral_const]
     _ < ∞ := ENNReal.add_lt_top.2 ⟨ENNReal.mul_lt_top ENNReal.ofReal_lt_top (measure_lt_top ρ _),
         Integrable.lintegral_lt_top hp⟩
+
+/-! ### Exponential rates along a sequence -/
+
+section Rate
+
+variable {x δ : ℕ → ℝ}
+
+/-- A scale that eventually gains at most a fixed amount `G` over each interval gains a vanishing
+fraction of its height there, because `w (x n) ≥ n + 1`. -/
+lemma eventually_le_one_add_mul_of_le_add (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) {G : ℝ}
+    (hshort : ∀ᶠ n in atTop, w (x n + δ n) ≤ w (x n) + G) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n) := by
+  filter_upwards [hshort, eventually_ge_atTop ⌈G / ε⌉₊] with n hn hnG
+  have h1 : G ≤ (n : ℝ) * ε := (div_le_iff₀ hε).1 (Nat.ceil_le.1 hnG)
+  nlinarith [mul_le_mul_of_nonneg_left (hx n) hε.le]
+
+/-- Widths eventually below a multiple of `exp (−c · w (x n))` are eventually below
+`exp (−(c − ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
+lemma eventually_le_exp_of_eventually_le_mul_exp (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    {A c : ℝ} (h : ∀ᶠ n in atTop, δ n ≤ A * rexp (-c * w (x n))) (ε : ℝ) (hε : 0 < ε) :
+    ∀ᶠ n in atTop, δ n ≤ rexp (-(c - ε) * w (x n)) := by
+  filter_upwards [h, eventually_le_exp_mul_of_tendsto_atTop
+    (tendsto_atTop_mono (fun n ↦ (lt_add_one _).le.trans (hx n)) tendsto_natCast_atTop_atTop)
+    A hε] with n hn hA
+  calc δ n ≤ A * rexp (-c * w (x n)) := hn
+    _ ≤ rexp (ε * w (x n)) * rexp (-c * w (x n)) :=
+        mul_le_mul_of_nonneg_right hA (exp_pos _).le
+    _ = rexp (-(c - ε) * w (x n)) := by
+        rw [← exp_add]
+        congr 1
+        ring
+
+/-- Widths frequently above a positive multiple of `exp (−c · w (x n))` are frequently above
+`exp (−(c + ε) · w (x n))`, for every `ε > 0`, because `w (x n)` tends to infinity. -/
+lemma frequently_exp_le_of_frequently_mul_exp_le (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n))
+    {a c : ℝ} (ha : 0 < a) (h : ∃ᶠ n in atTop, a * rexp (-c * w (x n)) ≤ δ n) (ε : ℝ)
+    (hε : 0 < ε) : ∃ᶠ n in atTop, rexp (-(c + ε) * w (x n)) ≤ δ n := by
+  refine (h.and_eventually (eventually_le_exp_mul_of_tendsto_atTop
+    (tendsto_atTop_mono (fun n ↦ (lt_add_one _).le.trans (hx n)) tendsto_natCast_atTop_atTop)
+    a⁻¹ hε)).mono fun n hn ↦ le_trans ?_ hn.1
+  calc rexp (-(c + ε) * w (x n)) = (rexp (ε * w (x n)))⁻¹ * rexp (-c * w (x n)) := by
+        rw [← Real.exp_neg, ← exp_add]
+        congr 1
+        ring
+    _ ≤ a * rexp (-c * w (x n)) :=
+        mul_le_mul_of_nonneg_right (inv_le_of_inv_le₀ ha hn.2) (exp_pos _).le
+
+/-- **The exponential rate of a width**: at a height `u > 0`, the rate `−log d / u` of a width
+`d > 0`, read in `[0, ∞]`, exceeds `a ≥ 0` exactly when `d < exp (−a · u)`. -/
+lemma ofReal_lt_ofReal_log_inv_div_iff {d u a : ℝ} (hd : 0 < d) (hu : 0 < u) (ha : 0 ≤ a) :
+    ENNReal.ofReal a < ENNReal.ofReal (Real.log d⁻¹) / ENNReal.ofReal u ↔ d < rexp (-a * u) := by
+  rw [← ENNReal.ofReal_div_of_pos hu, ENNReal.ofReal_lt_ofReal_iff_of_nonneg ha, lt_div_iff₀ hu,
+    Real.log_inv, lt_neg, ← neg_mul, Real.log_lt_iff_lt_exp hd]
+
+end Rate
 
 /-! ### Mixtures weighted by `exp (−w)` -/
 
@@ -701,6 +779,42 @@ theorem mul_exp_le_integral_call_expAtomLaw {K : ℝ}
   rwa [ENNReal.toReal_mul, ENNReal.toReal_mul, ENNReal.toReal_ofReal (exp_pos _).le,
     ENNReal.toReal_ofReal hnn, ENNReal.toReal_ofReal
       (integral_nonneg (f := fun y : ℝ ↦ max (y - K) 0) fun _ ↦ le_max_right _ _)] at h2
+
+/-- **`expAtomLaw` is the exponential tilt of the unweighted atomic measure**: the count of the
+atoms `∑ₙ dirac (x n)` tilted by `−w` (`Measure.tilted`), for every scale and every sequence of
+atoms. When the masses `exp (−w (x n))` have a finite total, the tilt divides them by it, which is
+the normalisation the mixture law performs with Dirac masses (`ofReal_integral_exp_smul_tilted`);
+when the total is infinite, both measures are zero. -/
+theorem expAtomLaw_eq_tilted (w : ℝ → ℝ) (x : ℕ → ℝ) :
+    expAtomLaw w x =
+      (Measure.sum fun n : ℕ ↦ Measure.dirac (x n)).tilted (fun y ↦ -w y) := by
+  set ν : Measure ℝ := Measure.sum fun n : ℕ ↦ Measure.dirac (x n) with hν
+  set S : ℝ≥0∞ := ∑' n, ENNReal.ofReal (rexp (-w (x n))) with hS
+  have hmass : ∫⁻ y, ENNReal.ofReal (rexp (-w y)) ∂ν = S := by
+    rw [hν, lintegral_sum_measure]
+    exact tsum_congr fun n ↦ lintegral_dirac _ _
+  have hdens : ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y)))
+      = Measure.sum fun n : ℕ ↦ ENNReal.ofReal (rexp (-w (x n))) • Measure.dirac (x n) := by
+    rw [hν, withDensity_sum]
+    exact congrArg Measure.sum (funext fun n ↦ dirac_withDensity _ (x n))
+  have hlaw : expAtomLaw w x = S⁻¹ • ν.withDensity (fun y ↦ ENNReal.ofReal (rexp (-w y))) := by
+    rw [hdens]
+    rfl
+  by_cases htop : S = ∞
+  · have hni : ¬Integrable (fun y ↦ rexp (-w y)) ν := fun h ↦
+      h.lintegral_lt_top.ne (hmass.trans htop)
+    rw [hlaw, htop, tilted_of_not_integrable hni, ENNReal.inv_top, zero_smul]
+  · have hmeas : AEStronglyMeasurable (fun y ↦ rexp (-w y)) ν := by
+      rw [hν, aestronglyMeasurable_sum_measure_iff]
+      exact fun n ↦ aestronglyMeasurable_dirac
+    have hint : Integrable (fun y ↦ rexp (-w y)) ν := ⟨hmeas, by
+      rw [hasFiniteIntegral_iff_ofReal (.of_forall fun _ ↦ (exp_pos _).le), hmass]
+      exact lt_top_iff_ne_top.2 htop⟩
+    have hS0 : S ≠ 0 := fun h ↦
+      (ENNReal.ofReal_pos.2 (exp_pos _)).ne' (tsum_eq_zero_iff.1 h 0)
+    rw [hlaw, ← ofReal_integral_exp_smul_tilted hint,
+      ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ ↦ (exp_pos _).le), hmass,
+      ← mul_smul, ENNReal.inv_mul_cancel hS0 htop, one_smul]
 
 end Atoms
 

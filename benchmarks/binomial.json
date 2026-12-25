@@ -135,6 +135,39 @@
       }
     },
     {
+      "id": "mf-crr-path-limit",
+      "name": "The Path of the Binomial Tree Converges to Geometric Brownian Motion",
+      "domain": "mathematical_finance",
+      "description": "For σ, T > 0 and any real interest rate r, the walk of the log-returns of the Cox–Ross–Rubinstein tree with n steps over [0, T], linearly interpolated, converges in law as a continuous path to σW_t + (r − σ²/2)t with a Brownian motion W. The moves are independent and go up with a probability that is the risk-neutral one for all large n. For the tree of two assets whose moves in one step have the correlation ρ, the pair of log-return walks converges in law as a pair of continuous paths to (σ₀B_t + (r − σ₀²/2)t, σ₁B'_t + (r − σ₁²/2)t), where the Brownian motions B and B' have the correlation ρ.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.CRRInvariance\n\nopen MathFinLib Filter MeasureTheory ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- The interpolated log-spot of the Cox–Ross–Rubinstein tree converges in law, as a path, to\n`σ W t + (r - σ² / 2) t`. -/\ntheorem crr_path_tendsto {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}\n    [IsProbabilityMeasure P'] {W : Ω' → C(ℝ≥0, ℝ)}\n    (hW : IsPreBrownianReal (fun t ω ↦ W ω t) P') {r σ : ℝ} {T : ℝ≥0} (hσ : 0 < σ) (hT : 0 < T)\n    {q : ℕ → ℝ≥0} (hq : ∀ n, q n ≤ 1) (hqr : ∀ᶠ n in atTop, crrProb r σ T n = q n) :\n    TendstoInDistribution (fun (n : ℕ) ω ↦ interpolatedWalk (n / T) (crrLogStep σ T n · ω)) atTop\n      (fun ω ↦ σ • W ω + (r - σ ^ 2 / 2) • ContinuousMap.coeNNRealReal)\n      (fun n ↦ coinFlipMeasure (q n) (hq n)) P' :=\n  tendstoInDistribution_crr_logSpot hW hσ hT hq hqr\n\n/-- For two assets with correlated moves the pair of log-spots converges in law, as a pair of\npaths, to two Brownian motions with drift whose correlation is that of the moves. -/\ntheorem two_asset_path_tendsto {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}\n    [IsProbabilityMeasure P'] {W : Ω' → C(ℝ≥0, Fin 2 → ℝ)}\n    (hW : ∀ i, IsPreBrownianReal (fun t ω ↦ W ω t i) P') (hWi : iIndepFun (fun i ω t ↦ W ω t i) P')\n    {r ρ : ℝ} {σ : Fin 2 → ℝ} {T : ℝ≥0} (hσ : ∀ i, 0 < σ i) (hT : 0 < T) {q : ℕ → Fin 2 → ℝ}\n    (hq : ∀ n b, 0 ≤ pairMass (q n 0) (q n 1) ρ b)\n    (hqr : ∀ i, ∀ᶠ n in atTop, crrProb r (σ i) T n = q n i) :\n    TendstoInDistribution\n      (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ interpolatedWalk (n / T) fun k ↦\n        ![crrLogStep (σ 0) T n k fun j ↦ (ω j).1, crrLogStep (σ 1) T n k fun j ↦ (ω j).2]) atTop\n      (fun ω ↦ ⟨fun t ↦ !![σ 0, 0; ρ * σ 1, √(1 - ρ ^ 2) * σ 1].mulVec (W ω t)\n          + (t : ℝ) • fun i ↦ r - σ i ^ 2 / 2,\n        (continuous_const.matrix_mulVec (W ω).continuous).add (by fun_prop)⟩)\n      (fun n ↦ pairFlipMeasure (q n 0) (q n 1) ρ (hq n)) P' :=\n  tendstoInDistribution_twoAsset_logSpot hW hWi hσ hT hq hqr\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229–263, for the tree; M. D. Donsker, An invariance principle for certain probability limit theorems, Mem. Amer. Math. Soc. 6 (1951), for the convergence of the path",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Donsker1951",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "Durrett2019",
+            "locator": "Section 8.1, for one sequence of steps; author's online version of January 11, 2019"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, in MathFinLib/Models/Binomial/CRRInvariance.lean, from the invariance principle for rows of identically distributed steps (tendstoInDistribution_interpolatedWalk_of_identDistrib and its form for vectors). The space of paths is C([0, ∞)) with uniform convergence on compact time intervals; the tree is continued after T with the same steps. The path is the logarithm of the spot over its initial value, linear between the dates of the tree (spotPath_crr). SCOPE: the volatilities and the interest rate are constant, and one correlation holds in all steps. In the tree of two assets the one-step tables pairMass are assumed nonnegative for all n, which implies that ρ lies in [-1, 1]; at ρ = 1 it asks for equal up-probabilities of the two assets, and at ρ = -1 for up-probabilities that sum to one. No rate of convergence, and prices are not part of the entry.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-crr-bs-call-convergence",
       "name": "CRR to Black-Scholes: Binomial Call Price Convergence (Closed Form)",
       "description": "The n-step Cox-Ross-Rubinstein binomial price of a European call converges, as n → ∞, to the Black-Scholes call price S₀Φ(d₁) − Ke^{−rT}Φ(d₂). The classical CRR→BS convergence theorem, completing the discrete-to-continuous pricing correspondence. No-arbitrage is hypothesised at every step with n ≥ 1; n = 0 is excluded because the step degenerates there (Δt = T/0 = 0 forces u = d = 1, where no-arbitrage is impossible), and MathFinLib.binomialNoArb_crr discharges the hypothesis whenever |r|·√T < σ, so it is satisfiable rather than vacuous.",
@@ -186,6 +219,31 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Re-export of MathFinLib.Contracts.Binomial.tendsto_crr_price_europeanCall. The binomial-market theorem identifies every sufficiently fine tree market price with the recursive price. The explicit inverse-step Fourier bound then gives convergence to the canonical Black–Scholes contract value. The sequence of pricing measures is hypothesized. The library separately proves existence beyond the cutoff for every full-support i.i.d. physical flip law."
+      }
+    },
+    {
+      "id": "mf-crr-one-touch-limit",
+      "name": "The Tree Prices of a One-Touch Converge to Its Black–Scholes Price",
+      "domain": "mathematical_finance",
+      "description": "Let 0 < S₀ < H, σ, T > 0 and let r be any real interest rate. A one-touch pays one unit at T if the spot has reached the barrier H. In the Cox–Ross–Rubinstein market with n steps the barrier is watched at the n + 1 dates of the tree. Under any sequence of measures that price the trees for all large n, its market prices converge to the market price of the one-touch in the Black–Scholes market, where the barrier is watched at all times, and to the closed form e^{−rT}(Φ(d₂(S₀, H)) + (H/S₀)^{2μ} Φ(−d₂(H²/S₀, H))) with μ = (r − σ²/2)/σ².",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.CRRInvariance\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Contracts.Binomial Filter MeasureTheory\nopen ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- The market prices of the one-touch in the trees converge to its closed form. -/\ntheorem crr_one_touch_tendsto_closed_form {P Q : ℕ → Measure (ℕ → Bool)} {S₀ H r σ : ℝ} {T : ℝ≥0}\n    (hS : 0 < S₀) (hH : S₀ < H) (hσ : 0 < σ) (hT : 0 < T)\n    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n)) :\n    Tendsto (fun n : ℕ ↦ (crrMarket (P n) S₀ r σ T n).price (Q n)\n        (upAndIn H (.const 1) () T ((List.range n).map fun k : ℕ ↦ (k * T / n : ℝ≥0)))) atTop\n      (𝓝 (Real.exp (-r * T) * (Phi (bsd2 S₀ H r σ T) +\n        barrierReflection S₀ H ((r - σ ^ 2 / 2) / σ ^ 2) * Phi (-bsd2 (H ^ 2 / S₀) H r σ T)))) :=\n  tendsto_crr_price_oneTouch hS hH hσ hT hQ\n\n/-- The limit is the price of the one-touch in the Black–Scholes market, under each of its pricing\nmeasures. -/\ntheorem crr_one_touch_tendsto_black_scholes {P Q : ℕ → Measure (ℕ → Bool)} {S₀ H r σ m : ℝ}\n    {T U : ℝ≥0} (hS : 0 < S₀) (hH : S₀ < H) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U)\n    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n)) {Ω : Type*}\n    [MeasurableSpace Ω] {μ R : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous (W · ω))\n    (hR : (BlackScholes.market μ hWmeas S₀ m r σ).IsPricingMeasure U R) :\n    Tendsto (fun n : ℕ ↦ (crrMarket (P n) S₀ r σ T n).price (Q n)\n        (upAndIn H (.const 1) () T ((List.range n).map fun k : ℕ ↦ (k * T / n : ℝ≥0)))) atTop\n      (𝓝 ((BlackScholes.market μ hWmeas S₀ m r σ).price R\n        (.onAsset .up .knockIn H (fun _ ↦ 1) measurable_const (le_refl T) : BarrierClaim))) :=\n  tendsto_crr_price_oneTouch_blackScholes hS hH hσ hT hU hQ hW hWmeas hWcont hR\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229–263, for the tree; the closed form is the reflection principle under a drift",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, in MathFinLib/Models/Binomial/CRRInvariance.lean. In the tree the contract is upAndIn on the payoff 1, watched at 0, T/n, …, T; in the Black–Scholes market it is a BarrierClaim on the payoff 1. The sequence of pricing measures is a hypothesis; exists_isPricingMeasure_crrMarket gives one for independent moves with one physical probability in (0, 1). The path of the tree converges in law (tendstoInDistribution_crr_logSpot), and the limit reaches the barrier without crossing it with probability 0, so the probabilities of a touch converge. SCOPE: the upper barrier only; payment at T, not at the touch; constant volatility and interest rate, no dividends; no rate of convergence.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -796,6 +854,33 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the one-step statements in MathFinLib/Models/Binomial/TrinomialMomentMatching.lean: the three moment equations (trinomialProb_sum, trinomialProb_mean, trinomialProb_secondMoment), uniqueness of the solution for dx != 0 (trinomialProb_unique), the classical substitution (trinomialProb_classical), the exact non-negativity equivalences (trinomialProbDownUp_nonneg_iff, trinomialProbMid_nonneg_iff), the validity windows (trinomialProb_mem_Icc_of_window, trinomialProb_mem_Icc_classical), the lattice variance lower bound and its impossibility form (lattice_variance_lower_bound, not_exists_nonneg_lattice_scheme), and the Black-Scholes step theorems tying the weights at the classical spacing to the log-return's mean and variance (trinomialProb_bsStep_mean, trinomialProb_bsStep_variance, composing with bsLogReturn_mean and bsLogReturn_variance). Disclosed out of scope: no multi-period tree object, no prices computed on the lattice, no convergence statement; the weights are non-negative only on the stated window, and outside it the same formulas produce signed weights (the tradeoff the transcribed source documents and accepts). Axioms-clean. The pricing-measure join (isPricingMeasure_trinomialLaw and its converse trinomial_exp_moment_of_isPricingMeasure, with integral_trinomialNodes giving the exponential moment) is proved for one date: the law is a pricing measure of the one-date market of Pricing/OneDateMarket.lean on the nodes c e^{-dx}, c, c e^{dx} exactly when the exponential-moment equation holds, for positive weights. It does not say that the trinomial weights satisfy that equation for a given (c, e, dx), and no multi-period tree is built."
+      }
+    },
+    {
+      "id": "mf-explicit-finite-differences",
+      "name": "The Explicit Finite-Difference Step Is a Trinomial Tree Step: Monotonicity Conditions and Consistency with the Black-Scholes Price",
+      "domain": "mathematical_finance",
+      "description": "On a grid of log-prices with spacing dx, one step of the explicit finite-difference scheme for the Black-Scholes equation takes grid values g to D (g + dt ((sigma^2/2) d2 g + nu d1 g)), where d1 and d2 are the first and second central differences of g and D is the discount factor of the step. (1) Where its three weights are non-negative, the step is the discounted mean of the values at the node and its two neighbours under the trinomial law whose weights match the mean nu dt and the variance sigma^2 dt - (nu dt)^2. (2) For D, dt, dx > 0 the step keeps the pointwise order of grid functions if and only if |nu| dx <= sigma^2 and sigma^2 dt <= dx^2. (3) Take nu = r - sigma^2/2 and a discount factor with D(0) = 1 and D'(0) = -r, and start from the Black-Scholes call prices with maturity tau > 0. The value of one step at the spot S differs from the call price with maturity tau + dt by o(dt) as dt and dx tend to zero, in any relation to each other. The variance in (1) is smaller than that of the log-return, sigma^2 dt, by the square of the mean. The statements are about one time step on a grid without boundary. The limit in (3) is pointwise, at a fixed spot and maturity, and has no rate; the convergence of the scheme over a fixed maturity is not proved, and the implicit and Crank-Nicolson schemes are not treated.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.ExplicitFiniteDifferences\n\nopen Filter MathFinLib\nopen scoped Topology\n\n/-- One step of the explicit scheme is the discounted mean of the three neighbouring values under\nthe trinomial law with mean `ν Δt` and variance `σ² Δt - (ν Δt)²`. -/\ntheorem explicit_step_is_trinomial {σ ν D Δt dx : ℝ} (hdx : dx ≠ 0)\n    (h : ∀ k, 0 ≤ trinomialWeights (σ ^ 2 * Δt - (ν * Δt) ^ 2) (ν * Δt) dx k)\n    (g : ℤ → ℝ) (m : ℤ) :\n    fdExplicitStep σ ν D Δt dx g m =\n      D * ∫ k, g (m + (![-1, 0, 1] : Fin 3 → ℤ) k)\n        ∂trinomialLaw (σ ^ 2 * Δt - (ν * Δt) ^ 2) (ν * Δt) dx :=\n  fdExplicitStep_eq_integral_trinomialLaw hdx h g m\n\n/-- The step keeps the order of grid functions exactly under the two step conditions. -/\ntheorem explicit_step_monotone_iff {σ ν D Δt dx : ℝ} (hD : 0 < D) (hΔt : 0 < Δt)\n    (hdx : 0 < dx) :\n    Monotone (fdExplicitStep σ ν D Δt dx) ↔ |ν| * dx ≤ σ ^ 2 ∧ σ ^ 2 * Δt ≤ dx ^ 2 :=\n  monotone_fdExplicitStep_iff hD hΔt hdx\n\n/-- From Black–Scholes call prices with maturity `τ`, one step reaches the price with maturity\n`τ + Δt` up to `o(Δt)`. -/\ntheorem explicit_step_call_error {K r σ S τ : ℝ} {D : ℝ → ℝ} (hK : 0 < K) (hσ : 0 < σ)\n    (hS : 0 < S) (hτ : 0 < τ) (hD0 : D 0 = 1) (hD : HasDerivAt D (-r) 0) :\n    Tendsto (fun p : ℝ × ℝ ↦\n        (fdExplicitStep σ (r - σ ^ 2 / 2) (D p.1) p.1 p.2\n            (fun k ↦ bsCallPrice K r σ (S * Real.exp (k * p.2)) τ) 0\n          - bsCallPrice K r σ S (τ + p.1)) / p.1)\n      (𝓝[≠] 0 ×ˢ 𝓝[≠] 0) (𝓝 0) :=\n  tendsto_fdExplicitStep_bsCallPrice hK hσ hS hτ hD0 hD\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th edition, lecture slides, ch. 21, slides 33 to 40 (the grid and the equivalence of the explicit method with a trinomial tree). The slides print the central differences and the three-point form of the explicit step on a grid in the stock price, but not its coefficients; the weights on the log-price grid are derived here.",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 21, slides 33-40"
+          }
+        ],
+        "difficulty": "medium",
+        "formalization_status": "full",
+        "formalization_scope": "Full proof, in MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean. Statement (1) rests on trinomialLaw and on fdExplicitStep_eq_trinomialProb, which identifies the weights without a sign condition. Statement (2) uses trinomialWeights_fdExplicitStep_nonneg_iff, by which the two conditions are also necessary and sufficient for non-negative weights. Statement (3) is the general limit tendsto_fdExplicitStep_sub_div, for a function that is twice differentiable at the point, applied to the price as a function of the log-price; its limit vanishes by bs_pde_holds. Also in the module and not in the snippet: under the two conditions one step takes values bounded by s to values bounded by D s (abs_fdExplicitStep_le). Limits: one time step; no boundary; no rate in the limit and no uniformity in the spot or near maturity, so no convergence over a fixed maturity; no implicit or Crank-Nicolson scheme. The trinomial law of the step is not claimed to be a pricing measure: that needs a further equation (isPricingMeasure_trinomialLaw).",
+        "provenance": {
+          "source": "mathfinlib",
+          "model": "ZCode/GLM-5.3, ZCode/GLM-5.3-flash, claude-opus-5-6",
+          "note": "First version drafted by ZCode/GLM-5.3; the statements and proofs as they stand co-authored by ZCode/GLM-5.3-flash and Claude (Opus 5.6), under the contributor's direction."
+        }
       }
     },
     {

@@ -6,6 +6,8 @@ Authors: Robert Martin, Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Dependence.IndepLimit
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Martingale.Basic
 
@@ -42,9 +44,19 @@ give the usual conditions.
 * `hasLaw_completion`, `indep_completion`: a law, and an independence of two σ-algebras, holding
   under `P` also hold under the completed measure.
 * `supermartingale_completion`: a supermartingale stays one on the completed space.
-* `ItoLocalMartingale.isComplete_nullAugmentation`, `isComplete_rightCont`: the null augmentation
-  for a complete measure is complete, and so is the right-continuous version of a complete
-  filtration.
+* `ItoLocalMartingale.condExp_sup_nulls`: conditioning on `m₁ ⊔ 𝓝` agrees almost everywhere with
+  conditioning on `m₁`.
+* `ItoLocalMartingale.martingale_nullAugmentation_of_ac`, `supermartingale_nullAugmentation`: a
+  martingale or a supermartingale stays one when the null sets are added. The null sets may be those
+  of a law that dominates the martingale's.
+* `ItoLocalMartingale.isLocalMartingale_nullAugmentation_of_ac`: the same for a local martingale.
+* `ItoLocalMartingale.exists_nullsAlg_of_ae`, `continuous_indicator_min`: the repair of the paths of
+  a process on a null set.
+* `ItoLocalMartingale.nullAugmentation_le_eventuallyMeasurableSpace`: an event of the null
+  augmentation is almost surely an event of the filtration.
+* `ItoLocalMartingale.isComplete_nullAugmentation`: the null augmentation for a complete measure is
+  complete.
+* `isComplete_rightCont`: the right-continuous version of a complete filtration is complete.
 * `nullAugmentation_completedAmbientFiltration_apply`: the null augmentation on the completed space.
 
 ## References
@@ -64,6 +76,7 @@ namespace MathFinLib
 
 open Set Filter MeasureTheory ProbabilityTheory
 open ItoLocalMartingale (nullsAlg nullsAlg_le)
+open scoped NNReal
 
 /-! ### Complete filtrations -/
 
@@ -80,11 +93,87 @@ noncomputable def nullAugmentation (𝓕 : Filtration ι m0) (μ : Measure Ω) :
 @[simp] lemma nullAugmentation_apply (𝓕 : Filtration ι m0) (i : ι) :
     nullAugmentation 𝓕 μ i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
 
+/-- An event of the null augmentation is almost surely an event of the filtration. -/
+theorem nullAugmentation_le_eventuallyMeasurableSpace (𝓕 : Filtration ι m0) (i : ι) :
+    nullAugmentation 𝓕 μ i ≤ eventuallyMeasurableSpace (𝓕 i) (ae μ) :=
+  fun _ ↦ exists_ae_eq_of_sup_nulls
+
 /-- For a complete measure the null augmentation of a filtration is complete. -/
 theorem isComplete_nullAugmentation [μ.IsComplete] (𝓕 : Filtration ι m0) :
     (nullAugmentation 𝓕 μ).IsComplete μ :=
   ⟨fun _ hs i ↦ (le_sup_right : nullsAlg m0 μ ≤ 𝓕 i ⊔ nullsAlg m0 μ) _
     (MeasurableSpace.measurableSet_generateFrom ⟨measurableSet_of_null hs, hs⟩)⟩
+
+/-- **Null sets carry no information**: conditioning on `m₁ ⊔ 𝓝` agrees almost everywhere with
+conditioning on `m₁`. Every set of `m₁ ⊔ 𝓝` agrees almost everywhere with a set of `m₁`
+(`exists_ae_eq_of_sup_nulls`), so both have the same set integrals. -/
+theorem condExp_sup_nulls [IsFiniteMeasure μ] {m₁ : MeasurableSpace Ω} (hm₁ : m₁ ≤ m0)
+    {f : Ω → ℝ} (hf : Integrable f μ) :
+    μ[f | m₁ ⊔ nullsAlg m0 μ] =ᵐ[μ] μ[f | m₁] := by
+  have hm : m₁ ⊔ nullsAlg m0 μ ≤ m0 := sup_le hm₁ nullsAlg_le
+  have : SigmaFinite (μ.trim hm₁) := (isFiniteMeasure_trim hm₁).toSigmaFinite
+  have : SigmaFinite (μ.trim hm) := (isFiniteMeasure_trim hm).toSigmaFinite
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm hf
+    (fun s _ _ ↦ integrable_condExp.integrableOn) (fun s hs _ ↦ ?_)
+    ((stronglyMeasurable_condExp.mono le_sup_left).aestronglyMeasurable)).symm
+  obtain ⟨t, htm, hst⟩ := exists_ae_eq_of_sup_nulls hs
+  rw [setIntegral_congr_set hst, setIntegral_condExp hm₁ hf htm]
+  exact (setIntegral_congr_set hst).symm
+
+/-- Adding the null events of `μ` preserves every martingale whose law is
+absolutely continuous with respect to `μ`. -/
+theorem martingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
+    {𝓕 : Filtration ι m0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {X : ι → Ω → E} (hQ : Q ≪ μ) (hX : Martingale X 𝓕 Q) :
+    Martingale X (nullAugmentation 𝓕 μ) Q := by
+  refine martingale_iff_setIntegral_eq.mpr
+    ⟨fun t ↦ (hX.stronglyAdapted t).mono le_sup_left, hX.integrable, ?_⟩
+  intro i j hij A hA
+  obtain ⟨B, hB, he⟩ := exists_ae_eq_of_sup_nulls (m₁ := 𝓕 i) (μ := μ) hA
+  have he' : A =ᵐ[Q] B := hQ.ae_le he
+  rw [setIntegral_congr_set he', setIntegral_congr_set he']
+  exact hX.setIntegral_eq hij hB
+
+/-- Adding the null events of `μ` preserves every local martingale whose law is absolutely
+continuous with respect to `μ`. -/
+theorem isLocalMartingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
+    {𝓕 : Filtration ℝ≥0 m0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {X : ℝ≥0 → Ω → E} (hQ : Q ≪ μ) (hX : IsLocalMartingale X 𝓕 Q) :
+    IsLocalMartingale X (nullAugmentation 𝓕 μ) Q := by
+  obtain ⟨σ, hσ, hm⟩ := hX
+  have hle (t : ℝ≥0) : 𝓕 t ≤ nullAugmentation 𝓕 μ t := le_sup_left
+  exact ⟨σ, ⟨⟨fun n t ↦ hle t _ (hσ.isStoppingTime n t), hσ.tendsto_top⟩, hσ.mono⟩,
+    fun n ↦ ⟨martingale_nullAugmentation_of_ac hQ (hm n).1, (hm n).2⟩⟩
+
+/-- **A supermartingale stays one under the null augmentation**: adaptedness is inherited, and
+conditioning on `𝓕 i ⊔ 𝓝` agrees a.e. with conditioning on `𝓕 i` (`condExp_sup_nulls`). -/
+theorem supermartingale_nullAugmentation [IsFiniteMeasure μ] {𝓕 : Filtration ι m0}
+    {U : ι → Ω → ℝ} (hU : Supermartingale U 𝓕 μ) :
+    Supermartingale U (nullAugmentation 𝓕 μ) μ := by
+  refine ⟨fun t => (hU.stronglyAdapted t).mono le_sup_left, ?_, hU.integrable⟩
+  intro i j hij
+  exact (condExp_sup_nulls (𝓕.le i) (hU.integrable j)).trans_le (hU.2.1 i j hij)
+
+/-- **An almost-sure property holds on a co-null set of the null σ-algebra**: a measurable
+null set covers the exceptional set (`exists_measurable_superset_of_null`), and its complement is
+a set of `nullsAlg`. Zeroing a process off such a set keeps it adapted to the null augmentation. -/
+theorem exists_nullsAlg_of_ae {p : Ω → Prop} (h : ∀ᵐ ω ∂μ, p ω) :
+    ∃ G : Set Ω, MeasurableSet[nullsAlg m0 μ] G ∧ μ Gᶜ = 0 ∧ ∀ ω ∈ G, p ω := by
+  obtain ⟨N, hsub, hNm, hN0⟩ := exists_measurable_superset_of_null (ae_iff.mp h)
+  exact ⟨Nᶜ, (MeasurableSpace.measurableSet_generateFrom
+    (show N ∈ {s | MeasurableSet[m0] s ∧ μ s = 0} from ⟨hNm, hN0⟩)).compl,
+    by rwa [compl_compl], fun ω hω ↦ not_not.mp fun h ↦ hω (hsub h)⟩
+
+/-- A process continuous on `[0, T]` along the paths of `G`, frozen at `T` and zeroed off `G`, has
+every path continuous. -/
+theorem continuous_indicator_min {G : Set Ω} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ}
+    (hX : ∀ ω ∈ G, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T)) (ω : Ω) :
+    Continuous fun t ↦ G.indicator (X (min t T)) ω := by
+  by_cases hω : ω ∈ G
+  · simp only [Set.indicator_of_mem hω]
+    exact (hX ω hω).comp_continuous (continuous_id.min continuous_const)
+      fun t ↦ ⟨zero_le, min_le_right _ _⟩
+  · simpa only [Set.indicator_of_notMem hω] using continuous_const
 
 end ItoLocalMartingale
 

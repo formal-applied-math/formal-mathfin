@@ -6,7 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonQv
+public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 
 /-!
 # Common Mixed Qv
@@ -99,13 +99,13 @@ theorem IsBrownianFamily.weighted_crossVariation_L2 (h : IsBrownianFamily ![B, Z
   let eZ := fun n ω => weightedSquareSum Z w T n ω - I ω
   let eR := fun n ω => weightedSquareSum R w T n ω - I ω
   have hb : Tendsto (fun n : ℕ => ∫ ω, eB n ω ^ 2 ∂μ) atTop (𝓝 0) :=
-    CommonQv.tendsto_weighted_qv_process_of_ae_continuous h.left h.left.measurable_eval hw hC hbdd T
+    MathFinLib.tendsto_weighted_qv_process_of_ae_continuous h.left hw hC hbdd T
           hcont
   have hz : Tendsto (fun n : ℕ => ∫ ω, eZ n ω ^ 2 ∂μ) atTop (𝓝 0) :=
-    CommonQv.tendsto_weighted_qv_process_of_ae_continuous h.right h.right.measurable_eval hw hC hbdd
+    MathFinLib.tendsto_weighted_qv_process_of_ae_continuous h.right hw hC hbdd
           T hcont
   have hr : Tendsto (fun n : ℕ => ∫ ω, eR n ω ^ 2 ∂μ) atTop (𝓝 0) :=
-    CommonQv.tendsto_weighted_qv_process_of_ae_continuous hR hR.measurable_eval hw hC hbdd T hcont
+    MathFinLib.tendsto_weighted_qv_process_of_ae_continuous hR hw hC hbdd T hcont
   have hi : MemLp I 2 μ :=
     MathFinLib.memLp_pathIntegral_process_of_ae_continuous
       (fun t => (hw t).mono (ℱ.le t) le_rfl) hC hbdd T hcont
@@ -185,7 +185,7 @@ theorem IsBrownianFamily.correlated_crossVariation_L2 (h : IsBrownianFamily ![B,
   let eB := fun n ω => weightedSquareSum B w T n ω - I ω
   let Q := fun n ω => weightedCrossSum B Z w T n ω
   have hbl : Tendsto (fun n : ℕ => ∫ ω, eB n ω^2 ∂μ) atTop (𝓝 0) :=
-    CommonQv.tendsto_weighted_qv_process_of_ae_continuous h.left h.left.measurable_eval hw hC hbdd T
+    MathFinLib.tendsto_weighted_qv_process_of_ae_continuous h.left hw hC hbdd T
           hcont
   have hcl := h.weighted_crossVariation_L2 hw hC hbdd T hcont
   have hi : MemLp I 2 μ := MathFinLib.memLp_pathIntegral_process_of_ae_continuous

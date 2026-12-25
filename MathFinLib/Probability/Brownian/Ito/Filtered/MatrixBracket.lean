@@ -233,15 +233,15 @@ theorem ae_forall_eq_sum_localItoMod {Ω E I κ : Type*} [mΩ : MeasurableSpace 
     rw [trimMeasureT_eq_restrict]
     exact ae_restrict_of_ae (hGψ k)
   have hall := ae_forall_eq_of_continuousOn T (X := N)
-    (Y := fun t ω ↦ ∑ k, itoContinuousMod T (hB k).measurable_eval ((hξL k).toLp _) t ω)
+    (Y := fun t ω ↦ ∑ k, itoContinuousMod T (B k) ((hξL k).toLp _) t ω)
     (ae_of_all _ fun ω ↦ (hNc ω).continuousOn) (by
-      filter_upwards [ae_all_iff.2 fun k ↦ itoContinuousMod_continuousOn (hB k) T
-        (hB k).measurable_eval (hBc k) ((hξL k).toLp _)] with ω hω
+      filter_upwards [ae_all_iff.2 fun k ↦ itoContinuousMod_continuousOn (hB k) T (hBc k)
+          ((hξL k).toLp _)] with ω hω
       exact continuousOn_finsetSum _ fun k _ ↦ hω k) fun t ht ↦ by
     filter_upwards [hN t ht, Lp.coeFn_finsetSum Finset.univ fun k ↦
         itoProcessCLM (hB k) T t ((hξL k).toLp _),
-      ae_all_iff.2 fun k ↦ itoContinuousMod_modification (hB k) T
-        (hB k).measurable_eval (hBc k) ((hξL k).toLp _) ht] with ω h1 h2 h3
+      ae_all_iff.2 fun k ↦ itoContinuousMod_modification (hB k) T (hBc k)
+        ((hξL k).toLp _) ht] with ω h1 h2 h3
     rw [h1, hJ.map_cutTime_eq_sum_itoProcessCLM h h0 hg hS hB hBe hGg ht hφ, h2, Finset.sum_apply]
     exact Finset.sum_congr rfl fun k _ ↦ (h3 k).symm
   have hloc (k : κ) := localItoMod_eq_continuousMod (hB k) (hBc k) (hξ k) ((hξL k).toLp _)
@@ -516,7 +516,7 @@ theorem martingale_stopped_mul_sub (p q : ι × ℕ) :
 theorem hasPredictableRate : HasPredictableRate 𝓕 P h.stopProcess h.stopVector where
   isL2Martingale p := isL2Martingale_of_martingale (h.martingale_stopped p) (h.stopped_ae_eq p)
   continuous p := ⟨stopped M σ p, (h.martingale_stopped p).stronglyAdapted,
-    fun ω ↦ continuous_stoppedProcess (h.continuous p.1) _ ω, h.stopped_ae_eq p⟩
+    fun ω ↦ (h.continuous p.1 ω).stoppedProcess _, h.stopped_ae_eq p⟩
   rate p q s t hst F hF := by
     have hmp := h.stronglyMeasurable_stoppedRow p
     have hmq := h.stronglyMeasurable_stoppedRow q
@@ -622,7 +622,7 @@ theorem exists_brownianFamily_frame (h0 : nullsAlg mΩ P ≤ 𝓕 0) {K : Type*}
         sub_zero]
     filter_upwards [ae_forall_eq_sum_localItoMod hJ hr h0 (fun k ↦ hg.isUnitBounded k)
       (N := stopped M σ (i, n)) (fun k t _ ↦ hS k t) hB.filtered hBc (fun k t _ ↦ hBe k t) hrow
-      (continuous_stoppedProcess (h.continuous i) _) (fun t _ ↦ hfst t) hψ (h.isStop (i, n))
+      (fun ω ↦ (h.continuous i ω).stoppedProcess _) (fun t _ ↦ hfst t) hψ (h.isStop (i, n))
       fun k ↦ by
         filter_upwards [h.coeFn_stopVector (i, n)] with x hx
         rw [hx, stoppedRow]

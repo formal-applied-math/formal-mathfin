@@ -323,7 +323,7 @@ theorem integral_comp_eq_intervalIntegral (hf : ∀ x, HasDerivAt f (f' x) x)
     ∫ ω, f (X s.toNNReal ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
       + ∫ x in (0)..s, ∫ ω, generatorIntegrand X β δ f' f'' x.toNNReal ω ∂μ := by
   rw [h.integral_comp_eq hf hf' h2 hg1 hg2 (Real.toNNReal_le_iff_le_coe.2 hs.2),
-    ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval
+    ItoIntegralL2.timeMeasure_Ioc_eq_interval
       (g := fun u ↦ ∫ ω, generatorIntegrand X β δ f' f'' u ω ∂μ),
     Real.coe_toNNReal s hs.1]
 

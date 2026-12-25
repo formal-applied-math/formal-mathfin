@@ -127,7 +127,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
-| `bm-thm-5.3.5` | Derive the Brownian law of the iterated logarithm from Brownian hypotheses. The current structure assumes the limsup. |
 | `gir-thm-9.1.7` | Prove the density process is a martingale under Novikov's condition (#40). Unit mass at the horizon and the shifted driver's law are available. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
@@ -570,6 +569,22 @@ second derivative of a convex function; the contributions at a given vector of s
 state space; that the derivative of the contributions is `0` almost everywhere for expected
 shortfall.
 
+### One Itô integral (2026-12-25)
+
+The Itô integral is defined once, for a Brownian motion relative to a filtration
+([`CommonIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean)); the
+general construction is Granville Gu's. The second construction, for a Brownian motion on its own
+filtration, is deleted, and that case is the instance `IsPreBrownianReal.isFilteredPreBrownian`. The
+corpus entries on the integral, its brackets, Riemann sums, the characterisation of the stochastic
+integral, stochastic Fubini and Girsanov's theorem hold for any such filtration. Entries that rest on
+martingale representation keep the Brownian filtration, which they need. The HJM model and the
+identification of the Wiener integral are still stated on the Brownian filtration.
+
+`sc-ito-infinite-local-martingale` is now
+[`ItoHalfLine.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoHalfLine.lean): for a
+square-integrable predictable integrand on the half-line, the integral has a version with every path
+continuous, a martingale of the filtration completed by the null sets.
+
 ### One Itô formula (2026-12-24)
 
 The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite
@@ -579,6 +594,297 @@ time-dependent one. The formulas for one Brownian motion on its own filtration a
 second construction of a localised Itô integral that they used. Removed entries and their
 replacements are listed in [migration-v3.md](migration-v3.md). The dated sections below this one
 record earlier states of the library and name declarations that no longer exist.
+
+### The forward equation of the Ornstein–Uhlenbeck density (2026-12-25)
+
+One new `full` entry in benchmarks/interest_rates.json, `mf-ou-forward-equation`
+([`OUSemigroupForward.lean`](../MathFinLib/Probability/Brownian/SDE/OUSemigroupForward.lean)). The
+transition density of `dX = −κX dt + σ dW` from a point is an explicit Gaussian (`ouDensity`). It
+satisfies `∂_t p = −∂_y J[p]` with the flux `J[p] = −κy·p − ∂_y(½σ²p)` (`ouDensity_continuity_eq`),
+which is the Fokker–Planck equation (`ouDensity_forward_eq`).
+
+From any finite initial law `μ` the density is the mixture `p_t` (`ouMarginalDensity`). It is
+nonnegative and keeps the mass of `μ`. For a bounded measurable payoff
+`⟨f, p_t⟩ = ⟨P_t f, μ⟩` (`integral_mul_ouMarginalDensity`), and the same holds in the printed form
+for an initial law with a density (`integral_mul_integral_ouDensity`). For a law with a finite first
+moment and a `C²` test function bounded with its two derivatives,
+`d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩` (`hasDerivAt_integral_mul_ouMarginalDensity`). The proof moves both
+pairings to `μ` and uses the backward equation there.
+
+The [two-scenario example](../MathFinLibExamples/Applications/TwoRateScenarios.lean) checks every
+hypothesis for `f = sin` and an initial law of two atoms, and reads the integral of the unbounded
+`Lf` against `p_t` off a closed form.
+
+Not proved: the pointwise equation for `p_t` from a general law, that `p_t` is the law of a solution
+started from `μ`, and uniqueness for the forward equation.
+
+### The exit of a Brownian motion from an interval (2026-12-25)
+
+One `full` entry, `bm-exit-interval` in `benchmarks/brownian_motion.json`. The library had optional
+stopping for stopping times bounded by a horizon. The new module
+[OptionalStopping](../MathFinLib/Probability/Martingales/OptionalStopping.lean) proves
+`E[X_τ] = E[X_0]` for a right-continuous martingale and an almost surely finite stopping time, which
+may be unbounded, when the stopped process is uniformly integrable
+(`Martingale.integral_stoppedValue_of_uniformIntegrable`), with the bounded stopped process as a
+case (`Martingale.integral_stoppedValue_of_bounded`).
+
+[ExitInterval](../MathFinLib/Probability/Brownian/ExitInterval.lean) applies it to the exit time `τ`
+of a Brownian motion from `(lo, hi)` with `lo < 0 < hi`. The exit time is finite almost surely
+(`IsBrownianReal.ae_hittingAfter_compl_Ioo_ne_top`). The path falls to `lo` before it first reaches
+`hi` with probability `hi/(hi − lo)` (`IsBrownianReal.measureReal_exists_le_before_hittingAfter_Ici`),
+and the mean exit time is `−lo·hi` (`IsBrownianReal.integral_exitTime_Ioo`). Not proved: the law of
+`τ`, and optional stopping conditional on the information at an earlier stopping time.
+
+In the [worked example](../MathFinLibExamples/Applications/StopLossTarget.lean) a position without
+drift is closed at a loss of `L` or a gain of `G`. It gains with probability `L/(L + G)`, the bound
+that the credit-line example proves for every strategy whose loss never exceeds `L`, on a finite
+horizon, and its mean holding time is `L·G/σ²`.
+
+### The density and the mode of the large-pool loss (2026-12-25)
+
+One `full` entry, `mf-large-pool-density-mode` (`benchmarks/credit.json`), in
+[VasicekLossDensity](../MathFinLib/Risk/Credit/VasicekLossDensity.lean). The large-pool loss of the
+one-factor Gaussian model is `p(F) = oneFactorPD π ρ F`, and its distribution function is the
+Vasicek curve `measureReal_oneFactorPD_le`. For `ρ ∈ (0, 1)`:
+
+- The law of `p(F)` is Lebesgue measure on `(0, 1)` weighted by the density Vasicek (2002) prints
+  after eq. (5) (`map_oneFactorPD_eq_withDensity`), and that density is the derivative of the
+  distribution function (`hasDerivAt_measureReal_oneFactorPD_le`).
+- The exponent is quadratic in `Φ⁻¹(x)`. For `ρ ≠ 1/2` its completed square
+  (`largePoolLossDensity_eq_exp_sub_sq`) gives the shape he states: unimodal for `ρ < 1/2` with mode
+  `Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ))` and U-shaped for `ρ > 1/2`. At `ρ = 1/2` the exponent is linear in
+  `Φ⁻¹(x)` (`largePoolLossDensity_half`), and the sign of `Φ⁻¹(π)` decides: the density decreases
+  for `π < 1/2` and increases for `π > 1/2`.
+
+Not proved: a density for unequal loans or a random recovery. A finite pool has a discrete loss.
+
+In the [worked example](../MathFinLibExamples/Applications/TypicalPoolLoss.lean) the most likely
+default rate of a pool is below the median, and the median is below the expected rate, for `π` and
+`ρ` below `1/2`.
+
+### The Gaussian copula: tails, loading and Li's default times (2026-12-25)
+
+Two `full` entries in `benchmarks/credit.json`, on the one-factor Gaussian copula `C_ρ` of
+`gaussianFactorCopula`.
+
+`mf-gaussian-copula-tail-loading`, in
+[GaussianCopulaLimits](../MathFinLib/Probability/Dependence/GaussianCopulaLimits.lean):
+
+- For `ρ² < 1` two names have no upper and no lower tail dependence. Both reduce to
+  `N₂(t, t; r)/Φ(t) → 0` as `t → −∞` for `r² < 1`
+  (`tendsto_bivariateNormalCDF_diag_div_Phi`), which also covers negative correlations.
+- `ρ ↦ C_ρ(u)` is continuous on `[−1, 1]` at every `u`
+  (`continuousOn_gaussianFactorCopula_real_Iic`). The limits are the independence copula at `0` and
+  the comonotonicity copula at `1` and at `−1`.
+- A standardized Gaussian vector with one common correlation `r ∈ [0, 1]` has the copula `C_√r`
+  (`copulaOf_eq_gaussianFactorCopula`).
+
+`mf-li-default-times-gaussian-copula`, in [LiModel](../MathFinLib/Models/Credit/LiModel.lean):
+Li's default time is the Cox default time driven by the clock `−log(1 − Φ(X))`. For
+`ρ ∈ [−1, 1]` each name keeps its own credit curve (`measure_lt_liDefaultTime_gaussianFactorVec`),
+the default times have the copula `C_ρ`, and their joint distribution function is `C_ρ` at the
+names' default probabilities. The proofs read `coxDefaultTime` through `coxDefaultTime_le_iff` and
+`cumHazard_coxDefaultTime`, now public in [Cox](../MathFinLib/Models/Credit/Cox.lean).
+
+Not proved: a rate for the tail limits, convergence in `ρ` uniformly in `u`, equicorrelated vectors
+with a negative correlation, and default times under a general correlation matrix.
+
+In the [worked example](../MathFinLibExamples/Applications/JointDefaultGaussian.lean) two names
+default by the horizon with probability `p` each. Every joint default probability in `[p², p]` is
+attained at some loading in `[0, 1]`. For `ρ² < 1` the probability of the second default given the
+first tends to `0` as the horizon shrinks.
+
+### The law of the iterated logarithm for Brownian motion (2026-12-25)
+
+`bm-thm-5.3.5` moves from `reduced_core` to `full` (#50). The structure that had the limsup as a
+field is gone. The new module
+[IteratedLogarithm](../MathFinLib/Probability/Brownian/IteratedLogarithm.lean) proves, for every
+`IsBrownianReal` process `B`, that almost surely `limsup B_t / √(2t log log t) = 1` as `t → ∞`
+(`IsBrownianReal.ae_limsup_div_sqrt_log_log`). The limsup is a real one, and Lean gives the value
+`0` to the limsup of a function that is not eventually bounded above, so the value `1` contains the
+upper bound.
+
+The new `full` entry `bm-iterated-logarithm-cluster-set` adds the set of cluster points of the
+quotient: it is `[−1, 1]`, also as `t → 0` with `log log (1/t)`. The module also has the liminf, the
+crossings of every continuous boundary `g` with `|g(t)| ≤ c √(2t log log t)`, `c < 1`, at
+arbitrarily large times, those of `c √t` at large and at small times, and the laws at small times
+for the increments after an almost surely finite stopping time.
+
+The upper bound uses the reflection principle and the Chernoff bound, the lower bound the
+independent increments and the lower Mills bound `x/(1 + x²) · φ(x) < Φ(−x)`. That bound,
+`Φ(−x) ~ φ(x)/x` and `log Φ(−x)/x² → −1/2` are new in
+[NormalMillsRatio](../MathFinLib/Probability/Gaussian/NormalMillsRatio.lean).
+
+In the [worked example](../MathFinLibExamples/Applications/SquareRootStop.lean) the price of a
+Black–Scholes stock is at or below a stop at the distance `c √t` from its median path with the
+probability `Φ(−c/σ)` at each single date `t > 0`. Almost surely the stop is met at once and again
+at arbitrarily late dates, whatever `c` is.
+
+Not proved: whether the path exceeds the boundary `√(2t log log t)` itself at arbitrarily large
+times, and the integral test which decides such questions; Strassen's functional law; the law for
+random walks, for Brownian motion in several dimensions and for continuous local martingales.
+
+### The premium-included delta of FX options (2026-12-25)
+
+One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
+[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The source is
+Bossens, Rayée, Skantzos and Deelstra, §3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9),
+for the definition, §1.4, Table 3, for the at-the-money strikes and deltas and §1.5 for the strikes
+of a given delta.
+
+- `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
+  currency. For the Garman–Kohlhagen call and put it is `(K/S) e^{−r_d τ} Φ(d₂)` and
+  `−(K/S) e^{−r_d τ} Φ(−d₂)`, derived from the contract values `bsDivCallPrice` and `bsDivPutPrice`.
+- The delta-neutral straddle has strike `F e^{σ²τ/2}` for the Black–Scholes delta
+  (`deriv_bsDivStraddle_eq_zero_iff`) and `F e^{−σ²τ/2}` for the premium-included delta
+  (`fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff`).
+- A premium-included call delta below the at-the-money one has a strike on each side of the
+  at-the-money strike (`exists_two_strikes_fxPremiumIncludedDelta_call`), and a put delta has exactly
+  one strike (`existsUnique_strike_fxPremiumIncludedDelta_put`).
+
+The [application](../MathFinLibExamples/Applications/UsdJpyAtTheMoney.lean) reads the paper's
+dollar–yen quote: its at-the-money strike is between 92.5 and 92.6 yen, against 94.6 to 94.7 with
+the Black–Scholes delta.
+
+Not proved: a volatility that depends on the strike, that a call level has exactly two strikes, and
+the strike at which the premium-included call delta is largest.
+
+### The Burkholder–Davis–Gundy inequalities and the moments of Itô integrals (2026-12-25)
+
+Three new `full` entries: `sc-burkholder-davis-gundy` and `sc-ito-integral-moments` in
+benchmarks/stochastic_calculus.json and `cm-doob-llogl` in benchmarks/continuous_martingales.json.
+Modules: [`BurkholderDavisGundy`](../MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean),
+[`ItoMoments`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean) and
+[`DoobLLogL`](../MathFinLib/Probability/Martingales/DoobLLogL.lean). Blueprint:
+`thm:burkholder-davis-gundy` and `thm:ito-integral-moments`.
+
+Proved, with all moments as integrals in `[0, ∞]`:
+
+- For an adapted continuous local martingale `M` from zero with bracket `A` and every `p > 0`, the
+  moments `E sup_{t ≤ T} |M_t|^p` and `E A_T^{p/2}` are at most `2^{p(p+5)/2+1}` times each other
+  (`MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le`,
+  `MathFinLib.IsLocalBracket.lintegral_rpow_le`). The same holds over all times
+  (`MathFinLib.IsLocalBracket.lintegral_iSup_rpow_le_and`).
+- For a process `dM = ∑ⱼ φⱼ dBʲ` on `[0, T]` and every `p > 0`, the maximum has a finite `p`-th moment
+  exactly when `|M_0|` and the root of the energy, `(∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2}`, have one
+  (`MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff`).
+- Predictable integrands for which the root of the energy has a finite mean, and an integrable start
+  known at time zero, give a true martingale with continuous paths for the filtration with the null
+  sets added (`MathFinLib.HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`). The Itô
+  isometry asks for a finite mean of the energy itself.
+- `E sup_{t ≤ T} ‖X_t‖ ≤ e/(e−1) (1 + E ‖X_T‖ log⁺ ‖X_T‖)` for martingales with right-continuous paths
+  in a Banach space, under a probability measure
+  (`MeasureTheory.Martingale.lintegral_iSup_le_posLog_le`).
+
+The example `LargestLoss` applies the inequalities at `p = 1` to a self-financing portfolio without a
+credit limit, with an integrable cost and a finite mean root of its integrated squared exposure: its
+mean gain is zero, and the mean of its largest loss is at most 16 times that mean root.
+
+Not proved: the inequalities for martingales with jumps, the best constants, and a converse of the
+bound at exponent one.
+
+### The American put of the binomial tree converges (2026-12-25)
+
+`thm:crr-american-put-limit` leaves the frontier
+([`AmericanLimit.lean`](../MathFinLib/Models/Binomial/AmericanLimit.lean)). For positive spot,
+volatility and maturity and any real strike and rate, the American put prices of the
+Cox–Ross–Rubinstein markets converge to the American put price of the Black–Scholes market, whose
+Brownian motion has continuous paths (`tendsto_americanPrice_crrMarket_europeanPutPayoff`). Both are
+`Market.americanPrice`, the supremum over stopping rules, under any pricing measures of the market
+and of the trees with many steps. The same holds for every payoff of the spot that is bounded and
+uniformly continuous in the log price. For a positive strike the premium for early exercise of the
+put converges (`tendsto_americanPrice_sub_price_crrMarket_put`). The Bellman prices of the tree
+converge uniformly in the spot.
+
+The limit theorem behind it speaks of no market. Let the reward be bounded and uniformly continuous,
+and the horizon finite. The values of stopping random walks converge to the value of stopping a
+process with stationary independent increments, jumps allowed, if the characteristic functions of the
+increments do
+([`IndependentIncrements.lean`](../MathFinLib/Models/BlackScholes/American/Stopping/Bermudan/IndependentIncrements.lean)).
+The walks are stopped on a coarse grid of dates, the values on one grid converge by weak convergence
+of the increments, and the grid is refined.
+
+Three `full` entries in `american_options.json`: `mf-crr-american-put-limit`,
+`mf-crr-american-put-premium-limit` and `mf-random-walk-stopping-values-limit`. Existing theorems
+became more general: the American price of the binomial market for any payoff of the spot
+(`americanPrice_market_coinFlipMeasure`) and under every pricing measure; the American put price of
+the Black–Scholes market under every pricing measure and for any real strike and rate, now for
+`σ > 0` where it asked `σ ≠ 0`; and the convergence of Bermudan values for any positive mesh that
+tends to `0` and any bounded reward that is right-continuous in time
+(`tendsto_stoppingValue_exerciseGrid`).
+
+Not proved: a rate of convergence, American claims that are unbounded in the spot or jump (the call
+with dividends, digitals), dividends in the tree, several assets, and the limits of the exercise
+boundary and of the hedge of the tree.
+
+### Donsker's invariance principle and the path of the binomial tree (2026-12-25)
+
+Three `full` entries, `bm-donsker-invariance` in benchmarks/brownian_motion.json and
+`mf-crr-path-limit` and `mf-crr-one-touch-limit` in benchmarks/binomial.json, for the frontier node
+`thm:donsker-invariance` (issue #978).
+
+* [`Donsker.lean`](../MathFinLib/Probability/Brownian/Donsker.lean): for each `n` let `n` steps be
+  independent with mean 0 and variance 1, and let their squares be uniformly integrable. The walks,
+  divided by `√n` and linearly interpolated, converge in law in `C([0, 1])` to Brownian motion. The
+  laws of the steps in a row may differ. The general theorems are for rows of real steps or of random
+  vectors under the condition of Lindeberg, on `[0, ∞)`, and the limit is a continuous Gaussian
+  process with independent increments, given as a random path.
+* [`DonskerMaximum.lean`](../MathFinLib/Probability/Brownian/DonskerMaximum.lean): the probability
+  that the walk reaches `a√n` within `n` steps converges to `2 P(N ≥ a)` for `a > 0`.
+* [`LindebergCLT.lean`](../MathFinLib/Probability/Laws/LindebergCLT.lean) proves Lindeberg's central
+  limit theorem for rows, [`OttavianiInequality.lean`](../MathFinLib/Probability/Discrete/OttavianiInequality.lean)
+  the maximal inequality, and
+  [`PathSpaceConvergence.lean`](../MathFinLib/Probability/Laws/PathSpaceConvergence.lean) a criterion
+  for convergence in law of continuous paths.
+* [`CRRInvariance.lean`](../MathFinLib/Models/Binomial/CRRInvariance.lean): the log-spot of the
+  Cox–Ross–Rubinstein tree converges in law as a path to `σ W_t + (r − σ²/2) t`, for any real `r`. For
+  the tree of two assets the correlation of the moves becomes the correlation of the Brownian motions.
+  The market prices of a one-touch in the trees, with the barrier watched at the dates of the tree,
+  converge to its market price in the Black–Scholes market, with the barrier watched at all times.
+
+The value of the one-touch and of the no-touch in the Black–Scholes market is in
+[`BarrierClaimPrice.lean`](../MathFinLib/Models/BlackScholes/BarrierClaimPrice.lean)
+(`value_oneTouch`, `value_noTouch`, `price_exDividend_oneTouch_of_isPricingMeasure`).
+[`OneTouchOnTree.lean`](../MathFinLibExamples/Applications/OneTouchOnTree.lean) gives the limit for a
+sample contract, and shows that a one-touch is worth two digital calls when `r = σ²/2`.
+
+Not proved: a rate of convergence, and the limit of other barrier contracts in the trees.
+
+### Poisson processes from waiting times, and Poisson random measures (2026-12-25)
+
+Four new `full` entries in benchmarks/poisson_processes.json, and two which now speak of processes.
+Modules in `Probability/Jumps`: `PoissonWaitingTimes`, `PoissonMarks`, `PoissonRandomMeasureLaplace`,
+`PoissonRandomMeasureExistence` and `PoissonRandomMeasureCounts`, all new, with `PoissonSuperposition`
+and `PoissonThinning`.
+
+- `pp-poisson-process-from-waiting-times`: a process counts the arrivals of some i.i.d. `Exp(r)`
+  waiting times if and only if it is almost surely equal, for all times at once, to a Poisson process
+  of rate `r > 0` (`exists_isArrivalCount_iff`). The converse of `pp-prop-3.3.6` is one half of it.
+  Such waiting times always have a count, and so do all i.i.d. nonnegative ones with a finite positive
+  mean (`isArrivalCount_arrivalCount_of_iid`).
+- `pp-thm-3.3.9` and `pp-thm-3.3.10`: the sum of two independent Poisson processes is a Poisson
+  process (`IsPoissonProcess.add`), and i.i.d. marks, independent of its path, split one into two
+  independent ones (`IsPoissonProcess.thinned_streams`). Both entries stated the laws at one time
+  before.
+- `pp-poisson-random-measure-exists`: there is a Poisson random measure for every σ-finite intensity
+  (`exists_isPoissonRandomMeasure`), so the hypothesis of the `sc-levy-*` entries can be met for every
+  σ-finite `ν` (`exists_poissonRandomMeasure`). The definition is equivalent to the one with
+  independent counts of finitely many disjoint sets (`isPoissonRandomMeasure_iff_iIndepFun_count`).
+- `pp-poisson-random-measure-laplace`: `E[exp(−∫ f dN)] = exp(−∫ (1 − exp(−f)) dm)` for every measurable
+  `f ≥ 0` and every intensity `m` (`IsPoissonRandomMeasure.lintegral_exp_neg_lintegral`).
+- `pp-poisson-random-measure-counts`: the numbers of jumps with marks in pairwise disjoint sets of
+  finite intensity are independent Poisson processes
+  (`PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess`), and almost surely no two jumps share an
+  instant (`PoissonRandomMeasure.ae_count_instant`).
+
+[`WrittenDownBond`](../MathFinLibExamples/Applications/WrittenDownBond.lean) prices a bond that loses
+a fraction of its claim at every credit event, and
+[`OrderFlow`](../MathFinLibExamples/Applications/OrderFlow.lean) asks how long a market maker waits on
+each side.
+
+Not proved: that a Poisson random measure is almost surely a sum of point masses, that its law is
+determined by the Laplace functional, and the enumeration of its jumps as a sequence of times and
+marks.
 
 ### Rho from the payoff (2026-12-25)
 
@@ -599,6 +905,33 @@ theorems in the spot and the strike are their instances, with unchanged statemen
 
 Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
 Lipschitz, such as digitals.
+
+### The vanna-volga price and the broker strangle (2026-12-25)
+
+Two new `full` entries, `mf-vanna-volga` and `mf-broker-strangle`, in benchmarks/volatility_smile.json;
+module [`FxVannaVolga`](../MathFinLib/Markets/FxVannaVolga.lean). The source is Bossens, Rayée,
+Skantzos and Deelstra, §3.3 and §4.1.
+
+- The three hedging strategies (half an at-the-money straddle, a risk reversal, a butterfly) have a
+  matrix of vega, vanna and volga whose determinant is `−2 S² T φ(0) φ(d)² d³ / σ²` at strikes with
+  `d₁ = 0, d, −d` (`det_greekMatrix`). The strikes of delta `±Δ ≠ ±1/2` are such
+  (`isDeltaStrikes_flat`). So exactly one portfolio has given Greeks (`hasVolGreeks_portfolio_iff`).
+- The vanna-volga price has the two forms of eq. (19) (`price_eq`, `price_eq_marketPrices`), and a
+  portfolio of the three strategies gets its market price (`price_strategies`).
+- One volatility gives a call and a put, together, their smile value; it is unique and lies between
+  the two smile volatilities, for any strikes (`exists_brokerStrangleVol`).
+- The vega-weighted volatility solves eq. (12) read as an equality, and is the mean of the wing
+  volatilities at strikes with opposite `d₁`.
+
+The [application](../MathFinLibExamples/Applications/VannaVolgaWings.lean) takes a quoted smile,
+assumes that its wing volatilities hold at the strikes of delta ±1/4 at the at-the-money volatility
+(the hedge strikes of §4; the quotes belong to strikes with delta ±1/4 at their own volatility,
+premium included, with a foreign rate), and shows that the method returns the prices of that
+call and put at those volatilities.
+
+Not proved: any no-arbitrage or replication statement about the method, the attenuation factors of
+eq. (21), a foreign interest rate, the premium-included delta, and the broker strangle with strikes
+that move with its volatility.
 
 ### The SVI slice-crossing quartic (2026-12-24)
 
@@ -700,8 +1033,7 @@ default together under this copula. The probability of the second default given 
 ### The bond yield under the forward measure, and the cash-settled swaption (2026-12-25)
 
 Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
-`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
-corpus goes from 1549 to 1551 entries, of which 1512 are `full` (1510 before).
+`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`.
 
 - The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
   yield at the forward price is at most the mean yield under the `T₀`-forward measure
@@ -723,6 +1055,31 @@ on the curve. In the example
 curve falls and the inequality is reversed. The example does not impose Bagaria's on-average
 agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
 ratio 36/35.
+
+### The explicit finite-difference step as a trinomial tree step (2026-12-25)
+
+One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json`. The module is
+[`ExplicitFiniteDifferences`](../MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean).
+
+- One step of the explicit scheme on a log-price grid combines three neighbouring values with the
+  weights of the trinomial tree of mean `ν Δt` and variance `σ² Δt − (ν Δt)²`
+  (`fdExplicitStep_eq_trinomialProb`). Where they are non-negative, the step is a discounted mean
+  under `trinomialLaw` (`fdExplicitStep_eq_integral_trinomialLaw`).
+- The weights are non-negative, and the step keeps the order of grid functions, exactly when
+  `|ν| dx ≤ σ²` and `σ² Δt ≤ dx²` (`trinomialWeights_fdExplicitStep_nonneg_iff`,
+  `monotone_fdExplicitStep_iff`). The step then takes values bounded by `s` to values bounded by
+  `D s` (`abs_fdExplicitStep_le`).
+- Let the discount factor `D` of a step have `D(0) = 1` and `D'(0) = −r`. As `Δt` and `dx` tend to
+  zero, the rate of change of a twice differentiable function in one step tends to
+  `(σ²/2) u'' + ν u' − r u` (`tendsto_fdExplicitStep_sub_div`). From the Black–Scholes
+  call prices, one step therefore makes an error of `o(Δt)` (`tendsto_fdExplicitStep_bsCallPrice`).
+
+The [application](../MathFinLibExamples/Applications/GridTimeSteps.lean) finds the number of time
+steps a year that a grid with 2.5% spacing needs at 20% volatility, 64, and bounds the effect of an
+error in the grid values over one year.
+
+Not proved: convergence over a fixed maturity, a rate, a grid with a boundary, and the implicit and
+Crank–Nicolson schemes, which the frontier node `thm:finite-difference-scheme` asks for.
 
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
@@ -775,6 +1132,38 @@ that the conditional expectation of a payoff solves the equation
 (`thm:feynman-kac-variable-coefficient` on the blueprint frontier), and existence for general Riccati
 systems. The rate of convergence `(2 (T L_b² + L_σ²) T)ⁿ / n!` of the Picard iterates was in the
 earlier theory and is not in the library any more.
+
+### Martingale representation without a second moment (2026-12-25)
+
+Three `full` entries: `gir-mrt-local` and `gir-mrt-integrable-claim` in
+benchmarks/girsanov_finance.json, `mf-integrable-claim-hedge` in benchmarks/no_arbitrage.json.
+Modules `PredictableRepresentation` and `LocalMartingaleRepresentation` in `Probability/Brownian`,
+`Probability/Brownian/Ito/Filtered/ItoDifferentialLocalisation` and
+`Pricing/IntegrableClaimCompleteness`. Blueprint: `thm:martingale-representation-l1`, until now on
+the frontier, is tagged.
+
+- Every local martingale of the filtration generated by finitely many independent Brownian motions
+  with continuous paths is almost surely its initial value plus stochastic integrals against them
+  (`MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration`). The integrands are
+  predictable for this filtration, and their squares are integrable in time on almost every path. The
+  null sets are used only to define the integral. Nothing is asked of the jumps or the moments of the
+  local martingale. Conversely, an adapted process with continuous paths that is such an integral is a
+  local martingale.
+- An integrable variable known at `T` is its mean plus such integrals, and the integrals up to `t` give
+  its conditional means (`MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod`).
+- Both have a form on every filtration with the predictable representation property: at every horizon
+  for local martingales, up to `T` for claims, with `E[F | ℱ₀]` in place of the mean. The property
+  itself is equivalent to the representation of the conditional means of all integrable variables
+  (`MathFinLib.FilteredIto.hasPredictableRepresentation_iff_forall_integrable`).
+- In a market without drift, with as many assets as Brownian motions and an invertible loading matrix,
+  every integrable claim is the value at `T` of a self-financing portfolio whose value is a martingale
+  (`MathFinLib.exists_isSelfFinancingPortfolio_of_integrable`). The holdings are unique among those
+  with a martingale value (`MathFinLib.exists_replicating_holdings_of_integrable`). Its cost is not
+  shown to be the least cost over all self-financing portfolios.
+
+Not proved: bounds on the integrands of a martingale with an integrable maximum (the `H¹`
+refinement), and a formula for the integrands (Clark–Ocone, `thm:clark-ocone` on the blueprint
+frontier).
 
 ### Backward stochastic differential equations and recursive utility (2026-12-24)
 
@@ -1036,8 +1425,8 @@ the filtration satisfies the usual conditions; for the jump-diffusion completene
   Brownian motion this is Girsanov's theorem, for a filtration under the usual conditions and a
   locally bounded predictable drift. That the density has a mean of at least one is a hypothesis
   there (`MathFinLib.isFilteredPreBrownian_withDensity_contDoleansExp`). The library's version under
-  Novikov's condition has the natural filtration of the Brownian motion and proves the mean; neither
-  theorem contains the other.
+  Novikov's condition holds for any filtration relative to which the process is a Brownian motion,
+  and proves the mean; neither theorem contains the other.
 - A price is a local martingale for `Q` exactly if its drift is `−⟨M, L⟩`
   (`MathFinLib.IsDensityProcess.isLocalMartingale_iff_ae_eq_neg`). A continuous price with an
   equivalent local martingale measure has a predictable market price of risk `H` with
@@ -2088,8 +2477,10 @@ mathematics is in the textbooks.
   under it, and a total gain which is bounded below on `[0, T]` and nonnegative at a time vanishes
   there (`MathFinLib.Market.no_arbitrage_sum_holdingGain`).
 
-Not proved: sums along partitions by stopping times, and the stronger inequalities of Burkholder,
-Davis and Gundy. The predictable bracket is the compensator of `[M, M]`
+Not proved: sums along partitions by stopping times, and the inequalities of Burkholder, Davis and
+Gundy for martingales with jumps. For continuous local martingales they are in a section of
+2026-12-25 (`MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le`,
+`MathFinLib.IsLocalBracket.lintegral_rpow_le`). The predictable bracket is the compensator of `[M, M]`
 (`MathFinLib.isPredictableBracket_iff_covariation`). Itô's formula with jumps is in the section
 above. The first fundamental theorem for prices with jumps and the integral of processes which are
 not locally bounded are in the sections of 2026-12-24.
@@ -3018,14 +3409,14 @@ The first, the strong solution of a scalar Lipschitz equation on every horizon, 
 2026-12-24 by `sc-thm-8.2.5` and `sc-sde-lipschitz-filtered-exists-unique`. The existence half was
 Granville Gu's.
 
-`sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
-(`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
-for a general predictable `L²` integrand `φ`, the Itô integral process, with an `𝓕ᴮ_t`-measurable
-representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense for the natural
-filtration, at all times. `pricesGainsAtZero_self` is now derived through
+`sc-ito-process-bundled-martingale`, module
+`MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean` (`itoProcess_martingale`).
+Proved: for a general predictable `L²` integrand `φ`, the Itô integral process, with an
+`ℱ_t`-measurable representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense
+for the filtration `ℱ`, at all times. `pricesGainsAtZero_self` is now derived through
 `pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
 exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
-(the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).
+(the continuous version is `exists_continuous_martingale_itoProcessCLM`).
 
 ### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
 
@@ -3323,8 +3714,13 @@ takes `ConcaveOn ℝ S u` and positions that keep the wealth in `S` (log utility
 `S = (0, ∞)`, `acceptableUnderUtility_log_convex`), and the non-coherence claim is made on the
 losses with positive wealth in every state; the `Real.log` caveat is gone.
 
-Not proved: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
-image of the exponential) and of the dominance theorems; dominance for general laws on `ℝ`; the
+Follow-up #957 (`mf-first-order-dominance-real-laws` in `benchmarks/portfolio_and_performance.json`):
+`cdf_le_cdf_iff_integral_monotone_le` characterizes first-order dominance of real probability laws
+by their expectations against bounded nondecreasing utilities, in both directions.
+
+Not proved here: the converses of the Arrow–Pratt characterisations (constant `A` forces an affine
+image of the exponential) and of the finite-grid dominance theorems; second-order dominance for
+general laws on `ℝ`; the
 continuous-law distortion integral and the Wang value `m + λσ` on a Gaussian loss (the finite-space
 theory only); VaR and expected shortfall as distortions; the Euler allocation derived from degree-1
 homogeneity (it remains the algebraic identity `sum_componentVaR_eq_portfolioVaRN`).
@@ -4326,7 +4722,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
@@ -4380,7 +4776,7 @@ for the start and the sign of the revealed asset.
   (MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
   `Φ(−x) ≤ exp(−x²/2)` (`Phi_neg_le_exp`).
 - **`mf-implied-vol-limsup-tail-index`** (MathFinLib/Probability/Laws/ExpMoment/Indices.lean,
-  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
+  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node
   `thm:implied-vol-large-strike`): Gulisashvili's Lemma 4.1 and Theorem 4.2. The tail index is
   the rate at which the call price decays in the scale `w` (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`), and in a market with the money-market numéraire and a
@@ -4390,7 +4786,8 @@ for the start and the sign of the revealed asset.
   integration by parts by a cut of the strikes at the levels of the call price, which asks no
   regularity of `w`.
 - **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean,
-  Indices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
+  Indices.lean; blueprint nodes `def:exp-moment-index`,
+  `thm:exp-moment-agree`): for `w` nondecreasing and
   nonnegative on `(0, ∞)` with `w(x)/log x → ∞`, `p̂_w = p̃_w` for every probability law on the
   nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
   the maturity in the setting of the conjecture) if and only if `w` satisfies Gulisashvili's
@@ -4403,7 +4800,7 @@ for the start and the sign of the revealed asset.
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
-  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
+  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
@@ -4420,8 +4817,8 @@ for the start and the sign of the revealed asset.
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
   scale `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
-  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Probability/Laws/ExpMoment/TriplingScale.lean,
-  PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
+  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Models/ModelFree/LargeStrike/TriplingScale.lean,
+  PiterbargFormula.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
   `p̃_w = 1` and `p̂_w = 3`. In every market with the money-market numéraire whose asset at
@@ -4452,7 +4849,11 @@ for the start and the sign of the revealed asset.
   smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`); and positive widths that are
   eventually below `exp(−c·w(x_n))` for every `c`, under the same conditions on the scale, keep
   the tail index of the atoms
-  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). For widths frequently above a
+  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). The general statement at both
+  bounds together is `tailExpMomentIndex_expSpreadLaw_eq_liminf`: under the same conditions on the
+  scale, with positive widths eventually at most `1`, the tail index is the smaller of the atoms'
+  and `1 + λ`, with `λ` the liminf of `−log(δ_n)/w(x_n)`; the exact-positive-rate and
+  infinite-rate statements are its cases. For widths frequently above a
   positive constant the bound is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`), the
   exponential-moment index when moreover the scale dominates the logarithm and gains a vanishing
   fraction of its height over each interval, and every width is at least a positive constant
@@ -4463,7 +4864,8 @@ for the start and the sign of the revealed asset.
   `TriplingScale.tailExpMomentIndex_spreadLaw`): `3` at `c = 2`, where the intervals are
   `(n, n + exp(−2·w(n))]`, and `1` over the half cells, `c = 0`.
 - **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
-  MathFinLib/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
+  MathFinLib/Pricing/RevealedMarket.lean; blueprint nodes `def:revealed`, `thm:revealed-market`, `thm:market-of-law`):
+  the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
   `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
   measure for which `D` is integrable prices it up to every horizon if and only if it is a
@@ -4479,18 +4881,23 @@ for the start and the sign of the revealed asset.
   a finite mean and unbounded support is, for every `T > 0` and every real rate, the law at `T`
   of the asset of a stock-price model, the bundle `Market.IsStockPriceModel` of the conditions
   of Gulisashvili's class without the sign of the rate
-  (`Market.exists_isStockPriceModel_map_asset_eq`): the positive part of the value is revealed
+  (`Market.exists_isStockPriceModel_map_asset_eq`). The model is the market of the law,
+  `Market.ofLaw` (`Market.isStockPriceModel_ofLaw`, `Market.map_asset_ofLaw`): the positive part
+  of the value is revealed
   at a time that is uniform on `(0, T]` and takes its values there, so the price starts at the
   quote and is nonnegative in every scenario. In a stock-price model the asset delivered at any
   date is worth the initial price, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`); and, with the other conditions, calls of
   every positive maturity that are worth something at arbitrarily large strikes give the calls at
-  every strike, and the positive initial price, that the bundle asks
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The one-date market is the
+  every strike that the bundle asks
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The Black–Scholes market
+  with the physical drift equal to the rate, for a positive spot and volatility, is a concrete
+  witness of the class: its own physical measure prices it at every horizon and its calls of
+  positive maturity have positive prices
+  (`Contracts.BlackScholes.isStockPriceModel_market`). The one-date market is the
   case of a deterministic date: its information is defined as that of a revelation at the date
-  (`Market.dateFiltration`),
-  up to that date its asset is the asset of this market
+  (`Market.dateFiltration`), up to that date its asset is the asset of this market
   (`Market.asset_revealed_eq_asset_oneDate`), and `Market.isPricingMeasure_oneDate` is now the
   theorem of the revealed market carried over by `Market.IsPricingMeasure.congr`: a pricing
   measure up to a horizon reads only the reference measure, the information and the deflated
@@ -6915,7 +7322,8 @@ general case under Novikov's condition, stayed `reduced_core` then and is `full`
 Seven structure entries encoded "independent increments" the same pairwise way, and each now uses
 `HasIndepIncrements`: the definitions `bm-def-5.1.1` (Brownian motion) and `cv-poisson-def`
 (Poisson process), whose scope notes call them faithful encodings; the specifications
-`bm-thm-5.1.7`, `bm-cor-5.3.4` and `bm-thm-5.3.5`, which assume the Brownian axioms;
+`bm-thm-5.1.7`, `bm-cor-5.3.4` and `bm-thm-5.3.5`, which assume the Brownian axioms (all three are
+proved from `IsBrownianReal` since, `bm-thm-5.3.5` on 2026-12-25);
 `sc-thm-9.1.1`, whose assumed conclusion is Gaussian independent increments; and `sc-thm-9.1.8`,
 which has both. The two definitions also move from the index `ℝ` to `ℝ≥0`: indexed by `ℝ`, the
 Brownian increment law constrained negative times as well. The specifications keep the index `ℝ`,
@@ -7478,7 +7886,7 @@ tagged).
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as
-> `ItoIntegralProcessGeneral.integral_itoIntegralCLM`, not assumed.
+> `FilteredIto.CommonProcessGeneral.integral_itoIntegralCLM`, not assumed.
 > **`gir-thm-9.3.4` flips `reduced_core → full`** (14 → 13 reduced cores): it had been a `Prop`
 > structure whose conclusion was a bundled field read off by projection, and it now re-exports
 > `martingale_representation`, the process form the entry states.
@@ -8058,7 +8466,7 @@ tagged).
 > a.e.-identification pass names it (`gfx =ᵐ [f_x(·,B_·)]`).
 > Axioms-clean `[propext, Classical.choice, Quot.sound]`. Earlier:
 > **The unbounded-horizon Itô integral is a continuous local martingale on
-> the whole half-line `ℝ≥0`** (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`,
+> the whole half-line `ℝ≥0`** (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`,
 > entry `sc-ito-infinite-local-martingale`, **`full`**): an everywhere-continuous
 > representative modifying the process at *every* `t`. The per-horizon `[0,T=n]` continuous
 > local martingales are **glued** — horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
@@ -8069,11 +8477,11 @@ tagged).
 > `itoProcessL2Inf_isMartingale` through `condExp_sup_nulls`. This crowns the
 > pathwise-regularity layer (2026-06-26): the
 > L²-valued process `(φ●B)_t` has a **continuous modification on `[0,T]`**
-> (`Probability/Brownian/Ito/ItoIntegralProcessContinuousModification.lean`, entry
+> (`Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, entry
 > `sc-ito-general-continuous-modification`, **`full`**) — the first sample-path result for the
 > *general* integrand, via Degenne's continuous-time Doob maximal inequality + Borel–Cantelli
 > on a fast subsequence — upgraded to a genuine **continuous local martingale**
-> (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`, entry
+> (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, entry
 > `sc-ito-general-local-martingale`, **`full`**): the everywhere-continuous representative,
 > adapted to the **null-augmented** Brownian filtration `𝓕ᴮ ⊔ 𝓝`, meets Degenne's
 > `IsLocalMartingale` interface. The measure-theoretic core is `condExp_sup_nulls`
@@ -8124,7 +8532,7 @@ tagged).
 >
 > **Summit B / B1b round (2026-06-12).** The **general-integrand** Itô integral
 > `(φ●B)_t = ∫₀ᵗ φ dB` for a general predictable `φ ∈ L2Predictable[0,T]`, as a
-> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`).
+> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`).
 > It extends B1a (simple integrands) by density along the *same* `simpleAssemblyHorizon`
 > embedding that builds the terminal CLM `itoIntegralCLM`, so the bridge to B1a
 > is definitional (`extendOfNorm_eq`). The key identity
@@ -8137,7 +8545,7 @@ tagged).
 >
 > **Isometry round (2026-06-12).** The explicit per-t isometry
 > `E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds` — deferred at B1b — is now **proved**
-> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/ItoIntegralProcessIsometry.lean`, entry
+> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/Filtered/CommonProcessIsometry.lean`, entry
 > `sc-ito-general-time-isometry`): the band-restricted simple-process isometry
 > (B1a's per-endpoint-`∧t`-truncated rectangle double sum = the joint-overlap-`∩(0,t]`
 > double sum, equal by a pure-ℝ interval-length identity) transfers to all predictable
@@ -8590,7 +8998,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > Three full entries complete the pathwise-regularity layer. (1) **Continuous
 > modification on `[0,T]`** (`sc-ito-general-continuous-modification`,
 > `exists_continuous_modification_itoProcess`,
-> `Probability/Brownian/Ito/ItoIntegralProcessContinuousModification.lean`, corpus 290): the
+> `Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, corpus 290): the
 > general-integrand Itô process `t ↦ (φ●B)_t` admits an a.s.-continuous
 > representative agreeing a.e. with the L² value at each `t ≤ T`. Route: Degenne's
 > continuous-time Doob maximal inequality → Chebyshev on simple-process maxima →
@@ -8599,7 +9007,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > The running-max keystone binds the pathwise norm under the supremum over `[0,T]`.
 > (2) **Continuous local martingale on `[0,T]`** (`sc-ito-general-local-martingale`,
 > `exists_continuous_localMartingale_modification`,
-> `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`, corpus 291): the
+> `Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, corpus 291): the
 > continuous modification is upgraded to a genuine `IsLocalMartingale` on the
 > **null-augmented** Brownian filtration `𝓕ᴮ ⊔ 𝓝`. The measure-theoretic core is
 > `condExp_sup_nulls` (conditioning on the null augmentation agrees a.e. with
@@ -8609,7 +9017,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > (sorry-backed) general càdlàg modification. (3) **Continuous local martingale on
 > `[0,∞)`** (`sc-ito-infinite-local-martingale`,
 > `exists_continuous_localMartingale_modification_infinite`,
-> `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`, corpus 292): the
+> `Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, corpus 292): the
 > per-horizon `[0,T=n]` continuous local martingales are **glued** into one path
 > continuous on all of `ℝ≥0`. Horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
 > resting on a hand-built `[0,T]` clamp of Degenne's `SimpleProcess` and the
@@ -8696,8 +9104,9 @@ contains the null sets at time zero. The only-if direction is the uniqueness of 
 decomposition. The entry was restated on 2026-12-24; until then it was for one Brownian motion, its
 null-augmented filtration and coefficients with continuous paths. Blueprint:
 `thm:ito-process-local-martingale-iff-zero-drift` tagged; it replaces
-`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. Not here: an
-infinite horizon.
+`thm:local-martingale-iff-zero-drift` in the `uses` of `thm:hjm-drift-condition`. An infinite
+horizon, for a process without drift, is `MathFinLib.HasItoDifferential.isLocalMartingale` in the
+same module.
 
 ### Gaussian exercise tilt and two-factor bond pricing (2026-12-10)
 
@@ -8790,7 +9199,8 @@ for two independent families of i.i.d. exponential interarrival times, the merge
 `A` and in `Aᶜ` are independent with laws `Poisson(p r t)` and `Poisson((1 - p) r t)`. Both are the
 time-`t` marginals from time `0`; the law of an increment `N_t - N_s` needs the increment law of the
 arrival-time construction, which is not in the library, so the former increment form is not stated
-and the entries say so.
+and the entries say so. (Since 2026-12-25 it is, and both entries state their theorems for the
+processes.)
 
 ### Callable bonds and Bermudan swaptions as exercise claims (2026-12-10)
 
@@ -9173,7 +9583,7 @@ its consumers live; statement and proof are unchanged. `DriftUniqueness.lean` no
 contains the common change of variables between `timeMeasure` and real interval integrals.
 The Itô, HJM, and drift-uniqueness statements use that proof. HJM now calls
 `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral` directly. The public theorem
-`ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` retains its name and statement.
+`timeMeasure_Ioc_eq_interval`, now in the namespace `ItoIntegralL2`, keeps its statement.
 What still separates the folder from
 importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
 `PointwiseBracket` (BrownianMartingale, ItoIntegralAgainstMartingale, CommonL2),
@@ -9363,6 +9773,32 @@ before the ex-date), which for `r ≥ 0` would follow from optional sampling of 
 value on each side of the ex-date and for `r < 0` is false; and Black's printed escrowed-spot
 substitution for the leg maturing at `T`, which prices the same forward but a different European
 value than the exact shifted-strike price the lower bound uses.
+
+### Proportional transaction costs and shadow prices on a finite space (2026-12-25)
+
+Three `full` entries in `benchmarks/portfolio_and_performance.json`.
+
+`mf-shadow-price-finite`, in `MathFinLib/Choice/Utility/ShadowPrice.lean`: on a finite probability
+space, a consumption plan that is optimal with adapted bid and ask prices is optimal without spread
+at some adapted price between them, and that price gives a consistent price system
+(`exists_shadowPrice_of_qualification`). The utilities live on upper sets of consumption levels,
+and either some plan consumes inside every domain or the optimal plan is at the bottom of every
+domain. Two corollaries need no such hypothesis: utilities of nonnegative consumption, with a
+positive bid at date 0 and nonnegative endowments (`exists_shadowPrice`), and a utility finite on
+the whole line at the last date (`exists_shadowPrice_of_domain_eq_univ`).
+
+`mf-shadow-price-finite-counterexample`, in `ShadowPriceCounterexample.lean`: without the
+hypothesis the conclusion can fail. With `√(c − 1/2)` on `[1/2, ∞)` at date 0 there is an optimum and
+no shadow price (`not_exists_shadowPrice`).
+
+`mf-transaction-costs-only-restrict`, in `MathFinLib/Pricing/ProportionalCosts.lean`: in the market
+with proportional costs in continuous time (`ProportionalCostMarket`), a strategy that is
+self-financing with costs satisfies the budget without spread at every càdlàg price between bid and
+ask, and its liquidation value is at most its value at that price
+(`IsSelfFinancing.budget_of_mem_spread`, `liquidation_le`).
+
+The blueprint node `thm:shadow-price-finite` was reworded: the condition on consumption is part of its
+statement.
 
 ## History
 

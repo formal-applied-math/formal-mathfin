@@ -79,7 +79,7 @@ noncomputable def callUnits : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ := hedgeBank
 /-- The hedge is self-financing in currency, up to and including the expiry. -/
 theorem callHedge_inCurrency :
     IsSelfFinancing callMarket driver 1 (fun _ ↦ callShares) callUnits :=
-  europeanCall_isSelfFinancing measurable_brownian (driver.filtered ()) continuous_brownian
+  europeanCall_isSelfFinancing (driver.filtered ()) continuous_brownian
     le_sup_right one_pos (by norm_num) (by norm_num) (by norm_num) 0.05 0.05
 
 /-- **The call hedge with the stock as numéraire.** In shares, the value of the hedge is an Itô

@@ -68,14 +68,15 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     let call := europeanCall K T
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
     let C := bsCallPrice K r σ S_0 T
-    let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T hBm vol) ↦
-      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM hB T hBm vol ψ ω
+    let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T vol) ↦
+      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBm) T vol ψ ω
     M.price Q call = C ∧
-      (∀ t ≤ T, pricePath hB T hBm S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
-      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T hBm vol),
-        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM hB T hBm vol ψ ω} = C ∧
+      (∀ t ≤ T, pricePath (hB.isFilteredPreBrownian hBm) T S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
+      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T vol),
+        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBm) T vol ψ ω} = C ∧
       ∃ ψ, replicates ψ ∧
-        (⇑ψ =ᵐ[bracketMeasure T hBm vol]
+        (⇑ψ =ᵐ[bracketMeasure T vol]
           fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ (girsanovDriver W θ H) ()) z.1 z.2) ∧
         ∀ ψ', replicates ψ' → ψ' = ψ := by
   intro θ Q₀ hB hBm vol M call claim C replicates

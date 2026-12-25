@@ -223,7 +223,7 @@ theorem deflatedGains_ae_eq_condExp (h : M.CashflowValueInputs Q c) (t : ℝ≥0
 /-- Deflated ex-dividend value plus cumulative deflated payments is a martingale. -/
 theorem deflatedGains_martingale (h : M.CashflowValueInputs Q c) :
     Martingale (M.deflatedGains Q c) M.𝓕 Q := by
-  refine (martingale_condExp (M.cashflowPV c) M.𝓕 Q).congr_ae
+  refine (martingale_condExp (M.cashflowPV c) M.𝓕 Q).congr
     (fun t ↦ ?_) (fun t ↦ (deflatedGains_ae_eq_condExp h t).symm)
   rw [deflatedGains, deflator_mul_exDividendPriceAt]
   exact (h.paid_adapted t).add stronglyMeasurable_condExp

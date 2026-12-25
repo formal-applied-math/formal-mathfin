@@ -71,6 +71,8 @@ equivalent martingale measure, Doléans exponential, JEL G13, MSC 91G20, MSC 60G
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
@@ -159,13 +161,12 @@ theorem bs_discounted_isEMM
 section Novikov
 
 open Filter Topology
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
 
 /-- **The Girsanov measure of a predictable market price of risk is an equivalent martingale
-measure.** Let `B` be a Brownian motion with its natural filtration, `θ` a predictable market price
+measure.** Let `B` be a Brownian motion on the filtration `ℱ`, `θ` an `ℱ`-predictable market price
 of risk with `E exp(½∫₀ᵀθ² ds) < ∞`, `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` the Doléans density built
 from the Itô integral of the class `φ` of `θ`, `Q = Z_T·μ`, and `B^θ_t
 = B_t + ∫₀^{t∧T}θ ds` (`BthetaPred`). Then the
@@ -178,24 +179,23 @@ The martingale property is the exponential-martingale field of `isExpQMartingale
 risk is `bs_discounted_isEMM`, proved on the Wald exponential, not as an instance of this one;
 that `t ↦ Z_t` is a martingale and path continuity of `B^θ` are not part of the statement. -/
 theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
-      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (S_0 σ : ℝ) :
-    IsEMM (natFiltration hBmeas) μ
+      ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (S_0 σ : ℝ) : IsEMM ℱ μ
       (fun (t : ℝ≥0) ω ↦ S_0 * Real.exp
         (σ * BthetaPred B θ T t ω - σ ^ 2 * (t : ℝ) / 2)) T
       (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
-  have hY := isExpQMartingale_of_novikov hB hBmeas T hpred φ hφ hNov
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω)) := by
+  have hQ := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
+  have hY := isExpQMartingale_of_novikov hB T hpred φ hφ hNov
   have hcont (t : ℝ≥0) : Continuous fun x : ℝ ↦ S_0 * Real.exp (σ * x - σ ^ 2 * (t : ℝ) / 2) := by
     fun_prop
   refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
-      (measurable_contDoleansExp hB hBmeas T hpred φ).aemeasurable
+      (measurable_contDoleansExp hB T hpred φ).aemeasurable
       (ae_of_all _ fun ω ↦ contDoleansExp_pos _ _ _ ω) hQ,
     martingale_min_of_setIntegral_eq
       (fun t _ ↦ (hcont t).comp_stronglyMeasurable (hY.adapted t))

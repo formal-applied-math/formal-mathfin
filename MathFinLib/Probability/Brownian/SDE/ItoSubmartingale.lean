@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.QuadraticEstimates
 
@@ -218,8 +219,7 @@ theorem HasItoDifferential.exists_martingale_exp (h0 : nullsAlg mΩ μ ≤ ℱ 0
     ∃ N : ℝ≥0 → Ω → ℝ, Martingale N ℱ μ ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧ ClassD N ℱ μ ∧
       ∀ᵐ ω ∂μ, ∀ t, N t ω = Real.exp (L (min t T) ω - L 0 ω) := by
   choose v hv hve using fun j ↦ (hL.noise j).exists_pathwiseSquareIntegrable
-  obtain ⟨M, hM, hMa, hMc, hM0, hMd, hMe⟩ := hL.exists_isLocalMartingale h0 hBc
-  obtain ⟨N, hN, -, -, -, -, hNe⟩ := (hMd.mul hBc h0 hMd).exists_isLocalMartingale h0 hBc
+  obtain ⟨M, hM, hMa, hMc, hM0, hMd, hb, hMe⟩ := hL.exists_isLocalBracket h0 hBc hv hve
   let u (s : ℝ≥0) (ω : Ω) : ℝ := ∑ j, v j s ω ^ 2
   have hu0 (s : ℝ≥0) (ω : Ω) : 0 ≤ u s ω := Finset.sum_nonneg fun j _ ↦ sq_nonneg _
   have hup : IsStronglyPredictable ℱ u :=
@@ -231,17 +231,8 @@ theorem HasItoDifferential.exists_martingale_exp (h0 : nullsAlg mΩ μ ≤ ℱ 0
     filter_upwards [ae_all_iff.2 h1] with s h2
     exact Finset.sum_congr rfl fun j _ ↦ by rw [h2 j]
   let A (t : ℝ≥0) (ω : Ω) : ℝ := driftPath u (min t T) ω
-  have hAi : IsIncreasingProcess ℱ A :=
-    { adapted := fun t ↦ ((AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
-        hup.isStronglyProgressive) (min t T)).mono (ℱ.mono (min_le_left _ _))
-      zero := fun ω ↦ by simp [A, driftPath]
-      mono := fun ω s t hst ↦ setIntegral_mono_set ((hui ω).mono_measure
-          (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right (min_le_right _ _))))
-        (ae_of_all _ fun s ↦ hu0 s ω)
-        (ae_of_all _ (Ioc_subset_Ioc_right (min_le_min_right _ hst)))
-      continuous := fun ω ↦
-        (AdaptedDrift.continuousOn_setIntegral_Ioc (hui ω)).comp_continuous
-          (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right _ _⟩ }
+  have hA : IsLocalBracket ℱ μ M A := hb
+  have hAi : IsIncreasingProcess ℱ A := hA.1
   have hcongr {f g : ℝ≥0 → Ω → ℝ} {ω : Ω} (h : ∀ᵐ s ∂timeMeasureT T, f s ω = g s ω) {t : ℝ≥0}
       (ht : t ≤ T) : driftPath f t ω = driftPath g t ω :=
     integral_congr_ae (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right ht) h)
@@ -251,16 +242,6 @@ theorem HasItoDifferential.exists_martingale_exp (h0 : nullsAlg mΩ μ ≤ ℱ 0
     have h3 := h1 (min t T)
     rw [min_assoc, min_self] at h3
     linarith
-  have hb : IsLocalBracket ℱ μ M A := by
-    refine ⟨hAi, isLocalMartingale_congr_ae hN (fun t ↦ ((hMa t).pow 2).sub (hAi.adapted t))
-      (fun ω ↦ (((hMc ω).pow 2).sub (hAi.continuous ω)).isCadlag) ?_⟩
-    filter_upwards [hNe, hMf, hue] with ω h1 h2 h3 t
-    have h4 := h1 t
-    rw [h2, hM0, hcongr (g := u) (h3.mono fun s hs ↦ ?_) (min_le_right t T)] at h4
-    · simp only [A]
-      linarith
-    · rw [hs]
-      simp [pow_two]
   have hKM : CondMeanLE ℱ μ T (fun t ω ↦ ENNReal.ofReal (A T ω - A t ω)) (ENNReal.ofReal K) := by
     refine CondMeanLE.mono hK (fun t ht ↦ ?_) le_rfl
     filter_upwards [hue] with ω h1
@@ -312,7 +293,7 @@ theorem HasItoDifferential.exists_martingale_exp (h0 : nullsAlg mΩ μ ≤ ℱ 0
     · simp only [Real.deriv_exp, ← pow_two]
       ring
   obtain ⟨hN, hND⟩ :=
-    hb.martingale_exp_of_isLocalMartingale hM hMa hMc hM0 hexp ENNReal.ofReal_ne_top hKM
+    hA.martingale_exp_of_isLocalMartingale hM hMa hMc hM0 hexp ENNReal.ofReal_ne_top hKM
   refine ⟨_, hN, fun ω ↦ (Real.continuous_exp.comp (hAc ω)).comp
     (continuous_id.min continuous_const), hND, ?_⟩
   filter_upwards [hMe, hMf, hue] with ω h1 h2 h3 t

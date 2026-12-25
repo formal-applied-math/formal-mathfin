@@ -38,7 +38,7 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonLocality (stepSP)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
     ae_fst_mem_Ioc_trimMeasureT)
@@ -47,10 +47,10 @@ namespace ItoIntegralRiemannBridge
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
 
 include hB
 
@@ -151,13 +151,13 @@ lemma tendsto_norm_toLp_sub' {α : Type*} {m : MeasurableSpace α} {ν : Measure
 omit hB in
 /-- **The uncurried step process is a sum of cell indicators**:
 `uncurry (stepσ n) (s,ω) = ∑_{k<n} 𝟙_{(tₖ,t_{k+1}]}(s)·θ(tₖ)ω`. -/
-lemma uncurry_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma uncurry_stepσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) (s : ℝ≥0) (ω : Ω) :
-    Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val (s, ω)
+    Function.uncurry ⇑(stepσ hadap hbdd T n).val (s, ω)
       = ∑ k ∈ Finset.range n, (Set.Ioc (unifPart T n k) (unifPart T n (k + 1))).indicator
           (fun _ ↦ θ (unifPart T n k) ω) s := by
-  change ⇑(stepσ hBmeas hadap hbdd T n).val s ω = _
+  change ⇑(stepσ hadap hbdd T n).val s ω = _
   rw [stepσ, AddSubmonoidClass.coe_finsetSum, SimpleProcess.coe_finset_sum, Finset.sum_apply,
     Finset.sum_apply,
     ← Finset.sum_attach (Finset.range n) (fun k ↦
@@ -171,22 +171,22 @@ lemma uncurry_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω →
 
 omit hB in
 /-- On `(0, T]` the step process is `0` or a value of `θ`, so it inherits the bound `C`. -/
-lemma abs_uncurry_stepσ_le (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma abs_uncurry_stepσ_le {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) {s : ℝ≥0} (hs : s ∈ Set.Ioc 0 T)
-    (ω : Ω) : |Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val (s, ω)| ≤ C :=
-  uncurry_stepσ hBmeas hadap hbdd T n s ω ▸ abs_sum_indicator_unifPart_le T n hs
+    (ω : Ω) : |Function.uncurry ⇑(stepσ hadap hbdd T n).val (s, ω)| ≤ C :=
+  uncurry_stepσ hadap hbdd T n s ω ▸ abs_sum_indicator_unifPart_le T n hs
     ((abs_nonneg _).trans (hbdd 0 ω)) fun t ↦ hbdd t ω
 
 omit hB in
 /-- **The step processes converge where the path is continuous**: at a time `s ∈ (0, T]` at which
 `s ↦ θ_s ω` is continuous within `[0, T]`, `stepσ n (s, ω) → θ_s ω`
 (`tendsto_sum_indicator_unifPart` along the path). -/
-lemma tendsto_uncurry_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma tendsto_uncurry_stepσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) {s : ℝ≥0} (hs : s ∈ Set.Ioc 0 T) {ω : Ω}
     (hcont : ContinuousWithinAt (fun s : ℝ≥0 ↦ θ s ω) (Set.Icc 0 T) s) :
-    Tendsto (fun n ↦ Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val (s, ω)) atTop
+    Tendsto (fun n ↦ Function.uncurry ⇑(stepσ hadap hbdd T n).val (s, ω)) atTop
       (𝓝 (θ s ω)) := by
   simp only [uncurry_stepσ]
   exact tendsto_sum_indicator_unifPart T hs hcont
@@ -194,41 +194,42 @@ lemma tendsto_uncurry_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 �
 /-- **Riemann ↔ CLM bridge, adapted case.** For a bounded (`|θ| ≤ C`) adapted (`𝓕`-measurable in
 each `t`) continuous (every path `s ↦ θ_s ω`) integrand, the uniform-partition Riemann–Itô sums
 `∑ θ(tₖ)·ΔBₖ` converge in `L²(μ)` to `itoIntegralCLM (processToLp θ)`. -/
-theorem itoIntegralCLM_of_bdd_adapted_cont (hBmeas : ∀ t, Measurable (B t))
+theorem itoIntegralCLM_of_bdd_adapted_cont
     {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    Tendsto (fun n ↦ (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n))
-      atTop (𝓝 (itoIntegralCLM hB T hBmeas
-        (processToLp (μ := μ) T hBmeas hadap hcont hbdd))) := by
-  set f : ℕ → ℝ≥0 × Ω → ℝ := fun n ↦ Function.uncurry ⇑(stepσ hBmeas hadap hbdd T n).val with hf
+    Tendsto (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
+      (riemannσ (B := B) θ T n))
+      atTop (𝓝 (itoIntegralCLM hB T
+        (processToLp (μ := μ) T hadap hcont hbdd))) := by
+  set f : ℕ → ℝ≥0 × Ω → ℝ := fun n ↦ Function.uncurry ⇑(stepσ hadap hbdd T n).val with hf
   set gθ_fn : ℝ≥0 × Ω → ℝ := Function.uncurry θ with hgθ
-  have hf_memLp : ∀ n, MemLp (f n) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-    fun n ↦ memLp_uncurry_trimMeasureT T (natFiltration hBmeas) _
-  have hgθ_memLp : MemLp gθ_fn 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-    memLp_uncurry_of_bdd_adapted_cont T hBmeas hadap hcont hbdd
+  have hf_memLp : ∀ n, MemLp (f n) 2 (trimMeasureT (μ := μ) T ℱ) :=
+    fun n ↦ memLp_uncurry_trimMeasureT T ℱ _
+  have hgθ_memLp : MemLp gθ_fn 2 (trimMeasureT (μ := μ) T ℱ) :=
+    memLp_uncurry_of_bdd_adapted_cont T hadap hcont hbdd
   -- `trimMeasureT` is supported on `(0,T] × Ω`
-  have hsupp := ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)
+  have hsupp := ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ
   -- the uncurried step functions converge a.e. to `θ` (cell collapse + path continuity)
-  have hae_conv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+  have hae_conv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
       Tendsto (fun n ↦ f n z) atTop (𝓝 (gθ_fn z)) := by
     filter_upwards [hsupp] with z hz
-    exact tendsto_uncurry_stepσ hBmeas hadap hbdd T hz (hcont z.2).continuousWithinAt
+    exact tendsto_uncurry_stepσ hadap hbdd T hz (hcont z.2).continuousWithinAt
   -- uniform bound `|f n| ≤ C` a.e.
-  have hf_bdd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), |f n z| ≤ C := fun n ↦
+  have hf_bdd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), |f n z| ≤ C := fun n ↦
       by
     filter_upwards [hsupp] with z hz
-    exact abs_uncurry_stepσ_le hBmeas hadap hbdd T n hz z.2
+    exact abs_uncurry_stepσ_le hadap hbdd T n hz z.2
   -- L² convergence of the integrals (dominated convergence, bound `(2C)²`)
   have hint : Tendsto (fun n ↦ ∫ z, (f n z - gθ_fn z) ^ 2
-      ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+      ∂(trimMeasureT (μ := μ) T ℱ))
       atTop (𝓝 0) := by
-    have hlim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+    have hlim : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
         Tendsto (fun n ↦ (f n z - gθ_fn z) ^ 2) atTop (𝓝 ((fun _ ↦ (0 : ℝ)) z)) := by
       filter_upwards [hae_conv] with z hz
       simpa using ((hz.sub_const (gθ_fn z)).pow 2)
-    have hbnd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+    have hbnd : ∀ n, ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
         ‖(f n z - gθ_fn z) ^ 2‖ ≤ (2 * C) ^ 2 := by
       intro n
       filter_upwards [hf_bdd n, hsupp] with z hzb hz
@@ -243,26 +244,28 @@ theorem itoIntegralCLM_of_bdd_adapted_cont (hBmeas : ∀ t, Measurable (B t))
     simpa using this
   have hLp : Tendsto (fun n ↦ (hf_memLp n).toLp (f n)) atTop (𝓝 (hgθ_memLp.toLp gθ_fn)) :=
     tendsto_iff_norm_sub_tendsto_zero.mpr (tendsto_norm_toLp_sub' hf_memLp hgθ_memLp hint)
-  have key : ∀ n, itoIntegralCLM hB T hBmeas ((hf_memLp n).toLp (f n))
-      = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := fun n ↦
-    itoIntegralCLM_stepσ hB hBmeas hadap hbdd T n
-  have htarget : hgθ_memLp.toLp gθ_fn = processToLp (μ := μ) T hBmeas hadap hcont hbdd := rfl
+  have key : ∀ n, itoIntegralCLM hB T ((hf_memLp n).toLp (f n))
+      = (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
+        (riemannσ (B := B) θ T n) := fun n ↦
+    itoIntegralCLM_stepσ hB hadap hbdd T n
+  have htarget : hgθ_memLp.toLp gθ_fn = processToLp (μ := μ) T hadap hcont hbdd := rfl
   rw [← htarget]
   exact (Filter.tendsto_congr key).mp
-    (((itoIntegralCLM hB T hBmeas).continuous.tendsto _).comp hLp)
+    (((itoIntegralCLM hB T).continuous.tendsto _).comp hLp)
 
 /-- **The Riemann–Itô sums converge in measure to `∫₀ᵀ θ dB`.** From the `L²` convergence
 `itoIntegralCLM_of_bdd_adapted_cont` via `tendstoInMeasure_of_tendsto_Lp`, transported from the
 `Lp` classes to the `riemannσ` functions. -/
-theorem tendstoInMeasure_riemannσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+theorem tendstoInMeasure_riemannσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω)) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
     TendstoInMeasure μ (fun n ↦ riemannσ (B := B) θ T n) atTop
-      ⇑(itoIntegralCLM hB T hBmeas (processToLp (μ := μ) T hBmeas hadap hcont hbdd)) := by
+      ⇑(itoIntegralCLM hB T (processToLp (μ := μ) T hadap hcont hbdd)) := by
   refine TendstoInMeasure.congr
-    (fun n ↦ (memLp_riemannσ hB hBmeas hadap hbdd T n).coeFn_toLp) EventuallyEq.rfl ?_
+    (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).coeFn_toLp)
+    EventuallyEq.rfl ?_
   exact tendstoInMeasure_of_tendsto_Lp
-    (itoIntegralCLM_of_bdd_adapted_cont hB hBmeas hadap hcont hbdd T)
+    (itoIntegralCLM_of_bdd_adapted_cont hB hadap hcont hbdd T)
 
 end ItoIntegralRiemannBridge
 end MathFinLib

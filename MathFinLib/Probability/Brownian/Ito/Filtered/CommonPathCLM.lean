@@ -125,8 +125,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- The simple Itô integral at a fixed time is a measurable random variable. -/
 theorem measurable_itoSimpleProcess (hBmeas : ∀ t, Measurable (B t)) (V : SimpleProcess ℝ ℱ)
-    (t : ℝ≥0) : Measurable (itoSimpleProcess hBmeas V t) := by
-  rw [show itoSimpleProcess hBmeas V t
+    (t : ℝ≥0) : Measurable (itoSimpleProcess B V t) := by
+  rw [show itoSimpleProcess B V t
         = fun ω ↦ ∑ p ∈ V.value.support, V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)
       from funext fun ω ↦ by rw [itoSimpleProcess_apply]; rfl]
   exact Finset.measurable_sum _ fun p _ ↦
@@ -135,37 +135,37 @@ theorem measurable_itoSimpleProcess (hBmeas : ∀ t, Measurable (B t)) (V : Simp
 /-- The continuous modification is a measurable random variable at each time. -/
 theorem measurable_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) :
-    Measurable fun ω ↦ itoContinuousMod T hBmeas φ t ω :=
+    Measurable fun ω ↦ itoContinuousMod T B φ t ω :=
   (StronglyMeasurable.limUnder (l := atTop) fun n ↦
-    (measurable_itoSimpleProcess hBmeas ((approxSeq T hBmeas φ).choose n).val t).stronglyMeasurable
+    (measurable_itoSimpleProcess hBmeas ((approxSeq T φ).choose n).val t).stronglyMeasurable
     ).measurable
 
 /-- **Doob's `L²` inequality up to a time `u`, for a `T`-bounded simple integral**:
 `E[sup_{t ≤ u} |(V ● B)_t|²] ≤ 4 E[(V ● B)_u²]`; at `u = T` the right side is `4 ‖V‖²`. -/
 theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T u : ℝ≥0)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T u : ℝ≥0)
     (V : TBoundedSP T ℱ) :
-    ∫⁻ ω, (⨆ t ≤ u, ‖itoSimpleProcess hBmeas V.val t ω‖ₑ) ^ (2 : ℝ) ∂μ
+    ∫⁻ ω, (⨆ t ≤ u, ‖itoSimpleProcess B V.val t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ 4 * ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) := by
-  have hmax := (itoSimpleProcess_isMartingale hB hBmeas V.val).lintegral_iSup_le_enorm_rpow_le u
-    (fun ω ↦ (itoSimpleProcess_pathContinuous hBmeas hBcont V.val ω).isRightContinuous)
+  have hmax := (itoSimpleProcess_isMartingale hB V.val).lintegral_iSup_le_enorm_rpow_le u
+    (fun ω ↦ (itoSimpleProcess_pathContinuous hBcont V.val ω).isRightContinuous)
     one_lt_two
   have hc : ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ)) = 4 := by rw [Real.rpow_two]; norm_num
-  have hterm : ‖itoSimpleProcessLp hB hBmeas V.val u‖
+  have hterm : ‖itoSimpleProcessLp hB V.val u‖
       = ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ := by
     rw [itoProcessCLM_simpleAssemblyT]
-  have hae : ∀ᵐ ω ∂μ, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ
-      = ‖itoSimpleProcessLp hB hBmeas V.val u ω‖ₑ := by
-    filter_upwards [(memLp_itoSimpleProcess hB hBmeas V.val u).coeFn_toLp] with ω h
+  have hae : ∀ᵐ ω ∂μ, ‖itoSimpleProcess B V.val u ω‖ₑ
+      = ‖itoSimpleProcessLp hB V.val u ω‖ₑ := by
+    filter_upwards [(memLp_itoSimpleProcess hB V.val u).coeFn_toLp] with ω h
     rw [itoSimpleProcessLp, h]
-  have hI : ∫⁻ ω, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
+  have hI : ∫⁻ ω, ‖itoSimpleProcess B V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
       = ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) :=
-    calc ∫⁻ ω, ‖itoSimpleProcess hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
-        = ∫⁻ ω, ‖itoSimpleProcessLp hB hBmeas V.val u ω‖ₑ ^ (2 : ℝ) ∂μ :=
+    calc ∫⁻ ω, ‖itoSimpleProcess B V.val u ω‖ₑ ^ (2 : ℝ) ∂μ
+        = ∫⁻ ω, ‖itoSimpleProcessLp hB V.val u ω‖ₑ ^ (2 : ℝ) ∂μ :=
           lintegral_congr_ae (hae.mono fun ω h ↦ by simp only [h])
-      _ = ‖itoSimpleProcessLp hB hBmeas V.val u‖ₑ ^ (2 : ℝ) := lintegral_enorm_rpow_two_eq _
+      _ = ‖itoSimpleProcessLp hB V.val u‖ₑ ^ (2 : ℝ) := lintegral_enorm_rpow_two_eq _
       _ = _ := by
-          rw [← ofReal_norm (itoSimpleProcessLp hB hBmeas V.val u),
+          rw [← ofReal_norm (itoSimpleProcessLp hB V.val u),
             ← ofReal_norm (itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)), hterm]
   refine hmax.trans (le_of_eq ?_)
   rw [hc]
@@ -175,30 +175,30 @@ theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
 `E[sup_{t ≤ u} |(φ ● B)_t|²] ≤ 4 E[(φ ● B)_u²]`, where `(φ ● B)_u` is the `L²` Itô integral at the
 time `u` (`itoProcessCLM`). -/
 theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {u : ℝ≥0} (hu : u ≤ T) :
-    ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
+    ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ 4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ) := by
-  set V := (approxSeq T hBmeas φ).choose with hVdef
-  have hV := (approxSeq T hBmeas φ).choose_spec
-  set S : ℕ → Ω → ℝ≥0∞ := fun n ω ↦ ⨆ t ≤ u, ‖itoSimpleProcess hBmeas (V n).val t ω‖ₑ with hS
+  set V := (approxSeq T φ).choose with hVdef
+  have hV := (approxSeq T φ).choose_spec
+  set S : ℕ → Ω → ℝ≥0∞ := fun n ω ↦ ⨆ t ≤ u, ‖itoSimpleProcess B (V n).val t ω‖ₑ with hS
   have hSm (n : ℕ) : Measurable (S n) :=
     measurable_iSup_le_of_isRightContinuous
-      (f := fun t ω ↦ ‖itoSimpleProcess hBmeas (V n).val t ω‖ₑ)
-      (fun ω ↦ (itoSimpleProcess_pathContinuous hBmeas hBcont (V n).val ω).eNorm.isRightContinuous)
-      (fun t ↦ (measurable_itoSimpleProcess hBmeas (V n).val t).eNorm) u
-  have hpt : ∀ᵐ ω ∂μ, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ)
+      (f := fun t ω ↦ ‖itoSimpleProcess B (V n).val t ω‖ₑ)
+      (fun ω ↦ (itoSimpleProcess_pathContinuous hBcont (V n).val ω).eNorm.isRightContinuous)
+      (fun t ↦ (measurable_itoSimpleProcess hB.measurable_eval (V n).val t).eNorm) u
+  have hpt : ∀ᵐ ω ∂μ, (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ^ (2 : ℝ)
       ≤ liminf (fun n ↦ S n ω ^ (2 : ℝ)) atTop := by
-    filter_upwards [itoContinuousMod_tendsto hB T hBmeas hBcont φ] with ω htω
-    have hle : (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ≤ liminf (fun n ↦ S n ω) atTop := by
+    filter_upwards [itoContinuousMod_tendsto hB T hBcont φ] with ω htω
+    have hle : (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ≤ liminf (fun n ↦ S n ω) atTop := by
       refine iSup₂_le fun s hsu ↦ ?_
-      have hs : Tendsto (fun n ↦ ‖itoSimpleProcess hBmeas (V n).val s ω‖ₑ) atTop
-          (𝓝 ‖itoContinuousMod T hBmeas φ s ω‖ₑ) :=
+      have hs : Tendsto (fun n ↦ ‖itoSimpleProcess B (V n).val s ω‖ₑ) atTop
+          (𝓝 ‖itoContinuousMod T B φ s ω‖ₑ) :=
         (continuous_eNorm.tendsto _).comp (htω s (hsu.trans hu))
       rw [← hs.liminf_eq]
       exact liminf_le_liminf (Eventually.of_forall fun n ↦
-        le_iSup₂ (f := fun (t : ℝ≥0) (_ : t ≤ u) ↦ ‖itoSimpleProcess hBmeas (V n).val t ω‖ₑ) s hsu)
-    calc (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ)
+        le_iSup₂ (f := fun (t : ℝ≥0) (_ : t ≤ u) ↦ ‖itoSimpleProcess B (V n).val t ω‖ₑ) s hsu)
+    calc (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ^ (2 : ℝ)
         ≤ (liminf (fun n ↦ S n ω) atTop) ^ (2 : ℝ) := ENNReal.rpow_le_rpow hle (by norm_num)
       _ = liminf (fun n ↦ S n ω ^ (2 : ℝ)) atTop :=
           Monotone.map_liminf_of_continuousAt (ENNReal.monotone_rpow_of_nonneg (by norm_num))
@@ -214,14 +214,14 @@ theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
       ((ENNReal.continuous_rpow_const.tendsto _).comp ((continuous_eNorm.tendsto _).comp
         (((itoProcessCLM hB T u).continuous.tendsto φ).comp hsa)))
       (Or.inr ENNReal.ofNat_ne_top)
-  calc ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T hBmeas φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
+  calc ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ ∫⁻ ω, liminf (fun n ↦ S n ω ^ (2 : ℝ)) atTop ∂μ := lintegral_mono_ae hpt
     _ ≤ liminf (fun n ↦ ∫⁻ ω, S n ω ^ (2 : ℝ) ∂μ) atTop :=
         lintegral_liminf_le fun n ↦ (hSm n).pow_const _
     _ ≤ liminf (fun n ↦ 4 * ‖itoProcessCLM hB T u
           (simpleAssemblyT (μ := μ) T ℱ (V n))‖ₑ ^ (2 : ℝ)) atTop :=
         liminf_le_liminf (Eventually.of_forall fun n ↦
-          lintegral_iSup_itoSimpleProcess_le hB hBmeas hBcont T u (V n))
+          lintegral_iSup_itoSimpleProcess_le hB hBcont T u (V n))
     _ = 4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ) := htend.liminf_eq
 
 
@@ -230,18 +230,18 @@ theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
 `E‖g‖²_∞ ≤ 4 ‖φ‖²`: the case `u = T` of `lintegral_iSup_itoContinuousMod_le`, since the integral
 at the terminal time has the norm of `φ`. -/
 theorem lintegral_enorm_path_le (hB : IsFilteredPreBrownian B ℱ μ)
-    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (g : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ))
-    (hg : ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T hBmeas φ s ω) :
+    (hg : ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T B φ s ω) :
     ∫⁻ ω, ‖g ω‖ₑ ^ (2 : ℝ) ∂μ ≤ 4 * ‖φ‖ₑ ^ (2 : ℝ) := by
   rw [← ofReal_norm φ, ← itoProcessCLM_norm_terminal hB T φ, ofReal_norm]
   refine le_trans (lintegral_mono_ae ?_)
-    (lintegral_iSup_itoContinuousMod_le hB hBmeas hBcont T φ le_rfl)
+    (lintegral_iSup_itoContinuousMod_le hB hBcont T φ le_rfl)
   filter_upwards [hg] with ω hgω
   refine ENNReal.rpow_le_rpow ?_ (by norm_num)
   refine enorm_le_of_forall_enorm_le (g ω) fun s ↦ ?_
   rw [hgω s]
-  exact le_iSup₂ (f := fun (t : ℝ≥0) (_ : t ≤ T) ↦ ‖itoContinuousMod T hBmeas φ t ω‖ₑ)
+  exact le_iSup₂ (f := fun (t : ℝ≥0) (_ : t ≤ T) ↦ ‖itoContinuousMod T B φ t ω‖ₑ)
     (s : ℝ≥0) s.2.2
 
 end Process
@@ -252,114 +252,114 @@ section Path
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
-  (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+  (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
 
 include hB hBcont
 
 /-- The random path of the continuous modification, as a measurable map into `C([0, T], ℝ)`. -/
 theorem exists_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ g : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ), Measurable g ∧
-      ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T hBmeas φ s ω :=
+      ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T B φ s ω :=
   exists_measurable_continuousMap_version (K := Set.Icc (0 : ℝ≥0) T)
-    (X := fun s ω ↦ itoContinuousMod T hBmeas φ s ω)
-    (fun s ↦ measurable_itoContinuousMod T hBmeas φ s)
-    ((itoContinuousMod_continuousOn hB T hBmeas hBcont φ).mono fun ω h ↦ h.restrict)
+    (X := fun s ω ↦ itoContinuousMod T B φ s ω)
+    (fun s ↦ measurable_itoContinuousMod T hB.measurable_eval φ s)
+    ((itoContinuousMod_continuousOn hB T hBcont φ).mono fun ω h ↦ h.restrict)
 
 /-- The random path of the continuous modification of `φ ● B` (a chosen measurable version). -/
 def itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ) :=
-  (exists_itoPath hB T hBmeas hBcont φ).choose
+  (exists_itoPath hB T hBcont φ).choose
 
 theorem measurable_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    Measurable (itoPath hB T hBmeas hBcont φ) :=
-  (exists_itoPath hB T hBmeas hBcont φ).choose_spec.1
+    Measurable (itoPath hB T hBcont φ) :=
+  (exists_itoPath hB T hBcont φ).choose_spec.1
 
 theorem itoPath_ae (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T,
-      itoPath hB T hBmeas hBcont φ ω s = itoContinuousMod T hBmeas φ s ω :=
-  (exists_itoPath hB T hBmeas hBcont φ).choose_spec.2
+      itoPath hB T hBcont φ ω s = itoContinuousMod T B φ s ω :=
+  (exists_itoPath hB T hBcont φ).choose_spec.2
 
 theorem eLpNorm_itoPath_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    eLpNorm (itoPath hB T hBmeas hBcont φ) 2 μ ≤ ENNReal.ofReal (2 * ‖φ‖) := by
+    eLpNorm (itoPath hB T hBcont φ) 2 μ ≤ ENNReal.ofReal (2 * ‖φ‖) := by
   refine eLpNorm_two_le_of_lintegral_le
-    (measurable_itoPath hB T hBmeas hBcont φ).aestronglyMeasurable ?_
-  refine (lintegral_enorm_path_le hB hBmeas hBcont T φ _ (itoPath_ae hB T hBmeas hBcont φ)).trans
+    (measurable_itoPath hB T hBcont φ).aestronglyMeasurable ?_
+  refine (lintegral_enorm_path_le hB hBcont T φ _ (itoPath_ae hB T hBcont φ)).trans
     (le_of_eq ?_)
   rw [ENNReal.ofReal_mul (by norm_num : (0 : ℝ) ≤ 2), ofReal_norm,
     ENNReal.mul_rpow_of_nonneg _ _ (by norm_num : (0 : ℝ) ≤ 2)]
   norm_num [ENNReal.rpow_two]
 
 theorem memLp_itoPath (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    MemLp (itoPath hB T hBmeas hBcont φ) 2 μ :=
-  (eLpNorm_itoPath_le hB T hBmeas hBcont φ).trans_lt ENNReal.ofReal_lt_top
+    MemLp (itoPath hB T hBcont φ) 2 μ :=
+  (eLpNorm_itoPath_le hB T hBcont φ).trans_lt ENNReal.ofReal_lt_top
 
 /-- The class in `L²(Ω; C([0, T], ℝ))` of the random path of the continuous modification of
 `φ ● B`. -/
 def itoPathLp (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Lp C(Set.Icc (0 : ℝ≥0) T, ℝ) 2 μ :=
-  (memLp_itoPath hB T hBmeas hBcont φ).toLp _
+  (memLp_itoPath hB T hBcont φ).toLp _
 
 /-- Almost surely, the path of `itoPathLp φ` is the continuous modification of `φ ● B`. -/
 theorem itoPathLp_ae (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T,
-      itoPathLp hB T hBmeas hBcont φ ω s = itoContinuousMod T hBmeas φ s ω := by
-  filter_upwards [(memLp_itoPath hB T hBmeas hBcont φ).coeFn_toLp,
-    itoPath_ae hB T hBmeas hBcont φ] with ω h1 h2 s
+      itoPathLp hB T hBcont φ ω s = itoContinuousMod T B φ s ω := by
+  filter_upwards [(memLp_itoPath hB T hBcont φ).coeFn_toLp,
+    itoPath_ae hB T hBcont φ] with ω h1 h2 s
   rw [itoPathLp, h1]
   exact h2 s
 
 /-- The `L²` norm of the path is at most twice the norm of the integrand. -/
 theorem norm_itoPathLp_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖itoPathLp hB T hBmeas hBcont φ‖ ≤ 2 * ‖φ‖ := by
+    ‖itoPathLp hB T hBcont φ‖ ≤ 2 * ‖φ‖ := by
   rw [itoPathLp, Lp.norm_toLp]
-  exact ENNReal.toReal_le_of_le_ofReal (by positivity) (eLpNorm_itoPath_le hB T hBmeas hBcont φ)
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) (eLpNorm_itoPath_le hB T hBcont φ)
 
 /-- Two `Lp` path classes agree if their paths are almost surely a process continuous on `[0, T]`
 that is a modification of the Itô process of `φ`. -/
 theorem itoPathLp_eq_of_ae (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (a : Lp C(Set.Icc (0 : ℝ≥0) T, ℝ) 2 μ) (X : ℝ≥0 → Ω → ℝ)
     (hX : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Set.Icc 0 T))
-    (hmod : ∀ t, t ≤ T → (fun ω ↦ itoContinuousMod T hBmeas φ t ω) =ᵐ[μ] X t)
+    (hmod : ∀ t, t ≤ T → (fun ω ↦ itoContinuousMod T B φ t ω) =ᵐ[μ] X t)
     (ha : ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, a ω s = X s ω) :
-    itoPathLp hB T hBmeas hBcont φ = a := by
+    itoPathLp hB T hBcont φ = a := by
   refine Lp.ext ?_
-  have h := ae_forall_eq_of_continuousOn T (itoContinuousMod_continuousOn hB T hBmeas hBcont φ)
+  have h := ae_forall_eq_of_continuousOn T (itoContinuousMod_continuousOn hB T hBcont φ)
     hX hmod
-  filter_upwards [itoPathLp_ae hB T hBmeas hBcont φ, ha, h] with ω h1 h2 h3
+  filter_upwards [itoPathLp_ae hB T hBcont φ, ha, h] with ω h1 h2 h3
   ext s
   rw [h1 s, h3 s s.2.2, h2 s]
 
 theorem itoPathLp_add (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoPathLp hB T hBmeas hBcont (φ + ψ)
-      = itoPathLp hB T hBmeas hBcont φ + itoPathLp hB T hBmeas hBcont ψ := by
-  refine itoPathLp_eq_of_ae hB T hBmeas hBcont (φ + ψ) _
-    (fun t ω ↦ itoContinuousMod T hBmeas φ t ω + itoContinuousMod T hBmeas ψ t ω) ?_ ?_ ?_
-  · filter_upwards [itoContinuousMod_continuousOn hB T hBmeas hBcont φ,
-      itoContinuousMod_continuousOn hB T hBmeas hBcont ψ] with ω h1 h2 using h1.add h2
+    itoPathLp hB T hBcont (φ + ψ)
+      = itoPathLp hB T hBcont φ + itoPathLp hB T hBcont ψ := by
+  refine itoPathLp_eq_of_ae hB T hBcont (φ + ψ) _
+    (fun t ω ↦ itoContinuousMod T B φ t ω + itoContinuousMod T B ψ t ω) ?_ ?_ ?_
+  · filter_upwards [itoContinuousMod_continuousOn hB T hBcont φ,
+      itoContinuousMod_continuousOn hB T hBcont ψ] with ω h1 h2 using h1.add h2
   · intro t ht
-    have e := itoContinuousMod_modification hB T hBmeas hBcont (φ + ψ) ht
+    have e := itoContinuousMod_modification hB T hBcont (φ + ψ) ht
     rw [map_add] at e
     exact e.trans ((Lp.coeFn_add _ _).trans
-      ((itoContinuousMod_modification hB T hBmeas hBcont φ ht).symm.add
-        (itoContinuousMod_modification hB T hBmeas hBcont ψ ht).symm))
-  · filter_upwards [Lp.coeFn_add (itoPathLp hB T hBmeas hBcont φ) (itoPathLp hB T hBmeas hBcont ψ),
-      itoPathLp_ae hB T hBmeas hBcont φ, itoPathLp_ae hB T hBmeas hBcont ψ] with ω h0 h1 h2 s
+      ((itoContinuousMod_modification hB T hBcont φ ht).symm.add
+        (itoContinuousMod_modification hB T hBcont ψ ht).symm))
+  · filter_upwards [Lp.coeFn_add (itoPathLp hB T hBcont φ) (itoPathLp hB T hBcont ψ),
+      itoPathLp_ae hB T hBcont φ, itoPathLp_ae hB T hBcont ψ] with ω h0 h1 h2 s
     rw [h0]
     simp only [Pi.add_apply, ContinuousMap.add_apply]
     rw [h1 s, h2 s]
 
 theorem itoPathLp_smul (c : ℝ) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoPathLp hB T hBmeas hBcont (c • φ) = c • itoPathLp hB T hBmeas hBcont φ := by
-  refine itoPathLp_eq_of_ae hB T hBmeas hBcont (c • φ) _
-    (fun t ω ↦ c • itoContinuousMod T hBmeas φ t ω) ?_ ?_ ?_
-  · filter_upwards [itoContinuousMod_continuousOn hB T hBmeas hBcont φ] with ω h1 using
+    itoPathLp hB T hBcont (c • φ) = c • itoPathLp hB T hBcont φ := by
+  refine itoPathLp_eq_of_ae hB T hBcont (c • φ) _
+    (fun t ω ↦ c • itoContinuousMod T B φ t ω) ?_ ?_ ?_
+  · filter_upwards [itoContinuousMod_continuousOn hB T hBcont φ] with ω h1 using
       h1.const_smul c
   · intro t ht
-    have e := itoContinuousMod_modification hB T hBmeas hBcont (c • φ) ht
+    have e := itoContinuousMod_modification hB T hBcont (c • φ) ht
     rw [map_smul] at e
     exact e.trans ((Lp.coeFn_smul _ _).trans
-      ((itoContinuousMod_modification hB T hBmeas hBcont φ ht).symm.const_smul c))
-  · filter_upwards [Lp.coeFn_smul c (itoPathLp hB T hBmeas hBcont φ),
-      itoPathLp_ae hB T hBmeas hBcont φ] with ω h0 h1 s
+      ((itoContinuousMod_modification hB T hBcont φ ht).symm.const_smul c))
+  · filter_upwards [Lp.coeFn_smul c (itoPathLp hB T hBcont φ),
+      itoPathLp_ae hB T hBcont φ] with ω h0 h1 s
     rw [h0]
     simp only [Pi.smul_apply, ContinuousMap.smul_apply]
     rw [h1 s]
@@ -369,20 +369,20 @@ class in `L²(Ω; C([0, T], ℝ))` of the random path `t ↦ itoContinuousMod φ
 at most `2` (Doob's `L²` inequality). -/
 def itoPathCLM : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp C(Set.Icc (0 : ℝ≥0) T, ℝ) 2 μ :=
   LinearMap.mkContinuous
-    { toFun := itoPathLp hB T hBmeas hBcont
-      map_add' := itoPathLp_add hB T hBmeas hBcont
-      map_smul' := itoPathLp_smul hB T hBmeas hBcont } 2 (norm_itoPathLp_le hB T hBmeas hBcont)
+    { toFun := itoPathLp hB T hBcont
+      map_add' := itoPathLp_add hB T hBcont
+      map_smul' := itoPathLp_smul hB T hBcont } 2 (norm_itoPathLp_le hB T hBcont)
 
 /-- Almost surely, the path of `itoPathCLM φ` is `t ↦ itoContinuousMod φ t`. -/
 theorem itoPathCLM_apply_ae (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T,
-      itoPathCLM hB T hBmeas hBcont φ ω s = itoContinuousMod T hBmeas φ s ω :=
-  itoPathLp_ae hB T hBmeas hBcont φ
+      itoPathCLM hB T hBcont φ ω s = itoContinuousMod T B φ s ω :=
+  itoPathLp_ae hB T hBcont φ
 
 /-- `‖itoPathCLM φ‖ ≤ 2 ‖φ‖`. -/
 theorem norm_itoPathCLM_apply_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖itoPathCLM hB T hBmeas hBcont φ‖ ≤ 2 * ‖φ‖ :=
-  norm_itoPathLp_le hB T hBmeas hBcont φ
+    ‖itoPathCLM hB T hBcont φ‖ ≤ 2 * ‖φ‖ :=
+  norm_itoPathLp_le hB T hBcont φ
 
 end Path
 
