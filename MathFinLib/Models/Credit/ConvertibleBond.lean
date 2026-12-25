@@ -292,10 +292,6 @@ noncomputable def defaultableBondPrice (r lam face recovery : ℝ) (n : ℕ) : �
     + recovery * ∑ i ∈ range n, zcbPrice r 0 (i + 1)
         * (hazardSurvival (fun _ ↦ lam) i - hazardSurvival (fun _ ↦ lam) (i + 1))
 
-private lemma hazardSurvival_const (t : ℝ) :
-    hazardSurvival (fun _ ↦ lam) t = Real.exp (-(lam * t)) := by
-  rw [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
-
 private lemma zcbPrice_from_zero (t : ℝ) : zcbPrice r 0 t = Real.exp (-(r * t)) := by
   rw [zcbPrice_eq_formula, constantRateFactor, sub_zero]
 
