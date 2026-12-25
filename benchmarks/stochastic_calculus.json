@@ -990,6 +990,56 @@
       }
     },
     {
+      "id": "sc-malliavin-derivative",
+      "name": "The Malliavin Derivative: Closed Operator and Chain Rule",
+      "description": "Let W be an isonormal Gaussian process on a complete real inner product space H, that is, a linear isometry of H into L²(P) with centred Gaussian values. On the functionals f(W h₁, …, W hₙ), where f is C¹ and f and its derivative grow at most exponentially, the operator D f(W h₁, …, W hₙ) = Σᵢ ∂ᵢf(W h₁, …, W hₙ) hᵢ is closable from L²(P) to L²(P; H). Its closure D is a closed operator that extends it. The closure in L²(P) of the domain of D is the space of the square-integrable variables that are measurable, up to null sets, for the σ-algebra of W. If F is in the domain and φ is a Lipschitz function on the line, then φ(F) is in the domain and D φ(F) = φ′(F) DF.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Gaussian.MalliavinDerivative\n\nopen MathFinLib MeasureTheory\nopen scoped ENNReal NNReal\n\nvariable {Ω 𝓗 : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [NormedAddCommGroup 𝓗]\n  [InnerProductSpace ℝ 𝓗] [CompleteSpace 𝓗] {W : 𝓗 →ₗᵢ[ℝ] Lp ℝ 2 P}\n\n/-- The derivative on smooth cylindrical functionals is closable in `L²`. Its closure is a closed\noperator that extends it, and the domain is dense in the variables measurable for `W`. -/\ntheorem malliavin_closed_operator (hW : IsIsonormal W) :\n    (smoothMalliavinGraph W).toLinearPMap.IsClosable ∧ (malliavinDeriv W).IsClosed ∧\n      (∀ F G, IsSmoothFunctional W F G → HasMalliavinDeriv W F G) ∧\n      (malliavinDeriv W).domain.topologicalClosure = lpMeas ℝ ℝ (isonormalSigma W) 2 P :=\n  ⟨isClosable_smoothMalliavinGraph hW, isClosed_malliavinDeriv hW,\n    fun _ _ h ↦ HasMalliavinDeriv.of_smooth hW h, topologicalClosure_domain_malliavinDeriv hW⟩\n\n/-- The chain rule `D φ(F) = φ'(F) DF` for a Lipschitz function `φ`. -/\ntheorem malliavin_chain_rule_lipschitz (hW : IsIsonormal W) {φ : ℝ → ℝ} {K : ℝ≥0}\n    (hφ : LipschitzWith K φ) {F : Ω → ℝ} {G : Ω → 𝓗} (h : HasMalliavinDeriv W F G) :\n    HasMalliavinDeriv W (fun ω ↦ φ (F ω)) fun ω ↦ deriv φ (F ω) • G ω :=\n  h.comp_lipschitz hW hφ\n"
+      },
+      "metadata": {
+        "reference": "Nualart, The Malliavin Calculus and Related Topics (Springer, 2nd ed. 2006)",
+        "citations": [
+          {
+            "key": "Nualart2006",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in two theorems. The class of functions f contains the smooth functions of polynomial growth of the textbooks; that both classes have the same closure is not proved. φ′ is Mathlib's derivative, zero where φ has none; DF vanishes almost surely where F lies in a Lebesgue null set (HasMalliavinDeriv.ae_eq_zero_of_mem_null), so these points do not matter. For a Lipschitz function of several variables the module proves that coefficients exist and bounds them, without a formula for them. The product rule on the domain, derivatives of higher order and the adjoint are not covered. Lives in MathFinLib/Probability/Gaussian/MalliavinDerivative.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-malliavin-ito-duality",
+      "name": "The Malliavin Derivative Is Dual to the Itô Integral",
+      "description": "Let B be a finite family of independent Brownian motions on a filtration, with increments independent of the past, and T a finite horizon. If F has a Malliavin derivative with respect to the Wiener integral of B on (0, T], the derivative has a jointly measurable version D_tF. For all predictable integrands φʲ that are square-integrable on (0, T] × Ω, E[F Σⱼ ∫₀ᵀ φʲ dBʲ] = Σⱼ E[∫₀ᵀ Dʲ_tF φʲ_t dt].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative\n\nopen MathFinLib MathFinLib.FilteredIto.CommonNoise MeasureTheory ProbabilityTheory\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {B : J → ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}\n\n/-- Every element of `𝔻^{1,2}` has a jointly measurable derivative process. -/\ntheorem malliavin_exists_process {h : IsBrownianFamily B ℱ μ} {F : Ω → ℝ}\n    {G : Ω → PiLp 2 fun _ : J ↦ Lp ℝ 2 (timeMeasureT T)}\n    (hG : HasMalliavinDeriv (wienerIsometry h T) F G) :\n    ∃ D : J → ℝ≥0 × Ω → ℝ, HasMalliavinDerivProcess h T F D ∧\n      ∀ᵐ ω ∂μ, ∀ j, G ω j =ᵐ[timeMeasureT T] fun t ↦ D j (t, ω) :=\n  hG.exists_process\n\n/-- `E[F ∑ⱼ ∫₀ᵀ φʲ dBʲ] = ∑ⱼ E[∫₀ᵀ Dʲ_t F φʲ_t dt]` for predictable integrands `φʲ`. -/\ntheorem malliavin_ito_duality {h : IsBrownianFamily B ℱ μ} {F : Ω → ℝ} {D : J → ℝ≥0 × Ω → ℝ}\n    (hD : HasMalliavinDerivProcess h T F D)\n    (φ : PiLp 2 fun _ : J ↦ Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :\n    ∫ ω, F ω * vectorItoIsometry h T φ ω ∂μ\n      = ∑ j, ∫ z, D j z * φ j z ∂(timeMeasureT T).prod μ :=\n  hD.integral_mul_vectorItoIsometry φ\n"
+      },
+      "metadata": {
+        "reference": "Nualart, The Malliavin Calculus and Related Topics (Springer, 2nd ed. 2006)",
+        "citations": [
+          {
+            "key": "Nualart2006",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in two theorems. The filtration may be larger than the one of the paths. The integrands are the predictable ones, on which the library's Itô integral is defined; the adjoint of D on other integrands (the Skorokhod integral) is not defined. One fixed finite horizon; the derivatives for two horizons are not compared. Lives in MathFinLib/Probability/Brownian/Malliavin/BrownianDerivative.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-exit-times-localizing-sequence",
       "name": "Brownian Exit Times Form a Localizing Sequence",
       "domain": "stochastic_calculus",

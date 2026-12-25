@@ -11,6 +11,7 @@ import MathFinLib.Probability.Laws.LindebergCLT
 import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
+import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
@@ -1084,6 +1085,32 @@ attribute [blueprint "def:wiener-integral"
   $0 \le s \le t \le T$, to the increment $B_t - B_s$. It preserves the norm
   (`wienerIntegralLp_norm`). -/)]
   MathFinLib.WienerIntegralL2.wienerIntegralLp
+
+attribute [blueprint "def:malliavin-derivative"
+  (title := "The Malliavin derivative")
+  (statement := /-- Let $W$ be an isonormal Gaussian process on a Hilbert space $\mathfrak H$, for
+  example the Wiener integral of finitely many independent Brownian motions up to a finite horizon
+  (`isIsonormal_wienerIsometry`). The derivative
+  $D\,f(W(h_1),\dots,W(h_n)) = \sum_i \partial_i f(W(h_1),\dots,W(h_n))\,h_i$, for $f$ of class
+  $C^1$ with $f$ and $f'$ of at most exponential growth, is closable from $L^2$ to
+  $L^2(\mathfrak H)$ (`isClosable_smoothMalliavinGraph`), and $D$ is its closure. The domain is
+  $\mathbb D^{1,2}$. For a Lipschitz function $\varphi$ of one variable
+  $D\varphi(F)=\varphi'(F)\,DF$ (`HasMalliavinDeriv.comp_lipschitz`), and a variable with
+  $DF\ne0$ almost surely has a density (`HasMalliavinDeriv.map_absolutelyContinuous`). -/)]
+  MathFinLib.malliavinDeriv
+
+attribute [blueprint "thm:malliavin-ito-duality"
+  (title := "Duality of the Malliavin derivative and the Itô integral")
+  (uses := ["def:malliavin-derivative", "def:common-filtration-ito-integral",
+    "def:brownian-family"])
+  (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions on a filtration, $T$
+  a finite horizon and $W$ their Wiener integral, the sum of the Wiener integrals of the members
+  (`wienerIsometry_eq_sum_wienerIntegralLp`). Every $F\in\mathbb D^{1,2}$ has a jointly measurable
+  derivative $D^j_tF$ (`HasMalliavinDeriv.exists_process`), and
+  $E[F\sum_j\int_0^T\varphi^j_t\,dB^j_t] = \sum_j E[\int_0^T D^j_tF\,\varphi^j_t\,dt]$ for all
+  predictable square-integrable $\varphi^j$. The adjoint of $D$ on integrands that are not
+  predictable is not defined. -/)]
+  MathFinLib.HasMalliavinDerivProcess.integral_mul_vectorItoIsometry
 
 -- ===== probability/jumps: Jumps =====
 

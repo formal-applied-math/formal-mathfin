@@ -73,6 +73,8 @@ the Lean statements of selected results below and describes the scope of each.
   call and put values. The call price equals the terminal superreplication cost for holdings
   square-integrable under the stock's bracket measure and funds the terminal delta hedge.
   An admissible trading gain plus that price tracks the discounted call value through expiry.
+  The delta of a Lipschitz payoff is the mean of the discounted payoff times one weight that does
+  not depend on the payoff, by the Malliavin derivative on Brownian paths.
 - **Contracts.** The compiler turns piecewise-linear expressions in one terminal price into a
   bond, a forward and calls. Their path values agree whenever the terminal price is nonnegative.
   Under a pricing measure with a deterministic numéraire, the prices of those instruments give

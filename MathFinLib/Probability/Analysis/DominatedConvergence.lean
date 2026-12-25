@@ -27,6 +27,8 @@ one integrable function over a family of sets that converges pointwise.
 
 * `MathFinLib.tendsto_eLpNorm_sub_of_dominated_convergence` gives convergence of
   the `Lᵖ` seminorm of the error to zero.
+* `MathFinLib.tendsto_eLpNorm_smul_sub`: products converge in `Lᵖ` if one factor does and the other
+  is bounded and converges almost everywhere.
 * `MathFinLib.lintegral_le_of_ae_eventually_le`: a bound for the integrals of a sequence is one for
   the integral of a function below almost all of its terms.
 * `MathFinLib.ofReal_integral_le_lintegral_ofReal`, `MathFinLib.lintegral_ofReal_le_of_sub_le`: the
@@ -90,6 +92,44 @@ theorem tendsto_eLpNorm_sub_of_dominated_convergence {p : ℝ≥0∞} (hp : p �
   refine Tendsto.congr
     (fun n ↦ (eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp ((F_measurable n).sub hfm)).symm) ?_
   simpa [ENNReal.zero_rpow_of_pos (inv_pos.2 hp_pos)] using hlin.ennrpow_const (1 / p.toReal)
+
+/-- A limit in the `Lᵖ` seminorm of functions in `Lᵖ` is in `Lᵖ`. -/
+theorem memLp_of_tendsto_eLpNorm {p : ℝ≥0∞} {ι : Type*} {l : Filter ι} [l.NeBot] {f : ι → α → E}
+    {g : α → E} (hf : ∀ n, MemLp (f n) p ν)
+    (h : Tendsto (fun n ↦ eLpNorm (f n - g) p ν) l (𝓝 0)) : MemLp g p ν := by
+  obtain ⟨n, hn⟩ := (h.eventually_lt_const ENNReal.zero_lt_top).exists
+  simpa using (hf n).sub (show MemLp (f n - g) p ν from hn)
+
+/-- Products `cₙ Hₙ` converge in `Lᵖ` if `Hₙ` does and the scalars `cₙ` are bounded and converge
+almost everywhere. -/
+theorem tendsto_eLpNorm_smul_sub [NormedSpace ℝ E] {p : ℝ≥0∞} (hp : p ≠ ∞) (hp1 : 1 ≤ p)
+    {c : ℕ → α → ℝ} {c' : α → ℝ} {H : ℕ → α → E} {H' : α → E} {K : ℝ}
+    (hcm : ∀ n, AEStronglyMeasurable (c n) ν)
+    (hK : ∀ n, ∀ᵐ x ∂ν, ‖c n x‖ ≤ K)
+    (hc : ∀ᵐ x ∂ν, Tendsto (fun n ↦ c n x) atTop (𝓝 (c' x))) (hHm : ∀ n, MemLp (H n) p ν)
+    (hH : Tendsto (fun n ↦ eLpNorm (H n - H') p ν) atTop (𝓝 0)) :
+    Tendsto (fun n ↦ eLpNorm ((fun x ↦ c n x • H n x) - fun x ↦ c' x • H' x) p ν) atTop
+      (𝓝 0) := by
+  have hH' : MemLp H' p ν := memLp_of_tendsto_eLpNorm hHm hH
+  have h1 : Tendsto (fun n ↦ eLpNorm ((fun x ↦ c n x • H' x) - fun x ↦ c' x • H' x) p ν) atTop
+      (𝓝 0) :=
+    tendsto_eLpNorm_sub_of_dominated_convergence hp (fun x ↦ K * ‖H' x‖)
+      (fun n ↦ (hcm n).smul hH'.aestronglyMeasurable) (hH'.norm.const_mul K)
+      (fun n ↦ (hK n).mono fun x h ↦ by rw [norm_smul]; gcongr)
+      (hc.mono fun x h ↦ h.smul_const _)
+  have h2 : Tendsto (fun n ↦ ENNReal.ofReal K * eLpNorm (H n - H') p ν) atTop (𝓝 0) := by
+    simpa using ENNReal.Tendsto.const_mul hH (.inr ENNReal.ofReal_ne_top)
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (by simpa using h2.add h1)
+    (fun _ ↦ bot_le) fun n ↦ ?_
+  have h3 : ((fun x ↦ c n x • H n x) - fun x ↦ c' x • H' x) = (fun x ↦ c n x • (H n - H') x) +
+      ((fun x ↦ c n x • H' x) - fun x ↦ c' x • H' x) := by
+    ext x
+    simp [smul_sub]
+  rw [h3]
+  refine (eLpNorm_add_le hp1).trans (add_le_add_left ?_ _)
+  exact eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+    ((hcm n).smul ((hHm n).sub hH').aestronglyMeasurable)
+    ((hK n).mono fun x h ↦ (norm_smul _ _).trans_le (by gcongr)) p
 
 /-- **Fatou's lemma** for a function that lies almost everywhere below all but finitely many terms
 of a sequence: a bound for the integrals of the sequence is a bound for its integral. -/

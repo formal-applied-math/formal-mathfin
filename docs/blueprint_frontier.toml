@@ -128,7 +128,7 @@ family = "term"
 [[node]]
 label = "thm:clark-ocone"
 title = "Clark–Ocone"
-statement = "For a claim H on Brownian paths that is square-integrable with a square-integrable Malliavin derivative DH, H = E[H] + ∫ E[D_tH | 𝓕_t] dB_t. The Malliavin derivative is not in the library or in Mathlib."
+statement = "For a claim H on Brownian paths that is square-integrable with a square-integrable Malliavin derivative DH, H = E[H] + ∫ E[D_tH | 𝓕_t] dB_t."
 uses = ["thm:martingale-representation", "def:malliavin-derivative"]
 area = "probability/brownian"
 
@@ -723,13 +723,6 @@ family = "mechanisms"
 
 
 # ---- Joints: definitions and theorems that several planned results wait for
-
-[[node]]
-label = "def:malliavin-derivative"
-title = "The Malliavin derivative on Brownian paths"
-statement = "The derivative D on smooth cylindrical functionals of Wiener integrals, its closability in L², the space D^{1,2}, the chain rule for Lipschitz functions, and the duality of D with the Itô integral on adapted integrands."
-uses = ["def:wiener-integral", "def:ito-integral-clm"]
-area = "probability/brownian"
 
 [[node]]
 label = "thm:goldie-implicit-renewal"

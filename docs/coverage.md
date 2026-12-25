@@ -1118,6 +1118,35 @@ theorems in the spot and the strike are their instances, with unchanged statemen
 Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
 Lipschitz, such as digitals.
 
+### The Malliavin derivative on Brownian paths (2026-12-25)
+
+Three new `full` entries. `sc-malliavin-derivative`
+([`MalliavinDerivative.lean`](../MathFinLib/Probability/Gaussian/MalliavinDerivative.lean)): for an
+isonormal Gaussian process `W`, the derivative `D f(W h₁, …, W hₙ) = ∑ᵢ ∂ᵢf(W h₁, …, W hₙ) hᵢ`, for
+`f` of class C¹ with exponential growth, is closable in L² (`isClosable_smoothMalliavinGraph`). Its
+closure is `malliavinDeriv`, and `D φ(F) = φ'(F) DF` for a Lipschitz `φ` of one variable
+(`HasMalliavinDeriv.comp_lipschitz`). `sc-malliavin-ito-duality`
+([`BrownianDerivative.lean`](../MathFinLib/Probability/Brownian/Malliavin/BrownianDerivative.lean)):
+the Wiener integral of finitely many independent Brownian motions up to `T` is such a process
+(`isIsonormal_wienerIsometry`), the derivative has a jointly measurable version, and
+`E[F ∑ⱼ ∫₀ᵀ φʲ dBʲ] = ∑ⱼ E[∫₀ᵀ Dʲ_t F φʲ_t dt]` for predictable square-integrable `φʲ`.
+`mf-bs-delta-lipschitz-weight`
+([`MalliavinDelta.lean`](../MathFinLib/Models/BlackScholes/MalliavinDelta.lean)): the stock price
+has the derivative `D_s S_t = σ S_t` for `s ≤ t` (`hasMalliavinDeriv_gbmValue`), and in the
+Black–Scholes model the delta of a Lipschitz payoff `φ` is `E[e^{−rT} φ(S_T) B_T/(S₀σT)]`
+(`hasDerivAt_integral_discounted_pathAssets`).
+
+The modules also have a density criterion (`HasMalliavinDeriv.map_absolutelyContinuous`), the case
+of a call payoff (`HasMalliavinDeriv.setIntegral_inner_eq_integral_posPart_mul`) and a chain rule
+for Lipschitz functions of several variables with coefficients that exist and are not identified.
+`measurePreserving_fst_trimMeasure` now holds for every filtration; it was stated for the natural
+one.
+
+Not proved: a product rule on the domain of the closure, derivatives of higher order, the adjoint
+(the Skorokhod integral), a comparison of the derivatives for two horizons, and that the class of
+functions `f` gives the same closure as the smooth functions of polynomial growth. Payoffs with a
+jump, such as digitals, are not covered.
+
 ### The vanna-volga price and the broker strangle (2026-12-25)
 
 Two new `full` entries, `mf-vanna-volga` and `mf-broker-strangle`, in benchmarks/volatility_smile.json;
@@ -5347,8 +5376,8 @@ the corpus.
   arXiv:1102.1348, §1.2 and §2.1 (the pathwise and likelihood-ratio delta; their §2.1 uses the Milstein
   scheme, not the Euler scheme this entry proves things about); Glasserman, *Monte Carlo
   Methods in Financial Engineering*, §6.1.1 (the Euler scheme). Disclosed out of scope: delta only (not vega, gamma or the other Greeks); one Euler
-  step (no scheme convergence); the likelihood-ratio score is the lognormal density's score (no
-  Malliavin weights); the two Euler moment equalities are public module results (not snippet-pinned) and the entry
+  step (no scheme convergence); the likelihood-ratio score is the lognormal density's score,
+  the weight `B_T/(S₀σT)` of `mf-bs-delta-lipschitz-weight`; the two Euler moment equalities are public module results (not snippet-pinned) and the entry
   certifies the two comparisons. Axioms-clean, `full`.
 
 ### The Ho–Lee bond price (2026-11-24)

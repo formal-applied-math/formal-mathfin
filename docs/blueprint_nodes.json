@@ -12163,4 +12163,38 @@
   "latexEnv": "theorem",
   "label": "thm:occupation-times",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalTime/ItoTanaka.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/LocalTime/ItoTanaka.lean"},
+ {"uses": [],
+  "title": "The Malliavin derivative",
+  "text":
+  "Let $W$ be an isonormal Gaussian process on a Hilbert space $\\mathfrak H$, for\n  example the Wiener integral of finitely many independent Brownian motions up to a finite horizon\n  (`isIsonormal_wienerIsometry`). The derivative\n  $D\\,f(W(h_1),\\dots,W(h_n)) = \\sum_i \\partial_i f(W(h_1),\\dots,W(h_n))\\,h_i$, for $f$ of class\n  $C^1$ with $f$ and $f'$ of at most exponential growth, is closable from $L^2$ to\n  $L^2(\\mathfrak H)$ (`isClosable_smoothMalliavinGraph`), and $D$ is its closure. The domain is\n  $\\mathbb D^{1,2}$. For a Lipschitz function $\\varphi$ of one variable\n  $D\\varphi(F)=\\varphi'(F)\\,DF$ (`HasMalliavinDeriv.comp_lipschitz`), and a variable with\n  $DF\\ne0$ almost surely has a density (`HasMalliavinDeriv.map_absolutelyContinuous`).",
+  "name": "MathFinLib.malliavinDeriv",
+  "module": "MathFinLib.Probability.Gaussian.MalliavinDerivative",
+  "line": 345,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:malliavin-derivative",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/MalliavinDerivative.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:malliavin-derivative",
+   "def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm",
+   "def:brownian-family",
+   "def:brownian-natural-filtration",
+   "def:simple-ito-integral"],
+  "title": "Duality of the Malliavin derivative and the Itô integral",
+  "text":
+  "Let $B^j$, $j\\in J$ finite, be independent Brownian motions on a filtration, $T$\n  a finite horizon and $W$ their Wiener integral, the sum of the Wiener integrals of the members\n  (`wienerIsometry_eq_sum_wienerIntegralLp`). Every $F\\in\\mathbb D^{1,2}$ has a jointly measurable\n  derivative $D^j_tF$ (`HasMalliavinDeriv.exists_process`), and\n  $E[F\\sum_j\\int_0^T\\varphi^j_t\\,dB^j_t] = \\sum_j E[\\int_0^T D^j_tF\\,\\varphi^j_t\\,dt]$ for all\n  predictable square-integrable $\\varphi^j$. The adjoint of $D$ on integrands that are not\n  predictable is not defined.",
+  "name": "MathFinLib.HasMalliavinDerivProcess.integral_mul_vectorItoIsometry",
+  "module": "MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative",
+  "line": 571,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:malliavin-ito-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Malliavin/BrownianDerivative.lean"}]

@@ -39,6 +39,7 @@ public import MathFinLibExamples.Applications.DefaultSwapGain
 public import MathFinLibExamples.Applications.DefaultableBondCIR
 public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DeltaHedgeJumps
+public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
@@ -340,6 +341,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.DeltaHedgeJumps`: what a gap in the price costs a desk which has sold an option and
   holds the delta. Jumps never help the seller of a convex option, and a straddle marked at 8 costs
   at least 12 when the stock opens at 80 from 100 and the delta was 0.
+* `Applications.DeltaWeight`: why the two simulation estimators of the delta of a call have the same
+  mean, and the delta of a straddle with the same weight. The payoff is not differentiated.
 * `Applications.JumpRiskHedge`: how much stock to hold against a claim when the price also jumps,
   and the risk that is left.
 * `Applications.LargestLoss`: the mean gain and the mean largest loss of a portfolio without a

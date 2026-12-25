@@ -100,24 +100,24 @@ the [bibliography](references.bib) credits the mathematical sources.
   tree, the equilibrium of Kyle's model with several auctions, the Rubinstein–Reiner and Heynen–Kat
   barrier formulas as prices, default times with a random intensity and the Cox–Ingersoll–Ross bond
   price as an expectation, Doob's representation of continuous local martingales with Lévy's
-  characterization of a Brownian family, Lipschitz stochastic equations on a filtered space, the
-  Yamada–Watanabe theorem, the Markov property of Lipschitz stochastic equations, the solution
-  notion of a stochastic Volterra equation, the exponential ruin bound for any surplus, the
-  Carr–Madan call price, integration by parts for an Itô process and a path of finite variation,
-  measurable selection from analytic sets with one step of a robust dynamic programme, laws of least
-  relative entropy under moment constraints, Donsker's invariance principle with the limit of the
-  path of the binomial tree, the optimal dividend problem of several insurers with a free boundary
-  on which waiting is the only optimal control, pathwise uniqueness for diffusions in the unit ball
-  with any mean reversion, the Burkholder–Davis–Gundy inequalities for continuous local martingales
-  with the moments of Itô integrals, the differentiability of the solution of a stochastic
-  differential equation in its starting point with the construction of the solution of the
-  Feynman–Kac equation, Poisson processes from exponential waiting times, the existence of Poisson
-  random measures with their Laplace functional and jump counts, Alexandrov's theorem on the
-  second-order expansion of convex functions, Ishii's lemma with the comparison of viscosity
-  solutions of Hamilton–Jacobi–Bellman equations, the Itô–Lévy formula for jumps of finite variation
-  with its martingale problem, and Lean proofs of uniqueness for the Zakai equation with a singular
-  control, of one Snell envelope for a nondominated family of laws, and of Schrödinger potentials
-  for the joint calibration to SPX and VIX (the first public written accounts of these three are
-  Zhouding Liu's).
+  characterization of a Brownian family, the Malliavin derivative with its duality to the Itô
+  integral, Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the
+  Markov property of Lipschitz stochastic equations, the solution notion of a stochastic Volterra
+  equation, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
+  parts for an Itô process and a path of finite variation, measurable selection from analytic sets
+  with one step of a robust dynamic programme, laws of least relative entropy under moment
+  constraints, Donsker's invariance principle with the limit of the path of the binomial tree, the
+  optimal dividend problem of several insurers with a free boundary on which waiting is the only
+  optimal control, pathwise uniqueness for diffusions in the unit ball with any mean reversion, the
+  Burkholder–Davis–Gundy inequalities for continuous local martingales with the moments of Itô
+  integrals, the differentiability of the solution of a stochastic differential equation in its
+  starting point with the construction of the solution of the Feynman–Kac equation, Poisson
+  processes from exponential waiting times, the existence of Poisson random measures with their
+  Laplace functional and jump counts, Alexandrov's theorem on the second-order expansion of convex
+  functions, Ishii's lemma with the comparison of viscosity solutions of Hamilton–Jacobi–Bellman
+  equations, the Itô–Lévy formula for jumps of finite variation with its martingale problem, and
+  Lean proofs of uniqueness for the Zakai equation with a singular control, of one Snell envelope
+  for a nondominated family of laws, and of Schrödinger potentials for the joint calibration to SPX
+  and VIX (the first public written accounts of these three are Zhouding Liu's).
 
 Each module's header names its authors.
