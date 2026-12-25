@@ -10,6 +10,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
 public import MathFinLib.Probability.Analysis.JointVersion
 public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.Probability.StrongLaw
+import MathFinLib.Probability.Analysis.MarginalIntegrals
 
 /-!
 # The stochastic Fubini theorem for integrators
@@ -312,35 +313,6 @@ private theorem IsIntegralOperator.exists_draw
     · rw [probReal_univ, mul_one]
       exact le_abs_self c
 
-/-- A nonnegative function is integrable if along a subsequence its averages, and those of its
-truncations, behave as the strong law of large numbers says. -/
-private theorem integrable_of_tendsto_average {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ}
-    (hf : Measurable f) (h0 : ∀ a, 0 ≤ f a) {s : ℕ → α}
-    (hs : ∀ N : ℕ, Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, min (f (s i)) N) / n) atTop
-      (𝓝 (∫ a, min (f a) N ∂μ))) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) {x : ℝ}
-    (hx : Tendsto (fun k ↦ (∑ i ∈ Finset.range (φ k), f (s i)) / φ k) atTop (𝓝 x)) :
-    Integrable f μ := by
-  have hi (N : ℕ) : Integrable (fun a ↦ min (f a) N) μ :=
-    Integrable.of_bound (hf.min measurable_const).aestronglyMeasurable N (.of_forall fun a ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (le_min (h0 a) N.cast_nonneg)]
-      exact min_le_right _ _)
-  have hle (N : ℕ) : ∫ a, min (f a) N ∂μ ≤ x :=
-    le_of_tendsto_of_tendsto' ((hs N).comp hφ) hx fun k ↦
-      div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ min_le_left _ _) (Nat.cast_nonneg _)
-  refine ⟨hf.aestronglyMeasurable, ?_⟩
-  rw [hasFiniteIntegral_iff_ofReal (.of_forall h0)]
-  have hsup (a : α) : ENNReal.ofReal (f a) = ⨆ N : ℕ, ENNReal.ofReal (min (f a) N) := by
-    refine le_antisymm ?_ (iSup_le fun N ↦ ENNReal.ofReal_le_ofReal (min_le_left _ _))
-    obtain ⟨N, hN⟩ := exists_nat_ge (f a)
-    exact le_iSup_of_le N (by rw [min_eq_left hN])
-  simp only [hsup]
-  rw [lintegral_iSup (fun N ↦ (hf.min measurable_const).ennreal_ofReal) fun M N hMN a ↦
-    ENNReal.ofReal_le_ofReal (min_le_min le_rfl (Nat.cast_le.2 hMN))]
-  refine (iSup_le fun N ↦ ?_).trans_lt (ENNReal.ofReal_lt_top (r := x))
-  rw [← ofReal_integral_eq_lintegral_ofReal (hi N)
-    (.of_forall fun a ↦ le_min (h0 a) N.cast_nonneg)]
-  exact ENNReal.ofReal_le_ofReal (hle N)
-
 private theorem IsIntegralOperator.stochFubini_of_isProbabilityMeasure [IsFiniteMeasure P]
     (hI : IsIntegralOperator 𝓕 P X I) (hX : IsIntegrator 𝓕 P X) {μ : Measure α}
     [IsProbabilityMeasure μ] {H : α × (ℝ≥0 × Ω) → ℝ}
@@ -353,26 +325,38 @@ private theorem IsIntegralOperator.stochFubini_of_isProbabilityMeasure [IsFinite
   have hdraw := hI.exists_draw hX hH hc hY
   -- the negative part is integrable, because its averages have a finite limit
   have hint : ∀ᵐ ω ∂P, Integrable (Y · ω) μ := by
-    have hV : Measurable fun p : α × Ω ↦ max (-Y p.1 p.2) 0 := hYm.neg.max measurable_const
+    have hV (N : ℕ) : Measurable fun p : α × Ω ↦ min (max (-Y p.1 p.2) 0) (N : ℝ) :=
+      (hYm.neg.max measurable_const).min measurable_const
+    have h0 (N : ℕ) (a : α) (ω : Ω) :
+        ‖min (max (-Y a ω) 0) (N : ℝ)‖ = min (max (-Y a ω) 0) (N : ℝ) :=
+      Real.norm_of_nonneg (le_min (le_max_right _ _) N.cast_nonneg)
+    have hN (N : ℕ) (ω : Ω) : Integrable (fun a ↦ min (max (-Y a ω) 0) (N : ℝ)) μ :=
+      Integrable.of_bound ((hV N).comp measurable_prodMk_right).aestronglyMeasurable N
+        (.of_forall fun a ↦ (h0 N a ω).trans_le (min_le_right _ _))
     obtain ⟨s, ⟨φ, hφ, h1⟩, h2, h3⟩ := (hdraw.and ((ae_ae_tendsto_average μ P
       (H := fun p ↦ max (Y p.1 p.2) 0) (hYm.max measurable_const) hi).and
         (ae_all_iff.2 fun N : ℕ ↦ ae_ae_tendsto_average μ P
-          (H := fun p ↦ min (max (-Y p.1 p.2) 0) N) (hV.min measurable_const)
-          (.of_forall fun ω ↦ Integrable.of_bound ((hV.min measurable_const).comp
-            measurable_prodMk_right).aestronglyMeasurable N (.of_forall fun a ↦ by
-              rw [Real.norm_eq_abs,
-                abs_of_nonneg (le_min (le_max_right _ _) N.cast_nonneg)]
-              exact min_le_right _ _))))).exists
+          (H := fun p ↦ min (max (-Y p.1 p.2) 0) N) (hV N) (.of_forall (hN N))))).exists
     filter_upwards [h1, h2, ae_all_iff.2 h3, hi] with ω h4 h5 h6 h7
-    have h8 := (h5.comp hφ).sub h4
-    have h9 := integrable_of_tendsto_average (f := fun a ↦ max (-Y a ω) 0)
-      (hV.comp measurable_prodMk_right) (fun a ↦ le_max_right _ _) h6 hφ (h8.congr fun k ↦ by
+    have h8 : Tendsto (fun k ↦ (∑ i ∈ Finset.range (φ k), max (-Y (s i) ω) 0) / φ k) atTop
+        (𝓝 (∫ a, max (Y a ω) 0 ∂μ - I (fun z ↦ ∫ a, H (a, z) ∂μ) t ω)) :=
+      ((h5.comp hφ).sub h4).congr fun k ↦ by
         simp only [Function.comp_apply, ← sub_div, ← Finset.sum_sub_distrib]
         congr 1
         refine Finset.sum_congr rfl fun i _ ↦ ?_
         rcases le_total (Y (s i) ω) 0 with h | h
         · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h), zero_sub]
-        · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), sub_self])
+        · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h), sub_self]
+    have h9 : Integrable (fun a ↦ max (-Y a ω) 0) μ :=
+      integrable_of_tendsto_of_integral_norm_le (u := atTop)
+        (F := fun (N : ℕ) a ↦ min (max (-Y a ω) 0) (N : ℝ))
+        (K := ∫ a, max (Y a ω) 0 ∂μ - I (fun z ↦ ∫ a, H (a, z) ∂μ) t ω) (fun N ↦ hN N ω)
+        (.of_forall fun a ↦ tendsto_atTop_of_eventually_const (i₀ := ⌈max (-Y a ω) 0⌉₊)
+          fun N h ↦ min_eq_left (Nat.ceil_le.1 h)) fun N ↦ by
+        simp only [h0]
+        exact le_of_tendsto_of_tendsto' ((h6 N).comp hφ) h8 fun k ↦
+          div_le_div_of_nonneg_right (Finset.sum_le_sum fun i _ ↦ min_le_left _ _)
+            (Nat.cast_nonneg _)
     refine (h7.sub h9).congr (.of_forall fun a ↦ ?_)
     simp only [Pi.sub_apply]
     rcases le_total (Y a ω) 0 with h | h
