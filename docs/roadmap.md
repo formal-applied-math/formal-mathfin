@@ -66,9 +66,10 @@ The next rungs, each carried by an open issue; the blueprint's
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
   `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). With random
-  coefficients it satisfies the Itô–Lévy formula and solves the martingale problem of its generator
-  (`JumpDiffusionDrivers.ito_levy_formula`, `JumpDiffusionDrivers.martingale_generator`); the general
-  form covers infinitely many jumps of finite variation (`IsItoLevyProcess.ito_levy_formula`). Next is
+  coefficients it satisfies the Itô–Lévy formula and, for a bounded `σ`, a bounded `f'` and a bounded
+  jump term, solves the martingale problem of its generator
+  (`JumpDiffusionDrivers.ito_levy_formula_jumps`, `JumpDiffusionDrivers.martingale_generator`); the
+  general form covers infinitely many jumps of finite variation (`IsItoLevyProcess.ito_levy_formula`). Next is
   the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)). The formula
   with compensated small jumps is open.
 * **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
@@ -151,6 +152,6 @@ viscosity solutions with their comparison theorem were among them and are proved
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
 should not build for itself, are labelled `status:blocked-upstream`. The label is for the exception:
 a missing definition that the library can write down is planned here instead, as the noncentral
-chi-squared law for the CEV price was, before it was proved. [`upstreaming.md`](upstreaming.md) logs what the library
+chi-squared law was for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
 contributes back. The library depends on Mathlib and BrownianMotion only. A third dependency is a
 decision for the maintainer, not a convenience.

@@ -30,6 +30,7 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 * `MathFinLib.ItoIntegralL2.lintegral_exp_mul_Ioc_le`: the integral of an exponential over `(0, t]`.
 * `MathFinLib.ItoIntegralL2.measurePreserving_add_left_timeMeasure`,
   `MathFinLib.ItoIntegralL2.setIntegral_timeMeasure_add_left`: a new origin of time.
+* `MathFinLib.ItoIntegralL2.measurePreserving_sub_left_timeMeasure`: reversal of time on `(0, t]`.
 * `MathFinLib.ItoIntegralL2.sq_setIntegral_eq`: the square of an integral over `(0, t]` as an
   iterated integral.
 
@@ -196,6 +197,32 @@ theorem measurePreserving_add_left_timeMeasure (r T : ℝ≥0) :
     rw [NNReal.coe_sub h1.le]
     linarith
 
+/-- Reversal of time on `[0, t]` preserves the time measure on `(0, t]`. -/
+theorem measurePreserving_sub_left_timeMeasure (t : ℝ≥0) :
+    MeasurePreserving (t - ·) (timeMeasure.restrict (Ioc 0 t))
+      (timeMeasure.restrict (Ioc 0 t)) := by
+  have hm : Measurable fun s : ℝ≥0 ↦ t - s := by fun_prop
+  refine ⟨hm, Measure.ext fun S hS ↦ ?_⟩
+  have he := measurableEmbedding_nnrealCoe
+  have h1 : ((↑) : ℝ≥0 → ℝ) '' ((t - ·) ⁻¹' S ∩ Ioc 0 t)
+      = (fun x : ℝ ↦ (t : ℝ) - x) ⁻¹' (((↑) : ℝ≥0 → ℝ) '' (S ∩ Ico 0 t)) := by
+    ext x
+    simp only [mem_image, mem_preimage, mem_inter_iff, mem_Ioc, mem_Ico]
+    constructor
+    · rintro ⟨s, ⟨hs, h1, h2⟩, rfl⟩
+      exact ⟨t - s, ⟨hs, zero_le, tsub_lt_self (h1.trans_le h2) h1⟩, NNReal.coe_sub h2⟩
+    · rintro ⟨u, ⟨hu, -, h2⟩, hx⟩
+      have hx' : x = ((t - u : ℝ≥0) : ℝ) := by
+        rw [NNReal.coe_sub h2.le]
+        linarith
+      refine ⟨t - u, ⟨?_, tsub_pos_of_lt h2, tsub_le_self⟩, hx'.symm⟩
+      rwa [tsub_tsub_cancel_of_le h2.le]
+  rw [Measure.map_apply hm hS, Measure.restrict_apply (hm hS),
+    ← Measure.restrict_congr_set (Ico_ae_eq_Ioc (μ := timeMeasure) (a := 0) (b := t)),
+    Measure.restrict_apply hS, timeMeasure, he.comap_apply, he.comap_apply, h1]
+  exact (Measure.measurePreserving_sub_left volume (t : ℝ)).measure_preimage
+    (he.measurableSet_image.2 (hS.inter measurableSet_Ico)).nullMeasurableSet
+
 /-- The time integral after `r`. -/
 theorem setIntegral_timeMeasure_add_left {f : ℝ≥0 → ℝ} {r t : ℝ≥0}
     (hf : IntegrableOn f (Ioc 0 (r + t)) timeMeasure) :
@@ -216,7 +243,6 @@ lemma sq_setIntegral_eq {a : ℝ≥0 → ℝ} {t : ℝ≥0} (ha : IntegrableOn a
       = 2 * ∫ s in Ioc 0 t, (∫ r in Ioc 0 s, a r ∂timeMeasure) * a s ∂timeMeasure := by
   set ν : Measure ℝ≥0 := timeMeasure.restrict (Ioc 0 t) with hν
   have : IsFiniteMeasure ν := ⟨by simp [hν, timeMeasure_Ioc]⟩
-  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
   have : NullSingletonClass ν := inferInstanceAs (NullSingletonClass (timeMeasure.restrict _))
   have hF : Integrable (fun p : ℝ≥0 × ℝ≥0 ↦ a p.1 * a p.2) (ν.prod ν) := ha.mul_prod ha
   have hD : MeasurableSet {p : ℝ≥0 × ℝ≥0 | p.1 ≤ p.2} :=

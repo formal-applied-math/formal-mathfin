@@ -29,7 +29,8 @@ moment of `f` by that of `g`.
 * `pi_enorm_pow_le_sum`, `pi_norm_sq_le_sum`: a power of the maximum norm is at most the sum of the
   powers of the entries.
 * `prod_enorm_pow_le_add`: the same for a pair.
-* `lintegral_rpow_le_one_add`: a moment is at most one plus any higher moment.
+* `lintegral_rpow_le_measure_univ_add`, `lintegral_rpow_le_one_add`: a moment is at most the mass
+  of the space (one for a probability) plus any higher moment.
 * `lintegral_iSup_rpow`: the moments of an increasing limit.
 * `lintegral_rpow_le_of_good_lambda`: a good-`λ` inequality bounds moments.
 
@@ -85,15 +86,21 @@ theorem prod_enorm_pow_le_add {E F : Type*} [SeminormedAddCommGroup E] [Seminorm
   · exact (pow_le_pow_left₀ zero_le (eNorm_le_iff_norm_le.2 ((Prod.norm_def x).trans h).le)
       k).trans le_add_self
 
-/-- On a probability space a moment is at most one plus any higher moment. -/
-theorem lintegral_rpow_le_one_add {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
-    [IsProbabilityMeasure μ] (f : Ω → ℝ≥0∞) {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) :
-    ∫⁻ ω, f ω ^ p ∂μ ≤ 1 + ∫⁻ ω, f ω ^ q ∂μ := by
+/-- A moment is at most the mass of the space plus any higher moment. -/
+theorem lintegral_rpow_le_measure_univ_add {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
+    (f : Ω → ℝ≥0∞) {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) :
+    ∫⁻ ω, f ω ^ p ∂μ ≤ μ univ + ∫⁻ ω, f ω ^ q ∂μ := by
   calc ∫⁻ ω, f ω ^ p ∂μ ≤ ∫⁻ ω, 1 + f ω ^ q ∂μ := lintegral_mono fun ω ↦ by
         rcases le_total (f ω) 1 with h | h
         · exact (ENNReal.rpow_le_one h hp).trans le_self_add
         · exact (ENNReal.rpow_le_rpow_of_exponent_le h hpq).trans le_add_self
-    _ = _ := by rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]
+    _ = _ := by rw [lintegral_add_left measurable_const, lintegral_one]
+
+/-- On a probability space a moment is at most one plus any higher moment. -/
+theorem lintegral_rpow_le_one_add {Ω : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (f : Ω → ℝ≥0∞) {p q : ℝ} (hp : 0 ≤ p) (hpq : p ≤ q) :
+    ∫⁻ ω, f ω ^ p ∂μ ≤ 1 + ∫⁻ ω, f ω ^ q ∂μ :=
+  (lintegral_rpow_le_measure_univ_add μ f hp hpq).trans_eq (by rw [measure_univ])
 
 /-- **The moment of an increasing limit**: if `f t` increases with `t`, a moment of `sup_t f t` is
 the supremum of those of `f n` over the integers `n`. -/

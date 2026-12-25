@@ -45,26 +45,28 @@ the [bibliography](references.bib) credits the mathematical sources.
   speed, and the Black-76 caplet and floorlet with their parity.
 - [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
   pin-bump policy.
-- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
-  in Lean and proves the limits and special cases the code handles by hand: the integrated
-  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
-  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
-  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
-  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
-  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
-  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
-  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
-  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
-  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
-  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
-  call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
-  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
-  and GARCH and EWMA; the vanna–volga price with the broker strangle, the premium-included delta,
-  the explicit finite-difference step as a trinomial step, the exit of a Brownian motion from an
-  interval, the limits and the tail dependence of the Gaussian copula with Li's default times, the
-  density and the mode of the large-pool loss, the Student-t copula with its tail dependence, and
-  the forward equation of the Ornstein–Uhlenbeck density.
+- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines in
+  Lean and proves the limits and special cases the code handles by hand: the integrated Itô–drift
+  identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and curve
+  bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the LHP
+  tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset options
+  and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free interpolation of
+  call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks, the continuous
+  lookback and the shout floor, Marchenko–Pastur edges and historical VaR for concentrated
+  liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the backward-looking
+  caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and year-on-year
+  forward, the average-strike Asian conditioning bound, the Heston transform at maturity and the
+  Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start call, the strict
+  American put premium, contango and basis convergence, the Balancer constant-mean pool, the
+  numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of Vasicek, Monte Carlo variance
+  reduction, credit recovery conventions, swap cash-flow formulas, and GARCH and EWMA; the
+  vanna–volga price with the broker strangle, the premium-included delta, the explicit
+  finite-difference step as a trinomial step, the exit of a Brownian motion from an interval, the
+  limits and the tail dependence of the Gaussian copula with Li's default times, the density and the
+  mode of the large-pool loss, the Student-t copula with its tail dependence, the forward equation
+  of the Ornstein–Uhlenbeck density, the price bounds and the quotes that follow from put–call
+  parity, the callable convertible bond with default as the value of a game, gap options and Geske's
+  compound options, and the CEV call price from the stochastic equation absorbed at zero.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and

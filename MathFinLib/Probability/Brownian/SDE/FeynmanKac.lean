@@ -40,8 +40,8 @@ reach, the equation and the derivatives of `u` are asked for there too.
 * **The filtration need not contain the null sets.** The proof adds them, and the conditional
   expectation does not see them.
 
-This is the verification direction: `u` is given. That the conditional expectation of a payoff is
-such a function is proved in `MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction` for smooth
+This is the verification direction: `u` is given. That the discounted mean from a point is such a
+function is proved in `MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction` for smooth
 coefficients, a smooth payoff and a constant rate.
 
 ## Main results

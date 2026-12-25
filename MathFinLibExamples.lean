@@ -389,9 +389,10 @@ Each application states what the library supplies and what it does not.
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
   puts struck at one critical short rate, with bounds on its value.
-* `Applications.PathwiseDelta`: the price of a smooth payoff in a local volatility model without a
-  closed formula solves the pricing equation, a solution of polynomial growth is the price, and the
-  delta at time zero is a mean along the same simulated paths as the price.
+* `Applications.PathwiseDelta`: in a local volatility model without a closed formula, the discounted
+  mean of a smooth payoff solves the pricing equation, a solution of polynomial growth is that mean,
+  at time zero it is the market price under the measure for which the asset solves the equation, and
+  its delta is a mean along the same simulated paths.
 * `Applications.OneTouchOnTree`: the limit of the tree prices of a one-touch, and why the contract
   costs exactly two digital calls when the interest rate is half the squared volatility.
 
@@ -445,9 +446,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
 * `Applications.StochasticVolatilityJumpDrift`: the drift that makes the discounted price of a stock
-  with jumps a local martingale for a constant volatility does so for every random volatility which
-  does not anticipate the drivers, so a call is worth at most the stock.
-
+  with jumps a local martingale for a constant volatility does so for every predictable, locally
+  bounded volatility which does not anticipate the drivers, so the mean discounted payoff of a call
+  is at most the price of the stock today.
 * `Applications.StopLossStartGain`: a sold call hedged by holding one unit forward only above the
   strike. The strategy looks free of cost, and its mean shortfall is the whole time value.
 * `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,

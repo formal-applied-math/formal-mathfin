@@ -22,10 +22,9 @@ random measure `N` has both properties. For its history the first is
 independent Brownian motion `W`, for one complete filtration to which `W` and the counts of `N` are
 adapted.
 
-The intensity `ν` of the marks is any σ-finite measure on a nonempty standard Borel space. If `ν` is
-infinite, there are infinitely many jumps in every period, and the formula covers them as long as
-`∫ min(|g|, 1) dν < ∞` for the size `g` of the jumps. This is the case of jumps of finite
-variation.
+The intensity `ν` of the marks is any σ-finite measure on a nonempty standard Borel space, finite
+or infinite. The formula covers its jumps as long as `∫ min(|g|, 1) dν < ∞` for the size `g` of the
+jumps. This is the case of jumps of finite variation.
 
 ## Main results
 
@@ -115,10 +114,10 @@ theorem exists_brownian_poissonRandomMeasure (ν : Measure E) [SigmaFinite ν] :
       N₀.isPoissonRandomMeasure.measurable,
     hNi.nullAugmentation, N.isPoissonRandomMeasure.ae_isJumpMeasure⟩
 
-/-- **Itô–Lévy processes with infinitely many jumps exist.** Let `ν` be a σ-finite measure on a
-nonempty standard Borel space of marks, finite or infinite, and let the jump size `g` satisfy
-`∫ min(|g|, 1) dν < ∞`. For all numbers `b`, `σ` and `x₀` there is, on a probability space with a
-complete filtration, an Itô–Lévy process with
+/-- **Itô–Lévy processes exist for every σ-finite intensity, also an infinite one.** Let `ν` be a
+σ-finite measure on a nonempty standard Borel space of marks, finite or infinite, and let the jump
+size `g` satisfy `∫ min(|g|, 1) dν < ∞`. For all numbers `b`, `σ` and `x₀` there is, on a
+probability space with a complete filtration, an Itô–Lévy process with
 `X_t = x₀ + b t + σ W_t + ∫_{(0, t]} ∫ g(y) N(ds, dy)` for all `t`, almost surely, with a Brownian
 motion `W` and an independent Poisson random measure `N` of intensity `dt ⊗ ν`. Processes with
 random coefficients for the same drivers exist by `exists_isItoLevyProcess`. -/

@@ -35,6 +35,8 @@ collects what one needs to pass from smooth functions to larger classes with a c
   operator.
 * `LipschitzWith.exists_contDiff_dist_le`: a Lipschitz function is a uniform limit of smooth
   functions with the same Lipschitz constant.
+* `HasCompactSupport.exists_contDiff_dist_le`: a compactly supported `C¹` function is a uniform
+  limit, with its derivative, of smooth compactly supported functions.
 * `exists_seq_continuous_tendsto_ae`: a bounded Borel function on the line is an almost everywhere
   limit of continuous functions with the same bound.
 
@@ -137,6 +139,38 @@ theorem _root_.LipschitzWith.exists_contDiff_dist_le {E : Type*} [NormedAddCommG
           · exact le_add_of_nonneg_right zero_le_one
           · exact (Metric.mem_ball.1 hy).le
       _ = ε := mul_div_cancel₀ ε hK.ne'
+
+/-- **A compactly supported `C¹` function is a uniform limit, together with its derivative, of
+smooth compactly supported functions**, its averages over small balls. -/
+theorem _root_.HasCompactSupport.exists_contDiff_dist_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {h : E → ℝ} (hs : HasCompactSupport h)
+    (hh : ContDiff ℝ 1 h) {ε : ℝ} (hε : 0 < ε) :
+    ∃ g : E → ℝ, ContDiff ℝ (⊤ : ℕ∞) g ∧ HasCompactSupport g ∧
+      (∀ x, dist (g x) (h x) ≤ ε) ∧ ∀ x, dist (fderiv ℝ g x) (fderiv ℝ h x) ≤ ε := by
+  borelize E
+  let μ : Measure E := Measure.addHaar
+  obtain ⟨δ₁, hδ₁, h1⟩ := Metric.uniformContinuous_iff.1
+    (hs.uniformContinuous_of_continuous hh.continuous) ε hε
+  obtain ⟨δ₂, hδ₂, h2⟩ := Metric.uniformContinuous_iff.1
+    ((hs.fderiv ℝ).uniformContinuous_of_continuous (hh.continuous_fderiv one_ne_zero)) ε hε
+  have hδ : 0 < min δ₁ δ₂ := lt_min hδ₁ hδ₂
+  let ρ : ContDiffBump (0 : E) := ⟨min δ₁ δ₂ / 2, min δ₁ δ₂, half_pos hδ, half_lt_self hδ⟩
+  refine ⟨ρ.normed μ ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] h,
+    (ρ.hasCompactSupport_normed (μ := μ)).contDiff_convolution_left _ ρ.contDiff_normed
+      (hh.continuous.locallyIntegrable (μ := μ)),
+    HasCompactSupport.convolution (L := ContinuousLinearMap.lsmul ℝ ℝ) (μ := μ)
+      (ρ.hasCompactSupport_normed (μ := μ)) hs, fun x ↦ ?_, fun x ↦ ?_⟩
+  · exact ρ.dist_normed_convolution_le hh.continuous.aestronglyMeasurable fun y hy ↦
+      (h1 ((Metric.mem_ball.1 hy).trans_le (min_le_left δ₁ δ₂))).le
+  · have h3 : (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] ℝ →L[ℝ] ℝ).precompR E
+        = (ContinuousLinearMap.lsmul ℝ ℝ : ℝ →L[ℝ] (E →L[ℝ] ℝ) →L[ℝ] (E →L[ℝ] ℝ)) :=
+      ContinuousLinearMap.ext fun _ ↦ ContinuousLinearMap.ext fun _ ↦
+        ContinuousLinearMap.ext fun _ ↦ rfl
+    rw [(hs.hasFDerivAt_convolution_right (ContinuousLinearMap.lsmul ℝ ℝ)
+      ((ρ.continuous_normed (μ := μ)).locallyIntegrable (μ := μ)) hh x).fderiv, h3]
+    exact ρ.dist_normed_convolution_le
+      (hh.continuous_fderiv one_ne_zero).aestronglyMeasurable fun y hy ↦
+        (h2 ((Metric.mem_ball.1 hy).trans_le (min_le_right δ₁ δ₂))).le
 
 /-- A bounded Borel function on the line is the limit of continuous functions with the same bound,
 almost everywhere for Lebesgue measure and for a given finite measure. -/

@@ -26,10 +26,11 @@ subtracted from `u`, so that the maxima exist.
 
 The main example is the Hamilton–Jacobi–Bellman equation
 `c u - sup_a (b_a · Du + tr (σ_a σ_aᵀ D²u) / 2 + f_a) = 0` of stochastic control, with an arbitrary
-set of controls. The drifts and volatilities are Lipschitz uniformly in the control and may grow
-linearly, and the volatilities may be degenerate or zero. Then the equation need not have a bounded
-`C²` solution, but it has at most one bounded viscosity solution. That the value function of a
-control problem is this solution is not proved here.
+set of controls. The drifts and volatilities are Lipschitz uniformly in the control and bounded in
+the control at `0`, so they may grow linearly, and the volatilities may be degenerate or zero; the
+running rewards `f_a` are uniformly equicontinuous and bounded above. Then the equation need not
+have a bounded `C²` solution, but it has at most one bounded viscosity solution. That the value
+function of a control problem is this solution is not proved here.
 
 ## Main definitions
 

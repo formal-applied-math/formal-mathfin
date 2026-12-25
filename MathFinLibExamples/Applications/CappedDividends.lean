@@ -65,10 +65,12 @@ threshold and the full rate above it; that is not shown here. The dividends have
 payment of a lump sum is not a policy here, and the owners cannot put money in. The mean and the
 volatility of the earnings are constant.
 
-## Source
+The numbers are illustrative.
 
-S. Asmussen and M. Taksar, *Controlled diffusion models for optimal dividend pay-out* (1997), cited
-for the subject; the paper was not read. The numbers are illustrative.
+## References
+
+* [S. Asmussen and M. Taksar, *Controlled diffusion models for optimal dividend
+  pay-out*][AsmussenTaksar1997], for the subject; the paper was not read.
 
 ## Tags
 

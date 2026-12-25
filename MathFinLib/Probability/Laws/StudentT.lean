@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Laws.SymmetricCDF
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Cauchy
@@ -227,13 +228,16 @@ instance nullSingletonClass_studentT (ν : ℝ) : NullSingletonClass (studentT �
 theorem cdf_studentT_neg (hν : 0 < ν) (x : ℝ) :
     cdf (studentT ν) (-x) = 1 - cdf (studentT ν) x := by
   have := isProbabilityMeasure_studentT hν
-  rw [cdf_eq_real, cdf_eq_real, ← probReal_compl_eq_one_sub measurableSet_Iic, compl_Iic,
-    measureReal_congr Ioi_ae_eq_Ici, measureReal_def, measureReal_def, studentT,
-    withDensity_apply _ measurableSet_Iic, withDensity_apply _ measurableSet_Ici,
-    ← lintegral_indicator measurableSet_Iic, ← lintegral_indicator measurableSet_Ici,
+  refine cdf_neg_of_map_neg_eq_self (Measure.ext fun s hs ↦ ?_) x
+  rw [Measure.map_apply measurable_neg hs, studentT, withDensity_apply _ (measurable_neg hs),
+    withDensity_apply _ hs, ← lintegral_indicator (measurable_neg hs), ← lintegral_indicator hs,
     ← lintegral_neg_eq_self]
-  congr 2 with y
-  simp [indicator, studentTPDF, studentTPDFReal, studentTKernel]
+  congr 1 with y
+  have h : studentTPDF ν (-y) = studentTPDF ν y := by
+    simp [studentTPDF, studentTPDFReal, studentTKernel]
+  by_cases hy : y ∈ s
+  · rw [indicator_of_mem (by simpa using hy), indicator_of_mem hy, h]
+  · rw [indicator_of_notMem (by simpa using hy), indicator_of_notMem hy]
 
 /-- The Student-t distribution function is positive everywhere, because the density is. -/
 theorem cdf_studentT_pos (hν : 0 < ν) (x : ℝ) : 0 < cdf (studentT ν) x := by

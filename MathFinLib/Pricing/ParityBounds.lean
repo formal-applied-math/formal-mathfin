@@ -12,7 +12,7 @@ public import MathFinLib.Pricing.Parity
 
 Put–call parity `C(K) − P(K) = S₀ − K D(T)` holds in every model in which the discounted
 underlying at `T` is integrable with mean `S₀` (`value_europeanCall_sub_put_of_integral`). This file
-reads it in three ways, still without choosing a model.
+reads it in three ways, still without choosing a model. The discount curve `D` is deterministic.
 
 * **Lower bounds.** A payoff that is never negative has a nonnegative value
   (`Contract.value_nonneg`). So the call is worth at least the forward, the put at least minus the
@@ -21,7 +21,7 @@ reads it in three ways, still without choosing a model.
   `F = K + (C(K) − P(K)) / D(T)`, for `D(T) ≠ 0` and whatever the strike `K` of the pair.
 * **The discount factor from two strikes.** `D(T)` is minus the slope of `K ↦ C(K) − P(K)`.
 
-In the three statements `S₀` is the discounted mean of the underlying at `T`. It is the spot when
+In the lower bounds `S₀` is the discounted mean of the underlying at `T`. It is the spot when
 the underlying pays nothing before `T`. With a continuous dividend yield `q` it is `S₀ e^{−qT}`: the
 martingale is then the discounted price with dividends reinvested, `e^{qt} D(t) X(t)`
 (`integrable_integral_discounted_of_yield_martingale`). The bounds are stated in that form too, and
@@ -117,7 +117,8 @@ theorem value_forward_eq_zero_iff_of_integral [IsProbabilityMeasure Q] (hD : D T
 
 /-- **The discount factor read off two strikes.** Where the discounted underlying at `T` is
 integrable, `K ↦ C(K) − P(K)` is affine with slope `−D(T)`, so two call–put pairs at different
-strikes determine `D(T)`. -/
+strikes determine `D(T)`. This is the box spread (`value_boxSpread`) written through its two
+call–put pairs. -/
 theorem discount_eq_of_two_strikes [IsProbabilityMeasure Q]
     (hX : Integrable (fun ω ↦ D T * X () T ω) Q) {K₁ K₂ : ℝ} (hK : K₁ ≠ K₂) :
     D T = (((europeanCall K₁ T).value Q (fun t _ ↦ D t) X

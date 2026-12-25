@@ -314,7 +314,7 @@ private theorem IsIntegralOperator.exists_draw
 
 /-- A nonnegative function is integrable if along a subsequence its averages, and those of its
 truncations, behave as the strong law of large numbers says. -/
-theorem integrable_of_tendsto_average {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ}
+private theorem integrable_of_tendsto_average {μ : Measure α} [IsFiniteMeasure μ] {f : α → ℝ}
     (hf : Measurable f) (h0 : ∀ a, 0 ≤ f a) {s : ℕ → α}
     (hs : ∀ N : ℕ, Tendsto (fun n : ℕ ↦ (∑ i ∈ Finset.range n, min (f (s i)) N) / n) atTop
       (𝓝 (∫ a, min (f a) N ∂μ))) {φ : ℕ → ℕ} (hφ : Tendsto φ atTop atTop) {x : ℝ}

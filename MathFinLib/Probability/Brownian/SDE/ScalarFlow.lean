@@ -20,6 +20,8 @@ functions of a real variable.
 
 ## Main results
 
+* `isDifferentiableCoeff_scalar`: the theorems on the first derivative in the start apply to
+  coefficients with a bounded derivative in the real state.
 * `isTwiceDifferentiableCoeff_scalar`: the theorems on the derivatives in the start apply to
   coefficients with bounded continuous derivatives of the orders one and two in the real state.
 * `IsTangentFlow.hasDerivAt_integral_comp`: the derivative of `x ↦ E g(X x T)` is
@@ -124,6 +126,29 @@ end Unit
 
 variable {J Ω : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+
+/-- **Coefficients with a bounded derivative in the real state**, uniformly on each `[0, T]`,
+jointly measurable and bounded at the origin there, are of the kind `IsDifferentiableCoeff`. The
+derivative need not be continuous. -/
+theorem isDifferentiableCoeff_scalar {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ}
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (hb1 : ∀ t, Differentiable ℝ (b t)) (hσ1 : ∀ t, Differentiable ℝ (σ t))
+    (h0 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ‖b t 0‖ ≤ K ∧ ‖σ t 0‖ ≤ K)
+    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖deriv (b t) x‖ ≤ K ∧ ‖deriv (σ t) x‖ ≤ K) :
+    IsDifferentiableCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ()))
+      fun t x _ ↦ σ t (x ()) := by
+  refine ⟨fun T ↦ ?_, fun t ↦ differentiable_pi.2 fun _ ↦ (hb1 t).comp (differentiable_apply ()),
+    fun t ↦ differentiable_pi.2 fun _ ↦ (hσ1 t).comp (differentiable_apply ())⟩
+  obtain ⟨K₀, hK₀⟩ := h0 T
+  obtain ⟨K₁, hK₁⟩ := h1 T
+  have h2 : K₀ ≤ (max K₀.toNNReal K₁.toNNReal : ℝ≥0) :=
+    (Real.le_coe_toNNReal K₀).trans (NNReal.coe_le_coe.2 (le_max_left _ _))
+  refine ⟨max K₀.toNNReal K₁.toNNReal, .of_scalar hb hσ (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+    (fun t ht ↦ (hK₀ t ht).1.trans h2) fun t ht ↦ (hK₀ t ht).2.trans h2⟩
+  · exact (lipschitzWith_of_nnNorm_deriv_le (hb1 t) fun x ↦
+      NNReal.le_toNNReal_of_coe_le (hK₁ t ht x).1).weaken (le_max_right _ _)
+  · exact (lipschitzWith_of_nnNorm_deriv_le (hσ1 t) fun x ↦
+      NNReal.le_toNNReal_of_coe_le (hK₁ t ht x).2).weaken (le_max_right _ _)
 
 /-- **Coefficients with bounded continuous derivatives of the orders one and two in the real
 state**, uniformly on each `[0, T]`, jointly measurable and bounded at the origin there, are of the

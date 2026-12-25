@@ -111,8 +111,7 @@ theorem IsPerpetualControl.discount (h : P.IsPerpetualControl hB t₀ x u X) (δ
         exact mul_le_mul_of_nonneg_right (neg_le_abs δ) s.coe_nonneg
     _ ≤ |δ| * T := mul_le_mul_of_nonneg_left h9 (abs_nonneg δ)
 
-omit [DecidableEq ι] in
-private theorem gap_discount [DecidableEq ι] (P : ControlProblem ι J A) (δ : ℝ) (v : (ι → ℝ) → ℝ)
+private theorem gap_discount (P : ControlProblem ι J A) (δ : ℝ) (v : (ι → ℝ) → ℝ)
     (t : ℝ≥0) (y : ι → ℝ) (a : A) :
     (P.discount δ).gap (fun p ↦ -δ * (Real.exp (-(δ * p.1)) * v p.2))
       (fun i p ↦ Real.exp (-(δ * p.1)) * pd v i p.2)

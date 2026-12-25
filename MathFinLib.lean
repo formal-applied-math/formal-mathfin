@@ -261,6 +261,7 @@ public import MathFinLib.Probability.Gaussian.NormalTail
 public import MathFinLib.Probability.Gaussian.NormalMillsRatio
 -- The Student-t law: density in closed form, the ν = 1 Cauchy anchor, the tail first moment
 public import MathFinLib.Probability.Laws.StudentT
+public import MathFinLib.Probability.Laws.SymmetricCDF
 -- QRM foundations: quantile convergence, copulas and Sklar's theorem, Hoeffding's covariance
 -- identity, Marshall–Olkin common shocks, correlation fallacies, extreme value theory (GEV, GPD,
 -- maxima of Poisson-many losses)

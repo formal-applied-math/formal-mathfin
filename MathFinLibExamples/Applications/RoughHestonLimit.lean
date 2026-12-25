@@ -22,9 +22,13 @@ Heston equation (`isRoughState_one_half_iff`), and that equation has uniqueness 
 difference between the two codes on this test comes from a code, by a mistake or by its numerical
 error, and not from the model.
 
-The parameters are illustrative: reversion at speed `2` to the variance `0.04`, volatility of
-variance `0.5`, correlation `-0.7`, a rate of 3% and no dividends, the asset at 100 with the
-variance `0.09`.
+The parameters are those of `HestonTwoDesks`: reversion at speed `2` to the variance `0.04`,
+volatility of variance `0.5`, correlation `-0.7`, a rate of 3% and no dividends, the asset at 100
+with the variance `0.09`.
+
+For every `H > 0`, and so for the rough model, the kernels are square integrable and the
+coefficients of the Volterra equation are path-integrable (`pathIntegrableCoeff_rough`): every
+continuous adapted process has admissible integrands, and only the equation has to be checked.
 
 ## Scope
 
@@ -37,10 +41,12 @@ mean has the value `0` on both desks.
 
 * `MathFinLib.FilteredIto.IsVolterraSolution`: the notion of a solution of a Volterra equation, with
   coefficients that may have another kernel for each component.
+* `MathFinLib.FilteredIto.PathIntegrableCoeff.of_kernels`: square-integrable kernels, one for each
+  component, give path-integrable coefficients.
 * `MathFinLib.FilteredIto.isVolterraSolution_const_iff`: without the first time in the coefficients
   its solutions are those of the stochastic differential equation.
-* `MathFinLib.Heston.sdeUniqueInLaw`, `MathFinLib.Market.price_eq_of_sdeUniqueInLawOn`: uniqueness
-  in law for the Heston equation, and the equality of prices that follows from it.
+* `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in two
+  markets whose assets follow the Heston equation with the same parameters and the same start.
 
 ## References
 
@@ -57,6 +63,7 @@ namespace MathFinLib.Examples.RoughHestonLimit
 
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
 open scoped NNReal
 
 /-- The parameters of the test. -/
@@ -87,6 +94,51 @@ def IsRoughState (H : ℝ) {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure 
 theorem kernel_one_half (t : ℝ≥0) : kernel (1 / 2) t = 1 := by
   funext i
   fin_cases i <;> norm_num [kernel]
+
+section Kernel
+
+variable {H : ℝ}
+
+/-- The kernels are measurable in time. -/
+theorem measurable_kernel (H : ℝ) : Measurable (kernel H) := by
+  refine measurable_pi_iff.2 (Fin.forall_fin_two.2 ⟨?_, ?_⟩)
+  · change Measurable fun _ : ℝ≥0 ↦ (1 : ℝ)
+    exact measurable_const
+  · change Measurable fun t : ℝ≥0 ↦ (t : ℝ) ^ (H - 1 / 2) / Real.Gamma (H + 1 / 2)
+    exact (measurable_coe_nnreal_real.pow_const _).div_const _
+
+/-- Both kernels are square integrable on bounded intervals for `H > 0`. -/
+theorem integrableOn_sq_kernel (hH : 0 < H) (T : ℝ≥0) :
+    ∀ i, IntegrableOn (fun s ↦ kernel H s i ^ 2) (Set.Ioc 0 T) timeMeasure := by
+  refine Fin.forall_fin_two.2 ⟨?_, ?_⟩
+  · change IntegrableOn (fun _ : ℝ≥0 ↦ (1 : ℝ) ^ 2) (Set.Ioc 0 T) timeMeasure
+    exact integrableOn_Ioc_of_continuousOn continuousOn_const
+  · refine (integrableOn_sq_rpow_kernel hH (Real.Gamma (H + 1 / 2))⁻¹ T).congr_fun (fun s _ ↦ ?_)
+      measurableSet_Ioc
+    change ((Real.Gamma (H + 1 / 2))⁻¹ * (s : ℝ) ^ (H - 1 / 2)) ^ 2
+      = ((s : ℝ) ^ (H - 1 / 2) / Real.Gamma (H + 1 / 2)) ^ 2
+    rw [inv_mul_eq_div]
+
+/-- **The rough coefficients are admissible** for `H > 0`: for each `t ≤ T` the coefficients of the
+Volterra equation read at `t` are path-integrable on `[0, t]`. -/
+theorem pathIntegrableCoeff_rough (hH : 0 < H) {t T : ℝ≥0} (ht : t ≤ T) :
+    PathIntegrableCoeff (fun s x i ↦ kernel H (t - s) i * hestonDrift params x i)
+      (fun s x i j ↦ kernel H (t - s) i * hestonDiffusion params x i j) t := by
+  have hbd (R : ℝ≥0) : ∃ C : ℝ, ∀ t ≤ T, ∀ x : Fin 2 → ℝ, ‖x‖ ≤ R →
+      ‖hestonDrift params x‖ ≤ C ∧ ‖hestonDiffusion params x‖ ≤ C := by
+    obtain ⟨C₁, h1⟩ := (isCompact_closedBall (0 : Fin 2 → ℝ) R).exists_bound_of_continuousOn
+      (continuous_hestonDrift params).continuousOn
+    obtain ⟨C₂, h2⟩ := (isCompact_closedBall (0 : Fin 2 → ℝ) R).exists_bound_of_continuousOn
+      (continuous_hestonDiffusion params).continuousOn
+    refine ⟨max C₁ C₂, fun _ _ x hx ↦ ?_⟩
+    have hx' : x ∈ Metric.closedBall (0 : Fin 2 → ℝ) R := mem_closedBall_zero_iff.2 hx
+    exact ⟨(h1 x hx').trans (le_max_left _ _), (h2 x hx').trans (le_max_right _ _)⟩
+  exact .of_kernels (b := fun _ ↦ hestonDrift params) (σ := fun _ ↦ hestonDiffusion params)
+    (measurable_kernel H) (integrableOn_sq_kernel hH T)
+    ((continuous_hestonDrift params).measurable.comp measurable_snd)
+    ((continuous_hestonDiffusion params).measurable.comp measurable_snd) hbd ht
+
+end Kernel
 
 section Limit
 
@@ -119,17 +171,8 @@ theorem same_price {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : Measurabl
     {M : Market Unit Ω} {M' : Market Unit Ω'} (hN : M.IsMoneyMarket 0.03)
     (hN' : M'.IsMoneyMarket 0.03) (hS : ∀ t, M.asset () t =ᵐ[Q] fun ω ↦ Real.exp (Z ω t 0))
     (hS' : ∀ t, M'.asset () t =ᵐ[Q'] fun ω ↦ Real.exp (Z' ω t 0)) {c : Contract Unit}
-    (hc : c.FixedDated) : M.price Q c = M'.price Q' c := by
-  obtain ⟨hX, hX0⟩ := (isRoughState_one_half_iff hBc).1 hZ
-  refine Market.price_eq_of_sdeUniqueInLawOn (sdeUniqueInLaw params)
-    (isPathIntegrableCoeff_heston params) .univ hBc hX (ae_of_all _ fun _ ↦ Set.mem_univ _)
-    hBc' hZ' (ae_of_all _ fun _ ↦ Set.mem_univ _) ?_ (S := fun _ t x ↦ Real.exp (x t 0))
-    (N := fun t _ ↦ Real.exp (0.03 * t)) (fun _ t ↦ ?_) (fun _ ↦ measurable_const) (fun _ ↦ hS)
-    (fun t ↦ ae_of_all _ (hN.numeraire_eq t)) (fun _ ↦ hS')
-    (fun t ↦ ae_of_all _ (hN'.numeraire_eq t)) hc
-  · rw [Measure.map_congr hX0, Measure.map_congr hZ0, Measure.map_const, Measure.map_const,
-      measure_univ, measure_univ]
-  · exact Real.measurable_exp.comp
-      ((measurable_pi_apply 0).comp (ContinuousMap.measurable_eval t))
+    (hc : c.FixedDated) : M.price Q c = M'.price Q' c :=
+  have h := (isRoughState_one_half_iff hBc).1 hZ
+  price_eq_of_solvesSDE params hBc hBc' h.1 h.2 hZ' hZ0 hN hN' hS hS' hc
 
 end MathFinLib.Examples.RoughHestonLimit

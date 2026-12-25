@@ -370,6 +370,19 @@ theorem behind them holds for convex sets.
 | `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
 | `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
 
+### The horizon of the canonical American put price
+
+| Earlier API | Current API |
+|---|---|
+| `canonicalPrice k h x t`, `canonicalStockPrice k h S t` with `t : ℝ`, and the theorems on them | The horizon is `T : ℝ≥0`. A real time `t` is `t.toNNReal`. |
+| `canonicalGridPrice k h x t n`, `canonicalGridPrice_tendsto`, `brownianGridPrice_tendsto_canonical` | The same change of argument. |
+| `canonicalPrice_continuous` on `ℝ × ℝ`, `canonicalPrice_monotone_time` on `ℝ` | Same names, on `ℝ≥0`. The real-time forms are `canonicalPrice_clamped_continuous` and `canonicalPrice_clamped_monotone_time`. |
+| `canonicalPrice_le_stationaryPutCap`, `canonicalPrice_contact_below_stationary_join`, `deficit_nonneg` with `d < 0` and `0 ≤ t` | Same names. Drop both hypotheses and pass a horizon in `ℝ≥0`. |
+| `stationaryPutCap_ge_payoff`, `stationaryPutCap_nonneg`, `stationaryPutCap_upper_support` with `d < 0` | Same names. Drop the hypothesis (`join_neg` proves it). |
+| `iSup_canonicalPrice_scale hk x hc` with `c : ℝ` | `iSup_canonicalPrice_scale x hc` with `c : ℝ≥0`, for any `k`. |
+| `canonicalPrice_spatial_deriv_eq_stock hk hh hhk ht` | `canonicalPrice_spatial_deriv_eq_stock k h x T`, with no hypotheses. |
+| `no_linear_deficit hk hm` with `0 < k`, `0 < m` | Same name, with `0 ≤ k`, no hypothesis on `m`, and a horizon `T : ℝ≥0`. |
+
 ### Exercise at the dates of a grid
 
 | Earlier API | Current API |
@@ -893,3 +906,10 @@ also where the moment-generating function is infinite on one side of `θ`.
 | `eventually_integrable_exp_add_mul`, `zero_mem_interior_integrableExpSet_tilted` | Removed. They were steps of the earlier proof. |
 | `JumpDiffusionDrivers.market`, its own definition for any measure `ν` | The market `JumpDiffusionProcess.market` of the log-return built from the drivers, for a probability measure `ν`. The prices are the same. |
 | `map_withDensity_comp` in `Models.BlackScholes.GaussianGirsanov` | Same name and statement in `Probability.Laws.Esscher`. |
+
+### Coin flips and gamma densities
+
+| Earlier API | Current API |
+|---|---|
+| `pairFlipMeasure_flips_preimage_pos` | Removed. `map_flips_absolutelyContinuous` gives the equivalence it was a step of, for every law of the single moves. |
+| `continuousOn_gammaPDFReal`, `intervalIntegrable_gammaPDFReal` with `1 ≤ a` | `integrable_gammaPDFReal`, for `0 < a` and on the whole line. |

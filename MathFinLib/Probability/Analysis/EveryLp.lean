@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.FiniteDimensionalCalculus
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Analysis.RunningSup
 
 /-!
@@ -239,11 +240,7 @@ theorem IsLpBounded.of_two_le [IsFiniteMeasure ν] (hf : ∀ a, AEMeasurable (f 
   refine ⟨(ν Set.univ).toNNReal + M, hM.mono fun a ha ↦ ?_⟩
   rw [ENNReal.coe_add, ENNReal.coe_toNNReal (measure_ne_top _ _)]
   refine le_trans ?_ (add_le_add_right ha _)
-  rw [← lintegral_one, ← lintegral_add_left measurable_const]
-  refine lintegral_mono fun z ↦ ?_
-  rcases le_total (f a z) 1 with h1 | h1
-  · exact (ENNReal.rpow_le_one h1 hp.le).trans le_self_add
-  · exact (ENNReal.rpow_le_rpow_of_exponent_le h1 (le_max_left p 2)).trans le_add_self
+  exact lintegral_rpow_le_measure_univ_add ν _ hp.le (le_max_left p 2)
 
 /-- A family of functions of which the `p`-th moments are at most a constant times `‖h‖ ^ p`, for
 each `p ≥ 2`, is null as `h` tends to zero, and its ratio to `‖h‖` is bounded, in every `Lᵖ`. -/

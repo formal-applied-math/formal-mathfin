@@ -1094,8 +1094,10 @@ attribute [blueprint "def:malliavin-derivative"
   (`isIsonormal_wienerIsometry`). The derivative
   $D\,f(W(h_1),\dots,W(h_n)) = \sum_i \partial_i f(W(h_1),\dots,W(h_n))\,h_i$, for $f$ of class
   $C^1$ with $f$ and $f'$ of at most exponential growth, is closable from $L^2$ to
-  $L^2(\mathfrak H)$ (`isClosable_smoothMalliavinGraph`), and $D$ is its closure. The domain is
-  $\mathbb D^{1,2}$. For a Lipschitz function $\varphi$ of one variable
+  $L^2(\mathfrak H)$ (`isClosable_smoothMalliavinGraph`), and $D$ is its closure. The smooth
+  functions of compact support already give this closure
+  (`graph_malliavinDeriv_eq_closure_hasCompactSupport`), so the domain is the space
+  $\mathbb D^{1,2}$ of the textbooks. For a Lipschitz function $\varphi$ of one variable
   $D\varphi(F)=\varphi'(F)\,DF$ (`HasMalliavinDeriv.comp_lipschitz`), and a variable with
   $DF\ne0$ almost surely has a density (`HasMalliavinDeriv.map_absolutelyContinuous`). -/)]
   MathFinLib.malliavinDeriv
@@ -6511,7 +6513,7 @@ attribute [blueprint "thm:sde-markov"
 
 attribute [blueprint "thm:sde-flow-derivative"
   (title := "The solution of an SDE is differentiable in its starting point")
-  (uses := ["def:ito-differential", "thm:sde-solution-map", "thm:sde-lipschitz-solution",
+  (uses := ["def:ito-differential", "thm:sde-lipschitz-solution",
     "thm:burkholder-davis-gundy"])
   (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
   bounded at $x = 0$, Lipschitz and twice differentiable in $x$ with Lipschitz first derivatives.
@@ -6541,9 +6543,10 @@ attribute [blueprint "thm:feynman-kac-variable-coefficient"
   \frac12\operatorname{tr}(\sigma\sigma^\top u_{xx}) = ru$ there and equals $g$ at $T$. Its
   derivatives are continuous up to the ends of $[0,T]$, and those in $x$ are bounded
   (`IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue`). The matrix $\sigma\sigma^\top$
-  may be degenerate. That $u$ is the only solution needs Lipschitz coefficients only, and $g$ may
-  have a kink there (`eqOn_feynmanKacValue`); that $u$ is a solution is not proved for a payoff
-  with a kink, nor for a rate $c(t,x)$. -/)]
+  may be degenerate. Already for Lipschitz coefficients every classical solution of polynomial
+  growth is the discounted mean of its terminal value, which may have a kink
+  (`eqOn_feynmanKacValue`); that the mean is a solution is not proved for a payoff with a kink, nor
+  for a rate $c(t,x)$. -/)]
   MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff
 
 attribute [blueprint "thm:markov-state-price"
@@ -7362,7 +7365,7 @@ attribute [blueprint "thm:local-time-exists"
 
 attribute [blueprint "thm:ito-tanaka-meyer"
   (title := "The Itô–Tanaka–Meyer formula")
-  (uses := ["def:local-time", "thm:stochastic-fubini-integrator"])
+  (uses := ["def:local-time", "thm:local-time-exists", "thm:stochastic-fubini-integrator"])
   (statement := /-- Let the measure be finite and the filtration complete, let $X$ be a
   semimartingale with continuous paths and the local time $L$, and let $f$ be convex on $\mathbb R$.
   Then almost surely, for all $t$,
@@ -7372,8 +7375,8 @@ attribute [blueprint "thm:ito-tanaka-meyer"
 
 attribute [blueprint "thm:occupation-times"
   (title := "The occupation times formula")
-  (uses := ["def:local-time", "thm:ito-formula-continuous-semimartingales",
-    "def:quadratic-covariation"])
+  (uses := ["def:local-time", "thm:ito-tanaka-meyer",
+    "thm:ito-formula-continuous-semimartingales", "def:quadratic-covariation"])
   (statement := /-- With $X$ and $L$ as in the Itô–Tanaka–Meyer formula, almost surely, for all $t$
   and all measurable $g\ge0$ at once, $\int_0^tg(X_s)\,d[X,X]_s=\int g(a)L^a_t\,da$. On the left
   $[X,X]$ is a version with continuous increasing paths. -/)]
@@ -7475,8 +7478,11 @@ attribute [blueprint "thm:ito-levy-formula"
   almost surely, for all $t$, $f(X_t)-f(X_0)$ is
   $\int_0^tA_sf(X_s)\,ds+\int_0^tf'(X_{s-})\sigma\,dW$ plus the compensated integral of
   $f(X_{s-}+\gamma)-f(X_{s-})$, with
-  $A_sf(x)=bf'(x)+\tfrac12\sigma^2f''(x)+\int[f(x+\gamma)-f(x)]\,d\nu$. Hence the martingale problem
-  and Dynkin's formula (`IsItoLevyProcess.martingale`, `IsItoLevyProcess.dynkin_formula`). The
+  $A_sf(x)=bf'(x)+\tfrac12\sigma^2f''(x)+\int[f(x+\gamma)-f(x)]\,d\nu$. If moreover
+  $E\int_0^t(f'(X_s)\sigma_s)^2ds$ and $E\int_0^t\!\int|f(X_s+\gamma)-f(X_s)|\,d\nu\,ds$ are finite
+  for all $t$, then $f(X_t)-f(X_0)-\int_0^tA_sf(X_s)\,ds$ is a martingale
+  (`IsItoLevyProcess.martingale`), and Dynkin's formula holds if $f(X_0)$ and the time integral are
+  integrable (`IsItoLevyProcess.dynkin_formula`). The
   jump-diffusions of \ref{def:jump-diffusion-drivers} with random coefficients are an example
   (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks
   such processes with constant $b$ and $\sigma$ exist for every $\sigma$-finite $\nu$ and every

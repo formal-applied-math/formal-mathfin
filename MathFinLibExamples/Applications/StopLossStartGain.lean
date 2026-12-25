@@ -19,9 +19,9 @@ time value would be too expensive.
 Where is the error? The gain is a stochastic integral, not a finite sum of trades at the price `K`.
 By Tanaka's formula it is short of the payoff by one half of the local time of `F` at the strike
 (`Dupire.payoff_sub_stopLossWealth`). The shortfall is never negative and grows only while the price
-is at the strike. For a price of finite variation it is zero and the strategy does hedge the call;
-in the Black–Scholes model the mean of the shortfall is the whole time value
-(`exists_mean_shortfall`), which is positive (`bsCallFormula_gt_intrinsic`).
+is at the strike. For a price of finite variation it is zero and the strategy does hedge the call,
+which is classical and not proved here; in the Black–Scholes model the mean of the shortfall is the
+whole time value (`exists_mean_shortfall`), which is positive (`bsCallFormula_gt_intrinsic`).
 
 For every continuous martingale price the mean shortfall is the time value `C (T, K) - C (0, K)` of
 the call (`Dupire.integral_payoff_sub_stopLossWealth`). In the Black–Scholes model this is the

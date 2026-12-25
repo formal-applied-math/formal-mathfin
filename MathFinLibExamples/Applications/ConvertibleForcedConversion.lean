@@ -41,13 +41,6 @@ open MeasureTheory MathFinLib
 
 variable {u d r lam : ℝ} (b : ConvertibleTerms)
 
-/-- **Forced conversion**: before maturity, at a stock price where the shares are worth at least the
-call price, the bond is worth the shares. -/
-theorem convertibleBondPrice_eq_of_call_le (n : ℕ) {S : ℝ} (hS : b.call ≤ b.ratio * S) :
-    convertibleBondPrice u d r lam b (n + 1) S = b.ratio * S :=
-  le_antisymm ((convertibleBondPrice_succ_le b n S).trans_eq (max_eq_right hS))
-    (ratio_mul_le_convertibleBondPrice b _ S)
-
 /-- **Calling at once is optimal for the issuer when the shares are worth the call price.** The
 issuer who calls at step `0` pays at most the shares, whatever stopping time the holder converts at,
 and no stopping time of the issuer brings the holder who converts at `conversionTime` below that. -/

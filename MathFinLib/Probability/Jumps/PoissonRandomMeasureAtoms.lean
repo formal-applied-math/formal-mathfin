@@ -26,8 +26,6 @@ a Poisson random measure of intensity `dt ⊗ ν` is almost surely a measure of 
 * `IsPoissonRandomMeasure.ae_exists_eq_count_restrict`: the set of the points.
 * `IsPoissonRandomMeasure.ae_isJumpMeasure`: a Poisson random measure in time and marks is a measure
   of jumps, if there is at least one mark.
-* `IsPoissonRandomMeasure.of_map_eq`: whether `N` is a Poisson random measure depends only on its
-  law.
 
 ## References
 
@@ -73,49 +71,6 @@ theorem ae_forall_exists_nat_count_eq [MeasurableSpace.CountablyGenerated S]
     exact hω A hA
   simpa [Measure.restrict_apply hB] using Measure.exists_nat_eq_of_isPiSystem hgen
     (fun s hs t ht _ ↦ hC.inter_mem hs ht) h1 (h1 _ hC.univ_mem) hB
-
-private theorem of_comp {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'} {φ : Ω' → Ω}
-    (hN : IsPoissonRandomMeasure (fun ω ↦ N (φ ω)) m P') (hφ : MeasurePreserving φ P' P)
-    (hm : Measurable N) : IsPoissonRandomMeasure N m P where
-  measurable_eval hB := (Measure.measurable_coe hB).comp hm
-  poisson_law {B} hB hfin := by
-    have h : Measurable fun ω ↦ N ω B := (Measure.measurable_coe hB).comp hm
-    rw [← hN.poisson_law hB hfin, ← hφ.map_eq, Measure.map_map h hφ.measurable]
-    rfl
-  ae_eq_top {B} hB htop := by
-    have h : Measurable fun ω ↦ N ω B := (Measure.measurable_coe hB).comp hm
-    have h1 : MeasurableSet {ω | N ω B = ⊤} := h (measurableSet_singleton ⊤)
-    rw [← hφ.map_eq, ae_map_iff hφ.measurable.aemeasurable h1]
-    exact hN.ae_eq_top hB htop
-  indep_of_disjoint_region {D} hD := by
-    have hm' {B : Set S} (hB : MeasurableSet B) : Measurable fun ω ↦ N ω B :=
-      (Measure.measurable_coe hB).comp hm
-    have h1 : (⨆ C ∈ {C : Set S | Disjoint C D ∧ MeasurableSet C},
-        MeasurableSpace.comap (fun ω ↦ N ω C) inferInstance).comap φ
-          = ⨆ C ∈ {C : Set S | Disjoint C D ∧ MeasurableSet C},
-            MeasurableSpace.comap (fun ω ↦ N (φ ω) C) inferInstance := by
-      simp only [MeasurableSpace.comap_iSup, MeasurableSpace.comap_comp]
-      rfl
-    have h2 : (MeasurableSpace.comap (fun ω ↦ N ω D) inferInstance).comap φ
-        = MeasurableSpace.comap (fun ω ↦ N (φ ω) D) inferInstance := by
-      rw [MeasurableSpace.comap_comp]
-      rfl
-    have h := hN.indep_of_disjoint_region hD
-    rw [← h1, ← h2, Indep_iff] at h
-    rw [Indep_iff]
-    intro s t hs ht
-    have hs' : MeasurableSet s := iSup₂_le (fun C hC ↦ (hm' (B := C) hC.2).comap_le) _ hs
-    have ht' : MeasurableSet t := (hm' hD).comap_le _ ht
-    rw [← hφ.measure_preimage hs'.nullMeasurableSet, ← hφ.measure_preimage ht'.nullMeasurableSet,
-      ← hφ.measure_preimage (hs'.inter ht').nullMeasurableSet, preimage_inter]
-    exact h _ _ ⟨s, hs, rfl⟩ ⟨t, ht, rfl⟩
-
-/-- A random measure with the law of a Poisson random measure is a Poisson random measure of the
-same intensity. -/
-theorem of_map_eq {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'} {N' : Ω' → Measure S}
-    (hN : IsPoissonRandomMeasure N m P) (hN' : Measurable N') (h : P'.map N' = P.map N) :
-    IsPoissonRandomMeasure N' m P' :=
-  (of_comp (N := id) hN ⟨hN.measurable, rfl⟩ measurable_id).comp_measurePreserving ⟨hN', h⟩
 
 variable {E : Type*} {mE : MeasurableSpace E} [StandardBorelSpace E] {ν : Measure E}
   [SigmaFinite ν] {N : Ω → Measure (ℝ × E)}

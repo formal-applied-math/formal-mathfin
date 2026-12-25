@@ -507,7 +507,8 @@ theorem map_withDensity_eq (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     rw [lintegral_smul_measure, smul_eq_mul, ← ofReal_integral_eq_lintegral_ofReal hi
       (ae_of_all _ fun _ ↦ (Real.exp_pos _).le), ← ENNReal.ofReal_mul hf0.le]
     congr 2
-  refine measure_eq_of_lintegral_exp_neg (fun s hs ↦ hR hs.1 ▸ ENNReal.ofReal_ne_top) fun s hs ↦ ?_
+  refine measure_eq_of_lintegral_exp_neg (two_pos : (0 : ℝ) < 2)
+    (fun s hs ↦ hR hs.1 ▸ ENNReal.ofReal_ne_top) fun s hs ↦ ?_
   have hs0 := hs.1
   have hθ : 0 < 2 * s / clock β r σ T := by positivity
   obtain ⟨hi, he⟩ := h.integral_mul_exp_neg hWc hβ1 hs₀ hθ

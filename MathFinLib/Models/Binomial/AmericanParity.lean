@@ -26,13 +26,13 @@ step, a strike `K ≥ 0` and `n` steps,
   no interest loses `K (1 − e^{−r}) ≥ 0`. So it dominates the put with any exercise dates
   (`bermudanPrice_le_of_supermartingale_dominating`).
 
-Both arguments work for every set `E` of early-exercise dates, so the bounds are proved for the
-Bermudan pair; `E = univ` is the American pair.
+Both arguments work for every set `E` of numbers of steps remaining at which early exercise is
+allowed, so the bounds are proved for the Bermudan pair; `E = univ` is the American pair.
 
 ## Main results
 
 * `bermudanPrice_call_sub_put_mem_Icc` — `S − K ≤ C − P ≤ S − K e^{−nr}` for the call and the put
-  with the same set of early-exercise dates.
+  with the same set `E` of numbers of steps remaining at which early exercise is allowed.
 * `americanPrice_call_sub_put_mem_Icc` — the American case.
 
 ## References
@@ -53,7 +53,8 @@ namespace MathFinLib
 
 /-- **Put–call parity bounds for Bermudan options in the binomial tree.** Without arbitrage, with
 `r ≥ 0` and `K ≥ 0`, the call and the put on an underlying without dividends that can be exercised
-early at the same dates `E` satisfy `S − K ≤ C − P ≤ S − K e^{−nr}` with `n` steps to maturity. -/
+early when the number of steps remaining lies in the same set `E` satisfy
+`S − K ≤ C − P ≤ S − K e^{−nr}` with `n` steps to maturity. -/
 theorem bermudanPrice_call_sub_put_mem_Icc {u d r K : ℝ} (h : BinomialNoArb u d r)
     (hr : 0 ≤ r) (hK : 0 ≤ K) (E : Set ℕ) (n : ℕ) (S : ℝ) :
     bermudanPrice E u d r (fun x ↦ max (x - K) 0) n S

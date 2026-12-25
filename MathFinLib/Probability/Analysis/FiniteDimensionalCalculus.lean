@@ -70,6 +70,15 @@ theorem clm_eq_sum_smulRightL {V W : Type*} [NormedAddCommGroup V] [NormedSpace 
   conv_lhs => rw [← (Module.finBasis ℝ V).sum_repr v, map_sum]
   simp
 
+/-- A function with values in the linear maps on a finite-dimensional space is integrable if all its
+values at vectors are. -/
+theorem integrable_clm_of_forall_apply {α V W : Type*} {mα : MeasurableSpace α} {ν : Measure α}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W]
+    [NormedSpace ℝ W] {D : α → V →L[ℝ] W} (h : ∀ v, Integrable (fun z ↦ D z v) ν) :
+    Integrable D ν := by
+  rw [funext fun z ↦ clm_eq_sum_smulRightL (D z)]
+  exact integrable_finsetSum _ fun i _ ↦ ContinuousLinearMap.integrable_comp _ (h _)
+
 /-- **The derivative is jointly measurable** in the parameter and in the point, for a jointly
 measurable function on a finite-dimensional space that is differentiable for each value of the
 parameter. Mathlib's `measurable_fderiv_with_param` asks for a function that is continuous in the

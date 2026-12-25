@@ -32,8 +32,9 @@ the tilted characteristics. Let the jumps have exponential moments of every orde
 there are jumps of both signs, then exactly one `θ` has this property. Under the same hypothesis on
 the moments, for every `σ` and jumps of any sign, the market has a pricing measure if and only if
 one of the Esscher measures is one. Without the moments this is not proved, and it can fail: if
-`σ ≠ 0` and `∫ e^{u x} dν = ∞` for every `u ≠ 0`, no Esscher measure is a pricing measure, but
-`JumpDiffusionDrivers.exists_isPricingMeasure` still gives one.
+`σ ≠ 0`, `Λ > 0` and `∫ e^{u x} dν = ∞` for every `u ≠ 0`, no Esscher measure is a pricing measure.
+For a process built from its drivers with a complete filtration,
+`JumpDiffusionDrivers.exists_isPricingMeasure` still gives a pricing measure.
 
 If the process is built from a Brownian motion, a Poisson process and the sizes of the jumps, the
 Esscher measure is one of the measures of the theorem of Girsanov and Meyer
@@ -90,9 +91,7 @@ theorem isEquivProbMeasure_tilted (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     (hθ : Integrable (fun x ↦ rexp (θ * x)) ν) (T : ℝ≥0) :
     IsEquivProbMeasure P (P.tilted fun ω ↦ θ * X T ω) := by
   have := h.isProbabilityMeasure
-  have h1 := h.integrable_exp_const_mul hθ T
-  exact ⟨isProbabilityMeasure_tilted h1, tilted_absolutelyContinuous P _,
-    absolutelyContinuous_tilted h1⟩
+  exact MathFinLib.isEquivProbMeasure_tilted (h.integrable_exp_const_mul hθ T)
 
 /-- **Under the Esscher measure the increments up to the horizon are independent of the past.** Let
 `∫ e^{θ x} dν < ∞` and `s ≤ t ≤ T`. Then `X_t - X_s` is independent of `𝓕_s` under `P` tilted by
@@ -256,8 +255,9 @@ theorem isPricingMeasure_tilted_iff (h : JumpDiffusionProcess P 𝓕 X b σ Λ �
 /-- **The call under an Esscher measure.** Let `m = ∫ e^{θ x} dν < ∞` and `t ≤ T`. The discounted
 mean payoff of a call with maturity `t` on the stock `S₀ e^{X_t}`, for the Esscher measure of the
 horizon `T`, is the call price function of a jump-diffusion with drift `b + θ σ²`, volatility `σ`,
-jump rate `Λ m` and the jump law `ν` tilted by `e^{θ x}`. It is a price if the measure is a pricing
-measure (`isPricingMeasure_tilted_iff`). -/
+jump rate `Λ m` and the jump law `ν` tilted by `e^{θ x}`. If `∫ e^{(1 + θ) x} dν = ∞` the mean can
+be infinite, and then both sides are the junk value `0`. The value is a price if the measure is a
+pricing measure (`isPricingMeasure_tilted_iff`). -/
 theorem price_europeanCall_market_tilted (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     (hθ : Integrable (fun x ↦ rexp (θ * x)) ν) (S₀ K r : ℝ) {t T : ℝ≥0} (htT : t ≤ T) :
     (h.market S₀ r).price (P.tilted fun ω ↦ θ * X T ω) (europeanCall K t)
@@ -367,9 +367,8 @@ theorem ae_mul_le_or_ae_le_mul (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
 every order, `S₀ ≠ 0` and `T > 0`. The market of the stock `S₀ e^{X_t}` with the interest rate `r`
 has a pricing measure up to `T` if and only if one of three cases holds: there is a Gaussian part,
 `σ ≠ 0`; or there are no jumps and `r = b`; or there are jumps, and there are downward jumps or
-`b < r`, and there are upward jumps or `r < b`. In the other cases the market has an arbitrage:
-almost surely `X_T ≥ r T`, or almost surely `X_T ≤ r T` (`ae_mul_le_or_ae_le_mul`), and not almost
-surely `X_T = r T`. -/
+`b < r`, and there are upward jumps or `r < b`. In the other cases, if no `θ` is an Esscher
+parameter, almost surely `X_T ≥ r T` or almost surely `X_T ≤ r T` (`ae_mul_le_or_ae_le_mul`). -/
 theorem exists_isPricingMeasure_iff (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
     (hν : ∀ u, Integrable (fun x ↦ rexp (u * x)) ν) (hS₀ : S₀ ≠ 0) {T : ℝ≥0} (hT : 0 < T) :
     (∃ Q, (h.market S₀ r).IsPricingMeasure T Q) ↔

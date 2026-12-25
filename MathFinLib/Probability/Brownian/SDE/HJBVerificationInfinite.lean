@@ -40,7 +40,8 @@ the path of this control only, so they give the value of a control that is not o
 (`ControlProblem.IsPerpetualControl.expectedReward_eq`).
 
 `IsTransversal` is a hypothesis that has to be checked in an application. The library does this for
-a function that is bounded and tends to `0` in time, and nowhere for an unbounded one.
+a function that is bounded and tends to `0` in time, and nowhere for an unbounded one, apart from
+the negative part of a nonnegative value.
 
 ## Main definitions
 
@@ -965,10 +966,10 @@ theorem expectedReward_nonneg (hr : ∀ t y a, 0 ≤ P.running t y a) (hp : ∀ 
   | top => exact le_rfl
   | coe τ => exact hp _ _
 
-omit [IsProbabilityMeasure μ] [Fintype J] [DecidableEq ι] [Fintype ι] in
+omit [DecidableEq ι] [Fintype ι] in
 /-- At the exit from the domain the state under an admissible control is almost surely in `states`,
 but not in the domain. -/
-theorem exit_mem_states [Fintype J] [IsProbabilityMeasure μ] {hB : IsBrownianFamily B ℱ μ}
+theorem exit_mem_states {hB : IsBrownianFamily B ℱ μ}
     (h : P.IsPerpetualControl hB t₀ x u X) :
     ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       (fun k ↦ X k τ ω) ∈ P.states ∧ (fun k ↦ X k τ ω) ∉ P.domain := by

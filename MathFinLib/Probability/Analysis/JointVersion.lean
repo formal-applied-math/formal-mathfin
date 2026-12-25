@@ -225,8 +225,9 @@ variable {α Ω E : Type*} {mα : MeasurableSpace α} {mΩ : MeasurableSpace Ω}
 /-- The `p`th power of the `Lᵖ` seminorm is the integral of the `p`th powers. -/
 theorem eLpNorm_rpow_toReal (hp0 : p ≠ 0) (hp : p ≠ ∞) {v : α → E} (hv : AEStronglyMeasurable v ν) :
     eLpNorm v p ν ^ p.toReal = ∫⁻ x, ‖v x‖ₑ ^ p.toReal ∂ν := by
-  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp0 hp hv, ← ENNReal.rpow_mul,
-    one_div_mul_cancel (ENNReal.toReal_pos hp0 hp).ne', ENNReal.rpow_one]
+  lift p to NNReal using hp
+  rw [ENNReal.coe_toReal]
+  exact eLpNorm_nnreal_pow_eq_lintegral (by exact_mod_cast hp0) hv
 
 variable [SFinite ν] [SFinite P]
 
