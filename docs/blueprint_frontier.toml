@@ -1128,9 +1128,9 @@ ground = "Mathlib: tightness and weak convergence of processes"
 
 [[node]]
 label = "thm:stochastic-volterra-existence"
-title = "Stochastic Volterra equations have solutions"
-statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the kernel K satisfies ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are Lipschitz, there is exactly one continuous adapted solution on any given Brownian motion. If K is scalar, completely monotone and not zero, b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
-uses = ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"]
+title = "Nonnegative solutions of stochastic Volterra equations"
+statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the scalar kernel K is completely monotone and not zero, and ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and that the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
+uses = ["thm:stochastic-volterra-lipschitz"]
 area = "probability/brownian"
 
 [[node]]

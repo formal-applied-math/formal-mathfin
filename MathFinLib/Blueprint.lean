@@ -7047,6 +7047,17 @@ attribute [blueprint "def:stochastic-volterra-equation"
   and uniqueness are not part of it. -/)]
   MathFinLib.FilteredIto.IsVolterraSolution
 
+attribute [blueprint "thm:stochastic-volterra-lipschitz"
+  (title := "Lipschitz stochastic Volterra equations with a singular kernel")
+  (uses := ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"])
+  (statement := /-- For $X_t=g(t)+\int_0^tK(t-s)b(s,X_s)\,ds+\int_0^tK(t-s)\sigma(s,X_s)\,dB_s$ with $b,\sigma$
+  Lipschitz in the state, $g$ continuous and $\int_0^hK^2$ and $\int_0^T(K(t+h)-K(t))^2dt$ at most
+  $Ch^\gamma$ for some $\gamma>0$, there is a continuous adapted solution on $[0,\infty)$ with all
+  moments, on a filtration that contains the null sets at time zero. The kernel $t^{H-1/2}$ with
+  $0<H\le1/2$ is one of these (`isVolterraKernel_rpow`). Two solutions agree at all times
+  (`IsVolterraSolution.ae_forall_eq_of_lipschitzWith`), with no condition on their moments. -/)]
+  MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
+
 attribute [blueprint "thm:ito-process-by-parts-finite-variation"
   (title := "Integration by parts for an Itô process and a path of finite variation")
   (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
