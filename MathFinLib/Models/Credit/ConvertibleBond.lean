@@ -45,7 +45,7 @@ is a submartingale argument on the paths of the tree.
 
 The market has three states per step and two assets, so its pricing measure is not unique. The
 default intensity is an input. For `0 < d < e^{r+λ} < u` and `λ > 0`, and a physical law of
-independent draws in which all three moves are possible, the hazard-adjusted law is a pricing
+i.i.d. draws in which all three moves are possible, the hazard-adjusted law is a pricing
 measure (`isPricingMeasure_creditPathLaw`).
 
 **Without the call.** Let `0 < d < e^{r+λ} < u`, `λ ≥ 0`, `κ > 0` and `R ≥ 0`. The bond is worth at
@@ -482,7 +482,7 @@ noncomputable def creditPathLaw (u d r lam : ℝ) : Measure (ℕ → CreditMove)
   Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam
 
 /-- **The hazard-adjusted law is a pricing measure of the market with default**, when
-`0 < d < e^{r+λ} < u` and `λ > 0`, for any physical law of independent draws in which all three
+`0 < d < e^{r+λ} < u` and `λ > 0`, for any physical law of i.i.d. draws in which all three
 moves are possible. The deflated stock is a martingale because `p_u u + p_d d = e^r`. -/
 theorem isPricingMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam)
     (ν : Measure CreditMove) [IsProbabilityMeasure ν] (hν : ∀ m, 0 < ν {m}) (S₀ : ℝ) (T : ℝ≥0) :
