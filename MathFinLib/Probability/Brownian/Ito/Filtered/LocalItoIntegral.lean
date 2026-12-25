@@ -249,8 +249,9 @@ theorem energyMod_agree (hB : IsFilteredPreBrownian B ℱ μ)
   filter_upwards [continuousMod_eq_until hB hBc hStop hEq] with ω h t ht hn hk
   exact h t ht (le_min hn hk)
 
-/-- The local integral, using the continuous `L²` integral at a level above the energy used. -/
-def localItoMod (hB : IsFilteredPreBrownian B ℱ μ) (hσ : PathwiseSquareIntegrable ℱ T σ)
+/-- The local integral, using the continuous `L²` integral at a level above the energy used. The
+first argument says which Brownian motion is integrated against, and under which law. -/
+def localItoMod (_hB : IsFilteredPreBrownian B ℱ μ) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
   itoContinuousMod T B (energyKernel (μ := μ) hσ ⌈energy T σ t ω⌉₊) t ω
 

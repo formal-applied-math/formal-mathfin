@@ -850,8 +850,8 @@ lemma goodProcess_pd2 {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
   goodProcess_comp hY (hf.continuous_pd2 i k) (hf.abs_pd2_le i k)
 
 /-- The martingale part of an Itô process driven by a Brownian family: the continuous versions
-of the integrals `∫₀ᵗ φⱼ dBⱼ`, summed over the members `j`. -/
-def itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+of the integrals `∫₀ᵗ φⱼ dBⱼ`, summed over the members `j`. The first argument names the family. -/
+def itoFamilyMod (_hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∑ j, itoContinuousMod T (B j) (φ j) t ω
 
