@@ -1,5 +1,5 @@
-import MathFin.Models.Rates.ZCB
+import MathFinLib.Models.BlackScholes.Formula
 
-theorem selftest_offtrunk (r T : ℝ) (hr : 0 < r) (hT : 0 < T) :
-    MathFin.zcbFormula r 0 T < 1 := by
+theorem selftest_offtrunk (S K σ T : ℝ) (hS : 0 < S) (hK : 0 < K) :
+    MathFinLib.bsCallFormula K 0 σ S T ≤ S := by
   sorry

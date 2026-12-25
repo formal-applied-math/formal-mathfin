@@ -25,7 +25,7 @@ name: catedra
 # chair itself gets neither GitHub token: it reads issues with the job's read-only token and
 # leaves its work in the tree.
 #
-# There is no daemon here: MATHFIN_LEAN_DIRECT=1 makes `scripts/lean-check-shared.sh` and the draft
+# There is no daemon here: MATHFINLIB_LEAN_DIRECT=1 makes `scripts/lean-check-shared.sh` and the draft
 # gates elaborate with one `lake env lean` at a time, as the build compiles a file. (The daemon
 # runs uncapped, with a cgroup as its backstop on a workstation; on a runner, the first gate
 # request under it took the runner down.)
@@ -34,9 +34,9 @@ name: catedra
 # (`tools/verify/draft_gates.py`) on their fixtures, so the runner's Lean side can be tested on its
 # own. A pull request that changes the runner or the gates runs it.
 
+# It runs only when somebody starts it. solver.yml is the one agent on a schedule (2026-12-24).
+
 on:
-  schedule:
-    - cron: "23 4 * * *"
   pull_request:
     paths:
       - .github/workflows/catedra.yml
@@ -84,7 +84,7 @@ jobs:
       MODEL: claude-sonnet-5-5
       CLAUDE_CODE_VERSION: "2.1.322"
       SELFTEST: ${{ github.event_name == 'pull_request' || inputs.selftest == true }}
-      MATHFIN_LEAN_DIRECT: "1"
+      MATHFINLIB_LEAN_DIRECT: "1"
     steps:
       - name: Secrets present
         id: secrets

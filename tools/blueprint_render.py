@@ -4,13 +4,13 @@
 Pipeline (the graph is generated ground truth, never hand-drawn):
 
   1. inside the verify container:
-       lake build MathFin.Blueprint blueprint_export
-       lake exe blueprint_export MathFin.Blueprint > docs/blueprint_nodes.json
+       lake build MathFinLib.Blueprint blueprint_export
+       lake exe blueprint_export MathFinLib.Blueprint > docs/blueprint_nodes.json
   2. host-side:
        python3 tools/blueprint_render.py        # rewrites the marked block
 
 Edges come from `Architect.collectUsed` over the *proof terms* (transitive,
-passing through untagged helpers) — see MathFinTools/Blueprint.lean. A node
+passing through untagged helpers) — see MathFinLibTools/Blueprint.lean. A node
 with no inferred edge is a genuine root: if the prose claims a dependency the
 graph does not show, the prose is wrong, not the graph (this caught
 `bs_pde_holds` being self-contained algebra on day one).
@@ -76,7 +76,7 @@ def topo_order(nodes: list[dict]) -> list[dict]:
 def node_class(n: dict) -> str:
     if not n.get("leanOk", True):
         return "partial"
-    if not n.get("module", "").startswith("MathFin"):
+    if not n.get("module", "").startswith("MathFinLib"):
         return "upstream"
     return "proved"
 

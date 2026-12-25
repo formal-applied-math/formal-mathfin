@@ -8,7 +8,7 @@
       "domain": "mathematical_finance",
       "description": "If a Gaussian measure on ℝ² (Mathlib's IsGaussian) has centred coordinates with unit variances and covariance r, with r² ≤ 1, then it is the standard bivariate normal law with correlation r (the library's Cholesky construction bivariateNormalLaw r).",
       "code": {
-        "lean": "import MathFin.Probability.Gaussian.BivariateNormalCDF\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- A Gaussian law on `ℝ²` with centred, unit-variance coordinates and covariance `r` is\n`bivariateNormalLaw r`. -/\ntheorem gaussian_eq_bivariateNormalLaw {μ : Measure (ℝ × ℝ)} [IsGaussian μ] {r : ℝ}\n    (hr : r ^ 2 ≤ 1) (h₁ : ∫ q, q.1 ∂μ = 0) (h₂ : ∫ q, q.2 ∂μ = 0)\n    (v₁ : Var[Prod.fst; μ] = 1) (v₂ : Var[Prod.snd; μ] = 1)\n    (hc : cov[Prod.fst, Prod.snd; μ] = r) :\n    μ = bivariateNormalLaw r :=\n  MathFin.eq_bivariateNormalLaw hr h₁ h₂ v₁ v₂ hc\n\n"
+        "lean": "import MathFinLib.Probability.Gaussian.BivariateNormalCDF\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- A Gaussian law on `ℝ²` with centred, unit-variance coordinates and covariance `r` is\n`bivariateNormalLaw r`. -/\ntheorem gaussian_eq_bivariateNormalLaw {μ : Measure (ℝ × ℝ)} [IsGaussian μ] {r : ℝ}\n    (hr : r ^ 2 ≤ 1) (h₁ : ∫ q, q.1 ∂μ = 0) (h₂ : ∫ q, q.2 ∂μ = 0)\n    (v₁ : Var[Prod.fst; μ] = 1) (v₂ : Var[Prod.snd; μ] = 1)\n    (hc : cov[Prod.fst, Prod.snd; μ] = r) :\n    μ = bivariateNormalLaw r :=\n  MathFinLib.eq_bivariateNormalLaw hr h₁ h₂ v₁ v₂ hc\n\n"
       },
       "metadata": {
         "chapter": 7,
@@ -21,7 +21,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.eq_bivariateNormalLaw (MathFin/Probability/Gaussian/BivariateNormalCDF.lean). SCOPE: both measures are Gaussian and have equal characteristic functions (Mathlib's IsGaussian.charFunDual_eq' and Measure.ext_of_charFunDual): the mean and the variance of every continuous linear functional agree. Stated for centred unit-variance coordinates only; the general mean–covariance case on ℝ² is Mathlib's IsGaussian.ext_covarianceBilinDual."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.eq_bivariateNormalLaw (MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean). SCOPE: both measures are Gaussian and have equal characteristic functions (Mathlib's IsGaussian.charFunDual_eq' and Measure.ext_of_charFunDual): the mean and the variance of every continuous linear functional agree. Stated for centred unit-variance coordinates only; the general mean–covariance case on ℝ² is Mathlib's IsGaussian.ext_covarianceBilinDual."
       }
     },
     {
@@ -30,7 +30,7 @@
       "domain": "mathematical_finance",
       "description": "For any means mu, scales sigma and correlation r with r^2 <= 1, the pair (mu_0 + sigma_0 X, mu_1 + sigma_1 Y), with (X, Y) the library's Cholesky pair bivariateNormalLaw r, is jointly Gaussian with means mu, variances sigma_i^2 and covariance r sigma_0 sigma_1. So every two-asset Gaussian model with these parameters has a realization.",
       "code": {
-        "lean": "import MathFin.Probability.Gaussian.BivariateNormalCDF\n\nopen MeasureTheory ProbabilityTheory\nopen MathFin\n\n/-- A Gaussian pair with any means, volatilities and correlation `r ∈ [-1, 1]`. -/\ntheorem exists_gaussianPair {r : ℝ} (hr : r ^ 2 ≤ 1) (μ σ : Fin 2 → ℝ) :\n    HasGaussianLaw (fun q i ↦ gaussianPair μ σ i q) (bivariateNormalLaw r) ∧\n      (∀ i, ∫ q, gaussianPair μ σ i q ∂bivariateNormalLaw r = μ i) ∧\n      (∀ i, Var[gaussianPair μ σ i; bivariateNormalLaw r] = σ i ^ 2) ∧\n      cov[gaussianPair μ σ 0, gaussianPair μ σ 1; bivariateNormalLaw r] = r * σ 0 * σ 1 :=\n  ⟨hasGaussianLaw_gaussianPair r μ σ, integral_gaussianPair r μ σ, variance_gaussianPair hr μ σ,\n    covariance_gaussianPair r μ σ⟩\n"
+        "lean": "import MathFinLib.Probability.Gaussian.BivariateNormalCDF\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- A Gaussian pair with any means, volatilities and correlation `r ∈ [-1, 1]`. -/\ntheorem exists_gaussianPair {r : ℝ} (hr : r ^ 2 ≤ 1) (μ σ : Fin 2 → ℝ) :\n    HasGaussianLaw (fun q i ↦ gaussianPair μ σ i q) (bivariateNormalLaw r) ∧\n      (∀ i, ∫ q, gaussianPair μ σ i q ∂bivariateNormalLaw r = μ i) ∧\n      (∀ i, Var[gaussianPair μ σ i; bivariateNormalLaw r] = σ i ^ 2) ∧\n      cov[gaussianPair μ σ 0, gaussianPair μ σ 1; bivariateNormalLaw r] = r * σ 0 * σ 1 :=\n  ⟨hasGaussianLaw_gaussianPair r μ σ, integral_gaussianPair r μ σ, variance_gaussianPair hr μ σ,\n    covariance_gaussianPair r μ σ⟩\n"
       },
       "metadata": {
         "chapter": 7,
@@ -43,7 +43,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. gaussianPair and its four lemmas in MathFin/Probability/Gaussian/BivariateNormalCDF.lean: the vector of coordinates is a translate of a continuous linear image of the Gaussian measure bivariateNormalLaw r (Mathlib's IsGaussian instances for linear images and translates), and the moments follow from the Cholesky pair's (integral_fst/snd, variance_fst/snd, covariance_fst_snd_bivariateNormalLaw) through Mathlib's variance_const_add, variance_const_mul and covariance_const_add/const_mul lemmas. Two coordinates only; the variances need r^2 <= 1, the law and the covariance hold for every r. Used by MathFinExamples/Applications/GaussianRiskReport.lean and MinimumVariance.lean to exhibit a realization of their models."
+        "formalization_scope": "Full formal proof. gaussianPair and its four lemmas in MathFinLib/Probability/Gaussian/BivariateNormalCDF.lean: the vector of coordinates is a translate of a continuous linear image of the Gaussian measure bivariateNormalLaw r (Mathlib's IsGaussian instances for linear images and translates), and the moments follow from the Cholesky pair's (integral_fst/snd, variance_fst/snd, covariance_fst_snd_bivariateNormalLaw) through Mathlib's variance_const_add, variance_const_mul and covariance_const_add/const_mul lemmas. Two coordinates only; the variances need r^2 <= 1, the law and the covariance hold for every r. Used by MathFinLibExamples/Applications/GaussianRiskReport.lean and MinimumVariance.lean to exhibit a realization of their models."
       }
     },
     {
@@ -52,7 +52,7 @@
       "domain": "mathematical_finance",
       "description": "For r ∈ [−1, 1], the standard bivariate normal CDF N₂(s, t; r) satisfies ∫∫ (N₂(s, t; r) − Φ(s)Φ(t)) ds dt = r.",
       "code": {
-        "lean": "import MathFin.Probability.Dependence.HoeffdingCovariance\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFin\n\n/-- Hoeffding's identity at the standard bivariate normal law. -/\ntheorem hoeffding_bivariateNormal {r : ℝ} (hr : r ^ 2 ≤ 1) :\n    ∫ p : ℝ × ℝ, (bivariateNormalCDF p.1 p.2 r - Phi p.1 * Phi p.2) = r :=\n  MathFin.integral_bivariateNormalCDF_sub_mul hr\n\n"
+        "lean": "import MathFinLib.Probability.Dependence.HoeffdingCovariance\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- Hoeffding's identity at the standard bivariate normal law. -/\ntheorem hoeffding_bivariateNormal {r : ℝ} (hr : r ^ 2 ≤ 1) :\n    ∫ p : ℝ × ℝ, (bivariateNormalCDF p.1 p.2 r - Phi p.1 * Phi p.2) = r :=\n  MathFinLib.integral_bivariateNormalCDF_sub_mul hr\n\n"
       },
       "metadata": {
         "chapter": 7,
@@ -68,7 +68,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.integral_bivariateNormalCDF_sub_mul (MathFin/Probability/Dependence/HoeffdingCovariance.lean). SCOPE: Hoeffding's identity covariance_fst_snd_eq_integral at the Cholesky law bivariateNormalLaw r, whose covariance is r (covariance_fst_snd_bivariateNormalLaw) and whose margins are standard normal."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.integral_bivariateNormalCDF_sub_mul (MathFinLib/Probability/Dependence/HoeffdingCovariance.lean). SCOPE: Hoeffding's identity covariance_fst_snd_eq_integral at the Cholesky law bivariateNormalLaw r, whose covariance is r (covariance_fst_snd_bivariateNormalLaw) and whose margins are standard normal."
       }
     },
     {
@@ -77,7 +77,7 @@
       "domain": "brownian_motion",
       "description": "For a pre-Brownian motion X with measurable sections and a fixed time t₀: for every σ(X_u : u ≤ t₀)-measurable Y and every strongly measurable g with g(Y, future increment path) integrable, E[g(Y, (X_{t₀+t} − X_{t₀})_t) | σ(X_u : u ≤ t₀)] = ∫ g(Y, x) dW(x) almost surely, W being gaussianLimit, the law of pre-Brownian motion on the product space of all paths ℝ≥0 → ℝ (Degenne's projective limit, not Wiener measure on continuous paths). This is the simple Markov property at a deterministic time, for the natural (unaugmented) filtration; the strong Markov property at stopping times is not proved.",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.BrownianMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- The Markov property of a pre-Brownian motion as a conditional expectation: given the\nnatural filtration at `t₀`, a functional `g(Y, ·)` of an `𝓕ᵉ_{t₀}`-measurable `Y` and of the\nfuture increment path integrates the path against `gaussianLimit`, the pre-Brownian law on\n`ℝ≥0 → ℝ`.\nRe-export of `MathFin.condExp_shift_eq_integral_gaussianLimit`. -/\ntheorem brownian_markov_condExp {Ω α : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {X : ℝ≥0 → Ω → ℝ} (h : IsPreBrownianReal X P) (hX : ∀ t, Measurable (X t)) (t₀ : ℝ≥0)\n    {mα : MeasurableSpace α} {Y : Ω → α}\n    (hY : Measurable[Filtration.natural X (fun t ↦ (hX t).stronglyMeasurable) t₀] Y)\n    {g : α × (ℝ≥0 → ℝ) → ℝ} (hg : StronglyMeasurable g)\n    (hgi : Integrable (fun ω ↦ g (Y ω, fun t ↦ X (t₀ + t) ω - X t₀ ω)) P) :\n    P[fun ω ↦ g (Y ω, fun t ↦ X (t₀ + t) ω - X t₀ ω) |\n        Filtration.natural X (fun t ↦ (hX t).stronglyMeasurable) t₀]\n      =ᵐ[P] fun ω ↦ ∫ x, g (Y ω, x) ∂gaussianLimit :=\n  MathFin.condExp_shift_eq_integral_gaussianLimit h hX t₀ hY hg hgi\n"
+        "lean": "import MathFinLib.Probability.Brownian.BrownianMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- The Markov property of a pre-Brownian motion as a conditional expectation: given the\nnatural filtration at `t₀`, a functional `g(Y, ·)` of an `𝓕ᵉ_{t₀}`-measurable `Y` and of the\nfuture increment path integrates the path against `gaussianLimit`, the pre-Brownian law on\n`ℝ≥0 → ℝ`.\nRe-export of `MathFinLib.condExp_shift_eq_integral_gaussianLimit`. -/\ntheorem brownian_markov_condExp {Ω α : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {X : ℝ≥0 → Ω → ℝ} (h : IsPreBrownianReal X P) (hX : ∀ t, Measurable (X t)) (t₀ : ℝ≥0)\n    {mα : MeasurableSpace α} {Y : Ω → α}\n    (hY : Measurable[Filtration.natural X (fun t ↦ (hX t).stronglyMeasurable) t₀] Y)\n    {g : α × (ℝ≥0 → ℝ) → ℝ} (hg : StronglyMeasurable g)\n    (hgi : Integrable (fun ω ↦ g (Y ω, fun t ↦ X (t₀ + t) ω - X t₀ ω)) P) :\n    P[fun ω ↦ g (Y ω, fun t ↦ X (t₀ + t) ω - X t₀ ω) |\n        Filtration.natural X (fun t ↦ (hX t).stronglyMeasurable) t₀]\n      =ᵐ[P] fun ω ↦ ∫ x, g (Y ω, x) ∂gaussianLimit :=\n  MathFinLib.condExp_shift_eq_integral_gaussianLimit h hX t₀ hY hg hgi\n"
       },
       "metadata": {
         "chapter": 5,
@@ -94,7 +94,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_shift_eq_integral_gaussianLimit (MathFin/Probability/Brownian/BrownianMarkov.lean). The σ-algebra independence of the post-t₀ increment path from the natural filtration (shift_indep_natural) is fed to the conditional freezing lemma condExp_comp_prodMk_of_indep (MathFin/Probability/Analysis/IndepFreezing.lean); the law of the increment path is gaussianLimit because the shifted process is pre-Brownian (IsPreBrownianReal.shift, IsPreBrownianReal.hasLaw_gaussianLimit). SCOPE: deterministic time t₀ only (no strong Markov property); natural filtration, not its augmentation; no path continuity of X assumed or used."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.condExp_shift_eq_integral_gaussianLimit (MathFinLib/Probability/Brownian/BrownianMarkov.lean). The σ-algebra independence of the post-t₀ increment path from the natural filtration (shift_indep_natural) is fed to the conditional freezing lemma condExp_comp_prodMk_of_indep (MathFinLib/Probability/Analysis/IndepFreezing.lean); the law of the increment path is gaussianLimit because the shifted process is pre-Brownian (IsPreBrownianReal.shift, IsPreBrownianReal.hasLaw_gaussianLimit). SCOPE: deterministic time t₀ only (no strong Markov property); natural filtration, not its augmentation; no path continuity of X assumed or used."
       }
     },
     {
@@ -103,7 +103,7 @@
       "domain": "martingales",
       "description": "For an adapted integrable reward Z on a filtered probability space and a horizon N, the Snell envelope U_i = max(Z_i, E[U_{i+1} | F_i]) (`snellEnvelope` with every time an exercise time, frozen at Z_N after N) is M + A with M a martingale and A predictable, A_0 = 0, the pair unique up to a.e. equality; A is almost surely nonincreasing, and at each step i < N it almost surely does not move on the event Z_i < U_i. The characterization of the optimal stopping times through A is not stated.",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.SnellDoobDecomposition\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- The finite-horizon Snell envelope `U = snellEnvelope P 𝓕 Set.univ Z N` has a Doob decomposition\n`U = M + A` (martingale plus predictable `A` with `A 0 = 0`), unique up to a.e. equality; its\ncompensator is a.e. nonincreasing and does not move at a step `i < N` taken where `Z i < U i`.\nRe-export of `snellEnvelope_doob_decomposition`. -/\ntheorem snell_envelope_doob_decomposition {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    ∃ M A : ℕ → Ω → ℝ,\n      (Martingale M 𝓕 P ∧ (StronglyAdapted 𝓕 fun n ↦ A (n + 1)) ∧ A 0 = 0 ∧\n        M + A = snellEnvelope P 𝓕 Set.univ Z N) ∧\n      (∀ᵐ ω ∂P, Antitone fun n ↦ A n ω) ∧\n      (∀ i < N, ∀ᵐ ω ∂P, Z i ω < snellEnvelope P 𝓕 Set.univ Z N i ω → A (i + 1) ω = A i ω) ∧\n      ∀ M' A' : ℕ → Ω → ℝ, Martingale M' 𝓕 P → (StronglyAdapted 𝓕 fun n ↦ A' (n + 1)) →\n        A' 0 = 0 → (∀ n, Integrable (A' n) P) → M' + A' = snellEnvelope P 𝓕 Set.univ Z N →\n        ∀ n, M' n =ᵐ[P] M n ∧ A' n =ᵐ[P] A n :=\n  snellEnvelope_doob_decomposition ha hi N\n"
+        "lean": "import MathFinLib.Probability.Discrete.SnellDoobDecomposition\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The finite-horizon Snell envelope `U = snellEnvelope P 𝓕 Set.univ Z N` has a Doob decomposition\n`U = M + A` (martingale plus predictable `A` with `A 0 = 0`), unique up to a.e. equality; its\ncompensator is a.e. nonincreasing and does not move at a step `i < N` taken where `Z i < U i`.\nRe-export of `snellEnvelope_doob_decomposition`. -/\ntheorem snell_envelope_doob_decomposition {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    ∃ M A : ℕ → Ω → ℝ,\n      (Martingale M 𝓕 P ∧ (StronglyAdapted 𝓕 fun n ↦ A (n + 1)) ∧ A 0 = 0 ∧\n        M + A = snellEnvelope P 𝓕 Set.univ Z N) ∧\n      (∀ᵐ ω ∂P, Antitone fun n ↦ A n ω) ∧\n      (∀ i < N, ∀ᵐ ω ∂P, Z i ω < snellEnvelope P 𝓕 Set.univ Z N i ω → A (i + 1) ω = A i ω) ∧\n      ∀ M' A' : ℕ → Ω → ℝ, Martingale M' 𝓕 P → (StronglyAdapted 𝓕 fun n ↦ A' (n + 1)) →\n        A' 0 = 0 → (∀ n, Integrable (A' n) P) → M' + A' = snellEnvelope P 𝓕 Set.univ Z N →\n        ∀ n, M' n =ᵐ[P] M n ∧ A' n =ᵐ[P] A n :=\n  snellEnvelope_doob_decomposition ha hi N\n"
       },
       "metadata": {
         "chapter": 2,
@@ -116,7 +116,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.snellEnvelope_doob_decomposition (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). Witnesses are Mathlib's martingalePart and predictablePart of U; uniqueness is doob_decomposition_unique (MathFin/Probability/Discrete/DoobDecomposition.lean); monotonicity of the compensator from the supermartingale property of U (snellEnvelope_supermartingale); constancy on the continuation region from the recursion snellEnvelope_succ_of_mem. SCOPE: discrete time, finite horizon; the largest optimal stopping time (first time A decreases) is not derived."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.snellEnvelope_doob_decomposition (MathFinLib/Probability/Discrete/SnellDoobDecomposition.lean). Witnesses are Mathlib's martingalePart and predictablePart of U; uniqueness is doob_decomposition_unique (MathFinLib/Probability/Discrete/DoobDecomposition.lean); monotonicity of the compensator from the supermartingale property of U (snellEnvelope_supermartingale); constancy on the continuation region from the recursion snellEnvelope_succ_of_mem. SCOPE: discrete time, finite horizon; the largest optimal stopping time (first time A decreases) is not derived."
       }
     },
     {
@@ -125,7 +125,7 @@
       "domain": "stopping_times",
       "description": "For an adapted integrable reward Z, a horizon N, the Snell envelope U = snellEnvelope P 𝓕 univ Z N (U_i = max(Z_i, E[U_{i+1} | F_i])), and stopping times σ ≤ τ with τ ≤ N: E[Z_τ | F_σ] ≤ U_σ almost surely. That U_σ is attained is the separate entry mf-snell-conditional-attainment.",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.SnellDoobDecomposition\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- At a stopping time `σ`, the finite-horizon Snell envelope dominates the conditional\nexpected reward of every later stopping time `τ ≤ N`: `𝔼[Z_τ | 𝓕_σ] ≤ U_σ` a.s. Re-export of\n`condExp_stoppedValue_le_snellEnvelope`. -/\ntheorem snell_envelope_optional_sampling {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ τ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) (hστ : σ ≤ τ) (hτN : ∀ ω, τ ω ≤ N) :\n    P[stoppedValue Z τ | hσ.measurableSpace]\n      ≤ᵐ[P] stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  condExp_stoppedValue_le_snellEnvelope ha hi hσ hτ hστ hτN\n"
+        "lean": "import MathFinLib.Probability.Discrete.SnellDoobDecomposition\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- At a stopping time `σ`, the finite-horizon Snell envelope dominates the conditional\nexpected reward of every later stopping time `τ ≤ N`: `𝔼[Z_τ | 𝓕_σ] ≤ U_σ` a.s. Re-export of\n`condExp_stoppedValue_le_snellEnvelope`. -/\ntheorem snell_envelope_optional_sampling {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ τ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hτ : IsStoppingTime 𝓕 τ) (hστ : σ ≤ τ) (hτN : ∀ ω, τ ω ≤ N) :\n    P[stoppedValue Z τ | hσ.measurableSpace]\n      ≤ᵐ[P] stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  condExp_stoppedValue_le_snellEnvelope ha hi hσ hτ hστ hτN\n"
       },
       "metadata": {
         "chapter": 2,
@@ -138,7 +138,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.condExp_stoppedValue_le_snellEnvelope (MathFin/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality for the submartingale −U (BrownianMotion's Submartingale.stoppedValue_min_ae_le_condExp_nat, at τ ⊓ σ = σ) gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is proved elsewhere only at time 0 and in expectation (E[Z at the first contact time] = E[U_0]: snellContact_expected_payoff, snellContact_optimal) and is not part of this entry; conditional attainment at a stopping time σ is mf-snell-conditional-attainment."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.condExp_stoppedValue_le_snellEnvelope (MathFinLib/Probability/Discrete/SnellDoobDecomposition.lean). The optional sampling inequality for the submartingale −U (BrownianMotion's Submartingale.stoppedValue_min_ae_le_condExp_nat, at τ ⊓ σ = σ) gives E[U_τ | F_σ] ≤ U_σ; pathwise dominance Z_τ ≤ U_τ (snellEnvelope_dominates, τ ≤ N) and condExp_mono finish. SCOPE: the domination half of the Snell characterization at stopping times; attainment is not part of this entry: the equality at a stopping time σ is mf-snell-conditional-attainment."
       }
     },
     {
@@ -147,7 +147,7 @@
       "domain": "stopping_times",
       "description": "For an adapted integrable reward Z on a filtered probability space with discrete time and a horizon N, the Snell envelope U = snellEnvelope P 𝓕 univ Z N (U_N = Z_N, U_n = max(Z_n, E[U_{n+1} | F_n])) is a supermartingale, lies a.s. below every supermartingale dominating Z up to N (so it is the smallest one), its expectation at 0 is the value sup E[Z_τ] over stopping rules with values in [0, N], and the first contact time attains that value. The value is stated over rules in StoppingRule with horizon N; the conditional version and the largest optimal time are separate entries.",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.DiscreteStoppingValue\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **Snell's theorem (finite horizon).** The Snell envelope `U` of an adapted integrable reward `Z`\nis a supermartingale, it lies a.s. below every supermartingale that dominates `Z` up to the\nhorizon `N`, its expectation at `0` is the value of the optimal stopping problem, and the first\ncontact rule attains that value. Re-export of `snellEnvelope_optimalStopping`. -/\ntheorem snell_optimal_stopping {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    Supermartingale (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P ∧\n      (∀ ⦃U : ℕ → Ω → ℝ⦄, Supermartingale U 𝓕 P → (∀ j ≤ N, Z j ≤ᵐ[P] U j) →\n        ∀ i ≤ N, snellEnvelope P 𝓕 Set.univ Z N i ≤ᵐ[P] U i) ∧\n      stoppingValue P 𝓕 Z N = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∫ ω, Z ((snellRule (P := P) ha N).time ω) ω ∂P = stoppingValue P 𝓕 Z N :=\n  snellEnvelope_optimalStopping ha hi N\n"
+        "lean": "import MathFinLib.Probability.Discrete.DiscreteStoppingValue\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **Snell's theorem (finite horizon).** The Snell envelope `U` of an adapted integrable reward `Z`\nis a supermartingale, it lies a.s. below every supermartingale that dominates `Z` up to the\nhorizon `N`, its expectation at `0` is the value of the optimal stopping problem, and the first\ncontact rule attains that value. Re-export of `snellEnvelope_optimalStopping`. -/\ntheorem snell_optimal_stopping {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    Supermartingale (snellEnvelope P 𝓕 Set.univ Z N) 𝓕 P ∧\n      (∀ ⦃U : ℕ → Ω → ℝ⦄, Supermartingale U 𝓕 P → (∀ j ≤ N, Z j ≤ᵐ[P] U j) →\n        ∀ i ≤ N, snellEnvelope P 𝓕 Set.univ Z N i ≤ᵐ[P] U i) ∧\n      stoppingValue P 𝓕 Z N = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∫ ω, Z ((snellRule (P := P) ha N).time ω) ω ∂P = stoppingValue P 𝓕 Z N :=\n  snellEnvelope_optimalStopping ha hi N\n"
       },
       "metadata": {
         "chapter": 2,
@@ -160,7 +160,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.snellEnvelope_optimalStopping (MathFin/Probability/Discrete/DiscreteStoppingValue.lean), assembled from snellEnvelope_supermartingale, the minimality of the envelope among dominating supermartingales, stoppingValue_eq_integral_snellEnvelope and snellContact_optimal. SCOPE: time set ℕ with a finite horizon N, the full exercise set (snellEnvelope with X = univ), real-valued integrable reward on a probability space; the value is the supremum of E[Z_τ] over StoppingRule 𝓕 N (stopping times bounded by N). The conditional statement at a stopping time and the largest optimal time are mf-snell-conditional-attainment and mf-snell-largest-optimal-time."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.snellEnvelope_optimalStopping (MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean), assembled from snellEnvelope_supermartingale, the minimality of the envelope among dominating supermartingales, stoppingValue_eq_integral_snellEnvelope and snellContact_optimal. SCOPE: time set ℕ with a finite horizon N, the full exercise set (snellEnvelope with X = univ), real-valued integrable reward on a probability space; the value is the supremum of E[Z_τ] over StoppingRule 𝓕 N (stopping times bounded by N). The conditional statement at a stopping time and the largest optimal time are mf-snell-conditional-attainment and mf-snell-largest-optimal-time."
       }
     },
     {
@@ -169,7 +169,7 @@
       "domain": "stopping_times",
       "description": "For an adapted integrable reward Z, a horizon N and a stopping time σ ≤ N, the Snell envelope at σ dominates E[Z_ρ | F_σ] a.s. for every stopping time ρ with σ ≤ ρ ≤ N, and there is a stopping time τ with σ ≤ τ ≤ N, the first index at or after σ where the envelope meets the reward, with E[Z_τ | F_σ] = U_σ a.s. So U_σ is the almost-sure maximum, in particular the essential supremum, of the conditional expected rewards over stopping times in [σ, N].",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **Conditional attainment of the Snell envelope.** At a stopping time `σ ≤ N`, the Snell\nenvelope dominates `𝔼[Z_ρ | 𝓕_σ]` for every stopping time `σ ≤ ρ ≤ N`, and equality holds almost\nsurely for some stopping time `τ` with `σ ≤ τ ≤ N`, the first contact after `σ`. Re-export of\n`exists_condExp_stoppedValue_eq_snellEnvelope`. -/\ntheorem snell_conditional_attainment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hσN : ∀ ω, σ ω ≤ N) :\n    (∀ ρ : Ω → ℕ∞, IsStoppingTime 𝓕 ρ → σ ≤ ρ → (∀ ω, ρ ω ≤ N) →\n      P[stoppedValue Z ρ | hσ.measurableSpace] ≤ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ) ∧\n    ∃ τ : Ω → ℕ∞, IsStoppingTime 𝓕 τ ∧ σ ≤ τ ∧ (∀ ω, τ ω ≤ N) ∧\n      P[stoppedValue Z τ | hσ.measurableSpace] =ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  exists_condExp_stoppedValue_eq_snellEnvelope ha hi hσ hσN\n"
+        "lean": "import MathFinLib.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **Conditional attainment of the Snell envelope.** At a stopping time `σ ≤ N`, the Snell\nenvelope dominates `𝔼[Z_ρ | 𝓕_σ]` for every stopping time `σ ≤ ρ ≤ N`, and equality holds almost\nsurely for some stopping time `τ` with `σ ≤ τ ≤ N`, the first contact after `σ`. Re-export of\n`exists_condExp_stoppedValue_eq_snellEnvelope`. -/\ntheorem snell_conditional_attainment {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ : Ω → ℕ∞}\n    (hσ : IsStoppingTime 𝓕 σ) (hσN : ∀ ω, σ ω ≤ N) :\n    (∀ ρ : Ω → ℕ∞, IsStoppingTime 𝓕 ρ → σ ≤ ρ → (∀ ω, ρ ω ≤ N) →\n      P[stoppedValue Z ρ | hσ.measurableSpace] ≤ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ) ∧\n    ∃ τ : Ω → ℕ∞, IsStoppingTime 𝓕 τ ∧ σ ≤ τ ∧ (∀ ω, τ ω ≤ N) ∧\n      P[stoppedValue Z τ | hσ.measurableSpace] =ᵐ[P]\n        stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=\n  exists_condExp_stoppedValue_eq_snellEnvelope ha hi hσ hσN\n"
       },
       "metadata": {
         "chapter": 2,
@@ -182,16 +182,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.exists_condExp_stoppedValue_eq_snellEnvelope (MathFin/Probability/Discrete/SnellAttainment.lean); the equality is condExp_stoppedValue_snellContactAfter. Proof: Doob decomposition U = M + A; the compensator A does not move across the continuation region (predictablePart_snellEnvelope_succ_of_lt), so A_τ = A_σ, which is F_σ-measurable; E[M_τ | F_σ] = M_σ by optional sampling for the martingale M (Martingale.stoppedValue_ae_eq_condExp_of_le); Z_τ = U_τ at the contact. The upper bound is condExp_stoppedValue_le_snellEnvelope. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set, stopping times valued in ℕ∞ and bounded by N; the maximiser is the explicit first contact snellContactAfter, which at σ = 0 is snellContact."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.exists_condExp_stoppedValue_eq_snellEnvelope (MathFinLib/Probability/Discrete/SnellAttainment.lean); the equality is condExp_stoppedValue_snellContactAfter. Proof: Doob decomposition U = M + A; the compensator A does not move across the continuation region (predictablePart_snellEnvelope_succ_of_lt), so A_τ = A_σ, which is F_σ-measurable; E[M_τ | F_σ] = M_σ by optional sampling for the martingale M (Martingale.stoppedValue_ae_eq_condExp_of_le); Z_τ = U_τ at the contact. The upper bound is condExp_stoppedValue_le_snellEnvelope. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set, stopping times valued in ℕ∞ and bounded by N; the maximiser is the explicit first contact snellContactAfter, which at σ = 0 is snellContact."
       }
     },
     {
       "id": "mf-snell-largest-optimal-time",
       "name": "Snell Envelope: the Largest Optimal Stopping Time",
       "domain": "stopping_times",
-      "description": "For an adapted integrable reward Z and a horizon N, with A the predictable part of the Doob decomposition of the Snell envelope U, the first index at which A decreases (N if none) is a stopping time bounded by N whose expected reward equals E[U_0], the value of the optimal stopping problem, and every stopping time τ ≤ N with E[Z_τ] = E[U_0] satisfies τ ≤ that index almost surely. The first contact time is the smallest optimal time (snellContact_optimal) and this is the largest.",
+      "description": "For an adapted integrable reward Z and a horizon N, with A the predictable part of the Doob decomposition of the Snell envelope U, the first index at which A decreases (N if none) is a stopping time bounded by N whose expected reward equals E[U_0], the value of the optimal stopping problem, and every stopping time τ ≤ N with E[Z_τ] = E[U_0] satisfies τ ≤ that index almost surely. The first contact time is also optimal (snellContact_optimal).",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFin\n\n/-- **The largest optimal stopping time.** The first index at which the compensator of the Snell\nenvelope decreases is a stopping time with values in `[0, N]` that attains the value `𝔼[U_0]` of\nthe optimal stopping problem, and every stopping time `τ ≤ N` that attains it is a.s. at most\nthat index. Re-export of `snellLargestTime_stopping`, `integral_stoppedValue_snellLargestTime`\nand `ae_le_snellLargestTime`. -/\ntheorem snell_largest_optimal_time {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsStoppingTime 𝓕 (fun ω ↦ ((snellLargestTime P 𝓕 Z N ω : ℕ) : ℕ∞)) ∧\n      (∀ ω, snellLargestTime P 𝓕 Z N ω ≤ N) ∧\n      ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =\n        ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∀ τ : Ω → ℕ, IsStoppingTime 𝓕 (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, Z (τ ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P →\n        ∀ᵐ ω ∂P, τ ω ≤ snellLargestTime P 𝓕 Z N ω :=\n  ⟨snellLargestTime_stopping N, snellLargestTime_le N, integral_stoppedValue_snellLargestTime ha hi N,\n    fun _ hτ hb hopt ↦ ae_le_snellLargestTime ha hi hτ hb hopt⟩\n"
+        "lean": "import MathFinLib.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **The largest optimal stopping time.** The first index at which the compensator of the Snell\nenvelope decreases is a stopping time with values in `[0, N]` that attains the value `𝔼[U_0]` of\nthe optimal stopping problem, and every stopping time `τ ≤ N` that attains it is a.s. at most\nthat index. Re-export of `snellLargestTime_stopping`, `integral_stoppedValue_snellLargestTime`\nand `ae_le_snellLargestTime`. -/\ntheorem snell_largest_optimal_time {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsStoppingTime 𝓕 (fun ω ↦ ((snellLargestTime P 𝓕 Z N ω : ℕ) : ℕ∞)) ∧\n      (∀ ω, snellLargestTime P 𝓕 Z N ω ≤ N) ∧\n      ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =\n        ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∀ τ : Ω → ℕ, IsStoppingTime 𝓕 (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, Z (τ ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P →\n        ∀ᵐ ω ∂P, τ ω ≤ snellLargestTime P 𝓕 Z N ω :=\n  ⟨snellLargestTime_stopping N, snellLargestTime_le N, integral_stoppedValue_snellLargestTime ha hi N,\n    fun _ hτ hb hopt ↦ ae_le_snellLargestTime ha hi hτ hb hopt⟩\n"
       },
       "metadata": {
         "chapter": 2,
@@ -204,29 +204,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.snellLargestTime_stopping, integral_stoppedValue_snellLargestTime and ae_le_snellLargestTime (MathFin/Probability/Discrete/SnellAttainment.lean). Proof: E[U_τ] = E[U_0] + E[A_τ] for a bounded stopping time (integral_snellEnvelope_stopped, from the martingale part), A is a.s. antitone with A_0 = 0 and constant on the continuation region (predictablePart_snellEnvelope_antitone, predictablePart_snellEnvelope_succ_of_lt); an optimal τ forces E[A_τ] = 0 hence A_τ = 0 a.s., and on {τ > largest time} the compensator has already strictly decreased, a contradiction. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set; optimality is in the sense E[Z_τ] = E[U_0] (equal to the value by stoppingValue_eq_integral_snellEnvelope); the comparison is almost sure. The Doob decomposition is the canonical one given by martingalePart and predictablePart."
-      }
-    },
-    {
-      "id": "mf-poisson-merged-arrivals",
-      "name": "Superposition of Arrival-Time Poisson Counts (One-Time Marginal)",
-      "domain": "poisson_processes",
-      "description": "If ξ and η are families of i.i.d. Exp(r₁) and Exp(r₂) interarrival times, the two families independent of each other, and N₁, N₂ are the counting processes they generate, then for every t ≥ 0 the merged count N₁(t) + N₂(t) has the Poisson((r₁ + r₂)t) law. Only the one-time marginal is proved: that the merged count is a Poisson process (independent increments, exponential merged interarrival times) is not.",
-      "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonSuperposition\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- Two counting processes built from independent families of i.i.d. `Exp(r₁)` and `Exp(r₂)`\ninterarrival times merge into a count with the `Poisson((r₁ + r₂)·t)` law at every `t ≥ 0`.\nRe-export of `MathFin.PoissonSuperposition.map_add_count_eq_poissonMeasure`. -/\ntheorem merged_arrival_count_poisson {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {r₁ r₂ : ℝ≥0} (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) {ξ η : ℕ → Ω → ℝ}\n    (hξm : ∀ i, Measurable (ξ i)) (hηm : ∀ i, Measurable (η i))\n    (hξ0 : ∀ i ω, 0 ≤ ξ i ω) (hη0 : ∀ i ω, 0 ≤ η i ω)\n    (hξlaw : ∀ i, μ.map (ξ i) = expMeasure r₁) (hηlaw : ∀ i, μ.map (η i) = expMeasure r₂)\n    (hξind : iIndepFun ξ μ) (hηind : iIndepFun η μ)\n    (hξη : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ η i ω) μ) {N₁ N₂ : ℝ → Ω → ℕ}\n    (hN₁ : ∀ t k ω, N₁ t ω = k ↔\n      (∑ i ∈ Finset.range k, ξ i ω) ≤ t ∧ t < ∑ i ∈ Finset.range (k + 1), ξ i ω)\n    (hN₂ : ∀ t k ω, N₂ t ω = k ↔\n      (∑ i ∈ Finset.range k, η i ω) ≤ t ∧ t < ∑ i ∈ Finset.range (k + 1), η i ω)\n    {t : ℝ} (ht : 0 ≤ t) :\n    μ.map (fun ω ↦ N₁ t ω + N₂ t ω) = poissonMeasure ((r₁ + r₂) * ⟨t, ht⟩) :=\n  MathFin.PoissonSuperposition.map_add_count_eq_poissonMeasure hr₁ hr₂ hξm hηm hξ0 hη0 hξlaw\n    hηlaw hξind hηind hξη hN₁ hN₂ ht\n"
-      },
-      "metadata": {
-        "chapter": 3,
-        "reference": "Saporito, Theorem 3.3.9 (superposition), one-time marginal of the arrival-time construction of Theorem 3.3.5",
-        "citations": [
-          {
-            "key": "Saporito",
-            "locator": "Theorem 3.3.9"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.PoissonSuperposition.map_add_count_eq_poissonMeasure (MathFin/Probability/Jumps/PoissonSuperposition.lean). Both marginals Poisson(r_i t) are derived from the constructions by PoissonCounting.map_count_eq_poissonMeasure (MathFin/Probability/Jumps/PoissonCounting.lean); the counts are independent because each is measurable for the σ-algebra of its own interarrival family (measurable_count_comap); the sum law is Mathlib's IndepFun.hasLaw_add_poissonMeasure (Poisson convolution), the HasLaw hypotheses supplied from the measurable counts and their derived marginals. SCOPE: one time t; process-level superposition not proved."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.snellLargestTime_stopping, integral_stoppedValue_snellLargestTime and ae_le_snellLargestTime (MathFinLib/Probability/Discrete/SnellAttainment.lean). Proof: E[U_τ] = E[U_0] + E[A_τ] for a bounded stopping time (integral_snellEnvelope_stopped, from the martingale part), A is a.s. antitone with A_0 = 0 and constant on the continuation region (predictablePart_snellEnvelope_antitone, predictablePart_snellEnvelope_succ_of_lt); an optimal τ forces E[A_τ] = 0 hence A_τ = 0 a.s., and on {τ > largest time} the compensator has already strictly decreased, a contradiction. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set; optimality is in the sense E[Z_τ] = E[U_0] (equal to the value by stoppingValue_eq_integral_snellEnvelope); the comparison is almost sure. The Doob decomposition is the canonical one given by martingalePart and predictablePart."
       }
     },
     {
@@ -235,7 +213,7 @@
       "domain": "poisson_processes",
       "description": "Let N have the Poisson(r) law, let Y 0, Y 1, … be i.i.d. marks independent of N, and let A be a measurable set of marks with p = P(Y 0 ∈ A). Then the number of the first N marks lying in A and the number lying in Aᶜ are independent, with laws Poisson(p·r) and Poisson((1 − p)·r). The binomial marking law is derived from the i.i.d. marks (the count of the first n marks in A is Binomial(n, p)), not assumed. Stated for one count, not for Poisson processes.",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonThinning\n\nopen MeasureTheory ProbabilityTheory MathFin.PoissonThinning\nopen scoped NNReal\n\n/-- Thinning a `Poisson(r)` count `N` by i.i.d. marks `Y i` independent of `N`: the number of\nthe first `N` marks in a measurable set `A` and the number in `Aᶜ` are independent, with laws\n`Poisson(p·r)` and `Poisson((1 − p)·r)`, `p = P(Y 0 ∈ A)`. Re-export of\n`MathFin.PoissonThinning.thinned_streams_of_iid_marks`. -/\ntheorem poisson_thinning_iid_marks {Ω α : Type*} {mΩ : MeasurableSpace Ω} {mα : MeasurableSpace α}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ≥0} {N : Ω → ℕ} {Y : ℕ → Ω → α}\n    {A : Set α} (hA : MeasurableSet A) (hN : HasLaw N (poissonMeasure r) μ)\n    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)\n    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ) (hNY : IndepFun N (fun ω i ↦ Y i ω) μ) :\n    μ.map (fun ω ↦ marksIn Y A (N ω) ω) = poissonMeasure ((μ (Y 0 ⁻¹' A)).toNNReal * r) ∧\n      μ.map (fun ω ↦ marksIn Y Aᶜ (N ω) ω)\n        = poissonMeasure ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) ∧\n      IndepFun (fun ω ↦ marksIn Y A (N ω) ω) (fun ω ↦ marksIn Y Aᶜ (N ω) ω) μ :=\n  thinned_streams_of_iid_marks hA hN hY hind hid hNY\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonThinning\n\nopen MeasureTheory ProbabilityTheory MathFinLib.PoissonThinning\nopen scoped NNReal\n\n/-- Thinning a `Poisson(r)` count `N` by i.i.d. marks `Y i` independent of `N`: the number of\nthe first `N` marks in a measurable set `A` and the number in `Aᶜ` are independent, with laws\n`Poisson(p·r)` and `Poisson((1 − p)·r)`, `p = P(Y 0 ∈ A)`. Re-export of\n`MathFinLib.PoissonThinning.thinned_streams_of_iid_marks`. -/\ntheorem poisson_thinning_iid_marks {Ω α : Type*} {mΩ : MeasurableSpace Ω} {mα : MeasurableSpace α}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ≥0} {N : Ω → ℕ} {Y : ℕ → Ω → α}\n    {A : Set α} (hA : MeasurableSet A) (hN : HasLaw N (poissonMeasure r) μ)\n    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)\n    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ) (hNY : IndepFun N (fun ω i ↦ Y i ω) μ) :\n    μ.map (fun ω ↦ marksIn Y A (N ω) ω) = poissonMeasure ((μ (Y 0 ⁻¹' A)).toNNReal * r) ∧\n      μ.map (fun ω ↦ marksIn Y Aᶜ (N ω) ω)\n        = poissonMeasure ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) ∧\n      IndepFun (fun ω ↦ marksIn Y A (N ω) ω) (fun ω ↦ marksIn Y Aᶜ (N ω) ω) μ :=\n  thinned_streams_of_iid_marks hA hN hY hind hid hNY\n"
       },
       "metadata": {
         "chapter": 3,
@@ -248,33 +226,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.PoissonThinning.thinned_streams_of_iid_marks (MathFin/Probability/Jumps/PoissonThinning.lean). The event {(M, K) = (j, k)} is {N = j + k} ∩ {exactly j of the first j + k marks in A}; independence of N from the marks splits its probability; measure_marksIn_eq gives C(n, j) p^j (1 − p)^{n−j} by summing the iIndepFun product formula over the j-subsets of range n; thinned_streams₀ then derives the two laws and their independence. SCOPE: a single Poisson count and its marks; no time parameter."
-      }
-    },
-    {
-      "id": "mf-sde-picard-pathwise",
-      "name": "Picard Fixed Point of an SDE: Almost-Everywhere Pathwise Decomposition",
-      "domain": "stochastic_differential_equations",
-      "description": "For dX = b(X)dt + σ(X)dB with Lipschitz b, σ, a pre-Brownian B with continuous paths, and the short-horizon condition T·L_b + √T·L_σ < 1, the Picard fixed point X ∈ Lp 2 (trimMeasureT T) satisfies X(t, ω) = η(t, ω) + driftContinuousMod(b∘X)_t(ω) + itoContinuousMod(σ∘X)_t(ω) for almost every (t, ω) on the trimmed space–time product; and for each t ≤ T, almost surely, the drift term is the time integral over (0, t] of the representative ⇑(lipComp b X) of the class b∘X. This is stated for the short-horizon solution; the any-horizon fixed point of sc-sde-existence-any-horizon is not decomposed. Not proved: an identity at every t almost surely, path continuity or adaptedness of a representative of X, or the per-path integral ∫₀ᵗ b(X_s(ω)) ds.",
-      "code": {
-        "lean": "import MathFin.Probability.Brownian.SDE.SDEPathwise\n\nopen MathFin.ItoIntegralL2 (natFiltration)\nopen MathFin.FilteredIto.CommonPredictable (trimMeasureT)\n\nopen MeasureTheory ProbabilityTheory MathFin.SDEExistence MathFin.ItoIntegralL2\n  MathFin.ItoIntegralCLM MathFin.ItoIntegralProcessContinuousModification\nopen MathFin.FilteredIto.CommonContinuous (itoContinuousMod)\nopen scoped NNReal\n\n/-- The Picard fixed point `X ∈ Lp 2 (trimMeasureT T)` of `dX = b(X)dt + σ(X)dB` equals, for\nalmost every `(t, ω)`, `η + driftContinuousMod(b∘X) + itoContinuousMod(σ∘X)`, and for each\n`t ≤ T` the drift term is a.s. `∫_{(0,t]}` of the representative `⇑(lipComp b X)`.\nRe-export of `sde_pathwise_decomposition` and `sde_pathwise_drift_eq_setIntegral`. -/\ntheorem picard_fixed_point_pathwise {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    {b σ : ℝ → ℝ} {Lb Lσ : ℝ≥0} (hb : LipschitzWith Lb b) (hσ : LipschitzWith Lσ σ)\n    (η_E : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))\n    (hc : (T : ℝ) * Lb + Real.sqrt (T : ℝ) * Lσ < 1) :\n    (⇑(picardSolution hB T hBmeas hBcont hb hσ η_E hc)\n      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]\n      fun z ↦ ⇑η_E z\n        + Function.uncurry (driftContinuousMod T hBmeas\n            (lipComp T hBmeas b Lb hb (picardSolution hB T hBmeas hBcont hb hσ η_E hc))) z\n        + Function.uncurry (itoContinuousMod T hBmeas\n            (lipComp T hBmeas σ Lσ hσ (picardSolution hB T hBmeas hBcont hb hσ η_E hc))) z) ∧\n    ∀ t ≤ T, ∀ᵐ ω ∂μ, driftContinuousMod T hBmeas\n        (lipComp T hBmeas b Lb hb (picardSolution hB T hBmeas hBcont hb hσ η_E hc)) t ω\n      = ∫ s in Set.Ioc (0 : ℝ≥0) t,\n        ⇑(lipComp T hBmeas b Lb hb (picardSolution hB T hBmeas hBcont hb hσ η_E hc)) (s, ω)\n          ∂timeMeasure :=\n  ⟨sde_pathwise_decomposition hB T hBmeas hBcont hb hσ η_E hc,\n    fun _ ht ↦ sde_pathwise_drift_eq_setIntegral hB T hBmeas hBcont hb hσ η_E hc ht⟩\n"
-      },
-      "metadata": {
-        "chapter": 8,
-        "reference": "Saporito Thm 8.2.5 (strong solutions of SDEs), Picard construction in L²; B. Øksendal, Stochastic Differential Equations, 6th ed., Springer (2003), Thm 5.2.1",
-        "citations": [
-          {
-            "key": "Saporito",
-            "locator": "Thm 8.2.5"
-          },
-          {
-            "key": "Oksendal2003",
-            "locator": "Thm 5.2.1"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.SDEExistence.sde_pathwise_decomposition and sde_pathwise_drift_eq_setIntegral (MathFin/Probability/Brownian/SDE/SDEPathwise.lean). The fixed-point equation X = Φ(X) in E is sliced through Lp.coeFn_add and the realization identities driftProcessAssembled_coeFn and memLp_itoContinuousMod.coeFn_toLp; the drift identity is driftContinuousMod_eq_setIntegral at lipComp b X. SCOPE: named for what it proves, an a.e. decomposition on the space–time product; it is not the textbook strong-solution statement (a continuous adapted process satisfying the integral equation for all t a.s.), and only for the short horizon of the contraction (the any-horizon fixed point of sc-sde-existence-any-horizon is not decomposed here)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.PoissonThinning.thinned_streams_of_iid_marks (MathFinLib/Probability/Jumps/PoissonThinning.lean). The event {(M, K) = (j, k)} is {N = j + k} ∩ {exactly j of the first j + k marks in A}; independence of N from the marks splits its probability; measure_marksIn_eq gives C(n, j) p^j (1 − p)^{n−j} by summing the iIndepFun product formula over the j-subsets of range n; thinned_streams₀ then derives the two laws and their independence. SCOPE: a single Poisson count and its marks; no time parameter."
       }
     },
     {
@@ -283,7 +235,7 @@
       "domain": "stochastic_calculus",
       "description": "For B a pre-Brownian motion with every path continuous, β and δ bounded, adapted to the natural filtration of B and path-continuous, the Itô process X = c + ∫ β ds + ∫ δ dB constructed at horizon T (adaptedItoProcess), and f twice differentiable with f'' continuous and f', f'' bounded: for every τ ≤ T, E[f(X_τ)] = f(c) + ∫₀^τ (E[f'(X_s) β_s] + ½ E[f''(X_s) δ_s²]) ds. Unbounded coefficients, unbounded f' or f'', time-dependent f and a random starting point are not covered.",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.ItoIntegralL2 MathFin.ItoFormulaAdapted\nopen scoped NNReal\n\n/-- The integrated Itô–drift identity `𝔼[f(X_τ)] = f c + ∫₀^τ (𝔼[f'(X_s)β_s] + ½𝔼[f''(X_s)δ_s²]) ds`\nat every `τ ≤ T` for the constructed Itô process `X = c + ∫ β ds + ∫ δ dB` (horizon `T`).\nRe-export of `MathFin.itoDrift_expectation_identity_adaptedItoProcess_of_le`. -/\ntheorem ito_drift_expectation_constructed {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)\n    {T : ℝ≥0} {δ β : ℝ≥0 → Ω → ℝ} {Dd Db : ℝ}\n    (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))\n    (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω) (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)\n    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))\n    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω) (hβbdd : ∀ t ω, |β t ω| ≤ Db)\n    (c : ℝ) {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)\n    (hf' : ∀ x, HasDerivAt f' (f'' x) x) (hf''c : Continuous f'')\n    {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) {τ : ℝ≥0} (hτ : τ ≤ T) :\n    ∫ ω, f (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n      c β τ ω) ∂μ\n      = f c + ∫ s in Set.Ioc (0 : ℝ≥0) τ,\n          ((∫ ω, f' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n              c β s ω) * β s ω ∂μ)\n            + (1 / 2) * (∫ ω, f'' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap\n              hδcont hδbdd) c β s ω) * (δ s ω * δ s ω) ∂μ)) ∂timeMeasure :=\n  itoDrift_expectation_identity_adaptedItoProcess_of_le hBmeas hδadap hδcont hδbdd hB hBcont\n    hβadap hβcont hβbdd c hf hf' hf''c hg1 hg2 hτ\n"
+        "lean": "import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoFormulaAdapted\nopen scoped NNReal\n\n/-- The integrated Itô–drift identity `𝔼[f(X_τ)] = f c + ∫₀^τ (𝔼[f'(X_s)β_s] + ½𝔼[f''(X_s)δ_s²]) ds`\nat every `τ ≤ T` for the constructed Itô process `X = c + ∫ β ds + ∫ δ dB` (horizon `T`).\nRe-export of `MathFinLib.itoDrift_expectation_identity_adaptedItoProcess_of_le`. -/\ntheorem ito_drift_expectation_constructed {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)\n    {T : ℝ≥0} {δ β : ℝ≥0 → Ω → ℝ} {Dd Db : ℝ}\n    (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))\n    (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω) (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)\n    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))\n    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω) (hβbdd : ∀ t ω, |β t ω| ≤ Db)\n    (c : ℝ) {f f' f'' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)\n    (hf' : ∀ x, HasDerivAt f' (f'' x) x) (hf''c : Continuous f'')\n    {C1 C2 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2) {τ : ℝ≥0} (hτ : τ ≤ T) :\n    ∫ ω, f (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n      c β τ ω) ∂μ\n      = f c + ∫ s in Set.Ioc (0 : ℝ≥0) τ,\n          ((∫ ω, f' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n              c β s ω) * β s ω ∂μ)\n            + (1 / 2) * (∫ ω, f'' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap\n              hδcont hδbdd) c β s ω) * (δ s ω * δ s ω) ∂μ)) ∂timeMeasure :=\n  itoDrift_expectation_identity_adaptedItoProcess_of_le hBmeas hδadap hδcont hδbdd hB hBcont\n    hβadap hβcont hβbdd c hf hf' hf''c hg1 hg2 hτ\n"
       },
       "metadata": {
         "chapter": 7,
@@ -300,7 +252,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.itoDrift_expectation_identity_adaptedItoProcess_of_le (MathFin/Probability/Brownian/Ito/ItoFormulaAdaptedDriftConstructed.lean). At the horizon T the identity is the expectation of ItoFormulaAdapted.ito_formula_adapted (centering of the Itô integral and Fubini at a bounded predictable weight); at τ < T the horizon-T Itô term frozen at τ is a version of the horizon-τ Itô process (ae_eq_itoProcessCLM_min, itoProcessCLM_eq_terminal_of_ge in MathFin/Probability/Brownian/Ito/ItoIntegralCrossHorizon.lean), and the version theorem itoDrift_expectation_identity_adapted_of_adaptedItoProcess at horizon τ applies. SCOPE: deterministic times τ ≤ T (not stopping times), bounded coefficients with continuous paths, f ∈ C² with bounded f', f''."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.itoDrift_expectation_identity_adaptedItoProcess_of_le (MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedDriftConstructed.lean). At the horizon T the identity is the expectation of ItoFormulaAdapted.ito_formula_adapted (centering of the Itô integral and Fubini at a bounded predictable weight); at τ < T the horizon-T Itô term frozen at τ is a version of the horizon-τ Itô process (ae_eq_itoProcessCLM_min, itoProcessCLM_eq_terminal_of_ge in MathFinLib/Probability/Brownian/Ito/ItoIntegralCrossHorizon.lean), and the version theorem itoDrift_expectation_identity_adapted_of_adaptedItoProcess at horizon τ applies. SCOPE: deterministic times τ ≤ T (not stopping times), bounded coefficients with continuous paths, f ∈ C² with bounded f', f''."
       }
     },
     {
@@ -309,7 +261,7 @@
       "domain": "stochastic_calculus",
       "description": "For B a pre-Brownian motion with every path continuous, bounded natural-filtration-adapted path-continuous β, δ, the constructed Itô process X = c + ∫ β ds + ∫ δ dB at horizon T, and f three times differentiable with f', f'', f''' bounded: E[f(X_T)] = f(c) + ∫₀ᵀ (E[f'(X_s) β_s] + ½ E[f''(X_s) δ_s²]) ds, derived from the discrete Itô formula on uniform partitions. The conclusion is that of mf-ito-drift-expectation-constructed at τ = T under a stronger hypothesis on f; what is new is the route, which applies because the constructed Itô term (frozen after T) is natural-filtration-adapted, a.e. equal to the Itô integral at every time and almost surely path-continuous.",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed\n\nopen MeasureTheory ProbabilityTheory MathFin MathFin.ItoIntegralL2 MathFin.ItoFormulaAdapted\nopen scoped NNReal\n\n/-- The discrete-Itô-formula route (`ItoDriftConditional.itoDrift_expectation_identity_adapted`)\napplied to the constructed Itô process, whose frozen Itô term meets its hypotheses:\n`𝔼[f(X_T)] = f c + ∫₀ᵀ (𝔼[f'(X_s)β_s] + ½𝔼[f''(X_s)δ_s²]) ds` for `f` with `f'`, `f''`,\n`f'''` bounded. Re-export of `MathFin.itoDrift_expectation_identity_adapted_at_adaptedItoProcess`. -/\ntheorem ito_drift_expectation_discrete_route {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)\n    {T : ℝ≥0} {δ β : ℝ≥0 → Ω → ℝ} {Dd Db : ℝ}\n    (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))\n    (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω) (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)\n    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))\n    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω) (hβbdd : ∀ t ω, |β t ω| ≤ Db)\n    (c : ℝ) {f f' f'' f''' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)\n    (hf' : ∀ x, HasDerivAt f' (f'' x) x) (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)\n    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)\n    (hg3 : ∀ x, |f''' x| ≤ C3) :\n    ∫ ω, f (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n      c β T ω) ∂μ\n      = f c + ∫ s in Set.Ioc (0 : ℝ≥0) T,\n          ((∫ ω, f' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n              c β s ω) * β s ω ∂μ)\n            + (1 / 2) * (∫ ω, f'' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap\n              hδcont hδbdd) c β s ω) * (δ s ω * δ s ω) ∂μ)) ∂timeMeasure :=\n  itoDrift_expectation_identity_adapted_at_adaptedItoProcess hBmeas hδadap hδcont hδbdd hB\n    hBcont hβadap hβcont hβbdd c hf hf' hf'' hg1 hg2 hg3\n"
+        "lean": "import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.ItoIntegralL2 MathFinLib.ItoFormulaAdapted\nopen scoped NNReal\n\n/-- The discrete-Itô-formula route (`ItoDriftConditional.itoDrift_expectation_identity_adapted`)\napplied to the constructed Itô process, whose frozen Itô term meets its hypotheses:\n`𝔼[f(X_T)] = f c + ∫₀ᵀ (𝔼[f'(X_s)β_s] + ½𝔼[f''(X_s)δ_s²]) ds` for `f` with `f'`, `f''`,\n`f'''` bounded. Re-export of `MathFinLib.itoDrift_expectation_identity_adapted_at_adaptedItoProcess`. -/\ntheorem ito_drift_expectation_discrete_route {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)\n    {T : ℝ≥0} {δ β : ℝ≥0 → Ω → ℝ} {Dd Db : ℝ}\n    (hδadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (δ t))\n    (hδcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ δ s ω) (hδbdd : ∀ t ω, |δ t ω| ≤ Dd)\n    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))\n    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω) (hβbdd : ∀ t ω, |β t ω| ≤ Db)\n    (c : ℝ) {f f' f'' f''' : ℝ → ℝ} (hf : ∀ x, HasDerivAt f (f' x) x)\n    (hf' : ∀ x, HasDerivAt f' (f'' x) x) (hf'' : ∀ x, HasDerivAt f'' (f''' x) x)\n    {C1 C2 C3 : ℝ} (hg1 : ∀ x, |f' x| ≤ C1) (hg2 : ∀ x, |f'' x| ≤ C2)\n    (hg3 : ∀ x, |f''' x| ≤ C3) :\n    ∫ ω, f (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n      c β T ω) ∂μ\n      = f c + ∫ s in Set.Ioc (0 : ℝ≥0) T,\n          ((∫ ω, f' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap hδcont hδbdd)\n              c β s ω) * β s ω ∂μ)\n            + (1 / 2) * (∫ ω, f'' (adaptedItoProcess T hBmeas (processToLp (μ := μ) T hBmeas hδadap\n              hδcont hδbdd) c β s ω) * (δ s ω * δ s ω) ∂μ)) ∂timeMeasure :=\n  itoDrift_expectation_identity_adapted_at_adaptedItoProcess hBmeas hδadap hδcont hδbdd hB\n    hBcont hβadap hβcont hβbdd c hf hf' hf'' hg1 hg2 hg3\n"
       },
       "metadata": {
         "chapter": 7,
@@ -326,7 +278,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.itoDrift_expectation_identity_adapted_at_adaptedItoProcess (MathFin/Probability/Brownian/Ito/ItoFormulaAdaptedDriftConstructed.lean), which applies MathFin.ItoDriftConditional.itoDrift_expectation_identity_adapted (MathFin/Probability/Brownian/Ito/ItoFormulaAdaptedDrift.lean: per-path discrete Itô formula, martingale kill, weighted increment isometry, Taylor-remainder and cross-term limits) to M t = itoContinuousMod φ (t ∧ T): adapted by itoContinuousMod_isStronglyPredictable, pinned to the Itô process by itoContinuousMod_min_ae_eq_itoProcessCLM, a.s. path-continuous by itoContinuousMod_continuousOn. SCOPE: horizon T only; f''' bounded; the discrete route alone also covers a B without continuous paths, for which the library constructs no version M."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.itoDrift_expectation_identity_adapted_at_adaptedItoProcess (MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedDriftConstructed.lean), which applies MathFinLib.ItoDriftConditional.itoDrift_expectation_identity_adapted (MathFinLib/Probability/Brownian/Ito/ItoFormulaAdaptedDrift.lean: per-path discrete Itô formula, martingale kill, weighted increment isometry, Taylor-remainder and cross-term limits) to M t = itoContinuousMod φ (t ∧ T): adapted by itoContinuousMod_isStronglyPredictable, pinned to the Itô process by itoContinuousMod_min_ae_eq_itoProcessCLM, a.s. path-continuous by itoContinuousMod_continuousOn. SCOPE: horizon T only; f''' bounded; the discrete route alone also covers a B without continuous paths, for which the library constructs no version M."
       }
     },
     {
@@ -335,7 +287,7 @@
       "domain": "stochastic_calculus",
       "description": "For a pre-Brownian motion B with measurable sections on a probability space and T ≥ 0, the Wiener integral wienerIntegralLp B hB T : L²((0, T]) →L[ℝ] L²(μ) equals the Itô integral itoIntegralCLM hB T hBmeas composed with detEmbed, the isometric embedding of f ∈ L²((0, T]) as the deterministic process (s, ω) ↦ f s into the predictable L² space. An identity of the two continuous linear maps on L²((0, T]); it does not construct a pathwise or process-level integral, and it needs the measurability hypothesis that the Wiener integral alone does not.",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.Wiener.WienerIntegralIto\n\nopen MeasureTheory ProbabilityTheory MathFin.WienerIntegralL2 MathFin.ItoIntegralCLM\n  MathFin.WienerIntegralIto\nopen scoped NNReal\n\n/-- The Wiener integral `L²((0, T]) →L[ℝ] L²(μ)` is the Itô integral `itoIntegralCLM` composed with\nthe embedding `detEmbed` of `f` as the deterministic process `(s, ω) ↦ f s`. Re-export of\n`wienerIntegralLp_eq_itoIntegralCLM`. -/\ntheorem wiener_integral_eq_ito_integral_deterministic {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :\n    wienerIntegralLp B hB T =\n      (itoIntegralCLM hB T hBmeas).comp (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap :=\n  wienerIntegralLp_eq_itoIntegralCLM hB T hBmeas\n"
+        "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto\n\nopen MeasureTheory ProbabilityTheory MathFinLib.WienerIntegralL2 MathFinLib.ItoIntegralCLM\n  MathFinLib.WienerIntegralIto\nopen scoped NNReal\n\n/-- The Wiener integral `L²((0, T]) →L[ℝ] L²(μ)` is the Itô integral `itoIntegralCLM` composed with\nthe embedding `detEmbed` of `f` as the deterministic process `(s, ω) ↦ f s`. Re-export of\n`wienerIntegralLp_eq_itoIntegralCLM`. -/\ntheorem wiener_integral_eq_ito_integral_deterministic {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :\n    wienerIntegralLp B hB T =\n      (itoIntegralCLM hB T hBmeas).comp (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap :=\n  wienerIntegralLp_eq_itoIntegralCLM hB T hBmeas\n"
       },
       "metadata": {
         "chapter": 7,
@@ -352,7 +304,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFin.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM (MathFin/Probability/Brownian/Wiener/WienerIntegralIto.lean): both maps are continuous and agree on step indicators (each sends 1_{(s,t]} to B_t - B_s: wienerIntegralLp_stepIndicator and itoIntegralCLM_simpleAssemblyHorizon), which are dense (stepAssembly_denseRange). SCOPE: the identity of the two continuous linear maps on L²((0,T]) only; the embedding detEmbed is composition with the time coordinate (an isometry into the predictable trim L² space); hBmeas is needed because the Itô side is built on the natural filtration."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM (MathFinLib/Probability/Brownian/Wiener/WienerIntegralIto.lean): both maps are continuous and agree on step indicators (each sends 1_{(s,t]} to B_t - B_s: wienerIntegralLp_stepIndicator and itoIntegralCLM_simpleAssemblyHorizon), which are dense (stepAssembly_denseRange). SCOPE: the identity of the two continuous linear maps on L²((0,T]) only; the embedding detEmbed is composition with the time coordinate (an isometry into the predictable trim L² space); hBmeas is needed because the Itô side is built on the natural filtration."
       }
     },
     {
@@ -361,7 +313,7 @@
       "description": "For a pre-Brownian motion B with measurable sections on a probability space, times t <= T, kernels h in L2((0,t]) and f in L2((0,T]), and reals a, b, c, the conditional exponential moment given the natural filtration at time t is E[exp(a + b*int_0^t h dB - c*int_0^T f dB) | F_t] = exp(a + b*int_0^t h dB - c*int_0^t f dB)*exp(c^2 * int_t^T f^2 / 2) almost surely, where int_0^t f dB is the Wiener integral over (0,t] of the restriction of f to (0,t]. The proof splits int_0^T f dB into that F_t-measurable past part and an independent remainder with the exponential moments of a centred Gaussian of variance int_t^T f^2 (its Gaussian law is not stated).",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFin.Probability.Brownian.Wiener.WienerIntegralFiltration\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFin MathFin.WienerIntegralL2\n\n/-- **The conditional Laplace transform of a Wiener integral given the past.** -/\ntheorem wiener_conditional_laplace\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))\n    {t T : ℝ≥0} (htT : t ≤ T) (h : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) t)))\n    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T))) (a b c : ℝ) :\n    μ[fun ω ↦ Real.exp (a + b * wienerIntegralLp B hB t h ω - c * wienerIntegralLp B hB T f ω)\n        | Filtration.natural B (fun s ↦ (hBm s).stronglyMeasurable) t]\n      =ᵐ[μ] fun ω ↦ Real.exp (a + b * wienerIntegralLp B hB t h ω\n          - c * wienerIntegralLp B hB t (kernelRestrict htT f) ω)\n        * Real.exp (c ^ 2 * (∫ s in Set.Ioc (t : ℝ) T, f s ^ 2) / 2) :=\n  MathFin.condExp_exp_wienerIntegralLp hB hBm htT h f a b c\n"
+        "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.WienerIntegralL2\n\n/-- **The conditional Laplace transform of a Wiener integral given the past.** -/\ntheorem wiener_conditional_laplace\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))\n    {t T : ℝ≥0} (htT : t ≤ T) (h : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) t)))\n    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) T))) (a b c : ℝ) :\n    μ[fun ω ↦ Real.exp (a + b * wienerIntegralLp B hB t h ω - c * wienerIntegralLp B hB T f ω)\n        | Filtration.natural B (fun s ↦ (hBm s).stronglyMeasurable) t]\n      =ᵐ[μ] fun ω ↦ Real.exp (a + b * wienerIntegralLp B hB t h ω\n          - c * wienerIntegralLp B hB t (kernelRestrict htT f) ω)\n        * Real.exp (c ^ 2 * (∫ s in Set.Ioc (t : ℝ) T, f s ^ 2) / 2) :=\n  MathFinLib.condExp_exp_wienerIntegralLp hB hBm htT h f a b c\n"
       },
       "metadata": {
         "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, section 3.2 (Wiener integral of a deterministic integrand); Shreve, Stochastic Calculus for Finance II, Theorem 4.4.9 and the independence lemma (conditional expectation of a function of the independent increment)",
@@ -377,7 +329,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. condExp_exp_wienerIntegralLp in MathFin/Probability/Brownian/Wiener/WienerIntegralFiltration.lean. The Wiener integral is wienerIntegralLp (the isometry extension from step indicators), the filtration is Filtration.natural of B, and the restricted kernel is kernelRestrict, the continuous linear restriction L2((0,T]) -> L2((0,t]). Both the F_t-measurability of the past part and the independence of the remainder from F_t are closed conditions on the kernel (lpMeas is closed, the Wiener integral is continuous) checked on step indicators, where the integral is a Brownian increment: the clipped increments B_{s min t} are F_t-measurable, and the remainders B_{max(s,t)} - B_t are increments of the post-t process, independent of F_t by shift_indep_natural (Brownian Markov property). The exponential moment of the remainder is read off the product of the exponential moments of int_0^T f dB and of the past part, by independence. SCOPE: B is a pre-Brownian motion with measurable sections started at 0 (IsPreBrownianReal); the filtration is the natural one, not an augmented one. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. condExp_exp_wienerIntegralLp in MathFinLib/Probability/Brownian/Wiener/WienerIntegralFiltration.lean. The Wiener integral is wienerIntegralLp (the isometry extension from step indicators), the filtration is Filtration.natural of B, and the restricted kernel is kernelRestrict, the continuous linear restriction L2((0,T]) -> L2((0,t]). Both the F_t-measurability of the past part and the independence of the remainder from F_t are closed conditions on the kernel (lpMeas is closed, the Wiener integral is continuous) checked on step indicators, where the integral is a Brownian increment: the clipped increments B_{s min t} are F_t-measurable, and the remainders B_{max(s,t)} - B_t are increments of the post-t process, independent of F_t by shift_indep_natural (Brownian Markov property). The exponential moment of the remainder is read off the product of the exponential moments of int_0^T f dB and of the past part, by independence. SCOPE: B is a pre-Brownian motion with measurable sections started at 0 (IsPreBrownianReal); the filtration is the natural one, not an augmented one. Axioms-clean."
       }
     },
     {
@@ -386,7 +338,7 @@
       "domain": "martingales",
       "description": "For an adapted integrable reward Z on a filtered probability space with horizon N, the stopping value is the least expected maximum E[max_{k<=N} (Z_k - M_k)] over martingales M of the filtration with M 0 = 0 (IsLeast): weak duality bounds it for every such M (eq. 19.4), and the bound is attained (Thm 19.5): the proof takes the Doob martingale of the Snell envelope snellEnvelope P 𝓕 Set.univ Z N recentred by its value at 0, where the expected maximum is E[U_0], the stopping value by stoppingValue_eq_integral_snellEnvelope; the entry states that a minimizing martingale exists, not which one. The Andersen-Broadie inner-simulation estimator of the same bound is not covered.",
       "code": {
-        "lean": "import MathFin.Probability.Discrete.SnellDuality\n\nopen MeasureTheory ProbabilityTheory Finset MathFin\n\n/-- Martingale duality for the stopping value of an adapted integrable reward `Z` with horizon\n`N`: the value is the least expected maximum of `Z_k - M_k` over `k <= N` among martingales `M`\nwith `M 0 = 0`; the infimum is attained at the recentred Doob martingale of the Snell envelope. -/\ntheorem snell_martingale_duality {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsLeast {x | ∃ M : ℕ → Ω → ℝ, Martingale M 𝓕 P ∧ M 0 = 0 ∧\n      x = ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))\n        (fun k ↦ Z k ω - M k ω) ∂P} (stoppingValue P 𝓕 Z N) :=\n  isLeast_integral_sup_sub ha hi N"
+        "lean": "import MathFinLib.Probability.Discrete.SnellDuality\n\nopen MeasureTheory ProbabilityTheory Finset MathFinLib\n\n/-- Martingale duality for the stopping value of an adapted integrable reward `Z` with horizon\n`N`: the value is the least expected maximum of `Z_k - M_k` over `k <= N` among martingales `M`\nwith `M 0 = 0`; the infimum is attained at the recentred Doob martingale of the Snell envelope. -/\ntheorem snell_martingale_duality {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsLeast {x | ∃ M : ℕ → Ω → ℝ, Martingale M 𝓕 P ∧ M 0 = 0 ∧\n      x = ∫ ω, (Finset.range (N + 1)).sup' (nonempty_range_add_one (n := N))\n        (fun k ↦ Z k ω - M k ω) ∂P} (stoppingValue P 𝓕 Z N) :=\n  isLeast_integral_sup_sub ha hi N"
       },
       "metadata": {
         "chapter": 19,
@@ -400,6 +352,384 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of both duality statements, as one IsLeast statement, in discrete time with a finite horizon N and exercise at every date. The lower bound holds for every martingale M adapted to the same filtration with M 0 = 0; the proof attains it at the martingale part of the Doob decomposition of the Snell envelope (snellEnvelope_doob_decomposition), recentred by its value at time 0. The reward Z is the already-discounted payoff: no separate discount factor appears. Not covered: the Andersen-Broadie inner-simulation estimator (Calculation 19.6 of the source) and continuous time."
+      }
+    },
+    {
+      "id": "mf-kellerer-raw-filtration",
+      "name": "Kellerer's Theorem on ℝᵈ for the Raw Filtration",
+      "description": "Let (μ_t), t in [0,1], be probability laws on ℝᵈ with a first moment, weakly continuous in t and increasing in convex order (a peacock). Then there is a probability measure on the path space, with coordinate process X, such that X_t has law μ_t for every t, X is a martingale for the filtration it generates, and X is Markov for that filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration is the raw one, neither completed nor made right-continuous. This settles the catalogued problem MF-OP-011, a question of Pammer, Robinson and Schachermayer answered by Liu in 2026, and checks the weakly continuous case on [0,1] of Liu's theorem, not its extension to every totally ordered time set nor its criterion for càdlàg paths. It is an existence statement: no generator, no path regularity and no uniqueness.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Kellerer.RawFiltration\nimport Mathlib.Analysis.Normed.Lp.MeasurableSpace\n\nopen MeasureTheory Set\nopen scoped unitInterval\nopen MathFinLib\n\ntheorem kellerer_raw_filtration {d : ℕ} {μ : I → ProbabilityMeasure (EuclideanSpace ℝ (Fin d))}\n    (hint : ∀ t, Integrable id (μ t : Measure (EuclideanSpace ℝ (Fin d))))\n    (hconv : ∀ s t, s ≤ t → ∀ φ : EuclideanSpace ℝ (Fin d) → ℝ, ConvexOn ℝ univ φ →\n      Integrable φ (μ s : Measure (EuclideanSpace ℝ (Fin d))) →\n      Integrable φ (μ t : Measure (EuclideanSpace ℝ (Fin d))) →\n      ∫ x, φ x ∂(μ s : Measure (EuclideanSpace ℝ (Fin d))) ≤\n        ∫ x, φ x ∂(μ t : Measure (EuclideanSpace ℝ (Fin d))))\n    (hcont : Continuous μ) :\n    ∃ P : Measure (I → EuclideanSpace ℝ (Fin d)), IsProbabilityMeasure P ∧\n      (∀ t, P.map (fun ω ↦ ω t) = μ t) ∧\n      Martingale (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n        (Filtration.natural (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n          fun t ↦ (measurable_pi_apply t).stronglyMeasurable) P ∧\n      ∀ s t, s ≤ t → ∀ f : EuclideanSpace ℝ (Fin d) → ℝ, Measurable f → (∃ C, ∀ x, |f x| ≤ C) →\n        P[fun ω ↦ f (ω t) |\n            Filtration.natural (fun t (ω : I → EuclideanSpace ℝ (Fin d)) ↦ ω t)\n              (fun t ↦ (measurable_pi_apply t).stronglyMeasurable) s] =ᵐ[P]\n          P[fun ω ↦ f (ω t) | MeasurableSpace.comap (fun ω ↦ ω s) inferInstance] := by\n  obtain ⟨P, hP, hlaw, hM⟩ :=\n    IsPeacock.exists_isMarkovMartingale\n      (IsPeacock.mk hint fun s t hst φ hφ ↦ hconv s t hst φ hφ) hcont\n  exact ⟨P, hP, hlaw, IsMarkovMartingale.martingale hM,\n    fun s t hst f hf hb ↦ IsMarkovMartingale.isMarkovProcess hM hst hf hb⟩\n"
+      },
+      "metadata": {
+        "reference": "Z. Liu, A multidimensional Kellerer theorem for the raw natural filtration (Zenodo preprint, 2026), Theorem 1.1; Pammer, Robinson and Schachermayer, A regularized Kellerer theorem in arbitrary dimension (2025), Section 4.1, for the question",
+        "citations": [
+          {
+            "key": "Liu2026Kellerer",
+            "locator": "Theorem 1.1"
+          },
+          {
+            "key": "PammerRobinsonSchachermayer2025",
+            "locator": "Section 4.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, which lake comparator also checks against a Mathlib-only challenge (comparator/MF-OP-011.json). The mathematics is Liu's. The space of process laws carries the topology of the finite-dimensional distributions; the martingale laws with the given marginals are compact (tightness from the marginals), nonempty (Strassen kernels along finite grids, then a limit), equicontinuous in probability (from weak continuity of the marginals) and stable under pasting at a date, where past and future are made conditionally independent given the present. A minimal compact stable subset contains a law whose forecasts of countably many payoffs given the present are as good as given the past, which is the Markov property. Liu's Theorem 1.1 covers every totally ordered time set and characterises the families with càdlàg paths: neither is proved. Lives in MathFinLib/Probability/Martingales/Kellerer/. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-strassen-martingale-kernel",
+      "name": "Strassen's Theorem: Convex Order Is a Martingale Kernel",
+      "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space. Then ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both if and only if there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ exactly when it is above μ in convex order.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Strassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\ntheorem strassen_martingale_kernel {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}\n    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] (hμ : Integrable id μ)\n    (hν : Integrable id ν) :\n    (∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) ↔\n    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=\n  convexOrder_iff_exists_martingaleKernel hμ hν\n"
+      },
+      "metadata": {
+        "reference": "V. Strassen, The existence of probability measures with given marginals, Ann. Math. Statist. 36 (1965), 423-439, Theorem 8",
+        "citations": [
+          {
+            "key": "Strassen1965",
+            "locator": "Theorem 8"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in every finite dimension. The functional f(x) + g(y) + h(x)(y - x) ↦ ∫ f dμ + ∫ g dν is positive by convex order, extends to a positive functional on the continuous functions of linear growth by M. Riesz's theorem, and is represented by a measure through Riesz-Markov-Kakutani; the kernel is its disintegration (ConvexOrder.exists_martingaleKernel). The converse is Jensen's inequality for each κ(x, ·), integrated over μ (ConvexOrder.of_martingaleKernel). Lives in MathFinLib/Probability/Laws/Strassen.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-brownian-markov-martingale",
+      "name": "Brownian Motion Is a Markov Martingale",
+      "description": "Let X be a pre-Brownian motion adapted to a filtration (F_t), t >= 0, on a probability space, with X_t - X_s independent of F_s for s <= t. Then X is a martingale for (F_t), and it is Markov for the same filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration need not be the natural one, nor satisfy the usual conditions.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.BrownianMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib\n\ntheorem brownian_isMarkovMartingale {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ}\n    (hX : IsFilteredPreBrownian X 𝓕 P) :\n    Martingale X 𝓕 P ∧ ∀ s t, s ≤ t → ∀ f : ℝ → ℝ, Measurable f → (∃ C, ∀ x, |f x| ≤ C) →\n      P[fun ω ↦ f (X t ω) | 𝓕 s] =ᵐ[P]\n        P[fun ω ↦ f (X t ω) | MeasurableSpace.comap (X s) inferInstance] :=\n  have hM : IsMarkovMartingale X 𝓕 P := IsFilteredPreBrownian.isMarkovMartingale hX\n  ⟨IsMarkovMartingale.martingale hM,\n    fun s t hst f hf hb ↦ IsMarkovMartingale.isMarkovProcess hM hst hf hb⟩\n"
+      },
+      "metadata": {
+        "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus, section 2.5 (the Markov property); Shreve, Stochastic Calculus for Finance II, Lemma 2.3.4 (independence lemma)",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "section 2.5"
+          },
+          {
+            "key": "ShreveSCFII",
+            "locator": "Lemma 2.3.4"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The martingale part is IsPreBrownianReal.isMartingale of the BrownianMotion package. The Markov part is isMarkovProcess_of_indep_sub (MathFinLib/Probability/Martingales/MarkovMartingale.lean): given F_s, or given X_s alone, the freezing lemma writes the conditional expectation as the integral of f(X_s + y) against the law of the increment. The simple Markov property at fixed times, not the strong one. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-universally-measurable-section",
+      "name": "Jankov–von Neumann: a Universally Measurable Section of a Borel Map",
+      "description": "Let Y : X → Z be a Borel map between standard Borel spaces, X nonempty. Then there is a map g : Z → X with Y(g(z)) = z for every z in the range of Y, such that the preimage under g of every Borel set is measurable up to a null set for every probability measure on Z.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.UniversallyMeasurable\n\nopen MeasureTheory Set\n\ntheorem universally_measurable_section {X Z : Type*} [MeasurableSpace X] [StandardBorelSpace X]\n    [MeasurableSpace Z] [StandardBorelSpace Z] [Nonempty X] {Y : X → Z} (hY : Measurable Y) :\n    ∃ g : Z → X, (∀ S, MeasurableSet S → ∀ P : Measure Z, IsProbabilityMeasure P →\n        NullMeasurableSet (g ⁻¹' S) P) ∧ ∀ z ∈ range Y, Y (g z) = z :=\n  have ⟨g, hg, h⟩ := MathFinLib.exists_universallyMeasurable_section hY\n  ⟨g, fun _ hS ↦ MathFinLib.measurableSet_familyCompletion.1 (hg hS), h⟩\n"
+      },
+      "metadata": {
+        "reference": "A. S. Kechris, Classical Descriptive Set Theory (Springer, 1995), Theorem 18.1 (uniformization) and Theorem 21.10 (analytic sets are universally measurable)",
+        "citations": [
+          {
+            "key": "kechris1995",
+            "locator": "Theorems 18.1 and 21.10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The Baire space is mapped onto X so that the composition with Y is continuous, and g chooses a point of the Baire space over z digit by digit, each time the smallest digit that keeps z in the image; these choices are described by countably many analytic sets. Universal measurability of analytic sets comes from the capacity theorem of the BrownianMotion package. Lives in MathFinLib/Probability/Analysis/UniversallyMeasurable.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-analytic-selection",
+      "name": "Jankov–von Neumann: Selection from an Analytic Set",
+      "description": "Let X be a measurable space, Y a nonempty standard Borel space and B a measurable subset of X × Y × ℝ. Then there is one map g : X → Y such that the preimage under g of every Borel set is measurable up to a null set for every probability measure on X, and such that for every x for which some (x, y, k) lies in B, some (x, g(x), k) lies in B. So the projection of B to X × Y, an analytic set, contains the graph of g over its projection to X.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.AnalyticSelection\n\nopen MeasureTheory Set MathFinLib\n\ntheorem analytic_selection {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]\n    [StandardBorelSpace Y] [Nonempty Y] {B : Set (X × Y × ℝ)} (hB : MeasurableSet B) :\n    ∃ g : X → Y, (∀ S, MeasurableSet S → ∀ P : Measure X, IsProbabilityMeasure P →\n        NullMeasurableSet (g ⁻¹' S) P) ∧\n      ∀ x, (∃ y k, (x, y, k) ∈ B) → ∃ k, (x, g x, k) ∈ B := by\n  have hA : IsMeasurableAnalytic {p : X × Y | ∃ k : ℝ, (p.1, p.2, k) ∈ B} :=\n    IsMeasurableAnalytic.of_exists (B := {q : (X × Y) × ℝ | (q.1.1, q.1.2, q.2) ∈ B})\n      (measurableSet_preimage (by fun_prop) hB)\n  obtain ⟨g, hg, h⟩ := IsMeasurableAnalytic.exists_selection hA\n  exact ⟨g, fun S hS ↦ measurableSet_familyCompletion.1 (hg hS),\n    fun x ⟨y, k, hk⟩ ↦ h x ⟨(x, y), ⟨k, hk⟩, rfl⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "D. P. Bertsekas and S. E. Shreve, Stochastic Optimal Control: The Discrete-Time Case (Academic Press, 1978), Proposition 7.49",
+        "citations": [
+          {
+            "key": "BertsekasShreve1978",
+            "locator": "Proposition 7.49"
+          },
+          {
+            "key": "kechris1995",
+            "locator": "Theorem 18.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. X is any measurable space; the book takes X standard Borel. The map is universally measurable; the book gives a map that is measurable for the σ-algebra generated by the analytic sets, which is more. The proof reduces X to the real line and applies the library's section theorem for Borel maps. Lives in MathFinLib/Probability/Analysis/AnalyticSelection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-robust-dynamic-programming-step",
+      "name": "One Step of a Dynamic Programme over an Analytic Set of Laws",
+      "description": "Let X be a measurable space, Y a nonempty standard Borel space, 𝒟 an analytic set of pairs (x, ν) of a point of X and a probability law on Y, and f an upper semianalytic function on X × Y with values in [-∞, ∞]. Let J(x) be the supremum of ∫ f(x, y) ν(dy) over the laws ν with (x, ν) in 𝒟, where ∞ - ∞ = -∞. Then J is upper semianalytic. For every ε > 0 there is one universally measurable map x ↦ ν_x with (x, ν_x) in 𝒟 for every x at which 𝒟 allows a law, whose expectation is at least J(x) - ε if J(x) < ∞ and above 1/ε if J(x) = ∞.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.SemianalyticIntegral\n\nopen MeasureTheory Set MathFinLib\n\ntheorem robust_dynamic_programming_step {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]\n    [StandardBorelSpace Y] [Nonempty Y] {𝒟 : Set (X × ProbabilityMeasure Y)}\n    (h𝒟 : IsMeasurableAnalytic 𝒟) {f : X × Y → EReal} (hf : IsUpperSemianalytic f) :\n    IsUpperSemianalytic (upperExpectation 𝒟 f) ∧ ∀ ε : ℝ, 0 < ε →\n      ∃ ν : X → ProbabilityMeasure Y, Measurable[universalCompletion X] ν ∧\n        ∀ x ∈ Prod.fst '' 𝒟, (x, ν x) ∈ 𝒟 ∧\n          (upperExpectation 𝒟 f x ≠ ⊤ →\n            upperExpectation 𝒟 f x ≤ erealIntegral (ν x) (fun y ↦ f (x, y)) + ε) ∧\n          (upperExpectation 𝒟 f x = ⊤ →\n            ((ε⁻¹ : ℝ) : EReal) < erealIntegral (ν x) fun y ↦ f (x, y)) := by\n  refine ⟨hf.upperExpectation h𝒟, fun ε hε ↦ ?_⟩\n  obtain ⟨ν, hν, h⟩ := exists_selection_upperExpectation h𝒟 hf hε\n  exact ⟨ν, hν, fun x hx ↦ ⟨(h x hx).1, (h x hx).2.2⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "D. P. Bertsekas and S. E. Shreve, Stochastic Optimal Control: The Discrete-Time Case (Academic Press, 1978), Propositions 7.47, 7.48 and 7.50",
+        "citations": [
+          {
+            "key": "BertsekasShreve1978",
+            "locator": "Propositions 7.47, 7.48 and 7.50; stated there for lower semianalytic functions and infima"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. One step only: the laws chosen at several dates are not composed into one law, and the integral of a function that is only universally measurable is not treated. The integral of an upper semianalytic function is shown to be upper semianalytic in the point and the law together by lifting laws to the hypograph. Lives in MathFinLib/Probability/Analysis/SemianalyticIntegral.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropy-projection",
+      "name": "The Law of Least Relative Entropy in a Convex Set, with Csiszár's Inequality",
+      "description": "Let R be a finite measure and let 𝒬 be a convex set of probability measures, one of which has finite relative entropy with respect to R. Let 𝒬 contain every probability measure absolutely continuous with respect to R that is a limit of elements of 𝒬 in this sense: the densities converge in L¹(R) and the entropies are bounded. Then exactly one Q₀ in 𝒬 has the least entropy relative to R, and H(Q | Q₀) + H(Q₀ | R) ≤ H(Q | R) for every Q in 𝒬.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.Projection\n\nopen MeasureTheory InformationTheory\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem entropy_projection {Ω : Type*} {mΩ : MeasurableSpace Ω} {R : Measure Ω}\n    [IsFiniteMeasure R] {𝒬 : Set (Measure Ω)} (hprob : ∀ Q ∈ 𝒬, IsProbabilityMeasure Q)\n    (hconv : Convex ℝ≥0∞ 𝒬) (hclosed : IsEntropyClosed R 𝒬) (hfin : ∃ Q ∈ 𝒬, klDiv Q R ≠ ∞) :\n    (∃! Q₀, IsMinEntropy 𝒬 R Q₀) ∧ ∀ Q₀, IsMinEntropy 𝒬 R Q₀ → ∀ Q ∈ 𝒬,\n      klDiv Q Q₀ + klDiv Q₀ R ≤ klDiv Q R := by\n  refine ⟨existsUnique_isMinEntropy_of_isEntropyClosed hprob hconv hclosed hfin,\n    fun Q₀ h₀ Q hQ ↦ ?_⟩\n  have := hprob Q hQ\n  have := hprob Q₀ h₀.mem\n  exact MathFinLib.IsMinEntropy.klDiv_add_klDiv_le h₀ hconv hQ\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975)",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "Sections 1-2: I-projection and the inequality; cited from secondary sources, the article was not read"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The result is Csiszár's, for sets that are closed in variation. The condition here asks for limits of bounded entropy only, which keeps constraints on unbounded functions with exponential moments. The proof uses the compensation identity and the joint lower semicontinuity of the entropy and no weak compactness. Lives in MathFinLib/Probability/Laws/Entropy/Projection.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropy-moment-constraints",
+      "name": "The Law of Least Entropy under Moment Constraints as a Limit of Exponential Laws",
+      "description": "Let R be a probability measure, let the functions u i have all exponential moments under R, and let the finite index sets s n increase to the set of all indices. Suppose some law that integrates every u i to zero has finite entropy relative to R and the null sets of R. Then for each n there is a law with density exp (φ n), where φ n is a constant d n plus a linear combination of the u i with i in s n, that integrates these u i to zero. There is a law Q of least entropy under all constraints, it has the null sets of R, the numbers d n converge to its entropy, exp (φ n) converges to dQ/dR in L¹(R), and along a subsequence φ n converges to log (dQ/dR) almost surely.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.MomentConstraints\n\nopen MeasureTheory InformationTheory Filter Topology Set\nopen scoped ENNReal\nopen MathFinLib\n\ntheorem least_entropy_moment_constraints {Ω ι : Type*} [MeasurableSpace Ω] {R : Measure Ω}\n    [IsProbabilityMeasure R] {u : ι → Ω → ℝ} {s : ℕ → Finset ι} {Q₀ : Measure Ω}\n    (hs : Monotone s) (hcov : ∀ i, ∃ n, i ∈ s n)\n    (hexp : ∀ i, ∀ t : ℝ, Integrable (fun ω ↦ Real.exp (t * u i ω)) R)\n    (hQ₀ : Q₀ ∈ momentLaws u univ) (hfin : klDiv Q₀ R ≠ ∞) (hRQ₀ : R ≪ Q₀) :\n    ∃ (φ : ℕ → Ω → ℝ) (d : ℕ → ℝ) (Q : Measure Ω),\n      (∀ n, IsEntropyFit R u (s n) (φ n) (d n)) ∧\n      IsMinEntropy (momentLaws u univ) R Q ∧ R ≪ Q ∧\n      Tendsto d atTop (𝓝 (klDiv Q R).toReal) ∧\n      Tendsto (fun n ↦ ∫ ω, |Real.exp (φ n ω) - (Q.rnDeriv R ω).toReal| ∂R) atTop (𝓝 0) ∧\n      ∃ σ : ℕ → ℕ, StrictMono σ ∧\n        ∀ᵐ ω ∂R, Tendsto (fun k ↦ φ (σ k) ω) atTop (𝓝 (llr Q R ω)) :=\n  exists_isEntropyFit_tendsto hs hcov hexp hQ₀ hfin hRQ₀\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975), for the exponential form of the minimiser",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "Section 3: linear constraints; cited from secondary sources, the article was not read"
+          }
+        ],
+        "difficulty": "graduate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The convergence is that of the fitted laws and of the sums φ n. Nothing is said about the coefficients of the linear combinations. That R itself is charged by some law satisfying the constraints is a hypothesis. Lives in MathFinLib/Probability/Laws/Entropy/MomentConstraints.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-robust-snell-aggregation",
+      "name": "Aggregation of Snell Envelopes over a Nondominated Family of Laws",
+      "description": "M is a nonempty family of probability laws on a standard Borel space with the three properties of measurable dynamic programming: for each time t and state ω a set of laws that are still possible, each carried by the events of time t that contain ω, with an analytic graph, stable under conditioning and under pasting. No law need dominate the others. Let 𝓕 be a filtration of countably generated σ-algebras and 𝓕₊ its right-continuous version. Let the payoff ξ be optional for 𝓕₊, with ξ_τ integrable for every law and every stopping time τ ≤ T, and with expectations bounded above. No continuity of the paths of ξ is assumed. Then there is one process V = max(ξ, W), with W càdlàg, such that for every law P and every stopping time τ ≤ T of 𝓕₊, V_τ is the essential supremum under P of the conditional expectations E'[ξ_ρ | 𝓕₊_τ], over the stopping times ρ from τ to T and the laws P' of the family that agree with P on 𝓕₊_τ. V is a strong supermartingale under every law, and every optional strong supermartingale above ξ lies above V up to T almost surely under every law. V is optional for the right-continuous version of the completed filtration, not for 𝓕₊.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem robust_snell_aggregation {Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]\n    {𝓕 : Filtration ℝ≥0 mΩ} (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t))\n    (M : ConditionalLaws 𝓕) (hne : M.laws.Nonempty) {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ P ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ P ∈ M.laws, ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V W : ℝ≥0 → Ω → ℝ, (V = fun t ω ↦ max (ξ t ω) (W t ω)) ∧ (∀ ω, IsCadlag (W · ω)) ∧\n      (Measurable[optionalSigmaAlgebra M.completedFiltration₊] fun p : ℝ≥0 × Ω ↦ V p.1 p.2) ∧\n      (∀ P ∈ M.laws, ∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n        IsEssSup P {X | ∃ P' ∈ M.laws, (∀ A, MeasurableSet[hτ.1.measurableSpace] A → P' A = P A) ∧\n          ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧ X = P'[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]}\n          fun ω ↦ V (τ ω) ω) ∧\n      (∀ P ∈ M.laws, IsStrongSupermartingale 𝓕₊ T V P) ∧\n      (∀ U : ℝ≥0 → Ω → ℝ,\n        (Measurable[optionalSigmaAlgebra M.completedFiltration₊] fun p : ℝ≥0 × Ω ↦ U p.1 p.2) →\n        (∀ P ∈ M.laws, IsStrongSupermartingale 𝓕₊ T U P ∧ ∀ᵐ ω ∂P, ∀ t ≤ T, ξ t ω ≤ U t ω) →\n        ∀ P ∈ M.laws, ∀ᵐ ω ∂P, ∀ t ≤ T, V t ω ≤ U t ω) := by\n  obtain ⟨V, W, h1, h2, -, -, h3, h4, -, h5, -, h6, -⟩ := exists_isSnellEnvelope M h𝓕 hne\n    (T := T) ⟨hξ, fun P hP τ hτ ↦ hi P hP τ hτ, C, by\n      rintro _ ⟨P, hP, τ, hτ, rfl⟩\n      exact hC P hP τ hτ⟩\n  exact ⟨V, W, h1, h2, h3, h4, fun P hP ↦ (h5 P hP).1, h6⟩\n"
+      },
+      "metadata": {
+        "reference": "Z. Liu, Robust Hedging of American Options with Irregular Payoffs, preprint, GitHub, December 2026, Theorem 1.1, on the space of càdlàg paths; for càdlàg payoffs M. Rodrigues, Robust Hedging of American Options via Aggregated Snell Envelopes, arXiv:2506.14553 (2025), Theorem 2.3",
+        "citations": [
+          {
+            "key": "Liu2026IrregularAmerican",
+            "locator": "Theorem 1.1, on the space of càdlàg paths; first public written account (preprint, proof not checked here)"
+          },
+          {
+            "key": "Rodrigues2025",
+            "locator": "Assumption 2.2 and Theorem 2.3; stated there for càdlàg payoffs on the space of càdlàg paths"
+          },
+          {
+            "key": "NeufeldNutz2013",
+            "locator": "Condition (A)"
+          },
+          {
+            "key": "ElKarouiTan2013",
+            "locator": "Theorem 2.2, for the measurability of the value function"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, on a finite horizon and for payoffs that are optional for the raw right-continuous filtration. For rewards optional for the raw right-continuous filtration the first public written account is Zhouding Liu's preprint (December 2026, Theorem 1.1), on the space of càdlàg paths; its proof was not checked here. The Lean proof is by axknxla, later and independent, and follows the same route. The entry is stated for any standard Borel space. That it contains Liu's theorem is not proved, because the space of càdlàg paths is not shown to satisfy the rules for concatenation. Payoffs that are optional only for the completed filtration are not covered; for them a second preprint of Liu states a counterexample (Z. Liu, Universal Completion and the Cost of Superhedging, preprint, 22 December 2026, Theorem 1.1). The conditions on the family are hypotheses; they are proved here for one law, for the set of all martingale laws of countably many nonnegative right-continuous prices (entry mf-snell-envelope-all-martingale-laws), and for families of shifted laws on a space with a concatenation and a shift that satisfy five rules. Continuous paths that start at zero satisfy them (Concatenation.startedPath); they are not checked for the Skorokhod space. For semimartingale laws with prescribed characteristics they are not proved. No superhedging statement is part of the entry: it covers the aggregation half of MF-OP-010. Lives in MathFinLib/Probability/Martingales/RobustSnell/. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-irregular-reward",
+      "name": "Snell Envelope of an Optional Reward without Path Regularity",
+      "description": "Let P be a probability measure on a standard Borel space, 𝓕 a filtration of countably generated σ-algebras and 𝓕₊ its right-continuous version; P-null sets are not added. Let the reward ξ be optional for 𝓕₊, with ξ_τ integrable for every stopping time τ ≤ T and expectations bounded above. Then there is a process V ≥ ξ such that for every stopping time τ ≤ T, V_τ is the essential supremum of the conditional expectations E[ξ_ρ | 𝓕₊_τ] over the stopping times ρ from τ to T. V is optional for the right-continuous version of the universally completed filtration with the P-null sets added. V is a strong supermartingale, and E[V_0] is the value of the stopping problem.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_irregular_reward {Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]\n    {𝓕 : Filtration ℝ≥0 mΩ} (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t))\n    (P : Measure Ω) [IsProbabilityMeasure P] {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V : ℝ≥0 → Ω → ℝ, (∀ t ω, ξ t ω ≤ V t ω) ∧\n      (Measurable[optionalSigmaAlgebra (ConditionalLaws.ofMeasure P h𝓕).completedFiltration₊]\n        fun p : ℝ≥0 × Ω ↦ V p.1 p.2) ∧\n      (∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n        IsEssSup P {X | ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧\n          X = P[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]} fun ω ↦ V (τ ω) ω) ∧\n      IsStrongSupermartingale 𝓕₊ T V P ∧ ∫ ω, V 0 ω ∂P = stoppingValue P 𝓕₊ ξ T := by\n  obtain ⟨V, h1, h1', h2, h3, h4⟩ := exists_isSnellEnvelope_of_measure h𝓕 P hξ hi hC\n  exact ⟨V, h1, h1', fun τ hτ ↦ conditionalRewards_singleton 𝓕₊ T ξ P hτ ▸ h2 P rfl τ hτ, h3, h4⟩\n"
+      },
+      "metadata": {
+        "reference": "The classical theorem for one law, there under the usual conditions and for square-integrable rewards: M. Grigorova, P. Imkeller, Y. Ouknine and M.-C. Quenez, Optimal stopping with f-expectations: the irregular case, arXiv:1611.09179 (2016), Lemma 3.1, with earlier sources. Here it is the case of one law of the aggregation theorem",
+        "citations": [
+          {
+            "key": "GrigorovaImkellerOuknineQuenez2016",
+            "locator": "Lemma 3.1, under the usual conditions and for square-integrable rewards"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The reward has a finite horizon and is optional for the raw right-continuous filtration. An optimal stopping time is not constructed; without path regularity there need not be one. Lives in MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-one-law-discrete",
+      "name": "The Discrete Snell Envelope as a Case of the Robust One",
+      "description": "Let Z be an adapted integrable reward in discrete time under one probability measure P. Read the reward, the filtration and the library's Snell envelope of Z in continuous time, constant on each interval [n, n + 1). Then this envelope is a Snell envelope of the reward for the family with the single law P, in the sense of the aggregation theorem: at every stopping time up to T it is the essential supremum of the rewards that can still be expected.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.Aggregation\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_one_law_discrete {Ω : Type*} [mΩ : MeasurableSpace Ω] {𝓖 : Filtration ℕ mΩ}\n    {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℕ → Ω → ℝ} (ha : Adapted 𝓖 Z)\n    (hi : ∀ i, Integrable (Z i) P) (T : ℝ≥0) :\n    IsSnellEnvelope (𝓖.indexComap (monotone_floor_div zero_le_one)) {P} T\n      (fun t ω ↦ Z ⌊(t : ℝ) / 1⌋₊ ω)\n      fun t ω ↦ snellEnvelope P 𝓖 univ Z ⌊(T : ℝ) / 1⌋₊ ⌊(t : ℝ) / 1⌋₊ ω :=\n  isSnellEnvelope_snellEnvelope ha hi one_pos T\n"
+      },
+      "metadata": {
+        "reference": "Library consistency theorem; the discrete envelope is the backward recursion of Peskir and Shiryaev (2006), Chapter I, Section 1",
+        "citations": [
+          {
+            "key": "PeskirShiryaev2006",
+            "locator": "Chapter I, Section 1, discrete time"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for steps of length one; the library theorem allows any step length. It says that the definition for families of laws agrees with the library's recursive definition; the existence of the discrete envelope is not new. Lives in MathFinLib/Probability/Martingales/RobustSnell/Aggregation.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-snell-envelope-all-martingale-laws",
+      "name": "One Snell Envelope for All Martingale Laws",
+      "description": "Let S_i, for countably many i, be adapted processes on a standard Borel space with a filtration 𝓕 of countably generated σ-algebras. For every state ω the values S_i(t, ω) are nonnegative and the path is right-continuous. Let the payoff ξ be optional for 𝓕₊, with ξ_τ integrable at every stopping time τ ≤ T and expectations bounded above, under every probability law for which all S_i are martingales. Then one process V = max(ξ, W), with W càdlàg, is the Snell envelope under all these laws: for each such law P and each stopping time τ ≤ T of 𝓕₊, V_τ is the essential supremum under P of E'[ξ_ρ | 𝓕₊_τ] over the stopping times ρ from τ to T and the martingale laws P' that agree with P on 𝓕₊_τ. V is a strong supermartingale under each of them. The initial values S_i(0) are not fixed, and no law need dominate the others.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws\n\nopen MeasureTheory Filter Topology Set MathFinLib\nopen scoped NNReal MeasureTheory.Filtration\n\ntheorem snell_envelope_all_martingale_laws {ι Ω : Type*} [Countable ι] [mΩ : MeasurableSpace Ω]\n    [StandardBorelSpace Ω] {𝓕 : Filtration ℝ≥0 mΩ}\n    (h𝓕 : ∀ t, @MeasurableSpace.CountablyGenerated Ω (𝓕 t)) {S : ι → ℝ≥0 → Ω → ℝ}\n    (hS : ∀ i, StronglyAdapted 𝓕 (S i)) (h0 : ∀ i t ω, 0 ≤ S i t ω)\n    (hc : ∀ i ω t, ContinuousWithinAt (S i · ω) (Ioi t) t) {T : ℝ≥0} {ξ : ℝ≥0 → Ω → ℝ}\n    (hξ : Measurable[optionalSigmaAlgebra 𝓕₊] fun p : ℝ≥0 × Ω ↦ ξ p.1 p.2)\n    (hi : ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n      ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, Integrable (fun ω ↦ ξ (τ ω) ω) P) {C : ℝ}\n    (hC : ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n      ∀ τ ∈ stoppingTimes 𝓕₊ 0 T, ∫ ω, ξ (τ ω) ω ∂P ≤ C) :\n    ∃ V W : ℝ≥0 → Ω → ℝ, (V = fun t ω ↦ max (ξ t ω) (W t ω)) ∧ (∀ ω, IsCadlag (W · ω)) ∧\n      ∀ P : Measure Ω, IsProbabilityMeasure P → (∀ i, Martingale (S i) 𝓕 P) →\n        (∀ τ, ∀ hτ : τ ∈ stoppingTimes 𝓕₊ 0 T,\n          IsEssSup P {X | ∃ P' : Measure Ω, (IsProbabilityMeasure P' ∧ ∀ i, Martingale (S i) 𝓕 P') ∧\n            (∀ A, MeasurableSet[hτ.1.measurableSpace] A → P' A = P A) ∧\n            ∃ ρ ∈ stoppingTimes 𝓕₊ 0 T, τ ≤ ρ ∧ X = P'[fun ω ↦ ξ (ρ ω) ω | hτ.1.measurableSpace]}\n            fun ω ↦ V (τ ω) ω) ∧ IsStrongSupermartingale 𝓕₊ T V P := by\n  let M : ConditionalLaws 𝓕 := .ofMartingale hS hc h0 h𝓕\n  have hM : M.IsReward T ξ := ⟨hξ, fun P hP τ hτ ↦ hi P hP.1 hP.2 τ hτ, C, by\n    rintro _ ⟨P, hP, τ, hτ, rfl⟩\n    exact hC P hP.1 hP.2 τ hτ⟩\n  exact ⟨M.envelope T ξ, M.rightValue T ξ, rfl, M.isCadlag_rightValue, fun P h1 h2 ↦\n    ⟨M.isSnellEnvelope_envelope h𝓕 hM P ⟨h1, h2⟩,\n      M.isStrongSupermartingale_envelope h𝓕 hM ⟨h1, h2⟩⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "An application of the entry mf-robust-snell-aggregation to the set of all martingale laws. First public written account of the aggregation theorem: Z. Liu, Robust Hedging of American Options with Irregular Payoffs, preprint, GitHub, December 2026, Theorem 1.1, on the space of càdlàg paths; this instance is not stated there",
+        "citations": [
+          {
+            "key": "Liu2026IrregularAmerican",
+            "locator": "Theorem 1.1, on the space of càdlàg paths; first public written account (preprint, proof not checked here)"
+          },
+          {
+            "key": "Rodrigues2025",
+            "locator": "Assumption 2.2 and Theorem 2.3; stated there for càdlàg payoffs on the space of càdlàg paths"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, by axknxla, later than Liu's preprint and independent of it. The laws are true martingale laws for 𝓕, not local martingale laws, and they carry no constraint on the volatility. That they are stable under conditioning and pasting, with an analytic graph, is proved (ConditionalLaws.ofMartingale). Lives in MathFinLib/Probability/Martingales/RobustSnell/MartingaleLaws.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-bipolar-l0",
+      "name": "The Bipolar Theorem for Nonnegative Random Variables",
+      "description": "For a set A of nonnegative random variables on a probability space let the polar of A be the set of nonnegative h with E[gh] ≤ 1 for all g in A. The bipolar of a nonempty set C of nonnegative random variables is the smallest set of nonnegative random variables that contains C and is convex, solid (0 ≤ f ≤ g and g in the set give f in the set) and closed in probability.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.BipolarL0\n\nopen MathFinLib MeasureTheory Filter\nopen scoped ENNReal Topology\n\ntheorem bipolar_l0 {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]\n    {C : Set (Ω → ℝ)} (hC : ∀ g ∈ C, AEMeasurable g P ∧ 0 ≤ᵐ[P] g) (hne : C.Nonempty) :\n    let L : Set (Ω → ℝ) := {f | AEMeasurable f P ∧ 0 ≤ᵐ[P] f}\n    let polar : Set (Ω → ℝ) → Set (Ω → ℝ) := fun A ↦\n      {h | h ∈ L ∧ ∀ g ∈ A, ∫⁻ ω, ENNReal.ofReal (g ω * h ω) ∂P ≤ 1}\n    IsLeast {D | C ⊆ D ∧ D ⊆ L ∧ Convex ℝ D ∧ (∀ g ∈ D, ∀ f ∈ L, f ≤ᵐ[P] g → f ∈ D) ∧\n      ∀ (g : ℕ → Ω → ℝ) (f : Ω → ℝ), (∀ n, g n ∈ D) → TendstoInMeasure P g atTop f → f ∈ D}\n      (polar (polar C)) :=\n  isLeast_polarL0_polarL0_tendstoInMeasure hC hne\n"
+      },
+      "metadata": {
+        "reference": "Brannath and Schachermayer, A bipolar theorem for L⁰₊(Ω, F, P) (Séminaire de Probabilités XXXIII, 1999)",
+        "citations": [
+          {
+            "key": "BrannathSchachermayer1999",
+            "locator": "theorem 1.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Random variables are almost everywhere measurable real functions, and the expectation in the polar is taken in [0, ∞]. The module also has the theorem for σ-finite measures, with closedness under almost everywhere limits, and the decomposition of the space into a bounded and a hereditarily unbounded part. The proof separates in L² and does not follow the paper. Lives in MathFinLib/Probability/Analysis/BipolarL0.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-entropy-projection-log-density",
+      "name": "The Log-Density of an Entropy Projection",
+      "description": "Let Q have the least entropy relative to a probability R among the laws of finite entropy under which each function of an arbitrary family is integrable with mean zero. Then log(dQ/dR) is the least entropy plus a limit in L¹(Q) of linear combinations of these functions.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.Entropy.LogDensityClosure\n\nopen MathFinLib MeasureTheory ProbabilityTheory InformationTheory Filter\nopen scoped Topology\n\ntheorem entropy_projection_log_density {Ω ι : Type*} {m : MeasurableSpace Ω} {R Q : Measure Ω}\n    [IsProbabilityMeasure R] {u : ι → Ω → ℝ} {s : Set ι}\n    (h : IsMinEntropy (momentLaws u s) R Q) :\n    ∃ g : ℕ → Ω → ℝ, (∀ n, g n ∈ Submodule.span ℝ (u '' s)) ∧\n      Tendsto (fun n ↦ ∫ ω, |llr Q R ω - (klDiv Q R).toReal - g n ω| ∂Q) atTop (𝓝 0) :=\n  h.exists_tendsto_integral_abs_llr_sub\n"
+      },
+      "metadata": {
+        "reference": "Csiszár, I-divergence geometry of probability distributions and minimization problems (Annals of Probability 3, 1975)",
+        "citations": [
+          {
+            "key": "Csiszar1975",
+            "locator": "section 3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. That Q exists is a hypothesis. The family may be uncountable, and its functions need no exponential moments. The limit need not be a linear combination. Lives in MathFinLib/Probability/Laws/Entropy/LogDensityClosure.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

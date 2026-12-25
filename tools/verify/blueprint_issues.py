@@ -1,27 +1,28 @@
 """The blueprint and the issue tracker stay connected, in both directions.
 
 The blueprint is the map of the whole program (docs/specs/2026-11-05-library-practices-design.md
-§7). Its nodes come from two places: the ``@[blueprint]`` tags in ``MathFin/Blueprint.lean``
+§7). Its nodes come from two places: the ``@[blueprint]`` tags in ``MathFinLib/Blueprint.lean``
 (exported to ``docs/blueprint_nodes.json`` — results with a Lean proof) and
 ``docs/blueprint_frontier.toml`` (frontier results: stated, not yet formalized). The link
 between a node and its issues is stored once, in the issue: a body line
 
     Blueprint: thm:dalang-morton-willinger, thm:continuous-ftap
 
-names the node(s) the issue (or pull request) advances. Every other view — the node's
-issue list in ``docs/blueprint.md``, the bot comment — is derived from that line, so there
-is no second copy to drift.
+names the node(s) the issue (or pull request) advances; words around the labels are explanation.
+Every other view — the node's issue list in ``docs/blueprint.md``, the bot comment — is derived
+from that line, so there is no second copy to drift.
 
 The invariants, checked by ``check``:
 
 1. every open issue labelled ``type:proof``, ``type:research``, ``open-problem`` or
    ``frontier`` names at least one node (``tracking`` umbrellas are exempt);
 2. every name in a ``Blueprint:`` line is a node. An open pull request may name a node it
-   adds: that node exists only on its branch, so the pull request's own build checks the name;
+   adds: that node exists only on its branch, so the pull request's own build checks the name
+   (``--pr``);
 3. every frontier node is named by at least one open issue — a frontier result nobody is
    working towards is not on the program, and one whose issues all closed has either been
-   delivered (tag it in ``MathFin/Blueprint.lean`` and delete the frontier entry) or dropped;
-4. every proved MathFin node is named by at least one issue or pull request, open or closed:
+   delivered (tag it in ``MathFinLib/Blueprint.lean`` and delete the frontier entry) or dropped;
+4. every proved MathFinLib node is named by at least one issue or pull request, open or closed:
    its delivery record;
 5. a retired label (``docs/blueprint_retired.toml``: a waypoint folded into a landmark) is named
    by no open issue or pull request, only by closed ones as history; it is never also a
@@ -47,6 +48,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import tomllib
@@ -55,7 +57,7 @@ from pathlib import Path
 
 from . import taxonomy
 
-REPO = "formal-applied-math/formal-mathfin"
+REPO = "formal-applied-math/mathfinlib"
 NODES_JSON = Path("docs/blueprint_nodes.json")
 FRONTIER_TOML = Path("docs/blueprint_frontier.toml")
 RETIRED_TOML = Path("docs/blueprint_retired.toml")
@@ -67,6 +69,8 @@ EXEMPT_LABELS = frozenset({"tracking"})
 _CLOSES = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 _LINE = re.compile(r"^[\s>*-]*\**blueprint\**\s*:\**\s*(.+?)\s*$", re.I | re.M)
 _NODE_LABEL = re.compile(r"^(?:thm|def|lem|cor|prop):[a-z0-9][a-z0-9-]*$")
+# what a line names: any `kind:name`, well-formed or not, so that a misspelt label is reported
+_NAMED = re.compile(r"(?<![\w:])(?:thm|def|lem|cor|prop):[^\s,;`*()\[\]]+")
 
 MARKER = "<!-- blueprint-sync -->"
 
@@ -82,7 +86,7 @@ class Node:
     family: str = ""  # a family key of the same file, or ""
     ground: str = ""  # frontier only: the upstream material a Mathlib-only result builds on
     core: tuple[str, ...] = ()  # frontier only: corpus entries already proving part of it
-    lean: str = ""  # frontier only: the connector's statement in MathFinFrontier/, if stated
+    lean: str = ""  # frontier only: the connector's statement in MathFinLibFrontier/, if stated
 
 
 @dataclass(frozen=True)
@@ -114,11 +118,11 @@ class Issue:
 def named_nodes(body: str | None) -> list[str]:
     out: list[str] = []
     for m in _LINE.finditer(body or ""):
-        for part in re.split(r"[,\s]+", m.group(1).strip("`")):
-            part = part.strip("`*[]()")
+        for name in _NAMED.findall(m.group(1)):
+            name = name.rstrip(".:")
             # the templates' unfilled placeholder (`thm:<node-label>`) names nothing
-            if part and "<" not in part and part not in out:
-                out.append(part)
+            if "<" not in name and name not in out:
+                out.append(name)
     return out
 
 
@@ -128,7 +132,7 @@ def _lean_status(n: dict) -> str:
     # same classes as tools/blueprint_render.py
     if not n.get("leanOk", True):
         return "partial"
-    if not n.get("module", "").startswith("MathFin"):
+    if not n.get("module", "").startswith("MathFinLib"):
         return "upstream"
     return "proved"
 
@@ -187,13 +191,13 @@ def grows_from_wood(label: str, nodes: dict[str, Node]) -> bool:
     return False
 
 
-CONNECTORS_DIR = Path("MathFinFrontier")
+CONNECTORS_DIR = Path("MathFinLibFrontier")
 _CONNECTOR = re.compile(r"^theorem\s+([^\s:({\[]+)", re.M)
 
 
 def connector_names(root: Path = CONNECTORS_DIR) -> set[str]:
     """The theorems stated in the connector library, by full name (each file's `namespace`
-    lines are not used: connectors are written with their full name, `MathFinFrontier.x`)."""
+    lines are not used: connectors are written with their full name, `MathFinLibFrontier.x`)."""
     return {m.group(1) for p in sorted(root.rglob("*.lean"))
             for m in _CONNECTOR.finditer(p.read_text(encoding="utf-8"))}
 
@@ -209,7 +213,7 @@ def connector_problems(nodes: dict[str, Node], stated: set[str] | None = None) -
             named.setdefault(n.lean, []).append(n.label)
             if n.lean not in stated:
                 out.append(f"frontier node `{n.label}`: `lean` names `{n.lean}`, which is not a "
-                           "theorem of MathFinFrontier/")
+                           "theorem of MathFinLibFrontier/")
     for name in sorted(stated):
         labels = named.get(name, [])
         if len(labels) != 1:
@@ -355,9 +359,10 @@ class Problem:
 def check(issues: list[Issue], nodes: dict[str, Node],
           corpus_status: dict[str, str] | None = None,
           retired: dict[str, Retired] | None = None,
-          connectors: set[str] | None = None) -> list[Problem]:
+          connectors: set[str] | None = None, own_pr: int | None = None) -> list[Problem]:
     """``connectors``: the theorems of the connector library (``connector_names()``); none when
-    omitted, like ``retired``, so a fixture is not read against the repository's files."""
+    omitted, like ``retired``, so a fixture is not read against the repository's files.
+    ``own_pr``: the open pull request whose tree this is, so the names it uses are checked here."""
     retired = retired or {}
     problems = [Problem(m) for m in frontier_problems(nodes, corpus_status)]
     problems += [Problem(m) for m in connector_problems(nodes, connectors or set())]
@@ -378,7 +383,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
                         f"`{retired[label].folded_into}`: name that node instead", i.number))
                 continue
             if label not in nodes:
-                if i.is_pr and i.state == "open":
+                if i.is_pr and i.state == "open" and i.number != own_pr:
                     continue  # a node the PR itself adds: its own build checks it on its branch
                 problems.append(Problem(
                     f"#{i.number} names `{label}`, which is not a blueprint node", i.number))
@@ -403,7 +408,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
         if n.status in ("frontier", "partial") and n.label not in open_named:
             closed = any_named.get(n.label, [])
             why = (f"its issues ({', '.join(f'#{k}' for k in closed)}) are all closed: tag the "
-                   "delivered declaration in MathFin/Blueprint.lean and remove the frontier "
+                   "delivered declaration in MathFinLib/Blueprint.lean and remove the frontier "
                    "entry, or reopen") if closed else "no open issue names it"
             problems.append(Problem(f"{n.status} node `{n.label}`: {why}"))
         if n.status == "proved" and n.label not in any_named:
@@ -427,7 +432,7 @@ def comment_body(issue: Issue, problems: list[Problem]) -> str:
                 f"({', '.join(f'`{n}`' for n in issue.nodes)}).")
     lines = [MARKER,
              "this issue needs a link to the blueprint, the program's map "
-             "([docs/blueprint.md](https://github.com/formal-applied-math/formal-mathfin/blob/main/docs/blueprint.md)).", ""]
+             "([docs/blueprint.md](https://github.com/formal-applied-math/mathfinlib/blob/main/docs/blueprint.md)).", ""]
     lines += [f"- {m}" for m in mine]
     lines += ["", "add a line to the issue body naming the node(s) it advances, e.g.",
               "", "```", "Blueprint: thm:continuous-ftap", "```", "",
@@ -454,12 +459,22 @@ def _gh(*args: str) -> None:
     subprocess.run(["gh", "api", *args], check=True, capture_output=True)
 
 
+def _drop_label(repo: str, number: int, name: str) -> None:
+    """Remove a label from an issue. A merge that closes an issue starts two syncs, one for the push
+    and one for the issue, so the label may be gone already; that is no failure."""
+    from urllib.parse import quote
+
+    cmd = ["gh", "api", "-X", "DELETE",
+           f"repos/{repo}/issues/{number}/labels/{quote(name, safe='')}"]
+    done = subprocess.run(cmd, capture_output=True, text=True)
+    if done.returncode and "HTTP 404" not in done.stderr:
+        raise subprocess.CalledProcessError(done.returncode, cmd, done.stdout, done.stderr)
+
+
 def apply_labels(repo: str, issues: list[Issue], nodes: dict[str, Node], *,
                  dry_run: bool) -> int:
     """Create the taxonomy's labels that GitHub lacks, then set each open issue's area:/family:
     labels to the ones its nodes derive. Returns the number of issues changed."""
-    from urllib.parse import quote
-
     if not dry_run:
         existing = set(subprocess.run(
             ["gh", "api", "--paginate", f"repos/{repo}/labels?per_page=100", "--jq",
@@ -481,7 +496,7 @@ def apply_labels(repo: str, issues: list[Issue], nodes: dict[str, Node], *,
             _gh("-X", "POST", f"repos/{repo}/issues/{i.number}/labels",
                 *[a for name in sorted(add) for a in ("-f", f"labels[]={name}")])
         for name in sorted(drop):
-            _gh("-X", "DELETE", f"repos/{repo}/issues/{i.number}/labels/{quote(name, safe='')}")
+            _drop_label(repo, i.number, name)
     return changed
 
 
@@ -490,11 +505,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("cmd", choices=["check", "comment", "labels"])
     ap.add_argument("number", nargs="?", type=int, help="issue number (comment; labels)")
     ap.add_argument("--issues", help="issues JSON instead of fetching with gh")
-    ap.add_argument("--repo", default=REPO)
+    ap.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", REPO))
     ap.add_argument("--apply", action="store_true", help="labels: write them (else dry run)")
     ap.add_argument("--branch", action="store_true",
                     help="check: a branch's tree, so label drift is reported, not a failure "
                          "(labels follow main's tree; blueprint-sync relabels at merge)")
+    ap.add_argument("--pr", type=int,
+                    help="check: the open pull request this tree belongs to; its names must be nodes")
     args = ap.parse_args(argv)
 
     nodes = load_nodes()
@@ -506,7 +523,8 @@ def main(argv: list[str] | None = None) -> int:
         apply_labels(args.repo, issues, nodes, dry_run=not args.apply)
         return 0
 
-    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names())
+    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names(),
+                     own_pr=args.pr)
 
     if args.cmd == "comment":
         if args.number is None:

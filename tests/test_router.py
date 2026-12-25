@@ -118,8 +118,8 @@ def test_mathfin_module_files_expose_public_section() -> None:
 def test_tooling_packages_not_imported_by_library() -> None:
     """Soundness boundary for ``ledger.PIN_EXCLUDED_PACKAGES``: tooling-only
     Lake deps (LeanArchitect's ``Architect``) may be imported ONLY by the
-    blueprint leaf module (``MathFin/Blueprint.lean``) and the tooling exes under
-    ``MathFinTools/``, which no benchmark entry
+    blueprint leaf module (``MathFinLib/Blueprint.lean``) and the tooling exes under
+    ``MathFinLibTools/``, which no benchmark entry
     can reach. If this import ever spreads into a proof module, the ledger's
     pin-hash exclusion becomes unsound — the fix is to remove the package
     from PIN_EXCLUDED_PACKAGES (restaling the corpus, as it then must)."""
@@ -128,7 +128,7 @@ def test_tooling_packages_not_imported_by_library() -> None:
         r"(Architect|Hammer|Duper|Auto|PremiseSelection)\b",
         re.MULTILINE,
     )
-    allowed = {Path("MathFin/Blueprint.lean")}
+    allowed = {Path("MathFinLib/Blueprint.lean")}
     for path in library.modules(aggregators=True):
         if path in allowed:
             continue
@@ -137,9 +137,8 @@ def test_tooling_packages_not_imported_by_library() -> None:
             raise AssertionError(
                 f"{path} imports the tooling-only package {m.group(1)} — "
                 "library/benchmark code must never depend on the scout "
-                "toolchain (see ledger.PIN_EXCLUDED_PACKAGES; hammer pilot "
-                "files live under tests/, Architect only in "
-                "MathFin/Blueprint.lean and MathFinTools/)."
+                "toolchain (see ledger.PIN_EXCLUDED_PACKAGES; Architect only "
+                "in MathFinLib/Blueprint.lean and MathFinLibTools/)."
             )
 
 
