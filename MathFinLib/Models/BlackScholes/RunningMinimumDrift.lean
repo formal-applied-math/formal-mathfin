@@ -400,45 +400,22 @@ theorem measure_exists_ge_add_drift (hB : IsBrownianReal W μ) (hWmeas : ∀ t, 
   rw [hset]
   exact h
 
-/-- **The strict version of `measure_exists_ge_add_drift`.** The events `{∃ s ≤ T, β + 1/(n+1) ≤
-W_s + ν s}` increase to `{∃ s ≤ T, β < W_s + ν s}`, and the closed form is continuous in the
-level. -/
+/-- **The strict version of `measure_exists_ge_add_drift`.** The probability to exceed `β` is the
+limit of the probabilities to reach the levels above it (`tendsto_measure_exists_ge_nhdsGT`), and
+the closed form is continuous in the level. -/
 theorem measure_exists_gt_add_drift (hB : IsBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     {T : ℝ≥0} (hT : T ≠ 0) (ν : ℝ) {β : ℝ} (hβ : 0 < β) :
     μ {ω | ∃ s : ℝ≥0, s ≤ T ∧ β < W s ω + ν * s}
       = ENNReal.ofReal (Phi ((ν * T - β) / Real.sqrt T)
           + Real.exp (2 * ν * β) * Phi ((-ν * T - β) / Real.sqrt T)) := by
-  let F : ℝ → ℝ := fun b ↦ Phi ((ν * T - b) / Real.sqrt T)
-    + Real.exp (2 * ν * b) * Phi ((-ν * T - b) / Real.sqrt T)
-  have hF : Continuous F := by fun_prop
-  let A : ℕ → Set Ω := fun n ↦
-    {ω | ∃ s : ℝ≥0, s ≤ T ∧ β + 1 / ((n : ℝ) + 1) ≤ W s ω + ν * s}
-  have hAmono : Monotone A := by
-    intro i j hij ω hω
-    obtain ⟨s, hs, h⟩ := (show ∃ s : ℝ≥0, s ≤ T ∧ β + 1 / ((i : ℝ) + 1) ≤ W s ω + ν * s from hω)
-    have : (1 : ℝ) / ((j : ℝ) + 1) ≤ 1 / ((i : ℝ) + 1) :=
-      one_div_le_one_div_of_le (by positivity) (by exact_mod_cast Nat.add_le_add_right hij 1)
-    exact ⟨s, hs, by linarith⟩
-  have hAunion : (⋃ n, A n) = {ω | ∃ s : ℝ≥0, s ≤ T ∧ β < W s ω + ν * s} := by
-    ext ω
-    simp only [A, Set.mem_iUnion, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨n, s, hs, h⟩
-      refine ⟨s, hs, ?_⟩
-      have : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
-      linarith
-    · rintro ⟨s, hs, h⟩
-      obtain ⟨n, hn⟩ := exists_nat_one_div_lt (sub_pos.2 h)
-      exact ⟨n, s, hs, by linarith⟩
-  have hAval : ∀ n, μ (A n) = ENNReal.ofReal (F (β + 1 / ((n : ℝ) + 1))) := fun n ↦
-    measure_exists_ge_add_drift hB hWmeas hT ν (by positivity)
-  have h1 := tendsto_measure_iUnion_atTop (μ := μ) hAmono
-  rw [hAunion] at h1
-  have h2 : Tendsto (fun n : ℕ ↦ μ (A n)) atTop (𝓝 (ENNReal.ofReal (F β))) := by
-    simp_rw [hAval]
-    refine ENNReal.tendsto_ofReal ((hF.tendsto β).comp ?_)
-    simpa using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ))
-  exact tendsto_nhds_unique h1 h2
+  have hF : Continuous fun b : ℝ ↦ ENNReal.ofReal (Phi ((ν * T - b) / Real.sqrt T)
+      + Real.exp (2 * ν * b) * Phi ((-ν * T - b) / Real.sqrt T)) :=
+    ENNReal.continuous_ofReal.comp (by fun_prop)
+  refine tendsto_nhds_unique
+    (tendsto_measure_exists_ge_nhdsGT μ (fun s ω ↦ W s ω + ν * s) (Set.Iic T) β)
+    ((hF.tendsto β).mono_left nhdsWithin_le_nhds |>.congr' ?_)
+  filter_upwards [self_mem_nhdsWithin] with b hb
+  exact (measure_exists_ge_add_drift hB hWmeas hT ν (hβ.trans hb)).symm
 
 /-- **The running minimum of a Brownian motion with drift.** For a Brownian motion `B` with
 measurable sections, `σ > 0`, `b > 0` and `T > 0`, the process `m s + σ B_s` reaches `−b` by
