@@ -45,6 +45,7 @@ not proved. The strike at which the premium-included call delta is largest is no
 ## Main results
 
 * `fxPremiumIncludedDelta_eq_mul_deriv_div`: it is `S` times the spot derivative of `V S / S`.
+* `fxPremiumIncludedDelta_add`: it is additive in the option.
 * `fxPremiumIncludedDelta_bsDivCallPrice`, `fxPremiumIncludedDelta_bsDivPutPrice`: the closed forms.
 * `exp_mul_fxPremiumIncludedDelta_bsDivCallPrice`, `exp_mul_fxPremiumIncludedDelta_bsDivPutPrice`:
   the forward-delta variants, `(K / F) Φ(d₂)` and `−(K / F) Φ(−d₂)`.
@@ -89,6 +90,16 @@ theorem fxPremiumIncludedDelta_eq_mul_deriv_div {V : ℝ → ℝ} {S : ℝ} (hS 
     fxPremiumIncludedDelta V S = S * deriv (fun s ↦ V s / s) S := by
   rw [fxPremiumIncludedDelta, (hV.hasDerivAt.fun_div (hasDerivAt_id' S) hS).deriv]
   field_simp
+
+/-- The premium-included delta of two options held together is the sum of their premium-included
+deltas. -/
+theorem fxPremiumIncludedDelta_add {V W : ℝ → ℝ} {S : ℝ} (hV : DifferentiableAt ℝ V S)
+    (hW : DifferentiableAt ℝ W S) :
+    fxPremiumIncludedDelta (fun s ↦ V s + W s) S
+      = fxPremiumIncludedDelta V S + fxPremiumIncludedDelta W S := by
+  simp only [fxPremiumIncludedDelta]
+  rw [deriv_fun_add hV hW]
+  ring
 
 section GarmanKohlhagen
 
@@ -170,7 +181,9 @@ private lemma Phi_sub_Phi_neg_eq_zero_iff (x : ℝ) : Phi x - Phi (-x) = 0 ↔ x
   constructor <;> intro h <;> linarith
 
 /-- **The at-the-money strike of the Black–Scholes delta.** The straddle's spot delta vanishes
-exactly at the strike `F e^{σ²τ/2}`. -/
+exactly at the strike `F e^{σ²τ/2}`. Its log-strike against the forward is the `σ²τ/2` of
+`fxDeltaStrike_zero`, where `fxAtmStrike_delta` gives the call the driftless forward delta `1/2`
+(`FxSmileQuotes.lean`). -/
 theorem deriv_bsDivStraddle_eq_zero_iff (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     deriv (fun s ↦ bsDivCallPrice K r_d r_f σ s τ + bsDivPutPrice K r_d r_f σ s τ) S = 0
       ↔ K = fxForward S r_d r_f τ * exp (σ ^ 2 * τ / 2) := by
@@ -186,15 +199,9 @@ theorem fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff (hS : 0 < S) (hK : 0 < 
     fxPremiumIncludedDelta
         (fun s ↦ bsDivCallPrice K r_d r_f σ s τ + bsDivPutPrice K r_d r_f σ s τ) S = 0
       ↔ K = fxForward S r_d r_f τ * exp (-(σ ^ 2 * τ / 2)) := by
-  have hadd : fxPremiumIncludedDelta
-      (fun s ↦ bsDivCallPrice K r_d r_f σ s τ + bsDivPutPrice K r_d r_f σ s τ) S
-      = fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K r_d r_f σ s τ) S
-        + fxPremiumIncludedDelta (fun s ↦ bsDivPutPrice K r_d r_f σ s τ) S := by
-    have hc := hasDerivAt_bsDivCallPrice_S (r := r_d) (q := r_f) hK hσ hS hτ
-    have hp := hasDerivAt_bsDivPutPrice_S (r := r_d) (q := r_f) hK hσ hS hτ
-    simp only [fxPremiumIncludedDelta]
-    rw [(hc.fun_add hp).deriv, hc.deriv, hp.deriv]
-    ring
+  have hadd := fxPremiumIncludedDelta_add
+    (hasDerivAt_bsDivCallPrice_S (r := r_d) (q := r_f) hK hσ hS hτ).differentiableAt
+    (hasDerivAt_bsDivPutPrice_S (r := r_d) (q := r_f) hK hσ hS hτ).differentiableAt
   rw [hadd, fxPremiumIncludedDelta_bsDivCallPrice hS hK hσ hτ,
     fxPremiumIncludedDelta_bsDivPutPrice hS hK hσ hτ, ← sub_eq_add_neg, ← mul_sub, mul_eq_zero,
     or_iff_right (by positivity), Phi_sub_Phi_neg_eq_zero_iff, bsd2_eq_zero_iff hS hK hσ hτ]
