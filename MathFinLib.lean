@@ -407,6 +407,8 @@ public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 -- Stochastic Volterra equations
 public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
+public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
+public import MathFinLib.Probability.Brownian.SDE.VolterraKernel
 
 -- The solution of a Lipschitz equation is differentiable in the point it starts from
 public import MathFinLib.Probability.Analysis.FiniteDimensionalCalculus
