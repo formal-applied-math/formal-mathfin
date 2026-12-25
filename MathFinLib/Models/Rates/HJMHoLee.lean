@@ -109,6 +109,7 @@ The deterministic embedding of `σ 𝟙_{(0,H]}` agrees up to `t` with that of t
 theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (H : ℝ≥0) (σ : ℝ) {t : ℝ≥0} (ht : t ≤ H) :
     itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t
+        (detEmbed (μ := μ) H hBmeas (constKernel H σ))
       =ᵐ[μ] fun ω ↦ σ * (B t ω - B 0 ω) := by
   obtain ⟨i, hi⟩ : ∃ i : WienerIntegralL2.StepIndex H, i.1 = ((0 : ℝ≥0), t) :=
     ⟨⟨(0, t), zero_le, ht⟩, rfl⟩

@@ -197,7 +197,7 @@ theorem lpLift_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
   exact hl.trans (he.trans hr.symm)
 
 private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t)
-    {B : ℝ≥0 → Ω → ℝ} (V : SimpleProcess ℝ ℱ₁) :
+    (V : SimpleProcess ℝ ℱ₁) :
     lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V) =
       CommonL2.simpleAssembly (simpleLift hle V) := by
   have he : CommonL2.simpleAssembly (μ := μ) V

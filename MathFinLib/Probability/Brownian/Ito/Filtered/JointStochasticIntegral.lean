@@ -95,7 +95,7 @@ private theorem version_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
     PredictableL2Version μ ℱ (trimMeasureT (μ := μ) T ℱ) (fun k ω ↦ if k ∈ Set.Ioc i j then X ω
           else 0)
       (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) := by
-  let V := stepSP (B := fun _ _ ↦ 0) hij (le_refl j) hm hb
+  let V := stepSP hij (le_refl j) hm hb
   have he : (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) = ⇑V.val := by
     funext k ω
     rw [coe_stepSP]

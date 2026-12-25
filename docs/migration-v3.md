@@ -584,6 +584,7 @@ otherwise.
 | `condExp_sup_nulls` and the other lemmas on null sets of `ItoIntegralProcessLocalMartingaleGeneral` (the module) | Same names in `Martingales.CompletedFiltration`. |
 | `FilteredIto.CommonQv.*` | `tendsto_weighted_qv_process`, `tendsto_weighted_qv_process_of_ae_continuous`, `integral_adapted_mul_centered_sq` and the rest in the namespace `MathFinLib`, for any filtration. |
 | `FilteredIto.CommonPairing.AdaptedAt` and its lemmas, `CommonL2.adaptedAt_of_measurable` | Mathlib's `Measurable[ℱ t]`; for the Brownian motion, `IsFilteredPreBrownian.measurable_eval_of_le`. |
+| `AdaptedDrift.stronglyMeasurable_driftPath hBmeas`, `AdaptedDrift.driftPath_isStronglyPredictable hBmeas` | `AdaptedDrift.stronglyAdapted_driftPath`, `AdaptedDrift.driftPath_isStronglyPredictable`, for a rate adapted to any filtration. |
 
 The theorems that took a Brownian motion on its own filtration take any filtration now, with the
 same names: the integral against an Itô integral, the bracket and its compensator, Riemann sums,

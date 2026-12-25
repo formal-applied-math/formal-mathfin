@@ -821,18 +821,18 @@ Prove this on step functions first and then pass to the continuous extension. -/
 theorem jyNoise_integral (h : IsBrownianFamily X 𝓕 P) (a : Fin 3 → ℝ)
     (ha : ∑ j, a j * a j = 1) (u : ℝ≥0) (f : H(u)) :
     wienerIntegralLp _ (jyNoise_filtered h a ha).toIsPreBrownianReal u f =
-      ∑ i, a i • wienerIntegralLp _ (h.law i).toIsPreBrownianReal u f := by
+      ∑ i, a i • wienerIntegralLp _ (h.law i) u f := by
   let hb := (jyNoise_filtered h a ha).toIsPreBrownianReal
   have he (k : StepIndex u) : wienerIncrementLp _ hb k =
-      ∑ i, a i • wienerIncrementLp _ (h.law i).toIsPreBrownianReal k := by
+      ∑ i, a i • wienerIncrementLp _ (h.law i) k := by
     apply Lp.ext
     filter_upwards [(memLp_increment hb k.1.1 k.1.2).coeFn_toLp,
       Lp.coeFn_fun_finsetSum Finset.univ (fun i ↦ a i • wienerIncrementLp _
-        (h.law i).toIsPreBrownianReal k),
+        (h.law i) k),
       ae_all_iff.mpr (fun i ↦ Lp.coeFn_smul (a i)
-        (wienerIncrementLp _ (h.law i).toIsPreBrownianReal k)),
+        (wienerIncrementLp _ (h.law i) k)),
       ae_all_iff.mpr (fun i ↦
-        (memLp_increment (h.law i).toIsPreBrownianReal k.1.1 k.1.2).coeFn_toLp)]
+        (memLp_increment (h.law i) k.1.1 k.1.2).coeFn_toLp)]
       with ω hw hs hm hi
     rw [hs, wienerIncrementLp, hw]
     simp only [jyNoise, Finset.sum_apply, ← Finset.sum_sub_distrib]
@@ -840,7 +840,7 @@ theorem jyNoise_integral (h : IsBrownianFamily X 𝓕 P) (a : Fin 3 → ℝ)
     intro i _
     rw [hm i, Pi.smul_apply, smul_eq_mul, wienerIncrementLp, hi i, mul_sub]
   have hd : (fun g ↦ wienerIntegralLp _ hb u g) =
-      fun g ↦ ∑ i, a i • wienerIntegralLp _ (h.law i).toIsPreBrownianReal u g := by
+      fun g ↦ ∑ i, a i • wienerIntegralLp _ (h.law i) u g := by
     apply (stepAssembly_denseRange u).equalizer (by fun_prop) (by fun_prop)
     funext x
     simp only [Function.comp_apply, wienerIntegralLp_stepAssembly, wienerAssembly,
@@ -957,11 +957,11 @@ private noncomputable def jyWiener {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrown
 
 private theorem jyPacked_range (h : IsBrownianFamily X 𝓕 P) {u T : ℝ≥0}
     (hu : u ≤ T) (i : Fin 3) (f : H(u)) :
-    wienerIntegralLp _ (h.law i).toIsPreBrownianReal u f ∈
+    wienerIntegralLp _ (h.law i) u f ∈
       LinearMap.range (jyWiener (jyPacked_law h T) T).toLinearMap := by
   let L := jyWiener (jyPacked_law h T) T
   let R := LinearMap.range L.toLinearMap
-  have he (k : StepIndex u) : wienerIncrementLp _ (h.law i).toIsPreBrownianReal k ∈ R := by
+  have he (k : StepIndex u) : wienerIncrementLp _ (h.law i) k ∈ R := by
     have ht := k.2.2.trans hu
     have hs := k.2.1.trans ht
     let j : StepIndex T := ⟨(jySlot T i k.1.1, jySlot T i k.1.2),
@@ -971,10 +971,10 @@ private theorem jyPacked_range (h : IsBrownianFamily X 𝓕 P) {u T : ℝ≥0}
       change wienerIntegralLp _ (jyPacked_law h T) T _ = _
       rw [wienerIntegralLp_stepAssembly, wienerAssembly, Finsupp.linearCombination_single,
         one_smul]
-    refine (show wienerIncrementLp _ (h.law i).toIsPreBrownianReal k =
+    refine (show wienerIncrementLp _ (h.law i) k =
         Real.sqrt 3 • wienerIncrementLp _ (jyPacked_law h T) j from ?_) ▸ ?_
     · apply Lp.ext
-      filter_upwards [(memLp_increment (h.law i).toIsPreBrownianReal k.1.1 k.1.2).coeFn_toLp,
+      filter_upwards [(memLp_increment (h.law i) k.1.1 k.1.2).coeFn_toLp,
         (memLp_increment (jyPacked_law h T) j.1.1 j.1.2).coeFn_toLp,
         Lp.coeFn_smul (Real.sqrt 3) (wienerIncrementLp _ (jyPacked_law h T) j)]
         with ω hx hy hm
@@ -982,9 +982,9 @@ private theorem jyPacked_range (h : IsBrownianFamily X 𝓕 P) {u T : ℝ≥0}
       exact (jyPacked_increment i hs ht ω).symm
     · exact R.smul_mem _ hj
   refine (stepAssembly_denseRange u).induction_on (p := fun z ↦
-    wienerIntegralLp _ (h.law i).toIsPreBrownianReal u z ∈ R) f ?_ ?_
+    wienerIntegralLp _ (h.law i) u z ∈ R) f ?_ ?_
   · exact L.isometry.isClosedEmbedding.isClosed_range.preimage
-      (wienerIntegralLp _ (h.law i).toIsPreBrownianReal u).continuous
+      (wienerIntegralLp _ (h.law i) u).continuous
   intro x
   rw [wienerIntegralLp_stepAssembly, wienerAssembly, Finsupp.linearCombination_apply,
     Finsupp.sum]
@@ -1009,13 +1009,13 @@ private theorem jyNoise_channel (h : IsBrownianFamily X 𝓕 P) {u T : ℝ≥0}
 
 private theorem jyIndependent_inner (h : IsBrownianFamily X 𝓕 P) (T : ℝ≥0)
     (i j : Fin 3) (hij : i ≠ j) (f g : H(T)) :
-    ⟪wienerIntegralLp _ (h.law i).toIsPreBrownianReal T f, wienerIntegralLp _
-      (h.law j).toIsPreBrownianReal T g⟫_ℝ = 0 := by
+    ⟪wienerIntegralLp _ (h.law i) T f, wienerIntegralLp _
+      (h.law j) T g⟫_ℝ = 0 := by
   have hm (k t) := ((h.adapted k t).mono (𝓕.le t)).measurable
-  have hi := indepFun_wienerIntegral_of_indepFun (h.law i).toIsPreBrownianReal (h.law j)
+  have hi := indepFun_wienerIntegral_of_indepFun (h.law i) (h.law j)
       (hm i) (hm j)
     (h.indepFun_paths hij) T f g
-  have hz := (wienerIntegralLp_hasLaw_gaussian (h.law i).toIsPreBrownianReal T f).integral_eq
+  have hz := (wienerIntegralLp_hasLaw_gaussian (h.law i) T f).integral_eq
   rw [integral_id_gaussianReal] at hz
   rw [inner_eq_integral_mul, hi.integral_fun_mul_eq_mul_integral
     (Lp.aestronglyMeasurable _) (Lp.aestronglyMeasurable _), hz, zero_mul]
@@ -1048,7 +1048,7 @@ theorem jyDrivers_of_independent (h : IsBrownianFamily X 𝓕 P)
   · intro i j f g
     let L := jyWiener (jyPacked_law h T) T
     have hm (k) (z : H(T)) : L (J T le_rfl k z) =
-        ∑ l, a k l • wienerIntegralLp _ (h.law l).toIsPreBrownianReal T z := by
+        ∑ l, a k l • wienerIntegralLp _ (h.law l) T z := by
       rw [← jyNoise_integral h (a k) (ha k)]
       exact Lp.ext (hj T le_rfl k z).symm
     rw [← L.inner_map_map, hm, hm, sum_inner, ← he, Finset.sum_mul]
@@ -1057,7 +1057,7 @@ theorem jyDrivers_of_independent (h : IsBrownianFamily X 𝓕 P)
     rw [inner_sum, Finset.sum_eq_single l]
     · rw [real_inner_smul_left, real_inner_smul_right, mul_assoc]
       exact congrArg (fun z ↦ a i l *
-          (a j l * z)) ((jyWiener (h.law l).toIsPreBrownianReal T).inner_map_map f g)
+          (a j l * z)) ((jyWiener (h.law l) T).inner_map_map f g)
     · intro k _ hk
       rw [real_inner_smul_left, real_inner_smul_right,
         jyIndependent_inner h T l k hk.symm, mul_zero, mul_zero]

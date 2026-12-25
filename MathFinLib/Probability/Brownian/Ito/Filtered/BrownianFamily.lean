@@ -94,7 +94,7 @@ theorem indepFun_future (h : IsBrownianFamily B ℱ μ) {s : ℝ≥0} {f : Ω �
 
 /-- Every member of a Brownian family is a Brownian motion of the filtration. -/
 theorem filtered (h : IsBrownianFamily B ℱ μ) (j : J) : IsFilteredPreBrownian (B j) ℱ μ :=
-  isFilteredPreBrownian_of_indep_shift (h.law j).toIsPreBrownianReal (h.adapted j) fun _ _ hf ↦
+  isFilteredPreBrownian_of_indep_shift (h.law j) (h.adapted j) fun _ _ hf ↦
     (h.indepFun_future hf).comp measurable_id (measurable_pi_apply j)
 
 /-- A Brownian motion relative to `ℱ` is a one-member Brownian family on `ℱ`. -/

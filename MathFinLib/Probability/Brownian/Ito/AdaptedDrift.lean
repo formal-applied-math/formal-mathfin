@@ -31,8 +31,8 @@ stands, with no modification:
 
 ## Main results
 
-The rate `b` is bounded and continuous in time where nothing else is said, and adapted to the
-Brownian filtration for the measurability results.
+The rate `b` is bounded and continuous in time where nothing else is said, and adapted to a
+filtration for the measurability results.
 
 * `driftPath_sub`: the increment of the drift path over `(s, t]` is the integral of the rate
   over `(s, t]`.
@@ -42,8 +42,8 @@ Brownian filtration for the measurability results.
 * `stronglyAdapted_driftPath`: the pathwise integral of a bounded rate is adapted.
 * `stronglyAdapted_driftPath_of_isStronglyPredictable`: adaptedness for any predictable rate.
 * `stronglyAdapted_driftPath_of_continuous`: adaptedness for any continuous adapted rate.
-* `stronglyMeasurable_driftPath`, `driftPath_isStronglyPredictable`: `A_t` is measurable for the
-  Brownian filtration at time `t`, and the drift path is predictable.
+* `driftPath_isStronglyPredictable`: the pathwise integral of a bounded continuous adapted rate is
+  predictable.
 * `tendsto_sum_mul_driftPath_sub`: at each path with a continuous bounded rate and for each `g`
   continuous and bounded on `[0, T]`, the
   sums `∑ₖ g(tₖ)·(A_{tₖ₊₁} − A_{tₖ})` along the uniform partitions converge (to `∫₀ᵀ g_s b_s ds`).
@@ -92,32 +92,23 @@ theorem stronglyAdapted_driftPath_of_continuous {Ω : Type*} {mΩ : MeasurableSp
     (StronglyAdapted.isStronglyPredictable_of_leftContinuous hb
       fun ω _ ↦ (hbc ω).continuousWithinAt)
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t))
-  {b : ℝ≥0 → Ω → ℝ}
-  (hb_adap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (b t))
-  (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb)
-
-include hb_adap hb_cont hb_bdd in
-/-- The drift path is measurable at each date of the Brownian natural filtration. -/
-theorem stronglyMeasurable_driftPath (t : ℝ≥0) :
-    StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (driftPath b t) :=
-  stronglyAdapted_driftPath hb_adap hb_cont hb_bdd t
-
-include hb_adap hb_cont hb_bdd in
-/-- **The drift path is predictable**: adapted, with continuous paths. -/
-theorem driftPath_isStronglyPredictable :
-    IsStronglyPredictable (natFiltration hBmeas) (driftPath b) :=
+/-- **The drift path of a bounded continuous adapted rate is predictable**: it is adapted and has
+continuous paths. -/
+theorem driftPath_isStronglyPredictable {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {b : ℝ≥0 → Ω → ℝ} (hb_adap : StronglyAdapted ℱ b)
+    (hb_cont : ∀ ω, Continuous fun s ↦ b s ω) {Cb : ℝ} (hb_bdd : ∀ s ω, |b s ω| ≤ Cb) :
+    IsStronglyPredictable ℱ (driftPath b) :=
   StronglyAdapted.isStronglyPredictable_of_leftContinuous
-    (stronglyMeasurable_driftPath hb_adap hb_cont hb_bdd)
+    (stronglyAdapted_driftPath hb_adap hb_cont hb_bdd)
     fun ω _ ↦ (continuous_driftPath hb_cont hb_bdd ω).continuousWithinAt
 
-omit mΩ in
 /-- **Riemann–Stieltjes sums against the drift path converge**, at a path `ω` whose rate is
 continuous and bounded, for each `g : ℝ≥0 → ℝ` continuous and bounded on `[0, T]`:
 `∑ₖ g(tₖ)·(A_{tₖ₊₁} − A_{tₖ}) → ∫₀ᵀ g_s b_s ds`. The sum is the integral of the left-endpoint
 step function of `g` against `b ds`, and the step functions converge on `(0, T]` under the bound
 of `g` (`tendsto_sum_indicator_unifPart`). -/
-theorem tendsto_sum_mul_driftPath_sub {ω : Ω} (hb_cont : Continuous fun s ↦ b s ω) {Cb : ℝ}
+theorem tendsto_sum_mul_driftPath_sub {Ω : Type*} {b : ℝ≥0 → Ω → ℝ} {ω : Ω}
+    (hb_cont : Continuous fun s ↦ b s ω) {Cb : ℝ}
     (hb_bdd : ∀ s, |b s ω| ≤ Cb) (T : ℝ≥0) {g : ℝ≥0 → ℝ}
     (hg : ContinuousOn g (Set.Icc 0 T)) {Cg : ℝ} (hg_bdd : ∀ s ∈ Set.Icc 0 T, |g s| ≤ Cg) :
     Tendsto (fun n ↦ ∑ k ∈ Finset.range n, g (unifPart T n k)

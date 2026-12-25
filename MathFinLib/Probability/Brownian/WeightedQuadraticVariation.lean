@@ -73,7 +73,8 @@ private theorem integral_adapted_mul_centered_sq {t₀ t₁ : ℝ≥0} (ht : t�
     ∫ ω, χ ω * ((B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) ∂μ = 0 := by
   have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have hχm : Measurable χ := hχ.mono (ℱ.le t₀) le_rfl
-  have hΔm : Measurable (fun ω ↦ B t₁ ω - B t₀ ω) := by fun_prop
+  have hΔm : Measurable (fun ω ↦ B t₁ ω - B t₀ ω) :=
+    (hB.measurable_eval t₁).sub (hB.measurable_eval t₀)
   rw [(adapted_indepFun_increment hB ht hχ).integral_mul_comp
       (g := fun x ↦ x ^ 2 - ((t₁ : ℝ) - t₀)) (by fun_prop) hχm.aestronglyMeasurable
       hΔm.aemeasurable,

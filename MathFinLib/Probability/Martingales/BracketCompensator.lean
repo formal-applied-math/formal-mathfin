@@ -93,14 +93,14 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- The product σ-algebra `Borel(ℝ≥0) ⊗ 𝓕_b` — the one in which "clamped to `(·,b]`" makes a
 predictable integrand measurable. Reducible, so it is transparent to defeq. -/
-@[reducible] private noncomputable def bandAlg (b : ℝ≥0) :
+@[reducible] private noncomputable def bandAlg (ℱ : Filtration ℝ≥0 mΩ) (b : ℝ≥0) :
     MeasurableSpace (ℝ≥0 × Ω) :=
   @Prod.instMeasurableSpace ℝ≥0 Ω _ (ℱ b)
 
 omit [IsProbabilityMeasure μ] in
 /-- The band `(a,b] × Ω` is `Borel(ℝ≥0) ⊗ 𝓕_b`-measurable. -/
 private theorem measurableSet_band (a b : ℝ≥0) :
-    MeasurableSet[bandAlg (mΩ := mΩ) b] (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
+    MeasurableSet[bandAlg ℱ b] (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
   @MeasurableSet.prod ℝ≥0 Ω _ (ℱ b) _ _ measurableSet_Ioc
     (@MeasurableSet.univ Ω (ℱ b))
 
@@ -109,12 +109,12 @@ private theorem measurableSet_band (a b : ℝ≥0) :
 band commutes with countable unions and turns complements into differences — which is what lets
 the trace statement below be proved by `generateFrom_le` on the predictable generators, with no
 induction over `MeasurableSet` at all. -/
-@[reducible] private def traceAlg (a b : ℝ≥0) :
+@[reducible] private def traceAlg (ℱ : Filtration ℝ≥0 mΩ) (a b : ℝ≥0) :
     MeasurableSpace (ℝ≥0 × Ω) where
   MeasurableSet' S :=
-    MeasurableSet[bandAlg (mΩ := mΩ) b] (S ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω))
+    MeasurableSet[bandAlg ℱ b] (S ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω))
   measurableSet_empty := by
-    rw [Set.empty_inter]; exact @MeasurableSet.empty _ (bandAlg (mΩ := mΩ) b)
+    rw [Set.empty_inter]; exact @MeasurableSet.empty _ (bandAlg ℱ b)
   measurableSet_compl S hS := by
     rw [show Sᶜ ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω)
         = Set.Ioc a b ×ˢ (Set.univ : Set Ω) \ (S ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω)) from by
@@ -130,19 +130,19 @@ omit [IsProbabilityMeasure μ] in
 `0 ∉ (a,b]` in `ℝ≥0`. This asymmetry — the *left* endpoint carrying the measurability — is
 exactly what predictability buys, and it is the only reason the bracket ends up adapted. -/
 private theorem predictable_le_traceAlg (a b : ℝ≥0) :
-    ℱ.predictable ≤ traceAlg (mΩ := mΩ) a b := by
+    ℱ.predictable ≤ traceAlg ℱ a b := by
   rw [← generateFrom_predictableRect ℱ]
   refine MeasurableSpace.generateFrom_le ?_
   rintro S (⟨F₀, _hF₀, rfl⟩ | ⟨c, d, _hcd, F, hF, rfl⟩)
-  · change MeasurableSet[bandAlg (mΩ := mΩ) b]
+  · change MeasurableSet[bandAlg ℱ b]
       (({(0 : ℝ≥0)} ×ˢ F₀) ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω))
     rw [Set.prod_inter_prod,
       show ({(0 : ℝ≥0)} ∩ Set.Ioc a b : Set ℝ≥0) = ∅ from
         Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦
           absurd (hx.1 ▸ hx.2.1 : a < (0 : ℝ≥0)) (by simp),
       Set.empty_prod]
-    exact @MeasurableSet.empty _ (bandAlg (mΩ := mΩ) b)
-  · change MeasurableSet[bandAlg (mΩ := mΩ) b]
+    exact @MeasurableSet.empty _ (bandAlg ℱ b)
+  · change MeasurableSet[bandAlg ℱ b]
       ((Set.Ioc c d ×ˢ F) ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω))
     rw [Set.prod_inter_prod, Set.Ioc_inter_Ioc, Set.inter_univ]
     by_cases hcb : c ≤ b
@@ -152,14 +152,14 @@ private theorem predictable_le_traceAlg (a b : ℝ≥0) :
       rw [show Set.Ioc (max c a) (min d b) = (∅ : Set ℝ≥0) from
         Set.Ioc_eq_empty (not_lt.mpr (((min_le_right d b).trans hcb.le).trans
           (le_max_left c a))), Set.empty_prod]
-      exact @MeasurableSet.empty _ (bandAlg (mΩ := mΩ) b)
+      exact @MeasurableSet.empty _ (bandAlg ℱ b)
 
 omit [IsProbabilityMeasure μ] in
 /-- The squared representative clamped to the band is `Borel(ℝ≥0) ⊗ 𝓕_b`-measurable: the trace
 statement, read through preimages of the indicator. -/
 private theorem measurable_bandSqClamped (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (a b : ℝ≥0) :
-    Measurable[bandAlg (mΩ := mΩ) b]
+    Measurable[bandAlg ℱ b]
       ((Set.Ioc a b ×ˢ (Set.univ : Set Ω)).indicator
         fun z ↦ ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2) := by
   have hsq : Measurable[ℱ.predictable]
@@ -168,10 +168,10 @@ private theorem measurable_bandSqClamped (T : ℝ≥0)
   intro A hA
   rw [Set.indicator_preimage]
   refine MeasurableSet.union ?_ ?_
-  · have h : MeasurableSet[bandAlg (mΩ := mΩ) b]
+  · have h : MeasurableSet[bandAlg ℱ b]
         ((fun z : ℝ≥0 × Ω ↦ ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2) ⁻¹' A
           ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
-      predictable_le_traceAlg (mΩ := mΩ) a b _ (hsq hA)
+      predictable_le_traceAlg ℱ a b _ (hsq hA)
     exact h
   · by_cases h0 : (0 : ℝ) ∈ A
     · rw [show (0 : ℝ≥0 × Ω → ℝ) ⁻¹' A = Set.univ from Set.eq_univ_of_forall fun _ ↦ h0,
@@ -179,7 +179,7 @@ private theorem measurable_bandSqClamped (T : ℝ≥0)
       exact (measurableSet_band a b).compl
     · rw [show (0 : ℝ≥0 × Ω → ℝ) ⁻¹' A = ∅ from
         Set.eq_empty_iff_forall_notMem.mpr fun _ hx ↦ h0 hx, Set.empty_sdiff]
-      exact @MeasurableSet.empty _ (bandAlg (mΩ := mΩ) b)
+      exact @MeasurableSet.empty _ (bandAlg ℱ b)
 
 /-! ### The bracket is adapted -/
 

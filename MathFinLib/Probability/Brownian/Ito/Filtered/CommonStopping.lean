@@ -263,8 +263,7 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
     (htT : t ≤ T)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z) (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoProcessCLM hB T t
-        : Ω → ℝ)
+    (itoProcessCLM hB T t (CommonLocality.smulAdapted T a Z hZm C hZb (band T a b φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ Z ω * (itoProcessCLM hB T (min b t) φ ω
         - itoProcessCLM hB T (min a t) φ ω) := by
   have haT : a ≤ T := hab.trans hbT
@@ -606,21 +605,25 @@ include hB
 theorem itoProcessCLM_stepKernel (T t : ℝ≥0) (htT : t ≤ T) {N : ℕ} (hN : 0 < N)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoProcessCLM hB T t : Ω → ℝ)
+    (itoProcessCLM hB T t (stepKernel T N hτ φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ ∑ k ∈ Finset.range N, gridFactor T N k τ ω *
         (itoProcessCLM hB T (min (gridPt T N (k + 1)) t) φ ω
           - itoProcessCLM hB T (min (gridPt T N k) t) φ ω) := by
   rw [stepKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range N,
-      (itoProcessCLM hB T t : Ω → ℝ)
+      (itoProcessCLM hB T t (CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
+        (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
+        (band T (gridPt T N k) (gridPt T N (k + 1)) φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ gridFactor T N k τ ω *
         (itoProcessCLM hB T (min (gridPt T N (k + 1)) t) φ ω
           - itoProcessCLM hB T (min (gridPt T N k) t) φ ω) := fun k hk =>
     itoProcessCLM_smulAdapted_band hB T _ _ t (gridPt_mono T N (Nat.le_succ k))
       (gridPt_le T hN (Nat.succ_le_of_lt (Finset.mem_range.mp hk))) htT _ _ 1 _ φ
   have hall := (Filter.eventually_all_finset (Finset.range N)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range N) (fun k ↦ itoProcessCLM hB T t),
-      hall] with ω h1 h2
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range N) (fun k ↦ itoProcessCLM hB T t
+      (CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
+        (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
+        (band T (gridPt T N k) (gridPt T N (k + 1)) φ))), hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 
@@ -629,7 +632,7 @@ step kernel is the continuous integral at `σ_N ∧ t`. -/
 theorem stepKernel_integral_eq (T t : ℝ≥0) (htT : t ≤ T) (hT : 0 < T) {N : ℕ} (hN : 0 < N)
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω)
     {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoProcessCLM hB T t : Ω → ℝ)
+    (itoProcessCLM hB T t (stepKernel T N hτ φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ itoContinuousMod T B φ (min (gridStop T N τ ω) t) ω := by
   have hmod : ∀ k ∈ Finset.range (N + 1),
       (fun ω ↦ itoContinuousMod T B φ (min (gridPt T N k) t) ω)
@@ -677,13 +680,13 @@ theorem itoProcessCLM_stopKernel (T t : ℝ≥0) (htT : t ≤ T)
     filter_upwards [h1] with ω hω
     rw [min_eq_left (zero_le : (0 : ℝ≥0) ≤ τ ω), hω]
   have hT : 0 < T := lt_of_lt_of_le ht0 htT
-  have hF : Tendsto (fun n : ℕ ↦ itoProcessCLM hB T t)
+  have hF : Tendsto (fun n : ℕ ↦ itoProcessCLM hB T t (stepKernel T (n + 1) hτ φ))
       atTop (𝓝 (itoProcessCLM hB T t (stopKernel T hτ φ))) :=
     ((itoProcessCLM hB T t).continuous.tendsto _).comp (tendsto_stepKernel T hτ φ)
   have : Fact ((1 : ℝ≥0∞) ≤ 2) := ⟨by norm_num⟩
   obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hF).exists_seq_tendsto_ae
   have hstep : ∀ᵐ ω ∂μ, ∀ n : ℕ,
-      (itoProcessCLM hB T t : Ω → ℝ) ω
+      (itoProcessCLM hB T t (stepKernel T (n + 1) hτ φ) : Ω → ℝ) ω
         = itoContinuousMod T B φ (min (gridStop T (n + 1) τ ω) t) ω :=
     ae_all_iff.mpr fun n ↦ stepKernel_integral_eq hB T t htT hT (Nat.succ_pos n) hBcont hτ φ
   filter_upwards [hae, hstep, itoContinuousMod_continuousOn hB T hBcont φ]
@@ -695,7 +698,7 @@ theorem itoProcessCLM_stopKernel (T t : ℝ≥0) (htT : t ≤ T)
       atTop (𝓝 (itoContinuousMod T B φ (min (τ ω) t) ω)) :=
     ((h3 _ hx0).tendsto).comp (tendsto_nhdsWithin_iff.mpr
       ⟨tendsto_min_gridStop T hT τ ω htT, Eventually.of_forall hmem⟩)
-  have heq : (fun i ↦ (itoProcessCLM hB T t
+  have heq : (fun i ↦ (itoProcessCLM hB T t (stepKernel T (ns i + 1) hτ φ)
       : Ω → ℝ) ω) = fun i ↦ itoContinuousMod T B φ (min (gridStop T (ns i + 1) τ ω) t) ω :=
     funext fun i => h2 (ns i)
   have h1' := h1
