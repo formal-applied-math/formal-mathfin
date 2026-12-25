@@ -504,6 +504,7 @@ import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
 import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
 import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
 import MathFinLib.Probability.Analysis.BipolarL0
+import MathFinLib.Probability.Analysis.KrepsYan
 import MathFinLib.Pricing.FTAP.SuperhedgingPolar
 import MathFinLib.Choice.Utility.InadaUtility
 import MathFinLib.Choice.Utility.UtilityDualityOptimisers
@@ -3905,7 +3906,10 @@ attribute [blueprint "thm:esscher-emm-levy"
   order. If $\sigma \ne 0$, or if there are jumps of both signs, exactly one $\theta$ has this
   property for each $r$; this is the tagged declaration. Under the same hypothesis on the moments,
   for every $\sigma$ and jumps of any sign, the market has a pricing measure if and only if one of
-  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). Nothing
+  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). In Kou's
+  model the moments are finite only on $(-\eta_2,\eta_1)$. With $\Lambda>0$, jumps of both signs and
+  $\eta_1>1$, still exactly one $\theta$ has the property for each $r$
+  (`JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted_kou`). Nothing
   is said about the times after $T$. -/)]
   MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted
 
@@ -7894,7 +7898,9 @@ attribute [blueprint "thm:ito-levy-formula"
   (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks
   such processes with constant $b$ and $\sigma$ exist for every $\sigma$-finite $\nu$ and every
   $\gamma$ which depends on the mark alone, with $\int\min(|\gamma|,1)\,d\nu$ finite
-  (`exists_isItoLevyProcess_poissonRandomMeasure`). -/)]
+  (`exists_isItoLevyProcess_poissonRandomMeasure`). The continuous part
+  $X-\int\!\int\gamma\,dm$ has a version with the Itô differential $b\,dt+\sigma\,dW$
+  (`IsItoLevyProcess.exists_hasItoDifferential`). -/)]
   MathFinLib.IsItoLevyProcess.ito_levy_formula
 
 attribute [blueprint "thm:jump-ruin-probability"
@@ -8004,6 +8010,17 @@ attribute [blueprint "thm:compensator"
   $E\int_{(0,T]}H\,dA=E\int_{(0,T]}H\,dB$ for all $T$ and all predictable $H\ge0$, that is, if both
   have the same Doléans measures (`isCompensator_iff_doleans_eq`). -/)]
   MathFinLib.IsCadlagFiniteVariation.exists_isCompensator_iff
+
+attribute [blueprint "thm:jump-compensator"
+  (title := "The compensator of a jump integral")
+  (uses := ["def:compensator", "def:poisson-random-measure"])
+  (statement := /-- Let the measure be finite and the filtration complete for it, and let the random
+  measure $m$ have the intensity $dt\otimes\nu$. For a predictable $G$ which is almost surely
+  integrable against $dt\otimes\nu$ over bounded times, $\int_0^t\!\int G\,d\nu\,ds$ is the
+  predictable compensator of $\int_{(0,t]}\!\int G\,dm$, up to versions. If $\nu(K)<\infty$, then
+  $t\,\nu(K)$ is the compensator of $m((0,t]\times K)$
+  (`HasJumpIntensity.exists_isCompensator_count`). -/)]
+  MathFinLib.HasJumpIntensity.exists_isCompensator
 
 attribute [blueprint "thm:special-semimartingale"
   (title := "Special semimartingales and their canonical decomposition")
@@ -8393,6 +8410,16 @@ attribute [blueprint "thm:optional-decomposition-continuous"
   compensator in the Doob–Meyer decomposition is. For continuous prices the gain $H\cdot S$ and $C$
   are unique up to $T$ (`Market.optionalDecomposition_unique`). -/)]
   MathFinLib.Market.forall_supermartingale_iff_exists_optionalDecomposition
+
+attribute [blueprint "thm:kreps-yan"
+  (title := "The Kreps–Yan theorem")
+  (uses := ["def:emm"])
+  (statement := /-- Let $C$ be a convex cone of bounded random variables on a probability space which
+  contains with each claim all smaller ones. Some equivalent probability gives no member of $C$ a
+  positive mean if and only if the weak-star closure of $C$ contains no nonnegative claim other than
+  $0$. For the bounded claims dominated by a member of a linear space of gains, the condition is
+  that the gains have mean zero (`exists_equivalent_probability_iff_weakStarClosure`). -/)]
+  MathFinLib.exists_equivalent_probability_iff_of_isLowerSet
 
 attribute [blueprint "thm:bipolar-l0"
   (title := "The bipolar theorem for nonnegative random variables")

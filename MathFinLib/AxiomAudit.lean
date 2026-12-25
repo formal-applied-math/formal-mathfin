@@ -11329,4 +11329,14 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonRandomMeasure
 
+/-- info: 'MathFinLib.HasJumpIntensity.exists_isCompensator' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasJumpIntensity.exists_isCompensator
+
+/-- info: 'MathFinLib.exists_equivalent_probability_iff_of_isLowerSet' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_equivalent_probability_iff_of_isLowerSet
+
 end MathFinLib.AxiomAudit
