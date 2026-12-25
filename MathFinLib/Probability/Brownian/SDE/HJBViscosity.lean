@@ -149,8 +149,10 @@ private theorem gradient_comp_ofLp (v : (ι → ℝ) → ℝ) (y : EuclideanSpac
   have h2 : ⟪∇ (fun z : EuclideanSpace ℝ ι ↦ v z.ofLp) y, EuclideanSpace.single i 1⟫
       = fderiv ℝ (fun z : EuclideanSpace ℝ ι ↦ v z.ofLp) y (EuclideanSpace.single i 1) :=
     InnerProductSpace.toDual_symm_apply
-  rw [EuclideanSpace.inner_single_right, h1] at h2
-  simpa [pd, PiLp.continuousLinearEquiv_apply] using h2
+  have h3 : (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap
+      (EuclideanSpace.single i 1) = Pi.single i 1 := rfl
+  rw [EuclideanSpace.inner_single_right, h1, ContinuousLinearMap.comp_apply, h3] at h2
+  simpa [pd] using h2
 
 /-- The second derivative of a `C²` function of the coordinates, read on `EuclideanSpace`. -/
 private theorem inner_fderiv_gradient_comp_ofLp {v : (ι → ℝ) → ℝ} {y : EuclideanSpace ℝ ι}
@@ -182,7 +184,8 @@ private theorem inner_fderiv_gradient_comp_ofLp {v : (ι → ℝ) → ℝ} {y : 
   rw [← hfw] at h8
   have h9 : fderiv ℝ (fderiv ℝ w) y h k = fderiv ℝ (fderiv ℝ v) y.ofLp h.ofLp k.ofLp := by
     rw [h3.unique h8]
-    simp [he, PiLp.continuousLinearEquiv_apply]
+    simp [he]
+    rfl
   have hs (g : ι → ℝ) : ∑ i, g i • (Pi.single i 1 : ι → ℝ) = g := by
     conv_rhs => rw [← Finset.univ_sum_single g]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [← Pi.single_smul', smul_eq_mul, mul_one]

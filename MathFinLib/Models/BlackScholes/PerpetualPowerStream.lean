@@ -301,7 +301,9 @@ theorem integral_discounted_rpow_geometricBrownian (hB : IsFilteredPreBrownian B
     have ha : ((powerProblem m σ p).discount δ).activeSet 0 (powerPath m σ x B)
         = Ioi (0 : ℝ≥0) ×ˢ (univ : Set Ω) := by
       ext q
-      simp [ControlProblem.activeSet, htop, WithTop.coe_lt_top]
+      simp only [ControlProblem.activeSet, htop, mem_ofPred_eq, mem_prod, mem_Ioi, mem_univ, and_true,
+        and_iff_left_iff_imp]
+      exact fun _ ↦ WithTop.coe_lt_top _
     rw [ControlProblem.runningReward, ha, hg]
     congr 1
     funext q
