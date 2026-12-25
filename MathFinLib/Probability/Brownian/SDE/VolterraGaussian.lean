@@ -106,7 +106,7 @@ theorem LocalIto.PathwiseSquareIntegrable.hasLaw_localItoMod_of_deterministic {B
   filter_upwards [h1, h2, h3] with ω h1 h2 h3
   rw [h1 t le_rfl, h2 t le_rfl, h3, h4]
 
-variable {ι : Type*} [Fintype ι] {B : Unit → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
+variable {ι : Type*} [Finite ι] {B : Unit → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
   {K : ℝ≥0 → ℝ} {T : ℝ≥0}
 
 /-- **The law of a solution with no drift and a constant volatility**: at each time `t ≤ T` the
@@ -155,6 +155,7 @@ theorem exists_isVolterraSolution_rpow_const (hB : IsBrownianFamily B ℱ μ)
         (fun t _ ↦ g t) X) ∧
       ∀ t i, HasLaw (fun ω ↦ X t ω i)
         (gaussianReal (g t i) (σ i ^ 2 * ((t : ℝ) ^ (2 * H) / (2 * H))).toNNReal) μ := by
+  have := Fintype.ofFinite ι
   have hL : IsLipschitzCoeff (ι := ι) (J := Unit) (fun _ _ ↦ 0) (fun _ _ i _ ↦ σ i) := by
     intro T
     set c : ι → Unit → ℝ := fun i _ ↦ σ i with hc

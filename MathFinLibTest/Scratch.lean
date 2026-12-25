@@ -9,7 +9,7 @@ open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 
 theorem volterra_fractional_constant_volatility {Ω ι : Type*} [mΩ : MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Finite ι]
     {B : Unit → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) {H : ℝ} (hH : 0 < H)
     (hH2 : H ≤ 1 / 2) {g : ℝ≥0 → ι → ℝ} (hg : Continuous g) (σ : ι → ℝ) :

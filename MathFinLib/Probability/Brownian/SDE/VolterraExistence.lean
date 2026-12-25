@@ -1145,7 +1145,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
           rw [← Finset.mul_sum, mul_assoc]
           refine mul_le_mul' le_rfl ?_
           rw [Finset.sum_Ico_eq_sum_range]
-          refine (ENNReal.summable.sum_le_tsum _ (fun _ _ ↦ zero_le)).trans ?_
+          refine (CompleteLattice.summable.sum_le_tsum _ (fun _ _ ↦ zero_le)).trans ?_
           simp only [pow_add]
           rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, mul_comm]
           exact mul_le_mul' le_rfl (pow_le_pow_of_le_one zero_le hr1.le hNn)
