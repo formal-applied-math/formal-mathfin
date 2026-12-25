@@ -180,6 +180,7 @@ graph TD
   fullHorizonItoIntegral["Itô integral on the half-line for a supplied filtration"]:::proved
   hestonTransform["The explicit Heston transform"]:::proved
   jumpDiffusionDrivers["The drivers of a jump-diffusion"]:::proved
+  localTime["Local time of a continuous semimartingale"]:::proved
   matrixBracket["Local martingales with brackets of the rate $\sigma\sigma^\top$"]:::proved
   mertonDefaultProbability["Merton's default probability"]:::proved
   noncentralChiSquared["The noncentral chi-squared law"]:::proved
@@ -294,6 +295,7 @@ graph TD
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
   ssviSliceIsRawSvi["An SSVI slice is a raw SVI slice"]:::proved
   staticParity["Static parity"]:::proved
+  stochasticFubiniIntegrator["Stochastic Fubini for a general integrator"]:::proved
   strassenMartingaleKernel["Strassen's theorem: convex order is a martingale kernel"]:::proved
   strongMarkov["Strong Markov property of Brownian motion"]:::proved
   survivalModel["Survival model and life tables"]:::proved
@@ -443,6 +445,7 @@ graph TD
   binomialAmericanHedge["The binomial exercise value is the least hedging capital"]:::proved
   boundedSemistaticSuperhedging["Calibrated valuation and Fatou coverage"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
+  callTimeValueLocalTime["The time value of a call is half the mean local time at the strike"]:::proved
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
@@ -619,6 +622,7 @@ graph TD
   jumpDiffusionPriceEquation["The price of a jump-diffusion solves dS = S₋ dX"]:::proved
   jumpRuinProbability["The probability that no jump ruins a position"]:::proved
   kazamakiBmo["Exponentials of BMO martingales are martingales (Kazamaki)"]:::proved
+  localTimeExists["Existence of the local time"]:::proved
   martingaleIntegralsClosed["Integrals which are martingales are closed in $L^1$"]:::proved
   mertonCalibration["Unique Merton calibration from equity value and volatility"]:::proved
   mertonCreditSpread["Merton's credit spread"]:::proved
@@ -648,9 +652,11 @@ graph TD
   finiteSemistaticIndifferencePrice["Finite calibrated exponential indifference price"]:::proved
   girsanovSemimartingale["The theorem of Girsanov and Meyer"]:::proved
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
+  itoTanakaMeyer["The Itô–Tanaka–Meyer formula"]:::proved
   jumpSuperhedging["Superhedging duality for prices with jumps"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
   minimalEntropyMartingaleMeasure["The local martingale law of least entropy"]:::proved
+  occupationTimes["The occupation times formula"]:::proved
   optionalDecompositionContinuous["Optional decomposition in continuous time"]:::proved
   predictableDensity["The predictable density of a process of finite variation"]:::proved
   predictableProjection["The predictable projection"]:::proved
@@ -928,6 +934,7 @@ graph TD
   brownianMotion --> jumpDiffusionDrivers
   jumpDiffusionLogReturn --> jumpDiffusionDrivers
   poissonProcess --> jumpDiffusionDrivers
+  integralOperator --> localTime
   localMartingale --> matrixBracket
   standardNormalCdf --> mertonDefaultProbability
   compoundPoissonMgf --> noncentralChiSquared
@@ -1119,6 +1126,7 @@ graph TD
   rawSvi --> ssviSliceIsRawSvi
   contract --> staticParity
   contractValue --> staticParity
+  integralOperator --> stochasticFubiniIntegrator
   convexOrder --> strassenMartingaleKernel
   brownianMotion --> strongMarkov
   survivalFunction --> survivalModel
@@ -1686,6 +1694,17 @@ graph TD
   commonFiltrationItoIntegral --> bracketCompensator
   fullHorizonItoIntegral --> bracketCompensator
   isometryExtension --> bracketCompensator
+  contract --> callTimeValueLocalTime
+  contractValue --> callTimeValueLocalTime
+  integralOperator --> callTimeValueLocalTime
+  localMartingale --> callTimeValueLocalTime
+  localTime --> callTimeValueLocalTime
+  market --> callTimeValueLocalTime
+  pricingFunctional --> callTimeValueLocalTime
+  pricingMeasure --> callTimeValueLocalTime
+  jumpIntegralLocalMartingale --> callTimeValueLocalTime
+  localMartingaleIntegrator --> callTimeValueLocalTime
+  marketCallSurface --> callTimeValueLocalTime
   exDividendPrice --> cashflowDeflatedGains
   market --> cashflowDeflatedGains
   contract --> cashflowExDividendNumeraire
@@ -2785,6 +2804,15 @@ graph TD
   pathwiseItoFormula --> kazamakiBmo
   quadraticCovariation --> kazamakiBmo
   semimartingaleIntegral --> kazamakiBmo
+  integralOperator --> localTimeExists
+  localMartingale --> localTimeExists
+  localTime --> localTimeExists
+  pathCovariation --> localTimeExists
+  quadraticCovariation --> localTimeExists
+  itoFormulaContinuousSemimartingales --> localTimeExists
+  localMartingaleIntegrator --> localTimeExists
+  pathwiseItoFormula --> localTimeExists
+  quadraticCovariation --> localTimeExists
   emeryTopology --> martingaleIntegralsClosed
   integralOperator --> martingaleIntegralsClosed
   stochasticIntegralGeneral --> martingaleIntegralsClosed
@@ -3030,6 +3058,12 @@ graph TD
   isometryExtension --> itoFormulaFamilyC12
   itoFormulaLocalContdiff --> itoFormulaFamilyC12
   pathwiseItoFormula --> itoFormulaFamilyC12
+  integralOperator --> itoTanakaMeyer
+  localMartingale --> itoTanakaMeyer
+  localTime --> itoTanakaMeyer
+  localMartingaleIntegrator --> itoTanakaMeyer
+  localTimeExists --> itoTanakaMeyer
+  stochasticFubiniIntegrator --> itoTanakaMeyer
   emeryTopology --> jumpSuperhedging
   integralOperator --> jumpSuperhedging
   localMartingale --> jumpSuperhedging
@@ -3064,6 +3098,17 @@ graph TD
   jumpIntegralLocalMartingale --> minimalEntropyMartingaleMeasure
   localMartingaleIntegrator --> minimalEntropyMartingaleMeasure
   martingaleIntegralsClosed --> minimalEntropyMartingaleMeasure
+  integralOperator --> occupationTimes
+  localMartingale --> occupationTimes
+  localTime --> occupationTimes
+  pathCovariation --> occupationTimes
+  quadraticCovariation --> occupationTimes
+  itoFormulaContinuousSemimartingales --> occupationTimes
+  localMartingaleIntegrator --> occupationTimes
+  localTimeExists --> occupationTimes
+  pathwiseItoFormula --> occupationTimes
+  quadraticCovariation --> occupationTimes
+  stochasticFubiniIntegrator --> occupationTimes
   emeryTopology --> optionalDecompositionContinuous
   integralOperator --> optionalDecompositionContinuous
   localMartingale --> optionalDecompositionContinuous
@@ -4677,6 +4722,7 @@ graph TD
 | `def:full-horizon-ito-integral` Itô integral on the half-line for a supplied filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Afull-horizon-ito-integral%22%20in%3Abody) |
 | `def:heston-transform` The explicit Heston transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aheston-transform%22%20in%3Abody) |
 | `def:jump-diffusion-drivers` The drivers of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajump-diffusion-drivers%22%20in%3Abody) |
+| `def:local-time` Local time of a continuous semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-time%22%20in%3Abody) |
 | `def:matrix-bracket` Local martingales with brackets of the rate $\sigma\sigma^\top$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amatrix-bracket%22%20in%3Abody) |
 | `def:merton-default-probability` Merton's default probability | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amerton-default-probability%22%20in%3Abody) |
 | `def:noncentral-chi-squared` The noncentral chi-squared law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anoncentral-chi-squared%22%20in%3Abody) |
@@ -4791,6 +4837,7 @@ graph TD
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
 | `thm:ssvi-slice-is-raw-svi` An SSVI slice is a raw SVI slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Assvi-slice-is-raw-svi%22%20in%3Abody) |
 | `thm:static-parity` Static parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astatic-parity%22%20in%3Abody) |
+| `thm:stochastic-fubini-integrator` Stochastic Fubini for a general integrator | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astochastic-fubini-integrator%22%20in%3Abody) |
 | `thm:strassen-martingale-kernel` Strassen's theorem: convex order is a martingale kernel | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrassen-martingale-kernel%22%20in%3Abody) |
 | `thm:strong-markov` Strong Markov property of Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astrong-markov%22%20in%3Abody) |
 | `thm:survival-model` Survival model and life tables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asurvival-model%22%20in%3Abody) |
@@ -4940,6 +4987,7 @@ graph TD
 | `thm:binomial-american-hedge` The binomial exercise value is the least hedging capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:bounded-semistatic-superhedging` Calibrated valuation and Fatou coverage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-semistatic-superhedging%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
+| `thm:call-time-value-local-time` The time value of a call is half the mean local time at the strike | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acall-time-value-local-time%22%20in%3Abody) |
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
@@ -5116,6 +5164,7 @@ graph TD
 | `thm:jump-diffusion-price-equation` The price of a jump-diffusion solves dS = S₋ dX | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-price-equation%22%20in%3Abody) |
 | `thm:jump-ruin-probability` The probability that no jump ruins a position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-ruin-probability%22%20in%3Abody) |
 | `thm:kazamaki-bmo` Exponentials of BMO martingales are martingales (Kazamaki) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akazamaki-bmo%22%20in%3Abody) |
+| `thm:local-time-exists` Existence of the local time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-time-exists%22%20in%3Abody) |
 | `thm:martingale-integrals-closed` Integrals which are martingales are closed in $L^1$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-integrals-closed%22%20in%3Abody) |
 | `thm:merton-calibration` Unique Merton calibration from equity value and volatility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-calibration%22%20in%3Abody) |
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
@@ -5145,9 +5194,11 @@ graph TD
 | `thm:finite-semistatic-indifference-price` Finite calibrated exponential indifference price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-semistatic-indifference-price%22%20in%3Abody) |
 | `thm:girsanov-semimartingale` The theorem of Girsanov and Meyer | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agirsanov-semimartingale%22%20in%3Abody) |
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
+| `thm:ito-tanaka-meyer` The Itô–Tanaka–Meyer formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-tanaka-meyer%22%20in%3Abody) |
 | `thm:jump-superhedging` Superhedging duality for prices with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-superhedging%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
 | `thm:minimal-entropy-martingale-measure` The local martingale law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aminimal-entropy-martingale-measure%22%20in%3Abody) |
+| `thm:occupation-times` The occupation times formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoccupation-times%22%20in%3Abody) |
 | `thm:optional-decomposition-continuous` Optional decomposition in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-decomposition-continuous%22%20in%3Abody) |
 | `thm:predictable-density` The predictable density of a process of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-density%22%20in%3Abody) |
 | `thm:predictable-projection` The predictable projection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-projection%22%20in%3Abody) |
