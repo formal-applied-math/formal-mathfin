@@ -109,6 +109,7 @@ theorem LocalIto.PathwiseSquareIntegrable.hasLaw_localItoMod_of_deterministic {B
 variable {ι : Type*} [Finite ι] {B : Unit → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ}
   {K : ℝ≥0 → ℝ} {T : ℝ≥0}
 
+omit [Finite ι] in
 /-- **The law of a solution with no drift and a constant volatility**: at each time `t ≤ T` the
 coordinate `i` of the solution has the law `N(g t i, σ i² ∫₀ᵗ K²)`. -/
 theorem IsVolterraSolution.hasLaw_of_const (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
