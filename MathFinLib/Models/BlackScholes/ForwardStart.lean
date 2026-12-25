@@ -252,11 +252,11 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
   have ht₁H : t₁ ≤ H := by exact_mod_cast hτ.le.trans hTH
   have hval : (forwardStartCall α t₁ T).value
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) (fun t _ ↦ Real.exp (-r * t))
-      (pathAssets S_0 r σ (constBtheta (μ := μ) hWmeas ((m - r) / σ) H))
+      (pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H))
       = (forwardStartCall α t₁ T).value
           (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
           (fun _ _ ↦ Real.exp (-(r * (T : ℝ))))
-          (pathAssets S_0 r σ (constBtheta (μ := μ) hWmeas ((m - r) / σ) H)) := by
+          (pathAssets S_0 r σ (girsanovDriver W ((m - r) / σ) H)) := by
     simp only [Contract.value_eq_integral]
     refine integral_congr_ae (.of_forall fun ω ↦ (forwardStartCall α t₁ T).pathPV_congr hfix
       (fun t ht ↦ ?_) fun _ _ ↦ rfl)
@@ -266,7 +266,7 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
     simp only [forwardStartCall, Contract.obsList, Payoff.obsList, List.append_nil,
       List.nil_append, List.mem_append, List.mem_singleton] at hp
     rcases hp with rfl | rfl <;> assumption, hval]
-  exact value_forwardStartCall (isFilteredPreBrownian_constBtheta hW hWmeas ((m - r) / σ) H)
+  exact value_forwardStartCall (isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H)
     hS₀ hα hσ ht₁ hτ
 
 end MathFinLib.Contracts.BlackScholes

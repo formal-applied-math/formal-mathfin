@@ -137,8 +137,8 @@ theorem isScalarSDESolution_geometric (hB : IsBrownianFamily B ℱ μ)
       ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
   have hc : IsPathIntegrableCoeff (fun _ (x : Unit → ℝ) (_ : Unit) ↦ m * x ())
       fun _ x _ j ↦ v j * x () :=
-    .of_continuous (b := fun x _ ↦ m * x ()) (σ := fun x _ j ↦ v j * x ()) (by fun_prop)
-      (by fun_prop)
+    .of_continuous (by simp only [Function.uncurry_def]; fun_prop)
+      (by simp only [Function.uncurry_def]; fun_prop)
   have hX (t : ℝ≥0) : Measurable[ℱ t] fun ω ↦
       ξ ω * Real.exp ((m - 1 / 2 * ∑ j, v j ^ 2) * t + ∑ j, v j * B j t ω) := by
     have hξt : Measurable[ℱ t] ξ := hξ.mono (ℱ.mono zero_le) le_rfl
