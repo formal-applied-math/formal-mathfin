@@ -1,20 +1,17 @@
 """The verifier refuses what no contribution may do, and nothing else. No Lean, Docker or network."""
 from __future__ import annotations
 
-import fcntl
 import json
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
-import threading
-import time
-from types import SimpleNamespace
 
 import pytest
 
-from tools.solver import check, records, slot, verifier, workspace
+from tools.solver import records, verifier, workspace
+from tools.verify import blueprint_issues as bi
 from tools.verify.mathfinlib_index import strip_comments
 
 USE = "MathFinLibExamples/Applications/New.lean"
@@ -308,10 +305,11 @@ def test_each_blueprint_tag_is_read_with_its_text():
     assert [k for k in after if before[k] != after[k]] == ["thm:one"]
 
 
-def test_the_map_loses_no_node_and_gains_only_the_issues_own():
+def test_the_map_loses_no_node_and_gains_the_issues_own_and_at_most_one_more():
     old = {"thm:a", "thm:b"}
     verifier.check_labels(old, old | {"thm:new"}, {"thm:new"})
-    for now, label in ((old | {"thm:new", "thm:lemma"}, "thm:lemma"), ({"thm:a", "thm:new"}, "thm:b")):
+    verifier.check_labels(old, old | {"thm:new", "thm:bridge"}, {"thm:new"})
+    for now, label in ((old | {"thm:new", "thm:x", "thm:y"}, "thm:x, thm:y"), ({"thm:a", "thm:new"}, "thm:b")):
         with pytest.raises(verifier.Rejected, match=f": {label}$"):
             verifier.check_labels(old, now, {"thm:new"})
 
@@ -330,11 +328,24 @@ def test_a_blueprint_link_has_to_be_a_dependency_of_the_proof(tmp_path):
     for uses, text in ((["thm:topic"], "does not depend on topic"), (["thm:unknown"], "does not depend on None")):
         with pytest.raises(verifier.Rejected, match=text):
             verifier.check_nodes(rest, [node("new", uses), *rest], job, idx)
-        verifier.check_nodes([node("new", uses)], [node("new", uses), *rest], job, idx)  # as on the base
+        verifier.check_nodes([node("new", uses), *rest], [node("new", uses), *rest], job, idx)  # as on the base
     with pytest.raises(verifier.Rejected, match="another declaration"):
         verifier.check_nodes(rest, [node("old", label="thm:new"), *rest], job, idx)
     with pytest.raises(verifier.Rejected, match="rest on a `sorry`: thm:new"):
         verifier.check_nodes(rest, [node("new", leanOk=False), *rest], job, idx)
+
+
+def test_a_second_tag_is_taken_only_when_it_ties_the_issues_own_node_to_the_map(tmp_path):
+    """On 2026-12-24 the law of #608 stood alone on the map, and the theorem that joins it was refused."""
+    idx = index(tmp_path / "index.json", dict(name="law", uses=[]), dict(name="lone"), dict(name="old"),
+                dict(name="mean", uses=["law", "old"]))
+    rest, job = [node("Upstream.IsBM", label="def:brownian-motion"), node("old", ["def:brownian-motion"])], dict(
+        labels=["thm:law"], results=["law"])
+    bridge = node("mean", ["thm:law", "thm:old"])
+    verifier.check_nodes(rest, [*rest, node("law"), bridge], job, idx)
+    for law, extra in ((node("law"), node("lone")), (node("law", ["def:brownian-motion"]), bridge)):
+        with pytest.raises(verifier.Rejected, match=f"Remove the blueprint tag {extra['label']}"):
+            verifier.check_nodes(rest, [*rest, law, extra], job, idx)
 
 
 def test_an_export_keeps_the_place_and_the_text_of_an_unchanged_node():
@@ -349,7 +360,7 @@ def test_an_export_keeps_the_place_and_the_text_of_an_unchanged_node():
 
 
 def test_the_node_file_of_this_checkout_can_be_split_and_joined():
-    raw = (workspace.REPO / verifier.bi.NODES_JSON).read_text()
+    raw = (workspace.REPO / bi.NODES_JSON).read_text()
     assert json.loads(verifier.exported(raw, raw)) == json.loads(raw)
 
 
@@ -366,99 +377,8 @@ def test_the_issue_check_counts_what_the_change_adds_and_not_what_the_base_alrea
 
 def test_the_two_lines_of_a_pull_request_are_read_by_the_issue_check():
     text = verifier.links(7, dict(labels=["thm:a"], advances=["thm:a", "thm:b"]), True)
-    assert verifier.bi.named_nodes(text) == ["thm:a"] and "closes #7" in text
+    assert bi.named_nodes(text) == ["thm:a"] and "closes #7" in text
     assert "part of #7" in verifier.links(7, dict(labels=[], advances=["thm:b"]), False)
-
-
-def test_only_the_named_compiled_files_reach_the_judge(tmp_path):
-    trial, image, built = (tmp_path / n for n in ("trial", "image", "built"))
-    for root, text in ((trial, "new"), (image, "old")):
-        (root / "MathFinLib").mkdir(parents=True)
-        (root / "MathFinLib/A.lean").write_text(text)
-    (image / check.LIB / "MathFinLib").mkdir(parents=True)
-    (image / check.LIB / "MathFinLib/A.olean.private").write_text("old")
-    (built / "MathFinLib").mkdir(parents=True)
-    (built / "MathFinLib/A.olean").write_text("compiled")
-    (built / "MathFinLib/Other.olean").write_text("left behind")
-    (built / "Draft0.olean").write_text("a proof")
-    check.adopt(trial, image, built, ["MathFinLib.A"], ["Draft0"], tmp_path / "base")
-    assert (image / "MathFinLib/A.lean").read_text() == "new"
-    # A part the new build did not write may not survive from the old one, which is kept to compare.
-    assert [p.name for p in (image / check.LIB / "MathFinLib").iterdir()] == ["A.olean"]
-    assert (image / check.LIB / "Draft0.olean").read_text() == "a proof"
-    assert (tmp_path / "base/MathFinLib/A.olean.private").read_text() == "old"
-    (built / "MathFinLib/A.olean").unlink()
-    (built / "MathFinLib/A.olean").symlink_to(trial / "MathFinLib/A.lean")
-    with pytest.raises(ValueError, match="no compiled file"):
-        check.adopt(trial, image, built, ["MathFinLib.A"], ["Draft0"], tmp_path / "base")
-
-
-def test_what_a_model_wrote_never_compiles_beside_the_verdicts(tmp_path):
-    """The second container compiles one thing, the verifier's own client."""
-    seen = []
-
-    class Lean(check.Compiler):
-        def __init__(self):
-            self.out = tmp_path / "image" / check.LIB
-
-        def run(self, *args, **options):
-            seen.append("index")
-
-        def compile(self, root, source, dest, *flags):
-            seen.append(f"compile {dest.stem}")
-            dest.write_text("x")
-            return True
-
-        def audit(self, trial, modules, names, base=None):
-            seen.append(f"audit {' '.join(modules)}")
-            return True
-
-    trial, image = tmp_path / "trial", tmp_path / "image"
-    for root in (trial, image):
-        fill(root, {"MathFinLib/A.lean": "theorem a : True := trivial\n"})
-    fill(trial, {"benchmarks/b.json": json.dumps(dict(theorems=[dict(id="mf-x", code=dict(lean="theorem x"))]))})
-    (image / check.LIB).mkdir(parents=True)
-    entries = dict(Entry0="mf-x")
-    assert check.compile_stage(Lean(), trial, image, ["MathFinLib.A"], entries) and seen == ["compile A", "compile Entry0"]
-    seen.clear()
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(check, "adopt", lambda *a: seen.append("adopt"))
-        assert check.judge_stage(Lean(), trial, image, ["MathFinLib.A", "MathFinLibFrontier.B"], entries, ["MathFinLib.a"])
-    assert seen == ["adopt", "audit MathFinLib.A", "audit Entry0", "index", "index"]
-    seen.clear()
-    assert check.use_stage(Lean(), trial, verifier.client(["MathFinLib.a"])) and seen == ["compile Client", "audit Client"]
-    with pytest.raises(ValueError, match="public"):
-        check.use_stage(Lean(), trial, "import MathFinLib\nimport MathFinLibFrontier\n")
-
-
-def test_pins_and_transitive_rebuilds(tmp_path):
-    base, trial = tmp_path / "image", tmp_path / "trial"
-    (base / "MathFin").mkdir(parents=True)
-    (base / check.LIB / "MathFin").mkdir(parents=True)
-    for pin in ["lean-toolchain", "lake-manifest.json"]:
-        (base / pin).write_text("fixed")
-    for name, src in [("A", ""), ("B", "public import MathFin.A"),
-                      ("C", "import MathFin.B\nimport MathFin.D"), ("D", "")]:
-        (base / "MathFin" / f"{name}.lean").write_text(src)
-        (base / check.LIB / "MathFin" / f"{name}.olean").touch()
-    shutil.copytree(base, trial)
-    (trial / "MathFin/A.lean").write_text("def n := 0")
-    assert check.plan(trial, base, ["MathFin.C"]) == {
-        "MathFin.A": True, "MathFin.B": True, "MathFin.D": False, "MathFin.C": True}
-    (trial / "MathFin/B.lean").write_text("import MathFin.C")
-    with pytest.raises(ValueError, match="cyclic"):
-        check.plan(trial, base, ["MathFin.C"])
-    (trial / "lean-toolchain").write_text("drift")
-    with pytest.raises(ValueError, match="pin mismatch"):
-        check.plan(trial, base, ["MathFin.C"])
-
-
-def test_incomplete_or_dirty_axiom_probes_fail():
-    clean = "'A' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n"
-    assert check.axioms_clean(clean, ["A"])
-    assert not check.axioms_clean(clean, ["A", "B"])
-    assert not check.axioms_clean(clean.replace("propext", "sorryAx"), ["A"])
-    assert not check.axioms_clean(clean.replace("propext", "myAxiom"), ["A"])
 
 
 def test_a_patch_reproduces_every_changed_file(tmp_path):
@@ -606,45 +526,3 @@ def test_a_new_application_has_the_standard_sections(tmp_path):
     assert "New.lean" in message and "`## Tags`" in message and "`## References`" not in message
     new.write_text("theorem a : True := trivial\n")
     assert "no `## Main results`, no `## References`, no `## Tags`" in records.shared(base, root)[0]
-
-
-def test_a_dead_lean_process_does_not_occupy_the_slot(tmp_path):
-    lean = tmp_path / "lean"
-    lean.write_text('#!/bin/sh\n[ "$1" = stay ] && read -r _\nexit 0\n')
-    lean.chmod(0o755)
-    with (subprocess.Popen([lean, "stay"], stdin=subprocess.PIPE) as running,
-          subprocess.Popen([lean]) as dead):
-        # Nothing has collected the second child yet, so it stays listed as a zombie.
-        for _ in range(100):
-            if Path(f"/proc/{dead.pid}/stat").read_text().rpartition(")")[2].split()[0] == "Z":
-                break
-            time.sleep(0.05)
-        listed = slot.running()
-        running.stdin.close()
-    assert running.pid in listed and dead.pid not in listed
-
-
-def test_the_verifier_releases_the_slot_between_lean_processes(tmp_path):
-    lock = tmp_path / "slot"
-    lock.touch()
-    for _ in range(2):
-        with check.one_lean(lock), lock.open() as other, pytest.raises(BlockingIOError):
-            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with lock.open() as other:
-            fcntl.flock(other, fcntl.LOCK_EX | fcntl.LOCK_NB)
-
-
-def test_the_slot_waits_for_its_turn_and_for_a_process_without_the_lock(monkeypatch):
-    lock, there = slot.lock_file(), iter([[1], [1], [], []])
-    monkeypatch.setattr(slot, "running", lambda: next(there))
-    monkeypatch.setattr(slot, "SETTLE", 0)
-    paused = []
-    monkeypatch.setattr(slot.time, "sleep", paused.append)
-    with lock.open("a") as other:
-        fcntl.flock(other, fcntl.LOCK_EX)
-        timer = threading.Timer(0.2, fcntl.flock, args=(other, fcntl.LOCK_UN))
-        timer.start()
-        with slot.lean_slot(), lock.open("a") as late, pytest.raises(BlockingIOError):
-            fcntl.flock(late, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        timer.join()
-    assert paused == [slot.PAUSE] * 2

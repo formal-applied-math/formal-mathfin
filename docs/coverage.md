@@ -528,6 +528,26 @@ In the [worked example](../MathFinLibExamples/Applications/TypicalPoolLoss.lean)
 default rate of a pool is below the median, and the median is below the expected rate, for `π` and
 `ρ` below `1/2`.
 
+### Rho from the payoff (2026-12-25)
+
+One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
+([`PathwiseRho.lean`](../MathFinLib/Models/BlackScholes/PathwiseRho.lean)). For a payoff `f` that is
+Lipschitz in the terminal price, and positive spot, volatility and maturity, the discounted expected
+payoff has rate derivative `e^{−rτ} τ E[f'(S_T) S_T − f(S_T)]`
+(`hasDerivAt_discounted_integral_bsTerminal_r`). The payoff need not be differentiable: it is so at
+almost every terminal price (`ae_differentiableAt_bsTerminal`), and the difference quotients have an
+integrable bound. For the call the formula has the value `K τ e^{−rτ} Φ(d₂)` of the closed form
+(`pathwiseRho_call`).
+
+In [`PayoffFlow.lean`](../MathFinLib/Models/BlackScholes/PayoffFlow.lean) one lemma,
+`sum_mul_price_nonneg_of_payoff`, takes a linear inequality between integrable payoffs to the same
+inequality between prices. The monotone, antitone and convex cases for integrable payoffs follow
+from it, and the six call and put
+theorems in the spot and the strike are their instances, with unchanged statements.
+
+Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
+Lipschitz, such as digitals.
+
 ### The SVI slice-crossing quartic (2026-12-24)
 
 `mf-svi-crossing-quartic` (module `MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean`)
