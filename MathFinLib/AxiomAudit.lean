@@ -1454,13 +1454,13 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.jumpDiffusion_logContract_sub_variance
 
-/-- info: 'Real.exp_lt_quadratic_of_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.exp_lt_quadratic_of_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms Real.exp_lt_quadratic_of_neg
+#print axioms MathFinLib.exp_lt_quadratic_of_neg
 
-/-- info: 'Real.exp_le_quadratic_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.exp_le_quadratic_of_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms Real.exp_le_quadratic_of_nonpos
+#print axioms MathFinLib.exp_le_quadratic_of_nonpos
 
 /-- info: 'MathFinLib.integral_jumpBias_nonpos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
