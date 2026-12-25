@@ -43,6 +43,8 @@ MSC 91G30
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal

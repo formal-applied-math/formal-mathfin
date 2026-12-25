@@ -407,15 +407,15 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonPredictable.simpleAssemblyT_denseRange
 
-/-- info: 'MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralCLM.itoIntegralCLM_norm
+#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm
 
 /-! ## Unbounded-horizon `[0,∞)` Itô integral CLM (Summit B / B2) -/
 
-/-- info: 'MathFinLib.ItoIntegralL2.itoIntegralL2_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralL2.itoIntegralL2_norm
+#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm
 
 /-! ## Process-level elementary Itô integral `t ↦ (V●B)_t` — genuine `L²` content -/
 
@@ -1482,9 +1482,9 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.WienerIntegralL2.wiener_assembly_isometry
 
-/-- info: 'MathFinLib.ItoIntegralCLM.itoIntegralCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralCLM.itoIntegralCLM
+#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
 
 /-- info: 'MathFinLib.discrete_ito_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -1532,6 +1532,10 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.condExp_adapted_mul_increment
 
+/-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess
+
 /-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale
@@ -1564,41 +1568,40 @@ namespace MathFinLib.AxiomAudit
 
 -- Summit B / B1b (2026-06-12): the GENERAL-integrand Itô integral
 -- `(φ●B)_t = ∫₀ᵗ φ dB` for `φ ∈ L2Predictable[0,T]`, built by extending B1a's
--- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`).
+-- t-process along the dense `simpleAssemblyT` (`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`).
 -- The key identity `(φ●B)_t = E[∫₀ᵀ φ dB | 𝓕_t]` gives the L² martingale property,
 -- a.e.-adaptedness, the contraction and terminal Itô isometry, and L²-continuity.
--- The explicit time-indexed isometry E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds is deferred.
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_eq_condExpL2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_eq_condExpL2
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoIntegralProcessGen_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoIntegralProcessGen_isMartingale
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_aeStronglyMeasurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_aeStronglyMeasurable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_aeStronglyMeasurable
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_aeStronglyMeasurable
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_le
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_le
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_terminal
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_terminal
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoIntegralProcessGen_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoIntegralProcessGen_l2_continuous
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous
 
--- The deferred per-`t` Itô isometry `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ²`
--- (`Probability/Brownian/Ito/ItoIntegralProcessIsometry.lean`), proved by density-transferring the
+-- The Itô isometry at each `t`, `E[(φ●B)_t²] = ∫_{(0,t]×Ω} φ²`
+-- (`Probability/Brownian/Ito/Filtered/CommonProcessIsometry.lean`), proved by density-transferring the
 -- band-restricted simple-process isometry against the band-truncation CLM.
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcessCLM_norm_sq
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq
 
 -- Covariation of Itô integrals (2026-06-23): the BILINEAR Itô isometry. The Itô
 -- integral, bundled as a `LinearIsometry` (`itoIsometry`), preserves the
@@ -1630,43 +1633,40 @@ namespace MathFinLib.AxiomAudit
 -- subsequence), so their uniform limit `itoContinuousMod` is pathwise continuous,
 -- equals the L² process `itoProcessCLM T t φ` a.e. at every `t ≤ T` (a modification,
 -- via `tendstoInMeasure_ae_unique`), and is bundled by `exists_continuous_modification_itoProcess`
--- (`Probability/Brownian/Ito/ItoIntegralProcessContinuousModification.lean`). Non-redundant: Degenne's
+-- (`Probability/Brownian/Ito/Filtered/CommonContinuous.lean`). Non-redundant: Degenne's
 -- general càdlàg modification is `sorry`-backed, and this L²+Doob route yields a
 -- genuinely continuous (not merely càdlàg) version.
 
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.itoContinuousMod_modification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod_modification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.itoContinuousMod_modification
+#print axioms MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod_modification
 
 /-- info: 'MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod_continuousOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod_continuousOn
 
-/-- info: 'MathFinLib.ItoIntegralProcessContinuousModification.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonContinuous.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessContinuousModification.exists_continuous_modification_itoProcess
+#print axioms MathFinLib.FilteredIto.CommonContinuous.exists_continuous_modification_itoProcess
 
--- The IsLocalMartingale follow-on (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`):
--- the everywhere-continuous representative of the modification, adapted to the
--- NULL-AUGMENTED Brownian filtration `𝓕ᴮ ⊔ 𝓝`, is a genuine `IsLocalMartingale`.
--- The measure-theoretic heart is `condExp_sup_nulls` — conditioning on the null
--- augmentation agrees a.e. with conditioning on `𝓕ᴮ` (proved via the σ-algebra crux
--- `exists_ae_eq_of_sup_nulls`), which transfers the L² martingale property to the
--- a.e.-defined modification while repairing it into an everywhere-continuous adapted
--- process — the `∀ ω, IsCadlag` hypothesis of Degenne's `Martingale.IsLocalMartingale`.
-/-- info: 'MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+-- The Itô integral on the half-line (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`): up to
+-- `T` it only reads the integrand on `(0, T]` (`itoProcessL2Inf_eq_itoProcessCLM`), so the
+-- continuous versions on the intervals `[0, n]` glue to one continuous version, a martingale of the
+-- filtration completed by the null sets.
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf
 
--- The [0,∞) crown (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`): the per-horizon
--- continuous local martingales are glued — horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
--- itself resting on the `[0,T]` `SimpleProcess` clamp) makes each a modification of the SAME
--- unbounded-horizon process, and `indistinguishable_of_modification_on` agrees them on overlaps —
--- into a single everywhere-continuous local martingale on the WHOLE half-line, whose martingale
--- property is the GLOBAL `itoProcessL2Inf_isMartingale` through `condExp_sup_nulls` (no horizon clamp).
-/-- info: 'MathFinLib.ItoLocalMartingaleInfinite.exists_continuous_localMartingale_modification_infinite' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoLocalMartingaleInfinite.exists_continuous_localMartingale_modification_infinite
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM
+
+-- Conditioning on the completed σ-algebra agrees almost everywhere with conditioning on `ℱ t`.
+/-- info: 'MathFinLib.ItoLocalMartingale.condExp_sup_nulls' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ItoLocalMartingale.condExp_sup_nulls
 
 /-! ## Finite-Ω Fundamental Theorem of Asset Pricing (Harrison–Pliska, 2026-06-25) -/
 
@@ -4823,10 +4823,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.martingale_div_dynamicLogOptimal
 
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
-
 /-- info: 'MathFinLib.FilteredIto.CommonIntegral.isStochasticIntegral_stopped' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonIntegral.isStochasticIntegral_stopped
@@ -6400,23 +6396,18 @@ Quot.sound] -/
 
 /-! ### The Itô integral process as a martingale (#186)
 
-`itoProcess_isMartingale` is the Itô integral process of a general integrand as a bundled
+`itoProcess_martingale` is the Itô integral process of a general integrand as a bundled
 `Martingale`, through which `pricesGainsAtZero_self` is derived. -/
-
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale' depends on axioms: [propext,
-Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale
 
 /-- info: 'MathFinLib.pricesGainsAtZero_self' depends on axioms: [propext, Classical.choice,
 Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.pricesGainsAtZero_self
 
-/-- info: 'MathFinLib.ItoIntegralProcessGeneral.itoProcess_ae_eq' depends on axioms: [propext,
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_ae_eq' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessGeneral.itoProcess_ae_eq
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_ae_eq
 
 /-! ### Girsanov under Novikov's condition; the EMM of a predictable θ (#311, #40)
 
@@ -6475,16 +6466,6 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
 
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm
-
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT_norm' depends on
-axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT_norm
-
 /-- info: 'MathFinLib.FilteredIto.CommonLift.integralL2_commutes' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6505,10 +6486,10 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.sup_const
 
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLMT_sq' depends on
+/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLM_sq' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLMT_sq
+#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLM_sq
 
 /-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula' depends on
 axioms: [propext, Classical.choice, Quot.sound] -/

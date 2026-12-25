@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.Algebra.Order.Floor
+public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Gronwall's inequality on the nonnegative time axis
@@ -22,6 +23,8 @@ continuous.
 * `MathFinLib.Volterra.setIntegral_pow_Ioc_timeMeasure`: `∫₀ˢ uⁿ du = sⁿ⁺¹ / (n + 1)`.
 * `MathFinLib.Volterra.iterate_integral_le`: functions that are bounded one by the integral of the
   other, `uₙ₊₁(t) ≤ K ∫₀ᵗ uₙ`, decay like `(K t)ⁿ / n!`.
+* `MathFinLib.Volterra.existsUnique_fixedPoint_of_volterra`: a map of a complete normed group whose
+  energies satisfy a Volterra inequality has exactly one fixed point.
 * `MathFinLib.Volterra.gronwall_timeMeasure`: Gronwall's inequality. Let `A, C ≥ 0`. If
   `u(t) ≤ A + C ∫₀ᵗ u` on `[0, T]` and `u` is integrable and bounded above there, then
   `u(t) ≤ A e^{C t}`.
@@ -48,8 +51,7 @@ open scoped NNReal ENNReal
 
 namespace MathFinLib.Volterra
 
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.ItoIntegralProcessGeneral (timeMeasure_Ioc_eq_interval)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_Ioc_eq_interval)
 
 /-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
 theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :
@@ -90,6 +92,36 @@ theorem iterate_integral_le {u : ℕ → ℝ≥0 → ℝ} {T : ℝ≥0} {K M : �
     push_cast
     field_simp
     ring
+
+/-- **A Volterra map has a unique fixed point.** Let `E_s` be energies on a complete normed group,
+with `E_s(z) ≤ ‖z‖²` for `s ≤ T` and `‖z‖² ≤ E_T(z)`, and let
+`E_s(Φ x - Φ y) ≤ K ∫₀ˢ E_u(x - y) du` for `s ≤ T`. The map `Φ` need not be a contraction, but its
+`n`-th iterate has the squared Lipschitz constant `(K T)ⁿ / n!`, which tends to zero. -/
+theorem existsUnique_fixedPoint_of_volterra {X : Type*} [NormedAddCommGroup X] [CompleteSpace X]
+    {Φ : X → X} {E : ℝ≥0 → X → ℝ} {T : ℝ≥0} {K : ℝ} (hK : 0 ≤ K)
+    (hE : ∀ s ≤ T, ∀ z, E s z ≤ ‖z‖ ^ 2) (hET : ∀ z, ‖z‖ ^ 2 ≤ E T z)
+    (hint : ∀ z, IntegrableOn (fun u ↦ E u z) (Set.Ioc 0 T) timeMeasure)
+    (hΦ : ∀ x y, ∀ s ≤ T, E s (Φ x - Φ y) ≤ K * ∫ u in Set.Ioc 0 s, E u (x - y) ∂timeMeasure) :
+    ∃! x, Φ x = x := by
+  have hiter (x y : X) (n : ℕ) :
+      ‖Φ^[n] x - Φ^[n] y‖ ^ 2 ≤ ‖x - y‖ ^ 2 * ((K * T) ^ n / n.factorial) :=
+    (hET _).trans (iterate_integral_le (u := fun n s ↦ E s (Φ^[n] x - Φ^[n] y)) hK
+      (fun _ _ ht ↦ (hint _).mono_set (Set.Ioc_subset_Ioc_right ht)) (fun s hs ↦ hE s hs _)
+      (fun n s hs ↦ by
+        simp only [Function.iterate_succ_apply']
+        exact hΦ _ _ s hs) n T le_rfl)
+  obtain ⟨n, hn⟩ : ∃ n : ℕ, (K * T) ^ n / n.factorial < (1 / 2 : ℝ) ^ 2 :=
+    ((FloorSemiring.tendsto_pow_div_factorial_atTop (K * T : ℝ)).eventually_lt_const
+      (by positivity)).exists
+  have hc : ContractingWith (1 / 2) Φ^[n] := by
+    refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun x y ↦ ?_⟩
+    rw [dist_eq_norm, dist_eq_norm]
+    refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
+    rw [mul_pow _ ‖x - y‖, mul_comm]
+    exact (hiter x y n).trans
+      (mul_le_mul_of_nonneg_left (by simpa using hn.le) (sq_nonneg _))
+  exact ⟨hc.fixedPoint _, hc.isFixedPt_fixedPoint_iterate,
+    fun y hy ↦ hc.fixedPoint_unique (Function.IsFixedPt.iterate hy n)⟩
 
 /-- **Gronwall's inequality** for integrals over `(0, t]`. The function `A e^{C t}` solves the
 equality, so the difference `v = u - A e^{C t}` satisfies `v(t) ≤ C ∫₀ᵗ v`, and iterating this gives
