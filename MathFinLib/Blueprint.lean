@@ -7527,6 +7527,16 @@ attribute [blueprint "thm:kramkov-schachermayer"
   finitely many dates. -/)]
   MathFinLib.exists_optimal_localizedGain
 
+attribute [blueprint "def:optimal-plan-bid-ask"
+  (title := "Optimal consumption plan at bid and ask prices")
+  (statement := /-- At finitely many dates, a consumption plan at bid and ask prices consists of
+  adapted purchases and sales of the assets, both nonnegative, and an adapted consumption, such that
+  the initial holdings of cash and assets are exactly used up after the last date
+  (`IsConsumptionPlan`). It is optimal when its consumption stays in the domain of the utility at
+  each date and state, and no plan that does so has a larger expected total utility. With equal bid
+  and ask prices this is the frictionless problem. -/)]
+  MathFinLib.IsOptimalPlan
+
 attribute [blueprint "thm:shadow-price-finite"
   (title := "Shadow prices exist on a finite probability space")
   (statement := /-- On a finite probability space where every state has positive probability, with
