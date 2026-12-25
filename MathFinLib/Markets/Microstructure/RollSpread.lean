@@ -5,7 +5,7 @@ Authors: Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Dependence.CorrelationFallacies
+public import MathFinLib.Probability.Laws.Rademacher
 
 /-!
 # Roll (1984): the bid-ask bounce spread estimator
@@ -16,7 +16,7 @@ Roll's model of a mid-price `m_t` contaminated by bid-ask bounce: the observed t
 
 where `s ≥ 0` is the (constant) bid-ask spread and `q_t ∈ {-1, +1}` is the trade-direction
 indicator (buy/sell), modelled as a fair random sign (`rademacher`, from
-`MathFinLib.Probability.Dependence.CorrelationFallacies`). Roll's economic assumptions — stated
+`MathFinLib.Probability.Laws.Rademacher`). Roll's economic assumptions — stated
 here as
 explicit, named hypotheses, since the original note leaves them implicit — are:
 

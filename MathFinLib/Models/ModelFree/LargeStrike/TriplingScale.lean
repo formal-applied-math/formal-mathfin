@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -33,7 +33,7 @@ sit at the top of the ramps, and the two indices of `Indices.lean` read differen
 
 The law has all moments and unbounded support. With its atoms spread over short intervals
 (`TriplingScale.spreadLaw 2`, below) it is the law of the counterexample to Piterbarg's formula
-(`PiterbargConjecture.lean` (in `Models/ModelFree/LargeStrike/`)).
+(`PiterbargFormula.lean`, in this folder).
 
 The scale is a relative of the example that closes Section 4 of Gulisashvili's paper, (63)–(65):
 constant on `[n, n + 1 − δ_n]`, then a linear ramp, with heights `a_{n+1} = 3 a_n + 4 log (2n)`
@@ -45,7 +45,8 @@ its exponential-moment index is still `1`, while for `c ≥ 0` its tail index is
 (`TriplingScale.tailExpMomentIndex_spreadLaw`). At `c = 2` the interval is as short as the
 stretch that holds the ramp below the atom, and the indices are `1` and `3` as for the atoms; at
 `c = 0` the intervals are the half cells `(n + 1, n + 3/2]` and both indices are `1`; in between
-the tail index is `1 + c`. The general statements are in `SpreadAtoms.lean`.
+the tail index is `1 + c`. The general statements are in
+`Probability/Laws/ExpMoment/SpreadAtoms.lean`.
 
 ## Main definitions
 
@@ -288,7 +289,8 @@ theorem expMomentIndex_law : expMomentIndex law scale = 1 :=
 scale is at most `(n + 1) · 3 ^ n`, a third of its value at the atom, except on the ramp, whose
 width `exp (−2 · scale (n + 1))` outweighs the height of the integrand there. -/
 theorem lintegral_tail_law_lt_top {p : ℝ} (hp0 : 0 ≤ p) (hp : p < 3) :
-    ∫⁻ x, (∫⁻ y in Ioo 0 x, ENNReal.ofReal (rexp (p * scale y))) ∂law < ∞ := by
+    tailExpIntegral law scale p < ∞ := by
+  simp only [tailExpIntegral]
   rw [law, lintegral_expAtomLaw_lt_top_iff succ_le_scale_succ]
   have hδ : 0 < 3 - p := sub_pos.2 hp
   refine (ENNReal.tsum_le_tsum (g := fun n : ℕ ↦
@@ -498,7 +500,10 @@ spread uniformly over the interval `(n + 1, n + 1 + width c n]` to its right, of
 `min (1/2) (exp (−c · scale (n + 1)))`. At `c = 2` the interval is as short as the stretch that
 holds the ramp ending at the atom (`width_two`); for `c ≤ 0` it is the half cell
 `(n + 1, n + 3/2]` (`width_of_nonpos`), so the laws with `c ≤ 0` are one law
-(`spreadLaw_of_nonpos`). -/
+(`spreadLaw_of_nonpos`). The parameter shows that the width of the intervals sets the gap between
+the two indices: the exponential-moment index is `1` for every `c`, and for `c ≥ 0` the tail index
+is `min (3, 1 + c)` (`tailExpMomentIndex_spreadLaw`). The counterexample to Piterbarg's formula
+uses `c = 2` only. -/
 noncomputable def spreadLaw (c : ℝ) : Measure ℝ :=
   expSpreadLaw scale (fun n ↦ (n : ℝ) + 1) (width c)
 

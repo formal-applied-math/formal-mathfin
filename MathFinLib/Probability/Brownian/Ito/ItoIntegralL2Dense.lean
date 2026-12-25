@@ -33,7 +33,7 @@ from the *finite-horizon* density machinery (`Filtered/CommonPredictable`) by a 
 exhaustion of the time axis:
 
 * the basic predictable rectangles `Ioc a b ×ˢ F` / `{0} ×ˢ F₀` are a π-system
-  generating the predictable σ-algebra (`predictableRect`,
+  generating the predictable σ-algebra (`Filtration.predictableRectangles`,
   T-independent — reused verbatim);
 * a function `g ∈ L²(trim_full)` orthogonal to every rectangle indicator has
   vanishing set-integral over every rectangle (`itoOrthRect`);
@@ -81,7 +81,7 @@ predictable integrands, MSC 60H05, MSC 60G07
 
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure timeMeasure_singleton)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict
-    predictableRect generateFrom_predictableRect isPiSystem_predictableRect
+    generateFrom_predictableRectangles
     setIntegral_eq_zero_of_orthogonal_pred iocSPT trim_singleton_zero_prod_eq_zero)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
@@ -163,7 +163,7 @@ private lemma itoOrthRect
     (g : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod))
     (h_orth : ∀ V : SimpleProcess ℝ ℱ,
       ⟪simpleAssembly (μ := μ) V, g⟫_ℝ = 0) :
-    ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+    ∀ R ∈ ℱ.predictableRectangles,
       ∫ z in R, g z ∂((timeMeasure.prod μ).trim ℱ.predictable_le_prod) = 0 := by
   intro R hR
   rcases hR with ⟨F₀, hF₀, rfl⟩ | ⟨a, b, F, _hab, hF, rfl⟩
@@ -191,15 +191,15 @@ private lemma aezeroOfOrth
     (g : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure.prod μ).trim ℱ.predictable_le_prod] 0 := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have h_rect := itoOrthRect (μ := μ) g h_orth
-  -- predictable-measurability of any rectangle in `predictableRect`
-  have hRpred : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+  -- predictable-measurability of any predictable rectangle
+  have hRpred : ∀ R ∈ ℱ.predictableRectangles,
       MeasurableSet[ℱ.predictable] R := by
     intro R hR
-    rw [← generateFrom_predictableRect ℱ]
+    rw [← generateFrom_predictableRectangles ℱ]
     exact MeasurableSpace.measurableSet_generateFrom hR
   -- the finite frames
   set Φ : ℕ → Set (ℝ≥0 × Ω) := fun n ↦ Set.Ioc 0 ((n : ℝ≥0) + 1) ×ˢ Set.univ with hΦ
-  have hΦ_mem : ∀ n, Φ n ∈ predictableRect (mΩ := mΩ) ℱ := fun n ↦
+  have hΦ_mem : ∀ n, Φ n ∈ ℱ.predictableRectangles := fun n ↦
     Or.inr ⟨0, (n : ℝ≥0) + 1, by positivity, Set.univ, MeasurableSet.univ, rfl⟩
   have hΦ_meas : ∀ n, MeasurableSet[ℱ.predictable] (Φ n) :=
     fun n ↦ hRpred _ (hΦ_mem n)
@@ -220,7 +220,7 @@ private lemma aezeroOfOrth
         =ᵐ[trimMeasureT (μ := μ) ((n : ℝ≥0) + 1) ℱ]
           (g : ℝ≥0 × Ω → ℝ) := hmemn.coeFn_toLp
     -- orthogonality of `g` transfers to `trimMeasureT (n+1)`
-    have h_transfer_g : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+    have h_transfer_g : ∀ R ∈ ℱ.predictableRectangles,
         ∫ z in R, (g : ℝ≥0 × Ω → ℝ) z
           ∂(trimMeasureT (μ := μ) ((n : ℝ≥0) + 1) ℱ) = 0 := by
       intro R hR
@@ -237,10 +237,10 @@ private lemma aezeroOfOrth
           Measure.restrict_restrict (hRpred R hR)]
       rw [h_eq]
       by_cases hne : (R ∩ Φ n).Nonempty
-      · exact h_rect _ (isPiSystem_predictableRect ℱ R hR (Φ n) (hΦ_mem n) hne)
+      · exact h_rect _ (ℱ.isSetSemiring_predictableRectangles.isPiSystem R hR (Φ n) (hΦ_mem n) hne)
       · rw [Set.not_nonempty_iff_eq_empty.mp hne, setIntegral_empty]
     -- transfer to `gₙ`, then apply the finite-horizon lemma
-    have h_transfer : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+    have h_transfer : ∀ R ∈ ℱ.predictableRectangles,
         ∫ z in R, (gₙ : ℝ≥0 × Ω → ℝ) z
           ∂(trimMeasureT (μ := μ) ((n : ℝ≥0) + 1) ℱ) = 0 := by
       intro R hR

@@ -76,7 +76,7 @@ Doob–Meyer, MSC 60G44, MSC 60H05
 
 open MathFinLib.FilteredIto.CommonProcessGeneral
   (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRect)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRectangles)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
@@ -130,7 +130,7 @@ omit [IsProbabilityMeasure μ] in
 exactly what predictability buys, and it is the only reason the bracket ends up adapted. -/
 private theorem predictable_le_traceAlg (a b : ℝ≥0) :
     ℱ.predictable ≤ traceAlg ℱ a b := by
-  rw [← generateFrom_predictableRect ℱ]
+  rw [← generateFrom_predictableRectangles ℱ]
   refine MeasurableSpace.generateFrom_le ?_
   rintro S (⟨F₀, _hF₀, rfl⟩ | ⟨c, d, _hcd, F, hF, rfl⟩)
   · change MeasurableSet[bandAlg ℱ b]

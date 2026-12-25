@@ -139,6 +139,43 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-25 — corpus 1575, modules 1810 — limits of the tree, laws of Brownian motion, and Poisson measures
+
+The branch joins fifteen contributed pull requests, by axknxla, Yang Ye and Aleksey Salkutsan. Three
+reviewers split the eight lenses over the first twelve, and one reader took each of the last three. No
+theorem is false or vacuous, and no header names a wrong author. The findings below were fixed on
+the branch unless they appear under next work.
+
+- **Inspired math.** The American put of the binomial tree converges to the Black–Scholes American
+  put, over all stopping rules. The whole path of the log-price converges, by Donsker's invariance
+  principle. Every martingale of a Brownian filtration has a stochastic integral, with no second
+  moment asked. The Burkholder–Davis–Gundy inequalities, the law of the iterated logarithm and the
+  existence of Poisson random measures are proved.
+- **Architectural ingenuity.** The value of stopping Brownian motion with drift depends on nothing
+  but its law. This was proved for the put. It is now stated for any bounded continuous reward
+  (`stoppingValue_logState_eq`), and the equality of the American put for the raw and the usual
+  filtration is a corollary, with no condition on the strike or the rate.
+- **Coherence.** That the integrand of a square-integrable martingale is square integrable had a
+  proof of its own, 75 lines long. It is the case `p = 2` of the moment inequality. The law of a copula,
+  the constant hazard and the measurability of a sum over a random number of marks each had a second
+  copy.
+- **First principles.** The representation of integrable claims says which part is unique, in the
+  corpus entry as well as in the library.
+- **Prose against statement.** The default probability of a loan is between 0 and 1 where the density
+  of the pool loss is given a credit meaning. The criterion for the revealed market is an equivalence
+  and reads as one. The counterexample to Piterbarg's formula names whose formula it is and what it
+  refutes. The limit of the path does not claim more for discontinuous functionals than it proves.
+- **Credit.** Aleksey Salkutsan holds the copyright of the downside metrics, at their request. The
+  notes on contributors list the new results.
+
+### Next work in order
+
+1. One convergence argument for the three limits of the binomial tree. [#1077]
+2. The iterated explicit finite-difference scheme is stable. One step is monotone and bounded
+   already. [#615]
+3. The mixture density of the Ornstein–Uhlenbeck equation is the law of its solution. [#1079]
+4. Small repetitions. [#1078]
+
 ## 2026-12-25 — corpus 1545, modules 1769 — one Itô integral
 
 Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
@@ -3395,7 +3432,7 @@ clipping bound. The rebuilt map has 197 proved nodes and no disconnected compone
    density has unit mean, while independent increments under that density remain to prove. [#311]
 3. Derive independent exponential interarrivals from the counting-process law, then connect the
    embedded insurance walk to ruin in continuous time. [#22]
-4. Identify the replicating holding of a general claim by Clark–Ocone. [#182]
+4. Identify the replicating holding of a general claim by Clark–Ocone. [#886]
 5. Express coherent-risk representing measures and the one-period martingale probability vectors
    on the standard simplex. [#478]
 6. For the contract pricing trunk, express the autocall first-hit predicate directly through

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.MeasurableCluster
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
@@ -243,32 +244,14 @@ theorem exists_replicating_holdings_ae_unique [DecidableEq J]
           ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), ∀ i, Δ' i z = Δ i z := by
   subst hℱ
   obtain ⟨φ, hφ, huniq⟩ := existsUnique_sum_itoIntegral_representation h hBcont T H hH
-  let A : ℝ≥0 × Ω → Matrix J J ℝ := fun z ↦ Matrix.of fun i j ↦ Λ i j z
-  let Δ : J → ℝ≥0 × Ω → ℝ := fun i z ↦ ((fun j ↦ φ j z) ᵥ* (A z)⁻¹) i
-  have hsolve : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
-      (fun i ↦ Δ i z) ᵥ* A z = fun j ↦ φ j z := by
-    filter_upwards [hΛ] with z hz
-    change ((fun j ↦ φ j z) ᵥ* (A z)⁻¹) ᵥ* A z = _
-    rw [vecMul_vecMul, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hz), vecMul_one]
-  refine ⟨Δ, φ, fun i ↦ ?_, fun j ↦ ?_, hφ, fun d Δ' φ' hφ' hrep ↦ ?_⟩
-  · let _ : MeasurableSpace (ℝ≥0 × Ω) := (jointNatFiltration hBmeas).predictable
-    have hA : Measurable fun z (i j : J) ↦ Λ i j z :=
-      .of_eval fun i ↦ .of_eval fun j ↦ (Lp.stronglyMeasurable (Λ i j)).measurable
-    have hdet : Continuous fun a : J → J → ℝ ↦ (Matrix.of a).det :=
-      Continuous.matrix_det (A := fun a : J → J → ℝ ↦ Matrix.of a) continuous_id
-    have hadj (j k : J) : Continuous fun a : J → J → ℝ ↦ (Matrix.of a).adjugate j k :=
-      (Continuous.matrix_adjugate (A := fun a : J → J → ℝ ↦ Matrix.of a)
-        continuous_id).matrix_elem j k
-    have hinv (j k : J) : Measurable fun z ↦ (A z)⁻¹ j k := by
-      have he : (fun z ↦ (A z)⁻¹ j k) = fun z ↦ (A z).det⁻¹ * (A z).adjugate j k := by
-        funext z
-        rw [inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
-      rw [he]
-      exact (hdet.measurable.comp hA).inv.mul ((hadj j k).measurable.comp hA)
-    exact Finset.measurable_sum _ fun j _ ↦
-      (Lp.stronglyMeasurable (φ j)).measurable.mul (hinv j i)
-  · filter_upwards [hsolve] with z hz
-    exact (congrFun hz j).symm
+  obtain ⟨Δ, hΔm, hΔ⟩ :=
+    let : MeasurableSpace (ℝ≥0 × Ω) := (jointNatFiltration hBmeas).predictable
+    exists_measurable_sum_mul_eq_iff (A := fun z ↦ Matrix.of fun i j ↦ Λ i j z)
+      (fun i j ↦ (Lp.stronglyMeasurable (Λ i j)).measurable)
+      fun j ↦ (Lp.stronglyMeasurable (φ j)).measurable
+  refine ⟨Δ, φ, hΔm, fun j ↦ ?_, hφ, fun d Δ' φ' hφ' hrep ↦ ?_⟩
+  · filter_upwards [hΛ] with z hz
+    exact ((hΔ z hz fun i ↦ Δ i z).2 fun _ ↦ rfl) j |>.symm
   · have hrep' : (⇑H) =ᵐ[μ]
         fun ω ↦ d + (vectorItoIsometry h T (WithLp.toLp 2 φ')) ω := by
       rw [vectorItoIsometry_apply]
@@ -282,12 +265,8 @@ theorem exists_replicating_holdings_ae_unique [DecidableEq J]
     have hall : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
         ∀ j, φ j z = ∑ i, Δ' i z * Λ i j z :=
       ae_all_iff.mpr fun j ↦ hφφ ▸ hφ' j
-    filter_upwards [hall, hsolve, hΛ] with z h1 h2 hz i
-    have hunit : IsUnit (A z) := (isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hz)
-    have heq : (fun i ↦ Δ' i z) ᵥ* A z = (fun i ↦ Δ i z) ᵥ* A z := by
-      rw [h2]
-      exact funext fun j ↦ (h1 j).symm
-    exact congrFun (vecMul_injective_of_isUnit hunit heq) i
+    filter_upwards [hall, hΛ] with z h1 hz
+    exact (hΔ z hz fun i ↦ Δ' i z).1 fun j ↦ (h1 j).symm
 
 /-! ### The pricing law -/
 

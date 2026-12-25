@@ -66,7 +66,6 @@ the driver `f` is minus the one of Hu, Imkeller and Müller.
 * `isGreatest_integral_caraUtility`: the value of the problem for exposures.
 * `isScalarBSDESolution_of_deterministic`: the solution for deterministic coefficients.
 * `ae_le_of_constraint_subset`: `Y` is larger under a stricter constraint.
-* `measurable_matrix_inv_apply`: the entries of an inverse matrix are measurable.
 * `IsEllipticMarket.isGreatest_integral_caraUtility_of_deterministic`: Merton's problem with
   constraints, in closed form for deterministic coefficients.
 * `IsEllipticMarket.exists_isGreatest_integral_caraUtility`: the theorem for stocks.
@@ -91,10 +90,10 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set Metric
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation condExp_sup_nulls)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)
+open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open scoped NNReal ENNReal RealInnerProductSpace Matrix
 
 namespace MathFinLib
@@ -842,43 +841,6 @@ theorem ae_le_of_constraint_subset (hBc : ∀ j ω, Continuous fun t ↦ B j t �
   · exact infDist_nonneg
   · exact infDist_le_infDist_of_subset (hCC' t ω) ⟨v, hv⟩
 
-/-! ### The Brownian filtration -/
-
-section Brownian
-
-variable {hBm : ∀ j t, Measurable (B j t)}
-
-omit [Fintype J] in
-/-- What the Brownian motions and the null sets tell at the time `0` is constant. -/
-theorem exists_ae_eq_const_of_measurable_zero [Finite J]
-    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {G : Ω → ℝ}
-    (hG : StronglyMeasurable[nullAugmentation (jointNatFiltration hBm) μ 0] G) {M : ℝ}
-    (hGM : ∀ᵐ ω ∂μ, |G ω| ≤ M) : ∃ y, ∀ᵐ ω ∂μ, G ω = y := by
-  have := Fintype.ofFinite J
-  have hG2 : MemLp G 2 μ := .of_bound (hG.mono (Filtration.le _ 0)).aestronglyMeasurable M hGM
-  have h1 : G =ᵐ[μ] μ[G | jointNatFiltration hBm 0] := by
-    have h2 := condExp_of_stronglyMeasurable ((nullAugmentation (jointNatFiltration hBm) μ).le 0)
-      hG (hG2.integrable one_le_two)
-    exact (Eq.eventuallyEq h2.symm).trans
-      (condExp_sup_nulls ((jointNatFiltration hBm).le 0) (hG2.integrable one_le_two))
-  obtain ⟨φ, hφ, -⟩ := existsUnique_sum_itoIntegral_representation h hBc 0 (hG2.toLp G)
-    ((stronglyMeasurable_condExp.aestronglyMeasurable.congr h1.symm).congr hG2.coeFn_toLp.symm)
-  have h2 (j : J) : φ j = 0 := by
-    have h3 : trimMeasureT (μ := μ) 0 (jointNatFiltration hBm) = 0 := by
-      simp only [trimMeasureT, timeMeasureT, Ioc_self, Measure.restrict_empty, Measure.zero_prod,
-        zero_trim]
-    refine Lp.ext ?_
-    change _ ∈ ae _
-    rw [ae_eq_bot.2 h3]
-    exact mem_bot
-  refine ⟨∫ ω, hG2.toLp G ω ∂μ, ?_⟩
-  filter_upwards [hφ, hG2.coeFn_toLp] with ω h3 h4
-  rw [← h4, h3]
-  simp [h2]
-
-end Brownian
-
 /-! ### Stocks -/
 
 section Market
@@ -973,17 +935,6 @@ private lemma measurable_exposure [Finite J] {κ : Type*} [Fintype κ] {S : E �
   refine (PiLp.continuous_toLp 2 _).measurable.comp (measurable_pi_iff.2 fun j ↦ ?_)
   exact Finset.measurable_fun_sum _ fun i _ ↦
     ((EuclideanSpace.proj (𝕜 := ℝ) i).continuous.measurable.comp ha).mul (hS i j)
-
-/-- **The entries of the inverse matrix are measurable** if the entries of the matrix are. Where the
-matrix is not invertible, the inverse is `0`. -/
-theorem measurable_matrix_inv_apply {R : E → Matrix ι ι ℝ} (hR : ∀ i k, Measurable fun z ↦ R z i k)
-    (i k : ι) : Measurable fun z ↦ (R z)⁻¹ i k := by
-  have h1 : Measurable fun z ↦ (fun i k ↦ R z i k : ι → ι → ℝ) :=
-    measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun k ↦ hR i k
-  have h2 : Continuous fun s : ι → ι → ℝ ↦ (Matrix.of s : Matrix ι ι ℝ) := continuous_id
-  simp only [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
-  exact (h2.matrix_det.measurable.comp h1).inv.mul
-    ((h2.matrix_adjugate.matrix_elem i k).measurable.comp h1)
 
 private lemma measurable_riskPrice (hS : ∀ i j, Measurable fun z ↦ S z i j)
     {b : E → EuclideanSpace ℝ ι} (hb : Measurable b) : Measurable fun z ↦ riskPrice (b z) (S z) :=
@@ -1280,8 +1231,7 @@ theorem exists_isGreatest_integral_caraUtility {hBm : ∀ j t, Measurable (B j t
   obtain ⟨K, hK⟩ := exists_isQuadraticDriver_constrainedDriver hα hC hθ hθL T
   obtain ⟨Y, Z, hY, hR, hun⟩ :=
     hK.exists_unique_isScalarBSDESolution_jointNatFiltration h hBc hF hFM
-  obtain ⟨y, hy⟩ := exists_ae_eq_const_of_measurable_zero h hBc
-    ((isScalarBSDESolution_iff.1 hY).1 0) (hR.mono fun ω h1 ↦ h1 0 zero_le)
+  obtain ⟨y, hy⟩ := exists_ae_eq_const_of_measurable_zero h ((isScalarBSDESolution_iff.1 hY).1 0)
   have hv (x : ℝ) : ∫ ω, caraUtility α (x - Y 0 ω) ∂μ = caraUtility α (x - y) := by
     refine (integral_congr_ae (g := fun _ ↦ caraUtility α (x - y)) ?_).trans (by simp)
     exact hy.mono fun ω h1 ↦ by simp only [h1]

@@ -516,7 +516,7 @@ theorem martingale_stopped_mul_sub (p q : ι × ℕ) :
 theorem hasPredictableRate : HasPredictableRate 𝓕 P h.stopProcess h.stopVector where
   isL2Martingale p := isL2Martingale_of_martingale (h.martingale_stopped p) (h.stopped_ae_eq p)
   continuous p := ⟨stopped M σ p, (h.martingale_stopped p).stronglyAdapted,
-    fun ω ↦ continuous_stoppedProcess (h.continuous p.1) _ ω, h.stopped_ae_eq p⟩
+    fun ω ↦ (h.continuous p.1 ω).stoppedProcess _, h.stopped_ae_eq p⟩
   rate p q s t hst F hF := by
     have hmp := h.stronglyMeasurable_stoppedRow p
     have hmq := h.stronglyMeasurable_stoppedRow q
@@ -622,7 +622,7 @@ theorem exists_brownianFamily_frame (h0 : nullsAlg mΩ P ≤ 𝓕 0) {K : Type*}
         sub_zero]
     filter_upwards [ae_forall_eq_sum_localItoMod hJ hr h0 (fun k ↦ hg.isUnitBounded k)
       (N := stopped M σ (i, n)) (fun k t _ ↦ hS k t) hB.filtered hBc (fun k t _ ↦ hBe k t) hrow
-      (continuous_stoppedProcess (h.continuous i) _) (fun t _ ↦ hfst t) hψ (h.isStop (i, n))
+      (fun ω ↦ (h.continuous i ω).stoppedProcess _) (fun t _ ↦ hfst t) hψ (h.isStop (i, n))
       fun k ↦ by
         filter_upwards [h.coeFn_stopVector (i, n)] with x hx
         rw [hx, stoppedRow]

@@ -65,6 +65,8 @@ in other bibliographies.
 * `value_barrierClaim`, `value_knockIn_add_knockOut`: the value of any barrier claim as an integral
   over the live scenarios, and in–out parity.
 * `value_onAsset_knockOut_eq_image`: the image formula for the knock-out on any payoff `g (S_T)`.
+* `value_noTouch`, `value_oneTouch`: one unit at maturity if the barrier is not reached, or is
+  reached, in the monitoring window.
 * `value_barrierClaim_of_beyond`: if the spot starts at or beyond the barrier, a knock-in is the
   terminal claim and a knock-out is worthless.
 * `value_binaryBarrier_knockOut`, `value_binaryBarrier_knockIn`: the binary barrier options.
@@ -79,6 +81,7 @@ in other bibliographies.
 * `price_exDividend_barrierOption_knockOut_of_isPricingMeasure`,
   `price_exDividend_barrierOption_knockIn_of_isPricingMeasure`: the call and the put with a barrier
   monitored on `[0, t₁]` in the market.
+* `price_exDividend_oneTouch_of_isPricingMeasure`: the one-touch claim in the market.
 * `price_exDividend_barrierClaim_of_beyond`: the case of a spot at or beyond the barrier.
 * `price_exDividend_terminalClaim_of_isPricingMeasure`: every pricing measure gives a claim
   without a barrier the same price.
@@ -95,8 +98,9 @@ in other bibliographies.
 
 ## Tags
 
-barrier option, reflection principle, image method, running maximum, running minimum, binary option,
-partial-time barrier, change of measure, bivariate normal, MSC 91G20, MSC 60J65, JEL G13
+barrier option, one-touch, no-touch, reflection principle, image method, running maximum, running
+minimum, binary option, partial-time barrier, change of measure, bivariate normal, MSC 91G20,
+MSC 60J65, JEL G13
 -/
 
 @[expose] public section
@@ -551,6 +555,49 @@ theorem value_onAsset_knockOut_eq_image (hB : IsBrownianReal W Q) (hW : ∀ t, M
   rw [value_barrierClaim hB hW, ← setIntegral_gbm_not_touched hB hW d hS hH hσ hHS htT hg hi hi']
   rfl
 
+/-- **The no-touch claim** pays one unit at `T` if the barrier `H` is not reached on `[0, t₁]`, for
+`0 < t₁ ≤ T`. With the barrier at or beyond the spot, in either direction, it is worth
+`e^{−rT} (Φ(η d₂(S, H)) − (H/S)^{2μ} Φ(η d₂(H²/S, H)))` with `d₂` at time `t₁`. -/
+theorem value_noTouch (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t)) (d : BarrierDirection)
+    {S H b σ : ℝ} (r : ℝ) (hS : 0 < S) (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H) {t₁ T : ℝ≥0}
+    (ht : 0 < t₁) (htT : t₁ ≤ T) :
+    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
+        (.onAsset d .knockOut H (fun _ ↦ 1) measurable_const htT : BarrierClaim) =
+      Real.exp (-r * T) * (Phi (d.eta * bsd2 S H b σ t₁) -
+        barrierReflection S H ((b - σ ^ 2 / 2) / σ ^ 2) *
+          Phi (d.eta * bsd2 (H ^ 2 / S) H b σ t₁)) := by
+  have h (s : ℝ) (hs : 0 < s) :
+      ∫ _ω in {ω | ¬ d.Beyond H (gbmValue s b σ t₁ (W t₁ ω))}, (1 : ℝ) ∂Q =
+        Phi (d.eta * bsd2 s H b σ t₁) := by
+    rw [setIntegral_const, smul_eq_mul, mul_one,
+      measureReal_gbm_not_beyond hB.toIsPreBrownianReal d hs hH hσ ht]
+  refine (value_onAsset_knockOut_eq_image hB hW d r hS hH hσ.ne' hHS htT measurable_const
+    (integrable_const _) (integrable_const _)).trans ?_
+  simp only [h S hS, h (H ^ 2 / S) (by positivity)]
+
+/-- **The one-touch claim** pays one unit at `T` if the barrier `H` is reached on `[0, t₁]`, for
+`0 < t₁ ≤ T`. With the barrier at or beyond the spot, in either direction, it is worth
+`e^{−rT} (Φ(−η d₂(S, H)) + (H/S)^{2μ} Φ(η d₂(H²/S, H)))` with `d₂` at time `t₁`: the bond less the
+no-touch. -/
+theorem value_oneTouch (hB : IsBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+    (d : BarrierDirection) {S H b σ : ℝ} (r : ℝ) (hS : 0 < S) (hH : 0 < H) (hσ : 0 < σ)
+    (hHS : d.Beyond S H) {t₁ T : ℝ≥0} (ht : 0 < t₁) (htT : t₁ ≤ T) :
+    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
+        (.onAsset d .knockIn H (fun _ ↦ 1) measurable_const htT : BarrierClaim) =
+      Real.exp (-r * T) * (Phi (-(d.eta * bsd2 S H b σ t₁)) +
+        barrierReflection S H ((b - σ ^ 2 / 2) / σ ^ 2) *
+          Phi (d.eta * bsd2 (H ^ 2 / S) H b σ t₁)) := by
+  have h : HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
+        (.onAsset d .knockIn H (fun _ ↦ 1) measurable_const htT : BarrierClaim) +
+      HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S b σ W)
+        (.onAsset d .knockOut H (fun _ ↦ 1) measurable_const htT : BarrierClaim) = _ :=
+    (value_knockIn_add_knockOut hB hW S b r σ
+      (.onAsset d .knockOut H (fun _ ↦ 1) measurable_const htT) (integrable_const _)).trans
+      (value_onAsset_gbm S b r σ measurable_const T)
+  rw [value_noTouch hB hW d r hS hH hσ hHS ht htT, integral_const, probReal_univ, one_smul] at h
+  rw [Phi_neg]
+  linear_combination h
+
 omit [IsProbabilityMeasure Q] in
 /-- **A spot at or beyond the barrier.** The barrier is reached at the start, so the knock-in is the
 terminal claim and the knock-out is worthless, for any payoff and any driver that starts at `0`. -/
@@ -836,6 +883,24 @@ theorem price_exDividend_barrierOption_knockIn_of_isPricingMeasure (hW : IsPreBr
   refine (value_barrierOption_knockIn (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas
     _ U) (measurable_girsanovDriver hWmeas _ U) d r hS hK hH hσ hHS isCall ht htT).trans ?_
   rw [sub_sub_cancel_left]
+
+/-- **The one-touch claim in the market**, one unit at `T` if the barrier `H` is reached on
+`[0, t₁]`, under every pricing measure up to a horizon `U ≥ T`, on an asset with the dividend yield
+`q`. All paths of `W` are continuous, `0 < t₁ ≤ T`, and the barrier lies at or beyond the spot. -/
+theorem price_exDividend_oneTouch_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {H : ℝ}
+    {t₁ T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+    (d : BarrierDirection) (q : ℝ) (hS : 0 < S) (hH : 0 < H) (hσ : 0 < σ) (hHS : d.Beyond S H)
+    (ht : 0 < t₁) (htT : t₁ ≤ T) (hU : T ≤ U) :
+    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q
+        (.onAsset d .knockIn H (fun _ ↦ 1) measurable_const htT : BarrierClaim)) =
+      Real.exp (-r * T) * (Phi (-(d.eta * bsd2 S H (r - q) σ t₁)) +
+        barrierReflection S H ((r - q - σ ^ 2 / 2) / σ ^ 2) *
+          Phi (d.eta * bsd2 (H ^ 2 / S) H (r - q) σ t₁)) := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
+  rw [price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
+  exact value_oneTouch (isBrownianReal_girsanovDriver ⟨hW, .of_forall hWcont⟩ hWmeas _ U)
+    (measurable_girsanovDriver hWmeas _ U) d r hS hH hσ hHS ht htT
 
 omit [IsProbabilityMeasure μ] in
 /-- **A spot at or beyond the barrier, in the market.** For any payoff, window and dividend yield, a

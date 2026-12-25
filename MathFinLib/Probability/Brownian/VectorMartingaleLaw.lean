@@ -60,7 +60,7 @@ open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
   coeFn_restrictAfterCLM itoIntegralCLM_restrictAfterCLM itoIntegralCLM_smulAdapted)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT predictableRect
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT
   setIntegral_eq_zero_of_orthogonal_pred setIntegral_eq_setIntegral_inter_supp)
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
@@ -206,7 +206,7 @@ theorem ae_sum_mul_eq_zero_of_orthogonal_increments {X : ℝ≥0 → Ω → ℝ}
       ∫ z in Set.Ioc s u ×ˢ A, (∑ j, φ j z * ψ j z) ∂(trimMeasureT (μ := μ) T ℱ) = 0 :=
     (setIntegral_sum_mul_eq_setIntegral_mul_increment h T hX ψ φ hψ hsu huT hA).trans
       (hφ hsu huT hA)
-  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+  have h_orth : ∀ R ∈ ℱ.predictableRectangles,
       ∫ z in R, (∑ j, φ j z * ψ j z) ∂(trimMeasureT (μ := μ) T ℱ) = 0 := by
     rintro R (⟨F₀, hF₀, rfl⟩ | ⟨a, b, _, F, hF, rfl⟩)
     · rw [setIntegral_eq_setIntegral_inter_supp ℱ _ _

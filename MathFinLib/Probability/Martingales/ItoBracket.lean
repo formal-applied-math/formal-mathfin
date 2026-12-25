@@ -354,7 +354,7 @@ theorem integralCLM_itoProcess (hA : IsBracket (nullAugmentation ℱ μ) μ M A)
     hA.integralCLM hL2 T H = itoIntegralAgainstCLM hB T φ ψ := by
   have hle : ℱ.predictable
       ≤ (nullAugmentation ℱ μ).predictable := by
-    rw [← generateFrom_predictableRect ℱ]
+    rw [← generateFrom_predictableRectangles ℱ]
     refine MeasurableSpace.generateFrom_le ?_
     rintro S (⟨F, hF, rfl⟩ | ⟨a, b, -, F, hF, rfl⟩)
     · exact measurableSet_predictable_singleton_bot_prod

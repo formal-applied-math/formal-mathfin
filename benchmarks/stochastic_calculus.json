@@ -7,7 +7,7 @@
       "description": "Theorem 6.1.1, MEAN form: for Brownian motion the expected sum of squared increments over the uniform partition converges to t — E[Σₖ (B_{t_{k+1}} − B_{t_k})²] → t as the mesh refines. This is the L¹-mean statement; the a.s. / L² quadratic-variation limit [B,B]_t = t is a stronger claim and is not delivered here.",
       "domain": "stochastic_calculus",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.BrownianQuadraticVariation\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- Theorem 6.1.1 (Quadratic variation of BM, L¹ form, full formal derivation).\n    For a real-indexed process `B : ℝ → Ω → ℝ` with measurable sections and\n    Gaussian increments `B t − B s ∼ N(0, t − s)`, the squared-increment sums\n    along the equipartition of `[0, t]` with `n + 1` subintervals have\n    expectation tending to `t` as `n → ∞`.\n\n    Real derivation in `MathFinLib/Probability/Brownian/BrownianQuadraticVariation.lean`:\n    * `integral_sq_gaussianReal_zero` (∫ x² ∂(N(0, v)) = v via variance +\n      mean-zero, using Mathlib's `variance_id_gaussianReal` /\n      `integral_id_gaussianReal`),\n    * `integrable_sq_gaussianReal_zero` (L² membership of `id` under\n      `gaussianReal` ⇒ Integrability of the square, via Mathlib's\n      `memLp_id_gaussianReal` + `MemLp.integrable_sq`),\n    * `integral_sq_increment` (∫ (B_t − B_s)² ∂μ = t − s, via `Measure.map`\n      transfer + the Gaussian moment),\n    * `integral_sum_sq_equipartition` (∫ Σ_k Δ_k² ∂μ = n t/(n+1) via\n      `integral_finsetSum` linearity),\n    * `tendsto_nt_div_succ` (n t/(n+1) → t via `t/(n+1) → 0`).\n\n    Axioms: only `[propext, Classical.choice, Quot.sound]` (Mathlib defaults).\n    Confirmed via `#print axioms MathFinLib.BrownianQuadraticVariation.qv_equals_t`.\n\n    Hypothesis set is strictly weaker than the textbook (independence of\n    increments and continuity of paths are not needed for the L¹ statement);\n    this only strengthens the theorem. -/\ntheorem brownian_qv_equals_t\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}\n    (hB : MathFinLib.BrownianQuadraticVariation μ B) {t : ℝ} (ht : 0 ≤ t) :\n    Filter.Tendsto\n      (fun n : ℕ =>\n        ∫ ω, (∑ k ∈ Finset.range n,\n          (B ((↑k + 1) * t / (n + 1)) ω - B (↑k * t / (n + 1)) ω) ^ 2) ∂μ)\n      Filter.atTop (nhds t) :=\n  hB.qv_equals_t ht\n"
+        "lean": "import MathFinLib.Probability.Brownian.BrownianQuadraticVariation\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- Theorem 6.1.1 (Quadratic variation of BM, L¹ form, full formal derivation).\n    For a real-indexed process `B : ℝ → Ω → ℝ` with measurable sections and\n    Gaussian increments `B t − B s ∼ N(0, t − s)`, the squared-increment sums\n    along the equipartition of `[0, t]` with `n + 1` subintervals have\n    expectation tending to `t` as `n → ∞`.\n\n    Real derivation in `MathFinLib/Probability/Brownian/BrownianQuadraticVariation.lean`:\n    * `integral_sq_gaussianReal_zero` (∫ x² ∂(N(0, v)) = v via variance +\n      mean-zero, using Mathlib's `variance_id_gaussianReal` /\n      `integral_id_gaussianReal`),\n    Mathlib's `memLp_id_gaussianReal` and `MemLp.integrable_sq` (`x²` is integrable\n      under `gaussianReal`),\n    * `integral_sq_increment` (∫ (B_t − B_s)² ∂μ = t − s, via `Measure.map`\n      transfer + the Gaussian moment),\n    * `integral_sum_sq_equipartition` (∫ Σ_k Δ_k² ∂μ = n t/(n+1) via\n      `integral_finsetSum` linearity),\n    * `tendsto_nt_div_succ` (n t/(n+1) → t via `t/(n+1) → 0`).\n\n    Axioms: only `[propext, Classical.choice, Quot.sound]` (Mathlib defaults).\n    Confirmed via `#print axioms MathFinLib.BrownianQuadraticVariation.qv_equals_t`.\n\n    Hypothesis set is strictly weaker than the textbook (independence of\n    increments and continuity of paths are not needed for the L¹ statement);\n    this only strengthens the theorem. -/\ntheorem brownian_qv_equals_t\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}\n    (hB : MathFinLib.BrownianQuadraticVariation μ B) {t : ℝ} (ht : 0 ≤ t) :\n    Filter.Tendsto\n      (fun n : ℕ =>\n        ∫ ω, (∑ k ∈ Finset.range n,\n          (B ((↑k + 1) * t / (n + 1)) ω - B (↑k * t / (n + 1)) ω) ^ 2) ∂μ)\n      Filter.atTop (nhds t) :=\n  hB.qv_equals_t ht\n"
       },
       "metadata": {
         "chapter": 6,
@@ -774,7 +774,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense (itoIntegralL2_norm). The embedding and the simple-process Ito isometry are already built (Filtered.CommonL2 simpleAssembly / assembly_isometry); the one new step is density of the simple-process embedding in the predictable L2. It is obtained from the finite-horizon density machinery by a sigma-finite exhaustion: on each finite frame Ioc 0 (n+1) x univ the trim measure restricts to the finite trimMeasureT (n+1) (trimMeasureT_eq_restrict), where the finite-horizon pi-lambda-induction lemma setIntegral_eq_zero_of_orthogonal_pred forces g =a.e. 0; the frames cover Ioi 0 x univ, whose complement {0} x univ is trim-null (timeMeasure {0} = 0). LinearMap.extendOfNorm then yields the CLM and the isometry. Pure consumption of the finite-horizon layer (predictableRect pi-system reused verbatim) plus Degenne SimpleProcess; nothing of the pi-system or isometry is reproved. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense (itoIntegralL2_norm). The embedding and the simple-process Ito isometry are already built (Filtered.CommonL2 simpleAssembly / assembly_isometry); the one new step is density of the simple-process embedding in the predictable L2. It is obtained from the finite-horizon density machinery by a sigma-finite exhaustion: on each finite frame Ioc 0 (n+1) x univ the trim measure restricts to the finite trimMeasureT (n+1) (trimMeasureT_eq_restrict), where the finite-horizon pi-lambda-induction lemma setIntegral_eq_zero_of_orthogonal_pred forces g =a.e. 0; the frames cover Ioi 0 x univ, whose complement {0} x univ is trim-null (timeMeasure {0} = 0). LinearMap.extendOfNorm then yields the CLM and the isometry. Pure consumption of the finite-horizon layer (the same predictable rectangles) plus Degenne SimpleProcess; nothing of the pi-system or isometry is reproved. Axioms-clean."
       }
     },
     {
@@ -1155,7 +1155,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. The process Ñ(A) is a difference of increasing processes, so its stochastic integral is the Stieltjes integral along the paths, which is the integral against the random measure on the box. Part (ii) extends this from the simple processes by a monotone class argument. For sets of marks of infinite intensity there is only the L² integral of entry sc-levy-integral-clm-isometry. The Poisson random measure is a hypothesis: the library does not construct one. Lives in MathFinLib/Probability/Jumps/PoissonStochasticIntegral.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. The process Ñ(A) is a difference of increasing processes, so its stochastic integral is the Stieltjes integral along the paths, which is the integral against the random measure on the box. Part (ii) extends this from the simple processes by a monotone class argument. For sets of marks of infinite intensity there is only the L² integral of entry sc-levy-integral-clm-isometry. The Poisson random measure is a hypothesis; there is one for every σ-finite ν (entry pp-poisson-random-measure-exists). Lives in MathFinLib/Probability/Jumps/PoissonStochasticIntegral.lean. Axioms-clean."
       }
     },
     {
@@ -1447,7 +1447,7 @@
       "description": "The equation dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ for a real state, driven by finitely many independent Brownian motions with continuous paths on a filtration ℱ. The coefficients are jointly measurable and, on each [0, T], b is Lipschitz in x uniformly in t, ∑ⱼ (σⱼ(t, x) − σⱼ(t, z))² ≤ A(|x − z| + |x − z|²), and both are bounded at x = 0, with constants that may depend on T. If ℱ contains the null sets at time zero, then for every random start y that is measurable at time zero there is an adapted process with every path continuous that solves the integral equation on every [0, T] and starts from y almost surely, and any two such processes agree almost surely at all times. No moment of y is assumed. For near states the bound is that of a square root and for distant states that of a Lipschitz function, so Lipschitz coefficients are a case, and so is the square-root diffusion of Cox, Ingersoll and Ross.",
       "domain": "stochastic_differential_equations",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.SDE.HolderSolution\n\nopen MeasureTheory MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\n/-- **Existence and pathwise uniqueness for a real equation with a Lipschitz drift and a diffusion\ncoefficient that is Hölder of order `1/2`** (Yamada and Watanabe). Re-exports\n`FilteredIto.IsHolderCoeff.exists_unique_solvesSDE`. -/\ntheorem sde_holder_exists_unique\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype J]\n    {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} (hb : Measurable (Function.uncurry b))\n    (hσ : Measurable (Function.uncurry σ))\n    (hc : ∀ T : ℝ≥0, ∃ K A : ℝ≥0, (∀ t ≤ T, LipschitzWith K (b t)) ∧\n      (∀ t ≤ T, ∀ x z, ∑ j, (σ t x j - σ t z j) ^ 2 ≤ A * (|x - z| + |x - z| ^ 2)) ∧\n      (∀ t ≤ T, |b t 0| ≤ K) ∧ ∀ t ≤ T, ∑ j, σ t 0 j ^ 2 ≤ A)\n    {y : Ω → ℝ} (hy : Measurable[ℱ 0] y) :\n    ∃ X, SolvesSDE hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X ∧\n      (∀ᵐ ω ∂μ, X ω 0 = fun _ : Unit ↦ y ω) ∧\n      ∀ X', SolvesSDE hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X' →\n        (∀ᵐ ω ∂μ, X' ω 0 = fun _ : Unit ↦ y ω) → ∀ᵐ ω ∂μ, X' ω = X ω :=\n  IsHolderCoeff.exists_unique_solvesSDE\n    (fun T ↦ have ⟨K, A, h1, h2, h3, h4⟩ := hc T\n      ⟨K, A, hb, hσ, h1, h2, h3, h4⟩) h0 hB hBc (measurable_fun_unit hy)\n"
+        "lean": "import MathFinLib.Probability.Brownian.SDE.HolderSolution\n\nopen MeasureTheory MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\n/-- **Existence and pathwise uniqueness for a real equation with a Lipschitz drift and a diffusion\ncoefficient that is Hölder of order `1/2`** (Yamada and Watanabe). Re-exports\n`FilteredIto.IsHolderCoeff.exists_unique_solvesSDE`. -/\ntheorem sde_holder_exists_unique\n    {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] [Fintype J]\n    {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} (hb : Measurable (Function.uncurry b))\n    (hσ : Measurable (Function.uncurry σ))\n    (hc : ∀ T : ℝ≥0, ∃ K A : ℝ≥0, (∀ t ≤ T, LipschitzWith K (b t)) ∧\n      (∀ t ≤ T, ∀ x z, ∑ j, (σ t x j - σ t z j) ^ 2 ≤ A * (|x - z| + |x - z| ^ 2)) ∧\n      (∀ t ≤ T, |b t 0| ≤ K) ∧ ∀ t ≤ T, ∑ j, σ t 0 j ^ 2 ≤ A)\n    {y : Ω → ℝ} (hy : Measurable[ℱ 0] y) :\n    ∃ X, SolvesSDE hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X ∧\n      (∀ᵐ ω ∂μ, X ω 0 = fun _ : Unit ↦ y ω) ∧\n      ∀ X', SolvesSDE hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X' →\n        (∀ᵐ ω ∂μ, X' ω 0 = fun _ : Unit ↦ y ω) → ∀ᵐ ω ∂μ, X' ω = X ω :=\n  IsHolderCoeff.exists_unique_solvesSDE\n    (fun T ↦ have ⟨K, A, h1, h2, h3, h4⟩ := hc T\n      ⟨K, A, hb, hσ, h1, h2, h3, h4⟩) h0 hB hBc (@Measurable.of_eval _ _ _ (ℱ 0) _ _ fun _ ↦ hy)\n"
       },
       "metadata": {
         "reference": "Yamada and Watanabe, On the uniqueness of solutions of stochastic differential equations (1971); Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Proposition 5.2.13 (uniqueness)",
@@ -3947,6 +3947,76 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The integral is the vector stochastic integral of entry sc-vector-integral, so the integrals of the components need not exist one by one. Locally bounded in L² is meant after S₀ is set to 0 where the stopping time is 0, so S₀ need not be square integrable. H is not unique. Bounded in L² means over the whole time axis. That the integrand for one S is d⟨V, S⟩/d⟨S⟩ is exists_isKunitaWatanabeDecomposition_iff in the same file. Lives in MathFinLib/Probability/Martingales/Semimartingale/KunitaWatanabe.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-burkholder-davis-gundy",
+      "name": "The Burkholder–Davis–Gundy Inequalities for Continuous Local Martingales",
+      "description": "Let M be an adapted continuous local martingale started at 0 with bracket A, under a probability measure. For every p > 0 and every time T, E sup_{t ≤ T} |M_t|^p ≤ C E A_T^{p/2} and E A_T^{p/2} ≤ C E sup_{t ≤ T} |M_t|^p, with the same constant C = 2^{p(p+5)/2+1} in both. The expectations are integrals in [0, ∞], and nothing is assumed finite.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.BurkholderDavisGundy\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal ENNReal\n\ntheorem burkholder_davis_gundy {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {M A : ℝ≥0 → Ω → ℝ}\n    (hA : IsLocalBracket 𝓕 P M A) (hM : IsLocalMartingale M 𝓕 P) (had : StronglyAdapted 𝓕 M)\n    (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) {p : ℝ} (hp : 0 < p) (T : ℝ≥0) :\n    ∫⁻ ω, (⨆ t ≤ T, ‖M t ω‖ₑ) ^ p ∂P\n        ≤ ((2 ^ (p * (p + 5) / 2 + 1) : ℝ≥0) : ℝ≥0∞) * ∫⁻ ω, ENNReal.ofReal (A T ω) ^ (p / 2) ∂P ∧\n      ∫⁻ ω, ENNReal.ofReal (A T ω) ^ (p / 2) ∂P\n        ≤ ((2 ^ (p * (p + 5) / 2 + 1) : ℝ≥0) : ℝ≥0∞) * ∫⁻ ω, (⨆ t ≤ T, ‖M t ω‖ₑ) ^ p ∂P :=\n  ⟨IsLocalBracket.lintegral_runningSup_rpow_le hA hM had hc h0 hp T,\n    IsLocalBracket.lintegral_rpow_le hA hM had hc h0 hp T⟩\n"
+      },
+      "metadata": {
+        "reference": "Burkholder, Davis and Gundy, Integral inequalities for convex functions of operators on martingales (Sixth Berkeley Symposium, vol. 2, 1972); Karatzas–Shreve, Theorem 3.3.28; Revuz–Yor, §IV.4",
+        "citations": [
+          {
+            "key": "BurkholderDavisGundy1972",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "Burkholder1973",
+            "locator": "for the good-λ inequality; cited for the subject, the source was not read"
+          },
+          {
+            "key": "Davis1970",
+            "locator": "for p = 1; cited for the subject, the source was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 3.3.28; cited for the subject, the book was not read"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "§IV.4; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both inequalities, for real-valued martingales with continuous paths and a finite time T; the version over all times is IsLocalBracket.lintegral_iSup_rpow_le_and. The filtration need not be complete. The constant depends on p only and is not the best one. Martingales with jumps are not covered. The proof compares the distribution functions of the maximum and of the square root of the bracket (good-λ inequality) and does not use Itô's formula. The bracket is a hypothesis; on a complete filtration it exists (exists_isLocalBracket). Lives in MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-ito-integral-moments",
+      "name": "Moments of Itô Integrals and True Martingales",
+      "description": "Let B be finitely many independent Brownian motions with continuous paths. (i) Let M have the differential ∑ⱼ φⱼ dBʲ on [0, T]. For every p > 0, E sup_{t ≤ T} |M_t|^p is finite exactly when E|M_0|^p and E(∫₀ᵀ ∑ⱼ φⱼ² ds)^{p/2} are. (ii) For predictable φⱼ with E(∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞ and an integrable x known at time zero there is a true martingale M for the filtration with the null sets added, with continuous paths, M_0 = x, the differential ∑ⱼ φⱼ dBʲ on [0, T] and an integrable maximum up to T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments\n\nopen MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\nvariable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {φ : J → ℝ≥0 → Ω → ℝ}\n\ntheorem ito_integral_moment_iff {hB : IsBrownianFamily B ℱ μ} {M : ℝ≥0 → Ω → ℝ}\n    (hd : HasItoDifferential hB T M (fun _ _ ↦ 0) φ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {p : ℝ} (hp : 0 < p) :\n    ∫⁻ ω, (⨆ t ≤ T, ‖M t ω‖ₑ) ^ p ∂μ ≠ ∞ ↔ ∫⁻ ω, ‖M 0 ω‖ₑ ^ p ∂μ ≠ ∞ ∧\n      ∫⁻ ω, (∫⁻ s in Ioc 0 T, ∑ j, ‖φ j s ω‖ₑ ^ 2 ∂timeMeasure) ^ (p / 2) ∂μ ≠ ∞ :=\n  HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff hd hBc hp\n\ntheorem ito_integral_true_martingale (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hφ : ∀ j, IsStronglyPredictable ℱ (φ j))\n    (hφ1 : ∫⁻ ω, (∫⁻ s in Ioc 0 T, ∑ j, ‖φ j s ω‖ₑ ^ 2 ∂timeMeasure) ^ (1 / 2 : ℝ) ∂μ ≠ ∞)\n    {x : Ω → ℝ} (hx : Measurable[ℱ 0] x) (hxi : Integrable x μ) :\n    ∃ M : ℝ≥0 → Ω → ℝ, Martingale M (ItoLocalMartingale.nullAugmentation ℱ μ) μ ∧\n      (∀ ω, Continuous fun t ↦ M t ω) ∧ M 0 =ᵐ[μ] x ∧\n      HasItoDifferential hB.nullAugmentation T M (fun _ _ ↦ 0) φ ∧\n      ∫⁻ ω, ⨆ t ≤ T, ‖M t ω‖ₑ ∂μ ≠ ∞ :=\n  HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top hB hBc hφ hφ1 hx hxi\n"
+      },
+      "metadata": {
+        "reference": "Karatzas–Shreve, §3.3; Revuz–Yor, §IV.4",
+        "citations": [
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "§3.3; cited for the subject, the book was not read"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "§IV.4; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements, for any filtration for which the family is Brownian and a finite horizon T. The φⱼ in (i) are square integrable in time on almost every path. The martingale in (ii) is one for the filtration with the null sets added. No second moment is assumed. The bounds behind (i) are lintegral_runningSup_rpow_le and lintegral_rpow_le_runningSup, with constants that depend on p only. Lives in MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
