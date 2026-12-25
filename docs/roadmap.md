@@ -202,6 +202,34 @@ the integral against a semimartingale.
 One more closes a gap in the control part: `thm:hjb-value-viscosity`, the value function as the
 viscosity solution of its equation, where the verification theorem needs a smooth one.
 
+## Portfolio choice, from the papers (2026-12-25)
+
+The roads above came from textbooks and from the best-known papers. This part was read the other
+way round: the stated theorems of the 342 arXiv papers on dynamic portfolio choice whose text the
+corpus has, sorted into families, and each family compared with what the library has or plans. What
+was missing is 68 planned results in 55 issues. Papers that vary a result already planned are listed
+in the issue of that result. An arrow means that the second result is proved with the first.
+
+* Duality beyond nonnegative wealth and one date: `thm:utility-duality-bounded-endowment`,
+  `thm:utility-duality-whole-line`, `thm:consumption-investment-duality` →
+  `thm:opportunity-process`, `thm:utility-maximisation-stability`.
+* A stochastic factor and long horizons: `thm:power-utility-distortion`,
+  `thm:long-run-power-utility`, `thm:portfolio-turnpike`, `thm:long-run-outperformance`,
+  `def:forward-performance` → `thm:time-monotone-forward-performance`.
+* What the investor knows: `thm:innovation-brownian-motion` → `thm:kalman-bucy-drift-filter` and
+  `thm:wonham-filter`; `thm:jacod-initial-enlargement` → `thm:insider-log-utility`.
+* What the investor fears or likes: `thm:robust-merton-saddle-point`, `def:prospect-theory-value` →
+  `thm:prospect-theory-well-posedness`, `thm:epstein-zin-utility` → `thm:epstein-zin-merton`.
+* Constraints: `thm:mean-variance-cone`, `thm:mean-variance-no-bankruptcy`,
+  `thm:power-utility-constraints`, and the maximum principle, `thm:stochastic-maximum-principle`.
+* Preferences that change over time: `thm:extended-hjb-verification` →
+  `thm:non-exponential-discounting-merton`.
+* Costs: `thm:singular-tracking-band` → `thm:small-cost-consumption-expansion`,
+  `thm:small-cost-cara-ito-price`, `thm:small-price-impact-tracking`.
+* Pushing, switching and stopping: `thm:singular-verification`, `thm:reflected-bsde` →
+  `thm:optimal-switching`, and `def:irreversible-investment-problem` →
+  `thm:irreversible-investment-first-order` → `thm:irreversible-investment-base-capacity`.
+
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
