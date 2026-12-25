@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Analysis.Viscosity.ViscosityComparison
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
@@ -82,6 +83,8 @@ for the smoothed solution, under continuity of the control.
 * `pathwiseSquareIntegrable_integral_leftLimit`: the integrands of the stochastic integrals are
   predictable with square integrable paths when `g` does not depend on the outcome.
 * `zakaiGenerator_eq_generator`: in coordinates the generator is the one of Itô's formula.
+* `diffusionOperator_eq_zakaiGenerator`: it is the operator of the Hamilton–Jacobi–Bellman equation
+  without discount and reward, at the derivatives of the function.
 * `zakaiGenerator_cos`, `zakaiGenerator_sin`, `isZakaiTest_cos`, `isZakaiTest_sin`: the functions
   `cos ⟪l, ·⟫` and `sin ⟪l, ·⟫` are test functions, and the generator acts on them as in
   `KernelEstimate`.
@@ -208,6 +211,19 @@ lemma zakaiGenerator_eq_generator {d : Type*} [Fintype d] [DecidableEq d]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [Finset.sum_div]
     exact Finset.sum_congr rfl fun j _ ↦ by ring
+
+open scoped Gradient in
+/-- The generator of the Zakai equation is the operator `diffusionOperator` of the
+Hamilton–Jacobi–Bellman equation without discount and reward, at the derivatives of `φ`. There the
+volatility is an operator on the space `G` of the noise, here it is given by its columns for an
+orthonormal basis `e` of `G`. -/
+lemma diffusionOperator_eq_zakaiGenerator [FiniteDimensional ℝ E] {G : Type*}
+    [NormedAddCommGroup G] [InnerProductSpace ℝ G] [FiniteDimensional ℝ G]
+    (e : OrthonormalBasis ι ℝ G) (b : E → E) (σ : E → G →L[ℝ] E) {φ : E → ℝ} {x : E}
+    (hφ : ContDiffAt ℝ 2 φ x) (r : ℝ) :
+    diffusionOperator b σ 0 0 x r (∇ φ x) (fderiv ℝ (∇ φ) x) =
+      zakaiGenerator b (fun y ↦ WithLp.toLp 2 fun k ↦ σ y (e k)) φ x := by
+  simp [diffusionOperator_gradient e hφ, zakaiGenerator]
 
 /-- The generator at `cos ⟪l, ·⟫` is `generatorCos`. -/
 lemma zakaiGenerator_cos (l : E) (b : E → E) (σ : E → PiLp 2 fun _ : ι ↦ E) (x : E) :

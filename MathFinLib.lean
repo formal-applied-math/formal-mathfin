@@ -97,6 +97,8 @@ public import MathFinLib.Probability.Analysis.AlexandrovTheorem
 public import MathFinLib.Probability.Analysis.Viscosity.JensenMaximum
 public import MathFinLib.Probability.Analysis.Viscosity.SupConvolution
 public import MathFinLib.Probability.Analysis.Viscosity.TheoremOnSums
+public import MathFinLib.Probability.Analysis.Viscosity.ViscositySolution
+public import MathFinLib.Probability.Analysis.Viscosity.ViscosityComparison
 public import MathFinLib.Probability.Analysis.AeTrim
 public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
