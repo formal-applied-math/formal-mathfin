@@ -16,8 +16,7 @@ Facts about `stoppedProcess X ρ t ω = X (min t (ρ ω)) ω` that are independe
 are: the stopped time `t ∧ ρ` read back in `ℝ≥0` (`coe_untopA_min`), its continuity and value at
 `0`, the stopped process inheriting continuity of paths (`continuous_stoppedProcess`), and the
 stopping indicator being inert when `ρ` is positive (`stoppedProcess_indicator_eq`).
-`BoundedLocalMartingale`, `LevyCharacterization` and `ItoFormulaUnrestrictedLocMart` localise by
-stopping, and share these.
+`BoundedLocalMartingale` and `LevyCharacterization` localise by stopping, and share these.
 
 ## Main results
 

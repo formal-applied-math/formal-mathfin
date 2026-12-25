@@ -58,7 +58,8 @@ Write with them in mind, from the first lemma on.
   yours: a link the proof does not have is refused, and no step is added to a proof for the sake of a link.
 - Tag only the issue's own nodes, with one exception. If a declaration uses nothing tagged and nothing tagged uses it, it
   would stand apart from the map. Then prove one theorem that ties it to a tagged object and is worth knowing for itself,
-  and tag that theorem too.
+  and tag that theorem too. A corpus entry needs something tagged under its proof as well. A counterexample cannot cite the
+  theorem it limits, so tag the definition that the two share.
 - The name of a new public definition holds none of the words Price, Premium, Quote and Value, in any place (callPriceCurve,
   value_at). Each such name is listed in a table only the maintainer edits. State the price through Market.price or
   Contract.value, as its neighbours do, and if the issue needs the name itself, say so in REPORT.md.
