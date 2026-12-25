@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2585 MathFinLib constants, 30 upstream). Citations
+corpus (2594 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2785,6 +2785,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsIntegrator.isIntegralOperator_stochInt
 
+/-- info: 'MathFinLib.IsItoLevyProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsItoLevyProcess
+
+/-- info: 'MathFinLib.IsItoLevyProcess.martingale_of_integrable_min' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsItoLevyProcess.martingale_of_integrable_min
+
 /-- info: 'MathFinLib.IsKunitaWatanabeDecomposition.ae_eq_of_isKunitaWatanabeDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsKunitaWatanabeDecomposition.ae_eq_of_isKunitaWatanabeDecomposition
@@ -2904,6 +2912,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsPoissonProcess.thinned_streams' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.thinned_streams
+
+/-- info: 'MathFinLib.IsPoissonRandomMeasure.ae_exists_eq_count_restrict' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonRandomMeasure.ae_exists_eq_count_restrict
 
 /-- info: 'MathFinLib.IsPoissonRandomMeasure.lintegral_exp_neg_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3157,6 +3169,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.isProbabilityMeasure
 
+/-- info: 'MathFinLib.JumpDiffusionDrivers.ito_levy_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.ito_levy_formula
+
 /-- info: 'MathFinLib.JumpDiffusionDrivers.jumpDiffusionHyp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.jumpDiffusionHyp
@@ -3176,6 +3192,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.JumpDiffusionDrivers.martingale_compoundSum_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.martingale_compoundSum_sub
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.martingale_generator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.martingale_generator
 
 /-- info: 'MathFinLib.JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -4060,6 +4080,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.PoissonRandomMeasure.ae_count_instant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonRandomMeasure.ae_count_instant
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.compensatedMarkIntegral_indicator_fst' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.compensatedMarkIntegral_indicator_fst
 
 /-- info: 'MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6093,6 +6117,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isIntegrator_tendstoEmery_of_cauchy
 
+/-- info: 'MathFinLib.exists_isItoLevyProcess_poissonRandomMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isItoLevyProcess_poissonRandomMeasure
+
 /-- info: 'MathFinLib.exists_isKunitaWatanabeDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isKunitaWatanabeDecomposition
@@ -6208,6 +6236,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_least_superhedgingCapital' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_least_superhedgingCapital
+
+/-- info: 'MathFinLib.exists_lintegral_enorm_sub_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_lintegral_enorm_sub_le
 
 /-- info: 'MathFinLib.exists_market_of_isArbitrageFreeQuotes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7904,6 +7936,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.itoIntegralCLM_surjective_onto_centered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.itoIntegralCLM_surjective_onto_centered
+
+/-- info: 'MathFinLib.itoLevyGenerator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.itoLevyGenerator
 
 /-- info: 'MathFinLib.itoLevyIntegralL2_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

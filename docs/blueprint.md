@@ -611,6 +611,7 @@ graph TD
   irbValueAtRisk["The large-portfolio value at risk (Vasicek–Gordy)"]:::proved
   itoFormulaFamilyLocalEnergy["Itô's formula for continuous unbounded coefficients on a Brownian family"]:::proved
   itoIntegralIsSemimartingaleIntegral["The Itô integral is the integral against a semimartingale"]:::proved
+  itoLevyFormula["Itô–Lévy formula for jumps of finite variation"]:::proved
   itoProcessByPartsFiniteVariation["Integration by parts for an Itô process and a path of finite variation"]:::proved
   jumpDiffusionMarketIncomplete["The jump-diffusion market has two pricing measures"]:::proved
   jumpDiffusionMixing["Merton's formula"]:::proved
@@ -823,7 +824,6 @@ graph TD
     hawkesProcess["Hawkes processes: existence, uniqueness and mean intensity"]:::frontier
     scaleFunction["The scale functions of a Lévy process without positive jumps"]:::frontier
     hawkesNearlyUnstable["Nearly unstable Hawkes processes tend to a CIR process (Jaisson-Rosenbaum)"]:::frontier
-    itoLevyFormula["Itô–Lévy change of variables"]:::frontier
     stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
   subgraph frontier_probabilityLaws["⏳ frontier · Probability · Laws"]
@@ -2652,6 +2652,24 @@ graph TD
   simpleItoIntegral --> itoIntegralIsSemimartingaleIntegral
   doobMaximalInequality --> itoIntegralIsSemimartingaleIntegral
   isometryExtension --> itoIntegralIsSemimartingaleIntegral
+  brownianMotion --> itoLevyFormula
+  filteredBrownianMotion --> itoLevyFormula
+  integralOperator --> itoLevyFormula
+  localMartingale --> itoLevyFormula
+  markovMartingale --> itoLevyFormula
+  pathCovariation --> itoLevyFormula
+  quadraticCovariation --> itoLevyFormula
+  continuousMartingaleBracket --> itoLevyFormula
+  doobMaximalInequality --> itoLevyFormula
+  finiteVariationLocalMartingale --> itoLevyFormula
+  generalSemimartingaleIntegral --> itoLevyFormula
+  isometryExtension --> itoLevyFormula
+  itoFormulaJumps --> itoLevyFormula
+  localMartingaleIntegral --> itoLevyFormula
+  localMartingaleIntegrator --> itoLevyFormula
+  pathwiseItoFormula --> itoLevyFormula
+  quadraticCovariation --> itoLevyFormula
+  semimartingaleIntegral --> itoLevyFormula
   brownianFamily --> itoProcessByPartsFiniteVariation
   brownianMotion --> itoProcessByPartsFiniteVariation
   filteredBrownianMotion --> itoProcessByPartsFiniteVariation
@@ -4751,10 +4769,6 @@ graph TD
   itoIntegralClm --> itoIntegralHorizonFree
   itoFormulaC2 --> itoIntegralHorizonFree
   itoFormulaJumps --> itoIntegralHorizonFree
-  itoFormulaC2 --> itoLevyFormula
-  itoFormulaJumps --> itoLevyFormula
-  itoIntegralClm --> itoLevyFormula
-  compensatedPoissonIntegral --> itoLevyFormula
   vectorBrownianMarketCompleteness --> itoMarketFundamentalTheorems
   girsanovContinuousEmm --> itoMarketFundamentalTheorems
   marketCompleteness --> itoMarketFundamentalTheorems
@@ -5425,6 +5439,7 @@ graph TD
 | `thm:irb-value-at-risk` The large-portfolio value at risk (Vasicek–Gordy) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Airb-value-at-risk%22%20in%3Abody) |
 | `thm:ito-formula-family-local-energy` Itô's formula for continuous unbounded coefficients on a Brownian family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-local-energy%22%20in%3Abody) |
 | `thm:ito-integral-is-semimartingale-integral` The Itô integral is the integral against a semimartingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-is-semimartingale-integral%22%20in%3Abody) |
+| `thm:ito-levy-formula` Itô–Lévy formula for jumps of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-levy-formula%22%20in%3Abody) |
 | `thm:ito-process-by-parts-finite-variation` Integration by parts for an Itô process and a path of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-process-by-parts-finite-variation%22%20in%3Abody) |
 | `thm:jump-diffusion-market-incomplete` The jump-diffusion market has two pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-market-incomplete%22%20in%3Abody) |
 | `thm:jump-diffusion-mixing` Merton's formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-mixing%22%20in%3Abody) |
@@ -5632,7 +5647,6 @@ graph TD
 | `thm:hjm-musiela` HJM Musiela parametrization | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-musiela%22%20in%3Abody) |
 | `thm:hjm-short-rate` HJM induces a short-rate model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-short-rate%22%20in%3Abody) |
 | `thm:ito-integral-horizon-free` The Itô integral of a continuous integrand on every horizon at once | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-horizon-free%22%20in%3Abody) |
-| `thm:ito-levy-formula` Itô–Lévy change of variables | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-levy-formula%22%20in%3Abody) |
 | `thm:ito-market-fundamental-theorems` No arbitrage and completeness of an Itô market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-market-fundamental-theorems%22%20in%3Abody) |
 | `thm:jarrow-yildirim-index-sde` Jarrow–Yildirim level-index and forward-index dynamics on a common filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajarrow-yildirim-index-sde%22%20in%3Abody) |
 | `thm:kim-omberg` Portfolio choice with a mean-reverting price of risk (Kim-Omberg) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akim-omberg%22%20in%3Abody) |

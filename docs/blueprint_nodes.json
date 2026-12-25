@@ -2754,7 +2754,7 @@
   "A random measure $N$ on $\\mathbb R \\times E$ with intensity\n  $\\hat\\nu = \\mathrm{Leb}|_{[0,\\infty)} \\otimes \\nu$: the count $N(B)$ of every region of finite\n  intensity is $\\mathrm{Poisson}(\\hat\\nu(B))$, and the counts on all the regions disjoint from\n  $D$ are jointly independent of $N(D)$. Equivalently, the counts of finitely many pairwise disjoint\n  regions are independent (`isPoissonRandomMeasure_iff_iIndepFun_count`). The jump object of the\n  compensated-Poisson integral and of its martingales.",
   "name": "MathFinLib.PoissonRandomMeasure",
   "module": "MathFinLib.Probability.Jumps.PoissonRandomMeasure",
-  "line": 313,
+  "line": 336,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:poisson-random-measure",
@@ -11272,7 +11272,7 @@
   "name": "MathFinLib.IsIntegralOperator.localItoMod_ae_eq",
   "module":
   "MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral",
-  "line": 132,
+  "line": 136,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-integral-is-semimartingale-integral",
@@ -11427,11 +11427,11 @@
    "thm:general-semimartingale-integral"],
   "title": "The compensated-Poisson integral is the stochastic integral",
   "text":
-  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$, let $\\nu(A)$ be\n  finite and let $\\tilde N_t(A)=N((0,t]\\times A)-t\\,\\nu(A)$. For a complete filtration containing the\n  history of $N$ and a predictable locally bounded $H$, the stochastic integral against the process\n  $\\tilde N(A)$ is, almost surely for all $t$,\n  $\\int_{(0,t]\\times A}H_s\\,N(ds,dx)-\\nu(A)\\int_0^tH_s\\,ds$ (`stochInt_compensatedProcess_ae_eq`). If\n  $H$ is bounded and predictable for the history, it is at each time $T$ the $L^2$ integral of\n  $H_s\\mathbf 1_{(0,T]\\times A}$, so it is square-integrable with mean $0$ and\n  second moment $\\nu(A)\\,\\mathbb E\\int_0^TH_s^2\\,ds$ (`integral_sq_stochInt_compensatedProcess`).",
+  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$, let $\\nu(A)$ be\n  finite and let $\\tilde N_t(A)=N((0,t]\\times A)-t\\,\\nu(A)$. For a complete filtration containing the\n  history of $N$ and a predictable locally bounded $H$, the stochastic integral against the process\n  $\\tilde N(A)$ is, almost surely for all $t$,\n  $\\int_{(0,t]\\times A}H_s\\,N(ds,dx)-\\nu(A)\\int_0^tH_s\\,ds$ (`stochInt_compensatedProcess_ae_eq`,\n  `compensatedMarkIntegral_indicator_fst`). If\n  $H$ is bounded and predictable for the history, it is at each time $T$ the $L^2$ integral of\n  $H_s\\mathbf 1_{(0,T]\\times A}$, so it is square-integrable with mean $0$ and\n  second moment $\\nu(A)\\,\\mathbb E\\int_0^TH_s^2\\,ds$ (`integral_sq_stochInt_compensatedProcess`).",
   "name":
   "MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt",
   "module": "MathFinLib.Probability.Jumps.PoissonStochasticIntegral",
-  "line": 523,
+  "line": 550,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:compensated-poisson-stochastic-integral",
@@ -11639,7 +11639,7 @@
   "For each $n$ let $X_{n,k}$ be finitely many independent square-integrable real\n  variables, on a probability space which may change with $n$. If the sums of the means of the\n  rows converge to $m$, the sums of the variances to $v \\ge 0$, and for each $\\varepsilon > 0$ the\n  sum $\\sum_k E[(X_{n,k} - EX_{n,k})^2;\\ |X_{n,k} - EX_{n,k}| > \\varepsilon]$ converges to $0$,\n  then the row sums converge in law to $N(m, v)$. The characteristic functions of the row and of\n  normal variables with the same variances are compared factor by factor. Mathlib's central limit\n  theorem is for one sequence of variables with the same law.",
   "name": "MathFinLib.tendstoInDistribution_sum_of_lindeberg",
   "module": "MathFinLib.Probability.Laws.LindebergCLT",
-  "line": 129,
+  "line": 133,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:lindeberg-clt",
@@ -11739,7 +11739,7 @@
   "title":
   "The jumps with marks in disjoint sets are independent Poisson processes",
   "text":
-  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let the\n  measurable sets $A_k$ be pairwise disjoint with $\\nu(A_k) < \\infty$. There are independent\n  Poisson processes $K^k$ of rates $\\nu(A_k)$ such that for each $k$, almost surely,\n  $N((0,t] \\times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a\n  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost\n  surely, there is at most one jump at every instant, for all marks together\n  (`PoissonRandomMeasure.ae_count_instant`).",
+  "Let $N$ be a Poisson random measure with mark-intensity $\\nu$ and let the\n  measurable sets $A_k$ be pairwise disjoint with $\\nu(A_k) < \\infty$. There are independent\n  Poisson processes $K^k$ of rates $\\nu(A_k)$ such that for each $k$, almost surely,\n  $N((0,t] \\times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a\n  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost\n  surely, there is at most one jump at every instant, for all marks together\n  (`PoissonRandomMeasure.ae_count_instant`). If the marks lie in a standard Borel space, $N$ is\n  almost surely the counting measure of a countable set of points\n  (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`).",
   "name": "MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess",
   "module": "MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts",
   "line": 183,
@@ -11832,4 +11832,34 @@
   "latexEnv": "definition",
   "label": "def:simple-ito-integral",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "thm:ito-formula-jumps",
+   "def:filtered-brownian-motion",
+   "def:integral-operator",
+   "thm:general-semimartingale-integral",
+   "thm:quadratic-covariation",
+   "thm:semimartingale-integral",
+   "thm:finite-variation-local-martingale",
+   "def:markov-martingale",
+   "thm:local-martingale-integral",
+   "def:path-covariation",
+   "thm:continuous-martingale-bracket",
+   "thm:local-martingale-integrator",
+   "thm:pathwise-ito-formula",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "def:quadratic-covariation",
+   "thm:isometry-extension"],
+  "title": "Itô–Lévy formula for jumps of finite variation",
+  "text":
+  "Let $W$ be a Brownian motion with continuous paths for a complete filtration,\n  and let $m$ be a random measure on times and marks which is almost surely a sum of unit masses at\n  different times and has the intensity $ds\\otimes\\nu$ for the filtration, $\\nu$ $\\sigma$-finite.\n  Let $X_t=X_0+\\int_0^tb\\,ds+\\int_0^t\\sigma\\,dW+\\int_0^t\\!\\int\\gamma\\,dm$ be adapted and càdlàg\n  with predictable coefficients, $b$ and $\\sigma$ locally bounded and $\\gamma$ integrable against\n  $m$ over bounded times: the jumps have finite variation and are not compensated. Let $f$ be twice\n  continuously differentiable on an open set which $X$ and its left limits do not leave, and let\n  $\\int_0^t\\!\\int|f(X_s+\\gamma)-f(X_s)|\\,d\\nu\\,ds$ be finite for all $t$, almost surely. Then\n  almost surely, for all $t$, $f(X_t)-f(X_0)$ is\n  $\\int_0^tA_sf(X_s)\\,ds+\\int_0^tf'(X_{s-})\\sigma\\,dW$ plus the compensated integral of\n  $f(X_{s-}+\\gamma)-f(X_{s-})$, with\n  $A_sf(x)=bf'(x)+\\tfrac12\\sigma^2f''(x)+\\int[f(x+\\gamma)-f(x)]\\,d\\nu$. Hence the martingale problem\n  and Dynkin's formula (`IsItoLevyProcess.martingale`, `IsItoLevyProcess.dynkin_formula`). The\n  jump-diffusions of \\ref{def:jump-diffusion-drivers} with random coefficients are an example\n  (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks\n  such processes with constant $b$ and $\\sigma$ exist for every $\\sigma$-finite $\\nu$ and every\n  $\\gamma$ which depends on the mark alone, with $\\int\\min(|\\gamma|,1)\\,d\\nu$ finite\n  (`exists_isItoLevyProcess_poissonRandomMeasure`).",
+  "name": "MathFinLib.IsItoLevyProcess.ito_levy_formula",
+  "module": "MathFinLib.Probability.Jumps.ItoLevyGenerator",
+  "line": 407,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-levy-formula",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/ItoLevyGenerator.lean"}]
