@@ -258,7 +258,8 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
         ((memLp_prod_stepDoleans h.law s g (n + 1)).sub (memLp_prod_stepDoleans h.law s g n))
       filter_upwards [hχ] with ω hω
       rw [Pi.sub_apply, ← hω, halg ω]
-    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp hW T (s n) Z hZm χ hχ0 hZI
+    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp hW T
+        (s n) Z hZm χ hχ0 hZI
     refine ⟨fun j ↦ φ j + c j • ψ, ?_⟩
     have hsum : ∑ j, itoIntegralCLMT (h.filtered j) T (φ j + c j • ψ)
         = (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) + itoIntegralCLMT hW T ψ := by

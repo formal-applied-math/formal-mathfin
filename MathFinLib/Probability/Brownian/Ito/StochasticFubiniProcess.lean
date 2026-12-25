@@ -169,7 +169,8 @@ process of the integrated integrand: `∫ u, X u t ω ∂ν = itoContinuousMod g
 The versions come from a jointly measurable representative of the `Lp`-valued family
 `u ↦ itoPathCLM (φ u)` (`Lp.exists_jointVersion_ae`); `stochFubini_process` then applies with the
 bound `‖f (u, ω)‖`, which is integrable by the norm bound `‖itoPathCLM φ‖ ≤ 2 ‖φ‖`. -/
-theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} (hT0 : 0 < T)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
     (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)

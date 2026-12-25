@@ -206,7 +206,8 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hsu : s ≤ u) (hu : u ≤ T) :
     callCellLoss K r σ S₀ T B s u =ᵐ[Q]
-      ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
+      ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T
+        (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
   let Δ := δ s
   let φ := stockVol hB hBm hBc T S₀ σ
   let ψ := deltaHedgeLp hB hBm hBc T K r σ S₀
@@ -221,15 +222,20 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   have hu' := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ hu
   unfold callCellLossLp
   rw [map_sub, itoIntegralCLM_bandRestrict T ψ hsu hu]
-  filter_upwards [Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM (hB.isFilteredPreBrownian hBm) T s ψ)
+  filter_upwards [Lp.coeFn_sub
+      (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM
+        (hB.isFilteredPreBrownian hBm) T s ψ)
       (itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F)),
-    Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ) (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s ψ),
+    Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ)
+      (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s ψ),
     itoIntegralCLMT_smulAdapted (hB := hB.isFilteredPreBrownian hBm) T s Δ hΔ 1 hbd F
       (bandRestrict_eq_zero_of_le T s u hsu φ), hs, hu', hgain s (hsu.trans hu), hgain u hu,
-    Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u φ) (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s φ)]
+    Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u φ)
+      (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s φ)]
     with ω hsub hψ hsmul hcs hcu hgs hgu hφ
   change callCellLoss K r σ S₀ T B s u ω =
-    (⇑(itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM (hB.isFilteredPreBrownian hBm) T s ψ -
+    (⇑(itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM
+    (hB.isFilteredPreBrownian hBm) T s ψ -
       itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F))) ω
   rw [hsub, Pi.sub_apply, hψ, Pi.sub_apply, hsmul, show F = _ from rfl,
     itoIntegralCLM_bandRestrict T φ hsu hu, hφ, Pi.sub_apply]

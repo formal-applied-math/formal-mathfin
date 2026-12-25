@@ -67,7 +67,8 @@ theorem exists_brownian_decomposition :
     ∃ (G : Lp ℝ 2 μ) (ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))),
       ⇑G ∈ brownianPortfolioGains hB hBmeas σ ∧
       (∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) ∧
-      itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ ∧
+      itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ = G + itoIntegralCLMT
+        (hB.isFilteredPreBrownian hBmeas) T ρ ∧
       ‖ρ‖ ^ 2 = ∫ z in {z | ∀ j ∈ C, σ j z = 0}, (φ z) ^ 2
         ∂trimMeasureT (μ := μ) T (natFiltration hBmeas) := by
   obtain ⟨C, hC, hp⟩ := exists_countable_projection σ
@@ -92,7 +93,8 @@ variable {H G : Lp ℝ 2 μ} {ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltr
 the residual risk. Capital and gain errors add separately. -/
 theorem brownian_hedge_error (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
     (ho : ∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT
+    (hB.isFilteredPreBrownian hBmeas) T ρ)
     (d : ℝ) {F : Lp ℝ 2 μ} (hF : ⇑F ∈ brownianPortfolioGains hB hBmeas σ) :
     (∫ ω, (H ω - (d + F ω)) ^ 2 ∂μ) =
       ‖ρ‖ ^ 2 + ((∫ ω, H ω ∂μ) - d) ^ 2 + ‖G - F‖ ^ 2 := by
@@ -113,7 +115,8 @@ theorem brownian_hedge_error (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
     rw [real_inner_comm, inner_lpConst_right, integral_portfolio_eq_zero hB hBmeas σ hU,
       zero_mul]
   have hz : ⟪Z, Lp.const 2 μ c⟫_ℝ = 0 := by
-    rw [inner_lpConst_right, integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ, zero_mul]
+    rw [inner_lpConst_right, integral_itoIntegralCLMT
+        (hB.isFilteredPreBrownian hBmeas) T ρ, zero_mul]
   have hen : ‖Lp.const 2 μ c‖ ^ 2 = c ^ 2 := by
     rw [Lp.norm_const 2 μ c (by norm_num)]
     simp [Real.norm_eq_abs]
@@ -125,7 +128,8 @@ theorem brownian_hedge_error (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
 /-- Attainment and uniqueness, with gains identified up to almost sure equality. -/
 theorem isVarianceOptimal_brownian_iff (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
     (ho : ∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT
+    (hB.isFilteredPreBrownian hBmeas) T ρ)
     (d : ℝ) (F : Lp ℝ 2 μ) :
     IsVarianceOptimal μ (brownianPortfolioGains hB hBmeas σ) (⇑H) d (⇑F) ↔
       d = (∫ ω, H ω ∂μ) ∧ F = G := by

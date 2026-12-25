@@ -62,7 +62,8 @@ of `ψ` is `X_T − X_0` for a martingale `X` of the Brownian filtration, the in
 `(ψ●B)_t = X_t − X_0` for `t ≤ T`. -/
 lemma itoProcessCLM_ae_eq_of_martingale (T : ℝ≥0) (hX : Martingale X (natFiltration hBmeas) μ)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ) {t : ℝ≥0} (ht : t ≤ T) :
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ)
+    {t : ℝ≥0} (ht : t ≤ T) :
     itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t ψ =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
   have h := ae_sum_itoProcessCLM_eq_of_martingale
     (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)) T hX (fun _ : Unit ↦ ψ)

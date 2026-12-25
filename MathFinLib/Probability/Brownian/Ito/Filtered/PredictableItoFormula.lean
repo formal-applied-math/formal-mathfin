@@ -421,7 +421,8 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
       rw [le_min_iff] at hle
       rw [h₁, h₃, h₂]
       simpa [energyTrunc_apply, hle.1, hle.2, Function.uncurry] using h₀
-    filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T hBc hτ (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
+    filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T hBc hτ
+        (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
     rw [h₁ t ht (le_min hp hs), h₂ t ht]
   filter_upwards [localItoMod_eq_energyMod hB hBc hψ, localItoMod_eq_energyMod hB hBc hσ,
     ae_all_iff.2 hAgree] with ω h₁ h₂ h₃ t ht

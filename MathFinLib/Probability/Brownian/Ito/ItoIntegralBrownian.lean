@@ -235,7 +235,8 @@ omit [IsProbabilityMeasure μ] in
 `clampPath B m`. -/
 lemma memLp_riemannσ_clampPath (T : ℝ≥0) (n m : ℕ) :
     MemLp (riemannσ (B := B) (clampPath B m) T n) 2 μ :=
-  memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval (stronglyMeasurable_clampPath m) (abs_clampPath_le m) T n
+  memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval (stronglyMeasurable_clampPath m)
+      (abs_clampPath_le m) T n
 
 /-- **The CLM evaluated on `stepσ` is the `θ`-Riemann sum's `L²` class.** -/
 lemma itoIntegralCLM_stepσ {θ : ℝ≥0 → Ω → ℝ}
@@ -243,7 +244,8 @@ lemma itoIntegralCLM_stepσ {θ : ℝ≥0 → Ω → ℝ}
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     itoIntegralCLMT hB T
         (simpleAssemblyT (μ := μ) T ℱ (stepσ hadap hbdd T n))
-      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
+      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+        (riemannσ (B := B) θ T n) := by
   refine (itoIntegralCLMT_simpleAssembly hB T (stepσ hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
     (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hadap hbdd T n ω)
@@ -265,7 +267,8 @@ lemma integral_truncRiemann_sub_sq (T : ℝ≥0) (n m : ℕ) :
     (fun k ↦ ((measurable_clampM _).comp (stronglyAdapted_ℱ _).measurable).sub
       (stronglyAdapted_ℱ _).measurable)
     (fun k ↦ MemLp.sub ?_ (memLp_eval hB (unifPart T n k)))
-  exact MemLp.of_bound ((measurable_clampM (m : ℝ)).comp (hB.measurable_eval _)).aestronglyMeasurable (m : ℝ)
+  exact MemLp.of_bound ((measurable_clampM (m : ℝ)).comp
+      (hB.measurable_eval _)).aestronglyMeasurable (m : ℝ)
     (ae_of_all _ fun ω ↦ by rw [Real.norm_eq_abs]; exact clampM_abs_le (Nat.cast_nonneg m) _)
 
 /-- **For each `n`, the truncation error → 0 as `m → ∞`** (a finite sum of clamp-error

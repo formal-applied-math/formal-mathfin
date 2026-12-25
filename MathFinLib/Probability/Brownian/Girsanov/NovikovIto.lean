@@ -280,7 +280,8 @@ where `∫₀ᵀθ dB` is the `L²` Itô integral `itoIntegralCLM φ`. The proof
 surely. The square-integrability is not an extra hypothesis in substance: it follows from the
 Novikov condition when the slices are almost surely integrable
 (`memLp_trim_of_novikov`, `exists_integral_contDoleansExp_eq_one_of_novikov`). -/
-theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
@@ -380,7 +381,8 @@ filtration of a Brownian motion, with almost surely integrable slices `θ_·(ω)
 `E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasureT T)` and the Doléans exponential of
 its `L²` Itô integral has unit mean, `E exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds) = 1`. This is the unit mean of
 `Z_T`, not the martingale property of `t ↦ Z_t` nor Girsanov's theorem for `θ`. -/
-theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (hslice : ∀ᵐ ω ∂μ,
       Integrable (fun s ↦ θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)))

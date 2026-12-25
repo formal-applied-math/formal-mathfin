@@ -56,7 +56,8 @@ open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 m} (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
+    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 m} (hB : IsFilteredPreBrownian B ℱ μ)
+    {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
     (hx : ∀ j, Martingale (X j) ℱ μ)
     (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT hB T (σ j))
@@ -107,7 +108,8 @@ theorem integral_mul_eventIncrement_eq_zero
   rcases le_total T s with h | h
   · simp [min_eq_right h, min_eq_right (h.trans hsu)]
   simp only [min_eq_left h]
-  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB.toIsPreBrownianReal hB.measurable_eval T
+  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB.toIsPreBrownianReal
+      hB.measurable_eval T
     (hx j) (σ j) φ (hs j) (le_min hsu h) (min_le_right u T) hA
   rw [← integral_indicator (ℱ.le s _ hA)] at hr
   refine Eq.trans (integral_congr_ae ?_) (hr.symm.trans

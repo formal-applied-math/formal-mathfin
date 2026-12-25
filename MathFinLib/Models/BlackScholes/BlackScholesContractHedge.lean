@@ -128,7 +128,8 @@ theorem europeanCall_hedge_in_price {μ : Measure Ω} [IsProbabilityMeasure μ] 
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T vol),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        fun ω ↦ bsCallPrice K r σ S_0 T + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T vol ψ : Ω → ℝ) ω := by
+        fun ω ↦ bsCallPrice K r σ S_0 T + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T vol ψ : Ω → ℝ) ω := by
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
   have hobs : ∀ p ∈ (europeanCall K T).obsList, p.2 ≤ T := by
     simp [europeanCall, europeanCallPayoff, Contract.obsList, Payoff.obsList]

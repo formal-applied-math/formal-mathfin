@@ -200,7 +200,8 @@ theorem itoIntegralCLM_of_bdd_adapted_cont
     (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    Tendsto (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp (riemannσ (B := B) θ T n))
+    Tendsto (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+      (riemannσ (B := B) θ T n))
       atTop (𝓝 (itoIntegralCLMT hB T
         (processToLp (μ := μ) T hadap hcont hbdd))) := by
   set f : ℕ → ℝ≥0 × Ω → ℝ := fun n ↦ Function.uncurry ⇑(stepσ hadap hbdd T n).val with hf
@@ -245,7 +246,8 @@ theorem itoIntegralCLM_of_bdd_adapted_cont
   have hLp : Tendsto (fun n ↦ (hf_memLp n).toLp (f n)) atTop (𝓝 (hgθ_memLp.toLp gθ_fn)) :=
     tendsto_iff_norm_sub_tendsto_zero.mpr (tendsto_norm_toLp_sub' hf_memLp hgθ_memLp hint)
   have key : ∀ n, itoIntegralCLMT hB T ((hf_memLp n).toLp (f n))
-      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := fun n ↦
+      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+        (riemannσ (B := B) θ T n) := fun n ↦
     itoIntegralCLM_stepσ hB hadap hbdd T n
   have htarget : hgθ_memLp.toLp gθ_fn = processToLp (μ := μ) T hadap hcont hbdd := rfl
   rw [← htarget]
@@ -261,7 +263,8 @@ theorem tendstoInMeasure_riemannσ {θ : ℝ≥0 → Ω → ℝ}
     TendstoInMeasure μ (fun n ↦ riemannσ (B := B) θ T n) atTop
       ⇑(itoIntegralCLMT hB T (processToLp (μ := μ) T hadap hcont hbdd)) := by
   refine TendstoInMeasure.congr
-    (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).coeFn_toLp) EventuallyEq.rfl ?_
+    (fun n ↦ (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).coeFn_toLp)
+    EventuallyEq.rfl ?_
   exact tendstoInMeasure_of_tendsto_Lp
     (itoIntegralCLM_of_bdd_adapted_cont hB hadap hcont hbdd T)
 

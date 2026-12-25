@@ -170,7 +170,8 @@ instance instIsFiniteMeasureBracketMeasure (T : ℝ≥0)
 square-integrable against the bracket. It is `itoIntegralCLM` precomposed with
 multiplication by the driver, so the chain rule holds by construction and the isometry is
 inherited from the two factors. -/
-noncomputable def itoIntegralAgainstCLM (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+noncomputable def itoIntegralAgainstCLM (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ :=
   (itoIntegralCLMT hB T).comp
     (mulLI (trimMeasureT (μ := μ) T ℱ)
@@ -242,7 +243,8 @@ theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b)
 omit [IsProbabilityMeasure μ] in
 /-- `bandRestrict` vanishes on `[0, a]`, which is the support hypothesis the `𝓕_a`-linearity
 of the Itô integral asks for. -/
-theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ a →
       (bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z = 0 := by
   filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab φ] with z hz hza
@@ -496,7 +498,8 @@ theorem itoIntegralAgainst_unique (T : ℝ≥0)
 value on every simple process is that process's Riemann–Stieltjes sum against `M` is
 `itoIntegralAgainstCLM`. The hypothesis names no stochastic integral: it is the finite sum of
 increments, which is what "the integral extends the elementary one" means. -/
-theorem itoIntegralAgainst_unique_of_riemannStieltjes (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+theorem itoIntegralAgainst_unique_of_riemannStieltjes (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (I : Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ)
     (hI : ∀ V : TBoundedSP T ℱ,
       ⇑(I (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ) V))

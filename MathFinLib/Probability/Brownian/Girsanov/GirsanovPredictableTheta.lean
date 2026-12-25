@@ -996,7 +996,8 @@ theorem isExpQMartingale_BthetaPredictable {θ : ℝ≥0 → Ω → ℝ}
     (memLp_ZTpred_one hB T hpred hbdd V hV).aestronglyMeasurable
   have hZTpos : ∀ ω, 0 ≤ ZTpred hB T hpred hbdd ω := fun ω ↦ (contDoleansExp_pos _ _ _ _).le
   have hB0 : ∀ᵐ ω ∂μ, B 0 ω = 0 := by
-    have hmap := Measure.map_apply (μ := μ) (hB.measurable_eval 0) (measurableSet_singleton (0 : ℝ)).compl
+    have hmap := Measure.map_apply (μ := μ) (hB.measurable_eval 0)
+        (measurableSet_singleton (0 : ℝ)).compl
     rw [(hFB.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
       Measure.dirac_apply' _ (measurableSet_singleton (0 : ℝ)).compl] at hmap
     rw [show B 0 ⁻¹' {(0 : ℝ)}ᶜ = {ω | B 0 ω ≠ 0} from by ext ω; simp [Set.mem_preimage]] at hmap

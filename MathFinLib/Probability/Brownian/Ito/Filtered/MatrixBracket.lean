@@ -235,11 +235,13 @@ theorem ae_forall_eq_sum_localItoMod {Ω E I κ : Type*} [mΩ : MeasurableSpace 
   have hall := ae_forall_eq_of_continuousOn T (X := N)
     (Y := fun t ω ↦ ∑ k, itoContinuousMod T (B k) ((hξL k).toLp _) t ω)
     (ae_of_all _ fun ω ↦ (hNc ω).continuousOn) (by
-      filter_upwards [ae_all_iff.2 fun k ↦ itoContinuousMod_continuousOn (hB k) T (hBc k) ((hξL k).toLp _)] with ω hω
+      filter_upwards [ae_all_iff.2 fun k ↦ itoContinuousMod_continuousOn (hB k) T (hBc k)
+          ((hξL k).toLp _)] with ω hω
       exact continuousOn_finsetSum _ fun k _ ↦ hω k) fun t ht ↦ by
     filter_upwards [hN t ht, Lp.coeFn_finsetSum Finset.univ fun k ↦
         itoProcessCLM (hB k) T t ((hξL k).toLp _),
-      ae_all_iff.2 fun k ↦ itoContinuousMod_modification (hB k) T (hBc k) ((hξL k).toLp _) ht] with ω h1 h2 h3
+      ae_all_iff.2 fun k ↦ itoContinuousMod_modification (hB k) T (hBc k)
+        ((hξL k).toLp _) ht] with ω h1 h2 h3
     rw [h1, hJ.map_cutTime_eq_sum_itoProcessCLM h h0 hg hS hB hBe hGg ht hφ, h2, Finset.sum_apply]
     exact Finset.sum_congr rfl fun k _ ↦ (h3 k).symm
   have hloc (k : κ) := localItoMod_eq_continuousMod (hB k) (hBc k) (hξ k) ((hξL k).toLp _)

@@ -104,7 +104,8 @@ theorem Contract.exists_unique_hedge_in_price (hB : IsPreBrownianReal B μ)
     (hL2 : MemLp (fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) 2 μ) :
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) =ᵐ[μ]
-        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
+        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   have hmeas : Measurable[natFiltration hBmeas T]
       fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) :=
     Contract.measurable_pathPV_of_le (𝓕 := natFiltration hBmeas) hc hD hX hobs hdates
@@ -118,9 +119,11 @@ theorem Contract.exists_unique_hedge_in_price (hB : IsPreBrownianReal B μ)
   have hint : ∫ ω, H ω ∂μ = c.value μ D X := integral_congr_ae hae
   have key (ψ' : Lp ℝ 2 (bracketMeasure (μ := μ) T σ)) :
       ((fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) =ᵐ[μ]
-        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω → ℝ) ω) ↔
+        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω → ℝ) ω) ↔
       (⇑H =ᵐ[μ] fun ω ↦
-        (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω → ℝ) ω) := by
+        (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω →
+          ℝ) ω) := by
     rw [hint]
     exact ⟨fun h ↦ hae.trans h, fun h ↦ hae.symm.trans h⟩
   exact ⟨ψ, (key ψ).2 hψ, fun ψ' h ↦ huniq ψ' ((key ψ').1 h)⟩
@@ -176,7 +179,8 @@ theorem Market.exists_unique_hedge_in_price {M : Market ι Ω}
       2 μ) :
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (Contracts.scenarioAt M.asset ω)) =ᵐ[μ]
-        fun ω ↦ M.price μ c + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
+        fun ω ↦ M.price μ c + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   have hFt (t : ℝ≥0) : M.𝓕 t = natFiltration hBmeas t := by rw [hF]
   have hD (t : ℝ≥0) : Measurable[natFiltration hBmeas t] (M.deflator t) := by
     rw [← hFt t]

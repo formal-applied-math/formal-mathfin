@@ -97,7 +97,8 @@ theorem exists_unhedgeable_claim_of_not_covered
     intro he
     have hz := hR.ac.ae_eq (Lp.eq_zero_iff_ae_eq_zero.mp he)
     exact hhi.ne' (integral_eq_zero_of_ae hz)
-  refine ⟨itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ, ?_, hb, integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ,
+  refine ⟨itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ, ?_, hb, integral_itoIntegralCLMT
+      (hB.isFilteredPreBrownian hBmeas) T ψ,
     not_hasSum_of_ae_mul_eq_zero hB hBmeas σ ho hne, R, S, hR, hS, ha, hr, ht, hlo, hhi⟩
   rw [← itoProcessCLM_terminal_eq]
   exact itoProcessCLM_aeStronglyMeasurable (hB.isFilteredPreBrownian hBmeas) T T ψ
@@ -187,22 +188,25 @@ when the price's volatility is almost everywhere nonzero. -/
 theorem MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff :
     (∀ H : Lp ℝ 2 μ, AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ →
       ∃! θ : Lp ℝ 2 (bracketMeasure (μ := μ) T v),
-        (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T v θ ω) ↔
+        (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T v θ ω) ↔
     ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), v z ≠ 0 := by
   refine ⟨?_, fun hv ↦ exists_replicating_strategy_in_price hBmeas hBc T v hv⟩
   intro h
-  have hx := pricePathCondExp_isMartingale (hB := hB) T hBmeas 0 v
-  have hs := pricePath_increment hB hBmeas v (S := pricePathCondExp hB T hBmeas 0 v)
-    (S₀ := 0) (fun t _ ↦ pricePathCondExp_ae_eq T hBmeas 0 v t)
+  have hx := pricePathCondExp_isMartingale (hB.isFilteredPreBrownian hBmeas) T 0 v
+  have hs := pricePath_increment hB hBmeas v (S := pricePathCondExp
+      (hB.isFilteredPreBrownian hBmeas) T 0 v)
+    (S₀ := 0) (fun t _ ↦ pricePathCondExp_ae_eq (hB.isFilteredPreBrownian hBmeas) T 0 v t)
   apply (existsUnique_trim_martingaleLaw_iff_nonzero_volatility hB hBmeas hBc v hx hs).mp
   have hu := existsUnique_trim_martingaleLaw_iff_replicating_portfolios hB hBmeas hBc
-    (X := fun _ : Unit ↦ pricePathCondExp hB T hBmeas 0 v)
+    (X := fun _ : Unit ↦ pricePathCondExp (hB.isFilteredPreBrownian hBmeas) T 0 v)
     (fun _ ↦ hx) (fun _ ↦ v) (fun _ ↦ hs)
   simp only [forall_const] at hu
   refine hu.mpr fun H hm ↦ ?_
   obtain ⟨θ, he, _⟩ := h H hm
   refine ⟨fun _ ↦ θ, ?_⟩
-  have hrep : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T v θ := by
+  have hrep : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = itoIntegralAgainstCLM
+      (hB.isFilteredPreBrownian hBmeas) T v θ := by
     refine Lp.ext ((coeFn_sub_lpConst_integral H).trans ?_)
     filter_upwards [he] with ω hω
     exact sub_eq_of_eq_add' hω

@@ -210,7 +210,8 @@ theorem superReplication_eq_emm_price (hBmeas : ∀ t, Measurable (B t))
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
     superReplicationPrice hB T hBmeas (⇑H) = ∫ ω, H ω ∂μ := by
   have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω) : ∫ ω, H ω ∂μ ≤ x :=
+      (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω) : ∫ ω,
+        H ω ∂μ ≤ x :=
     integral_le_of_superReplicates hB T hBmeas H hx.choose_spec
   obtain ⟨φ, hφ, -⟩ := exists_replicating_strategy hB hBmeas hBcont T H hHmeas
   have hmem : ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),

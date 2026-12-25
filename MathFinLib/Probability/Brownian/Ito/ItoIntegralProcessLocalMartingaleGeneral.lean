@@ -219,7 +219,8 @@ a.e.-continuous *modification*) to Degenne's local-martingale interface, whose `
 hypothesis forces the everywhere-continuous representative: its **adaptedness** the null
 augmentation supplies (the repaired good set `G ∈ 𝓝`), its **martingale property** transferring
 across the augmentation via `condExp_sup_nulls`. -/
-theorem exists_continuous_localMartingale_modification (T : ℝ≥0) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ X : ℝ≥0 → Ω → ℝ,
       (∀ t, t ≤ T → X t =ᵐ[μ] itoProcessCLM hB T t φ) ∧

@@ -52,7 +52,8 @@ variable {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω} {μ 
 /-- **Stochastic Fubini for the Itô integral on `[0,T]`**: if `φ : A → L²(trim_T)` is Bochner
 integrable, `ψ` is a jointly integrable family of representatives of `φ`, and `g ∈ L²(trim_T)`
 represents `s ↦ ∫ u, ψ u s ∂ν`, then `∫ u, (∫ φ u dB) dν(u) = ∫ g dB` in `Lp ℝ 2 μ`. -/
-theorem stochFubini_ito (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T
+theorem stochFubini_ito (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+    (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T
         ℱ))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
@@ -84,7 +85,8 @@ theorem stochFubini_wiener (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] ψ u)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hg : ⇑g =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] fun s ↦ ∫ u, ψ u s ∂ν) :
-    ∫ u, wienerIntegralLp B hB.toIsPreBrownianReal T (φ u) ∂ν = wienerIntegralLp B hB.toIsPreBrownianReal T g :=
+    ∫ u, wienerIntegralLp B hB.toIsPreBrownianReal T (φ u) ∂ν =
+      wienerIntegralLp B hB.toIsPreBrownianReal T g :=
   stochFubini_ofCLM (wienerIntegralLp B hB.toIsPreBrownianReal T) φ hφ ψ hψ hφψ g hg
 
 end Wiener

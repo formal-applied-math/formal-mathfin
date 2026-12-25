@@ -115,7 +115,8 @@ theorem discounted_bsCallPrice_ae_eq (hB : IsPreBrownianReal B μ)
     (ht : t ≤ T) :
     (fun ω ↦ Real.exp (-r * t) * bsCallPrice K r σ (pathAssets S_0 r σ B () t ω) (T - t))
       =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
-        + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
+        + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t
+          (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
   have hF := hB.isFilteredPreBrownian hBmeas
   obtain ⟨h1, h2, -⟩ := europeanCall_deltaHedge (K := K) (r := r)
     ((IsBrownianFamily.singleton hF).nullAugmentation.filtered ()) hBcont le_sup_right
@@ -140,7 +141,8 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
     (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
         (scenarioAt (pathAssets S_0 r σ B) ω))
       =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
-        + (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
+        + (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+          (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
   rw [← itoProcessCLM_terminal_eq (hB.isFilteredPreBrownian hBmeas) T]
   filter_upwards [discounted_bsCallPrice_ae_eq (r := r) hB hBmeas hBcont hT hS₀ hK hσ
     (le_refl T)] with ω h
@@ -162,16 +164,19 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     (hψ : (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         fun ω ↦ bsCallPrice K r σ S_0 T
-          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) :
     ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]
       fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by
   have hφm : Measurable[(natFiltration hBmeas).predictable] ⇑(stockVol hB hBmeas hBcont T S_0 σ) :=
     (Lp.stronglyMeasurable (stockVol hB hBmeas hBcont T S_0 σ)).measurable
   -- the two terminal integrals agree
-  have h1 : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
+  have h1 : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+      (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
       ψ)
-      = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
+      = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+        (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
     refine Lp.ext ?_
     have hA := itoIntegralAgainstCLM_apply (hB := hB) T
       (stockVol hB hBmeas hBcont T S_0 σ) ψ
@@ -220,7 +225,8 @@ theorem europeanCall_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         (fun ω ↦ bsCallPrice K r σ S_0 T
-          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T
+            (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) ∧
       ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]
         fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by

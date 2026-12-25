@@ -89,7 +89,8 @@ variable (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
 (`ZTpred` for the constant integrand). -/
 noncomputable def constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) : Measure Ω :=
   μ.withDensity fun ω ↦ ENNReal.ofReal
-    (ZTpred (hW.isFilteredPreBrownian hWmeas) H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω)
+    (ZTpred (hW.isFilteredPreBrownian hWmeas) H
+    (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω)
 
 /-- **The driver of the Girsanov measure**: `W*_u = W_u + θ min(u, H)`, the drift-corrected process
 `B^θ` of the constant price of risk `θ` with horizon `H`. Under `constGirsanovMeasure` it is a
@@ -127,7 +128,8 @@ lemma constGirsanovMeasure_isProbabilityMeasure (θ : ℝ) (H : ℝ≥0) :
     IsProbabilityMeasure (constGirsanovMeasure hW hWmeas θ H) := by
   obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) H
     (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl)
-  exact isProbabilityMeasure_predGirsanov (hW.isFilteredPreBrownian hWmeas) H (isStronglyPredictable_const θ)
+  exact isProbabilityMeasure_predGirsanov (hW.isFilteredPreBrownian hWmeas) H
+      (isStronglyPredictable_const θ)
     (fun _ _ ↦ le_rfl) V hV
 
 include hW in

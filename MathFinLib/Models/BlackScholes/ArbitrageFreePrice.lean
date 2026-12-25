@@ -69,11 +69,12 @@ theorem price_europeanCall_eq_superReplication_and_deltaHedge
     let claim := fun ω ↦ call.pathPV (fun t ↦ M.deflator t ω) (scenarioAt M.asset ω)
     let C := bsCallPrice K r σ S_0 T
     let replicates := fun ψ : Lp ℝ 2 (bracketMeasure T vol) ↦
-      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM hB T vol ψ ω
+      claim =ᵐ[Q₀] fun ω ↦ C + itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBm) T vol ψ ω
     M.price Q call = C ∧
-      (∀ t ≤ T, pricePath hB T hBm S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
+      (∀ t ≤ T, pricePath (hB.isFilteredPreBrownian hBm) T S_0 vol t =ᵐ[Q₀] M.deflated () t) ∧
       sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T vol),
-        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM hB T vol ψ ω} = C ∧
+        claim ≤ᵐ[Q₀] fun ω ↦ x + itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBm) T vol ψ ω} = C ∧
       ∃ ψ, replicates ψ ∧
         (⇑ψ =ᵐ[bracketMeasure T vol]
           fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ (girsanovDriver W θ H) ()) z.1 z.2) ∧

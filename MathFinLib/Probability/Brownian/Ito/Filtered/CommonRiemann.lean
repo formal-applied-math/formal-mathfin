@@ -359,7 +359,8 @@ theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ)
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω) φ
     rwa [min_eq_left hbT, min_eq_left (hab.trans hbT)] at h
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T), hall] with ω h1 h2
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T),
+      hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 

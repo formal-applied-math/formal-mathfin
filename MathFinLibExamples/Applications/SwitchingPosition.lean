@@ -53,7 +53,8 @@ theorem hasLaw_gain_of_sq_eq_one (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, 
     (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), φ z ^ 2 = 1) :
     HasLaw (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) (gaussianReal 0 T) μ := by
   obtain ⟨W, -, hW, hae⟩ :=
-    exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB.isFilteredPreBrownian hBmeas) T hBcont φ hφ
+    exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
+      (hB.isFilteredPreBrownian hBmeas) T hBcont φ hφ
   have h := (hW.toIsPreBrownianReal.hasLaw_eval T).congr (hae T le_rfl).symm
   rwa [itoProcessCLM_terminal_eq] at h
 

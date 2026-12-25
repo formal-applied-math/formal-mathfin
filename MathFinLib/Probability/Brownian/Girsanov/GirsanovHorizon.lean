@@ -61,12 +61,14 @@ which is `𝓕_T`-measurable (`simpleDoleansExp_isMartingale`, adaptedness at `T
 theorem aestronglyMeasurable_ZTpred (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    AEStronglyMeasurable[natFiltration hBmeas T] (ZTpred (hB.isFilteredPreBrownian hBmeas) T hpred hbdd) μ := by
+    AEStronglyMeasurable[natFiltration hBmeas T] (ZTpred
+      (hB.isFilteredPreBrownian hBmeas) T hpred hbdd) μ := by
   obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T hpred hbdd
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
   have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   obtain ⟨ms, -, hms⟩ :=
-    tendsto_ZTpred_ae_subseq (hB.isFilteredPreBrownian hBmeas) T hpred hbdd V hV (fun n ↦ n) tendsto_id
+    tendsto_ZTpred_ae_subseq (hB.isFilteredPreBrownian hBmeas) T hpred hbdd V hV
+      (fun n ↦ n) tendsto_id
   let Zn : ℕ → Ω → ℝ := fun k ω ↦ simpleDoleansExp (X := B)
     (marshalPart T (V (ms k)).val)
     (fun i ω ↦ -(clampM C (marshalMult T (V (ms k)).val i ω)))

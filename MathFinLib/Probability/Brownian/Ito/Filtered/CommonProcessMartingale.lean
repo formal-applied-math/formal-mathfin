@@ -62,8 +62,7 @@ lemma clamped_increment_eq {u v i j : ℝ≥0} (huv : u ≤ v) (hij : i ≤ j)
     rcases le_total i v with h3 | h3 <;> rcases le_total j v with h4 | h4 <;>
       simp_all <;> grind
 
-theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ) (hB.measurable_eval : ∀ t, Measurable
-      (B t))
+theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ)
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
     Measurable[ℱ t] (itoSimpleProcess B V t) := by
   have hBmeas_le : ∀ {u : ℝ≥0}, u ≤ t →

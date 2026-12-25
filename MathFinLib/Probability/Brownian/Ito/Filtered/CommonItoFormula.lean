@@ -866,7 +866,8 @@ lemma itoFamilyMod_continuousOn (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ itoFamilyMod hB T φ t ω) (Set.Icc 0 T) := by
-  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_continuousOn (hB.filtered m) T (hBc m) (φ m)] with ω h
+  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_continuousOn (hB.filtered m) T
+      (hBc m) (φ m)] with ω h
   exact continuousOn_finsetSum _ fun m _ ↦ h m
 
 lemma itoFamilyMod_zero_ae (hB : IsBrownianFamily B ℱ μ)

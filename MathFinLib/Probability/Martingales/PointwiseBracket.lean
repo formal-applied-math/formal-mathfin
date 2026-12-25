@@ -165,7 +165,8 @@ increment conditions on the elapsed time —
 `μ[χ·(B_d−B_c)² | 𝓕_a] =ᵐ (d−c) · μ[χ | 𝓕_a]` for `a ≤ c ≤ d`. Tower through `𝓕_c`,
 pull-out, Kernel 2; the product-integrability hypothesis is discharged by independence at
 the call sites (`Indep.integrable_mul`). -/
-theorem condExp_adapted_mul_increment_sq (hB : IsFilteredPreBrownian B ℱ μ) (_hprob : IsProbabilityMeasure μ)
+theorem condExp_adapted_mul_increment_sq (hB : IsFilteredPreBrownian B ℱ μ)
+    (_hprob : IsProbabilityMeasure μ)
     {a c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d)
     {χ : Ω → ℝ} (hχm : StronglyMeasurable[ℱ c] χ)
     (hχi : Integrable χ μ)
@@ -197,7 +198,8 @@ omit [IsProbabilityMeasure μ] in
 /-- **Kernel 4 (adapted cross term)**: an `𝓕_u`-measurable coefficient times an increment
 after `u` has zero conditional expectation given the further past —
 `μ[X·(B_v−B_u) | 𝓕_a] =ᵐ 0` for `a ≤ u ≤ v`. Tower through `𝓕_u`, pull-out, Kernel 1. -/
-theorem condExp_adapted_mul_increment_zero (hB : IsFilteredPreBrownian B ℱ μ) (_hprob : IsProbabilityMeasure μ)
+theorem condExp_adapted_mul_increment_zero (hB : IsFilteredPreBrownian B ℱ μ)
+    (_hprob : IsProbabilityMeasure μ)
     {a u v : ℝ≥0} (hau : a ≤ u) (huv : u ≤ v)
     {X : Ω → ℝ} (hXm : StronglyMeasurable[ℱ u] X)
     (hint : Integrable (fun ω ↦ X ω * (B v ω - B u ω)) μ) :
@@ -552,7 +554,8 @@ and `Z` measurable at `c`, `μ[(Z·(B_d − B_c))² | 𝓕_a] =ᵐ (d−c)·μ[Z
 `χ = Z²`; it asks only that `Z²` and `(Z·ΔB)²` be integrable, where routing the same coefficient
 through `condExp_band_second_moment` means exhibiting `Z·1_{(c,d]}` as an `L²(trim_T)` class, and
 this file's constructor for that, `bandGen`, wants `Z` bounded. -/
-theorem condExp_increment_sq_of_adapted (hB : IsFilteredPreBrownian B ℱ μ) (hprob : IsProbabilityMeasure μ)
+theorem condExp_increment_sq_of_adapted (hB : IsFilteredPreBrownian B ℱ μ)
+    (hprob : IsProbabilityMeasure μ)
     {a c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z)
     (hZsq : Integrable (fun ω ↦ Z ω ^ 2) μ)
@@ -569,7 +572,8 @@ theorem condExp_increment_sq_of_adapted (hB : IsFilteredPreBrownian B ℱ μ) (h
 
 /-- **Nothing before the band opens.** The elementary integral process of `Z·1_{(c,d]}` is `0` at
 every time up to `c`: `bandGen_support` is exactly the hypothesis time-locality consumes. -/
-theorem itoProcessCLM_bandGen_eq_zero (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
+theorem itoProcessCLM_bandGen_eq_zero (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {c d : ℝ≥0}
+    (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) {t : ℝ≥0} (htc : t ≤ c) :
     itoProcessCLM hB T t (bandGen (μ := μ) T hcd hdT hZm C hZb) = 0 := by
@@ -581,7 +585,8 @@ theorem itoProcessCLM_bandGen_eq_zero (hB : IsFilteredPreBrownian B ℱ μ) (T :
 /-- **Everything once it closes.** From `d` on the process holds its terminal value
 `Z·(B_d − B_c)`: `bandGen_support_after` says the integrand is spent, so the terminal integral is
 already the process at `t`, and `eval_bandGen` names it. -/
-theorem itoProcessCLM_bandGen_eq_increment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
+theorem itoProcessCLM_bandGen_eq_increment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {c d : ℝ≥0}
+    (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) {t : ℝ≥0} (hdt : d ≤ t) (htT : t ≤ T) :
     ⇑(itoProcessCLM hB T t (bandGen (μ := μ) T hcd hdT hZm C hZb))
@@ -605,7 +610,8 @@ process ends supply the increment (`itoProcessCLM_bandGen_eq_zero`,
 `itoProcessCLM_bandGen_eq_increment`) and the kernels close it, so the derivation is independent
 of the general theorem — but the two statements are now the *same* statement, because
 `bracketRep_bandGen` evaluates this integrand's pathwise bracket over `(a,b]` as `Z²·(d−c)`. -/
-theorem condExp_bandGen_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (hprob : IsProbabilityMeasure μ)
+theorem condExp_bandGen_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+    (hprob : IsProbabilityMeasure μ)
     {a b c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d) (hdb : d ≤ b) (hbT : b ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :

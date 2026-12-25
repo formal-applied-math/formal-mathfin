@@ -190,7 +190,8 @@ theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ�
 
 /-- **Cross-horizon identity.** The horizon-`s` integral of the restriction of a horizon-`T`
 kernel is the horizon-`T` Itô process at time `s`. -/
-theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s φ := by
   rw [itoIntegralCLMT_extend hB hsT, extendCLM_apply]
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), s < p.1 →

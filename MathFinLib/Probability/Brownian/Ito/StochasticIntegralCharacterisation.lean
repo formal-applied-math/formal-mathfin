@@ -202,7 +202,7 @@ representatives does not matter. -/
 noncomputable def integrator (hB : IsFilteredPreBrownian B ℱ μ) : ℝ≥0 → Ω → ℝ :=
   fun t ↦ ⇑(itoProcessCLM hB T (min t T) φ)
 
-variable (T hB.measurable_eval φ) in
+variable (T φ) in
 /-- **The integral against `M`, on processes**: integrate the `L²(⟨M⟩)` class of the process.
 Named after the upstream `SIntegral`, the type of maps from processes to random variables. -/
 noncomputable def sIntegral (hB : IsFilteredPreBrownian B ℱ μ) : (ℝ≥0 → Ω → ℝ) → Ω → ℝ :=

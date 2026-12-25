@@ -322,7 +322,8 @@ theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
     · filter_upwards [ae_sum_itoProcessCLM_eq_of_martingale h T (hX i) (ψ i) (hψ i) ht,
         Lp.coeFn_fun_finsetSum Finset.univ (fun j ↦ itoProcessCLM (h.filtered j) T t (ψ i j)),
         ae_all_iff.mpr hZe, ae_all_iff.mpr fun j ↦
-          CommonContinuous.itoContinuousMod_modification (h.filtered j) T (hBcont j) (ψ i j) ht] with ω h1 h2 h3 h4
+          CommonContinuous.itoContinuousMod_modification (h.filtered j) T (hBcont j)
+            (ψ i j) ht] with ω h1 h2 h3 h4
       rw [Finset.sum_congr rfl fun j _ ↦ (h3 j t ht).trans (h4 j), ← h2, h1, add_sub_cancel]
   choose Y hYa hYc hYe using hversion
   exact trim_eq_of_martingales_of_continuous_versions (X := X) (Y := Y) hX hYa hYc hYe 2

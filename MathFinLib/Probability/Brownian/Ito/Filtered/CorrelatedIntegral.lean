@@ -59,7 +59,7 @@ theorem IsBrownianFamily.itoIntegralCLMT_linearCombination {J : Type*} [Fintype 
     simp only [Function.comp_apply, FunLike.coe_sum, Finset.sum_apply,
       FunLike.coe_smul, Pi.smul_apply, itoIntegralCLMT_simpleAssembly]
     have hsimple (ω : Ω) :
-        CommonL2.itoSimple _ V.val ω
+        CommonL2.itoSimple (fun t ω ↦ ∑ j, c j * B j t ω) V.val ω
           = ∑ j, c j * CommonL2.itoSimple (B j) V.val ω := by
       simp only [CommonL2.itoSimple, Finsupp.sum, Finset.mul_sum]
       rw [Finset.sum_comm]

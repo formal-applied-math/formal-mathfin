@@ -88,7 +88,8 @@ def brownianPortfolioGains : Submodule ℝ (Ω → ℝ) where
 theorem mem_brownianPortfolioGains_iff {G : Lp ℝ 2 μ} :
     ⇑G ∈ brownianPortfolioGains hB hBmeas σ ↔
       ∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j)),
-        HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j)) G := by
+        HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j)
+          (θ j)) G := by
   constructor
   · rintro ⟨F, he, h⟩
     exact Lp.ext he ▸ h
@@ -119,7 +120,8 @@ theorem exists_portfolio_of_ae_cover
     (hc : ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas),
       φ z ≠ 0 → ∃ j ∈ C, σ j z ≠ 0) :
     ∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j)),
-      (∀ j ∉ C, θ j = 0) ∧ HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
+      (∀ j ∉ C, θ j = 0) ∧ HasSum (fun j ↦ itoIntegralAgainstCLM
+        (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
         (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) := by
   classical
   have : Countable C := hC.to_subtype
@@ -133,7 +135,8 @@ theorem exists_portfolio_of_ae_cover
     fun j ↦ if hj : j ∈ C then v ⟨j, hj⟩ else 0
   have hθ (j) (hj : j ∉ C) : θ j = 0 := dite_eq_right hj
   refine ⟨θ, hθ, ?_⟩
-  have hsub : Function.support (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j)) ⊆ C := by
+  have hsub : Function.support (fun j ↦ itoIntegralAgainstCLM
+      (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j)) ⊆ C := by
     intro j hj
     by_contra hn
     exact hj (by simp only [hθ j hn, map_zero])
@@ -151,7 +154,8 @@ theorem exists_replicating_portfolio (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hc : ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), ∃ j ∈ C, σ j z ≠ 0)
     {H : Lp ℝ 2 μ} (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ) :
     ∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j)),
-      (∀ j ∉ C, θ j = 0) ∧ HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
+      (∀ j ∉ C, θ j = 0) ∧ HasSum (fun j ↦ itoIntegralAgainstCLM
+        (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
         (H - Lp.const 2 μ (∫ ω, H ω ∂μ)) := by
   obtain ⟨φ, hφ⟩ := exists_itoIntegralCLM_eq_sub_mean hB hBmeas hBc T H hm
   rw [← hφ]

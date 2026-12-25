@@ -40,7 +40,8 @@ open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2
 open scoped NNReal ENNReal
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
+    {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **A deterministic drift does not change the filtration**: `u ↦ W_u + c(u)` generates the
 filtration of `W`. -/

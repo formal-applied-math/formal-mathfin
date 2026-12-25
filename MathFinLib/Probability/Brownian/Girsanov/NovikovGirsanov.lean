@@ -133,7 +133,8 @@ lemma measurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ)
 /-- **The Novikov density is positive, measurable, of unit mean.** The Doléans density
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` of a predictable `θ` with class `φ` under Novikov's condition
 defines a probability measure `Z_T·μ`. -/
-theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
@@ -158,7 +159,8 @@ lemma measureReal_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable
 /-- **The densities of the clips converge to the Novikov density.** Along a subsequence the
 quadratic variations of `clip n θ` and the bounded densities converge almost surely, the latter to
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)`. -/
-lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ) :
@@ -175,7 +177,8 @@ lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-- **The Novikov density is known at `T`**: it is a.e. `𝓕_T`-measurable, as the a.e. limit of the
 bounded densities of the clips. -/
-theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ) :
@@ -333,7 +336,8 @@ theorem girsanov_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
 /-- **The exponential-martingale data at every horizon.** On `[0, T]` it is
 `isExpQMartingale_of_novikov`; past `T` the drift is frozen and the density is known at `T`
 (`setIntegral_expDrift_tail`), and a pair `s < T < t` goes through `T`. -/
-theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
@@ -361,7 +365,8 @@ class `φ` with `E exp(½∫₀ᵀθ² ds) < ∞`, the drift-corrected process
 `B^θ_u = B_u + ∫₀^{u∧T} θ ds` is an `𝓕`-pre-Brownian motion under `Q = Z_T·μ`, for the
 natural filtration `𝓕` of `B`: adapted, started at `0`, with `N(0, t−s)` increments, each
 independent of `𝓕_s`, on all of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). -/
-theorem isFilteredPreBrownian_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem isFilteredPreBrownian_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)

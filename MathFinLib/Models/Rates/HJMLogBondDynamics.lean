@@ -119,8 +119,8 @@ end Locality
 namespace HJMModel
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hB.measurable_eval : ∀ t, Measurable (B t)} {H : ℝ≥0}
-  (M : HJMModel μ hB hB.measurable_eval H)
+  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
+  (M : HJMModel μ hB hBmeas H)
 
 /-- **The volatility of maturity `w`, switched off after `w`**: `𝟙_{(0,w]} σ(·,w)` in
 `L²(trim_H)`. Its Itô integral up to `t` is that of `σ(·,w)` up to `w ∧ t`

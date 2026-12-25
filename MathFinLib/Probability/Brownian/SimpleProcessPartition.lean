@@ -603,7 +603,8 @@ marshalled Itô integrals `itoAssemblyT (marshalStepSP (V n))` converge in `L²(
 `simpleAssemblyT (marshalStepSP (V n)) → θ̂` (`tendsto_simpleAssembly_marshalStepSP`), then
 the CLM is continuous and agrees with the elementary integral on simple processes. The predictable
 analogue of `tendstoInMeasure_riemannσ`'s `L²` input. -/
-theorem tendsto_itoAssembly_marshalStepSP (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem tendsto_itoAssembly_marshalStepSP (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hC : 0 ≤ C)
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
@@ -638,7 +639,8 @@ lemma exists_approxSeq (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
 convergence (`tendsto_itoAssembly_marshalStepSP`) to convergence in measure and reading the `L²`
 classes back as the genuine functions `itoSimple (marshalStepSP (V n))`. The predictable analogue of
 `tendstoInMeasure_riemannσ`. -/
-theorem tendstoInMeasure_marshalStochSum (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem tendstoInMeasure_marshalStochSum (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hC : 0 ≤ C)
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
@@ -657,7 +659,8 @@ theorem tendstoInMeasure_marshalStochSum (hB : IsFilteredPreBrownian B ℱ μ) (
 /-- **The stochastic-exponent a.e.-subsequence extraction.** Every subsequence `ns` of the clamped
 stochastic exponents has a further subsequence converging a.e. to `∫θ dB` — the single stochastic
 input the a.e.-subsequence set-integral engine of the assembly needs. -/
-theorem exists_subseq_marshalStochSum_ae (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+theorem exists_subseq_marshalStochSum_ae (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hC : 0 ≤ C)
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
     (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop

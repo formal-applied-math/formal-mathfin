@@ -63,14 +63,16 @@ theorem callGridLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   let a (i : Fin n) := unifPart T n i
   let b (i : Fin n) := unifPart T n (i + 1 : ℕ)
   let F (i : Fin n) := callCellLossLp hB hBm hBc K r σ S₀ T (a i) (b i)
-  change callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (∑ i, F i))
+  change callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLMT
+      (hB.isFilteredPreBrownian hBm) T (∑ i, F i))
   have hcell (i : Fin n) : callCellLoss K r σ S₀ T B (a i) (b i) =ᵐ[Q]
       ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (F i)) :=
     callCellLoss_ae_eq_integral hB hBm hBc hT hS hK hσ
       (unifPart_mono T n (Nat.le_succ _)) (unifPart_le_T i.isLt)
   rw [map_sum]
   filter_upwards [callGridLoss_ae_eq_sum_cells hB hBm hT hn,
-    ae_all_iff.2 hcell, Lp.coeFn_fun_finsetSum Finset.univ (fun i ↦ itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (F i))]
+    ae_all_iff.2 hcell, Lp.coeFn_fun_finsetSum Finset.univ
+      (fun i ↦ itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (F i))]
     with ω hl hc hi
   exact hl.trans ((Finset.sum_congr rfl fun i _ ↦ hc i).trans hi.symm)
 

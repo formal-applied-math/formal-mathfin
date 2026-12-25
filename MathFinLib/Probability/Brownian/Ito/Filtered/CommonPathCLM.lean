@@ -142,7 +142,8 @@ theorem measurable_itoContinuousMod (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B
 
 /-- **Doob's `L²` inequality up to a time `u`, for a `T`-bounded simple integral**:
 `E[sup_{t ≤ u} |(V ● B)_t|²] ≤ 4 E[(V ● B)_u²]`; at `u = T` the right side is `4 ‖V‖²`. -/
-theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T u : ℝ≥0)
+theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T u : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     ∫⁻ ω, (⨆ t ≤ u, ‖itoSimpleProcess B V.val t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ 4 * ‖itoProcessCLM hB T u (simpleAssemblyT (μ := μ) T ℱ V)‖ₑ ^ (2 : ℝ) := by
@@ -173,7 +174,8 @@ theorem lintegral_iSup_itoSimpleProcess_le (hB : IsFilteredPreBrownian B ℱ μ)
 /-- **Doob's `L²` inequality up to a time `u`, for the continuous modification.** For `u ≤ T`,
 `E[sup_{t ≤ u} |(φ ● B)_t|²] ≤ 4 E[(φ ● B)_u²]`, where `(φ ● B)_u` is the `L²` Itô integral at the
 time `u` (`itoProcessCLM`). -/
-theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {u : ℝ≥0} (hu : u ≤ T) :
     ∫⁻ ω, (⨆ t ≤ u, ‖itoContinuousMod T B φ t ω‖ₑ) ^ (2 : ℝ) ∂μ
       ≤ 4 * ‖itoProcessCLM hB T u φ‖ₑ ^ (2 : ℝ) := by
@@ -227,7 +229,8 @@ theorem lintegral_iSup_itoContinuousMod_le (hB : IsFilteredPreBrownian B ℱ μ)
 `t ↦ itoContinuousMod φ t ω` on `[0, T]` for almost every `ω`, then
 `E‖g‖²_∞ ≤ 4 ‖φ‖²`: the case `u = T` of `lintegral_iSup_itoContinuousMod_le`, since the integral
 at the terminal time has the norm of `φ`. -/
-theorem lintegral_enorm_path_le (hB : IsFilteredPreBrownian B ℱ μ) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
+theorem lintegral_enorm_path_le (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (g : Ω → C(Set.Icc (0 : ℝ≥0) T, ℝ))
     (hg : ∀ᵐ ω ∂μ, ∀ s : Set.Icc (0 : ℝ≥0) T, g ω s = itoContinuousMod T B φ s ω) :
     ∫⁻ ω, ‖g ω‖ₑ ^ (2 : ℝ) ∂μ ≤ 4 * ‖φ‖ₑ ^ (2 : ℝ) := by
@@ -249,7 +252,7 @@ section Path
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
-  (hB.measurable_eval : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+  (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
 
 include hB hBcont
 

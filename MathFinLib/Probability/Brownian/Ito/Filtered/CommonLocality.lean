@@ -534,7 +534,8 @@ section TimeLocality
 
 open CommonProcessGeneral
 
-theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → φ p = 0) :
     itoProcessCLM hB T u φ = 0 := by
   have hzero : ∫ z in (Set.Ioc 0 u ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
@@ -549,7 +550,8 @@ theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
   refine norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp ?_)
   rw [itoProcessCLM_norm_sq hB huT φ, hzero]
 
-theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), u < p.1 → φ p = 0) :
     itoIntegralCLMT hB T φ = itoProcessCLM hB T u φ := by
   have : Fact ((ℱ u : MeasurableSpace Ω) ≤ mΩ) :=
@@ -577,7 +579,8 @@ theorem itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT 
   exact (Submodule.starProjection_eq_self_iff.mpr
     ((Submodule.mem_iff_norm_starProjection _ X).mpr hnorm)).symm
 
-theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+theorem itoIntegralCLMT_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB T (restrictAfterCLM T u φ)
       = itoIntegralCLMT hB T φ - itoProcessCLM hB T u φ := by
   set R := restrictAfterCLM T u φ

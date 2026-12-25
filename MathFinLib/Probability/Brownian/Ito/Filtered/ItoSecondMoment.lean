@@ -127,7 +127,8 @@ private lemma ae_eq_parts (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Conti
     ∀ᵐ ω ∂P, w t ω = c + ∫ s in Ioc 0 t, α s ω ∂timeMeasure
       + ∑ j, itoProcessCLM (hB.filtered j) T t (φ j) ω := by
   filter_upwards [hw, ae_all_iff.mpr fun j ↦ localItoMod_eq_continuousMod (hB.filtered j) (hBc j)
-    (hγ j) (φ j) (hφ j), ae_all_iff.mpr fun j ↦ itoContinuousMod_modification (hB.filtered j) T (hBc j) (φ j) ht] with ω h₁ h₂ h₃
+    (hγ j) (φ j) (hφ j), ae_all_iff.mpr fun j ↦ itoContinuousMod_modification (hB.filtered j) T
+    (hBc j) (φ j) ht] with ω h₁ h₂ h₃
   rw [h₁]
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ (h₂ j t ht).trans (h₃ j)

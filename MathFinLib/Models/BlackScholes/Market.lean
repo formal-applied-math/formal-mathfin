@@ -149,7 +149,8 @@ theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
   obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) H (isStronglyPredictable_const θ)
     (fun _ _ ↦ le_rfl)
   exact isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
-    (memLp_ZTpred_one (hW.isFilteredPreBrownian hWmeas) H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) V
+    (memLp_ZTpred_one (hW.isFilteredPreBrownian hWmeas) H
+    (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) V
       hV).aestronglyMeasurable.aemeasurable
     (.of_forall fun _ ↦ contDoleansExp_pos _ _ _ _)
     (constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H)

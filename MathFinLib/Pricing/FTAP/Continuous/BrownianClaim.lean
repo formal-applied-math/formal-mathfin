@@ -84,7 +84,8 @@ theorem integral_eq_of_brownian_replication {a : ℝ}
     refine inner_portfolio_eq_zero hB hBmeas σ h fun j θ ↦ ?_
     have hp := (hm j).sub (martingale_const_fun _ _ ((hm j).1 0) ((hm j).integrable 0))
     have he (t) (ht : t ≤ T) :
-        X j (min t T) - X j (min 0 T) =ᵐ[μ] pricePath hB T hBmeas 0 (σ j) t := by
+        X j (min t T) - X j (min 0 T) =ᵐ[μ] pricePath
+          (hB.isFilteredPreBrownian hBmeas) T 0 (σ j) t := by
       filter_upwards [itoProcessCLM_ae_eq_of_martingale hB hBmeas T (hx j) (σ j)
         (hs j) ht] with ω hw
       simp only [Pi.sub_apply, min_eq_left ht, min_eq_left (show 0 ≤ T from zero_le),
@@ -105,7 +106,8 @@ theorem exists_brownian_price_shift (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {G : Lp ℝ 2 μ} {ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
     (ho : ∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT
+    (hB.isFilteredPreBrownian hBmeas) T ρ)
     {r : ℝ} (hr : 0 ≤ r) (hrρ : r < ‖ρ‖) :
     ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧
       R + S = (2 : ℝ≥0∞) • μ ∧
@@ -211,7 +213,8 @@ or equivalence is required for this direction. -/
 theorem brownian_price_error_le
     {G : Lp ℝ 2 μ} {ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT
+    (hB.isFilteredPreBrownian hBmeas) T ρ)
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ D ω) {R : Measure Ω} [IsProbabilityMeasure R]
     (hr : R = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
     (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) :
@@ -224,7 +227,8 @@ theorem brownian_price_error_le
   have he : (∫ ω, H ω ∂R) - (∫ ω, H ω ∂μ) = ⟪Z, D - Lp.const 2 μ (1 : ℝ)⟫_ℝ := by
     rw [← h, integral_eq_inner_density hD hr, integral_eq_inner_density hD hr,
       inner_sub_right, inner_sub_right, inner_lpConst_right,
-      integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ, zero_mul, sub_zero, sub_sub_cancel,
+      integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ, zero_mul,
+        sub_zero, sub_sub_cancel,
       real_inner_comm]
   rw [he, ← itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T ρ]
   exact abs_real_inner_le_norm _ _

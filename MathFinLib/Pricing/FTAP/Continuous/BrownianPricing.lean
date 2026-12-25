@@ -80,7 +80,8 @@ theorem trim_eq_of_martingales_of_orthogonal_eq_zero
     {J : Type*} {X : J → ℝ≥0 → Ω → ℝ}
     (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)
     (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (σ j))
+    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT
+    (hB.isFilteredPreBrownian hBmeas) T (σ j))
     (hσ : ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) →
       φ = 0)
@@ -100,7 +101,7 @@ theorem trim_eq_of_martingales_of_orthogonal_eq_zero
 lemma pricePath_increment {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) {S₀ : ℝ}
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t) :
+    (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T S₀ σ t) :
     (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T σ := by
   filter_upwards [hs T le_rfl, hs 0 zero_le, Lp.coeFn_zero ℝ 2 μ] with ω hT h0 hz
   rw [hT, h0, pricePath_sub, itoProcessCLM_terminal_eq, itoProcessCLM_zero_time, hz,
@@ -110,7 +111,7 @@ variable {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {S₀ : ℝ} (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), σ z ≠ 0)
-    (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
 
 include hBc hσ hs
 
@@ -136,7 +137,8 @@ theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
   refine key _ hunique.symm hW σ hσ ?_
   -- the market's price is a version of `S`
   have hprice (t : ℝ≥0) : vectorPrice (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
-      (fun _ _ ↦ σ) (fun _ ↦ S₀) () t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t := by
+      (fun _ _ ↦ σ) (fun _ ↦ S₀) () t =ᵐ[μ] pricePath
+        (hB.isFilteredPreBrownian hBmeas) T S₀ σ t := by
     filter_upwards [vectorPrice_ae_eq (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
       (fun _ _ ↦ σ) (fun _ ↦ S₀) () t] with ω hω
     rw [hω, Finset.univ_unique, Finset.sum_singleton]
@@ -190,8 +192,9 @@ theorem martingale_iff_pricesGainsAtZero_of_pricePath (hQ : Q ≪ μ)
     rw [trim_measurableSet_eq _ hA, trim_measurableSet_eq _ hA]
     exact (measure_eq_of_pricesGainsAtZero hB hBmeas hBc T hQ hg hA).symm
   apply martingale_min_of_trim_eq he
-  have hx := pricePathCondExp_isMartingale (hB := hB) T hBmeas S₀ σ
+  have hx := pricePathCondExp_isMartingale (hB.isFilteredPreBrownian hBmeas) T S₀ σ
   exact (martingale_min_of_martingale hx T).congr_ae ha fun t ↦
-    (pricePathCondExp_ae_eq (hB := hB) T hBmeas S₀ σ _).trans (hs _ (min_le_right t T)).symm
+    (pricePathCondExp_ae_eq (hB.isFilteredPreBrownian hBmeas) T S₀ σ _).trans
+    (hs _ (min_le_right t T)).symm
 
 end MathFinLib

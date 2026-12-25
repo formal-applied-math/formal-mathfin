@@ -102,7 +102,8 @@ private theorem weighted_fluctuation_integral_le
   set a : ℕ → Ω → ℝ := fun k ω ↦ w (t k) ω * Y k ω with ha_def
   have hw_meas : ∀ s, Measurable (w s) := fun s ↦
     (hw_adapt s).mono (ℱ.le s) le_rfl
-  have hYL2 : ∀ k, MemLp (Y k) 2 μ := fun k ↦ memLp_increment_sq_centered_two hB.toIsPreBrownianReal (t k) (t (k + 1)) _
+  have hYL2 : ∀ k, MemLp (Y k) 2 μ := fun k ↦ memLp_increment_sq_centered_two
+      hB.toIsPreBrownianReal (t k) (t (k + 1)) _
   have ha_aesm : ∀ k, AEStronglyMeasurable (a k) μ := fun k ↦
     (hw_meas (t k)).aestronglyMeasurable.mul (hYL2 k).aestronglyMeasurable
   have haL2 : ∀ k, MemLp (a k) 2 μ := fun k ↦
@@ -545,7 +546,8 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
       refine memLp_finsetSum _ fun k _ ↦ ?_
       have hZ : MemLp (fun ω ↦ (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
           - ((unifPart T n (k + 1) : ℝ) - unifPart T n k)) 2 μ :=
-        memLp_increment_sq_centered_two hB.toIsPreBrownianReal (unifPart T n k) (unifPart T n (k + 1)) _
+        memLp_increment_sq_centered_two hB.toIsPreBrownianReal (unifPart T n k)
+          (unifPart T n (k + 1)) _
       have haesm : AEStronglyMeasurable (fun ω ↦ w (unifPart T n k) ω
           * ((B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
             - ((unifPart T n (k + 1) : ℝ) - unifPart T n k))) μ :=

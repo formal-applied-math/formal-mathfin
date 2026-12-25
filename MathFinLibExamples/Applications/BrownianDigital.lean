@@ -117,7 +117,8 @@ theorem digital_stock_hedge :
     Lp.coeFn_const 2 _ 1
   have hint : (fun ω ↦ brownian 1 ω - brownian 0 ω)
       =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
-    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ :=
+    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLMT
+        (hW.isFilteredPreBrownian measurable_brownian) 1 σ :=
       itoIntegralCLMT_const_one hfiltered 1
     filter_upwards [h1, (hW).eval_zero_ae_eq_zero] with ω h1 h0
     rw [h0, sub_zero]

@@ -125,7 +125,8 @@ theorem callHedge_discounted_liquidation {t : ℝ≥0} (ht : t ≤ 1) :
     (fun ω ↦ portfolioValue pricingMarket (fun _ ↦ callShares) callUnits t ω
         / pricingMarket.numeraire t ω) =ᵐ[gaussianLimit]
       fun ω ↦ pricingMarket.price gaussianLimit (europeanCall 100 1)
-        + itoProcessCLM (hBrownian.isFilteredPreBrownian measurable_brownian) 1 t (deltaHedgeLp hBrownian
+        + itoProcessCLM (hBrownian.isFilteredPreBrownian measurable_brownian) 1 t
+          (deltaHedgeLp hBrownian
             measurable_brownian continuous_brownian 1 100 0.05 0.2 100) ω := by
   filter_upwards [discounted_bsCallPrice_ae_eq (T := 1) (S_0 := 100) (K := 100) (r := 0.05)
     (σ := 0.2) hBrownian measurable_brownian continuous_brownian (by norm_num) (by norm_num)
