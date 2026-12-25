@@ -337,7 +337,7 @@ theorem IsPerpetualControl.isTransversal_discount_of_moment [Finite ι]
         exact ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hYb T _ (P.domain_subset hmem)))
       rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top] at h1
       refine h1.trans ?_
-      rw [ENNReal.ofReal_mul (Real.exp_pos _).le]
+      rw [Function.comp_apply, ENNReal.ofReal_mul (Real.exp_pos _).le]
       gcongr
       exact hmom T
   refine ⟨key _ (hc.neg.sup continuousOn_const) fun t y hy ↦ ?_,
