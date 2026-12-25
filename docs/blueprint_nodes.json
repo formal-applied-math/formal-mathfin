@@ -675,7 +675,8 @@
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:hjm-model",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJM.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJM.lean"},
  {"uses": [],
   "title": "Raw SVI total variance",
   "text":
@@ -1681,7 +1682,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:market-dupire",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/MarketCallSurface.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/MarketCallSurface.lean"},
  {"uses": ["def:american-put-value"],
   "title": "Bermudan approximation of the American put value",
   "text":
@@ -2900,7 +2902,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:girsanov-continuous-emm",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Girsanov.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Girsanov.lean"},
  {"uses":
   ["def:bs-call-price",
    "def:market",
@@ -2972,7 +2975,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:hjm-affine-models",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMExponential.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMExponential.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -4119,25 +4123,6 @@
   "label": "thm:longstaff-schwartz-population",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/LongstaffSchwartz.lean"},
- {"uses":
-  ["thm:ito-formula-c2",
-   "def:brownian-natural-filtration",
-   "def:brownian-motion",
-   "def:common-filtration-ito-integral",
-   "thm:isometry-extension",
-   "def:full-horizon-ito-integral",
-   "def:ito-integral-clm"],
-  "title": "Two-process Itô formula",
-  "text":
-  "For $X = x_0 + \\int b\\,ds + \\int \\sigma\\,dB$ and $Y = y_0 + \\int c\\,ds + \\int\n  \\tau\\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$\n  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost\n  surely for every $t \\in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \\int_0^t (f_t + f_x b +\n  f_y c + \\tfrac12 f_{xx}\\sigma^2 + f_{xy}\\sigma\\tau + \\tfrac12 f_{yy}\\tau^2)\\,ds + \\bigl(\\int\n  (f_x\\sigma + f_y\\tau)\\,dB\\bigr)_t$; the cross term $\\sigma\\tau$ is derived. One driver, the\n  natural filtration; the formula for a finite state driven by a Brownian family on one\n  filtration is `ito_formula` and `ito_formula_localised`.",
-  "name": "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process",
-  "module": "MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded",
-  "line": 307,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:ito-formula-2d",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"},
  {"uses": ["thm:markowitz-lagrangian"],
   "title": "Tangent portfolio",
   "text":
@@ -4370,7 +4355,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:girsanov-brownian-characterisation",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Girsanov/NovikovGirsanov.lean"},
  {"uses":
   ["def:market",
    "def:contract",
@@ -5031,7 +5017,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:dupire-zero-rates",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/Dupire.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/LocalVol/Dupire.lean"},
  {"uses": [],
   "title": "Feynman–Kac formula for the heat equation",
   "text":
@@ -5515,7 +5502,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bachelier-pricing-law",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Bachelier/Completeness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Bachelier/Completeness.lean"},
  {"uses":
   ["def:market",
    "def:pricing-measure",
@@ -5597,7 +5585,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-pricing-measure-unique-general",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Completeness.lean"},
  {"uses": ["def:nflvr", "def:local-martingale", "thm:continuous-nflvr"],
   "title": "Least cost of a superhedge for a bounded claim",
   "text":
@@ -5818,7 +5807,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-call-wealth",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -5911,7 +5901,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-stock-pricing-law",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/BrownianPricing.lean"},
  {"uses":
   ["def:common-filtration-ito-integral",
    "def:brownian-natural-filtration",
@@ -7004,7 +6995,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ho-lee-hjm",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMHoLee.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Rates/HJMHoLee.lean"},
  {"uses": ["def:hedged-entropic-risk", "def:expected-utility"],
   "title": "Cash equalizing exponential utility with and without a liability",
   "text":
@@ -7240,7 +7232,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:gyongy-mimicking",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/GyongyMimicry.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/GyongyMimicry.lean"},
  {"uses": [],
   "title": "Attainable terminal wealth",
   "text":
@@ -7644,7 +7637,8 @@
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:black-scholes-funded-call-strip",
-  "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/PriceProcess.lean"},
  {"uses":
   ["def:local-martingale",
    "thm:doob-maximal-inequality",
@@ -11196,4 +11190,48 @@
   "latexEnv": "theorem",
   "label": "thm:marchenko-pastur-mean",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"},
+ {"uses": ["def:local-martingale"],
+  "title": "Shadow prices exist on a finite probability space",
+  "text":
+  "On a finite probability space where every state has positive probability, with\n  finitely many dates, let the bid and ask prices be adapted. At each date and state let the utility\n  of consumption be concave and nondecreasing on the set where it is finite, an interval with no\n  upper end, and at the last date strictly increasing there. Suppose some plan consumes, at every\n  date and in every state, strictly more than the lower end of that interval, or the optimal plan\n  consumes exactly the lower end everywhere. If an optimal plan exists under self-financing trading\n  at these prices that liquidates at the last date, then some adapted price between bid and ask,\n  equal to the ask where the plan buys and to the bid where it sells, gives a frictionless market in\n  which the same plan is optimal, with the same value. The condition on consumption holds for\n  utilities finite on $\\mathbb{R}$ at the last date, and is not needed for utilities of nonnegative\n  consumption, finite for positive consumption, when the initial holdings are nonnegative and the\n  first bid is positive (`exists_shadowPrice`). In general it cannot be dropped\n  (`ShadowPriceCounterexample.not_exists_shadowPrice`).",
+  "name": "MathFinLib.exists_shadowPrice_of_qualification",
+  "module": "MathFinLib.Choice.Utility.ShadowPrice",
+  "line": 104,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:shadow-price-finite",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/ShadowPrice.lean"},
+ {"uses": ["def:market", "def:local-martingale"],
+  "title":
+  "Markets with proportional transaction costs and consistent price systems",
+  "text":
+  "A market with one asset, with a strictly positive adapted càdlàg ask price $S$\n  in units of the numéraire and the bid price $(1-\\lambda)S$, $0<\\lambda<1$\n  (`ProportionalCostMarket`). A self-financing strategy is a pair of predictable holdings of finite\n  variation in cash and shares, whose cash pays over every interval for the shares bought at the ask\n  and receives at most the bid for those sold (`ProportionalCostMarket.IsSelfFinancing`). A jump of\n  the holdings from the left at $u$ is priced at $S_{u-}$ and a jump to the right at $S_u$\n  (`costIntegral`). The strategy is admissible if its liquidation value\n  (`ProportionalCostMarket.liquidation`) is nonnegative at all times\n  (`ProportionalCostMarket.IsAdmissible`). A $\\lambda$-consistent price system is a martingale\n  $Z^0>0$ and a local martingale $Z^1$ with $Z^1/Z^0$ between bid and ask\n  (`IsConsistentPriceSystem`). A self-financing strategy satisfies the budget of the market without\n  spread at every càdlàg price between bid and ask\n  (`ProportionalCostMarket.IsSelfFinancing.budget_of_mem_spread`).",
+  "name": "MathFinLib.ProportionalCostMarket",
+  "module": "MathFinLib.Pricing.ProportionalCosts",
+  "line": 279,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:proportional-cost-market",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/ProportionalCosts.lean"},
+ {"uses":
+  ["thm:ito-formula-c2",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "Two-process Itô formula",
+  "text":
+  "For $X = x_0 + \\int b\\,ds + \\int \\sigma\\,dB$ and $Y = y_0 + \\int c\\,ds + \\int\n  \\tau\\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$\n  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost\n  surely for every $t \\in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \\int_0^t (f_t + f_x b +\n  f_y c + \\tfrac12 f_{xx}\\sigma^2 + f_{xy}\\sigma\\tau + \\tfrac12 f_{yy}\\tau^2)\\,ds + \\bigl(\\int\n  (f_x\\sigma + f_y\\tau)\\,dB\\bigr)_t$; the cross term $\\sigma\\tau$ is derived. One driver, the\n  natural filtration; the formula for a finite state driven by a Brownian family on one\n  filtration is `ito_formula` and `ito_formula_localised`.",
+  "name": "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process",
+  "module": "MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-2d",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"}]
