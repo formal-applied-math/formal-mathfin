@@ -919,6 +919,24 @@ The left column is the name in v4.0.0.
 | `sortinoRatio_scale_invariant`, `sortinoRatio_translation`, `informationRatio_scale_invariant` | `performanceRatios_leverage` |
 | `almgrenChrissPath_mem_executionPaths`, `isMinOn_almgrenChrissPath` | `executionPath_mem_executionPaths`, `isMinOn_executionPath`, for every `c ≥ 0`; with `c = 0` the path is the straight line. |
 
+## Equations, stopping and the American put
+
+| v4.0.0 | Now |
+|---|---|
+| `brownianUsualMarketExerciseBoundary` and the results on it (`_hypertranscendental`, `_strictConvexOn_afterDeadline`, `_gaps_not_completelyMonotoneFrom`) | `brownianUsualExerciseBoundary`: `brownianUsualExerciseBoundary_hypertranscendental`, `physical_strict_recovery`, `realBoundaryGaps_not_completelyMonotoneFrom_lowRate`. `brownianUsualAmericanPut_market` says that the price in the market is the stopping value behind it. |
+| `fun x t ↦ canonicalPrice k h x t.toNNReal` | `canonicalSurface k h` |
+| `snellContactOn_univ_martingale`, `snellContactOn_univ_expected_payoff`, `snellContactOn_univ_optimal` | `snellContactOn_martingale`, `snellContactOn_expected_payoff`, `snellContactOn_optimal`, for every set of exercise dates. |
+| `isStoppingTime_hittingAfter_of_open` in `Probability.Brownian.BrownianMartingale` | The same name in `Probability.Martingales.ContinuousExit`, for right-continuous paths, any index with a countable dense set and any start of the search. The start is an explicit argument. |
+| module `Probability.Brownian.BrownianQuadraticVariation` (`qv_equals_t`, convergence of the mean) | `QuadraticVariationL2.tendsto_qv` and `tendstoInMeasure_qv`. The structure `BrownianQuadraticVariation` is in `Models.ModelFree.VarianceSwapEquivalence`. |
+| `changeOfMeasure_setIntegral_eq` | `changeOfMeasure_setIntegral_eq_of_ae_martingale`, or `martingale_min_withDensity_of_ae_martingale` for the martingale itself. |
+| `SABR.exists_absorbed_of_version`, `SABR.stateOfFwd`, `SABR.fwdOfState`, `SABR.singularDrift` | The same names in `PowerDiffusion`, for the CEV process too. |
+| `ItoFormula` results on `HasC12On` for one real state | The same results with `HasC12OnReal`; `ito_formula_localState_scalar` is stated on an open set `D`. |
+| `IsTangentFlow.hasFDerivAt_integral_comp`, `IsTangentFlow.hasDerivAt_integral_comp` with `Differentiable ℝ g` | `g` is Lipschitz and differentiable almost surely at the end point, given after the start. |
+| `abs_integral_sub_le` in `Volterra` | `abs_integral_sub_le_half`; the results of the module take a kernel `k`, and `k = 1` is the old case. |
+| `SolvesSDE.isSolutionIn` | Removed: nothing used it. |
+| `Real.exp_lt_quadratic_of_neg`, `Real.exp_le_quadratic_of_nonpos` | `MathFinLib.exp_lt_quadratic_of_neg`, `MathFinLib.exp_le_quadratic_of_nonpos` |
+| `ouKernelLp κ hκ t`, `vasicekDiffusionTerm hB κ σ hκ t`, `HullWhite.shortRate … hκ t`, `schwartzSmithChi … hκ t` and the like | The same names without the sign of the mean reversion; the laws ask for `κ ≠ 0`. |
+
 ## Corpus entries that are part of another one
 
 Each was a lemma of a stronger entry, which now states it or uses it.

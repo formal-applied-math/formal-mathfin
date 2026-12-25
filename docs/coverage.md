@@ -2051,7 +2051,7 @@ Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`
 - The process exists on every filtration that carries a Brownian motion with every path continuous
   and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space
   carries one (`exists_space_isAbsorbedCEV`). The proof is the one for the SABR forward, now stated
-  for any continuous adapted volatility (`SABR.exists_absorbed_of_version`).
+  for any continuous adapted volatility (`PowerDiffusion.exists_absorbed_of_version`).
 - `P(S_T > K)` is a noncentral chi-squared probability for every `K ≥ 0`
   (`IsAbsorbedCEV.measure_gt`). The derivation starts from the stochastic equation and uses no
   transition density. `E[S_T] = S₀e^{rT}` follows (`IsAbsorbedCEV.integral_eq`).
@@ -6663,10 +6663,10 @@ in place of inline copies.
   `(2/τ)·E[log(F/S_τ) + (S_τ − F)/F] = σ² + 2ΛE[e^J − 1 − J]` (`jumpDiffusion_logContract`); it
   differs from `Var[Y]/τ = σ² + ΛE[J²]` by the jump bias `2ΛE[e^J − 1 − J − J²/2]`
   (`jumpDiffusion_logContract_sub_variance`), which is `≤ 0` when the jumps are `≤ 0`
-  (`jumpDiffusion_logContract_le_variance`, from `Real.exp_le_quadratic_of_nonpos`, the reverse of
+  (`jumpDiffusion_logContract_le_variance`, from `MathFinLib.exp_le_quadratic_of_nonpos`, the reverse of
   Mathlib's `Real.quadratic_le_exp_of_nonneg`; `E[e^J] < ∞` then follows), and `< 0` if moreover
   `Λ > 0` and `ν{J < 0} ≠ 0` (`jumpDiffusion_logContract_lt_variance`, from
-  `Real.exp_lt_quadratic_of_neg`).
+  `MathFinLib.exp_lt_quadratic_of_neg`).
 - The realized variance. For any process whose increments have laws that depend only on their
   length, the expected sum of `f` of the increments along `n + 1` equal steps of `[0, T]` is `n + 1`
   times the mean of `f` over one step (`integral_sum_comp_increment_equipartition`). For a
@@ -8791,7 +8791,7 @@ tagged).
 > tilts the physical measure by `Q = withDensity(exp(−θX_T − ½θ²T))` (constant market price of risk
 > `θ = (μ−r)/σ`) and proves the discounted stock is a `Q`-martingale on `[0,T]` — retiring the Wald
 > shortcut of `discountedGBM_isMartingale`, which took `Q = P` from the start. It stands on a reusable
-> **Bayes change-of-measure engine** `Probability/Martingales/ChangeOfMeasure.changeOfMeasure_setIntegral_eq` (entry
+> **Bayes change-of-measure engine** `Probability/Martingales/ChangeOfMeasure.martingale_min_withDensity_of_ae_martingale` (entry
 > `gir-change-of-measure-engine`, **`full`**): if `Z` and `Z·D` are both `P`-martingales then `D` is a
 > `Q`-martingale on `[0,T]` — no stochastic calculus, only conditional expectations (a Bayes pull-out and
 > a martingale set-integral). The one new estimate is the mixed-time integrability of `D_u·Z_T`, via

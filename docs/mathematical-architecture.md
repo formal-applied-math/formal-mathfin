@@ -83,7 +83,7 @@ filtration is an Itô integral, which is completeness.
   (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`) for the rules of calculation;
   `Probability/Brownian/Ito/Filtered/BrownianItoLocalMartingale.lean` for functions of Brownian
   motion as a local martingale.
-* Change of measure: `changeOfMeasure_setIntegral_eq`
+* Change of measure: `martingale_min_withDensity_of_ae_martingale`
   (`Probability/Martingales/ChangeOfMeasure.lean`), the Bayes rule for martingales;
   `bs_discounted_isQMartingale` (`Pricing/Girsanov.lean`), the Black–Scholes pricing measure as a
   density tilt; `isBrownianOn_of_expMartingale`
