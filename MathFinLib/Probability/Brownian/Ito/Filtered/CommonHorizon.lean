@@ -27,8 +27,8 @@ bounded simple processes, whose elementary integrals do not depend on the horizo
 
 ## Main results
 
-* `itoIntegralCLMT_extend`
-* `itoIntegralCLMT_restrictKernel`
+* `itoIntegralCLM_extend`
+* `itoIntegralCLM_restrictKernel`
 * `itoContinuousMod_restrictKernel`
 
 ## References
@@ -164,12 +164,12 @@ lemma extendCLM_apply {s T : ℝ≥0} (hsT : s ≤ T) (ψ : Lp ℝ 2 (trimMeasur
 
 /-- The horizon-`s` integral of a kernel equals the horizon-`T` integral of its extension
 by zero. -/
-theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
+theorem itoIntegralCLM_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) s ℱ)) :
-    itoIntegralCLMT hB s ψ = itoIntegralCLMT hB T (extendCLM hsT ψ) := by
+    itoIntegralCLM hB s ψ = itoIntegralCLM hB T (extendCLM hsT ψ) := by
   refine (simpleAssemblyT_denseRange (μ := μ) s ℱ).induction_on ψ
-    (isClosed_eq (itoIntegralCLMT hB s).continuous
-      ((itoIntegralCLMT hB T).continuous.comp (extendCLM hsT).continuous)) fun V => ?_
+    (isClosed_eq (itoIntegralCLM hB s).continuous
+      ((itoIntegralCLM hB T).continuous.comp (extendCLM hsT).continuous)) fun V => ?_
   have hVT : V.val ∈ TBoundedSP T ℱ := fun p hp => (V.property p hp).trans hsT
   have hE : extendCLM hsT (simpleAssemblyT (μ := μ) s ℱ V)
       = simpleAssemblyT (μ := μ) T ℱ ⟨V.val, hVT⟩ := by
@@ -186,19 +186,19 @@ theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ�
     · rw [Set.indicator_of_mem (show p ∈ band0 s from ⟨⟨e4.1, hp⟩, Set.mem_univ _⟩)]
     · rw [Set.indicator_of_notMem (fun (h : p ∈ band0 s) => hp h.1.2)]
       exact (uncurry_eq_zero_of_lt V (not_le.mp hp) p.2).symm
-  rw [itoIntegralCLMT_simpleAssembly, hE, itoIntegralCLMT_simpleAssembly]
+  rw [itoIntegralCLM_simpleAssembly, hE, itoIntegralCLM_simpleAssembly]
 
 /-- **Cross-horizon identity.** The horizon-`s` integral of the restriction of a horizon-`T`
 kernel is the horizon-`T` Itô process at time `s`. -/
-theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
+theorem itoIntegralCLM_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s φ := by
-  rw [itoIntegralCLMT_extend hB hsT, extendCLM_apply]
+    itoIntegralCLM hB s (restrictKernel hsT φ) = itoProcessCLM hB T s φ := by
+  rw [itoIntegralCLM_extend hB hsT, extendCLM_apply]
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), s < p.1 →
       extendKernel hsT (restrictKernel hsT φ) p = 0 := by
     filter_upwards [coeFn_extendKernel hsT (restrictKernel hsT φ)] with p hp hsp
     rw [hp, Set.indicator_of_notMem (fun (h : p ∈ band0 s) => (not_le.mpr hsp) h.1.2)]
-  rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T s hsT _ hafter]
+  rw [itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T s hsT _ hafter]
   have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ s →
       (φ - extendKernel hsT (restrictKernel hsT φ)) p = 0 := by
     filter_upwards [Lp.coeFn_sub φ (extendKernel hsT (restrictKernel hsT φ)),
@@ -226,8 +226,8 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
   have e2 := itoContinuousMod_modification hB T hBc φ (hs.trans htT)
   have e3 : itoProcessCLM hB t s (restrictKernel htT φ)
       = itoProcessCLM hB T s φ := by
-    rw [← itoIntegralCLMT_restrictKernel hB hs,
-      ← itoIntegralCLMT_restrictKernel hB (hs.trans htT),
+    rw [← itoIntegralCLM_restrictKernel hB hs,
+      ← itoIntegralCLM_restrictKernel hB (hs.trans htT),
       restrictKernel_restrictKernel]
   rw [e3] at e1
   exact e1.trans e2.symm

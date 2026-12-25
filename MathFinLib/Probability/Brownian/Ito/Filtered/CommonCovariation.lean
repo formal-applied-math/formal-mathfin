@@ -182,24 +182,24 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ)
     simp only [ha, hb, ite_false]; ring
 
 /-- The integral of the defect kernel is the freezing defect `ΔMⱼ − h(tⱼ)ΔWⱼ`. -/
-theorem itoIntegralCLMT_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
+theorem itoIntegralCLM_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) {n j : ℕ} (hj : j < n)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoIntegralCLMT hW T (defectKernel T n j h hha C hhb φ) : Ω → ℝ)
+    (itoIntegralCLM hW T (defectKernel T n j h hha C hhb φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ (itoContinuousMod T W φ (unifPart T n (j + 1)) ω
           - itoContinuousMod T W φ (unifPart T n j) ω)
         - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have hab := upart_mono T n (Nat.le_succ j)
   have haT := hab.trans hbT
-  have hband := itoIntegralCLMT_band hW T _ _ haT hbT φ
+  have hband := itoIntegralCLM_band hW T _ _ haT hbT φ
   have hsm := itoProcessCLM_smulAdapted_band hW T _ _ T hab hbT le_rfl
     (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω) (oneKernel (μ := μ) (ℱ := ℱ) T)
   rw [min_eq_left hbT, min_eq_left haT, itoProcessCLM_terminal_eq] at hsm
-  filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hW T
+  filter_upwards [Lp.coeFn_sub (itoIntegralCLM hW T
       (band T (unifPart T n j) (unifPart T n (j + 1)) φ))
-      (itoIntegralCLMT hW T (CommonLocality.smulAdapted T (unifPart T n j) (h
+      (itoIntegralCLM hW T (CommonLocality.smulAdapted T (unifPart T n j) (h
           (unifPart T n j))
         (hha _) C (fun ω ↦ hhb _ ω)
         (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ :=
@@ -489,11 +489,11 @@ theorem tendsto_bilinear_of_freezing {w h₁ h₂ X Y a₁ a₂ : ℕ → ℕ �
 /-- Brownian increments over a band are integrals of the constant kernel. -/
 lemma incrW_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) {n j : ℕ} (hj : j < n) :
     (fun ω ↦ W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) =ᵐ[μ]
-      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1))
+      ⇑(itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1))
         (oneKernel (μ := μ) (ℱ := ℱ) T))) := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLMT_band hW T _ _ haT hbT]
+  rw [itoIntegralCLM_band hW T _ _ haT hbT]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1))
       (oneKernel (μ := μ) (ℱ := ℱ) T))
       (itoProcessCLM hW T (unifPart T n j) (oneKernel (μ := μ) (ℱ := ℱ) T)),
@@ -520,11 +520,11 @@ lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuou
     (T : ℝ≥0) {n j : ℕ} (hj : j < n) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (fun ω ↦ itoContinuousMod T W φ (unifPart T n (j + 1)) ω
         - itoContinuousMod T W φ (unifPart T n j) ω) =ᵐ[μ]
-      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) φ))
+      ⇑(itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1)) φ))
             := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLMT_band hW T _ _ haT hbT]
+  rw [itoIntegralCLM_band hW T _ _ haT hbT]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) φ)
       (itoProcessCLM hW T (unifPart T n j) φ),
     itoContinuousMod_modification hW T hWc φ hbT,
@@ -537,7 +537,7 @@ lemma memLp_defect (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuo
     MemLp (fun ω ↦ (itoContinuousMod T W φ (unifPart T n (j + 1)) ω
         - itoContinuousMod T W φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) 2 μ :=
-  (Lp.memLp _).ae_eq (itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ)
+  (Lp.memLp _).ae_eq (itoIntegralCLM_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ)
 
 lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦
       W u ω)
@@ -547,9 +547,9 @@ lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Co
         - itoContinuousMod T W φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) ^ 2 ∂μ
       = ‖defectKernel T n j h hh.adapted C hh.bdd φ‖ ^ 2 := by
-  rw [← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq]
+  rw [← itoIntegralCLM_norm hW T, MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
+  filter_upwards [itoIntegralCLM_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
   rw [hω]
 
 lemma tendsto_sum_integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ)

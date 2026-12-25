@@ -7,7 +7,7 @@ module
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 /-! # Covariation of Itô integrals: the bilinear Itô isometry
 
-The Itô isometry `‖∫φ dB‖ = ‖φ‖` (`ItoIntegralCLM.itoIntegralCLM_norm`) says
+The Itô isometry `‖∫φ dB‖ = ‖φ‖` (`itoIntegralCLM_norm`) says
 the Itô integral preserves L²-*norms*. A linear norm-isometry between real
 inner-product spaces automatically preserves the *inner product* — the
 polarization identity recovers `⟪x, y⟫` from norms — so the integral preserves
@@ -22,13 +22,8 @@ the polarized companion of the isometry — the L²-level statement of
 trimmed to the predictable σ-algebra — a `.trim`, agreeing with `ds ⊗ μ` on
 predictable integrands). The diagonal `φ = ψ` recovers the isometry exactly.
 
-The reusable artifact is the bundled `LinearIsometry` `itoIsometry`: every Itô
-inner-product fact is now one application of `LinearIsometry.inner_map_map`. This
-is the bilinear completion of the B1 finite-horizon analytic tower and the
-covariance backbone for multi-factor / covariance-swap pricing.
-
-The unbounded-horizon `[0,∞)` analog (`itoIntegralL2`, B2) is identical once the
-full predictable trim measure is exposed behind a named def; deferred.
+The integral is bundled as the `LinearIsometry` `itoIsometry`, so every such identity is one
+application of `LinearIsometry.inner_map_map`.
 
 ## Main definitions
 
@@ -54,7 +49,7 @@ covariance, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
@@ -75,18 +70,18 @@ Itô isometry `itoIntegralCLM_norm`. The `norm_map'` field rewrites the
 defeq through the underlying `extendOfNorm` term. -/
 noncomputable def itoIsometry (T : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →ₗᵢ[ℝ] Lp ℝ 2 μ where
-  toLinearMap := (itoIntegralCLMT hB T).toLinearMap
+  toLinearMap := (itoIntegralCLM hB T).toLinearMap
   norm_map' x := by
     simpa only [ContinuousLinearMap.coe_coe] using
-      itoIntegralCLMT_norm hB T x
+      itoIntegralCLM_norm hB T x
 
 /-- **Covariation of Itô integrals (inner-product form).** The `[0,T]` integral
 preserves the L²-inner product: `⟪∫φ dB, ∫ψ dB⟫ = ⟪φ, ψ⟫`. Polarization of the
 Itô isometry, via `LinearIsometry.inner_map_map`. -/
 theorem inner_itoIntegralCLM (T : ℝ≥0)
     (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⟪itoIntegralCLMT hB T φ,
-        itoIntegralCLMT hB T ψ⟫_ℝ = ⟪φ, ψ⟫_ℝ :=
+    ⟪itoIntegralCLM hB T φ,
+        itoIntegralCLM hB T ψ⟫_ℝ = ⟪φ, ψ⟫_ℝ :=
   (itoIsometry hB T).inner_map_map φ ψ
 
 /-- **Covariation of Itô integrals (expectation form).**
@@ -96,8 +91,8 @@ integrals is the L²(trim) inner product of their integrands, i.e.
 Itô isometry (`variance_itoIntegralCLM`). -/
 theorem covariation_itoIntegralCLM (T : ℝ≥0)
     (φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, (itoIntegralCLMT hB T φ : Ω → ℝ) ω
-        * (itoIntegralCLMT hB T ψ : Ω → ℝ) ω ∂μ
+    ∫ ω, (itoIntegralCLM hB T φ : Ω → ℝ) ω
+        * (itoIntegralCLM hB T ψ : Ω → ℝ) ω ∂μ
       = ⟪φ, ψ⟫_ℝ := by
   have h := inner_itoIntegralCLM hB T φ ψ
   exact (inner_eq_integral_mul _ _).symm.trans h
@@ -107,7 +102,7 @@ theorem covariation_itoIntegralCLM (T : ℝ≥0)
 moment is also its variance — hence the name. -/
 theorem variance_itoIntegralCLM (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, (itoIntegralCLMT hB T φ : Ω → ℝ) ω ^ 2 ∂μ
+    ∫ ω, (itoIntegralCLM hB T φ : Ω → ℝ) ω ^ 2 ∂μ
       = ‖φ‖ ^ 2 := by
   have h := covariation_itoIntegralCLM hB T φ φ
   rw [real_inner_self_eq_norm_sq] at h

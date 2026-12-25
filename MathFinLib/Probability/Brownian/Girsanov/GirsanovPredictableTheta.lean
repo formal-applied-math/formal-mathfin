@@ -71,7 +71,7 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub
@@ -636,7 +636,7 @@ the CLM value `itoIntegralCLM θ̂`. Predictable counterpart of `itoIntCont` (th
 noncomputable def itoIntPred (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
     Ω → ℝ :=
-  ⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hpred hbdd))
+  ⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hpred hbdd))
 
 /-- The predictable limit Doléans density `Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ̂²ds)` — the `contDoleansExp` of
 the predictable Itô integral and the sliced `L²` integrand realization `θ̂`. -/
@@ -727,7 +727,7 @@ lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
   have hstoch : TendstoInMeasure μ (fun n ↦ simpleStochSum (X := B)
       (marshalPart T (V n).val)
       (fun i ω ↦ clampM C (marshalMult T (V n).val i ω)) (N n) T) atTop
-      (⇑(itoIntegralCLMT hB T θhat)) := by
+      (⇑(itoIntegralCLM hB T θhat)) := by
     refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
       (tendstoInMeasure_marshalStochSum hB T hpred hC hbdd V hV)
     exact ae_of_all _ fun ω ↦
@@ -741,7 +741,7 @@ lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
   refine ⟨ms, hms, ?_⟩
   filter_upwards [hstochae, hquadae] with ω hωs hωq
   have hZeq : ZTpred hB T hpred hbdd ω
-      = Real.exp (-(⇑(itoIntegralCLMT hB T θhat) ω)
+      = Real.exp (-(⇑(itoIntegralCLM hB T θhat) ω)
         - 2⁻¹ * ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑θhat (s, ω)) ^ 2 ∂timeMeasure) := by
     simp only [ZTpred, contDoleansExp, itoIntPred, ← hθhat]
   rw [hZeq]

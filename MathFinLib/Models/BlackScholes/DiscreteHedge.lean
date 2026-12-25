@@ -45,8 +45,8 @@ hedging error, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
-open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLMT_smulAdapted)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLM_smulAdapted)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 open MeasureTheory ProbabilityTheory Set
@@ -206,7 +206,7 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hBm : ∀ u, Measurable (B u)) (hBc : ∀ ω, Continuous fun u ↦ B u ω)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hsu : s ≤ u) (hu : u ≤ T) :
     callCellLoss K r σ S₀ T B s u =ᵐ[Q]
-      ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T
+      ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBm) T
         (callCellLossLp hB hBm hBc K r σ S₀ T s u)) := by
   let Δ := δ s
   let φ := stockVol hB hBm hBc T S₀ σ
@@ -225,10 +225,10 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   filter_upwards [Lp.coeFn_sub
       (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM
         (hB.isFilteredPreBrownian hBm) T s ψ)
-      (itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F)),
+      (itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F)),
     Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ)
       (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s ψ),
-    itoIntegralCLMT_smulAdapted (hB := hB.isFilteredPreBrownian hBm) T s Δ hΔ 1 hbd F
+    itoIntegralCLM_smulAdapted (hB := hB.isFilteredPreBrownian hBm) T s Δ hΔ 1 hbd F
       (bandRestrict_eq_zero_of_le T s u hsu φ), hs, hu', hgain s (hsu.trans hu), hgain u hu,
     Lp.coeFn_sub (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u φ)
       (itoProcessCLM (hB.isFilteredPreBrownian hBm) T s φ)]
@@ -236,7 +236,7 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   change callCellLoss K r σ S₀ T B s u ω =
     (⇑(itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM
     (hB.isFilteredPreBrownian hBm) T s ψ -
-      itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F))) ω
+      itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F))) ω
   rw [hsub, Pi.sub_apply, hψ, Pi.sub_apply, hsmul, show F = _ from rfl,
     itoIntegralCLM_bandRestrict T φ hsu hu, hφ, Pi.sub_apply]
   unfold callCellLoss

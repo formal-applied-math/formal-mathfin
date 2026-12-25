@@ -38,7 +38,7 @@ isometry (dominated convergence of the kernels) and path continuity of the integ
 * `exists_isStop_norm_le`: stopping times that reach the horizon, up to which a continuous adapted
   process is bounded.
 * `itoContinuousMod_stopKernel`
-* `itoIntegralCLMT_stopKernel`
+* `itoIntegralCLM_stopKernel`
 
 ## References
 
@@ -244,16 +244,16 @@ include hB
 lemma itoProcessCLM_eq_sub_restrictAfter (T t : ℝ≥0) (htT : t ≤ T)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoProcessCLM hB T t ψ
-      = itoIntegralCLMT hB T ψ - itoIntegralCLMT hB T (CommonLocality.restrictAfterCLM T t ψ) := by
-  rw [itoIntegralCLMT_restrictAfterCLM hB T t htT ψ, sub_sub_cancel]
+      = itoIntegralCLM hB T ψ - itoIntegralCLM hB T (CommonLocality.restrictAfterCLM T t ψ) := by
+  rw [itoIntegralCLM_restrictAfterCLM hB T t htT ψ, sub_sub_cancel]
 
 /-- `∫₀ᵀ 𝟙_{(a,b]} φ dB = (φ●B)_b − (φ●B)_a`. -/
-lemma itoIntegralCLMT_band (T a b : ℝ≥0) (haT : a ≤ T) (hbT : b ≤ T)
+lemma itoIntegralCLM_band (T a b : ℝ≥0) (haT : a ≤ T) (hbT : b ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLMT hB T (band T a b φ)
+    itoIntegralCLM hB T (band T a b φ)
       = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
-  rw [band, map_sub, itoIntegralCLMT_restrictAfterCLM hB T a haT φ,
-    itoIntegralCLMT_restrictAfterCLM hB T b hbT φ]
+  rw [band, map_sub, itoIntegralCLM_restrictAfterCLM hB T a haT φ,
+    itoIntegralCLM_restrictAfterCLM hB T b hbT φ]
   abel
 
 /-- **Per-band stopped identity.** For `a ≤ b ≤ T`, `t ≤ T` and a bounded
@@ -270,13 +270,13 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
   have haT : a ≤ T := hab.trans hbT
   have hmaT : max a t ≤ T := max_le haT htT
   have hmbT : max b t ≤ T := max_le hbT htT
-  have e1 := itoIntegralCLMT_smulAdapted hB T a Z hZm C hZb (band T a b φ)
+  have e1 := itoIntegralCLM_smulAdapted hB T a Z hZm C hZb (band T a b φ)
     (band_vanishes T a b a le_rfl hab φ)
-  have e2 := itoIntegralCLMT_smulAdapted hB T a Z hZm C hZb
+  have e2 := itoIntegralCLM_smulAdapted hB T a Z hZm C hZb
     (band T (max a t) (max b t) φ)
     (band_vanishes T (max a t) (max b t) a (le_max_left a t) (max_le_max hab le_rfl) φ)
-  rw [itoIntegralCLMT_band hB T a b haT hbT φ] at e1
-  rw [itoIntegralCLMT_band hB T (max a t) (max b t) hmaT hmbT φ] at e2
+  rw [itoIntegralCLM_band hB T a b haT hbT φ] at e1
+  rw [itoIntegralCLM_band hB T (max a t) (max b t) hmaT hmbT φ] at e2
   have key : (itoProcessCLM hB T b φ - itoProcessCLM hB T a φ)
       - (itoProcessCLM hB T (max b t) φ - itoProcessCLM hB T (max a t) φ)
       = itoProcessCLM hB T (min b t) φ - itoProcessCLM hB T (min a t) φ := by
@@ -291,8 +291,8 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
   rw [itoProcessCLM_eq_sub_restrictAfter hB T t htT, restrictAfter_smulAdapted,
     restrictAfter_band]
   filter_upwards [Lp.coeFn_sub
-      (itoIntegralCLMT hB T (CommonLocality.smulAdapted T a Z hZm C hZb (band T a b φ)))
-      (itoIntegralCLMT hB T
+      (itoIntegralCLM hB T (CommonLocality.smulAdapted T a Z hZm C hZb (band T a b φ)))
+      (itoIntegralCLM hB T
         (CommonLocality.smulAdapted T a Z hZm C hZb (band T (max a t) (max b t) φ))),
     e1, e2, ae_sub_eq_sub key] with ω h0 h1 h2 h3
   rw [h0, Pi.sub_apply, h1, h2, ← mul_sub, h3]
@@ -725,10 +725,10 @@ theorem itoContinuousMod_stopKernel (T : ℝ≥0)
     exact h1.trans h2
 
 /-- Terminal form: `∫₀ᵀ 𝟙_{s ≤ τ} φ dB = (φ●B)_{T ∧ τ}` almost surely. -/
-theorem itoIntegralCLMT_stopKernel (T : ℝ≥0)
+theorem itoIntegralCLM_stopKernel (T : ℝ≥0)
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoIntegralCLMT hB T (stopKernel T hτ φ) : Ω → ℝ)
+    (itoIntegralCLM hB T (stopKernel T hτ φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ itoContinuousMod T B φ (min T (τ ω)) ω := by
   rw [← itoProcessCLM_terminal_eq hB T]
   exact itoProcessCLM_stopKernel hB T T le_rfl hBcont hτ φ

@@ -28,7 +28,7 @@ kernels converge to `w φ` in `L²(trim_T)` by dominated convergence.
 
 ## Main results
 
-* `itoIntegralCLMT_frozenKernel`
+* `itoIntegralCLM_frozenKernel`
 * `frozenSum_eq_itoIntegral`
 * `tendsto_riemannStieltjes`
 
@@ -337,10 +337,10 @@ variable (hB : IsFilteredPreBrownian B ℱ μ)
 include hB
 
 /-- The integral of a frozen kernel is the frozen Riemann–Stieltjes sum. -/
-theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ)
+theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ)
+    (itoIntegralCLM hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω *
         (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
           - itoProcessCLM hB T (unifPart T n k) φ ω) := by
@@ -372,14 +372,14 @@ theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ)
     (fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω *
         (itoContinuousMod T B φ (unifPart T n (k + 1)) ω
           - itoContinuousMod T B φ (unifPart T n k) ω))
-      =ᵐ[μ] (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ) := by
+      =ᵐ[μ] (itoIntegralCLM hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ) := by
   have hmod : ∀ k ∈ Finset.range (n + 1),
       (fun ω ↦ itoContinuousMod T B φ (unifPart T n k) ω)
         =ᵐ[μ] itoProcessCLM hB T (unifPart T n k) φ :=
     fun k hk ↦ itoContinuousMod_modification hB T hBcont φ
       (unifPart_le_T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
   have hall := (Filter.eventually_all_finset (Finset.range (n + 1))).mpr hmod
-  filter_upwards [hall, itoIntegralCLMT_frozenKernel hB T n w hw C hC φ] with ω h1 h2
+  filter_upwards [hall, itoIntegralCLM_frozenKernel hB T n w hw C hC φ] with ω h1 h2
   rw [h2]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' := Finset.mem_range.mp hk
@@ -397,20 +397,20 @@ theorem tendsto_riemannStieltjes (T : ℝ≥0)
     Tendsto (fun n : ℕ ↦ ∫ ω, (∑ k ∈ Finset.range n, w (unifPart T n k) ω *
         (itoContinuousMod T B φ (unifPart T n (k + 1)) ω
           - itoContinuousMod T B φ (unifPart T n k) ω)
-        - itoIntegralCLMT hB T (mulKernel T hwP hC φ) ω) ^ 2 ∂μ) atTop (𝓝 0) := by
-  have hL : Tendsto (fun n : ℕ ↦ itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ))
-      atTop (𝓝 (itoIntegralCLMT hB T (mulKernel T hwP hC φ))) :=
-    ((itoIntegralCLMT hB T).continuous.tendsto _).comp
+        - itoIntegralCLM hB T (mulKernel T hwP hC φ) ω) ^ 2 ∂μ) atTop (𝓝 0) := by
+  have hL : Tendsto (fun n : ℕ ↦ itoIntegralCLM hB T (frozenKernel T n w hw C hC φ))
+      atTop (𝓝 (itoIntegralCLM hB T (mulKernel T hwP hC φ))) :=
+    ((itoIntegralCLM hB T).continuous.tendsto _).comp
       (tendsto_frozenKernel T hw hwP hC hcont φ)
-  have hn : Tendsto (fun n : ℕ ↦ ‖itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ)
-      - itoIntegralCLMT hB T (mulKernel T hwP hC φ)‖ ^ 2) atTop (𝓝 0) := by
+  have hn : Tendsto (fun n : ℕ ↦ ‖itoIntegralCLM hB T (frozenKernel T n w hw C hC φ)
+      - itoIntegralCLM hB T (mulKernel T hwP hC φ)‖ ^ 2) atTop (𝓝 0) := by
     have := (tendsto_iff_norm_sub_tendsto_zero.mp hL).pow 2
     simpa using this
   refine hn.congr fun n => ?_
   rw [MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ))
-      (itoIntegralCLMT hB T (mulKernel T hwP hC φ)),
+  filter_upwards [Lp.coeFn_sub (itoIntegralCLM hB T (frozenKernel T n w hw C hC φ))
+      (itoIntegralCLM hB T (mulKernel T hwP hC φ)),
     frozenSum_eq_itoIntegral hB T n hBcont w hw C hC φ] with ω h1 h2
   rw [h1, Pi.sub_apply, ← h2]
 

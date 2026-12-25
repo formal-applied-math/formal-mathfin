@@ -828,7 +828,7 @@ attribute [blueprint "def:common-filtration-ito-integral"
   map by density to an isometry on the predictable square-integrable kernels on $[0,\infty)$.
   The terminal integral on $[0,T]$ is this isometry after extension by zero off $(0,T]$.
   The natural Brownian filtration gives the corresponding scalar instance. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
+  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula for Brownian motion")

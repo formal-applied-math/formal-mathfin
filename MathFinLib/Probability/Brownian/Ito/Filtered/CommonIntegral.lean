@@ -17,22 +17,21 @@ simple process.
 
 ## Provenance
 
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension for Heston, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main definitions
 
 * `bandExtend`
 * `itoAssemblyT`
-* `itoIntegralCLMT`
+* `itoIntegralCLM`
 
 ## Main results
 
-* `itoIntegralCLMT_apply`
+* `itoIntegralCLM_apply`
 * `norm_itoAssemblyT`
-* `itoIntegralCLMT_simpleAssembly`
-* `itoIntegralCLMT_norm`
+* `itoIntegralCLM_simpleAssembly`
+* `itoIntegralCLM_norm`
 
 ## References
 
@@ -164,25 +163,25 @@ theorem norm_itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (V
     LinearIsometry.norm_map]
 
 /-- The terminal Itô integral on `(0,T]`, evaluated after extension by zero. -/
-def itoIntegralCLMT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
+def itoIntegralCLM (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
   (itoIntegralL2 hB).comp (bandExtend T ℱ).toContinuousLinearMap
 
 /-- The `[0,T]` terminal integral is the full-horizon integral of the zero-extended kernel. -/
-theorem itoIntegralCLMT_apply (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem itoIntegralCLM_apply (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLMT hB T f = itoIntegralL2 hB (bandExtend T ℱ f) := rfl
+    itoIntegralCLM hB T f = itoIntegralL2 hB (bandExtend T ℱ f) := rfl
 
-theorem itoIntegralCLMT_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem itoIntegralCLM_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (V : TBoundedSP T ℱ) :
-    itoIntegralCLMT hB T (simpleAssemblyT (μ := μ) T ℱ V) =
+    itoIntegralCLM hB T (simpleAssemblyT (μ := μ) T ℱ V) =
       CommonL2.itoSimpleLp hB V.val := by
-  rw [itoIntegralCLMT_apply, bandExtend_simpleAssembly T,
+  rw [itoIntegralCLM_apply, bandExtend_simpleAssembly T,
     itoIntegralL2_simpleAssembly]
 
-theorem itoIntegralCLMT_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem itoIntegralCLM_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖itoIntegralCLMT hB T f‖ = ‖f‖ := by
-  rw [itoIntegralCLMT_apply, itoIntegralL2_norm, LinearIsometry.norm_map]
+    ‖itoIntegralCLM hB T f‖ = ‖f‖ := by
+  rw [itoIntegralCLM_apply, itoIntegralL2_norm, LinearIsometry.norm_map]
 
 end MathFinLib.FilteredIto.CommonIntegral

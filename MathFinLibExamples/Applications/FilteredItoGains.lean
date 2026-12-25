@@ -66,11 +66,11 @@ theorem portfolioTrackingError {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (f g : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     let gains := fun v : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) ↦
-      ∑ j, itoIntegralCLMT (hB.filtered j) T (v j)
+      ∑ j, itoIntegralCLM (hB.filtered j) T (v j)
     ‖gains f - gains g‖ ^ 2 = ∑ j, ‖f j - g j‖ ^ 2 := by
   dsimp only
   rw [← Finset.sum_sub_distrib]
-  simpa only [Pi.sub_apply, map_sub] using hB.norm_sum_itoIntegralCLMT_sq T (f - g)
+  simpa only [Pi.sub_apply, map_sub] using hB.norm_sum_itoIntegralCLM_sq T (f - g)
 
 /-- Independent time-zero information does not alter a gain-barrier event for a strategy from
 the original filtration. The strategy and the traded Brownian driver are the same in both. -/

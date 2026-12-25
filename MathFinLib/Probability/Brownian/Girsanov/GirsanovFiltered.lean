@@ -40,7 +40,7 @@ independent increments, continuous paths, MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
@@ -80,7 +80,7 @@ lemma withDensity_ZTpred_eq {θ : ℝ≥0 → Ω → ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
     (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω))
       = μ.withDensity fun ω ↦ ENNReal.ofReal (contDoleansExp
-        (⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hpred hbdd)))
+        (⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hpred hbdd)))
         θ T ω) :=
   withDensity_congr_ae ((ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hpred hbdd).mono
     fun _ h ↦ congrArg ENNReal.ofReal h)

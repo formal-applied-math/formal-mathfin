@@ -88,7 +88,7 @@ theorem integrandLp_eq {X X' : ℝ≥0 → Ω → ℝ} (h : PredictableL2Version
 variable (T ℱ) in
 /-- Read the terminal continuous linear Itô operator on a process with a predictable version. -/
 noncomputable def sIntegral (hB : IsFilteredPreBrownian B ℱ μ) (X : ℝ≥0 → Ω → ℝ) : Ω → ℝ :=
-  itoIntegralCLMT hB T (predictableL2Class μ ℱ (trimMeasureT (μ := μ) T ℱ) X)
+  itoIntegralCLM hB T (predictableL2Class μ ℱ (trimMeasureT (μ := μ) T ℱ) X)
 
 private theorem version_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
     (hm : Measurable[ℱ i] X) {C : ℝ} (hb : ∀ ω, ‖X ω‖ ≤ C) :
@@ -119,7 +119,7 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
       change _ = (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).toLp _ z
       rw [hz, hz']
       simp [V, Function.uncurry, coe_stepSP, Set.indicator, Set.mem_Ioc, ht.2]
-    rw [hc, itoIntegralCLMT_simpleAssembly]
+    rw [hc, itoIntegralCLM_simpleAssembly]
     filter_upwards [(CommonL2.memLp_itoSimple hB V.val).coeFn_toLp] with ω hω
     change (CommonL2.memLp_itoSimple hB V.val).toLp _ ω = _
     rw [hω, itoSimple_stepSP, min_eq_left hi]
@@ -292,7 +292,7 @@ theorem sIntegral_dct (hB : IsFilteredPreBrownian B ℱ μ) (X : ℕ → ℝ≥0
       (tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top _
         (fun n ↦ (hVm n).aestronglyMeasurable) hVd.2.1.norm hdom hconv)
   exact tendstoInMeasure_of_tendsto_Lp
-    (((itoIntegralCLMT hB T).continuous.tendsto _).comp hLp)
+    (((itoIntegralCLM hB T).continuous.tendsto _).comp hLp)
 
 /-! ### The integral against the stopped driver extends the Riemann–Stieltjes integral -/
 
@@ -352,7 +352,7 @@ theorem isStochasticIntegral_stopped (hB : IsFilteredPreBrownian B ℱ μ) :
 the terminal operator used by the common-filtration SDE. -/
 theorem sIntegral_curry (hB : IsFilteredPreBrownian B ℱ μ) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
       ℱ)) :
-    sIntegral T ℱ hB (Function.curry (⇑φ)) = ⇑(itoIntegralCLMT hB T φ) := by
+    sIntegral T ℱ hB (Function.curry (⇑φ)) = ⇑(itoIntegralCLM hB T φ) := by
   have hv : PredictableL2Version μ ℱ (trimMeasureT (μ := μ) T ℱ) (Function.curry (⇑φ))
         (Function.curry (⇑φ)) :=
     ⟨(Lp.stronglyMeasurable φ).measurable, Lp.memLp φ, .rfl⟩

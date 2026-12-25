@@ -69,7 +69,7 @@ forward measure, covariance rate, MSC 91G20, MSC 60H05, JEL G13
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto
-open FilteredIto.CommonIntegral (itoIntegralCLMT)
+open FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal InnerProductSpace
 open FilteredIto.CommonPredictable
 
@@ -240,7 +240,7 @@ private lemma integral_timeMeasure_sq_eq_norm {T : ℝ≥0} {h : ℝ → ℝ}
     (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     ∫ s in Set.Ioc (0 : ℝ≥0) T, (h (s : ℝ)) ^ 2 ∂ItoIntegralL2.timeMeasure
       = ‖MemLp.toLp h hmem‖ ^ 2 := by
-  rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval,
+  rw [ItoIntegralL2.timeMeasure_Ioc_eq_interval,
     intervalIntegral.integral_of_le T.coe_nonneg,
     lp_two_norm_sq]
   have hcongr : ∀ᵐ x ∂(volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))),
@@ -298,7 +298,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
   have hP := processToLp_eq_detEmbed_neg (μ := μ) hWmeas hcont hbdd hmem
-  have hbridge := wienerIntegralLp_eq_itoIntegralCLMT hW T hWmeas
+  have hbridge := wienerIntegralLp_eq_itoIntegralCLM hW T hWmeas
   have hsmul := wienerIntegralLp_smul_ae hW T (-1) (MemLp.toLp h hmem)
   have hint : ∀ ω : Ω, ∫ s in Set.Ioc (0 : ℝ≥0) T, (θ s ω) ^ 2
         ∂ItoIntegralL2.timeMeasure
@@ -314,23 +314,23 @@ theorem numeraireMeasure_wiener_isBrownianOn
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T)
       =ᵐ[μ] (fun ω ↦ -wienerIntegralLp W hW T (MemLp.toLp h hmem) ω) := by
-    have h1 : ⇑(itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T
+    have h1 : ⇑(itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T
           (processToLp (μ := μ) (σ := θ) T
           (fun t ↦ stronglyMeasurable_const) (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
           (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ))))
-        = ⇑((itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T).comp
+        = ⇑((itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T).comp
             (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
           (-(MemLp.toLp h hmem)) := by
       rw [hP]
       rfl
     have h2f : wienerIntegralLp W hW T (-(MemLp.toLp h hmem))
-        = ⇑((itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T).comp
+        = ⇑((itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T).comp
             (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
           (-(MemLp.toLp h hmem)) :=
       DFunLike.congr_fun hbridge (-(MemLp.toLp h hmem))
     filter_upwards [hsmul] with ω h2'
     have h2ω : wienerIntegralLp W hW T (-(MemLp.toLp h hmem)) ω
-        = ⇑((itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T).comp
+        = ⇑((itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T).comp
             (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
           (-(MemLp.toLp h hmem)) ω := by
       rw [h2f]

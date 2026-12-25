@@ -36,8 +36,8 @@ hedging error, MSC 60H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
+open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure_Ioc)
@@ -57,22 +57,22 @@ integral with the difference between the continuous and the grid delta in the di
 theorem callGridLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hBm : ∀ t, Measurable (B t)) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hT : 0 < (T : ℝ)) (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hn : 0 < n) :
-    callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T
+    callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBm) T
       (∑ i : Fin n, callCellLossLp hB hBm hBc K r σ S₀ T
         (unifPart T n i) (unifPart T n (i + 1 : ℕ)))) := by
   let a (i : Fin n) := unifPart T n i
   let b (i : Fin n) := unifPart T n (i + 1 : ℕ)
   let F (i : Fin n) := callCellLossLp hB hBm hBc K r σ S₀ T (a i) (b i)
-  change callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLMT
+  change callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑(itoIntegralCLM
       (hB.isFilteredPreBrownian hBm) T (∑ i, F i))
   have hcell (i : Fin n) : callCellLoss K r σ S₀ T B (a i) (b i) =ᵐ[Q]
-      ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (F i)) :=
+      ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (F i)) :=
     callCellLoss_ae_eq_integral hB hBm hBc hT hS hK hσ
       (unifPart_mono T n (Nat.le_succ _)) (unifPart_le_T i.isLt)
   rw [map_sum]
   filter_upwards [callGridLoss_ae_eq_sum_cells hB hBm hT hn,
     ae_all_iff.2 hcell, Lp.coeFn_fun_finsetSum Finset.univ
-      (fun i ↦ itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (F i))]
+      (fun i ↦ itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (F i))]
     with ω hl hc hi
   exact hl.trans ((Finset.sum_congr rfl fun i _ ↦ hc i).trans hi.symm)
 
@@ -157,14 +157,14 @@ theorem callGridLoss_secondMoment (hB : IsPreBrownianReal B Q)
     (s := a i) (u := a (i + 1 : ℕ))
   let D := deltaSecondMoment hB hBm K r σ S₀ T
   let C := σ ^ 2 * S₀ ^ 2 * Real.exp (σ ^ 2 * T)
-  let I := itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (∑ i, F i)
+  let I := itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (∑ i, F i)
   have he : callGridLoss Q hBm K r σ S₀ T n =ᵐ[Q] ⇑I :=
     callGridLoss_ae_eq_integral hB hBm hBc hT hS hK hσ hn
   refine ⟨(Lp.memLp I).ae_eq he.symm,
-    (integral_congr_ae he).trans (integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T _), ?_⟩
+    (integral_congr_ae he).trans (integral_itoIntegralCLM (hB.isFilteredPreBrownian hBm) T _), ?_⟩
   rw [integral_congr_ae (he.mono fun ω hw ↦ congrArg (· ^ 2) hw), ← lp_two_norm_sq I]
-  change ‖itoIntegralCLMT (hB.isFilteredPreBrownian hBm) T (∑ i, F i)‖ ^ 2 ≤ C * ((T : ℝ) / n)
-  rw [itoIntegralCLMT_norm, callCellLossLp_sum_norm_sq]
+  change ‖itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (∑ i, F i)‖ ^ 2 ≤ C * ((T : ℝ) / n)
+  rw [itoIntegralCLM_norm, callCellLossLp_sum_norm_sq]
   calc
     (∑ i : Fin n, ‖F i‖ ^ 2) ≤ ∑ i : Fin n, C * (D (a (i + 1 : ℕ)) - D (a i)) *
         ((T : ℝ) / n) := by

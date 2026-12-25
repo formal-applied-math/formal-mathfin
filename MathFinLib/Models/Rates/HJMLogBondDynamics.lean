@@ -79,7 +79,7 @@ namespace HJM
 open ItoIntegralL2 StochasticFubini
 open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open FilteredIto.CommonLocality (itoProcessCLM_eq_zero_of_vanishes_before
-  itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after)
+  itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after)
 
 section Locality
 
@@ -103,9 +103,9 @@ theorem itoProcessCLM_sub_restrictAfterCLM (T t u : ℝ≥0) (htT : t ≤ T)
       filter_upwards [coeFn_restrictAfterCLM T u φ, Lp.coeFn_sub φ R] with p hp hsub hpu
       rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
     rw [min_eq_left hut,
-      ← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T t htT (φ - R)
+      ← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T t htT (φ - R)
         (hbefore.mono fun p h hp ↦ h (hut.trans_lt hp)),
-      itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) (φ - R)
+      itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) (φ - R)
         hbefore,
       map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u (hut.trans htT) R hafter,
       sub_zero]

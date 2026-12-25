@@ -2954,11 +2954,11 @@ The first, the strong solution of a scalar Lipschitz equation on every horizon, 
 2026-12-24 by `sc-thm-8.2.5` and `sc-sde-lipschitz-filtered-exists-unique`. The existence half was
 Granville Gu's.
 
-`sc-ito-process-bundled-martingale`, module `MathFinLib/Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`
-(`itoProcess_isMartingale`, transported from `CommonProcessGeneral.itoProcess_martingale`). Proved:
-for a general predictable `L²` integrand `φ`, the Itô integral process, with an `𝓕ᴮ_t`-measurable
-representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense for the natural
-filtration, at all times. `pricesGainsAtZero_self` is now derived through
+`sc-ito-process-bundled-martingale`, module
+`MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean` (`itoProcess_martingale`).
+Proved: for a general predictable `L²` integrand `φ`, the Itô integral process, with an
+`ℱ_t`-measurable representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense
+for the filtration `ℱ`, at all times. `pricesGainsAtZero_self` is now derived through
 `pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
 exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
 (the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).

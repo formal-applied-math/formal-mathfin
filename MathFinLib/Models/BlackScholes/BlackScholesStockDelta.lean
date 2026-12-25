@@ -55,7 +55,7 @@ bracket measure, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_terminal_eq)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -141,7 +141,7 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
     (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
         (scenarioAt (pathAssets S_0 r σ B) ω))
       =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
-        + (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+        + (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
           (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
   rw [← itoProcessCLM_terminal_eq (hB.isFilteredPreBrownian hBmeas) T]
   filter_upwards [discounted_bsCallPrice_ae_eq (r := r) hB hBmeas hBcont hT hS₀ hK hσ
@@ -172,10 +172,10 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
   have hφm : Measurable[(natFiltration hBmeas).predictable] ⇑(stockVol hB hBmeas hBcont T S_0 σ) :=
     (Lp.stronglyMeasurable (stockVol hB hBmeas hBcont T S_0 σ)).measurable
   -- the two terminal integrals agree
-  have h1 : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+  have h1 : itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
       (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
       ψ)
-      = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+      = itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
         (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
     refine Lp.ext ?_
     have hA := itoIntegralAgainstCLM_apply (hB := hB) T
@@ -187,7 +187,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
   -- so `φ ψ` is the class of the hedge integrand
   have h2 : mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
       = deltaHedgeLp hB hBmeas hBcont T K r σ S_0 := by
-    have h := itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T
+    have h := itoIntegralCLM_norm (hB.isFilteredPreBrownian hBmeas) T
       (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
         - deltaHedgeLp hB hBmeas hBcont T K r σ S_0)
     rw [map_sub, h1, sub_self, norm_zero] at h

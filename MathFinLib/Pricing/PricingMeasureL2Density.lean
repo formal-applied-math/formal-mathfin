@@ -93,7 +93,7 @@ MSC 60G44, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
@@ -220,7 +220,7 @@ theorem pricesGainsAtZero_of_density (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
       mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable σ).measurable ψ
           = φ :=
     exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
-  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLMT
+  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLM
       (hB.isFilteredPreBrownian hBmeas) T φ := by
     rw [itoIntegralAgainstCLM_apply, hψ]
   have h0 := DFunLike.congr_fun

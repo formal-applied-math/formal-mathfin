@@ -59,10 +59,10 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
-  coeFn_restrictAfterCLM itoIntegralCLMT_restrictAfterCLM itoIntegralCLMT_smulAdapted)
+  coeFn_restrictAfterCLM itoIntegralCLM_restrictAfterCLM itoIntegralCLM_smulAdapted)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT predictableRect
   setIntegral_eq_zero_of_orthogonal_pred setIntegral_eq_setIntegral_inter_supp)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -78,7 +78,7 @@ theorem exists_rectIntegrand {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBro
     ∃ χ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       ⇑χ =ᵐ[trimMeasureT (μ := μ) T ℱ]
         (fun z ↦ (Set.Ioc s u).indicator (fun _ ↦ Z z.2 * ψ z) z.1) ∧
-      ⇑(itoIntegralCLMT hW T χ) =ᵐ[μ]
+      ⇑(itoIntegralCLM hW T χ) =ᵐ[μ]
         fun ω ↦ Z ω * (itoProcessCLM hW T u ψ ω - itoProcessCLM hW T s ψ ω) := by
   have hWm := hW.measurable_eval
   set ρ := restrictAfterCLM T s ψ - restrictAfterCLM T u ψ with hρ
@@ -90,9 +90,9 @@ theorem exists_rectIntegrand {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBro
   have hρ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ s → ρ z = 0 := by
     filter_upwards [hρc] with z hz hzs
     rw [hz, ite_eq_right (not_lt.mpr hzs), ite_eq_right (not_lt.mpr (hzs.trans hsu)), sub_self]
-  have hIρ : itoIntegralCLMT hW T ρ = itoProcessCLM hW T u ψ - itoProcessCLM hW T s ψ := by
-    rw [hρ, map_sub, itoIntegralCLMT_restrictAfterCLM hW T s (hsu.trans huT) ψ,
-      itoIntegralCLMT_restrictAfterCLM hW T u huT ψ]
+  have hIρ : itoIntegralCLM hW T ρ = itoProcessCLM hW T u ψ - itoProcessCLM hW T s ψ := by
+    rw [hρ, map_sub, itoIntegralCLM_restrictAfterCLM hW T s (hsu.trans huT) ψ,
+      itoIntegralCLM_restrictAfterCLM hW T u huT ψ]
     abel
   refine ⟨smulAdapted T s Z hZm C hZb ρ, ?_, ?_⟩
   · filter_upwards [coeFn_smulAdapted T s Z hZm C hZb ρ hρ0, hρc] with z h1 h2
@@ -107,7 +107,7 @@ theorem exists_rectIntegrand {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBro
     · rw [ite_eq_right hs, ite_eq_right (fun hu ↦ hs (hsu.trans_lt hu)), sub_self, mul_zero,
         Set.indicator_of_notMem
           (show z.1 ∉ Set.Ioc s u from fun hm ↦ hs hm.1)]
-  · refine (itoIntegralCLMT_smulAdapted hW T s Z hZm C hZb ρ hρ0).trans ?_
+  · refine (itoIntegralCLM_smulAdapted hW T s Z hZm C hZb ρ hρ0).trans ?_
     rw [hIρ]
     filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T u ψ) (itoProcessCLM hW T s ψ)] with ω hω
     rw [hω, Pi.sub_apply]
@@ -119,10 +119,10 @@ variable [Fintype J] (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
 integral processes at every `t ≤ T`. -/
 lemma ae_sum_itoProcessCLM_eq_of_martingale {X : ℝ≥0 → Ω → ℝ} (hX : Martingale X ℱ μ)
     (ψ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ j)))
     {t : ℝ≥0} (ht : t ≤ T) :
     ⇑(∑ j, itoProcessCLM (h.filtered j) T t (ψ j)) =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
-  set S := ∑ j, itoIntegralCLMT (h.filtered j) T (ψ j) with hS
+  set S := ∑ j, itoIntegralCLM (h.filtered j) T (ψ j) with hS
   have hsum : ∑ j, itoProcessCLM (h.filtered j) T t (ψ j)
       = (condExpL2 ℝ ℝ (ℱ.le t) S : Lp ℝ 2 μ) := by
     simp only [hS, map_sum, AddSubmonoidClass.coe_finsetSum]
@@ -142,10 +142,10 @@ integrals of `ψⱼ`. For `s ≤ u ≤ T` and `A ∈ ℱ s`, the integral of `�
 predictable rectangle `(s,u] × A` is the integral of `(∑ⱼ ∫₀ᵀ φⱼ dBʲ) (X_u − X_s)` over `A`. -/
 theorem setIntegral_sum_mul_eq_setIntegral_mul_increment {X : ℝ≥0 → Ω → ℝ}
     (hX : Martingale X ℱ μ) (ψ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ j)))
     {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T) {A : Set Ω} (hA : MeasurableSet[ℱ s] A) :
     ∫ z in Set.Ioc s u ×ˢ A, (∑ j, φ j z * ψ j z) ∂(trimMeasureT (μ := μ) T ℱ)
-      = ∫ ω in A, (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω * (X u ω - X s ω) ∂μ := by
+      = ∫ ω in A, (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) ω * (X u ω - X s ω) ∂μ := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hR : MeasurableSet[ℱ.predictable] (Set.Ioc s u ×ˢ A) :=
     measurableSet_predictable_Ioc_prod (𝓕 := ℱ) s u hA
@@ -167,10 +167,10 @@ theorem setIntegral_sum_mul_eq_setIntegral_mul_increment {X : ℝ≥0 → Ω →
     rw [integral_congr_ae hae, integral_finsetSum _ fun j _ ↦ ?_]
     · exact Finset.sum_congr rfl fun j _ ↦ (inner_eq_integral_mul (φ j) (χ j)).symm
     · exact (Lp.memLp (φ j)).integrable_mul (Lp.memLp (χ j))
-  have h2 : ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (χ j)) =ᵐ[μ]
+  have h2 : ⇑(∑ j, itoIntegralCLM (h.filtered j) T (χ j)) =ᵐ[μ]
       A.indicator fun ω ↦ X u ω - X s ω := by
     filter_upwards [Lp.coeFn_fun_finsetSum Finset.univ
-        (fun j ↦ itoIntegralCLMT (h.filtered j) T (χ j)), ae_all_iff.mpr hIχ,
+        (fun j ↦ itoIntegralCLM (h.filtered j) T (χ j)), ae_all_iff.mpr hIχ,
       Lp.coeFn_fun_finsetSum Finset.univ (fun j ↦ itoProcessCLM (h.filtered j) T u (ψ j)),
       Lp.coeFn_fun_finsetSum Finset.univ (fun j ↦ itoProcessCLM (h.filtered j) T s (ψ j)),
       ae_sum_itoProcessCLM_eq_of_martingale h T hX ψ hψ huT,
@@ -193,9 +193,9 @@ of the integrals of `ψⱼ`. If `∑ⱼ ∫₀ᵀ φⱼ dBʲ` is orthogonal to e
 `s ≤ u ≤ T`, `A ∈ ℱ s`, then `∑ⱼ φⱼ ψⱼ = 0` almost everywhere. -/
 theorem ae_sum_mul_eq_zero_of_orthogonal_increments {X : ℝ≥0 → Ω → ℝ} (hX : Martingale X ℱ μ)
     (ψ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ j)))
     (hφ : ∀ {s u : ℝ≥0}, s ≤ u → u ≤ T → ∀ {A : Set Ω}, MeasurableSet[ℱ s] A →
-      ∫ ω in A, (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω * (X u ω - X s ω) ∂μ = 0) :
+      ∫ ω in A, (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) ω * (X u ω - X s ω) ∂μ = 0) :
     (fun z ↦ ∑ j, φ j z * ψ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0 := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hmul (j : J) : Integrable (fun z ↦ φ j z * ψ j z) (trimMeasureT (μ := μ) T ℱ) :=
@@ -237,7 +237,7 @@ theorem trim_eq_of_vectorMartingales_withDensity {hBmeas : ∀ j t, Measurable (
     {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} (hX : ∀ i, Martingale (X i) ℱ μ)
     (ψ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hψ : ∀ i, (fun ω ↦ X i T ω - X i 0 ω)
-      =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ i j)))
+      =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ i j)))
     (horth : ∀ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (∀ i, (fun z ↦ ∑ j, φ j z * ψ i j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) → φ = 0)
     (D : Lp ℝ 2 μ) (hD0 : ∀ᵐ ω ∂μ, 0 ≤ D ω) {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -252,7 +252,7 @@ theorem trim_eq_of_vectorMartingales_withDensity {hBmeas : ∀ j t, Measurable (
   have hF2 : MemLp (μ[D | ℱ T]) 2 μ := (Lp.memLp D).condExp one_le_two
   -- the conditional density is one plus a sum of integrals
   obtain ⟨φ, hφ⟩ : ∃ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
-      ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) =ᵐ[μ] fun ω ↦ (μ[D | ℱ T]) ω - 1 := by
+      ⇑(∑ j, itoIntegralCLM (h.filtered j) T (φ j)) =ᵐ[μ] fun ω ↦ (μ[D | ℱ T]) ω - 1 := by
     subst hℱ
     obtain ⟨φ, hφ, -⟩ := existsUnique_sum_itoIntegral_representation h hBcont T (hF2.toLp _)
       (stronglyMeasurable_condExp.aestronglyMeasurable.congr hF2.coeFn_toLp.symm)

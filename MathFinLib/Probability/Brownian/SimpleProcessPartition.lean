@@ -63,7 +63,7 @@ step process, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_simpleAssembly)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
@@ -612,14 +612,14 @@ theorem tendsto_itoAssembly_marshalStepSP (hB : IsFilteredPreBrownian B ℱ μ)
     Tendsto (fun n ↦ itoAssemblyT hB T
         (marshalStepSP T (V n).val (V n).property hC
           ((marshalEndpoints T (V n).val).card - 1)))
-      atTop (𝓝 (itoIntegralCLMT hB T
+      atTop (𝓝 (itoIntegralCLM hB T
         (processToLpPredictable (μ := μ) T hpred hbdd))) := by
   have hbridge (W : TBoundedSP T ℱ) :
-      itoIntegralCLMT hB T (simpleAssemblyT (μ := μ) T ℱ W)
+      itoIntegralCLM hB T (simpleAssemblyT (μ := μ) T ℱ W)
         = itoAssemblyT hB T W :=
-    itoIntegralCLMT_simpleAssembly hB T W
+    itoIntegralCLM_simpleAssembly hB T W
   simpa only [Function.comp_def, hbridge] using
-    ((itoIntegralCLMT hB T).continuous.tendsto _).comp
+    ((itoIntegralCLM hB T).continuous.tendsto _).comp
       (tendsto_simpleAssembly_marshalStepSP T hpred hC hbdd V hV)
 
 /-- **A raw approximating sequence for `θ̂`.** From the density of the simple-process embedding,
@@ -648,7 +648,7 @@ theorem tendstoInMeasure_marshalStochSum (hB : IsFilteredPreBrownian B ℱ μ)
     TendstoInMeasure μ (fun n ↦ itoSimple B
         (marshalStepSP T (V n).val (V n).property hC
           ((marshalEndpoints T (V n).val).card - 1)).val) atTop
-      (⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hpred hbdd))) := by
+      (⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hpred hbdd))) := by
   refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
     (tendstoInMeasure_of_tendsto_Lp
       (tendsto_itoAssembly_marshalStepSP hB T hpred hC hbdd V hV))
@@ -669,12 +669,12 @@ theorem exists_subseq_marshalStochSum_ae (hB : IsFilteredPreBrownian B ℱ μ)
     ∃ ms : ℕ → ℕ, StrictMono ms ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoSimple B
         (marshalStepSP T (V (ns (ms k))).val (V (ns (ms k))).property hC
           ((marshalEndpoints T (V (ns (ms k))).val).card - 1)).val ω) atTop
-      (𝓝 (⇑(itoIntegralCLMT hB T
+      (𝓝 (⇑(itoIntegralCLM hB T
         (processToLpPredictable (μ := μ) T hpred hbdd)) ω)) := by
   have hconv : TendstoInMeasure μ (fun k ↦ itoSimple B
       (marshalStepSP T (V (ns k)).val (V (ns k)).property hC
         ((marshalEndpoints T (V (ns k)).val).card - 1)).val) atTop
-      (⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hpred hbdd))) :=
+      (⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hpred hbdd))) :=
     fun ε hε ↦ (tendstoInMeasure_marshalStochSum hB T hpred hC hbdd V hV ε hε).comp hns
   obtain ⟨ms, hms, hae⟩ := hconv.exists_seq_tendsto_ae
   exact ⟨ms, hms, hae⟩

@@ -17,12 +17,8 @@ Time-indexed Ito isometry on a supplied filtration.
 
 ## Provenance
 
-Derived from MathFinLib
-by derive-common-isometry.py.
-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension for Heston, 2026-10-19.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main results
 
@@ -30,6 +26,7 @@ Common-filtration extension for Heston, 2026-10-19.
 
 ## References
 
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
 
 ## Tags
@@ -160,7 +157,7 @@ private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T) (
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   push_cast
-  exact MathFinLib.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
+  exact MathFinLib.ItoIntegralL2.overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
 theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :

@@ -19,7 +19,7 @@ paths alone is not substituted for independence of random adapted integrals.
 * `IsBrownianFamily.integral_itoSimple_mul`
 * `IsBrownianFamily.inner_itoSimpleLp`
 * `IsBrownianFamily.inner_itoIntegral`
-* `IsBrownianFamily.norm_sum_itoIntegralCLMT_sq`
+* `IsBrownianFamily.norm_sum_itoIntegralCLM_sq`
 
 ## References
 
@@ -183,34 +183,34 @@ theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
 kernels on the COMMON filtration. No independence of these integrals is claimed. -/
 theorem IsBrownianFamily.inner_itoIntegral (h : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
     (f g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ = 0 := by
+    ⟪itoIntegralCLM h.left T f, itoIntegralCLM h.right T g⟫_ℝ = 0 := by
   have hv (V : TBoundedSP T ℱ) :
-      (fun g => ⟪itoIntegralCLMT h.left T (simpleAssemblyT (μ := μ) T ℱ V),
-        itoIntegralCLMT h.right T g⟫_ℝ) = (fun _ => (0 : ℝ)) := by
+      (fun g => ⟪itoIntegralCLM h.left T (simpleAssemblyT (μ := μ) T ℱ V),
+        itoIntegralCLM h.right T g⟫_ℝ) = (fun _ => (0 : ℝ)) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
-      (continuous_const.inner (itoIntegralCLMT h.right T).continuous) continuous_const
+      (continuous_const.inner (itoIntegralCLM h.right T).continuous) continuous_const
     funext W
-    simp only [Function.comp_apply, itoIntegralCLMT_simpleAssembly]
+    simp only [Function.comp_apply, itoIntegralCLM_simpleAssembly]
     exact h.inner_itoSimpleLp V.val W.val
-  have he : (fun f => ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ) =
+  have he : (fun f => ⟪itoIntegralCLM h.left T f, itoIntegralCLM h.right T g⟫_ℝ) =
       (fun _ => (0 : ℝ)) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
-      ((itoIntegralCLMT h.left T).continuous.inner continuous_const) continuous_const
+      ((itoIntegralCLM h.left T).continuous.inner continuous_const) continuous_const
     funext V
     exact congrFun (hv V) g
   exact congrFun he f
 
 /-- The squared `L²` norm of the sum of Itô gains against finitely many Brownian drivers
 is the sum of the individual predictable kernel energies. -/
-theorem IsBrownianFamily.norm_sum_itoIntegralCLMT_sq {J : Type*} [Fintype J]
+theorem IsBrownianFamily.norm_sum_itoIntegralCLM_sq {J : Type*} [Fintype J]
     {W : J → ℝ≥0 → Ω → ℝ} (h : IsBrownianFamily W ℱ μ) (T : ℝ≥0)
     (f : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖∑ j, itoIntegralCLMT (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 := by
+    ‖∑ j, itoIntegralCLM (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 := by
   classical
   rw [← real_inner_self_eq_norm_sq, sum_inner]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [inner_sum, Finset.sum_eq_single_of_mem j hj]
-  · rw [real_inner_self_eq_norm_sq, itoIntegralCLMT_norm]
+  · rw [real_inner_self_eq_norm_sq, itoIntegralCLM_norm]
   · intro k _ hkj
     exact (h.pair hkj.symm).inner_itoIntegral T (f j) (f k)
 

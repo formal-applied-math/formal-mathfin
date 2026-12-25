@@ -72,7 +72,7 @@ MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
@@ -157,7 +157,7 @@ quadratic variation is `c²` times `∫₀ᵀψ² ds`, almost surely. -/
 lemma lintegral_exp_scaled_eq_one (hB : IsFilteredPreBrownian B ℱ μ)
     (T : ℝ≥0) {ψ : ℝ≥0 → Ω → ℝ} (hψ : IsStronglyPredictable ℱ ψ) {C : ℝ}
     (hbdd : ∀ t ω, |ψ t ω| ≤ C) (c : ℝ) :
-    ∫⁻ ω, ENNReal.ofReal (Real.exp (c * -(itoIntegralCLMT hB T
+    ∫⁻ ω, ENNReal.ofReal (Real.exp (c * -(itoIntegralCLM hB T
         (processToLpPredictable (μ := μ) T hψ hbdd) ω)
       - c ^ 2 / 2 * ∫ s in Set.Ioc (0 : ℝ≥0) T, ψ s ω ^ 2 ∂timeMeasure)) ∂μ = 1 := by
   have hχ : IsStronglyPredictable ℱ fun t ω ↦ c * ψ t ω :=
@@ -174,20 +174,20 @@ lemma lintegral_exp_scaled_eq_one (hB : IsFilteredPreBrownian B ℱ μ)
   refine Eq.trans (lintegral_congr_ae ?_) hle
   have hsm := processToLpPredictable_const_mul (μ := μ) T hψ hbdd c hχ hbdd'
   have hI : itoIntPred hB T hχ hbdd' =ᵐ[μ] fun ω ↦
-      c * itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hψ hbdd) ω := by
-    have h : itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hχ hbdd')
-        = c • itoIntegralCLMT hB T
+      c * itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hψ hbdd) ω := by
+    have h : itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hχ hbdd')
+        = c • itoIntegralCLM hB T
             (processToLpPredictable (μ := μ) T hψ hbdd) := by
       rw [hsm, map_smul]
-    show ⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hχ hbdd'))
+    show ⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hχ hbdd'))
       =ᵐ[μ] _
     rw [h]
-    filter_upwards [Lp.coeFn_smul c (itoIntegralCLMT hB T
+    filter_upwards [Lp.coeFn_smul c (itoIntegralCLM hB T
       (processToLpPredictable (μ := μ) T hψ hbdd))] with ω hω
     rw [hω, Pi.smul_apply, smul_eq_mul]
   have hslice := processToLpPredictable_ae_slice (μ := μ) T hχ hbdd'
   filter_upwards [hI, hslice] with ω h1 h2
-  have h1' : itoIntPred hB T hχ hbdd' ω = c * itoIntegralCLMT hB T
+  have h1' : itoIntPred hB T hχ hbdd' ω = c * itoIntegralCLM hB T
       (processToLpPredictable (μ := μ) T hψ hbdd) ω := h1
   have h2' : ∀ᵐ s ∂(timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)),
       processToLpPredictable (μ := μ) T hχ hbdd' (s, ω) = c * ψ s ω := h2
@@ -219,10 +219,10 @@ theorem exists_subseq_ae_tendsto_clip (hB : IsFilteredPreBrownian B ℱ μ) (T :
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ) :
     ∃ ns : ℕ → ℕ, StrictMono ns ∧
-      (∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLMT hB T
+      (∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLM hB T
         (processToLpPredictable (μ := μ) T
           (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ)) ω) atTop
-        (𝓝 (itoIntegralCLMT hB T φ ω))) ∧
+        (𝓝 (itoIntegralCLM hB T φ ω))) ∧
       (∀ᵐ ω ∂μ, Tendsto
         (fun k ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure) atTop
         (𝓝 (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure))) := by
@@ -237,9 +237,9 @@ theorem exists_subseq_ae_tendsto_clip (hB : IsFilteredPreBrownian B ℱ μ) (T :
     rw [h2]
     exact h1
   -- the Itô integrals of the clips converge in measure, hence a.e. along a subsequence
-  have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLMT hB T (φn n))) atTop
-      ⇑(itoIntegralCLMT hB T φ) :=
-    tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLMT hB T).continuous.tendsto φ).comp hlim)
+  have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T (φn n))) atTop
+      ⇑(itoIntegralCLM hB T φ) :=
+    tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLM hB T).continuous.tendsto φ).comp hlim)
   obtain ⟨ns, hns, hae⟩ := hWlim.exists_seq_tendsto_ae
   have hint := ae_integrable_sq_slice T φ hφ
   have hclip_le : ∀ (n : ℕ) (s : ℝ≥0) (ω : Ω), clip n θ s ω ^ 2 ≤ θ s ω ^ 2 := fun n s ω ↦
@@ -287,7 +287,7 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B 
     (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
-    ∫ ω, contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω ∂μ = 1 := by
+    ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω ∂μ = 1 := by
   obtain ⟨ns, hns, hae, hAlim⟩ := exists_subseq_ae_tendsto_clip hB T hpred φ hφ
   have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
     stronglyMeasurable_uncurry_of_predictable (clip_isStronglyPredictable hpred N)
@@ -298,9 +298,9 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B 
   have hint := ae_integrable_sq_slice T φ hφ
   have hclip_le : ∀ (n : ℕ) (s : ℝ≥0) (ω : Ω), clip n θ s ω ^ 2 ≤ θ s ω ^ 2 := fun n s ω ↦
     sq_le_sq.2 (abs_clampM_le_abs (Nat.cast_nonneg n) _)
-  have hM : ∀ k, Measurable fun ω ↦ -(itoIntegralCLMT hB T (φn (ns k)) ω) := fun k ↦
+  have hM : ∀ k, Measurable fun ω ↦ -(itoIntegralCLM hB T (φn (ns k)) ω) := fun k ↦
     (Lp.stronglyMeasurable _).measurable.neg
-  have hM' : Measurable fun ω ↦ -(itoIntegralCLMT hB T φ ω) :=
+  have hM' : Measurable fun ω ↦ -(itoIntegralCLM hB T φ ω) :=
     (Lp.stronglyMeasurable _).measurable.neg
   have hA : ∀ k, Measurable fun ω ↦
       ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure := fun k ↦
@@ -314,14 +314,14 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B 
     exact integral_mono_of_nonneg (ae_of_all _ fun s ↦ sq_nonneg _) hω
       (ae_of_all _ fun s ↦ hclip_le _ s ω)
   have hmart : ∀ k (c : ℝ), ∫⁻ ω, ENNReal.ofReal (Real.exp
-      (c * -(itoIntegralCLMT hB T (φn (ns k)) ω)
+      (c * -(itoIntegralCLM hB T (φn (ns k)) ω)
         - c ^ 2 / 2 * ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure)) ∂μ = 1 :=
     fun k c ↦ lintegral_exp_scaled_eq_one hB T
       (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) c
   exact integral_exp_eq_one_of_novikov (P := μ)
-    (M := fun k ω ↦ -(itoIntegralCLMT hB T (φn (ns k)) ω))
+    (M := fun k ω ↦ -(itoIntegralCLM hB T (φn (ns k)) ω))
     (A := fun k ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure)
-    (M' := fun ω ↦ -(itoIntegralCLMT hB T φ ω))
+    (M' := fun ω ↦ -(itoIntegralCLM hB T φ ω))
     (A' := fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)
     hM hA hM' hA' hA0 hAle hmart (hae.mono fun ω h ↦ h.neg) hAlim hNov
 
@@ -390,7 +390,7 @@ theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrow
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ ∧
-        ∫ ω, contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω ∂μ = 1 := by
+        ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω ∂μ = 1 := by
   have hL := memLp_trim_of_novikov T hpred hslice hNov
   exact ⟨hL.toLp _, hL.coeFn_toLp,
     integral_contDoleansExp_eq_one_of_novikov hB T hpred _ hL.coeFn_toLp hNov⟩

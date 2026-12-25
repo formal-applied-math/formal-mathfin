@@ -11,7 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
 /-!
 # Realizing a bounded adapted continuous process as an Itô-integrand class (the σ-realization)
 
-The Itô integral `∫₀ᵀ σ dB` (`ItoIntegralCLM.itoIntegralCLM`) takes its integrand from the
+The Itô integral `∫₀ᵀ σ dB` (`itoIntegralCLM`) takes its integrand from the
 **predictable** `L²` space `E := Lp ℝ 2 (trimMeasureT T)` — an `Lp` class over the trim product
 measure on the predictable σ-algebra, never a raw process `σ : ℝ≥0 → Ω → ℝ`. To integrate a genuine
 bounded adapted process (e.g. a continuous market price of risk `θ` for the general adapted Girsanov
@@ -116,7 +116,7 @@ theorem memLp_uncurry_of_bdd_adapted_cont (T : ℝ≥0)
 
 /-- **The σ-realization.** A bounded adapted continuous process realized as an element of the
 Itô-integrand space `E = Lp ℝ 2 (trimMeasureT T)` — the domain of
-`ItoIntegralCLM.itoIntegralCLM`. This is the missing bridge from a raw bounded adapted continuous
+`itoIntegralCLM`. This is the missing bridge from a raw bounded adapted continuous
 process `σ : ℝ≥0 → Ω → ℝ` to `∫₀ᵀ σ dB`; with it, the general continuous-adapted Girsanov density is
 formable. -/
 noncomputable def processToLp (T : ℝ≥0)
@@ -157,7 +157,7 @@ theorem memLp_uncurry_of_bdd_predictable (T : ℝ≥0)
 
 /-- **The σ-realization for a bounded predictable process.** Realizes a bounded strongly-predictable
 `σ : ℝ≥0 → Ω → ℝ` as an element of the Itô-integrand space `E = Lp ℝ 2 (trimMeasureT T)` — the
-domain of `ItoIntegralCLM.itoIntegralCLM` — with no continuity assumption. -/
+domain of `itoIntegralCLM` — with no continuity assumption. -/
 noncomputable def processToLpPredictable (T : ℝ≥0)
     {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ σ)
     {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :

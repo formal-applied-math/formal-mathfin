@@ -113,9 +113,9 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral
-  (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
+  (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
 open MathFinLib.FilteredIto.CommonLocality
-  (itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after itoIntegralCLMT_smulAdapted
+  (itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after itoIntegralCLM_smulAdapted
     itoProcessCLM_eq_zero_of_vanishes_before)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -301,9 +301,9 @@ theorem eval_bandGen (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     {c d : ℝ≥0} (hcd : c ≤ d) (hdT : d ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :
-    ⇑(itoIntegralCLMT hB T (bandGen (μ := μ) T hcd hdT hZm C hZb))
+    ⇑(itoIntegralCLM hB T (bandGen (μ := μ) T hcd hdT hZm C hZb))
       =ᵐ[μ] fun ω ↦ Z ω * (B d ω - B c ω) := by
-  rw [bandGen, itoIntegralCLMT_simpleAssembly hB T
+  rw [bandGen, itoIntegralCLM_simpleAssembly hB T
     (stepSP hcd hdT hZm hZb)]
   refine (MemLp.coeFn_toLp (memLp_itoSimple hB
     (stepSP hcd hdT hZm hZb).val)).trans
@@ -476,7 +476,7 @@ integral. `𝟙_F` is bounded and `𝓕_a`-measurable and the band integrand van
 theorem setIntegral_sq_increment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {a b : ℝ≥0} (hab : a ≤ b)
     {F : Set Ω} (hF : MeasurableSet[ℱ a] F) :
-    ∫ ω in F, (⇑(itoIntegralCLMT hB T (bandRestrict (μ := μ) T a b φ)) ω) ^ 2 ∂μ
+    ∫ ω in F, (⇑(itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ)) ω) ^ 2 ∂μ
       = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
   set Zf : Ω → ℝ := F.indicator (fun _ ↦ (1 : ℝ)) with hZf
@@ -490,11 +490,11 @@ theorem setIntegral_sq_increment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ�
   have hRpred : MeasurableSet[ℱ.predictable]
       (Set.Ioc a b ×ˢ F) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod a b hF
-  have hL : ‖itoIntegralCLMT hB T ψ‖ ^ 2
-      = ∫ ω in F, (⇑(itoIntegralCLMT hB T χ) ω) ^ 2 ∂μ := by
+  have hL : ‖itoIntegralCLM hB T ψ‖ ^ 2
+      = ∫ ω in F, (⇑(itoIntegralCLM hB T χ) ω) ^ 2 ∂μ := by
     rw [lp_two_norm_sq, ← integral_indicator (ℱ.le a F hF)]
     refine integral_congr_ae ?_
-    filter_upwards [itoIntegralCLMT_smulAdapted hB T a Zf hZm 1 hZb χ hχ0] with ω hω
+    filter_upwards [itoIntegralCLM_smulAdapted hB T a Zf hZm 1 hZb χ hχ0] with ω hω
     rw [hω, hZf]
     by_cases h : ω ∈ F <;> simp [h]
   have hR : ‖ψ‖ ^ 2 = ∫ z in Set.Ioc a b ×ˢ F, ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2
@@ -506,7 +506,7 @@ theorem setIntegral_sq_increment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ�
     rw [e1, e2, hZf]
     by_cases hz1 : z.1 ∈ Set.Ioc a b <;> by_cases hz2 : z.2 ∈ F <;>
       simp [Set.mem_prod, hz1, hz2]
-  rw [← hL, ← hR, itoIntegralCLMT_norm]
+  rw [← hL, ← hR, itoIntegralCLM_norm]
 
 /-! ### The conditional second moment -/
 
@@ -527,7 +527,7 @@ theorem condExp_band_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : �
     (μ[fun ω ↦ (⇑(itoProcessCLM hB T b φ) ω
         - ⇑(itoProcessCLM hB T a φ) ω) ^ 2 | ℱ a])
       =ᵐ[μ] (μ[bracketRep (μ := μ) T φ a b | ℱ a]) := by
-  have hcoe : ⇑(itoIntegralCLMT hB T (bandRestrict (μ := μ) T a b φ))
+  have hcoe : ⇑(itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ))
       =ᵐ[μ] fun ω ↦ ⇑(itoProcessCLM hB T b φ) ω
         - ⇑(itoProcessCLM hB T a φ) ω := by
     rw [itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT]
@@ -535,12 +535,12 @@ theorem condExp_band_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : �
   have hXeq : (fun ω ↦ (⇑(itoProcessCLM hB T b φ) ω
         - ⇑(itoProcessCLM hB T a φ) ω) ^ 2)
       =ᵐ[μ] fun ω ↦
-        (⇑(itoIntegralCLMT hB T (bandRestrict (μ := μ) T a b φ)) ω) ^ 2 := by
+        (⇑(itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ)) ω) ^ 2 := by
     filter_upwards [hcoe] with ω hω
     rw [hω]
   refine (condExp_congr_ae hXeq).trans ?_
   refine (ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le a)
-    ((Lp.memLp (itoIntegralCLMT hB T
+    ((Lp.memLp (itoIntegralCLM hB T
       (bandRestrict (μ := μ) T a b φ))).integrable_sq)
     (fun s _ _ ↦ integrable_condExp.integrableOn) (fun s hs _ ↦ ?_)
     stronglyMeasurable_condExp.aestronglyMeasurable).symm
@@ -598,7 +598,7 @@ theorem itoProcessCLM_bandGen_eq_increment (hB : IsFilteredPreBrownian B ℱ μ)
       (bandGen (μ := μ) T hcd hdT hZm C hZb : ℝ≥0 × Ω → ℝ) p = 0 := by
     filter_upwards [bandGen_support_after hcd hdT hZm C hZb] with p hp hpt
     exact hp (hdt.trans_lt hpt)
-  rw [← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (hB := hB) T t htT _ hafter]
+  rw [← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (hB := hB) T t htT _ hafter]
   exact eval_bandGen hB T hcd hdT hZm C hZb
 
 omit [IsProbabilityMeasure μ] in

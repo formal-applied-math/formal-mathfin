@@ -27,7 +27,7 @@ Surjectivity is proved once, for finitely many Brownian motions on their joint f
 (`existsUnique_itoIntegral_representation_of_unique`).
 
 The centering fact `𝔼[∫₀ᵀ φ dB] = 0` is proved, not assumed, as
-`ItoIntegralProcessGeneral.integral_itoIntegralCLM`: the integral *process* is a martingale
+`integral_itoIntegralCLM`: the integral *process* is a martingale
 (`itoIntegralProcessGen_isMartingale`) started at `0` (`itoProcessCLM_zero_time`, by density
 from `itoSimpleProcess_zero_time`), and conditioning preserves the mean.
 
@@ -65,9 +65,9 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (integral_itoIntegralCLMT itoProcessCLM itoProcessCLM_aeStronglyMeasurable
+  (integral_itoIntegralCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable
     itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -95,7 +95,7 @@ private lemma const_mem_lpMeas (c : ℝ) (T : ℝ≥0) (hBmeas : ∀ t, Measurab
 is the terminal integral, and the process is adapted. -/
 lemma itoIntegralCLM_mem_lpMeas (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ∈ lpMeas ℝ ℝ
+    itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ∈ lpMeas ℝ ℝ
       (ItoIntegralL2.natFiltration hBmeas T) 2 μ := by
   rw [← itoProcessCLM_terminal_eq (hB.isFilteredPreBrownian hBmeas) T φ]
   exact itoProcessCLM_aeStronglyMeasurable (hB.isFilteredPreBrownian hBmeas) T T φ
@@ -109,12 +109,12 @@ theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ)
     (hF0 : ∫ ω, F ω ∂μ = 0) :
-    F ∈ LinearMap.range (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).toLinearMap := by
+    F ∈ LinearMap.range (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).toLinearMap := by
   -- the several-driver theorem, on any filtration equal to the joint one
   have key (ℱ : Filtration ℝ≥0 mΩ)
       (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
       (hW : IsFilteredPreBrownian B ℱ μ) (hm : AEStronglyMeasurable[ℱ T] (⇑F) μ) :
-      F ∈ LinearMap.range (FilteredIto.CommonIntegral.itoIntegralCLMT hW T).toLinearMap := by
+      F ∈ LinearMap.range (FilteredIto.CommonIntegral.itoIntegralCLM hW T).toLinearMap := by
     subst hℱ
     have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
     obtain ⟨φ, hφ, -⟩ :=
@@ -132,7 +132,7 @@ theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
 theorem exists_itoIntegralCLM_eq_sub_mean (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[natFiltration hBmeas T] (⇑F) μ) :
-    ∃ φ, itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ = F - Lp.const 2 μ (∫ x, F x ∂μ) :=
+    ∃ φ, itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ = F - Lp.const 2 μ (∫ x, F x ∂μ) :=
   mem_range_itoIntegralCLM_of_centered hB hBmeas hBcont T
     (F - Lp.const 2 μ (∫ x, F x ∂μ))
     (sub_mem hFmeas (const_mem_lpMeas _ T hBmeas)) (integral_sub_lpConst_integral F)
@@ -145,12 +145,12 @@ theorem exists_itoIntegral_representation (hBmeas : ∀ t, Measurable (B t))
     (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLMT
+      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM
         (hB.isFilteredPreBrownian hBmeas) T φ ω := by
   obtain ⟨φ, hφ⟩ := exists_itoIntegralCLM_eq_sub_mean hB hBmeas hBcont T F hFmeas
   have hval : (⇑F : Ω → ℝ)
-      =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω := by
-    have h1 : (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ)
+      =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω := by
+    have h1 : (⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ)
         =ᵐ[μ] fun ω ↦ F ω - ∫ x, F x ∂μ := by
       rw [hφ]
       exact coeFn_sub_lpConst_integral F
@@ -158,7 +158,7 @@ theorem exists_itoIntegral_representation (hBmeas : ∀ t, Measurable (B t))
     rw [hω]
     ring
   refine ⟨φ, hval, fun ψ hψ ↦ ?_⟩
-  have heq : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ = itoIntegralCLMT
+  have heq : itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ = itoIntegralCLM
       (hB.isFilteredPreBrownian hBmeas) T φ := by
     refine Lp.ext ?_
     filter_upwards [hψ, hval] with ω h1 h2
@@ -169,7 +169,7 @@ theorem exists_itoIntegral_representation (hBmeas : ∀ t, Measurable (B t))
 together with the constants exhaust the `𝓕ᴮ_T`-measurable part of `L²(μ)`. -/
 theorem itoIntegralCLM_surjective_onto_centered (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0) :
-    LinearMap.range (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).toLinearMap
+    LinearMap.range (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).toLinearMap
         ⊔ (ℝ ∙ (Lp.const 2 μ (1 : ℝ)))
       = lpMeas ℝ ℝ (ItoIntegralL2.natFiltration hBmeas T) 2 μ := by
   refine le_antisymm (sup_le ?_ ?_) fun F hF ↦ ?_
@@ -178,10 +178,10 @@ theorem itoIntegralCLM_surjective_onto_centered (hBmeas : ∀ t, Measurable (B t
   · rw [Submodule.span_le, Set.singleton_subset_iff]
     exact const_mem_lpMeas 1 T hBmeas
   · obtain ⟨φ, hφ, -⟩ := exists_itoIntegral_representation hB hBmeas hBcont T F hF
-    rw [show F = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ +
+    rw [show F = itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ +
         Lp.const 2 μ (∫ x, F x ∂μ) from
       Lp.ext (by
-        filter_upwards [hφ, Lp.coeFn_add (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ)
+        filter_upwards [hφ, Lp.coeFn_add (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)
           (Lp.const 2 μ (∫ x, F x ∂μ)), Lp.coeFn_const 2 μ (∫ x, F x ∂μ)] with ω h1 h2 h3
         rw [h1, h2, Pi.add_apply, h3, Function.const_apply, add_comm])]
     exact Submodule.add_mem_sup (LinearMap.mem_range_self _ φ)
@@ -223,16 +223,16 @@ noncomputable def itoIsometryCentered (hB : IsPreBrownianReal B μ) (T : ℝ≥0
     Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) →ₗᵢ[ℝ] centeredBrownianL2 (μ := μ) T
         hBmeas where
   toLinearMap := LinearMap.codRestrict (centeredBrownianL2 (μ := μ) T hBmeas)
-    (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).toLinearMap fun φ ↦
+    (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).toLinearMap fun φ ↦
       (mem_centeredBrownianL2 T hBmeas _).mpr
-        ⟨itoIntegralCLM_mem_lpMeas hB T hBmeas φ, integral_itoIntegralCLMT
+        ⟨itoIntegralCLM_mem_lpMeas hB T hBmeas φ, integral_itoIntegralCLM
           (hB.isFilteredPreBrownian hBmeas) T φ⟩
-  norm_map' φ := itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T φ
+  norm_map' φ := itoIntegralCLM_norm (hB.isFilteredPreBrownian hBmeas) T φ
 
 /-- The corestriction changes nothing but the codomain. -/
 @[simp] lemma coe_itoIsometryCentered (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    (itoIsometryCentered hB T hBmeas φ : Lp ℝ 2 μ) = itoIntegralCLMT
+    (itoIsometryCentered hB T hBmeas φ : Lp ℝ 2 μ) = itoIntegralCLM
     (hB.isFilteredPreBrownian hBmeas) T φ := rfl
 
 /-- **The Itô isometry is onto the centered subspace.** Every centered `𝓕ᴮ_T`-measurable `L²`
@@ -274,21 +274,21 @@ theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
   have key (t : ℝ≥0) (ht : t ≤ T) : M t =ᵐ[μ]
       fun ω ↦ (∫ x, (hMT.toLp (M T)) x ∂μ) + itoProcessCLM
         (hB.isFilteredPreBrownian hBmeas) T t φ ω := by
-    have hproc : μ[(⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
+    have hproc : μ[(⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
           ItoIntegralL2.natFiltration hBmeas t]
         =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t φ) := by have h := (Lp.memLp
-          (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ)).condExpL2_ae_eq_condExp
+          (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)).condExpL2_ae_eq_condExp
         (𝕜 := ℝ) ((ItoIntegralL2.natFiltration hBmeas).le t)
       rw [Lp.toLp_coeFn] at h
       rw [itoProcessCLM_eq_condExpL2 (hB.isFilteredPreBrownian hBmeas) T t φ]
       exact h.symm
     have hrep : μ[(⇑(hMT.toLp (M T)) : Ω → ℝ) | ItoIntegralL2.natFiltration hBmeas t]
         =ᵐ[μ] μ[((fun _ ↦ ∫ x, (hMT.toLp (M T)) x ∂μ)
-            + ⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
+            + ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
           ItoIntegralL2.natFiltration hBmeas t] := condExp_congr_ae hφ
     exact ((hM.2 t T ht).symm.trans (condExp_congr_ae hMT.coeFn_toLp.symm)).trans
       (hrep.trans ((condExp_add (integrable_const _)
-        ((Lp.memLp (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ)).integrable one_le_two)
+        ((Lp.memLp (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)).integrable one_le_two)
         (ItoIntegralL2.natFiltration hBmeas t)).trans
         ((condExp_const ((ItoIntegralL2.natFiltration hBmeas).le t)
           (∫ x, (hMT.toLp (M T)) x ∂μ)).eventuallyEq.add hproc)))

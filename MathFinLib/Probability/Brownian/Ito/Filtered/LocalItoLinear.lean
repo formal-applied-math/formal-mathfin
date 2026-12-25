@@ -280,9 +280,9 @@ theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
       itoContinuousMod_continuousOn hP.right T hZc φ] with ω h1 h2
     exact (continuousOn_const.mul h1).add (continuousOn_const.mul h2)
   · have hrot := hP.itoIntegral_correlated hρ t (restrictKernel ht φ)
-    rw [itoIntegralCLMT_restrictKernel (hP.correlated_brownian hρ) ht,
-      itoIntegralCLMT_restrictKernel hP.left ht,
-      itoIntegralCLMT_restrictKernel hP.right ht] at hrot
+    rw [itoIntegralCLM_restrictKernel (hP.correlated_brownian hρ) ht,
+      itoIntegralCLM_restrictKernel hP.left ht,
+      itoIntegralCLM_restrictKernel hP.right ht] at hrot
     filter_upwards [itoContinuousMod_modification (hP.correlated_brownian hρ) T hWc φ ht,
       itoContinuousMod_modification hP.left T hBc φ ht,
       itoContinuousMod_modification hP.right T hZc φ ht,

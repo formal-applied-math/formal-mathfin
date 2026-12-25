@@ -93,8 +93,8 @@ private lemma norm_sum_itoProcessCLM_sq (hB : IsBrownianFamily B ℱ P) {t : ℝ
     (hφ : ∀ j, ⇑(φ j) =ᵐ[trimMeasureT (μ := P) T ℱ] Function.uncurry (γ j)) :
     ‖∑ j, itoProcessCLM (hB.filtered j) T t (φ j)‖ ^ 2
       = ∫ s in Ioc 0 t, ∑ j, ∫ ω, γ j s ω ^ 2 ∂P ∂timeMeasure := by
-  simp_rw [← fun j ↦ itoIntegralCLMT_restrictKernel (hB.filtered j) ht (φ j)]
-  rw [hB.norm_sum_itoIntegralCLMT_sq, integral_finsetSum]
+  simp_rw [← fun j ↦ itoIntegralCLM_restrictKernel (hB.filtered j) ht (φ j)]
+  rw [hB.norm_sum_itoIntegralCLM_sq, integral_finsetSum]
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hae : ⇑(restrictKernel ht (φ j)) =ᵐ[trimMeasureT (μ := P) t ℱ] Function.uncurry (γ j) :=
       (coeFn_restrictKernel ht (φ j)).trans (ae_mono (trimMeasureT_mono ht) (hφ j))
@@ -111,8 +111,8 @@ private lemma integral_sum_itoProcessCLM (hB : IsBrownianFamily B ℱ P) {t : �
     ∫ ω, ∑ j, itoProcessCLM (hB.filtered j) T t (φ j) ω ∂P = 0 := by
   rw [integral_finsetSum _ fun j _ ↦ (Lp.memLp _).integrable one_le_two]
   refine Finset.sum_eq_zero fun j _ ↦ ?_
-  rw [← itoIntegralCLMT_restrictKernel (hB.filtered j) ht,
-    integral_itoIntegralCLMT]
+  rw [← itoIntegralCLM_restrictKernel (hB.filtered j) ht,
+    integral_itoIntegralCLM]
 
 /-! ### Mean and second moment -/
 
@@ -434,9 +434,9 @@ private lemma localItoMod_stop_ae_eq {W γ : ℝ≥0 → Ω → ℝ} (hW : IsFil
     (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hγ : PathwiseSquareIntegrable ℱ T γ) (n : ℕ)
     {ρ : Ω → ℝ≥0} (hρ : IsStop ℱ ρ) (hρT : ∀ ω, ρ ω ≤ T) (hρn : ∀ ω, ρ ω ≤ energyStop T γ n ω) :
     (fun ω ↦ localItoMod hW hγ (ρ ω) ω)
-      =ᵐ[P] itoIntegralCLMT hW T (stopKernel T hρ (energyKernel (μ := P) hγ n)) := by
+      =ᵐ[P] itoIntegralCLM hW T (stopKernel T hρ (energyKernel (μ := P) hγ n)) := by
   filter_upwards [localItoMod_eq_energyMod hW hWc hγ,
-    itoIntegralCLMT_stopKernel hW T hWc hρ (energyKernel (μ := P) hγ n)]
+    itoIntegralCLM_stopKernel hW T hWc hρ (energyKernel (μ := P) hγ n)]
     with ω h1 h2
   rw [h2, h1 n (ρ ω) (hρT ω) (hρn ω), min_eq_right (hρT ω)]
 
@@ -451,24 +451,24 @@ theorem lintegral_sq_add_sum_localItoMod {J : Type*} [Fintype J] {B : J → ℝ�
       = ENNReal.ofReal (c ^ 2)
         + ∑ j, ∫⁻ ω, ∫⁻ s in Ioc 0 (ρ ω), ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure ∂P := by
   set ψ := fun j ↦ stopKernel T hρ (energyKernel (μ := P) (hγ j) n) with hψ
-  set N : Lp ℝ 2 P := ∑ j, itoIntegralCLMT (hB.filtered j) T (ψ j) with hN
+  set N : Lp ℝ 2 P := ∑ j, itoIntegralCLM (hB.filtered j) T (ψ j) with hN
   have hNae : (fun ω ↦ ∑ j, localItoMod (hB.filtered j) (hγ j) (ρ ω) ω) =ᵐ[P] N := by
     have h1 := ae_all_iff.2 fun j ↦
       localItoMod_stop_ae_eq (hB.filtered j) (hBc j) (hγ j) n hρ hρT (hρn j)
     filter_upwards [h1, Lp.coeFn_finsetSum Finset.univ
-      fun j ↦ itoIntegralCLMT (hB.filtered j) T (ψ j)] with ω h1 h2
+      fun j ↦ itoIntegralCLM (hB.filtered j) T (ψ j)] with ω h1 h2
     rw [hN, h2, Finset.sum_apply]
     exact Finset.sum_congr rfl fun j _ ↦ h1 j
   have hN1 : Integrable N P := (Lp.memLp N).integrable one_le_two
   have hN2 : Integrable (fun ω ↦ N ω ^ 2) P := (Lp.memLp N).integrable_sq
   have hmean : ∫ ω, N ω ∂P = 0 := by
     rw [integral_congr_ae (Lp.coeFn_finsetSum Finset.univ
-      fun j ↦ itoIntegralCLMT (hB.filtered j) T (ψ j))]
+      fun j ↦ itoIntegralCLM (hB.filtered j) T (ψ j))]
     simp only [Finset.sum_apply]
     rw [integral_finsetSum _ fun j _ ↦ (Lp.memLp _).integrable one_le_two]
-    exact Finset.sum_eq_zero fun j _ ↦ integral_itoIntegralCLMT (hB.filtered j) T (ψ j)
+    exact Finset.sum_eq_zero fun j _ ↦ integral_itoIntegralCLM (hB.filtered j) T (ψ j)
   have hsq : ∫ ω, N ω ^ 2 ∂P = ∑ j, ‖ψ j‖ ^ 2 := by
-    rw [← lp_two_norm_sq, hN, hB.norm_sum_itoIntegralCLMT_sq T ψ]
+    rw [← lp_two_norm_sq, hN, hB.norm_sum_itoIntegralCLM_sq T ψ]
   have hexp (ω : Ω) : (c + N ω) ^ 2 = c ^ 2 + 2 * c * N ω + N ω ^ 2 := by ring
   have hi1 : Integrable (fun ω ↦ c ^ 2 + 2 * c * N ω) P :=
     (integrable_const _).add (hN1.const_mul _)

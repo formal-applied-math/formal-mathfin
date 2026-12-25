@@ -47,8 +47,8 @@ martingale representation, portfolio, bracket measure, JEL G13, MSC 60H05, MSC 9
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
@@ -110,7 +110,7 @@ theorem integral_portfolio_eq_zero {G : Lp ℝ 2 μ}
     (∫ ω, G ω ∂μ) = 0 := by
   rw [← inner_lpConst_one_left]
   refine inner_portfolio_eq_zero hB hBmeas σ h fun j θ ↦ ?_
-  rw [inner_lpConst_one_left, itoIntegralAgainstCLM_apply, integral_itoIntegralCLMT]
+  rw [inner_lpConst_one_left, itoIntegralAgainstCLM_apply, integral_itoIntegralCLM]
 
 /-- Hold only assets in `C` to replicate the Brownian integral of a kernel
 whose support lies in their combined supports up to a null set. -/
@@ -122,7 +122,7 @@ theorem exists_portfolio_of_ae_cover
     ∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j)),
       (∀ j ∉ C, θ j = 0) ∧ HasSum (fun j ↦ itoIntegralAgainstCLM
         (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
-        (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) := by
+        (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) := by
   classical
   have : Countable C := hC.to_subtype
   have hc' : ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas),
@@ -141,7 +141,7 @@ theorem exists_portfolio_of_ae_cover
     by_contra hn
     exact hj (by simp only [hθ j hn, map_zero])
   rw [← hasSum_subtype_iff_of_support_subset hsub]
-  refine ((itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).hasSum hv).congr_fun fun j ↦ ?_
+  refine ((itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).hasSum hv).congr_fun fun j ↦ ?_
   have he : θ j.val = v j := dite_eq_left j.property
   rw [Function.comp_apply, he]
   exact itoIntegralAgainstCLM_apply T (σ j) (v j)
@@ -167,7 +167,7 @@ theorem inner_portfolio_eq_zero_of_ae_mul_eq_zero
     {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (ho : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
     {G : Lp ℝ 2 μ} (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ) :
-    ⟪itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ, G⟫_ℝ = 0 := by
+    ⟪itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ, G⟫_ℝ = 0 := by
   refine inner_portfolio_eq_zero hB hBmeas σ hG fun j θ ↦ ?_
   rw [itoIntegralAgainstCLM_apply, inner_itoIntegralCLM, inner_eq_integral_mul]
   apply integral_eq_zero_of_ae
@@ -182,15 +182,15 @@ everywhere with each volatility, no initial price and portfolio can replicate it
 theorem not_hasSum_of_ae_mul_eq_zero
     {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (ho : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (hne : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ≠ 0) (a : ℝ)
+    (hne : itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ≠ 0) (a : ℝ)
     (θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j))) :
     ¬ HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
-      (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ - Lp.const 2 μ a) := by
+      (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ - Lp.const 2 μ a) := by
   intro h
-  let Z := itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ
+  let Z := itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ
   have h0 : ⟪Z, Lp.const 2 μ a⟫_ℝ = 0 := by
     rw [inner_lpConst_right, show (∫ ω, Z ω ∂μ) = 0 from
-      integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ, zero_mul]
+      integral_itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ, zero_mul]
   have he := inner_portfolio_eq_zero_of_ae_mul_eq_zero hB hBmeas σ ho
     ((mem_brownianPortfolioGains_iff hB hBmeas σ).mpr ⟨θ, h⟩)
   rw [inner_sub_right, h0, sub_zero] at he

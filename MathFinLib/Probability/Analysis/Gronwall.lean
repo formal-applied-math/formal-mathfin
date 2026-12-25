@@ -48,7 +48,7 @@ open scoped NNReal ENNReal
 
 namespace MathFinLib.Volterra
 
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_Ioc_eq_interval)
 
 /-- `∫₀ˢ uⁿ du = sⁿ⁺¹/(n+1)` against `timeMeasure` (the Lebesgue measure on `ℝ≥0`). -/
 theorem setIntegral_pow_Ioc_timeMeasure (n : ℕ) (s : ℝ≥0) :

@@ -58,7 +58,7 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_simpleAssembly)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
 open MathFinLib.FilteredIto.CommonProcessGeneral
   (itoProcessCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -93,7 +93,7 @@ noncomputable def cellIntegrand (n : ℕ) (k : {x // x ∈ Finset.range n}) :
 /-- **The freezing defect** on the `k`-th cell: the Itô integral of `cellIntegrand`, which is
 `ΔMₖ − σ(tₖ)·ΔBₖ` for `M = σ●B` (`coeFn_freezingDefect`). -/
 noncomputable def freezingDefect (n : ℕ) (k : {x // x ∈ Finset.range n}) : Lp ℝ 2 μ :=
-  itoIntegralCLMT hB T (cellIntegrand T hadap hcont hbdd n k)
+  itoIntegralCLM hB T (cellIntegrand T hadap hcont hbdd n k)
 
 /-- The cell integrand is `σ − σ(tₖ)` on its cell and `0` off it. -/
 theorem coeFn_cellIntegrand (n : ℕ) (k : {x // x ∈ Finset.range n}) :
@@ -122,7 +122,7 @@ theorem freezingDefect_eq (n : ℕ) (k : {x // x ∈ Finset.range n}) :
     freezingDefect hB T hadap hcont hbdd n k
       = (itoProcessCLM hB T (unifPart T n (k.1 + 1)) (processToLp T hadap hcont hbdd)
           - itoProcessCLM hB T (unifPart T n k.1) (processToLp T hadap hcont hbdd))
-        - itoIntegralCLMT hB T
+        - itoIntegralCLM hB T
             (simpleAssemblyT T ℱ (cellStep T hadap hbdd n k)) := by
   rw [freezingDefect, cellIntegrand, map_sub,
     itoIntegralCLM_bandRestrict (hB := hB) T _ (unifPart_mono T n (Nat.le_succ k.1))
@@ -134,7 +134,7 @@ theorem coeFn_freezingDefect (n : ℕ) (k : {x // x ∈ Finset.range n}) :
       (itoProcessCLM hB T (unifPart T n (k.1 + 1)) (processToLp T hadap hcont hbdd) ω
         - itoProcessCLM hB T (unifPart T n k.1) (processToLp T hadap hcont hbdd) ω)
       - σ (unifPart T n k.1) ω * (B (unifPart T n (k.1 + 1)) ω - B (unifPart T n k.1) ω) := by
-  rw [freezingDefect_eq, itoIntegralCLMT_simpleAssembly]
+  rw [freezingDefect_eq, itoIntegralCLM_simpleAssembly]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hB T (unifPart T n (k.1 + 1))
       (processToLp T hadap hcont hbdd) - itoProcessCLM hB T (unifPart T n k.1)
       (processToLp T hadap hcont hbdd))
@@ -171,7 +171,7 @@ Riemann–Itô sum `∑ σ(tₖ)·ΔBₖ`. The increments of `M` telescope to `M
 frozen increments assemble into the elementary integral of `stepσ`. -/
 theorem sum_freezingDefect {n : ℕ} (hn : n ≠ 0) :
     ∑ k ∈ (Finset.range n).attach, freezingDefect hB T hadap hcont hbdd n k
-      = itoIntegralCLMT hB T (processToLp T hadap hcont hbdd)
+      = itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
         - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
           (riemannσ (B := B) σ T n) := by
   simp only [freezingDefect_eq]
@@ -189,7 +189,7 @@ theorem sum_freezingDefect {n : ℕ} (hn : n ≠ 0) :
 `∫σ dB − ∑ σ(tₖ)·ΔBₖ`, since they are orthogonal and sum to it. -/
 theorem sum_norm_sq_freezingDefect {n : ℕ} (hn : n ≠ 0) :
     ∑ k ∈ (Finset.range n).attach, ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2
-      = ‖itoIntegralCLMT hB T (processToLp T hadap hcont hbdd)
+      = ‖itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
           - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
             (riemannσ (B := B) σ T n)‖ ^ 2 := by
   rw [← sum_freezingDefect hB T hadap hcont hbdd hn,
@@ -204,7 +204,7 @@ theorem tendsto_sum_norm_sq_freezingDefect :
     Tendsto (fun n ↦ ∑ k ∈ (Finset.range n).attach,
       ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2) atTop (𝓝 0) := by
   have hnorm : Tendsto (fun n ↦
-      ‖itoIntegralCLMT hB T (processToLp T hadap hcont hbdd)
+      ‖itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
         - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
           (riemannσ (B := B) σ T n)‖)
       atTop (𝓝 0) := by

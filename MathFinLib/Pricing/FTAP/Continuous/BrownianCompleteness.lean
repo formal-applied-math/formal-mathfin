@@ -53,9 +53,9 @@ second fundamental theorem, martingale representation, market completeness, JEL 
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (integral_itoIntegralCLMT itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq)
+  (integral_itoIntegralCLM itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
@@ -72,7 +72,8 @@ variable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
     {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
     (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)
     (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))
+    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
+    (σ j))
 
 include hBc hx hs
 
@@ -94,11 +95,11 @@ theorem exists_unhedgeable_claim_of_not_covered
         (∫ ω, H ω ∂S) < 0 ∧ 0 < ∫ ω, H ω ∂R := by
   obtain ⟨ψ, ho, hb, R, S, hR, hS, ha, hr, ht, hlo, hhi⟩ :=
     exists_martingale_laws_of_not_covered (hB.isFilteredPreBrownian hBmeas) hx σ hs hBc hmiss
-  have hne : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ ≠ 0 := by
+  have hne : itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ ≠ 0 := by
     intro he
     have hz := hR.ac.ae_eq (Lp.eq_zero_iff_ae_eq_zero.mp he)
     exact hhi.ne' (integral_eq_zero_of_ae hz)
-  refine ⟨itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ, ?_, hb, integral_itoIntegralCLMT
+  refine ⟨itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ, ?_, hb, integral_itoIntegralCLM
       (hB.isFilteredPreBrownian hBmeas) T ψ,
     not_hasSum_of_ae_mul_eq_zero hB hBmeas σ ho hne, R, S, hR, hS, ha, hr, ht, hlo, hhi⟩
   rw [← itoProcessCLM_terminal_eq]
@@ -164,7 +165,7 @@ variable (v : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
 when its volatility is nonzero almost everywhere in the predictable space. -/
 theorem existsUnique_trim_martingaleLaw_iff_nonzero_volatility
     {S : ℝ≥0 → Ω → ℝ} (hS : Martingale S (natFiltration hBmeas) μ)
-    (hv : (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T v) :
+    (hv : (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T v) :
     (∃! ν, ∃ Q : Measure Ω, IsEquivProbMeasure μ Q ∧
       Martingale (fun t ↦ S (min t T)) (natFiltration hBmeas) Q ∧
       Q.trim ((natFiltration hBmeas).le T) = ν) ↔

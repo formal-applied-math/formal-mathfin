@@ -28,7 +28,7 @@ which is the defining property quadratic variation is for, at the level of expec
 conditional refinement (`𝔼[(M_b−M_a)² | 𝓕_a] = 𝔼[⟨M⟩_b−⟨M⟩_a | 𝓕_a]`) is not claimed *here* but does
 ship, in `PointwiseBracket` (`condExp_band_second_moment`) and `BracketCompensator`
 (`condExp_sq_sub_bracket`). Pathwise continuity of `M` lives in
-`ItoIntegralProcessContinuousModification`, not here. The integral itself is
+`Filtered/CommonContinuous`, not here. The integral itself is
 
   `∫ψ dM := ∫ ψφ dB`,
 
@@ -116,9 +116,9 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.FilteredIto.CommonLocality
-  (itoIntegralCLMT_restrictAfterCLM itoIntegralCLMT_smulAdapted)
+  (itoIntegralCLM_restrictAfterCLM itoIntegralCLM_smulAdapted)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
@@ -174,7 +174,7 @@ inherited from the two factors. -/
 noncomputable def itoIntegralAgainstCLM (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ :=
-  (itoIntegralCLMT hB T).comp
+  (itoIntegralCLM hB T).comp
     (mulLI (trimMeasureT (μ := μ) T ℱ)
       (Lp.stronglyMeasurable φ).measurable).toContinuousLinearMap
 
@@ -184,7 +184,7 @@ theorem itoIntegralAgainstCLM_apply (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ)) :
     itoIntegralAgainstCLM hB T φ ψ
-      = itoIntegralCLMT hB T
+      = itoIntegralCLM hB T
           (mulLI (trimMeasureT (μ := μ) T ℱ)
             (Lp.stronglyMeasurable φ).measurable ψ) := rfl
 
@@ -196,7 +196,7 @@ theorem itoIntegralAgainst_eq_itoIntegral (T : ℝ≥0)
     (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * (ψ : ℝ≥0 × Ω → ℝ) z) :
-    itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLMT hB T χ := by
+    itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLM hB T χ := by
   rw [itoIntegralAgainstCLM_apply]
   congr 1
   refine Lp.ext ?_
@@ -208,7 +208,7 @@ theorem norm_itoIntegralAgainstCLM (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ)) :
     ‖itoIntegralAgainstCLM hB T φ ψ‖ = ‖ψ‖ := by
-  rw [itoIntegralAgainstCLM_apply, itoIntegralCLMT_norm]
+  rw [itoIntegralAgainstCLM_apply, itoIntegralCLM_norm]
   exact LinearIsometry.norm_map _ _
 
 /-! ### The elementary identity that earns the name -/
@@ -262,12 +262,12 @@ inside the elementary identification below, and for the second moment
 theorem itoIntegralCLM_bandRestrict (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
-    itoIntegralCLMT hB T (bandRestrict (μ := μ) T a b φ)
+    itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ)
       = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
   simp only [bandRestrict]
   rw [map_sub,
-    itoIntegralCLMT_restrictAfterCLM (hB := hB) T a (hab.trans hbT) φ,
-    itoIntegralCLMT_restrictAfterCLM (hB := hB) T b hbT φ]
+    itoIntegralCLM_restrictAfterCLM (hB := hB) T a (hab.trans hbT) φ,
+    itoIntegralCLM_restrictAfterCLM (hB := hB) T b hbT φ]
   abel
 
 /-- **The characterisation.** On an elementary integrand `Z·1_{(a,b]}` with `Z` bounded and
@@ -286,7 +286,7 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0)
   -- the scaled band integrand, as an `L²` class
   set W := smulAdapted T a Z hZm C hZb (bandRestrict (μ := μ) T a b φ) with hW
   -- `mulLI ψ` and `W` are the same integrand
-  have hmul : itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLMT hB T W := by
+  have hmul : itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLM hB T W := by
     refine itoIntegralAgainst_eq_itoIntegral T φ ψ W ?_
     -- move the a.e. hypothesis across the weight: it is only `bracketMeasure`-a.e.
     have hcross : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
@@ -307,7 +307,7 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0)
   rw [hmul]
   -- pull `Z` out, then read the band integral off `itoIntegralCLM_bandRestrict`
   have hband := itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT
-  filter_upwards [itoIntegralCLMT_smulAdapted (hB := hB) T a Z hZm C hZb
+  filter_upwards [itoIntegralCLM_smulAdapted (hB := hB) T a Z hZm C hZb
       (bandRestrict (μ := μ) T a b φ)
       (bandRestrict_eq_zero_of_le (μ := μ) T a b hab φ),
     Lp.coeFn_sub (itoProcessCLM hB T b φ) (itoProcessCLM hB T a φ)] with ω h1 h2
@@ -581,7 +581,7 @@ theorem norm_sq_increment_eq_bracket (T : ℝ≥0)
   have hset : MeasurableSet[ℱ.predictable]
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod a b MeasurableSet.univ
-  rw [← itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT, itoIntegralCLMT_norm,
+  rw [← itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT, itoIntegralCLM_norm,
     norm_sq_eq_toReal_lintegral_enorm_sq]
   refine congrArg ENNReal.toReal ?_
   calc ∫⁻ z, ‖(bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2

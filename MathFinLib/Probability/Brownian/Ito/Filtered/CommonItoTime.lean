@@ -182,14 +182,14 @@ theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι]
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
   have hY' := hY.restrict hBc htT
   have key := ito_formula hB hBc hY' hf
-  have hI : ∀ i m, ∀ᵐ ω ∂μ, itoIntegralCLMT (hB.filtered m) t (mulKernel t
+  have hI : ∀ i m, ∀ᵐ ω ∂μ, itoIntegralCLM (hB.filtered m) t (mulKernel t
       (goodProcess_pd hY'.proc hf i).pred (goodProcess_pd hY'.proc hf i).bdd
         (restrictKernel htT (φ i m))) ω
       = itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
     intro i m
     rw [← restrictKernel_mulKernel htT,
-      itoIntegralCLMT_restrictKernel (hB.filtered m) htT]
+      itoIntegralCLM_restrictKernel (hB.filtered m) htT]
     filter_upwards [itoContinuousMod_modification (hB.filtered m) T
       (hBc m) (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd
         (φ i m)) htT] with ω hω

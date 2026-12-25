@@ -77,7 +77,7 @@ theorem ZTpred_const_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (θ : ℝ)
   have hI : itoIntPred hW H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl)
       =ᵐ[μ] fun ω ↦ θ * W H ω := by
     rw [itoIntPred, hθ]
-    exact itoIntegralCLMT_const hW θ H
+    exact itoIntegralCLM_const hW θ H
   have hH : timeMeasure.real (Set.Ioc (0 : ℝ≥0) H) = H := by
     rw [measureReal_def, timeMeasure_Ioc, ENNReal.toReal_ofReal (by simp), NNReal.coe_zero,
       sub_zero]

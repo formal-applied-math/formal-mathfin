@@ -44,7 +44,7 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
   for a system, in the maximum norms.
 * `exists_martingale_sum_localItoMod`: integrals of integrands that are square integrable in time
   and outcome are martingales.
-* `exists_localItoMod_eq_itoIntegralCLMT`: an `L²` Itô integral is the local integral of a process
+* `exists_localItoMod_eq_itoIntegralCLM`: an `L²` Itô integral is the local integral of a process
   with square-integrable paths.
 * `HasItoDifferential.exists_martingale`, `HasItoDifferential.ae_eq_condExp`,
   `HasItoDifferential.setIntegral_eq`: the noise as a martingale, the conditional mean, and the mean
@@ -79,7 +79,7 @@ open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation condExp_sup_nulls)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -817,11 +817,11 @@ theorem exists_martingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 /-- **Every `L²` Itô integral is a local one.** The integral over `[0, T]` of an element of the
 predictable `L²` space is the local integral of a predictable process with square-integrable paths,
 which is square integrable in time and outcome. The filtration contains the null sets. -/
-theorem exists_localItoMod_eq_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0) {W : ℝ≥0 → Ω → ℝ}
+theorem exists_localItoMod_eq_itoIntegralCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0) {W : ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ (w : ℝ≥0 → Ω → ℝ) (hw : PathwiseSquareIntegrable ℱ T w),
-      localItoMod hW hw T =ᵐ[μ] itoIntegralCLMT hW T φ ∧
+      localItoMod hW hw T =ᵐ[μ] itoIntegralCLM hW T φ ∧
         ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖w s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
   have hv : IsStronglyPredictable ℱ fun s ω ↦ φ (s, ω) := Lp.stronglyMeasurable φ
   have hvL : ∀ᵐ ω ∂μ, MemLp (fun s ↦ φ (s, ω)) 2 (timeMeasureT T) := by

@@ -166,11 +166,6 @@ lemma ae_fst_ne_zero_prod (μ : Measure Ω) [SFinite μ] :
       show {z : ℝ≥0 × Ω | z.1 ≠ 0}ᶜ = {(0 : ℝ≥0)} ×ˢ (Set.univ : Set Ω) from by ext z; simp,
       Measure.prod_prod, timeMeasure_singleton, zero_mul]
 
-
-end ItoIntegralL2
-
-namespace ItoIntegralProcessGeneral
-
 /-- **Band-overlap reconciliation (pure ℝ).** The time-indexed Itô isometry expresses the
 overlap of two predictable rectangles as `max 0 (min(p.2∧t, q.2∧t) − max(p.1∧t, q.1∧t))`
 (each endpoint individually truncated at `t`), whereas the band-restricted cross-integral
@@ -200,7 +195,7 @@ lemma overlap_truncate_eq_truncate_overlap (P1 P2 Q1 Q2 T : ℝ) :
     rw [hL, max_eq_left (by linarith : min (min P2 Q2) T - T ≤ 0),
         max_eq_left (by linarith : min (min P2 Q2) T - max P1 Q1 ≤ 0)]
 
-end ItoIntegralProcessGeneral
+end ItoIntegralL2
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal

@@ -19,7 +19,7 @@ measure of `A` on `(0, T]`. For a simple predictable integrand `V` the elementar
 `L²(ν)`, so the integral extends to a linear isometry from `L²(ν)` to `L²(P)`. For a filtration
 complete for `P` and `M` with continuous paths, `t ↦ ∫₀ᵗ H dM` has a version that is a continuous
 martingale. For Brownian motion `ν` is the time-probability product measure and the integral is
-the Itô integral `itoIntegralCLMT`.
+the Itô integral `itoIntegralCLM`.
 
 ## Main definitions
 
@@ -374,32 +374,32 @@ theorem isBracket_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownian 
   mono _ := NNReal.coe_mono
   martingale := hB.squareSubTime_isMartingale
 
-/-- **For Brownian motion the integral against it is the Itô integral** `itoIntegralCLMT`. -/
+/-- **For Brownian motion the integral against it is the Itô integral** `itoIntegralCLM`. -/
 theorem integralCLM_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownian B 𝓕 P)
     (hL2 : ∀ t, MemLp (B t) 2 P) (hBm : Martingale B 𝓕 P) (T : ℝ≥0)
     (H : Lp ℝ 2 ((isBracket_brownian hB).doleans T P))
     (H' : Lp ℝ 2 (trimMeasureT (μ := P) T 𝓕)) (h : ⇑H =ᵐ[(isBracket_brownian hB).doleans T P] ⇑H') :
     (isBracket_brownian hB).integralCLM hL2 T H
-      = FilteredIto.CommonIntegral.itoIntegralCLMT hB T H' := by
+      = FilteredIto.CommonIntegral.itoIntegralCLM hB T H' := by
   have hν : (isBracket_brownian hB).doleans T P = trimMeasureT (μ := P) T 𝓕 :=
     (isBracket_brownian hB).doleans_eq_trimMeasureT T fun _ _ ↦ rfl
   have key : ∀ (ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable) (e : ν = trimMeasureT (μ := P) T 𝓕)
       (I : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 P) [IsFiniteMeasure ν],
       (∀ V : TBoundedSP T 𝓕, I (simpleAssemblyOfMeasure T 𝓕 ν V)
-        = FilteredIto.CommonIntegral.itoIntegralCLMT hB T (simpleAssemblyT (μ := P) T 𝓕 V)) →
+        = FilteredIto.CommonIntegral.itoIntegralCLM hB T (simpleAssemblyT (μ := P) T 𝓕 V)) →
       DenseRange (simpleAssemblyOfMeasure T 𝓕 ν) → ∀ (G : Lp ℝ 2 ν), ⇑G =ᵐ[ν] ⇑H' →
-      I G = FilteredIto.CommonIntegral.itoIntegralCLMT hB T H' := by
+      I G = FilteredIto.CommonIntegral.itoIntegralCLM hB T H' := by
     rintro ν rfl I _ hI hd G hG
     obtain rfl : G = H' := Lp.ext hG
-    have : I = FilteredIto.CommonIntegral.itoIntegralCLMT hB T :=
+    have : I = FilteredIto.CommonIntegral.itoIntegralCLM hB T :=
       ContinuousLinearMap.coeFn_injective
-        (hd.equalizer I.continuous (FilteredIto.CommonIntegral.itoIntegralCLMT hB T).continuous
+        (hd.equalizer I.continuous (FilteredIto.CommonIntegral.itoIntegralCLM hB T).continuous
           (funext hI))
     rw [this]
   have := (isBracket_brownian hB).isFiniteMeasure_doleans_of_memLp T hL2
   refine key _ hν _ (fun V ↦ ?_) ((isBracket_brownian hB).denseRange_simple T) H h
   refine Lp.ext (((isBracket_brownian hB).integralCLM_simple hBm hL2 T V).trans ?_)
-  rw [FilteredIto.CommonIntegral.itoIntegralCLMT_simpleAssembly]
+  rw [FilteredIto.CommonIntegral.itoIntegralCLM_simpleAssembly]
   refine (EventuallyEq.trans ?_ (FilteredIto.CommonL2.memLp_itoSimple hB
     V.val).coeFn_toLp.symm)
   refine .of_forall fun ω ↦ ?_

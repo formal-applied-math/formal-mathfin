@@ -24,7 +24,7 @@ time and probability measure.
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 namespace MathFinLib.Examples.BrownianDigital
 
@@ -95,7 +95,7 @@ theorem digital_stock_hedge :
     ∃ σ : Lp ℝ 2 (trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)),
       (⇑σ =ᵐ[trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)] fun _ ↦ 1) ∧
       (fun ω ↦ digitalMarket.deflated () 1 ω - digitalMarket.deflated () 0 ω)
-        =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ ∧
+        =ᵐ[gaussianLimit] itoIntegralCLM (hW.isFilteredPreBrownian measurable_brownian) 1 σ ∧
       ∃ θ : Lp ℝ 2 (bracketMeasure 1 σ),
         digitalPayoff =ᵐ[gaussianLimit] fun ω ↦
           1 / 2 + itoIntegralAgainstCLM hW 1 σ θ ω := by
@@ -116,16 +116,16 @@ theorem digital_stock_hedge :
       fun _ ↦ 1 :=
     Lp.coeFn_const 2 _ 1
   have hint : (fun ω ↦ brownian 1 ω - brownian 0 ω)
-      =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
-    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLMT
+      =ᵐ[gaussianLimit] itoIntegralCLM (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
+    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLM
         (hW.isFilteredPreBrownian measurable_brownian) 1 σ :=
-      itoIntegralCLMT_const_one hfiltered 1
+      itoIntegralCLM_const_one hfiltered 1
     filter_upwards [h1, (hW).eval_zero_ae_eq_zero] with ω h1 h0
     rw [h0, sub_zero]
     exact h1
   have hkernel (j : Unit) :
       (fun ω ↦ digitalMarket.deflated j 1 ω - digitalMarket.deflated j 0 ω)
-        =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
+        =ᵐ[gaussianLimit] itoIntegralCLM (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
     cases j
     simpa only [digitalMarket, Bachelier.deflated_market, one_mul, add_sub_add_left_eq_sub]
       using hint

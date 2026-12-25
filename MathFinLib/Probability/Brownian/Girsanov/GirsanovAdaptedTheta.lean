@@ -60,7 +60,7 @@ drift-corrected Brownian motion, Novikov-type bound, MSC 60H05, MSC 60J65, MSC 9
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
@@ -85,7 +85,7 @@ noncomputable def itoIntCont {θ : ℝ≥0 → Ω → ℝ}
     (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     (hcont : ∀ ω, Continuous (fun s : ℝ≥0 ↦ θ s ω)) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
     Ω → ℝ :=
-  ⇑(itoIntegralCLMT hB T (processToLp (μ := μ) T hadap hcont hbdd))
+  ⇑(itoIntegralCLM hB T (processToLp (μ := μ) T hadap hcont hbdd))
 
 section Bridge
 

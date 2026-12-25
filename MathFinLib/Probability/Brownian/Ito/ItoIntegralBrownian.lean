@@ -5,7 +5,6 @@ Authors: Raphael Coelho
 -/
 module
 
--- `import Mathlib` + `BrownianMotion.*` come transitively through `ItoIntegralCLM`.
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
@@ -15,42 +14,24 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 
 /-!
-# The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` via the CLM
+# The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)`
 
-This is the **keystone consumer** of the continuous Itô integral
-`ItoIntegralCLM.itoIntegralCLM`. Until now the library held two unconnected
-notions of `∫₀ᵀ B dB`: the abstract CLM (built at 733 LOC) and the concrete
-quadratic-variation limit `½(B_T² − B₀² − T)` (`itoSquared_L2_tendsto_div2`),
-with no theorem bridging them — and the CLM had **zero consumers**. This file
-bridges them: the CLM, evaluated on the Itô-L² realisation of the integrand
-`s ↦ B_s`, equals `½(B_T² − B₀² − T)`.
+The Itô integral `itoIntegralCLM` is a continuous linear map on `L²` of the predictable
+integrands. Evaluated at the class of `s ↦ B_s` it is `½(B_T² − B₀² − T)`, the mean-square limit of
+the left-endpoint sums `∑ B_{t_k} ΔB_k` (`itoSquared_L2_tendsto_div2`).
 
-## The boundedness obstruction (and its honest resolution)
+## The proof
 
-Degenne's `SimpleProcess` requires *uniformly bounded* coefficients
-(`bounded_value`). The natural left-endpoint integrand coefficient `B_{t_k}` is
-an unbounded Gaussian, so `∑ B_{t_k}·ΔB_k` is **not** the elementary integral of
-any simple process. We therefore work with the **truncated** left-endpoint
-process `∑ clamp_M(B_{t_k})·𝟙_{(t_k,t_{k+1}]}` (a genuine bounded simple
-process), and recover the untruncated Riemann sum in the `L²` limit via the
-*unbounded*-`L²` discrete isometry (`ItoIsometryAdapted.ito_isometry_discrete`,
-which needs only adapted + `L²`, not boundedness). This truncation is not a
-device — it is exactly how the Itô integral is defined for unbounded integrands.
+A simple process has bounded coefficients, and `B_{t_k}` is Gaussian, so `∑ B_{t_k} ΔB_k` is not the
+integral of a simple process. We clamp the path to `[−m, m]`.
 
-## Architecture
-
-1. `clampM` — truncation to `[−M, M]`; bounded, measurable, `𝓕`-preserving.
-2. `CommonLocality.stepSP` — a single bounded adapted step `φ·𝟙_{(a,b]}` as a `TBoundedSP`.
-3. `stepσ` — the left-endpoint step process of an adapted bounded `θ` over `unifPart T n`;
-   the truncated one is `stepσ` at `clampPath B M`.
-4. `itoSimple (stepσ θ) = ∑ θ(t_k)·ΔB_k` (`itoSimple_stepσ`) — at `clampPath B M` the truncated sum.
-5.  CLM evaluates: `itoIntegralCLM (simpleAssemblyT (stepσ θ))` (`itoIntegralCLM_stepσ`) is
-   that sum's `L²` class (`extendOfNorm_eq` + the assembly isometry).
-6. The truncated sums converge in `L²` to `½(B_T² − B₀² − T)`
-   (`itoSquared_L2_tendsto_div2` + the truncation error → 0).
-7. By the isometry the embeddings are Cauchy in the predictable `L²`; their limit
-   `g_B` is the Itô-L² realisation of `s ↦ B_s`.
-8. `itoIntegralCLM g_B = ½·⟦B_T² − B₀² − T⟧` — the keystone.
+1. `stepσ θ` is the left-endpoint step process of a bounded adapted `θ` along the uniform partition.
+   Its integral is the class of `∑ θ(t_k) ΔB_k` (`itoIntegralCLM_stepσ`).
+2. At `θ = clampPath B m` the difference from `∑ B_{t_k} ΔB_k` tends to `0` in `L²` as `m → ∞`, by
+   the discrete isometry `ItoIsometryAdapted.ito_isometry_discrete`, which needs only
+   square-integrable coefficients. So the clamped sums converge to `½(B_T² − B₀² − T)`.
+3. By the isometry the clamped integrands are Cauchy, and the integral of their limit is the limit
+   of the sums.
 
 ## Main definitions
 
@@ -78,7 +59,7 @@ truncation, MSC 60H05, MSC 60J65
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral
-  (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
+  (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
@@ -243,11 +224,11 @@ lemma memLp_riemannσ_clampPath (T : ℝ≥0) (n m : ℕ) :
 lemma itoIntegralCLM_stepσ {θ : ℝ≥0 → Ω → ℝ}
     (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
-    itoIntegralCLMT hB T
+    itoIntegralCLM hB T
         (simpleAssemblyT (μ := μ) T ℱ (stepσ hadap hbdd T n))
       = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
         (riemannσ (B := B) θ T n) := by
-  refine (itoIntegralCLMT_simpleAssembly hB T (stepσ hadap hbdd T n)).trans ?_
+  refine (itoIntegralCLM_simpleAssembly hB T (stepσ hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
     (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hadap hbdd T n ω)
 
@@ -327,16 +308,12 @@ lemma tendsto_norm_toLp_sub {F G : ℕ → Ω → ℝ} (hF : ∀ n, MemLp (F n) 
   rw [heq]
   simpa only [Function.comp_def, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp h
 
-/-- **Keystone: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)` through the CLM.** There is an Itô-`L²`
-integrand `gB` — the `trim_T`-limit of the truncated left-endpoint approximations of `s ↦ Bₛ`
-— whose continuous Itô integral `itoIntegralCLM gB` equals `½(B_T² − B₀² − T)`. This gives the
-733-LOC `itoIntegralCLM` its **first genuine consumer** and bridges the abstract CLM integral
-to the concrete quadratic-variation limit (`itoSquared_L2_tendsto_div2`). The unbounded Gaussian
-coefficients `B_{t_k}` are handled by clamp-truncation; the truncation error vanishes by the
-unbounded-`L²` discrete isometry. -/
+/-- **`∫₀ᵀ B dB = ½(B_T² − B₀² − T)`.** There is a square-integrable predictable integrand `gB` with
+Itô integral `½(B_T² − B₀² − T)`. The proof takes for `gB` the limit of the clamped left-endpoint
+step processes of `s ↦ B_s`; the statement does not name it. -/
 theorem itoIntegralCLM_brownian (T : ℝ≥0) :
     ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
-      itoIntegralCLMT hB T gB
+      itoIntegralCLM hB T gB
         = (memLp_halfD hB T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
   set c := (memLp_halfD hB T).toLp
@@ -381,19 +358,19 @@ theorem itoIntegralCLM_brownian (T : ℝ≥0) :
           dist_triangle _ _ _
       _ = _ := by rw [dist_eq_norm, dist_eq_norm, hc]; simp only [one_div]
   -- `itoIntegralCLM` is an isometry; the preimages are Cauchy, hence converge to `gB`.
-  have hisom : Isometry (itoIntegralCLMT hB T) :=
-    AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLMT_norm hB T)
+  have hisom : Isometry (itoIntegralCLM hB T) :=
+    AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLM_norm hB T)
   set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
     fun n ↦ simpleAssemblyT (μ := μ) T ℱ
       (stepσ (stronglyMeasurable_clampPath (M n)) (abs_clampPath_le (M n)) T n)
     with hxdef
-  have hax : ∀ n, itoIntegralCLMT hB T (x n)
+  have hax : ∀ n, itoIntegralCLM hB T (x n)
       = (memLp_riemannσ_clampPath hB T n (M n)).toLp
           (riemannσ (B := B) (clampPath B (M n)) T n) :=
     fun n ↦ itoIntegralCLM_stepσ hB (stronglyMeasurable_clampPath (M n))
       (abs_clampPath_le (M n)) T n
   have hxCauchy : CauchySeq x := by
-    have haC : CauchySeq (fun n ↦ itoIntegralCLMT hB T (x n)) := by
+    have haC : CauchySeq (fun n ↦ itoIntegralCLM hB T (x n)) := by
       simp only [hax]; exact hA.cauchySeq
     rw [Metric.cauchySeq_iff] at haC ⊢
     intro ε hε
@@ -401,10 +378,10 @@ theorem itoIntegralCLM_brownian (T : ℝ≥0) :
     exact ⟨N, fun mm hmm nn hnn ↦ by rw [← hisom.dist_eq]; exact hN mm hmm nn hnn⟩
   obtain ⟨gB, hgB⟩ := cauchySeq_tendsto_of_complete hxCauchy
   refine ⟨gB, ?_⟩
-  have h1 : Tendsto (fun n ↦ itoIntegralCLMT hB T (x n)) atTop
-      (𝓝 (itoIntegralCLMT hB T gB)) :=
-    ((itoIntegralCLMT hB T).continuous.tendsto gB).comp hgB
-  have h2 : Tendsto (fun n ↦ itoIntegralCLMT hB T (x n)) atTop (𝓝 c) := by
+  have h1 : Tendsto (fun n ↦ itoIntegralCLM hB T (x n)) atTop
+      (𝓝 (itoIntegralCLM hB T gB)) :=
+    ((itoIntegralCLM hB T).continuous.tendsto gB).comp hgB
+  have h2 : Tendsto (fun n ↦ itoIntegralCLM hB T (x n)) atTop (𝓝 c) := by
     simp only [hax]; exact hA
   exact tendsto_nhds_unique h1 h2
 

@@ -226,16 +226,16 @@ theorem integralL2_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 �
 theorem integral_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
     (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
-    itoIntegralCLMT hB₂ T (lpLift hle T f) = itoIntegralCLMT hB₁ T f := by
-  have he : (fun g => itoIntegralCLMT hB₂ T (lpLift hle T g)) =
-      (fun g => itoIntegralCLMT hB₁ T g) := by
+    itoIntegralCLM hB₂ T (lpLift hle T f) = itoIntegralCLM hB₁ T f := by
+  have he : (fun g => itoIntegralCLM hB₂ T (lpLift hle T g)) =
+      (fun g => itoIntegralCLM hB₁ T g) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
-      ((itoIntegralCLMT hB₂ T).continuous.comp (lpLiftLI hle T).continuous)
-      (itoIntegralCLMT hB₁ T).continuous
+      ((itoIntegralCLM hB₂ T).continuous.comp (lpLiftLI hle T).continuous)
+      (itoIntegralCLM hB₁ T).continuous
     funext V
-    change itoIntegralCLMT hB₂ T (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
-      itoIntegralCLMT hB₁ T (simpleAssemblyT T ℱ₁ V)
-    rw [lpLift_simpleAssembly, itoIntegralCLMT_simpleAssembly, itoIntegralCLMT_simpleAssembly]
+    change itoIntegralCLM hB₂ T (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
+      itoIntegralCLM hB₁ T (simpleAssemblyT T ℱ₁ V)
+    rw [lpLift_simpleAssembly, itoIntegralCLM_simpleAssembly, itoIntegralCLM_simpleAssembly]
     rfl
   exact congrFun he f
 

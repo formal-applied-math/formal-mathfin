@@ -71,7 +71,7 @@ equivalent martingale measure, Doléans exponential, JEL G13, MSC 91G20, MSC 60G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 namespace MathFinLib
 
@@ -189,7 +189,7 @@ theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ 
       (fun (t : ℝ≥0) ω ↦ S_0 * Real.exp
         (σ * BthetaPred B θ T t ω - σ ^ 2 * (t : ℝ) / 2)) T
       (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω)) := by
   have hQ := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
   have hY := isExpQMartingale_of_novikov hB T hpred φ hφ hNov
   have hcont (t : ℝ≥0) : Continuous fun x : ℝ ↦ S_0 * Real.exp (σ * x - σ ^ 2 * (t : ℝ) / 2) := by

@@ -17,9 +17,8 @@ extension by zero on the time band.
 
 ## Provenance
 
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension for Heston, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main definitions
 
@@ -31,12 +30,13 @@ Common-filtration extension for Heston, 2026-10-18.
 ## Main results
 
 * `itoProcessCLM_norm_terminal`
-* `integral_itoProcessCLM`, `integral_itoIntegralCLMT`: the integral has mean zero
+* `integral_itoProcessCLM`, `integral_itoIntegralCLM`: the integral has mean zero
 * `itoProcess_martingale`: the Itô integral of a general integrand is a `Martingale`
 * `itoIntegralProcessGen_l2_continuous`
 
 ## References
 
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 * [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
 
 ## Tags
@@ -128,13 +128,13 @@ theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoProcessCLM hB T t φ
       = (condExpL2 ℝ ℝ (ℱ.le t)
-          (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) := rfl
+          (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) := rfl
 
 theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     itoProcessCLM hB T t (simpleAssemblyT (μ := μ) T ℱ V)
       = itoSimpleProcessLp hB V.val t := by
-  rw [itoProcessCLM_eq_condExpL2, itoIntegralCLMT_simpleAssembly]
+  rw [itoProcessCLM_eq_condExpL2, itoIntegralCLM_simpleAssembly]
   refine Lp.ext ?_
   simp only [itoSimpleProcessLp, itoSimpleLp]
   filter_upwards [(memLp_itoSimpleProcess hB V.val t).coeFn_toLp,
@@ -159,7 +159,7 @@ theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0)
       (itoProcessCLM hB T t φ : Ω → ℝ) μ := by
   rw [itoProcessCLM_eq_condExpL2]
   exact mem_lpMeas_iff_aestronglyMeasurable.mp
-    (condExpL2 ℝ ℝ (ℱ.le t) (itoIntegralCLMT hB T φ)).2
+    (condExpL2 ℝ ℝ (ℱ.le t) (itoIntegralCLM hB T φ)).2
 
 theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {i j : ℝ≥0} (hij : i ≤ j) :
@@ -167,50 +167,50 @@ theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0)
       =ᵐ[μ] (itoProcessCLM hB T i φ : Ω → ℝ) := by
   have hbridge : ∀ k : ℝ≥0,
       ((condExpL2 ℝ ℝ (ℱ.le k)
-          (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) : Ω → ℝ)
-        =ᵐ[μ] μ[(itoIntegralCLMT hB T φ : Ω → ℝ) | ℱ k] := by
+          (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ)
+        =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ k] := by
     intro k
-    have h := (Lp.memLp (itoIntegralCLMT hB T φ)).condExpL2_ae_eq_condExp
+    have h := (Lp.memLp (itoIntegralCLM hB T φ)).condExpL2_ae_eq_condExp
       (𝕜 := ℝ) (ℱ.le k)
     rwa [Lp.toLp_coeFn] at h
   rw [itoProcessCLM_eq_condExpL2, itoProcessCLM_eq_condExpL2]
   calc μ[((condExpL2 ℝ ℝ (ℱ.le j)
-            (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) | ℱ i]
-      =ᵐ[μ] μ[μ[(itoIntegralCLMT hB T φ : Ω → ℝ) | ℱ j]
+            (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) | ℱ i]
+      =ᵐ[μ] μ[μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ j]
               | ℱ i] := condExp_congr_ae (hbridge j)
-    _ =ᵐ[μ] μ[(itoIntegralCLMT hB T φ : Ω → ℝ) | ℱ i] :=
+    _ =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ i] :=
         condExp_condExp_of_le (ℱ.mono hij) (ℱ.le j)
     _ =ᵐ[μ] ((condExpL2 ℝ ℝ (ℱ.le i)
-              (itoIntegralCLMT hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) := (hbridge i).symm
+              (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) := (hbridge i).symm
 
 theorem itoProcessCLM_norm_le (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoProcessCLM hB T t φ‖ ≤ ‖φ‖ := by
   have hae : (itoProcessCLM hB T t φ : Ω → ℝ)
-      =ᵐ[μ] μ[(itoIntegralCLMT hB T φ : Ω → ℝ) | ℱ t] := by
+      =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ t] := by
     rw [itoProcessCLM_eq_condExpL2]
-    have h := (Lp.memLp (itoIntegralCLMT hB T φ)).condExpL2_ae_eq_condExp
+    have h := (Lp.memLp (itoIntegralCLM hB T φ)).condExpL2_ae_eq_condExp
       (𝕜 := ℝ) (ℱ.le t)
     rwa [Lp.toLp_coeFn] at h
-  rw [Lp.norm_def, ← itoIntegralCLMT_norm hB T φ, Lp.norm_def]
-  refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top (itoIntegralCLMT hB T φ)) ?_
+  rw [Lp.norm_def, ← itoIntegralCLM_norm hB T φ, Lp.norm_def]
+  refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top (itoIntegralCLM hB T φ)) ?_
   rw [eLpNorm_congr_ae hae]
   exact eLpNorm_condExp_le_eLpNorm _ (by simp)
 
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoProcessCLM hB T T φ = itoIntegralCLMT hB T φ :=
+    itoProcessCLM hB T T φ = itoIntegralCLM hB T φ :=
   congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
-    (itoProcessCLM hB T T).continuous (itoIntegralCLMT hB T).continuous
+    (itoProcessCLM hB T T).continuous (itoIntegralCLM hB T).continuous
     (funext fun V ↦ by
       simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyT,
-        itoIntegralCLMT_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
+        itoIntegralCLM_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
         itoSimpleProcess_eq_itoSimple V.val (fun p hp ↦ V.property p hp)])) φ
 
 theorem itoProcessCLM_norm_terminal (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoProcessCLM hB T T φ‖ = ‖φ‖ := by
-  rw [itoProcessCLM_terminal_eq hB T φ, itoIntegralCLMT_norm hB T φ]
+  rw [itoProcessCLM_terminal_eq hB T φ, itoIntegralCLM_norm hB T φ]
 
 /-- **The `L²` Itô integral has mean zero** at every date. -/
 theorem integral_itoProcessCLM (T t : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -220,9 +220,9 @@ theorem integral_itoProcessCLM (T t : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ 
   rw [← integral_condExp (ℱ.le 0), integral_congr_ae hmart]
   simp
 
-theorem integral_itoIntegralCLMT (T : ℝ≥0)
+theorem integral_itoIntegralCLM (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, itoIntegralCLMT hB T φ ω ∂μ = 0 := by
+    ∫ ω, itoIntegralCLM hB T φ ω ∂μ = 0 := by
   rw [← itoProcessCLM_terminal_eq hB T φ]
   exact integral_itoProcessCLM hB T T φ
 

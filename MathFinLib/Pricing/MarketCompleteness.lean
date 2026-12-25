@@ -141,9 +141,9 @@ unique pricing measure, Brownian filtration, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (integral_itoIntegralCLMT itoProcess itoProcessCLM_terminal_eq itoProcessCLM_zero_time
+  (integral_itoIntegralCLM itoProcess itoProcessCLM_terminal_eq itoProcessCLM_zero_time
     itoProcess_ae_eq itoProcess_martingale)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -167,7 +167,7 @@ units held and `∫₀ᵀ φ dB` is what holding them earns — the general `S` 
 `emm_unique_of_complete`, where it is *not* identified with `B`. -/
 def Replicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (x : ℝ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (H : Ω → ℝ) : Prop :=
-  H =ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω
+  H =ᵐ[μ] fun ω ↦ x + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω
 
 /-- **The Brownian market is complete.** Every square-integrable `𝓕ᴮ_T`-claim is replicated from
 initial wealth `𝔼_μ[H]`, and the hedge is unique. This is the terminal martingale representation
@@ -187,20 +187,20 @@ Itô-integrable strategy dominates `H` at the horizon. -/
 noncomputable def superReplicationPrice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (H : Ω → ℝ) : ℝ :=
   sInf {x : ℝ | ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-    H ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω}
+    H ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω}
 
 /-- **No superreplication cost undercuts the price.** Integrating `H ≤ x + ∫₀ᵀ φ dB` kills the
 Itô integral (`integral_itoIntegralCLM`) and leaves `𝔼_μ[H] ≤ x`. -/
 private theorem integral_le_of_superReplicates (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (H : Lp ℝ 2 μ) {x : ℝ} {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (hφ : (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω) :
+    (hφ : (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω) :
     ∫ ω, H ω ∂μ ≤ x := by
-  have hgain : Integrable (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) μ :=
-    (Lp.memLp (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ)).integrable one_le_two
-  have hdom : Integrable (fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω) μ :=
+  have hgain : Integrable (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) μ :=
+    (Lp.memLp (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)).integrable one_le_two
+  have hdom : Integrable (fun ω ↦ x + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω) μ :=
     (integrable_const x).add hgain
   have h := integral_mono_ae ((Lp.memLp H).integrable one_le_two) hdom hφ
-  rwa [integral_add (integrable_const x) hgain, integral_itoIntegralCLMT, integral_const,
+  rwa [integral_add (integrable_const x) hgain, integral_itoIntegralCLM, integral_const,
     probReal_univ, one_smul, add_zero] at h
 
 /-- **Superreplication duality in continuous time.** The least initial wealth from which an
@@ -212,12 +212,12 @@ theorem superReplication_eq_emm_price (hBmeas : ∀ t, Measurable (B t))
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
     superReplicationPrice hB T hBmeas (⇑H) = ∫ ω, H ω ∂μ := by
   have hlb (x : ℝ) (hx : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω) : ∫ ω,
+      (⇑H) ≤ᵐ[μ] fun ω ↦ x + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω) : ∫ ω,
         H ω ∂μ ≤ x :=
     integral_le_of_superReplicates hB T hBmeas H hx.choose_spec
   obtain ⟨φ, hφ, -⟩ := exists_replicating_strategy hB hBmeas hBcont T H hHmeas
   have hmem : ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) ≤ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ ω :=
+      (⇑H) ≤ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ ω :=
     ⟨φ, Filter.EventuallyEq.le hφ⟩
   exact le_antisymm (csInf_le ⟨_, hlb⟩ hmem) (le_csInf ⟨_, hmem⟩ hlb)
 
@@ -229,8 +229,8 @@ game under `Q`, and it is what a stochastic integral against the price process w
 from `IsEMM`. -/
 def PricesGainsAtZero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (Q : Measure Ω) : Prop :=
   ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-    Integrable (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) Q ∧
-      ∫ ω, itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω ∂Q = 0
+    Integrable (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) Q ∧
+      ∫ ω, itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω ∂Q = 0
 
 /-- A `Q`-martingale started at `0` has zero mean at every time: condition down to time `0`,
 where `integral_condExp` preserves the mean. -/
@@ -250,7 +250,7 @@ theorem pricesGainsAtZero_of_gains_martingale (T : ℝ≥0) (hBmeas : ∀ t, Mea
     {V : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) → ℝ≥0 → Ω → ℝ}
     (hmart : ∀ φ, Martingale (V φ) (ItoIntegralL2.natFiltration hBmeas) Q)
     (hzero : ∀ φ, V φ 0 =ᵐ[Q] 0)
-    (hterm : ∀ φ, V φ T =ᵐ[Q] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ) :
+    (hterm : ∀ φ, V φ T =ᵐ[Q] itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) :
     PricesGainsAtZero hB T hBmeas Q := fun φ ↦
   ⟨((hmart φ).integrable T).congr (hterm φ),
     (integral_congr_ae (hterm φ)).symm.trans
@@ -307,7 +307,7 @@ theorem measure_eq_of_pricesGainsAtZero (hBmeas : ∀ t, Measurable (B t))
     (hA : MeasurableSet[ItoIntegralL2.natFiltration hBmeas T] A) :
     Q A = μ A :=
   measure_eq_of_replicates hQ Measure.AbsolutelyContinuous.rfl
-    (Gains := Set.range fun φ ↦ (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ : Ω → ℝ))
+    (Gains := Set.range fun φ ↦ (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ : Ω → ℝ))
     (by rintro _ ⟨φ, rfl⟩; exact hg φ)
     (by rintro _ ⟨φ, rfl⟩; exact pricesGainsAtZero_self hB T hBmeas φ)
     ((ItoIntegralL2.natFiltration hBmeas).le T)

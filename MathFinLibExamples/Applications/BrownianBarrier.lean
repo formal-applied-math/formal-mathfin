@@ -23,7 +23,7 @@ calculation concerns the drift-corrected process under the tilted measure.
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 namespace MathFinLibExamples.BrownianBarrier
 
@@ -63,7 +63,7 @@ theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     {s t : ℝ≥0} (hst : s < t) {A : Set Ω} (hA : MeasurableSet[natFiltration hMm s] A)
     (a : ℝ) :
     let Q := P.withDensity fun ω ↦
-      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT (hM.isFilteredPreBrownian hMm) T φ)) θ T ω)
+      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM (hM.isFilteredPreBrownian hMm) T φ)) θ T ω)
     let W := BthetaPred M θ T
     Q (A ∩ {ω | a ≤ W t ω - W s ω}) =
       Q A * ENNReal.ofReal (Phi (-a / Real.sqrt (t - s : ℝ≥0))) := by

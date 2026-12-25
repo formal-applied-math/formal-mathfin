@@ -45,7 +45,7 @@ no result here needs it.
 
 `pricePath` is assembled from `Lp` classes. An `Lp` element's representative is strongly
 measurable for the *ambient* σ-algebra; for the filtration it is only **a.e.** strongly
-measurable (`ItoIntegralProcessGeneral.itoProcessCLM_aeStronglyMeasurable`). That is all the
+measurable (`itoProcessCLM_aeStronglyMeasurable`). That is all the
 `L²` theory needs, and it is strictly less than `Martingale` asks for, which is adaptedness on
 the nose. So `Martingale (pricePath …) 𝓕 Q` is a hypothesis with no exhibited witness, and a
 theorem assuming it risks being true and empty.
@@ -85,7 +85,7 @@ discounted price, stochastic integral against price, MSC 91G20, MSC 60H05, JEL G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_eq_condExpL2)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
@@ -134,7 +134,7 @@ theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
         + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   -- the hedge against `B`, from the market with the single loading `σ`
   obtain ⟨φ, hφ⟩ : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLMT
+      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM
         (hB.isFilteredPreBrownian hBmeas) T φ ω := by
     have key (ℱ : Filtration ℝ≥0 mΩ)
         (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
@@ -143,7 +143,7 @@ theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
         (hm : AEStronglyMeasurable[ℱ T] (⇑H) μ) :
         ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
           (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
-            + FilteredIto.CommonIntegral.itoIntegralCLMT hW T φ ω := by
+            + FilteredIto.CommonIntegral.itoIntegralCLM hW T φ ω := by
       have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
       obtain ⟨_, φ, -, -, hrep, -⟩ := exists_replicating_holdings_ae_unique h T (fun _ _ ↦ v)
         hℱ (fun _ ↦ hBcont) (by simpa only [Matrix.det_unique, Matrix.of_apply] using hv) H hm
@@ -157,7 +157,7 @@ theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
       mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable σ).measurable ψ
           = φ :=
     exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
-  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLMT
+  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLM
       (hB.isFilteredPreBrownian hBmeas) T φ := by
     rw [itoIntegralAgainstCLM_apply, hψ]
   refine ⟨ψ, ?_, ?_⟩
@@ -218,7 +218,7 @@ as `pricePath` up to a null set (`pricePathCondExp_ae_eq`), but built from `μ[�
 `𝓕_t`-strongly measurable by construction rather than merely a.e. so. -/
 noncomputable def pricePathCondExp (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : ℝ≥0 → Ω → ℝ :=
-  fun t ω ↦ S₀ + (μ[⇑(itoIntegralCLMT hB T σ) | ℱ t]) ω
+  fun t ω ↦ S₀ + (μ[⇑(itoIntegralCLM hB T σ) | ℱ t]) ω
 
 /-- **It is the same price.** `(σ●B)_t` is the `𝓕_t`-projection of the terminal integral
 (`itoProcessCLM_eq_condExpL2`), and the `L²` projection agrees a.e. with the conditional
@@ -226,7 +226,7 @@ expectation. -/
 theorem pricePathCondExp_ae_eq (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) :
     pricePathCondExp hB T S₀ σ t =ᵐ[μ] pricePath hB T S₀ σ t := by
-  have h := (Lp.memLp (itoIntegralCLMT hB T σ)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t)
+  have h := (Lp.memLp (itoIntegralCLM hB T σ)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t)
   rw [Lp.toLp_coeFn] at h
   filter_upwards [h] with ω hω
   simp only [pricePathCondExp, pricePath, itoProcessCLM_eq_condExpL2]
@@ -238,7 +238,7 @@ theorem pricePathCondExp_isMartingale (hB : IsFilteredPreBrownian B ℱ μ) (T :
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Martingale (pricePathCondExp hB T S₀ σ) ℱ μ :=
   (martingale_const ℱ μ S₀).add
-    (martingale_condExp (⇑(itoIntegralCLMT hB T σ)) ℱ μ)
+    (martingale_condExp (⇑(itoIntegralCLM hB T σ)) ℱ μ)
 
 /-- **The price has an adapted martingale version.** This is what makes a hypothesis of the form
 "`S` is an adapted `Q`-martingale agreeing a.e. with the price" satisfiable rather than empty —

@@ -13,9 +13,8 @@ public import BrownianMotion.StochasticIntegral.LocalMartingale
 
 ## Provenance
 
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension for Heston, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main results
 

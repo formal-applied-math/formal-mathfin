@@ -202,7 +202,7 @@ lemma sum_integral_incrM_sq_le (hW : IsFilteredPreBrownian W ℱ μ)
       = ∫ p, (band T (unifPart T n j) (unifPart T n (j + 1)) z p) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
     intro j hj
-    rw [← MathFinLib.lp_two_norm_sq, ← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq]
+    rw [← MathFinLib.lp_two_norm_sq, ← itoIntegralCLM_norm hW T, MathFinLib.lp_two_norm_sq]
     refine integral_congr_ae ?_
     filter_upwards [incrM_ae_eq hW hWc T (Finset.mem_range.mp hj) z] with ω hω
     rw [← hω]
@@ -246,8 +246,8 @@ lemma incrM_sub_ae (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuo
     simp only [band, map_sub]; abel
   filter_upwards [incrM_ae_eq hW hWc T hj x, incrM_ae_eq hW hWc T hj y,
     incrM_ae_eq hW hWc T hj (x - y),
-    Lp.coeFn_sub (itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) x))
-      (itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) y))] with ω h1 h2 h3 h4
+    Lp.coeFn_sub (itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1)) x))
+      (itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1)) y))] with ω h1 h2 h3 h4
   rw [h1, h2, h3, hband, map_sub, h4, Pi.sub_apply]
 
 /-- **Uniform bilinear estimate** for frozen covariation sums. -/

@@ -44,8 +44,8 @@ Brownian motion, orthogonality, uniqueness, optional stopping, MSC 60H05, MSC 60
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
@@ -60,7 +60,7 @@ variable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
     {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
     (hx : ∀ j, Martingale (X j) ℱ μ)
     (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT hB T (σ j))
+    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T (σ j))
 
 /-- **Detecting a missing exposure with a bounded gain.** Stop a nonzero
 Brownian integral whose kernel has zero product with each volatility.
@@ -73,10 +73,10 @@ theorem exists_bounded_orthogonal_integral (hBc : ∀ ω, Continuous fun t ↦ B
     {r : ℝ} (hr : 0 ≤ r) (hne : r < ‖φ‖) :
     ∃ (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (c : ℝ),
       (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) ∧
-      (∀ᵐ ω ∂μ, ‖itoIntegralCLMT hB T ψ ω‖ ≤ c) ∧
-      r < ‖itoIntegralCLMT hB T ψ‖ ∧
-      ⟪itoIntegralCLMT hB T ψ, itoIntegralCLMT hB T φ⟫_ℝ =
-        ‖itoIntegralCLMT hB T ψ‖ ^ 2 := by
+      (∀ᵐ ω ∂μ, ‖itoIntegralCLM hB T ψ ω‖ ≤ c) ∧
+      r < ‖itoIntegralCLM hB T ψ‖ ∧
+      ⟪itoIntegralCLM hB T ψ, itoIntegralCLM hB T φ⟫_ℝ =
+        ‖itoIntegralCLM hB T ψ‖ ^ 2 := by
   obtain ⟨ψ, c, hp, hb, hn⟩ := FilteredIto.CommonOptional.exists_bounded_integral
     (ℱ := ℱ) hB hBc hr hne
   have he (j) : (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0 := by
@@ -103,7 +103,7 @@ theorem integral_mul_eventIncrement_eq_zero
     (hφ : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0)
     (g : Ω → ℝ) (hg : g ∈ ℱ.eventIncrements
       (fun j t ↦ X j (min t T))) :
-    (∫ ω, itoIntegralCLMT hB T φ ω * g ω ∂μ) = 0 := by
+    (∫ ω, itoIntegralCLM hB T φ ω * g ω ∂μ) = 0 := by
   obtain ⟨j, s, u, hsu, A, hA, rfl⟩ := hg
   rcases le_total T s with h | h
   · simp [min_eq_right h, min_eq_right (h.trans hsu)]
@@ -125,7 +125,7 @@ theorem exists_martingale_laws_of_not_covered (hBc : ∀ ω, Continuous fun t �
     (hmiss : ¬ ∃ C : Set J, C.Countable ∧
       ∀ᵐ z ∂trimMeasureT (μ := μ) T ℱ, ∃ j ∈ C, σ j z ≠ 0) :
     ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
-      let Z := itoIntegralCLMT hB T ψ
+      let Z := itoIntegralCLM hB T ψ
       (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) ∧
       (∃ c : ℝ, ∀ᵐ ω ∂μ, ‖Z ω‖ ≤ c) ∧
       ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧
@@ -138,8 +138,8 @@ theorem exists_martingale_laws_of_not_covered (hBc : ∀ ω, Continuous fun t �
   obtain ⟨φ, ho, hne⟩ := hmiss
   obtain ⟨ψ, c, he, hb, hn, -⟩ :=
     exists_bounded_orthogonal_integral hB σ hBc ho le_rfl (norm_pos_iff.mpr hne)
-  let Z := itoIntegralCLMT hB T ψ
-  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLMT hB T ψ
+  let Z := itoIntegralCLM hB T ψ
+  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLM hB T ψ
   have hpos : 0 < ∫ ω, Z ω * Z ω ∂μ := by
     rw [← inner_eq_integral_mul]
     exact real_inner_self_pos.mpr (norm_pos_iff.mp hn)

@@ -52,11 +52,11 @@ MSC 91G30, MSC 60G44, JEL E43, JEL G13
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
   MathFinLib.AdaptedDrift
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcess itoProcess_martingale
   itoProcess_ae_eq)
 open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
-  itoIntegralCLMT_restrictKernel)
+  itoIntegralCLM_restrictKernel)
 open MathFinLib.FilteredIto.LocalIto (memLp_trimMeasureT_of_integral_sq_le)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT
   ae_fst_mem_Ioc_trimMeasureT)
@@ -173,12 +173,12 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
     .of_bound hθ.aestronglyMeasurable C (ae_of_all _ fun p ↦ hC p.1 p.2)
   -- the integral at `s` does not depend on the horizon
   have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H s (hH.toLp _)
-      = itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s (hs2.toLp _) := by
+      = itoIntegralCLM (hB.isFilteredPreBrownian hBm) s (hs2.toLp _) := by
     have hsH := hs.trans hT
     have e : restrictKernel hsH (hH.toLp _) = hs2.toLp _ :=
       Lp.ext <| (coeFn_restrictKernel hsH _).trans <|
         (hH.coeFn_toLp.filter_mono (ae_mono (trimMeasureT_mono hsH))).trans hs2.coeFn_toLp.symm
-    exact (itoIntegralCLMT_restrictKernel _ hsH _).symm.trans (congrArg _ e)
+    exact (itoIntegralCLM_restrictKernel _ hsH _).symm.trans (congrArg _ e)
   -- the exponential martingale of `2 σ*`
   set η : ℝ≥0 → Ω → ℝ := fun u ω ↦ 2 * M.starVol u T ω with hη
   have hηp : IsStronglyPredictable (natFiltration hBm) η := hθ.const_mul 2
@@ -191,7 +191,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
     filter_upwards [Lp.coeFn_smul (2 : ℝ) (hs2.toLp _), hs2.coeFn_toLp] with p h1 h2
     rw [h1, Pi.smul_apply, h2, smul_eq_mul]
     rfl
-  set D := contDoleansExp (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s 
+  set D := contDoleansExp (⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBm) s 
       ((2 : ℝ) • hs2.toLp _))) η s with hD
   have hD1 : ∫ ω, D ω ∂μ = 1 :=
     integral_contDoleansExp_eq_one_of_novikov (hB.isFilteredPreBrownian hBm) s hηp _ hψ
@@ -200,7 +200,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
   have hsq : ∀ᵐ ω ∂μ, M.discountedBond s T ω ^ 2 = M.bond 0 T ω₀ ^ 2 * D ω
       * Real.exp (∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure) := by
     filter_upwards [h.discountedBond_ae_eq_exp hT hs, hcond, Lp.coeFn_smul (2 : ℝ)
-      (itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s (hs2.toLp _))] with ω h1 h2 h3
+      (itoIntegralCLM (hB.isFilteredPreBrownian hBm) s (hs2.toLp _))] with ω h1 h2 h3
     have hd : ∫ u in Ioc 0 s, M.starDrift u T ω ∂timeMeasure
         = (∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure) / 2 := by
       rw [← integral_div]

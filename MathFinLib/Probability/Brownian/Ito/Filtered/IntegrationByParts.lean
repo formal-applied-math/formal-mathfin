@@ -214,7 +214,7 @@ theorem tendstoInMeasure_sum_localItoMod (hB : IsFilteredPreBrownian B ℱ P)
     filter_upwards [coeFn_mulKernel T hvP hCl φ, hγL.coeFn_toLp] with p h1 h2
     rw [h1, hφ, h2]
     rfl
-  have hL := tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLMT hB T).continuous.tendsto _).comp
+  have hL := tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLM hB T).continuous.tendsto _).comp
     (tendsto_frozenKernel_leftLim T hv hvP hC hCl (fun ω s _ ↦ hvl ω s) φ))
   refine hL.congr (fun n ↦ ?_) ?_
   · filter_upwards [frozenSum_eq_itoIntegral hB T n hBc v hv C hC φ,

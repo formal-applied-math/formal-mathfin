@@ -31,6 +31,7 @@ martingale of the filtration completed by the null sets.
 
 ## References
 
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   3.2.B
 

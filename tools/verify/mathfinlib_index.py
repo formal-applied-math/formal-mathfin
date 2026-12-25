@@ -223,8 +223,8 @@ def _open_commands(code: str):
     """The text of each `open` command. A command continues onto the following
     lines while they are indented past the `open` keyword, as in
 
-        open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessL2Infinite
-          MathFinLib.ItoLocalMartingaleInfinite
+        open MathFinLib.ItoIntegralL2 MathFinLib.ItoLocalMartingale
+          MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
     """
     lines = code.splitlines()
     i = 0
@@ -287,8 +287,9 @@ def _resolve(ident: str, opened: list[str], index: dict[str, Decl]) -> str | Non
 
 
 class _Snippet:
-    """Name resolution in one snippet: its `open`ed namespaces, and the binders
-    whose type is a MathFinLib declaration (what dot notation `h.foo` goes through)."""
+    """Name resolution in one snippet: its `open`ed namespaces, and the types of its
+    binders (what dot notation `h.foo` goes through). The type is a MathFinLib
+    declaration or an upstream one, to which the library may have added `foo`."""
 
     def __init__(self, code: str, index: dict[str, Decl]) -> None:
         self.index = index
@@ -297,10 +298,9 @@ class _Snippet:
         self.binders: dict[str, str] = {}
         for regex in (_BINDER_RE, _HAVE_RE):
             for m in regex.finditer(self.code):
-                head = _resolve(m.group(2), self.opened, index)
-                if head is not None:
-                    for name in m.group(1).split():
-                        self.binders[name] = head
+                head = _resolve(m.group(2), self.opened, index) or m.group(2)
+                for name in m.group(1).split():
+                    self.binders[name] = head
 
     def resolve(self, ident: str) -> str | None:
         """The MathFinLib constant an identifier cites, if any. Dot notation on a
@@ -308,7 +308,7 @@ class _Snippet:
         itself is not a citation."""
         head, _, rest = ident.partition(".")
         if head in self.binders and rest:
-            target = _resolve(f"{self.binders[head]}.{rest}", [], self.index)
+            target = _resolve(f"{self.binders[head]}.{rest}", self.opened, self.index)
             return target if target != self.binders[head] else None
         return _resolve(ident, self.opened, self.index)
 

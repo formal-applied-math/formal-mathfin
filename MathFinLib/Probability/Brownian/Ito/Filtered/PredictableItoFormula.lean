@@ -150,7 +150,7 @@ theorem ae_tendsto_average_past {g : ℝ≥0 → ℝ} (hg : Measurable g) (hC : 
       (ae_of_all _ fun x ↦ ?_)
     exact (hC _).trans (le_abs_self C)
   have hP (t : ℝ≥0) : ∫ r in Ioc 0 t, g r ∂timeMeasure = ∫ x in (0 : ℝ)..t, G x :=
-    ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval t
+    ItoIntegralL2.timeMeasure_Ioc_eq_interval t
   have h0 : ∀ᵐ t ∂timeMeasure, t ≠ 0 := by
     rw [ae_iff]
     simpa only [not_not, ofPred_eq_eq_singleton] using timeMeasure_singleton 0

@@ -49,7 +49,7 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
@@ -224,7 +224,7 @@ theorem itoIntegralAgainst_integrandLp (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T
     (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * w z.1
         z.2) :
     itoIntegralAgainstCLM hB T φ (integrandLp T φ w)
-      = itoIntegralCLMT hB T χ := by
+      = itoIntegralCLM hB T χ := by
   rw [itoIntegralAgainstCLM_apply]
   congr 1
   exact Lp.ext ((coeFn_mulLI_integrandLp T φ hw_pred hw_bdd).trans hχ.symm)

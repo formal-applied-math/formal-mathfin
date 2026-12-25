@@ -16,11 +16,8 @@ measure-theoretic results: no Brownian or stochastic-calculus hypothesis occurs.
 
 ## Provenance
 
-Derived from the pinned local ItoIntegralCLM by derive-common-predictable.py.
-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main definitions
 

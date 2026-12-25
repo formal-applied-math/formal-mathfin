@@ -1006,21 +1006,21 @@ theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
     (hw : GoodProcess ℱ μ T w C) (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (∀ n, Integrable (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
         * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω)
-        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) μ) ∧
+        - ∑ m, itoIntegralCLM (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) μ) ∧
     Tendsto (fun n ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
         * gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω)
-        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω| ∂μ)
+        - ∑ m, itoIntegralCLM (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω| ∂μ)
       atTop (𝓝 0) := by
   have mE : ∀ (m : J) n, MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
       * (itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
         - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
-      - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) 2 μ :=
+      - itoIntegralCLM (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) 2 μ :=
     fun m n ↦ (memLp_rs (hB.filtered m) (hBc m) T n hw (φ m)).sub (Lp.memLp _)
   refine tendsto_integral_abs_of_sum (μ := μ) (κ := J)
     (E := fun m n ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
       * (itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
         - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
-      - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
+      - itoIntegralCLM (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
     (fun m n ↦ (mE m n).integrable one_le_two) (fun m ↦ ?_) (fun n ↦ ?_)
   · have h2 := tendsto_riemannStieltjes (hB.filtered m) T
       (hBc m) hw.adapted hw.pred hw.bdd hw.cont (φ m)
@@ -1032,7 +1032,7 @@ theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
     exact sum_range_rs_decomp n (fun j ↦ w (unifPart T n j) ω)
       (fun m j ↦ itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
         - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
-      (fun m ↦ itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
+      (fun m ↦ itoIntegralCLM (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
 
 /-- Martingale covariation sums for the martingale parts `∑ₘ ∫ φ₁ₘ dBₘ`, `∑ₘ ∫ φ₂ₘ dBₘ` converge
 in `L¹` to `∫ w ∑ₘ b₁ₘ b₂ₘ ds`: the same member contributes its quadratic variation
@@ -1125,14 +1125,14 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∫ s in Set.Ioc 0 T, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+      + ∑ i, ∑ m, itoIntegralCLM (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
           (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω := by
   classical
   obtain ⟨ns, hns, hae⟩ := exists_subseq_ae_of_integral_abs_fintype (μ := μ)
     (κ := ι ⊕ (ι × ι) ⊕ ι)
     (F := Sum.elim (fun i n ω ↦ ∑ j ∈ Finset.range n, pd f i (fun l ↦ Y l (unifPart T n j) ω)
         * gridIncr T n j (fun t ↦ itoFamilyMod hB T (φ i) t ω)
-        - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+        - ∑ m, itoIntegralCLM (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
           (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω)
       (Sum.elim (fun ik n ω ↦ ∑ j ∈ Finset.range n,
           pd2 f ik.1 ik.2 (fun l ↦ Y l (unifPart T n j) ω)
@@ -1171,7 +1171,7 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hRS : ∀ i, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),
         pd f i (fun l ↦ Y l (unifPart T (ns m) j) ω)
         * gridIncr T (ns m) j (fun t ↦ itoFamilyMod hB T (φ i) t ω)) atTop
-      (𝓝 (∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
+      (𝓝 (∑ m, itoIntegralCLM (hB.filtered m) T (mulKernel T (goodProcess_pd hY.proc hf i).pred
           (goodProcess_pd hY.proc hf i).bdd (φ i m)) ω)) := fun i ↦
     tendsto_sub_nhds_zero_iff.mp (hωF (Sum.inl i))
   have hQ : ∀ i k, Tendsto (fun m ↦ ∑ j ∈ Finset.range (ns m),

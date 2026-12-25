@@ -144,16 +144,16 @@ private lemma tendstoInMeasure_pathLeftSum_of_bounded (hB : IsFilteredPreBrownia
     filter_upwards [coeFn_mulKernel T hσP hC φ, h1] with p a b
     rw [a, b]
     rfl
-  have h5 : itoIntegralCLMT hB T (mulKernel T hσP hC ψ) =ᵐ[μ] localItoMod hB h t := by
+  have h5 : itoIntegralCLM hB T (mulKernel T hσP hC ψ) =ᵐ[μ] localItoMod hB h t := by
     rw [← itoProcessCLM_terminal_eq, h3]
     filter_upwards [itoContinuousMod_modification hB T hBc
       (stopKernel T hτ (mulKernel T hσP hC φ)) le_rfl,
       itoContinuousMod_stopKernel hB T hBc hτ (mulKernel T hσP hC φ),
       localItoMod_eq_continuousMod hB hBc h _ h4] with ω a b c
     rw [← a, b T le_rfl, min_eq_right ht, c t ht]
-  have h6 : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLMT hB T (frozenKernel T n σ hσm C hC ψ)))
+  have h6 : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T (frozenKernel T n σ hσm C hC ψ)))
       atTop (localItoMod hB h t) :=
-    (tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLMT hB T).continuous.tendsto _).comp
+    (tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLM hB T).continuous.tendsto _).comp
       (tendsto_frozenKernel T hσm hσP hC (ae_of_all _ fun ω ↦ (hσc ω).continuousOn)
         ψ))).congr_right h5
   refine (h6.comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)).congr' ?_ ae_eq_rfl

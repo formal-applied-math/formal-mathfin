@@ -65,7 +65,7 @@ theorem constDoleans_sub_one_mem_range {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFi
       (⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun z ↦ σ * Real.exp (σ * B z.1 z.2 - σ ^ 2 * (z.1 : ℝ) / 2)) ∧
       (fun ω ↦ Real.exp (σ * B T ω - σ ^ 2 * (T : ℝ) / 2) - 1)
-        =ᵐ[μ] ⇑(FilteredIto.CommonIntegral.itoIntegralCLMT hB T φ) := by
+        =ᵐ[μ] ⇑(FilteredIto.CommonIntegral.itoIntegralCLM hB T φ) := by
   have hf_t (t x : ℝ) : HasDerivAt (fun s ↦ Real.exp (σ * x - σ ^ 2 * s / 2))
       (-(σ ^ 2 / 2) * Real.exp (σ * x - σ ^ 2 * t / 2)) t := by
     have h := ((((hasDerivAt_id t).const_mul (σ ^ 2)).div_const 2).const_sub (σ * x)).exp
