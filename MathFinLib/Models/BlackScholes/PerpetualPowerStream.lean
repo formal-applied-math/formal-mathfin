@@ -169,7 +169,8 @@ private theorem isStationarySupersolution_power (hκ : p * m + p * (p - 1) * σ 
     rw [hc]
     ring
   have hreg : ContDiffOn ℝ 2 (fun y : Unit → ℝ ↦ y () ^ p / c) {y | 0 < y ()} :=
-    ((contDiff_apply ℝ ℝ ()).contDiffOn.rpow_const_of_ne fun y hy ↦ ne_of_gt hy).div_const c
+    ((by fun_prop : ContDiffOn ℝ 2 (fun y : Unit → ℝ ↦ y ()) {y | 0 < y ()}).rpow_const_of_ne
+      fun y hy ↦ ne_of_gt hy).div_const c
   exact ⟨⟨hreg, hreg.continuousOn, fun t y hy a ↦ (hham t y hy a).le,
     fun _ y hy hy' ↦ absurd hy hy'⟩, hham⟩
 
@@ -208,7 +209,7 @@ private theorem moment_bounds (hB : IsFilteredPreBrownian B ℱ μ)
         (integrable_exp_mul_gaussianReal (2 * a))).mul_const
           (Real.exp (-(a ^ 2 * (T : ℝ))))).congr (ae_of_all _ fun ω ↦ ?_)
       simp only []
-      rw [sq, ← Real.exp_add, ← Real.exp_add]
+      rw [sq (Real.exp _), ← Real.exp_add, ← Real.exp_add]
       congr 1
       ring
     have hmem : MemLp (fun ω ↦ Real.exp (a * B T ω - a ^ 2 * (T : ℝ) / 2)) 2 μ :=
@@ -300,7 +301,7 @@ theorem integral_discounted_rpow_geometricBrownian (hB : IsFilteredPreBrownian B
     have ha : ((powerProblem m σ p).discount δ).activeSet 0 (powerPath m σ x B)
         = Ioi (0 : ℝ≥0) ×ˢ (univ : Set Ω) := by
       ext q
-      simp [ControlProblem.activeSet, htop]
+      simp [ControlProblem.activeSet, htop, WithTop.coe_lt_top]
     rw [ControlProblem.runningReward, ha, hg]
     congr 1
     funext q
@@ -328,7 +329,8 @@ theorem integral_discounted_rpow_geometricBrownian (hB : IsFilteredPreBrownian B
       simp only [erealIntegral, ← EReal.coe_neg, EReal.real_coe_toENNReal, hneg, lintegral_zero,
         EReal.coe_ennreal_zero, sub_zero]
     have h2 : erealIntegral μ (fun _ ↦ ((0 : ℝ) : EReal)) = 0 := by
-      rw [erealIntegral_coe (integrable_zero _ _ _), integral_zero, EReal.coe_zero]
+      rw [erealIntegral_coe (f := fun _ : Ω ↦ (0 : ℝ)) (integrable_zero _ _ _), integral_zero,
+        EReal.coe_zero]
     rw [ControlProblem.expectedReward, hR, he, h1, h2, add_zero, htopg,
       EReal.coe_ennreal_top] at val
     exact EReal.coe_ne_top _ val.symm

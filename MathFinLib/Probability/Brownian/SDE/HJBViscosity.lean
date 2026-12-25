@@ -150,7 +150,7 @@ private theorem gradient_comp_ofLp (v : (ι → ℝ) → ℝ) (y : EuclideanSpac
       = fderiv ℝ (fun z : EuclideanSpace ℝ ι ↦ v z.ofLp) y (EuclideanSpace.single i 1) :=
     InnerProductSpace.toDual_symm_apply
   rw [EuclideanSpace.inner_single_right, h1] at h2
-  simpa [pd] using h2
+  simpa [pd, PiLp.continuousLinearEquiv_apply] using h2
 
 /-- The second derivative of a `C²` function of the coordinates, read on `EuclideanSpace`. -/
 private theorem inner_fderiv_gradient_comp_ofLp {v : (ι → ℝ) → ℝ} {y : EuclideanSpace ℝ ι}
@@ -182,7 +182,7 @@ private theorem inner_fderiv_gradient_comp_ofLp {v : (ι → ℝ) → ℝ} {y : 
   rw [← hfw] at h8
   have h9 : fderiv ℝ (fderiv ℝ w) y h k = fderiv ℝ (fderiv ℝ v) y.ofLp h.ofLp k.ofLp := by
     rw [h3.unique h8]
-    simp [he]
+    simp [he, PiLp.continuousLinearEquiv_apply]
   have hs (g : ι → ℝ) : ∑ i, g i • (Pi.single i 1 : ι → ℝ) = g := by
     conv_rhs => rw [← Finset.univ_sum_single g]
     exact Finset.sum_congr rfl fun i _ ↦ by rw [← Pi.single_smul', smul_eq_mul, mul_one]
@@ -217,6 +217,20 @@ private theorem hjbOperator_comp_ofLp [Nonempty A] (hv : ContDiffOn ℝ 2 v P.do
     (inner_fderiv_gradient_comp_ofLp (hv.contDiffAt (P.isOpen_domain.mem_nhds hy)))
     (hb y) (hσ y) (hf y) δ (v y.ofLp)
 
+/-- A `C²` function of the coordinates is `C²` on `EuclideanSpace`. -/
+private theorem contDiffOn_comp_ofLp {v : (ι → ℝ) → ℝ} {D : Set (ι → ℝ)} (hv : ContDiffOn ℝ 2 v D) :
+    ContDiffOn ℝ 2 (fun y : EuclideanSpace ℝ ι ↦ v y.ofLp) (WithLp.ofLp ⁻¹' D) :=
+  hv.comp_continuousLinearMap (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap
+
+private theorem antitone_hjbOperator_fields
+    (hb : ∀ y, BddAbove (range fun a ↦ ‖P.driftField 0 a y‖))
+    (hσ : ∀ y, BddAbove (range fun a ↦ ‖P.noiseField 0 a y‖))
+    (hf : ∀ y, BddAbove (range fun a ↦ P.rewardField 0 a y)) (y : EuclideanSpace ℝ ι) (r : ℝ)
+    (p : EuclideanSpace ℝ ι) :
+    Antitone
+      (hjbOperator (P.driftField 0) (P.noiseField 0) (fun _ _ ↦ δ) (P.rewardField 0) y r p) :=
+  antitone_hjbOperator (hb y) (hσ y) ⟨|δ|, forall_mem_range.2 fun _ ↦ le_rfl⟩ (hf y) r p
+
 /-- **A `C²` function is a viscosity supersolution exactly when it is a classical one.** The
 coefficients, at the time `0`, are bounded in the control at every point. -/
 theorem isViscositySupersolution_hjbOperator_iff [Nonempty A] (hv : ContDiffOn ℝ 2 v P.domain)
@@ -229,11 +243,8 @@ theorem isViscositySupersolution_hjbOperator_iff [Nonempty A] (hv : ContDiffOn �
       ∀ x ∈ P.domain, ⨆ a, P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) 0 x a
         ≤ δ * v x := by
   rw [isViscositySupersolution_iff_of_contDiffOn
-    (P.isOpen_domain.preimage (PiLp.continuous_ofLp 2 _))
-    (hv.comp_continuousLinearMap
-      (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap)
-    fun y r p ↦ antitone_hjbOperator (hb y) (hσ y) ⟨|δ|, forall_mem_range.2 fun _ ↦ le_rfl⟩ (hf y)
-      r p]
+    (P.isOpen_domain.preimage (PiLp.continuous_ofLp 2 _)) (contDiffOn_comp_ofLp hv)
+    (antitone_hjbOperator_fields hb hσ hf)]
   refine ⟨fun h x hx ↦ ?_, fun h y hy ↦ ?_⟩
   · have h1 := h (WithLp.toLp 2 x) hx
     rw [hjbOperator_comp_ofLp hv hb hσ hf (y := WithLp.toLp 2 x) hx] at h1
@@ -253,11 +264,8 @@ theorem isViscositySubsolution_hjbOperator_iff [Nonempty A] (hv : ContDiffOn ℝ
       ∀ x ∈ P.domain, δ * v x ≤
         ⨆ a, P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) 0 x a := by
   rw [isViscositySubsolution_iff_of_contDiffOn
-    (P.isOpen_domain.preimage (PiLp.continuous_ofLp 2 _))
-    (hv.comp_continuousLinearMap
-      (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap)
-    fun y r p ↦ antitone_hjbOperator (hb y) (hσ y) ⟨|δ|, forall_mem_range.2 fun _ ↦ le_rfl⟩ (hf y)
-      r p]
+    (P.isOpen_domain.preimage (PiLp.continuous_ofLp 2 _)) (contDiffOn_comp_ofLp hv)
+    (antitone_hjbOperator_fields hb hσ hf)]
   refine ⟨fun h x hx ↦ ?_, fun h y hy ↦ ?_⟩
   · have h1 := h (WithLp.toLp 2 x) hx
     rw [hjbOperator_comp_ofLp hv hb hσ hf (y := WithLp.toLp 2 x) hx] at h1
