@@ -55,6 +55,7 @@ theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
   · rw [← hregion]
     exact canonicalPrice_contDiffOn hk.le
   · intro x t ht hx
+    change canonicalPrice k h x t.toNNReal = _
     rw [(canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr hx]
     exact putPayoff_of_nonpos (hx.trans (canonicalLogBoundary_neg hk hh hhk ht).le)
   · intro x t ht hx

@@ -157,7 +157,9 @@ and verification arguments apply to it at strike `1`, volatility `Real.sqrt 2` a
 theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) :
     PutEnvelope (canonicalSurface k h) where
   price_continuous := (canonicalPrice_clamped_continuous hk).continuousOn
-  initial x := by simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk x
+  initial x := by
+    change canonicalPrice k h x (0 : ℝ).toNNReal = putPayoff x
+    simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk x
   dominates x t _ := (canonicalPrice_bounds hk x t.toNNReal).1
   bounded x t _ := (canonicalPrice_bounds hk x t.toNNReal).2
 
