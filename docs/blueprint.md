@@ -635,7 +635,6 @@ graph TD
   quotesMarketRealisation["Arbitrage-free call quotes are the prices of a market"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
   schrodingerSpxVix["Schrödinger calibration of SPX/VIX: integrable potentials"]:::proved
-  sdeLipschitzSolution["Existence and uniqueness for Lipschitz coefficients on a filtered space"]:::proved
   secondFtapIntegral["Completeness through integrals against the price"]:::proved
   spxVixNoPotentials["Smiles of SPX and VIX without Schrödinger potentials"]:::proved
   spxVixPotentialsNotIntegrable["SPX/VIX potentials where h is not integrable"]:::proved
@@ -667,7 +666,6 @@ graph TD
   mertonCalibration["Unique Merton calibration from equity value and volatility"]:::proved
   mertonCreditSpread["Merton's credit spread"]:::proved
   minimalEntropyMartingaleMeasure["The local martingale law of least entropy"]:::proved
-  occupationTimes["The occupation times formula"]:::proved
   optionalDecompositionContinuous["Optional decomposition in continuous time"]:::proved
   predictableDensity["The predictable density of a process of finite variation"]:::proved
   predictableProjection["The predictable projection"]:::proved
@@ -689,10 +687,10 @@ graph TD
   girsanovCanonicalDecomposition["The canonical decomposition after a change of measure"]:::proved
   itoFormulaFamilyC12["Itô's formula for $C^{1,2}$ functions of a family state"]:::proved
   liquidationFirstPassage["Liquidation before maturity as first passage"]:::proved
+  occupationTimes["The occupation times formula"]:::proved
   optionalDecompositionJumps["Optional decomposition for prices with jumps"]:::proved
   predictableBracketIsometry["Square-integrable integrals against a local martingale with jumps"]:::proved
   sabrRightTailCorrection["SABR right tail: the $k^{3/2}$ correction"]:::proved
-  sdeSolutionMap["One solution map for all starts of a Lipschitz equation"]:::proved
   semimartingaleEquation["Stochastic differential equations driven by semimartingales"]:::proved
   superhedgingPolar["Superhedged claims and pricing densities are polar to each other"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
@@ -704,11 +702,9 @@ graph TD
   marketPriceOfRiskJumps["The market price of risk with jumps"]:::proved
   robustUtilityDuality["Robust utility maximisation by duality (Schied–Wu)"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
-  sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
   secondFtapJumps["The second fundamental theorem for prices with jumps"]:::proved
   semimartingaleEquationStability["Stability of equations driven by semimartingales"]:::proved
   unboundedJumpSuperhedging["Superhedging duality for prices with unbounded jumps"]:::proved
-  sdeTransitionKernel["The transition kernel of a Lipschitz equation"]:::proved
   americanPutBoundaryContinuous["The American put exercise boundary is continuous and strictly decreasing"]:::proved
   americanPutClassicalVerification["A classical solution of the free-boundary problem is the American put value"]:::proved
   americanPutPremiumIntegral["The early-exercise premium of the American put"]:::proved
@@ -721,7 +717,6 @@ graph TD
   itoFormulaC2["Itô's formula for Brownian motion"]:::proved
   itoProductRule["Itô's product rule"]:::proved
   perpetualAmerican["Perpetual American option"]:::proved
-  sdeHolderSolution["Existence and uniqueness for a Hölder diffusion coefficient in dimension one"]:::proved
   sellerPriceProcess["The seller's price process"]:::proved
   varianceOptimalHedgeJumps["The variance-optimal hedge when prices jump"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
@@ -730,7 +725,6 @@ graph TD
   americanPutSmoothBoundary["The American put price solves the free-boundary problem with a smooth boundary"]:::proved
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   gbmSdeSolution["Geometric Brownian motion is the solution of its equation"]:::proved
-  hestonLaw["The Heston equation has one law for each start"]:::proved
   hjbVerificationInfiniteHorizon["Verification for a discounted problem on an infinite horizon"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
@@ -739,8 +733,7 @@ graph TD
   martingaleRepresentationVector["Martingale representation for several Brownian motions"]:::proved
   mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
   mertonExponentialConstraints["Merton's problem with exponential utility and trading constraints"]:::proved
-  sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::proved
-  sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
+  sdeLipschitzSolution["Existence and uniqueness for Lipschitz coefficients on a filtered space"]:::proved
   selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
   unitBallPathwiseUniqueness["Pathwise uniqueness for a diffusion in the unit ball"]:::proved
   brownianVarianceOptimalHedge["Variance-optimal hedging with Brownian price portfolios"]:::proved
@@ -748,11 +741,15 @@ graph TD
   bsdeLipschitz["Lipschitz backward stochastic differential equations: existence and uniqueness"]:::proved
   discountedPricingEquationMartingale["The Feynman–Kac formula along an Itô process"]:::proved
   discreteHedgeExpectedShortfall["Expected shortfall of a discretely rebalanced delta hedge"]:::proved
-  markovStatePrice["The price is a function of the state"]:::proved
   martingaleRepresentation["Martingale representation theorem"]:::proved
   martingaleRepresentationL1["Martingale representation without a second moment"]:::proved
+  sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::proved
+  sdeHolderSolution["Existence and uniqueness for a Hölder diffusion coefficient in dimension one"]:::proved
+  sdeLipschitzUniqueLaw["One law of the solution for Lipschitz coefficients"]:::proved
+  sdeSolutionMap["One solution map for all starts of a Lipschitz equation"]:::proved
   vectorBrownianMarketCompleteness["Completeness of a market driven by several Brownian motions"]:::proved
   vectorMartingaleLawUnique["Martingales that span the drivers have one law"]:::proved
+  sdeTransitionKernel["The transition kernel of a Lipschitz equation"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
   brownianClaimDisagreement["Two prices for a given unspanned Brownian claim"]:::proved
   brownianPriceSensitivity["Minimum hedging error as a sharp bound on changes of price"]:::proved
@@ -763,8 +760,8 @@ graph TD
   bsdeComparison["Comparison of backward stochastic differential equations"]:::proved
   bsdeQuadratic["Backward equations with quadratic growth and bounded terminal value"]:::proved
   cirBondExpectation["The CIR bond formula is a discounted expectation"]:::proved
-  feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::proved
   hestonCf["Heston log-price characteristic function"]:::proved
+  hestonLaw["The Heston equation has one law for each start"]:::proved
   marketCompleteness["Brownian market: the superreplication price is the market price"]:::proved
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
   stochasticDifferentialUtility["Stochastic differential utility"]:::proved
@@ -778,9 +775,12 @@ graph TD
   cirIntensitySurvival["A CIR intensity survives with the CIR bond formula"]:::proved
   crrOneTouchLimit["The tree prices of a one-touch converge to its Black–Scholes price"]:::proved
   exponentialUtilityConstraints["Exponential utility with trading constraints (Hu-Imkeller-Müller)"]:::proved
+  feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::proved
   partialBarrierCallPrice["The Heynen–Kat partial-time barrier formula is a price"]:::proved
+  sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
   americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
   crrAmericanPutLimit["The binomial American put converges to the American put"]:::proved
+  markovStatePrice["The price is a function of the state"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
     equilibriumControl["Equilibrium controls of a time-inconsistent problem"]:::frontier
     relaxedControlledDiffusion["Relaxed controlled diffusions"]:::frontier
@@ -2911,15 +2911,6 @@ graph TD
   csiszarInequality --> schrodingerSpxVix
   entropyProjection --> schrodingerSpxVix
   separatedPotentialsClosed --> schrodingerSpxVix
-  brownianFamily --> sdeLipschitzSolution
-  brownianMotion --> sdeLipschitzSolution
-  filteredBrownianMotion --> sdeLipschitzSolution
-  fullHorizonItoIntegral --> sdeLipschitzSolution
-  itoIntegralClm --> sdeLipschitzSolution
-  localItoPathwiseSquareIntegrable --> sdeLipschitzSolution
-  simpleItoIntegral --> sdeLipschitzSolution
-  doobMaximalInequality --> sdeLipschitzSolution
-  isometryExtension --> sdeLipschitzSolution
   admissibleGain --> secondFtapIntegral
   boundedReplication --> secondFtapIntegral
   emeryTopology --> secondFtapIntegral
@@ -3206,17 +3197,6 @@ graph TD
   jumpIntegralLocalMartingale --> minimalEntropyMartingaleMeasure
   localMartingaleIntegrator --> minimalEntropyMartingaleMeasure
   martingaleIntegralsClosed --> minimalEntropyMartingaleMeasure
-  integralOperator --> occupationTimes
-  localMartingale --> occupationTimes
-  localTime --> occupationTimes
-  pathCovariation --> occupationTimes
-  quadraticCovariation --> occupationTimes
-  itoFormulaContinuousSemimartingales --> occupationTimes
-  localMartingaleIntegrator --> occupationTimes
-  localTimeExists --> occupationTimes
-  pathwiseItoFormula --> occupationTimes
-  quadraticCovariation --> occupationTimes
-  stochasticFubiniIntegrator --> occupationTimes
   emeryTopology --> optionalDecompositionContinuous
   integralOperator --> optionalDecompositionContinuous
   localMartingale --> optionalDecompositionContinuous
@@ -3455,6 +3435,18 @@ graph TD
   aaveLiquidationKmv --> liquidationFirstPassage
   blackCoxDefault --> liquidationFirstPassage
   girsanovBrownianCharacterisation --> liquidationFirstPassage
+  integralOperator --> occupationTimes
+  localMartingale --> occupationTimes
+  localTime --> occupationTimes
+  pathCovariation --> occupationTimes
+  quadraticCovariation --> occupationTimes
+  itoFormulaContinuousSemimartingales --> occupationTimes
+  itoTanakaMeyer --> occupationTimes
+  localMartingaleIntegrator --> occupationTimes
+  localTimeExists --> occupationTimes
+  pathwiseItoFormula --> occupationTimes
+  quadraticCovariation --> occupationTimes
+  stochasticFubiniIntegrator --> occupationTimes
   compensator --> optionalDecompositionJumps
   densityProcess --> optionalDecompositionJumps
   emeryTopology --> optionalDecompositionJumps
@@ -3502,18 +3494,6 @@ graph TD
   itoFormulaFamilyLocalEnergy --> sabrRightTailCorrection
   itoIntegralMartingale --> sabrRightTailCorrection
   stateEquationComparison --> sabrRightTailCorrection
-  brownianFamily --> sdeSolutionMap
-  brownianMotion --> sdeSolutionMap
-  filteredBrownianMotion --> sdeSolutionMap
-  fullHorizonItoIntegral --> sdeSolutionMap
-  itoIntegralClm --> sdeSolutionMap
-  localItoPathwiseSquareIntegrable --> sdeSolutionMap
-  sdePathwiseUniqueness --> sdeSolutionMap
-  simpleItoIntegral --> sdeSolutionMap
-  doobMaximalInequality --> sdeSolutionMap
-  isometryExtension --> sdeSolutionMap
-  sdeLipschitzSolution --> sdeSolutionMap
-  yamadaWatanabeStrong --> sdeSolutionMap
   emeryTopology --> semimartingaleEquation
   integralOperator --> semimartingaleEquation
   localMartingale --> semimartingaleEquation
@@ -3665,21 +3645,6 @@ graph TD
   itoIntegralMartingale --> sabrFarDigital
   sabrRightTailCorrection --> sabrFarDigital
   stateEquationComparison --> sabrFarDigital
-  brownianFamily --> sdeLipschitzUniqueLaw
-  brownianMotion --> sdeLipschitzUniqueLaw
-  brownianNaturalFiltration --> sdeLipschitzUniqueLaw
-  filteredBrownianMotion --> sdeLipschitzUniqueLaw
-  fullHorizonItoIntegral --> sdeLipschitzUniqueLaw
-  itoIntegralClm --> sdeLipschitzUniqueLaw
-  localItoPathwiseSquareIntegrable --> sdeLipschitzUniqueLaw
-  sdePathwiseUniqueness --> sdeLipschitzUniqueLaw
-  sdeUniquenessInLaw --> sdeLipschitzUniqueLaw
-  sdeWeakSolution --> sdeLipschitzUniqueLaw
-  simpleItoIntegral --> sdeLipschitzUniqueLaw
-  doobMaximalInequality --> sdeLipschitzUniqueLaw
-  isometryExtension --> sdeLipschitzUniqueLaw
-  sdeLipschitzSolution --> sdeLipschitzUniqueLaw
-  yamadaWatanabe --> sdeLipschitzUniqueLaw
   emeryTopology --> secondFtapJumps
   integralOperator --> secondFtapJumps
   localMartingale --> secondFtapJumps
@@ -3726,19 +3691,6 @@ graph TD
   stochasticExponentialEquation --> unboundedJumpSuperhedging
   vectorIntegralClosed --> unboundedJumpSuperhedging
   wealthProcessesEmery --> unboundedJumpSuperhedging
-  brownianFamily --> sdeTransitionKernel
-  brownianMotion --> sdeTransitionKernel
-  brownianNaturalFiltration --> sdeTransitionKernel
-  filteredBrownianMotion --> sdeTransitionKernel
-  fullHorizonItoIntegral --> sdeTransitionKernel
-  itoIntegralClm --> sdeTransitionKernel
-  localItoPathwiseSquareIntegrable --> sdeTransitionKernel
-  sdeWeakSolution --> sdeTransitionKernel
-  simpleItoIntegral --> sdeTransitionKernel
-  doobMaximalInequality --> sdeTransitionKernel
-  isometryExtension --> sdeTransitionKernel
-  sdeLipschitzUniqueLaw --> sdeTransitionKernel
-  sdeSolutionMap --> sdeTransitionKernel
   americanPrice --> americanPutBoundaryContinuous
   americanPutValue --> americanPutBoundaryContinuous
   brownianFamily --> americanPutBoundaryContinuous
@@ -3928,20 +3880,6 @@ graph TD
   isometryExtension --> perpetualAmerican
   itoFormulaPredictableCoefficients --> perpetualAmerican
   stoppedLocalItoEnergy --> perpetualAmerican
-  brownianFamily --> sdeHolderSolution
-  brownianMotion --> sdeHolderSolution
-  filteredBrownianMotion --> sdeHolderSolution
-  fullHorizonItoIntegral --> sdeHolderSolution
-  itoDifferential --> sdeHolderSolution
-  itoIntegralClm --> sdeHolderSolution
-  localItoPathwiseSquareIntegrable --> sdeHolderSolution
-  localMartingale --> sdeHolderSolution
-  simpleItoIntegral --> sdeHolderSolution
-  doobMaximalInequality --> sdeHolderSolution
-  isometryExtension --> sdeHolderSolution
-  itoFormulaPredictableCoefficients --> sdeHolderSolution
-  sdeLipschitzSolution --> sdeHolderSolution
-  stoppedLocalItoEnergy --> sdeHolderSolution
   emeryTopology --> sellerPriceProcess
   integralOperator --> sellerPriceProcess
   localMartingale --> sellerPriceProcess
@@ -4097,24 +4035,6 @@ graph TD
   isometryExtension --> gbmSdeSolution
   itoFormulaPredictableCoefficients --> gbmSdeSolution
   itoProductRule --> gbmSdeSolution
-  brownianFamily --> hestonLaw
-  brownianMotion --> hestonLaw
-  brownianNaturalFiltration --> hestonLaw
-  filteredBrownianMotion --> hestonLaw
-  fullHorizonItoIntegral --> hestonLaw
-  itoDifferential --> hestonLaw
-  itoIntegralClm --> hestonLaw
-  localItoPathwiseSquareIntegrable --> hestonLaw
-  localMartingale --> hestonLaw
-  sdePathwiseUniqueness --> hestonLaw
-  sdeUniquenessInLaw --> hestonLaw
-  sdeWeakSolution --> hestonLaw
-  simpleItoIntegral --> hestonLaw
-  isometryExtension --> hestonLaw
-  itoFormulaPredictableCoefficients --> hestonLaw
-  sdeHolderSolution --> hestonLaw
-  stoppedLocalItoEnergy --> hestonLaw
-  yamadaWatanabe --> hestonLaw
   brownianFamily --> hjbVerificationInfiniteHorizon
   brownianMotion --> hjbVerificationInfiniteHorizon
   filteredBrownianMotion --> hjbVerificationInfiniteHorizon
@@ -4223,39 +4143,21 @@ graph TD
   itoProductRule --> mertonExponentialConstraints
   kazamakiBmo --> mertonExponentialConstraints
   stoppedLocalItoEnergy --> mertonExponentialConstraints
-  brownianFamily --> sdeFlowDerivative
-  brownianMotion --> sdeFlowDerivative
-  filteredBrownianMotion --> sdeFlowDerivative
-  fullHorizonItoIntegral --> sdeFlowDerivative
-  itoDifferential --> sdeFlowDerivative
-  itoIntegralClm --> sdeFlowDerivative
-  localItoPathwiseSquareIntegrable --> sdeFlowDerivative
-  localMartingale --> sdeFlowDerivative
-  simpleItoIntegral --> sdeFlowDerivative
-  burkholderDavisGundy --> sdeFlowDerivative
-  doobMaximalInequality --> sdeFlowDerivative
-  isometryExtension --> sdeFlowDerivative
-  itoProcessLocalMartingaleIffZeroDrift --> sdeFlowDerivative
-  itoProductRule --> sdeFlowDerivative
-  sdeLipschitzSolution --> sdeFlowDerivative
-  sdeSolutionMap --> sdeFlowDerivative
-  stoppedLocalItoEnergy --> sdeFlowDerivative
-  brownianFamily --> sdeMarkov
-  brownianMotion --> sdeMarkov
-  brownianNaturalFiltration --> sdeMarkov
-  filteredBrownianMotion --> sdeMarkov
-  fullHorizonItoIntegral --> sdeMarkov
-  itoIntegralClm --> sdeMarkov
-  localItoPathwiseSquareIntegrable --> sdeMarkov
-  sdePathwiseUniqueness --> sdeMarkov
-  sdeTransitionKernel --> sdeMarkov
-  sdeUniquenessInLaw --> sdeMarkov
-  sdeWeakSolution --> sdeMarkov
-  simpleItoIntegral --> sdeMarkov
-  doobMaximalInequality --> sdeMarkov
-  isometryExtension --> sdeMarkov
-  sdeSolutionMap --> sdeMarkov
-  yamadaWatanabe --> sdeMarkov
+  brownianFamily --> sdeLipschitzSolution
+  brownianMotion --> sdeLipschitzSolution
+  filteredBrownianMotion --> sdeLipschitzSolution
+  fullHorizonItoIntegral --> sdeLipschitzSolution
+  itoDifferential --> sdeLipschitzSolution
+  itoIntegralClm --> sdeLipschitzSolution
+  localItoPathwiseSquareIntegrable --> sdeLipschitzSolution
+  localMartingale --> sdeLipschitzSolution
+  simpleItoIntegral --> sdeLipschitzSolution
+  burkholderDavisGundy --> sdeLipschitzSolution
+  doobMaximalInequality --> sdeLipschitzSolution
+  isometryExtension --> sdeLipschitzSolution
+  itoProcessLocalMartingaleIffZeroDrift --> sdeLipschitzSolution
+  itoProductRule --> sdeLipschitzSolution
+  stoppedLocalItoEnergy --> sdeLipschitzSolution
   brownianFamily --> selfFinancingNumeraireInvariance
   brownianMotion --> selfFinancingNumeraireInvariance
   filteredBrownianMotion --> selfFinancingNumeraireInvariance
@@ -4354,26 +4256,6 @@ graph TD
   itoFormulaPredictableCoefficients --> discreteHedgeExpectedShortfall
   itoProductRule --> discreteHedgeExpectedShortfall
   quantileTransform --> discreteHedgeExpectedShortfall
-  brownianFamily --> markovStatePrice
-  brownianMotion --> markovStatePrice
-  brownianNaturalFiltration --> markovStatePrice
-  contract --> markovStatePrice
-  contractValue --> markovStatePrice
-  filteredBrownianMotion --> markovStatePrice
-  fullHorizonItoIntegral --> markovStatePrice
-  itoIntegralClm --> markovStatePrice
-  localItoPathwiseSquareIntegrable --> markovStatePrice
-  market --> markovStatePrice
-  pricingFunctional --> markovStatePrice
-  sdePathwiseUniqueness --> markovStatePrice
-  sdeUniquenessInLaw --> markovStatePrice
-  sdeWeakSolution --> markovStatePrice
-  simpleItoIntegral --> markovStatePrice
-  doobMaximalInequality --> markovStatePrice
-  isometryExtension --> markovStatePrice
-  sdeMarkov --> markovStatePrice
-  sdeSolutionMap --> markovStatePrice
-  yamadaWatanabe --> markovStatePrice
   brownianFamily --> martingaleRepresentation
   brownianMotion --> martingaleRepresentation
   brownianNaturalFiltration --> martingaleRepresentation
@@ -4397,6 +4279,78 @@ graph TD
   itoProductRule --> martingaleRepresentationL1
   martingaleRepresentationVector --> martingaleRepresentationL1
   stoppedLocalItoEnergy --> martingaleRepresentationL1
+  brownianFamily --> sdeFlowDerivative
+  brownianMotion --> sdeFlowDerivative
+  filteredBrownianMotion --> sdeFlowDerivative
+  fullHorizonItoIntegral --> sdeFlowDerivative
+  itoDifferential --> sdeFlowDerivative
+  itoIntegralClm --> sdeFlowDerivative
+  localItoPathwiseSquareIntegrable --> sdeFlowDerivative
+  localMartingale --> sdeFlowDerivative
+  simpleItoIntegral --> sdeFlowDerivative
+  burkholderDavisGundy --> sdeFlowDerivative
+  doobMaximalInequality --> sdeFlowDerivative
+  isometryExtension --> sdeFlowDerivative
+  itoProcessLocalMartingaleIffZeroDrift --> sdeFlowDerivative
+  itoProductRule --> sdeFlowDerivative
+  sdeLipschitzSolution --> sdeFlowDerivative
+  stoppedLocalItoEnergy --> sdeFlowDerivative
+  brownianFamily --> sdeHolderSolution
+  brownianMotion --> sdeHolderSolution
+  filteredBrownianMotion --> sdeHolderSolution
+  fullHorizonItoIntegral --> sdeHolderSolution
+  itoDifferential --> sdeHolderSolution
+  itoIntegralClm --> sdeHolderSolution
+  localItoPathwiseSquareIntegrable --> sdeHolderSolution
+  localMartingale --> sdeHolderSolution
+  simpleItoIntegral --> sdeHolderSolution
+  burkholderDavisGundy --> sdeHolderSolution
+  doobMaximalInequality --> sdeHolderSolution
+  isometryExtension --> sdeHolderSolution
+  itoFormulaPredictableCoefficients --> sdeHolderSolution
+  itoProcessLocalMartingaleIffZeroDrift --> sdeHolderSolution
+  itoProductRule --> sdeHolderSolution
+  sdeLipschitzSolution --> sdeHolderSolution
+  stoppedLocalItoEnergy --> sdeHolderSolution
+  brownianFamily --> sdeLipschitzUniqueLaw
+  brownianMotion --> sdeLipschitzUniqueLaw
+  brownianNaturalFiltration --> sdeLipschitzUniqueLaw
+  filteredBrownianMotion --> sdeLipschitzUniqueLaw
+  fullHorizonItoIntegral --> sdeLipschitzUniqueLaw
+  itoDifferential --> sdeLipschitzUniqueLaw
+  itoIntegralClm --> sdeLipschitzUniqueLaw
+  localItoPathwiseSquareIntegrable --> sdeLipschitzUniqueLaw
+  localMartingale --> sdeLipschitzUniqueLaw
+  sdePathwiseUniqueness --> sdeLipschitzUniqueLaw
+  sdeUniquenessInLaw --> sdeLipschitzUniqueLaw
+  sdeWeakSolution --> sdeLipschitzUniqueLaw
+  simpleItoIntegral --> sdeLipschitzUniqueLaw
+  burkholderDavisGundy --> sdeLipschitzUniqueLaw
+  doobMaximalInequality --> sdeLipschitzUniqueLaw
+  isometryExtension --> sdeLipschitzUniqueLaw
+  itoProcessLocalMartingaleIffZeroDrift --> sdeLipschitzUniqueLaw
+  itoProductRule --> sdeLipschitzUniqueLaw
+  sdeLipschitzSolution --> sdeLipschitzUniqueLaw
+  stoppedLocalItoEnergy --> sdeLipschitzUniqueLaw
+  yamadaWatanabe --> sdeLipschitzUniqueLaw
+  brownianFamily --> sdeSolutionMap
+  brownianMotion --> sdeSolutionMap
+  filteredBrownianMotion --> sdeSolutionMap
+  fullHorizonItoIntegral --> sdeSolutionMap
+  itoDifferential --> sdeSolutionMap
+  itoIntegralClm --> sdeSolutionMap
+  localItoPathwiseSquareIntegrable --> sdeSolutionMap
+  localMartingale --> sdeSolutionMap
+  sdePathwiseUniqueness --> sdeSolutionMap
+  simpleItoIntegral --> sdeSolutionMap
+  burkholderDavisGundy --> sdeSolutionMap
+  doobMaximalInequality --> sdeSolutionMap
+  isometryExtension --> sdeSolutionMap
+  itoProcessLocalMartingaleIffZeroDrift --> sdeSolutionMap
+  itoProductRule --> sdeSolutionMap
+  sdeLipschitzSolution --> sdeSolutionMap
+  stoppedLocalItoEnergy --> sdeSolutionMap
+  yamadaWatanabeStrong --> sdeSolutionMap
   brownianFamily --> vectorBrownianMarketCompleteness
   brownianMotion --> vectorBrownianMarketCompleteness
   brownianNaturalFiltration --> vectorBrownianMarketCompleteness
@@ -4424,6 +4378,25 @@ graph TD
   continuousSecondFtap --> vectorMartingaleLawUnique
   isometryExtension --> vectorMartingaleLawUnique
   martingaleRepresentationVector --> vectorMartingaleLawUnique
+  brownianFamily --> sdeTransitionKernel
+  brownianMotion --> sdeTransitionKernel
+  brownianNaturalFiltration --> sdeTransitionKernel
+  filteredBrownianMotion --> sdeTransitionKernel
+  fullHorizonItoIntegral --> sdeTransitionKernel
+  itoDifferential --> sdeTransitionKernel
+  itoIntegralClm --> sdeTransitionKernel
+  localItoPathwiseSquareIntegrable --> sdeTransitionKernel
+  localMartingale --> sdeTransitionKernel
+  sdeWeakSolution --> sdeTransitionKernel
+  simpleItoIntegral --> sdeTransitionKernel
+  burkholderDavisGundy --> sdeTransitionKernel
+  doobMaximalInequality --> sdeTransitionKernel
+  isometryExtension --> sdeTransitionKernel
+  itoProcessLocalMartingaleIffZeroDrift --> sdeTransitionKernel
+  itoProductRule --> sdeTransitionKernel
+  sdeLipschitzUniqueLaw --> sdeTransitionKernel
+  sdeSolutionMap --> sdeTransitionKernel
+  stoppedLocalItoEnergy --> sdeTransitionKernel
   brownianFamily --> bachelierPricingLaw
   brownianMotion --> bachelierPricingLaw
   brownianNaturalFiltration --> bachelierPricingLaw
@@ -4566,31 +4539,6 @@ graph TD
   isometryExtension --> cirBondExpectation
   itoFormulaPredictableCoefficients --> cirBondExpectation
   stoppedLocalItoEnergy --> cirBondExpectation
-  brownianFamily --> feynmanKacVariableCoefficient
-  brownianMotion --> feynmanKacVariableCoefficient
-  brownianNaturalFiltration --> feynmanKacVariableCoefficient
-  filteredBrownianMotion --> feynmanKacVariableCoefficient
-  fullHorizonItoIntegral --> feynmanKacVariableCoefficient
-  itoDifferential --> feynmanKacVariableCoefficient
-  itoIntegralClm --> feynmanKacVariableCoefficient
-  localItoPathwiseSquareIntegrable --> feynmanKacVariableCoefficient
-  localMartingale --> feynmanKacVariableCoefficient
-  sdePathwiseUniqueness --> feynmanKacVariableCoefficient
-  sdeTransitionKernel --> feynmanKacVariableCoefficient
-  sdeUniquenessInLaw --> feynmanKacVariableCoefficient
-  sdeWeakSolution --> feynmanKacVariableCoefficient
-  simpleItoIntegral --> feynmanKacVariableCoefficient
-  burkholderDavisGundy --> feynmanKacVariableCoefficient
-  discountedPricingEquationMartingale --> feynmanKacVariableCoefficient
-  doobMaximalInequality --> feynmanKacVariableCoefficient
-  isometryExtension --> feynmanKacVariableCoefficient
-  itoFormulaPredictableCoefficients --> feynmanKacVariableCoefficient
-  itoProcessLocalMartingaleIffZeroDrift --> feynmanKacVariableCoefficient
-  itoProductRule --> feynmanKacVariableCoefficient
-  sdeFlowDerivative --> feynmanKacVariableCoefficient
-  sdeSolutionMap --> feynmanKacVariableCoefficient
-  stoppedLocalItoEnergy --> feynmanKacVariableCoefficient
-  yamadaWatanabe --> feynmanKacVariableCoefficient
   brownianFamily --> hestonCf
   brownianMotion --> hestonCf
   filteredBrownianMotion --> hestonCf
@@ -4604,6 +4552,24 @@ graph TD
   isometryExtension --> hestonCf
   itoFormulaPredictableCoefficients --> hestonCf
   stoppedLocalItoEnergy --> hestonCf
+  brownianFamily --> hestonLaw
+  brownianMotion --> hestonLaw
+  brownianNaturalFiltration --> hestonLaw
+  filteredBrownianMotion --> hestonLaw
+  fullHorizonItoIntegral --> hestonLaw
+  itoDifferential --> hestonLaw
+  itoIntegralClm --> hestonLaw
+  localItoPathwiseSquareIntegrable --> hestonLaw
+  localMartingale --> hestonLaw
+  sdePathwiseUniqueness --> hestonLaw
+  sdeUniquenessInLaw --> hestonLaw
+  sdeWeakSolution --> hestonLaw
+  simpleItoIntegral --> hestonLaw
+  isometryExtension --> hestonLaw
+  itoFormulaPredictableCoefficients --> hestonLaw
+  sdeHolderSolution --> hestonLaw
+  stoppedLocalItoEnergy --> hestonLaw
+  yamadaWatanabe --> hestonLaw
   brownianMotion --> marketCompleteness
   brownianNaturalFiltration --> marketCompleteness
   contract --> marketCompleteness
@@ -4810,6 +4776,31 @@ graph TD
   itoProductRule --> exponentialUtilityConstraints
   kazamakiBmo --> exponentialUtilityConstraints
   stoppedLocalItoEnergy --> exponentialUtilityConstraints
+  brownianFamily --> feynmanKacVariableCoefficient
+  brownianMotion --> feynmanKacVariableCoefficient
+  brownianNaturalFiltration --> feynmanKacVariableCoefficient
+  filteredBrownianMotion --> feynmanKacVariableCoefficient
+  fullHorizonItoIntegral --> feynmanKacVariableCoefficient
+  itoDifferential --> feynmanKacVariableCoefficient
+  itoIntegralClm --> feynmanKacVariableCoefficient
+  localItoPathwiseSquareIntegrable --> feynmanKacVariableCoefficient
+  localMartingale --> feynmanKacVariableCoefficient
+  sdePathwiseUniqueness --> feynmanKacVariableCoefficient
+  sdeTransitionKernel --> feynmanKacVariableCoefficient
+  sdeUniquenessInLaw --> feynmanKacVariableCoefficient
+  sdeWeakSolution --> feynmanKacVariableCoefficient
+  simpleItoIntegral --> feynmanKacVariableCoefficient
+  burkholderDavisGundy --> feynmanKacVariableCoefficient
+  discountedPricingEquationMartingale --> feynmanKacVariableCoefficient
+  doobMaximalInequality --> feynmanKacVariableCoefficient
+  isometryExtension --> feynmanKacVariableCoefficient
+  itoFormulaPredictableCoefficients --> feynmanKacVariableCoefficient
+  itoProcessLocalMartingaleIffZeroDrift --> feynmanKacVariableCoefficient
+  itoProductRule --> feynmanKacVariableCoefficient
+  sdeFlowDerivative --> feynmanKacVariableCoefficient
+  sdeSolutionMap --> feynmanKacVariableCoefficient
+  stoppedLocalItoEnergy --> feynmanKacVariableCoefficient
+  yamadaWatanabe --> feynmanKacVariableCoefficient
   brownianMotion --> partialBarrierCallPrice
   brownianNaturalFiltration --> partialBarrierCallPrice
   continuousDoleansExponential --> partialBarrierCallPrice
@@ -4824,6 +4815,28 @@ graph TD
   barrierImagePayoff --> partialBarrierCallPrice
   bsPricingMeasureUniqueGeneral --> partialBarrierCallPrice
   girsanovBrownianCharacterisation --> partialBarrierCallPrice
+  brownianFamily --> sdeMarkov
+  brownianMotion --> sdeMarkov
+  brownianNaturalFiltration --> sdeMarkov
+  filteredBrownianMotion --> sdeMarkov
+  fullHorizonItoIntegral --> sdeMarkov
+  itoDifferential --> sdeMarkov
+  itoIntegralClm --> sdeMarkov
+  localItoPathwiseSquareIntegrable --> sdeMarkov
+  localMartingale --> sdeMarkov
+  sdePathwiseUniqueness --> sdeMarkov
+  sdeTransitionKernel --> sdeMarkov
+  sdeUniquenessInLaw --> sdeMarkov
+  sdeWeakSolution --> sdeMarkov
+  simpleItoIntegral --> sdeMarkov
+  burkholderDavisGundy --> sdeMarkov
+  doobMaximalInequality --> sdeMarkov
+  isometryExtension --> sdeMarkov
+  itoProcessLocalMartingaleIffZeroDrift --> sdeMarkov
+  itoProductRule --> sdeMarkov
+  sdeSolutionMap --> sdeMarkov
+  stoppedLocalItoEnergy --> sdeMarkov
+  yamadaWatanabe --> sdeMarkov
   americanPrice --> americanPutLateMaturityConvexity
   americanPutFreeBoundaryProblem --> americanPutLateMaturityConvexity
   americanPutValue --> americanPutLateMaturityConvexity
@@ -4871,6 +4884,32 @@ graph TD
   bsAmericanMarket --> crrAmericanPutLimit
   bsPricingMeasureUniqueGeneral --> crrAmericanPutLimit
   girsanovBrownianCharacterisation --> crrAmericanPutLimit
+  brownianFamily --> markovStatePrice
+  brownianMotion --> markovStatePrice
+  brownianNaturalFiltration --> markovStatePrice
+  contract --> markovStatePrice
+  contractValue --> markovStatePrice
+  filteredBrownianMotion --> markovStatePrice
+  fullHorizonItoIntegral --> markovStatePrice
+  itoDifferential --> markovStatePrice
+  itoIntegralClm --> markovStatePrice
+  localItoPathwiseSquareIntegrable --> markovStatePrice
+  localMartingale --> markovStatePrice
+  market --> markovStatePrice
+  pricingFunctional --> markovStatePrice
+  sdePathwiseUniqueness --> markovStatePrice
+  sdeUniquenessInLaw --> markovStatePrice
+  sdeWeakSolution --> markovStatePrice
+  simpleItoIntegral --> markovStatePrice
+  burkholderDavisGundy --> markovStatePrice
+  doobMaximalInequality --> markovStatePrice
+  isometryExtension --> markovStatePrice
+  itoProcessLocalMartingaleIffZeroDrift --> markovStatePrice
+  itoProductRule --> markovStatePrice
+  sdeMarkov --> markovStatePrice
+  sdeSolutionMap --> markovStatePrice
+  stoppedLocalItoEnergy --> markovStatePrice
+  yamadaWatanabe --> markovStatePrice
   brownianMotion --> brownianBridge
   levyCharacterization --> brownianBridge
   pathSignature --> brownianSignature
@@ -5823,7 +5862,6 @@ graph TD
 | `thm:quotes-market-realisation` Arbitrage-free call quotes are the prices of a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquotes-market-realisation%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
 | `thm:schrodinger-spx-vix` Schrödinger calibration of SPX/VIX: integrable potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aschrodinger-spx-vix%22%20in%3Abody) |
-| `thm:sde-lipschitz-solution` Existence and uniqueness for Lipschitz coefficients on a filtered space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-solution%22%20in%3Abody) |
 | `thm:second-ftap-integral` Completeness through integrals against the price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-integral%22%20in%3Abody) |
 | `thm:spx-vix-no-potentials` Smiles of SPX and VIX without Schrödinger potentials | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-no-potentials%22%20in%3Abody) |
 | `thm:spx-vix-potentials-not-integrable` SPX/VIX potentials where h is not integrable | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspx-vix-potentials-not-integrable%22%20in%3Abody) |
@@ -5855,7 +5893,6 @@ graph TD
 | `thm:merton-calibration` Unique Merton calibration from equity value and volatility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-calibration%22%20in%3Abody) |
 | `thm:merton-credit-spread` Merton's credit spread | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-credit-spread%22%20in%3Abody) |
 | `thm:minimal-entropy-martingale-measure` The local martingale law of least entropy | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aminimal-entropy-martingale-measure%22%20in%3Abody) |
-| `thm:occupation-times` The occupation times formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoccupation-times%22%20in%3Abody) |
 | `thm:optional-decomposition-continuous` Optional decomposition in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-decomposition-continuous%22%20in%3Abody) |
 | `thm:predictable-density` The predictable density of a process of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-density%22%20in%3Abody) |
 | `thm:predictable-projection` The predictable projection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-projection%22%20in%3Abody) |
@@ -5877,10 +5914,10 @@ graph TD
 | `thm:girsanov-canonical-decomposition` The canonical decomposition after a change of measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agirsanov-canonical-decomposition%22%20in%3Abody) |
 | `thm:ito-formula-family-c12` Itô's formula for $C^{1,2}$ functions of a family state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-family-c12%22%20in%3Abody) |
 | `thm:liquidation-first-passage` Liquidation before maturity as first passage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aliquidation-first-passage%22%20in%3Abody) |
+| `thm:occupation-times` The occupation times formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoccupation-times%22%20in%3Abody) |
 | `thm:optional-decomposition-jumps` Optional decomposition for prices with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-decomposition-jumps%22%20in%3Abody) |
 | `thm:predictable-bracket-isometry` Square-integrable integrals against a local martingale with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-bracket-isometry%22%20in%3Abody) |
 | `thm:sabr-right-tail-correction` SABR right tail: the $k^{3/2}$ correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-right-tail-correction%22%20in%3Abody) |
-| `thm:sde-solution-map` One solution map for all starts of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-solution-map%22%20in%3Abody) |
 | `thm:semimartingale-equation` Stochastic differential equations driven by semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-equation%22%20in%3Abody) |
 | `thm:superhedging-polar` Superhedged claims and pricing densities are polar to each other | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asuperhedging-polar%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
@@ -5892,11 +5929,9 @@ graph TD
 | `thm:market-price-of-risk-jumps` The market price of risk with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-price-of-risk-jumps%22%20in%3Abody) |
 | `thm:robust-utility-duality` Robust utility maximisation by duality (Schied–Wu) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-utility-duality%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
-| `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |
 | `thm:second-ftap-jumps` The second fundamental theorem for prices with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-ftap-jumps%22%20in%3Abody) |
 | `thm:semimartingale-equation-stability` Stability of equations driven by semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemimartingale-equation-stability%22%20in%3Abody) |
 | `thm:unbounded-jump-superhedging` Superhedging duality for prices with unbounded jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunbounded-jump-superhedging%22%20in%3Abody) |
-| `def:sde-transition-kernel` The transition kernel of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-transition-kernel%22%20in%3Abody) |
 | `thm:american-put-boundary-continuous` The American put exercise boundary is continuous and strictly decreasing | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-continuous%22%20in%3Abody) |
 | `thm:american-put-classical-verification` A classical solution of the free-boundary problem is the American put value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-classical-verification%22%20in%3Abody) |
 | `thm:american-put-premium-integral` The early-exercise premium of the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-premium-integral%22%20in%3Abody) |
@@ -5909,7 +5944,6 @@ graph TD
 | `thm:ito-formula-c2` Itô's formula for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |
-| `thm:sde-holder-solution` Existence and uniqueness for a Hölder diffusion coefficient in dimension one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-holder-solution%22%20in%3Abody) |
 | `thm:seller-price-process` The seller's price process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseller-price-process%22%20in%3Abody) |
 | `thm:variance-optimal-hedge-jumps` The variance-optimal hedge when prices jump | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-optimal-hedge-jumps%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
@@ -5918,7 +5952,6 @@ graph TD
 | `thm:american-put-smooth-boundary` The American put price solves the free-boundary problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:gbm-sde-solution` Geometric Brownian motion is the solution of its equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agbm-sde-solution%22%20in%3Abody) |
-| `thm:heston-law` The Heston equation has one law for each start | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-law%22%20in%3Abody) |
 | `thm:hjb-verification-infinite-horizon` Verification for a discounted problem on an infinite horizon | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification-infinite-horizon%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
@@ -5927,8 +5960,7 @@ graph TD
 | `thm:martingale-representation-vector` Martingale representation for several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-vector%22%20in%3Abody) |
 | `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
 | `thm:merton-exponential-constraints` Merton's problem with exponential utility and trading constraints | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-exponential-constraints%22%20in%3Abody) |
-| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
-| `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
+| `thm:sde-lipschitz-solution` Existence and uniqueness for Lipschitz coefficients on a filtered space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-solution%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:unit-ball-pathwise-uniqueness` Pathwise uniqueness for a diffusion in the unit ball | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunit-ball-pathwise-uniqueness%22%20in%3Abody) |
 | `thm:brownian-variance-optimal-hedge` Variance-optimal hedging with Brownian price portfolios | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-variance-optimal-hedge%22%20in%3Abody) |
@@ -5936,11 +5968,15 @@ graph TD
 | `thm:bsde-lipschitz` Lipschitz backward stochastic differential equations: existence and uniqueness | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-lipschitz%22%20in%3Abody) |
 | `thm:discounted-pricing-equation-martingale` The Feynman–Kac formula along an Itô process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation-martingale%22%20in%3Abody) |
 | `thm:discrete-hedge-expected-shortfall` Expected shortfall of a discretely rebalanced delta hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-hedge-expected-shortfall%22%20in%3Abody) |
-| `thm:markov-state-price` The price is a function of the state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-state-price%22%20in%3Abody) |
 | `thm:martingale-representation` Martingale representation theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation%22%20in%3Abody) |
 | `thm:martingale-representation-l1` Martingale representation without a second moment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
+| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
+| `thm:sde-holder-solution` Existence and uniqueness for a Hölder diffusion coefficient in dimension one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-holder-solution%22%20in%3Abody) |
+| `thm:sde-lipschitz-unique-law` One law of the solution for Lipschitz coefficients | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-unique-law%22%20in%3Abody) |
+| `thm:sde-solution-map` One solution map for all starts of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-solution-map%22%20in%3Abody) |
 | `thm:vector-brownian-market-completeness` Completeness of a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-brownian-market-completeness%22%20in%3Abody) |
 | `thm:vector-martingale-law-unique` Martingales that span the drivers have one law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-martingale-law-unique%22%20in%3Abody) |
+| `def:sde-transition-kernel` The transition kernel of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-transition-kernel%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
 | `thm:brownian-claim-disagreement` Two prices for a given unspanned Brownian claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-claim-disagreement%22%20in%3Abody) |
 | `thm:brownian-price-sensitivity` Minimum hedging error as a sharp bound on changes of price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-price-sensitivity%22%20in%3Abody) |
@@ -5951,8 +5987,8 @@ graph TD
 | `thm:bsde-comparison` Comparison of backward stochastic differential equations | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-comparison%22%20in%3Abody) |
 | `thm:bsde-quadratic` Backward equations with quadratic growth and bounded terminal value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-quadratic%22%20in%3Abody) |
 | `thm:cir-bond-expectation` The CIR bond formula is a discounted expectation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-expectation%22%20in%3Abody) |
-| `thm:feynman-kac-variable-coefficient` Feynman–Kac: the expectation solves the equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
+| `thm:heston-law` The Heston equation has one law for each start | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-law%22%20in%3Abody) |
 | `thm:market-completeness` Brownian market: the superreplication price is the market price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-completeness%22%20in%3Abody) |
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
 | `def:stochastic-differential-utility` Stochastic differential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-differential-utility%22%20in%3Abody) |
@@ -5966,9 +6002,12 @@ graph TD
 | `thm:cir-intensity-survival` A CIR intensity survives with the CIR bond formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-intensity-survival%22%20in%3Abody) |
 | `thm:crr-one-touch-limit` The tree prices of a one-touch converge to its Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-one-touch-limit%22%20in%3Abody) |
 | `thm:exponential-utility-constraints` Exponential utility with trading constraints (Hu-Imkeller-Müller) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexponential-utility-constraints%22%20in%3Abody) |
+| `thm:feynman-kac-variable-coefficient` Feynman–Kac: the expectation solves the equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:partial-barrier-call-price` The Heynen–Kat partial-time barrier formula is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apartial-barrier-call-price%22%20in%3Abody) |
+| `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
 | `thm:crr-american-put-limit` The binomial American put converges to the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
+| `thm:markov-state-price` The price is a function of the state | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-state-price%22%20in%3Abody) |
 | `def:brownian-bridge` The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-bridge%22%20in%3Abody) |
 | `def:brownian-signature` Signature of Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-signature%22%20in%3Abody) |
 | `def:controlled-intensity` Counting processes with a predictable controlled intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Acontrolled-intensity%22%20in%3Abody) |

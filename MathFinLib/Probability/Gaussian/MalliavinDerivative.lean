@@ -592,9 +592,7 @@ theorem graph_malliavinDeriv_eq_closure_hasCompactSupport :
         rw [Pi.norm_single, norm_one, mul_one]
         exact (hgb k _).2
       · simp only [cylinderDeriv]
-        exact tendsto_finsetSum _ fun i _ ↦
-          (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).continuous.tendsto _).comp
-            (hlim _).2).smul_const (h i)
+        exact tendsto_finsetSum _ fun i _ ↦ ((hlim _).2.eval_const _).smul_const (h i)
     have t1 : Tendsto (fun k ↦ (hF k).toLp _) atTop (𝓝 p.1) := by
       refine tendsto_iff_edist_tendsto_0.2 (l1.congr fun k ↦ ?_)
       rw [Lp.edist_def]
