@@ -113,7 +113,7 @@ theorem integral_discount_eq {t : ℝ≥0} (htH : t ≤ H) {P : ℝ} (hP : ∀ �
     hg.mono fun p h hp ↦ by rw [h]; exact M.starVol_of_ge hp.le _
   have hI : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t g = wienerIntegralLp B hB H f := by
     rw [← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after (hB.isFilteredPreBrownian hBmeas) H t
-        htH hBmeas g hvan, hgdef]
+        htH g hvan, hgdef]
     exact (DFunLike.congr_fun (WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT hB H hBmeas)
       f).symm
   have hdyn := M.log_bond_dynamics (T := t) le_rfl htH hα hφ hψ hX g hg

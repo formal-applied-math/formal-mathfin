@@ -633,8 +633,8 @@ private lemma libor_step_cross (h : IsBrownianFamily ![B, Z] 𝓕 P)
     have he := (show Measurable (fun p : Fin 2 → ℝ≥0 → ℝ ↦
       p 0 (t-s) * p 1 (t-s)) by fun_prop).comp hm'
     simpa [Y, F, Function.comp_def, add_tsub_cancel_of_le hst] using he
-  have hi := (memLp_increment h.left_law s t).integrable_mul
-    (memLp_increment h.right_law s t)
+  have hi := (memLp_increment h.left_law.toIsPreBrownianReal s t).integrable_mul
+    (memLp_increment h.right_law.toIsPreBrownianReal s t)
   have he := condExp_indep_eq hm (𝓕.le s) hy.stronglyMeasurable
     (h.future_independent s).symm
   have h0 : ∫ z, Y z ∂P = 0 := h.integral_increment_mul s t s t
@@ -785,8 +785,8 @@ private theorem libor_cross_normalized (h : IsBrownianFamily ![B, Z] 𝓕 P)
     ∀ᵐ ω ∂P, ∫ z, ((correlatedNoise ρ B Z t z - correlatedNoise ρ B Z s z) /
       Real.sqrt ((t : ℝ) - s)) * ((B t z - B s z) / Real.sqrt ((t : ℝ) - s))
         ∂condExpKernel P (𝓕 s) ω = ρ := by
-  have hi := (memLp_increment h.left_law s t).integrable_mul
-    (memLp_increment h.right_law s t)
+  have hi := (memLp_increment h.left_law.toIsPreBrownianReal s t).integrable_mul
+    (memLp_increment h.right_law.toIsPreBrownianReal s t)
   filter_upwards [libor_step_cross h hst.le, hi.condExpKernel_ae (m := 𝓕 s),
     libor_step_moments h.left hst.le 0 0] with ω he hi hm
   have hp : 0 < (t : ℝ) - s := sub_pos.mpr (NNReal.coe_lt_coe.mpr hst)

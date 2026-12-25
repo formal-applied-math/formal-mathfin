@@ -85,13 +85,16 @@ discounted price, stochastic integral against price, MSC 91G20, MSC 60H05, JEL G
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_eq_condExpL2)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 namespace MarketCompletenessInPrice
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
-  ItoIntegralAgainstMartingale ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter LpMulIsometry
+  ItoIntegralAgainstMartingale
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -101,7 +104,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 noncomputable def pricePath (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 → Ω → ℝ :=
-  fun t ω ↦ S₀ + (itoProcessCLM hB T t hBmeas σ : Ω → ℝ) ω
+  fun t ω ↦ S₀ + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t σ : Ω → ℝ) ω
 
 /-- **The price's increments are the Itô integral's.** The initial value cancels, so a
 Riemann–Stieltjes sum against `S` is one against `M = σ●B` — which is why integrating against
@@ -109,8 +112,8 @@ the price is `ItoIntegralAgainstMartingale`'s integral and needs no separate con
 theorem pricePath_sub (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (s t : ℝ≥0) (ω : Ω) :
     pricePath hB T hBmeas S₀ σ t ω - pricePath hB T hBmeas S₀ σ s ω
-      = (itoProcessCLM hB T t hBmeas σ : Ω → ℝ) ω
-          - (itoProcessCLM hB T s hBmeas σ : Ω → ℝ) ω := by
+      = (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t σ : Ω → ℝ) ω
+          - (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T s σ : Ω → ℝ) ω := by
   simp [pricePath]
 
 /-- **Completeness, in the price.** Every square-integrable `𝓕ᴮ_T`-claim is the terminal
@@ -126,12 +129,12 @@ theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
     (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
     (H : Lp ℝ 2 μ)
     (hHmeas : AEStronglyMeasurable[ItoIntegralL2.natFiltration hBmeas T] (⇑H) μ) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
-        + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+        + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   -- the hedge against `B`, from the market with the single loading `σ`
   obtain ⟨φ, hφ⟩ : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM hB T hBmeas φ ω := by
+      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω := by
     have key (ℱ : Filtration ℝ≥0 mΩ)
         (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
         (hW : IsFilteredPreBrownian B ℱ μ) (v : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
@@ -149,33 +152,33 @@ theorem exists_replicating_strategy_in_price (hBmeas : ∀ t, Measurable (B t))
     exact key _ hunique.symm (hB.isFilteredPreBrownian hBmeas) σ hσ hHmeas
   -- the type ascription matters: `exists_mulLI_eq` produces the `sqWeight` form, which is
   -- `bracketMeasure` only up to unfolding, and instance search does not unfold it
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable σ).measurable ψ
           = φ :=
     exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
-  have hval : itoIntegralAgainstCLM hB T hBmeas σ ψ = itoIntegralCLM hB T hBmeas φ := by
+  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ := by
     rw [itoIntegralAgainstCLM_apply, hψ]
   refine ⟨ψ, ?_, ?_⟩
   · change (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
-        + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω
+        + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω
     rw [hval]
     exact hφ
   -- uniqueness: two holdings with the same terminal wealth have the same image, and the
   -- integral against `S` is an isometry, hence injective
   intro ψ' hψ'
-  have hsame : itoIntegralAgainstCLM hB T hBmeas σ ψ'
-      = itoIntegralAgainstCLM hB T hBmeas σ ψ := by
+  have hsame : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ'
+      = itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ := by
     refine Lp.ext ?_
     have h1 : (fun ω ↦ (∫ ω, H ω ∂μ)
-        + (itoIntegralAgainstCLM hB T hBmeas σ ψ' : Ω → ℝ) ω) =ᵐ[μ]
-        fun ω ↦ (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+        + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω → ℝ) ω) =ᵐ[μ]
+        fun ω ↦ (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
       refine hψ'.symm.trans ?_
       rw [hval]
       exact hφ
     filter_upwards [h1] with ω hω
     linarith [hω]
   have hnorm : ‖ψ' - ψ‖ = 0 := by
-    rw [← norm_itoIntegralAgainstCLM (hB := hB) T hBmeas σ (ψ' - ψ), map_sub, hsame, sub_self,
+    rw [← norm_itoIntegralAgainstCLM (hB := hB) T σ (ψ' - ψ), map_sub, hsame, sub_self,
       norm_zero]
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
 
@@ -187,14 +190,14 @@ theorem superReplicationPrice_eq_sInf_in_price (hBmeas : ∀ t, Measurable (B t)
     (hσ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (σ : ℝ≥0 × Ω → ℝ) z ≠ 0)
     (H : Ω → ℝ) :
     superReplicationPrice hB T hBmeas H =
-      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T hBmeas σ),
-        H ≤ᵐ[μ] fun ω ↦ x + itoIntegralAgainstCLM hB T hBmeas σ ψ ω} := by
+      sInf {x | ∃ ψ : Lp ℝ 2 (bracketMeasure T σ),
+        H ≤ᵐ[μ] fun ω ↦ x + itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ ω} := by
   unfold superReplicationPrice
   congr 1
   ext x
   constructor
   · rintro ⟨φ, hφ⟩
-    obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure T hBmeas σ),
+    obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure T σ),
         mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
           (Lp.stronglyMeasurable σ).measurable ψ = φ :=
       exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
@@ -212,7 +215,7 @@ as `pricePath` up to a null set (`pricePathCondExp_ae_eq`), but built from `μ[�
 noncomputable def pricePathCondExp (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : ℝ≥0 → Ω → ℝ :=
-  fun t ω ↦ S₀ + (μ[⇑(itoIntegralCLM hB T hBmeas σ) | ItoIntegralL2.natFiltration hBmeas t]) ω
+  fun t ω ↦ S₀ + (μ[⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T σ) | ItoIntegralL2.natFiltration hBmeas t]) ω
 
 /-- **It is the same price.** `(σ●B)_t` is the `𝓕_t`-projection of the terminal integral
 (`itoProcessCLM_eq_condExpL2`), and the `L²` projection agrees a.e. with the conditional
@@ -220,7 +223,7 @@ expectation. -/
 theorem pricePathCondExp_ae_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (t : ℝ≥0) :
     pricePathCondExp hB T hBmeas S₀ σ t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t := by
-  have h := (Lp.memLp (itoIntegralCLM hB T hBmeas σ)).condExpL2_ae_eq_condExp
+  have h := (Lp.memLp (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T σ)).condExpL2_ae_eq_condExp
     (𝕜 := ℝ) ((ItoIntegralL2.natFiltration hBmeas).le t)
   rw [Lp.toLp_coeFn] at h
   filter_upwards [h] with ω hω
@@ -233,7 +236,7 @@ theorem pricePathCondExp_isMartingale (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     Martingale (pricePathCondExp hB T hBmeas S₀ σ) (ItoIntegralL2.natFiltration hBmeas) μ :=
   (martingale_const (ItoIntegralL2.natFiltration hBmeas) μ S₀).add
-    (martingale_condExp (⇑(itoIntegralCLM hB T hBmeas σ))
+    (martingale_condExp (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T σ))
       (ItoIntegralL2.natFiltration hBmeas) μ)
 
 /-- **The price has an adapted martingale version.** This is what makes a hypothesis of the form

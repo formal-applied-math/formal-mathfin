@@ -44,6 +44,8 @@ quadratic variation, Itô integral, bracket, realised variance, MSC 60H05
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_modification)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
@@ -51,12 +53,12 @@ open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
 open MathFinLib.FilteredIto.CommonPredictable
 open MathFinLib.ItoIntegralAgainstMartingale MathFinLib.LpMulIsometry MathFinLib.PointwiseBracket
 open MathFinLib.BracketCompensator MathFinLib.ItoLocalMartingale
-  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral MathFinLib.ItoIntegralProcessGeneral
-  MathFinLib.ItoIntegralProcessContinuousModification
+  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
+
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- The primitive `t ↦ ∫₀^{t∧T} g` of an integrable function of time is continuous. -/
 theorem continuous_setIntegral_Ioc_min_timeMeasure {T : ℝ≥0} {g : ℝ≥0 → ℝ}
@@ -76,22 +78,16 @@ theorem continuous_setIntegral_Ioc_min_timeMeasure {T : ℝ≥0} {g : ℝ≥0 �
   simp only [e]
   exact continuous_setIntegral_Iic hatom hg
 
-variable (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+variable (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
   (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-  (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-
-omit [IsProbabilityMeasure μ] in
-/-- For a complete measure the null-augmented Brownian filtration is complete. -/
-theorem isComplete_augFiltration [μ.IsComplete] (hBmeas : ∀ t, Measurable (B t)) :
-    (augFiltration (μ := μ) hBmeas).IsComplete μ :=
-  isComplete_nullAugmentation _
+  (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
 
 include hB hBcont
 
 /-- The continuous Itô integral vanishes at time `0`. -/
-theorem itoProcessCLM_zero : (itoProcessCLM hB T 0 hBmeas φ : Ω → ℝ) =ᵐ[μ] 0 := by
-  have h := itoContinuousMod_modification hB T hBmeas hBcont φ (zero_le (a := T))
-  have e (ω : Ω) : MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod T hBmeas φ 0 ω = 0 := by
+theorem itoProcessCLM_zero : (itoProcessCLM hB T 0 φ : Ω → ℝ) =ᵐ[μ] 0 := by
+  have h := itoContinuousMod_modification hB T hBcont φ (zero_le (a := T))
+  have e (ω : Ω) : MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod T B φ 0 ω = 0 := by
     refine Tendsto.limUnder_eq ?_
     simp only [MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_zero_time]
     exact tendsto_const_nhds
@@ -102,18 +98,18 @@ theorem itoProcessCLM_zero : (itoProcessCLM hB T 0 hBmeas φ : Ω → ℝ) =ᵐ[
 `bracketProcess` almost surely at each time. -/
 theorem exists_isBracket_itoProcess :
     ∃ M A : ℝ≥0 → Ω → ℝ,
-      IsBracket (augFiltration (μ := μ) hBmeas) μ M A ∧
-      Martingale M (augFiltration (μ := μ) hBmeas) μ ∧
+      IsBracket (nullAugmentation ℱ μ) μ M A ∧
+      Martingale M (nullAugmentation ℱ μ) μ ∧
       (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
-      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ) ∧
-      (∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t) := by
+      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ) ∧
+      (∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t) := by
   obtain ⟨X, hXeq, hXc, -, hXad⟩ :=
-    exists_continuous_localMartingale_modification hB T hBmeas hBcont φ
-  set 𝓖 := augFiltration (μ := μ) hBmeas with h𝓖
+    exists_continuous_localMartingale_modification hB T hBcont φ
+  set 𝓖 := nullAugmentation ℱ μ with h𝓖
   set M : ℝ≥0 → Ω → ℝ := fun t ω ↦ X (min t T) ω - X 0 ω with hM
-  have hMeq (t : ℝ≥0) : M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ := by
+  have hMeq (t : ℝ≥0) : M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ := by
     filter_upwards [hXeq _ (min_le_right t T), hXeq 0 zero_le,
-      itoProcessCLM_zero hB T hBmeas hBcont φ] with ω h1 h2 h3
+      itoProcessCLM_zero hB T hBcont φ] with ω h1 h2 h3
     simp only [hM, h1, h2, h3, Pi.zero_apply, sub_zero]
   have hMad : StronglyAdapted 𝓖 M := fun t ↦
     ((hXad _).mono (𝓖.mono (min_le_left t T))).sub ((hXad 0).mono (𝓖.mono zero_le))
@@ -122,11 +118,11 @@ theorem exists_isBracket_itoProcess :
   have hMm : Martingale M 𝓖 μ := by
     refine ⟨hMad, fun s t hst ↦ ?_⟩
     refine (condExp_congr_ae (hMeq t)).trans (EventuallyEq.trans ?_ (hMeq s).symm)
-    refine (condExp_sup_nulls ((natFiltration hBmeas).le s)
+    refine (condExp_sup_nulls (ℱ.le s)
       ((Lp.memLp _).integrable one_le_two)).trans ?_
-    exact condExp_itoProcessCLM_min hB T hBmeas φ hst
+    exact condExp_itoProcessCLM_min hB T φ hst
   -- a good set on which `φ²` is integrable in time
-  have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+  have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T ℱ) :=
     (Lp.memLp φ).integrable_sq
   have hsec : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ φ (s, ω) ^ 2) (Ioc 0 T) timeMeasure :=
     (integrable_of_integrable_trim _ hsq).prod_left_ae
@@ -135,15 +131,15 @@ theorem exists_isBracket_itoProcess :
     rw [ae_iff]
     exact hGnull
   have hG𝓖 (t : ℝ≥0) : MeasurableSet[𝓖 t] G :=
-    (le_sup_right : nullsAlg mΩ μ ≤ natFiltration hBmeas t ⊔ nullsAlg mΩ μ) _ hG
-  set A : ℝ≥0 → Ω → ℝ := fun t ↦ G.indicator (bracketProcess (μ := μ) T hBmeas φ t) with hA
-  have hAeq (t : ℝ≥0) : A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t :=
+    (le_sup_right : nullsAlg mΩ μ ≤ ℱ t ⊔ nullsAlg mΩ μ) _ hG
+  set A : ℝ≥0 → Ω → ℝ := fun t ↦ G.indicator (bracketProcess (μ := μ) T φ t) with hA
+  have hAeq (t : ℝ≥0) : A t =ᵐ[μ] bracketProcess (μ := μ) T φ t :=
     hGae.mono fun ω hω ↦ indicator_of_mem hω _
   have hAon {ω : Ω} (hω : ω ∈ G) (t : ℝ≥0) :
       A t ω = ∫ s in Ioc 0 (min t T), φ (s, ω) ^ 2 ∂timeMeasure :=
     indicator_of_mem hω _
   have hAad : StronglyAdapted 𝓖 A := fun t ↦
-    (((bracketProcess_adapted T hBmeas φ t).mono le_sup_left le_rfl).stronglyMeasurable).indicator
+    (((bracketProcess_adapted T φ t).mono le_sup_left le_rfl).stronglyMeasurable).indicator
       (hG𝓖 t)
   have hAc (ω : Ω) : Continuous fun t ↦ A t ω := by
     by_cases hω : ω ∈ G
@@ -162,33 +158,33 @@ theorem exists_isBracket_itoProcess :
       exact le_rfl
   have hA0 (ω : Ω) : A 0 ω = 0 := by
     by_cases hω : ω ∈ G
-    · exact (indicator_of_mem hω _).trans (bracketProcess_zero T hBmeas φ ω)
+    · exact (indicator_of_mem hω _).trans (bracketProcess_zero T φ ω)
     · exact indicator_of_notMem hω _
   -- the martingale `M² − A`
   have hMA : Martingale (fun t ω ↦ M t ω ^ 2 - A t ω) 𝓖 μ := by
     refine ⟨fun t ↦ ((hMad t).pow 2).sub (hAad t), fun s t hst ↦ ?_⟩
     have h (u : ℝ≥0) : (fun ω ↦ M u ω ^ 2 - A u ω) =ᵐ[μ]
-        fun ω ↦ (itoProcessCLM hB T (min u T) hBmeas φ : Ω → ℝ) ω ^ 2
-          - bracketProcess (μ := μ) T hBmeas φ (min u T) ω := by
+        fun ω ↦ (itoProcessCLM hB T (min u T) φ : Ω → ℝ) ω ^ 2
+          - bracketProcess (μ := μ) T φ (min u T) ω := by
       filter_upwards [hMeq u, hAeq u] with ω h1 h2
       rw [h1, h2, bracketProcess_def, bracketProcess_def, min_assoc, min_self]
     have hi (u : ℝ≥0) : Integrable (fun ω ↦ M u ω ^ 2 - A u ω) μ := by
       refine (Integrable.sub ((Lp.memLp _).integrable_sq) ?_).congr (h u).symm
-      rw [bracketProcess_eq T hBmeas φ (min_le_right u T)]
-      exact PointwiseBracket.integrable_bracketRep T hBmeas φ (min_le_right u T)
-    refine (condExp_sup_nulls ((natFiltration hBmeas).le s) (hi t)).trans ?_
+      rw [bracketProcess_eq T φ (min_le_right u T)]
+      exact PointwiseBracket.integrable_bracketRep T φ (min_le_right u T)
+    refine (condExp_sup_nulls (ℱ.le s) (hi t)).trans ?_
     refine (condExp_congr_ae (h t)).trans (EventuallyEq.trans ?_ (h s).symm)
     rcases le_total s T with hs | hs
     · rw [min_eq_left hs]
-      exact condExp_sq_sub_bracket hB T hBmeas φ (le_min hst hs) (min_le_right _ _)
+      exact condExp_sq_sub_bracket hB T φ (le_min hst hs) (min_le_right _ _)
     · rw [min_eq_right hs, min_eq_right (hs.trans hst)]
-      refine condExp_of_aestronglyMeasurable' ((natFiltration hBmeas).le s) ?_ ?_
-      · have h1 : AEStronglyMeasurable[natFiltration hBmeas s]
-            (itoProcessCLM hB T T hBmeas φ : Ω → ℝ) μ := by
-          obtain ⟨g, hg, hfg⟩ := itoProcessCLM_aeStronglyMeasurable hB T T hBmeas φ
-          exact ⟨g, hg.mono ((natFiltration hBmeas).mono hs), hfg⟩
-        exact (h1.pow 2).sub ((bracketProcess_adapted T hBmeas φ T).mono
-          ((natFiltration hBmeas).mono hs) le_rfl).stronglyMeasurable.aestronglyMeasurable
+      refine condExp_of_aestronglyMeasurable' (ℱ.le s) ?_ ?_
+      · have h1 : AEStronglyMeasurable[ℱ s]
+            (itoProcessCLM hB T T φ : Ω → ℝ) μ := by
+          obtain ⟨g, hg, hfg⟩ := itoProcessCLM_aeStronglyMeasurable hB T T φ
+          exact ⟨g, hg.mono (ℱ.mono hs), hfg⟩
+        exact (h1.pow 2).sub ((bracketProcess_adapted T φ T).mono
+          (ℱ.mono hs) le_rfl).stronglyMeasurable.aestronglyMeasurable
       · have := hi T
         refine this.congr ((h T).trans ?_)
         rw [min_self]
@@ -200,18 +196,18 @@ omit hB hBcont in
 /-- A continuous process equal to `bracketProcess` at each time equals it at all times, almost
 surely. -/
 theorem ae_forall_eq_bracketProcess {A : ℝ≥0 → Ω → ℝ} (hAc : ∀ ω, Continuous fun t ↦ A t ω)
-    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t) :
+    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t) :
     ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ φ (s, ω) ^ 2) (Ioc 0 T) timeMeasure ∧
-      ∀ t, A t ω = bracketProcess (μ := μ) T hBmeas φ t ω := by
-  have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+      ∀ t, A t ω = bracketProcess (μ := μ) T φ t ω := by
+  have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T ℱ) :=
     (Lp.memLp φ).integrable_sq
   have hsec : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ φ (s, ω) ^ 2) (Ioc 0 T) timeMeasure :=
     (integrable_of_integrable_trim _ hsq).prod_left_ae
   have hQ : ∀ᵐ ω ∂μ, ∀ n : ℕ, A (TopologicalSpace.denseSeq ℝ≥0 n) ω
-      = bracketProcess (μ := μ) T hBmeas φ (TopologicalSpace.denseSeq ℝ≥0 n) ω :=
+      = bracketProcess (μ := μ) T φ (TopologicalSpace.denseSeq ℝ≥0 n) ω :=
     ae_all_iff.2 fun n ↦ hAeq _
   filter_upwards [hsec, hQ] with ω h1 h2
-  have hc : Continuous fun t ↦ bracketProcess (μ := μ) T hBmeas φ t ω :=
+  have hc : Continuous fun t ↦ bracketProcess (μ := μ) T φ t ω :=
     continuous_setIntegral_Ioc_min_timeMeasure h1
   exact ⟨h1, fun t ↦ congrFun (Continuous.ext_on (TopologicalSpace.denseRange_denseSeq ℝ≥0)
     (hAc ω) hc (by rintro _ ⟨n, rfl⟩; exact h2 n)) t⟩
@@ -220,17 +216,17 @@ theorem ae_forall_eq_bracketProcess {A : ℝ≥0 → Ω → ℝ} (hAc : ∀ ω, 
 `[0, S]` in probability, along the dyadic grids. -/
 theorem tendsto_measure_sqSum_itoProcess [μ.IsComplete] :
     ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧
-      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ) ∧
+      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ) ∧
       ∀ (S : ℝ≥0) (ε : ℝ), 0 < ε → Tendsto (fun n ↦ μ {ω | ∃ t ≤ S,
         ε ≤ |sqSum M (fun k ↦ min (dyadicNode S n k) t) (2 ^ n) ω
-          - bracketProcess (μ := μ) T hBmeas φ t ω|}) atTop (𝓝 0) := by
+          - bracketProcess (μ := μ) T φ t ω|}) atTop (𝓝 0) := by
   obtain ⟨M, A, hA, hM, hMc, hM0, hMeq, hAeq⟩ :=
-    exists_isBracket_itoProcess hB T hBmeas hBcont φ
-  have : (augFiltration (μ := μ) hBmeas).IsComplete μ := isComplete_augFiltration hBmeas
+    exists_isBracket_itoProcess hB T hBcont φ
+  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ μ
   refine ⟨M, hMc, hMeq, fun S ε hε ↦ ?_⟩
   have h := (hA.isLocalBracket hMc).tendsto_measure_sqSum
     (Locally.of_prop ⟨hM, fun ω ↦ (hMc ω).isCadlag⟩) hM.stronglyAdapted hMc hM0 S hε
-  have hae := ae_forall_eq_bracketProcess T hBmeas φ (fun ω ↦ hA.continuous ω) hAeq
+  have hae := ae_forall_eq_bracketProcess T φ (fun ω ↦ hA.continuous ω) hAeq
   refine h.congr fun n ↦ measure_congr ?_
   filter_upwards [hae] with ω hω
   simp only [hω.2]
@@ -292,12 +288,12 @@ theorem IsBracket.tendsto_integral_abs_sqSum_sub {P : Measure Ω} [IsProbability
 `[0, S]`, where `M` is the continuous version of `∫ φ dB`. -/
 theorem tendsto_integral_abs_sqSum_itoProcess [μ.IsComplete] :
     ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧
-      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ) ∧
+      (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ) ∧
       ∀ S : ℝ≥0, Tendsto (fun n ↦ ∫ ω, |sqSum M (dyadicNode S n) (2 ^ n) ω
-        - bracketProcess (μ := μ) T hBmeas φ S ω| ∂μ) atTop (𝓝 0) := by
+        - bracketProcess (μ := μ) T φ S ω| ∂μ) atTop (𝓝 0) := by
   obtain ⟨M, A, hA, hM, hMc, hM0, hMeq, hAeq⟩ :=
-    exists_isBracket_itoProcess hB T hBmeas hBcont φ
-  have : (augFiltration (μ := μ) hBmeas).IsComplete μ := isComplete_augFiltration hBmeas
+    exists_isBracket_itoProcess hB T hBcont φ
+  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ μ
   refine ⟨M, hMc, hMeq, fun S ↦ ?_⟩
   have hL2 (t : ℝ≥0) : MemLp (M t) 2 μ := (Lp.memLp _).ae_eq (hMeq t).symm
   refine (hA.tendsto_integral_abs_sqSum_sub hM hL2 hMc hM0 S).congr fun n ↦
@@ -312,41 +308,41 @@ variable {M A : ℝ≥0 → Ω → ℝ}
 omit hB hBcont in
 /-- **The Doléans measure of an Itô integral** is `φ² dt dP`: on the predictable sets of the
 Brownian filtration it is `bracketMeasure`. -/
-theorem trim_doleans_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas) μ M A)
-    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t)
-    (hle : (natFiltration (mΩ := mΩ) hBmeas).predictable
-      ≤ (augFiltration (μ := μ) hBmeas).predictable) :
-    (hA.doleans T μ).trim hle = bracketMeasure (μ := μ) T hBmeas φ := by
-  refine @Measure.ext _ (natFiltration (mΩ := mΩ) hBmeas).predictable _ _ fun S hS ↦ ?_
-  have hφm : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] (φ : ℝ≥0 × Ω → ℝ) :=
+theorem trim_doleans_itoProcess (hA : IsBracket (nullAugmentation ℱ μ) μ M A)
+    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t)
+    (hle : ℱ.predictable
+      ≤ (nullAugmentation ℱ μ).predictable) :
+    (hA.doleans T μ).trim hle = bracketMeasure (μ := μ) T φ := by
+  refine @Measure.ext _ ℱ.predictable _ _ fun S hS ↦ ?_
+  have hφm : Measurable[ℱ.predictable] (φ : ℝ≥0 × Ω → ℝ) :=
     (Lp.stronglyMeasurable φ).measurable
   have hS' : @MeasurableSet (ℝ≥0 × Ω) Prod.instMeasurableSpace S :=
-    (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod S hS
+    ℱ.predictable_le_prod S hS
   have hf : Measurable (S.indicator fun z ↦ ‖φ z‖ₑ ^ 2) :=
-    ((hφm.mono (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod le_rfl).eNorm.pow_const
+    ((hφm.mono ℱ.predictable_le_prod le_rfl).eNorm.pow_const
       2).indicator hS'
-  have hfm : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
+  have hfm : Measurable[ℱ.predictable]
       fun z ↦ ‖φ z‖ₑ ^ 2 := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration (mΩ := mΩ) hBmeas).predictable
+    let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     exact hφm.eNorm.pow_const 2
   have key (ν : Measure (ℝ≥0 × Ω)) :
-      ((ν.trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod).withDensity
+      ((ν.trim ℱ.predictable_le_prod).withDensity
         fun z ↦ ‖φ z‖ₑ ^ 2) S = ∫⁻ z, S.indicator (fun z ↦ ‖φ z‖ₑ ^ 2) z ∂ν := by
     rw [withDensity_apply _ hS,
-      setLIntegral_trim (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod
+      setLIntegral_trim ℱ.predictable_le_prod
         hfm hS,
       lintegral_indicator hS']
-  have e : bracketMeasure (μ := μ) T hBmeas φ S
+  have e : bracketMeasure (μ := μ) T φ S
       = ∫⁻ z, S.indicator (fun z ↦ ‖φ z‖ₑ ^ 2) z ∂(timeMeasureT T).prod μ :=
     key ((timeMeasureT T).prod μ)
   rw [trim_measurableSet_eq _ hS, hA.doleans_apply T (hle S hS), e,
     lintegral_prod_symm _ hf.aemeasurable]
   refine lintegral_congr_ae ?_
-  filter_upwards [ae_forall_eq_bracketProcess T hBmeas φ (fun ω ↦ hA.continuous ω) hAeq]
+  filter_upwards [ae_forall_eq_bracketProcess T φ (fun ω ↦ hA.continuous ω) hAeq]
     with ω ⟨hint, hω⟩
   have hsec : MeasurableSet ((fun t : ℝ≥0 ↦ (t, ω)) ⁻¹' S) := measurable_prodMk_right hS'
   have hg : Measurable fun u : ℝ≥0 ↦ ‖φ (u, ω)‖ₑ ^ 2 :=
-    ((hφm.mono (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod le_rfl).comp
+    ((hφm.mono ℱ.predictable_le_prod le_rfl).comp
       measurable_prodMk_right).eNorm.pow_const 2
   have e : hA.pathMeasure T ω = (timeMeasureT T).withDensity fun u ↦ ‖φ (u, ω)‖ₑ ^ 2 := by
     refine Measure.ext_of_Iic _ _ fun x ↦ ?_
@@ -370,48 +366,48 @@ omit hBcont in
 /-- **The integral against a continuous Itô integral is the integral against it** of
 `ItoIntegralAgainstMartingale`: for `ψ ∈ L²(φ² dt dP)`,
 `∫₀ᵀ ψ dM = itoIntegralAgainstCLM ψ`. -/
-theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas) μ M A)
-    (hM : Martingale M (augFiltration (μ := μ) hBmeas) μ) (hL2 : ∀ t, MemLp (M t) 2 μ)
-    (hMeq : ∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) hBmeas φ)
-    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T hBmeas φ t)
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ))
+theorem integralCLM_itoProcess (hA : IsBracket (nullAugmentation ℱ μ) μ M A)
+    (hM : Martingale M (nullAugmentation ℱ μ) μ) (hL2 : ∀ t, MemLp (M t) 2 μ)
+    (hMeq : ∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ)
+    (hAeq : ∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t)
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ))
     (H : Lp ℝ 2 (hA.doleans T μ)) (hH : ⇑H =ᵐ[hA.doleans T μ] ⇑ψ) :
-    hA.integralCLM hL2 T H = itoIntegralAgainstCLM hB T hBmeas φ ψ := by
-  have hle : (natFiltration (mΩ := mΩ) hBmeas).predictable
-      ≤ (augFiltration (μ := μ) hBmeas).predictable := by
-    rw [← generateFrom_predictableRect (natFiltration hBmeas)]
+    hA.integralCLM hL2 T H = itoIntegralAgainstCLM hB T φ ψ := by
+  have hle : ℱ.predictable
+      ≤ (nullAugmentation ℱ μ).predictable := by
+    rw [← generateFrom_predictableRect ℱ]
     refine MeasurableSpace.generateFrom_le ?_
     rintro S (⟨F, hF, rfl⟩ | ⟨a, b, -, F, hF, rfl⟩)
     · exact measurableSet_predictable_singleton_bot_prod
-        ((le_sup_left : natFiltration hBmeas ⊥ ≤ augFiltration (μ := μ) hBmeas ⊥) _ hF)
+        ((le_sup_left : ℱ ⊥ ≤ nullAugmentation ℱ μ ⊥) _ hF)
     · exact measurableSet_predictable_Ioc_prod a b
-        ((le_sup_left : natFiltration hBmeas a ≤ augFiltration (μ := μ) hBmeas a) _ hF)
-  have htrim := trim_doleans_itoProcess T hBmeas φ hA hAeq hle
+        ((le_sup_left : ℱ a ≤ nullAugmentation ℱ μ a) _ hF)
+  have htrim := trim_doleans_itoProcess T φ hA hAeq hle
   have := hA.isFiniteMeasure_doleans_of_memLp T hL2
-  have : IsFiniteMeasure (bracketMeasure (μ := μ) T hBmeas φ) :=
+  have : IsFiniteMeasure (bracketMeasure (μ := μ) T φ) :=
     htrim ▸ inferInstance
-  have hν : ∀ᵐ z ∂bracketMeasure (μ := μ) T hBmeas φ, z.1 ∈ Ioc 0 T := by
+  have hν : ∀ᵐ z ∂bracketMeasure (μ := μ) T φ, z.1 ∈ Ioc 0 T := by
     rw [bracketMeasure_eq, sqWeight]
     refine (withDensity_absolutelyContinuous _ _).ae_le ?_
-    exact ae_fst_mem_Ioc_trimMeasureT (μ := μ) T (natFiltration hBmeas)
-  have hdense : DenseRange (simpleAssemblyOfMeasure T (natFiltration hBmeas)
-      (bracketMeasure (μ := μ) T hBmeas φ)) :=
+    exact ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ
+  have hdense : DenseRange (simpleAssemblyOfMeasure T ℱ
+      (bracketMeasure (μ := μ) T φ)) :=
     (dense_span_rectangles T _ _ hν).mono fun _ hf ↦
       LinearMap.mem_range.1 <| Submodule.span_le.2
         (by rintro _ ⟨a, b, hab, hbT, F, hF, rfl⟩; exact LinearMap.mem_range_self _ _) hf
-  have happ (n : ℕ) : ∃ V : TBoundedSP T (natFiltration hBmeas),
-      ‖ψ - simpleAssemblyOfMeasure T _ (bracketMeasure (μ := μ) T hBmeas φ) V‖ < (1 / 2) ^ n := by
+  have happ (n : ℕ) : ∃ V : TBoundedSP T ℱ,
+      ‖ψ - simpleAssemblyOfMeasure T _ (bracketMeasure (μ := μ) T φ) V‖ < (1 / 2) ^ n := by
     obtain ⟨V, hV⟩ := hdense.exists_dist_lt ψ (ε := (1 / 2) ^ n) (by positivity)
     exact ⟨V, by rwa [dist_eq_norm] at hV⟩
   choose V hV using happ
-  set S : ℕ → Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) :=
+  set S : ℕ → Lp ℝ 2 (bracketMeasure (μ := μ) T φ) :=
     fun n ↦ simpleAssemblyOfMeasure T _ _ (V n) with hS
   have hSψ : Tendsto S atTop (𝓝 ψ) := by
     refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ ↦ norm_nonneg _)
       (fun n ↦ (norm_sub_rev _ _).le.trans (hV n).le)
       (tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)))
   -- the same simple processes over the augmented filtration
-  set W : ℕ → TBoundedSP T (augFiltration (μ := μ) hBmeas) := fun n ↦
+  set W : ℕ → TBoundedSP T (nullAugmentation ℱ μ) := fun n ↦
     ⟨{ valueBot := (V n).val.valueBot
        value := (V n).val.value
        le_of_mem_support_value := (V n).val.le_of_mem_support_value
@@ -425,20 +421,20 @@ theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas)
     fun n ↦ simpleAssemblyOfMeasure T _ (hA.doleans T μ) (W n) with hS'
   have hS'H : Tendsto S' atTop (𝓝 H) := by
     have hnorm (n : ℕ) : ‖S' n - H‖ = ‖S n - ψ‖ := by
-      have hm : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
+      have hm : StronglyMeasurable[ℱ.predictable]
           (Function.uncurry ⇑(V n).val - ⇑ψ) :=
         by
-          have hv : StronglyMeasurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
+          have hv : StronglyMeasurable[ℱ.predictable]
               (Function.uncurry ⇑(V n).val) := (V n).val.isStronglyPredictable
           exact hv.sub (Lp.stronglyMeasurable ψ)
       have e1 : ⇑(S' n - H) =ᵐ[hA.doleans T μ] Function.uncurry ⇑(V n).val - ⇑ψ := by
         filter_upwards [Lp.coeFn_sub (S' n) H,
           coeFn_simpleAssemblyOfMeasure T _ (hA.doleans T μ) (W n), hH] with z h1 h2 h3
         rw [h1, Pi.sub_apply, Pi.sub_apply, h2, h3, hWu]
-      have e2 : ⇑(S n - ψ) =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
+      have e2 : ⇑(S n - ψ) =ᵐ[bracketMeasure (μ := μ) T φ]
           Function.uncurry ⇑(V n).val - ⇑ψ := by
         filter_upwards [Lp.coeFn_sub (S n) ψ, coeFn_simpleAssemblyOfMeasure T
-          (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) (V n)] with z h1 h2
+          ℱ (bracketMeasure (μ := μ) T φ) (V n)] with z h1 h2
         rw [h1, Pi.sub_apply, Pi.sub_apply, h2]
       have h := eLpNorm_trim (μ := hA.doleans T μ) (p := 2) hle hm
       rw [htrim] at h
@@ -446,11 +442,11 @@ theorem integralCLM_itoProcess (hA : IsBracket (augFiltration (μ := μ) hBmeas)
     exact tendsto_iff_norm_sub_tendsto_zero.2
       ((tendsto_iff_norm_sub_tendsto_zero.1 hSψ).congr fun n ↦ (hnorm n).symm)
   refine tendsto_nhds_unique (((hA.integralCLM hL2 T).continuous.tendsto H).comp hS'H)
-    ((((itoIntegralAgainstCLM hB T hBmeas φ).continuous.tendsto ψ).comp hSψ).congr fun n ↦ ?_)
-  refine Lp.ext ((itoIntegralAgainst_simpleProcess (hB := hB) T hBmeas φ (V n)).trans (.symm ?_))
+    ((((itoIntegralAgainstCLM hB T φ).continuous.tendsto ψ).comp hSψ).congr fun n ↦ ?_)
+  refine Lp.ext ((itoIntegralAgainst_simpleProcess (hB := hB) T φ (V n)).trans (.symm ?_))
   have hMp : ∀ᵐ ω ∂μ, ∀ p ∈ (V n).val.value.support,
-      (min p.2 T = p.2 ∧ min p.1 T = p.1) ∧ M p.2 ω = itoProcessCLM hB T p.2 hBmeas φ ω
-        ∧ M p.1 ω = itoProcessCLM hB T p.1 hBmeas φ ω := by
+      (min p.2 T = p.2 ∧ min p.1 T = p.1) ∧ M p.2 ω = itoProcessCLM hB T p.2 φ ω
+        ∧ M p.1 ω = itoProcessCLM hB T p.1 φ ω := by
     refine (Finset.eventually_all _).2 fun p hp ↦ ?_
     have h2 : min p.2 T = p.2 := min_eq_left ((V n).property p hp)
     have h1 : min p.1 T = p.1 :=

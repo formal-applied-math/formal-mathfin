@@ -124,11 +124,11 @@ theorem exists_continuous_version_itoContinuousMod {B : ℝ≥0 → Ω → ℝ}
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted (nullAugmentation ℱ μ) Z ∧
       (∀ ω, Continuous fun t ↦ Z t ω) ∧
-      ∀ᵐ ω ∂μ, ∀ t ≤ T, Z t ω = itoContinuousMod T hB.measurable_eval φ t ω :=
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, Z t ω = itoContinuousMod T B φ t ω :=
   exists_continuous_version le_sup_right
-    (fun t ↦ ((itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc φ
+    (fun t ↦ ((itoContinuousMod_isStronglyPredictable hB T hBc φ
       ).stronglyAdapted t).mono (le_sup_left : ℱ t ≤ nullAugmentation ℱ μ t))
-    (itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ)
+    (itoContinuousMod_continuousOn hB T hBc φ)
 
 /-- **Continuity of the local integral in probability.** Let the integrands `σ n` converge
 pointwise to `σ₀` on `(0,T]` and be bounded, uniformly in `n`, up to stopping times that almost
@@ -146,9 +146,9 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
   -- the kernels stopped at `τ N`
   have key (N : ℕ) : ∃ (φ : ℕ → Lp ℝ 2 ν) (ψ : Lp ℝ 2 ν), Tendsto φ atTop (𝓝 ψ) ∧
       (∀ n, ∀ᵐ ω ∂μ, τ N ω = T → localItoMod hB (hσ n) t ω =
-        itoContinuousMod T hB.measurable_eval (φ n) t ω) ∧
+        itoContinuousMod T B (φ n) t ω) ∧
       ∀ᵐ ω ∂μ, τ N ω = T → localItoMod hB hσ₀ t ω =
-        itoContinuousMod T hB.measurable_eval ψ t ω := by
+        itoContinuousMod T B ψ t ω := by
     obtain ⟨C, hC⟩ := hbound N
     set A : Set (ℝ≥0 × Ω) := stochIoc 0 fun ω ↦ (τ N ω : WithTop ℝ≥0)
     have hAm : MeasurableSet[ℱ.predictable] A :=
@@ -184,7 +184,7 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
     have hloc {u : ℝ≥0 → Ω → ℝ} (hu : PathwiseSquareIntegrable ℱ T u)
         (hv : MemLp (A.indicator (Function.uncurry u)) 2 ν) :
         ∀ᵐ ω ∂μ, τ N ω = T → localItoMod hB hu t ω =
-          itoContinuousMod T hB.measurable_eval (hv.toLp _) t ω := by
+          itoContinuousMod T B (hv.toLp _) t ω := by
       have hv' : PathwiseSquareIntegrable ℱ T (fun s ω ↦ A.indicator (Function.uncurry u) (s, ω)) :=
         { predictable := hsm hu
           integrable_sq := fun ω ↦ by
@@ -220,7 +220,7 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
   refine ENNReal.tendsto_atTop_zero.mpr fun δ hδ ↦ ?_
   obtain ⟨N, hN⟩ := (ENNReal.tendsto_atTop_zero.mp hbad) (δ / 2) (ENNReal.half_pos hδ.ne')
   obtain ⟨φ, ψ, hφ, hn, h₀⟩ := key N
-  have hrep (χ : Lp ℝ 2 ν) := itoContinuousMod_modification hB T hB.measurable_eval hBc χ ht
+  have hrep (χ : Lp ℝ 2 ν) := itoContinuousMod_modification hB T hBc χ ht
   have hI := tendstoInMeasure_of_tendsto_Lp
     (((CommonProcessGeneral.itoProcessCLM hB T t).continuous.tendsto ψ).comp hφ)
   rw [tendstoInMeasure_iff_norm] at hI

@@ -382,7 +382,7 @@ theorem itoIntegralCLMT_eq {g : ℝ≥0 × Ω → E} (hg : IsUnitBounded 𝓕 g)
       itoIntegralCLMT_simpleAssembly]
     symm
     refine (indicatorLpTwoCLM_eq_iff _).2 ?_
-    filter_upwards [(CommonL2.memLp_itoSimple hB hB.measurable_eval
+    filter_upwards [(CommonL2.memLp_itoSimple hB
       (iocSPT 𝓕 hab hbT hF).val).coeFn_toLp, hBe a (hab.trans hbT), hBe b hbT,
       Lp.coeFn_sub (J (bandVector hg b)) (J (bandVector hg a))] with ω h1 h2 h3 h4
     refine h1.trans ?_

@@ -61,7 +61,7 @@ theorem itoIntegralCLMT_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ
     rw [hV, h1, h3, Set.indicator_of_mem (show z ∈ Set.Ioc 0 T ×ˢ Set.univ from
       ⟨h2, Set.mem_univ _⟩), Function.const_apply]
   rw [← hconst, itoIntegralCLMT_simpleAssembly]
-  filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW hW.measurable_eval V.val).coeFn_toLp,
+  filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW V.val).coeFn_toLp,
     hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h1 h2
   refine Eq.trans ?_ h1.symm
   rw [hV, FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),

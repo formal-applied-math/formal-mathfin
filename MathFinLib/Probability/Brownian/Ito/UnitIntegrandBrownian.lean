@@ -32,7 +32,7 @@ where `N` is the continuous version of the integral: `M` and `M² − t` are mar
 ## What is not here
 
 `W` is one version of the integral, equal to it almost surely at each `t ≤ T`; after `T` it moves
-as `B` does. The filtration is `augFiltration`, the natural filtration of `B` with the null sets,
+as `B` does. The filtration is the given one with the null sets added,
 and `B` is assumed to have every path continuous.
 
 ## References
@@ -48,31 +48,32 @@ Lévy characterisation, Itô integral, Brownian motion, quadratic variation, MSC
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_zero_time)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral BracketCompensator PointwiseBracket
+open ItoIntegralL2 BracketCompensator PointwiseBracket
   ItoIntegralProcessLocalMartingaleGeneral ItoLocalMartingale
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **The bracket of a unit integrand is the clock.** If `φ² = 1` for `ds ⊗ dμ` then almost surely
 `⟨φ●B⟩_t = t` for `t ≤ T`. -/
-theorem bracketProcess_ae_eq_of_sq_eq_one (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), φ z ^ 2 = 1) {t : ℝ≥0}
+theorem bracketProcess_ae_eq_of_sq_eq_one (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), φ z ^ 2 = 1) {t : ℝ≥0}
     (ht : t ≤ T) :
-    bracketProcess (μ := μ) T hBmeas φ t =ᵐ[μ] fun _ ↦ (t : ℝ) := by
+    bracketProcess (μ := μ) T φ t =ᵐ[μ] fun _ ↦ (t : ℝ) := by
   have hswap : ∀ᵐ ω ∂μ, ∀ᵐ s ∂(timeMeasureT T), φ (s, ω) ^ 2 = 1 :=
     Measure.ae_ae_of_ae_prod
       ((Measure.measurePreserving_swap (μ := μ) (ν := timeMeasureT T)).quasiMeasurePreserving.ae
         (ae_of_ae_trim _ hφ))
   filter_upwards [hswap] with ω hω
-  rw [bracketProcess_eq T hBmeas φ ht]
+  rw [bracketProcess_eq T φ ht]
   change ∫ s in Set.Ioc (0 : ℝ≥0) t, φ (s, ω) ^ 2 ∂timeMeasure = (t : ℝ)
   rw [integral_congr_ae (g := fun _ ↦ (1 : ℝ))
     (ae_restrict_of_ae_restrict_of_subset (Set.Ioc_subset_Ioc_right ht) hω)]
@@ -82,42 +83,42 @@ theorem bracketProcess_ae_eq_of_sq_eq_one (T : ℝ≥0) (hBmeas : ∀ t, Measura
 Brownian motion with continuous paths and `φ` a predictable `L²` integrand on `[0, T]` with
 `φ² = 1` for `ds ⊗ dμ`. There is a continuous `W`, a filtered pre-Brownian motion for the
 null-augmented filtration of `B`, with `W_t = ∫₀^t φ dB` almost surely at each `t ≤ T`. -/
-theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsPreBrownianReal B μ)
-    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), φ z ^ 2 = 1) :
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), φ z ^ 2 = 1) :
     ∃ W : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ W t ω) ∧
-      IsFilteredPreBrownian W (augFiltration (μ := μ) hBmeas) μ ∧
-      ∀ t ≤ T, W t =ᵐ[μ] itoProcessCLM hB T t hBmeas φ := by
+      IsFilteredPreBrownian W (nullAugmentation ℱ μ) μ ∧
+      ∀ t ≤ T, W t =ᵐ[μ] itoProcessCLM hB T t φ := by
   obtain ⟨X, hXae, hXc, -, hXm⟩ :=
-    exists_continuous_localMartingale_modification hB T hBmeas hBcont φ
-  set 𝓖 := augFiltration (μ := μ) hBmeas with h𝓖
-  have : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
+    exists_continuous_localMartingale_modification hB T hBcont φ
+  set 𝓖 := nullAugmentation ℱ μ with h𝓖
+  have : IsFilteredPreBrownian B ℱ μ := hB
   have hac : μ ≪ μ := Measure.AbsolutelyContinuous.rfl
   have hBm : Martingale B 𝓖 μ := martingale_nullAugmentation_of_ac hac
-    (IsPreBrownianReal.isMartingale B (natFiltration hBmeas) μ)
+    (IsPreBrownianReal.isMartingale B ℱ μ)
   have hBq : Martingale (fun t ω ↦ B t ω ^ 2 - (t : ℝ)) 𝓖 μ :=
     martingale_nullAugmentation_of_ac hac IsFilteredPreBrownian.squareSubTime_isMartingale
   have hB2 (t : ℝ≥0) : MemLp (B t) 2 μ := (hB.hasLaw_eval t).memLp (memLp_id_gaussianReal 2)
   have hX2 {t : ℝ≥0} (ht : t ≤ T) : MemLp (X t) 2 μ :=
-    (Lp.memLp (itoProcessCLM hB T t hBmeas φ)).ae_eq (hXae t ht).symm
+    (Lp.memLp (itoProcessCLM hB T t φ)).ae_eq (hXae t ht).symm
   -- conditioning on the augmented filtration is conditioning on the natural one
   have hsup {s : ℝ≥0} {f : Ω → ℝ} (hf : Integrable f μ) :
-      μ[f | 𝓖 s] =ᵐ[μ] μ[f | natFiltration hBmeas s] :=
-    condExp_sup_nulls ((natFiltration hBmeas).le s) hf
+      μ[f | 𝓖 s] =ᵐ[μ] μ[f | ℱ s] :=
+    condExp_sup_nulls (ℱ.le s) hf
   -- the integral and its compensated square are martingales up to `T`
   have hN : Martingale (fun t ↦ X (min t T)) 𝓖 μ := by
     refine martingale_min_iff.2 ⟨fun t _ ↦ hXm t,
       fun t ht ↦ (hX2 ht).integrable one_le_two, fun s t hst ht ↦ ?_⟩
     refine (hXae s (hst.trans ht)).trans ?_
-    refine (itoIntegralProcessGen_isMartingale hB T hBmeas φ hst).symm.trans ?_
+    refine (itoIntegralProcessGen_isMartingale hB T φ hst).symm.trans ?_
     exact (condExp_congr_ae (hXae t ht).symm).trans
       (hsup ((hX2 ht).integrable one_le_two)).symm
   have hNq : Martingale (fun t ω ↦ X (min t T) ω ^ 2 - ((min t T : ℝ≥0) : ℝ)) 𝓖 μ := by
     have hq {t : ℝ≥0} (ht : t ≤ T) : (fun ω ↦ X t ω ^ 2 - (t : ℝ)) =ᵐ[μ] fun ω ↦
-        (itoProcessCLM hB T t hBmeas φ ω) ^ 2 - bracketProcess (μ := μ) T hBmeas φ t ω := by
-      filter_upwards [hXae t ht, bracketProcess_ae_eq_of_sq_eq_one T hBmeas φ hφ ht]
+        (itoProcessCLM hB T t φ ω) ^ 2 - bracketProcess (μ := μ) T φ t ω := by
+      filter_upwards [hXae t ht, bracketProcess_ae_eq_of_sq_eq_one T φ hφ ht]
         with ω h1 h2
       rw [h1, h2]
     have hqi {t : ℝ≥0} (ht : t ≤ T) : Integrable (fun ω ↦ X t ω ^ 2 - (t : ℝ)) μ :=
@@ -126,7 +127,7 @@ theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsPreBrownia
       ⟨fun t _ ↦ ((hXm t).pow 2).sub stronglyMeasurable_const, fun t ht ↦ hqi ht,
         fun s t hst ht ↦ ?_⟩
     refine (hq (hst.trans ht)).trans ?_
-    refine (condExp_sq_sub_bracket hB T hBmeas φ hst ht).symm.trans ?_
+    refine (condExp_sq_sub_bracket hB T φ hst ht).symm.trans ?_
     exact (condExp_congr_ae (hq ht).symm).trans (hsup (hqi ht)).symm
   -- the integral starts at `0`
   have hX0 : X 0 =ᵐ[μ] 0 := by

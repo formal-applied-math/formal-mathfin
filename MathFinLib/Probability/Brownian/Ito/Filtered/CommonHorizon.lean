@@ -190,15 +190,14 @@ theorem itoIntegralCLMT_extend (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ�
 
 /-- **Cross-horizon identity.** The horizon-`s` integral of the restriction of a horizon-`T`
 kernel is the horizon-`T` Itô process at time `s`. -/
-theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T : ℝ≥0} (hsT : s ≤ T) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLMT hB s (restrictKernel hsT φ) = itoProcessCLM hB T s φ := by
   rw [itoIntegralCLMT_extend hB hsT, extendCLM_apply]
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), s < p.1 →
       extendKernel hsT (restrictKernel hsT φ) p = 0 := by
     filter_upwards [coeFn_extendKernel hsT (restrictKernel hsT φ)] with p hp hsp
     rw [hp, Set.indicator_of_notMem (fun (h : p ∈ band0 s) => (not_le.mpr hsp) h.1.2)]
-  rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T s hsT hBmeas _ hafter]
+  rw [itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T s hsT _ hafter]
   have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ s →
       (φ - extendKernel hsT (restrictKernel hsT φ)) p = 0 := by
     filter_upwards [Lp.coeFn_sub φ (extendKernel hsT (restrictKernel hsT φ)),
@@ -207,7 +206,7 @@ theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s 
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p h1 h2 h3 h4 hps
     have hmem : p ∈ band0 s := ⟨⟨h4.1, hps⟩, Set.mem_univ _⟩
     rw [h1, Pi.sub_apply, h2, h3, Set.indicator_of_mem hmem, sub_self]
-  have h0 := CommonLocality.itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT hBmeas _ hbefore
+  have h0 := CommonLocality.itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT _ hbefore
   rw [map_sub, sub_eq_zero] at h0
   exact h0.symm
 
@@ -215,19 +214,19 @@ theorem itoIntegralCLMT_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s 
 theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) {t T : ℝ≥0} (htT : t ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ s ≤ t, itoContinuousMod t hB.measurable_eval (restrictKernel htT φ) s ω
-      = itoContinuousMod T hB.measurable_eval φ s ω := by
+    ∀ᵐ ω ∂μ, ∀ s ≤ t, itoContinuousMod t B (restrictKernel htT φ) s ω
+      = itoContinuousMod T B φ s ω := by
   refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _
-    (itoContinuousMod_continuousOn hB t hB.measurable_eval hBc _)
+    (itoContinuousMod_continuousOn hB t hBc _)
     (by
-      filter_upwards [itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ] with ω hω
+      filter_upwards [itoContinuousMod_continuousOn hB T hBc φ] with ω hω
       exact hω.mono (Set.Icc_subset_Icc le_rfl htT)) fun s hs => ?_
-  have e1 := itoContinuousMod_modification hB t hB.measurable_eval hBc (restrictKernel htT φ) hs
-  have e2 := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (hs.trans htT)
+  have e1 := itoContinuousMod_modification hB t hBc (restrictKernel htT φ) hs
+  have e2 := itoContinuousMod_modification hB T hBc φ (hs.trans htT)
   have e3 : itoProcessCLM hB t s (restrictKernel htT φ)
       = itoProcessCLM hB T s φ := by
-    rw [← itoIntegralCLMT_restrictKernel hB hs hB.measurable_eval,
-      ← itoIntegralCLMT_restrictKernel hB (hs.trans htT) hB.measurable_eval,
+    rw [← itoIntegralCLMT_restrictKernel hB hs,
+      ← itoIntegralCLMT_restrictKernel hB (hs.trans htT),
       restrictKernel_restrictKernel]
   rw [e3] at e1
   exact e1.trans e2.symm

@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
 public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 
 /-!
@@ -45,8 +45,7 @@ open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfter
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralL2
-open ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter ItoIntegralL2
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

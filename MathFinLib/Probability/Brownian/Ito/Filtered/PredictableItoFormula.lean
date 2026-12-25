@@ -277,7 +277,7 @@ theorem exists_subseq_tendstoUniformlyOn_localItoMod {κ : Type*} [Finite κ]
   have := Fintype.ofFinite κ
   choose h h₀ hL using fun k ↦ exists_memLp_tendsto_toLp (fun n ↦ (hσ k n).predictable)
     (hσ₀ k).predictable hG (fun n ↦ ae_of_all _ fun p ↦ hσG k n p.1 p.2) (hlim k)
-  let Φ (k : κ) := CommonPathCLM.itoPathCLM (hW k) T (hW k).measurable_eval (hWc k)
+  let Φ (k : κ) := CommonPathCLM.itoPathCLM (hW k) T (hWc k)
   let F (k : κ) (n : ℕ) (ω : Ω) : ℝ := ‖(Φ k ((h k n).toLp _) - Φ k ((h₀ k).toLp _)) ω‖
   have hF (k : κ) : Tendsto (fun n ↦ ∫ ω, |F k n ω| ∂μ) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n ↦ ‖Φ k ((h k n).toLp _) - Φ k ((h₀ k).toLp _)‖) atTop (𝓝 0) :=
@@ -290,7 +290,7 @@ theorem exists_subseq_tendstoUniformlyOn_localItoMod {κ : Type*} [Finite κ]
   have hrep (k : κ) {u : ℝ≥0 → Ω → ℝ} (hu : PathwiseSquareIntegrable ℱ T u)
       (hm : MemLp (Function.uncurry u) 2 (trimMeasureT (μ := μ) T ℱ)) :
       ∀ᵐ ω ∂μ, ∀ s : Icc (0 : ℝ≥0) T, Φ k (hm.toLp _) ω s = localItoMod (hW k) hu s ω := by
-    filter_upwards [CommonPathCLM.itoPathCLM_apply_ae (hW k) T (hW k).measurable_eval (hWc k)
+    filter_upwards [CommonPathCLM.itoPathCLM_apply_ae (hW k) T (hWc k)
       (hm.toLp _), localItoMod_eq_continuousMod (hW k) (hWc k) hu _ hm.coeFn_toLp] with ω h1 h2 s
     rw [h1 s, h2 s s.2.2]
   refine ⟨ns, hns, ?_⟩
@@ -315,7 +315,7 @@ theorem localItoMod_ae_eq_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) {t : ℝ≥0} (ht : t ≤ T) :
     localItoMod hB hσ t =ᵐ[μ] CommonProcessGeneral.itoProcessCLM hB T t (h.toLp _) := by
   filter_upwards [localItoMod_eq_continuousMod hB hBc hσ _ h.coeFn_toLp,
-    itoContinuousMod_modification hB T hB.measurable_eval hBc (h.toLp _) ht] with ω h1 h2
+    itoContinuousMod_modification hB T hBc (h.toLp _) ht] with ω h1 h2
   rw [h1 t ht, h2]
 
 /-- For an integrand in `L²(dt ⊗ P)` the local integral at the horizon is integrable. -/
@@ -410,8 +410,8 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
     exact measurableSet_eq_fun hψ.predictable.measurable
       ((measurable_stopFactor hτ).mul hσ.predictable.measurable)
   have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T ψ n ω → t ≤ energyStop T σ n ω →
-      itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω
-        = itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) (min t (τ ω)) ω := by
+      itoContinuousMod T B (energyKernel (μ := μ) hψ n) t ω
+        = itoContinuousMod T B (energyKernel (μ := μ) hσ n) (min t (τ ω)) ω := by
     have hρ := (isStop_energyStop hψ n).min_of_isStop (isStop_energyStop hσ n)
     have hKer : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ,
         p.1 ≤ min (energyStop T ψ n p.2) (energyStop T σ n p.2) →
@@ -421,8 +421,7 @@ theorem localItoMod_stop (hB : IsFilteredPreBrownian B ℱ μ)
       rw [le_min_iff] at hle
       rw [h₁, h₃, h₂]
       simpa [energyTrunc_apply, hle.1, hle.2, Function.uncurry] using h₀
-    filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T
-      hB.measurable_eval hBc hτ (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
+    filter_upwards [continuousMod_eq_until hB hBc hρ hKer, itoContinuousMod_stopKernel hB T hBc hτ (energyKernel (μ := μ) hσ n)] with ω h₁ h₂ t ht hp hs
     rw [h₁ t ht (le_min hp hs), h₂ t ht]
   filter_upwards [localItoMod_eq_energyMod hB hBc hψ, localItoMod_eq_energyMod hB hBc hσ,
     ae_all_iff.2 hAgree] with ω h₁ h₂ h₃ t ht
@@ -440,7 +439,7 @@ theorem isStronglyPredictable_mul_indicator_Ioi (hσ : IsStronglyPredictable ℱ
     {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
     IsStronglyPredictable ℱ fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s := by
   refine (congrArg StronglyMeasurable[ℱ.predictable] (funext fun p ↦ ?_)).mp
-    ((CommonLocality.measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ measurable_const)
+    ((CommonLocality.measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ))
       hZ).stronglyMeasurable.mul hσ)
   by_cases h : a < p.1 <;> simp [afterFactor, h, Function.uncurry]
 
@@ -462,26 +461,26 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {a : ℝ≥0} (ha : a ≤ T) {Z : Ω → ℝ}
     (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hB.measurable_eval
-      (CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ) t ω
-        = Z ω * (itoContinuousMod T hB.measurable_eval φ t ω
-          - itoContinuousMod T hB.measurable_eval φ (min t a) ω) := by
-  have hc := itoContinuousMod_continuousOn hB T hB.measurable_eval hBc (μ := μ)
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T B
+      (CommonLocality.smulAdapted T a Z hZ K hK φ) t ω
+        = Z ω * (itoContinuousMod T B φ t ω
+          - itoContinuousMod T B φ (min t a) ω) := by
+  have hc := itoContinuousMod_continuousOn hB T hBc (μ := μ)
   have hm := fun κ {t} (ht : t ≤ T) ↦
-    itoContinuousMod_modification hB T hB.measurable_eval hBc κ ht
+    itoContinuousMod_modification hB T hBc κ ht
   have hT : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ, p.1 ≤ T :=
     ae_trimMeasureT_of_ae_ae (S := {p | p.1 ≤ T})
       (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Iic)
       (ae_of_all _ fun _ ↦ (ae_restrict_mem measurableSet_Ioc).mono fun _ h ↦ h.2)
   -- the factor already cuts the kernel to the band `(a, T]`
-  have hφ : CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK
-      (band T a T hB.measurable_eval φ)
-        = CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ := by
+  have hφ : CommonLocality.smulAdapted T a Z hZ K hK
+      (band T a T φ)
+        = CommonLocality.smulAdapted T a Z hZ K hK φ := by
     refine Lp.ext ?_
-    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK
-        (band T a T hB.measurable_eval φ),
-      CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK φ,
-      coeFn_band T a T hB.measurable_eval φ, hT] with p h1 h2 h3 h4
+    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
+        (band T a T φ),
+      CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK φ,
+      coeFn_band T a T φ, hT] with p h1 h2 h3 h4
     rw [h1, h2, h3, ite_eq_right (not_lt.2 h4), sub_zero]
     by_cases h : a < p.1 <;> simp [afterFactor, h]
   refine FilteredIto.ae_forall_eq_of_continuousOn T (hc _) ?_ fun t ht ↦ ?_
@@ -489,8 +488,8 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
     exact continuousOn_const.mul (h.sub (h.comp
       (continuous_id.min continuous_const).continuousOn
       fun t ht ↦ ⟨zero_le, (min_le_left t a).trans ht.2⟩))
-  · filter_upwards [itoProcessCLM_smulAdapted_band hB T a T t ha le_rfl ht hB.measurable_eval Z hZ K
-        hK φ, hm (CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK φ) ht, hm φ ht,
+  · filter_upwards [itoProcessCLM_smulAdapted_band hB T a T t ha le_rfl ht Z hZ K
+        hK φ, hm (CommonLocality.smulAdapted T a Z hZ K hK φ) ht, hm φ ht,
       hm φ ((min_le_right a t).trans ht)] with ω h1 h2 h3 h4
     simp only [hφ, min_eq_right ht] at h1
     rw [h2, h3, min_comm t a, h4, h1]
@@ -520,16 +519,16 @@ theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
       ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hψ t ω
         = Z ω * (localItoMod hB hσ t ω - localItoMod hB hσ (min t a) ω) := by
     have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T σ n ω → t ≤ energyStop T ψ n ω →
-        itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω
-          = Z ω * (itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω
-            - itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) (min t a) ω) := by
+        itoContinuousMod T B (energyKernel (μ := μ) hψ n) t ω
+          = Z ω * (itoContinuousMod T B (energyKernel (μ := μ) hσ n) t ω
+            - itoContinuousMod T B (energyKernel (μ := μ) hσ n) (min t a) ω) := by
       have hρ := (isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n)
       have hKer : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ,
           p.1 ≤ min (energyStop T σ n p.2) (energyStop T ψ n p.2) →
-          energyKernel (μ := μ) hψ n p = CommonLocality.smulAdapted T a hB.measurable_eval Z hZ K hK
+          energyKernel (μ := μ) hψ n p = CommonLocality.smulAdapted T a Z hZ K hK
             (energyKernel (μ := μ) hσ n) p := by
         filter_upwards [coe_energyKernel (μ := μ) hσ n, coe_energyKernel (μ := μ) hψ n,
-          CommonLocality.coeFn_smulAdapted_afterFactor T a hB.measurable_eval Z hZ K hK
+          CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
             (energyKernel (μ := μ) hσ n)] with p h1 h2 h3 hle
         rw [le_min_iff] at hle
         rw [h2, h3, h1, energyTrunc_apply, energyTrunc_apply, ite_eq_left hle.1, ite_eq_left hle.2]

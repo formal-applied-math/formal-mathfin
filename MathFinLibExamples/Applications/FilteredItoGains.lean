@@ -82,9 +82,9 @@ theorem gainBarrier_initialInformation {J : Type*} {B : J → ℝ≥0 → Ω →
     let hB' := hB.sup_const m₀.property hIndep
     let hle : ∀ t, ℱ t ≤ (ℱ ⊔ Filtration.const ℝ≥0 m₀ m₀.property) t := fun _ ↦ le_sup_left
     ∀ᵐ ω ∂μ,
-      (∃ t ≤ T, barrier ≤ itoContinuousMod T (hB'.filtered j).measurable_eval
+      (∃ t ≤ T, barrier ≤ itoContinuousMod T _
         (lpLift hle T f) t ω) ↔
-      ∃ t ≤ T, barrier ≤ itoContinuousMod T (hB.filtered j).measurable_eval f t ω := by
+      ∃ t ≤ T, barrier ≤ itoContinuousMod T (B j) f t ω := by
   dsimp only
   filter_upwards [continuousMod_commutes (fun _ ↦ le_sup_left) (hB.filtered j)
     ((hB.sup_const m₀.property hIndep).filtered j) hBc T f] with ω hω

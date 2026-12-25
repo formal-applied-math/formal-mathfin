@@ -72,6 +72,8 @@ JEL E43, MSC 91G30
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable
   (trimMeasureT timeMeasureT ae_fst_mem_Ioc_trimMeasureT)
@@ -107,7 +109,6 @@ The deterministic embedding of `σ 𝟙_{(0,H]}` agrees up to `t` with that of t
 theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (H : ℝ≥0) (σ : ℝ) {t : ℝ≥0} (ht : t ≤ H) :
     itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t
-        (detEmbed (μ := μ) H hBmeas (constKernel H σ))
       =ᵐ[μ] fun ω ↦ σ * (B t ω - B 0 ω) := by
   obtain ⟨i, hi⟩ : ∃ i : WienerIntegralL2.StepIndex H, i.1 = ((0 : ℝ≥0), t) :=
     ⟨⟨(0, t), zero_le, ht⟩, rfl⟩
@@ -117,8 +118,8 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
   set g : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) H)) := σ • stepIndicatorLp H i with hg
   have hproc : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t φ
       = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) H
-        (φ - restrictAfterCLM H t hBmeas φ) := by
-    erw [map_sub, itoIntegralCLMT_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t ht hBmeas
+        (φ - restrictAfterCLM H t φ) := by
+    erw [map_sub, itoIntegralCLMT_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t ht
         φ, sub_sub_cancel]
   -- `φ - 𝟙_{(t,H]} φ` is the embedding of the step `σ 𝟙_{(0,t]}`
   have hgc : ⇑g =ᵐ[volume.restrict (Ioc (0 : ℝ) H)]
@@ -129,10 +130,10 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
     rw [hg, h1, Pi.smul_apply, h3, smul_eq_mul]
   have hDg := coeFn_detEmbed (μ := μ) H hBmeas hgc
   have hDφ := coeFn_detEmbed (μ := μ) H hBmeas (coeFn_constKernel H σ)
-  have hsub : φ - restrictAfterCLM H t hBmeas φ = detEmbed (μ := μ) H hBmeas g := by
+  have hsub : φ - restrictAfterCLM H t φ = detEmbed (μ := μ) H hBmeas g := by
     refine Lp.ext ?_
-    filter_upwards [Lp.coeFn_sub φ (restrictAfterCLM H t hBmeas φ),
-      coeFn_restrictAfterCLM H t hBmeas φ, hDφ, hDg,
+    filter_upwards [Lp.coeFn_sub φ (restrictAfterCLM H t φ),
+      coeFn_restrictAfterCLM H t φ, hDφ, hDg,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) H (natFiltration hBmeas)] with p h1 h2 h3 h4 h5
     have h3' : φ p = σ := h3
     rw [h1, Pi.sub_apply, h2, h3', h4]

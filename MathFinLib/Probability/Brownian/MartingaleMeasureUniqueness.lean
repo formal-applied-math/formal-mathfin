@@ -40,13 +40,16 @@ measure, MSC 60H05, MSC 60G44, MSC 91G20
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralCLM ItoIntegralL2 ItoIntegralProcessGeneral
+open ItoIntegralL2
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -59,8 +62,8 @@ of `ψ` is `X_T − X_0` for a martingale `X` of the Brownian filtration, the in
 `(ψ●B)_t = X_t − X_0` for `t ≤ T`. -/
 lemma itoProcessCLM_ae_eq_of_martingale (T : ℝ≥0) (hX : Martingale X (natFiltration hBmeas) μ)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas ψ) {t : ℝ≥0} (ht : t ≤ T) :
-    itoProcessCLM hB T t hBmeas ψ =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ) {t : ℝ≥0} (ht : t ≤ T) :
+    itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t ψ =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
   have h := ae_sum_itoProcessCLM_eq_of_martingale
     (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)) T hX (fun _ : Unit ↦ ψ)
     (by rw [Fintype.sum_unique]; exact hψ) ht
@@ -73,11 +76,11 @@ predictable rectangle. -/
 theorem integral_rectangle_eq_setIntegral_itoIntegral_mul_increment (T : ℝ≥0)
     (hX : Martingale X (natFiltration hBmeas) μ)
     (ψ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas ψ)
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ)
     {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T)
     {A : Set Ω} (hA : MeasurableSet[natFiltration hBmeas s] A) :
     (∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) =
-      ∫ ω in A, itoIntegralCLM hB T hBmeas φ ω * (X u ω - X s ω) ∂μ := by
+      ∫ ω in A, itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ ω * (X u ω - X s ω) ∂μ := by
   have h := setIntegral_sum_mul_eq_setIntegral_mul_increment
     (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)) T hX (fun _ : Unit ↦ ψ)
     (fun _ ↦ φ) (by rw [Fintype.sum_unique]; exact hψ) hsu huT hA

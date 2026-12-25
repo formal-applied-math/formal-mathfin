@@ -178,11 +178,11 @@ open WienerIntegralL2 in
 lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (i : StepIndex T) :
-    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas
+    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas)
       (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
   MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
-    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) hBmeas i.2.1 i.2.2
+    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) i.2.1 i.2.2
       (F := Set.univ) MeasurableSet.univ) ω).trans (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 in

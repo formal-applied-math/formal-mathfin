@@ -93,8 +93,7 @@ private lemma norm_sum_itoProcessCLM_sq (hB : IsBrownianFamily B ℱ P) {t : ℝ
     (hφ : ∀ j, ⇑(φ j) =ᵐ[trimMeasureT (μ := P) T ℱ] Function.uncurry (γ j)) :
     ‖∑ j, itoProcessCLM (hB.filtered j) T t (φ j)‖ ^ 2
       = ∫ s in Ioc 0 t, ∑ j, ∫ ω, γ j s ω ^ 2 ∂P ∂timeMeasure := by
-  simp_rw [← fun j ↦ itoIntegralCLMT_restrictKernel (hB.filtered j) ht
-    (hB.filtered j).measurable_eval (φ j)]
+  simp_rw [← fun j ↦ itoIntegralCLMT_restrictKernel (hB.filtered j) ht (φ j)]
   rw [hB.norm_sum_itoIntegralCLMT_sq, integral_finsetSum]
   · refine Finset.sum_congr rfl fun j _ ↦ ?_
     have hae : ⇑(restrictKernel ht (φ j)) =ᵐ[trimMeasureT (μ := P) t ℱ] Function.uncurry (γ j) :=
@@ -112,7 +111,7 @@ private lemma integral_sum_itoProcessCLM (hB : IsBrownianFamily B ℱ P) {t : �
     ∫ ω, ∑ j, itoProcessCLM (hB.filtered j) T t (φ j) ω ∂P = 0 := by
   rw [integral_finsetSum _ fun j _ ↦ (Lp.memLp _).integrable one_le_two]
   refine Finset.sum_eq_zero fun j _ ↦ ?_
-  rw [← itoIntegralCLMT_restrictKernel (hB.filtered j) ht (hB.filtered j).measurable_eval,
+  rw [← itoIntegralCLMT_restrictKernel (hB.filtered j) ht,
     integral_itoIntegralCLMT]
 
 /-! ### Mean and second moment -/
@@ -128,8 +127,7 @@ private lemma ae_eq_parts (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Conti
     ∀ᵐ ω ∂P, w t ω = c + ∫ s in Ioc 0 t, α s ω ∂timeMeasure
       + ∑ j, itoProcessCLM (hB.filtered j) T t (φ j) ω := by
   filter_upwards [hw, ae_all_iff.mpr fun j ↦ localItoMod_eq_continuousMod (hB.filtered j) (hBc j)
-    (hγ j) (φ j) (hφ j), ae_all_iff.mpr fun j ↦ itoContinuousMod_modification (hB.filtered j) T
-    (hB.filtered j).measurable_eval (hBc j) (φ j) ht] with ω h₁ h₂ h₃
+    (hγ j) (φ j) (hφ j), ae_all_iff.mpr fun j ↦ itoContinuousMod_modification (hB.filtered j) T (hBc j) (φ j) ht] with ω h₁ h₂ h₃
   rw [h₁]
   congr 1
   exact Finset.sum_congr rfl fun j _ ↦ (h₂ j t ht).trans (h₃ j)
@@ -437,7 +435,7 @@ private lemma localItoMod_stop_ae_eq {W γ : ℝ≥0 → Ω → ℝ} (hW : IsFil
     (fun ω ↦ localItoMod hW hγ (ρ ω) ω)
       =ᵐ[P] itoIntegralCLMT hW T (stopKernel T hρ (energyKernel (μ := P) hγ n)) := by
   filter_upwards [localItoMod_eq_energyMod hW hWc hγ,
-    itoIntegralCLMT_stopKernel hW T hW.measurable_eval hWc hρ (energyKernel (μ := P) hγ n)]
+    itoIntegralCLMT_stopKernel hW T hWc hρ (energyKernel (μ := P) hγ n)]
     with ω h1 h2
   rw [h2, h1 n (ρ ω) (hρT ω) (hρn ω), min_eq_right (hρT ω)]
 

@@ -106,21 +106,21 @@ lemma coeFn_oneKernel (T : ℝ≥0) :
     ⇑(oneKernel (μ := μ) (ℱ := ℱ) T) =ᵐ[trimMeasureT (μ := μ) T ℱ] fun _ ↦ (1 : ℝ) :=
   (memLp_const (1 : ℝ)).coeFn_toLp
 
-lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
+lemma oneKernel_eq (T : ℝ≥0) :
     oneKernel (μ := μ) (ℱ := ℱ) T = simpleAssemblyT (μ := μ) T ℱ
-      (stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
+      (stepSP (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
         measurable_const (M := 1) (fun _ ↦ by simp)) := by
   refine Lp.ext ?_
   filter_upwards [coeFn_oneKernel (μ := μ) (ℱ := ℱ) T,
-    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP (zero_le : (0 : ℝ≥0) ≤ T) le_rfl
       (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1) (fun _ ↦ by simp)).val).coeFn_toLp,
     ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p h1 h2 h3
   rw [h1]
-  show (1 : ℝ) = ⇑((memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP hWmeas
+  show (1 : ℝ) = ⇑((memLp_uncurry_trimMeasureT (μ := μ) T ℱ (stepSP
     (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1)
       (fun _ ↦ by simp)).val).toLp _) p
   rw [h2]
-  show (1 : ℝ) = ⇑(stepSP hWmeas (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
+  show (1 : ℝ) = ⇑(stepSP (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
       measurable_const (M := 1) (fun _ ↦ by simp) : TBoundedSP T ℱ).val p.1 p.2
   rw [CommonLocality.coe_stepSP, Set.indicator_of_mem h3]
 
@@ -128,8 +128,8 @@ lemma oneKernel_eq (hWmeas : ∀ t, Measurable (W t)) (T : ℝ≥0) :
 theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ≥0) (htT : t ≤ T) :
     (itoProcessCLM hW T t (oneKernel (μ := μ) (ℱ := ℱ) T) : Ω → ℝ) =ᵐ[μ]
       fun ω ↦ W t ω - W 0 ω := by
-  rw [oneKernel_eq hW.measurable_eval T, itoProcessCLM_simpleAssemblyT]
-  filter_upwards [(memLp_itoSimpleProcess hW hW.measurable_eval (stepSP hW.measurable_eval
+  rw [oneKernel_eq T, itoProcessCLM_simpleAssemblyT]
+  filter_upwards [(memLp_itoSimpleProcess hW (stepSP
     (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ)) measurable_const (M := 1)
       (fun _ ↦ by simp) : TBoundedSP T ℱ).val t).coeFn_toLp] with ω hω
   rw [itoSimpleProcessLp, hω, itoSimpleProcess_apply]
@@ -141,37 +141,37 @@ theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ
 /-! ### Freezing defects -/
 
 /-- The freezing defect kernel `𝟙_{(tⱼ,tⱼ₊₁]}·(φ − h(tⱼ))`. -/
-noncomputable def defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (W u))
+noncomputable def defectKernel (T : ℝ≥0) (n j : ℕ)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-    - CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+  band T (unifPart T n j) (unifPart T n (j + 1)) φ
+    - CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
         (fun ω ↦ hhb _ ω)
-      (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))
+      (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T))
 
-lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (W u))
+lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⇑(defectKernel T n j hWmeas h hha C hhb φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+    ⇑(defectKernel T n j h hha C hhb φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun p ↦ bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1 * (φ p - h (unifPart T n j) p.2) := by
   have hmono := upart_mono T n (Nat.le_succ j)
-  have e1 := Lp.coeFn_sub (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ)
-      (CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+  have e1 := Lp.coeFn_sub (band T (unifPart T n j) (unifPart T n (j + 1)) φ)
+      (CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
           (fun ω ↦ hhb _ ω)
-        (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T)))
-  have e2 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-  have e3 := CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n j) hWmeas (h
+        (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T)))
+  have e2 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1)) φ
+  have e3 := CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n j) (h
       (unifPart T n j)) (hha _) C
-      (fun ω ↦ hhb _ ω) (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ :=
+      (fun ω ↦ hhb _ ω) (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ :=
             μ) (ℱ := ℱ) T))
-  have e4 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas
+  have e4 := coeFn_band T (unifPart T n j) (unifPart T n (j + 1))
     (oneKernel (μ := μ) (ℱ := ℱ) T)
   have e5 := coeFn_oneKernel (μ := μ) (ℱ := ℱ) T
   filter_upwards [e1, e2, e3, e4, e5] with p h1 h2 h3 h4 h5
-  show ⇑(band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas φ
-    - CommonLocality.smulAdapted T (unifPart T n j) hWmeas (h (unifPart T n j)) (hha _) C
+  show ⇑(band T (unifPart T n j) (unifPart T n (j + 1)) φ
+    - CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
         (fun ω ↦ hhb _ ω)
-      (band T (unifPart T n j) (unifPart T n (j + 1)) hWmeas (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
+      (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
   rw [h1, Pi.sub_apply, h2, h3, h4, h5]
   simp only [MathFinLib.afterFactor, bandInd, ← unifPart_eq_gridPt]
   by_cases ha : unifPart T n j < p.1
@@ -186,56 +186,56 @@ theorem itoIntegralCLMT_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) {n j : ℕ} (hj : j < n)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoIntegralCLMT hW T (defectKernel T n j hW.measurable_eval h hha C hhb φ) : Ω → ℝ)
-      =ᵐ[μ] fun ω ↦ (itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-          - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
+    (itoIntegralCLMT hW T (defectKernel T n j h hha C hhb φ) : Ω → ℝ)
+      =ᵐ[μ] fun ω ↦ (itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+          - itoContinuousMod T W φ (unifPart T n j) ω)
         - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have hab := upart_mono T n (Nat.le_succ j)
   have haT := hab.trans hbT
-  have hband := itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval φ
-  have hsm := itoProcessCLM_smulAdapted_band hW T _ _ T hab hbT le_rfl hW.measurable_eval
+  have hband := itoIntegralCLMT_band hW T _ _ haT hbT φ
+  have hsm := itoProcessCLM_smulAdapted_band hW T _ _ T hab hbT le_rfl
     (h (unifPart T n j)) (hha _) C (fun ω ↦ hhb _ ω) (oneKernel (μ := μ) (ℱ := ℱ) T)
   rw [min_eq_left hbT, min_eq_left haT, itoProcessCLM_terminal_eq] at hsm
   filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hW T
-      (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval φ))
-      (itoIntegralCLMT hW T (CommonLocality.smulAdapted T (unifPart T n j) hW.measurable_eval (h
+      (band T (unifPart T n j) (unifPart T n (j + 1)) φ))
+      (itoIntegralCLMT hW T (CommonLocality.smulAdapted T (unifPart T n j) (h
           (unifPart T n j))
         (hha _) C (fun ω ↦ hhb _ ω)
-        (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval (oneKernel (μ := μ) (ℱ :=
+        (band T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ :=
               ℱ) T)))),
     hsm, Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) φ)
       (itoProcessCLM hW T (unifPart T n j) φ),
-    itoContinuousMod_modification hW T hW.measurable_eval hWc φ hbT,
-    itoContinuousMod_modification hW T hW.measurable_eval hWc φ haT,
+    itoContinuousMod_modification hW T hWc φ hbT,
+    itoContinuousMod_modification hW T hWc φ haT,
     itoProcessCLM_oneKernel hW T _ hbT, itoProcessCLM_oneKernel hW T _ haT]
     with ω h1 h2 h3 h4 h5 h6 h7
   rw [defectKernel, map_sub, h1, Pi.sub_apply, h2, hband, h3, Pi.sub_apply, ← h4, ← h5, h6, h7]
   ring
 
 /-- `‖𝟙_{(tⱼ,tⱼ₊₁]}(φ − h(tⱼ))‖² = ∫ 𝟙_{(tⱼ,tⱼ₊₁]}(h − h(tⱼ))²`. -/
-lemma norm_defectKernel_sq (T : ℝ≥0) (n j : ℕ) (hWmeas : ∀ u, Measurable (W u))
+lemma norm_defectKernel_sq (T : ℝ≥0) (n j : ℕ)
     {h : ℝ≥0 → Ω → ℝ} (hha : ∀ t, Measurable[ℱ t] (h t)) {C : ℝ} (hhb : ∀ t ω, |h t ω| ≤ C)
     {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hφ : ⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h p.1 p.2) :
-    ‖defectKernel T n j hWmeas h hha C hhb φ‖ ^ 2
+    ‖defectKernel T n j h hha C hhb φ‖ ^ 2
       = ∫ p, bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1
           * (h p.1 p.2 - h (unifPart T n j) p.2) ^ 2 ∂(trimMeasureT (μ := μ) T ℱ) := by
   rw [MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [coeFn_defectKernel T n j hWmeas h hha C hhb φ, hφ] with p h1 h2
+  filter_upwards [coeFn_defectKernel T n j h hha C hhb φ, hφ] with p h1 h2
   rw [h1, h2, mul_pow, bandInd_sq (gridPt_mono T n (Nat.le_succ j))]
 
 /-- **The freezing defects vanish in mean square:** `∑ⱼ ‖𝟙_{(tⱼ,tⱼ₊₁]}(φ − h(tⱼ))‖² → 0`. -/
-theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0) (hWmeas : ∀ u, Measurable (W u))
+theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0)
     {h : ℝ≥0 → Ω → ℝ} {C : ℝ} (hh : GoodProcess ℱ μ T h C)
     {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hφ : ⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h p.1 p.2) :
     Tendsto (fun n : ℕ ↦ ∑ j ∈ Finset.range n,
-      ‖defectKernel T n j hWmeas h hh.adapted C hh.bdd φ‖ ^ 2) atTop (𝓝 0) := by
+      ‖defectKernel T n j h hh.adapted C hh.bdd φ‖ ^ 2) atTop (𝓝 0) := by
   set F : ℕ → ℝ≥0 × Ω → ℝ := fun n p ↦ ∑ j ∈ Finset.range n,
-    (defectKernel T n j hWmeas h hh.adapted C hh.bdd φ p) ^ 2 with hF
-  have hsum : ∀ n, ∑ j ∈ Finset.range n, ‖defectKernel T n j hWmeas h hh.adapted C hh.bdd φ‖ ^ 2
+    (defectKernel T n j h hh.adapted C hh.bdd φ p) ^ 2 with hF
+  have hsum : ∀ n, ∑ j ∈ Finset.range n, ‖defectKernel T n j h hh.adapted C hh.bdd φ‖ ^ 2
       = ∫ p, F n p ∂(trimMeasureT (μ := μ) T ℱ) := by
     intro n
     simp only [hF]
@@ -247,9 +247,9 @@ theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0) (hWmeas : ∀ u, Measurab
     rw [ae_all_iff]
     intro n
     have hall : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), ∀ j ∈ Finset.range n,
-        defectKernel T n j hWmeas h hh.adapted C hh.bdd φ p
+        defectKernel T n j h hh.adapted C hh.bdd φ p
           = bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1 * (φ p - h (unifPart T n j) p.2) :=
-      (Filter.eventually_all_finset _).mpr fun j _ => coeFn_defectKernel T n j hWmeas h _ C _ φ
+      (Filter.eventually_all_finset _).mpr fun j _ => coeFn_defectKernel T n j h _ C _ φ
     filter_upwards [hall, hφ] with p h1 h2
     simp only [hF]
     refine Finset.sum_congr rfl fun j hj => ?_
@@ -260,7 +260,7 @@ theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0) (hWmeas : ∀ u, Measurab
       (fun n => by
         simp only [hF]
         exact (Finset.aestronglyMeasurable_fun_sum _ fun j _ =>
-          (Lp.aestronglyMeasurable (defectKernel T n j hWmeas h hh.adapted C hh.bdd φ)).pow 2))
+          (Lp.aestronglyMeasurable (defectKernel T n j h hh.adapted C hh.bdd φ)).pow 2))
       (integrable_const ((2 * C) ^ 2))
       (fun n => by
         filter_upwards [hcoe] with p hp
@@ -297,7 +297,7 @@ theorem tendsto_sum_norm_defectKernel_sq (T : ℝ≥0) (hWmeas : ∀ u, Measurab
         · refine measurableSet_tendsto (𝓝 0) fun n => ?_
           simp only [hF]
           exact Finset.measurable_fun_sum _ fun j _ =>
-            (Lp.stronglyMeasurable (defectKernel T n j hWmeas h hh.adapted C hh.bdd
+            (Lp.stronglyMeasurable (defectKernel T n j h hh.adapted C hh.bdd
                   φ)).measurable.pow_const 2
         · have h1 := ae_ae_of_ae_trim' hcoe
           have h2 : ∀ᵐ s ∂(timeMeasureT T), s ∈ Set.Ioc 0 T := by
@@ -489,11 +489,11 @@ theorem tendsto_bilinear_of_freezing {w h₁ h₂ X Y a₁ a₂ : ℕ → ℕ �
 /-- Brownian increments over a band are integrals of the constant kernel. -/
 lemma incrW_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) {n j : ℕ} (hj : j < n) :
     (fun ω ↦ W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω) =ᵐ[μ]
-      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval
+      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1))
         (oneKernel (μ := μ) (ℱ := ℱ) T))) := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
+  rw [itoIntegralCLMT_band hW T _ _ haT hbT]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1))
       (oneKernel (μ := μ) (ℱ := ℱ) T))
       (itoProcessCLM hW T (unifPart T n j) (oneKernel (μ := μ) (ℱ := ℱ) T)),
@@ -518,24 +518,24 @@ lemma sum_integral_incrW_sq_le (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
 /-- The increment of the continuous integral over a band. -/
 lemma incrM_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω)
     (T : ℝ≥0) {n j : ℕ} (hj : j < n) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (fun ω ↦ itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω) =ᵐ[μ]
-      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) hW.measurable_eval φ))
+    (fun ω ↦ itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+        - itoContinuousMod T W φ (unifPart T n j) ω) =ᵐ[μ]
+      ⇑(itoIntegralCLMT hW T (band T (unifPart T n j) (unifPart T n (j + 1)) φ))
             := by
   have hbT := unifPart_le_T (T := T) (Nat.succ_le_of_lt hj)
   have haT := (upart_mono T n (Nat.le_succ j)).trans hbT
-  rw [itoIntegralCLMT_band hW T _ _ haT hbT hW.measurable_eval]
+  rw [itoIntegralCLMT_band hW T _ _ haT hbT]
   filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T (unifPart T n (j + 1)) φ)
       (itoProcessCLM hW T (unifPart T n j) φ),
-    itoContinuousMod_modification hW T hW.measurable_eval hWc φ hbT,
-    itoContinuousMod_modification hW T hW.measurable_eval hWc φ haT] with ω h1 h2 h3
+    itoContinuousMod_modification hW T hWc φ hbT,
+    itoContinuousMod_modification hW T hWc φ haT] with ω h1 h2 h3
   rw [h1, Pi.sub_apply, ← h2, ← h3]
 
 lemma memLp_defect (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω)
     (T : ℝ≥0) {n j : ℕ} (hj : j < n) {h : ℝ≥0 → Ω → ℝ} {C : ℝ} (hh : GoodProcess ℱ μ T h C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    MemLp (fun ω ↦ (itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
+    MemLp (fun ω ↦ (itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+        - itoContinuousMod T W φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) 2 μ :=
   (Lp.memLp _).ae_eq (itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ)
 
@@ -543,10 +543,10 @@ lemma integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Co
       W u ω)
     (T : ℝ≥0) {n j : ℕ} (hj : j < n) {h : ℝ≥0 → Ω → ℝ} {C : ℝ} (hh : GoodProcess ℱ μ T h C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, ((itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
+    ∫ ω, ((itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+        - itoContinuousMod T W φ (unifPart T n j) ω)
       - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) ^ 2 ∂μ
-      = ‖defectKernel T n j hW.measurable_eval h hh.adapted C hh.bdd φ‖ ^ 2 := by
+      = ‖defectKernel T n j h hh.adapted C hh.bdd φ‖ ^ 2 := by
   rw [← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
   filter_upwards [itoIntegralCLMT_defectKernel hW hWc T hj h hh.adapted C hh.bdd φ] with ω hω
@@ -557,11 +557,11 @@ lemma tendsto_sum_integral_defect_sq (hW : IsFilteredPreBrownian W ℱ μ)
     (hh : GoodProcess ℱ μ T h C) {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hφ : ⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h p.1 p.2) :
     Tendsto (fun n : ℕ ↦ ∑ j ∈ Finset.range n,
-      ∫ ω, ((itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-          - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)
+      ∫ ω, ((itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+          - itoContinuousMod T W φ (unifPart T n j) ω)
         - h (unifPart T n j) ω * (W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)) ^ 2 ∂μ)
       atTop (𝓝 0) := by
-  refine (tendsto_sum_norm_defectKernel_sq T hW.measurable_eval hh hφ).congr fun n => ?_
+  refine (tendsto_sum_norm_defectKernel_sq T hh hφ).congr fun n => ?_
   exact Finset.sum_congr rfl fun j hj =>
     (integral_defect_sq hW hWc T (Finset.mem_range.mp hj) hh φ).symm
 
@@ -605,22 +605,21 @@ theorem tendsto_covariation_same (hW : IsFilteredPreBrownian W ℱ μ)
     (hφ₁ : ⇑φ₁ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h₁ p.1 p.2)
     (hφ₂ : ⇑φ₂ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h₂ p.1 p.2) :
     Tendsto (fun n : ℕ ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (itoContinuousMod T hW.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hW.measurable_eval φ₁ (unifPart T n j) ω)
-        * (itoContinuousMod T hW.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hW.measurable_eval φ₂ (unifPart T n j) ω)
+        * (itoContinuousMod T W φ₁ (unifPart T n (j + 1)) ω
+            - itoContinuousMod T W φ₁ (unifPart T n j) ω)
+        * (itoContinuousMod T W φ₂ (unifPart T n (j + 1)) ω
+            - itoContinuousMod T W φ₂ (unifPart T n j) ω)
         - ∫ s, w s ω * h₁ s ω * h₂ s ω ∂(timeMeasureT T)| ∂μ) atTop (𝓝 0) := by
   have hg := (hw.mul hg₁).mul hg₂
-  have hQraw := MathFinLib.FilteredIto.CommonQv.tendsto_weighted_qv_process_of_ae_continuous hW
-        hW.measurable_eval
+  have hQraw := MathFinLib.tendsto_weighted_qv_process_of_ae_continuous hW
     (w := fun t ω ↦ w t ω * h₁ t ω * h₂ t ω) (fun s => hg.adapted s) hg.nonneg hg.bdd T hg.cont
   refine tendsto_bilinear_of_freezing (μ := μ)
     (w := fun n j ω ↦ w (unifPart T n j) ω) (h₁ := fun n j ω ↦ h₁ (unifPart T n j) ω)
     (h₂ := fun n j ω ↦ h₂ (unifPart T n j) ω)
-    (X := fun n j ω ↦ itoContinuousMod T hW.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-      - itoContinuousMod T hW.measurable_eval φ₁ (unifPart T n j) ω)
-    (Y := fun n j ω ↦ itoContinuousMod T hW.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-      - itoContinuousMod T hW.measurable_eval φ₂ (unifPart T n j) ω)
+    (X := fun n j ω ↦ itoContinuousMod T W φ₁ (unifPart T n (j + 1)) ω
+      - itoContinuousMod T W φ₁ (unifPart T n j) ω)
+    (Y := fun n j ω ↦ itoContinuousMod T W φ₂ (unifPart T n (j + 1)) ω
+      - itoContinuousMod T W φ₂ (unifPart T n j) ω)
     (a₁ := fun n j ω ↦ W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)
     (a₂ := fun n j ω ↦ W (unifPart T n (j + 1)) ω - W (unifPart T n j) ω)
     (L := fun ω ↦ ∫ s, w s ω * h₁ s ω * h₂ s ω ∂(timeMeasureT T)) (K := T)
@@ -666,10 +665,10 @@ theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownia
     (hφ₁ : ⇑φ₁ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h₁ p.1 p.2)
     (hφ₂ : ⇑φ₂ =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ h₂ p.1 p.2) :
     Tendsto (fun n : ℕ ↦ ∫ ω, |∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n j) ω)
-        * (itoContinuousMod T hP.right.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-            - itoContinuousMod T hP.right.measurable_eval φ₂ (unifPart T n j) ω)| ∂μ) atTop (𝓝
+        * (itoContinuousMod T B φ₁ (unifPart T n (j + 1)) ω
+            - itoContinuousMod T B φ₁ (unifPart T n j) ω)
+        * (itoContinuousMod T Z φ₂ (unifPart T n (j + 1)) ω
+            - itoContinuousMod T Z φ₂ (unifPart T n j) ω)| ∂μ) atTop (𝓝
                   0) := by
   have hg := (hw.mul hg₁).mul hg₂
   have hQraw := hP.weighted_crossVariation_L2 (w := fun t ω ↦ w t ω * h₁ t ω * h₂ t ω)
@@ -677,10 +676,10 @@ theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownia
   have key := tendsto_bilinear_of_freezing (μ := μ)
     (w := fun n j ω ↦ w (unifPart T n j) ω) (h₁ := fun n j ω ↦ h₁ (unifPart T n j) ω)
     (h₂ := fun n j ω ↦ h₂ (unifPart T n j) ω)
-    (X := fun n j ω ↦ itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n (j + 1)) ω
-      - itoContinuousMod T hP.left.measurable_eval φ₁ (unifPart T n j) ω)
-    (Y := fun n j ω ↦ itoContinuousMod T hP.right.measurable_eval φ₂ (unifPart T n (j + 1)) ω
-      - itoContinuousMod T hP.right.measurable_eval φ₂ (unifPart T n j) ω)
+    (X := fun n j ω ↦ itoContinuousMod T B φ₁ (unifPart T n (j + 1)) ω
+      - itoContinuousMod T B φ₁ (unifPart T n j) ω)
+    (Y := fun n j ω ↦ itoContinuousMod T Z φ₂ (unifPart T n (j + 1)) ω
+      - itoContinuousMod T Z φ₂ (unifPart T n j) ω)
     (a₁ := fun n j ω ↦ B (unifPart T n (j + 1)) ω - B (unifPart T n j) ω)
     (a₂ := fun n j ω ↦ Z (unifPart T n (j + 1)) ω - Z (unifPart T n j) ω)
     (L := fun _ ↦ 0) (K := T)

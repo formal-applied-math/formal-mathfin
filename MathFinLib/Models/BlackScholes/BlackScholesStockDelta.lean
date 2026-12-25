@@ -55,11 +55,14 @@ bracket measure, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_terminal_eq)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MeasureTheory ProbabilityTheory
-open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2 ItoIntegralProcessGeneral
+open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
   LpMulIsometry
 open scoped NNReal
 
@@ -112,7 +115,7 @@ theorem discounted_bsCallPrice_ae_eq (hB : IsPreBrownianReal B μ)
     (ht : t ≤ T) :
     (fun ω ↦ Real.exp (-r * t) * bsCallPrice K r σ (pathAssets S_0 r σ B () t ω) (T - t))
       =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
-        + (itoProcessCLM hB T t hBmeas (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
+        + (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
   have hF := hB.isFilteredPreBrownian hBmeas
   obtain ⟨h1, h2, -⟩ := europeanCall_deltaHedge (K := K) (r := r)
     ((IsBrownianFamily.singleton hF).nullAugmentation.filtered ()) hBcont le_sup_right
@@ -137,8 +140,8 @@ theorem europeanCall_payoff_eq_value_add_itoIntegral (hB : IsPreBrownianReal B �
     (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
         (scenarioAt (pathAssets S_0 r σ B) ω))
       =ᵐ[μ] fun ω ↦ bsCallPrice K r σ S_0 T
-        + (itoIntegralCLM hB T hBmeas (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
-  rw [← itoProcessCLM_terminal_eq hB T hBmeas]
+        + (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) : Ω → ℝ) ω := by
+  rw [← itoProcessCLM_terminal_eq (hB.isFilteredPreBrownian hBmeas) T]
   filter_upwards [discounted_bsCallPrice_ae_eq (r := r) hB hBmeas hBcont hT hS₀ hK hσ
     (le_refl T)] with ω h
   rw [← exp_neg_mul_bsCallPrice_maturity K r σ T, h]
@@ -155,22 +158,22 @@ the hedge integrand is the delta times `φ`, with `φ ≠ 0`. -/
 theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}
     (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)))
     (hψ : (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         fun ω ↦ bsCallPrice K r σ S_0 T
-          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) :
-    ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]
+    ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]
       fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by
   have hφm : Measurable[(natFiltration hBmeas).predictable] ⇑(stockVol hB hBmeas hBcont T S_0 σ) :=
     (Lp.stronglyMeasurable (stockVol hB hBmeas hBcont T S_0 σ)).measurable
   -- the two terminal integrals agree
-  have h1 : itoIntegralCLM hB T hBmeas (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
+  have h1 : itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm
       ψ)
-      = itoIntegralCLM hB T hBmeas (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
+      = itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
     refine Lp.ext ?_
-    have hA := itoIntegralAgainstCLM_apply (hB := hB) T hBmeas
+    have hA := itoIntegralAgainstCLM_apply (hB := hB) T
       (stockVol hB hBmeas hBcont T S_0 σ) ψ
     filter_upwards [hψ, europeanCall_payoff_eq_value_add_itoIntegral hB hBmeas hBcont hT hS₀ hK
       hσ] with ω h h'
@@ -179,7 +182,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
   -- so `φ ψ` is the class of the hedge integrand
   have h2 : mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
       = deltaHedgeLp hB hBmeas hBcont T K r σ S_0 := by
-    have h := itoIntegralCLM_norm hB T hBmeas
+    have h := itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T
       (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) hφm ψ
         - deltaHedgeLp hB hBmeas hBcont T K r σ S_0)
     rw [map_sub, h1, sub_self, norm_zero] at h
@@ -196,7 +199,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
     refine hz1.symm.trans (hz2.trans ?_)
     rw [hz3]
     exact mul_comm _ _
-  have hac : bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)
+  have hac : bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)
       ≪ trimMeasureT (μ := μ) T (natFiltration hBmeas) :=
     withDensity_absolutelyContinuous _ _
   exact h3.filter_mono hac.ae_le
@@ -213,13 +216,13 @@ pathwise statement about the delta at each `(t, ω)`. -/
 theorem europeanCall_hedge_in_stock_eq_delta (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0}
     (hT : 0 < (T : ℝ)) {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         (fun ω ↦ bsCallPrice K r σ S_0 T
-          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω) ∧
-      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)]
+      ⇑ψ =ᵐ[bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)]
         fun z ↦ hedgeDelta K r σ T (pathAssets S_0 r σ B ()) z.1 z.2 := by
   obtain ⟨-, ψ, hψ, huniq⟩ := europeanCall_hedge_in_stock hB hBmeas hBcont hT hS₀ hK hσ
   exact ⟨ψ, ⟨hψ, ae_eq_hedgeDelta_of_replicates hB hBmeas hBcont hT hS₀ hK hσ ψ hψ⟩,

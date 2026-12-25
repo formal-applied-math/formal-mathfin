@@ -43,6 +43,8 @@ MSC 91G30
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal
@@ -120,8 +122,6 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
   fwd_ito := fun u t _ htH ↦ by
     have hgc : Continuous fun s : ℝ ↦ Real.exp (κ * s) := by fun_prop
     have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t
-        (WienerIntegralIto.detEmbed (μ := μ) H hBm
-          ((σ * Real.exp (-(κ * u))) • kernelLp hgc H))
         = wienerIntegralLp B hB t ((σ * Real.exp (-(κ * u))) • kernelLp hgc t) := by
       refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH _ _
         (fun s ↦ σ * Real.exp (-(κ * u)) * Real.exp (κ * s)) ?_ ?_

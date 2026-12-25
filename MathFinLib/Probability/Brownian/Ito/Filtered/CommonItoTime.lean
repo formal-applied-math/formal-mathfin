@@ -114,7 +114,7 @@ theorem ItoProc.ofCoefficients {ι : Type*} {hB : IsBrownianFamily B ℱ μ} {T 
       fun ω _ ↦ (driftCont ω).continuousWithinAt
   have hNoiseP : IsStronglyPredictable ℱ (itoFamilyMod hB T (φ i)) :=
     Finset.stronglyMeasurable_fun_sum _ fun j _ ↦
-      itoContinuousMod_isStronglyPredictable (hB.filtered j) T (hB.filtered j).measurable_eval
+      itoContinuousMod_isStronglyPredictable (hB.filtered j) T
         (hBc j) (φ i j)
   have hPred : IsStronglyPredictable ℱ (fun t ω ↦
       y i ω + AdaptedDrift.driftPath (a i) t ω + itoFamilyMod hB T (φ i) t ω) :=
@@ -178,19 +178,19 @@ theorem ito_formula_at {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
+      + ∑ i, ∑ m, itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
   have hY' := hY.restrict hBc htT
   have key := ito_formula hB hBc hY' hf
   have hI : ∀ i m, ∀ᵐ ω ∂μ, itoIntegralCLMT (hB.filtered m) t (mulKernel t
       (goodProcess_pd hY'.proc hf i).pred (goodProcess_pd hY'.proc hf i).bdd
         (restrictKernel htT (φ i m))) ω
-      = itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
+      = itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
     intro i m
     rw [← restrictKernel_mulKernel htT,
-      itoIntegralCLMT_restrictKernel (hB.filtered m) htT (hB.filtered m).measurable_eval]
-    filter_upwards [itoContinuousMod_modification (hB.filtered m) T (hB.filtered m).measurable_eval
+      itoIntegralCLMT_restrictKernel (hB.filtered m) htT]
+    filter_upwards [itoContinuousMod_modification (hB.filtered m) T
       (hBc m) (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd
         (φ i m)) htT] with ω hω
     exact hω.symm
@@ -207,13 +207,13 @@ theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
+      + ∑ i, ∑ m, itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω := by
   refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _ (X := fun t ω ↦ f (fun i ↦ Y i t ω))
     (Y := fun t ω ↦ f (fun i ↦ y i ω) + ∫ s in Set.Ioc 0 t, (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
+      + ∑ i, ∑ m, itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m)) t ω) ?_ ?_
     fun t ht ↦ ito_formula_at hB hBc hY hf ht
   · have h := ae_all_iff.mpr fun i ↦ (hY.proc i).cont
@@ -222,7 +222,7 @@ theorem ito_formula_all {ι : Type*} [Fintype ι] [DecidableEq ι]
   · have hYc := ae_all_iff.mpr fun i ↦ (hY.proc i).cont
     have hbc := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun m ↦ (hY.diff i m).cont
     have hM := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun m ↦
-      itoContinuousMod_continuousOn (hB.filtered m) T (hB.filtered m).measurable_eval (hBc m)
+      itoContinuousMod_continuousOn (hB.filtered m) T (hBc m)
         (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
     filter_upwards [hY.drift, hYc, hbc, hM] with ω ha hY' hb hM'
     have hYv : ContinuousOn (fun t l ↦ Y l t ω) (Set.Icc 0 T) := continuousOn_pi.mpr hY'
@@ -249,7 +249,7 @@ theorem ito_formula_random_time {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∫ s in Set.Ioc 0 (τ ω), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (mulKernel T
+      + ∑ i, ∑ m, itoContinuousMod T (B m) (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
           (τ ω) ω := by
   filter_upwards [ito_formula_all hB hBc hY hf] with ω hω
@@ -267,10 +267,10 @@ theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι]
       + ∫ s in Set.Ioc 0 (min t (τ ω)), (∑ i, pd f i (fun l ↦ Y l s ω) * a i s ω
           + (1 / 2) * ∑ i, ∑ k, pd2 f i k (fun l ↦ Y l s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂leb
-      + ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval (stopKernel T hτ (mulKernel T
+      + ∑ i, ∑ m, itoContinuousMod T (B m) (stopKernel T hτ (mulKernel T
           (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))) t ω := by
   have hI := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun m ↦
-    itoContinuousMod_stopKernel (hB.filtered m) T (hB.filtered m).measurable_eval (hBc m) hτ
+    itoContinuousMod_stopKernel (hB.filtered m) T (hBc m) hτ
       (mulKernel T (goodProcess_pd hY.proc hf i).pred (goodProcess_pd hY.proc hf i).bdd (φ i m))
   filter_upwards [ito_formula_all hB hBc hY hf, hI] with ω hω e1 t ht
   rw [hω (min t (τ ω)) ((min_le_left _ _).trans ht),

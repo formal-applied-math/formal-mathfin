@@ -65,54 +65,53 @@ open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
-
 namespace MathFinLib
 
 open ItoIntegralL2
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
-  [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
+  [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **A bounded adapted continuous process is predictable.** For an `𝓕`-adapted `σ` that is
 continuous in time for every `ω`, the space-time function `(t, ω) ↦ σ t ω` is measurable for the
 predictable σ-algebra — continuity gives the left-continuity Degenne's
 `StronglyAdapted.isStronglyPredictable_of_leftContinuous` requires, and no randomness in the
 time-regularity means no exceptional null set to dodge. -/
-theorem isStronglyPredictable_of_bdd_adapted_cont (hBmeas : ∀ t, Measurable (B t))
+theorem isStronglyPredictable_of_bdd_adapted_cont
     {σ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (σ t))
     (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) :
-    IsStronglyPredictable (natFiltration hBmeas) σ := by
+    IsStronglyPredictable ℱ σ := by
   apply MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous hadap
   exact fun ω a ↦ (hcont ω).continuousWithinAt
 
 /-- **A deterministic continuous function of time is predictable** for the natural filtration. -/
-theorem isStronglyPredictable_deterministic (hBmeas : ∀ t, Measurable (B t)) {f : ℝ≥0 → ℝ}
+theorem isStronglyPredictable_deterministic {f : ℝ≥0 → ℝ}
     (hf : Continuous f) :
-    IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) (_ : Ω) ↦ f s :=
-  isStronglyPredictable_of_bdd_adapted_cont hBmeas (fun _ ↦ stronglyMeasurable_const)
+    IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ f s :=
+  isStronglyPredictable_of_bdd_adapted_cont (fun _ ↦ stronglyMeasurable_const)
     fun _ ↦ hf
 
 /-- A constant process is predictable for the natural filtration. -/
-theorem isStronglyPredictable_const (hBmeas : ∀ t, Measurable (B t)) (c : ℝ) :
-    IsStronglyPredictable (natFiltration hBmeas) fun (_ : ℝ≥0) (_ : Ω) ↦ c :=
-  isStronglyPredictable_deterministic hBmeas continuous_const
+theorem isStronglyPredictable_const (c : ℝ) :
+    IsStronglyPredictable ℱ fun (_ : ℝ≥0) (_ : Ω) ↦ c :=
+  isStronglyPredictable_deterministic continuous_const
 
 /-- Time itself, `(s, ω) ↦ s`, is predictable for the natural filtration. -/
-theorem isStronglyPredictable_time (hBmeas : ∀ t, Measurable (B t)) :
-    IsStronglyPredictable (natFiltration hBmeas) fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
-  isStronglyPredictable_deterministic hBmeas NNReal.continuous_coe
+theorem isStronglyPredictable_time :
+    IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
+  isStronglyPredictable_deterministic NNReal.continuous_coe
 
 /-- **A bounded adapted continuous process is `L²` over `trimMeasureT T`.** It is predictable
 (`isStronglyPredictable_of_bdd_adapted_cont`) and bounded, and `trimMeasureT T` is a finite
 measure, so `MemLp.of_bound` applies. -/
-theorem memLp_uncurry_of_bdd_adapted_cont (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem memLp_uncurry_of_bdd_adapted_cont (T : ℝ≥0)
     {σ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (σ t))
     (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ) :=
   MemLp.of_bound
-    (isStronglyPredictable_of_bdd_adapted_cont hBmeas hadap hcont).aestronglyMeasurable
+    (isStronglyPredictable_of_bdd_adapted_cont hadap hcont).aestronglyMeasurable
     C (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hbdd z.1 z.2)
 
 /-- **The σ-realization.** A bounded adapted continuous process realized as an element of the
@@ -120,23 +119,23 @@ Itô-integrand space `E = Lp ℝ 2 (trimMeasureT T)` — the domain of
 `ItoIntegralCLM.itoIntegralCLM`. This is the missing bridge from a raw bounded adapted continuous
 process `σ : ℝ≥0 → Ω → ℝ` to `∫₀ᵀ σ dB`; with it, the general continuous-adapted Girsanov density is
 formable. -/
-noncomputable def processToLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+noncomputable def processToLp (T : ℝ≥0)
     {σ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (σ t))
     (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  (memLp_uncurry_of_bdd_adapted_cont T hBmeas hadap hcont hbdd).toLp (Function.uncurry σ)
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  (memLp_uncurry_of_bdd_adapted_cont T hadap hcont hbdd).toLp (Function.uncurry σ)
 
 /-- **The realization agrees with `σ` a.e.**
 `processToLp T σ =ᵐ[trimMeasureT T] Function.uncurry σ` — the identification that lets Itô-integral
 computations read the class back as the process. -/
-theorem processToLp_coeFn (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+theorem processToLp_coeFn (T : ℝ≥0)
     {σ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (σ t))
     (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    processToLp (μ := μ) T hBmeas hadap hcont hbdd
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry σ :=
-  (memLp_uncurry_of_bdd_adapted_cont T hBmeas hadap hcont hbdd).coeFn_toLp
+    processToLp (μ := μ) T hadap hcont hbdd
+      =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry σ :=
+  (memLp_uncurry_of_bdd_adapted_cont T hadap hcont hbdd).coeFn_toLp
 
 /-! ### The σ-realization for a bounded **predictable** integrand (Girsanov Rung 1)
 
@@ -149,42 +148,42 @@ realization above is the special case `IsStronglyPredictable` =
 /-- **A bounded predictable process is `L²` over `trimMeasureT T`.** Predictable + bounded on the
 finite measure `trimMeasureT T` ⟹ `MemLp.of_bound`; the continuity of
 `memLp_uncurry_of_bdd_adapted_cont` is dropped. -/
-theorem memLp_uncurry_of_bdd_predictable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) σ)
+theorem memLp_uncurry_of_bdd_predictable (T : ℝ≥0)
+    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ σ)
     {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
+    MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ) :=
   MemLp.of_bound hpred.aestronglyMeasurable C
     (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact hbdd z.1 z.2)
 
 /-- **The σ-realization for a bounded predictable process.** Realizes a bounded strongly-predictable
 `σ : ℝ≥0 → Ω → ℝ` as an element of the Itô-integrand space `E = Lp ℝ 2 (trimMeasureT T)` — the
 domain of `ItoIntegralCLM.itoIntegralCLM` — with no continuity assumption. -/
-noncomputable def processToLpPredictable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) σ)
+noncomputable def processToLpPredictable (T : ℝ≥0)
+    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ σ)
     {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  (memLp_uncurry_of_bdd_predictable T hBmeas hpred hbdd).toLp (Function.uncurry σ)
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  (memLp_uncurry_of_bdd_predictable T hpred hbdd).toLp (Function.uncurry σ)
 
 /-- **The predictable realization agrees with `σ` a.e.** -/
-theorem processToLpPredictable_coeFn (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) σ)
+theorem processToLpPredictable_coeFn (T : ℝ≥0)
+    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ σ)
     {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
-    processToLpPredictable (μ := μ) T hBmeas hpred hbdd
-      =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry σ :=
-  (memLp_uncurry_of_bdd_predictable T hBmeas hpred hbdd).coeFn_toLp
+    processToLpPredictable (μ := μ) T hpred hbdd
+      =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry σ :=
+  (memLp_uncurry_of_bdd_predictable T hpred hbdd).coeFn_toLp
 
 /-- **The predictable realization agrees with `σ` on almost every `ω`-slice.** The a.e.
 identification `processToLpPredictable_coeFn` over `trimMeasureT`, read through the product measure
 `timeMeasureT T ⊗ μ` (`ae_eq_of_ae_eq_trim`) as: for `μ`-a.e. `ω`, the path `s ↦ σ s ω` and
 the representative `s ↦ ⇑(processToLpPredictable σ) (s, ω)` agree for `timeMeasureT T`-a.e.
 `s`. -/
-theorem processToLpPredictable_ae_slice (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) σ)
+theorem processToLpPredictable_ae_slice (T : ℝ≥0)
+    {σ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ σ)
     {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C) :
     ∀ᵐ ω ∂μ, ∀ᵐ s ∂(timeMeasureT T),
-      processToLpPredictable (μ := μ) T hBmeas hpred hbdd (s, ω) = σ s ω :=
+      processToLpPredictable (μ := μ) T hpred hbdd (s, ω) = σ s ω :=
   Measure.ae_ae_of_ae_prod
     ((Measure.measurePreserving_swap (μ := μ) (ν := timeMeasureT T)).quasiMeasurePreserving.ae
-      (ae_eq_of_ae_eq_trim (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)))
+      (ae_eq_of_ae_eq_trim (processToLpPredictable_coeFn (μ := μ) T hpred hbdd)))
 
 end MathFinLib

@@ -11,7 +11,6 @@ import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
-import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula

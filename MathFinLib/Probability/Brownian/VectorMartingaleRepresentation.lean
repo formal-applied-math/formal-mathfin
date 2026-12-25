@@ -129,18 +129,18 @@ theorem exists_itoIntegralCLMT_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
     refine hcond.trans ((condExp_congr_ae hψ.symm).trans ?_)
     exact ((IsFilteredPreBrownian.waldExponential_isMartingale σ).sub
       (martingale_const _ _ 1)).2 u T huT
-  set φ := FilteredIto.CommonLocality.restrictAfterCLM T a hWm ψ
-    - FilteredIto.CommonLocality.restrictAfterCLM T b hWm ψ with hφ
+  set φ := FilteredIto.CommonLocality.restrictAfterCLM T a ψ
+    - FilteredIto.CommonLocality.restrictAfterCLM T b ψ with hφ
   refine ⟨φ, ?_, ?_⟩
-  · filter_upwards [Lp.coeFn_sub (FilteredIto.CommonLocality.restrictAfterCLM T a hWm ψ)
-        (FilteredIto.CommonLocality.restrictAfterCLM T b hWm ψ),
-      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T a hWm ψ,
-      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T b hWm ψ] with p h1 h2 h3 hpa
+  · filter_upwards [Lp.coeFn_sub (FilteredIto.CommonLocality.restrictAfterCLM T a ψ)
+        (FilteredIto.CommonLocality.restrictAfterCLM T b ψ),
+      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T a ψ,
+      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T b ψ] with p h1 h2 h3 hpa
     rw [hφ, h1, Pi.sub_apply, h2, h3, ite_eq_right (not_lt.mpr hpa),
       ite_eq_right (not_lt.mpr (hpa.trans hab)), sub_self]
   · rw [hφ, map_sub,
-      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T a haT hWm ψ,
-      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T b hbT hWm ψ]
+      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T a haT ψ,
+      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T b hbT ψ]
     filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hW T ψ - itoProcessCLM hW T a ψ)
         (itoIntegralCLMT hW T ψ - itoProcessCLM hW T b ψ),
       Lp.coeFn_sub (itoIntegralCLMT hW T ψ) (itoProcessCLM hW T a ψ),
@@ -258,8 +258,7 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
         ((memLp_prod_stepDoleans h.law s g (n + 1)).sub (memLp_prod_stepDoleans h.law s g n))
       filter_upwards [hχ] with ω hω
       rw [Pi.sub_apply, ← hω, halg ω]
-    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp hW T (s n)
-      hW.measurable_eval Z hZm χ hχ0 hZI
+    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp hW T (s n) Z hZm χ hχ0 hZI
     refine ⟨fun j ↦ φ j + c j • ψ, ?_⟩
     have hsum : ∑ j, itoIntegralCLMT (h.filtered j) T (φ j + c j • ψ)
         = (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) + itoIntegralCLMT hW T ψ := by

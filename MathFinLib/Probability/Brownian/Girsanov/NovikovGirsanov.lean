@@ -65,17 +65,18 @@ Brownian motion with drift, MSC 60H05, MSC 60G44, MSC 60J65
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-! ### Drifts of the clips -/
 
@@ -107,41 +108,40 @@ lemma tendsto_setIntegral_clip {θ : ℝ≥0 → Ω → ℝ} {T u : ℝ≥0} (hu
 
 /-- **The bounded Girsanov density is integrable with unit mean, and `Q` is a probability measure.**
 The three facts of the bounded theorem that the limit uses, bundled. -/
-lemma girsanov_bounded_density (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (T : ℝ≥0) {ψ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) ψ) {C : ℝ}
+lemma girsanov_bounded_density (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {ψ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ ψ) {C : ℝ}
     (hbdd : ∀ t ω, |ψ t ω| ≤ C) :
-    Integrable (ZTpred hB T hBmeas hpred hbdd) μ ∧ ∫ ω, ZTpred hB T hBmeas hpred hbdd ω ∂μ = 1 ∧
+    Integrable (ZTpred hB T hpred hbdd) μ ∧ ∫ ω, ZTpred hB T hpred hbdd ω ∂μ = 1 ∧
       IsProbabilityMeasure (μ.withDensity fun ω ↦
-        ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hBmeas T hpred hbdd
-  exact ⟨(memLp_ZTpred_one hB hBmeas T hpred hbdd V hV).integrable le_rfl,
-    integral_ZTpred_eq_one hB hBmeas T hpred hbdd V hV,
-    isProbabilityMeasure_predGirsanov hB hBmeas T hpred hbdd V hV⟩
+        ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) := by
+  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T hpred hbdd
+  exact ⟨(memLp_ZTpred_one hB T hpred hbdd V hV).integrable le_rfl,
+    integral_ZTpred_eq_one hB T hpred hbdd V hV,
+    isProbabilityMeasure_predGirsanov hB T hpred hbdd V hV⟩
 
 /-! ### The change of measure -/
 
 /-- The Doléans density of the Itô integral of a class `φ` and a predictable `θ` is measurable. -/
-lemma measurable_contDoleansExp (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    Measurable (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T) :=
+lemma measurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Measurable (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T) :=
   Real.measurable_exp.comp (((Lp.stronglyMeasurable _).measurable.neg).sub
-    ((measurable_integral_sq (stronglyMeasurable_uncurry_of_predictable hBmeas hpred) T).const_mul
+    ((measurable_integral_sq (stronglyMeasurable_uncurry_of_predictable hpred) T).const_mul
       (2⁻¹ : ℝ)))
 
 /-- **The Novikov density is positive, measurable, of unit mean.** The Doléans density
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` of a predictable `θ` with class `φ` under Novikov's condition
 defines a probability measure `Z_T·μ`. -/
-theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+theorem isProbabilityMeasure_withDensity_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     IsProbabilityMeasure (μ.withDensity fun ω ↦
-      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have hone := integral_contDoleansExp_eq_one_of_novikov hB hBmeas T hpred φ hφ hNov
+      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+  have hone := integral_contDoleansExp_eq_one_of_novikov hB T hpred φ hφ hNov
   refine ⟨?_⟩
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal (integrable_of_integral_eq_one hone)
@@ -158,37 +158,35 @@ lemma measureReal_withDensity_ofReal {Z : Ω → ℝ} (hZ : AEStronglyMeasurable
 /-- **The densities of the clips converge to the Novikov density.** Along a subsequence the
 quadratic variations of `clip n θ` and the bounded densities converge almost surely, the latter to
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)`. -/
-lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
-    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦ ZTpred hB T hBmeas
+lemma exists_subseq_ae_tendsto_ZTpred_clip (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ) :
+    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦ ZTpred hB T
       (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) ω) atTop
-      (𝓝 (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  obtain ⟨ns, hns, hW, hAlim⟩ := exists_subseq_ae_tendsto_clip hB hBmeas T hpred φ hφ
+      (𝓝 (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+  obtain ⟨ns, hns, hW, hAlim⟩ := exists_subseq_ae_tendsto_clip hB T hpred φ hφ
   refine ⟨ns, hns, ?_⟩
   filter_upwards [hW, hAlim,
-    ae_all_iff.2 fun k ↦ ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas
+    ae_all_iff.2 fun k ↦ ZTpred_ae_eq_contDoleansExp_itoIntPred hB T
       (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ)] with ω h1 h2 h3
   exact ((Real.continuous_exp.tendsto _).comp (h1.neg.sub (h2.const_mul 2⁻¹))).congr
     fun k ↦ (h3 k).symm
 
 /-- **The Novikov density is known at `T`**: it is a.e. `𝓕_T`-measurable, as the a.e. limit of the
 bounded densities of the clips. -/
-theorem aestronglyMeasurable_contDoleansExp (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ) :
-    AEStronglyMeasurable[natFiltration hBmeas T]
-      (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T) μ := by
-  obtain ⟨ns, -, hlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB hBmeas T hpred φ hφ
-  have hk (k : ℕ) := aestronglyMeasurable_ZTpred hB hBmeas
+theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ) :
+    AEStronglyMeasurable[ℱ T]
+      (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T) μ := by
+  obtain ⟨ns, -, hlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB T hpred φ hφ
+  have hk (k : ℕ) := aestronglyMeasurable_ZTpred hB.toIsPreBrownianReal hB.measurable_eval
     (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) T
-  have hmeas : StronglyMeasurable[natFiltration hBmeas T]
+  have hmeas : StronglyMeasurable[ℱ T]
       (fun ω ↦ limUnder atTop (fun k ↦ (hk k).mk _ ω)) := by
-    let _ : MeasurableSpace Ω := natFiltration hBmeas T
+    let _ : MeasurableSpace Ω := ℱ T
     exact StronglyMeasurable.limUnder fun k ↦ (hk k).stronglyMeasurable_mk
   refine ⟨_, hmeas, ?_⟩
   filter_upwards [hlim, ae_all_iff.2 fun k ↦ (hk k).ae_eq_mk] with ω h1 h2
@@ -205,70 +203,70 @@ its class, and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Under `Q = μ.withDens
 The identity is the limit of the bounded one for the clips `clip n θ`: for `A ∈ 𝓕_s` and bounded
 continuous `g`, `∫_A g(Yⁿ_t − Yⁿ_s) Zⁿ dμ = (∫_A Zⁿ dμ)·∫ g dN(0,t−s)`, where `Yⁿ → Y` almost
 surely and `Zⁿ → Z` almost surely and in `L¹` along a subsequence. -/
-theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+theorem isExpQMartingale_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     IsExpQMartingale (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω))
-      (natFiltration hBmeas) (BthetaPred B θ T) T := by
-  have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
-  have hSMθ := stronglyMeasurable_uncurry_of_predictable hBmeas hpred
-  have hZmeas := measurable_contDoleansExp hB hBmeas T hpred φ
-  have hZ0 : ∀ ω, 0 ≤ contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω :=
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω))
+      ℱ (BthetaPred B θ T) T := by
+  have hQ := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
+  have hFB : IsFilteredPreBrownian B ℱ μ := hB
+  have hSMθ := stronglyMeasurable_uncurry_of_predictable hpred
+  have hZmeas := measurable_contDoleansExp hB T hpred φ
+  have hZ0 : ∀ ω, 0 ≤ contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω :=
     fun ω ↦ (contDoleansExp_pos _ _ _ ω).le
-  have hZone := integral_contDoleansExp_eq_one_of_novikov hB hBmeas T hpred φ hφ hNov
+  have hZone := integral_contDoleansExp_eq_one_of_novikov hB T hpred φ hφ hNov
   have hZint := integrable_of_integral_eq_one hZone
-  have hp : ∀ N : ℕ, IsStronglyPredictable (natFiltration hBmeas) (clip N θ) :=
+  have hp : ∀ N : ℕ, IsStronglyPredictable ℱ (clip N θ) :=
     fun N ↦ clip_isStronglyPredictable hpred N
-  obtain ⟨ns, hns, hZlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB hBmeas T hpred φ hφ
-  have hbd := fun N : ℕ ↦ girsanov_bounded_density hB hBmeas T (hp N) (abs_clip_le N θ)
+  obtain ⟨ns, hns, hZlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB T hpred φ hφ
+  have hbd := fun N : ℕ ↦ girsanov_bounded_density hB T (hp N) (abs_clip_le N θ)
   have hY (N : ℕ) : IsExpQMartingale (μ.withDensity fun ω ↦
-        ENNReal.ofReal (ZTpred hB T hBmeas (hp N) (abs_clip_le N θ) ω))
-      (natFiltration hBmeas) (BthetaPred B (clip N θ) T) T := by
-    obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hBmeas T (hp N) (abs_clip_le N θ)
-    exact isExpQMartingale_BthetaPredictable hB hBmeas (hp N) (abs_clip_le N θ) T V hV
-  have hYad : StronglyAdapted (natFiltration hBmeas) (BthetaPred B θ T) :=
+        ENNReal.ofReal (ZTpred hB T (hp N) (abs_clip_le N θ) ω))
+      ℱ (BthetaPred B (clip N θ) T) T := by
+    obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T (hp N) (abs_clip_le N θ)
+    exact isExpQMartingale_BthetaPredictable hB (hp N) (abs_clip_le N θ) T V hV
+  have hYad : StronglyAdapted ℱ (BthetaPred B θ T) :=
     stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T
   have hYmeas : ∀ u, Measurable (BthetaPred B θ T u) := fun u ↦
-    ((hYad u).mono ((natFiltration hBmeas).le u)).measurable
+    ((hYad u).mono (ℱ.le u)).measurable
   -- the drift-corrected processes of the clips converge to `B^θ` almost surely along `ns`
   have hYlim : ∀ u, u ≤ T → ∀ᵐ ω ∂μ, Tendsto (fun k ↦ BthetaPred B (clip (ns k) θ) T u ω) atTop
       (𝓝 (BthetaPred B θ T u ω)) := by
     intro u hu
-    filter_upwards [ae_integrable_sq_slice hBmeas T φ hφ] with ω h1
+    filter_upwards [ae_integrable_sq_slice T φ hφ] with ω h1
     have hmeas : Measurable fun s ↦ θ s ω :=
       hSMθ.measurable.comp (measurable_prodMk_right (y := ω))
     simp only [BthetaPred, min_eq_left hu]
     exact tendsto_const_nhds.add ((tendsto_setIntegral_clip hu hmeas h1).comp hns.tendsto_atTop)
   refine isExpQMartingale_of_setIntegral_comp_increment hYad ?_ ?_
   · filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le
-      (X0_ae_eq_zero (X := B) (𝓕 := natFiltration hBmeas) (P := μ))] with ω h1
+      (X0_ae_eq_zero (X := B) (𝓕 := ℱ) (P := μ))] with ω h1
     simp only [BthetaPred, Pi.zero_apply, h1, zero_min, AdaptedDrift.driftPath_zero, add_zero]
   · intro s t hst htT A hA g
-    have hAm : MeasurableSet A := (natFiltration hBmeas).le s A hA
+    have hAm : MeasurableSet A := ℱ.le s A hA
     -- the bounded identity for the `k`-th clip, read under `μ`
     have hstep : ∀ k, ∫ ω in A, g (BthetaPred B (clip (ns k) θ) T
           t ω - BthetaPred B (clip (ns k) θ) T s ω)
-          * ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ
-        = (∫ ω in A, ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ)
+          * ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ
+        = (∫ ω in A, ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ) ω ∂μ)
           * ∫ x, g x ∂gaussianReal 0 (t - s) := by
       intro k
       have := (hbd (ns k)).2.2
       have hZk : AEStronglyMeasurable
-          (ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ)) μ :=
+          (ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ)) μ :=
         (hbd (ns k)).1.1
-      have hZk0 : ∀ ω, 0 ≤ ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ) ω :=
+      have hZk0 : ∀ ω, 0 ≤ ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ) ω :=
         fun ω ↦ (contDoleansExp_pos _ _ _ ω).le
       have h := (hY (ns k)).setIntegral_comp_increment hst htT hA g
       rwa [setIntegral_withDensity_ofReal hZk hZk0 _ hAm,
         measureReal_withDensity_ofReal hZk hZk0 hAm] at h
     have hG := tendsto_setIntegral_mul_of_ae_tendsto (P := μ) (A := A)
-      (Zn := fun k ↦ ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ))
-      (Z := contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T)
+      (Zn := fun k ↦ ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ))
+      (Z := contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T)
       (G := fun k ω ↦ g (BthetaPred B (clip (ns k) θ) T t ω
         - BthetaPred B (clip (ns k) θ) T s ω))
       (G' := fun ω ↦ g (BthetaPred B θ T t ω - BthetaPred B θ T s ω)) (norm_nonneg g)
@@ -282,8 +280,8 @@ theorem isExpQMartingale_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ 
         filter_upwards [hYlim t htT, hYlim s (hst.trans htT)] with ω h1 h2
         exact (g.continuous.tendsto _).comp (h1.sub h2))
     have hone := tendsto_setIntegral_mul_of_ae_tendsto (P := μ) (A := A)
-      (Zn := fun k ↦ ZTpred hB T hBmeas (hp (ns k)) (abs_clip_le (ns k) θ))
-      (Z := contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T)
+      (Zn := fun k ↦ ZTpred hB T (hp (ns k)) (abs_clip_le (ns k) θ))
+      (Z := contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T)
       (G := fun _ _ ↦ (1 : ℝ)) (G' := fun _ ↦ (1 : ℝ)) (C := 1) zero_le_one
       (fun k ↦ (hbd (ns k)).1) hZint (fun k ω ↦ (contDoleansExp_pos _ _ _ ω).le) hZ0
       (fun k ↦ (hbd (ns k)).2.1.trans hZone.symm) hZlim
@@ -304,29 +302,29 @@ drift-corrected process `B^θ_u = B_u + ∫₀ᵘθ ds` (in Lean
 `BthetaPred`) is Brownian on `[0,T]` under `Q`: it starts at `0`, has
 `N(0, t−s)` increments, independent increments in Mathlib's sense, and each increment is
 independent of `𝓕_s` under `Q`. `θ` is not bounded. -/
-theorem girsanov_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
+theorem girsanov_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
+    (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ)
     (hslice : ∀ᵐ ω ∂μ,
       Integrable (fun s ↦ θ s ω ^ 2) (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)))
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
-    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ ∧
+    ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+      φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ ∧
       IsProbabilityMeasure (μ.withDensity fun ω ↦
-          ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) ∧
+          ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) ∧
         IsBrownianOn (μ.withDensity fun ω ↦
-            ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) T
+            ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) T
           (BthetaPred B θ T) ∧
         ∀ ⦃s t : ℝ≥0⦄, s ≤ t → t ≤ T →
           Indep (MeasurableSpace.comap
             (fun ω ↦ BthetaPred B θ T t ω - BthetaPred B θ T s ω) inferInstance)
-            (natFiltration hBmeas s)
+            (ℱ s)
             (μ.withDensity fun ω ↦
-              ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have hL := memLp_trim_of_novikov hBmeas T hpred hslice hNov
+              ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+  have hL := memLp_trim_of_novikov T hpred hslice hNov
   have hφ := hL.coeFn_toLp
-  have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred _ hφ hNov
-  have h := isExpQMartingale_of_novikov hB hBmeas T hpred _ hφ hNov
+  have hQ := isProbabilityMeasure_withDensity_of_novikov hB T hpred _ hφ hNov
+  have h := isExpQMartingale_of_novikov hB T hpred _ hφ hNov
   exact ⟨hL.toLp _, hφ, hQ, isBrownianOn_of_expMartingale h,
     fun _ _ hst htT ↦ indep_increment_of_expMartingale h hst htT⟩
 
@@ -335,28 +333,27 @@ theorem girsanov_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measu
 /-- **The exponential-martingale data at every horizon.** On `[0, T]` it is
 `isExpQMartingale_of_novikov`; past `T` the drift is frozen and the density is known at `T`
 (`setIntegral_expDrift_tail`), and a pair `s < T < t` goes through `T`. -/
-theorem isExpQMartingale_of_novikov_all (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) (T' : ℝ≥0) :
     IsExpQMartingale (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω))
-      (natFiltration hBmeas) (BthetaPred B θ T) T' := by
-  have hT := isExpQMartingale_of_novikov hB hBmeas T hpred φ hφ hNov
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω))
+      ℱ (BthetaPred B θ T) T' := by
+  have hT := isExpQMartingale_of_novikov hB T hpred φ hφ hNov
   have htail (a : ℝ) {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
-      (hA : MeasurableSet[natFiltration hBmeas s] A) :=
-    setIntegral_expDrift_tail (hB.isFilteredPreBrownian hBmeas) T hpred
-      (aestronglyMeasurable_contDoleansExp hB hBmeas T hpred φ hφ)
+      (hA : MeasurableSet[ℱ s] A) :=
+    setIntegral_expDrift_tail hB.toIsPreBrownianReal T hpred
+      (aestronglyMeasurable_contDoleansExp hB T hpred φ hφ)
       (fun ω ↦ (contDoleansExp_pos _ _ _ ω).le) a hTs hst hA
   refine ⟨hT.adapted, hT.zero_start, fun a s t hst _ A hA ↦ ?_⟩
   rcases le_or_gt T s with hsT | hsT
   · exact htail a hsT hst hA
   rcases le_or_gt t T with htT | htT
   · exact hT.martingale a hst htT hA
-  · exact (htail a le_rfl htT.le ((natFiltration hBmeas).mono hsT.le A hA)).trans
+  · exact (htail a le_rfl htT.le (ℱ.mono hsT.le A hA)).trans
       (hT.martingale a hsT.le le_rfl hA)
 
 /-- **Girsanov's theorem for the filtration, under Novikov's condition.** For a predictable `θ` of
@@ -364,37 +361,36 @@ class `φ` with `E exp(½∫₀ᵀθ² ds) < ∞`, the drift-corrected process
 `B^θ_u = B_u + ∫₀^{u∧T} θ ds` is an `𝓕`-pre-Brownian motion under `Q = Z_T·μ`, for the
 natural filtration `𝓕` of `B`: adapted, started at `0`, with `N(0, t−s)` increments, each
 independent of `𝓕_s`, on all of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). -/
-theorem isFilteredPreBrownian_of_novikov (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+theorem isFilteredPreBrownian_of_novikov (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     IsFilteredPreBrownian (BthetaPred B θ T)
-      (natFiltration hBmeas) (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
+      ℱ (μ.withDensity fun ω ↦
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+  have := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
   exact isFilteredPreBrownian_of_expMartingale
-    (isExpQMartingale_of_novikov_all hB hBmeas T hpred φ hφ hNov)
+    (isExpQMartingale_of_novikov_all hB T hpred φ hφ hNov)
 
 /-- **Continuous paths under Novikov's condition.** If `B` has almost surely continuous paths, the
 drift-corrected process is a Brownian motion (`IsBrownianReal`) under `Q = Z_T·μ`. -/
-theorem isBrownianReal_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
+theorem isBrownianReal_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
     (hcont : ∀ᵐ ω ∂μ, Continuous fun t ↦ B t ω) (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] Function.uncurry θ)
+    (hpred : IsStronglyPredictable ℱ θ)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hφ : φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry θ)
     (hNov : ∫⁻ ω, ENNReal.ofReal (Real.exp (2⁻¹ *
       ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure)) ∂μ ≠ ⊤) :
     IsBrownianReal (BthetaPred B θ T)
       (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT hB T φ)) θ T ω)) := by
+  have := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
   have hae : ∀ᵐ ω ∂μ, Continuous fun t ↦ BthetaPred B θ T t ω := by
-    filter_upwards [hcont, ae_integrable_sq_slice hBmeas T φ hφ] with ω h1 h2
+    filter_upwards [hcont, ae_integrable_sq_slice T φ hφ] with ω h1 h2
     have hmeas : Measurable fun s ↦ θ s ω :=
-      (stronglyMeasurable_uncurry_of_predictable hBmeas hpred).measurable.comp
+      (stronglyMeasurable_uncurry_of_predictable hpred).measurable.comp
         (measurable_prodMk_right (y := ω))
     have hint : IntegrableOn (fun s ↦ θ s ω) (Set.Ioc (0 : ℝ≥0) T) timeMeasure := by
       have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
@@ -402,7 +398,7 @@ theorem isBrownianReal_of_novikov (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t,
       exact ((memLp_two_iff_integrable_sq hmeas.aestronglyMeasurable).2 h2).integrable one_le_two
     exact continuous_BthetaPred h1 hint
   exact isBrownianReal_of_expMartingale
-    (isExpQMartingale_of_novikov_all hB hBmeas T hpred φ hφ hNov)
+    (isExpQMartingale_of_novikov_all hB T hpred φ hφ hNov)
     ((withDensity_absolutelyContinuous _ _).ae_le hae)
 
 end MathFinLib

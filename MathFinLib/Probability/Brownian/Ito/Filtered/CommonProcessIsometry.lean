@@ -56,14 +56,14 @@ include hB
 
 omit [IsProbabilityMeasure μ] in
 
-private lemma integral_rectTerm_mul_band (t : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+private lemma integral_rectTerm_mul_band (t : ℝ≥0)
     (V : SimpleProcess ℝ ℱ) (p q : ℝ≥0 × ℝ≥0) :
     ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
-        rectTerm hBmeas V p z * rectTerm hBmeas V q z ∂(timeMeasure.prod μ)
+        rectTerm V p z * rectTerm V q z ∂(timeMeasure.prod μ)
       = (∫ ω, V.value p ω * V.value q ω ∂μ)
           * max 0 ((min (min (p.2 : ℝ) q.2) (t : ℝ)) - (max (p.1 : ℝ) q.1)) := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
-  have hfun : (fun z : ℝ≥0 × Ω ↦ rectTerm hBmeas V p z * rectTerm hBmeas V q z)
+  have hfun : (fun z : ℝ≥0 × Ω ↦ rectTerm V p z * rectTerm V q z)
       = fun z ↦ ((Set.Ioc p.1 p.2).indicator (fun _ ↦ (1 : ℝ)) z.1
                     * (Set.Ioc q.1 q.2).indicator (fun _ ↦ (1 : ℝ)) z.1)
                   * (V.value p z.2 * V.value q z.2) := by
@@ -113,8 +113,7 @@ private lemma integral_trimMeasureT {t : ℝ≥0}
 
 omit [IsProbabilityMeasure μ] in
 
-private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
-    (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ ℱ) :
+private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T) (V : SimpleProcess ℝ ℱ) :
     ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
         (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasureT (μ := μ) T ℱ)
       = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support,
@@ -130,41 +129,40 @@ private lemma band_integral_uncurry_sq {t T : ℝ≥0} (htT : t ≤ T)
   rw [integral_trimMeasureT hsm]
 
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
-      Integrable (fun z ↦ rectTerm hBmeas V p z * rectTerm hBmeas V q z) (timeMeasure.prod μ) :=
-    fun p _ q _ ↦ (memLp_rectTerm hBmeas V p).integrable_mul (memLp_rectTerm hBmeas V q)
+      Integrable (fun z ↦ rectTerm V p z * rectTerm V q z) (timeMeasure.prod μ) :=
+    fun p _ q _ ↦ (memLp_rectTerm V p).integrable_mul (memLp_rectTerm V q)
   have hsq : (fun z ↦ Function.uncurry ⇑V z * Function.uncurry ⇑V z)
       =ᵐ[(timeMeasure.prod μ).restrict (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω))]
         fun z ↦ ∑ p ∈ V.value.support, ∑ q ∈ V.value.support,
-          rectTerm hBmeas V p z * rectTerm hBmeas V q z := by
-    filter_upwards [ae_restrict_of_ae (uncurry_ae_eq_sum_rectTerm hBmeas V)] with z hz
+          rectTerm V p z * rectTerm V q z := by
+    filter_upwards [ae_restrict_of_ae (uncurry_ae_eq_sum_rectTerm V)] with z hz
     rw [hz, Finset.sum_mul_sum]
   rw [integral_congr_ae hsq,
       integral_finsetSum _ (fun p hp ↦
         (integrable_finsetSum _ fun q hq ↦ hint p hp q hq).integrableOn)]
   refine Finset.sum_congr rfl fun p hp ↦ ?_
   rw [integral_finsetSum _ fun q hq ↦ (hint p hp q hq).integrableOn]
-  exact Finset.sum_congr rfl fun q _ ↦ integral_rectTerm_mul_band hB t hBmeas V p q
+  exact Finset.sum_congr rfl fun q _ ↦ integral_rectTerm_mul_band hB t V p q
 
 omit [IsProbabilityMeasure μ] in
-private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T)
-    (hBmeas : ∀ u, Measurable (B u)) (V : SimpleProcess ℝ ℱ) :
-    ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
+private lemma itoSimpleProcessLp_band_isometry {t T : ℝ≥0} (htT : t ≤ T) (V : SimpleProcess ℝ ℱ) :
+    ‖itoSimpleProcessLp (μ := μ) hB V t‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)),
           (Function.uncurry ⇑V z) ^ 2 ∂(trimMeasureT (μ := μ) T ℱ) := by
-  rw [band_integral_uncurry_sq hB htT hBmeas V]
-  have hLHS : ‖itoSimpleProcessLp (μ := μ) hB hBmeas V t‖ ^ 2
-      = ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ := by
-    rw [MathFinLib.lp_two_norm_sq (itoSimpleProcessLp hB hBmeas V t)]
+  rw [band_integral_uncurry_sq hB htT V]
+  have hLHS : ‖itoSimpleProcessLp (μ := μ) hB V t‖ ^ 2
+      = ∫ ω, (itoSimpleProcess B V t ω) ^ 2 ∂μ := by
+    rw [MathFinLib.lp_two_norm_sq (itoSimpleProcessLp hB V t)]
     refine integral_congr_ae ?_
-    filter_upwards [(memLp_itoSimpleProcess hB hBmeas V t).coeFn_toLp] with ω hω
-    rw [show (itoSimpleProcessLp hB hBmeas V t : Ω → ℝ) ω = itoSimpleProcess hBmeas V t ω from hω]
-  rw [hLHS, itoSimpleProcess_isometry_time hB hBmeas V t]
+    filter_upwards [(memLp_itoSimpleProcess hB V t).coeFn_toLp] with ω hω
+    rw [show (itoSimpleProcessLp hB V t : Ω → ℝ) ω = itoSimpleProcess B V t ω from hω]
+  rw [hLHS, itoSimpleProcess_isometry_time hB V t]
   refine Finset.sum_congr rfl fun p _ ↦ Finset.sum_congr rfl fun q _ ↦ ?_
   congr 1
   push_cast
   exact MathFinLib.ItoIntegralProcessGeneral.overlap_truncate_eq_truncate_overlap _ _ _ _ _
 
-theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, Measurable (B u))
+theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖itoProcessCLM hB T t φ‖ ^ 2
       = ∫ z in (Set.Ioc 0 t ×ˢ (Set.univ : Set Ω)), (φ z) ^ 2
@@ -179,7 +177,7 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T) (hBmeas : ∀ u, M
     (funext fun V ↦ ?_)) φ
   simp only [Function.comp_apply]
   rw [itoProcessCLM_simpleAssemblyT, indicatorLpTwoCLM_norm_sq,
-      itoSimpleProcessLp_band_isometry hB htT hBmeas V.val]
+      itoSimpleProcessLp_band_isometry hB htT V.val]
   refine integral_congr_ae ?_
   filter_upwards [ae_restrict_of_ae (memLp_uncurry_trimMeasureT T ℱ V.val).coeFn_toLp] with z hz
   rw [show (simpleAssemblyT (μ := μ) T ℱ V : ℝ≥0 × Ω → ℝ) z

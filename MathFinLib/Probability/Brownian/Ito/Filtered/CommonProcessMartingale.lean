@@ -62,15 +62,15 @@ lemma clamped_increment_eq {u v i j : ℝ≥0} (huv : u ≤ v) (hij : i ≤ j)
     rcases le_total i v with h3 | h3 <;> rcases le_total j v with h4 | h4 <;>
       simp_all <;> grind
 
-theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ) (hBmeas : ∀ t, Measurable
+theorem itoSimpleProcess_adaptedAt (hB : IsFilteredPreBrownian B ℱ μ) (hB.measurable_eval : ∀ t, Measurable
       (B t))
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
-    Measurable[ℱ t] (itoSimpleProcess hBmeas V t) := by
+    Measurable[ℱ t] (itoSimpleProcess B V t) := by
   have hBmeas_le : ∀ {u : ℝ≥0}, u ≤ t →
       Measurable[ℱ t] (B u) := by
     intro u hu
     exact (hB.stronglyAdapted u).measurable.mono (ℱ.mono hu) le_rfl
-  rw [show itoSimpleProcess hBmeas V t
+  rw [show itoSimpleProcess B V t
         = fun ω ↦ ∑ p ∈ V.value.support,
             V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)
       from funext fun ω ↦ by rw [itoSimpleProcess_apply]; rfl]
@@ -91,15 +91,15 @@ variable (hB : IsFilteredPreBrownian B ℱ μ)
 
 include hB
 
-theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
+theorem condExp_adapted_mul_increment
     {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁) {φ : Ω → ℝ}
-    (hφ : CommonPairing.AdaptedAt ℱ t₀ φ) {C : ℝ} (hC : ∀ ω, |φ ω| ≤ C) :
+    (hφ : Measurable[ℱ t₀] φ) {C : ℝ} (hC : ∀ ω, |φ ω| ≤ C) :
     μ[fun ω ↦ φ ω * (B t₁ ω - B t₀ ω) | ℱ t₀]
       =ᵐ[μ] 0 := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
   have hm : ℱ t₀ ≤ mΩ :=
     ℱ.le t₀
-  have hφm : Measurable φ := hφ.measurable hBmeas
+  have hφm : Measurable φ := hφ.mono hm le_rfl
   have hφ_L2 : MemLp φ 2 μ :=
     MemLp.of_bound hφm.aestronglyMeasurable C
       (ae_of_all _ fun ω ↦ (Real.norm_eq_abs _).trans_le (hC ω))
@@ -110,14 +110,7 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
   refine ae_eq_condExp_of_forall_setIntegral_eq hm hg_int
     (fun s _ _ ↦ (integrable_zero Ω ℝ μ).integrableOn) (fun s hs _ ↦ ?_) ?_
   ·
-    have hind_adapt : CommonPairing.AdaptedAt ℱ t₀ (s.indicator φ) := by
-      have h1 : CommonPairing.AdaptedAt ℱ t₀ (s.indicator (1 : Ω → ℝ)) :=
-        CommonL2.adaptedAt_of_measurable
-          ((measurable_const :
-            Measurable[ℱ t₀] (1 : Ω → ℝ)).indicator hs)
-      have heq : (fun ω ↦ s.indicator (1 : Ω → ℝ) ω * φ ω) = s.indicator φ := by
-        funext ω; by_cases h : ω ∈ s <;> simp [h]
-      exact heq ▸ h1.mul hφ
+    have hind_adapt : Measurable[ℱ t₀] (s.indicator φ) := hφ.indicator hs
     have heq2 : Set.indicator s (fun ω ↦ φ ω * (B t₁ ω - B t₀ ω))
         = fun ω ↦ s.indicator φ ω * (B t₁ ω - B t₀ ω) := by
       funext ω; by_cases h : ω ∈ s <;> simp [h]
@@ -126,30 +119,29 @@ theorem condExp_adapted_mul_increment (hBmeas : ∀ t, Measurable (B t))
     exact (MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment hB ht hind_adapt).symm
   · exact stronglyMeasurable_const.aestronglyMeasurable
 
-theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
+theorem itoSimpleProcess_isMartingale
     (V : SimpleProcess ℝ ℱ) :
-    Martingale (fun t ω ↦ itoSimpleProcess hBmeas V t ω)
+    Martingale (fun t ω ↦ itoSimpleProcess B V t ω)
       ℱ μ := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
-  refine ⟨fun t ↦ (itoSimpleProcess_adaptedAt hB hBmeas V t).stronglyMeasurable, ?_⟩
+  refine ⟨fun t ↦ (itoSimpleProcess_adaptedAt hB V t).stronglyMeasurable, ?_⟩
   intro i j hij
-  have hint : ∀ t : ℝ≥0, Integrable (fun ω ↦ itoSimpleProcess hBmeas V t ω) μ :=
-    fun t ↦ (memLp_itoSimpleProcess hB hBmeas V t).integrable (by norm_num)
+  have hint : ∀ t : ℝ≥0, Integrable (fun ω ↦ itoSimpleProcess B V t ω) μ :=
+    fun t ↦ (memLp_itoSimpleProcess hB V t).integrable (by norm_num)
   have hadapt : ∀ p ∈ V.value.support,
-      CommonPairing.AdaptedAt ℱ (max p.1 i) (V.value p) := fun p _ ↦
-    (CommonL2.adaptedAt_of_measurable
-      (V.measurable_value p)).mono (le_max_left _ _)
+      Measurable[ℱ (max p.1 i)] (V.value p) := fun p _ ↦
+    (V.measurable_value p).mono (ℱ.mono (le_max_left _ _)) le_rfl
   have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB V p
   have hle_mM : ∀ p : ℝ≥0 × ℝ≥0,
       max p.1 i ≤ max (max p.1 i) (min p.2 j) := fun _ ↦ le_max_left _ _
   symm
   refine ae_eq_condExp_of_forall_setIntegral_eq (ℱ.le i)
     (hint j) (fun s _ _ ↦ (hint i).integrableOn) (fun s hs _ ↦ ?_)
-    (itoSimpleProcess_adaptedAt hB hBmeas V i).stronglyMeasurable.aestronglyMeasurable
+    (itoSimpleProcess_adaptedAt hB V i).stronglyMeasurable.aestronglyMeasurable
   have hmle : ℱ i ≤ mΩ :=
     ℱ.le i
 
-  have hpt : (fun ω ↦ itoSimpleProcess hBmeas V i ω - itoSimpleProcess hBmeas V j ω)
+  have hpt : (fun ω ↦ itoSimpleProcess B V i ω - itoSimpleProcess B V j ω)
       = fun ω ↦ -∑ p ∈ V.value.support,
           V.value p ω * (B (max (max p.1 i) (min p.2 j)) ω - B (max p.1 i) ω) := by
     funext ω
@@ -169,15 +161,8 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
   rw [← sub_eq_zero, ← integral_sub (hint i).integrableOn (hint j).integrableOn, hpt,
       integral_neg, neg_eq_zero, integral_finsetSum _ hterm_int]
   refine Finset.sum_eq_zero fun p hp ↦ ?_
-  have hAadapt : CommonPairing.AdaptedAt ℱ (max p.1 i) (s.indicator (V.value p)) := by
-    have h1 : CommonPairing.AdaptedAt ℱ (max p.1 i) (s.indicator (1 : Ω → ℝ)) :=
-      (CommonL2.adaptedAt_of_measurable
-        ((measurable_const :
-          Measurable[ℱ i] (1 : Ω → ℝ)).indicator hs)).mono
-        (le_max_right _ _)
-    have heq : (fun ω ↦ s.indicator (1 : Ω → ℝ) ω * V.value p ω) = s.indicator (V.value p) := by
-      funext ω; by_cases h : ω ∈ s <;> simp [h]
-    exact heq ▸ h1.mul (hadapt p hp)
+  have hAadapt : Measurable[ℱ (max p.1 i)] (s.indicator (V.value p)) :=
+    (hadapt p hp).indicator (ℱ.mono (le_max_right _ _) _ hs)
   rw [← integral_indicator (hmle s hs),
       show (s.indicator fun ω ↦ V.value p ω
             * (B (max (max p.1 i) (min p.2 j)) ω - B (max p.1 i) ω))
@@ -186,9 +171,9 @@ theorem itoSimpleProcess_isMartingale (hBmeas : ∀ t, Measurable (B t))
         funext ω; by_cases h : ω ∈ s <;> simp [h]]
   exact MathFinLib.ItoIsometryAdapted.integral_adapted_mul_increment hB (hle_mM p) hAadapt
 
-theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
+theorem itoSimpleProcess_isometry_time
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
-    ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ
+    ∫ ω, (itoSimpleProcess B V t ω) ^ 2 ∂μ
       = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support,
           (∫ ω, V.value p ω * V.value q ω ∂μ)
             * max 0 ((min ((min p.2 t : ℝ≥0) : ℝ) ((min q.2 t : ℝ≥0) : ℝ))
@@ -201,12 +186,12 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
   have hint : ∀ p ∈ V.value.support, ∀ q ∈ V.value.support,
       Integrable (fun ω ↦ a p ω * a q ω) μ :=
     fun p hp q hq ↦ (ha_L2 p hp).integrable_mul (ha_L2 q hq)
-  calc ∫ ω, (itoSimpleProcess hBmeas V t ω) ^ 2 ∂μ
+  calc ∫ ω, (itoSimpleProcess B V t ω) ^ 2 ∂μ
       = ∫ ω, ∑ p ∈ V.value.support, ∑ q ∈ V.value.support, a p ω * a q ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
-        show itoSimpleProcess hBmeas V t ω ^ 2
+        show itoSimpleProcess B V t ω ^ 2
           = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support, a p ω * a q ω
-        rw [show itoSimpleProcess hBmeas V t ω = ∑ p ∈ V.value.support, a p ω from by
+        rw [show itoSimpleProcess B V t ω = ∑ p ∈ V.value.support, a p ω from by
               rw [itoSimpleProcess_apply]; rfl, sq, Finset.sum_mul_sum]
     _ = ∑ p ∈ V.value.support, ∑ q ∈ V.value.support, ∫ ω, a p ω * a q ω ∂μ := by
         rw [integral_finsetSum _ (fun p hp ↦ integrable_finsetSum _ fun q hq ↦ hint p hp q hq)]
@@ -222,8 +207,8 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
           ·
             simp only [ha_def, min_eq_left htp, min_eq_left htq]
             exact MathFinLib.ItoIsometryAdapted.rect_increment_pairing hB
-              (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
-              (CommonL2.adaptedAt_of_measurable (V.measurable_value q))
+              (V.measurable_value p)
+              (V.measurable_value q)
               (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound p ω)
               (fun ω ↦ by rw [← Real.norm_eq_abs]; exact V.value_le_valueBound q ω)
               (le_min (V.le_of_mem_support_value p hp) htp)
@@ -243,9 +228,9 @@ theorem itoSimpleProcess_isometry_time (hBmeas : ∀ t, Measurable (B t))
           rw [integral_congr_ae (Filter.Eventually.of_forall hz), integral_zero, hp1, hp2,
             max_eq_left (sub_nonpos.mpr ((min_le_left _ _).trans (le_max_left _ _))), mul_zero]
 
-theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
+theorem itoSimpleProcessLp_l2_continuous
     (V : SimpleProcess ℝ ℱ) :
-    Continuous (fun t : ℝ≥0 ↦ (itoSimpleProcessLp hB hBmeas V t : Lp ℝ 2 μ)) := by
+    Continuous (fun t : ℝ≥0 ↦ (itoSimpleProcessLp hB V t : Lp ℝ 2 μ)) := by
   haveI : IsProbabilityMeasure μ := hB.toIsPreBrownianReal.isGaussianProcess.isProbabilityMeasure
   set C : ℝ := (V.value.support.card : ℝ)
     * ∑ p ∈ V.value.support, ∫ ω, (V.value p ω) ^ 2 ∂μ with hC
@@ -255,12 +240,11 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
     mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg fun p _ ↦ hVsq_nonneg p)
 
   have hmod : ∀ {s t : ℝ≥0}, s ≤ t →
-      ∫ ω, (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2 ∂μ
+      ∫ ω, (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2 ∂μ
         ≤ C * ((t : ℝ) - s) := by
     intro s t hst
-    have hadapt : ∀ p, CommonPairing.AdaptedAt ℱ (max p.1 s) (V.value p) := fun p ↦
-      (CommonL2.adaptedAt_of_measurable (V.measurable_value p)).mono
-        (le_max_left _ _)
+    have hadapt : ∀ p, Measurable[ℱ (max p.1 s)] (V.value p) := fun p ↦
+      (V.measurable_value p).mono (ℱ.mono (le_max_left _ _)) le_rfl
     have hVL2 : ∀ p, MemLp (V.value p) 2 μ := fun p ↦ memLp_value hB V p
     have hXL2 : ∀ p, MemLp (fun ω ↦ V.value p ω
         * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) 2 μ := fun p ↦
@@ -269,7 +253,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
     have hintXsq : ∀ p, Integrable (fun ω ↦ (V.value p ω
         * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) ^ 2) μ :=
       fun p ↦ (hXL2 p).integrable_sq
-    have hgdiff : ∀ ω, itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω
+    have hgdiff : ∀ ω, itoSimpleProcess B V t ω - itoSimpleProcess B V s ω
         = ∑ p ∈ V.value.support, V.value p ω
             * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω) := by
       intro ω
@@ -286,7 +270,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
         * ∑ p ∈ V.value.support, (V.value p ω
           * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) ^ 2) μ :=
       (integrable_finsetSum _ fun p _ ↦ hintXsq p).const_mul _
-    calc ∫ ω, (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2 ∂μ
+    calc ∫ ω, (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2 ∂μ
         = ∫ ω, (∑ p ∈ V.value.support, V.value p ω
             * (B (max (max p.1 s) (min p.2 t)) ω - B (max p.1 s) ω)) ^ 2 ∂μ := by
           refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -323,7 +307,7 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
           · rw [max_eq_right h]; linarith
 
   have hmod_sym : ∀ t s : ℝ≥0,
-      ∫ ω, (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2 ∂μ
+      ∫ ω, (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2 ∂μ
         ≤ C * dist t s := by
     intro t s
     rw [NNReal.dist_eq]
@@ -331,32 +315,32 @@ theorem itoSimpleProcessLp_l2_continuous (hBmeas : ∀ t, Measurable (B t))
     · rw [abs_of_nonneg (by exact_mod_cast sub_nonneg.mpr (NNReal.coe_le_coe.mpr h))]
       exact hmod h
     · rw [abs_of_nonpos (by exact_mod_cast sub_nonpos.mpr (NNReal.coe_le_coe.mpr h)), neg_sub,
-        show (fun ω ↦ (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2)
-          = (fun ω ↦ (itoSimpleProcess hBmeas V s ω - itoSimpleProcess hBmeas V t ω) ^ 2)
+        show (fun ω ↦ (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2)
+          = (fun ω ↦ (itoSimpleProcess B V s ω - itoSimpleProcess B V t ω) ^ 2)
           from funext fun ω ↦ by ring]
       exact hmod h
-  set F : ℝ≥0 → Lp ℝ 2 μ := fun t ↦ itoSimpleProcessLp hB hBmeas V t with hF
+  set F : ℝ≥0 → Lp ℝ 2 μ := fun t ↦ itoSimpleProcessLp hB V t with hF
   rw [continuous_iff_continuousAt]
   intro s
   have hbound : ∀ t : ℝ≥0, ‖F t - F s‖ ≤ Real.sqrt C * Real.sqrt (dist t s) := by
     intro t
     have hnorm_sq : ‖F t - F s‖ ^ 2
-        = ∫ ω, (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2 ∂μ := by
+        = ∫ ω, (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2 ∂μ := by
       have hsub : F t - F s
-          = ((memLp_itoSimpleProcess hB hBmeas V t).sub
-              (memLp_itoSimpleProcess hB hBmeas V s)).toLp _ := by
+          = ((memLp_itoSimpleProcess hB V t).sub
+              (memLp_itoSimpleProcess hB V s)).toLp _ := by
         simp only [hF]
-        show (memLp_itoSimpleProcess hB hBmeas V t).toLp _ -
-            (memLp_itoSimpleProcess hB hBmeas V s).toLp _ = _
+        show (memLp_itoSimpleProcess hB V t).toLp _ -
+            (memLp_itoSimpleProcess hB V s).toLp _ = _
         rw [← MemLp.toLp_sub]
       rw [hsub, ← real_inner_self_eq_norm_sq, L2.inner_def]
       refine integral_congr_ae ?_
-      filter_upwards [MemLp.coeFn_toLp ((memLp_itoSimpleProcess (μ := μ) hB hBmeas V t).sub
-        (memLp_itoSimpleProcess (μ := μ) hB hBmeas V s))] with ω hω
+      filter_upwards [MemLp.coeFn_toLp ((memLp_itoSimpleProcess (μ := μ) hB V t).sub
+        (memLp_itoSimpleProcess (μ := μ) hB V s))] with ω hω
       rw [hω]; simp only [Pi.sub_apply]
-      show (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω)
-          * (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω)
-          = (itoSimpleProcess hBmeas V t ω - itoSimpleProcess hBmeas V s ω) ^ 2
+      show (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω)
+          * (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω)
+          = (itoSimpleProcess B V t ω - itoSimpleProcess B V s ω) ^ 2
       ring
     rw [← Real.sqrt_mul hC0, ← Real.sqrt_sq (norm_nonneg (F t - F s))]
     refine Real.sqrt_le_sqrt ?_

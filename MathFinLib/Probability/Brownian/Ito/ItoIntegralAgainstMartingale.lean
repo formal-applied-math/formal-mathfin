@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 public import MathFinLib.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import Mathlib.CategoryTheory.Countable
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
@@ -116,6 +116,9 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLMT_restrictAfterCLM itoIntegralCLMT_smulAdapted)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
   restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero stepSP coe_stepSP)
@@ -124,13 +127,13 @@ open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAss
 namespace MathFinLib
 namespace ItoIntegralAgainstMartingale
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 ItoIntegralCLM LpMulIsometry
-  PredictableDensityGeneral ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 LpMulIsometry
+  PredictableDensityGeneral
 open MathFinLib.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {hB : IsFilteredPreBrownian B ℱ μ}
 
 /-! ### The bracket measure -/
 
@@ -141,25 +144,25 @@ unconditional second-moment property of a bracket. What is *not* constructed her
 quadratic variation, or the conditional form of that identity. Also proved: the isometry
 `norm_itoIntegralAgainstCLM`, and `bracketMeasure_mulLI`, that it composes the way a bracket
 should. -/
-noncomputable def bracketMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
+noncomputable def bracketMeasure (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     @Measure (ℝ≥0 × Ω)
-      (ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable :=
-  sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑φ)
+      ℱ.predictable :=
+  sqWeight (trimMeasureT (μ := μ) T ℱ) (⇑φ)
 
 omit [IsProbabilityMeasure μ] in
 /-- `bracketMeasure` unfolded — the bridge to `LpMulIsometry`'s generic API. -/
-theorem bracketMeasure_eq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    bracketMeasure (μ := μ) T hBmeas φ
-      = sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑φ) := rfl
+theorem bracketMeasure_eq (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    bracketMeasure (μ := μ) T φ
+      = sqWeight (trimMeasureT (μ := μ) T ℱ) (⇑φ) := rfl
 
 omit [IsProbabilityMeasure μ] in
 /-- The bracket measure is finite, with total mass `‖φ‖²` — the energy of the driver. -/
-instance instIsFiniteMeasureBracketMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    IsFiniteMeasure (bracketMeasure (μ := μ) T hBmeas φ) :=
-  isFiniteMeasure_sqWeight T hBmeas (Lp.memLp φ)
+instance instIsFiniteMeasureBracketMeasure (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    IsFiniteMeasure (bracketMeasure (μ := μ) T φ) :=
+  isFiniteMeasure_sqWeight T (Lp.memLp φ)
 
 /-! ### The integral against `M` -/
 
@@ -167,32 +170,31 @@ instance instIsFiniteMeasureBracketMeasure (T : ℝ≥0) (hBmeas : ∀ t, Measur
 square-integrable against the bracket. It is `itoIntegralCLM` precomposed with
 multiplication by the driver, so the chain rule holds by construction and the isometry is
 inherited from the two factors. -/
-noncomputable def itoIntegralAgainstCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) →L[ℝ] Lp ℝ 2 μ :=
-  (itoIntegralCLM hB T hBmeas).comp
-    (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+noncomputable def itoIntegralAgainstCLM (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ :=
+  (itoIntegralCLMT hB T).comp
+    (mulLI (trimMeasureT (μ := μ) T ℱ)
       (Lp.stronglyMeasurable φ).measurable).toContinuousLinearMap
 
 /-- **The chain rule, in bundled form**: integrating `ψ` against `M` is integrating `ψφ`
 against `B`. -/
-theorem itoIntegralAgainstCLM_apply (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ)) :
-    itoIntegralAgainstCLM hB T hBmeas φ ψ
-      = itoIntegralCLM hB T hBmeas
-          (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+theorem itoIntegralAgainstCLM_apply (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ)) :
+    itoIntegralAgainstCLM hB T φ ψ
+      = itoIntegralCLMT hB T
+          (mulLI (trimMeasureT (μ := μ) T ℱ)
             (Lp.stronglyMeasurable φ).measurable ψ) := rfl
 
 /-- **The chain rule** in the form a caller uses it: if `χ` is any predictable `L²` integrand
 a.e. equal to `φ·ψ`, then `∫ψ dM = ∫χ dB`. -/
-theorem itoIntegralAgainst_eq_itoIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ))
-    (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+theorem itoIntegralAgainst_eq_itoIntegral (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ))
+    (χ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hχ : ⇑χ =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun z ↦ (φ : ℝ≥0 × Ω → ℝ) z * (ψ : ℝ≥0 × Ω → ℝ) z) :
-    itoIntegralAgainstCLM hB T hBmeas φ ψ = itoIntegralCLM hB T hBmeas χ := by
+    itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLMT hB T χ := by
   rw [itoIntegralAgainstCLM_apply]
   congr 1
   refine Lp.ext ?_
@@ -200,31 +202,31 @@ theorem itoIntegralAgainst_eq_itoIntegral (T : ℝ≥0) (hBmeas : ∀ t, Measura
 
 /-- **The Itô isometry against `M`**: `‖∫ψ dM‖_{L²(μ)} = ‖ψ‖_{L²(⟨M⟩)}`. Both factors of the
 composite are isometries. -/
-theorem norm_itoIntegralAgainstCLM (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ)) :
-    ‖itoIntegralAgainstCLM hB T hBmeas φ ψ‖ = ‖ψ‖ := by
-  rw [itoIntegralAgainstCLM_apply, itoIntegralCLM_norm]
+theorem norm_itoIntegralAgainstCLM (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ)) :
+    ‖itoIntegralAgainstCLM hB T φ ψ‖ = ‖ψ‖ := by
+  rw [itoIntegralAgainstCLM_apply, itoIntegralCLMT_norm]
   exact LinearIsometry.norm_map _ _
 
 /-! ### The elementary identity that earns the name -/
 
 /-- `1_{(a,b]}·φ`, as an element of the flat predictable `L²`: the difference of the two
 restrictions the locality file already provides. -/
-noncomputable def bandRestrict (T a b : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-  restrictAfterCLM T a hBmeas φ - restrictAfterCLM T b hBmeas φ
+noncomputable def bandRestrict (T a b : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  restrictAfterCLM T a φ - restrictAfterCLM T b φ
 
 omit [IsProbabilityMeasure μ] in
 /-- `bandRestrict` is what its name says: `φ` cut down to the time band `(a, b]`. -/
-theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ⇑(bandRestrict (μ := μ) T a b hBmeas φ) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)]
+theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ⇑(bandRestrict (μ := μ) T a b φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun z ↦ (Set.Ioc a b).indicator (fun _ ↦ (1 : ℝ)) z.1 * (φ : ℝ≥0 × Ω → ℝ) z := by
   simp only [bandRestrict]
-  filter_upwards [Lp.coeFn_sub (restrictAfterCLM T a hBmeas φ) (restrictAfterCLM T b hBmeas φ),
-    coeFn_restrictAfterCLM T a hBmeas φ, coeFn_restrictAfterCLM T b hBmeas φ] with z hsub ha hb
+  filter_upwards [Lp.coeFn_sub (restrictAfterCLM T a φ) (restrictAfterCLM T b φ),
+    coeFn_restrictAfterCLM T a φ, coeFn_restrictAfterCLM T b φ] with z hsub ha hb
   rw [hsub, Pi.sub_apply, ha, hb]
   by_cases hza : a < z.1
   · by_cases hzb : b < z.1
@@ -240,11 +242,10 @@ theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b) (hBmeas : ∀ t, Me
 omit [IsProbabilityMeasure μ] in
 /-- `bandRestrict` vanishes on `[0, a]`, which is the support hypothesis the `𝓕_a`-linearity
 of the Itô integral asks for. -/
-theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
-    ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), z.1 ≤ a →
-      (bandRestrict (μ := μ) T a b hBmeas φ : ℝ≥0 × Ω → ℝ) z = 0 := by
-  filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab hBmeas φ] with z hz hza
+theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ a →
+      (bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z = 0 := by
+  filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab φ] with z hz hza
   rw [hz, Set.indicator_of_notMem
     (show z.1 ∉ Set.Ioc a b from fun hmem ↦ absurd hmem.1 (not_lt.mpr hza)), zero_mul]
 
@@ -255,46 +256,46 @@ theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b)
 by locality (`itoIntegralCLM_restrictAfterCLM`, applied to each endpoint). Wanted twice:
 inside the elementary identification below, and for the second moment
 `norm_sq_increment_eq_bracket`. -/
-theorem itoIntegralCLM_bandRestrict (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+theorem itoIntegralCLM_bandRestrict (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
-    itoIntegralCLM hB T hBmeas (bandRestrict (μ := μ) T a b hBmeas φ)
-      = itoProcessCLM hB T b hBmeas φ - itoProcessCLM hB T a hBmeas φ := by
+    itoIntegralCLMT hB T (bandRestrict (μ := μ) T a b φ)
+      = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
   simp only [bandRestrict]
   rw [map_sub,
-    itoIntegralCLM_restrictAfterCLM (hB := hB) T a (hab.trans hbT) hBmeas φ,
-    itoIntegralCLM_restrictAfterCLM (hB := hB) T b hbT hBmeas φ]
+    itoIntegralCLMT_restrictAfterCLM (hB := hB) T a (hab.trans hbT) φ,
+    itoIntegralCLMT_restrictAfterCLM (hB := hB) T b hbT φ]
   abel
 
 /-- **The characterisation.** On an elementary integrand `Z·1_{(a,b]}` with `Z` bounded and
 `𝓕_a`-measurable, the integral against `M` is the increment `Z·(M_b − M_a)` — the
 Riemann–Stieltjes sum. This is what makes `itoIntegralAgainstCLM` the stochastic integral
 against `M` rather than a name for a formula. -/
-theorem itoIntegralAgainst_elementary (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+theorem itoIntegralAgainst_elementary (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T)
-    (Z : Ω → ℝ) (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z)
+    (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ))
-    (hψ : ⇑ψ =ᵐ[bracketMeasure (μ := μ) T hBmeas φ] elemIntegrand a b Z) :
-    ⇑(itoIntegralAgainstCLM hB T hBmeas φ ψ) =ᵐ[μ]
-      fun ω ↦ Z ω * (itoProcessCLM hB T b hBmeas φ ω - itoProcessCLM hB T a hBmeas φ ω) := by
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ))
+    (hψ : ⇑ψ =ᵐ[bracketMeasure (μ := μ) T φ] elemIntegrand a b Z) :
+    ⇑(itoIntegralAgainstCLM hB T φ ψ) =ᵐ[μ]
+      fun ω ↦ Z ω * (itoProcessCLM hB T b φ ω - itoProcessCLM hB T a φ ω) := by
   -- the scaled band integrand, as an `L²` class
-  set W := smulAdapted T a hBmeas Z hZm C hZb (bandRestrict (μ := μ) T a b hBmeas φ) with hW
+  set W := smulAdapted T a Z hZm C hZb (bandRestrict (μ := μ) T a b φ) with hW
   -- `mulLI ψ` and `W` are the same integrand
-  have hmul : itoIntegralAgainstCLM hB T hBmeas φ ψ = itoIntegralCLM hB T hBmeas W := by
-    refine itoIntegralAgainst_eq_itoIntegral T hBmeas φ ψ W ?_
+  have hmul : itoIntegralAgainstCLM hB T φ ψ = itoIntegralCLMT hB T W := by
+    refine itoIntegralAgainst_eq_itoIntegral T φ ψ W ?_
     -- move the a.e. hypothesis across the weight: it is only `bracketMeasure`-a.e.
-    have hcross : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
+    have hcross : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
         (φ : ℝ≥0 × Ω → ℝ) z ≠ 0 → (ψ : ℝ≥0 × Ω → ℝ) z = elemIntegrand a b Z z := by
-      have := (ae_withDensity_iff (μ := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+      have := (ae_withDensity_iff (μ := trimMeasureT (μ := μ) T ℱ)
         (measurable_sqDensity (Lp.stronglyMeasurable φ).measurable)).1 hψ
       filter_upwards [this] with z hz hφz
       exact hz (sqDensity_ne_zero hφz)
     filter_upwards [hcross,
-      coeFn_smulAdapted T a hBmeas Z hZm C hZb (bandRestrict (μ := μ) T a b hBmeas φ)
-        (bandRestrict_eq_zero_of_le (μ := μ) T a b hab hBmeas φ),
-      coeFn_bandRestrict (μ := μ) T a b hab hBmeas φ] with z hz hWz hbz
+      coeFn_smulAdapted T a Z hZm C hZb (bandRestrict (μ := μ) T a b φ)
+        (bandRestrict_eq_zero_of_le (μ := μ) T a b hab φ),
+      coeFn_bandRestrict (μ := μ) T a b hab φ] with z hz hWz hbz
     simp only [hW, hWz, hbz]
     by_cases hφz : (φ : ℝ≥0 × Ω → ℝ) z = 0
     · rw [hφz, mul_zero, mul_zero, zero_mul]
@@ -302,29 +303,29 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
       ring
   rw [hmul]
   -- pull `Z` out, then read the band integral off `itoIntegralCLM_bandRestrict`
-  have hband := itoIntegralCLM_bandRestrict (hB := hB) T hBmeas φ hab hbT
-  filter_upwards [itoIntegralCLM_smulAdapted (hB := hB) T a hBmeas Z hZm C hZb
-      (bandRestrict (μ := μ) T a b hBmeas φ)
-      (bandRestrict_eq_zero_of_le (μ := μ) T a b hab hBmeas φ),
-    Lp.coeFn_sub (itoProcessCLM hB T b hBmeas φ) (itoProcessCLM hB T a hBmeas φ)] with ω h1 h2
+  have hband := itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT
+  filter_upwards [itoIntegralCLMT_smulAdapted (hB := hB) T a Z hZm C hZb
+      (bandRestrict (μ := μ) T a b φ)
+      (bandRestrict_eq_zero_of_le (μ := μ) T a b hab φ),
+    Lp.coeFn_sub (itoProcessCLM hB T b φ) (itoProcessCLM hB T a φ)] with ω h1 h2
   rw [hW, h1, hband, h2, Pi.sub_apply]
 
 /-- **The identification for a step process.** The integral against `M` of the horizon-bounded
 step `stepSP` (`Z·𝟙_{(a,b]}`) is `Z·(M_b − M_a)`: `itoIntegralAgainst_elementary` for the
 `TBoundedSP` that `stepSP` builds. -/
-theorem itoIntegralAgainst_stepSP (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+theorem itoIntegralAgainst_stepSP (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) {Z : Ω → ℝ}
-    (hZm : Measurable[natFiltration hBmeas a] Z) {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C) :
-    ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
-          (stepSP hBmeas hab hbT hZm hZb))) =ᵐ[μ]
-      fun ω ↦ Z ω * (itoProcessCLM hB T b hBmeas φ ω - itoProcessCLM hB T a hBmeas φ ω) :=
-  itoIntegralAgainst_elementary (hB := hB) T hBmeas φ hab hbT Z hZm C hZb _
-    ((coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas) _ _).trans (ae_of_all _ fun z ↦ by
-      rw [show Function.uncurry ⇑(stepSP hBmeas hab hbT hZm hZb :
-          TBoundedSP T (natFiltration hBmeas)).val z = _ from
-        coe_stepSP hBmeas hab hbT hZm hZb z.1 z.2, elemIntegrand]
+    (hZm : Measurable[ℱ a] Z) {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C) :
+    ⇑(itoIntegralAgainstCLM hB T φ
+        (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ)
+          (stepSP hab hbT hZm hZb))) =ᵐ[μ]
+      fun ω ↦ Z ω * (itoProcessCLM hB T b φ ω - itoProcessCLM hB T a φ ω) :=
+  itoIntegralAgainst_elementary (hB := hB) T φ hab hbT Z hZm C hZb _
+    ((coeFn_simpleAssemblyOfMeasure T ℱ _ _).trans (ae_of_all _ fun z ↦ by
+      rw [show Function.uncurry ⇑(stepSP hab hbT hZm hZb :
+          TBoundedSP T ℱ).val z = _ from
+        coe_stepSP hab hbT hZm hZb z.1 z.2, elemIntegrand]
       by_cases hz : z.1 ∈ Set.Ioc a b <;> simp [hz]))
 
 /-! ### A simple process is a finite sum of bands
@@ -356,14 +357,14 @@ theorem elemIntegrand_eq_sub {a b : ℝ≥0} (hab : a ≤ b) (Z : Ω → ℝ) :
 
 omit [IsProbabilityMeasure μ] in
 /-- The band is predictable. -/
-theorem measurable_elemIntegrand (hBmeas : ∀ t, Measurable (B t)) {a b : ℝ≥0} (hab : a ≤ b)
-    {Z : Ω → ℝ} (hZm : Measurable[ItoIntegralL2.natFiltration hBmeas a] Z) :
-    Measurable[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable]
+theorem measurable_elemIntegrand {a b : ℝ≥0} (hab : a ≤ b)
+    {Z : Ω → ℝ} (hZm : Measurable[ℱ a] Z) :
+    Measurable[ℱ.predictable]
       (elemIntegrand a b Z) := by
   rw [elemIntegrand_eq_sub hab Z]
-  exact (measurable_afterFactor hBmeas hZm).sub
-    (measurable_afterFactor hBmeas
-      (hZm.mono ((ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).mono hab) le_rfl))
+  exact (measurable_afterFactor hZm).sub
+    (measurable_afterFactor
+      (hZm.mono (ℱ.mono hab) le_rfl))
 
 omit mΩ in
 /-- The band inherits a bound on its coefficient: the indicator only ever switches it off. -/
@@ -377,15 +378,15 @@ theorem norm_elemIntegrand_le {a b : ℝ≥0} {Z : Ω → ℝ} {C : ℝ} (hZb : 
 omit [IsProbabilityMeasure μ] in
 /-- A band of a simple process is `L²` against the bracket: it is bounded, and the bracket
 measure is finite. -/
-theorem memLp_elemIntegrand_of_mem_support (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (V : TBoundedSP T (natFiltration hBmeas))
+theorem memLp_elemIntegrand_of_mem_support (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (V : TBoundedSP T ℱ)
     {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.val.value.support) :
     MemLp (elemIntegrand p.1 p.2 (V.val.value p)) 2
-      (bracketMeasure (μ := μ) T hBmeas φ) := by
+      (bracketMeasure (μ := μ) T φ) := by
   obtain ⟨C, hC⟩ := V.val.bounded_value
   exact MemLp.of_bound
-    (measurable_elemIntegrand hBmeas (V.val.le_of_mem_support_value p hp)
+    (measurable_elemIntegrand (V.val.le_of_mem_support_value p hp)
       (V.val.measurable_value p)).stronglyMeasurable.aestronglyMeasurable C
     (Eventually.of_forall fun z ↦ norm_elemIntegrand_le (fun ω ↦ hC p hp ω) z)
 
@@ -393,51 +394,51 @@ open scoped Classical in
 /-- **The band of `V` at the rectangle `p`, as an element of `L²(⟨M⟩)`.** Total by
 construction: off the support of `V.value` the hypotheses that make the band `L²` are
 unavailable, and the band is `0` there anyway. -/
-noncomputable def bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (V : TBoundedSP T (natFiltration hBmeas))
-    (p : ℝ≥0 × ℝ≥0) : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) :=
+noncomputable def bandLp (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (V : TBoundedSP T ℱ)
+    (p : ℝ≥0 × ℝ≥0) : Lp ℝ 2 (bracketMeasure (μ := μ) T φ) :=
   if h : MemLp (elemIntegrand p.1 p.2 (V.val.value p)) 2
-      (bracketMeasure (μ := μ) T hBmeas φ) then h.toLp _ else 0
+      (bracketMeasure (μ := μ) T φ) then h.toLp _ else 0
 
 omit [IsProbabilityMeasure μ] in
 open scoped Classical in
 /-- On the support, `bandLp` is the band. -/
-theorem coeFn_bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (V : TBoundedSP T (natFiltration hBmeas))
+theorem coeFn_bandLp (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (V : TBoundedSP T ℱ)
     {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.val.value.support) :
-    ⇑(bandLp T hBmeas φ V p) =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
+    ⇑(bandLp T φ V p) =ᵐ[bracketMeasure (μ := μ) T φ]
       elemIntegrand p.1 p.2 (V.val.value p) := by
-  rw [bandLp, dite_eq_left (memLp_elemIntegrand_of_mem_support T hBmeas φ V hp)]
+  rw [bandLp, dite_eq_left (memLp_elemIntegrand_of_mem_support T φ V hp)]
   exact MemLp.coeFn_toLp _
 
 /-- **A simple process is the sum of its bands**, in `L²(⟨M⟩)`. This is what lets the
 single-band identity above be summed into a statement about a whole simple process — and hence
 what connects it to the dense family of `PredictableDensityGeneral`. -/
-theorem simpleAssemblyOfMeasure_eq_sum_bands (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (V : TBoundedSP T (natFiltration hBmeas)) :
-    simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V
-      = ∑ p ∈ V.val.value.support, bandLp T hBmeas φ V p := by
+theorem simpleAssemblyOfMeasure_eq_sum_bands (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (V : TBoundedSP T ℱ) :
+    simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ) V
+      = ∑ p ∈ V.val.value.support, bandLp T φ V p := by
   refine Lp.ext ?_
-  have hbot : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ≠ 0 :=
-    (withDensity_absolutelyContinuous (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+  have hbot : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ), z.1 ≠ 0 :=
+    (withDensity_absolutelyContinuous (trimMeasureT (μ := μ) T ℱ)
       (fun z ↦ ‖(φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2)).ae_le (ae_fst_ne_zero T)
-  have hsum : ⇑(∑ p ∈ V.val.value.support, bandLp T hBmeas φ V p)
-      =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
+  have hsum : ⇑(∑ p ∈ V.val.value.support, bandLp T φ V p)
+      =ᵐ[bracketMeasure (μ := μ) T φ]
       fun z ↦ ∑ p ∈ V.val.value.support, elemIntegrand p.1 p.2 (V.val.value p) z := by
     refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
-    have hall : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ),
+    have hall : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ),
         ∀ q : {x // x ∈ V.val.value.support},
-          (bandLp T hBmeas φ V q.1 : ℝ≥0 × Ω → ℝ) z
+          (bandLp T φ V q.1 : ℝ≥0 × Ω → ℝ) z
             = elemIntegrand (q.1).1 (q.1).2 (V.val.value q.1) z :=
-      ae_all_iff.mpr fun q ↦ coeFn_bandLp T hBmeas φ V q.2
+      ae_all_iff.mpr fun q ↦ coeFn_bandLp T φ V q.2
     filter_upwards [hall] with z hz
     exact Finset.sum_congr rfl fun p hp ↦ hz ⟨p, hp⟩
-  refine ((coeFn_simpleAssemblyOfMeasure T (natFiltration hBmeas)
-      (bracketMeasure (μ := μ) T hBmeas φ) V).trans
-    (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero hbot hBmeas V.val)).trans hsum.symm
+  refine ((coeFn_simpleAssemblyOfMeasure T ℱ
+      (bracketMeasure (μ := μ) T φ) V).trans
+    (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero hbot V.val)).trans hsum.symm
 
 /-! ### The summed identity, and uniqueness -/
 
@@ -448,24 +449,24 @@ returns the sum of its band increments,
 
 the sum one would write down by hand. This is `itoIntegralAgainst_elementary` summed over
 `simpleAssemblyOfMeasure_eq_sum_bands`. -/
-theorem itoIntegralAgainst_simpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-        (V : TBoundedSP T (natFiltration hBmeas)) :
-    ⇑(itoIntegralAgainstCLM hB T hBmeas φ
-        (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V))
+theorem itoIntegralAgainst_simpleProcess (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+        (V : TBoundedSP T ℱ) :
+    ⇑(itoIntegralAgainstCLM hB T φ
+        (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ) V))
       =ᵐ[μ] fun ω ↦ ∑ p ∈ V.val.value.support, V.val.value p ω
-          * ((itoProcessCLM hB T p.2 hBmeas φ : Ω → ℝ) ω
-              - (itoProcessCLM hB T p.1 hBmeas φ : Ω → ℝ) ω) := by
+          * ((itoProcessCLM hB T p.2 φ : Ω → ℝ) ω
+              - (itoProcessCLM hB T p.1 φ : Ω → ℝ) ω) := by
   obtain ⟨C, hC⟩ := V.val.bounded_value
   rw [simpleAssemblyOfMeasure_eq_sum_bands, map_sum]
   have hterm : ∀ q : {x // x ∈ V.val.value.support},
-      ∀ᵐ ω ∂μ, (itoIntegralAgainstCLM hB T hBmeas φ (bandLp T hBmeas φ V q.1) : Ω → ℝ) ω
-        = V.val.value q.1 ω * ((itoProcessCLM hB T (q.1).2 hBmeas φ : Ω → ℝ) ω
-            - (itoProcessCLM hB T (q.1).1 hBmeas φ : Ω → ℝ) ω) :=
-    fun q ↦ itoIntegralAgainst_elementary (hB := hB) T hBmeas φ
+      ∀ᵐ ω ∂μ, (itoIntegralAgainstCLM hB T φ (bandLp T φ V q.1) : Ω → ℝ) ω
+        = V.val.value q.1 ω * ((itoProcessCLM hB T (q.1).2 φ : Ω → ℝ) ω
+            - (itoProcessCLM hB T (q.1).1 φ : Ω → ℝ) ω) :=
+    fun q ↦ itoIntegralAgainst_elementary (hB := hB) T φ
       (V.val.le_of_mem_support_value q.1 q.2) (V.property q.1 q.2) (V.val.value q.1)
       (V.val.measurable_value q.1) C (fun ω ↦ by simpa [Real.norm_eq_abs] using hC q.1 q.2 ω)
-      (bandLp T hBmeas φ V q.1) (coeFn_bandLp T hBmeas φ V q.2)
+      (bandLp T φ V q.1) (coeFn_bandLp T φ V q.2)
   refine (Lp.coeFn_fun_finsetSum _ _).trans ?_
   filter_upwards [ae_all_iff.mpr hterm] with ω hω
   exact Finset.sum_congr rfl fun p hp ↦ hω ⟨p, hp⟩
@@ -474,38 +475,37 @@ theorem itoIntegralAgainst_simpleProcess (T : ℝ≥0) (hBmeas : ∀ t, Measurab
 `itoIntegralAgainstCLM` on the simple processes is `itoIntegralAgainstCLM`. With
 `itoIntegralAgainst_elementary` identifying those values as the Riemann–Stieltjes sums, this
 says the integral against `M` is the unique continuous linear extension of them. -/
-theorem itoIntegralAgainst_unique (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (I : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) →L[ℝ] Lp ℝ 2 μ)
-    (hI : ∀ V : TBoundedSP T (natFiltration hBmeas),
-      I (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V)
-        = itoIntegralAgainstCLM hB T hBmeas φ
-            (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ)
+theorem itoIntegralAgainst_unique (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (I : Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ)
+    (hI : ∀ V : TBoundedSP T ℱ,
+      I (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ) V)
+        = itoIntegralAgainstCLM hB T φ
+            (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ)
                 V)) :
-    I = itoIntegralAgainstCLM hB T hBmeas φ := by
+    I = itoIntegralAgainstCLM hB T φ := by
   -- instance search does not unfold `bracketMeasure`, so hand it the unfolded form
-  have : IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑φ)) :=
-    instIsFiniteMeasureBracketMeasure (μ := μ) T hBmeas φ
+  have : IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T ℱ) (⇑φ)) :=
+    instIsFiniteMeasureBracketMeasure (μ := μ) T φ
   refine ContinuousLinearMap.ext fun ψ ↦ ?_
   exact congrFun (DenseRange.equalizer
-    (simpleAssembly_sqWeight_denseRange T hBmeas (Lp.stronglyMeasurable φ).measurable)
-    I.continuous (itoIntegralAgainstCLM hB T hBmeas φ).continuous (funext hI)) ψ
+    (simpleAssembly_sqWeight_denseRange T (Lp.stronglyMeasurable φ).measurable)
+    I.continuous (itoIntegralAgainstCLM hB T φ).continuous (funext hI)) ψ
 
 /-- **Uniqueness, against the written-out sums.** A continuous linear map out of `L²(⟨M⟩)` whose
 value on every simple process is that process's Riemann–Stieltjes sum against `M` is
 `itoIntegralAgainstCLM`. The hypothesis names no stochastic integral: it is the finite sum of
 increments, which is what "the integral extends the elementary one" means. -/
-theorem itoIntegralAgainst_unique_of_riemannStieltjes (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (I : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) →L[ℝ] Lp ℝ 2 μ)
-    (hI : ∀ V : TBoundedSP T (natFiltration hBmeas),
-      ⇑(I (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas φ) V))
+theorem itoIntegralAgainst_unique_of_riemannStieltjes (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (I : Lp ℝ 2 (bracketMeasure (μ := μ) T φ) →L[ℝ] Lp ℝ 2 μ)
+    (hI : ∀ V : TBoundedSP T ℱ,
+      ⇑(I (simpleAssemblyOfMeasure T ℱ (bracketMeasure (μ := μ) T φ) V))
         =ᵐ[μ] fun ω ↦ ∑ p ∈ V.val.value.support, V.val.value p ω
-            * ((itoProcessCLM hB T p.2 hBmeas φ : Ω → ℝ) ω
-                - (itoProcessCLM hB T p.1 hBmeas φ : Ω → ℝ) ω)) :
-    I = itoIntegralAgainstCLM hB T hBmeas φ :=
-  itoIntegralAgainst_unique T hBmeas φ I fun V ↦
-    Lp.ext ((hI V).trans (itoIntegralAgainst_simpleProcess T hBmeas φ V).symm)
+            * ((itoProcessCLM hB T p.2 φ : Ω → ℝ) ω
+                - (itoProcessCLM hB T p.1 φ : Ω → ℝ) ω)) :
+    I = itoIntegralAgainstCLM hB T φ :=
+  itoIntegralAgainst_unique T φ I fun V ↦
+    Lp.ext ((hI V).trans (itoIntegralAgainst_simpleProcess T φ V).symm)
 
 /-! ### The construction is closed under itself -/
 
@@ -517,20 +517,20 @@ itself rather than needing a new construction at each level.
 
 Densities multiply (`LpMulIsometry.sqWeight_sqWeight`); the only care is that the driver is an
 `Lp` class, so the weight has to be moved along an a.e. identity first. -/
-theorem bracketMeasure_mulLI (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ)) :
-    bracketMeasure (μ := μ) T hBmeas
-        (mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable φ).measurable
+theorem bracketMeasure_mulLI (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T φ)) :
+    bracketMeasure (μ := μ) T
+        (mulLI (trimMeasureT (μ := μ) T ℱ) (Lp.stronglyMeasurable φ).measurable
             ψ)
-      = sqWeight (bracketMeasure (μ := μ) T hBmeas φ) (⇑ψ) :=
+      = sqWeight (bracketMeasure (μ := μ) T φ) (⇑ψ) :=
   -- a bare term, deliberately: both `rw [bracketMeasure]` and a `show` fail here. `rw` cannot
   -- unfold a `def`, and `show` produces a goal that is type-correct only at default transparency
   -- (`ψ`'s type names `bracketMeasure`, the rewritten form names `sqWeight`), which then breaks
   -- `rw`'s motive. Term-mode unification handles the defeq and never builds a motive.
-  (sqWeight_congr_ae (coeFn_mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas))
+  (sqWeight_congr_ae (coeFn_mulLI (trimMeasureT (μ := μ) T ℱ)
       (Lp.stronglyMeasurable φ).measurable ψ)).trans
-    (sqWeight_sqWeight (ν := trimMeasureT (μ := μ) T (natFiltration hBmeas))
+    (sqWeight_sqWeight (ν := trimMeasureT (μ := μ) T ℱ)
       (Lp.stronglyMeasurable φ).measurable (Lp.stronglyMeasurable ψ).measurable).symm
 
 /-! ### The second moment: the bracket earns its name -/
@@ -568,25 +568,25 @@ The proof is one band: the increment is the integral of `bandRestrict`
 (`itoIntegralCLM_bandRestrict`), the isometry turns its norm into an integral, and the band
 representative (`coeFn_bandRestrict`) reads that integral off `(a,b] × Ω` — which is exactly
 how `bracketMeasure` weights the set (`withDensity_apply`). -/
-theorem norm_sq_increment_eq_bracket (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {a b : ℝ≥0} (hab : a ≤ b)
+theorem norm_sq_increment_eq_bracket (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {a b : ℝ≥0} (hab : a ≤ b)
         (hbT : b ≤ T) :
-    ‖itoProcessCLM hB T b hBmeas φ - itoProcessCLM hB T a hBmeas φ‖ ^ 2
-      = ((bracketMeasure (μ := μ) T hBmeas φ)
+    ‖itoProcessCLM hB T b φ - itoProcessCLM hB T a φ‖ ^ 2
+      = ((bracketMeasure (μ := μ) T φ)
           (Set.Ioc a b ×ˢ (Set.univ : Set Ω))).toReal := by
-  have hset : MeasurableSet[(ItoIntegralL2.natFiltration (mΩ := mΩ) hBmeas).predictable]
+  have hset : MeasurableSet[ℱ.predictable]
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod a b MeasurableSet.univ
-  rw [← itoIntegralCLM_bandRestrict (hB := hB) T hBmeas φ hab hbT, itoIntegralCLM_norm,
+  rw [← itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT, itoIntegralCLMT_norm,
     norm_sq_eq_toReal_lintegral_enorm_sq]
   refine congrArg ENNReal.toReal ?_
-  calc ∫⁻ z, ‖(bandRestrict (μ := μ) T a b hBmeas φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
-          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))
+  calc ∫⁻ z, ‖(bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
+          ∂(trimMeasureT (μ := μ) T ℱ)
       = ∫⁻ z, (Set.Ioc a b ×ˢ (Set.univ : Set Ω)).indicator
             (fun z' ↦ ‖(φ : ℝ≥0 × Ω → ℝ) z'‖ₑ ^ 2) z
-          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
+          ∂(trimMeasureT (μ := μ) T ℱ) := by
         refine lintegral_congr_ae ?_
-        filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab hBmeas φ] with z hz
+        filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab φ] with z hz
         by_cases hmem : z.1 ∈ Set.Ioc a b
         · rw [hz, Set.indicator_of_mem hmem, one_mul,
             Set.indicator_of_mem (show z ∈ Set.Ioc a b ×ˢ (Set.univ : Set Ω) from
@@ -595,8 +595,8 @@ theorem norm_sq_increment_eq_bracket (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
             Set.indicator_of_notMem
               (show z ∉ Set.Ioc a b ×ˢ (Set.univ : Set Ω) from fun hprod ↦ hmem hprod.1)]
     _ = ∫⁻ z in Set.Ioc a b ×ˢ (Set.univ : Set Ω), ‖(φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
-          ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)) := lintegral_indicator hset _
-    _ = (bracketMeasure (μ := μ) T hBmeas φ)
+          ∂(trimMeasureT (μ := μ) T ℱ) := lintegral_indicator hset _
+    _ = (bracketMeasure (μ := μ) T φ)
           (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) := by
         rw [bracketMeasure_eq]
         simp only [sqWeight, withDensity_apply _ hset]

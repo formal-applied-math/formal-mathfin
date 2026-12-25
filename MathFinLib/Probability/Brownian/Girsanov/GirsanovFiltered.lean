@@ -40,17 +40,18 @@ independent increments, continuous paths, MSC 60H05, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
 open ItoIntegralRiemannBridge SimpleDoleansMoments
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
-variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
+variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsFilteredPreBrownian B ℱ μ)
 
 omit hB in
 /-- A bounded `θ` satisfies Novikov's condition. -/
@@ -74,27 +75,27 @@ lemma lintegral_exp_sq_ne_top_of_bdd {θ : ℝ≥0 → Ω → ℝ} {C : ℝ}
 
 include hB in
 /-- **The bounded Girsanov measure is the Novikov measure.** -/
-lemma withDensity_ZTpred_eq (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+lemma withDensity_ZTpred_eq {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
+    (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω))
       = μ.withDensity fun ω ↦ ENNReal.ofReal (contDoleansExp
-        (⇑(itoIntegralCLM hB T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
+        (⇑(itoIntegralCLMT hB T (processToLpPredictable (μ := μ) T hpred hbdd)))
         θ T ω) :=
-  withDensity_congr_ae ((ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hBmeas hpred hbdd).mono
+  withDensity_congr_ae ((ZTpred_ae_eq_contDoleansExp_itoIntPred hB T hpred hbdd).mono
     fun _ h ↦ congrArg ENNReal.ofReal h)
 
 include hB in
 /-- **The exponential-martingale data for `B^θ` under `Q = Z_T·μ` at every horizon**
 (`isExpQMartingale_of_novikov_all`). -/
-theorem isExpQMartingale_BthetaPredictable_all (hBmeas : ∀ t, Measurable (B t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+theorem isExpQMartingale_BthetaPredictable_all
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T T' : ℝ≥0) :
-    IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
-      (natFiltration hBmeas) (BthetaPred B θ T) T' := by
-  rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
-  exact isExpQMartingale_of_novikov_all hB hBmeas T hpred _
-    (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)
+    IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω))
+      ℱ (BthetaPred B θ T) T' := by
+  rw [withDensity_ZTpred_eq hB hpred hbdd T]
+  exact isExpQMartingale_of_novikov_all hB T hpred _
+    (processToLpPredictable_coeFn (μ := μ) T hpred hbdd)
     (lintegral_exp_sq_ne_top_of_bdd hbdd T) T'
 
 include hB in
@@ -106,14 +107,14 @@ with `N(0, t−s)` increments, and with every increment `B^θ_t − B^θ_s` inde
 of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). It is the bounded case of
 `isFilteredPreBrownian_of_novikov`. Path continuity is
 `Btheta_isBrownianReal_predictable_of_bdd`. -/
-theorem Btheta_isFilteredPreBrownian_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+theorem Btheta_isFilteredPreBrownian_predictable_of_bdd
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    IsFilteredPreBrownian (BthetaPred B θ T) (natFiltration hBmeas)
-      (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
-  rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
-  exact isFilteredPreBrownian_of_novikov hB hBmeas T hpred _
-    (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)
+    IsFilteredPreBrownian (BthetaPred B θ T) ℱ
+      (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) := by
+  rw [withDensity_ZTpred_eq hB hpred hbdd T]
+  exact isFilteredPreBrownian_of_novikov hB T hpred _
+    (processToLpPredictable_coeFn (μ := μ) T hpred hbdd)
     (lintegral_exp_sq_ne_top_of_bdd hbdd T)
 
 include hB in
@@ -121,15 +122,15 @@ include hB in
 continuous paths (so is a Brownian motion), then under `Q = μ.withDensity(Z_T)` the drift-corrected
 process `B^θ` is a Brownian motion (`IsBrownianReal`): the bounded case of
 `isBrownianReal_of_novikov`. -/
-theorem Btheta_isBrownianReal_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t))
+theorem Btheta_isBrownianReal_predictable_of_bdd
     (hcont : ∀ᵐ ω ∂μ, Continuous fun t ↦ B t ω) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
     IsBrownianReal (BthetaPred B θ T)
-      (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
-  rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
-  exact isBrownianReal_of_novikov hB hBmeas hcont T hpred _
-    (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)
+      (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) := by
+  rw [withDensity_ZTpred_eq hB hpred hbdd T]
+  exact isBrownianReal_of_novikov hB hcont T hpred _
+    (processToLpPredictable_coeFn (μ := μ) T hpred hbdd)
     (lintegral_exp_sq_ne_top_of_bdd hbdd T)
 
 end MathFinLib

@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 public import MathFinLib.Probability.Analysis.AeTrim
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
 
@@ -197,16 +197,16 @@ theorem lpLift_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
   exact hl.trans (he.trans hr.symm)
 
 private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t)
-    {B : ℝ≥0 → Ω → ℝ} (hBmeas : ∀ t, Measurable (B t)) (V : SimpleProcess ℝ ℱ₁) :
-    lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) hBmeas V) =
-      CommonL2.simpleAssembly hBmeas (simpleLift hle V) := by
-  have he : CommonL2.simpleAssembly (μ := μ) hBmeas V
+    {B : ℝ≥0 → Ω → ℝ} (V : SimpleProcess ℝ ℱ₁) :
+    lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V) =
+      CommonL2.simpleAssembly (simpleLift hle V) := by
+  have he : CommonL2.simpleAssembly (μ := μ) V
       =ᵐ[(timeMeasure.prod μ).trim ℱ₂.predictable_le_prod] Function.uncurry V :=
     ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
-      (CommonL2.memLp_uncurry_trim (μ := μ) hBmeas V).coeFn_toLp
+      (CommonL2.memLp_uncurry_trim (μ := μ) V).coeFn_toLp
   apply Lp.ext
-  exact (coeFn_liftOfMeasure hle timeMeasure (CommonL2.simpleAssembly (μ := μ) hBmeas V)).trans
-    (he.trans (CommonL2.memLp_uncurry_trim hBmeas (simpleLift hle V)).coeFn_toLp.symm)
+  exact (coeFn_liftOfMeasure hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V)).trans
+    (he.trans (CommonL2.memLp_uncurry_trim (simpleLift hle V)).coeFn_toLp.symm)
 
 /-- A kernel predictable on the smaller filtration has the same full-horizon integral
 on either filtration when the driver is Brownian in both. -/
@@ -214,13 +214,12 @@ theorem integralL2_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 �
     (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ)
     (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ₁.predictable_le_prod)) :
     itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure f) = itoIntegralL2 hB₁ f := by
-  refine congrFun ((simpleAssembly_denseRange (μ := μ) (ℱ := ℱ₁)
-    hB₁.measurable_eval).equalizer
+  refine congrFun ((simpleAssembly_denseRange (μ := μ) (ℱ := ℱ₁)).equalizer
     ((itoIntegralL2 hB₂).continuous.comp (lpLiftOfMeasureLI hle timeMeasure).continuous)
     (itoIntegralL2 hB₁).continuous (funext fun V ↦ ?_)) f
   change itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure
-    (CommonL2.simpleAssembly hB₁.measurable_eval V)) =
-      itoIntegralL2 hB₁ (CommonL2.simpleAssembly hB₁.measurable_eval V)
+    (CommonL2.simpleAssembly V)) =
+      itoIntegralL2 hB₁ (CommonL2.simpleAssembly V)
   rw [lpLiftOfMeasureLI_simpleAssembly, itoIntegralL2_simpleAssembly, itoIntegralL2_simpleAssembly]
   rfl
 
@@ -267,15 +266,14 @@ theorem continuousMod_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
-      CommonContinuous.itoContinuousMod T hB₂.measurable_eval (lpLift hle T f) t ω =
-        CommonContinuous.itoContinuousMod T hB₁.measurable_eval f t ω := by
+      CommonContinuous.itoContinuousMod T B (lpLift hle T f) t ω =
+        CommonContinuous.itoContinuousMod T B f t ω := by
   refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn T
-    (CommonContinuous.itoContinuousMod_continuousOn hB₂ T hB₂.measurable_eval hBc _)
-    (CommonContinuous.itoContinuousMod_continuousOn hB₁ T hB₁.measurable_eval hBc _) ?_
+    (CommonContinuous.itoContinuousMod_continuousOn hB₂ T hBc _)
+    (CommonContinuous.itoContinuousMod_continuousOn hB₁ T hBc _) ?_
   intro t ht
-  filter_upwards [CommonContinuous.itoContinuousMod_modification hB₂ T hB₂.measurable_eval hBc
-    (lpLift hle T f) ht, CommonContinuous.itoContinuousMod_modification hB₁ T
-    hB₁.measurable_eval hBc f ht] with ω h₂ h₁
+  filter_upwards [CommonContinuous.itoContinuousMod_modification hB₂ T hBc
+    (lpLift hle T f) ht, CommonContinuous.itoContinuousMod_modification hB₁ T hBc f ht] with ω h₂ h₁
   rw [h₂, h₁, process_commutes hle hB₁ hB₂]
 
 end MathFinLib.FilteredIto.CommonLift

@@ -255,11 +255,11 @@ the embedded kernel `-h`: the Itô side of the Girsanov density reads the Wiener
 private lemma processToLp_eq_detEmbed_neg {T : ℝ≥0} (hWmeas : ∀ t, Measurable (W t))
     {h : ℝ → ℝ} (hcont : Continuous h) {C : ℝ} (hbdd : ∀ x : ℝ, |h x| ≤ C)
     (hmem : MemLp h 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
-    processToLp (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
+    processToLp (μ := μ) T (fun t ↦ stronglyMeasurable_const)
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simpa using hbdd (t : ℝ))
       = detEmbed (μ := μ) T hWmeas (-(MemLp.toLp h hmem)) :=
-  Lp.ext <| (processToLp_coeFn (μ := μ) T hWmeas (fun t ↦ stronglyMeasurable_const)
+  Lp.ext <| (processToLp_coeFn (μ := μ) T (fun t ↦ stronglyMeasurable_const)
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simpa using hbdd (t : ℝ))).trans
       (coeFn_detEmbed (μ := μ) T hWmeas hmem.neg.coeFn_toLp).symm
@@ -293,7 +293,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀,
     hkernel]
   set θ : ℝ≥0 → Ω → ℝ := fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ) with hθdef
-  have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) hW hWmeas
+  have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) hW
     (fun t ↦ stronglyMeasurable_const)
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
@@ -310,12 +310,12 @@ theorem numeraireMeasure_wiener_isBrownianOn
       ring
     rw [integral_congr_ae (ae_of_all _ hEq)]
     exact integral_timeMeasure_sq_eq_norm hmem
-  have hito : (itoIntCont hW hWmeas (θ := θ) (fun t ↦ stronglyMeasurable_const)
+  have hito : (itoIntCont hW (θ := θ) (fun t ↦ stronglyMeasurable_const)
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T)
       =ᵐ[μ] (fun ω ↦ -wienerIntegralLp W hW T (MemLp.toLp h hmem) ω) := by
     have h1 : ⇑(itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T
-          (processToLp (μ := μ) (σ := θ) T hWmeas
+          (processToLp (μ := μ) (σ := θ) T
           (fun t ↦ stronglyMeasurable_const) (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
           (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ))))
         = ⇑((itoIntegralCLMT (hW.isFilteredPreBrownian hWmeas) T).comp
@@ -338,7 +338,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
     refine (congrFun h1 ω).trans ?_
     rw [← h2ω, ← neg_one_smul ℝ (MemLp.toLp h hmem), h2', neg_one_mul]
   have hZ : (fun ω ↦ ENNReal.ofReal (contDoleansExp
-        (itoIntCont hW hWmeas (θ := θ) (fun t ↦ stronglyMeasurable_const)
+        (itoIntCont hW (θ := θ) (fun t ↦ stronglyMeasurable_const)
           (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
           (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T) θ T ω))
       =ᵐ[μ] (fun ω ↦ ENNReal.ofReal (Real.exp

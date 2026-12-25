@@ -838,7 +838,7 @@ theorem exists_localItoMod_eq_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0) {
     filter_upwards [ae_trimMeasureT_of_ae_ae hm hwe] with z h1 using h1.symm
   refine ⟨w, hw, ?_, ?_⟩
   · filter_upwards [localItoMod_eq_continuousMod hW hWc hw φ hφ,
-      CommonContinuous.itoContinuousMod_modification hW T hW.measurable_eval hWc φ le_rfl]
+      CommonContinuous.itoContinuousMod_modification hW T hWc φ le_rfl]
       with ω h1 h2
     rw [h1 T le_rfl, h2, CommonProcessGeneral.itoProcessCLM_terminal_eq hW T φ]
   · have hL : MemLp (Function.uncurry w) 2 (trimMeasureT (μ := μ) T ℱ) :=

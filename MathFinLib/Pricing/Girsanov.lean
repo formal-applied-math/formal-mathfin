@@ -71,6 +71,8 @@ equivalent martingale measure, Doléans exponential, JEL G13, MSC 91G20, MSC 60G
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
@@ -161,7 +163,7 @@ section Novikov
 open Filter Topology
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
 
 /-- **The Girsanov measure of a predictable market price of risk is an equivalent martingale
@@ -189,13 +191,13 @@ theorem discounted_isEMM_of_novikov {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ 
       (fun (t : ℝ≥0) ω ↦ S_0 * Real.exp
         (σ * BthetaPred B θ T t ω - σ ^ 2 * (t : ℝ) / 2)) T
       (μ.withDensity fun ω ↦
-        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω)) := by
-  have hQ := isProbabilityMeasure_withDensity_of_novikov hB hBmeas T hpred φ hφ hNov
-  have hY := isExpQMartingale_of_novikov hB hBmeas T hpred φ hφ hNov
+        ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T φ)) θ T ω)) := by
+  have hQ := isProbabilityMeasure_withDensity_of_novikov (hB.isFilteredPreBrownian hBmeas) T hpred φ hφ hNov
+  have hY := isExpQMartingale_of_novikov (hB.isFilteredPreBrownian hBmeas) T hpred φ hφ hNov
   have hcont (t : ℝ≥0) : Continuous fun x : ℝ ↦ S_0 * Real.exp (σ * x - σ ^ 2 * (t : ℝ) / 2) := by
     fun_prop
   refine ⟨isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
-      (measurable_contDoleansExp hB hBmeas T hpred φ).aemeasurable
+      (measurable_contDoleansExp (hB.isFilteredPreBrownian hBmeas) T hpred φ).aemeasurable
       (ae_of_all _ fun ω ↦ contDoleansExp_pos _ _ _ ω) hQ,
     martingale_min_of_setIntegral_eq
       (fun t _ ↦ (hcont t).comp_stronglyMeasurable (hY.adapted t))

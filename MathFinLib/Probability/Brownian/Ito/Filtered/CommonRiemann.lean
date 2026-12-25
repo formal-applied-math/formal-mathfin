@@ -6,7 +6,7 @@ Authors: Granville Gu
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonStopping
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonQv
+public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 
 /-!
 # Riemann–Stieltjes sums of common-filtration stochastic integrals
@@ -42,6 +42,8 @@ Brownian motion, stochastic integration, MSC 60H05
 -/
 
 @[expose] public section
+
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 noncomputable section
 namespace MathFinLib.FilteredIto
@@ -116,13 +118,13 @@ lemma frozenFactor_eq (T : ℝ≥0) (n : ℕ) (w : ℝ≥0 → Ω → ℝ) (p : 
   simp only [MathFinLib.afterFactor, bandInd, ← unifPart_eq_gridPt]
   split_ifs <;> ring
 
-lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ)
     {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t)) :
     Measurable[ℱ.predictable] (frozenFactor T n w) := by
   unfold frozenFactor
   refine Finset.measurable_sum _ fun k _ => ?_
-  exact (CommonLocality.measurable_afterFactor hBmeas (hw _)).sub
-    (CommonLocality.measurable_afterFactor hBmeas ((hw _).mono (ℱ.mono (upart_mono T n
+  exact (CommonLocality.measurable_afterFactor (hw _)).sub
+    (CommonLocality.measurable_afterFactor ((hw _).mono (ℱ.mono (upart_mono T n
         (Nat.le_succ k))) le_rfl))
 
 omit mΩ in
@@ -215,31 +217,31 @@ lemma tendsto_frozenFactor (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {s : ℝ�
     _ < ε := half_lt_self hε
 
 /-- The frozen kernel `∑ₖ w(tₖ)·𝟙_{(tₖ,tₖ₊₁]}·φ`. -/
-noncomputable def frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+noncomputable def frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  ∑ k ∈ Finset.range n, CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k))
-    (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ)
+  ∑ k ∈ Finset.range n, CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
+    (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) φ)
 
 omit [IsProbabilityMeasure μ] in
-lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⇑(frozenKernel T n hBmeas w hw C hC φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+    ⇑(frozenKernel T n w hw C hC φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun p ↦ frozenFactor T n w p * φ p := by
   have hterm : ∀ k ∈ Finset.range n,
-      ⇑(CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C
+      ⇑(CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
           (fun ω ↦ hC _ ω)
-        (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
+        (band T (unifPart T n k) (unifPart T n (k + 1)) φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦
         (MathFinLib.afterFactor (unifPart T n k) (w (unifPart T n k)) p
           - MathFinLib.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
     intro k _
     have hmono := upart_mono T n (Nat.le_succ k)
-    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k) hBmeas
+    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k)
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
-      (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ),
-      coeFn_band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ] with p h1 h2
+      (band T (unifPart T n k) (unifPart T n (k + 1)) φ),
+      coeFn_band T (unifPart T n k) (unifPart T n (k + 1)) φ] with p h1 h2
     rw [h1, h2]
     simp only [MathFinLib.afterFactor]
     by_cases ha : unifPart T n k < p.1
@@ -250,9 +252,8 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B 
       simp only [ha, hb, ite_false]; ring
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ CommonLocality.smulAdapted T
-      (unifPart T n k)
-      hBmeas (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
-      (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ)), hall] with p h1 h2
+      (unifPart T n k) (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
+      (band T (unifPart T n k) (unifPart T n (k + 1)) φ)), hall] with p h1 h2
   rw [frozenKernel, h1, Finset.sum_apply, frozenFactor, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 
@@ -272,22 +273,22 @@ lemma coeFn_mulKernel (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ}
 
 /-- **Frozen kernels converge** to `w·φ` in `L²(trim_T)` when the paths of `w` are a.s.
 continuous on `[0, T]`. -/
-theorem tendsto_frozenKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem tendsto_frozenKernel (T : ℝ≥0)
     {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     (hwP : Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ w p.1 p.2)) {C : ℝ}
     (hC : ∀ t ω, |w t ω| ≤ C) (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ w t ω) (Set.Icc 0 T))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    Tendsto (fun n : ℕ ↦ frozenKernel T n hBmeas w hw C hC φ) atTop
+    Tendsto (fun n : ℕ ↦ frozenKernel T n w hw C hC φ) atTop
       (𝓝 (mulKernel T hwP hC φ)) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   set F : ℕ → ℝ≥0 × Ω → ℝ := fun n p ↦
-    ((frozenKernel T n hBmeas w hw C hC φ - mulKernel T hwP hC φ : Lp ℝ 2 _) p) ^ 2 with hF
+    ((frozenKernel T n w hw C hC φ - mulKernel T hwP hC φ : Lp ℝ 2 _) p) ^ 2 with hF
   have hcoe : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), ∀ n : ℕ,
       F n p = ((frozenFactor T n w p - w p.1 p.2) * φ p) ^ 2 := by
     rw [ae_all_iff]
     intro n
-    filter_upwards [Lp.coeFn_sub (frozenKernel T n hBmeas w hw C hC φ) (mulKernel T hwP hC φ),
-      coeFn_frozenKernel T n hBmeas w hw C hC φ, coeFn_mulKernel T hwP hC φ] with p h1 h2 h3
+    filter_upwards [Lp.coeFn_sub (frozenKernel T n w hw C hC φ) (mulKernel T hwP hC φ),
+      coeFn_frozenKernel T n w hw C hC φ, coeFn_mulKernel T hwP hC φ] with p h1 h2 h3
     simp only [hF]
     rw [h1, Pi.sub_apply, h2, h3]
     ring
@@ -296,7 +297,7 @@ theorem tendsto_frozenKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
       Tendsto (fun n ↦ frozenFactor T n w p - w p.1 p.2) atTop (𝓝 0) := by
     refine ae_trim_of_forall_ae ?_ ?_
     · exact measurableSet_tendsto (𝓝 0) fun n =>
-        (measurable_frozenFactor T n hBmeas hw).sub hwP
+        (measurable_frozenFactor T n hw).sub hwP
     · intro s hs
       filter_upwards [hcont] with ω hω
       have := (tendsto_frozenFactor T hs hω).sub_const (w s ω)
@@ -323,9 +324,9 @@ theorem tendsto_frozenKernel (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
         simp only [zero_mul, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at this
         exact this.congr fun n => (hp n).symm)
     simpa using key
-  have hsq : ∀ n : ℕ, ‖frozenKernel T n hBmeas w hw C hC φ - mulKernel T hwP hC φ‖ ^ 2
+  have hsq : ∀ n : ℕ, ‖frozenKernel T n w hw C hC φ - mulKernel T hwP hC φ‖ ^ 2
       = ∫ p, F n p ∂(trimMeasureT (μ := μ) T ℱ) := fun n => MathFinLib.lp_two_norm_sq _
-  have h2 : Tendsto (fun n : ℕ ↦ ‖frozenKernel T n hBmeas w hw C hC φ - mulKernel T hwP hC φ‖ ^ 2)
+  have h2 : Tendsto (fun n : ℕ ↦ ‖frozenKernel T n w hw C hC φ - mulKernel T hwP hC φ‖ ^ 2)
       atTop (𝓝 0) := by
     simp_rw [hsq]; exact hint
   have h3 := (Real.continuous_sqrt.tendsto 0).comp h2
@@ -336,18 +337,16 @@ variable (hB : IsFilteredPreBrownian B ℱ μ)
 include hB
 
 /-- The integral of a frozen kernel is the frozen Riemann–Stieltjes sum. -/
-theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ) : Ω → ℝ)
+    (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω *
         (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
           - itoProcessCLM hB T (unifPart T n k) φ ω) := by
   rw [← itoProcessCLM_terminal_eq hB T, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
-      (itoProcessCLM hB T T (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w
-          (unifPart T n k))
-        (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))
+      (itoProcessCLM hB T T
         : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
         (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
@@ -356,33 +355,30 @@ theorem itoIntegralCLMT_frozenKernel (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Me
     have hk1 : k + 1 ≤ n := Nat.succ_le_of_lt (Finset.mem_range.mp hk)
     have hbT := unifPart_le_T (T := T) hk1
     have hab := upart_mono T n (Nat.le_succ k)
-    have h := itoProcessCLM_smulAdapted_band hB T _ _ T hab hbT le_rfl hBmeas
+    have h := itoProcessCLM_smulAdapted_band hB T _ _ T hab hbT le_rfl
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω) φ
     rwa [min_eq_left hbT, min_eq_left (hab.trans hbT)] at h
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T
-      (CommonLocality.smulAdapted T (unifPart T n k) hBmeas (w (unifPart T n k)) (hw _) C
-          (fun ω ↦ hC _ ω)
-        (band T (unifPart T n k) (unifPart T n (k + 1)) hBmeas φ))), hall] with ω h1 h2
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T), hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 
 /-- The frozen sum written with the continuous version `M` of the integral. -/
-theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measurable (B u))
+theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ)
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     (fun ω ↦ ∑ k ∈ Finset.range n, w (unifPart T n k) ω *
-        (itoContinuousMod T hBmeas φ (unifPart T n (k + 1)) ω
-          - itoContinuousMod T hBmeas φ (unifPart T n k) ω))
-      =ᵐ[μ] (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ) : Ω → ℝ) := by
+        (itoContinuousMod T B φ (unifPart T n (k + 1)) ω
+          - itoContinuousMod T B φ (unifPart T n k) ω))
+      =ᵐ[μ] (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ) : Ω → ℝ) := by
   have hmod : ∀ k ∈ Finset.range (n + 1),
-      (fun ω ↦ itoContinuousMod T hBmeas φ (unifPart T n k) ω)
+      (fun ω ↦ itoContinuousMod T B φ (unifPart T n k) ω)
         =ᵐ[μ] itoProcessCLM hB T (unifPart T n k) φ :=
-    fun k hk ↦ itoContinuousMod_modification hB T hBmeas hBcont φ
+    fun k hk ↦ itoContinuousMod_modification hB T hBcont φ
       (unifPart_le_T (Nat.le_of_lt_succ (Finset.mem_range.mp hk)))
   have hall := (Filter.eventually_all_finset (Finset.range (n + 1))).mpr hmod
-  filter_upwards [hall, itoIntegralCLMT_frozenKernel hB T n hBmeas w hw C hC φ] with ω h1 h2
+  filter_upwards [hall, itoIntegralCLMT_frozenKernel hB T n w hw C hC φ] with ω h1 h2
   rw [h2]
   refine Finset.sum_congr rfl fun k hk => ?_
   have hk' := Finset.mem_range.mp hk
@@ -391,30 +387,30 @@ theorem frozenSum_eq_itoIntegral (T : ℝ≥0) (n : ℕ) (hBmeas : ∀ u, Measur
 
 /-- **Riemann–Stieltjes convergence.** For a bounded adapted predictable weight `w` with a.s.
 continuous paths, `∑ₖ w(tₖ)(M_{tₖ₊₁} − M_{tₖ}) → ∫₀ᵀ w φ dB` in `L²(μ)`. -/
-theorem tendsto_riemannStieltjes (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem tendsto_riemannStieltjes (T : ℝ≥0)
     (hBcont : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω)
     {w : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     (hwP : Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ w p.1 p.2)) {C : ℝ}
     (hC : ∀ t ω, |w t ω| ≤ C) (hcont : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ w t ω) (Set.Icc 0 T))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     Tendsto (fun n : ℕ ↦ ∫ ω, (∑ k ∈ Finset.range n, w (unifPart T n k) ω *
-        (itoContinuousMod T hBmeas φ (unifPart T n (k + 1)) ω
-          - itoContinuousMod T hBmeas φ (unifPart T n k) ω)
+        (itoContinuousMod T B φ (unifPart T n (k + 1)) ω
+          - itoContinuousMod T B φ (unifPart T n k) ω)
         - itoIntegralCLMT hB T (mulKernel T hwP hC φ) ω) ^ 2 ∂μ) atTop (𝓝 0) := by
-  have hL : Tendsto (fun n : ℕ ↦ itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ))
+  have hL : Tendsto (fun n : ℕ ↦ itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ))
       atTop (𝓝 (itoIntegralCLMT hB T (mulKernel T hwP hC φ))) :=
     ((itoIntegralCLMT hB T).continuous.tendsto _).comp
-      (tendsto_frozenKernel T hBmeas hw hwP hC hcont φ)
-  have hn : Tendsto (fun n : ℕ ↦ ‖itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ)
+      (tendsto_frozenKernel T hw hwP hC hcont φ)
+  have hn : Tendsto (fun n : ℕ ↦ ‖itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ)
       - itoIntegralCLMT hB T (mulKernel T hwP hC φ)‖ ^ 2) atTop (𝓝 0) := by
     have := (tendsto_iff_norm_sub_tendsto_zero.mp hL).pow 2
     simpa using this
   refine hn.congr fun n => ?_
   rw [MathFinLib.lp_two_norm_sq]
   refine integral_congr_ae ?_
-  filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hB T (frozenKernel T n hBmeas w hw C hC φ))
+  filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hB T (frozenKernel T n w hw C hC φ))
       (itoIntegralCLMT hB T (mulKernel T hwP hC φ)),
-    frozenSum_eq_itoIntegral hB T n hBmeas hBcont w hw C hC φ] with ω h1 h2
+    frozenSum_eq_itoIntegral hB T n hBcont w hw C hC φ] with ω h1 h2
   rw [h1, Pi.sub_apply, ← h2]
 
 end CommonRiemann

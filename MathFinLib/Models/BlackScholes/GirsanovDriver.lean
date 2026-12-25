@@ -79,6 +79,6 @@ density `exp(−θW_H − ½θ²H)`, the measure of `Btheta_isBrownianOn`. -/
 lemma constGirsanovMeasure_eq_withDensity_wald (θ : ℝ) (H : ℝ≥0) :
     constGirsanovMeasure hW hWmeas θ H
       = μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-θ * W H ω - θ ^ 2 * (H : ℝ) / 2)) :=
-  withDensity_congr_ae ((ZTpred_const_ae_eq hW hWmeas θ H).mono fun _ h ↦ congrArg ENNReal.ofReal h)
+  withDensity_congr_ae ((ZTpred_const_ae_eq (hW.isFilteredPreBrownian hWmeas) θ H).mono fun _ h ↦ congrArg ENNReal.ofReal h)
 
 end MathFinLib.Contracts.BlackScholes

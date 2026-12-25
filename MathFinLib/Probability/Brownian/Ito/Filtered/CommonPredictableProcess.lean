@@ -45,26 +45,26 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 include hB
 
 omit [IsProbabilityMeasure μ] in
-theorem itoSimpleProcess_isStronglyPredictable (hm : ∀ t, Measurable (B t))
+theorem itoSimpleProcess_isStronglyPredictable
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω) (V : SimpleProcess ℝ ℱ) :
-    IsStronglyPredictable ℱ (itoSimpleProcess hm V) := by
+    IsStronglyPredictable ℱ (itoSimpleProcess B V) := by
   apply StronglyAdapted.isStronglyPredictable_of_leftContinuous
-  · exact (itoSimpleProcess_isMartingale hB hm V).1
-  · exact fun ω _ => (CommonProcess.itoSimpleProcess_pathContinuous hm hc V ω).continuousWithinAt
+  · exact (itoSimpleProcess_isMartingale hB V).1
+  · exact fun ω _ => (CommonProcess.itoSimpleProcess_pathContinuous hc V ω).continuousWithinAt
 
-theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0) (hm : ∀ t, Measurable (B t))
+theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0)
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    IsStronglyPredictable ℱ (itoContinuousMod T hm φ) := by
+    IsStronglyPredictable ℱ (itoContinuousMod T B φ) := by
   rw [IsStronglyPredictable]
-  have hrw : Function.uncurry (itoContinuousMod T hm φ) =
+  have hrw : Function.uncurry (itoContinuousMod T B φ) =
       fun z : ℝ≥0 × Ω => limUnder atTop (fun n =>
-        Function.uncurry (itoSimpleProcess hm ((approxSeq T hm φ).choose n).val) z) := by
+        Function.uncurry (itoSimpleProcess B ((approxSeq T φ).choose n).val) z) := by
     funext z
     rfl
   rw [hrw]
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   exact StronglyMeasurable.limUnder (fun n =>
-    itoSimpleProcess_isStronglyPredictable hB hm hc ((approxSeq T hm φ).choose n).val)
+    itoSimpleProcess_isStronglyPredictable hB hc ((approxSeq T φ).choose n).val)
 
 end MathFinLib.FilteredIto.CommonContinuous

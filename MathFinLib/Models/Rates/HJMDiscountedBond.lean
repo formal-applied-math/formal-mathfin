@@ -75,7 +75,7 @@ holds**: `Z(· ∧ T, T) - Z(0,T)` is a local martingale if and only if, almost 
 `α*(s,T) = ½σ*(s,T)²` for every `s ≤ T`. -/
 theorem isLocalMartingale_discountedBond_iff (hT : T ≤ H) :
     IsLocalMartingale (fun t ω ↦ M.discountedBond (min t T) T ω - M.discountedBond 0 T ω)
-        (augFiltration (μ := μ) hBm) μ ↔
+        (nullAugmentation (natFiltration hBm) μ) μ ↔
       ∀ᵐ ω ∂μ, ∀ s ≤ T, M.starDrift s T ω = M.starVol s T ω ^ 2 / 2 := by
   have hiff := (h.hasItoDifferential_discountedBond hT).isLocalMartingale_iff le_sup_right
     (fun _ ↦ h.continuous_path) (fun t ↦ (h.adapted_discountedBond t T).mono le_sup_left)
@@ -110,7 +110,7 @@ theorem forall_isLocalMartingale_discountedBond_iff
     (hσ : ∀ s ω, ContinuousOn (fun u ↦ M.vol s u ω) (Ici s)) :
     (∀ T ≤ H, IsLocalMartingale
         (fun t ω ↦ M.discountedBond (min t T) T ω - M.discountedBond 0 T ω)
-        (augFiltration (μ := μ) hBm) μ) ↔
+        (nullAugmentation (natFiltration hBm) μ) μ) ↔
       ∀ᵐ ω ∂μ, ∀ s T, s ≤ T → T ≤ H → M.starDrift s T ω = M.starVol s T ω ^ 2 / 2 := by
   refine ⟨fun hm ↦ ?_, fun hc T hT ↦ (h.isLocalMartingale_discountedBond_iff hT).2
     (hc.mono fun ω hω s hs ↦ hω s T hs hT)⟩
@@ -146,7 +146,7 @@ theorem forall_isLocalMartingale_discountedBond_iff_drift_eq
     (hσ : ∀ s ω, ContinuousOn (fun u ↦ M.vol s u ω) (Ici s)) :
     (∀ T ≤ H, IsLocalMartingale
         (fun t ω ↦ M.discountedBond (min t T) T ω - M.discountedBond 0 T ω)
-        (augFiltration (μ := μ) hBm) μ) ↔
+        (nullAugmentation (natFiltration hBm) μ) μ) ↔
       ∀ᵐ ω ∂μ, ∀ s u, s < H → s ≤ u → u ≤ H → M.drift s u ω = M.vol s u ω * M.starVol s u ω := by
   rw [h.forall_isLocalMartingale_discountedBond_iff hα hσ]
   refine Filter.eventually_congr (ae_of_all _ fun ω ↦ ⟨fun hc s u hs hsu hu ↦ ?_,
@@ -178,7 +178,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
     have e : restrictKernel hsH (hH.toLp _) = hs2.toLp _ :=
       Lp.ext <| (coeFn_restrictKernel hsH _).trans <|
         (hH.coeFn_toLp.filter_mono (ae_mono (trimMeasureT_mono hsH))).trans hs2.coeFn_toLp.symm
-    exact (itoIntegralCLMT_restrictKernel _ hsH hBm _).symm.trans (congrArg _ e)
+    exact (itoIntegralCLMT_restrictKernel _ hsH _).symm.trans (congrArg _ e)
   -- the exponential martingale of `2 σ*`
   set η : ℝ≥0 → Ω → ℝ := fun u ω ↦ 2 * M.starVol u T ω with hη
   have hηp : IsStronglyPredictable (natFiltration hBm) η := hθ.const_mul 2
@@ -194,7 +194,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
   set D := contDoleansExp (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s 
       ((2 : ℝ) • hs2.toLp _))) η s with hD
   have hD1 : ∫ ω, D ω ∂μ = 1 :=
-    integral_contDoleansExp_eq_one_of_novikov hB hBm s hηp _ hψ
+    integral_contDoleansExp_eq_one_of_novikov (hB.isFilteredPreBrownian hBm) s hηp _ hψ
       (lintegral_exp_sq_ne_top_of_bdd hηb s)
   have hDi : Integrable D μ := integrable_of_integral_eq_one hD1
   have hsq : ∀ᵐ ω ∂μ, M.discountedBond s T ω ^ 2 = M.bond 0 T ω₀ ^ 2 * D ω

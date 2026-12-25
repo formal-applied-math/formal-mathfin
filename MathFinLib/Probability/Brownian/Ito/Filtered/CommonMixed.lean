@@ -128,8 +128,8 @@ variable [IsProbabilityMeasure μ]
 
 theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    (∫ ω, CommonL2.itoSimple h.left.measurable_eval V ω *
-      CommonL2.itoSimple h.right.measurable_eval W ω ∂μ) = 0 := by
+    (∫ ω, CommonL2.itoSimple B V ω *
+      CommonL2.itoSimple Z W ω ∂μ) = 0 := by
   let a := fun p ω => V.value p ω * (B p.2 ω - B p.1 ω)
   let b := fun p ω => W.value p ω * (Z p.2 ω - Z p.1 ω)
   have ha : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := by
@@ -162,20 +162,20 @@ theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] �
 
 theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    ⟪CommonL2.itoSimpleLp h.left h.left.measurable_eval V,
-      CommonL2.itoSimpleLp h.right h.right.measurable_eval W⟫_ℝ = 0 := by
+    ⟪CommonL2.itoSimpleLp h.left V,
+      CommonL2.itoSimpleLp h.right W⟫_ℝ = 0 := by
   rw [L2.inner_def]
   calc
-    _ = ∫ ω, CommonL2.itoSimple h.left.measurable_eval V ω * CommonL2.itoSimple
-          h.right.measurable_eval W
+    _ = ∫ ω, CommonL2.itoSimple B V ω * CommonL2.itoSimple
+          Z W
           ω ∂μ := by
       apply integral_congr_ae
-      filter_upwards [(CommonL2.memLp_itoSimple h.left h.left.measurable_eval V).coeFn_toLp,
-        (CommonL2.memLp_itoSimple h.right h.right.measurable_eval W).coeFn_toLp] with ω hb hz
-      change (CommonL2.itoSimpleLp h.right h.right.measurable_eval W ω) *
-        (CommonL2.itoSimpleLp h.left h.left.measurable_eval V ω) = _
-      rw [show CommonL2.itoSimpleLp h.left h.left.measurable_eval V ω = _ from hb,
-        show CommonL2.itoSimpleLp h.right h.right.measurable_eval W ω = _ from hz]
+      filter_upwards [(CommonL2.memLp_itoSimple h.left V).coeFn_toLp,
+        (CommonL2.memLp_itoSimple h.right W).coeFn_toLp] with ω hb hz
+      change (CommonL2.itoSimpleLp h.right W ω) *
+        (CommonL2.itoSimpleLp h.left V ω) = _
+      rw [show CommonL2.itoSimpleLp h.left V ω = _ from hb,
+        show CommonL2.itoSimpleLp h.right W ω = _ from hz]
       ring
     _ = 0 := h.integral_itoSimple_mul V W
 

@@ -63,6 +63,6 @@ theorem itoProcessCLM_eq_wiener_of_det (hB : IsPreBrownianReal B μ) (hBm : ∀ 
   rw [wienerIntegralLp_eq_itoIntegralCLMT hB t hBm]
   change _ = itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t (detEmbed (μ := μ) t hBm f)
   rw [e]
-  exact (itoIntegralCLMT_restrictKernel _ ht hBm g).symm
+  exact (itoIntegralCLMT_restrictKernel _ ht g).symm
 
 end MathFinLib.WienerIntegralIto

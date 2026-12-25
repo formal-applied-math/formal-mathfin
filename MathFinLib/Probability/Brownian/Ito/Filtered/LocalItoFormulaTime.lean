@@ -128,9 +128,9 @@ private lemma tendstoInMeasure_pathLeftSum_of_bounded (hB : IsFilteredPreBrownia
       coeFn_oneKernel (μ := μ) (ℱ := ℱ) T] with p h1 h2
     rw [h1, h2, mul_one]
     rfl
-  have h2 : ∀ᵐ ω ∂μ, ∀ s ≤ T, itoContinuousMod T hBm ψ s ω = localItoMod hB hb (min s t) ω := by
+  have h2 : ∀ᵐ ω ∂μ, ∀ s ≤ T, itoContinuousMod T B ψ s ω = localItoMod hB hb (min s t) ω := by
     filter_upwards [localItoMod_eq_continuousMod hB hBc hb φ h1,
-      itoContinuousMod_stopKernel hB T hBm hBc hτ φ] with ω h1 h2 s hs
+      itoContinuousMod_stopKernel hB T hBc hτ φ] with ω h1 h2 s hs
     rw [h2 s hs, h1 _ ((min_le_left s t).trans hs)]
   -- the limit of the sums
   have h3 : mulKernel T hσP hC ψ = stopKernel T hτ (mulKernel T hσP hC φ) := by
@@ -146,19 +146,19 @@ private lemma tendstoInMeasure_pathLeftSum_of_bounded (hB : IsFilteredPreBrownia
     rfl
   have h5 : itoIntegralCLMT hB T (mulKernel T hσP hC ψ) =ᵐ[μ] localItoMod hB h t := by
     rw [← itoProcessCLM_terminal_eq, h3]
-    filter_upwards [itoContinuousMod_modification hB T hBm hBc
+    filter_upwards [itoContinuousMod_modification hB T hBc
       (stopKernel T hτ (mulKernel T hσP hC φ)) le_rfl,
-      itoContinuousMod_stopKernel hB T hBm hBc hτ (mulKernel T hσP hC φ),
+      itoContinuousMod_stopKernel hB T hBc hτ (mulKernel T hσP hC φ),
       localItoMod_eq_continuousMod hB hBc h _ h4] with ω a b c
     rw [← a, b T le_rfl, min_eq_right ht, c t ht]
-  have h6 : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLMT hB T (frozenKernel T n hBm σ hσm C hC ψ)))
+  have h6 : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLMT hB T (frozenKernel T n σ hσm C hC ψ)))
       atTop (localItoMod hB h t) :=
     (tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLMT hB T).continuous.tendsto _).comp
-      (tendsto_frozenKernel T hBm hσm hσP hC (ae_of_all _ fun ω ↦ (hσc ω).continuousOn)
+      (tendsto_frozenKernel T hσm hσP hC (ae_of_all _ fun ω ↦ (hσc ω).continuousOn)
         ψ))).congr_right h5
   refine (h6.comp (tendsto_pow_atTop_atTop_of_one_lt one_lt_two)).congr' ?_ ae_eq_rfl
   filter_upwards [eventually_ge_atTop 1] with m hm
-  filter_upwards [frozenSum_eq_itoIntegral hB T (2 ^ m) hBm hBc σ hσm C hC ψ, h2] with ω a b
+  filter_upwards [frozenSum_eq_itoIntegral hB T (2 ^ m) hBc σ hσm C hC ψ, h2] with ω a b
   rw [pathLeftSum_eq_sum_unifPart _ _ ht hm]
   refine a.symm.trans (Finset.sum_congr rfl fun k hk ↦ ?_)
   have hk := Finset.mem_range.1 hk

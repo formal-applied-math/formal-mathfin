@@ -52,6 +52,9 @@ pricing measure, Brownian filtration, martingale representation, JEL G13, MSC 60
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
+
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -66,7 +69,6 @@ open FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 (natFiltration)
 open ItoIntegralProcessLocalMartingaleGeneral MarketCompletenessInPrice
 
-open ItoIntegralCLM ItoIntegralProcessGeneral
 
 /-- **One martingale law with one driver.** Let the increments of the martingales `Xʲ` up to `T` be
 the integrals of `σⱼ`, and let zero be the only integrand `φ` with `φ σⱼ = 0` almost everywhere for
@@ -78,7 +80,7 @@ theorem trim_eq_of_martingales_of_orthogonal_eq_zero
     {J : Type*} {X : J → ℝ≥0 → Ω → ℝ}
     (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)
     (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))
+    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T (σ j))
     (hσ : ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       (∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) →
       φ = 0)
@@ -99,7 +101,7 @@ lemma pricePath_increment {B S : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal
     (hBmeas : ∀ t, Measurable (B t)) {S₀ : ℝ}
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hs : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t) :
-    (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas σ := by
+    (fun ω ↦ S T ω - S 0 ω) =ᵐ[μ] itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T σ := by
   filter_upwards [hs T le_rfl, hs 0 zero_le, Lp.coeFn_zero ℝ 2 μ] with ω hT h0 hz
   rw [hT, h0, pricePath_sub, itoProcessCLM_terminal_eq, itoProcessCLM_zero_time, hz,
     Pi.zero_apply, sub_zero]

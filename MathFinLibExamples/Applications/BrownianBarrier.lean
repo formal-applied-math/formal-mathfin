@@ -23,12 +23,13 @@ calculation concerns the drift-corrected process under the tilted measure.
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+
 namespace MathFinLibExamples.BrownianBarrier
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
-open MathFinLib.ItoIntegralCLM (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
@@ -62,13 +63,13 @@ theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     {s t : ℝ≥0} (hst : s < t) {A : Set Ω} (hA : MeasurableSet[natFiltration hMm s] A)
     (a : ℝ) :
     let Q := P.withDensity fun ω ↦
-      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hM T hMm φ)) θ T ω)
+      ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLMT (hM.isFilteredPreBrownian hMm) T φ)) θ T ω)
     let W := BthetaPred M θ T
     Q (A ∩ {ω | a ≤ W t ω - W s ω}) =
       Q A * ENNReal.ofReal (Phi (-a / Real.sqrt (t - s : ℝ≥0))) := by
   intro Q W
   have hW : IsFilteredPreBrownian W (natFiltration hMm) Q :=
-    isFilteredPreBrownian_of_novikov hM hMm T hpred φ hφ hNov
+    isFilteredPreBrownian_of_novikov (hM.isFilteredPreBrownian hMm) T hpred φ hφ hNov
   have hprod := (Indep_iff _ _ Q).mp (hW.indep s t hst.le).symm A
     {ω | a ≤ W t ω - W s ω} hA ⟨Ici a, measurableSet_Ici, rfl⟩
   have hNormal := (hasLaw_increment hW.toIsPreBrownianReal hst.le).measure_eq

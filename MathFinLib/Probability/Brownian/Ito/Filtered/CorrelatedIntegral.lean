@@ -59,8 +59,8 @@ theorem IsBrownianFamily.itoIntegralCLMT_linearCombination {J : Type*} [Fintype 
     simp only [Function.comp_apply, FunLike.coe_sum, Finset.sum_apply,
       FunLike.coe_smul, Pi.smul_apply, itoIntegralCLMT_simpleAssembly]
     have hsimple (ω : Ω) :
-        CommonL2.itoSimple (h.linearCombination c hc).measurable_eval V.val ω
-          = ∑ j, c j * CommonL2.itoSimple (h.filtered j).measurable_eval V.val ω := by
+        CommonL2.itoSimple _ V.val ω
+          = ∑ j, c j * CommonL2.itoSimple (B j) V.val ω := by
       simp only [CommonL2.itoSimple, Finsupp.sum, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun p _ ↦ ?_
@@ -68,19 +68,16 @@ theorem IsBrownianFamily.itoIntegralCLMT_linearCombination {J : Type*} [Fintype 
       exact Finset.sum_congr rfl fun j _ ↦ by ring
     refine Lp.ext ?_
     have hterm : ∀ᵐ ω ∂μ, ∀ j,
-        (c j • CommonL2.itoSimpleLp (h.filtered j) (h.filtered j).measurable_eval V.val) ω
-          = c j * CommonL2.itoSimple (h.filtered j).measurable_eval V.val ω := by
+        (c j • CommonL2.itoSimpleLp (h.filtered j) V.val) ω
+          = c j * CommonL2.itoSimple (B j) V.val ω := by
       refine ae_all_iff.mpr fun j ↦ ?_
-      filter_upwards [Lp.coeFn_smul (c j) (CommonL2.itoSimpleLp (h.filtered j)
-          (h.filtered j).measurable_eval V.val),
-        (CommonL2.memLp_itoSimple (h.filtered j)
-          (h.filtered j).measurable_eval V.val).coeFn_toLp] with ω h1 h2
+      filter_upwards [Lp.coeFn_smul (c j) (CommonL2.itoSimpleLp (h.filtered j) V.val),
+        (CommonL2.memLp_itoSimple (h.filtered j) V.val).coeFn_toLp] with ω h1 h2
       rw [h1, Pi.smul_apply, smul_eq_mul]
       exact congrArg _ h2
-    filter_upwards [(CommonL2.memLp_itoSimple (h.linearCombination c hc)
-        (h.linearCombination c hc).measurable_eval V.val).coeFn_toLp, hterm,
+    filter_upwards [(CommonL2.memLp_itoSimple (h.linearCombination c hc) V.val).coeFn_toLp, hterm,
       Lp.coeFn_finsetSum Finset.univ fun j ↦ c j • CommonL2.itoSimpleLp
-        (h.filtered j) (h.filtered j).measurable_eval V.val] with ω h1 h2 h3
+        (h.filtered j) V.val] with ω h1 h2 h3
     rw [h3, Finset.sum_apply]
     simp only [h2]
     exact h1.trans (hsimple ω)

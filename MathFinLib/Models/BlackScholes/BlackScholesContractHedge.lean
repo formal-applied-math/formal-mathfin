@@ -55,7 +55,7 @@ martingale representation, MSC 91G20, MSC 60H05, JEL G13
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
-open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
+open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes
@@ -125,10 +125,10 @@ theorem europeanCall_hedge_in_price {μ : Measure Ω} [IsProbabilityMeasure μ] 
     {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
     (vol : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hvol : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (vol : ℝ≥0 × Ω → ℝ) z ≠ 0) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas vol),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T vol),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        fun ω ↦ bsCallPrice K r σ S_0 T + (itoIntegralAgainstCLM hB T hBmeas vol ψ : Ω → ℝ) ω := by
+        fun ω ↦ bsCallPrice K r σ S_0 T + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T vol ψ : Ω → ℝ) ω := by
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
   have hobs : ∀ p ∈ (europeanCall K T).obsList, p.2 ≤ T := by
     simp [europeanCall, europeanCallPayoff, Contract.obsList, Payoff.obsList]

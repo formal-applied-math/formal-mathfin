@@ -54,43 +54,43 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- Partial Brownian increment sum of a simple process up to the evaluation time. -/
-noncomputable def itoSimpleProcess (_hBmeas : ∀ t, Measurable (B t))
+noncomputable def itoSimpleProcess (B : ℝ≥0 → Ω → ℝ)
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) : Ω → ℝ :=
   SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) V B t
 
-lemma itoSimpleProcess_apply (hBmeas : ∀ t, Measurable (B t))
+lemma itoSimpleProcess_apply
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) (ω : Ω) :
-    itoSimpleProcess hBmeas V t ω
+    itoSimpleProcess B V t ω
       = V.value.sum fun p v ↦ v ω * (B (min p.2 t) ω - B (min p.1 t) ω) := by
   simp only [itoSimpleProcess, SimpleProcess.integral, ContinuousLinearMap.mul_apply']
   refine Finsupp.sum_congr fun p _ ↦ ?_
   rfl
 
-lemma itoSimpleProcess_add (hBmeas : ∀ t, Measurable (B t))
+lemma itoSimpleProcess_add
     (V W : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) :
-    itoSimpleProcess hBmeas (V + W) t = itoSimpleProcess hBmeas V t
-      + itoSimpleProcess hBmeas W t := by
+    itoSimpleProcess B (V + W) t = itoSimpleProcess B V t
+      + itoSimpleProcess B W t := by
   funext ω
   simp only [itoSimpleProcess, SimpleProcess.integral_add_left, Pi.add_apply]
 
-lemma itoSimpleProcess_smul (hBmeas : ∀ t, Measurable (B t)) (c : ℝ)
+lemma itoSimpleProcess_smul (c : ℝ)
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
-    itoSimpleProcess hBmeas (c • V) t = c • itoSimpleProcess hBmeas V t := by
+    itoSimpleProcess B (c • V) t = c • itoSimpleProcess B V t := by
   funext ω
   simp only [itoSimpleProcess, SimpleProcess.integral_smul_left, Pi.smul_apply]
 
-lemma itoSimpleProcess_neg (hBmeas : ∀ t, Measurable (B t))
+lemma itoSimpleProcess_neg
     (V : SimpleProcess ℝ ℱ) (t : ℝ≥0) :
-    itoSimpleProcess hBmeas (-V) t = -itoSimpleProcess hBmeas V t := by
+    itoSimpleProcess B (-V) t = -itoSimpleProcess B V t := by
   funext ω
   simp only [itoSimpleProcess, SimpleProcess.integral_neg_left, Pi.neg_apply]
 
-@[simp] lemma itoSimpleProcess_zero_time (hBmeas : ∀ t, Measurable (B t))
+@[simp] lemma itoSimpleProcess_zero_time
     (V : SimpleProcess ℝ ℱ) :
-    itoSimpleProcess hBmeas V 0 = 0 := by
+    itoSimpleProcess B V 0 = 0 := by
   funext ω
   rw [itoSimpleProcess_apply, Finsupp.sum]
   refine Finset.sum_eq_zero fun p _ ↦ ?_
@@ -98,10 +98,10 @@ lemma itoSimpleProcess_neg (hBmeas : ∀ t, Measurable (B t))
   have e2 : min p.2 (0 : ℝ≥0) = 0 := min_eq_right zero_le
   rw [e1, e2, sub_self, mul_zero]
 
-lemma itoSimpleProcess_eq_itoSimple (hBmeas : ∀ t, Measurable (B t))
+lemma itoSimpleProcess_eq_itoSimple
     (V : SimpleProcess ℝ ℱ)
     {t : ℝ≥0} (ht : ∀ p ∈ V.value.support, p.2 ≤ t) :
-    itoSimpleProcess hBmeas V t = CommonL2.itoSimple hBmeas V := by
+    itoSimpleProcess B V t = CommonL2.itoSimple B V := by
   funext ω
   rw [itoSimpleProcess_apply, CommonL2.itoSimple_apply]
   refine Finsupp.sum_congr fun p hp ↦ ?_
@@ -130,7 +130,7 @@ theorem memLp_truncated_term (V : SimpleProcess ℝ ℱ)
     rw [min_eq_left ht]
     exact MathFinLib.ItoIsometryAdapted.memLp_adapted_mul_increment hB
       (le_min (V.le_of_mem_support_value p hp) ht)
-      (CommonL2.adaptedAt_of_measurable (V.measurable_value p))
+      (V.measurable_value p)
       (memLp_value hB V p)
   ·
     push Not at ht
@@ -139,20 +139,20 @@ theorem memLp_truncated_term (V : SimpleProcess ℝ ℱ)
     simp only [h1, h2, sub_self, mul_zero]
     exact memLp_const 0
 
-theorem memLp_itoSimpleProcess (hBmeas : ∀ t, Measurable (B t))
+theorem memLp_itoSimpleProcess
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) :
-    MemLp (itoSimpleProcess hBmeas V t) 2 μ := by
-  rw [show itoSimpleProcess hBmeas V t
+    MemLp (itoSimpleProcess B V t) 2 μ := by
+  rw [show itoSimpleProcess B V t
         = fun ω ↦ ∑ p ∈ V.value.support, V.value p ω * (B (min p.2 t) ω - B (min p.1 t) ω)
       from funext fun ω ↦ by rw [itoSimpleProcess_apply]; rfl]
   exact memLp_finsetSum _ fun p hp ↦ memLp_truncated_term hB V t hp
 
 /-- Partial Brownian increment sum as a square-integrable random variable. -/
-noncomputable def itoSimpleProcessLp (hBmeas : ∀ t, Measurable (B t))
+noncomputable def itoSimpleProcessLp
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) : Lp ℝ 2 μ :=
-  (memLp_itoSimpleProcess hB hBmeas V t).toLp _
+  (memLp_itoSimpleProcess hB V t).toLp _
 
 end CommonProcess
 end MathFinLib.FilteredIto

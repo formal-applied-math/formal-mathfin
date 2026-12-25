@@ -144,23 +144,23 @@ lemma bandExtend_toLp_ae_eq (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) {g : �
 
 /-- On a `T`-bounded simple process, extension by zero turns the `[0,T]` embedding into the
 `[0,∞)` one. -/
-lemma bandExtend_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+lemma bandExtend_simpleAssembly (T : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     bandExtend T ℱ (simpleAssemblyT (μ := μ) T ℱ V) =
-      simpleAssembly hBmeas V.val := by
+      simpleAssembly V.val := by
   refine Lp.ext ((bandExtend_toLp_ae_eq T ℱ (fun z hz ↦ uncurry_eq_zero_of_lt V hz z.2)
     (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val)).trans
-    (memLp_uncurry_trim hBmeas V.val).coeFn_toLp.symm)
+    (memLp_uncurry_trim V.val).coeFn_toLp.symm)
 
 /-- Linear map taking a horizon-bounded simple integrand to its terminal integral. -/
 def itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
     TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 μ :=
-  (CommonL2.itoAssembly hB hB.measurable_eval).comp (TBoundedSP T ℱ).subtype
+  (CommonL2.itoAssembly hB).comp (TBoundedSP T ℱ).subtype
 
 theorem norm_itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (V : TBoundedSP T ℱ) :
     ‖itoAssemblyT hB T V‖ = ‖simpleAssemblyT (μ := μ) T ℱ V‖ := by
-  change ‖CommonL2.itoAssembly hB hB.measurable_eval V.val‖ = _
-  rw [CommonL2.assembly_isometry, ← bandExtend_simpleAssembly T hB.measurable_eval V,
+  change ‖CommonL2.itoAssembly hB V.val‖ = _
+  rw [CommonL2.assembly_isometry, ← bandExtend_simpleAssembly T V,
     LinearIsometry.norm_map]
 
 /-- The terminal Itô integral on `(0,T]`, evaluated after extension by zero. -/
@@ -176,8 +176,8 @@ theorem itoIntegralCLMT_apply (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0
 theorem itoIntegralCLMT_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     itoIntegralCLMT hB T (simpleAssemblyT (μ := μ) T ℱ V) =
-      CommonL2.itoSimpleLp hB hB.measurable_eval V.val := by
-  rw [itoIntegralCLMT_apply, bandExtend_simpleAssembly T hB.measurable_eval,
+      CommonL2.itoSimpleLp hB V.val := by
+  rw [itoIntegralCLMT_apply, bandExtend_simpleAssembly T,
     itoIntegralL2_simpleAssembly]
 
 theorem itoIntegralCLMT_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)

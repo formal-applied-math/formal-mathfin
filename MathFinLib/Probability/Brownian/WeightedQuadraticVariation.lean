@@ -1,7 +1,7 @@
 /-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Copyright (c) 2026 Raphael Coelho, Granville Gu. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Granville Gu
 -/
 module
 
@@ -59,7 +59,7 @@ open MeasureTheory ProbabilityTheory Filter ItoIsometryAdapted QuadraticVariatio
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}
-  (hB : IsPreBrownianReal B μ)
+  {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
 
 include hB
 
@@ -68,17 +68,16 @@ against `χ` to zero: `E[χ·((ΔB)² − (t₁−t₀))] = 0`. The `χ ≡ 1` c
 `integral_increment_centered_mean`; the general adapted `L²` weight is what makes the
 weighted-QV fluctuation's cross terms vanish. Immediate from the isometry kernel
 `integral_adapted_mul_increment_sq` (`E[χ·(ΔB)²] = E[χ]·(t₁−t₀)`) minus `(t₁−t₀)·E[χ]`. -/
-private theorem integral_adapted_mul_centered_sq
-    (hBmeas : ∀ t, Measurable (B t)) {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
-    {χ : Ω → ℝ} (hχ : Measurable[ItoIntegralL2.natFiltration hBmeas t₀] χ) :
+private theorem integral_adapted_mul_centered_sq {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
+    {χ : Ω → ℝ} (hχ : Measurable[ℱ t₀] χ) :
     ∫ ω, χ ω * ((B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) ∂μ = 0 := by
   have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
-  have hχm : Measurable χ := hχ.mono ((ItoIntegralL2.natFiltration hBmeas).le t₀) le_rfl
+  have hχm : Measurable χ := hχ.mono (ℱ.le t₀) le_rfl
   have hΔm : Measurable (fun ω ↦ B t₁ ω - B t₀ ω) := by fun_prop
-  rw [(adapted_indepFun_increment (hB.isFilteredPreBrownian hBmeas) ht hχ).integral_mul_comp
+  rw [(adapted_indepFun_increment hB ht hχ).integral_mul_comp
       (g := fun x ↦ x ^ 2 - ((t₁ : ℝ) - t₀)) (by fun_prop) hχm.aestronglyMeasurable
       hΔm.aemeasurable,
-    integral_increment_centered_mean hB ht, mul_zero]
+    integral_increment_centered_mean hB.toIsPreBrownianReal ht, mul_zero]
 
 /-- **Term I, per-`n` bound.** The `L²` norm² of the weighted fluctuation
 `∑ₖ w_{tₖ}·((ΔBₖ)² − Δtₖ)` is at most `∑ₖ C²·2(Δtₖ)²` for any adapted weight process `w`
@@ -87,8 +86,7 @@ diagonal term is `≤ C²·2(Δtₖ)²` (pointwise `w² ≤ C²` plus
 `integral_increment_sq_centered`). The weighted analogue of
 `sum_increment_sq_sub_sq_integral`. -/
 private theorem weighted_fluctuation_integral_le
-    (hBmeas : ∀ t, Measurable (B t))
-    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ItoIntegralL2.natFiltration hBmeas s] (w s))
+    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ℱ s] (w s))
     {C : ℝ} (hC : 0 ≤ C) (hw_bdd : ∀ s ω, |w s ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     ∫ ω, (∑ k ∈ Finset.range n,
         w (unifPart T n k) ω
@@ -103,8 +101,8 @@ private theorem weighted_fluctuation_integral_le
     with hY_def
   set a : ℕ → Ω → ℝ := fun k ω ↦ w (t k) ω * Y k ω with ha_def
   have hw_meas : ∀ s, Measurable (w s) := fun s ↦
-    (hw_adapt s).mono ((ItoIntegralL2.natFiltration hBmeas).le s) le_rfl
-  have hYL2 : ∀ k, MemLp (Y k) 2 μ := fun k ↦ memLp_increment_sq_centered_two hB (t k) (t (k + 1)) _
+    (hw_adapt s).mono (ℱ.le s) le_rfl
+  have hYL2 : ∀ k, MemLp (Y k) 2 μ := fun k ↦ memLp_increment_sq_centered_two hB.toIsPreBrownianReal (t k) (t (k + 1)) _
   have ha_aesm : ∀ k, AEStronglyMeasurable (a k) μ := fun k ↦
     (hw_meas (t k)).aestronglyMeasurable.mul (hYL2 k).aestronglyMeasurable
   have haL2 : ∀ k, MemLp (a k) 2 μ := fun k ↦
@@ -114,27 +112,26 @@ private theorem weighted_fluctuation_integral_le
       exact mul_le_mul_of_nonneg_right (hw_bdd _ _) (abs_nonneg _))
   have hint : ∀ k l, Integrable (fun ω ↦ a k ω * a l ω) μ :=
     fun k l ↦ (haL2 k).integrable_mul (haL2 l)
-  set 𝓕 := ItoIntegralL2.natFiltration hBmeas
-  have hY_adapt : ∀ k, Measurable[𝓕 (t (k + 1))] (Y k) := fun k ↦
-    measurable_increment_sq_sub (hB.isFilteredPreBrownian hBmeas)
+  have hY_adapt : ∀ k, Measurable[ℱ (t (k + 1))] (Y k) := fun k ↦
+    measurable_increment_sq_sub hB
       (hmono (Nat.le_succ k)) le_rfl _
-  have ha_adapt : ∀ k, Measurable[𝓕 (t (k + 1))] (a k) := fun k ↦
-    ((hw_adapt (t k)).mono (𝓕.mono (hmono (Nat.le_succ k))) le_rfl).mul (hY_adapt k)
+  have ha_adapt : ∀ k, Measurable[ℱ (t (k + 1))] (a k) := fun k ↦
+    ((hw_adapt (t k)).mono (ℱ.mono (hmono (Nat.le_succ k))) le_rfl).mul (hY_adapt k)
   have hcross : ∀ k ∈ Finset.range n, ∀ l ∈ Finset.range n, l ≠ k →
       ∫ ω, a k ω * a l ω ∂μ = 0 := by
     intro k _ l _ hlk
     rcases lt_or_gt_of_ne hlk with hlt | hgt
-    · have hχ : Measurable[𝓕 (t k)] (fun ω ↦ a l ω * w (t k) ω) :=
-        ((ha_adapt l).mono (𝓕.mono (hmono (Nat.succ_le_of_lt hlt))) le_rfl).mul (hw_adapt (t k))
-      have h := integral_adapted_mul_centered_sq hB hBmeas (hmono (Nat.le_succ k)) hχ
+    · have hχ : Measurable[ℱ (t k)] (fun ω ↦ a l ω * w (t k) ω) :=
+        ((ha_adapt l).mono (ℱ.mono (hmono (Nat.succ_le_of_lt hlt))) le_rfl).mul (hw_adapt (t k))
+      have h := integral_adapted_mul_centered_sq hB (hmono (Nat.le_succ k)) hχ
       rw [show (fun ω ↦ a k ω * a l ω)
             = (fun ω ↦ (a l ω * w (t k) ω)
                 * ((B (t (k + 1)) ω - B (t k) ω) ^ 2 - ((t (k + 1) : ℝ) - t k)))
           from funext fun ω ↦ by simp only [ha_def, hY_def]; ring]
       exact h
-    · have hχ : Measurable[𝓕 (t l)] (fun ω ↦ a k ω * w (t l) ω) :=
-        ((ha_adapt k).mono (𝓕.mono (hmono (Nat.succ_le_of_lt hgt))) le_rfl).mul (hw_adapt (t l))
-      have h := integral_adapted_mul_centered_sq hB hBmeas (hmono (Nat.le_succ l)) hχ
+    · have hχ : Measurable[ℱ (t l)] (fun ω ↦ a k ω * w (t l) ω) :=
+        ((ha_adapt k).mono (ℱ.mono (hmono (Nat.succ_le_of_lt hgt))) le_rfl).mul (hw_adapt (t l))
+      have h := integral_adapted_mul_centered_sq hB (hmono (Nat.le_succ l)) hχ
       rw [show (fun ω ↦ a k ω * a l ω)
             = (fun ω ↦ (a k ω * w (t l) ω)
                 * ((B (t (l + 1)) ω - B (t l) ω) ^ 2 - ((t (l + 1) : ℝ) - t l)))
@@ -156,7 +153,7 @@ private theorem weighted_fluctuation_integral_le
           rw [show (fun ω ↦ Y k ω * Y k ω)
                 = (fun ω ↦ ((B (t (k + 1)) ω - B (t k) ω) ^ 2 - ((t (k + 1) : ℝ) - t k)) ^ 2)
               from funext fun ω ↦ by simp only [hY_def]; ring,
-              integral_increment_sq_centered hB (hmono (Nat.le_succ k))]
+              integral_increment_sq_centered hB.toIsPreBrownianReal (hmono (Nat.le_succ k))]
   calc ∫ ω, (∑ k ∈ Finset.range n, a k ω) ^ 2 ∂μ
       = ∫ ω, ∑ k ∈ Finset.range n, ∑ l ∈ Finset.range n, a k ω * a l ω ∂μ := by
         refine integral_congr_ae (Filter.Eventually.of_forall fun ω ↦ ?_)
@@ -176,8 +173,7 @@ bounded adapted weight process vanishes in `L²(μ)` as the mesh shrinks, with e
 rate `2C²T²/n`. Squeeze of the per-`n` bound `weighted_fluctuation_integral_le` (the
 weighted analogue of the `tendsto_qv` rate `2T²/n`). -/
 private theorem tendsto_weighted_fluctuation
-    (hBmeas : ∀ t, Measurable (B t))
-    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ItoIntegralL2.natFiltration hBmeas s] (w s))
+    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ℱ s] (w s))
     {C : ℝ} (hC : 0 ≤ C) (hw_bdd : ∀ s ω, |w s ω| ≤ C) (T : ℝ≥0) :
     Tendsto (fun n : ℕ ↦
         ∫ ω, (∑ k ∈ Finset.range n,
@@ -189,7 +185,7 @@ private theorem tendsto_weighted_fluctuation
     (Eventually.of_forall fun n ↦ integral_nonneg fun ω ↦ sq_nonneg _) ?_
     (by simpa using tendsto_const_div_atTop_nhds_zero_nat (2 * C ^ 2 * (T : ℝ) ^ 2))
   filter_upwards [eventually_gt_atTop 0] with n hn
-  refine (weighted_fluctuation_integral_le hB hBmeas hw_adapt hC hw_bdd T n).trans (le_of_eq ?_)
+  refine (weighted_fluctuation_integral_le hB hw_adapt hC hw_bdd T n).trans (le_of_eq ?_)
   have hΔ : ∀ k ∈ Finset.range n, ((unifPart T n (k + 1) : ℝ) - unifPart T n k) = (T : ℝ) / n :=
     fun k _ ↦ unifPart_succ_sub T n k
   have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
@@ -488,8 +484,7 @@ there the weight is replaced by a version continuous on every path
 `tendsto_riemann_L2_process` and changes nothing on `[0,T]` almost surely. Adaptedness would not
 survive that replacement, which is why it is done for Term II only. -/
 theorem tendsto_weighted_qv_process_of_ae_continuous
-    (hBmeas : ∀ t, Measurable (B t))
-    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ItoIntegralL2.natFiltration hBmeas s] (w s))
+    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ℱ s] (w s))
     {C : ℝ} (hC0 : 0 ≤ C) (hw_bdd : ∀ s ω, |w s ω| ≤ C) (T : ℝ≥0)
     (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) :
     Tendsto (fun n : ℕ ↦
@@ -500,7 +495,7 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
       atTop (𝓝 0) := by
   have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
   have hw_meas : ∀ s, Measurable (w s) := fun s ↦
-    (hw_adapt s).mono ((ItoIntegralL2.natFiltration hBmeas).le s) le_rfl
+    (hw_adapt s).mono (ℱ.le s) le_rfl
   set Ssum : ℕ → Ω → ℝ := fun n ω ↦ ∑ k ∈ Finset.range n,
       w (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2 with hSsum
   set Rsum : ℕ → Ω → ℝ := fun n ω ↦ ∑ k ∈ Finset.range n,
@@ -510,7 +505,7 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
   -- **Term I**: the fluctuation `Ssum − Rsum → 0` in `L²` (= `tendsto_weighted_fluctuation`)
   have hTermI : Tendsto (fun n ↦ ∫ ω, (Ssum n ω - Rsum n ω) ^ 2 ∂μ) atTop (𝓝 0) := by
     refine (tendsto_congr fun n ↦ ?_).mp
-      (tendsto_weighted_fluctuation hB hBmeas hw_adapt hC0 hw_bdd T)
+      (tendsto_weighted_fluctuation hB hw_adapt hC0 hw_bdd T)
     refine integral_congr_ae (Eventually.of_forall fun ω ↦ ?_)
     change (∑ k ∈ Finset.range n, w (unifPart T n k) ω
           * ((B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
@@ -550,7 +545,7 @@ theorem tendsto_weighted_qv_process_of_ae_continuous
       refine memLp_finsetSum _ fun k _ ↦ ?_
       have hZ : MemLp (fun ω ↦ (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
           - ((unifPart T n (k + 1) : ℝ) - unifPart T n k)) 2 μ :=
-        memLp_increment_sq_centered_two hB (unifPart T n k) (unifPart T n (k + 1)) _
+        memLp_increment_sq_centered_two hB.toIsPreBrownianReal (unifPart T n k) (unifPart T n (k + 1)) _
       have haesm : AEStronglyMeasurable (fun ω ↦ w (unifPart T n k) ω
           * ((B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
             - ((unifPart T n (k + 1) : ℝ) - unifPart T n k))) μ :=
@@ -587,8 +582,7 @@ uniform partition of `[0,T]` converges in `L²(μ)` to `∫₀ᵀ w_s ds`. Both 
 (`g = f″∘B` and the time-dependent `f_xx(·, B)`) are instantiations. The case of
 `tendsto_weighted_qv_process_of_ae_continuous` in which every path is continuous. -/
 theorem tendsto_weighted_qv_process
-    (hBmeas : ∀ t, Measurable (B t))
-    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ItoIntegralL2.natFiltration hBmeas s] (w s))
+    {w : ℝ≥0 → Ω → ℝ} (hw_adapt : ∀ s, Measurable[ℱ s] (w s))
     (hw_cont : ∀ ω, Continuous fun s ↦ w s ω)
     {C : ℝ} (hC0 : 0 ≤ C) (hw_bdd : ∀ s ω, |w s ω| ≤ C) (T : ℝ≥0) :
     Tendsto (fun n : ℕ ↦
@@ -597,7 +591,7 @@ theorem tendsto_weighted_qv_process
                   * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
               - ∫ s in Set.Ioc 0 T, w s ω ∂ItoIntegralL2.timeMeasure) ^ 2 ∂μ)
       atTop (𝓝 0) :=
-  tendsto_weighted_qv_process_of_ae_continuous hB hBmeas hw_adapt hC0 hw_bdd T
+  tendsto_weighted_qv_process_of_ae_continuous hB hw_adapt hC0 hw_bdd T
     (Eventually.of_forall fun ω ↦ (hw_cont ω).continuousOn)
 
 omit hB in

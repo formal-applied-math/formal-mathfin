@@ -106,7 +106,7 @@ theorem localItoMod_one (hB : IsFilteredPreBrownian B ℱ μ)
   refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h1)
     (ae_of_all _ fun ω ↦ ((hBc ω).sub continuous_const).continuousOn) fun t ht ↦ ?_
   filter_upwards [localItoMod_eq_continuousMod hB hBc h1 (oneKernel T) (coeFn_oneKernel T),
-    itoContinuousMod_modification hB T hB.measurable_eval hBc (oneKernel T) ht,
+    itoContinuousMod_modification hB T hBc (oneKernel T) ht,
     itoProcessCLM_oneKernel hB T t ht] with ω h₁ h₂ h₃
   rw [h₁ t ht, h₂, h₃]
 

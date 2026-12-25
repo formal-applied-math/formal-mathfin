@@ -108,7 +108,7 @@ include hb_adap hb_cont hb_bdd in
 theorem driftPath_isStronglyPredictable :
     IsStronglyPredictable (natFiltration hBmeas) (driftPath b) :=
   StronglyAdapted.isStronglyPredictable_of_leftContinuous
-    (stronglyMeasurable_driftPath hBmeas hb_adap hb_cont hb_bdd)
+    (stronglyMeasurable_driftPath hb_adap hb_cont hb_bdd)
     fun ω _ ↦ (continuous_driftPath hb_cont hb_bdd ω).continuousWithinAt
 
 omit mΩ in

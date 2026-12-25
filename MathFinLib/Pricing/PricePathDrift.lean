@@ -61,7 +61,7 @@ open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 namespace PricePathDrift
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralAgainstMartingale
+open MeasureTheory ProbabilityTheory Filter ItoIntegralAgainstMartingale
   AdaptedDrift MarketCompletenessInPrice
 open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open scoped NNReal ENNReal
@@ -128,21 +128,21 @@ drift term needs, and it is not implied by the first. See the module docstring f
 drift term reads `⇑ψ` off the bracket's support. -/
 noncomputable def gainsDrift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (b σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ))
     (hψb : MemLp (fun z ↦ ψ z * b z) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) : Ω → ℝ :=
   fun ω ↦ driftPath (fun s ω ↦ (hψb.toLp _ : ℝ≥0 × Ω → ℝ) (s, ω)) T ω
-    + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω
+    + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω
 
 /-- **The gains, identified.** A.e., `∫₀ᵀ ψ dS` is the Lebesgue integral of `ψb` along the path
 plus the Itô integral of `ψ` against `M`. -/
 theorem gainsDrift_eq_setIntegral (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (b σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ))
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ))
     (hψb : MemLp (fun z ↦ ψ z * b z) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) :
     ∀ᵐ ω ∂μ, gainsDrift hB T hBmeas b σ ψ hψb ω
       = (∫ s in Set.Ioc (0 : ℝ≥0) T, ψ (s, ω) * b (s, ω) ∂ItoIntegralL2.timeMeasure)
-        + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+        + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   have hslice := ae_slice_of_ae_trim (μ := μ) T hBmeas (g := fun z ↦ ψ z * b z)
     (Lp.stronglyMeasurable _) ((Lp.stronglyMeasurable ψ).mul (Lp.stronglyMeasurable b))
     hψb.coeFn_toLp
@@ -155,7 +155,7 @@ omit [IsProbabilityMeasure μ] in
 /-- At zero drift the side condition holds for every holding: `ψ·0` is `0` a.e. -/
 theorem memLp_mul_zero_drift (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ)) :
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ)) :
     MemLp (fun z ↦ ψ z * (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) z) 2
       (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := by
   refine (MemLp.zero' : MemLp (fun _ : ℝ≥0 × Ω ↦ (0 : ℝ)) 2 _).ae_eq ?_
@@ -168,9 +168,9 @@ with. -/
 theorem gainsDrift_zero_drift (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ)) :
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ)) :
     gainsDrift hB T hBmeas 0 σ ψ (memLp_mul_zero_drift T hBmeas σ ψ)
-      =ᵐ[μ] ⇑(itoIntegralAgainstCLM hB T hBmeas σ ψ) := by
+      =ᵐ[μ] ⇑(itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ) := by
   have h0 := ae_slice_of_ae_trim (μ := μ) T hBmeas
     (f := fun z ↦ ψ z * (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) z)
     ((Lp.stronglyMeasurable ψ).mul (Lp.stronglyMeasurable _)) stronglyMeasurable_const

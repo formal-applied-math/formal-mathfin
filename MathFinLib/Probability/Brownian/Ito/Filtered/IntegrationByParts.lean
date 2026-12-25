@@ -145,29 +145,29 @@ theorem isStronglyPredictable_leftLim {v : ℝ≥0 → Ω → ℝ} (hv : Strongl
 variable [IsProbabilityMeasure P] {B : ℝ≥0 → Ω → ℝ}
 
 /-- **Frozen kernels converge** in `L²` to the kernel weighted by the left limits. -/
-theorem tendsto_frozenKernel_leftLim (T : ℝ≥0) (hBmeas : ∀ u, Measurable (B u))
+theorem tendsto_frozenKernel_leftLim (T : ℝ≥0)
     {w wm : ℝ≥0 → Ω → ℝ} (hw : ∀ t, Measurable[ℱ t] (w t))
     (hwmP : Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ wm p.1 p.2)) {C : ℝ}
     (hC : ∀ t ω, |w t ω| ≤ C) (hCm : ∀ t ω, |wm t ω| ≤ C)
     (hlim : ∀ ω, ∀ s ∈ Ioc 0 T, Tendsto (fun r ↦ w r ω) (𝓝[<] s) (𝓝 (wm s ω)))
     (φ : Lp ℝ 2 (trimMeasureT (μ := P) T ℱ)) :
-    Tendsto (fun n : ℕ ↦ frozenKernel T n hBmeas w hw C hC φ) atTop
+    Tendsto (fun n : ℕ ↦ frozenKernel T n w hw C hC φ) atTop
       (𝓝 (mulKernel T hwmP hCm φ)) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]
   set F : ℕ → ℝ≥0 × Ω → ℝ := fun n p ↦
-    ((frozenKernel T n hBmeas w hw C hC φ - mulKernel T hwmP hCm φ : Lp ℝ 2 _) p) ^ 2 with hF
+    ((frozenKernel T n w hw C hC φ - mulKernel T hwmP hCm φ : Lp ℝ 2 _) p) ^ 2 with hF
   have hcoe : ∀ᵐ p ∂(trimMeasureT (μ := P) T ℱ), ∀ n : ℕ,
       F n p = ((frozenFactor T n w p - wm p.1 p.2) * φ p) ^ 2 := by
     rw [ae_all_iff]
     intro n
-    filter_upwards [Lp.coeFn_sub (frozenKernel T n hBmeas w hw C hC φ) (mulKernel T hwmP hCm φ),
-      coeFn_frozenKernel T n hBmeas w hw C hC φ, coeFn_mulKernel T hwmP hCm φ] with p h1 h2 h3
+    filter_upwards [Lp.coeFn_sub (frozenKernel T n w hw C hC φ) (mulKernel T hwmP hCm φ),
+      coeFn_frozenKernel T n w hw C hC φ, coeFn_mulKernel T hwmP hCm φ] with p h1 h2 h3
     simp only [hF]
     rw [h1, Pi.sub_apply, h2, h3, ← sub_mul]
   have hconv : ∀ᵐ p ∂(trimMeasureT (μ := P) T ℱ),
       Tendsto (fun n ↦ frozenFactor T n w p - wm p.1 p.2) atTop (𝓝 0) := by
     refine ae_trim_of_forall_ae (measurableSet_tendsto (𝓝 0) fun n ↦
-      (measurable_frozenFactor T n hBmeas hw).sub hwmP) fun s hs ↦ .of_forall fun ω ↦ ?_
+      (measurable_frozenFactor T n hw).sub hwmP) fun s hs ↦ .of_forall fun ω ↦ ?_
     simpa using (tendsto_frozenFactor_leftLim hs (hlim ω s hs)).sub_const (wm s ω)
   have hint : Tendsto (fun n ↦ ∫ p, F n p ∂(trimMeasureT (μ := P) T ℱ)) atTop (𝓝 0) := by
     rw [← integral_zero (ℝ≥0 × Ω) ℝ (μ := trimMeasureT (μ := P) T ℱ)]
@@ -215,16 +215,16 @@ theorem tendstoInMeasure_sum_localItoMod (hB : IsFilteredPreBrownian B ℱ P)
     rw [h1, hφ, h2]
     rfl
   have hL := tendstoInMeasure_of_tendsto_Lp (((itoIntegralCLMT hB T).continuous.tendsto _).comp
-    (tendsto_frozenKernel_leftLim T hB.measurable_eval hv hvP hC hCl (fun ω s _ ↦ hvl ω s) φ))
+    (tendsto_frozenKernel_leftLim T hv hvP hC hCl (fun ω s _ ↦ hvl ω s) φ))
   refine hL.congr (fun n ↦ ?_) ?_
-  · filter_upwards [frozenSum_eq_itoIntegral hB T n hB.measurable_eval hBc v hv C hC φ,
+  · filter_upwards [frozenSum_eq_itoIntegral hB T n hBc v hv C hC φ,
       localItoMod_eq_continuousMod hB hBc hγ φ hγL.coeFn_toLp] with ω h1 h2
     rw [Function.comp_apply, ← h1]
     refine Finset.sum_congr rfl fun k hk ↦ ?_
     have hk := Finset.mem_range.1 hk
     rw [h2 _ (unifPart_le_T hk), h2 _ (unifPart_le_T hk.le)]
   · filter_upwards [localItoMod_eq_continuousMod hB hBc hvγ _ hψ,
-      itoContinuousMod_modification hB T hB.measurable_eval hBc (mulKernel T hvP hCl φ) le_rfl]
+      itoContinuousMod_modification hB T hBc (mulKernel T hvP hCl φ) le_rfl]
       with ω h1 h2
     rw [h1 T le_rfl, h2, itoProcessCLM_terminal_eq]
 

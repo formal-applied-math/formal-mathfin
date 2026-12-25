@@ -81,21 +81,21 @@ theorem exists_rectIntegrand {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBro
       ⇑(itoIntegralCLMT hW T χ) =ᵐ[μ]
         fun ω ↦ Z ω * (itoProcessCLM hW T u ψ ω - itoProcessCLM hW T s ψ ω) := by
   have hWm := hW.measurable_eval
-  set ρ := restrictAfterCLM T s hWm ψ - restrictAfterCLM T u hWm ψ with hρ
+  set ρ := restrictAfterCLM T s ψ - restrictAfterCLM T u ψ with hρ
   have hρc : ⇑ρ =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun z ↦ (if s < z.1 then ψ z else 0) - (if u < z.1 then ψ z else 0) := by
-    filter_upwards [Lp.coeFn_sub (restrictAfterCLM T s hWm ψ) (restrictAfterCLM T u hWm ψ),
-      coeFn_restrictAfterCLM T s hWm ψ, coeFn_restrictAfterCLM T u hWm ψ] with z h1 h2 h3
+    filter_upwards [Lp.coeFn_sub (restrictAfterCLM T s ψ) (restrictAfterCLM T u ψ),
+      coeFn_restrictAfterCLM T s ψ, coeFn_restrictAfterCLM T u ψ] with z h1 h2 h3
     rw [hρ, h1, Pi.sub_apply, h2, h3]
   have hρ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ s → ρ z = 0 := by
     filter_upwards [hρc] with z hz hzs
     rw [hz, ite_eq_right (not_lt.mpr hzs), ite_eq_right (not_lt.mpr (hzs.trans hsu)), sub_self]
   have hIρ : itoIntegralCLMT hW T ρ = itoProcessCLM hW T u ψ - itoProcessCLM hW T s ψ := by
-    rw [hρ, map_sub, itoIntegralCLMT_restrictAfterCLM hW T s (hsu.trans huT) hWm ψ,
-      itoIntegralCLMT_restrictAfterCLM hW T u huT hWm ψ]
+    rw [hρ, map_sub, itoIntegralCLMT_restrictAfterCLM hW T s (hsu.trans huT) ψ,
+      itoIntegralCLMT_restrictAfterCLM hW T u huT ψ]
     abel
-  refine ⟨smulAdapted T s hWm Z hZm C hZb ρ, ?_, ?_⟩
-  · filter_upwards [coeFn_smulAdapted T s hWm Z hZm C hZb ρ hρ0, hρc] with z h1 h2
+  refine ⟨smulAdapted T s Z hZm C hZb ρ, ?_, ?_⟩
+  · filter_upwards [coeFn_smulAdapted T s Z hZm C hZb ρ hρ0, hρc] with z h1 h2
     rw [h1, h2]
     by_cases hs : s < z.1
     · by_cases hu : u < z.1
@@ -107,7 +107,7 @@ theorem exists_rectIntegrand {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBro
     · rw [ite_eq_right hs, ite_eq_right (fun hu ↦ hs (hsu.trans_lt hu)), sub_self, mul_zero,
         Set.indicator_of_notMem
           (show z.1 ∉ Set.Ioc s u from fun hm ↦ hs hm.1)]
-  · refine (itoIntegralCLMT_smulAdapted hW T s hWm Z hZm C hZb ρ hρ0).trans ?_
+  · refine (itoIntegralCLMT_smulAdapted hW T s Z hZm C hZb ρ hρ0).trans ?_
     rw [hIρ]
     filter_upwards [Lp.coeFn_sub (itoProcessCLM hW T u ψ) (itoProcessCLM hW T s ψ)] with ω hω
     rw [hω, Pi.sub_apply]

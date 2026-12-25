@@ -68,7 +68,7 @@ contract value, MSC 91G20, MSC 60H05, JEL G13
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
+open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes
@@ -156,10 +156,10 @@ theorem exists_unique_hedge_in_stock (hB : IsPreBrownianReal B μ)
     (∀ t : ℝ≥0, t ≤ T →
       MarketCompletenessInPrice.pricePath hB T hBmeas S_0 (stockVol hB hBmeas hBcont T S_0 σ) t
         =ᵐ[μ] fun ω ↦ Real.exp (-r * t) * pathAssets S_0 r σ B () t ω) ∧
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),
       (fun ω ↦ c.pathPV (fun u ↦ Real.exp (-r * u)) (scenarioAt (pathAssets S_0 r σ B) ω))
         =ᵐ[μ] fun ω ↦ c.value μ (fun u _ ↦ Real.exp (-r * u)) (pathAssets S_0 r σ B)
-          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω := by
   refine ⟨fun _ ht ↦ pricePath_stockVol_ae_eq_discounted hB hBmeas hBcont T S_0 r σ ht, ?_⟩
   exact Contract.exists_unique_hedge_in_price hB hBmeas hBcont T
@@ -178,11 +178,11 @@ theorem europeanCall_hedge_in_stock (hB : IsPreBrownianReal B μ)
     (∀ t : ℝ≥0, t ≤ T →
       MarketCompletenessInPrice.pricePath hB T hBmeas S_0 (stockVol hB hBmeas hBcont T S_0 σ) t
         =ᵐ[μ] fun ω ↦ Real.exp (-r * t) * pathAssets S_0 r σ B () t ω) ∧
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (stockVol hB hBmeas hBcont T S_0 σ)),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T (stockVol hB hBmeas hBcont T S_0 σ)),
       (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
           (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
         fun ω ↦ bsCallPrice K r σ S_0 T
-          + (itoIntegralAgainstCLM hB T hBmeas (stockVol hB hBmeas hBcont T S_0 σ) ψ :
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (stockVol hB hBmeas hBcont T S_0 σ) ψ :
               Ω → ℝ) ω := by
   have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
   have hobs : ∀ p ∈ (europeanCall K T).obsList, p.2 ≤ T := by

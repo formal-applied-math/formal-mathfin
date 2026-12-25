@@ -7,7 +7,7 @@ module
 
 -- `import Mathlib` + `BrownianMotion.*` come transitively through `ItoIntegralCLM`.
 public import MathFinLib.Probability.Analysis.TimeClamp
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
 public import MathFinLib.Probability.Brownian.Ito.ItoRiemannSum
 public import Mathlib.Algebra.Ring.IsFormallyReal
@@ -77,6 +77,7 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
@@ -85,19 +86,19 @@ open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 namespace MathFinLib
 namespace ItoIntegralBrownian
 
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralRiemannBridge
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralRiemannBridge
 open MathFinLib.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
 open MathFinLib.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-! ### Truncation to `[−M, M]` -/
 
 /-- `clamp_M(B_a)` is `𝓕_a`-measurable when `B_a` is. -/
-lemma measurable_clampM_comp {a : ℝ≥0} (hBmeas : ∀ t, Measurable (B t)) {M : ℝ}
-    {f : Ω → ℝ} (hf : Measurable[natFiltration hBmeas a] f) :
-    Measurable[natFiltration hBmeas a] (fun ω ↦ clampM M (f ω)) :=
+lemma measurable_clampM_comp {a : ℝ≥0} {M : ℝ}
+    {f : Ω → ℝ} (hf : Measurable[ℱ a] f) :
+    Measurable[ℱ a] (fun ω ↦ clampM M (f ω)) :=
   (measurable_clampM M).comp hf
 
 /-- The Brownian path clamped to `[−m, m]`: the integrand `(s, ω) ↦ clamp_m(B_s ω)` of the
@@ -108,15 +109,15 @@ noncomputable def clampPath (B : ℝ≥0 → Ω → ℝ) (m : ℕ) (s : ℝ≥0)
 /-! ### Adaptedness of `B` to its own filtration -/
 
 /-- `φ(B_t)` is `𝓕_t`-strongly measurable for measurable `φ`. -/
-lemma stronglyMeasurable_comp_eval (hBmeas : ∀ t, Measurable (B t)) {φ : ℝ → ℝ}
+lemma stronglyMeasurable_comp_eval {φ : ℝ → ℝ}
     (hφ : Measurable φ) (t : ℝ≥0) :
-    StronglyMeasurable[natFiltration hBmeas t] (fun ω ↦ φ (B t ω)) :=
-  (hφ.comp (stronglyAdapted_natFiltration hBmeas t).measurable).stronglyMeasurable
+    StronglyMeasurable[ℱ t] (fun ω ↦ φ (B t ω)) :=
+  (hφ.comp (stronglyAdapted_ℱ t).measurable).stronglyMeasurable
 
 /-- The clamped path is adapted: `clamp_m(B_t)` is `𝓕_t`-strongly measurable. -/
-lemma stronglyMeasurable_clampPath (hBmeas : ∀ t, Measurable (B t)) (m : ℕ) (t : ℝ≥0) :
-    StronglyMeasurable[natFiltration hBmeas t] (clampPath B m t) :=
-  stronglyMeasurable_comp_eval hBmeas (measurable_clampM m) t
+lemma stronglyMeasurable_clampPath (m : ℕ) (t : ℝ≥0) :
+    StronglyMeasurable[ℱ t] (clampPath B m t) :=
+  stronglyMeasurable_comp_eval (measurable_clampM m) t
 
 omit mΩ in
 /-- The clamped path is bounded by `m`. -/
@@ -128,11 +129,11 @@ lemma abs_clampPath_le (m : ℕ) (s : ℝ≥0) (ω : Ω) : |clampPath B m s ω| 
 /-- The **bounded left-endpoint step process** for a general adapted `θ`:
 `∑_{k<n} θ(tₖ) · 𝟙_{(tₖ, t_{k+1}]}`. A `TBoundedSP` — each coefficient `θ(tₖ)` is
 `𝓕_{tₖ}`-measurable (adaptedness) and bounded by `C`. -/
-noncomputable def stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
-    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T (natFiltration hBmeas) :=
+noncomputable def stepσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
+    {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) : TBoundedSP T ℱ :=
   ∑ k ∈ (Finset.range n).attach,
-    stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
+    stepSP (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
       (unifPart_mono T n (Nat.le_succ k.1))
       (unifPart_le_T (Finset.mem_range.mp k.2))
       (φ := θ (unifPart T n k.1))
@@ -140,10 +141,10 @@ noncomputable def stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω
       (M := C) (fun ω ↦ hbdd (unifPart T n k.1) ω)
 
 /-- The step process integrates to the `θ`-Riemann sum. -/
-lemma itoSimple_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma itoSimple_stepσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) (ω : Ω) :
-    itoSimple hBmeas (stepσ hBmeas hadap hbdd T n).val ω = riemannσ (B := B) θ T n ω := by
+    itoSimple B (stepσ hadap hbdd T n).val ω = riemannσ (B := B) θ T n ω := by
   rw [stepσ, AddSubmonoidClass.coe_finsetSum, itoSimple_sum, Finset.sum_apply, riemannσ,
     ← Finset.sum_attach (Finset.range n) (fun k ↦
       θ (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω))]
@@ -152,35 +153,35 @@ lemma itoSimple_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω �
 
 /-- The frozen step on the `k`-th cell of the uniform partition, `θ(tₖ)·𝟙_{(tₖ, tₖ₊₁]}`: the
 summands of `stepσ`. -/
-noncomputable def cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+noncomputable def cellStep (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) :
-    TBoundedSP T (natFiltration hBmeas) :=
-  stepSP hBmeas (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
+    TBoundedSP T ℱ :=
+  stepSP (a := unifPart T n k.1) (b := unifPart T n (k.1 + 1))
     (unifPart_mono T n (Nat.le_succ k.1)) (unifPart_le_T (Finset.mem_range.mp k.2))
     (φ := θ (unifPart T n k.1)) (hadap (unifPart T n k.1)).measurable
     (M := C) (fun ω ↦ hbdd (unifPart T n k.1) ω)
 
-theorem stepσ_eq_sum_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+theorem stepσ_eq_sum_cellStep (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) :
-    stepσ hBmeas hadap hbdd T n = ∑ k ∈ (Finset.range n).attach, cellStep T hBmeas hadap hbdd n k :=
+    stepσ hadap hbdd T n = ∑ k ∈ (Finset.range n).attach, cellStep T hadap hbdd n k :=
   rfl
 
 /-- The frozen step is `θ(tₖ)` on its cell and `0` off it. -/
-theorem uncurry_cellStep (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+theorem uncurry_cellStep (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (n : ℕ) (k : {x // x ∈ Finset.range n}) (z : ℝ≥0 × Ω) :
-    Function.uncurry ⇑(cellStep T hBmeas hadap hbdd n k).val z
+    Function.uncurry ⇑(cellStep T hadap hbdd n k).val z
       = (Set.Ioc (unifPart T n k.1) (unifPart T n (k.1 + 1))).indicator
           (fun _ ↦ θ (unifPart T n k.1) z.2) z.1 :=
-  coe_stepSP hBmeas (unifPart_mono T n (Nat.le_succ k.1))
+  coe_stepSP (unifPart_mono T n (Nat.le_succ k.1))
     (unifPart_le_T (Finset.mem_range.mp k.2)) (hadap (unifPart T n k.1)).measurable
     (fun ω ↦ hbdd (unifPart T n k.1) ω) z.1 z.2
 
 /-! ### `L²` truncation primitives -/
 
-variable (hB : IsPreBrownianReal B μ)
+variable (hB : IsFilteredPreBrownian B ℱ μ)
 
 include hB
 
@@ -221,34 +222,34 @@ lemma tendsto_clampM_sub_sq_integral {X : Ω → ℝ} (hX : MemLp X 2 μ) :
 
 omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the untruncated Riemann sum. -/
-lemma memLp_riemannσ_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) (n : ℕ) :
+lemma memLp_riemannσ_brownian (T : ℝ≥0) (n : ℕ) :
     MemLp (riemannσ (B := B) B T n) 2 μ := by
   unfold riemannσ
   refine memLp_finsetSum _ fun k _ ↦ ?_
-  exact ItoIsometryAdapted.memLp_adapted_mul_increment (hB.isFilteredPreBrownian hBmeas)
-    (unifPart_mono T n (Nat.le_succ k)) (stronglyAdapted_natFiltration hBmeas _).measurable
+  exact ItoIsometryAdapted.memLp_adapted_mul_increment hB
+    (unifPart_mono T n (Nat.le_succ k)) (stronglyAdapted_ℱ _).measurable
     (memLp_eval hB (unifPart T n k))
 
 omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the truncated Riemann sum: `memLp_riemannσ` at the bounded integrand
 `clampPath B m`. -/
-lemma memLp_riemannσ_clampPath (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) (n m : ℕ) :
+lemma memLp_riemannσ_clampPath (T : ℝ≥0) (n m : ℕ) :
     MemLp (riemannσ (B := B) (clampPath B m) T n) 2 μ :=
-  memLp_riemannσ hB hBmeas (stronglyMeasurable_clampPath hBmeas m) (abs_clampPath_le m) T n
+  memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval (stronglyMeasurable_clampPath m) (abs_clampPath_le m) T n
 
 /-- **The CLM evaluated on `stepσ` is the `θ`-Riemann sum's `L²` class.** -/
-lemma itoIntegralCLM_stepσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma itoIntegralCLM_stepσ {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
-    itoIntegralCLM hB T hBmeas
-        (simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (stepσ hBmeas hadap hbdd T n))
-      = (memLp_riemannσ hB hBmeas hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
-  refine (itoIntegralCLM_simpleAssemblyHorizon hB T hBmeas (stepσ hBmeas hadap hbdd T n)).trans ?_
+    itoIntegralCLMT hB T
+        (simpleAssemblyT (μ := μ) T ℱ (stepσ hadap hbdd T n))
+      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp (riemannσ (B := B) θ T n) := by
+  refine (itoIntegralCLMT_simpleAssembly hB T (stepσ hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
-    (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hBmeas hadap hbdd T n ω)
+    (Filter.Eventually.of_forall fun ω ↦ itoSimple_stepσ hadap hbdd T n ω)
 
 /-- **The truncation error as a variance sum** (Itô isometry). -/
-lemma integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) (n m : ℕ) :
+lemma integral_truncRiemann_sub_sq (T : ℝ≥0) (n m : ℕ) :
     ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
         - riemannσ (B := B) B T n ω) ^ 2 ∂μ
       = ∑ k ∈ Finset.range n,
@@ -260,16 +261,16 @@ lemma integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ�
             (clampM (m : ℝ) (B (unifPart T n k) ω) - B (unifPart T n k) ω)
               * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω)) ^ 2)
       from funext fun ω ↦ congrArg (· ^ 2) (riemannσ_sub (B := B) (clampPath B m) B T n ω)]
-  refine ito_isometry_discrete (hB.isFilteredPreBrownian hBmeas) (unifPart_mono T n)
-    (fun k ↦ ((measurable_clampM _).comp (stronglyAdapted_natFiltration hBmeas _).measurable).sub
-      (stronglyAdapted_natFiltration hBmeas _).measurable)
+  refine ito_isometry_discrete hB (unifPart_mono T n)
+    (fun k ↦ ((measurable_clampM _).comp (stronglyAdapted_ℱ _).measurable).sub
+      (stronglyAdapted_ℱ _).measurable)
     (fun k ↦ MemLp.sub ?_ (memLp_eval hB (unifPart T n k)))
-  exact MemLp.of_bound ((measurable_clampM (m : ℝ)).comp (hBmeas _)).aestronglyMeasurable (m : ℝ)
+  exact MemLp.of_bound ((measurable_clampM (m : ℝ)).comp (hB.measurable_eval _)).aestronglyMeasurable (m : ℝ)
     (ae_of_all _ fun ω ↦ by rw [Real.norm_eq_abs]; exact clampM_abs_le (Nat.cast_nonneg m) _)
 
 /-- **For each `n`, the truncation error → 0 as `m → ∞`** (a finite sum of clamp-error
 integrals, each vanishing by `tendsto_clampM_sub_sq_integral`). -/
-lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) (n : ℕ) :
+lemma tendsto_integral_truncRiemann_sub_sq (T : ℝ≥0) (n : ℕ) :
     Tendsto (fun m ↦ ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
         - riemannσ (B := B) B T n ω) ^ 2 ∂μ) atTop (𝓝 0) := by
   have heq : ∀ m, ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
@@ -277,7 +278,7 @@ lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T
       = ∑ k ∈ Finset.range n,
           (∫ ω, (clampM (m : ℝ) (B (unifPart T n k) ω) - B (unifPart T n k) ω) ^ 2 ∂μ)
             * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) :=
-    fun m ↦ integral_truncRiemann_sub_sq hB hBmeas T n m
+    fun m ↦ integral_truncRiemann_sub_sq hB T n m
   simp_rw [heq]
   have h0 : (0 : ℝ) = ∑ k ∈ Finset.range n,
       (0 : ℝ) * ((unifPart T n (k + 1) : ℝ) - unifPart T n k) := by
@@ -291,10 +292,10 @@ lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T
 omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the keystone limit `½(B_T² − B₀² − T)` (`= ½(B_T² − T)` a.s. since `B₀ = 0`),
 via the centered squared increment `(B_T − B₀)² − T ∈ L²`. -/
-lemma memLp_halfD (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
+lemma memLp_halfD (T : ℝ≥0) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) 2 μ := by
   refine (memLp_congr_ae ?_).mp
-    (MemLp.const_mul (memLp_increment_sq_centered_two hB 0 T (T : ℝ)) (1 / 2))
+    (MemLp.const_mul (memLp_increment_sq_centered_two hB.toIsPreBrownianReal 0 T (T : ℝ)) (1 / 2))
   filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
   rw [hω]; ring
 
@@ -329,17 +330,17 @@ integrand `gB` — the `trim_T`-limit of the truncated left-endpoint approximati
 to the concrete quadratic-variation limit (`itoSquared_L2_tendsto_div2`). The unbounded Gaussian
 coefficients `B_{t_k}` are handled by clamp-truncation; the truncation error vanishes by the
 unbounded-`L²` discrete isometry. -/
-theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
-    ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      itoIntegralCLM hB T hBmeas gB
-        = (memLp_halfD hB hBmeas T).toLp
+theorem itoIntegralCLM_brownian (T : ℝ≥0) :
+    ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+      itoIntegralCLMT hB T gB
+        = (memLp_halfD hB T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
-  set c := (memLp_halfD hB hBmeas T).toLp
+  set c := (memLp_halfD hB T).toLp
     (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) with hc
   -- Diagonal truncation level `M n` making the truncation error `< 1/(n+1)`.
   have hMex : ∀ n, ∃ m, ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
       - riemannσ (B := B) B T n ω) ^ 2 ∂μ < 1 / (n + 1) := fun n ↦
-    ((tendsto_integral_truncRiemann_sub_sq hB hBmeas T n).eventually_lt_const
+    ((tendsto_integral_truncRiemann_sub_sq hB T n).eventually_lt_const
         (by positivity)).exists
   choose M hM using hMex
   -- Truncation error → 0 (squeeze by `1/(n+1)`).
@@ -352,43 +353,43 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
   have hrito : Tendsto (fun n ↦ ∫ ω,
       (riemannσ (B := B) B T n ω - (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) ^ 2 ∂μ)
       atTop (𝓝 0) := by
-    have key := itoSquared_L2_tendsto_div2 hB hBmeas T
+    have key := itoSquared_L2_tendsto_div2 hB.toIsPreBrownianReal hB.measurable_eval T
     simpa only [riemannσ] using key
   -- The CLM images `a n = ⟦riemannσ (clampPath B (M n)) T n⟧` converge to
   -- `c = ⟦½(B_T²−B₀²−T)⟧`.
-  have hA : Tendsto (fun n ↦ (memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
+  have hA : Tendsto (fun n ↦ (memLp_riemannσ_clampPath hB T n (M n)).toLp
       (riemannσ (B := B) (clampPath B (M n)) T n)) atTop (𝓝 c) := by
-    have hb1 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_clampPath hB hBmeas T n (M n))
-      (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n) herr
-    have hb2 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n)
-      (fun _ ↦ memLp_halfD hB hBmeas T) hrito
+    have hb1 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_clampPath hB T n (M n))
+      (fun n ↦ memLp_riemannσ_brownian hB T n) herr
+    have hb2 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_brownian hB T n)
+      (fun _ ↦ memLp_halfD hB T) hrito
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_) (by simpa using hb1.add hb2)
-    calc ‖(memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
+    calc ‖(memLp_riemannσ_clampPath hB T n (M n)).toLp
             (riemannσ (B := B) (clampPath B (M n)) T n) - c‖
-        = dist ((memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
+        = dist ((memLp_riemannσ_clampPath hB T n (M n)).toLp
             (riemannσ (B := B) (clampPath B (M n)) T n)) c :=
           (dist_eq_norm _ _).symm
-      _ ≤ dist ((memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
+      _ ≤ dist ((memLp_riemannσ_clampPath hB T n (M n)).toLp
               (riemannσ (B := B) (clampPath B (M n)) T n))
-            ((memLp_riemannσ_brownian hB hBmeas T n).toLp (riemannσ (B := B) B T n))
-          + dist ((memLp_riemannσ_brownian hB hBmeas T n).toLp (riemannσ (B := B) B T n)) c :=
+            ((memLp_riemannσ_brownian hB T n).toLp (riemannσ (B := B) B T n))
+          + dist ((memLp_riemannσ_brownian hB T n).toLp (riemannσ (B := B) B T n)) c :=
           dist_triangle _ _ _
       _ = _ := by rw [dist_eq_norm, dist_eq_norm, hc]; simp only [one_div]
   -- `itoIntegralCLM` is an isometry; the preimages are Cauchy, hence converge to `gB`.
-  have hisom : Isometry (itoIntegralCLM hB T hBmeas) :=
-    AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLM_norm hB T hBmeas)
-  set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) :=
-    fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
-      (stepσ hBmeas (stronglyMeasurable_clampPath hBmeas (M n)) (abs_clampPath_le (M n)) T n)
+  have hisom : Isometry (itoIntegralCLMT hB T) :=
+    AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLMT_norm hB T)
+  set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+    fun n ↦ simpleAssemblyT (μ := μ) T ℱ
+      (stepσ (stronglyMeasurable_clampPath (M n)) (abs_clampPath_le (M n)) T n)
     with hxdef
-  have hax : ∀ n, itoIntegralCLM hB T hBmeas (x n)
-      = (memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
+  have hax : ∀ n, itoIntegralCLMT hB T (x n)
+      = (memLp_riemannσ_clampPath hB T n (M n)).toLp
           (riemannσ (B := B) (clampPath B (M n)) T n) :=
-    fun n ↦ itoIntegralCLM_stepσ hB hBmeas (stronglyMeasurable_clampPath hBmeas (M n))
+    fun n ↦ itoIntegralCLM_stepσ hB (stronglyMeasurable_clampPath (M n))
       (abs_clampPath_le (M n)) T n
   have hxCauchy : CauchySeq x := by
-    have haC : CauchySeq (fun n ↦ itoIntegralCLM hB T hBmeas (x n)) := by
+    have haC : CauchySeq (fun n ↦ itoIntegralCLMT hB T (x n)) := by
       simp only [hax]; exact hA.cauchySeq
     rw [Metric.cauchySeq_iff] at haC ⊢
     intro ε hε
@@ -396,10 +397,10 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     exact ⟨N, fun mm hmm nn hnn ↦ by rw [← hisom.dist_eq]; exact hN mm hmm nn hnn⟩
   obtain ⟨gB, hgB⟩ := cauchySeq_tendsto_of_complete hxCauchy
   refine ⟨gB, ?_⟩
-  have h1 : Tendsto (fun n ↦ itoIntegralCLM hB T hBmeas (x n)) atTop
-      (𝓝 (itoIntegralCLM hB T hBmeas gB)) :=
-    ((itoIntegralCLM hB T hBmeas).continuous.tendsto gB).comp hgB
-  have h2 : Tendsto (fun n ↦ itoIntegralCLM hB T hBmeas (x n)) atTop (𝓝 c) := by
+  have h1 : Tendsto (fun n ↦ itoIntegralCLMT hB T (x n)) atTop
+      (𝓝 (itoIntegralCLMT hB T gB)) :=
+    ((itoIntegralCLMT hB T).continuous.tendsto gB).comp hgB
+  have h2 : Tendsto (fun n ↦ itoIntegralCLMT hB T (x n)) atTop (𝓝 c) := by
     simp only [hax]; exact hA
   exact tendsto_nhds_unique h1 h2
 

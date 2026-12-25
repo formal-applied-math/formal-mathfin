@@ -49,12 +49,15 @@ price agreement, incomplete markets, martingale representation, JEL G13, MSC 91G
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
+open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter Set ItoIntegralCLM ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter Set
 open ItoIntegralAgainstMartingale MarketCompletenessInPrice PricingMeasureL2Density
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -102,7 +105,7 @@ theorem exists_brownian_price_shift (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     {G : Lp ℝ 2 μ} {ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
     (ho : ∀ j, (fun z ↦ ρ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLM hB T hBmeas ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
     {r : ℝ} (hr : 0 ≤ r) (hrρ : r < ‖ρ‖) :
     ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧
       R + S = (2 : ℝ≥0∞) • μ ∧
@@ -113,9 +116,9 @@ theorem exists_brownian_price_shift (hBc : ∀ ω, Continuous fun t ↦ B t ω)
         R = μ.withDensity (fun ω ↦ ENNReal.ofReal (D ω)) ∧
         r * ‖D - Lp.const 2 μ (1 : ℝ)‖ < (∫ ω, H ω ∂R) - (∫ ω, H ω ∂μ) := by
   obtain ⟨ψ, C, he, hb, hψ, hp⟩ :=
-    exists_bounded_orthogonal_integral hB hBmeas σ hBc ho hr hrρ
-  let Z := itoIntegralCLM hB T hBmeas ψ
-  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLM hB T hBmeas ψ
+    exists_bounded_orthogonal_integral (hB.isFilteredPreBrownian hBmeas) σ hBc ho hr hrρ
+  let Z := itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ
+  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ψ
   have hpair : ⟪Z, G⟫_ℝ = 0 :=
     inner_portfolio_eq_zero_of_ae_mul_eq_zero hB hBmeas σ he hG
   have hcov : (∫ ω, Z ω * H ω ∂μ) = ‖Z‖ ^ 2 := by
@@ -130,7 +133,7 @@ theorem exists_brownian_price_shift (hBc : ∀ ω, Continuous fun t ↦ B t ω)
   have hi := (Lp.memLp H).integrable one_le_two
   obtain ⟨c, hc, hC, hR, hS, ha, ht, hu, hlo, -⟩ := exists_martingales_of_orthogonal
     (fun j ↦ martingale_min_of_martingale (hx j) T) hm
-    hb hz (integral_mul_eventIncrement_eq_zero hB hBmeas hx σ hs he) hi hpos
+    hb hz (integral_mul_eventIncrement_eq_zero (hB.isFilteredPreBrownian hBmeas) hx σ hs he) hi hpos
   let D := Lp.const 2 μ (1 : ℝ) + c • Z
   have hD : ⇑D =ᵐ[μ] fun ω ↦ 1 + c * Z ω := by
     filter_upwards [Lp.coeFn_add (Lp.const 2 μ (1 : ℝ)) (c • Z),
@@ -178,8 +181,8 @@ by twice the original probability. The replicating holdings are integrated
 against the traded martingales and summed unconditionally in `L²`. -/
 theorem exists_brownian_replication_iff_bounded_changes (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hm : AEStronglyMeasurable[natFiltration hBmeas T] (⇑H) μ) (a : ℝ) :
-    (∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas (σ j)),
-      HasSum (fun j ↦ itoIntegralAgainstCLM hB T hBmeas (σ j) (θ j))
+    (∃ θ : (j : J) → Lp ℝ 2 (bracketMeasure (μ := μ) T (σ j)),
+      HasSum (fun j ↦ itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T (σ j) (θ j))
         (H - Lp.const 2 μ a)) ↔
     ∀ R : Measure Ω, IsEquivProbMeasure μ R → R ≤ (2 : ℝ≥0∞) • μ →
       (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) →
@@ -208,12 +211,12 @@ or equivalence is required for this direction. -/
 theorem brownian_price_error_le
     {G : Lp ℝ 2 μ} {ρ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
     (hG : ⇑G ∈ brownianPortfolioGains hB hBmeas σ)
-    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLM hB T hBmeas ρ)
+    (hd : H - Lp.const 2 μ (∫ ω, H ω ∂μ) = G + itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ)
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ D ω) {R : Measure Ω} [IsProbabilityMeasure R]
     (hr : R = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
     (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) :
     |(∫ ω, H ω ∂R) - (∫ ω, H ω ∂μ)| ≤ ‖ρ‖ * ‖D - Lp.const 2 μ (1 : ℝ)‖ := by
-  let Z := itoIntegralCLM hB T hBmeas ρ
+  let Z := itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ
   have hg : H - Z - Lp.const 2 μ (∫ ω, H ω ∂μ) = G := by
     rw [sub_right_comm, hd, add_sub_cancel_right]
   have h := integral_eq_of_brownian_replication hB hBmeas hx σ hs
@@ -221,9 +224,9 @@ theorem brownian_price_error_le
   have he : (∫ ω, H ω ∂R) - (∫ ω, H ω ∂μ) = ⟪Z, D - Lp.const 2 μ (1 : ℝ)⟫_ℝ := by
     rw [← h, integral_eq_inner_density hD hr, integral_eq_inner_density hD hr,
       inner_sub_right, inner_sub_right, inner_lpConst_right,
-      integral_itoIntegralCLM hB T hBmeas ρ, zero_mul, sub_zero, sub_sub_cancel,
+      integral_itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T ρ, zero_mul, sub_zero, sub_sub_cancel,
       real_inner_comm]
-  rw [he, ← itoIntegralCLM_norm hB T hBmeas ρ]
+  rw [he, ← itoIntegralCLMT_norm (hB.isFilteredPreBrownian hBmeas) T ρ]
   exact abs_real_inner_le_norm _ _
 
 /-- **Sharp price sensitivity.** The minimum root-mean-square hedging error

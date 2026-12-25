@@ -86,7 +86,7 @@ valuation, European call, MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2
 
 namespace MathFinLib.Contracts.BlackScholes
 
@@ -146,10 +146,10 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W �
 measure**: its density `Z_H` is a positive exponential (`contDoleansExp_pos`). -/
 theorem isEquivProbMeasure_constGirsanovMeasure (θ : ℝ) (H : ℝ≥0) :
     IsEquivProbMeasure μ (constGirsanovMeasure hW hWmeas θ H) := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hWmeas H (isStronglyPredictable_const hWmeas θ)
+  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) H (isStronglyPredictable_const θ)
     (fun _ _ ↦ le_rfl)
   exact isEquivProbMeasure_withDensity_of_isProbabilityMeasure μ
-    (memLp_ZTpred_one hW hWmeas H (isStronglyPredictable_const hWmeas θ) (fun _ _ ↦ le_rfl) V
+    (memLp_ZTpred_one (hW.isFilteredPreBrownian hWmeas) H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) V
       hV).aestronglyMeasurable.aemeasurable
     (.of_forall fun _ ↦ contDoleansExp_pos _ _ _ _)
     (constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ H)

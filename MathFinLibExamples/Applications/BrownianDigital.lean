@@ -24,12 +24,13 @@ time and probability measure.
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+
 namespace MathFinLib.Examples.BrownianDigital
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.ItoIntegralCLM (itoIntegralCLM)
 open MathFinLib.ItoIntegralAgainstMartingale (bracketMeasure itoIntegralAgainstCLM)
 open scoped NNReal ENNReal
 
@@ -94,10 +95,10 @@ theorem digital_stock_hedge :
     ∃ σ : Lp ℝ 2 (trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)),
       (⇑σ =ᵐ[trimMeasureT (μ := gaussianLimit) 1 (natFiltration measurable_brownian)] fun _ ↦ 1) ∧
       (fun ω ↦ digitalMarket.deflated () 1 ω - digitalMarket.deflated () 0 ω)
-        =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ ∧
-      ∃ θ : Lp ℝ 2 (bracketMeasure 1 measurable_brownian σ),
+        =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ ∧
+      ∃ θ : Lp ℝ 2 (bracketMeasure 1 σ),
         digitalPayoff =ᵐ[gaussianLimit] fun ω ↦
-          1 / 2 + itoIntegralAgainstCLM hW 1 measurable_brownian σ θ ω := by
+          1 / 2 + itoIntegralAgainstCLM hW 1 σ θ ω := by
   have hfiltered : IsFilteredPreBrownian brownian (natFiltration measurable_brownian)
       gaussianLimit := IsPreBrownianReal.isFilteredPreBrownian hW measurable_brownian
   have hstock (j : Unit) : Martingale (digitalMarket.deflated j)
@@ -115,15 +116,15 @@ theorem digital_stock_hedge :
       fun _ ↦ 1 :=
     Lp.coeFn_const 2 _ 1
   have hint : (fun ω ↦ brownian 1 ω - brownian 0 ω)
-      =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ := by
-    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ :=
+      =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
+    have h1 : brownian 1 =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ :=
       itoIntegralCLMT_const_one hfiltered 1
     filter_upwards [h1, (hW).eval_zero_ae_eq_zero] with ω h1 h0
     rw [h0, sub_zero]
     exact h1
   have hkernel (j : Unit) :
       (fun ω ↦ digitalMarket.deflated j 1 ω - digitalMarket.deflated j 0 ω)
-        =ᵐ[gaussianLimit] itoIntegralCLM hW 1 measurable_brownian σ := by
+        =ᵐ[gaussianLimit] itoIntegralCLMT (hW.isFilteredPreBrownian measurable_brownian) 1 σ := by
     cases j
     simpa only [digitalMarket, Bachelier.deflated_market, one_mul, add_sub_add_left_eq_sub]
       using hint
@@ -132,7 +133,7 @@ theorem digital_stock_hedge :
   obtain ⟨θ, hθ⟩ := htest.2 fun R hR _ hm ↦ by
     rw [integral_congr_ae (hR.ac.ae_eq digitalLp_ae)]
     exact digital_price R (.of_isEquivProbMeasure hR hm)
-  have hg : itoIntegralAgainstCLM hW 1 measurable_brownian σ (θ ()) =
+  have hg : itoIntegralAgainstCLM hW 1 σ (θ ()) =
       digitalLp - Lp.const 2 gaussianLimit (1 / 2 : ℝ) := by
     simpa only [tsum_fintype, Fintype.sum_unique] using hθ.tsum_eq
   refine ⟨σ, hσ, hkernel (), θ (), ?_⟩

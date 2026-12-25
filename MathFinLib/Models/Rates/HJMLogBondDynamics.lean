@@ -65,6 +65,8 @@ JEL E43, MSC 60H05, MSC 91G30
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
@@ -88,28 +90,27 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 `((φ - 𝟙_{(u,T]} φ) ● B)_t = (φ ● B)_{u ∧ t}`: after `u` the truncated integrand vanishes, so its
 integral process stops at `u`. -/
 theorem itoProcessCLM_sub_restrictAfterCLM (T t u : ℝ≥0) (htT : t ≤ T)
-    (hBmeas : ∀ s, Measurable (B s))
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoProcessCLM hB T t (φ - restrictAfterCLM T u hBmeas φ)
+    itoProcessCLM hB T t
       = itoProcessCLM hB T (min u t) φ := by
-  set R := restrictAfterCLM T u hBmeas φ
+  set R := restrictAfterCLM T u φ
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → R p = 0 := by
-    filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ] with p hp hpu
+    filter_upwards [coeFn_restrictAfterCLM T u φ] with p hp hpu
     rw [hp, ite_eq_right (not_lt.mpr hpu)]
   rcases le_total u t with hut | htu
   · have hbefore : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
         u < p.1 → (φ - R) p = 0 := by
-      filter_upwards [coeFn_restrictAfterCLM T u hBmeas φ, Lp.coeFn_sub φ R] with p hp hsub hpu
+      filter_upwards [coeFn_restrictAfterCLM T u φ, Lp.coeFn_sub φ R] with p hp hsub hpu
       rw [hsub, Pi.sub_apply, hp, ite_eq_left hpu, sub_self]
     rw [min_eq_left hut,
-      ← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T t htT hBmeas (φ - R)
+      ← itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T t htT (φ - R)
         (hbefore.mono fun p h hp ↦ h (hut.trans_lt hp)),
-      itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) hBmeas (φ - R)
+      itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after hB T u (hut.trans htT) (φ - R)
         hbefore,
-      map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u (hut.trans htT) hBmeas R hafter,
+      map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u (hut.trans htT) R hafter,
       sub_zero]
   · rw [min_eq_right htu, map_sub,
-      itoProcessCLM_eq_zero_of_vanishes_before hB T t htT hBmeas R
+      itoProcessCLM_eq_zero_of_vanishes_before hB T t htT R
         (hafter.mono fun p h hp ↦ h (hp.trans htu)),
       sub_zero]
 
@@ -118,14 +119,14 @@ end Locality
 namespace HJMModel
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
-  (M : HJMModel μ hB hBmeas H)
+  {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hB.measurable_eval : ∀ t, Measurable (B t)} {H : ℝ≥0}
+  (M : HJMModel μ hB hB.measurable_eval H)
 
 /-- **The volatility of maturity `w`, switched off after `w`**: `𝟙_{(0,w]} σ(·,w)` in
 `L²(trim_H)`. Its Itô integral up to `t` is that of `σ(·,w)` up to `w ∧ t`
 (`itoProcessCLM_sub_restrictAfterCLM`). -/
 noncomputable def volTrunc (w : ℝ≥0) : Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) :=
-  M.volLp w - restrictAfterCLM H w hBmeas (M.volLp w)
+  M.volLp w - restrictAfterCLM H w (M.volLp w)
 
 /-- The representative `(w, (v, ω)) ↦ 𝟙_{v ≤ w} σ(v,w)(ω)` of `volTrunc w`. -/
 noncomputable def truncVol (w : ℝ≥0) (p : ℝ≥0 × Ω) : ℝ :=
@@ -133,8 +134,8 @@ noncomputable def truncVol (w : ℝ≥0) (p : ℝ≥0 × Ω) : ℝ :=
 
 theorem volTrunc_ae (w : ℝ≥0) :
     ⇑(M.volTrunc w) =ᵐ[trimMeasureT (μ := μ) H (natFiltration hBmeas)] M.truncVol w := by
-  filter_upwards [Lp.coeFn_sub (M.volLp w) (restrictAfterCLM H w hBmeas (M.volLp w)),
-    coeFn_restrictAfterCLM H w hBmeas (M.volLp w), M.volLp_ae w] with p h1 h2 h3
+  filter_upwards [Lp.coeFn_sub (M.volLp w) (restrictAfterCLM H w (M.volLp w)),
+    coeFn_restrictAfterCLM H w (M.volLp w), M.volLp_ae w] with p h1 h2 h3
   have h3' : ⇑(M.volLp w) p = M.vol p.1 w p.2 := h3
   rw [volTrunc, h1, Pi.sub_apply, h2, h3', truncVol]
   by_cases hp : p.1 ≤ w
@@ -168,7 +169,7 @@ theorem coeFn_itoProcessCLM_volTrunc (ht : t ≤ H) (w : ℝ≥0) :
     ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))
         =ᵐ[μ] M.stochTerm (min w t) w := by
   rw [volTrunc]
-  erw [itoProcessCLM_sub_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t w ht hBmeas]
+  erw [itoProcessCLM_sub_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t w ht]
   exact (M.stochTerm_ae_eq (min_le_left w t) ((min_le_right w t).trans ht)).symm
 
 /-- **The stochastic bracket of the log bond is an Itô integral.** Let `t ≤ T ≤ H`. If the

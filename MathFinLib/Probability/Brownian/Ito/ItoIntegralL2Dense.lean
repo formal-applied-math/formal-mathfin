@@ -58,7 +58,6 @@ the unbounded-horizon gap recorded in `docs/archive/ito-integral-clm-deferred.md
 
 * `FilteredIto.CommonIntegral.itoIntegralL2`: the unbounded-horizon Itô integral, defined by
   extending `itoAssembly` along the dense `simpleAssembly`.
-* `ItoIntegralL2.itoIntegralL2`: the specialization to the natural Brownian filtration.
 
 ## Main results
 
@@ -122,25 +121,25 @@ private lemma uncurry_iocSP_eq (a b : ℝ≥0) {F : Set Ω}
 
 /-- Inner product of `simpleAssembly (iocSP …)` with `g` is the set-integral of
 `g` over the rectangle `Ioc a b ×ˢ F` in `trim_full`. -/
-private lemma inner_simpleAssembly_iocSP (hBmeas : ∀ t, Measurable (B t)) (a b : ℝ≥0)
+private lemma inner_simpleAssembly_iocSP (a b : ℝ≥0)
     {F : Set Ω} (hF : MeasurableSet[ℱ a] F)
     (g : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
-    ⟪simpleAssembly (μ := μ) hBmeas (iocSP a b hF), g⟫_ℝ
+    ⟪simpleAssembly (μ := μ) (iocSP a b hF), g⟫_ℝ
       = ∫ z in Set.Ioc a b ×ˢ F, g z ∂((timeMeasure.prod μ).trim ℱ.predictable_le_prod) := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   rw [L2.inner_def]
   have h_coe := MemLp.coeFn_toLp
-    (memLp_uncurry_trim (μ := μ) hBmeas (iocSP a b hF))
+    (memLp_uncurry_trim (μ := μ) (iocSP a b hF))
   have h_uncurry_eq := uncurry_iocSP_eq a b hF
   have h_ae_eq : ∀ᵐ z ∂((timeMeasure.prod μ).trim ℱ.predictable_le_prod),
-      (⟪(simpleAssembly (μ := μ) hBmeas (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z,
+      (⟪(simpleAssembly (μ := μ) (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z,
         (g : ℝ≥0 × Ω → ℝ) z⟫_ℝ : ℝ)
         = (Set.Ioc a b ×ˢ F).indicator (fun z ↦ (g : ℝ≥0 × Ω → ℝ) z) z := by
     filter_upwards [h_coe] with z hz
     have hSA_eq :
-        (simpleAssembly (μ := μ) hBmeas (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z
+        (simpleAssembly (μ := μ) (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z
           = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by
-      calc (simpleAssembly (μ := μ) hBmeas (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z
+      calc (simpleAssembly (μ := μ) (iocSP a b hF) : ℝ≥0 × Ω → ℝ) z
           = Function.uncurry ⇑(iocSP a b hF) z := hz
         _ = (Set.Ioc a b ×ˢ F).indicator (fun _ ↦ (1 : ℝ)) z := by rw [h_uncurry_eq]
     rw [hSA_eq]
@@ -160,10 +159,10 @@ private lemma inner_simpleAssembly_iocSP (hBmeas : ∀ t, Measurable (B t)) (a b
 set-integral over every basic predictable rectangle. The `{0} ×ˢ F₀` piece is
 `trim_full`-null (`timeMeasure {0} = 0`); the `Ioc a b ×ˢ F` piece is the inner
 product `⟪simpleAssembly (iocSP …), g⟫`, which orthogonality kills. -/
-private lemma itoOrthRect (hBmeas : ∀ t, Measurable (B t))
+private lemma itoOrthRect
     (g : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod))
     (h_orth : ∀ V : SimpleProcess ℝ ℱ,
-      ⟪simpleAssembly (μ := μ) hBmeas V, g⟫_ℝ = 0) :
+      ⟪simpleAssembly (μ := μ) V, g⟫_ℝ = 0) :
     ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
       ∫ z in R, g z ∂((timeMeasure.prod μ).trim ℱ.predictable_le_prod) = 0 := by
   intro R hR
@@ -173,7 +172,7 @@ private lemma itoOrthRect (hBmeas : ∀ t, Measurable (B t))
       (ν := timeMeasure) (timeMeasure_singleton 0) ℱ hF₀
     exact setIntegral_measure_zero _ h_null
   · -- `Ioc a b ×ˢ F` is the inner product, which orthogonality kills.
-    rw [← inner_simpleAssembly_iocSP (μ := μ) hBmeas a b hF g]
+    rw [← inner_simpleAssembly_iocSP (μ := μ) a b hF g]
     exact h_orth (iocSP a b hF)
 
 /-! ### σ-finite exhaustion: orthogonal ⇒ a.e. zero -/
@@ -185,13 +184,13 @@ trim measure restricts to the *finite* `trimMeasureT (n+1)`
 `setIntegral_eq_zero_of_orthogonal_pred` forces `g =ᵐ 0`. The
 frames cover `Ioi 0 ×ˢ univ`, whose complement `{0} ×ˢ univ` is `trim_full`-null
 (`timeMeasure {0} = 0`). -/
-private lemma aezeroOfOrth (hBmeas : ∀ t, Measurable (B t))
+private lemma aezeroOfOrth
     (g : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod))
     (h_orth : ∀ V : SimpleProcess ℝ ℱ,
-      ⟪simpleAssembly (μ := μ) hBmeas V, g⟫_ℝ = 0) :
+      ⟪simpleAssembly (μ := μ) V, g⟫_ℝ = 0) :
     (g : ℝ≥0 × Ω → ℝ) =ᵐ[(timeMeasure.prod μ).trim ℱ.predictable_le_prod] 0 := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
-  have h_rect := itoOrthRect (μ := μ) hBmeas g h_orth
+  have h_rect := itoOrthRect (μ := μ) g h_orth
   -- predictable-measurability of any rectangle in `predictableRect`
   have hRpred : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
       MeasurableSet[ℱ.predictable] R := by
@@ -289,27 +288,27 @@ private lemma aezeroOfOrth (hBmeas : ∀ t, Measurable (B t))
 /-- **Density**: the image of `simpleAssembly` is dense in the predictable `L²`.
 Orthogonal-complement argument: a `g` orthogonal to the range is a.e. zero
 (`aezeroOfOrth`). -/
-theorem simpleAssembly_denseRange (hBmeas : ∀ t, Measurable (B t)) :
-    DenseRange (simpleAssembly (μ := μ) (ℱ := ℱ) hBmeas) := by
+theorem simpleAssembly_denseRange :
+    DenseRange (simpleAssembly (μ := μ) (ℱ := ℱ)) := by
   suffices h_orth_bot :
-      (LinearMap.range (simpleAssembly (μ := μ) (ℱ := ℱ) hBmeas))ᗮ = ⊥ by
+      (LinearMap.range (simpleAssembly (μ := μ) (ℱ := ℱ)))ᗮ = ⊥ by
     rw [denseRange_iff_closure_range,
-        ← LinearMap.coe_range (simpleAssembly (μ := μ) (ℱ := ℱ) hBmeas),
+        ← LinearMap.coe_range (simpleAssembly (μ := μ) (ℱ := ℱ)),
         ← Submodule.topologicalClosure_coe,
         Submodule.topologicalClosure_eq_top_iff.mpr h_orth_bot, Submodule.top_coe]
   rw [Submodule.eq_bot_iff]
   intro g h_mem
   rw [Submodule.mem_orthogonal] at h_mem
   refine (Lp.eq_zero_iff_ae_eq_zero (f := g)).mpr ?_
-  exact aezeroOfOrth (μ := μ) hBmeas g (fun V ↦ h_mem _ ⟨V, rfl⟩)
+  exact aezeroOfOrth (μ := μ) g (fun V ↦ h_mem _ ⟨V, rfl⟩)
 
 /-- **The unbounded-horizon Itô integral as a CLM.** Built from `itoAssembly`
 along the (now dense) `simpleAssembly` via `LinearMap.extendOfNorm`. Its domain
 `Lp ℝ 2 trim_full` is Degenne's `L2Predictable timeMeasure μ`. -/
 noncomputable def itoIntegralL2 (hB : IsFilteredPreBrownian B ℱ μ) :
     Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
-  (itoAssembly hB hB.measurable_eval).extendOfNorm
-    (simpleAssembly (μ := μ) hB.measurable_eval)
+  (itoAssembly hB).extendOfNorm
+    (simpleAssembly (μ := μ))
 
 /-- **The unbounded-horizon Itô isometry.** For every `f ∈ Lp 2 trim_full`,
 `‖itoIntegralL2 f‖ = ‖f‖`. -/
@@ -318,49 +317,18 @@ theorem itoIntegralL2_norm (hB : IsFilteredPreBrownian B ℱ μ)
     ‖itoIntegralL2 hB f‖ = ‖f‖ := by
   rw [itoIntegralL2]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
-    (simpleAssembly_denseRange (μ := μ) hB.measurable_eval)
+    (simpleAssembly_denseRange (μ := μ))
     (assembly_isometry hB hB.measurable_eval) f
 
 /-- **The `[0,∞)` integral of a simple process is its explicit simple integral**
 `itoSimpleLp V` (`extendOfNorm` on the dense embedding). -/
 lemma itoIntegralL2_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ)
     (V : SimpleProcess ℝ ℱ) :
-    itoIntegralL2 hB (simpleAssembly hB.measurable_eval V) =
-      itoSimpleLp hB hB.measurable_eval V := by
-  exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ) hB.measurable_eval)
+    itoIntegralL2 hB (simpleAssembly V) =
+      itoSimpleLp hB V := by
+  exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ))
     ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry hB hB.measurable_eval W).le⟩ V
 
 end FilteredIto.CommonIntegral
 
-namespace ItoIntegralL2
-
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
-  {B : ℝ≥0 → Ω → ℝ} [IsProbabilityMeasure μ]
-
-/-- The simple processes are dense in the natural-filtration predictable `L²`. -/
-theorem simpleAssembly_denseRange (hBmeas : ∀ t, Measurable (B t)) :
-    DenseRange (simpleAssembly (μ := μ) (ℱ := natFiltration hBmeas) hBmeas) :=
-  FilteredIto.CommonIntegral.simpleAssembly_denseRange hBmeas
-
-/-- The full-horizon Itô integral in the natural filtration of `B`. -/
-noncomputable def itoIntegralL2 (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) :
-    Lp ℝ 2 ((timeMeasure.prod μ).trim
-      (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
-  FilteredIto.CommonIntegral.itoIntegralL2 (hB.isFilteredPreBrownian hBmeas)
-
-/-- The Itô isometry on `[0,∞)` in the natural Brownian filtration. -/
-theorem itoIntegralL2_norm (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (f : Lp ℝ 2 ((timeMeasure.prod μ).trim
-      (natFiltration (mΩ := mΩ) hBmeas).predictable_le_prod)) :
-    ‖itoIntegralL2 hB hBmeas f‖ = ‖f‖ :=
-  FilteredIto.CommonIntegral.itoIntegralL2_norm (hB.isFilteredPreBrownian hBmeas) f
-
-/-- The natural-filtration integral of a simple process is its explicit increment sum. -/
-lemma itoIntegralL2_simpleAssembly (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) :
-    itoIntegralL2 hB hBmeas (simpleAssembly hBmeas V) =
-      itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas V :=
-  FilteredIto.CommonIntegral.itoIntegralL2_simpleAssembly (hB.isFilteredPreBrownian hBmeas) V
-
-end ItoIntegralL2
 end MathFinLib

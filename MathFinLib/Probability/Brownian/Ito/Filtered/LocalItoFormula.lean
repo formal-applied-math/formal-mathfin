@@ -174,7 +174,7 @@ theorem ito_formula_localState (hB : IsBrownianFamily B ℱ μ)
     rfl
   have hInt (n : ℕ) (i : ι) (j : J) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ n ω →
       localItoMod (hB.filtered j) (hW i j) t ω =
-        itoContinuousMod T (hB.filtered j).measurable_eval (φN n i j) t ω := by
+        itoContinuousMod T (B j) (φN n i j) t ω := by
     have hEq : ∀ᵐ ω ∂μ, ∀ s ∈ Set.Ioc 0 T, s ≤ τ n ω →
         pd f i (fun k ↦ Y k s ω) * b i j s ω = wN n i s ω * bN n i j s ω := by
       filter_upwards [hEqual n] with ω h s hs hτ

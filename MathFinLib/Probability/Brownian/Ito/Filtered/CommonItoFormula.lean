@@ -801,8 +801,8 @@ variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 �
 
 lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, itoContinuousMod T hW.measurable_eval φ 0 ω = 0 := by
-  have h1 := itoContinuousMod_modification hW T hW.measurable_eval hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
+    ∀ᵐ ω ∂μ, itoContinuousMod T W φ 0 ω = 0 := by
+  have h1 := itoContinuousMod_modification hW T hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
   rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T φ] at h1
   filter_upwards [h1, Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, e2, Pi.zero_apply]
@@ -853,21 +853,20 @@ lemma goodProcess_pd2 {ι : Type*} [Fintype ι] [DecidableEq ι] {T : ℝ≥0}
 of the integrals `∫₀ᵗ φⱼ dBⱼ`, summed over the members `j`. -/
 def itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) (ω : Ω) : ℝ :=
-  ∑ j, itoContinuousMod T (hB.filtered j).measurable_eval (φ j) t ω
+  ∑ j, itoContinuousMod T (B j) (φ j) t ω
 
 lemma gridIncr_itoFamilyMod (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) (n j : ℕ)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (ω : Ω) :
     gridIncr T n j (fun t ↦ itoFamilyMod hB T φ t ω) =
-      ∑ m, (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω) := by
+      ∑ m, (itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω) := by
   simp only [gridIncr, itoFamilyMod, Finset.sum_sub_distrib]
 
 lemma itoFamilyMod_continuousOn (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0)
     (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ itoFamilyMod hB T φ t ω) (Set.Icc 0 T) := by
-  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_continuousOn (hB.filtered m) T
-    (hB.filtered m).measurable_eval (hBc m) (φ m)] with ω h
+  filter_upwards [ae_all_iff.mpr fun m ↦ itoContinuousMod_continuousOn (hB.filtered m) T (hBc m) (φ m)] with ω h
   exact continuousOn_finsetSum _ fun m _ ↦ h m
 
 lemma itoFamilyMod_zero_ae (hB : IsBrownianFamily B ℱ μ)
@@ -933,8 +932,8 @@ lemma memLp_rs (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous f
     (n : ℕ) {w : ℝ≥0 → Ω → ℝ} {C : ℝ} (hw : GoodProcess ℱ μ T w C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T hW.measurable_eval φ (unifPart T n (j + 1)) ω
-        - itoContinuousMod T hW.measurable_eval φ (unifPart T n j) ω)) 2 μ := by
+      * (itoContinuousMod T W φ (unifPart T n (j + 1)) ω
+        - itoContinuousMod T W φ (unifPart T n j) ω)) 2 μ := by
   refine memLp_finsetSum _ fun j hj => ?_
   have hX := memLp_incrM hW hWc T (Finset.mem_range.mp hj) φ
   refine MemLp.mono (hX.const_mul C)
@@ -1012,17 +1011,17 @@ theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
         - ∑ m, itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω| ∂μ)
       atTop (𝓝 0) := by
   have mE : ∀ (m : J) n, MemLp (fun ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      * (itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
       - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω) 2 μ :=
     fun m n ↦ (memLp_rs (hB.filtered m) (hBc m) T n hw (φ m)).sub (Lp.memLp _)
   refine tendsto_integral_abs_of_sum (μ := μ) (κ := J)
     (E := fun m n ω ↦ ∑ j ∈ Finset.range n, w (unifPart T n j) ω
-      * (itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      * (itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
       - itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
     (fun m n ↦ (mE m n).integrable one_le_two) (fun m ↦ ?_) (fun n ↦ ?_)
-  · have h2 := tendsto_riemannStieltjes (hB.filtered m) T (hB.filtered m).measurable_eval
+  · have h2 := tendsto_riemannStieltjes (hB.filtered m) T
       (hBc m) hw.adapted hw.pred hw.bdd hw.cont (φ m)
     refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _)
       (fun n ↦ MathFinLib.integral_abs_le_sqrt_integral_sq (mE m n)) ?_
@@ -1030,8 +1029,8 @@ theorem tendsto_rs_family (hB : IsBrownianFamily B ℱ μ)
   · refine Eventually.of_forall fun ω ↦ ?_
     simp only [gridIncr_itoFamilyMod]
     exact sum_range_rs_decomp n (fun j ↦ w (unifPart T n j) ω)
-      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ m) (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (B m) (φ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ m) (unifPart T n j) ω)
       (fun m ↦ itoIntegralCLMT (hB.filtered m) T (mulKernel T hw.pred hw.bdd (φ m)) ω)
 
 /-- Martingale covariation sums for the martingale parts `∑ₘ ∫ φ₁ₘ dBₘ`, `∑ₘ ∫ φ₂ₘ dBₘ` converge
@@ -1070,10 +1069,10 @@ theorem tendsto_cov_family [DecidableEq J] (hB : IsBrownianFamily B ℱ μ)
     exact Finset.sum_congr rfl fun m _ ↦ (mul_assoc _ _ _).symm
   refine tendsto_integral_abs_of_sum (μ := μ) (κ := J × J)
     (E := fun p n ω ↦ (∑ j ∈ Finset.range n, w (unifPart T n j) ω
-        * (itoContinuousMod T (hB.filtered p.1).measurable_eval (φ₁ p.1) (unifPart T n (j + 1)) ω
-          - itoContinuousMod T (hB.filtered p.1).measurable_eval (φ₁ p.1) (unifPart T n j) ω)
-        * (itoContinuousMod T (hB.filtered p.2).measurable_eval (φ₂ p.2) (unifPart T n (j + 1)) ω
-          - itoContinuousMod T (hB.filtered p.2).measurable_eval (φ₂ p.2) (unifPart T n j) ω))
+        * (itoContinuousMod T (B p.1) (φ₁ p.1) (unifPart T n (j + 1)) ω
+          - itoContinuousMod T (B p.1) (φ₁ p.1) (unifPart T n j) ω)
+        * (itoContinuousMod T (B p.2) (φ₂ p.2) (unifPart T n (j + 1)) ω
+          - itoContinuousMod T (B p.2) (φ₂ p.2) (unifPart T n j) ω))
         - if p.1 = p.2 then ∫ s, w s ω * b₁ p.1 s ω * b₂ p.1 s ω ∂(timeMeasureT T) else 0)
     (fun p n ↦ ?_) (fun p ↦ ?_) (fun n ↦ ?_)
   · refine (integrable_frozenBilinear (hB.filtered p.1) (hBc p.1) (hB.filtered p.2) (hBc p.2)
@@ -1096,10 +1095,10 @@ theorem tendsto_cov_family [DecidableEq J] (hB : IsBrownianFamily B ℱ μ)
     rw [hL]
     simp only [gridIncr_itoFamilyMod]
     exact sum_range_cov_decomp n (fun j ↦ w (unifPart T n j) ω)
-      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ₁ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ₁ m) (unifPart T n j) ω)
-      (fun m j ↦ itoContinuousMod T (hB.filtered m).measurable_eval (φ₂ m) (unifPart T n (j + 1)) ω
-        - itoContinuousMod T (hB.filtered m).measurable_eval (φ₂ m) (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (B m) (φ₁ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ₁ m) (unifPart T n j) ω)
+      (fun m j ↦ itoContinuousMod T (B m) (φ₂ m) (unifPart T n (j + 1)) ω
+        - itoContinuousMod T (B m) (φ₂ m) (unifPart T n j) ω)
       (fun m ↦ ∫ s, w s ω * b₁ m s ω * b₂ m s ω ∂(timeMeasureT T))
 
 end Probabilistic

@@ -400,7 +400,7 @@ theorem integralCLM_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownia
   refine key _ hν _ (fun V ↦ ?_) ((isBracket_brownian hB).denseRange_simple T) H h
   refine Lp.ext (((isBracket_brownian hB).integralCLM_simple hBm hL2 T V).trans ?_)
   rw [FilteredIto.CommonIntegral.itoIntegralCLMT_simpleAssembly]
-  refine (EventuallyEq.trans ?_ (FilteredIto.CommonL2.memLp_itoSimple hB hB.measurable_eval
+  refine (EventuallyEq.trans ?_ (FilteredIto.CommonL2.memLp_itoSimple hB
     V.val).coeFn_toLp.symm)
   refine .of_forall fun ω ↦ ?_
   rw [simpleIntegral_horizon]

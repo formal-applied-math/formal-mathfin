@@ -221,13 +221,13 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     have := hC (min (s : ℝ) t) ⟨le_min s.coe_nonneg t.coe_nonneg, min_le_right _ _⟩
     simpa only [Real.norm_eq_abs] using this
   have hemb : detEmbed (μ := μ) t hBm (kernelLp hgc t) =
-      processToLp (μ := μ) t hBm hadap hcont hbdd := by
+      processToLp (μ := μ) t hadap hcont hbdd := by
     refine Lp.ext ((coeFn_detEmbed (μ := μ) t hBm (memLp_kernel hgc t).coeFn_toLp).trans ?_)
-    filter_upwards [processToLp_coeFn (μ := μ) t hBm hadap hcont hbdd,
+    filter_upwards [processToLp_coeFn (μ := μ) t hadap hcont hbdd,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]
     exact congrArg g (min_eq_left (show (z.1 : ℝ) ≤ (t : ℝ) from hzt.2)).symm
-  have hRS := tendstoInMeasure_riemannσ hB hBm hadap hcont hbdd t
+  have hRS := tendstoInMeasure_riemannσ (hB.isFilteredPreBrownian hBm) hadap hcont hbdd t
   have hpath : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ riemannσ (B := B) θ t n ω) atTop
       (𝓝 (g t * B t ω - g 0 * B 0 ω - ∫ s in (0 : ℝ)..(t : ℝ), g' s * B s.toNNReal ω)) := by
     refine ae_of_all _ fun ω ↦ ?_
@@ -247,7 +247,7 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
   have hc : ((itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t).comp
       (detEmbed (μ := μ) t hBm).toContinuousLinearMap) (kernelLp hgc t) =
       itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t
-          (processToLp (μ := μ) t hBm hadap hcont hbdd) := by
+          (processToLp (μ := μ) t hadap hcont hbdd) := by
     erw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
   rw [hc]
   exact hω.trans (by rw [h0, mul_zero, sub_zero])

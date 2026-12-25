@@ -44,21 +44,22 @@ Brownian motion, orthogonality, uniqueness, optional stopping, MSC 60H05, MSC 60
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter Set ItoIntegralCLM ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter Set
 open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
-    (hBmeas : ∀ t, Measurable (B t)) {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
-    (hx : ∀ j, Martingale (X j) (natFiltration hBmeas) μ)
-    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (σ j))
+    {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 m} (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} {X : J → ℝ≥0 → Ω → ℝ}
+    (hx : ∀ j, Martingale (X j) ℱ μ)
+    (σ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hs : ∀ j, (fun ω ↦ X j T ω - X j 0 ω) =ᵐ[μ] itoIntegralCLMT hB T (σ j))
 
 /-- **Detecting a missing exposure with a bounded gain.** Stop a nonzero
 Brownian integral whose kernel has zero product with each volatility.
@@ -66,18 +67,18 @@ The stopped integral can retain a norm above any prescribed nonnegative
 threshold below the original norm. Its pairing with the original integral
 is exactly its own squared norm. -/
 theorem exists_bounded_orthogonal_integral (hBc : ∀ ω, Continuous fun t ↦ B t ω)
-    {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (ho : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
+    {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (ho : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0)
     {r : ℝ} (hr : 0 ≤ r) (hne : r < ‖φ‖) :
-    ∃ (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (c : ℝ),
-      (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) ∧
-      (∀ᵐ ω ∂μ, ‖itoIntegralCLM hB T hBmeas ψ ω‖ ≤ c) ∧
-      r < ‖itoIntegralCLM hB T hBmeas ψ‖ ∧
-      ⟪itoIntegralCLM hB T hBmeas ψ, itoIntegralCLM hB T hBmeas φ⟫_ℝ =
-        ‖itoIntegralCLM hB T hBmeas ψ‖ ^ 2 := by
+    ∃ (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (c : ℝ),
+      (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) ∧
+      (∀ᵐ ω ∂μ, ‖itoIntegralCLMT hB T ψ ω‖ ≤ c) ∧
+      r < ‖itoIntegralCLMT hB T ψ‖ ∧
+      ⟪itoIntegralCLMT hB T ψ, itoIntegralCLMT hB T φ⟫_ℝ =
+        ‖itoIntegralCLMT hB T ψ‖ ^ 2 := by
   obtain ⟨ψ, c, hp, hb, hn⟩ := FilteredIto.CommonOptional.exists_bounded_integral
-    (ℱ := natFiltration hBmeas) (hB.isFilteredPreBrownian hBmeas) hBc hr hne
-  have he (j) : (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0 := by
+    (ℱ := ℱ) hB hBc hr hne
+  have he (j) : (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0 := by
     filter_upwards [hp, ho j] with z hz h
     rcases hz with hz | hz
     · rw [hz, zero_mul]
@@ -97,18 +98,18 @@ include hx hs
 is orthogonal to the gains on every observable event. Dates after maturity
 contribute no additional increments. -/
 theorem integral_mul_eventIncrement_eq_zero
-    {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))}
-    (hφ : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0)
-    (g : Ω → ℝ) (hg : g ∈ (natFiltration hBmeas).eventIncrements
+    {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
+    (hφ : ∀ j, (fun z ↦ φ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0)
+    (g : Ω → ℝ) (hg : g ∈ ℱ.eventIncrements
       (fun j t ↦ X j (min t T))) :
-    (∫ ω, itoIntegralCLM hB T hBmeas φ ω * g ω ∂μ) = 0 := by
+    (∫ ω, itoIntegralCLMT hB T φ ω * g ω ∂μ) = 0 := by
   obtain ⟨j, s, u, hsu, A, hA, rfl⟩ := hg
   rcases le_total T s with h | h
   · simp [min_eq_right h, min_eq_right (h.trans hsu)]
   simp only [min_eq_left h]
-  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB hBmeas T
+  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB.toIsPreBrownianReal hB.measurable_eval T
     (hx j) (σ j) φ (hs j) (le_min hsu h) (min_le_right u T) hA
-  rw [← integral_indicator ((natFiltration hBmeas).le s _ hA)] at hr
+  rw [← integral_indicator (ℱ.le s _ hA)] at hr
   refine Eq.trans (integral_congr_ae ?_) (hr.symm.trans
     (integral_eq_zero_of_ae (ae_restrict_of_ae (hφ j))))
   exact Eventually.of_forall fun ω ↦ by by_cases hw : ω ∈ A <;> simp [indicator, hw]
@@ -120,29 +121,29 @@ terminal Brownian integral strictly positive and strictly negative means.
 Its integrand has zero product with each volatility separately. -/
 theorem exists_martingale_laws_of_not_covered (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hmiss : ¬ ∃ C : Set J, C.Countable ∧
-      ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), ∃ j ∈ C, σ j z ≠ 0) :
-    ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      let Z := itoIntegralCLM hB T hBmeas ψ
-      (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) ∧
+      ∀ᵐ z ∂trimMeasureT (μ := μ) T ℱ, ∃ j ∈ C, σ j z ≠ 0) :
+    ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
+      let Z := itoIntegralCLMT hB T ψ
+      (∀ j, (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) ∧
       (∃ c : ℝ, ∀ᵐ ω ∂μ, ‖Z ω‖ ≤ c) ∧
       ∃ R S : Measure Ω, IsEquivProbMeasure μ R ∧ IsEquivProbMeasure μ S ∧
         R + S = (2 : ℝ≥0∞) • μ ∧
-        (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) ∧
-        (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) S) ∧
+        (∀ j, Martingale (fun t ↦ X j (min t T)) ℱ R) ∧
+        (∀ j, Martingale (fun t ↦ X j (min t T)) ℱ S) ∧
         (∫ ω, Z ω ∂S) < 0 ∧ 0 < ∫ ω, Z ω ∂R := by
   rw [LpMulIsometry.countable_cover_iff] at hmiss
   push Not at hmiss
   obtain ⟨φ, ho, hne⟩ := hmiss
   obtain ⟨ψ, c, he, hb, hn, -⟩ :=
-    exists_bounded_orthogonal_integral hB hBmeas σ hBc ho le_rfl (norm_pos_iff.mpr hne)
-  let Z := itoIntegralCLM hB T hBmeas ψ
-  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLM hB T hBmeas ψ
+    exists_bounded_orthogonal_integral hB σ hBc ho le_rfl (norm_pos_iff.mpr hne)
+  let Z := itoIntegralCLMT hB T ψ
+  have hz : (∫ ω, Z ω ∂μ) = 0 := integral_itoIntegralCLMT hB T ψ
   have hpos : 0 < ∫ ω, Z ω * Z ω ∂μ := by
     rw [← inner_eq_integral_mul]
     exact real_inner_self_pos.mpr (norm_pos_iff.mp hn)
   obtain ⟨_, _, _, hR, hS, ha, hr, hs', hlo, hhi⟩ := exists_martingales_of_orthogonal
     (fun j ↦ martingale_min_of_martingale (hx j) T) (Lp.stronglyMeasurable Z).measurable
-    hb hz (integral_mul_eventIncrement_eq_zero hB hBmeas hx σ hs he)
+    hb hz (integral_mul_eventIncrement_eq_zero hB hx σ hs he)
     ((Lp.memLp Z).integrable one_le_two) hpos
   exact ⟨ψ, he, ⟨c, hb⟩, _, _, hR, hS, ha, hr, hs', hlo.trans_eq hz, hz ▸ hhi⟩
 

@@ -90,7 +90,7 @@ in the market with any drift `m` of the stock: `Φ(d₁(S_t, T − t))` shares a
 price in the bank account. The filtration contains the null events at time zero. -/
 theorem europeanCall_isSelfFinancing (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0} (hT : 0 < T)
     {S_0 K σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :
-    IsSelfFinancing (market μ hBmeas S_0 m r σ) (.singleton hB) T
+    IsSelfFinancing (market μ hB.measurable_eval S_0 m r σ) (.singleton hB) T
       (fun _ ↦ hedgeDelta K r σ T (pathAssets S_0 m σ B ()))
       (hedgeBankUnits K r σ T (pathAssets S_0 m σ B ())) :=
   isSelfFinancingPortfolio_hedge (S := pathAssets S_0 m σ B ()) (fun _ ↦ hBcont) h0 hT hK hσ
@@ -104,20 +104,20 @@ and, for a nonnegative spot, admissible. Its value in units of the bank account 
 stock `S̃`, with `dS̃ = (m − r) S̃ dt + σ S̃ dB`: under the physical law it earns the premium
 `m − r`. -/
 theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) (m r σ : ℝ) :
-    IsSelfFinancing (market μ hBmeas S_0 m r σ) (.singleton hB) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧
-      Admissible (market μ hBmeas S_0 m r σ) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧
-      HasItoDifferential (.singleton hB) T ((market μ hBmeas S_0 m r σ).deflated ())
-        (fun s ω ↦ (m - r) * (market μ hBmeas S_0 m r σ).deflated () s ω)
-        fun _ s ω ↦ σ * (market μ hBmeas S_0 m r σ).deflated () s ω := by
+    IsSelfFinancing (market μ hB.measurable_eval S_0 m r σ) (.singleton hB) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧
+      Admissible (market μ hB.measurable_eval S_0 m r σ) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧
+      HasItoDifferential (.singleton hB) T ((market μ hB.measurable_eval S_0 m r σ).deflated ())
+        (fun s ω ↦ (m - r) * (market μ hB.measurable_eval S_0 m r σ).deflated () s ω)
+        fun _ s ω ↦ σ * (market μ hB.measurable_eval S_0 m r σ).deflated () s ω := by
   refine ⟨isSelfFinancingPortfolio_elim_const (fun _ ↦ hBcont)
     (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBcont) T r)
     (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1,
     ⟨0, ae_of_all _ fun ω t _ ↦ ?_⟩, ?_⟩
   · simpa [portfolioValue, market] using
       div_nonneg (pathAssets_nonneg B hS₀ m σ t ω) (Real.exp_pos (r * t)).le
-  · have h : (market μ hBmeas S_0 m r σ).deflated () = pathAssets S_0 (m - r) σ B () := by
+  · have h : (market μ hB.measurable_eval S_0 m r σ).deflated () = pathAssets S_0 (m - r) σ B () := by
       funext t ω
-      exact deflated_market μ hBmeas S_0 m r σ t ω
+      exact deflated_market μ hB.measurable_eval S_0 m r σ t ω
     simpa only [h] using hasItoDifferential_pathAssets hB hBcont T S_0 (m - r) σ
 
 end MathFinLib.Contracts.BlackScholes
