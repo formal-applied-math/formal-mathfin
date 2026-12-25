@@ -39,6 +39,8 @@ functions of calendar time, so the coefficients of the model may depend on time.
 * `hasC12On_affineExp`: its real and imaginary parts are of class `C^{1,2}`.
 * `HasItoDifferential.exp_affine`: the differential of `e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}`, for real `φ` and
   `ψ`.
+* `HasItoDifferential.exists_isLocalMartingale_affineExp`: with the Riccati equations the discounted
+  exponential is a local martingale, whatever its size.
 * `HasItoDifferential.condExp_affineExp`: the conditional transform, for complex `φ` and `ψ`.
 * `HasItoDifferential.condExp_exp_affine`: the same for real `φ` and `ψ`.
 
@@ -165,6 +167,26 @@ private lemma itoDriftND_affineExp [Fintype J] (ℓ : ℂ →L[ℝ] ℝ) (p : �
   rw [h1, h2, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
   ring
 
+/-- A function with a continuous derivative on `[0, T]` agrees there with a function whose
+derivative exists and is continuous on the whole line. -/
+private lemma exists_hasDerivAt_eqOn {T : ℝ} (hT : 0 ≤ T) {g g' : ℝ → ℂ}
+    (hg : ∀ t ∈ Icc 0 T, HasDerivWithinAt g (g' t) (Icc 0 T) t) (hg' : ContinuousOn g' (Icc 0 T)) :
+    ∃ G G' : ℝ → ℂ, (∀ t, HasDerivAt G (G' t) t) ∧ Continuous G' ∧ EqOn G g (Icc 0 T) ∧
+      EqOn G' g' (Icc 0 T) := by
+  let G' : ℝ → ℂ := IccExtend hT ((Icc 0 T).restrict g')
+  have hc : Continuous G' := (continuousOn_iff_continuous_restrict.1 hg').Icc_extend'
+  have he : EqOn G' g' (Icc 0 T) := fun t ht ↦ IccExtend_of_mem hT _ ht
+  refine ⟨fun t ↦ g 0 + ∫ s in (0 : ℝ)..t, G' s, G', fun t ↦
+    (hc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add _, hc, fun t ht ↦ ?_, he⟩
+  have h : ∫ s in (0 : ℝ)..t, G' s = g t - g 0 := by
+    refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
+      (fun s hs ↦ (hg s ⟨hs.1, hs.2.trans ht.2⟩).continuousWithinAt.mono
+        (Icc_subset_Icc_right ht.2)) (fun s hs ↦ ?_) (hc.intervalIntegrable _ _)
+    rw [he ⟨hs.1.le, hs.2.le.trans ht.2⟩]
+    exact (hg s ⟨hs.1.le, hs.2.le.trans ht.2⟩).hasDerivAt
+      (Icc_mem_nhds hs.1 (hs.2.trans_le ht.2))
+  simp only [h, add_sub_cancel]
+
 /-! ### The differential and the conditional transform -/
 
 namespace HasItoDifferential
@@ -213,6 +235,52 @@ theorem exp_affine {φ φ' : ℝ → ℝ} {ψ ψ' : ι → ℝ → ℝ}
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     simp only [hE, Complex.reCLM_apply, ← Complex.ofReal_mul, Complex.ofReal_re]
     ring
+
+/-- **The discounted exponential of an affine function is a local martingale.** Let
+`dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]` and let `φ` and `ψ` be continuously differentiable on
+`[0, T]`, with `φ' + ∑ᵢ ψᵢ' Xⁱ + ∑ᵢ ψᵢ aⁱ + ½ ∑ᵢₖ ψᵢ ψₖ ∑ⱼ σⁱʲ σᵏʲ = ρ` along the path. On a
+filtration that contains the null sets at time zero, a real linear functional `ℓ` of
+`e^{-∫₀ᵗ ρ ds} e^{φ(t) + ∑ᵢ ψᵢ(t) Xⁱ_t}`, such as its real or its imaginary part, moves on `[0, T]`
+by a continuous local martingale that starts at zero. Nothing is asked of the size of the
+exponential. -/
+theorem exists_isLocalMartingale_affineExp (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hX : ∀ i, HasItoDifferential hB T (X i) (a i) (σ i))
+    (hρ : PredictableMemLp ℱ μ T 1 ρ)
+    (hφ : ∀ t ∈ Icc 0 (T : ℝ), HasDerivWithinAt φ (φ' t) (Icc 0 T) t)
+    (hψ : ∀ i, ∀ t ∈ Icc 0 (T : ℝ), HasDerivWithinAt (ψ i) (ψ' i t) (Icc 0 T) t)
+    (hφ' : ContinuousOn φ' (Icc 0 T)) (hψ' : ∀ i, ContinuousOn (ψ' i) (Icc 0 T))
+    (heq : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T,
+      φ' s + ∑ i, ψ' i s * X i s ω + ∑ i, ψ i s * a i s ω
+        + 1 / 2 * ∑ i, ∑ k, ψ i s * ψ k s * ((∑ j, σ i j s ω * σ k j s ω : ℝ) : ℂ) = ρ s ω)
+    (ℓ : ℂ →L[ℝ] ℝ) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ᵐ ω ∂μ, ∀ t ≤ T,
+        Real.exp (-driftPath ρ t ω) * ℓ (affineExp φ ψ (t, fun i ↦ X i t ω))
+          = ℓ (affineExp φ ψ (0, fun i ↦ X i 0 ω)) + M t ω := by
+  classical
+  obtain ⟨Φ, Φ', hΦ, hΦ', eΦ, eΦ'⟩ := exists_hasDerivAt_eqOn T.coe_nonneg hφ hφ'
+  choose Ψ Ψ' hΨ hΨ' eΨ eΨ' using fun i ↦ exists_hasDerivAt_eqOn T.coe_nonneg (hψ i) (hψ' i)
+  have hE {t : ℝ} (ht : t ∈ Icc 0 (T : ℝ)) (x : ι → ℝ) :
+      affineExp Φ Ψ (t, x) = affineExp φ ψ (t, x) := by
+    simp only [affineExp, eΦ ht, fun i ↦ eΨ i ht]
+  have hU : HasC12On (fun p ↦ ℓ (affineExp Φ Ψ p))
+      (fun p ↦ ℓ (affineExp Φ Ψ p * (Φ' p.1 + ∑ i, Ψ' i p.1 * p.2 i)))
+      (fun i p ↦ ℓ (affineExp Φ Ψ p * Ψ i p.1))
+      (fun i k p ↦ ℓ (affineExp Φ Ψ p * Ψ k p.1 * Ψ i p.1)) (Prod.fst ⁻¹' univ) :=
+    hasC12On_affineExp ℓ (fun t _ ↦ hΦ t) (fun i t _ ↦ hΨ i t) hΦ'.continuousOn
+      fun i ↦ (hΨ' i).continuousOn
+  obtain ⟨M, hM, hMa, hMc, hM0, h⟩ := exists_isLocalMartingale_discounted hBc h0 hX hρ
+    (isOpen_univ.preimage continuous_fst) hU (ae_of_all _ fun _ _ _ ↦ mem_univ _) (by
+      filter_upwards [heq] with ω h1
+      filter_upwards [h1, ae_restrict_mem measurableSet_Ioc] with s h2 hs
+      have hsT : (s : ℝ) ∈ Icc 0 (T : ℝ) := ⟨s.2, NNReal.coe_le_coe.2 hs.2⟩
+      rw [itoDriftND_affineExp]
+      simp only [eΦ' hsT, fun i ↦ eΨ' i hsT, fun i ↦ eΨ i hsT, h2]
+      rw [mul_comm, ← Complex.real_smul, map_smul, smul_eq_mul])
+  refine ⟨M, hM, hMa, hMc, hM0, h.mono fun ω h1 t ht ↦ ?_⟩
+  rw [← hE ⟨t.2, NNReal.coe_le_coe.2 ht⟩, ← hE ⟨le_rfl, T.2⟩]
+  exact h1 t ht
 
 /-- **The exponential-affine transform.** Let `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let `Xⁱ_t` be
 known at time `t`, let the rate

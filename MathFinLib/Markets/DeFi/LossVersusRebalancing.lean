@@ -7,9 +7,11 @@ module
 
 public import MathFinLib.Markets.DeFi.LPContract
 public import MathFinLib.Markets.DeFi.UniswapMechanics
+public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Pricing.ContinuousSelfFinancing
 public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 
 /-!
 # Loss-versus-rebalancing for a pool with a smooth value function
@@ -37,7 +39,10 @@ is the loss-versus-rebalancing process of the source, eq. (6) with Lemma 2. It d
 the drift of the price, and `σ` may be stochastic. The loss is not negative when `V` is concave.
 
 For the constant-product pool, `V(P) = 2L√P` (Example 3, eq. (19)), it is `⅛ ∫₀ᵗ σ_s² V(P_s) ds`:
-the pool loses `σ²/8` of its value per unit time.
+the pool loses `σ²/8` of its value per unit time. The value `2L√P` is concave for `L ≥ 0`, so the
+loss is not negative. For a geometric Brownian price, the setting of the source, the rebalancing
+strategy exists and the formula holds with a constant `σ`
+(`exists_isRebalancingValue_geometricBrownian`).
 
 ## Relation to impermanent loss
 
@@ -65,6 +70,9 @@ cumulative over subintervals. No identity between the two is proved here.
 * `IsRebalancingValue.poolValue_le`: the loss is not negative for a concave value function.
 * `IsRebalancingValue.sub_cpPoolValue_eq`: the constant-product pool loses `σ²/8` of its value per
   unit time.
+* `concaveOn_cpPoolValue`: the value of the constant-product pool is concave in the price.
+* `exists_isRebalancingValue_geometricBrownian`: the loss of the constant-product pool for a
+  geometric Brownian price.
 * `cpPoolValue_eq_lpPortfolioValue`, `cpPoolHedge_eq_reservesX`: the value and the holding of the
   constant-product pool are the library's static reserves (`lpPortfolioValue_eq`,
   `impermanentLossReservesX`), at the deposit-price normalization.
@@ -87,6 +95,8 @@ impermanent loss, Itô correction, MSC 91G80, JEL G23
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio
   isSelfFinancingPortfolio_pair_residual_iff)
+open MathFinLib.Contracts.BlackScholes (pathAssets hasItoDifferential_pathAssets
+  isStronglyPredictable_pathAssets)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
@@ -281,6 +291,12 @@ theorem hasDerivAt_cpPoolHedge (L p : ℝ) (hp : 0 < p) :
 theorem contDiffOn_cpPoolValue (L : ℝ) : ContDiffOn ℝ 2 (cpPoolValue L) (Ioi 0) :=
   contDiffOn_const.mul (contDiffOn_id.sqrt fun _ hp ↦ (mem_Ioi.1 hp).ne')
 
+/-- The value of a constant-product pool with liquidity `L ≥ 0` is a concave function of the price
+(the source's Lemma 1, part 3). -/
+theorem concaveOn_cpPoolValue {L : ℝ} (hL : 0 ≤ L) : ConcaveOn ℝ (Ioi 0) (cpPoolValue L) :=
+  (Real.strictConcaveOn_sqrt.concaveOn.subset Ioi_subset_Ici_self (convex_Ioi 0)).smul
+    (mul_nonneg zero_le_two hL)
+
 /-- The second derivative of the value of the constant-product pool. -/
 theorem deriv_deriv_cpPoolValue (L : ℝ) {p : ℝ} (hp : 0 < p) :
     deriv (deriv (cpPoolValue L)) p = cpPoolCurvature L p := by
@@ -345,5 +361,32 @@ theorem IsRebalancingValue.sub_cpPoolValue_eq {Ω : Type*} [mΩ : MeasurableSpac
   have hp := h2 s (hs.2.trans ht)
   rw [deriv_deriv_cpPoolValue L hp]
   linear_combination -(1 / 2) * σ s ω ^ 2 * sq_mul_cpPoolCurvature L hp
+
+/-- **The loss of the constant-product pool for a geometric Brownian price** (eq. (19) of the
+source). Let `P_t = S₀ exp((m − σ²/2)t + σB_t)` with `S₀ > 0`, and let the liquidity be `L ≥ 0`.
+There is a rebalancing strategy, and its value `R` satisfies
+`0 ≤ R_t − V(P_t) = (σ²/8) ∫₀ᵗ V(P_s) ds`, almost surely at every `t ≤ T` at once. Every other
+rebalancing strategy has the same value, by `isRebalancingValue_iff`. -/
+theorem exists_isRebalancingValue_geometricBrownian {Ω : Type*} [mΩ : MeasurableSpace Ω]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) (T : ℝ≥0) {S₀ L : ℝ} (hS₀ : 0 < S₀) (hL : 0 ≤ L) (m σ : ℝ) :
+    ∃ R, IsRebalancingValue (.singleton hB) T (cpPoolValue L) (pathAssets S₀ m σ B ()) R ∧
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, cpPoolValue L (pathAssets S₀ m σ B () t ω) ≤ R t ω ∧
+        R t ω - cpPoolValue L (pathAssets S₀ m σ B () t ω) = σ ^ 2 / 8
+          * ∫ s in Ioc 0 t, cpPoolValue L (pathAssets S₀ m σ B () s ω) ∂timeMeasure := by
+  have hP := hasItoDifferential_pathAssets hB hBc T S₀ m σ
+  have hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < pathAssets S₀ m σ B () t ω :=
+    ae_of_all _ fun _ _ _ ↦ mul_pos hS₀ (Real.exp_pos _)
+  obtain ⟨R, hR⟩ := exists_isRebalancingValue (fun _ ↦ hBc) hP h0 hpos (contDiffOn_cpPoolValue L)
+    (isStronglyPredictable_pathAssets hB.stronglyAdapted hBc S₀ m σ)
+  refine ⟨R, hR, ?_⟩
+  filter_upwards [hR.poolValue_le (fun _ ↦ hBc) hP h0 hpos (contDiffOn_cpPoolValue L)
+      (concaveOn_cpPoolValue hL),
+    hR.sub_cpPoolValue_eq (σ := fun _ _ ↦ σ) (fun _ ↦ hBc) hP h0 hpos
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ Fintype.sum_unique _)] with ω h1 h2 t ht
+  refine ⟨h1 t ht, (h2 t ht).trans ?_⟩
+  rw [integral_const_mul]
+  ring
 
 end MathFinLib.DeFi

@@ -80,6 +80,7 @@ namespace MathFinLib.FilteredIto.LocalIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton
   measurableEmbedding_nnrealCoe)
+open MathFinLib.FilteredIto.CommonLocality (bandRestrict coeFn_bandRestrict_sub)
 open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
   MathFinLib.FilteredIto.CommonContinuous
 open scoped NNReal ENNReal
@@ -473,9 +474,8 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
       (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Iic)
       (ae_of_all _ fun _ ↦ (ae_restrict_mem measurableSet_Ioc).mono fun _ h ↦ h.2)
   -- the factor already cuts the kernel to the band `(a, T]`
-  have hφ : CommonLocality.smulAdapted T a Z hZ K hK
-      (bandRestrict T a T φ)
-        = CommonLocality.smulAdapted T a Z hZ K hK φ := by
+  have hφ : CommonLocality.smulAdapted T a Z hZ K hK (bandRestrict T a T φ)
+      = CommonLocality.smulAdapted T a Z hZ K hK φ := by
     refine Lp.ext ?_
     filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
         (bandRestrict T a T φ),
