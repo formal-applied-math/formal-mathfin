@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Probability.Martingales.ElementaryIncrements
 public import MathFinLib.Probability.Martingales.Approximable
+public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 public import MathFinLib.Probability.Martingales.ContinuousExit
 public import BrownianMotion.StochasticIntegral.LocalMartingale
 import Mathlib.Topology.Metrizable.Urysohn
@@ -22,6 +23,10 @@ localizing sequences are used. Positions are finite linear combinations of the i
 trades. For continuous paths the stops can be chosen canonically at first exits from
 balls of integer radius. The closure is taken for the pairing of `L∞` with `L¹`.
 
+The same test shows that a continuous process on `[0, ∞)` is a local martingale if and only if it is
+one when frozen at each time `n`, and that a continuous local martingale is one for every smaller
+filtration to which it is adapted.
+
 ## Main definitions
 
 * `stoppedFamily` indexes a stopped asset by the asset and the localising level.
@@ -34,6 +39,8 @@ balls of integer radius. The closure is taken for the pairing of `L∞` with `L�
 * `isLocalMartingale_iff_martingale_exitFamily` gives the test on continuous paths.
 * `exists_equivalent_local_martingale_iff_continuous_weakStarClosure` uses the first exits
   from balls of integer radius to construct such a family for continuous prices.
+* `MathFinLib.isLocalMartingale_iff_forall_min`, `MathFinLib.isLocalMartingale_smaller_filtration`:
+  continuous local martingales from finite horizons, and on smaller filtrations.
 
 ## References
 
@@ -50,7 +57,7 @@ localisation, stopping time, martingale law, MSC 60G44, JEL G13
 @[expose] public section
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal NNReal
 
 namespace ProbabilityTheory
 
@@ -232,3 +239,48 @@ theorem exists_equivalent_local_martingale_iff_continuous_weakStarClosure
     and_congr_right fun _ ↦ isLocalMartingale_iff_martingale_exitFamily ha hc
 
 end ProbabilityTheory
+
+namespace MathFinLib
+
+open ProbabilityTheory
+
+variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+  {𝓕 : Filtration ℝ≥0 m}
+
+/-- **Local martingales and finite horizons.** An adapted process with continuous paths is a local
+martingale if and only if it is one when frozen at each time `n`. The filtration need not be
+right-continuous. -/
+theorem isLocalMartingale_iff_forall_min {M : ℝ≥0 → Ω → ℝ} (hMa : StronglyAdapted 𝓕 M)
+    (hMc : ∀ ω, Continuous fun t ↦ M t ω) :
+    IsLocalMartingale M 𝓕 P ↔ ∀ n : ℕ, IsLocalMartingale (fun t ω ↦ M (min t n) ω) 𝓕 P := by
+  refine ⟨fun h n ↦ isLocalMartingale_min_const h hMc n, fun h ↦ ?_⟩
+  refine (isLocalMartingale_iff_martingale_exitFamily (S := fun _ : Unit ↦ M) (fun _ ↦ hMa)
+    fun _ ↦ hMc).2 (fun k ↦ ?_) ()
+  obtain ⟨hZa, -, hZb⟩ := exitFamily_properties (S := fun _ : Unit ↦ M) (fun _ ↦ hMa) fun _ ↦ hMc
+  obtain ⟨C, hC⟩ := hZb k
+  refine ⟨hZa k, fun s t hst ↦ ?_⟩
+  obtain ⟨n, hn⟩ := exists_nat_ge t
+  -- frozen at `n`, the stopped process is a bounded local martingale
+  have h1 := (isStable_martingale (𝓕 := 𝓕) (P := P)).locally _ (h n) _
+    (hMa.isStoppingTime_hittingAfter_norm hMc k.2 ⊥)
+  have h2 : (fun t ↦ exitFamily (fun _ : Unit ↦ M) k (min t n)) = stoppedProcess
+      (fun s ↦ {ω | ⊥ < hittingAfter M {x | (k.2 : ℝ) ≤ ‖x‖} ⊥ ω}.indicator fun ω ↦ M (min s n) ω)
+      (hittingAfter M {x | (k.2 : ℝ) ≤ ‖x‖} ⊥) := by
+    funext t ω
+    simp only [exitFamily, stoppedFamily, stoppedProcess, indicator_apply, min_untopA_min]
+  rw [← h2] at h1
+  simpa only [min_eq_left hn, min_eq_left (hst.trans hn)] using
+    (bounded_localMartingale_is_martingale h1 (fun t ↦ (hZa k _).mono (𝓕.mono (min_le_left _ _)))
+      fun t ω ↦ hC (min t n) ω).condExp_ae_eq hst
+
+/-- A continuous local martingale is one for every smaller filtration to which it is adapted. -/
+theorem isLocalMartingale_smaller_filtration {𝒢 : Filtration ℝ≥0 m} {M : ℝ≥0 → Ω → ℝ}
+    (hle : 𝓕 ≤ 𝒢) (hM : IsLocalMartingale M 𝒢 P) (hMa : StronglyAdapted 𝓕 M)
+    (hMc : ∀ ω, Continuous fun t ↦ M t ω) : IsLocalMartingale M 𝓕 P :=
+  (isLocalMartingale_iff_martingale_exitFamily (S := fun _ : Unit ↦ M) (fun _ ↦ hMa)
+    fun _ ↦ hMc).2 (fun k ↦ martingale_smaller_filtration hle
+      ((isLocalMartingale_iff_martingale_exitFamily (fun _ t ↦ (hMa t).mono (hle t))
+        fun _ ↦ hMc).1 (fun _ ↦ hM) k)
+      ((exitFamily_properties (fun _ ↦ hMa) fun _ ↦ hMc).1 k)) ()
+
+end MathFinLib

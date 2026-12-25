@@ -91,9 +91,9 @@ private lemma lintegral_iSup_localItoMod_sq_le_horizon (hB : IsFilteredPreBrowni
     ∫⁻ ω, (⨆ s ≤ T, ‖localItoMod hB hσ s ω‖ₑ) ^ 2 ∂μ
       ≤ 4 * ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ := by
   let S (n : ℕ) (ω : Ω) : ℝ≥0∞ :=
-    (⨆ s ≤ T, ‖itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) s ω‖ₑ) ^ 2
+    (⨆ s ≤ T, ‖itoContinuousMod T B (energyKernel (μ := μ) hσ n) s ω‖ₑ) ^ 2
   have hS (n : ℕ) : ∫⁻ ω, S n ω ∂μ ≤ 4 * ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ := by
-    have h := CommonPathCLM.lintegral_iSup_itoContinuousMod_le hB hB.measurable_eval hBc T
+    have h := CommonPathCLM.lintegral_iSup_itoContinuousMod_le hB hBc T
       (energyKernel (μ := μ) hσ n) le_rfl
     simp only [ENNReal.rpow_two] at h
     refine h.trans (mul_le_mul_right ?_ _)
@@ -101,14 +101,14 @@ private lemma lintegral_iSup_localItoMod_sq_le_horizon (hB : IsFilteredPreBrowni
     rw [← ofReal_norm, ← ofReal_norm]
     exact ENNReal.ofReal_le_ofReal (CommonProcessGeneral.itoProcessCLM_norm_le hB T T _)
   have hSm (n : ℕ) : AEMeasurable (S n) μ := by
-    obtain ⟨g, hg, hgE⟩ := CommonPathCLM.exists_itoPath hB T hB.measurable_eval hBc
+    obtain ⟨g, hg, hgE⟩ := CommonPathCLM.exists_itoPath hB T hBc
       (energyKernel (μ := μ) hσ n)
     refine (hg.eNorm.pow_const 2).aemeasurable.congr ?_
     filter_upwards [hgE] with ω hω
     refine congrArg (· ^ 2) (le_antisymm
       (CommonPathCLM.enorm_le_of_forall_enorm_le _ fun s ↦ ?_) (iSup₂_le fun s hs ↦ ?_))
     · rw [hω s]
-      exact le_iSup₂ (f := fun s (_ : s ≤ T) ↦ ‖itoContinuousMod T hB.measurable_eval
+      exact le_iSup₂ (f := fun s (_ : s ≤ T) ↦ ‖itoContinuousMod T B
         (energyKernel (μ := μ) hσ n) s ω‖ₑ) (s : ℝ≥0) s.2.2
     · rw [← hω ⟨s, zero_le, hs⟩, ← ofReal_norm, ← ofReal_norm]
       exact ENNReal.ofReal_le_ofReal ((g ω).norm_coe_le_norm _)

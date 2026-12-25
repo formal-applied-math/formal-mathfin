@@ -69,7 +69,7 @@ noncomputable def marginalMeasure {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
 private lemma inner_eq (θ y : ℝ) : inner ℝ θ y = θ * y := by simp [mul_comm]
 
 private lemma deriv_utility (γ x : ℝ) : deriv (utility γ) x = γ * Real.exp (-(γ * x)) :=
-  (hasDerivAt_neg_exp_neg_mul γ x).deriv
+  ProbabilityTheory.hasDerivAt_neg_exp_mul_exp.deriv
 
 private lemma concaveOn_utility (hγ : 0 < γ) : ConcaveOn ℝ Set.univ (utility γ) :=
   (strictConcaveOn_neg_exp_neg_mul hγ).concaveOn
@@ -78,7 +78,7 @@ private lemma strictMono_utility (hγ : 0 < γ) : StrictMono (utility γ) :=
   strictMono_neg_exp_neg_mul hγ
 
 private lemma differentiable_utility (γ : ℝ) : Differentiable ℝ (utility γ) :=
-  fun x ↦ (hasDerivAt_neg_exp_neg_mul γ x).differentiableAt
+  fun x ↦ ProbabilityTheory.hasDerivAt_neg_exp_mul_exp.differentiableAt
 
 private lemma deriv_utility_pos (hγ : 0 < γ) (x : ℝ) : 0 < deriv (utility γ) x :=
   (concaveOn_utility hγ).deriv_pos_of_strictMono (strictMono_utility hγ)

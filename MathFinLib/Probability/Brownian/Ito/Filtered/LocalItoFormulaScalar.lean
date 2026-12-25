@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.BrownianExpMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
 
@@ -30,7 +31,9 @@ the `L²` integral it holds at each time `t ≤ T`, outside a null set that may 
 * `ito_formula_localState_itoProcessCLM`: the same for `f_x(s,X_s) σ_s` in `L²`.
 * `tendstoInMeasure_pathLeftSum_brownian`, `exists_tendstoInMeasure_pathLeftSum_brownian`: the
   left-point sums against `B` converge to the local integral, for an adapted integrand with
-  continuous, or almost surely continuous, paths.
+  continuous, or almost surely continuous, paths. The grids are dyadic.
+* `tendstoInMeasure_riemannσ_localItoMod`: the same for the partitions of `[0, t]` into `n` equal
+  steps.
 * `localItoMod_one`: the local integral of the constant `1` is `B_t - B_0`.
 * `memLp_trimMeasureT_of_abs_le_exp`: a predictable integrand of exponential growth in `B` is
   square integrable.
@@ -106,7 +109,7 @@ theorem localItoMod_one (hB : IsFilteredPreBrownian B ℱ μ)
   refine ae_forall_eq_of_continuousOn T (localItoMod_continuousOn hB hBc h1)
     (ae_of_all _ fun ω ↦ ((hBc ω).sub continuous_const).continuousOn) fun t ht ↦ ?_
   filter_upwards [localItoMod_eq_continuousMod hB hBc h1 (oneKernel T) (coeFn_oneKernel T),
-    itoContinuousMod_modification hB T hB.measurable_eval hBc (oneKernel T) ht,
+    itoContinuousMod_modification hB T hBc (oneKernel T) ht,
     itoProcessCLM_oneKernel hB T t ht] with ω h₁ h₂ h₃
   rw [h₁ t ht, h₂, h₃]
 
@@ -292,6 +295,44 @@ theorem tendstoInMeasure_pathLeftSum_brownian (hB : IsFilteredPreBrownian B ℱ 
   · filter_upwards [localItoMod_congr hB hBc hσL hσ1
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ mul_one _)] with ω h
     exact h t ht
+
+/-- **Riemann sums on equal steps.** For an adapted `σ` with continuous paths, not necessarily
+bounded, the sums `∑ σ(tₖ) (B(tₖ₊₁) - B(tₖ))` over the partitions of `[0, t]` into `n` equal steps
+converge in probability to the local Itô integral at `t ≤ T`. Clip `σ` to `[-N, N]`: for a bounded
+integrand the sums converge in probability to the `L²` integral (`tendstoInMeasure_riemannσ`), and
+on the event that `σ` stays in `[-N, N]` up to `t`, whose probability tends to one, neither the sums
+nor the integral see the clipping. -/
+theorem tendstoInMeasure_riemannσ_localItoMod (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : StronglyAdapted ℱ σ)
+    (hσc : ∀ ω, Continuous fun t ↦ σ t ω) (hσL : PathwiseSquareIntegrable ℱ T σ) (hT : 0 < T)
+    {t : ℝ≥0} (ht : t ≤ T) :
+    TendstoInMeasure μ (fun n ↦ ItoIntegralRiemannBridge.riemannσ (B := B) σ t n) atTop
+      (localItoMod hB hσL t) := by
+  let θ (N : ℕ) (s : ℝ≥0) (ω : Ω) : ℝ := clampM N (σ s ω)
+  have hθa (N : ℕ) : StronglyAdapted ℱ (θ N) := fun s ↦
+    (continuous_clampM N).comp_stronglyMeasurable (hσ s)
+  have hθc (N : ℕ) (ω : Ω) : Continuous fun s ↦ θ N s ω := (continuous_clampM N).comp (hσc ω)
+  have hθb (N : ℕ) (s : ℝ≥0) (ω : Ω) : |θ N s ω| ≤ N := clampM_abs_le N.cast_nonneg _
+  refine LocalisationInMeasure.tendstoInMeasure_of_eqOn
+    (A := fun N : ℕ ↦ {ω | ∀ s ∈ Icc 0 t, |σ s ω| ≤ N})
+    (LocalisationInMeasure.tendsto_measure_compl_abs_le_of_stronglyAdapted hσ hσc)
+    (fun N ↦ ItoIntegralRiemannBridge.tendstoInMeasure_riemannσ hB (hθa N) (hθc N) (hθb N) t)
+    (fun N n ω hω ↦ ItoIntegralRiemannBridge.riemannσ_congr
+      (fun s hs ↦ (clampM_eq_self (hω s hs)).symm) n) fun N ↦ ?_
+  have hθL : PathwiseSquareIntegrable ℱ T (θ N) := .ofContinuous (hθa N) (hθc N)
+  have hm : MemLp (Function.uncurry (θ N)) 2 (trimMeasureT (μ := μ) t ℱ) :=
+    memLp_uncurry_of_bdd_adapted_cont t (hθa N) (hθc N) (hθb N)
+  -- on the event the two integrals are limits of the same sums on the dyadic grids
+  have h1 := LocalisationInMeasure.ae_eq_of_tendstoInMeasure_of_eqOn
+    (A := {ω | ∀ s ∈ Icc 0 t, |σ s ω| ≤ N})
+    (tendstoInMeasure_pathLeftSum_brownian hB hBc hσ hσc hσL hT ht)
+    (tendstoInMeasure_pathLeftSum_brownian hB hBc (hθa N) (hθc N) hθL hT ht)
+    fun m ω hω ↦ pathLeftSum_congr (fun i j hij ↦ by gcongr)
+      (fun s hs ↦ (clampM_eq_self (hω s ⟨zero_le, hs⟩)).symm) _
+  filter_upwards [h1, localItoMod_eq_of_le_horizon hB hBc (hθL.mono_horizon ht) hθL ht,
+    localItoMod_ae_eq_itoProcessCLM hB hBc (hθL.mono_horizon ht) hm le_rfl] with ω h2 h3 h4 hω
+  rw [h2 hω, ← h3 t le_rfl, h4, FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq]
+  rfl
 
 /-- **Left-point sums of an integrand with almost surely continuous paths**, on a complete
 filtration: an adapted `σ` is almost surely equal on `[0,T]` to an integrand `g` whose local

@@ -250,7 +250,7 @@ theorem IsIntegralOperator.isStochasticIntegral
     · exact ⟨0, fun G hG hGb h' ↦ absurd ⟨G, hG, hGb, h'⟩ h⟩
   choose J hJ using h
   refine ⟨J, StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
-    (FilteredIto.CommonPredictable.generateFrom_predictableRect 𝓕) ?_
+    (FilteredIto.CommonPredictable.generateFrom_predictableRectangles 𝓕) ?_
       fun H ⟨G, hG, _, h⟩ ↦ ⟨fun s ω ↦ G (s, ω), hG, h⟩,
     fun G hG hGb ↦ hJ _ G hG hGb (.of_forall fun _ _ ↦ rfl)⟩
   -- on a band the integral is the elementary one

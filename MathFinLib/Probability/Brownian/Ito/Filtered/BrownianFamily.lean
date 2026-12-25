@@ -7,7 +7,8 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FilteredBrownian
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
+public import BrownianMotion.Auxiliary.Filtration
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 
 /-!

@@ -37,6 +37,8 @@ equal to `0`.
   law of the partial sums of `m + 1` i.i.d. `Exp(λ)` variables.
 * `MathFinLib.IsPoissonProcess.iIndepFun_interarrival`: the interarrival times are independent.
 * `MathFinLib.IsPoissonProcess.map_interarrival`: each interarrival time is `Exp(λ)`.
+* `MathFinLib.isArrivalCount_interarrival`: a counting process with positive interarrival times
+  counts their arrivals.
 * `MathFinLib.IsPoissonProcess.isArrivalCount`: a Poisson process counts the arrivals of its own
   interarrival times.
 * `MathFinLib.IsPoissonProcess.ae_le_leftLim_add_one`: almost surely all jumps have size one.
@@ -91,7 +93,27 @@ lemma cumsum_interarrival (m : ℕ) (ω : Ω) :
   have := cumsum_telescope (fun k ↦ (countArrivalTime N k ω).toReal) m i
   simpa [interarrival, arrivalVector, countArrivalTime_zero] using this
 
-variable [IsProbabilityMeasure μ]
+/-- **A counting process counts the arrivals of its own interarrival times** if these are almost
+surely positive and the paths are nondecreasing and right-continuous. -/
+theorem isArrivalCount_interarrival (hmono : ∀ ω, Monotone fun t ↦ N t ω)
+    (hrc : ∀ ω t, ContinuousWithinAt (fun s ↦ N s ω) (Ici t) t)
+    (hpos : ∀ᵐ ω ∂μ, ∀ k, 0 < interarrival N k ω) : IsArrivalCount (interarrival N) N μ := by
+  filter_upwards [hpos] with ω hω t n
+  -- a missing arrival would give a nonpositive interarrival time after taking `toReal`
+  have hf : countArrivalTime N n ω ≠ ⊤ := by
+    cases n with
+    | zero => simp [countArrivalTime_zero]
+    | succ n =>
+      intro h
+      have he := hω n
+      rw [interarrival, h, ENNReal.toReal_top, zero_sub] at he
+      exact (neg_nonpos.mpr ENNReal.toReal_nonneg).not_gt he
+  have hs : arrivalTime (interarrival N) n ω = (countArrivalTime N n ω).toReal := by
+    unfold arrivalTime interarrival
+    rw [Finset.sum_range_sub (fun j ↦ (countArrivalTime N j ω).toReal), countArrivalTime_zero,
+      ENNReal.toReal_zero, sub_zero]
+  rw [hs, ← countArrivalTime_le_iff (hmono ω) (hrc ω)]
+  exact (ENNReal.toReal_le_toReal hf (ENNReal.coe_ne_top : (t : ℝ≥0∞) ≠ ⊤)).symm
 
 /-- **The first `m + 1` arrival times of a Poisson process of rate `λ` have the law of the
 partial sums of `m + 1` i.i.d. `Exp(λ)` variables.** -/
@@ -99,6 +121,7 @@ theorem IsPoissonProcess.map_arrivalVector (hP : IsPoissonProcess N rate μ) (hr
     (m : ℕ) :
     μ.map (arrivalVector N (m + 1)) =
       (Measure.pi fun _ : Fin (m + 1) ↦ expMeasure (rate : ℝ)).map cumsum := by
+  have := hP.isProbabilityMeasure
   have hr' : (0 : ℝ) < rate := hr
   have := isProbabilityMeasure_expMeasure hr'
   refine ext_of_windowBox ?_ fun a b hab ↦ ?_
@@ -139,6 +162,7 @@ theorem IsPoissonProcess.map_interarrival (hP : IsPoissonProcess N rate μ) (hr 
 /-- **The interarrival times of a Poisson process are independent.** -/
 theorem IsPoissonProcess.iIndepFun_interarrival (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
     iIndepFun (fun k ω ↦ interarrival N k ω) μ := by
+  have := hP.isProbabilityMeasure
   have hr' : (0 : ℝ) < rate := hr
   have := isProbabilityMeasure_expMeasure hr'
   have hfin (n : ℕ) : iIndepFun (fun (j : Fin (n + 1)) ω ↦ interarrival N j ω) μ := by
@@ -175,23 +199,8 @@ time `t`, `n ≤ N t` exactly when the first `n` interarrival times sum to at mo
 `interarrival_iid` and `exists_isPoissonProcess` this shows that at every rate there are i.i.d.
 exponential waiting times and a count of their arrivals. -/
 theorem IsPoissonProcess.isArrivalCount (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
-    IsArrivalCount (interarrival N) N μ := by
-  filter_upwards [hP.ae_interarrival_pos hr] with ω hω t n
-  -- a missing arrival would give a nonpositive interarrival time after taking `toReal`
-  have hf : countArrivalTime N n ω ≠ ⊤ := by
-    cases n with
-    | zero => simp [countArrivalTime_zero]
-    | succ n =>
-      intro h
-      have he := hω n
-      rw [interarrival, h, ENNReal.toReal_top, zero_sub] at he
-      exact (neg_nonpos.mpr ENNReal.toReal_nonneg).not_gt he
-  have hs : arrivalTime (interarrival N) n ω = (countArrivalTime N n ω).toReal := by
-    unfold arrivalTime interarrival
-    rw [Finset.sum_range_sub (fun j ↦ (countArrivalTime N j ω).toReal), countArrivalTime_zero,
-      ENNReal.toReal_zero, sub_zero]
-  rw [hs, ← countArrivalTime_le_iff (hP.mono ω) (hP.rightCont ω)]
-  exact (ENNReal.toReal_le_toReal hf (ENNReal.coe_ne_top : (t : ℝ≥0∞) ≠ ⊤)).symm
+    IsArrivalCount (interarrival N) N μ :=
+  isArrivalCount_interarrival hP.mono hP.rightCont (hP.ae_interarrival_pos hr)
 
 /-- **A Poisson process has jumps of size one**: almost surely `N_t ≤ N_{t-} + 1` for all `t`. -/
 theorem IsPoissonProcess.ae_le_leftLim_add_one (hP : IsPoissonProcess N rate μ) :

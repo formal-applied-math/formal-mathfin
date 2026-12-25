@@ -70,7 +70,13 @@ title = "Martingale representation"
 summary = """Every square-integrable F^B_T-measurable claim H is E[H] plus a stochastic integral \
 ∫₀ᵀ φ dB for a unique φ, so it is replicated from initial wealth E[H] by a unique strategy."""
 scope = """This proves that a hedge exists and is unique, but does not identify it; that needs \
-the Clark–Ocone formula (open)."""
+the Clark–Ocone formula (open). The companion theorems need no second moment: they represent every \
+local martingale of the filtration of finitely many independent Brownian motions, and, in a market \
+without drift with invertible loadings, hedge every integrable claim."""
+also = [
+  "MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration",
+  "MathFinLib.exists_isSelfFinancingPortfolio_of_integrable",
+]
 
 [[landmark]]
 decl = "MathFinLib.FilteredIto.IsLipschitzCoeff.exists_unique_solvesSDE"
@@ -252,11 +258,18 @@ decl = "MathFinLib.binomialPrice_call_tendsto_bs_closed"
 title = "Cox–Ross–Rubinstein to Black–Scholes"
 summary = """For σ, T, S₀, K > 0, if the n-step Cox–Ross–Rubinstein tree is free of arbitrage for \
 every n ≥ 1, its call price converges as n → ∞ to the Black–Scholes price \
-S₀Φ(d₁) − Ke^(−rT)Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ."""
-scope = """The convergence is for the European call, with no rate of convergence. The tree's no-arbitrage \
-condition is a hypothesis of the limit theorem, discharged by the companion lemma only when \
-|r|√T < σ."""
-also = ["MathFinLib.binomialNoArb_crr"]
+S₀Φ(d₁) − Ke^(−rT)Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ. The American put \
+price of the tree, the supremum over all stopping rules, converges to the American put price of \
+the Black–Scholes market, and so does the premium for early exercise. The path of the log-price \
+converges in law as a whole, to σW_t + (r − σ²/2)t."""
+scope = """No rate of convergence and no dividends. The tree's no-arbitrage condition is a hypothesis \
+of the limit theorem for the call, discharged by the companion lemma only when |r|√T < σ; the \
+American theorem asks for pricing measures of the trees with many steps, for any real rate. For \
+American claims the payoff has to be bounded and uniformly continuous in the log price, so the \
+American call is not covered by it."""
+also = ["MathFinLib.binomialNoArb_crr",
+  "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff",
+  "MathFinLib.tendstoInDistribution_crr_logSpot"]
 
 [[landmark]]
 decl = "MathFinLib.calendar_free_iff"
@@ -308,8 +321,8 @@ S₀ − K·D(T); the n-step CRR values of a European call converge to the Black
 constant market price of risk (m−r)/σ, every fixed-dated contract has its risk-neutral value at \
 the rate r, so a European call is worth the Black–Scholes price; the chooser and the geometric \
 Asian call likewise."""
-scope = """The binomial limit is proved for call prices and for the law of the terminal \
-log-return; convergence of the price process (Donsker) is not formalized. The exotic closed \
+scope = """The binomial limit is proved for call prices, for the American put, for the law of the \
+path of the log-price, and for the prices of a one-touch. The exotic closed \
 forms (power call, exchange option, geometric Asian call, chooser) hold when the pricing measure \
 makes the log-price Gaussian; see the Contracts/Models modules. The physical-market prices hold \
 for dates up to the Girsanov horizon H, for a constant market price of risk, and the identity of \
@@ -388,9 +401,27 @@ decl = "ProbabilityTheory.IsBrownianReal.reflection_principle"
 title = "The reflection principle"
 summary = """For a Brownian motion, t ≥ 0 and a > 0, the probability that the path reaches a by \
 time t is twice the probability that its value at t is at least a. Almost surely, the path has no \
-derivative, not even a right derivative, at any time."""
+derivative, not even a right derivative, at any time, and the limsup of B_t / √(2t log log t) as \
+t → ∞ is 1."""
 scope = """Proved without a strong Markov property, from first passages on finite grids and path \
 continuity, so the joint law of the maximum and the endpoint is not stated."""
 also = [
   "ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici",
+  "ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log",
+]
+
+[[landmark]]
+decl = "MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le"
+title = "The Burkholder–Davis–Gundy inequalities"
+summary = """For a continuous local martingale from zero and every p > 0, the p-th moment of the \
+maximum up to T and the moment of order p/2 of the bracket at T are at most a constant times each \
+other, and the constant depends on p only. So an Itô integral whose integrated squared integrand has \
+a finite moment of order 1/2 is a true martingale with an integrable maximum."""
+scope = """Continuous paths and real values only; martingales with jumps are not covered. The \
+constant 2^(p(p+5)/2+1) is not the best one. The bracket is a hypothesis; on a complete filtration it \
+exists."""
+also = [
+  "MathFinLib.IsLocalBracket.lintegral_rpow_le",
+  "MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff",
+  "MathFinLib.HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top",
 ]

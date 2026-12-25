@@ -77,8 +77,8 @@ omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the adapted Riemann sum, by **domination**: each term `θ(tₖ)·ΔBₖ` is a bounded
 (`|θ| ≤ C`) measurable coefficient times an `L²` increment, hence `L²` (`‖θ·Δ‖ ≤ ‖C·Δ‖`). No
 increment-independence / adaptedness needed for membership. -/
-lemma memLp_riemannσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (θ t))
+lemma memLp_riemannσ {ℱ : Filtration ℝ≥0 mΩ} {θ : ℝ≥0 → Ω → ℝ}
+    (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (θ t))
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     MemLp (riemannσ (B := B) θ T n) 2 μ := by
   unfold riemannσ
@@ -86,7 +86,7 @@ lemma memLp_riemannσ (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω �
   have hΔ : MemLp (fun ω ↦ B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) 2 μ :=
     hB.isGaussianProcess.hasGaussianLaw_sub.memLp_two
   have hθm : StronglyMeasurable (θ (unifPart T n k)) :=
-    (hadap (unifPart T n k)).mono ((natFiltration hBmeas).le _)
+    (hadap (unifPart T n k)).mono (ℱ.le _)
   refine (hΔ.const_mul C).mono
     (hθm.aestronglyMeasurable.mul hΔ.aestronglyMeasurable) (ae_of_all _ fun ω ↦ ?_)
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]

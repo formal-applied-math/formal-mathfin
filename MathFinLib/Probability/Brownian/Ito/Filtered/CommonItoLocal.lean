@@ -192,7 +192,7 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hopt (i : ι) (m : J) := itoContinuousMod_optional (hB.filtered m) (hBc m)
     (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
     hσopt hσT
-  refine ⟨fun ω ↦ ∑ i, ∑ m, itoContinuousMod T (hB.filtered m).measurable_eval
+  refine ⟨fun ω ↦ ∑ i, ∑ m, itoContinuousMod T (B m)
       (mulKernel T (goodProcess_pd hY.proc hT i).pred (goodProcess_pd hY.proc hT i).bdd (φ i m))
       (σ ω) ω, ?_, ?_, ?_⟩
   · exact integrable_finsetSum _ fun i _ ↦ integrable_finsetSum _ fun m _ ↦ (hopt i m).1

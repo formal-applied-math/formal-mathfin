@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Adam Benenson. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Adam Benenson
+Authors: Adam Benenson, axknxla
 -/
 module
 
@@ -10,6 +10,7 @@ public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Ring.Basic
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
@@ -35,7 +36,11 @@ estimates control how that error propagates under a change of mean or variance o
 * `iteratedDeriv_real_cexp_mul_const` computes every real derivative of a complex exponential.
 * `norm_exp_phase_sub_decay_le` bounds the effect of changing the phase and increasing the damping.
 * `norm_exp_ofReal_mul_I_sub_le_abs_sub` bounds the distance between phases by the angle difference.
+* `norm_exp_ofReal_mul_I_sub_sum_le` bounds the Taylor remainder of `exp (i x)` of order `n` by
+  `|x| ^ n / n!`.
 * `norm_pow_sub_pow_le_of_norm_le` bounds the difference of powers using a common modulus bound.
+* `norm_finsetProd_sub_finsetProd_le` bounds the distance of two products of factors of norm at most
+  `1` by the sum of the distances of the factors.
 * `exp_neg_sub_one_sub_le_sq_div_two` bounds the linearization error of the decaying exponential.
 * `norm_gaussianCharacteristic_sub_le` bounds the effect of changing Gaussian mean and variance.
 * `centeredSignedMoment_three` computes the skew term as the variance times `-2w`.
@@ -161,6 +166,84 @@ theorem norm_gaussianCharacteristic_sub_le (m m' v v' t : ℝ) (hv : v ≤ v') :
   simpa only [hwidth, ← sub_mul, abs_mul] using h
 
 end Complex
+
+section Remainder
+
+open scoped Nat
+
+/-- The Taylor remainder of order `n` of `exp (i x)` for real `x` is at most `|x| ^ n / n!`. -/
+theorem Complex.norm_exp_ofReal_mul_I_sub_sum_le (x : ℝ) (n : ℕ) :
+    ‖Complex.exp (x * Complex.I) - ∑ m ∈ Finset.range n, ((x : ℂ) * Complex.I) ^ m / (m ! : ℂ)‖
+      ≤ |x| ^ n / n ! := by
+  induction n generalizing x with
+  | zero => simp [Complex.norm_exp_ofReal_mul_I]
+  | succ n ih =>
+    set f : ℝ → ℂ := fun s ↦ Complex.exp ((s * x : ℝ) * Complex.I) -
+      ∑ m ∈ Finset.range (n + 1), (((s * x : ℝ) : ℂ) * Complex.I) ^ m / (m ! : ℂ) with hf
+    set f' : ℝ → ℂ := fun s ↦ x * Complex.I * (Complex.exp ((s * x : ℝ) * Complex.I) -
+      ∑ m ∈ Finset.range n, (((s * x : ℝ) : ℂ) * Complex.I) ^ m / (m ! : ℂ)) with hf'
+    have h1 (s : ℝ) :
+        HasDerivAt (fun s : ℝ ↦ (((s * x : ℝ) : ℂ) * Complex.I)) (x * Complex.I) s := by
+      have := ((hasDerivAt_id s).mul_const x).ofReal_comp.mul_const Complex.I
+      simpa using this
+    have h2 (s : ℝ) : HasDerivAt f (f' s) s := by
+      have h3 (m : ℕ) : HasDerivAt
+          (fun s : ℝ ↦ (((s * x : ℝ) : ℂ) * Complex.I) ^ (m + 1) / ((m + 1)! : ℂ))
+          (x * Complex.I * ((((s * x : ℝ) : ℂ) * Complex.I) ^ m / (m ! : ℂ))) s := by
+        refine (((h1 s).pow (m + 1)).div_const _).congr_deriv ?_
+        have hm : ((m ! : ℕ) : ℂ) ≠ 0 := by exact_mod_cast m.factorial_ne_zero
+        have hm' : ((m : ℂ) + 1) ≠ 0 := by exact_mod_cast m.succ_ne_zero
+        rw [Nat.factorial_succ]
+        push_cast
+        field_simp
+      have h4 := (h1 s).cexp.sub
+        ((HasDerivAt.fun_sum (u := Finset.range n) fun m _ ↦ h3 m).add_const (1 : ℂ))
+      refine (h4.congr_deriv ?_).congr_of_eventuallyEq (.of_forall fun s ↦ ?_)
+      · simp only [hf', mul_sub, Finset.mul_sum]
+        ring
+      · simp [hf, Finset.sum_range_succ']
+    have h5 (s : ℝ) : HasDerivAt (fun s : ℝ ↦ |x| ^ (n + 1) * s ^ (n + 1) / (n + 1)!)
+        (|x| ^ (n + 1) * s ^ n / n !) s := by
+      refine (((hasDerivAt_pow (n + 1) s).const_mul (|x| ^ (n + 1))).div_const _).congr_deriv ?_
+      have hm : ((n ! : ℕ) : ℝ) ≠ 0 := by exact_mod_cast n.factorial_ne_zero
+      rw [Nat.factorial_succ]
+      push_cast
+      field_simp
+    have h6 := image_norm_le_of_norm_deriv_right_le_deriv_boundary (a := 0) (b := 1)
+      (fun s _ ↦ (h2 s).continuousAt.continuousWithinAt) (fun s _ ↦ (h2 s).hasDerivWithinAt)
+      (B := fun s ↦ |x| ^ (n + 1) * s ^ (n + 1) / (n + 1)!)
+      (by simp [hf, Finset.sum_range_succ']) h5
+      (fun s hs ↦ ?_) (Set.right_mem_Icc.2 zero_le_one)
+    · simpa [hf] using h6
+    · rw [hf', norm_mul, norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs]
+      calc |x| * _ ≤ |x| * (|s * x| ^ n / n !) := by gcongr; exact ih (s * x)
+        _ = _ := by rw [abs_mul, abs_of_nonneg hs.1, mul_pow]; ring
+
+/-- The distance of two products whose factors have norm at most `1` is at most the sum of the
+distances of the factors. -/
+theorem norm_finsetProd_sub_finsetProd_le {ι R : Type*} [NormedCommRing R] [NormOneClass R]
+    (s : Finset ι) {a b : ι → R} (ha : ∀ i ∈ s, ‖a i‖ ≤ 1) (hb : ∀ i ∈ s, ‖b i‖ ≤ 1) :
+    ‖∏ i ∈ s, a i - ∏ i ∈ s, b i‖ ≤ ∑ i ∈ s, ‖a i - b i‖ := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert i s hi ih =>
+    rw [Finset.prod_insert hi, Finset.prod_insert hi, Finset.sum_insert hi]
+    have h1 : ‖∏ j ∈ s, b j‖ ≤ 1 := (Finset.norm_prod_le _ _).trans
+      (Finset.prod_le_one₀ (fun _ _ ↦ norm_nonneg _) fun j hj ↦ hb j (Finset.mem_insert_of_mem hj))
+    have h2 := ih (fun j hj ↦ ha j (Finset.mem_insert_of_mem hj))
+      fun j hj ↦ hb j (Finset.mem_insert_of_mem hj)
+    calc ‖a i * ∏ j ∈ s, a j - b i * ∏ j ∈ s, b j‖
+        = ‖(a i - b i) * ∏ j ∈ s, b j + a i * (∏ j ∈ s, a j - ∏ j ∈ s, b j)‖ := by
+          congr 1; ring
+      _ ≤ ‖a i - b i‖ * ‖∏ j ∈ s, b j‖ + ‖a i‖ * ‖∏ j ∈ s, a j - ∏ j ∈ s, b j‖ :=
+          (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
+      _ ≤ ‖a i - b i‖ * 1 + 1 * ∑ j ∈ s, ‖a j - b j‖ := by
+          gcongr
+          exact ha i (Finset.mem_insert_self i s)
+      _ = _ := by ring
+
+end Remainder
 
 namespace Real
 
