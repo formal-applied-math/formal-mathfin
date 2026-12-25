@@ -70,9 +70,10 @@ call struck lower is worth at least as much, so calls that are worth something a
 large strikes are worth something at every strike
 (`IsStockPriceModel.of_frequently_price_europeanCall_pos`). The positivity of `x₀` is not a
 field but a theorem: the call struck at `0` is worth something, and a call is worth at most the
-asset, whose price is `x₀` (`IsStockPriceModel.initial_pos`). It does not ask `r ≥ 0`, which his
-rate satisfies: a statement about his class adds that hypothesis. It gives the start almost
-surely, as he has it; a market that starts at `x₀` in every scenario says so beside the bundle. -/
+asset, whose price is `x₀` (`IsStockPriceModel.initial_pos`). The bundle does not ask `r ≥ 0`,
+which Gulisashvili's rate satisfies: a statement about his class adds that hypothesis. The bundle
+gives the start almost surely, as Gulisashvili does; a market that starts at `x₀` in every scenario
+says so beside the bundle. -/
 structure IsStockPriceModel (M : Market Unit Ω) (Q : Measure Ω) (r x₀ : ℝ) : Prop where
   /-- The numéraire is the money market at the rate `r`. -/
   isMoneyMarket : M.IsMoneyMarket r

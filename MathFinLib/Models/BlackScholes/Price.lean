@@ -33,6 +33,8 @@ For the call and put the zero-maturity and zero-volatility formulas follow direc
 * `bsCallPrice_zero_sigma` and `bsPutPrice_zero_sigma`: the discounted forward payoffs.
 * `value_europeanCall_eq_bsCallPrice` and `value_europeanPut_eq_bsPutPrice`: law invariance.
 * `bsCallPrice_sub_bsPutPrice`: canonical put–call parity.
+* `bsCallPrice_pos`: the call price is positive at every real strike, for a positive spot,
+  volatility and maturity.
 * `bsPutPrice_le_discounted_strike`: upper bound on the canonical put.
 * `bsCallPut_boxSpread`: the present value of the two-strike box spread.
 * `bsCallPrice_discountedStrike`: the rate-zero value at the discounted strike.

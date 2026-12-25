@@ -95,6 +95,8 @@ available.
 ## Main definitions
 
 * `Market.PiterbargFormula`: formula (55) for the law of the asset at `T`.
+* `PiterbargCounterexample`: the counterexample as one object — the law and the scale as
+  data fields, and the twelve properties of the statement of record as fields.
 
 ## Main results
 
@@ -128,8 +130,6 @@ available.
 * `TriplingScale.limsup_impliedVol_spreadLaw`: when the asset at `T > 0` has the law
   `spreadLaw c`, `c ≥ 0`, under a pricing measure up to `T` in a market with the money-market
   numéraire, the `limsup` is `1 / √(2 T · min (3, 1 + c))`.
-* `PiterbargCounterexample`: the counterexample as one object — the law and the scale as
-  data fields, and the twelve properties of the statement of record as fields.
 * `exists_not_piterbargFormula`: the statement of record, `Nonempty PiterbargCounterexample`.
   There are a probability law with a
   density, all moments finite and unbounded support, and a continuous, strictly increasing scale
