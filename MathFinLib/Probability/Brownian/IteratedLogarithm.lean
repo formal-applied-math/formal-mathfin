@@ -218,7 +218,7 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.ae_eventually_forall_le_lt_sqrt_
 
 /-- For large `n` the increment of a pre-Brownian motion over `[qⁿ, qⁿ⁺¹]` is at least
 `|γ| √(2 t log log t)`, with `t = qⁿ⁺¹`, with probability at least `1 / ((n + 1) log q)`. -/
-private lemma eventually_le_measure_sqrt_log_log_le_increment {Y : ℝ≥0 → Ω → ℝ}
+lemma eventually_le_measure_sqrt_log_log_le_increment {Y : ℝ≥0 → Ω → ℝ}
     (hY : IsPreBrownianReal Y P) {q : ℝ≥0} (hq : 1 < q) {γ : ℝ} (hγ : γ ^ 2 < 1 - (q : ℝ)⁻¹) :
     ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (((n : ℝ) + 1)⁻¹ * (log q)⁻¹) ≤
       P {ω | |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1)))) ≤

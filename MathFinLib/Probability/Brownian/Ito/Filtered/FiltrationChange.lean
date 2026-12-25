@@ -74,7 +74,7 @@ theorem predictable_mono (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {X : ℝ≥0 → �
 
 /-- Under enlargement of the filtration the identity preserves the measure from the larger
 predictable σ-algebra to the smaller one. -/
-private theorem measurePreserving_id_predictable (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
+theorem measurePreserving_id_predictable (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
     @MeasurePreserving (ℝ≥0 × Ω) (ℝ≥0 × Ω) ℱ₂.predictable ℱ₁.predictable id
       ((ν.prod μ).trim ℱ₂.predictable_le_prod) ((ν.prod μ).trim ℱ₁.predictable_le_prod) :=
   @MeasurePreserving.mk _ _ ℱ₂.predictable ℱ₁.predictable _ _ _

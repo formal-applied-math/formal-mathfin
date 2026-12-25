@@ -203,7 +203,9 @@ theorem mmSkew_linear (A B : ℝ → ℝ) (z c t q : ℝ) :
     (mmQuoteAsk A B z c t q - mmQuoteBid A B z c t q) / 2 = -2 * A t * q - B t := by
   unfold mmQuoteAsk mmQuoteBid expIntensityQuote; ring
 
-private lemma caraObjective_lt {g k : ℝ} (hg : 0 < g) (hk : 0 < k) (p : ℝ) {δ : ℝ}
+/-- For `g, k > 0` the function `δ ↦ e^{−kδ} (1 − e^{−g(δ−p)})` is largest only at
+`δ = p + log(1 + g/k)/g`, where its second factor is `g/(k + g)`. -/
+theorem exp_neg_mul_one_sub_exp_lt_of_ne {g k : ℝ} (hg : 0 < g) (hk : 0 < k) (p : ℝ) {δ : ℝ}
     (hδ : δ ≠ p + Real.log (1 + g / k) / g) :
     Real.exp (-(k * δ)) * (1 - Real.exp (-(g * (δ - p))))
       < Real.exp (-(k * (p + Real.log (1 + g / k) / g))) * (g / (k + g)) := by
@@ -255,7 +257,7 @@ theorem objective_lt_at_expIntensityQuote_cara {γ z k : ℝ} (hγ : 0 < γ) (hz
       one_sub_div (add_pos hk hg).ne', add_sub_cancel_left]
   rw [hs] at hδ ⊢
   rw [hv]
-  exact caraObjective_lt hg hk p hδ
+  exact exp_neg_mul_one_sub_exp_lt_of_ne hg hk p hδ
 
 /-- The risk-neutral case: `p + 1 / k` is the unique maximiser of `exp (-(k δ)) (δ - p)`. -/
 theorem objective_lt_at_expIntensityQuote_riskNeutral {k : ℝ} (hk : 0 < k) (p : ℝ) {δ : ℝ}

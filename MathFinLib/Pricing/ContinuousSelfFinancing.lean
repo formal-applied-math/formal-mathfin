@@ -259,7 +259,10 @@ structure IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T
   ac' : M.P ≪ μ
   le_filtration : M.𝓕 ≤ ℱ
 
-private lemma elim_update_eq_swap [DecidableEq ι] {α : Type*} (a : α) (f : ι → α) (i₀ : ι) :
+omit [Fintype ι] in
+/-- Exchanging the value at `none` with the value at `some i₀` is the same as relabelling by the
+transposition of `none` and `some i₀`. -/
+lemma optionElim_update_eq_elim_swap [DecidableEq ι] {α : Type*} (a : α) (f : ι → α) (i₀ : ι) :
     (fun k : Option ι ↦ k.elim (f i₀) (Function.update f i₀ a))
       = fun k ↦ (Equiv.swap none (some i₀) k).elim a f := by
   funext k
@@ -287,7 +290,8 @@ theorem isSelfFinancing_exchangeNumeraire_iff [DecidableEq ι] {M : Market ι Ω
       (fun k ↦ k.elim (φ i₀) (Function.update φ i₀ ψ)) ↔
       IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
         (fun k ↦ k.elim ψ φ) := by
-    rw [elim_update_eq_swap M.numeraire M.asset i₀, elim_update_eq_swap ψ φ i₀]
+    rw [optionElim_update_eq_elim_swap M.numeraire M.asset i₀,
+      optionElim_update_eq_elim_swap ψ φ i₀]
     refine ⟨fun h ↦ ?_, fun h ↦ h.reindex _⟩
     simpa only [Equiv.swap_apply_self] using h.reindex (Equiv.swap none (some i₀))
   exact ⟨fun h ↦
