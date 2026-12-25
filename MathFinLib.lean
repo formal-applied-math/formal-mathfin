@@ -371,6 +371,9 @@ public import MathFinLib.Probability.Analysis.EveryLpLimit
 public import MathFinLib.Probability.Brownian.SDE.FlowDependence
 public import MathFinLib.Probability.Brownian.SDE.SolutionMean
 public import MathFinLib.Probability.Brownian.SDE.KolmogorovBackward
+public import MathFinLib.Probability.Brownian.SDE.TransitionRegularity
+public import MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction
+public import MathFinLib.Probability.Brownian.SDE.ScalarFeynmanKac
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
