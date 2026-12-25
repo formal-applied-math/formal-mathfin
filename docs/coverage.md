@@ -817,8 +817,7 @@ ratio 36/35.
 
 ### The explicit finite-difference step as a trinomial tree step (2026-12-25)
 
-One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json`; the corpus goes
-from 1555 to 1556 results and from 1516 to 1517 proved in full. The module is
+One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json`. The module is
 [`ExplicitFiniteDifferences`](../MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean).
 
 - One step of the explicit scheme on a log-price grid combines three neighbouring values with the

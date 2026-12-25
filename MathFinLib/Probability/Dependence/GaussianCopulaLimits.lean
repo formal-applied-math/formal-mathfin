@@ -36,6 +36,8 @@ common factor.
 * `tendsto_bivariateNormalCDF_diag_div_Phi`: `N₂(t, t; r)/Φ(t) → 0` as `t → −∞`, for `r² < 1`.
 * `tendsto_gaussianFactorCopula_lowerTail`, `tendsto_gaussianFactorCopula_upperTail`: both tail
   dependence coefficients of a pair of names are `0` for `ρ² < 1`.
+* `gaussianFactorCopula_real_pair_le`: two names are both at most `q` with probability
+  `N₂(Φ⁻¹(q), Φ⁻¹(q); ρ²)`.
 * `continuousOn_gaussianFactorCopula_real_Iic`: `ρ ↦ C_ρ(u)` is continuous on `[−1, 1]`.
 * `tendsto_gaussianFactorCopula_real_Iic_zero`, `tendsto_gaussianFactorCopula_real_Iic_one`,
   `tendsto_gaussianFactorCopula_real_Iic_neg_one`: its limits at `0`, `1` and `−1`.

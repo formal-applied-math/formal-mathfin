@@ -104,11 +104,8 @@ theorem hasDerivAt_ouDensity_yy (x y : ℝ) :
     HasDerivAt (fun z ↦ -((z - Real.exp (-(κ * t)) * x) / ouVar σ κ t) * ouDensity σ κ x t z)
       (ouDensity σ κ x t y * ((y - Real.exp (-(κ * t)) * x) ^ 2 - ouVar σ κ t)
         / ouVar σ κ t ^ 2) y := by
-  have hv := (ouVar_pos hσ hκ ht).ne'
-  refine ((((hasDerivAt_id' y).sub_const (Real.exp (-(κ * t)) * x)).div_const
-    (ouVar σ κ t)).fun_neg.fun_mul (hasDerivAt_ouDensity_y hσ hκ ht x y)).congr_deriv ?_
-  field_simp
-  ring
+  simpa only [mul_one] using! (hasDerivAt_heatKernel_y_y (ouVar_pos hσ hκ ht) _).comp y
+    ((hasDerivAt_id' y).sub_const (Real.exp (-(κ * t)) * x))
 
 private lemma hasDerivAt_const_mul_ouDensity_y (c x y : ℝ) :
     HasDerivAt (fun z ↦ c * ouDensity σ κ x t z)

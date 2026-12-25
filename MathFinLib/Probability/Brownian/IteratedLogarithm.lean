@@ -76,8 +76,10 @@ time, not at all times of a path at once.
 
 BrownianMotion's `Gaussian/IteratedLogarithm.lean` (Joris van Winden) states the limsup at infinity,
 in `EReal`, and at the pinned commit leaves the reflection principle and the normal tail that it
-needs unproved. No declaration of that file is used here. The upper bound follows it in taking
-the constant `c` as the ratio of the times too.
+needs unproved. No declaration of that file is used here. Both halves take the same classical route
+as that file: for the lower bound, the second Borel–Cantelli lemma on the increments over geometric
+times, and the upper bound for the reflected path at the earlier time. The upper bound also follows
+it in taking the constant `c` as the ratio of the times.
 
 ## References
 

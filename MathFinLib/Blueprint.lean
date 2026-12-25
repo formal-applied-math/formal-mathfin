@@ -805,9 +805,9 @@ attribute [blueprint "thm:law-iterated-logarithm"
   $\limsup_{t \to \infty} B_t / \sqrt{2t \log\log t} = 1$. By the reflection principle and the
   Chernoff bound, $B_t < c\sqrt{2t\log\log t}$ for all large $t$ if $c > 1$. The increments over
   $[q^n, q^{n+1}]$ are independent, and by the lower Mills bound and the second Borel–Cantelli
-  lemma they are large infinitely often, which gives every $c < 1$. The liminf is $-1$, the set of
-  cluster points is $[-1, 1]$ (`IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`), and time
-  inversion gives the same as $t \to 0$ with $\log\log(1/t)$. -/)]
+  lemma they are large infinitely often. With the upper bound for $-B$ at the time $q^n$ this gives
+  every $c < 1$. The liminf is $-1$, the set of cluster points is $[-1, 1]$
+  (`IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`), and time inversion gives the same as $t \to 0$ with $\log\log(1/t)$. -/)]
   ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log
 
 attribute [blueprint "thm:quadratic-variation"

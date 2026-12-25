@@ -106,7 +106,7 @@ quotes = [
   "MathFinLib.DeFi.internalPrice",
   "MathFinLib.DeFi.spotPrice",
   "MathFinLib.DeFi.tickPrice",
-  "MathFinLib.VannaVolga.price",
+  "MathFinLib.VannaVolga.price",  # a dealer's mark by the vanna-volga rule
   "MathFinLib.quoteConstA",
   "MathFinLib.quoteConstB",
 ]

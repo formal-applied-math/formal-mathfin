@@ -69,8 +69,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {F : Ω → �
 
 /-- The **density of the large-pool loss** (Vasicek 2002, after eq. (5)):
 `√((1 − ρ)/ρ) · exp(−(√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))²/(2ρ) + Φ⁻¹(x)²/2)`. It is the density of
-`oneFactorPD π ρ F` for `ρ, x ∈ (0, 1)` (`map_oneFactorPD_eq_withDensity`) and has no meaning
-elsewhere. -/
+`oneFactorPD π ρ F` for a standard normal `F` and `ρ, x ∈ (0, 1)`
+(`map_oneFactorPD_eq_withDensity`) and has no meaning elsewhere. -/
 noncomputable def largePoolLossDensity (π ρ x : ℝ) : ℝ :=
   √((1 - ρ) / ρ) * Real.exp (-(√(1 - ρ) * PhiInv x - PhiInv π) ^ 2 / (2 * ρ) + PhiInv x ^ 2 / 2)
 
@@ -264,8 +264,7 @@ theorem largePoolLossDensity_half (π x : ℝ) :
 /-- At `ρ = 1/2` and `π < 1/2` the density decreases strictly on `(0, 1)`. -/
 theorem strictAntiOn_largePoolLossDensity_half (hπ : π ∈ Ioo 0 (1 / 2)) :
     StrictAntiOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1) := fun x hx y hy hxy ↦ by
-  have hc : PhiInv π < 0 :=
-    not_le.1 fun h ↦ hπ.2.not_ge ((PhiInv_nonneg_iff ⟨hπ.1, by linarith [hπ.2]⟩).1 h)
+  have hc : PhiInv π < 0 := (PhiInv_neg_iff ⟨hπ.1, by linarith [hπ.2]⟩).2 hπ.2
   rw [largePoolLossDensity_half, largePoolLossDensity_half, Real.exp_lt_exp]
   exact sub_lt_sub_right (mul_lt_mul_of_neg_left (strictMonoOn_PhiInv hx hy hxy)
     (mul_neg_of_pos_of_neg (by positivity) hc)) _

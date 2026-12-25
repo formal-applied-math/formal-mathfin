@@ -72,7 +72,7 @@ theorem expected_eq (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 1) 
     integral_map hF.aemeasurable (measurable_oneFactorPD π ρ).aestronglyMeasurable] at h
 
 private lemma PhiInv_lt_zero (hπ : π ∈ Ioo 0 (1 / 2)) : PhiInv π < 0 :=
-  not_le.1 fun h ↦ hπ.2.not_ge ((PhiInv_nonneg_iff ⟨hπ.1, by linarith [hπ.2]⟩).1 h)
+  (PhiInv_neg_iff ⟨hπ.1, by linarith [hπ.2]⟩).2 hπ.2
 
 /-- The most likely default rate is below the median. -/
 theorem mode_lt_median (hF : HasLaw F (gaussianReal 0 1) P) (hπ : π ∈ Ioo 0 (1 / 2))

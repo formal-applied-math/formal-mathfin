@@ -352,7 +352,8 @@ theorem hasVolGreeks_portfolio_iff (hS : 0 < S) (hT : 0 < T) (hσ : 0 < σ)
 /-- **The vanna-volga price** of an instrument with Black–Scholes price `bs` and Greeks `x`, both at
 the at-the-money volatility `σ`: `bs` plus the holdings `weights x` times the smile costs of the
 strategies. A smile cost is the value at the smile volatilities `σ`, `σc`, `σp` minus the value at
-`σ`. -/
+`σ`. It is a quoting rule, not a pricing functional, and it is meant for strikes with
+`IsDeltaStrikes`: where `greekMatrix` is singular the weights are zero and the value is `bs`. -/
 noncomputable def price (r S T σ Ka Kc Kp σc σp bs : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   bs + weights r S T σ Ka Kc Kp x ⬝ᵥ
     (strategies r S T Ka Kc Kp σ σc σp - strategies r S T Ka Kc Kp σ σ σ)

@@ -95,7 +95,8 @@ noncomputable def mark (bs : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   price rate spot 1 atmVol (strike 0) (strike (PhiInv (1 / 4))) (strike (PhiInv (1 - 1 / 4)))
     (smile (1 / 4)) (smile (-(1 / 4))) bs x
 
-/-- **The 25-delta call** gets the price that the smile gives it. -/
+/-- **The call** at the strike of delta `1/4` at the at-the-money volatility gets its price at
+`17.3%`. -/
 theorem price_call :
     mark (bsCallPrice (strike (PhiInv (1 / 4))) rate atmVol spot 1)
       (bsVolGreeks (strike (PhiInv (1 / 4))) rate spot 1 atmVol) =
@@ -109,7 +110,8 @@ theorem price_call :
     · ext i; simp [greekMatrix, mulVec, dotProduct, Fin.sum_univ_three]; ring
   · simp [strategies]; ring
 
-/-- **The 25-delta put** gets the price that the smile gives it. -/
+/-- **The put** at the strike of delta `−1/4` at the at-the-money volatility gets its price at
+`18.6%`. -/
 theorem price_put :
     mark (bsPutPrice (strike (PhiInv (1 - 1 / 4))) rate atmVol spot 1)
       (bsVolGreeks (strike (PhiInv (1 - 1 / 4))) rate spot 1 atmVol) =

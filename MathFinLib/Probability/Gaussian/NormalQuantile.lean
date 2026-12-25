@@ -168,6 +168,10 @@ theorem PhiInv_nonneg_iff (hp : p ∈ Ioo 0 1) : 0 ≤ PhiInv p ↔ 1 / 2 ≤ p 
 theorem PhiInv_pos_iff (hp : p ∈ Ioo 0 1) : 0 < PhiInv p ↔ 1 / 2 < p := by
   rw [← strictMono_Phi.lt_iff_lt, Phi_PhiInv hp, Phi_zero]
 
+/-- `Φ⁻¹(p) < 0` exactly when `p < 1/2`. -/
+theorem PhiInv_neg_iff (hp : p ∈ Ioo 0 1) : PhiInv p < 0 ↔ p < 1 / 2 := by
+  rw [← not_le, PhiInv_nonneg_iff hp, not_le]
+
 /-- Every Gaussian law is an affine image of the standard one:
 `N(m, v) = (z ↦ √v · z + m)_* N(0, 1)`. -/
 lemma gaussianReal_eq_map_standard (m : ℝ) (v : ℝ≥0) :

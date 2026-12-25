@@ -19,7 +19,8 @@ is `−L` (the stop loss) or `G` (the target).
   with the credit line `L` does better on a finite horizon. This position is held until it is
   closed, with no horizon, and has exactly that probability.
 * The mean holding time is `L G / σ²`. With `L = 1`, `G = 99` and `σ = 3` it is `11`.
-* A trader without a stop who waits for a gain of `G` gets it almost surely. The probability that
+* A trader without a stop who waits for a gain of `G` gets it almost surely
+  (`IsBrownianReal.ae_hittingAfter_Ici_ne_top`). The probability that
   the loss is at least `L` at some time before is `G / (L + G)`, positive for every `L`, so no
   credit line is enough.
 

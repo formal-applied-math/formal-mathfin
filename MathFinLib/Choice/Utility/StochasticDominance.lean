@@ -23,7 +23,7 @@ the distribution function is the step function equal to `F(x_j)` on `[x_j, x_{j+
 integral is `∑_{j < k} (x_{j+1} − x_j) F(x_j)`).
 
 The classical characterisations of the two orders by expected utility (Hadar and Russell 1969;
-Rothschild and Stiglitz 1970) run one way here:
+Rothschild and Stiglitz 1970) run one way on the grid:
 
 * **first order** (`expectedUtility_le_of_firstOrderDominates`): if `p` dominates `q` to the first
   order, `E_p[u] ≥ E_q[u]` for every nondecreasing `u`;
@@ -41,6 +41,8 @@ nonnegative by the hypothesis. The expectation is the von Neumann–Morgenstern
 For general probability laws on `ℝ`, first-order dominance is equivalent to the ordering of
 expectations for all bounded nondecreasing utilities. The quantile transform compares both
 expectations on the unit interval. The converse tests the indicators of upper half-lines.
+
+The converses on the grid are not proved, and neither is second-order dominance for general laws.
 
 ## Main definitions
 
