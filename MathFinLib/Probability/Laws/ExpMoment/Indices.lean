@@ -81,9 +81,11 @@ measures, for the Dirac masses at the points;
 * `expMomentIndex_le_tailExpMomentIndex`: `p̃_w ≤ p̂_w` for a scale that is nondecreasing on
   `(0, ∞)` and dominates the logarithm.
 * `eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le`,
-  `eventually_le_one_add_mul_of_le_add`, `ofReal_lt_ofReal_log_inv_div_iff`: along points with
-  `n + 1 ≤ w (x n)`, a constant factor does not change the exponential rate of a sequence, a
-  bounded gain of the scale is a vanishing fraction of its height, and a rate read in `[0, ∞]`.
+  `eventually_le_one_add_mul_of_le_add`: along points with `n + 1 ≤ w (x n)`, a constant factor
+  does not change the exponential rate of a sequence, and a bounded gain of the scale is a
+  vanishing fraction of its height.
+* `ofReal_lt_ofReal_log_inv_div_iff`: the rate `−log d / u` of a width `d > 0` at a height `u > 0`
+  exceeds `a ≥ 0` exactly when `d < exp (−a · u)`.
 * `lintegral_expMixture`, `tsum_mul_le_lintegral_expMixture`, `lintegral_expMixture_le_tsum_mul`,
   `expMixture_univ`, `isProbabilityMeasure_expMixtureLaw`, `lintegral_expMixtureLaw_lt_top_iff`,
   `ae_expMixtureLaw_of_forall`, `expMixtureLaw_absolutelyContinuous`, `expMixtureLaw_ne_zero`,

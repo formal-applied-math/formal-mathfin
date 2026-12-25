@@ -4435,8 +4435,9 @@ for the start and the sign of the revealed asset.
   every positive maturity that are worth something at arbitrarily large strikes give the calls at
   every strike that the bundle asks
   (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The Black–Scholes market
-  with the physical drift equal to the rate is a concrete witness of the class: its own physical
-  measure prices it at every horizon and its calls of positive maturity have positive prices
+  with the physical drift equal to the rate, for a positive spot and volatility, is a concrete
+  witness of the class: its own physical measure prices it at every horizon and its calls of
+  positive maturity have positive prices
   (`Contracts.BlackScholes.isStockPriceModel_market`). The one-date market is the
   case of a deterministic date: its information is defined as that of a revelation at the date
   (`Market.dateFiltration`), up to that date its asset is the asset of this market

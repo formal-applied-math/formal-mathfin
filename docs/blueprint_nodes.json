@@ -617,7 +617,7 @@
    "def:pricing-functional"],
   "title": "Stock-price model",
   "text":
-  "A market with one asset and the money-market numéraire $e^{rt}$, with a\n  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,\n  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have\n  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's\n  standing assumptions on a stock price together with his class $PF_\\infty$; he asks the calls at\n  large strikes and a rate $r \\ge 0$, and the bundle leaves the sign of the rate free. Asking\n  every strike asks no more: with the other conditions, calls of every positive maturity that\n  are worth something at arbitrarily large strikes are worth something at every strike\n  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$\n  is a theorem of the bundle, not one of its fields\n  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset\n  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with\n  positive probability (`Market.IsStockPriceModel.price_pay_obs`,\n  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market\n  of the existence theorem\n  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal\n  to the rate, priced by its own physical measure\n  (`Contracts.BlackScholes.isStockPriceModel_market`).",
+  "A market with one asset and the money-market numéraire $e^{rt}$, with a\n  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,\n  $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have\n  a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's\n  standing assumptions on a stock price together with his class $PF_\\infty$; he asks the calls at\n  large strikes and a rate $r \\ge 0$, and the bundle leaves the sign of the rate free. Asking\n  every strike asks no more: with the other conditions, calls of every positive maturity that\n  are worth something at arbitrarily large strikes are worth something at every strike\n  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$\n  is a theorem of the bundle, not one of its fields\n  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset\n  delivered at any date is worth $x_0$, and at every positive date it exceeds every level with\n  positive probability (`Market.IsStockPriceModel.price_pay_obs`,\n  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market\n  of the existence theorem\n  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal\n  to the rate, priced by its own physical measure,\n  for a positive spot and volatility (`Contracts.BlackScholes.isStockPriceModel_market`).",
   "name": "MathFinLib.Market.IsStockPriceModel",
   "module": "MathFinLib.Pricing.StockPriceModel",
   "line": 59,
@@ -1119,18 +1119,18 @@
   "label": "def:state-price-pricing",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/StatePrices.lean"},
- {"uses": ["def:contract", "def:contract-value"],
-  "title": "Canonical Black–Scholes call price",
+ {"uses": ["def:market", "def:ex-dividend-price"],
+  "title": "Ex-dividend mark of a finite netting set",
   "text":
-  "The value of the European call on a standard normal sample $Z$ is\n  $e^{-r\\tau} E[(S\\exp((r-\\sigma^2/2)\\tau+\\sigma\\sqrt{\\tau} Z)-K)^+]$ for\n  $\\tau\\ge 0$. At zero maturity it is $(S-K)^+$ and at zero volatility it is the\n  discounted forward payoff. Positive spot, strike, volatility and maturity give the\n  closed form (`bsCallPrice_eq_formula`). Real maturities in the definition are\n  truncated at zero.",
-  "name": "MathFinLib.bsCallPrice",
-  "module": "MathFinLib.Models.BlackScholes.Price",
+  "Sum the clean ex-dividend prices of a finite book of signed cashflow claims\n  under one valuation law. The positive part of the aggregate signed mark is the exposure.\n  The deflated aggregate mark is the conditional value of the aggregate deflated remaining\n  payments when the individual deflated remainders are integrable.",
+  "name": "MathFinLib.Market.netExDividendValue",
+  "module": "MathFinLib.Risk.ContractExposure",
   "line": 72,
   "leanOk": true,
   "latexEnv": "definition",
-  "label": "def:bs-call-price",
+  "label": "def:net-ex-dividend-value",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Price.lean"},
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses":
   ["def:state-price-pricing",
    "def:market",
@@ -1154,18 +1154,6 @@
   "label": "thm:binomial-american-market",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/AmericanMarket.lean"},
- {"uses": ["def:market", "def:ex-dividend-price"],
-  "title": "Ex-dividend mark of a finite netting set",
-  "text":
-  "Sum the clean ex-dividend prices of a finite book of signed cashflow claims\n  under one valuation law. The positive part of the aggregate signed mark is the exposure.\n  The deflated aggregate mark is the conditional value of the aggregate deflated remaining\n  payments when the individual deflated remainders are integrable.",
-  "name": "MathFinLib.Market.netExDividendValue",
-  "module": "MathFinLib.Risk.ContractExposure",
-  "line": 72,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:net-ex-dividend-value",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ContractExposure.lean"},
  {"uses":
   ["def:american-put-value",
    "def:brownian-motion",
@@ -1212,30 +1200,6 @@
   "label": "def:dcf-fundamental-deflated-value",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/DCF/FundamentalValue.lean"},
- {"uses": ["def:brownian-motion"],
-  "title": "Independent Brownian family on a filtration",
-  "text":
-  "For an index set $J$, a Brownian family on a filtration $\\mathcal F$ is a family\n  $(B_j)_{j\\in J}$ of real Brownian motions, each adapted to $\\mathcal F$, jointly independent as\n  paths, whose increments after any time $s$, all members at once, are independent of\n  $\\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the\n  correlated-noise and Heston modules is the family on two members.",
-  "name": "MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily",
-  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily",
-  "line": 74,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:brownian-family",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/BrownianFamily.lean"},
- {"uses": ["def:snell-envelope"],
-  "title": "Snell's theorem: the envelope is the value of optimal stopping",
-  "text":
-  "For an adapted integrable reward $Z$ with horizon $N$ on a discrete-time\n  filtered probability space, exercisable at every date, the Snell envelope $U$ is a\n  supermartingale, lies almost surely below every supermartingale that dominates $Z$ up to $N$, and\n  its expectation at $0$ is the supremum of $E[Z_\\tau]$ over the stopping times $\\tau \\le N$,\n  attained by the first time the envelope meets the reward. For stopping times $\\sigma \\le \\tau \\le\n  N$, $E[Z_\\tau \\mid \\mathcal F_\\sigma] \\le U_\\sigma$ (`condExp_stoppedValue_le_snellEnvelope`). The\n  minimality holds more generally for a set of exercise dates (`snellEnvelope_le_supermartingale`).",
-  "name": "MathFinLib.snellEnvelope_optimalStopping",
-  "module": "MathFinLib.Probability.Discrete.DiscreteStoppingValue",
-  "line": 74,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:snell-envelope",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean"},
  {"uses": ["def:market", "def:contract", "def:contract-value"],
   "title": "The American price of an exercise right",
   "text":
@@ -1248,6 +1212,42 @@
   "label": "def:american-price",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/AmericanPrice.lean"},
+ {"uses": ["def:brownian-motion"],
+  "title": "Independent Brownian family on a filtration",
+  "text":
+  "For an index set $J$, a Brownian family on a filtration $\\mathcal F$ is a family\n  $(B_j)_{j\\in J}$ of real Brownian motions, each adapted to $\\mathcal F$, jointly independent as\n  paths, whose increments after any time $s$, all members at once, are independent of\n  $\\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the\n  correlated-noise and Heston modules is the family on two members.",
+  "name": "MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily",
+  "line": 74,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:brownian-family",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/BrownianFamily.lean"},
+ {"uses": ["def:contract", "def:contract-value"],
+  "title": "Canonical Black–Scholes call price",
+  "text":
+  "The value of the European call on a standard normal sample $Z$ is\n  $e^{-r\\tau} E[(S\\exp((r-\\sigma^2/2)\\tau+\\sigma\\sqrt{\\tau} Z)-K)^+]$ for\n  $\\tau\\ge 0$. At zero maturity it is $(S-K)^+$ and at zero volatility it is the\n  discounted forward payoff. Positive spot, strike, volatility and maturity give the\n  closed form (`bsCallPrice_eq_formula`). Real maturities in the definition are\n  truncated at zero.",
+  "name": "MathFinLib.bsCallPrice",
+  "module": "MathFinLib.Models.BlackScholes.Price",
+  "line": 74,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:bs-call-price",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Price.lean"},
+ {"uses": ["def:snell-envelope"],
+  "title": "Snell's theorem: the envelope is the value of optimal stopping",
+  "text":
+  "For an adapted integrable reward $Z$ with horizon $N$ on a discrete-time\n  filtered probability space, exercisable at every date, the Snell envelope $U$ is a\n  supermartingale, lies almost surely below every supermartingale that dominates $Z$ up to $N$, and\n  its expectation at $0$ is the supremum of $E[Z_\\tau]$ over the stopping times $\\tau \\le N$,\n  attained by the first time the envelope meets the reward. For stopping times $\\sigma \\le \\tau \\le\n  N$, $E[Z_\\tau \\mid \\mathcal F_\\sigma] \\le U_\\sigma$ (`condExp_stoppedValue_le_snellEnvelope`). The\n  minimality holds more generally for a set of exercise dates (`snellEnvelope_le_supermartingale`).",
+  "name": "MathFinLib.snellEnvelope_optimalStopping",
+  "module": "MathFinLib.Probability.Discrete.DiscreteStoppingValue",
+  "line": 74,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:snell-envelope",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean"},
  {"uses": [],
   "title": "The cost-of-carry forward",
   "text":
@@ -3995,30 +3995,6 @@
   "label": "thm:cone-separation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/Duality/ConvexDuality.lean"},
- {"uses": [],
-  "title": "The two exponential-moment indices of a law in a scale",
-  "text":
-  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
-  "name": "MathFinLib.expMomentIndex",
-  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
-  "line": 136,
-  "leanOk": true,
-  "latexEnv": "definition",
-  "label": "def:exp-moment-index",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
- {"uses": ["def:emm", "thm:martingale-transform"],
-  "title": "Dalang–Morton–Willinger for several assets",
-  "text":
-  "In discrete time with finitely many dates and a finite-dimensional space of\n  assets on a general probability space, with no integrability assumption, there is no\n  arbitrage if and only if there is an equivalent martingale measure, whose density with\n  respect to the reference measure is bounded (`exists_isEMM_le_smul_of_noArbitrage`). Conditional\n  no arbitrage in each period yields a measurable one-period weight by a measurable selection\n  of the minimisers of the fibre potentials of the conditional law of the increment\n  (`exists_isOnePeriodDensity`), and the weights paste backward.",
-  "name": "MathFinLib.noArbitrage_iff_exists_isEMM",
-  "module": "MathFinLib.Pricing.FTAP.DalangMortonWillinger",
-  "line": 137,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:dmw-multi-asset",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean"},
  {"uses":
   ["def:nflvr",
    "def:local-martingale",
@@ -4051,6 +4027,18 @@
   "label": "thm:martingale-integrals-closed",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/Semimartingale/MartingaleGains.lean"},
+ {"uses": ["def:emm", "thm:martingale-transform"],
+  "title": "Dalang–Morton–Willinger for several assets",
+  "text":
+  "In discrete time with finitely many dates and a finite-dimensional space of\n  assets on a general probability space, with no integrability assumption, there is no\n  arbitrage if and only if there is an equivalent martingale measure, whose density with\n  respect to the reference measure is bounded (`exists_isEMM_le_smul_of_noArbitrage`). Conditional\n  no arbitrage in each period yields a measurable one-period weight by a measurable selection\n  of the minimisers of the fibre potentials of the conditional law of the increment\n  (`exists_isOnePeriodDensity`), and the weights paste backward.",
+  "name": "MathFinLib.noArbitrage_iff_exists_isEMM",
+  "module": "MathFinLib.Pricing.FTAP.DalangMortonWillinger",
+  "line": 137,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:dmw-multi-asset",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/DalangMortonWillinger.lean"},
  {"uses":
   ["def:bounded-replication",
    "def:nflvr",
@@ -4070,23 +4058,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/Continuous/ExactReplication.lean"},
  {"uses":
-  ["def:hedged-entropic-risk",
-   "def:calibrated-martingale-measures",
-   "thm:exponential-indifference-equation",
-   "thm:finite-semistatic-exponential-duality",
-   "def:semistatic-strategy"],
-  "title": "Finite calibrated exponential indifference price",
-  "text":
-  "In the finite calibrated model the seller's exponential indifference\n  price maximizes, over the calibrated equivalent martingale measures, expected liability\n  less its relative entropy penalty centered at the calibrated minimum.",
-  "name": "MathFinLib.exponentialSellerPrice_isGreatest_calibrated",
-  "module": "MathFinLib.Risk.SemistaticExponentialHedging",
-  "line": 138,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:finite-semistatic-indifference-price",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
- {"uses":
   ["def:market",
    "def:pricing-measure",
    "def:emm",
@@ -4103,6 +4074,35 @@
   "label": "thm:dmw-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/MarketFTAP.lean"},
+ {"uses":
+  ["def:hedged-entropic-risk",
+   "def:calibrated-martingale-measures",
+   "thm:exponential-indifference-equation",
+   "thm:finite-semistatic-exponential-duality",
+   "def:semistatic-strategy"],
+  "title": "Finite calibrated exponential indifference price",
+  "text":
+  "In the finite calibrated model the seller's exponential indifference\n  price maximizes, over the calibrated equivalent martingale measures, expected liability\n  less its relative entropy penalty centered at the calibrated minimum.",
+  "name": "MathFinLib.exponentialSellerPrice_isGreatest_calibrated",
+  "module": "MathFinLib.Risk.SemistaticExponentialHedging",
+  "line": 138,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:finite-semistatic-indifference-price",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SemistaticExponentialHedging.lean"},
+ {"uses": [],
+  "title": "The two exponential-moment indices of a law in a scale",
+  "text":
+  "For a law $\\rho$ on the reals and a scale $w$, the exponential-moment index\n  is $\\tilde p_w = \\sup\\{p \\ge 0 :\n  e^{p\\,w} \\text{ is } \\rho\\text{-integrable}\\}$ in $[0,\\infty]$ (`expMomentIndex`), the right\n  end of the set of integrable exponents of $w$, and the tail index is $\\hat p_w = \\sup\\{p \\ge 0 :\n  \\int\\!\\int_0^x e^{p\\,w(y)}\\,dy\\,d\\rho(x) < \\infty\\}$ (`tailExpMomentIndex`), the rate at which\n  the call prices of $\\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,\n  `frequently_exp_le_integral_call`).",
+  "name": "MathFinLib.expMomentIndex",
+  "module": "MathFinLib.Probability.Laws.ExpMoment.Indices",
+  "line": 138,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:exp-moment-index",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/ExpMoment/Indices.lean"},
  {"uses": ["def:fx-forward"],
   "title": "Contango, backwardation and basis convergence",
   "text":
@@ -4743,29 +4743,6 @@
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoProcess.lean"},
  {"uses":
-  ["def:common-filtration-ito-integral",
-   "def:continuous-doleans-exponential",
-   "def:market",
-   "def:brownian-natural-filtration",
-   "def:gbm",
-   "def:brownian-motion",
-   "def:pricing-measure",
-   "thm:girsanov-brownian-characterisation",
-   "def:full-horizon-ito-integral",
-   "thm:exponential-martingale-independent-increments"],
-  "title": "Black–Scholes is a market",
-  "text":
-  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. At positive maturity the European call has the canonical\n  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive\n  spot, strike and volatility. For continuous paths and positive spot and volatility,\n  `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the\n  information at maturity among all pricing measures.",
-  "name":
-  "MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
-  "module": "MathFinLib.Models.BlackScholes.Market",
-  "line": 162,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:black-scholes-market",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
- {"uses":
   ["def:emm",
    "thm:first-ftap",
    "thm:martingale-transform",
@@ -4782,6 +4759,29 @@
   "label": "thm:finite-quoted-ftap",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Pricing/FTAP/QuotedGains.lean"},
+ {"uses":
+  ["def:common-filtration-ito-integral",
+   "def:continuous-doleans-exponential",
+   "def:market",
+   "def:brownian-natural-filtration",
+   "def:gbm",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "thm:girsanov-brownian-characterisation",
+   "def:full-horizon-ito-integral",
+   "thm:exponential-martingale-independent-increments"],
+  "title": "Black–Scholes is a market",
+  "text":
+  "The Black–Scholes model of a pre-Brownian motion $W$ (asset $S_0e^{(m -\n  \\sigma^2/2)t + \\sigma W_t}$, numéraire $e^{rt}$, the filtration $W$ generates) is a market,\n  and for $\\sigma \\ne 0$ the Girsanov measure of the constant market price of risk\n  $\\theta = (m-r)/\\sigma$ at a horizon $H$ is a pricing measure of it at every horizon $T \\le\n  H$: mutually absolutely continuous with the physical measure on the information up to $T$,\n  with the deflated asset a martingale. At positive maturity the European call has the canonical\n  value (`price_europeanCall_eq_bsCallPrice`), which evaluates to the closed form at positive\n  spot, strike and volatility. For continuous paths and positive spot and volatility,\n  `thm:bs-pricing-measure-unique-general` gives uniqueness of the law on the\n  information at maturity among all pricing measures.",
+  "name":
+  "MathFinLib.Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure",
+  "module": "MathFinLib.Models.BlackScholes.Market",
+  "line": 163,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:black-scholes-market",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/BlackScholes/Market.lean"},
  {"uses": [],
   "title":
   "Transient-impact propagator: no price manipulation iff positive semidefinite",
@@ -4795,6 +4795,18 @@
   "label": "thm:propagator-no-arbitrage",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Markets/Execution/PropagatorNoManipulation.lean"},
+ {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
+  "title": "A stationary log portfolio is the numéraire portfolio, one period",
+  "text":
+  "In the market of `thm:marginal-utility-is-sdf` with $u = \\log$, a stationary\n  portfolio of cost $w_0 > 0$ and wealth $W > 0$ has $\\mathrm{sdf}(\\omega) = w_0 / W_\\omega$ in\n  every state, so $E_P[S_k(T)/W] = S_k(0)/w_0$ for every asset $k$\n  (`integral_div_logOptimal_mul`): prices\n  deflated by that wealth are $P$-martingales over the one period. The continuous-time\n  statement is `thm:log-optimal-numeraire`.",
+  "name": "MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal",
+  "module": "MathFinLib.Choice.Utility.MarketMarginalUtility",
+  "line": 164,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:log-optimal-numeraire-one-period",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/MarketMarginalUtility.lean"},
  {"uses":
   ["def:local-martingale",
    "def:brownian-motion",
@@ -4817,18 +4829,6 @@
   "label": "thm:discounted-pricing-equation",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean"},
- {"uses": ["def:market", "def:pricing-measure", "thm:marginal-utility-is-sdf"],
-  "title": "A stationary log portfolio is the numéraire portfolio, one period",
-  "text":
-  "In the market of `thm:marginal-utility-is-sdf` with $u = \\log$, a stationary\n  portfolio of cost $w_0 > 0$ and wealth $W > 0$ has $\\mathrm{sdf}(\\omega) = w_0 / W_\\omega$ in\n  every state, so $E_P[S_k(T)/W] = S_k(0)/w_0$ for every asset $k$\n  (`integral_div_logOptimal_mul`): prices\n  deflated by that wealth are $P$-martingales over the one period. The continuous-time\n  statement is `thm:log-optimal-numeraire`.",
-  "name": "MathFinLib.Market.IsPricingMeasure.sdf_eq_div_of_logOptimal",
-  "module": "MathFinLib.Choice.Utility.MarketMarginalUtility",
-  "line": 164,
-  "leanOk": true,
-  "latexEnv": "theorem",
-  "label": "thm:log-optimal-numeraire-one-period",
-  "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/MarketMarginalUtility.lean"},
  {"uses":
   ["def:market",
    "def:brownian-natural-filtration",
@@ -6058,7 +6058,7 @@
   "name":
   "MathFinLib.Contracts.BlackScholes.price_europeanCall_constGirsanovMeasure",
   "module": "MathFinLib.Models.BlackScholes.Market",
-  "line": 205,
+  "line": 206,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bs-call",

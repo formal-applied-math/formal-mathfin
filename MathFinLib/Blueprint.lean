@@ -1464,8 +1464,8 @@ attribute [blueprint "def:stock-price-model"
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market
   of the existence theorem
   (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal
-  to the rate, priced by its own physical measure
-  (`Contracts.BlackScholes.isStockPriceModel_market`). -/)]
+  to the rate, priced by its own physical measure,
+  for a positive spot and volatility (`Contracts.BlackScholes.isStockPriceModel_market`). -/)]
   MathFinLib.Market.IsStockPriceModel
 
 attribute [blueprint "thm:change-of-numeraire"

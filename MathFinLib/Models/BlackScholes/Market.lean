@@ -69,8 +69,9 @@ The Black–Scholes market has no arbitrage on any grid of dates inside the Girs
 * `MathFinLib.Contracts.BlackScholes.price_europeanPut_constGirsanovMeasure`: under the same
   pricing measure the European put is worth `K e^{−rT} Φ(−d₂) − S₀ Φ(−d₁)`.
 * `MathFinLib.Contracts.BlackScholes.isStockPriceModel_market`: the market itself, at the
-  physical drift equal to the rate, is a stock-price model: its physical measure prices it up to
-  every horizon and every call of positive maturity has a positive price.
+  physical drift equal to the rate and for a positive spot and volatility, is a stock-price
+  model: its physical measure prices it up to every horizon and every call of positive maturity
+  has a positive price.
 
 ## References
 
@@ -295,8 +296,8 @@ theorem noArbitrage_market (hσ : σ ≠ 0) {t : ℕ → ℝ≥0} (ht : Monotone
 
 include hW in
 /-- **The Black–Scholes market is a stock-price model at its own physical measure** when the
-drift equals the rate. With the physical drift `m = r`, the discounted asset
-`S₀ exp(−σ²t/2 + σW_t)` is `S₀` times Wald's exponential martingale of `W`
+drift equals the rate, for a positive spot and volatility. With the physical drift `m = r`, the
+discounted asset `S₀ exp(−σ²t/2 + σW_t)` is `S₀` times Wald's exponential martingale of `W`
 (`IsFilteredPreBrownian.waldExponential_isMartingale`), so `μ` prices the market up to every
 horizon; the asset starts at `S₀` almost surely (`ae_asset_zero_eq`) and is nonnegative; and a
 call of positive maturity at every strike is worth the canonical price, since the standardised
