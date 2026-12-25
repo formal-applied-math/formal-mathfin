@@ -1624,6 +1624,8 @@ public import MathFinLib.Risk.Credit.CorrelationMonotonicity
 -- The loss distribution implied by the tranche strip: equal leg values give one loss law
 public import MathFinLib.Risk.Credit.TrancheStrip
 public import MathFinLib.Risk.SACCRExposure
+-- Balance of signed correlation networks: one factor, and the refuted conjecture MF-OP-119
+public import MathFinLib.Risk.SignedNetworkBalance
 -- Bridges (certified cross-domain unifications)
 public import MathFinLib.Risk.ConcentrationVariance
 public import MathFinLib.Risk.ContractRisk

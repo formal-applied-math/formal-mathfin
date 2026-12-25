@@ -24,6 +24,21 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Balance of signed correlation networks (2026-12-25)
+
+`mf-signed-network-conditioning-unbalanced` and `mf-single-index-network-balanced`
+(`benchmarks/risk_measures.json`, `full`). Join two assets when the covariance of their returns is not
+zero, with its sign. In a one-factor market every cycle of this network has a positive product of
+signs. Bartesaghi, Diaz-Diaz, Grassi and Uberti compare the condition numbers of the signed and of the
+unsigned network by a ratio `R(A)`, prove that it is one for a balanced or antibalanced network, and
+conjecture the converse (arXiv:2407.14272v2). The converse is false: the ratio is multiplicative on
+products of signed graphs, and the product of a positive and a negative triangle has the ratio one
+and is neither. Every signed graph is the correlation network of some square-integrable returns, so
+nine returns give the example. This solves MF-OP-119, whose statement was pinned before the proof
+(`Catedra/MF_OP_119/`). Limits: the example is not a complete graph, so the case where every pair of
+returns is correlated is not settled, and the authors' own direction is proved only for signs that are
+all equal.
+
 ## Infinite-horizon valuation and market-value financing
 
 Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing

@@ -1131,10 +1131,6 @@ graph TD
     jeulinProgressiveEnlargement["Semimartingales in a progressively enlarged filtration (Jeulin)"]:::frontier
     matrixReverseHolderFails["No reverse Hölder inequality for matrix stochastic exponentials with BMO coefficients"]:::frontier
   end
-  subgraph frontier_risk["⏳ frontier · Risk"]
-    signedGraphBalance["Balanced signed graph"]:::frontier
-    signedGraphConditioningBalance["The conditioning ratio and balance of signed graphs"]:::frontier
-  end
   subgraph frontier_riskAggregation["⏳ frontier · Risk · Aggregation and diversification"]
     aggregationSet["Aggregation set"]:::frontier
     jointMix["Joint mix"]:::frontier
@@ -6553,7 +6549,6 @@ graph TD
   stoppingRule --> shoutPutBoundaryMonotone
   changeOfNumeraire --> siegelParadox
   pathSignature --> signatureLengthConjecture
-  signedGraphBalance --> signedGraphConditioningBalance
   continuousFtap --> simpleStrategyArbitrage
   snellEnvelopeContinuous --> singularControlOptimalStopping
   reflectedSdeSolution --> singularTrackingBand
@@ -7553,7 +7548,6 @@ graph TD
 | `def:scale-function` The scale functions of a Lévy process without positive jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ascale-function%22%20in%3Abody) |
 | `def:set-valued-risk-measure` Set-valued risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aset-valued-risk-measure%22%20in%3Abody) |
 | `def:shout-put-value` The shout put value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ashout-put-value%22%20in%3Abody) |
-| `def:signed-graph-balance` Balanced signed graph | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asigned-graph-balance%22%20in%3Abody) |
 | `def:split-loss` Primary and excess loss | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asplit-loss%22%20in%3Abody) |
 | `def:stable-law` Stable law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astable-law%22%20in%3Abody) |
 | `def:stigler-luckock-model` The Stigler–Luckock order book | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astigler-luckock-model%22%20in%3Abody) |
@@ -7987,7 +7981,6 @@ graph TD
 | `thm:shout-put-boundary-monotone` Monotonicity of the shouting boundary of the shout put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashout-put-boundary-monotone%22%20in%3Abody) |
 | `thm:siegel-paradox` Siegel's paradox | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asiegel-paradox%22%20in%3Abody) |
 | `thm:signature-length-conjecture` Signature asymptotics recover the length of a tree-reduced path | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asignature-length-conjecture%22%20in%3Abody) |
-| `thm:signed-graph-conditioning-balance` The conditioning ratio and balance of signed graphs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asigned-graph-conditioning-balance%22%20in%3Abody) |
 | `thm:simple-strategy-arbitrage` No arbitrage with finitely many trades: two-way crossing and no obvious arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asimple-strategy-arbitrage%22%20in%3Abody) |
 | `thm:singular-control-optimal-stopping` The derivative of a convex singular control problem is an optimal stopping problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingular-control-optimal-stopping%22%20in%3Abody) |
 | `thm:singular-tracking-band` Keeping a Brownian deviation small with proportional costs: reflect in a band | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingular-tracking-band%22%20in%3Abody) |
