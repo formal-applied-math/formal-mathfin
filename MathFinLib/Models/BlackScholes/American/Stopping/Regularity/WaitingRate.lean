@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.DiscountedSupermartingale
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.InteriorRegularity
 public import MathFinLib.Models.BlackScholes.American.Stopping.Classical.SmoothLocalization
+public import MathFinLib.Probability.Brownian.BrownianExpMoment
 
 /-!
 # The rate at which waiting costs the American put

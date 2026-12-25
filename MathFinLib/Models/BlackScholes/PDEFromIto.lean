@@ -5,8 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
--- `import Mathlib` comes transitively through `ItoLemma2D` / `PDEFromFeynmanKac`.
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Models.BlackScholes.PDEFromFeynmanKac
 public import MathFinLib.Models.BlackScholes.Price
 
@@ -21,7 +20,7 @@ and consider the discounted Black–Scholes call value
   (`discountedCallBrownian`). At maturity the call value is the exercise payoff.
 
 For a function of `(t, B_t)` the time-dependent Itô formula
-(`Probability/Brownian/Ito/ItoFormulaTD`, `Probability/Brownian/Ito/ItoFormulaLocalized`) reads
+(`HasItoDifferential.comp_time_of_isOpen`) reads
 `f(t, B_t) − f(0, B_0) = ∫ f_x(s, B_s) dB_s + ∫ (f_t + ½ f_xx)(s, B_s) ds`. This file proves
 the analytic fact that makes the drift integrand vanish: for `t < T`,
 

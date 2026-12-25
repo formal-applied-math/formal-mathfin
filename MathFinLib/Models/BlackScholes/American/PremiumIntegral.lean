@@ -1128,8 +1128,8 @@ theorem americanPrice_eq_price_europeanPut_add_premium (hWmeas : ∀ t, Measurab
             {ω | (market μ hWmeas S_0 m r σ).asset () u.toNNReal ω ≤
               brownianUsualExerciseBoundary K r 0 σ (T - u.toNNReal)} := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hB := isFilteredPreBrownian_constBthetaPath hWmeas hW ((m - r) / σ) H
-  have hBc (ω : Ω) := continuous_constBthetaPath (hpaths ω) ((m - r) / σ) H
+  have hB := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have hBc (ω : Ω) := continuous_girsanovDriver (hpaths ω) ((m - r) / σ) H
   rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
     ← americanPutValue_eq_brownianAmericanPut hB hBc hK.le hr hS T,
     americanPutValue_eq_bsPutPrice_add_premium hB hBc hK hr hσ hS T,
@@ -1140,9 +1140,9 @@ theorem americanPrice_eq_price_europeanPut_add_premium (hWmeas : ∀ t, Measurab
   have huH : u.toNNReal ≤ H := (Real.toNNReal_le_iff_le_coe.mpr hu.2).trans hTH
   have hu0 : (u.toNNReal : ℝ) = u := Real.coe_toNNReal _ hu.1
   have hasset (ω : Ω) : (market μ hWmeas S_0 m r σ).asset () u.toNNReal ω =
-      gbmValue S_0 r σ u (constBthetaPath W ((m - r) / σ) H u.toNNReal ω) := by
+      gbmValue S_0 r σ u (girsanovDriver W ((m - r) / σ) H u.toNNReal ω) := by
     change S_0 * Real.exp ((m - σ ^ 2 / 2) * (u.toNNReal : ℝ) + σ * W u.toNNReal ω) = _
-    rw [gbmValue, constBthetaPath, min_eq_left huH, hu0]
+    rw [gbmValue, girsanovDriver, min_eq_left huH, hu0]
     congr 2
     field_simp
     ring
@@ -1160,8 +1160,8 @@ theorem price_europeanPut_lt_americanPrice_iff (hWmeas : ∀ t, Measurable (W t)
       (market μ hWmeas S_0 m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
         (europeanPutPayoff K) T ↔ 0 < r := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hB := isFilteredPreBrownian_constBthetaPath hWmeas hW ((m - r) / σ) H
-  have hBc (ω : Ω) := continuous_constBthetaPath (hpaths ω) ((m - r) / σ) H
+  have hB := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have hBc (ω : Ω) := continuous_girsanovDriver (hpaths ω) ((m - r) / σ) H
   rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
     ← americanPutValue_eq_brownianAmericanPut hB hBc hK.le hr hS T,
     price_europeanPut_eq_bsPutPrice hW hWmeas hTH hσ.ne' (NNReal.coe_pos.mpr hT)]

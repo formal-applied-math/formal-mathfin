@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -28,6 +28,7 @@ conditions under which a process can be the drift of an Itô process with second
 * `memLp_prod_of_energy_lt_top`: the process is in `L²` of the product measure.
 * `memLp_trimMeasureT_of_energy_lt_top`: a predictable process is in `L²` of the predictable
   `σ`-algebra, the space on which the Itô integral is an isometry.
+* `memLp_trimMeasureT_of_integral_sq_le`: so is a predictable process with bounded second moments.
 * `IsSquareIntegrableDrift.add`, `.neg`, `.sub`, `.bdd_mul`: operations on drifts.
 
 ## References
@@ -43,7 +44,7 @@ Itô integral, square integrable process, predictable process, MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal ENNReal
 
@@ -113,6 +114,23 @@ lemma memLp_trimMeasureT_of_energy_lt_top [IsProbabilityMeasure μ]
   refine memLp_iff.mpr ?_
   rw [trimMeasureT, eLpNorm_trim ℱ.predictable_le_prod hσp]
   exact (memLp_prod_of_energy_lt_top (hσp.mono ℱ.predictable_le_prod) hσ).eLpNorm_lt_top
+
+/-- A predictable process whose second moments on `(0, T]` are bounded by one constant is in `L²`
+of the predictable `σ`-algebra. -/
+lemma memLp_trimMeasureT_of_integral_sq_le [IsProbabilityMeasure μ]
+    (hσp : IsStronglyPredictable ℱ σ) {C : ℝ}
+    (hC : ∀ s ∈ Ioc 0 T, Integrable (fun ω ↦ σ s ω ^ 2) μ ∧ ∫ ω, σ s ω ^ 2 ∂μ ≤ C) :
+    MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ) := by
+  refine memLp_trimMeasureT_of_energy_lt_top hσp ?_
+  have hm : Measurable (Function.uncurry σ) := (hσp.mono ℱ.predictable_le_prod).measurable
+  rw [lintegral_lintegral_swap
+    ((hm.comp measurable_swap).pow_const 2).ennreal_ofReal.aemeasurable]
+  refine (setLIntegral_mono measurable_const fun s hs ↦
+    (ofReal_integral_eq_lintegral_ofReal (hC s hs).1 (ae_of_all _ fun _ ↦ sq_nonneg
+        _)).symm.trans_le
+      (ENNReal.ofReal_le_ofReal (hC s hs).2)).trans_lt ?_
+  rw [setLIntegral_const, timeMeasure_Ioc]
+  exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top ENNReal.ofReal_lt_top
 
 /-! ### Drifts -/
 
