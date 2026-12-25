@@ -21,6 +21,7 @@ public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
@@ -178,6 +179,8 @@ Each application states what the library supplies and what it does not.
   settlement by sufficient conditions on the yield of the last bond.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ClaimWithoutVariance`: a claim on a Black–Scholes stock whose payoff has a mean but no
+  variance. A self-financing portfolio whose value is a martingale costs `√2` and delivers it.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
   reserve per book whose Chebyshev bound the pooling halves.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call

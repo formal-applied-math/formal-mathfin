@@ -636,6 +636,7 @@ public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 public import MathFinLib.Probability.Brownian.PredictableRepresentation
+-- Local martingales and integrable claims as stochastic integrals
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialLocalisation
 public import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 
@@ -847,6 +848,7 @@ public import MathFinLib.Pricing.AutocallValue
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Pricing.FundedHedge
 public import MathFinLib.Pricing.VectorMarketCompleteness
+public import MathFinLib.Pricing.IntegrableClaimCompleteness
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 -- The change-of-numeraire drift rule for two numeraires whose logarithms are Wiener integrals
