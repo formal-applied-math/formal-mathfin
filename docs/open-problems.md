@@ -5,10 +5,11 @@ This is the earlier survey and the pool of candidate questions. The maintained c
 (`MF-OP-NNN`), exact statements, source locators, dated reviews, and separate mathematical and
 Lean statuses. Which artefact owns what is set out in that README. An entry below that a record
 carries is reduced to a pointer; the record is authoritative. The per-candidate verdicts of the
-latest review round are in
+sixth review round are in
 [candidates-2026-11-19.json](research-problems/candidates-2026-11-19.json) and its
 [audit](research-problems/audit-2026-11-19.md); they supersede the text of the entries here where
-the two differ.
+the two differ. The seventh round added a hundred records from the questions that papers call open
+([audit](research-problems/audit-2026-12-25.md)) and left this page as it was.
 
 The library formalizes known mathematics. This document is the scouting report for the other
 activity: problems that are unsolved, and which of them the existing formalization gives leverage
