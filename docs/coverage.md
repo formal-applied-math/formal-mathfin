@@ -521,6 +521,9 @@ at the floor `F(I) − k` (`IsEquilibrium.spot_eq`). With positive inventory the
 `IsEquilibrium.forward_lt`). An equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
 The isoelastic demand, infinite at zero, is an instance (`existsUnique_isEquilibrium_isoelastic`).
 
+The yield is the stockout component only, zero whenever something is stored. The Kaldor–Working
+yield at positive stocks, from the service value of inventory, is not modelled.
+
 Not proved: the infinite-horizon stationary equilibrium, interest, spoilage, and the case where
 `E[D(H)]` is infinite. The corpus counts go 1575 to 1576, full 1537 to 1538.
 

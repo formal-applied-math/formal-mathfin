@@ -13,7 +13,9 @@ public import MathFinLib.Probability.Analysis.AffineMinorant
 # Two-date competitive storage
 
 The theory of storage of `TheoryOfStorage.lean` takes the convenience yield as a function of
-availability. Here it is derived, from an inventory that cannot be negative.
+availability. Here its stockout component is derived, from an inventory that cannot be negative.
+This is the stockout component only: the yield is zero whenever something is stored. The
+Kaldor–Working yield at positive stocks, from the service value of inventory, is not modelled.
 
 There are two dates, no interest and no spoilage. Today's supply is `z`. The next harvest `H` is
 random, with a law under a pricing measure `μ`, and storers are risk-neutral under `μ`. An inventory
@@ -35,10 +37,11 @@ equilibrium that holds at a stockout only. With positive inventory the forward i
 stockout.
 
 **All of the supply is never stored.** At `I = z` a storer who wants to store more cannot, so the
-condition there would be `P₀ + k ≤ F(z)`. For `z > 0` neither case of it arises, because the harvest
-is nonnegative and `k ≥ 0`. A strict inequality is excluded by `IsInverseDemand.forward_le_spot` at
-`J = z`, which gives `F(z) ≤ P₀`. With equality `z` would be an equilibrium inventory, and an
-equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
+condition there would be `P₀ + k ≤ F(z)`. Let `z > 0`. On `C = (0, ∞)` the case is ruled out because
+it leaves zero consumption, which is not a consumption level. On `C = [0, ∞)` it does not arise,
+because the harvest is nonnegative and `k ≥ 0`. A strict inequality is excluded by
+`IsInverseDemand.forward_le_spot` at `J = z`, which gives `F(z) ≤ P₀`. With equality `z` would be an
+equilibrium inventory, and an equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
 
 **The domain of the demand.** `D` is used on a set `C` of consumption levels that is `(0, ∞)` or
 `[0, ∞)`. The first covers a demand that blows up at zero, such as the isoelastic one; the harvest
@@ -84,9 +87,12 @@ and spoilage, is not treated.
   for two dates, no interest, no spoilage and the cost `k`.
 * [A. Deaton and G. Laroque, *On the behaviour of commodity prices*][DeatonLaroque1992], §1.1,
   eqs. (1) and (3), Theorem 1: the storage condition, the price it implies, and the unique
-  stationary equilibrium of the infinite-horizon model with independent harvests
+  stationary equilibrium of the infinite-horizon model with independent harvests. The paper also
+  leaves out a convenience yield to holding stocks
 * [B. R. Routledge, D. J. Seppi and C. S. Spatt, *Equilibrium forward curves for
-  commodities*][RoutledgeSeppiSpatt2000], for forward curves when inventory cannot be negative
+  commodities*][RoutledgeSeppiSpatt2000], §I.B, eqs. (3a)–(3b), and §II.F, Proposition 7: the
+  storage condition, and a convenience yield that is positive only through stockouts, in an
+  infinite-horizon model with proportional storage costs
 
 ## Tags
 
