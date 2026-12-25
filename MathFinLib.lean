@@ -223,6 +223,7 @@ public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Martingales.DoobLLogL
 public import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
+public import MathFinLib.Probability.Discrete.DynkinGame
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess

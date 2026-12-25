@@ -839,6 +839,50 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon. That the first contact is itself a stopping time is snellContactOn_stopping, not restated here."
       }
+    },
+    {
+      "id": "mf-dynkin-game-saddle-point",
+      "name": "The Dynkin game of two adapted payoffs has a saddle point",
+      "domain": "stopping_times",
+      "description": "For adapted integrable payoffs X ≤ Y and a horizon N in discrete time, on a finite measure space, the game in which the first player receives X at its stopping time τ if τ ≤ σ and Y at σ otherwise has stopping times τ' and σ' with E R(τ, σ') ≤ E V_0 ≤ E R(τ', σ) for all stopping times τ, σ ≤ N, where V is the backward recursion V_N = X_N, V_i = max(X_i, min(Y_i, E[V_{i+1} | F_i])).",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.DynkinGame\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem dynkin_game_value {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]\n    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} (hX : Adapted 𝓕 X)\n    (hY : Adapted 𝓕 Y) (hXi : ∀ i, Integrable (X i) P) (hYi : ∀ i, Integrable (Y i) P) {N : ℕ}\n    (hXY : ∀ i < N, ∀ ω, X i ω ≤ Y i ω) :\n    ∃ τ' σ' : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ' ω : WithTop ℕ)) ∧\n      (IsStoppingTime 𝓕 fun ω ↦ (σ' ω : WithTop ℕ)) ∧ (∀ ω, τ' ω ≤ N) ∧ (∀ ω, σ' ω ≤ N) ∧\n      (∀ σ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) → (∀ ω, σ ω ≤ N) →\n        ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P ≤ ∫ ω, dynkinPayoff X Y τ' σ ω ∂P) ∧\n      ∀ τ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, dynkinPayoff X Y τ σ' ω ∂P ≤ ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P :=\n  (isDynkinValue_dynkinValue hX hY hXi hYi N).exists_saddle hX hY hXi hYi hXY\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "Y. Kifer, Dynkin's games and Israeli options",
+        "citations": [
+          {
+            "key": "Kifer2013",
+            "locator": "cited for the subject"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon. On ties the first player's payoff is paid. That the game value is a price of a game option in a market is not part of the statement."
+      }
+    },
+    {
+      "id": "mf-dynkin-game-snell-envelope",
+      "name": "The Snell envelope is the value of a Dynkin game whose upper payoff never binds",
+      "domain": "stopping_times",
+      "description": "If the second player's payoff Y is at least the Snell envelope of X before the horizon, the Snell envelope solves the recursion of the value of the Dynkin game of X and Y.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.DynkinGame\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem dynkin_game_value_snell {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} {N : ℕ} (hX : Adapted 𝓕 X)\n    (hXi : ∀ i, Integrable (X i) P)\n    (hY : ∀ i < N, ∀ᵐ ω ∂P, snellEnvelope P 𝓕 Set.univ X N i ω ≤ Y i ω) :\n    IsDynkinValue P 𝓕 X Y (snellEnvelope P 𝓕 Set.univ X N) N :=\n  isDynkinValue_snellEnvelope hX hXi hY\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "Y. Kifer, Dynkin's games and Israeli options",
+        "citations": [
+          {
+            "key": "Kifer2013",
+            "locator": "cited for the subject"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon."
+      }
     }
   ]
 }

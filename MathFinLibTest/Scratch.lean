@@ -1,3 +1,5 @@
+import MathFinLib.Probability.Discrete.FiniteBellmanOptimality
+import MathFinLib.Probability.Discrete.DynkinGame
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Models.BlackScholes.BlackScholesTimeValue
 import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow
@@ -6,6 +8,57 @@ import MathFinLib.Probability.Brownian.SDE.ScalarFlow
 import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 import MathFinLib.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
 import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
+
+namespace S_mf_snell_first_contact_optimal_exercise_dates
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib
+
+theorem first_contact_optimal_exercise_dates {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {E : Set ℕ}
+    {Z : ℕ → Ω → ℝ} (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {τ : Ω → ℕ}
+    (hτ : IsStoppingTime 𝓕 (fun ω ↦ (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N)
+    (hE : ∀ ω, τ ω ∈ E ∨ τ ω = N) :
+    ∫ ω, Z (τ ω) ω ∂P ≤ ∫ ω, Z (snellContactOn P 𝓕 E Z N ω) ω ∂P :=
+  snellContactOn_optimal ha hi hτ hb hE
+
+end
+end S_mf_snell_first_contact_optimal_exercise_dates
+
+namespace S_mf_dynkin_game_saddle_point
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib
+
+theorem dynkin_game_value {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
+    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} (hX : Adapted 𝓕 X)
+    (hY : Adapted 𝓕 Y) (hXi : ∀ i, Integrable (X i) P) (hYi : ∀ i, Integrable (Y i) P) {N : ℕ}
+    (hXY : ∀ i < N, ∀ ω, X i ω ≤ Y i ω) :
+    ∃ τ' σ' : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ' ω : WithTop ℕ)) ∧
+      (IsStoppingTime 𝓕 fun ω ↦ (σ' ω : WithTop ℕ)) ∧ (∀ ω, τ' ω ≤ N) ∧ (∀ ω, σ' ω ≤ N) ∧
+      (∀ σ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) → (∀ ω, σ ω ≤ N) →
+        ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P ≤ ∫ ω, dynkinPayoff X Y τ' σ ω ∂P) ∧
+      ∀ τ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ)) → (∀ ω, τ ω ≤ N) →
+        ∫ ω, dynkinPayoff X Y τ σ' ω ∂P ≤ ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P :=
+  (isDynkinValue_dynkinValue hX hY hXi hYi N).exists_saddle hX hY hXi hYi hXY
+
+end
+end S_mf_dynkin_game_saddle_point
+
+namespace S_mf_dynkin_game_snell_envelope
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib
+
+theorem dynkin_game_value_snell {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} {N : ℕ} (hX : Adapted 𝓕 X)
+    (hXi : ∀ i, Integrable (X i) P)
+    (hY : ∀ i < N, ∀ᵐ ω ∂P, snellEnvelope P 𝓕 Set.univ X N i ω ≤ Y i ω) :
+    IsDynkinValue P 𝓕 X Y (snellEnvelope P 𝓕 Set.univ X N) N :=
+  isDynkinValue_snellEnvelope hX hXi hY
+
+end
+end S_mf_dynkin_game_snell_envelope
 
 namespace S_mf_bs_delta_hedge_self_financing_strategy
 section

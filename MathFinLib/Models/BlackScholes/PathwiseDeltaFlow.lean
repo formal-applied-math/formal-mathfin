@@ -75,7 +75,7 @@ theorem exists_hasDerivAt_europeanCall_europeanPut_of_tangentFlow
       (fun _ x _ (_ : Unit) ↦ σ * x ()) := by
     refine isDifferentiableCoeff_scalar (b := fun _ y ↦ r * y) (σ := fun _ y _ ↦ σ * y)
       (by unfold Function.uncurry; fun_prop)
-      (measurable_pi_lambda _ fun _ ↦ measurable_snd.const_mul σ)
+      (by unfold Function.uncurry; fun_prop)
       (fun _ ↦ by fun_prop) (fun _ ↦ differentiable_pi.2 fun _ ↦ by fun_prop)
       (fun _ ↦ ⟨0, fun _ _ ↦ ⟨by simp, ?_⟩⟩) (fun _ ↦ ⟨max |r| |σ|, fun _ _ x ↦ ⟨?_, ?_⟩⟩)
     · exact (pi_norm_le_iff_of_nonneg le_rfl).2 fun _ ↦ by simp

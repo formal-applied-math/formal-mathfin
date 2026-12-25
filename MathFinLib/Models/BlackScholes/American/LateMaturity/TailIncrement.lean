@@ -153,7 +153,9 @@ private theorem tailIncrementGauge_initial_pos {k h δ x : ℝ} (hk : 0 < k)
   have hp := canonicalPrice_tailSolution hk hhk
   apply div_pos _ ((profile_data hk.le).pos x)
   unfold canonicalTimeIncrement
-  rw [zero_add,hp.initial]
+  rw [zero_add]
+  change 0 < canonicalSurface k h x δ - canonicalSurface k h x 0
+  rw [hp.initial]
   apply sub_pos.mpr
   apply hp.continuation x δ hδ
   rw [rightBoundary_eq hδ]
@@ -210,7 +212,8 @@ theorem canonicalIncrementGauge_fit_of_same_boundary {k h δ t : ℝ} (hk : 0 < 
   have hp := canonicalPrice_tailSolution hk hhk
   have htδ := add_pos_of_pos_of_nonneg ht hδ
   have hval : canonicalTimeIncrement k h δ (canonicalLogBoundary k h t) t = 0 := by
-    unfold canonicalTimeIncrement
+    change canonicalSurface k h (canonicalLogBoundary k h t) (t+δ)
+      - canonicalSurface k h (canonicalLogBoundary k h t) t = 0
     rw [hp.exercise _ (t+δ) htδ (by rw [rightBoundary_eq htδ, heq]),
       hp.exercise _ t ht (by rw [rightBoundary_eq ht]), sub_self]
   have hd₀ := Hyper.weak_smooth_fit hk hh ht

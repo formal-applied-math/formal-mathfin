@@ -277,10 +277,11 @@ theorem integral_convex_sub_eq [IsFiniteMeasure P] (hF : Martingale F 𝓕 P) {f
   have hfc : Continuous f :=
     continuousOn_univ.1 (hf.continuousOn isOpen_univ)
   have hm (t : ℝ≥0) : AEMeasurable (F t) P := (hF.integrable t).aemeasurable
-  have h0 : F 0 =ᵐ[P] P[F T | 𝓕 0] := (hF.condExp_ae_eq (zero_le T)).symm
+  have h0 : F 0 =ᵐ[P] P[F T | 𝓕 0] := (hF.condExp_ae_eq zero_le).symm
   have hi0 : Integrable (fun ω ↦ f (F 0 ω)) P := by
     have hlow (x : ℝ) : f 0 + derivWithin f (Iio 0) 0 * x ≤ f x := by
-      have := integral_nonneg (μ := hf.secondDerivMeasure) fun K ↦ outPayoff_nonneg K x
+      have := integral_nonneg (μ := hf.secondDerivMeasure) (f := fun K ↦ outPayoff K x)
+        fun K ↦ outPayoff_nonneg K x
       rw [(integral_outPayoff hf x).2] at this
       linarith
     refine integrable_of_le_of_le (hfc.comp_aestronglyMeasurable (hF.integrable 0).1)
