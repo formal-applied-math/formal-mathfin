@@ -523,6 +523,37 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
+
+All `full`. Twenty entries that were a lemma of a stronger one are folded into it
+([migration guide](migration-v4.md)); these are new.
+
+- **Volterra equations with a singular kernel** (`sc-volterra-lipschitz-existence`,
+  `sc-volterra-lipschitz-uniqueness`, `sc-volterra-fractional-constant-volatility`,
+  `sc-volterra-pathwise-lipschitz`). Lipschitz coefficients, a kernel with Hölder increments in `L²`,
+  such as `t^(H−1/2)`, and a continuous deterministic forcing give exactly one solution with
+  continuous paths. For a constant volatility and no drift its law at each time is Gaussian with
+  variance `σ² t^(2H)/(2H)`. Not covered: coefficients that are only Hölder in the state, as the square
+  root of rough Heston, and a random forcing in the existence statement.
+- **Control** (`sc-hjb-value-unique-viscosity`, `sc-perpetual-power-geometric-brownian`). When a
+  control attains the maximum, a bounded `C²` solution of the stationary equation is its only bounded
+  viscosity solution and the value of the problem. That the value function solves the equation without a `C²` solution is not proved.
+- **Stopping** (`mf-dynkin-game-saddle-point`, `mf-dynkin-game-snell-envelope`,
+  `mf-snell-first-contact-optimal-exercise-dates`). The backward recursion is the value of the stopping
+  game of two players and gives the two optimal stopping times; discrete time, finite horizon.
+- **Convex order** (`mf-convex-order-call-prices`, `mf-convex-payoff-two-laws-call-prices`). Two laws are
+  in convex order exactly when their means agree and the calls are ordered at every strike, and then
+  one martingale step joins them.
+- **Black–Scholes** (`mf-bs-call-time-value-local-time`, `mf-bs-delta-hedge-stock-numeraire`,
+  `mf-bs-pathwise-delta-along-the-flow`). The time value of a call is half the mean local time at the
+  strike, at the rate zero. The delta hedge stays self-financing with the stock as numéraire. The
+  delta of a call or a put is the mean of the derivative along the flow.
+- **Jumps** (`mf-kou-esscher-parameter`, `sc-jump-intensity-compensator`, `sc-ito-levy-continuous-part`).
+  Exactly one Esscher measure prices the stock in Kou's model. A random measure with an intensity has
+  the predictable compensator it should have. No option price in Kou's model is proved.
+- **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
+  expected shortfall have derivative zero at almost every portfolio.
+
 ### Stochastic Volterra equations: the solution notion (2026-12-25)
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, from
@@ -540,8 +571,8 @@ noise is square integrable; the integrand is also predictable.
   solution is an adapted process with continuous paths that satisfies the equation. The
   integrability of the integrands need not be asked.
 
-Not proved: existence, uniqueness, and Hölder continuity of the paths for kernels other than `1`. A
-solution whose paths are not continuous is not covered. The question MF-OP-001, on pathwise uniqueness
+Existence and uniqueness for other kernels are the entries of the section above. Hölder continuity of
+the paths is not proved. A solution whose paths are not continuous is not covered. The question MF-OP-001, on pathwise uniqueness
 in the rough Heston variance equation, can now be stated with this notion; it stays open.
 
 ### Verification for the HJB equation on an infinite horizon (2026-12-25)
@@ -6762,8 +6793,9 @@ price and Merton's series". Not covered:
 
 ### The law of the price, as a measure (2026-10-08)
 
-Four entries added, all `full`: `mf-price-law-change-of-variables`, `mf-jump-diffusion-price-law`,
-`mf-black-scholes-price-law` and `mf-merton-price-law`. Corpus 513 → 517. Files:
+Entries, all `full`: `mf-jump-diffusion-price-law`, `mf-black-scholes-price-law` and
+`mf-merton-price-law`. The change of variables below had an entry of its own until 2026-12-25; it is
+a step of the first. Files:
 `Models/Jumps/JumpDiffusionDensity.lean` and `Models/Jumps/JumpDiffusionDigital.lean`.
 
 - The change of variables. For any `f` and `S > 0`, the image of `f(y) dy` under `y ↦ Seʸ` is
@@ -7897,10 +7929,8 @@ volatility.
 |---|---|---|---|
 | `mf-impliedvol-bisection` | For `K, S, T > 0`, any `r`, and a bracket `0 < σ_lo < σ_hi` with `bsCallFormula(σ_lo) < C_obs < bsCallFormula(σ_hi)`: an implied volatility `σ ∈ (σ_lo, σ_hi)` exists and is the only positive one; after `n` halvings (`n = 0` is the midpoint of `[σ_lo, σ_hi]`) the bisection estimate is within `(σ_hi − σ_lo)/2ⁿ⁺¹` of `σ`, and the estimates converge to `σ` | `MathFinLib/Models/BlackScholes/BisectionIV.lean`, `MathFinLib.impliedVol_bisection_converges` (generic core: `MathFinLib/Probability/Analysis/Bisection.lean`) | `full` |
 
-`mf-impliedvol-bracket`'s description used to call its lemma "the
-bisection-method correctness statement". The lemma proves only that the bracket
-contains exactly one root, so the description now says that and points here
-for convergence. Its proof now consumes Mathlib's `intermediate_value_Ioo` for
+The lemma that the bracket contains exactly one root had an entry of its own,
+`mf-impliedvol-bracket`, until 2026-12-25; it is a step of this one. Its proof now consumes Mathlib's `intermediate_value_Ioo` for
 existence and uses strict monotonicity only for uniqueness; the statement is
 unchanged. The textbook bisection theorem for a merely continuous `f` with a
 sign change (convergence to *some* root) is now formalized — see the
@@ -8579,7 +8609,7 @@ tagged).
 > the `L²` closure of the library's marked simple integrands.
 >
 > **Prior (2026-07-16, multi-asset matrix Riccati):** the two matrix-Riccati `full` entries
-> `mf-mm-matrix-riccati` / `mf-mm-matrix-value` (`Markets/Microstructure/MatrixMarketMakingRiccati`, BEGV
+> `mf-mm-matrix-riccati` (part of the next since 2026-12-25) / `mf-mm-matrix-value` (`Markets/Microstructure/MatrixMarketMakingRiccati`, BEGV
 > Proposition 2): the spectral-reduction closed form `a(t) = U·diag(riccatiCoeff(λᵢ))·Uᴴ` solving
 > `a'(t) = a(t)·a(t) − Â·Â` and its market-making instantiation `A' = 2·A·D₊·A − (γ/2)·Σ`; the
 > `B`/`C` coefficients, general-`d` value verification, and optimal-control substrate remain deferred.
@@ -8588,7 +8618,7 @@ tagged).
 > **301 full + 18 wrappers = 319/333 delivery-ready**, 14 reduced cores, 0 placeholders. Three new
 > `full` entries open optimal **market making** (`Markets/Microstructure/MarketMakingRiccati`) — the single-asset
 > (`d = 1`) closed-form approximation of Bergault–Evangelista–Guéant–Vieira (arXiv:1810.04383): the
-> Riccati coefficient `mf-mm-riccati` (`a(t) = Â·tanh(Â(T−t))` solves `a' = a² − Â²`; the `tanh`
+> Riccati coefficient `mf-mm-riccati`, part of `mf-mm-matrix-value` since 2026-12-25 (`a(t) = Â·tanh(Â(T−t))` solves `a' = a² − Â²`; the `tanh`
 > derivative is derived locally, Mathlib carrying none at this pin), the value-function verification
 > `mf-mm-value-function` (the quadratic ansatz `θ̌ = −Aq² − Bq − C` solves the **approximate**
 > quadratic-Hamiltonian Hamilton–Jacobi equation given the Riccati/linear ODE system — Prop. 1 at
@@ -8689,7 +8719,7 @@ tagged).
 > two-date geometric-Asian **log-driver** `(B_s + B_t)/2` — the Gaussian part of `log √(S_s·S_t)` under GBM —
 > is Gaussian `N(0, (3s+t)/4)`, the variance the Brownian covariance sum `(s + 2·min(s,t) + t)/4`. This turns
 > the geometric average into a priceable lognormal, complementing the AM-GM payoff bound
-> `mf-asian-geom-le-arith-two`. The enabling brick is `Probability/Brownian/Wiener/WienerIntegralIndicator.wienerIntegralLp_stepIndicator`
+> `mf-asian-geom-price-le-arith`. The enabling brick is `Probability/Brownian/Wiener/WienerIntegralIndicator.wienerIntegralLp_stepIndicator`
 > (`∫ 𝟙_{(s,t]} dB = B_t − B_s`, from `LinearMap.extendOfNorm_eq` on the single-basis coefficient), which lets
 > a sum of Brownian values be read as a single Wiener integral of a deterministic step kernel — the same route
 > the Vasicek bond price takes for the *integrated* rate; here the kernel is a sum of indicators. The law then
@@ -9118,8 +9148,8 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > strengthens the phase-34 expectation-level limit;
 > `VarianceSwapDriftImmunity.lean`, first pricing consumer of
 > `ItoProcessQV`), `mf-first-to-default-spread` (FtD basket spread = Σ
-> single-name hazards under independence — `ExpMin.minimum_survival`
-> bridged into the `Credit.lean` vocabulary; `FirstToDefault.lean`),
+> single-name hazards under independence; since 2026-12-25 for any hazard curves,
+> `firstToDefault_survivalFromIntensity` in `FirstToDefault.lean`),
 > `dist-poisson-pgf` (the Poisson pgf `E[x^N] = e^{r(x−1)}` for every real
 > `x`, absent from Mathlib; `PoissonPgf.lean`), and the Merton (1976)
 > jump-diffusion trio (`mf-merton-call-series`,
