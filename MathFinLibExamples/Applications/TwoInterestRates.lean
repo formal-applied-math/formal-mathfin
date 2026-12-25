@@ -445,10 +445,7 @@ theorem lintegral_iSup_stateDensity_sq_ne_top (hW : IsPreBrownianReal W μ)
   · exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top (lintegral_sq_pathAssets_le hW _ _ le_rfl)
   · refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.coe_ne_top (r := T)) (hcE (-ρ))) ?_
     rw [← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
-    refine lintegral_mono fun ω ↦ sq_setLIntegral_timeMeasure_le ?_
-    change Measurable fun s ↦ ‖-ρ * H s ω‖ₑ
-    simp only [eNorm_mul]
-    exact (hHm.comp measurable_prodMk_right).const_mul _
+    exact lintegral_mono fun ω ↦ sq_setLIntegral_timeMeasure_le
   · exact hcE θ
 
 /-- **With one rate the solution of the backward equation is the price under the state-price

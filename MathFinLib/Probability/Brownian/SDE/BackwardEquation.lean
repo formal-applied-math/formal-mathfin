@@ -233,7 +233,7 @@ theorem IsLipschitzDriver.exists_isStronglyPredictable_comp {E F G : Type*}
       rw [lintegral_add_right _ h3]
       refine (sq_add_two_le _ _).trans ?_
       gcongr
-      exact sq_setLIntegral_timeMeasure_le h3
+      exact sq_setLIntegral_timeMeasure_le
     _ ≤ _ := by
       gcongr
       calc 2 * (T * ∫⁻ t in Ioc 0 T, (K * (‖Y t ω‖ₑ + ‖Z t ω‖ₑ)) ^ 2 ∂timeMeasure)
@@ -280,8 +280,8 @@ private lemma lintegral_sq_driver_le {φ δ z γ : ℝ≥0 × Ω → ℝ≥0∞}
   refine (pow_le_pow_left₀ zero_le h1 2).trans ((sq_add_three_le _ _ _).trans ?_)
   rw [mul_pow, mul_pow, mul_assoc, mul_assoc, mul_assoc, mul_assoc]
   gcongr
-  · exact sq_setLIntegral_timeMeasure_le (hsec hδ ω)
-  · exact sq_setLIntegral_timeMeasure_le (hsec hz ω)
+  · exact sq_setLIntegral_timeMeasure_le
+  · exact sq_setLIntegral_timeMeasure_le
 
 /-- **The driver in the energy inequality.** If `γ ≤ φ + K (δ + z)` and `δ ≤ S` up to `T`, then
 `2 n E ∫_t^T 2 δ γ` is at most `4 n E (S ∫₀ᵀ φ) + L ∫_t^T E δ² + E ∫_t^T z²` for
@@ -971,8 +971,6 @@ private lemma lintegral_sq_lintegral_le {F : Type*} [SeminormedAddCommGroup F] {
     {g : ℝ≥0 → Ω → F} (u : Lp E 2 (trimMeasureT (μ := μ) T ℱ))
     (h : ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, ‖g t ω‖ₑ ≤ c * ‖u (t, ω)‖ₑ) :
     ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖g t ω‖ₑ ∂timeMeasure) ^ 2 ∂μ ≤ (T * c ^ 2 : ℝ≥0) * ‖u‖ₑ ^ 2 := by
-  have hum (ω : Ω) : Measurable fun s ↦ ‖u (s, ω)‖ₑ :=
-    ((Lp.stronglyMeasurable u).mono ℱ.predictable_le_prod).eNorm.comp measurable_prodMk_right
   rw [enorm_sq_eq_lintegral u, ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
   refine lintegral_mono_ae ?_
   filter_upwards [h] with ω hω
@@ -982,7 +980,7 @@ private lemma lintegral_sq_lintegral_le {F : Type*} [SeminormedAddCommGroup F] {
     _ ≤ c ^ 2 * (T * ∫⁻ t in Ioc 0 T, ‖u (t, ω)‖ₑ ^ 2 ∂timeMeasure) := by
       rw [lintegral_const_mul' _ _ ENNReal.coe_ne_top, mul_pow]
       gcongr
-      exact sq_setLIntegral_timeMeasure_le (hum ω)
+      exact sq_setLIntegral_timeMeasure_le
     _ = _ := by
       push_cast
       ring

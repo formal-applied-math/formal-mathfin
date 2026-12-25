@@ -163,7 +163,7 @@ theorem lintegral_runningSup_sq_le (hB : IsBrownianFamily B ℱ μ)
     refine add_le_add (add_le_add le_rfl (mul_le_mul_right ?_ _))
       (mul_le_mul_right (sq_sum_le_card_mul _ _) _)
     rw [mul_pow, mul_assoc]
-    refine mul_le_mul_right ((sq_lintegral_le_measure_univ_mul (hG ω).aemeasurable).trans ?_) _
+    refine mul_le_mul_right ((sq_lintegral_le_measure_univ_mul _ _).trans ?_) _
     refine mul_le_mul_left ?_ _
     rw [Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
       ENNReal.ofReal_coe_nnreal]

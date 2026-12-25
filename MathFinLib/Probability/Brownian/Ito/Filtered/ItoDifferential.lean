@@ -472,6 +472,13 @@ theorem nullAugmentation (h : HasItoDifferential hB T X a σ)
     with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_congr rfl fun j _ ↦ (h2 j t ht).symm]
 
+/-- The values of a process with an Itô differential are measurable up to null sets. -/
+theorem aestronglyMeasurable (h : HasItoDifferential hB T X a σ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {t : ℝ≥0} (ht : t ≤ T) :
+    AEStronglyMeasurable (X t) μ := by
+  obtain ⟨Z, hZa, -, hZ⟩ := (h.nullAugmentation hBc).exists_version hBc le_sup_right
+  exact ((hZa t).mono (Filtration.le _ t)).aestronglyMeasurable.congr (hZ.mono fun ω h ↦ h t ht)
+
 /-- **Linearity**: `d(c X + d Y) = c dX + d dY`. -/
 theorem linearCombination (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (c d : ℝ) :

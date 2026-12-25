@@ -655,7 +655,7 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
     have hm : Measurable fun ω ↦ ‖X s ω - Z (φ n) s ω‖ₑ :=
       (((hX s).sub ((hZ (φ n)).adapted s)).mono (ℱ.le s)).eNorm
     refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
-    refine (sq_lintegral_le_measure_univ_mul hm.aemeasurable).trans ?_
+    refine (sq_lintegral_le_measure_univ_mul _ _).trans ?_
     rw [measure_univ, one_mul]
     refine (hsq n s hs).trans ?_
     have h22 : (2 ^ 2 : ℝ≥0∞) = 4 := by norm_num
