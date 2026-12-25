@@ -964,3 +964,23 @@ Only the module names change; the declarations keep theirs.
 | `gaussianPDFReal_le_inv_sqrt` in `Models.Jumps.JumpDiffusionDensity` | The same name in `Probability.Gaussian.StandardNormal`. |
 | `exists_isLocalMartingale_localItoMod_ae_eq`, with almost surely continuous paths | The same name; every path is continuous. |
 | `second_FTAP_single_period_complete` | The same name; uniqueness of the fair probability and replication are two statements. |
+
+### Modules that are gone
+
+These modules are not in the library any more, and neither are their auxiliary lemmas. The second
+column says where their results are now. The names are relative to `MathFinLib`.
+
+| Modules of v3.1.0 | Now |
+|---|---|
+| `Models.BlackScholes.American.Stopping.Brownian.CompletedSpace` | `Probability.Martingales.CompletedFiltration` |
+| `…Stopping.Verification.FirstContact`, `…Stopping.Verification.RectangleExit` | `exitCap` and `exitRule`; see *One exit time* |
+| `Models.StochVol.Heston.CIRApproximation`, `CIRNegativePart`, `CIRNonneg`, `CIRRegularity`, `CIRRegularized`, `CIRStrong`, `CIRYamada`, `SDEStability`, `YamadaCalculus`, `YamadaSmoothing` | `Probability.Brownian.SDE.SquareRootDiffusion` and `Probability.Brownian.SDE.HolderSolution` |
+| `Models.StochVol.Heston.CommonHestonState`, `CommonHestonIto`, `CommonFeynmanKac` | `Models.StochVol.Heston.State` and `Models.StochVol.Heston.PricingEquation` |
+| `Models.StochVol.Heston.CommonAffineCalc`, `CommonAffineTest` | `Models.StochVol.Heston.LaplaceGenerator` and `Probability.Brownian.SDE.ExponentialAffine` |
+| `Probability.Brownian.Ito.Filtered.LipschitzSDE`, `SDEGlobal`; `Probability.Brownian.SDE.SDEPathwise`, `SDEUniqueness` | `Probability.Brownian.SDE.LipschitzSolution` and `Probability.Brownian.SDE.LipschitzEstimate` |
+| `Probability.Brownian.SDE.VolterraPicard` | `Probability.Brownian.SDE.PicardIteration` |
+| `Probability.Brownian.SDE.FeynmanKacFamily`, `FeynmanKacSDE` | `Probability.Brownian.SDE.FeynmanKac` and `Probability.Brownian.SDE.ScalarFeynmanKac` |
+| `Probability.Brownian.Reflected.ReflectedPicard`, `ReflectedSDEBounds` | `Probability.Brownian.Reflected.ReflectedLipschitzSDE` |
+| `Probability.Brownian.Ito.ItoDriftBlock`, `ItoDriftExpectation`, `ItoDriftGapDecay`, `ItoDriftIncrementEnergy`, `ItoDriftMomentBounds`, `ItoDriftQuadraticCorrections`, `ItoDriftTaylorRemainder`, `ItoDriftWeightedIsometry` | `Probability.Brownian.SDE.ItoExpectation` |
+| `Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed`, `ItoFormulaAdaptedTD`, `ItoFormulaAdaptedUnbounded`, `ItoFormulaTwoFactorCutoff`, `ItoFormulaTwoFactorLocal`, `ItoFormulaTwoFactorTaylor`; `Probability.Brownian.Ito.Filtered.ContAdaptedDensity`, `DriftContinuous`, `ItoFormulaL2`, `ItoFormulaTime` | `Probability.Brownian.Ito.Filtered.PredictableItoFormula`, `LocalItoFormulaScalar` and `ItoDifferential` |
+| `Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite`, `ItoProcessLocalMartingale` | `Probability.Brownian.Ito.Filtered.ItoHalfLine` and `HasItoDifferential.isLocalMartingale_iff` |
