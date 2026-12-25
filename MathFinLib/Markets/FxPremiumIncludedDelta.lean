@@ -92,19 +92,16 @@ section GarmanKohlhagen
 
 variable {S K r_d r_f σ τ : ℝ}
 
-private lemma exp_foreign_mul_exp_diff (r_d r_f τ : ℝ) :
-    exp (-(r_f * τ)) * exp (-((r_d - r_f) * τ)) = exp (-(r_d * τ)) := by
-  rw [← Real.exp_add]
-  ring_nf
-
 /-- **The premium-included call delta** is `(K / S) e^{−r_d τ} Φ(d₂)`. -/
 theorem fxPremiumIncludedDelta_bsDivCallPrice (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hτ : 0 < τ) :
     fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K r_d r_f σ s τ) S
       = K / S * exp (-(r_d * τ)) * Phi (bsd2 S K (r_d - r_f) σ τ) := by
+  have h : exp (-(r_d * τ)) = exp (-(r_f * τ)) * exp (-((r_d - r_f) * τ)) := by
+    rw [← Real.exp_add]
+    ring_nf
   rw [fxPremiumIncludedDelta, (hasDerivAt_bsDivCallPrice_S hK hσ hS hτ).deriv,
-    bsDivCallPrice_eq_formula hS hK hσ hτ, bsDivCallFormula, bsCallFormula,
-    ← exp_foreign_mul_exp_diff r_d r_f τ]
+    bsDivCallPrice_eq_formula hS hK hσ hτ, bsDivCallFormula, bsCallFormula, h]
   field_simp
   ring
 
@@ -113,9 +110,11 @@ theorem fxPremiumIncludedDelta_bsDivPutPrice (hS : 0 < S) (hK : 0 < K) (hσ : 0 
     (hτ : 0 < τ) :
     fxPremiumIncludedDelta (fun s ↦ bsDivPutPrice K r_d r_f σ s τ) S
       = -(K / S * exp (-(r_d * τ)) * Phi (-bsd2 S K (r_d - r_f) σ τ)) := by
+  have h : exp (-(r_d * τ)) = exp (-(r_f * τ)) * exp (-((r_d - r_f) * τ)) := by
+    rw [← Real.exp_add]
+    ring_nf
   rw [fxPremiumIncludedDelta, (hasDerivAt_bsDivPutPrice_S hK hσ hS hτ).deriv,
-    bsDivPutPrice_eq_formula hS hK hσ hτ, bsDivPutFormula, bsPutFormula,
-    ← exp_foreign_mul_exp_diff r_d r_f τ]
+    bsDivPutPrice_eq_formula hS hK hσ hτ, bsDivPutFormula, bsPutFormula, h]
   field_simp
   ring
 
@@ -145,22 +144,23 @@ theorem exp_mul_fxPremiumIncludedDelta_bsDivPutPrice (hS : 0 < S) (hK : 0 < K) (
 
 /-! ## The two at-the-money strikes -/
 
-private lemma log_div_add_eq_zero_iff (hS : 0 < S) (hK : 0 < K) (a : ℝ) :
-    log (S / K) + a = 0 ↔ K = S * exp a := by
-  rw [log_div hS.ne' hK.ne', ← Real.log_injOn_pos.eq_iff (mem_Ioi.2 hK)
-    (mem_Ioi.2 (mul_pos hS (exp_pos a))), log_mul hS.ne' (exp_pos a).ne', log_exp]
+private lemma eq_fxForward_mul_exp_iff (hS : 0 < S) (hK : 0 < K) (a : ℝ) :
+    K = fxForward S r_d r_f τ * exp a ↔ log (S / K) + ((r_d - r_f) * τ + a) = 0 := by
+  rw [fxForward, mul_assoc, ← Real.exp_add, log_div hS.ne' hK.ne',
+    ← Real.log_injOn_pos.eq_iff (mem_Ioi.2 hK) (mem_Ioi.2 (mul_pos hS (exp_pos _))),
+    log_mul hS.ne' (exp_pos _).ne', log_exp]
   constructor <;> intro h <;> linarith
 
 private lemma bsd1_eq_zero_iff (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     bsd1 S K (r_d - r_f) σ τ = 0 ↔ K = fxForward S r_d r_f τ * exp (σ ^ 2 * τ / 2) := by
   rw [bsd1, div_eq_zero_iff, or_iff_left (mul_pos hσ (sqrt_pos.2 hτ)).ne',
-    log_div_add_eq_zero_iff hS hK, fxForward, mul_assoc, ← Real.exp_add]
+    eq_fxForward_mul_exp_iff hS hK]
   ring_nf
 
 private lemma bsd2_eq_zero_iff (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     bsd2 S K (r_d - r_f) σ τ = 0 ↔ K = fxForward S r_d r_f τ * exp (-(σ ^ 2 * τ / 2)) := by
   rw [bsd2_eq hσ hτ, div_eq_zero_iff, or_iff_left (mul_pos hσ (sqrt_pos.2 hτ)).ne',
-    log_div_add_eq_zero_iff hS hK, fxForward, mul_assoc, ← Real.exp_add]
+    eq_fxForward_mul_exp_iff hS hK]
   ring_nf
 
 private lemma Phi_sub_Phi_neg_eq_zero_iff (x : ℝ) : Phi x - Phi (-x) = 0 ↔ x = 0 := by
