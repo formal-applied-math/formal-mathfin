@@ -108,6 +108,7 @@ graph TD
   nflvr["No free lunch with vanishing risk"]:::proved
   onePeriodOptimalPortfolio["Optimal portfolio in one period"]:::proved
   optimalDividendProblem["The optimal dividend problem of several insurers"]:::proved
+  optimalPlanBidAsk["Optimal consumption plan at bid and ask prices"]:::proved
   pathCovariation["The covariation of one path along grids"]:::proved
   poissonProcess["Poisson process"]:::proved
   poissonRandomMeasure["Poisson random measure"]:::proved
@@ -185,6 +186,7 @@ graph TD
   noncentralChiSquared["The noncentral chi-squared law"]:::proved
   pricingFunctional["The pricing functional"]:::proved
   pricingMeasure["Pricing measure"]:::proved
+  proportionalCostMarket["Markets with proportional transaction costs and consistent price systems"]:::proved
   quadraticCovariation["Quadratic covariation"]:::proved
   realErf["The error function erf, erfc and erfinv"]:::proved
   sigmaMartingale["σ-martingales"]:::proved
@@ -289,6 +291,7 @@ graph TD
   riskParityNAsset["N-asset risk parity exists and is unique"]:::proved
   robustBinomialDuality["Quasi-sure duality for the robust multi-period binomial model"]:::proved
   robustSnellOneLawDiscrete["One law and discrete time: the library's Snell envelope"]:::proved
+  shadowPriceFinite["Shadow prices exist on a finite probability space"]:::proved
   singleIndexVarianceByBeta["Single-index variance decomposition by portfolio beta"]:::proved
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
@@ -758,7 +761,6 @@ graph TD
     mertonConsumption["Merton's consumption and investment problem on an infinite horizon"]:::frontier
     noTradeRegionLongRun["The no-trade region of long-run growth and its width at small costs"]:::frontier
     shadowPriceContinuous["Shadow prices for continuous price processes"]:::frontier
-    shadowPriceFinite["Shadow prices exist on a finite probability space"]:::frontier
     timeInconsistentEquilibrium["Relaxed equilibria under time inconsistency"]:::frontier
     transactionCostDuality["Utility duality under proportional transaction costs"]:::frontier
     verificationControlledJumps["Verification for the control of intensities with finitely many states"]:::frontier
@@ -779,7 +781,6 @@ graph TD
     transientImpactOptimal["Optimal schedules in continuous time: the Fredholm condition (Gatheral-Schied-Slynko)"]:::frontier
   end
   subgraph frontier_market["⏳ frontier · Positions and markets"]
-    proportionalCostMarket["Markets with proportional transaction costs and consistent price systems"]:::frontier
     brownianSuperreplicationDuality["One superhedging duality for the Brownian market"]:::frontier
   end
   subgraph frontier_probabilityAnalysis["⏳ frontier · Probability · Analysis and convexity"]
@@ -934,6 +935,8 @@ graph TD
   contractValue --> pricingFunctional
   market --> pricingFunctional
   market --> pricingMeasure
+  localMartingale --> proportionalCostMarket
+  market --> proportionalCostMarket
   integralOperator --> quadraticCovariation
   standardNormalCdf --> realErf
   integralOperator --> sigmaMartingale
@@ -1112,6 +1115,8 @@ graph TD
   universallyMeasurableSection --> robustBinomialDuality
   robustSnellEnvelope --> robustSnellOneLawDiscrete
   snellEnvelope --> robustSnellOneLawDiscrete
+  localMartingale --> shadowPriceFinite
+  optimalPlanBidAsk --> shadowPriceFinite
   portfolioVariance --> singleIndexVarianceByBeta
   snellEnvelope --> snellDoobDecomposition
   doobDecomposition --> snellDoobDecomposition
@@ -4314,8 +4319,6 @@ graph TD
   emm --> nondominatedModel
   conditionalLaws --> nondominatedModel
   allMartingaleLaws --> nondominatedModel
-  market --> proportionalCostMarket
-  localMartingale --> proportionalCostMarket
   sdeLipschitzSolution --> relaxedControlledDiffusion
   jumpDiffusionDrivers --> scaleFunction
   itoIntegralClm --> stochasticVolterraEquation
@@ -4518,7 +4521,6 @@ graph TD
   semistaticNoArbitrage --> semistaticFtap
   dmwFtap --> semistaticFtap
   transactionCostDuality --> shadowPriceContinuous
-  proportionalCostMarket --> shadowPriceFinite
   americanPrice --> shoutFloorValue
   bsCall --> shoutFloorValue
   putCallParity --> shoutFloorValue
@@ -4605,6 +4607,7 @@ graph TD
 | `def:nflvr` No free lunch with vanishing risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anflvr%22%20in%3Abody) |
 | `def:one-period-optimal-portfolio` Optimal portfolio in one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aone-period-optimal-portfolio%22%20in%3Abody) |
 | `def:optimal-dividend-problem` The optimal dividend problem of several insurers | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aoptimal-dividend-problem%22%20in%3Abody) |
+| `def:optimal-plan-bid-ask` Optimal consumption plan at bid and ask prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aoptimal-plan-bid-ask%22%20in%3Abody) |
 | `def:path-covariation` The covariation of one path along grids | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-covariation%22%20in%3Abody) |
 | `def:poisson-process` Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-process%22%20in%3Abody) |
 | `def:poisson-random-measure` Poisson random measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apoisson-random-measure%22%20in%3Abody) |
@@ -4682,6 +4685,7 @@ graph TD
 | `def:noncentral-chi-squared` The noncentral chi-squared law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anoncentral-chi-squared%22%20in%3Abody) |
 | `def:pricing-functional` The pricing functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-functional%22%20in%3Abody) |
 | `def:pricing-measure` Pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apricing-measure%22%20in%3Abody) |
+| `def:proportional-cost-market` Markets with proportional transaction costs and consistent price systems | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aproportional-cost-market%22%20in%3Abody) |
 | `def:quadratic-covariation` Quadratic covariation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aquadratic-covariation%22%20in%3Abody) |
 | `def:real-erf` The error function erf, erfc and erfinv | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Areal-erf%22%20in%3Abody) |
 | `def:sigma-martingale` σ-martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asigma-martingale%22%20in%3Abody) |
@@ -4786,6 +4790,7 @@ graph TD
 | `thm:risk-parity-n-asset` N-asset risk parity exists and is unique | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-parity-n-asset%22%20in%3Abody) |
 | `thm:robust-binomial-duality` Quasi-sure duality for the robust multi-period binomial model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-binomial-duality%22%20in%3Abody) |
 | `thm:robust-snell-one-law-discrete` One law and discrete time: the library's Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-snell-one-law-discrete%22%20in%3Abody) |
+| `thm:shadow-price-finite` Shadow prices exist on a finite probability space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-finite%22%20in%3Abody) |
 | `thm:single-index-variance-by-beta` Single-index variance decomposition by portfolio beta | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingle-index-variance-by-beta%22%20in%3Abody) |
 | `thm:snell-doob-decomposition` Doob decomposition of the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-doob-decomposition%22%20in%3Abody) |
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
@@ -5247,7 +5252,6 @@ graph TD
 | `def:malliavin-derivative` The Malliavin derivative on Brownian paths | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amalliavin-derivative%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
-| `def:proportional-cost-market` Markets with proportional transaction costs and consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aproportional-cost-market%22%20in%3Abody) |
 | `def:relaxed-controlled-diffusion` Relaxed controlled diffusions | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Arelaxed-controlled-diffusion%22%20in%3Abody) |
 | `def:scale-function` The scale functions of a Lévy process without positive jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ascale-function%22%20in%3Abody) |
 | `def:stochastic-volterra-equation` Stochastic Volterra equations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-volterra-equation%22%20in%3Abody) |
@@ -5341,7 +5345,6 @@ graph TD
 | `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |
 | `thm:shadow-price-continuous` Shadow prices for continuous price processes | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-continuous%22%20in%3Abody) |
-| `thm:shadow-price-finite` Shadow prices exist on a finite probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-finite%22%20in%3Abody) |
 | `thm:shout-floor-value` The shout floor is the at-the-money put when r ≤ q | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashout-floor-value%22%20in%3Abody) |
 | `thm:siegel-paradox` Siegel's paradox | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asiegel-paradox%22%20in%3Abody) |
 | `thm:smile-wings-and-calendar` The left wing and calendar spreads of an arbitrage-free smile | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-wings-and-calendar%22%20in%3Abody) |
