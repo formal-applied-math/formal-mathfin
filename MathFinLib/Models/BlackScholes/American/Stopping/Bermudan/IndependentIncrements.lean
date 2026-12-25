@@ -22,7 +22,7 @@ conclusions follow.
   real strike and rate.
 * **The values of random walks converge to the value for `X`**, uniformly in the starting point,
   whenever the increments converge in the sense of characteristic functions
-  (`tendstoUniformly_walkStoppingValue_of_grid`).
+  (`tendstoUniformly_walkStoppingValue_stoppingValue`).
 
 ## Main results
 
@@ -120,8 +120,9 @@ characteristic function `exp (t ψ ξ)`. Let the steps of the `n`-th walk have t
 the time `h n`, with `h n > 0` in the end, `h n → 0` and `(φ_{ν n}(ξ) - 1) / h n → ψ ξ` for each
 `ξ`. Then for a reward `F t x` which is bounded and uniformly continuous on `[0, T] × ℝ`, the values
 of stopping the walks before `T` converge to the value of stopping `X` before `T`, uniformly in the
-starting point. The formula for the characteristic functions makes the laws `μ t` a convolution
-semigroup (`IsConvolutionSemigroup`), and the jumps of `X`, if there are any, are allowed. -/
+starting point. The formula for the characteristic functions determines the laws `μ t`, which form a
+convolution semigroup (`IsConvolutionSemigroup`), and the jumps of `X`, if there are any, are
+allowed. -/
 theorem tendstoUniformly_walkStoppingValue_stoppingValue {ι : Type*} {l : Filter ι}
     [l.IsCountablyGenerated] {ν : ι → Measure ℝ} [∀ n, IsProbabilityMeasure (ν n)] {ψ : ℝ → ℂ}
     {h : ι → ℝ≥0} (hμ : ∀ t ξ, charFun (μ t) ξ = Complex.exp (t * ψ ξ))
@@ -223,8 +224,9 @@ theorem tendsto_walkStoppingValue_logState (hW : IsFilteredPreBrownian W 𝓕 P)
 
 /-- **Law invariance of the American put value.** In any filtered probability space carrying a
 filtered pre-Brownian motion `W` with continuous paths, the American put value is the one computed
-on path space, `brownianAmericanPut`, for every real strike, rate, dividend yield and volatility:
-both are the limit of the same Gaussian recursions (`tendsto_walkStoppingValue_logState`). -/
+on path space, `brownianAmericanPut`, for every positive spot and every real strike, rate, dividend
+yield and volatility: both are the limit of the same Gaussian recursions
+(`tendsto_walkStoppingValue_logState`). -/
 theorem americanPutValue_eq_brownianAmericanPut (hW : IsFilteredPreBrownian W 𝓕 P)
     (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {K r q σ S : ℝ} (hS : 0 < S) (T : ℝ≥0) :
     americanPutValue P 𝓕 W K r q σ S T = brownianAmericanPut K r q σ S T := by

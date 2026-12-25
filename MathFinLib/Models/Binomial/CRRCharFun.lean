@@ -478,11 +478,8 @@ lemma tendsto_integral_put {r σ T S₀ K : ℝ} (hσ : 0 < σ) (hT : 0 < T) (hS
         ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal))) := by
   have hp (n : ℕ) : 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1 := crrProb_mem_Icc hna n
   have hcont : Continuous (fun x : ℝ ↦ max (K - S₀ * Real.exp x) 0) := by fun_prop
-  have hbound : ∀ x : ℝ, ‖max (K - S₀ * Real.exp x) 0‖ ≤ |K| := fun x ↦ by
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    calc max (K - S₀ * Real.exp x) 0
-        ≤ max K 0 := max_le_max (by nlinarith [mul_pos hS₀ (Real.exp_pos x)]) le_rfl
-      _ ≤ |K| := max_le (le_abs_self K) (abs_nonneg K)
+  have hbound : ∀ x : ℝ, ‖max (K - S₀ * Real.exp x) 0‖ ≤ |K| := fun x ↦
+    abs_put_payoff_le K (mul_pos hS₀ (Real.exp_pos x)).le
   have hconv := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp
     (crr_tendsto_gaussian_inDistribution hσ hT hp))
     (BoundedContinuousFunction.ofNormedAddCommGroup _ hcont _ hbound)

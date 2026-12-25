@@ -242,9 +242,10 @@ variable {G : ℝ → ℝ} {g : ℝ≥0 → Payoff Unit} {T : ℝ≥0} {Ω : Typ
   {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ] {S₀ m r σ : ℝ}
 
 /-- **The American price of the Cox–Ross–Rubinstein market converges to the American price of the
-Black–Scholes market.** Let `S₀, σ, T > 0`, let `W` have continuous paths, and let the physical
-drift `m` and the rate `r` be any real numbers. Let exercise at a time `t ≤ T` pay `G` of the spot
-at `t`, where `G` is bounded on `(0, ∞)` and uniformly continuous as a function of the log price.
+Black–Scholes market.** Let `S₀, σ, T > 0`, let `W` be a Brownian motion with continuous paths, and
+let the physical drift `m` and the rate `r` be any real numbers. Let exercise at a time `t ≤ T` pay
+`G` of the spot at `t`, where `G` is bounded on `(0, ∞)` and uniformly continuous as a function of
+the log price.
 For each large `n` take any pricing measure of the tree with `n` steps, under any physical law of
 the flips, and take any pricing measure of the Black–Scholes market. Then the American prices
 converge. -/
@@ -270,11 +271,11 @@ theorem tendsto_americanPrice_crrMarket (hW : IsPreBrownianReal W μ)
     (div_pos hT' (Nat.cast_pos.2 hcal.steps_pos)) (div_div_cancel₀ hT'.ne') hg hQn).symm
 
 /-- **The American put of the Cox–Ross–Rubinstein market converges to the American put of the
-Black–Scholes market.** Let `S₀, σ, T > 0` and let `W` have continuous paths; the strike `K`, the
-rate `r` and the physical drift `m` are any real numbers. The American prices of the put under any
-pricing measures of the trees with `n` steps converge to its American price under any pricing
-measure of the Black–Scholes market. For `K ≤ 0` the claim pays nothing and the statement is
-`0 → 0`. -/
+Black–Scholes market.** Let `S₀, σ, T > 0` and let `W` be a Brownian motion with continuous paths;
+the strike `K`, the rate `r` and the physical drift `m` are any real numbers. The American prices of
+the put under any pricing measures of the trees with `n` steps converge to its American price under
+any pricing measure of the Black–Scholes market. For `K ≤ 0` the claim pays nothing and the
+statement is `0 → 0`. -/
 theorem tendsto_americanPrice_crrMarket_europeanPutPayoff (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS₀ : 0 < S₀)
     (hσ : 0 < σ) (hT : 0 < T) (K : ℝ) {P Q : ℕ → Measure (ℕ → Bool)} {Q' : Measure Ω}
@@ -321,10 +322,10 @@ theorem tendsto_crr_price_europeanPut {P Q : ℕ → Measure (ℕ → Bool)} {K 
       field_simp]
   ring
 
-/-- **The early-exercise premium of the put converges.** Let `S₀, σ, T, K > 0`, let `W` have
-continuous paths, and let `r` and `m` be any real numbers. The American price less the European
-price of the put in the trees with `n` steps, under any pricing measures, converges to this
-difference in the Black–Scholes market, under any pricing measure. -/
+/-- **The early-exercise premium of the put converges.** Let `S₀, σ, T, K > 0`, let `W` be a
+Brownian motion with continuous paths, and let `r` and `m` be any real numbers. The American price
+less the European price of the put in the trees with `n` steps, under any pricing measures,
+converges to this difference in the Black–Scholes market, under any pricing measure. -/
 theorem tendsto_americanPrice_sub_price_crrMarket_put (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω) (hS₀ : 0 < S₀)
     (hσ : 0 < σ) (hT : 0 < T) {K : ℝ} (hK : 0 < K) {P Q : ℕ → Measure (ℕ → Bool)} {Q' : Measure Ω}

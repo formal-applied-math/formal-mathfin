@@ -3139,7 +3139,8 @@ attribute [blueprint "thm:binomial-american-market"
   of the market of the expected deflated exercise value with horizon $T$, is the Bellman price of
   the tree with $\lfloor T/h \rfloor$ steps. That Bellman price is also the Snell envelope of the
   discounted intrinsic value along the spot path at time zero (`americanPrice_eq_snellEnvelope`).
-  Without arbitrage, and with $T$ on the grid, every pricing measure gives this price
+  For a positive initial spot, without arbitrage and with $T$ on the grid, every pricing measure
+  gives this price
   (`americanPrice_eq_of_isPricingMeasure`). -/)]
   MathFinLib.Contracts.Binomial.americanPrice_market_coinFlipMeasure
 
@@ -3151,8 +3152,8 @@ attribute [blueprint "thm:crr-american-put-limit"
   $n \to \infty$, to the American put price of the Black–Scholes market. On both sides any pricing
   measure may be taken; the driving Brownian motion has continuous paths. The same holds for
   every payoff of the spot that is bounded and uniformly continuous in the log price
-  (`tendsto_americanPrice_crrMarket`), and the early-exercise premium of the put converges
-  (`tendsto_americanPrice_sub_price_crrMarket_put`). No rate of convergence is stated. -/)]
+  (`tendsto_americanPrice_crrMarket`), and for a positive strike the early-exercise premium of the
+  put converges (`tendsto_americanPrice_sub_price_crrMarket_put`). No rate of convergence is stated. -/)]
   MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff
 
 attribute [blueprint "thm:binomial-american-hedge"

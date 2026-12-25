@@ -30,7 +30,8 @@ with `N = ⌊T / h⌋₊`. Three identities chain:
 So the tree's backward recursion computes the supremum, over all stopping rules of the market, of
 the expected deflated exercise value: the optimal stopping problem, not only the recursion.
 
-Every pricing measure of the market is the risk-neutral law on the flips made by the horizon
+Let `S₀ > 0`, let the tree admit no arbitrage and let `T` be a date of the grid. Every pricing
+measure of the market is then the risk-neutral law on the flips made by the horizon
 (`trim_eq_of_isPricingMeasure`), and the stopping value sees only these flips. So every pricing
 measure gives the same American price.
 

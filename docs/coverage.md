@@ -708,16 +708,18 @@ bound at exponent one.
 `thm:crr-american-put-limit` leaves the frontier
 ([`AmericanLimit.lean`](../MathFinLib/Models/Binomial/AmericanLimit.lean)). For positive spot,
 volatility and maturity and any real strike and rate, the American put prices of the
-Cox–Ross–Rubinstein markets converge to the American put price of the Black–Scholes market
-(`tendsto_americanPrice_crrMarket_europeanPutPayoff`). Both are `Market.americanPrice`, the supremum
-over stopping rules, under any pricing measures. The same holds for every payoff of the spot that is
-bounded and uniformly continuous in the log price, and the premium for early exercise of the put
-converges (`tendsto_americanPrice_sub_price_crrMarket_put`). The Bellman prices of the tree converge
-uniformly in the spot.
+Cox–Ross–Rubinstein markets converge to the American put price of the Black–Scholes market, whose
+Brownian motion has continuous paths (`tendsto_americanPrice_crrMarket_europeanPutPayoff`). Both are
+`Market.americanPrice`, the supremum over stopping rules, under any pricing measures of the market
+and of the trees with many steps. The same holds for every payoff of the spot that is bounded and
+uniformly continuous in the log price. For a positive strike the premium for early exercise of the
+put converges (`tendsto_americanPrice_sub_price_crrMarket_put`). The Bellman prices of the tree
+converge uniformly in the spot.
 
-The limit theorem behind it speaks of no market. The values of stopping random walks converge to the
-value of stopping a process with stationary independent increments, jumps allowed, if the
-characteristic functions of the increments do
+The limit theorem behind it speaks of no market. Let the reward be bounded and uniformly continuous,
+and the horizon finite. The values of stopping random walks converge to the value of stopping a
+process with stationary independent increments, jumps allowed, if the characteristic functions of the
+increments do
 ([`IndependentIncrements.lean`](../MathFinLib/Models/BlackScholes/American/Stopping/Bermudan/IndependentIncrements.lean)).
 The walks are stopped on a coarse grid of dates, the values on one grid converge by weak convergence
 of the increments, and the grid is refined.
@@ -725,9 +727,10 @@ of the increments, and the grid is refined.
 Three `full` entries in `american_options.json`: `mf-crr-american-put-limit`,
 `mf-crr-american-put-premium-limit` and `mf-random-walk-stopping-values-limit`. Existing theorems
 became more general: the American price of the binomial market for any payoff of the spot
-(`americanPrice_market_coinFlipMeasure`) and under every pricing measure, the American put price of
-the Black–Scholes market under every pricing measure and for any real strike and rate, and the
-convergence of Bermudan values for any mesh and any bounded reward that is right-continuous in time
+(`americanPrice_market_coinFlipMeasure`) and under every pricing measure; the American put price of
+the Black–Scholes market under every pricing measure and for any real strike and rate, now for
+`σ > 0` where it asked `σ ≠ 0`; and the convergence of Bermudan values for any positive mesh that
+tends to `0` and any bounded reward that is right-continuous in time
 (`tendsto_stoppingValue_exerciseGrid`).
 
 Not proved: a rate of convergence, American claims that are unbounded in the spot or jump (the call

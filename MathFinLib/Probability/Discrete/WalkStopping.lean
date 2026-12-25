@@ -18,10 +18,13 @@ the date `i` in the state `x` pays `Z i x`. The value of the stopping problem is
 backward recursion `V i x = max (Z i x) (∫ V (i + 1) (x + y) dκ i(y))`.
 
 Let now the walk depend on `n`: its steps have the law `ν n` and last the time `h n → 0`, and the
-walk after about `t / h n` steps has in the limit the law `μ t`. Then the values of stopping before
-the time `T` converge, uniformly in the starting point, for every reward `F t x` which is bounded
-and uniformly continuous. Convergence of the laws of the paths does not give this at once, because a
-stopping rule may use all that is known. The proof compares three recursions.
+walk after about `t / h n` steps has in the limit the law `μ t`. Let the reward `F t x` be bounded
+and uniformly continuous, and let the values of the limit, stopped only at the dates of a grid,
+converge as the mesh tends to `0`. Then the values of stopping the walks before the time `T`
+converge to the same limit, uniformly in the starting point. `IndependentIncrements` identifies it
+as the value of stopping the limit process at any time. Convergence of the laws of the paths does
+not give this at once, because a stopping rule may use all that is known. The proof compares three
+recursions.
 
 * **The walk and the walk on a coarse grid.** Allow stopping only at the dates of a coarse grid. The
   value falls by at most `ω`, the largest expected loss from waiting until the next date of the
