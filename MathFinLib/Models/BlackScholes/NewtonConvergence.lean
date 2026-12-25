@@ -327,12 +327,15 @@ theorem impliedVol_newton_converges {K r S σ T C : ℝ} (hK : 0 < K) (hS : 0 < 
   have hmle : ∀ y ∈ Set.Icc (σ - δ) (σ + δ), m ≤ |bsVega K r S T y| := fun y hy ↦
     (hmin (hsub hy)).trans (le_abs_self _)
   refine ⟨δ, hδ0, L / (2 * m), by positivity, fun x₀ hx₀ ↦
-    ⟨newtonSeq_tendsto_root hroot hm0 hL0 hd hlip hmle hx₀ hbasin, fun n ↦ ?_⟩⟩
-  have hn := newtonSeq_error_le_geometric hroot hm0 hL0 hd hlip hmle hx₀ hbasin n
+    ⟨newtonSeq_tendsto_root (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+      hroot hm0 hL0 hd hlip hmle hx₀ hbasin, fun n ↦ ?_⟩⟩
+  have hn := newtonSeq_error_le_geometric (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+    hroot hm0 hL0 hd hlip hmle hx₀ hbasin n
   have hle : (1 / 2 : ℝ) ^ n * |x₀ - σ| ≤ δ :=
     (mul_le_of_le_one_left (abs_nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))).trans hx₀
   have h := abs_le.1 (hn.trans hle)
-  exact newtonStep_quadratic_error hroot hm0 hL0 hd hlip hmle
+  exact newtonStep_quadratic_error (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+    hroot hm0 hL0 hd hlip hmle
     ⟨by linarith [h.1], by linarith [h.2]⟩
 
 end MathFinLib

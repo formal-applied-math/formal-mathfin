@@ -134,7 +134,7 @@ theorem forceOfMortality_eq_of_survivalFunction_eq {μ : ℝ → ℝ} (hμ : Con
     Filter.eventually_of_mem (Ioi_mem_nhds hu) fun s hs ↦ by
       simp only [hS s (le_of_lt (show 0 < s from hs))]
   have h : HasDerivAt (fun s ↦ Real.log (survivalFromIntensity μ s)) (-μ u) u := by
-    convert (hasDerivAt_neg_log_survivalFromIntensity u hμ).neg using 1
+    convert (hasDerivAt_neg_log_survivalFromIntensity hμ u).neg using 1
     funext s
     simp
   rw [forceOfMortality, hev.deriv_eq, h.deriv, neg_neg]
