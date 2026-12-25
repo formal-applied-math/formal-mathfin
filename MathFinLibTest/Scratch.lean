@@ -745,7 +745,7 @@ theorem vasicekDeterministic_solves_ODE_thm
     ∀ t : ℝ, HasDerivAt (vasicekSDEMean r₀ θ κ) (κ * (θ - vasicekSDEMean r₀ θ κ t)) t := by
   refine ⟨fun t ht ↦ ?_, hasDerivAt_vasicekSDEMean r₀ θ κ⟩
   rw [integral_vasicekShortRate, Real.coe_toNNReal t ht.le]
-  refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_vasicekSDEMean r₀ θ κ t) ?_
+  refine (Filter.EventuallyEq.hasDerivAt_iff ?_).2 (hasDerivAt_vasicekSDEMean r₀ θ κ t)
   filter_upwards [eventually_gt_nhds ht] with s hs
   rw [integral_vasicekShortRate, Real.coe_toNNReal s hs.le]
 
