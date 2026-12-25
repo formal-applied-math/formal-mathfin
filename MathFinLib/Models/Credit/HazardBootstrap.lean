@@ -133,7 +133,7 @@ the segments**, restating `survival_product_eq_exp_sum` at the curve:
 `S(t n) = ∏ i < n, e^(−λ i · (t (i+1) − t i))`. -/
 theorem hazardSurvival_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)
     (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) :
-    hazardSurvival h (t n)
+    survivalFromIntensity h (t n)
       = ∏ i ∈ Finset.range n, rexp (-(lam i * (t (i+1) - t i))) := by
   have key := survival_product_eq_exp_sum n
     (fun i : Fin n ↦ lam (i : ℕ)) (fun i : Fin n ↦ t ((i : ℕ) + 1) - t (i : ℕ))
@@ -141,7 +141,7 @@ theorem hazardSurvival_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → 
       (f := fun x : ℕ ↦ rexp (-(lam x * (t (x + 1) - t x)))),
     Fin.sum_univ_eq_sum_range
       (f := fun x : ℕ ↦ lam x * (t (x + 1) - t x))] at key
-  rw [hazardSurvival, survivalFromIntensity]
+  rw [survivalFromIntensity]
   rw [show cumulativeIntensity h (t n) = ∑ i ∈ Finset.range n, lam i * (t (i+1) - t i) from
     cumHazard_piecewise_const t ht0 lam hh, ← key]
 
@@ -151,30 +151,32 @@ the segment hazard `λ i` — the forward hazard acts on the curve multiplicativ
 (Bagaria ch. 16, §16.4, the dictionary's last row). -/
 theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
     (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
-    hazardSurvival h (t (i+1))
-      = hazardSurvival h (t i) * hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i) := by
-  have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
+    survivalFromIntensity h (t (i+1))
+      = survivalFromIntensity h (t i) * survivalFromIntensity (fun _ ↦ lam i) (t (i+1) - t i) := by
+  have hflat : survivalFromIntensity (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
+    simp only [survivalFromIntensity_const_eq_survivalProbability, survivalProbability,
+        constantRateFactor, sub_zero]
   have hsplit : cumulativeIntensity h (t (i+1))
       = cumulativeIntensity h (t i) + lam i * (t (i+1) - t i) :=
     cumHazard_step ht0 hh i
   rw [hflat]
-  simp only [hazardSurvival, survivalFromIntensity, hsplit, neg_add, Real.exp_add]
+  simp only [survivalFromIntensity, hsplit, neg_add, Real.exp_add]
 
 /-- **The forward default probability of a segment**: the drop in survival across
 the segment is the survival at its start times the flat segment default probability
 `1 − e^(−λ i δ i)` — what a forward-starting protection prices off. The identity holds
 for every sign of `λ i · δ i`; when that product is negative the named quantity is not
 a probability of anything (the hypotheses leave the segment rate's sign free, as
-`hazardSurvival` itself does). -/
+`survivalFromIntensity` itself does). -/
 theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
     (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
-    hazardSurvival h (t i) - hazardSurvival h (t (i+1))
-      = hazardSurvival h (t i) * (1 - rexp (-(lam i * (t (i+1) - t i)))) := by
-  have hflat : hazardSurvival (fun _ ↦ lam i) (t (i+1) - t i)
+    survivalFromIntensity h (t i) - survivalFromIntensity h (t (i+1))
+      = survivalFromIntensity h (t i) * (1 - rexp (-(lam i * (t (i+1) - t i)))) := by
+  have hflat : survivalFromIntensity (fun _ ↦ lam i) (t (i+1) - t i)
       = rexp (-(lam i * (t (i+1) - t i))) := by
-    simp only [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
+    simp only [survivalFromIntensity_const_eq_survivalProbability, survivalProbability,
+        constantRateFactor, sub_zero]
   rw [hazardSurvival_segment_mul ht0 hh i, hflat]
   ring
 
@@ -188,7 +190,7 @@ would have to distinguish. -/
 theorem hazardSurvival_twoSegments :
     ∃ h : ℝ → ℝ, (∀ s : ℝ, s ∈ Set.uIoo 0 1 → h s = 0.02) ∧
       (∀ s : ℝ, s ∈ Set.uIoo 1 3 → h s = 0.05) ∧
-      hazardSurvival h 3 = rexp (-(0.02 * 1)) * rexp (-(0.05 * 2)) := by
+      survivalFromIntensity h 3 = rexp (-(0.02 * 1)) * rexp (-(0.05 * 2)) := by
   have h01 : Set.uIoo (0 : ℝ) 1 = Set.Ioo 0 1 := Set.uIoo_of_lt (by norm_num)
   have h13 : Set.uIoo (1 : ℝ) 3 = Set.Ioo 1 3 := Set.uIoo_of_lt (by norm_num)
   refine ⟨fun s ↦ if s < 1 then 0.02 else 0.05, ?_, ?_, ?_⟩
@@ -217,7 +219,7 @@ theorem hazardSurvival_twoSegments :
         = ∑ i ∈ Finset.range 2, l i * (t (i + 1) - t i) :=
       cumHazard_piecewise_const (n := 2) t t0 l hh
     rw [(t2 0 : t 2 = 3)] at hstep
-    rw [hazardSurvival, survivalFromIntensity, hstep, ← Real.exp_add]
+    rw [survivalFromIntensity, hstep, ← Real.exp_add]
     norm_num [Finset.sum_range_succ, t0, t1, (t2 0 : t 2 = 3), l0, l1]
 
 /-! ### Recovery is not identifiable -/

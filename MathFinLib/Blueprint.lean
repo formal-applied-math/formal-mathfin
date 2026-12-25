@@ -4420,7 +4420,7 @@ attribute [blueprint "def:hazard-survival"
   (statement := /-- The survival probability $S(t) = e^{-\int_0^t h}$ of a deterministic hazard
   rate $h$: the credit curve that discounts the premium and protection legs of a default swap and
   the exposure of a counterparty. -/)]
-  MathFinLib.hazardSurvival
+  MathFinLib.survivalFromIntensity
 
 attribute [blueprint "thm:intensity-default-model"
   (title := "Intensity model of default")

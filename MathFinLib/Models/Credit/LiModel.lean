@@ -13,7 +13,8 @@ public import MathFinLib.Probability.Laws.Quantile
 # Li's copula model of default times
 
 Each name `i` has a hazard rate `hᵢ`, read from its own credit curve, with survival function
-`Sᵢ(t) = exp(−∫₀ᵗ hᵢ)` (`hazardSurvival`). Li's model joins the names through a Gaussian latent
+`Sᵢ(t) = exp(−∫₀ᵗ hᵢ)` (`survivalFromIntensity`). Li's model joins the names through a Gaussian
+latent
 vector `X`: the default time of name `i` is the time at which its default probability reaches the
 percentile of `Xᵢ`, that is `τᵢ = Fᵢ⁻¹(Φ(Xᵢ))` with `Fᵢ = 1 − Sᵢ`.
 
@@ -33,7 +34,7 @@ of its own credit curve, whatever the dependence. The percentile reading is `liD
 * `strictMono_liDefaultTime`: the default time is strictly increasing in the latent value.
 * `map_neg_log_one_sub_Phi`: the clock `−log(1 − Φ(X))` of a standard normal `X` is `Exp(1)`.
 * `measure_lt_liDefaultTime`: at a standard normal latent value the default time has survival
-  function `hazardSurvival h`.
+  function `survivalFromIntensity h`.
 * `measure_lt_liDefaultTime_gaussianFactorVec`: so does each default time of the one-factor model.
 * `copulaOf_liDefaultTime`: the default times have the one-factor Gaussian copula.
 * `measureReal_liDefaultTime_le`: their joint distribution function.
@@ -90,7 +91,7 @@ private lemma cumHazard_liDefaultTime (x : ℝ) :
 /-- **The percentile-to-percentile transformation**: the name has defaulted by `t` exactly when the
 percentile `Φ(x)` of its latent value is at most the default probability `1 − S(t)`. -/
 theorem liDefaultTime_le_iff (x t : ℝ) :
-    liDefaultTime h x ≤ t ↔ Phi x ≤ 1 - hazardSurvival h t := by
+    liDefaultTime h x ≤ t ↔ Phi x ≤ 1 - survivalFromIntensity h t := by
   have hx : 0 < 1 - Phi x := by linarith [(Phi_mem_Ioo x).2]
   refine (coxDefaultTime_le_iff hh hpos hdiv (neg_log_one_sub_Phi_nonneg x) t).trans ?_
   rw [neg_le, Real.le_log_iff_exp_le hx, le_sub_comm]
@@ -117,7 +118,7 @@ theorem map_neg_log_one_sub_Phi :
 /-- At a standard normal latent value the default time has survival function `S`:
 `P(τ > t) = exp(−∫₀ᵗ h)` for `t ≥ 0`. -/
 theorem measure_lt_liDefaultTime {t : ℝ} (ht : 0 ≤ t) :
-    gaussianReal 0 1 {x | t < liDefaultTime h x} = ENNReal.ofReal (hazardSurvival h t) :=
+    gaussianReal 0 1 {x | t < liDefaultTime h x} = ENNReal.ofReal (survivalFromIntensity h t) :=
   cox_survival_timeVarying hh hpos hdiv (by fun_prop) map_neg_log_one_sub_Phi ht
 
 /-- **Each default time keeps its own credit curve**: in the one-factor model with `ρ ∈ [−1, 1]`,
@@ -125,7 +126,7 @@ name `i` with hazard rate `h` has `P(τᵢ > t) = exp(−∫₀ᵗ h)` for `t �
 theorem measure_lt_liDefaultTime_gaussianFactorVec (hρ : ρ ∈ Icc (-1) 1) (i : Fin n) {t : ℝ}
     (ht : 0 ≤ t) :
     stdNormalFactors n {z | t < liDefaultTime h (gaussianFactorVec ρ z i)} =
-      ENNReal.ofReal (hazardSurvival h t) := by
+      ENNReal.ofReal (survivalFromIntensity h t) := by
   rw [← measure_lt_liDefaultTime hh hpos hdiv ht, ← map_gaussianFactorVec hρ i]
   exact (Measure.map_apply (by fun_prop)
     ((strictMono_liDefaultTime hh hpos hdiv).monotone.measurable measurableSet_Ioi)).symm
@@ -150,7 +151,7 @@ has defaulted by its date `tᵢ` is the copula at the names' own default probabi
 `P(τᵢ ≤ tᵢ for all i) = C_ρ(1 − S₁(t₁), …, 1 − Sₙ(tₙ))`. -/
 theorem measureReal_liDefaultTime_le (hρ : ρ ∈ Icc (-1) 1) (t : Fin n → ℝ) :
     (stdNormalFactors n).real {z | ∀ i, liDefaultTime (h i) (gaussianFactorVec ρ z i) ≤ t i} =
-      (gaussianFactorCopula n ρ).real (Iic fun i ↦ 1 - hazardSurvival (h i) (t i)) := by
+      (gaussianFactorCopula n ρ).real (Iic fun i ↦ 1 - survivalFromIntensity (h i) (t i)) := by
   rw [gaussianFactorCopula_eq_map hρ, map_measureReal_apply (by fun_prop) measurableSet_Iic]
   congr 1
   ext z

@@ -12,7 +12,7 @@ public import MathFinLib.Models.Credit.DefaultTimeMesh
 
 Pallavicini, Perini and Brigo give a continuous-funding valuation formula in §4.3.2.
 For a constant funding rate and an interval-integrable function `lam`, its deterministic
-discount kernel factors into the funding discount and `hazardSurvival lam`.
+discount kernel factors into the funding discount and `survivalFromIntensity lam`.
 Integrating the unit stream gives the existing `Cox.cdsAnnuity`. The algebra works for
 signed `lam` and oriented horizons. A survival interpretation assumes a nonnegative
 intensity and a nonnegative horizon. For continuous positive intensity, the discrete
@@ -56,11 +56,12 @@ namespace MathFinLib.Funding
 open Real MeasureTheory intervalIntegral
 
 /-- The funded discount of a deterministic stream: with funding rate `f` and intensity `lam`
-integrable on `[0, T]`, `exp{−∫₀ˢ(f+lam)} = e^{−fs}·hazardSurvival lam s` for every `s` in the
+integrable on `[0, T]`, `exp{−∫₀ˢ(f+lam)} = e^{−fs}·survivalFromIntensity lam s` for every `s` in
+the
 span of `0` and `T`. -/
 private theorem fundedDiscount_eq {f : ℝ} {lam : ℝ → ℝ} {T : ℝ}
     (hlam : IntervalIntegrable lam volume 0 T) {s : ℝ} (hs : s ∈ Set.uIcc (0 : ℝ) T) :
-    rexp (-(∫ u in (0:ℝ)..s, f + lam u)) = rexp (-(f * s)) * hazardSurvival lam s := by
+    rexp (-(∫ u in (0:ℝ)..s, f + lam u)) = rexp (-(f * s)) * survivalFromIntensity lam s := by
   have hlams : IntervalIntegrable lam volume 0 s :=
     hlam.mono_set (Set.uIcc_subset_uIcc (by simp) hs)
   have hexp : ∫ u in (0:ℝ)..s, f + lam u = f * s + ∫ u in (0:ℝ)..s, lam u := by
@@ -74,11 +75,11 @@ private theorem fundedDiscount_eq {f : ℝ} {lam : ℝ → ℝ} {T : ℝ}
 continuously at the deterministic rate `f` against the deterministic default intensity `lam`
 has the same weighted integral under the risky annuity kernel at rate `f`. For an integrable
 weighted stream this gives its deterministic valuation,
-`∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·hazardSurvival lam s ds`. -/
+`∫₀ᵀ c(s)·exp{−∫₀ˢ(f+lam)} ds = ∫₀ᵀ c(s)·e^{−fs}·survivalFromIntensity lam s ds`. -/
 theorem stream_eq_riskyAnnuityWeighted {c lam : ℝ → ℝ} {f T : ℝ}
     (hlam : IntervalIntegrable lam volume 0 T) :
     ∫ s in (0:ℝ)..T, c s * rexp (-(∫ u in (0:ℝ)..s, f + lam u))
-      = ∫ s in (0:ℝ)..T, c s * rexp (-(f * s)) * hazardSurvival lam s := by
+      = ∫ s in (0:ℝ)..T, c s * rexp (-(f * s)) * survivalFromIntensity lam s := by
   refine intervalIntegral.integral_congr fun s hs => ?_
   rw [fundedDiscount_eq hlam hs]
   ring
@@ -114,16 +115,17 @@ noncomputable def fundedUnitRoll (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ�
   | m + 1, i =>
     Real.exp (-(f * ((t (i + 1) : ℝ) - t i))) *
       (((t (i + 1) : ℝ) - t i) +
-        hazardSurvival lam (t (i + 1)) / hazardSurvival lam (t i) *
+        survivalFromIntensity lam (t (i + 1)) / survivalFromIntensity lam (t i) *
           fundedUnitRoll f lam t m (i + 1))
 
 /-- The discrete funding recursion is the sum of discounted unit coupons weighted by survival
 at the start of each period, for any grid starting at zero. -/
 theorem fundedUnitRoll_eq_sum (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ≥0) (n : ℕ) (h₀ : t 0 = 0) :
     fundedUnitRoll f lam t n 0 = ∑ i ∈ Finset.range n,
-      Real.exp (-(f * t (i + 1))) * (((t (i + 1) : ℝ) - t i) * hazardSurvival lam (t i)) := by
+      Real.exp (-(f * t (i + 1))) * (((t (i + 1) : ℝ) - t i) * survivalFromIntensity lam (t i)) :=
+          by
   let D (i : ℕ) := Real.exp (-(f * t i))
-  let S (i : ℕ) := hazardSurvival lam (t i)
+  let S (i : ℕ) := survivalFromIntensity lam (t i)
   let Y (i : ℕ) := D i * S i * fundedUnitRoll f lam t (n - i) i
   have step (i : ℕ) (hi : i ∈ Finset.range n) : Y i - Y (i + 1) =
       D (i + 1) * (((t (i + 1) : ℝ) - t i) * S i) := by
@@ -133,7 +135,7 @@ theorem fundedUnitRoll_eq_sum (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ≥0
       rw [← Real.exp_add]
       congr 1
       ring
-    have hS : S i ≠ 0 := (hazardSurvival_pos _ _).ne'
+    have hS : S i ≠ 0 := (survivalFromIntensity_pos _ _).ne'
     dsimp only [Y]
     rw [hn, fundedUnitRoll]
     change D i * S i * (Real.exp _ * (_ + S (i + 1) / S i * _)) - _ = _
@@ -144,7 +146,7 @@ theorem fundedUnitRoll_eq_sum (f : ℝ) (lam : ℝ → ℝ) (t : ℕ → ℝ≥0
         S (i + 1) / S i * fundedUnitRoll f lam t (n - (i + 1)) (i + 1)) by rw [← hdisc]; ring]
     field_simp
     ring
-  calc _ = Y 0 - Y n := by simp [Y, D, S, h₀, fundedUnitRoll, hazardSurvival_at_zero]
+  calc _ = Y 0 - Y n := by simp [Y, D, S, h₀, fundedUnitRoll, survivalFromIntensity_zero]
        _ = ∑ i ∈ Finset.range n, (Y i - Y (i + 1)) := (Finset.sum_range_sub' Y n).symm
        _ = _ := Finset.sum_congr rfl step
 
@@ -153,15 +155,15 @@ at most one mesh width times the discounted default losses. -/
 theorem fundedUnitRoll_grid_bounds {lam : ℝ → ℝ} (hlam : Continuous lam) (hnonneg : ∀ s, 0 ≤ lam s)
     (f : ℝ) {t : ℕ → ℝ≥0} {n : ℕ} {T δ : ℝ} (hgrid : IsGridOfMesh t n T δ) :
     let D := fun u : ℝ≥0 ↦ Real.exp (-(f * u))
-    let S := hazardSurvival lam
+    let S := survivalFromIntensity lam
     cdsAnnuityGrid D S t n ≤ fundedUnitRoll f lam t n 0 ∧
       fundedUnitRoll f lam t n 0 ≤ cdsAnnuityGrid D S t n + δ * cdsLossesGrid D S t n := by
   let D := fun u : ℝ≥0 ↦ Real.exp (-(f * u))
-  let S := hazardSurvival lam
+  let S := survivalFromIntensity lam
   let Δ (i : ℕ) := (t (i + 1) : ℝ) - t i
   have hΔ (i : ℕ) : 0 ≤ Δ i := sub_nonneg.mpr (by exact_mod_cast hgrid.1 (Nat.le_succ i))
   have hS (i : ℕ) : 0 ≤ S (t i) - S (t (i + 1)) := by
-    rw [show S = hazardSurvival lam from rfl, ← DefaultDensity.integral_defaultDensity hlam]
+    rw [show S = survivalFromIntensity lam from rfl, ← DefaultDensity.integral_defaultDensity hlam]
     exact intervalIntegral.integral_nonneg (by exact_mod_cast hgrid.1 (Nat.le_succ i))
       (fun _ _ ↦ DefaultDensity.defaultDensity_nonneg hnonneg _)
   change cdsAnnuityGrid D S t n ≤ _ ∧ _ ≤ cdsAnnuityGrid D S t n + δ * cdsLossesGrid D S t n

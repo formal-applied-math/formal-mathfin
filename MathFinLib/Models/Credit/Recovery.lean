@@ -86,9 +86,9 @@ exponential discount factors as the risk-free discount `exp(−∫ r)` times the
 theorem hazardSurvival_lossHazard_split {r lam L : ℝ → ℝ} (T : ℝ)
     (hr : IntervalIntegrable r volume 0 T)
     (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :
-    hazardSurvival (fun s ↦ r s + lam s * L s) T
-      = Real.exp (-(∫ s in (0:ℝ)..T, r s)) * hazardSurvival (fun s ↦ lam s * L s) T := by
-  unfold hazardSurvival survivalFromIntensity cumulativeIntensity
+    survivalFromIntensity (fun s ↦ r s + lam s * L s) T
+      = Real.exp (-(∫ s in (0:ℝ)..T, r s)) * survivalFromIntensity (fun s ↦ lam s * L s) T := by
+  unfold survivalFromIntensity cumulativeIntensity
   beta_reduce
   rw [intervalIntegral.integral_add (f := fun s ↦ r s) (g := fun s ↦ lam s * L s) hr hlamL,
     neg_add, Real.exp_add]
@@ -99,13 +99,13 @@ constant-hazard survival at `λ·L`. It is the public statement, with `L = 1` an
 swapped, of the step that `cdsAnnuity_eq_riskyAnnuity` and `cdsLosses_eq_riskyAnnuity_mul` in
 `Cox.lean` prove inline. -/
 theorem hazardSurvival_const_lossHazard (r lam L T : ℝ) :
-    hazardSurvival (fun _ ↦ r + lam * L) T
+    survivalFromIntensity (fun _ ↦ r + lam * L) T
       = Real.exp (-(r * T)) * survivalProbability (lam * L) 0 T := by
   rw [hazardSurvival_lossHazard_split (r := fun _ ↦ r) (lam := fun _ ↦ lam) (L := fun _ ↦ L)
     (T := T) (hr := intervalIntegrable_const) (hlamL := intervalIntegrable_const)]
   rw [show (∫ s in (0:ℝ)..T, (fun _ ↦ r) s) = r * T from by
     rw [intervalIntegral.integral_const]; simp [mul_comm],
-    hazardSurvival_eq_const_survival]
+    survivalFromIntensity_const_eq_survivalProbability]
 
 end MathFinLib
 
@@ -212,15 +212,15 @@ variable {h : ℝ → ℝ}
 
 /-- **The treasury recovery bond under the Cox default time**: against the default time built
 from a unit-exponential clock by inverting the cumulative hazard of a continuous positive
-intensity `h`, the survival function is `hazardSurvival h`, so the treasury recovery bond is
-worth `D(T)·(R + (1 − R)·hazardSurvival h T)` — the convention's value read off the hazard
+intensity `h`, the survival function is `survivalFromIntensity h`, so the treasury recovery bond is
+worth `D(T)·(R + (1 − R)·survivalFromIntensity h T)` — the convention's value read off the hazard
 curve. -/
 theorem value_treasuryRecoveryBond_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ Q = expMeasure 1) (D : ℝ≥0 → ℝ)
     (T : ℝ≥0) (R : ℝ) :
     (treasuryRecoveryBond T R).value Q (fun t _ ↦ D t) (defaultIndicator (coxDefaultTime h ξ))
-      = D T * (R + (1 - R) * hazardSurvival h T) :=
+      = D T * (R + (1 - R) * survivalFromIntensity h T) :=
   value_treasuryRecoveryBond (measurable_coxDefaultTime hh hpos hξmeas)
     (measureReal_coxDefaultTime_le hh hpos hdiv hξmeas hξlaw) D T R
 

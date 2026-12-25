@@ -297,11 +297,11 @@ theorem convertibleBondPrice_eq_of_call_le (n : ℕ) {S : ℝ} (hS : b.call ≤ 
 
 /-- The straight defaultable bond with `n` steps to go: face on survival, recovery at the end of the
 step of default, at the discount factors `zcbPrice` of the rate `r` and the survival probabilities
-`hazardSurvival` of the constant hazard `lam`. -/
+`survivalFromIntensity` of the constant hazard `lam`. -/
 noncomputable def defaultableBondPrice (r lam face recovery : ℝ) (n : ℕ) : ℝ :=
-  zcbPrice r 0 n * hazardSurvival (fun _ ↦ lam) n * face
+  zcbPrice r 0 n * survivalFromIntensity (fun _ ↦ lam) n * face
     + recovery * ∑ i ∈ range n, zcbPrice r 0 (i + 1)
-        * (hazardSurvival (fun _ ↦ lam) i - hazardSurvival (fun _ ↦ lam) (i + 1))
+        * (survivalFromIntensity (fun _ ↦ lam) i - survivalFromIntensity (fun _ ↦ lam) (i + 1))
 
 private lemma zcbPrice_from_zero (t : ℝ) : zcbPrice r 0 t = Real.exp (-(r * t)) := by
   rw [zcbPrice_eq_formula, constantRateFactor, sub_zero]
@@ -324,7 +324,7 @@ theorem defaultableBondPrice_succ (hud : u ≠ d) (face recovery : ℝ) (n : ℕ
     simp only [← Real.exp_add]
     push_cast
     ring_nf
-  simp only [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero,
+  simp only [defaultableBondPrice, survivalFromIntensity_const_exp, zcbPrice_from_zero,
     sum_range_succ' _ n, hterm, hface, ← mul_sum]
   simp only [Nat.cast_zero, zero_add, mul_one, mul_zero, neg_zero, Real.exp_zero]
   ring
@@ -339,7 +339,8 @@ private noncomputable def bondPlusCall (u d r lam : ℝ) (b : ConvertibleTerms) 
 private lemma bondPlusCall_zero (hκ : 0 < b.ratio) (S : ℝ) :
     bondPlusCall u d r lam b 0 S = max (b.ratio * S) b.face := by
   have h : b.ratio * (S - b.face / b.ratio) = b.ratio * S - b.face := by field_simp
-  simp only [bondPlusCall, defaultableBondPrice, americanPrice_zero, hazardSurvival_const,
+  simp only [bondPlusCall, defaultableBondPrice, americanPrice_zero,
+      survivalFromIntensity_const_exp,
     zcbPrice_from_zero, mul_max_of_nonneg _ _ hκ.le, h, mul_zero]
   rw [← max_add_add_left]
   simp
@@ -418,7 +419,7 @@ private lemma bondPlusCall_le (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ r 
   | zero =>
     rw [bondPlusCall_zero b hκ]
     have : 0 ≤ b.ratio * S := mul_nonneg hκ.le hS
-    simp only [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero]
+    simp only [defaultableBondPrice, survivalFromIntensity_const_exp, zcbPrice_from_zero]
     simp [hF, this]
   | succ n ih =>
     rw [bondPlusCall_succ b hna hr hκ hF, defaultableBondPrice_succ hna.d_lt_u.ne']
@@ -924,7 +925,7 @@ theorem convertibleGameValue_straight (hna : BinomialNoArb u d (r + lam)) (hlam 
     fun n ↦ by simp
   have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
   have hD0 : defaultableBondPrice r lam F R 0 = F := by
-    simp [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero]
+    simp [defaultableBondPrice, survivalFromIntensity_const_exp, zcbPrice_from_zero]
   let M : ℕ → (ℕ → CreditMove) → ℝ := fun n ω ↦
     open Classical in
     if ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω then
