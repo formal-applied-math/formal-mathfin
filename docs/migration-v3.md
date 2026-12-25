@@ -652,3 +652,15 @@ and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
 | `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedCoeffItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
 | `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
 | `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
+
+### The Esscher transform
+
+The Esscher transform of a jump-diffusion log-return law holds at every `θ` with `∫ e^{θx} dν < ∞`,
+also where the moment-generating function is infinite on one side of `θ`.
+
+| Earlier API | Current API |
+|---|---|
+| `hθ : θ ∈ interior (integrableExpSet id ν)` in `jumpDiffusionIncrementLaw_tilted`, `integral_call_tilted_eq_jumpDiffusionCallPrice`, `integral_call_tilted_eq_merton`, `exists_call_esscher_ne_merton`, and in `JumpDiffusion.isPricingMeasure_esscher`, `esscher_call_price_bounds`, `price_europeanCall_esscher`, `exists_isPricingMeasure_price_call_ne`, `not_subsingleton_isPricingMeasure` | `hθ : Integrable (fun x ↦ rexp (θ * x)) ν`. The earlier hypothesis gives it: `interior_subset (s := integrableExpSet id ν) hθ`. |
+| `eventually_integrable_exp_add_mul`, `zero_mem_interior_integrableExpSet_tilted` | Removed. They were steps of the earlier proof. |
+| `JumpDiffusionDrivers.market`, its own definition for any measure `ν` | The market `JumpDiffusionProcess.market` of the log-return built from the drivers, for a probability measure `ν`. The prices are the same. |
+| `map_withDensity_comp` in `Models.BlackScholes.GaussianGirsanov` | Same name and statement in `Probability.Laws.Esscher`. |

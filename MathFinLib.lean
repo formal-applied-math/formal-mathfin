@@ -947,6 +947,7 @@ public import MathFinLib.Models.Jumps.JumpDiffusionExponent
 public import MathFinLib.Models.Jumps.JumpDiffusionEsscher
 -- When an interest rate has an Esscher parameter, also without a Gaussian part: for every rate
 -- exactly one if and only if σ ≠ 0 or there are jumps of both signs
+public import MathFinLib.Models.Jumps.JumpDiffusionEsscherParameter
 -- The law at one date determines the drift, σ² and the Lévy measure off 0 (Lévy–Khintchine
 -- uniqueness for jump laws whose moment-generating function is finite near 0)
 public import MathFinLib.Models.Jumps.JumpDiffusionIdentifiability
@@ -958,6 +959,7 @@ public import MathFinLib.Models.Jumps.Market
 -- The Esscher measure of the process: up to the horizon it is a jump-diffusion with the tilted
 -- characteristics, exactly one such measure prices the stock if σ ≠ 0 or there are jumps of both
 -- signs, and the market has a pricing measure if and only if one of them is one
+public import MathFinLib.Models.Jumps.JumpDiffusionEsscherProcess
 -- The log-return law is a Gaussian mixture; with σ ≠ 0 and τ > 0 it has a continuous density, so
 -- no atoms, and with σ = 0 it has an atom at bτ; the tail of a law with a density is
 -- differentiable where the density is continuous; the law of the price Seʸ has the density
