@@ -804,30 +804,22 @@ attribute [blueprint "thm:quadratic-variation"
   pricing. -/)]
   MathFinLib.QuadraticVariationL2.tendsto_qv
 
-attribute [blueprint "def:ito-integral-clm"
-  (title := "Itô integral and Itô isometry")
-  (statement := /-- For a real Brownian motion $B$ and a horizon $T$, the Itô integral is a
-  linear isometry from the predictable $L^2(P \otimes dt)$ integrands on $[0,T]$ into
-  $L^2(P)$: $E[(\int_0^T \varphi\,dB)^2] = E\int_0^T \varphi_t^2\,dt$. It extends the
-  elementary integral of simple processes by density (Dynkin $\pi$-$\lambda$ on predictable
-  rectangles) and `LinearMap.extendOfNorm`; on adapted simple integrands the cross terms of
-  the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
-  Wiener integral of a deterministic integrand is the special case. -/)]
-  MathFinLib.ItoIntegralCovariation.itoIsometry
-
 attribute [blueprint "def:full-horizon-ito-integral"
-  (title := "Itô integral on the half-line for a supplied filtration")
-  (statement := /-- For a Brownian motion on a supplied filtration, the increment-sum map on
-  adapted simple processes extends by density to a linear isometry from the predictable
-  square-integrable kernels on $[0,\infty)$ into $L^2$ of the probability space. -/)]
+  (title := "Itô integral on the half-line")
+  (statement := /-- Let $B$ be a Brownian motion relative to a filtration: adapted to it, with
+  increments independent of the past. The integral of a simple process is
+  $\sum_i \xi_i (B_{t_{i+1}}-B_{t_i})$. It extends by density to a linear isometry from the
+  predictable square-integrable integrands on $[0,\infty)$ into $L^2(P)$. -/)]
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
 
-attribute [blueprint "def:common-filtration-ito-integral"
-  (title := "Filtered Brownian Itô integral")
-  (statement := /-- For a Brownian motion on a supplied filtration, extend the increment-sum
-  map by density to an isometry on the predictable square-integrable kernels on $[0,\infty)$.
-  The terminal integral on $[0,T]$ is this isometry after extension by zero off $(0,T]$.
-  The natural Brownian filtration gives the corresponding scalar instance. -/)]
+attribute [blueprint "def:ito-integral-clm"
+  (title := "Itô integral and Itô isometry")
+  (statement := /-- For a Brownian motion $B$ relative to a filtration and a horizon $T$, the Itô
+  integral is a linear isometry from the predictable $L^2(P \otimes dt)$ integrands on $[0,T]$
+  into $L^2(P)$: $E[(\int_0^T \varphi\,dB)^2] = E\int_0^T \varphi_t^2\,dt$. It is the integral on
+  the half-line of the integrand extended by zero. On simple integrands the cross terms of the
+  isometry vanish because the increments of $B$ are independent of the past, and the Wiener
+  integral of a deterministic integrand is a special case. -/)]
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
 
 attribute [blueprint "thm:ito-formula-c2"
@@ -5696,7 +5688,7 @@ attribute [blueprint "def:brownian-family"
 
 attribute [blueprint "thm:martingale-representation-vector"
   (title := "Martingale representation for several Brownian motions")
-  (uses := ["def:brownian-family", "def:common-filtration-ito-integral"])
+  (uses := ["def:brownian-family", "def:ito-integral-clm"])
   (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions with continuous
   paths and $\mathcal G$ their joint natural filtration. Every $F\in L^2(\mathcal G_T)$ is
   $E[F]+\sum_j\int_0^T\varphi_j\,dB^j$ for a unique family of predictable $L^2$ integrands. In
@@ -5737,7 +5729,7 @@ attribute [blueprint "thm:vector-brownian-market-completeness"
 
 attribute [blueprint "thm:ito-formula-family-random-start"
   (title := "Itô's formula from a random start on a Brownian family")
-  (uses := ["def:common-filtration-ito-integral", "def:brownian-family"])
+  (uses := ["def:ito-integral-clm", "def:brownian-family"])
   (statement := /-- A continuous finite-dimensional Itô process with a random initial
   state and predictable square-integrable diffusion kernels satisfies the $C^2$
   change-of-variables formula almost surely for all times on a finite horizon. The first
@@ -5748,7 +5740,7 @@ attribute [blueprint "thm:ito-formula-family-random-start"
 
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")
-  (uses := ["def:common-filtration-ito-integral"])
+  (uses := ["def:ito-integral-clm"])
   (statement := /-- Suppose a predictable integrand has finite squared time integral on
   every path through the horizon. Stop it at successive levels of this integral.
   Each stopped integrand is square-integrable in the predictable
