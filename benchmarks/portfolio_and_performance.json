@@ -1529,11 +1529,11 @@
     },
     {
       "id": "mf-gaussian-mean-abs-deviation",
-      "name": "Mean Absolute Value of a Centred Gaussian: E|Z| = √(2v/π)",
+      "name": "E|Z| = √(2v/π), and the At-the-Money Straddle in Bachelier's Model",
       "domain": "mathematical_finance",
-      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) is mf-volatility-estimator-bias.",
+      "description": "For Z ∼ N(0, v), E|Z| = √(2v/π). So the one-sample volatility estimator |Z| underestimates σ = √v by the exact factor √(2/π) ≈ 0.798. The n-sample constant √(2/n)·Γ((n+1)/2)/Γ(n/2) is mf-volatility-estimator-bias. In the Bachelier market (asset S₀ + σW_t, numéraire 1, so no discounting), under the reference measure, the straddle struck at S₀ with maturity T is worth σ√(2T/π) for σ ≥ 0.",
       "code": {
-        "lean": "import MathFinLib.Probability.Laws.Estimation\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\n/-- **Mean absolute value of a centred Gaussian.** -/\ntheorem gaussian_mean_abs_deviation_thm (v : ℝ≥0) :\n    ∫ x, |x| ∂(gaussianReal 0 v) = √(2 * v / π) :=\n  MathFinLib.integral_abs_gaussianReal v\n"
+        "lean": "import MathFinLib.Models.Bachelier.BachelierMarket\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts\n\n/-- **Mean absolute value of a centred Gaussian.** -/\ntheorem gaussian_mean_abs_deviation_thm (v : ℝ≥0) :\n    ∫ x, |x| ∂(gaussianReal 0 v) = √(2 * v / π) ∧\n    ∀ {Ω : Type} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n      (_ : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (S₀ σ : ℝ) (T : ℝ≥0),\n      0 ≤ σ → (Bachelier.market μ hWmeas S₀ σ).price μ (straddle S₀ T) = σ * √(2 * T / π) :=\n  ⟨MathFinLib.integral_abs_gaussianReal v, fun hW hWmeas _ _ T hσ ↦\n    Bachelier.price_straddle_atm hW hWmeas hσ T⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1546,7 +1546,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.integral_abs_gaussianReal (MathFinLib/Probability/Laws/Estimation.lean): for v = 1, Mathlib's integral_comp_abs and the truncated first moment integral_id_mul_gaussianPDFReal_Ioi (MathFinLib/Probability/Gaussian/GaussianPartialMoments.lean) give E|Z| = 2φ(0); a general v by gaussianReal_map_const_mul. SCOPE: the one-sample (n = 1) case of the square-root bias."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.integral_abs_gaussianReal (MathFinLib/Probability/Laws/Estimation.lean): for v = 1, Mathlib's integral_comp_abs and the truncated first moment integral_id_mul_gaussianPDFReal_Ioi (MathFinLib/Probability/Gaussian/GaussianPartialMoments.lean) give E|Z| = 2φ(0); a general v by gaussianReal_map_const_mul. SCOPE: the one-sample (n = 1) case of the square-root bias. The straddle statement is Bachelier.price_straddle_atm (MathFinLib/Models/Bachelier/BachelierMarket.lean): zero interest and no drift."
       }
     },
     {

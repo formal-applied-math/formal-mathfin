@@ -3,33 +3,12 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
-      "id": "mf-annuity-due-closed-form",
-      "name": "Annuity-Due Geometric Closed Form",
-      "description": "Σ_{k=0}^{n-1} v^k = (1 - v^n)/(1 - v) for v ≠ 1. The annuity-due present value formula, mirror of the immediate-annuity case.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem annuityDue_closed_form_thm (v : ℝ) (n : ℕ) (hv : v ≠ 1) :\n    ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  MathFinLib.annuityDue_closed_form v n hv\n"
-      },
-      "metadata": {
-        "chapter": 11,
-        "reference": "Annuity-due formula (Bowers et al., Actuarial Mathematics)",
-        "citations": [
-          {
-            "key": "BowersEtAl"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-gompertz-cumulative-force",
-      "name": "Gompertz Cumulative Force of Mortality",
-      "description": "∫₀^t B·e^{c·u} du = (B/c)·(e^{c·t} - 1) for c ≠ 0. The closed-form cumulative force of mortality under the Gompertz law μ(t) = B·e^{c·t}.",
+      "name": "Survival Under Gompertz's Force of Mortality",
+      "description": "For c ≠ 0, ∫₀^t B·e^{cu} du = (B/c)(e^{ct} − 1). If the survival function of a lifetime X is the survival of the intensity u ↦ B·e^{cu}, that is S(s) = exp(−∫₀^s B e^{cu} du) for s ≥ 0, then a life aged x ≥ 0 survives y ≥ 0 further years with probability exp(−(B/c)(e^{c(x+y)} − e^{cx})). The survival function is a hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Insurance.Mortality\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) :=\n  MathFinLib.gompertz_cumulative_force B c t hc\n"
+        "lean": "import MathFinLib.Insurance.SurvivalForce\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) ∧\n    ∀ {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}, Measurable X →\n      (∀ s, 0 ≤ s → SurvivalModel.survivalFunction P X s\n        = survivalFromIntensity (fun u ↦ B * Real.exp (c * u)) s) →\n      ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → SurvivalModel.survive P X y x\n        = Real.exp (-((B / c) * (Real.exp (c * (x + y)) - Real.exp (c * x)))) :=\n  ⟨MathFinLib.gompertz_cumulative_force B c t hc, fun hX hS _ _ hx hy ↦\n    MathFinLib.survive_gompertz hX hc hS hx hy⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -41,7 +20,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. gompertz_cumulative_force (MathFinLib/Insurance/Mortality.lean) and survive_gompertz (MathFinLib/Insurance/SurvivalForce.lean). That a lifetime with this survival function exists is not part of this entry."
       }
     },
     {
@@ -218,9 +197,9 @@
       "id": "mf-life-annuity-due-constant-force",
       "name": "Life Annuity-Due Under a Constant Force of Mortality",
       "domain": "mathematical_finance",
-      "description": "With flat-rate discount factors B(0, k) = e^{−rk} (zero-coupon bond prices) and survival probabilities S(k) = exp(−∫₀ᵏ μ) for a constant force of mortality μ ≡ m, the n-payment life annuity-due Σ_{k<n} B(0, k)·S(k) equals (1 − vⁿ)/(1 − v) with v = e^{−(r+m)}, provided v ≠ 1: a constant force of mortality acts as an addition to the interest rate. The life annuity-due is defined as this sum; its identification with the value of the payments made while a random lifetime has not ended is the entry mf-life-annuity-due-is-contract-value.",
+      "description": "With flat-rate discount factors B(0, k) = e^{−rk} (zero-coupon bond prices) and survival probabilities S(k) = exp(−∫₀ᵏ μ) for a constant force of mortality μ ≡ m, the n-payment life annuity-due Σ_{k<n} B(0, k)·S(k) equals (1 − vⁿ)/(1 − v) with v = e^{−(r+m)}, provided v ≠ 1: a constant force of mortality acts as an addition to the interest rate. The life annuity-due is defined as this sum; its identification with the value of the payments made while a random lifetime has not ended is the entry mf-life-annuity-due-is-contract-value. The entry also states the annuity-certain it rests on: Σ_{k<n} v^k = (1 − vⁿ)/(1 − v) for every real v ≠ 1.",
       "code": {
-        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MathFinLib\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) :=\n  lifeAnnuityDue_const n hv\n"
+        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MathFinLib\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) ∧\n    ∀ v : ℝ, v ≠ 1 → ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  ⟨lifeAnnuityDue_const n hv, fun v ↦ annuityDue_closed_form v n⟩\n"
       },
       "metadata": {
         "chapter": 11,
