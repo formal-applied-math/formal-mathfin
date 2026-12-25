@@ -440,11 +440,9 @@ theorem IsSecondTangentFlow.ae_forall_apply_comm (hZ : IsSecondTangentFlow hB b 
       refine ⟨h2.adapted, h2.continuous, fun i ↦ (h2.differential i).congr
         (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
         fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_⟩
-      · simp only
-        rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_drift s y).hasFDerivAt)
+      · rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_drift s y).hasFDerivAt)
           (hc.differentiable_fderiv_drift s _).hasFDerivAt]
-      · simp only
-        rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_diffusion s y).hasFDerivAt)
+      · rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_diffusion s y).hasFDerivAt)
           (hc.differentiable_fderiv_diffusion s _).hasFDerivAt]
     exact (hZ.isSecondTangentProcess x h k n).ae_forall_eq hc.isLipschitzCoeff hBc h3
       (ae_of_all _ fun ω ↦ by simp [hZ.start])

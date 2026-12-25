@@ -829,7 +829,7 @@ private lemma stein_shift {g g' : ℝ → ℝ} (hg : ∀ y, HasDerivAt g (g' y) 
   have hN : v.toNNReal ≠ 0 := (Real.toNNReal_pos.mpr hv).ne'
   have hgc : Continuous g := continuous_iff_continuousAt.2 fun y ↦ (hg y).continuousAt
   have hx : Integrable (fun y ↦ (y - m) * g y) (gaussianReal m v.toNNReal) :=
-    (IsGaussian.integrable_id.sub (integrable_const m)).mul_bdd hgc.aestronglyMeasurable
+    ((IsGaussian.integrable_id (μ := gaussianReal m v.toNNReal)).sub (integrable_const m)).mul_bdd hgc.aestronglyMeasurable
       (ae_of_all _ hCg)
   have h := integral_sub_mul_gaussianReal (m := m) (v := v.toNNReal) hg
     (Integrable.of_bound hgc.aestronglyMeasurable Cg (ae_of_all _ hCg))

@@ -103,7 +103,7 @@ lemma vasicekSDEVariance_nonneg (σ κ : ℝ) {t : ℝ} (ht : 0 ≤ t) :
   rcases eq_or_ne κ 0 with rfl | hκ
   · simp [vasicekSDEVariance]
   rcases ht.lt_or_eq with ht | rfl
-  · exact (vasicekSDE_variance_pos σ κ t hκ.ne' ht hσ).le
+  · exact (vasicekSDE_variance_pos σ κ t hκ ht hσ).le
   · simp [vasicekSDEVariance]
 
 open Filter Topology in

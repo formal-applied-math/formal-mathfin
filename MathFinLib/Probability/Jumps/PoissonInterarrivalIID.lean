@@ -217,7 +217,7 @@ theorem IsPoissonProcess.map_arrivalTime_interarrival (hP : IsPoissonProcess N r
     (fun k ↦ measurable_interarrival hP k) h2 h1 hn
   refine ⟨h, fun t ↦ ?_⟩
   rw [(hP.isArrivalCount hr).measure_le_count t n, ← h, Measure.map_apply
-    (measurable_arrivalTime_of_measurable (fun k ↦ measurable_interarrival hP k) n)
+    (MathFinLib.measurable_arrivalTime_of_measurable (fun k ↦ measurable_interarrival hP k) n)
     measurableSet_Iic]
   rfl
 

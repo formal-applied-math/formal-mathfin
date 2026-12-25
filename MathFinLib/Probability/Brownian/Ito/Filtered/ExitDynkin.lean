@@ -151,7 +151,6 @@ structure IsSolutionIn (hB : IsBrownianFamily B ℱ μ) {A : (ι → ℝ) → ι
         (fun t ↦ (hS i j).comp_stronglyMeasurable (adapted t))
         (fun ω ↦ (hS i j).comp (continuous ω))) i t ω
 
-omit [Fintype ι] [DecidableEq ι] in
 namespace IsSolutionIn
 
 variable {hB : IsBrownianFamily B ℱ μ} {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ}
