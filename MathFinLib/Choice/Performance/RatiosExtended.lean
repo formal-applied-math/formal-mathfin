@@ -25,11 +25,10 @@ Standard quant performance metrics beyond the basic Sharpe ratio:
   `Var(R_p − R_b)` expansion in terms of the input moments, tied to the variance of
   the active return by `trackingErrorSq_eq_variance_sub`.
 
-Sortino, Treynor, and IR are all instances of `(a − b)/d`. Their
-*scale-invariance* lemmas are one-line consequences of the algebraic master
-`diff_div_scale_invariant` in `Choice.Performance.Ratios`. (The same master also
-handles the Sharpe scale invariance — proving that the master is load-bearing
-across all four ratios in the library.)
+Sortino, Treynor and information ratios are all of the form `(a − b)/d`, like the Sharpe
+ratio. For random returns the Sharpe, Sortino and information ratios do not change under
+leverage (`performanceRatios_leverage`), through `sharpeRatio_affine_invariant` of
+`Choice.Performance.Ratios`.
 
 The last two are *realised* ratios: they aggregate a return path over a finite
 period set rather than combining summary moments.
@@ -61,15 +60,17 @@ comparable to `1` at all.
 
 ## Main results
 
-* `sortinoRatio_scale_invariant`, `sortinoRatio_translation`.
+* `performanceRatios_leverage`: the Sharpe, Sortino and information ratios of a random return do
+  not change under leverage, and the information ratio is the Sharpe ratio of the active return.
 * `treynorRatio_scale_invariant`, `treynorRatio_eq_sharpeRatio_mul` (Treynor
   is Sharpe rescaled by `σ / β`) and `treynorRatio_eq_of_jensenAlpha_eq_zero` (on the security
   market line every asset has the market's Treynor ratio).
-* `informationRatio_scale_invariant`.
 * `trackingErrorSq_eq_variance_sub`.
 * `variance_sub_eq_zero_iff`: the variance of the active return vanishes exactly when the portfolio
   is the benchmark plus a constant.
 * `trackingVariance_mem_bounds`: bounds on that variance from the two volatilities.
+* `variance_sub_eq_beta_sub_one_sq_add`: it splits into a market part `(β − 1)² Var[R_b]` and
+  the variance of the residual `R_p − β R_b`.
 * `gainToPain_nonneg`, `one_le_gainToPain_iff`.
 * `upCapture_smul`.
 
@@ -96,23 +97,6 @@ open Real MeasureTheory ProbabilityTheory
 return, and the downside semi-deviation. -/
 noncomputable def sortinoRatio (μ target σ_down : ℝ) : ℝ :=
   (μ - target) / σ_down
-
-/-- Sortino is invariant under uniform rescaling. One-line consequence of
-`diff_div_scale_invariant`. -/
-lemma sortinoRatio_scale_invariant {c : ℝ} (hc : c ≠ 0)
-    (μ target σ_down : ℝ) :
-    sortinoRatio (c * μ) (c * target) (c * σ_down) =
-      sortinoRatio μ target σ_down := by
-  unfold sortinoRatio
-  exact diff_div_scale_invariant hc μ target σ_down
-
-/-- Sortino is translation-invariant in the additive shift of both mean and
-target. -/
-lemma sortinoRatio_translation (μ target σ_down shift : ℝ) :
-    sortinoRatio (μ + shift) (target + shift) σ_down =
-      sortinoRatio μ target σ_down := by
-  unfold sortinoRatio
-  ring_nf
 
 /-- **Treynor ratio** `(μ - r_f) / β`, with `β` the systematic-risk coefficient. -/
 noncomputable def treynorRatio (μ r_f β : ℝ) : ℝ := (μ - r_f) / β
@@ -148,15 +132,6 @@ lemma treynorRatio_eq_of_jensenAlpha_eq_zero {eR rf β eRm : ℝ}
 tracking error. -/
 noncomputable def informationRatio (μ_p μ_b σ_active : ℝ) : ℝ :=
   (μ_p - μ_b) / σ_active
-
-/-- Information ratio is invariant under uniform rescaling. One-line
-consequence of `diff_div_scale_invariant`. -/
-lemma informationRatio_scale_invariant {c : ℝ} (hc : c ≠ 0)
-    (μ_p μ_b σ_active : ℝ) :
-    informationRatio (c * μ_p) (c * μ_b) (c * σ_active) =
-      informationRatio μ_p μ_b σ_active := by
-  unfold informationRatio
-  exact diff_div_scale_invariant hc μ_p μ_b σ_active
 
 /-- **Tracking error squared**, defined as `σ_p² − 2·cov + σ_b²` — the
 familiar expansion of `Var(R_p − R_b)` in terms of the input moments. Its inputs are bare
@@ -247,5 +222,95 @@ theorem trackingVariance_mem_bounds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P :
   have sp := Real.sq_sqrt (variance_nonneg R_p P)
   have sb := Real.sq_sqrt (variance_nonneg R_b P)
   constructor <;> nlinarith
+
+/-- **The tracking variance splits along the benchmark**: with `β = Cov(R_p, R_b)/Var(R_b)`,
+`Var(R_p − R_b) = (β − 1)² Var(R_b) + Var(R_p − β R_b)`. The first term is the tracking error
+from holding a beta different from one, the second the part uncorrelated with the benchmark. -/
+theorem variance_sub_eq_beta_sub_one_sq_add {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :
+    Var[fun ω ↦ R_p ω - R_b ω; P]
+      = (beta cov[R_p, R_b; P] Var[R_b; P] - 1) ^ 2 * Var[R_b; P]
+        + Var[fun ω ↦ R_p ω - beta cov[R_p, R_b; P] Var[R_b; P] * R_b ω; P] := by
+  have hβ : beta cov[R_p, R_b; P] Var[R_b; P] * Var[R_b; P] = cov[R_p, R_b; P] := by
+    by_cases h0 : Var[R_b; P] = 0
+    · have h := covariance_sq_le_variance_mul hp hb
+      rw [h0, mul_zero] at h
+      rw [h0, mul_zero, sq_eq_zero_iff.1 (le_antisymm h (sq_nonneg _))]
+    · rw [beta, div_mul_cancel₀ _ h0]
+  obtain ⟨b, hbdef⟩ : ∃ b, b = beta cov[R_p, R_b; P] Var[R_b; P] := ⟨_, rfl⟩
+  rw [← hbdef] at hβ ⊢
+  have h1 := variance_fun_sub hp hb
+  have h2 := variance_fun_sub hp (hb.const_mul b)
+  rw [variance_const_mul, covariance_const_mul_right, ← hβ] at h2
+  rw [← hβ] at h1
+  rw [h1, h2]
+  ring
+
+/-- **Leverage does not change the Sharpe, Sortino or information ratio.** For integrable returns
+`R`, `R_b` and a leverage `c > 0`, borrowing or lending at the reference return `h` turns a return
+`X` into `h + c (X − h)`. This leaves unchanged the Sharpe ratio (`h` the risk-free rate), the
+Sortino ratio with downside deviation `√E[((τ − R)⁺)²]` (`h` the target `τ`) and the information
+ratio (`h` the benchmark return `R_b`). Shifting the return and the target together also leaves
+the Sortino ratio unchanged, and the information ratio is the Sharpe ratio of the active return
+`R − R_b` at rate zero. -/
+theorem performanceRatios_leverage {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {R R_b : Ω → ℝ} (hR : Integrable R P) (hb : Integrable R_b P)
+    {c : ℝ} (hc : 0 < c) (rf τ d σ : ℝ) :
+    let sharpe (X : Ω → ℝ) := sharpeRatio (∫ ω, X ω ∂P) rf √(Var[X; P])
+    let sortino (t : ℝ) (X : Ω → ℝ) :=
+      sortinoRatio (∫ ω, X ω ∂P) t √(∫ ω, max (t - X ω) 0 ^ 2 ∂P)
+    let info (X Y : Ω → ℝ) :=
+      informationRatio (∫ ω, X ω ∂P) (∫ ω, Y ω ∂P) √(Var[fun ω ↦ X ω - Y ω; P])
+    sharpe (fun ω ↦ rf + c * (R ω - rf)) = sharpe R ∧
+    sortino τ (fun ω ↦ τ + c * (R ω - τ)) = sortino τ R ∧
+    sortino (τ + d) (fun ω ↦ R ω + d) = sortino τ R ∧
+    info (fun ω ↦ R_b ω + c * (R ω - R_b ω)) R_b = info R R_b ∧
+    informationRatio (∫ ω, R ω ∂P) (∫ ω, R_b ω ∂P) σ
+      = sharpeRatio (∫ ω, R ω - R_b ω ∂P) 0 σ := by
+  intro sharpe sortino info
+  have hmean (h : ℝ) : ∫ ω, h + c * (R ω - h) ∂P = c * ∫ ω, R ω ∂P + (h - c * h) := by
+    have hi : Integrable (fun ω ↦ c * (R ω - h)) P := (hR.sub (integrable_const h)).const_mul c
+    rw [integral_add (integrable_const _) hi, integral_const_mul,
+      integral_sub hR (integrable_const _)]
+    simp only [integral_const, probReal_univ, one_smul]
+    ring
+  have hsd (v : ℝ) : √(c ^ 2 * v) = c * √v := by
+    rw [Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq hc.le]
+  have haff (μ h σ : ℝ) : (c * μ + (h - c * h) - h) / (c * σ) = (μ - h) / σ := by
+    have := sharpeRatio_affine_invariant hc.ne' μ h σ (h - c * h)
+    rwa [show c * h + (h - c * h) = h by ring] at this
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · have hv : Var[fun ω ↦ rf + c * (R ω - rf); P] = c ^ 2 * Var[R; P] := by
+      rw [variance_const_add ((hR.aestronglyMeasurable.sub aestronglyMeasurable_const).const_mul c),
+        variance_const_mul, variance_sub_const hR.aestronglyMeasurable]
+    simp only [sharpe, sharpeRatio]
+    rw [hmean, hv, hsd, haff]
+  · have hdd : ∫ ω, max (τ - (τ + c * (R ω - τ))) 0 ^ 2 ∂P
+        = c ^ 2 * ∫ ω, max (τ - R ω) 0 ^ 2 ∂P := by
+      rw [← integral_const_mul]
+      refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+      change max (τ - (τ + c * (R ω - τ))) 0 ^ 2 = c ^ 2 * max (τ - R ω) 0 ^ 2
+      rw [show τ - (τ + c * (R ω - τ)) = c * (τ - R ω) by ring, ← mul_pow,
+        mul_max_of_nonneg _ _ hc.le, mul_zero]
+    simp only [sortino, sortinoRatio]
+    rw [hmean, hdd, hsd, haff]
+  · have hm : ∫ ω, R ω + d ∂P = (∫ ω, R ω ∂P) + d := by
+      rw [integral_add hR (integrable_const _), integral_const, probReal_univ, one_smul]
+    have hdd : ∫ ω, max (τ + d - (R ω + d)) 0 ^ 2 ∂P = ∫ ω, max (τ - R ω) 0 ^ 2 ∂P := by
+      simp only [add_sub_add_right_eq_sub]
+    simp only [sortino, sortinoRatio]
+    rw [hm, hdd, add_sub_add_right_eq_sub]
+  · have hm : ∫ ω, R_b ω + c * (R ω - R_b ω) ∂P
+        = c * ∫ ω, R ω ∂P + ((∫ ω, R_b ω ∂P) - c * ∫ ω, R_b ω ∂P) := by
+      have hi : Integrable (fun ω ↦ c * (R ω - R_b ω)) P := (hR.sub hb).const_mul c
+      rw [integral_add hb hi, integral_const_mul, integral_sub hR hb]
+      ring
+    have hv : Var[fun ω ↦ R_b ω + c * (R ω - R_b ω) - R_b ω; P]
+        = c ^ 2 * Var[fun ω ↦ R ω - R_b ω; P] := by
+      simp only [add_sub_cancel_left]
+      rw [variance_const_mul]
+    simp only [info, informationRatio]
+    rw [hm, hv, hsd, haff]
+  · rw [informationRatio, sharpeRatio, integral_sub hR hb, sub_zero]
 
 end MathFinLib

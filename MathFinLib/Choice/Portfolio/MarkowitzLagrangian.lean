@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Choice.Performance.Ratios
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
 public import MathFinLib.Choice.Portfolio.ConvexQPKKT
@@ -641,8 +642,9 @@ theorem sharpe_le_of_covariance_proportional {κ Ω : Type*} [Fintype κ]
     (hR : ∀ i, MemLp (R i) 2 P) {μ w v : κ → ℝ} {lam : ℝ} (hlam : 0 < lam)
     (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * μ i)
     (hw : 0 < Var[∑ i, w i • R i; P]) (hv : 0 < Var[∑ i, v i • R i; P]) :
-    v ⬝ᵥ μ / Real.sqrt Var[∑ i, v i • R i; P]
-      ≤ w ⬝ᵥ μ / Real.sqrt Var[∑ i, w i • R i; P] := by
+    sharpeRatio (v ⬝ᵥ μ) 0 √(Var[∑ i, v i • R i; P])
+      ≤ sharpeRatio (w ⬝ᵥ μ) 0 √(Var[∑ i, w i • R i; P]) := by
+  simp only [sharpeRatio, sub_zero]
   have hmem (u : κ → ℝ) : MemLp (∑ i, u i • R i) 2 P :=
     memLp_finsetSum' _ fun i _ ↦ (hR i).const_smul (u i)
   have hcov (u : κ → ℝ) :

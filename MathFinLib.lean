@@ -1754,6 +1754,7 @@ public import MathFinLib.Insurance.CramerLundbergProcess
 public import MathFinLib.Insurance.PoissonRuin
 public import MathFinLib.Insurance.CramerAsymptotics
 public import MathFinLib.Insurance.PollaczekKhinchine
+public import MathFinLib.Insurance.RatingSurvival
 public import MathFinLib.Insurance.CompensatedClaims
 -- Dividends of several insurers until ruin, and a free boundary on which waiting is optimal
 public import MathFinLib.Insurance.OptimalDividends.Model

@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Aleksey Salkutsan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Aleksey Salkutsan, Yang Ye
+Authors: Aleksey Salkutsan, Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Choice.Performance.Ratios
+public import MathFinLib.Pricing.Value
 public import Mathlib.Analysis.Convex.StdSimplex
 
 /-!
@@ -28,6 +29,9 @@ positive-scaling invariance of the Calmar ratio.
 
 * `omega_upside_sub_downside`: expected upside minus expected downside is the mean excess return.
 * `omegaRatio_nonneg`: the finite-state Omega ratio is nonnegative.
+* `omegaRatio_eq_value_call_div_value_put`: with the weights as pricing measure and no
+  discounting, the Omega ratio is the value of the call struck at the threshold over the value of
+  the put, and the two values differ by the mean excess return (put–call parity).
 * `omegaRatio_threshold_identity`: when the expected downside is nonzero,
   `omegaRatio − 1 = (𝔼[R] − threshold) / omegaDownside`.
 * `sub_le_maximumDrawdown`: every chronological peak-to-trough decline `E s − E t`, `s ≤ t`, is at
@@ -52,7 +56,8 @@ JEL G11
 
 namespace MathFinLib
 
-open scoped BigOperators
+open Contracts MeasureTheory
+open scoped BigOperators NNReal
 
 variable {ι : Type*} [Fintype ι] {w : ι → ℝ}
 
@@ -86,7 +91,7 @@ theorem omega_upside_sub_downside (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ
           intro i _
           rw [← mul_sub]
           congr 1
-          simpa only [neg_sub] using max_zero_sub_max_neg_zero_eq_self (R i - threshold)
+          exact Payoff.eval_call_sub_put (fun (_ : Unit) _ ↦ R i) (.obs () 0) threshold
     _ = ∑ i, (w i * R i - threshold * w i) := by
           apply Finset.sum_congr rfl
           intro i _
@@ -117,6 +122,30 @@ theorem omegaRatio_threshold_identity (hw : w ∈ stdSimplex ℝ ι) (R : ι →
             field_simp [hdown]
     _ = (finiteExpectedReturn w R - threshold) / omegaDownside w R threshold := by
           rw [omega_upside_sub_downside hw]
+
+/-- **Omega is a call over a put.** Take the states `ι` with the weights `w` as pricing measure,
+no discounting, and the return `R` as the observed underlying. The Omega ratio at the threshold
+`L` is the value of the call struck at `L` over the value of the put struck at `L`, and the call
+less the put is worth `𝔼[R] − L`, which is put–call parity. -/
+theorem omegaRatio_eq_value_call_div_value_put [MeasurableSpace ι] [MeasurableSingletonClass ι]
+    (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ) (T : ℝ≥0) :
+    let V (a : Payoff Unit) : ℝ := (Contract.pay T a).value
+      (∑ i, ENNReal.ofReal (w i) • Measure.dirac i) (fun _ _ ↦ 1) (fun _ _ ↦ R)
+    let u : Payoff Unit := .obs () T
+    omegaRatio w R threshold = V (u.call threshold) / V (u.put threshold) ∧
+      V (u.call threshold) - V (u.put threshold) = finiteExpectedReturn w R - threshold := by
+  intro V u
+  have hV (a : Payoff Unit) : V a = ∑ i, w i * a.eval (fun _ _ ↦ R i) := by
+    simp only [V, Contract.value_pay, one_mul]
+    rw [integral_finsetSum_measure fun i _ ↦
+      (Integrable.of_finite (μ := Measure.dirac i)).smul_measure ENNReal.ofReal_ne_top]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [integral_smul_measure, integral_dirac, ENNReal.toReal_ofReal (hw.1 i), smul_eq_mul]
+    rfl
+  have hc : V (u.call threshold) = omegaUpside w R threshold := hV _
+  have hp : V (u.put threshold) = omegaDownside w R threshold := hV _
+  rw [hc, hp]
+  exact ⟨rfl, omega_upside_sub_downside hw R threshold⟩
 
 /-- The running peak is positively homogeneous: multiplication by `c > 0` is an order
 isomorphism, so it commutes with the finite suprema defining `partialSups`. This is the

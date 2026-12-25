@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Slope
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -62,6 +63,9 @@ two-token instance.
   the output reserve.
 * `constantMeanInvariant_pair`, `spotPrice_pair`: the invariant and the spot price of a
   two-token pool with arbitrary weights.
+* `swapOut_le_spotPrice_mul`: a trade returns at most the spot price times its size.
+* `exists_profitable_swapOut_iff`, `ne_spotPrice_iff_exists_profitable_swapOut`: at an external
+  price `P`, some swap earns a riskless profit exactly when `P` is not the spot price.
 * `prod_update_pow`: splitting a product of powers over an updated reserve vector (a
   `Finset.prod_update` companion for power summands).
 
@@ -233,6 +237,62 @@ theorem hasDerivAt_swapOut_zero (B : ι → ℝ) (w : ι → ℝ) (i j : ι)
   convert hfin using 1
   field_simp
   ring
+
+/-- **A trade returns at most the spot price times its size**: the out-amount lies below its
+tangent line at zero, `swapOut B w i j Δ ≤ spotPrice B w i j * Δ` for `Δ ≥ 0`. -/
+theorem swapOut_le_spotPrice_mul (B : ι → ℝ) (w : ι → ℝ) (i j : ι) {Δ : ℝ}
+    (hBi : 0 < B i) (hBj : 0 < B j) (hwi : 0 < w i) (hwj : 0 < w j) (hΔ : 0 ≤ Δ) :
+    swapOut B w i j Δ ≤ spotPrice B w i j * Δ := by
+  have hsum : 0 < B i + Δ := by linarith
+  have hr : 0 < B i / (B i + Δ) := div_pos hBi hsum
+  have hlog := Real.one_sub_inv_le_log_of_pos hr
+  rw [inv_div] at hlog
+  have h1 : 1 + w i / w j * (1 - (B i + Δ) / B i) ≤ (B i / (B i + Δ)) ^ (w i / w j) := by
+    rw [Real.rpow_def_of_pos hr]
+    have h2 := mul_le_mul_of_nonneg_left hlog (div_pos hwi hwj).le
+    have h3 := Real.add_one_le_exp (Real.log (B i / (B i + Δ)) * (w i / w j))
+    linarith
+  have h4 : spotPrice B w i j * Δ = B j * (w i / w j * ((B i + Δ) / B i - 1)) := by
+    unfold spotPrice
+    field_simp
+    ring
+  rw [swapOut, h4]
+  exact mul_le_mul_of_nonneg_left (by linarith) hBj.le
+
+/-- **Selling token `i` to the pool pays exactly when the pool overprices it.** Buy `Δ` of token
+`i` outside at `P` units of token `j` each and sell it to the pool: for some size `Δ > 0` the
+proceeds exceed the cost exactly when `P` is below the spot price. -/
+theorem exists_profitable_swapOut_iff (B : ι → ℝ) (w : ι → ℝ) (i j : ι) {P : ℝ}
+    (hBi : 0 < B i) (hBj : 0 < B j) (hwi : 0 < w i) (hwj : 0 < w j) :
+    (∃ Δ > 0, P * Δ < swapOut B w i j Δ) ↔ P < spotPrice B w i j := by
+  constructor
+  · rintro ⟨Δ, hΔ, h⟩
+    exact lt_of_mul_lt_mul_right
+      (h.trans_le (swapOut_le_spotPrice_mul B w i j hBi hBj hwi hwj hΔ.le)) hΔ.le
+  · intro h
+    have h0 : swapOut B w i j 0 = 0 := by simp [swapOut, hBi.ne']
+    obtain ⟨t, hPt, ht⟩ :=
+      (((hasDerivAt_swapOut_zero B w i j hBi).tendsto_slope_zero_right.eventually_const_lt h).and
+        self_mem_nhdsWithin).exists
+    rw [zero_add, h0, sub_zero, smul_eq_mul, inv_mul_eq_div, lt_div_iff₀ ht] at hPt
+    exact ⟨t, ht, hPt⟩
+
+/-- **A pool quotes no arbitrage exactly at its spot price.** For an external price `P > 0` of
+token `i` in units of token `j`, `P` differs from the spot price of the pool if and only if some
+single fee-free swap, valued at `P`, earns a riskless profit: selling token `i` to the pool, or
+selling token `j` to it. -/
+theorem ne_spotPrice_iff_exists_profitable_swapOut (B : ι → ℝ) (w : ι → ℝ) (i j : ι) {P : ℝ}
+    (hBi : 0 < B i) (hBj : 0 < B j) (hwi : 0 < w i) (hwj : 0 < w j) (hP : 0 < P) :
+    P ≠ spotPrice B w i j ↔
+      (∃ Δ > 0, P * Δ < swapOut B w i j Δ) ∨ (∃ Δ > 0, Δ < P * swapOut B w j i Δ) := by
+  have hrev : spotPrice B w j i = (spotPrice B w i j)⁻¹ := by simp only [spotPrice, inv_div]
+  have hspot : 0 < spotPrice B w i j := div_pos (div_pos hBj hwj) (div_pos hBi hwi)
+  have key (Δ : ℝ) : Δ < P * swapOut B w j i Δ ↔ P⁻¹ * Δ < swapOut B w j i Δ :=
+    (inv_mul_lt_iff₀ hP).symm
+  simp_rw [key]
+  rw [exists_profitable_swapOut_iff B w i j hBi hBj hwi hwj,
+    exists_profitable_swapOut_iff B w j i hBj hBi hwj hwi, hrev, inv_lt_inv₀ hP hspot,
+    ne_iff_lt_or_gt]
 
 /-- The invariant of a two-token pool with weights `w₁` on X and `w₂` on Y. -/
 theorem constantMeanInvariant_pair (x y w₁ w₂ : ℝ) :

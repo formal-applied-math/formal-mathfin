@@ -214,11 +214,11 @@
     },
     {
       "id": "mf-cpmm-arbitrage-iff-price-divergence",
-      "name": "Constant-Product Arbitrage Exists Iff the Pool Price Diverges",
+      "name": "Pool Arbitrage Exists Iff the External Price Is Not the Marginal Price",
       "domain": "mathematical_finance",
-      "description": "For a fee-free constant-product pool with reserves x, y > 0 and an external price P > 0, the pool's internal price y/x differs from P if and only if some single swap against the pool, valued at P, earns a riskless profit, by selling X to the pool or buying X from it (which direction pays, selling when P < y/x and buying when y/x < P, is exists_profitable_swap_iff / exists_profitable_reverse_swap_iff, not this statement). Equivalently, a pool at the external price admits no profitable swap of any size. Fees are not modelled.",
+      "description": "For a fee-free constant-mean pool with positive reserves and weights: a swap of size Δ > 0 between two different tokens keeps the invariant ∏ B_k^{w_k}; and for an external price P > 0 of token i in units of token j, P differs from the pool's spot price of i in j exactly when some single swap against the pool, in one of the two directions, valued at P, earns a riskless profit. For the two-token constant-product pool with reserves x, y this reads: y/x differs from P if and only if some single swap, selling X to the pool or buying X from it, is profitable. Fees are not modelled.",
       "code": {
-        "lean": "import MathFinLib.Markets.DeFi.ConstantProductAMM\n\nopen MathFinLib.DeFi\n\n/-- The internal price `y / x` differs from the external price `P` exactly when some single swap\nagainst the pool, valued at `P`, earns a riskless profit. -/\ntheorem cpmm_arbitrage_iff_price_divergence {x y P : ℝ} (hx : 0 < x) (hy : 0 < y) (hP : 0 < P) :\n    arbitragePresent x y P ↔\n      (∃ Δx > 0, P * Δx < swapOutput x y Δx) ∨ (∃ Δy > 0, Δy < P * swapOutput y x Δy) :=\n  arbitragePresent_iff hx hy hP\n"
+        "lean": "import MathFinLib.Markets.DeFi.ConstantProductAMM\n\nopen MathFinLib.DeFi\n\n/-- The pool keeps its invariant, and it admits no profitable swap exactly at the external price\nequal to its spot price; the constant-product pool is the two-token case. -/\ntheorem cpmm_arbitrage_iff_price_divergence {ι : Type*} [Fintype ι] [DecidableEq ι] (B w : ι → ℝ)\n    (i j : ι) (hij : i ≠ j) {P : ℝ} (hBi : 0 < B i) (hBj : 0 < B j) (hwi : 0 < w i)\n    (hwj : 0 < w j) (hP : 0 < P) :\n    (∀ Δ > 0, ∏ k, swapReserves B w i j Δ k ^ w k = constantMeanInvariant B w) ∧\n    (P ≠ spotPrice B w i j ↔\n      (∃ Δ > 0, P * Δ < swapOut B w i j Δ) ∨ (∃ Δ > 0, Δ < P * swapOut B w j i Δ)) ∧\n    ∀ x y : ℝ, 0 < x → 0 < y →\n      (arbitragePresent x y P ↔\n        (∃ Δx > 0, P * Δx < swapOutput x y Δx) ∨ (∃ Δy > 0, Δy < P * swapOutput y x Δy)) :=\n  ⟨fun _ hΔ ↦ swap_preserves_constantMean B w i j hBi hBj hwj hij hΔ,\n    ne_spotPrice_iff_exists_profitable_swapOut B w i j hBi hBj hwi hwj hP,\n    fun _ _ hx hy ↦ arbitragePresent_iff hx hy hP⟩\n"
       },
       "metadata": {
         "reference": "G. Angeris, H.-T. Kao, R. Chiang, C. Noyes, T. Chitra, An analysis of Uniswap markets, Cryptoeconomic Systems 1(1) (2021), §2.1 (optimal arbitrage; no-arbitrage bound (3), which at zero fee says the pool price equals the reference price)",
@@ -230,7 +230,7 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.DeFi.arbitragePresent_iff (MathFinLib/Markets/DeFi/ConstantProductAMM.lean), from exists_profitable_swap_iff and exists_profitable_reverse_swap_iff: a swap of size D > 0 is profitable iff P (x + D) < y (resp. y + D < P x), and such a D exists iff P x < y (resp. y < P x). arbitragePresent is defined as internalPrice x y ≠ P. SCOPE: fee-free pool, one swap at a time; the optimal arbitrage size and the fee band of Angeris et al. are not formalized."
+        "formalization_scope": "Full formal proof. Uses swap_preserves_constantMean and ne_spotPrice_iff_exists_profitable_swapOut (MathFinLib/Markets/DeFi/ConstantMeanAMM.lean) and arbitragePresent_iff (ConstantProductAMM.lean): the output of a swap is concave with marginal value the spot price at zero, so a trade of some size is profitable exactly when the external price is below the spot price, in one direction or the other. arbitragePresent is defined as internalPrice x y ≠ P. SCOPE: fee-free pool, one swap at a time; the optimal arbitrage size and the fee band of Angeris et al. are not formalized."
       }
     },
     {
