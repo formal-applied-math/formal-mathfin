@@ -166,7 +166,7 @@ theorem condExp_max_eq_bsDivOptionFormula (hB : IsPreBrownianReal W Q)
         max ((exerciseSide isCall).eta * (gbmValue S (r - q) σ T (W T ω) - K)) 0 |
         natFiltration hW t] =ᵐ[Q]
       fun ω ↦ bsDivOptionFormula isCall K r q σ (gbmValue S (r - q) σ t (W t ω)) (T - t) := by
-  have := hB.isFilteredPreBrownian_natFiltration hW
+  have := hB.isFilteredPreBrownian hW
   have hτ : ((T - t : ℝ≥0) : ℝ) = T - t := NNReal.coe_sub htT.le
   have he : Real.exp (-r * (T - t)) =
       Real.exp (-(q * (T - t))) * Real.exp (-(r - q) * (T - t)) := by
