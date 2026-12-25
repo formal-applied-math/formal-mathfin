@@ -748,11 +748,11 @@ theorem price_europeanCall_revealed_prod_pos {Ω' : Type*} [MeasurableSpace Ω']
 /-- **The market of a law**: on the plane of a value and an independent clock, the revealed market
 whose value is the discounted positive part `e^{−rT} x⁺` of the first coordinate, revealed at the
 time read on the second coordinate where that lies in `(0, T]` and `T` elsewhere, and quoted at
-the discounted mean of `ρ`'s positive part before. For a law with a finite mean and unbounded
-support it is a stock-price model at the rate `r` (`isStockPriceModel_ofLaw`), and for a law on
-the nonnegative reals the law of its asset at `T` is `ρ` (`map_asset_ofLaw`). If the positive part
-of `ρ` is not integrable the quote is the junk value `0`; `isStockPriceModel_ofLaw` asks the
-integrability. -/
+the discounted mean of `ρ`'s positive part before. Take `0 < T`. For a law with a finite mean and
+unbounded support it is a stock-price model at the rate `r` (`isStockPriceModel_ofLaw`), and for a
+law on the nonnegative reals the law of its asset at `T` is `ρ` (`map_asset_ofLaw`). If the
+positive part of `ρ` is not integrable the quote is the junk value `0`; `isStockPriceModel_ofLaw`
+asks the integrability. -/
 noncomputable def ofLaw (ρ : Measure ℝ) (r : ℝ) (T : ℝ≥0) : Market Unit (ℝ × ℝ) :=
   revealed (ρ.prod volume[|Set.Ioc 0 (T : ℝ)])
     (D := fun ω : ℝ × ℝ ↦ Real.exp (-(r * T)) * max ω.1 0)

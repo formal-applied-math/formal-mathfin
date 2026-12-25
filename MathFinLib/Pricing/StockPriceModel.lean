@@ -91,8 +91,7 @@ variable {M : Market Unit Ω} {Q : Measure Ω} {r x₀ : ℝ}
 
 /-- **The initial price of a stock-price model is positive.** The call struck at `0` of
 maturity `1` has a positive price, and it is worth at most the asset, whose price is `x₀`
-(`IsPricingMeasure.price_pay_obs_of_ae_eq`): the theorem, which the bundle does not ask as a
-field. -/
+(`IsPricingMeasure.price_pay_obs_of_ae_eq`). -/
 theorem initial_pos (h : M.IsStockPriceModel Q r x₀) : 0 < x₀ := by
   have hK := h.price_europeanCall_pos 1 0 one_pos
   have := (h.isPricingMeasure 1).isProb
