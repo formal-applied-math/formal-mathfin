@@ -80,7 +80,8 @@ in other bibliographies.
   `price_exDividend_barrierOption_knockIn_of_isPricingMeasure`: the call and the put with a barrier
   monitored on `[0, t₁]` in the market.
 * `price_exDividend_barrierClaim_of_beyond`: the case of a spot at or beyond the barrier.
-* `price_exDividend_terminalClaim_of_isPricingMeasure`: the same for a claim without a barrier.
+* `price_exDividend_terminalClaim_of_isPricingMeasure`: every pricing measure gives a claim
+  without a barrier the same price.
 
 ## References
 

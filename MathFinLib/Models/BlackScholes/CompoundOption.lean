@@ -118,7 +118,8 @@ theorem measurable_bsDivOptionFormula (isCall : Bool) (K r q σ τ : ℝ) :
 /-- The **compound option**: at `T₁` the holder may buy (`isCall₁ = true`) or sell
 (`isCall₁ = false`) for `K₁` the European call (`isCall₂ = true`) or put with strike `K₂` and
 maturity `T₂`. The value of the underlying option at `T₁` is its Black–Scholes price, so the payoff
-carries the rate, the dividend yield and the volatility of the model. -/
+carries the rate, the dividend yield and the volatility of the model. It is a `TerminalClaim` with
+that payoff, not a contract of the payoff language. -/
 noncomputable def compoundOption (isCall₁ isCall₂ : Bool) (K₁ K₂ r q σ : ℝ) (T₁ T₂ : ℝ≥0) :
     TerminalClaim Unit :=
   .onAsset () T₁ (fun x ↦ max ((exerciseSide isCall₁).eta *
