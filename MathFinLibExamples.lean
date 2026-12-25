@@ -112,6 +112,7 @@ public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
+public import MathFinLibExamples.Applications.StopLossStartGain
 public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
@@ -420,6 +421,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.StochasticVolatilityJumpDrift`: the drift that makes the discounted price of a stock
   with jumps a local martingale for a constant volatility does so for every random volatility which
   does not anticipate the drivers, so a call is worth at most the stock.
+
+* `Applications.StopLossStartGain`: a sold call hedged by holding one unit forward only above the
+  strike. The strategy looks free of cost, and its mean shortfall is the whole time value.
 * `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,
   gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
   Without the stop, the loss passes every credit line with positive probability.

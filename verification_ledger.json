@@ -1340,6 +1340,13 @@
       "input_hash": "3d8ef80c65577ff7fba351b5d90cf266eb4bd3bfe7e9110b0e91eb3b2d8e4497",
       "verified_at_commit": "3de8f00"
     },
+    "mf-call-time-value-local-time": {
+      "benchmark_file": "black_scholes.json",
+      "date": "2026-12-25",
+      "elapsed_s": 5.8,
+      "input_hash": "753b8c38572888761526d60d8bbfd2b9a8b5fd8c27f2a746b27d744617b4b54f",
+      "verified_at_commit": "a70615bc6"
+    },
     "mf-caplet-floorlet-parity": {
       "benchmark_file": "interest_rates.json",
       "date": "2026-12-25",
@@ -4525,6 +4532,13 @@
       "input_hash": "eb978a000d13756f4062e86621ff07be03ad65ff215f1094afd68f95509f40d5",
       "verified_at_commit": "de168b9ef"
     },
+    "sc-ito-tanaka-meyer": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 5.5,
+      "input_hash": "603da609b388bed0d49d1a5b7d4373e429036c29a643b790d584284a5999af8f",
+      "verified_at_commit": "a70615bc6"
+    },
     "sc-osgood-lemma": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
@@ -4559,6 +4573,13 @@
       "elapsed_s": 2.1,
       "input_hash": "d0537a2cc8f2b443226947a748f247cf583b538632e2c2299a2bdcfb8d474fad",
       "verified_at_commit": "41242fc"
+    },
+    "sc-stochastic-fubini-integrator": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.6,
+      "input_hash": "efe37c1071eaf68331dee58489a475c7dc41aaf0da7e2416da78cbea1be42f1d",
+      "verified_at_commit": "a70615bc6"
     },
     "sc-thm-6.1.1": {
       "benchmark_file": "stochastic_calculus.json",

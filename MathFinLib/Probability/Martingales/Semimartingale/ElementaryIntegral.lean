@@ -507,6 +507,12 @@ def IsLocallyBounded (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (H : ℝ�
 theorem isLocallyBounded_of_bounded {c : ℝ} (h : ∀ z, |H z| ≤ c) : IsLocallyBounded 𝓕 P H :=
   ⟨fun _ _ ↦ ⊤, fun _ ↦ c, isLocalizingSequence_const_top 𝓕 P, fun _ _ _ _ _ ↦ h _⟩
 
+/-- An indicator function is locally bounded. -/
+theorem isLocallyBounded_indicator_one (S : Set (ℝ≥0 × Ω)) :
+    IsLocallyBounded 𝓕 P (S.indicator (1 : ℝ≥0 × Ω → ℝ)) :=
+  isLocallyBounded_of_bounded (c := 1) fun z ↦ by
+    simpa using norm_indicator_le_norm_self (s := S) (1 : ℝ≥0 × Ω → ℝ) z
+
 /-- A simple process is locally bounded. -/
 theorem isLocallyBounded_simpleProcess (V : SimpleProcess ℝ 𝓕) :
     IsLocallyBounded 𝓕 P (Function.uncurry ⇑V) :=
@@ -527,6 +533,11 @@ theorem IsLocallyBounded.const_mul (hH : IsLocallyBounded 𝓕 P H) (a : ℝ) :
   refine ⟨ρ, fun n ↦ |a| * c n, hρ, fun n ω t ht hle ↦ ?_⟩
   rw [Pi.smul_apply, smul_eq_mul, abs_mul]
   exact mul_le_mul_of_nonneg_left (hb n ω t ht hle) (abs_nonneg a)
+
+theorem IsLocallyBounded.sub (hH : IsLocallyBounded 𝓕 P H) (hG : IsLocallyBounded 𝓕 P G) :
+    IsLocallyBounded 𝓕 P (H - G) := by
+  rw [sub_eq_add_neg, ← neg_one_smul ℝ G]
+  exact hH.add (hG.const_mul (-1))
 
 theorem IsLocallyBounded.of_abs_le (hK : IsLocallyBounded 𝓕 P K) (h : ∀ z, |H z| ≤ |K z|) :
     IsLocallyBounded 𝓕 P H :=

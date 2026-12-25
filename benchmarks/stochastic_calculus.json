@@ -2009,6 +2009,35 @@
       }
     },
     {
+      "id": "sc-stochastic-fubini-integrator",
+      "name": "Stochastic Fubini for a General Integrator and Bounded Integrands",
+      "description": "Let P be a finite measure, let X be an integrator, for example a semimartingale with jumps, and let H ↦ ∫ H dX be an integral of the locally bounded predictable processes against X. Let μ be a finite measure on a space of parameters a and let H(a, ·) be integrands with one common bound, measurable in a and the predictable variable together. Let Y_a be a version of ∫₀ᵗ H(a, ·) dX, for μ-almost every a, which is measurable in a and the scenario together and whose positive part is μ-integrable almost surely. Then almost surely Y is μ-integrable, and ∫ Y_a μ(da) = ∫₀ᵗ (∫ H(a, ·) μ(da)) dX. The jointly measurable version Y and the integrability of its positive part are hypotheses, and the equation is for one time t.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.Semimartingale.StochasticFubini\n\nopen MathFinLib MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\nvariable {Ω α : Type*} {mΩ : MeasurableSpace Ω} {mα : MeasurableSpace α} {P : Measure Ω}\n  {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem stochastic_fubini_integrator [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}\n    {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)\n    (hX : IsIntegrator 𝓕 P X) {μ : Measure α} [IsFiniteMeasure μ] {H : α × (ℝ≥0 × Ω) → ℝ}\n    (hH : Measurable[mα.prod 𝓕.predictable] H) {c : ℝ} (hc : ∀ p, |H p| ≤ c) {t : ℝ≥0}\n    {Y : α → Ω → ℝ} (hYm : Measurable fun p : α × Ω ↦ Y p.1 p.2)\n    (hY : ∀ᵐ a ∂μ, ∀ᵐ ω ∂P, Y a ω = I (fun z ↦ H (a, z)) t ω)\n    (hi : ∀ᵐ ω ∂P, Integrable (fun a ↦ max (Y a ω) 0) μ) :\n    ∀ᵐ ω ∂P, Integrable (Y · ω) μ ∧\n      ∫ a, Y a ω ∂μ = I (fun z ↦ ∫ a, H (a, z) ∂μ) t ω :=\n  IsIntegralOperator.stochFubini hI hX hH hc hYm hY hi\n"
+      },
+      "metadata": {
+        "reference": "Protter, Stochastic Integration and Differential Equations (2005), section IV.6; Veraar, The stochastic Fubini theorem revisited, Stochastics 84 (2012)",
+        "citations": [
+          {
+            "key": "Protter2005",
+            "locator": "section IV.6; cited for the subject, the source was not read"
+          },
+          {
+            "key": "Veraar2012",
+            "locator": "cited for the subject"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration need not be complete or right-continuous, X may jump, and no decomposition of X is used: the proof takes independent draws from μ and applies the strong law of large numbers. Narrower than the theorems of Protter and Veraar in four respects: the integrands are bounded, the jointly measurable version Y is given, the positive part of Y is assumed μ-integrable, and nothing is said about the paths of Y in t. Entry sc-stochastic-fubini-process has the theorem for Itô integrals against Brownian motion, with square-integrable integrands, constructed versions and all times at once; neither entry is a case of the other. Lives in MathFinLib/Probability/Martingales/Semimartingale/StochasticFubini.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-stochastic-fubini-wiener",
       "name": "Stochastic Fubini for the Wiener Integral on (0, T]",
       "description": "For a pre-Brownian motion B and a horizon T, let phi : A -> L2((0, T], Lebesgue) be a Bochner integrable family of deterministic integrands indexed by an s-finite parameter space (A, nu), psi : A -> R -> R a jointly integrable family of representatives of phi on nu x Lebesgue restricted to (0, T], and g in L2((0, T]) a representative of the integrated integrand s -> int psi u s d nu(u). Then int wienerIntegralLp(phi u) d nu(u) = wienerIntegralLp(g): the parameter integral of the Wiener integrals is the Wiener integral of the parameter integral. An L2-class statement for deterministic integrands: Bochner integrability, joint integrability of the representatives and the L2 membership of g are hypotheses. It is the instance of sc-stochastic-fubini-clm at the Wiener integral wienerIntegralLp; random (adapted) integrands are sc-stochastic-fubini-ito.",
@@ -3303,6 +3332,35 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written, as the case without jumps of the formula of entry sc-ito-formula-jumps. The integral stochInt is the one integral operator of a semimartingale on the locally bounded predictable processes, unique up to indistinguishability. In (i) the date in the integrands is cut at T, because f is given on [0, T] only. Existence of the integral against the covariation is part of the proof. Entry sc-ito-formula-continuous-semimartingale has the formula for a function of space alone, a probability measure and given decompositions, with the bracket of the local martingale parts in the last term. Lives in MathFinLib/Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "sc-ito-tanaka-meyer",
+      "name": "The Itô–Tanaka–Meyer Formula and Occupation Times",
+      "description": "Let P be a finite measure, let the filtration 𝓕 be complete for P, and let X be a semimartingale with continuous paths. X has a local time L: for each level a an adapted continuous increasing process L^a from 0 with (X_t − a)⁺ = (X_0 − a)⁺ + ∫₀ᵗ 1_{X > a} dX + ½ L^a_t for all t, almost surely; and the bracket [X, X] has a version A with continuous increasing paths. (i) For every convex function f on the line, almost surely for all t, L_t is integrable for the second derivative measure f'' of f, and f(X_t) = f(X_0) + ∫₀ᵗ f'₋(X) dX + ½ ∫ L^a_t f''(da), with the left derivative f'₋. (ii) Almost surely, for all t and all measurable g ≥ 0 at once, ∫₀ᵗ g(X_s) dA_s = ∫ g(a) L^a_t da.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.LocalTime.ItoTanaka\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen scoped NNReal ENNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}\n\ntheorem ito_tanaka_meyer_occupation_times [IsFiniteMeasure P] [𝓕.IsComplete P] {X : ℝ≥0 → Ω → ℝ}\n    (hX : IsSemimartingale 𝓕 P X) (hXc : ∀ ω, Continuous (X · ω)) :\n    ∃ (A : ℝ≥0 → Ω → ℝ) (hA : IsIncreasingProcess 𝓕 A) (L : ℝ → ℝ≥0 → Ω → ℝ),\n      (∀ᵐ ω ∂P, ∀ t, covariation (stochInt 𝓕 P X) (stochInt 𝓕 P X) X X t ω = A t ω) ∧\n      IsLocalTime 𝓕 P X L ∧\n      (∀ (f : ℝ → ℝ) (hf : ConvexOn ℝ univ f), ∀ᵐ ω ∂P, ∀ t,\n        Integrable (L · t ω) hf.secondDerivMeasure ∧ f (X t ω) = f (X 0 ω)\n          + stochInt 𝓕 P X (fun z ↦ derivWithin f (Iio (X z.1 z.2)) (X z.1 z.2)) t ω\n          + (∫ a, L a t ω ∂hf.secondDerivMeasure) / 2) ∧\n      ∀ᵐ ω ∂P, ∀ t, ∀ g : ℝ → ℝ≥0∞, AEMeasurable g →\n        ∫⁻ s, g (X s ω) ∂hA.toIsCadlagIncreasing.pathMeasure t ω\n          = ∫⁻ a, g a * ENNReal.ofReal (L a t ω) := by\n  obtain ⟨A, hA, hAX⟩ := exists_isIncreasingProcess_covariation_self\n    hX.isIntegralOperator_stochInt hX.isIntegrator.adapted hXc\n  obtain ⟨L, hL, -⟩ := IsSemimartingale.exists_isLocalTime hX hXc\n  exact ⟨A, hA, L, hAX, hL, fun _ hf ↦ IsLocalTime.ito_tanaka_meyer hL hX hXc hf,\n    IsLocalTime.lintegral_pathMeasure_eq hL hX hXc hA hAX⟩\n"
+      },
+      "metadata": {
+        "reference": "Revuz and Yor, Continuous Martingales and Brownian Motion (3rd ed.), chapter VI; Karatzas and Shreve, Brownian Motion and Stochastic Calculus (2nd ed.), chapter 3",
+        "citations": [
+          {
+            "key": "RevuzYor",
+            "locator": "chapter VI; cited for the subject, the source was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "chapter 3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The filtration need not be right-continuous, and no decomposition of X occurs in the statement: the integral is stochInt, the one integral operator of a semimartingale on the locally bounded predictable processes. f is convex on the whole line; a semimartingale with values in an open interval and a function which is convex only there are not covered, and neither is a process with jumps. The local time is the right one, which belongs to the indicator of the open half-line; it is unique at each level up to indistinguishability (IsLocalTime.ae_eq). The integral against A is taken along each path. The null set in (i) depends on f, the one in (ii) neither on t nor on g. Regularity of L in the level is not proved. Lives in MathFinLib/Probability/Martingales/LocalTime/ItoTanaka.lean and Tanaka.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

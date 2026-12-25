@@ -222,6 +222,7 @@ import MathFinLib.Models.Jumps.JumpDiffusionMixing
 import MathFinLib.Models.Jumps.Market
 import MathFinLib.Models.LocalVol.Dupire
 import MathFinLib.Models.LocalVol.MarketCallSurface
+import MathFinLib.Models.LocalVol.CallTimeValue
 import MathFinLib.Models.LocalVol.TimeDependentVol
 import MathFinLib.Models.ModelFree.MarketCallPrice
 import MathFinLib.Models.ModelFree.RoperConverse
@@ -436,6 +437,7 @@ import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
+import MathFinLib.Probability.Martingales.LocalTime.ItoTanaka
 import MathFinLib.Probability.Martingales.Semimartingale.StochasticExponential
 import MathFinLib.Pricing.FTAP.Continuous.IntegralGains
 import MathFinLib.Probability.Martingales.StochasticIntegral
@@ -3526,6 +3528,17 @@ attribute [blueprint "thm:market-dupire"
   derivatives of the price surface are hypotheses; the local-volatility SDE is not
   constructed. -/)]
   MathFinLib.Market.dupire_price_europeanCall
+
+attribute [blueprint "thm:call-time-value-local-time"
+  (title := "The time value of a call is half the mean local time at the strike")
+  (uses := ["def:local-time", "thm:market-call-surface", "def:pricing-measure"])
+  (statement := /-- In a market with unit numéraire and an asset $S$ with continuous paths, let $Q$ be
+  a pricing measure up to $T$ for which the filtration is complete, and let $L$ be the local time
+  under $Q$ of the asset frozen at $T$. For every strike $K$ the price of the call with the maturity
+  $T$, less the mean $E_Q(S_0-K)^+$ of the intrinsic value, is $\tfrac12E_Q[L^K_T]$. For a price
+  which is a continuous martingale the same is
+  `Dupire.callSurface_sub_eq_integral_localTime`. -/)]
+  MathFinLib.Market.IsPricingMeasure.price_europeanCall_sub_eq_integral_localTime
 
 attribute [blueprint "thm:time-dependent-vol-market"
   (title := "Black–Scholes with a deterministic volatility clock is a market")
@@ -7270,6 +7283,55 @@ attribute [blueprint "thm:ito-formula-continuous-semimartingales"
   the processes are stochastic integrals, and no decomposition of the $X_i$ is chosen. For a function of space alone it is enough that almost
   all paths stay in $D$ (`ito_formula_continuous_of_ae_mem`). -/)]
   MathFinLib.ito_formula_continuous
+
+attribute [blueprint "thm:stochastic-fubini-integrator"
+  (title := "Stochastic Fubini for a general integrator")
+  (uses := ["def:integral-operator"])
+  (statement := /-- Let $X$ be an integrator for a finite measure and any filtration, let $\mu$ be a
+  finite measure on a space of parameters, and let $H(a,\cdot)$ be bounded integrands which are
+  measurable in $a$ and the predictable variable together. Let $Y_a$ be a version of
+  $\int_0^tH(a,\cdot)\,dX$ which is measurable in $a$ and the scenario together and whose positive
+  part is almost surely $\mu$-integrable. Then almost surely $Y$ is $\mu$-integrable and
+  $\int Y_a\,\mu(da)=\int_0^t\int H(a,\cdot)\,\mu(da)\,dX$. The version $Y$ is a hypothesis, and the
+  equation is for one time $t$. -/)]
+  MathFinLib.IsIntegralOperator.stochFubini
+
+attribute [blueprint "def:local-time"
+  (title := "Local time of a continuous semimartingale")
+  (uses := ["def:integral-operator"])
+  (statement := /-- $L$ is the local time of $X$ if each $L^a$ is an adapted continuous increasing
+  process from $0$, $L_t$ is measurable in the level and the scenario together, and almost surely,
+  for all $t$, $(X_t-a)^+=(X_0-a)^++\int_0^t1_{X>a}\,dX+\tfrac12L^a_t$. The indicator is that of the
+  open half-line, so this is the right local time. It is unique at each level up to
+  indistinguishability (`IsLocalTime.ae_eq`). -/)]
+  MathFinLib.IsLocalTime
+
+attribute [blueprint "thm:local-time-exists"
+  (title := "Existence of the local time")
+  (uses := ["def:local-time", "thm:ito-formula-continuous-semimartingales"])
+  (statement := /-- For a finite measure and a complete filtration every semimartingale with
+  continuous paths has a local time $L$ for which each $L^a$ is constant on each interval on which
+  $X$ avoids $a$. -/)]
+  MathFinLib.IsSemimartingale.exists_isLocalTime
+
+attribute [blueprint "thm:ito-tanaka-meyer"
+  (title := "The Itô–Tanaka–Meyer formula")
+  (uses := ["def:local-time", "thm:stochastic-fubini-integrator"])
+  (statement := /-- Let the measure be finite and the filtration complete, let $X$ be a
+  semimartingale with continuous paths and the local time $L$, and let $f$ be convex on $\mathbb R$.
+  Then almost surely, for all $t$,
+  $f(X_t)=f(X_0)+\int_0^tf'_-(X_s)\,dX_s+\tfrac12\int L^a_t\,f''(da)$, with the left derivative $f'_-$
+  and the second derivative $f''$ of $f$ as a measure. -/)]
+  MathFinLib.IsLocalTime.ito_tanaka_meyer
+
+attribute [blueprint "thm:occupation-times"
+  (title := "The occupation times formula")
+  (uses := ["def:local-time", "thm:ito-formula-continuous-semimartingales",
+    "def:quadratic-covariation"])
+  (statement := /-- With $X$ and $L$ as in the Itô–Tanaka–Meyer formula, almost surely, for all $t$
+  and all measurable $g\ge0$ at once, $\int_0^tg(X_s)\,d[X,X]_s=\int g(a)L^a_t\,da$. On the left
+  $[X,X]$ is a version with continuous increasing paths. -/)]
+  MathFinLib.IsLocalTime.lintegral_pathMeasure_eq
 
 attribute [blueprint "thm:semimartingale-smooth-image"
   (title := "Smooth functions of semimartingales are semimartingales")

@@ -755,6 +755,32 @@ finite, so that processes whose jumps have infinite variation are not covered; t
 such processes at once with their generator; and the pricing equation of a jump-diffusion
 ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
 
+### Local time (2026-12-25)
+
+Three `full` entries: `sc-ito-tanaka-meyer` and `sc-stochastic-fubini-integrator` in
+benchmarks/stochastic_calculus.json, `mf-call-time-value-local-time` in benchmarks/black_scholes.json.
+Four new modules.
+
+- For a finite measure and a complete filtration a semimartingale with continuous paths has a local
+  time, unique at each level up to indistinguishability. It grows only while the process is at the
+  level (`MathFinLib.IsSemimartingale.exists_isLocalTime`, `MathFinLib.IsLocalTime.ae_eq`).
+- For a convex function on the line the Itô–Tanaka–Meyer formula has the left derivative in the
+  stochastic integral and half the integral of the local time against the second derivative measure
+  (`MathFinLib.IsLocalTime.ito_tanaka_meyer`). The occupation times formula holds for all times and
+  all measurable `g ≥ 0` outside one null set (`MathFinLib.IsLocalTime.lintegral_pathMeasure_eq`).
+- A stochastic Fubini theorem for every integrator, jumps included, and bounded integrands. The
+  jointly measurable version of the integrals and the integrability of its positive part are
+  hypotheses, and the equation is for one time (`MathFinLib.IsIntegralOperator.stochFubini`).
+- The time value of a call is half the mean local time at the strike, for a price which is a
+  continuous martingale (`MathFinLib.Dupire.callSurface_sub_eq_integral_localTime`) and in a market
+  with unit numéraire
+  (`MathFinLib.Market.IsPricingMeasure.price_europeanCall_sub_eq_integral_localTime`).
+
+Not proved: regularity of the local time in the level, and the local time of a process with jumps.
+
+The [worked example](../MathFinLibExamples/Applications/StopLossStartGain.lean) finds the error in a
+hedge that holds the stock only above the strike: its mean shortfall is the time value of the call.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
@@ -2665,10 +2691,13 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   (`MathFinLib.Market.value_sub_sum_holdingGain_ae_eq`). If the value is convex in the prices, jumps
   never hurt the holder (`MathFinLib.Market.theta_gamma_le_value_sub_sum_holdingGain`).
 
-Not proved: the formula for convex functions which are not C² (Tanaka, Meyer), functions given on an
-open set which the left limits may leave, and any statement that `v` prices or replicates the option.
-The sum over the jumps as an integral against the measure of the jumps, with its compensator, is in
-the section on the Itô–Lévy formula (`thm:ito-levy-formula`).
+Convex functions which are not C² are treated for one semimartingale with continuous paths and
+functions on the whole line (`MathFinLib.IsLocalTime.ito_tanaka_meyer`, see "Local time" above).
+
+Not proved: convex functions which are not C² of a semimartingale with jumps, or given on an open
+interval only, functions given on an open set which the left limits may leave, and any statement that
+`v` prices or replicates the option. The sum over the jumps as an integral against the measure of the
+jumps, with its compensator, is in the section on the Itô–Lévy formula (`thm:ito-levy-formula`).
 
 The [worked example](../MathFinLibExamples/Applications/DeltaHedgeJumps.lean) gives a lower bound for
 the loss of a desk which has sold a hedged straddle when the price gaps.

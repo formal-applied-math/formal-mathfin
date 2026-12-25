@@ -55,6 +55,9 @@ and also for `[M, N]`. It comes from a statement on three measures: it is enough
 
 * `lintegral_supUpTo_sq_le`, `lintegral_le_lintegral_supUpTo_sq`, `lintegral_sq_eq_of_martingale`,
   `martingale_of_lintegral_ne_top`: local martingales in `L²`.
+* `exists_isCadlagIncreasing_covariation_self`, `exists_isIncreasingProcess_covariation_self`,
+  `stochInt_covariation_self_ae_eq`: an increasing version of `[X, X]`, continuous if `X` is, and
+  the integral against it along each path.
 * `isPredictableBracket_zero_iff`: the bracket is `0` iff the product is a local martingale.
 * `IsPredictableBracket.ae_eq`: uniqueness.
 * `isPredictableBracket_iff_covariation`: the bracket is the compensator of `[M, N]`.
@@ -305,18 +308,55 @@ section SquareBracket
 
 variable [IsFiniteMeasure P]
 
+/-- An increasing version of `[X, X]` with a property `p` which almost every path of `[X, X]`
+has. -/
+private theorem exists_covariation_self_version [𝓕.IsComplete P] (hI : IsIntegralOperator 𝓕 P X I)
+    (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsCadlag (X · ω)) {p : (ℝ≥0 → ℝ) → Prop}
+    (hp0 : p fun _ ↦ 0) (hp : ∀ᵐ ω ∂P, p (covariation I I X X · ω)) :
+    ∃ A : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 A ∧ (∀ ω, p (A · ω) ∧ A 0 ω = 0 ∧ Monotone (A · ω)) ∧
+      ∀ᵐ ω ∂P, ∀ t, covariation I I X X t ω = A t ω :=
+  exists_stronglyAdapted_forall_of_ae (P := P) (stronglyAdapted_covariation hI hI ha hc ha hc)
+    (p := fun a ↦ p a ∧ a 0 = 0 ∧ Monotone a) (c := fun _ ↦ 0) ⟨hp0, rfl, monotone_const⟩ (by
+      filter_upwards [hp, ae_covariation_zero hI hI ha hc ha hc,
+        ae_monotone_covariation_self hI ha hc] with ω h0 h1 h2 using ⟨h0, h1, h2⟩)
+
 /-- `[X, X]` has an increasing version, for a complete filtration. -/
 theorem exists_isCadlagIncreasing_covariation_self [𝓕.IsComplete P]
     (hI : IsIntegralOperator 𝓕 P X I) (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsCadlag (X · ω)) :
     ∃ A, IsCadlagIncreasing 𝓕 A ∧ ∀ᵐ ω ∂P, ∀ t, covariation I I X X t ω = A t ω := by
-  obtain ⟨A, hA, hp, h⟩ := exists_stronglyAdapted_forall_of_ae (P := P)
-    (stronglyAdapted_covariation hI hI ha hc ha hc)
-    (p := fun a ↦ IsCadlag a ∧ a 0 = 0 ∧ Monotone a) (c := fun _ ↦ 0)
-    ⟨.const, rfl, monotone_const⟩ (by
-      filter_upwards [ae_covariation_zero hI hI ha hc ha hc, ae_monotone_covariation_self hI ha hc]
-        with ω h1 h2
-      exact ⟨isCadlag_covariation hI hI ha hc ha hc ω, h1, h2⟩)
+  obtain ⟨A, hA, hp, h⟩ := exists_covariation_self_version hI ha hc (p := IsCadlag) .const
+    (.of_forall fun ω ↦ isCadlag_covariation hI hI ha hc ha hc ω)
   exact ⟨A, ⟨hA, fun ω ↦ (hp ω).1.isRightContinuous, fun ω ↦ (hp ω).2.1, fun ω ↦ (hp ω).2.2⟩, h⟩
+
+/-- For a process `X` with continuous paths `[X, X]` has a continuous increasing version, for a
+complete filtration. -/
+theorem exists_isIncreasingProcess_covariation_self [𝓕.IsComplete P]
+    (hI : IsIntegralOperator 𝓕 P X I) (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, Continuous (X · ω)) :
+    ∃ A, IsIncreasingProcess 𝓕 A ∧ ∀ᵐ ω ∂P, ∀ t, covariation I I X X t ω = A t ω := by
+  have hc' (ω : Ω) := (hc ω).isCadlag
+  obtain ⟨A, hA, hp, h⟩ := exists_covariation_self_version hI ha hc' (p := Continuous)
+    continuous_const (by
+      filter_upwards [hI.ae_continuous (.of_forall hc) (stronglyMeasurable_leftProcess ha hc')
+        (isLocallyBounded_leftProcess ha hc')] with ω h1
+      simp only [covariation]
+      exact ((((hc ω).mul (hc ω)).sub continuous_const).sub h1).sub h1)
+  exact ⟨A,
+    { adapted := hA
+      continuous := fun ω ↦ (hp ω).1
+      zero := fun ω ↦ (hp ω).2.1
+      mono := fun ω ↦ (hp ω).2.2 }, h⟩
+
+/-- The integral against `[X, X]` is the Stieltjes integral along the paths of an increasing version
+`A` of it. -/
+theorem stochInt_covariation_self_ae_eq [𝓕.IsComplete P] (hI : IsIntegralOperator 𝓕 P X I)
+    (ha : StronglyAdapted 𝓕 X) (hc : ∀ ω, IsCadlag (X · ω)) (hA : IsCadlagIncreasing 𝓕 A)
+    (h : ∀ᵐ ω ∂P, ∀ t, covariation I I X X t ω = A t ω)
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, ∀ t, stochInt 𝓕 P (covariation I I X X) H t ω = hA.pathIntegral H t ω := by
+  have hI' := isIntegralOperator_stochInt (exists_isIntegralOperator_covariation hI hI ha hc ha hc)
+  filter_upwards [((hI'.iff_of_sub_zero (Y := A)).2 (h.mono fun ω hω t ↦ by
+    rw [hω, hω])).ae_eq_stieltjes hA.isCadlagFiniteVariation hH hb] with ω h1 t
+  rw [h1, hA.integral_eq_pathIntegral]
 
 /-- **For local martingales `M N - M₀ N₀ - [M, N]` is a local martingale**, for a finite measure. -/
 theorem isLocalMartingale_mul_sub_covariation (hM : IsLocalMartingale M 𝓕 P)

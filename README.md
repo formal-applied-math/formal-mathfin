@@ -47,7 +47,8 @@ the Lean statements of selected results below and describes the scope of each.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
-  their left limits do not leave; Lévy's characterization; Girsanov's theorem under
+  their left limits do not leave; and for convex functions of one continuous semimartingale, with its
+  local time; Lévy's characterization; Girsanov's theorem under
   Novikov's condition; martingale representation for finitely many independent Brownian motions, of
   integrable variables and of every local martingale; for Lipschitz coefficients, a stochastic
   differential equation in several dimensions has exactly one solution, path by path; for smooth
