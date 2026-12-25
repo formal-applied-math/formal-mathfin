@@ -65,7 +65,6 @@ stochastic integral construction, predictable rectangles, MSC 60H05, MSC 60G07
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
     memLp_uncurry_of_isFiniteMeasure predictableRect setIntegral_eq_zero_of_orthogonal_pred

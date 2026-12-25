@@ -61,8 +61,8 @@ MSC 60G44
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
 open MathFinLib.FilteredIto.CommonProcessGeneral
   (itoProcessCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
-open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
+open MathFinLib.FilteredIto.CommonLocality (bandRestrict coeFn_bandRestrict
+  itoIntegralCLM_bandRestrict stepSP itoSimple_stepSP)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     memLp_uncurry_trimMeasureT)
 namespace MathFinLib
@@ -125,7 +125,7 @@ theorem freezingDefect_eq (n : ℕ) (k : {x // x ∈ Finset.range n}) :
         - itoIntegralCLM hB T
             (simpleAssemblyT T ℱ (cellStep T hadap hbdd n k)) := by
   rw [freezingDefect, cellIntegrand, map_sub,
-    itoIntegralCLM_bandRestrict (hB := hB) T _ (unifPart_mono T n (Nat.le_succ k.1))
+    itoIntegralCLM_bandRestrict hB T _ (unifPart_le_T (Finset.mem_range.mp k.2).le)
       (unifPart_le_T (Finset.mem_range.mp k.2))]
 
 /-- **The freezing defect, pointwise**: `ΔMₖ − σ(tₖ)·ΔBₖ`, almost surely. -/

@@ -17,8 +17,9 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
 # The Itô integral of Brownian motion: `∫₀ᵀ B dB = ½(B_T² − B₀² − T)`
 
 The Itô integral `itoIntegralCLM` is a continuous linear map on `L²` of the predictable
-integrands. Evaluated at the class of `s ↦ B_s` it is `½(B_T² − B₀² − T)`, the mean-square limit of
-the left-endpoint sums `∑ B_{t_k} ΔB_k` (`itoSquared_L2_tendsto_div2`).
+integrands. Some class in it has integral `½(B_T² − B₀² − T)`, the mean-square limit of the
+left-endpoint sums `∑ B_{t_k} ΔB_k` (`itoSquared_L2_tendsto_div2`). That this class is the one of
+`s ↦ B_s` is not part of the statement.
 
 ## The proof
 

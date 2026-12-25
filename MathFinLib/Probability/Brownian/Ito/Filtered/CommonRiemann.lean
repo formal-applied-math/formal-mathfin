@@ -221,7 +221,7 @@ noncomputable def frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   ∑ k ∈ Finset.range n, CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
-    (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) φ)
+    (hw _) C (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)
 
 omit [IsProbabilityMeasure μ] in
 lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
@@ -232,7 +232,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
   have hterm : ∀ k ∈ Finset.range n,
       ⇑(CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
           (fun ω ↦ hC _ ω)
-        (band T (unifPart T n k) (unifPart T n (k + 1)) φ))
+        (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦
         (MathFinLib.afterFactor (unifPart T n k) (w (unifPart T n k)) p
           - MathFinLib.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
@@ -240,8 +240,8 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
     have hmono := upart_mono T n (Nat.le_succ k)
     filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k)
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
-      (band T (unifPart T n k) (unifPart T n (k + 1)) φ),
-      coeFn_band T (unifPart T n k) (unifPart T n (k + 1)) φ] with p h1 h2
+      (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ),
+      coeFn_bandRestrict_sub T (unifPart T n k) (unifPart T n (k + 1)) φ] with p h1 h2
     rw [h1, h2]
     simp only [MathFinLib.afterFactor]
     by_cases ha : unifPart T n k < p.1
@@ -253,7 +253,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ CommonLocality.smulAdapted T
       (unifPart T n k) (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
-      (band T (unifPart T n k) (unifPart T n (k + 1)) φ)), hall] with p h1 h2
+      (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)), hall] with p h1 h2
   rw [frozenKernel, h1, Finset.sum_apply, frozenFactor, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 
@@ -347,7 +347,7 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
   rw [← itoProcessCLM_terminal_eq hB T, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
       (itoProcessCLM hB T T (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
-        (hw _) C (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) φ)) : Ω → ℝ)
+        (hw _) C (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
         (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
           - itoProcessCLM hB T (unifPart T n k) φ ω) := by
@@ -361,7 +361,7 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T
       (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
-        (fun ω ↦ hC _ ω) (band T (unifPart T n k) (unifPart T n (k + 1)) φ))), hall] with ω h1 h2
+        (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))), hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 

@@ -29,6 +29,11 @@ extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main results
 
+* `itoProcessL2Inf_isMartingale`, `itoProcessL2Inf_norm_le`: on the half-line the integral process
+  has the martingale property, and its norm is at most that of the integrand; the statements for an
+  integrand on `(0, T]` are instances
+* `itoProcessCLM_ae_eq_condExp`: the process at `t` is the conditional expectation of the integral
+* `itoProcessCLM_eq_terminal_of_ge`: from `T` on, the process is the integral over `(0, T]`
 * `itoProcessCLM_norm_terminal`
 * `integral_itoProcessCLM`, `integral_itoIntegralCLM`: the integral has mean zero
 * `itoProcess_martingale`: the Itô integral of a general integrand is a `Martingale`
@@ -119,6 +124,36 @@ noncomputable def itoProcessL2Inf (t : ℝ≥0) :
   ((lpMeas ℝ ℝ (ℱ t) 2 μ).subtypeL.comp (condExpL2 ℝ ℝ (ℱ.le t))).comp
     (CommonIntegral.itoIntegralL2 hB)
 
+/-- At time `t` the integral process on the half-line is the conditional expectation, given `ℱ t`,
+of the integral over the whole half-line. -/
+theorem itoProcessL2Inf_ae_eq_condExp (t : ℝ≥0)
+    (f : Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
+    (itoProcessL2Inf hB t f : Ω → ℝ) =ᵐ[μ] μ[(itoIntegralL2 hB f : Ω → ℝ) | ℱ t] := by
+  have h := (Lp.memLp (itoIntegralL2 hB f)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t)
+  rwa [Lp.toLp_coeFn] at h
+
+/-- **The Itô integral process on the half-line has the martingale property**: the conditional
+expectation of its value at `j`, given `ℱ i`, is its value at `i ≤ j`. -/
+theorem itoProcessL2Inf_isMartingale
+    (f : Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod))
+    {i j : ℝ≥0} (hij : i ≤ j) :
+    μ[(itoProcessL2Inf hB j f : Ω → ℝ) | ℱ i] =ᵐ[μ] (itoProcessL2Inf hB i f : Ω → ℝ) :=
+  (condExp_congr_ae (itoProcessL2Inf_ae_eq_condExp hB j f)).trans
+    ((condExp_condExp_of_le (ℱ.mono hij) (ℱ.le j)).trans
+      (itoProcessL2Inf_ae_eq_condExp hB i f).symm)
+
+/-- The integral process on the half-line is adapted, up to null sets. -/
+theorem itoProcessL2Inf_aeStronglyMeasurable (t : ℝ≥0)
+    (f : Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
+    AEStronglyMeasurable[ℱ t] (itoProcessL2Inf hB t f : Ω → ℝ) μ :=
+  mem_lpMeas_iff_aestronglyMeasurable.mp (condExpL2 ℝ ℝ (ℱ.le t) (itoIntegralL2 hB f)).2
+
+/-- **The Itô isometry up to `t` is a contraction**: `‖∫₀ᵗ f dB‖ ≤ ‖f‖`. -/
+theorem itoProcessL2Inf_norm_le (t : ℝ≥0)
+    (f : Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
+    ‖itoProcessL2Inf hB t f‖ ≤ ‖f‖ :=
+  (norm_condExpL2_le (ℱ.le t) (itoIntegralL2 hB f)).trans (itoIntegralL2_norm hB f).le
+
 /-- Continuous linear evaluation of the Itô integral of a finite-horizon integrand. -/
 noncomputable def itoProcessCLM (T t : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
@@ -129,6 +164,12 @@ theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0)
     itoProcessCLM hB T t φ
       = (condExpL2 ℝ ℝ (ℱ.le t)
           (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) := rfl
+
+/-- At time `t` the integral process is the conditional expectation, given `ℱ t`, of the integral
+over `(0, T]`. -/
+theorem itoProcessCLM_ae_eq_condExp (T t : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    (itoProcessCLM hB T t φ : Ω → ℝ) =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ t] :=
+  itoProcessL2Inf_ae_eq_condExp hB t (bandExtend T ℱ φ)
 
 theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0)
     (V : TBoundedSP T ℱ) :
@@ -156,56 +197,35 @@ theorem itoProcessCLM_simpleAssemblyT (T t : ℝ≥0)
 theorem itoProcessCLM_aeStronglyMeasurable (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     AEStronglyMeasurable[ℱ t]
-      (itoProcessCLM hB T t φ : Ω → ℝ) μ := by
-  rw [itoProcessCLM_eq_condExpL2]
-  exact mem_lpMeas_iff_aestronglyMeasurable.mp
-    (condExpL2 ℝ ℝ (ℱ.le t) (itoIntegralCLM hB T φ)).2
+      (itoProcessCLM hB T t φ : Ω → ℝ) μ :=
+  itoProcessL2Inf_aeStronglyMeasurable hB t (bandExtend T ℱ φ)
 
 theorem itoIntegralProcessGen_isMartingale (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {i j : ℝ≥0} (hij : i ≤ j) :
     μ[(itoProcessCLM hB T j φ : Ω → ℝ) | ℱ i]
-      =ᵐ[μ] (itoProcessCLM hB T i φ : Ω → ℝ) := by
-  have hbridge : ∀ k : ℝ≥0,
-      ((condExpL2 ℝ ℝ (ℱ.le k)
-          (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ)
-        =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ k] := by
-    intro k
-    have h := (Lp.memLp (itoIntegralCLM hB T φ)).condExpL2_ae_eq_condExp
-      (𝕜 := ℝ) (ℱ.le k)
-    rwa [Lp.toLp_coeFn] at h
-  rw [itoProcessCLM_eq_condExpL2, itoProcessCLM_eq_condExpL2]
-  calc μ[((condExpL2 ℝ ℝ (ℱ.le j)
-            (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) | ℱ i]
-      =ᵐ[μ] μ[μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ j]
-              | ℱ i] := condExp_congr_ae (hbridge j)
-    _ =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ i] :=
-        condExp_condExp_of_le (ℱ.mono hij) (ℱ.le j)
-    _ =ᵐ[μ] ((condExpL2 ℝ ℝ (ℱ.le i)
-              (itoIntegralCLM hB T φ) : Lp ℝ 2 μ) : Ω → ℝ) := (hbridge i).symm
+      =ᵐ[μ] (itoProcessCLM hB T i φ : Ω → ℝ) :=
+  itoProcessL2Inf_isMartingale hB (bandExtend T ℱ φ) hij
 
 theorem itoProcessCLM_norm_le (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖itoProcessCLM hB T t φ‖ ≤ ‖φ‖ := by
-  have hae : (itoProcessCLM hB T t φ : Ω → ℝ)
-      =ᵐ[μ] μ[(itoIntegralCLM hB T φ : Ω → ℝ) | ℱ t] := by
-    rw [itoProcessCLM_eq_condExpL2]
-    have h := (Lp.memLp (itoIntegralCLM hB T φ)).condExpL2_ae_eq_condExp
-      (𝕜 := ℝ) (ℱ.le t)
-    rwa [Lp.toLp_coeFn] at h
-  rw [Lp.norm_def, ← itoIntegralCLM_norm hB T φ, Lp.norm_def]
-  refine ENNReal.toReal_mono (Lp.eLpNorm_ne_top (itoIntegralCLM hB T φ)) ?_
-  rw [eLpNorm_congr_ae hae]
-  exact eLpNorm_condExp_le_eLpNorm _ (by simp)
+    ‖itoProcessCLM hB T t φ‖ ≤ ‖φ‖ :=
+  (itoProcessL2Inf_norm_le hB t (bandExtend T ℱ φ)).trans_eq ((bandExtend T ℱ).norm_map φ)
+
+/-- **From `T` on, the process has its terminal value**, the integral over `(0, T]`. -/
+theorem itoProcessCLM_eq_terminal_of_ge {T t : ℝ≥0} (hTt : T ≤ t)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    itoProcessCLM hB T t φ = itoIntegralCLM hB T φ :=
+  congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
+    (itoProcessCLM hB T t).continuous (itoIntegralCLM hB T).continuous
+    (funext fun V ↦ by
+      simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyT,
+        itoIntegralCLM_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
+        itoSimpleProcess_eq_itoSimple V.val (fun p hp ↦ (V.property p hp).trans hTt)])) φ
 
 theorem itoProcessCLM_terminal_eq (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoProcessCLM hB T T φ = itoIntegralCLM hB T φ :=
-  congrFun (DenseRange.equalizer (simpleAssemblyT_denseRange (μ := μ) T ℱ)
-    (itoProcessCLM hB T T).continuous (itoIntegralCLM hB T).continuous
-    (funext fun V ↦ by
-      simp only [Function.comp_apply, itoProcessCLM_simpleAssemblyT,
-        itoIntegralCLM_simpleAssembly, itoSimpleProcessLp, itoSimpleLp,
-        itoSimpleProcess_eq_itoSimple V.val (fun p hp ↦ V.property p hp)])) φ
+  itoProcessCLM_eq_terminal_of_ge hB le_rfl φ
 
 theorem itoProcessCLM_norm_terminal (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :

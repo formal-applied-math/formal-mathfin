@@ -21,7 +21,7 @@ convergence. `IsStochasticIntegral` adds that `I` agrees almost surely with ever
 on the intersection of their domains.
 
 This file instantiates both for the integral against `M = φ●B` of `ItoIntegralAgainstMartingale`
-(`isStochasticIntegral`), with integrator `M` stopped at `T`, the natural Brownian filtration, and
+(`isStochasticIntegral`), with integrator `M` stopped at `T`, a filtration relative to which `B` is Brownian, and
 the processes indistinguishable from a predictable process square-integrable against the bracket
 `⟨M⟩` as domain. BrownianMotion does not instantiate the predicate anywhere at this pin.
 
@@ -66,8 +66,8 @@ which works for any measure and any finite exponent.
 ## Main results
 
 * `General.isStochasticIntegral_of_predictable_versions` proves uniqueness for a
-  Riemann–Stieltjes extension on a predictable-version domain. Both the natural-filtration
-  bracket integral and the common-filtration Brownian integral specialize this argument.
+  Riemann–Stieltjes extension on a predictable-version domain. Both the integral against `M` and
+  the integral against `B` specialise this argument.
 
 * `isStochasticIntegral` — **the characterisation**: the integral against `M` is an
   `IsStochasticIntegral` for `M` stopped at `T`.
@@ -90,7 +90,6 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
     generateFrom_predictableRect)
 namespace MathFinLib
@@ -112,7 +111,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 `⟨M⟩`-almost everywhere, provided the set where it holds is predictable.
 
 The exceptional set then sits inside `ℝ≥0 × N` for a `μ`-null `N`. That product need not be
-predictable, the natural filtration not being complete, which is why the predictability of the
+predictable, since the filtration need not be complete, which is why the predictability of the
 set itself is assumed: it is what lets the trim be computed as the product measure. -/
 theorem ae_bracketMeasure_of_ae_forall (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {q : ℝ≥0 × Ω → Prop}
@@ -212,8 +211,7 @@ noncomputable def sIntegral (hB : IsFilteredPreBrownian B ℱ μ) : (ℝ≥0 →
 Read off `trim_T` through the density. -/
 theorem ae_fst_mem_Ioc_bracketMeasure :
     ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ), z.1 ∈ Set.Ioc 0 T :=
-  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasureT T
-      ℱ)
+  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasureT T ℱ)
 
 /-! ### The elementary processes -/
 
@@ -462,8 +460,8 @@ theorem isRiemannStieltjesExtension (hB : IsFilteredPreBrownian B ℱ μ) :
     obtain ⟨V, hV⟩ := h₁
     refine ⟨⟨V, IsPredictableVersion.of_indistinguishable (T := T) (φ := φ) hV h₂⟩, ?_⟩
     simp only [sIntegral]
-    rw [integrandLp_eq hV, integrandLp_eq (IsPredictableVersion.of_indistinguishable (T := T) (φ
-          := φ) hV h₂)]
+    rw [integrandLp_eq hV, integrandLp_eq (IsPredictableVersion.of_indistinguishable (T := T)
+      (φ := φ) hV h₂)]
   integral_dct := sIntegral_dct hB
 
 /-! ### Uniqueness: every extension agrees with this one on the common domain
@@ -843,14 +841,13 @@ end Uniqueness
 
 `IsStochasticIntegral` asks for an extension of the Riemann–Stieltjes integral (elementary values,
 linearity, indistinguishability, dominated convergence) that agrees with every other such
-extension on their common domain. The integrator is `M` stopped at `T`, the filtration is the
-natural Brownian filtration, and the domain is the processes indistinguishable from a predictable
+extension on their common domain. The integrator is `M` stopped at `T`, the filtration is any one
+relative to which `B` is a Brownian motion, and the domain is the processes indistinguishable from a predictable
 process square-integrable against the bracket. -/
 theorem isStochasticIntegral (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (integrator T φ hB) ℱ
       (sIntegral T φ hB) (domain T φ) :=
-  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect
-      ℱ)
+  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 

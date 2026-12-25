@@ -514,7 +514,8 @@ general construction is Granville Gu's. The second construction, for a Brownian 
 filtration, is deleted, and that case is the instance `IsPreBrownianReal.isFilteredPreBrownian`. The
 corpus entries on the integral, its brackets, Riemann sums, the characterisation of the stochastic
 integral, stochastic Fubini and Girsanov's theorem hold for any such filtration. Entries that rest on
-martingale representation keep the Brownian filtration, which they need.
+martingale representation keep the Brownian filtration, which they need. The HJM model and the
+identification of the Wiener integral are still stated on the Brownian filtration.
 
 `sc-ito-infinite-local-martingale` is now
 [`ItoHalfLine.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoHalfLine.lean): for a
@@ -987,8 +988,8 @@ the filtration satisfies the usual conditions; for the jump-diffusion completene
   Brownian motion this is Girsanov's theorem, for a filtration under the usual conditions and a
   locally bounded predictable drift. That the density has a mean of at least one is a hypothesis
   there (`MathFinLib.isFilteredPreBrownian_withDensity_contDoleansExp`). The library's version under
-  Novikov's condition has the natural filtration of the Brownian motion and proves the mean; neither
-  theorem contains the other.
+  Novikov's condition holds for any filtration relative to which the process is a Brownian motion,
+  and proves the mean; neither theorem contains the other.
 - A price is a local martingale for `Q` exactly if its drift is `−⟨M, L⟩`
   (`MathFinLib.IsDensityProcess.isLocalMartingale_iff_ae_eq_neg`). A continuous price with an
   equivalent local martingale measure has a predictable market price of risk `H` with

@@ -61,7 +61,6 @@ drift-corrected Brownian motion, Novikov-type bound, MSC 60H05, MSC 60J65, MSC 9
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 

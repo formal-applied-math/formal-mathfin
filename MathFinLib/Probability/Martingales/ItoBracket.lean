@@ -45,8 +45,7 @@ quadratic variation, Itô integral, bracket, realised variance, MSC 60H05
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (exists_continuous_martingale_itoProcessCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable
-    itoProcessCLM_zero_time)
+  (exists_continuous_martingale_itoProcessCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
@@ -94,24 +93,13 @@ theorem exists_isBracket_itoProcess :
       (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
       (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ) ∧
       (∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t) := by
-  obtain ⟨X, hXeq, hXc, hXm⟩ := exists_continuous_martingale_itoProcessCLM hB hBcont T φ
-  have hX0 : X 0 =ᵐ[μ] 0 := by
-    refine (hXeq 0).trans ?_
-    rw [itoProcessCLM_zero_time]
-    exact Lp.coeFn_zero ℝ 2 μ
+  obtain ⟨X, hXeq, hXc, hX0, hXm⟩ := exists_continuous_martingale_itoProcessCLM hB hBcont T φ
   set 𝓖 := nullAugmentation ℱ μ with h𝓖
-  set M : ℝ≥0 → Ω → ℝ := fun t ω ↦ X (min t T) ω - X 0 ω with hM
-  have hMeq (t : ℝ≥0) : M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ := by
-    filter_upwards [hXeq (min t T), hX0] with ω h1 h2
-    simp only [hM, h1, h2, Pi.zero_apply, sub_zero]
-  have hMad : StronglyAdapted 𝓖 M := fun t ↦
-    ((hXm.stronglyAdapted _).mono (𝓖.mono (min_le_left t T))).sub
-      ((hXm.stronglyAdapted 0).mono (𝓖.mono zero_le))
+  set M : ℝ≥0 → Ω → ℝ := fun t ↦ X (min t T) with hM
+  have hMeq (t : ℝ≥0) : M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ := hXeq _
   have hMc (ω : Ω) : Continuous fun t ↦ M t ω :=
-    ((hXc ω).comp (continuous_id.min continuous_const)).sub continuous_const
-  have hMm : Martingale M 𝓖 μ :=
-    ((martingale_min_of_martingale hXm T).sub (martingale_min_of_martingale hXm 0)).congr_ae hMad
-      fun t ↦ .of_forall fun ω ↦ by simp [hM]
+    (hXc ω).comp (continuous_id.min continuous_const)
+  have hMm : Martingale M 𝓖 μ := martingale_min_of_martingale hXm T
   -- a good set on which `φ²` is integrable in time
   have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T ℱ) :=
     (Lp.memLp φ).integrable_sq
@@ -153,7 +141,7 @@ theorem exists_isBracket_itoProcess :
     · exact indicator_of_notMem hω _
   -- the martingale `M² − A`
   have hMA : Martingale (fun t ω ↦ M t ω ^ 2 - A t ω) 𝓖 μ := by
-    refine ⟨fun t ↦ ((hMad t).pow 2).sub (hAad t), fun s t hst ↦ ?_⟩
+    refine ⟨fun t ↦ ((hMm.stronglyAdapted t).pow 2).sub (hAad t), fun s t hst ↦ ?_⟩
     have h (u : ℝ≥0) : (fun ω ↦ M u ω ^ 2 - A u ω) =ᵐ[μ]
         fun ω ↦ (itoProcessCLM hB T (min u T) φ : Ω → ℝ) ω ^ 2
           - bracketProcess (μ := μ) T φ (min u T) ω := by
@@ -181,7 +169,7 @@ theorem exists_isBracket_itoProcess :
         rw [min_self]
   refine ⟨M, A, ⟨{ adapted := hAad, continuous := hAc, zero := hA0, mono := hAmono },
     hMA⟩, hMm, hMc, fun ω ↦ ?_, hMeq, hAeq⟩
-  simp only [hM, min_eq_left (zero_le (a := T)), sub_self]
+  simp only [hM, min_eq_left (zero_le (a := T)), hX0]
 
 omit hB hBcont in
 /-- A continuous process equal to `bracketProcess` at each time equals it at all times, almost
@@ -213,7 +201,7 @@ theorem tendsto_measure_sqSum_itoProcess [μ.IsComplete] :
           - bracketProcess (μ := μ) T φ t ω|}) atTop (𝓝 0) := by
   obtain ⟨M, A, hA, hM, hMc, hM0, hMeq, hAeq⟩ :=
     exists_isBracket_itoProcess hB T hBcont φ
-  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ μ
+  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ
   refine ⟨M, hMc, hMeq, fun S ε hε ↦ ?_⟩
   have h := (hA.isLocalBracket hMc).tendsto_measure_sqSum
     (Locally.of_prop ⟨hM, fun ω ↦ (hMc ω).isCadlag⟩) hM.stronglyAdapted hMc hM0 S hε
@@ -284,7 +272,7 @@ theorem tendsto_integral_abs_sqSum_itoProcess [μ.IsComplete] :
         - bracketProcess (μ := μ) T φ S ω| ∂μ) atTop (𝓝 0) := by
   obtain ⟨M, A, hA, hM, hMc, hM0, hMeq, hAeq⟩ :=
     exists_isBracket_itoProcess hB T hBcont φ
-  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ μ
+  have : (nullAugmentation ℱ μ).IsComplete μ := isComplete_nullAugmentation ℱ
   refine ⟨M, hMc, hMeq, fun S ↦ ?_⟩
   have hL2 (t : ℝ≥0) : MemLp (M t) 2 μ := (Lp.memLp _).ae_eq (hMeq t).symm
   refine (hA.tendsto_integral_abs_sqSum_sub hM hL2 hMc hM0 S).congr fun n ↦

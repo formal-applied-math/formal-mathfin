@@ -183,11 +183,11 @@ theorem tendsto_truncKernel (T : ℝ≥0) {h : ℝ≥0 → Ω → ℝ} (hh : Con
 /-! ### Mean-square size of the increments -/
 
 omit [IsProbabilityMeasure μ] in
-lemma norm_band_sq_eq (T a b : ℝ≥0)
+lemma sq_bandRestrict_eq (T a b : ℝ≥0)
     (z : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
-      (band T a b z p) ^ 2 = bandInd a b p.1 ^ 2 * (z p) ^ 2 := by
-  filter_upwards [coeFn_band T a b z] with p hp
+      (bandRestrict T a b z p) ^ 2 = bandInd a b p.1 ^ 2 * (z p) ^ 2 := by
+  filter_upwards [coeFn_bandRestrict_sub T a b z] with p hp
   rw [hp, bandInd]
   split_ifs <;> ring
 
@@ -199,7 +199,7 @@ lemma sum_integral_incrM_sq_le (hW : IsFilteredPreBrownian W ℱ μ)
       - itoContinuousMod T W z (unifPart T n j) ω) ^ 2 ∂μ ≤ ‖z‖ ^ 2 := by
   have hterm : ∀ j ∈ Finset.range n, ∫ ω, (itoContinuousMod T W z
       (unifPart T n (j + 1)) ω - itoContinuousMod T W z (unifPart T n j) ω) ^ 2 ∂μ
-      = ∫ p, (band T (unifPart T n j) (unifPart T n (j + 1)) z p) ^ 2
+      = ∫ p, (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) z p) ^ 2
           ∂(trimMeasureT (μ := μ) T ℱ) := by
     intro j hj
     rw [← MathFinLib.lp_two_norm_sq, ← itoIntegralCLM_norm hW T, MathFinLib.lp_two_norm_sq]
@@ -211,7 +211,7 @@ lemma sum_integral_incrM_sq_le (hW : IsFilteredPreBrownian W ℱ μ)
   refine integral_mono_ae (integrable_finsetSum _ fun j _ => (Lp.memLp _).integrable_sq)
     (Lp.memLp z).integrable_sq ?_
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr fun j _ =>
-    norm_band_sq_eq T (unifPart T n j) (unifPart T n (j + 1)) z
+    sq_bandRestrict_eq T (unifPart T n j) (unifPart T n (j + 1)) z
   filter_upwards [hall] with p hp
   rw [Finset.sum_congr rfl hp, ← Finset.sum_mul]
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -240,14 +240,14 @@ lemma incrM_sub_ae (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuo
         - itoContinuousMod T W y (unifPart T n j) ω)
       = itoContinuousMod T W (x - y) (unifPart T n (j + 1)) ω
         - itoContinuousMod T W (x - y) (unifPart T n j) ω := by
-  have hband : band T (unifPart T n j) (unifPart T n (j + 1)) (x - y)
-      = band T (unifPart T n j) (unifPart T n (j + 1)) x
-        - band T (unifPart T n j) (unifPart T n (j + 1)) y := by
-    simp only [band, map_sub]; abel
+  have hband : bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (x - y)
+      = bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) x
+        - bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) y := by
+    simp only [bandRestrict, map_sub]; abel
   filter_upwards [incrM_ae_eq hW hWc T hj x, incrM_ae_eq hW hWc T hj y,
     incrM_ae_eq hW hWc T hj (x - y),
-    Lp.coeFn_sub (itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1)) x))
-      (itoIntegralCLM hW T (band T (unifPart T n j) (unifPart T n (j + 1)) y))] with ω h1 h2 h3 h4
+    Lp.coeFn_sub (itoIntegralCLM hW T (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) x))
+      (itoIntegralCLM hW T (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) y))] with ω h1 h2 h3 h4
   rw [h1, h2, h3, hband, map_sub, h4, Pi.sub_apply]
 
 /-- **Uniform bilinear estimate** for frozen covariation sums. -/

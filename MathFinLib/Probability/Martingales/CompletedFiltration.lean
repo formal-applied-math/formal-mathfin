@@ -50,9 +50,9 @@ give the usual conditions.
   of a law that dominates the martingale's.
 * `ItoLocalMartingale.exists_nullsAlg_of_ae`, `continuous_indicator_min`: the repair of the paths of
   a process on a null set.
-* `ItoLocalMartingale.isComplete_nullAugmentation`, `isComplete_rightCont`: the null augmentation
-  for a complete measure is complete, and so is the right-continuous version of a complete
-  filtration.
+* `ItoLocalMartingale.isComplete_nullAugmentation`: the null augmentation for a complete measure is
+  complete.
+* `isComplete_rightCont`: the right-continuous version of a complete filtration is complete.
 * `nullAugmentation_completedAmbientFiltration_apply`: the null augmentation on the completed space.
 
 ## References

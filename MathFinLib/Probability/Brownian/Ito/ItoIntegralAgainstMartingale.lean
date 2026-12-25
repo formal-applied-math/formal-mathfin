@@ -118,11 +118,11 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.FilteredIto.CommonLocality
-  (itoIntegralCLM_restrictAfterCLM itoIntegralCLM_smulAdapted)
+  (bandRestrict bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
+    itoIntegralCLM_smulAdapted)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
-  restrictAfterCLM coeFn_restrictAfterCLM ae_fst_ne_zero stepSP coe_stepSP)
+  ae_fst_ne_zero stepSP coe_stepSP)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure)
 namespace MathFinLib
@@ -213,63 +213,6 @@ theorem norm_itoIntegralAgainstCLM (T : ℝ≥0)
 
 /-! ### The elementary identity that earns the name -/
 
-/-- `1_{(a,b]}·φ`, as an element of the flat predictable `L²`: the difference of the two
-restrictions the locality file already provides. -/
-noncomputable def bandRestrict (T a b : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  restrictAfterCLM T a φ - restrictAfterCLM T b φ
-
-omit [IsProbabilityMeasure μ] in
-/-- `bandRestrict` is what its name says: `φ` cut down to the time band `(a, b]`. -/
-theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⇑(bandRestrict (μ := μ) T a b φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
-      fun z ↦ (Set.Ioc a b).indicator (fun _ ↦ (1 : ℝ)) z.1 * (φ : ℝ≥0 × Ω → ℝ) z := by
-  simp only [bandRestrict]
-  filter_upwards [Lp.coeFn_sub (restrictAfterCLM T a φ) (restrictAfterCLM T b φ),
-    coeFn_restrictAfterCLM T a φ, coeFn_restrictAfterCLM T b φ] with z hsub ha hb
-  rw [hsub, Pi.sub_apply, ha, hb]
-  by_cases hza : a < z.1
-  · by_cases hzb : b < z.1
-    · rw [ite_eq_left hza, ite_eq_left hzb, sub_self,
-        Set.indicator_of_notMem
-          (show z.1 ∉ Set.Ioc a b from fun hmem ↦ absurd hmem.2 (not_le.mpr hzb)), zero_mul]
-    · rw [ite_eq_left hza, ite_eq_right hzb, sub_zero,
-        Set.indicator_of_mem (by exact ⟨hza, not_lt.mp hzb⟩), one_mul]
-  · have hzb : ¬ b < z.1 := fun h ↦ hza (lt_of_le_of_lt hab h)
-    rw [ite_eq_right hza, ite_eq_right hzb, sub_zero,
-      Set.indicator_of_notMem (show z.1 ∉ Set.Ioc a b from fun hmem ↦ hza hmem.1), zero_mul]
-
-omit [IsProbabilityMeasure μ] in
-/-- `bandRestrict` vanishes on `[0, a]`, which is the support hypothesis the `𝓕_a`-linearity
-of the Itô integral asks for. -/
-theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ a →
-      (bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z = 0 := by
-  filter_upwards [coeFn_bandRestrict (μ := μ) T a b hab φ] with z hz hza
-  rw [hz, Set.indicator_of_notMem
-    (show z.1 ∉ Set.Ioc a b from fun hmem ↦ absurd hmem.1 (not_lt.mpr hza)), zero_mul]
-
-/-- **The band integral**: restricting an integrand to `(a,b]` integrates to the increment,
-
-  `∫₀ᵀ 𝟙_{(a,b]}·φ dB = M_b − M_a`,
-
-by locality (`itoIntegralCLM_restrictAfterCLM`, applied to each endpoint). Wanted twice:
-inside the elementary identification below, and for the second moment
-`norm_sq_increment_eq_bracket`. -/
-theorem itoIntegralCLM_bandRestrict (T : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-    {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
-    itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ)
-      = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
-  simp only [bandRestrict]
-  rw [map_sub,
-    itoIntegralCLM_restrictAfterCLM (hB := hB) T a (hab.trans hbT) φ,
-    itoIntegralCLM_restrictAfterCLM (hB := hB) T b hbT φ]
-  abel
-
 /-- **The characterisation.** On an elementary integrand `Z·1_{(a,b]}` with `Z` bounded and
 `𝓕_a`-measurable, the integral against `M` is the increment `Z·(M_b − M_a)` — the
 Riemann–Stieltjes sum. This is what makes `itoIntegralAgainstCLM` the stochastic integral
@@ -306,7 +249,7 @@ theorem itoIntegralAgainst_elementary (T : ℝ≥0)
       ring
   rw [hmul]
   -- pull `Z` out, then read the band integral off `itoIntegralCLM_bandRestrict`
-  have hband := itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT
+  have hband := itoIntegralCLM_bandRestrict hB T φ (hab.trans hbT) hbT
   filter_upwards [itoIntegralCLM_smulAdapted (hB := hB) T a Z hZm C hZb
       (bandRestrict (μ := μ) T a b φ)
       (bandRestrict_eq_zero_of_le (μ := μ) T a b hab φ),
@@ -564,9 +507,8 @@ theorem norm_sq_eq_toReal_lintegral_enorm_sq {α : Type*} {mα : MeasurableSpace
   `𝔼[(M_b − M_a)²] = ⟨M⟩((a,b] × Ω) = ∫_{(a,b] × Ω} φ² d(s ⊗ μ)`.
 
 With the isometry this is the defining property quadratic variation is *for* — stated here at
-the level of expectations, the form the tower supports. The conditional refinement
-(`𝔼[(M_b − M_a)² | 𝓕_a] = 𝔼[⟨M⟩_b − ⟨M⟩_a | 𝓕_a]`) remains unclaimed: it needs a from-scratch
-construction of the integral against `M`, not the composition with `∫·dB` used here.
+the level of expectations. The conditional form is
+`PointwiseBracket.condExp_band_second_moment`.
 
 The proof is one band: the increment is the integral of `bandRestrict`
 (`itoIntegralCLM_bandRestrict`), the isometry turns its norm into an integral, and the band
@@ -581,7 +523,7 @@ theorem norm_sq_increment_eq_bracket (T : ℝ≥0)
   have hset : MeasurableSet[ℱ.predictable]
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
     MeasureTheory.measurableSet_predictable_Ioc_prod a b MeasurableSet.univ
-  rw [← itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT, itoIntegralCLM_norm,
+  rw [← itoIntegralCLM_bandRestrict hB T φ (hab.trans hbT) hbT, itoIntegralCLM_norm,
     norm_sq_eq_toReal_lintegral_enorm_sq]
   refine congrArg ENNReal.toReal ?_
   calc ∫⁻ z, ‖(bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2

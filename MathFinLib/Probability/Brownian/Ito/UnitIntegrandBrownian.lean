@@ -26,7 +26,7 @@ where `N` is the continuous version of the integral: `M` and `M² − t` are mar
 ## Main results
 
 * `MathFinLib.exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one`: there is a continuous
-  process `W`, a filtered pre-Brownian motion for the null-augmented Brownian filtration, that is
+  process `W`, a filtered pre-Brownian motion for the filtration completed by the null sets, that is
   the Itô integral of `φ` almost surely at each `t ≤ T`.
 
 ## What is not here
@@ -49,8 +49,7 @@ Lévy characterisation, Itô integral, Brownian motion, quadratic variation, MSC
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (exists_continuous_martingale_itoProcessCLM itoProcessCLM itoProcessCLM_zero_time)
-open MathFinLib.ItoIntegralL2 (natFiltration)
+  (exists_continuous_martingale_itoProcessCLM itoProcessCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 
@@ -81,9 +80,9 @@ theorem bracketProcess_ae_eq_of_sq_eq_one (T : ℝ≥0)
   simp [Measure.real, timeMeasure_Ioc]
 
 /-- **The Itô integral of a unit integrand is a Brownian motion on `[0, T]`** (Lévy). Let `B` be a
-Brownian motion with continuous paths and `φ` a predictable `L²` integrand on `[0, T]` with
-`φ² = 1` for `ds ⊗ dμ`. There is a continuous `W`, a filtered pre-Brownian motion for the
-null-augmented filtration of `B`, with `W_t = ∫₀^t φ dB` almost surely at each `t ≤ T`. -/
+Brownian motion relative to `ℱ`, with continuous paths, and `φ` an `ℱ`-predictable `L²` integrand on
+`[0, T]` with `φ² = 1` for `ds ⊗ dμ`. There is a continuous `W`, a filtered pre-Brownian motion for
+`ℱ` completed by the null sets, with `W_t = ∫₀^t φ dB` almost surely at each `t ≤ T`. -/
 theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPreBrownian B ℱ μ)
     (T : ℝ≥0)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
@@ -92,10 +91,9 @@ theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPr
     ∃ W : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ W t ω) ∧
       IsFilteredPreBrownian W (nullAugmentation ℱ μ) μ ∧
       ∀ t ≤ T, W t =ᵐ[μ] itoProcessCLM hB T t φ := by
-  obtain ⟨X, hXae, hXc, hXM⟩ := exists_continuous_martingale_itoProcessCLM hB hBcont T φ
+  obtain ⟨X, hXae, hXc, hX0, hXM⟩ := exists_continuous_martingale_itoProcessCLM hB hBcont T φ
   have hXm := hXM.stronglyAdapted
   set 𝓖 := nullAugmentation ℱ μ with h𝓖
-  have : IsFilteredPreBrownian B ℱ μ := hB
   have hac : μ ≪ μ := Measure.AbsolutelyContinuous.rfl
   have hBm : Martingale B 𝓖 μ := martingale_nullAugmentation_of_ac hac
     (IsPreBrownianReal.isMartingale B ℱ μ)
@@ -104,7 +102,7 @@ theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPr
   have hB2 (t : ℝ≥0) : MemLp (B t) 2 μ := (hB.hasLaw_eval t).memLp (memLp_id_gaussianReal 2)
   have hX2 (t : ℝ≥0) : MemLp (X t) 2 μ :=
     (Lp.memLp (itoProcessCLM hB T t φ)).ae_eq (hXae t).symm
-  -- conditioning on the augmented filtration is conditioning on the natural one
+  -- conditioning on the completed filtration is conditioning on `ℱ`
   have hsup {s : ℝ≥0} {f : Ω → ℝ} (hf : Integrable f μ) :
       μ[f | 𝓖 s] =ᵐ[μ] μ[f | ℱ s] :=
     condExp_sup_nulls (ℱ.le s) hf
@@ -124,49 +122,37 @@ theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPr
     refine (hq (hst.trans ht)).trans ?_
     refine (condExp_sq_sub_bracket hB T φ hst ht).symm.trans ?_
     exact (condExp_congr_ae (hq ht).symm).trans (hsup (hqi t)).symm
-  -- the integral starts at `0`
-  have hX0 : X 0 =ᵐ[μ] 0 := by
-    refine (hXae 0).trans ?_
-    rw [itoProcessCLM_zero_time]
-    exact Lp.coeFn_zero ℝ 2 μ
   -- continue by the increments of `B` after `T`
-  set W : ℝ≥0 → Ω → ℝ := fun t ω ↦ X (min t T) ω - X 0 ω + (B t ω - B (min t T) ω) with hW
+  set W : ℝ≥0 → Ω → ℝ := fun t ω ↦ X (min t T) ω + (B t ω - B (min t T) ω) with hW
   have hWc (ω : Ω) : Continuous fun t ↦ W t ω := by
     have hmin : Continuous fun t : ℝ≥0 ↦ min t T := continuous_id.min continuous_const
-    exact (((hXc ω).comp hmin).sub continuous_const).add
-      ((hBcont ω).sub ((hBcont ω).comp hmin))
-  have hWa : StronglyAdapted 𝓖 W := fun t ↦
-    ((hN.stronglyAdapted t).sub ((hXm 0).mono (𝓖.mono zero_le))).add
-      ((hBm.stronglyAdapted t).sub ((martingale_min_of_martingale hBm T).stronglyAdapted t))
-  have hWae (t : ℝ≥0) : (fun ω ↦ X (min t T) ω + (B t ω - B (min t T) ω)) =ᵐ[μ] W t := by
-    filter_upwards [hX0] with ω hω
-    simp only [hW, hω, Pi.zero_apply, sub_zero]
-  have hWm : Martingale W 𝓖 μ :=
-    (hN.add (hBm.sub (martingale_min_of_martingale hBm T))).congr_ae hWa hWae
+    exact ((hXc ω).comp hmin).add ((hBcont ω).sub ((hBcont ω).comp hmin))
+  have hWm : Martingale W 𝓖 μ := hN.add (hBm.sub (martingale_min_of_martingale hBm T))
   have hcross : Martingale
       (fun t ω ↦ (X T ω - B T ω) * (B t ω - B (min t T) ω)) 𝓖 μ :=
     martingale_mul_sub_min hBm hB2 ((hXm T).sub (hBm.stronglyAdapted T))
       ((hX2 T).sub (hB2 T))
   have hWq : Martingale (fun t ω ↦ W t ω ^ 2 - (t : ℝ)) 𝓖 μ := by
     refine (((hNq.add hBq).sub (martingale_min_of_martingale hBq T)).add
-      (hcross.add hcross)).congr_ae (fun t ↦ ((hWa t).pow 2).sub stronglyMeasurable_const)
-      fun t ↦ ?_
-    filter_upwards [hWae t] with ω hω
+      (hcross.add hcross)).congr_ae
+        (fun t ↦ ((hWm.stronglyAdapted t).pow 2).sub stronglyMeasurable_const)
+      fun t ↦ .of_forall fun ω ↦ ?_
     have hx : (X T ω - B T ω) * (B t ω - B (min t T) ω)
         = (X (min t T) ω - B (min t T) ω) * (B t ω - B (min t T) ω) := by
       rcases le_total t T with h | h
       · simp [min_eq_left h]
       · rw [min_eq_right h]
-    simp only [Pi.add_apply, Pi.sub_apply]
-    rw [← hω, hx]
+    simp only [Pi.add_apply, Pi.sub_apply, hW]
+    rw [hx]
     ring
   have hW0 (ω : Ω) : W 0 ω = 0 := by
-    simp [hW]
-  refine ⟨W, hWc, LevyCharacterization.isFilteredPreBrownian_of_localMartingale hWa hWc hW0
+    simp [hW, hX0]
+  refine ⟨W, hWc, LevyCharacterization.isFilteredPreBrownian_of_localMartingale
+    hWm.stronglyAdapted hWc hW0
     (Martingale.IsLocalMartingale hWm fun ω ↦ (hWc ω).isCadlag)
     (Martingale.IsLocalMartingale hWq fun ω ↦
       (((hWc ω).pow 2).sub NNReal.continuous_coe).isCadlag), fun t ht ↦ ?_⟩
-  filter_upwards [hWae t, hXae t] with ω h1 h2
-  rw [← h1, min_eq_left ht, sub_self, add_zero, h2]
+  filter_upwards [hXae t] with ω h
+  simp only [hW, min_eq_left ht, sub_self, add_zero, h]
 
 end MathFinLib

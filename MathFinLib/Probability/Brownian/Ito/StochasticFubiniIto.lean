@@ -35,7 +35,6 @@ stochastic Fubini theorem, Itô integral, Wiener integral, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory
 open scoped NNReal

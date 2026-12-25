@@ -64,7 +64,6 @@ step process, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)

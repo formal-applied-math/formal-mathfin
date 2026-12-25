@@ -48,7 +48,9 @@ written integrand (`bandSq`), never of an `Lp` class.
 Beside the general identity the file states the classical facts it is the abstraction of:
 
 * **Kernels** — functions of a Brownian increment condition on the past as constants:
-  `μ[B_v − B_u | 𝓕_u] =ᵐ 0`, `μ[(B_v−B_u)² | 𝓕_u] =ᵐ v−u`; tower + pull-out upgrade these to
+  `μ[B_v − B_u | 𝓕_u] =ᵐ 0`, `μ[(B_v−B_u)² | 𝓕_u] =ᵐ v−u`
+  (`IsFilteredPreBrownian.condExp_increment_eq_zero`, `IsFilteredPreBrownian.condExp_increment_sq`);
+  tower + pull-out upgrade these to
   `𝓕_a`-adapted coefficients (`condExp_adapted_mul_increment_zero`,
   `condExp_adapted_mul_increment_sq`). These reach *further* than the general theorem in one
   direction: they ask only that the coefficient be integrable against the increment, where routing
@@ -88,8 +90,6 @@ continuous version of the bracket with that limit, along dyadic grids.
   `μ[(M_b − M_a)² | 𝓕_a] =ᵐ μ[bracketRep φ a b | 𝓕_a]`.
 * `condExp_bandGen_second_moment`: for `Z` bounded and `𝓕_c`-measurable and `a ≤ c ≤ d ≤ b ≤ T`,
   the integral process of `Z·1_{(c,d]}` has `μ[(M_b − M_a)² | 𝓕_a] =ᵐ (d − c)·μ[Z² | 𝓕_a]`.
-* `condExp_increment_eq_zero`, `condExp_increment_sq`: `μ[B_v − B_u | 𝓕_u] =ᵐ 0` and
-  `μ[(B_v − B_u)² | 𝓕_u] =ᵐ v − u`.
 * `condExp_increment_sq_of_adapted`: for `Z` measurable at `c` and `a ≤ c ≤ d`,
   `μ[(Z·(B_d − B_c))² | 𝓕_a] =ᵐ (d − c)·μ[Z² | 𝓕_a]`, given integrability.
 * `setIntegral_bracketRep`, `setIntegral_sq_increment`: on an `𝓕_a`-set `F`, the integrals of the
@@ -115,11 +115,12 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 open MathFinLib.FilteredIto.CommonIntegral
   (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
 open MathFinLib.FilteredIto.CommonLocality
-  (itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after itoIntegralCLM_smulAdapted
+  (bandRestrict bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
+    itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after itoIntegralCLM_smulAdapted
     itoProcessCLM_eq_zero_of_vanishes_before)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)
+open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP
+  coe_stepSP)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
     memLp_uncurry_trimMeasureT memLp_prod_of_lp)
 namespace MathFinLib
@@ -144,32 +145,12 @@ private instance instSigmaFiniteTrim {u : ℝ≥0} : SigmaFinite (μ.trim (ℱ.l
 
 /-! ### The conditional Brownian kernels -/
 
-omit [IsProbabilityMeasure μ] in
-/-- **Kernel 1**: the increment has zero conditional mean — `μ[B_v − B_u | 𝓕_u] =ᵐ 0`. -/
-theorem condExp_increment_eq_zero (hB : IsFilteredPreBrownian B ℱ μ) {u v : ℝ≥0} (huv : u ≤ v) :
-    (μ[fun ω ↦ B v ω - B u ω | ℱ u]) =ᵐ[μ] fun _ ↦ (0 : ℝ) := by
-  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
-  have : IsFilteredPreBrownian B ℱ μ := hB
-  exact IsFilteredPreBrownian.condExp_increment_eq_zero huv
-
-omit [IsProbabilityMeasure μ] in
-/-- **Kernel 2**: the squared increment conditions on the elapsed time —
-`μ[(B_v − B_u)² | 𝓕_u] =ᵐ v − u`. -/
-theorem condExp_increment_sq (hB : IsFilteredPreBrownian B ℱ μ) {u v : ℝ≥0} (huv : u ≤ v) :
-    (μ[fun ω ↦ (B v ω - B u ω) ^ 2 | ℱ u])
-      =ᵐ[μ] fun _ ↦ (v : ℝ) - u := by
-  have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure
-  have : IsFilteredPreBrownian B ℱ μ := hB
-  exact IsFilteredPreBrownian.condExp_increment_sq huv
-
-omit [IsProbabilityMeasure μ] in
 /-- **Kernel 3 (adapted diagonal)**: an `𝓕_c`-measurable coefficient times a squared
 increment conditions on the elapsed time —
 `μ[χ·(B_d−B_c)² | 𝓕_a] =ᵐ (d−c) · μ[χ | 𝓕_a]` for `a ≤ c ≤ d`. Tower through `𝓕_c`,
 pull-out, Kernel 2; the product-integrability hypothesis is discharged by independence at
 the call sites (`Indep.integrable_mul`). -/
 theorem condExp_adapted_mul_increment_sq (hB : IsFilteredPreBrownian B ℱ μ)
-    (_hprob : IsProbabilityMeasure μ)
     {a c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d)
     {χ : Ω → ℝ} (hχm : StronglyMeasurable[ℱ c] χ)
     (hχi : Integrable χ μ)
@@ -181,7 +162,7 @@ theorem condExp_adapted_mul_increment_sq (hB : IsFilteredPreBrownian B ℱ μ)
   have hinner : (μ[fun ω ↦ χ ω * (B d ω - B c ω) ^ 2 | ℱ c])
       =ᵐ[μ] fun ω ↦ χ ω * ((d : ℝ) - c) :=
     (condExp_mul_of_stronglyMeasurable_left hχm hint hsq_int).trans
-      (by filter_upwards [condExp_increment_sq hB hcd] with ω hω
+      (by filter_upwards [IsFilteredPreBrownian.condExp_increment_sq (hX := hB) hcd] with ω hω
           exact congrArg (χ ω * ·) hω)
   have hint' : Integrable (fun ω ↦ χ ω * ((d : ℝ) - c)) μ :=
     integrable_condExp.congr hinner
@@ -197,12 +178,10 @@ theorem condExp_adapted_mul_increment_sq (hB : IsFilteredPreBrownian B ℱ μ)
           stronglyMeasurable_const.aestronglyMeasurable hint' hχi).trans
           (Filter.Eventually.of_forall fun ω ↦ mul_comm _ _)
 
-omit [IsProbabilityMeasure μ] in
 /-- **Kernel 4 (adapted cross term)**: an `𝓕_u`-measurable coefficient times an increment
 after `u` has zero conditional expectation given the further past —
 `μ[X·(B_v−B_u) | 𝓕_a] =ᵐ 0` for `a ≤ u ≤ v`. Tower through `𝓕_u`, pull-out, Kernel 1. -/
 theorem condExp_adapted_mul_increment_zero (hB : IsFilteredPreBrownian B ℱ μ)
-    (_hprob : IsProbabilityMeasure μ)
     {a u v : ℝ≥0} (hau : a ≤ u) (huv : u ≤ v)
     {X : Ω → ℝ} (hXm : StronglyMeasurable[ℱ u] X)
     (hint : Integrable (fun ω ↦ X ω * (B v ω - B u ω)) μ) :
@@ -211,7 +190,7 @@ theorem condExp_adapted_mul_increment_zero (hB : IsFilteredPreBrownian B ℱ μ)
       =ᵐ[μ] fun _ ↦ (0 : ℝ) :=
     (condExp_mul_of_stronglyMeasurable_left hXm hint
       ((memLp_increment hB.toIsPreBrownianReal u v).integrable one_le_two)).trans
-      (by filter_upwards [condExp_increment_eq_zero hB huv] with ω hω
+      (by filter_upwards [IsFilteredPreBrownian.condExp_increment_eq_zero (hX := hB) huv] with ω hω
           show (X * μ[fun ω ↦ B v ω - B u ω | ℱ u]) ω = 0
           rw [Pi.mul_apply, hω, mul_zero])
   have houter : (μ[μ[fun ω ↦ X ω * (B v ω - B u ω) | ℱ u]
@@ -234,24 +213,10 @@ theorem coeFn_bandAssembly {T : ℝ≥0}
       =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun p ↦ (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) p.1 * Z p.2 := by
   refine (MemLp.coeFn_toLp (memLp_uncurry_trimMeasureT T ℱ
-    (stepSP hcd hdT hZm hZb).val)).trans
-    (Filter.Eventually.of_forall fun p ↦ ?_)
-  obtain ⟨t, ω⟩ := p
-  change ⇑(stepSP hcd hdT hZm hZb).val t ω
-      = (Set.Ioc c d).indicator (fun _ ↦ (1 : ℝ)) t * Z ω
-  rw [SimpleProcess.apply_eq]
-  have hb0 : (stepSP hcd hdT hZm hZb).val.valueBot = fun _ ↦ (0 : ℝ) := rfl
-  have hbot : ({⊥} : Set ℝ≥0).indicator
-      (fun _ ↦ (stepSP hcd hdT hZm hZb).val.valueBot ω) t = 0 := by
-    rw [hb0]
-    by_cases h : t = ⊥ <;> simp [h]
-  rw [hbot, zero_add,
-    show (stepSP hcd hdT hZm hZb).val.value
-        = Finsupp.single (c, d) Z from rfl,
-    Finsupp.sum_single_index (by simp)]
-  by_cases hm : t ∈ Set.Ioc c d
-  · rw [Set.indicator_of_mem hm, Set.indicator_of_mem hm, one_mul]
-  · rw [Set.indicator_of_notMem hm, Set.indicator_of_notMem hm, zero_mul]
+    (stepSP hcd hdT hZm hZb).val)).trans (.of_forall fun p ↦ ?_)
+  rw [show Function.uncurry ⇑(stepSP hcd hdT hZm hZb).val p
+    = ⇑(stepSP hcd hdT hZm hZb).val p.1 p.2 from rfl, coe_stepSP]
+  by_cases hm : p.1 ∈ Set.Ioc c d <;> simp [hm]
 
 /-- **The single-band generator** `Z·1_{(c,d]×Ω}`, as a predictable `L²(trim_T)` class:
 the assembly of the single-step process. For `a ≤ c`, these span the post-`a`-supported
@@ -530,7 +495,7 @@ theorem condExp_band_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : �
   have hcoe : ⇑(itoIntegralCLM hB T (bandRestrict (μ := μ) T a b φ))
       =ᵐ[μ] fun ω ↦ ⇑(itoProcessCLM hB T b φ) ω
         - ⇑(itoProcessCLM hB T a φ) ω := by
-    rw [itoIntegralCLM_bandRestrict (hB := hB) T φ hab hbT]
+    rw [itoIntegralCLM_bandRestrict hB T φ (hab.trans hbT) hbT]
     exact Lp.coeFn_sub _ _
   have hXeq : (fun ω ↦ (⇑(itoProcessCLM hB T b φ) ω
         - ⇑(itoProcessCLM hB T a φ) ω) ^ 2)
@@ -551,14 +516,12 @@ theorem condExp_band_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : �
 
 /-! ### The pointwise reading on an elementary integrand -/
 
-omit [IsProbabilityMeasure μ] in
 /-- **The elementary Riemann–Stieltjes term, with an integrable coefficient.** For `a ≤ c ≤ d`
 and `Z` measurable at `c`, `μ[(Z·(B_d − B_c))² | 𝓕_a] =ᵐ (d−c)·μ[Z² | 𝓕_a]`. Kernel 3 at
 `χ = Z²`; it asks only that `Z²` and `(Z·ΔB)²` be integrable, where routing the same coefficient
 through `condExp_band_second_moment` means exhibiting `Z·1_{(c,d]}` as an `L²(trim_T)` class, and
 this file's constructor for that, `bandGen`, wants `Z` bounded. -/
 theorem condExp_increment_sq_of_adapted (hB : IsFilteredPreBrownian B ℱ μ)
-    (hprob : IsProbabilityMeasure μ)
     {a c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z)
     (hZsq : Integrable (fun ω ↦ Z ω ^ 2) μ)
@@ -568,7 +531,7 @@ theorem condExp_increment_sq_of_adapted (hB : IsFilteredPreBrownian B ℱ μ)
   have heq : (fun ω ↦ (Z ω * (B d ω - B c ω)) ^ 2)
       = fun ω ↦ Z ω ^ 2 * (B d ω - B c ω) ^ 2 := funext fun ω ↦ by ring
   rw [heq] at hint ⊢
-  exact condExp_adapted_mul_increment_sq hB hprob hac hcd
+  exact condExp_adapted_mul_increment_sq hB hac hcd
     (hZm.pow_const 2).stronglyMeasurable hZsq hint
 
 /-! #### The band generator as a process -/
@@ -601,7 +564,6 @@ theorem itoProcessCLM_bandGen_eq_increment (hB : IsFilteredPreBrownian B ℱ μ)
   rw [← itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (hB := hB) T t htT _ hafter]
   exact eval_bandGen hB T hcd hdT hZm C hZb
 
-omit [IsProbabilityMeasure μ] in
 /-- **The general identity, on the integrands one can write down.** Take `M = (Z·1_{(c,d]})●B`
 with `Z` bounded and `𝓕_c`-measurable, and a band `(a,b]` containing `(c,d]`. Then
 
@@ -614,7 +576,6 @@ process ends supply the increment (`itoProcessCLM_bandGen_eq_zero`,
 of the general theorem — but the two statements are now the *same* statement, because
 `bracketRep_bandGen` evaluates this integrand's pathwise bracket over `(a,b]` as `Z²·(d−c)`. -/
 theorem condExp_bandGen_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
-    (hprob : IsProbabilityMeasure μ)
     {a b c d : ℝ≥0} (hac : a ≤ c) (hcd : c ≤ d) (hdb : d ≤ b) (hbT : b ≤ T)
     {Z : Ω → ℝ} (hZm : Measurable[ℱ c] Z) (C : ℝ)
     (hZb : ∀ ω, |Z ω| ≤ C) :
@@ -642,7 +603,7 @@ theorem condExp_bandGen_second_moment (hB : IsFilteredPreBrownian B ℱ μ) (T :
     rw [itoProcessCLM_bandGen_eq_zero hB T hcd (hdb.trans hbT) hZm C hZb hac]
     exact Lp.coeFn_zero ℝ 2 μ
   refine (condExp_congr_ae ?_).trans
-    (condExp_increment_sq_of_adapted hB hprob hac hcd hZm hZsq hint)
+    (condExp_increment_sq_of_adapted hB hac hcd hZm hZsq hint)
   filter_upwards [hzero, itoProcessCLM_bandGen_eq_increment hB T hcd (hdb.trans hbT)
     hZm C hZb hdb hbT] with ω h0 hb
   rw [h0, hb, Pi.zero_apply, sub_zero]

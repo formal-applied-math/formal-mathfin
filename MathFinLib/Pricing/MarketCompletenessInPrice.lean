@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Pricing.MarketCompleteness
-public import MathFinLib.Pricing.VectorMarketCompleteness
 
 /-! # Replication as a holding in the price
 
@@ -86,7 +85,7 @@ discounted price, stochastic integral against price, MSC 91G20, MSC 60H05, JEL G
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_eq_condExpL2)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_ae_eq_condExp)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
@@ -119,9 +118,9 @@ theorem pricePath_sub (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (S₀ 
 wealth `𝔼_μ[H] + ∫₀ᵀ ψ dS` of a **unique** holding `ψ` in the price, provided the volatility
 is a.e. nonzero.
 
-This is the market with one asset and one driver of `exists_replicating_holdings_ae_unique`, whose
-exposure to `B` is `φ`; surjectivity of multiplication by `σ` rewrites `φ` as `σψ`, and the chain
-rule turns `∫ψ dS` back into `∫φ dB`. Uniqueness is injectivity of an isometry. -/
+Martingale representation (`exists_itoIntegral_representation`) gives the exposure `φ` to `B`;
+surjectivity of multiplication by `σ` rewrites `φ` as `σψ`, and the chain rule turns `∫ψ dS` back
+into `∫φ dB`. Uniqueness is injectivity of an isometry. -/
 theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
     (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
@@ -132,25 +131,7 @@ theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
     ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
         + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
-  -- the hedge against `B`, from the market with the single loading `σ`
-  obtain ⟨φ, hφ⟩ : ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralCLM
-        (hB.isFilteredPreBrownian hBmeas) T φ ω := by
-    have key (ℱ : Filtration ℝ≥0 mΩ)
-        (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
-        (hW : IsFilteredPreBrownian B ℱ μ) (v : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
-        (hv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), v z ≠ 0)
-        (hm : AEStronglyMeasurable[ℱ T] (⇑H) μ) :
-        ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
-          (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ)
-            + FilteredIto.CommonIntegral.itoIntegralCLM hW T φ ω := by
-      have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
-      obtain ⟨_, φ, -, -, hrep, -⟩ := exists_replicating_holdings_ae_unique h T (fun _ _ ↦ v)
-        hℱ (fun _ ↦ hBcont) (by simpa only [Matrix.det_unique, Matrix.of_apply] using hv) H hm
-      refine ⟨φ (), ?_⟩
-      simpa only [Finset.univ_unique, Finset.sum_singleton] using hrep
-    have hunique := jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas
-    exact key _ hunique.symm (hB.isFilteredPreBrownian hBmeas) σ hσ hHmeas
+  obtain ⟨φ, hφ, -⟩ := exists_itoIntegral_representation hB hBmeas hBcont T H hHmeas
   -- the type ascription matters: `exists_mulLI_eq` produces the `sqWeight` form, which is
   -- `bracketMeasure` only up to unfolding, and instance search does not unfold it
   obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
@@ -220,17 +201,13 @@ noncomputable def pricePathCondExp (hB : IsFilteredPreBrownian B ℱ μ) (T : �
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : ℝ≥0 → Ω → ℝ :=
   fun t ω ↦ S₀ + (μ[⇑(itoIntegralCLM hB T σ) | ℱ t]) ω
 
-/-- **It is the same price.** `(σ●B)_t` is the `𝓕_t`-projection of the terminal integral
-(`itoProcessCLM_eq_condExpL2`), and the `L²` projection agrees a.e. with the conditional
-expectation. -/
+/-- **It is the same price.** `(σ●B)_t` is almost surely the conditional expectation of the
+terminal integral (`itoProcessCLM_ae_eq_condExp`). -/
 theorem pricePathCondExp_ae_eq (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (S₀ : ℝ)
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) :
     pricePathCondExp hB T S₀ σ t =ᵐ[μ] pricePath hB T S₀ σ t := by
-  have h := (Lp.memLp (itoIntegralCLM hB T σ)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le t)
-  rw [Lp.toLp_coeFn] at h
-  filter_upwards [h] with ω hω
-  simp only [pricePathCondExp, pricePath, itoProcessCLM_eq_condExpL2]
-  rw [hω]
+  filter_upwards [itoProcessCLM_ae_eq_condExp hB T t σ] with ω hω
+  rw [pricePathCondExp, pricePath, hω]
 
 /-- **The adapted price is a martingale**, being a constant plus a conditional-expectation
 process. -/

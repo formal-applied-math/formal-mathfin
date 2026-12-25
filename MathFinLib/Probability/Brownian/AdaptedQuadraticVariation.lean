@@ -72,7 +72,6 @@ MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 namespace AdaptedQuadraticVariation

@@ -61,7 +61,6 @@ MSC 60G07
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
@@ -85,19 +84,19 @@ theorem isStronglyPredictable_of_bdd_adapted_cont
   apply MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous hadap
   exact fun ω a ↦ (hcont ω).continuousWithinAt
 
-/-- **A deterministic continuous function of time is predictable** for the natural filtration. -/
+/-- **A deterministic continuous function of time is predictable** for every filtration. -/
 theorem isStronglyPredictable_deterministic {f : ℝ≥0 → ℝ}
     (hf : Continuous f) :
     IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ f s :=
   isStronglyPredictable_of_bdd_adapted_cont (fun _ ↦ stronglyMeasurable_const)
     fun _ ↦ hf
 
-/-- A constant process is predictable for the natural filtration. -/
+/-- A constant process is predictable for every filtration. -/
 theorem isStronglyPredictable_const (c : ℝ) :
     IsStronglyPredictable ℱ fun (_ : ℝ≥0) (_ : Ω) ↦ c :=
   isStronglyPredictable_deterministic continuous_const
 
-/-- Time itself, `(s, ω) ↦ s`, is predictable for the natural filtration. -/
+/-- Time itself, `(s, ω) ↦ s`, is predictable for every filtration. -/
 theorem isStronglyPredictable_time :
     IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
   isStronglyPredictable_deterministic NNReal.continuous_coe

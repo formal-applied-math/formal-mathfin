@@ -46,7 +46,6 @@ Brownian motion, orthogonality, uniqueness, optional stopping, MSC 60H05, MSC 60
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
 namespace MathFinLib

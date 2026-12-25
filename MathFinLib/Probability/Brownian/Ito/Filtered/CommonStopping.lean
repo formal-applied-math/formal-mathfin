@@ -172,46 +172,6 @@ lemma coeFn_stopKernel (T : ℝ≥0) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
 
 /-! ### Bands `𝟙_{(a,b]}·φ` and their integrals -/
 
-/-- Restriction of a kernel to the time band `(a, b]`. -/
-noncomputable def band (T a b : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  CommonLocality.restrictAfterCLM T a φ - CommonLocality.restrictAfterCLM T b φ
-
-omit [IsProbabilityMeasure μ] in
-lemma coeFn_band (T a b : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⇑(band T a b φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
-      fun p ↦ (if a < p.1 then φ p else 0) - (if b < p.1 then φ p else 0) := by
-  filter_upwards [Lp.coeFn_sub (CommonLocality.restrictAfterCLM T a φ)
-      (CommonLocality.restrictAfterCLM T b φ),
-    CommonLocality.coeFn_restrictAfterCLM T a φ,
-      CommonLocality.coeFn_restrictAfterCLM T b φ] with p h1 h2 h3
-  show ⇑(CommonLocality.restrictAfterCLM T a φ - CommonLocality.restrictAfterCLM T b φ) p = _
-  rw [h1, Pi.sub_apply, h2, h3]
-
-omit [IsProbabilityMeasure μ] in
-lemma band_vanishes (T a b c : ℝ≥0) (hca : c ≤ a) (hab : a ≤ b)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ c → band T a b φ p = 0 := by
-  filter_upwards [coeFn_band T a b φ] with p hp hpc
-  rw [hp, ite_eq_right (not_lt.mpr (hpc.trans hca)), ite_eq_right (not_lt.mpr ((hpc.trans
-        hca).trans hab)),
-    sub_zero]
-
-omit [IsProbabilityMeasure μ] in
-lemma restrictAfter_band (T a b t : ℝ≥0)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    CommonLocality.restrictAfterCLM T t (band T a b φ) = band T (max a t) (max b t) φ := by
-  refine Lp.ext ?_
-  filter_upwards [CommonLocality.coeFn_restrictAfterCLM T t (band T a b φ),
-    coeFn_band T a b φ, coeFn_band T (max a t) (max b t) φ] with p h1 h2 h3
-  rw [h1, h3]
-  by_cases ht : t < p.1
-  · rw [ite_eq_left ht, h2]
-    simp only [max_lt_iff, ht, and_true]
-  · rw [ite_eq_right ht]
-    simp only [max_lt_iff, ht, and_false, ite_false, sub_self]
-
 omit [IsProbabilityMeasure μ] in
 lemma restrictAfter_smulAdapted (T a t : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z) (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
@@ -247,15 +207,6 @@ lemma itoProcessCLM_eq_sub_restrictAfter (T t : ℝ≥0) (htT : t ≤ T)
       = itoIntegralCLM hB T ψ - itoIntegralCLM hB T (CommonLocality.restrictAfterCLM T t ψ) := by
   rw [itoIntegralCLM_restrictAfterCLM hB T t htT ψ, sub_sub_cancel]
 
-/-- `∫₀ᵀ 𝟙_{(a,b]} φ dB = (φ●B)_b − (φ●B)_a`. -/
-lemma itoIntegralCLM_band (T a b : ℝ≥0) (haT : a ≤ T) (hbT : b ≤ T)
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoIntegralCLM hB T (band T a b φ)
-      = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
-  rw [band, map_sub, itoIntegralCLM_restrictAfterCLM hB T a haT φ,
-    itoIntegralCLM_restrictAfterCLM hB T b hbT φ]
-  abel
-
 /-- **Per-band stopped identity.** For `a ≤ b ≤ T`, `t ≤ T` and a bounded
 `ℱ a`-measurable factor `Z`,
 `(Z·𝟙_{(a,b]}·φ ● B)_t = Z·((φ●B)_{b∧t} − (φ●B)_{a∧t})`. -/
@@ -263,19 +214,20 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
     (htT : t ≤ T)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z) (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoProcessCLM hB T t (CommonLocality.smulAdapted T a Z hZm C hZb (band T a b φ)) : Ω → ℝ)
+    (itoProcessCLM hB T t (CommonLocality.smulAdapted T a Z hZm C hZb (bandRestrict T a b φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ Z ω * (itoProcessCLM hB T (min b t) φ ω
         - itoProcessCLM hB T (min a t) φ ω) := by
   have haT : a ≤ T := hab.trans hbT
   have hmaT : max a t ≤ T := max_le haT htT
   have hmbT : max b t ≤ T := max_le hbT htT
-  have e1 := itoIntegralCLM_smulAdapted hB T a Z hZm C hZb (band T a b φ)
-    (band_vanishes T a b a le_rfl hab φ)
+  have e1 := itoIntegralCLM_smulAdapted hB T a Z hZm C hZb (bandRestrict T a b φ)
+    (bandRestrict_eq_zero_of_le T a b hab φ)
   have e2 := itoIntegralCLM_smulAdapted hB T a Z hZm C hZb
-    (band T (max a t) (max b t) φ)
-    (band_vanishes T (max a t) (max b t) a (le_max_left a t) (max_le_max hab le_rfl) φ)
-  rw [itoIntegralCLM_band hB T a b haT hbT φ] at e1
-  rw [itoIntegralCLM_band hB T (max a t) (max b t) hmaT hmbT φ] at e2
+    (bandRestrict T (max a t) (max b t) φ)
+    ((bandRestrict_eq_zero_of_le T (max a t) (max b t) (max_le_max hab le_rfl) φ).mono
+      fun _ h hp ↦ h (hp.trans (le_max_left a t)))
+  rw [itoIntegralCLM_bandRestrict hB T φ haT hbT] at e1
+  rw [itoIntegralCLM_bandRestrict hB T φ hmaT hmbT] at e2
   have key : (itoProcessCLM hB T b φ - itoProcessCLM hB T a φ)
       - (itoProcessCLM hB T (max b t) φ - itoProcessCLM hB T (max a t) φ)
       = itoProcessCLM hB T (min b t) φ - itoProcessCLM hB T (min a t) φ := by
@@ -288,11 +240,11 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
       · rw [max_eq_right hat, min_eq_left hat]; abel
       · rw [max_eq_left hat, min_eq_right hat]; abel
   rw [itoProcessCLM_eq_sub_restrictAfter hB T t htT, restrictAfter_smulAdapted,
-    restrictAfter_band]
+    restrictAfterCLM_bandRestrict]
   filter_upwards [Lp.coeFn_sub
-      (itoIntegralCLM hB T (CommonLocality.smulAdapted T a Z hZm C hZb (band T a b φ)))
+      (itoIntegralCLM hB T (CommonLocality.smulAdapted T a Z hZm C hZb (bandRestrict T a b φ)))
       (itoIntegralCLM hB T
-        (CommonLocality.smulAdapted T a Z hZm C hZb (band T (max a t) (max b t) φ))),
+        (CommonLocality.smulAdapted T a Z hZm C hZb (bandRestrict T (max a t) (max b t) φ))),
     e1, e2, ae_sub_eq_sub key] with ω h0 h1 h2 h3
   rw [h0, Pi.sub_apply, h1, h2, ← mul_sub, h3]
 
@@ -422,7 +374,7 @@ noncomputable def stepKernel (T : ℝ≥0) (N : ℕ)
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   ∑ k ∈ Finset.range N, CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
     (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
-    (band T (gridPt T N k) (gridPt T N (k + 1)) φ)
+    (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ)
 
 /-- Indicator of the band `(a, b]`, written `[a < s] − [b < s]`. -/
 def bandInd (a b s : ℝ≥0) : ℝ := (if a < s then 1 else 0) - (if b < s then 1 else 0)
@@ -440,7 +392,7 @@ lemma coeFn_stepKernel (T : ℝ≥0) (N : ℕ)
   have hterm : ∀ k ∈ Finset.range N,
       ⇑(CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
         (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
-        (band T (gridPt T N k) (gridPt T N (k + 1)) φ))
+        (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦ (if gridPt T N k < τ p.2 then (1 : ℝ) else 0)
         * bandInd (gridPt T N k) (gridPt T N (k + 1)) p.1 * φ p := by
     intro k _
@@ -448,8 +400,8 @@ lemma coeFn_stepKernel (T : ℝ≥0) (N : ℕ)
     filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (gridPt T N k)
         (gridFactor T N k τ)
       (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
-      (band T (gridPt T N k) (gridPt T N (k + 1)) φ),
-      coeFn_band T (gridPt T N k) (gridPt T N (k + 1)) φ] with p h1 h2
+      (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ),
+      coeFn_bandRestrict_sub T (gridPt T N k) (gridPt T N (k + 1)) φ] with p h1 h2
     rw [h1, h2]
     simp only [MathFinLib.afterFactor, gridFactor, bandInd]
     by_cases ha : gridPt T N k < p.1
@@ -462,7 +414,7 @@ lemma coeFn_stepKernel (T : ℝ≥0) (N : ℕ)
   filter_upwards [Lp.coeFn_finsetSum (Finset.range N) (fun k ↦ CommonLocality.smulAdapted T
       (gridPt T N k) (gridFactor T N k τ) (measurable_gridFactor hτ T N k) 1
         (abs_gridFactor_le T N k τ)
-      (band T (gridPt T N k) (gridPt T N (k + 1)) φ)), hall] with p h1 h2
+      (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ)), hall] with p h1 h2
   rw [stepKernel, h1, Finset.sum_apply, stepFactor, Finset.sum_mul]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 
@@ -613,7 +565,7 @@ theorem itoProcessCLM_stepKernel (T t : ℝ≥0) (htT : t ≤ T) {N : ℕ} (hN :
   have hterm : ∀ k ∈ Finset.range N,
       (itoProcessCLM hB T t (CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
         (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
-        (band T (gridPt T N k) (gridPt T N (k + 1)) φ)) : Ω → ℝ)
+        (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ gridFactor T N k τ ω *
         (itoProcessCLM hB T (min (gridPt T N (k + 1)) t) φ ω
           - itoProcessCLM hB T (min (gridPt T N k) t) φ ω) := fun k hk =>
@@ -623,7 +575,7 @@ theorem itoProcessCLM_stepKernel (T t : ℝ≥0) (htT : t ≤ T) {N : ℕ} (hN :
   filter_upwards [Lp.coeFn_finsetSum (Finset.range N) (fun k ↦ itoProcessCLM hB T t
       (CommonLocality.smulAdapted T (gridPt T N k) (gridFactor T N k τ)
         (measurable_gridFactor hτ T N k) 1 (abs_gridFactor_le T N k τ)
-        (band T (gridPt T N k) (gridPt T N (k + 1)) φ))), hall] with ω h1 h2
+        (bandRestrict T (gridPt T N k) (gridPt T N (k + 1)) φ))), hall] with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 

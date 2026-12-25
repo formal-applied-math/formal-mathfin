@@ -321,9 +321,8 @@ theorem numeraireMeasure_wiener_isBrownianOn
           (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ))))
         = ⇑((itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T).comp
             (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)
-          (-(MemLp.toLp h hmem)) := by
-      rw [hP]
-      rfl
+          (-(MemLp.toLp h hmem)) :=
+      congrArg (fun φ ↦ ⇑(itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T φ)) hP
     have h2f : wienerIntegralLp W hW T (-(MemLp.toLp h hmem))
         = ⇑((itoIntegralCLM (hW.isFilteredPreBrownian hWmeas) T).comp
             (detEmbed (μ := μ) T hWmeas).toContinuousLinearMap)

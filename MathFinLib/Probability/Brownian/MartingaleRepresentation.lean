@@ -67,8 +67,8 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
 open MathFinLib.FilteredIto.CommonProcessGeneral
-  (integral_itoIntegralCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable
-    itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
+  (integral_itoIntegralCLM itoProcessCLM itoProcessCLM_ae_eq_condExp
+    itoProcessCLM_aeStronglyMeasurable itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
@@ -260,7 +260,7 @@ noncomputable def itoIsometryEquiv (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
 square-integrable martingale on the Brownian filtration is its initial value plus an Itô
 integral process. The terminal form supplies the integrand; the martingale property spreads
 it over every `t ≤ T`, because `(φ●B)_t` is exactly the `𝓕_t`-conditional expectation of
-`∫₀ᵀ φ dB` (`itoProcessCLM_eq_condExpL2`). That `M 0` is a.e. constant is not assumed — it is
+`∫₀ᵀ φ dB` (`itoProcessCLM_ae_eq_condExp`). That `M 0` is a.e. constant is not assumed — it is
 the representation read at `t = 0`, where the integral process vanishes. -/
 theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) (T : ℝ≥0)
@@ -274,14 +274,6 @@ theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
   have key (t : ℝ≥0) (ht : t ≤ T) : M t =ᵐ[μ]
       fun ω ↦ (∫ x, (hMT.toLp (M T)) x ∂μ) + itoProcessCLM
         (hB.isFilteredPreBrownian hBmeas) T t φ ω := by
-    have hproc : μ[(⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
-          ItoIntegralL2.natFiltration hBmeas t]
-        =ᵐ[μ] ⇑(itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t φ) := by have h := (Lp.memLp
-          (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)).condExpL2_ae_eq_condExp
-        (𝕜 := ℝ) ((ItoIntegralL2.natFiltration hBmeas).le t)
-      rw [Lp.toLp_coeFn] at h
-      rw [itoProcessCLM_eq_condExpL2 (hB.isFilteredPreBrownian hBmeas) T t φ]
-      exact h.symm
     have hrep : μ[(⇑(hMT.toLp (M T)) : Ω → ℝ) | ItoIntegralL2.natFiltration hBmeas t]
         =ᵐ[μ] μ[((fun _ ↦ ∫ x, (hMT.toLp (M T)) x ∂μ)
             + ⇑(itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) : Ω → ℝ) |
@@ -291,7 +283,8 @@ theorem martingale_representation (hBmeas : ∀ t, Measurable (B t))
         ((Lp.memLp (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ)).integrable one_le_two)
         (ItoIntegralL2.natFiltration hBmeas t)).trans
         ((condExp_const ((ItoIntegralL2.natFiltration hBmeas).le t)
-          (∫ x, (hMT.toLp (M T)) x ∂μ)).eventuallyEq.add hproc)))
+          (∫ x, (hMT.toLp (M T)) x ∂μ)).eventuallyEq.add
+          (itoProcessCLM_ae_eq_condExp (hB.isFilteredPreBrownian hBmeas) T t φ).symm)))
   have hzero : ∀ᵐ ω ∂μ, (itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T 0 φ) ω = 0 := by
     rw [itoProcessCLM_zero_time (hB.isFilteredPreBrownian hBmeas) T φ]
     exact Lp.coeFn_zero ℝ 2 μ

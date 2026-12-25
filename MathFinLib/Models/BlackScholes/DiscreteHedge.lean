@@ -221,7 +221,7 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
   have hs := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ (hsu.trans hu)
   have hu' := discounted_bsCallPrice_ae_eq (r := r) hB hBm hBc hT hS hK hσ hu
   unfold callCellLossLp
-  rw [map_sub, itoIntegralCLM_bandRestrict T ψ hsu hu]
+  rw [map_sub, itoIntegralCLM_bandRestrict _ T ψ (hsu.trans hu) hu]
   filter_upwards [Lp.coeFn_sub
       (itoProcessCLM (hB.isFilteredPreBrownian hBm) T u ψ - itoProcessCLM
         (hB.isFilteredPreBrownian hBm) T s ψ)
@@ -238,7 +238,7 @@ theorem callCellLoss_ae_eq_integral (hB : IsPreBrownianReal B Q)
     (hB.isFilteredPreBrownian hBm) T s ψ -
       itoIntegralCLM (hB.isFilteredPreBrownian hBm) T (smulAdapted T s Δ hΔ 1 hbd F))) ω
   rw [hsub, Pi.sub_apply, hψ, Pi.sub_apply, hsmul, show F = _ from rfl,
-    itoIntegralCLM_bandRestrict T φ hsu hu, hφ, Pi.sub_apply]
+    itoIntegralCLM_bandRestrict _ T φ (hsu.trans hu) hu, hφ, Pi.sub_apply]
   unfold callCellLoss
   rw [show Real.exp (-r * s) * bsCallPrice K r σ (pathAssets S₀ r σ B () s ω) (T - s) = _ from hcs,
     show Real.exp (-r * u) * bsCallPrice K r σ (pathAssets S₀ r σ B () u ω) (T - u) = _ from hcu,

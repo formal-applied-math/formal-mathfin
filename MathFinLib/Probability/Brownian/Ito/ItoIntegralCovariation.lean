@@ -50,7 +50,6 @@ covariance, MSC 60H05, MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 namespace ItoIntegralCovariation
@@ -65,9 +64,7 @@ include hB
 
 /-- The `[0,T]` Itô integral bundled as a **linear isometry**
 `Lp ℝ 2 trim_T →ₗᵢ[ℝ] Lp ℝ 2 μ`: the CLM `itoIntegralCLM` together with the
-Itô isometry `itoIntegralCLM_norm`. The `norm_map'` field rewrites the
-`ContinuousLinearMap`→`LinearMap` coercion (`coe_coe`) rather than forcing a
-defeq through the underlying `extendOfNorm` term. -/
+Itô isometry `itoIntegralCLM_norm`. -/
 noncomputable def itoIsometry (T : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →ₗᵢ[ℝ] Lp ℝ 2 μ where
   toLinearMap := (itoIntegralCLM hB T).toLinearMap

@@ -51,7 +51,6 @@ MSC 60G44
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure memLp_uncurry_of_isFiniteMeasure)
 namespace MathFinLib

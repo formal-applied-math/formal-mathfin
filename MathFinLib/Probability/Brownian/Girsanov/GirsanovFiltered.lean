@@ -12,8 +12,8 @@ public import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 A bounded predictable `θ` satisfies Novikov's condition, so the theorems of `NovikovGirsanov`
 apply with the class `processToLpPredictable θ`. Their density is almost surely the bounded density
 `ZTpred` and their process is `BthetaPred`: under `Q = Z_T·μ` the drift-corrected process is a
-Brownian motion for the natural filtration of `B`, on the whole time axis, with continuous paths
-when `B` has them.
+Brownian motion relative to the same filtration as `B`, on the whole time axis, with continuous
+paths when `B` has them.
 
 The measure `Q` depends on `T`, and the statement is for that fixed `Q` with `B^θ` on all of `ℝ≥0`
 (after `T` the process continues as `B` plus the frozen drift).
@@ -41,7 +41,6 @@ independent increments, continuous paths, MSC 60H05, MSC 60J65, MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
@@ -102,7 +101,8 @@ include hB in
 /-- **Girsanov's theorem for the filtration (bounded predictable `θ`).** For a bounded predictable
 market price of risk `θ`, under `Q = μ.withDensity(Z_T)` with
 `Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the drift-corrected process `B^θ_u = B_u + ∫₀^{u∧T} θ ds`
-is an `𝓕`-pre-Brownian motion for the natural filtration `𝓕` of `B`: adapted, starting at `0`,
+is an `𝓕`-pre-Brownian motion, for any filtration `𝓕` relative to which `B` is one: adapted,
+starting at `0`,
 with `N(0, t−s)` increments, and with every increment `B^θ_t − B^θ_s` independent of `𝓕_s`, on all
 of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). It is the bounded case of
 `isFilteredPreBrownian_of_novikov`. Path continuity is

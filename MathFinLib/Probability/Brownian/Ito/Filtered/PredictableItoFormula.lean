@@ -474,13 +474,13 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
       (ae_of_all _ fun _ ↦ (ae_restrict_mem measurableSet_Ioc).mono fun _ h ↦ h.2)
   -- the factor already cuts the kernel to the band `(a, T]`
   have hφ : CommonLocality.smulAdapted T a Z hZ K hK
-      (band T a T φ)
+      (bandRestrict T a T φ)
         = CommonLocality.smulAdapted T a Z hZ K hK φ := by
     refine Lp.ext ?_
     filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
-        (band T a T φ),
+        (bandRestrict T a T φ),
       CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK φ,
-      coeFn_band T a T φ, hT] with p h1 h2 h3 h4
+      coeFn_bandRestrict_sub T a T φ, hT] with p h1 h2 h3 h4
     rw [h1, h2, h3, ite_eq_right (not_lt.2 h4), sub_zero]
     by_cases h : a < p.1 <;> simp [afterFactor, h]
   refine FilteredIto.ae_forall_eq_of_continuousOn T (hc _) ?_ fun t ht ↦ ?_

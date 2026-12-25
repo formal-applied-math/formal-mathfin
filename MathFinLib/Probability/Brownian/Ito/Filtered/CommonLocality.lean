@@ -24,6 +24,7 @@ extended it to an arbitrary filtration, first for the Heston market.
 
 * `smulAdapted`
 * `restrictAfterCLM`
+* `bandRestrict`: the restriction of an integrand to the time band `(a, b]`
 * `afterStepSP`
 
 ## Main results
@@ -31,6 +32,8 @@ extended it to an arbitrary filtration, first for the Heston market.
 * `itoProcessCLM_eq_zero_of_vanishes_before`
 * `itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after`
 * `itoIntegralCLM_restrictAfterCLM`
+* `itoIntegralCLM_bandRestrict`: the integral of `𝟙_{(a,b]}·φ` is the increment of the integral
+  process of `φ` from `a` to `b`
 
 ## References
 
@@ -347,6 +350,8 @@ private lemma itoSimple_afterStepSP_smul (T a : ℝ≥0)
   · rw [dite_eq_left hle, dite_eq_left hle]; ring
   · rw [dite_eq_right hle, dite_eq_right hle, mul_zero]
 
+/-- **`ℱ a`-linearity of the Itô integral.** A bounded `ℱ a`-measurable factor passes through the
+integral of an integrand supported on `(a, T]`. -/
 theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
@@ -390,6 +395,10 @@ theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0)
       = smulAdaptedCLM T a Z hZm C hZb φ from rfl, h1]
   exact coeFn_mulBddCLM μ hZmΩ hZb _
 
+/-- **`ℱ a`-linearity with an unbounded factor.** The hypothesis is that the product `Z·φ` is a
+square-integrable integrand; no moment of `Z` alone is assumed. On each `ℱ a`-set `{|Z| ≤ M}` the
+bounded theorem applies twice, with factor `𝟙_{|Z|≤M}` to `Z·φ` and with factor `𝟙_{|Z|≤M}·Z` to
+`φ`, and the two scaled integrands coincide. The sets exhaust `Ω`. -/
 theorem itoIntegralCLM_smulAdapted_of_memLp (T a : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
@@ -444,6 +453,11 @@ theorem itoIntegralCLM_smulAdapted_of_memLp (T a : ℝ≥0)
   obtain ⟨M, hM⟩ := exists_nat_ge |Z ω|
   exact hω M hM
 
+/-- **`ℱ a`-linearity, with the hypothesis on the integral.** Here `Z·∫φ dB ∈ L²(μ)` is assumed
+instead of `Z·φ ∈ L²`, which is what a caller knows when `φ` comes from an Itô formula. By the
+isometry the two agree: the truncated integrands `𝟙_{|Z|≤M}·Z·φ` have energies bounded by that of
+`Z·∫φ dB`, they converge pointwise to `Z·φ`, and Fatou's lemma bounds its energy. The conclusion
+`ψ = Z·φ` almost everywhere lets a caller keep the support of `φ`. -/
 theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
@@ -530,6 +544,8 @@ section TimeLocality
 
 open CommonProcessGeneral
 
+/-- **An integrand switched on only after `u` has not yet moved at `u`.** By the time-indexed Itô
+isometry the energy of `(φ●B)_u` is `∫_{(0,u]} φ²`, which vanishes when `φ` does. -/
 theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → φ p = 0) :
@@ -546,6 +562,10 @@ theorem itoProcessCLM_eq_zero_of_vanishes_before (T u : ℝ≥0) (huT : u ≤ T)
   refine norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp ?_)
   rw [itoProcessCLM_norm_sq hB huT φ, hzero]
 
+/-- **An integrand switched off after `u` has already finished at `u`**: its integral over `(0, T]`
+is the integral process at time `u`, hence `ℱ u`-measurable. The energy of `(φ●B)_u` is
+`∫_{(0,u]} φ² = ‖φ‖² = ‖∫₀ᵀ φ dB‖²`, so the `ℱ u`-projection of `∫₀ᵀ φ dB` has full norm, and an
+orthogonal projection that preserves the norm of a vector fixes it. -/
 theorem itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT : u ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), u < p.1 → φ p = 0) :
@@ -575,6 +595,10 @@ theorem itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after (T u : ℝ≥0) (huT :
   exact (Submodule.starProjection_eq_self_iff.mpr
     ((Submodule.mem_iff_norm_starProjection _ X).mpr hnorm)).symm
 
+/-- **Restricting an integrand to `(u, T]` removes exactly the past of the integral**:
+`∫₀ᵀ 𝟙_{(u,T]}·φ dB = ∫₀ᵀ φ dB − (φ●B)_u`. The complementary piece `𝟙_{(0,u]}·φ` is switched off
+after `u`, so its integral is the process value at `u`, and the restriction itself contributes
+nothing at `u`. This turns an identity for terminal integrals into one for an inner increment. -/
 theorem itoIntegralCLM_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     itoIntegralCLM hB T (restrictAfterCLM T u φ)
@@ -590,6 +614,69 @@ theorem itoIntegralCLM_restrictAfterCLM (T u : ℝ≥0) (huT : u ≤ T)
     rw [itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after hB T u huT (φ - R) hbefore,
       map_sub, itoProcessCLM_eq_zero_of_vanishes_before hB T u huT R hafter, sub_zero]
   rw [← hkey, map_sub]
+  abel
+
+/-- `𝟙_{(a,b]}·φ`, as a predictable `L²` class: the restriction of `φ` to the times after `a` minus
+its restriction to the times after `b`. -/
+def bandRestrict (T a b : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
+  restrictAfterCLM T a φ - restrictAfterCLM T b φ
+
+omit [IsProbabilityMeasure μ] in
+/-- `bandRestrict` as a difference, with no condition on the order of `a` and `b`. -/
+theorem coeFn_bandRestrict_sub (T a b : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ⇑(bandRestrict T a b φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+      fun p ↦ (if a < p.1 then φ p else 0) - (if b < p.1 then φ p else 0) := by
+  simp only [bandRestrict]
+  filter_upwards [Lp.coeFn_sub (restrictAfterCLM T a φ) (restrictAfterCLM T b φ),
+    coeFn_restrictAfterCLM T a φ, coeFn_restrictAfterCLM T b φ] with p h1 h2 h3
+  rw [h1, Pi.sub_apply, h2, h3]
+
+omit [IsProbabilityMeasure μ] in
+/-- `bandRestrict` is what its name says: `φ` cut down to the time band `(a, b]`. -/
+theorem coeFn_bandRestrict (T a b : ℝ≥0) (hab : a ≤ b)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ⇑(bandRestrict (μ := μ) T a b φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
+      fun z ↦ (Set.Ioc a b).indicator (fun _ ↦ (1 : ℝ)) z.1 * (φ : ℝ≥0 × Ω → ℝ) z := by
+  filter_upwards [coeFn_bandRestrict_sub T a b φ] with z hz
+  rw [hz, Set.indicator_apply]
+  by_cases ha : a < z.1 <;> by_cases hb : b < z.1
+  · simp [Set.mem_Ioc, ha, hb, not_le.2 hb]
+  · simp [Set.mem_Ioc, ha, hb, not_lt.1 hb]
+  · exact absurd (hab.trans_lt hb) ha
+  · simp [Set.mem_Ioc, ha, hb]
+
+omit [IsProbabilityMeasure μ] in
+/-- `bandRestrict` vanishes on `[0, a]`, which is the support hypothesis the `ℱ a`-linearity
+of the Itô integral asks for. -/
+theorem bandRestrict_eq_zero_of_le (T a b : ℝ≥0) (hab : a ≤ b)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ≤ a →
+      (bandRestrict (μ := μ) T a b φ : ℝ≥0 × Ω → ℝ) z = 0 := by
+  filter_upwards [coeFn_bandRestrict_sub T a b φ] with z hz hza
+  rw [hz, ite_eq_right (not_lt.2 hza), ite_eq_right (not_lt.2 (hza.trans hab)), sub_zero]
+
+omit [IsProbabilityMeasure μ] in
+theorem restrictAfterCLM_bandRestrict (T a b t : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    restrictAfterCLM T t (bandRestrict T a b φ) = bandRestrict T (max a t) (max b t) φ := by
+  refine Lp.ext ?_
+  filter_upwards [coeFn_restrictAfterCLM T t (bandRestrict T a b φ),
+    coeFn_bandRestrict_sub T a b φ, coeFn_bandRestrict_sub T (max a t) (max b t) φ]
+    with p h1 h2 h3
+  rw [h1, h3]
+  by_cases ht : t < p.1
+  · rw [ite_eq_left ht, h2]
+    simp only [max_lt_iff, ht, and_true]
+  · rw [ite_eq_right ht]
+    simp only [max_lt_iff, ht, and_false, ite_false, sub_self]
+
+/-- **The band integral**: `∫₀ᵀ 𝟙_{(a,b]}·φ dB = (φ●B)_b − (φ●B)_a`, by locality at each end. -/
+theorem itoIntegralCLM_bandRestrict (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    {a b : ℝ≥0} (haT : a ≤ T) (hbT : b ≤ T) :
+    itoIntegralCLM hB T (bandRestrict T a b φ)
+      = itoProcessCLM hB T b φ - itoProcessCLM hB T a φ := by
+  rw [bandRestrict, map_sub, itoIntegralCLM_restrictAfterCLM hB T a haT φ,
+    itoIntegralCLM_restrictAfterCLM hB T b hbT φ]
   abel
 
 end TimeLocality

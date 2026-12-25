@@ -72,7 +72,6 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub
     integrable_sq_simple_sub)
@@ -783,7 +782,6 @@ lemma memLp_ZTpred_two (T : ℝ≥0)
       (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
     MemLp (ZTpred hB T hpred hbdd) 2 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B ℱ μ := hB
   refine memLp_two_of_subseq_ae_of_sq_bound (f := fun n ω ↦
       simpleDoleansExp (X := B) (marshalPart T (V n).val)
         (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
@@ -879,7 +877,6 @@ lemma memLp_gpred_one (T : ℝ≥0)
     MemLp (fun ω ↦ Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
       * ZTpred hB T hpred hbdd ω) 1 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B ℱ μ := hB
   refine (memLp_two_of_subseq_ae_of_sq_bound (f := fun n ω ↦
       Real.exp (a * (B u ω + simpleDrift (marshalPart T (V n).val)
         (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
@@ -921,7 +918,6 @@ lemma integral_ZTpred_eq_one (T : ℝ≥0)
       (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
     ∫ ω, ZTpred hB T hpred hbdd ω ∂μ = 1 := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B ℱ μ := hB
   have hone : ∀ n, ∫ ω, simpleDoleansExp (X := B) (marshalPart T (V n).val)
       (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
       ((marshalEndpoints T (V n).val).card - 1) T ω ∂μ = 1 := fun n ↦
@@ -991,18 +987,17 @@ theorem isExpQMartingale_BthetaPredictable {θ : ℝ≥0 → Ω → ℝ}
     IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω))
       ℱ (BthetaPred B θ T) T := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B ℱ μ := hB
   have hZTaesm : AEStronglyMeasurable (ZTpred hB T hpred hbdd) μ :=
     (memLp_ZTpred_one hB T hpred hbdd V hV).aestronglyMeasurable
   have hZTpos : ∀ ω, 0 ≤ ZTpred hB T hpred hbdd ω := fun ω ↦ (contDoleansExp_pos _ _ _ _).le
   have hB0 : ∀ᵐ ω ∂μ, B 0 ω = 0 := by
     have hmap := Measure.map_apply (μ := μ) (hB.measurable_eval 0)
         (measurableSet_singleton (0 : ℝ)).compl
-    rw [(hFB.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
+    rw [(hB.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
       Measure.dirac_apply' _ (measurableSet_singleton (0 : ℝ)).compl] at hmap
     rw [show B 0 ⁻¹' {(0 : ℝ)}ᶜ = {ω | B 0 ω ≠ 0} from by ext ω; simp [Set.mem_preimage]] at hmap
     exact ae_iff.mpr (by simpa using hmap.symm)
-  refine ⟨stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T, ?_, ?_⟩
+  refine ⟨stronglyAdapted_BthetaPred hB.stronglyAdapted hpred T, ?_, ?_⟩
   · filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hB0] with ω hω
     simp only [BthetaPred, Pi.zero_apply, hω, zero_min, driftPath_zero, add_zero]
   · intro a s' t' hst' ht'T A hA

@@ -70,12 +70,11 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
   itoIntegralCLM_simpleAssembly)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_ae_eq_condExp)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -121,12 +120,7 @@ theorem exists_itoIntegralCLM_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
   obtain ⟨ψ, -, hψ⟩ := constDoleans_sub_one_mem_range hW hWc T σ
   have hproc (u : ℝ≥0) (huT : u ≤ T) : ⇑(itoProcessCLM hW T u ψ)
       =ᵐ[μ] fun ω ↦ Real.exp (σ * W u ω - σ ^ 2 * (u : ℝ) / 2) - 1 := by
-    have hcond : ⇑(itoProcessCLM hW T u ψ) =ᵐ[μ] μ[⇑(itoIntegralCLM hW T ψ) | ℱ u] := by
-      rw [FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2 hW T u ψ]
-      have h := (Lp.memLp (itoIntegralCLM hW T ψ)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le u)
-      rwa [Lp.toLp_coeFn] at h
-    have := hW
-    refine hcond.trans ((condExp_congr_ae hψ.symm).trans ?_)
+    refine (itoProcessCLM_ae_eq_condExp hW T u ψ).trans ((condExp_congr_ae hψ.symm).trans ?_)
     exact ((IsFilteredPreBrownian.waldExponential_isMartingale σ).sub
       (martingale_const _ _ 1)).2 u T huT
   set φ := FilteredIto.CommonLocality.restrictAfterCLM T a ψ

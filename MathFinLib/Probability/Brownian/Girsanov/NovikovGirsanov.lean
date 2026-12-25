@@ -46,8 +46,8 @@ moment bound on the densities:
 
 ## What is not here
 
-The predictable `θ` is for the natural filtration of `B`, which is Saporito's setting; the
-condition is Novikov's at the horizon `T`, and the measure `Q = Z_T·μ` depends on `T`. The process
+`θ` is predictable for a filtration `𝓕` relative to which `B` is a Brownian motion; Saporito's
+setting is the natural filtration. The condition is Novikov's at the horizon `T`, and the measure `Q = Z_T·μ` depends on `T`. The process
 `t ↦ Z_t` is not shown to be a martingale.
 
 ## References
@@ -66,7 +66,6 @@ Brownian motion with drift, MSC 60H05, MSC 60G44, MSC 60J65
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 
@@ -196,7 +195,7 @@ theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ
   exact ((h1.congr h2).limUnder_eq).symm
 
 /-- **Girsanov's theorem under Novikov's condition, as exponential-martingale data.** Let `θ` be
-predictable for the natural filtration of a Brownian motion `B`, let `φ ∈ L²(trimMeasureT T)` be
+predictable for a filtration `𝓕` relative to which `B` is a Brownian motion, let `φ ∈ L²(trimMeasureT T)` be
 its class, and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Under `Q = μ.withDensity(Z_T)` with
 `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)`, the drift-corrected process `B^θ_u = B_u + ∫₀ᵘθ ds` (in Lean
 `BthetaPred`, whose drift stops at `T`) is `𝓕`-adapted, starts at `0`, and every `exp(a·B^θ_t −
@@ -216,7 +215,6 @@ theorem isExpQMartingale_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
         ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω))
       ℱ (BthetaPred B θ T) T := by
   have hQ := isProbabilityMeasure_withDensity_of_novikov hB T hpred φ hφ hNov
-  have hFB : IsFilteredPreBrownian B ℱ μ := hB
   have hSMθ := stronglyMeasurable_uncurry_of_predictable hpred
   have hZmeas := measurable_contDoleansExp hB T hpred φ
   have hZ0 : ∀ ω, 0 ≤ contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T ω :=
@@ -233,7 +231,7 @@ theorem isExpQMartingale_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
     obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T (hp N) (abs_clip_le N θ)
     exact isExpQMartingale_BthetaPredictable hB (hp N) (abs_clip_le N θ) T V hV
   have hYad : StronglyAdapted ℱ (BthetaPred B θ T) :=
-    stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T
+    stronglyAdapted_BthetaPred hB.stronglyAdapted hpred T
   have hYmeas : ∀ u, Measurable (BthetaPred B θ T u) := fun u ↦
     ((hYad u).mono (ℱ.le u)).measurable
   -- the drift-corrected processes of the clips converge to `B^θ` almost surely along `ns`
@@ -297,8 +295,8 @@ theorem isExpQMartingale_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
       (fun ω ↦ g (BthetaPred B θ T t ω - BthetaPred B θ T s ω)) hAm).trans key).trans
       (by rw [measureReal_withDensity_ofReal hZmeas.aestronglyMeasurable hZ0 hAm])
 
-/-- **Girsanov's theorem under Novikov's condition.** Let `θ` be a predictable integrand for the
-natural filtration `𝓕` of a Brownian motion `B`, with almost surely integrable slices `θ_·(ω)²` on
+/-- **Girsanov's theorem under Novikov's condition.** Let `θ` be predictable for a filtration `𝓕`
+relative to which `B` is a Brownian motion, with almost surely integrable slices `θ_·(ω)²` on
 `(0,T]` and `E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasureT T)`, the measure
 `Q = μ.withDensity(Z_T)` with `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)` is a probability measure, and the
 drift-corrected process `B^θ_u = B_u + ∫₀ᵘθ ds` (in Lean
@@ -362,8 +360,8 @@ theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-- **Girsanov's theorem for the filtration, under Novikov's condition.** For a predictable `θ` of
 class `φ` with `E exp(½∫₀ᵀθ² ds) < ∞`, the drift-corrected process
-`B^θ_u = B_u + ∫₀^{u∧T} θ ds` is an `𝓕`-pre-Brownian motion under `Q = Z_T·μ`, for the
-natural filtration `𝓕` of `B`: adapted, started at `0`, with `N(0, t−s)` increments, each
+`B^θ_u = B_u + ∫₀^{u∧T} θ ds` is an `𝓕`-pre-Brownian motion under `Q = Z_T·μ`, for any
+filtration `𝓕` relative to which `B` is a Brownian motion: adapted, started at `0`, with `N(0, t−s)` increments, each
 independent of `𝓕_s`, on all of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). -/
 theorem isFilteredPreBrownian_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
     (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
