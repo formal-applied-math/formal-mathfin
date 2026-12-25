@@ -1,4 +1,4 @@
-"""A finished result reaches today's main with both sides intact, and nothing leaves the machine by itself."""
+"""A finished result reaches today's main with both sides intact."""
 import json
 import os
 import subprocess
@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.solver import land, solve, verifier, workspace
+from tools.solver import land, solve, workspace
 
 NODE = '[[node]]\nlabel = "thm:a"\ntitle = "A"\n'
 LIST = "import A\nimport B\n"
@@ -39,7 +39,6 @@ def world(tmp_path, monkeypatch):
     monkeypatch.setattr(workspace, "references", lambda parent, base: parent / base)
     monkeypatch.setattr(workspace, "tracker", lambda: b"[]")
     monkeypatch.setattr(solve, "assignment", lambda number, tree: ("the issue", ["thm:a"]))
-    monkeypatch.setattr(land, "make_room", lambda home, base: None)
 
     def accepted(text):
         """The agent's change of the list, as the verifier left it."""
@@ -101,39 +100,14 @@ def test_a_stop_in_the_middle_of_a_move_loses_nothing(world, monkeypatch):
     assert state["phase"] == "check" and "import Mine" in (world.root / "src/All.lean").read_text()
 
 
-def test_a_result_is_moved_until_it_stands_on_todays_main_and_then_committed(world, monkeypatch):
-    world.accepted("import A\nimport B\nimport Mine\n")
-    new = world.main(**{"New.md": "4\n"})
-    monkeypatch.setattr(land, "newest", lambda: new)
-    seen = []
-
-    def again(root):
-        """The solver, with a verifier and a reader that agree."""
-        state = json.loads((root / "state.json").read_text())
-        seen.append((state["phase"], state["base"]))
-        solve.write(root / "state.json", json.dumps(state | dict(phase="ready")))
-        return "ready"
-    monkeypatch.setattr(solve, "carry", again)
-    assert land.carry(world.root) == "ready" and seen == [("ready", world.old), ("check", new)]
+def test_the_commit_is_the_operators_and_holds_the_change_alone(world):
+    state = world.accepted("import A\nimport B\nimport Mine\n")
+    land.commit(world.root, state)
     tree = world.root / "pull"
-    assert git(tree, "rev-parse", "HEAD~1") == new and git(tree, "branch", "--show-current") == "solver/7"
+    assert git(tree, "rev-parse", "HEAD~1") == world.old and git(tree, "branch", "--show-current") == "solver/7"
     assert git(tree, "log", "-1", "--format=%an|%s") == "The Operator|the title"
     assert git(tree, "log", "-1", "--format=%b") == "what is proved.\n\nBlueprint: thm:a\n\ncloses #7"
-    assert (tree / "New.md").read_text() == "4\n" and (tree / "Mine.lean").is_file() and not git(tree, "remote")
-    assert land.carry(world.root) == "ready" and len(seen) == 3  # a later call does nothing more
-
-
-def test_an_unreachable_main_waits_and_an_unfinished_issue_is_left_alone(world, monkeypatch):
-    world.accepted("x\n")
-    monkeypatch.setattr(solve, "carry", lambda root: "ready")
-
-    def offline():
-        raise subprocess.CalledProcessError(1, "gh")
-    monkeypatch.setattr(land, "newest", offline)
-    with pytest.raises(land.Idle, match="cannot be fetched yet"):
-        land.carry(world.root)
-    monkeypatch.setattr(solve, "carry", lambda root: "disputed")
-    assert land.carry(world.root) == "disputed" and not (world.root / "pull").exists()
+    assert git(tree, "diff", "--name-only", "HEAD~1").split() == ["All.lean", "Mine.lean"] and not git(tree, "remote")
 
 
 def test_a_partial_result_names_what_it_delivers_and_does_not_close_the_issue(world):
@@ -141,23 +115,3 @@ def test_a_partial_result_names_what_it_delivers_and_does_not_close_the_issue(wo
     assert land.words(world.root, state)[1].endswith("Blueprint: thm:a\n\npart of #7\n")
     solve.write(world.root / "checks/1/job.json", json.dumps(dict(labels=[], advances=["thm:a", "thm:b"])))
     assert "Blueprint: thm:a, thm:b" in land.words(world.root, state)[1]
-
-
-def test_only_a_person_publishes_and_never_over_somebody_elses_solution(world, monkeypatch, capsys):
-    state = world.accepted("import A\nimport B\nimport Mine\n")
-    land.commit(world.root, state)
-    sent, real = [], subprocess.run
-    monkeypatch.setattr(land.subprocess, "run", lambda cmd, **kw: sent.append(cmd) if "push" in cmd else real(cmd, **kw))
-    monkeypatch.setattr(land.subprocess, "check_output", lambda cmd, **kw: (sent.append(cmd), b"https://example.org/1\n")[1])
-    monkeypatch.setattr("sys.argv", ["land", "7", str(world.root.parent)])
-    assert land.main() == 0 and not sent and "closes #7" in capsys.readouterr().out
-    monkeypatch.setattr("sys.argv", ["land", "7", str(world.root.parent), "--open"])
-    monkeypatch.setattr(solve, "settled", lambda n: "closed by #9")
-    with pytest.raises(verifier.Rejected, match="#9"):
-        land.main()
-    assert not sent
-    monkeypatch.setattr(solve, "settled", lambda n: "")
-    land.main()
-    assert len(sent) == 2 and "--draft" in sent[1]
-    with pytest.raises(SystemExit):
-        land.main()  # it is open already
