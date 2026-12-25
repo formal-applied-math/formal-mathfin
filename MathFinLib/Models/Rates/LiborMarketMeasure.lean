@@ -84,6 +84,38 @@ theorem coeFn_volKernel (k : Fin n) (t : ℝ≥0) :
     ⇑(d.volKernel k t) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)] d.volFun k :=
   (d.memLp_volFun k t).coeFn_toLp
 
+theorem norm_volKernel_sq (k : Fin n) (t : ℝ≥0) :
+    ‖d.volKernel k t‖ ^ 2 = ∫ s in Ioc 0 t, d.volClip k s ^ 2 ∂timeMeasure := by
+  rw [lp_two_norm_sq, ItoIntegralL2.timeMeasure_Ioc_eq_interval,
+    intervalIntegral.integral_of_le t.coe_nonneg]
+  exact integral_congr_ae ((d.coeFn_volKernel k t).pow_const 2)
+
+theorem kernelRestrict_volKernel (k : Fin n) {s t : ℝ≥0} (hst : s ≤ t) :
+    kernelRestrict hst (d.volKernel k t) = d.volKernel k s := by
+  refine Lp.ext ?_
+  filter_upwards [kernelRestrict_coeFn hst (d.volKernel k t), d.coeFn_volKernel k s,
+    ae_mono (volume_restrict_Ioc_mono hst) (d.coeFn_volKernel k t)] with x h₁ h₂ h₃
+  rw [h₁, h₂, h₃]
+
+/-- The exponential martingale of a Wiener integral, for a Brownian motion of any filtration:
+`E[exp(∫₀ᵗ f dW - ½‖f‖²) | 𝓕 s] = exp(∫₀ˢ f dW - ½‖f|_{(0,s]}‖²)`. -/
+theorem condExp_exp_wienerIntegralLp_sub {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 m} {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W 𝓕 P) {s t : ℝ≥0}
+    (hst : s ≤ t) (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) t))) :
+    P[fun ω ↦ Real.exp (wienerIntegralLp W hW.toIsPreBrownianReal t f ω - ‖f‖ ^ 2 / 2) | 𝓕 s]
+      =ᵐ[P] fun ω ↦ Real.exp (wienerIntegralLp W hW.toIsPreBrownianReal s (kernelRestrict hst f) ω
+        - ‖kernelRestrict hst f‖ ^ 2 / 2) := by
+  have := hW.isGaussianProcess.isProbabilityMeasure
+  have h := condExp_exp_wienerIntegralLp_filtered hW hst 0 f (-(‖f‖ ^ 2 / 2)) 0 (-1)
+  simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_add_eq_sub,
+    neg_sq, one_pow, one_mul] at h
+  have he : (∫ x in Ioc (0 : ℝ) s, kernelRestrict hst f x ^ 2) = ∫ x in Ioc (0 : ℝ) s, f x ^ 2 :=
+    integral_congr_ae ((kernelRestrict_coeFn hst f).pow_const 2)
+  filter_upwards [h] with ω hw
+  rw [hw, ← Real.exp_add, lp_two_norm_sq, lp_two_norm_sq, he, integral_sq_Ioc_split hst f]
+  congr 1
+  ring
+
 /-- Along a subsequence, a sequence converging in measure still converges in measure. -/
 private theorem tendstoInMeasure_comp {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     {f : ℕ → Ω → ℝ} {g : Ω → ℝ} (h : TendstoInMeasure μ f atTop g) {ns : ℕ → ℕ}
@@ -276,6 +308,43 @@ theorem logRate_ae_eq_wiener (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) 
   change d.noise hB k t ω + driftPath (d.logDrift hB k) t ω = _
   rw [hn t htH, hd]
   ring
+
+/-! ### The rates are lognormal martingales of their payment measures -/
+
+/-- **Each rate is lognormal under its payment measure.** For `t ≤ Tₖ₊₁`,
+`Lₖ(t) = Lₖ(0) exp(∫₀ᵗ σₖ dWₖ - ½∫₀ᵗ σₖ² ds)` almost surely under the payment measure of rate `k`,
+the integral being the Wiener integral of the deterministic volatility. -/
+theorem rate_ae_eq (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) :
+    d.rate hB k t =ᵐ[d.paymentMeasure hB k] fun ω ↦ d.rate₀ k * Real.exp
+      (wienerIntegralLp (d.paymentBrownian hB k)
+        (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k).toIsPreBrownianReal t
+        (d.volKernel k t) ω - ‖d.volKernel k t‖ ^ 2 / 2) := by
+  filter_upwards [d.logRate_ae_eq_wiener hB h0 hBc k ht] with ω h
+  rw [rate, h, norm_volKernel_sq]
+  ring_nf
+
+theorem integrable_rate (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) :
+    Integrable (d.rate hB k t) (d.paymentMeasure hB k) := by
+  have hW := d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k
+  have := d.isProbabilityMeasure_paymentMeasure hB h0 hBc k
+  refine ((((wienerIntegralLp_hasLaw_gaussian hW.toIsPreBrownianReal t
+    (d.volKernel k t)).integrable_fun_comp (integrable_exp_mul_gaussianReal 1)).const_mul
+      (d.rate₀ k * Real.exp (-(‖d.volKernel k t‖ ^ 2 / 2))))).congr ?_
+  filter_upwards [d.rate_ae_eq hB h0 hBc k ht] with ω h
+  rw [h, sub_eq_add_neg, Real.exp_add]
+  simp only [Function.comp_apply, one_mul]
+  ring
+
+/-- **Each rate is a martingale of its payment measure** up to its payment date: for
+`s ≤ t ≤ Tₖ₊₁`, `E[Lₖ(t) | 𝓕 s] = Lₖ(s)`. -/
+theorem condExp_rate (k : Fin n) {s t : ℝ≥0} (hst : s ≤ t) (ht : t ≤ d.payment k) :
+    (d.paymentMeasure hB k)[d.rate hB k t | 𝓕 s] =ᵐ[d.paymentMeasure hB k] d.rate hB k s := by
+  have hW := d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k
+  refine (condExp_congr_ae (d.rate_ae_eq hB h0 hBc k ht)).trans ?_
+  refine (condExp_smul (d.rate₀ k) _ _).trans ?_
+  filter_upwards [condExp_exp_wienerIntegralLp_sub hW hst (d.volKernel k t),
+    d.rate_ae_eq hB h0 hBc k (hst.trans ht)] with ω h₁ h₂
+  rw [Pi.smul_apply, smul_eq_mul, h₁, h₂, d.kernelRestrict_volKernel k hst]
 
 end LiborMarketData
 
