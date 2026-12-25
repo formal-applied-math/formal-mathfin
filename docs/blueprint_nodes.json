@@ -11069,7 +11069,7 @@
   "name": "MathFinLib.IsIntegralOperator.localItoMod_ae_eq",
   "module":
   "MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral",
-  "line": 130,
+  "line": 132,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:ito-integral-is-semimartingale-integral",
@@ -11285,7 +11285,19 @@
   "label": "thm:marchenko-pastur-mean",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"},
- {"uses": ["def:local-martingale"],
+ {"uses": [],
+  "title": "Optimal consumption plan at bid and ask prices",
+  "text":
+  "At finitely many dates, a consumption plan at bid and ask prices consists of\n  adapted purchases and sales of the assets, both nonnegative, and an adapted consumption, such that\n  the initial holdings of cash and assets are exactly used up after the last date\n  (`IsConsumptionPlan`). It is optimal when its consumption stays in the domain of the utility at\n  each date and state, and no plan that does so has a larger expected total utility. With equal bid\n  and ask prices this is the frictionless problem.",
+  "name": "MathFinLib.IsOptimalPlan",
+  "module": "MathFinLib.Choice.Utility.ShadowPrice",
+  "line": 86,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:optimal-plan-bid-ask",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Utility/ShadowPrice.lean"},
+ {"uses": ["def:local-martingale", "def:optimal-plan-bid-ask"],
   "title": "Shadow prices exist on a finite probability space",
   "text":
   "On a finite probability space where every state has positive probability, with\n  finitely many dates, let the bid and ask prices be adapted. At each date and state let the utility\n  of consumption be concave and nondecreasing on the set where it is finite, an interval with no\n  upper end, and at the last date strictly increasing there. Suppose some plan consumes, at every\n  date and in every state, strictly more than the lower end of that interval, or the optimal plan\n  consumes exactly the lower end everywhere. If an optimal plan exists under self-financing trading\n  at these prices that liquidates at the last date, then some adapted price between bid and ask,\n  equal to the ask where the plan buys and to the bid where it sells, gives a frictionless market in\n  which the same plan is optimal, with the same value. The condition on consumption holds for\n  utilities finite on $\\mathbb{R}$ at the last date, and is not needed for utilities of nonnegative\n  consumption, finite for positive consumption, when the initial holdings are nonnegative and the\n  first bid is positive (`exists_shadowPrice`). In general it cannot be dropped\n  (`ShadowPriceCounterexample.not_exists_shadowPrice`).",
