@@ -40,7 +40,7 @@ pre-Brownian motion, the natural one in particular (`IsPreBrownianReal.isFiltere
   §2.5
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], Lemma
   2.3.4
-* [Y. F. Saporito, *Stochastic Processes*][Saporito], Proposition 4.3.6; Remark 5.1.6; Theorem 5.1.5
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Remark 5.1.6; Theorem 5.1.5
 
 ## Tags
 
