@@ -23,9 +23,10 @@ treated here.
 
 The price discounted at the rate `r` solves the equation without drift, with the deterministic
 volatility `σ e^{−r(1−β)t}`. So the model exists by the construction for the absorbed SABR process,
-and the discounted price, stopped at the exit from `(1/(n+1), ∞)`, is a martingale. In the limit
-it is a supermartingale. That it is a martingale needs its mean, which comes from the transition
-law (`MathFinLib.Models.LocalVol.CEV.TransitionLaw`).
+and the discounted price, stopped at the exit from `(1/(n+1), ∞)` and while the integral of the
+square of its coefficient is at most `n + 1`, is a martingale. In the limit it is a
+supermartingale. That it is a martingale needs its mean, which comes from the transition law
+(`MathFinLib.Models.LocalVol.CEV.TransitionLaw`).
 
 ## Main definitions
 

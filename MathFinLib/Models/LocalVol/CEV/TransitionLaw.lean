@@ -50,7 +50,7 @@ solves the equation. The Markov property and the joint law at several dates are 
 
 * `clock_eq`: the clock for `r ≠ 0`, in the printed form.
 * `IsAbsorbedCEV.integral_mul_exp_neg`, `IsAbsorbedCEV.map_withDensity_eq`,
-  `IsAbsorbedCEV.measure_gt`.
+  `IsAbsorbedCEV.setLIntegral_gt`, `IsAbsorbedCEV.measure_gt`, `IsAbsorbedCEV.integral_eq`.
 
 ## References
 
