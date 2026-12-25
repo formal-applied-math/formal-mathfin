@@ -284,7 +284,7 @@ theorem value_compoundOption_sub (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measu
       HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)
         (compoundOption false isCall₂ K₁ K₂ r q σ T₁ T₂) =
       bsDivOptionFormula isCall₂ K₂ r q σ S T₂ - K₁ * Real.exp (-r * T₁) := by
-  have hT₂ : 0 < T₂ := (zero_le T₁).trans_lt hT
+  have hT₂ : 0 < T₂ := pos_of_gt hT
   let X (t : ℝ≥0) (ω : Ω) := gbmValue S (r - q) σ t (W t ω)
   let P (x : ℝ) := max ((exerciseSide isCall₂).eta * (x - K₂)) 0
   let V (x : ℝ) := bsDivOptionFormula isCall₂ K₂ r q σ x (T₂ - T₁)
