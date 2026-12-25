@@ -180,6 +180,7 @@ public import MathFinLib.Probability.Analysis.IndepIsometryKernel
 public import MathFinLib.Probability.Discrete.MartingaleTransform
 public import MathFinLib.Probability.Discrete.MartingalePerturbation
 public import MathFinLib.Probability.Martingales.DoobLp
+public import MathFinLib.Probability.Martingales.DoobLLogL
 public import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
@@ -297,6 +298,7 @@ public import MathFinLib.Probability.Martingales.BracketCompensator
 public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
+public import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 public import MathFinLib.Probability.Martingales.DoleansMeasure
 public import MathFinLib.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
@@ -1746,6 +1748,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 
 -- analytic sets, upper semianalytic functions, measurable selection

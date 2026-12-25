@@ -11299,4 +11299,63 @@
   "latexEnv": "theorem",
   "label": "thm:law-iterated-logarithm",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/IteratedLogarithm.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/IteratedLogarithm.lean"},
+ {"uses":
+  ["thm:ito-formula-c2",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "Two-process Itô formula",
+  "text":
+  "For $X = x_0 + \\int b\\,ds + \\int \\sigma\\,dB$ and $Y = y_0 + \\int c\\,ds + \\int\n  \\tau\\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$\n  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost\n  surely for every $t \\in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \\int_0^t (f_t + f_x b +\n  f_y c + \\tfrac12 f_{xx}\\sigma^2 + f_{xy}\\sigma\\tau + \\tfrac12 f_{yy}\\tau^2)\\,ds + \\bigl(\\int\n  (f_x\\sigma + f_y\\tau)\\,dB\\bigr)_t$; the cross term $\\sigma\\tau$ is derived. One driver, the\n  natural filtration; the formula for a finite state driven by a Brownian family on one\n  filtration is `ito_formula` and `ito_formula_localised`.",
+  "name": "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process",
+  "module": "MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-2d",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"},
+ {"uses":
+  ["thm:burkholder-davis-gundy",
+   "def:brownian-motion",
+   "thm:ito-process-local-martingale-iff-zero-drift",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "thm:ito-formula-predictable-coefficients",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "thm:stopped-local-ito-energy"],
+  "title": "Moments of Itô integrals and true martingales",
+  "text":
+  "Let $dM=\\sum_j\\varphi_j\\,dB^j$ on $[0,T]$ for a finite Brownian family with\n  continuous paths, with predictable $\\varphi_j$ that are square integrable in time along almost\n  every path. For every $p>0$, $E\\sup_{t\\le T}|M_t|^p$ is finite if and only if $E|M_0|^p$ and\n  $E\\bigl(\\int_0^T\\sum_j\\varphi_j^2\\,ds\\bigr)^{p/2}$ are. Predictable $\\varphi_j$ with\n  $E\\bigl(\\int_0^T\\sum_j\\varphi_j^2\\,ds\\bigr)^{1/2}<\\infty$ and an integrable start known at time\n  zero give a true martingale with continuous paths for the filtration with the null sets added\n  (`HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`).",
+  "name": "MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments",
+  "line": 277,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-integral-moments",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean"},
+ {"uses":
+  ["def:local-martingale",
+   "thm:continuous-martingale-bracket",
+   "thm:doob-maximal-inequality"],
+  "title":
+  "The Burkholder–Davis–Gundy inequalities for continuous local martingales",
+  "text":
+  "Let $M$ be an adapted continuous local martingale started at $0$ with bracket\n  $A$. For every $p>0$ and $T$, $E\\sup_{t\\le T}|M_t|^p\\le C_p\\,E A_T^{p/2}$ and\n  $E A_T^{p/2}\\le C_p\\,E\\sup_{t\\le T}|M_t|^p$ (`IsLocalBracket.lintegral_rpow_le`), with\n  $C_p=2^{p(p+5)/2+1}$, which is not the best constant. The same holds over all times\n  (`IsLocalBracket.lintegral_iSup_rpow_le_and`). Neither side is assumed to be finite, and the\n  filtration need not be complete. Martingales with jumps are not covered.",
+  "name": "MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le",
+  "module": "MathFinLib.Probability.Martingales.BurkholderDavisGundy",
+  "line": 347,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:burkholder-davis-gundy",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"}]
