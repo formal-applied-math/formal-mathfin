@@ -163,13 +163,6 @@ area = "probability/brownian"
 core = ["sc-discounted-pricing-equation-martingale", "sc-feynman-kac-variable-coefficient", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
 
 [[node]]
-label = "thm:ito-levy-formula"
-title = "Itô–Lévy change of variables"
-statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
-uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm", "thm:compensated-poisson-integral"]
-area = "probability/jumps"
-
-[[node]]
 label = "thm:law-iterated-logarithm"
 title = "Law of the iterated logarithm"
 statement = "Almost surely limsup_{t→∞} B_t / √(2t log log t) = 1 for the canonical continuous Brownian motion."

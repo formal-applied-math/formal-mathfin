@@ -121,6 +121,10 @@ filtration is an Itô integral, which is completeness.
 * The formula for continuous semimartingales is its case without jumps: `ito_formula_continuous`
   (`Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean`), an equation between
   stochastic integrals, in which no decomposition is chosen.
+* If the jumps come from a random measure of intensity `dt ⊗ ν` and have finite variation, the sum
+  over the jumps in that formula is a compensated integral, which is a local martingale, plus a time
+  integral: `IsItoLevyProcess.ito_levy_formula` (`Probability/Jumps/ItoLevyGenerator.lean`). This gives
+  the generator and its martingale problem (`IsItoLevyProcess.martingale`).
 * The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
   `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
   semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
