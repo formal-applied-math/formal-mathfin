@@ -1833,6 +1833,60 @@
       }
     },
     {
+      "id": "mf-lmm-existence",
+      "name": "Existence of a LIBOR Market Model",
+      "domain": "mathematical_finance",
+      "description": "On a filtration whose time-zero sigma-algebra contains the null sets, for a Brownian motion of the filtration with continuous paths, and given tenor dates, positive accruals, positive initial rates and continuous deterministic volatilities, there are a positive adapted deflator with D(0) = 1, a market of bonds and rates and, for each rate, a Brownian motion of the same filtration under the forward measure of its payment date, such that each rate is a bond model, the initial forward rates are the given ones, the bond-implied forward rate is a martingale of its forward measure equal before fixing to L(0) times the exponential of the Wiener integral of its volatility minus half the integrated variance, and, when the integrated variance up to fixing is positive, every caplet with a positive strike is worth the zero-coupon price times Black's formula with that total volatility. One Brownian factor drives every rate.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.LiborMarketCaplet\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory WienerIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\n/-- A LIBOR market model exists on a Brownian filtration, with Black caplets. -/\ntheorem lmm_exists {n : ℕ} (d : LiborMarketData n) {Ω : Type*} [m : MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 m} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B 𝓕 Q) (h0 : nullsAlg m Q ≤ 𝓕 0)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) :\n    ∃ (D : ℝ≥0 → Ω → ℝ) (X : Fin n ⊕ Fin n → ℝ≥0 → Ω → ℝ) (P : Fin n → Measure Ω)\n      (W : Fin n → ℝ≥0 → Ω → ℝ) (hW : ∀ k, IsFilteredPreBrownian (W k) 𝓕 (P k)),\n      (∀ t ω, 0 < D t ω) ∧ StronglyAdapted 𝓕 D ∧ D 0 = (fun _ ↦ 1) ∧ ∀ k : Fin n,\n        P k = forwardMeasure Q (fun ω ↦ 1 / D (d.payment k) ω) ∧\n        BondModel Q 𝓕 D X (.inl k) (.inr k) (d.fixing k) (d.payment k) (d.accrual k) ∧\n        fraForwardRate (zeroCurve Q D (d.fixing k)) (zeroCurve Q D (d.payment k)) (d.accrual k) =\n          d.rate₀ k ∧\n        Martingale (forwardLibor Q 𝓕 D (d.fixing k) (d.payment k) (d.accrual k)) 𝓕 (P k) ∧\n        (∀ t (_ : t ≤ d.fixing k), forwardLibor Q 𝓕 D (d.fixing k) (d.payment k) (d.accrual k) t\n          =ᵐ[P k] fun ω ↦ d.rate₀ k * Real.exp (wienerIntegralLp (W k) (hW k).toIsPreBrownianReal\n            t (d.volKernel k t) ω - ‖d.volKernel k t‖ ^ 2 / 2)) ∧\n        (0 < ∫ s in Set.Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure → ∀ K, 0 < K →\n          (caplet (Sum.inr k) (d.fixing k) (d.payment k) (d.accrual k) K).value Q D X =\n            zeroCurve Q D (d.payment k) * blackCaplet (d.rate₀ k) K\n              (Real.sqrt (∫ s in Set.Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure)) 1\n              (d.accrual k)) :=\n  d.exists_liborMarketModel hB h0 hBc\n"
+      },
+      "metadata": {
+        "reference": "Brigo and Mercurio, Interest Rate Models, 2nd edition, chapter 6.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "ch. 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full construction for a one-factor model: every rate is driven by the same Brownian motion, so the instantaneous correlation between rates is one; the volatilities are continuous deterministic functions of time. The model is built under the terminal measure by backward induction (MathFinLib.Contracts.LiborMarketData.logRate): each log rate is the Itô integral of its volatility plus the integral of a bounded drift that depends only on the later rates. Itô's formula for the bond ratios, Girsanov's theorem for bounded continuous integrands, and a Riemann-sum identification of the Wiener integral under the forward measure give the lognormal law; BondModel.libor_consistency_filtered gives the caplets. No bank account, short rate or spot measure is constructed, and multi-factor (correlation below one) models are not covered.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFinLib.Models.Rates.LiborMartingale, MathFinLib.Probability.Brownian.Girsanov and the local Itô formula",
+          "note": "Developed for Huishu Xue for issue #885 (blueprint node thm:lmm-construction).",
+          "model": "Anthropic Claude"
+        }
+      }
+    },
+    {
+      "id": "mf-lmm-caplet-black",
+      "name": "Caplets in a LIBOR Market Model by Black's Formula",
+      "domain": "mathematical_finance",
+      "description": "In the one-factor LIBOR market model built from continuous deterministic volatilities on a Brownian filtration whose time-zero sigma-algebra contains the null sets, the caplet on the rate fixing at T_k and paid at T_{k+1}, with positive strike K, is worth P(0, T_{k+1}) times Black's formula at the initial rate L_k(0) with total volatility the square root of the integrated variance of the rate's volatility up to fixing, assumed positive. One Brownian factor drives every rate.",
+      "code": {
+        "lean": "import MathFinLib.Models.Rates.LiborMarketCaplet\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory WienerIntegralL2\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\n/-- In the constructed LIBOR market model every caplet is worth Black's formula. -/\ntheorem lmm_caplet_black {n : ℕ} (d : LiborMarketData n) {Ω : Type*} [m : MeasurableSpace Ω]\n    {Q : Measure Ω} [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 m} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B 𝓕 Q) (h0 : nullsAlg m Q ≤ 𝓕 0)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (k : Fin n) {K : ℝ} (hK : 0 < K)\n    (hσ : 0 < ∫ s in Set.Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure) :\n    (caplet (Sum.inr k) (d.fixing k) (d.payment k) (d.accrual k) K).value Q (d.deflator hB)\n      (d.market hB) = d.bond₀ ((k : ℕ) + 1) * blackCaplet (d.rate₀ k) K\n        (Real.sqrt (∫ s in Set.Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure)) 1 (d.accrual k) :=\n  (d.libor_consistency hB h0 hBc k hK hσ).2.2\n"
+      },
+      "metadata": {
+        "reference": "Brigo and Mercurio, Interest Rate Models, 2nd edition, chapter 6.",
+        "citations": [
+          {
+            "key": "BrigoMercurio2006",
+            "locator": "ch. 6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The caplet formula is derived, not assumed: MathFinLib.Contracts.LiborMarketData.libor_consistency applies BondModel.libor_consistency_filtered to the constructed model, whose rates are proved lognormal under their forward measures. Restricted to one Brownian factor (correlation one between rates) and continuous deterministic volatilities; swaptions are not treated.",
+        "provenance": {
+          "source": "model-assisted",
+          "upstream": "MathFinLib.Models.Rates.LiborMartingale, MathFinLib.Probability.Brownian.Girsanov and the local Itô formula",
+          "note": "Developed for Huishu Xue for issue #885 (blueprint node thm:lmm-construction).",
+          "model": "Anthropic Claude"
+        }
+      }
+    },
+    {
       "id": "mf-hjm-vasicek-volatility-drift",
       "name": "HJM with Exponential Volatility: the Drift s^2 e^{-k(T-t)} B(T - t)",
       "description": "For an HJM model bundle M, a time t and an outcome omega, suppose the volatility is sigma(t, u) = s exp(-k (u - t)) for all u >= t with k nonzero, the drift alpha(t, .) is continuous in the maturity on [t, infinity), and the integrated drift condition alpha*(t, T) = sigma*(t, T)^2 / 2 holds for all T >= t. Then alpha(t, T) = s^2 exp(-k (T - t)) B(T - t) for every T >= t, where B(tau) = (1 - exp(-k tau)) / k is the library's Vasicek affine coefficient vasicekBondB. The proof computes the integrated volatility sigma*(t, T) = s B(T - t) (starVol_of_exp_vol, in the module); the entry states the drift only. A deterministic consequence of the pointwise drift condition; it does not derive the Vasicek or Hull-White bond price from the HJM dynamics.",

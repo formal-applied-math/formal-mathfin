@@ -20,8 +20,9 @@ logarithm is `Xₖ = ∫σₖ dB + ∫βₖ ds` with the deterministic volatilit
   `βₖ = -σₖ²/2 - σₖ ∑_{j>k} σⱼ φⱼ(Xⱼ)`,   `φⱼ(x) = δⱼLⱼ(0)eˣ / (1 + δⱼLⱼ(0)eˣ)`.
 
 The drift depends only on the later rates, so the rates are built by backward induction from the
-last one, each as an explicit integral. The share `φⱼ` lies in `(0, 1)` and is Lipschitz, so the
-log drift is bounded and Lipschitz in the later log rates.
+last one, each as an explicit integral. The share `φⱼ` lies in `(0, 1)` and is `1/4`-Lipschitz,
+and the log drift is bounded. The volatilities are frozen after `Tₙ`, so every identity below is
+stated up to `Tₙ`.
 
 ## Main definitions
 
@@ -243,7 +244,8 @@ theorem pathwise_volClip (k : Fin n) :
 
 variable (hB : IsFilteredPreBrownian B 𝓕 Q)
 
-/-- The noise `∫₀ᵗ σₖ dB` of rate `k`, in a version with every path continuous. -/
+/-- The noise `∫₀ᵗ σₖ dB` of rate `k` for `t ≤ Tₙ`, in a version with every path continuous
+(`ae_noise_eq`). -/
 noncomputable def noise (k : Fin n) : ℝ≥0 → Ω → ℝ :=
   pathVersion Q (localItoMod hB (d.pathwise_volClip k)) d.horizon
 

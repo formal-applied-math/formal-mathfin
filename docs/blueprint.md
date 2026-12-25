@@ -684,6 +684,7 @@ graph TD
   jumpRiskPremium["The premium for jump risk in a jump-diffusion"]:::proved
   kramkovSchachermayer["Kramkov–Schachermayer: utility maximisation in an incomplete market"]:::proved
   kunitaWatanabeDecomposition["The decomposition of Galtchouk, Kunita and Watanabe"]:::proved
+  lmmConstruction["Existence of a LIBOR market model"]:::proved
   marketPriceOfRiskJumps["The market price of risk with jumps"]:::proved
   robustUtilityDuality["Robust utility maximisation by duality (Schied–Wu)"]:::proved
   sabrFarDigital["The price of a far digital call under absorbed SABR"]:::proved
@@ -908,7 +909,6 @@ graph TD
     hjmMusiela["HJM Musiela parametrization"]:::frontier
     hjmShortRate["HJM induces a short-rate model"]:::frontier
     jarrowYildirimIndexSde["Jarrow–Yildirim level-index and forward-index dynamics on a common filtration"]:::frontier
-    lmmConstruction["Existence of a LIBOR market model"]:::frontier
   end
   subgraph frontier_valuationVolatility["⏳ frontier · Valuation · Volatility models"]
     stochasticVolterraEquation["Stochastic Volterra equations"]:::frontier
@@ -3434,6 +3434,26 @@ graph TD
   predictableBracketIsometry --> kunitaWatanabeDecomposition
   quadraticCovariation --> kunitaWatanabeDecomposition
   vectorIntegralClosed --> kunitaWatanabeDecomposition
+  blackScholesLaw --> lmmConstruction
+  brownianFamily --> lmmConstruction
+  brownianMotion --> lmmConstruction
+  brownianNaturalFiltration --> lmmConstruction
+  continuousDoleansExponential --> lmmConstruction
+  contract --> lmmConstruction
+  contractValue --> lmmConstruction
+  filteredBrownianMotion --> lmmConstruction
+  fullHorizonItoIntegral --> lmmConstruction
+  itoIntegralClm --> lmmConstruction
+  localItoPathwiseSquareIntegrable --> lmmConstruction
+  simpleItoIntegral --> lmmConstruction
+  standardNormalCdf --> lmmConstruction
+  wienerIntegral --> lmmConstruction
+  black76Caplet --> lmmConstruction
+  forwardMeasure --> lmmConstruction
+  girsanovBrownianCharacterisation --> lmmConstruction
+  isometryExtension --> lmmConstruction
+  itoFormulaFamilyC12 --> lmmConstruction
+  lmmForwardMartingale --> lmmConstruction
   compensator --> marketPriceOfRiskJumps
   densityProcess --> marketPriceOfRiskJumps
   integralOperator --> marketPriceOfRiskJumps
@@ -4778,11 +4798,6 @@ graph TD
   jumpDiffusionPriceEquation --> leastRuinInvestment
   ruinRiskyInvestment --> leastRuinInvestment
   survivalModel --> lifeTableFractionalAges
-  lmmForwardMartingale --> lmmConstruction
-  black76Caplet --> lmmConstruction
-  forwardMeasure --> lmmConstruction
-  sdeLipschitzSolution --> lmmConstruction
-  girsanovBrownianCharacterisation --> lmmConstruction
   changeOfNumeraire --> logOptimalNumeraire
   continuousSelfFinancing --> logOptimalNumeraire
   girsanovContinuousEmm --> logOptimalNumeraire
@@ -5498,6 +5513,7 @@ graph TD
 | `thm:jump-risk-premium` The premium for jump risk in a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-risk-premium%22%20in%3Abody) |
 | `thm:kramkov-schachermayer` Kramkov–Schachermayer: utility maximisation in an incomplete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akramkov-schachermayer%22%20in%3Abody) |
 | `thm:kunita-watanabe-decomposition` The decomposition of Galtchouk, Kunita and Watanabe | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akunita-watanabe-decomposition%22%20in%3Abody) |
+| `thm:lmm-construction` Existence of a LIBOR market model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Almm-construction%22%20in%3Abody) |
 | `thm:market-price-of-risk-jumps` The market price of risk with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-price-of-risk-jumps%22%20in%3Abody) |
 | `thm:robust-utility-duality` Robust utility maximisation by duality (Schied–Wu) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-utility-duality%22%20in%3Abody) |
 | `thm:sabr-far-digital` The price of a far digital call under absorbed SABR | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-far-digital%22%20in%3Abody) |
@@ -5642,7 +5658,6 @@ graph TD
 | `thm:least-ruin-diffusion` The least ruin probability of a controlled diffusion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aleast-ruin-diffusion%22%20in%3Abody) |
 | `thm:least-ruin-investment` The least ruin probability of an insurer who invests | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aleast-ruin-investment%22%20in%3Abody) |
 | `thm:life-table-fractional-ages` Life tables at fractional ages | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alife-table-fractional-ages%22%20in%3Abody) |
-| `thm:lmm-construction` Existence of a LIBOR market model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Almm-construction%22%20in%3Abody) |
 | `thm:log-optimal-numeraire` Log-optimal portfolio is the numéraire in continuous time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-optimal-numeraire%22%20in%3Abody) |
 | `thm:longstaff-schwartz` Longstaff–Schwartz regression for American options | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alongstaff-schwartz%22%20in%3Abody) |
 | `thm:mack-reserve-error` The error of the chain-ladder reserve | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-reserve-error%22%20in%3Abody) |

@@ -24,6 +24,22 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## A LIBOR market model, constructed (2026-12-25)
+
+`mf-lmm-existence` and `mf-lmm-caplet-black` (`benchmarks/interest_rates.json`, `full`) deliver
+blueprint node `thm:lmm-construction` (issue #885). Given tenor dates, accruals, positive initial
+rates and continuous deterministic volatilities, `LiborMarketData` builds the rates under the
+terminal measure by backward induction, each log rate the Itô integral of its volatility plus a
+bounded drift in the later rates. Itô's formula makes each bond ratio a Doléans exponential,
+Girsanov's theorem gives a Brownian motion of the same filtration under each forward measure, and a
+Riemann-sum argument identifies the log rate there with a Wiener integral. The bond ratios are
+martingales by backward induction, so the forward measures of the library are the payment measures
+and `BondModel.libor_consistency_filtered` prices every caplet by Black's formula with the
+integrated variance. `condExp_exp_wienerIntegralLp` and `libor_consistency` now hold for a Brownian
+motion of any filtration (`_filtered`); the natural-filtration statements are their instances.
+Limits: one Brownian factor drives every rate (correlation one), the filtration contains the null
+sets at time zero, and no bank account or spot measure is built.
+
 ## Infinite-horizon valuation and market-value financing
 
 Andreas Löffler’s nine entries in `benchmarks/dcf.json` extend the finite-horizon pricing
