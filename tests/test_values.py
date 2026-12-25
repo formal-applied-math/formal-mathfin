@@ -587,6 +587,10 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, `hB` being a `let` of the statement",
     ("mf-seller-price-process", "hB.aestronglyMeasurable"):
         "Mathlib's `StronglyMeasurable.aestronglyMeasurable`, not the one of `HasItoDifferential`",
+    ("sc-ito-general-local-martingale", ".isCadlag"):
+        "Mathlib's `Continuous.isCadlag`, by dot notation on a term",
+    ("sc-ito-infinite-local-martingale", ".isCadlag"):
+        "Mathlib's `Continuous.isCadlag`, by dot notation on a term",
 }
 
 
