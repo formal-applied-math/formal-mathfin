@@ -1747,6 +1747,56 @@
       }
     },
     {
+      "id": "sc-volterra-kernel-one",
+      "name": "The Stochastic Volterra Equation with the Kernel One is the SDE",
+      "description": "Let B be a finite Brownian family with continuous paths on a filtration, and let the state have finitely many coordinates. A solution of X_t = y + ∫₀ᵗ K(t - s) b(s, X_s) ds + ∫₀ᵗ K(t - s) σ(s, X_s) dB_s on [0, T] is an adapted process with continuous paths that satisfies the equation almost surely at each t ≤ T, where the integrands are admissible on every path and the Itô integral is taken for each t of its own integrand. For the kernel K = 1 a process is a solution if and only if it is a solution on [0, T] of the stochastic differential equation dX = b(t, X) dt + σ(t, X) dB with the start y. The start may be random, and nothing is asked of b and σ.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraEquation\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\ntheorem sde_volterra_kernel_one {Ω ι J : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} [Finite ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (b : ℝ≥0 → (ι → ℝ) → ι → ℝ) (σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ) (T : ℝ≥0) (y : Ω → ι → ℝ)\n    (X : ℝ≥0 → Ω → ι → ℝ) :\n    IsVolterraSolution hB (fun t s x ↦ (1 : ℝ≥0 → ℝ) (t - s) • b s x)\n        (fun t s x ↦ (1 : ℝ≥0 → ℝ) (t - s) • σ s x) T (fun _ ↦ y) X ↔\n      IsSDESolution hB b σ T y X :=\n  isVolterraSolution_convCoeff_one_iff hBc\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, equation (1.1) and Section 3",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "equation (1.1) and Section 3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of isVolterraSolution_convCoeff_one_iff (MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean). IsSDESolution asks that almost surely the equation holds at all times of [0, T] together; a Volterra solution satisfies it at each time almost surely, and the paths of both sides are continuous when the integrand does not depend on t. In both notions the drift is integrable, and the integrand of the noise is predictable and square integrable, over (0, t] on every path. The source states the equation (1.1) for coefficients of the state alone and takes a deterministic start; that the kernel 1 gives the stochastic differential equation is the check of the definition. LIMITS: the driver is a finite Brownian family with all paths continuous; the state is ℝ^ι with ι finite; all paths of a solution are continuous. Nothing is said about existence or uniqueness, or about another kernel. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-volterra-square-integrable-kernel",
+      "name": "Solutions of a Convolution Equation with a Square-Integrable Kernel",
+      "description": "Let B be a finite Brownian family on a filtration, K a measurable real function that is square integrable on (0, T], and b(s, x), σ(s, x) jointly measurable coefficients that are bounded for x in a bounded set and s ≤ T. A process X with values in ℝ^ι, ι finite, is a solution on [0, T] of X_t = g_t + ∫₀ᵗ K(t - s) b(s, X_s) ds + ∫₀ᵗ K(t - s) σ(s, X_s) dB_s if and only if it is adapted, has continuous paths and satisfies the equation almost surely at each t ≤ T. So the integrability of the drift, and that the integrand of the noise is predictable and square integrable on every path, need not be asked: they hold for every adapted process with continuous paths. The kernel may be singular at 0, as t^(H - 1/2) for 0 < H < 1/2.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraEquation\n\nopen MeasureTheory ProbabilityTheory Set MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem volterra_square_integrable_kernel {Ω ι J : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ) {T : ℝ≥0} {K : ℝ≥0 → ℝ} (hKm : Measurable K)\n    (hK : IntegrableOn (fun s ↦ K s ^ 2) (Ioc 0 T) timeMeasure)\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))\n    {C : ℝ≥0 → ℝ} (h : ∀ R : ℝ≥0, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C R ∧ ‖σ t x‖ ≤ C R)\n    (g X : ℝ≥0 → Ω → ι → ℝ) :\n    IsVolterraSolution hB (convCoeff K b) (convCoeff K σ) T g X ↔ ∃ (hX : StronglyAdapted ℱ X)\n      (hXc : ∀ ω, Continuous fun t ↦ X t ω), ∀ t, ∀ ht : t ≤ T, ∀ᵐ ω ∂μ, ∀ i,\n        X t ω i = g t ω i + ∫ s in Ioc 0 t, K (t - s) * b s (X s ω) i ∂timeMeasure\n          + ∑ j, localItoMod (hB.filtered j) ((PathIntegrableCoeff.convCoeff hKm hK hb hσ\n              (fun R ↦ ⟨C R, h R⟩) ht).pathwiseSquareIntegrable hX hXc i j) t ω :=\n  isVolterraSolution_convCoeff_iff hKm hK hb hσ fun R ↦ ⟨C R, h R⟩\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, equation (1.1) and Section 3",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "equation (1.1) and Section 3"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of isVolterraSolution_convCoeff_iff (MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean); that the integrands are admissible is PathIntegrableCoeff.convCoeff. The definition IsVolterraSolution asks for admissible integrands; here they follow from the hypotheses. The source has coefficients that are continuous functions of the state alone and a matrix-valued kernel; here the coefficients may depend on time and need not be continuous, and the kernel is one real function, the same for the drift and the noise and for all components. LIMITS: the driver is a finite Brownian family; all paths of a solution are continuous, which is a part of the definition; the forcing g is any function of time and scenario. Nothing is said about existence or uniqueness. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-reflected-sde-strong-solution",
       "name": "Existence and Uniqueness for a Scalar Lipschitz Equation Reflected at Zero",
       "description": "Let b and σ₁, …, σₘ be Lipschitz functions on the line, B¹, …, Bᵐ independent Brownian motions with continuous paths on a filtration ℱ that contains the null sets at time zero, and η ≥ 0 an ℱ₀-measurable start with a second moment. On any horizon [0, T] there are adapted continuous processes X and L with dX = b(X) dt + ∑ⱼ σⱼ(X) dBʲ + dL, X₀ = η, X ≥ 0, L₀ = 0, L nondecreasing and constant while X > 0, and any other such pair agrees with (X, L) almost surely, at all t ≤ T at once. One real state, reflected at zero, one horizon at a time; the vector equation with floors and caps is not proved.",

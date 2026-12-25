@@ -506,6 +506,26 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Stochastic Volterra equations: the solution notion (2026-12-25)
+
+Two new `full` entries in benchmarks/stochastic_calculus.json, from
+[`VolterraEquation.lean`](../MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean).
+`IsVolterraSolution` is the notion of a solution of
+`X_t = g_t + ∫₀ᵗ b(t, s, X_s) ds + ∫₀ᵗ σ(t, s, X_s) dB_s`: an adapted process with continuous paths
+that satisfies the equation almost surely at each time, with the Itô integral taken for each `t` of
+its own integrand.
+
+- `sc-volterra-kernel-one`: for the convolution equation with the kernel `1` and a forcing that is
+  constant in time, the solutions are those of the stochastic differential equation.
+- `sc-volterra-square-integrable-kernel`: for a measurable kernel that is square integrable on
+  `(0, T]` and coefficients that are jointly measurable and bounded on bounded sets of states, a
+  solution is an adapted process with continuous paths that satisfies the equation. The
+  integrability of the integrands need not be asked.
+
+Not proved: existence, uniqueness, and Hölder continuity of the paths for kernels other than `1`. A
+solution whose paths are not continuous is not covered. The question MF-OP-001, on pathwise uniqueness
+in the rough Heston variance equation, can now be stated with this notion; it stays open.
+
 ### One Itô formula (2026-12-24)
 
 The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite

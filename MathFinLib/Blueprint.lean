@@ -433,6 +433,7 @@ import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 import MathFinLib.Probability.Brownian.SDE.HolderSolution
 import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
+import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
@@ -6107,6 +6108,24 @@ attribute [blueprint "thm:markov-state-price"
   zero-coupon bond of a short-rate model. That $Q$ is a pricing measure is not assumed and not
   proved. -/)]
   MathFinLib.Market.priceAt_ae_eq_value_solutionKernel
+
+attribute [blueprint "def:stochastic-volterra-equation"
+  (title := "Stochastic Volterra equations")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- A solution on $[0,T]$ of
+  $X_t = g_t + \int_0^t b(t,s,X_s)\,ds + \int_0^t\sigma(t,s,X_s)\,dB_s$ for a state in
+  $\mathbb R^\iota$, a finite Brownian family $B$ and a given process $g$: an adapted process with
+  continuous paths that satisfies the equation almost surely at each $t \le T$. The Itô integral is
+  taken for each $t$ of its own integrand. For each $t \le T$ the drift is integrable, and the
+  integrand of the noise is predictable and square integrable, over $(0,t]$ on every path. The
+  convolution equation has the coefficients $K(t-s)\,b(s,x)$ and $K(t-s)\,\sigma(s,x)$. If $K$ is
+  measurable and square integrable on $(0,T]$, and $b$, $\sigma$ are jointly measurable and bounded
+  on bounded sets of states, uniformly on $[0,T]$, a solution is an adapted process with continuous
+  paths that satisfies the equation (`isVolterraSolution_convCoeff_iff`); $K$ may be singular at $0$.
+  For $K = 1$ and $g_t = y$ for all $t$ the solutions are those of
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). Existence
+  and uniqueness are not part of it. -/)]
+  MathFinLib.FilteredIto.IsVolterraSolution
 
 attribute [blueprint "thm:ito-process-by-parts-finite-variation"
   (title := "Integration by parts for an Itô process and a path of finite variation")

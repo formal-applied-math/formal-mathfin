@@ -177,6 +177,12 @@ Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
 when assets and rate are functions of time and state, the price at a date `s` of a contract with
 integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
 
+A stochastic Volterra equation, in which the coefficients also depend on the time at which the
+equation is read, has its solution notion in `IsVolterraSolution`
+(`Probability/Brownian/SDE/VolterraEquation.lean`). With the kernel `1` its solutions are those of the
+stochastic differential equation (`isVolterraSolution_convCoeff_one_iff`). Existence and uniqueness for
+other kernels are not proved.
+
 ## III. Generator and PDE
 
 A price is both a risk-neutral expectation and the solution of a PDE. The bridge is the

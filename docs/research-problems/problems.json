@@ -35,13 +35,11 @@
         "scope": "this repository",
         "declarations": [],
         "lean_statement": {
-          "status": "blocked",
+          "status": "statable",
           "blueprint": "thm:rough-heston-pathwise-uniqueness",
-          "needs": [
-            "def:stochastic-volterra-equation"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "The library has the Itô integral and Lipschitz SDEs; it lacks the solution notion of a stochastic Volterra equation (#532)."
+          "note": "The equation is the case of MathFinLib.FilteredIto.IsVolterraSolution with the start v_0, no drift and the coefficient nu * (t-s)^(H-1/2) / Gamma(H+1/2) * sqrt(v) (#532). The statement is not written in Lean yet."
         }
       },
       "known_results": [

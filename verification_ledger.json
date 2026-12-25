@@ -10909,6 +10909,20 @@
       "input_hash": "a9db30ffb9b6e81d9277c10ebfe6bbb81cbfb581c1441e5a768833bebaef9897",
       "verified_at_commit": "a8f84ad"
     },
+    "sc-volterra-kernel-one": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.0,
+      "input_hash": "f2047555a564d0767a5ab24ab6d824e97c049e7219001a532de51e2da744937d",
+      "verified_at_commit": "814df6991"
+    },
+    "sc-volterra-square-integrable-kernel": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.1,
+      "input_hash": "d2c1cb5a3fea2593b9eb00850c5761a47788dd79280076041f2460c1f88702d7",
+      "verified_at_commit": "814df6991"
+    },
     "sc-wiener-integral-covariance": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-23",
