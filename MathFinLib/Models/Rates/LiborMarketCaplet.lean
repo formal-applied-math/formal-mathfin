@@ -221,8 +221,8 @@ theorem bondRatio_martingale_step (k : Fin n)
   have hYi {t : ℝ≥0} (ht : t ≤ d.fixing k) (A : Set Ω) (hA : MeasurableSet A) :
       Integrable (A.indicator (Y t)) (d.paymentMeasure hB k) :=
     have := d.isProbabilityMeasure_paymentMeasure hB h0 hBc k
-    ((integrable_const 1).add ((d.integrable_rate hB h0 hBc k (ht.trans hST)).const_mul _)).indicator
-      hA
+    ((integrable_const 1).add
+      ((d.integrable_rate hB h0 hBc k (ht.trans hST)).const_mul _)).indicator hA
   have hYm {t : ℝ≥0} (A : Set Ω) (hA : MeasurableSet[𝓕 t] A) :
       StronglyMeasurable[𝓕 t] (A.indicator (Y t)) :=
     (stronglyMeasurable_const.add (stronglyMeasurable_const.mul

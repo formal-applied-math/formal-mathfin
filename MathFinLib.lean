@@ -1279,6 +1279,9 @@ public import MathFinLib.Models.Binomial.Market
 public import MathFinLib.Models.LocalVol.TimeDependentVol
 public import MathFinLib.Models.Rates.Caplet
 public import MathFinLib.Models.Rates.LiborMartingale
+public import MathFinLib.Models.Rates.LiborMarketModel
+public import MathFinLib.Models.Rates.LiborMarketMeasure
+public import MathFinLib.Models.Rates.LiborMarketCaplet
 public import MathFinLib.Models.Rates.BermudanClaims
 public import MathFinLib.Models.Rates.CMSContract
 public import MathFinLib.Models.Rates.CMSAdjustment

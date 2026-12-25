@@ -278,7 +278,7 @@ theorem logRate_eq (k : Fin n) :
     (fun j ↦ d.volClip j s * d.share j (d.logRate hB j s ω))]
   congr 3
   ext j
-  simp only [Finset.mem_Ioi, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_iff_val_lt_val]
+  simp only [Finset.mem_Ioi, Finset.mem_filter, Finset.mem_univ, true_and, Fin.lt_def]
   omega
 
 /-- The rate `Lₖ = Lₖ(0) e^{Xₖ}`. -/
@@ -420,6 +420,7 @@ theorem stronglyAdapted_noise (k : Fin n) : StronglyAdapted 𝓕 (d.noise hB k) 
   stronglyAdapted_pathVersion h0 (localItoMod_isStronglyPredictable hB hBc _).stronglyAdapted
     (localItoMod_continuousOn hB hBc _)
 
+omit h0 in
 theorem ae_noise_eq (k : Fin n) :
     ∀ᵐ ω ∂Q, ∀ t ≤ d.horizon,
       d.noise hB k t ω = localItoMod hB (d.pathwise_volClip k) t ω := by
@@ -427,6 +428,7 @@ theorem ae_noise_eq (k : Fin n) :
     localItoMod_zero_ae hB hBc (d.pathwise_volClip k)] with ω h h0 t ht
   rw [noise, h t ht, h0, Pi.zero_apply, sub_zero]
 
+omit h0 hBc in
 theorem stronglyAdapted_laterVol_of {i : ℕ}
     (h : ∀ j : Fin n, i ≤ (j : ℕ) → StronglyAdapted 𝓕 (d.logRate hB j)) :
     StronglyAdapted 𝓕 (d.laterVol hB i) := fun s ↦ by
@@ -437,14 +439,14 @@ theorem stronglyAdapted_laterVol_of {i : ℕ}
 theorem stronglyAdapted_logRate (k : Fin n) : StronglyAdapted 𝓕 (d.logRate hB k) := by
   refine induction (P := fun k ↦ StronglyAdapted 𝓕 (d.logRate hB k)) (fun k ih ↦ ?_) k
   have ha : StronglyAdapted 𝓕 (d.logDrift hB k) := fun s ↦
-    (stronglyMeasurable_const.sub (d.stronglyAdapted_laterVol_of hB h0 hBc
+    (stronglyMeasurable_const.sub (d.stronglyAdapted_laterVol_of hB
       (fun j hj ↦ ih j (by rw [Fin.lt_def]; omega)) s |>.const_mul _))
   rw [logRate_eq]
   exact fun t ↦ (d.stronglyAdapted_noise hB h0 hBc k t).add
     (stronglyAdapted_driftPath_of_continuous ha (d.continuous_logDrift hB k) t)
 
 theorem stronglyAdapted_laterVol (i : ℕ) : StronglyAdapted 𝓕 (d.laterVol hB i) :=
-  d.stronglyAdapted_laterVol_of hB h0 hBc fun j _ ↦ d.stronglyAdapted_logRate hB h0 hBc j
+  d.stronglyAdapted_laterVol_of hB fun j _ ↦ d.stronglyAdapted_logRate hB h0 hBc j
 
 theorem stronglyAdapted_logDrift (k : Fin n) : StronglyAdapted 𝓕 (d.logDrift hB k) := fun s ↦
   (stronglyMeasurable_const.sub ((d.stronglyAdapted_laterVol hB h0 hBc _ s).const_mul _))
@@ -495,7 +497,7 @@ theorem log_bondRatio_eq (i : ℕ) :
       localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ fun _ ↦ (0 : ℝ))
         (fun _ ↦ d.logDrift hB k) (T := d.horizon) (b := fun _ _ s _ ↦ d.volClip k s)
         (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσc) () t ω = d.logRate hB k t ω := by
-    filter_upwards [d.ae_noise_eq hB h0 hBc k] with ω hω t ht
+    filter_upwards [d.ae_noise_eq hB hBc k] with ω hω t ht
     rw [d.logRate_eq hB k]
     simp only [localState, Fintype.sum_unique, zero_add]
     rw [hω t ht, add_comm]

@@ -146,6 +146,7 @@ theorem paymentDensity_pos (k : Fin n) (ω : Ω) : 0 < d.paymentDensity hB k ω 
 variable (h0 : nullsAlg m Q ≤ 𝓕 0) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
 include h0 hBc
 
+omit h0 in
 /-- The continuous `L²` Itô integral of a bounded continuous adapted integrand at `T` is the
 local integral computed on any longer horizon. -/
 private theorem itoIntCont_ae_eq {ψ : ℝ≥0 → Ω → ℝ}
@@ -175,7 +176,7 @@ theorem paymentDensity_ae_eq (k : Fin n) {C : ℝ}
       fun s ω ↦ -1 * d.laterVol hB ((k : ℕ) + 1) s ω := hθ.const_mul (-1)
   have hneg' : PathwiseSquareIntegrable 𝓕 d.horizon
       fun s ω ↦ -d.laterVol hB ((k : ℕ) + 1) s ω := by simpa using hneg
-  filter_upwards [itoIntCont_ae_eq hB h0 hBc (fun t ↦ (d.stronglyAdapted_laterVol hB h0 hBc _ t).neg)
+  filter_upwards [itoIntCont_ae_eq hB hBc (fun t ↦ (d.stronglyAdapted_laterVol hB h0 hBc _ t).neg)
       (fun ω ↦ (d.continuous_laterVol hB _ ω).neg) hbdd (d.payment_le_horizon k) hneg',
     localItoMod_congr hB hBc hneg hneg' (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by ring),
     localItoMod_const_mul hB hBc (-1) hθ hneg, d.log_bondRatio_eq hB h0 hBc ((k : ℕ) + 1)]
@@ -282,7 +283,7 @@ theorem logRate_ae_eq_wiener (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) 
       (fun t _ ↦ hC k t)] with p hp _
     rw [hp]
     simp [volFun, Function.uncurry]
-  filter_upwards [hP.ae_le hQ, hPW, hwien, hP.ae_le (d.ae_noise_eq hB h0 hBc k)]
+  filter_upwards [hP.ae_le hQ, hPW, hwien, hP.ae_le (d.ae_noise_eq hB hBc k)]
     with ω hq hp hw hn
   -- the limit of the sums against `W`, computed under `Q`
   have hlim : Tendsto (fun i ↦ riemannσ (B := d.paymentBrownian hB k)
@@ -332,7 +333,7 @@ theorem integrable_rate (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) :
       (d.rate₀ k * Real.exp (-(‖d.volKernel k t‖ ^ 2 / 2))))).congr ?_
   filter_upwards [d.rate_ae_eq hB h0 hBc k ht] with ω h
   rw [h, sub_eq_add_neg, Real.exp_add]
-  simp only [Function.comp_apply, one_mul]
+  simp only [one_mul]
   ring
 
 /-- **Each rate is a martingale of its payment measure** up to its payment date: for
