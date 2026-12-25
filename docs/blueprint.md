@@ -721,6 +721,7 @@ graph TD
   martingaleRepresentationVector["Martingale representation for several Brownian motions"]:::proved
   mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
   mertonExponentialConstraints["Merton's problem with exponential utility and trading constraints"]:::proved
+  sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::proved
   sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
   selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
   unitBallPathwiseUniqueness["Pathwise uniqueness for a diffusion in the unit ball"]:::proved
@@ -813,7 +814,6 @@ graph TD
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
-    sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::frontier
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
@@ -4024,6 +4024,23 @@ graph TD
   itoProductRule --> mertonExponentialConstraints
   kazamakiBmo --> mertonExponentialConstraints
   stoppedLocalItoEnergy --> mertonExponentialConstraints
+  brownianFamily --> sdeFlowDerivative
+  brownianMotion --> sdeFlowDerivative
+  filteredBrownianMotion --> sdeFlowDerivative
+  fullHorizonItoIntegral --> sdeFlowDerivative
+  itoDifferential --> sdeFlowDerivative
+  itoIntegralClm --> sdeFlowDerivative
+  localItoPathwiseSquareIntegrable --> sdeFlowDerivative
+  localMartingale --> sdeFlowDerivative
+  simpleItoIntegral --> sdeFlowDerivative
+  burkholderDavisGundy --> sdeFlowDerivative
+  doobMaximalInequality --> sdeFlowDerivative
+  isometryExtension --> sdeFlowDerivative
+  itoProcessLocalMartingaleIffZeroDrift --> sdeFlowDerivative
+  itoProductRule --> sdeFlowDerivative
+  sdeLipschitzSolution --> sdeFlowDerivative
+  sdeSolutionMap --> sdeFlowDerivative
+  stoppedLocalItoEnergy --> sdeFlowDerivative
   brownianFamily --> sdeMarkov
   brownianMotion --> sdeMarkov
   brownianNaturalFiltration --> sdeMarkov
@@ -4831,8 +4848,6 @@ graph TD
   impliedVolExistence --> sabrHagan
   scaleFunction --> scaleFunctionExit
   ruinGeometricSum --> scaleFunctionExit
-  sdeSolutionMap --> sdeFlowDerivative
-  sdeLipschitzSolution --> sdeFlowDerivative
   semistaticNoArbitrage --> semistaticFtap
   dmwFtap --> semistaticFtap
   transactionCostDuality --> shadowPriceContinuous
@@ -5535,6 +5550,7 @@ graph TD
 | `thm:martingale-representation-vector` Martingale representation for several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-vector%22%20in%3Abody) |
 | `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
 | `thm:merton-exponential-constraints` Merton's problem with exponential utility and trading constraints | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-exponential-constraints%22%20in%3Abody) |
+| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:unit-ball-pathwise-uniqueness` Pathwise uniqueness for a diffusion in the unit ball | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunit-ball-pathwise-uniqueness%22%20in%3Abody) |
@@ -5668,7 +5684,6 @@ graph TD
 | `thm:ruin-risky-investment` Ruin when the reserve is in a risky asset | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-risky-investment%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
 | `thm:scale-function-exit` Exit from an interval and ruin through the scale function | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ascale-function-exit%22%20in%3Abody) |
-| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |
 | `thm:shadow-price-continuous` Shadow prices for continuous price processes | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-continuous%22%20in%3Abody) |
 | `thm:shout-floor-value` The shout floor is the at-the-money put when r ≤ q | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashout-floor-value%22%20in%3Abody) |
