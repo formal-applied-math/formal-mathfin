@@ -308,6 +308,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 -- Itô differentials: functions, products and quotients of processes, uniqueness of coefficients
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoExpMul
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
@@ -906,6 +907,8 @@ public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
 -- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
 public import MathFinLib.Models.StochVol.SABR.RightTail
+-- `x e^(-b x^p)` is bounded on `x >= 0`
+public import MathFinLib.Probability.Analysis.MulExpNegRpow
 -- the CEV model absorbed at zero: existence, the law of the price and the European call through
 -- the noncentral chi-squared law
 public import MathFinLib.Models.LocalVol.CEV.Model

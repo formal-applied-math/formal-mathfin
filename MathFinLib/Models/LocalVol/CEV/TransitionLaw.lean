@@ -6,6 +6,7 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Models.LocalVol.CEV.Model
+public import MathFinLib.Probability.Analysis.MulExpNegRpow
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ExitDynkin
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoJet
 public import MathFinLib.Probability.Laws.LaplaceUniqueness
@@ -254,21 +255,6 @@ theorem two_mul_besselCoord_lt {T : ℝ≥0} {s s' : ℝ} (hβ1 : β < 1) (hσ :
     Real.rpow_lt_rpow_iff hs hs' (by linarith)]
 
 end Exponents
-
-/-- `x e^{−b x^p}` is bounded in `x ≥ 0`. -/
-theorem mul_exp_neg_rpow_le {b p x : ℝ} (hb : 0 < b) (hp : 0 < p) (hx : 0 ≤ x) :
-    x * Real.exp (-(b * x ^ p)) ≤ ((b * p) ^ (1 / p))⁻¹ := by
-  have h1 : (b * p * x ^ p) ^ (1 / p) ≤ Real.exp (b * x ^ p) := by
-    have h := Real.add_one_le_exp (b * p * x ^ p)
-    calc (b * p * x ^ p) ^ (1 / p) ≤ Real.exp (b * p * x ^ p) ^ (1 / p) := by
-          gcongr
-          linarith
-      _ = Real.exp (b * x ^ p) := by rw [← Real.exp_mul]; congr 1; field_simp
-  rw [Real.mul_rpow (by positivity) (by positivity), ← Real.rpow_mul hx, mul_one_div_cancel hp.ne',
-    Real.rpow_one] at h1
-  rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _), inv_mul_eq_div,
-    le_div_iff₀ (by positivity), mul_comm]
-  exact h1
 
 /-! ### The transform of the price -/
 

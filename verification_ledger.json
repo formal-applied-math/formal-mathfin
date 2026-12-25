@@ -2610,9 +2610,9 @@
     "mf-cev-european-call": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "aad3e4237dd8f05433eafcfa4798f21fdce6ef3934588a92663b5a68f7497d80",
-      "verified_at_commit": "11d550b55"
+      "elapsed_s": 2.4,
+      "input_hash": "5ef0b095f4f3b72bcb051f1b58a66b8669ccdbe2db4ac7e5db7e3cb074113ce3",
+      "verified_at_commit": "a93febacf"
     },
     "mf-chain-ladder-completion-prediction": {
       "benchmark_file": "actuarial.json",
@@ -7993,16 +7993,16 @@
     "mf-sabr-absorbed-exists-unique": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.4,
-      "input_hash": "0e9dec1680c8ae81d22dec325f5141f284ebb1ce4fc69cb65e05043319ae020c",
-      "verified_at_commit": "11d550b55"
+      "elapsed_s": 2.2,
+      "input_hash": "6baf4ac54b1a07e1612f13d240f27a16b20df2d5e5b5e0e911a8bbd5be9422f6",
+      "verified_at_commit": "a93febacf"
     },
     "mf-sabr-absorbed-right-tail": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "d6e29061a01dd0bccc1b3e9eb575f3155f74bedb07acd475c0a8fdea873a97a5",
-      "verified_at_commit": "11d550b55"
+      "elapsed_s": 2.3,
+      "input_hash": "57566f5f8feb5555d406ff9da273333deb86d58d40660522ed4bc43eda063a34",
+      "verified_at_commit": "a93febacf"
     },
     "mf-sabr-atm-black76-price": {
       "benchmark_file": "black_scholes.json",

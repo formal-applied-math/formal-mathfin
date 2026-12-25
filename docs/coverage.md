@@ -1562,9 +1562,9 @@ One `full` entry in `benchmarks/volatility_smile.json`: `mf-cev-european-call` (
 Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`, absorbed at zero:
 
 - The process exists on every filtration that carries a Brownian motion with every path continuous
-  and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space carries one (`exists_space_isAbsorbedCEV`). The proof is
-  the one for the SABR forward, now stated for any continuous adapted volatility
-  (`SABR.exists_absorbed_of_version`).
+  and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space
+  carries one (`exists_space_isAbsorbedCEV`). The proof is the one for the SABR forward, now stated
+  for any continuous adapted volatility (`SABR.exists_absorbed_of_version`).
 - `P(S_T > K)` is a noncentral chi-squared probability for every `K ≥ 0`
   (`IsAbsorbedCEV.measure_gt`). The derivation starts from the stochastic equation and uses no
   transition density. `E[S_T] = S₀e^{rT}` follows (`IsAbsorbedCEV.integral_eq`).
@@ -1575,8 +1575,8 @@ Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`
 New ingredient: Schroder's identity between the noncentral chi-squared laws with `2ν + 2` and `2ν`
 degrees of freedom (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`). A measure on `ℝ` is
 determined by finite values of its Laplace transform on `(0, 2)`
-(`measure_eq_of_lintegral_exp_neg`, `Probability/Laws/LaplaceUniqueness`). The incomplete gamma recursion in
-`Probability/Jumps/PoissonCounting` now holds for every real shape.
+(`measure_eq_of_lintegral_exp_neg`, `Probability/Laws/LaplaceUniqueness`). The incomplete gamma
+recursion in `Probability/Jumps/PoissonCounting` now holds for every real shape.
 
 Not proved: the Markov property and the joint law at several dates, uniqueness of the pricing
 measure, and the case `β ≥ 1`. Corpus counts: 1575 → 1576 entries (1537 → 1538 full).

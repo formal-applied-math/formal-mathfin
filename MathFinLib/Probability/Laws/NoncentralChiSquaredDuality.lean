@@ -12,7 +12,7 @@ public import MathFinLib.Probability.Laws.NoncentralChiSquared
 # Schroder's identity for the noncentral chi-squared law
 
 Write `χ²(x; δ, λ)` for the distribution function of the noncentral chi-squared law with `δ` degrees
-of freedom and noncentrality `λ`. For `ν > 0`, `λ > 0` and `a ≥ 0`,
+of freedom and noncentrality `λ`. For `ν > 0`, `λ ≥ 0` and `a ≥ 0`,
 
 `λ^ν ∫_{(a, ∞)} z^{−ν} χ²(dz; 2ν + 2, λ) = χ²(λ; 2ν, a)`.
 
@@ -31,6 +31,7 @@ of a gamma law is the sum of all the later gaps between the gamma laws of shapes
   of the gamma laws of shapes `s` and `s + 1`, and the distribution function as a series.
 * `gammaMeasure_Ioi_eq_sum`: the tail of a gamma law with an integer shape is a Poisson sum.
 * `lintegral_Ioi_rpow_gammaMeasure`: a power lowers the shape of a gamma law.
+* `tsum_sum_range_mul`: a sum over `m ≤ n` as a sum over `m` and `j = n − m`.
 * `lintegral_Ioi_rpow_noncentralChiSquaredMeasure`: Schroder's identity.
 
 ## References
@@ -155,6 +156,8 @@ theorem lintegral_Ioi_rpow_gammaMeasure (hν : 0 < ν) {a : ℝ} (ha : 0 ≤ a) 
   rw [rpow_add hr, show ν + s - 1 = ν + (s - 1) by ring, rpow_add hz0, rpow_neg hz0.le]
   field_simp
 
+/-- The sum of `f m * g n` over the pairs `m ≤ n`, written as a sum over `m` and the difference
+`j = n - m`. -/
 theorem tsum_sum_range_mul (f g : ℕ → ℝ≥0∞) :
     ∑' n, ∑ m ∈ Finset.range (n + 1), f m * g n = ∑' m, ∑' j, f m * g (m + j) := by
   rw [← tsum_prod (f := fun m j ↦ f m * g (m + j)),

@@ -124,11 +124,11 @@ Then some continuous adapted `F ≥ 0` starts at `f₀`, stays at zero once it i
 solves `F_t = f₀ + ∫₀ᵗ v_s F_s ^ β dW_s`. For the SABR model `v` is the volatility
 (`exists_isAbsorbedSABR_of_version`); a deterministic `v` gives the CEV model. -/
 theorem exists_absorbed_of_version {W v : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W ℱ μ)
-    (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hσ : StronglyAdapted ℱ v)
-    (hσc : ∀ ω, Continuous fun t ↦ v t ω) (hβ : 0 ≤ β) (hβ1 : β < 1) (hf₀ : 0 < f₀) (T : ℝ≥0)
+    (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hv : StronglyAdapted ℱ v)
+    (hvc : ∀ ω, Continuous fun t ↦ v t ω) (hβ : 0 ≤ β) (hβ1 : β < 1) (hf₀ : 0 < f₀) (T : ℝ≥0)
     (hM : StronglyAdapted ℱ M) (hMc : ∀ ω, Continuous fun t ↦ M t ω)
     (hMI : ∀ᵐ ω ∂μ, ∀ t ≤ T, M t ω
-      = localItoMod hW (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc) t ω) :
+      = localItoMod hW (PathwiseSquareIntegrable.ofContinuous (T := T) hv hvc) t ω) :
     ∃ F : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ F ∧ (∀ ω, Continuous fun t ↦ F t ω) ∧
       (∀ t ω, 0 ≤ F t ω) ∧ (∀ ω, F 0 ω = f₀) ∧ (∀ ω s t, s ≤ t → F s ω = 0 → F t ω = 0) ∧
       ∃ hS : PathwiseSquareIntegrable ℱ T fun t ω ↦ v t ω * F t ω ^ β,
@@ -143,8 +143,8 @@ theorem exists_absorbed_of_version {W v : ℝ≥0 → Ω → ℝ} (hW : IsFilter
     stronglyMeasurable_const.add ((hM t).sub ((hM 0).mono (ℱ.mono zero_le)))
   have hpc (ω : Ω) : Continuous (p · ω) :=
     continuous_const.add ((hMc ω).sub continuous_const)
-  have hq : StronglyAdapted ℱ q := fun t ↦ ((hσ t).pow 2).const_mul _
-  have hqc (ω : Ω) : Continuous (q · ω) := continuous_const.mul ((hσc ω).pow 2)
+  have hq : StronglyAdapted ℱ q := fun t ↦ ((hv t).pow 2).const_mul _
+  have hqc (ω : Ω) : Continuous (q · ω) := continuous_const.mul ((hvc ω).pow 2)
   have hq0 (ω : Ω) (s : ℝ≥0) : 0 ≤ q s ω := mul_nonneg (singularDrift_nonneg hβ hβ1) (sq_nonneg _)
   have hp0 (ω : Ω) : p 0 ω = x₀ := by simp [p]
   choose x hx hlim using fun ω ↦ exists_isCutoffFamily (hpc ω) (hqc ω)
@@ -187,8 +187,8 @@ theorem exists_absorbed_of_version {W v : ℝ≥0 → Ω → ℝ} (hW : IsFilter
     ring
   -- the equation, up to each time at which the path is alive
   have hS : PathwiseSquareIntegrable ℱ T fun t ω ↦ v t ω * F t ω ^ β := .ofContinuous
-    (fun t ↦ (hσ t).mul ((Real.continuous_rpow_const hβ).comp_stronglyMeasurable (hF t)))
-    fun ω ↦ (hσc ω).mul ((hFc ω).rpow_const fun _ ↦ Or.inr hβ)
+    (fun t ↦ (hv t).mul ((Real.continuous_rpow_const hβ).comp_stronglyMeasurable (hF t)))
+    fun ω ↦ (hvc ω).mul ((hFc ω).rpow_const fun _ ↦ Or.inr hβ)
   have hI (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, (∀ s ≤ t, cutLevel n < x ω (n + 1) s) →
       fwdOfState β (x ω (n + 1) t) = f₀ + localItoMod hW hS t ω := by
     have hn := cutLevel_succ_lt n
@@ -201,7 +201,7 @@ theorem exists_absorbed_of_version {W v : ℝ≥0 → Ω → ℝ} (hW : IsFilter
         fun_prop).comp ((hq s).measurable.prodMk (hXn (n + 1) s).measurable)).stronglyMeasurable)
       (fun ω ↦ (continuous_cutDrift (hqc ω) (cutLevel_pos (n + 1))).comp
         (continuous_id.prodMk ((hx ω).continuous (n + 1))))
-      hσ hσc hS (c := x₀) (cutLevel_pos n) (fun _ ↦ contDiffAt_fwdOfState hβ1)
+      hv hvc hS (c := x₀) (cutLevel_pos n) (fun _ ↦ contDiffAt_fwdOfState hβ1)
       (fun _ ↦ hasDerivAt_fwdOfState hβ1) (fun _ ↦ hd2) ?_ ?_
     · filter_upwards [hito] with ω hω t ht hs
       have h1 := hω t ht hs
@@ -213,7 +213,7 @@ theorem exists_absorbed_of_version {W v : ℝ≥0 → Ω → ℝ} (hW : IsFilter
       simp only [cutDrift, max_eq_left (hn.trans h2).le]
       exact hdrift h3 _
     · filter_upwards [hMI, localItoMod_zero_ae hW hWc
-        (PathwiseSquareIntegrable.ofContinuous (T := T) hσ hσc)]
+        (PathwiseSquareIntegrable.ofContinuous (T := T) hv hvc)]
         with ω h1 h2 t ht _
       have h3 : M 0 ω = 0 := (h1 0 zero_le).trans h2
       rw [(hx ω).equation (n + 1) t]
