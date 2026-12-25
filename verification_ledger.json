@@ -2810,6 +2810,13 @@
       "input_hash": "f1ac070bb7e43427670507a1480c80ff54e084702a052da4e233c3a7eb8c56aa",
       "verified_at_commit": "3afc429f1"
     },
+    "mf-compound-option-geske": {
+      "benchmark_file": "exotic_options.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.4,
+      "input_hash": "fbd206054766fcb6f2b34c3351462a3e5b1487da98897c991a06ce8837ae50ca",
+      "verified_at_commit": "8661d74e4"
+    },
     "mf-compound-poisson-aggregate-law": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-24",
@@ -4206,9 +4213,9 @@
     "mf-dividend-process-layer": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "df66ca323cdf66a58513827a2b8377db9c94c1bc5c5cc8cf44b2499d002ade45",
-      "verified_at_commit": "8de0c411d"
+      "elapsed_s": 3.3,
+      "input_hash": "d7a7659a55bd96dae289f61dc902c5068da35f86a146a39c2ce9175fdb8800f7",
+      "verified_at_commit": "8661d74e4"
     },
     "mf-dmw-conditional": {
       "benchmark_file": "no_arbitrage.json",
@@ -4916,6 +4923,13 @@
       "elapsed_s": 2.3,
       "input_hash": "d1000077b4df1303c9d573a796a7362997e002ac8d43c5597acdf45a7de739a0",
       "verified_at_commit": "e65342f"
+    },
+    "mf-gap-option-price": {
+      "benchmark_file": "exotic_options.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.4,
+      "input_hash": "f27f12fe7374f14f955f170fc13f4cfd9bc07b85e31f5702fa9bdd7682bff9cf",
+      "verified_at_commit": "8661d74e4"
     },
     "mf-garch-ewma-recursion": {
       "benchmark_file": "quantitative_risk_management.json",
