@@ -6,9 +6,9 @@ import io
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tarfile
-import tempfile
 
 from tools.verify import blueprint_issues as bi
 
@@ -61,18 +61,6 @@ def apply_patch(src: Path, patch: bytes) -> None:
                    timeout=300)
 
 
-def image(base: str) -> str:
-    return f"ghcr.io/formal-applied-math/mathfinlib-verify:{base}"
-
-
-def has_image(base: str) -> bool:
-    """Docker's own answer. A daemon that is down says nothing about the image."""
-    done = subprocess.run(["docker", "image", "inspect", image(base)], capture_output=True, text=True, timeout=60)
-    if done.returncode and "no such image" not in done.stderr.lower():
-        raise RuntimeError(f"Docker does not answer. {done.stderr.strip()[:200]}")
-    return done.returncode == 0
-
-
 def index_of(base: str, dest: Path) -> None:
     """The declaration index of main's build at this commit."""
     runs = json.loads(subprocess.check_output([
@@ -86,27 +74,16 @@ def index_of(base: str, dest: Path) -> None:
 
 
 def references(parent: Path, base: str) -> Path:
-    """The declaration index of main's build at this commit, and the sources of its pinned packages."""
+    """What an agent may read of this commit: the declaration index and the sources of the pinned packages."""
     context = parent / base
-    if context.exists():
-        return context
-    parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=parent) as tmp:
-        refs = Path(tmp) / "refs"
-        index_of(base, refs)
-        if subprocess.run(["docker", "pull", image(base)], timeout=2 * 3600).returncode:
-            raise RuntimeError(f"Docker cannot pull the image of {base[:12]}. Publishing it takes a few minutes longer "
-                               "than main's build")
-        cmd = ["docker", "run", "--rm", "--network=none", "--pull=never", "--entrypoint=tar", image(base), "-C",
-               "/app/.lake/packages", "-cf", "-", "mathlib/Mathlib", "BrownianMotion/BrownianMotion"]
-        with subprocess.Popen(cmd, stdout=subprocess.PIPE) as packed:
-            try:
-                subprocess.run(["tar", "-C", refs, "-xf", "-"], stdin=packed.stdout, check=True, timeout=1800)
-                if packed.wait(timeout=60):
-                    raise RuntimeError("Could not copy the pinned packages out of the image")
-            finally:
-                packed.kill()
-        refs.rename(context)
+    if not context.exists():
+        parent.mkdir(parents=True, exist_ok=True)
+        made = parent / f"{base}.tmp"
+        shutil.rmtree(made, ignore_errors=True)
+        index_of(base, made)
+        for package, folder in (("mathlib", "Mathlib"), ("BrownianMotion", "BrownianMotion")):
+            shutil.copytree(REPO / ".lake/packages" / package / folder, made / package / folder)
+        made.rename(context)
     return context
 
 

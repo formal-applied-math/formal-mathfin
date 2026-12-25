@@ -510,7 +510,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
 [`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The corpus goes from
-1556 to 1557 entries, 1518 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
+1557 to 1558 entries, 1519 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
 §3.1–§3.2 and Appendix B, with Reiswich and Wystup, §1.5, for the strikes of a given delta.
 
 - `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
@@ -529,6 +529,26 @@ the Black–Scholes delta.
 
 Not proved: a volatility that depends on the strike, that a call level has exactly two strikes, and
 the strike at which the premium-included call delta is largest.
+
+### Rho from the payoff (2026-12-25)
+
+One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
+([`PathwiseRho.lean`](../MathFinLib/Models/BlackScholes/PathwiseRho.lean)). For a payoff `f` that is
+Lipschitz in the terminal price, and positive spot, volatility and maturity, the discounted expected
+payoff has rate derivative `e^{−rτ} τ E[f'(S_T) S_T − f(S_T)]`
+(`hasDerivAt_discounted_integral_bsTerminal_r`). The payoff need not be differentiable: it is so at
+almost every terminal price (`ae_differentiableAt_bsTerminal`), and the difference quotients have an
+integrable bound. For the call the formula has the value `K τ e^{−rτ} Φ(d₂)` of the closed form
+(`pathwiseRho_call`).
+
+In [`PayoffFlow.lean`](../MathFinLib/Models/BlackScholes/PayoffFlow.lean) one lemma,
+`sum_mul_price_nonneg_of_payoff`, takes a linear inequality between integrable payoffs to the same
+inequality between prices. The monotone, antitone and convex cases for integrable payoffs follow
+from it, and the six call and put
+theorems in the spot and the strike are their instances, with unchanged statements.
+
+Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
+Lipschitz, such as digitals.
 
 ### The SVI slice-crossing quartic (2026-12-24)
 

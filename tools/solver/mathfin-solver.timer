@@ -1,9 +1,0 @@
-[Unit]
-Description=Continue the MathFinLib issue solver, also after a restart
-
-[Timer]
-OnBootSec=3min
-OnUnitInactiveSec=15min
-
-[Install]
-WantedBy=timers.target
