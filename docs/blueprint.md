@@ -420,7 +420,7 @@ graph TD
   productRuleJumps["The product rule for processes with jumps"]:::proved
   quadraticCovariation["Quadratic covariation as the limit of products of increments"]:::proved
   rawFiltrationMimickingMartingale["Kellerer's theorem on ℝᵈ for the raw filtration"]:::proved
-  revealedMarket["The pricing measures of the revealed market"]:::proved
+  revealedMarket["The market of a value revealed at a random time"]:::proved
   riskMeasureFamilies["Entropic, distortion and expectile risk measures"]:::proved
   robustDynamicProgrammingStep["One step of a dynamic programme over an analytic set of laws"]:::proved
   ruinBoundEntropic["Ruin bound at nonpositive entropic risk"]:::proved
@@ -512,6 +512,8 @@ graph TD
   oneDateMarket["The one-date market and its pricing measures"]:::proved
   perronFrobeniusMarkov["Ergodicity of a finite irreducible Markov chain"]:::proved
   physicalMeasurePricing["Black–Scholes pricing under the physical measure"]:::proved
+  piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
+  piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
   potentialsOptimalExponentialHedge["Schrödinger potentials are the optimal portfolio for exponential utility"]:::proved
   quantileElicitability["Elicitability of the quantile"]:::proved
   reflectedOuHalfNormal["Reflected Ornstein–Uhlenbeck law at a fixed time"]:::proved
@@ -576,8 +578,6 @@ graph TD
   lundbergRuinBound["Lundberg ruin bound"]:::proved
   marketGridSuperhedging["Superhedging duality on a one-period market grid"]:::proved
   nettedFirstToDefaultCloseout["First-to-default CVA and DVA from a cashflow book"]:::proved
-  piterbargCounterexample["A law and a continuous scale for which formula (55) fails"]:::proved
-  piterbargCriterion["Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises"]:::proved
   robustAmericanPrice["The American prices over a nondominated family"]:::proved
   runningMinimumDrift["Running minimum of a Brownian motion with drift"]:::proved
   sdeLipschitzSolution["Existence and uniqueness for Lipschitz coefficients on a filtered space"]:::proved
@@ -653,7 +653,6 @@ graph TD
   predictableBracket["The predictable bracket"]:::proved
   basketCallFromCovariance["A basket call priced from the covariance matrix"]:::proved
   continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
-  crrOneTouchLimit["The tree prices of a one-touch converge to its Black–Scholes price"]:::proved
   dcfMilesEzzellContinuation["The Miles–Ezzell correction on the discounted continuation"]:::proved
   diffusionPriceInvariance["The price depends on the equation and not on the driver"]:::proved
   dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
@@ -714,6 +713,7 @@ graph TD
   hestonLaw["The Heston equation has one law for each start"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
+  itoFormula2d["Two-process Itô formula"]:::proved
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   martingaleRepresentationVector["Martingale representation for several Brownian motions"]:::proved
   mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
@@ -755,6 +755,7 @@ graph TD
   bsCallWealth["The admissible wealth process for a Black–Scholes call"]:::proved
   cirIntensitySurvival["A CIR intensity survives with the CIR bond formula"]:::proved
   crrAmericanPutLimit["The binomial American put converges to the American put"]:::proved
+  crrOneTouchLimit["The tree prices of a one-touch converge to its Black–Scholes price"]:::proved
   exponentialUtilityConstraints["Exponential utility with trading constraints (Hu-Imkeller-Müller)"]:::proved
   partialBarrierCallPrice["The Heynen–Kat partial-time barrier formula is a price"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
@@ -1586,7 +1587,6 @@ graph TD
   strassenMartingaleKernel --> rawFiltrationMimickingMartingale
   market --> revealedMarket
   pricingMeasure --> revealedMarket
-  revealed --> revealedMarket
   coherentRiskMeasure --> riskMeasureFamilies
   convexRiskMeasure --> riskMeasureFamilies
   quantile --> riskMeasureFamilies
@@ -1980,7 +1980,6 @@ graph TD
   jumpIntegralLocalMartingale --> noArbitrageJumps
   market --> oneDateMarket
   pricingMeasure --> oneDateMarket
-  revealed --> oneDateMarket
   revealedMarket --> oneDateMarket
   finiteStationaryDistribution --> perronFrobeniusMarkov
   markovPathMeasure --> perronFrobeniusMarkov
@@ -1993,6 +1992,30 @@ graph TD
   contract --> physicalMeasurePricing
   contractValue --> physicalMeasurePricing
   gbm --> physicalMeasurePricing
+  blackScholesLaw --> piterbargCounterexample
+  contract --> piterbargCounterexample
+  contractValue --> piterbargCounterexample
+  expMomentIndex --> piterbargCounterexample
+  market --> piterbargCounterexample
+  pricingFunctional --> piterbargCounterexample
+  pricingMeasure --> piterbargCounterexample
+  standardNormalCdf --> piterbargCounterexample
+  stockPriceModel --> piterbargCounterexample
+  impliedVolExistence --> piterbargCounterexample
+  impliedVolLargeStrike --> piterbargCounterexample
+  revealedMarket --> piterbargCounterexample
+  blackScholesLaw --> piterbargCriterion
+  contract --> piterbargCriterion
+  contractValue --> piterbargCriterion
+  expMomentIndex --> piterbargCriterion
+  market --> piterbargCriterion
+  pricingFunctional --> piterbargCriterion
+  pricingMeasure --> piterbargCriterion
+  standardNormalCdf --> piterbargCriterion
+  stockPriceModel --> piterbargCriterion
+  impliedVolExistence --> piterbargCriterion
+  impliedVolLargeStrike --> piterbargCriterion
+  revealedMarket --> piterbargCriterion
   entropyProjection --> potentialsOptimalExponentialHedge
   hedgedEntropicRisk --> potentialsOptimalExponentialHedge
   entropicGibbsGap --> potentialsOptimalExponentialHedge
@@ -2381,31 +2404,6 @@ graph TD
   market --> nettedFirstToDefaultCloseout
   netExDividendValue --> nettedFirstToDefaultCloseout
   jointCvaGrid --> nettedFirstToDefaultCloseout
-  blackScholesLaw --> piterbargCounterexample
-  contract --> piterbargCounterexample
-  contractValue --> piterbargCounterexample
-  expMomentIndex --> piterbargCounterexample
-  market --> piterbargCounterexample
-  pricingFunctional --> piterbargCounterexample
-  pricingMeasure --> piterbargCounterexample
-  standardNormalCdf --> piterbargCounterexample
-  stockPriceModel --> piterbargCounterexample
-  expMomentAgree --> piterbargCounterexample
-  impliedVolExistence --> piterbargCounterexample
-  impliedVolLargeStrike --> piterbargCounterexample
-  marketOfLaw --> piterbargCounterexample
-  blackScholesLaw --> piterbargCriterion
-  contract --> piterbargCriterion
-  contractValue --> piterbargCriterion
-  expMomentIndex --> piterbargCriterion
-  market --> piterbargCriterion
-  pricingFunctional --> piterbargCriterion
-  pricingMeasure --> piterbargCriterion
-  standardNormalCdf --> piterbargCriterion
-  stockPriceModel --> piterbargCriterion
-  impliedVolExistence --> piterbargCriterion
-  impliedVolLargeStrike --> piterbargCriterion
-  marketOfLaw --> piterbargCriterion
   americanPrice --> robustAmericanPrice
   conditionalLaws --> robustAmericanPrice
   contract --> robustAmericanPrice
@@ -3015,25 +3013,6 @@ graph TD
   gbm --> continuousDownOutCall
   standardNormalCdf --> continuousDownOutCall
   continuousDownOutValue --> continuousDownOutCall
-  brownianMotion --> crrOneTouchLimit
-  brownianNaturalFiltration --> crrOneTouchLimit
-  coinFlipMeasure --> crrOneTouchLimit
-  commonFiltrationItoIntegral --> crrOneTouchLimit
-  continuousDoleansExponential --> crrOneTouchLimit
-  contract --> crrOneTouchLimit
-  contractValue --> crrOneTouchLimit
-  crrRiskNeutralProbability --> crrOneTouchLimit
-  emm --> crrOneTouchLimit
-  fullHorizonItoIntegral --> crrOneTouchLimit
-  gbm --> crrOneTouchLimit
-  market --> crrOneTouchLimit
-  pricingFunctional --> crrOneTouchLimit
-  pricingMeasure --> crrOneTouchLimit
-  standardNormalCdf --> crrOneTouchLimit
-  barrierImagePayoff --> crrOneTouchLimit
-  bsPricingMeasureUniqueGeneral --> crrOneTouchLimit
-  crrPathLimit --> crrOneTouchLimit
-  girsanovBrownianCharacterisation --> crrOneTouchLimit
   costOfCapital --> dcfMilesEzzellContinuation
   dcfDiscountDenominator --> dcfMilesEzzellContinuation
   dcfFundamentalDeflatedValue --> dcfMilesEzzellContinuation
@@ -3856,6 +3835,13 @@ graph TD
   isometryExtension --> hjmDriftCondition
   itoFormulaPredictableCoefficients --> hjmDriftCondition
   itoProcessLocalMartingaleIffZeroDrift --> hjmDriftCondition
+  brownianMotion --> itoFormula2d
+  brownianNaturalFiltration --> itoFormula2d
+  commonFiltrationItoIntegral --> itoFormula2d
+  fullHorizonItoIntegral --> itoFormula2d
+  itoIntegralClm --> itoFormula2d
+  isometryExtension --> itoFormula2d
+  itoFormulaC2 --> itoFormula2d
   brownianFamily --> marketDupire
   contract --> marketDupire
   contractValue --> marketDupire
@@ -4374,6 +4360,25 @@ graph TD
   bsAmericanMarket --> crrAmericanPutLimit
   bsPricingMeasureUniqueGeneral --> crrAmericanPutLimit
   girsanovBrownianCharacterisation --> crrAmericanPutLimit
+  brownianMotion --> crrOneTouchLimit
+  brownianNaturalFiltration --> crrOneTouchLimit
+  coinFlipMeasure --> crrOneTouchLimit
+  commonFiltrationItoIntegral --> crrOneTouchLimit
+  continuousDoleansExponential --> crrOneTouchLimit
+  contract --> crrOneTouchLimit
+  contractValue --> crrOneTouchLimit
+  crrRiskNeutralProbability --> crrOneTouchLimit
+  emm --> crrOneTouchLimit
+  fullHorizonItoIntegral --> crrOneTouchLimit
+  gbm --> crrOneTouchLimit
+  market --> crrOneTouchLimit
+  pricingFunctional --> crrOneTouchLimit
+  pricingMeasure --> crrOneTouchLimit
+  standardNormalCdf --> crrOneTouchLimit
+  barrierImagePayoff --> crrOneTouchLimit
+  bsPricingMeasureUniqueGeneral --> crrOneTouchLimit
+  crrPathLimit --> crrOneTouchLimit
+  girsanovBrownianCharacterisation --> crrOneTouchLimit
   brownianFamily --> exponentialUtilityConstraints
   brownianMotion --> exponentialUtilityConstraints
   brownianNaturalFiltration --> exponentialUtilityConstraints
@@ -5010,7 +5015,7 @@ graph TD
 | `thm:product-rule-jumps` The product rule for processes with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-rule-jumps%22%20in%3Abody) |
 | `thm:quadratic-covariation` Quadratic covariation as the limit of products of increments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquadratic-covariation%22%20in%3Abody) |
 | `thm:raw-filtration-mimicking-martingale` Kellerer's theorem on ℝᵈ for the raw filtration | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Araw-filtration-mimicking-martingale%22%20in%3Abody) |
-| `thm:revealed-market` The pricing measures of the revealed market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
+| `thm:revealed-market` The market of a value revealed at a random time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arevealed-market%22%20in%3Abody) |
 | `thm:risk-measure-families` Entropic, distortion and expectile risk measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arisk-measure-families%22%20in%3Abody) |
 | `thm:robust-dynamic-programming-step` One step of a dynamic programme over an analytic set of laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-dynamic-programming-step%22%20in%3Abody) |
 | `thm:ruin-bound-entropic` Ruin bound at nonpositive entropic risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-bound-entropic%22%20in%3Abody) |
@@ -5102,6 +5107,8 @@ graph TD
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:perron-frobenius-markov` Ergodicity of a finite irreducible Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperron-frobenius-markov%22%20in%3Abody) |
 | `thm:physical-measure-pricing` Black–Scholes pricing under the physical measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aphysical-measure-pricing%22%20in%3Abody) |
+| `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
+| `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
 | `thm:potentials-optimal-exponential-hedge` Schrödinger potentials are the optimal portfolio for exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apotentials-optimal-exponential-hedge%22%20in%3Abody) |
 | `thm:quantile-elicitability` Elicitability of the quantile | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquantile-elicitability%22%20in%3Abody) |
 | `thm:reflected-ou-half-normal` Reflected Ornstein–Uhlenbeck law at a fixed time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-ou-half-normal%22%20in%3Abody) |
@@ -5166,8 +5173,6 @@ graph TD
 | `thm:lundberg-ruin-bound` Lundberg ruin bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alundberg-ruin-bound%22%20in%3Abody) |
 | `thm:market-grid-superhedging` Superhedging duality on a one-period market grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-grid-superhedging%22%20in%3Abody) |
 | `thm:netted-first-to-default-closeout` First-to-default CVA and DVA from a cashflow book | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anetted-first-to-default-closeout%22%20in%3Abody) |
-| `thm:piterbarg-counterexample` A law and a continuous scale for which formula (55) fails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-counterexample%22%20in%3Abody) |
-| `thm:piterbarg-criterion` Piterbarg's formula in Gulisashvili's class: exactly the scales with no sharp rises | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apiterbarg-criterion%22%20in%3Abody) |
 | `thm:robust-american-price` The American prices over a nondominated family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-price%22%20in%3Abody) |
 | `thm:running-minimum-drift` Running minimum of a Brownian motion with drift | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arunning-minimum-drift%22%20in%3Abody) |
 | `thm:sde-lipschitz-solution` Existence and uniqueness for Lipschitz coefficients on a filtered space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-lipschitz-solution%22%20in%3Abody) |
@@ -5243,7 +5248,6 @@ graph TD
 | `def:predictable-bracket` The predictable bracket | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apredictable-bracket%22%20in%3Abody) |
 | `thm:basket-call-from-covariance` A basket call priced from the covariance matrix | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abasket-call-from-covariance%22%20in%3Abody) |
 | `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
-| `thm:crr-one-touch-limit` The tree prices of a one-touch converge to its Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-one-touch-limit%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell-continuation` The Miles–Ezzell correction on the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell-continuation%22%20in%3Abody) |
 | `thm:diffusion-price-invariance` The price depends on the equation and not on the driver | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiffusion-price-invariance%22%20in%3Abody) |
 | `thm:dividend-down-out-call` Barrier reflection with a continuous dividend yield | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-down-out-call%22%20in%3Abody) |
@@ -5304,6 +5308,7 @@ graph TD
 | `thm:heston-law` The Heston equation has one law for each start | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-law%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
+| `thm:ito-formula-2d` Two-process Itô formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-2d%22%20in%3Abody) |
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:martingale-representation-vector` Martingale representation for several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-vector%22%20in%3Abody) |
 | `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
@@ -5345,6 +5350,7 @@ graph TD
 | `thm:bs-call-wealth` The admissible wealth process for a Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call-wealth%22%20in%3Abody) |
 | `thm:cir-intensity-survival` A CIR intensity survives with the CIR bond formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-intensity-survival%22%20in%3Abody) |
 | `thm:crr-american-put-limit` The binomial American put converges to the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
+| `thm:crr-one-touch-limit` The tree prices of a one-touch converge to its Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-one-touch-limit%22%20in%3Abody) |
 | `thm:exponential-utility-constraints` Exponential utility with trading constraints (Hu-Imkeller-Müller) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexponential-utility-constraints%22%20in%3Abody) |
 | `thm:partial-barrier-call-price` The Heynen–Kat partial-time barrier formula is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apartial-barrier-call-price%22%20in%3Abody) |
 | `def:brownian-bridge` The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-bridge%22%20in%3Abody) |
