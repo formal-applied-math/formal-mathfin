@@ -732,6 +732,7 @@ graph TD
   bsdeComparison["Comparison of backward stochastic differential equations"]:::proved
   bsdeQuadratic["Backward equations with quadratic growth and bounded terminal value"]:::proved
   cirBondExpectation["The CIR bond formula is a discounted expectation"]:::proved
+  feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::proved
   hestonCf["Heston log-price characteristic function"]:::proved
   marketCompleteness["Brownian market: the superreplication price is the market price"]:::proved
   vectorMarketPricingLaw["One pricing law in a market driven by several Brownian motions"]:::proved
@@ -796,7 +797,6 @@ graph TD
     clarkOcone["Clark–Ocone"]:::frontier
     donskerInvariance["Donsker's invariance principle"]:::frontier
     expectedSignatureMomentProblem["Expected signature of stopped Brownian motion"]:::frontier
-    feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::frontier
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
     lawIteratedLogarithm["Law of the iterated logarithm"]:::frontier
     martingaleRepresentationL1["Martingale representation for integrable claims"]:::frontier
@@ -4157,6 +4157,29 @@ graph TD
   isometryExtension --> cirBondExpectation
   itoFormulaPredictableCoefficients --> cirBondExpectation
   stoppedLocalItoEnergy --> cirBondExpectation
+  brownianFamily --> feynmanKacVariableCoefficient
+  brownianMotion --> feynmanKacVariableCoefficient
+  brownianNaturalFiltration --> feynmanKacVariableCoefficient
+  commonFiltrationItoIntegral --> feynmanKacVariableCoefficient
+  fullHorizonItoIntegral --> feynmanKacVariableCoefficient
+  itoDifferential --> feynmanKacVariableCoefficient
+  localItoPathwiseSquareIntegrable --> feynmanKacVariableCoefficient
+  localMartingale --> feynmanKacVariableCoefficient
+  sdePathwiseUniqueness --> feynmanKacVariableCoefficient
+  sdeTransitionKernel --> feynmanKacVariableCoefficient
+  sdeUniquenessInLaw --> feynmanKacVariableCoefficient
+  sdeWeakSolution --> feynmanKacVariableCoefficient
+  burkholderDavisGundy --> feynmanKacVariableCoefficient
+  discountedPricingEquationMartingale --> feynmanKacVariableCoefficient
+  doobMaximalInequality --> feynmanKacVariableCoefficient
+  isometryExtension --> feynmanKacVariableCoefficient
+  itoFormulaPredictableCoefficients --> feynmanKacVariableCoefficient
+  itoProcessLocalMartingaleIffZeroDrift --> feynmanKacVariableCoefficient
+  itoProductRule --> feynmanKacVariableCoefficient
+  sdeFlowDerivative --> feynmanKacVariableCoefficient
+  sdeSolutionMap --> feynmanKacVariableCoefficient
+  stoppedLocalItoEnergy --> feynmanKacVariableCoefficient
+  yamadaWatanabe --> feynmanKacVariableCoefficient
   brownianFamily --> hestonCf
   brownianMotion --> hestonCf
   commonFiltrationItoIntegral --> hestonCf
@@ -4438,11 +4461,6 @@ graph TD
   cramerLundbergClaims --> exactRuinProbability
   pathSignature --> expectedSignatureMomentProblem
   brownianSignature --> expectedSignatureMomentProblem
-  feynmanKacHeatEq --> feynmanKacVariableCoefficient
-  sdeLipschitzSolution --> feynmanKacVariableCoefficient
-  itoFormulaC2 --> feynmanKacVariableCoefficient
-  sdeMarkov --> feynmanKacVariableCoefficient
-  sdeFlowDerivative --> feynmanKacVariableCoefficient
   bsPde --> finiteDifferenceScheme
   bsCall --> finiteDifferenceScheme
   hoLeeHjm --> futuresForwardConvexity
@@ -5262,6 +5280,7 @@ graph TD
 | `thm:bsde-comparison` Comparison of backward stochastic differential equations | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-comparison%22%20in%3Abody) |
 | `thm:bsde-quadratic` Backward equations with quadratic growth and bounded terminal value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Absde-quadratic%22%20in%3Abody) |
 | `thm:cir-bond-expectation` The CIR bond formula is a discounted expectation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-bond-expectation%22%20in%3Abody) |
+| `thm:feynman-kac-variable-coefficient` Feynman–Kac: the expectation solves the equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:heston-cf` Heston log-price characteristic function | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-cf%22%20in%3Abody) |
 | `thm:market-completeness` Brownian market: the superreplication price is the market price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-completeness%22%20in%3Abody) |
 | `thm:vector-market-pricing-law` One pricing law in a market driven by several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-market-pricing-law%22%20in%3Abody) |
@@ -5324,7 +5343,6 @@ graph TD
 | `thm:exact-ruin-probability` The exact ruin probability, and when ruin is certain | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexact-ruin-probability%22%20in%3Abody) |
 | `thm:execution-nonlinear-impact` Existence and uniqueness of the optimal trajectory under nonlinear temporary impact | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexecution-nonlinear-impact%22%20in%3Abody) |
 | `thm:expected-signature-moment-problem` Expected signature of stopped Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-signature-moment-problem%22%20in%3Abody) |
-| `thm:feynman-kac-variable-coefficient` Feynman–Kac: the expectation solves the equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afeynman-kac-variable-coefficient%22%20in%3Abody) |
 | `thm:finite-difference-scheme` Finite-difference schemes for the Black–Scholes equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afinite-difference-scheme%22%20in%3Abody) |
 | `thm:futures-forward-convexity` Futures–forward convexity adjustment for a term rate | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Afutures-forward-convexity%22%20in%3Abody) |
 | `thm:garleanu-pedersen` Dynamic trading with predictable returns: aim in front of the target (Gârleanu-Pedersen) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agarleanu-pedersen%22%20in%3Abody) |
