@@ -427,12 +427,11 @@ private lemma bivariateNormalCDF_of_sqrt_eq_zero {a b r : ℝ} (h : √(1 - r ^ 
 theorem bivariateNormalCDF_zero (a b : ℝ) : bivariateNormalCDF a b 0 = Phi a * Phi b := by
   have hset : {p : ℝ × ℝ | 0 * p.2 + √(1 - 0 ^ 2) * p.1 ≤ a ∧ p.2 ≤ b} = Iic a ×ˢ Iic b := by
     ext p; simp only [mem_ofPred_eq, mem_prod, mem_Iic]; norm_num
-  rw [bivariateNormalCDF, hset, measureReal_prod_prod]
-  rfl
+  simp only [bivariateNormalCDF, hset, measureReal_prod_prod, Phi, cdf_eq_real]
 
 /-- **Comonotone** (`r = 1`): `N₂(a, b; 1) = Φ(min a b)`. -/
 theorem bivariateNormalCDF_one (a b : ℝ) : bivariateNormalCDF a b 1 = Phi (min a b) := by
-  rw [bivariateNormalCDF_of_sqrt_eq_zero (by simp)]
+  rw [bivariateNormalCDF_of_sqrt_eq_zero (by simp), Phi, cdf_eq_real]
   congr 1
   ext y; simp
 

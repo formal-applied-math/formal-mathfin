@@ -462,7 +462,7 @@ theorem ae_eq_of_solvesSDE_ou (hW : IsFilteredPreBrownian W ℱ P)
   have hxZ (s : ℝ) (hs0 : 0 ≤ s) (hst : s ≤ t) : x s = Z s + σ * w s := by
     have hs : s.toNNReal ≤ t := Real.toNNReal_le_iff_le_coe.2 hst
     have h := h0 _ hs
-    rw [h2 _ hs, h3 _ hs, h4 _ hs, h5, Pi.zero_apply, sub_zero,
+    rw [h2 _ hs, h3 _ hs, h4 _ hs, h5, sub_zero,
       timeMeasure_Ioc_eq_interval, Real.coe_toNNReal s hs0] at h
     rw [hZ]
     simp only [hx0]
@@ -491,7 +491,6 @@ theorem ae_eq_of_solvesSDE_ou (hW : IsFilteredPreBrownian W ℱ P)
       = κ * Real.exp (-(κ * t)) * ∫ u in (0 : ℝ)..(t : ℝ), Real.exp (κ * u) * w u := by
     rw [← intervalIntegral.integral_const_mul]
     refine intervalIntegral.integral_congr fun u _ ↦ ?_
-    dsimp only
     rw [show -(κ * (t - u)) = -(κ * t) + κ * u by ring, Real.exp_add]
     ring
   have hG' : Real.exp (κ * t) * Z t + κ * σ * (∫ u in (0 : ℝ)..(t : ℝ), Real.exp (κ * u) * w u)
@@ -543,9 +542,11 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
   have hB := IsBrownianFamily.singleton hW
   have hfut := hB.indepFun_future (s := 0) (f := fun ω ↦ X ω 0 ()) <| by
     exact (measurable_pi_apply ()).comp (hX.measurable_apply 0)
+  have hVm {m : MeasurableSpace Ω} (h : ∀ u, Measurable[m] fun ω ↦ V ω u) : Measurable[m] V :=
+    ContinuousMap.measurable_iff_eval.2 h
   have hV : Measurable[MeasurableSpace.comap
       (fun ω (_ : Unit) (u : ℝ≥0) ↦ W (0 + u) ω - W 0 ω) inferInstance] V := by
-    refine ContinuousMap.measurable_iff_eval.2 fun u ↦ ?_
+    refine hVm fun u ↦ ?_
     have h := (measurable_pi_apply u).comp ((measurable_pi_apply ()).comp
       (comap_measurable fun ω (_ : Unit) (u : ℝ≥0) ↦ W (0 + u) ω - W 0 ω))
     simpa only [Function.comp_def, zero_add, V, ContinuousMap.coe_mk] using h
@@ -561,7 +562,7 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
       hpre.eval_zero_ae_eq_zero] with ω h h00
     have hg1 : g t = 1 := by simp [hg, ouKernel]
     rw [h, hg1, one_mul]
-    simp only [F, V, ContinuousMap.coe_mk, h00, Pi.zero_apply, sub_zero]
+    simp only [F, V, ContinuousMap.coe_mk, h00, sub_zero]
   have hvar : ∫ u in Set.Ioc (0 : ℝ) t, (kernelLp hgc t u) ^ 2 = ouHeatTime κ t := by
     refine (memLp_kernel hgc t).integral_sq_toLp.trans ?_
     rw [hg]
@@ -580,8 +581,7 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
       (fun q : ℝ × ℝ ↦ Real.exp (-(κ * t)) * q.1 + q.2) ∘ fun ω ↦ (X ω 0 (), σ * F (V ω)) := by
     filter_upwards [ae_eq_of_solvesSDE_ou hW hWc hX t, hW.eval_zero_ae_eq_zero] with ω h h00
     rw [h]
-    simp only [Function.comp_apply, F, V, ContinuousMap.coe_mk, h00, Pi.zero_apply, sub_zero, hg,
-      ouKernel]
+    simp only [Function.comp_apply, F, V, ContinuousMap.coe_mk, h00, sub_zero, hg, ouKernel]
   have hpair : HasLaw (fun ω ↦ (X ω 0 (), σ * F (V ω)))
       (μ.prod (gaussianReal 0 (ouVar σ κ t).toNNReal)) P := by
     refine ⟨h0.aemeasurable.prodMk hN.aemeasurable, ?_⟩
@@ -605,7 +605,8 @@ theorem hasDerivAt_integral_comp_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ)
       (∫ ω, ouGenerator κ σ f' f'' (X ω t.toNNReal ()) ∂P) t := by
   have hm : AEMeasurable (fun ω ↦ X ω 0 ()) P := h0.aemeasurable
   have hlaw0 : HasLaw (fun ω ↦ X ω 0 ()) (P.map fun ω ↦ X ω 0 ()) P := ⟨hm, rfl⟩
-  have : IsProbabilityMeasure (P.map fun ω ↦ X ω 0 ()) := Measure.isProbabilityMeasure_map hm
+  have : IsProbabilityMeasure (P.map fun ω ↦ X ω 0 ()) :=
+    hlaw0.isProbabilityMeasure_iff.1 inferInstance
   have hμ : Integrable (fun x : ℝ ↦ |x|) (P.map fun ω ↦ X ω 0 ()) :=
     (integrable_map_measure continuous_abs.aestronglyMeasurable hm).2 h0.abs
   have key (g : ℝ → ℝ) (hg : Measurable g) (s : ℝ) (hs : 0 < s) :

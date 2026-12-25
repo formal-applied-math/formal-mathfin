@@ -226,7 +226,7 @@ private lemma caraObjective_lt {g k : ℝ} (hg : 0 < g) (hk : 0 < k) (p : ℝ) {
     rwa [show g / (k + g) * ((k + g) * y) = g * y by
       rw [← mul_assoc, div_mul_cancel₀ _ hkg.ne']] at h
   have h3 := mul_lt_mul_of_pos_right hconv (Real.exp_pos (-((k + g) * y)))
-  rw [add_mul, mul_assoc (g / (k + g)), ← Real.exp_add, ← Real.exp_add] at h3
+  rw [add_mul (k / (k + g)), mul_assoc (g / (k + g)), ← Real.exp_add, ← Real.exp_add] at h3
   rw [show g * y + -((k + g) * y) = -(k * y) by ring, add_neg_cancel, Real.exp_zero,
     mul_one] at h3
   rw [hE, show -(k * (p + Real.log (1 + g / k) / g + y))

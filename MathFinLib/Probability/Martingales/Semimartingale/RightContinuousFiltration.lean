@@ -328,7 +328,7 @@ theorem isSigmaMartingale_rightCont_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
           (.of_forall fun ω t ht ↦ hKφ (mk_mem_prod ht (mem_univ ω)))] with ω h1 h2 t
       rw [h1, h2]
     have hNa := hJ.adapted K hK (hb hK0 hKc)
-    refine ⟨hI, K, hK, hK0, hKc, Martingale.IsLocalMartingale ⟨hNa, fun s t hst ↦ ?_⟩
+    refine ⟨hI, _, K, hJ, hK, hK0, hKc, Martingale.IsLocalMartingale ⟨hNa, fun s t hst ↦ ?_⟩
       (hJ.cadlag K hK (hb hK0 hKc))⟩
     have h1 (r : ℝ≥0) : stochInt 𝓕 P X K r =ᵐ[P] stochInt 𝓕₊ P X φ r := hN.mono fun _ h ↦ h r
     calc P[stochInt 𝓕 P X K t | 𝓕 s]
@@ -349,7 +349,7 @@ theorem isSigmaMartingale_rightCont_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
         (hM.stronglyAdapted r).mono (𝓕.le_rightCont r)).1
         (((isMartingaleAfter_zero_iff fun _ ↦ hM.stronglyAdapted).2 fun _ ↦ hM).rightCont
           (fun _ ↦ hM.stronglyAdapted) fun _ ω ↦ (hNc ω).isRightContinuous) ()
-    exact ⟨hI', φ, hφ.mono hle, h0, hc, isLocalMartingale_congr_ae
+    exact ⟨hI', _, φ, hJ', hφ.mono hle, h0, hc, isLocalMartingale_congr_ae
       (Martingale.IsLocalMartingale hM' hNc) (hJ'.adapted φ (hφ.mono hle) (hb h0 hc))
       (hJ'.cadlag φ (hφ.mono hle) (hb h0 hc))
       ((hJ'.ae_eq_of_le hJ 𝓕.le_rightCont hφ (hb h0 hc)).mono fun _ h t ↦ h t)⟩

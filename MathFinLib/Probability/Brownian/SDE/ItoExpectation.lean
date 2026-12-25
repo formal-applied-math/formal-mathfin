@@ -1141,7 +1141,7 @@ theorem HasItoDifferential.integral_comp_eq (hBc : ∀ j ω, Continuous fun t �
     have his (j : J) : Integrable (fun p : Ω × ℝ≥0 ↦ σ j p.2 p.1 * σ j p.2 p.1)
         (μ.prod (timeMeasure.restrict (Ioc 0 S))) :=
       hint (F := fun s ω ↦ σ j s ω * σ j s ω) ((hσm j).mul (hσm j))
-        (by simpa only [eNorm_mul, ← sq] using hσ j)
+        (by simpa only [eNorm_mul, sq] using hσ j)
     refine ((hia.const_mul C₁).add (((integrable_finsetSum Finset.univ fun j _ ↦
       his j).const_mul C₂).const_mul (1 / 2))).mono'
       (hDm.comp measurable_swap).aestronglyMeasurable (ae_of_all _ fun p ↦ ?_)
