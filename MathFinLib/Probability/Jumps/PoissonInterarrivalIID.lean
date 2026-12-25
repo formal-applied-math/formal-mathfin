@@ -41,6 +41,8 @@ equal to `0`.
   counts their arrivals.
 * `MathFinLib.IsPoissonProcess.isArrivalCount`: a Poisson process counts the arrivals of its own
   interarrival times.
+* `MathFinLib.IsPoissonProcess.map_arrivalTime_interarrival`: the `n`-th arrival time has the Erlang
+  law.
 * `MathFinLib.IsPoissonProcess.ae_le_leftLim_add_one`: almost surely all jumps have size one.
 
 ## References
@@ -184,23 +186,6 @@ theorem IsPoissonProcess.interarrival_iid (hP : IsPoissonProcess N rate μ) (hr 
       ∀ k, μ.map (interarrival N k) = expMeasure (rate : ℝ) :=
   ⟨hP.iIndepFun_interarrival hr, hP.map_interarrival hr⟩
 
-/-- **The `n`-th arrival time of a Poisson process is Erlang**: for a rate `r > 0` and `n ≥ 1` the
-sum of the first `n` interarrival times has the law `gammaMeasure n r`, and `P(n ≤ N t)` is the
-probability that this law gives to `(-∞, t]`. -/
-theorem IsPoissonProcess.map_arrivalTime_interarrival (hP : IsPoissonProcess N rate μ)
-    (hr : 0 < rate) {n : ℕ} (hn : n ≠ 0) :
-    μ.map (arrivalTime (interarrival N) n) = gammaMeasure n rate ∧
-      ∀ t : ℝ≥0, μ {ω | n ≤ N t ω} = gammaMeasure n rate (Set.Iic (t : ℝ)) := by
-  have : IsProbabilityMeasure μ := hP.isProbabilityMeasure
-  obtain ⟨h1, h2⟩ := hP.interarrival_iid hr
-  have h := map_arrivalTime_eq_gammaMeasure (NNReal.coe_pos.2 hr)
-    (fun k ↦ measurable_interarrival hP k) h2 h1 hn
-  refine ⟨h, fun t ↦ ?_⟩
-  rw [(hP.isArrivalCount hr).measure_le_count t n, ← h, Measure.map_apply
-    (measurable_arrivalTime_of_measurable (fun k ↦ measurable_interarrival hP k) n)
-    measurableSet_Iic]
-  rfl
-
 /-- Almost surely every interarrival time of a Poisson process is positive. -/
 theorem IsPoissonProcess.ae_interarrival_pos (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
     ∀ᵐ ω ∂μ, ∀ k, 0 < interarrival N k ω := by
@@ -218,6 +203,23 @@ exponential waiting times and a count of their arrivals. -/
 theorem IsPoissonProcess.isArrivalCount (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :
     IsArrivalCount (interarrival N) N μ :=
   isArrivalCount_interarrival hP.mono hP.rightCont (hP.ae_interarrival_pos hr)
+
+/-- **The `n`-th arrival time of a Poisson process is Erlang**: for a rate `r > 0` and `n ≥ 1` the
+sum of the first `n` interarrival times has the law `gammaMeasure n r`, and `P(n ≤ N t)` is the
+probability that this law gives to `(-∞, t]`. -/
+theorem IsPoissonProcess.map_arrivalTime_interarrival (hP : IsPoissonProcess N rate μ)
+    (hr : 0 < rate) {n : ℕ} (hn : n ≠ 0) :
+    μ.map (arrivalTime (interarrival N) n) = gammaMeasure n rate ∧
+      ∀ t : ℝ≥0, μ {ω | n ≤ N t ω} = gammaMeasure n rate (Set.Iic (t : ℝ)) := by
+  have : IsProbabilityMeasure μ := hP.isProbabilityMeasure
+  obtain ⟨h1, h2⟩ := hP.interarrival_iid hr
+  have h := map_arrivalTime_eq_gammaMeasure (NNReal.coe_pos.2 hr)
+    (fun k ↦ measurable_interarrival hP k) h2 h1 hn
+  refine ⟨h, fun t ↦ ?_⟩
+  rw [(hP.isArrivalCount hr).measure_le_count t n, ← h, Measure.map_apply
+    (measurable_arrivalTime_of_measurable (fun k ↦ measurable_interarrival hP k) n)
+    measurableSet_Iic]
+  rfl
 
 /-- **A Poisson process has jumps of size one**: almost surely `N_t ≤ N_{t-} + 1` for all `t`. -/
 theorem IsPoissonProcess.ae_le_leftLim_add_one (hP : IsPoissonProcess N rate μ) :
