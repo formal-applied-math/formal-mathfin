@@ -1690,13 +1690,6 @@
       "input_hash": "b2151bfe972d33ee6ce1b09ecd05da08e2af378bb04bec6d6d1b1e7ada3bb2ed",
       "verified_at_commit": "d3bdacc"
     },
-    "mf-hull-white-rate-equation": {
-      "benchmark_file": "interest_rates.json",
-      "date": "2026-12-25",
-      "elapsed_s": 2.2,
-      "input_hash": "138e0fdfc96037aa390ba59ebfdfb3137bcd72cb6f25eb2308e836a026143042",
-      "verified_at_commit": "5fbb620"
-    },
     "mf-implied-correlation-dispersion": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-22",
