@@ -525,7 +525,7 @@ The yield is the stockout component only, zero whenever something is stored. The
 yield at positive stocks, from the service value of inventory, is not modelled.
 
 Not proved: the infinite-horizon stationary equilibrium, interest, spoilage, and the case where
-`E[D(H)]` is infinite. The corpus counts go 1575 to 1576, full 1537 to 1538.
+`E[D(H)]` is infinite.
 
 ### One Itô integral (2026-12-25)
 
