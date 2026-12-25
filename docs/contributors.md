@@ -96,9 +96,10 @@ the [bibliography](references.bib) credits the mathematical sources.
   equations, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
   parts for an Itô process and a path of finite variation, measurable selection from analytic sets
   with one step of a robust dynamic programme, laws of least relative entropy under moment
-  constraints, the optimal dividend problem of several insurers with a free boundary on which
-  waiting is the only optimal control, pathwise uniqueness for diffusions in the unit ball with any
-  mean reversion, and Lean proofs of uniqueness for the Zakai equation with a singular control, of
+  constraints, Donsker's invariance principle with the limit of the path of the binomial tree, the
+  optimal dividend problem of several insurers with a free boundary on which waiting is the only
+  optimal control, pathwise uniqueness for diffusions in the unit ball with any mean reversion, and
+  Lean proofs of uniqueness for the Zakai equation with a singular control, of
   one Snell envelope for a nondominated family of laws, and of Schrödinger potentials for the joint
   calibration to SPX and VIX (the first public written accounts of these three are Zhouding Liu's).
 

@@ -248,7 +248,9 @@ Proved connections:
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
-  functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.
+  functions and Lévy's continuity theorem. The path of the log-price converges in law too
+  (`tendstoInDistribution_crr_logSpot`, `Models/Binomial/CRRInvariance.lean`), by Donsker's
+  invariance principle (`tendstoInDistribution_interpolatedWalk_of_identDistrib`).
 * Valuation and risk. `superhedgingPrice_isLUB` and `esscherPremium_eq_price`.
 * Valuation and choice. `OnePeriodVector.isOptimalPortfolio_iff_isEMM`, and the Hansen–Jagannathan bound
   `Market.IsPricingMeasure.abs_sharpeRatio_le` (`Choice/Portfolio/MarketSDF.lean`).

@@ -7,6 +7,7 @@ module
 
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
+import MathFinLib.Probability.Laws.LindebergCLT
 import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
@@ -55,6 +56,7 @@ import MathFinLib.Models.Binomial.CRRCharFun
 import MathFinLib.Models.Binomial.CRRClosedForm
 import MathFinLib.Models.Binomial.CRRFourierUpper
 import MathFinLib.Models.Binomial.BinomialLimit
+import MathFinLib.Models.Binomial.CRRInvariance
 import MathFinLib.Models.Jumps.MertonDominance
 import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
@@ -391,6 +393,7 @@ import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 import MathFinLib.Probability.Brownian.ReflectionPrinciple
+import MathFinLib.Probability.Brownian.DonskerMaximum
 import MathFinLib.Probability.Brownian.FirstPassage
 import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
 import MathFinLib.Probability.Brownian.NowhereDifferentiable
@@ -742,6 +745,24 @@ attribute [blueprint "thm:reflection-principle"
   $P(B_s \ge a \text{ for some } s \le t,\ B_t < x) = P(B_t > 2a - x)$ for $x \le a$
   (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
+
+attribute [blueprint "thm:donsker-invariance"
+  (title := "Donsker's invariance principle")
+  (uses := ["def:brownian-motion", "thm:lindeberg-clt"])
+  (statement := /-- For each $n$ let $\xi_{n,0}, \dots, \xi_{n,n-1}$ be independent real steps
+  with mean $0$ and variance $1$, on a probability space which may change with $n$, and let the
+  squares of all steps be uniformly integrable. The random walks of $n$ steps, divided by
+  $\sqrt n$ and linearly interpolated, converge in law in $C([0,1])$ to Brownian motion. The steps
+  of a row need not have the same law. By the reflection principle
+  $P(\max_{k \le n} S_k \ge a\sqrt n) \to 2P(N \ge a)$ for $a > 0$ and $N$ standard normal
+  (`tendsto_measure_exists_le_sum`). The general form is for rows of independent steps, real or in
+  $\mathbb R^d$, under the condition of Lindeberg, in $C([0,\infty))$ with uniform convergence on
+  compact time intervals; the limit is a continuous Gaussian process with independent increments
+  (`tendstoInDistribution_interpolatedWalk_of_lindeberg`,
+  `tendstoInDistribution_interpolatedWalk_pi_of_lindeberg`). The finite-dimensional laws converge
+  by Lindeberg's theorem, and Ottaviani's inequality bounds the oscillation between the points of
+  a grid. No rate of convergence is proved. -/)]
+  MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval
 
 attribute [blueprint "thm:strong-markov"
   (title := "Strong Markov property of Brownian motion")
@@ -1144,6 +1165,17 @@ attribute [blueprint "thm:gaussian-quantile"
   MathFinLib.quantile_gaussianReal
 
 -- ===== probability/laws: Laws =====
+
+attribute [blueprint "thm:lindeberg-clt"
+  (title := "Lindeberg's central limit theorem")
+  (statement := /-- For each $n$ let $X_{n,k}$ be finitely many independent square-integrable real
+  variables, on a probability space which may change with $n$. If the sums of the means of the
+  rows converge to $m$, the sums of the variances to $v \ge 0$, and for each $\varepsilon > 0$ the
+  sum $\sum_k E[(X_{n,k} - EX_{n,k})^2;\ |X_{n,k} - EX_{n,k}| > \varepsilon]$ converges to $0$,
+  then the row sums converge in law to $N(m, v)$. The characteristic functions of the row and of
+  normal variables with the same variances are compared factor by factor. Mathlib's central limit
+  theorem is for one sequence of variables with the same law. -/)]
+  MathFinLib.tendstoInDistribution_sum_of_lindeberg
 
 attribute [blueprint "def:noncentral-chi-squared"
   (title := "The noncentral chi-squared law")
@@ -2564,6 +2596,30 @@ attribute [blueprint "thm:crr-market-call-limit"
   of the European call converge to its canonical Black–Scholes price `bsCallPrice`. The
   interest rate may be any real number. -/)]
   MathFinLib.Contracts.Binomial.tendsto_crr_price_europeanCall
+
+attribute [blueprint "thm:crr-path-limit"
+  (title := "The path of the binomial tree converges to geometric Brownian motion")
+  (uses := ["thm:donsker-invariance"])
+  (statement := /-- For $\sigma, T > 0$ and any real interest rate $r$, the log-return of the
+  Cox–Ross–Rubinstein tree with $n$ steps over $[0,T]$, linearly interpolated, converges in law in
+  the space of continuous paths to $\sigma W_t + (r - \sigma^2/2)t$, with a Brownian motion $W$.
+  The moves are independent and have for all large $n$ the risk-neutral probability. In the tree
+  of two assets the limit is a pair of such processes. The correlation of the two moves in one step
+  is that of the two Brownian motions (`tendstoInDistribution_twoAsset_logSpot`). -/)]
+  MathFinLib.tendstoInDistribution_crr_logSpot
+
+attribute [blueprint "thm:crr-one-touch-limit"
+  (title := "The tree prices of a one-touch converge to its Black–Scholes price")
+  (uses := ["thm:crr-path-limit", "thm:barrier-image-payoff", "def:pricing-measure"])
+  (statement := /-- Let $0 < S_0 < H$, $\sigma, T > 0$ and $r$ real. The one-touch pays one unit
+  at $T$ if the spot has reached $H$; the tree with $n$ steps watches the barrier at its $n + 1$
+  dates, the Black–Scholes market at all times of $[0,T]$. Under pricing measures of the trees for
+  all large $n$ and any pricing measure of the Black–Scholes market up to a horizon at or after
+  $T$, the market prices in the trees converge to the market price in the Black–Scholes market. In
+  closed form the limit is $e^{-rT}(\Phi(d_2(S_0,H)) + (H/S_0)^{2\mu}\,\Phi(-d_2(H^2/S_0,H)))$
+  with $\mu = (r - \sigma^2/2)/\sigma^2$ (`tendsto_crr_price_oneTouch`). The barrier lies above
+  the spot; no rate of convergence is proved. -/)]
+  MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch_blackScholes
 
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")

@@ -135,6 +135,39 @@
       }
     },
     {
+      "id": "mf-crr-path-limit",
+      "name": "The Path of the Binomial Tree Converges to Geometric Brownian Motion",
+      "domain": "mathematical_finance",
+      "description": "For σ, T > 0 and any real interest rate r, the walk of the log-returns of the Cox–Ross–Rubinstein tree with n steps over [0, T], linearly interpolated, converges in law as a continuous path to σW_t + (r − σ²/2)t with a Brownian motion W. The moves are independent and go up with a probability that is the risk-neutral one for all large n. For the tree of two assets whose moves in one step have the correlation ρ, the pair of log-return walks converges in law as a pair of continuous paths to (σ₀B_t + (r − σ₀²/2)t, σ₁B'_t + (r − σ₁²/2)t), where the Brownian motions B and B' have the correlation ρ.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.CRRInvariance\n\nopen MathFinLib Filter MeasureTheory ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- The interpolated log-spot of the Cox–Ross–Rubinstein tree converges in law, as a path, to\n`σ W t + (r - σ² / 2) t`. -/\ntheorem crr_path_tendsto {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}\n    [IsProbabilityMeasure P'] {W : Ω' → C(ℝ≥0, ℝ)}\n    (hW : IsPreBrownianReal (fun t ω ↦ W ω t) P') {r σ : ℝ} {T : ℝ≥0} (hσ : 0 < σ) (hT : 0 < T)\n    {q : ℕ → ℝ≥0} (hq : ∀ n, q n ≤ 1) (hqr : ∀ᶠ n in atTop, crrProb r σ T n = q n) :\n    TendstoInDistribution (fun (n : ℕ) ω ↦ interpolatedWalk (n / T) (crrLogStep σ T n · ω)) atTop\n      (fun ω ↦ σ • W ω + (r - σ ^ 2 / 2) • ContinuousMap.coeNNRealReal)\n      (fun n ↦ coinFlipMeasure (q n) (hq n)) P' :=\n  tendstoInDistribution_crr_logSpot hW hσ hT hq hqr\n\n/-- For two assets with correlated moves the pair of log-spots converges in law, as a pair of\npaths, to two Brownian motions with drift whose correlation is that of the moves. -/\ntheorem two_asset_path_tendsto {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}\n    [IsProbabilityMeasure P'] {W : Ω' → C(ℝ≥0, Fin 2 → ℝ)}\n    (hW : ∀ i, IsPreBrownianReal (fun t ω ↦ W ω t i) P') (hWi : iIndepFun (fun i ω t ↦ W ω t i) P')\n    {r ρ : ℝ} {σ : Fin 2 → ℝ} {T : ℝ≥0} (hσ : ∀ i, 0 < σ i) (hT : 0 < T) {q : ℕ → Fin 2 → ℝ}\n    (hq : ∀ n b, 0 ≤ pairMass (q n 0) (q n 1) ρ b)\n    (hqr : ∀ i, ∀ᶠ n in atTop, crrProb r (σ i) T n = q n i) :\n    TendstoInDistribution\n      (fun (n : ℕ) (ω : ℕ → Bool × Bool) ↦ interpolatedWalk (n / T) fun k ↦\n        ![crrLogStep (σ 0) T n k fun j ↦ (ω j).1, crrLogStep (σ 1) T n k fun j ↦ (ω j).2]) atTop\n      (fun ω ↦ ⟨fun t ↦ !![σ 0, 0; ρ * σ 1, √(1 - ρ ^ 2) * σ 1].mulVec (W ω t)\n          + (t : ℝ) • fun i ↦ r - σ i ^ 2 / 2,\n        (continuous_const.matrix_mulVec (W ω).continuous).add (by fun_prop)⟩)\n      (fun n ↦ pairFlipMeasure (q n 0) (q n 1) ρ (hq n)) P' :=\n  tendstoInDistribution_twoAsset_logSpot hW hWi hσ hT hq hqr\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229–263, for the tree; M. D. Donsker, An invariance principle for certain probability limit theorems, Mem. Amer. Math. Soc. 6 (1951), for the convergence of the path",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          },
+          {
+            "key": "Donsker1951",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "Durrett2019",
+            "locator": "Section 8.1, for one sequence of steps; author's online version of January 11, 2019"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, in MathFinLib/Models/Binomial/CRRInvariance.lean, from the invariance principle for rows of identically distributed steps (tendstoInDistribution_interpolatedWalk_of_identDistrib and its form for vectors). The space of paths is C([0, ∞)) with uniform convergence on compact time intervals; the tree is continued after T with the same steps. The path is the logarithm of the spot over its initial value, linear between the dates of the tree (spotPath_crr). SCOPE: the volatilities and the interest rate are constant, and one correlation holds in all steps. In the tree of two assets the one-step tables pairMass are assumed nonnegative for all n, which implies that ρ lies in [-1, 1]. No rate of convergence, and prices are not part of the entry.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-crr-bs-call-convergence",
       "name": "CRR to Black-Scholes: Binomial Call Price Convergence (Closed Form)",
       "description": "The n-step Cox-Ross-Rubinstein binomial price of a European call converges, as n → ∞, to the Black-Scholes call price S₀Φ(d₁) − Ke^{−rT}Φ(d₂). The classical CRR→BS convergence theorem, completing the discrete-to-continuous pricing correspondence. No-arbitrage is hypothesised at every step with n ≥ 1; n = 0 is excluded because the step degenerates there (Δt = T/0 = 0 forces u = d = 1, where no-arbitrage is impossible), and MathFinLib.binomialNoArb_crr discharges the hypothesis whenever |r|·√T < σ, so it is satisfiable rather than vacuous.",
@@ -186,6 +219,31 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Re-export of MathFinLib.Contracts.Binomial.tendsto_crr_price_europeanCall. The binomial-market theorem identifies every sufficiently fine tree market price with the recursive price. The explicit inverse-step Fourier bound then gives convergence to the canonical Black–Scholes contract value. The sequence of pricing measures is hypothesized. The library separately proves existence beyond the cutoff for every full-support i.i.d. physical flip law."
+      }
+    },
+    {
+      "id": "mf-crr-one-touch-limit",
+      "name": "The Tree Prices of a One-Touch Converge to Its Black–Scholes Price",
+      "domain": "mathematical_finance",
+      "description": "Let 0 < S₀ < H, σ, T > 0 and let r be any real interest rate. A one-touch pays one unit at T if the spot has reached the barrier H. In the Cox–Ross–Rubinstein market with n steps the barrier is watched at the n + 1 dates of the tree. Under any sequence of measures that price the trees for all large n, its market prices converge to the market price of the one-touch in the Black–Scholes market, where the barrier is watched at all times, and to the closed form e^{−rT}(Φ(d₂(S₀, H)) + (H/S₀)^{2μ} Φ(−d₂(H²/S₀, H))) with μ = (r − σ²/2)/σ².",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.CRRInvariance\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.Contracts.Binomial Filter MeasureTheory\nopen ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- The market prices of the one-touch in the trees converge to its closed form. -/\ntheorem crr_one_touch_tendsto_closed_form {P Q : ℕ → Measure (ℕ → Bool)} {S₀ H r σ : ℝ} {T : ℝ≥0}\n    (hS : 0 < S₀) (hH : S₀ < H) (hσ : 0 < σ) (hT : 0 < T)\n    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n)) :\n    Tendsto (fun n : ℕ ↦ (crrMarket (P n) S₀ r σ T n).price (Q n)\n        (upAndIn H (.const 1) () T ((List.range n).map fun k : ℕ ↦ (k * T / n : ℝ≥0)))) atTop\n      (𝓝 (Real.exp (-r * T) * (Phi (bsd2 S₀ H r σ T) +\n        barrierReflection S₀ H ((r - σ ^ 2 / 2) / σ ^ 2) * Phi (-bsd2 (H ^ 2 / S₀) H r σ T)))) :=\n  tendsto_crr_price_oneTouch hS hH hσ hT hQ\n\n/-- The limit is the price of the one-touch in the Black–Scholes market, under each of its pricing\nmeasures. -/\ntheorem crr_one_touch_tendsto_black_scholes {P Q : ℕ → Measure (ℕ → Bool)} {S₀ H r σ m : ℝ}\n    {T U : ℝ≥0} (hS : 0 < S₀) (hH : S₀ < H) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U)\n    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n)) {Ω : Type*}\n    [MeasurableSpace Ω] {μ R : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ}\n    (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous (W · ω))\n    (hR : (BlackScholes.market μ hWmeas S₀ m r σ).IsPricingMeasure U R) :\n    Tendsto (fun n : ℕ ↦ (crrMarket (P n) S₀ r σ T n).price (Q n)\n        (upAndIn H (.const 1) () T ((List.range n).map fun k : ℕ ↦ (k * T / n : ℝ≥0)))) atTop\n      (𝓝 ((BlackScholes.market μ hWmeas S₀ m r σ).price R\n        (.onAsset .up .knockIn H (fun _ ↦ 1) measurable_const (le_refl T) : BarrierClaim))) :=\n  tendsto_crr_price_oneTouch_blackScholes hS hH hσ hT hU hQ hW hWmeas hWcont hR\n"
+      },
+      "metadata": {
+        "chapter": 21,
+        "reference": "J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach, J. Financ. Econ. 7 (1979) 229–263, for the tree; the closed form is the reflection principle under a drift",
+        "citations": [
+          {
+            "key": "CoxRossRubinstein1979"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, in MathFinLib/Models/Binomial/CRRInvariance.lean. In the tree the contract is upAndIn on the payoff 1, watched at 0, T/n, …, T; in the Black–Scholes market it is a BarrierClaim on the payoff 1. The sequence of pricing measures is a hypothesis; exists_isPricingMeasure_crrMarket gives one for independent moves with one physical probability in (0, 1). The path of the tree converges in law (tendstoInDistribution_crr_logSpot), and the limit reaches the barrier without crossing it with probability 0, so the probabilities of a touch converge. SCOPE: the upper barrier only; payment at T, not at the touch; constant volatility and interest rate, no dividends; no rate of convergence.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

@@ -256,11 +256,12 @@ decl = "MathFinLib.binomialPrice_call_tendsto_bs_closed"
 title = "Cox–Ross–Rubinstein to Black–Scholes"
 summary = """For σ, T, S₀, K > 0, if the n-step Cox–Ross–Rubinstein tree is free of arbitrage for \
 every n ≥ 1, its call price converges as n → ∞ to the Black–Scholes price \
-S₀Φ(d₁) − Ke^(−rT)Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ."""
-scope = """The convergence is for the European call, with no rate of convergence. The tree's no-arbitrage \
+S₀Φ(d₁) − Ke^(−rT)Φ(d₂). The no-arbitrage hypothesis holds whenever |r|√T < σ. The path of the \
+log-price converges in law as a whole, to σW_t + (r − σ²/2)t."""
+scope = """The convergence of prices is for the European call, with no rate of convergence. The tree's no-arbitrage \
 condition is a hypothesis of the limit theorem, discharged by the companion lemma only when \
 |r|√T < σ."""
-also = ["MathFinLib.binomialNoArb_crr"]
+also = ["MathFinLib.binomialNoArb_crr", "MathFinLib.tendstoInDistribution_crr_logSpot"]
 
 [[landmark]]
 decl = "MathFinLib.calendar_free_iff"
@@ -312,8 +313,8 @@ S₀ − K·D(T); the n-step CRR values of a European call converge to the Black
 constant market price of risk (m−r)/σ, every fixed-dated contract has its risk-neutral value at \
 the rate r, so a European call is worth the Black–Scholes price; the chooser and the geometric \
 Asian call likewise."""
-scope = """The binomial limit is proved for call prices and for the law of the terminal \
-log-return; convergence of the price process (Donsker) is not formalized. The exotic closed \
+scope = """The binomial limit is proved for call prices, for the law of the path of the \
+log-price, and for the prices of a one-touch; the American put is not covered. The exotic closed \
 forms (power call, exchange option, geometric Asian call, chooser) hold when the pricing measure \
 makes the log-price Gaussian; see the Contracts/Models modules. The physical-market prices hold \
 for dates up to the Girsanov horizon H, for a constant market price of risk, and the identity of \

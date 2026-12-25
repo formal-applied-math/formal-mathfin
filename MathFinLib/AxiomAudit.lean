@@ -10072,4 +10072,71 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mpMeasure
 
+/-! ### Donsker's invariance principle and the path of the binomial tree (2026-12-25) -/
+
+/-- info: 'MathFinLib.tendstoInDistribution_sum_of_lindeberg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_sum_of_lindeberg
+
+/-- info: 'MathFinLib.one_sub_mul_measure_exists_le_norm_sum_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.one_sub_mul_measure_exists_le_norm_sum_le
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_of_lindeberg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_of_lindeberg
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_of_identDistrib' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_of_identDistrib
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval_of_uniformIntegrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval_of_uniformIntegrable
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_pi_of_lindeberg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_pi_of_lindeberg
+
+/-- info: 'MathFinLib.tendstoInDistribution_interpolatedWalk_pi_of_identDistrib' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_interpolatedWalk_pi_of_identDistrib
+
+/-- info: 'MathFinLib.tendsto_measure_exists_le_sum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_measure_exists_le_sum
+
+/-- info: 'MathFinLib.tendstoInDistribution_crr_logSpot' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_crr_logSpot
+
+/-- info: 'MathFinLib.tendstoInDistribution_twoAsset_logSpot' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoInDistribution_twoAsset_logSpot
+
+/-- info: 'MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch
+
+/-- info: 'MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch_blackScholes' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch_blackScholes
+
 end MathFinLib.AxiomAudit

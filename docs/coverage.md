@@ -506,6 +506,40 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Donsker's invariance principle and the path of the binomial tree (2026-12-25)
+
+Three `full` entries, `bm-donsker-invariance` in benchmarks/brownian_motion.json and
+`mf-crr-path-limit` and `mf-crr-one-touch-limit` in benchmarks/binomial.json, for the frontier node
+`thm:donsker-invariance` (issue #978).
+
+* [`Donsker.lean`](../MathFinLib/Probability/Brownian/Donsker.lean): for each `n` let `n` steps be
+  independent with mean 0 and variance 1, and let their squares be uniformly integrable. The walks,
+  divided by `√n` and linearly interpolated, converge in law in `C([0, 1])` to Brownian motion. The
+  laws of the steps in a row may differ. The general theorems are for rows of real steps or of random
+  vectors under the condition of Lindeberg, on `[0, ∞)`, and the limit is a continuous Gaussian
+  process with independent increments, given as a random path.
+* [`DonskerMaximum.lean`](../MathFinLib/Probability/Brownian/DonskerMaximum.lean): the probability
+  that the walk reaches `a√n` within `n` steps converges to `2 P(N ≥ a)` for `a > 0`.
+* [`LindebergCLT.lean`](../MathFinLib/Probability/Laws/LindebergCLT.lean) proves Lindeberg's central
+  limit theorem for rows, [`OttavianiInequality.lean`](../MathFinLib/Probability/Discrete/OttavianiInequality.lean)
+  the maximal inequality, and
+  [`PathSpaceConvergence.lean`](../MathFinLib/Probability/Laws/PathSpaceConvergence.lean) a criterion
+  for convergence in law of continuous paths.
+* [`CRRInvariance.lean`](../MathFinLib/Models/Binomial/CRRInvariance.lean): the log-spot of the
+  Cox–Ross–Rubinstein tree converges in law as a path to `σ W_t + (r − σ²/2) t`, for any real `r`. For
+  the tree of two assets the correlation of the moves becomes the correlation of the Brownian motions.
+  The market prices of a one-touch in the trees, with the barrier watched at the dates of the tree,
+  converge to its market price in the Black–Scholes market, with the barrier watched at all times.
+
+The value of the one-touch and of the no-touch in the Black–Scholes market is in
+[`BarrierClaimPrice.lean`](../MathFinLib/Models/BlackScholes/BarrierClaimPrice.lean)
+(`value_oneTouch`, `value_noTouch`, `price_exDividend_oneTouch_of_isPricingMeasure`).
+[`OneTouchOnTree.lean`](../MathFinLibExamples/Applications/OneTouchOnTree.lean) gives the limit for a
+sample contract, and shows that a one-touch is worth two digital calls when `r = σ²/2`.
+
+Not proved: a rate of convergence, the limit of the American put (`thm:crr-american-put-limit`), and
+the limit of other barrier contracts in the trees.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
