@@ -15,11 +15,6 @@ stock gradient trace. The exponential coordinate change gives the log-price
 trace required by the classical pricing contract. Boundary smoothness is not
 assumed here.
 
-## Main definitions
-
-* `canonicalStockPrice`: the canonical stopping value in normalized stock price `S` instead of log
-  spot, `brownianUsualAmericanPut 1 k h √2 S T`.
-
 ## Main results
 
 * `canonicalStockPrice_exp`, `canonicalStockPrice_eq_log`: the stock-coordinate price at `exp x`
