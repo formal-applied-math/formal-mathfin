@@ -110,7 +110,7 @@ def dynkinPayoff (X Y : ℕ → Ω → ℝ) (τ σ : Ω → ℕ) (ω : Ω) : ℝ
   if τ ω ≤ σ ω then X (τ ω) ω else Y (σ ω) ω
 
 private theorem integrable_dynkinPayoff (hX : ∀ i, Integrable (X i) P)
-    (hY : ∀ i, Integrable (Y i) P) (hXa : Adapted 𝓕 X) (hYa : Adapted 𝓕 Y) {τ σ : Ω → ℕ}
+    (hY : ∀ i, Integrable (Y i) P) {τ σ : Ω → ℕ}
     (hτ : IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ))
     (hσ : IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) (hτN : ∀ ω, τ ω ≤ N)
     (hσN : ∀ ω, σ ω ≤ N) : Integrable (dynkinPayoff X Y τ σ) P := by
@@ -138,7 +138,7 @@ private theorem integrable_dynkinPayoff (hX : ∀ i, Integrable (X i) P)
 /-- The mean of an integrable adapted process at a bounded stopping time is at most its initial
 mean, when each step before the stopping time is a supermartingale step. -/
 private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ → Ω → ℝ}
-    (hU : Adapted 𝓕 U) (hUi : ∀ i, Integrable (U i) P) {κ : Ω → ℕ}
+    (hUi : ∀ i, Integrable (U i) P) {κ : Ω → ℕ}
     (hκ : IsStoppingTime 𝓕 fun ω ↦ (κ ω : WithTop ℕ)) (hκN : ∀ ω, κ ω ≤ N)
     (h : ∀ i < N, ∀ᵐ ω ∂P, i < κ ω → P[U (i + 1) | 𝓕 i] ω ≤ U i ω) :
     ∫ ω, U (κ ω) ω ∂P ≤ ∫ ω, U 0 ω ∂P := by
@@ -157,7 +157,7 @@ private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ �
       ext i
       simp only [Finset.mem_filter, Finset.mem_range]
       exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.trans_le (hκN ω), h⟩⟩
-    simp only [indicator_apply, mem_setOf_eq]
+    simp only [indicator_apply, mem_ofPred_eq]
     rw [← sum_filter, e, sum_range_sub (fun i ↦ U i ω)]
     ring
   simp only [hsum]
@@ -216,7 +216,7 @@ theorem integral_le_payoff {τ σ : Ω → ℕ}
   have hκs := isStoppingTime_min hτ hσ
   have hκN (ω : Ω) : κ ω ≤ N := (min_le_left _ _).trans (hτN ω)
   have h1 : ∫ ω, -V (κ ω) ω ∂P ≤ ∫ ω, -V 0 ω ∂P := by
-    refine integral_stopped_le_of_condExp_le (U := fun i ω ↦ -V i ω) (fun i ↦ (h.adapted i).neg)
+    refine integral_stopped_le_of_condExp_le (U := fun i ω ↦ -V i ω)
       (fun i ↦ (h.integrable i).neg) hκs hκN fun i hi ↦ ?_
     filter_upwards [hbefore i hi, condExp_neg (V (i + 1)) (𝓕 i) (μ := P)] with ω h2 h3 hlt
     change P[-V (i + 1) | 𝓕 i] ω ≤ -V i ω
@@ -227,7 +227,7 @@ theorem integral_le_payoff {τ σ : Ω → ℕ}
     have hb : ∀ ω, (κ ω : WithTop ℕ) ≤ (N : WithTop ℕ) := fun ω ↦ by exact_mod_cast hκN ω
     convert! integrable_stoppedValue ℕ hκs h.integrable hb using 1
   refine h1.trans (integral_mono_ae hiV
-    (integrable_dynkinPayoff hXi hYi hX hY hτ hσ hτN hσN) ?_)
+    (integrable_dynkinPayoff hXi hYi hτ hσ hτN hσN) ?_)
   filter_upwards [hat, h.ae_value_le hXY] with ω h2 h3
   unfold dynkinPayoff
   split_ifs with hle
@@ -250,13 +250,13 @@ theorem integral_payoff_le {τ σ : Ω → ℕ}
   have hκs := isStoppingTime_min hτ hσ
   have hκN (ω : Ω) : κ ω ≤ N := (min_le_left _ _).trans (hτN ω)
   have h1 : ∫ ω, V (κ ω) ω ∂P ≤ ∫ ω, V 0 ω ∂P := by
-    refine integral_stopped_le_of_condExp_le h.adapted h.integrable hκs hκN fun i hi ↦ ?_
+    refine integral_stopped_le_of_condExp_le h.integrable hκs hκN fun i hi ↦ ?_
     filter_upwards [hbefore i hi] with ω h2 hlt
     exact h2 (hlt.trans_le (min_le_right _ _))
   have hiV : Integrable (fun ω ↦ V (κ ω) ω) P := by
     have hb : ∀ ω, (κ ω : WithTop ℕ) ≤ (N : WithTop ℕ) := fun ω ↦ by exact_mod_cast hκN ω
     convert! integrable_stoppedValue ℕ hκs h.integrable hb using 1
-  refine (integral_mono_ae (integrable_dynkinPayoff hXi hYi hX hY hτ hσ hτN hσN) hiV ?_).trans h1
+  refine (integral_mono_ae (integrable_dynkinPayoff hXi hYi hτ hσ hτN hσN) hiV ?_).trans h1
   filter_upwards [hat, h.ae_le_value] with ω h2 h3
   unfold dynkinPayoff
   split_ifs with hle

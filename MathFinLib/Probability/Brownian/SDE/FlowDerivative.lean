@@ -687,7 +687,8 @@ theorem IsTangentFlow.isLpNull_runningSup_sub_sub (hY : IsTangentFlow hB b σ X 
       (hc.measurable_drift.comp (measurable_snd.prodMap measurable_id))
       (measurable_fderiv_uncurry (hc.measurable_drift.comp (measurable_snd.prodMap measurable_id))
         fun z : Ω × ℝ≥0 ↦ hc.differentiable_drift z.2)
-      (ae_of_all _ fun z ↦ hc.differentiable_drift z.2 _) (hT'.mono fun z hz ↦ hK.lipschitz_drift z.2 hz) hXt hXb
+      (ae_of_all _ fun z ↦ hc.differentiable_drift z.2 _)
+      (hT'.mono fun z hz ↦ hK.lipschitz_drift z.2 hz) hXt hXb
       hv h0)
     (.sub_sub_fderiv (K := K) (φ := fun z : Ω × ℝ≥0 ↦ σ z.2)
       (hc.measurable_diffusion.comp (measurable_snd.prodMap measurable_id))

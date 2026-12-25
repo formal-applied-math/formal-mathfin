@@ -1393,6 +1393,7 @@ public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.Loca
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
 -- Exercise-boundary hypertranscendence and the classical solution in the dividend-put market
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
 public import MathFinLib.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity

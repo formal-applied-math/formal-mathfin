@@ -31,10 +31,10 @@ no volatility.
 
 **Convex payoffs.** For two laws with the same mass and mean, the difference of the means of a
 convex payoff is the integral of the differences of the call prices against the second derivative
-measure of the payoff. In particular the time value
-`E f (F_T) - E f (F_0)` of a convex payoff `f` with `f (F_T)` integrable is the integral of the time values of the calls against the second
-derivative measure of `f`. This is an identity of means, the expected form of the
-static replication by calls; `f` need not be differentiable.
+measure of the payoff. In particular the time value `E f (F_T) - E f (F_0)` of a convex payoff `f`
+with `f (F_T)` integrable is the integral of the time values of the calls against the second
+derivative measure of `f`. This is an identity of means, the expected form of the static replication
+by calls; `f` need not be differentiable.
 
 **In a market** with unit numéraire, a continuous asset and a pricing measure `Q` up to `T`, the
 price of the call less the mean of its intrinsic value is half the mean local time at the strike of
@@ -148,8 +148,8 @@ private theorem integral_outPayoff {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) 
     rw [mem_Ico, not_and_or, not_le, not_lt] at hK
     unfold outPayoff
     rcases hK with h | h
-    · rw [if_neg (by linarith), max_eq_right (by linarith)]
-    · rw [if_pos (by linarith), max_eq_right (by linarith)]
+    · rw [ite_eq_right (by linarith), max_eq_right (by linarith)]
+    · rw [ite_eq_left (by linarith), max_eq_right (by linarith)]
   have hm (y : ℝ) : Measurable fun K ↦ outPayoff K y :=
     measurable_outPayoff.comp (measurable_id.prodMk measurable_const)
   have hi : Integrable (fun K ↦ outPayoff K x) ν := by
@@ -171,9 +171,9 @@ private theorem integral_outPayoff {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) 
       = (max (x - K) 0 - max (0 - K) 0) - (Iio (0 : ℝ)).indicator (fun _ ↦ x) K := by
     unfold outPayoff
     rcases le_or_gt 0 K with h | h
-    · rw [if_pos h, indicator_of_notMem (show K ∉ Iio (0 : ℝ) from not_lt.2 h),
+    · rw [ite_eq_left h, indicator_of_notMem (show K ∉ Iio (0 : ℝ) from not_lt.2 h),
         max_eq_right (show 0 - K ≤ 0 by linarith), sub_zero, sub_zero]
-    · rw [if_neg (not_le.2 h), indicator_of_mem (show K ∈ Iio (0 : ℝ) from h),
+    · rw [ite_eq_right (not_le.2 h), indicator_of_mem (show K ∈ Iio (0 : ℝ) from h),
         max_eq_left (show 0 ≤ 0 - K by linarith)]
       rcases le_total x K with h' | h'
       · rw [max_eq_left (sub_nonneg.2 h'), max_eq_right (sub_nonpos.2 h')]
@@ -243,9 +243,9 @@ theorem integral_convex_sub_integral_convex {μ ν : Measure ℝ} [IsFiniteMeasu
         - (if 0 ≤ K then 0 else ∫ x, x ∂ρ - ρ.real univ * K) := by
     have hi : Integrable (fun x ↦ max (x - K) 0) ρ := (hρ.sub (integrable_const K)).pos_part
     split_ifs with h
-    · simp only [outPayoff, if_pos h, sub_zero]
+    · simp only [outPayoff, ite_eq_left h, sub_zero]
     · have e (x : ℝ) : outPayoff K x = max (x - K) 0 - (x - K) := by
-        rw [outPayoff, if_neg h]
+        rw [outPayoff, ite_eq_right h]
         rcases le_total x K with h' | h'
         · rw [max_eq_left (sub_nonneg.2 h'), max_eq_right (sub_nonpos.2 h')]
           ring
@@ -266,10 +266,11 @@ theorem integral_convex_sub_integral_convex {μ ν : Measure ℝ} [IsFiniteMeasu
   rw [integral_sub hi2 hi1, he1, he2, hmass, hmean]
   ring
 
+omit [𝓕.IsComplete P] in
 /-- **The time value of a convex payoff** is the integral of the time values of the calls against
 its second derivative measure: for a martingale `F`, a finite measure and a convex `f` with
 `f (F_T)` integrable, `E f (F_T) - E f (F_0) = ∫ (C (T, K) - C (0, K)) f'' (dK)`. -/
-theorem integral_convex_sub_eq [IsFiniteMeasure P] (hF : Martingale F 𝓕 P) {f : ℝ → ℝ}
+theorem integral_convex_sub_eq (hF : Martingale F 𝓕 P) {f : ℝ → ℝ}
     (hf : ConvexOn ℝ univ f) {T : ℝ≥0} (hi : Integrable (fun ω ↦ f (F T ω)) P) :
     Integrable (fun K ↦ callSurface P F T K - callSurface P F 0 K) hf.secondDerivMeasure ∧
       ∫ ω, f (F T ω) ∂P - ∫ ω, f (F 0 ω) ∂P
@@ -310,9 +311,7 @@ theorem integral_convex_sub_eq [IsFiniteMeasure P] (hF : Martingale F 𝓕 P) {f
   have hc (t : ℝ≥0) (K : ℝ) : ∫ x, max (x - K) 0 ∂P.map (F t) = callSurface P F t K := by
     rw [hmap t (fun x ↦ max (x - K) 0) (by fun_prop)]
     simp only [callSurface, Real.toNNReal_coe]
-  have hc0 (K : ℝ) : ∫ x, max (x - K) 0 ∂P.map (F 0) = callSurface P F 0 K := by
-    simpa only [NNReal.coe_zero] using hc 0 K
-  simp only [hc, hc0] at h
+  simp only [hc] at h
   rw [hmap T f hfc, hmap 0 f hfc] at h
   exact h
 
