@@ -302,14 +302,6 @@ family = "diffusions"
 # cannot be stated yet stays in the catalogue; these nodes are what the library builds toward.
 
 [[node]]
-label = "def:stochastic-volterra-equation"
-title = "Stochastic Volterra equations"
-statement = "A solution of X_t = x₀ + ∫₀ᵗ K(t−s) b(X_s) ds + ∫₀ᵗ K(t−s) σ(X_s) dB_s for a kernel K ∈ L²_loc, possibly singular at 0: a continuous adapted process equal to the right side almost surely at every t, the Itô integral taken for each t of its own integrand s ↦ K(t−s) σ(X_s). Rough volatility is stated in it."
-uses = ["def:ito-integral-clm", "thm:sde-lipschitz-solution"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "def:supercooled-stefan-solution"
 title = "Physical solutions of the supercooled Stefan problem"
 statement = "For an initial density g, a nondecreasing càdlàg loss Λ_t = ∫₀^∞ P(τˣ ≤ t) g(x) dx, where τˣ is the first time x + B − Λ reaches 0, whose jumps obey the physical minimal-jump rule: the mean-field model of default contagion through a common loss."
