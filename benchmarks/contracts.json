@@ -482,7 +482,7 @@
         "formalization_scope": "The first statement is about contract values under a deterministic discount curve; q = 0 is the underlying without dividends. The bounds are parity together with the nonnegative value of the other option. The martingale condition stands for no-arbitrage pricing: the statement does not derive it from the absence of arbitrage. The discount factor comes from exact values at two strikes, not from a least-squares fit to quotes. The second statement is proved in the binomial tree only: the call is worth the European call and the put at least the European put (upper bound), and the European call plus K less the stock dominates the put at every node and is a supermartingale (lower bound). It is not proved for American options in a general or continuous-time market, nor with dividends.",
         "provenance": {
           "model": "Claude Opus 5.6",
-          "note": "Statements and proofs drafted by Claude Opus 5.6 under the contributor's direction."
+          "note": "Statements and proofs drafted by Claude Opus 5.6 under the contributor's direction; review fixes by Claude Sonnet 5.6."
         }
       }
     },
