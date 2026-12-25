@@ -185,7 +185,7 @@ theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ
     AEStronglyMeasurable[ℱ T]
       (contDoleansExp (⇑(itoIntegralCLM hB T φ)) θ T) μ := by
   obtain ⟨ns, -, hlim⟩ := exists_subseq_ae_tendsto_ZTpred_clip hB T hpred φ hφ
-  have hk (k : ℕ) := aestronglyMeasurable_ZTpred hB.toIsPreBrownianReal hB.measurable_eval
+  have hk (k : ℕ) := aestronglyMeasurable_ZTpred hB
     (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) T
   have hmeas : StronglyMeasurable[ℱ T]
       (fun ω ↦ limUnder atTop (fun k ↦ (hk k).mk _ ω)) := by
@@ -349,7 +349,7 @@ theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ)
   have hT := isExpQMartingale_of_novikov hB T hpred φ hφ hNov
   have htail (a : ℝ) {s t : ℝ≥0} (hTs : T ≤ s) (hst : s ≤ t) {A : Set Ω}
       (hA : MeasurableSet[ℱ s] A) :=
-    setIntegral_expDrift_tail hB.toIsPreBrownianReal T hpred
+    setIntegral_expDrift_tail hB T hpred
       (aestronglyMeasurable_contDoleansExp hB T hpred φ hφ)
       (fun ω ↦ (contDoleansExp_pos _ _ _ ω).le) a hTs hst hA
   refine ⟨hT.adapted, hT.zero_start, fun a s t hst _ A hA ↦ ?_⟩

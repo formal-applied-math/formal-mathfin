@@ -171,7 +171,7 @@ private theorem measurable_bandSqClamped (T : ℝ≥0)
   · have h : MeasurableSet[bandAlg ℱ b]
         ((fun z : ℝ≥0 × Ω ↦ ((φ : ℝ≥0 × Ω → ℝ) z) ^ 2) ⁻¹' A
           ∩ Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
-      predictable_le_traceAlg ℱ a b _ (hsq hA)
+      predictable_le_traceAlg a b _ (hsq hA)
     exact h
   · by_cases h0 : (0 : ℝ) ∈ A
     · rw [show (0 : ℝ≥0 × Ω → ℝ) ⁻¹' A = Set.univ from Set.eq_univ_of_forall fun _ ↦ h0,

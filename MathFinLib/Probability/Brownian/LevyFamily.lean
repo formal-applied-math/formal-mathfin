@@ -10,6 +10,7 @@ import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedMartingale
 import MathFinLib.Probability.Brownian.LevyCharacterization
 import MathFinLib.Probability.Dependence.IndepPast
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
+public import BrownianMotion.StochasticIntegral.LocalMartingale
 import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
 import Mathlib.Probability.Independence.Process.HasIndepIncrements.IsGaussianProcess
 

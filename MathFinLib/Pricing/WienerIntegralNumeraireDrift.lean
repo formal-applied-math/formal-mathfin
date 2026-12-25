@@ -293,7 +293,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
   rw [numeraireMeasure_wienerExp_eq_withDensity hW T m_A m_B c_A c_B g_A g_B A₀ hA₀,
     hkernel]
   set θ : ℝ≥0 → Ω → ℝ := fun (s : ℝ≥0) (_ : Ω) ↦ -h (s : ℝ) with hθdef
-  have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) hW
+  have hBrown := Btheta_isBrownianOn_adapted (μ := μ) (θ := θ) (hW.isFilteredPreBrownian hWmeas)
     (fun t ↦ stronglyMeasurable_const)
     (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
     (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T
