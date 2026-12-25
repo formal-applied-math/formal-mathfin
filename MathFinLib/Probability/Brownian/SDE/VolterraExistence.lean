@@ -209,8 +209,10 @@ private theorem exists_lintegral_volterra_rpow_le (hB : IsBrownianFamily B ℱ �
   rw [← hEP]
   calc _ ≤ ∫⁻ ω, c₁ * (c₂ * (W' * P ω) + c₃ * ∑ i, ‖N i t ω‖ₑ ^ p) ∂μ := lintegral_mono hpath
     _ = c₁ * (c₂ * (W' * ∫⁻ ω, P ω ∂μ) + c₃ * ∑ i, ∫⁻ ω, ‖N i t ω‖ₑ ^ p ∂μ) := by
-      rw [lintegral_const_mul _ (((hPm.const_mul W').const_mul c₂).add (hsum.const_mul c₃)),
-        lintegral_add_left ((hPm.const_mul W').const_mul c₂), lintegral_const_mul _
+      have h1 : Measurable fun ω ↦ c₂ * (W' * P ω) := (hPm.const_mul W').const_mul c₂
+      have h2 : Measurable fun ω ↦ c₂ * (W' * P ω) + c₃ * ∑ i, ‖N i t ω‖ₑ ^ p :=
+        h1.add (hsum.const_mul c₃)
+      rw [lintegral_const_mul _ h2, lintegral_add_left h1, lintegral_const_mul _
           (hPm.const_mul W'), lintegral_const_mul _ hPm, lintegral_const_mul _ hsum,
         lintegral_finsetSum _ fun i _ ↦ hNm i]
     _ ≤ c₁ * (c₂ * (W' * ∫⁻ ω, P ω ∂μ) + c₃ * (n * (c₄ * (W' * ∫⁻ ω, P ω ∂μ)))) := by
@@ -349,8 +351,8 @@ theorem IsVolterraSolution.ae_forall_eq_of_lipschitzWith {g X Y : ℝ≥0 → Ω
           (hX.diffusion t ht i j) (hY.diffusion t ht i j) (hsub i j)
         have h4 (i : ι) (j : J) := localItoMod_eq_until (hB.filtered j) (hBc j) (hsub i j)
           (hγ i j) (hτ n) (ae_of_all _ fun ω s _ hs ↦ by
-            simp only [hγdef, (hle s ω hs).1, one_smul, convCoeff, Pi.smul_apply, Pi.sub_apply,
-              smul_eq_mul, mul_sub])
+            simp only [hγdef, (hle s ω hs).1, convCoeff, Pi.smul_apply, Pi.sub_apply,
+              smul_eq_mul, mul_sub, one_mul])
         filter_upwards [hX.equation t ht, hY.equation t ht,
           ae_all_iff.2 fun i ↦ ae_all_iff.2 (h3 i),
           ae_all_iff.2 fun i ↦ ae_all_iff.2 (h4 i)] with ω eX eY e3 e4 htτ
@@ -360,8 +362,8 @@ theorem IsVolterraSolution.ae_forall_eq_of_lipschitzWith {g X Y : ℝ≥0 → Ω
               - ∫ s in Ioc 0 t, convCoeff K b t s (Y s ω) i ∂timeMeasure := by
           rw [← integral_sub (hX.drift t ht i ω) (hY.drift t ht i ω)]
           refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-          simp only [hβdef, (hle s ω (hs.2.trans htτ)).1, one_smul, convCoeff, Pi.smul_apply,
-            Pi.sub_apply, smul_eq_mul, mul_sub]
+          simp only [hβdef, (hle s ω (hs.2.trans htτ)).1, convCoeff, Pi.smul_apply,
+            Pi.sub_apply, smul_eq_mul, mul_sub, one_mul]
         have hnoise : ∑ j, localItoMod (hB.filtered j) (hγ i j) t ω
             = (∑ j, localItoMod (hB.filtered j) (hX.diffusion t ht i j) t ω)
               - ∑ j, localItoMod (hB.filtered j) (hY.diffusion t ht i j) t ω := by
@@ -524,8 +526,8 @@ private lemma exists_lintegral_volterraPart_rpow_le (hBc : ∀ j ω, Continuous 
     (fun i j ↦ (hc t).pathwiseSquareIntegrable hX hXc i j)
   refine h1.trans ?_
   have h2 : ∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2 ∂timeMeasure ≤ W := by
-    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp (f := fun s ↦ t - s)
-      (g := fun r ↦ ‖K r‖ₑ ^ 2) (hKm.eNorm.pow_const 2)]
+    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp
+      (hKm.eNorm.pow_const 2)]
     exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
   have h3 : ∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2
         * ∫⁻ ω, (‖b s (X s ω)‖ₑ + ‖σ s (X s ω)‖ₑ) ^ p ∂μ ∂timeMeasure
@@ -609,8 +611,8 @@ private lemma exists_lintegral_volterraPart_sub_rpow_le
     ring
   refine (lintegral_congr_ae (h2.mono fun ω h ↦ by rw [h])).trans_le (h1.trans ?_)
   have h4 : ∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2 ∂timeMeasure ≤ W := by
-    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp (f := fun s ↦ t - s)
-      (g := fun r ↦ ‖K r‖ₑ ^ 2) (hKm.eNorm.pow_const 2)]
+    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp
+      (hKm.eNorm.pow_const 2)]
     exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
   have h5 : ∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2 * ∫⁻ ω, (‖β s ω‖ₑ + ‖γ s ω‖ₑ) ^ p ∂μ
         ∂timeMeasure
@@ -668,7 +670,7 @@ private lemma lintegral_sq_kernel_sub_le (hKm : Measurable K) {C : ℝ≥0∞} {
         ∂timeMeasure = ∫⁻ u in Ioc 0 s, ‖K ((s - u) + (t - s)) - K (s - u)‖ₑ ^ 2 ∂timeMeasure :=
       setLIntegral_congr_fun measurableSet_Ioc fun u hu ↦ by
         rw [indicator_of_mem (mem_Iic.2 hu.2), add_comm, tsub_add_tsub_cancel hst hu.2]
-    rw [h, (measurePreserving_sub_left_timeMeasure s).lintegral_comp (f := fun u ↦ s - u) hm]
+    rw [h, (measurePreserving_sub_left_timeMeasure s).lintegral_comp hm]
     exact (lintegral_mono_set (Ioc_subset_Ioc_right (hst.trans ht))).trans (hC _ hh).2
   have h2 : ∫⁻ u in Ioc s t, ‖K (t - u) - (Iic s).indicator (fun u ↦ K (s - u)) u‖ₑ ^ 2
       ∂timeMeasure ≤ C * ((t - s : ℝ≥0) : ℝ≥0∞) ^ γ := by
@@ -944,7 +946,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
       ENNReal.mul_ne_top htwo hct, fun X hX hXc t ht ↦ ?_⟩
     have hwm : Measurable fun s ↦ ‖K (t - s)‖ₑ ^ 2 := hw.comp (measurable_const.sub measurable_id)
     have hWt : ∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2 ∂timeMeasure ≤ W := by
-      rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp (f := fun s ↦ t - s) hw]
+      rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp hw]
       exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
     have h1 : ∫⁻ ω, ‖g t + volterraPart hB hc hX hXc t ω‖ₑ ^ p ∂μ
         ≤ 2 ^ (p - 1) * (‖g t‖ₑ ^ p + ∫⁻ ω, ‖volterraPart hB hc hX hXc t ω‖ₑ ^ p ∂μ) := by
@@ -960,9 +962,10 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     refine (mul_le_mul' le_rfl (add_le_add (hG t ht)
       ((hc' X hX hXc t ht).trans (mul_le_mul' le_rfl h2)))).trans_eq ?_
     ring
-  let P : Type _ := {X : ℝ≥0 → Ω → ι → ℝ //
-    StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧ Mom X}
-  have hstep (X : P) : ∃ Z : P, ∀ t, ∀ᵐ ω ∂μ,
+  have hstep (X : {X : ℝ≥0 → Ω → ι → ℝ //
+      StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧ Mom X}) :
+      ∃ Z : {X : ℝ≥0 → Ω → ι → ℝ //
+      StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧ Mom X}, ∀ t, ∀ᵐ ω ∂μ,
       Z.1 t ω = g t + volterraPart hB hc X.2.1 X.2.2.1 t ω := by
     obtain ⟨X, hX, hXc, hXM⟩ := X
     obtain ⟨V, hVa, hVc, hV⟩ := exists_continuous_adapted_version (μ := μ) h0
@@ -981,14 +984,14 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     set W : ℝ≥0∞ := ∫⁻ r in Ioc 0 T, ‖K r‖ₑ ^ 2 ∂timeMeasure with hW
     refine ⟨A + c * (W * M), ENNReal.add_ne_top.2 ⟨hAt, ENNReal.mul_ne_top hct
       (ENNReal.mul_ne_top (hK.lintegral_sq_ne_top T) hMt)⟩, fun t ht ↦ ?_⟩
-    refine (lintegral_congr_ae ((hZ t).mono fun ω h ↦ by rw [h])).trans_le
+    refine (lintegral_congr_ae ((hZ t).mono fun ω h ↦ by dsimp only; rw [h])).trans_le
       ((h X hX hXc t ht).trans (add_le_add le_rfl (mul_le_mul' le_rfl ?_)))
     have hwm : Measurable fun s ↦ ‖K (t - s)‖ₑ ^ 2 := hw.comp (measurable_const.sub measurable_id)
     refine (setLIntegral_mono' measurableSet_Ioc fun s hs ↦
       mul_le_mul' le_rfl (hM s (hs.2.trans ht))).trans ?_
     rw [lintegral_mul_const _ hwm]
     refine mul_le_mul' ?_ le_rfl
-    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp (f := fun s ↦ t - s) hw]
+    rw [(measurePreserving_sub_left_timeMeasure t).lintegral_comp hw]
     exact lintegral_mono_set (Ioc_subset_Ioc_right ht)
   choose Φ hΦ using hstep
   have hX0 : Mom fun t (_ : Ω) ↦ g t := fun T ↦ by
@@ -996,8 +999,11 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     exact ⟨G, hGt, fun t ht ↦ by
       rw [lintegral_const, measure_univ, mul_one]
       exact hG t ht⟩
-  let X0 : P := ⟨fun t _ ↦ g t, fun _ ↦ stronglyMeasurable_const, fun _ ↦ hg, hX0⟩
-  let Z (n : ℕ) : P := Φ^[n] X0
+  let X0 : {X : ℝ≥0 → Ω → ι → ℝ //
+      StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧ Mom X} :=
+    ⟨fun t _ ↦ g t, fun _ ↦ stronglyMeasurable_const, fun _ ↦ hg, hX0⟩
+  let Z (n : ℕ) : {X : ℝ≥0 → Ω → ι → ℝ //
+      StronglyAdapted ℱ X ∧ (∀ ω, Continuous fun t ↦ X t ω) ∧ Mom X} := Φ^[n] X0
   have hZ (n : ℕ) (t : ℝ≥0) : ∀ᵐ ω ∂μ,
       (Z (n + 1)).1 t ω = g t + volterraPart hB hc (Z n).2.1 (Z n).2.2.1 t ω := by
     rw [show Z (n + 1) = Φ (Z n) from Function.iterate_succ_apply' Φ n _]
@@ -1051,7 +1057,8 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
       induction n with
       | zero =>
         intro t ht
-        rw [show Z 0 = X0 from rfl, lintegral_const, measure_univ, mul_one]
+        change ∫⁻ _ : Ω, ‖g t‖ₑ ^ p ∂μ ≤ B₀ * e t
+        rw [lintegral_const, measure_univ, mul_one]
         exact (hG t ht).trans (le_add_self.trans (le_mul_of_one_le_right zero_le (he1 t)))
       | succ n ih =>
         intro t ht
@@ -1104,8 +1111,9 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     set p' : ℝ≥0∞ := ENNReal.ofReal p with hp'
     have hp'0 : p' ≠ 0 := by simpa [hp'] using hp0
     have hp'1 : 1 ≤ p' := by simpa [hp'] using ENNReal.ofReal_le_ofReal hp1
-    have hsn (f : Ω → ι → ℝ) : eLpNorm f p' μ = (∫⁻ ω, ‖f ω‖ₑ ^ p ∂μ) ^ (1 / p) := by
-      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp'0 ENNReal.ofReal_ne_top,
+    have hsn (f : Ω → ι → ℝ) (hfm : AEStronglyMeasurable f μ) :
+        eLpNorm f p' μ = (∫⁻ ω, ‖f ω‖ₑ ^ p ∂μ) ^ (1 / p) := by
+      rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal hp'0 ENNReal.ofReal_ne_top hfm,
         ENNReal.toReal_ofReal hp0.le]
     have hf (n : ℕ) : AEStronglyMeasurable ((Z n).1 t) μ := (hZm n t).aestronglyMeasurable
     set r : ℝ≥0∞ := 2⁻¹ ^ (1 / p) with hr
@@ -1118,7 +1126,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     have hEt : E * (1 - r)⁻¹ ≠ ∞ :=
       ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg (by positivity) hDt) hrt
     have hinc (k : ℕ) : eLpNorm ((Z (k + 1)).1 t - (Z k).1 t) p' μ ≤ E * r ^ k := by
-      rw [hsn]
+      rw [hsn _ ((hf (k + 1)).sub (hf k))]
       refine (ENNReal.rpow_le_rpow (hd k t le_rfl) (by positivity)).trans_eq ?_
       rw [ENNReal.mul_rpow_of_nonneg _ _ (by positivity), hE, hr, ← ENNReal.rpow_natCast,
         ← ENNReal.rpow_natCast, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul, mul_comm (k : ℝ)]
@@ -1137,7 +1145,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
           rw [← Finset.mul_sum, mul_assoc]
           refine mul_le_mul' le_rfl ?_
           rw [Finset.sum_Ico_eq_sum_range]
-          refine (ENNReal.sum_le_tsum _).trans ?_
+          refine (ENNReal.summable.sum_le_tsum _ (fun _ _ ↦ zero_le)).trans ?_
           simp only [pow_add]
           rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric, mul_comm]
           exact mul_le_mul' le_rfl (pow_le_pow_of_le_one zero_le hr1.le hNn)
@@ -1161,7 +1169,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     rw [ENNReal.zero_rpow_of_pos hp0] at h2
     refine h2.congr fun n ↦ ?_
     dsimp only [Function.comp_apply]
-    rw [hsn, ← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
+    rw [hsn _ ((hf n).sub (hYm t).aestronglyMeasurable), ← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
     rfl
   -- the moments of the limit
   have hfatou (F : ℕ → Ω → ι → ℝ) (G : Ω → ι → ℝ) (hF : ∀ n, Measurable (F n))
@@ -1244,7 +1252,7 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
         exact (lintegral_congr_ae ((hXY s).mono fun ω h ↦ by rw [h])).trans_le (hMY s hs.2))
       (by
         rw [lintegral_mul_const _ hwm,
-          (measurePreserving_sub_left_timeMeasure t).lintegral_comp (f := fun s ↦ t - s) hw]
+          (measurePreserving_sub_left_timeMeasure t).lintegral_comp hw]
         exact ENNReal.mul_ne_top (hK.lintegral_sq_ne_top t) hMt)
       (ae_of_all _ fun s ↦ by
         have h := ENNReal.Tendsto.const_mul (a := ‖K (t - s)‖ₑ ^ 2) (hdist s) (Or.inr (hwt _))
@@ -1268,8 +1276,9 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
         rw [e]
         exact hsubr _ _
       refine (lintegral_mono_ae h1).trans ?_
-      rw [lintegral_const_mul' _ _ htwo, lintegral_add_left
-        (((hvm hXa hXc t).sub (hvm (Z n).2.1 (Z n).2.2.1 t)).eNorm.pow_const p)]
+      have h2 : Measurable fun ω ↦ ‖X t ω - (Z (n + 1)).1 t ω‖ₑ ^ p :=
+        ((hXm t).sub (hZm _ t)).eNorm.pow_const p
+      rw [lintegral_const_mul' _ _ htwo, lintegral_add_right _ h2]
       exact mul_le_mul' le_rfl (add_le_add
         (hdiff _ _ hXa hXc (Z n).2.1 (Z n).2.2.1 t le_rfl) le_rfl)
     have h0' : Tendsto (fun n ↦ 2 ^ (p - 1) * (c₁ * (∫⁻ s in Ioc 0 t, ‖K (t - s)‖ₑ ^ 2
@@ -1306,15 +1315,10 @@ theorem exists_isVolterraSolution_of_isLipschitzCoeff (hB : IsBrownianFamily B �
     refine PathIntegrableCoeff.convCoeff hK.measurable (hK.integrableOn_sq t)
       hLc.measurable_drift hLc.measurable_diffusion (fun R ↦ ⟨L * R + L, fun s hs x hx ↦ ?_⟩)
       le_rfl
-    have h {E : Type _} [SeminormedAddCommGroup E] {f : (ι → ℝ) → E} (hf : LipschitzWith L f)
-        (h0 : ‖f 0‖ ≤ L) : ‖f x‖ ≤ L * R + L := by
-      have h1 := hf.norm_sub_le x 0
-      rw [sub_zero] at h1
-      have h2 := norm_le_norm_add_norm_sub' (f x) (f 0)
-      have h3 : (L : ℝ) * ‖x‖ ≤ L * R := mul_le_mul_of_nonneg_left hx L.2
-      linarith
-    exact ⟨h (hLc.lipschitz_drift s hs) (hLc.norm_drift_zero_le s hs),
-      h (hLc.lipschitz_diffusion s hs) (hLc.norm_diffusion_zero_le s hs)⟩
+    have h : (L : ℝ) * (‖x‖ + 1) ≤ L * R + L := by
+      rw [mul_add, mul_one]
+      exact add_le_add (mul_le_mul_of_nonneg_left hx L.2) le_rfl
+    exact ⟨(hLc.norm_drift_le hs x).trans h, (hLc.norm_diffusion_le hs x).trans h⟩
   have hγ := hK.pos
   have hsol {p : ℝ} {X : ℝ≥0 → Ω → ι → ℝ} (hX : StronglyAdapted ℱ X)
       (hXc : ∀ ω, Continuous fun t ↦ X t ω)

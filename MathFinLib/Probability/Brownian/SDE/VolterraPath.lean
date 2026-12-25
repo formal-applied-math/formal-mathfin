@@ -167,7 +167,8 @@ theorem continuous_kernel_integral (hk : Measurable k)
         exact (indicator_of_notMem (s := Iic t) (not_le.2 ht) fun r ↦ k r * f (t - r)).symm
   refine hcut.congr ?_
   filter_upwards [Iio_mem_nhds (lt_add_one a)] with t ht
-  rw [hrev, setIntegral_indicator measurableSet_Iic, Ioc_inter_Iic, min_eq_right (le_of_lt (mem_Iio.1 ht))]
+  rw [hrev, setIntegral_indicator measurableSet_Iic, Ioc_inter_Iic,
+    min_eq_right (le_of_lt (mem_Iio.1 ht))]
 
 /-- The distance of two integrals of a Lipschitz rate, in the weighted norm: if
 `|x s - y s| ≤ D e^{β s}` up to `t`, and `β` makes the kernel small, the integrals are within
