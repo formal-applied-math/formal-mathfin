@@ -125,7 +125,7 @@ theorem isSubgradientAt_iff (hρ : IsConvexRiskMeasure P ρ) {q L : EuclideanSpa
   · have hmax (K : ι → ℝ) : ∑ i, q i * K i - ρ K ≤ ∑ i, q i * L i - ρ L := by
       have h1 := h (toLp 2 K)
       rw [inner_sub_right, hin, hin] at h1
-      simp only [WithLp.ofLp_toLp] at h1
+      simp only at h1
       linarith
     refine ⟨⟨fun i ↦ ?_, ?_⟩, hmax⟩
     · classical
