@@ -72,8 +72,7 @@ local martingale, MSC 60G57, MSC 60G55
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
-open FilteredIto.CommonPredictable (predictableRect generateFrom_predictableRect
-  isPiSystem_predictableRect)
+open FilteredIto.CommonPredictable (generateFrom_predictableRectangles)
 open scoped NNReal ENNReal Topology
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E}
@@ -134,8 +133,8 @@ theorem measurable_markPoint (𝓕 : Filtration ℝ≥0 mΩ) (ω : Ω) :
   ((measurable_markPoint_uncurry (mΩ := mΩ)).comp measurable_prodMk_left).mono le_rfl
     (prod_predictable_le 𝓕)
 
-private theorem isCountablySpanning_predictableRect (𝓕 : Filtration ℝ≥0 mΩ) :
-    IsCountablySpanning (predictableRect 𝓕) := by
+private theorem isCountablySpanning_predictableRectangles (𝓕 : Filtration ℝ≥0 mΩ) :
+    IsCountablySpanning 𝓕.predictableRectangles := by
   refine ⟨fun n ↦ Nat.casesOn n ({⊥} ×ˢ univ) fun k ↦ Ioc 0 ((k : ℝ≥0) + 1) ×ˢ univ, ?_, ?_⟩
   · rintro (_ | k)
     · exact .inl ⟨univ, MeasurableSet.univ, rfl⟩
@@ -148,9 +147,9 @@ private theorem isCountablySpanning_predictableRect (𝓕 : Filtration ℝ≥0 m
 
 private theorem generateFrom_predictable_prod (𝓕 : Filtration ℝ≥0 mΩ) :
     𝓕.predictable.prod mE = MeasurableSpace.generateFrom
-      (image2 (· ×ˢ ·) (predictableRect 𝓕) {B : Set E | MeasurableSet B}) :=
-  (@generateFrom_eq_prod _ _ 𝓕.predictable mE _ _ (generateFrom_predictableRect 𝓕)
-    MeasurableSpace.generateFrom_measurableSet (isCountablySpanning_predictableRect 𝓕)
+      (image2 (· ×ˢ ·) 𝓕.predictableRectangles {B : Set E | MeasurableSet B}) :=
+  (@generateFrom_eq_prod _ _ 𝓕.predictable mE _ _ (generateFrom_predictableRectangles 𝓕)
+    MeasurableSpace.generateFrom_measurableSet (isCountablySpanning_predictableRectangles 𝓕)
     isCountablySpanning_measurableSet).symm
 
 /-- The part of a predictable rectangle which lies in `(0, t] × K`. -/
@@ -178,7 +177,7 @@ namespace HasJumpIntensity
 /-- The count of a predictable rectangle. -/
 private theorem count_rect (h : HasJumpIntensity 𝓕 P m ν) {t : ℝ≥0} {K : Set E}
     (hK : MeasurableSet K) (hKν : ν K ≠ ∞) {C : Set ((ℝ≥0 × Ω) × E)}
-    (hC : C ∈ image2 (· ×ˢ ·) (predictableRect 𝓕) {B : Set E | MeasurableSet B}) :
+    (hC : C ∈ image2 (· ×ˢ ·) 𝓕.predictableRectangles {B : Set E | MeasurableSet B}) :
     Measurable[𝓕 t] (fun ω ↦ m ω (markPoint ω ⁻¹' C ∩ Ioc (0 : ℝ) t ×ˢ K)) ∧
       ∃ c : ℝ≥0∞, ∀ m' : Ω → Measure (ℝ × E), HasJumpIntensity 𝓕 P m' ν →
         ∫⁻ ω, m' ω (markPoint ω ⁻¹' C ∩ Ioc (0 : ℝ) t ×ˢ K) ∂P = c := by
@@ -238,7 +237,8 @@ private theorem count_predictable [IsFiniteMeasure P] [SigmaFinite ν]
     measurable_measure_prodMk_left ((measurable_markPoint_uncurry
       (prod_predictable_le 𝓕 _ hC)).inter (measurable_snd hR))
   induction C, hC using MeasurableSpace.induction_on_inter (generateFrom_predictable_prod 𝓕)
-    ((isPiSystem_predictableRect 𝓕).prod MeasurableSpace.isPiSystem_measurableSet) with
+    (𝓕.isSetSemiring_predictableRectangles.isPiSystem.prod
+      MeasurableSpace.isPiSystem_measurableSet) with
   | empty => simp [aestronglyMeasurable_const]
   | basic C hC =>
     obtain ⟨h1, c, hc⟩ := h.count_rect (t := t) hK hKν hC

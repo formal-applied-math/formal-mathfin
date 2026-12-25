@@ -163,7 +163,7 @@ theorem isClosed_integralSpace (hS : ∀ i, IsIntegrator 𝓕 P (S i)) :
   refine IsSeqClosed.isClosed fun y y₀ hy hlim ↦ ?_
   choose H Y hY hYe using hy
   have hm (n : ℕ) : Martingale (Y n) 𝓕 P :=
-    (martingale_condExp (y n) 𝓕 P).congr_ae (hY n).adapted fun t ↦ (hYe n t).symm
+    (martingale_condExp (y n) 𝓕 P).congr (hY n).adapted fun t ↦ (hYe n t).symm
   -- the values are Cauchy in `L²`, uniformly in time
   have hD (k l : ℕ) (T : ℝ≥0) :
       ∫⁻ ω, ‖(Y k - Y l) T ω‖ₑ ^ 2 ∂P ≤ ‖y k - y l‖ₑ ^ 2 := by
@@ -335,7 +335,7 @@ theorem isSquareIntegrable_of_ae_eq_condExp {κ E : Type*} [LinearOrder κ] [Top
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {𝓖 : Filtration κ mΩ}
     {X : κ → Ω → E} {y : Ω → E} (hy : MemLp y 2 P) (ha : StronglyAdapted 𝓖 X)
     (hc : ∀ ω, IsCadlag (X · ω)) (h : ∀ t, X t =ᵐ[P] P[y | 𝓖 t]) : IsSquareIntegrable X 𝓖 P where
-  martingale := (martingale_condExp y 𝓖 P).congr_ae ha fun t ↦ (h t).symm
+  martingale := (martingale_condExp y 𝓖 P).congr ha fun t ↦ (h t).symm
   cadlag := hc
   bounded := (iSup_le fun t ↦ (eLpNorm_congr_ae (h t)).trans_le
     (eLpNorm_condExp_le_eLpNorm y one_le_two)).trans_lt hy
@@ -406,7 +406,7 @@ private theorem isLocalMartingale_mul_of_mem_orthogonal
     have hZm : Martingale Z 𝓕 P := by
       refine (martingale_mul_increment hXs.martingale hst
         (Y := A.indicator fun _ ↦ (1 : ℝ)) (stronglyMeasurable_const.indicator hA) (C := 1)
-        fun ω ↦ ?_).congr_ae hZ.adapted fun u ↦ ?_
+        fun ω ↦ ?_).congr hZ.adapted fun u ↦ ?_
       · exact (norm_indicator_le_norm_self _ _).trans (by simp)
       · filter_upwards [hZX] with ω h3 using (h3 u).symm
     have hmem : h2.toLp _ ∈ integralSpace P hSi := by

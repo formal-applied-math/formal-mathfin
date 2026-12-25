@@ -536,9 +536,7 @@ theorem _root_.MathFinLib.IsPoissonProcess.isPoissonProcess_marksIn (hN : IsPois
       (fun _ ↦ hA) hst) (le_iSup (fun _ : Unit ↦ MeasurableSpace.comap (fun ω ↦
         marksIn Y A (N t ω) ω - marksIn Y A (N s ω) ω) _) ())
   · obtain ⟨h1, h2, h3⟩ := hN.iIndepFun_marks_restart hY hind hid hNY hst
-    have hm (i : ℕ) : Measurable fun ω ↦ Y (N s ω + i) ω :=
-      (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
-        fun n ↦ hY (n + i)).comp ((hN.measurable s).prodMk measurable_id)
+    have hm := measurable_marks_add (hN.measurable s) hY
     have h4 := (thinned_streams_of_iid_marks hA
       ⟨((hN.measurable t).sub (hN.measurable s)).aemeasurable, hN.map_increment hst⟩ hm h1
       (fun i ↦ (h2 i).identDistrib (h2 0)) h3).1
@@ -586,9 +584,7 @@ theorem _root_.MathFinLib.IsPoissonProcess.iIndepFun_marksIn (hN : IsPoissonProc
     exact ((comap_measurable _).mono le_sup_left le_rfl).add
       ((comap_measurable _).mono le_sup_right le_rfl)
   · obtain ⟨h2, h3, h4⟩ := hN.iIndepFun_marks_restart hY hind hid hNY hst
-    have hm (i : ℕ) : Measurable fun ω ↦ Y (N s ω + i) ω :=
-      (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
-        fun n ↦ hY (n + i)).comp ((hN.measurable s).prodMk measurable_id)
+    have hm := measurable_marks_add (hN.measurable s) hY
     have h5 := PoissonThinning.iIndepFun_marksIn hA hdisj
       ⟨((hN.measurable t).sub (hN.measurable s)).aemeasurable, hN.map_increment hst⟩ hm h2
       (fun i ↦ (h3 i).identDistrib (h3 0)) h4

@@ -19,7 +19,6 @@ from tools.verify.decl_index import DeclIndex
 from tools.verify.downstream import PROVENANCE
 from tools.verify.library import imports, module_name
 from tools.verify.mathfinlib_index import cited_constants, declaration_index, strip_comments
-from tools.verify.program_tree import islands
 from tools.verify.trunk_reach import Reach
 from .records import APPLICATIONS, SHARED, commands, credit, foreign, loosened, preserved, untitled
 
@@ -171,12 +170,12 @@ def tags(source: str) -> dict[str, str]:
 
 
 def check_labels(old: set[str], now: set[str], own: set[str]) -> None:
-    """The issue names the new nodes. One more may tie them to the map, and ``check_nodes`` asks whether it does."""
+    """The issue names the new nodes. One more may be there, and ``check_extra`` asks what it is for."""
     if lost := old - now:
         raise Rejected(f"Put these blueprint nodes back: {', '.join(sorted(lost))}")
     if len(more := now - old - own) > 1:
-        raise Rejected("Keep at most one of these blueprint tags, which the issue does not name, and only if the issue's own "
-                       f"node touches nothing tagged without it: {', '.join(sorted(more))}")
+        raise Rejected("Keep at most one of these blueprint tags, which the issue does not name, and only if a node or "
+                       f"a corpus entry is off the map without it: {', '.join(sorted(more))}")
 
 
 def check_nodes(before: list[dict], after: list[dict], job: dict, index: Path) -> None:
@@ -187,10 +186,6 @@ def check_nodes(before: list[dict], after: list[dict], job: dict, index: Path) -
         raise Rejected(f"Lean reads another declaration behind these blueprint nodes: {', '.join(wrong)}")
     if unproved := [k for k, n in nodes.items() if not n["leanOk"] and old.get(k, n | dict(leanOk=True))["leanOk"]]:
         raise Rejected(f"These blueprint nodes rest on a `sorry`: {', '.join(unproved)}")
-    for label in nodes.keys() - old.keys() - set(job["labels"]):
-        if len(islands(after)) >= len(islands([n for n in after if n["label"] != label])):
-            raise Rejected(f"Remove the blueprint tag {label}. The issue does not name it, and it ties nothing to the map that "
-                           "would stand apart without it. Name its result in the text of the issue's own node")
     for label, node in nodes.items():
         kept = old.get(label, {})
         for dep in sorted(set(node["uses"]) - set(kept.get("uses", ()) if kept.get("name") == node["name"] else ())):
@@ -200,6 +195,14 @@ def check_nodes(before: list[dict], after: list[dict], job: dict, index: Path) -
             if not target or target == node["name"] or target not in reach.closure(node["name"]):
                 raise Rejected(f"The blueprint says {label} uses {dep}, but {node['name']} does not depend on {target}. "
                                f"Take {dep} out of the tag's `uses`. Do not add a step to the proof for its sake.")
+
+
+def check_extra(before: list[dict], after: list[dict], job: dict, index: Path, gate) -> None:
+    """A node the issue does not name stays when another node or a corpus entry would be off the map without it."""
+    for label in {n["label"] for n in after} - {n["label"] for n in before} - set(job["labels"]):
+        if max(map(int, gate("tools.verify.program_tree", index, "--without", label).split())) <= 0:
+            raise Rejected(f"Remove the blueprint tag {label}. The issue does not name it, and without it every node and every "
+                           "corpus entry is still on the map. Name its result in the text of the issue's own node")
 
 
 def blocks(raw: str) -> dict[str, tuple[dict, str]]:

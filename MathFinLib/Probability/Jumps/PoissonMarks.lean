@@ -38,6 +38,7 @@ independent of each other, and together independent of the past, then the proces
 
 ## Main results
 
+* `measurable_marks_add`: the marks from a measurable count on are measurable.
 * `charFunDual_sum_range_poisson`, `iIndepFun_sum_range_poisson`, `indepFun_sum_range_poisson`: the
   sums over a Poisson number of marks.
 * `IsPoissonProcess.hasLaw_indep_marks_restart`, `IsPoissonProcess.iIndepFun_marks_restart`: the
@@ -67,6 +68,12 @@ section OneDate
 
 variable {Ω α : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace α] {μ : Measure Ω}
   {N : Ω → ℕ} {Y : ℕ → Ω → α} {Λ : ℝ≥0}
+
+/-- The marks from the event number `n` on are measurable, for a measurable count `n`. -/
+lemma measurable_marks_add {n : Ω → ℕ} (hn : Measurable n) (hY : ∀ i, Measurable (Y i)) (i : ℕ) :
+    Measurable fun ω ↦ Y (n ω + i) ω :=
+  (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
+    fun n ↦ hY (n + i)).comp (hn.prodMk measurable_id)
 
 /-- **The characteristic function of a sum over a Poisson number of marks.** Let `N` have the
 Poisson law of parameter `Λ`, and let the marks `Y 0, Y 1, …` be independent with one law and
@@ -328,9 +335,7 @@ theorem iIndepFun_marks_restart (hN : IsPoissonProcess N r μ) (hY : ∀ i, Meas
     measurePreserving_snd.hasLaw.comp h
   have h2 (i : ℕ) : HasLaw (fun ω ↦ Y (N s ω + i) ω) (μ.map (Y 0)) μ :=
     (measurePreserving_eval_infinitePi (fun _ : ℕ ↦ μ.map (Y 0)) i).hasLaw.comp h1
-  have hm (i : ℕ) : Measurable fun ω ↦ Y (N s ω + i) ω :=
-    (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
-      fun n ↦ hY (n + i)).comp ((hN.measurable s).prodMk measurable_id)
+  have hm := measurable_marks_add (hN.measurable s) hY
   refine ⟨(iIndepFun_iff_map_fun_eq_infinitePi_map hm).2 ?_, h2,
     (indepFun_iff_hasLaw_prodMk_prod (measurePreserving_fst.hasLaw.comp h) h1).2 h⟩
   exact h1.map_eq.trans (congrArg _ (funext fun i ↦ (h2 i).map_eq.symm))

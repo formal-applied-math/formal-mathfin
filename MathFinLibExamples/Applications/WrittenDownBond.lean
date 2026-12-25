@@ -35,7 +35,7 @@ is assumed. No strategy which pays the claim is constructed.
 
 ## Main results
 
-* `lintegral_payment`: the price `exp (-s T)`, for every `ν`, also if `s` is infinite.
+* `lintegral_payment`: the price `exp (-s T)`, for every σ-finite `ν`, also if `s` is infinite.
 * `lintegral_payment_halving`: 2% a year, half is lost at each event, five years: `exp (-1/20)`.
 * `exists_market`: there is a probability space with such events.
 

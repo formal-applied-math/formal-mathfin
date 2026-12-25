@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -30,7 +30,9 @@ integrable the term-structure of credit spreads is the time-averaged hazard:
 
 * `hazardSurvival_at_zero`: `S(0) = 1`.
 * `hazardSurvival_pos`: positive.
-* `cumHazard_const`: `H(t) = h₀ · t` for constant `h`.
+* `cumHazard_const`, `hazardSurvival_const`: `H(t) = h₀ · t` and `S(t) = exp(-h₀ t)` for constant
+  `h`.
+* `tendsto_cumHazard_const`: a positive constant hazard accumulates without bound.
 * `hazardSurvival_eq_const_survival`: matches `survivalProbability` for
   constant `h`.
 * `creditSpread_eq_time_avg_hazard`: `c(T) = H(T) / T`.
@@ -66,11 +68,10 @@ noncomputable def hazardSurvival (h : ℝ → ℝ) (t : ℝ) : ℝ :=
 lemma hazardSurvival_at_zero (h : ℝ → ℝ) : hazardSurvival h 0 = 1 :=
   survivalFromIntensity_zero h
 
-/-- Hazard survival is strictly positive (an instance of the
-`ExponentialDiscount` principle `discount_pos`; holds regardless of hazard
-sign / integrability). -/
+/-- Hazard survival is strictly positive, whatever the sign or the integrability of the
+hazard. -/
 lemma hazardSurvival_pos (h : ℝ → ℝ) (t : ℝ) : 0 < hazardSurvival h t :=
-  discount_pos _
+  Real.exp_pos _
 
 /-- **Hazard intensity as the negative log-derivative of survival** — the
 recovery direction `h(t) = −d/dt log S(t)`: for continuous `h`, the credit instance of
@@ -87,6 +88,18 @@ lemma cumHazard_const (h_0 t : ℝ) :
   unfold cumHazard cumulativeIntensity
   rw [intervalIntegral.integral_const]
   simp [mul_comm]
+
+/-- At a positive constant hazard the cumulative hazard tends to infinity. -/
+lemma tendsto_cumHazard_const {h_0 : ℝ} (h : 0 < h_0) :
+    Filter.Tendsto (cumHazard fun _ ↦ h_0) Filter.atTop Filter.atTop := by
+  rw [show cumHazard (fun _ ↦ h_0) = fun t ↦ h_0 * t from funext (cumHazard_const h_0)]
+  exact Filter.tendsto_id.const_mul_atTop h
+
+/-- Survival at a constant hazard is exponential: `S(t) = exp(-h_0 t)`. -/
+lemma hazardSurvival_const (h_0 t : ℝ) :
+    hazardSurvival (fun _ ↦ h_0) t = Real.exp (-(h_0 * t)) := by
+  rw [← cumHazard_const h_0 t]
+  rfl
 
 /-- The time-varying model collapses to the constant-hazard `survivalProbability`
 under `t = 0` and constant hazard. -/

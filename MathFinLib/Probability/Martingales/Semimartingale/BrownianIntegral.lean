@@ -88,13 +88,13 @@ theorem localItoMod_simpleProcess_ae_eq (hB : IsFilteredPreBrownian B 𝓕 P)
   have h' : PathwiseSquareIntegrable 𝓕 S ⇑V := .of_bounded V.isStronglyPredictable hc
   have h1 : ∀ᵐ ω ∂P, ∀ t ≤ S, localItoMod hB h' t ω = simpleInt V B t ω := by
     refine ae_forall_eq_of_continuousOn S (localItoMod_continuousOn hB hBc h') (.of_forall fun ω ↦
-      (itoSimpleProcess_pathContinuous hB.measurable_eval hBc V ω).continuousOn) fun t ht ↦ ?_
-    have h2 := itoContinuousMod_modification hB S hB.measurable_eval hBc
+      (itoSimpleProcess_pathContinuous hBc V ω).continuousOn) fun t ht ↦ ?_
+    have h2 := itoContinuousMod_modification hB S hBc
       (simpleAssemblyT (μ := P) S 𝓕 W) ht
     rw [itoProcessCLM_simpleAssemblyT] at h2
     filter_upwards [localItoMod_eq_continuousMod hB hBc h' (simpleAssemblyT (μ := P) S 𝓕 W)
       (coeFn_simpleAssemblyOfMeasure S 𝓕 _ W), h2,
-      (memLp_itoSimpleProcess hB hB.measurable_eval V t).coeFn_toLp] with ω a b c
+      (memLp_itoSimpleProcess hB V t).coeFn_toLp] with ω a b c
     exact (a t ht).trans (b.trans c)
   filter_upwards [localItoMod_eq_of_le_horizon hB hBc h h' (le_max_left T _), h1] with ω a b t ht
   rw [a t ht, b t (ht.trans (le_max_left T _))]

@@ -580,7 +580,93 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure (MathFinLib/Models/Binomial/Market.lean) and americanPrice_market_europeanPutPayoff (MathFinLib/Models/Binomial/AmericanMarket.lean): the deflated exercise value is the discounted put payoff read on the grid, stopping on the grid is discrete stopping (stoppingValue_comp_floorDiv, MathFinLib/Probability/Martingales/GridStopping.lean), and Snell's theorem (snellEnvelope_optimalStopping) identifies the discrete stopping value with the Snell envelope, which is the Bellman price (americanPrice_eq_snellEnvelope). SCOPE: the put payoff only (the exercise right europeanPutPayoff K); the price at time 0; the superhedging characterization is not restated here (it is americanPrice_isLeast_exerciseSuperhedge in MathFinLib/Models/Binomial/AmericanHedge.lean); uniqueness of the pricing measure is not used."
+        "formalization_scope": "Full formal proof. isPricingMeasure_coinFlipMeasure (MathFinLib/Models/Binomial/Market.lean) and americanPrice_market_europeanPutPayoff (MathFinLib/Models/Binomial/AmericanMarket.lean): the deflated exercise value is the discounted put payoff read on the grid, stopping on the grid is discrete stopping (stoppingValue_comp_floorDiv, MathFinLib/Probability/Martingales/GridStopping.lean), and stoppingValue_eq_integral_snellEnvelope identifies the discrete stopping value with the expected Snell envelope, which is the Bellman price (americanPrice_eq_snellEnvelope). SCOPE: the put payoff only (the exercise right europeanPutPayoff K); the price at time 0; the superhedging characterization is not restated here (it is americanPrice_isLeast_exerciseSuperhedge in MathFinLib/Models/Binomial/AmericanHedge.lean); uniqueness of the pricing measure is not used."
+      }
+    },
+    {
+      "id": "mf-crr-american-put-limit",
+      "name": "The American Put of the CRR Market Converges to the Black–Scholes American Put",
+      "domain": "mathematical_finance",
+      "description": "For positive spot, volatility and maturity and any real strike and interest rate, the American put prices of the Cox–Ross–Rubinstein markets converge, as the number of steps grows, to the American put price of the Black–Scholes market. The tree prices are taken under any sequence of measures that price the trees for all sufficiently large step counts, the limit under any pricing measure of the Black–Scholes market, which is driven by a Brownian motion with continuous paths. For a strike that is not positive the claim pays nothing and the statement is 0 → 0. No dividends and no rate of convergence.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.AmericanLimit\n\nopen MathFinLib MathFinLib.Contracts Filter MeasureTheory ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- Market prices of the American put in fine CRR trees converge to its Black–Scholes price. -/\ntheorem crr_market_american_put_price_tendsto_black_scholes {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S₀ m r σ K : ℝ} {T : ℝ≥0} (hS₀ : 0 < S₀) (hσ : 0 < σ) (hT : 0 < T)\n    {P Q : ℕ → Measure (ℕ → Bool)} {Q' : Measure Ω}\n    (hQ : ∀ᶠ n in atTop, (Binomial.crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n))\n    (hQ' : (BlackScholes.market μ hWmeas S₀ m r σ).IsPricingMeasure T Q') :\n    Tendsto (fun n ↦ (Binomial.crrMarket (P n) S₀ r σ T n).americanPrice (Q n)\n        (europeanPutPayoff K) T) atTop\n      (𝓝 ((BlackScholes.market μ hWmeas S₀ m r σ).americanPrice Q' (europeanPutPayoff K) T)) :=\n  tendsto_americanPrice_crrMarket_europeanPutPayoff hW hWmeas hWcont hS₀ hσ hT K hQ hQ'\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "K. Amin and A. Khanna, Convergence of American option values from discrete- to continuous-time financial models, Mathematical Finance 4(4) (1994); J. C. Cox, S. A. Ross and M. Rubinstein, Option pricing: a simplified approach (1979)",
+        "citations": [
+          {
+            "key": "AminKhanna1994",
+            "locator": "cited for the result, the paper was not read"
+          },
+          {
+            "key": "CoxRossRubinstein1979",
+            "locator": "cited for the tree, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of tendsto_americanPrice_crrMarket_europeanPutPayoff (MathFinLib/Models/Binomial/AmericanLimit.lean). Both prices are the supremum over stopping rules in Market.americanPrice, of the exercise right europeanPutPayoff K. Under every pricing measure the price of the tree is its Bellman price, which is the value of stopping a random walk in the log price. The walk is stopped on a coarse grid of dates; the values on the grid converge because the increments of the walk converge weakly; then the grid is refined. The convergence of the path of the walk (Donsker) is not used. SCOPE: one asset without dividends; the Brownian motion has continuous paths; the pricing measures are hypotheses, and they exist for fine trees whose physical flips are independent with one probability in (0, 1) (Binomial.exists_isPricingMeasure_crrMarket) and in the limit (BlackScholes.isPricingMeasure_constGirsanovMeasure). The theorem behind it (tendsto_americanPrice_crrMarket) covers payoffs of the spot that are bounded and uniformly continuous in the log price, so not calls. No rate of convergence, and nothing on the exercise boundary or the hedge of the tree. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-crr-american-put-premium-limit",
+      "name": "The Early-Exercise Premium of the Put on the CRR Tree Converges",
+      "domain": "mathematical_finance",
+      "description": "For positive spot, volatility, maturity and strike and any real interest rate, the American price less the European price of the put in the Cox–Ross–Rubinstein markets converges, as the number of steps grows, to the same difference in the Black–Scholes market. Both tree prices are taken under the same measure, any that prices the tree, for all sufficiently large step counts; the limit is under any pricing measure of the Black–Scholes market, which is driven by a Brownian motion with continuous paths. No dividends and no rate of convergence.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.AmericanLimit\n\nopen MathFinLib MathFinLib.Contracts Filter MeasureTheory ProbabilityTheory\nopen scoped NNReal Topology\n\n/-- The American less the European price of the put in fine CRR trees converges to the same\ndifference in the Black–Scholes market. -/\ntheorem crr_market_put_premium_tendsto_black_scholes {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hW : IsPreBrownianReal W μ)\n    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun t ↦ W t ω)\n    {S₀ m r σ K : ℝ} {T : ℝ≥0} (hS₀ : 0 < S₀) (hσ : 0 < σ) (hT : 0 < T) (hK : 0 < K)\n    {P Q : ℕ → Measure (ℕ → Bool)} {Q' : Measure Ω}\n    (hQ : ∀ᶠ n in atTop, (Binomial.crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n))\n    (hQ' : (BlackScholes.market μ hWmeas S₀ m r σ).IsPricingMeasure T Q') :\n    Tendsto (fun n ↦ (Binomial.crrMarket (P n) S₀ r σ T n).americanPrice (Q n)\n        (europeanPutPayoff K) T -\n        (Binomial.crrMarket (P n) S₀ r σ T n).price (Q n) (europeanPut K T)) atTop\n      (𝓝 ((BlackScholes.market μ hWmeas S₀ m r σ).americanPrice Q' (europeanPutPayoff K) T -\n        (BlackScholes.market μ hWmeas S₀ m r σ).price Q' (europeanPut K T))) :=\n  tendsto_americanPrice_sub_price_crrMarket_put hW hWmeas hWcont hS₀ hσ hT hK hQ hQ'\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "K. Amin and A. Khanna, Convergence of American option values from discrete- to continuous-time financial models, Mathematical Finance 4(4) (1994)",
+        "citations": [
+          {
+            "key": "AminKhanna1994",
+            "locator": "cited for the result, the paper was not read"
+          },
+          {
+            "key": "CoxRossRubinstein1979",
+            "locator": "cited for the tree, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of tendsto_americanPrice_sub_price_crrMarket_put (MathFinLib/Models/Binomial/AmericanLimit.lean): the limit of the American price (tendsto_americanPrice_crrMarket_europeanPutPayoff) less the limit of the European price (tendsto_crr_price_europeanPut), which is the limit of the call and put–call parity on both sides. SCOPE: one asset without dividends; the Brownian motion has continuous paths; the pricing measures are hypotheses. The entry does not say when the limit is positive: for r ≥ 0, BlackScholes.price_europeanPut_lt_americanPrice_iff says that it is exactly when r > 0. No rate of convergence. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-random-walk-stopping-values-limit",
+      "name": "Values of Stopping Random Walks Converge",
+      "domain": "stopping_times",
+      "description": "Let X be adapted to a filtration, with right-continuous paths and started at zero, and let each increment over a time t be independent of the past of the filtration and have the characteristic function exp(tψ). Let the n-th random walk have steps of length h_n → 0 in time, with laws whose characteristic functions φ_n satisfy (φ_n − 1)/h_n → ψ at each point. For a reward F(t, x) that is bounded and uniformly continuous on [0, T] × ℝ, the values of the backward recursion that stops the walks before T converge to the value of stopping F(t, x + X_t) at the stopping times of the filtration bounded by T, uniformly in the starting point x. X may have jumps. No rate of convergence.",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.IndependentIncrements\n\nopen MathFinLib Filter MeasureTheory ProbabilityTheory Set\nopen scoped NNReal Topology\n\n/-- The values of stopping random walks converge to the value of stopping a process with stationary\nindependent increments, uniformly in the starting point. -/\ntheorem random_walk_stopping_values_tendsto {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {μ : ℝ≥0 → Measure ℝ}\n    [∀ t, IsProbabilityMeasure (μ t)] {F : ℝ≥0 → ℝ → ℝ} {T : ℝ≥0} {C : ℝ}\n    {ν : ℕ → Measure ℝ} [∀ n, IsProbabilityMeasure (ν n)] {ψ : ℝ → ℂ} {h : ℕ → ℝ≥0}\n    (hμ : ∀ t ξ, charFun (μ t) ξ = Complex.exp (t * ψ ξ))\n    (hpos : ∀ᶠ n in atTop, 0 < h n) (hh : Tendsto h atTop (𝓝 0))\n    (hν : ∀ ξ, Tendsto (fun n ↦ (charFun (ν n) ξ - 1) / (h n : ℂ)) atTop (𝓝 (ψ ξ)))\n    (hX : Adapted 𝓕 X) (h0 : ∀ᵐ ω ∂P, X 0 ω = 0)\n    (hpath : ∀ᵐ ω ∂P, ∀ t, ContinuousWithinAt (fun s ↦ X s ω) (Ici t) t)\n    (hind : ∀ s t, s ≤ t → Indep (MeasurableSpace.comap (X t - X s) inferInstance) (𝓕 s) P)\n    (hlaw : ∀ s t, s ≤ t → HasLaw (X t - X s) (μ (t - s)) P)\n    (hF : UniformContinuousOn (Function.uncurry F) (Iic T ×ˢ univ))\n    (hC : ∀ t ≤ T, ∀ x, |F t x| ≤ C) :\n    TendstoUniformly\n      (fun n ↦ walkStoppingValue (fun _ ↦ ν n) (fun i ↦ F (i * h n)) ⌊T / h n⌋₊ 0)\n      (fun x ↦ stoppingValue P 𝓕 (fun t ω ↦ F t (x + X t ω)) T) atTop :=\n  tendstoUniformly_walkStoppingValue_stoppingValue hμ hpos hh hν hX h0 hpath hind hlaw hF hC\n"
+      },
+      "metadata": {
+        "chapter": 9,
+        "reference": "K. Amin and A. Khanna, Convergence of American option values from discrete- to continuous-time financial models, Mathematical Finance 4(4) (1994)",
+        "citations": [
+          {
+            "key": "AminKhanna1994",
+            "locator": "cited for the result, the paper was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of tendstoUniformly_walkStoppingValue_stoppingValue (MathFinLib/Models/BlackScholes/American/Stopping/Bermudan/IndependentIncrements.lean) for a sequence of walks. walkStoppingValue is the backward recursion with independent increments; stoppingValue_eq_walkStoppingValue (MathFinLib/Probability/Discrete/WalkStopping.lean) identifies it with the supremum over the stopping times of any filtration to which the walk is adapted and of which its increments are independent. stoppingValue is the supremum over stopping times of the filtration bounded by T. The increments of X are independent of the past of the filtration, and right-continuity and the value at zero are asked almost surely. The existence of X is not part of the entry. SCOPE: state space ℝ, bounded and uniformly continuous rewards, a finite horizon. The convergence of the paths in law is neither used nor concluded. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -728,7 +814,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The pricing-measure clause is isPricingMeasure_constGirsanovMeasure (MathFinLib/Models/BlackScholes/Market.lean). americanPrice_market_europeanPutPayoff and its normalized form in MathFinLib/Models/BlackScholes/American/AmericanMarketPrice.lean. The process W_u + θ min(u, H) is a filtered pre-Brownian motion under the Girsanov measure (isFilteredPreBrownian_girsanovDriver). Up to H the deflated exercise value equals the discounted risk-neutral put reward of that path on every path (exerciseValue_europeanPutPayoff_eq_putRewardAt), so the stopping values agree (stoppingValue_congr); law invariance (americanPutValue_eq_brownianAmericanPut) and the normalization (brownianAmericanPut_normalization) finish. SCOPE: the put without dividends, the price at time 0; the American price is not shown to be a superhedging price; hypotheses: W pre-Brownian, each W t measurable, continuous paths, σ > 0, T ≤ H, K > 0, r ≥ 0, S₀ > 0."
+        "formalization_scope": "Full formal proof. The pricing-measure clause is isPricingMeasure_constGirsanovMeasure (MathFinLib/Models/BlackScholes/Market.lean). americanPrice_market_europeanPutPayoff and its normalized form in MathFinLib/Models/BlackScholes/American/AmericanMarketPrice.lean. The process W_u + θ min(u, H) is a filtered pre-Brownian motion under the Girsanov measure (isFilteredPreBrownian_girsanovDriver). Up to H the deflated exercise value equals the discounted payoff of the risk-neutral asset of that path on every path (exerciseValue_market), so the stopping values agree (stoppingValue_congr), and every pricing measure gives the same value (americanPrice_eq_stoppingValue_of_isPricingMeasure); law invariance (americanPutValue_eq_brownianAmericanPut) and the normalization (brownianAmericanPut_normalization) finish. SCOPE: the put without dividends, the price at time 0; the American price is not shown to be a superhedging price; hypotheses: W pre-Brownian, each W t measurable, continuous paths, σ > 0, T ≤ H, K > 0, r ≥ 0, S₀ > 0."
       }
     },
     {

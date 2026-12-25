@@ -399,7 +399,7 @@ theorem integralProcess_stopped {τ : Ω → WithTop ℝ≥0} (hτs : IsStopping
       SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (V n).val
         (MeasureTheory.stoppedProcess M τ))
     (fun n ↦ (martingale_simpleIntegral hM' (V n).val).stronglyAdapted)
-    (fun n ω ↦ continuous_simpleIntegral _ (hc' ω)) hτ (continuous_stoppedProcess hIc τ)
+    (fun n ω ↦ continuous_simpleIntegral _ (hc' ω)) hτ (fun ω ↦ (hIc ω).stoppedProcess τ)
     (hA'.martingale_integralProcess hM' hL2' T hc' _).stronglyAdapted
     (hA'.continuous_integralProcess hM' hL2' T hc' _) ?_
     (hA'.tendsto_lintegral_simple_sub hM' hL2' T hc' _ V hV')

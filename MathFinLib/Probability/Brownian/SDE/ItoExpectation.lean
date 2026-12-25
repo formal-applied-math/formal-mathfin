@@ -44,7 +44,7 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
   for a system, in the maximum norms.
 * `exists_martingale_sum_localItoMod`: integrals of integrands that are square integrable in time
   and outcome are martingales.
-* `exists_localItoMod_eq_itoIntegralCLMT`: an `L²` Itô integral is the local integral of a process
+* `exists_localItoMod_eq_itoIntegralCLM`: an `L²` Itô integral is the local integral of a process
   with square-integrable paths.
 * `HasItoDifferential.exists_martingale`, `HasItoDifferential.ae_eq_condExp`,
   `HasItoDifferential.setIntegral_eq`: the noise as a martingale, the conditional mean, and the mean
@@ -79,7 +79,7 @@ open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation condExp_sup_nulls)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -88,9 +88,9 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 /-! ### Measurability and size of the coefficients -/
 
 /-- The Cauchy–Schwarz inequality for an integral over `[0, T]`. -/
-theorem sq_setLIntegral_timeMeasure_le {f : ℝ≥0 → ℝ≥0∞} (hf : Measurable f) :
+theorem sq_setLIntegral_timeMeasure_le {f : ℝ≥0 → ℝ≥0∞} :
     (∫⁻ s in Ioc 0 T, f s ∂timeMeasure) ^ 2 ≤ T * ∫⁻ s in Ioc 0 T, f s ^ 2 ∂timeMeasure := by
-  refine (sq_lintegral_le_measure_univ_mul hf.aemeasurable).trans_eq ?_
+  refine (sq_lintegral_le_measure_univ_mul _ _).trans_eq ?_
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
     ENNReal.ofReal_coe_nnreal]
 
@@ -817,11 +817,11 @@ theorem exists_martingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 /-- **Every `L²` Itô integral is a local one.** The integral over `[0, T]` of an element of the
 predictable `L²` space is the local integral of a predictable process with square-integrable paths,
 which is square integrable in time and outcome. The filtration contains the null sets. -/
-theorem exists_localItoMod_eq_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0) {W : ℝ≥0 → Ω → ℝ}
+theorem exists_localItoMod_eq_itoIntegralCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0) {W : ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun t ↦ W t ω)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∃ (w : ℝ≥0 → Ω → ℝ) (hw : PathwiseSquareIntegrable ℱ T w),
-      localItoMod hW hw T =ᵐ[μ] itoIntegralCLMT hW T φ ∧
+      localItoMod hW hw T =ᵐ[μ] itoIntegralCLM hW T φ ∧
         ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖w s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
   have hv : IsStronglyPredictable ℱ fun s ω ↦ φ (s, ω) := Lp.stronglyMeasurable φ
   have hvL : ∀ᵐ ω ∂μ, MemLp (fun s ↦ φ (s, ω)) 2 (timeMeasureT T) := by
@@ -838,7 +838,7 @@ theorem exists_localItoMod_eq_itoIntegralCLMT (h0 : nullsAlg mΩ μ ≤ ℱ 0) {
     filter_upwards [ae_trimMeasureT_of_ae_ae hm hwe] with z h1 using h1.symm
   refine ⟨w, hw, ?_, ?_⟩
   · filter_upwards [localItoMod_eq_continuousMod hW hWc hw φ hφ,
-      CommonContinuous.itoContinuousMod_modification hW T hW.measurable_eval hWc φ le_rfl]
+      CommonContinuous.itoContinuousMod_modification hW T hWc φ le_rfl]
       with ω h1 h2
     rw [h1 T le_rfl, h2, CommonProcessGeneral.itoProcessCLM_terminal_eq hW T φ]
   · have hL : MemLp (Function.uncurry w) 2 (trimMeasureT (μ := μ) T ℱ) :=

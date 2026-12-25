@@ -108,7 +108,7 @@ theorem IsMarkIntegrable.integrableOn_and_markIntegral_eq [SigmaFinite ν]
       simp
     rw [hpre] at h4
     simpa only [timeMeasure, comp_def, markPoint, Real.toNNReal_coe] using h4
-  · rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval,
+  · rw [ItoIntegralL2.timeMeasure_Ioc_eq_interval,
       intervalIntegral.integral_of_le t.coe_nonneg, markIntegral, h1, integral_prod _ h2]
     rfl
 

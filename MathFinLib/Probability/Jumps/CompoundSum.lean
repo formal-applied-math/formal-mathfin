@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -18,8 +18,8 @@ jump-diffusion and the aggregate claims of the Cramér–Lundberg process all re
 object. This file holds the definition and the facts about it that need nothing but the sum
 itself, or at most the law of the count:
 
-* it is measurable as a function of the count and the summands (`measurable_sum_range_prod`, for
-  functions of marks `measurable_sum_range_marks`, and `measurable_compoundSum`);
+* it is measurable as a function of the count and the summands (`measurable_sum_range_marks`,
+  `measurable_compoundSum`);
 * lattice summands have a lattice sum (`ae_lattice_compoundSum`);
 * for a Poisson count independent of identically distributed integrable summands the sum is
   integrable (`integrable_compoundPoisson`, Wald's bound: each `n`-term sum has
@@ -71,8 +71,8 @@ def compoundSum {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω)
 theorem compoundSum_apply {Ω : Type*} (N : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) :
     compoundSum N X ω = ∑ i ∈ Finset.range (N ω), X i ω := rfl
 
-/-- The sum of a function of the first `n` marks is measurable in the count `n` and the marks
-together: the count takes countably many values. -/
+/-- The sum of a function of the first `n` marks is measurable in `n` and the marks together: the
+count takes countably many values. -/
 lemma measurable_sum_range_marks {α E : Type*} [MeasurableSpace α] [AddCommMonoid E]
     [MeasurableSpace E] [MeasurableAdd₂ E] {g : α → E} (hg : Measurable g) :
     Measurable fun p : ℕ × (ℕ → α) ↦ ∑ i ∈ Finset.range p.1, g (p.2 i) := by

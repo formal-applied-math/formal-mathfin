@@ -35,7 +35,7 @@ every date an exercise date: the exercise-everywhere case of
 
 That this price is also the supremum, over all stopping rules of the binomial market, of the
 expected deflated exercise value (`Market.americanPrice`) is
-`americanPrice_market_europeanPutPayoff` (`Models/Binomial/AmericanMarket.lean`), for the put.
+`Contracts.Binomial.americanPrice_market_coinFlipMeasure` (`Models/Binomial/AmericanMarket.lean`).
 Not proved here: any statement about the price at a later time.
 
 ## Main definitions
