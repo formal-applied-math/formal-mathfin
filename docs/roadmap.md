@@ -135,10 +135,10 @@ auctions and the Poisson random measure.
 
 Some planned results stood alone because a definition or a theorem below them was missing. Those are
 on the frontier too: the derivative of a solution in its starting point, the Malliavin derivative,
-Donsker's theorem, viscosity solutions, and the tails of random sums and perpetuities. The integral
-of integrands that are not locally bounded and the optional decomposition for continuous prices were
-among them and are proved (`def:stochastic-integral-general`,
-`thm:optional-decomposition-continuous`).
+Donsker's theorem, and the tails of random sums and perpetuities. The integral of integrands that
+are not locally bounded, the optional decomposition for continuous prices, and viscosity solutions
+with their comparison theorem were among them and are proved (`def:stochastic-integral-general`,
+`thm:optional-decomposition-continuous`, `def:viscosity-solution`, `thm:hjb-viscosity-comparison`).
 
 ## What stays out
 

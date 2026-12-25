@@ -1770,6 +1770,34 @@ Markov property, no PDE — entirely inside the Itô tower. -/
 #guard_msgs (whitespace := lax) in
 #print axioms ConvexOn.ae_exists_hasFDerivAt_subgradient
 
+/-- info: 'MathFinLib.exists_mem_closedSuperjet_of_isLocalMaxOn_sum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_mem_closedSuperjet_of_isLocalMaxOn_sum
+
+/-- info: 'MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn
+
+/-- info: 'MathFinLib.IsViscositySubsolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsViscositySubsolution
+
+/-- info: 'MathFinLib.IsViscositySolution.of_tendstoLocallyUniformlyOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsViscositySolution.of_tendstoLocallyUniformlyOn
+
+/-- info: 'MathFinLib.IsViscositySubsolution.le_of_discounted_hjb' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsViscositySubsolution.le_of_discounted_hjb
+
+/-- info: 'MathFinLib.IsViscositySolution.eq_of_hjbOperator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsViscositySolution.eq_of_hjbOperator
+
+/-- info: 'MathFinLib.diffusionOperator_eq_zakaiGenerator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.diffusionOperator_eq_zakaiGenerator
+
 /-- info: 'MathFinLib.coherentRisk_isLUB' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.coherentRisk_isLUB
