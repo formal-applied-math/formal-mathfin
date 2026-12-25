@@ -4925,6 +4925,11 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_pos_supporting_price
 
+/-- info: 'MathFinLib.IsOptimalPlan' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalPlan
+
 /-- info: 'MathFinLib.exists_shadowPrice' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
