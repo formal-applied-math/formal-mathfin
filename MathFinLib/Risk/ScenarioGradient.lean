@@ -289,7 +289,8 @@ theorem ae_exists_contribution_eq_of_finite (hρ : IsCoherentRiskMeasure P ρ) {
       ∀ s : EuclideanSpace ℝ κ → ι → ℝ,
         (∀ v : EuclideanSpace ℝ κ, s v ∈ worstScenarios ρ (v ᵥ* X)) →
         HasFDerivAt
-          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ)) 0 w := by
+          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ))
+          (0 : EuclideanSpace ℝ κ →L[ℝ] EuclideanSpace ℝ κ) w := by
   filter_upwards [hρ.ae_exists_contribution_eq X] with w hw
   obtain ⟨c, A, -, hexp, hq, hs⟩ := hw
   choose s₀ hs₀ using fun v : EuclideanSpace ℝ κ ↦ hmax (v ᵥ* X)
@@ -412,7 +413,8 @@ theorem ae_exists_contribution_eq_expectedShortfall (hα : α ∈ Ioo 0 1) (X : 
         (∀ v : EuclideanSpace ℝ κ,
           s v ∈ worstScenarios (fun L ↦ expectedShortfall L P α) (v ᵥ* X)) →
         HasFDerivAt
-          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ)) 0 w := by
+          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ))
+          (0 : EuclideanSpace ℝ κ →L[ℝ] EuclideanSpace ℝ κ) w := by
   obtain ⟨S, hS, hmax⟩ := exists_finite_worstScenarios_expectedShortfall P hα
   have hρ : IsCoherentRiskMeasure P (fun L ↦ expectedShortfall L P α) :=
     expectedShortfall_isCoherentRiskMeasure hα
