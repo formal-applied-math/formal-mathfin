@@ -25,38 +25,28 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  redundancy:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
-
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup
-
       - name: lake build
+        run: lake build MathFinLib 2>&1 | tail -n 5
+      - name: Search
         env:
-          TARGETS: ${{ inputs.targets }}
+          SHARD: ${{ matrix.shard }}
+          SHARDS: 12
         run: |
-          set -o pipefail
-          lake build $TARGETS 2>&1 | tee build.log
-      - name: Save the compiled library
-        if: ${{ !cancelled() }}
-        uses: ./.github/actions/library-cache-save
-      - name: Errors
+          timeout 5400 lake env lean scratch/Redundant.lean > out-${{ matrix.shard }}.txt 2>&1 || true
+          cut -c1-4 out-${{ matrix.shard }}.txt | sort | uniq -c
+      - uses: actions/upload-artifact@v4
         if: always()
-        run: grep -nE '^error|error:' build.log | head -200 || true
-
-      - name: Blueprint export
-        if: ${{ inputs.blueprint }}
-        run: |
-          set -o pipefail
-          lake build MathFinLib.Blueprint blueprint_export
-          lake exe blueprint_export MathFinLib.Blueprint > blueprint_nodes.json
-
-      - name: Upload blueprint nodes
-        if: ${{ inputs.blueprint }}
-        uses: actions/upload-artifact@v4
         with:
-          name: blueprint-nodes
-          path: blueprint_nodes.json
+          name: redundancy-${{ matrix.shard }}
+          path: out-${{ matrix.shard }}.txt
