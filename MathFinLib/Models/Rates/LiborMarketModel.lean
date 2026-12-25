@@ -305,7 +305,7 @@ theorem one_add_accrual_mul_rate (k : Fin n) (t : ℝ≥0) (ω : Ω) :
     1 + d.accrual k * d.rate hB k t ω = 1 + d.weight k * Real.exp (d.logRate hB k t ω) := by
   rw [rate, weight, mul_assoc]
 
-private theorem filter_le_eq (k : Fin n) :
+theorem filter_le_eq_insert (k : Fin n) :
     Finset.univ.filter (fun j : Fin n ↦ (k : ℕ) ≤ (j : ℕ)) =
       insert k (Finset.univ.filter (fun j : Fin n ↦ (k : ℕ) + 1 ≤ (j : ℕ))) := by
   ext j
@@ -319,18 +319,18 @@ private theorem filter_le_eq (k : Fin n) :
     · exact le_rfl
     · omega
 
-private theorem notMem_filter_succ (k : Fin n) :
+theorem notMem_filter_succ (k : Fin n) :
     k ∉ Finset.univ.filter (fun j : Fin n ↦ (k : ℕ) + 1 ≤ (j : ℕ)) := by
   simp
 
 theorem laterVol_eq (k : Fin n) (s : ℝ≥0) (ω : Ω) :
     d.laterVol hB k s ω =
       d.volClip k s * d.share k (d.logRate hB k s ω) + d.laterVol hB (k + 1) s ω := by
-  rw [laterVol, laterVol, filter_le_eq, Finset.sum_insert (notMem_filter_succ k)]
+  rw [laterVol, laterVol, filter_le_eq_insert, Finset.sum_insert (notMem_filter_succ k)]
 
 theorem bondRatio_eq (k : Fin n) (t : ℝ≥0) (ω : Ω) :
     d.bondRatio hB k t ω = (1 + d.accrual k * d.rate hB k t ω) * d.bondRatio hB (k + 1) t ω := by
-  rw [bondRatio, bondRatio, filter_le_eq, Finset.prod_insert (notMem_filter_succ k)]
+  rw [bondRatio, bondRatio, filter_le_eq_insert, Finset.prod_insert (notMem_filter_succ k)]
 
 private theorem filter_last (i : ℕ) (hi : n ≤ i) :
     Finset.univ.filter (fun j : Fin n ↦ i ≤ (j : ℕ)) = ∅ := by
