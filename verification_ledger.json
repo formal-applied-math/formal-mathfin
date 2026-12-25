@@ -3419,6 +3419,13 @@
       "input_hash": "8d4f9f70773e32d65bfc80bba66b0075bbc90ddbf65f2ed48b3549c7bb5c6ac0",
       "verified_at_commit": "6bee67ed8"
     },
+    "mf-roll-spread-autocovariance": {
+      "benchmark_file": "market_microstructure.json",
+      "date": "2026-12-23",
+      "elapsed_s": 1.9,
+      "input_hash": "53b9e8717b74155b3b2078884194522723e4d5a0a348ef637f8318a7ced7c2ae",
+      "verified_at_commit": "3e69290"
+    },
     "mf-sabr-fixed-strike-chain-rule": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
