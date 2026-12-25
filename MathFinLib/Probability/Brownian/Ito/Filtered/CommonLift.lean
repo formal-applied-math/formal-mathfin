@@ -76,21 +76,24 @@ theorem predictable_mono (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {X : ℝ≥0 → �
 predictable σ-algebra to the smaller one. -/
 private theorem measurePreserving_id_predictable (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
     @MeasurePreserving (ℝ≥0 × Ω) (ℝ≥0 × Ω) ℱ₂.predictable ℱ₁.predictable id
-      ((ν.prod μ).trim ℱ₂.predictable_le_prod) ((ν.prod μ).trim ℱ₁.predictable_le_prod) := by
-  refine ⟨measurable_id'' (predictable_le hle), ?_⟩
-  rw [← trim_eq_map (predictable_le hle), trim_trim]
+      ((ν.prod μ).trim ℱ₂.predictable_le_prod) ((ν.prod μ).trim ℱ₁.predictable_le_prod) :=
+  @MeasurePreserving.mk _ _ ℱ₂.predictable ℱ₁.predictable _ _ _
+    (measurable_id'' (predictable_le hle))
+    ((trim_eq_map (predictable_le hle)).symm.trans trim_trim)
 
 /-- Linear isometry implementing enlargement of the predictable `L²` space for a time measure:
 composition with the identity, `Lp.compMeasurePreservingₗᵢ`. -/
 def lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
     Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod) →ₗᵢ[ℝ]
       Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) :=
-  Lp.compMeasurePreservingₗᵢ ℝ id (measurePreserving_id_predictable hle ν)
+  @Lp.compMeasurePreservingₗᵢ (ℝ≥0 × Ω) ℝ ℱ₂.predictable 2 _ _ (ℝ≥0 × Ω) ℱ₁.predictable _ ℝ _ _ _ _
+    id (by exact measurePreserving_id_predictable hle ν)
 
 private theorem coeFn_lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
     (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
     (lpLiftOfMeasureLI hle ν f : ℝ≥0 × Ω → ℝ) =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] f :=
-  Lp.coeFn_compMeasurePreserving f (measurePreserving_id_predictable hle ν)
+  @Lp.coeFn_compMeasurePreserving (ℝ≥0 × Ω) ℝ ℱ₂.predictable 2 _ _ (ℝ≥0 × Ω) ℱ₁.predictable _ id f
+    (measurePreserving_id_predictable hle ν)
 
 theorem memLp_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :

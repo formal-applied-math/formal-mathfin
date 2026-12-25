@@ -160,7 +160,8 @@ private lemma exists_continuous_limit [IsFiniteMeasure P] {M : ℝ≥0 → Ω �
   · have hY : Y 0 ω = 0 := by
       simp only [Y, h]
       exact tendsto_const_nhds.limUnder_eq
-    simp only [N, min_eq_left (zero_le : (0 : ℝ≥0) ≤ T), Set.indicator_apply, hY, ite_self]
+    simp only [N, min_eq_left (zero_le : (0 : ℝ≥0) ≤ T)]
+    exact Set.indicator_apply_eq_zero.2 fun _ ↦ hY
   · filter_upwards [measure_eq_zero_iff_ae_notMem.1 hA0] with ω h2
     exact (hgood h2).congr_right fun t ht ↦ by
       simp only [N, min_eq_left ht.2, Set.indicator_of_mem (Set.mem_compl h2)]
@@ -256,8 +257,9 @@ theorem exists_martingale_limit [IsProbabilityMeasure P]
     exact h
   have hsup : Tendsto (fun n ↦ ∫⁻ ω, (⨆ t, ‖X n t ω - N t ω‖ₑ) ^ 2 ∂P) atTop (𝓝 0) := by
     have h : Tendsto (fun n ↦ ENNReal.ofReal 4 * eLpNorm (X n T - M T) 2 P ^ 2) atTop (𝓝 0) := by
-      simpa using ENNReal.Tendsto.const_mul (ENNReal.Tendsto.pow (n := 2) hZ2)
-        (.inr ENNReal.ofReal_ne_top)
+      have h := ENNReal.Tendsto.const_mul (a := ENNReal.ofReal 4)
+        (ENNReal.Tendsto.pow (n := 2) hZ2) (.inr ENNReal.ofReal_ne_top)
+      rwa [zero_pow two_ne_zero, mul_zero] at h
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h (fun _ ↦ zero_le) hle
   have hN2 (t : ℝ≥0) : MemLp (N t) 2 P := by
     have hMt : MemLp (M (min t T)) 2 P := (Lp.memLp Z).condExp one_le_two

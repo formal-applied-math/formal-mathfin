@@ -140,12 +140,14 @@ end Remainder
 section Class
 
 /-- The first partial derivatives of a function in `C²(D)` are continuous on the open set `D`. -/
-theorem continuousOn_pd (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f D) (i : ι) :
+theorem continuousOn_pd {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ) → ℝ}
+    (hf : ContDiffOn ℝ 2 f D) (i : ι) :
     ContinuousOn (pd f i) D :=
   (hf.continuousOn_fderiv_of_isOpen hD (by norm_num)).clm_apply continuousOn_const
 
 /-- The second partial derivatives of a function in `C²(D)` are continuous on the open set `D`. -/
-theorem continuousOn_pd2 (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f D) (i j : ι) :
+theorem continuousOn_pd2 {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ) → ℝ}
+    (hf : ContDiffOn ℝ 2 f D) (i j : ι) :
     ContinuousOn (pd2 f i j) D :=
   (((hf.fderiv_of_isOpen hD (m := 1) one_add_one_eq_two.le).continuousOn_fderiv_of_isOpen hD
     le_rfl).clm_apply continuousOn_const).clm_apply continuousOn_const

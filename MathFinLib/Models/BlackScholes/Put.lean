@@ -50,9 +50,9 @@ open scoped NNReal ENNReal
 
 /-! ### Left-tail completing-the-square (Iic counterpart of `_Ioi` lemma) -/
 
-/-- `Q(Iic a) = Φ(a)` for standard normal. Just `Phi_def` unfolded. -/
+/-- `Q(Iic a) = Φ(a)` for standard normal: `Phi_def` read from right to left. -/
 lemma gaussianReal_Iic_toReal (a : ℝ) :
-    (gaussianReal 0 1 (Set.Iic a)).toReal = Phi a := rfl
+    (gaussianReal 0 1 (Set.Iic a)).toReal = Phi a := (Phi_def a).symm
 
 /-- The shifted Gaussian left-tail integral — the put-side BS computational
 primitive:

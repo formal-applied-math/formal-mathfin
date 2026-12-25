@@ -187,7 +187,7 @@ end Basic
 /-! ### The path measures -/
 
 /-- The path `t ↦ A_{t∧T}(ω)` as a Stieltjes function. -/
-def pathStieltjes (ω : Ω) : StieltjesFunction ℝ≥0 :=
+noncomputable def pathStieltjes (ω : Ω) : StieltjesFunction ℝ≥0 :=
   StieltjesFunction.rightContMono (X := fun t ω ↦ A (min t T) ω)
     (fun ω ↦ (hA.rightContinuous ω).comp_of_monotone_of_continuous
       (ψ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min h le_rfl)

@@ -165,7 +165,7 @@ lemma integral_pow_four_le {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ μ) (
     have h3 : ∫ ω, M n ω ^ 3 * (M (n + 1) ω - M n ω) ∂μ = 0 :=
       LevyQuadraticSums.integral_mul_increment_eq_zero hM n.le_succ
         ((hM.stronglyMeasurable n).pow 3) (C := (n * c) ^ 3) fun ω ↦ by
-          rw [Pi.pow_apply, abs_pow]
+          rw [abs_pow]
           exact pow_le_pow_left₀ (abs_nonneg _) (hXb ω) 3
     obtain ⟨s2, s4⟩ := integral_moment_step (μ := μ) (hXm n).aestronglyMeasurable
       hDm.aestronglyMeasurable ha hc0 hXb (hc n) h1 h3

@@ -18,7 +18,7 @@ risk-neutral lognormal hypothesis:
   where
     d_1 = (log(S_0/K) + (r + σ²/2)T) / (σ√T)
     d_2 = d_1 − σ√T = (log(S_0/K) + (r − σ²/2)T) / (σ√T)
-    Φ(x) = standard normal CDF = (gaussianReal 0 1 (Set.Iic x)).toReal
+    Φ(x) = standard normal CDF = cdf (gaussianReal 0 1) x
 
   Hypothesis: under the risk-neutral measure Q, log(S_T/S_0) is Gaussian with
   mean (r − σ²/2)T and variance σ²T.

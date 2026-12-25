@@ -50,7 +50,7 @@ noncomputable def gbmValue (S₀ μ σ t x : ℝ) : ℝ :=
 /-- From a positive spot the value is one exponential. -/
 theorem gbmValue_eq_exp {S₀ : ℝ} (hS₀ : 0 < S₀) (μ σ t x : ℝ) :
     gbmValue S₀ μ σ t x = Real.exp (Real.log S₀ + (μ - σ ^ 2 / 2) * t + σ * x) := by
-  rw [gbmValue, add_assoc, Real.exp_add, Real.exp_log hS₀]
+  rw [gbmValue, add_assoc, Real.exp_add (Real.log S₀), Real.exp_log hS₀]
 
 /-- Discounting at the rate `r` lowers the drift by `r`. -/
 theorem exp_neg_mul_gbmValue (S₀ μ r σ t x : ℝ) :
