@@ -3158,7 +3158,7 @@
   "For independent finite-state coordinates with possibly varying laws, the conditional expectation\n  of a payoff known at the next date is the average over the next coordinate with its date-specific\n  masses. Specializing to a constant law gives the i.i.d. conditional expectation formula.",
   "name": "MathFinLib.condExp_infinitePi_varying_flipFiltration_succ",
   "module": "MathFinLib.Probability.Discrete.FiniteProductPaths",
-  "line": 178,
+  "line": 180,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:product-path-conditioning",
