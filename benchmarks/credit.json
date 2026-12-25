@@ -1662,11 +1662,11 @@
       },
       "metadata": {
         "chapter": 27,
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., section 27.4 (the tree with default and the node rule); K. Milanov and O. Kounchev, Binomial tree model for convertible bond pricing within equity to credit risk framework, arXiv:1206.1400, Table 2 (the probabilities); Y. Kifer, Dynkin's games and Israeli options, ISRN Probability and Statistics 2013, (2.9), (2.10) and (3.1) (the game)",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., lecture slides, ch. 27 slides 18 to 22, for section 27.4 of the book (the tree with default, the probabilities and the node rule); K. Milanov and O. Kounchev, Binomial tree model for convertible bond pricing within equity to credit risk framework, arXiv:1206.1400, Table 2 (the probabilities); Y. Kifer, Dynkin's games and Israeli options, ISRN Probability and Statistics 2013, (2.9), (2.10) and (3.1) (the game)",
         "citations": [
           {
-            "key": "Hull",
-            "locator": "section 27.4"
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 27 slides 18-22 (section 27.4)"
           },
           {
             "key": "MilanovKounchev2012",

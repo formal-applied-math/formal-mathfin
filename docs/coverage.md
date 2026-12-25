@@ -524,7 +524,8 @@ payment, valued in the market. The bond is worth at most the straight defaultabl
 calls, and exactly that when the call price is out of reach
 (`convertibleBondPrice_le_bond_add_americanCall`, `convertibleBondPrice_eq_bond_add_americanCall`).
 The [worked example](../MathFinLibExamples/Applications/ConvertibleForcedConversion.lean) treats
-forced conversion.
+forced conversion: once the shares are worth the call price, calling at once is optimal for the
+issuer. On a two-step tree the issuer's call is worth 12, the difference between 102 and 90.
 
 Not proved: coupons, dividends, a holder's put, a notice period, a default intensity that depends on
 the stock price, the general Dynkin game for adapted payoff processes, and the limit in the step

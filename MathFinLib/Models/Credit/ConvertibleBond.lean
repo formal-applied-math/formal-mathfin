@@ -10,6 +10,7 @@ public import MathFinLib.Models.Binomial.MertonAmericanCallTree
 public import MathFinLib.Models.Credit.HazardCurve
 public import MathFinLib.Models.Rates.ZCB
 public import MathFinLib.Pricing.DiscreteMarket
+public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Martingales.TimeChange
 public import Mathlib.Probability.Process.HittingTime
 
@@ -26,9 +27,9 @@ the rate and `λ` the default intensity, both per step, the probabilities are
 
 `p_u = (e^r − d e^{−λ}) / (u − d)`, `p_d = (u e^{−λ} − e^r) / (u − d)` and `1 − e^{−λ}`
 
-(`CreditMove.prob`, [Hull], §27.4; [MilanovKounchev2012], Table 2). They are the survival
-probability `e^{−λ}` times the probabilities of the default-free tree at the rate `r + λ`. So the
-rollback is the default-free one at the rate `r + λ`, plus a recovery leg
+(`CreditMove.prob`; [HullOFOD11eSlides], ch. 27 slide 19; [MilanovKounchev2012], Table 2). They are
+the survival probability `e^{−λ}` times the probabilities of the default-free tree at the rate
+`r + λ`. So the rollback is the default-free one at the rate `r + λ`, plus a recovery leg
 (`creditOnePeriodPrice_eq`).
 
 **The recursion.** With `Q₁` the rollback, `Q₂` the call price and `Q₃` the conversion value, a node
@@ -43,8 +44,8 @@ This is Dynkin's game with the holder's payment on ties ([Kifer2013], (2.10) and
 is a backward submartingale argument on the paths of the tree.
 
 The market has three states per step and two assets, so its pricing measure is not unique. The
-default intensity is an input, and the hazard-adjusted law is the pricing measure with that
-intensity (`isPricingMeasure_creditPathLaw`).
+default intensity is an input, and the hazard-adjusted law is a pricing measure
+(`isPricingMeasure_creditPathLaw`).
 
 **Without the call.** A bond whose call price is out of reach is the straight defaultable bond plus
 `κ` American calls struck at `F / κ`, on the default-free tree at the rate `r + λ`
@@ -77,7 +78,9 @@ One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the ye
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §27.4
+* [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
+  slides*][HullOFOD11eSlides], ch. 27 slides 18 to 22 (§27.4 of the book): the tree with default,
+  the probabilities, the node rule and Example 27.1
 * [K. Milanov and O. Kounchev, *Binomial tree model for convertible bond pricing within equity to
   credit risk framework*][MilanovKounchev2012], Table 2
 * [Y. Kifer, *Dynkin's games and Israeli options*][Kifer2013], (2.9), (2.10) and (3.1)
@@ -131,7 +134,8 @@ def factor (u d : ℝ) : CreditMove → ℝ
 
 /-- The risk-neutral probabilities of the three moves at the per-step rate `r` and default
 intensity `lam`: `p_u = (e^r − d e^{−λ})/(u − d)`, `p_d = (u e^{−λ} − e^r)/(u − d)` and
-`1 − e^{−λ}` for a default. -/
+`1 − e^{−λ}` for a default. They are probabilities when `d < e^{r+λ} < u` and `λ ≥ 0`. Outside that
+range a number can be negative, and at `u = d` the first two are `0` by Lean's division by zero. -/
 noncomputable def prob (u d r lam : ℝ) : CreditMove → ℝ
   | up => (Real.exp r - d * Real.exp (-lam)) / (u - d)
   | down => (u * Real.exp (-lam) - Real.exp r) / (u - d)
@@ -188,28 +192,27 @@ private lemma prob_pos (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam) (m :
   | down => rw [prob_down hna.d_lt_u]; exact mul_pos (Real.exp_pos _) (sub_pos.2 hq.2)
   | default => exact sub_pos.2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hlam))
 
-/-- The risk-neutral law of one step: mass `prob u d r lam m` on the move `m`. -/
+/-- The risk-neutral law of one step: mass `prob u d r lam m` on the move `m`. It is a probability
+measure when `d < e^{r+λ} < u` and `λ ≥ 0`; elsewhere a negative number counts as mass `0`, and the
+measure is no law of a step. -/
 noncomputable def stepLaw (u d r lam : ℝ) : Measure CreditMove :=
-  ∑ m, ENNReal.ofReal (prob u d r lam m) • Measure.dirac m
-
-private lemma stepLaw_singleton (m : CreditMove) :
-    stepLaw u d r lam {m} = ENNReal.ofReal (prob u d r lam m) := by
-  simp [stepLaw, Set.indicator_apply]
+  Measure.ofWeights univ (prob u d r lam)
 
 private lemma isProbabilityMeasure_stepLaw (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam) :
-    IsProbabilityMeasure (stepLaw u d r lam) := ⟨by
-  simp [stepLaw,
-    ← ENNReal.ofReal_sum_of_nonneg fun m _ ↦ prob_nonneg hna hlam m, sum_prob hna.d_lt_u]⟩
+    IsProbabilityMeasure (stepLaw u d r lam) :=
+  Measure.isProbabilityMeasure_ofWeights (fun m _ ↦ prob_nonneg hna hlam m) (sum_prob hna.d_lt_u)
 
 private lemma stepLaw_real_singleton (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
     (m : CreditMove) : (stepLaw u d r lam).real {m} = prob u d r lam m := by
-  rw [measureReal_def, stepLaw_singleton, ENNReal.toReal_ofReal (prob_nonneg hna hlam m)]
+  rw [measureReal_def, stepLaw, Measure.ofWeights_singleton,
+    ENNReal.toReal_ofReal (prob_nonneg hna hlam m)]
 
 end CreditMove
 
 /-- The one-period price in the tree with default: state-price pricing of `Vu` after an up move,
 `Vd` after a down move and the recovery `R` on default, at the state prices
-`e^{−r} · CreditMove.prob`. -/
+`e^{−r} · CreditMove.prob`. It is a price when `d < e^{r+λ} < u` and `λ ≥ 0`; elsewhere the state
+prices can be negative or, at `u = d`, meaningless. -/
 noncomputable def creditOnePeriodPrice (u d r lam Vu Vd R : ℝ) : ℝ :=
   statePricePricing univ (fun m ↦ Real.exp (-r) * CreditMove.prob u d r lam m)
     fun | .up => Vu | .down => Vd | .default => R
@@ -242,7 +245,8 @@ structure ConvertibleTerms where
 
 /-- The value of a convertible bond with `n` steps to go at the stock price `S`. At maturity it is
 the larger of conversion and face. Before, with `Q₁` the rollback, `Q₂` the call price and `Q₃` the
-conversion value, it is `max (min Q₁ Q₂) Q₃`. -/
+conversion value, it is `max (min Q₁ Q₂) Q₃`. As for `creditOnePeriodPrice`, it is a price when
+`d < e^{r+λ} < u` and `λ ≥ 0`. -/
 noncomputable def convertibleBondPrice (u d r lam : ℝ) (b : ConvertibleTerms) : ℕ → ℝ → ℝ
   | 0, S => max (b.ratio * S) b.face
   | n + 1, S =>
@@ -445,7 +449,8 @@ noncomputable def creditMarket (P : Measure (ℕ → CreditMove)) (S₀ u d r : 
     (fun _ ↦ creditSpot S₀ u d) (fun n ↦ Real.exp (r * n)) (fun _ ↦ Real.exp_pos _) fun _ n ↦
       stronglyMeasurable_flipFiltration_iff.2 (pathAdaptedAt_creditSpot S₀ u d n)
 
-/-- The risk-neutral law of the moves: independent draws from `CreditMove.stepLaw`. -/
+/-- The risk-neutral law of the moves: independent draws from `CreditMove.stepLaw`. When that is not
+a probability measure, the infinite product is the zero measure. -/
 noncomputable def creditPathLaw (u d r lam : ℝ) : Measure (ℕ → CreditMove) :=
   Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam
 
@@ -494,7 +499,7 @@ theorem isPricingMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam)) (hlam
           push_cast
           ring_nf
   have hpos (m : CreditMove) : 0 < CreditMove.stepLaw u d r lam {m} := by
-    rw [CreditMove.stepLaw_singleton]
+    rw [CreditMove.stepLaw, Measure.ofWeights_singleton]
     exact ENNReal.ofReal_pos.2 (CreditMove.prob_pos hna hlam m)
   exact ⟨inferInstance,
     trim_flipFiltration_absolutelyContinuous (map_flips_absolutelyContinuous _ _ hν _),
@@ -532,7 +537,10 @@ noncomputable def ConvertibleTerms.contract (b : ConvertibleTerms) (N : ℕ)
   .pay (convertibleSettlement N τ σ ω) (b.settlementPayoff N τ (convertibleSettlement N τ σ ω) ω)
 
 /-- The value of the bond in the market with default when the holder converts at `τ` and the issuer
-calls at `σ`. The physical law does not enter a value; the risk-neutral one stands in its place. -/
+calls at `σ`. The physical law does not enter a value; the risk-neutral one stands in its place. The
+number is a value when `d < e^{r+λ} < u`, `λ ≥ 0`, and `τ` and `σ` are stopping times of
+`flipFiltration`. When `creditPathLaw` is the zero measure it is `0`. A rule that looks ahead is not
+excluded by the definition. -/
 noncomputable def convertibleGameValue (S₀ u d r lam : ℝ) (b : ConvertibleTerms) (N : ℕ)
     (τ σ : (ℕ → CreditMove) → WithTop ℕ) : ℝ :=
   HasCashflows.valueOf (creditPathLaw u d r lam)
