@@ -173,6 +173,11 @@ difference = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalIntrinsicPremium",
 ]
 
+# A spot derivative, less the premium in units of the foreign currency.
+sensitivities = [
+  "MathFinLib.fxPremiumIncludedDelta",
+]
+
 # Premium cash flows and their accrued balance before valuation.
 premium_flows = [
   "MathFinLib.Contracts.cdsPremiumAccount", "MathFinLib.Contracts.cdsPremiumLeg",

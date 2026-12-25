@@ -113,6 +113,7 @@ public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
+public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
 public import MathFinLibExamples.Applications.VannaVolgaWings
@@ -400,6 +401,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.
+* `Applications.UsdJpyAtTheMoney`: a dollar–yen at-the-money volatility belongs to a strike two yen
+  lower when the delta includes the premium, and, at that volatility, a premium-included delta of
+  1/4 belongs to a call struck on each side of it.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
 * `Applications.VannaVolgaWings`: the vanna-volga method gives the call and put at the

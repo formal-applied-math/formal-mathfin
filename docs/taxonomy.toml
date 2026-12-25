@@ -279,6 +279,7 @@ modules = [
   "MathFinLib.Models.ModelFree.MarketCallPrice", "MathFinLib.Models.ModelFree.RoperConverse",
   "MathFinLib.Models.ModelFree.BreedenLitzenberger", "MathFinLib.Models.ModelFree.CalendarArbitrage",
   "MathFinLib.Markets.FxSmileQuotes", "MathFinLib.Markets.FxVannaVolga",
+  "MathFinLib.Markets.FxPremiumIncludedDelta",
   "MathFinLib.Models.BlackScholes.ImpliedVolatility",
   "MathFinLib.Models.BlackScholes.BisectionIV", "MathFinLib.Models.BlackScholes.LargeStrikeBounds",
   "MathFinLib.Models.ModelFree.LargeStrike.ImpliedVolLargeStrike",
@@ -550,7 +551,8 @@ blurb = "local, stochastic and rough volatility, the smile"
 hue = "--fam-volatility"
 modules = ["MathFinLib.Models.LocalVol", "MathFinLib.Models.StochVol", "MathFinLib.Models.ModelFree.SVI",
   "MathFinLib.Models.ModelFree.SpxVix", "MathFinLib.Markets.FxSmileQuotes",
-  "MathFinLib.Markets.FxVannaVolga"]
+  "MathFinLib.Markets.FxVannaVolga",
+  "MathFinLib.Markets.FxPremiumIncludedDelta"]
 
 [[family]]
 key = "jumps"

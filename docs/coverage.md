@@ -644,6 +644,31 @@ Not proved: whether the path exceeds the boundary `√(2t log log t)` itself at 
 times, and the integral test which decides such questions; Strassen's functional law; the law for
 random walks, for Brownian motion in several dimensions and for continuous local martingales.
 
+### The premium-included delta of FX options (2026-12-25)
+
+One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
+[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The corpus goes from
+1557 to 1558 entries, 1519 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
+§3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9), for the definition,
+§1.4, Table 3, for the at-the-money strikes and deltas and §1.5 for the strikes of a given delta.
+
+- `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
+  currency. For the Garman–Kohlhagen call and put it is `(K/S) e^{−r_d τ} Φ(d₂)` and
+  `−(K/S) e^{−r_d τ} Φ(−d₂)`, derived from the contract values `bsDivCallPrice` and `bsDivPutPrice`.
+- The delta-neutral straddle has strike `F e^{σ²τ/2}` for the Black–Scholes delta
+  (`deriv_bsDivStraddle_eq_zero_iff`) and `F e^{−σ²τ/2}` for the premium-included delta
+  (`fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff`).
+- A premium-included call delta below the at-the-money one has a strike on each side of the
+  at-the-money strike (`exists_two_strikes_fxPremiumIncludedDelta_call`), and a put delta has exactly
+  one strike (`existsUnique_strike_fxPremiumIncludedDelta_put`).
+
+The [application](../MathFinLibExamples/Applications/UsdJpyAtTheMoney.lean) reads the paper's
+dollar–yen quote: its at-the-money strike is between 92.5 and 92.6 yen, against 94.6 to 94.7 with
+the Black–Scholes delta.
+
+Not proved: a volatility that depends on the strike, that a call level has exactly two strikes, and
+the strike at which the premium-included call delta is largest.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
