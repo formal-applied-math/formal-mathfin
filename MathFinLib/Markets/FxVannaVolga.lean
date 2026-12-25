@@ -365,7 +365,8 @@ theorem price_eq (r S T σ Ka Kc Kp σc σp bs : ℝ) (x : Fin 3 → ℝ) :
         (strategies r S T Ka Kc Kp σ σc σp 1 - strategies r S T Ka Kc Kp σ σ σ 1)
       + weights r S T σ Ka Kc Kp x 2 *
         (strategies r S T Ka Kc Kp σ σc σp 2 - strategies r S T Ka Kc Kp σ σ σ 2) := by
-  have h : strategies r S T Ka Kc Kp σ σc σp 0 = strategies r S T Ka Kc Kp σ σ σ 0 := rfl
+  have h : strategies r S T Ka Kc Kp σ σc σp 0 = strategies r S T Ka Kc Kp σ σ σ 0 := by
+    simp only [strategies, cons_val_zero]
   simp only [price, dotProduct, Fin.sum_univ_three, Pi.sub_apply, h, sub_self, mul_zero, zero_add,
     add_assoc]
 

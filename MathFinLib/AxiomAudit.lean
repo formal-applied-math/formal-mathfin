@@ -5050,7 +5050,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isRiskParity_iff_componentVaR_eq
 
-end MathFinLib.AxiomAudit
 
 /-- info: 'MathFinLib.DeFi.price_lpPayoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -10031,6 +10030,31 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin
 
+/-- info: 'MathFinLib.isProbabilityMeasure_mpMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isProbabilityMeasure_mpMeasure
+
+/-- info: 'MathFinLib.support_mpMeasure_of_le_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.support_mpMeasure_of_le_one
+
+/-- info: 'MathFinLib.support_mpMeasure_of_one_lt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.support_mpMeasure_of_one_lt
+
+/-- info: 'MathFinLib.integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix
+
+/-- info: 'MathFinLib.mpMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mpMeasure
+
 /-! ## The vanna-volga price and the broker strangle -/
 
 /-- info: 'MathFinLib.hasVolGreeks_bsCallPrice' depends on axioms:
@@ -10102,3 +10126,5 @@ characteristic function of the Bates model. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.VannaVolga.strangle_eq_value
+
+end MathFinLib.AxiomAudit
