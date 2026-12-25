@@ -505,33 +505,6 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
-### The CEV European call (2026-12-25)
-
-One `full` entry in `benchmarks/volatility_smile.json`: `mf-cev-european-call` (modules
-`Models/LocalVol/CEV/`: `Model`, `TransitionLaw`, `CallPrice`). It delivers `thm:cev-call`.
-
-Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`, absorbed at zero:
-
-- The process exists on every filtration that carries a Brownian motion with every path continuous
-  and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space
-  carries one (`exists_space_isAbsorbedCEV`). The proof is the one for the SABR forward, now stated
-  for any continuous adapted volatility (`SABR.exists_absorbed_of_version`).
-- `P(S_T > K)` is a noncentral chi-squared probability for every `K ≥ 0`
-  (`IsAbsorbedCEV.measure_gt`). The derivation starts from the stochastic equation and uses no
-  transition density. `E[S_T] = S₀e^{rT}` follows (`IsAbsorbedCEV.integral_eq`).
-- The given measure is a pricing measure of the market of `S` and `e^{rt}` up to the horizon `T`
-  (`isPricingMeasure_market`), and the call has the printed closed form
-  (`price_europeanCall_of_rate_ne_zero`; `price_europeanCall` includes the rate zero).
-
-New ingredient: Schroder's identity between the noncentral chi-squared laws with `2ν + 2` and `2ν`
-degrees of freedom (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`). A measure on `ℝ` is
-determined by finite values of its Laplace transform on `(0, 2)`
-(`measure_eq_of_lintegral_exp_neg`, `Probability/Laws/LaplaceUniqueness`). The incomplete gamma
-recursion in `Probability/Jumps/PoissonCounting` now holds for every real shape.
-
-Not proved: the Markov property and the joint law at several dates, uniqueness of the pricing
-measure, and the case `β ≥ 1`.
-
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
@@ -1579,7 +1552,34 @@ Two `full` entries in `benchmarks/distributions.json`: `dist-noncentral-chi-squa
 least one, independent `N(mᵢ, 1)` variables has this law with `δ` the number of summands and
 `λ = ∑ mᵢ²`. The new Gaussian ingredient is the moment-generating function of the square of an
 `N(m, v)` variable (`mgf_sq_gaussianReal`). No density or distribution function of the law is
-derived there. The CEV call price above is written with its distribution function.
+derived there. The CEV call price below is written with its distribution function.
+
+### The CEV European call (2026-12-25)
+
+One `full` entry in `benchmarks/volatility_smile.json`: `mf-cev-european-call` (modules
+`Models/LocalVol/CEV/`: `Model`, `TransitionLaw`, `CallPrice`). It delivers `thm:cev-call`.
+
+Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`, absorbed at zero:
+
+- The process exists on every filtration that carries a Brownian motion with every path continuous
+  and whose σ-algebra at time zero contains the null sets (`exists_isAbsorbedCEV`), and some space
+  carries one (`exists_space_isAbsorbedCEV`). The proof is the one for the SABR forward, now stated
+  for any continuous adapted volatility (`SABR.exists_absorbed_of_version`).
+- `P(S_T > K)` is a noncentral chi-squared probability for every `K ≥ 0`
+  (`IsAbsorbedCEV.measure_gt`). The derivation starts from the stochastic equation and uses no
+  transition density. `E[S_T] = S₀e^{rT}` follows (`IsAbsorbedCEV.integral_eq`).
+- The given measure is a pricing measure of the market of `S` and `e^{rt}` up to the horizon `T`
+  (`isPricingMeasure_market`), and the call has the printed closed form
+  (`price_europeanCall_of_rate_ne_zero`; `price_europeanCall` includes the rate zero).
+
+New ingredient: Schroder's identity between the noncentral chi-squared laws with `2ν + 2` and `2ν`
+degrees of freedom (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`). A measure on `ℝ` is
+determined by finite values of its Laplace transform on `(0, 2)`
+(`measure_eq_of_lintegral_exp_neg`, `Probability/Laws/LaplaceUniqueness`). The incomplete gamma
+recursion in `Probability/Jumps/PoissonCounting` now holds for every real shape.
+
+Not proved: the Markov property and the joint law at several dates, uniqueness of the pricing
+measure, and the case `β ≥ 1`.
 
 ### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
 
