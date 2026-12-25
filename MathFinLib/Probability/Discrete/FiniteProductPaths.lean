@@ -28,6 +28,8 @@ surely. The one-asset and correlated two-asset CRR models choose different alpha
 * `condExp_infinitePi_flipFiltration_succ` computes conditional expectation at a node.
 * `martingale_infinitePi_of_oneStep` turns the node recursion into a martingale.
 * `map_flips_infinitePi` gives the finite product law of the observed prefix.
+* `map_flips_absolutelyContinuous`: a one-step law that charges every point dominates every other on
+  finite prefixes.
 
 ## References
 
@@ -243,6 +245,20 @@ theorem map_flips_infinitePi (n : ℕ) :
   simpa only [Measure.infinitePi_eq_pi] using
     (Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ ↦ ν)
       (f := (Fin.val : Fin n → ℕ)) Fin.val_injective)
+
+variable {ν} in
+/-- **A law that charges every point dominates finite prefixes.** If the one-step law `ν` gives each
+point positive mass, the law of the first `n` independent draws from any `μ` is absolutely
+continuous with respect to that of the first `n` draws from `ν`. -/
+theorem map_flips_absolutelyContinuous (μ : Measure α) (hν : ∀ a, 0 < ν {a}) (n : ℕ) :
+    (Measure.infinitePi fun _ : ℕ ↦ μ).map (flips n)
+      ≪ (Measure.infinitePi fun _ : ℕ ↦ ν).map (flips n) := by
+  refine Measure.AbsolutelyContinuous.mk fun S _ h0 ↦ ?_
+  rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+  · exact measure_empty
+  · have h := measure_mono_null (Set.singleton_subset_iff.2 hx) h0
+    rw [map_flips_infinitePi, Measure.pi_singleton] at h
+    exact absurd h (prod_ne_zero_iff.2 fun i _ ↦ (hν (x i)).ne')
 
 /-- The next observation of a product path is independent of its observed prefix. -/
 lemma indep_infinitePi_flipFiltration (n : ℕ) :

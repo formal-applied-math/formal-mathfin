@@ -48,30 +48,41 @@ default intensity is an input. For `0 < d < e^{r+λ} < u` and `λ > 0`, and a ph
 independent draws in which all three moves are possible, the hazard-adjusted law is a pricing
 measure (`isPricingMeasure_creditPathLaw`).
 
-**Without the call.** A bond whose call price is out of reach is the straight defaultable bond plus
-`κ` American calls struck at `F / κ`, on the default-free tree at the rate `r + λ`
-(`convertibleBondPrice_eq_bond_add_americanCall`). With any call price that sum is an upper bound
-(`convertibleBondPrice_le_bond_add_americanCall`).
+**Without the call.** Let `0 < d < e^{r+λ} < u`, `λ ≥ 0`, `κ > 0` and `R ≥ 0`. The bond is worth at
+most the straight defaultable bond plus `κ` American calls struck at `F / κ`, on the default-free
+tree at the rate `r + λ`, whatever the call price (`convertibleBondPrice_le_bond_add_americanCall`).
+It is worth exactly that when also `r + λ ≥ 0`, `F ≥ 0`, the stock price is non-negative and the
+call price is out of reach (`convertibleBondPrice_eq_bond_add_americanCall`).
 
 One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the yearly numbers times
 `Δt`. The bond pays no coupon, the stock pays no dividend, and the holder has no put.
 
 ## Main definitions
 
-* `CreditMove`, `CreditMove.prob`, `CreditMove.stepLaw`: one step of the tree and its law.
+* `CreditMove`, `CreditMove.factor`, `CreditMove.prob`, `CreditMove.stepLaw`: one step of the tree,
+  what it does to the stock, and its law.
 * `creditOnePeriodPrice`: the rollback, by state prices.
 * `ConvertibleTerms`, `convertibleBondPrice`: the terms of the bond and its tree value.
 * `defaultableBondPrice`: the straight bond.
 * `creditSpot`, `creditMarket`, `creditPathLaw`: the stock, the market and its risk-neutral law.
+* `ConvertibleSettled`, `convertibleSettlement`, `ConvertibleTerms.settlementPayoff`: when the bond
+  is settled and what it then pays.
 * `ConvertibleTerms.contract`, `convertibleGameValue`: the bond and its value for a pair of stopping
   times.
 * `conversionTime`, `callTime`: the rules of the holder and the issuer.
 
 ## Main results
 
+* `CreditMove.prob_up`, `CreditMove.prob_down`: the probabilities are the survival probability
+  times those of the default-free tree at the rate `r + λ`.
 * `creditOnePeriodPrice_eq`: the rollback is the default-free one at the rate `r + λ` plus a
   recovery leg.
+* `ratio_mul_le_convertibleBondPrice`, `convertibleBondPrice_succ_le`: the bond is worth at least
+  its conversion value and, before maturity, at most what a call pays.
+* `defaultableBondPrice_succ`: the straight bond satisfies the same one-period recursion.
+* `pathAdaptedAt_creditSpot`: the stock after `n` moves is a function of those moves.
 * `isPricingMeasure_creditPathLaw`: the hazard-adjusted law prices the market.
+* `isStoppingTime_conversionTime`, `isStoppingTime_callTime`: both rules are stopping times.
 * `convertibleBondPrice_saddle`, `convertibleGameValue_optimal`: the tree value is the value of the
   game.
 * `convertibleBondPrice_eq_bond_add_americanCall`, `convertibleBondPrice_le_bond_add_americanCall`:
@@ -153,9 +164,9 @@ lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) :=
 
 /-- Survival times the default-free tree at the rate `r + λ`, down move:
 `p_d = e^{−λ} · (1 − crrUpProb u d (r + λ))`. -/
-lemma prob_down (hud : d < u) :
+lemma prob_down (hud : u ≠ d) :
     prob u d r lam down = Real.exp (-lam) * (1 - crrUpProb u d (r + lam)) := by
-  have : u - d ≠ 0 := (sub_pos.2 hud).ne'
+  have : u - d ≠ 0 := sub_ne_zero.2 hud
   rw [prob, crrUpProb,
     show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf]
   field_simp
@@ -163,13 +174,13 @@ lemma prob_down (hud : d < u) :
 
 /-- The three probabilities sum to one. -/
 private lemma sum_prob (hud : d < u) : ∑ m, prob u d r lam m = 1 := by
-  rw [sum_eq, prob_up, prob_down hud, prob]
+  rw [sum_eq, prob_up, prob_down hud.ne', prob]
   ring
 
 /-- The expected growth of the stock over one step is `e^r`, defaults included. -/
 private lemma sum_prob_mul_factor (hud : d < u) :
     ∑ m, prob u d r lam m * factor u d m = Real.exp r := by
-  rw [sum_eq, prob_up, prob_down hud,
+  rw [sum_eq, prob_up, prob_down hud.ne',
     show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf,
     ← crrUpProb_mul_up_add_of_lt u d (r + lam) hud]
   simp only [factor]
@@ -181,7 +192,9 @@ private lemma prob_nonneg (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
   have hq := crrUpProb_mem_Ioo hna
   cases m with
   | up => rw [prob_up]; exact mul_nonneg (Real.exp_pos _).le hq.1.le
-  | down => rw [prob_down hna.d_lt_u]; exact mul_nonneg (Real.exp_pos _).le (sub_nonneg.2 hq.2.le)
+  | down =>
+    rw [prob_down hna.d_lt_u.ne']
+    exact mul_nonneg (Real.exp_pos _).le (sub_nonneg.2 hq.2.le)
   | default => exact sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 hlam))
 
 /-- With `λ > 0` all three moves have positive probability. -/
@@ -190,7 +203,7 @@ private lemma prob_pos (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam) (m :
   have hq := crrUpProb_mem_Ioo hna
   cases m with
   | up => rw [prob_up]; exact mul_pos (Real.exp_pos _) hq.1
-  | down => rw [prob_down hna.d_lt_u]; exact mul_pos (Real.exp_pos _) (sub_pos.2 hq.2)
+  | down => rw [prob_down hna.d_lt_u.ne']; exact mul_pos (Real.exp_pos _) (sub_pos.2 hq.2)
   | default => exact sub_pos.2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hlam))
 
 /-- The risk-neutral law of one step: mass `prob u d r lam m` on the move `m`. It is a probability
@@ -222,7 +235,7 @@ variable {u d r lam : ℝ}
 
 /-- **The hazard-adjusted rollback is the default-free one at the rate `r + λ`, plus the
 recovery leg** `e^{−r}(1 − e^{−λ}) R`. -/
-theorem creditOnePeriodPrice_eq (hud : d < u) (Vu Vd R : ℝ) :
+theorem creditOnePeriodPrice_eq (hud : u ≠ d) (Vu Vd R : ℝ) :
     creditOnePeriodPrice u d r lam Vu Vd R
       = binomialOptionPriceOnePeriod u d (r + lam) Vu Vd
         + Real.exp (-r) * (1 - Real.exp (-lam)) * R := by
@@ -287,7 +300,7 @@ private lemma zcbPrice_from_zero (t : ℝ) : zcbPrice r 0 t = Real.exp (-(r * t)
   rw [zcbPrice_eq_formula, constantRateFactor, sub_zero]
 
 /-- The straight bond satisfies the same one-period recursion, with no option in it. -/
-theorem defaultableBondPrice_succ (hud : d < u) (face recovery : ℝ) (n : ℕ) :
+theorem defaultableBondPrice_succ (hud : u ≠ d) (face recovery : ℝ) (n : ℕ) :
     defaultableBondPrice r lam face recovery (n + 1)
       = creditOnePeriodPrice u d r lam (defaultableBondPrice r lam face recovery n)
         (defaultableBondPrice r lam face recovery n) recovery := by
@@ -330,8 +343,8 @@ private lemma bondPlusCall_succ (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ 
       = creditOnePeriodPrice u d r lam (bondPlusCall u d r lam b n (S * u))
         (bondPlusCall u d r lam b n (S * d)) b.recovery := by
   simp only [bondPlusCall, americanCallPrice_eq_binomialPrice hna hr (div_nonneg hF hκ.le),
-    binomialPrice_succ_eq_onePeriod, defaultableBondPrice_succ hna.d_lt_u,
-    creditOnePeriodPrice_eq hna.d_lt_u, binomialOptionPriceOnePeriod_eq_formula]
+    binomialPrice_succ_eq_onePeriod, defaultableBondPrice_succ hna.d_lt_u.ne',
+    creditOnePeriodPrice_eq hna.d_lt_u.ne', binomialOptionPriceOnePeriod_eq_formula]
   ring
 
 private lemma creditOnePeriodPrice_bondPlusCall_le (hud : d < u) (hκ : 0 < b.ratio) (n : ℕ)
@@ -342,14 +355,14 @@ private lemma creditOnePeriodPrice_bondPlusCall_le (hud : d < u) (hκ : 0 < b.ra
     (binomialOptionPriceOnePeriod u d (r + lam)
       (americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n (S * u))
       (americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n (S * d)))) hκ.le
-  simp only [bondPlusCall, americanPrice_succ, defaultableBondPrice_succ hud,
-    creditOnePeriodPrice_eq hud, binomialOptionPriceOnePeriod_eq_formula] at h ⊢
+  simp only [bondPlusCall, americanPrice_succ, defaultableBondPrice_succ hud.ne',
+    creditOnePeriodPrice_eq hud.ne', binomialOptionPriceOnePeriod_eq_formula] at h ⊢
   linarith
 
 private lemma creditOnePeriodPrice_mono (hna : BinomialNoArb u d (r + lam)) {Vu Vu' Vd Vd' R : ℝ}
     (hu : Vu ≤ Vu') (hd : Vd ≤ Vd') :
     creditOnePeriodPrice u d r lam Vu Vd R ≤ creditOnePeriodPrice u d r lam Vu' Vd' R := by
-  rw [creditOnePeriodPrice_eq hna.d_lt_u, creditOnePeriodPrice_eq hna.d_lt_u]
+  rw [creditOnePeriodPrice_eq hna.d_lt_u.ne', creditOnePeriodPrice_eq hna.d_lt_u.ne']
   exact add_le_add_left (binomialOptionPriceOnePeriod_mono hna hu hd) _
 
 private lemma onePeriod_ratio_mul (hud : d < u) (κ S : ℝ) :
@@ -365,7 +378,7 @@ private lemma ratio_mul_le_bondPlusCall (hna : BinomialNoArb u d (r + lam)) (hla
   | zero => rw [bondPlusCall_zero b hκ]; exact le_max_left _ _
   | succ n ih =>
     refine le_trans ?_ (creditOnePeriodPrice_bondPlusCall_le b hna.d_lt_u hκ n S)
-    rw [creditOnePeriodPrice_eq hna.d_lt_u]
+    rw [creditOnePeriodPrice_eq hna.d_lt_u.ne']
     have hleg : 0 ≤ Real.exp (-r) * (1 - Real.exp (-lam)) * b.recovery :=
       mul_nonneg (mul_nonneg (Real.exp_pos _).le
         (sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 hlam)))) hR
@@ -401,11 +414,12 @@ private lemma bondPlusCall_le (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ r 
     simp only [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero]
     simp [hF, this]
   | succ n ih =>
-    rw [bondPlusCall_succ b hna hr hκ hF, defaultableBondPrice_succ hna.d_lt_u]
+    rw [bondPlusCall_succ b hna hr hκ hF, defaultableBondPrice_succ hna.d_lt_u.ne']
     refine (creditOnePeriodPrice_mono hna (ih (mul_nonneg hS hna.u_pos.le))
       (ih (mul_nonneg hS hna.d_pos.le))).trans_eq ?_
     have h := onePeriod_ratio_mul (r := r + lam) hna.d_lt_u b.ratio S
-    simp only [creditOnePeriodPrice_eq hna.d_lt_u, binomialOptionPriceOnePeriod_eq_formula] at h ⊢
+    simp only [creditOnePeriodPrice_eq hna.d_lt_u.ne', binomialOptionPriceOnePeriod_eq_formula]
+      at h ⊢
     linear_combination h
 
 /-- **A convertible that is never called is the straight bond plus `ratio` American calls** struck
@@ -467,17 +481,6 @@ a probability measure, the infinite product is the zero measure. -/
 noncomputable def creditPathLaw (u d r lam : ℝ) : Measure (ℕ → CreditMove) :=
   Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam
 
-private lemma map_flips_absolutelyContinuous (μ ν : Measure CreditMove)
-    [IsProbabilityMeasure ν] (hν : ∀ m, 0 < ν {m}) (n : ℕ) :
-    (Measure.infinitePi fun _ : ℕ ↦ μ).map (flips n)
-      ≪ (Measure.infinitePi fun _ : ℕ ↦ ν).map (flips n) := by
-  refine Measure.AbsolutelyContinuous.mk fun S _ h0 ↦ ?_
-  rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
-  · exact measure_empty
-  · have h := measure_mono_null (Set.singleton_subset_iff.2 hx) h0
-    rw [map_flips_infinitePi, Measure.pi_singleton] at h
-    exact absurd h (prod_ne_zero_iff.2 fun i _ ↦ (hν (x i)).ne')
-
 /-- **The hazard-adjusted law is a pricing measure of the market with default**, when
 `0 < d < e^{r+λ} < u` and `λ > 0`, for any physical law of independent draws in which all three
 moves are possible. The deflated stock is a martingale because `p_u u + p_d d = e^r`. -/
@@ -515,8 +518,8 @@ theorem isPricingMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam)) (hlam
     rw [CreditMove.stepLaw, Measure.ofWeights_singleton]
     exact ENNReal.ofReal_pos.2 (CreditMove.prob_pos hna hlam m)
   exact ⟨inferInstance,
-    trim_flipFiltration_absolutelyContinuous (map_flips_absolutelyContinuous _ _ hν _),
-    trim_flipFiltration_absolutelyContinuous (map_flips_absolutelyContinuous _ _ hpos _),
+    trim_flipFiltration_absolutelyContinuous (map_flips_absolutelyContinuous _ hν _),
+    trim_flipFiltration_absolutelyContinuous (map_flips_absolutelyContinuous _ hpos _),
     fun ⟨⟩ ↦ martingale_min_of_martingale hM T⟩
 
 /-! ### The bond as a contract, for a conversion time and a call time -/
