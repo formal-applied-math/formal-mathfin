@@ -38,7 +38,6 @@ motions have continuous paths.
 * `ito_at_stop`: Itô's formula at a bounded stopping time, with a remainder of mean zero.
 * `IsSolutionIn.le_mul_measureReal`: the lower bound from a subsolution.
 * `IsSolutionIn.lintegral_le`: the upper bound from a nonnegative supersolution.
-* `SolvesSDE.isSolutionIn`: a solution on `[0, ∞)` is a solution up to the exit from any set.
 
 ## References
 
@@ -153,21 +152,6 @@ structure IsSolutionIn (hB : IsBrownianFamily B ℱ μ) {A : (ι → ℝ) → ι
         (fun ω ↦ (hS i j).comp (continuous ω))) i t ω
 
 omit [Fintype ι] [DecidableEq ι] in
-/-- A solution of `dX = A(X) dt + S(X) dB` on `[0, ∞)` that starts at `y` is a solution up to the
-exit from any set. So the comparison theorems of this file hold for it. For Lipschitz coefficients
-`IsLipschitzCoeff.exists_solvesSDE_forall_start` gives such a solution. -/
-theorem _root_.MathFinLib.FilteredIto.SolvesSDE.isSolutionIn {hB : IsBrownianFamily B ℱ μ}
-    {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ} {X : Ω → C(ℝ≥0, ι → ℝ)}
-    (h : SolvesSDE hB (fun _ ↦ A) (fun _ ↦ S) X) (hA : ∀ i, Continuous fun x ↦ A x i)
-    (hS : ∀ i j, Continuous fun x ↦ S x i j) (U : Set (ι → ℝ)) (T : ℝ≥0) {y : ι → ℝ}
-    (hy : ∀ ω, X ω 0 = y) : IsSolutionIn hB hA hS U T y fun t ω ↦ X ω t where
-  adapted := (h T).adapted
-  continuous ω := (X ω).continuous
-  initial := hy
-  equation := by
-    filter_upwards [(h T).equation] with ω hω t ht _ i
-    simpa only [localState, AdaptedDrift.driftPath, hy ω] using hω t ht i
-
 namespace IsSolutionIn
 
 variable {hB : IsBrownianFamily B ℱ μ} {A : (ι → ℝ) → ι → ℝ} {S : (ι → ℝ) → ι → J → ℝ}
