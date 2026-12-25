@@ -331,6 +331,7 @@ import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Risk.AcceptanceSet
+import MathFinLib.Risk.ScenarioGradient
 import MathFinLib.Risk.EntropicRisk
 import MathFinLib.Risk.DistortionRisk
 import MathFinLib.Risk.DynamicSuperhedging
@@ -442,6 +443,7 @@ import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
 import MathFinLib.Models.Jumps.JumpDiffusionMerton
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+import MathFinLib.Probability.Analysis.AlexandrovTheorem
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
 import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 import MathFinLib.Pricing.RobustAmericanPrice
@@ -1288,6 +1290,16 @@ attribute [blueprint "thm:stiemke"
   engine of the finite-space fundamental theorem: applied to the gains subspace it yields
   the equivalent martingale measure. -/)]
   MathFinLib.exists_pos_dual_of_disjoint_stdSimplex
+
+attribute [blueprint "thm:alexandrov"
+  (title := "Alexandrov's theorem")
+  (statement := /-- A convex function $f$ on an open convex set of a finite-dimensional real inner
+  product space has at almost every point $x$ of the set, for Lebesgue measure, the expansion
+  $f(x+h) = f(x) + \langle p, h\rangle + \tfrac12\langle Ah, h\rangle + o(\|h\|^2)$ with a positive
+  semidefinite symmetric operator $A$. At these points every choice of subgradients is
+  differentiable with the derivative $A$. The proof applies Rademacher's theorem to the proximal
+  map. The second-order step of the theory of viscosity solutions rests on it. -/)]
+  ConvexOn.ae_exists_hasFDerivAt_subgradient
 
 attribute [blueprint "thm:isometry-extension"
   (title := "An isometry on a dense subspace extends to the closure")
@@ -4959,6 +4971,18 @@ attribute [blueprint "thm:coherent-risk-representation"
   probability vectors. The general representation on $L^\infty(\Omega,P)$ uses the Fatou
   property. On a finite space the property follows from coherence. -/)]
   MathFinLib.coherentRisk_isLUB
+
+attribute [blueprint "thm:coherent-risk-contributions"
+  (title := "Risk contributions are unique at almost every portfolio")
+  (uses := ["def:coherent-risk-measure", "thm:coherent-risk-representation", "thm:alexandrov"])
+  (statement := /-- Let $\rho$ be a coherent risk measure on a finite state space and $X$ the matrix
+  of the losses of one unit of each line in each state. A worst-case scenario of a loss $L$ is a
+  representing probability vector $q$ with $\sum_i q_iL_i = \rho(L)$, and $\rho$ has the gradient $q$
+  at $L$ if and only if $q$ is the only one (`IsCoherentRiskMeasure.hasGradientAt_iff`). At almost
+  every vector $w$ of sizes all worst-case scenarios of $wX$ give the lines the same expected
+  losses $Xq$. They are the gradient of $w \mapsto \rho(wX)$, the Euler allocation, and are
+  differentiable at $w$ for every choice of the scenarios. Nothing is said about a given $w$. -/)]
+  MathFinLib.IsCoherentRiskMeasure.ae_exists_contribution_eq
 
 attribute [blueprint "thm:convex-risk-representation"
   (title := "Representation of convex risk measures")

@@ -506,6 +506,31 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Alexandrov's theorem and unique risk contributions (2026-12-25)
+
+Three new `full` entries. `mf-alexandrov-second-order-expansion`
+([AlexandrovTheorem](../MathFinLib/Probability/Analysis/AlexandrovTheorem.lean)): a convex function
+on an open convex set of a finite-dimensional real inner product space has a second-order expansion
+at almost every point of the set, with a positive semidefinite symmetric operator, and every choice
+of subgradients is differentiable there with this derivative
+(`ConvexOn.ae_exists_hasFDerivAt_subgradient`). The module has the case of a semiconvex function and
+the comparison of two expansions at a local maximum of the difference.
+
+`mf-coherent-risk-gradient-unique-scenario` and `mf-euler-contributions-ae-unique`
+([ScenarioGradient](../MathFinLib/Risk/ScenarioGradient.lean)): on a finite state space a coherent
+risk measure has a gradient at a loss exactly when the loss has only one worst-case scenario, and
+the gradient is this scenario. At almost every vector of sizes all worst-case scenarios give the
+lines of a firm the same contributions, which are the Euler allocation. The
+[worked example](../MathFinLibExamples/Applications/TiedScenarios.lean) has two desks and four
+equally likely scenarios. At equal sizes the charge of one desk can be anything from `4` to `6`,
+next to them it is `4` or `6`, and with sizes from a law with a density it is determined with
+probability one.
+
+Not proved: a second derivative in a neighbourhood, or anything about the singular part of the
+second derivative of a convex function; the contributions at a given vector of sizes; an infinite
+state space; that the derivative of the contributions is `0` almost everywhere for expected
+shortfall.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`

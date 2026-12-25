@@ -731,6 +731,35 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-alexandrov-second-order-expansion",
+      "name": "Alexandrov's Theorem",
+      "description": "Alexandrov's theorem. Let f be a convex function on an open convex subset s of a finite-dimensional real inner product space, and μ an additive Haar measure, for example Lebesgue measure. For μ-almost every x in s there are a vector p and a positive semidefinite symmetric operator A with f(x+h) = f(x) + ⟨p,h⟩ + ½⟨Ah,h⟩ + o(‖h‖²) as h → 0, and every choice of subgradients of f on s, as a function of the point, has the derivative A at x.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Analysis.AlexandrovTheorem\n\nopen MeasureTheory Filter Asymptotics\nopen scoped Topology RealInnerProductSpace\n\n/-- A convex function on an open convex set has a second-order Taylor expansion at almost every\npoint of the set. -/\ntheorem alexandrov_second_order_expansion {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]\n    {s : Set E} (hs : IsOpen s) {f : E → ℝ} (hf : ConvexOn ℝ s f) :\n    ∀ᵐ x ∂μ, x ∈ s → ∃ (p : E) (A : E →L[ℝ] E), A.IsPositive ∧\n      ((fun h ↦ f (x + h) - f x - ⟪p, h⟫ - ⟪A h, h⟫ / 2) =o[𝓝 0] fun h ↦ ‖h‖ ^ 2) ∧\n      ∀ σ : E → E, (∀ y ∈ s, ∀ z ∈ s, f y + ⟪σ y, z - y⟫ ≤ f z) → HasFDerivAt σ A x :=\n  ConvexOn.ae_exists_hasFDerivAt_subgradient hs hf\n"
+      },
+      "metadata": {
+        "reference": "Crandall, Ishii and Lions, User's guide to viscosity solutions of second order partial differential equations (Bulletin of the AMS 27, 1992), Theorem A.2",
+        "citations": [
+          {
+            "key": "CrandallIshiiLions1992",
+            "locator": "Theorem A.2"
+          },
+          {
+            "key": "Rockafellar1970",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Lives in MathFinLib/Probability/Analysis/AlexandrovTheorem.lean and is derived from Rademacher's theorem for the proximal map, the null image of the points with a singular derivative and the gradient of the Moreau envelope. The source states the expansion for semiconvex functions on the whole space; here the function is convex on an open convex set, and the module has the semiconvex case (ae_exists_hasSecondOrderExpansionAt_of_convexOn_add). The derivative of the subgradients is not in the source's statement. SCOPE: an expansion at the point; nothing is said about a second derivative in a neighbourhood, and the singular part of the second derivative is not seen: a function that is piecewise linear with a kink has the operator 0 at almost every point. Finite dimension only.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }
