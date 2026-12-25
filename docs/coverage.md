@@ -921,7 +921,7 @@ family of independent ones, of a filtration. `sc-thm-7.1.1` is the textbook theo
 function, at all times up to the horizon at once, with the local Itô integral; `sc-thm-7.1.2` is the
 time-dependent one. The formulas for one Brownian motion on its own filtration are deleted, with the
 second construction of a localised Itô integral that they used. Removed entries and their
-replacements are listed in [migration-v3.md](migration-v3.md). The dated sections below this one
+replacements are listed in [migration-v4.md](migration-v4.md). The dated sections below this one
 record earlier states of the library and name declarations that no longer exist.
 
 ### The forward equation of the Ornstein–Uhlenbeck density (2026-12-25)
@@ -1446,7 +1446,7 @@ Crank–Nicolson schemes, which the frontier node `thm:finite-difference-scheme`
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`
 and `sc-heston-existence-uniqueness-in-law`, in benchmarks/stochastic_calculus.json. Twelve entries
 are restated on the common theory, most of them with fewer hypotheses, and five that had become cases
-of others are removed ([list](migration-v3.md#corpus-entries-that-were-removed)). Modules in
+of others are removed ([list](migration-v4.md#corpus-entries-that-were-removed)). Modules in
 `Probability/Brownian/SDE/`: `ItoSolution`, `PicardIteration`, `Pasting`, `ScalarSolution`,
 `ScalarComparison`, `HolderSolution`, `LinearEquation`, `SquareRootDiffusion`, `FeynmanKac`,
 `ExponentialAffine`; and `Models/StochVol/Heston/State` and `PricingEquation`.

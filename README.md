@@ -175,13 +175,14 @@ To depend on it, add to your `lakefile.toml`, with a `lean-toolchain` matching t
 [[require]]
 name = "MathFinLib"
 git = "https://github.com/formal-applied-math/mathfinlib"
-rev = "v3.1.0"
+rev = "v4.0.0"
 ```
 
 and `import MathFinLib`. [`scripts/reproduce.sh`](scripts/reproduce.sh) reproduces a release's claims
 from its tag; [`docs/README.md`](docs/README.md) indexes the rest of the documentation.
 
-For upgrades from v2, see the [MathFinLib migration guide](docs/migration-v3.md).
+For upgrades from v3, see [Upgrading to v4](docs/migration-v4.md), and from v2 the
+[MathFinLib migration guide](docs/migration-v3.md).
 
 ## Contributors
 
