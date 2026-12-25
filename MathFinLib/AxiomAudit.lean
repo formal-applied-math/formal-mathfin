@@ -7616,6 +7616,36 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasDerivAt_black76CallPrice_spot
 
+/-! ### Exponential-moment indices and the stock-price models of a law (2026-12-25) -/
+
+/-- info: 'MathFinLib.Market.revealed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.revealed
+
+/-- info: 'MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff
+
+/-- info: 'MathFinLib.Market.isStockPriceModel_ofLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.isStockPriceModel_ofLaw
+
+/-- info: 'MathFinLib.Market.map_asset_ofLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.map_asset_ofLaw
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.isStockPriceModel_market' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.isStockPriceModel_market
+
+/-- info: 'MathFinLib.tailExpMomentIndex_expSpreadLaw_eq_liminf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tailExpMomentIndex_expSpreadLaw_eq_liminf
+
+/-- info: 'MathFinLib.expAtomLaw_eq_tilted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.expAtomLaw_eq_tilted
+
 /-! ### Uniswap v3 fee growth (2026-12-19) -/
 
 /-- info: 'MathFinLib.DeFi.feeGrowthInside_eq_outside_sub' depends on axioms:

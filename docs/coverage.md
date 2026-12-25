@@ -4607,7 +4607,7 @@ horizon, and an example of a value that is not integrable (entry
 `mf-revealed-value-market-integrability`). The two remarks on atoms are theorems: the masses of
 the atoms spread uniformly over short intervals give a law with a density and the same indices
 `1` and `3`, and spread uniformly over half cells they give both indices `1` (entry
-`mf-tripling-scale-spread-laws`, on the new module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
+`mf-tripling-scale-spread-laws`, on the module `Probability/Laws/ExpMoment/SpreadAtoms.lean`, which has
 the general bounds for short intervals and for intervals of a width bounded below); the statement
 of record is now for the law with a density, and says that the scale violates (57). The law at
 the maturity and the positive calls of a value revealed at an independent time are lemmas of
@@ -4661,7 +4661,7 @@ for the start and the sign of the revealed asset.
   (MathFinLib/Models/BlackScholes/LargeStrikeBounds.lean) and the Chernoff bound
   `Φ(−x) ≤ exp(−x²/2)` (`Phi_neg_le_exp`).
 - **`mf-implied-vol-limsup-tail-index`** (MathFinLib/Probability/Laws/ExpMoment/Indices.lean,
-  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node
+  CallTransform.lean, MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node
   `thm:implied-vol-large-strike`): Gulisashvili's Lemma 4.1 and Theorem 4.2. The tail index is
   the rate at which the call price decays in the scale `w` (`integral_call_le_mul_exp`,
   `frequently_exp_le_integral_call`), and in a market with the money-market numéraire and a
@@ -4671,7 +4671,8 @@ for the start and the sign of the revealed asset.
   integration by parts by a cut of the strikes at the levels of the call price, which asks no
   regularity of `w`.
 - **`mf-exp-moment-indices-agree-iff-no-sharp-rises`** (MathFinLib/Probability/Laws/ExpMoment/SharpRises.lean,
-  Indices.lean; blueprint node `def:exp-moment-index`): for `w` nondecreasing and
+  Indices.lean; blueprint nodes `def:exp-moment-index`,
+  `thm:exp-moment-agree`): for `w` nondecreasing and
   nonnegative on `(0, ∞)` with `w(x)/log x → ∞`, `p̂_w = p̃_w` for every probability law on the
   nonnegative reals with all moments finite and unbounded support (the laws of an asset price at
   the maturity in the setting of the conjecture) if and only if `w` satisfies Gulisashvili's
@@ -4684,7 +4685,7 @@ for the start and the sign of the revealed asset.
   atom there adds `exp(p·w(0))` times its mass to the exponential moment and nothing to the tail
   integral. The condition holds for the scale `w(x) = x` (`hasNoSharpRises_id`).
 - **`mf-piterbarg-formula-iff-indices-agree`**, **`mf-piterbarg-formula-iff-no-sharp-rises`**
-  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargConjecture.lean; blueprint node `thm:piterbarg-criterion`):
+  (MathFinLib/Models/ModelFree/LargeStrike/PiterbargFormula.lean; blueprint node `thm:piterbarg-criterion`):
   in a market, formula (55) holds if and only if `p̃_w = p̂_w` (`Market.piterbargFormula_iff`),
   and it fails when `p̃_w < p̂_w` under any measure (`Market.not_piterbargFormula_of_lt`). For
   `w` nondecreasing and nonnegative on `(0, ∞)` with `w(K)/log K → ∞`, it holds in every market
@@ -4701,8 +4702,8 @@ for the start and the sign of the revealed asset.
   asset delivered at `T` (`Market.piterbargFormula_of_hasNoSharpRises`), for instance in the
   scale `w(x) = x` of exponential tails (`Market.piterbargFormula_id`).
 - **`mf-tripling-scale-exp-moment-indices`**, **`mf-piterbarg-counterexample-limsup`**,
-  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Probability/Laws/ExpMoment/TriplingScale.lean,
-  PiterbargConjecture.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
+  **`mf-piterbarg-formula-counterexample`** (MathFinLib/Models/ModelFree/LargeStrike/TriplingScale.lean,
+  PiterbargFormula.lean; blueprint node `thm:piterbarg-counterexample`): the tripling scale,
   `u·3^⌊u⌋` with each jump replaced by a steep ramp, is continuous and strictly increasing and
   violates (57); for the law with mass proportional to `exp(−w(n))` at `n = 1, 2, 3, …`,
   `p̃_w = 1` and `p̂_w = 3`. In every market with the money-market numéraire whose asset at
@@ -4733,7 +4734,11 @@ for the start and the sign of the revealed asset.
   smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`); and positive widths that are
   eventually below `exp(−c·w(x_n))` for every `c`, under the same conditions on the scale, keep
   the tail index of the atoms
-  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). For widths frequently above a
+  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). The general statement at both
+  bounds together is `tailExpMomentIndex_expSpreadLaw_eq_liminf`: under the same conditions on the
+  scale, with positive widths eventually at most `1`, the tail index is the smaller of the atoms'
+  and `1 + λ`, with `λ` the liminf of `−log(δ_n)/w(x_n)`; the exact-positive-rate and
+  infinite-rate statements are its cases. For widths frequently above a
   positive constant the bound is `1` (`tailExpMomentIndex_expSpreadLaw_le_one`), the
   exponential-moment index when moreover the scale dominates the logarithm and gains a vanishing
   fraction of its height over each interval, and every width is at least a positive constant
@@ -4744,7 +4749,8 @@ for the start and the sign of the revealed asset.
   `TriplingScale.tailExpMomentIndex_spreadLaw`): `3` at `c = 2`, where the intervals are
   `(n, n + exp(−2·w(n))]`, and `1` over the half cells, `c = 0`.
 - **`mf-revealed-value-market`** (`benchmarks/no_arbitrage.json`;
-  MathFinLib/Pricing/RevealedMarket.lean; blueprint node `thm:revealed-market`): the market of a
+  MathFinLib/Pricing/RevealedMarket.lean; blueprint nodes `def:revealed`, `thm:revealed-market`, `thm:market-of-law`):
+  the market of a
   value revealed at a random time. The asset is `e^{rt}·D` from a time `θ` on and is quoted at
   `e^{rt}·s₀` before; an event is known at `t` when it contains `{t < θ}` or misses it. A
   measure for which `D` is integrable prices it up to every horizon if and only if it is a
@@ -4760,18 +4766,23 @@ for the start and the sign of the revealed asset.
   a finite mean and unbounded support is, for every `T > 0` and every real rate, the law at `T`
   of the asset of a stock-price model, the bundle `Market.IsStockPriceModel` of the conditions
   of Gulisashvili's class without the sign of the rate
-  (`Market.exists_isStockPriceModel_map_asset_eq`): the positive part of the value is revealed
+  (`Market.exists_isStockPriceModel_map_asset_eq`). The model is the market of the law,
+  `Market.ofLaw` (`Market.isStockPriceModel_ofLaw`, `Market.map_asset_ofLaw`): the positive part
+  of the value is revealed
   at a time that is uniform on `(0, T]` and takes its values there, so the price starts at the
   quote and is nonnegative in every scenario. In a stock-price model the asset delivered at any
   date is worth the initial price, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
   `Market.IsStockPriceModel.measure_lt_asset_ne_zero`); and, with the other conditions, calls of
   every positive maturity that are worth something at arbitrarily large strikes give the calls at
-  every strike, and the positive initial price, that the bundle asks
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The one-date market is the
+  every strike that the bundle asks
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). The Black–Scholes market
+  with the physical drift equal to the rate, for a positive spot and volatility, is a concrete
+  witness of the class: its own physical measure prices it at every horizon and its calls of
+  positive maturity have positive prices
+  (`Contracts.BlackScholes.isStockPriceModel_market`). The one-date market is the
   case of a deterministic date: its information is defined as that of a revelation at the date
-  (`Market.dateFiltration`),
-  up to that date its asset is the asset of this market
+  (`Market.dateFiltration`), up to that date its asset is the asset of this market
   (`Market.asset_revealed_eq_asset_oneDate`), and `Market.isPricingMeasure_oneDate` is now the
   theorem of the revealed market carried over by `Market.IsPricingMeasure.congr`: a pricing
   measure up to a horizon reads only the reference measure, the information and the deflated

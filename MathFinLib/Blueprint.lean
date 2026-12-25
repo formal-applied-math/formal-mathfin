@@ -103,7 +103,7 @@ import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
 import MathFinLib.Probability.Laws.Quantile
-import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
 import MathFinLib.Probability.Laws.QuantileConvergence
 import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure
@@ -1232,13 +1232,18 @@ attribute [blueprint "def:exp-moment-index"
   end of the set of integrable exponents of $w$, and the tail index is $\hat p_w = \sup\{p \ge 0 :
   \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
   the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
-  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
-  $w(x)/\log x \to \infty$, $\tilde p_w \le \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),
-  and for such a scale that is nonnegative on $(0,\infty)$ the two agree for every probability
-  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$
-  has no sharp rises, Gulisashvili's condition
-  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  `frequently_exp_le_integral_call`). -/)]
   MathFinLib.expMomentIndex
+
+attribute [blueprint "thm:exp-moment-agree"
+  (title := "When the two exponential-moment indices agree")
+  (statement := /-- For a scale that is nondecreasing on $(0,\infty)$ with
+  $w(x)/\log x \to \infty$, the exponential-moment index is at most the tail index
+  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on
+  $(0,\infty)$ the two agree for every probability law on the nonnegative reals with all
+  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's
+  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff
 
 attribute [blueprint "thm:strassen-martingale-kernel"
   (title := "Strassen's theorem: convex order is a martingale kernel")
@@ -1499,17 +1504,23 @@ attribute [blueprint "def:pricing-measure"
 attribute [blueprint "def:stock-price-model"
   (title := "Stock-price model")
   (statement := /-- A market with one asset and the money-market numéraire $e^{rt}$, with a
-  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,
+  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,
   $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
   a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
   standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
   large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
   every strike asks no more: with the other conditions, calls of every positive maturity that
   are worth something at arbitrarily large strikes are worth something at every strike
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$
+  is a theorem of the bundle, not one of its fields
+  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset
   delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
-  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market
+  of the existence theorem
+  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal
+  to the rate, priced by its own physical measure,
+  for a positive spot and volatility (`Contracts.BlackScholes.isStockPriceModel_market`). -/)]
   MathFinLib.Market.IsStockPriceModel
 
 attribute [blueprint "thm:change-of-numeraire"
@@ -1541,13 +1552,20 @@ attribute [blueprint "thm:one-date-market"
   (`Market.IsPricingMeasure.congr`). -/)]
   MathFinLib.Market.isPricingMeasure_oneDate
 
-attribute [blueprint "thm:revealed-market"
+attribute [blueprint "def:revealed"
   (title := "The market of a value revealed at a random time")
   (statement := /-- The market with one asset, worth $e^{rt}D$ from a random time $\theta$ on and
   quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at
-  $t$, the measurable events that contain $\{t < \theta\}$ or miss it, is priced up to every
-  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
-  and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
+  $t$, the measurable events that contain $\{t < \theta\}$ or miss it (`Market.revealed`,
+  `Market.revealedFiltration`). Its pricing measures are the subject of
+  `thm:revealed-market`. -/)]
+  MathFinLib.Market.revealed
+
+attribute [blueprint "thm:revealed-market"
+  (title := "The pricing measures of the revealed market")
+  (statement := /-- The revealed market (`def:revealed`) is priced up to every horizon by every
+  probability measure $Q$ equivalent to the reference measure with $D$ integrable and
+  $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
   For a measure under which $D$ is integrable the condition on the quote is also necessary
   (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every
@@ -1566,13 +1584,21 @@ attribute [blueprint "thm:revealed-market"
   hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
   The one-date market is the case of a deterministic date: its information is defined as that
   of a revelation at the date, and up to that date its asset is this market's
-  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
-  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
-  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of the asset of
-  a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every
-  scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,
-  where the rate is nonnegative, and his class $PF_\infty$. -/)]
+  (`Market.asset_revealed_eq_asset_oneDate`). -/)]
   MathFinLib.Market.isPricingMeasure_revealed
+
+attribute [blueprint "thm:market-of-law"
+  (title := "Integrable laws on the nonnegative reals with unbounded support are terminal laws")
+  (statement := /-- With the value independent of the time and quoted at its mean the quote
+  condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on
+  the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every
+  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`
+  (`Market.map_asset_ofLaw`), a stock-price model (`def:stock-price-model`,
+  `Market.isStockPriceModel_ofLaw`) whose asset starts at its initial price in every scenario
+  (`Market.asset_ofLaw_zero`). The tagged theorem states that such a model exists:
+  Gulisashvili's standing assumptions, where the rate is nonnegative, and his class
+  $PF_\infty$. -/)]
+  MathFinLib.Market.exists_isStockPriceModel_map_asset_eq
 
 -- ===== valuation/general: Arbitrage pricing =====
 

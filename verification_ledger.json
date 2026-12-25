@@ -2355,13 +2355,6 @@
       "input_hash": "8d4f9f70773e32d65bfc80bba66b0075bbc90ddbf65f2ed48b3549c7bb5c6ac0",
       "verified_at_commit": "6bee67ed8"
     },
-    "mf-roll-spread-autocovariance": {
-      "benchmark_file": "market_microstructure.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.8,
-      "input_hash": "23e203fa4a4389b6999bde8fcacc857dd0f3a1be4bd282e581c6a5c96d3e854a",
-      "verified_at_commit": "4323d24"
-    },
     "mf-sabr-fixed-strike-chain-rule": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-10",
@@ -2878,13 +2871,6 @@
       "date": "2026-12-22",
       "elapsed_s": 2.8,
       "input_hash": "6d68e25e20b79d42b7ebbef236dec8e08dd84f8df4d97c72b3f44a40bff9639a",
-      "verified_at_commit": "4323d24"
-    },
-    "qrm-correlation-fallacy": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.1,
-      "input_hash": "edeea2f74f601ea66997f3978874b1cd4a01038926ae4d667604c0debff09619",
       "verified_at_commit": "4323d24"
     },
     "qrm-covariance-ordering": {
