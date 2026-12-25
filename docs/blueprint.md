@@ -101,6 +101,7 @@ graph TD
   lawInvariant["Law-invariant risk functional"]:::proved
   localMartingale["Local martingale (BrownianMotion, upstream)"]:::upstream
   lundbergAdjustmentCoefficient["Lundberg adjustment coefficient"]:::proved
+  malliavinDerivative["The Malliavin derivative"]:::proved
   marchenkoPasturLaw["The Marchenko–Pastur law"]:::proved
   market["Market"]:::proved
   markovMartingale["Markov martingales"]:::proved
@@ -496,6 +497,7 @@ graph TD
   kylePermanentImpactNoManipulation["Kyle's equilibrium slope, as a constant propagator, admits no price manipulation"]:::proved
   localMartingaleIntegral["The stochastic integral against a continuous local martingale"]:::proved
   logOptimalNumeraireOnePeriod["A stationary log portfolio is the numéraire portfolio, one period"]:::proved
+  malliavinItoDuality["Duality of the Malliavin derivative and the Itô integral"]:::proved
   margrabeNumeraire["Margrabe's formula under the $S^2$-numéraire measure"]:::proved
   marketContinuousSecondFtap["Completeness and the pricing law at maturity"]:::proved
   marketUpperPriceCoherent["The upper market price is a coherent risk measure"]:::proved
@@ -787,7 +789,6 @@ graph TD
   subgraph frontier_probabilityBrownian["⏳ frontier · Probability · Brownian calculus"]
     brownianBridge["The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration"]:::frontier
     brownianSignature["Signature of Brownian motion"]:::frontier
-    malliavinDerivative["The Malliavin derivative on Brownian paths"]:::frontier
     pathSignature["Signature of a path of bounded variation"]:::frontier
     clarkOcone["Clark–Ocone"]:::frontier
     donskerInvariance["Donsker's invariance principle"]:::frontier
@@ -1928,6 +1929,13 @@ graph TD
   market --> logOptimalNumeraireOnePeriod
   pricingMeasure --> logOptimalNumeraireOnePeriod
   marginalUtilityIsSdf --> logOptimalNumeraireOnePeriod
+  brownianFamily --> malliavinItoDuality
+  brownianMotion --> malliavinItoDuality
+  brownianNaturalFiltration --> malliavinItoDuality
+  commonFiltrationItoIntegral --> malliavinItoDuality
+  fullHorizonItoIntegral --> malliavinItoDuality
+  malliavinDerivative --> malliavinItoDuality
+  isometryExtension --> malliavinItoDuality
   bsCallPrice --> margrabeNumeraire
   changeOfNumeraire --> margrabeNumeraire
   margrabe --> margrabeNumeraire
@@ -4247,8 +4255,6 @@ graph TD
   hjbVerification --> equilibriumControl
   poissonRandomMeasure --> hawkesProcess
   compensatedPoissonIntegral --> hawkesProcess
-  wienerIntegral --> malliavinDerivative
-  itoIntegralClm --> malliavinDerivative
   emm --> nondominatedModel
   conditionalLaws --> nondominatedModel
   allMartingaleLaws --> nondominatedModel
@@ -4538,6 +4544,7 @@ graph TD
 | `def:law-invariant` Law-invariant risk functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alaw-invariant%22%20in%3Abody) |
 | `def:local-martingale` Local martingale (BrownianMotion, upstream) | ✅ upstream | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-martingale%22%20in%3Abody) |
 | `def:lundberg-adjustment-coefficient` Lundberg adjustment coefficient | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alundberg-adjustment-coefficient%22%20in%3Abody) |
+| `def:malliavin-derivative` The Malliavin derivative | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amalliavin-derivative%22%20in%3Abody) |
 | `def:marchenko-pastur-law` The Marchenko–Pastur law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarket%22%20in%3Abody) |
 | `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
@@ -4933,6 +4940,7 @@ graph TD
 | `thm:kyle-permanent-impact-no-manipulation` Kyle's equilibrium slope, as a constant propagator, admits no price manipulation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-permanent-impact-no-manipulation%22%20in%3Abody) |
 | `thm:local-martingale-integral` The stochastic integral against a continuous local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-martingale-integral%22%20in%3Abody) |
 | `thm:log-optimal-numeraire-one-period` A stationary log portfolio is the numéraire portfolio, one period | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alog-optimal-numeraire-one-period%22%20in%3Abody) |
+| `thm:malliavin-ito-duality` Duality of the Malliavin derivative and the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amalliavin-ito-duality%22%20in%3Abody) |
 | `thm:margrabe-numeraire` Margrabe's formula under the $S^2$-numéraire measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amargrabe-numeraire%22%20in%3Abody) |
 | `thm:market-continuous-second-ftap` Completeness and the pricing law at maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-continuous-second-ftap%22%20in%3Abody) |
 | `thm:market-upper-price-coherent` The upper market price is a coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-upper-price-coherent%22%20in%3Abody) |
@@ -5183,7 +5191,6 @@ graph TD
 | `def:controlled-intensity` Counting processes with a predictable controlled intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Acontrolled-intensity%22%20in%3Abody) |
 | `def:equilibrium-control` Equilibrium controls of a time-inconsistent problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aequilibrium-control%22%20in%3Abody) |
 | `def:hawkes-process` Hawkes processes: existence, uniqueness and mean intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ahawkes-process%22%20in%3Abody) |
-| `def:malliavin-derivative` The Malliavin derivative on Brownian paths | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amalliavin-derivative%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
 | `def:proportional-cost-market` Markets with proportional transaction costs and consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aproportional-cost-market%22%20in%3Abody) |
