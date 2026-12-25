@@ -38,8 +38,8 @@ is not required.
 The hedge is produced and is unique; nothing here says the *wealth process* is a martingale
 under a second measure, which is what the second FTAP needs and what
 `PricingMeasureL2Density` takes up. And the price is driftless. The price with a drift,
-`S = S₀ + ∫b ds + (σ●B)`, and the integral against it are `Pricing/PricePathDrift.lean`,
-which reuses the pathwise drift object of `DriftProcessModification`; no result here needs it.
+`S = S₀ + ∫b ds + (σ●B)`, and the integral against it are `Pricing/PricePathDrift.lean`;
+no result here needs it.
 
 ## An adapted version, and why it is needed
 

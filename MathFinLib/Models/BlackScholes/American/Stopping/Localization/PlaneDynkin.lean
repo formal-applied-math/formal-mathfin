@@ -22,11 +22,10 @@ paths upgrade fixed-time Itô identities before any random-time substitution.
 
 ## Main results
 
-* `planeGenerator_continuous`, `planeDrift_continuous`, `planeResidual_continuous`: for `G` of
-  class `C²`, the generator is continuous on the plane, and the drift and the residual are
-  continuous in time along every path.
+* `planeDrift_continuous`, `planeResidual_continuous`: for `G` of class `C²`, the drift and the
+  residual are continuous in time along every path.
 * `planeResidual_localMartingale`: for `G` of class `C²`, the residual is a local martingale for
-  the augmented Brownian filtration under `gaussianLimit`.
+  the Brownian filtration under `gaussianLimit`.
 * `planeResidual_stopped_martingale`: if `G` and its generator are bounded on `[0,T]`, the
   residual stopped at a rule bounded by `T` is a martingale.
 * `planeResidual_expected_stopped_zero`: under the same bounds, the residual at the rule has
@@ -59,11 +58,6 @@ noncomputable def planeDrift (G : ℝ × ℝ → ℝ) (t : ℝ≥0) (ω : ℝ≥
 noncomputable def planeResidual (G : ℝ × ℝ → ℝ) (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : ℝ :=
   G (t,brownian t ω)-G (0,brownian 0 ω)-planeDrift G t ω
 
-theorem planeGenerator_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    Continuous (planeGenerator G) :=
-  (planePartial_contDiff hG (1,0)).continuous.add
-    (continuous_const.mul (planePartial_contDiff (planePartial_contDiff hG (0,1)) (0,1)).continuous)
-
 theorem planeDrift_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     (ω : ℝ≥0 → ℝ) : Continuous (fun t => planeDrift G t ω) :=
   MathFinLib.continuous_timeMeasure_primitive
@@ -74,25 +68,31 @@ theorem planeResidual_continuous {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G
   ((hG.continuous.comp (NNReal.continuous_coe.prodMk (continuous_brownian ω))).sub
     continuous_const).sub (planeDrift_continuous hG ω)
 
+theorem planeDrift_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
+    StronglyAdapted brownianFiltration (planeDrift G) :=
+  MathFinLib.AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
+    (StronglyAdapted.isStronglyPredictable_of_leftContinuous
+      (fun s ↦ (planeGenerator_continuous hG).comp_stronglyMeasurable
+        (stronglyMeasurable_const.prodMk (brownian_adapted s).stronglyMeasurable))
+      fun ω _ ↦ ((planeGenerator_continuous hG).comp
+        (NNReal.continuous_coe.prodMk (continuous_brownian ω))).continuousWithinAt
+      ).isStronglyProgressive
+
 theorem planeResidual_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    StronglyAdapted brownianFiltration (planeResidual G) := by
-  intro t
-  exact MathFinLib.residual_stronglyMeasurable measurable_brownian continuous_brownian
-    (f := fun t w => G (t,w)) (f_t := fun t w => planePartial G (1,0) (t,w))
-    (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
-    hG.continuous (planePartial_contDiff hG (1,0)).continuous
-    (planePartial_contDiff (planePartial_contDiff hG (0,1)) (0,1)).continuous t
+    StronglyAdapted brownianFiltration (planeResidual G) := fun t ↦
+  ((hG.continuous.comp_stronglyMeasurable
+      (stronglyMeasurable_const.prodMk (brownian_adapted t).stronglyMeasurable)).sub
+    (hG.continuous.comp_stronglyMeasurable (stronglyMeasurable_const.prodMk
+      ((brownian_adapted 0).mono (brownianFiltration.mono zero_le) le_rfl).stronglyMeasurable))).sub
+    (planeDrift_stronglyAdapted hG t)
 
 theorem planeResidual_zero (G : ℝ × ℝ → ℝ) (ω : ℝ≥0 → ℝ) : planeResidual G 0 ω = 0 := by
   simp [planeResidual,planeDrift]
 
 theorem planeResidual_localMartingale {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    IsLocalMartingale (planeResidual G) brownianAugFiltration gaussianLimit := by
-  obtain ⟨M,hMc,hM,he⟩ := plane_ito_localMartingale
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian
-    hG
-  apply isLocalMartingale_congr_ae hM
-    (fun t => (planeResidual_stronglyAdapted hG t).mono (brownianFiltration_le_aug t))
+    IsLocalMartingale (planeResidual G) brownianFiltration gaussianLimit := by
+  obtain ⟨M,hMc,hM,he⟩ := plane_ito_localMartingale brownian_filtered continuous_brownian hG
+  apply isLocalMartingale_congr_ae hM (planeResidual_stronglyAdapted hG)
     fun ω => (planeResidual_continuous hG ω).isCadlag
   apply indistinguishable_of_modification (Eventually.of_forall hMc)
     (Eventually.of_forall (planeResidual_continuous hG))
@@ -128,21 +128,17 @@ theorem planeResidual_stopped_martingale {G : ℝ × ℝ → ℝ} (hG : ContDiff
       (planeResidual_continuous hG) θ.stopping using 1
   have hc : ∀ ω, Continuous (fun t => X t ω) := fun ω =>
     (planeResidual_continuous hG ω).comp (continuous_id.min continuous_const)
-  have hθ : IsStoppingTime brownianAugFiltration (fun ω => (θ.time ω : WithTop ℝ≥0)) :=
-    fun t => brownianFiltration_le_aug t _ (θ.stopping t)
-  have hlocal : IsLocalMartingale X brownianAugFiltration gaussianLimit := by
+  have hlocal : IsLocalMartingale X brownianFiltration gaussianLimit := by
     apply isLocalMartingale_congr_ae
-      (localMartingale_stopped_indicator (planeResidual_localMartingale hG) hθ)
-      (fun t => (hA t).mono (brownianFiltration_le_aug t)) fun ω => (hc ω).isCadlag
+      (localMartingale_stopped_indicator (planeResidual_localMartingale hG) θ.stopping)
+      hA fun ω => (hc ω).isCadlag
     apply Eventually.of_forall
     intro ω t
     by_cases hp : 0 < θ.time ω
     · exact indicator_of_mem (show ω ∈ {ω | 0 < θ.time ω} from hp) _
     · have hz : θ.time ω = 0 := le_antisymm (le_of_not_gt hp) zero_le
       simp [X,hz,planeResidual_zero]
-  apply martingale_smaller_filtration brownianFiltration_le_aug _ hA
-  apply bounded_localMartingale_is_martingale hlocal
-    (fun t => (hA t).mono (brownianFiltration_le_aug t)) (C := A+A+(T : ℝ)*C)
+  apply bounded_localMartingale_is_martingale hlocal hA (C := A+A+(T : ℝ)*C)
   intro t ω
   have hs : min t (θ.time ω) ≤ T := (min_le_right _ _).trans (θ.le_horizon ω)
   have hC : 0 ≤ C := (norm_nonneg _).trans (hL 0 zero_le 0)
@@ -159,15 +155,6 @@ theorem planeResidual_expected_stopped_zero {G : ℝ × ℝ → ℝ} (hG : ContD
     (i := 0) (j := T) zero_le (s := univ) MeasurableSet.univ
   simpa only [setIntegral_univ,zero_min,planeResidual_zero,integral_zero,
     min_eq_right (θ.le_horizon _)] using he.symm
-
-theorem planeDrift_stronglyAdapted {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) :
-    StronglyAdapted brownianFiltration (planeDrift G) := by
-  intro t
-  exact MathFinLib.driftPrimitive_stronglyMeasurable measurable_brownian continuous_brownian
-    (f_t := fun t w => planePartial G (1,0) (t,w))
-    (f_xx := fun t w => planePartial (planePartial G (0,1)) (0,1) (t,w))
-    (planePartial_contDiff hG (1,0)).continuous
-    (planePartial_contDiff (planePartial_contDiff hG (0,1)) (0,1)).continuous t
 
 theorem planeDrift_stopped_integrable {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G)
     {T : ℝ≥0} (θ : StoppingRule brownianFiltration T) {C : ℝ}

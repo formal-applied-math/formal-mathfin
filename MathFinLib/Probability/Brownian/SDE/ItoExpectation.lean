@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Probability.Analysis.MomentBounds
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 
@@ -37,6 +38,8 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
   formula in the mean, and the inequality for a drift that is bounded on one side.
 * `HasItoDifferential.lintegral_sq_add_le`: the case of the square.
 * `HasItoDifferential.lintegral_runningSup_sq_le`: the second moment of the maximum.
+* `HasItoDifferential.lintegral_runningSup_ne_top`: the maximum is integrable when the coefficients
+  are bounded.
 * `lintegral_sq_add_le_of_components`, `lintegral_runningSup_sq_le_of_components`: both estimates
   for a system, in the maximum norms.
 * `exists_martingale_sum_localItoMod`: integrals of integrands that are square integrable in time
@@ -46,11 +49,17 @@ change when the null sets are left out, so `ae_eq_condExp` holds for the filtrat
 * `HasItoDifferential.exists_martingale`, `HasItoDifferential.ae_eq_condExp`,
   `HasItoDifferential.setIntegral_eq`: the noise as a martingale, the conditional mean, and the mean
   of an increment on an event known at its start.
+* `HasItoDifferential.integral_comp_eq`: the mean of `f(X_τ)` for bounded coefficients and `f` of
+  class `C²` with bounded derivatives.
+* `HasItoDifferential.lintegral_drift_ne_top_of_nonneg`: a nonnegative drift has a finite mean when
+  the maximum of the process has.
 
 ## References
 
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §3.3
+* [B. Øksendal, *Stochastic Differential Equations*][Oksendal2003], §7.4
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 7
 
 ## Tags
 
@@ -580,6 +589,67 @@ theorem HasItoDifferential.lintegral_runningSup_sq_le (hBc : ∀ j ω, Continuou
         refine le_add_left (le_of_eq ?_)
         ring
 
+/-- **The maximum of an Itô process with bounded coefficients is integrable**: each noise integral
+has a maximum in `L²` (Doob), and the drift is bounded. The start `X_0` has to be integrable. -/
+theorem HasItoDifferential.lintegral_runningSup_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X a σ)
+    (hX0 : Integrable (X 0) μ) {Ca Cσ : ℝ} (ha : ∀ t ω, |a t ω| ≤ Ca)
+    (hσ : ∀ j t ω, |σ j t ω| ≤ Cσ) : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ∂μ ≠ ∞ := by
+  obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := hX
+  let N (j : J) (ω : Ω) : ℝ≥0∞ :=
+    runningSup (fun s ↦ localItoMod (hB.filtered j) (hσ' j) s ω) T
+  have hNm (j : J) : AEMeasurable (N j) μ := aemeasurable_runningSup
+    (fun s ↦ ((localItoMod_isStronglyPredictable (hB.filtered j) (hBc j) (hσ' j)).stronglyAdapted
+      s |>.mono (ℱ.le s)).aestronglyMeasurable)
+    (localItoMod_continuousOn (hB.filtered j) (hBc j) (hσ' j))
+  have hN (j : J) : ∫⁻ ω, N j ω ∂μ ≠ ∞ := by
+    have h2 : ∫⁻ ω, N j ω ^ 2 ∂μ ≠ ∞ := by
+      refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (a := 4) ENNReal.ofNat_ne_top ?_)
+        (lintegral_iSup_localItoMod_sq_le (hB.filtered j) (hBc j) (hσ' j) le_rfl)
+      refine ne_top_of_le_ne_top (b := ∫⁻ _ : Ω, ∫⁻ _ in Ioc 0 T, ‖Cσ‖ₑ ^ 2 ∂timeMeasure ∂μ)
+        ?_ (lintegral_mono_ae ?_)
+      · simp only [lintegral_const, measure_univ, mul_one, Measure.restrict_apply_univ]
+        exact ENNReal.mul_ne_top (ENNReal.pow_ne_top eNorm_ne_top) measure_Ioc_lt_top.ne
+      · filter_upwards [hσe j] with ω hω
+        refine lintegral_mono_ae (hω.mono fun s hs ↦ pow_le_pow_left₀ zero_le ?_ 2)
+        rw [hs, ← ofReal_norm, ← ofReal_norm]
+        exact ENNReal.ofReal_le_ofReal ((hσ j s ω).trans (le_abs_self _))
+    have h1 : AEMeasurable (fun _ : Ω ↦ (1 : ℝ≥0∞)) μ := aemeasurable_const
+    refine ne_top_of_le_ne_top (b := ∫⁻ ω, (1 + N j ω ^ 2) ∂μ) ?_ (lintegral_mono fun ω ↦ ?_)
+    · rw [lintegral_add_left' h1]
+      simpa using h2
+    · rcases le_total (N j ω) 1 with h | h
+      · exact h.trans le_self_add
+      · exact (le_self_pow₀ h two_ne_zero).trans le_add_self
+  have hpath : ∀ᵐ ω ∂μ, runningSup (fun s ↦ X s ω) T
+      ≤ ‖X 0 ω‖ₑ + ‖Ca‖ₑ * timeMeasure (Ioc 0 T) + ∑ j, N j ω := by
+    filter_upwards [he, hae, ae_all_iff.2 fun j ↦
+      localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)] with ω h1 h2 h3
+    have h0 : X 0 ω = x ω := by
+      rw [h1 0 zero_le]
+      simp only [h3, Pi.zero_apply, Finset.sum_const_zero, driftPath, Ioc_self,
+        setIntegral_empty, add_zero]
+    refine runningSup_le fun t ht ↦ ?_
+    rw [h1 t ht, ← h0]
+    refine (eNorm_add_le _ _).trans (add_le_add ((eNorm_add_le _ _).trans (add_le_add le_rfl ?_))
+      ((eNorm_sum_le _ _).trans (Finset.sum_le_sum fun j _ ↦
+        enorm_le_runningSup (fun s ↦ localItoMod (hB.filtered j) (hσ' j) s ω) ht)))
+    refine (eNorm_integral_le_lintegral_eNorm _).trans
+      ((lintegral_mono_set (Ioc_subset_Ioc_right ht)).trans ?_)
+    rw [← setLIntegral_const]
+    refine lintegral_mono_ae (h2.mono fun s hs ↦ ?_)
+    rw [hs, ← ofReal_norm, ← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal ((ha s ω).trans (le_abs_self _))
+  have hs : AEMeasurable (fun ω ↦ ∑ j, N j ω) μ :=
+    Finset.aemeasurable_fun_sum _ fun j _ ↦ hNm j
+  refine ne_top_of_le_ne_top ?_ (lintegral_mono_ae hpath)
+  rw [lintegral_add_right' _ hs, lintegral_add_right' _ aemeasurable_const,
+    lintegral_finsetSum' _ fun j _ ↦ hNm j]
+  refine ENNReal.add_ne_top.2 ⟨ENNReal.add_ne_top.2 ⟨?_, ?_⟩, ENNReal.sum_ne_top.2 fun j _ ↦ hN j⟩
+  · exact (hasFiniteIntegral_iff_eNorm.1 hX0.2).ne
+  · rw [lintegral_const, measure_univ, mul_one]
+    exact ENNReal.mul_ne_top eNorm_ne_top measure_Ioc_lt_top.ne
+
 /-- **The maximum of a system of Itô processes in the mean square, from its value at the horizon.**
 If `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]` for `n` processes and `m` Brownian motions, then
 `E sup_{t ≤ T} |X_t|² ≤ n² (3 + 48 m) (E |X_T|² + E (∫₀ᵀ |a| dt)² + m E ∫₀ᵀ |σ|² dt)`, in the
@@ -866,6 +936,56 @@ private lemma integrable_of_runningSup {X : ℝ≥0 → Ω → ℝ} (hXm : ∀ s
   rw [hasFiniteIntegral_iff_eNorm]
   exact (lintegral_mono fun ω ↦ enorm_le_runningSup (fun s ↦ X s ω) ht).trans_lt hXs.lt_top⟩
 
+/-- **A nonnegative drift has a finite mean** when the maximum of the process is integrable: if
+`dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]` with `0 ≤ a`, and `sup_{t ≤ T} |X_t|` is integrable, then so is
+`∫₀ᵀ a dt`. The negative of the noise is bounded below by `-2 sup |X|`, so it is a supermartingale.
+The differential is on the filtration with the null sets added. -/
+theorem HasItoDifferential.lintegral_drift_ne_top_of_nonneg
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
+    (hX : HasItoDifferential hB.nullAugmentation T X a σ)
+    (hXm : ∀ s, AEStronglyMeasurable (X s) μ)
+    (hXs : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ∂μ ≠ ∞)
+    (ha : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, 0 ≤ a s ω) :
+    ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞ := by
+  have hS : AEMeasurable (fun ω ↦ runningSup (fun s ↦ X s ω) T) μ :=
+    aemeasurable_runningSup hXm (hX.ae_continuousOn hBc)
+  obtain ⟨a', -, hai, hae⟩ := hX.drift
+  have hai' : ∀ᵐ ω ∂μ, Integrable (fun s ↦ a s ω) (timeMeasureT T) := hae.mono fun ω h ↦
+    (memLp_one_iff_integrable.1 (hai ω)).congr h
+  obtain ⟨M, hM, hMa, -, hM0, -, hMe⟩ := (hX.const_mul hBc (-1)).exists_isLocalMartingale
+    le_sup_right hBc
+  have hN : ∀ᵐ ω ∂μ, ∀ s, M s ω = X 0 ω - X (min s T) ω + driftPath a (min s T) ω := by
+    filter_upwards [hMe] with ω h s
+    have h1 : driftPath (fun s ω ↦ -1 * a s ω) (min s T) ω = -1 * driftPath a (min s T) ω :=
+      integral_const_mul _ _
+    linear_combination -(h s) - h1
+  have hsup : Supermartingale M (ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
+    refine supermartingale_of_isLocalMartingale_of_integrable_le hM hMa
+      ((integrable_const (0 : ℝ)).congr (ae_of_all _ fun ω ↦ (hM0 ω).symm)) fun _ ↦
+        ⟨fun ω ↦ -(2 * (runningSup (fun s ↦ X s ω) T).toReal),
+          ((integrable_toReal_of_lintegral_ne_top hS hXs).const_mul 2).neg, ?_⟩
+    filter_upwards [hN, ha, ae_lt_top' hS hXs] with ω h1 h2 h3 s _
+    have hb {t : ℝ≥0} (ht : t ≤ T) : |X t ω| ≤ (runningSup (fun s ↦ X s ω) T).toReal := by
+      rw [← Real.norm_eq_abs, ← toReal_eNorm]
+      exact ENNReal.toReal_mono h3.ne (enorm_le_runningSup (fun s ↦ X s ω) ht)
+    have h4 : 0 ≤ driftPath a (min s T) ω := setIntegral_nonneg_of_ae_restrict
+      (ae_restrict_of_ae_restrict_of_subset (Ioc_subset_Ioc_right (min_le_right s T)) h2)
+    rw [h1 s]
+    linarith [neg_le_of_abs_le (hb zero_le), le_of_abs_le (hb (min_le_right s T))]
+  have hi : Integrable (fun ω ↦ driftPath a T ω) μ := by
+    refine ((hsup.integrable T).add ((integrable_of_runningSup hXm hXs le_rfl).sub
+      (integrable_of_runningSup hXm hXs zero_le))).congr ?_
+    filter_upwards [hN] with ω h1
+    have h2 := h1 T
+    rw [min_self] at h2
+    change M T ω + (X T ω - X 0 ω) = driftPath a T ω
+    linear_combination h2
+  refine ne_of_eq_of_ne (lintegral_congr_ae ?_) (hasFiniteIntegral_iff_eNorm.1 hi.2).ne
+  filter_upwards [hai', ha] with ω h1 h2
+  exact (lintegral_congr_ae (h2.mono fun s hs ↦ Real.eNorm_of_nonneg hs)).trans
+    ((ofReal_integral_eq_lintegral_ofReal h1 h2).symm.trans
+      (Real.eNorm_of_nonneg (setIntegral_nonneg_of_ae_restrict h2)).symm)
+
 /-- The conditional mean of an adapted process whose Itô differential is taken on the filtration
 with the null sets added; see `HasItoDifferential.ae_eq_condExp`. -/
 theorem HasItoDifferential.ae_eq_condExp_of_nullAugmentation
@@ -910,6 +1030,64 @@ theorem HasItoDifferential.setIntegral_eq (hBc : ∀ j ω, Continuous fun t ↦ 
     integral_sub h6.integrableOn h7.integrableOn, integral_sub h1.integrableOn h2.integrableOn,
     integral_sub (hM.integrable s).integrableOn (hM.integrable t).integrableOn, h5]
   ring
+
+/-- **Itô's formula in the mean, for bounded coefficients.** Let `dX = a dt + ∑ⱼ σⱼ dBʲ` on
+`[0, T]`, with `X`, `a` and the `σⱼ` jointly measurable and `a`, `σⱼ` bounded, and let `f` be of
+class `C²` with `f'` and `f''` bounded and `f(X_0)` integrable. Then for `τ ≤ T` the variable
+`f(X_τ)` is integrable, and
+`E f(X_τ) = E f(X_0) + ∫₀^τ E[f'(X_s) a_s + ½ f''(X_s) ∑ⱼ σⱼ(s)²] ds`. -/
+theorem HasItoDifferential.integral_comp_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X a σ)
+    (hXm : Measurable (Function.uncurry X)) (ham : Measurable (Function.uncurry a))
+    (hσm : ∀ j, Measurable (Function.uncurry (σ j))) {Ca Cσ : ℝ} (ha : ∀ t ω, |a t ω| ≤ Ca)
+    (hσ : ∀ j t ω, |σ j t ω| ≤ Cσ) {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C₁ C₂ : ℝ}
+    (h1 : ∀ x, |deriv f x| ≤ C₁) (h2 : ∀ x, |deriv (deriv f) x| ≤ C₂)
+    (hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :
+    Integrable (fun ω ↦ f (X τ ω)) μ ∧ ∫ ω, f (X τ ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ
+      + ∫ s in Ioc 0 τ, ∫ ω, (deriv f (X s ω) * a s ω
+          + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω)) ∂μ ∂timeMeasure := by
+  have hf' : ContDiff ℝ 1 (deriv f) := ContDiff.deriv' (n := 1) (by rwa [one_add_one_eq_two])
+  have hC₁ : 0 ≤ C₁ := (abs_nonneg _).trans (h1 0)
+  let D : ℝ≥0 → Ω → ℝ := fun s ω ↦ deriv f (X s ω) * a s ω
+    + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, σ j s ω * σ j s ω)
+  have hDm : Measurable (Function.uncurry D) :=
+    ((hf'.continuous.measurable.comp hXm).mul ham).add
+      ((((hf'.continuous_deriv le_rfl).measurable.comp hXm).mul
+        (Finset.measurable_fun_sum _ fun j _ ↦ (hσm j).mul (hσm j))).const_mul _)
+  have hDC (s : ℝ≥0) (ω : Ω) : |D s ω| ≤ C₁ * Ca + 1 / 2 * (C₂ * ∑ _j : J, Cσ * Cσ) := by
+    refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+    · rw [abs_mul]
+      exact mul_le_mul (h1 _) (ha s ω) (abs_nonneg _) hC₁
+    · rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      refine mul_le_mul_of_nonneg_left (mul_le_mul (h2 _) ((Finset.abs_sum_le_sum_abs _ _).trans
+        (Finset.sum_le_sum fun j _ ↦ ?_)) (abs_nonneg _) ((abs_nonneg _).trans (h2 0)))
+        (by norm_num)
+      rw [abs_mul]
+      exact mul_self_le_mul_self (abs_nonneg _) (hσ j s ω)
+  have hY : HasItoDifferential hB.nullAugmentation T (fun t ω ↦ f (X t ω)) D
+      fun j s ω ↦ deriv f (X s ω) * σ j s ω :=
+    (hX.nullAugmentation hBc).comp_scalar hBc le_sup_right isOpen_univ hf.contDiffOn
+      (ae_of_all _ fun _ _ _ ↦ mem_univ _)
+  have hfm (s : ℝ≥0) : AEStronglyMeasurable (fun ω ↦ f (X s ω)) μ :=
+    (hf.continuous.measurable.comp (hXm.comp measurable_prodMk_left)).aestronglyMeasurable
+  have hsup := hY.lintegral_runningSup_ne_top hBc hX0 hDC (Cσ := C₁ * Cσ) fun j s ω ↦ by
+    rw [abs_mul]
+    exact mul_le_mul (h1 _) (hσ j s ω) (abs_nonneg _) hC₁
+  have hi (S : ℝ≥0) :
+      Integrable (fun p : Ω × ℝ≥0 ↦ D p.2 p.1) (μ.prod (timeMeasure.restrict (Ioc 0 S))) := by
+    have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 S)) :=
+      isFiniteMeasure_restrict.2 measure_Ioc_lt_top.ne
+    exact .of_bound (hDm.comp measurable_swap).aestronglyMeasurable _
+      (ae_of_all _ fun p ↦ hDC p.2 p.1)
+  have hL : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖D s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞ := by
+    rw [← lintegral_prod (fun p : Ω × ℝ≥0 ↦ ‖D p.2 p.1‖ₑ)
+      (hDm.comp measurable_swap).eNorm.aemeasurable]
+    exact (hasFiniteIntegral_iff_eNorm.1 (hi T).2).ne
+  have h := (HasItoDifferential.setIntegral_eq (hB := hB) hBc hY hfm hsup hL zero_le hτ
+    MeasurableSet.univ).2
+  simp only [setIntegral_univ] at h
+  exact ⟨integrable_of_runningSup hfm hsup hτ, h.trans (congrArg (∫ ω, f (X 0 ω) ∂μ + ·)
+    (integral_integral_swap (f := fun ω s ↦ D s ω) (hi τ)))⟩
 
 /-- **An Itô process is its terminal value less the coming drift, in conditional mean.** If
 `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, and `sup_{t ≤ T} |X_t|` and `∫₀ᵀ |a| dt` are integrable, then
