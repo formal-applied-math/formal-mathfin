@@ -212,7 +212,7 @@ findings below were fixed on the branch unless they appear under next work.
    reflected solution: they held for the earlier objects and are not stated for the present ones.
    [#1083]
 2. State the Heath–Jarrow–Morton model for any filtration. It is on the Brownian filtration. [#951]
-3. The small lemmas that repeat Mathlib or BrownianMotion: delete ours and use theirs.
+3. The small lemmas that repeat Mathlib or BrownianMotion: delete ours and use theirs. [#1022]
 
 ## 2026-12-24 — corpus 1545, modules 1779 — one Itô formula
 

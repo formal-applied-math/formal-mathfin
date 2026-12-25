@@ -1621,6 +1621,8 @@ public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
 public import MathFinLib.Choice.Utility.RobustMarketUtility
+public import MathFinLib.Choice.Utility.ShadowPrice
+public import MathFinLib.Choice.Utility.ShadowPriceCounterexample
 -- exponential hedging by duality with relative entropy
 public import MathFinLib.Pricing.FTAP.Continuous.MinimalEntropyMeasure
 public import MathFinLib.Risk.ExponentialEntropyDuality
@@ -1782,6 +1784,9 @@ public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Analysis.CadlagStieltjes
+public import MathFinLib.Probability.Analysis.FiniteCone
+public import MathFinLib.Probability.Discrete.FiltrationAtoms
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalValue
 public import MathFinLib.Probability.Martingales.RobustSnell.Restart
@@ -1820,3 +1825,5 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableFrame
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Pricing.CovarianceMarket
+public import MathFinLib.Pricing.Duality.SupportingPrice
+public import MathFinLib.Pricing.ProportionalCosts

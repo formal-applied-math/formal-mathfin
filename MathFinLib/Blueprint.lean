@@ -75,6 +75,7 @@ import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 import MathFinLib.Probability.Brownian.Girsanov.NovikovGirsanov
 import MathFinLib.Pricing.Girsanov
 import MathFinLib.Probability.Brownian.SDE.BackwardComparison
+import MathFinLib.Choice.Utility.ShadowPrice
 import MathFinLib.Choice.Utility.StochasticDifferentialUtility
 import MathFinLib.Probability.Martingales.BMOMartingale
 import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
@@ -457,6 +458,7 @@ import MathFinLib.Probability.Analysis.SeparatedLimits
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
+import MathFinLib.Pricing.ProportionalCosts
 import MathFinLib.Probability.Brownian.LevyFamily
 import MathFinLib.Pricing.FTAP.FTAPOnePeriodVector
 import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
@@ -1513,6 +1515,24 @@ attribute [blueprint "def:market"
   $\mathcal{F}$, the adapted prices of the traded assets, and a strictly positive adapted
   numéraire. -/)]
   MathFinLib.Market
+
+attribute [blueprint "def:proportional-cost-market"
+  (title := "Markets with proportional transaction costs and consistent price systems")
+  (uses := ["def:market", "def:local-martingale"])
+  (statement := /-- A market with one asset, with a strictly positive adapted càdlàg ask price $S$
+  in units of the numéraire and the bid price $(1-\lambda)S$, $0<\lambda<1$
+  (`ProportionalCostMarket`). A self-financing strategy is a pair of predictable holdings of finite
+  variation in cash and shares, whose cash pays over every interval for the shares bought at the ask
+  and receives at most the bid for those sold (`ProportionalCostMarket.IsSelfFinancing`). A jump of
+  the holdings from the left at $u$ is priced at $S_{u-}$ and a jump to the right at $S_u$
+  (`costIntegral`). The strategy is admissible if its liquidation value
+  (`ProportionalCostMarket.liquidation`) is nonnegative at all times
+  (`ProportionalCostMarket.IsAdmissible`). A $\lambda$-consistent price system is a martingale
+  $Z^0>0$ and a local martingale $Z^1$ with $Z^1/Z^0$ between bid and ask
+  (`IsConsistentPriceSystem`). A self-financing strategy satisfies the budget of the market without
+  spread at every càdlàg price between bid and ask
+  (`ProportionalCostMarket.IsSelfFinancing.budget_of_mem_spread`). -/)]
+  MathFinLib.ProportionalCostMarket
 
 attribute [blueprint "thm:integral-gains-no-arbitrage"
   (title := "No arbitrage for predictable integral gains")
@@ -7698,6 +7718,33 @@ attribute [blueprint "thm:kramkov-schachermayer"
   laws with superhedging duality (`IsSuperhedgingPair.exists_optimal_gain`), for example with
   finitely many dates. -/)]
   MathFinLib.exists_optimal_localizedGain
+
+attribute [blueprint "def:optimal-plan-bid-ask"
+  (title := "Optimal consumption plan at bid and ask prices")
+  (statement := /-- At finitely many dates, a consumption plan at bid and ask prices consists of
+  adapted purchases and sales of the assets, both nonnegative, and an adapted consumption, such that
+  the initial holdings of cash and assets are exactly used up after the last date
+  (`IsConsumptionPlan`). It is optimal when its consumption stays in the domain of the utility at
+  each date and state, and no plan that does so has a larger expected total utility. With equal bid
+  and ask prices this is the frictionless problem. -/)]
+  MathFinLib.IsOptimalPlan
+
+attribute [blueprint "thm:shadow-price-finite"
+  (title := "Shadow prices exist on a finite probability space")
+  (statement := /-- On a finite probability space where every state has positive probability, with
+  finitely many dates, let the bid and ask prices be adapted. At each date and state let the utility
+  of consumption be concave and nondecreasing on the set where it is finite, an interval with no
+  upper end, and at the last date strictly increasing there. Suppose some plan consumes, at every
+  date and in every state, strictly more than the lower end of that interval, or the optimal plan
+  consumes exactly the lower end everywhere. If an optimal plan exists under self-financing trading
+  at these prices that liquidates at the last date, then some adapted price between bid and ask,
+  equal to the ask where the plan buys and to the bid where it sells, gives a frictionless market in
+  which the same plan is optimal, with the same value. The condition on consumption holds for
+  utilities finite on $\mathbb{R}$ at the last date, and is not needed for utilities of nonnegative
+  consumption, finite for positive consumption, when the initial holdings are nonnegative and the
+  first bid is positive (`exists_shadowPrice`). In general it cannot be dropped
+  (`ShadowPriceCounterexample.not_exists_shadowPrice`). -/)]
+  MathFinLib.exists_shadowPrice_of_qualification
 
 attribute [blueprint "thm:robust-utility-duality"
   (title := "Robust utility maximisation by duality (Schied–Wu)")

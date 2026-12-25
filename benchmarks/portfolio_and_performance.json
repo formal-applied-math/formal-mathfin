@@ -2658,6 +2658,81 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-shadow-price-finite",
+      "name": "Shadow Prices on a Finite Probability Space",
+      "description": "Let the probability space be finite with every point of positive mass, with finitely many dates and assets, and adapted bid and ask prices. Let the utility of consumption at each date and state be concave and nondecreasing on an upper set of consumption levels (minus infinity outside it), strictly increasing at the last date, and let a plan of purchases, sales and consumption be optimal under self-financing trading that liquidates at the last date. Assume that some admissible plan consumes above the bottom of every domain, or that the optimal plan consumes at the bottom of every domain. Then there is an adapted price between bid and ask, equal to the ask where the plan buys and to the bid where it sells, at which the same plan is optimal without spread, and one positive martingale Z⁰ for which (Z⁰, Z⁰Sⁱ) is a consistent price system of every asset i.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ShadowPrice\n\nopen MathFinLib MeasureTheory Set\n\nvariable {ι Ω : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} [Finite Ω] [MeasurableSingletonClass Ω]\n  {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℕ mΩ} {T : ℕ}\n  {bid ask : ℕ → Ω → ι → ℝ} {η₀ : ℝ} {η : ι → ℝ} {D : ℕ → Ω → Set ℝ} {u : ℕ → Ω → ℝ → ℝ}\n  {buy sell : ℕ → Ω → ι → ℝ} {c : ℕ → Ω → ℝ}\n\ntheorem shadow_price_finite (hP : ∀ ω, 0 < P.real {ω})\n    (hbid : StronglyAdapted 𝓕 bid) (hask : StronglyAdapted 𝓕 ask)\n    (hup : ∀ t ≤ T, ∀ ω, IsUpperSet (D t ω)) (hconc : ∀ t ≤ T, ∀ ω, ConcaveOn ℝ (D t ω) (u t ω))\n    (hmono : ∀ t ≤ T, ∀ ω, MonotoneOn (u t ω) (D t ω))\n    (hstrict : ∀ ω, StrictMonoOn (u T ω) (D T ω))\n    (hopt : IsOptimalPlan P 𝓕 T bid ask η₀ η D u buy sell c)\n    (hqual : (∃ buy' sell' c', IsConsumptionPlan 𝓕 T bid ask η₀ η buy' sell' c' ∧\n        ∀ t ≤ T, ∀ ω, ∃ x ∈ D t ω, x < c' t ω) ∨\n      ∀ t ≤ T, ∀ ω, ∀ x ∈ D t ω, c t ω ≤ x) :\n    ∃ S : ℕ → Ω → ι → ℝ, StronglyAdapted 𝓕 S ∧\n      (∀ t ≤ T, ∀ ω i, S t ω i ∈ Icc (bid t ω i) (ask t ω i)) ∧\n      (∀ t ≤ T, ∀ ω i, 0 < buy t ω i → S t ω i = ask t ω i) ∧\n      (∀ t ≤ T, ∀ ω i, 0 < sell t ω i → S t ω i = bid t ω i) ∧\n      IsOptimalPlan P 𝓕 T S S η₀ η D u buy sell c ∧\n      ∃ Z₀ : ℕ → Ω → ℝ, ∀ i, IsConsistentPriceSystem P 𝓕 T (fun t ω ↦ bid t ω i)\n        (fun t ω ↦ ask t ω i) Z₀ (fun t ω ↦ Z₀ t ω * S t ω i) :=\n  exists_shadowPrice_of_qualification hP hbid hask hup hconc hmono hstrict hopt hqual\n"
+      },
+      "metadata": {
+        "reference": "Kallsen and Muhle-Karbe, Existence of shadow prices in finite probability spaces (2011), Theorem 3.2",
+        "citations": [
+          {
+            "key": "KallsenMuhleKarbe2011",
+            "locator": "Theorem 3.2 (arXiv v2); the constraint qualification is a hypothesis added here"
+          },
+          {
+            "key": "Rockafellar1970",
+            "locator": "section 28, Lagrange multipliers: the method of proof; the statement about transaction costs is not in this book"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The last hypothesis, a constraint qualification, cannot be dropped: see mf-shadow-price-finite-counterexample. It holds for utilities defined on all of the line at the last date, and for domains between (0, ∞) and [0, ∞) with a positive bid at date 0 and nonnegative endowments (exists_shadowPrice_of_domain_eq_univ, exists_shadowPrice). Semicontinuity, positive prices, a spread of the right sign and nonnegative holdings are not assumed. Lives in MathFinLib/Choice/Utility/ShadowPrice.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-shadow-price-finite-counterexample",
+      "name": "A Finite Market With Transaction Costs and No Shadow Price",
+      "description": "On two equally likely states with one date of trading news, one share of endowment, bid 1/2 and ask 10 at date 0 and price 2 or 1/2 at date 1, with utilities √(c − 1/2) on [1/2, ∞) at date 0 and √c on [0, ∞) at date 1: the utilities are concave, continuous and strictly increasing on closed upper domains, an optimal plan exists under the spread, and no adapted price between bid and ask gives a frictionless market in which the same consumption is optimal.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Choice.Utility.ShadowPriceCounterexample\n\nopen MathFinLib MathFinLib.ShadowPriceCounterexample MeasureTheory Set\n\ntheorem shadow_price_finite_counterexample :\n    (∀ ω, 0 < P.real {ω}) ∧ StronglyAdapted 𝓕 bid ∧ StronglyAdapted 𝓕 ask ∧\n    (∀ t ω i, 0 < bid t ω i) ∧ (∀ t ω i, bid t ω i ≤ ask t ω i) ∧\n    (∀ t ω, IsUpperSet (D t ω) ∧ IsClosed (D t ω) ∧ ContinuousOn (u t ω) (D t ω) ∧\n      ConcaveOn ℝ (D t ω) (u t ω) ∧ StrictMonoOn (u t ω) (D t ω)) ∧\n    IsOptimalPlan P 𝓕 1 bid ask 0 (fun _ ↦ 1) D u 0 sell c ∧\n    ¬∃ S : ℕ → Bool → Unit → ℝ, StronglyAdapted 𝓕 S ∧\n      (∀ t ≤ 1, ∀ ω i, S t ω i ∈ Icc (bid t ω i) (ask t ω i)) ∧\n      ∃ buy' sell', IsOptimalPlan P 𝓕 1 S S 0 (fun _ ↦ 1) D u buy' sell' c :=\n  ⟨fun ω ↦ by rw [measureReal_singleton]; norm_num, stronglyAdapted_bid, stronglyAdapted_ask,\n    bid_pos, bid_le_ask, utility, isOptimalPlan, not_exists_shadowPrice⟩\n"
+      },
+      "metadata": {
+        "reference": "Kallsen and Muhle-Karbe, Existence of shadow prices in finite probability spaces (2011), section 2 and Definition 3.1",
+        "citations": [
+          {
+            "key": "KallsenMuhleKarbe2011",
+            "locator": "section 2 and Definition 3.1 (arXiv v2), the market, the utilities and the shadow price; the example is not in the paper"
+          },
+          {
+            "key": "Rockafellar1970",
+            "locator": "section 28, Lagrange multipliers: the method of proof; the statement about transaction costs is not in this book"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It shows that the existence of a shadow price on a finite space fails when utilities may be minus infinity below a positive level of consumption. Lives in MathFinLib/Choice/Utility/ShadowPriceCounterexample.lean. Axioms-clean."
+      }
+    },
+    {
+      "id": "mf-transaction-costs-only-restrict",
+      "name": "Proportional Transaction Costs Only Restrict Trading",
+      "description": "In a market with one asset with a positive càdlàg ask price S in units of the numéraire and bid price (1 − λ)S, 0 < λ < 1, let predictable holdings of locally bounded variation in cash and shares be self-financing up to T: cash pays over every interval for the shares bought at the ask and receives at most the bid for the shares sold, a jump of the holdings from the left at u priced at time u− and a jump to the right at time u. Let X be a price with càdlàg paths between bid and ask. Then, almost surely, the holdings satisfy the self-financing budget of the market without spread at X over every interval up to T, and at every time and state their liquidation value is at most their value at X.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Pricing.ProportionalCosts\n\nopen MathFinLib MeasureTheory Set\nopen scoped NNReal\n\ntheorem transaction_costs_only_restrict {Ω : Type*} [MeasurableSpace Ω]\n    (M : ProportionalCostMarket Ω) {T : ℝ≥0} {φ₀ φ₁ X : ℝ≥0 → Ω → ℝ}\n    (h : M.IsSelfFinancing T φ₀ φ₁) (hX : ∀ ω, IsCadlag fun t ↦ X t ω)\n    (hmem : ∀ t ω, X t ω ∈ Icc (M.bid t ω) (M.ask t ω)) :\n    (∀ᵐ ω ∂M.P, ∀ s t, s < t → t ≤ T → φ₀ t ω - φ₀ s ω ≤\n      -costIntegral (X · ω) (upVariation (φ₁ · ω)) s t\n        + costIntegral (X · ω) (downVariation (φ₁ · ω)) s t) ∧\n    ∀ t ω, M.liquidation φ₀ φ₁ t ω ≤ φ₀ t ω + φ₁ t ω * X t ω :=\n  ⟨ProportionalCostMarket.IsSelfFinancing.budget_of_mem_spread h hX hmem,\n    fun t ω ↦ ProportionalCostMarket.liquidation_le M (hmem t ω)⟩\n"
+      },
+      "metadata": {
+        "reference": "Czichowsky, Schachermayer and Yang, Shadow prices for continuous processes (2017), section 2",
+        "citations": [
+          {
+            "key": "CzichowskySchachermayerYang2017",
+            "locator": "section 2 (arXiv v2), the strategies and the liquidation value, there for a continuous price; the statement is not in the paper"
+          },
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "section I.3, processes of finite variation; the statement about transaction costs is not in this book"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The budget is an inequality, both for the market with costs and for the market without spread. The price X need not be adapted or a semimartingale: the two budgets are pathwise integrals. Lives in MathFinLib/Pricing/ProportionalCosts.lean. Axioms-clean."
+      }
     }
   ]
 }
