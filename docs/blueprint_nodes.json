@@ -4785,7 +4785,7 @@
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq",
   "module":
   "MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut",
-  "line": 452,
+  "line": 453,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:perpetual-american",
@@ -9600,7 +9600,7 @@
   "name":
   "MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue_eq_bsPutPrice_add_premium",
   "module": "MathFinLib.Models.BlackScholes.American.PremiumIntegral",
-  "line": 616,
+  "line": 622,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-premium-integral",
@@ -9634,7 +9634,7 @@
   "name":
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualExerciseBoundary_integral_equation",
   "module": "MathFinLib.Models.BlackScholes.American.PremiumIntegral",
-  "line": 1079,
+  "line": 1085,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-boundary-integral-equation",
