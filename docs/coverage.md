@@ -583,6 +583,38 @@ In the [worked example](../MathFinLibExamples/Applications/TypicalPoolLoss.lean)
 default rate of a pool is below the median, and the median is below the expected rate, for `π` and
 `ρ` below `1/2`.
 
+### The Gaussian copula: tails, loading and Li's default times (2026-12-25)
+
+Two `full` entries in `benchmarks/credit.json`, on the one-factor Gaussian copula `C_ρ` of
+`gaussianFactorCopula`.
+
+`mf-gaussian-copula-tail-loading`, in
+[GaussianCopulaLimits](../MathFinLib/Probability/Dependence/GaussianCopulaLimits.lean):
+
+- For `ρ² < 1` two names have no upper and no lower tail dependence. Both reduce to
+  `N₂(t, t; r)/Φ(t) → 0` as `t → −∞` for `r² < 1`
+  (`tendsto_bivariateNormalCDF_diag_div_Phi`), which also covers negative correlations.
+- `ρ ↦ C_ρ(u)` is continuous on `[−1, 1]` at every `u`
+  (`continuousOn_gaussianFactorCopula_real_Iic`). The limits are the independence copula at `0` and
+  the comonotonicity copula at `1` and at `−1`.
+- A standardized Gaussian vector with one common correlation `r ∈ [0, 1]` has the copula `C_√r`
+  (`copulaOf_eq_gaussianFactorCopula`).
+
+`mf-li-default-times-gaussian-copula`, in [LiModel](../MathFinLib/Models/Credit/LiModel.lean):
+Li's default time is the Cox default time driven by the clock `−log(1 − Φ(X))`. For
+`ρ ∈ [−1, 1]` each name keeps its own credit curve (`measure_lt_liDefaultTime_gaussianFactorVec`),
+the default times have the copula `C_ρ`, and their joint distribution function is `C_ρ` at the
+names' default probabilities. The proofs read `coxDefaultTime` through `coxDefaultTime_le_iff` and
+`cumHazard_coxDefaultTime`, now public in [Cox](../MathFinLib/Models/Credit/Cox.lean).
+
+Not proved: a rate for the tail limits, convergence in `ρ` uniformly in `u`, equicorrelated vectors
+with a negative correlation, and default times under a general correlation matrix.
+
+In the [worked example](../MathFinLibExamples/Applications/JointDefaultGaussian.lean) two names
+default by the horizon with probability `p` each. Every joint default probability in `[p², p]` is
+attained at some loading in `[0, 1]`. For `ρ² < 1` the probability of the second default given the
+first tends to `0` as the horizon shrinks.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`

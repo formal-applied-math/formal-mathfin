@@ -4673,6 +4673,66 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isCopula_gaussianFactorCopula
 
+/-- info: 'MathFinLib.tendsto_bivariateNormalCDF_diag_div_Phi' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_bivariateNormalCDF_diag_div_Phi
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_lowerTail
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_upperTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_upperTail
+
+/-- info: 'MathFinLib.continuousOn_gaussianFactorCopula_real_Iic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.continuousOn_gaussianFactorCopula_real_Iic
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one
+
+/-- info: 'MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one
+
+/-- info: 'MathFinLib.ext_of_isGaussian_of_covariance_eval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ext_of_isGaussian_of_covariance_eval
+
+/-- info: 'MathFinLib.eq_map_gaussianFactorVec_of_equicorrelated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.eq_map_gaussianFactorVec_of_equicorrelated
+
+/-- info: 'MathFinLib.copulaOf_eq_gaussianFactorCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.copulaOf_eq_gaussianFactorCopula
+
+/-- info: 'MathFinLib.liDefaultTime_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.liDefaultTime_le_iff
+
+/-- info: 'MathFinLib.measure_lt_liDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_lt_liDefaultTime
+
+/-- info: 'MathFinLib.measure_lt_liDefaultTime_gaussianFactorVec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measure_lt_liDefaultTime_gaussianFactorVec
+
+/-- info: 'MathFinLib.copulaOf_liDefaultTime' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.copulaOf_liDefaultTime
+
+/-- info: 'MathFinLib.measureReal_liDefaultTime_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_liDefaultTime_le
+
 /-- info: 'MathFinLib.DeFi.sqrtObs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.sqrtObs

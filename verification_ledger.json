@@ -2873,6 +2873,13 @@
       "input_hash": "70e98d64a17ec2582d1451b788943a5b27d106a111d97ce737189ce0839bb2a7",
       "verified_at_commit": "a0a459d"
     },
+    "mf-gaussian-copula-tail-loading": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "a0bce5a31cf5beddb135ce45efff9aa0f23401844cb843239be9372c1e66b7af",
+      "verified_at_commit": "68b0ca34d"
+    },
     "mf-gaussian-cvar-additive-rho-one": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-24",
@@ -3439,6 +3446,13 @@
       "elapsed_s": 2.4,
       "input_hash": "9f335381b96102c317f62a1f01a9dc6de3197da5af3cab14bf83d7a689a8f2b0",
       "verified_at_commit": "ad8ddbe"
+    },
+    "mf-li-default-times-gaussian-copula": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "a431fc542c5a06a6fb0fab060a9871d200156a9e4ae272470003681b7f567d7f",
+      "verified_at_commit": "4d1a80608"
     },
     "mf-life-table-survival-ratio": {
       "benchmark_file": "actuarial.json",
