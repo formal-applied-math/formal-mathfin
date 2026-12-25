@@ -382,7 +382,7 @@ theorem exists_continuous_martingale_of_tendsto_eLpNorm [IsFiniteMeasure P] {M :
     filter_upwards [measure_eq_zero_iff_ae_notMem.1 hA0] with ω h2
     simp only [N, min_eq_left ht, Set.indicator_of_mem (Set.mem_compl h2)]
     exact (hgood h2).tendsto_at ⟨zero_le, ht⟩
-  refine ⟨N, (martingale_condExp (M T) 𝓕 P).congr_ae hNa fun t ↦ ?_, hNc, hNM⟩
+  refine ⟨N, (martingale_condExp (M T) 𝓕 P).congr hNa fun t ↦ ?_, hNc, hNM⟩
   rcases le_total t T with ht | ht
   · exact (hM.condExp_ae_eq ht).trans (hNM t ht).symm
   · rw [condExp_of_stronglyMeasurable (𝓕.le t) ((hM.stronglyAdapted T).mono (𝓕.mono ht))
