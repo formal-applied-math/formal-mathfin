@@ -15,17 +15,18 @@ public import MathFinLib.Models.Forwards.FxForwardParity
 An FX rate `S` is the price of one unit of the foreign currency in the domestic currency. When the
 option premium `V S` is paid in the foreign currency, the premium itself is a position of `V S / S`
 units of that currency, and the market quotes the delta net of it, `V' S − V S / S`: the
-**premium-included delta** (Bossens, Rayée, Skantzos and Deelstra, eqs. (57) and (59)). It is `S`
-times the spot derivative of the option's value in foreign currency, `V S / S`.
+**premium-included delta** (Reiswich and Wystup, eq. (9)). It is `S` times the spot derivative of
+the option's value in foreign currency, `V S / S`. The foreign-measure delta of Bossens, Rayée,
+Skantzos and Deelstra, eq. (59), is `S` times this one.
 
 For the Garman–Kohlhagen call and put (`bsDivCallPrice`, `bsDivPutPrice` with the domestic rate
 `r_d` as the rate and the foreign rate `r_f` as the yield) the premium-included deltas are
-`(K / S) e^{−r_d τ} Φ(d₂)` and `−(K / S) e^{−r_d τ} Φ(−d₂)` (eq. (3)). Two consequences for the
-quoted smile are proved.
+`(K / S) e^{−r_d τ} Φ(d₂)` and `−(K / S) e^{−r_d τ} Φ(−d₂)` (Bossens et al., eq. (3)).
+Two consequences for the quoted smile are proved.
 
 * **At the money.** The delta-neutral straddle has strike `F e^{σ²τ/2}` for the Black–Scholes delta
-  and `F e^{−σ²τ/2}` for the premium-included delta (eq. (5)), with `F` the forward rate
-  `fxForward S r_d r_f τ`.
+  and `F e^{−σ²τ/2}` for the premium-included delta (Bossens et al., eq. (5)), with `F` the
+  forward rate `fxForward S r_d r_f τ`.
 * **In the wings.** A put strike is determined by its premium-included delta. A call strike is not:
   every level between `0` and the at-the-money call delta is attained on both sides of the
   at-the-money strike. Reiswich and Wystup (§1.5) state both facts without proof and give the
@@ -61,7 +62,7 @@ not proved. The strike at which the premium-included call delta is largest is no
   derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010], §3.1, eqs.
   (3)–(4); §3.2, eq. (5); Appendix B, eqs. (57) and (59)
 * [D. Reiswich and U. Wystup, *FX volatility smile construction*][ReiswichWystup2009], §1.3, eqs.
-  (10) and (12); §1.5, the two strikes of a call delta and the monotone put delta
+  (9), (10) and (12); §1.5, the two strikes of a call delta and the monotone put delta
 
 ## Tags
 

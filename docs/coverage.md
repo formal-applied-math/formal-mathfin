@@ -511,7 +511,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
 [`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The corpus goes from
 1557 to 1558 entries, 1519 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
-§3.1–§3.2 and Appendix B, with Reiswich and Wystup, §1.5, for the strikes of a given delta.
+§3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9), for the definition and §1.5 for the
+strikes of a given delta.
 
 - `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
   currency. For the Garman–Kohlhagen call and put it is `(K/S) e^{−r_d τ} Φ(d₂)` and

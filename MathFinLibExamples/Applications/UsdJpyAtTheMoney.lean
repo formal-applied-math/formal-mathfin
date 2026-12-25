@@ -18,8 +18,8 @@ Skantzos and Deelstra, Table 1).
 * That volatility belongs to a strike between 92.5 and 92.6 yen (`atm_strike`). A reader who uses
   the Black–Scholes delta puts it between 94.6 and 94.7 yen, two yen higher
   (`atm_strike_blackScholes_delta`).
-* A call of premium-included delta 1/4 exists on both sides of the at-the-money strike
-  (`quarter_delta_call_strikes`). So "25-delta call" names a strike only with a further
+* One call struck below the at-the-money strike and one struck above it have premium-included delta
+  1/4 (`quarter_delta_call_strikes`). So "25-delta call" names a strike only with a further
   convention: search to the right of the maximum of the delta (Reiswich and Wystup, §1.5).
 
 The second result values both calls at the at-the-money volatility. On the quoted smile the wing has
@@ -28,7 +28,8 @@ its own volatility, and the strike of the quoted 25-delta call is a different on
 ## Main results
 
 * `atm_strike`, `atm_strike_blackScholes_delta`: the at-the-money strike in the two conventions.
-* `quarter_delta_call_strikes`: two strikes of a call with premium-included delta 1/4.
+* `quarter_delta_call_strikes`: two strikes of a call with premium-included delta 1/4, on the two
+  sides of the at-the-money strike.
 
 ## References
 
@@ -88,10 +89,11 @@ theorem atm_strike_blackScholes_delta {K : ℝ} (hK : 0 < K) (h : deriv (straddl
     (a := 0.991) (b := 0.9912) (by norm_num) (by norm_num) (by norm_num)
   constructor <;> linarith
 
-/-- At the at-the-money volatility a call struck below 92.6 yen and another struck above 92.5 yen,
-on the two sides of the at-the-money strike, both have premium-included delta 1/4. -/
+/-- At the at-the-money volatility a call struck below the at-the-money strike `F e^{−σ²τ/2}` and
+another struck above it both have premium-included delta 1/4. -/
 theorem quarter_delta_call_strikes :
-    ∃ K₁ K₂ : ℝ, 0 < K₁ ∧ K₁ < K₂ ∧ K₁ < 92.6 ∧ 92.5 < K₂ ∧
+    ∃ K₁ K₂ : ℝ, 0 < K₁ ∧ K₁ < fxForward 95.47 0.0174 0.0374 1 * exp (-(0.1485 ^ 2 * 1 / 2)) ∧
+      fxForward 95.47 0.0174 0.0374 1 * exp (-(0.1485 ^ 2 * 1 / 2)) < K₂ ∧
       fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₁ 0.0174 0.0374 0.1485 s 1) 95.47 = 1 / 4 ∧
       fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₂ 0.0174 0.0374 0.1485 s 1) 95.47
         = 1 / 4 := by
@@ -99,8 +101,7 @@ theorem quarter_delta_call_strikes :
     rw [← Real.exp_add]
     linarith [(exp_mem_Ioo (x := -(0.0374 * 1) + -(0.1485 ^ 2 * 1 / 2)) (a := 0.95) (b := 1)
       (by norm_num) one_pos (by norm_num)).1]
-  obtain ⟨K₁, K₂, h0, h1, h2, h3, h4⟩ := exists_two_strikes_fxPremiumIncludedDelta_call
-    (S := 95.47) (r_d := 0.0174) (by norm_num) (by norm_num) one_pos (by norm_num) hΔ
-  exact ⟨K₁, K₂, h0, h1.trans h2, h1.trans atm_mem.2, atm_mem.1.trans h2, h3, h4⟩
+  exact exists_two_strikes_fxPremiumIncludedDelta_call (by norm_num) (by norm_num) one_pos
+    (by norm_num) hΔ
 
 end MathFinLib.Examples.UsdJpyAtTheMoney
