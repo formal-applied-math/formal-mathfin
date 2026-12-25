@@ -8419,7 +8419,7 @@ attribute [blueprint "thm:kreps-yan"
   positive mean if and only if the weak-star closure of $C$ contains no nonnegative claim other than
   $0$. For the bounded claims dominated by a member of a linear space of gains, the condition is
   that the gains have mean zero (`exists_equivalent_probability_iff_weakStarClosure`). -/)]
-  MathFinLib.exists_equivalent_probability_iff_of_isLowerSet
+  MeasureTheory.exists_equivalent_probability_iff_of_isLowerSet
 
 attribute [blueprint "thm:bipolar-l0"
   (title := "The bipolar theorem for nonnegative random variables")
