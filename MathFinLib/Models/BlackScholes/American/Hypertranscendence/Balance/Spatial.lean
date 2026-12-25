@@ -70,7 +70,8 @@ private theorem balanceFlux_deriv (hl : 1 < l) (hk : 0 < k)
   have hF := hw.fun_mul (h₂.fun_add (h₁.const_mul (l+k-h-1)))
   apply (hF.fun_add (balanceSource_deriv hl k h x)).congr_deriv
   have he := canonicalIntrinsicPremium_equation hk.le hz
-  have hdt : deriv (canonicalIntrinsicPremium k h x) t = deriv (canonicalPrice k h x) t :=
+  have hdt : deriv (canonicalIntrinsicPremium k h x) t =
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t :=
     deriv_sub_const (1-Real.exp x)
   rw [hdt] at he
   unfold balanceDensity balanceRate
@@ -91,10 +92,10 @@ variable, so its `deriv` in time is `0`. Only this totalized derivative, not tim
 differentiability at contact, is needed by the integral argument below. -/
 theorem weak_contact_time_deriv (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t)
     (hx : x ≤ canonicalLogBoundary k h t) :
-    deriv (canonicalPrice k h x) t = 0 := by
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t = 0 := by
   apply IsLocalMin.deriv_eq_zero
   exact Filter.Eventually.of_forall fun u =>
-    ((weak_contact hk hh ht).mpr hx).le.trans (canonicalPrice_bounds hk.le x u).1
+    ((weak_contact hk hh ht).mpr hx).le.trans (canonicalPrice_bounds hk.le x u.toNNReal).1
 
 theorem balance_spatial (hk : 0 < k) (hh : 0 ≤ h) (hl : 1 < l)
     (hd : d ≤ canonicalLogBoundary k h t) (hL : 0 < L) (ht : 0 < t)

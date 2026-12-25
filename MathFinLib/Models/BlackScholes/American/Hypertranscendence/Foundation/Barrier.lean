@@ -78,7 +78,8 @@ private theorem mode_far (hma : a ≤ m) (hx : Real.exp (R*t) ≤ x-d) :
 theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
     (he : k+(k-h-1)*m-m^2=0) (ha : k-h-1=2*a) (hr : R=k+a^2)
     (hx : d ≤ x) (ht : 0 < t) :
-    stationaryPutTail m d x - mode a R d (Real.exp |a|) (x,t) ≤ canonicalPrice k h x t := by
+    stationaryPutTail m d x - mode a R d (Real.exp |a|) (x,t) ≤
+      canonicalPrice k h x t.toNNReal := by
   let L := max x (d + Real.exp (R*t))
   let F : ℝ × ℝ → ℝ := fun z => stationaryPutTail m d z.1 - mode a R d (Real.exp |a|) z
   have hs : ContDiff ℝ 3 F := by unfold F stationaryPutTail mode; fun_prop
@@ -95,11 +96,11 @@ theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
       simp only [mode, mul_zero, sub_zero, mul_right_comm (Real.exp |a|) (y-d), ← Real.exp_add]
       exact le_mul_of_one_le_left hpos (Real.one_le_exp_iff.mpr (by linarith))
     linarith only [he',intrinsic_gap hm hd hy.1]
-  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s := by
+  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s.toNNReal := by
     apply le_trans _ (canonicalPrice_bounds hk.le _ _).1
     simp only [F,mode,sub_self,mul_zero,zero_mul,sub_zero,stationaryPutTail_at_join]
     exact le_max_left _ _
-  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (L,s) ≤ canonicalPrice k h L s := by
+  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (L,s) ≤ canonicalPrice k h L s.toNNReal := by
     have hR : 0 ≤ R := by rw [hr]; positivity
     have hL : Real.exp (R*s) ≤ L-d :=
       (Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hs.2 hR)).trans
@@ -107,7 +108,8 @@ theorem mode_lower (hk : 0 < k) (hm : 0 < m) (hd : d ≤ 0) (hma : a ≤ m)
     exact (sub_nonpos.mpr (mode_far hma hL)).trans
       ((le_max_right _ _).trans (canonicalPrice_bounds hk.le _ _).1)
   exact smooth_lower_on_cylinder hk.le ht le_rfl hs.continuous.continuousOn hs.contDiffOn
-    (fun z _ => (mode_pricing he ha hr d (Real.exp |a|) z).le) h0 hleft hright (x,t)
+    (fun z _ => (mode_pricing he ha hr d (Real.exp |a|) z).le)
+      (by simpa only [Real.toNNReal_zero] using h0) hleft hright (x,t)
       ⟨⟨hx,le_max_left _ _⟩,ht.le,le_rfl⟩
 
 theorem speed_sq (hk : 0 < k) (h : ℝ) :

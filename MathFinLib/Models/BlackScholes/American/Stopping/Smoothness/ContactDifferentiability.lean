@@ -39,9 +39,10 @@ open scoped Topology
 theorem canonicalIntrinsicPremium_spatial_deriv {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
     deriv (fun y ↦ canonicalIntrinsicPremium k h y t) x =
-      deriv (fun y ↦ canonicalPrice k h y t) x + Real.exp x := by
+      deriv (fun y ↦ canonicalPrice k h y t.toNNReal) x + Real.exp x := by
   unfold canonicalIntrinsicPremium
-  rw [deriv_fun_sub (canonicalPrice_differentiableAt_spatial hk hh hhk ht x)
+  rw [deriv_fun_sub
+    (canonicalPrice_differentiableAt_spatial hk hh hhk (Real.toNNReal_pos.mpr ht) x)
     ((Real.hasDerivAt_exp x).const_sub 1).differentiableAt]
   simp only [deriv_const_sub',Real.deriv_exp,sub_neg_eq_add]
 
@@ -86,7 +87,7 @@ theorem canonicalIntrinsicPremium_hasFDerivAt_contact {k h t : ℝ} (hk : 0 < k)
     exact canonicalIntrinsicPremium_boundary_zero hk hh hhk hs
   · filter_upwards [Ioi_mem_nhds ht] with s hs
     intro x
-    exact (canonicalPrice_differentiableAt_spatial hk hh hhk hs x).sub
+    exact (canonicalPrice_differentiableAt_spatial hk hh hhk (Real.toNNReal_pos.mpr hs) x).sub
       ((Real.hasDerivAt_exp x).const_sub 1).differentiableAt
   · exact canonicalIntrinsicPremium_gradient_continuousAt hk hh hhk ht
   · exact canonicalIntrinsicPremium_boundary_deriv_zero hk hh hhk ht
@@ -100,7 +101,7 @@ theorem canonicalIntrinsicPremium_hasDerivAt_time_contact {k h t : ℝ} (hk : 0 
 
 theorem canonicalPrice_hasDerivAt_time_contact {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    HasDerivAt (canonicalPrice k h (canonicalLogBoundary k h t)) 0 t := by
+    HasDerivAt (fun s : ℝ => canonicalPrice k h (canonicalLogBoundary k h t) s.toNNReal) 0 t := by
   have hd := (canonicalIntrinsicPremium_hasDerivAt_time_contact hk hh hhk ht).add_const
     (1-Real.exp (canonicalLogBoundary k h t))
   convert! hd using 1
@@ -110,18 +111,19 @@ theorem canonicalPrice_hasDerivAt_time_contact {k h t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_time_deriv_contact {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    deriv (canonicalPrice k h (canonicalLogBoundary k h t)) t = 0 :=
+    deriv (fun s : ℝ => canonicalPrice k h (canonicalLogBoundary k h t) s.toNNReal) t = 0 :=
   (canonicalPrice_hasDerivAt_time_contact hk hh hhk ht).deriv
 
 theorem canonicalPrice_hasFDerivAt_contact {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    HasFDerivAt (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2)
+    HasFDerivAt (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal)
       (-(Real.exp (canonicalLogBoundary k h t) • ContinuousLinearMap.fst ℝ ℝ ℝ))
       (canonicalLogBoundary k h t,t) := by
   have hpay := ((hasFDerivAt_fst (𝕜 := ℝ) (p := (canonicalLogBoundary k h t,t))).exp).const_sub 1
   have hd := (canonicalIntrinsicPremium_hasFDerivAt_contact hk hh hhk ht).add hpay
   have hfun : ((fun z : ℝ × ℝ ↦ canonicalIntrinsicPremium k h z.1 z.2) +
-      (fun z : ℝ × ℝ ↦ 1-Real.exp z.1)) = (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) := by
+      (fun z : ℝ × ℝ ↦ 1-Real.exp z.1)) =
+        (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) := by
     funext z
     dsimp only [Pi.add_apply]
     dsimp [canonicalIntrinsicPremium]
@@ -131,14 +133,14 @@ theorem canonicalPrice_hasFDerivAt_contact {k h t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_joint_differentiableAt {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    DifferentiableAt ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) (x,t) := by
+    DifferentiableAt ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) (x,t) := by
   rcases lt_trichotomy x (canonicalLogBoundary k h t) with hx | hx | hx
   · have hb : ContinuousAt (fun z : ℝ × ℝ ↦ canonicalLogBoundary k h z.2) (x,t) := by
       have hb0 := canonicalLogBoundary_continuousAt hk hh hhk ht.le
       exact hb0.comp (x := (x,t)) (f := fun z : ℝ × ℝ ↦ z.2) continuousAt_snd
     have hi : ∀ᶠ z : ℝ × ℝ in 𝓝 (x,t), z.1 < canonicalLogBoundary k h z.2 :=
       continuousAt_fst.eventually_lt hb hx
-    have heq : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) =ᶠ[𝓝 (x,t)]
+    have heq : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) =ᶠ[𝓝 (x,t)]
         (fun z ↦ 1-Real.exp z.1) := by
       filter_upwards [hi,continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz hzt
       exact canonicalPrice_exercise_value hk hh hhk hzt hz.le
@@ -153,7 +155,7 @@ theorem canonicalPrice_joint_differentiableAt {k h x t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_differentiableAt_time {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    DifferentiableAt ℝ (canonicalPrice k h x) t :=
+    DifferentiableAt ℝ (fun t : ℝ => canonicalPrice k h x t.toNNReal) t :=
   (canonicalPrice_joint_differentiableAt hk hh hhk ht).comp t
     (show DifferentiableAt ℝ (fun s : ℝ ↦ (x,s)) t by fun_prop)
 

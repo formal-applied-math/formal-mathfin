@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Init
 public import Mathlib.MeasureTheory.Function.LpSpace.Complete
 public import Mathlib.MeasureTheory.Constructions.Polish.StronglyMeasurable
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.ContinuousMap
+public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # Jointly measurable versions of a measurable family of random elements
@@ -29,6 +30,11 @@ fast Cauchy sequence in `Lp`, which converges `μ`-a.e. to a representative of `
 is the pointwise limit where it exists (`StronglyMeasurable.limUnder`). No finiteness of `μ` or of
 any measure on `A` is used.
 
+If moreover `F` is itself in `Lᵖ(ν; Lᵖ(μ))` with `p < ∞`, the version lies in `Lᵖ` of the product,
+by Fubini's theorem for the `Lᵖ` seminorm (`eLpNorm_prod_rpow`). `Lp.exists_prod_sections` states
+this with the parameter as the second coordinate, as for a process `(t, ω) ↦ U (t, ω)` whose path is
+the value `F ω`.
+
 For the stochastic-process use, `exists_measurable_continuousMap_version` upgrades a process
 `X : K → Ω → ℝ` that is measurable for each `s` and almost surely continuous in `s ∈ K`
 (`K` compact, second countable) to a *measurable* map `Ω → C(K, ℝ)` into the continuous
@@ -44,6 +50,9 @@ the path of a continuous process is an `Lp`-valued random element.
   `f (u, ·) =ᵐ[μ] F u` for **every** `u`.
 * `MeasureTheory.Lp.exists_jointVersion_ae`: the same for an a.e. strongly measurable `F`,
   with the representation for `ν`-almost every `u`.
+* `MeasureTheory.eLpNorm_prod_rpow`: Fubini's theorem for the `Lᵖ` seminorm.
+* `MeasureTheory.Lp.exists_prod_sections`: every element of `Lᵖ(P; Lᵖ(ν))`, `p < ∞`, is given by the
+  sections of an element of `Lᵖ(ν ⊗ P)`.
 * `MeasureTheory.exists_measurable_continuousMap_version`: a measurable `Ω → C(K, ℝ)` that is
   almost surely the path of a process measurable at each `s` and a.s. continuous.
 
@@ -55,7 +64,7 @@ the path of a continuous process is an `Lp`-valued random element.
 ## Tags
 
 jointly measurable version, Lp space, strongly measurable family, Banach-valued, continuous
-modification, MSC 28A25, MSC 46E30
+modification, MSC 28A25, MSC 28A35, MSC 46E30
 -/
 
 @[expose] public section
@@ -207,6 +216,58 @@ theorem Lp.exists_jointVersion_ae [CompleteSpace E] {ν : Measure A} {F : A → 
   exact ⟨f, hf, hF.ae_eq_mk.mono fun u hu ↦ by rw [hu]; exact hfF u⟩
 
 end Index
+
+section Prod
+
+variable {α Ω E : Type*} {mα : MeasurableSpace α} {mΩ : MeasurableSpace Ω} {ν : Measure α}
+  {P : Measure Ω} [NormedAddCommGroup E] {p : ℝ≥0∞}
+
+/-- The `p`th power of the `Lᵖ` seminorm is the integral of the `p`th powers. -/
+theorem eLpNorm_rpow_toReal (hp0 : p ≠ 0) (hp : p ≠ ∞) {v : α → E} (hv : AEStronglyMeasurable v ν) :
+    eLpNorm v p ν ^ p.toReal = ∫⁻ x, ‖v x‖ₑ ^ p.toReal ∂ν := by
+  lift p to NNReal using hp
+  rw [ENNReal.coe_toReal]
+  exact eLpNorm_nnreal_pow_eq_lintegral (by exact_mod_cast hp0) hv
+
+variable [SFinite ν] [SFinite P]
+
+/-- What holds almost everywhere on the product holds for almost every `ω` at almost every `t`. -/
+theorem ae_ae_swap_of_ae_prod {q : α × Ω → Prop} (h : ∀ᵐ z ∂ν.prod P, q z) :
+    ∀ᵐ ω ∂P, ∀ᵐ t ∂ν, q (t, ω) :=
+  Measure.ae_ae_of_ae_prod (Measure.measurePreserving_swap.quasiMeasurePreserving.ae h)
+
+/-- **Fubini's theorem for the `Lᵖ` seminorm**: the `p`th power of the seminorm on a product is the
+integral of the `p`th powers of the seminorms of the sections. -/
+theorem eLpNorm_prod_rpow (hp0 : p ≠ 0) (hp : p ≠ ∞) {u : α × Ω → E}
+    (hu : AEStronglyMeasurable u (ν.prod P)) :
+    eLpNorm u p (ν.prod P) ^ p.toReal
+      = ∫⁻ ω, eLpNorm (fun t ↦ u (t, ω)) p ν ^ p.toReal ∂P := by
+  have hs : ∀ᵐ ω ∂P, AEStronglyMeasurable (fun t ↦ u (t, ω)) ν :=
+    (hu.comp_quasiMeasurePreserving
+      (Measure.measurePreserving_swap (μ := P) (ν := ν)).quasiMeasurePreserving).prodMk_left
+  rw [eLpNorm_rpow_toReal hp0 hp hu, lintegral_prod_symm _ (hu.eNorm.pow_const _)]
+  exact lintegral_congr_ae (hs.mono fun ω hω ↦ (eLpNorm_rpow_toReal hp0 hp hω).symm)
+
+/-- **Every element of `Lᵖ(P; Lᵖ(ν))` is given by the sections of an element of `Lᵖ(ν ⊗ P)`**, for
+`1 ≤ p < ∞`. -/
+theorem Lp.exists_prod_sections [CompleteSpace E] [Fact (1 ≤ p)] (hp : p ≠ ∞)
+    (G : Lp (Lp E p ν) p P) :
+    ∃ U : Lp E p (ν.prod P), ∀ᵐ ω ∂P, G ω =ᵐ[ν] fun t ↦ U (t, ω) := by
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le Fact.out).ne'
+  obtain ⟨f, hf, hfG⟩ := Lp.exists_jointVersion_ae (F := G) (Lp.aestronglyMeasurable G)
+  have hu : StronglyMeasurable fun z : α × Ω ↦ f (z.2, z.1) := hf.comp_measurable measurable_swap
+  have hmem : MemLp (fun z : α × Ω ↦ f (z.2, z.1)) p (ν.prod P) := by
+    refine (ENNReal.rpow_lt_top_iff_of_pos (ENNReal.toReal_pos hp0 hp)).1 ?_
+    rw [eLpNorm_prod_rpow hp0 hp hu.aestronglyMeasurable,
+      lintegral_congr_ae (g := fun ω ↦ ‖G ω‖ₑ ^ p.toReal) (hfG.mono fun ω hω ↦ by
+        simp only [Lp.eNorm_def, eLpNorm_congr_ae hω]),
+      ← eLpNorm_rpow_toReal hp0 hp (Lp.aestronglyMeasurable G)]
+    exact ENNReal.rpow_lt_top_of_nonneg ENNReal.toReal_nonneg (Lp.eLpNorm_ne_top G)
+  refine ⟨hmem.toLp _, ?_⟩
+  filter_upwards [hfG, ae_ae_swap_of_ae_prod hmem.coeFn_toLp] with ω h1 h2
+  exact h1.symm.trans (h2.mono fun t ht ↦ ht.symm)
+
+end Prod
 
 section Path
 

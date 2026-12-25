@@ -69,7 +69,7 @@ theorem canonicalPremiumDilation_initial_bound {k h ρ : ℝ} (hk : 0 ≤ k)
   have he := (dilation_exp_sub_le_weight hρ hρ2 (x := x)).trans
     (mul_le_mul_of_nonneg_right hinc (dilationWeight_pos x).le)
   unfold canonicalPremiumDilation canonicalIntrinsicPremium
-  simp only [mul_zero,canonicalPrice_initial hk]
+  simp only [mul_zero,Real.toNNReal_zero,canonicalPrice_initial hk]
   rcases le_total x 0 with hx | hx
   · rw [putPayoff_of_nonpos hx,putPayoff_of_nonpos (show ρ*x ≤ 0 by nlinarith)]
     simpa only [sub_self] using mul_nonneg hD (dilationWeight_pos x).le

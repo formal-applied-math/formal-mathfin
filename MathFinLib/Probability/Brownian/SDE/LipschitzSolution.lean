@@ -6,6 +6,7 @@ Authors: axknxla, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.SDE.LipschitzEstimate
+public import MathFinLib.Probability.Brownian.SDE.LpEstimate
 public import MathFinLib.Probability.Brownian.SDE.Pasting
 public import MathFinLib.Probability.Brownian.SDE.PicardIteration
 
@@ -19,10 +20,10 @@ time zero. No moment of the start is assumed. With `IsLipschitzCoeff.sdePathwise
 is unique up to a null set. A filtration without the null sets may be completed by
 `IsBrownianFamily.nullAugmentation`.
 
-For a square-integrable start this is Picard iteration: by the basic estimate of
-`LipschitzEstimate.lean` the distance of two steps is bounded by the time integral of the distance
-of their arguments, so the iterates of `PicardIteration.lean` converge. The passage to all starts,
-all horizons and all initial laws is in `Pasting.lean`.
+For a square-integrable start this is the case of deterministic coefficients of the existence
+theorem for random Lipschitz coefficients (`exists_hasItoDifferential_of_lipschitzWith` in
+`LpEstimate.lean`, by Picard iteration). The passage to all starts, all horizons and all initial
+laws is in `Pasting.lean`.
 
 The null sets are used because a solution is asked to be adapted and continuous on every path, while
 the stochastic integral is continuous almost surely. The file does not decide whether existence can
@@ -165,24 +166,41 @@ theorem LipschitzCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : Lipschi
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y)
     (hy2 : ∫⁻ ω, ‖y ω‖ₑ ^ 2 ∂μ ≠ ∞) :
     ∃ X, IsSDESolution hB b σ T y X := by
-  have hfin : stepConst ι J T K * ∫⁻ ω, ∫⁻ _ in Ioc 0 T, (‖y ω‖ₑ + 1) ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
-    refine ENNReal.mul_ne_top ENNReal.coe_ne_top (ne_top_of_le_ne_top ?_ (lintegral_mono fun ω ↦
-      setLIntegral_mono' measurableSet_Ioc fun _ _ ↦ sq_add_two_le ‖y ω‖ₑ 1))
+  have hfin : ∫⁻ ω, ∫⁻ _ in Ioc 0 T, (‖y ω‖ₑ + 1) ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
+    refine ne_top_of_le_ne_top ?_ (lintegral_mono fun ω ↦
+      setLIntegral_mono' measurableSet_Ioc fun _ _ ↦ sq_add_two_le ‖y ω‖ₑ 1)
     simp only [setLIntegral_const, timeMeasure_Ioc, add_mul]
     rw [lintegral_add_right _ measurable_const, lintegral_mul_const' _ _ (by finiteness),
       lintegral_const_mul' _ _ ENNReal.ofNat_ne_top, lintegral_const, measure_univ]
     finiteness
-  obtain ⟨X, X', hX, hXc, hstep, hXX'⟩ := exists_fixedPoint_of_lintegral_runningSup_sub_sq_le
-    (T := T) (μ := μ) (R := IsPicardStep hB b σ T y) (c := stepConst ι J T K) h0
-    (fun _ ↦ exists_isPicardStep h0 hB hBc hc.pathIntegrableCoeff hy)
-    (fun X Y _ _ hX hXc hY hYc h h' t ht ↦
-      (h.lintegral_sub_sq_le hBc hc hX hXc hY hYc h' ht).trans
-        (mul_le_mul_right (lintegral_mono fun r ↦ lintegral_mono fun ω ↦ pow_le_pow_left₀ zero_le
-          (enorm_le_runningSup (fun s ↦ X s ω - Y s ω) le_rfl) 2) _))
-    (Z₀ := fun _ ↦ y) (fun t ↦ (hy.mono (ℱ.mono zero_le) le_rfl).stronglyMeasurable)
-    (fun _ ↦ continuous_const) fun _ h ↦ ne_top_of_le_ne_top hfin
-      (h.lintegral_sub_start_sq_le hBc hc fun _ ↦ continuous_const)
-  exact ⟨X, hstep.isSDESolution hc.pathIntegrableCoeff hX hXc hXX'⟩
+  have hG : ∫⁻ ω, ∫⁻ _ in Ioc 0 T, ((K : ℝ≥0∞) * (‖y ω‖ₑ + 1)) ^ (2 : ℝ) ∂timeMeasure ∂μ
+      ≠ ∞ := by
+    simp only [ENNReal.rpow_two, mul_pow]
+    simp_rw [lintegral_const_mul' _ _ (by finiteness : (K : ℝ≥0∞) ^ 2 ≠ ∞)]
+    exact ENNReal.mul_ne_top (by finiteness) hfin
+  have hβp (Z : ℝ≥0 → Ω → ι → ℝ) (hZ : StronglyAdapted ℱ Z)
+      (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (i : ι) :
+      PredictableMemLp ℱ μ T 1 fun s ω ↦ b s (Z s ω) i :=
+    ⟨_, isStronglyPredictable_comp (f := fun s x ↦ b s x i)
+      ((measurable_pi_apply i).comp hc.measurable_drift) hZ hZc,
+      fun ω ↦ memLp_one_iff_integrable.2 (hc.pathIntegrableCoeff.drift (hZc ω) i),
+      ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+  have hγp (Z : ℝ≥0 → Ω → ι → ℝ) (hZ : StronglyAdapted ℱ Z)
+      (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (i : ι) (j : J) :
+      PredictableMemLp ℱ μ T 2 fun s ω ↦ σ s (Z s ω) i j := by
+    have h := hc.pathIntegrableCoeff.pathwiseSquareIntegrable hZ hZc i j
+    exact ⟨_, h.predictable, fun ω ↦ (memLp_two_iff_integrable_sq
+      (IsStronglyPredictable.measurable_path h.predictable ω).aestronglyMeasurable).2
+        (h.integrable_sq ω), ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
+  obtain ⟨X, hX, hXc, hX0, hXd⟩ := exists_hasItoDifferential_of_lipschitzWith (T := T) (K := K)
+    h0 hB hBc (β := fun s _ ↦ b s) (γ := fun s _ ↦ σ s)
+    (fun s hs _ ↦ hc.lipschitz_drift s hs) (fun s hs _ ↦ hc.lipschitz_diffusion s hs) hβp hγp hy
+    (G := fun _ ω ↦ (K : ℝ≥0∞) * (‖y ω‖ₑ + 1))
+    (ae_of_all _ fun ω ↦ (ae_restrict_iff' measurableSet_Ioc).2 <| ae_of_all _ fun s hs ↦ by
+      simpa using hc.enorm_drift_le hs.2 (y ω))
+    (ae_of_all _ fun ω ↦ (ae_restrict_iff' measurableSet_Ioc).2 <| ae_of_all _ fun s hs ↦ by
+      simpa using hc.enorm_diffusion_le hs.2 (y ω)) hG
+  exact ⟨X, (isSDESolution_iff_hasItoDifferential hBc hc.pathIntegrableCoeff).2 ⟨hX, hXc, hX0, hXd⟩⟩
 
 /-- **Existence on `[0, T]`**, for every start that is measurable at time zero. -/
 theorem LipschitzCoeff.exists_isSDESolution (hc : LipschitzCoeff b σ T K)

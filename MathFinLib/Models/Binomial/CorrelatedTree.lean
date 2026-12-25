@@ -608,15 +608,6 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
     simp [Market.deflated, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange,
       div_eq_inv_mul, Real.exp_neg]
 
-/-- With every cell mass positive, each pattern of the first `N` step-pairs has positive
-probability under the joint law. -/
-theorem pairFlipMeasure_flips_preimage_pos {q1 q2 rho : ℝ}
-    (hpos : ∀ b, 0 < pairMass q1 q2 rho b) (N : ℕ) (x : Fin N → Bool × Bool) :
-    0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (flips N ⁻¹' {x}) := by
-  rw [pairFlipMeasure_flips_preimage,
-    ← ENNReal.ofReal_prod_of_nonneg (fun i (_ : i ∈ Finset.univ) ↦ le_of_lt (hpos (x i)))]
-  exact ENNReal.ofReal_pos.2 (prod_pos fun i _ ↦ hpos (x i))
-
 /-- **Strictly positive pairs are equivalent on the flips made by the horizon.** When every
 one-step mass is strictly positive under both pairs, the laws of the first `n` step-pairs are
 mutually absolutely continuous. -/
@@ -626,32 +617,12 @@ theorem map_pairFlips_equiv {p1 p2 q1 q2 rhoP rho : ℝ}
         ≪ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n)
       ∧ (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n)
         ≪ (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (flips n) := by
-  have hs1 : ∀ x : Fin n → Bool × Bool,
-      0 < (pairFlipMeasure p1 p2 rhoP (fun b ↦ le_of_lt (hposP b))).map (flips n) {x} := by
-    intro x
-    rw [Measure.map_apply (measurable_flips n) (measurableSet_singleton x)]
-    exact pairFlipMeasure_flips_preimage_pos hposP n x
-  have hs2 : ∀ x : Fin n → Bool × Bool,
-      0 < (pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hposQ b))).map (flips n) {x} := by
-    intro x
-    rw [Measure.map_apply (measurable_flips n) (measurableSet_singleton x)]
-    exact pairFlipMeasure_flips_preimage_pos hposQ n x
-  have hempty (S : Set (Fin n → Bool × Bool)) (nu : Measure (ℕ → Bool × Bool))
-      (hpos : ∀ x : Fin n → Bool × Bool, 0 < nu.map (flips n) {x})
-      (h0 : nu.map (flips n) S = 0) : S = ∅ := by
-    by_contra hne
-    obtain ⟨x, hx⟩ : S.Nonempty := Set.nonempty_iff_ne_empty.2 hne
-    have hxpos : 0 < nu.map (flips n) {x} := hpos x
-    have hle : nu.map (flips n) {x} ≤ nu.map (flips n) S :=
-      measure_mono (Set.singleton_subset_iff.2 hx)
-    rw [h0] at hle
-    have hzx : nu.map (flips n) {x} = 0 := le_antisymm hle (by positivity)
-    rw [hzx] at hxpos
-    exact absurd hxpos (by simp)
-  refine ⟨Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ ?_,
-    Measure.AbsolutelyContinuous.mk fun S hS h0 ↦ ?_⟩
-  · rw [hempty S _ hs1 h0, measure_empty]
-  · rw [hempty S _ hs2 h0, measure_empty]
+  have hpos {a b ρ : ℝ} (h : ∀ m, 0 < pairMass a b ρ m) (m : Bool × Bool) :
+      0 < (pairPMF a b ρ fun m ↦ (h m).le).toMeasure {m} := by
+    rw [PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _), pairPMF_apply]
+    exact ENNReal.ofReal_pos.2 (h m)
+  exact ⟨map_flips_absolutelyContinuous _ (hpos hposP) n,
+    map_flips_absolutelyContinuous _ (hpos hposQ) n⟩
 
 /-- **Strictly positive pairs are mutually absolutely continuous on the information of the
 first `n` step-pairs.** -/

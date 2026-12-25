@@ -42,8 +42,8 @@ variable {k h t : ℝ}
 
 private theorem no_jump_forced {k h c ρ a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hρ : 0 < ρ) (hR : h * Real.exp (c+ρ) < k)
-    (hinitL : canonicalPrice k h (c-ρ) a = 1-Real.exp (c-ρ))
-    (hinitR : canonicalPrice k h (c+ρ) a = 1-Real.exp (c+ρ))
+    (hinitL : canonicalPrice k h (c - ρ) a.toNNReal = 1 - Real.exp (c - ρ))
+    (hinitR : canonicalPrice k h (c + ρ) a.toNNReal = 1 - Real.exp (c + ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   let δ := k-h*Real.exp (c+ρ)
@@ -111,9 +111,9 @@ private theorem later_gt {k h a u : ℝ} (hk : 0 < k)
     · have he := mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr hR) hh'
       rw [hex] at he
       exact he.trans_le (weak_carry hk hh ha)
-  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a = 1-Real.exp x := by
+  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a.toNNReal = 1-Real.exp x := by
     have hx0 : x < 0 := hx.trans_lt hR0
-    have hp : canonicalPrice k h x a = putPayoff x :=
+    have hp : canonicalPrice k h x a.toNNReal = putPayoff x :=
       (canonicalPrice_contact_iff hk.le x ha).mpr
         ((Real.exp_le_exp.mpr (hx.trans hR.le)).trans_eq hex)
     simpa only [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] using hp

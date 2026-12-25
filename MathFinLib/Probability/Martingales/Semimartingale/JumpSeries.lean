@@ -6,7 +6,9 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.ExponentialRemainder
+public import MathFinLib.Probability.Analysis.FiniteMeasureFamily
 public import MathFinLib.Probability.Jumps.PoissonArrivals
+public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 
@@ -29,6 +31,10 @@ sums: the sum of `log |1 + ΔX| - ΔX`, the number of jumps below `-1` and the n
 to `-1` (`tprod_one_add_mul_exp_neg` in `Probability/Analysis/ExponentialRemainder.lean`). This
 shows that it is adapted.
 
+## Main definitions
+
+* `IsPureJumpProcess`: adapted càdlàg processes which are the sum of their jumps.
+
 ## Main results
 
 * `isCadlag_tsum_Ioc`, `leftLim_tsum_Ioc`, `locallyBoundedVariationOn_of_hasSum`: sums of jumps.
@@ -40,6 +46,10 @@ shows that it is adapted.
   jumps is the sum `∑_{0 < s ≤ t} H_s ΔA_s`.
 * `ae_hasSum_covariation_of_hasSum`: its covariation with `X` is `∑_{0 < s ≤ t} ΔA_s ΔX_s`.
 * `ae_summable_jump`, `exists_isCadlagFiniteVariation_jumpSum`: the sums `∑ g (ΔX_s)`.
+* `IsPureJumpProcess.exists_isIntegralOperator`: a process which is the sum of its jumps has an
+  integral operator.
+* `IsPureJumpProcess.covariationContinuousPart_ae_eq`: jumps added to continuous processes do not
+  change the continuous part of the covariation.
 * `exists_jumpProd`: `∏_{0 < s ≤ t} (1 + ΔX_s) e^{-ΔX_s}` as an adapted càdlàg process.
 
 ## References
@@ -57,6 +67,7 @@ MSC 60H05, MSC 60G07
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Function
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
 open scoped NNReal ENNReal Topology
 
 /-! ### Paths which move only by jumps -/
@@ -683,6 +694,144 @@ theorem exists_jumpProd [IsFiniteMeasure P] [𝓕.IsComplete P] (hI : IsIntegral
     rw [indicator_of_mem (s := G) hω]
     exact hω.1 t
 
+/-! ### Processes which are the sum of their jumps -/
+
+/-- `V` **moves only by jumps**: it is adapted and càdlàg, and almost surely
+`V_t - V_0 = ∑_{0 < s ≤ t} ΔV_s` for all `t`, with an absolutely convergent sum. -/
+structure IsPureJumpProcess (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (V : ℝ≥0 → Ω → ℝ) : Prop where
+  adapted : StronglyAdapted 𝓕 V
+  cadlag : ∀ ω, IsCadlag (V · ω)
+  hasSum_jump : ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+    HasSum (fun s : Ioc 0 t ↦ V s ω - leftProcess V (s, ω)) (V t ω - V 0 ω)
+
+variable {V Y : ℝ≥0 → Ω → ℝ}
+
+/-- The paths of a process which moves only by jumps have finite variation. -/
+theorem IsPureJumpProcess.ae_locallyBoundedVariationOn (hV : IsPureJumpProcess 𝓕 P V) :
+    ∀ᵐ ω ∂P, LocallyBoundedVariationOn (V · ω) univ :=
+  hV.hasSum_jump.mono fun _ h ↦ locallyBoundedVariationOn_of_hasSum
+    (w := fun s ↦ V s _ - leftProcess V (s, _)) h
+
+/-- A process which moves only by jumps has an integral operator, if the filtration is complete. -/
+theorem IsPureJumpProcess.exists_isIntegralOperator [IsFiniteMeasure P] [𝓕.IsComplete P]
+    (hV : IsPureJumpProcess 𝓕 P V) : ∃ K, IsIntegralOperator 𝓕 P V K := by
+  obtain ⟨A, hA, hp, h⟩ := exists_stronglyAdapted_forall_of_ae (P := P) (𝓕 := 𝓕)
+    (A := fun t ω ↦ V t ω - V 0 ω)
+    (fun t ↦ (hV.adapted t).sub ((hV.adapted 0).mono (𝓕.mono zero_le)))
+    (p := fun a ↦ IsCadlag a ∧ a 0 = 0 ∧ LocallyBoundedVariationOn a univ) (c := fun _ ↦ 0)
+    ⟨.const, rfl, (monotone_const.monotoneOn _).locallyBoundedVariationOn⟩
+    (hV.ae_locallyBoundedVariationOn.mono fun ω h ↦ ⟨(hV.cadlag ω).sub .const, sub_self _,
+      locallyBoundedVariationOn_sub h monotoneOn_const.locallyBoundedVariationOn⟩)
+  have hA' : IsCadlagFiniteVariation 𝓕 A :=
+    ⟨hA, fun ω ↦ (hp ω).1, fun ω ↦ (hp ω).2.1, fun ω ↦ (hp ω).2.2⟩
+  exact ⟨_, hA'.isIntegralOperator.iff_of_sub_zero.2 (h.mono fun ω hω t ↦ by
+    rw [← hω, ← hω, sub_self, sub_zero])⟩
+
+/-- The left limits of the sum of a process with a continuous path and a càdlàg process. -/
+theorem leftProcess_add_of_continuous {ω : Ω} (hY : Continuous (Y · ω)) (hV : IsCadlag (V · ω))
+    (s : ℝ≥0) : leftProcess (Y + V) (s, ω) = Y s ω + leftProcess V (s, ω) := by
+  have h1 := leftLim_add_mul hY.isCadlag hV 1 s
+  have h2 : leftLim (Y · ω) s = Y s ω := hY.continuousAt.continuousWithinAt.leftLim_eq
+  simp only [one_mul, h2] at h1
+  exact h1
+
+/-- A càdlàg path differs from its left limits at countably many times, so at almost no time. -/
+theorem ae_leftProcess_eq {ω : Ω} (hX : IsCadlag (X · ω)) :
+    ∀ᵐ s ∂timeMeasure, leftProcess X (s, ω) = X s ω := by
+  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
+  have h : ∀ᵐ s ∂timeMeasure, s ∉ {s | 0 < s ∧ leftProcess X (s, ω) ≠ X s ω} :=
+    (countable_setOf_leftLimit_ne fun s hs ↦ have := neBot_nhdsLT_of_pos hs
+      tendsto_leftProcess (hX.tendsto_nhdsLT s)).ae_notMem timeMeasure
+  filter_upwards [h] with s hs
+  rcases eq_or_ne s 0 with rfl | h0
+  · exact leftProcess_zero X ω
+  · exact not_not.1 fun h ↦ hs ⟨pos_iff_ne_zero.2 h0, h⟩
+
+/-- A predictable and locally bounded process is integrable over each bounded time interval, along
+almost every path. -/
+theorem IsLocallyBounded.ae_integrableOn_timeMeasure {H : ℝ≥0 × Ω → ℝ}
+    (hHb : IsLocallyBounded 𝓕 P H) (hH : StronglyMeasurable[𝓕.predictable] H) :
+    ∀ᵐ ω ∂P, ∀ t, IntegrableOn (fun s ↦ H (s, ω)) (Ioc 0 t) timeMeasure := by
+  filter_upwards [hHb.ae_isPathBounded] with ω h t
+  obtain ⟨c, hc⟩ := h t
+  exact .of_bound (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top)
+    ((hH.mono 𝓕.predictable_le_prod).comp_measurable
+      measurable_prodMk_right).aestronglyMeasurable c
+    (ae_restrict_of_forall_mem measurableSet_Ioc hc)
+
 end Process
+
+/-! ### The continuous part of the covariation of processes with jumps -/
+
+section Jump
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
+  {V Y V' Y' : ℝ≥0 → Ω → ℝ} {I K I' K' : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+
+namespace IsPureJumpProcess
+
+/-- The continuous part of the covariation of `Y + V` and `Y' + V'` is `[Y, Y']`, for adapted
+continuous `Y`, `Y'` and processes `V`, `V'` which move only by jumps. -/
+theorem covariationContinuousPart_add_ae_eq [IsFiniteMeasure P] (hV : IsPureJumpProcess 𝓕 P V)
+    (hV' : IsPureJumpProcess 𝓕 P V') (hI : IsIntegralOperator 𝓕 P Y I)
+    (hK : IsIntegralOperator 𝓕 P V K) (hI' : IsIntegralOperator 𝓕 P Y' I')
+    (hK' : IsIntegralOperator 𝓕 P V' K') (hY : StronglyAdapted 𝓕 Y)
+    (hYc : ∀ ω, Continuous (Y · ω)) (hY' : StronglyAdapted 𝓕 Y')
+    (hYc' : ∀ ω, Continuous (Y' · ω)) : ∀ᵐ ω ∂P, ∀ t,
+      covariationContinuousPart (fun H ↦ I H + K H) (fun H ↦ I' H + K' H) (Y + V) (Y' + V') t ω
+        = covariation I I' Y Y' t ω := by
+  have hc (ω : Ω) : IsCadlag (Y · ω) := (hYc ω).isCadlag
+  have hc' (ω : Ω) : IsCadlag (Y' · ω) := (hYc' ω).isCadlag
+  have hX' : StronglyAdapted 𝓕 (Y' + V') := hY'.add hV'.adapted
+  have hXc' (ω : Ω) : IsCadlag ((Y' + V') · ω) := (hc' ω).add (hV'.cadlag ω)
+  have hS : IsIntegralOperator 𝓕 P (Y + (1 : ℝ) • V) fun H ↦ I H + K H := by
+    simpa only [one_smul] using hI.add hK
+  have hS' : IsIntegralOperator 𝓕 P (Y' + (1 : ℝ) • V') fun H ↦ I' H + K' H := by
+    simpa only [one_smul] using hI'.add hK'
+  filter_upwards [covariation_add_smul_ae_eq hS hI hK (hI'.add hK') hY hc hV.adapted hV.cadlag
+      hX' hXc',
+    covariation_add_smul_ae_eq hS' hI' hK' hI hY' hc' hV'.adapted hV'.cadlag hY hc,
+    covariation_ae_eq_zero hK' hI hV'.adapted hV'.cadlag hV'.ae_locallyBoundedVariationOn hY hc
+      (.of_forall fun ω t ↦ .inr (hYc ω).continuousAt),
+    ae_hasSum_covariation hK (hI'.add hK') hV.adapted hV.cadlag hV.ae_locallyBoundedVariationOn
+      hX' hXc'] with ω h1 h2 h3 h4 t
+  simp only [one_smul, one_mul] at h1 h2
+  have h5 : ∑' s : Ioc 0 t, ((Y + V) s ω - leftProcess (Y + V) (s, ω))
+      * ((Y' + V') s ω - leftProcess (Y' + V') (s, ω))
+        = covariation K (fun H ↦ I' H + K' H) V (Y' + V') t ω := by
+    rw [← (h4 t).tsum_eq]
+    refine tsum_congr fun s ↦ congrArg (· * _) ?_
+    rw [leftProcess_add_of_continuous (hYc ω) (hV.cadlag ω), Pi.add_apply, Pi.add_apply,
+      add_sub_add_left_eq_sub, leftProcess]
+  rw [covariationContinuousPart, h5, h1 t, add_sub_cancel_right, covariation_comm, h2 t, h3 t,
+    add_zero, covariation_comm]
+
+/-- **The continuous part of the covariation does not see jumps.** Let `X` and `X'` be adapted
+càdlàg processes with `X = Y + V` and `X' = Y' + V'` almost surely, for adapted continuous `Y`, `Y'`
+and processes `V`, `V'` which move only by jumps. Then `[X, X']ᶜ = [Y, Y']`. -/
+theorem covariationContinuousPart_ae_eq [IsFiniteMeasure P] {X X' : ℝ≥0 → Ω → ℝ}
+    (hV : IsPureJumpProcess 𝓕 P V) (hV' : IsPureJumpProcess 𝓕 P V')
+    (hI : IsIntegralOperator 𝓕 P Y I) (hK : IsIntegralOperator 𝓕 P V K)
+    (hI' : IsIntegralOperator 𝓕 P Y' I') (hK' : IsIntegralOperator 𝓕 P V' K')
+    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, Continuous (Y · ω)) (hY' : StronglyAdapted 𝓕 Y')
+    (hYc' : ∀ ω, Continuous (Y' · ω)) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
+    (hX' : StronglyAdapted 𝓕 X') (hXc' : ∀ ω, IsCadlag (X' · ω))
+    (h : ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω + V t ω) (h' : ∀ᵐ ω ∂P, ∀ t, X' t ω = Y' t ω + V' t ω) :
+    ∀ᵐ ω ∂P, ∀ t, covariationContinuousPart (fun H ↦ I H + K H) (fun H ↦ I' H + K' H) X X' t ω
+      = covariation I I' Y Y' t ω := by
+  have hS : IsIntegralOperator 𝓕 P X fun H ↦ I H + K H :=
+    (hI.add hK).iff_of_sub_zero.2 (h.mono fun ω hω t ↦ by simp only [hω, Pi.add_apply])
+  have hS' : IsIntegralOperator 𝓕 P X' fun H ↦ I' H + K' H :=
+    (hI'.add hK').iff_of_sub_zero.2 (h'.mono fun ω hω t ↦ by simp only [hω, Pi.add_apply])
+  filter_upwards [hV.covariationContinuousPart_add_ae_eq hV' hI hK hI' hK' hY hYc hY' hYc',
+    covariation_ae_eq hS (hI.add hK) hS' (hI'.add hK') hX hXc (hY.add hV.adapted)
+      (fun ω ↦ (hYc ω).isCadlag.add (hV.cadlag ω)) hX' hXc' (hY'.add hV'.adapted)
+      (fun ω ↦ (hYc' ω).isCadlag.add (hV'.cadlag ω)) h h', h, h'] with ω h1 h2 h3 h4 t
+  rw [← h1 t]
+  simp only [covariationContinuousPart, h2 t, leftProcess, h3, h4, Pi.add_apply]
+
+end IsPureJumpProcess
+
+end Jump
 
 end MathFinLib

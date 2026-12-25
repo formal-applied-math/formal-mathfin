@@ -32,9 +32,9 @@ mean has the value `0` on both desks.
 
 ## What the library supplies
 
-* `MathFinLib.Heston.sdeUniqueInLaw`: uniqueness in law for the Heston equation, for all parameters.
-* `MathFinLib.Market.price_eq_of_sdeUniqueInLawOn`: with it, a contract that pays at fixed dates has
-  one price in two markets whose states solve one equation.
+* `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in two
+  markets whose assets follow the Heston equation with the same parameters and the same start. It
+  rests on uniqueness in law for the equation (`MathFinLib.Heston.sdeUniqueInLaw`).
 * `MathFinLib.Heston.exists_solvesSDE`: the model exists on every filtration that contains the null
   sets at time zero.
 * `MathFinLib.FilteredIto.CommonNoise.exists_isBrownianFamily`: a space with two independent
@@ -83,17 +83,8 @@ theorem same_price {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : Measurabl
     (hZ' : IsState hB' Z') {M : Market Unit Ω} {M' : Market Unit Ω'} (hN : M.IsMoneyMarket 0.03)
     (hN' : M'.IsMoneyMarket 0.03) (hS : ∀ t, M.asset () t =ᵐ[Q] fun ω ↦ Real.exp (Z ω t 0))
     (hS' : ∀ t, M'.asset () t =ᵐ[Q'] fun ω ↦ Real.exp (Z' ω t 0)) {c : Contract Unit}
-    (hc : c.FixedDated) : M.price Q c = M'.price Q' c := by
-  refine Market.price_eq_of_sdeUniqueInLawOn (sdeUniqueInLaw params)
-    (isPathIntegrableCoeff_heston params) .univ hBc hZ.1 (ae_of_all _ fun _ ↦ Set.mem_univ _)
-    hBc' hZ'.1 (ae_of_all _ fun _ ↦ Set.mem_univ _) ?_ (S := fun _ t x ↦ Real.exp (x t 0))
-    (N := fun t _ ↦ Real.exp (0.03 * t)) (fun _ t ↦ ?_) (fun _ ↦ measurable_const) (fun _ ↦ hS)
-    (fun t ↦ ae_of_all _ (hN.numeraire_eq t)) (fun _ ↦ hS')
-    (fun t ↦ ae_of_all _ (hN'.numeraire_eq t)) hc
-  · rw [Measure.map_congr hZ.2, Measure.map_congr hZ'.2, Measure.map_const, Measure.map_const,
-      measure_univ, measure_univ]
-  · exact Real.measurable_exp.comp
-      ((measurable_pi_apply 0).comp (ContinuousMap.measurable_eval t))
+    (hc : c.FixedDated) : M.price Q c = M'.price Q' c :=
+  price_eq_of_solvesSDE params hBc hBc' hZ.1 hZ.2 hZ'.1 hZ'.2 hN hN' hS hS' hc
 
 /-- **The model exists** for these parameters, on some space and for all times at once. -/
 theorem exists_state : ∃ (Ω : Type) (_ : MeasurableSpace Ω) (Q : Measure Ω)

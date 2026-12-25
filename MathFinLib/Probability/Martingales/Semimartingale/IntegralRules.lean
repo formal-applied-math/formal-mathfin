@@ -38,14 +38,17 @@ the values `H 0` do not matter.
   surely.
 * `IsIntegralOperator.const_smul`: multiples of the integrator.
 * `IsIntegralOperator.ae_eq_of_eqOn`, `IsIntegralOperator.ae_eq_of_ae_eqOn`: locality.
-* `IsIntegralOperator.zero_integrand_ae_eq`, `IsIntegralOperator.sum_ae_eq`: the integrals of `0`
-  and of finite sums.
+* `IsIntegralOperator.zero_integrand_ae_eq`, `IsIntegralOperator.smul_ae_eq`,
+  `IsIntegralOperator.add_ae_eq`, `IsIntegralOperator.sub_ae_eq`, `IsIntegralOperator.sum_ae_eq`:
+  the integrals of `0`, of multiples, sums, differences and finite sums.
 * `IsIntegralOperator.zero_ae_eq`, `IsIntegralOperator.one_ae_eq`: the integral at the time `0`, and
   the integral of `1`.
 * `IsIntegralOperator.stopped`, `IsIntegralOperator.ae_eq_cutIoc_of_stopped`: stopping the
   integrator.
 * `IsIntegralOperator.ae_eq_of_le`, `IsIntegralOperator.ae_eq_of_le_of_absolutelyContinuous`:
   smaller filtrations and absolutely continuous measures.
+* `IsIntegralOperator.tendstoUcp_of_ae_tendsto`: bounded convergence almost everywhere for a control
+  measure.
 
 ## References
 
@@ -263,6 +266,28 @@ theorem zero_integrand_ae_eq (hI : IsIntegralOperator 𝓕 P X I) :
   rw [smul_zero, add_zero] at this
   linarith
 
+/-- The integral of a multiple. -/
+theorem smul_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (r : ℝ)
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hb : IsLocallyBounded 𝓕 P H) :
+    ∀ᵐ ω ∂P, ∀ t, I (r • H) t ω = r * I H t ω := by
+  filter_upwards [hI.zero_integrand_ae_eq, hI.add_smul r 0 H stronglyMeasurable_zero
+    (isLocallyBounded_of_bounded (c := 0) fun _ ↦ by simp) hH hb] with ω h1 h2 t
+  rw [← zero_add (r • H), h2, h1, zero_add]
+
+/-- The integral of a sum. -/
+theorem add_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hHb : IsLocallyBounded 𝓕 P H) (hG : StronglyMeasurable[𝓕.predictable] G)
+    (hGb : IsLocallyBounded 𝓕 P G) : ∀ᵐ ω ∂P, ∀ t, I (H + G) t ω = I H t ω + I G t ω := by
+  filter_upwards [hI.add_smul 1 H G hH hHb hG hGb] with ω h t
+  rw [← one_smul ℝ G, h, one_smul, one_mul]
+
+/-- The integral of a difference. -/
+theorem sub_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hHb : IsLocallyBounded 𝓕 P H) (hG : StronglyMeasurable[𝓕.predictable] G)
+    (hGb : IsLocallyBounded 𝓕 P G) : ∀ᵐ ω ∂P, ∀ t, I (H - G) t ω = I H t ω - I G t ω := by
+  filter_upwards [hI.add_smul (-1) H G hH hHb hG hGb] with ω h t
+  rw [sub_eq_add_neg, ← neg_one_smul ℝ G, h, neg_one_mul, sub_eq_add_neg]
+
 /-- The integral of a finite sum. -/
 theorem sum_ae_eq {κ : Type*} (hI : IsIntegralOperator 𝓕 P X I) (s : Finset κ)
     {G : κ → ℝ≥0 × Ω → ℝ} (hG : ∀ k ∈ s, StronglyMeasurable[𝓕.predictable] (G k))
@@ -281,8 +306,8 @@ theorem sum_ae_eq {κ : Type*} (hI : IsIntegralOperator 𝓕 P X I) (s : Finset 
     have hk2 := hb k (Finset.mem_insert_self k s)
     simp only [Finset.sum_insert hk]
     refine ⟨hk1.add h1, hk2.add h2, ?_⟩
-    filter_upwards [h3, hI.add_smul 1 _ _ hk1 hk2 h1 h2] with ω h3 h4 t
-    rw [← h3, ← one_mul (I (∑ k ∈ s, G k) t ω), ← h4, one_smul]
+    filter_upwards [h3, hI.add_ae_eq hk1 hk2 h1 h2] with ω h3 h4 t
+    rw [h4, h3]
 
 /-- **The integral is `0` at the time `0`.** -/
 theorem zero_ae_eq (hI : IsIntegralOperator 𝓕 P X I) (hH : StronglyMeasurable[𝓕.predictable] H)
@@ -333,6 +358,43 @@ theorem ae_eq_cutIoc_of_stopped (hI : IsIntegralOperator 𝓕 P X I)
     ∀ᵐ ω ∂P, ∀ t, J H t ω = I (cutIoc τ H) t ω := by
   filter_upwards [hJ.ae_eq (hI.stopped hτ) hH hb, hI.stoppedProcess_ae_eq hτ hH hb] with ω h1 h2 t
   rw [h1, h2]
+
+/-! ### Convergence almost everywhere -/
+
+/-- **Bounded convergence almost everywhere for a control measure.** Let predictable integrands with
+a common bound converge `ν`-almost everywhere, where `ν` is a control measure of `X` for each
+horizon. Then the integrals converge uniformly on bounded time intervals in probability. -/
+theorem tendstoUcp_of_ae_tendsto (hI : IsIntegralOperator 𝓕 P X I)
+    {ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable} (hν : ∀ T, IsControlMeasure 𝓕 P X T ν)
+    {Hn : ℕ → ℝ≥0 × Ω → ℝ} {c : ℝ} (hHn : ∀ n, StronglyMeasurable[𝓕.predictable] (Hn n))
+    (hH : StronglyMeasurable[𝓕.predictable] H) (hc : ∀ n z, |Hn n z| ≤ c) (hc' : ∀ z, |H z| ≤ c)
+    (hlim : ∀ᵐ z ∂ν, Tendsto (fun n ↦ Hn n z) atTop (𝓝 (H z))) :
+    TendstoUcp P (fun n ↦ I (Hn n)) atTop (I H) := by
+  have := (hν 0).finite
+  have hD (n : ℕ) : StronglyMeasurable[𝓕.predictable] (Hn n - H) := (hHn n).sub hH
+  have hDc (n : ℕ) (z : ℝ≥0 × Ω) : |(Hn n - H) z| ≤ c + c :=
+    (abs_sub _ _).trans (add_le_add (hc n z) (hc' z))
+  have h0 : Tendsto (fun n ↦ ∫⁻ z, ‖(Hn n - H) z‖ₑ ∂ν) atTop (𝓝 0) := by
+    let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+    have h := tendsto_lintegral_of_dominated_convergence (μ := ν)
+      (F := fun n z ↦ ‖(Hn n - H) z‖ₑ) (f := fun _ ↦ 0)
+      (fun _ ↦ ENNReal.ofReal (c + c)) (fun n ↦ (hD n).measurable.eNorm)
+      (fun n ↦ .of_forall fun z ↦ by
+        beta_reduce
+        rw [Real.eNorm_eq_ofReal_abs]
+        exact ENNReal.ofReal_le_ofReal (hDc n z))
+      (by rw [lintegral_const]; finiteness)
+      (hlim.mono fun z hz ↦ by
+        simpa only [Pi.sub_apply, sub_self, eNorm_zero] using (hz.sub_const (H z)).eNorm)
+    simpa only [lintegral_zero] using h
+  refine tendstoUcp_of_eventually_le fun T ε hε ↦ ?_
+  obtain ⟨δ, hδ, h1⟩ := hI.isBoundedIntegralOperator.exists_forall_measure_le hν T (c + c) hε
+  filter_upwards [ENNReal.tendsto_nhds_zero.1 h0 δ hδ] with n hn
+  refine (measure_mono_ae ?_).trans (h1 _ (hD n) (hDc n) hn)
+  filter_upwards [hI.sub_ae_eq (hHn n) (isLocallyBounded_of_bounded (hc n)) hH
+    (isLocallyBounded_of_bounded hc')] with ω h3 h4
+  refine (show ε ≤ _ from h4).trans_eq ?_
+  simp only [supUpTo, h3, Pi.sub_apply]
 
 end IsIntegralOperator
 

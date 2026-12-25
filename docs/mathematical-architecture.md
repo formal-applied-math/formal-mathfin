@@ -129,6 +129,10 @@ filtration is an Itô integral, which is completeness.
 * The formula for continuous semimartingales is its case without jumps: `ito_formula_continuous`
   (`Probability/Martingales/Semimartingale/ItoFormulaContinuous.lean`), an equation between
   stochastic integrals, in which no decomposition is chosen.
+* If the jumps come from a random measure of intensity `dt ⊗ ν` and have finite variation, the sum
+  over the jumps in that formula is a compensated integral, which is a local martingale, plus a time
+  integral: `IsItoLevyProcess.ito_levy_formula` (`Probability/Jumps/ItoLevyGenerator.lean`). This gives
+  the generator and its martingale problem (`IsItoLevyProcess.martingale`).
 * The two integrals agree. For a Brownian motion with continuous paths, the Itô integral
   `localItoMod`, built from the isometry, is the integral against the Brownian motion as a
   semimartingale (`IsIntegralOperator.localItoMod_ae_eq`,
@@ -184,13 +188,25 @@ Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
 (`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
 when assets and rate are functions of time and state, the price at a date `s` of a contract with
 integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
+If the coefficients of a Lipschitz equation also have bounded continuous derivatives of the orders one
+and two in the state, it has solutions that are continuously differentiable in the starting point on
+every path and twice differentiable in every `Lᵖ`, and the derivatives solve the linearised equations
+(`Probability/Brownian/SDE/FlowSecondDerivative.lean`).
+
+A stochastic Volterra equation, in which the coefficients also depend on the time at which the
+equation is read, has its solution notion in `IsVolterraSolution`
+(`Probability/Brownian/SDE/VolterraEquation.lean`). With the kernel `1`
+and a forcing that is constant in time its solutions are those of the stochastic differential
+equation (`isVolterraSolution_convCoeff_one_iff`). Existence and uniqueness for other kernels are not
+proved.
 
 ## III. Generator and PDE
 
 A price is both a risk-neutral expectation and the solution of a PDE. The bridge is the
 infinitesimal generator: Itô's formula gives the Kolmogorov backward equation, and Feynman–Kac
 identifies the expectation with its solution. In the library the constant-coefficient case is
-proved through the heat kernel.
+proved through the heat kernel, and the case of smooth coefficients and a smooth payoff through the
+derivatives of the solution in its starting point.
 
 * Root: `heatKernel` (`Probability/Gaussian/GaussianKernel.lean`) and its derivative lemmas
   (`Probability/Gaussian/FeynmanKacHeatEquation.lean`).
@@ -206,9 +222,16 @@ that terminal value
 (`HasItoDifferential.condExp_discounted_eq`, `Probability/Brownian/SDE/FeynmanKac.lean`). Diffusions
 with a killing rate, the Heston equation and the exponential-affine transforms
 (`Probability/Brownian/SDE/ExponentialAffine.lean`), with the Cox–Ingersoll–Ross bond price, are cases
-of it. Not proved: that the expectation is a classical solution of the
-equation for general coefficients, and one generator object of which the Black–Scholes PDE, the heat
-equation and the Vasicek PDE are instances.
+of it.
+
+In the other direction the solution is constructed. If `b` and `σ` are continuous with bounded
+continuous derivatives of the orders one and two in the state, and so are the derivatives of the
+payoff, then the expectation, discounted at a constant rate, is a classical solution of the equation
+and the only one of polynomial growth (`IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff`,
+`Probability/Brownian/SDE/FeynmanKacConstruction.lean`). The diffusion matrix may be degenerate. Not
+proved: the same for a payoff with a kink, such as that of a call, or for a rate that depends on the
+state, and one generator object of which the Black–Scholes PDE, the heat equation and the Vasicek PDE
+are instances.
 
 ## IV. Intensities and exponential families
 

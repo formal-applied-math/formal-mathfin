@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin, axknxla
+Authors: Robert Martin, axknxla, Yang Ye
 -/
 module
 
@@ -34,18 +34,19 @@ upper support even at the join. With `m` the positive root of `m² + (h + 1 − 
 * `stationaryPutTail_ge_intrinsic`, `stationaryPutCap_le_tail`: for `m > 0` and
   `exp d = m/(1+m)`, the tail dominates the intrinsic value and the cap is below the tail;
   `stationaryPutTail_gt_intrinsic`: strictly so off the join.
-* `stationaryPutCap_ge_payoff`, `stationaryPutCap_nonneg`: for `m > 0`, `d < 0` and
-  `exp d = m/(1+m)`, the cap dominates the payoff and is nonnegative.
+* `join_neg`: `m > 0` and `exp d = m/(1+m)` give `d < 0`.
+* `stationaryPutCap_ge_payoff`, `stationaryPutCap_nonneg`: for `m > 0` and `exp d = m/(1+m)`, the
+  cap dominates the payoff and is nonnegative.
 * `stationaryPutTail_pricingOperator`: the pricing operator applied to the tail is
   `k + (k-h-1) m - m²` times the tail.
 * `stationaryPutCap_hasDerivAt_join`: for `m > 0` and `exp d = m/(1+m)` the cap is
   differentiable at the join with slope `−e^d`, that of the intrinsic value (smooth pasting).
 * `stationaryPutCap_ode`: above the join the cap solves `u'' + (k − h − 1) u' − k u = 0` when
   `k + (k-h-1) m - m² = 0`.
-* `stationaryPutCap_upper_support`: under `0 ≤ k`, `0 ≤ h`, `m > 0`, `d < 0`,
-  `exp d = m/(1+m)` and `0 ≤ k + (k-h-1) m - m²`, for every `z` and `ε ≥ 0` there is a function
-  `C²` at `z` that equals the cap plus `ε` at `z`, dominates it nearby, and has nonnegative
-  pricing operator at `z`.
+* `stationaryPutCap_upper_support`: under `0 ≤ k`, `0 ≤ h`, `m > 0`, `exp d = m/(1+m)` and
+  `0 ≤ k + (k-h-1) m - m²`, for every `z` and `ε ≥ 0` there is a function `C²`
+  at `z` that equals the cap plus `ε` at `z`, dominates it nearby, and has nonnegative pricing
+  operator at `z`.
 * `perpetualExponent_pos`, `perpetualExponent_quadratic`, `exp_perpetualJoin`,
   `perpetualJoin_neg`: for `0 < k` the root is positive, solves the quadratic, and its join is
   negative with `exp d = m/(1+m)`.
@@ -120,16 +121,21 @@ theorem stationaryPutTail_nonneg {m d : ℝ} (hd : d < 0) (x : ℝ) :
     0 ≤ stationaryPutTail m d x := by
   exact mul_nonneg (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hd.le)) (Real.exp_pos _).le
 
-theorem stationaryPutCap_ge_payoff {m d : ℝ} (hm : 0 < m) (hd0 : d < 0)
+/-- The join `d` with `exp d = m / (1 + m)` is negative. -/
+theorem join_neg {m d : ℝ} (hm : 0 < m) (hd : Real.exp d = m / (1 + m)) : d < 0 :=
+  Real.exp_lt_one_iff.mp (hd.trans_lt ((div_lt_one (by linarith)).mpr (by linarith)))
+
+theorem stationaryPutCap_ge_payoff {m d : ℝ} (hm : 0 < m)
     (hd : Real.exp d = m / (1 + m)) (x : ℝ) : putPayoff x ≤ stationaryPutCap m d x := by
+  have hd0 := join_neg hm hd
   unfold stationaryPutCap putPayoff
   split_ifs with hx
   · rw [max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (hx.trans hd0.le)))]
   · exact max_le (stationaryPutTail_ge_intrinsic hm hd x) (stationaryPutTail_nonneg hd0 x)
 
-theorem stationaryPutCap_nonneg {m d : ℝ} (hm : 0 < m) (hd0 : d < 0)
+theorem stationaryPutCap_nonneg {m d : ℝ} (hm : 0 < m)
     (hd : Real.exp d = m / (1 + m)) (x : ℝ) : 0 ≤ stationaryPutCap m d x :=
-  (le_max_right _ _).trans (stationaryPutCap_ge_payoff hm hd0 hd x)
+  (le_max_right _ _).trans (stationaryPutCap_ge_payoff hm hd x)
 
 theorem stationaryPutCap_le_tail {m d : ℝ} (hm : 0 < m)
     (hd : Real.exp d = m / (1 + m)) (x : ℝ) : stationaryPutCap m d x ≤ stationaryPutTail m d x := by
@@ -168,8 +174,8 @@ theorem pricingOperator_add_constant (F : ℝ × ℝ → ℝ) (k h ε : ℝ) (z 
   ring
 
 theorem stationaryPutCap_upper_support {k h m d : ℝ} (hk : 0 ≤ k)
-    (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
-    (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
+    (hh : 0 ≤ h) (hm : 0 < m) (hd : Real.exp d = m / (1 + m))
+    (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
     {ε : ℝ} (hε : 0 ≤ ε) (z : ℝ × ℝ) :
     ∃ F : ℝ × ℝ → ℝ, ContDiffAt ℝ 2 F z ∧ F z = stationaryPutCap m d z.1+ε ∧
       (∀ᶠ w in 𝓝 z, stationaryPutCap m d w.1+ε ≤ F w) ∧
@@ -197,7 +203,8 @@ theorem stationaryPutCap_upper_support {k h m d : ℝ} (hk : 0 ≤ k)
         dsimp only
         linarith [stationaryPutCap_le_tail hm hd w.1])
     · rw [pricingOperator_add_constant,stationaryPutTail_pricingOperator]
-      exact add_nonneg (mul_nonneg hmQ (stationaryPutTail_nonneg hd0 z.1)) (mul_nonneg hk hε)
+      exact add_nonneg (mul_nonneg hmQ (stationaryPutTail_nonneg (join_neg hm hd) z.1))
+        (mul_nonneg hk hε)
 
 /-- **Smooth pasting of the cap.** When `exp d = m / (1 + m)` the cap is differentiable at the
 join, with the slope `−e^d` of the intrinsic value `1 − eˣ`. -/
@@ -256,9 +263,8 @@ theorem exp_perpetualJoin {k h : ℝ} (hk : 0 < k) :
     Real.exp (perpetualJoin k h) = perpetualExponent k h / (1 + perpetualExponent k h) :=
   Real.exp_log (by have := perpetualExponent_pos (h := h) hk; positivity)
 
-theorem perpetualJoin_neg {k h : ℝ} (hk : 0 < k) : perpetualJoin k h < 0 := by
-  have hm := perpetualExponent_pos (h := h) hk
-  exact Real.log_neg (by positivity) ((div_lt_one (by linarith)).2 (by linarith))
+theorem perpetualJoin_neg {k h : ℝ} (hk : 0 < k) : perpetualJoin k h < 0 :=
+  join_neg (perpetualExponent_pos hk) (exp_perpetualJoin hk)
 
 /-- **Parameters of a supersolution.** The positive root of the quadratic and its join satisfy
 the hypotheses of `stationaryPutCap_upper_support`, with equality in the quadratic. -/

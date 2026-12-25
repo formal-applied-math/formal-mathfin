@@ -11,6 +11,7 @@ public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.MeasureTheory.Measure.Stieltjes
 public import MathFinLib.Models.ModelFree.MarketCallPrice
+public import MathFinLib.Probability.Analysis.ConcaveDeriv
 public import MathFinLib.Pricing.OneDateMarket
 
 /-!
@@ -33,8 +34,6 @@ asset to a call price function, is `Market.IsPricingMeasure.isNormalizedCallPric
 
 ## Main results
 
-* `ConvexOn.continuousWithinAt_Ici_rightDeriv`: the right derivative of a convex function on an
-  open set is right-continuous.
 * `IsNormalizedCallPrice.exists_measure`: a normalised call price function agrees on `K > 0` with
   `callTransform μ` for a probability measure `μ` on `[0, ∞)` of mean one.
 * `exists_market_of_isNormalizedCallPrice`: **Roper's converse.** A market with unit numéraire,
@@ -56,37 +55,6 @@ Stieltjes measure, MSC 91G20, JEL G13
 @[expose] public section
 
 open Set Filter Topology MeasureTheory
-
-namespace ConvexOn
-
-variable {S : Set ℝ} {f : ℝ → ℝ}
-
-/-- **The right derivative of a convex function on an open set is right-continuous.** Fix `b`
-above `f'₊ x`: some slope `slope f x z` is below `b`, and `f'₊ y ≤ slope f y z`, which tends to
-`slope f x z` as `y ↓ x`; the other bound is the monotonicity of `f'₊`. -/
-theorem continuousWithinAt_Ici_rightDeriv (hfc : ConvexOn ℝ S f) (hS : IsOpen S) {x : ℝ}
-    (hx : x ∈ S) : ContinuousWithinAt (fun y ↦ derivWithin f (Ioi y) y) (Ici x) x := by
-  rw [← continuousWithinAt_Ioi_iff_Ici]
-  have hxi : x ∈ interior S := hS.interior_eq.ge hx
-  have hS' : ∀ᶠ y in 𝓝[>] x, y ∈ S := nhdsWithin_le_nhds (hS.mem_nhds hx)
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
-  · filter_upwards [self_mem_nhdsWithin, hS'] with y hy hyS
-    exact ha.trans_le (hfc.monotoneOn_rightDeriv hxi (hS.interior_eq.ge hyS) hy.le)
-  · obtain ⟨z₀, hz₀S, hz₀⟩ := (hS'.and self_mem_nhdsWithin).exists
-    replace hb : derivWithin f (Ioi x) x < b := hb
-    rw [hfc.rightDeriv_eq_sInf_slope_of_mem_interior hxi] at hb
-    obtain ⟨_, ⟨z, ⟨hzS, hxz⟩, rfl⟩, hzb⟩ :=
-      exists_lt_of_csInf_lt (s := slope f x '' {y | y ∈ S ∧ x < y})
-        ⟨_, z₀, ⟨hz₀S, hz₀⟩, rfl⟩ hb
-    have hlim : Tendsto (fun y ↦ slope f y z) (𝓝 x) (𝓝 (slope f x z)) := by
-      simp only [slope_def_field]
-      exact ((continuousAt_const.sub ((hfc.continuousOn hS).continuousAt (hS.mem_nhds hx))).div
-        (continuousAt_const.sub continuousAt_id) (sub_ne_zero.2 hxz.ne')).tendsto
-    filter_upwards [hlim.mono_left nhdsWithin_le_nhds |>.eventually (gt_mem_nhds hzb), hS',
-      nhdsWithin_le_nhds (eventually_lt_nhds hxz)] with y hy hyS hyz
-    exact (hfc.rightDeriv_le_slope_of_mem_interior (hS.interior_eq.ge hyS) hzS hyz).trans_lt hy
-
-end ConvexOn
 
 namespace MathFinLib.IsNormalizedCallPrice
 

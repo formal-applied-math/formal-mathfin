@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -49,12 +49,15 @@ The Wiener integral is the `extendOfNorm` closure of the elementary integral
    `t`, the map `g ↦ charFun (μ.map (wienerIntegralLp g)) t` is continuous
    (charFun is `|t|`-Lipschitz in the `L²` random variable) and equals
    `exp(−‖g‖² t²/2)` on the dense simple processes; both sides are continuous,
-   so they agree on all of `L²([0,T])` (`DenseRange.induction_on`). Two finite
-   measures on `ℝ` with equal characteristic functions coincide
-   (`Measure.ext_of_charFun`), giving the law.
+   so they agree on all of `L²([0,T])`. Two finite measures on `ℝ` with equal
+   characteristic functions coincide (`Measure.ext_of_charFun`), giving the law.
+   This step holds for every continuous map into `L²(μ)`
+   (`map_eq_gaussianReal_of_dense`).
 
 ## Main results
 
+* `map_eq_gaussianReal_of_dense`: a continuous map `W` into `L²(μ)` with `W x ~ N(0, ‖x‖²)` for the
+  `x` of a dense set has this property for every `x`.
 * `wienerIntegralLp_map_eq_gaussianReal`: `μ.map (wienerIntegralLp B hB T f) =
   gaussianReal 0 (‖f‖²).toNNReal`.
 * `wienerIntegralLp_hasLaw_gaussian`: the `HasLaw` form with the variance in
@@ -241,45 +244,34 @@ lemma charFun_map_lp_dist_le (t : ℝ) (h₁ h₂ : Lp ℝ 2 μ) :
         rw [hcongr]
         exact L1_norm_le_L2_norm_prob _
 
+/-- **Gaussian laws pass to the closure of a dense set**: if a continuous map `W` into `L²(μ)` sends
+every `x` of a dense set to a variable with the law `N(0, ‖x‖²)`, it does so for every `x`. -/
+theorem map_eq_gaussianReal_of_dense {E : Type*} [SeminormedAddCommGroup E] {W : E → Lp ℝ 2 μ}
+    (hW : Continuous W) {S : Set E} (hS : Dense S)
+    (h : ∀ x ∈ S, μ.map (W x) = gaussianReal 0 (‖x‖ ^ 2).toNNReal) (x : E) :
+    μ.map (W x) = gaussianReal 0 (‖x‖ ^ 2).toNNReal := by
+  refine Measure.ext_of_charFun (funext fun t ↦ ?_)
+  refine congrFun (Continuous.ext_on (f := fun x ↦ charFun (μ.map (W x)) t)
+    (g := fun x ↦ charFun (gaussianReal 0 (‖x‖ ^ 2).toNNReal) t) hS ?_ ?_ fun x hx ↦ ?_) x
+  · refine (LipschitzWith.of_dist_le_mul (K := ‖t‖₊) (f := fun f : Lp ℝ 2 μ ↦
+      charFun (μ.map f) t) fun f g ↦ ?_).continuous.comp hW
+    rw [dist_eq_norm, dist_eq_norm]
+    exact charFun_map_lp_dist_le t f g
+  · simp only [charFun_gaussianReal]
+    fun_prop
+  · simp only [h x hx]
+
 /-- **The Wiener integral of a deterministic integrand is Gaussian.** For every
 `f ∈ L²([0,T])`, `μ.map (wienerIntegralLp B hB T f) = gaussianReal 0 ‖f‖²`. -/
 theorem wienerIntegralLp_map_eq_gaussianReal (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) :
     μ.map (fun ω ↦ (wienerIntegralLp B hB T f) ω)
       = gaussianReal 0 (‖f‖ ^ 2).toNNReal := by
-  refine Measure.ext_of_charFun (funext fun t ↦ ?_)
-  have hcont1 : Continuous (fun g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) ↦
-      charFun (μ.map (fun ω ↦ (wienerIntegralLp B hB T g) ω)) t) := by
-    have hL : LipschitzWith |t|.toNNReal
-        (fun h : Lp ℝ 2 μ ↦ charFun (μ.map (h : Ω → ℝ)) t) :=
-      LipschitzWith.of_dist_le_mul fun h₁ h₂ ↦ by
-        rw [Complex.dist_eq]
-        refine (charFun_map_lp_dist_le t h₁ h₂).trans (le_of_eq ?_)
-        rw [Real.coe_toNNReal _ (abs_nonneg t), dist_eq_norm]
-    exact hL.continuous.comp (wienerIntegralLp B hB T).continuous
-  have hcont2 : Continuous (fun g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) ↦
-      cexp (-(((‖g‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2))) := by
-    apply Continuous.cexp; fun_prop
-  have hbase : ∀ x : StepIndex T →₀ ℝ,
-      charFun (μ.map (fun ω ↦ (wienerIntegralLp B hB T (stepAssembly T x)) ω)) t
-        = cexp (-(((‖stepAssembly T x‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) := by
-    intro x
-    rw [wienerIntegralLp_stepAssembly hB T x, wienerAssembly_map_eq_gaussianReal hB T x,
-      charFun_gaussianReal]
-    congr 1
-    rw [show (((‖stepAssembly T x‖ ^ 2).toNNReal : ℝ)) = ‖stepAssembly T x‖ ^ 2 from
-      Real.coe_toNNReal _ (by positivity)]
-    push_cast; ring
-  have hf_eq : charFun (μ.map (fun ω ↦ (wienerIntegralLp B hB T f) ω)) t
-      = cexp (-(((‖f‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)) :=
-    (stepAssembly_denseRange T).induction_on
-      (p := fun g ↦ charFun (μ.map (fun ω ↦ (wienerIntegralLp B hB T g) ω)) t
-        = cexp (-(((‖g‖ ^ 2 : ℝ) : ℂ) * (t : ℂ) ^ 2 / 2)))
-      f (isClosed_eq hcont1 hcont2) hbase
-  rw [hf_eq, charFun_gaussianReal]
-  congr 1
-  rw [show (((‖f‖ ^ 2).toNNReal : ℝ)) = ‖f‖ ^ 2 from Real.coe_toNNReal _ (by positivity)]
-  push_cast; ring
+  refine map_eq_gaussianReal_of_dense (wienerIntegralLp B hB T).continuous
+    (stepAssembly_denseRange T) ?_ f
+  rintro _ ⟨x, rfl⟩
+  rw [wienerIntegralLp_stepAssembly hB T x]
+  exact wienerAssembly_map_eq_gaussianReal hB T x
 
 /-- **`HasLaw` form**, with the variance in integral shape `∫₀ᵀ f²`. -/
 theorem wienerIntegralLp_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (T : ℝ≥0)

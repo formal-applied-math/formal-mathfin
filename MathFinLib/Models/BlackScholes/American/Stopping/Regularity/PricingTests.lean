@@ -78,13 +78,13 @@ theorem pricingTestKernel_generator {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 
 theorem canonicalPrice_upper_pricing_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (x, (T : ℝ)) = canonicalPrice k h x (T : ℝ))
-    (htouch : ∀ᶠ z in 𝓝 (x, (T : ℝ)), canonicalPrice k h z.1 z.2 ≤ F z) :
+    (h0 : F (x, (T : ℝ)) = canonicalPrice k h x T)
+    (htouch : ∀ᶠ z in 𝓝 (x, (T : ℝ)), canonicalPrice k h z.1 z.2.toNNReal ≤ F z) :
     deriv (fun t => F (x,t)) (T : ℝ) ≤
       deriv (deriv (fun y => F (y,(T : ℝ)))) x +
       (k-h-1)*deriv (fun y => F (y,(T : ℝ))) x - k*F (x,(T : ℝ)) := by
   have hkernel := pricingTestKernel_contDiff hF k h x T
-  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x (T : ℝ) := by
+  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x T := by
     simpa [pricingTestKernel] using h0
   have hmap : Tendsto (fun z : ℝ × ℝ =>
       (x+(k-h-1)*z.1+Real.sqrt 2*z.2,(T : ℝ)-z.1)) (𝓝 (0,0)) (𝓝 (x,(T : ℝ))) := by
@@ -102,13 +102,13 @@ theorem canonicalPrice_upper_pricing_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ�
 theorem canonicalPrice_lower_pricing_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (x, (T : ℝ)) = canonicalPrice k h x (T : ℝ))
-    (htouch : ∀ᶠ z in 𝓝 (x, (T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2) :
+    (h0 : F (x, (T : ℝ)) = canonicalPrice k h x T)
+    (htouch : ∀ᶠ z in 𝓝 (x, (T : ℝ)), F z ≤ canonicalPrice k h z.1 z.2.toNNReal) :
     deriv (deriv (fun y => F (y,(T : ℝ)))) x +
       (k-h-1)*deriv (fun y => F (y,(T : ℝ))) x - k*F (x,(T : ℝ)) ≤
       deriv (fun t => F (x,t)) (T : ℝ) := by
   have hkernel := pricingTestKernel_contDiff hF k h x T
-  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x (T : ℝ) := by
+  have hinit : pricingTestKernel F k h x T (0,0) = canonicalPrice k h x T := by
     simpa [pricingTestKernel] using h0
   have hmap : Tendsto (fun z : ℝ × ℝ =>
       (x+(k-h-1)*z.1+Real.sqrt 2*z.2,(T : ℝ)-z.1)) (𝓝 (0,0)) (𝓝 (x,(T : ℝ))) := by

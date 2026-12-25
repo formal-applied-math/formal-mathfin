@@ -76,7 +76,9 @@ def indexed (root : Name) (env : Environment) (n : Name) (ci : ConstantInfo) : B
   inLibrary env n && root.isPrefixOf ((moduleOf env n).getD .anonymous) &&
     !(aggregators.contains ((moduleOf env n).getD .anonymous)) &&
     !(ci matches .ctorInfo _ | .recInfo _ | .quotInfo _) &&
-    !env.isAutoDecl (privateToUserName n)
+    !env.isAutoDecl (privateToUserName n) &&
+    -- `deriving DecidableEq` on an enumeration adds this theorem
+    !(n matches .str _ "ofNat_ctorIdx")
 
 def kindOf (env : Environment) (n : Name) : ConstantInfo → String
   | .thmInfo _ => "theorem"

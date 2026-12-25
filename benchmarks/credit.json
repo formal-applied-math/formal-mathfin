@@ -1679,7 +1679,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1714,7 +1714,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1744,6 +1744,72 @@
           "upstream": "none",
           "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.3, GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs, added the law and the cases ρ ≥ 1/2, and drafted the worked example. claude-sonnet-5-6 made the review fixes, including proof-line changes.",
           "model": "ZCode/GLM-5.3; ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-student-t-copula-tail-dependence",
+      "name": "The Student-t Copula and Its Tail Dependence",
+      "description": "For ρ² < 1 and ν > 0, let C be the copula of the bivariate Student-t law with density (1 + (x² − 2ρxy + y²)/(ν(1−ρ²)))^(−(ν+2)/2)/(2π√(1−ρ²)). (1) C is a copula, and for u, v in (0, 1) C(u, v) is the probability under that law that the coordinates are at most t_ν⁻¹(u) and t_ν⁻¹(v). (2) P(U > q, V > q)/(1−q) as q → 1⁻ and P(U ≤ q, V ≤ q)/q as q → 0⁺ both tend to λ = 2 t_{ν+1}(−√((ν+1)(1−ρ)/(1+ρ))), where t_{ν+1} is the distribution function of the Student-t law, and λ > 0, also for negative ρ. (3) The bivariate law is the law of (ρY + √((1−ρ²)(ν+Y²)/(ν+1)) W, Y) for independent Y ~ t_ν and W ~ t_{ν+1}.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Dependence.StudentTCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib\n\n/-- The Student-t copula is a copula, with the joint Student-t law at the quantiles as its\ndistribution function. -/\ntheorem student_t_copula {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    IsCopula (studentTCopula ρ ν) ∧\n    ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, (studentTCopula ρ ν).real (Iic ![u, v]) =\n      (studentTPair ρ ν).real\n        {p | p.1 ≤ quantile (studentT ν) u ∧ p.2 ≤ quantile (studentT ν) v} :=\n  ⟨MathFinLib.isCopula_studentTCopula hρ hν,\n    fun _ hu _ hv ↦ MathFinLib.studentTCopula_real_Iic hρ hν hu hv⟩\n\n/-- Its upper and lower tail dependence coefficients, in closed form, and their sign. -/\ntheorem student_t_copula_tail_dependence {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | q < u 0 ∧ q < u 1} / (1 - q)) (𝓝[<] 1)\n      (𝓝 (2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))))) ∧\n    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | u 0 ≤ q ∧ u 1 ≤ q} / q) (𝓝[>] 0)\n      (𝓝 (2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))))) ∧\n    0 < 2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))) :=\n  ⟨MathFinLib.tendsto_studentTCopula_upperTail hρ hν,\n    MathFinLib.tendsto_studentTCopula_lowerTail hρ hν,\n    MathFinLib.studentTTailDependence_pos ρ hν⟩\n\n/-- The regression form of the bivariate Student-t law. -/\ntheorem student_t_pair_regression {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    studentTPair ρ ν = ((studentT ν).prod (studentT (ν + 1))).map\n      fun p ↦ (ρ * p.1 + √((1 - ρ ^ 2) * (ν + p.1 ^ 2) / (ν + 1)) * p.2, p.1) :=\n  MathFinLib.studentTPair_eq_map hρ hν\n"
+      },
+      "metadata": {
+        "chapter": 18,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 18, Thm 18.4 (the Student-t half); Embrechts, McNeil and Straumann (2002), §4.4",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, Def 18.3 and Thm 18.4 (the Student-t half), eq. (18.6)"
+          },
+          {
+            "key": "EmbrechtsMcNeilStraumann2002",
+            "locator": "§4.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Probability/Dependence/StudentTCopula.lean. The sources take the limit by L'Hôpital's rule; here the joint tail is twice the integral of the conditional probability P(X ≤ y | Y = y) over the tail of Y, by exchangeability, and the average of a convergent function converges. The degrees of freedom ν are any positive real. Two names only; the ends ρ = ±1 are excluded, and no rate is stated for the limits. The bivariate law is defined by its density; its representation as a normal pair divided by a common random scale is not proved.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version with the copula and its distribution function was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated and proved the results on MathFinLib, added the tail dependence limits and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-convertible-bond-tree",
+      "name": "Callable Convertible Bond on the Binomial Tree With Default",
+      "domain": "mathematical_finance",
+      "description": "In each step of the tree the stock moves up by u, moves down by d, or the issuer defaults, with probabilities (e^r - d e^{-λ})/(u - d), (u e^{-λ} - e^r)/(u - d) and 1 - e^{-λ}; on default the stock is worth zero and the bond pays a recovery R. A zero-coupon bond convertible into κ shares and callable at C is worth max(κS, F) at maturity and max(min(Q1, C), κS) before, with Q1 the rollback. For 0 < d < e^{r+λ} < u and λ >= 0 this recursion is the value of the game in which the holder picks a conversion time and the issuer a call time: explicit stopping times form a saddle point, and the discounted expected payment of the bond there is the tree value. For 0 < d < e^{r+λ} < u and λ > 0, and a physical law of i.i.d. draws that gives all three moves positive probability, the law with these probabilities is a pricing measure of the market of the stock and the money market. For u ≠ d the rollback is the default-free one at the rate r + λ plus the recovery leg e^{-r}(1 - e^{-λ})R. For 0 < d < e^{r+λ} < u, λ >= 0, κ > 0 and R >= 0 the bond is worth at most the straight defaultable bond plus κ American calls struck at F/κ on the default-free tree at the rate r + λ; it is worth exactly that when also F >= 0, r + λ >= 0, the stock price is non-negative and the call price is out of reach at every node before maturity. For 0 < d < e^{r+λ} < u, λ >= 0 and F >= 0, a bond with κ = 0 on which neither side ever acts is worth the straight defaultable bond in the game, whatever the call price and the recovery.",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.ConvertibleBond\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFinLib\n\nvariable {u d r lam : ℝ}\n\n/-- **The tree value of a callable convertible bond is the value of a game.** Whatever stopping time\nthe issuer calls at, the holder who converts at `conversionTime` gets at least the tree value;\nwhatever stopping time the holder converts at, the issuer who calls at `callTime` pays at most\nthat; and when both follow their rules the bond is worth exactly the tree value. -/\ntheorem convertible_bond_game (b : ConvertibleTerms) (hna : BinomialNoArb u d (r + lam))\n    (hlam : 0 ≤ lam) (S₀ : ℝ) (N : ℕ) :\n    (∀ σ, IsStoppingTime flipFiltration σ → convertibleBondPrice u d r lam b N S₀\n        ≤ convertibleGameValue S₀ u d r lam b N (conversionTime S₀ u d r lam b N) σ) ∧\n    (∀ τ, IsStoppingTime flipFiltration τ →\n      convertibleGameValue S₀ u d r lam b N τ (callTime S₀ u d r lam b N)\n        ≤ convertibleBondPrice u d r lam b N S₀) ∧\n    IsStoppingTime flipFiltration (conversionTime S₀ u d r lam b N) ∧\n    IsStoppingTime flipFiltration (callTime S₀ u d r lam b N) ∧\n    convertibleGameValue S₀ u d r lam b N (conversionTime S₀ u d r lam b N)\n      (callTime S₀ u d r lam b N) = convertibleBondPrice u d r lam b N S₀ :=\n  have h := convertibleBondPrice_saddle b hna hlam S₀ N\n  ⟨h.1, h.2, isStoppingTime_conversionTime b, isStoppingTime_callTime b,\n    convertibleGameValue_optimal b hna hlam S₀ N⟩\n\n/-- **The hazard-adjusted law prices the market with default**, for any physical law of i.i.d.\ndraws in which all three moves are possible. -/\ntheorem convertible_bond_pricing_measure (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam)\n    (ν : Measure CreditMove) [IsProbabilityMeasure ν] (hν : ∀ m, 0 < ν {m}) (S₀ : ℝ) (T : ℝ≥0) :\n    (creditMarket (Measure.infinitePi fun _ ↦ ν) S₀ u d r).IsPricingMeasure T\n      (creditPathLaw u d r lam) :=\n  isPricingMeasure_creditPathLaw hna hlam ν hν S₀ T\n\n/-- **The rollback with default** is the default-free one at the rate `r + λ` plus a recovery\nleg. -/\ntheorem convertible_bond_rollback (hud : u ≠ d) (Vu Vd R : ℝ) :\n    creditOnePeriodPrice u d r lam Vu Vd R\n      = binomialOptionPriceOnePeriod u d (r + lam) Vu Vd\n        + Real.exp (-r) * (1 - Real.exp (-lam)) * R :=\n  creditOnePeriodPrice_eq hud Vu Vd R\n\n/-- **Straight bond plus American calls**: an upper bound for every call price. -/\ntheorem convertible_bond_le_bond_add_calls (b : ConvertibleTerms)\n    (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam) (hκ : 0 < b.ratio)\n    (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :\n    convertibleBondPrice u d r lam b n S\n      ≤ defaultableBondPrice r lam b.face b.recovery n\n        + b.ratio * americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n S :=\n  convertibleBondPrice_le_bond_add_americanCall b hna hlam hκ hR n S\n\n/-- The bond is worth exactly the straight bond plus the American calls when the call price is out\nof reach before maturity. -/\ntheorem convertible_bond_eq_bond_add_calls (b : ConvertibleTerms)\n    (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam) (hr : 0 ≤ r + lam) (hκ : 0 < b.ratio)\n    (hF : 0 ≤ b.face) (hR : 0 ≤ b.recovery) (n : ℕ) {S : ℝ} (hS : 0 ≤ S)\n    (hcall : ∀ m, 1 ≤ m → m ≤ n → defaultableBondPrice r lam b.face b.recovery m\n      + b.ratio * (S * u ^ (n - m)) ≤ b.call) :\n    convertibleBondPrice u d r lam b n S\n      = defaultableBondPrice r lam b.face b.recovery n\n        + b.ratio * americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n S :=\n  convertibleBondPrice_eq_bond_add_americanCall b hna hlam hr hκ hF hR n hS hcall\n\n/-- **The straight bond is priced in the market.** With nothing to convert into and neither side\never acting, the value of the game is `defaultableBondPrice`, whatever the call price. -/\ntheorem convertible_bond_straight (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)\n    (S₀ : ℝ) {F : ℝ} (C R : ℝ) (hF : 0 ≤ F) (N : ℕ) :\n    convertibleGameValue S₀ u d r lam ⟨0, F, C, R⟩ N (fun _ ↦ ⊤) (fun _ ↦ ⊤)\n      = defaultableBondPrice r lam F R N :=\n  convertibleGameValue_straight hna hlam S₀ C R hF N\n"
+      },
+      "metadata": {
+        "chapter": 27,
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, 11th ed., lecture slides, ch. 27 slides 18 to 22, for section 27.4 of the book (the tree with default, the probabilities and the node rule); K. Milanov and O. Kounchev, Binomial tree model for convertible bond pricing within equity to credit risk framework, arXiv:1206.1400, Table 2 (the probabilities); Y. Kifer, Dynkin's games and Israeli options, ISRN Probability and Statistics 2013, (2.9), (2.10) and (3.1) (the game)",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 27 slides 18-22 (section 27.4)"
+          },
+          {
+            "key": "MilanovKounchev2012",
+            "locator": "Table 2"
+          },
+          {
+            "key": "Kifer2013",
+            "locator": "(2.9), (2.10), (3.1)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "The bond pays no coupon, the stock pays no dividend, the holder has no put, the call needs no notice, and the rate, the default intensity and the recovery are constants per step. The bond for a pair of stopping times is one payment, valued through the library's market; a conversion on the step of a call counts as a conversion, as in Kifer's (3.1). The market has three states and two assets per step, so its pricing measure is not unique: the default intensity is an input, and the entry proves that the law with this intensity is one pricing measure, not that the game value is the same under others. Every statement except the rollback identity assumes 0 < d < e^{r+λ} < u; the identity assumes only u ≠ d. The straight-bond statement also assumes F >= 0. The pricing-measure statement also assumes λ > 0 and a physical law of i.i.d. draws in which all three moves have positive probability. The upper bound by the straight bond plus American calls assumes λ >= 0, κ > 0 and R >= 0. Its equality case assumes in addition F >= 0, r + λ >= 0, a non-negative stock price, and that the straight bond plus the conversion value at the highest node stays at or below the call price at every positive number of steps to go. No limit in the step length is taken.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Statements and proofs written by Claude Opus 5.6 under the contributor's direction."
         }
       }
     }

@@ -121,7 +121,7 @@ calibrated equivalent martingale measure has infinite entropy.
 
 | Stable ID | Problem | Mathematics | Lean in this repository | Needs | Issue |
 |---|---|---|---|---|---|
-| MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | blocked | `def:stochastic-volterra-equation` | [#326](https://github.com/formal-applied-math/mathfinlib/issues/326) |
+| MF-OP-001 | Pathwise uniqueness for the square-root rough-Heston variance equation | open | statable | — | [#326](https://github.com/formal-applied-math/mathfinlib/issues/326) |
 | MF-OP-002 | Physical Stefan uniqueness when jumps accumulate at time zero | open | blocked | `def:supercooled-stefan-solution` | [#327](https://github.com/formal-applied-math/mathfinlib/issues/327) |
 | MF-OP-003 | Relaxed equilibrium existence with action-dependent diffusion under time inconsistency | resolution reported | not one proposition | `def:relaxed-controlled-diffusion` | [#328](https://github.com/formal-applied-math/mathfinlib/issues/328) |
 | MF-OP-004 | Integrable Schrödinger potentials for continuum SPX/VIX calibration | solved | proved | — | [#329](https://github.com/formal-applied-math/mathfinlib/issues/329) |

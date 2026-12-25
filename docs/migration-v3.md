@@ -370,6 +370,19 @@ theorem behind them holds for convex sets.
 | `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
 | `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
 
+### The horizon of the canonical American put price
+
+| Earlier API | Current API |
+|---|---|
+| `canonicalPrice k h x t`, `canonicalStockPrice k h S t` with `t : ℝ`, and the theorems on them | The horizon is `T : ℝ≥0`. A real time `t` is `t.toNNReal`. |
+| `canonicalGridPrice k h x t n`, `canonicalGridPrice_tendsto`, `brownianGridPrice_tendsto_canonical` | The same change of argument. |
+| `canonicalPrice_continuous` on `ℝ × ℝ`, `canonicalPrice_monotone_time` on `ℝ` | Same names, on `ℝ≥0`. The real-time forms are `canonicalPrice_clamped_continuous` and `canonicalPrice_clamped_monotone_time`. |
+| `canonicalPrice_le_stationaryPutCap`, `canonicalPrice_contact_below_stationary_join`, `deficit_nonneg` with `d < 0` and `0 ≤ t` | Same names. Drop both hypotheses and pass a horizon in `ℝ≥0`. |
+| `stationaryPutCap_ge_payoff`, `stationaryPutCap_nonneg`, `stationaryPutCap_upper_support` with `d < 0` | Same names. Drop the hypothesis (`join_neg` proves it). |
+| `iSup_canonicalPrice_scale hk x hc` with `c : ℝ` | `iSup_canonicalPrice_scale x hc` with `c : ℝ≥0`, for any `k`. |
+| `canonicalPrice_spatial_deriv_eq_stock hk hh hhk ht` | `canonicalPrice_spatial_deriv_eq_stock k h x T`, with no hypotheses. |
+| `no_linear_deficit hk hm` with `0 < k`, `0 < m` | Same name, with `0 ≤ k`, no hypothesis on `m`, and a horizon `T : ℝ≥0`. |
+
 ### Exercise at the dates of a grid
 
 | Earlier API | Current API |
@@ -691,6 +704,20 @@ A market with unit numéraire is the money market at the rate zero. Results that
 | `Market.price_europeanCall_of_numeraire_eq_one`, `Market.price_europeanPut_of_numeraire_eq_one` | `Market.price_europeanCall_of_numeraire_exp` and `Market.price_europeanPut_of_numeraire_exp` at `r = 0`; `simpa using` removes the discount factor. |
 | `Market.IsPricingMeasure.integral_asset_pos` | `Market.IsPricingMeasure.integral_asset_pos_of_numeraire_exp` |
 
+### Poisson processes and Poisson random measures
+
+The structure `PoissonRandomMeasure P ν` has two fields: the family `N` of measures and a proof of
+`IsPoissonRandomMeasure N (referenceIntensity ν) P`. The earlier fields are theorems with the same
+names and statements, so only code which builds the structure changes.
+
+| Earlier API | Current API |
+|---|---|
+| The constructor of `PoissonRandomMeasure` with `measurable_eval`, `poisson_law` and `indep_of_disjoint_region` | `⟨N, IsPoissonRandomMeasure.of_sigmaFinite hm hlaw hind⟩` with the same three proofs. `IsPoissonRandomMeasure.of_iIndepFun_count` takes the independence of the counts of finitely many disjoint sets instead. |
+| `PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq`, whose right side was `∫ z in Ioc 0 t ×ˢ A, H (z.1.toNNReal, ω) ∂N.N ω - (ν A).toReal * ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure` | The right side is `compensatedMarkIntegral N.N ν` of the field `H` on `A`. `PoissonRandomMeasure.compensatedMarkIntegral_indicator_fst hA H t ω` rewrites it to the earlier form. |
+| `IsArrivalCount.exists_measurable_ae_eq` | `IsArrivalCount.ae_eq_arrivalCount` with `measurable_arrivalCount`: one measurable function of the waiting times for all times at once. |
+| `PoissonSuperposition.map_add_count_eq_poissonMeasure`, `PoissonThinning.thinned_streams_of_arrival_times` | Same names. The laws of the waiting times are `HasLaw (ξ i) (expMeasure r) μ`, and their measurability is not a hypothesis. `PoissonSuperposition.exists_isPoissonProcess_add_count` and `PoissonThinning.exists_thinned_streams_of_arrival_times` give the processes. |
+| `IsPoissonProcess.indep_increment`, `interarrival_iid`, `isArrivalCount` and the other theorems on one Poisson process | Same names, without the argument `[IsProbabilityMeasure μ]`: it is `IsPoissonProcess.isProbabilityMeasure`. |
+
 ### Uniqueness of the pricing measure
 
 The uniqueness of the pricing measure at maturity is proved without a condition on its density, so
@@ -753,15 +780,21 @@ and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
 | `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
 | `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
 
-### Poisson processes and Poisson random measures
+### The Esscher transform
 
-The structure `PoissonRandomMeasure P ν` has two fields: the family `N` of measures and a proof of
-`IsPoissonRandomMeasure N (referenceIntensity ν) P`. The earlier fields are theorems with the same
-names and statements, so only code which builds the structure changes.
+The Esscher transform of a jump-diffusion log-return law holds at every `θ` with `∫ e^{θx} dν < ∞`,
+also where the moment-generating function is infinite on one side of `θ`.
 
 | Earlier API | Current API |
 |---|---|
-| The constructor of `PoissonRandomMeasure` with `measurable_eval`, `poisson_law` and `indep_of_disjoint_region` | `⟨N, IsPoissonRandomMeasure.of_sigmaFinite hm hlaw hind⟩` with the same three proofs. `IsPoissonRandomMeasure.of_iIndepFun_count` takes the independence of the counts of finitely many disjoint sets instead. |
-| `IsArrivalCount.exists_measurable_ae_eq` | `IsArrivalCount.ae_eq_arrivalCount` with `measurable_arrivalCount`: one measurable function of the waiting times for all times at once. |
-| `PoissonSuperposition.map_add_count_eq_poissonMeasure`, `PoissonThinning.thinned_streams_of_arrival_times` | Same names. The laws of the waiting times are `HasLaw (ξ i) (expMeasure r) μ`, and their measurability is not a hypothesis. `PoissonSuperposition.exists_isPoissonProcess_add_count` and `PoissonThinning.exists_thinned_streams_of_arrival_times` give the processes. |
-| `IsPoissonProcess.indep_increment`, `interarrival_iid`, `isArrivalCount` and the other theorems on one Poisson process | Same names, without the argument `[IsProbabilityMeasure μ]`: it is `IsPoissonProcess.isProbabilityMeasure`. |
+| `hθ : θ ∈ interior (integrableExpSet id ν)` in `jumpDiffusionIncrementLaw_tilted`, `integral_call_tilted_eq_jumpDiffusionCallPrice`, `integral_call_tilted_eq_merton`, `exists_call_esscher_ne_merton`, and in `JumpDiffusion.isPricingMeasure_esscher`, `esscher_call_price_bounds`, `price_europeanCall_esscher`, `exists_isPricingMeasure_price_call_ne`, `not_subsingleton_isPricingMeasure` | `hθ : Integrable (fun x ↦ rexp (θ * x)) ν`. The earlier hypothesis gives it: `interior_subset (s := integrableExpSet id ν) hθ`. |
+| `eventually_integrable_exp_add_mul`, `zero_mem_interior_integrableExpSet_tilted` | Removed. They were steps of the earlier proof. |
+| `JumpDiffusionDrivers.market`, its own definition for any measure `ν` | The market `JumpDiffusionProcess.market` of the log-return built from the drivers, for a probability measure `ν`. The prices are the same. |
+| `map_withDensity_comp` in `Models.BlackScholes.GaussianGirsanov` | Same name and statement in `Probability.Laws.Esscher`. |
+
+### Coin flips and gamma densities
+
+| Earlier API | Current API |
+|---|---|
+| `pairFlipMeasure_flips_preimage_pos` | Removed. `map_flips_absolutelyContinuous` gives the equivalence it was a step of, for every law of the single moves. |
+| `continuousOn_gammaPDFReal`, `intervalIntegrable_gammaPDFReal` with `1 ≤ a` | `integrable_gammaPDFReal`, for `0 < a` and on the whole line. |

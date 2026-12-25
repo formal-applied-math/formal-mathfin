@@ -18,8 +18,8 @@ and strict continuation slope of `Hyper.WeakContact` in those steps.
 ## Main results
 
 * `price_temporal`: for `k > 0`, `h ≥ 0`, `a > 0` and `X ≤ R`, there is `M > 0` with
-  `|canonicalPrice k h x v - canonicalPrice k h x s| ≤ M |v - s|` for `x ∈ [X, R]` and
-  `s, v ∈ [a, U]`.
+  `|canonicalPrice k h x v.toNNReal - canonicalPrice k h x s.toNNReal| ≤ M |v - s|`
+  for `x ∈ [X, R]` and `s, v ∈ [a, U]`.
 
 ## References
 
@@ -73,7 +73,7 @@ private theorem dilation_deriv {k h ρ x t : ℝ} (hk : 0 < k)
         deriv (fun y => canonicalIntrinsicPremium k h y t) x := by
   have hd (y s : ℝ) (hs : 0 < s) : DifferentiableAt ℝ
       (fun z => canonicalIntrinsicPremium k h z s) y :=
-    (weak_differentiable hk hh hs y).sub
+    (weak_differentiable hk hh (Real.toNNReal_pos.mpr hs) y).sub
       ((Real.hasDerivAt_exp y).const_sub 1).differentiableAt
   have hscaled := (hd (ρ*x) (ρ^2*t) (by positivity)).hasDerivAt.comp x
     ((hasDerivAt_id x).const_mul ρ)
@@ -105,7 +105,7 @@ private theorem dilation_max_continuation {k h ρ x t : ℝ}
   have hx : x < 0 := he.trans_lt (weak_log_neg hk hh ht)
   have hd (s : ℝ) (hs : 0 < s) (y : ℝ) : DifferentiableAt ℝ
       (fun z => canonicalIntrinsicPremium k h z s) y :=
-    (weak_differentiable hk hh hs y).sub
+    (weak_differentiable hk hh (Real.toNNReal_pos.mpr hs) y).sub
       ((Real.hasDerivAt_exp y).const_sub 1).differentiableAt
   have hW : DifferentiableAt ℝ (fun y => canonicalPremiumDilation k h ρ y t) x :=
     ((hd (ρ^2*t) htρ (ρ*x)).comp x (differentiableAt_id.const_mul ρ)).sub (hd t ht x)
@@ -351,13 +351,15 @@ private theorem dilation_diff_bound {k h x t : ℝ}
 theorem canonicalPrice_time_deriv_le_dilationBound {k h x t a T : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hat : a ≤ t) (htT : t ≤ T)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :
-    deriv (canonicalPrice k h x) t ≤ actualTemporalDerivativeBound k h x a T := by
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t ≤
+      actualTemporalDerivativeBound k h x a T := by
   have ht : 0 < t := ha.trans_le hat
   have he := dilation_diff_bound hk hh hz
   have hd := weak_gradient_bounds (x := x) hk hh ht
   have hs1 := mul_le_mul_of_nonneg_right (neg_le_abs x) hd.1
   have hs2 := mul_le_mul_of_nonneg_left hd.2 (abs_nonneg x)
-  have htime : deriv (canonicalIntrinsicPremium k h x) t = deriv (canonicalPrice k h x) t :=
+  have htime : deriv (canonicalIntrinsicPremium k h x) t =
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t :=
     deriv_sub_const (1-Real.exp x)
   rw [htime] at he
   have htn := canonicalPrice_time_deriv_nonneg (h := h) hk.le x t
@@ -376,10 +378,10 @@ Lipschitz at each fixed log spot, with an explicit constant. -/
 private theorem price_temporal_interval {k h x a T s t : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a)
     (hs : s ∈ Icc a T) (ht : t ∈ Icc a T) :
-    |canonicalPrice k h x t-canonicalPrice k h x s| ≤
+    |canonicalPrice k h x t.toNNReal-canonicalPrice k h x s.toNNReal| ≤
       actualTemporalDerivativeBound k h x a T*|t-s| := by
   have hordered (v w : ℝ) (hv : v ∈ Icc a T) (hw : w ∈ Icc a T) (hvw : v ≤ w) :
-      canonicalPrice k h x w-canonicalPrice k h x v ≤
+      canonicalPrice k h x w.toNNReal-canonicalPrice k h x v.toNNReal ≤
         actualTemporalDerivativeBound k h x a T*(w-v) := by
     have hf : ContinuousOn (canonicalIntrinsicPremium k h x) (Icc v w) :=
       ((canonicalIntrinsicPremium_continuous hk.le).comp
@@ -400,14 +402,14 @@ private theorem price_temporal_interval {k h x a T s t : ℝ}
       in_continuation hk hh hpy hx
     refine ⟨((canonicalIntrinsicPremium_joint_contDiffAt hk.le hz).comp
       (f := fun z : ℝ => (x,z)) y (by fun_prop)).differentiableAt (by norm_num), ?_⟩
-    change deriv (fun z => canonicalPrice k h x z-(1-Real.exp x)) y ≤ _
+    change deriv (fun z => canonicalPrice k h x z.toNNReal-(1-Real.exp x)) y ≤ _
     rw [deriv_sub_const]
     exact canonicalPrice_time_deriv_le_dilationBound hk hh ha hay hyt hz
   rcases le_total s t with hst | hts
-  · rw [abs_of_nonneg (sub_nonneg.mpr (canonicalPrice_monotone_time hk.le x hst)),
+  · rw [abs_of_nonneg (sub_nonneg.mpr (canonicalPrice_clamped_monotone_time hk.le x hst)),
       abs_of_nonneg (sub_nonneg.mpr hst)]
     exact hordered s t hs ht hst
-  · rw [abs_of_nonpos (sub_nonpos.mpr (canonicalPrice_monotone_time hk.le x hts)),
+  · rw [abs_of_nonpos (sub_nonpos.mpr (canonicalPrice_clamped_monotone_time hk.le x hts)),
       abs_of_nonpos (sub_nonpos.mpr hts),neg_sub,neg_sub]
     exact hordered t s ht hs hts
 
@@ -416,7 +418,7 @@ on every compact rectangle of log spots and strictly positive times. -/
 theorem price_temporal {k h a U X R : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (ha : 0 < a) (hXR : X ≤ R) :
     ∃ M : ℝ, 0 < M ∧ ∀ x ∈ Icc X R, ∀ s ∈ Icc a U, ∀ v ∈ Icc a U,
-      |canonicalPrice k h x v-canonicalPrice k h x s| ≤ M*|v-s| := by
+      |canonicalPrice k h x v.toNNReal-canonicalPrice k h x s.toNNReal| ≤ M*|v-s| := by
   have hcont : Continuous (fun x => actualTemporalDerivativeBound k h x a U) := by
     unfold actualTemporalDerivativeBound dilationWeight
     fun_prop

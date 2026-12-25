@@ -48,10 +48,10 @@ theorem canonicalPrice_contact_increment_quadratic {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
     ∃ η A : ℝ, 0 < η ∧ 0 < A ∧ ∀ s u : ℝ, dist s t < η → dist u t < η → s ≤ u →
       0 < s ∧ 0 < u ∧
-      0 ≤ canonicalPrice k h (canonicalLogBoundary k h s) u -
-        canonicalPrice k h (canonicalLogBoundary k h s) s ∧
-      canonicalPrice k h (canonicalLogBoundary k h s) u -
-        canonicalPrice k h (canonicalLogBoundary k h s) s ≤ A*(u-s)^2 := by
+      0 ≤ canonicalPrice k h (canonicalLogBoundary k h s) u.toNNReal -
+        canonicalPrice k h (canonicalLogBoundary k h s) s.toNNReal ∧
+      canonicalPrice k h (canonicalLogBoundary k h s) u.toNNReal -
+        canonicalPrice k h (canonicalLogBoundary k h s) s.toNNReal ≤ A*(u-s)^2 := by
   obtain ⟨δ,C,hδ,hC,hupper⟩ := canonicalIntrinsicPremium_upper_near_boundary hk hh hhk ht
   obtain ⟨ρ,L,hρ,hL,hLip⟩ := canonicalLogBoundary_local_pairwise_lipschitz hk hh hhk ht
   have hbnear : ∀ᶠ s in 𝓝 t,
@@ -93,7 +93,7 @@ theorem canonicalPrice_contact_increment_quadratic {k h t : ℝ} (hk : 0 < k)
   have hsq : (canonicalLogBoundary k h s-canonicalLogBoundary k h u)^2 ≤ (L*(u-s))^2 :=
     pow_le_pow_left₀ (sub_nonneg.mpr hmono) hdist 2
   have hmul := mul_le_mul_of_nonneg_left hsq (by positivity : 0 ≤ C/2)
-  refine ⟨hs0,hu0,sub_nonneg.mpr (canonicalPrice_monotone_time hk.le _ hsu),?_⟩
+  refine ⟨hs0,hu0,sub_nonneg.mpr (canonicalPrice_clamped_monotone_time hk.le _ hsu),?_⟩
   calc
     _ ≤ C/2*(canonicalLogBoundary k h s-canonicalLogBoundary k h u)^2 := hprice
     _ ≤ C/2*(L*(u-s))^2 := hmul
@@ -105,10 +105,10 @@ theorem canonicalPrice_contact_difference_quotient_bound {k h t : ℝ} (hk : 0 <
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
     ∃ η A : ℝ, 0 < η ∧ 0 < A ∧ ∀ s δ : ℝ, dist s t < η → 0 < δ → δ < η →
       0 < s ∧
-      0 ≤ (canonicalPrice k h (canonicalLogBoundary k h s) (s+δ) -
-        canonicalPrice k h (canonicalLogBoundary k h s) s)/δ ∧
-      (canonicalPrice k h (canonicalLogBoundary k h s) (s+δ) -
-        canonicalPrice k h (canonicalLogBoundary k h s) s)/δ ≤ A*δ := by
+      0 ≤ (canonicalPrice k h (canonicalLogBoundary k h s) (s+δ).toNNReal -
+        canonicalPrice k h (canonicalLogBoundary k h s) s.toNNReal)/δ ∧
+      (canonicalPrice k h (canonicalLogBoundary k h s) (s+δ).toNNReal -
+        canonicalPrice k h (canonicalLogBoundary k h s) s.toNNReal)/δ ≤ A*δ := by
   obtain ⟨ρ,A,hρ,hA,hbound⟩ := canonicalPrice_contact_increment_quadratic hk hh hhk ht
   refine ⟨ρ/2,A,half_pos hρ,hA,?_⟩
   intro s δ hs hδ hδρ

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -17,12 +17,14 @@ public import Mathlib.Topology.Algebra.Module.ModuleTopology
 /-! # Convexity across a kink
 
 Two convex pieces whose one-sided derivatives jump upwards at the junction form a convex
-function (`convexOn_Ioi_of_convex_pieces`). Used for the zero-scale SVI slice.
+function (`convexOn_Ioi_of_convex_pieces`). Used for the zero-scale SVI slice. If two pieces have
+the same derivative at the junction, there is no kink and the function is differentiable there.
 
 ## Main results
 
 * `convexOn_Ioi_of_convex_pieces`: if `f` is convex on `(0, J]` and on `[J, ∞)`, and the left
   derivative `dl` at `J` is at most the right derivative `dr`, then `f` is convex on `(0, ∞)`.
+* `hasDerivAt_of_halfLines`: the derivative of a function made of two pieces.
 
 ## References
 
@@ -92,5 +94,20 @@ theorem convexOn_Ioi_of_convex_pieces {f : ℝ → ℝ} {J dl dr : ℝ}
   · have hJyz := hright.slope_mono_adjacent (show J ∈ Ici J from mem_Ici.mpr le_rfl) hJz.le hJy hyz
     exact secant_join_upper hxJ hJy
       (((hL hx hxJ).trans (hjump.trans (hR hJy))).trans hJyz) hJyz
+
+/-- A function which agrees with `f₁` on the right of `L` and with `f₂` on the left of `L` has the
+derivative `d` at `x`, if `f₁` has it when `L ≤ x` and `f₂` has it when `x ≤ L`. -/
+theorem hasDerivAt_of_halfLines {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f f₁ f₂ : ℝ → E} {d : E} {x L : ℝ} (h₁ : ∀ z, L ≤ z → f z = f₁ z)
+    (h₂ : ∀ z, z ≤ L → f z = f₂ z) (hd₁ : L ≤ x → HasDerivAt f₁ d x)
+    (hd₂ : x ≤ L → HasDerivAt f₂ d x) : HasDerivAt f d x := by
+  rcases lt_trichotomy x L with h | rfl | h
+  · refine (hd₂ h.le).congr_of_eventuallyEq ?_
+    filter_upwards [Iio_mem_nhds h] with z hz using h₂ z (le_of_lt hz)
+  · rw [← hasDerivWithinAt_univ, ← Iic_union_Ici (a := x)]
+    exact ((hd₂ le_rfl).hasDerivWithinAt.congr h₂ (h₂ x le_rfl)).union
+      ((hd₁ le_rfl).hasDerivWithinAt.congr h₁ (h₁ x le_rfl))
+  · refine (hd₁ h.le).congr_of_eventuallyEq ?_
+    filter_upwards [Ioi_mem_nhds h] with z hz using h₁ z (le_of_lt hz)
 
 end MathFinLib

@@ -78,10 +78,10 @@ theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ} (hS : 0 < S) (
   americanPutValue_eq_brownianAmericanPut (P := completedMeasure gaussianLimit)
     (𝓕 := brownianUsualFiltration) brownian_usual_filtered continuous_brownian hS T
 
-theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
-    Tendsto (fun n => brownianGridPrice 1 k h (Real.sqrt 2) t.toNNReal (gridStep n) x)
-      atTop (𝓝 (canonicalPrice k h x t)) :=
-  canonicalPrice_eq_brownianUsualAmericanPut k h x t ▸
-    brownianGridPrice_tendsto_usual zero_le_one hk t.toNNReal x
+theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
+    Tendsto (fun n => brownianGridPrice 1 k h (Real.sqrt 2) T (gridStep n) x)
+      atTop (𝓝 (canonicalPrice k h x T)) :=
+  canonicalPrice_eq_brownianUsualAmericanPut k h x T ▸
+    brownianGridPrice_tendsto_usual zero_le_one hk T x
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

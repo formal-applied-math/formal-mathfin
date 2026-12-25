@@ -140,7 +140,7 @@ noncomputable def juFwd (q T r Sk : ℝ) : ℝ :=
 
 /-- The European price `V_E(S) = φ·(S·DQ·Φ(φd₁) − K·DR·Φ(φd₂))`, `d₁ = bsd1 S K (r − q) σ T`
 (QuantLib's `blackFormula(…)·DR`). `juVE_one` and `juVE_neg_one` identify it with `bsDivCallFormula`
-and `bsDivPutFormula`. -/
+and `bsDivPutFormula`, the two branches of `bsDivOptionFormula` in `Dividends.lean`. -/
 noncomputable def juVE (φ K q σ T r S : ℝ) : ℝ :=
   φ * (S * Real.exp (-(q * T)) * Phi (φ * bsd1 S K (r - q) σ T)
     - K * Real.exp (-(r * T)) * Phi (φ * bsd2 S K (r - q) σ T))

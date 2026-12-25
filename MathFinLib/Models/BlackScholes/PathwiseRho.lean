@@ -27,6 +27,8 @@ differentiable inverse on `(0, ∞)`. The Lipschitz constant times `τ S_T`, at 
 rate, dominates the difference quotients, so the derivative passes under the integral.
 
 For the call the pathwise derivative has the value `K τ e^{−rτ} Φ(d₂)` of the closed form.
+The delta of the same price is `hasDerivAt_discounted_integral_bsTerminal_S`
+(`MalliavinDelta.lean`).
 
 ## Main results
 

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho, Pavel Gusev, Huishu Xue, Yang Ye
+Authors: Raphael Coelho, Pavel Gusev, Huishu Xue, Yang Ye, axknxla
 -/
 module
 
@@ -109,6 +109,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.IsPricingMeasure.integrable_deflator_mul_asset`: the deflated asset at `T` is
   `Q`-integrable; `Market.IsPricingMeasure.integrable_asset`: with unit numéraire so is the asset,
   and `Market.IsPricingMeasure.integrable_asset_of_numeraire_exp` with the money-market numéraire.
+* `Market.IsPricingMeasure.deflator_mul_asset_ae_eq`: a discounted price that stays on one side of
+  its initial value is constant.
 * `Market.price_forward_eq_zero_iff`: a forward is worth zero exactly at the ratio of the prices of
   the delivered asset and the zero-coupon bond.
 * `Market.IsPricingMeasure.price_pay_obs_pos`: an asset that can be worth something has a positive
@@ -458,6 +460,26 @@ theorem IsPricingMeasure.integrable_deflator_mul_asset {M : Market ι Ω} {T : �
   refine (h.const_mul n₀).congr (.of_forall fun ω ↦ ?_)
   simp only [deflator, deflated, hN₀]
   ring
+
+/-- **A discounted price that stays on one side of its initial value is constant.** Let `Q` be a
+pricing measure up to `T`, with a deterministic initial numéraire and an asset quoted at the
+constant `x₀` at time `0`, `Q`-almost surely. If the discounted asset at `T` is `Q`-almost surely at
+least `x₀`, or `Q`-almost surely at most `x₀`, then it is `x₀` almost surely: its mean is `x₀`. -/
+theorem IsPricingMeasure.deflator_mul_asset_ae_eq {M : Market ι Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) {n₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀) (i : ι) {x₀ : ℝ}
+    (h0 : ∀ᵐ ω ∂Q, M.asset i 0 ω = x₀)
+    (h : (∀ᵐ ω ∂Q, x₀ ≤ M.deflator T ω * M.asset i T ω) ∨
+      ∀ᵐ ω ∂Q, M.deflator T ω * M.asset i T ω ≤ x₀) :
+    ∀ᵐ ω ∂Q, M.deflator T ω * M.asset i T ω = x₀ := by
+  have := hQ.isProb
+  have hint := hQ.integrable_deflator_mul_asset hN₀ i
+  have hmean : ∫ _, x₀ ∂Q = ∫ ω, M.deflator T ω * M.asset i T ω ∂Q := by
+    rw [hQ.integral_deflator_mul_asset_of_ae_eq hN₀ i h0 le_rfl, integral_const, probReal_univ,
+      one_smul]
+  rcases h with h | h
+  · filter_upwards [(integral_eq_iff_of_ae_le (integrable_const x₀) hint h).1 hmean] with ω hω
+      using hω.symm
+  · exact (integral_eq_iff_of_ae_le hint (integrable_const x₀) h).1 hmean.symm
 
 /-- With a deterministic initial numéraire and a nonnegative strike, the deflated call payoff at
 `T` is integrable under a pricing measure up to `T`: it is at most the deflated asset. -/

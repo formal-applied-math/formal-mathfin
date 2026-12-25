@@ -6,6 +6,7 @@ Authors: Granville Gu, Raphael Coelho
 module
 
 public import MathFinLib.Models.StochVol.Heston.Definitions
+public import MathFinLib.Pricing.DiffusionMarket
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.SDE.SquareRootDiffusion
 public import Mathlib.Data.Fin.Tuple.Reflection
@@ -43,6 +44,8 @@ nonnegative, and `|ρ| ≤ 1` makes `ρ` the correlation of the two driving nois
   equation on `[0, ∞)` from every start known at time zero.
 * `sdePathwiseUnique`, `sdeUniqueInLaw`: pathwise uniqueness, and uniqueness in law.
 * `existsUnique_isWeakSolutionLaw`: each law of the start gives exactly one law of the solution.
+* `price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in every market whose
+  asset follows the model.
 * `exists_isHestonState`, `IsHestonState.ae_forall_eq`: existence and uniqueness for a pair of
   processes from a constant start.
 * `IsHestonState.isSquareRootDiffusion`, `IsHestonState.ae_forall_nonneg`: the variance.
@@ -56,7 +59,7 @@ nonnegative, and `|ρ| ≤ 1` makes `ρ` the correlation of the two driving nois
 ## Tags
 
 Heston model, stochastic volatility, stochastic differential equation, square-root diffusion,
-pathwise uniqueness, uniqueness in law, MSC 60H10, MSC 91G20, JEL G13
+pathwise uniqueness, uniqueness in law, law invariance, MSC 60H10, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -236,6 +239,37 @@ theorem existsUnique_isWeakSolutionLaw (p : Parameters) (μ₀ : Measure (Fin 2 
   (sdeUniqueInLaw p).existsUnique_isWeakSolutionLaw <|
     exists_isWeakSolutionLaw_of_exists_solvesSDE
       (fun _ _ _ _ _ _ hB hBc h0 _ hy ↦ exists_solvesSDE h0 hB hBc p hy) μ₀
+
+/-- **The Heston price does not depend on the space or on the driver.** Let `Z` and `Z'` solve the
+Heston equation with the parameters `p` from the state `z₀`, each on its own probability space and
+for its own Brownian motions with continuous paths. Take two markets with the bank account `e^{rt}`
+whose asset is `e^X` for the log-prices `X` of `Z` and of `Z'`. A contract that pays at fixed dates
+has one price in the two markets, for all parameters. That the measures are pricing measures is not
+assumed and not proved. -/
+theorem price_eq_of_solvesSDE (p : Parameters) {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω]
+    [mΩ' : MeasurableSpace Ω'] {Q : Measure Ω} [IsProbabilityMeasure Q] {Q' : Measure Ω'}
+    [IsProbabilityMeasure Q'] {ℱ : Filtration ℝ≥0 mΩ} {ℱ' : Filtration ℝ≥0 mΩ'}
+    {B : Fin 2 → ℝ≥0 → Ω → ℝ} {B' : Fin 2 → ℝ≥0 → Ω' → ℝ} {hB : IsBrownianFamily B ℱ Q}
+    {hB' : IsBrownianFamily B' ℱ' Q'} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hBc' : ∀ j ω, Continuous fun t ↦ B' j t ω) {Z : Ω → C(ℝ≥0, Fin 2 → ℝ)}
+    {Z' : Ω' → C(ℝ≥0, Fin 2 → ℝ)} {z₀ : Fin 2 → ℝ}
+    (hZ : SolvesSDE hB (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) Z)
+    (hZ0 : ∀ᵐ ω ∂Q, Z ω 0 = z₀)
+    (hZ' : SolvesSDE hB' (fun _ ↦ hestonDrift p) (fun _ ↦ hestonDiffusion p) Z')
+    (hZ'0 : ∀ᵐ ω ∂Q', Z' ω 0 = z₀) {M : Market Unit Ω} {M' : Market Unit Ω'} {r : ℝ}
+    (hN : M.IsMoneyMarket r) (hN' : M'.IsMoneyMarket r)
+    (hS : ∀ t, M.asset () t =ᵐ[Q] fun ω ↦ Real.exp (Z ω t 0))
+    (hS' : ∀ t, M'.asset () t =ᵐ[Q'] fun ω ↦ Real.exp (Z' ω t 0)) {c : Contracts.Contract Unit}
+    (hc : c.FixedDated) : M.price Q c = M'.price Q' c := by
+  refine Market.price_eq_of_sdeUniqueInLawOn (sdeUniqueInLaw p) (isPathIntegrableCoeff_heston p)
+    .univ hBc hZ (ae_of_all _ fun _ ↦ Set.mem_univ _) hBc' hZ' (ae_of_all _ fun _ ↦ Set.mem_univ _)
+    ?_ (S := fun _ t x ↦ Real.exp (x t 0)) (N := fun t _ ↦ Real.exp (r * t)) (fun _ t ↦ ?_)
+    (fun _ ↦ measurable_const) (fun _ ↦ hS) (fun t ↦ ae_of_all _ (hN.numeraire_eq t)) (fun _ ↦ hS')
+    (fun t ↦ ae_of_all _ (hN'.numeraire_eq t)) hc
+  · rw [Measure.map_congr hZ0, Measure.map_congr hZ'0, Measure.map_const, Measure.map_const,
+      measure_univ, measure_univ]
+  · exact Real.measurable_exp.comp
+      ((measurable_pi_apply 0).comp (ContinuousMap.measurable_eval t))
 
 /-! ### The state -/
 

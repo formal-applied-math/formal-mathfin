@@ -36,21 +36,21 @@ open scoped Topology
 
 theorem canonicalPrice_time_deriv_exercise {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) (hx : x ≤ canonicalLogBoundary k h t) :
-    deriv (canonicalPrice k h x) t = 0 := by
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t = 0 := by
   rcases hx.eq_or_lt with hx | hx
   · rw [hx]
     exact canonicalPrice_time_deriv_contact hk hh hhk ht
   · have hb := canonicalLogBoundary_continuousAt hk hh hhk ht.le
     have hnear : ∀ᶠ s in 𝓝 t, x < canonicalLogBoundary k h s :=
       hb.eventually (Ioi_mem_nhds hx)
-    have he : canonicalPrice k h x =ᶠ[𝓝 t] (fun _ ↦ 1-Real.exp x) := by
+    have he : (fun t : ℝ => canonicalPrice k h x t.toNNReal) =ᶠ[𝓝 t] (fun _ ↦ 1-Real.exp x) := by
       filter_upwards [hnear,Ioi_mem_nhds ht] with s hs hs0
       exact canonicalPrice_exercise_value hk hh hhk hs0 hs.le
     simpa only [deriv_const] using he.deriv_eq
 
 theorem canonicalPrice_time_deriv_continuousAt_contact {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    ContinuousAt (fun z : ℝ × ℝ ↦ deriv (canonicalPrice k h z.1) z.2)
+    ContinuousAt (fun z : ℝ × ℝ ↦ deriv (fun t : ℝ => canonicalPrice k h z.1 t.toNNReal) z.2)
       (canonicalLogBoundary k h t,t) := by
   obtain ⟨η,N,hη,hN,hbound⟩ := canonicalPrice_time_deriv_linear_near_boundary hk hh hhk ht
   have hb : ContinuousAt (fun z : ℝ × ℝ ↦ canonicalLogBoundary k h z.2)
@@ -65,7 +65,8 @@ theorem canonicalPrice_time_deriv_continuousAt_contact {k h t : ℝ} (hk : 0 < k
       (𝓝 (canonicalLogBoundary k h t,t)) (𝓝 0) := by
     simpa only [sub_self,max_self,mul_zero] using hmajor.tendsto
   have hupper : ∀ᶠ z : ℝ × ℝ in 𝓝 (canonicalLogBoundary k h t,t),
-      deriv (canonicalPrice k h z.1) z.2 ≤ N*max 0 (z.1-canonicalLogBoundary k h z.2) := by
+      deriv (fun t : ℝ => canonicalPrice k h z.1 t.toNNReal) z.2 ≤
+        N*max 0 (z.1-canonicalLogBoundary k h z.2) := by
     filter_upwards [continuousAt_snd.preimage_mem_nhds (Metric.ball_mem_nhds t hη),
       continuousAt_fst.preimage_mem_nhds (Iio_mem_nhds (canonicalLogBoundary_neg hk hh hhk ht))]
       with z hz hz0

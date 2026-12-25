@@ -45,26 +45,28 @@ the [bibliography](references.bib) credits the mathematical sources.
   speed, and the Black-76 caplet and floorlet with their parity.
 - [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
   pin-bump policy.
-- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines
-  in Lean and proves the limits and special cases the code handles by hand: the integrated
-  Itô–drift identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and
-  curve bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the
-  LHP tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset
-  options and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free
-  interpolation of call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks,
-  the continuous lookback and the shout floor, Marchenko–Pastur edges and historical VaR for
-  concentrated liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the
-  backward-looking caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and
-  year-on-year forward, the average-strike Asian conditioning bound, the Heston transform at
-  maturity and the Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start
-  call, the strict American put premium, contango and basis convergence, the Balancer
-  constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
-  Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
-  and GARCH and EWMA; the vanna–volga price with the broker strangle, the premium-included delta,
-  the explicit finite-difference step as a trinomial step, the exit of a Brownian motion from an
-  interval, the limits and the tail dependence of the Gaussian copula with Li's default times, the
-  density and the mode of the large-pool loss, and the forward equation of the Ornstein–Uhlenbeck
-  density.
+- [Yang Ye](https://github.com/leafyoung), much of whose work mirrors QuantLib's pricing engines in
+  Lean and proves the limits and special cases the code handles by hand: the integrated Itô–drift
+  identity, Hull–White calibration, a Monte Carlo pricer, Cox credit, CMS rates and curve
+  bootstrapping; the bivariate normal CDF, the Schwartz futures price, CVA, inflation, the LHP
+  tranche loss, calendar arbitrage, joint elicitability, CreditMetrics, SA-CCR, two-asset options
+  and DeFi lending and AMM mechanics; trinomial and willow lattices, arbitrage-free interpolation of
+  call quotes, natural cubic splines, FX smile quotes, SABR chain-rule Greeks, the continuous
+  lookback and the shout floor, Marchenko–Pastur edges and historical VaR for concentrated
+  liquidity; the Bachelier spread call, the Nelson–Siegel–Svensson decay limit, the backward-looking
+  caplet, the lognormal volatility swap, the Jarrow–Yildirim inflation caplet and year-on-year
+  forward, the average-strike Asian conditioning bound, the Heston transform at maturity and the
+  Broadie–Glasserman–Kou barrier shift for discrete monitoring; the forward-start call, the strict
+  American put premium, contango and basis convergence, the Balancer constant-mean pool, the
+  numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of Vasicek, Monte Carlo variance
+  reduction, credit recovery conventions, swap cash-flow formulas, and GARCH and EWMA; the
+  vanna–volga price with the broker strangle, the premium-included delta, the explicit
+  finite-difference step as a trinomial step, the exit of a Brownian motion from an interval, the
+  limits and the tail dependence of the Gaussian copula with Li's default times, the density and the
+  mode of the large-pool loss, the Student-t copula with its tail dependence, the forward equation
+  of the Ornstein–Uhlenbeck density, the price bounds and the quotes that follow from put–call
+  parity, the callable convertible bond with default as the value of a game, gap options and Geske's
+  compound options, and the CEV call price from the stochastic equation absorbed at zero.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
@@ -74,44 +76,50 @@ the [bibliography](references.bib) credits the mathematical sources.
   motion with a first application to its first-passage times, its law of the iterated logarithm,
   complete mixability of the uniform laws on a parallelotope and on a triangle, the closed form for
   the perpetual American put, the worst-case value-at-risk of a sum attained by complete mixability,
-  the formalization of Strassen's
-  theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
-  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
-  tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
-  measures with the least penalty, superhedging and the optional decomposition in discrete time on
-  any probability space, the stochastic integral of semimartingales with jumps with its covariation,
-  Itô's formula and the stochastic exponential, the vector stochastic integral of integrands that
-  are not locally bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
-  predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the
-  decomposition of Galtchouk, Kunita and Watanabe, stochastic differential equations driven by
-  semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for
-  prices with jumps of any size with its superhedging duality, the optional decomposition and the
-  second fundamental theorem through stochastic integrals for the same prices, utility maximisation
-  by duality in incomplete markets (Kramkov and Schachermayer) and its robust version (Schied and
-  Wu), exponential hedging by duality with relative entropy and the local martingale law of least
-  entropy, Lipschitz backward stochastic differential equations with their comparison theorem and
-  stochastic differential utility, backward equations of quadratic growth with exponential utility
-  under trading constraints, the representation of integrable claims and local martingales as
-  Brownian integrals, Itô's formula for predictable coefficients with the change of numéraire
-  for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation
-  with Merton's portfolio problem, the early-exercise premium of the American put with the integral
-  equation of its boundary, the limit of the American put price on the binomial tree,
-  the equilibrium of Kyle's model with several auctions, the
-  Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
-  and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
-  martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a
-  filtered space, the Yamada–Watanabe theorem, the Markov property of Lipschitz stochastic
-  equations, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
+  the formalization of Strassen's theorem and of Liu's Kellerer theorem for the raw filtration in
+  finite dimension, the L¹-L^∞ duality for the robust multi-period binomial model, the SABR model
+  absorbed at zero with its right tail, optimal portfolios and no arbitrage in one period, the
+  representation of convex risk measures with the least penalty, superhedging and the optional
+  decomposition in discrete time on any probability space, the stochastic integral of
+  semimartingales with jumps with its covariation, Itô's formula and the stochastic exponential, the
+  local time of a continuous semimartingale with the Itô–Tanaka–Meyer formula, the vector stochastic
+  integral of integrands that are not locally bounded with the theorems of Émery, Mémin, and
+  Bichteler and Dellacherie, predictable compensators, projections and brackets, the theorem of
+  Girsanov and Meyer, the Esscher measure of a jump-diffusion process, the decomposition of
+  Galtchouk, Kunita and Watanabe, stochastic differential equations driven by semimartingales with
+  their stability, the fundamental theorem of Delbaen and Schachermayer for prices with jumps of any
+  size with its superhedging duality, the optional decomposition and the second fundamental theorem
+  through stochastic integrals for the same prices, utility maximisation by duality in incomplete
+  markets (Kramkov and Schachermayer) and its robust version (Schied and Wu), exponential hedging by
+  duality with relative entropy and the local martingale law of least entropy, Lipschitz backward
+  stochastic differential equations with their comparison theorem and stochastic differential
+  utility, backward equations of quadratic growth with exponential utility under trading
+  constraints, the representation of integrable claims and local martingales as Brownian integrals,
+  Itô's formula for predictable coefficients with the change of numéraire for self-financing
+  holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation on a finite and on an
+  infinite horizon, with Merton's portfolio problem, the early-exercise premium of the American put
+  with the integral equation of its boundary, the limit of the American put price on the binomial
+  tree, the equilibrium of Kyle's model with several auctions, the Rubinstein–Reiner and Heynen–Kat
+  barrier formulas as prices, default times with a random intensity and the Cox–Ingersoll–Ross bond
+  price as an expectation, Doob's representation of continuous local martingales with Lévy's
+  characterization of a Brownian family, the Malliavin derivative with its duality to the Itô
+  integral, Lipschitz stochastic equations on a filtered space, the Yamada–Watanabe theorem, the
+  Markov property of Lipschitz stochastic equations, the solution notion of a stochastic Volterra
+  equation, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
   parts for an Itô process and a path of finite variation, measurable selection from analytic sets
   with one step of a robust dynamic programme, laws of least relative entropy under moment
   constraints, Donsker's invariance principle with the limit of the path of the binomial tree, the
   optimal dividend problem of several insurers with a free boundary on which waiting is the only
   optimal control, pathwise uniqueness for diffusions in the unit ball with any mean reversion, the
   Burkholder–Davis–Gundy inequalities for continuous local martingales with the moments of Itô
-  integrals, Poisson processes from exponential waiting times, the existence of Poisson random
-  measures with their Laplace functional and jump counts, and Lean proofs of uniqueness for the
-  Zakai equation with a singular control, of one Snell envelope for a nondominated family of laws,
-  and of Schrödinger potentials for the joint calibration to SPX and VIX (the first public written
-  accounts of these three are Zhouding Liu's).
+  integrals, the differentiability of the solution of a stochastic differential equation in its
+  starting point with the construction of the solution of the Feynman–Kac equation, Poisson
+  processes from exponential waiting times, the existence of Poisson random measures with their
+  Laplace functional and jump counts, Alexandrov's theorem on the second-order expansion of convex
+  functions, Ishii's lemma with the comparison of viscosity solutions of Hamilton–Jacobi–Bellman
+  equations, the Itô–Lévy formula for jumps of finite variation with its martingale problem, and
+  Lean proofs of uniqueness for the Zakai equation with a singular control, of one Snell envelope
+  for a nondominated family of laws, and of Schrödinger potentials for the joint calibration to SPX
+  and VIX (the first public written accounts of these three are Zhouding Liu's).
 
 Each module's header names its authors.

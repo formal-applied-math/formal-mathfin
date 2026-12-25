@@ -224,8 +224,8 @@ use the weaker `ContinuousBoundaryPutSolution`. The time increments and their st
 `MonotonePutSolution`, a `ContinuousBoundaryPutSolution` bundled with its price's monotonicity in
 time. That monotonicity is proved by the classical comparison
 (`DividendPutSolution.price_monotoneOn`) and, for the stopping value, by the stopping argument
-(`canonicalPrice_monotone_time`). The identification theorem in `Stopping/Classical/ClassicalBridge.lean`
-states what is needed to transfer a curvature result from another classical price to the
+(`canonicalPrice_clamped_monotone_time`). The identification theorem in
+`Stopping/Classical/ClassicalBridge.lean` states what is needed to transfer a curvature result from another classical price to the
 Brownian stopping value. The hypertranscendence theorem follows the stopping construction
 directly.
 

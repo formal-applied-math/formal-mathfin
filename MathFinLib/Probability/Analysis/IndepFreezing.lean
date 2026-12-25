@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Integration
@@ -64,6 +66,9 @@ jump-diffusion prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
 * `indepFun_prodMk_of_indepFun_prodMk`: if `X` is independent of `(Y, W)` and `Y` of `W`, then
   `Y` is independent of `(X, W)`. Mutual independence of three variables can be stated with any
   of them split off first.
+* `condExp_eq_condExp_of_indep`: independent information does not change a conditional expectation:
+  `𝔼[X | m] = 𝔼[X | m₁]` for `m₁ ≤ m` and `X` measurable for `m₁ ⊔ m₂`, with `m₂` independent
+  of `m`.
 
 ## References
 
@@ -260,5 +265,95 @@ theorem indepFun_prodMk_of_indepFun_prodMk {γ : Type*} {mγ : MeasurableSpace �
     ← AEMeasurable.map_map_of_aemeasurable hrot.aemeasurable (hX.prodMk (hY.prodMk hW)),
     hXYW.map_prod_eq_prod_map_map hX (hY.prodMk hW), hYW.map_prod_eq_prod_map_map hY hW]
   exact map_prod_prod_rotate _ _ _
+
+/-! ### Independent information and conditional expectations -/
+
+section Indep
+
+variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+
+variable [IsProbabilityMeasure μ]
+
+/-- Let `m₂` be independent of `m`, and let `m₁ ≤ m`. For a variable that is measurable for
+`m₁ ⊔ m₂`, the conditional expectation given `m` is the one given `m₁`. -/
+theorem condExp_eq_condExp_of_indep {m m₁ m₂ : MeasurableSpace Ω} (h₁ : m₁ ≤ m) (hm : m ≤ mΩ)
+    (h₂ : m₂ ≤ mΩ) (hind : Indep m m₂ μ) {X : Ω → ℝ} (hX : AEStronglyMeasurable[m₁ ⊔ m₂] X μ)
+    (hi : Integrable X μ) : μ[X | m] =ᵐ[μ] μ[X | m₁] := by
+  have h₁' := h₁.trans hm
+  refine (ae_eq_condExp_of_forall_setIntegral_eq hm hi (fun _ _ _ ↦ integrable_condExp.integrableOn)
+    (fun A hA _ ↦ ?_) (stronglyMeasurable_condExp.mono h₁).aestronglyMeasurable).symm
+  have hA' := hm A hA
+  let I : Ω → ℝ := A.indicator fun _ ↦ 1
+  have hI : Integrable I μ := (integrable_const 1).indicator hA'
+  have hIm : StronglyMeasurable[m] I := stronglyMeasurable_const.indicator hA
+  have hIb : ∀ᵐ ω ∂μ, ‖I ω‖ ≤ 1 := ae_of_all _ fun ω ↦ by
+    by_cases hω : ω ∈ A <;> simp [I, hω]
+  have hYb : ∀ᵐ ω ∂μ, ‖(μ[I | m₁]) ω‖ ≤ 1 := by
+    simpa only [Real.norm_eq_abs] using ae_bdd_abs_condExp_of_ae_bdd_abs (m := m₁)
+      (by simpa only [Real.norm_eq_abs] using hIb)
+  -- the error `1_A - E[1_A | m₁]` has integral zero over the events of `m₁ ⊔ m₂`
+  let Z : Ω → ℝ := I - μ[I | m₁]
+  have hZi : Integrable Z μ := hI.sub integrable_condExp
+  have hZm : StronglyMeasurable[m] Z := hIm.sub (stronglyMeasurable_condExp.mono h₁)
+  have hZ1 (C : Set Ω) (hC : MeasurableSet[m₁] C) : ∫ ω in C, Z ω ∂μ = 0 := by
+    simp only [Z, Pi.sub_apply]
+    rw [integral_sub hI.integrableOn integrable_condExp.integrableOn,
+      setIntegral_condExp h₁' hI hC, sub_self]
+  have hZ : μ[Z | m₁ ⊔ m₂] =ᵐ[μ] 0 := by
+    refine (ae_eq_condExp_of_forall_setIntegral_eq (sup_le h₁' h₂) hZi
+      (fun _ _ _ ↦ (integrable_zero _ _ _).integrableOn) (fun S hS _ ↦ ?_)
+      aestronglyMeasurable_zero).symm
+    rw [Pi.zero_def, integral_zero, eq_comm]
+    have hgen : m₁ ⊔ m₂ = MeasurableSpace.generateFrom
+        {S | ∃ C D, MeasurableSet[m₁] C ∧ MeasurableSet[m₂] D ∧ S = C ∩ D} := by
+      refine le_antisymm (sup_le (fun C hC ↦ ?_) fun D hD ↦ ?_)
+        (MeasurableSpace.generateFrom_le ?_)
+      · exact .basic _ ⟨C, Set.univ, hC, .univ, (Set.inter_univ C).symm⟩
+      · exact .basic _ ⟨Set.univ, D, .univ, hD, (Set.univ_inter D).symm⟩
+      · rintro _ ⟨C, D, hC, hD, rfl⟩
+        exact MeasurableSet.inter ((le_sup_left : m₁ ≤ m₁ ⊔ m₂) _ hC)
+          ((le_sup_right : m₂ ≤ m₁ ⊔ m₂) _ hD)
+    refine (setIntegral_eq_of_isPiSystem (m0 := mΩ) (sup_le h₁' h₂) hgen ?_ hZi
+      (integrable_zero _ _ _) (by simpa using hZ1 Set.univ .univ) (fun t ht ↦ ?_) hS).trans
+      (by simp)
+    · rintro _ ⟨C, D, hC, hD, rfl⟩ _ ⟨C', D', hC', hD', rfl⟩ _
+      exact ⟨C ∩ C', D ∩ D', hC.inter hC', hD.inter hD', Set.inter_inter_inter_comm _ _ _ _⟩
+    · obtain ⟨C, D, hC, hD, rfl⟩ := ht
+      simp only [Pi.zero_apply, integral_zero]
+      have h1 := condExp_indep_eq hm h₂ (hZm.indicator (h₁ C hC)) hind
+      rw [Set.inter_comm, ← setIntegral_indicator (h₁' C hC), ← setIntegral_condExp h₂
+        (hZi.indicator (h₁' C hC)) hD, setIntegral_congr_ae (h₂ D hD) (h1.mono fun ω h _ ↦ h),
+        integral_indicator (h₁' C hC), hZ1 C hC, integral_zero]
+  have hXI : Integrable (X * I) μ := hi.mul_bdd hI.aestronglyMeasurable hIb
+  have hXY : Integrable (X * μ[I | m₁]) μ :=
+    hi.mul_bdd integrable_condExp.aestronglyMeasurable hYb
+  have hXZ : Integrable (X * Z) μ := by
+    simpa only [Z, mul_sub] using hXI.sub hXY
+  have e1 : ∫ ω, (X * Z) ω ∂μ = 0 := by
+    rw [← integral_condExp (sup_le h₁' h₂)]
+    refine integral_eq_zero_of_ae ?_
+    filter_upwards [condExp_mul_of_aestronglyMeasurable_left hX hXZ hZi, hZ] with ω h1 h2
+    rw [h1, Pi.mul_apply, h2, Pi.zero_apply, mul_zero]
+  have e2 : ∫ ω, (X * μ[I | m₁]) ω ∂μ = ∫ ω, (μ[X | m₁] * μ[I | m₁]) ω ∂μ := by
+    rw [← integral_condExp h₁']
+    exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_right stronglyMeasurable_condExp
+      hXY hi)
+  have hXI' : Integrable (μ[X | m₁] * I) μ :=
+    integrable_condExp.mul_bdd hI.aestronglyMeasurable hIb
+  have e3 : ∫ ω, (μ[X | m₁] * I) ω ∂μ = ∫ ω, (μ[X | m₁] * μ[I | m₁]) ω ∂μ := by
+    rw [← integral_condExp h₁']
+    exact integral_congr_ae (condExp_mul_of_stronglyMeasurable_left stronglyMeasurable_condExp
+      hXI' hI)
+  have e4 (Y : Ω → ℝ) : ∫ ω, (Y * I) ω ∂μ = ∫ ω in A, Y ω ∂μ := by
+    rw [← integral_indicator hA']
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    by_cases hω : ω ∈ A <;> simp [I, hω]
+  rw [← e4, ← e4, e3, ← e2, ← sub_eq_zero, ← integral_sub hXY hXI, ← neg_eq_zero,
+    ← integral_neg, ← e1]
+  refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+  simp only [Z, Pi.mul_apply, Pi.sub_apply]
+  ring
+
+end Indep
 
 end MathFinLib

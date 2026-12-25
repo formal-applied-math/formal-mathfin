@@ -581,12 +581,24 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
     ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
+    ("sc-feynman-kac-construction", ".continuous_fderiv"):
+        "Mathlib's `ContDiff.continuous_fderiv`, by dot notation on a term",
+    ("sc-ito-levy-formula", "hf.differentiable"): "Mathlib's `ContDiff.differentiable`",
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
+    ("sc-hjb-verification-infinite-horizon", ".restrict"): "Mathlib's `Measure.restrict`, in a `let` of the statement",
+    ("mf-bs-spot-derivative-ladder", ".congr_of_eventuallyEq"):
+        "Mathlib's `HasDerivAt.congr_of_eventuallyEq`, by dot notation on a term",
+    ("mf-breeden-litzenberger", ".congr_of_eventuallyEq"):
+        "Mathlib's `HasDerivAt.congr_of_eventuallyEq`, by dot notation on a term",
     ("mf-bs-call-arbitrage-free-price", "hB.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, `hB` being a `let` of the statement",
     ("mf-seller-price-process", "hB.aestronglyMeasurable"):
         "Mathlib's `StronglyMeasurable.aestronglyMeasurable`, not the one of `HasItoDifferential`",
+    ("sc-ito-general-local-martingale", ".isCadlag"):
+        "Mathlib's `Continuous.isCadlag`, by dot notation on a term",
+    ("sc-ito-infinite-local-martingale", ".isCadlag"):
+        "Mathlib's `Continuous.isCadlag`, by dot notation on a term",
 }
 
 

@@ -123,7 +123,7 @@ theorem gain_ae_eq {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : 
   filter_upwards [stochInt_compensatedProcess_ae_eq h𝓕 hA hν
     ((stronglyMeasurable_holding hA).mono (FilteredIto.CommonLift.predictable_le h𝓕))
     (isLocallyBounded_of_bounded abs_holding_le)] with ω h
-  exact h T
+  exact (h T).trans (compensatedMarkIntegral_indicator_fst hA _ T ω)
 
 /-- **Protection pays `1` at the first event and nothing after it.** Almost surely, for every
 maturity `T` at once, the payments up to `T` are `1` if there is an event up to `T` and `0` if there

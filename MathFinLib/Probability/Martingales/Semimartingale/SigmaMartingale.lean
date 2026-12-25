@@ -534,8 +534,7 @@ private theorem exists_martingale_of_iUnion (hX : IsIntegrator 𝓕 P X) {D : �
   have h01 (n : ℕ) (z : ℝ≥0 × Ω) : 0 ≤ (D n).indicator (1 : ℝ≥0 × Ω → ℝ) z ∧
       (D n).indicator (1 : ℝ≥0 × Ω → ℝ) z ≤ 1 :=
     ⟨indicator_nonneg (fun _ _ ↦ zero_le_one) z, indicator_le_self' (fun _ _ ↦ zero_le_one) z⟩
-  have h1b (n : ℕ) : IsLocallyBounded 𝓕 P ((D n).indicator (1 : ℝ≥0 × Ω → ℝ)) :=
-    isLocallyBounded_of_bounded (c := 1) fun z ↦ (abs_of_nonneg (h01 n z).1).trans_le (h01 n z).2
+  have h1b (n : ℕ) := isLocallyBounded_indicator_one (𝓕 := 𝓕) (P := P) (D n)
   -- for each `n` an integrand `K n` which is positive exactly on `D n`
   let k (n : ℕ) : ℝ≥0 × Ω → ℝ := fun z ↦ min (φ n z) 1
   have hk0 (n : ℕ) (z : ℝ≥0 × Ω) : 0 < k n z := lt_min (hφ0 n z) one_pos
@@ -666,9 +665,7 @@ theorem isSigmaMartingale_iff_exists_iUnion : IsSigmaMartingale 𝓕 P X ↔ IsI
   · have hI := hX.isIntegralOperator_stochInt
     have hDm (n : ℕ) : StronglyMeasurable[𝓕.predictable] ((D n).indicator (1 : ℝ≥0 × Ω → ℝ)) :=
       stronglyMeasurable_const.indicator (hD n)
-    have hDb (n : ℕ) : IsLocallyBounded 𝓕 P ((D n).indicator (1 : ℝ≥0 × Ω → ℝ)) :=
-      isLocallyBounded_of_bounded (c := 1) fun z ↦ by
-        simpa using norm_indicator_le_norm_self (s := D n) (1 : ℝ≥0 × Ω → ℝ) z
+    have hDb (n : ℕ) := isLocallyBounded_indicator_one (𝓕 := 𝓕) (P := P) (D n)
     exact isSigmaMartingale_of_iUnion hX hD
       (.of_forall fun ω t _ ↦ mem_iUnion.1 (hU.symm ▸ mem_univ (t, ω))) fun n ↦
         isSigmaMartingale_of_isLocalMartingale (hM n) (hI.adapted _ (hDm n) (hDb n))

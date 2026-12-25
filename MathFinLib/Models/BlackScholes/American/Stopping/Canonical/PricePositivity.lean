@@ -20,7 +20,7 @@ This proves price positivity without a classical PDE or optimal stopping rule.
   deterministic maturity rule is positive.
 * `brownianAmericanPut_pos`, `brownianUsualAmericanPut_pos`: under the same hypotheses, the
   Brownian American put value, on the raw and on the usual filtration, is positive.
-* `canonicalPrice_pos`: for `0 ≤ k` and `t > 0`, the canonical price is positive.
+* `canonicalPrice_pos`: for `0 ≤ k` and `T > 0`, the canonical price is positive.
 
 ## Tags
 
@@ -97,10 +97,9 @@ theorem brownianUsualAmericanPut_pos {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 ≤
   exact hp.trans_le (european_expectation_le_value (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hK.le hr hS.le)
 
-theorem canonicalPrice_pos {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {t : ℝ} (ht : 0 < t) :
-    0 < canonicalPrice k h x t :=
+theorem canonicalPrice_pos {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) {T : ℝ≥0} (hT : 0 < T) :
+    0 < canonicalPrice k h x T :=
   (brownianUsualAmericanPut_pos (by norm_num) hk (Real.sqrt_pos.mpr (by norm_num))
-    (Real.exp_pos x) (Real.toNNReal_pos.mpr ht)).trans_eq
-    (canonicalPrice_eq_brownianUsualAmericanPut k h x t).symm
+    (Real.exp_pos x) hT).trans_eq (canonicalPrice_eq_brownianUsualAmericanPut k h x T).symm
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

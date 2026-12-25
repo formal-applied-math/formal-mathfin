@@ -26,8 +26,13 @@ surely. The one-asset and correlated two-asset CRR models choose different alpha
 ## Main results
 
 * `condExp_infinitePi_flipFiltration_succ` computes conditional expectation at a node.
-* `martingale_infinitePi_of_oneStep` turns the node recursion into a martingale.
+* `martingale_infinitePi_of_oneStep` turns the node recursion into a martingale, and
+  `submartingale_infinitePi_of_oneStep` the node inequality into a submartingale.
+* `IsStoppingTime.le_iff_of_agree`: whether a stopping time of the flips has occurred by time `n`
+  depends only on the first `k ≥ n` flips.
 * `map_flips_infinitePi` gives the finite product law of the observed prefix.
+* `map_flips_absolutelyContinuous`: a one-step law that charges every point dominates every other on
+  finite prefixes.
 
 ## References
 
@@ -244,6 +249,20 @@ theorem map_flips_infinitePi (n : ℕ) :
     (Measure.map_infinitePi_infinitePi_of_inj (P := fun _ : ℕ ↦ ν)
       (f := (Fin.val : Fin n → ℕ)) Fin.val_injective)
 
+variable {ν} in
+/-- **A law that charges every point dominates finite prefixes.** If the one-step law `ν` gives each
+point positive mass, the law of the first `n` independent draws from any `μ` is absolutely
+continuous with respect to that of the first `n` draws from `ν`. -/
+theorem map_flips_absolutelyContinuous (μ : Measure α) (hν : ∀ a, 0 < ν {a}) (n : ℕ) :
+    (Measure.infinitePi fun _ : ℕ ↦ μ).map (flips n)
+      ≪ (Measure.infinitePi fun _ : ℕ ↦ ν).map (flips n) := by
+  refine Measure.AbsolutelyContinuous.mk fun S _ h0 ↦ ?_
+  rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
+  · exact measure_empty
+  · have h := measure_mono_null (Set.singleton_subset_iff.2 hx) h0
+    rw [map_flips_infinitePi, Measure.pi_singleton] at h
+    exact absurd h (prod_ne_zero_iff.2 fun i _ ↦ (hν (x i)).ne')
+
 /-- The next observation of a product path is independent of its observed prefix. -/
 lemma indep_infinitePi_flipFiltration (n : ℕ) :
     Indep (MeasurableSpace.comap (fun ω : ℕ → α ↦ ω n) inferInstance) (flipFiltration n)
@@ -292,5 +311,28 @@ theorem martingale_infinitePi_of_oneStep {M : ℕ → (ℕ → α) → ℝ}
     (fun n ↦ (hM n).integrable _) fun n ↦
       ((condExp_infinitePi_flipFiltration_succ ν (hM (n + 1))).trans
         (ae_of_all _ (hstep n))).symm
+
+/-- A process that is at most the average of its next values is a submartingale. -/
+theorem submartingale_infinitePi_of_oneStep {M : ℕ → (ℕ → α) → ℝ}
+    (hM : ∀ n, PathAdaptedAt n (M n))
+    (hstep : ∀ n ω, M n ω ≤ ∑ b : α, ν.real {b} * M (n + 1) (Function.update ω n b)) :
+    Submartingale M flipFiltration (Measure.infinitePi fun _ : ℕ ↦ ν) :=
+  submartingale_nat (fun n ↦ stronglyMeasurable_flipFiltration_iff.2 (hM n))
+    (fun n ↦ (hM n).integrable _) fun n ↦ by
+      filter_upwards [condExp_infinitePi_flipFiltration_succ ν (hM (n + 1))] with ω hω
+      exact (hstep n ω).trans_eq hω.symm
+
+/-- Paths with the same first `k` flips agree on whether a stopping time of `flipFiltration` has
+occurred by any time `n ≤ k`. -/
+theorem _root_.MeasureTheory.IsStoppingTime.le_iff_of_agree {β : Type*} [MeasurableSpace β]
+    {τ : (ℕ → β) → WithTop ℕ} (hτ : IsStoppingTime MathFinLib.flipFiltration τ) {n k : ℕ}
+    (hnk : n ≤ k) {ω ω' : ℕ → β} (h : ∀ i < k, ω i = ω' i) : τ ω ≤ n ↔ τ ω' ≤ n := by
+  obtain ⟨S, -, hS⟩ := MeasurableSpace.measurableSet_comap.1 (hτ n)
+  have hfl : MathFinLib.flips n ω = MathFinLib.flips n ω' :=
+    funext fun i ↦ h i (i.2.trans_le hnk)
+  have hmem (x : ℕ → β) : τ x ≤ n ↔ MathFinLib.flips n x ∈ S := by
+    rw [← Set.mem_preimage, hS]
+    rfl
+  rw [hmem, hmem, hfl]
 
 end MathFinLib

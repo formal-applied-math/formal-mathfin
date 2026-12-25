@@ -35,6 +35,7 @@ and including this time, although `Z` itself may jump by an unbounded amount the
 * `isLocalizingSequence_supReachTime`: these times localise an adapted càdlàg process.
 * `stronglyMeasurable_leftProcess`, `isLocallyBounded_leftProcess`: the left limits of an adapted
   càdlàg process are predictable and locally bounded.
+* `stronglyMeasurable_uncurry_of_continuous`: an adapted continuous process is predictable.
 * `isLocallyBounded_of_jump_le`, `isLocallyBounded_of_continuous`: an adapted càdlàg process with
   bounded jumps is locally bounded, so every adapted continuous process is.
 * `isLocallyBounded_of_ae_jump_le`: a bound for the jumps of almost every path is enough, for a
@@ -206,6 +207,11 @@ theorem stronglyMeasurable_leftProcess (hZ : StronglyAdapted 𝓕 Z) (hc : ∀ �
     StronglyMeasurable[𝓕.predictable] (leftProcess Z) :=
   stronglyMeasurable_leftProcess_of_tendsto hZ fun ω ↦ (hc ω).tendsto_nhdsLT
 
+/-- **An adapted continuous process is predictable.** -/
+theorem stronglyMeasurable_uncurry_of_continuous (hZ : StronglyAdapted 𝓕 Z)
+    (hc : ∀ ω, Continuous (Z · ω)) : StronglyMeasurable[𝓕.predictable] (Function.uncurry Z) :=
+  hZ.isStronglyPredictable_of_leftContinuous fun ω _ ↦ (hc ω).continuousWithinAt
+
 /-! ### The time at which the running supremum reaches a level -/
 
 /-- The running supremum of a right-continuous process is jointly measurable. -/
@@ -274,6 +280,16 @@ theorem abs_le_of_lt_supReachTime (hc : IsRightContinuous (Z · ω)) {n : ℕ}
   have h2 := (enorm_le_supUpTo Z le_rfl ω).trans_lt (not_le.1 h1)
   rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_natCast] at h2
   exact ((ENNReal.ofReal_lt_ofReal_iff_of_nonneg (abs_nonneg _)).1 h2).le
+
+/-- Up to and including the time at which the running supremum of a continuous path reaches `n`, the
+path is bounded by `n`. The time `0` is excluded, because `|Z 0|` may be above `n`. -/
+theorem abs_le_of_le_supReachTime (hc : Continuous (Z · ω)) {n : ℕ} (h0 : 0 < t)
+    (h : (t : WithTop ℝ≥0) ≤ supReachTime Z n ω) : |Z t ω| ≤ n := by
+  have := neBot_nhdsLT_of_pos h0
+  refine le_of_tendsto (hc.continuousAt.continuousWithinAt (s := Iio t)).abs ?_
+  filter_upwards [self_mem_nhdsWithin] with s hs
+  exact abs_le_of_lt_supReachTime hc.isRightContinuous
+    ((WithTop.coe_lt_coe.2 (mem_Iio.1 hs)).trans_le h)
 
 /-! ### Prelocally bounded processes -/
 

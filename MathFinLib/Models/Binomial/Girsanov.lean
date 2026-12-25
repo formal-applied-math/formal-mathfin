@@ -200,19 +200,20 @@ theorem map_flips_coinFlipMeasure_eq_withDensity (hp0 : 0 < p) (hp : p < 1) (hq 
   exact prod_congr rfl fun i _ ↦
     ((weight_mul_binomialRN (q := q) hp0' hp1' (x i)).symm.trans (mul_comm _ _))
 
-/-- **Equivalence of the two coin-flip laws on `n` flips.** For `0 < p < 1` and `0 < q < 1` the
-density `∏ᵢ binomialRN p q (xᵢ)` is strictly positive, so the laws of the first `n` flips under
-`Bernoulli(q)` and `Bernoulli(p)` are mutually absolutely continuous. -/
+/-- **Equivalence of the two coin-flip laws on `n` flips.** For `0 < p < 1` and `0 < q < 1` one flip
+charges both values under either law, so the laws of the first `n` flips under `Bernoulli(q)` and
+`Bernoulli(p)` are mutually absolutely continuous. -/
 theorem map_flips_coinFlipMeasure_equiv (hp0 : 0 < p) (hp : p < 1) (hq0 : 0 < q) (hq : q < 1)
     (n : ℕ) :
     (coinFlipMeasure q hq.le).map (flips n) ≪ (coinFlipMeasure p hp.le).map (flips n) ∧
       (coinFlipMeasure p hp.le).map (flips n) ≪ (coinFlipMeasure q hq.le).map (flips n) := by
-  rw [map_flips_coinFlipMeasure_eq_withDensity hp0 hp hq.le n]
-  exact ⟨withDensity_absolutelyContinuous _ _,
-    absolutelyContinuous_withDensity_ofReal _ (measurable_of_countable _).aemeasurable
-      (ae_of_all _ fun x ↦ prod_pos fun i _ ↦
-        binomialRN_pos (NNReal.coe_pos.2 hp0) (NNReal.coe_lt_one.2 hp) (NNReal.coe_pos.2 hq0)
-          (NNReal.coe_lt_one.2 hq) (x i))⟩
+  have hpos {s : ℝ≥0} (hs0 : 0 < s) (hs1 : s < 1) (b : Bool) : 0 < coinMeasure s hs1.le {b} := by
+    rw [coinMeasure_singleton]
+    cases b
+    · simp [hs1]
+    · simp [hs0]
+  exact ⟨map_flips_absolutelyContinuous _ (hpos hp0 hp) n,
+    map_flips_absolutelyContinuous _ (hpos hq0 hq) n⟩
 
 /-- **The two coin-flip laws are equivalent on the information `ℱₙ`** of the first `n` flips, for
 `0 < p, q < 1`: an event known by time `n` is the preimage of a set of `n`-flip patterns, null under

@@ -107,11 +107,11 @@ has a constructed positive-time smooth PDE evolution. Lateral matching is not
 among the conclusions. -/
 theorem exists_canonicalPrice_initial_solution {k h : ℝ} (hk : 0 ≤ k) (a L R : ℝ) :
     ∃ U : ℝ × ℝ → ℝ, Continuous U ∧
-      (∀ x ∈ Icc L R, U (x,a) = canonicalPrice k h x a) ∧
+      (∀ x ∈ Icc L R, U (x,a) = canonicalPrice k h x a.toNNReal) ∧
       ContDiffOn ℝ ∞ U {z | a < z.2} ∧
       ∀ z, a < z.2 → pricingOperator k h U z = 0 := by
-  have hf : Continuous (fun x => canonicalPrice k h x a) :=
-    (canonicalPrice_continuous hk).comp (continuous_id.prodMk continuous_const)
+  have hf : Continuous (fun x => canonicalPrice k h x a.toNNReal) :=
+    (canonicalPrice_clamped_continuous hk).comp (continuous_id.prodMk continuous_const)
   obtain ⟨g,hg,hgc,hge⟩ := exists_continuous_compact_interval_extension hf L R
   obtain ⟨U,hU,hinit,hUs,hPDE⟩ := exists_smooth_initial_solution hg hgc k h a
   exact ⟨U,hU,fun x hx => (hinit x).trans (hge x hx),hUs,hPDE⟩

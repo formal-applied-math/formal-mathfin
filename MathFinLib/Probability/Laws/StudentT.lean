@@ -6,7 +6,9 @@ Authors: Yang Ye
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Laws.SymmetricCDF
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
+public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Cauchy
 
 /-!
@@ -36,6 +38,8 @@ mixture of Gaussian kernels and exchanging the integrals, so the density is the 
 * `isProbabilityMeasure_studentT`: the Student-t law is a probability measure for `ν > 0`.
 * `studentTNormConst_eq`, `studentTPDFReal_eq`: the normalizing constant and the density in
   closed form, `g_ν(x) = Γ((ν+1)/2) / (√(νπ) Γ(ν/2)) · (1 + x²/ν)^(-(ν+1)/2)`.
+* `cdf_studentT_neg`, `cdf_studentT_pos`: the distribution function satisfies
+  `F_ν(−x) = 1 − F_ν(x)` and is positive everywhere, for `ν > 0`.
 * `studentT_one`: at `ν = 1` it is Mathlib's standard Cauchy law `cauchyMeasure 0 1`.
 * `integrable_mul_studentTPDFReal`: the law has a finite mean for `ν > 1`.
 * `setIntegral_Ioi_mul_studentTPDFReal`: the tail first moment
@@ -217,6 +221,33 @@ lemma measurable_studentTPDF (ν : ℝ) : Measurable (studentTPDF ν) :=
 /-- The Student-t law has a density, so it charges no single point. -/
 instance nullSingletonClass_studentT (ν : ℝ) : NullSingletonClass (studentT ν) :=
   inferInstanceAs (NullSingletonClass (volume.withDensity _))
+
+/-! ### The distribution function -/
+
+/-- **Symmetry of the Student-t law**: `F_ν(−x) = 1 − F_ν(x)`, because the density is even. -/
+theorem cdf_studentT_neg (hν : 0 < ν) (x : ℝ) :
+    cdf (studentT ν) (-x) = 1 - cdf (studentT ν) x := by
+  have := isProbabilityMeasure_studentT hν
+  refine cdf_neg_of_map_neg_eq_self (Measure.ext fun s hs ↦ ?_) x
+  rw [Measure.map_apply measurable_neg hs, studentT, withDensity_apply _ (measurable_neg hs),
+    withDensity_apply _ hs, ← lintegral_indicator (measurable_neg hs), ← lintegral_indicator hs,
+    ← lintegral_neg_eq_self]
+  congr 1 with y
+  have h : studentTPDF ν (-y) = studentTPDF ν y := by
+    simp [studentTPDF, studentTPDFReal, studentTKernel]
+  by_cases hy : y ∈ s
+  · rw [indicator_of_mem (by simpa using hy), indicator_of_mem hy, h]
+  · rw [indicator_of_notMem (by simpa using hy), indicator_of_notMem hy]
+
+/-- The Student-t distribution function is positive everywhere, because the density is. -/
+theorem cdf_studentT_pos (hν : 0 < ν) (x : ℝ) : 0 < cdf (studentT ν) x := by
+  have := isProbabilityMeasure_studentT hν
+  have : (studentT ν).IsOpenPosMeasure :=
+    (withDensity_absolutelyContinuous' (measurable_studentTPDF ν).aemeasurable (ae_of_all _
+      fun x ↦ (ENNReal.ofReal_pos.2 (studentTPDFReal_pos hν x)).ne')).isOpenPosMeasure
+  rw [cdf_eq_real]
+  exact (ENNReal.toReal_pos (isOpen_Iio.measure_pos _ nonempty_Iio).ne'
+    (measure_ne_top _ _)).trans_le (measureReal_mono Iio_subset_Iic_self)
 
 /-! ### The Cauchy anchor -/
 

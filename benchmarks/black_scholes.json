@@ -2288,6 +2288,31 @@
       }
     },
     {
+      "id": "mf-bs-delta-lipschitz-weight",
+      "name": "The Delta of a Lipschitz Payoff as a Weighted Mean",
+      "description": "Let S_T = S e^{(r−σ²/2)T + σB_T} be the Black–Scholes terminal price, with a Brownian motion B, S ≠ 0, σ ≠ 0 and T > 0, and let φ be a Lipschitz payoff. The price E[e^{-rT} φ(S_T)] is differentiable in the spot S, and the delta is E[e^{-rT} φ(S_T) B_T/(SσT)]. The weight B_T/(SσT) does not depend on φ, and φ is not differentiated. Also σT E[φ′(S_T) S_T] = E[φ(S_T) B_T].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.MalliavinDelta\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts.BlackScholes\n\n/-- **The delta of a Lipschitz payoff is the mean of the payoff times a weight** that does not\ndepend on the payoff, and the integration by parts behind it. -/\ntheorem bs_delta_lipschitz_weight {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B Q)\n    (hBm : ∀ t, Measurable (B t)) {S r σ : ℝ} {T c : ℝ≥0} {φ : ℝ → ℝ} (hφ : LipschitzWith c φ)\n    (hS : S ≠ 0) (hσ : σ ≠ 0) (hT : 0 < T) :\n    HasDerivAt (fun s ↦ ∫ ω, Real.exp (-r * T) * φ (pathAssets s r σ B () T ω) ∂Q)\n        (∫ ω, Real.exp (-r * T) * φ (pathAssets S r σ B () T ω) * (B T ω / (S * σ * T)) ∂Q) S ∧\n      σ * T * ∫ ω, deriv φ (pathAssets S r σ B () T ω) * pathAssets S r σ B () T ω ∂Q\n        = ∫ ω, φ (pathAssets S r σ B () T ω) * B T ω ∂Q :=\n  ⟨hasDerivAt_integral_discounted_pathAssets hB hBm hS hσ hT hφ,\n    integral_deriv_mul_pathAssets hB hBm hφ S r σ T⟩\n"
+      },
+      "metadata": {
+        "reference": "E. Fournié, J.-M. Lasry, J. Lebuchoux, P.-L. Lions and N. Touzi, Applications of Malliavin calculus to Monte Carlo methods in finance, Finance and Stochastics 3 (1999)",
+        "citations": [
+          {
+            "key": "FournieLasryLebuchouxLionsTouzi1999",
+            "locator": "cited for the subject, the article was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The payoff depends on the price at one date and is Lipschitz on the real line; a payoff that jumps, such as a digital, is not covered. The proof is integration by parts for the Malliavin derivative on Brownian paths, D_t S_T = σ S_T; for one date, integration by parts in one normal variable would give the same. Constant rate and volatility, no dividends. The variance of an estimator that averages the weighted payoff is not treated. Lives in MathFinLib/Models/BlackScholes/MalliavinDelta.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-dupire-tilted-smile-local-skew",
       "name": "First-Order Local-Volatility Skew of a Tilted Smile and the Rule of Two",
       "domain": "mathematical_finance",
@@ -2563,6 +2588,35 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof, MathFinLib/Models/LocalVol/MarketCallSurface.lean: Market.price_europeanCall_eq_callSurface (unit numéraire) plus Dupire.breedenLitzenberger_weak. Weak form only; no density or strike-derivative hypothesis. The module also gives the strike-derivative form (the derivative of the call price in the strike is minus Q(S_T > K) where it exists) and the converse that every normalised call price function is a market's call surface at time one (Roper)."
+      }
+    },
+    {
+      "id": "mf-call-time-value-local-time",
+      "name": "The Time Value of a Call Is Half the Mean Local Time at the Strike",
+      "description": "Take a market with unit numéraire and one asset S with continuous paths, a pricing measure Q up to T, and let the filtration be complete for Q. The asset frozen at T, t ↦ S_{min(t, T)}, has a local time L under Q. For every strike K the variable L^K_T is integrable, and the price under Q of the European call with maturity T, less the mean E_Q[(S_0 − K)⁺] of the intrinsic value, is ½ E_Q[L^K_T].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.LocalVol.CallTimeValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem call_time_value_eq_half_local_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)\n    [M.𝓕.IsComplete Q] (hSc : ∀ ω, Continuous (M.asset () · ω)) :\n    ∃ L : ℝ → ℝ≥0 → Ω → ℝ, IsLocalTime M.𝓕 Q (fun t ↦ M.asset () (min t T)) L ∧\n      ∀ K : ℝ, Integrable (L K T) Q ∧\n        M.price Q (europeanCall K T) - ∫ ω, max (M.asset () 0 ω - K) 0 ∂Q\n          = (∫ ω, L K T ω ∂Q) / 2 := by\n  obtain ⟨L, hL⟩ := Market.IsPricingMeasure.exists_isLocalTime hQ hN hSc\n  exact ⟨L, hL,\n    Market.IsPricingMeasure.price_europeanCall_sub_eq_integral_localTime hQ hN hSc hL⟩\n"
+      },
+      "metadata": {
+        "reference": "Carr and Jarrow, The stop-loss start-gain paradox and option valuation: a new decomposition into intrinsic and time value (Review of Financial Studies 3, 1990); Karatzas and Shreve, Brownian Motion and Stochastic Calculus (2nd ed.), chapter 3",
+        "citations": [
+          {
+            "key": "CarrJarrow1990",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "chapter 3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. There is no interest: the numéraire is constant and equal to one. The local time is IsLocalTime, the right local time of Tanaka's formula, taken under Q. The value S_0 may be random. The equation holds for every pricing measure up to T; that one exists is a hypothesis. No volatility is assumed. The same for any continuous martingale and the call surface E[(F_T − K)⁺], and the time value of a convex payoff as the integral of these time values, are Dupire.callSurface_sub_eq_integral_localTime and Dupire.integral_convex_sub_eq in the same file. Lives in MathFinLib/Models/LocalVol/CallTimeValue.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

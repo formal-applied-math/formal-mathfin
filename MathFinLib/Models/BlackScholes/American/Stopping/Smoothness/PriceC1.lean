@@ -37,13 +37,14 @@ open scoped Topology ContDiff
 
 theorem canonicalPrice_time_deriv_eq_partial {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    deriv (canonicalPrice k h x) t =
-      planePartial (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) (0,1) (x,t) :=
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t =
+      planePartial (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) (0,1) (x,t) :=
   (planePartial_hasDeriv_space (canonicalPrice_joint_differentiableAt hk hh hhk ht)).deriv
 
 theorem canonicalPrice_time_deriv_continuousAt {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    ContinuousAt (fun z : ℝ × ℝ ↦ deriv (canonicalPrice k h z.1) z.2) (x,t) := by
+    ContinuousAt (fun z : ℝ × ℝ ↦ deriv (fun t : ℝ => canonicalPrice k h z.1 t.toNNReal) z.2)
+      (x,t) := by
   rcases lt_trichotomy x (canonicalLogBoundary k h t) with hx | hx | hx
   · have hb : ContinuousAt (fun z : ℝ × ℝ ↦ canonicalLogBoundary k h z.2) (x,t) := by
       have hb0 := canonicalLogBoundary_continuousAt hk hh hhk ht.le
@@ -65,7 +66,7 @@ theorem canonicalPrice_time_deriv_continuousAt {k h x t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_fderiv_continuousAt {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    ContinuousAt (fderiv ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2)) (x,t) := by
+    ContinuousAt (fderiv ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal)) (x,t) := by
   have fderiv_eq_partials {F : ℝ × ℝ → ℝ} {x t : ℝ}
       (hF : DifferentiableAt ℝ F (x, t)) :
       fderiv ℝ F (x,t) =
@@ -92,9 +93,9 @@ theorem canonicalPrice_fderiv_continuousAt {k h x t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_contDiffAt_one {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    ContDiffAt ℝ 1 (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) (x,t) := by
+    ContDiffAt ℝ 1 (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) (x,t) := by
   rw [contDiffAt_one_iff]
-  refine ⟨fderiv ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2),
+  refine ⟨fderiv ℝ (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal),
     {z : ℝ × ℝ | 0 < z.2},continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht),?_,?_⟩
   · intro z hz
     exact (canonicalPrice_fderiv_continuousAt hk hh hhk hz).continuousWithinAt
@@ -103,7 +104,7 @@ theorem canonicalPrice_contDiffAt_one {k h x t : ℝ} (hk : 0 < k)
 
 theorem canonicalPrice_contDiffOn_one {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) :
-    ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) {z | 0 < z.2} :=
+    ContDiffOn ℝ 1 (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) {z | 0 < z.2} :=
   fun _ hz ↦ (canonicalPrice_contDiffAt_one hk hh hhk hz).contDiffWithinAt
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

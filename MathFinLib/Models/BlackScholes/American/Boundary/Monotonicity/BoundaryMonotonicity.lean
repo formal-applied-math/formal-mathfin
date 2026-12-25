@@ -47,8 +47,9 @@ namespace MonotonePutSolution
 variable {k h : ℝ} {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
 
 /-- A price that is monotone in time has an antitone exercise boundary. The classical track
-(`DividendPutSolution.price_monotoneOn`) and the stopping track (`canonicalPrice_monotone_time`)
-prove the monotonicity by different arguments; this step is shared. -/
+(`DividendPutSolution.price_monotoneOn`) and the stopping track
+(`canonicalPrice_clamped_monotone_time`) prove the monotonicity by different arguments; this step
+is shared. -/
 theorem boundary_antitoneOn (hp : MonotonePutSolution k h p b) : AntitoneOn b (Ici 0) := by
   intro s hs t ht hst
   change 0 ≤ s at hs

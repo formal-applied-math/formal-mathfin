@@ -65,9 +65,13 @@ The next rungs, each carried by an open issue; the blueprint's
   [`hjm-program.md`](hjm-program.md#what-is-open)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
-  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the
-  process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
-  and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). With random
+  coefficients it satisfies the Itô–Lévy formula and, for a bounded `σ`, a bounded `f'` and a bounded
+  jump term, solves the martingale problem of its generator
+  (`JumpDiffusionDrivers.ito_levy_formula_jumps`, `JumpDiffusionDrivers.martingale_generator`); the
+  general form covers infinitely many jumps of finite variation (`IsItoLevyProcess.ito_levy_formula`). Next is
+  the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)). The formula
+  with compensated small jumps is open.
 * **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
   price in the audited inventory to the shared pricing functional. Connect corpus results to
   proved nodes and add the intermediate theorems that shorten their dependency paths.
@@ -88,7 +92,8 @@ papers, so these three are well measured.
   Kramkov–Schachermayer's utility maximisation in incomplete markets, and Fleming–Soner's
   controlled Markov processes. Since this count, Merton's problem without consumption and the
   verification theorem behind it are proved (`thm:merton-adapted-strategies`,
-  `thm:hjb-verification`; 2026-12-23).
+  `thm:hjb-verification`; 2026-12-23), and the verification theorem on an infinite horizon
+  (`thm:hjb-verification-infinite-horizon`; 2026-12-25).
 * **Market microstructure** (`choice/trading`): 6.7% of the field, 1.2% of the library (11
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
@@ -114,7 +119,7 @@ An arrow means that the second result is proved with the first.
 theorem.
 
 * Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
-  `thm:merton-consumption` → `thm:davis-norman`.
+  `thm:merton-consumption` → `thm:davis-norman`, the first one proved.
 * Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer`,
   and → `thm:robust-utility-duality`, all four proved. The same abstract theorem gives
   `thm:transaction-cost-duality`.
@@ -134,17 +139,19 @@ auctions and the Poisson random measure.
 * Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
 
 Some planned results stood alone because a definition or a theorem below them was missing. Those are
-on the frontier too: the derivative of a solution in its starting point, the Malliavin derivative,
-viscosity solutions, and the tails of random sums and perpetuities. The integral of integrands that
-are not locally bounded, the optional decomposition for continuous prices and Donsker's theorem were
-among them and are proved (`def:stochastic-integral-general`,
-`thm:optional-decomposition-continuous`, `thm:donsker-invariance`).
+on the frontier too: the tails of random sums and perpetuities. The integral of integrands that are
+not locally bounded, the optional decomposition for continuous prices, Donsker's theorem, the
+derivative of a solution in its starting point, the Malliavin derivative on Brownian paths, and
+viscosity solutions with their comparison theorem were among them and are proved
+(`def:stochastic-integral-general`, `thm:optional-decomposition-continuous`,
+`thm:donsker-invariance`, `thm:sde-flow-derivative`, `def:malliavin-derivative`,
+`def:viscosity-solution`, `thm:hjb-viscosity-comparison`).
 
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
 should not build for itself, are labelled `status:blocked-upstream`. The label is for the exception:
 a missing definition that the library can write down is planned here instead, as the noncentral
-chi-squared law is for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
+chi-squared law was for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
 contributes back. The library depends on Mathlib and BrownianMotion only. A third dependency is a
 decision for the maintainer, not a convenience.

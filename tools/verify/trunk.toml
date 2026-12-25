@@ -50,6 +50,8 @@ names = [
   # lattices and early exercise
   "MathFinLib.binomialPrice", "MathFinLib.binomialOptionPriceOnePeriod", "MathFinLib.americanPrice",
   "MathFinLib.bermudanPrice", "MathFinLib.Market.americanPrice",
+  "MathFinLib.creditOnePeriodPrice", "MathFinLib.convertibleBondPrice",
+  "MathFinLib.convertibleGameValue", "MathFinLib.defaultableBondPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalStockPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice",
   # rates, credit, forwards
@@ -163,6 +165,10 @@ control_values = [
 # The value of any process at a random time.
 process_values = [
   "MathFinLib.valueAt",
+]
+# A discounted mean under the transition law of a diffusion, without a claim that it is a price.
+transition_means = [
+  "MathFinLib.feynmanKacValue",
 ]
 # The market price of risk of stocks: the exposure of least norm that explains their drift.
 risk_exposures = [

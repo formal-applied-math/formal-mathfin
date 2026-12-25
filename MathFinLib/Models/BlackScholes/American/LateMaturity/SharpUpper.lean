@@ -106,7 +106,7 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
     (hm : m=v+a) (hd : d < 0) (hb : k+(k-h-1)*m-m^2=0)
     (ha : k-h-1=2*a) (he : v^2=k+a^2) (ht : 0 < t) (hx : d ≤ x) :
     stationaryPutTail m d x - envelope v a d (envelopeCoeff v m) (x,t) ≤
-      canonicalPrice k h x t := by
+      canonicalPrice k h x t.toNNReal := by
   let C := envelopeCoeff v m
   let E := envelope v a d C
   let P := fun z : ℝ × ℝ => stationaryPutTail m d z.1
@@ -138,12 +138,12 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
       simp only [add_zero,Real.log_one,mul_zero,sub_zero]
       nlinarith
     linarith [intrinsic_gap hp hd.le hy.1]
-  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s := by
-    refine le_trans ?_ (canonicalPrice_bounds hk.le d s).1
+  have hleft (s : ℝ) (_ : s ∈ Icc 0 t) : F (d,s) ≤ canonicalPrice k h d s.toNNReal := by
+    refine le_trans ?_ (canonicalPrice_bounds hk.le d s.toNNReal).1
     simp only [F,P,E,envelope, sub_self,mul_zero,zero_mul,neg_zero,add_zero,
       stationaryPutTail_at_join]
     exact le_max_left _ _
-  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (R,s) ≤ canonicalPrice k h R s := by
+  have hright (s : ℝ) (hs : s ∈ Icc 0 t) : F (R,s) ≤ canonicalPrice k h R s.toNNReal := by
     have hr : Real.exp (v^2*s+3/2*Real.log (1+s)) ≤ R-d := by
       apply le_trans _ (le_sub_iff_add_le'.mpr (le_max_right _ _))
       apply Real.exp_le_exp.mpr
@@ -153,10 +153,11 @@ theorem price_envelope (hk : 0 < k) (hv : 0 < v) (hp : 0 < m)
     change stationaryPutTail m d R + -E (R,s) ≤ _
     rw [← sub_eq_add_neg]
     exact (sub_nonpos.mpr (far_price hv hm hp hs.1 hr)).trans
-      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le R s).1)
+      ((le_max_right _ _).trans (canonicalPrice_bounds hk.le R s.toNNReal).1)
   exact smooth_lower_on_cylinder hk.le ht le_rfl
     (fun z hz => (hF z hz.2.1).continuousAt.continuousWithinAt)
-    (fun z hz => (hF z hz.2.1.le).contDiffWithinAt) ho h0 hleft hright (x,t)
+    (fun z hz => (hF z hz.2.1.le).contDiffWithinAt) ho
+    (by simpa only [Real.toNNReal_zero] using h0) hleft hright (x,t)
     ⟨⟨hx,le_max_left _ _⟩,ht.le,le_rfl⟩
 
 /-- The actual exercise gap is bounded above at the heat scale, uniformly
