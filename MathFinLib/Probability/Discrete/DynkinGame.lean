@@ -170,12 +170,6 @@ private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ �
     (𝓕.le i _ (hset i)) ?_
   exact h i (Finset.mem_range.1 hi)
 
-private theorem isStoppingTime_min {τ σ : Ω → ℕ}
-    (hτ : IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ))
-    (hσ : IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) :
-    IsStoppingTime 𝓕 fun ω ↦ ((min (τ ω) (σ ω) : ℕ) : WithTop ℕ) :=
-  hτ.min hσ
-
 namespace IsDynkinValue
 
 variable [IsFiniteMeasure P] (h : IsDynkinValue P 𝓕 X Y V N)
@@ -213,7 +207,7 @@ theorem integral_le_payoff {τ σ : Ω → ℕ}
     (hat : ∀ᵐ ω ∂P, V (τ ω) ω ≤ X (τ ω) ω) :
     ∫ ω, V 0 ω ∂P ≤ ∫ ω, dynkinPayoff X Y τ σ ω ∂P := by
   set κ : Ω → ℕ := fun ω ↦ min (τ ω) (σ ω) with hκ
-  have hκs := isStoppingTime_min hτ hσ
+  have hκs : IsStoppingTime 𝓕 fun ω ↦ (κ ω : WithTop ℕ) := hτ.min hσ
   have hκN (ω : Ω) : κ ω ≤ N := (min_le_left _ _).trans (hτN ω)
   have h1 : ∫ ω, -V (κ ω) ω ∂P ≤ ∫ ω, -V 0 ω ∂P := by
     refine integral_stopped_le_of_condExp_le (U := fun i ω ↦ -V i ω)
@@ -247,7 +241,7 @@ theorem integral_payoff_le {τ σ : Ω → ℕ}
     (hat : ∀ᵐ ω ∂P, σ ω < N → Y (σ ω) ω ≤ V (σ ω) ω) :
     ∫ ω, dynkinPayoff X Y τ σ ω ∂P ≤ ∫ ω, V 0 ω ∂P := by
   set κ : Ω → ℕ := fun ω ↦ min (τ ω) (σ ω) with hκ
-  have hκs := isStoppingTime_min hτ hσ
+  have hκs : IsStoppingTime 𝓕 fun ω ↦ (κ ω : WithTop ℕ) := hτ.min hσ
   have hκN (ω : Ω) : κ ω ≤ N := (min_le_left _ _).trans (hτN ω)
   have h1 : ∫ ω, V (κ ω) ω ∂P ≤ ∫ ω, V 0 ω ∂P := by
     refine integral_stopped_le_of_condExp_le h.integrable hκs hκN fun i hi ↦ ?_

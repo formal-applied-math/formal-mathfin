@@ -1321,7 +1321,7 @@ theorem exists_isVolterraSolution_of_isLipschitzCoeff (hB : IsBrownianFamily B �
       exact add_le_add (mul_le_mul_of_nonneg_left hx L.2) le_rfl
     exact ⟨(hLc.norm_drift_le hs x).trans h, (hLc.norm_diffusion_le hs x).trans h⟩
   have hγ := hK.pos
-  have hsol {p : ℝ} {X : ℝ≥0 → Ω → ι → ℝ} (hX : StronglyAdapted ℱ X)
+  have hsol {X : ℝ≥0 → Ω → ι → ℝ} (hX : StronglyAdapted ℱ X)
       (hXc : ∀ ω, Continuous fun t ↦ X t ω)
       (h : ∀ t, ∀ᵐ ω ∂μ, X t ω = g t + volterraPart hB hc hX hXc t ω) (T : ℝ≥0) :
       IsVolterraSolution hB (convCoeff K b) (convCoeff K σ) T (fun t _ ↦ g t) X :=
@@ -1342,17 +1342,17 @@ theorem exists_isVolterraSolution_of_isLipschitzCoeff (hB : IsBrownianFamily B �
     linarith
   obtain ⟨X, hX, hXc, hXe, -⟩ := exists_volterraSolution_rpow hB hBc h0 hK hL hc hg hp₀2
     (hpγ p₀ le_rfl)
-  refine ⟨X, hsol (p := p₀) hX hXc hXe, fun q hq T ↦ ?_⟩
+  refine ⟨X, hsol hX hXc hXe, fun q hq T ↦ ?_⟩
   set p : ℝ := max p₀ q with hp
   obtain ⟨X', hX', hX'c, hX'e, hX'M⟩ := exists_volterraSolution_rpow hB hBc h0 hK hL hc hg
     (hp₀2.trans (le_max_left _ q)) (hpγ p (le_max_left _ _))
   obtain ⟨M, hMt, hM⟩ := hX'M T
   have heq : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X' t ω := by
     obtain ⟨L, hLc⟩ := hL T
-    exact (hsol (p := p₀) hX hXc hXe T).ae_forall_eq_of_lipschitzWith hBc hK.measurable
+    exact (hsol hX hXc hXe T).ae_forall_eq_of_lipschitzWith hBc hK.measurable
       (hK.lintegral_sq_ne_top T)
       ⟨L, fun t ht ↦ ⟨hLc.lipschitz_drift t ht, hLc.lipschitz_diffusion t ht⟩⟩
-      (hsol (p := p) hX' hX'c hX'e T)
+      (hsol hX' hX'c hX'e T)
   refine ⟨M + 1, ENNReal.add_ne_top.2 ⟨hMt, ENNReal.one_ne_top⟩, fun t ht ↦ ?_⟩
   have h1 : ∀ᵐ ω ∂μ, ‖X t ω‖ₑ ^ q ≤ ‖X' t ω‖ₑ ^ p + 1 := by
     filter_upwards [heq] with ω h

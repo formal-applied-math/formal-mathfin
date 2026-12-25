@@ -284,6 +284,7 @@ public import MathFinLib.Probability.Dependence.LognormalCorrelation
 public import MathFinLib.Probability.Dependence.KendallTau
 public import MathFinLib.Probability.Laws.ExtremeValue
 public import MathFinLib.Probability.Laws.ConvexOrder
+public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
@@ -897,8 +898,7 @@ public import MathFinLib.Models.ModelFree.StrikeStripTail
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
 -- Phase 31: Pricing entry points from IsPreBrownian (composite corollaries)
 public import MathFinLib.Models.BlackScholes.PricingFromBrownian
--- Phase 32: Variance-swap log-price squared-increment from BrownianQuadraticVariation
--- Phase 33: Variance-swap equipartition sum from BrownianQuadraticVariation
+-- Phase 32/33: Variance-swap equipartition sum of the log-price squared increments
 -- Phase 34: Variance-swap QV limit theorem (realised-variance → σ²T as n → ∞)
 -- Variance-swap drift immunity: realized variance → σ²T in L² for ANY drift
 -- (consumes ItoProcessQV; strengthens phase 34 from expectation-level to L²)

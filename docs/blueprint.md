@@ -106,7 +106,7 @@ graph TD
   generalizedPareto["The generalized Pareto tail"]:::proved
   gev["The generalized extreme value distribution"]:::proved
   glostenMilgromPosterior["Belief after a buy order"]:::proved
-  hazardSurvival["Survival curve of a hazard rate"]:::proved
+  survivalFromIntensity["Survival curve of a hazard rate"]:::proved
   heatSolution["The heat-kernel solution"]:::proved
   hestonAffineIntercept["Heston affine intercept"]:::proved
   integralOperator["Integral of the locally bounded predictable processes"]:::proved
@@ -1301,7 +1301,7 @@ graph TD
   gev --> gpdDomainOfAttraction
   sharpeRatio --> hansenJagannathanBound
   standardNormalCdf --> impliedVolExistence
-  hazardSurvival --> intensityDefaultModel
+  survivalFromIntensity --> intensityDefaultModel
   alexandrov --> ishiiLemma
   jumpDiffusionLogReturn --> jumpDiffusionLaw
   compoundPoissonMgf --> jumpDiffusionLaw
@@ -1344,7 +1344,7 @@ graph TD
   portfolioVariance --> markowitzKktNecessity
   portfolioVariance --> markowitzLagrangian
   kktSufficiency --> markowitzLagrangian
-  hazardSurvival --> marshallOlkin
+  survivalFromIntensity --> marshallOlkin
   survivalFunction --> marshallOlkin
   doobMaximalInequality --> martingaleConvergence
   portfolioVariance --> meanDeviationKktOptimality
@@ -1422,7 +1422,7 @@ graph TD
   survivalFunction --> survivalModel
   survivalProbability --> survivalModel
   rawSvi --> sviPositiveVariance
-  hazardSurvival --> thieleReserve
+  survivalFromIntensity --> thieleReserve
   contract --> trancheLegPrice
   contractValue --> trancheLegPrice
   sharpeRatio --> treynorSharpe
@@ -1434,7 +1434,7 @@ graph TD
   standardNormalCdf --> uncorrelatedNotIndependent
   portfolioVariance --> uncorrelatedPortfolioDiversification
   contractValue --> unilateralCva
-  hazardSurvival --> unilateralCva
+  survivalFromIntensity --> unilateralCva
   standardNormalCdf --> unilateralCva
   v3PositionValue --> uniswapV3CoveredCall
   emm --> varianceOptimalHedging

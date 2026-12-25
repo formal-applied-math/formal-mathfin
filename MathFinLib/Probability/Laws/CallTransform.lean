@@ -11,10 +11,13 @@ public import Mathlib.MeasureTheory.Group.LIntegral
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Layercake
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Exp
+
+import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
 # The call transform of a law
@@ -64,6 +67,8 @@ statement about a random variable `X` under a measure `μ` is derived from it th
 * `lintegral_rpow_neg_callTransform_mul_tail_lt_top`: `∫_{K₀}^∞ C(u)^{−θ} ρ(u, ∞) du < ∞` for
   `0 ≤ θ < 1`, where `C` is the call transform of a law with a finite mean and full support on the
   right (`C' = −ρ(u, ∞)`, so the integral is that of `−C^{−θ} C'`).
+* `integral_max_sub_max_eq`: the change of the payoff of a book of calls between two prices of the
+  underlying is the integral of the distribution function of the strikes.
 * `integral_overshoot`: for two dates of a martingale, the mean distance by which the pair crosses a
   level is a difference of two call prices, so it depends only on the two laws.
 
@@ -506,5 +511,44 @@ theorem integral_overshoot (hX : Integrable X Q) (hY : Integrable Y Q) {c : ℝ}
     (integrable_call hX c), callTransform_map hY.aemeasurable, callTransform_map hX.aemeasurable]
 
 end Crossing
+
+/-! ### A book of calls -/
+
+/-- **A mixture of hinges is a primitive of the distribution function**: for a finite measure `ν`,
+`∫ ((x - a)⁺ - (y - a)⁺) dν(a) = ∫_y^x ν (-∞, u) du`. For a book of calls with the strikes
+distributed as `ν` this is the change of the payoff between two prices of the underlying. -/
+theorem integral_max_sub_max_eq (ν : Measure ℝ) [IsFiniteMeasure ν] (x y : ℝ) :
+    ∫ a, (max (x - a) 0 - max (y - a) 0) ∂ν = ∫ u in y..x, ν.real (Iio u) := by
+  have key {x y : ℝ} (hyx : y ≤ x) :
+      ∫ a, (max (x - a) 0 - max (y - a) 0) ∂ν = ∫ u in y..x, ν.real (Iio u) := by
+    have h1 (a : ℝ) : max (x - a) 0 - max (y - a) 0
+        = ∫ u in Ioc y x, (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u := by
+      rw [integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
+        inter_comm, Ioc_inter_Ioi, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ioc]
+      rcases le_total a y with h | h
+      · rw [max_eq_left h, max_eq_left (sub_nonneg.2 (h.trans hyx)), max_eq_left (sub_nonneg.2 h),
+          max_eq_left (sub_nonneg.2 hyx)]
+        ring
+      · rw [max_eq_right h, max_eq_right (sub_nonpos.2 h), sub_zero]
+    have h2 (u : ℝ) : ν.real (Iio u) = ∫ a, (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u ∂ν := by
+      have e : (fun a ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u) = (Iio u).indicator 1 := by
+        ext a
+        simp [indicator]
+      rw [e, integral_indicator_one measurableSet_Iio]
+    simp only [h1, h2, intervalIntegral.integral_of_le hyx]
+    refine integral_integral_swap (f := fun a u ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u) ?_
+    refine Integrable.of_bound (C := 1) (Measurable.aestronglyMeasurable ?_)
+      (.of_forall fun p ↦ ?_)
+    · have e : (Function.uncurry fun a u : ℝ ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u)
+          = {p : ℝ × ℝ | p.1 < p.2}.indicator fun _ ↦ 1 := by
+        ext p
+        simp [indicator, Function.uncurry]
+      rw [e]
+      exact measurable_const.indicator (measurableSet_lt measurable_fst measurable_snd)
+    · by_cases hp : p.1 < p.2 <;> simp [Function.uncurry, indicator, hp]
+  rcases le_total y x with h | h
+  · exact key h
+  · rw [intervalIntegral.integral_symm, ← key h, ← integral_neg]
+    exact integral_congr_ae (.of_forall fun a ↦ by ring)
 
 end MathFinLib

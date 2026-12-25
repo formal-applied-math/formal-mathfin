@@ -86,7 +86,7 @@ open scoped NNReal ENNReal
 integrated intensity, in `ENNReal` form: the `rfl`-unfolding of `survivalFromIntensity` composed
 with
 `runningIntegral_mean_eq`. Both mixed-survival theorems below identify their bound this way. -/
-private theorem ofReal_hazardSurvival_mean_eq
+private theorem ofReal_survivalFromIntensity_mean_eq
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hmeas : Measurable fun p : Ω₁ × ℝ ↦ h p.2 p.1)
@@ -118,7 +118,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
     fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω
-  rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
+  rw [ofReal_survivalFromIntensity_mean_eq hT hmeas hnn hωint hΛint]
   exact (exp_jensen_of_nonneg hΛmeas hΛnn hΛint).1
 
 /-- **The strict dichotomy of Calculation 16.10** — under the hypotheses of
@@ -146,7 +146,7 @@ theorem cox_mixingSurvival_gt_or_intensityConst
     filter_upwards [hconst] with ω hω
     rw [hω, ← hmean]
   · right
-    rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
+    rw [ofReal_survivalFromIntensity_mean_eq hT hmeas hnn hωint hΛint]
     exact hle.lt_of_ne fun heq ↦ hconst (hiff.1 heq)
 
 /-- **The survival probability of a Cox default time against the mean-intensity hazard** —

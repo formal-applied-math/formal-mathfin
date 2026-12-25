@@ -40,8 +40,9 @@ before maturity is worth `max (min Q₁ Q₂) Q₃` (`convertibleBondPrice`).
 **The game.** The recursion is the value of a game between the holder, who chooses a stopping time
 `τ`, and the issuer, who chooses a stopping time `σ`. The bond for a pair `(τ, σ)` is a contract
 with one payment (`ConvertibleTerms.contract`), valued in the market `creditMarket` at the
-hazard-adjusted law. The rules `conversionTime` and `callTime` are a saddle point, and the value
-there is `convertibleBondPrice` (`convertibleBondPrice_saddle`, `convertibleGameValue_optimal`).
+hazard-adjusted law. For `0 < d < e^{r+λ} < u` and `λ ≥ 0` the rules `conversionTime` and
+`callTime` are a saddle point, and the value there is `convertibleBondPrice`
+(`convertibleBondPrice_saddle`, `convertibleGameValue_optimal`).
 This is Dynkin's game with the holder's payment on ties ([Kifer2013], (2.10) and (3.1)): the
 discounted prices solve the recursion of `MathFinLib.IsDynkinValue` for the discounted conversion
 value and call payment, frozen at the recovery from a default on, and the saddle point is the one of
@@ -162,11 +163,14 @@ noncomputable def prob (u d r lam : ℝ) : CreditMove → ℝ
 
 variable {u d r lam : ℝ}
 
+private lemma exp_eq_mul (r lam : ℝ) :
+    Real.exp r = Real.exp (-lam) * Real.exp (r + lam) := by
+  rw [← Real.exp_add, neg_add_cancel_comm_assoc]
+
 /-- **Survival times the default-free tree at the rate `r + λ`**, up move:
 `p_u = e^{−λ} · crrUpProb u d (r + λ)`. -/
 lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) := by
-  rw [prob, crrUpProb,
-    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf]
+  rw [prob, crrUpProb, exp_eq_mul r lam]
   ring
 
 /-- Survival times the default-free tree at the rate `r + λ`, down move:
@@ -174,8 +178,7 @@ lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) :=
 lemma prob_down (hud : u ≠ d) :
     prob u d r lam down = Real.exp (-lam) * (1 - crrUpProb u d (r + lam)) := by
   have : u - d ≠ 0 := sub_ne_zero.2 hud
-  rw [prob, crrUpProb,
-    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf]
+  rw [prob, crrUpProb, exp_eq_mul r lam]
   field_simp
   ring
 
@@ -187,8 +190,7 @@ private lemma sum_prob (hud : d < u) : ∑ m, prob u d r lam m = 1 := by
 /-- The expected growth of the stock over one step is `e^r`, defaults included. -/
 private lemma sum_prob_mul_factor (hud : d < u) :
     ∑ m, prob u d r lam m * factor u d m = Real.exp r := by
-  rw [sum_eq, prob_up, prob_down hud.ne',
-    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf,
+  rw [sum_eq, prob_up, prob_down hud.ne', exp_eq_mul r lam,
     ← crrUpProb_mul_up_add_of_lt u d (r + lam) hud]
   simp only [factor]
   ring

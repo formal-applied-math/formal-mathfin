@@ -34,8 +34,8 @@ bounded drift in the later rates. Itô's formula makes each bond ratio a Doléan
 Girsanov's theorem gives a Brownian motion of the same filtration under each forward measure, and a
 Riemann-sum argument identifies the log rate there with a Wiener integral. The bond ratios are
 martingales by backward induction, so the forward measures of the library are the payment measures
-and `BondModel.libor_consistency_filtered` prices every caplet by Black's formula with the
-integrated variance. `condExp_exp_wienerIntegralLp` and `libor_consistency` now hold for a Brownian
+and `BondModel.libor_consistency_filtered` prices every caplet with positive strike by Black's
+formula with the integrated variance, if that is positive. `condExp_exp_wienerIntegralLp` and `libor_consistency` now hold for a Brownian
 motion of any filtration (`_filtered`); the natural-filtration statements are their instances.
 Limits: one Brownian factor drives every rate (correlation one), the filtration contains the null
 sets at time zero, and no bank account or spot measure is built.
@@ -4633,10 +4633,10 @@ instance (`cdsFairSpreadTV_twoRecoveryPairs_eq`; Bagaria ch. 16 after Calculatio
 eq. 24.2). For a hazard equal to `lam i` between the quoted maturities `t i` and `t (i+1)` of a
 grid with `t 0 = 0`, the cumulative hazard at a quoted maturity is the running sum of segment
 hazards (`cumHazard_piecewise_const`), the survival factorises over the segments
-(`hazardSurvival_piecewise_const`, through `survival_product_eq_exp_sum`), the segment recursion is
-multiplicative (`hazardSurvival_segment_mul`), and a segment's forward default probability is the
+(`survivalFromIntensity_piecewise_const`, through `survival_product_eq_exp_sum`), the segment recursion is
+multiplicative (`survivalFromIntensity_segment_mul`), and a segment's forward default probability is the
 survival at its start times the flat segment probability (`defaultProb_segment_eq`; Bagaria
-§16.4); a two-rate curve satisfies the segment hypotheses (`hazardSurvival_twoSegments`). Not
+§16.4); a two-rate curve satisfies the segment hypotheses (`survivalFromIntensity_twoSegments`). Not
 proved: the repricing bootstrap (each segment solved from a quoted spread, transcendental in the
 segment hazard even at a zero rate), the payment-convention error of Calculation 16.6, and the
 average-hazard comparison on a non-flat curve.
@@ -5450,14 +5450,14 @@ exponential factorization and the maturity-paid treasury contract value.
 
 - In [`Recovery.lean`](../MathFinLib/Models/Credit/Recovery.lean), given the Duffie–Singleton
   effective short rate `r + λ·L`, its discount factors into the risk-free discount
-  `exp(−∫ r)` and survival at `λ·L` (`hazardSurvival_lossHazard_split`). The module also
-  gives the flat-rate case (`hazardSurvival_const_lossHazard`). For fractional recovery of
+  `exp(−∫ r)` and survival at `λ·L` (`survivalFromIntensity_lossHazard_split`). The module also
+  gives the flat-rate case (`survivalFromIntensity_const_lossHazard`). For fractional recovery of
   treasury (Jarrow–Turnbull), the maturity-paid result is a
   contract value: `treasuryRecoveryBond` pays the recovered fraction `R` at maturity on default
   and the principal on survival, and against a default time with survival function `S` and a
   deterministic discount curve `D` is worth `D(T)·(R + (1 − R)·S(T))`
   (`value_treasuryRecoveryBond`); under the Cox default time the value reads off the hazard
-  curve, `D(T)·(R + (1 − R)·hazardSurvival h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
+  curve, `D(T)·(R + (1 − R)·survivalFromIntensity h T)` (`value_treasuryRecoveryBond_coxDefaultTime`).
   The convention is commonly read as paying the recovery at the default time; for a discount
   curve nonzero on `[0, T]` the discounted at-default payment `D(τ⁺)·R·D(T)/D(τ⁺)` is
   `R·D(T)·1{τ ≤ T}` pointwise (with `τ⁺` the nonnegative part of the default time), so the at-default timing
@@ -5473,7 +5473,7 @@ exponential factorization and the maturity-paid treasury contract value.
   bonds trade at substantial discounts, recovery of treasury is called wholly unsuitable for
   valuing credit-risky instruments, and recovery of par is advocated instead) concerns market
   adequacy, which this entry does not formalize. Not proved: stochastic rates, intensity or recovery (the closed forms are the
-  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFinLib/Insurance/Mortality.lean`), of which `hazardSurvival_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
+  deterministic ones); the `1 − R` loss payment at default of the recovery-of-par convention is the existing `Cox.protectionLeg`, the CDS protection leg; that convention is not restated. The split's general form is `thieleFactor_eq_exp_neg_integral` (`MathFinLib/Insurance/Mortality.lean`), of which `survivalFromIntensity_lossHazard_split` is the zero-anchored credit instance; a model module does not import a limb, so it is proved in the credit module, and `Funding.fundedDiscount_eq` is its constant-rate form.
   Axioms-clean, `full`.
 
 ### Monte Carlo variance reduction: control variates and antithetic payoffs (2026-11-30)
@@ -6643,10 +6643,7 @@ sampled swap at every `n`".
 Not covered:
 - the existence of a `JumpDiffusionProcess` with jumps;
 - measures that move `Λ` or `ν`: `P` keeps the characteristics of `X`;
-- the realized variance itself rather than its expectation;
-- the Black–Scholes files on `ℝ` time (`expected_bsLogPrice_equipartition_sum`, for a
-  `BrownianQuadraticVariation` driver) as corollaries: the corollary here is on `ℝ≥0` for a filtered
-  pre-Brownian motion, and the two partitions are not unified.
+- the realized variance itself rather than its expectation.
 
 ### Variance swaps with jumps: the log contract against the variance (2026-10-08)
 

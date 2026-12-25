@@ -321,7 +321,7 @@ open Cox DefaultDensity
 variable {h : ℝ → ℝ}
 
 /-- The hazard survival function is nonincreasing for a continuous nonnegative hazard. -/
-theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
+theorem survivalFromIntensity_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     {u v : ℝ} (huv : u ≤ v) : survivalFromIntensity h v ≤ survivalFromIntensity h u := by
   have hint : IntervalIntegrable h volume u v := hh.intervalIntegrable u v
   have hint0 : IntervalIntegrable h volume 0 u := hh.intervalIntegrable 0 u
@@ -350,7 +350,7 @@ theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s
           by
   have hSneg : ∀ i < n, 0 ≤ survivalFromIntensity h (t i : ℝ) - survivalFromIntensity h (t (i + 1) :
       ℝ) :=
-    fun i hi ↦ sub_nonneg.2 (hazardSurvival_antitone hh hnn
+    fun i hi ↦ sub_nonneg.2 (survivalFromIntensity_antitone hh hnn
       (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i))))
   have hD0 : ∀ i, 0 ≤ (t (i + 1) : ℝ) - t i :=
     fun i ↦ sub_nonneg.2 (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i)))

@@ -202,7 +202,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- The survival function of the time-varying-hazard model is the exponential
 of the (negative) cumulative hazard — `survivalFromIntensity` unfolds to it. -/
-private lemma hazardSurvival_eq_exp (h : ℝ → ℝ) (t : ℝ) :
+private lemma survivalFromIntensity_eq_exp (h : ℝ → ℝ) (t : ℝ) :
     survivalFromIntensity h t = rexp (-(cumHazard h t)) := rfl
 
 /-- The cumulative hazard vanishes at 0. -/
@@ -363,7 +363,7 @@ section CDSUpgrade
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- Continuity of the time-varying survival function (h continuous). -/
-private theorem hazardSurvival_continuous {h : ℝ → ℝ} (hh : Continuous h) :
+private theorem survivalFromIntensity_continuous {h : ℝ → ℝ} (hh : Continuous h) :
     Continuous (survivalFromIntensity h) :=
   (cumHazard_continuous hh).neg.rexp
 
@@ -395,7 +395,7 @@ theorem cdsAnnuity_pos {r : ℝ} {h : ℝ → ℝ} (hh : Continuous h) {T : ℝ}
   have hfc : ContinuousOn (fun s : ℝ ↦ rexp (-(r * s)) * survivalFromIntensity h s)
       (Set.Icc 0 T) :=
     (((continuous_const.mul continuous_id).neg.rexp).mul
-      (hazardSurvival_continuous hh)).continuousOn
+      (survivalFromIntensity_continuous hh)).continuousOn
   rw [cdsAnnuity]
   exact intervalIntegral.integral_pos hT hfc
     (fun x _ ↦ mul_nonneg (le_of_lt (Real.exp_pos _)) (le_of_lt (survivalFromIntensity_pos h x)))
@@ -415,7 +415,7 @@ theorem defaultDensity_antideriv {h : ℝ → ℝ} (hh : Continuous h) (a : ℝ)
         = h s * rexp (-(cumHazard h s)) := by ring
     rwa [h4] at h3
   have hint : IntervalIntegrable (fun s : ℝ ↦ h s * rexp (-(cumHazard h s))) volume 0 a :=
-    (hh.mul (hazardSurvival_continuous hh)).intervalIntegrable 0 a
+    (hh.mul (survivalFromIntensity_continuous hh)).intervalIntegrable 0 a
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ key s) hint, cumHazard_zero]
   norm_num [Real.exp_zero]
   ring

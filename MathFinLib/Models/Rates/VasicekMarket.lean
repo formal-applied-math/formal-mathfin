@@ -151,9 +151,9 @@ lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
 /-- **The expected short rate is the Vasicek mean** `m_t = θ + (r₀ − θ) e^{−κt}`: the Wiener
 integral has mean zero. -/
 theorem integral_vasicekShortRate (t : ℝ≥0) :
-    ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ t ω ∂μ = vasicekSDEMean r₀ θ κ t := by
-  rw [integral_congr_ae (vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t),
-    integral_add (integrable_const _) (integrable_vasicekDiffusionTerm hB σ hκ t)]
+    ∫ ω, vasicekShortRate hB hBm r₀ θ σ κ t ω ∂μ = vasicekSDEMean r₀ θ κ t := by
+  rw [integral_congr_ae (vasicekShortRate_ae_eq hB hBm r₀ θ σ (κ := κ) t),
+    integral_add (integrable_const _) (integrable_vasicekDiffusionTerm hB σ t)]
   simp only [vasicekDiffusionTerm, integral_const_mul,
     WienerIntegralL2.integral_wienerIntegralLp, mul_zero, add_zero, integral_const,
     probReal_univ, one_smul]

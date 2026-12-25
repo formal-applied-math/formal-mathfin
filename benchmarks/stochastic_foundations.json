@@ -358,6 +358,31 @@
       }
     },
     {
+      "id": "mf-convex-order-call-prices",
+      "name": "Convex order on the line is the order of the call prices",
+      "description": "Two finite measures on the line with finite first moments and the same mass are in convex order exactly when their means agree and the call price ∫(x − K)⁺ of the first is at most that of the second at every strike K. For probability laws the same condition holds exactly when some Markov kernel with barycentre x at almost every x carries the first law to the second: the two laws are the marginals of one martingale step.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.ConvexOrderCalls\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Convex order is the order of the call prices at a common mean. -/\ntheorem convex_order_iff_calls {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)\n    (hmass : μ.real Set.univ = ν.real Set.univ) :\n    (∀ φ : ℝ → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) ↔\n      ∫ x, x ∂μ = ∫ x, x ∂ν ∧ ∀ K : ℝ, ∫ x, max (x - K) 0 ∂μ ≤ ∫ x, max (x - K) 0 ∂ν :=\n  convexOrder_iff_callTransform_le hμ hν hmass\n\n/-- Ordered call prices are the condition for a martingale step between two laws. -/\ntheorem martingale_step_iff_calls {μ ν : Measure ℝ} [IsProbabilityMeasure μ]\n    [IsProbabilityMeasure ν] (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν) :\n    (∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) ↔\n      ∫ x, x ∂μ = ∫ x, x ∂ν ∧ ∀ K : ℝ, ∫ x, max (x - K) 0 ∂μ ≤ ∫ x, max (x - K) 0 ∂ν :=\n  exists_martingaleKernel_iff_callTransform_le hμ hν\n"
+      },
+      "metadata": {
+        "reference": "M. Shaked and J. G. Shanthikumar, Stochastic Orders (2007), Theorem 3.A.1; V. Strassen (1965) for the martingale step",
+        "citations": [
+          {
+            "key": "ShakedShanthikumar2007",
+            "locator": "Theorem 3.A.1"
+          },
+          {
+            "key": "Strassen1965",
+            "locator": "Theorem 8"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. A convex function less its tangent at 0 is a mixture of out-of-the-money calls and puts, so the difference of its means under the two laws is the integral of the differences of the call prices (integral_convex_sub_integral_convex). The martingale step is Strassen's theorem (convexOrder_iff_exists_martingaleKernel). Lives in MathFinLib/Probability/Laws/ConvexOrderCalls.lean. Axioms-clean."
+      }
+    },
+    {
       "id": "mf-strassen-martingale-kernel",
       "name": "Strassen's Theorem: Convex Order Is a Martingale Kernel",
       "description": "Let μ and ν be probability laws with a first moment on a finite-dimensional real normed space. Then ∫ φ dμ <= ∫ φ dν for every convex φ integrable under both if and only if there is a Markov kernel κ that moves μ to ν and has barycentre x at μ-almost every x: κ(x, ·) has a first moment and ∫ y κ(x, dy) = x. So ν is the law of the next value of a martingale started from μ exactly when it is above μ in convex order.",

@@ -24,7 +24,7 @@ function `S_X(t) = P(X > t)`. Take for `X` a random time `τ` whose law has the 
 form the credit layer uses: `P(τ ≤ a) = 1 − exp(−∫₀ᵃ h)` for `a ≥ 0` (the hypothesis of
 `DefaultDensity.map_eq_withDensity`), with `h` continuous and nonnegative. Then
 
-* `survivalFunction_eq_hazardSurvival`: `S_τ(t) = survivalFromIntensity h t` for `t ≥ 0`;
+* `survivalFunction_eq_survivalFromIntensity`: `S_τ(t) = survivalFromIntensity h t` for `t ≥ 0`;
 * `survive_eq_exp_neg_integral`: `ₜpₓ = P(τ > x + t ∣ τ > x) = exp(−∫ₓ^{x+t} h)` for `x, t ≥ 0`;
 * `hasDerivAt_survivalFunction`: `S_τ' = −h · S_τ` on `t > 0`, so `h` is the force of mortality
   `−S_τ'/S_τ` of the lifetime;
@@ -45,7 +45,7 @@ the survival probability is the mixture `E[exp(−Λ_t)]` (`Cox.cox_mixing_survi
 
 * `gompertz_cumHazard`: for `c ≠ 0`, the cumulative hazard of `u ↦ B * exp (c * u)` is
   `(B/c) * (exp (c * t) - 1)`.
-* `survivalFunction_eq_hazardSurvival`: if a measurable lifetime `τ` has
+* `survivalFunction_eq_survivalFromIntensity`: if a measurable lifetime `τ` has
   `P(τ ≤ a) = 1 - survivalFromIntensity h a` for `a ≥ 0` with `h ≥ 0`, its actuarial survival
   function
   equals `survivalFromIntensity h` for `t ≥ 0`.
@@ -103,7 +103,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
 /-- **The survival function of a lifetime with hazard `h`**: if `P(τ ≤ a) = 1 − exp(−∫₀ᵃ h)` for `a
     ≥ 0`, with `h ≥ 0`, then
 `S_τ(t) = P(τ > t) = survivalFromIntensity h t` for `t ≥ 0`. -/
-theorem survivalFunction_eq_hazardSurvival (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
+theorem survivalFunction_eq_survivalFromIntensity (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
     (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {t : ℝ}
     (ht : 0 ≤ t) : SurvivalModel.survivalFunction P τ t = survivalFromIntensity h t := by
   have hQ : survivalFromIntensity h t ≤ 1 := by
@@ -124,7 +124,7 @@ theorem forceOfMortality_eq_hazard (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) 
     (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {t : ℝ}
     (ht : 0 < t) : forceOfMortality P τ t = h t :=
   forceOfMortality_eq_of_survivalFunction_eq hh
-    (fun _ hs ↦ survivalFunction_eq_hazardSurvival hnn hτ hcdf hs) ht
+    (fun _ hs ↦ survivalFunction_eq_survivalFromIntensity hnn hτ hcdf hs) ht
 
 omit [IsProbabilityMeasure P] in
 /-- **The exponential law has the constant-hazard distribution function**: a lifetime `τ` with law
@@ -151,8 +151,8 @@ theorem survivalFunction_div_eq_survivalProbability {h₀ : ℝ} (hh : 0 < h₀)
       P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity (fun _ ↦ h₀) a) := by
     rw [survivalFromIntensity_const_eq_survivalProbability,
       measure_le_of_hasLaw_expMeasure hh hlaw ha, survivalProbability, constantRateFactor, sub_zero]
-  rw [survivalFunction_eq_hazardSurvival (fun _ ↦ hh.le) hτ hcdf' hT,
-    survivalFunction_eq_hazardSurvival (fun _ ↦ hh.le) hτ hcdf' ht,
+  rw [survivalFunction_eq_survivalFromIntensity (fun _ ↦ hh.le) hτ hcdf' hT,
+    survivalFunction_eq_survivalFromIntensity (fun _ ↦ hh.le) hτ hcdf' ht,
     survivalFromIntensity_const_eq_survivalProbability,
     survivalFromIntensity_const_eq_survivalProbability, survivalProbability,
     survivalProbability, survivalProbability, constantRateFactor, constantRateFactor,
@@ -170,15 +170,15 @@ theorem survive_eq_survivalProbability {h₀ : ℝ} (hh : 0 < h₀) (hτ : Measu
     survivalFunction_div_eq_survivalProbability hh hτ hlaw ht (ht.trans htT)]
 
 /-- **The actuarial `ₜpₓ` of a lifetime with hazard `h`**: under the hypotheses of
-`survivalFunction_eq_hazardSurvival` with `h` continuous, a life aged `x ≥ 0` survives a further
+`survivalFunction_eq_survivalFromIntensity` with `h` continuous, a life aged `x ≥ 0` survives a further
 `t ≥ 0` years with probability `ₜpₓ = exp(−∫ₓ^{x+t} h)`. -/
 theorem survive_eq_exp_neg_integral (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
     (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {x t : ℝ}
     (hx : 0 ≤ x) (ht : 0 ≤ t) :
     SurvivalModel.survive P τ t x = Real.exp (-∫ s in x..x + t, h s) := by
   rw [SurvivalModel.survive_eq_survivalFunction_div hτ x ht,
-    survivalFunction_eq_hazardSurvival hnn hτ hcdf (add_nonneg hx ht),
-    survivalFunction_eq_hazardSurvival hnn hτ hcdf hx]
+    survivalFunction_eq_survivalFromIntensity hnn hτ hcdf (add_nonneg hx ht),
+    survivalFunction_eq_survivalFromIntensity hnn hτ hcdf hx]
   simp only [survivalFromIntensity, cumulativeIntensity]
   rw [← Real.exp_sub]
   congr 1
@@ -187,7 +187,7 @@ theorem survive_eq_exp_neg_integral (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
   ring
 
 /-- **The hazard is the force of mortality of the lifetime**: under the hypotheses of
-`survivalFunction_eq_hazardSurvival` with `h` continuous, `S_τ' = −h · S_τ` at every `t > 0`,
+`survivalFunction_eq_survivalFromIntensity` with `h` continuous, `S_τ' = −h · S_τ` at every `t > 0`,
 that is `h(t) = −S_τ'(t) / S_τ(t)`. -/
 theorem hasDerivAt_survivalFunction (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)
     (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {t : ℝ}
@@ -196,9 +196,9 @@ theorem hasDerivAt_survivalFunction (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
       (-(h t * SurvivalModel.survivalFunction P τ t)) t := by
   have hev : SurvivalModel.survivalFunction P τ =ᶠ[𝓝 t] survivalFromIntensity h :=
     eventually_of_mem (Ioi_mem_nhds ht) fun s hs ↦
-      survivalFunction_eq_hazardSurvival hnn hτ hcdf (le_of_lt hs)
-  rw [survivalFunction_eq_hazardSurvival hnn hτ hcdf ht.le]
-  exact (DefaultDensity.hasDerivAt_hazardSurvival hh.locallyIntegrable
+      survivalFunction_eq_survivalFromIntensity hnn hτ hcdf (le_of_lt hs)
+  rw [survivalFunction_eq_survivalFromIntensity hnn hτ hcdf ht.le]
+  exact (DefaultDensity.hasDerivAt_survivalFromIntensity hh.locallyIntegrable
     hh.continuousAt).congr_of_eventuallyEq hev
 
 /-- **The Cox default time is a lifetime with hazard `h`**: for `h` continuous and positive with

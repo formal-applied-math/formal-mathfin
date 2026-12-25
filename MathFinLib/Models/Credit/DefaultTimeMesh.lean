@@ -225,14 +225,14 @@ theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
     (g := fun s : ℝ ↦ Real.exp (-(r * s)) * survivalFromIntensity h s) (f := fun _ : ℝ ↦ (1 : ℝ))
     ((by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-(r * s))).mul
       (continuous_iff_continuousAt.2 fun _ ↦
-        (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt))
+        (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt))
     continuous_const
     (t := fun i ↦ (t i : ℝ)) (fun i j hij ↦ NNReal.coe_le_coe.2 (hgrid.1 hij)) n
     (fun i hi s hs ↦
       abs_sub_le_of_osc hgrid hi
         (g' := fun z ↦ -(r + h z) * Real.exp (-(r * z)) * survivalFromIntensity h z)
         (fun z _ ↦ (HasDerivAt.mul (((hasDerivAt_id z).const_mul r).neg).exp
-          (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt)).congr_deriv
+          (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt)).congr_deriv
             (by dsimp [defaultDensity]; ring))
         (fun z hz ↦ by
           simpa only [abs_mul, abs_neg, abs_of_pos (Real.exp_pos _),
@@ -295,7 +295,7 @@ theorem exists_cdsAnnuityGrid_close (hh : Continuous h) (r : ℝ) {T : ℝ} (hT 
       |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
         - Cox.cdsAnnuity r h T| ≤ ε := by
   have hS : Continuous (survivalFromIntensity h) := continuous_iff_continuousAt.2 fun _ ↦
-    (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt
+    (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt
   have hc : Continuous fun z : ℝ ↦ |r + h z| * Real.exp (-(r * z)) * survivalFromIntensity h z :=
     ((continuous_const.add hh).abs.mul (by fun_prop)).mul hS
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn

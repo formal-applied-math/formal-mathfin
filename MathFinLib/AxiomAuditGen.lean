@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2735 MathFinLib constants, 30 upstream). Citations
+corpus (2738 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1936,10 +1936,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Dupire.dupire_pointwise_discounted' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Dupire.dupire_pointwise_discounted
-
-/-- info: 'MathFinLib.Dupire.integral_convex_sub_integral_convex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Dupire.integral_convex_sub_integral_convex
 
 /-- info: 'MathFinLib.ErlangSum.sum_iidExp_law_gammaMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5965,6 +5961,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOn_piecewiseLinear
 
+/-- info: 'MathFinLib.convexOrder_iff_callTransform_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_iff_callTransform_le
+
 /-- info: 'MathFinLib.convexOrder_iff_exists_martingaleKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
@@ -6733,6 +6733,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_market_of_isNormalizedCallPrice
 
+/-- info: 'MathFinLib.exists_martingaleKernel_iff_callTransform_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_martingaleKernel_iff_callTransform_le
+
 /-- info: 'MathFinLib.exists_martingale_laws_of_not_replicated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_martingale_laws_of_not_replicated
@@ -7052,6 +7056,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.firstToDefault_spread_eq_sum_hazards' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.firstToDefault_spread_eq_sum_hazards
+
+/-- info: 'MathFinLib.firstToDefault_survivalFromIntensity' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.firstToDefault_survivalFromIntensity
 
 /-- info: 'MathFinLib.flipFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7713,10 +7721,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hasSum_mul_measureReal_compoundSum_poisson
 
-/-- info: 'MathFinLib.hazardSurvival_lossHazard_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hazardSurvival_lossHazard_split
-
 /-- info: 'MathFinLib.hedgeBankUnits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.hedgeBankUnits
@@ -7900,6 +7904,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_compoundSum_of_poissonCount
+
+/-- info: 'MathFinLib.integral_convex_sub_integral_convex' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_convex_sub_integral_convex
 
 /-- info: 'MathFinLib.integral_deriv_mul_pathAssets' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -10068,6 +10076,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.survivalFromIntensity_const_eq_survivalProbability' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.survivalFromIntensity_const_eq_survivalProbability
+
+/-- info: 'MathFinLib.survivalFromIntensity_lossHazard_split' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.survivalFromIntensity_lossHazard_split
 
 /-- info: 'MathFinLib.survivalFunction_lifeTable_rating' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

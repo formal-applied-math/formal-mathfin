@@ -466,7 +466,7 @@
   "title": "Survival curve of a hazard rate",
   "text":
   "The survival probability $S(t) = e^{-\\int_0^t h}$ of a deterministic hazard\n  rate $h$: the credit curve that discounts the premium and protection legs of a default swap and\n  the exposure of a counterparty.",
-  "name": "MathFinLib.hazardSurvival",
+  "name": "MathFinLib.survivalFromIntensity",
   "module": "MathFinLib.Models.Credit.HazardCurve",
   "line": 61,
   "leanOk": true,

@@ -159,7 +159,7 @@ theorem exists_isVolterraSolution_rpow_const (hB : IsBrownianFamily B ℱ μ)
   have := Fintype.ofFinite ι
   have hL : IsLipschitzCoeff (ι := ι) (J := Unit) (fun _ _ ↦ 0) (fun _ _ i _ ↦ σ i) := by
     intro T
-    set c : ι → Unit → ℝ := fun i _ ↦ σ i with hc
+    set c : ι → Unit → ℝ := fun i _ ↦ σ i
     exact ⟨‖c‖₊, ⟨measurable_const, measurable_const, fun _ _ ↦ LipschitzWith.const' _,
       fun _ _ ↦ LipschitzWith.const' _, fun _ _ ↦ by simp, fun _ _ ↦ le_rfl⟩⟩
   have hK := isVolterraKernel_rpow hH hH2

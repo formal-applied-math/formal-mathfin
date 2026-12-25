@@ -246,15 +246,15 @@ theorem variance_sub_eq_beta_sub_one_sq_add {Ω : Type*} {mΩ : MeasurableSpace 
   rw [h1, h2]
   ring
 
-/-- **Leverage does not change the Sharpe, Sortino or information ratio.** For integrable returns
-`R`, `R_b` and a leverage `c > 0`, borrowing or lending at the reference return `h` turns a return
+/-- **Leverage does not change the Sharpe, Sortino or information ratio.** For square-integrable
+returns `R`, `R_b` and a leverage `c > 0`, borrowing or lending at the reference return `h` turns a return
 `X` into `h + c (X − h)`. This leaves unchanged the Sharpe ratio (`h` the risk-free rate), the
 Sortino ratio with downside deviation `√E[((τ − R)⁺)²]` (`h` the target `τ`) and the information
 ratio (`h` the benchmark return `R_b`). Shifting the return and the target together also leaves
 the Sortino ratio unchanged, and the information ratio is the Sharpe ratio of the active return
 `R − R_b` at rate zero. -/
 theorem performanceRatios_leverage {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {R R_b : Ω → ℝ} (hR : Integrable R P) (hb : Integrable R_b P)
+    [IsProbabilityMeasure P] {R R_b : Ω → ℝ} (hR : MemLp R 2 P) (hb : MemLp R_b 2 P)
     {c : ℝ} (hc : 0 < c) (rf τ d σ : ℝ) :
     let sharpe (X : Ω → ℝ) := sharpeRatio (∫ ω, X ω ∂P) rf √(Var[X; P])
     let sortino (t : ℝ) (X : Ω → ℝ) :=
@@ -268,6 +268,8 @@ theorem performanceRatios_leverage {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
     informationRatio (∫ ω, R ω ∂P) (∫ ω, R_b ω ∂P) σ
       = sharpeRatio (∫ ω, R ω - R_b ω ∂P) 0 σ := by
   intro sharpe sortino info
+  replace hR := hR.integrable one_le_two
+  replace hb := hb.integrable one_le_two
   have hmean (h : ℝ) : ∫ ω, h + c * (R ω - h) ∂P = c * ∫ ω, R ω ∂P + (h - c * h) := by
     have hi : Integrable (fun ω ↦ c * (R ω - h)) P := (hR.sub (integrable_const h)).const_mul c
     rw [integral_add (integrable_const _) hi, integral_const_mul,

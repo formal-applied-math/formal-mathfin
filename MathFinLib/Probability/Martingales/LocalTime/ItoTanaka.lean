@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.ConcaveDeriv
+public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Probability.Martingales.LocalTime.Tanaka
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -76,45 +77,6 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal Topology
-
-/-! ### Mixtures of hinges -/
-
-/-- **A mixture of hinges is a primitive of the distribution function**: for a finite measure `ν`,
-`∫ ((x - a)⁺ - (y - a)⁺) dν(a) = ∫_y^x ν (-∞, u) du`. For a book of calls with the strikes
-distributed as `ν` this is the change of the payoff between two prices of the underlying. -/
-theorem integral_max_sub_max_eq (ν : Measure ℝ) [IsFiniteMeasure ν] (x y : ℝ) :
-    ∫ a, (max (x - a) 0 - max (y - a) 0) ∂ν = ∫ u in y..x, ν.real (Iio u) := by
-  have key {x y : ℝ} (hyx : y ≤ x) :
-      ∫ a, (max (x - a) 0 - max (y - a) 0) ∂ν = ∫ u in y..x, ν.real (Iio u) := by
-    have h1 (a : ℝ) : max (x - a) 0 - max (y - a) 0
-        = ∫ u in Ioc y x, (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u := by
-      rw [integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
-        inter_comm, Ioc_inter_Ioi, setIntegral_const, smul_eq_mul, mul_one, Real.volume_real_Ioc]
-      rcases le_total a y with h | h
-      · rw [max_eq_left h, max_eq_left (sub_nonneg.2 (h.trans hyx)), max_eq_left (sub_nonneg.2 h),
-          max_eq_left (sub_nonneg.2 hyx)]
-        ring
-      · rw [max_eq_right h, max_eq_right (sub_nonpos.2 h), sub_zero]
-    have h2 (u : ℝ) : ν.real (Iio u) = ∫ a, (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u ∂ν := by
-      have e : (fun a ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u) = (Iio u).indicator 1 := by
-        ext a
-        simp [indicator]
-      rw [e, integral_indicator_one measurableSet_Iio]
-    simp only [h1, h2, intervalIntegral.integral_of_le hyx]
-    refine integral_integral_swap (f := fun a u ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u) ?_
-    refine Integrable.of_bound (C := 1) (Measurable.aestronglyMeasurable ?_)
-      (.of_forall fun p ↦ ?_)
-    · have e : (Function.uncurry fun a u : ℝ ↦ (Ioi a).indicator (fun _ ↦ (1 : ℝ)) u)
-          = {p : ℝ × ℝ | p.1 < p.2}.indicator fun _ ↦ 1 := by
-        ext p
-        simp [indicator, Function.uncurry]
-      rw [e]
-      exact measurable_const.indicator (measurableSet_lt measurable_fst measurable_snd)
-    · by_cases hp : p.1 < p.2 <;> simp [Function.uncurry, indicator, hp]
-  rcases le_total y x with h | h
-  · exact key h
-  · rw [intervalIntegral.integral_symm, ← key h, ← integral_neg]
-    exact integral_congr_ae (.of_forall fun a ↦ by ring)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {X A : ℝ≥0 → Ω → ℝ} {L : ℝ → ℝ≥0 → Ω → ℝ} [IsFiniteMeasure P] [𝓕.IsComplete P]

@@ -16,8 +16,8 @@ measure `Q`. By backward induction from the last date, every bond ratio `Mᵢ` i
 to `Tᵢ`: given the next one, the rate `Lᵢ` is a martingale of the payment measure
 (`LiborMarketData.condExp_rate`), and the payment measure is `Q` reweighted by `Mᵢ₊₁`. Then the
 forward measure of each payment date is the payment measure, the bond-implied forward rate is the
-model rate, and `BondModel.libor_consistency_filtered` prices every caplet by Black's formula with
-the integrated variance of its volatility.
+model rate, and `BondModel.libor_consistency_filtered` prices every caplet with positive
+strike by Black's formula with the integrated variance of its volatility, if that is positive.
 
 ## Main definitions
 
@@ -30,7 +30,8 @@ the integrated variance of its volatility.
 * `LiborMarketData.forwardMeasure_eq`: the forward measure of `Tₖ₊₁` is the payment measure.
 * `LiborMarketData.forwardLibor_ae_eq`: the bond-implied forward rate is the model rate.
 * `LiborMarketData.exists_liborMarketModel`: the existence of a LIBOR market model.
-* `LiborMarketData.value_caplet`: every caplet is worth Black's formula at once.
+* `LiborMarketData.libor_consistency`: for each rate, the martingale, the lognormal path and, for
+  positive variance and strike, Black's caplet price.
 
 ## References
 

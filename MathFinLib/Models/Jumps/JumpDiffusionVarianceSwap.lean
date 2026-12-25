@@ -791,8 +791,8 @@ it is `−(r − σ²/2)²T/(n + 1)`: no jump bias, only the discrete-sampling t
 `Λ = 0` of `JumpDiffusionProcess.integral_logContract_of_martingale` and
 `JumpDiffusionProcess.logContract_sub_realizedVariance_of_martingale`, through
 `IsFilteredPreBrownian.jumpDiffusionProcess`. The expected realized variance it implies,
-`σ²T + (r − σ²/2)²T²/(n + 1)`, is the formula that `expected_bsLogPrice_equipartition_sum` proves
-separately on `ℝ` time. -/
+`σ²T + (r − σ²/2)²T²/(n + 1)`, is `expected_bsLogPrice_equipartition_sum`, which asks for no
+filtration. -/
 theorem logContract_realizedVariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     (𝓕 : Filtration ℝ≥0 mΩ) {B : ℝ≥0 → Ω → ℝ} [hB : IsFilteredPreBrownian B 𝓕 P] {S r σ : ℝ}
     (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :

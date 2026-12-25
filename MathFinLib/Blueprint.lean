@@ -730,6 +730,31 @@ attribute [blueprint "thm:snell-envelope"
   -/)]
   MathFinLib.snellEnvelope_optimalStopping
 
+attribute [blueprint "thm:dynkin-game-saddle"
+  (title := "A stopping game in discrete time has a saddle point")
+  (uses := ["def:snell-envelope"])
+  (statement := /-- Two players stop a game with the horizon $N$. If the first stops no later than the
+  second, at $\tau\le\sigma$, the payment is $X_\tau$, otherwise it is $Y_\sigma$, for adapted
+  integrable $X$ and $Y$ with $X_i\le Y_i$ before $N$. Let $V_N=X_N$ and
+  $V_i=\max(X_i,\min(Y_i,E[V_{i+1}\mid\mathcal F_i]))$. Then there are stopping times
+  $\tau',\sigma'\le N$ such that $\tau'$ earns at least $E[V_0]$ against every $\sigma$, and
+  $\sigma'$ pays at most $E[V_0]$ against every $\tau$. If the second player can never gain by
+  stopping, $V$ is the Snell envelope of $X$ (`isDynkinValue_snellEnvelope`). -/)]
+  MathFinLib.IsDynkinValue.exists_saddle
+
+attribute [blueprint "thm:convertible-bond-game"
+  (title := "A callable convertible bond is a game between holder and issuer")
+  (uses := ["thm:dynkin-game-saddle"])
+  (statement := /-- On a binomial tree with a constant default intensity $\lambda\ge0$ and
+  $0<d<e^{r+\lambda}<u$, take the bond that is worth $\max(\kappa S,F)$ at maturity and
+  $\max(\min(Q,C),\kappa S)$ before, with $Q$ the discounted expected value one step later, recovery
+  on default included, $C$ the call price and $\kappa S$ the conversion value. This is the value of the
+  game in which the holder chooses when to convert and the issuer when to call: converting at the
+  first date at which conversion is worth the bond gives at least that value against every call time,
+  and calling at the first date at which the call price is at most the bond gives at most that value
+  against every conversion time. -/)]
+  MathFinLib.convertibleBondPrice_saddle
+
 attribute [blueprint "thm:exponential-martingale-independent-increments"
   (title := "Exponential martingale from independent increments")
   (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
@@ -1445,7 +1470,9 @@ attribute [blueprint "thm:strassen-martingale-kernel"
   (statement := /-- Let $\mu$ and $\nu$ be laws with a first moment on a finite-dimensional
   space. Then $\mu \le_{cx} \nu$ if and only if some Markov kernel $\kappa$ has
   $\mu\kappa = \nu$ and $\int y\,\kappa(x, dy) = x$ for $\mu$-almost every $x$. A kernel gives
-  the order by Jensen's inequality. For the other direction the proof extends the functional
+  the order by Jensen's inequality. On the line the condition is that the means agree and the call
+  prices are ordered at every strike (`exists_martingaleKernel_iff_callTransform_le`). For the other
+  direction the proof extends the functional
   $f(x) + g(y) + h(x)(y - x) \mapsto \int f\,d\mu + \int g\,d\nu$ to a positive functional by
   M. Riesz's theorem and represents it by a measure. -/)]
   MathFinLib.convexOrder_iff_exists_martingaleKernel
@@ -1498,12 +1525,14 @@ attribute [blueprint "thm:gpd-mean-excess"
 -- ===== probability/dependence: Dependence =====
 
 attribute [blueprint "thm:first-to-default-spread"
-  (title := "The first-to-default spread of independent names")
+  (title := "First to default: the hazard curves of independent names add")
   (uses := ["def:hazard-survival"])
-  (statement := /-- For independent exponential default times with rates $\lambda_i>0$ and $t>0$, the
-  spread $-\log P(\min_i\tau_i>t)/t$ of the first default is $\sum_i\lambda_i$, the sum of the
-  spreads of the names. -/)]
-  MathFinLib.firstToDefault_spread_eq_sum_hazards
+  (statement := /-- If the names of a basket default independently and name $i$ survives $t$ with
+  probability $e^{-\int_0^th_i}$, for hazard curves $h_i$ integrable on $[0,t]$, then the first
+  default survives $t$ with probability $e^{-\int_0^t\sum_ih_i}$. At constant hazards the spread
+  $-\log P(\min_i\tau_i>t)/t$ of the first default is the sum of the hazards
+  (`firstToDefault_spread_eq_sum_hazards`). -/)]
+  MathFinLib.firstToDefault_survivalFromIntensity
 
 attribute [blueprint "thm:marshall-olkin"
   (title := "Marshall–Olkin first-to-default")
@@ -1597,7 +1626,7 @@ attribute [blueprint "thm:gaussian-tail-independence"
   (uses := ["def:tail-dependence", "def:gaussian-factor-copula"])
   (statement := /-- For a loading $\rho$ with $\rho^2<1$ two different names of the one-factor Gaussian
   copula have tail dependence $0$, in the upper tail and in the lower one
-  (`tendsto_gaussianFactorCopula_lowerTail`): joint extremes are rare, whatever the correlation. -/)]
+  (`tendsto_gaussianFactorCopula_lowerTail`): joint extremes are rare, for every such loading. -/)]
   MathFinLib.tendsto_gaussianFactorCopula_upperTail
 
 attribute [blueprint "thm:student-t-tail-dependence"
@@ -4195,9 +4224,9 @@ attribute [blueprint "thm:lmm-construction"
   $P(t,T)=E[D(T)\mid\mathcal F_t]/D(t)$ and, for each rate, a Brownian motion $W_k$ of the same
   filtration under the forward measure of the payment date $T_{k+1}$, such that the bond-implied
   forward rate over $(T_k,T_{k+1}]$ is a martingale of that measure, equal before fixing to
-  $L_k(0)\exp(\int_0^t\sigma_k\,dW_k-\tfrac12\int_0^t\sigma_k^2\,ds)$, and the caplet on it is worth
-  $P(0,T_{k+1})$ times Black's formula with total volatility $(\int_0^{T_k}\sigma_k^2\,ds)^{1/2}$, for
-  every $k$ at once. The rates are built under the terminal measure by backward induction, each
+  $L_k(0)\exp(\int_0^t\sigma_k\,dW_k-\tfrac12\int_0^t\sigma_k^2\,ds)$, and, if $\int_0^{T_k}\sigma_k^2\,ds>0$, the
+  caplet on it with a positive strike is worth $P(0,T_{k+1})$ times Black's formula with total
+  volatility $(\int_0^{T_k}\sigma_k^2\,ds)^{1/2}$, for every $k$ at once. The rates are built under the terminal measure by backward induction, each
   log rate an integral with a bounded drift that depends only on the later rates. One Brownian
   factor drives all rates. -/)]
   MathFinLib.Contracts.LiborMarketData.exists_liborMarketModel
@@ -6036,8 +6065,11 @@ attribute [blueprint "def:convex-order"
   (title := "Convex order")
   (statement := /-- $\mu \le_{cx} \nu$ when $\int \varphi\,d\mu \le \int \varphi\,d\nu$ for every
   convex $\varphi$ integrable under both laws, on any real vector space. Ordered laws with a first
-  moment have equal means. On the line they have ordered call and put prices, and, when the call or put at $t$ is integrable under both laws, $\mu$ lives in
-  every half-line bounded by $t$ that $\nu$ lives in (`ConvexOrder.ae_le_of_ae_le`). -/)]
+  moment have equal means. On the line, for laws of the same mass with a first moment, the order says
+  that the means agree and the call prices are ordered at every strike
+  (`convexOrder_iff_callTransform_le`). When the call or put at $t$ is integrable under both laws,
+  $\mu$ lives in every half-line bounded by $t$ that $\nu$ lives in
+  (`ConvexOrder.ae_le_of_ae_le`). -/)]
   MathFinLib.ConvexOrder
 
 attribute [blueprint "thm:es-convex-order"
@@ -7064,7 +7096,9 @@ attribute [blueprint "def:stochastic-volterra-equation"
   paths that satisfies the equation (`isVolterraSolution_convCoeff_iff`); $K$ may be singular at $0$.
   For $K = 1$ and $g_t = y$ for all $t$ the solutions are those of
   $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). For
-  Lipschitz coefficients there is exactly one (`thm:stochastic-volterra-lipschitz`). -/)]
+  Lipschitz coefficients, a continuous deterministic $g$, a kernel with Hölder increments in $L^2$ and
+  a filtration containing the null sets at time zero there is exactly one
+  (`thm:stochastic-volterra-lipschitz`). -/)]
   MathFinLib.FilteredIto.IsVolterraSolution
 
 attribute [blueprint "thm:stochastic-volterra-lipschitz"

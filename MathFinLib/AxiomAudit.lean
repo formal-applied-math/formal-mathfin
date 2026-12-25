@@ -6094,20 +6094,20 @@ over the second-maturity forward `fxForward S₁ r δ (T − t₁)`. -/
 
 /-! ## Recovery conventions: market value and treasury -/
 
-/-- info: 'MathFinLib.hazardSurvival_lossHazard_split' depends on axioms: [propext,
+/-- info: 'MathFinLib.survivalFromIntensity_lossHazard_split' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hazardSurvival_lossHazard_split
+#print axioms MathFinLib.survivalFromIntensity_lossHazard_split
 
 /-- info: 'MathFinLib.Contracts.value_treasuryRecoveryBond' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.value_treasuryRecoveryBond
 
-/-- info: 'MathFinLib.hazardSurvival_const_lossHazard' depends on axioms: [propext,
+/-- info: 'MathFinLib.survivalFromIntensity_const_lossHazard' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hazardSurvival_const_lossHazard
+#print axioms MathFinLib.survivalFromIntensity_const_lossHazard
 
 /-- info: 'MathFinLib.Contracts.value_treasuryRecoveryAtDefault' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/

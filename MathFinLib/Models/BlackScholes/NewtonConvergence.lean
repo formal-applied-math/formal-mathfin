@@ -286,7 +286,7 @@ theorem impliedVol_newton_converges {K r S σ T C : ℝ} (hK : 0 < K) (hS : 0 < 
         atTop (𝓝 σ) ∧
       ∀ n, |newtonSeq (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T) x₀ (n + 1) - σ|
         ≤ M * (newtonSeq (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T) x₀ n - σ) ^ 2 := by
-  set I : Set ℝ := Set.Icc (σ / 2) (3 * σ / 2) with hI
+  set I : Set ℝ := Set.Icc (σ / 2) (3 * σ / 2)
   have hpos : ∀ v ∈ I, 0 < v := fun v hv ↦ lt_of_lt_of_le (half_pos hσ) hv.1
   have hσI : σ ∈ I := ⟨by linarith, by linarith⟩
   have hvolga : ∀ v ∈ I, HasDerivAt (bsVega K r S T) (bsVolga K r S T v) v := by
@@ -306,9 +306,9 @@ theorem impliedVol_newton_converges {K r S σ T C : ℝ} (hK : 0 < K) (hS : 0 < 
   obtain ⟨L, hL⟩ := (isCompact_Icc : IsCompact I).exists_bound_of_continuousOn hvolga_cont
   have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL σ hσI)
   obtain ⟨w, hwI, hmin⟩ := (isCompact_Icc : IsCompact I).exists_isMinOn ⟨σ, hσI⟩ hvega_cont
-  set m := bsVega K r S T w with hm
+  set m := bsVega K r S T w
   have hm0 : 0 < m := bsCallFormula_vega_pos hS hT
-  set δ := min (σ / 2) (m / (L + 1)) with hδ
+  set δ := min (σ / 2) (m / (L + 1))
   have hδ0 : 0 < δ := lt_min (half_pos hσ) (div_pos hm0 (by positivity))
   have hsub : Set.Icc (σ - δ) (σ + δ) ⊆ I := by
     have h : δ ≤ σ / 2 := min_le_left _ _

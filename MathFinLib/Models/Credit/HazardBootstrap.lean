@@ -42,12 +42,12 @@ hazard even at a zero rate, and is not covered here.
   admissible mate carrying the same spread.
 * `cumHazard_piecewise_const`: the cumulative hazard at quoted maturity is the running
   sum over segments (the bootstrap recursion).
-* `hazardSurvival_piecewise_const`: the survival curve factorises over the segments,
+* `survivalFromIntensity_piecewise_const`: the survival curve factorises over the segments,
   through `survival_product_eq_exp_sum`.
-* `hazardSurvival_segment_mul`: the segment recursion `S(t (i+1)) = S(t i) · S(λ i, δ i)`
+* `survivalFromIntensity_segment_mul`: the segment recursion `S(t (i+1)) = S(t i) · S(λ i, δ i)`
   with `S(λ i, δ i)` the flat-hazard survival over the segment.
 * `defaultProb_segment_eq`: the forward default probability of a segment.
-* `hazardSurvival_twoSegments`: a worked two-rate curve, hazard `0.02` on `(0, 1)` and `0.05`
+* `survivalFromIntensity_twoSegments`: a worked two-rate curve, hazard `0.02` on `(0, 1)` and `0.05`
   on `(1, 3)`, with survival `e^{−0.02} · e^{−0.10}` at `3`.
 
 ## References
@@ -131,7 +131,7 @@ theorem cumHazard_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) 
 /-- **The survival curve of a bootstrapped piecewise-constant hazard factorises over
 the segments**, restating `survival_product_eq_exp_sum` at the curve:
 `S(t n) = ∏ i < n, e^(−λ i · (t (i+1) − t i))`. -/
-theorem hazardSurvival_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)
+theorem survivalFromIntensity_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → ℝ) (ht0 : t 0 = 0)
     (lam : ℕ → ℝ) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) :
     survivalFromIntensity h (t n)
       = ∏ i ∈ Finset.range n, rexp (-(lam i * (t (i+1) - t i))) := by
@@ -149,7 +149,7 @@ theorem hazardSurvival_piecewise_const {h : ℝ → ℝ} {n : ℕ} (t : ℕ → 
 survival at the current one times the flat-hazard survival over the segment, with
 the segment hazard `λ i` — the forward hazard acts on the curve multiplicatively
 (Bagaria ch. 16, §16.4, the dictionary's last row). -/
-theorem hazardSurvival_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
+theorem survivalFromIntensity_segment_mul {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ → ℝ}
     (ht0 : t 0 = 0) (hh : ∀ i s, s ∈ Set.uIoo (t i) (t (i + 1)) → h s = lam i) (i : ℕ) :
     survivalFromIntensity h (t (i+1))
       = survivalFromIntensity h (t i) * survivalFromIntensity (fun _ ↦ lam i) (t (i+1) - t i) := by
@@ -177,17 +177,17 @@ theorem defaultProb_segment_eq {h : ℝ → ℝ} {t : ℕ → ℝ} {lam : ℕ �
       = rexp (-(lam i * (t (i+1) - t i))) := by
     simp only [survivalFromIntensity_const_eq_survivalProbability, survivalProbability,
         constantRateFactor, sub_zero]
-  rw [hazardSurvival_segment_mul ht0 hh i, hflat]
+  rw [survivalFromIntensity_segment_mul ht0 hh i, hflat]
   ring
 
 /-- **The segment hypotheses apply to a genuine two-rate curve.** The hazard equal
 to `2%` on the open segment between `0` and `1` and to `5%` on the open segment
-between `1` and `3` satisfies the hypotheses of `hazardSurvival_piecewise_const` on
+between `1` and `3` satisfies the hypotheses of `survivalFromIntensity_piecewise_const` on
 the quoted grid `0, 1, 3` with distinct segment rates `λ 0 ≠ λ 1`, and the survival at
 the last quoted maturity factorises as `e^(−0.02 · 1) · e^(−0.05 · 2)` — the
 hypotheses of the piecewise-constant theorems are satisfiable, with rates a bootstrap
 would have to distinguish. -/
-theorem hazardSurvival_twoSegments :
+theorem survivalFromIntensity_twoSegments :
     ∃ h : ℝ → ℝ, (∀ s : ℝ, s ∈ Set.uIoo 0 1 → h s = 0.02) ∧
       (∀ s : ℝ, s ∈ Set.uIoo 1 3 → h s = 0.05) ∧
       survivalFromIntensity h 3 = rexp (-(0.02 * 1)) * rexp (-(0.05 * 2)) := by

@@ -6,45 +6,26 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Laws.ExpMin
-public import MathFinLib.Models.Credit.Credit
+public import MathFinLib.Models.Credit.HazardCurve
 
 /-!
-# First-to-default: the basket intensity is the sum of single-name intensities
+# First-to-default: the hazard curves add
 
-In the reduced-form (intensity-based) credit model, each name `i` in a basket
-defaults at an exponential time `τ_i ∼ Exp(rates i)` — the constant-hazard
-survival law of `Probability/Jumps/PoissonInterarrivalIID.lean`, assumed
-calibrated per name. A *first-to-default* (FtD) instrument references the
-basket's first default time `min_i τ_i`.
+A first-to-default instrument references the first default time `min_i τ_i` of a basket. For
+independent names whose survival probabilities are `exp(−∫₀ᵗ hᵢ)`, the first default survives `t`
+with probability `exp(−∫₀ᵗ ∑ᵢ hᵢ)`: the basket has the sum of the hazard curves as its hazard curve.
 
-This file is the finance reading of `Probability/Laws/ExpMin.minimum_survival`
-(minimum of jointly independent exponentials is exponential at the summed
-rate): it rewrites that probability statement in the credit vocabulary of
-`Models/Credit/Credit.lean` and draws the desk-level consequence.
-
-* `firstToDefault_survival` — the basket survival probability *is*
-  `survivalProbability (∑ i, rates i) 0 t`: the FtD time has constant hazard
-  `∑ rates`, i.e. **basket intensity = sum of single-name intensities**
-  (under independence).
-* `firstToDefault_spread_eq_sum_hazards` — consequently the FtD credit
-  spread, read directly off the measure of the survival event, equals
-  `∑ i, rates i`. Since single-name spreads equal single-name hazards
-  (`creditSpread_eq_hazard`), the fair FtD spread is the *sum of the
-  single-name spreads* — and with a common recovery `R` both sides scale by
-  `(1 − R)` (`cdsFairSpread`), so FtD CDS premia are additive across
-  independent names. Independence is the extremal case: default correlation
-  only lowers the FtD spread below this sum.
-
-The probabilistic content (joint independence → product of survivals →
-exponential at the summed rate) lives upstream in `ExpMin.lean`; this file
-deliberately adds *no* new measure theory, only the load-bearing bridge from
-that law to the credit-pricing layer.
+With constant hazards the spread of the basket, `−log P(min_i τ_i > t) / t`, is the sum of the
+hazards. A single-name spread at a constant hazard is that hazard (`creditSpread_eq_hazard`), so the
+first-to-default spread is the sum of the single-name spreads. Dependent default times are in
+`Probability/Dependence/MarshallOlkin.lean`.
 
 ## Main results
 
-* `firstToDefault_survival`: for jointly independent measurable default times `τ_i ∼ Exp(rates i)`
-  with positive rates and `t ≥ 0`, `P(min_i τ_i > t)` is the constant-hazard survival probability
-  at the summed intensity `∑ i, rates i`.
+* `firstToDefault_survivalFromIntensity`: for independent names with hazard curves `hᵢ` integrable on
+  `[0, t]`, `P(min_i τ_i > t)` is the survival probability of the hazard curve `∑ᵢ hᵢ`.
+* `firstToDefault_survival`: for exponential default times `τ_i ∼ Exp(rates i)` with positive rates
+  and `t ≥ 0`, it is the constant-hazard survival probability at the intensity `∑ i, rates i`.
 * `firstToDefault_spread_eq_sum_hazards`: under the same hypotheses and `t > 0`, the spread
   `-log P(min_i τ_i > t) / t` equals `∑ i, rates i`.
 
@@ -55,7 +36,7 @@ that law to the credit-pricing layer.
 
 ## Tags
 
-first-to-default, basket default swap, minimum of exponentials, basket intensity, credit spread,
+first-to-default, basket default swap, hazard curve, basket intensity, credit spread,
 independent defaults, MSC 91G40, JEL G12
 -/
 
@@ -67,6 +48,24 @@ open MeasureTheory ProbabilityTheory
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
   {n : ℕ} {rates : Fin n → ℝ} {τ : Fin n → Ω → ℝ}
+
+/-- **The hazard curve of the first default is the sum of the hazard curves.** If the names default
+independently and each survives `t` with probability `exp(−∫₀ᵗ hᵢ)`, for hazard curves integrable on
+`[0, t]`, then no name has defaulted by `t` with probability `exp(−∫₀ᵗ ∑ᵢ hᵢ)`. -/
+theorem firstToDefault_survivalFromIntensity {h : Fin n → ℝ → ℝ} {t : ℝ}
+    (hh : ∀ i, IntervalIntegrable (h i) volume 0 t)
+    (hsurv : ∀ i, μ {ω | t < τ i ω} = ENNReal.ofReal (survivalFromIntensity (h i) t))
+    (hindep : iIndepFun τ μ) (hn : 0 < n) :
+    μ {ω | t < Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ (fun i : Fin n ↦ τ i ω)}
+      = ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∑ i, h i s) t) := by
+  have hsurv' (i : Fin n) : μ (τ i ⁻¹' Set.Ioi t)
+      = ENNReal.ofReal (survivalFromIntensity (h i) t) := hsurv i
+  rw [setOf_lt_inf'_eq_iInter_preimage hn t,
+    hindep.meas_iInter fun _ ↦ ⟨Set.Ioi t, measurableSet_Ioi, rfl⟩]
+  simp_rw [hsurv']
+  rw [← ENNReal.ofReal_prod_of_nonneg fun i _ ↦ (survivalFromIntensity_pos (h i) t).le]
+  simp only [survivalFromIntensity, cumulativeIntensity]
+  rw [intervalIntegral.integral_finsetSum fun i _ ↦ hh i, ← Finset.sum_neg_distrib, Real.exp_sum]
 
 /-- **First-to-default survival law.** For jointly independent exponential
 default times `τ_i ∼ Exp(rates i)`, the probability that no name has
@@ -81,9 +80,13 @@ theorem firstToDefault_survival
     μ {ω | t < Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩
       (fun i : Fin n ↦ τ i ω)} =
         ENNReal.ofReal (survivalProbability (∑ i, rates i) 0 t) := by
-  rw [minimum_survival hrates_pos hexp_law hindep hmeas hn ht]
-  unfold survivalProbability constantRateFactor
-  rw [sub_zero]
+  have hsurv (i : Fin n) : μ (τ i ⁻¹' Set.Ioi t)
+      = ENNReal.ofReal (survivalFromIntensity (fun _ ↦ rates i) t) := by
+    rw [← Measure.map_apply (hmeas i) measurableSet_Ioi, hexp_law i,
+      expMeasure_Ioi (rates i) (hrates_pos i) ht, survivalFromIntensity_const_exp]
+  rw [firstToDefault_survivalFromIntensity (h := fun i _ ↦ rates i)
+    (fun _ ↦ intervalIntegrable_const) hsurv hindep hn,
+    survivalFromIntensity_const_eq_survivalProbability]
 
 /-- **First-to-default spread additivity.** The FtD credit spread — read
 directly off the measure of the basket survival event — equals the sum of

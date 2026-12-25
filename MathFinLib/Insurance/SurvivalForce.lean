@@ -17,7 +17,7 @@ of mortality, `survivalFromIntensity μ t = exp(−∫₀ᵗ μ)`. The probabili
 function `S_X(t) = P(X > t)`. This file is the seam between them: the force of mortality of the
 lifetime `X` is `μ(u) = −d/du log S_X(u)` (`forceOfMortality`), and the survival function of `X`
 is rebuilt from it, `S_X = survivalFromIntensity μ`, on the interval where it is positive and
-differentiable (`survivalFunction_eq_survivalFromForce`). Hence the survival probability of a
+differentiable (`survivalFunction_eq_survivalFromIntensity_forceOfMortality`). Hence the survival probability of a
 life aged `x` is the exponential of the integrated force,
 `tpₓ = exp(−∫ₓ^{x+t} μ)` (`survive_eq_exp_neg_integral_force`).
 
@@ -40,7 +40,7 @@ here from the mathematics.
 
 ## Main results
 
-* `survivalFunction_eq_survivalFromForce`: `S_X(t) = survivalFromIntensity μ t`, the survival
+* `survivalFunction_eq_survivalFromIntensity_forceOfMortality`: `S_X(t) = survivalFromIntensity μ t`, the survival
   function rebuilt from its force.
 * `survive_eq_exp_neg_integral_force`: `tpₓ = exp(−∫ₓ^{x+t} μ)`.
 * `forceOfMortality_eq_of_survivalFunction_eq`: a lifetime whose survival function is
@@ -78,7 +78,7 @@ continuous on `[0, t]`, differentiable on `(0, t)` and positive at `t`, and the 
 `μ = −(log S_X)'` is integrable on `[0, t]`, then `S_X(t) = exp(−∫₀ᵗ μ) = survivalFromIntensity μ
 t`.
 The age at death is positive almost surely, so `S_X(0) = 1`. -/
-theorem survivalFunction_eq_survivalFromForce [IsProbabilityMeasure P]
+theorem survivalFunction_eq_survivalFromIntensity_forceOfMortality [IsProbabilityMeasure P]
     (hpos : ∀ᵐ ω ∂P, 0 < X ω) {t : ℝ} (ht : 0 ≤ t) (hSt : 0 < survivalFunction P X t)
     (hcont : ContinuousOn (survivalFunction P X) (Set.Icc 0 t))
     (hdiff : ∀ s ∈ Set.Ioo 0 t, DifferentiableAt ℝ (survivalFunction P X) s)
@@ -113,8 +113,8 @@ theorem survive_eq_exp_neg_integral_force [IsProbabilityMeasure P] (hX : Measura
     hint.mono_set (by
       rw [Set.uIcc_of_le hx, Set.uIcc_of_le (hx.trans hxt)]
       exact Set.Icc_subset_Icc le_rfl hxt)
-  have h1 := survivalFunction_eq_survivalFromForce hpos (hx.trans hxt) hSxt hcont hdiff hint
-  have h2 := survivalFunction_eq_survivalFromForce hpos hx hSx
+  have h1 := survivalFunction_eq_survivalFromIntensity_forceOfMortality hpos (hx.trans hxt) hSxt hcont hdiff hint
+  have h2 := survivalFunction_eq_survivalFromIntensity_forceOfMortality hpos hx hSx
     (hcont.mono (Set.Icc_subset_Icc le_rfl hxt))
     (fun s hs ↦ hdiff s ⟨hs.1, hs.2.trans_le hxt⟩) hint_x
   rw [survive_eq_survivalFunction_div hX x ht, h1, h2]

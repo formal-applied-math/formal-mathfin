@@ -13,8 +13,8 @@ public import MathFinLib.Models.Credit.DefaultTime
 
 Under **fractional recovery of market value** (Duffie–Singleton), the effective short rate is
 `r + λ·L`, where `r` is the risk-free rate and `λ·L` is the loss-adjusted hazard. Given that
-rate, `hazardSurvival_lossHazard_split` factors its exponential discount into the risk-free
-discount `exp(−∫ r)` and the survival at `λ·L`. `hazardSurvival_const_lossHazard` gives the
+rate, `survivalFromIntensity_lossHazard_split` factors its exponential discount into the risk-free
+discount `exp(−∫ r)` and the survival at `λ·L`. `survivalFromIntensity_const_lossHazard` gives the
 flat-rate case.
 
 The treasury statement is a contract value. The zero-coupon form of the convention is the
@@ -38,7 +38,7 @@ recovery's per-path scale `R·D(T)/D(τ⁺)` is the instance that closes it.
 
 ## Main results
 
-* `hazardSurvival_lossHazard_split`, `hazardSurvival_const_lossHazard` — the market-value
+* `survivalFromIntensity_lossHazard_split`, `survivalFromIntensity_const_lossHazard` — the market-value
   discount factor at `r + λ·L`.
 * `value_treasuryRecoveryBond` — the treasury-recovery bond's contract value.
 * `value_treasuryRecoveryAtDefault` — the at-default timing has the same value.
@@ -63,7 +63,7 @@ definitions; Berd's discussion of empirical fit concerns a separate question.
 Two relatives of the split are in the library. `thieleFactor_eq_exp_neg_integral`
 (`MathFinLib/Insurance/Mortality.lean`) is its general form: at two integrable forces the Thiele
 factor `exp(−∫ₜˢ δ)·S(s)/S(t)` equals `exp(−∫ₜˢ(δ + μ))`, which at `t = 0`, with `μ` the
-loss-adjusted hazard, is `hazardSurvival_lossHazard_split`. That theorem sits in a limb that
+loss-adjusted hazard, is `survivalFromIntensity_lossHazard_split`. That theorem sits in a limb that
 imports the models, and a model module does not import a limb, so the credit instance is proved
 here. The private `Funding.fundedDiscount_eq` is its constant-rate form.
 
@@ -83,7 +83,7 @@ open Real MeasureTheory intervalIntegral
 exponential discount factors as the risk-free discount `exp(−∫ r)` times the survival at
 `λ·L`. This is the zero-anchored credit instance of `thieleFactor_eq_exp_neg_integral`
 (`MathFinLib/Insurance/Mortality.lean`). -/
-theorem hazardSurvival_lossHazard_split {r lam L : ℝ → ℝ} (T : ℝ)
+theorem survivalFromIntensity_lossHazard_split {r lam L : ℝ → ℝ} (T : ℝ)
     (hr : IntervalIntegrable r volume 0 T)
     (hlamL : IntervalIntegrable (fun s ↦ lam s * L s) volume 0 T) :
     survivalFromIntensity (fun s ↦ r s + lam s * L s) T
@@ -98,10 +98,10 @@ defaultable short rate `r + λ·L` is the flat risk-free discount `exp(−r·T)`
 constant-hazard survival at `λ·L`. It is the public statement, with `L = 1` and the sides
 swapped, of the step that `cdsAnnuity_eq_riskyAnnuity` and `cdsLosses_eq_riskyAnnuity_mul` in
 `Cox.lean` prove inline. -/
-theorem hazardSurvival_const_lossHazard (r lam L T : ℝ) :
+theorem survivalFromIntensity_const_lossHazard (r lam L T : ℝ) :
     survivalFromIntensity (fun _ ↦ r + lam * L) T
       = Real.exp (-(r * T)) * survivalProbability (lam * L) 0 T := by
-  rw [hazardSurvival_lossHazard_split (r := fun _ ↦ r) (lam := fun _ ↦ lam) (L := fun _ ↦ L)
+  rw [survivalFromIntensity_lossHazard_split (r := fun _ ↦ r) (lam := fun _ ↦ lam) (L := fun _ ↦ L)
     (T := T) (hr := intervalIntegrable_const) (hlamL := intervalIntegrable_const)]
   rw [show (∫ s in (0:ℝ)..T, (fun _ ↦ r) s) = r * T from by
     rw [intervalIntegral.integral_const]; simp [mul_comm],

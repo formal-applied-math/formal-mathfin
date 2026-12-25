@@ -527,7 +527,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFinLib/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromIntensity (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFinLib/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFinLib/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromIntensity (forceOfMortality P X) t (survivalFunction_eq_survivalFromIntensity_forceOfMortality), the deterministic calculus of MathFinLib/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,
@@ -556,7 +556,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFinLib/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve survivalFromIntensity h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromIntensity h, and forceOfMortality_eq_of_survivalFunction_eq of MathFinLib/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFinLib/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve survivalFromIntensity h on t ≥ 0 (survivalFunction_eq_survivalFromIntensity), which is the deterministic survivalFromIntensity h, and forceOfMortality_eq_of_survivalFunction_eq of MathFinLib/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,

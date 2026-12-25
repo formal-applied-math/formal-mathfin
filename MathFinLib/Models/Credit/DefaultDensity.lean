@@ -21,7 +21,7 @@ Here `Q = survivalFromIntensity h` (`Models/Credit/HazardCurve.lean`) and the de
 
 ## Calculus layer (no probability)
 
-* `hasDerivAt_hazardSurvival` — `Q' = −λ·Q` at `t`, for `h` locally integrable and
+* `hasDerivAt_survivalFromIntensity` — `Q' = −λ·Q` at `t`, for `h` locally integrable and
   continuous at `t`.
 * `defaultDensity_nonneg` — `λ ≥ 0 ⇒ f ≥ 0`.
 * `integral_defaultDensity` — `∫ₐᵇ f = Q(a) − Q(b)` for continuous `h`;
@@ -53,7 +53,7 @@ mixing) density is not treated.
 
 ## Main results
 
-* `hasDerivAt_hazardSurvival`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h` continuous at
+* `hasDerivAt_survivalFromIntensity`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h` continuous at
   `t`.
 * `integral_defaultDensity`, `integral_defaultDensity_zero`: `∫ₐᵇ f = Q(a) − Q(b)` and
   `∫₀ᵀ f = 1 − Q(T)` for a continuous hazard.
@@ -93,7 +93,7 @@ noncomputable def defaultDensity (h : ℝ → ℝ) (t : ℝ) : ℝ := h t * surv
 /-- **`−dQ/dt = λ·Q`** (Bagaria ch. 16, Calc. 16.2): for a locally integrable hazard `h`
 continuous at `t`, the survival curve has derivative `−f(t)` at `t`. FTC for
 `∫₀ᵗ h` composed with `exp`. -/
-theorem hasDerivAt_hazardSurvival {h : ℝ → ℝ} (hloc : LocallyIntegrable h) {t : ℝ}
+theorem hasDerivAt_survivalFromIntensity {h : ℝ → ℝ} (hloc : LocallyIntegrable h) {t : ℝ}
     (ht : ContinuousAt h t) :
     HasDerivAt (survivalFromIntensity h) (-defaultDensity h t) t := by
   have hH : HasDerivAt (cumHazard h) (h t) t :=
@@ -116,14 +116,14 @@ theorem defaultDensity_nonneg {h : ℝ → ℝ} (hnn : ∀ s, 0 ≤ h s) (t : �
 theorem continuous_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) :
     Continuous (defaultDensity h) :=
   hh.mul (continuous_iff_continuousAt.2 fun _ ↦
-    (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt)
+    (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt)
 
 /-- **Interval default probability**: `∫ₐᵇ f = Q(a) − Q(b)` for a continuous hazard. -/
 theorem integral_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) (a b : ℝ) :
     ∫ s in a..b, defaultDensity h s = survivalFromIntensity h a - survivalFromIntensity h b := by
   have hd : ∀ s, HasDerivAt (fun u ↦ -survivalFromIntensity h u) (defaultDensity h s) s := fun s ↦
       by
-    have := (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt (t := s)).neg
+    have := (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt (t := s)).neg
     rw [neg_neg] at this
     exact this
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)

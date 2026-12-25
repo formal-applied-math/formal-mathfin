@@ -905,7 +905,8 @@ The left column is the name in v4.0.0.
 | v4.0.0 | Now |
 |---|---|
 | `hazardSurvival`, `survivalFromForce` | `survivalFromIntensity`: `exp(−∫₀ᵗ h)` for a hazard rate and for a force of mortality. |
-| `hazardSurvival_zero`, `hazardSurvival_pos`, `hazardSurvival_const_exp`, `hazardSurvival_const_eq_survivalProbability` | The same names with `survivalFromIntensity`. |
+| `hazardSurvival_zero`, `hazardSurvival_pos`, `hazardSurvival_const_exp`, `hazardSurvival_const_eq_survivalProbability`, `hazardSurvival_antitone`, `hazardSurvival_piecewise_const`, `hazardSurvival_segment_mul`, `hazardSurvival_twoSegments`, `hazardSurvival_lossHazard_split`, `hazardSurvival_const_lossHazard`, `hasDerivAt_hazardSurvival`, `survivalFunction_eq_hazardSurvival` | The same names with `survivalFromIntensity`. |
+| `survivalFunction_eq_survivalFromForce` | `survivalFunction_eq_survivalFromIntensity_forceOfMortality` |
 | `force_eq_neg_log_deriv_survival`, `hazard_eq_neg_log_deriv_survival` | `hasDerivAt_neg_log_survivalFromIntensity` |
 | `bull_call_spread_payoff_le` | `antitone_call_payoff` |
 | `am_gm_two`, `geom_mean_le_arith_mean_n` | Mathlib's `Real.geom_mean_le_arith_mean_weighted` |
@@ -927,7 +928,8 @@ The left column is the name in v4.0.0.
 | `fun x t ↦ canonicalPrice k h x t.toNNReal` | `canonicalSurface k h` |
 | `snellContactOn_univ_martingale`, `snellContactOn_univ_expected_payoff`, `snellContactOn_univ_optimal` | `snellContactOn_martingale`, `snellContactOn_expected_payoff`, `snellContactOn_optimal`, for every set of exercise dates. |
 | `isStoppingTime_hittingAfter_of_open` in `Probability.Brownian.BrownianMartingale` | The same name in `Probability.Martingales.ContinuousExit`, for right-continuous paths, any index with a countable dense set and any start of the search. The start is an explicit argument. |
-| module `Probability.Brownian.BrownianQuadraticVariation` (`qv_equals_t`, convergence of the mean) | `QuadraticVariationL2.tendsto_qv` and `tendstoInMeasure_qv`. The structure `BrownianQuadraticVariation` is in `Models.ModelFree.VarianceSwapEquivalence`. |
+| module `Probability.Brownian.BrownianQuadraticVariation` (`qv_equals_t`, convergence of the mean) | `QuadraticVariationL2.tendsto_qv` and `tendstoInMeasure_qv`. The structure `BrownianQuadraticVariation` is gone: `bsLogPrice` and the results on it take Mathlib's `IsPreBrownianReal` and a time in `ℝ≥0`, and `varianceSwap_log_eq_QV_limit_value` states the log contract on the same price. |
+| `integral_max_sub_max_eq` in `Probability.Martingales.LocalTime.ItoTanaka` | The same name in `Probability.Laws.CallTransform`. |
 | `changeOfMeasure_setIntegral_eq` | `changeOfMeasure_setIntegral_eq_of_ae_martingale`, or `martingale_min_withDensity_of_ae_martingale` for the martingale itself. |
 | `SABR.exists_absorbed_of_version`, `SABR.stateOfFwd`, `SABR.fwdOfState`, `SABR.singularDrift` | The same names in `PowerDiffusion`, for the CEV process too. |
 | `ItoFormula` results on `HasC12On` for one real state | The same results with `HasC12OnReal`; `ito_formula_localState_scalar` is stated on an open set `D`. |

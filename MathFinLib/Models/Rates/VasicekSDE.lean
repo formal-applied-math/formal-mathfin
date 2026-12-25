@@ -110,7 +110,7 @@ theorem vasicekSDEMean_at_halfLife (r_0 θ : ℝ) {κ : ℝ} (hκ : 0 < κ) :
   ring
 
 /-- **Variance at `t = 0`** is zero (no diffusion yet). -/
-lemma vasicekSDE_variance_at_zero (σ κ : ℝ) (_hκ : κ ≠ 0) :
+lemma vasicekSDE_variance_at_zero (σ κ : ℝ) :
     vasicekSDEVariance σ κ 0 = 0 := by
   unfold vasicekSDEVariance
   simp

@@ -244,7 +244,7 @@ the Esscher transform, a change of measure by an exponential density.
 * Root: `rate_eq_neg_log_deriv`, `survivalFromIntensity` and
   `hasDerivAt_neg_log_survivalFromIntensity`
   (`Probability/Analysis/ExponentialDiscount.lean`).
-* Mortality and credit are the same object: `survivalFunction_eq_hazardSurvival`
+* Mortality and credit are the same object: `survivalFunction_eq_survivalFromIntensity`
   (`Insurance/SurvivalUnification.lean`); the Cox default time `coxDefaultTime` for a deterministic
   intensity (`Models/Credit/Cox.lean`), and `Cox.defaultTime` for a stochastic one
   (`Models/Credit/CoxConstruction.lean`), with the square-root intensity as the instance
