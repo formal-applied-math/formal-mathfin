@@ -62,7 +62,8 @@ strike `K₂ e^{−r(T₂−T₁)}`.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11th ed., §26.7
-* [J. C. Hull, lecture slides to the 11th ed.][HullOFOD11eSlides], ch. 26, slide 10 for the four compound options (§26.7)
+* [J. C. Hull, lecture slides to the 11th ed.][HullOFOD11eSlides], ch. 26, slide 10 for the four compound
+  options (§26.7)
 * [R. Geske, *The valuation of compound options*][Geske1979]
 * [J. L. Teall, *Beyond Plain Vanilla Options on Stock*][TeallCompoundOptions], part A, pp. 8-9, for
   the four compound formulas without dividends. The call on a put is misprinted there: its asset leg

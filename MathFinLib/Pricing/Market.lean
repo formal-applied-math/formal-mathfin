@@ -93,6 +93,8 @@ prices `q ω = (N 0 / N t)(ω) · Q {ω}` (`price_pay_eq_statePricePricing`), no
   `Market.price_europeanPut_of_numeraire_exp` are the asset, the call and the put;
   `Market.price_pay_obs_eq_integral_map` and `Market.price_europeanCall_eq_integral_map` read
   the first two off the `Q`-law of the asset at `T`.
+* `Market.IsPricingMeasure.le_price_european`, `Market.IsPricingMeasure.price_european_le`: the
+  model-free bounds on the call and the put.
 * `Market.stronglyMeasurable_deflator`: the deflator `N 0 / N T` is `𝓕 T`-measurable.
 * `Market.IsPricingMeasure.of_isEquivProbMeasure`: a measure equivalent to `P` everywhere that
   makes the deflated assets frozen martingales is a pricing measure.
@@ -557,6 +559,91 @@ theorem IsPricingMeasure.antitone_price_europeanCall {M : Market Unit Ω} {T : �
   simp only [price_europeanCall_of_numeraire_exp hN]
   exact mul_le_mul_of_nonneg_left (integral_mono (hint K') (hint K) fun ω ↦
     antitone_call_payoff (M.asset () T ω) hK) (Real.exp_pos _).le
+
+/-- **Model-free lower bounds under a pricing measure.** With a deterministic initial numéraire,
+an asset quoted at `x₀` and a deflator integrable at `T`, the call is worth at least
+`max (x₀ − K Z) 0` and the put at least `max (K Z − x₀) 0`, where `Z` is the price of the
+zero-coupon bond paying at `T`. No law of the asset is assumed. -/
+theorem IsPricingMeasure.le_price_european {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) {n₀ x₀ : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀)
+    (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) (hD : Integrable (M.deflator T) Q) (K : ℝ) :
+    max (x₀ - K * M.price Q (zeroCouponBond T)) 0 ≤ M.price Q (europeanCall K T) ∧
+      max (K * M.price Q (zeroCouponBond T) - x₀) 0 ≤ M.price Q (europeanPut K T) := by
+  have hX := hQ.integrable_deflator_mul_asset hN₀ ()
+  have hm := hQ.integral_deflator_mul_asset_of_ae_eq hN₀ () h0 le_rfl
+  have hZ : M.price Q (zeroCouponBond T) = ∫ ω, M.deflator T ω ∂Q := by
+    rw [price_contract, Contract.value_pay]
+    simp [Payoff.eval]
+  have hpos (ω : Ω) := (M.deflator_pos T ω).le
+  have hC : M.price Q (europeanCall K T)
+      = ∫ ω, max (M.deflator T ω * M.asset () T ω - M.deflator T ω * K) 0 ∂Q := by
+    rw [price_contract, europeanCall, Contract.value_pay]
+    refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+    have e : (europeanCallPayoff K T).eval (scenarioAt M.asset ω)
+        = max (M.asset () T ω - K) 0 := by
+      simp [europeanCallPayoff, Payoff.eval, scenarioAt]
+    simp only [e, mul_max_of_nonneg _ _ (hpos ω), mul_zero, mul_sub]
+  have hP : M.price Q (europeanPut K T)
+      = ∫ ω, max (M.deflator T ω * K - M.deflator T ω * M.asset () T ω) 0 ∂Q := by
+    rw [price_contract, europeanPut, Contract.value_pay]
+    refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+    have e : (europeanPutPayoff K T).eval (scenarioAt M.asset ω)
+        = max (K - M.asset () T ω) 0 := by
+      simp [europeanPutPayoff, Payoff.eval, scenarioAt]
+    simp only [e, mul_max_of_nonneg _ _ (hpos ω), mul_zero, mul_sub]
+  have hCi : Integrable
+      (fun ω ↦ max (M.deflator T ω * M.asset () T ω - M.deflator T ω * K) 0) Q :=
+    (hX.sub (hD.mul_const K)).pos_part
+  have hPi : Integrable
+      (fun ω ↦ max (M.deflator T ω * K - M.deflator T ω * M.asset () T ω) 0) Q :=
+    ((hD.mul_const K).sub hX).pos_part
+  have hpar : M.price Q (europeanCall K T) - M.price Q (europeanPut K T)
+      = x₀ - K * M.price Q (zeroCouponBond T) := by
+    have he (ω : Ω) : max (M.deflator T ω * M.asset () T ω - M.deflator T ω * K) 0
+        - max (M.deflator T ω * K - M.deflator T ω * M.asset () T ω) 0
+        = M.deflator T ω * M.asset () T ω - M.deflator T ω * K := by
+      rw [← neg_sub (M.deflator T ω * M.asset () T ω)]
+      exact max_zero_sub_max_neg_zero_eq_self _
+    rw [hC, hP, hZ, ← integral_sub hCi hPi]
+    simp only [he]
+    rw [integral_sub hX (hD.mul_const K), integral_mul_const, hm, mul_comm K]
+  have hC0 : 0 ≤ M.price Q (europeanCall K T) := by
+    rw [hC]
+    exact integral_nonneg fun _ ↦ le_max_right _ _
+  have hP0 : 0 ≤ M.price Q (europeanPut K T) := by
+    rw [hP]
+    exact integral_nonneg fun _ ↦ le_max_right _ _
+  exact ⟨max_le (by linarith) hC0, max_le (by linarith) hP0⟩
+
+/-- **Model-free upper bounds under a pricing measure.** For a nonnegative asset and strike, with a
+deterministic initial numéraire and an asset quoted at `x₀`, the call is worth at most `x₀` and the
+put at most `K Z`, where `Z` is the price of the zero-coupon bond paying at `T`. -/
+theorem IsPricingMeasure.price_european_le {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω}
+    (hQ : M.IsPricingMeasure T Q) {n₀ x₀ K : ℝ} (hN₀ : ∀ ω, M.numeraire 0 ω = n₀)
+    (h0 : ∀ᵐ ω ∂Q, M.asset () 0 ω = x₀) (hD : Integrable (M.deflator T) Q)
+    (hS : ∀ᵐ ω ∂Q, 0 ≤ M.asset () T ω) (hK : 0 ≤ K) :
+    M.price Q (europeanCall K T) ≤ x₀ ∧
+      M.price Q (europeanPut K T) ≤ K * M.price Q (zeroCouponBond T) := by
+  have hX := hQ.integrable_deflator_mul_asset hN₀ ()
+  have hm := hQ.integral_deflator_mul_asset_of_ae_eq hN₀ () h0 le_rfl
+  have hZ : M.price Q (zeroCouponBond T) = ∫ ω, M.deflator T ω ∂Q := by
+    rw [price_contract, Contract.value_pay]
+    simp [Payoff.eval]
+  have hpos (ω : Ω) := (M.deflator_pos T ω).le
+  constructor
+  · rw [price_contract, europeanCall, Contract.value_pay, ← hm]
+    refine integral_mono_of_nonneg (.of_forall fun ω ↦ ?_) hX ?_
+    · exact mul_nonneg (hpos ω) (by simp [europeanCallPayoff, Payoff.eval, scenarioAt])
+    · filter_upwards [hS] with ω hω
+      refine mul_le_mul_of_nonneg_left ?_ (hpos ω)
+      simp [europeanCallPayoff, Payoff.eval, scenarioAt, hω, hK]
+  · rw [price_contract, europeanPut, Contract.value_pay, hZ, ← integral_const_mul]
+    refine integral_mono_of_nonneg (.of_forall fun ω ↦ ?_) (hD.const_mul K) ?_
+    · exact mul_nonneg (hpos ω) (by simp [europeanPutPayoff, Payoff.eval, scenarioAt])
+    · filter_upwards [hS] with ω hω
+      rw [mul_comm K]
+      refine mul_le_mul_of_nonneg_left ?_ (hpos ω)
+      simp [europeanPutPayoff, Payoff.eval, scenarioAt, hω, hK]
 
 /-- **Law invariance of the price.** A fixed-dated contract has the same price in two markets, on
 two sample spaces, if what it reads has one law: the assets at its observations and the deflator at
