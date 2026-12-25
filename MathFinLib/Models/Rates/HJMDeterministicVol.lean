@@ -76,7 +76,8 @@ open scoped NNReal ENNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralProcessGeneral StochasticFubini
+open ItoIntegralL2 StochasticFubini
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 /-- **The volatility of maturity `w`, switched off after `w`, as a kernel in the time variable**:
 `v ↦ 𝟙_{v ≤ w} σ(v,w)`. For a deterministic volatility it is the kernel of `volTrunc w`. -/
@@ -237,8 +238,8 @@ theorem jointIntegrable_stochTerm {t T : ℝ≥0} (ht : t ≤ H)
     (hS : Measurable fun q : ℝ≥0 × ℝ≥0 × Ω ↦ M.stochTerm q.1 q.2.1 q.2.2) :
     JointIntegrable (fun w ω ↦ M.stochTerm (min w t) w ω) (timeMeasure.restrict (Ioc 0 T)) μ := by
   refine jointIntegrable_of_integrable_lp
-    (fun w ↦ itoProcessCLM hB H t hBmeas (M.volTrunc w))
-    ((itoProcessCLM hB H t hBmeas).integrable_comp hφ) _ ?_
+    (fun w ↦ itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t (M.volTrunc w))
+    ((itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t).integrable_comp hφ) _ ?_
     (Filter.Eventually.of_forall fun w ↦ M.coeFn_itoProcessCLM_volTrunc ht w)
   exact (hS.comp ((measurable_fst.min measurable_const).prodMk
     (measurable_fst.prodMk measurable_snd))).aestronglyMeasurable

@@ -126,14 +126,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:vasicek-integrated-rate"
-title = "The integral of the Vasicek rate from the rate itself"
-statement = "For the Vasicek short rate r, the pathwise integral of r over [0, T] equals almost surely its mean plus the Wiener integral of the volatility integrated over the remaining time, so the bond price is the expectation of the discount factor of the solution of the rate equation. The Ho–Lee rate is the case of zero mean reversion."
-uses = ["thm:stochastic-fubini", "thm:vasicek-short-rate-law"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:clark-ocone"
 title = "Clark–Ocone"
 statement = "For a claim H on Brownian paths that is square-integrable with a square-integrable Malliavin derivative DH, H = E[H] + ∫ E[D_tH | 𝓕_t] dB_t."

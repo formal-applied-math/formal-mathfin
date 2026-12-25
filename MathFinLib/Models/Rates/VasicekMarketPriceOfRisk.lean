@@ -21,8 +21,9 @@ measure `Q_λ = μ.withDensity(exp(−λB_T − λ²T/2))`, dynamics `dr = κ(θ
 with `B^λ_t = B_t + λt`. The risk-adjusted long-run level is `θ − λσ/κ`. In the Lean, `r_T` and
 `∫₀ᵀ r_s ds` are carried in their Wiener representations (`vasicekShortRate_hasLaw_gaussian`,
 `vasicekIntegratedRate`), as elsewhere in the Vasicek layer.
-The equation for `r` is `gaussRatePath_solves_sde` (`Models/Rates/GaussianShortRateSDE.lean`); that
-`vasicekIntegratedRate` is the time integral of the rate is not proved here.
+The equation for `r` is `isScalarSDESolution_gaussRatePath`, and `vasicekIntegratedRate` is the time
+integral of its solution by `setIntegral_gaussRatePath_ae_eq_integratedRate`
+(`Models/Rates/GaussianShortRateSDE.lean`) and `HullWhite.integratedRate_const`.
 `Q_λ` is the measure the library constructs: `isProbabilityMeasure_withDensity_girsanov` shows
 it is a probability measure, and with a filtration `Btheta_isBrownianOn` shows that `B^λ`
 has, on `[0, T]`, the increments of a `Q_λ`-Brownian motion.
@@ -117,8 +118,9 @@ representation `r_T = mean_θ + σ∫₀ᵀ e^{−κ(T−s)} dB_s` has law
 the Cameron–Martin shift `wienerIntegralLp_hasLaw_girsanov` moves the mean of the Wiener integral
 by `−lam·∫₀ᵀ e^{−κ(T−s)} ds = −lam·B(T)` and keeps its variance. By
 `vasicekSDEMean_physical_eq_riskAdjusted` the mean is `vasicekSDEMean r₀ (θ − lam·σ/κ) κ T`, the law
-of the Vasicek short rate at the risk-adjusted level. That the representation solves the SDE is
-cited, not proved. -/
+of the Vasicek short rate at the risk-adjusted level. For continuous paths the representation is
+almost surely the solution of the rate equation under `P` (`Rates.shortRate_ae_eq_gaussRatePath`);
+the equation under `Q_λ`, driven by `B^λ`, is not stated. -/
 theorem vasicekShortRate_hasLaw_girsanov (hB : IsPreBrownianReal B μ) (r₀ θ σ lam : ℝ) {κ : ℝ}
     (hκ : 0 < κ) (T : ℝ≥0) :
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ T

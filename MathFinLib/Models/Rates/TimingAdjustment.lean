@@ -57,7 +57,8 @@ identity as a hypothesis. `futuresForwardBasis_gaussian` is its two-driver insta
 section supplies a second instance in which the short rate and the bond are modelled: the
 Hull–White short rate `r_S` and
 bank account `exp(∫₀ˢ r)` of `Models/Rates/HullWhiteCalibration`, in their Wiener representations
-(that they solve the SDE, and the time-order swap, are cited, not proved there). The covariance
+(`Models/Rates/GaussianShortRateSDE.lean` proves that these are the solution of the rate equation
+and its time integral). The covariance
 identity is now `integral_exp_mul_exp_neg_wienerIntegralLp`, with
 `Cov(r_S, ∫₀ˢ r) = σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2`. The `S`-forward measure
 is `forwardMeasure μ (exp ∘ integratedRate)` — the library's one

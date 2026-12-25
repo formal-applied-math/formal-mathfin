@@ -226,8 +226,7 @@ theorem wienerIsometry_eq_sum_wienerIntegralLp (h : IsBrownianFamily B ℱ μ)
         (.of_eq ?_)))
     ext t
     simp
-  rw [WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM (h.law j) T hBm,
-    ContinuousLinearMap.comp_apply]
+  rw [WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT (h.law j) T hBm]
   change _ = itoIntegralCLMT ((h.law j).isFilteredPreBrownian hBm) T (timeEmbed T
     (natFiltration hBm) (Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe _))
   rw [h1, ← lpLift_timeEmbed (FilteredIto.CommonLift.natural_le (h.filtered j))]

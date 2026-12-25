@@ -308,28 +308,30 @@ theorem exists_subseq_tendstoUniformlyOn_localItoMod {κ : Type*} [Finite κ]
 
 /-! ### Square integrable integrands -/
 
-/-- For an integrand in `L²(dt ⊗ P)` the local integral at the horizon is the `L²` integral. -/
+/-- For an integrand in `L²(dt ⊗ P)` the local integral at each time of the horizon is the `L²`
+integral. -/
 theorem localItoMod_ae_eq_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
-    (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
-    localItoMod hB hσ T =ᵐ[μ] CommonProcessGeneral.itoProcessCLM hB T T (h.toLp _) := by
+    (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) {t : ℝ≥0} (ht : t ≤ T) :
+    localItoMod hB hσ t =ᵐ[μ] CommonProcessGeneral.itoProcessCLM hB T t (h.toLp _) := by
   filter_upwards [localItoMod_eq_continuousMod hB hBc hσ _ h.coeFn_toLp,
-    itoContinuousMod_modification hB T hB.measurable_eval hBc (h.toLp _) le_rfl] with ω h1 h2
-  rw [h1 T le_rfl, h2]
+    itoContinuousMod_modification hB T hB.measurable_eval hBc (h.toLp _) ht] with ω h1 h2
+  rw [h1 t ht, h2]
 
 /-- For an integrand in `L²(dt ⊗ P)` the local integral at the horizon is integrable. -/
 theorem integrable_localItoMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
     Integrable (localItoMod hB hσ T) μ :=
-  ((Lp.memLp _).integrable one_le_two).congr (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h).symm
+  ((Lp.memLp _).integrable one_le_two).congr
+    (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h le_rfl).symm
 
 /-- For an integrand in `L²(dt ⊗ P)` the local integral at the horizon has mean zero. -/
 theorem integral_localItoMod_eq_zero (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∫ ω, localItoMod hB hσ T ω ∂μ = 0 :=
-  (integral_congr_ae (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h)).trans
+  (integral_congr_ae (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h le_rfl)).trans
     (CommonProcessGeneral.integral_itoProcessCLM hB T T _)
 
 section Sum
@@ -388,7 +390,7 @@ theorem exists_subseq_tendsto_sum_localItoMod {κ : Type*} [Fintype κ]
     exact Finset.sum_eq_zero fun k _ ↦ CommonProcessGeneral.integral_itoProcessCLM (hW k) T T _
   · filter_upwards [hae, ae_all_iff.2 fun n ↦ hsum fun k ↦ Φ k ((h k n).toLp _),
       ae_all_iff.2 fun k ↦ ae_all_iff.2 fun n ↦
-        localItoMod_ae_eq_itoProcessCLM (hW k) (hWc k) (hσ k n) (h k n)] with ω h1 h2 h3
+        localItoMod_ae_eq_itoProcessCLM (hW k) (hWc k) (hσ k n) (h k n) le_rfl] with ω h1 h2 h3
     refine h1.congr fun n ↦ ?_
     rw [h2]
     exact Finset.sum_congr rfl fun k _ ↦ (h3 k _).symm
@@ -653,8 +655,7 @@ theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)}
         hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
 
 /-- The drift that Itô's formula gives to `f(t, X_t)` when `X` has the drift `a` and the noise
-coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. For
-one state and one Brownian motion this is `itoDrift2D`. -/
+coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. -/
 def itoDriftND (f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
     (f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ) (p : ℝ × (ι → ℝ)) (a : ι → ℝ) (b : ι → J → ℝ) : ℝ :=
   f_t p + ∑ i, f_x i p * a i + (1 / 2) * ∑ i, ∑ k, f_xx i k p * ∑ m, b i m * b k m

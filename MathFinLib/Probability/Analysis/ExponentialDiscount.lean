@@ -9,6 +9,7 @@ public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # The exponential-discount / cumulative-rate principle
@@ -64,6 +65,7 @@ identity as `rate_eq_neg_log_deriv` below.
   constant-rate factor is `1` over no time, positive, and has yield (spread) equal to its rate;
   `survivalFromIntensity_const`: it is the survival of a constant intensity.
 * `intervalIntegral_exp_neg_mul`: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ`.
+* `hasDerivAt_exp_neg_mul_add_integral`: the solution of `y' = f − κ y` by an integrating factor.
 * `discount_pos`: `exp(-H) > 0` always (so all five discount/survival
   quantities are positive).
 
@@ -154,6 +156,18 @@ lemma intervalIntegral_exp_neg_mul {κ : ℝ} (hκ : κ ≠ 0) (t : ℝ) :
   simp only [neg_mul, mul_zero, neg_zero, smul_eq_mul, integral_exp, Real.exp_zero] at h
   rw [h, inv_neg]
   ring
+
+/-- **The solution of the linear equation `y' = f - κ y`** with `y 0 = y₀` and `f` continuous, by an
+integrating factor: `y t = e^{-κt} (y₀ + ∫₀ᵗ e^{κs} f s ds)`. -/
+theorem hasDerivAt_exp_neg_mul_add_integral {f : ℝ → ℝ} (hf : Continuous f) (κ y₀ t : ℝ) :
+    HasDerivAt (fun t ↦ Real.exp (-(κ * t)) * (y₀ + ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * f s))
+      (f t - κ * (Real.exp (-(κ * t)) * (y₀ + ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * f s))) t := by
+  have hc : Continuous fun s : ℝ ↦ Real.exp (κ * s) * f s := by fun_prop
+  have h1 : HasDerivAt (fun x : ℝ ↦ Real.exp (-(κ * x))) (Real.exp (-(κ * t)) * -κ) t := by
+    simpa using ((hasDerivAt_id t).const_mul κ).neg.exp
+  refine (h1.mul ((hc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add y₀)).congr_deriv ?_
+  have h2 : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by rw [← Real.exp_add]; simp
+  linear_combination f t * h2
 
 /-- **A constant intensity has the constant-rate factor as its survival**:
 `S(T) = exp(−r T)`. -/

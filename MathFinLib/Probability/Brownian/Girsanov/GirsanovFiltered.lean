@@ -47,7 +47,7 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
-open ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
+open ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
@@ -91,7 +91,7 @@ theorem isExpQMartingale_BthetaPredictable_all (hBmeas : ∀ t, Measurable (B t)
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T T' : ℝ≥0) :
     IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
-      (natFiltration hBmeas) (BthetaPred (μ := μ) T hBmeas hpred hbdd) T' := by
+      (natFiltration hBmeas) (BthetaPred B θ T) T' := by
   rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
   exact isExpQMartingale_of_novikov_all hB hBmeas T hpred _
     (processToLpPredictable_coeFn (μ := μ) T hBmeas hpred hbdd)
@@ -100,7 +100,7 @@ theorem isExpQMartingale_BthetaPredictable_all (hBmeas : ∀ t, Measurable (B t)
 include hB in
 /-- **Girsanov's theorem for the filtration (bounded predictable `θ`).** For a bounded predictable
 market price of risk `θ`, under `Q = μ.withDensity(Z_T)` with
-`Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the drift-corrected process `B^θ_u = B_u + driftContinuousMod θ̂ u`
+`Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ²ds)`, the drift-corrected process `B^θ_u = B_u + ∫₀^{u∧T} θ ds`
 is an `𝓕`-pre-Brownian motion for the natural filtration `𝓕` of `B`: adapted, starting at `0`,
 with `N(0, t−s)` increments, and with every increment `B^θ_t − B^θ_s` independent of `𝓕_s`, on all
 of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). It is the bounded case of
@@ -109,7 +109,7 @@ of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). It is the bou
 theorem Btheta_isFilteredPreBrownian_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t))
     {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    IsFilteredPreBrownian (BthetaPred (μ := μ) T hBmeas hpred hbdd) (natFiltration hBmeas)
+    IsFilteredPreBrownian (BthetaPred B θ T) (natFiltration hBmeas)
       (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
   rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
   exact isFilteredPreBrownian_of_novikov hB hBmeas T hpred _
@@ -125,7 +125,7 @@ theorem Btheta_isBrownianReal_predictable_of_bdd (hBmeas : ∀ t, Measurable (B 
     (hcont : ∀ᵐ ω ∂μ, Continuous fun t ↦ B t ω) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    IsBrownianReal (BthetaPred (μ := μ) T hBmeas hpred hbdd)
+    IsBrownianReal (BthetaPred B θ T)
       (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
   rw [withDensity_ZTpred_eq hB hBmeas hpred hbdd T]
   exact isBrownianReal_of_novikov hB hBmeas hcont T hpred _
