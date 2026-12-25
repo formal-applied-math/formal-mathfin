@@ -6,8 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
 public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 
 /-!
@@ -40,13 +40,11 @@ telescoping, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM ItoIntegralL2
-open ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter ItoIntegralL2
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -66,7 +64,7 @@ theorem constDoleans_sub_one_mem_range {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFi
       (⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun z ↦ σ * Real.exp (σ * B z.1 z.2 - σ ^ 2 * (z.1 : ℝ) / 2)) ∧
       (fun ω ↦ Real.exp (σ * B T ω - σ ^ 2 * (T : ℝ) / 2) - 1)
-        =ᵐ[μ] ⇑(FilteredIto.CommonIntegral.itoIntegralCLMT hB T φ) := by
+        =ᵐ[μ] ⇑(FilteredIto.CommonIntegral.itoIntegralCLM hB T φ) := by
   have hf_t (t x : ℝ) : HasDerivAt (fun s ↦ Real.exp (σ * x - σ ^ 2 * s / 2))
       (-(σ ^ 2 / 2) * Real.exp (σ * x - σ ^ 2 * t / 2)) t := by
     have h := ((((hasDerivAt_id t).const_mul (σ ^ 2)).div_const 2).const_sub (σ * x)).exp

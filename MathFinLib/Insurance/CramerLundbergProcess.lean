@@ -23,6 +23,8 @@ for the process itself, `ψ(u) ≤ e^{−R u}` (`cramerLundberg_ruin_le`).
 The counting process is given by its arrival times: `N` counts the claims arrived by `t` when
 `n ≤ N_t ↔ ∑_{k<n} Tₖ ≤ t` (`IsArrivalCount`, almost surely). Nothing here uses that the waiting
 times are exponential except through the embedded theorem; claims and waiting times are nonnegative.
+Nonnegative i.i.d. waiting times with a finite positive mean have such a count
+(`isArrivalCount_arrivalCount_of_iid`).
 
 Under the net-profit condition `c > λ𝔼[X]` and a claim law with a finite exponential moment
 beyond a root's level, the adjustment equation has a positive root

@@ -58,7 +58,7 @@ include hW
 /-- The original probability prices the market when the asset grows at the short rate. -/
 theorem isPricingMeasure_riskNeutral (S r σ : ℝ) (T : ℝ≥0) :
     (market μ hm S r r σ).IsPricingMeasure T μ := by
-  have := hW.isFilteredPreBrownian_natFiltration hm
+  have := hW.isFilteredPreBrownian hm
   refine .of_isEquivProbMeasure ⟨inferInstance, .rfl, .rfl⟩ fun i ↦ ?_
   have he : (market μ hm S r r σ).deflated i =
       fun (t : ℝ≥0) ω ↦ Real.exp (-r * t) * (S * Real.exp ((r - σ ^ 2 / 2) * t + σ * W t ω)) := by
@@ -137,7 +137,7 @@ theorem averageStrike_price_one_fixing {S σ : ℝ} (r : ℝ) {t T : ℝ≥0}
       (market μ hm S r r σ).price μ (averageStrikeCall T ![t]) := by
   exact (condBoundCall_one_fixing S r σ t T hS hσ htT).2.trans (by
     rw [price_market, averageStrikeCall, Contract.value_pay]
-    have hf := value_forwardStartCall (hW.isFilteredPreBrownian_natFiltration hm)
+    have hf := value_forwardStartCall (hW.isFilteredPreBrownian hm)
       (r := r) hS zero_lt_one hσ ht htT
     simpa [forwardStartCall, Contract.value_pay, Payoff.eval_arithmeticMean, Payoff.eval,
       neg_mul] using hf.symm)

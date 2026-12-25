@@ -89,7 +89,7 @@ theorem hasDerivAt_globalLaplaceC (p : Parameters) (u w : Complex)
 
 theorem globalLaplaceC_re_bound (p : Parameters) (u w : Complex)
     (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0)
-    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (T : Real) (hT : 0 ≤ T) :
+    (hκθ : 0 ≤ p.kappa * p.theta) (T : Real) (hT : 0 ≤ T) :
     (globalLaplaceC p u w T).re ≤ (p.r - p.q) * u.re * T := by
   have hd (t : Real) (ht : 0 ≤ t) := Complex.reCLM.hasFDerivAt.comp_hasDerivAt t
     (hasDerivAt_globalLaplaceC p u w hξ hρ hu hw t ht)
@@ -104,7 +104,7 @@ theorem globalLaplaceC_re_bound (p : Parameters) (u w : Complex)
     (by fun_prop) (fun t _ => (hlin t).hasDerivWithinAt) ?_ ⟨hT, le_rfl⟩
   · simp only [globalLaplaceC_zero, Complex.zero_re, mul_zero, le_refl]
   · intro t ht
-    have hn := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hκ hθ)
+    have hn := mul_nonpos_of_nonneg_of_nonpos hκθ
       (globalLaplaceD_re_nonpos p u w hρ hu hw t ht.1)
     simp only [Complex.reCLM_apply, laplaceCarry, modelA, Complex.add_re, Complex.mul_re,
           Complex.mul_im,
@@ -118,13 +118,13 @@ theorem globalAffineTransform_initial (p : Parameters) (u w : Complex) (x v : Re
 
 theorem globalAffineTransform_norm_bound (p : Parameters) (u w : Complex)
     (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (hu : inClosedLaplaceStrip u) (hw : w.re ≤ 0)
-    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (x v t : Real) (hv : 0 ≤ v) (ht : 0 ≤ t) :
+    (hκθ : 0 ≤ p.kappa * p.theta) (x v t : Real) (hv : 0 ≤ v) (ht : 0 ≤ t) :
     ‖globalAffineTransform p u w x v t‖ ≤
       Real.exp ((p.r - p.q) * u.re * t + u.re * x) := by
   unfold globalAffineTransform
   rw [Complex.norm_exp]
   apply Real.exp_le_exp.mpr
-  have hc := globalLaplaceC_re_bound p u w hξ hρ hu hw hκ hθ t ht
+  have hc := globalLaplaceC_re_bound p u w hξ hρ hu hw hκθ t ht
   have hd := mul_nonpos_of_nonpos_of_nonneg
     (globalLaplaceD_re_nonpos p u w hρ hu hw t ht) hv
   simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
@@ -139,7 +139,7 @@ theorem globalAffineTransform_norm_le_one (p : Parameters) (u w : Complex)
     ‖globalAffineTransform p u w x v t‖ ≤ 1 := by
   have hs : inClosedLaplaceStrip u := by constructor <;> simp [hu]
   simpa only [hu, mul_zero, zero_mul, zero_add, Real.exp_zero] using
-    globalAffineTransform_norm_bound p u w hξ hρ hs hw hκ hθ x v t hv ht
+    globalAffineTransform_norm_bound p u w hξ hρ hs hw (mul_nonneg hκ hθ) x v t hv ht
 
 /-- The reciprocal-power estimate that feeds the open-strip uniform-integrability argument. -/
 theorem globalAffineTransform_rpow_bound (p : Parameters) (u w : Complex)
@@ -148,7 +148,7 @@ theorem globalAffineTransform_rpow_bound (p : Parameters) (u w : Complex)
     (x v t : Real) (hv : 0 ≤ v) (ht : 0 ≤ t) :
     ‖globalAffineTransform p u w x v t‖ ^ (1 / u.re) ≤ Real.exp ((p.r - p.q) * t + x) := by
   have hh := Real.rpow_le_rpow (norm_nonneg (globalAffineTransform p u w x v t))
-    (globalAffineTransform_norm_bound p u w hξ hρ hu hw hκ hθ x v t hv ht)
+    (globalAffineTransform_norm_bound p u w hξ hρ hu hw (mul_nonneg hκ hθ) x v t hv ht)
     (one_div_nonneg.mpr hα.le)
   rw [← Real.exp_mul] at hh
   have he : ((p.r - p.q) * u.re * t + u.re * x) * (1 / u.re) = (p.r - p.q) * t + x := by
@@ -169,6 +169,6 @@ theorem exists_global_integrated_riccati (p : Parameters) (u w : Complex)
   exact ⟨hasDerivAt_globalLaplaceD p u w hξ hρ hu hw t ht,
     hasDerivAt_globalLaplaceC p u w hξ hρ hu hw t ht,
     globalLaplaceD_re_nonpos p u w hρ hu hw t ht,
-    globalLaplaceC_re_bound p u w hξ hρ hu hw hκ hθ t ht⟩
+    globalLaplaceC_re_bound p u w hξ hρ hu hw (mul_nonneg hκ hθ) t ht⟩
 
 end MathFinLib.Heston

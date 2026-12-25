@@ -128,10 +128,8 @@ theorem value_continuousCds_legs_eq_iff_const {Q : Measure Ω} [IsProbabilityMea
         (cdsPremiumAccount (coxDefaultTime (fun _ ↦ lam) ξ) c r) =
       (cdsProtectionAtDefault T R).value Q (fun u _ ↦ Real.exp (-(r * u)))
         (defaultIndicator (coxDefaultTime (fun _ ↦ lam) ξ)) ↔ c = lam * (1 - R) := by
-  have hdiv : Filter.Tendsto (cumHazard (fun _ ↦ lam)) Filter.atTop Filter.atTop := by
-    rw [show cumHazard (fun _ ↦ lam) = (fun t : ℝ ↦ lam * t) from funext (cumHazard_const lam)]
-    exact Filter.tendsto_id.const_mul_atTop hlam
-  rw [value_continuousCds_legs_eq_iff continuous_const (fun _ ↦ hlam) hdiv hξmeas hξlaw c r R hT,
+  rw [value_continuousCds_legs_eq_iff continuous_const (fun _ ↦ hlam)
+      (tendsto_cumHazard_const hlam) hξmeas hξlaw c r R hT,
     cdsFairSpreadTV_const r lam R T (NNReal.coe_pos.2 hT)]
   rfl
 

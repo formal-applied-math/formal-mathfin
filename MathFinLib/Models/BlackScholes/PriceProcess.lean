@@ -50,7 +50,6 @@ Black–Scholes, conditional expectation, self-financing, European option, JEL G
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 open MathFinLib MathFinLib.Market MathFinLib.ItoIntegralL2
-open MathFinLib.ItoIntegralProcessContinuousModification
 
 namespace MathFinLib.Contracts.BlackScholes
 

@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
 public import BrownianMotion.StochasticIntegral.UniformIntegrable
 public import BrownianMotion.StochasticIntegral.DoobLp
+public import BrownianMotion.Auxiliary.Martingale
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Martingale.Convergence
@@ -44,7 +45,7 @@ surely to an integrable `M_∞`; for `p > 1` it also converges in `L^p`.
 
   Step 4 (continuous-time bridge, `p > 1`, real-time in-measure): proved as
   `lp_continuous_martingale_tendstoInMeasure`. The increment martingale
-  `Y_n(s) := M(n + s) − M(n)` is built on `shiftedFiltration 𝓕 n` via
+  `Y_n(s) := M(n + s) − M(n)` is built on the shifted filtration `s ↦ 𝓕 (n + s)` via
   `Martingale.sub` of a shifted process and a constant; right-continuity
   transfers from `M`. Degenne's `maximal_ineq_norm` bounds the running max,
   the eLpNorm-triangle + Hölder gives `‖M_(n+1) − M_n‖_1 → 0`, and
@@ -74,10 +75,8 @@ surely to an integrable `M_∞`; for `p > 1` it also converges in `L^p`.
 ## Main definitions
 
 * `discreteSample`: the sample `n ↦ M n` of a continuous-time process at the natural times.
-* `natTimeSubfiltration`: the filtration `k ↦ 𝓕 k` at the natural times.
 * `discreteSampleLimit`: the almost-sure limit of the discrete sample, from Mathlib's
   `Filtration.limitProcess`.
-* `shiftedFiltration`: the filtration `t ↦ 𝓕 (n + t)` on `ℝ≥0`.
 * `incrementProc`: the increment process `Y_n t = M (n + t) − M n`.
 
 ## Main results
@@ -115,24 +114,13 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 noncomputable def discreteSample (M : ℝ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ :=
   M (n : ℝ) ω
 
-/-- Sub-filtration at natural times. -/
-def natTimeSubfiltration (𝓕 : Filtration ℝ mΩ) : Filtration ℕ mΩ where
-  seq n := 𝓕 (n : ℝ)
-  mono' n m hnm := 𝓕.mono (by exact_mod_cast hnm)
-  le' n := 𝓕.le _
-
 /-- A continuous martingale sampled at natural times is a discrete
-    martingale with respect to the natural-time sub-filtration. -/
+    martingale with respect to the filtration `n ↦ 𝓕 n`. -/
 private lemma discreteSample_martingale
     {μ : Measure Ω} {𝓕 : Filtration ℝ mΩ} {M : ℝ → Ω → ℝ}
     (hM : Martingale M 𝓕 μ) :
-    Martingale (discreteSample M) (natTimeSubfiltration 𝓕) μ := by
-  refine ⟨?_, ?_⟩
-  · intro n
-    exact hM.stronglyAdapted (n : ℝ)
-  · intro i j hij
-    have hij' : (i : ℝ) ≤ (j : ℝ) := by exact_mod_cast hij
-    exact hM.2 (i : ℝ) (j : ℝ) hij'
+    Martingale (discreteSample M) (𝓕.indexComap Nat.mono_cast) μ :=
+  hM.indexComap Nat.mono_cast
 
 /-- L^1-norm bound from L^p-norm bound on a finite measure space (Hölder). -/
 lemma eLpNorm_one_le_of_eLpNorm_p
@@ -174,7 +162,7 @@ private lemma discreteSample_l1_bounded
 noncomputable def discreteSampleLimit
     (μ : Measure Ω) (𝓕 : Filtration ℝ mΩ)
     (M : ℝ → Ω → ℝ) : Ω → ℝ :=
-  (natTimeSubfiltration 𝓕).limitProcess (discreteSample M) μ
+  (𝓕.indexComap Nat.mono_cast).limitProcess (discreteSample M) μ
 
 /-- The discrete sample converges a.s. to its limit process. -/
 private lemma discreteSample_ae_tendsto_limitProcess
@@ -195,8 +183,7 @@ private lemma discreteSampleLimit_integrable
     (hbound : ∀ t, eLpNorm (M t) (ENNReal.ofReal p) μ ≤ ENNReal.ofReal R) :
     Integrable (discreteSampleLimit μ 𝓕 M) μ := by
   have hAE : ∀ n, AEStronglyMeasurable (discreteSample M n) μ := fun n ↦
-    (((discreteSample_martingale hM).stronglyMeasurable n).mono
-        ((natTimeSubfiltration 𝓕).le _)).aestronglyMeasurable
+    ((discreteSample_martingale hM).integrable n).aestronglyMeasurable
   have h_memLp : MemLp (discreteSampleLimit μ 𝓕 M) 1 μ :=
     MeasureTheory.Filtration.memLp_limitProcess_of_eLpNorm_bdd hAE
       (discreteSample_l1_bounded hp hM hbound)
@@ -206,7 +193,7 @@ private lemma discreteSampleLimit_integrable
 
     A continuous-time martingale `(M_t)` bounded in `L^p` (`p ≥ 1`)
     sampled at natural times `t = n : ℕ` converges almost surely to an
-    integrable limit `M_∞ := (natTimeSubfiltration 𝓕).limitProcess`.
+    integrable limit `M_∞ := discreteSampleLimit μ 𝓕 M`.
 
     This is the discrete-time skeleton of Theorem 4.3.10. The full
     continuous-time conclusion `Tendsto (fun t : ℝ ↦ M t ω) atTop ...`
@@ -243,8 +230,7 @@ theorem lp_continuous_martingale_tendsto_eLpNorm_at_naturals
         atTop (𝓝 0) := by
   have hp_one_enn : (1 : ℝ≥0∞) ≤ ENNReal.ofReal p := ENNReal.one_le_ofReal.mpr hp.le
   have h_sample_meas : ∀ n, AEStronglyMeasurable (discreteSample M n) μ := fun n ↦
-    (((discreteSample_martingale hM).stronglyMeasurable n).mono
-        ((natTimeSubfiltration 𝓕).le _)).aestronglyMeasurable
+    ((discreteSample_martingale hM).integrable n).aestronglyMeasurable
   exact tendsto_Lp_finite_of_tendsto_ae hp_one_enn ENNReal.ofReal_ne_top h_sample_meas
     (Submartingale.memLp_limitProcess (discreteSample_martingale hM).submartingale
       ((iSup_le fun n : ℕ ↦ hbound (n : ℝ)).trans_lt ENNReal.ofReal_lt_top))
@@ -254,15 +240,6 @@ theorem lp_continuous_martingale_tendsto_eLpNorm_at_naturals
     (discreteSample_ae_tendsto_limitProcess hp.le hM hbound)
 
 /-! ### Step 4: Continuous-time bridge. -/
-
-/-- Shifted filtration on `ℝ≥0` starting at natural index `n`:
-`(shiftedFiltration 𝓕 n).seq t = 𝓕 ((n : ℝ) + t)`. -/
-def shiftedFiltration (𝓕 : Filtration ℝ mΩ) (n : ℕ) : Filtration ℝ≥0 mΩ where
-  seq t := 𝓕 ((n : ℝ) + (t : ℝ))
-  mono' s t hst := 𝓕.mono <| by
-    have : (s : ℝ) ≤ (t : ℝ) := by exact_mod_cast hst
-    linarith
-  le' _ := 𝓕.le _
 
 /-- Shifted continuous-time process `(t : ℝ≥0) ↦ M ((n : ℝ) + t)`. -/
 private noncomputable def shiftedProc (M : ℝ → Ω → ℝ) (n : ℕ) (t : ℝ≥0) (ω : Ω) : ℝ :=
@@ -278,34 +255,21 @@ noncomputable def incrementProc (M : ℝ → Ω → ℝ) (n : ℕ) (t : ℝ≥0)
 
 private lemma shiftedProc_martingale {μ : Measure Ω} {𝓕 : Filtration ℝ mΩ}
     {M : ℝ → Ω → ℝ} (hM : Martingale M 𝓕 μ) (n : ℕ) :
-    Martingale (shiftedProc M n) (shiftedFiltration 𝓕 n) μ := by
-  refine ⟨fun t ↦ hM.stronglyMeasurable _, fun s t hst ↦ ?_⟩
-  have h_le : (n : ℝ) + (s : ℝ) ≤ (n : ℝ) + (t : ℝ) := by
-    have hs_le_t : (s : ℝ) ≤ (t : ℝ) := by
-      exact_mod_cast hst
-    linarith
-  exact hM.condExp_ae_eq h_le
+    Martingale (shiftedProc M n) (𝓕.indexComap (NNReal.coe_mono.const_add (n : ℝ))) μ :=
+  hM.indexComap (NNReal.coe_mono.const_add (n : ℝ))
 
 private lemma constProc_martingale {μ : Measure Ω} [IsFiniteMeasure μ] {𝓕 : Filtration ℝ mΩ}
     {M : ℝ → Ω → ℝ} (hM : Martingale M 𝓕 μ) (n : ℕ) :
-    Martingale (constProc M n) (shiftedFiltration 𝓕 n) μ := by
-  have h_le_shifted : ∀ s : ℝ≥0,
-      (𝓕 (n : ℝ) : MeasurableSpace Ω) ≤ (shiftedFiltration 𝓕 n).seq s := fun s ↦
-    𝓕.mono (by
-      have hs_nonneg : (0 : ℝ) ≤ (s : ℝ) := s.coe_nonneg
-      linarith)
-  refine ⟨fun t ↦ (hM.stronglyMeasurable _).mono (h_le_shifted t), fun s _t _hst ↦ ?_⟩
-  have hM_meas : StronglyMeasurable[(shiftedFiltration 𝓕 n).seq s] (M (n : ℝ)) :=
-    (hM.stronglyMeasurable _).mono (h_le_shifted s)
-  change μ[fun ω ↦ M (n : ℝ) ω | (shiftedFiltration 𝓕 n).seq s] =ᵐ[μ] fun ω ↦ M (n : ℝ) ω
-  rw [condExp_of_stronglyMeasurable ((shiftedFiltration 𝓕 n).le _) hM_meas (hM.integrable _)]
+    Martingale (constProc M n) (𝓕.indexComap (NNReal.coe_mono.const_add (n : ℝ))) μ :=
+  martingale_const_fun _ μ ((hM.stronglyMeasurable _).mono
+    (𝓕.mono (le_add_of_nonneg_right (NNReal.coe_nonneg _)))) (hM.integrable _)
 
 private lemma incrementProc_eq_sub (M : ℝ → Ω → ℝ) (n : ℕ) :
     incrementProc M n = shiftedProc M n - constProc M n := rfl
 
 private lemma incrementProc_martingale {μ : Measure Ω} [IsFiniteMeasure μ] {𝓕 : Filtration ℝ mΩ}
     {M : ℝ → Ω → ℝ} (hM : Martingale M 𝓕 μ) (n : ℕ) :
-    Martingale (incrementProc M n) (shiftedFiltration 𝓕 n) μ := by
+    Martingale (incrementProc M n) (𝓕.indexComap (NNReal.coe_mono.const_add (n : ℝ))) μ := by
   rw [incrementProc_eq_sub]
   exact (shiftedProc_martingale hM n).sub (constProc_martingale hM n)
 

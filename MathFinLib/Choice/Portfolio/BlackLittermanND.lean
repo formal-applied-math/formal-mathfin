@@ -232,8 +232,8 @@ lemma blLoss_eq_convexQP_obj {n m : ℕ} (π : Fin n → ℝ) (Q : Fin m → ℝ
     rw [← mulVec_mulVec, dotProduct_comm _ μ, dotProduct_mulVec μ Pᵀ, vecMul_transpose]
   simp only [blLoss, ConvexQP.obj, blPrecisionWeightedMean, blPosteriorPrecision, mulVec_sub,
     sub_dotProduct, dotProduct_sub, add_mulVec, dotProduct_add, add_dotProduct, neg_dotProduct]
-  rw [dotProduct_mulVec_symm_comm hO Q (P *ᵥ μ), hPOQ, hPOP,
-    dotProduct_mulVec_symm_comm hS π μ, dotProduct_comm (Sg_inv *ᵥ π) μ]
+  rw [hO.dotProduct_mulVec_comm (x := Q) (y := P *ᵥ μ), hPOQ, hPOP,
+    hS.dotProduct_mulVec_comm (x := π) (y := μ), dotProduct_comm (Sg_inv *ᵥ π) μ]
   ring
 
 /-- **The Black–Litterman posterior mean minimises the mixed-estimation loss.** If

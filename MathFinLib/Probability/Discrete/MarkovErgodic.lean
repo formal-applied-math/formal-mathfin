@@ -55,7 +55,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S] [MeasurableSpace S] [Measurable
 /-- **The ergodic theorem for finite Markov chains, in mean square** (Saporito Theorem 1.4.32,
 finite state space): for an irreducible chain with stationary distribution `π`, started at any
 state `i`, the time average `(1/n) ∑_{k<n} f(X_k)` converges to `∑ⱼ πⱼ f(j)` in `L²`. -/
-theorem tendsto_integral_sq_timeAverage (hirr : IsIrreducible (transitionMatrix K))
+theorem tendsto_integral_sq_timeAverage (hirr : (transitionMatrix K).IsIrreducible)
     {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary (transitionMatrix K) π) (f : S → ℝ) :
     Tendsto (fun n : ℕ ↦ ∫ ω, ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, f (ω k)
         - ∑ j, π.weights j * f j) ^ 2 ∂chainLaw K i) atTop (𝓝 0) := by
@@ -94,7 +94,7 @@ theorem tendsto_integral_sq_timeAverage (hirr : IsIrreducible (transitionMatrix 
 
 /-- **Occupation frequencies**: the fraction of time `(1/n) #{k < n : X_k = j}` that the chain
 spends in the state `j` converges to `π j` in mean square. -/
-theorem tendsto_integral_sq_occupation (hirr : IsIrreducible (transitionMatrix K))
+theorem tendsto_integral_sq_occupation (hirr : (transitionMatrix K).IsIrreducible)
     {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary (transitionMatrix K) π) (j : S) :
     Tendsto (fun n : ℕ ↦ ∫ ω, ((n : ℝ)⁻¹ * ∑ k ∈ Finset.range n, (if ω k = j then (1 : ℝ) else 0)
         - π.weights j) ^ 2 ∂chainLaw K i) atTop (𝓝 0) := by

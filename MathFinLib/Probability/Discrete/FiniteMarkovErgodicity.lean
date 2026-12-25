@@ -58,10 +58,10 @@ lemma pow_mul_pow_le_pow_add (hP : P ∈ rowStochastic ℝ S) (n m : ℕ) (i j k
 
 /-- The `n`-step return probabilities of an irreducible stochastic matrix are not summable:
 `∑ₙ (Pⁿ) i i = ∞`. -/
-lemma not_summable_pow_diag (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P) (i : S) :
+lemma not_summable_pow_diag (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible) (i : S) :
     ¬ Summable fun n : ℕ ↦ (P ^ n) i i := fun hs ↦ by
   have hcol (j : S) : Summable fun n : ℕ ↦ (P ^ n) i j := by
-    obtain ⟨m, hm⟩ := hirr j i
+    obtain ⟨m, -, hm⟩ := exists_pow_pos hirr j i
     refine Summable.of_nonneg_of_le (fun n ↦ nonneg_of_mem_rowStochastic (pow_mem hP n))
       (fun n ↦ ?_) (((summable_nat_add_iff m).2 hs).mul_left (((P ^ m) j i)⁻¹))
     calc (P ^ n) i j = ((P ^ m) j i)⁻¹ * ((P ^ n) i j * (P ^ m) j i) := by field_simp
@@ -79,7 +79,7 @@ variable [MeasurableSpace S] [MeasurableSingletonClass S] (K : S → PMF S)
 
 /-- **Recurrence of a finite irreducible chain**: the chain started at `i` returns to `i` with
 probability one. -/
-theorem chainLaw_return_eq_one_of_isIrreducible (hirr : IsIrreducible (transitionMatrix K))
+theorem chainLaw_return_eq_one_of_isIrreducible (hirr : (transitionMatrix K).IsIrreducible)
     (i : S) : chainLaw K i {ω | ∃ n, 0 < n ∧ ω n = i} = 1 := by
   rw [chainLaw_return_eq_one_iff_tsum_eq_top]
   by_contra h
@@ -89,14 +89,14 @@ theorem chainLaw_return_eq_one_of_isIrreducible (hirr : IsIrreducible (transitio
 /-- A finite irreducible chain visits its starting state infinitely often with probability
 one. -/
 theorem chainLaw_visits_infinitely_often_of_isIrreducible
-    (hirr : IsIrreducible (transitionMatrix K)) (i : S) :
+    (hirr : (transitionMatrix K).IsIrreducible) (i : S) :
     chainLaw K i (limsup (fun n ↦ {ω : ℕ → S | ω n = i}) atTop) = 1 :=
   chainLaw_visits_infinitely_often_eq_one K i (chainLaw_return_eq_one_of_isIrreducible K hirr i)
 
 end Chain
 
 /-- A stationary distribution of an irreducible stochastic matrix charges every state. -/
-lemma IsStationary.weights_pos (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P)
+lemma IsStationary.weights_pos (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary P π) (j : S) : 0 < π.weights j := by
   obtain ⟨i₁, hi₁⟩ : ∃ i, 0 < π.weights i := by
     by_contra h

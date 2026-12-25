@@ -79,7 +79,6 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
