@@ -91,7 +91,8 @@ theorem integral_eq_of_brownian_replication {a : ℝ}
         (σ j) (hs j) ht] with ω hw
       simp only [Pi.sub_apply, min_eq_left ht, min_eq_left (show 0 ≤ T from zero_le),
         pricePath, zero_add, hw]
-    rw [← gainsFunctional_apply, gainsFunctional_eq_zero T hBmeas (σ j) hD hr he hp]
+    rw [← gainsFunctional_apply (hB := hB),
+      gainsFunctional_eq_zero (hB := hB) T hBmeas (σ j) hD hr he hp]
     rfl
   rw [inner_sub_right, sub_eq_zero, ← integral_eq_inner_density hD hr,
     ← integral_eq_inner_density hD hr] at he
@@ -190,7 +191,7 @@ theorem exists_brownian_replication_iff_bounded_changes (hBc : ∀ ω, Continuou
     ∀ R : Measure Ω, IsEquivProbMeasure μ R → R ≤ (2 : ℝ≥0∞) • μ →
       (∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) R) →
       (∫ ω, H ω ∂R) = a := by
-  rw [← mem_brownianPortfolioGains_iff]
+  rw [← mem_brownianPortfolioGains_iff hB hBmeas σ]
   constructor
   · intro h R hr hb hxR
     have := hr.isProb
