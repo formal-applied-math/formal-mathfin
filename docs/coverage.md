@@ -4788,7 +4788,7 @@ the measure theory in `MathFinLib/Probability/Analysis/MixingJensen.lean`). Unde
 mixing law and a horizon `T ≥ 0`, for a random hazard rate `h` with nonnegative sections, jointly
 measurable in `(s, ω)`, with paths interval-integrable on `[0, T]` almost surely and integrated
 intensity integrable in the mean, `cox_mixingSurvival_ge_meanIntensitySurvival` proves that the
-mixed survival `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least `hazardSurvival` of the mean-intensity
+mixed survival `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least `survivalFromIntensity` of the mean-intensity
 hazard (Jensen for `Real.exp` through `ConvexOn.map_integral_le`, with Fubini moving the mean
 inside the time integral). `cox_mixingSurvival_gt_or_intensityConst` proves Bagaria's strict
 reading (Calc. 16.10) as a dichotomy: the integrated intensity is almost surely its own mean, or
@@ -6573,7 +6573,7 @@ Corpus 535 → 537.
 satisfies `B(0) = 0` and `B' = 1 − κB − ½σ²B²` at every `T`, for `κ² + 2σ² > 0`
 (`hasDerivAt_cirBondB`), and `A(T) = (2κθ/σ²)·log(2γe^{(κ+γ)T/2}/D(T))` satisfies `A(0) = 0` and
 `A' = −κθB`, for `σ ≠ 0` (`hasDerivAt_cirBondA`). `A` is the log of the factor that `vasicekBondA`
-calls `A`. Like `vasicekDeterministic_solves_ODE`, this checks a closed form against its equation;
+calls `A`. Like `hasDerivAt_vasicekSDEMean`, this checks a closed form against its equation;
 the Vasicek counterpart of `B` is `vasicekBondB`, which it equals at `σ = 0` (not yet stated). Only
 these equations are proved here; that the closed form is the bond price was proved later
 (`mf-cir-bond-expectation`).

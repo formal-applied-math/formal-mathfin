@@ -895,3 +895,47 @@ column says where their results are now. The names are relative to `MathFinLib`.
 | `Probability.Brownian.Ito.ItoDriftBlock`, `ItoDriftExpectation`, `ItoDriftGapDecay`, `ItoDriftIncrementEnergy`, `ItoDriftMomentBounds`, `ItoDriftQuadraticCorrections`, `ItoDriftTaylorRemainder`, `ItoDriftWeightedIsometry` | `Probability.Brownian.SDE.ItoExpectation` |
 | `Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed`, `ItoFormulaAdaptedTD`, `ItoFormulaAdaptedUnbounded`, `ItoFormulaTwoFactorCutoff`, `ItoFormulaTwoFactorLocal`, `ItoFormulaTwoFactorTaylor`; `Probability.Brownian.Ito.Filtered.ContAdaptedDensity`, `DriftContinuous`, `ItoFormulaL2`, `ItoFormulaTime` | `Probability.Brownian.Ito.Filtered.PredictableItoFormula`, `LocalItoFormulaScalar` and `ItoDifferential` |
 | `Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite`, `ItoProcessLocalMartingale` | `Probability.Brownian.Ito.Filtered.ItoHalfLine` and `HasItoDifferential.isLocalMartingale_iff` |
+
+# Changes after v4.0.0
+
+The left column is the name in v4.0.0.
+
+## One survival curve, and other copies
+
+| v4.0.0 | Now |
+|---|---|
+| `hazardSurvival`, `survivalFromForce` | `survivalFromIntensity`: `exp(−∫₀ᵗ h)` for a hazard rate and for a force of mortality. |
+| `hazardSurvival_zero`, `hazardSurvival_pos`, `hazardSurvival_const_exp`, `hazardSurvival_const_eq_survivalProbability` | The same names with `survivalFromIntensity`. |
+| `force_eq_neg_log_deriv_survival`, `hazard_eq_neg_log_deriv_survival` | `hasDerivAt_neg_log_survivalFromIntensity` |
+| `bull_call_spread_payoff_le` | `antitone_call_payoff` |
+| `am_gm_two`, `geom_mean_le_arith_mean_n` | Mathlib's `Real.geom_mean_le_arith_mean_weighted` |
+| `asian_payoff_geom_le_arith_two` | `asian_payoff_geom_le_arith_n` |
+| `couponBondPrice_strictAnti` | `strictAnti_bondPortfolioValue`, for any positive payments. |
+| `bootstrap_solve_second` | `existsUnique_discount_of_couponBonds`, for bonds at `n` dates. |
+| module `Models.Rates.Vasicek` (`vasicekDeterministic` and its lemmas) | `Models.Rates.VasicekSDE` (`vasicekSDEMean`), the mean of the short rate itself. |
+| `integral_exp_mul_gammaMeasure` | `mgf_id_gammaMeasure` |
+| `integral_compoundPoisson_mgf_gammaMeasure` | `integral_exp_mul_compoundPoissonMeasure_gammaMeasure` |
+| `exists_profitable_swap_iff`, `exists_profitable_reverse_swap_iff` | `exists_profitable_swapOut_iff`, for either direction. |
+| `sortinoRatio_scale_invariant`, `sortinoRatio_translation`, `informationRatio_scale_invariant` | `performanceRatios_leverage` |
+| `almgrenChrissPath_mem_executionPaths`, `isMinOn_almgrenChrissPath` | `executionPath_mem_executionPaths`, `isMinOn_executionPath`, for every `c ≥ 0`; with `c = 0` the path is the straight line. |
+
+## Corpus entries that are part of another one
+
+Each was a lemma of a stronger entry, which now states it or uses it.
+
+| Entry | Now |
+|---|---|
+| `mf-am-gm-two`, `mf-geom-mean-arith-mean-n` | Mathlib's `Real.geom_mean_le_arith_mean_weighted`, used in `mf-asian-geom-price-le-arith`. |
+| `mf-asian-geom-le-arith-two` | `mf-asian-geom-price-le-arith`, which states the payoff bound for any number of dates. |
+| `mf-annuity-due-closed-form` | `mf-life-annuity-due-constant-force` |
+| `mf-bsd1-K-deriv`, `mf-bsd2-K-deriv` | `mf-cash-digital-strike` |
+| `mf-butterfly-payoff-nonneg` | `mf-contract-butterfly-price-nonneg`, for the price in a market. |
+| `mf-capped-call-bull-spread` | `mf-contract-capped-call` |
+| `mf-lookback-payoff-ge-vanilla` | `mf-lookback-call-ge-bs-call`, for the price. |
+| `mf-impliedvol-bracket` | `mf-impliedvol-bisection` |
+| `mf-integral-log-forward`, `mf-log-forward-bsTerminal`, `mf-variance-swap-log` | `mf-variance-swap-equivalence` |
+| `mf-price-law-change-of-variables` | `mf-jump-diffusion-price-law` |
+| `mf-markowitz-n-scaling` | Removed: a lemma of the library, `MathFinLib.smul_dotProduct_mulVec_smul`. |
+| `mf-tracking-error-cauchy-bound` | `mf-tracking-error-self` |
+| `mf-sortino-scale-invariant`, `mf-sortino-translation` | `mf-information-ratio-scale-invariant`, on all the performance ratios. |
+| `mf-mm-riccati`, `mf-mm-matrix-riccati` | `mf-mm-matrix-value` |
