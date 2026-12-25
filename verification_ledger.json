@@ -5624,6 +5624,13 @@
       "input_hash": "48deab9714e2f104cb250422bad9c6e7c9415d91b7879cf96eddb384be88802f",
       "verified_at_commit": "4323d24"
     },
+    "mf-ishii-theorem-on-sums": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-25",
+      "elapsed_s": 12.1,
+      "input_hash": "84083d5f7cb2daa14ba8e030a171053fd4b87073906a6eb5900f29ff972290a8",
+      "verified_at_commit": "1b4900f04"
+    },
     "mf-ito-by-parts-finite-variation": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-24",
@@ -9026,6 +9033,20 @@
       "input_hash": "9a612e8f12cfe214d844adb1fc6bf95cd789fc77b29c9e389969f67cf2362ca7",
       "verified_at_commit": "a0a459d"
     },
+    "mf-viscosity-comparison-discounted-hjb": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-25",
+      "elapsed_s": 11.5,
+      "input_hash": "b64b8596d88d9dabb2446b360ef1bf38de18abb759756bd57b3abdfe3e091a57",
+      "verified_at_commit": "1b4900f04"
+    },
+    "mf-viscosity-stability-locally-uniform": {
+      "benchmark_file": "stochastic_foundations.json",
+      "date": "2026-12-25",
+      "elapsed_s": 10.6,
+      "input_hash": "172a54f9ba52bbfb4ffcce6bccffaa2a12abc3a37c542ebb6cce0c3a584794fb",
+      "verified_at_commit": "1b4900f04"
+    },
     "mf-vnm-expected-utility": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-22",
@@ -9140,17 +9161,17 @@
     },
     "mf-zakai-density-bound": {
       "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.5,
-      "input_hash": "63218fed84e7b175d56c9a6c960025b7b8d2670d64dba48983c80b5bb879b5c8",
-      "verified_at_commit": "f43e4a0"
+      "date": "2026-12-25",
+      "elapsed_s": 12.3,
+      "input_hash": "7826a1b8d10d3ab9f0e7732748310f8c8d33d5f89f934c43092d28783e498936",
+      "verified_at_commit": "1b4900f04"
     },
     "mf-zakai-uniqueness-singular-control": {
       "benchmark_file": "stochastic_calculus.json",
-      "date": "2026-12-24",
-      "elapsed_s": 2.1,
-      "input_hash": "0176284a300a633f488c6907e68216216198ae9436e2c6246b987692195e96e0",
-      "verified_at_commit": "f43e4a0"
+      "date": "2026-12-25",
+      "elapsed_s": 11.5,
+      "input_hash": "705c761ed5e6d1fe78a840fffa9910d091104e243ae5f51dd3dc8e5fa7d30a4d",
+      "verified_at_commit": "1b4900f04"
     },
     "mf-zcb-convexity": {
       "benchmark_file": "interest_rates.json",
