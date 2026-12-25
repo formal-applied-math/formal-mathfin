@@ -369,6 +369,7 @@ public import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 -- and on an infinite horizon, for a value in time and state and for a discounted reward
 public import MathFinLib.Probability.Brownian.SDE.HJBVerificationInfinite
+public import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 -- backward stochastic differential equations
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Brownian.SDE.BackwardEquation
