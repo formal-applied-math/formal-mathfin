@@ -316,6 +316,7 @@ graph TD
   hedgedEntropicRisk["Entropic risk after trading"]:::proved
   jumpDiffusionDrivers["The drivers of a jump-diffusion"]:::proved
   marketUpperPrice["The upper market price"]:::proved
+  simpleItoIntegral["Itô integral of a simple process"]:::proved
   stochasticExponential["Stochastic exponential of a process with jumps"]:::proved
   stockPriceModel["Stock-price model"]:::proved
   aaveHealthFactorBound["Aave multi-asset health factor: a liquidation bound"]:::proved
@@ -1156,6 +1157,7 @@ graph TD
   market --> marketUpperPrice
   pricingFunctional --> marketUpperPrice
   pricingMeasure --> marketUpperPrice
+  filteredBrownianMotion --> simpleItoIntegral
   integralOperator --> stochasticExponential
   quadraticCovariation --> stochasticExponential
   contract --> stockPriceModel
@@ -1985,6 +1987,7 @@ graph TD
   quantileTransform --> worstCaseVarCompleteMixability
   filteredBrownianMotion --> localItoPathwiseSquareIntegrable
   itoIntegralClm --> localItoPathwiseSquareIntegrable
+  simpleItoIntegral --> localItoPathwiseSquareIntegrable
   spxVixPotentials --> spxVixCalibratingWeights
   americanPutValue --> americanPutDominatesEuropean
   brownianMotion --> americanPutDominatesEuropean
@@ -2009,6 +2012,7 @@ graph TD
   filteredBrownianMotion --> bracketCompensator
   fullHorizonItoIntegral --> bracketCompensator
   itoIntegralClm --> bracketCompensator
+  simpleItoIntegral --> bracketCompensator
   isometryExtension --> bracketCompensator
   brownianFamily --> brownianUnhedgeableClaim
   brownianMotion --> brownianUnhedgeableClaim
@@ -2016,6 +2020,7 @@ graph TD
   filteredBrownianMotion --> brownianUnhedgeableClaim
   fullHorizonItoIntegral --> brownianUnhedgeableClaim
   itoIntegralClm --> brownianUnhedgeableClaim
+  simpleItoIntegral --> brownianUnhedgeableClaim
   isometryExtension --> brownianUnhedgeableClaim
   entropyProjection --> calibrationIntegrablePotentials
   csiszarInequality --> calibrationIntegrablePotentials
@@ -2173,6 +2178,7 @@ graph TD
   fullHorizonItoIntegral --> hjmAffineModels
   hjmModel --> hjmAffineModels
   itoIntegralClm --> hjmAffineModels
+  simpleItoIntegral --> hjmAffineModels
   wienerIntegral --> hjmAffineModels
   isometryExtension --> hjmAffineModels
   zeroCouponBondPrice --> hjmAffineModels
@@ -2182,6 +2188,7 @@ graph TD
   fullHorizonItoIntegral --> hoLeeHjm
   hjmModel --> hoLeeHjm
   itoIntegralClm --> hoLeeHjm
+  simpleItoIntegral --> hoLeeHjm
   wienerIntegral --> hoLeeHjm
   isometryExtension --> hoLeeHjm
   market --> insuredMarket
@@ -2207,6 +2214,7 @@ graph TD
   filteredBrownianMotion --> itoFormulaFamilyRandomStart
   fullHorizonItoIntegral --> itoFormulaFamilyRandomStart
   itoIntegralClm --> itoFormulaFamilyRandomStart
+  simpleItoIntegral --> itoFormulaFamilyRandomStart
   isometryExtension --> itoFormulaFamilyRandomStart
   brownianMotion --> jamshidianSwaption
   contract --> jamshidianSwaption
@@ -2321,6 +2329,7 @@ graph TD
   filteredBrownianMotion --> stochasticFubiniProcess
   fullHorizonItoIntegral --> stochasticFubiniProcess
   itoIntegralClm --> stochasticFubiniProcess
+  simpleItoIntegral --> stochasticFubiniProcess
   doobMaximalInequality --> stochasticFubiniProcess
   isometryExtension --> stochasticFubiniProcess
   blackScholesLaw --> sviTailCondition
@@ -2396,6 +2405,7 @@ graph TD
   itoIntegralClm --> bracketQuadraticVariation
   localMartingale --> bracketQuadraticVariation
   quadraticCovariation --> bracketQuadraticVariation
+  simpleItoIntegral --> bracketQuadraticVariation
   bracketCompensator --> bracketQuadraticVariation
   continuousMartingaleBracket --> bracketQuadraticVariation
   doobMaximalInequality --> bracketQuadraticVariation
@@ -2414,6 +2424,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> bracketsIffItoIntegrals
   localMartingale --> bracketsIffItoIntegrals
   matrixBracket --> bracketsIffItoIntegrals
+  simpleItoIntegral --> bracketsIffItoIntegrals
   doobMaximalInequality --> bracketsIffItoIntegrals
   isometryExtension --> bracketsIffItoIntegrals
   levyCharacterizationFamily --> bracketsIffItoIntegrals
@@ -2496,6 +2507,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> doobRepresentation
   localMartingale --> doobRepresentation
   matrixBracket --> doobRepresentation
+  simpleItoIntegral --> doobRepresentation
   doobMaximalInequality --> doobRepresentation
   isometryExtension --> doobRepresentation
   levyCharacterizationFamily --> doobRepresentation
@@ -2587,6 +2599,7 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaFamilyLocalEnergy
   itoIntegralClm --> itoFormulaFamilyLocalEnergy
   localItoPathwiseSquareIntegrable --> itoFormulaFamilyLocalEnergy
+  simpleItoIntegral --> itoFormulaFamilyLocalEnergy
   isometryExtension --> itoFormulaFamilyLocalEnergy
   itoFormulaFamilyRandomStart --> itoFormulaFamilyLocalEnergy
   brownianMotion --> itoIntegralIsSemimartingaleIntegral
@@ -2595,6 +2608,7 @@ graph TD
   integralOperator --> itoIntegralIsSemimartingaleIntegral
   itoIntegralClm --> itoIntegralIsSemimartingaleIntegral
   localItoPathwiseSquareIntegrable --> itoIntegralIsSemimartingaleIntegral
+  simpleItoIntegral --> itoIntegralIsSemimartingaleIntegral
   doobMaximalInequality --> itoIntegralIsSemimartingaleIntegral
   isometryExtension --> itoIntegralIsSemimartingaleIntegral
   brownianFamily --> itoProcessByPartsFiniteVariation
@@ -2603,6 +2617,7 @@ graph TD
   fullHorizonItoIntegral --> itoProcessByPartsFiniteVariation
   itoIntegralClm --> itoProcessByPartsFiniteVariation
   localItoPathwiseSquareIntegrable --> itoProcessByPartsFiniteVariation
+  simpleItoIntegral --> itoProcessByPartsFiniteVariation
   isometryExtension --> itoProcessByPartsFiniteVariation
   contract --> jumpDiffusionMarketIncomplete
   contractValue --> jumpDiffusionMarketIncomplete
@@ -2705,6 +2720,7 @@ graph TD
   fullHorizonItoIntegral --> sdeLipschitzSolution
   itoIntegralClm --> sdeLipschitzSolution
   localItoPathwiseSquareIntegrable --> sdeLipschitzSolution
+  simpleItoIntegral --> sdeLipschitzSolution
   doobMaximalInequality --> sdeLipschitzSolution
   isometryExtension --> sdeLipschitzSolution
   admissibleGain --> secondFtapIntegral
@@ -2743,6 +2759,7 @@ graph TD
   fullHorizonItoIntegral --> stoppedLocalItoEnergy
   itoIntegralClm --> stoppedLocalItoEnergy
   localItoPathwiseSquareIntegrable --> stoppedLocalItoEnergy
+  simpleItoIntegral --> stoppedLocalItoEnergy
   isometryExtension --> stoppedLocalItoEnergy
   itoIntegralMartingale --> stoppedLocalItoEnergy
   bsCallPrice --> sviMarketRealisation
@@ -2758,6 +2775,7 @@ graph TD
   fullHorizonItoIntegral --> unitIntegrandBrownian
   itoIntegralClm --> unitIntegrandBrownian
   localMartingale --> unitIntegrandBrownian
+  simpleItoIntegral --> unitIntegrandBrownian
   bracketCompensator --> unitIntegrandBrownian
   isometryExtension --> unitIntegrandBrownian
   levyCharacterization --> unitIntegrandBrownian
@@ -2836,6 +2854,7 @@ graph TD
   market --> covarianceRateDrivenByBrownian
   matrixBracket --> covarianceRateDrivenByBrownian
   pricingMeasure --> covarianceRateDrivenByBrownian
+  simpleItoIntegral --> covarianceRateDrivenByBrownian
   doobRepresentation --> covarianceRateDrivenByBrownian
   isometryExtension --> covarianceRateDrivenByBrownian
   costOfCapital --> dcfMilesEzzellContinuation
@@ -2892,6 +2911,7 @@ graph TD
   itoDifferential --> hjmLogBondDynamics
   itoIntegralClm --> hjmLogBondDynamics
   localItoPathwiseSquareIntegrable --> hjmLogBondDynamics
+  simpleItoIntegral --> hjmLogBondDynamics
   isometryExtension --> hjmLogBondDynamics
   stochasticFubiniProcess --> hjmLogBondDynamics
   brownianFamily --> itoFormulaLocalContdiff
@@ -2900,6 +2920,7 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaLocalContdiff
   itoIntegralClm --> itoFormulaLocalContdiff
   localItoPathwiseSquareIntegrable --> itoFormulaLocalContdiff
+  simpleItoIntegral --> itoFormulaLocalContdiff
   isometryExtension --> itoFormulaLocalContdiff
   itoFormulaFamilyLocalEnergy --> itoFormulaLocalContdiff
   brownianFamily --> itoProcessLocalMartingaleIffZeroDrift
@@ -2910,6 +2931,7 @@ graph TD
   itoIntegralClm --> itoProcessLocalMartingaleIffZeroDrift
   localItoPathwiseSquareIntegrable --> itoProcessLocalMartingaleIffZeroDrift
   localMartingale --> itoProcessLocalMartingaleIffZeroDrift
+  simpleItoIntegral --> itoProcessLocalMartingaleIffZeroDrift
   finiteVariationLocalMartingale --> itoProcessLocalMartingaleIffZeroDrift
   isometryExtension --> itoProcessLocalMartingaleIffZeroDrift
   stoppedLocalItoEnergy --> itoProcessLocalMartingaleIffZeroDrift
@@ -2921,6 +2943,7 @@ graph TD
   itoIntegralClm --> itoProcessSemimartingale
   localItoPathwiseSquareIntegrable --> itoProcessSemimartingale
   localMartingale --> itoProcessSemimartingale
+  simpleItoIntegral --> itoProcessSemimartingale
   isometryExtension --> itoProcessSemimartingale
   stoppedLocalItoEnergy --> itoProcessSemimartingale
   emeryTopology --> jumpSuperhedging
@@ -3021,6 +3044,7 @@ graph TD
   itoIntegralClm --> sabrAbsorbedExistence
   localItoPathwiseSquareIntegrable --> sabrAbsorbedExistence
   sabrModel --> sabrAbsorbedExistence
+  simpleItoIntegral --> sabrAbsorbedExistence
   isometryExtension --> sabrAbsorbedExistence
   itoFormulaFamilyLocalEnergy --> sabrAbsorbedExistence
   brownianFamily --> sabrAbsorbedUniqueness
@@ -3030,6 +3054,7 @@ graph TD
   itoIntegralClm --> sabrAbsorbedUniqueness
   localItoPathwiseSquareIntegrable --> sabrAbsorbedUniqueness
   sabrModel --> sabrAbsorbedUniqueness
+  simpleItoIntegral --> sabrAbsorbedUniqueness
   isometryExtension --> sabrAbsorbedUniqueness
   itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
   compensator --> specialSemimartingale
@@ -3042,6 +3067,7 @@ graph TD
   fullHorizonItoIntegral --> stateEquationComparison
   itoIntegralClm --> stateEquationComparison
   localItoPathwiseSquareIntegrable --> stateEquationComparison
+  simpleItoIntegral --> stateEquationComparison
   isometryExtension --> stateEquationComparison
   itoFormulaFamilyLocalEnergy --> stateEquationComparison
   itoIntegralMartingale --> stateEquationComparison
@@ -3061,6 +3087,7 @@ graph TD
   itoIntegralClm --> yamadaWatanabeStrong
   localItoPathwiseSquareIntegrable --> yamadaWatanabeStrong
   sdePathwiseUniqueness --> yamadaWatanabeStrong
+  simpleItoIntegral --> yamadaWatanabeStrong
   isometryExtension --> yamadaWatanabeStrong
   brownianFamily --> zakaiDensityBound
   brownianMotion --> zakaiDensityBound
@@ -3068,6 +3095,7 @@ graph TD
   fullHorizonItoIntegral --> zakaiDensityBound
   itoIntegralClm --> zakaiDensityBound
   localItoPathwiseSquareIntegrable --> zakaiDensityBound
+  simpleItoIntegral --> zakaiDensityBound
   zakaiEquationSingularControl --> zakaiDensityBound
   boundedSmoothingHasDensity --> zakaiDensityBound
   isometryExtension --> zakaiDensityBound
@@ -3080,6 +3108,7 @@ graph TD
   fullHorizonItoIntegral --> zakaiUniquenessSingularControl
   itoIntegralClm --> zakaiUniquenessSingularControl
   localItoPathwiseSquareIntegrable --> zakaiUniquenessSingularControl
+  simpleItoIntegral --> zakaiUniquenessSingularControl
   zakaiEquationSingularControl --> zakaiUniquenessSingularControl
   isometryExtension --> zakaiUniquenessSingularControl
   itoProcessByPartsFiniteVariation --> zakaiUniquenessSingularControl
@@ -3099,6 +3128,7 @@ graph TD
   market --> basketCallFromCovariance
   pricingFunctional --> basketCallFromCovariance
   pricingMeasure --> basketCallFromCovariance
+  simpleItoIntegral --> basketCallFromCovariance
   standardNormalCdf --> basketCallFromCovariance
   covarianceRateDrivenByBrownian --> basketCallFromCovariance
   isometryExtension --> basketCallFromCovariance
@@ -3145,6 +3175,7 @@ graph TD
   pricingFunctional --> diffusionPriceInvariance
   sdeUniquenessInLaw --> diffusionPriceInvariance
   sdeWeakSolution --> diffusionPriceInvariance
+  simpleItoIntegral --> diffusionPriceInvariance
   isometryExtension --> diffusionPriceInvariance
   blackScholesLaw --> dividendDownOutCall
   brownianMotion --> dividendDownOutCall
@@ -3197,6 +3228,7 @@ graph TD
   itoIntegralClm --> itoFormulaFamilyC12
   localItoPathwiseSquareIntegrable --> itoFormulaFamilyC12
   pathCovariation --> itoFormulaFamilyC12
+  simpleItoIntegral --> itoFormulaFamilyC12
   isometryExtension --> itoFormulaFamilyC12
   itoFormulaLocalContdiff --> itoFormulaFamilyC12
   pathwiseItoFormula --> itoFormulaFamilyC12
@@ -3254,6 +3286,7 @@ graph TD
   itoIntegralClm --> sabrRightTailCorrection
   localItoPathwiseSquareIntegrable --> sabrRightTailCorrection
   sabrModel --> sabrRightTailCorrection
+  simpleItoIntegral --> sabrRightTailCorrection
   isometryExtension --> sabrRightTailCorrection
   itoFormulaFamilyLocalEnergy --> sabrRightTailCorrection
   itoIntegralMartingale --> sabrRightTailCorrection
@@ -3265,6 +3298,7 @@ graph TD
   itoIntegralClm --> sdeSolutionMap
   localItoPathwiseSquareIntegrable --> sdeSolutionMap
   sdePathwiseUniqueness --> sdeSolutionMap
+  simpleItoIntegral --> sdeSolutionMap
   doobMaximalInequality --> sdeSolutionMap
   isometryExtension --> sdeSolutionMap
   sdeLipschitzSolution --> sdeSolutionMap
@@ -3296,6 +3330,7 @@ graph TD
   sdePathwiseUniqueness --> yamadaWatanabe
   sdeUniquenessInLaw --> yamadaWatanabe
   sdeWeakSolution --> yamadaWatanabe
+  simpleItoIntegral --> yamadaWatanabe
   isometryExtension --> yamadaWatanabe
   emeryTopology --> indifferencePriceSuperhedgingLimit
   entropyProjection --> indifferencePriceSuperhedgingLimit
@@ -3319,6 +3354,7 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaPredictableCoefficients
   itoIntegralClm --> itoFormulaPredictableCoefficients
   localItoPathwiseSquareIntegrable --> itoFormulaPredictableCoefficients
+  simpleItoIntegral --> itoFormulaPredictableCoefficients
   doobMaximalInequality --> itoFormulaPredictableCoefficients
   isometryExtension --> itoFormulaPredictableCoefficients
   itoFormulaFamilyC12 --> itoFormulaPredictableCoefficients
@@ -3412,6 +3448,7 @@ graph TD
   market --> sabrFarDigital
   pricingFunctional --> sabrFarDigital
   sabrModel --> sabrFarDigital
+  simpleItoIntegral --> sabrFarDigital
   isometryExtension --> sabrFarDigital
   itoFormulaFamilyLocalEnergy --> sabrFarDigital
   itoIntegralMartingale --> sabrFarDigital
@@ -3427,6 +3464,7 @@ graph TD
   sdePathwiseUniqueness --> sdeLipschitzUniqueLaw
   sdeUniquenessInLaw --> sdeLipschitzUniqueLaw
   sdeWeakSolution --> sdeLipschitzUniqueLaw
+  simpleItoIntegral --> sdeLipschitzUniqueLaw
   doobMaximalInequality --> sdeLipschitzUniqueLaw
   isometryExtension --> sdeLipschitzUniqueLaw
   sdeLipschitzSolution --> sdeLipschitzUniqueLaw
@@ -3485,6 +3523,7 @@ graph TD
   itoIntegralClm --> sdeTransitionKernel
   localItoPathwiseSquareIntegrable --> sdeTransitionKernel
   sdeWeakSolution --> sdeTransitionKernel
+  simpleItoIntegral --> sdeTransitionKernel
   doobMaximalInequality --> sdeTransitionKernel
   isometryExtension --> sdeTransitionKernel
   sdeLipschitzUniqueLaw --> sdeTransitionKernel
@@ -3503,6 +3542,7 @@ graph TD
   localMartingale --> americanPutBoundaryContinuous
   market --> americanPutBoundaryContinuous
   pricingMeasure --> americanPutBoundaryContinuous
+  simpleItoIntegral --> americanPutBoundaryContinuous
   snellEnvelope --> americanPutBoundaryContinuous
   americanPutOptimalExercise --> americanPutBoundaryContinuous
   bermudanApproximation --> americanPutBoundaryContinuous
@@ -3521,6 +3561,7 @@ graph TD
   itoIntegralClm --> americanPutClassicalVerification
   localItoPathwiseSquareIntegrable --> americanPutClassicalVerification
   localMartingale --> americanPutClassicalVerification
+  simpleItoIntegral --> americanPutClassicalVerification
   feynmanKacHeatEq --> americanPutClassicalVerification
   isometryExtension --> americanPutClassicalVerification
   itoFormulaPredictableCoefficients --> americanPutClassicalVerification
@@ -3540,6 +3581,7 @@ graph TD
   localMartingale --> americanPutPremiumIntegral
   market --> americanPutPremiumIntegral
   pricingMeasure --> americanPutPremiumIntegral
+  simpleItoIntegral --> americanPutPremiumIntegral
   snellEnvelope --> americanPutPremiumIntegral
   standardNormalCdf --> americanPutPremiumIntegral
   americanPutDominatesEuropean --> americanPutPremiumIntegral
@@ -3564,6 +3606,7 @@ graph TD
   localMartingale --> americanPutSmoothFit
   market --> americanPutSmoothFit
   pricingMeasure --> americanPutSmoothFit
+  simpleItoIntegral --> americanPutSmoothFit
   snellEnvelope --> americanPutSmoothFit
   americanPutOptimalExercise --> americanPutSmoothFit
   bermudanApproximation --> americanPutSmoothFit
@@ -3580,6 +3623,7 @@ graph TD
   itoIntegralClm --> dupireZeroRates
   localItoPathwiseSquareIntegrable --> dupireZeroRates
   localMartingale --> dupireZeroRates
+  simpleItoIntegral --> dupireZeroRates
   carrMadan --> dupireZeroRates
   doobMaximalInequality --> dupireZeroRates
   isometryExtension --> dupireZeroRates
@@ -3591,6 +3635,7 @@ graph TD
   fullHorizonItoIntegral --> dynkinFormulaBoundedItoProcess
   itoIntegralClm --> dynkinFormulaBoundedItoProcess
   localItoPathwiseSquareIntegrable --> dynkinFormulaBoundedItoProcess
+  simpleItoIntegral --> dynkinFormulaBoundedItoProcess
   isometryExtension --> dynkinFormulaBoundedItoProcess
   itoFormulaPredictableCoefficients --> dynkinFormulaBoundedItoProcess
   brownianFamily --> gyongyMimicking
@@ -3601,6 +3646,7 @@ graph TD
   itoIntegralClm --> gyongyMimicking
   localItoPathwiseSquareIntegrable --> gyongyMimicking
   localMartingale --> gyongyMimicking
+  simpleItoIntegral --> gyongyMimicking
   doobMaximalInequality --> gyongyMimicking
   isometryExtension --> gyongyMimicking
   itoFormulaPredictableCoefficients --> gyongyMimicking
@@ -3611,6 +3657,7 @@ graph TD
   fullHorizonItoIntegral --> hjbVerification
   itoIntegralClm --> hjbVerification
   localItoPathwiseSquareIntegrable --> hjbVerification
+  simpleItoIntegral --> hjbVerification
   doobMaximalInequality --> hjbVerification
   isometryExtension --> hjbVerification
   itoFormulaFamilyC12 --> hjbVerification
@@ -3624,6 +3671,7 @@ graph TD
   itoDifferential --> hjmBondDynamics
   itoIntegralClm --> hjmBondDynamics
   localItoPathwiseSquareIntegrable --> hjmBondDynamics
+  simpleItoIntegral --> hjmBondDynamics
   hjmLogBondDynamics --> hjmBondDynamics
   isometryExtension --> hjmBondDynamics
   itoFormulaPredictableCoefficients --> hjmBondDynamics
@@ -3633,6 +3681,7 @@ graph TD
   fullHorizonItoIntegral --> itoFormulaC2
   itoIntegralClm --> itoFormulaC2
   localItoPathwiseSquareIntegrable --> itoFormulaC2
+  simpleItoIntegral --> itoFormulaC2
   isometryExtension --> itoFormulaC2
   itoFormulaPredictableCoefficients --> itoFormulaC2
   brownianFamily --> itoProductRule
@@ -3642,6 +3691,7 @@ graph TD
   itoDifferential --> itoProductRule
   itoIntegralClm --> itoProductRule
   localItoPathwiseSquareIntegrable --> itoProductRule
+  simpleItoIntegral --> itoProductRule
   isometryExtension --> itoProductRule
   itoFormulaPredictableCoefficients --> itoProductRule
   americanPrice --> perpetualAmerican
@@ -3658,6 +3708,7 @@ graph TD
   localMartingale --> perpetualAmerican
   market --> perpetualAmerican
   pricingMeasure --> perpetualAmerican
+  simpleItoIntegral --> perpetualAmerican
   snellEnvelope --> perpetualAmerican
   americanPutOptimalExercise --> perpetualAmerican
   bermudanApproximation --> perpetualAmerican
@@ -3674,6 +3725,7 @@ graph TD
   itoIntegralClm --> sdeHolderSolution
   localItoPathwiseSquareIntegrable --> sdeHolderSolution
   localMartingale --> sdeHolderSolution
+  simpleItoIntegral --> sdeHolderSolution
   doobMaximalInequality --> sdeHolderSolution
   isometryExtension --> sdeHolderSolution
   itoFormulaPredictableCoefficients --> sdeHolderSolution
@@ -3721,6 +3773,7 @@ graph TD
   localMartingale --> americanPutBoundaryConvex
   market --> americanPutBoundaryConvex
   pricingMeasure --> americanPutBoundaryConvex
+  simpleItoIntegral --> americanPutBoundaryConvex
   snellEnvelope --> americanPutBoundaryConvex
   americanPutBoundaryContinuous --> americanPutBoundaryConvex
   americanPutOptimalExercise --> americanPutBoundaryConvex
@@ -3745,6 +3798,7 @@ graph TD
   localMartingale --> americanPutBoundaryHypertranscendental
   market --> americanPutBoundaryHypertranscendental
   pricingMeasure --> americanPutBoundaryHypertranscendental
+  simpleItoIntegral --> americanPutBoundaryHypertranscendental
   snellEnvelope --> americanPutBoundaryHypertranscendental
   americanPutBoundaryContinuous --> americanPutBoundaryHypertranscendental
   americanPutOptimalExercise --> americanPutBoundaryHypertranscendental
@@ -3769,6 +3823,7 @@ graph TD
   localMartingale --> americanPutBoundaryIntegralEquation
   market --> americanPutBoundaryIntegralEquation
   pricingMeasure --> americanPutBoundaryIntegralEquation
+  simpleItoIntegral --> americanPutBoundaryIntegralEquation
   snellEnvelope --> americanPutBoundaryIntegralEquation
   standardNormalCdf --> americanPutBoundaryIntegralEquation
   americanPutOptimalExercise --> americanPutBoundaryIntegralEquation
@@ -3794,6 +3849,7 @@ graph TD
   localMartingale --> americanPutLateMaturityConvexity
   market --> americanPutLateMaturityConvexity
   pricingMeasure --> americanPutLateMaturityConvexity
+  simpleItoIntegral --> americanPutLateMaturityConvexity
   snellEnvelope --> americanPutLateMaturityConvexity
   americanPutBoundaryContinuous --> americanPutLateMaturityConvexity
   americanPutOptimalExercise --> americanPutLateMaturityConvexity
@@ -3819,6 +3875,7 @@ graph TD
   localMartingale --> americanPutSmoothBoundary
   market --> americanPutSmoothBoundary
   pricingMeasure --> americanPutSmoothBoundary
+  simpleItoIntegral --> americanPutSmoothBoundary
   snellEnvelope --> americanPutSmoothBoundary
   americanPutBoundaryContinuous --> americanPutSmoothBoundary
   americanPutOptimalExercise --> americanPutSmoothBoundary
@@ -3836,6 +3893,7 @@ graph TD
   itoIntegralClm --> discountedPricingEquation
   localItoPathwiseSquareIntegrable --> discountedPricingEquation
   localMartingale --> discountedPricingEquation
+  simpleItoIntegral --> discountedPricingEquation
   isometryExtension --> discountedPricingEquation
   itoFormulaFamilyC12 --> discountedPricingEquation
   itoFormulaPredictableCoefficients --> discountedPricingEquation
@@ -3850,6 +3908,7 @@ graph TD
   itoIntegralClm --> gbmSdeSolution
   localItoPathwiseSquareIntegrable --> gbmSdeSolution
   sdeWeakSolution --> gbmSdeSolution
+  simpleItoIntegral --> gbmSdeSolution
   isometryExtension --> gbmSdeSolution
   itoFormulaPredictableCoefficients --> gbmSdeSolution
   itoProductRule --> gbmSdeSolution
@@ -3865,6 +3924,7 @@ graph TD
   sdePathwiseUniqueness --> hestonLaw
   sdeUniquenessInLaw --> hestonLaw
   sdeWeakSolution --> hestonLaw
+  simpleItoIntegral --> hestonLaw
   isometryExtension --> hestonLaw
   itoFormulaPredictableCoefficients --> hestonLaw
   sdeHolderSolution --> hestonLaw
@@ -3882,6 +3942,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> hjmBondMarket
   market --> hjmBondMarket
   pricingMeasure --> hjmBondMarket
+  simpleItoIntegral --> hjmBondMarket
   hjmBondDynamics --> hjmBondMarket
   hjmLogBondDynamics --> hjmBondMarket
   isometryExtension --> hjmBondMarket
@@ -3897,6 +3958,7 @@ graph TD
   itoIntegralClm --> hjmDriftCondition
   localItoPathwiseSquareIntegrable --> hjmDriftCondition
   localMartingale --> hjmDriftCondition
+  simpleItoIntegral --> hjmDriftCondition
   hjmBondDynamics --> hjmDriftCondition
   hjmLogBondDynamics --> hjmDriftCondition
   isometryExtension --> hjmDriftCondition
@@ -3916,6 +3978,7 @@ graph TD
   fullHorizonItoIntegral --> martingaleRepresentationVector
   itoIntegralClm --> martingaleRepresentationVector
   localItoPathwiseSquareIntegrable --> martingaleRepresentationVector
+  simpleItoIntegral --> martingaleRepresentationVector
   exponentialMartingaleIndependentIncrements --> martingaleRepresentationVector
   isometryExtension --> martingaleRepresentationVector
   itoFormulaC2 --> martingaleRepresentationVector
@@ -3926,6 +3989,7 @@ graph TD
   itoDifferential --> mertonAdaptedStrategies
   itoIntegralClm --> mertonAdaptedStrategies
   localItoPathwiseSquareIntegrable --> mertonAdaptedStrategies
+  simpleItoIntegral --> mertonAdaptedStrategies
   doobMaximalInequality --> mertonAdaptedStrategies
   hjbVerification --> mertonAdaptedStrategies
   isometryExtension --> mertonAdaptedStrategies
@@ -3940,6 +4004,7 @@ graph TD
   itoIntegralClm --> mertonExponentialConstraints
   localItoPathwiseSquareIntegrable --> mertonExponentialConstraints
   localMartingale --> mertonExponentialConstraints
+  simpleItoIntegral --> mertonExponentialConstraints
   doobMaximalInequality --> mertonExponentialConstraints
   isometryExtension --> mertonExponentialConstraints
   itoFormulaPredictableCoefficients --> mertonExponentialConstraints
@@ -3957,6 +4022,7 @@ graph TD
   sdeTransitionKernel --> sdeMarkov
   sdeUniquenessInLaw --> sdeMarkov
   sdeWeakSolution --> sdeMarkov
+  simpleItoIntegral --> sdeMarkov
   doobMaximalInequality --> sdeMarkov
   isometryExtension --> sdeMarkov
   sdeSolutionMap --> sdeMarkov
@@ -3969,6 +4035,7 @@ graph TD
   itoIntegralClm --> selfFinancingNumeraireInvariance
   localItoPathwiseSquareIntegrable --> selfFinancingNumeraireInvariance
   selfFinancingPortfolio --> selfFinancingNumeraireInvariance
+  simpleItoIntegral --> selfFinancingNumeraireInvariance
   isometryExtension --> selfFinancingNumeraireInvariance
   itoFormulaPredictableCoefficients --> selfFinancingNumeraireInvariance
   itoProductRule --> selfFinancingNumeraireInvariance
@@ -3985,6 +4052,7 @@ graph TD
   filteredBrownianMotion --> brownianVarianceOptimalHedge
   fullHorizonItoIntegral --> brownianVarianceOptimalHedge
   itoIntegralClm --> brownianVarianceOptimalHedge
+  simpleItoIntegral --> brownianVarianceOptimalHedge
   isometryExtension --> brownianVarianceOptimalHedge
   martingaleRepresentationVector --> brownianVarianceOptimalHedge
   brownianFamily --> bsDiscountedStock
@@ -3995,6 +4063,7 @@ graph TD
   itoDifferential --> bsDiscountedStock
   itoIntegralClm --> bsDiscountedStock
   localItoPathwiseSquareIntegrable --> bsDiscountedStock
+  simpleItoIntegral --> bsDiscountedStock
   gbmSdeSolution --> bsDiscountedStock
   isometryExtension --> bsDiscountedStock
   brownianFamily --> bsdeLipschitz
@@ -4006,6 +4075,7 @@ graph TD
   itoIntegralClm --> bsdeLipschitz
   localItoPathwiseSquareIntegrable --> bsdeLipschitz
   localMartingale --> bsdeLipschitz
+  simpleItoIntegral --> bsdeLipschitz
   doobMaximalInequality --> bsdeLipschitz
   isometryExtension --> bsdeLipschitz
   itoFormulaPredictableCoefficients --> bsdeLipschitz
@@ -4019,6 +4089,7 @@ graph TD
   itoIntegralClm --> discountedPricingEquationMartingale
   localItoPathwiseSquareIntegrable --> discountedPricingEquationMartingale
   localMartingale --> discountedPricingEquationMartingale
+  simpleItoIntegral --> discountedPricingEquationMartingale
   discountedPricingEquation --> discountedPricingEquationMartingale
   isometryExtension --> discountedPricingEquationMartingale
   itoFormulaPredictableCoefficients --> discountedPricingEquationMartingale
@@ -4042,6 +4113,7 @@ graph TD
   market --> discreteHedgeExpectedShortfall
   pricingFunctional --> discreteHedgeExpectedShortfall
   quantile --> discreteHedgeExpectedShortfall
+  simpleItoIntegral --> discreteHedgeExpectedShortfall
   standardNormalCdf --> discreteHedgeExpectedShortfall
   valueAtRisk --> discreteHedgeExpectedShortfall
   bsGreeks --> discreteHedgeExpectedShortfall
@@ -4067,6 +4139,7 @@ graph TD
   sdePathwiseUniqueness --> markovStatePrice
   sdeUniquenessInLaw --> markovStatePrice
   sdeWeakSolution --> markovStatePrice
+  simpleItoIntegral --> markovStatePrice
   doobMaximalInequality --> markovStatePrice
   isometryExtension --> markovStatePrice
   sdeMarkov --> markovStatePrice
@@ -4087,6 +4160,7 @@ graph TD
   fullHorizonItoIntegral --> vectorBrownianMarketCompleteness
   itoIntegralClm --> vectorBrownianMarketCompleteness
   market --> vectorBrownianMarketCompleteness
+  simpleItoIntegral --> vectorBrownianMarketCompleteness
   isometryExtension --> vectorBrownianMarketCompleteness
   martingaleRepresentationVector --> vectorBrownianMarketCompleteness
   admissibleGain --> vectorMartingaleLawUnique
@@ -4101,6 +4175,7 @@ graph TD
   market --> vectorMartingaleLawUnique
   nflvr --> vectorMartingaleLawUnique
   pricingMeasure --> vectorMartingaleLawUnique
+  simpleItoIntegral --> vectorMartingaleLawUnique
   continuousNflvr --> vectorMartingaleLawUnique
   continuousSecondFtap --> vectorMartingaleLawUnique
   isometryExtension --> vectorMartingaleLawUnique
@@ -4115,6 +4190,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> bachelierPricingLaw
   market --> bachelierPricingLaw
   pricingMeasure --> bachelierPricingLaw
+  simpleItoIntegral --> bachelierPricingLaw
   isometryExtension --> bachelierPricingLaw
   vectorMartingaleLawUnique --> bachelierPricingLaw
   brownianFamily --> brownianClaimDisagreement
@@ -4123,6 +4199,7 @@ graph TD
   filteredBrownianMotion --> brownianClaimDisagreement
   fullHorizonItoIntegral --> brownianClaimDisagreement
   itoIntegralClm --> brownianClaimDisagreement
+  simpleItoIntegral --> brownianClaimDisagreement
   brownianVarianceOptimalHedge --> brownianClaimDisagreement
   isometryExtension --> brownianClaimDisagreement
   brownianFamily --> brownianPriceSensitivity
@@ -4131,6 +4208,7 @@ graph TD
   filteredBrownianMotion --> brownianPriceSensitivity
   fullHorizonItoIntegral --> brownianPriceSensitivity
   itoIntegralClm --> brownianPriceSensitivity
+  simpleItoIntegral --> brownianPriceSensitivity
   brownianVarianceOptimalHedge --> brownianPriceSensitivity
   isometryExtension --> brownianPriceSensitivity
   brownianFamily --> brownianSecondFtap
@@ -4139,6 +4217,7 @@ graph TD
   filteredBrownianMotion --> brownianSecondFtap
   fullHorizonItoIntegral --> brownianSecondFtap
   itoIntegralClm --> brownianSecondFtap
+  simpleItoIntegral --> brownianSecondFtap
   brownianUnhedgeableClaim --> brownianSecondFtap
   isometryExtension --> brownianSecondFtap
   itoIntegralMartingale --> brownianSecondFtap
@@ -4150,6 +4229,7 @@ graph TD
   filteredBrownianMotion --> brownianStockPricingLaw
   fullHorizonItoIntegral --> brownianStockPricingLaw
   itoIntegralClm --> brownianStockPricingLaw
+  simpleItoIntegral --> brownianStockPricingLaw
   isometryExtension --> brownianStockPricingLaw
   itoIntegralMartingale --> brownianStockPricingLaw
   martingaleRepresentation --> brownianStockPricingLaw
@@ -4170,6 +4250,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> bsDeltaHedge
   market --> bsDeltaHedge
   selfFinancingPortfolio --> bsDeltaHedge
+  simpleItoIntegral --> bsDeltaHedge
   standardNormalCdf --> bsDeltaHedge
   bsDiscountedStock --> bsDeltaHedge
   bsGreeks --> bsDeltaHedge
@@ -4190,6 +4271,7 @@ graph TD
   localItoPathwiseSquareIntegrable --> bsPricingMeasureUniqueGeneral
   market --> bsPricingMeasureUniqueGeneral
   pricingMeasure --> bsPricingMeasureUniqueGeneral
+  simpleItoIntegral --> bsPricingMeasureUniqueGeneral
   gbmSdeSolution --> bsPricingMeasureUniqueGeneral
   girsanovBrownianCharacterisation --> bsPricingMeasureUniqueGeneral
   isometryExtension --> bsPricingMeasureUniqueGeneral
@@ -4202,6 +4284,7 @@ graph TD
   itoIntegralClm --> bsdeComparison
   localItoPathwiseSquareIntegrable --> bsdeComparison
   localMartingale --> bsdeComparison
+  simpleItoIntegral --> bsdeComparison
   bsdeLipschitz --> bsdeComparison
   doobMaximalInequality --> bsdeComparison
   isometryExtension --> bsdeComparison
@@ -4217,6 +4300,7 @@ graph TD
   itoIntegralClm --> bsdeQuadratic
   localItoPathwiseSquareIntegrable --> bsdeQuadratic
   localMartingale --> bsdeQuadratic
+  simpleItoIntegral --> bsdeQuadratic
   bsdeLipschitz --> bsdeQuadratic
   doobMaximalInequality --> bsdeQuadratic
   isometryExtension --> bsdeQuadratic
@@ -4232,6 +4316,7 @@ graph TD
   itoIntegralClm --> cirBondExpectation
   localItoPathwiseSquareIntegrable --> cirBondExpectation
   localMartingale --> cirBondExpectation
+  simpleItoIntegral --> cirBondExpectation
   cirBondLoadings --> cirBondExpectation
   discountedPricingEquationMartingale --> cirBondExpectation
   isometryExtension --> cirBondExpectation
@@ -4245,6 +4330,7 @@ graph TD
   itoIntegralClm --> hestonCf
   localItoPathwiseSquareIntegrable --> hestonCf
   localMartingale --> hestonCf
+  simpleItoIntegral --> hestonCf
   discountedPricingEquationMartingale --> hestonCf
   isometryExtension --> hestonCf
   itoFormulaPredictableCoefficients --> hestonCf
@@ -4259,6 +4345,7 @@ graph TD
   market --> marketCompleteness
   pricingFunctional --> marketCompleteness
   pricingMeasure --> marketCompleteness
+  simpleItoIntegral --> marketCompleteness
   itoIntegralMartingale --> marketCompleteness
   martingaleRepresentation --> marketCompleteness
   brownianFamily --> vectorMarketPricingLaw
@@ -4269,6 +4356,7 @@ graph TD
   itoIntegralClm --> vectorMarketPricingLaw
   market --> vectorMarketPricingLaw
   pricingMeasure --> vectorMarketPricingLaw
+  simpleItoIntegral --> vectorMarketPricingLaw
   isometryExtension --> vectorMarketPricingLaw
   vectorMartingaleLawUnique --> vectorMarketPricingLaw
   bsdeComparison --> stochasticDifferentialUtility
@@ -4325,6 +4413,7 @@ graph TD
   filteredBrownianMotion --> brownianClaimReplication
   fullHorizonItoIntegral --> brownianClaimReplication
   itoIntegralClm --> brownianClaimReplication
+  simpleItoIntegral --> brownianClaimReplication
   brownianClaimDisagreement --> brownianClaimReplication
   isometryExtension --> brownianClaimReplication
   blackScholesLaw --> bsArbitrageFreePrice
@@ -4344,6 +4433,7 @@ graph TD
   market --> bsArbitrageFreePrice
   pricingFunctional --> bsArbitrageFreePrice
   pricingMeasure --> bsArbitrageFreePrice
+  simpleItoIntegral --> bsArbitrageFreePrice
   standardNormalCdf --> bsArbitrageFreePrice
   blackScholesMarket --> bsArbitrageFreePrice
   bsGreeks --> bsArbitrageFreePrice
@@ -4390,6 +4480,7 @@ graph TD
   itoIntegralClm --> cirIntensitySurvival
   localItoPathwiseSquareIntegrable --> cirIntensitySurvival
   localMartingale --> cirIntensitySurvival
+  simpleItoIntegral --> cirIntensitySurvival
   cirBondExpectation --> cirIntensitySurvival
   isometryExtension --> cirIntensitySurvival
   itoFormulaPredictableCoefficients --> cirIntensitySurvival
@@ -4403,6 +4494,7 @@ graph TD
   itoIntegralClm --> exponentialUtilityConstraints
   localItoPathwiseSquareIntegrable --> exponentialUtilityConstraints
   localMartingale --> exponentialUtilityConstraints
+  simpleItoIntegral --> exponentialUtilityConstraints
   bsdeQuadratic --> exponentialUtilityConstraints
   doobMaximalInequality --> exponentialUtilityConstraints
   isometryExtension --> exponentialUtilityConstraints
@@ -4936,6 +5028,7 @@ graph TD
 | `def:hedged-entropic-risk` Entropic risk after trading | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ahedged-entropic-risk%22%20in%3Abody) |
 | `def:jump-diffusion-drivers` The drivers of a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajump-diffusion-drivers%22%20in%3Abody) |
 | `def:market-upper-price` The upper market price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarket-upper-price%22%20in%3Abody) |
+| `def:simple-ito-integral` Itô integral of a simple process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asimple-ito-integral%22%20in%3Abody) |
 | `def:stochastic-exponential` Stochastic exponential of a process with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-exponential%22%20in%3Abody) |
 | `def:stock-price-model` Stock-price model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astock-price-model%22%20in%3Abody) |
 | `thm:aave-health-factor-bound` Aave multi-asset health factor: a liquidation bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaave-health-factor-bound%22%20in%3Abody) |
