@@ -243,13 +243,15 @@ blurb = "early exercise as optimal stopping: the Snell envelope in trees, the Am
 modules = [
   "MathFinLib.Models.BlackScholes.American", "MathFinLib.Models.Binomial.American",
   "MathFinLib.Models.Binomial.AmericanMarket", "MathFinLib.Models.Binomial.AmericanPutPremium",
+  "MathFinLib.Models.Binomial.AmericanLimit",
   "MathFinLib.Models.Binomial.Bermudan",
   "MathFinLib.Models.Binomial.SnellEnvelope",
   "MathFinLib.Models.Binomial.MertonAmericanCallTree",
 ]
 subjects = ["MSC 91G20", "MSC 60G40", "MSC 49L20"]
 landmarks = [
-  "MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff",
+  "MathFinLib.Contracts.Binomial.americanPrice_market_coinFlipMeasure",
+  "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff",
   "MathFinLib.Contracts.BlackScholes.price_europeanPut_le_americanPutValue",
   "MathFinLib.Contracts.BlackScholes.americanPrice_market_europeanPutPayoff_eq_canonicalPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualCanonicalContactRule_optimal",

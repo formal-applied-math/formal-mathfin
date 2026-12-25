@@ -192,6 +192,7 @@ import MathFinLib.Markets.Microstructure.KylePropagator
 import MathFinLib.Models.Bachelier.Bachelier
 import MathFinLib.Models.Binomial.American
 import MathFinLib.Models.Binomial.AmericanHedge
+import MathFinLib.Models.Binomial.AmericanLimit
 import MathFinLib.Models.Binomial.TrinomialMomentMatching
 import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
@@ -2986,7 +2987,9 @@ attribute [blueprint "thm:bs-american-market"
   and $r \ge 0$, the Girsanov measure of $\theta = (m - r)/\sigma$ is a pricing measure of the
   Black–Scholes market up to $T$, and the American price of the put under it, the supremum over the
   stopping rules of the information of $W$ bounded by $T$, is $K$ times `canonicalPrice` at rate
-  $2r/\sigma^2$, log-moneyness $\log(S_0/K)$ and time $\sigma^2T/2$. With a dividend yield, the
+  $2r/\sigma^2$, log-moneyness $\log(S_0/K)$ and time $\sigma^2T/2$. Every pricing measure up to
+  $T$ gives the same American price, and for any real strike and rate it is the American put value
+  (`americanPrice_market_europeanPutPayoff`). With a dividend yield, the
   completed Wiener measure prices the total-return market, where the market's American price of the
   put $(K - e^{-qt}S^{\mathrm{total}}_t)^+$ is the usual-filtration stopping value
   (`brownianUsualAmericanPut_market`). -/)]
@@ -3025,8 +3028,10 @@ attribute [blueprint "thm:american-put-classical-verification"
 attribute [blueprint "thm:bermudan-approximation"
   (title := "Bermudan approximation of the American put value")
   (statement := /-- For a jointly measurable $W$ with continuous paths and $K, r, S \ge 0$, the
-  values of the put restricted to the exercise grid of mesh $(n+1)^{-1}$ tend to the American put
-  value, which is their supremum; only the exercise opportunities are discretised. For an adapted
+  values of the put restricted to exercise grids of positive meshes $\delta_n \to 0$ tend to the
+  American put value, and for the meshes $(n+1)^{-1}$ it is their supremum; only the exercise
+  opportunities are discretised. The convergence holds for every bounded reward that is
+  right-continuous in time (`tendsto_stoppingValue_exerciseGrid`). For an adapted
   $W$ each grid value is the expectation at index $0$ of the Snell envelope of the grid reward on
   the sampled filtration (`gridValue_eq_integral_snellEnvelope`), attained by the first-contact
   rule. On the usual Brownian filtration the canonical grid price converges to `canonicalPrice`.
@@ -3105,14 +3110,28 @@ attribute [blueprint "def:american-price"
   MathFinLib.Market.americanPrice
 
 attribute [blueprint "thm:binomial-american-market"
-  (title := "The binomial American put is the market's American price")
-  (statement := /-- For a step $h > 0$ and the risk-neutral probability of the tree, the American
-  price of the put in the binomial market under the coin flips, the supremum over all stopping rules
+  (title := "The binomial American price is the market's American price")
+  (statement := /-- For a step $h > 0$, the risk-neutral probability of the tree and an exercise
+  right that pays a function of the spot at the time of exercise, such as the put, the American
+  price in the binomial market under the coin flips, the supremum over all stopping rules
   of the market of the expected deflated exercise value with horizon $T$, is the Bellman price of
   the tree with $\lfloor T/h \rfloor$ steps. That Bellman price is also the Snell envelope of the
   discounted intrinsic value along the spot path at time zero (`americanPrice_eq_snellEnvelope`).
-  -/)]
-  MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
+  Without arbitrage, and with $T$ on the grid, every pricing measure gives this price
+  (`americanPrice_eq_of_isPricingMeasure`). -/)]
+  MathFinLib.Contracts.Binomial.americanPrice_market_coinFlipMeasure
+
+attribute [blueprint "thm:crr-american-put-limit"
+  (title := "The binomial American put converges to the American put")
+  (uses := ["thm:binomial-american-market", "thm:bs-american-market"])
+  (statement := /-- For positive spot, volatility and maturity and any real strike and interest
+  rate, the American put price of the Cox–Ross–Rubinstein market with $n$ steps converges, as
+  $n \to \infty$, to the American put price of the Black–Scholes market. On both sides any pricing
+  measure may be taken; the driving Brownian motion has continuous paths. The same holds for
+  every payoff of the spot that is bounded and uniformly continuous in the log price
+  (`tendsto_americanPrice_crrMarket`), and the early-exercise premium of the put converges
+  (`tendsto_americanPrice_sub_price_crrMarket_put`). No rate of convergence is stated. -/)]
+  MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff
 
 attribute [blueprint "thm:binomial-american-hedge"
   (title := "The binomial exercise value is the least hedging capital")
