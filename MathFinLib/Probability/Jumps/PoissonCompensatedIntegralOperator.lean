@@ -27,8 +27,8 @@ pairing `integral_bilinear_pairing`, and the `extendOfNorm` CLM are built on the
 
 ## Provenance
 
-Mirrors the assembly of the Itô integral against Brownian motion (`Ito/Filtered/SimpleIntegralL2`); the
-compensated-integral content is our own.
+Mirrors the assembly of the Itô integral against Brownian motion
+(`Ito/Filtered/SimpleIntegralL2`); the compensated-integral content is our own.
 
 ## Main definitions
 

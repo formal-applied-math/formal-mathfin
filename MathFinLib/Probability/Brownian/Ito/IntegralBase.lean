@@ -143,8 +143,8 @@ lemma timeMeasure_singleton (a : ℝ≥0) : timeMeasure {a} = 0 := by
 instance : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
 
 /-- **The elementary integrand** `Z·1_{(a,b]}`: a bounded weight on `Ω` switched on over a
-time band. It is the atom of every simple process (`rectTerm` in `Filtered/SimpleIntegralL2` is this at
-the band `p` with weight `V.value p`) and the integrand on which a stochastic integral is pinned
+time band. It is the atom of every simple process (`rectTerm` in `Filtered/SimpleIntegralL2` is this
+at the band `p` with weight `V.value p`) and the integrand on which a stochastic integral is pinned
 to its Riemann–Stieltjes value. It depends on neither the driver nor the
 filtration. -/
 noncomputable def elemIntegrand (a b : ℝ≥0) (Z : Ω → ℝ) : ℝ≥0 × Ω → ℝ :=
