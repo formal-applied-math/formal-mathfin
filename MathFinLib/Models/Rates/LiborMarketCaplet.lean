@@ -70,6 +70,12 @@ noncomputable def deflator (t : ℝ≥0) (ω : Ω) : ℝ :=
   (∏ j ∈ Finset.univ.filter (fun j : Fin n ↦ t ≤ d.fixing j),
     (1 + d.accrual j * d.rate hB j t ω)) / ∏ j, (1 + d.accrual j * d.rate₀ j)
 
+/-- The market of the model: the price `P(t, Tₖ₊₁)` of the bond paying with rate `k`
+(`Sum.inl k`) and the rate `Lₖ` itself (`Sum.inr k`). -/
+noncomputable def market : Fin n ⊕ Fin n → ℝ≥0 → Ω → ℝ
+  | .inl k => fun t ↦ bondPrice Q 𝓕 (d.deflator hB) t (d.payment k)
+  | .inr k => d.rate hB k
+
 /-- The initial price `P(0, Tᵢ) = ∏_{j<i}(1 + δⱼLⱼ(0))⁻¹` of the bond paying at `Tᵢ`. -/
 noncomputable def bond₀ (i : ℕ) : ℝ :=
   (∏ j ∈ Finset.univ.filter (fun j : Fin n ↦ i ≤ (j : ℕ)), (1 + d.accrual j * d.rate₀ j)) /
@@ -376,6 +382,166 @@ theorem forwardLibor_ae_eq (k : Fin n) (t : ℝ≥0) :
   have := d.prod_one_add_rate₀_pos (Finset.univ : Finset (Fin n))
   field_simp [(d.accrual_pos k).ne']
   ring
+
+omit h0 hBc in
+theorem deflator_payment_eq (k : Fin n) (ω : Ω) :
+    d.deflator hB (d.payment k) ω = d.bond₀ ((k : ℕ) + 1) * d.paymentDensity hB k ω := by
+  rw [deflator_payment, paymentDensity, bond₀, bondRatio_zero]
+  have := d.prod_one_add_rate₀_pos (Finset.univ : Finset (Fin n))
+  have := d.prod_one_add_rate₀_pos (Finset.univ.filter (fun j : Fin n ↦ (k : ℕ) + 1 ≤ (j : ℕ)))
+  field_simp
+
+/-- **Each rate is a bond model**: the bond paying at `Tₖ₊₁` and the rate `Lₖ` fixed at `Tₖ`. -/
+theorem bondModel (k : Fin n) :
+    BondModel Q 𝓕 (d.deflator hB) (d.market hB) (.inl k) (.inr k) (d.fixing k) (d.payment k)
+      (d.accrual k) where
+  D_pos := d.deflator_pos hB _
+  integrable_D := d.integrable_deflator_payment hB h0 hBc k
+  bond_eq := Filter.EventuallyEq.rfl
+  δ_pos := d.accrual_pos k
+  bond_pos := by
+    filter_upwards [d.condExp_deflator_payment hB h0 hBc k (d.fixing_lt_payment k).le] with ω h
+    simp only [market, bondPrice, h]
+    exact div_pos (div_pos (d.bondRatio_pos hB _ _ ω) (d.prod_one_add_rate₀_pos _))
+      (d.deflator_pos hB _ ω)
+  libor_eq := by
+    filter_upwards [d.condExp_deflator_payment hB h0 hBc k (d.fixing_lt_payment k).le] with ω h
+    simp only [market, bondPrice, fraForwardRate, h, deflator_fixing,
+      d.bondRatio_eq hB k (d.fixing k) ω]
+    have := d.bondRatio_pos hB ((k : ℕ) + 1) (d.fixing k) ω
+    have := d.one_add_accrual_mul_rate_pos hB k (d.fixing k) ω
+    have := d.prod_one_add_rate₀_pos (Finset.univ : Finset (Fin n))
+    field_simp [(d.accrual_pos k).ne']
+    ring
+  libor_meas := d.stronglyAdapted_rate hB h0 hBc k _
+
+theorem condExp_deflator_payment_pos (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.fixing k) :
+    ∀ᵐ ω ∂Q, 0 < (Q[d.deflator hB (d.payment k) | 𝓕 t]) ω := by
+  filter_upwards [d.condExp_deflator_payment hB h0 hBc k (ht.trans (d.fixing_lt_payment k).le)]
+    with ω h
+  rw [h]
+  exact div_pos (d.bondRatio_pos hB _ _ ω) (d.prod_one_add_rate₀_pos _)
+
+theorem integrable_deflator_mul_forwardLibor (k : Fin n) (t : ℝ≥0) :
+    Integrable (fun ω ↦ d.deflator hB (d.payment k) ω *
+      forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k) t ω) Q := by
+  refine ((((d.integrable_paymentMeasure_iff hB h0 hBc k).1 (d.integrable_rate hB h0 hBc k
+    ((min_le_right t _).trans (d.fixing_lt_payment k).le))).const_mul
+      (d.bond₀ ((k : ℕ) + 1)))).congr ?_
+  filter_upwards [d.forwardLibor_ae_eq hB h0 hBc k t] with ω h
+  rw [h, d.deflator_payment_eq hB k ω]
+  ring
+
+/-- **Each bond-implied forward rate is a martingale of its payment measure**
+(`martingale_forwardLibor`, for the model). -/
+theorem martingale_forwardLibor_paymentMeasure (k : Fin n) :
+    Martingale (forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k)) 𝓕
+      (d.paymentMeasure hB k) := by
+  rw [← d.forwardMeasure_eq hB h0 hBc k]
+  exact martingale_forwardLibor (fun t _ ω ↦ d.deflator_pos hB t ω) (d.deflator_pos hB _)
+    ((d.stronglyAdapted_deflator hB h0 hBc _).mono (𝓕.le _)).measurable
+    (d.integrable_deflator_payment hB h0 hBc k) (d.integrable_deflator_fixing hB h0 hBc k)
+    (fun t ht ↦ d.condExp_deflator_payment_pos hB h0 hBc k ht)
+    (d.integrable_deflator_mul_forwardLibor hB h0 hBc k)
+
+/-- **Each bond-implied forward rate is lognormal under its payment measure**: before fixing,
+`Lₖ(t) = Lₖ(0) exp(∫₀ᵗ σₖ dWₖ - ½∫₀ᵗ σₖ² ds)` (`forwardLibor_wiener_filtered`, for the model). -/
+theorem forwardLibor_ae_eq_wiener (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.fixing k) :
+    forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k) t
+      =ᵐ[d.paymentMeasure hB k] fun ω ↦ d.rate₀ k * Real.exp
+        (wienerIntegralLp (d.paymentBrownian hB k)
+          (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k).toIsPreBrownianReal t
+          (d.volKernel k t) ω - ‖d.volKernel k t‖ ^ 2 / 2) := by
+  have := d.isProbabilityMeasure_paymentMeasure hB h0 hBc k
+  have hP : d.paymentMeasure hB k ≪ Q := withDensity_absolutelyContinuous _ _
+  have h₁ : forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k)
+      (d.fixing k) =ᵐ[d.paymentMeasure hB k] d.rate hB k (d.fixing k) := by
+    filter_upwards [hP.ae_le (d.forwardLibor_ae_eq hB h0 hBc k (d.fixing k))] with ω h
+    rwa [min_self] at h
+  have hl := h₁.trans (d.rate_ae_eq hB h0 hBc k (d.fixing_lt_payment k).le)
+  simpa only [d.kernelRestrict_volKernel k ht] using forwardLibor_wiener_filtered
+    (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k)
+    (d.martingale_forwardLibor_paymentMeasure hB h0 hBc k) (d.volKernel k (d.fixing k))
+    (d.rate₀ k) hl ht
+
+omit [IsProbabilityMeasure Q] h0 hBc in
+theorem norm_volKernel_fixing (k : Fin n) :
+    ‖d.volKernel k (d.fixing k)‖ =
+      Real.sqrt (∫ s in Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure) := by
+  rw [← Real.sqrt_sq (norm_nonneg _), norm_volKernel_sq]
+  congr 1
+  exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by
+    rw [d.volClip_of_le (hs.2.trans (d.fixing_le_horizon k))]
+
+/-- **`libor_consistency` for every rate of the model.** Under the forward measure of `Tₖ₊₁`, the
+bond-implied forward rate is a martingale, equal before fixing to
+`Lₖ(0) exp(∫₀ᵗ σₖ dWₖ - ½∫₀ᵗ σₖ² ds)`, and the caplet on `Lₖ` is worth Black's formula with total
+volatility `√(∫₀^{Tₖ} σₖ² ds)`. -/
+theorem libor_consistency (k : Fin n) {K : ℝ} (hK : 0 < K)
+    (hσ : 0 < ∫ s in Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure) :
+    Martingale (forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k)) 𝓕
+      (d.paymentMeasure hB k) ∧
+    (∀ t (_ : t ≤ d.fixing k),
+      forwardLibor Q 𝓕 (d.deflator hB) (d.fixing k) (d.payment k) (d.accrual k) t
+        =ᵐ[d.paymentMeasure hB k] fun ω ↦ d.rate₀ k * Real.exp
+          (wienerIntegralLp (d.paymentBrownian hB k)
+            (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k).toIsPreBrownianReal t
+            (d.volKernel k t) ω - ‖d.volKernel k t‖ ^ 2 / 2)) ∧
+    (caplet (Sum.inr k) (d.fixing k) (d.payment k) (d.accrual k) K).value Q (d.deflator hB)
+      (d.market hB) = d.bond₀ ((k : ℕ) + 1) * blackCaplet (d.rate₀ k) K
+        (Real.sqrt (∫ s in Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure)) 1 (d.accrual k) := by
+  have := d.isProbabilityMeasure_paymentMeasure hB h0 hBc k
+  have hST := (d.fixing_lt_payment k).le
+  have h := (d.bondModel hB h0 hBc k).libor_consistency_filtered (P := d.paymentMeasure hB k)
+    (d.forwardMeasure_eq hB h0 hBc k).symm (fun t _ ω ↦ d.deflator_pos hB t ω)
+    (d.deflator_pos hB _) ((d.stronglyAdapted_deflator hB h0 hBc _).mono (𝓕.le _)).measurable
+    (d.integrable_deflator_fixing hB h0 hBc k) (d.stronglyAdapted_deflator hB h0 hBc _)
+    (fun t ht ↦ d.condExp_deflator_payment_pos hB h0 hBc k ht)
+    (d.integrable_deflator_mul_forwardLibor hB h0 hBc k)
+    (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k) (d.volKernel k (d.fixing k))
+    (by rw [d.norm_volKernel_fixing]; exact Real.sqrt_pos.2 hσ) (d.rate₀_pos k) hK
+    (d.rate_ae_eq hB h0 hBc k hST)
+  refine ⟨h.1, fun t ht ↦ ?_, ?_⟩
+  · simpa only [d.kernelRestrict_volKernel k ht] using h.2.1 t ht
+  · rw [h.2.2, d.fraForwardRate_zeroCurve hB h0 hBc, d.zeroCurve_payment hB h0 hBc,
+      d.norm_volKernel_fixing]
+
+include hB in
+/-- **Existence of a LIBOR market model.** On a filtration whose time-zero σ-algebra contains the
+null sets, for a Brownian motion of the filtration with continuous paths, and given tenor dates,
+accruals, positive initial rates and continuous deterministic volatilities: there are a positive
+adapted deflator `D` with `D(0) = 1` (bond prices `P(t, T) = E[D(T) | 𝓕 t]/D(t)`), a market `X` of
+bonds and rates, and for each rate `k` a measure `Pₖ`, the forward measure of the payment date
+`Tₖ₊₁`, with a Brownian motion `Wₖ` of the same filtration, such that each rate is a bond model
+(`BondModel`), the initial forward rates are the given ones, and the bond-implied forward rate is a
+martingale of `Pₖ`, lognormal with the given volatility,
+`Lₖ(t) = Lₖ(0) exp(∫₀ᵗ σₖ dWₖ - ½∫₀ᵗ σₖ² ds)` for `t ≤ Tₖ`; and, when `∫₀^{Tₖ} σₖ² > 0`, the caplet
+on `Lₖ` with any positive strike is worth `P(0, Tₖ₊₁)` times Black's formula with total volatility
+`√(∫₀^{Tₖ} σₖ² ds)`, for every `k` at once. All rates are driven by the one Brownian motion. -/
+theorem exists_liborMarketModel :
+    ∃ (D : ℝ≥0 → Ω → ℝ) (X : Fin n ⊕ Fin n → ℝ≥0 → Ω → ℝ) (P : Fin n → Measure Ω)
+      (W : Fin n → ℝ≥0 → Ω → ℝ) (hW : ∀ k, IsFilteredPreBrownian (W k) 𝓕 (P k)),
+      (∀ t ω, 0 < D t ω) ∧ StronglyAdapted 𝓕 D ∧ D 0 = (fun _ ↦ 1) ∧ ∀ k : Fin n,
+        P k = forwardMeasure Q (fun ω ↦ 1 / D (d.payment k) ω) ∧
+        BondModel Q 𝓕 D X (.inl k) (.inr k) (d.fixing k) (d.payment k) (d.accrual k) ∧
+        fraForwardRate (zeroCurve Q D (d.fixing k)) (zeroCurve Q D (d.payment k)) (d.accrual k) =
+          d.rate₀ k ∧
+        Martingale (forwardLibor Q 𝓕 D (d.fixing k) (d.payment k) (d.accrual k)) 𝓕 (P k) ∧
+        (∀ t (_ : t ≤ d.fixing k), forwardLibor Q 𝓕 D (d.fixing k) (d.payment k) (d.accrual k) t
+          =ᵐ[P k] fun ω ↦ d.rate₀ k * Real.exp (wienerIntegralLp (W k) (hW k).toIsPreBrownianReal
+            t (d.volKernel k t) ω - ‖d.volKernel k t‖ ^ 2 / 2)) ∧
+        (0 < ∫ s in Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure → ∀ K, 0 < K →
+          (caplet (Sum.inr k) (d.fixing k) (d.payment k) (d.accrual k) K).value Q D X =
+            zeroCurve Q D (d.payment k) * blackCaplet (d.rate₀ k) K
+              (Real.sqrt (∫ s in Ioc 0 (d.fixing k), d.vol k s ^ 2 ∂timeMeasure)) 1
+              (d.accrual k)) := by
+  refine ⟨d.deflator hB, d.market hB, d.paymentMeasure hB, d.paymentBrownian hB,
+    d.isFilteredPreBrownian_paymentBrownian hB h0 hBc, d.deflator_pos hB,
+    d.stronglyAdapted_deflator hB h0 hBc, d.deflator_zero hB, fun k ↦ ⟨
+      (d.forwardMeasure_eq hB h0 hBc k).symm, d.bondModel hB h0 hBc k,
+      d.fraForwardRate_zeroCurve hB h0 hBc k, d.martingale_forwardLibor_paymentMeasure hB h0 hBc k,
+      fun t ht ↦ d.forwardLibor_ae_eq_wiener hB h0 hBc k ht, fun hσ K hK ↦ ?_⟩⟩
+  rw [(d.libor_consistency hB h0 hBc k hK hσ).2.2, d.zeroCurve_payment hB h0 hBc]
 
 end LiborMarketData
 
