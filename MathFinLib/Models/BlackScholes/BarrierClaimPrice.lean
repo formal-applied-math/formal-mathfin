@@ -80,6 +80,7 @@ in other bibliographies.
   `price_exDividend_barrierOption_knockIn_of_isPricingMeasure`: the call and the put with a barrier
   monitored on `[0, t₁]` in the market.
 * `price_exDividend_barrierClaim_of_beyond`: the case of a spot at or beyond the barrier.
+* `price_exDividend_terminalClaim_of_isPricingMeasure`: the same for a claim without a barrier.
 
 ## References
 
@@ -856,6 +857,25 @@ theorem price_exDividend_barrierClaim_of_beyond (hW : IsPreBrownianReal W μ)
       (ae_iff.1 hW.eval_zero_ae_eq_zero))
   rw [price_exDividendClaim, price_exDividendClaim]
   exact value_barrierClaim_of_beyond h0 _ _ _ c h
+
+/-- **Every pricing measure gives a terminal claim the same price**, with any dividend yield `q`:
+the value on the asset with the carry `r − q`. The claim is the one knocked in by a barrier at the
+spot. All paths of `W` are continuous. -/
+theorem price_exDividend_terminalClaim_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) (hS : 0 < S)
+    (hσ : 0 < σ) {U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
+    (q : ℝ) (c : TerminalClaim Unit) (hU : c.maturity ≤ U) :
+    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q c) =
+      HasCashflows.value (constGirsanovMeasure hW hWmeas ((m - r) / σ) U)
+        (fun t _ ↦ Real.exp (-r * t))
+        (pathAssets S (r - q) σ (girsanovDriver W ((m - r) / σ) U)) c := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
+  let b : BarrierClaim := ⟨c, .down, .knockIn, S, 0, zero_le⟩
+  have hb : b.direction.Beyond b.barrier S := le_rfl
+  refine (price_exDividend_barrierClaim_of_beyond hW hWmeas hR q b hb).symm.trans
+    ((price_exDividend_barrierClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q b hU).trans ?_)
+  exact value_barrierClaim_of_beyond
+    (isPreBrownianReal_girsanovDriver hW hWmeas _ U).eval_zero_ae_eq_zero _ _ _ b hb
 
 omit [IsProbabilityMeasure μ] in
 /-- Without dividends the ex-dividend claim is the claim itself. -/

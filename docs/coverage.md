@@ -514,9 +514,10 @@ Two new `full` entries in benchmarks/exotic_options.json, `mf-gap-option-price` 
 Black–Scholes market under every pricing measure, with a constant dividend yield.
 
 The gap call and put are worth the Black–Scholes formula with `d₁` and `d₂` at the trigger and the
-cash leg at the strike (`price_gapOption_of_isPricingMeasure`). The gap call is the contract
-`gapCall` (`pathPV_gapOption_call`), which therefore has that price
-(`price_gapCall_of_isPricingMeasure`).
+cash leg at the strike. The claims are the contracts `gapCall` and `gapPut`
+(`price_gapCall_of_isPricingMeasure`, `price_gapPut_of_isPricingMeasure`). Both prices come from one
+signed form, `gapOption` (`price_gapOption_of_isPricingMeasure`), which pays what the contracts pay
+on every scenario (`pathPV_gapOption_call`, `pathPV_gapOption_put`).
 
 A compound option is a call or put on a European call or put. One formula with two signs prices the
 four of them at a given critical price (`price_compoundOption_of_isPricingMeasure`). For a call on a

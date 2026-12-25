@@ -45,6 +45,7 @@ legs needs only their integrability (`Pricing/Parity.lean`).
   `Payoff.obsProd` and `rpow` at `1/n`.
 * `assetOrNothingCall`, `gapCall` — the digitals that pay the underlying, and `S_T − K₁`, when
   `S_T > K`.
+* `gapPut` — the digital that pays `K₁ − S_T` when `S_T < K₂`.
 * `straddle`, `strangle`, `butterfly`, `boxSpread` — the static combinations of calls and puts.
 * `upAndIn`, `upAndOut` — the discretely monitored up-and-in knock-in and up-and-out knock-out on a
   payoff `f`, from the running maximum `Payoff.obsMax` and `indicatorLt`.
@@ -418,6 +419,10 @@ noncomputable def assetOrNothingCall (K : ℝ) (T : ℝ≥0) : Contract Unit :=
 sets the amount differs from the trigger `K₂`. -/
 noncomputable def gapCall (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
   .pay T (.mul (.sub (.obs () T) (.const K₁)) (.indicatorLt (.const K₂) (.obs () T)))
+
+/-- The reified **gap put**: pays `K₁ − S_T` at maturity `T` iff `S_T < K₂`. -/
+noncomputable def gapPut (K₁ K₂ : ℝ) (T : ℝ≥0) : Contract Unit :=
+  .pay T (.mul (.sub (.const K₁) (.obs () T)) (.indicatorLt (.obs () T) (.const K₂)))
 
 /-- **A gap call is an asset-or-nothing call less `K₁` cash-or-nothing calls**, statically:
 `(S_T − K₁) 1{S_T > K₂} = S_T 1{S_T > K₂} − K₁ 1{S_T > K₂}`. -/

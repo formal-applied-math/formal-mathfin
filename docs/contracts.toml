@@ -267,10 +267,10 @@ name = "Gap option"
 class = "european"
 pays = "(S_T − K₁)·1{S_T > K₂}"
 status = ["W"]
-lean = ["MathFinLib.Contracts.gapCall"]
-library = ["MathFinLib.Contracts.gapCall_equiv_assetOrNothing_sub_digital", "MathFinLib.Contracts.gapCall_self_equiv", "MathFinLib.Contracts.BlackScholes.gapOption", "MathFinLib.Contracts.BlackScholes.pathPV_gapOption_call", "MathFinLib.Contracts.BlackScholes.price_gapOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure"]
-have = "`gapCall_equiv_assetOrNothing_sub_digital` (static); the gap call and put, with a dividend yield, under every Black–Scholes pricing measure (`price_gapOption_of_isPricingMeasure`)"
-targets = "the gap put in the payoff language"
+lean = ["MathFinLib.Contracts.gapCall", "MathFinLib.Contracts.gapPut"]
+library = ["MathFinLib.Contracts.gapCall_equiv_assetOrNothing_sub_digital", "MathFinLib.Contracts.gapCall_self_equiv", "MathFinLib.Contracts.BlackScholes.gapOption", "MathFinLib.Contracts.BlackScholes.pathPV_gapOption_call", "MathFinLib.Contracts.BlackScholes.pathPV_gapOption_put", "MathFinLib.Contracts.BlackScholes.price_gapOption_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure", "MathFinLib.Contracts.BlackScholes.price_gapPut_of_isPricingMeasure"]
+have = "`gapCall_equiv_assetOrNothing_sub_digital` (static); the gap call and put, with a dividend yield, under every Black–Scholes pricing measure (`price_gapCall_of_isPricingMeasure`, `price_gapPut_of_isPricingMeasure`)"
+targets = "the gap put as put digitals, statically"
 nodes = ["thm:static-parity"]
 
 [[contract]]

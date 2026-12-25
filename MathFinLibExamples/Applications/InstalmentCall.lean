@@ -15,12 +15,10 @@ instalments. The first is due today. The second, `K₁`, is due at `T₁`, and t
 instead of paying it. What the client buys today is a call on the call, so the first instalment is
 the price of a compound option.
 
-The first instalment plus the discounted second is never less than the price of the call. The excess
-of that sum over the price of the call is exactly the price of the
-right to sell the call at `T₁` for `K₁` (`first_add_second`). That right is worth at least nothing,
-so in discounted terms the client never pays less in instalments than at once
-(`call_le_instalments`). The difference is
-the price of walking away.
+The first instalment plus the discounted second exceeds the price of the call by exactly the price
+of the right to sell the call at `T₁` for `K₁`, which is the price of walking away
+(`first_add_second`). That right is worth at least nothing, so in discounted terms the client never
+pays less in instalments than at once (`call_le_instalments`).
 
 ## What the library supplies
 
