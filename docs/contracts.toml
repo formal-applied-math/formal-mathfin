@@ -10,7 +10,7 @@
 [helpers]
 # Building blocks: payoffs and flows that write the rows' contracts, not contracts of the
 # atlas themselves.
-names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise"]
+names = ["MathFinLib.Contracts.Payoff.fixingSum", "MathFinLib.Contracts.Payoff.arithmeticMean", "MathFinLib.Contracts.payFlows", "MathFinLib.Contracts.Payoff.obsSum", "MathFinLib.Contracts.Payoff.obsProd", "MathFinLib.Contracts.Payoff.obsMax", "MathFinLib.Contracts.Payoff.call", "MathFinLib.Contracts.Payoff.put", "MathFinLib.Contracts.survivalPayoff", "MathFinLib.Contracts.redemptionPayoff", "MathFinLib.ConvertibleTerms.settlementPayoff", "MathFinLib.Contracts.maturityPayoff", "MathFinLib.DeFi.sqrtObs", "MathFinLib.DeFi.hodlPayoff", "MathFinLib.BlackScholes.AmericanPut.Stopping.dividendPutExercisePayoff", "MathFinLib.Contracts.BlackScholes.dividendCallExercise"]
 
 [[class]]
 key = "linear"
@@ -742,8 +742,11 @@ id = "convertible-bond"
 name = "Convertible bond"
 class = "exercise"
 pays = "the holder converts, the issuer calls"
-status = ["X"]
-targets = "the Dynkin game value (Kifer); without the call, bond + Bermudan call on the stock"
+status = ["W"]
+lean = ["MathFinLib.ConvertibleTerms.contract"]
+library = ["MathFinLib.convertibleBondPrice_saddle", "MathFinLib.convertibleBondPrice_eq_bond_add_americanCall"]
+have = "`ConvertibleTerms.contract` (the bond for a pair of stopping times), `convertibleBondPrice_saddle` (the tree value is the game value), `convertibleBondPrice_eq_bond_add_americanCall`"
+targets = "the Dynkin game value for general payoff processes (Kifer); coupons and dividends"
 nodes = ["new:def:dynkin-game"]
 
 [[contract]]

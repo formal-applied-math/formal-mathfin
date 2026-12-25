@@ -30,6 +30,7 @@ public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
 public import MathFinLibExamples.Applications.ContinuousMarginal
 public import MathFinLibExamples.Applications.ContinuousTrading
+public import MathFinLibExamples.Applications.ConvertibleForcedConversion
 public import MathFinLibExamples.Applications.CorrelatedProductGain
 public import MathFinLibExamples.Applications.CounterpartyRisk
 public import MathFinLibExamples.Applications.CrashRiskDrift
@@ -223,6 +224,10 @@ Each application states what the library supplies and what it does not.
   of a call, and the covers of that call in the Fatou closure start at the same amount.
 * `Applications.ContinuousTrading`: finance the call hedge with predictable stock and bank
   holdings and compare it with a position in the stock.
+* `Applications.ConvertibleForcedConversion`: a convertible bond whose shares are worth its call
+  price before maturity is worth exactly the shares, and the issuer should call it at once. On a
+  two-step tree the bond is worth 90, against 102 with a call price out of reach, so the issuer's
+  call is worth 12.
 * `Applications.CorrelatedProductGain`: the expected price in reais of a barrel of oil when the oil
   price and the exchange rate are correlated: 396 in a year, not today's 400.
 * `Applications.CounterpartyRisk`: the effect of coupling default and exposure at the same CDS

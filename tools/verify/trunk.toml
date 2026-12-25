@@ -50,6 +50,8 @@ names = [
   # lattices and early exercise
   "MathFinLib.binomialPrice", "MathFinLib.binomialOptionPriceOnePeriod", "MathFinLib.americanPrice",
   "MathFinLib.bermudanPrice", "MathFinLib.Market.americanPrice",
+  "MathFinLib.creditOnePeriodPrice", "MathFinLib.convertibleBondPrice",
+  "MathFinLib.convertibleGameValue", "MathFinLib.defaultableBondPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalStockPrice",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice",
   # rates, credit, forwards
