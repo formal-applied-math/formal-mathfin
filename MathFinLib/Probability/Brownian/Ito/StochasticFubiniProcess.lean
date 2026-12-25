@@ -43,7 +43,10 @@ almost every `ω` because `E ∫ ‖f (u, ω)‖ dν ≤ 2 ∫ ‖φ u‖ dν`. 
 family of representatives `ψ` and a class `g` representing `s ↦ ∫ ψ u s dν` (hypotheses, as in
 `stochFubini_ofCLM`); the versions `X` are obtained by choice, not given by a formula, and agree
 with `itoContinuousMod (φ u)` only up to a `μ`-null set for each `u`. Nothing here covers a
-non-Brownian or non-`L²` integrator.
+non-Brownian or non-`L²` integrator. For bounded integrands and a general integrator, for example a
+semimartingale, `IsIntegralOperator.stochFubini`
+(`Probability/Martingales/Semimartingale/StochasticFubini`) has the equation at one time, for given
+measurable versions.
 
 ## Main results
 
