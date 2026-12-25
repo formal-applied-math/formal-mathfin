@@ -916,8 +916,8 @@ private noncomputable def capped (N : ℕ) (τ : (ℕ → CreditMove) → WithTo
 private lemma coe_capped (ω : ℕ → CreditMove) :
     (capped N τ ω : WithTop ℕ) = min (τ ω) N := by
   obtain ⟨k, hk, -⟩ := ENat.le_natCast_iff.1 (min_le_right (τ ω) (N : WithTop ℕ))
-  rw [capped, untopA_eq_of_eq_natCast hk]
-  exact hk.symm
+  rw [capped, hk]
+  rfl
 
 private lemma capped_le (ω : ℕ → CreditMove) : capped N τ ω ≤ N := by
   have h : (capped N τ ω : WithTop ℕ) ≤ N := (coe_capped ω).trans_le (min_le_right _ _)
@@ -925,8 +925,9 @@ private lemma capped_le (ω : ℕ → CreditMove) : capped N τ ω ≤ N := by
 
 private lemma isStoppingTime_capped (hτ : IsStoppingTime flipFiltration τ) :
     IsStoppingTime flipFiltration fun ω ↦ (capped N τ ω : WithTop ℕ) := by
-  have h := hτ.min (isStoppingTime_const flipFiltration N)
-  simpa only [coe_capped] using h
+  rw [show (fun ω ↦ (capped N τ ω : WithTop ℕ)) = fun ω ↦ min (τ ω) (N : WithTop ℕ) from
+    funext coe_capped]
+  exact hτ.min (isStoppingTime_const flipFiltration N)
 
 /-- The value of the bond for a pair of rules is the mean payment of the Dynkin game. -/
 private lemma convertibleGameValue_eq_dynkinPayoff :
@@ -982,33 +983,29 @@ private lemma convertibleGameValue_eq_dynkinPayoff :
       gameProcess r b.recovery f s ω = Real.exp (-(r * s)) * f s ω := ite_eq_right hd
   unfold dynkinPayoff
   rw [← ha, ← hc, settlementAmount, ite_eq_right hd]
-  split_ifs with hN hτs hac hτs hac
-  all_goals
-    have hcases : N ≤ s ∨ τ ω ≤ s ∨ σ ω ≤ s := by
-      rcases hs with h | h | h | h
-      exacts [.inl h, .inr (.inl h), .inr (.inr h), absurd h hd]
-    have has : a ≤ c → a = s := fun hac ↦ le_antisymm (by
+  have hcases : N ≤ s ∨ τ ω ≤ s ∨ σ ω ≤ s := by
+    rcases hs with h | h | h | h
+    exacts [.inl h, .inr (.inl h), .inr (.inr h), absurd h hd]
+  by_cases hac : a ≤ c
+  · have has : a = s := le_antisymm (by
       rcases hcases with h | h | h
       exacts [haN.trans h, hcap h, hac.trans (hcap h)]) hsa
-    have hcs : ¬ a ≤ c → c = s := fun hac ↦ le_antisymm (by
-      have hac' := not_le.1 hac
+    rw [ite_eq_left hac, has, hsur, nodeConversion]
+    by_cases hN : s = N
+    · rw [ite_eq_left hN, ite_eq_left hN]
+    have hτs : τ ω ≤ s := hrule (ρ := τ) (n := s) (by rw [← ha]; exact has.le)
+      (by rw [← ha]; omega)
+    rw [ite_eq_right hN, ite_eq_left hτs, ite_eq_right hN]
+  · have hca := not_le.1 hac
+    have hcs : c = s := le_antisymm (by
       rcases hcases with h | h | h
-      exacts [hcN.trans h, hac'.le.trans (hcap h), hcap h]) hsc
-  · have h : a ≤ c := by
-      by_contra h
-      exact h ((hcs h).trans hN ▸ (by have := hcs h; omega))
-    rw [has h, hsur, nodeConversion, ite_eq_left hN]
-  · exact absurd (show a ≤ c from by
-      by_contra h
-      have h1 := hcs h
-      omega) hac
-  · rw [has hac, hsur, nodeConversion, ite_eq_right hN]
-  · have h1 := hcs hac
-    have h2 := not_le.1 hac
-    exact absurd (hcap hτs) (by rw [← ha]; omega)
-  · have h1 := has hac
-    exact absurd (hrule (ρ := τ) (n := s) (by rw [← ha]; omega) (by rw [← ha]; omega)) hτs
-  · rw [hcs hac, hsur, nodeCall]
+      exacts [hcN.trans h, hca.le.trans (hcap h), hcap h]) hsc
+    have hN : s ≠ N := by omega
+    have hτs : ¬ τ ω ≤ s := fun h ↦ by
+      have := hcap h
+      rw [← ha] at this
+      omega
+    rw [ite_eq_right hac, hcs, hsur, nodeCall, ite_eq_right hN, ite_eq_right hτs]
 
 /-- **The tree value is the value of the convertible bond game.** In the market with default, at the
 hazard-adjusted law, the holder who converts at `conversionTime` gets at least
