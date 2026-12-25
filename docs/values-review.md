@@ -139,6 +139,47 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-25 — corpus 1606, modules 1871 — local time, viscosity solutions, flows and the Malliavin derivative
+
+The branch joins sixteen contributed pull requests, ten by axknxla and six by Yang Ye. One reader took
+each. Three reviewers then split the eight lenses on the joined branch. No theorem is false or vacuous.
+The findings below were fixed on the branch unless they appear under next work.
+
+- **Inspired math.** Alexandrov's theorem serves twice: in Ishii's lemma, which gives the comparison
+  of viscosity solutions, and in the uniqueness of risk contributions at almost every portfolio. Local
+  time gives the Itô–Tanaka–Meyer formula and the time value of a call. The Malliavin derivative gives
+  one weight for the delta of every Lipschitz payoff. The solution of a stochastic differential
+  equation is differentiable in its start, and with that the Feynman–Kac solution is constructed.
+- **Architectural ingenuity.** The class of functions that defines the Malliavin derivative is larger
+  than the usual one. The smooth functions of compact support give the same operator
+  (`graph_malliavinDeriv_eq_closure_hasCompactSupport`), so it is the derivative of the textbooks. A
+  stochastic Volterra equation may have its own kernel for each component. Two worked examples on the
+  Heston model needed one step, that its price depends on the parameters and the start only. It is a
+  theorem of the library now (`Heston.price_eq_of_solvesSDE`).
+- **Coherence.** Several facts had two proofs, among them the change to an exponentially tilted law, a
+  function whose integrals over half-lines vanish, and the uniqueness of a law with a given transform.
+  Each has one now. A lemma on linear maps and two on the continuous part of the covariation moved to
+  the files of their subject. The definition that only named the payoff of a gap option is gone.
+- **First principles.** The entry on the derivative of the mean asks for one derivative of the
+  coefficients instead of two. An option on a put has exactly one critical price when the first strike
+  is below the discounted second one. The bond that converts into nothing is worth the straight
+  defaultable bond in the game. The time value of a call says that the local time is integrable.
+- **Prose against statement.** One sentence said that the Feynman–Kac solution is unique for a payoff
+  with a kink, where its existence is not proved. One entry named another for a hypothesis which that
+  one does not have. Each of the new docstrings says what is not proved: the existence of viscosity
+  solutions, of a Volterra solution with a singular kernel, and of jumps of infinite variation.
+- **Credit.** Every commit keeps its author. axknxla is named in the header of the market file, whose
+  measure for a tilted law comes from their proof. The notes on contributors list the new results.
+
+### Next work in order
+
+1. One Hamilton–Jacobi–Bellman equation for the verification theorems and for the comparison of
+   viscosity solutions, and then the value function as the solution. [#1102]
+2. A stochastic Volterra equation with a singular kernel that has a solution. [#1102]
+3. A market with a complete filtration, so that the time value of a call applies to a market the
+   library builds. [#1102]
+4. The delta and the pricing equation for a payoff with a kink. [#1102]
+
 ## 2026-12-25 — corpus 1575, modules 1810 — limits of the tree, laws of Brownian motion, and Poisson measures
 
 The branch joins fifteen contributed pull requests, by axknxla, Yang Ye and Aleksey Salkutsan. Three
