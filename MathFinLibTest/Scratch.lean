@@ -432,7 +432,7 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
 namespace MathFinLib
-open CIRSquaredOU
+open _root_.MathFinLib.CIRSquaredOU
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
 variable {B1 B2 : ℝ≥0 → Ω → ℝ}
@@ -756,7 +756,7 @@ theorem stochastic_fubini_version [IsFiniteMeasure P] {X : ℝ≥0 → Ω → �
     {H : α × (ℝ≥0 × Ω) → ℝ} (hH : Measurable[mα.prod 𝓕.predictable] H) {c : ℝ}
     (hc : ∀ p, |H p| ≤ c) :
     ∃ Y : α → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : α × Ω ↦ Y p.1 t p.2) ∧
-      (∀ a ω, Function.IsRightContinuous (Y a · ω)) ∧
+      (∀ a ω, IsRightContinuous (Y a · ω)) ∧
       ∀ a, ∀ᵐ ω ∂P, ∀ t, Y a t ω = I (fun z ↦ H (a, z)) t ω :=
   hI.exists_measurable_version hH hc
 
