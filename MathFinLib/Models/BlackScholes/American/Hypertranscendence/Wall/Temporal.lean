@@ -18,8 +18,8 @@ and strict continuation slope of `Hyper.WeakContact` in those steps.
 ## Main results
 
 * `price_temporal`: for `k > 0`, `h ≥ 0`, `a > 0` and `X ≤ R`, there is `M > 0` with
-  `|canonicalPrice k h x v - canonicalPrice k h x s| ≤ M |v - s|` for `x ∈ [X, R]` and
-  `s, v ∈ [a, U]`.
+  `|canonicalPrice k h x v.toNNReal - canonicalPrice k h x s.toNNReal| ≤ M |v - s|`
+  for `x ∈ [X, R]` and `s, v ∈ [a, U]`.
 
 ## References
 

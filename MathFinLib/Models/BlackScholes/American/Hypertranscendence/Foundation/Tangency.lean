@@ -11,7 +11,8 @@ public import MathFinLib.Probability.Analysis.Parabolic.Hopf
 /-! # A linear lower bound on the perpetual deficit contradicts tangency
 
 Let `m > 0` and `exp d = m / (1 + m)`, so that `exp d` is the perpetual exercise boundary. The
-weighted deficit `exp (m y) (stationaryPutTail m d (d + y) - canonicalPrice k h (d + y) t)`
+weighted deficit
+`exp (m y) (stationaryPutTail m d (d + y) - canonicalPrice k h (d + y) t.toNNReal)`
 cannot be bounded below by `c y` with `c > 0` for `y ∈ [0, 1]`: the price dominates the
 payoff, and the resulting upper bound has zero derivative at `y = 0`. Only payoff domination
 is used from the finite-maturity price; in particular no smooth fit is assumed for the

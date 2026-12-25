@@ -27,7 +27,7 @@ All statements assume `k > 0`, `h ≥ 0` and a positive maturity `t`.
   `x ≤ canonicalLogBoundary k h t`.
 * `weak_exercise_value`, `weak_premium_zero`: on the exercise region the price is `1 - exp x`,
   and the intrinsic premium vanishes at the boundary.
-* `weak_smooth_fit`: `x ↦ canonicalPrice k h x t` has derivative
+* `weak_smooth_fit`: `x ↦ canonicalPrice k h x t.toNNReal` has derivative
   `-exp (canonicalLogBoundary k h t)` at the log boundary.
 * `weak_deriv_exercise`, `weak_differentiable`: the price has derivative `-exp x` at each `x` in
   the exercise region, and is differentiable in `x` everywhere.

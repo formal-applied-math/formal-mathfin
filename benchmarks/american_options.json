@@ -732,8 +732,8 @@
         "provenance": {
           "source": "model-assisted refactor",
           "upstream": "none",
-          "note": "Covers only the change of canonicalPrice to a horizon in ℝ≥0, under Yang Ye: a first version of the refactor was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash, and claude-opus-5-6 redid it on MathFinLib. The statement's mathematics is unchanged.",
-          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+          "note": "Covers only the change of canonicalPrice to a horizon in ℝ≥0, under Yang Ye: a first version of the refactor was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash, and claude-opus-5-6 redid it on MathFinLib; claude-sonnet-5-6 corrected module docstrings. The statement's mathematics is unchanged.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
         }
       }
     },

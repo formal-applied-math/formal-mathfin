@@ -13,7 +13,8 @@ public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.Increm
 
 For the canonical American put with normalized rate `k` and dividend yield `h`, `0 < k < h`,
 `canonicalIncrementGauge k h δ x t` is the time increment
-`canonicalPrice k h x (t + δ) - canonicalPrice k h x t` divided by a positive profile in `x`.
+`canonicalPrice k h x (t + δ).toNNReal - canonicalPrice k h x t.toNNReal`
+divided by a positive profile in `x`.
 This file shows that the gauge solves a parabolic equation in the continuation region and
 proves its strict positivity above the strike and on slices where the boundary is constant
 in time.

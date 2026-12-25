@@ -62,7 +62,7 @@ def balanceFlux (k h l x t : ℝ) : ℝ :=
   Real.exp (-l*x) * (deriv (fun y => canonicalIntrinsicPremium k h y t) x +
     (l+k-h-1)*canonicalIntrinsicPremium k h x t) + balanceSource k h l x
 
-/-- The weighted time derivative `e^(-l x) ∂ₜ canonicalPrice k h x t`. -/
+/-- The weighted time derivative `e^(-l x) ∂ₜ canonicalPrice k h x t.toNNReal`. -/
 def balanceDensity (k h l x t : ℝ) : ℝ :=
   Real.exp (-l*x) * deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t
 

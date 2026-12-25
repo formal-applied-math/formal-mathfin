@@ -12,7 +12,7 @@ public import MathFinLib.Probability.Analysis.WeightedIntervalIntegral
 /-!
 # Temporal integration of the actual premium
 
-At fixed log-spot `x`, `t ↦ canonicalPrice k h x t` is continuous and monotone, and it is
+At fixed log-spot `x`, `t ↦ canonicalPrice k h x t.toNNReal` is continuous and monotone, and it is
 differentiable wherever it exceeds its value at `t = 0`, which lies in the continuation region.
 The set where the price equals its expiry value is therefore an initial interval of `[0, T]`.
 Its last point splits the time integral into a constant part and a differentiable part. This
@@ -68,8 +68,8 @@ theorem weak_time (hk : 0 < k) (hT : 0 < T) (x s : ℝ) :
     (f := fun u : ℝ => (x,u)) t (by fun_prop)
 
 /-- For `k > 0` and `T > 0`, the integral over `[0, T]` of the time derivative of
-`canonicalPrice k h x` equals `canonicalPrice k h x T - canonicalPrice k h x 0`, including at
-log-spots that move from exercise into continuation. -/
+`canonicalPrice k h x` equals `canonicalPrice k h x T.toNNReal - canonicalPrice k h x 0`,
+including at log-spots that move from exercise into continuation. -/
 theorem weak_time_unweighted (hk : 0 < k) (hT : 0 < T) (x : ℝ) :
     (∫ t in (0:ℝ)..T, deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t) =
       canonicalPrice k h x T.toNNReal - canonicalPrice k h x 0 := by
