@@ -87,7 +87,7 @@ structure IsStationarySupersolution (P : ControlProblem ι J A) (δ : ℝ) (v : 
   contDiffOn : ContDiffOn ℝ 2 v P.domain
   continuousOn : ContinuousOn v P.states
   hamiltonian_le : ∀ t, ∀ x ∈ P.domain, ∀ a,
-    P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) t x a ≤ δ * v x
+    P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) t x a ≤ δ * v x
   payoff_le : ∀ t, ∀ x ∈ P.states, x ∉ P.domain → P.payoff t x ≤ v x
 
 variable {P : ControlProblem ι J A} {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -115,9 +115,9 @@ private theorem gap_discount (P : ControlProblem ι J A) (δ : ℝ) (v : (ι →
     (t : ℝ≥0) (y : ι → ℝ) (a : A) :
     (P.discount δ).gap (fun p ↦ -δ * (Real.exp (-(δ * p.1)) * v p.2))
       (fun i p ↦ Real.exp (-(δ * p.1)) * pd v i p.2)
-      (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v k i p.2) t y a
+      (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v i k p.2) t y a
     = Real.exp (-(δ * t)) * (δ * v y
-      - P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) t y a) := by
+      - P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) t y a) := by
   simp only [gap, hamiltonian, ControlProblem.discount, mul_assoc, ← Finset.mul_sum]
   ring
 
@@ -128,7 +128,7 @@ private theorem regular_discount {D S : Set (ι → ℝ)} (hD : IsOpen D) (hv : 
     HasC12On (fun p : ℝ × (ι → ℝ) ↦ Real.exp (-(δ * p.1)) * v p.2)
         (fun p ↦ -δ * (Real.exp (-(δ * p.1)) * v p.2))
         (fun i p ↦ Real.exp (-(δ * p.1)) * pd v i p.2)
-        (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v k i p.2) (Prod.snd ⁻¹' D) ∧
+        (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v i k p.2) (Prod.snd ⁻¹' D) ∧
       ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ Real.exp (-(δ * p.1)) * v p.2) (Ici 0 ×ˢ S) := by
   refine ⟨?_, (by fun_prop : Continuous fun p : ℝ × (ι → ℝ) ↦
     Real.exp (-(δ * p.1))).continuousOn.mul (hvc.comp continuousOn_snd fun _ h ↦ h.2)⟩
@@ -143,7 +143,7 @@ theorem IsStationarySupersolution.isPerpetualSupersolution (hv : P.IsStationaryS
     (P.discount δ).IsPerpetualSupersolution (fun p ↦ Real.exp (-(δ * p.1)) * v p.2)
       (fun p ↦ -δ * (Real.exp (-(δ * p.1)) * v p.2))
       (fun i p ↦ Real.exp (-(δ * p.1)) * pd v i p.2)
-      (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v k i p.2) (Prod.snd ⁻¹' P.domain) where
+      (fun i k p ↦ Real.exp (-(δ * p.1)) * pd2 v i k p.2) (Prod.snd ⁻¹' P.domain) where
   isOpen := P.isOpen_domain.preimage continuous_snd
   mem _ _ hx := hx
   hasC12On := (regular_discount P.isOpen_domain hv.contDiffOn hv.continuousOn δ).1
@@ -173,7 +173,7 @@ theorem IsStationarySupersolution.hamiltonian_ae_eq (hv : P.IsStationarySupersol
     (hT : P.IsTransversal ℱ μ (fun p ↦ max (-(Real.exp (-(δ * p.1)) * v p.2)) 0) 0 X)
     (heq : (P.discount δ).expectedReward μ 0 u X = v x) :
     ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),
-      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2 := by
   filter_upwards [hv.isPerpetualSupersolution.gap_ae_eq_zero (h.discount δ) hBc hx ⟨hT.1, hT.2⟩
     (by simpa using heq)] with p hp
@@ -189,7 +189,7 @@ theorem IsPerpetualControl.le_expectedReward_discount (h : P.IsPerpetualControl 
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hx : x ∈ P.domain) (hv : ContDiffOn ℝ 2 v P.domain)
     (hvc : ContinuousOn v P.states)
     (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X), δ * v (fun k ↦ X k p.1 p.2)
-      ≤ P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      ≤ P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2))
     (hpay : ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       v (fun k ↦ X k τ ω) ≤ P.payoff τ fun k ↦ X k τ ω)
@@ -215,7 +215,7 @@ theorem IsPerpetualControl.expectedReward_discount_eq (h : P.IsPerpetualControl 
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hx : x ∈ P.domain) (hv : ContDiffOn ℝ 2 v P.domain)
     (hvc : ContinuousOn v P.states)
     (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),
-      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2)
     (hpay : ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       P.payoff τ (fun k ↦ X k τ ω) = v fun k ↦ X k τ ω)
@@ -240,7 +240,7 @@ theorem IsStationarySupersolution.le_expectedReward (hv : P.IsStationarySupersol
     (h : P.IsPerpetualControl hB 0 x u X) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hx : x ∈ P.domain)
     (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),
-      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2)
     (hpay : ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       v (fun k ↦ X k τ ω) ≤ P.payoff τ fun k ↦ X k τ ω)
@@ -262,7 +262,7 @@ theorem IsStationarySupersolution.isGreatest (hv : P.IsStationarySupersolution �
     (h𝒜 : ∀ u X, 𝒜 u X → P.IsPerpetualControl hB 0 x u X ∧
       P.IsTransversal ℱ μ (fun p ↦ max (-(Real.exp (-(δ * p.1)) * v p.2)) 0) 0 X) (hA : 𝒜 u X)
     (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),
-      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2)
     (hpay : ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       v (fun k ↦ X k τ ω) ≤ P.payoff τ fun k ↦ X k τ ω)
@@ -325,7 +325,7 @@ theorem IsStationarySupersolution.isGreatest_of_bounded (hv : P.IsStationarySupe
     (hδ : 0 < δ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hx : x ∈ P.domain) {C : ℝ}
     (hC : ∀ y ∈ P.states, |v y| ≤ C) (h : P.IsPerpetualControl hB 0 x u X)
     (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),
-      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)
+      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v i k p.2) p.1 (fun k ↦ X k p.1 p.2)
         (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2)
     (hpay : ∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →
       v (fun k ↦ X k τ ω) ≤ P.payoff τ fun k ↦ X k τ ω)

@@ -187,10 +187,6 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
     congr 2
     refine integral_congr_ae (ae_of_all _ fun s ↦ ?_)
     simp only [itoDriftND, generator, zero_add]
-    congr 2
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by
-      simp only [mul_comm (b k _ s ω)]
   have hG : Integrable (fun ω ↦ ∫ s, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω) ∂timeMeasureT T) μ :=
     hint.integral_prod_right
