@@ -636,6 +636,8 @@ public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 public import MathFinLib.Probability.Brownian.PredictableRepresentation
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialLocalisation
+public import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 
 -- Contracts
 public import MathFinLib.Contracts.Instruments.Asian
