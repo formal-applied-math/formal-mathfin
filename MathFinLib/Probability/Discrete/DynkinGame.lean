@@ -203,8 +203,7 @@ private theorem ae_value_le : ∀ᵐ ω ∂P, ∀ i < N, V i ω ≤ Y i ω := by
     exact max_le (hXY i hi ω) (min_le_left _ _)
   · exact ae_of_all _ fun ω h' ↦ absurd h' hi
 
-include h hX hY hXi hYi hXY in
-omit hX hY in
+include h hXi hYi hXY in
 /-- **The first player secures the value** with a stopping time `τ` at which the value is at most
 `X`, and before which the value is a submartingale step. -/
 theorem integral_le_payoff {τ σ : Ω → ℕ}
@@ -238,8 +237,7 @@ theorem integral_le_payoff {τ σ : Ω → ℕ}
     rw [hκ]
     simpa only [min_eq_right hlt.le] using h3 (σ ω) (hlt.trans_le (hτN ω))
 
-include h hX hY hXi hYi in
-omit hX hY in
+include h hXi hYi in
 /-- **The second player pays at most the value** with a stopping time `σ` before which the value is
 a supermartingale step, and at which, if it is before the horizon, `Y` is at most the value. -/
 theorem integral_payoff_le {τ σ : Ω → ℕ}
@@ -289,9 +287,9 @@ theorem exists_saddle :
     Adapted.isStoppingTime_hittingBtwn (fun i ↦ (hY i).sub (h.adapted i)) measurableSet_Iic
   refine ⟨hittingBtwn g (Iic 0) 0 N, hittingBtwn k (Iic 0) 0 N, hgτ, hkσ,
     fun ω ↦ hittingBtwn_le ω, fun ω ↦ hittingBtwn_le ω,
-    fun σ hσ hσN ↦ h.integral_le_payoff hX hY hXi hYi hXY hgτ hσ (fun ω ↦ hittingBtwn_le ω) hσN
+    fun σ hσ hσN ↦ h.integral_le_payoff hXi hYi hXY hgτ hσ (fun ω ↦ hittingBtwn_le ω) hσN
       (fun i hi ↦ ?_) ?_,
-    fun τ hτ hτN ↦ h.integral_payoff_le hX hY hXi hYi hτ hkσ hτN (fun ω ↦ hittingBtwn_le ω)
+    fun τ hτ hτN ↦ h.integral_payoff_le hXi hYi hτ hkσ hτN (fun ω ↦ hittingBtwn_le ω)
       (fun i hi ↦ ?_) ?_⟩
   · filter_upwards [h.recursion i hi] with ω h1 hlt
     have h2 : 0 < V i ω - X i ω := not_le.1 (notMem_of_lt_hittingBtwn hlt (Nat.zero_le i))
