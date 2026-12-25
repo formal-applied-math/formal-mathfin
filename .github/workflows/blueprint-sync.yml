@@ -5,8 +5,9 @@ name: blueprint-sync
 # a push: an issue opened without a node, a node's last open issue closed. This workflow
 # checks on every issue event and nightly; build.yml checks on every push. On an issue
 # event the bot leaves one comment on that issue naming what is missing, and edits the
-# same comment once it is fixed. It also writes the issue's area:/family: labels, derived from
-# the nodes it names and docs/taxonomy.toml; nobody sets those by hand.
+# same comment once it is fixed; it says nothing while an open pull request adds the node.
+# It also writes the issue's area:/family: labels, derived from the nodes it names and
+# docs/taxonomy.toml; nobody sets those by hand.
 
 on:
   issues:

@@ -46,6 +46,15 @@ def test_named_nodes_parses_the_line() -> None:
     assert bi.named_nodes("Blueprint: thm:a, thm:Not_A_Label.") == ["thm:a", "thm:Not_A_Label"]
 
 
+def test_an_issue_may_wait_for_the_pull_request_that_adds_its_node() -> None:
+    planned = bi.frontier_labels('[[node]]\nlabel = "thm:new"\ntitle = "New"\n')
+    assert planned == {"thm:new"}
+    assert bi.frontier_labels("not a frontier file") == set()
+    assert bi.waits_for_pr(_issue(1, "Blueprint: thm:f, thm:new"), NODES, planned)
+    assert not bi.waits_for_pr(_issue(2, "Blueprint: thm:f"), NODES, planned)  # nothing missing
+    assert not bi.waits_for_pr(_issue(3, "Blueprint: thm:new, thm:nope"), NODES, planned)
+
+
 def test_connected_program_has_no_problems() -> None:
     issues = [_issue(1, "Blueprint: thm:f"), _issue(2, "Blueprint: thm:a", state="closed")]
     assert bi.check(issues, NODES) == []
