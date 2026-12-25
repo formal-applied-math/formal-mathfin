@@ -198,8 +198,8 @@ theorem IsLocallyBounded.exists_pathwiseSquareIntegrable [𝓕.IsComplete P]
 
 /-- **The Itô integral on every horizon at once.** Let `B` be a Brownian motion with continuous
 paths for a complete filtration, and let `σ` be predictable and locally bounded. There is one local
-martingale `Y` on the half-line, with continuous paths, which on every horizon is the Itô integral of
-every version of `σ` that is square integrable in time on every path. There is such a version by
+martingale `Y` on the half-line, with continuous paths, which on every horizon is the Itô integral
+of every version of `σ` that is square integrable in time on every path. There is such a version by
 `IsLocallyBounded.exists_pathwiseSquareIntegrable`, and `Y` is its integral on the half-line,
 `exists_isLocalMartingale_forall_sum_localItoMod` with one Brownian motion. -/
 theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
