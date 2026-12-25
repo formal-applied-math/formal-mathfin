@@ -3520,9 +3520,9 @@
     "mf-correlated-asset-trees": {
       "benchmark_file": "binomial.json",
       "date": "2026-12-25",
-      "elapsed_s": 3.2,
-      "input_hash": "a763dc814cff1d43ddeeb143312630b4938120d47de3a01aedac8d1d1f702f73",
-      "verified_at_commit": "8dff0e34a"
+      "elapsed_s": 2.3,
+      "input_hash": "0a91d69a05dc1864b652576c9e1051a65f52370a2dc9486ca8700d30a5164e86",
+      "verified_at_commit": "ae874c826"
     },
     "mf-cost-of-carry-remainders": {
       "benchmark_file": "commodities.json",

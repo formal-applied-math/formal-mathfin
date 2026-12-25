@@ -608,15 +608,6 @@ theorem twoAssetMarket_deflated (P : Measure (ℕ → Bool × Bool)) (S₀ u d :
     simp [Market.deflated, twoAssetMarket, Contracts.DiscreteMarket.ofTimeChange,
       div_eq_inv_mul, Real.exp_neg]
 
-/-- With every cell mass positive, each pattern of the first `N` step-pairs has positive
-probability under the joint law. -/
-theorem pairFlipMeasure_flips_preimage_pos {q1 q2 rho : ℝ}
-    (hpos : ∀ b, 0 < pairMass q1 q2 rho b) (N : ℕ) (x : Fin N → Bool × Bool) :
-    0 < pairFlipMeasure q1 q2 rho (fun b ↦ le_of_lt (hpos b)) (flips N ⁻¹' {x}) := by
-  rw [pairFlipMeasure_flips_preimage,
-    ← ENNReal.ofReal_prod_of_nonneg (fun i (_ : i ∈ Finset.univ) ↦ le_of_lt (hpos (x i)))]
-  exact ENNReal.ofReal_pos.2 (prod_pos fun i _ ↦ hpos (x i))
-
 /-- **Strictly positive pairs are equivalent on the flips made by the horizon.** When every
 one-step mass is strictly positive under both pairs, the laws of the first `n` step-pairs are
 mutually absolutely continuous. -/
