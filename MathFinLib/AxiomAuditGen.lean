@@ -5325,10 +5325,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bondPortfolio_surplus_isLocalMin
 
-/-- info: 'MathFinLib.bootstrap_solve_second' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.bootstrap_solve_second
-
 /-- info: 'MathFinLib.bossuProxy_between' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.bossuProxy_between
@@ -5856,10 +5852,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.correlation_marshallOlkin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.correlation_marshallOlkin
-
-/-- info: 'MathFinLib.couponBondPrice_strictAnti' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.couponBondPrice_strictAnti
 
 /-- info: 'MathFinLib.covTwo_mulVec_minVarWeightTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -216,10 +216,10 @@
     {
       "id": "mf-coupon-bond-strict-anti",
       "name": "Coupon Bond Strictly Decreasing in Yield",
-      "description": "For a coupon bond with strictly positive coupons paid at strictly future times, the price is a strictly decreasing function of the yield. Establishes YTM uniqueness at the parameter-monotonicity level.",
+      "description": "For a bond with strictly positive payments at dates after t, at least one of them, the price Σ c_i·e^{−r(T_i − t)} is strictly decreasing in the yield r, so at most one yield gives a price. It follows from the duration formula: the derivative of the price in r is minus the duration times the price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.CouponBonds\n\nopen MathFinLib\n\ntheorem coupon_bond_strict_anti_thm\n    {ι : Type*} (s : Finset ι) (c T : ι → ℝ) (t : ℝ)\n    (h_pos : ∀ i ∈ s, 0 < c i)\n    (h_future : ∀ i ∈ s, t < T i)\n    (h_nonempty : s.Nonempty) :\n    StrictAnti (fun r => ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) :=\n  MathFinLib.couponBondPrice_strictAnti s c T t h_pos h_future h_nonempty\n"
+        "lean": "import MathFinLib.Models.Rates.Immunization\n\nopen MathFinLib\n\ntheorem coupon_bond_strict_anti_thm\n    {ι : Type*} (s : Finset ι) (c T : ι → ℝ) (t : ℝ)\n    (h_pos : ∀ i ∈ s, 0 < c i)\n    (h_future : ∀ i ∈ s, t < T i)\n    (h_nonempty : s.Nonempty) :\n    StrictAnti (fun r => ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) :=\n  MathFinLib.strictAnti_bondPortfolioValue c T t h_pos h_future h_nonempty\n"
       },
       "metadata": {
         "chapter": 14,
@@ -235,7 +235,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.sum_lt_sum_of_nonempty and Real.exp_lt_exp on each summand. Lives in MathFinLib/Models/Rates/CouponBonds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. strictAnti_bondPortfolioValue in MathFinLib/Models/Rates/Immunization.lean: the derivative −D_P·P (hasDerivAt_bondPortfolioValue_r) is negative. Existence of a yield for a given price is not part of this entry."
       }
     },
     {
@@ -383,11 +383,11 @@
     },
     {
       "id": "mf-bootstrap-solve-second",
-      "name": "Yield Curve Bootstrap: Second Bond Step",
-      "description": "For a two-period coupon bond paying c at both dates plus F at the second: B_2 = (P - c·B_1)/(c + F).",
+      "name": "Yield Curve Bootstrap: One Vector of Discount Factors Reprices the Bonds",
+      "description": "Take bonds maturing at the dates 1, …, n, the bond k paying the coupon c_k at every date up to k and the face value F_k at k, with c_k + F_k ≠ 0. For any quoted prices P there is exactly one vector B of discount factors with P_k = c_k·Σ_{j ≤ k} B_j + F_k·B_k for all k. In a discount model (Q, D) with integrable discount factors, such bonds at all dates are worth the quoted prices exactly when the zero curve at the dates is the bootstrapped one. No sign or monotonicity of the factors is claimed.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MathFinLib\n\ntheorem bootstrap_second_thm (P c F B_1 B_2 : ℝ) (h : c + F ≠ 0)\n    (hP : P = c * B_1 + (c + F) * B_2) :\n    B_2 = (P - c * B_1) / (c + F) :=\n  MathFinLib.bootstrap_solve_second P c F B_1 B_2 h hP\n"
+        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bootstrap_second_thm {m : ℕ} (c F P : Fin m → ℝ) (h : ∀ k, c k + F k ≠ 0) :\n    (∃! B : Fin m → ℝ, ∀ k, P k = c k * ∑ j ∈ Finset.Iic k, B j + F k * B k) ∧\n    ∀ {Ω : Type} [MeasurableSpace Ω] {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ}\n      (X : Unit → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (cpn face price : ℕ → ℝ),\n      (∀ n, cpn n + face n ≠ 0) → (∀ i, Integrable (D (t i)) Q) →\n      ((∀ n, (fixedFlows t (fun i ↦ cpn n + if i = n then face n else 0) (n + 1) :\n          Contract Unit).value Q D X = price n) ↔\n        (fun i ↦ zeroCurve Q D (t i))\n          = stripDiscount (fun n i ↦ cpn n + if i = n then face n else 0) price) :=\n  ⟨existsUnique_discount_of_couponBonds c F P h, fun X t cpn face price hcf hD ↦\n    value_fixedFlows_strip_iff X t (fun n i ↦ cpn n + if i = n then face n else 0) price\n      (fun n ↦ by simpa using hcf n) hD⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -400,7 +400,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp + ring. Lives in MathFinLib/Models/Rates/YieldCurve.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. existsUnique_discount_of_couponBonds and value_fixedFlows_strip_iff in MathFinLib/Models/Rates/YieldCurve.lean: the bond equations are a triangular linear system with nonzero diagonal c_k + F_k."
       }
     },
     {

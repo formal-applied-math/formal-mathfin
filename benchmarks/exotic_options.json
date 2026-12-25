@@ -481,11 +481,11 @@
     },
     {
       "id": "mf-margrabe-normalized-spread-normal",
-      "name": "Normalized Log-Spread of a Correlated Gaussian Pair Is Standard Normal",
+      "name": "Margrabe's Price from a Jointly Gaussian Pair Under an Esscher Tilt",
       "domain": "mathematical_finance",
-      "description": "For a jointly Gaussian pair (W₁, W₂) of standard normals with covariance ρ and σ_eff > 0 with σ_eff² = σ₁² + σ₂² − 2ρσ₁σ₂, the normalized log-spread driver (σ₁W₁ − σ₂W₂)/σ_eff is standard normal: the driver of Margrabe's exchange-option ratio.",
+      "description": "For a jointly Gaussian pair (W₁, W₂) of standard normals with covariance ρ, σ_eff > 0 with σ_eff² = σ₁² + σ₂² − 2ρσ₁σ₂, S¹₀, S²₀ > 0 and T > 0: the spread driver (σ₁W₁ − σ₂W₂)/σ_eff is standard normal, and the measure Q with density exp(c·driver − c²/2), c = (ρσ₁σ₂ − σ₂²)√T/σ_eff, is a probability under which S²₀·E_Q[max(S¹_T/S²_T − 1, 0)] is Margrabe's formula. Q is not the S²-numéraire measure, and no identification of this number with an expectation under P of the exchange payoff is part of this entry.",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.MargrabeGrounding\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- **The Margrabe spread driver is standard normal.** Re-exports\n`MathFinLib.normalizedSpread_hasLaw_std`. -/\ntheorem margrabe_normalized_spread_std {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁meas : Measurable W₁) (hW₂meas : Measurable W₂)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hσeff : 0 < σeff)\n    (hσeff_sq : σeff ^ 2 = σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂) :\n    HasLaw (fun ω ↦ (σ₁ * W₁ ω - σ₂ * W₂ ω) / σeff) (gaussianReal 0 1) P :=\n  MathFinLib.normalizedSpread_hasLaw_std hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hσeff hσeff_sq\n"
+        "lean": "import MathFinLib.Models.BlackScholes.MargrabeGrounding\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- **The Margrabe spread driver is standard normal, and the tilted ratio call is the Margrabe\nprice.** -/\ntheorem margrabe_normalized_spread_std {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {W₁ W₂ : Ω → ℝ} {σ₁ σ₂ ρ σeff S1 S2 r T c : ℝ}\n    (hjoint : HasGaussianLaw (fun ω ↦ (W₁ ω, W₂ ω)) P)\n    (hW₁meas : Measurable W₁) (hW₂meas : Measurable W₂)\n    (hW₁ : HasLaw W₁ (gaussianReal 0 1) P) (hW₂ : HasLaw W₂ (gaussianReal 0 1) P)\n    (hcov : cov[W₁, W₂; P] = ρ) (hS1 : 0 < S1) (hS2 : 0 < S2) (hσeff : 0 < σeff) (hT : 0 < T)\n    (hσeff_sq : σeff ^ 2 = σ₁ ^ 2 + σ₂ ^ 2 - 2 * ρ * σ₁ * σ₂)\n    (hc : c = (ρ * σ₁ * σ₂ - σ₂ ^ 2) * Real.sqrt T / σeff) :\n    HasLaw (fun ω ↦ (σ₁ * W₁ ω - σ₂ * W₂ ω) / σeff) (gaussianReal 0 1) P ∧\n    ∃ (Q : Measure Ω) (_ : IsProbabilityMeasure Q),\n      Q = P.withDensity (fun ω ↦\n        ENNReal.ofReal (Real.exp (c * ((σ₁ * W₁ ω - σ₂ * W₂ ω) / σeff) - c ^ 2 / 2))) ∧\n      S2 * ∫ ω, max (bsTerminal S1 r σ₁ T (W₁ ω) / bsTerminal S2 r σ₂ T (W₂ ω) - 1) 0 ∂Q\n        = margrabeFormula S1 S2 σeff T :=\n  ⟨MathFinLib.normalizedSpread_hasLaw_std hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hσeff hσeff_sq,\n    MathFinLib.margrabe_price_of_gaussian hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσeff hT\n      hσeff_sq hc⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -497,7 +497,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.normalizedSpread_hasLaw_std (MathFinLib/Models/BlackScholes/MargrabeGrounding.lean): Gaussianity of a linear image of the pair, variance 1 from margrabe_effective_variance. SCOPE: the law of the normalized spread only; Margrabe's price as the discounted expected exchange payoff is not part of this entry."
+        "formalization_scope": "Full formal proof. Re-export of normalizedSpread_hasLaw_std and margrabe_price_of_gaussian (MathFinLib/Models/BlackScholes/MargrabeGrounding.lean): Gaussianity of a linear image of the pair, then the Esscher tilt of the driver and the Black-Scholes call on the ratio. SCOPE: r is free and cancels in the ratio; Q is not the S²-numéraire measure; the expected exchange payoff under P is the entry mf-margrabe-exchange-expected-payoff."
       }
     },
     {
