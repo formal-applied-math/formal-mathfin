@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -66,6 +66,10 @@ the negative part of a nonnegative value.
   with the shortfall.
 * `ControlProblem.IsPerpetualSupersolution.gap_ae_eq_zero`: an optimal control attains the maximum.
 * `ControlProblem.IsPerpetualSupersolution.le_expectedReward`: the lower bound.
+* `ControlProblem.expectedReward_eq_integral`: for an integrable reward the expected reward is the
+  mean of the reward along the path.
+* `ControlProblem.IsPerpetualControl.isTransversal_of_dominated`: the transversality condition from
+  an integrable bound up to each time and the decay of the mean at the time `T`.
 * `ControlProblem.IsPerpetualControl.isTransversal`: a function that is bounded and tends to `0` in
   time satisfies the transversality condition along every admissible path.
 
@@ -741,7 +745,8 @@ variable [Fintype ι] [Fintype J] [DecidableEq ι] {hB : IsBrownianFamily B ℱ 
   {U : Set (ℝ × (ι → ℝ))}
 
 omit [Fintype ι] [DecidableEq ι] in
-private theorem measurableSet_lt_lifetime [Finite ι] (h : P.IsPerpetualControl hB t₀ x u X)
+/-- The event that the state is still in the domain at the time `T` is measurable. -/
+theorem measurableSet_lt_lifetime [Finite ι] (h : P.IsPerpetualControl hB t₀ x u X)
     (T : ℝ≥0) : MeasurableSet {ω | (T : WithTop ℝ≥0) < P.lifetime X ω} := by
   have h1 : {ω | (T : WithTop ℝ≥0) < P.lifetime X ω}
       = {ω | T < (P.withHorizon (T + 1)).exit X ω} := by
@@ -965,6 +970,19 @@ theorem expectedReward_nonneg (hr : ∀ t y a, 0 ≤ P.running t y a) (hp : ∀ 
   cases P.lifetime X ω with
   | top => exact le_rfl
   | coe τ => exact hp _ _
+
+omit [Fintype J] [DecidableEq ι] [Fintype ι] in
+/-- **The expected reward of an integrable reward.** If the running reward is integrable in time and
+outcome and the payoff at the exit is integrable, then the expected reward is the mean of the running
+reward collected along the path plus the payoff. -/
+theorem expectedReward_eq_integral
+    (hr : Integrable (P.runningReward t₀ u X) (timeMeasure.prod μ))
+    (he : Integrable (P.exitReward X) μ) :
+    P.expectedReward μ t₀ u X
+      = ((∫ ω, (∫ s, P.runningReward t₀ u X (s, ω) ∂timeMeasure) + P.exitReward X ω ∂μ : ℝ)
+        : EReal) := by
+  rw [expectedReward, erealIntegral_coe hr, erealIntegral_coe he, ← EReal.coe_add,
+    integral_prod_symm _ hr, ← integral_add hr.integral_prod_right he]
 
 omit [DecidableEq ι] [Fintype ι] in
 /-- At the exit from the domain the state under an admissible control is almost surely in `states`,
@@ -1284,6 +1302,44 @@ theorem IsPerpetualSupersolution.isGreatest
   exact hV.expectedReward_le (h𝒜 w Y hw).1 hBc hx (h𝒜 w Y hw).2
 
 omit [Fintype ι] [DecidableEq ι] in
+/-- **Transversality from domination.** Let `Y` be continuous on `[0, ∞) × states`. Suppose that for
+each `T` the values `|Y (t, X_t)|`, `t ≤ T`, taken in `states`, are below one integrable variable,
+and that on the event that the state is still in the domain at the time `T` the mean of
+`Y (T, X_T)` tends to `0`. Then `Y` satisfies the transversality condition along the path. -/
+theorem IsPerpetualControl.isTransversal_of_dominated [Finite ι]
+    (h : P.IsPerpetualControl hB t₀ x u X) (hx : x ∈ P.domain) {Y : ℝ × (ι → ℝ) → ℝ}
+    (hY : ContinuousOn Y (Ici 0 ×ˢ P.states))
+    (hdom : ∀ T : ℝ≥0, ∃ M : Ω → ℝ, Integrable M μ ∧ ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      (fun k ↦ X k t ω) ∈ P.states → |Y ((t : ℝ), fun k ↦ X k t ω)| ≤ M ω)
+    (hlim : Tendsto (fun T : ℝ≥0 ↦ ∫⁻ ω in {ω | (T : WithTop ℝ≥0) < P.lifetime X ω},
+      ENNReal.ofReal (Y ((T : ℝ), fun k ↦ X k T ω)) ∂μ) atTop (𝓝 0)) :
+    P.IsTransversal ℱ μ Y t₀ X := by
+  refine ⟨fun T ↦ ?_, hlim.liminf_eq⟩
+  obtain ⟨M, hM, hMb⟩ := hdom T
+  have hm (σ : {σ : Ω → ℝ≥0 // IsStop ℱ σ ∧
+      ∀ ω, t₀ ≤ σ ω ∧ σ ω ≤ (P.withHorizon T).exit X ω}) :
+      AEStronglyMeasurable (fun ω ↦ Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)) μ :=
+    (aemeasurable_value (h T) hx hY (measurable_of_Iic fun r ↦ ℱ.le r _ (σ.2.1 r))
+      fun ω ↦ (σ.2.2 ω).2).aestronglyMeasurable
+  refine uniformIntegrable_of le_rfl ENNReal.one_ne_top hm fun ε hε ↦ ?_
+  obtain ⟨C, hC⟩ := (uniformIntegrable_const (ι := Unit) le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.2 hM)).spec one_ne_zero ENNReal.one_ne_top
+    hε
+  refine ⟨C, fun σ ↦ (eLpNorm_mono_ae ((hm σ).indicator₀
+    (nullMeasurableSet_le aemeasurable_const (hm σ).aemeasurable.nnnorm)) ?_).trans (hC ())⟩
+  filter_upwards [ae_mem_and_tendsto (h T) hY, hMb] with ω hω hω'
+  by_cases hc : C ≤ ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖₊
+  · have h1 : ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖ ≤ ‖M ω‖ :=
+      (hω' _ ((σ.2.2 ω).2.trans ((P.withHorizon T).exit_le X ω))
+        (hω.1 _ (σ.2.2 ω).2)).trans (le_abs_self _)
+    have h2 : C ≤ ‖M ω‖₊ := hc.trans h1
+    rwa [indicator_of_mem (s := {ω | C ≤ ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖₊}) hc,
+      indicator_of_mem (s := {ω | C ≤ ‖M ω‖₊}) h2]
+  · rw [indicator_of_notMem (s := {ω | C ≤ ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖₊}) hc,
+      norm_zero]
+    exact norm_nonneg _
+
+omit [Fintype ι] [DecidableEq ι] in
 /-- **Transversality for a bounded function that vanishes at infinity.** Let `Y` be continuous on
 `[0, ∞) × states`. If `|Y (t, ·)| ≤ b t` on `states` with a bounded `b` that tends to `0`, then `Y`
 satisfies the transversality condition along every admissible path. -/
@@ -1291,25 +1347,16 @@ theorem IsPerpetualControl.isTransversal [Finite ι] (h : P.IsPerpetualControl h
     (hx : x ∈ P.domain) {Y : ℝ × (ι → ℝ) → ℝ} (hY : ContinuousOn Y (Ici 0 ×ˢ P.states))
     {b : ℝ≥0 → ℝ} (hYb : ∀ t : ℝ≥0, ∀ y ∈ P.states, |Y (t, y)| ≤ b t) {C : ℝ} (hbC : ∀ t, b t ≤ C)
     (hb : Tendsto b atTop (𝓝 0)) : P.IsTransversal ℱ μ Y t₀ X := by
-  refine ⟨fun T ↦ ?_, ?_⟩
-  · refine uniformIntegrable_of le_rfl ENNReal.one_ne_top (fun σ ↦ (aemeasurable_value (h T) hx hY
-      (measurable_of_Iic fun r ↦ ℱ.le r _ (σ.2.1 r)) fun ω ↦ (σ.2.2 ω).2).aestronglyMeasurable)
-      fun ε hε ↦ ⟨(C + 1).toNNReal, fun σ ↦ ?_⟩
-    refine le_of_eq_of_le ((eLpNorm_congr_ae (g := 0) ?_).trans eLpNorm_zero) zero_le
-    filter_upwards [ae_mem_and_tendsto (h T) hY] with ω hω
-    refine indicator_of_notMem (fun h1 ↦ ?_) _
-    have h2 := (hYb (σ.1 ω) _ (hω.1 _ (σ.2.2 ω).2)).trans (hbC _)
-    have h3 := (Real.le_coe_toNNReal _).trans (NNReal.coe_le_coe.2 h1)
-    rw [coe_nnNorm, Real.norm_eq_abs] at h3
-    linarith
-  · refine Tendsto.liminf_eq (tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
-      (by simpa using (ENNReal.continuous_ofReal.tendsto 0).comp hb) (fun _ ↦ zero_le) fun T ↦ ?_)
-    refine (setLIntegral_mono' (measurableSet_lt_lifetime h T) fun ω hω ↦
-      ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hYb T _ (P.domain_subset ?_)))).trans ?_
-    · exact mem_domain_of_lt_exit (P := P.withHorizon (T + 1))
-        (lt_exit_withHorizon_iff.2 ⟨lt_add_one T, hω⟩)
-    · rw [setLIntegral_const]
-      exact mul_le_of_le_one_right' prob_le_one
+  refine h.isTransversal_of_dominated hx hY (fun T ↦ ⟨fun _ ↦ C, integrable_const C,
+    ae_of_all _ fun ω t _ hy ↦ (hYb t _ hy).trans (hbC t)⟩) ?_
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (by simpa using (ENNReal.continuous_ofReal.tendsto 0).comp hb) (fun _ ↦ zero_le) fun T ↦ ?_
+  refine (setLIntegral_mono' (measurableSet_lt_lifetime h T) fun ω hω ↦
+    ENNReal.ofReal_le_ofReal ((le_abs_self _).trans (hYb T _ (P.domain_subset ?_)))).trans ?_
+  · exact mem_domain_of_lt_exit (P := P.withHorizon (T + 1))
+      (lt_exit_withHorizon_iff.2 ⟨lt_add_one T, hω⟩)
+  · rw [setLIntegral_const]
+    exact mul_le_of_le_one_right' prob_le_one
 
 omit [Fintype ι] [DecidableEq ι] in
 /-- **States from an Itô differential.** A continuous adapted process from `x` at the time `0` with

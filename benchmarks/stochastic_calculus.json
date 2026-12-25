@@ -4353,6 +4353,52 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-hjb-value-unique-viscosity",
+      "name": "The value is the only bounded viscosity solution (classical case)",
+      "domain": "stochastic_calculus",
+      "description": "A discounted control problem on the whole space, with a bounded C2 solution v of the stationary HJB equation and a control that attains the maximum along its path: every bounded viscosity solution of the equation equals v, and at the start it is the greatest expected discounted reward over all admissible controls. The coefficients satisfy the hypotheses of the comparison theorem at the time 0. The existence of a C2 solution and of the attaining control are hypotheses.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.HJBViscosity\n\nopen MathFinLib MathFinLib.StochasticControl MathFinLib.StochasticControl.ControlProblem\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen MeasureTheory Set Bornology\nopen scoped NNReal\n\nvariable {ι J A : Type*} [MeasurableSpace A] [Fintype ι] [Fintype J] [DecidableEq ι] [Nonempty A]\n  {P : ControlProblem ι J A} {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n  [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n  {hB : IsBrownianFamily B ℱ μ} {x : ι → ℝ} {u : ℝ≥0 → Ω → A} {X : ι → ℝ≥0 → Ω → ℝ}\n  {δ C : ℝ} {K : ℝ≥0} {v : (ι → ℝ) → ℝ}\n\ntheorem hjb_value_unique_viscosity_solution\n    (hv : P.IsStationarySupersolution δ v)\n    (hsol : ∀ x, δ * v x ≤\n      ⨆ a, P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) 0 x a)\n    (hdom : P.domain = univ) (hC : ∀ x, |v x| ≤ C) (hδ : 0 < δ)\n    (hb : ∀ a, LipschitzWith K (P.driftField 0 a))\n    (hb₀ : BddAbove (range fun a ↦ ‖P.driftField 0 a 0‖))\n    (hσ : ∀ a, LipschitzWith K (P.noiseField 0 a))\n    (hσ₀ : BddAbove (range fun a ↦ ‖P.noiseField 0 a 0‖))\n    (hf : UniformEquicontinuous (P.rewardField 0))\n    (hf' : ∀ y, BddAbove (range fun a ↦ P.rewardField 0 a y))\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h : P.IsPerpetualControl hB 0 x u X)\n    (hu : ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),\n      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1 (fun k ↦ X k p.1 p.2)\n        (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2)\n    (hJ : (P.discount δ).expectedReward μ 0 u X ≠ ⊥) {w : EuclideanSpace ℝ ι → ℝ}\n    (hw : IsViscositySolution\n      (hjbOperator (P.driftField 0) (P.noiseField 0) (fun _ _ ↦ δ) (P.rewardField 0)) univ w)\n    (hwb : IsBounded (range w)) :\n    w = (fun y ↦ v y.ofLp) ∧\n      IsGreatest {r | ∃ a Y, P.IsPerpetualControl hB 0 x a Y ∧\n        r = (P.discount δ).expectedReward μ 0 a Y} (w (WithLp.toLp 2 x) : EReal) :=\n  ⟨hv.eq_of_isViscositySolution hsol hdom hC hδ hb hb₀ hσ hσ₀ hf hf' hw hwb,\n    hv.isGreatest_of_isViscositySolution hsol hdom hC hδ hb hb₀ hσ hσ₀ hf hf' hBc h hu hJ hw hwb⟩\n"
+      },
+      "metadata": {
+        "reference": "Pham, Chapters 3 and 4; Crandall–Ishii–Lions, section 5",
+        "citations": [
+          {
+            "key": "Pham2009",
+            "locator": "Chapters 3 and 4"
+          },
+          {
+            "key": "CrandallIshiiLions1992",
+            "locator": "section 5"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Proved for a ControlProblem whose domain is the whole space, a discount rate delta > 0, a bounded C2 solution of the stationary equation, drift and noise Lipschitz uniformly in the control and bounded in the control at 0, running rewards uniformly equicontinuous and bounded above, and an admissible control that attains the maximum and has an expected discounted reward other than -infinity. It is not proved that the value function of a problem without a C2 solution is a viscosity solution. Lives in MathFinLib/Probability/Brownian/SDE/HJBViscosity.lean."
+      }
+    },
+    {
+      "id": "sc-perpetual-power-geometric-brownian",
+      "name": "A perpetual stream that pays a power of a geometric Brownian motion",
+      "domain": "stochastic_calculus",
+      "description": "For a geometric Brownian motion X from x > 0 with drift m and volatility sigma, and delta > kappa = p m + p (p - 1) sigma^2 / 2, the discounted power exp(-delta t) X_t^p is integrable in time and outcome, and its expected integral over all times is x^p / (delta - kappa).",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.PerpetualPowerStream\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\nvariable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {m σ p x δ : ℝ}\n\ntheorem perpetual_power_of_geometric_brownian (hB : IsFilteredPreBrownian B ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hx : 0 < x)\n    (hκ : p * m + p * (p - 1) * σ ^ 2 / 2 < δ) :\n    Integrable (fun q : ℝ≥0 × Ω ↦ Real.exp (-(δ * q.1))\n        * (x * Real.exp ((m - σ ^ 2 / 2) * q.1 + σ * (B q.1 q.2 - B 0 q.2))) ^ p)\n        ((timeMeasure.restrict (Ioi 0)).prod μ) ∧\n      ∫ ω, (∫ t in Ioi 0, Real.exp (-(δ * t))\n          * (x * Real.exp ((m - σ ^ 2 / 2) * t + σ * (B t ω - B 0 ω))) ^ p ∂timeMeasure) ∂μ\n        = x ^ p / (δ - (p * m + p * (p - 1) * σ ^ 2 / 2)) :=\n  integral_discounted_rpow_geometricBrownian hB hBc hx hκ\n"
+      },
+      "metadata": {
+        "reference": "Pham, Chapter 3",
+        "citations": [
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3; cited for the method"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof for a filtered pre-Brownian motion with continuous paths, every real p, m, sigma and delta with delta > kappa. Proved through the verification theorem on the infinite horizon, with transversality from moment bounds. Lives in MathFinLib/Models/BlackScholes/PerpetualPowerStream.lean."
+      }
     }
   ]
 }

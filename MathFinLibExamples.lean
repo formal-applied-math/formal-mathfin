@@ -42,6 +42,7 @@ public import MathFinLibExamples.Applications.DelbaenStress
 public import MathFinLibExamples.Applications.DeltaHedgeJumps
 public import MathFinLibExamples.Applications.DeltaWeight
 public import MathFinLibExamples.Applications.DependenceCalibration
+public import MathFinLibExamples.Applications.DiscountedBrownianReward
 public import MathFinLibExamples.Applications.DiscreteDeltaHedge
 public import MathFinLibExamples.Applications.DividendStream
 public import MathFinLibExamples.Applications.DividendWait
@@ -262,6 +263,8 @@ Each application states what the library supplies and what it does not.
   from. A rule given by a formula gets its stress laws from the convex representation.
 * `Applications.DependenceCalibration`: invert a Gaussian calibration, recover the missing
   correlation band, and reject three lognormal quotes that are separately feasible.
+* `Applications.DiscountedBrownianReward`: shows that the bounded viscosity solution of the
+  stationary equation of a discounted Brownian reward is unique, is explicit and is its value.
 * `Applications.DiscreteDeltaHedge`: bounds the expected shortfall of a sold call whose delta
   hedge is rebalanced on a finite grid, and finds a number of dates that keeps it below a stated
   amount.
