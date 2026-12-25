@@ -53,6 +53,10 @@ def test_an_issue_may_wait_for_the_pull_request_that_adds_its_node() -> None:
     assert bi.waits_for_pr(_issue(1, "Blueprint: thm:f, thm:new"), NODES, planned)
     assert not bi.waits_for_pr(_issue(2, "Blueprint: thm:f"), NODES, planned)  # nothing missing
     assert not bi.waits_for_pr(_issue(3, "Blueprint: thm:new, thm:nope"), NODES, planned)
+    # the whole-program check waits as well: the pull request brings the node when it merges
+    issues = [_issue(1, "Blueprint: thm:f, thm:new"), _issue(2, "Blueprint: thm:a", state="closed")]
+    assert bi.check(issues, NODES, planned=planned) == []
+    assert ["`thm:new`" in p.message for p in bi.check(issues, NODES)] == [True]
 
 
 def test_connected_program_has_no_problems() -> None:
