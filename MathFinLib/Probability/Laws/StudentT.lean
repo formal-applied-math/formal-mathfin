@@ -233,7 +233,11 @@ theorem cdf_studentT_neg (hν : 0 < ν) (x : ℝ) :
     withDensity_apply _ hs, ← lintegral_indicator (measurable_neg hs), ← lintegral_indicator hs,
     ← lintegral_neg_eq_self]
   congr 1 with y
-  simp [indicator, studentTPDF, studentTPDFReal, studentTKernel]
+  have h : studentTPDF ν (-y) = studentTPDF ν y := by
+    simp [studentTPDF, studentTPDFReal, studentTKernel]
+  by_cases hy : y ∈ s
+  · rw [indicator_of_mem (by simpa using hy), indicator_of_mem hy, h]
+  · rw [indicator_of_notMem (by simpa using hy), indicator_of_notMem hy]
 
 /-- The Student-t distribution function is positive everywhere, because the density is. -/
 theorem cdf_studentT_pos (hν : 0 < ν) (x : ℝ) : 0 < cdf (studentT ν) x := by

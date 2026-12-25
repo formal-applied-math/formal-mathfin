@@ -319,7 +319,7 @@ theorem condExp_eq_condExp_of_indep {m m₁ m₂ : MeasurableSpace Ω} (h₁ : m
     · rintro _ ⟨C, D, hC, hD, rfl⟩ _ ⟨C', D', hC', hD', rfl⟩ _
       exact ⟨C ∩ C', D ∩ D', hC.inter hC', hD.inter hD', Set.inter_inter_inter_comm _ _ _ _⟩
     · obtain ⟨C, D, hC, hD, rfl⟩ := ht
-      rw [integral_zero]
+      simp only [Pi.zero_apply, integral_zero]
       have h1 := condExp_indep_eq hm h₂ (hZm.indicator (h₁ C hC)) hind
       rw [Set.inter_comm, ← setIntegral_indicator (h₁' C hC), ← setIntegral_condExp h₂
         (hZi.indicator (h₁' C hC)) hD, setIntegral_congr_ae (h₂ D hD) (h1.mono fun ω h _ ↦ h),

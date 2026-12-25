@@ -125,11 +125,13 @@ inductive CreditMove
   | down
   /-- The issuer defaults and the stock falls to zero. -/
   | default
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
 
 namespace CreditMove
 
 instance : Inhabited CreditMove := ⟨up⟩
+
+instance : Fintype CreditMove := ⟨{up, down, default}, fun m ↦ by cases m <;> simp⟩
 
 instance : MeasurableSpace CreditMove := ⊤
 
@@ -137,7 +139,7 @@ instance : DiscreteMeasurableSpace CreditMove := ⟨fun _ ↦ trivial⟩
 
 /-- A sum over the three moves. -/
 private lemma sum_eq (f : CreditMove → ℝ) : ∑ m, f m = f up + f down + f default := by
-  rw [show (univ : Finset CreditMove) = {up, down, default} by ext m; cases m <;> simp]
+  rw [show (univ : Finset CreditMove) = {up, down, default} from rfl]
   simp [add_assoc]
 
 /-- What a move multiplies the stock by; a default sends it to zero. -/
@@ -929,8 +931,11 @@ theorem convertibleGameValue_straight (hna : BinomialNoArb u d (r + lam)) (hlam 
       bondProcess S₀ u d r lam b N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω
     else Real.exp (-(r * n)) * defaultableBondPrice r lam F R (N - n)
   have hM (n : ℕ) : PathAdaptedAt n (M n) := fun ω ω' h ↦ by
-    simp only [M, settled_iff_of_agree (N := N) htop htop le_rfl h,
-      pathAdaptedAt_bondProcess b htop htop n ω ω' h]
+    have hiff := settled_iff_of_agree (N := N) htop htop le_rfl h
+    by_cases hs : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω
+    · exact (ite_eq_left hs).trans ((pathAdaptedAt_bondProcess b htop htop n ω ω' h).trans
+        (ite_eq_left (hiff.1 hs)).symm)
+    · exact (ite_eq_right hs).trans (ite_eq_right (mt hiff.2 hs)).symm
   -- at maturity, on a path without default, the bond pays its face
   have hface (ω : ℕ → CreditMove)
       (hf : ∀ j < N, ¬ ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) j ω)
