@@ -325,8 +325,9 @@ Each application states what the library supplies and what it does not.
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
   puts struck at one critical short rate, with bounds on its value.
-* `Applications.PathwiseDelta`: the delta of a smooth payoff in a local volatility model without a
-  closed formula, as a mean along the same simulated paths as the price.
+* `Applications.PathwiseDelta`: the price of a smooth payoff in a local volatility model without a
+  closed formula solves the pricing equation, a solution of polynomial growth is the price, and the
+  delta at time zero is a mean along the same simulated paths as the price.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
