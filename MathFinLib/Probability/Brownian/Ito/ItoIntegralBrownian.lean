@@ -291,7 +291,7 @@ lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T
 omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the keystone limit `½(B_T² − B₀² − T)` (`= ½(B_T² − T)` a.s. since `B₀ = 0`),
 via the centered squared increment `(B_T − B₀)² − T ∈ L²`. -/
-lemma memLp_halfD (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
+lemma memLp_halfD (T : ℝ≥0) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) 2 μ := by
   refine (memLp_congr_ae ?_).mp
     (MemLp.const_mul (memLp_increment_sq_centered_two hB 0 T (T : ℝ)) (1 / 2))
@@ -332,9 +332,9 @@ unbounded-`L²` discrete isometry. -/
 theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
     ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       itoIntegralCLM hB T hBmeas gB
-        = (memLp_halfD hB hBmeas T).toLp
+        = (memLp_halfD hB T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
-  set c := (memLp_halfD hB hBmeas T).toLp
+  set c := (memLp_halfD hB T).toLp
     (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) with hc
   -- Diagonal truncation level `M n` making the truncation error `< 1/(n+1)`.
   have hMex : ∀ n, ∃ m, ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
@@ -361,7 +361,7 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     have hb1 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_clampPath hB hBmeas T n (M n))
       (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n) herr
     have hb2 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n)
-      (fun _ ↦ memLp_halfD hB hBmeas T) hrito
+      (fun _ ↦ memLp_halfD hB T) hrito
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_) (by simpa using hb1.add hb2)
     calc ‖(memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp
