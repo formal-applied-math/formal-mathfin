@@ -783,8 +783,9 @@ and `PoissonThinning`.
   Such waiting times always have a count, and so do all i.i.d. nonnegative ones with a finite positive
   mean (`isArrivalCount_arrivalCount_of_iid`).
 - `pp-thm-3.3.9` and `pp-thm-3.3.10`: the sum of two independent Poisson processes is a Poisson
-  process (`IsPoissonProcess.add`), and i.i.d. marks split one into two independent ones
-  (`IsPoissonProcess.thinned_streams`). Both entries stated the laws at one time before.
+  process (`IsPoissonProcess.add`), and i.i.d. marks, independent of its path, split one into two
+  independent ones (`IsPoissonProcess.thinned_streams`). Both entries stated the laws at one time
+  before.
 - `pp-poisson-random-measure-exists`: there is a Poisson random measure for every σ-finite intensity
   (`exists_isPoissonRandomMeasure`), so the hypothesis of the `sc-levy-*` entries can be met for every
   σ-finite `ν` (`exists_poissonRandomMeasure`). The definition is equivalent to the one with
