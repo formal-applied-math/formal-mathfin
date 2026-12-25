@@ -647,9 +647,10 @@ random walks, for Brownian motion in several dimensions and for continuous local
 ### The premium-included delta of FX options (2026-12-25)
 
 One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
-[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean).
-§3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9), for the definition,
-§1.4, Table 3, for the at-the-money strikes and deltas and §1.5 for the strikes of a given delta.
+[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The source is
+Bossens, Rayée, Skantzos and Deelstra, §3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9),
+for the definition, §1.4, Table 3, for the at-the-money strikes and deltas and §1.5 for the strikes
+of a given delta.
 
 - `fxPremiumIncludedDelta V S = V' S − V S / S` is the delta net of a premium paid in the foreign
   currency. For the Garman–Kohlhagen call and put it is `(K/S) e^{−r_d τ} Φ(d₂)` and
