@@ -135,8 +135,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 `φ = ouPhiFromK k Δt`, for the short rate after one step `Δt` from the deterministic start
 `r₀`, carried in the Wiener representation of `vasicekShortRate_hasLaw_gaussian`
 (`r_Δt = vasicekSDEMean r₀ θ k Δt + σ ∫₀^Δt e^{−k(Δt−s)} dB_s`). -/
-noncomputable def ouStepResidual (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {k : ℝ}
-    (hk : 0 < k) (Δt : ℝ≥0) (ω : Ω) : ℝ :=
+noncomputable def ouStepResidual (hB : IsPreBrownianReal B μ) (r₀ θ σ k : ℝ)
+    (Δt : ℝ≥0) (ω : Ω) : ℝ :=
   (vasicekSDEMean r₀ θ k Δt + σ * wienerIntegralLp B hB Δt (ouKernelLp k Δt) ω - θ)
     - ouPhiFromK k Δt * (r₀ - θ)
 
@@ -146,7 +146,7 @@ part of `r_Δt − θ` is exactly `φ·(r₀ − θ)` (`vasicekSDEMean r₀ θ k
 the rest is the Gaussian law of `vasicekShortRate_hasLaw_gaussian` shifted to mean zero. -/
 theorem ouStepResidual_hasLaw (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {k : ℝ}
     (hk : 0 < k) (Δt : ℝ≥0) :
-    HasLaw (ouStepResidual hB r₀ θ σ hk Δt)
+    HasLaw (ouStepResidual hB r₀ θ σ k Δt)
       (gaussianReal 0 (vasicekSDEVariance σ k Δt).toNNReal) μ := by
   have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hk.ne' Δt)
     (vasicekSDEMean r₀ θ k Δt)
@@ -162,7 +162,7 @@ and `Δt > 0`, `ouSigmaSqFromVar k Var[ε] Δt = σ²`, where `ε` is the one-st
 `ouSigmaSqFromVar_vasicekSDEVariance` inverts. -/
 theorem ouSigmaSqFromVar_variance_ouStepResidual (hB : IsPreBrownianReal B μ)
     (r₀ θ σ : ℝ) {k : ℝ} (hk : 0 < k) {Δt : ℝ≥0} (hΔt : 0 < (Δt : ℝ)) :
-    ouSigmaSqFromVar k (Var[ouStepResidual hB r₀ θ σ hk Δt; μ]) Δt = σ ^ 2 := by
+    ouSigmaSqFromVar k (Var[ouStepResidual hB r₀ θ σ k Δt; μ]) Δt = σ ^ 2 := by
   rw [(ouStepResidual_hasLaw hB r₀ θ σ hk Δt).variance_eq, variance_id_gaussianReal,
     Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ _ hΔt.le)]
   refine ouSigmaSqFromVar_vasicekSDEVariance σ k Δt hk.ne' (sub_pos.mpr ?_).ne'

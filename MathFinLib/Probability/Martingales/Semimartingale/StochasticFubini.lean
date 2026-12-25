@@ -324,7 +324,7 @@ theorem IsIntegralOperator.exists_measurable_version [IsFiniteMeasure P]
           rw [Finset.range_add_one, Finset.set_biUnion_insert, union_comm,
             indicator_union_of_disjoint hdisj, one_mul]
       refine hlim (d := 1) hU (measurable_const.indicator (.iUnion hfm)) (fun n p ↦ ?_) fun p ↦ ?_
-      · by_cases hp : p ∈ ⋃ i ∈ Finset.range n, f i <;> simp [hp]
+      · exact (norm_indicator_le_norm_self (fun _ ↦ (1 : ℝ)) p).trans_eq norm_one
       refine tendsto_const_nhds.congr' ?_
       by_cases hp : p ∈ ⋃ i, f i
       · obtain ⟨i, hi⟩ := mem_iUnion.1 hp
