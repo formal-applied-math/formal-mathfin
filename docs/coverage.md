@@ -521,7 +521,7 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
   `tendsto_studentTCopula_lowerTail`), and `λ > 0` (`studentTTailDependence_pos`). The coefficient of
   the Gaussian copula is `0` for a loading with `ρ² < 1`.
 
-The corpus goes from 1575 to 1576 entries. Not proved: a rate for the tail limits, the copula of more
+Not proved: a rate for the tail limits, the copula of more
 than two names, the ends `ρ = ±1`, and the representation of the pair as a normal pair divided by a
 common random scale.
 
