@@ -1,5 +1,6 @@
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Models.Forwards.SchwartzOneFactor
+import MathFinLib.Models.Forwards.AR1OUCalibration
 import MathFinLib.Models.Forwards.SchwartzSmith
 import MathFinLib.Models.Forwards.LogPriceFuturesCalibration
 import MathFinLib.Models.StochVol.SABR.WellPosedness
@@ -11,6 +12,7 @@ import MathFinLib.Probability.Martingales.ContinuousExit
 import MathFinLib.Models.Rates.VasicekBond
 import MathFinLib.Models.Rates.HullWhiteBond
 import MathFinLib.Models.Rates.VasicekSDEGaussian
+import MathFinLib.Models.Rates.CIRSquaredOU
 import MathFinLib.Models.Rates.OUHermiteVasicek
 import MathFinLib.Models.Rates.VasicekMarketPriceOfRisk
 import MathFinLib.Models.Rates.TimingAdjustment
@@ -76,6 +78,30 @@ theorem schwartz_futures_price_eq_expected_spot
 
 end
 end S_mf_schwartz_futures_price
+
+namespace S_mf_ar1_ou_one_step_residual
+section
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+open MathFinLib
+
+/-- **One OU step is an AR(1) step.** The residual `(r_Δt − θ) − φ·(r₀ − θ)`, `φ = e^{−kΔt}`, is
+`N(0, vasicekSDEVariance σ k Δt)`, and `ouSigmaSqFromVar` applied to its variance returns `σ²`
+for `Δt > 0`. Re-exports `MathFinLib.ouStepResidual_hasLaw` and
+`MathFinLib.ouSigmaSqFromVar_variance_ouStepResidual`. -/
+theorem ou_one_step_is_ar1
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {k : ℝ} (hk : 0 < k)
+    {Δt : ℝ≥0} (hΔt : 0 < (Δt : ℝ)) :
+    HasLaw (ouStepResidual hB r₀ θ σ k Δt)
+        (gaussianReal 0 (vasicekSDEVariance σ k Δt).toNNReal) μ ∧
+      ouSigmaSqFromVar k (Var[ouStepResidual hB r₀ θ σ k Δt; μ]) Δt = σ ^ 2 :=
+  ⟨ouStepResidual_hasLaw hB r₀ θ σ hk Δt,
+    ouSigmaSqFromVar_variance_ouStepResidual hB r₀ θ σ hk hΔt⟩
+
+end
+end S_mf_ar1_ou_one_step_residual
 
 namespace S_mf_schwartz_smith_two_factor
 section
@@ -398,6 +424,32 @@ theorem vasicek_sde_terminal_gaussian
 
 end
 end S_mf_vasicek_sde_terminal_gaussian
+
+namespace S_mf_cir_squared_ou_mean
+section
+
+open MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+namespace MathFinLib
+open CIRSquaredOU
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
+variable {B1 B2 : ℝ≥0 → Ω → ℝ}
+
+/-- The mean of the sum of two squared OU fluctuations, the Feller-borderline CIR mean. -/
+theorem cir_squared_ou_mean (hB1 : IsPreBrownianReal B1 μ)
+    (hB2 : IsPreBrownianReal B2 μ) {k : ℝ} (hk : 0 < k) (s x10 x20 : ℝ)
+    (t : ℝ≥0) :
+    ∫ ω, cirVariance hB1 hB2 k s x10 x20 t ω ∂μ
+      = cirTheta s k * (1 - Real.exp (-(k * (t : ℝ))))
+        + (x10 ^ 2 + x20 ^ 2) * Real.exp (-(k * (t : ℝ))) :=
+  MathFinLib.CIRSquaredOU.cirVariance_mean hB1 hB2 hk s x10 x20 t
+
+end MathFinLib
+
+end
+end S_mf_cir_squared_ou_mean
 
 namespace S_mf_ou_hermite_modes_decay
 section
