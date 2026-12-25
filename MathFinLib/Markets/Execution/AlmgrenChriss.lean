@@ -38,9 +38,10 @@ We verify the closed form satisfies:
 
 The closed form is optimal among the admissible trajectories: the absolutely continuous paths on
 `[0, T]` with a square-integrable velocity, from `X_0` to `0` (`executionPaths`). For `η > 0`,
-`c > 0` and `κ² = c / η` the cost of a path is the cost of the closed form plus the cost of the
-difference (`executionCost_eq_add`), so the closed form is a minimizer and every minimizer agrees
-with it on `[0, T]`. With `c = λ σ²` this cost is the mean plus `λ` times the variance of the
+`c ≥ 0` and `κ² = c / η` let `executionPath` be the closed form, or the straight line when `c = 0`.
+The cost of a path is the cost of `executionPath` plus the cost of the difference
+(`executionCost_eq_add`), so `executionPath` is a minimizer and every minimizer agrees with it on
+`[0, T]`. With `c = λ σ²` this cost is the mean plus `λ` times the variance of the
 implementation shortfall `η ∫ X'² dt − σ ∫ X dB`
 (`integral_add_mul_variance_shortfall`).
 
@@ -57,6 +58,7 @@ Also proved is the discrete counterpart: over `N` periods of length
 * `almgrenChrissPath`: the closed-form trajectory `X(t) = X_0 · sinh (κ (T − t)) / sinh (κ T)`.
 * `executionCost`, `executionPaths`: the continuous cost `∫_0^T (η X'² + c X²) dt` and the
   admissible trajectories.
+* `executionPath`: the optimal trajectory for every risk weight `c ≥ 0`.
 * `liquidationCost`: the finite quadratic liquidation cost over `N` periods.
 * `liquidationPaths`: the feasible inventory paths, from `X_0` down to `0`.
 * `liquidationRate`, `liquidationPath`: the discrete rate `κ̃` and the candidate minimizer.
@@ -67,10 +69,13 @@ Also proved is the discrete counterpart: over `N` periods of length
 * `almgrenChrissPath_at_terminal`: `X(T) = 0`.
 * `hasDerivAt_almgrenChrissPath`: first derivative.
 * `almgrenChrissPath_satisfies_EL`: `X''(t) = κ² · X(t)`.
-* `executionCost_eq_add`: the cost of an admissible path splits off the cost of the closed form.
-* `isMinOn_almgrenChrissPath`, `eqOn_of_executionCost_le`: the closed form minimizes
-  `executionCost` on the admissible paths, and every minimizer agrees with it on `[0, T]`.
+* `mul_deriv_deriv_executionPath`: `η X'' = c X` along the optimal trajectory.
+* `executionCost_eq_add`: the cost of an admissible path splits off the cost of the optimal one.
+* `isMinOn_executionPath`, `eqOn_of_executionCost_le`: `executionPath` minimizes `executionCost` on
+  the admissible paths, and every minimizer agrees with it on `[0, T]`.
 * `integral_add_mul_variance_shortfall`: mean plus `λ` times variance of the shortfall is the cost.
+* `mean_add_mul_variance_shortfall_executionPath_le`: so `executionPath` is the mean–variance optimal
+  deterministic schedule, and the only one.
 * `cosh_liquidationRate_mul`: `cosh (κ̃ Δ) = 1 + c Δ² / (2 η)`.
 * `isMinOn_liquidationPath`, `eq_liquidationPath_of_isMinOn`: `liquidationPath` minimizes
   `liquidationCost` on the feasible paths, and every minimizer equals it.
@@ -158,23 +163,43 @@ def executionPaths (T X₀ : ℝ) : Set (ℝ → ℝ) :=
   {y | AbsolutelyContinuousOnInterval y 0 T ∧ MemLp (deriv y) 2 (volume.restrict (Ioc 0 T)) ∧
     y 0 = X₀ ∧ y T = 0}
 
-private lemma deriv_almgrenChrissPath (X_0 κ T : ℝ) :
-    deriv (almgrenChrissPath X_0 κ T) =
-      fun t ↦ -(X_0 * κ * Real.cosh (κ * (T - t)) / Real.sinh (κ * T)) :=
-  funext fun t ↦ (hasDerivAt_almgrenChrissPath X_0 κ T t).deriv
+/-- The **optimal trajectory** over `[0, T]`: the Almgren-Chriss closed form at the rate
+`κ = √(c / η)`; with no risk weight (`c = 0`, where `κ = 0` and the closed form degenerates) the
+straight line `X₀ (T − t) / T`. -/
+noncomputable def executionPath (η c T X₀ t : ℝ) : ℝ :=
+  if c = 0 then X₀ * (T - t) / T else almgrenChrissPath X₀ (√(c / η)) T t
 
-private lemma contDiff_almgrenChrissPath (X_0 κ T : ℝ) :
-    ContDiff ℝ 1 (almgrenChrissPath X_0 κ T) := by
-  unfold almgrenChrissPath
-  exact (contDiff_const.mul
-    (Real.contDiff_sinh.comp (contDiff_const.mul (contDiff_const.sub contDiff_id)))).div_const _
+theorem executionPath_zero (η T X₀ : ℝ) : executionPath η 0 T X₀ = fun t ↦ X₀ * (T - t) / T :=
+  funext fun _ ↦ if_pos rfl
 
-private lemma contDiff_deriv_almgrenChrissPath (X_0 κ T : ℝ) :
-    ContDiff ℝ 1 (deriv (almgrenChrissPath X_0 κ T)) := by
-  rw [deriv_almgrenChrissPath]
-  exact ((contDiff_const.mul
-    (Real.contDiff_cosh.comp (contDiff_const.mul (contDiff_const.sub contDiff_id)))).div_const
-      _).neg
+theorem executionPath_of_ne_zero {c : ℝ} (hc : c ≠ 0) (η T X₀ : ℝ) :
+    executionPath η c T X₀ = almgrenChrissPath X₀ (√(c / η)) T :=
+  funext fun _ ↦ if_neg hc
+
+private lemma contDiff_executionPath {n : WithTop ℕ∞} (η c T X₀ : ℝ) :
+    ContDiff ℝ n (executionPath η c T X₀) := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · rw [executionPath_zero]
+    exact (contDiff_const.mul (contDiff_const.sub contDiff_id)).div_const _
+  · rw [executionPath_of_ne_zero hc]
+    exact (contDiff_const.mul
+      (Real.contDiff_sinh.comp (contDiff_const.mul (contDiff_const.sub contDiff_id)))).div_const _
+
+/-- **The Euler-Lagrange equation of the execution cost**: `η X'' = c X` along the optimal
+trajectory, for every risk weight `c ≥ 0`. -/
+theorem mul_deriv_deriv_executionPath {η c : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (T X₀ t : ℝ) :
+    η * deriv (deriv (executionPath η c T X₀)) t = c * executionPath η c T X₀ t := by
+  rcases eq_or_ne c 0 with rfl | hc0
+  · have h : deriv (executionPath η 0 T X₀) = fun _ ↦ -(X₀ / T) := by
+      funext s
+      rw [executionPath_zero]
+      refine HasDerivAt.deriv ?_
+      convert (((hasDerivAt_id s).const_sub T).const_mul X₀).div_const T using 1
+      ring
+    rw [h, deriv_const, mul_zero, zero_mul]
+  · rw [executionPath_of_ne_zero hc0, (almgrenChrissPath_satisfies_EL X₀ _ T t).deriv,
+      Real.sq_sqrt (div_nonneg hc hη.le)]
+    field_simp
 
 private lemma memLp_two_of_continuous {f : ℝ → ℝ} (hf : Continuous f) (T : ℝ) :
     MemLp f 2 (volume.restrict (Ioc 0 T)) :=
@@ -187,62 +212,53 @@ private lemma intervalIntegrable_executionCost {T : ℝ} (hT : 0 ≤ T) (η c : 
   (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hy'.integrable_sq).const_mul η).add
     ((hy.continuousOn.pow 2).intervalIntegrable.const_mul c)
 
-/-- The closed form is an admissible trajectory, for `κ T ≠ 0` in the sense of
-`sinh (κ T) ≠ 0`. -/
-theorem almgrenChrissPath_mem_executionPaths (X_0 κ T : ℝ) (hT : Real.sinh (κ * T) ≠ 0) :
-    almgrenChrissPath X_0 κ T ∈ executionPaths T X_0 :=
-  ⟨(contDiff_almgrenChrissPath X_0 κ T).contDiffOn.absolutelyContinuousOnInterval,
-    memLp_two_of_continuous ((contDiff_deriv_almgrenChrissPath X_0 κ T).continuous) T,
-    almgrenChrissPath_at_zero X_0 κ T hT, almgrenChrissPath_at_terminal X_0 κ T⟩
+/-- The optimal trajectory is admissible. -/
+theorem executionPath_mem_executionPaths {η c T : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T)
+    (X₀ : ℝ) : executionPath η c T X₀ ∈ executionPaths T X₀ := by
+  refine ⟨(contDiff_executionPath η c T X₀).contDiffOn.absolutelyContinuousOnInterval,
+    memLp_two_of_continuous (contDiff_executionPath η c T X₀).continuous_deriv_one T, ?_⟩
+  rcases hc.eq_or_lt with rfl | hc0
+  · simp [executionPath_zero, hT.ne']
+  · rw [executionPath_of_ne_zero hc0.ne']
+    exact ⟨almgrenChrissPath_at_zero X₀ _ T (Real.sinh_pos_iff.2
+      (mul_pos (Real.sqrt_pos.2 (div_pos hc0 hη)) hT)).ne', almgrenChrissPath_at_terminal X₀ _ T⟩
 
-private lemma sinh_sqrt_div_mul_ne_zero {η c T : ℝ} (hη : 0 < η) (hc : 0 < c) (hT : 0 < T) :
-    Real.sinh (√(c / η) * T) ≠ 0 :=
-  (Real.sinh_pos_iff.2 (mul_pos (Real.sqrt_pos.2 (div_pos hc hη)) hT)).ne'
+private lemma deriv_sub_ae_eq {T : ℝ} (hT : 0 ≤ T) {x y : ℝ → ℝ}
+    (hy : AbsolutelyContinuousOnInterval y 0 T) (hx : Differentiable ℝ x) :
+    (deriv fun t ↦ y t - x t) =ᵐ[volume.restrict (Ioc 0 T)] fun t ↦ deriv y t - deriv x t := by
+  rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
+  filter_upwards [hy.ae_differentiableAt] with t ht hmem
+  exact deriv_fun_sub (ht (by rw [uIcc_of_le hT]; exact Ioc_subset_Icc_self hmem)) (hx t)
 
-/-- **Completing the square.** With `κ = √(c / η)` and `x` the closed form, the cost of every
-admissible trajectory `y` is the cost of `x` plus the cost of `y − x`: the cross term is the
-integral of the derivative of `η x' (y − x)`, which vanishes at both ends. -/
-theorem executionCost_eq_add {η c T X_0 : ℝ} (hη : 0 < η) (hc : 0 < c) (hT : 0 < T) {y : ℝ → ℝ}
-    (hy : y ∈ executionPaths T X_0) :
-    executionCost η c T y = executionCost η c T (almgrenChrissPath X_0 (√(c / η)) T)
-      + executionCost η c T (fun t ↦ y t - almgrenChrissPath X_0 (√(c / η)) T t) := by
-  set κ := √(c / η) with hκ
-  set x := almgrenChrissPath X_0 κ T
-  set w : ℝ → ℝ := fun t ↦ y t - x t with hw
-  have hsinh : Real.sinh (κ * T) ≠ 0 := sinh_sqrt_div_mul_ne_zero hη hc hT
+/-- **Completing the square.** The cost of every admissible trajectory `y` is the cost of the
+optimal trajectory `x` plus the cost of `y − x`: by `η x'' = c x` the cross term is the integral of
+the derivative of `η x' (y − x)`, which vanishes at both ends. -/
+theorem executionCost_eq_add {η c T X₀ : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T) {y : ℝ → ℝ}
+    (hy : y ∈ executionPaths T X₀) :
+    executionCost η c T y = executionCost η c T (executionPath η c T X₀)
+      + executionCost η c T (fun t ↦ y t - executionPath η c T X₀ t) := by
+  obtain ⟨hxac, hx', hx0, hxT⟩ := executionPath_mem_executionPaths hη hc hT X₀
+  have hEL := mul_deriv_deriv_executionPath hη hc T X₀
+  have hx1 : ContDiff ℝ 1 (executionPath η c T X₀) := contDiff_executionPath η c T X₀
+  have hx2 : ContDiff ℝ 1 (deriv (executionPath η c T X₀)) :=
+    (contDiff_executionPath (n := 1 + 1) η c T X₀).deriv'
   obtain ⟨hyac, hy', hy0, hyT⟩ := hy
-  obtain ⟨hxac, hx', hx0, hxT⟩ := almgrenChrissPath_mem_executionPaths X_0 κ T hsinh
+  set x := executionPath η c T X₀
+  set w : ℝ → ℝ := fun t ↦ y t - x t with hw
   have hwac : AbsolutelyContinuousOnInterval w 0 T := hyac.sub hxac
-  have hx1 : ContDiff ℝ 1 x := contDiff_almgrenChrissPath X_0 κ T
-  have hx2 : ContDiff ℝ 1 (deriv x) := contDiff_deriv_almgrenChrissPath X_0 κ T
-  have hxdiff : Differentiable ℝ x := hx1.differentiable one_ne_zero
-  have hderiv : ∀ᵐ t, t ∈ uIoc 0 T → deriv w t = deriv y t - deriv x t := by
-    filter_upwards [hyac.ae_differentiableAt] with t ht hmem
-    exact deriv_fun_sub (ht (uIoc_subset_uIcc hmem)) (hxdiff t)
-  have hw' : MemLp (deriv w) 2 (volume.restrict (Ioc 0 T)) := by
-    refine (hy'.sub hx').ae_eq ?_
-    rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
-    filter_upwards [hderiv] with t ht hmem
-    exact (ht (by rwa [uIoc_of_le hT.le])).symm
-  have hκ2 : η * κ ^ 2 = c := by
-    rw [hκ, Real.sq_sqrt (div_pos hc hη).le]
-    field_simp
+  have hderiv : deriv w =ᵐ[volume.restrict (Ioc 0 T)] fun t ↦ deriv y t - deriv x t :=
+    deriv_sub_ae_eq hT.le hyac (hx1.differentiable one_ne_zero)
+  have hw' : MemLp (deriv w) 2 (volume.restrict (Ioc 0 T)) := (hy'.sub hx').ae_eq hderiv.symm
   have hcross : ∫ t in (0 : ℝ)..T, (η * deriv x t * deriv w t + c * x t * w t) = 0 := by
     have hparts := (hx2.contDiffOn.absolutelyContinuousOnInterval (a := 0) (b := T)
       ).integral_deriv_mul_eq_sub hwac
-    have hw0 : w 0 = 0 := by
-      change y 0 - almgrenChrissPath X_0 κ T 0 = 0
-      rw [hy0, hx0, sub_self]
-    have hwT : w T = 0 := by
-      change y T - almgrenChrissPath X_0 κ T T = 0
-      rw [hyT, hxT, sub_self]
+    have hw0 : w 0 = 0 := by simp only [hw, hy0, hx0, sub_self]
+    have hwT : w T = 0 := by simp only [hw, hyT, hxT, sub_self]
     rw [hw0, hwT, mul_zero, mul_zero, sub_self] at hparts
     have hint : (fun t ↦ η * deriv x t * deriv w t + c * x t * w t)
         = fun t ↦ η * (deriv (deriv x) t * w t + deriv x t * deriv w t) := by
       funext t
-      have hEL : deriv (deriv x) t = κ ^ 2 * x t :=
-        (almgrenChrissPath_satisfies_EL X_0 κ T t).deriv
-      rw [hEL, ← hκ2]
+      rw [← hEL t]
       ring
     rw [hint, intervalIntegral.integral_const_mul, hparts, mul_zero]
   have hIx := intervalIntegrable_executionCost hT.le η c hxac hx'
@@ -256,8 +272,9 @@ theorem executionCost_eq_add {η c T X_0 : ℝ} (hη : 0 < η) (hc : 0 < c) (hT 
       ((η * deriv x t ^ 2 + c * x t ^ 2) + (η * deriv w t ^ 2 + c * w t ^ 2)
         + 2 * (η * deriv x t * deriv w t + c * x t * w t)) := by
     refine intervalIntegral.integral_congr_ae ?_
+    rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc] at hderiv
     filter_upwards [hderiv] with t ht hmem
-    rw [ht hmem]
+    rw [ht (by rwa [uIoc_of_le hT.le] at hmem)]
     simp only [hw]
     ring
   rw [hsplit, intervalIntegral.integral_add (hIx.add hIw) (hIc.const_mul 2),
@@ -265,49 +282,53 @@ theorem executionCost_eq_add {η c T X_0 : ℝ} (hη : 0 < η) (hc : 0 < c) (hT 
     mul_zero, add_zero]
   rfl
 
-/-- **The Almgren-Chriss trajectory is optimal**: for impact `η > 0`, risk weight `c > 0` and
-`κ = √(c / η)`, the closed form minimizes `∫ (η y'² + c y²) dt` over the admissible
-trajectories. -/
-theorem isMinOn_almgrenChrissPath {η c T : ℝ} (hη : 0 < η) (hc : 0 < c) (hT : 0 < T) (X_0 : ℝ) :
-    IsMinOn (executionCost η c T) (executionPaths T X_0)
-      (almgrenChrissPath X_0 (√(c / η)) T) := by
+/-- **The Almgren-Chriss trajectory is optimal**: for impact `η > 0` and risk weight `c ≥ 0`,
+`executionPath` minimizes `∫ (η y'² + c y²) dt` over the admissible trajectories. -/
+theorem isMinOn_executionPath {η c T : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T) (X₀ : ℝ) :
+    IsMinOn (executionCost η c T) (executionPaths T X₀) (executionPath η c T X₀) := by
   refine isMinOn_iff.2 fun y hy ↦ ?_
   rw [executionCost_eq_add hη hc hT hy]
   exact le_add_of_nonneg_right (intervalIntegral.integral_nonneg hT.le fun t _ ↦ by positivity)
 
-/-- **The optimal trajectory is unique**: an admissible trajectory that costs no more than the
-closed form agrees with it on `[0, T]`. -/
-theorem eqOn_of_executionCost_le {η c T X_0 : ℝ} (hη : 0 < η) (hc : 0 < c) (hT : 0 < T)
-    {y : ℝ → ℝ} (hy : y ∈ executionPaths T X_0)
-    (hle : executionCost η c T y
-      ≤ executionCost η c T (almgrenChrissPath X_0 (√(c / η)) T)) :
-    EqOn y (almgrenChrissPath X_0 (√(c / η)) T) (Icc 0 T) := by
+/-- **The optimal trajectory is unique**: an admissible trajectory that costs no more than
+`executionPath` agrees with it on `[0, T]`. The difference costs nothing, so its velocity is zero
+almost everywhere, and an absolutely continuous function with zero velocity is constant. -/
+theorem eqOn_of_executionCost_le {η c T X₀ : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T)
+    {y : ℝ → ℝ} (hy : y ∈ executionPaths T X₀)
+    (hle : executionCost η c T y ≤ executionCost η c T (executionPath η c T X₀)) :
+    EqOn y (executionPath η c T X₀) (Icc 0 T) := by
   rw [executionCost_eq_add hη hc hT hy] at hle
-  set x := almgrenChrissPath X_0 (√(c / η)) T
-  have hw : ContinuousOn (fun t ↦ y t - x t) (Icc 0 T) := by
-    have := hy.1.continuousOn
-    rw [uIcc_of_le hT.le] at this
-    exact this.sub (contDiff_almgrenChrissPath X_0 (√(c / η)) T).continuous.continuousOn
-  have hsq : ∫ t in (0 : ℝ)..T, c * (y t - x t) ^ 2 ≤ 0 := by
-    have hxm := almgrenChrissPath_mem_executionPaths X_0 (√(c / η)) T
-      (sinh_sqrt_div_mul_ne_zero hη hc hT)
-    have hwac : AbsolutelyContinuousOnInterval (fun t ↦ y t - x t) 0 T := hy.1.sub hxm.1
-    have hw' : MemLp (deriv fun t ↦ y t - x t) 2 (volume.restrict (Ioc 0 T)) := by
-      refine (hy.2.1.sub hxm.2.1).ae_eq ?_
-      rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
-      filter_upwards [hy.1.ae_differentiableAt] with t ht hmem
-      exact (deriv_fun_sub (ht (by rw [uIcc_of_le hT.le]; exact Ioc_subset_Icc_self hmem))
-        ((contDiff_almgrenChrissPath X_0 (√(c / η)) T).differentiable one_ne_zero t)).symm
-    refine le_trans ?_ (le_of_add_le_add_left (a := executionCost η c T x)
-      (hle.trans_eq (add_zero _).symm))
-    exact intervalIntegral.integral_mono_on hT.le
-      ((hw.pow 2).intervalIntegrable_of_Icc hT.le |>.const_mul c)
-      (intervalIntegrable_executionCost hT.le η c hwac hw')
-      fun t _ ↦ le_add_of_nonneg_left (by positivity)
-  intro t ht
-  by_contra hne
-  exact hsq.not_gt (intervalIntegral.integral_pos hT (continuousOn_const.mul (hw.pow 2))
-    (fun _ _ ↦ by positivity) ⟨t, ht, mul_pos hc (sq_pos_of_ne_zero (sub_ne_zero.2 hne))⟩)
+  have hx := executionPath_mem_executionPaths hη hc hT X₀
+  have hxd : Differentiable ℝ (executionPath η c T X₀) :=
+    (contDiff_executionPath (n := 1) η c T X₀).differentiable one_ne_zero
+  set x := executionPath η c T X₀
+  set w : ℝ → ℝ := fun t ↦ y t - x t with hw
+  have hwac : AbsolutelyContinuousOnInterval w 0 T := hy.1.sub hx.1
+  have hw' : MemLp (deriv w) 2 (volume.restrict (Ioc 0 T)) :=
+    (hy.2.1.sub hx.2.1).ae_eq (deriv_sub_ae_eq hT.le hy.1 hxd).symm
+  have hsq : ∫ t in Ioc 0 T, η * deriv w t ^ 2 = 0 := by
+    refine le_antisymm (le_trans ?_ (add_le_iff_nonpos_right _ |>.1 hle))
+      (integral_nonneg fun t ↦ by positivity)
+    rw [executionCost, intervalIntegral.integral_of_le hT.le]
+    refine integral_mono (hw'.integrable_sq.const_mul η)
+      ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).1
+        (intervalIntegrable_executionCost hT.le η c hwac hw')) fun t ↦ ?_
+    exact le_add_of_nonneg_right (by positivity)
+  rw [integral_eq_zero_iff_of_nonneg (fun t ↦ by positivity)
+    (hw'.integrable_sq.const_mul η), Filter.EventuallyEq,
+    ae_restrict_iff' measurableSet_Ioc] at hsq
+  obtain ⟨C, hC⟩ := hwac.const_of_ae_hasDerivAt_zero (by
+    filter_upwards [hsq, hwac.ae_differentiableAt, Measure.ae_ne volume 0] with t h1 h2 h3 ht
+    have ht' : t ∈ Ioc 0 T := by
+      rw [uIcc_of_le hT.le] at ht
+      exact ⟨ht.1.lt_of_ne' h3, ht.2⟩
+    have h0 : deriv w t = 0 := by simpa [hη.ne'] using h1 ht'
+    simpa only [h0] using (h2 ht).hasDerivAt)
+  rw [uIcc_of_le hT.le] at hC
+  have hC0 : C = 0 := by
+    rw [← hC 0 ⟨le_rfl, hT.le⟩]
+    simp only [hw, hy.2.2.1, hx.2.2.1, sub_self]
+  exact fun t ht ↦ sub_eq_zero.1 ((hC t ht).trans hC0)
 
 /-- **The cost is the mean–variance cost of the implementation shortfall.** Liquidating along the
 deterministic path `y` with temporary impact `η` against a Brownian price of volatility `σ`, the
@@ -347,6 +368,37 @@ theorem integral_add_mul_variance_shortfall {Ω : Type*} {mΩ : MeasurableSpace 
     (hy2.const_mul _), intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_of_le hT (f := fun t ↦ y t ^ 2)]
   ring
+
+/-- **The Almgren-Chriss schedule is the mean–variance optimal liquidation.** Sell `X₀` units over
+`[0, T]` with temporary impact `η > 0` against a Brownian price of volatility `σ`, and weigh the
+variance of the implementation shortfall by `λ ≥ 0`. Among the deterministic admissible schedules,
+`executionPath` at the risk weight `λ σ²` has the smallest mean plus `λ` times variance, and a
+schedule which does as well agrees with it on `[0, T]`. `f` and `g` are the classes in `L²` of the
+two schedules, which the Wiener integral takes. -/
+theorem mean_add_mul_variance_shortfall_executionPath_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)
+    {T : ℝ≥0} (hT : 0 < T) {η σ lam X₀ : ℝ} (hη : 0 < η) (hlam : 0 ≤ lam) {y : ℝ → ℝ}
+    (hy : y ∈ executionPaths T X₀) {f g : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) (T : ℝ)))}
+    (hf : f =ᵐ[volume.restrict (Ioc 0 (T : ℝ))] y)
+    (hg : g =ᵐ[volume.restrict (Ioc 0 (T : ℝ))] executionPath η (lam * σ ^ 2) T X₀) :
+    let C (z : ℝ → ℝ) (h : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) (T : ℝ)))) : Ω → ℝ :=
+      fun ω ↦ η * (∫ t in (0 : ℝ)..T, deriv z t ^ 2)
+        - σ * WienerIntegralL2.wienerIntegralLp B hB T h ω
+    let x : ℝ → ℝ := executionPath η (lam * σ ^ 2) T X₀
+    μ[C x g] + lam * Var[C x g; μ] ≤ μ[C y f] + lam * Var[C y f; μ] ∧
+      (μ[C y f] + lam * Var[C y f; μ] ≤ μ[C x g] + lam * Var[C x g; μ] →
+        EqOn y x (Icc 0 (T : ℝ))) := by
+  intro C x
+  have hc : 0 ≤ lam * σ ^ 2 := by positivity
+  have hT' : (0 : ℝ) < T := hT
+  have hx : x ∈ executionPaths T X₀ := executionPath_mem_executionPaths hη hc hT' X₀
+  have h1 : μ[C x g] + lam * Var[C x g; μ] = executionCost η (lam * σ ^ 2) T x :=
+    integral_add_mul_variance_shortfall hB T η σ lam hx.2.1 g hg
+  have h2 : μ[C y f] + lam * Var[C y f; μ] = executionCost η (lam * σ ^ 2) T y :=
+    integral_add_mul_variance_shortfall hB T η σ lam hy.2.1 f hf
+  rw [h1, h2]
+  exact ⟨isMinOn_iff.1 (isMinOn_executionPath hη hc hT' X₀) y hy,
+    eqOn_of_executionCost_le hη hc hT' hy⟩
 
 /-- The **discrete liquidation cost** of the inventory path `x` over `N` periods of length `Δ`:
 `∑ₖ Δ (η ((xₖ₊₁ − xₖ)/Δ)² + c xₖ²)`, the Riemann sum of `∫ (η X'² + c X²) dt` (impact `η`,
