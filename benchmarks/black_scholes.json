@@ -1634,7 +1634,7 @@
       "description": "In a one-asset market with the money-market numéraire at rate r, under a pricing measure up to T, the price of the European call paid at T is nonincreasing in the strike: for K₁ ≤ K₂ the call struck at K₂ is worth at most the call struck at K₁, so a bull-call spread has a nonnegative price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.Market\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :\n    M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=\n  hQ.antitone_price_europeanCall hN h\n"
+        "lean": "import MathFinLib.Pricing.Market\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :\n    M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=\n  MathFinLib.Market.IsPricingMeasure.antitone_price_europeanCall hQ hN h\n"
       },
       "metadata": {
         "chapter": 14,

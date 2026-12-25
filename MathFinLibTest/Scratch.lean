@@ -111,7 +111,7 @@ theorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M :
     {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)
     {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :
     M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=
-  hQ.antitone_price_europeanCall hN h
+  MathFinLib.Market.IsPricingMeasure.antitone_price_europeanCall hQ hN h
 
 end S4
 
@@ -212,8 +212,8 @@ theorem market_price_bounds {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market 
       M.price Q (europeanPut K T)
         ∈ Set.Icc (max (K * M.price Q (zeroCouponBond T) - x₀) 0)
           (K * M.price Q (zeroCouponBond T)) :=
-  have hl := hQ.le_price_european hN₀ h0 hD K
-  have hu := hQ.price_european_le hN₀ h0 hD hS hK
+  have hl := MathFinLib.Market.IsPricingMeasure.le_price_european hQ hN₀ h0 hD K
+  have hu := MathFinLib.Market.IsPricingMeasure.price_european_le hQ hN₀ h0 hD hS hK
   ⟨⟨hl.1, hu.1⟩, hl.2, hu.2⟩
 
 /-- **American put–call parity bounds in the binomial tree**: `S − K ≤ C − P ≤ S − K e^{−nr}`. -/
@@ -745,7 +745,7 @@ theorem vasicekDeterministic_solves_ODE_thm
     ∀ t : ℝ, HasDerivAt (vasicekSDEMean r₀ θ κ) (κ * (θ - vasicekSDEMean r₀ θ κ t)) t := by
   refine ⟨fun t ht ↦ ?_, hasDerivAt_vasicekSDEMean r₀ θ κ⟩
   rw [integral_vasicekShortRate, Real.coe_toNNReal t ht.le]
-  refine (hasDerivAt_vasicekSDEMean r₀ θ κ t).congr_of_eventuallyEq ?_
+  refine HasDerivAt.congr_of_eventuallyEq (hasDerivAt_vasicekSDEMean r₀ θ κ t) ?_
   filter_upwards [eventually_gt_nhds ht] with s hs
   rw [integral_vasicekShortRate, Real.coe_toNNReal s hs.le]
 
