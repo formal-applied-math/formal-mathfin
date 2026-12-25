@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.LevyQuadraticSums
 public import Mathlib.Probability.Martingale.Basic
 public import Mathlib.MeasureTheory.OuterMeasure.BorelCantelli
 public import Mathlib.Analysis.PSeries
@@ -18,7 +18,8 @@ surely. Mathlib has the strong law for i.i.d. sequences (`ProbabilityTheory.stro
 martingale convergence theorem, but no strong law for martingales.
 
 The proof is the fourth-moment argument. Write `d = M (n+1) - M n`. Orthogonality of the
-increment to every bounded `ℱ n`-measurable variable (`integral_mul_sub_eq_zero`) kills the cross
+increment to every bounded `ℱ n`-measurable variable
+(`LevyQuadraticSums.integral_mul_increment_eq_zero`) kills the cross
 terms `E[M_n d]` and `E[M_n³ d]` in the expansion of `(M_n + d)²` and `(M_n + d)⁴`. What is left
 gives `E[M_n²] ≤ c² n` and `E[M_n⁴] ≤ K n²` for a constant `K` depending on `c` only
 (`integral_pow_four_le`). Markov's inequality makes `P(|M_n| ≥ ε n) ≤ K/(ε⁴ n²)` summable, and the
@@ -26,8 +27,6 @@ first Borel–Cantelli lemma (`ae_eventually_notMem`) finishes (`martingale_ae_t
 
 ## Main results
 
-* `MathFinLib.integral_mul_sub_eq_zero`: `E[Z (M_{n+1} - M_n)] = 0` for a bounded
-  `ℱ n`-measurable `Z`.
 * `MathFinLib.integral_pow_four_le`: `E[M_n⁴] ≤ K n²` for a martingale with increments bounded by
   `c`.
 * `MathFinLib.martingale_ae_tendsto_div`: `M n / n → 0` almost surely.
@@ -60,31 +59,6 @@ lemma integrable_pow_mul_pow [IsFiniteMeasure μ] {X D : Ω → ℝ} (hX : AEStr
   rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_pow]
   exact mul_le_mul (pow_le_pow_left₀ (abs_nonneg _) (hXb ω) i)
     (pow_le_pow_left₀ (abs_nonneg _) (hDb ω) j) (by positivity) (by positivity)
-
-/-- **Orthogonality of martingale increments**: a bounded `ℱ n`-measurable variable is
-uncorrelated with the next increment, `E[Z (M_{n+1} - M_n)] = 0`. -/
-lemma integral_mul_sub_eq_zero [IsFiniteMeasure μ] {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ μ)
-    (n : ℕ) {Z : Ω → ℝ} (hZ : StronglyMeasurable[ℱ n] Z) {C : ℝ} (hZb : ∀ ω, |Z ω| ≤ C) {c : ℝ}
-    (hd : ∀ ω, |M (n + 1) ω - M n ω| ≤ c) :
-    ∫ ω, Z ω * (M (n + 1) ω - M n ω) ∂μ = 0 := by
-  have hdint : Integrable (M (n + 1) - M n) μ := (hM.integrable (n + 1)).sub (hM.integrable n)
-  have hZm : StronglyMeasurable Z := hZ.mono (ℱ.le n)
-  have hint : Integrable (Z * (M (n + 1) - M n)) μ := by
-    refine Integrable.of_bound (hZm.aestronglyMeasurable.mul hdint.1) (C * c)
-      (ae_of_all _ fun ω ↦ ?_)
-    rw [Real.norm_eq_abs, Pi.mul_apply, abs_mul]
-    exact mul_le_mul (hZb ω) (hd ω) (abs_nonneg _) ((abs_nonneg _).trans (hZb ω))
-  have hce : μ[Z * (M (n + 1) - M n)|ℱ n] =ᵐ[μ] 0 := by
-    have h1 := condExp_mul_of_stronglyMeasurable_left hZ hint hdint
-    have h2 := condExp_sub (hM.integrable (n + 1)) (hM.integrable n) (ℱ n)
-    have h3 := hM.condExp_ae_eq (Nat.le_succ n)
-    have h4 := hM.condExp_ae_eq (le_refl n)
-    filter_upwards [h1, h2, h3, h4] with ω e1 e2 e3 e4
-    rw [e1, Pi.mul_apply, e2, Pi.sub_apply, e3, e4]
-    simp
-  calc ∫ ω, Z ω * (M (n + 1) ω - M n ω) ∂μ = ∫ ω, (Z * (M (n + 1) - M n)) ω ∂μ := rfl
-    _ = ∫ ω, μ[Z * (M (n + 1) - M n)|ℱ n] ω ∂μ := (integral_condExp (ℱ.le n)).symm
-    _ = 0 := by rw [integral_congr_ae hce]; simp
 
 /-- The one-step moment inequalities, for a variable `X` and an increment `D` with `E[X D] = 0` and
 `E[X³ D] = 0`: `E[(X + D)²] ≤ E[X²] + c²` and
@@ -187,12 +161,12 @@ lemma integral_pow_four_le {M : ℕ → Ω → ℝ} (hM : Martingale M ℱ μ) (
     have hXb := abs_le_mul_of_abs_sub_le h0 hc n
     have hDm : StronglyMeasurable (M (n + 1) - M n) := (hXm (n + 1)).sub (hXm n)
     have h1 : ∫ ω, M n ω * (M (n + 1) ω - M n ω) ∂μ = 0 :=
-      integral_mul_sub_eq_zero hM n (hM.stronglyMeasurable n) hXb (hc n)
+      LevyQuadraticSums.integral_mul_increment_eq_zero hM n.le_succ (hM.stronglyMeasurable n) hXb
     have h3 : ∫ ω, M n ω ^ 3 * (M (n + 1) ω - M n ω) ∂μ = 0 :=
-      integral_mul_sub_eq_zero hM n ((hM.stronglyMeasurable n).pow 3)
-        (C := (n * c) ^ 3) (fun ω ↦ by
-          rw [abs_pow]
-          exact pow_le_pow_left₀ (abs_nonneg _) (hXb ω) 3) (hc n)
+      LevyQuadraticSums.integral_mul_increment_eq_zero hM n.le_succ
+        ((hM.stronglyMeasurable n).pow 3) (C := (n * c) ^ 3) fun ω ↦ by
+          rw [Pi.pow_apply, abs_pow]
+          exact pow_le_pow_left₀ (abs_nonneg _) (hXb ω) 3
     obtain ⟨s2, s4⟩ := integral_moment_step (μ := μ) (hXm n).aestronglyMeasurable
       hDm.aestronglyMeasurable ha hc0 hXb (hc n) h1 h3
     simp only [Pi.sub_apply, add_sub_cancel] at s2 s4

@@ -28,9 +28,9 @@ portfolio that replicates the claim costs the risk-neutral price: the law of one
 one-period binomial market.
 
 Scope: one period, two states. The multi-period tree and the equivalence between uniqueness
-of the martingale measure and completeness are not stated here (`Models.Binomial.SecondFTAP` proves
-the one-period uniqueness of `q`; `Models.Binomial.BinomialFromFTAP` identifies the price with the
-FTAP pricing kernel).
+of the martingale measure and completeness are not stated here (`Models.Binomial.MultiPeriodFTAP`
+proves them; `Models.Binomial.BinomialFromFTAP` identifies the price with the FTAP pricing
+kernel).
 
 ## Main results
 

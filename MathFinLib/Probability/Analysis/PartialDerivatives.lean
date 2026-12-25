@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.Deriv.Shift
+public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.Calculus.LineDeriv.Basic
 public import Mathlib.Analysis.Calculus.MeanValue
 
@@ -39,6 +40,8 @@ Mathlib has the corresponding statement for functions of two variables,
   derivatives is Lipschitz.
 * `MathFinLib.norm_le_add_mul_norm_of_lipschitzWith`: a Lipschitz function grows at most linearly.
 * `MathFinLib.contDiffOn_two_of_hasLineDerivAt`
+* `MathFinLib.HasC12On.contDiffOn_slice`: at a fixed time the function is `C²` in the state, and
+  `f_x` and `f_xx` are the entries of its first and second Fréchet derivative.
 * `MathFinLib.HasC12On.mul_time`, `MathFinLib.HasC12On.neg`: the function times a factor that
   depends on time, and the function with the opposite sign.
 * `MathFinLib.HasC12On.of_scalar`: one state, with the ordinary partial derivatives.
@@ -215,7 +218,9 @@ variable {ι : Type*} [DecidableEq ι]
 
 /-- `f` is of class `C^{1,2}` on the set `U` of times and states: `f_t` is its derivative in time,
 `f_x i` the derivative along the `i`-th coordinate, `f_xx i k` the derivative of `f_x i` along the
-`k`-th coordinate, and all of them are continuous on `U`. The derivative in time is asked for in the
+`k`-th coordinate, and all of them are continuous on `U`. So in `f_xx i k` the first index is the
+coordinate of the first differentiation; on the slices of a set `I × D` with `D` open the two
+orders agree (`HasC12On.contDiffOn_slice`). The derivative in time is asked for in the
 interior of `U` only, so `U = [0, t] × D` is allowed; for `t = 0` nothing is asked of `f_t` but that
 it is continuous. -/
 structure HasC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
@@ -240,6 +245,28 @@ theorem HasC12On.mono (h : HasC12On f f_t f_x f_xx U) (hV : V ⊆ U) :
   continuousOn_time := h.continuousOn_time.mono hV
   continuousOn_space i := (h.continuousOn_space i).mono hV
   continuousOn_space_space i k := (h.continuousOn_space_space i k).mono hV
+
+/-- At a fixed time a function of class `C^{1,2}` on `I × D`, with `D` open, is twice continuously
+differentiable in the state on `D`, and `f_x i`, `f_xx i k` are the entries of its first and second
+Fréchet derivative. -/
+theorem HasC12On.contDiffOn_slice [Fintype ι] {I : Set ℝ} {D : Set (ι → ℝ)}
+    (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D) {s : ℝ} (hs : s ∈ I) :
+    ContDiffOn ℝ 2 (fun y ↦ f (s, y)) D ∧
+      (∀ i, ∀ y ∈ D, fderiv ℝ (fun y ↦ f (s, y)) y (Pi.single i 1) = f_x i (s, y)) ∧
+      ∀ i k, ∀ y ∈ D, fderiv ℝ (fderiv ℝ fun y ↦ f (s, y)) y (Pi.single i 1) (Pi.single k 1)
+        = f_xx i k (s, y) := by
+  have h1 := contDiffOn_two_of_hasLineDerivAt hD (g := fun y ↦ f (s, y))
+    (g' := fun i y ↦ f_x i (s, y)) (g'' := fun i k y ↦ f_xx i k (s, y))
+    (fun i y hy ↦ by simpa [HasLineDerivAt] using h.space i (s, y) ⟨hs, hy⟩)
+    (fun i ↦ (h.continuousOn_space i).comp (f := fun y ↦ (s, y)) (by fun_prop)
+      fun y hy ↦ ⟨hs, hy⟩)
+    (fun i k y hy ↦ by simpa [HasLineDerivAt] using h.space_space i k (s, y) ⟨hs, hy⟩)
+    fun i k ↦ (h.continuousOn_space_space i k).comp (f := fun y ↦ (s, y)) (by fun_prop)
+      fun y hy ↦ ⟨hs, hy⟩
+  refine ⟨h1.1, h1.2.1, fun i k y hy ↦ ?_⟩
+  have h2 : IsSymmSndFDerivAt ℝ (fun y ↦ f (s, y)) y :=
+    (h1.1.contDiffAt (hD.mem_nhds hy)).isSymmSndFDerivAt (by simp)
+  exact (h2 _ _).trans (h1.2.2 k i y hy)
 
 theorem HasC12On.neg (h : HasC12On f f_t f_x f_xx U) :
     HasC12On (fun p ↦ -f p) (fun p ↦ -f_t p) (fun i p ↦ -f_x i p) (fun i k p ↦ -f_xx i k p) U where

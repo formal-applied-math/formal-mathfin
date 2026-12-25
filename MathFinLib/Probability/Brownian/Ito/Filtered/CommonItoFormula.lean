@@ -475,7 +475,9 @@ def gridIncr (T : ℝ≥0) (n j : ℕ) (g : ℝ≥0 → ℝ) : ℝ := g (unifPar
 def pd {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i : ι) (y : ι → ℝ) : ℝ :=
   fderiv ℝ f y (Pi.single i 1)
 
-/-- The second partial derivative `∂ᵢ∂ₖ f(y)`. -/
+/-- The second partial derivative `∂ᵢ∂ₖ f(y)`: the derivative along `i` of `∂ₖ f`. For `f` of class
+`C²` the two orders agree. In `HasC12On` the entry `f_xx i k` is the derivative of `f_x i` along
+`k`, and `HasC12On.pd2_eq` identifies the two. -/
 def pd2 {ι : Type*} [DecidableEq ι] (f : (ι → ℝ) → ℝ) (i k : ι) (y : ι → ℝ) : ℝ :=
   fderiv ℝ (fderiv ℝ f) y (Pi.single i 1) (Pi.single k 1)
 

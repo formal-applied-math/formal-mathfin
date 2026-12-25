@@ -48,9 +48,9 @@ exchange payoff; and under the `S²`-numéraire measure itself
 
 ## Main definitions
 
-* `margrabeD1`, `margrabeD2`: `d₁ = (log(S¹₀/S²₀) + σ²T/2) / (σ√T)` and `d₂ = d₁ − σ√T`, with
-  `σ` the effective volatility of the log-spread.
-* `margrabeFormula`: the exchange-option price `S¹₀ · Φ(d₁) − S²₀ · Φ(d₂)`.
+* `margrabeFormula`: the exchange-option price `S¹₀ · Φ(d₁) − S²₀ · Φ(d₂)`, with
+  `d₁ = (log(S¹₀/S²₀) + σ²T/2) / (σ√T)`, `d₂ = d₁ − σ√T` (`bsd1`, `bsd2` at strike `S²₀` and
+  rate `0`) and `σ` the effective volatility of the log-spread.
 
 ## Main results
 
@@ -131,18 +131,11 @@ S²-numeraire / forward measure carries no discounting), and effective vol
 `σ = √(σ₁² + σ₂² − 2ρσ₁σ₂)`. So Margrabe joins Black-Scholes, Black-76,
 BS-Merton, Garman-Kohlhagen, and KMV-Merton as instances of `bsGarmanCallFormula`. -/
 
-/-- **Margrabe `d₁`**: `(log(S¹₀/S²₀) + σ²T/2) / (σ√T)`, with `σ` the
-effective volatility of the log-spread. -/
-noncomputable def margrabeD1 (S1 S2 σ T : ℝ) : ℝ :=
-  (Real.log (S1 / S2) + σ ^ 2 * T / 2) / (σ * Real.sqrt T)
-
-/-- **Margrabe `d₂`**: `d₁ − σ√T`. -/
-noncomputable def margrabeD2 (S1 S2 σ T : ℝ) : ℝ :=
-  margrabeD1 S1 S2 σ T - σ * Real.sqrt T
-
-/-- **Margrabe exchange-option price**: `S¹₀·Φ(d₁) − S²₀·Φ(d₂)`. -/
+/-- **Margrabe exchange-option price**: `S¹₀·Φ(d₁) − S²₀·Φ(d₂)`, with `d₁`, `d₂` the
+Black–Scholes `bsd1`, `bsd2` at spot `S¹₀`, strike `S²₀`, rate `0` and the effective volatility
+`σ` of the log-spread. -/
 noncomputable def margrabeFormula (S1 S2 σ T : ℝ) : ℝ :=
-  S1 * Phi (margrabeD1 S1 S2 σ T) - S2 * Phi (margrabeD2 S1 S2 σ T)
+  S1 * Phi (bsd1 S1 S2 0 σ T) - S2 * Phi (bsd2 S1 S2 0 σ T)
 
 /-- The exchange option value expressed through the rate-zero call in the second asset's
 numéraire. The volatility argument is the effective spread volatility. -/
@@ -156,9 +149,9 @@ same closed form `V = A·Φ(d₁) − K·DF·Φ(d₂)` as every BS-family price 
 more consumer of the `GarmanNormalForm` principle. -/
 theorem margrabeFormula_eq_bsGarmanCallFormula (S1 S2 σ T : ℝ) :
     margrabeFormula S1 S2 σ T = bsGarmanCallFormula S1 S2 1 σ T := by
-  have hd1 : margrabeD1 S1 S2 σ T = gbsd1 S1 S2 1 σ T := by
-    unfold margrabeD1 gbsd1; rw [mul_one]
-  unfold margrabeFormula bsGarmanCallFormula margrabeD2 gbsd2
+  have hd1 : bsd1 S1 S2 0 σ T = gbsd1 S1 S2 1 σ T := by
+    unfold bsd1 gbsd1; rw [mul_one]; ring
+  unfold margrabeFormula bsGarmanCallFormula bsd2 gbsd2
   rw [hd1, mul_one]
 
 /-- The exchange option value has Margrabe's closed form at positive spots, effective volatility
@@ -171,15 +164,11 @@ theorem margrabePrice_eq_formula {S1 S2 σ T : ℝ} (hS1 : 0 < S1) (hS2 : 0 < S2
 /-- **Margrabe's price is the Black–Scholes call at zero rate**: the exchange price
 `margrabeFormula S¹₀ S²₀ σ T` is the Black–Scholes call formula `bsCallFormula` with spot `S¹₀`,
 strike `S²₀`,
-rate `0` and the effective volatility `σ`: the second asset is the strike, with no discounting. At
-rate `0` the two `d₁` agree and the discount factor is `1`, so no sign condition is needed. -/
+rate `0` and the effective volatility `σ`: the second asset is the strike, with no discounting.
+The discount factor is `1`, so no sign condition is needed. -/
 theorem margrabeFormula_eq_bsCallFormula (S1 S2 σ T : ℝ) :
     margrabeFormula S1 S2 σ T = bsCallFormula S2 0 σ S1 T := by
-  have hd1 : margrabeD1 S1 S2 σ T = bsd1 S1 S2 0 σ T := by
-    rw [margrabeD1, bsd1]
-    ring
-  rw [margrabeFormula, bsCallFormula, margrabeD2, bsd2, hd1, zero_mul, neg_zero, Real.exp_zero,
-    mul_one]
+  rw [margrabeFormula, bsCallFormula, zero_mul, neg_zero, Real.exp_zero, mul_one]
 
 /-- **Exchange-option parity** — the analog of put-call parity, in price form (the reverse
 exchange option as a function of the forward one, as `bsPutFormula_eq_bsCallFormula`). The option to
@@ -198,20 +187,18 @@ theorem margrabe_parity (S1 S2 σ T : ℝ)
     margrabeFormula S2 S1 σ T = margrabeFormula S1 S2 σ T - S1 + S2 := by
   have hσT : σ * Real.sqrt T ≠ 0 := mul_ne_zero hσ (Real.sqrt_pos.mpr hT).ne'
   -- The swapped d₁ and the original d₁ sum to σ√T.
-  have hsum : margrabeD1 S2 S1 σ T + margrabeD1 S1 S2 σ T = σ * Real.sqrt T := by
-    unfold margrabeD1
-    rw [← add_div, Real.log_div hS2.ne' hS1.ne', Real.log_div hS1.ne' hS2.ne',
-        show (Real.log S2 - Real.log S1 + σ ^ 2 * T / 2)
-              + (Real.log S1 - Real.log S2 + σ ^ 2 * T / 2) = σ ^ 2 * T from by ring,
-        div_eq_iff hσT,
+  have hsum : bsd1 S2 S1 0 σ T + bsd1 S1 S2 0 σ T = σ * Real.sqrt T := by
+    unfold bsd1
+    rw [← add_div, Real.log_div hS2.ne' hS1.ne', Real.log_div hS1.ne' hS2.ne', div_eq_iff hσT,
         show σ * Real.sqrt T * (σ * Real.sqrt T)
               = σ ^ 2 * (Real.sqrt T * Real.sqrt T) from by ring,
         Real.mul_self_sqrt hT.le]
+    ring
   -- Swap symmetry of the d's.
-  have hd1 : margrabeD1 S2 S1 σ T = -(margrabeD2 S1 S2 σ T) := by
-    unfold margrabeD2; linarith [hsum]
-  have hd2 : margrabeD2 S2 S1 σ T = -(margrabeD1 S1 S2 σ T) := by
-    unfold margrabeD2; linarith [hsum]
+  have hd1 : bsd1 S2 S1 0 σ T = -(bsd2 S1 S2 0 σ T) := by
+    unfold bsd2; linarith [hsum]
+  have hd2 : bsd2 S2 S1 0 σ T = -(bsd1 S1 S2 0 σ T) := by
+    unfold bsd2; linarith [hsum]
   unfold margrabeFormula
   rw [hd1, hd2, Phi_neg, Phi_neg]
   ring
@@ -226,18 +213,16 @@ for any underlying; here the underlying is `R`. Its construction from a joint tw
 model, under an Esscher tilt along the spread (not the `S²`-numeraire measure, which is
 `margrabe_exchange_price_numeraire`), is `MargrabeGrounding.lean`. -/
 
-/-- **Bridge**: standard BS `d₁` of the ratio `R₀ = S¹₀/S²₀` (strike `1`,
-zero rate) is the Margrabe `d₁`. -/
-private lemma bsd1_ratio_eq_margrabeD1 (S1 S2 σ T : ℝ) :
-    bsd1 (S1 / S2) 1 0 σ T = margrabeD1 S1 S2 σ T := by
-  unfold bsd1 margrabeD1
-  rw [div_one]; congr 1; ring
+/-- **Bridge**: the Black–Scholes `d₁` of the ratio `R₀ = S¹₀/S²₀` at strike `1` and zero rate
+is that of `S¹₀` at strike `S²₀`. -/
+private lemma bsd1_ratio (S1 S2 σ T : ℝ) : bsd1 (S1 / S2) 1 0 σ T = bsd1 S1 S2 0 σ T := by
+  unfold bsd1
+  rw [div_one]
 
 /-- **Bridge** for `d₂`. -/
-private lemma bsd2_ratio_eq_margrabeD2 (S1 S2 σ T : ℝ) :
-    bsd2 (S1 / S2) 1 0 σ T = margrabeD2 S1 S2 σ T := by
-  unfold bsd2 margrabeD2
-  rw [bsd1_ratio_eq_margrabeD1]
+private lemma bsd2_ratio (S1 S2 σ T : ℝ) : bsd2 (S1 / S2) 1 0 σ T = bsd2 S1 S2 0 σ T := by
+  unfold bsd2
+  rw [bsd1_ratio]
 
 /-- **Price-level Margrabe formula** (exchange option as a call on the ratio).
 Given that the ratio `R = S¹/S²` is risk-neutral lognormal under the
@@ -255,7 +240,7 @@ theorem margrabe_price_via_call
       = margrabeFormula S1 S2 σ T := by
   have hbs := bs_call_formula h
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul, mul_one] at hbs
-  rw [hbs, bsd1_ratio_eq_margrabeD1, bsd2_ratio_eq_margrabeD2]
+  rw [hbs, bsd1_ratio, bsd2_ratio]
   unfold margrabeFormula
   field_simp
 

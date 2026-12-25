@@ -44,7 +44,7 @@ are illustrative.
 
 @[expose] public section
 
-namespace MathFinLibExamples.BarrierAtStrike
+namespace MathFinLib.Examples.BarrierAtStrike
 
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 open MeasureTheory ProbabilityTheory
@@ -149,4 +149,4 @@ theorem quote_wholeLife (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (W
   simp only [NNReal.coe_one, mul_one]
   constructor <;> nlinarith [Real.exp_pos (-(4 / 100))]
 
-end MathFinLibExamples.BarrierAtStrike
+end MathFinLib.Examples.BarrierAtStrike

@@ -634,6 +634,7 @@ public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import MathFinLib.Probability.Gaussian.GaussianAbsTail
+public import MathFinLib.Probability.Gaussian.GaussianExtensionality
 -- A one-sided Stein inequality for monotone functions, smoothing by a standard normal, and the
 -- regression of a normal signal on a transform of it plus normal noise
 public import MathFinLib.Probability.Gaussian.MonotoneStein
@@ -1872,6 +1873,7 @@ public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Analysis.CadlagStieltjes
+public import MathFinLib.Probability.Analysis.DifferenceQuotients
 public import MathFinLib.Probability.Analysis.FiniteCone
 public import MathFinLib.Probability.Discrete.FiltrationAtoms
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws

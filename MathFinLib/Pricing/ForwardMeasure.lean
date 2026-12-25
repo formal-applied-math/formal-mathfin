@@ -204,4 +204,21 @@ theorem futuresForwardBasis_of_integral_mul_exp_neg {V Y : Ω → ℝ} (c : ℝ)
 
 end FuturesForward
 
+/-- The instantaneous forward rate is the limit of the simple forward rates of FRAs over shrinking
+periods, for a differentiable spot curve `R` with discount factors `exp (-(T R T))`. -/
+theorem tendsto_fraForwardRate_spotCurve {R : ℝ → ℝ} {R'_T T : ℝ} (hR : HasDerivAt R R'_T T) :
+    Tendsto (fun δ ↦ fraForwardRate (Real.exp (-(T * R T)))
+        (Real.exp (-((T + δ) * R (T + δ)))) δ) (𝓝[≠] 0) (𝓝 (R T + T * R'_T)) := by
+  have h1 : HasDerivAt (fun δ ↦ (T + δ) * R (T + δ)) (R T + T * R'_T) 0 :=
+    (show HasDerivAt (fun t ↦ t * R t) (R T + T * R'_T) (T + 0) by
+      rw [add_zero]; exact hasDerivAt_T_mul_spotRate hR).comp_const_add T 0
+  have h0 : HasDerivAt (fun δ ↦ Real.exp ((T + δ) * R (T + δ) - T * R T))
+      (R T + T * R'_T) 0 := by
+    simpa using (h1.sub_const (T * R T)).exp
+  refine (hasDerivAt_iff_tendsto_slope.1 h0).congr fun δ ↦ ?_
+  rw [slope_def_field, fraForwardRate, ← Real.exp_sub]
+  simp only [add_zero, sub_self, Real.exp_zero, sub_zero]
+  congr 3
+  ring
+
 end MathFinLib

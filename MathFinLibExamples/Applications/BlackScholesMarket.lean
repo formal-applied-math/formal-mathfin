@@ -62,7 +62,7 @@ open scoped NNReal ENNReal
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 open MathFinLib.Market
 
-namespace MathFinLibExamples.BlackScholesMarket
+namespace MathFinLib.Examples.BlackScholesMarket
 
 /-- The sample market: spot `100`, physical drift `8%`, rate `5%`, volatility `20%`, driven by the
 canonical Brownian motion. -/
@@ -284,4 +284,4 @@ theorem riskNeutralMarket_wing_flat {T : ℝ≥0} (hT : 0 < T) :
     measurable_brownian continuous_brownian (by norm_num) hK (by norm_num) hT
     (h.isPricingMeasure T)).symm
 
-end MathFinLibExamples.BlackScholesMarket
+end MathFinLib.Examples.BlackScholesMarket

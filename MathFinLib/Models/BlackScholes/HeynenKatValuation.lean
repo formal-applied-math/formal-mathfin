@@ -96,13 +96,13 @@ theorem prob_avoid_gbm_eq_heynenKatFactor (hB : IsBrownianReal W Q)
 private theorem signed_payoff {Z : Ω → ℝ} {S₁ K b₁ σ₁ η : ℝ} (r : ℝ)
     (h : BSCallHyp Q S₁ K b₁ σ₁ T Z) (hη : η = 1 ∨ η = -1) :
     Real.exp (-r * T) * (∫ ω, max (η * (bsTerminal S₁ b₁ σ₁ T (Z ω) - K)) 0 ∂Q) =
-      η * S₁ * Real.exp ((b₁ - r) * T) * Phi (η * hkD1 S₁ K b₁ σ₁ T) -
-        η * K * Real.exp (-(r * T)) * Phi (η * hkD2 S₁ K b₁ σ₁ T) := by
+      η * S₁ * Real.exp ((b₁ - r) * T) * Phi (η * bsd1 S₁ K b₁ σ₁ T) -
+        η * K * Real.exp (-(r * T)) * Phi (η * bsd2 S₁ K b₁ σ₁ T) := by
   have he : Real.exp (-r * T) = Real.exp ((b₁ - r) * T) * Real.exp (-b₁ * T) := by
     rw [← Real.exp_add]
     congr 1
     ring
-  rw [hkD1_eq_bsd1, hkD2_eq_bsd2, ← neg_mul, he, mul_assoc, ← integral_const_mul]
+  rw [← neg_mul, he, mul_assoc, ← integral_const_mul]
   rcases hη with rfl | rfl
   · simp only [one_mul, bs_call_formula h]
     ring

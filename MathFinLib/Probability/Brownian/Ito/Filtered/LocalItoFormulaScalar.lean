@@ -68,21 +68,32 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
   {ℱ : Filtration ℝ≥0 mΩ} {T : ℝ≥0}
 variable {x : Ω → ℝ} {B a σ : ℝ≥0 → Ω → ℝ} {f f_t f_x f_xx : ℝ → ℝ → ℝ}
 
-/-- **The scalar formula.** One state `X = x + ∫ a ds + ∫ σ dB` with a random start and continuous
-adapted coefficients, and `f` with continuous `f_t`, `f_x`, `f_xx`:
-`f(t,X_t) = f(0,x) + ∫₀ᵗ (f_t + f_x a + ½ f_xx σ²) ds + ∫₀ᵗ f_x σ dB`. -/
-theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
-    (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)
-    (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)
+/-- Ordinary partial derivatives that are continuous everywhere give the class `C^{1,2}`. -/
+private lemma hasC12On_univ
     (hf_t : ∀ t z, HasDerivAt (fun s ↦ f s z) (f_t t z) t)
     (hf_x : ∀ t z, HasDerivAt (fun u ↦ f t u) (f_x t z) z)
     (hf_xx : ∀ t z, HasDerivAt (fun u ↦ f_x t u) (f_xx t z) z)
     (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)
     (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
     (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
-    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) {g : ℝ≥0 → Ω → ℝ}
-    (hg : PathwiseSquareIntegrable ℱ T g) :
+    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :
+    HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ())) univ :=
+  HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
+    (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
+    hf_xxc.continuousOn
+
+/-- **The scalar formula.** One state `X = x + ∫ a ds + ∫ σ dB` with a random start and continuous
+adapted coefficients, and `f` of class `C^{1,2}` with the derivatives `f_t`, `f_x`, `f_xx`
+(`HasC12On`, which `HasC12On.of_scalar` gives from ordinary derivatives):
+`f(t,X_t) = f(0,x) + ∫₀ᵗ (f_t + f_x a + ½ f_xx σ²) ds + ∫₀ᵗ f_x σ dB`. -/
+theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
+    (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)
+    (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)
+    (hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ())) univ)
+    {g : ℝ≥0 → Ω → ℝ} (hg : PathwiseSquareIntegrable ℱ T g) :
     let X := localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ x) (fun _ ↦ a)
       (T := T) (b := fun _ _ ↦ σ) (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσCont) ()
     (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →
@@ -94,10 +105,8 @@ theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   filter_upwards [ito_formula_localState_c12 (ι := Unit) (J := Unit) h0
     (IsBrownianFamily.singleton hB) (fun _ ↦ hBc) (y := fun _ ↦ x) (fun _ ↦ hx) (a := fun _ ↦ a)
     (fun _ ↦ ha) (fun _ ↦ haCont) (b := fun _ _ ↦ σ) (fun _ _ ↦ hσ) (fun _ _ ↦ hσCont)
-    (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
-      (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
-      hf_xxc.continuousOn) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
-    (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
+    isOpen_univ (hf.mono (subset_univ _)) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
+    (.of_forall fun _ _ _ ↦ mem_univ _) (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
   simpa [pow_two, X] using h t htT
 
 /-- **The local integral of the constant `1`** is the increment `B_t - B_0` of the driver, at
@@ -150,9 +159,7 @@ theorem ito_formula_brownian_localItoMod (hB : IsFilteredPreBrownian B ℱ μ)
     rw [h s hs.2, mul_one]
   filter_upwards [ito_formula_predictable (ι := Unit) (J := Unit) (IsBrownianFamily.singleton hB)
     (fun _ ↦ hBc) isOpen_univ
-    (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
-      (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
-      hf_xxc.continuousOn)
+    (hasC12On_univ hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc)
     (fun _ ↦ (hB.stronglyAdapted 0).measurable) (τ := fun _ ↦ T)
     (fun _ ↦ MeasurableSet.const _) (fun _ ↦ le_rfl) hX
     (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
@@ -266,8 +273,9 @@ theorem ito_formula_localState_itoProcessCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0)
             + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
         + FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t (h2.toLp _) ω := by
   intro X hgX t ht
-  filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont hf_t hf_x hf_xx
-    hfc hf_tc hf_xc hf_xxc hg hgX, localItoMod_ae_eq_itoProcessCLM hB hBc hg h2 ht] with ω h1 h3
+  filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont
+    (hasC12On_univ hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc) hg hgX,
+    localItoMod_ae_eq_itoProcessCLM hB hBc hg h2 ht] with ω h1 h3
   rw [h1 t ht, h3]
 
 /-- **Left-point sums against Brownian motion.** For an adapted `σ` with continuous paths, not

@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # The value function of geometric Brownian motion
@@ -22,6 +23,8 @@ and is the only solution, is `isScalarSDESolution_geometric` and
 
 ## Main results
 
+* `gbmValue_eq_exp`: for `0 < S₀` the value is one exponential,
+  `exp (log S₀ + (μ − ½σ²) t + σ x)`.
 * `exp_neg_mul_gbmValue`: discounting at the rate `r` lowers the drift by `r`.
 * `hasDerivAt_gbmValue_space`, `hasDerivAt_gbmValue_time`: the derivatives are `σ S` and
   `(μ − ½σ²) S`.
@@ -43,6 +46,11 @@ namespace MathFinLib
 Evaluated at `x = B_t`, this is geometric Brownian motion. -/
 noncomputable def gbmValue (S₀ μ σ t x : ℝ) : ℝ :=
   S₀ * Real.exp ((μ - σ ^ 2 / 2) * t + σ * x)
+
+/-- From a positive spot the value is one exponential. -/
+theorem gbmValue_eq_exp {S₀ : ℝ} (hS₀ : 0 < S₀) (μ σ t x : ℝ) :
+    gbmValue S₀ μ σ t x = Real.exp (Real.log S₀ + (μ - σ ^ 2 / 2) * t + σ * x) := by
+  rw [gbmValue, add_assoc, Real.exp_add, Real.exp_log hS₀]
 
 /-- Discounting at the rate `r` lowers the drift by `r`. -/
 theorem exp_neg_mul_gbmValue (S₀ μ r σ t x : ℝ) :

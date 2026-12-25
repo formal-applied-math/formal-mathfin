@@ -12,6 +12,8 @@ public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 public import MathFinLib.Probability.Martingales.LocalisationInMeasure
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
+public import Mathlib.Analysis.Convex.Integral
+public import Mathlib.Analysis.Convex.SpecificFunctions.Pow
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 
 /-! # Bounded **predictable**-θ Girsanov — the increments of `B^θ` under `Q` (Rung 1)
@@ -295,20 +297,19 @@ lemma tendstoInMeasure_of_ae_dist_le_sqrt {f : ℕ → Ω → ℝ} {g : Ω → �
       rw [edist_dist, Real.dist_eq, sub_zero, abs_of_nonneg hωnn]
       exact ENNReal.ofReal_le_ofReal hsq
 
-/-- **Jensen for the square root** on a probability measure: `∫√D ≤ √(∫D)`, from finite-measure
-Cauchy–Schwarz `(∫√D)² ≤ μ(univ)·∫(√D)² = ∫D`. -/
+/-- **Jensen for the square root** on a probability measure: `∫√D ≤ √(∫D)`, Mathlib's
+`ConcaveOn.le_map_integral` for `√` on `[0, ∞)`. -/
 lemma integral_sqrt_le_sqrt_integral {D : Ω → ℝ} (hDnn : 0 ≤ᵐ[μ] D) (hDint : Integrable D μ) :
     ∫ ω, Real.sqrt (D ω) ∂μ ≤ Real.sqrt (∫ ω, D ω ∂μ) := by
-  have hmeas : AEStronglyMeasurable (fun ω ↦ Real.sqrt (D ω)) μ :=
-    Real.continuous_sqrt.comp_aestronglyMeasurable hDint.1
-  have hsqeq : (fun ω ↦ (Real.sqrt (D ω)) ^ 2) =ᵐ[μ] D := by
-    filter_upwards [hDnn] with ω hω; rw [Real.sq_sqrt hω]
-  have hmem : MemLp (fun ω ↦ Real.sqrt (D ω)) 2 μ :=
-    (memLp_two_iff_integrable_sq hmeas).mpr (hDint.congr hsqeq.symm)
-  have hcs := sq_integral_le_measureReal_mul (ν := μ) hmem
-  rw [measure_univ, ENNReal.toReal_one, one_mul, integral_congr_ae hsqeq] at hcs
-  rw [← Real.sqrt_sq (integral_nonneg fun ω ↦ Real.sqrt_nonneg _)]
-  exact Real.sqrt_le_sqrt hcs
+  refine Real.strictConcaveOn_sqrt.concaveOn.le_map_integral Real.continuous_sqrt.continuousOn
+    isClosed_Ici hDnn hDint ?_
+  refine (hDint.add (integrable_const 1)).mono'
+    (Real.continuous_sqrt.comp_aestronglyMeasurable hDint.1) ?_
+  filter_upwards [hDnn] with ω hω
+  have h0 : 0 ≤ D ω := hω
+  change ‖Real.sqrt (D ω)‖ ≤ D ω + 1
+  rw [Real.norm_of_nonneg (Real.sqrt_nonneg _)]
+  nlinarith [Real.sq_sqrt h0, sq_nonneg (Real.sqrt (D ω) - 1)]
 
 omit [IsProbabilityMeasure μ] in
 /-- **`L¹` domination ⟹ convergence in measure.** If `dist(fₙ ω, g ω) ≤ hₙ ω` a.e. for an integrable

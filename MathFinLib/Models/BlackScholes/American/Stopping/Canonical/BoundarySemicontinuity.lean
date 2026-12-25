@@ -20,9 +20,8 @@ Continuity from longer maturities is not asserted by this argument.
   surely, `0 ≤ K` and `0 ≤ r`, the exercise threshold is upper semicontinuous in maturity.
 * `threshold_continuousWithinAt_left`: under the same hypotheses, it is continuous within
   `Iic T` at every `T`, that is, from shorter maturities.
-* `brownianExerciseBoundary_upperSemicontinuous`,
-  `brownianUsualExerciseBoundary_upperSemicontinuous`: for `0 ≤ K` and `0 ≤ r`, the Brownian
-  exercise boundaries are upper semicontinuous.
+* `brownianUsualExerciseBoundary_upperSemicontinuous`: for `0 ≤ K` and `0 ≤ r`, the exercise
+  boundary of the Brownian model is upper semicontinuous.
 * `canonicalStockBoundary_antitone`, `canonicalStockBoundary_upperSemicontinuous`,
   `canonicalStockBoundary_continuousWithinAt_left`: for `0 ≤ k`, the canonical stock boundary is
   antitone, upper semicontinuous, and continuous from the left at every `T`.
@@ -91,11 +90,6 @@ theorem threshold_continuousWithinAt_left (hW : Measurable W.uncurry)
       nhdsWithin_le_nhds
 
 end General
-
-theorem brownianExerciseBoundary_upperSemicontinuous {K r q σ : ℝ}
-    (hK : 0 ≤ K) (hr : 0 ≤ r) : UpperSemicontinuous (brownianExerciseBoundary K r q σ) :=
-  threshold_upperSemicontinuous measurable_brownian_uncurry continuous_brownian
-    isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
 
 theorem brownianUsualExerciseBoundary_upperSemicontinuous {K r q σ : ℝ}
     (hK : 0 ≤ K) (hr : 0 ≤ r) : UpperSemicontinuous (brownianUsualExerciseBoundary K r q σ) := by

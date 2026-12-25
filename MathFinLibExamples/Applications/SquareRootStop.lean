@@ -36,7 +36,7 @@ time counted in days, `√(2 log log t)` is about `2.1` after 7500 days.
 
 @[expose] public section
 
-namespace MathFinLibExamples.SquareRootStop
+namespace MathFinLib.Examples.SquareRootStop
 
 open Filter MeasureTheory ProbabilityTheory Real Topology
 open MathFinLib
@@ -109,4 +109,4 @@ theorem price_lt_stop_frequently (hW : IsBrownianReal W P) (hS : 0 < S₀) (hσ 
   simp only [Pi.neg_apply] at h
   exact mul_lt_mul_of_pos_left (exp_lt_exp.2 (by linarith)) hS
 
-end MathFinLibExamples.SquareRootStop
+end MathFinLib.Examples.SquareRootStop

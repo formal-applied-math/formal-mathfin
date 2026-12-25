@@ -55,7 +55,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonIto (localItoMod_eq_zero)
 open scoped NNReal BoundedContinuousFunction
 
-namespace MathFinLibExamples.AccumulatingPayouts
+namespace MathFinLib.Examples.AccumulatingPayouts
 
 /-! ### The payouts -/
 
@@ -271,4 +271,4 @@ theorem prob_covered (hB : IsBrownianFamily B ℱ P) (hBc : ∀ j ω, Continuous
     rw [show (((400 : ℝ≥0) : ℝ)) = 20 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
   rw [h20]; norm_num
 
-end MathFinLibExamples.AccumulatingPayouts
+end MathFinLib.Examples.AccumulatingPayouts

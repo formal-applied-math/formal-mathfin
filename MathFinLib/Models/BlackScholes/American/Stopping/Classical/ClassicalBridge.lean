@@ -82,8 +82,10 @@ theorem brownian_boundary_curvature_of_price_identification
     (hprice : ∀ τ, 0 < τ → ∀ S, 0 < S →
       brownianAmericanPut K r q σ S τ.toNNReal = K * p (Real.log (S / K)) (σ ^ 2 / 2 * τ))
     {τ : ℝ} (hτ : 0 < τ) :
-    0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ := by
-  have heq : (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal) =ᶠ[𝓝 τ]
+    0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ := by
+  have heq : (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal) =ᶠ[𝓝 τ]
       remainingTimeBoundary K σ b := by
     filter_upwards [Ioi_mem_nhds hτ] with s hs
     have hst : 0 < σ^2/2*s := mul_pos (div_pos (sq_pos_of_pos hσ) (by norm_num)) hs

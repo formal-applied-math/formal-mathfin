@@ -97,7 +97,8 @@ theorem brownian_boundary_curvature_of_localMartingales {K r q σ : ℝ}
         (min t ((brownianClassicalContactRule K S hp T).time ω)) ω)
             brownianFiltration gaussianLimit)
     {τ : ℝ} (hτ : 0 < τ) :
-    0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
+    0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ :=
   brownian_boundary_curvature_of_martingales hp hK hr hσ hsuper
     (fun T S hS => brownian_stoppedCandidate_martingale_of_local hp hK hr _ (hlocal T S hS)) hτ
 

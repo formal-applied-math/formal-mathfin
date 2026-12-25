@@ -33,7 +33,7 @@ the physical measure and the risk-neutral measure alike.
 
 ## Relation to the existing variance-swap chain
 
-* `Models/ModelFree/VarianceSwapLimit.lean` proves the
+* `Models/ModelFree/VarianceSwapEquivalence.lean` proves the
   *expectation-level* limit `E[Σ (Δ log S)²] → σ²T` for the risk-neutral BS
   log-price (drift pinned to `r − σ²/2`). This file strengthens it twice:
   convergence of the estimator itself in `L²` (concentration, not just

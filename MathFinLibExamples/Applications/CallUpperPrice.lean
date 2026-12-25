@@ -49,7 +49,7 @@ The market is illustrative.
 
 @[expose] public section
 
-namespace MathFinLibExamples.CallUpperPrice
+namespace MathFinLib.Examples.CallUpperPrice
 
 open MathFinLib MeasureTheory ProbabilityTheory
 open scoped ENNReal
@@ -318,4 +318,4 @@ theorem integrable_square_gaussian :
     Integrable (fun n ↦ Real.exp n ^ 2) (gaussianReal (-1 / 2) 1) := by
   simpa [← Real.exp_nat_mul] using integrable_exp_mul_gaussianReal (μ := -1 / 2) (v := 1) 2
 
-end MathFinLibExamples.CallUpperPrice
+end MathFinLib.Examples.CallUpperPrice

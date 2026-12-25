@@ -31,19 +31,18 @@ converges pointwise to the Gaussian characteristic function
 `exp(i t (r − σ²/2) T − ½ t² σ² T)`, i.e. the charFun of
 `N((r − σ²/2)T, σ²T)`.
 
-The crux is `crr_charFun_pow_tendsto`. The argument:
+The crux is the limit of one step, `tendsto_crrStepCharFun_sub_one_div`:
 
 * Since the per-step value `±σ√Δt` is real, `φₙ(t) = cos θₙ + i (2pₙ−1) sin θₙ`
   with `θₙ = σ √(T/n) · t` real (`crrStepCharFun_eq`).
-* `(φₙ − 1) / (T/n) → i t (r−σ²/2) − ½ t²σ²` (`tendsto_crrStepCharFun_sub_one_div`),
-  splitting real/imag parts:
+* `(φₙ − 1) / (T/n) → i t (r−σ²/2) − ½ t²σ²`, splitting real/imag parts:
   - real: `n (cos θₙ − 1) = ((cos θₙ−1)/θₙ²)·(n θₙ²) → (−½)·σ²t²T`, since
     `n θₙ² = σ² t² T` exactly and `(cos u−1)/u² → −½`;
   - imag: `n (2pₙ−1) sin θₙ = [n(2pₙ−1)σ√(T/n)]·t·(sin θₙ/θₙ) → (r−σ²/2)T·t`,
     feeding `crr_drift_limit_n` and `sin u/u → 1`.
-* So `n (φₙ − 1) → i t (r−σ²/2)T − ½ t²σ²T =: L`.
-* `φₙ(t)ⁿ = (1 + (φₙ−1))ⁿ → exp L` via Mathlib's
-  `Complex.tendsto_one_add_pow_exp_of_tendsto`.
+
+The powers `φₙⁿ` and the weak limit are then `tendsto_convPow_of_tendsto_charFun`, the general
+statement for convolution powers of laws which depend on `n`.
 
 Both real trig limits reduce to `sin u / u → 1` (the half-angle identity
 `1 − cos u = 2 sin²(u/2)` handles the cosine).
@@ -55,10 +54,7 @@ Mathlib's CLT (`ProbabilityTheory.tendstoInDistribution_inv_sqrt_mul_sum_sub`) i
 `Xₖ` (`iIndepFun` + `IdentDistrib (X i) (X 0)`), `(√n)⁻¹·∑ₖ(Xₖ − μ) ⇒ N(0, v)`. CRR is a
 **triangular array** — the step law `crrStepMeasure r σ T n` *depends on `n`* (support
 `±σ√(T/n)`, probability `pₙ` carrying the risk-neutral drift). The proof therefore works
-with the characteristic function of each row. It uses Mathlib's `charFun`, `charFun_conv`,
-`charFun_dirac`, `charFun_gaussianReal`, Lévy continuity
-(`ProbabilityMeasure.tendsto_of_tendsto_charFun`), and `tendsto_one_add_pow_exp_of_tendsto`
-(the same `(1+aₙ)ⁿ → exp` lemma Mathlib's own `Poisson/PoissonLimitThm` uses).
+with the characteristic function of each row, through `tendsto_convPow_of_tendsto_charFun`.
 
 ## Main definitions
 
@@ -73,9 +69,6 @@ with the characteristic function of each row. It uses Mathlib's `charFun`, `char
 
 * `tendsto_crrStepCharFun_sub_one_div`: for `σ, T > 0`, `(crrStepCharFun r σ T n t − 1) / (T / n)`
   converges to `i (r − σ²/2) t − ½ σ² t²`.
-* `crr_charFun_pow_tendsto`: for `σ, T > 0`, `crrStepCharFun r σ T n t ^ n` converges to
-  `exp(i t (r − σ²/2) T − ½ t² σ² T)`; `crr_charFun_pow_tendsto_gaussian` states the limit as
-  the characteristic function of the Gaussian.
 * `crr_tendsto_gaussian_inDistribution`: for `σ, T > 0` and `crrProb` a probability for every
   `n`, the `n`-step CRR log-return laws converge weakly to the Gaussian
   `N((r − σ²/2)T, σ²T)`.
@@ -247,65 +240,12 @@ theorem tendsto_crrStepCharFun_sub_one_div (hσ : 0 < σ) (hT : 0 < T) (t : ℝ)
     push_cast
     ring_nf
 
-/-- **CRR → BS characteristic-function convergence.** For `σ, T > 0`, the
-characteristic function of the `n`-step CRR risk-neutral log-return,
-`crrStepCharFun r σ T n t ^ n`, converges to the Gaussian characteristic
-function `exp(i t (r − σ²/2) T − ½ t² σ² T)` — the charFun of
-`N((r − σ²/2) T, σ² T)`. This is the distributional heart of the
-Cox–Ross–Rubinstein → Black–Scholes convergence theorem.
-
-`n (φₙ − 1) → L := i t (r−σ²/2)T − ½ t²σ²T` is `T` times
-`tendsto_crrStepCharFun_sub_one_div`, and `φₙⁿ = (1 + (φₙ−1))ⁿ → exp L` by Mathlib's
-`Complex.tendsto_one_add_pow_exp_of_tendsto`. -/
-theorem crr_charFun_pow_tendsto (hσ : 0 < σ) (hT : 0 < T) (t : ℝ) :
-    Tendsto (fun n : ℕ ↦ crrStepCharFun r σ T n t ^ n) atTop
-      (𝓝 (Complex.exp (I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal t
-        - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal t ^ 2 / 2))) := by
-  have h := ((tendsto_crrStepCharFun_sub_one_div (r := r) hσ hT t).const_mul (T : ℂ)).congr'
-    (f₂ := fun n : ℕ ↦ (n : ℂ) * (crrStepCharFun r σ T n t - 1)) ?_
-  · refine ((Complex.tendsto_one_add_pow_exp_of_tendsto h).congr fun n ↦ by
-      rw [add_sub_cancel]).trans_eq ?_
-    congr 2
-    push_cast
-    ring
-  · filter_upwards [eventually_gt_atTop 0] with n hn
-    have h1 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
-    have h2 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
-    push_cast
-    field_simp
-
-/-- **CRR → BS, Gaussian-characteristic-function form.** The same limit as
-`crr_charFun_pow_tendsto`, with the target written explicitly as the characteristic
-function of the Black–Scholes Gaussian `N((r − σ²/2)T, σ²T)`
-(`MeasureTheory.charFun (gaussianReal ((r−σ²/2)T) (σ²T))`).
-
-This is the precise hypothesis Lévy's continuity theorem consumes: once the `n`-step
-CRR log-return law is identified as the `n`-fold convolution of the step law — whose
-characteristic function is `crrStepCharFun`, so the convolution's is `crrStepCharFun ^ n`
-(`MeasureTheory.charFun_conv`) — `ProbabilityMeasure.tendsto_of_tendsto_charFun`
-upgrades this pointwise charFun convergence to convergence in distribution, i.e. the
-CRR risk-neutral log-return converges in law to the Black–Scholes normal. -/
-theorem crr_charFun_pow_tendsto_gaussian (hσ : 0 < σ) (hT : 0 < T) (t : ℝ) :
-    Tendsto (fun n : ℕ ↦ crrStepCharFun r σ T n t ^ n) atTop
-      (𝓝 (MeasureTheory.charFun
-        (ProbabilityTheory.gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal) t)) := by
-  have hgauss : MeasureTheory.charFun
-      (ProbabilityTheory.gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal) t
-      = Complex.exp (I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal t
-        - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal t ^ 2 / 2) := by
-    rw [ProbabilityTheory.charFun_gaussianReal,
-        Real.coe_toNNReal (σ ^ 2 * T) (mul_nonneg (sq_nonneg σ) hT.le)]
-    congr 1
-    push_cast
-    ring
-  rw [hgauss]
-  exact crr_charFun_pow_tendsto hσ hT t
-
 /-! ### Convergence in distribution to the Black–Scholes Gaussian -/
 
 section Distributional
 
 open MeasureTheory ProbabilityTheory
+open scoped NNReal
 
 /-- The law of one CRR risk-neutral log-return increment: mass `pₙ` at the up-move
 `+σ√Δt` and `1−pₙ` at the down-move `−σ√Δt` (`pₙ = crrProb`, `Δt = T/n`). -/
@@ -358,11 +298,10 @@ noncomputable def bsLimitProbMeasure (r σ T : ℝ) : ProbabilityMeasure ℝ :=
 no-arbitrage at every step (`0 ≤ pₙ ≤ 1`), the law of the `n`-step CRR risk-neutral
 log-return converges weakly to the Black–Scholes normal `N((r − σ²/2)T, σ²T)`.
 
-This is the genuine distributional CLT for the binomial tree: the charFun-power
-convergence `crr_charFun_pow_tendsto_gaussian` is upgraded to weak convergence of
-probability measures by Lévy's continuity theorem
-(`ProbabilityMeasure.tendsto_of_tendsto_charFun`), using
-`charFun (convPow ν n) = (charFun ν)ⁿ` and `charFun (crrStepMeasure) = crrStepCharFun`.
+The tree is the case of `tendsto_convPow_of_tendsto_charFun`
+(`Probability/Laws/ConvolutionPower.lean`) with steps of length `T / n` and `n` of them, the limit
+of one step being `tendsto_crrStepCharFun_sub_one_div`; the American price and the law of the
+whole path come from the same limit.
 
 The whole path of the log-price converges in law too
 (`Contracts.Binomial.tendstoInDistribution_crr_logSpot`, `Models/Binomial/CRRInvariance.lean`);
@@ -371,16 +310,40 @@ theorem crr_tendsto_gaussian_inDistribution {r σ T : ℝ} (hσ : 0 < σ) (hT : 
     (hp : ∀ n, 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1) :
     Tendsto (fun n : ℕ ↦ crrRowProbMeasure r σ T n (hp n).1 (hp n).2) atTop
       (𝓝 (bsLimitProbMeasure r σ T)) := by
-  refine ProbabilityMeasure.tendsto_of_tendsto_charFun (fun t ↦ ?_)
-  have heq : (fun n : ℕ ↦ charFun (convPow (crrStepMeasure r σ T n) n) t)
-      = (fun n ↦ crrStepCharFun r σ T n t ^ n) := by
-    funext n
-    have := isProbabilityMeasure_crrStepMeasure (hp n).1 (hp n).2
-    rw [charFun_convPow, charFun_crrStepMeasure t (hp n).1 (hp n).2]
-  change Tendsto (fun n : ℕ ↦ charFun (convPow (crrStepMeasure r σ T n) n) t) atTop
-    (𝓝 (charFun (gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal) t))
-  rw [heq]
-  exact crr_charFun_pow_tendsto_gaussian hσ hT t
+  have (n : ℕ) : IsProbabilityMeasure (crrStepMeasure r σ T n) :=
+    isProbabilityMeasure_crrStepMeasure (hp n).1 (hp n).2
+  have hT0 : ((T.toNNReal : ℝ≥0) : ℝ) = T := Real.coe_toNNReal T hT.le
+  have hlim : (⟨gaussianReal ((r - σ ^ 2 / 2) * (T.toNNReal : ℝ))
+      (σ ^ 2 * (T.toNNReal : ℝ)).toNNReal, inferInstance⟩ : ProbabilityMeasure ℝ) =
+      bsLimitProbMeasure r σ T :=
+    ProbabilityMeasure.toMeasure_injective (by
+      change gaussianReal _ _ = gaussianReal _ _
+      rw [hT0])
+  rw [← hlim]
+  exact tendsto_convPow_of_tendsto_charFun (l := atTop)
+    (ν := fun n ↦ crrStepMeasure r σ T n)
+    (μ := fun s : ℝ≥0 ↦ gaussianReal ((r - σ ^ 2 / 2) * s) (σ ^ 2 * s).toNNReal)
+    (ψ := fun ξ ↦ ((r - σ ^ 2 / 2) * ξ : ℝ) * Complex.I - ((σ ^ 2 * ξ ^ 2 / 2 : ℝ) : ℂ))
+    (h := fun n : ℕ ↦ T.toNNReal / n) (j := fun n ↦ n) (t := T.toNNReal)
+    (fun s ξ ↦ by
+      rw [charFun_gaussianReal, Real.coe_toNNReal _ (by positivity)]
+      congr 1
+      push_cast
+      ring)
+    (by
+      filter_upwards [eventually_gt_atTop 0] with n hn
+      exact div_pos (Real.toNNReal_pos.2 hT) (Nat.cast_pos.2 hn))
+    (NNReal.tendsto_coe.1
+      (by simpa using tendsto_const_div_atTop_nhds_zero_nat ((T.toNNReal : ℝ≥0) : ℝ)))
+    (fun ξ ↦ by
+      refine (tendsto_crrStepCharFun_sub_one_div (r := r) hσ hT ξ).congr fun n ↦ ?_
+      change _ = (charFun (crrStepMeasure r σ T n) ξ - 1) /
+        (((T.toNNReal / n : ℝ≥0) : ℝ) : ℂ)
+      rw [charFun_crrStepMeasure ξ (hp n).1 (hp n).2, NNReal.coe_div, NNReal.coe_natCast, hT0])
+    (by
+      refine tendsto_const_nhds.congr' ?_
+      filter_upwards [eventually_gt_atTop 0] with n hn
+      exact (mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hn.ne')).symm)
 
 /-! ### CRR → BS price convergence (`binomialPrice → bs_call_price`) -/
 

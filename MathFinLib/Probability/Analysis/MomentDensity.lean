@@ -41,25 +41,13 @@ namespace MeasureTheory
 
 variable {Ω J : Type*} [MeasurableSpace Ω] {Q R : Measure Ω} {Y : J → Ω → ℝ}
 
+/-- Under a law `R ≤ c • Q` with `c ≠ ∞`, integration is a continuous linear functional on
+`L¹(Q)`: Mathlib's inclusion `Lp.LpToLpOfMeasureLeSMul` followed by the integral on `L¹(R)`. -/
 lemma Lp.integral_of_le_smul {c : ℝ≥0∞} (hc : c ≠ ∞) (hr : R ≤ c • Q) :
     ∃ F : Lp ℝ 1 Q →L[ℝ] ℝ, ∀ f : Lp ℝ 1 Q, F f = ∫ ω, f ω ∂R := by
-  have h := (Measure.absolutelyContinuous_of_le hr).trans
-    (Measure.AbsolutelyContinuous.rfl.smul_left c)
-  have hi (f : Lp ℝ 1 Q) : Integrable f R :=
-    ((L1.integrable_coeFn f).smul_measure hc).mono_measure hr
-  let L : Lp ℝ 1 Q →ₗ[ℝ] ℝ :=
-    { toFun := fun f ↦ ∫ ω, f ω ∂R
-      map_add' := fun f g ↦ by
-        exact (integral_congr_ae (h.ae_le (Lp.coeFn_add f g))).trans (integral_add (hi f) (hi g))
-      map_smul' := fun d f ↦ by
-        rw [integral_congr_ae (h.ae_le (Lp.coeFn_smul d f))]
-        simp only [Pi.smul_apply, integral_smul, RingHom.id_apply] }
-  refine ⟨L.mkContinuous c.toReal ?_, fun _ ↦ rfl⟩
-  intro f
-  refine (norm_integral_le_integral_norm _).trans ?_
-  have hf := ((L1.integrable_coeFn f).norm).smul_measure hc
-  refine (integral_mono_measure hr (ae_of_all _ fun _ ↦ norm_nonneg _) hf).trans_eq ?_
-  rw [integral_smul_measure, smul_eq_mul, L1.norm_eq_integral_norm]
+  refine ⟨L1.integralCLM.comp (Lp.LpToLpOfMeasureLeSMul hc hr), fun f ↦ ?_⟩
+  rw [ContinuousLinearMap.comp_apply, ← L1.integral_eq, L1.integral_eq_integral]
+  exact integral_congr_ae (Lp.coeFn_LpToLpOfMeasureLeSMul hc hr f)
 
 lemma integral_indicatorConstLp_of_ac {s : Set Ω} (hs : MeasurableSet s)
     [IsFiniteMeasure Q] (hr : R ≪ Q) :

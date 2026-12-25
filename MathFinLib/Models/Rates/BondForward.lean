@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.NoArbitrageDerivations
 
 /-!
@@ -27,11 +28,11 @@ Here `s` is the caller-supplied set of coupon dates in `(0, t_fe]`; nothing in
 `Finset ι` itself enforces that range, so passing it correctly is the
 caller's responsibility. The coupon-stripped spot `P₀ - Σ Df(t)·CF(t)` plays
 the role of `S₀` in `forward_price_from_no_arbitrage`
-(`MathFinLib/Pricing/NoArbitrageDerivations.lean`), and
-`bondForwardPrice_from_no_arbitrage` derives the forward price from it: in a
-finite-state market whose state prices price the bond as its pre-expiry coupons
-plus its value at `t_fe`, the forward contract paying `B(t_fe) - X` is worth
-zero exactly at `X = bondForwardPrice`.
+(`MathFinLib/Pricing/NoArbitrageDerivations.lean`).
+
+In a market (`Pricing/Market.lean`) whose delivered asset is worth at delivery the value of the
+bond's remaining flows, the forward on it has value zero exactly at `bondForwardPrice`
+(`price_bond_forward_eq_zero_iff`).
 
 ## Main definitions
 
@@ -41,8 +42,9 @@ zero exactly at `X = bondForwardPrice`.
 
 ## Main results
 
-* `bondForwardPrice_from_no_arbitrage`: the forward price derived from
-  `forward_price_from_no_arbitrage`, with the coupon-stripped bond as the asset.
+* `statePricePricing_bondForward_eq_zero_iff`, `bondForwardDeliveryPrice_eq_formula`: with finitely
+  many states, the forward has value zero at the delivery price given by cash and carry.
+* `price_bond_forward_eq_zero_iff`: the forward price in a market.
 
 ## References
 
@@ -59,6 +61,9 @@ state prices, MSC 91G30, JEL G13
 namespace MathFinLib
 
 variable {ι : Type*}
+
+open MeasureTheory MathFinLib.Contracts
+open scoped NNReal
 
 /-- The **bond forward price**: the no-arbitrage forward price
 `X = (P₀ - Σ Df(t)·CF(t)) / Df(t_fe)`. -/
@@ -89,23 +94,20 @@ theorem bondForwardDeliveryPrice_eq_formula {Ω : Type*} (states : Finset Ω) (q
     bondForwardDeliveryPrice states q B = bondForwardPrice s Df CF P0 Df_fe := by
   rw [bondForwardDeliveryPrice, bondForwardPrice, h_zcb, h_bond, add_sub_cancel_left]
 
-/-- **Bond forward price from no-arbitrage.** A finite-state market with state
-prices `q` on the states `Ω` at the forward-expiry date `t_fe`: the zero-coupon
-bond to `t_fe` costs `Df_fe = Σ q ω` (`Df_fe ≠ 0`), and the bond, worth `B ω`
-(ex-coupon) at `t_fe` in state `ω`, is priced as its coupons paid up to `t_fe`
-plus its value then, `P₀ = Σ Df(t)·CF(t) + Σ q ω · B ω`. Then the forward
-contract paying `B - X` at `t_fe` is worth zero iff `X = bondForwardPrice`:
-this is `forward_price_from_no_arbitrage` with the coupon-stripped bond
-`P₀ - Σ Df(t)·CF(t)` as the spot. -/
-theorem bondForwardPrice_from_no_arbitrage {Ω : Type*} (states : Finset Ω) (q B : Ω → ℝ)
-    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)
-    (h_zcbPrice : ∑ ω ∈ states, q ω = Df_fe)
-    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :
-    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe := by
-  have h_zcb : statePricePricing states q (fun _ ↦ 1) = Df_fe :=
-    (statePricePricing_one states q).trans h_zcbPrice
-  change statePricePricing states q (fun ω ↦ B ω - X) = 0 ↔ _
-  rw [statePricePricing_bondForward_eq_zero_iff states q B X (h_zcb.symm ▸ hDf),
-    bondForwardDeliveryPrice_eq_formula states q B s Df CF P0 Df_fe h_zcb h_bond]
+/-- Macaulay's duration as the price sensitivity to the yield: `-dP/dy = D_mac/(1+y) · P`. -/
+theorem hasDerivAt_price_yield_macaulay {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
+    [IsProbabilityMeasure Q] (n : ℕ) (t : ℕ → ℕ) (c : ℕ → ℝ) {y : ℝ} (M : ℝ → Market ι Ω)
+    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) (hy : 0 < 1 + y)
+    (hP : (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) ≠ 0) :
+    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (-(macaulayNumerator (Finset.range n) t c y
+          / (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) / (1 + y)
+          * (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))) y := by
+  have h := hasDerivAt_price_yield Q n t c M hM hy
+  rw [modifiedNumerator_eq_macaulayNumerator_div _ _ _ _ hy.ne'] at h
+  have e (N P : ℝ) (hP : P ≠ 0) : N / P / (1 + y) * P = N / (1 + y) := by
+    rw [div_right_comm, div_mul_cancel₀ _ hP]
+  rw [e _ _ hP]
+  exact h
 
 end MathFinLib

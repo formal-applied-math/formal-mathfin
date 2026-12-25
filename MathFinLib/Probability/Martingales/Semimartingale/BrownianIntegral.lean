@@ -37,6 +37,9 @@ a locally bounded process has a version that both integrals accept.
 
 * `IsIntegralOperator.localItoMod_ae_eq`: the Itô integral is the integral of the operator.
 * `localItoMod_simpleProcess_ae_eq`: the Itô integral of a simple process is its finite sum.
+* `exists_isVectorIntegral_localItoMod_ae_eq`: an integrand which is square integrable in time on
+  every path, locally bounded or not, is integrable against `B` in the sense of `IsVectorIntegral`,
+  and the two integrals agree.
 * `IsLocallyBounded.exists_pathwiseSquareIntegrable`: a predictable, locally bounded process has a
   version that is square integrable in time on every path, for a complete filtration.
 * `exists_isLocalMartingale_localItoMod_ae_eq`: one local martingale on the half-line is the Itô
@@ -279,5 +282,100 @@ theorem IsIntegralOperator.martingale_of_lintegral_sq_ne_top [𝓕.IsComplete P]
   have hsm (T : ℝ≥0) := (memLp_toReal_supUpTo (P := P) hNa hNc (hs T)).integrable one_le_two
   exact Locally.martingale_of_dominated hN.left hNa fun T ↦ ⟨_, hsm T,
     .of_forall fun ω t ht ↦ norm_le_toReal_supUpTo (hNc ω) ht⟩
+
+/-- **The Itô integral is the vector integral.** Let `B` be a Brownian motion with continuous paths
+for a complete filtration, and let `σ` be predictable and square integrable in time on every path,
+on every horizon. It need be neither continuous nor locally bounded. Then `σ` is integrable against
+`B` in the sense of `IsVectorIntegral`, and there is one integral `Y` which on every horizon is the
+Itô integral of `σ`, almost surely at all times of the horizon at once. -/
+theorem exists_isVectorIntegral_localItoMod_ae_eq [𝓕.IsComplete P]
+    (hB : IsFilteredPreBrownian B 𝓕 P) (hBc : ∀ ω, Continuous (B · ω))
+    (h : ∀ T, PathwiseSquareIntegrable 𝓕 T σ) :
+    ∃ Y, IsVectorIntegral 𝓕 P (fun _ : Unit ↦ B) (fun _ ↦ Function.uncurry σ) Y ∧
+      ∀ T, ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB (h T) t ω = Y t ω := by
+  have hσ : StronglyMeasurable[𝓕.predictable] (Function.uncurry σ) := (h 0).predictable
+  have hBi := isIntegrator_brownian hB hBc
+  have hI := hBi.isIntegralOperator_stochInt
+  -- `σ` is integrable: `B - B 0` has the bracket `t`
+  obtain ⟨hMa, hMc, hM0, hM, hA⟩ :=
+    isLocalBracket_brownian_sub_zero hB hBc (M := fun t ω ↦ B t ω - B 0 ω) rfl
+  have hfin : ∀ᵐ ω ∂P, ∀ T, ∫⁻ s, ‖Function.uncurry σ (s, ω)‖ₑ ^ 2
+      ∂hA.toIsCadlagIncreasing.pathMeasure T ω ≠ ∞ := by
+    refine .of_forall fun ω T ↦ ?_
+    rw [hA.toIsCadlagIncreasing.pathMeasure_eq_timeMeasureT T fun _ ↦ rfl]
+    have h1 := ((h T).integrable_sq ω).hasFiniteIntegral
+    simp only [HasFiniteIntegral, enorm_pow] at h1
+    exact h1.ne
+  obtain ⟨Y, hYM⟩ := (hA.isVectorIntegrable_iff hM hMa hMc hM0 hσ).2 hfin
+  have hY : IsVectorIntegral 𝓕 P (fun _ : Unit ↦ B) (fun _ ↦ Function.uncurry σ) Y :=
+    (isVectorIntegral_congr_integrator
+      (fun _ ↦ isIntegrator_of_isLocalMartingale hM hMa fun ω ↦ (hMc ω).isCadlag)
+      (fun _ ↦ hBi) fun _ ↦ .of_forall fun ω t ↦ by simp).1 hYM
+  refine ⟨Y, hY, fun T ↦ ?_⟩
+  -- the integrals of the truncations of `σ` converge to `Y`
+  let K (n : ℕ) : ℝ≥0 × Ω → ℝ := truncate n (fun _ : Unit ↦ Function.uncurry σ) ()
+  have hK (n : ℕ) : PathwiseSquareIntegrable 𝓕 T fun s ω ↦ K n (s, ω) :=
+    .of_bounded (predictable_truncate n (fun _ ↦ hσ) ()) fun s ω ↦
+      abs_truncate_apply_le n _ () (s, ω)
+  have hKI (n : ℕ) : ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB (hK n) t ω = stochInt 𝓕 P B (K n) t ω :=
+    hI.localItoMod_ae_eq (σ := fun s ω ↦ K n (s, ω)) hB hBc
+      (isLocallyBounded_truncate n _ ()) (hK n)
+  obtain ⟨φ, hφ, hlim⟩ := hY.tendstoEmery.tendstoUcp.exists_subseq_ae_tendsto
+  -- up to the `N`th energy stop the integrands are dominated in `L²`
+  have key (N : ℕ) : ∀ᵐ ω ∂P, ∀ t ≤ T, t ≤ energyStop T σ N ω →
+      localItoMod hB (h T) t ω = Y t ω := by
+    let u : ℝ≥0 → Ω → ℝ := fun s ω ↦ energyTrunc T σ N (s, ω)
+    let w (n : ℕ) : ℝ≥0 × Ω → ℝ := truncate n (fun _ : Unit ↦ energyTrunc T σ N) ()
+    have hum : StronglyMeasurable[𝓕.predictable] (energyTrunc T σ N) :=
+      stronglyMeasurable_energyTrunc (h T) N
+    have hu : PathwiseSquareIntegrable 𝓕 T u := by
+      refine ⟨hum, fun ω ↦ ?_⟩
+      have h1 : (fun s ↦ u s ω ^ 2)
+          = (Set.Iic (energyStop T σ N ω)).indicator fun s ↦ σ s ω ^ 2 := by
+        funext s
+        by_cases hs : s ≤ energyStop T σ N ω <;> simp [u, energyTrunc_apply, hs]
+      rw [h1]
+      exact ((h T).integrable_sq ω).indicator measurableSet_Iic
+    have hw (n : ℕ) : PathwiseSquareIntegrable 𝓕 T fun s ω ↦ w n (s, ω) :=
+      .of_bounded (predictable_truncate n (fun _ ↦ hum) ()) fun s ω ↦
+        abs_truncate_apply_le n _ () (s, ω)
+    obtain ⟨ns, hns, h1⟩ := exists_subseq_tendstoUniformlyOn_localItoMod (κ := Unit)
+      (W := fun _ ↦ B) (fun _ ↦ hB) (fun _ ↦ hBc) (σ := fun _ k s ω ↦ w (φ k) (s, ω))
+      (σ₀ := fun _ ↦ u) (G := fun s ω ↦ |u s ω|) (fun _ k ↦ hw (φ k)) (fun _ ↦ hu)
+      (memLp_energyTrunc (μ := P) (h T) N).abs
+      (fun _ k t ω ↦ by
+        change ‖Set.indicator {z | ∀ _ : Unit, |energyTrunc T σ N z| ≤ (φ k : ℝ)}
+          (energyTrunc T σ N) (t, ω)‖ ≤ ‖energyTrunc T σ N (t, ω)‖
+        exact norm_indicator_le_norm_self _ _)
+      fun _ ↦ .of_forall fun ω ↦ .of_forall fun t ↦ by
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [(tendsto_natCast_atTop_atTop.comp hφ).eventually_ge_atTop |u t ω|]
+          with k hk
+        exact (indicator_of_mem (s := {z | ∀ _ : Unit, |energyTrunc T σ N z| ≤ (φ k : ℝ)})
+          (a := (t, ω)) (fun _ ↦ hk) (energyTrunc T σ N)).symm
+    have h2 (n : ℕ) : ∀ᵐ ω ∂P, ∀ t ≤ T, t ≤ energyStop T σ N ω →
+        localItoMod hB (hK n) t ω = localItoMod hB (hw n) t ω := by
+      refine localItoMod_eq_until hB hBc (hK n) (hw n) (isStop_energyStop (h T) N)
+        (.of_forall fun ω t _ hle ↦ ?_)
+      have he : energyTrunc T σ N (t, ω) = Function.uncurry σ (t, ω) := by
+        rw [energyTrunc_apply, ite_eq_left hle]
+        rfl
+      simp only [K, w, truncate, indicator_apply, mem_ofPred_eq, he]
+    have h3 : ∀ᵐ ω ∂P, ∀ t ≤ T, t ≤ energyStop T σ N ω →
+        localItoMod hB (h T) t ω = localItoMod hB hu t ω := by
+      refine localItoMod_eq_until hB hBc (h T) hu (isStop_energyStop (h T) N)
+        (.of_forall fun ω t _ hle ↦ ?_)
+      simp only [u, energyTrunc_apply, ite_eq_left hle]
+    filter_upwards [h1, h3, hlim, ae_all_iff.2 h2, ae_all_iff.2 hKI] with ω h1 h3 hlim h2 hKI t ht
+      hle
+    rw [h3 t ht hle]
+    refine tendsto_nhds_unique ((h1 ()).tendsto_at ⟨zero_le, ht⟩)
+      (((hlim t).comp hns.tendsto_atTop).congr fun m ↦ ?_)
+    simp only [Function.comp_apply, sumInt, Finset.univ_unique, Finset.sum_singleton]
+    exact (hKI (φ (ns m)) t ht).symm.trans (h2 (φ (ns m)) t ht hle)
+  filter_upwards [ae_all_iff.2 key] with ω hω t ht
+  obtain ⟨N, hN⟩ := exists_nat_ge (energy T σ T ω)
+  exact hω N t ht (le_energyStop_of_lt (h T) N ht
+    ((energy_monotone (h T) ω ht).trans_lt (hN.trans_lt (lt_add_one _))))
 
 end MathFinLib

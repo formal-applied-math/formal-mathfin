@@ -10,9 +10,9 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
-public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoUntilExit
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
+public import Mathlib.Geometry.Manifold.PartitionOfUnity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
 
 /-!
@@ -26,8 +26,8 @@ as `(t, X_t)` is in `U`, almost surely
 `f(t, X_t) = f(0, X_0) + ∫₀ᵗ (∂ₜf + ∑ᵢ ∂ᵢf a^i + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ⱼ b^{ij} b^{kj}) ds
   + ∑ᵢⱼ ∫₀ᵗ ∂ᵢf b^{ij} dBʲ`.
 
-`ito_formula_localState_c12` is this for continuous coefficients, on the whole space and in a
-filtration that contains the null sets. A control is in general only predictable, and a value
+`ito_formula_localState_c12` is this for continuous coefficients, in a filtration that contains
+the null sets. A control is in general only predictable, and a value
 function is smooth only inside of the domain, so stochastic control needs the form given here. No
 condition is put on the filtration beyond that `B` is a Brownian motion in it.
 
@@ -47,7 +47,6 @@ verification theorem use: dominated convergence, the martingale case, stopping, 
 
 ## Main results
 
-* `HasC12On.of_contDiffOn`: a `C²` function of the state on an open set satisfies `HasC12On`.
 * `ito_formula_predictable`: Itô's formula for predictable coefficients on an open set.
 * `exists_localized_ito_formula`: the same up to stopping times for which the stochastic terms are
   square integrable martingales.
@@ -632,27 +631,6 @@ section Data
 
 variable {ι J : Type*} [Fintype ι] [Fintype J] [DecidableEq ι]
 
-/-- A function of the state that is `C²` on an open set, as a function of time and state. -/
-theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)} (hV : IsOpen V)
-    (hf : ContDiffOn ℝ 2 f V) :
-    HasC12On (fun p : ℝ × (ι → ℝ) ↦ f p.2) (fun _ ↦ 0) (fun i p ↦ pd f i p.2)
-      (fun i k p ↦ pd2 f k i p.2) (Prod.snd ⁻¹' V) := by
-  have hf' : ContDiffOn ℝ 1 (fderiv ℝ f) V := hf.fderiv_of_isOpen hV one_add_one_eq_two.le
-  have h1 (i : ι) : ContinuousOn (pd f i) V := hf'.continuousOn.clm_apply continuousOn_const
-  have h2 (i k : ι) : ContinuousOn (pd2 f i k) V :=
-    ((hf'.continuousOn_fderiv_of_isOpen hV le_rfl).clm_apply continuousOn_const).clm_apply
-      continuousOn_const
-  have hs : ContinuousOn (Prod.snd : ℝ × (ι → ℝ) → ι → ℝ) (Prod.snd ⁻¹' V) :=
-    continuous_snd.continuousOn
-  refine ⟨fun p _ ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_, hf.continuousOn.comp hs fun _ h ↦ h,
-    continuousOn_const, fun i ↦ (h1 i).comp hs fun _ h ↦ h, fun i k ↦ (h2 k i).comp hs fun _ h ↦ h⟩
-  · simpa [HasLineDerivAt] using hasDerivAt_const (0 : ℝ) (f p.2)
-  · exact (((hf.contDiffAt (hV.mem_nhds hp)).differentiableAt two_ne_zero).hasFDerivAt.comp p
-      hasFDerivAt_snd).hasLineDerivAt _
-  · exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
-      ((hf'.contDiffAt (hV.mem_nhds hp)).differentiableAt one_ne_zero).hasFDerivAt).comp p
-        hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
-
 /-- The drift that Itô's formula gives to `f(t, X_t)` when `X` has the drift `a` and the noise
 coefficients `b`: `∂ₜf + ∑ᵢ ∂ᵢf aᵢ + ½ ∑ᵢₖ ∂ᵢ∂ₖf ∑ₘ bᵢₘ bₖₘ`, in terms of given derivatives. -/
 def itoDriftND (f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (ι → ℝ) → ℝ)
@@ -905,7 +883,8 @@ private theorem formula_of_bounded (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrow
     (ae_of_all _ fun ω ↦ ae_restrict_of_ae (ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
       hb'l i j ω)) fun n ↦ ?_
   exact ito_formula_localState_c12 h0 hB hBc hy (fun i ↦ ha'a i n) (fun i ↦ ha'c i n)
-    (fun i j ↦ hb'a i j n) (fun i j ↦ hb'c i j n) hf _ (ae_of_all _ fun ω i j s _ ↦ rfl)
+    (fun i j ↦ hb'a i j n) (fun i j ↦ hb'c i j n) isOpen_univ (hf.mono (subset_univ _)) _
+    (.of_forall fun _ _ _ ↦ mem_univ _) (ae_of_all _ fun ω i j s _ ↦ rfl)
 
 /-- Itô's formula for a test function with bounded derivatives, an integrable predictable drift and
 noise coefficients in `L²(dt ⊗ P)`, on a filtration that knows the null sets. -/

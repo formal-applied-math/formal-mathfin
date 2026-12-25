@@ -29,8 +29,8 @@ McGraw-Hill (2007), in the cost-of-carry convention `bᵢ` (`bᵢ = r` for a non
 
   `v = √(σ₁² + σ₂² − 2ρσ₁σ₂)`                          (`stulzEffVol`, the Margrabe spread vol)
   `ρ₁ = (σ₁ − ρσ₂) / v`, `ρ₂ = (σ₂ − ρσ₁) / v`          (`stulzRho1`, `stulzRho2`)
-  `yᵢ = (log(Sᵢ/K) + (bᵢ + σᵢ²/2)T) / (σᵢ√T)`           (`stulzY1`, `stulzY2`)
-  `d = (log(S¹/S²) + (b₁ − b₂ + v²/2)T) / (v√T)`         (`stulzD`)
+  `yᵢ = (log(Sᵢ/K) + (bᵢ + σᵢ²/2)T) / (σᵢ√T)`           (`bsd1` of asset `i`)
+  `d = (log(S¹/S²) + (b₁ − b₂ + v²/2)T) / (v√T)`         (`bsd1` of the ratio)
 
 the call-on-the-max and call-on-the-min prices are
 
@@ -44,9 +44,6 @@ the call-on-the-max and call-on-the-min prices are
 * `stulzEffVol`: the spread volatility `√(σ₁² + σ₂² - 2ρσ₁σ₂)`.
 * `stulzRho1`, `stulzRho2`: the correlations `(σ₁ - ρσ₂)/v` and `(σ₂ - ρσ₁)/v` of each log-asset
   with the log-spread.
-* `stulzY1`, `stulzY2`: the Black-Scholes `d₁` of each asset against strike `K` at its
-  cost-of-carry.
-* `stulzD`: the Margrabe-style `d₁` of the ratio `S¹/S²` at the spread volatility.
 * `stulzCallMax`, `stulzCallMin`: the closed forms of Stulz (1982), as transcribed by Haug, for
   calls on the maximum and the minimum of two assets. That the maximum's equals the discounted
   expected payoff is `stulz_call_max_price` (`StulzDerivation.lean`); the minimum's is
@@ -67,13 +64,11 @@ the call-on-the-max and call-on-the-min prices are
   `bivariateNormalCDF_flip_snd` / `bivariateNormalCDF_neg_neg`, the two general bivariate-CDF
   identities of `BivariateNormalCDF.lean`, with no separate probabilistic derivation.
 
-* `stulzD_eq_margrabeD1`: at equal costs of carry, Stulz's ratio argument `d` is Margrabe's
-  `d₁` at the spread volatility `v` (`ExchangeOption.lean`).
 * `tendsto_stulzCallMax_zero_strike`: as the strike `K ↓ 0`, with `b₁ = b₂ = r`, the
   call-on-the-max closed form tends to `S² + margrabeFormula S¹ S² v T`, the closed-form price
   of the better-of-two payoff `max(S¹_T, S²_T) = S²_T + max(S¹_T − S²_T, 0)`. The strike
   terms `y₁, y₂ → ∞` and each `N₂(yᵢ, ·; ρᵢ)` tends to its second margin
-  (`tendsto_bivariateNormalCDF_atTop_fst`). This checks `stulzD` and `stulzEffVol` against
+  (`tendsto_bivariateNormalCDF_atTop_fst`). This checks `d` and `stulzEffVol` against
   Margrabe's formula, which the parity identity below does not; it does not check `ρ₁`, `ρ₂`,
   which drop out in the limit.
 * `tendsto_stulzCallMax_zero_strike_betterOfTwo`: in the two-GBM model of
@@ -84,7 +79,7 @@ the call-on-the-max and call-on-the-min prices are
 **Scope.** `stulzCallMax_add_stulzCallMin` is a partial consistency check on the closed forms.
 Its proof uses only `ρ₁² ≤ 1` and `ρ₂² ≤ 1`, so it holds for any values of `d`, `v`, `ρ₁`, `ρ₂`
 with those bounds: it checks the strike term, `y₁`, `y₂` and that `C_min`'s arguments are the
-sign flips of `C_max`'s, but not `stulzD`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. The
+sign flips of `C_max`'s, but not `d`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. The
 joint-lognormal expectation for equal carries is derived in `StulzDerivation.lean`, which also
 identifies the zero-strike contract value with the limit from positive strikes.
 
@@ -119,19 +114,6 @@ noncomputable def stulzRho1 (σ1 σ2 ρ : ℝ) : ℝ :=
 noncomputable def stulzRho2 (σ1 σ2 ρ : ℝ) : ℝ :=
   (σ2 - ρ * σ1) / stulzEffVol σ1 σ2 ρ
 
-/-- **`y₁`**: the standard BS `d₁` of asset 1 against strike `K` at cost-of-carry `b₁`. -/
-noncomputable def stulzY1 (S1 K b1 σ1 T : ℝ) : ℝ :=
-  (Real.log (S1 / K) + (b1 + σ1 ^ 2 / 2) * T) / (σ1 * Real.sqrt T)
-
-/-- **`y₂`**: the standard BS `d₁` of asset 2 against strike `K` at cost-of-carry `b₂`. -/
-noncomputable def stulzY2 (S2 K b2 σ2 T : ℝ) : ℝ :=
-  (Real.log (S2 / K) + (b2 + σ2 ^ 2 / 2) * T) / (σ2 * Real.sqrt T)
-
-/-- **`d`**: the Margrabe-style `d₁` of the ratio `S¹/S²` at the effective spread vol `v`. -/
-noncomputable def stulzD (S1 S2 b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
-  (Real.log (S1 / S2) + (b1 - b2 + stulzEffVol σ1 σ2 ρ ^ 2 / 2) * T) /
-    (stulzEffVol σ1 σ2 ρ * Real.sqrt T)
-
 /-- **Stulz's closed form for a call on the maximum of two assets**, struck at `K` — the
 textbook interpretation is `𝔼[e^{−rT}max(max(S¹_T,S²_T)−K,0)]`; that expectation identity is
 `stulz_call_max_price` (`StulzDerivation.lean`); this `def` is only the closed-form formula
@@ -140,9 +122,9 @@ noncomputable def stulzCallMax (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
   let v := stulzEffVol σ1 σ2 ρ
   let ρ1 := stulzRho1 σ1 σ2 ρ
   let ρ2 := stulzRho2 σ1 σ2 ρ
-  let y1 := stulzY1 S1 K b1 σ1 T
-  let y2 := stulzY2 S2 K b2 σ2 T
-  let d := stulzD S1 S2 b1 b2 σ1 σ2 ρ T
+  let y1 := bsd1 S1 K b1 σ1 T
+  let y2 := bsd1 S2 K b2 σ2 T
+  let d := bsd1 S1 S2 (b1 - b2) v T
   S1 * Real.exp ((b1 - r) * T) * bivariateNormalCDF y1 d ρ1 +
     S2 * Real.exp ((b2 - r) * T) * bivariateNormalCDF y2 (-d + v * Real.sqrt T) ρ2 -
     K * Real.exp (-(r * T)) *
@@ -156,9 +138,9 @@ noncomputable def stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 ρ T : ℝ) : ℝ :=
   let v := stulzEffVol σ1 σ2 ρ
   let ρ1 := stulzRho1 σ1 σ2 ρ
   let ρ2 := stulzRho2 σ1 σ2 ρ
-  let y1 := stulzY1 S1 K b1 σ1 T
-  let y2 := stulzY2 S2 K b2 σ2 T
-  let d := stulzD S1 S2 b1 b2 σ1 σ2 ρ T
+  let y1 := bsd1 S1 K b1 σ1 T
+  let y2 := bsd1 S2 K b2 σ2 T
+  let d := bsd1 S1 S2 (b1 - b2) v T
   S1 * Real.exp ((b1 - r) * T) * bivariateNormalCDF y1 (-d) (-ρ1) +
     S2 * Real.exp ((b2 - r) * T) * bivariateNormalCDF y2 (d - v * Real.sqrt T) (-ρ2) -
     K * Real.exp (-(r * T)) *
@@ -201,26 +183,16 @@ theorem stulz_max_min_payoff_parity (a b K : ℝ) :
 
 /-! ## The price-level parity -/
 
-/-- **Log-algebra bridge**: `stulzY1` matches `GarmanNormalForm`'s `gbsd1` at the cost-of-carry
+/-- **Log-algebra bridge**: `bsd1` matches `GarmanNormalForm`'s `gbsd1` at the cost-of-carry
 parameters `A = S¹e^{(b₁−r)T}`, `DF = e^{−rT}`. Reuses `log_SexpNegQ_div_KexpNegR` (with
 `q = r − b₁`, since `e^{(b₁-r)T} = e^{-((r-b₁)T)}`) rather than re-deriving the log algebra. -/
-private lemma stulzY1_eq_gbsd1 (S1 K b1 σ1 T r : ℝ) (hS1 : 0 < S1) (hK : 0 < K) :
-    stulzY1 S1 K b1 σ1 T =
+private lemma bsd1_carry_eq_gbsd1 (S1 K b1 σ1 T r : ℝ) (hS1 : 0 < S1) (hK : 0 < K) :
+    bsd1 S1 K b1 σ1 T =
       gbsd1 (S1 * Real.exp ((b1 - r) * T)) K (Real.exp (-(r * T))) σ1 T := by
-  unfold stulzY1 gbsd1
+  unfold bsd1 gbsd1
   congr 1
   rw [show S1 * Real.exp ((b1 - r) * T) = S1 * Real.exp (-((r - b1) * T)) from by ring_nf,
     log_SexpNegQ_div_KexpNegR S1 K r (r - b1) T hS1 hK]
-  ring
-
-/-- **Log-algebra bridge** for `stulzY2`, symmetric to `stulzY1_eq_gbsd1`. -/
-private lemma stulzY2_eq_gbsd1 (S2 K b2 σ2 T r : ℝ) (hS2 : 0 < S2) (hK : 0 < K) :
-    stulzY2 S2 K b2 σ2 T =
-      gbsd1 (S2 * Real.exp ((b2 - r) * T)) K (Real.exp (-(r * T))) σ2 T := by
-  unfold stulzY2 gbsd1
-  congr 1
-  rw [show S2 * Real.exp ((b2 - r) * T) = S2 * Real.exp (-((r - b2) * T)) from by ring_nf,
-    log_SexpNegQ_div_KexpNegR S2 K r (r - b2) T hS2 hK]
   ring
 
 /-- **The price-level parity**: for `S¹, S², K > 0` and `ρ² ≤ 1`, `C_max + C_min` equals the
@@ -229,7 +201,7 @@ sum of two one-asset `bsGarmanCallFormula` calls on `S¹` and `S²` at strike `K
 `bivariateNormalCDF_flip_snd` (asset terms) and `bivariateNormalCDF_neg_neg` (the strike term).
 It is the price-level counterpart of `stulz_max_min_payoff_parity`, proved from the N₂
 identities, not from the payoff lemma. It uses only `ρ₁², ρ₂² ≤ 1` of `d`, `v`, `ρ₁`, `ρ₂`, so
-it does not check `stulzD`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. -/
+it does not check `d`, `stulzEffVol`, `stulzRho1` or `stulzRho2`. -/
 theorem stulzCallMax_add_stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 T : ℝ) {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1)
     (hS1 : 0 < S1) (hS2 : 0 < S2) (hK : 0 < K) :
     stulzCallMax S1 S2 K r b1 b2 σ1 σ2 ρ T + stulzCallMin S1 S2 K r b1 b2 σ1 σ2 ρ T =
@@ -241,9 +213,9 @@ theorem stulzCallMax_add_stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 T : ℝ) {ρ : �
   set v := stulzEffVol σ1 σ2 ρ
   set ρ1 := stulzRho1 σ1 σ2 ρ
   set ρ2 := stulzRho2 σ1 σ2 ρ
-  set y1 := stulzY1 S1 K b1 σ1 T
-  set y2 := stulzY2 S2 K b2 σ2 T
-  set d := stulzD S1 S2 b1 b2 σ1 σ2 ρ T
+  set y1 := bsd1 S1 K b1 σ1 T
+  set y2 := bsd1 S2 K b2 σ2 T
+  set d := bsd1 S1 S2 (b1 - b2) v T
   -- The three bivariate-CDF identities that collapse `C_max + C_min` term by term.
   have hasset1 : bivariateNormalCDF y1 d ρ1 + bivariateNormalCDF y1 (-d) (-ρ1) = Phi y1 :=
     bivariateNormalCDF_flip_snd y1 d hρ1sq
@@ -260,27 +232,19 @@ theorem stulzCallMax_add_stulzCallMin (S1 S2 K r b1 b2 σ1 σ2 T : ℝ) {ρ : �
     linarith
   -- The `gbsd1` bridge, so `bsGarmanCallFormula`'s own `d₁` matches `y1`/`y2` exactly.
   have hgbsd1 : gbsd1 (S1 * Real.exp ((b1 - r) * T)) K (Real.exp (-(r * T))) σ1 T = y1 :=
-    (stulzY1_eq_gbsd1 S1 K b1 σ1 T r hS1 hK).symm
+    (bsd1_carry_eq_gbsd1 S1 K b1 σ1 T r hS1 hK).symm
   have hgbsd2 : gbsd1 (S2 * Real.exp ((b2 - r) * T)) K (Real.exp (-(r * T))) σ2 T = y2 :=
-    (stulzY2_eq_gbsd1 S2 K b2 σ2 T r hS2 hK).symm
+    (bsd1_carry_eq_gbsd1 S2 K b2 σ2 T r hS2 hK).symm
   simp only [stulzCallMax, stulzCallMin, bsGarmanCallFormula, gbsd2, hgbsd1, hgbsd2]
   linear_combination (S1 * Real.exp ((b1 - r) * T)) * hasset1 +
     (S2 * Real.exp ((b2 - r) * T)) * hasset2 - (K * Real.exp (-(r * T))) * hstrike
 
 /-! ## Zero strike: the better-of-two option through Margrabe -/
 
-/-- **Stulz's `d` is Margrabe's `d₁`** at equal costs of carry `b₁ = b₂`, with the spread
-volatility `v = stulzEffVol σ₁ σ₂ ρ`. -/
-lemma stulzD_eq_margrabeD1 (S1 S2 b σ1 σ2 ρ T : ℝ) :
-    stulzD S1 S2 b b σ1 σ2 ρ T = margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T := by
-  unfold stulzD margrabeD1
-  congr 1
-  ring
-
 open Filter Topology in
-/-- As the strike falls to `0`, `y₁ → +∞`: `log(S₁/K) → +∞`. -/
-lemma tendsto_stulzY1_zero_strike {S1 b1 σ1 T : ℝ} (hS1 : 0 < S1) (hσ1 : 0 < σ1) (hT : 0 < T) :
-    Tendsto (fun K ↦ stulzY1 S1 K b1 σ1 T) (𝓝[>] 0) atTop := by
+/-- As the strike falls to `0`, `d₁ → +∞`: `log(S₁/K) → +∞`. -/
+lemma tendsto_bsd1_zero_strike {S1 b1 σ1 T : ℝ} (hS1 : 0 < S1) (hσ1 : 0 < σ1) (hT : 0 < T) :
+    Tendsto (fun K ↦ bsd1 S1 K b1 σ1 T) (𝓝[>] 0) atTop := by
   have hlog : Tendsto (fun K ↦ Real.log (S1 / K)) (𝓝[>] 0) atTop := by
     refine (tendsto_atTop_add_const_left _ (Real.log S1)
       (tendsto_neg_atBot_atTop.comp Real.tendsto_log_nhdsGT_zero)).congr' ?_
@@ -289,12 +253,6 @@ lemma tendsto_stulzY1_zero_strike {S1 b1 σ1 T : ℝ} (hS1 : 0 < S1) (hσ1 : 0 <
   change Tendsto (fun K ↦ (Real.log (S1 / K) + (b1 + σ1 ^ 2 / 2) * T) / (σ1 * Real.sqrt T)) _ _
   exact (tendsto_atTop_add_const_right _ _ hlog).atTop_div_const
     (mul_pos hσ1 (Real.sqrt_pos.mpr hT))
-
-open Filter Topology in
-/-- As the strike falls to `0`, `y₂ → +∞` (`y₂` has the shape of `y₁`). -/
-lemma tendsto_stulzY2_zero_strike {S2 b2 σ2 T : ℝ} (hS2 : 0 < S2) (hσ2 : 0 < σ2) (hT : 0 < T) :
-    Tendsto (fun K ↦ stulzY2 S2 K b2 σ2 T) (𝓝[>] 0) atTop :=
-  tendsto_stulzY1_zero_strike (b1 := b2) hS2 hσ2 hT
 
 open Filter Topology in
 /-- **Stulz's call on the maximum at zero strike is the better-of-two price.** With equal
@@ -308,45 +266,45 @@ theorem tendsto_stulzCallMax_zero_strike {S1 S2 r σ1 σ2 ρ T : ℝ} (hS1 : 0 <
     Tendsto (fun K ↦ stulzCallMax S1 S2 K r r r σ1 σ2 ρ T) (𝓝[>] 0)
       (𝓝 (S2 + margrabeFormula S1 S2 (stulzEffVol σ1 σ2 ρ) T)) := by
   -- the two asset terms: `N₂(yᵢ, ·; ρᵢ)` tends to its second margin as `yᵢ → ∞`
-  have h1 : Tendsto (fun K ↦ S1 * bivariateNormalCDF (stulzY1 S1 K r σ1 T)
-      (margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T) (stulzRho1 σ1 σ2 ρ)) (𝓝[>] 0)
-      (𝓝 (S1 * Phi (margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T))) :=
+  have h1 : Tendsto (fun K ↦ S1 * bivariateNormalCDF (bsd1 S1 K r σ1 T)
+      (bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T) (stulzRho1 σ1 σ2 ρ)) (𝓝[>] 0)
+      (𝓝 (S1 * Phi (bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T))) :=
     ((tendsto_bivariateNormalCDF_atTop_fst _ _).comp
-      (tendsto_stulzY1_zero_strike hS1 hσ1 hT)).const_mul S1
-  have h2 : Tendsto (fun K ↦ S2 * bivariateNormalCDF (stulzY2 S2 K r σ2 T)
-      (-margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T)
+      (tendsto_bsd1_zero_strike hS1 hσ1 hT)).const_mul S1
+  have h2 : Tendsto (fun K ↦ S2 * bivariateNormalCDF (bsd1 S2 K r σ2 T)
+      (-bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T)
       (stulzRho2 σ1 σ2 ρ)) (𝓝[>] 0)
-      (𝓝 (S2 * Phi (-margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T +
+      (𝓝 (S2 * Phi (-bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T +
         stulzEffVol σ1 σ2 ρ * Real.sqrt T))) :=
     ((tendsto_bivariateNormalCDF_atTop_fst _ _).comp
-      (tendsto_stulzY2_zero_strike hS2 hσ2 hT)).const_mul S2
+      (tendsto_bsd1_zero_strike hS2 hσ2 hT)).const_mul S2
   -- the strike term vanishes: `K e^{−rT}` times a number in `[0, 1]`
   have hKe : Tendsto (fun K : ℝ ↦ K * Real.exp (-(r * T))) (𝓝[>] 0) (𝓝 0) := by
     simpa using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi 0)
       (tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0))).mul_const (Real.exp (-(r * T)))
   have h3 : Tendsto (fun K ↦ K * Real.exp (-(r * T)) *
-      (1 - bivariateNormalCDF (-stulzY1 S1 K r σ1 T + σ1 * Real.sqrt T)
-        (-stulzY2 S2 K r σ2 T + σ2 * Real.sqrt T) ρ)) (𝓝[>] 0) (𝓝 0) := by
+      (1 - bivariateNormalCDF (-bsd1 S1 K r σ1 T + σ1 * Real.sqrt T)
+        (-bsd1 S2 K r σ2 T + σ2 * Real.sqrt T) ρ)) (𝓝[>] 0) (𝓝 0) := by
     refine squeeze_zero_norm' ?_ hKe
     filter_upwards [self_mem_nhdsWithin] with K hK
     have hK0 : 0 < K * Real.exp (-(r * T)) := mul_pos (Set.mem_Ioi.mp hK) (Real.exp_pos _)
-    have hN0 : 0 ≤ bivariateNormalCDF (-stulzY1 S1 K r σ1 T + σ1 * Real.sqrt T)
-        (-stulzY2 S2 K r σ2 T + σ2 * Real.sqrt T) ρ := MeasureTheory.measureReal_nonneg
-    have hN1 : bivariateNormalCDF (-stulzY1 S1 K r σ1 T + σ1 * Real.sqrt T)
-        (-stulzY2 S2 K r σ2 T + σ2 * Real.sqrt T) ρ ≤ 1 := MeasureTheory.measureReal_le_one
+    have hN0 : 0 ≤ bivariateNormalCDF (-bsd1 S1 K r σ1 T + σ1 * Real.sqrt T)
+        (-bsd1 S2 K r σ2 T + σ2 * Real.sqrt T) ρ := MeasureTheory.measureReal_nonneg
+    have hN1 : bivariateNormalCDF (-bsd1 S1 K r σ1 T + σ1 * Real.sqrt T)
+        (-bsd1 S2 K r σ2 T + σ2 * Real.sqrt T) ρ ≤ 1 := MeasureTheory.measureReal_le_one
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos hK0, abs_of_nonneg (sub_nonneg.mpr hN1)]
     exact mul_le_of_le_one_right hK0.le (sub_le_self _ hN0)
   -- the limit `S¹Φ(d₁) + S²Φ(−d₁ + v√T)` is `S² + Margrabe`, since `−d₁ + v√T = −d₂`
-  have hlim : S1 * Phi (margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T) +
-      S2 * Phi (-margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T)
+  have hlim : S1 * Phi (bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T) +
+      S2 * Phi (-bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T)
         - 0 = S2 + margrabeFormula S1 S2 (stulzEffVol σ1 σ2 ρ) T := by
-    rw [show -margrabeD1 S1 S2 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T
-        = -margrabeD2 S1 S2 (stulzEffVol σ1 σ2 ρ) T by rw [margrabeD2]; ring, Phi_neg]
+    rw [show -bsd1 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T + stulzEffVol σ1 σ2 ρ * Real.sqrt T
+        = -bsd2 S1 S2 0 (stulzEffVol σ1 σ2 ρ) T by rw [bsd2]; ring, Phi_neg]
     unfold margrabeFormula
     ring
   rw [← hlim]
   refine ((h1.add h2).sub h3).congr fun K ↦ ?_
-  simp only [stulzCallMax, stulzD_eq_margrabeD1, sub_self, zero_mul, Real.exp_zero, mul_one]
+  simp only [stulzCallMax, sub_self, zero_mul, Real.exp_zero, mul_one]
 
 open Filter Topology MeasureTheory ProbabilityTheory in
 /-- **Stulz's call on the maximum at zero strike is the expected better-of-two payoff.** For

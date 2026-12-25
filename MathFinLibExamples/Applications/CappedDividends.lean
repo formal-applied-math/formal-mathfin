@@ -80,7 +80,7 @@ horizon, JEL G32, MSC 93E20, MSC 91G50
 
 noncomputable section
 
-namespace MathFinLibExamples.CappedDividends
+namespace MathFinLib.Examples.CappedDividends
 
 open MathFinLib MathFinLib.StochasticControl MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
@@ -424,4 +424,4 @@ theorem isGreatest_example (hB : IsFilteredPreBrownian B ℱ μ)
     (by norm_num) (by norm_num) hx (by norm_num)
   rwa [h1, show (2 : ℝ) / 0.075 = 80 / 3 by norm_num] at h2
 
-end MathFinLibExamples.CappedDividends
+end MathFinLib.Examples.CappedDividends

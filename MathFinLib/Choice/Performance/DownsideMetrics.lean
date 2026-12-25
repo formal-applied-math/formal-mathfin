@@ -6,6 +6,7 @@ Authors: Aleksey Salkutsan, Yang Ye
 module
 
 public import MathFinLib.Choice.Performance.Ratios
+public import Mathlib.Analysis.Convex.StdSimplex
 
 /-!
 # Downside performance metrics
@@ -15,8 +16,8 @@ positive-scaling invariance of the Calmar ratio.
 
 ## Main definitions
 
-* `FiniteReturnModel`: a finite return model, nonnegative probability weights of total mass one.
-* `finiteExpectedReturn`: the expected return of a finite return model.
+* `finiteExpectedReturn`: the expected return `∑ᵢ wᵢ Rᵢ` of the returns `R` under the weights `w`;
+  the theorems take `w` in the standard simplex `stdSimplex ℝ ι`.
 * `omegaUpside`, `omegaDownside`: the expected gain above and the expected shortfall below a
   threshold.
 * `omegaRatio`: the Omega ratio at a threshold in a finite state space.
@@ -53,83 +54,69 @@ namespace MathFinLib
 
 open scoped BigOperators
 
-/-- A finite return model with nonnegative probability weights of total mass one. -/
-structure FiniteReturnModel (ι : Type*) [Fintype ι] where
-  /-- Probability weight assigned to a state. -/
-  weight : ι → ℝ
-  /-- Return realized in a state. -/
-  outcome : ι → ℝ
-  weight_nonneg : ∀ i, 0 ≤ weight i
-  weight_sum_one : ∑ i, weight i = 1
+variable {ι : Type*} [Fintype ι] {w : ι → ℝ}
 
-/-- Expected return of a finite return model. -/
-def finiteExpectedReturn {ι : Type*} [Fintype ι] (m : FiniteReturnModel ι) : ℝ :=
-  ∑ i, m.weight i * m.outcome i
+/-- Expected return of the returns `R` under the state weights `w`. -/
+def finiteExpectedReturn (w R : ι → ℝ) : ℝ :=
+  ∑ i, w i * R i
 
 /-- Expected gain above a threshold. -/
-def omegaUpside {ι : Type*} [Fintype ι] (m : FiniteReturnModel ι) (threshold : ℝ) : ℝ :=
-  ∑ i, m.weight i * max (m.outcome i - threshold) 0
+def omegaUpside (w R : ι → ℝ) (threshold : ℝ) : ℝ :=
+  ∑ i, w i * max (R i - threshold) 0
 
 /-- Expected shortfall below a threshold. -/
-def omegaDownside {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ) : ℝ :=
-  ∑ i, m.weight i * max (threshold - m.outcome i) 0
+def omegaDownside (w R : ι → ℝ) (threshold : ℝ) : ℝ :=
+  ∑ i, w i * max (threshold - R i) 0
 
 /-- Omega ratio at a threshold in a finite state space. -/
-noncomputable def omegaRatio {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ) : ℝ :=
-  omegaUpside m threshold / omegaDownside m threshold
+noncomputable def omegaRatio (w R : ι → ℝ) (threshold : ℝ) : ℝ :=
+  omegaUpside w R threshold / omegaDownside w R threshold
 
-/-- Expected upside minus expected downside equals mean excess return. -/
-theorem omega_upside_sub_downside {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ) :
-    omegaUpside m threshold - omegaDownside m threshold =
-      finiteExpectedReturn m - threshold := by
+/-- Expected upside minus expected downside equals mean excess return, for probability
+weights `w`. -/
+theorem omega_upside_sub_downside (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ) :
+    omegaUpside w R threshold - omegaDownside w R threshold =
+      finiteExpectedReturn w R - threshold := by
   unfold omegaUpside omegaDownside finiteExpectedReturn
   rw [← Finset.sum_sub_distrib]
   calc
-    (∑ i, (m.weight i * max (m.outcome i - threshold) 0 -
-        m.weight i * max (threshold - m.outcome i) 0)) =
-        ∑ i, m.weight i * (m.outcome i - threshold) := by
+    (∑ i, (w i * max (R i - threshold) 0 - w i * max (threshold - R i) 0)) =
+        ∑ i, w i * (R i - threshold) := by
           apply Finset.sum_congr rfl
           intro i _
           rw [← mul_sub]
           congr 1
-          simpa only [neg_sub] using max_zero_sub_max_neg_zero_eq_self (m.outcome i - threshold)
-    _ = ∑ i, (m.weight i * m.outcome i - threshold * m.weight i) := by
+          simpa only [neg_sub] using max_zero_sub_max_neg_zero_eq_self (R i - threshold)
+    _ = ∑ i, (w i * R i - threshold * w i) := by
           apply Finset.sum_congr rfl
           intro i _
           ring
-    _ = (∑ i, m.weight i * m.outcome i) - threshold * (∑ i, m.weight i) := by
+    _ = (∑ i, w i * R i) - threshold * (∑ i, w i) := by
           rw [Finset.sum_sub_distrib, Finset.mul_sum]
-    _ = (∑ i, m.weight i * m.outcome i) - threshold := by
-          rw [m.weight_sum_one, mul_one]
+    _ = (∑ i, w i * R i) - threshold := by
+          rw [hw.2, mul_one]
 
-/-- The finite-state Omega ratio is nonnegative. -/
-theorem omegaRatio_nonneg {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ) :
-    0 ≤ omegaRatio m threshold := by
+/-- The finite-state Omega ratio is nonnegative under probability weights. -/
+theorem omegaRatio_nonneg (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ) :
+    0 ≤ omegaRatio w R threshold := by
   unfold omegaRatio omegaUpside omegaDownside
   apply div_nonneg
-  · exact Finset.sum_nonneg fun i _ =>
-      mul_nonneg (m.weight_nonneg i) (le_max_right _ _)
-  · exact Finset.sum_nonneg fun i _ =>
-      mul_nonneg (m.weight_nonneg i) (le_max_right _ _)
+  · exact Finset.sum_nonneg fun i _ => mul_nonneg (hw.1 i) (le_max_right _ _)
+  · exact Finset.sum_nonneg fun i _ => mul_nonneg (hw.1 i) (le_max_right _ _)
 
 /-- Threshold identity for the Omega ratio when expected downside is nonzero. -/
-theorem omegaRatio_threshold_identity {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ)
-    (hdown : omegaDownside m threshold ≠ 0) :
-    omegaRatio m threshold - 1 =
-      (finiteExpectedReturn m - threshold) / omegaDownside m threshold := by
+theorem omegaRatio_threshold_identity (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ)
+    (hdown : omegaDownside w R threshold ≠ 0) :
+    omegaRatio w R threshold - 1 =
+      (finiteExpectedReturn w R - threshold) / omegaDownside w R threshold := by
   calc
-    omegaRatio m threshold - 1 =
-        (omegaUpside m threshold - omegaDownside m threshold) /
-          omegaDownside m threshold := by
+    omegaRatio w R threshold - 1 =
+        (omegaUpside w R threshold - omegaDownside w R threshold) /
+          omegaDownside w R threshold := by
             unfold omegaRatio
             field_simp [hdown]
-    _ = (finiteExpectedReturn m - threshold) / omegaDownside m threshold := by
-          rw [omega_upside_sub_downside]
+    _ = (finiteExpectedReturn w R - threshold) / omegaDownside w R threshold := by
+          rw [omega_upside_sub_downside hw]
 
 /-- The running peak is positively homogeneous: multiplication by `c > 0` is an order
 isomorphism, so it commutes with the finite suprema defining `partialSups`. This is the
@@ -188,20 +175,19 @@ theorem calmarRatio_scale_invariant (annualReturn maxDrawdown c : ℝ) (hc : 0 <
     (diff_div_scale_invariant (c := c) hc.ne' annualReturn 0 maxDrawdown)
 
 /-- One acceptance bundle covering Omega, maximum drawdown, and Calmar. -/
-theorem downsideMetrics_bundle {ι : Type*} [Fintype ι]
-    (m : FiniteReturnModel ι) (threshold : ℝ)
-    (hdown : omegaDownside m threshold ≠ 0)
+theorem downsideMetrics_bundle (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ)
+    (hdown : omegaDownside w R threshold ≠ 0)
     {n : ℕ} (price : Fin n → ℝ) (annualReturn c : ℝ) (hc : 0 < c) :
-    (0 ≤ omegaRatio m threshold ∧
-      omegaRatio m threshold - 1 =
-        (finiteExpectedReturn m - threshold) / omegaDownside m threshold) ∧
+    (0 ≤ omegaRatio w R threshold ∧
+      omegaRatio w R threshold - 1 =
+        (finiteExpectedReturn w R - threshold) / omegaDownside w R threshold) ∧
     (0 ≤ maximumDrawdown price ∧
       maximumDrawdown (fun i => c * price i) = c * maximumDrawdown price) ∧
     calmarRatio (c * annualReturn) (c * maximumDrawdown price) =
       calmarRatio annualReturn (maximumDrawdown price) := by
   exact
-    ⟨⟨omegaRatio_nonneg m threshold,
-        omegaRatio_threshold_identity m threshold hdown⟩,
+    ⟨⟨omegaRatio_nonneg hw R threshold,
+        omegaRatio_threshold_identity hw R threshold hdown⟩,
       ⟨maximumDrawdown_nonneg price,
         maximumDrawdown_scale price c hc.le⟩,
       calmarRatio_scale_invariant annualReturn (maximumDrawdown price) c hc⟩

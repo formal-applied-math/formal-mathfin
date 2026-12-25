@@ -50,7 +50,7 @@ The two-asset price and payoff tables are illustrative.
 
 @[expose] public section
 
-namespace MathFinLibExamples.DynamicHedge
+namespace MathFinLib.Examples.DynamicHedge
 
 open MathFinLib MeasureTheory ProbabilityTheory
 open scoped InnerProductSpace Matrix
@@ -298,4 +298,4 @@ theorem reserveValue_has_consumption_hedge :
     ⟨⟨hprob, .rfl, .rfl⟩, sampleLaw_martingale (by norm_num) (by norm_num)⟩
   exact exists_optionalDecomposition hP hQ (fun _ hQ' ↦ reserveValue_supermartingale hQ')
 
-end MathFinLibExamples.DynamicHedge
+end MathFinLib.Examples.DynamicHedge

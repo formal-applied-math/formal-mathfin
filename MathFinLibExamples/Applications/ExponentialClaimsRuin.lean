@@ -27,10 +27,10 @@ solution is `ψ`. Two further questions then have exact answers.
 
 ## Main results
 
-* `MathFinLibExamples.ruin_eq_of_exponential_claims`: the exact ruin probability.
-* `MathFinLibExamples.hasSum_geometric_exponential_of_exponential_claims`: the geometric sum of
+* `MathFinLib.Examples.ruin_eq_of_exponential_claims`: the exact ruin probability.
+* `MathFinLib.Examples.hasSum_geometric_exponential_of_exponential_claims`: the geometric sum of
   exponential variables.
-* `MathFinLibExamples.ruin_eq_cramer_of_exponential_claims`: Cramér's approximation is exact.
+* `MathFinLib.Examples.ruin_eq_cramer_of_exponential_claims`: Cramér's approximation is exact.
 
 ## References
 
@@ -44,7 +44,7 @@ MSC 91G05, MSC 60G50, JEL G22
 
 @[expose] public section
 
-namespace MathFinLibExamples
+namespace MathFinLib.Examples
 
 open MeasureTheory ProbabilityTheory MathFinLib Set
 open scoped NNReal Topology
@@ -195,4 +195,4 @@ theorem ruin_eq_cramer_of_exponential_claims {N : ℝ≥0 → Ω → ℕ} {rate 
   rw [ruin_eq_of_exponential_claims hN hr hβ hc hnet hm hlaw hi hind hu,
     tendsto_nhds_unique h1 h2]
 
-end MathFinLibExamples
+end MathFinLib.Examples

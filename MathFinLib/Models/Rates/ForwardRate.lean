@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Models.Rates.FRA
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -50,6 +51,9 @@ log-derivative of bond price, MSC 91G30, JEL E43
 
 namespace MathFinLib
 
+open Filter
+open scoped Topology
+
 /-- **Forward-rate calculus identity** / **forward rate from a non-flat spot
 curve**: `d/dT [T · R(T)] = R(T) + T · R'(T)` when `R` is differentiable at `T`.
 Writing `F(T) := −log P(T) = T · R(T)` for a zero-coupon bond `P(T) =
@@ -76,5 +80,18 @@ theorem forwardRate_eq_neg_log_discount {R : ℝ → ℝ} {R'_T T : ℝ}
     (hR : HasDerivAt R R'_T T) :
     HasDerivAt (fun t ↦ -(Real.log (Real.exp (-(t * R t))))) (R T + T * R'_T) T :=
   rate_eq_neg_log_deriv (hasDerivAt_T_mul_spotRate hR)
+
+import MathFinLib.Models.Rates.YieldCurve
+
+open MeasureTheory MathFinLib MathFinLib.Contracts
+open scoped NNReal
+
+/-- A triangular strip of bond values determines the zero curve. -/
+theorem bootstrap_strip {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℕ → ℝ) (p : ℕ → ℝ)
+    (ha : ∀ n, a n n ≠ 0) (hD : ∀ i, Integrable (D (t i)) Q) :
+    (∀ n, (fixedFlows t (a n) (n + 1) : Contract ι).value Q D X = p n) ↔
+      (fun i ↦ zeroCurve Q D (t i)) = stripDiscount a p :=
+  MathFinLib.value_fixedFlows_strip_iff X t a p ha hD
 
 end MathFinLib

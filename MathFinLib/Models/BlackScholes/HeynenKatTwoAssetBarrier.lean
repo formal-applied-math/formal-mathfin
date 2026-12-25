@@ -37,9 +37,10 @@ and the four knock-out prices are `A(1,-1)` (down-out call), `A(1,1)` (up-out ca
 ## Main definitions
 
 * `hkMu`: the risk-neutral log-drift `μ(b, σ) = b − σ²/2`.
-* `hkD1`, `hkD2`, `hkD3`, `hkD4`, `hkE1`, `hkE2`, `hkE3`, `hkE4`: the arguments `d₁, …, d₄`,
-  `e₁, …, e₄` of the bivariate normal CDFs. `d₁, d₂` are the Black–Scholes arguments of asset 1
-  against the strike `X`, and `d₃, d₄, e₃, e₄` carry the barrier-reflection shifts.
+* `hkD3`, `hkD4`, `hkE1`, `hkE2`, `hkE3`, `hkE4`: the arguments `d₃, d₄`, `e₁, …, e₄` of the
+  bivariate normal CDFs, with the barrier-reflection shifts in `d₃, d₄, e₃, e₄`. The arguments
+  `d₁, d₂` of asset 1 against the strike `X` are `bsd1`, `bsd2` with its cost of carry `b₁` in
+  the rate slot.
 * `heynenKatA`: Heynen and Kat's knock-out value `A(η, φ)` of an option on asset 1 knocked out
   when asset 2 crosses the barrier `H`, as a closed-form definition.
   `HeynenKatValuation` derives its value for independent drivers.
@@ -53,7 +54,7 @@ and the four knock-out prices are `A(1,-1)` (down-out call), `A(1,1)` (up-out ca
   `prob_avoid_gbm_eq_heynenKatFactor` in `HeynenKatValuation`.
 * `heynenKatA_call_rho_zero_eq_bsCallFormula`, `heynenKatA_put_rho_zero_eq_bsPutFormula`: at
   `ρ = 0` and `b₁ = r` (asset 1 pays no dividend), the first factor is the Black–Scholes
-  call `bsCallFormula` (put `bsPutFormula`), since `hkD1`, `hkD2` are then `bsd1`, `bsd2`. So the
+  call `bsCallFormula` (put `bsPutFormula`). So the
   independent call value is `bsCallFormula · (barrier factor)`.
 * `heynenKat_downOut_add_upOut`: for a fixed option type `η` (`η² = 1`) and `ρ² ≤ 1`, the
   down-out and up-out values sum to a closed form with no `N₂` left: each pair
@@ -86,21 +87,13 @@ open Real
 /-- **Risk-neutral log-drift** `μ(b, σ) = b − σ²/2`. -/
 noncomputable def hkMu (b σ : ℝ) : ℝ := b - σ ^ 2 / 2
 
-/-- **`d₁`**: the standard BS `d₁` of asset 1 against strike `X` at cost-of-carry `b₁`. -/
-noncomputable def hkD1 (S1 X b1 σ1 T : ℝ) : ℝ :=
-  (Real.log (S1 / X) + (hkMu b1 σ1 + σ1 ^ 2) * T) / (σ1 * Real.sqrt T)
-
-/-- **`d₂` = `d₁ − σ₁√T`**. -/
-noncomputable def hkD2 (S1 X b1 σ1 T : ℝ) : ℝ :=
-  hkD1 S1 X b1 σ1 T - σ1 * Real.sqrt T
-
 /-- **`d₃`**: `d₁` shifted by the asset-2/barrier correlation term. -/
 noncomputable def hkD3 (S1 X H S2 b1 σ1 σ2 ρ T : ℝ) : ℝ :=
-  hkD1 S1 X b1 σ1 T + 2 * ρ * Real.log (H / S2) / (σ2 * Real.sqrt T)
+  bsd1 S1 X b1 σ1 T + 2 * ρ * Real.log (H / S2) / (σ2 * Real.sqrt T)
 
 /-- **`d₄`**: `d₂` shifted by the same correlation term as `d₃`. -/
 noncomputable def hkD4 (S1 X H S2 b1 σ1 σ2 ρ T : ℝ) : ℝ :=
-  hkD2 S1 X b1 σ1 T + 2 * ρ * Real.log (H / S2) / (σ2 * Real.sqrt T)
+  bsd2 S1 X b1 σ1 T + 2 * ρ * Real.log (H / S2) / (σ2 * Real.sqrt T)
 
 /-- **`e₁`**: the "distance" of the barrier `H` from asset 2, at cost-of-carry `b₂`, correlation
 `ρ` to asset 1. -/
@@ -124,8 +117,8 @@ discounted expected payoff is not proved here). `η = 1` is a call on asset 1, `
 `φ = -1` is a down-barrier (on asset 2), `φ = 1` an up-barrier. The four knock-out prices are
 `A(1,-1)`, `A(1,1)`, `A(-1,-1)`, `A(-1,1)`. -/
 noncomputable def heynenKatA (eta phi S1 S2 X H T r b1 b2 σ1 σ2 ρ : ℝ) : ℝ :=
-  let d1 := hkD1 S1 X b1 σ1 T
-  let d2 := hkD2 S1 X b1 σ1 T
+  let d1 := bsd1 S1 X b1 σ1 T
+  let d2 := bsd2 S1 X b1 σ1 T
   let d3 := hkD3 S1 X H S2 b1 σ1 σ2 ρ T
   let d4 := hkD4 S1 X H S2 b1 σ1 σ2 ρ T
   let e1 := hkE1 H S2 b2 σ1 σ2 ρ T
@@ -150,8 +143,8 @@ the single-asset reflection-principle formula for the probability that `S²` doe
 (see `HeynenKatValuation`). -/
 theorem heynenKatA_rho_zero (eta phi S1 S2 X H T r b1 b2 σ1 σ2 : ℝ) :
     heynenKatA eta phi S1 S2 X H T r b1 b2 σ1 σ2 0 =
-      (eta * S1 * Real.exp ((b1 - r) * T) * Phi (eta * hkD1 S1 X b1 σ1 T) -
-          eta * X * Real.exp (-(r * T)) * Phi (eta * hkD2 S1 X b1 σ1 T)) *
+      (eta * S1 * Real.exp ((b1 - r) * T) * Phi (eta * bsd1 S1 X b1 σ1 T) -
+          eta * X * Real.exp (-(r * T)) * Phi (eta * bsd2 S1 X b1 σ1 T)) *
         (Phi (phi * hkE1 H S2 b2 σ1 σ2 0 T) -
           barrierReflection S2 H (hkMu b2 σ2 / σ2 ^ 2) *
             Phi (phi * hkE3 H S2 b2 σ1 σ2 0 T)) := by
@@ -172,17 +165,17 @@ theorem heynenKat_downOut_add_upOut (S1 S2 X H T r b1 b2 σ1 σ2 : ℝ) {eta ρ 
     heynenKatA eta (-1) S1 S2 X H T r b1 b2 σ1 σ2 ρ +
         heynenKatA eta 1 S1 S2 X H T r b1 b2 σ1 σ2 ρ =
       eta * S1 * Real.exp ((b1 - r) * T) *
-          (Phi (eta * hkD1 S1 X b1 σ1 T) -
+          (Phi (eta * bsd1 S1 X b1 σ1 T) -
             barrierReflection S2 H ((hkMu b2 σ2 + ρ * σ1 * σ2) / σ2 ^ 2) *
               Phi (eta * hkD3 S1 X H S2 b1 σ1 σ2 ρ T)) -
         eta * X * Real.exp (-(r * T)) *
-          (Phi (eta * hkD2 S1 X b1 σ1 T) -
+          (Phi (eta * bsd2 S1 X b1 σ1 T) -
             barrierReflection S2 H (hkMu b2 σ2 / σ2 ^ 2) *
               Phi (eta * hkD4 S1 X H S2 b1 σ1 σ2 ρ T)) := by
   have heρ : (-(eta * ρ)) ^ 2 ≤ 1 := by
     rw [neg_sq, mul_pow, heta, one_mul]; exact hρ
-  set d1 := hkD1 S1 X b1 σ1 T with hd1
-  set d2 := hkD2 S1 X b1 σ1 T with hd2
+  set d1 := bsd1 S1 X b1 σ1 T with hd1
+  set d2 := bsd2 S1 X b1 σ1 T with hd2
   set d3 := hkD3 S1 X H S2 b1 σ1 σ2 ρ T with hd3
   set d4 := hkD4 S1 X H S2 b1 σ1 σ2 ρ T with hd4
   set e1 := hkE1 H S2 b2 σ1 σ2 ρ T with he1
@@ -210,20 +203,10 @@ theorem heynenKat_downOut_add_upOut (S1 S2 X H T r b1 b2 σ1 σ2 : ℝ) {eta ρ 
 
 /-! ### The independent case through the library's Black–Scholes prices -/
 
-/-- At cost of carry `b₁ = r`, Heynen–Kat's `d₁` is the Black–Scholes `bsd1`. -/
-lemma hkD1_eq_bsd1 (S X r σ T : ℝ) : hkD1 S X r σ T = bsd1 S X r σ T := by
-  unfold hkD1 hkMu bsd1
-  ring
-
-/-- At cost of carry `b₁ = r`, Heynen–Kat's `d₂` is the Black–Scholes `bsd2`. -/
-lemma hkD2_eq_bsd2 (S X r σ T : ℝ) : hkD2 S X r σ T = bsd2 S X r σ T := by
-  unfold hkD2 bsd2
-  rw [hkD1_eq_bsd1]
-
 /-- **Independent assets, call: Black–Scholes call times barrier factor.** At `ρ = 0` and
 `b₁ = r`, the Heynen–Kat knock-out call value is the Black–Scholes call `bsCallFormula X r σ₁ S₁ T`
 on asset 1 times the closed-form barrier factor `Φ(φe₁) − e^{2μ₂ log(H/S₂)/σ₂²}Φ(φe₃)` of
-asset 2 (`heynenKatA_rho_zero` with `hkD1_eq_bsd1`, `hkD2_eq_bsd2`). -/
+asset 2 (`heynenKatA_rho_zero`). -/
 theorem heynenKatA_call_rho_zero_eq_bsCallFormula (phi S1 S2 X H T r b2 σ1 σ2 : ℝ) :
     heynenKatA 1 phi S1 S2 X H T r r b2 σ1 σ2 0 =
       bsCallFormula X r σ1 S1 T *

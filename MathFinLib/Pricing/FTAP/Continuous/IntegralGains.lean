@@ -609,16 +609,18 @@ variable {κ : Type*} [Fintype κ] [DecidableEq κ] [IsFiniteMeasure M.P] [M.�
   (hQ : Q ∈ M.localPricingLaws T) (a : κ → ι) {S : κ → ℝ≥0 → Ω → ℝ}
   (hS : ∀ k t ω, S k t ω = M.deflated (a k) (min t T) ω) (hSc : ∀ k ω, IsCadlag (S k · ω))
   {D : Set (κ → ℝ)} (hD : IsOpen D) (hSD : ∀ t ω, (S · t ω) ∈ D ∧ leftVector S (t, ω) ∈ D)
-  {v θ : ℝ × (κ → ℝ) → ℝ} (hv : IsC12On v θ D T)
+  {v θ : ℝ × (κ → ℝ) → ℝ} {v_x : κ → ℝ × (κ → ℝ) → ℝ} {v_xx : κ → κ → ℝ × (κ → ℝ) → ℝ}
+  (hv : HasC12On v θ v_x v_xx (Set.Icc 0 (T : ℝ) ×ˢ D))
 
 include hQ hS hSc hD hSD hv
 
 /-- **The gain of a delta-hedged option on finitely many assets when the prices jump.** Let the
 market have a local pricing law, let its law be finite and its filtration complete, and let `S k` be
 the deflated price of the asset `a k`, stopped at `T`. Let every path of `S` be càdlàg and stay,
-with its left limits, in the open set `D`. Let the deflated option value `v (s, x)` be once
-continuously differentiable in the time, with the derivative `θ`, and twice in the prices, for `s`
-in `[0, T]` and `x` in `D`. Hold the option and sell `∂ₖv (s, S_{s-})` units of each asset `a k`.
+with its left limits, in the open set `D`. Let the deflated option value `v (s, x)` be of class
+`C^{1,2}` for `s` in `[0, T]` and `x` in `D`, with the derivative `θ` in the time and the
+derivatives `v_x` and `v_xx` in the prices (`HasC12On`). Hold the option and sell
+`∂ₖv (s, S_{s-})` units of each asset `a k`.
 Then almost surely, for all `t ≤ T` at once, the gain of the position is
 `∫₀ᵗ θ (s, S_s) ds + ½ ∑ₖₗ ∫ ∂ₖₗv (s, S_{s-}) d[Sₖ, Sₗ]ᶜ`
 `+ ∑_{0 < s ≤ t} [v (s, S_s) - v (s, S_{s-}) - ∑ₖ ∂ₖv (s, S_{s-}) ΔSₖ]`,
@@ -627,16 +629,16 @@ The holdings are written with the time `min s T`, because nothing is known about
 time `T`. -/
 theorem value_sub_sum_holdingGain_ae_eq : ∀ᵐ ω ∂M.P, ∀ t ≤ T,
       Summable (fun s : Set.Ioc 0 t ↦ v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))
-        - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))
+        - ∑ k, v_x k ((s : ℝ≥0), leftVector S (s, ω))
           * (S k s ω - leftProcess (S k) (s, ω))) ∧
       v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)
-            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω
+            (fun z ↦ v_x k ((min z.1 T : ℝ≥0), leftVector S z)) t ω
         = ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure
           + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart
               (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))
-            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω
+            (fun z ↦ v_xx k l ((min z.1 T : ℝ≥0), leftVector S z)) t ω
           + ∑' s : Set.Ioc 0 t, (v ((s : ℝ≥0), (S · s ω)) - v ((s : ℝ≥0), leftVector S (s, ω))
-            - ∑ k, pd (fun y ↦ v ((s : ℝ≥0), y)) k (leftVector S (s, ω))
+            - ∑ k, v_x k ((s : ℝ≥0), leftVector S (s, ω))
               * (S k s ω - leftProcess (S k) (s, ω))) := by
   have h (k : κ) := isIntegralOperator_holdingGain_stopped hQ (a k) (hS k) (hSc k)
   filter_upwards [ito_formula_cadlag_continuousPart (fun k ↦ (h k).2) (fun k ↦ (h k).1) hSc
@@ -655,18 +657,18 @@ theorem theta_gamma_le_value_sub_sum_holdingGain
       ∫ s in Set.Ioc 0 t, θ (s, (S · s ω)) ∂ItoIntegralL2.timeMeasure
           + (1 / 2) * ∑ k, ∑ l, stochInt M.𝓕 M.P (covariationContinuousPart
               (M.holdingGain T (a k)) (M.holdingGain T (a l)) (S k) (S l))
-            (fun z ↦ pd2 (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k l (leftVector S z)) t ω
+            (fun z ↦ v_xx k l ((min z.1 T : ℝ≥0), leftVector S z)) t ω
         ≤ v (t, (S · t ω)) - v (0, (S · 0 ω)) - ∑ k, M.holdingGain T (a k)
-            (fun z ↦ pd (fun y ↦ v ((min z.1 T : ℝ≥0), y)) k (leftVector S z)) t ω := by
+            (fun z ↦ v_x k ((min z.1 T : ℝ≥0), leftVector S z)) t ω := by
   filter_upwards [value_sub_sum_holdingGain_ae_eq hQ a hS hSc hD hSD hv] with ω h t ht
   refine (le_add_of_nonneg_right (tsum_nonneg fun s : Set.Ioc 0 t ↦ ?_)).trans_eq (h t ht).2.symm
   have hs : ((s : ℝ≥0) : ℝ) ∈ Set.Icc 0 (T : ℝ) :=
     ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (s.2.2.trans ht)⟩
+  have hslice := hv.contDiffOn_slice hD hs
   have h1 := (hconv s hs).add_apply_sub_le_of_hasFDerivAt (hSD s ω).2 (hSD s ω).1
-    (((hv.contDiffOn s hs).contDiffAt (hD.mem_nhds (hSD s ω).2)).differentiableAt
-      two_ne_zero).hasFDerivAt
+    ((hslice.1.contDiffAt (hD.mem_nhds (hSD s ω).2)).differentiableAt two_ne_zero).hasFDerivAt
   rw [fderiv_apply_eq_sum] at h1
-  simp only [Pi.sub_apply, mul_comm (_ - _)] at h1
+  simp only [Pi.sub_apply, mul_comm (_ - _), hslice.2.1 _ _ (hSD s ω).2] at h1
   exact sub_nonneg.2 (le_sub_iff_add_le'.2 h1)
 
 end Assets
@@ -707,9 +709,17 @@ theorem value_sub_holdingGain_ae_eq [IsFiniteMeasure M.P] [M.𝓕.IsComplete M.P
           + ∑' s : Set.Ioc 0 t, (v (s : ℝ≥0) (S s ω) - v (s : ℝ≥0) (leftProcess S (s, ω))
             - δ (s : ℝ≥0) (leftProcess S (s, ω)) * (S s ω - leftProcess S (s, ω))) := by
   obtain ⟨hSa, hI⟩ := isIntegralOperator_holdingGain_stopped hQ i hS hSc
+  have hv : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ v p.1 (p.2 ())) (fun p ↦ θ p.1 (p.2 ()))
+      (fun _ p ↦ δ p.1 (p.2 ())) (fun _ _ p ↦ γ p.1 (p.2 ()))
+      ((fun p ↦ (p.1, p.2 ())) ⁻¹' (Set.Icc 0 (T : ℝ) ×ˢ D)) :=
+    HasC12On.of_scalar (f := v) (f_t := θ) (f_x := δ) (f_xx := γ)
+      (fun p hp ↦ by
+        rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
+        exact hθ p.1 hp.1 p.2 hp.2)
+      (fun p hp ↦ hδ p.1 hp.1 p.2 hp.2) (fun p hp ↦ hγ p.1 hp.1 p.2 hp.2) hvc hθc hδc hγc
   filter_upwards [ito_formula_cadlag_time_real hI hSa hSc (isIntegralOperator_stochInt
-    (exists_isIntegralOperator_covariationContinuousPart hI hI hSa hSc hSa hSc)) hD hθ hδ hγ hvc
-    hθc hδc hγc hSD] with ω h t ht
+    (exists_isIntegralOperator_covariationContinuousPart hI hI hSa hSc hSa hSc)) hD hv hSD]
+    with ω h t ht
   refine ⟨(h t ht).1, ?_⟩
   rw [(h t ht).2]
   ring

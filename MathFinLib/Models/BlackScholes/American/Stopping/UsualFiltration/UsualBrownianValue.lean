@@ -37,17 +37,14 @@ public import
 * `brownianClassicalCandidate_usual_supermartingale`: for a `DividendPutSolution`, `0 ≤ K`,
   `0 ≤ r`, `0 < σ`, the classical candidate is a supermartingale for the usual filtration under
   the completed measure.
-* `brownianUsualAmericanPut_eq_raw`: for a `DividendPutSolution`, `0 < K`, `0 ≤ r`, `0 < σ` and
-  `0 < S`, the usual-filtration American put value equals the raw one.
 * `brownianUsualExerciseBoundary_bounds`, `brownianUsualExerciseBoundary_at_expiry`,
   `brownianUsualExerciseBoundary_antitone`, `brownianUsualAmericanPut_boundary`: for `0 ≤ K` and
   `0 ≤ r` the usual exercise boundary lies in `[0, K]`, is `K` at maturity and nonincreasing in the
   time to maturity, and the put is worth `K - S` there.
-* `brownianUsual_boundary_eq_classical`: under the same solution and parameter hypotheses, for
-  `τ > 0` the usual exercise boundary at `τ` equals `K exp (b (σ²/2 · τ))`.
-* `brownianUsual_boundary_conclusions`: under the same hypotheses, for `τ > 0`, the second
-  derivative of the log-boundary (over `K`) in time-to-expiry is nonnegative and that of the
-  stock boundary is positive at `τ`.
+
+That the value here is the one of the raw filtration is `brownianUsualAmericanPut_eq_raw_of_pos`
+(`Bermudan/UsualGridMarkov.lean`); the classical form of this boundary and its convexity are there
+too.
 
 ## Tags
 
@@ -124,6 +121,8 @@ noncomputable def brownianUsualAmericanPut (K r q σ S : ℝ) (T : ℝ≥0) : �
   @americanPutValue (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit)
     (completedMeasure gaussianLimit) brownianUsualFiltration brownian K r q σ S T
 
+/-- For a `DividendPutSolution`, `0 ≤ K`, `0 ≤ r` and `0 < σ`, the classical candidate is a
+supermartingale for the usual filtration under the completed measure. -/
 theorem brownianClassicalCandidate_usual_supermartingale {K r q σ S : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
@@ -137,51 +136,6 @@ theorem brownianClassicalCandidate_usual_supermartingale {K r q σ S : ℝ}
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact bounded_continuous_supermartingale_rightCont (supermartingale_nullAugmentation hu)
     (classicalCandidate_continuous hp.toPutEnvelope continuous_brownian T) hb
-
-theorem brownianUsualAmericanPut_eq_raw {K r q σ S : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
-    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) (T : ℝ≥0) :
-    brownianUsualAmericanPut K r q σ S T = brownianAmericanPut K r q σ S T := by
-  have hb (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : ‖classicalCandidate brownian K r q σ S p T t ω‖ ≤ K :=
-    classicalCandidate_norm_le hp.toPutEnvelope brownian hK.le hr T t ω
-  have hU0 : StronglyMeasurable (classicalCandidate brownian K r q σ S p T 0) :=
-    ((classicalCandidate_adapted hp.toPutEnvelope brownian_adapted T 0).mono
-      (brownianFiltration.le 0) le_rfl).stronglyMeasurable
-  have hI0 := integral_completion_original gaussianLimit hU0
-  have hinitial :=
-      classicalCandidate_initial isBrownianReal_brownian.eval_zero_ae_eq_zero K r q σ S p T
-  let θ := brownianClassicalContactRule K S hp T
-  have hreward := integral_completion_original gaussianLimit
-    (putReward_measurable measurable_brownian_uncurry K r q σ S
-        θ.measurable_time).stronglyMeasurable
-  have hcontact := brownianClassicalContactRule_expectedReward T hp hK hr hS hσ
-  have hprice := brownian_price_identification (T := T) hp hK hr hS hσ
-  have hsuper := brownianClassicalCandidate_usual_supermartingale (S := S) hp hK.le hr hσ T
-  let θtime := θ.time
-  have θstop := θ.stopping
-  have θbound := θ.le_horizon
-  let μ := completedMeasure gaussianLimit
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  let θ' : StoppingRule brownianUsualFiltration T :=
-    { time := θtime
-      stopping := fun t => brownian_completedRaw_le_usual t _ (θstop t)
-      le_horizon := θbound }
-  apply le_antisymm
-  · have hu := value_le_supermartingale_candidate brownian_completed_measurable hK.le hr hS.le
-      hsuper (classicalCandidate_continuous hp.toPutEnvelope continuous_brownian T) hb
-      (fun _ ht ω => classicalCandidate_dominates hp.toPutEnvelope brownian hK hS ht ω)
-    rw [hI0,integral_congr_ae hinitial] at hu
-    simp only [integral_const,probReal_univ,one_smul] at hu
-    rw [hprice]
-    convert! hu using 1
-  · have hl := expectedReward_le_value (P := μ) (q := q) (σ := σ)
-      brownian_completed_measurable hK.le hr hS.le θ'
-    change (∫ ω, putReward brownian K r q σ S θtime ω ∂_) ≤ _ at hl
-    rw [hreward] at hl
-    rw [hprice]
-    rw [hcontact] at hl
-    exact hl
 
 /-- The `exerciseThreshold` of `brownian` on `brownianUsualFiltration`, under the completed
 Gaussian limit measure. -/
@@ -226,37 +180,5 @@ theorem brownianUsualAmericanPut_boundary {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact (threshold_mem_exerciseSet (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable hz hK hr).2.2
-
-theorem brownianUsual_boundary_eq_classical {K r q σ : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
-    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    brownianUsualExerciseBoundary K r q σ τ.toNNReal = K*Real.exp (b (σ^2/2*τ)) := by
-  have hprice (S : ℝ) (hS : 0 < S) : brownianUsualAmericanPut K r q σ S τ.toNNReal =
-      K*p (Real.log (S/K)) (σ^2/2*τ) := by
-    rw [brownianUsualAmericanPut_eq_raw hp hK hr hσ hS,
-      brownian_price_identification hp hK hr hS hσ,Real.coe_toNNReal _ hτ.le]
-  have hz : ∀ᵐ ω ∂completedMeasure gaussianLimit, brownian 0 ω = 0 :=
-    isBrownianReal_brownian.eval_zero_ae_eq_zero
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  exact threshold_eq_of_price_identification hp brownian_completed_measurable hz hK hr
-    (mul_pos (div_pos (sq_pos_of_pos hσ) (by norm_num)) hτ) hprice
-
-theorem brownianUsual_boundary_conclusions {K r q σ : ℝ}
-    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
-    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
-    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    (0 ≤ deriv
-        (deriv (fun s : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ s.toNNReal/K))) τ) ∧
-      0 < deriv (deriv (fun s : ℝ => brownianUsualExerciseBoundary K r q σ s.toNNReal)) τ := by
-  have he : (fun s : ℝ => brownianUsualExerciseBoundary K r q σ s.toNNReal) =ᶠ[𝓝 τ]
-      (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal) := by
-    filter_upwards [Ioi_mem_nhds hτ] with s hs
-    rw [brownianUsual_boundary_eq_classical hp hK hr hσ hs,brownian_boundary_eq_classical
-        hp hK hr hσ hs]
-  have hlog := he.fun_comp (fun y => Real.log (y/K))
-  simp only [Function.comp_def] at hlog
-  rw [he.deriv.deriv_eq,hlog.deriv.deriv_eq]
-  exact brownian_boundary_conclusions hp hK hr hσ hτ
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

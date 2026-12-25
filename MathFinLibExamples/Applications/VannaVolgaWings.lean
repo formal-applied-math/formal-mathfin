@@ -95,19 +95,31 @@ noncomputable def mark (bs : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   price rate spot 1 atmVol (strike 0) (strike (PhiInv (1 / 4))) (strike (PhiInv (1 - 1 / 4)))
     (smile (1 / 4)) (smile (-(1 / 4))) bs x
 
+/-- **The method returns the market price of a combination of its hedges**: `bs` and `x` are the
+combination `w` of the values and of the Greeks at the at-the-money volatility, and `v` is the
+combination of the values at the quoted volatilities. -/
+private lemma mark_combination {bs v : ℝ} {x : Fin 3 → ℝ} (w : Fin 3 → ℝ)
+    (hbs : bs = w ⬝ᵥ strategies rate spot 1 (strike 0) (strike (PhiInv (1 / 4)))
+      (strike (PhiInv (1 - 1 / 4))) atmVol atmVol atmVol)
+    (hx : x = greekMatrix rate spot 1 atmVol (strike 0) (strike (PhiInv (1 / 4)))
+      (strike (PhiInv (1 - 1 / 4))) *ᵥ w)
+    (hv : v = w ⬝ᵥ strategies rate spot 1 (strike 0) (strike (PhiInv (1 / 4)))
+      (strike (PhiInv (1 - 1 / 4))) atmVol (smile (1 / 4)) (smile (-(1 / 4)))) :
+    mark bs x = v := by
+  rw [mark, hbs, hx, hv]
+  exact price_strategies (by norm_num [spot]) one_pos (by norm_num [atmVol]) isDeltaStrikes
+    (smile (1 / 4)) (smile (-(1 / 4))) w
+
 /-- **The call** at the strike of delta `1/4` at the at-the-money volatility gets its price at
 `17.3%`. -/
 theorem price_call :
     mark (bsCallPrice (strike (PhiInv (1 / 4))) rate atmVol spot 1)
       (bsVolGreeks (strike (PhiInv (1 / 4))) rate spot 1 atmVol) =
         bsCallPrice (strike (PhiInv (1 / 4))) rate 0.173 spot 1 := by
-  have h := price_strategies (by norm_num [spot]) one_pos (by norm_num [atmVol]) isDeltaStrikes
-    (smile (1 / 4)) (smile (-(1 / 4))) ![1, 1 / 2, 1]
-  rw [← smile_wings.1, mark]
-  convert h using 1
-  · congr 1
-    · simp [strategies]; ring
-    · ext i; simp [greekMatrix, mulVec, dotProduct, Fin.sum_univ_three]; ring
+  rw [← smile_wings.1]
+  refine mark_combination ![1, 1 / 2, 1] ?_ ?_ ?_
+  · simp [strategies]; ring
+  · ext i; simp [greekMatrix, mulVec, dotProduct, Fin.sum_univ_three]; ring
   · simp [strategies]; ring
 
 /-- **The put** at the strike of delta `−1/4` at the at-the-money volatility gets its price at
@@ -116,13 +128,10 @@ theorem price_put :
     mark (bsPutPrice (strike (PhiInv (1 - 1 / 4))) rate atmVol spot 1)
       (bsVolGreeks (strike (PhiInv (1 - 1 / 4))) rate spot 1 atmVol) =
         bsPutPrice (strike (PhiInv (1 - 1 / 4))) rate 0.186 spot 1 := by
-  have h := price_strategies (by norm_num [spot]) one_pos (by norm_num [atmVol]) isDeltaStrikes
-    (smile (1 / 4)) (smile (-(1 / 4))) ![1, -1 / 2, 1]
-  rw [← smile_wings.2, mark]
-  convert h using 1
-  · congr 1
-    · simp [strategies]; ring
-    · ext i; simp [greekMatrix, mulVec, dotProduct, Fin.sum_univ_three]; ring
+  rw [← smile_wings.2]
+  refine mark_combination ![1, -1 / 2, 1] ?_ ?_ ?_
+  · simp [strategies]; ring
+  · ext i; simp [greekMatrix, mulVec, dotProduct, Fin.sum_univ_three]; ring
   · simp [strategies]; ring
 
 /-- **One volatility for the two options together**: it exists, it is the only one, and it lies

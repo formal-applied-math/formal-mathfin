@@ -87,9 +87,10 @@ written, is limited ([HowisonSteinberg2005], §1). Nothing here is a model of di
 the discretely monitored value never appears, except as the hypothesised benchmark in
 `abs_knockIn_sub_bgkKnockIn_le`. The continuous benchmark is priced by reflection in
 `ContinuousBarrierPrice.lean`, with `0 < H ≤ S`, `H ≤ K`, positive volatility and maturity, and a
-driver all of whose paths are continuous: `ptDownOutCall S K H r r σ T` is the price of
-`Contracts.ContinuousDownOutCall` in the Black–Scholes market under every pricing measure up to a
-horizon at or after `T` (`price_continuousDownOutCall_of_isPricingMeasure`).
+driver all of whose paths are continuous: `ptDownOutCall S K H r r σ T` is the price of the
+down-and-out `Contracts.barrierOption` monitored over the whole life, in the Black–Scholes market
+under every pricing measure up to a horizon at or after `T`
+(`price_continuousDownOutCall_of_isPricingMeasure`).
 The shift used here specializes that result to zero dividends.
 The library's discretely monitored objects
 (`Contracts.upAndIn` and `Contracts.upAndInPayoff` in `Contracts/Instruments/Options.lean`,

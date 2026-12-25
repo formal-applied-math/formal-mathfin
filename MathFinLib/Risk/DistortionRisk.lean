@@ -12,6 +12,8 @@ public import MathFinLib.Risk.Choquet
 public import MathFinLib.Risk.Coherent
 public import Mathlib.Analysis.Calculus.Deriv.Inverse
 public import Mathlib.Analysis.Convex.Deriv
+public import MathFinLib.Risk.ValueAtRisk
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Distortion risk measures and the Wang transform on a finite space
@@ -49,6 +51,8 @@ finite-space theory.
 * `IsConcaveDistortion`: a concave increasing `g` on `[0, 1]` with `g 0 = 0`, `g 1 = 1`.
 * `distortedCapacity`, `distortionRisk`: the capacity `B ↦ g (P B)` and its Choquet integral.
 * `wangTransform`: the Wang distortion `u ↦ Φ (Φ⁻¹ u + λ)`.
+* `varDistortion`, `esDistortion`: the distortions `u ↦ 1{u > 1 − α}` and
+  `u ↦ min (u / (1 − α)) 1` of value-at-risk and expected shortfall.
 
 ## Main results
 
@@ -56,6 +60,10 @@ finite-space theory.
 * `isCoherentRiskMeasure_distortionRisk`: a concave distortion gives a coherent risk measure.
 * `isConcaveDistortion_wangTransform`: the Wang transform is a concave distortion for `λ ≥ 0`.
 * `isCoherentRiskMeasure_distortionRisk_wangTransform`: the Wang risk measure is coherent.
+* `distortionRisk_varDistortion`: value-at-risk is the distortion risk measure of
+  `varDistortion`, on a finite probability space.
+* `distortionRisk_esDistortion`: expected shortfall is the distortion risk measure of
+  `esDistortion`, on a finite probability space; `isConcaveDistortion_esDistortion`.
 
 ## References
 
@@ -270,5 +278,175 @@ theorem isCoherentRiskMeasure_distortionRisk_wangTransform [Fintype Ω]
     [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P] {lam : ℝ}
     (hlam : 0 ≤ lam) : IsCoherentRiskMeasure P (distortionRisk (wangTransform lam) P) :=
   isCoherentRiskMeasure_distortionRisk (isConcaveDistortion_wangTransform hlam)
+
+/-! ### Value-at-risk and expected shortfall -/
+
+/-- The distortion `u ↦ 1{u > 1 − α}` of value-at-risk at level `α`. It is not concave. -/
+noncomputable def varDistortion (α u : ℝ) : ℝ := if 1 - α < u then 1 else 0
+
+/-- The distortion `u ↦ min (u / (1 − α)) 1` of expected shortfall at level `α`. -/
+noncomputable def esDistortion (α u : ℝ) : ℝ := min ((1 - α)⁻¹ * u) 1
+
+/-- The distortion of expected shortfall is concave. -/
+theorem isConcaveDistortion_esDistortion {α : ℝ} (hα : α ∈ Ico (0 : ℝ) 1) :
+    IsConcaveDistortion (esDistortion α) where
+  concaveOn :=
+    ((concaveOn_id (convex_Icc (0 : ℝ) 1)).smul (inv_nonneg.2 (sub_nonneg.2 hα.2.le))).inf
+      (concaveOn_const 1 (convex_Icc 0 1))
+  monotoneOn _ _ _ _ h :=
+    min_le_min (mul_le_mul_of_nonneg_left h (inv_nonneg.2 (sub_nonneg.2 hα.2.le))) le_rfl
+  map_zero := by rw [esDistortion, mul_zero, min_eq_left zero_le_one]
+  map_one := by
+    rw [esDistortion, mul_one,
+      min_eq_right ((one_le_inv₀ (sub_pos.2 hα.2)).2 (sub_le_self 1 hα.1))]
+
+section Quantile
+
+variable [Fintype Ω] [MeasurableSingletonClass Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+  {X : Ω → ℝ} {α : ℝ}
+
+/-- The mass of the outcomes before position `k`, the outcomes sorted by loss. -/
+private noncomputable def massBelow (P : Measure Ω) (X : Ω → ℝ) (k : ℕ) : ℝ :=
+  P.real (enumTail (sortEnum X) k : Set Ω)ᶜ
+
+omit [MeasurableSingletonClass Ω] [IsProbabilityMeasure P] in
+private lemma massBelow_zero : massBelow P X 0 = 0 := by
+  rw [massBelow, enumTail_zero, Finset.coe_univ, compl_univ, measureReal_empty]
+
+omit [MeasurableSingletonClass Ω] in
+private lemma massBelow_card : massBelow P X (Fintype.card Ω) = 1 := by
+  rw [massBelow, enumTail_card, Finset.coe_empty, compl_empty, probReal_univ]
+
+omit [MeasurableSingletonClass Ω] in
+private lemma massBelow_le_succ (k : ℕ) : massBelow P X k ≤ massBelow P X (k + 1) :=
+  measureReal_mono (compl_subset_compl.2 (Finset.coe_subset.2 (enumTail_succ_subset _ k)))
+
+/-- The distortion risk measure as a sum over the outcomes sorted by loss. -/
+private lemma distortionRisk_eq_sum (g : ℝ → ℝ) :
+    distortionRisk g P X = ∑ i : Fin (Fintype.card Ω),
+      (g (1 - massBelow P X i) - g (1 - massBelow P X (i + 1))) * X (sortEnum X i) := by
+  have h (k : ℕ) :
+      distortedCapacity g P (enumTail (sortEnum X) k) = g (1 - massBelow P X k) := by
+    rw [distortedCapacity, massBelow,
+      probReal_compl_eq_one_sub (enumTail (sortEnum X) k).measurableSet, sub_sub_cancel]
+  rw [distortionRisk, choquet, choquetAlong, ← Equiv.sum_comp (sortEnum X)]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [greedyWeight, Equiv.symm_apply_apply, enumGain, h, h]
+
+/-- On the levels between the mass before an outcome and the mass up to it, value-at-risk is the
+loss of that outcome. -/
+private lemma valueAtRisk_eq_sortEnum (i : Fin (Fintype.card Ω)) (hα : α ∈ Ioo (0 : ℝ) 1)
+    (h1 : massBelow P X i < α) (h2 : α ≤ massBelow P X (i + 1)) :
+    valueAtRisk X P α = X (sortEnum X i) := by
+  unfold massBelow at h1 h2
+  have hX : AEMeasurable X P := (measurable_of_finite X).aemeasurable
+  refine le_antisymm
+    ((valueAtRisk_le_iff hX hα).2 (h2.trans (measureReal_mono fun ω hω ↦ ?_)))
+    (le_of_not_gt fun hlt ↦ h1.not_ge ?_)
+  · have hi : (sortEnum X).symm ω ≤ i := by
+      simp only [mem_compl_iff, Finset.mem_coe, enumTail, Finset.mem_filter, Finset.mem_univ,
+        true_and, not_le] at hω
+      exact Fin.le_iff_val_le_val.2 (by omega)
+    have h := monotone_sortEnum X hi
+    rwa [Function.comp_apply, Function.comp_apply, Equiv.apply_symm_apply] at h
+  · refine ((valueAtRisk_le_iff hX hα).1 le_rfl).trans (measureReal_mono fun ω hω ↦ ?_)
+    simp only [mem_compl_iff, Finset.mem_coe, enumTail, Finset.mem_filter, Finset.mem_univ,
+      true_and, not_le]
+    by_contra hk
+    have hi : i ≤ (sortEnum X).symm ω := Fin.le_iff_val_le_val.2 (not_lt.1 hk)
+    have h := monotone_sortEnum X hi
+    rw [Function.comp_apply, Function.comp_apply, Equiv.apply_symm_apply] at h
+    exact (hlt.trans_le h).not_ge hω
+
+/-- **Value-at-risk is a distortion risk measure**, on a finite probability space: the distortion
+is the step `u ↦ 1{u > 1 − α}`. -/
+theorem distortionRisk_varDistortion (hα : α ∈ Ioo (0 : ℝ) 1) :
+    distortionRisk (varDistortion α) P X = valueAtRisk X P α := by
+  have h (i : Fin (Fintype.card Ω)) :
+      (varDistortion α (1 - massBelow P X i) - varDistortion α (1 - massBelow P X (i + 1)))
+          * X (sortEnum X i)
+        = (varDistortion α (1 - massBelow P X i) - varDistortion α (1 - massBelow P X (i + 1)))
+          * valueAtRisk X P α := by
+    have hv (k : ℕ) :
+        varDistortion α (1 - massBelow P X k) = if massBelow P X k < α then 1 else 0 := by
+      simp only [varDistortion, sub_lt_sub_iff_left]
+    rw [hv, hv]
+    by_cases h1 : massBelow P X i < α
+    · by_cases h2 : massBelow P X (i + 1) < α
+      · rw [if_pos h1, if_pos h2, sub_self, zero_mul, zero_mul]
+      · rw [valueAtRisk_eq_sortEnum i hα h1 (not_lt.1 h2)]
+    · have h2 : ¬ massBelow P X (i + 1) < α :=
+        fun h ↦ h1 ((massBelow_le_succ (i : ℕ)).trans_lt h)
+      rw [if_neg h1, if_neg h2, sub_self, zero_mul, zero_mul]
+  rw [distortionRisk_eq_sum]
+  simp only [h]
+  rw [← Finset.sum_mul,
+    Fin.sum_univ_eq_sum_range (fun k ↦ varDistortion α (1 - massBelow P X k)
+      - varDistortion α (1 - massBelow P X (k + 1))),
+    Finset.sum_range_sub' (fun k ↦ varDistortion α (1 - massBelow P X k)),
+    massBelow_zero, massBelow_card, sub_zero, sub_self, varDistortion, varDistortion,
+    if_pos (sub_lt_self 1 hα.1), if_neg (not_lt.2 (sub_nonneg.2 hα.2.le)), sub_zero, one_mul]
+
+/-- **Expected shortfall is a distortion risk measure**, on a finite probability space: the
+distortion is the concave `u ↦ min (u / (1 − α)) 1`. -/
+theorem distortionRisk_esDistortion (hα : α ∈ Ioo (0 : ℝ) 1) :
+    distortionRisk (esDistortion α) P X = expectedShortfall X P α := by
+  have h1α : 0 < 1 - α := sub_pos.2 hα.2
+  obtain ⟨c, hc⟩ : ∃ c : ℕ → ℝ, c = fun k ↦ max α (massBelow P X k) := ⟨_, rfl⟩
+  have hle (k : ℕ) : c k ≤ c (k + 1) := by
+    simp only [hc]
+    exact max_le_max le_rfl (massBelow_le_succ k)
+  have hα0 (k : ℕ) : α ≤ c k := by
+    simp only [hc]
+    exact le_max_left _ _
+  have h1 (k : ℕ) : c k ≤ 1 := by
+    simp only [hc]
+    exact max_le hα.2.le measureReal_le_one
+  have hes (k : ℕ) : esDistortion α (1 - massBelow P X k) = (1 - α)⁻¹ * (1 - c k) := by
+    simp only [hc, esDistortion]
+    rcases le_total α (massBelow P X k) with h | h
+    · rw [max_eq_right h, min_eq_left]
+      rw [inv_mul_le_iff₀ h1α, mul_one]
+      linarith
+    · rw [max_eq_left h, inv_mul_cancel₀ h1α.ne', min_eq_right]
+      rw [le_inv_mul_iff₀ h1α, mul_one]
+      linarith
+  have hpiece (i : Fin (Fintype.card Ω)) :
+      ∫ u in c i..c (i + 1), valueAtRisk X P u = (c (i + 1) - c i) * X (sortEnum X i) := by
+    have heq : EqOn (fun u ↦ valueAtRisk X P u) (fun _ ↦ X (sortEnum X i))
+        (Ioo (c i) (c (i + 1))) := fun u hu ↦ by
+      have hαu : α < u := (hα0 _).trans_lt hu.1
+      refine valueAtRisk_eq_sortEnum i ⟨hα.1.trans hαu, hu.2.trans_le (h1 _)⟩ ?_ ?_
+      · refine lt_of_le_of_lt ?_ hu.1
+        simp only [hc]
+        exact le_max_right _ _
+      · have h2 := hu.2
+        simp only [hc] at h2
+        exact ((lt_max_iff.1 h2).resolve_left (not_lt.2 hαu.le)).le
+    rw [intervalIntegral.integral_of_le (hle _), integral_Ioc_eq_integral_Ioo,
+      setIntegral_congr_fun measurableSet_Ioo heq, setIntegral_const,
+      Real.volume_real_Ioo_of_le (hle _), smul_eq_mul]
+  have hint (k : ℕ) : IntervalIntegrable (fun u ↦ valueAtRisk X P u) volume (c k) (c (k + 1)) :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le (hle k)).2
+      ((integrableOn_valueAtRisk Integrable.of_finite).mono_set
+        (Ioo_subset_Ioo (hα.1.le.trans (hα0 k)) (h1 (k + 1))))
+  have h0 : c 0 = α := by
+    simp only [hc, massBelow_zero]
+    exact max_eq_left hα.1.le
+  have hN : c (Fintype.card Ω) = 1 := by
+    simp only [hc, massBelow_card]
+    exact max_eq_right hα.2.le
+  have hsum : ∑ k ∈ Finset.range (Fintype.card Ω), ∫ u in c k..c (k + 1), valueAtRisk X P u
+      = ∫ u in α..1, valueAtRisk X P u := by
+    rw [intervalIntegral.sum_integral_adjacent_intervals fun k _ ↦ hint k, h0, hN]
+  rw [expectedShortfall, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le hα.2.le, ← hsum,
+    ← Fin.sum_univ_eq_sum_range (fun k ↦ ∫ u in c k..c (k + 1), valueAtRisk X P u),
+    Finset.mul_sum, distortionRisk_eq_sum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [hes, hes, hpiece]
+  ring
+
+end Quantile
 
 end MathFinLib

@@ -81,7 +81,8 @@ lemma priceAt_eq_of_condExp (hS₀ : 0 < S_0) (hσ : 0 < σ) (ht : t ≤ T)
   let F (ω) := c.pathPV (fun u ↦ M.deflator u ω) (scenarioAt M.asset ω)
   have := hQ.isProb
   have : IsProbabilityMeasure G := constGirsanovMeasure_isProbabilityMeasure hW hWmeas θ T
-  have hB : IsFilteredPreBrownian B M.𝓕 G := isFilteredPreBrownian_girsanovDriver hW hWmeas θ T
+  have hB : IsFilteredPreBrownian B M.𝓕 G :=
+    isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas) θ T
   have hpath {u} (hu : u ≤ T) : M.asset () u =ᵐ[G] pathAssets S_0 r σ B () u :=
     ae_of_all _ (pathAssets_eq_girsanovDriver (W := W) (S_0 := S_0) (m := m) (r := r) hσ.ne' hu)
   have hF : F =ᵐ[G] Real.exp (-r * t) • Y := by

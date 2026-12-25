@@ -42,7 +42,7 @@ instalment reading is illustrative.
 
 @[expose] public section
 
-namespace MathFinLibExamples.InstalmentCall
+namespace MathFinLib.Examples.InstalmentCall
 
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 open MeasureTheory ProbabilityTheory
@@ -102,4 +102,4 @@ theorem call_le_instalments (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurabl
   simp only [ExDividendClaim.pathPV_eq, TerminalClaim.pathPV_eq, deflator_market]
   exact mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
 
-end MathFinLibExamples.InstalmentCall
+end MathFinLib.Examples.InstalmentCall

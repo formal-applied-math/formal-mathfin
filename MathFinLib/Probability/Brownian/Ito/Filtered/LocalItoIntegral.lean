@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.StoppedProcessPaths
 public import Mathlib.MeasureTheory.Function.Floor
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictableProcess
+public import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 
 /-!
@@ -119,9 +120,11 @@ theorem energy_zero (ω : Ω) : energy T σ 0 ω = 0 := by
 
 theorem energy_monotone (hσ : PathwiseSquareIntegrable ℱ T σ) (ω : Ω) :
     Monotone fun t ↦ energy T σ t ω := by
-  intro s t hst
-  exact setIntegral_mono_set (hσ.integrable_sq ω).integrableOn
-    (ae_of_all _ fun u ↦ sq_nonneg (σ u ω)) (ae_of_all _ fun _ h ↦ h.trans hst)
+  have hi : IntegrableOn (fun s ↦ σ s ω ^ 2) (Set.Ioc 0 T) timeMeasure := hσ.integrable_sq ω
+  simpa only [energy_eq] using DriftUniqueness.monotone_setIntegral_Ioc
+    (f := fun s ↦ σ s ω ^ 2) (τ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min_right T h)
+    (fun t ↦ hi.mono_set (Set.Ioc_subset_Ioc_right (min_le_right t T)))
+    fun s ↦ sq_nonneg (σ s ω)
 
 theorem energy_stronglyAdapted (hσ : PathwiseSquareIntegrable ℱ T σ) :
     StronglyAdapted ℱ (energy T σ) := by

@@ -9,6 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!
 # The Wiener integral is the Itô integral of a deterministic integrand
@@ -84,20 +85,10 @@ lemma measurePreserving_coe_timeMeasureHorizon (T : ℝ≥0) :
   · rintro ⟨hx, h0, hT⟩
     exact ⟨⟨x, h0.le⟩, ⟨hx, by exact_mod_cast h0, by exact_mod_cast hT⟩, rfl⟩
 
-/-- The time coordinate `ℝ≥0 × Ω → ℝ≥0` is measurable for the predictable σ-algebra: every
-`(a, ∞) × Ω` is a countable union of basic predictable rectangles `(a, n] × Ω`. -/
+/-- The time coordinate `ℝ≥0 × Ω → ℝ≥0` is measurable for the predictable σ-algebra. -/
 lemma measurable_fst_predictable (𝓕 : Filtration ℝ≥0 mΩ) :
-    Measurable[𝓕.predictable, inferInstance] (Prod.fst : ℝ≥0 × Ω → ℝ≥0) := by
-  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-  refine measurable_of_Ioi fun a ↦ ?_
-  have : (Prod.fst : ℝ≥0 × Ω → ℝ≥0) ⁻¹' Set.Ioi a = ⋃ n : ℕ, Set.Ioc a n ×ˢ (Set.univ : Set Ω) := by
-    ext ⟨t, ω⟩
-    simp only [Set.mem_preimage, Set.mem_Ioi, Set.mem_iUnion, Set.mem_prod, Set.mem_Ioc,
-      Set.mem_univ, and_true]
-    exact ⟨fun h ↦ (exists_nat_ge t).imp fun n hn ↦ ⟨h, hn⟩, fun ⟨_, h, _⟩ ↦ h⟩
-  rw [this]
-  exact MeasurableSet.iUnion fun n ↦ measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a n
-      MeasurableSet.univ
+    Measurable[𝓕.predictable, inferInstance] (Prod.fst : ℝ≥0 × Ω → ℝ≥0) :=
+  (isStronglyPredictable_of_time 𝓕 (stronglyMeasurable_id (α := ℝ≥0))).measurable
 
 variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
 

@@ -18,7 +18,7 @@ when it is at or above `H`; touching counts. The payment is made at the maturity
 with a start window.
 
 Nothing here assumes a model. The `Contract` syntax reads finitely many dates, so these claims are
-instances of `HasCashflows`, as `TerminalClaim` and `ContinuousDownOutCall` are. The Black–Scholes
+instances of `HasCashflows`, as `TerminalClaim` is. The Black–Scholes
 prices are in `Models/BlackScholes/BarrierClaimPrice.lean`.
 
 ## Main definitions
@@ -44,8 +44,6 @@ prices are in `Models/BlackScholes/BarrierClaimPrice.lean`.
 
 * `BarrierClaim.pathPV_eq`: the claim pays its terminal payoff once, on the scenarios `alive`.
 * `BarrierClaim.pathPV_knockIn_add_knockOut`: knock-in plus knock-out is the terminal claim.
-* `pathPV_barrierOption_eq_continuousDownOutCall`: `ContinuousDownOutCall` is the down-and-out call
-  monitored over the whole life.
 
 ## References
 
@@ -246,13 +244,5 @@ it is the partial-time barrier option with a start window. -/
 noncomputable def barrierOption (d : BarrierDirection) (e : BarrierEffect) (isCall : Bool)
     (K H : ℝ) {t₁ T : ℝ≥0} (h : t₁ ≤ T) : BarrierClaim :=
   .onAsset d e H (fun x ↦ max ((exerciseSide isCall).eta * (x - K)) 0) (by fun_prop) h
-
-/-- `ContinuousDownOutCall` is the down-and-out call monitored over the whole life. -/
-theorem pathPV_barrierOption_eq_continuousDownOutCall (K H : ℝ) (T : ℝ≥0) (D : ℝ≥0 → ℝ)
-    (s : Scenario Unit) :
-    HasCashflows.pathPV D s (barrierOption .down .knockOut true K H (le_refl T)) =
-      HasCashflows.pathPV D s (ContinuousDownOutCall.mk K H T) := by
-  simp [ContinuousDownOutCall.pathPV_eq, BarrierClaim.alive, BarrierClaim.touched,
-    barrierOption, BarrierClaim.onAsset, TerminalClaim.onAsset, exerciseSide]
 
 end MathFinLib.Contracts

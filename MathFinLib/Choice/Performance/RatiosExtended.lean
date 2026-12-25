@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Choice.Performance.Ratios
 public import MathFinLib.Choice.Portfolio.CAPM
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import Mathlib.Probability.Moments.Variance
 
 /-!
@@ -65,8 +66,7 @@ comparable to `1` at all.
   is Sharpe rescaled by `σ / β`) and `treynorRatio_eq_of_jensenAlpha_eq_zero` (on the security
   market line every asset has the market's Treynor ratio).
 * `informationRatio_scale_invariant`.
-* `trackingErrorSq_self`, `trackingErrorSq_ge_diff_sq`,
-  `trackingErrorSq_eq_variance_sub`.
+* `trackingErrorSq_eq_variance_sub`.
 * `gainToPain_nonneg`, `one_le_gainToPain_iff`.
 * `upCapture_smul`.
 
@@ -175,20 +175,6 @@ theorem trackingErrorSq_eq_variance_sub {Ω : Type*} {mΩ : MeasurableSpace Ω} 
     trackingErrorSq, Real.sq_sqrt (variance_nonneg _ _), Real.sq_sqrt (variance_nonneg _ _)]
   ring
 
-/-- **Self-benchmark vanishing**: when the benchmark equals the portfolio
-(`σ_p = σ_b` and `cov = σ_p²`), the tracking error vanishes. -/
-lemma trackingErrorSq_self (σ_p : ℝ) :
-    trackingErrorSq σ_p σ_p (σ_p ^ 2) = 0 := by
-  unfold trackingErrorSq
-  ring
-
-/-- **Tracking error non-negativity** when `cov ≤ σ_p · σ_b` (Cauchy-Schwarz
-bound): `σ_active² ≥ (σ_p - σ_b)²`. -/
-lemma trackingErrorSq_ge_diff_sq (σ_p σ_b cov : ℝ) (h_cs : cov ≤ σ_p * σ_b) :
-    (σ_p - σ_b) ^ 2 ≤ trackingErrorSq σ_p σ_b cov := by
-  unfold trackingErrorSq
-  nlinarith [h_cs]
-
 variable {ι : Type*}
 
 /-- **Gain-to-pain ratio** over a finite period set `s` with returns `r`: total
@@ -224,5 +210,38 @@ benchmark leg with no nonvanishing condition. -/
 lemma upCapture_smul (up : Finset ι) (p b : ι → ℝ) (c : ℝ) :
     upCapture up (c • p) b = c * upCapture up p b := by
   simp [upCapture, ← Finset.mul_sum, mul_div_assoc]
+
+/-- Tracking variance vanishes exactly when the portfolio is the benchmark plus a constant. -/
+theorem variance_sub_eq_zero_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsProbabilityMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :
+    Var[fun ω ↦ R_p ω - R_b ω; P] = 0 ↔ ∃ c : ℝ, ∀ᵐ ω ∂P, R_p ω = R_b ω + c := by
+  have h : MemLp (fun ω ↦ R_p ω - R_b ω) 2 P := hp.sub hb
+  constructor
+  · intro hv
+    refine ⟨∫ ω, R_p ω - R_b ω ∂P, ?_⟩
+    filter_upwards [ae_eq_integral_of_variance_eq_zero h hv] with ω hω
+    have hω' : R_p ω - R_b ω = ∫ ω, R_p ω - R_b ω ∂P := hω
+    linarith
+  · rintro ⟨c, hc⟩
+    have he : (fun ω ↦ R_p ω - R_b ω) =ᵐ[P] fun _ ↦ c := by
+      filter_upwards [hc] with ω hω
+      rw [hω]
+      ring
+    rw [variance_congr he, ← covariance_self aemeasurable_const, covariance_const_left]
+
+/-- Sharp bounds on tracking variance from the two volatilities. -/
+theorem trackingVariance_mem_bounds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    [IsFiniteMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :
+    (Real.sqrt Var[R_p; P] - Real.sqrt Var[R_b; P]) ^ 2 ≤ Var[fun ω ↦ R_p ω - R_b ω; P] ∧
+      Var[fun ω ↦ R_p ω - R_b ω; P]
+        ≤ (Real.sqrt Var[R_p; P] + Real.sqrt Var[R_b; P]) ^ 2 := by
+  have hc : |cov[R_p, R_b; P]| ≤ Real.sqrt Var[R_p; P] * Real.sqrt Var[R_b; P] := by
+    rw [← Real.sqrt_mul (variance_nonneg _ _)]
+    exact Real.abs_le_sqrt (covariance_sq_le_variance_mul hp hb)
+  obtain ⟨h1, h2⟩ := abs_le.1 hc
+  rw [variance_fun_sub hp hb]
+  have sp := Real.sq_sqrt (variance_nonneg R_p P)
+  have sb := Real.sq_sqrt (variance_nonneg R_b P)
+  constructor <;> nlinarith
 
 end MathFinLib

@@ -77,7 +77,8 @@ theorem brownian_boundary_curvature_of_martingales {K r q σ : ℝ}
         (min t ((brownianClassicalContactRule K S hp T).time ω)) ω)
             brownianFiltration gaussianLimit)
     {τ : ℝ} (hτ : 0 < τ) :
-    0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ := by
+    0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ := by
   apply brownian_boundary_curvature_of_price_identification hp hK hr hσ _ hτ
   intro u hu S hS
   simpa only [Real.coe_toNNReal u hu.le] using

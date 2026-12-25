@@ -51,7 +51,7 @@ the rule. The numbers are illustrative.
 
 noncomputable section
 
-namespace MathFinLibExamples.WrongFraction
+namespace MathFinLib.Examples.WrongFraction
 
 open MathFinLib MathFinLib.MertonPortfolio MathFinLib.FilteredIto.CommonNoise
 open MeasureTheory ProbabilityTheory
@@ -115,4 +115,4 @@ theorem isGreatest_all_stock (hB : IsFilteredPreBrownian B ℱ μ)
   exact isGreatest_wrong_fraction hB hBc (measurable_crraUtility 2)
     (fun z hz ↦ hasDerivAt_crraUtility (by norm_num) hz.ne') two_pos (by norm_num) hw ht₀ 1
 
-end MathFinLibExamples.WrongFraction
+end MathFinLib.Examples.WrongFraction

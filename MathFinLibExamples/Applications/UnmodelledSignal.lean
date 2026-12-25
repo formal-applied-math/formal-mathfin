@@ -47,7 +47,7 @@ payoffs. It gives no price and no hedge.
 
 open MeasureTheory Set MathFinLib
 
-namespace MathFinLibExamples.UnmodelledSignal
+namespace MathFinLib.Examples.UnmodelledSignal
 
 variable (Z : Type) [MeasurableSpace Z]
 
@@ -115,4 +115,4 @@ theorem signalModel_checked {T : ℕ} (hT : 0 < T) :
   ⟨signalModel_duality_of_countable Bool T,
     fun _ _ hext ↦ signalModel_not_duality_of_uncountable ℝ hT hext⟩
 
-end MathFinLibExamples.UnmodelledSignal
+end MathFinLib.Examples.UnmodelledSignal

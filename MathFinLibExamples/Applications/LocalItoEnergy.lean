@@ -27,7 +27,7 @@ in which those exposures can be realized by a self-financing portfolio.
 
 @[expose] public section
 
-namespace MathFinLibExamples.LocalItoEnergy
+namespace MathFinLib.Examples.LocalItoEnergy
 
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib (coe_untopA untopA_min_zero)
@@ -127,4 +127,4 @@ theorem payoffChange_eq_cutoffIntegrals (hB : IsBrownianFamily B ℱ μ)
     (fun s hs ↦ hz s (hs.2.trans ht)), integral_zero, add_zero, ← hN n hn t ht, add_comm] at h
   exact h
 
-end MathFinLibExamples.LocalItoEnergy
+end MathFinLib.Examples.LocalItoEnergy

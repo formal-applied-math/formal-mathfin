@@ -247,7 +247,8 @@ theorem canonicalPrice_sub_evolution_le {k : ℝ} (hk : 0 ≤ k) (h : ℝ) {a t 
           Real.exp (-k * s) - (N (min s t) ω + c * s) := by
       have hg : gbmValue (Real.exp x) (k - h) (Real.sqrt 2) s (brownian s ω) =
           Real.exp (L s ω) := by
-        simp only [gbmValue, L, logState, ← Real.exp_add, Real.sq_sqrt zero_le_two]
+        rw [gbmValue_eq_exp (Real.exp_pos x), Real.log_exp]
+        simp only [L, logState, Real.sq_sqrt zero_le_two]
         congr 1; ring
       simp only [putRewardAt, putReward, hg, N, min_eq_left hs]
       rcases le_total (Real.exp (L s ω)) 1 with hl | hl

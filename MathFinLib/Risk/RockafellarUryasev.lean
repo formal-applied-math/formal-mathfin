@@ -5,7 +5,8 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Risk.Gaussian
+public import MathFinLib.Risk.ExpectedShortfall
+public import MathFinLib.Risk.GaussianValueAtRisk
 public import MathFinLib.Probability.Gaussian.StandardNormal
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import Mathlib.Algebra.Order.Star.Real
@@ -22,20 +23,11 @@ attained at `c = VaR_α(L)`. This file proves the full variational statement
 (`gaussianCVaR_isLeast_ruObjective`) for the quantile-parametrized Gaussian
 closed forms of `Risk/Gaussian.lean` (`z` with `Φ(z) = α`).
 
-The minimality proof is the *pointwise certificate* argument, not calculus:
-for every threshold `c`,
-
-  `(L − c)⁺ ≥ (L − c) · 𝟙_{Z > z}`   pointwise,
-
-and integrating against the Gaussian density turns the right side into
-`(μ − c)(1 − α) + σ·ϕ(z)`, whence `g(c) ≥ μ + σ·ϕ(z)/(1−α) = CVaR_α`. At
-`c = VaR_α` the certificate is *exact* — the positive part vanishes precisely
-off the tail event — which is **why** the R-U minimum is attained at VaR: the
-`α`-tail event itself certifies optimality.
-
-The expected-shortfall integral is the standard-normal stop-loss transform
-`E[(Z − z)⁺] = ϕ(z) − z(1 − Φ(z))` (`integral_max_sub_mul_gaussianPDFReal`), built in
-`Probability/Gaussian/GaussianPartialMoments` from the truncated first moment and the tail mass.
+The statement is the Gaussian case of the theorem for every integrable loss
+(`Risk/ExpectedShortfall.lean`): the minimality is `expectedShortfall_le_rockafellarUryasev` for
+the loss `σ Z + μ`, and the value attained at `c = VaR_α` is computed from the standard-normal
+stop-loss transform `E[(Z − z)⁺] = ϕ(z) − z(1 − Φ(z))` (`integral_max_sub_mul_gaussianPDFReal`,
+`Probability/Gaussian/GaussianPartialMoments`).
 
 ## Main definitions
 
@@ -72,40 +64,6 @@ standard-normal density. -/
 noncomputable def ruObjective (μ σ α c : ℝ) : ℝ :=
   c + (∫ x, max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x) / (1 - α)
 
-/-- Integrability of the shortfall integrand `x ↦ max(μ + σx − c, 0)·ϕ(x)`:
-dominated by `(|μ − c| + |σ|·|x|)·ϕ(x)`, whose pieces are the Gaussian mass and
-the (absolute) first moment. -/
-lemma integrable_shortfall (μ σ c : ℝ) :
-    Integrable (fun x ↦ max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x) volume := by
-  have h_meas : AEStronglyMeasurable
-      (fun x ↦ max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x) volume :=
-    ((((measurable_const.add (measurable_const.mul measurable_id)).sub
-      measurable_const).max measurable_const).mul
-      (measurable_gaussianPDFReal 0 1)).aestronglyMeasurable
-  have h_dom : Integrable
-      (fun x ↦ |μ - c| * gaussianPDFReal 0 1 x + |σ| * |x * gaussianPDFReal 0 1 x|)
-      volume :=
-    ((integrable_gaussianPDFReal 0 1).const_mul _).add
-      (integrable_id_mul_gaussianPDFReal_volume.abs.const_mul _)
-  refine h_dom.mono' h_meas (Filter.Eventually.of_forall fun x ↦ ?_)
-  have h_pdf_nn : 0 ≤ gaussianPDFReal 0 1 x := gaussianPDFReal_nonneg 0 1 x
-  have h_max_nn : 0 ≤ max (μ + σ * x - c) 0 := le_max_right _ _
-  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg h_max_nn h_pdf_nn)]
-  have h_max_le : max (μ + σ * x - c) 0 ≤ |μ - c| + |σ| * |x| := by
-    rcases max_cases (μ + σ * x - c) 0 with ⟨h_eq, _⟩ | ⟨h_eq, _⟩
-    · rw [h_eq]
-      calc μ + σ * x - c = (μ - c) + σ * x := by ring
-        _ ≤ |μ - c| + |σ * x| := add_le_add (le_abs_self _) (le_abs_self _)
-        _ = |μ - c| + |σ| * |x| := by rw [abs_mul]
-    · rw [h_eq]; positivity
-  calc max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x
-      ≤ (|μ - c| + |σ| * |x|) * gaussianPDFReal 0 1 x :=
-        mul_le_mul_of_nonneg_right h_max_le h_pdf_nn
-    _ = |μ - c| * gaussianPDFReal 0 1 x + |σ| * (|x| * gaussianPDFReal 0 1 x) := by
-        ring
-    _ = |μ - c| * gaussianPDFReal 0 1 x + |σ| * |x * gaussianPDFReal 0 1 x| := by
-        rw [abs_mul, abs_of_nonneg h_pdf_nn]
-
 /-- **Affine-loss expected shortfall closed form**: for `L = μ + σ·Z` with
 `σ > 0` and `z_c = (c − μ)/σ`,
 
@@ -136,65 +94,58 @@ theorem ruObjective_at_gaussianVaR (μ σ z α : ℝ) (hσ : 0 < σ)
   field_simp
   ring
 
-/-- **The R-U inequality** — minimality of CVaR over the whole objective: for
-every threshold `c`, `CVaR_α ≤ g(c)`.
+/-- The Rockafellar–Uryasev objective of the affine loss `σ Z + μ` under the standard normal law
+is `ruObjective`. -/
+private lemma rockafellarUryasev_affine_gaussianReal (μ σ α c : ℝ) :
+    rockafellarUryasev (fun x ↦ σ * x + μ) (gaussianReal 0 1) α c = ruObjective μ σ α c := by
+  have h : ∫ x, max (σ * x + μ - c) 0 ∂gaussianReal 0 1 =
+      ∫ x, max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x := by
+    rw [integral_gaussianReal_eq_integral_smul one_ne_zero]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    change gaussianPDFReal 0 1 x * max (σ * x + μ - c) 0
+      = max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x
+    rw [add_comm (σ * x), mul_comm (gaussianPDFReal 0 1 x)]
+  rw [rockafellarUryasev, ruObjective, h, div_eq_inv_mul]
 
-The proof is the pointwise certificate `(L − c)⁺ ≥ (L − c)·𝟙_{Z > z}`:
-integrating against `ϕ` gives `E[(L − c)⁺] ≥ (μ − c)(1 − α) + σ·ϕ(z)`, and the
-right side reassembles to `CVaR` after dividing by `1 − α`. No calculus, no
-convexity machinery — the `α`-tail event itself certifies the minimum. -/
+/-- **The R-U inequality** for the Gaussian closed form: for every threshold `c`,
+`CVaR_α ≤ g(c)`, whatever the sign of `σ`.
+
+It is the general inequality `expectedShortfall_le_rockafellarUryasev` for the loss `σ Z + μ`.
+For `σ ≥ 0` the closed form is the expected shortfall of that loss; for `σ ≤ 0` it lies below the
+mean `μ`, hence below the expected shortfall. -/
 theorem gaussianCVaR_le_ruObjective (μ σ z α c : ℝ)
     (hzα : Phi z = α) (hα1 : α < 1) :
     gaussianCVaR μ σ z α ≤ ruObjective μ σ α c := by
-  have h1α : 0 < 1 - α := sub_pos.2 hα1
-  have h_int_const : IntegrableOn (fun x ↦ (μ - c) * gaussianPDFReal 0 1 x)
-      (Set.Ioi z) volume :=
-    ((integrable_gaussianPDFReal 0 1).const_mul _).integrableOn
-  have h_int_lin : IntegrableOn (fun x ↦ σ * (x * gaussianPDFReal 0 1 x))
-      (Set.Ioi z) volume :=
-    (integrable_id_mul_gaussianPDFReal_volume.const_mul _).integrableOn
-  have h_tail_int : IntegrableOn
-      (fun x ↦ (μ + σ * x - c) * gaussianPDFReal 0 1 x) (Set.Ioi z) volume :=
-    (h_int_const.add h_int_lin).congr_fun
-      (fun x _ ↦ by simp only [Pi.add_apply]; ring) measurableSet_Ioi
-  -- the certificate, integrated: ∫_{Ioi z} (μ + σx − c)·ϕ ≤ E[(L−c)⁺]
-  have h_cert : ∫ x in Set.Ioi z, (μ + σ * x - c) * gaussianPDFReal 0 1 x
-      ≤ ∫ x, max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x := by
-    rw [← integral_indicator measurableSet_Ioi]
-    refine integral_mono (h_tail_int.integrable_indicator measurableSet_Ioi)
-      (integrable_shortfall μ σ c) (fun x ↦ ?_)
-    have h_pdf_nn : 0 ≤ gaussianPDFReal 0 1 x := gaussianPDFReal_nonneg 0 1 x
-    by_cases hx : x ∈ Set.Ioi z
-    · rw [Set.indicator_of_mem hx]
-      exact mul_le_mul_of_nonneg_right (le_max_left _ _) h_pdf_nn
-    · rw [Set.indicator_of_notMem hx]
-      exact mul_nonneg (le_max_right _ _) h_pdf_nn
-  -- the certificate's value: (μ − c)·(1 − α) + σ·ϕ(z)
-  have h_tail_val : ∫ x in Set.Ioi z, (μ + σ * x - c) * gaussianPDFReal 0 1 x
-      = (μ - c) * (1 - α) + σ * gaussianPDFReal 0 1 z := by
-    calc ∫ x in Set.Ioi z, (μ + σ * x - c) * gaussianPDFReal 0 1 x
-        = ∫ x in Set.Ioi z, ((μ - c) * gaussianPDFReal 0 1 x
-            + σ * (x * gaussianPDFReal 0 1 x)) := by
-          congr 1; funext x; ring
-      _ = (∫ x in Set.Ioi z, (μ - c) * gaussianPDFReal 0 1 x)
-            + ∫ x in Set.Ioi z, σ * (x * gaussianPDFReal 0 1 x) :=
-          integral_add h_int_const h_int_lin
-      _ = (μ - c) * (1 - α) + σ * gaussianPDFReal 0 1 z := by
-          rw [integral_const_mul, integral_const_mul,
-            integral_gaussianPDFReal_Ioi, integral_id_mul_gaussianPDFReal_Ioi, hzα]
-  -- reassemble: c + E[(L−c)⁺]/(1−α) ≥ c + ((μ−c)(1−α) + σϕ(z))/(1−α) = CVaR
-  unfold ruObjective gaussianCVaR
-  have h_num : (μ - c) * (1 - α) + σ * gaussianPDFReal 0 1 z
-      ≤ ∫ x, max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x :=
-    h_tail_val ▸ h_cert
-  have h_div : ((μ - c) * (1 - α) + σ * gaussianPDFReal 0 1 z) / (1 - α)
-      ≤ (∫ x, max (μ + σ * x - c) 0 * gaussianPDFReal 0 1 x) / (1 - α) := by
-    gcongr
-  have h_id : μ + σ * (gaussianPDFReal 0 1 z / (1 - α))
-      = c + ((μ - c) * (1 - α) + σ * gaussianPDFReal 0 1 z) / (1 - α) := by
-    rw [add_div, mul_div_cancel_right₀ _ h1α.ne']
-    ring
-  linarith
+  have hα : α ∈ Set.Ioo (0 : ℝ) 1 := ⟨by rw [← hzα]; exact Phi_pos z, hα1⟩
+  have hi : Integrable id (gaussianReal 0 1) := (memLp_id_gaussianReal 1).integrable le_rfl
+  have hX : Integrable (fun x ↦ σ * id x + μ) (gaussianReal 0 1) :=
+    (hi.const_mul σ).add (integrable_const μ)
+  rw [← rockafellarUryasev_affine_gaussianReal]
+  refine le_trans ?_ (expectedShortfall_le_rockafellarUryasev hX hα c)
+  rcases le_total 0 σ with hσ | hσ
+  · have hstd : expectedShortfall id (gaussianReal 0 1) α = gaussianCVaR 0 1 z α := by
+      have hq : valueAtRisk id (gaussianReal 0 1) α = z := by
+        rw [valueAtRisk_of_hasLaw_stdNormal ⟨measurable_id.aemeasurable, Measure.map_id⟩ hα,
+          ← hzα, PhiInv_Phi]
+      have e : (id : ℝ → ℝ) = fun x ↦ 1 * x + 0 := by
+        funext x
+        simp
+      have hv : gaussianVaR 0 1 z = z := by simp [gaussianVaR]
+      rw [← rockafellarUryasev_valueAtRisk hi hα, hq, e, rockafellarUryasev_affine_gaussianReal]
+      simpa only [hv] using ruObjective_at_gaussianVaR 0 1 z α one_pos hzα hα1
+    rw [expectedShortfall_add_const (hi.const_mul σ) hα,
+      expectedShortfall_const_mul hi hα hσ, hstd]
+    simp only [gaussianCVaR]
+    exact le_of_eq (by ring)
+  · have hmean : ∫ x, (σ * id x + μ) ∂gaussianReal 0 1 = μ := by
+      rw [integral_add (hi.const_mul σ) (integrable_const μ), integral_const_mul]
+      simp [integral_id_gaussianReal]
+    refine le_trans ?_ (hmean.symm.le.trans (integral_le_expectedShortfall hX hα))
+    have h : σ * (gaussianPDFReal 0 1 z / (1 - α)) ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg hσ
+        (div_nonneg (gaussianPDFReal_nonneg _ _ _) (sub_nonneg.2 hα1.le))
+    rw [gaussianCVaR]
+    linarith
 
 /-- **The Rockafellar–Uryasev theorem for the Gaussian loss** (packaged):
 `CVaR_α` is the *least value* of the objective `g(c) = c + E[(L − c)⁺]/(1−α)`

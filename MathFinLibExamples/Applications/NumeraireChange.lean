@@ -121,7 +121,8 @@ theorem callHedge_inShares :
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
   -- the change of numéraire
-  have hshares := (isSelfFinancingPortfolio_div_iff hBc h0 hS hpos').mpr callHedge_inCurrency
+  have hshares := (isSelfFinancingPortfolio_div_iff hBc h0 hS hpos').mpr
+    callHedge_inCurrency.toIsSelfFinancingPortfolio
   have hprice (k : Option Unit) : HasItoDifferential driver 1
       (fun t ω ↦ (k.elim callMarket.numeraire callMarket.asset : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ) t ω
         / stock t ω)
@@ -170,6 +171,11 @@ theorem offsetting_isSelfFinancing (r : ℝ) :
   have hBc := fun _ : Unit ↦ continuous_brownian
   have hasset (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : pathAssets 1 r 0 brownian () t ω = Real.exp (r * t) := by
     simp [pathAssets]
+  refine
+    { toIsSelfFinancingPortfolio := ?_
+      ac := Measure.AbsolutelyContinuous.rfl
+      ac' := Measure.AbsolutelyContinuous.rfl
+      le_filtration := fun _ ↦ le_sup_left }
   refine (isSelfFinancingPortfolio_pair_iff hBc (HasItoDifferential.exp_mul driver hBc 1 r)
     (hasItoDifferential_pathAssets (driver.filtered ()) continuous_brownian 1 1 r 0)).mpr
       ⟨⟨(predictable_shares _).neg, predictable_shares _⟩,

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.Market
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The zero-coupon bond price
@@ -122,5 +123,40 @@ theorem priceAt_pay_one_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
   funext ω
   have h0 : f 0 ≠ 0 := (hf 0 ω ▸ M.numeraire_pos 0 ω).ne'
   exact div_div_div_cancel_left' _ _ h0
+
+/-- In a market, the forward on a bond has value zero exactly at the textbook forward price:
+spot less the value of the coupons before delivery, in units of the zero-coupon bond. -/
+theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}
+    {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)
+    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)
+    (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)
+    (ht : ∀ k < n, Integrable (M.deflator (t k)) Q) (hD : Integrable (M.deflator T) Q)
+    (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)
+    (hP0 : P0 = M.price Q (fixedFlows t c n : Contract κ)
+      + M.price Q (fixedFlows s' a m : Contract κ)) :
+    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔
+      X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0
+        (zeroCurve Q M.deflator T) := by
+  have hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q := by
+    refine (integrable_condExp (m := M.𝓕 T) (μ := Q)
+      (f := fun ω' ↦ (fixedFlows s' a m : Contract κ).pathPV (fun s ↦ M.deflator s ω')
+        (scenarioAt M.asset ω'))).congr ?_
+    filter_upwards [hV] with ω h
+    rw [h, M.deflator_mul_priceAt]
+  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T := by
+    rw [M.price_contract, Contract.value_pay]
+    simp [zeroCurve, Payoff.eval]
+  have hS : M.price Q (.pay T (.obs i T))
+      = M.price Q (fixedFlows s' a m : Contract κ) := by
+    rw [← M.integral_deflator_mul_priceAt Q T (fixedFlows s' a m), M.price_contract,
+      Contract.value_pay]
+    refine integral_congr_ae ?_
+    filter_upwards [hV] with ω h
+    simp only [Payoff.eval, scenarioAt, h]
+  have hC : M.price Q (fixedFlows t c n : Contract κ)
+      = ∑ k ∈ Finset.range n, zeroCurve Q M.deflator (t k) * c k := by
+    rw [M.price_contract, value_fixedFlows M.asset t c n ht]
+  rw [Market.price_forward_eq_zero_iff hD hX (by rw [hZ]; exact h0) X, hS, hZ, hP0, hC,
+    bondForwardPrice, add_sub_cancel_left]
 
 end MathFinLib.Market

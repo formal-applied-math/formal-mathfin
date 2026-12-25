@@ -37,17 +37,17 @@ deterministic and the client trades once. Nothing is said about other strategies
 
 ## Main results
 
-* `MathFinLibExamples.CashToHoldAShare.isSelfFinancing_buyAndHold`: buying one share and keeping it
+* `MathFinLib.Examples.CashToHoldAShare.isSelfFinancing_buyAndHold`: buying one share and keeping it
   is self-financing from any initial cash.
-* `MathFinLibExamples.CashToHoldAShare.isAdmissible_buyAndHold_iff`: it is admissible exactly from
+* `MathFinLib.Examples.CashToHoldAShare.isAdmissible_buyAndHold_iff`: it is admissible exactly from
   an initial cash of at least `λ s`.
-* `MathFinLibExamples.CashToHoldAShare.isConsistentPriceSystem_midPrice`: the mid price with
+* `MathFinLib.Examples.CashToHoldAShare.isConsistentPriceSystem_midPrice`: the mid price with
   density `1` is a consistent price system.
-* `MathFinLibExamples.CashToHoldAShare.budget_at_midPrice`: the strategy satisfies the budget of
+* `MathFinLib.Examples.CashToHoldAShare.budget_at_midPrice`: the strategy satisfies the budget of
   the market without spread at the mid price.
-* `MathFinLibExamples.CashToHoldAShare.cost_of_one_share`: a share bought by a jump costs `S (τ−)`
+* `MathFinLib.Examples.CashToHoldAShare.cost_of_one_share`: a share bought by a jump costs `S (τ−)`
   or `S τ`.
-* `MathFinLibExamples.CashToHoldAShare.cost_converges`: the cost of a holding of finite variation
+* `MathFinLib.Examples.CashToHoldAShare.cost_converges`: the cost of a holding of finite variation
   is given by a convergent integral and series.
 
 ## References
@@ -66,7 +66,7 @@ JEL G11
 open MeasureTheory MathFinLib Set Function
 open scoped NNReal
 
-namespace MathFinLibExamples.CashToHoldAShare
+namespace MathFinLib.Examples.CashToHoldAShare
 
 variable {Ω : Type*} [MeasurableSpace Ω] {M : ProportionalCostMarket Ω} {s x : ℝ} {τ T : ℝ≥0}
 
@@ -206,4 +206,4 @@ theorem cost_converges (ω : Ω) {φ : ℝ≥0 → ℝ} (hφ : LocallyBoundedVar
   exact ⟨hmono, integrableOn_leftLim_of_isCadlag hX hmono a b,
     summable_rightJump_mul hX hmono a b⟩
 
-end MathFinLibExamples.CashToHoldAShare
+end MathFinLib.Examples.CashToHoldAShare

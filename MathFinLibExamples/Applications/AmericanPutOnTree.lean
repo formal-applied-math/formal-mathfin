@@ -46,7 +46,7 @@ financial models* (1994), for convergence results of this kind. The contract is 
 
 @[expose] public section
 
-namespace MathFinLibExamples.AmericanPutOnTree
+namespace MathFinLib.Examples.AmericanPutOnTree
 
 open MathFinLib MathFinLib.Contracts
 open MeasureTheory ProbabilityTheory Filter
@@ -113,4 +113,4 @@ theorem half_year_put {p : ℝ≥0} (hp₀ : 0 < p) (hp₁ : p < 1) (hS₀ : 0 <
   push_cast at h ⊢
   linarith
 
-end MathFinLibExamples.AmericanPutOnTree
+end MathFinLib.Examples.AmericanPutOnTree

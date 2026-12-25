@@ -53,7 +53,7 @@ problem buys a hedge for every claim and every family is not shown in the librar
 open MeasureTheory Set Filter Topology MathFinLib MathFinLib.Contracts
 open scoped NNReal ENNReal MeasureTheory.Filtration
 
-namespace MathFinLibExamples.PutUnderAllMartingaleLaws
+namespace MathFinLib.Examples.PutUnderAllMartingaleLaws
 
 /-! ### The market -/
 
@@ -452,4 +452,4 @@ theorem exists_not_ae_const : ∃ Q ∈ family.laws, ∀ v : ℝ,
   have h3 := h1.trans h2.symm
   norm_num [close_follow, low, high] at h3
 
-end MathFinLibExamples.PutUnderAllMartingaleLaws
+end MathFinLib.Examples.PutUnderAllMartingaleLaws

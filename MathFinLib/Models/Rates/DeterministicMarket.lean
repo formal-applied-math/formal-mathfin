@@ -95,6 +95,8 @@ proved here.
   the same markets the market price of the cash flows has derivative `−ModNum(y)` (duration) and
   second derivative `ConvNum(y)` (convexity) in the yield, through
   `price_family_eventuallyEq_bondPriceDisc`.
+* `MathFinLib.Rates.hasDerivAt_price_yield_macaulay`: the same derivative is
+  `−(D_mac/(1+y))·P`, with Macaulay's duration `D_mac`.
 
 ## References
 
@@ -454,6 +456,20 @@ theorem hasDerivAt_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : �
       (-MathFinLib.modifiedNumerator (Finset.range n) t c y) y :=
   (MathFinLib.hasDerivAt_bondPriceDisc _ t c hy.ne').congr_of_eventuallyEq
     (price_family_eventuallyEq_bondPriceDisc Q n t c M hM hy)
+
+import MathFinLib.Models.Rates.YieldCurve
+
+open MeasureTheory MathFinLib MathFinLib.Contracts
+open scoped NNReal
+
+/-- A bond's value fixes the last zero-curve point from the earlier ones. -/
+theorem bootstrap_step {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℝ) {n : ℕ} (ha : a n ≠ 0)
+    (hD : ∀ i < n + 1, Integrable (D (t i)) Q) (price : ℝ) :
+    (fixedFlows t a (n + 1) : Contract ι).value Q D X = price ↔
+      zeroCurve Q D (t n)
+        = (price - ∑ i ∈ Finset.range n, zeroCurve Q D (t i) * a i) / a n :=
+  MathFinLib.value_fixedFlows_succ_eq_iff X t a ha hD price
 
 /-- **Convexity, for market prices.** In the same markets, at a yield `y > -1`, the derivative in
 the yield of the market price's derivative is `ConvNum(y) = ∑ tᵢ (tᵢ + 1) cᵢ / (1 + y)^{tᵢ + 2}`:

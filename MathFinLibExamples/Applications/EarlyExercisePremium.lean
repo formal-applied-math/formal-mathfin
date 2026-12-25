@@ -42,7 +42,7 @@ P. Carr, R. A. Jarrow and R. Myneni, *Alternative characterizations of American 
 
 @[expose] public section
 
-namespace MathFinLibExamples.EarlyExercisePremium
+namespace MathFinLib.Examples.EarlyExercisePremium
 
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
 open MathFinLib.BlackScholes.AmericanPut.Stopping
@@ -91,4 +91,4 @@ theorem zero_rate (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t
       hS hT]
     simp
 
-end MathFinLibExamples.EarlyExercisePremium
+end MathFinLib.Examples.EarlyExercisePremium

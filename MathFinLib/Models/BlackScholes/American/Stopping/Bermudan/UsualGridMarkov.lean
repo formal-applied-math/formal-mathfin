@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -25,6 +25,9 @@ spot, with no classical solution assumed.
   `gridStep n` converge to the usual-filtration American put price at spot `exp x`.
 * `brownianUsualAmericanPut_eq_raw_of_pos`: for `S > 0` and every real strike, rate, dividend yield
   and volatility, the usual and raw American put values agree.
+* `brownianUsual_boundary_eq_classical`, `brownianUsual_boundary_conclusions`: for a
+  `DividendPutSolution` with `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the usual exercise boundary at
+  `τ` is `K exp (b (σ²/2 · τ))`, and it and its logarithm are convex at `τ`.
 * `brownianGridPrice_tendsto_canonical`: for `0 ≤ k`, the normalized grid prices converge to the
   canonical price.
 
@@ -38,7 +41,7 @@ MSC 60G40, MSC 91G20, JEL G13
 
 namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
-open Set Filter MeasureTheory ProbabilityTheory
+open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
 
 theorem brownianGridPrice_eq_usualGridValue {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r)
@@ -77,6 +80,45 @@ theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ} (hS : 0 < S) (
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   americanPutValue_eq_brownianAmericanPut (P := completedMeasure gaussianLimit)
     (𝓕 := brownianUsualFiltration) brownian_usual_filtered continuous_brownian hS T
+
+/-- **The exercise boundary is the classical free boundary.** For a `DividendPutSolution` at the
+normalized rates, `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the exercise boundary at `τ` is
+`K exp (b (σ²/2 · τ))`. -/
+theorem brownianUsual_boundary_eq_classical {K r q σ : ℝ}
+    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
+    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    brownianUsualExerciseBoundary K r q σ τ.toNNReal = K*Real.exp (b (σ^2/2*τ)) := by
+  have hprice (S : ℝ) (hS : 0 < S) : brownianUsualAmericanPut K r q σ S τ.toNNReal =
+      K*p (Real.log (S/K)) (σ^2/2*τ) := by
+    rw [brownianUsualAmericanPut_eq_raw_of_pos hS,
+      brownian_price_identification hp hK hr hS hσ,Real.coe_toNNReal _ hτ.le]
+  have hz : ∀ᵐ ω ∂completedMeasure gaussianLimit, brownian 0 ω = 0 :=
+    isBrownianReal_brownian.eval_zero_ae_eq_zero
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  exact threshold_eq_of_price_identification hp brownian_completed_measurable hz hK hr
+    (mul_pos (div_pos (sq_pos_of_pos hσ) (by norm_num)) hτ) hprice
+
+/-- **The exercise boundary is convex, and its logarithm too.** For a `DividendPutSolution` at the
+normalized rates, `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the second derivative in the time to
+expiry of `log (boundary / K)` is nonnegative and that of the boundary is positive at `τ`. -/
+theorem brownianUsual_boundary_conclusions {K r q σ : ℝ}
+    {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
+    (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
+    (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
+    (0 ≤ deriv
+        (deriv (fun s : ℝ => Real.log (brownianUsualExerciseBoundary K r q σ s.toNNReal/K))) τ) ∧
+      0 < deriv (deriv (fun s : ℝ => brownianUsualExerciseBoundary K r q σ s.toNNReal)) τ := by
+  have he : (fun s : ℝ => brownianUsualExerciseBoundary K r q σ s.toNNReal) =ᶠ[𝓝 τ]
+      (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal) := by
+    filter_upwards [Ioi_mem_nhds hτ] with s hs
+    rw [brownianUsual_boundary_eq_classical hp hK hr hσ hs,
+      brownian_boundary_eq_classical hp hK hr hσ hs]
+  have hlog := he.fun_comp (fun y => Real.log (y/K))
+  simp only [Function.comp_def] at hlog
+  rw [he.deriv.deriv_eq,hlog.deriv.deriv_eq]
+  exact brownian_boundary_conclusions hp hK hr hσ hτ
 
 theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     Tendsto (fun n => brownianGridPrice 1 k h (Real.sqrt 2) T (gridStep n) x)

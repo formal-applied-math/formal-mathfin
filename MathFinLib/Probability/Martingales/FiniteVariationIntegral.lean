@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Probability.Martingales.ContinuousBracket
+public import MathFinLib.Probability.Martingales.DriftUniqueness
 public import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
 public import Mathlib.MeasureTheory.VectorMeasure.IntegrationByParts
@@ -59,6 +60,8 @@ the integral.
   intervals in probability.
 * `IsCadlagFiniteVariation.setIntegral_vectorMeasure_eq`: the integral against the vector measure.
 * `isFiniteVariationProcess_const_mul_time`: the process `b t` has finite variation.
+* `isFiniteVariationProcess_driftPath_min`: the integral of a predictable rate that is integrable
+  on `(0, T]`, stopped at `T`, is a continuous process of finite variation.
 * `IsFiniteVariationProcess.continuous_integral`: the integral against a continuous process is
   continuous.
 
@@ -885,6 +888,23 @@ theorem isFiniteVariationProcess_const_mul_time (b : ℝ) :
       ((NNReal.coe_mono.const_mul hc).monotoneOn _).locallyBoundedVariationOn
     convert locallyBoundedVariationOn_sub (h (le_max_right b 0)) (h (le_max_right (-b) 0)) using 2
     rw [← sub_mul, max_zero_sub_max_neg_zero_eq_self]
+
+/-- The integral of a predictable rate that is integrable on `(0, T]`, stopped at `T`, is a
+continuous process of finite variation. -/
+theorem isFiniteVariationProcess_driftPath_min {b : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    (hb : IsStronglyPredictable 𝓕 b)
+    (hbi : ∀ ω, IntegrableOn (fun s ↦ b s ω) (Ioc 0 T) ItoIntegralL2.timeMeasure) :
+    IsFiniteVariationProcess 𝓕 fun t ω ↦ AdaptedDrift.driftPath b (min t T) ω where
+  adapted t := (AdaptedDrift.stronglyAdapted_driftPath_of_isStronglyProgressive
+    hb.isStronglyProgressive (min t T)).mono (𝓕.mono (min_le_left t T))
+  continuous ω := (AdaptedDrift.continuousOn_setIntegral_Ioc (hbi ω)).comp_continuous
+    (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right t T⟩
+  zero ω := by
+    show AdaptedDrift.driftPath b (min 0 T) ω = 0
+    rw [min_eq_left zero_le, AdaptedDrift.driftPath_zero]
+  boundedVariation ω := DriftUniqueness.locallyBoundedVariationOn_driftPath_comp
+    (τ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min_right T h) fun t ↦
+      (hbi ω).mono_set (Ioc_subset_Ioc_right (min_le_right t T))
 
 /-- The time `t` is an integrator, for a finite measure. -/
 theorem isIntegrator_time [IsFiniteMeasure P] :

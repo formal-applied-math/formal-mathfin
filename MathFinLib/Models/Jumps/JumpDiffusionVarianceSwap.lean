@@ -18,8 +18,8 @@ public import MathFinLib.Models.Jumps.Market
 In the Black–Scholes model two functionals of the price give the variance swap's fair strike `σ²`:
 the log contract of Demeterfi, Derman, Kamal and Zou, `(2/τ)·𝔼[log(F/S_τ) + (S_τ − F)/F]` with the
 forward `F = Se^{rτ}` (`varianceSwap_fairStrike`), and the expected realized variance
-(`tendsto_expected_bsLogPrice_equipartition_sum`); `VarianceSwapEquivalence.lean` records that they
-agree. With jumps they differ by the jump bias `2Λ𝔼[e^J − 1 − J − J²/2]`, which vanishes without
+(`tendsto_expected_bsLogPrice_equipartition_sum`, in `VarianceSwapEquivalence.lean`, which builds
+on this module and records that they agree). With jumps they differ by the jump bias `2Λ𝔼[e^J − 1 − J − J²/2]`, which vanishes without
 jumps and, for downward jumps, is `≤ 0`, and `< 0` once `Λ > 0` and `ν{J < 0} ≠ 0`.
 
 At the compensated drift `b = r − σ²/2 − Λ(𝔼[e^J] − 1)`, for a jump law whose moment-generating

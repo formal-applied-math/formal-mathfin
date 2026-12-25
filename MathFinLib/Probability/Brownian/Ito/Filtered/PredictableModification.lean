@@ -35,6 +35,8 @@ predictable and equals `Y` on the good paths.
 * `MathFinLib.FilteredIto.exists_predictable_modification`: an adapted process with almost surely
   continuous paths on `[0, T]` has a predictable modification, indistinguishable on `[0, T]`.
 * `MathFinLib.FilteredIto.IsStronglyPredictable.measurable_path`: its paths are measurable.
+* `MathFinLib.FilteredIto.isStronglyPredictable_of_time`: a strongly measurable function of time
+  is predictable.
 * `MathFinLib.FilteredIto.isStronglyPredictable_comp`: a measurable function of time and of a
   continuous adapted process is predictable.
 
@@ -61,6 +63,15 @@ theorem IsStronglyPredictable.measurable_path {Ω : Type*} {mΩ : MeasurableSpac
     Measurable fun t ↦ u t ω :=
   ((h.mono ℱ.predictable_le_prod).comp_measurable measurable_prodMk_right).measurable
 
+/-- **A function of time is predictable**, for every filtration. -/
+theorem isStronglyPredictable_of_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    (ℱ : Filtration ℝ≥0 mΩ) {E : Type*} [TopologicalSpace E] {f : ℝ≥0 → E}
+    (hf : StronglyMeasurable f) : IsStronglyPredictable ℱ fun t (_ : Ω) ↦ f t := by
+  have ht : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
+      fun _ _ ↦ continuous_id.continuousWithinAt
+  exact hf.comp_measurable ht.measurable
+
 /-- A jointly measurable function of time and of a predictable process is predictable. -/
 theorem IsStronglyPredictable.comp_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {E : Type*} [TopologicalSpace E]
@@ -69,9 +80,7 @@ theorem IsStronglyPredictable.comp_time {Ω : Type*} {mΩ : MeasurableSpace Ω}
     [OpensMeasurableSpace E'] [SecondCountableTopology E']
     {u : ℝ≥0 → Ω → E} (hu : IsStronglyPredictable ℱ u) {f : ℝ≥0 → E → E'}
     (hf : Measurable (Function.uncurry f)) : IsStronglyPredictable ℱ fun t ω ↦ f t (u t ω) := by
-  have ht : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ t :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
-      fun _ _ ↦ continuous_id.continuousWithinAt
+  have ht := isStronglyPredictable_of_time ℱ (stronglyMeasurable_id (α := ℝ≥0))
   exact (hf.comp (ht.measurable.prodMk hu.measurable)).stronglyMeasurable
 
 /-- A jointly measurable function of time and of a continuous adapted process is predictable. -/
