@@ -229,15 +229,20 @@ theorem IsLipschitzCoeff.exists_lipschitzWith {b : ℝ≥0 → (ι → ℝ) → 
 
 variable {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} {T K : ℝ≥0}
 
+/-- Lipschitz coefficients on `[0, U]`, moved by a time `s`, are Lipschitz on `[0, T]` with the same
+constant if `s + T ≤ U`. -/
+theorem LipschitzCoeff.shift {U s : ℝ≥0} (hK : LipschitzCoeff b σ U K) (h : s + T ≤ U) :
+    LipschitzCoeff (fun t ↦ b (s + t)) (fun t ↦ σ (s + t)) T K := by
+  have hm : Measurable fun p : ℝ≥0 × (ι → ℝ) ↦ (s + p.1, p.2) := by fun_prop
+  have ht {t : ℝ≥0} (ht : t ≤ T) : s + t ≤ U := (add_le_add_right ht s).trans h
+  exact ⟨hK.measurable_drift.comp hm, hK.measurable_diffusion.comp hm,
+    fun t h' ↦ hK.lipschitz_drift _ (ht h'), fun t h' ↦ hK.lipschitz_diffusion _ (ht h'),
+    fun t h' ↦ hK.norm_drift_zero_le _ (ht h'), fun t h' ↦ hK.norm_diffusion_zero_le _ (ht h')⟩
+
 /-- Lipschitz coefficients moved by a time are Lipschitz. -/
 theorem IsLipschitzCoeff.shift (hc : IsLipschitzCoeff b σ) (r : ℝ≥0) :
-    IsLipschitzCoeff (fun t ↦ b (r + t)) fun t ↦ σ (r + t) := fun T ↦ by
-  obtain ⟨K, h⟩ := hc (r + T)
-  have hm : Measurable fun p : ℝ≥0 × (ι → ℝ) ↦ (r + p.1, p.2) := by fun_prop
-  have ht {t : ℝ≥0} (ht : t ≤ T) : r + t ≤ r + T := add_le_add_right ht r
-  exact ⟨K, h.measurable_drift.comp hm, h.measurable_diffusion.comp hm,
-    fun t h' ↦ h.lipschitz_drift _ (ht h'), fun t h' ↦ h.lipschitz_diffusion _ (ht h'),
-    fun t h' ↦ h.norm_drift_zero_le _ (ht h'), fun t h' ↦ h.norm_diffusion_zero_le _ (ht h')⟩
+    IsLipschitzCoeff (fun t ↦ b (r + t)) fun t ↦ σ (r + t) := fun T ↦
+  (hc (r + T)).imp fun _ h ↦ h.shift le_rfl
 
 /-- The drift grows at most linearly. -/
 theorem LipschitzCoeff.enorm_drift_le (hc : LipschitzCoeff b σ T K) {t : ℝ≥0} (ht : t ≤ T)

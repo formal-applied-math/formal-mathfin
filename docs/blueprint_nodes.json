@@ -11919,4 +11919,42 @@
   "latexEnv": "theorem",
   "label": "thm:sde-flow-derivative",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FlowSecondDerivative.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FlowSecondDerivative.lean"},
+ {"uses":
+  ["def:sde-transition-kernel",
+   "thm:sde-flow-derivative",
+   "thm:ito-formula-predictable-coefficients",
+   "thm:discounted-pricing-equation-martingale",
+   "thm:burkholder-davis-gundy",
+   "def:sde-uniqueness-in-law",
+   "def:brownian-natural-filtration",
+   "def:sde-weak-solution",
+   "thm:ito-process-local-martingale-iff-zero-drift",
+   "def:local-ito-pathwise-square-integrable",
+   "def:ito-differential",
+   "thm:sde-solution-map",
+   "def:simple-ito-integral",
+   "def:ito-integral-clm",
+   "thm:ito-product-rule",
+   "def:brownian-family",
+   "thm:yamada-watanabe",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:sde-pathwise-uniqueness",
+   "thm:stopped-local-ito-energy"],
+  "title": "Feynman–Kac: the expectation solves the equation",
+  "text":
+  "Let $b(t,x)$ and $\\sigma(t,x)$ be continuous in time and state, with\n  continuous derivatives in $x$ of the orders one and two that are bounded on each\n  $[0,T]\\times\\mathbb R^\\iota$, $\\iota$ finite. Let $g$ have bounded continuous derivatives of the\n  orders one and two, and let $r$ be a constant. Then $u(t,x) = e^{-r(T-t)}E[g(X_T)]$, for the\n  solution $X$ of $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ that is at $x$ at the time $t$, is the only\n  function on $[0,T]\\times\\mathbb R^\\iota$ that is continuous and of polynomial growth, is of\n  class $C^{1,2}$ for $0<t<T$, solves $u_t + b\\cdot u_x +\n  \\frac12\\operatorname{tr}(\\sigma\\sigma^\\top u_{xx}) = ru$ there and equals $g$ at $T$. Its\n  derivatives are continuous up to the ends of $[0,T]$, and those in $x$ are bounded\n  (`IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue`). The matrix $\\sigma\\sigma^\\top$\n  may be degenerate. That $u$ is the only solution needs Lipschitz coefficients only, and $g$ may\n  have a kink there (`eqOn_feynmanKacValue`); that $u$ is a solution is not proved for a payoff\n  with a kink, nor for a rate $c(t,x)$.",
+  "name":
+  "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff",
+  "module": "MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction",
+  "line": 330,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:feynman-kac-variable-coefficient",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FeynmanKacConstruction.lean"}]

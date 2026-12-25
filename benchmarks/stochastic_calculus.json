@@ -244,7 +244,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of FilteredIto.IsScalarSDESolution.integral_discounted_eq (MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean), with the ordinary derivatives of u turned into the partial derivatives of the general theorem by HasC12On.of_scalar. Verification direction: u is given and solves the equation; it is not constructed from g. The coefficients are jointly measurable, may depend on time and need not be bounded; existence of X is not asserted here (for Lipschitz coefficients it is sc-thm-8.2.5). The conditional form at a time t ≤ T, on a set that the solution does not leave, with several coordinates, is sc-feynman-kac-sde-solution. The growth condition is the domination by one integrable variable. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of FilteredIto.IsScalarSDESolution.integral_discounted_eq (MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean), with the ordinary derivatives of u turned into the partial derivatives of the general theorem by HasC12On.of_scalar. Verification direction: u is given and solves the equation. The construction of u from g, for smooth coefficients, a smooth g and a constant rate, is sc-feynman-kac-construction-scalar. The coefficients are jointly measurable, may depend on time and need not be bounded; existence of X is not asserted here (for Lipschitz coefficients it is sc-thm-8.2.5). The conditional form at a time t ≤ T, on a set that the solution does not leave, with several coordinates, is sc-feynman-kac-sde-solution. The growth condition is the domination by one integrable variable. Axioms-clean."
       }
     },
     {
@@ -270,7 +270,65 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. Re-export of FilteredIto.IsSDESolution.condExp_discounted_eq (MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean), the case of sc-discounted-pricing-equation-martingale in which the state solves a stochastic differential equation. Verification direction: u is given; that the conditional expectation of a payoff is such a function is not proved. The coefficients are jointly measurable, and existence of X is not asserted here: for Lipschitz coefficients it is sc-sde-lipschitz-filtered-exists-unique. Nothing is asked outside D, so no condition appears at a boundary that the solution can reach. The growth condition is the domination by one integrable variable; the polynomial growth of the sources gives it when c is bounded below and the maximum of X has the moments. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of FilteredIto.IsSDESolution.condExp_discounted_eq (MathFinLib/Probability/Brownian/SDE/FeynmanKac.lean), the case of sc-discounted-pricing-equation-martingale in which the state solves a stochastic differential equation. Verification direction: u is given; that the conditional expectation of a payoff is such a function is sc-feynman-kac-construction, for smooth coefficients, a smooth payoff and a constant rate. The coefficients are jointly measurable, and existence of X is not asserted here: for Lipschitz coefficients it is sc-sde-lipschitz-filtered-exists-unique. Nothing is asked outside D, so no condition appears at a boundary that the solution can reach. The growth condition is the domination by one integrable variable; the polynomial growth of the sources gives it when c is bounded below and the maximum of X has the moments. Axioms-clean."
+      }
+    },
+    {
+      "id": "sc-feynman-kac-construction",
+      "name": "The Feynman–Kac Formula: the Expectation Is the Only Solution of the Equation",
+      "description": "Let b(t,x) and σ(t,x) be continuous, and twice continuously differentiable in x with derivatives of the orders one and two that are bounded for t in bounded intervals, for finitely many states and Brownian motions. Let g be twice continuously differentiable with bounded derivatives of the orders one and two, and let r be a number. Then u(t,x) = e^(−r(T−t)) E[g(X_T)], where X solves dX = b(t,X)dt + σ(t,X)dB and is at x at the time t, is the only function on [0,T] × ℝⁿ that is continuous and of polynomial growth, is once continuously differentiable in t and twice in x for 0 < t < T, solves u_t + b·u_x + ½ tr(σσᵀu_xx) = ru there, and equals g at T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction\n\nopen MathFinLib MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonIto (itoDriftND)\nopen scoped NNReal\n\n/-- **The Feynman–Kac formula: the expectation is the only solution of the equation.** Re-exports\n`FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff`. -/\ntheorem feynman_kac_construction\n    {ι J : Type*} [Fintype ι] [DecidableEq ι] [Fintype J]\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    (hb : Continuous (Function.uncurry b)) (hσ : Continuous (Function.uncurry σ))\n    (hb2 : ∀ t, ContDiff ℝ 2 (b t)) (hσ2 : ∀ t, ContDiff ℝ 2 (σ t))\n    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖fderiv ℝ (b t) x‖ ≤ K ∧ ‖fderiv ℝ (σ t) x‖ ≤ K)\n    (h2 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x,\n      ‖fderiv ℝ (fderiv ℝ (b t)) x‖ ≤ K ∧ ‖fderiv ℝ (fderiv ℝ (σ t)) x‖ ≤ K)\n    {g : (ι → ℝ) → ℝ} (hg : ContDiff ℝ 2 g) {A : ℝ} (hg1 : ∀ x, ‖fderiv ℝ g x‖ ≤ A)\n    (hg2 : ∀ x, ‖fderiv ℝ (fderiv ℝ g) x‖ ≤ A) (r : ℝ) (T : ℝ≥0) :\n    ∃ hc : IsLipschitzCoeff b σ, ∀ u : ℝ × (ι → ℝ) → ℝ,\n      Set.EqOn u (fun p ↦ Real.exp (-(r * (T - p.1)))\n          * ∫ z, g z ∂transitionKernel hc p.1.toNNReal T p.2) (Set.Icc 0 (T : ℝ) ×ˢ .univ) ↔\n        (∃ u_t u_x u_xx, HasC12On u u_t u_x u_xx (Set.Ioo 0 (T : ℝ) ×ˢ .univ) ∧\n          ∀ t : ℝ≥0, 0 < t → t < T → ∀ x,\n            itoDriftND u_t u_x u_xx ((t : ℝ), x) (b t x) (σ t x) = r * u ((t : ℝ), x)) ∧\n        ContinuousOn u (Set.Icc 0 (T : ℝ) ×ˢ .univ) ∧ (∀ x, u ((T : ℝ), x) = g x) ∧\n        ∃ (A : ℝ) (m : ℕ), ∀ p ∈ Set.Icc 0 (T : ℝ) ×ˢ .univ, |u p| ≤ A * (‖p.2‖ + 1) ^ m := by\n  have hc := isTwiceDifferentiableCoeff_of_continuous hb hσ hb2 hσ2 h1 h2\n  exact ⟨hc.isLipschitzCoeff, fun u ↦ IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff hc\n    (fun t ↦ ((hb2 t).fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero)\n    (fun t ↦ ((hσ2 t).fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero)\n    hb hσ hg hg1 hg2 r T⟩\n"
+      },
+      "metadata": {
+        "reference": "Friedman, Stochastic Differential Equations and Applications, Volume 1, chapter 5; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6 (the representation of a given solution)",
+        "citations": [
+          {
+            "key": "Friedman1975SDE",
+            "locator": "chapter 5; cited for the subject, the book was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The expectation is the integral of g against the transition law of the equation. The diffusion matrix may be degenerate. The payoff has to be smooth: that the expectation solves the equation is not proved for a payoff with a kink, such as that of a call, under any condition on the diffusion matrix. That a given solution is the expectation holds for such a payoff too, for Lipschitz coefficients (eqOn_feynmanKacValue). The rate is a constant; with a rate c(t,x) the solution is not constructed. The derivatives are also continuous up to the times 0 and T, and those in x are bounded (IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue). For one real state see sc-feynman-kac-construction-scalar. Lives in MathFinLib/Probability/Brownian/SDE/FeynmanKacConstruction.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "sc-feynman-kac-construction-scalar",
+      "name": "The Feynman–Kac Formula for One Real State: the Expectation Solves the Equation",
+      "description": "Let b(t,x) and σ_j(t,x) be continuous, and twice continuously differentiable in the real variable x with derivatives of the orders one and two that are bounded for t in bounded intervals. Let g be twice continuously differentiable with bounded derivatives of the orders one and two, and let r be a number. Then u(t,x) = e^(−r(T−t)) E[g(X_T)], where X solves dX = b(t,X)dt + Σ_j σ_j(t,X)dB^j and is at x at the time t, is continuous on [0,T] × ℝ with continuous derivatives u_t, u_x and u_xx, solves u_t + b u_x + ½ (Σ_j σ_j²) u_xx = ru, and equals g at T.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.ScalarFeynmanKac\n\nopen Set MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\n\n/-- **The Feynman–Kac formula for one real state.** Re-exports\n`FilteredIto.IsTwiceDifferentiableCoeff.exists_hasDerivAt_feynmanKacValue`. -/\ntheorem feynman_kac_construction_scalar\n    {J : Type*} [Fintype J] {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ}\n    (hb : Continuous (Function.uncurry b)) (hσ : Continuous (Function.uncurry σ))\n    (hb2 : ∀ t, ContDiff ℝ 2 (b t)) (hσ2 : ∀ t, ContDiff ℝ 2 (σ t))\n    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖deriv (b t) x‖ ≤ K ∧ ‖deriv (σ t) x‖ ≤ K)\n    (h2 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖deriv (deriv (b t)) x‖ ≤ K ∧ ‖deriv (deriv (σ t)) x‖ ≤ K)\n    {g : ℝ → ℝ} (hg : ContDiff ℝ 2 g) {A : ℝ} (hg1 : ∀ x, |deriv g x| ≤ A)\n    (hg2 : ∀ x, |deriv (deriv g) x| ≤ A) (r : ℝ) (T : ℝ≥0) :\n    ∃ (hc : IsLipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) fun t x _ ↦ σ t (x ()))\n      (u u_t u_x u_xx : ℝ → ℝ → ℝ),\n      (∀ t x, u t x = Real.exp (-(r * (T - t)))\n        * ∫ z, g (z ()) ∂transitionKernel hc t.toNNReal T fun _ ↦ x) ∧\n      (∀ t ∈ Ioo 0 (T : ℝ), ∀ x, HasDerivAt (fun t ↦ u t x) (u_t t x) t) ∧\n      (∀ t ∈ Icc 0 (T : ℝ), ∀ x, HasDerivAt (u t) (u_x t x) x ∧ HasDerivAt (u_x t) (u_xx t x) x) ∧\n      (∀ t : ℝ≥0, t ≤ T → ∀ x,\n        u_t t x + b t x * u_x t x + 1 / 2 * (∑ j, σ t x j ^ 2) * u_xx t x = r * u t x) ∧\n      (∀ x, u T x = g x) ∧ ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ univ) ∧\n      ContinuousOn (Function.uncurry u_t) (Icc 0 (T : ℝ) ×ˢ univ) ∧\n      ContinuousOn (Function.uncurry u_x) (Icc 0 (T : ℝ) ×ˢ univ) ∧\n      ContinuousOn (Function.uncurry u_xx) (Icc 0 (T : ℝ) ×ˢ univ) := by\n  have hc := isTwiceDifferentiableCoeff_scalar_of_continuous hb hσ hb2 hσ2 h1 h2\n  obtain ⟨u_t, u_x, u_xx, ht, hx, hpde, hT, hu⟩ :=\n    IsTwiceDifferentiableCoeff.exists_hasDerivAt_feynmanKacValue (b := b) (σ := σ) hc hb2 hσ2 hb hσ\n      hg hg1 hg2 r T\n  exact ⟨hc.isLipschitzCoeff, fun t x ↦ feynmanKacValue hc.isLipschitzCoeff r T\n    (fun x ↦ g (x ())) (t, fun _ ↦ x), u_t, u_x, u_xx, fun _ _ ↦ rfl, ht, hx, fun t _ ↦ hpde t,\n    hT, hu⟩\n"
+      },
+      "metadata": {
+        "reference": "Friedman, Stochastic Differential Equations and Applications, Volume 1, chapter 5; Karatzas and Shreve, Brownian Motion and Stochastic Calculus, Theorem 5.7.6 (the representation of a given solution)",
+        "citations": [
+          {
+            "key": "Friedman1975SDE",
+            "locator": "chapter 5; cited for the subject, the book was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "Theorem 5.7.6; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for one real state and finitely many Brownian motions. The derivative in time is stated for 0 < t < T; at the times 0 and T the function u_t is its continuous extension. The expectation is the integral of g against the transition law of the equation, read on a state with one coordinate. The coefficient Σ_j σ_j² may vanish. The payoff has to be smooth, so the payoff of a call is not covered, and the rate is a constant. That u is the only solution of polynomial growth is eq_feynmanKacValue_of_hasDerivAt, for Lipschitz coefficients and a terminal value that may have a kink. That u is the price of a claim is not part of the statement. Lives in MathFinLib/Probability/Brownian/SDE/ScalarFeynmanKac.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

@@ -359,8 +359,9 @@ Each application states what the library supplies and what it does not.
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
   puts struck at one critical short rate, with bounds on its value.
-* `Applications.PathwiseDelta`: the delta of a smooth payoff in a local volatility model without a
-  closed formula, as a mean along the same simulated paths as the price.
+* `Applications.PathwiseDelta`: the price of a smooth payoff in a local volatility model without a
+  closed formula solves the pricing equation, a solution of polynomial growth is the price, and the
+  delta at time zero is a mean along the same simulated paths as the price.
 * `Applications.OneTouchOnTree`: the limit of the tree prices of a one-touch, and why the contract
   costs exactly two digital calls when the interest rate is half the squared volatility.
 

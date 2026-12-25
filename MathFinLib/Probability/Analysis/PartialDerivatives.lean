@@ -35,10 +35,16 @@ Mathlib has the corresponding statement for functions of two variables,
 ## Main results
 
 * `MathFinLib.hasStrictFDerivAt_of_hasLineDerivAt`
+* `MathFinLib.lipschitzWith_of_hasLineDerivAt`: a function with bounded continuous partial
+  derivatives is Lipschitz.
+* `MathFinLib.norm_le_add_mul_norm_of_lipschitzWith`: a Lipschitz function grows at most linearly.
 * `MathFinLib.contDiffOn_two_of_hasLineDerivAt`
 * `MathFinLib.HasC12On.mul_time`, `MathFinLib.HasC12On.neg`: the function times a factor that
   depends on time, and the function with the opposite sign.
 * `MathFinLib.HasC12On.of_scalar`: one state, with the ordinary partial derivatives.
+* `MathFinLib.HasC12On.congr_of_eqOn`, `MathFinLib.HasC12On.comp_const_add`: another function with
+  the same values, and a shift in time.
+* `MathFinLib.HasC12On.of_forall_lt`: from `[a, c] × D` for all `c < b` to `[a, b) × D`.
 
 ## Tags
 
@@ -51,7 +57,7 @@ regularity, MSC 26B05
 namespace MathFinLib
 
 open Filter Set Function
-open scoped Topology
+open scoped NNReal Topology
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {g : (ι → ℝ) → ℝ} {g' : ι → (ι → ℝ) → ℝ}
   {g'' : ι → ι → (ι → ℝ) → ℝ} {D : Set (ι → ℝ)}
@@ -126,6 +132,41 @@ theorem hasStrictFDerivAt_of_hasLineDerivAt (hD : IsOpen D)
   rw [hasStrictFDerivAt_iff_isLittleO]
   refine (key Finset.univ).congr_left fun p ↦ ?_
   simp
+
+/-- **A Lipschitz function grows at most linearly**, with its Lipschitz constant as the slope. For
+`f 0 = 0` this is Mathlib's `LipschitzWith.norm_le_mul`. -/
+theorem norm_le_add_mul_norm_of_lipschitzWith {E F : Type*} [SeminormedAddCommGroup E]
+    [SeminormedAddCommGroup F] {f : E → F} {K : ℝ≥0} (h : LipschitzWith K f) (x : E) :
+    ‖f x‖ ≤ ‖f 0‖ + K * ‖x‖ := by
+  have h1 := h.norm_sub_le x 0
+  rw [sub_zero] at h1
+  exact (norm_le_norm_add_norm_sub' (f x) (f 0)).trans (by gcongr)
+
+/-- The bound `norm_le_add_mul_norm_of_lipschitzWith` with one constant, as a growth condition. -/
+theorem norm_le_mul_norm_add_one_of_lipschitzWith {E F : Type*} [SeminormedAddCommGroup E]
+    [SeminormedAddCommGroup F] {f : E → F} {K : ℝ≥0} (h : LipschitzWith K f) (x : E) :
+    ‖f x‖ ≤ (‖f 0‖ + K) * (‖x‖ + 1) := by
+  linear_combination norm_le_add_mul_norm_of_lipschitzWith h x + K.coe_nonneg
+    + mul_nonneg (norm_nonneg (f 0)) (norm_nonneg x)
+
+/-- A function on `ℝ^ι` whose partial derivatives are continuous and at most `C` in absolute value
+is Lipschitz with the constant `|ι| C`, for the maximum norm. -/
+theorem lipschitzWith_of_hasLineDerivAt {f : (ι → ℝ) → ℝ} {f' : ι → (ι → ℝ) → ℝ}
+    (h : ∀ i z, HasLineDerivAt ℝ f (f' i z) z (Pi.single i 1))
+    (hc : ∀ i, Continuous (f' i)) {C : ℝ≥0} (hC : ∀ i z, |f' i z| ≤ C) :
+    LipschitzWith (Fintype.card ι * C) f := by
+  have h1 (z : ι → ℝ) := (hasStrictFDerivAt_of_hasLineDerivAt isOpen_univ (fun i y _ ↦ h i y)
+    (fun i ↦ (hc i).continuousOn) (mem_univ z)).hasFDerivAt
+  refine lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) (fun z ↦ (h1 z).differentiableAt) fun z ↦ ?_
+  rw [(h1 z).fderiv, ← NNReal.coe_le_coe, coe_nnNorm]
+  refine ContinuousLinearMap.opNorm_le_bound _ (NNReal.coe_nonneg _) fun v ↦ ?_
+  calc ‖(∑ i, f' i z • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) i) v‖
+      = |∑ i, f' i z * v i| := by simp
+    _ ≤ ∑ _i : ι, (C : ℝ) * ‖v‖ := (Finset.abs_sum_le_sum_abs _ _).trans
+        (Finset.sum_le_sum fun i _ ↦ by
+          rw [abs_mul]
+          exact mul_le_mul (hC i z) (norm_le_pi_norm v i) (abs_nonneg _) C.2)
+    _ = _ := by simp [mul_assoc]
 
 /-- **Continuous partial derivatives of the second order.** Let the partial derivatives
 `∂ᵢg = g' i` and `∂ₖ(g' i) = g'' i k` exist and be continuous on an open set. Then `g` is twice
@@ -264,6 +305,66 @@ theorem HasC12On.of_scalar {f f_t f_x f_xx : ℝ → ℝ → ℝ} {U : Set (ℝ 
   have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 ())) (f_t p.1 (p.2 ())) 0 :=
     HasDerivAt.comp_const_add p.1 0 (by rw [add_zero]; exact ht _ hp')
   simpa [HasLineDerivAt] using h
+
+/-- On an open set the property depends only on the values there. -/
+theorem HasC12On.congr_of_eqOn [Finite ι] {f' : ℝ × (ι → ℝ) → ℝ}
+    (h : HasC12On f f_t f_x f_xx U) (hU : IsOpen U) (he : EqOn f' f U) :
+    HasC12On f' f_t f_x f_xx U := by
+  have := Fintype.ofFinite ι
+  exact ⟨fun p hp ↦ (h.time p hp).congr_of_eventuallyEq
+      (eventually_of_mem (hU.mem_nhds (interior_subset hp)) he),
+    fun i p hp ↦ (h.space i p hp).congr_of_eventuallyEq (eventually_of_mem (hU.mem_nhds hp) he),
+    h.space_space, h.continuousOn.congr he, h.continuousOn_time, h.continuousOn_space,
+    h.continuousOn_space_space⟩
+
+/-- A function of class `C^{1,2}` moved in time. -/
+theorem HasC12On.comp_const_add (h : HasC12On f f_t f_x f_xx U) (s : ℝ) :
+    HasC12On (fun p ↦ f (s + p.1, p.2)) (fun p ↦ f_t (s + p.1, p.2))
+      (fun i p ↦ f_x i (s + p.1, p.2)) (fun i k p ↦ f_xx i k (s + p.1, p.2))
+      ((fun p ↦ (s + p.1, p.2)) ⁻¹' U) := by
+  have hc : Continuous fun p : ℝ × (ι → ℝ) ↦ (s + p.1, p.2) := by fun_prop
+  have hl {v : ℝ × (ι → ℝ) → ℝ} {d : ℝ} {p e : ℝ × (ι → ℝ)}
+      (hv : HasLineDerivAt ℝ v d (s + p.1, p.2) e) :
+      HasLineDerivAt ℝ (fun p ↦ v (s + p.1, p.2)) d p e := by
+    simpa only [HasLineDerivAt, Prod.fst_add, Prod.snd_add, add_assoc, Prod.mk_add_mk,
+      Prod.smul_def, Prod.smul_fst, Prod.smul_snd] using hv
+  refine ⟨fun p hp ↦ hl (h.time _ ?_), fun i p hp ↦ hl (h.space i _ hp),
+    fun i k p hp ↦ hl (h.space_space i k _ hp), h.continuousOn.comp hc.continuousOn fun _ h ↦ h,
+    h.continuousOn_time.comp hc.continuousOn fun _ h ↦ h,
+    fun i ↦ (h.continuousOn_space i).comp hc.continuousOn fun _ h ↦ h,
+    fun i k ↦ (h.continuousOn_space_space i k).comp hc.continuousOn fun _ h ↦ h⟩
+  exact (((Homeomorph.addLeft s).prodCongr
+    (Homeomorph.refl (ι → ℝ))).preimage_interior U).ge hp
+
+/-- A function that is of class `C^{1,2}` on `[a, c] × D` for each `c < b`, with the same
+derivatives, is of class `C^{1,2}` on `[a, b) × D`. -/
+theorem HasC12On.of_forall_lt {a b : ℝ} {D : Set (ι → ℝ)}
+    (h : ∀ c ∈ Ico a b, HasC12On f f_t f_x f_xx (Icc a c ×ˢ D)) :
+    HasC12On f f_t f_x f_xx (Ico a b ×ˢ D) := by
+  have key {p : ℝ × (ι → ℝ)} (hp : p ∈ Ico a b ×ˢ D) :
+      ∃ c ∈ Ico a b, p.1 < c ∧ p ∈ Icc a c ×ˢ D := by
+    obtain ⟨c, hpc, hcb⟩ := exists_between hp.1.2
+    exact ⟨c, ⟨hp.1.1.trans hpc.le, hcb⟩, hpc, ⟨hp.1.1, hpc.le⟩, hp.2⟩
+  have hcont {v : ℝ × (ι → ℝ) → ℝ} (hv : ∀ c ∈ Ico a b, ContinuousOn v (Icc a c ×ˢ D)) :
+      ContinuousOn v (Ico a b ×ˢ D) := fun p hp ↦ by
+    obtain ⟨c, hc, hpc, hp'⟩ := key hp
+    refine (hv c hc p hp').mono_of_mem_nhdsWithin ?_
+    filter_upwards [self_mem_nhdsWithin, mem_nhdsWithin_of_mem_nhds
+      ((isOpen_Iio.preimage continuous_fst).mem_nhds hpc)] with q hq hqc
+      using ⟨⟨hq.1.1, le_of_lt hqc⟩, hq.2⟩
+  refine ⟨fun p hp ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_,
+    hcont fun c hc ↦ (h c hc).continuousOn, hcont fun c hc ↦ (h c hc).continuousOn_time,
+    fun i ↦ hcont fun c hc ↦ (h c hc).continuousOn_space i,
+    fun i k ↦ hcont fun c hc ↦ (h c hc).continuousOn_space_space i k⟩
+  · obtain ⟨c, hc, hpc, -⟩ := key (interior_subset hp)
+    rw [interior_prod_eq, interior_Ico] at hp
+    refine (h c hc).time p ?_
+    rw [interior_prod_eq, interior_Icc]
+    exact ⟨⟨hp.1.1, hpc⟩, hp.2⟩
+  · obtain ⟨c, hc, -, hp'⟩ := key hp
+    exact (h c hc).space i p hp'
+  · obtain ⟨c, hc, -, hp'⟩ := key hp
+    exact (h c hc).space_space i k p hp'
 
 end TimeSpace
 

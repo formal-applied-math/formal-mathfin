@@ -140,14 +140,6 @@ uses = ["thm:girsanov-brownian-characterisation", "def:continuous-doleans-expone
 area = "probability/brownian"
 
 [[node]]
-label = "thm:feynman-kac-variable-coefficient"
-title = "Feynman–Kac: the expectation solves the equation"
-statement = "For coefficients b, σ and terminal data g with bounded continuous derivatives up to second order, u(t,x) = E[g(X_T) | X_t = x] for the solution X of dX = b(X)dt + σ(X)dB is once differentiable in t and twice in x and solves the backward equation. The converse, that a bounded classical solution is this expectation, is proved."
-uses = ["thm:feynman-kac-heat-eq", "thm:sde-lipschitz-solution", "thm:ito-formula-c2", "thm:sde-markov", "thm:sde-flow-derivative"]
-area = "probability/brownian"
-core = ["sc-discounted-pricing-equation-martingale", "sc-feynman-kac-variable-coefficient", "sc-feynman-kac-sde-solution", "sc-feynman-kac-heston"]
-
-[[node]]
 label = "thm:ito-levy-formula"
 title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."

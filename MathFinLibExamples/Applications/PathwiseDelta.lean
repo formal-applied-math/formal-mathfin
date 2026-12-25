@@ -8,36 +8,49 @@ module
 public import MathFinLib
 
 /-!
-# The derivative of a simulated mean in the start, along the same paths
+# The price and its delta in a local volatility model
 
 Under the pricing measure of a local volatility model the asset solves `dS = r S dt + a(t, S) dB`,
-where `a(t, S)` is `S` times the local volatility. In general there is no closed formula for
-`e^{-r T} E[g(S_T)]`, so this mean is computed by simulation. A desk also needs its derivative in
-the start `S_0`, the delta. To simulate the mean again from a slightly different start costs a
-second run, and the difference quotient is noisy.
+where `a(t, S)` is `S` times the local volatility. The price of the claim `g(S_T)` at the time `t`
+and the asset price `S` is `V(t, S) = e^{-r (T - t)} E[g(S_T)]`. In general there is no closed
+formula. A desk computes `V` by a simulation, or by a solver for the pricing equation
+`V_t + r S V_S + ½ a(t, S)² V_SS = r V`, `V(T, S) = g(S)`. It also needs the derivative in `S`, the
+delta. To simulate the mean again from a slightly different start costs a second run, and the
+difference quotient is noisy.
 
-For smooth `a` and `g` this file shows that the delta is `e^{-r T} E[g'(S_T) Y_T]`, where `Y` is the
-derivative of the asset price in its start and solves the linearised equation
-`dY = r Y dt + a'(t, S) Y dB`, `Y_0 = 1`. It can be simulated along the same path, with the same
-noise.
+For smooth `a` and `g` this file shows:
+
+* the delta at the time zero is `e^{-r T} E[g'(S_T) Y_T]`, where `Y` is the derivative of the asset
+  price in its start and solves the linearised equation `dY = r Y dt + a'(t, S) Y dB`, `Y_0 = 1`. It
+  can be simulated along the same path, with the same noise;
+* the price solves the pricing equation. So the simulation and the solver aim at the same number;
+* a solution of the equation that has polynomial growth is the price. Here `g` need not be smooth: a
+  classical solution with the payoff of a call as terminal value is the price of the call.
 
 The inputs `a`, `r` and `g` are taken as given. How `a` is calibrated to option prices is not a
 question here.
 
 Limits: `a` is continuous in time and price and has bounded continuous derivatives in the price of
 the orders one and two; `a(t, 0) = 0` is not asked, and `a(t, S) = S ^ β` with `0 < β < 1`, which is
-not Lipschitz at zero, is excluded. The payoff `g` is differentiable with a bounded derivative, so
-the payoff of a call, which has a kink, is not covered. That the mean is the price of a claim, and
-that this price solves the pricing equation, is not shown here.
+not Lipschitz at zero, is excluded. For the delta along the path the payoff `g` is differentiable
+with a bounded derivative, and for the pricing equation it has bounded continuous derivatives of the
+orders one and two. The payoff of a call has a kink, so neither covers it; that its price solves the
+equation is not shown. That a pricing measure exists, that the claim can be hedged and that the
+hedge holds `V_S` units of the asset is not shown either.
 
 ## Main definitions
 
 * `IsSmoothLocalVol`: the assumption on `a`.
+* `localVolPrice`: the price.
 
 ## Main results
 
 * `exists_hasDerivAt_discounted_mean`: the delta along the path.
-* `exists_hasDerivAt_discounted_mean_sin`: the case `a(t, S) = 2 + sin S` and `g = sin`.
+* `exists_pricing_equation`: the price solves the pricing equation.
+* `eq_localVolPrice`: a solution of polynomial growth is the price.
+* `hasDerivAt_localVolPrice`: the delta of the price at the time zero, along the path.
+* `exists_hasDerivAt_discounted_mean_sin`, `exists_pricing_equation_sin`: the case
+  `a(t, S) = 2 + sin S` and `g = sin`.
 
 ## References
 
@@ -46,7 +59,8 @@ that this price solves the pricing equation, is not shown here.
 
 ## Tags
 
-local volatility, delta, pathwise derivative, Monte Carlo, stochastic flow, MSC 91G20, MSC 91G60
+local volatility, delta, pathwise derivative, Monte Carlo, stochastic flow, pricing equation,
+Feynman–Kac formula, MSC 91G20, MSC 91G60
 -/
 
 @[expose] public section
@@ -150,5 +164,93 @@ theorem exists_hasDerivAt_discounted_mean_sin (r : ℝ) (T : ℝ≥0) (h0 : null
             * (Real.cos (X (fun _ ↦ S) ω T ()) * Y (fun _ ↦ S) ω T 1 ()) ∂μ) S := by
   simpa only [Real.deriv_sin] using exists_hasDerivAt_discounted_mean isSmoothLocalVol_two_add_sin r
     T Real.differentiable_sin (A := 1) (fun s ↦ by simpa using Real.abs_cos_le_one s) h0 hB hBc
+
+/-! ### The price and the pricing equation -/
+
+variable {r A : ℝ} {T : ℝ≥0}
+
+/-- **The price** `V (t, S) = e^{-r (T - t)} E[g (S_T)]` of the claim `g (S_T)`, if the asset is at
+`S` at the time `t`. -/
+def localVolPrice (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥0) (g : ℝ → ℝ) (t S : ℝ) : ℝ :=
+  feynmanKacValue (ha.isTwiceDifferentiableCoeff r).isLipschitzCoeff r T (fun x ↦ g (x ()))
+    (t, fun _ ↦ S)
+
+/-- **The price solves the pricing equation** `V_t + r S V_S + ½ a² V_SS = r V` for `0 < t < T`, and
+it is `g` at `T`. -/
+theorem exists_pricing_equation (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥0) (hg : ContDiff ℝ 2 g)
+    (hg1 : ∀ s, |deriv g s| ≤ A) (hg2 : ∀ s, |deriv (deriv g) s| ≤ A) :
+    ∃ V_t V_S V_SS : ℝ → ℝ → ℝ,
+      (∀ t : ℝ≥0, 0 < t → t < T → ∀ S,
+        HasDerivAt (fun t ↦ localVolPrice ha r T g t S) (V_t t S) t ∧
+        HasDerivAt (localVolPrice ha r T g t) (V_S t S) S ∧ HasDerivAt (V_S t) (V_SS t S) S ∧
+        V_t t S + r * S * V_S t S + 1 / 2 * a t S ^ 2 * V_SS t S = r * localVolPrice ha r T g t S) ∧
+      ∀ S, localVolPrice ha r T g T S = g S := by
+  obtain ⟨V_t, V_S, V_SS, ht, hS, hpde, hT, -⟩ :=
+    (ha.isTwiceDifferentiableCoeff r).exists_hasDerivAt_feynmanKacValue
+      (b := fun _ s ↦ r * s) (σ := fun t s _ ↦ a t s) (fun _ ↦ by fun_prop)
+      (fun t ↦ contDiff_pi.2 fun _ ↦ ha.contDiff t) (by unfold Function.uncurry; fun_prop)
+      (continuous_pi fun _ ↦ ha.continuous) hg hg1 hg2 r T
+  simp only [Finset.univ_unique, Finset.sum_singleton] at hpde
+  exact ⟨V_t, V_S, V_SS, fun t h0 h S ↦ ⟨ht t ⟨h0, h⟩ S, (hS t ⟨t.2, h.le⟩ S).1,
+    (hS t ⟨t.2, h.le⟩ S).2, hpde t S⟩, hT⟩
+
+/-- **A solution of the pricing equation is the price.** Let `u` have continuous derivatives `u_t`,
+`u_S` and `u_SS` for `0 < t < T`, be continuous and of polynomial growth in the asset price on
+`0 ≤ t ≤ T`, and solve the pricing equation with `u (T, S) = g S`. Then `u` is the price. The payoff
+`g` need not be smooth. -/
+theorem eq_localVolPrice (ha : IsSmoothLocalVol a) {u u_t u_S u_SS : ℝ → ℝ → ℝ} {m : ℕ}
+    (ht : ∀ t ∈ Ioo 0 (T : ℝ), ∀ S, HasDerivAt (fun t ↦ u t S) (u_t t S) t)
+    (hS : ∀ t ∈ Ioo 0 (T : ℝ), ∀ S, HasDerivAt (u t) (u_S t S) S)
+    (hSS : ∀ t ∈ Ioo 0 (T : ℝ), ∀ S, HasDerivAt (u_S t) (u_SS t S) S)
+    (hc : ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ univ))
+    (hct : ContinuousOn (Function.uncurry u_t) (Ioo 0 (T : ℝ) ×ˢ univ))
+    (hcS : ContinuousOn (Function.uncurry u_S) (Ioo 0 (T : ℝ) ×ˢ univ))
+    (hcSS : ContinuousOn (Function.uncurry u_SS) (Ioo 0 (T : ℝ) ×ˢ univ))
+    (hpde : ∀ t : ℝ≥0, 0 < t → t < T → ∀ S,
+      u_t t S + r * S * u_S t S + 1 / 2 * a t S ^ 2 * u_SS t S = r * u t S)
+    (hA : ∀ t ∈ Icc 0 (T : ℝ), ∀ S, |u t S| ≤ A * (|S| + 1) ^ m) (hT : ∀ S, u T S = g S)
+    {t : ℝ} (h : t ∈ Icc 0 (T : ℝ)) (S : ℝ) : u t S = localVolPrice ha r T g t S := by
+  obtain rfl : u T = g := funext hT
+  exact eq_feynmanKacValue_of_hasDerivAt (b := fun _ s ↦ r * s) (σ := fun t s _ ↦ a t s)
+    (ha.isTwiceDifferentiableCoeff r).isLipschitzCoeff ht hS hSS hc hct hcS hcSS
+    (fun t h0 h S ↦ by simpa using hpde t h0 h S) hA h S
+
+variable {hB : IsBrownianFamily B ℱ μ} {X : (Unit → ℝ) → Ω → C(ℝ≥0, Unit → ℝ)}
+  {Y : (Unit → ℝ) → Ω → C(ℝ≥0, (Unit → ℝ) →L[ℝ] (Unit → ℝ))}
+
+/-- **The delta of the price at the time zero, along the path.** Let `X S` be the asset price that
+starts at `S`, on any space with a Brownian motion, and let `Y S` be its derivative in the start,
+the solution of the linearised equation (`exists_hasDerivAt_discounted_mean` gives such fields).
+Then the delta `∂V/∂S` at the time zero is `E[e^{-r T} g'(X_T) Y_T]`. -/
+theorem hasDerivAt_localVolPrice (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥0)
+    (hg : Differentiable ℝ g) (hgA : ∀ s, |deriv g s| ≤ A) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hX : IsSDEFlow hB (assetDrift r) (assetDiffusion a) X)
+    (hY : IsTangentFlow hB (assetDrift r) (assetDiffusion a) X Y) (S : ℝ) :
+    HasDerivAt (localVolPrice ha r T g 0) (∫ ω, Real.exp (-(r * T))
+      * (deriv g (X (fun _ ↦ S) ω T ()) * Y (fun _ ↦ S) ω T 1 ()) ∂μ) S := by
+  have hc := ha.isTwiceDifferentiableCoeff r
+  have hX0 (x : Unit → ℝ) : ∀ᵐ ω ∂μ, X x ω 0 = x := ae_of_all _ (hX.start x)
+  have h1 : localVolPrice ha r T g 0
+      = fun S ↦ Real.exp (-(r * T)) * ∫ ω, g (X (fun _ ↦ S) ω T ()) ∂μ := funext fun S ↦ by
+    have h2 := SolvesSDE.integral_exp_mul_eq_feynmanKacValue (T := T) (s := 0)
+      hc.isLipschitzCoeff hBc (Y := X fun _ ↦ S) (by simpa using hX.solves _) (hX0 _)
+      (g := fun x ↦ g (x ())) (hg.continuous.comp (continuous_apply ())) r
+    rw [integral_const_mul] at h2
+    simpa [localVolPrice] using h2.symm
+  rw [h1, integral_const_mul]
+  exact (hY.hasDerivAt_integral_comp hX.solves hX0 hc.toIsDifferentiableCoeff hBc hg hgA T
+    S).const_mul _
+
+/-- The pricing equation for `a (t, S) = 2 + sin S` and the payoff `sin S`. -/
+theorem exists_pricing_equation_sin (r : ℝ) (T : ℝ≥0) :
+    let V := localVolPrice isSmoothLocalVol_two_add_sin r T Real.sin
+    ∃ V_t V_S V_SS : ℝ → ℝ → ℝ,
+      (∀ t : ℝ≥0, 0 < t → t < T → ∀ S,
+        HasDerivAt (fun t ↦ V t S) (V_t t S) t ∧ HasDerivAt (V t) (V_S t S) S ∧
+        HasDerivAt (V_S t) (V_SS t S) S ∧
+        V_t t S + r * S * V_S t S + 1 / 2 * (2 + Real.sin S) ^ 2 * V_SS t S = r * V t S) ∧
+      ∀ S, V T S = Real.sin S :=
+  exists_pricing_equation (A := 1) isSmoothLocalVol_two_add_sin r T Real.contDiff_sin
+    (fun s ↦ by simpa using Real.abs_cos_le_one s) fun s ↦ by simpa using Real.abs_sin_le_one s
 
 end MathFinLib.Examples.PathwiseDelta

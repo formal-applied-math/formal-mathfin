@@ -164,6 +164,10 @@ control_values = [
 process_values = [
   "MathFinLib.valueAt",
 ]
+# A discounted mean under the transition law of a diffusion, without a claim that it is a price.
+transition_means = [
+  "MathFinLib.feynmanKacValue",
+]
 # The market price of risk of stocks: the exposure of least norm that explains their drift.
 risk_exposures = [
   "MathFinLib.riskPrice",

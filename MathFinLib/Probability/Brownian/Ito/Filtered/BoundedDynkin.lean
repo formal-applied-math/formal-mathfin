@@ -22,10 +22,11 @@ is `C²` on an open set containing `K`, without a bound on `f` or its derivative
 and the integrand on the right is integrable for the product of time and probability. The start is
 any random vector that is measurable at time zero, and the Brownian motions have continuous paths.
 
-Two other files have related statements. `ExitDynkin.lean` has inequalities for a solution with
+Three other files have related statements. `ExitDynkin.lean` has inequalities for a solution with
 coefficients that are functions of the state, up to the exit from an open set. `FeynmanKac.lean`
 has the case in which the generator vanishes along the path, with a rate, for a path that need not
-be bounded. Here the generator does not have to vanish.
+be bounded. `SolutionMean.lean` has the formula at a fixed time for a solution with coefficients of
+linear growth and a function with bounded derivatives. Here the generator does not have to vanish.
 
 ## Main results
 
