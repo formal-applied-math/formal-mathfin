@@ -111,6 +111,7 @@ public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
+public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
 public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
@@ -416,6 +417,9 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
+* `Applications.StochasticVolatilityJumpDrift`: the drift that makes the discounted price of a stock
+  with jumps a local martingale for a constant volatility does so for every random volatility which
+  does not anticipate the drivers, so a call is worth at most the stock.
 * `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,
   gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
   Without the stop, the loss passes every credit line with positive probability.

@@ -140,13 +140,6 @@ uses = ["thm:girsanov-brownian-characterisation", "def:continuous-doleans-expone
 area = "probability/brownian"
 
 [[node]]
-label = "thm:ito-levy-formula"
-title = "Itô–Lévy change of variables"
-statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
-uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm", "thm:compensated-poisson-integral"]
-area = "probability/jumps"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."

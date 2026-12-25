@@ -199,7 +199,7 @@
     {
       "id": "pp-poisson-random-measure-exists",
       "name": "Poisson Random Measures Exist",
-      "description": "For every σ-finite measure m on a measurable space S there are a probability space and on it a Poisson random measure N of intensity m: each N(B) is measurable, N(B) has the Poisson law of mean m(B) if m(B) is finite and is almost surely infinite if m(B) = ∞, and for each measurable D the numbers N(C) for all measurable C disjoint from D are jointly independent of N(D), which is equivalent to the independence of the numbers of points in finitely many pairwise disjoint sets. In particular, for every σ-finite ν on E there is one on time × marks with the intensity dt ν(dx) on [0, ∞) × E. The measures N(ω, ·) are not shown to be sums of point masses.",
+      "description": "For every σ-finite measure m on a measurable space S there are a probability space and on it a Poisson random measure N of intensity m: each N(B) is measurable, N(B) has the Poisson law of mean m(B) if m(B) is finite and is almost surely infinite if m(B) = ∞, and for each measurable D the numbers N(C) for all measurable C disjoint from D are jointly independent of N(D), which is equivalent to the independence of the numbers of points in finitely many pairwise disjoint sets. In particular, for every σ-finite ν on E there is one on time × marks with the intensity dt ν(dx) on [0, ∞) × E. That the measures N(ω, ·) are sums of point masses is not part of the statement.",
       "domain": "poisson_processes",
       "code": {
         "lean": "import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\nuniverse u\n\n/-- **Poisson random measures exist**, for every countable sum of finite measures as intensity, so\nfor every σ-finite one. -/\ntheorem poisson_random_measure_exists {S : Type u} [MeasurableSpace S] (m : Measure S) [SFinite m] :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)\n      (N : Ω → Measure S), IsPoissonRandomMeasure N m P :=\n  exists_isPoissonRandomMeasure m\n\n/-- **The jump object of the compensated-Poisson integral exists**: a Poisson random measure on\ntime × marks with the intensity `Leb[0,∞) ⊗ ν`. -/\ntheorem jump_measure_exists {E : Type u} [MeasurableSpace E] (ν : Measure E) [SigmaFinite ν] :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P),\n      Nonempty (PoissonRandomMeasure P ν) :=\n  exists_poissonRandomMeasure ν"
@@ -218,7 +218,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. exists_isPoissonRandomMeasure and exists_poissonRandomMeasure in MathFinLib/Probability/Jumps/PoissonRandomMeasureExistence.lean. S is any measurable space, without a topology. For a finite intensity N is a Poisson number of i.i.d. points (isPoissonRandomMeasure_sum_dirac); in general it is a countable sum of independent such measures (IsPoissonRandomMeasure.sum). SCOPE: some probability space is given, not a Poisson random measure on a space chosen in advance. The definition is equivalent to the one with independent counts of finitely many pairwise disjoint sets (isPoissonRandomMeasure_iff_iIndepFun_count in PoissonRandomMeasureLaplace.lean). It asks for a random measure with these laws and does not contain that N is a sum of point masses, which the book asks for; known is that a set of finite intensity has almost surely a whole number of points. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. exists_isPoissonRandomMeasure and exists_poissonRandomMeasure in MathFinLib/Probability/Jumps/PoissonRandomMeasureExistence.lean. S is any measurable space, without a topology. For a finite intensity N is a Poisson number of i.i.d. points (isPoissonRandomMeasure_sum_dirac); in general it is a countable sum of independent such measures (IsPoissonRandomMeasure.sum). SCOPE: some probability space is given, not a Poisson random measure on a space chosen in advance. The definition is equivalent to the one with independent counts of finitely many pairwise disjoint sets (isPoissonRandomMeasure_iff_iIndepFun_count in PoissonRandomMeasureLaplace.lean). It asks for a random measure with these laws and does not contain that N is a sum of point masses, which the book asks for; a set of finite intensity has almost surely a whole number of points, and for the intensity dt ν(dx) with marks in a standard Borel space N is almost surely such a sum (entry pp-poisson-random-measure-points). Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
@@ -273,6 +273,35 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess and PoissonRandomMeasure.ae_count_instant in MathFinLib/Probability/Jumps/PoissonRandomMeasureCounts.lean. The processes K_k are measurable for the given σ-algebra, which need not be complete, and independent means that the whole paths are independent. The index set of the family may be infinite; the null set may depend on k. SCOPE: sets of marks of infinite intensity have no Poisson process, since they have almost surely infinitely many jumps in each interval of positive length; the second part covers them. The jumps are not enumerated as a sequence of times and marks. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "pp-poisson-random-measure-points",
+      "name": "A Poisson Random Measure in Time and Marks Counts Points",
+      "description": "Let the marks form a standard Borel space E, let ν be a σ-finite measure on E, and let N be a Poisson random measure of intensity dt ν(dx) on [0, ∞) × E. Then almost surely there is a countable set Z of points (s, x) with s > 0, at most one for each time s, such that N(ω, B) is the number of points of Z in B for every measurable B.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonRandomMeasureAtoms\n\nopen MathFinLib MeasureTheory ProbabilityTheory Set\n\ntheorem poisson_random_measure_counts_points {Ω E : Type*} [MeasurableSpace Ω]\n    [MeasurableSpace E] [StandardBorelSpace E] {P : Measure Ω} {ν : Measure E} [SigmaFinite ν]\n    {N : Ω → Measure (ℝ × E)} (hN : IsPoissonRandomMeasure N (referenceIntensity ν) P) :\n    ∀ᵐ ω ∂P, ∃ Z : Set (ℝ × E), Z.Countable ∧ Z ⊆ Ioi 0 ×ˢ univ ∧ InjOn Prod.fst Z ∧\n      N ω = (Measure.count : Measure (ℝ × E)).restrict Z :=\n  hN.ae_exists_eq_count_restrict\n"
+      },
+      "metadata": {
+        "reference": "Last and Penrose, Lectures on the Poisson Process (2017); Applebaum, Lévy Processes and Stochastic Calculus (2009)",
+        "citations": [
+          {
+            "key": "LastPenrose2017",
+            "locator": "cited for the subject, the book was not read"
+          },
+          {
+            "key": "Applebaum2009",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. IsPoissonRandomMeasure.ae_exists_eq_count_restrict in MathFinLib/Probability/Jumps/PoissonRandomMeasureAtoms.lean. The definition of a Poisson random measure here asks for the laws and the independence of the numbers of points only, so this is a theorem and not part of the definition. ν may be infinite. SCOPE: the time axis with marks. For an intensity on another space, where points may be multiple, nothing is stated. The set Z is given scenario by scenario, without a measurable enumeration of its points. Axioms-clean.",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."

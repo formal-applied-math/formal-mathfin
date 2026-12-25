@@ -65,9 +65,12 @@ The next rungs, each carried by an open issue; the blueprint's
   [`hjm-program.md`](hjm-program.md#what-is-open)).
 * **Jumps.** The compound-Poisson jump-diffusion ([#305](https://github.com/formal-applied-math/mathfinlib/issues/305))
   is in the library with càdlàg paths (`exists_jumpDiffusionDrivers`), and its price solves
-  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). It supplies the
-  process for the Itô–Lévy formula ([#132](https://github.com/formal-applied-math/mathfinlib/issues/132))
-  and the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+  `dS = S₋ dX` (`JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral`). With random
+  coefficients it satisfies the Itô–Lévy formula and solves the martingale problem of its generator
+  (`JumpDiffusionDrivers.ito_levy_formula`, `JumpDiffusionDrivers.martingale_generator`); the general
+  form covers infinitely many jumps of finite variation (`IsItoLevyProcess.ito_levy_formula`). Next is
+  the pricing PIDE ([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)). The formula
+  with compensated small jumps is open.
 * **Coherence.** The [pricing trunk](architecture.md#the-pricing-trunk) now connects each
   price in the audited inventory to the shared pricing functional. Connect corpus results to
   proved nodes and add the intermediate theorems that shorten their dependency paths.

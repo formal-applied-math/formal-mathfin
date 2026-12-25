@@ -12022,4 +12022,34 @@
   "latexEnv": "theorem",
   "label": "thm:hjb-viscosity-comparison",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "thm:ito-formula-jumps",
+   "def:filtered-brownian-motion",
+   "def:integral-operator",
+   "thm:general-semimartingale-integral",
+   "thm:quadratic-covariation",
+   "thm:semimartingale-integral",
+   "thm:finite-variation-local-martingale",
+   "def:markov-martingale",
+   "thm:local-martingale-integral",
+   "def:path-covariation",
+   "thm:continuous-martingale-bracket",
+   "thm:local-martingale-integrator",
+   "thm:pathwise-ito-formula",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "def:quadratic-covariation",
+   "thm:isometry-extension"],
+  "title": "Itô–Lévy formula for jumps of finite variation",
+  "text":
+  "Let $W$ be a Brownian motion with continuous paths for a complete filtration,\n  and let $m$ be a random measure on times and marks which is almost surely a sum of unit masses at\n  different times and has the intensity $ds\\otimes\\nu$ for the filtration, $\\nu$ $\\sigma$-finite.\n  Let $X_t=X_0+\\int_0^tb\\,ds+\\int_0^t\\sigma\\,dW+\\int_0^t\\!\\int\\gamma\\,dm$ be adapted and càdlàg\n  with predictable coefficients, $b$ and $\\sigma$ locally bounded and $\\gamma$ integrable against\n  $m$ over bounded times: the jumps have finite variation and are not compensated. Let $f$ be twice\n  continuously differentiable on an open set which $X$ and its left limits do not leave, and let\n  $\\int_0^t\\!\\int|f(X_s+\\gamma)-f(X_s)|\\,d\\nu\\,ds$ be finite for all $t$, almost surely. Then\n  almost surely, for all $t$, $f(X_t)-f(X_0)$ is\n  $\\int_0^tA_sf(X_s)\\,ds+\\int_0^tf'(X_{s-})\\sigma\\,dW$ plus the compensated integral of\n  $f(X_{s-}+\\gamma)-f(X_{s-})$, with\n  $A_sf(x)=bf'(x)+\\tfrac12\\sigma^2f''(x)+\\int[f(x+\\gamma)-f(x)]\\,d\\nu$. Hence the martingale problem\n  and Dynkin's formula (`IsItoLevyProcess.martingale`, `IsItoLevyProcess.dynkin_formula`). The\n  jump-diffusions of \\ref{def:jump-diffusion-drivers} with random coefficients are an example\n  (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks\n  such processes with constant $b$ and $\\sigma$ exist for every $\\sigma$-finite $\\nu$ and every\n  $\\gamma$ which depends on the mark alone, with $\\int\\min(|\\gamma|,1)\\,d\\nu$ finite\n  (`exists_isItoLevyProcess_poissonRandomMeasure`).",
+  "name": "MathFinLib.IsItoLevyProcess.ito_levy_formula",
+  "module": "MathFinLib.Probability.Jumps.ItoLevyGenerator",
+  "line": 407,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-levy-formula",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Jumps/ItoLevyGenerator.lean"}]

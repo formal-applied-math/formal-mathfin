@@ -333,6 +333,7 @@ import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Probability.Jumps.PoissonThinning
 import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
 import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
+import MathFinLib.Probability.Jumps.PoissonItoLevy
 import MathFinLib.Risk.AcceptanceSet
 import MathFinLib.Risk.ScenarioGradient
 import MathFinLib.Risk.EntropicRisk
@@ -1129,7 +1130,9 @@ attribute [blueprint "thm:poisson-random-measure-counts"
   $N((0,t] \times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a
   Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost
   surely, there is at most one jump at every instant, for all marks together
-  (`PoissonRandomMeasure.ae_count_instant`). -/)]
+  (`PoissonRandomMeasure.ae_count_instant`). If the marks lie in a standard Borel space, $N$ is
+  almost surely the counting measure of a countable set of points
+  (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`). -/)]
   MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess
 
 attribute [blueprint "thm:compensated-poisson-integral"
@@ -1153,7 +1156,8 @@ attribute [blueprint "thm:compensated-poisson-stochastic-integral"
   finite and let $\tilde N_t(A)=N((0,t]\times A)-t\,\nu(A)$. For a complete filtration containing the
   history of $N$ and a predictable locally bounded $H$, the stochastic integral against the process
   $\tilde N(A)$ is, almost surely for all $t$,
-  $\int_{(0,t]\times A}H_s\,N(ds,dx)-\nu(A)\int_0^tH_s\,ds$ (`stochInt_compensatedProcess_ae_eq`). If
+  $\int_{(0,t]\times A}H_s\,N(ds,dx)-\nu(A)\int_0^tH_s\,ds$ (`stochInt_compensatedProcess_ae_eq`,
+  `compensatedMarkIntegral_indicator_fst`). If
   $H$ is bounded and predictable for the history, it is at each time $T$ the $L^2$ integral of
   $H_s\mathbf 1_{(0,T]\times A}$, so it is square-integrable with mean $0$ and
   second moment $\nu(A)\,\mathbb E\int_0^TH_s^2\,ds$ (`integral_sq_stochInt_compensatedProcess`). -/)]
@@ -7348,6 +7352,29 @@ attribute [blueprint "thm:jump-diffusion-price-equation"
   discounted price is a martingale if and only if $k=\Lambda(E[e^J]-1)$
   (`JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff`). -/)]
   MathFinLib.JumpDiffusionDrivers.jumpDiffusionPrice_ae_eq_add_integral
+
+attribute [blueprint "thm:ito-levy-formula"
+  (title := "Itô–Lévy formula for jumps of finite variation")
+  (uses := ["thm:ito-formula-jumps", "thm:general-semimartingale-integral", "def:brownian-motion"])
+  (statement := /-- Let $W$ be a Brownian motion with continuous paths for a complete filtration,
+  and let $m$ be a random measure on times and marks which is almost surely a sum of unit masses at
+  different times and has the intensity $ds\otimes\nu$ for the filtration, $\nu$ $\sigma$-finite.
+  Let $X_t=X_0+\int_0^tb\,ds+\int_0^t\sigma\,dW+\int_0^t\!\int\gamma\,dm$ be adapted and càdlàg
+  with predictable coefficients, $b$ and $\sigma$ locally bounded and $\gamma$ integrable against
+  $m$ over bounded times: the jumps have finite variation and are not compensated. Let $f$ be twice
+  continuously differentiable on an open set which $X$ and its left limits do not leave, and let
+  $\int_0^t\!\int|f(X_s+\gamma)-f(X_s)|\,d\nu\,ds$ be finite for all $t$, almost surely. Then
+  almost surely, for all $t$, $f(X_t)-f(X_0)$ is
+  $\int_0^tA_sf(X_s)\,ds+\int_0^tf'(X_{s-})\sigma\,dW$ plus the compensated integral of
+  $f(X_{s-}+\gamma)-f(X_{s-})$, with
+  $A_sf(x)=bf'(x)+\tfrac12\sigma^2f''(x)+\int[f(x+\gamma)-f(x)]\,d\nu$. Hence the martingale problem
+  and Dynkin's formula (`IsItoLevyProcess.martingale`, `IsItoLevyProcess.dynkin_formula`). The
+  jump-diffusions of \ref{def:jump-diffusion-drivers} with random coefficients are an example
+  (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks
+  such processes with constant $b$ and $\sigma$ exist for every $\sigma$-finite $\nu$ and every
+  $\gamma$ which depends on the mark alone, with $\int\min(|\gamma|,1)\,d\nu$ finite
+  (`exists_isItoLevyProcess_poissonRandomMeasure`). -/)]
+  MathFinLib.IsItoLevyProcess.ito_levy_formula
 
 attribute [blueprint "thm:jump-ruin-probability"
   (title := "The probability that no jump ruins a position")

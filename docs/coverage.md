@@ -714,6 +714,47 @@ second derivative of a convex function; the contributions at a given vector of s
 state space; that the derivative of the contributions is `0` almost everywhere for expected
 shortfall.
 
+### The Itô–Lévy formula (2026-12-25)
+
+Two new `full` entries in benchmarks/stochastic_calculus.json and one in
+benchmarks/poisson_processes.json. Ten new modules: `MarkIntegral`, `JumpIntensity`, `JumpMeasure`,
+`MarkedPointMeasure`, `PoissonRandomMeasureAtoms`, `ItoLevyFormula`, `ItoLevyGenerator` and
+`PoissonItoLevy` in `Probability/Jumps`, `Probability/Analysis/NatValuedMeasure` and
+`Models/Jumps/JumpDiffusionIto`.
+
+- `sc-ito-levy-formula`: a jump-diffusion `X` has the drift `b`, the volatility `σ`, both adapted with
+  continuous paths, and compound Poisson jumps of rate `Λ` and law `ν`. For every `f` of class `C²`,
+  almost surely for all `t`, `f (X_t)` is given by Itô's formula with the sum of the jumps of `f (X)`
+  (`JumpDiffusionDrivers.ito_levy_formula`). If `σ` and `f'` are bounded, and `f` is bounded or the
+  jumps have a first moment, then `f (X_t) − f (X_0)` minus the time integral of
+  `b f' + ½σ² f'' + Λ ∫ (f (x + y) − f (x)) ν(dy)` is a martingale
+  (`JumpDiffusionDrivers.martingale_generator`). For unbounded coefficients it is a local martingale,
+  if `∫ |f (x + y) − f (x)| ν(dy)` is locally bounded in `x`
+  (`JumpDiffusionDrivers.exists_isLocalMartingale_generator`).
+- `sc-ito-levy-infinite-activity`: for every σ-finite `ν` with `∫ min(|y|, 1) ν(dy)` finite, also an
+  infinite one, there is a process with constant drift and volatility whose jumps are the points of a
+  Poisson random measure of intensity `dt ⊗ ν` (`exists_isItoLevyProcess_poissonRandomMeasure`), and it
+  solves the martingale problem of its generator for `f` with `f` and `f'` bounded.
+- `pp-poisson-random-measure-points`: for marks in a standard Borel space and a σ-finite `ν`, a
+  Poisson random measure of intensity `dt ⊗ ν` is almost surely the counting measure of a countable
+  set of points, with at most one point at each time
+  (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`).
+
+The general form is `IsItoLevyProcess.ito_levy_formula`. The coefficients are predictable, the jump is
+a predictable field of the time and the mark, `f` is `C²` on an open set, and the random measure of
+the jumps has the intensity `dt ⊗ ν` for the filtration (`HasJumpIntensity`), which does not ask for
+independent increments. It rests on the compensation formula for predictable fields
+(`HasJumpIntensity.aestronglyMeasurable_lintegral_and_eq`).
+
+[`StochasticVolatilityJumpDrift`](../MathFinLibExamples/Applications/StochasticVolatilityJumpDrift.lean)
+shows that the drift which compensates the jumps for a constant volatility makes the discounted price
+a local martingale for every random volatility.
+
+Not proved: the formula for compensated small jumps, `∫ ∫ γ (dN − dt ν(dy))` with only `∫ γ² dν`
+finite, so that processes whose jumps have infinite variation are not covered; the formula for several
+such processes at once with their generator; and the pricing equation of a jump-diffusion
+([#133](https://github.com/formal-applied-math/mathfinlib/issues/133)).
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
@@ -1027,9 +1068,9 @@ a fraction of its claim at every credit event, and
 [`OrderFlow`](../MathFinLibExamples/Applications/OrderFlow.lean) asks how long a market maker waits on
 each side.
 
-Not proved: that a Poisson random measure is almost surely a sum of point masses, that its law is
-determined by the Laplace functional, and the enumeration of its jumps as a sequence of times and
-marks.
+Not proved: that the law of a Poisson random measure is determined by the Laplace functional, and the
+enumeration of its jumps as a sequence of times and marks. That it is almost surely a sum of point
+masses, for the time axis with standard Borel marks, is in the section above.
 
 ### Rho from the payoff (2026-12-25)
 
@@ -2625,8 +2666,9 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   never hurt the holder (`MathFinLib.Market.theta_gamma_le_value_sub_sum_holdingGain`).
 
 Not proved: the formula for convex functions which are not C² (Tanaka, Meyer), functions given on an
-open set which the left limits may leave, the integral against the jump measure of a Poisson random
-measure (`thm:ito-levy-formula`), and any statement that `v` prices or replicates the option.
+open set which the left limits may leave, and any statement that `v` prices or replicates the option.
+The sum over the jumps as an integral against the measure of the jumps, with its compensator, is in
+the section on the Itô–Lévy formula (`thm:ito-levy-formula`).
 
 The [worked example](../MathFinLibExamples/Applications/DeltaHedgeJumps.lean) gives a lower bound for
 the loss of a desk which has sold a hedged straddle when the price gaps.
