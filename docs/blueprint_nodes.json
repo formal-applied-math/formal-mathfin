@@ -1194,7 +1194,7 @@
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalPrice_differentiableAt_spatial",
   "module":
   "MathFinLib.Models.BlackScholes.American.Stopping.Regularity.SpatialRegularity",
-  "line": 82,
+  "line": 83,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:american-put-smooth-fit",
@@ -4785,7 +4785,7 @@
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq",
   "module":
   "MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut",
-  "line": 453,
+  "line": 445,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:perpetual-american",
