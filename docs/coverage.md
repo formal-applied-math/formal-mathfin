@@ -10231,6 +10231,32 @@ ask, and its liquidation value is at most its value at that price
 The blueprint node `thm:shadow-price-finite` was reworded: the condition on consumption is part of its
 statement.
 
+### The StableSwap invariant: unique positive total and its two limits (2026-12-25)
+
+One `full` entry, `mf-stableswap-invariant`, in `MathFinLib/Markets/DeFi/StableSwap.lean`.
+Egorov's StableSwap invariant `A·n^n·∑xᵢ + D = A·D·n^n + D^{n+1}/(n^n·∏xᵢ)` is transcribed
+in the whitepaper's printed form (`stableswapResidual`, the balances in its equal-price
+units), and the two limits it states are proved exactly. For positive balances and `A ≥ 0`
+the equation has at most one positive solution in `D` (`stableswap_root_unique`; an identity
+cancels the equation's linear part against the difference of powers) and has one
+(`stableswap_root_exists`; explicit at `A = 0`, the intermediate value theorem at `A > 0`).
+At `A = 0` the equation is `D^n = n^n·∏xᵢ`, the whitepaper's constant-product limit
+(`stableswap_zero_root_eq`); at two tokens the total is
+`D = 2 · constantMeanInvariant ![x, y] ![1/2, 1/2]`
+(`stableswap_two_zero_eq_constantMean`, the library's constant-mean invariant whose square is
+the constant product), and the library's constant-product swap keeps the point on the same
+`A = 0` surface (`stableswap_two_zero_swap_preserves`) — the bridge to the constant-product
+pool. For `A > 0` the root's deviation from the constant-sum value `∑xᵢ` is exactly
+`(D^{n+1}/(n^n·∏xᵢ) − D)/(A·n^n)` (`stableswap_sum_deviation`), at most an explicit
+`A`-independent constant over `A·n^n` once `A·n^n ≥ 2` (`stableswap_sum_deviation_le`) — the
+whitepaper's constant-sum limit. The corpus counts go 1575 to 1576, full 1537 to 1538.
+
+Not proved: the whitepaper's iterative solution for `D` (its convergence is reported
+empirically there; uniqueness and existence here make the value it hunts well defined), the
+whitepaper's fixed per-trade fee (it prints no fee formula), and the marginal-price formula
+of the invariant surface, which needs the implicit differentiation of the level set and is
+left as future work.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
