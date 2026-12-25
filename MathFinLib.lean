@@ -326,6 +326,7 @@ public import MathFinLib.Probability.Analysis.WeakStarConvergence
 public import MathFinLib.Probability.Analysis.BoundedConvergenceCone
 public import MathFinLib.Probability.Analysis.BoundedDensity
 public import MathFinLib.Probability.Analysis.ConvexCombinationLimit
+public import MathFinLib.Probability.Analysis.ClosedOperatorLimits
 public import MathFinLib.Probability.Analysis.FatouClosure
 public import MathFinLib.Probability.Analysis.MomentPerturbation
 public import MathFinLib.Probability.Analysis.MomentDensity
@@ -628,6 +629,9 @@ public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 -- Weak uniqueness for the constant-coefficient integrated weak forward equation, via
 -- the characteristic-function/Groenwall method
 public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
+public import MathFinLib.Probability.Gaussian.IsonormalProcess
+public import MathFinLib.Probability.Gaussian.MalliavinDerivative
+public import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
 -- Stochastic Fubini for a continuous linear L²-integral, and its Itô and Wiener instances
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniIto
