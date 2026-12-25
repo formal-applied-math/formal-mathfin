@@ -506,6 +506,40 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### The Burkholder–Davis–Gundy inequalities and the moments of Itô integrals (2026-12-25)
+
+Three new `full` entries: `sc-burkholder-davis-gundy` and `sc-ito-integral-moments` in
+benchmarks/stochastic_calculus.json and `cm-doob-llogl` in benchmarks/continuous_martingales.json.
+Modules: [`BurkholderDavisGundy`](../MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean),
+[`ItoMoments`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean) and
+[`DoobLLogL`](../MathFinLib/Probability/Martingales/DoobLLogL.lean). Blueprint:
+`thm:burkholder-davis-gundy` and `thm:ito-integral-moments`.
+
+Proved, with all moments as integrals in `[0, ∞]`:
+
+- For an adapted continuous local martingale `M` from zero with bracket `A` and every `p > 0`, the
+  moments `E sup_{t ≤ T} |M_t|^p` and `E A_T^{p/2}` are at most `2^{p(p+5)/2+1}` times each other
+  (`MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le`,
+  `MathFinLib.IsLocalBracket.lintegral_rpow_le`). The same holds over all times
+  (`MathFinLib.IsLocalBracket.lintegral_iSup_rpow_le_and`).
+- For a process `dM = ∑ⱼ φⱼ dBʲ` on `[0, T]` and every `p > 0`, the maximum has a finite `p`-th moment
+  exactly when `|M_0|` and the root of the energy, `(∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2}`, have one
+  (`MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff`).
+- Predictable integrands for which the root of the energy has a finite mean, and an integrable start
+  known at time zero, give a true martingale with continuous paths for the filtration with the null
+  sets added (`MathFinLib.HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`). The Itô
+  isometry asks for a finite mean of the energy itself.
+- `E sup_{t ≤ T} ‖X_t‖ ≤ e/(e−1) (1 + E ‖X_T‖ log⁺ ‖X_T‖)` for martingales with right-continuous paths
+  in a Banach space, under a probability measure
+  (`MeasureTheory.Martingale.lintegral_iSup_le_posLog_le`).
+
+The example `LargestLoss` applies the inequalities at `p = 1` to a self-financing portfolio without a
+credit limit: its mean gain is zero, and the mean of its largest loss is at most 16 times the mean
+root of its integrated squared exposure.
+
+Not proved: the inequalities for martingales with jumps, the best constants, and a converse of the
+bound at exponent one.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
@@ -2014,8 +2048,10 @@ mathematics is in the textbooks.
   under it, and a total gain which is bounded below on `[0, T]` and nonnegative at a time vanishes
   there (`MathFinLib.Market.no_arbitrage_sum_holdingGain`).
 
-Not proved: sums along partitions by stopping times, and the stronger inequalities of Burkholder,
-Davis and Gundy. The predictable bracket is the compensator of `[M, M]`
+Not proved: sums along partitions by stopping times, and the inequalities of Burkholder, Davis and
+Gundy for martingales with jumps. For continuous local martingales they are in a section of
+2026-12-25 (`MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le`,
+`MathFinLib.IsLocalBracket.lintegral_rpow_le`). The predictable bracket is the compensator of `[M, M]`
 (`MathFinLib.isPredictableBracket_iff_covariation`). Itô's formula with jumps is in the section
 above. The first fundamental theorem for prices with jumps and the integral of processes which are
 not locally bounded are in the sections of 2026-12-24.

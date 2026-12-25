@@ -398,3 +398,19 @@ continuity, so the joint law of the maximum and the endpoint is not stated."""
 also = [
   "ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici",
 ]
+
+[[landmark]]
+decl = "MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le"
+title = "The Burkholder–Davis–Gundy inequalities"
+summary = """For a continuous local martingale from zero and every p > 0, the p-th moment of the \
+maximum up to T and the moment of order p/2 of the bracket at T are at most a constant times each \
+other, and the constant depends on p only. So an Itô integral whose integrated squared integrand has \
+a finite moment of order 1/2 is a true martingale with an integrable maximum."""
+scope = """Continuous paths and real values only; martingales with jumps are not covered. The \
+constant 2^(p(p+5)/2+1) is not the best one. The bracket is a hypothesis; on a complete filtration it \
+exists."""
+also = [
+  "MathFinLib.IsLocalBracket.lintegral_rpow_le",
+  "MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff",
+  "MathFinLib.HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top",
+]

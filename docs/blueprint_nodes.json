@@ -7654,7 +7654,7 @@
   "A continuous adapted local martingale $M$ started at $0$, on a complete\n  filtration, has a continuous adapted nondecreasing process $A$ with $M^2-A$ a local martingale\n  (`exists_isLocalBracket`). It is unique up to indistinguishability (`IsLocalBracket.ae_eq`), and\n  the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly\n  on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`).",
   "name": "MathFinLib.exists_isLocalBracket",
   "module": "MathFinLib.Probability.Martingales.LocalBracket",
-  "line": 242,
+  "line": 244,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:continuous-martingale-bracket",
@@ -10898,6 +10898,7 @@
    "def:common-filtration-ito-integral",
    "thm:doob-maximal-inequality",
    "def:local-martingale",
+   "thm:ito-process-local-martingale-iff-zero-drift",
    "thm:isometry-extension",
    "def:full-horizon-ito-integral",
    "thm:stopped-local-ito-energy"],
@@ -10937,6 +10938,7 @@
    "def:common-filtration-ito-integral",
    "thm:doob-maximal-inequality",
    "def:local-martingale",
+   "thm:ito-process-local-martingale-iff-zero-drift",
    "thm:martingale-representation-vector",
    "thm:isometry-extension",
    "def:full-horizon-ito-integral",
@@ -10972,7 +10974,7 @@
   "name":
   "MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration",
   "module": "MathFinLib.Probability.Brownian.SDE.BackwardEquation",
-  "line": 1232,
+  "line": 1230,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:bsde-lipschitz",
@@ -11196,4 +11198,44 @@
   "latexEnv": "theorem",
   "label": "thm:marchenko-pastur-mean",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"},
+ {"uses":
+  ["thm:burkholder-davis-gundy",
+   "def:brownian-motion",
+   "thm:ito-process-local-martingale-iff-zero-drift",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "thm:ito-formula-predictable-coefficients",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "thm:stopped-local-ito-energy"],
+  "title": "Moments of Itô integrals and true martingales",
+  "text":
+  "Let $dM=\\sum_j\\varphi_j\\,dB^j$ on $[0,T]$ for a finite Brownian family with\n  continuous paths, with predictable $\\varphi_j$ that are square integrable in time along almost\n  every path. For every $p>0$, $E\\sup_{t\\le T}|M_t|^p$ is finite if and only if $E|M_0|^p$ and\n  $E\\bigl(\\int_0^T\\sum_j\\varphi_j^2\\,ds\\bigr)^{p/2}$ are. Predictable $\\varphi_j$ with\n  $E\\bigl(\\int_0^T\\sum_j\\varphi_j^2\\,ds\\bigr)^{1/2}<\\infty$ and an integrable start known at time\n  zero give a true martingale with continuous paths for the filtration with the null sets added\n  (`HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`).",
+  "name": "MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff",
+  "module": "MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments",
+  "line": 277,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-integral-moments",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean"},
+ {"uses":
+  ["def:local-martingale",
+   "thm:continuous-martingale-bracket",
+   "thm:doob-maximal-inequality"],
+  "title":
+  "The Burkholder–Davis–Gundy inequalities for continuous local martingales",
+  "text":
+  "Let $M$ be an adapted continuous local martingale started at $0$ with bracket\n  $A$. For every $p>0$ and $T$, $E\\sup_{t\\le T}|M_t|^p\\le C_p\\,E A_T^{p/2}$ and\n  $E A_T^{p/2}\\le C_p\\,E\\sup_{t\\le T}|M_t|^p$ (`IsLocalBracket.lintegral_rpow_le`), with\n  $C_p=2^{p(p+5)/2+1}$, which is not the best constant. The same holds over all times\n  (`IsLocalBracket.lintegral_iSup_rpow_le_and`). Neither side is assumed to be finite, and the\n  filtration need not be complete. Martingales with jumps are not covered.",
+  "name": "MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le",
+  "module": "MathFinLib.Probability.Martingales.BurkholderDavisGundy",
+  "line": 347,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:burkholder-davis-gundy",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"}]

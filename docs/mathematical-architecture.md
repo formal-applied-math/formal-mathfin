@@ -96,7 +96,9 @@ filtration is an Itô integral, which is completeness.
   `exists_replicating_holdings_ae_unique` (`Pricing/VectorMarketCompleteness.lean`).
 * Bracket: `condExp_band_second_moment` (`Probability/Martingales/PointwiseBracket.lean`) for an Itô
   integral, and `exists_isLocalBracket` (`Probability/Martingales/LocalBracket.lean`) for any
-  continuous local martingale, as the limit of sums of squared increments.
+  continuous local martingale, as the limit of sums of squared increments. Its moments and those of
+  the maximum are compared in `Probability/Martingales/BurkholderDavisGundy.lean`, and for sums of
+  Itô integrals in `Probability/Brownian/Ito/Filtered/ItoMoments.lean`.
 * The integral against a continuous semimartingale, for a predictable locally bounded integrand:
   `IsSemimartingaleDecomposition.exists_integral`
   (`Probability/Martingales/SemimartingaleIntegral.lean`).

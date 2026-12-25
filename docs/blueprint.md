@@ -443,6 +443,7 @@ graph TD
   binomialAmericanHedge["The binomial exercise value is the least hedging capital"]:::proved
   boundedSemistaticSuperhedging["Calibrated valuation and Fatou coverage"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
+  burkholderDavisGundy["The Burkholder–Davis–Gundy inequalities for continuous local martingales"]:::proved
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
@@ -708,6 +709,7 @@ graph TD
   hjbVerification["Verification for the Hamilton–Jacobi–Bellman equation"]:::proved
   hjmBondDynamics["HJM bond-price dynamics"]:::proved
   indifferencePriceSuperhedgingLimit["The indifference price for large risk aversion"]:::proved
+  itoIntegralMoments["Moments of Itô integrals and true martingales"]:::proved
   jumpRiskPremium["The premium for jump risk in a jump-diffusion"]:::proved
   kramkovSchachermayer["Kramkov–Schachermayer: utility maximisation in an incomplete market"]:::proved
   kunitaWatanabeDecomposition["The decomposition of Galtchouk, Kunita and Watanabe"]:::proved
@@ -1686,6 +1688,9 @@ graph TD
   commonFiltrationItoIntegral --> bracketCompensator
   fullHorizonItoIntegral --> bracketCompensator
   isometryExtension --> bracketCompensator
+  localMartingale --> burkholderDavisGundy
+  continuousMartingaleBracket --> burkholderDavisGundy
+  doobMaximalInequality --> burkholderDavisGundy
   exDividendPrice --> cashflowDeflatedGains
   market --> cashflowDeflatedGains
   contract --> cashflowExDividendNumeraire
@@ -3793,6 +3798,18 @@ graph TD
   jumpSuperhedging --> indifferencePriceSuperhedgingLimit
   localMartingaleIntegrator --> indifferencePriceSuperhedgingLimit
   minimalEntropyMartingaleMeasure --> indifferencePriceSuperhedgingLimit
+  brownianFamily --> itoIntegralMoments
+  brownianMotion --> itoIntegralMoments
+  commonFiltrationItoIntegral --> itoIntegralMoments
+  fullHorizonItoIntegral --> itoIntegralMoments
+  localItoPathwiseSquareIntegrable --> itoIntegralMoments
+  localMartingale --> itoIntegralMoments
+  burkholderDavisGundy --> itoIntegralMoments
+  doobMaximalInequality --> itoIntegralMoments
+  isometryExtension --> itoIntegralMoments
+  itoFormulaPredictableCoefficients --> itoIntegralMoments
+  itoProcessLocalMartingaleIffZeroDrift --> itoIntegralMoments
+  stoppedLocalItoEnergy --> itoIntegralMoments
   brownianMotion --> jumpRiskPremium
   densityProcess --> jumpRiskPremium
   integralOperator --> jumpRiskPremium
@@ -3871,6 +3888,7 @@ graph TD
   doobMaximalInequality --> mertonExponentialConstraints
   isometryExtension --> mertonExponentialConstraints
   itoFormulaPredictableCoefficients --> mertonExponentialConstraints
+  itoProcessLocalMartingaleIffZeroDrift --> mertonExponentialConstraints
   kazamakiBmo --> mertonExponentialConstraints
   stoppedLocalItoEnergy --> mertonExponentialConstraints
   admissibleGain --> robustUtilityDuality
@@ -4189,6 +4207,7 @@ graph TD
   doobMaximalInequality --> exponentialUtilityConstraints
   isometryExtension --> exponentialUtilityConstraints
   itoFormulaPredictableCoefficients --> exponentialUtilityConstraints
+  itoProcessLocalMartingaleIffZeroDrift --> exponentialUtilityConstraints
   kazamakiBmo --> exponentialUtilityConstraints
   martingaleRepresentationVector --> exponentialUtilityConstraints
   stoppedLocalItoEnergy --> exponentialUtilityConstraints
@@ -4880,6 +4899,7 @@ graph TD
 | `thm:binomial-american-hedge` The binomial exercise value is the least hedging capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:bounded-semistatic-superhedging` Calibrated valuation and Fatou coverage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-semistatic-superhedging%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
+| `thm:burkholder-davis-gundy` The Burkholder–Davis–Gundy inequalities for continuous local martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aburkholder-davis-gundy%22%20in%3Abody) |
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
@@ -5145,6 +5165,7 @@ graph TD
 | `thm:hjb-verification` Verification for the Hamilton–Jacobi–Bellman equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification%22%20in%3Abody) |
 | `thm:hjm-bond-dynamics` HJM bond-price dynamics | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-dynamics%22%20in%3Abody) |
 | `thm:indifference-price-superhedging-limit` The indifference price for large risk aversion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aindifference-price-superhedging-limit%22%20in%3Abody) |
+| `thm:ito-integral-moments` Moments of Itô integrals and true martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-moments%22%20in%3Abody) |
 | `thm:jump-risk-premium` The premium for jump risk in a jump-diffusion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-risk-premium%22%20in%3Abody) |
 | `thm:kramkov-schachermayer` Kramkov–Schachermayer: utility maximisation in an incomplete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akramkov-schachermayer%22%20in%3Abody) |
 | `thm:kunita-watanabe-decomposition` The decomposition of Galtchouk, Kunita and Watanabe | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akunita-watanabe-decomposition%22%20in%3Abody) |

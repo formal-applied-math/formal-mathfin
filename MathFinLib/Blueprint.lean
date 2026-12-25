@@ -416,6 +416,7 @@ import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 import MathFinLib.Probability.Martingales.LocalBracket
+import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 import MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral
@@ -442,6 +443,7 @@ import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
 import MathFinLib.Models.Jumps.JumpDiffusionMerton
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
 import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 import MathFinLib.Pricing.RobustAmericanPrice
@@ -553,6 +555,17 @@ attribute [blueprint "thm:continuous-martingale-bracket"
   the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly
   on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`). -/)]
   MathFinLib.exists_isLocalBracket
+
+attribute [blueprint "thm:burkholder-davis-gundy"
+  (title := "The Burkholder–Davis–Gundy inequalities for continuous local martingales")
+  (uses := ["def:local-martingale", "thm:continuous-martingale-bracket"])
+  (statement := /-- Let $M$ be an adapted continuous local martingale started at $0$ with bracket
+  $A$. For every $p>0$ and $T$, $E\sup_{t\le T}|M_t|^p\le C_p\,E A_T^{p/2}$ and
+  $E A_T^{p/2}\le C_p\,E\sup_{t\le T}|M_t|^p$ (`IsLocalBracket.lintegral_rpow_le`), with
+  $C_p=2^{p(p+5)/2+1}$, which is not the best constant. The same holds over all times
+  (`IsLocalBracket.lintegral_iSup_rpow_le_and`). Neither side is assumed to be finite, and the
+  filtration need not be complete. Martingales with jumps are not covered. -/)]
+  MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le
 
 attribute [blueprint "thm:local-martingale-integral"
   (title := "The stochastic integral against a continuous local martingale")
@@ -998,6 +1011,19 @@ attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   $s\le T$. The noise part has a version that is a continuous local martingale, and a continuous local
   martingale of finite variation is constant. -/)]
   MathFinLib.HasItoDifferential.isLocalMartingale_iff
+
+attribute [blueprint "thm:ito-integral-moments"
+  (title := "Moments of Itô integrals and true martingales")
+  (uses := ["thm:burkholder-davis-gundy", "def:brownian-family",
+    "def:local-ito-pathwise-square-integrable", "thm:ito-process-local-martingale-iff-zero-drift"])
+  (statement := /-- Let $dM=\sum_j\varphi_j\,dB^j$ on $[0,T]$ for a finite Brownian family with
+  continuous paths, with predictable $\varphi_j$ that are square integrable in time along almost
+  every path. For every $p>0$, $E\sup_{t\le T}|M_t|^p$ is finite if and only if $E|M_0|^p$ and
+  $E\bigl(\int_0^T\sum_j\varphi_j^2\,ds\bigr)^{p/2}$ are. Predictable $\varphi_j$ with
+  $E\bigl(\int_0^T\sum_j\varphi_j^2\,ds\bigr)^{1/2}<\infty$ and an integrable start known at time
+  zero give a true martingale with continuous paths for the filtration with the null sets added
+  (`HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`). -/)]
+  MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff
 
 attribute [blueprint "def:brownian-natural-filtration"
   (title := "Natural Brownian filtration")
