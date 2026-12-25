@@ -47,7 +47,8 @@ open scoped NNReal
 
 namespace MathFinLib.HJM.HJMModel
 
-open ItoIntegralL2 WienerIntegralL2 ItoIntegralProcessGeneral
+open ItoIntegralL2 WienerIntegralL2
+open FilteredIto FilteredIto.CommonNoise
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBm : ∀ s, Measurable (B s)}
@@ -131,15 +132,12 @@ theorem shortRate_eq {t : ℝ≥0} (ht : t ≤ H) :
 /-- On continuous Brownian paths the HJM diagonal admits the library's Gaussian rate
 as a modification. The latter solves the Hull–White SDE on the whole horizon. -/
 theorem shortRate_sde (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hθ : Continuous θ) :
-    (∀ t, t ≤ H → M.shortRate t =ᵐ[μ] Rates.gaussRatePath θ κ σ r₀ μ hBm H t) ∧
-    ∀ᵐ ω ∂μ, ∀ t ∈ Icc (0 : ℝ≥0) H,
-      Rates.gaussRatePath θ κ σ r₀ μ hBm H t ω =
-        r₀ + ∫ s in Ioc 0 t, (θ s - κ * Rates.gaussRatePath θ κ σ r₀ μ hBm H s ω) ∂timeMeasure
-          + ItoIntegralLocalised.predItoIntegral (μ := μ) H hBm
-            (isStronglyPredictable_const hBm σ) t ω := by
-  refine ⟨fun t ht ↦ ?_, Rates.gaussRatePath_solves_sde hB hBm hBc H θ hθ κ σ r₀⟩
-  exact (h.shortRate_eq hκ ht).trans
-    (Rates.shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ ht)
+    (∀ t ≤ H, M.shortRate t =ᵐ[μ] Rates.gaussRatePath θ κ σ r₀ B t) ∧
+      IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hBm)) (fun t r ↦ θ t - κ * r)
+        (fun _ _ _ ↦ σ) H (fun _ ↦ r₀) (Rates.gaussRatePath θ κ σ r₀ B) :=
+  ⟨fun t ht ↦ (h.shortRate_eq hκ ht).trans
+    (Rates.shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ t),
+    Rates.isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hBm) hBc hθ κ σ r₀ H⟩
 
 omit h in
 private lemma integral_forward (hθ : Continuous θ) (σ r₀ z : ℝ) {t T : ℝ≥0} (ht : t ≤ T) :
@@ -152,7 +150,7 @@ private lemma integral_forward (hθ : Continuous θ) (σ r₀ z : ℝ) {t T : �
   have hc : Continuous fun u : ℝ ↦ σ ^ 2 / (2 * κ ^ 2) *
       (1 - Real.exp (-(κ * (u - t)))) ^ 2 := by fun_prop
   have he : Continuous fun u : ℝ ↦ Real.exp (-(κ * (u - t))) * z := by fun_prop
-  have hm := Rates.continuous_deterministic θ hθ κ r₀
+  have hm := HullWhite.continuous_deterministic θ hθ κ r₀
   have shift (g : ℝ → ℝ) :
       (∫ u in (t : ℝ)..T, g (u - t)) = ∫ s in (0 : ℝ)..((T - t : ℝ≥0) : ℝ), g s := by
     rw [intervalIntegral.integral_comp_sub_right, sub_self, NNReal.coe_sub ht]
@@ -183,7 +181,7 @@ theorem bond_affine (hθ : Continuous θ) {t T : ℝ≥0} (ht : t ≤ T) (htH : 
   let Z := vasicekDiffusionTerm hB κ σ hκ.le t
   have hz : Measurable Z := measurable_const.mul (Lp.stronglyMeasurable _).measurable
   have hG : Measurable (fun p : ℝ≥0 × Ω ↦ G p.1 (Z p.2)) := by
-    have hd := (Rates.continuous_deterministic θ hθ κ r₀).measurable
+    have hd := (HullWhite.continuous_deterministic θ hθ κ r₀).measurable
     unfold G
     fun_prop
   have hs : ∀ᵐ ω ∂μ, ∀ᵐ u ∂timeMeasure.restrict (Ioc t T), M.fwd t u ω = G u (Z ω) := by

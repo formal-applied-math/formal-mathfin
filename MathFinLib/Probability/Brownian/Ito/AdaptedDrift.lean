@@ -10,7 +10,7 @@ public import MathFinLib.Probability.Brownian.Ito.DriftRiemannConvergence
 
 /-! # The drift of an Itô process with adapted coefficients
 
-The drift part of the adapted-coefficient Itô formula (`ItoFormulaAdapted`). For a bounded adapted
+The drift of an Itô process with adapted coefficients. For a bounded adapted
 drift rate `b` with continuous paths, the pathwise integral `A_t = ∫₀ᵗ b_s ds` is taken as it
 stands, with no modification:
 
@@ -28,10 +28,6 @@ stands, with no modification:
 
 * `driftPath`: the drift path `A_t(ω) = ∫₀ᵗ b_s(ω) ds` (`DriftPath`, the path-level half of this
   development).
-
-The pathwise limit process `driftContinuousMod` of the `L²` drift operator is this path for the
-rate `(s, ω) ↦ ⇑g (s, ω)`: `driftContinuousMod_ae_eq_driftPath` gives, for each `t ≤ T`, almost
-surely `driftContinuousMod T hBmeas g t ω = driftPath (fun s ω ↦ ⇑g (s, ω)) t ω`.
 
 ## Main results
 

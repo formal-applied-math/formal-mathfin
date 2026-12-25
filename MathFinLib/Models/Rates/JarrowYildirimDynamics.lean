@@ -63,11 +63,9 @@ the `S`-forward measure of `1/ε`. Its density is `dQʳ/dQn = ε`.
 One-time laws only; this is not the SDE statement of Bagaria's eq. (17.9) or Calculation 17.7.
 The mean shift is a statement about the terminal distribution of the real rate at `S`: that the
 rate follows an SDE with the shifted drift `δ = −ρ_{rI}σ_rσ_I` per unit time at every `t`, and
-the Itô product rule on `I·Pʳ(t,T)`, are not claimed. The library's Itô formulae cover one
-Brownian driver (`MathFinLib.ItoFormulaAdapted`) and a Brownian family on one filtration, with
-bounded spatial derivatives (`MathFinLib.FilteredIto.CommonIto.ito_formula`) or for a `C²` test
-stopped at an exit time (`ito_formula_localised`), while `I·Pʳ` rides correlated drivers with
-unbounded (linear) tests on the whole horizon.
+the Itô product rule on `I·Pʳ(t,T)`, are not claimed. `MathFinLib.HasItoDifferential.mul` is the
+product rule for processes driven by a Brownian family; the differentials of `I` and `Pʳ` on
+correlated drivers are not set up here.
 
 The identification holds by construction. It is the terminal-slice form of the tradability of
 `I·Pʳ(t,T)`: the exchange rate `I·Bʳ/Bⁿ = I₀·ε` is a normalized exponential martingale at the

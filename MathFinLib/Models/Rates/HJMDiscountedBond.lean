@@ -8,7 +8,8 @@ module
 public import MathFinLib.Models.Rates.HJMBondDynamics
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableRiemann
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 
 /-!
 # The drift condition of the Heath–Jarrow–Morton model
@@ -49,9 +50,14 @@ MSC 91G30, MSC 60G44, JEL E43, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralProcessGeneral
-  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral MathFinLib.ItoIntegralPredictable
+open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
   MathFinLib.AdaptedDrift
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcess itoProcess_martingale
+  itoProcess_ae_eq)
+open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
+  itoIntegralCLMT_restrictKernel)
+open MathFinLib.FilteredIto.LocalIto (memLp_trimMeasureT_of_integral_sq_le)
 open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT
   ae_fst_mem_Ioc_trimMeasureT)
 open scoped NNReal
@@ -166,8 +172,13 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
       (trimMeasureT (μ := μ) s (natFiltration hBm)) :=
     .of_bound hθ.aestronglyMeasurable C (ae_of_all _ fun p ↦ hC p.1 p.2)
   -- the integral at `s` does not depend on the horizon
-  have hI : itoProcessCLM hB H s hBm (hH.toLp _) = itoIntegralCLM hB s hBm (hs2.toLp _) :=
-    itoProcessCLM_toLp_eq_itoIntegralCLM hB H hBm (hs.trans hT) hθ hH hs2
+  have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H s (hH.toLp _)
+      = itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s (hs2.toLp _) := by
+    have hsH := hs.trans hT
+    have e : restrictKernel hsH (hH.toLp _) = hs2.toLp _ :=
+      Lp.ext <| (coeFn_restrictKernel hsH _).trans <|
+        (hH.coeFn_toLp.filter_mono (ae_mono (trimMeasureT_mono hsH))).trans hs2.coeFn_toLp.symm
+    exact (itoIntegralCLMT_restrictKernel _ hsH hBm _).symm.trans (congrArg _ e)
   -- the exponential martingale of `2 σ*`
   set η : ℝ≥0 → Ω → ℝ := fun u ω ↦ 2 * M.starVol u T ω with hη
   have hηp : IsStronglyPredictable (natFiltration hBm) η := hθ.const_mul 2
@@ -180,7 +191,8 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
     filter_upwards [Lp.coeFn_smul (2 : ℝ) (hs2.toLp _), hs2.coeFn_toLp] with p h1 h2
     rw [h1, Pi.smul_apply, h2, smul_eq_mul]
     rfl
-  set D := contDoleansExp (⇑(itoIntegralCLM hB s hBm ((2 : ℝ) • hs2.toLp _))) η s with hD
+  set D := contDoleansExp (⇑(itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s 
+      ((2 : ℝ) • hs2.toLp _))) η s with hD
   have hD1 : ∫ ω, D ω ∂μ = 1 :=
     integral_contDoleansExp_eq_one_of_novikov hB hBm s hηp _ hψ
       (lintegral_exp_sq_ne_top_of_bdd hηb s)
@@ -188,7 +200,7 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
   have hsq : ∀ᵐ ω ∂μ, M.discountedBond s T ω ^ 2 = M.bond 0 T ω₀ ^ 2 * D ω
       * Real.exp (∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure) := by
     filter_upwards [h.discountedBond_ae_eq_exp hT hs, hcond, Lp.coeFn_smul (2 : ℝ)
-      (itoIntegralCLM hB s hBm (hs2.toLp _))] with ω h1 h2 h3
+      (itoIntegralCLMT (hB.isFilteredPreBrownian hBm) s (hs2.toLp _))] with ω h1 h2 h3
     have hd : ∫ u in Ioc 0 s, M.starDrift u T ω ∂timeMeasure
         = (∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure) / 2 := by
       rw [← integral_div]
@@ -197,8 +209,9 @@ theorem integral_sq_discountedBond_le (hT : T ≤ H)
         = 4 * ∫ u in Ioc 0 s, M.starVol u T ω ^ 2 ∂timeMeasure := by
       rw [← integral_const_mul]
       exact setIntegral_congr_fun measurableSet_Ioc fun u _ ↦ by simp only [hη]; ring
-    rw [h1, h.bond_zero_const T ω ω₀, hd, hI, mul_pow, mul_assoc, hD, contDoleansExp, map_smul, h3,
-      Pi.smul_apply, smul_eq_mul, hη2, ← Real.exp_add, ← Real.exp_nat_mul]
+    rw [h1, h.bond_zero_const T ω ω₀, hd, hI, mul_pow, mul_assoc, hD, contDoleansExp]
+    erw [map_smul]
+    rw [h3, Pi.smul_apply, smul_eq_mul, hη2, ← Real.exp_add, ← Real.exp_nat_mul]
     congr 2
     push_cast
     ring
@@ -239,8 +252,8 @@ theorem martingale_discountedBond (hT : T ≤ H)
   have hv := h.isStronglyPredictable_discountedBondVol hT
   have hL : MemLp (Function.uncurry fun t ω ↦ -M.starVol t T ω * M.discountedBond t T ω) 2
       (trimMeasureT (μ := μ) T (natFiltration hBm)) := by
-    refine ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le hBm hv T
-      (C ^ 2 * (M.bond 0 T ω₀ ^ 2 * Real.exp (C ^ 2 * T))) fun s hs ↦ ?_
+    refine memLp_trimMeasureT_of_integral_sq_le hv
+      (C := C ^ 2 * (M.bond 0 T ω₀ ^ 2 * Real.exp (C ^ 2 * T))) fun s hs ↦ ?_
     obtain ⟨hi, hb⟩ := h.integral_sq_discountedBond_le hT hcond hC ω₀ hs.2
     have hle (ω : Ω) : (-M.starVol s T ω * M.discountedBond s T ω) ^ 2
         ≤ C ^ 2 * M.discountedBond s T ω ^ 2 := by
@@ -259,7 +272,7 @@ theorem martingale_discountedBond (hT : T ≤ H)
       (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 hs.2) (sq_nonneg _))) (sq_nonneg _)
   set φ := hL.toLp _
   have hmart := (martingale_const (natFiltration hBm) μ (M.discountedBond 0 T ω₀)).add
-    (martingale_min_of_martingale (itoProcess_isMartingale hB T hBm φ) T)
+    (martingale_min_of_martingale (itoProcess_martingale (hB.isFilteredPreBrownian hBm) T φ) T)
   refine hmart.congr_ae (fun t ↦ (h.adapted_discountedBond _ T).mono
     ((natFiltration hBm).mono (min_le_left t T))) fun t ↦ ?_
   -- the drift vanishes, so the bond is its initial value plus the integral
@@ -270,7 +283,7 @@ theorem martingale_discountedBond (hT : T ≤ H)
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
   filter_upwards [hrep.ae_eq_add_itoProcessCLM (hB.isFilteredPreBrownian hBm) h.continuous_path
       (h.adapted_discountedBond 0 T).measurable hL (min_le_right t T),
-    itoProcess_ae_eq hB T hBm φ (min t T)] with ω h1 h2
+    itoProcess_ae_eq (hB.isFilteredPreBrownian hBm) T φ (min t T)] with ω h1 h2
   rw [Pi.add_apply, Pi.add_apply, h2]
   refine (congrArg (· + _) ?_).trans h1.symm
   show M.discountedBond 0 T ω₀ = M.discountedBond 0 T ω

@@ -747,7 +747,7 @@ theorem price_exDividend_barrierClaim_constGirsanovMeasure (hW : IsPreBrownianRe
   rw [price_exDividendClaim]
   refine integral_congr_ae (.of_forall fun ω ↦ ?_)
   refine c.pathPV_congr _ fun t ht ↦ ?_
-  have h := market_asset_eq_girsanovDriver (S_0 := S) (m := m - q) (r := r - q) (μ := μ) hWmeas hσ
+  have h := pathAssets_eq_girsanovDriver (W := W) (S_0 := S) (m := m - q) (r := r - q) hσ
     (ht.trans hU) ω
   rwa [sub_sub_sub_cancel_right] at h
 
@@ -791,7 +791,7 @@ theorem price_exDividend_barrierClaim_of_isPricingMeasure (hW : IsPreBrownianRea
     simp only [BarrierClaim.pathPV_eq]
     exact ((hp.indicator ha).const_mul _).stronglyMeasurable
   exact hm.integral_eq_of_trim_eq
-    (trim_eq_of_isPricingMeasure hW hWmeas hWcont hS hσ le_rfl hR)
+    (trim_eq_of_isPricingMeasure hW hWmeas hWcont hS.ne' hσ.ne' le_rfl hR)
 
 /-- **The knock-out call or put with a barrier monitored on `[0, t₁]`**, under every pricing measure
 up to a horizon `U ≥ T`, on an asset with the dividend yield `q`. All paths of `W` are continuous,
