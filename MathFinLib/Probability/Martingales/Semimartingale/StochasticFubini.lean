@@ -329,7 +329,6 @@ theorem IsIntegralOperator.exists_measurable_version [IsFiniteMeasure P]
       by_cases hp : p ∈ ⋃ i, f i
       · obtain ⟨i, hi⟩ := mem_iUnion.1 hp
         filter_upwards [eventually_gt_atTop i] with n hn
-        dsimp only
         rw [indicator_of_mem hp, indicator_of_mem (mem_iUnion₂.2 ⟨i, Finset.mem_range.2 hn, hi⟩)]
       · refine .of_forall fun n ↦ ?_
         dsimp only
