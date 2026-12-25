@@ -219,6 +219,7 @@ theorem integral_valueAux_le_stoppingValue (N : ℕ) :
   exact expected_discrete_payoff_le_snellEnvelope ha
     (fun i ↦ (hZ i).integrable (by norm_num))
     (rule P 𝓕 Z ha hZ K N).stopping (rule P 𝓕 Z ha hZ K N).le_horizon
+    fun _ ↦ .inl (Set.mem_univ _)
 
 end MathFinLib.LongstaffSchwartz
 
