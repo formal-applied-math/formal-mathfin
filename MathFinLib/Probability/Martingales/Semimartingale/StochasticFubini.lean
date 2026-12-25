@@ -29,10 +29,7 @@ a control measure of `X`, so the integrals converge in probability. For the inte
 the averages tend to `∫ Y (a, ω) dμ(a)`. No decomposition of `X` into a local martingale and a
 process of finite variation is used, no localisation, and no completeness of the filtration.
 
-**What is not proved.** Protter and Veraar prove more in four respects.
-* The jointly measurable version `Y` is given here. That bounded integrands which depend measurably
-  on a parameter have such a version of the integrals is not proved. For limits in probability of
-  measurable versions there is `exists_measurable_version_of_tendstoUcp`.
+**What is not proved.** Protter and Veraar prove more in three respects.
 * The integrability of the positive part of `Y · ω` is a hypothesis. The sources do not need it.
 * The equation is for one time `t`. Nothing is said about the paths of `Y` as functions of `t`.
 * The integrands are bounded. Protter asks only that `(∫ H² dμ)^(1/2)` be integrable against `X`,
@@ -44,7 +41,10 @@ another theorem of this name, `stochFubini_exists_versions`: the integrands are 
 family in `L²`, the versions are constructed, and the equation holds for all times at once. Neither
 theorem is a case of the other.
 
-A second tool of this file is a version of a limit in probability which is measurable in a
+Bounded integrands which depend measurably on a parameter have such a version `Y`
+(`IsIntegralOperator.exists_measurable_version`), by a monotone class argument.
+
+The tool for it is a version of a limit in probability which is measurable in a
 parameter: if processes `Yn n a`, measurable in `(a, ω)`, converge for each `a` uniformly on bounded
 time intervals in probability, then the limits have a version which is measurable in `(a, ω)`, and
 each of its paths is a uniform limit of paths of a subsequence. Properties such as monotonicity and
@@ -54,6 +54,7 @@ continuity pass to all its paths. The local time is constructed in this way
 ## Main results
 
 * `IsIntegralOperator.stochFubini`: the stochastic Fubini theorem.
+* `IsIntegralOperator.exists_measurable_version`: a jointly measurable version of the integrals.
 * `exists_measurable_version_of_tendstoUcp`: a jointly measurable version of limits in probability.
 * `ae_ae_tendsto_average`: the strong law of large numbers for a function with a parameter.
 
@@ -209,6 +210,147 @@ theorem exists_measurable_version_of_tendstoUcp [SFinite P] {Yn : ℕ → α →
       simp only [indicator_of_mem hω]
       exact hunif hω T
     · exact .inl fun t ↦ indicator_of_notMem hω _
+
+/-! ### A measurable version of the integrals -/
+
+/-- The integrand `H` is measurable and bounded, and its integrals have a version which is
+measurable in the parameter and right-continuous in time. -/
+private def HasMeasurableVersion [MeasurableSpace (ℝ≥0 × Ω)] (P : Measure Ω)
+    (I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ) (H : α × (ℝ≥0 × Ω) → ℝ) : Prop :=
+  Measurable H ∧ (∃ c, ∀ p, |H p| ≤ c) ∧ ∃ Y : α → ℝ≥0 → Ω → ℝ,
+    (∀ t, Measurable fun p : α × Ω ↦ Y p.1 t p.2) ∧ (∀ a ω, IsRightContinuous (Y a · ω)) ∧
+    ∀ a, ∀ᵐ ω ∂P, ∀ t, Y a t ω = I (fun z ↦ H (a, z)) t ω
+
+/-- **A jointly measurable version of the integrals.** Let `H` be bounded and measurable for the
+product of the σ-algebra of the parameters with the predictable σ-algebra. Then there is a `Y`,
+measurable in `(a, ω)` at each time and with right-continuous paths, such that `Y a` is
+indistinguishable from `∫ H (a, ·) dX` for every `a`. -/
+theorem IsIntegralOperator.exists_measurable_version [IsFiniteMeasure P]
+    (hI : IsIntegralOperator 𝓕 P X I) {H : α × (ℝ≥0 × Ω) → ℝ}
+    (hH : Measurable[mα.prod 𝓕.predictable] H) {c : ℝ} (hc : ∀ p, |H p| ≤ c) :
+    ∃ Y : α → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : α × Ω ↦ Y p.1 t p.2) ∧
+      (∀ a ω, IsRightContinuous (Y a · ω)) ∧
+      ∀ a, ∀ᵐ ω ∂P, ∀ t, Y a t ω = I (fun z ↦ H (a, z)) t ω := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  have hsec {G : α × (ℝ≥0 × Ω) → ℝ} (hG : Measurable G) (x : α) :
+      StronglyMeasurable[𝓕.predictable] fun z ↦ G (x, z) :=
+    (hG.comp measurable_prodMk_left).stronglyMeasurable
+  have hbd {G : α × (ℝ≥0 × Ω) → ℝ} {d : ℝ} (hG : ∀ p, |G p| ≤ d) (x : α) :
+      IsLocallyBounded 𝓕 P fun z ↦ G (x, z) :=
+    isLocallyBounded_of_bounded (c := d) fun z ↦ hG (x, z)
+  -- linear combinations
+  have hadd {G K : α × (ℝ≥0 × Ω) → ℝ} (r : ℝ) (hG : HasMeasurableVersion P I G)
+      (hK : HasMeasurableVersion P I K) : HasMeasurableVersion P I fun p ↦ G p + r * K p := by
+    obtain ⟨hGm, ⟨d, hd⟩, Y, hYm, hYc, hYe⟩ := hG
+    obtain ⟨hKm, ⟨e, he⟩, Z, hZm, hZc, hZe⟩ := hK
+    refine ⟨hGm.add (measurable_const.mul hKm), ⟨d + |r| * e, fun p ↦ ?_⟩,
+      fun x t ω ↦ Y x t ω + r * Z x t ω, fun t ↦ (hYm t).add (measurable_const.mul (hZm t)),
+      fun x ω t ↦ (hYc x ω t).add (continuousWithinAt_const.mul (hZc x ω t)), fun x ↦ ?_⟩
+    · refine (abs_add_le _ _).trans (add_le_add (hd p) ?_)
+      rw [abs_mul]
+      exact mul_le_mul_of_nonneg_left (he p) (abs_nonneg r)
+    · filter_upwards [hYe x, hZe x, hI.add_smul r _ _ (hsec hGm x) (hbd hd x) (hsec hKm x)
+        (hbd he x)] with ω h1 h2 h3 t
+      rw [h1, h2]
+      exact (h3 t).symm
+  -- bounded pointwise limits
+  have hlim {Gn : ℕ → α × (ℝ≥0 × Ω) → ℝ} {G : α × (ℝ≥0 × Ω) → ℝ} {d : ℝ}
+      (hn : ∀ n, HasMeasurableVersion P I (Gn n)) (hGm : Measurable G) (hd : ∀ n p, |Gn n p| ≤ d)
+      (hG : ∀ p, Tendsto (fun n ↦ Gn n p) atTop (𝓝 (G p))) : HasMeasurableVersion P I G := by
+    choose hm _ Yn hYm hYc hYe using hn
+    have hucp (x : α) : TendstoUcp P (fun n ↦ Yn n x) atTop (I fun z ↦ G (x, z)) :=
+      (hI.tendsto (fun n z ↦ Gn n (x, z)) (fun z ↦ G (x, z)) (fun _ ↦ d)
+        (fun n ↦ hsec (hm n) x) (hsec hGm x)
+        (isLocallyBounded_of_bounded (c := |d|) fun _ ↦ le_rfl) (fun n z ↦ hd n (x, z))
+        fun z ↦ hG (x, z)).congr (fun n ↦ (hYe n x).mono fun ω h t ↦ (h t).symm)
+        (ae_of_all _ fun _ _ ↦ rfl)
+    obtain ⟨Y, hm', he, hp⟩ := exists_measurable_version_of_tendstoUcp hYm hYc hucp
+    refine ⟨hGm, ⟨d, fun p ↦ le_of_tendsto' (hG p).abs fun n ↦ hd n p⟩, Y, hm', fun x ω ↦ ?_, he⟩
+    rcases hp x ω with h0 | ⟨φ, -, hU⟩
+    · rw [funext h0]
+      exact continuous_const.isRightContinuous
+    intro t
+    refine (continuousWithinAt_of_locally_uniform_approx_of_continuousWithinAt (s := Ici t)
+      (mem_Ici.2 le_rfl) fun u hu ↦ ?_).mono Ioi_subset_Ici_self
+    obtain ⟨k, hk⟩ := (hU (t + 1) u hu).exists
+    exact ⟨Iic (t + 1), mem_nhdsWithin_of_mem_nhds (Iic_mem_nhds (lt_add_one t)),
+      fun s ↦ Yn (φ k) x s ω, continuousWithinAt_Ioi_iff_Ici.1 (hYc (φ k) x ω t), hk⟩
+  -- indicators of rectangles
+  have hrect {s : Set α} (hs : MeasurableSet s) {u : Set (ℝ≥0 × Ω)} (hu : MeasurableSet u) :
+      HasMeasurableVersion P I ((s ×ˢ u).indicator fun _ ↦ (1 : ℝ)) := by
+    have hm : StronglyMeasurable[𝓕.predictable] (u.indicator fun _ ↦ (1 : ℝ)) :=
+      (measurable_const.indicator hu).stronglyMeasurable
+    have hb : IsLocallyBounded 𝓕 P (u.indicator fun _ ↦ (1 : ℝ)) := isLocallyBounded_indicator_one u
+    refine ⟨measurable_const.indicator (hs.prod hu), ⟨1, fun p ↦ ?_⟩,
+      fun x t ω ↦ s.indicator (fun _ ↦ (1 : ℝ)) x * I (u.indicator fun _ ↦ 1) t ω,
+      fun t ↦ ((measurable_const.indicator hs).comp measurable_fst).mul
+        (((hI.adapted _ hm hb t).mono (𝓕.le t)).measurable.comp measurable_snd),
+      fun x ω t ↦ continuousWithinAt_const.mul ((hI.cadlag _ hm hb ω).isRightContinuous t),
+      fun x ↦ ?_⟩
+    · by_cases hp : p ∈ s ×ˢ u <;> simp [hp]
+    have e : (fun z ↦ (s ×ˢ u).indicator (fun _ ↦ (1 : ℝ)) (x, z))
+        = s.indicator (fun _ ↦ (1 : ℝ)) x • u.indicator fun _ ↦ (1 : ℝ) := by
+      funext z
+      by_cases hx : x ∈ s <;> by_cases hz : z ∈ u <;> simp [hx, hz]
+    filter_upwards [hI.smul_ae_eq (s.indicator (fun _ ↦ (1 : ℝ)) x) hm hb] with ω h t
+    rw [e, h t]
+  have hempty : HasMeasurableVersion P I ((∅ : Set (α × (ℝ≥0 × Ω))).indicator fun _ ↦ (1 : ℝ)) := by
+    simpa using hrect (s := ∅) .empty (u := ∅) .empty
+  -- indicators of measurable sets
+  have hind (S : Set (α × (ℝ≥0 × Ω))) (hS : MeasurableSet S) :
+      HasMeasurableVersion P I (S.indicator fun _ ↦ (1 : ℝ)) := by
+    induction S, hS using MeasurableSpace.induction_on_inter generateFrom_prod.symm
+      isPiSystem_prod with
+    | empty => exact hempty
+    | basic S hS =>
+      obtain ⟨s, hs, u, hu, rfl⟩ := hS
+      exact hrect hs hu
+    | compl S hS ih =>
+      have huniv := hrect (s := univ) .univ (u := univ) .univ
+      rw [univ_prod_univ] at huniv
+      convert hadd (-1) huniv ih using 1
+      funext p
+      by_cases hp : p ∈ S <;> simp [hp]
+    | iUnion f hf hfm ih =>
+      have hU (n : ℕ) : HasMeasurableVersion P I
+          ((⋃ i ∈ Finset.range n, f i).indicator fun _ ↦ (1 : ℝ)) := by
+        induction n with
+        | zero => simpa using hempty
+        | succ n hn =>
+          have hdisj : Disjoint (⋃ i ∈ Finset.range n, f i) (f n) :=
+            disjoint_iUnion₂_left.2 fun i hi ↦ hf (Finset.mem_range.1 hi).ne
+          convert hadd 1 hn (ih n) using 1
+          funext p
+          rw [Finset.range_add_one, Finset.set_biUnion_insert, union_comm,
+            indicator_union_of_disjoint hdisj, one_mul]
+      refine hlim (d := 1) hU (measurable_const.indicator (.iUnion hfm)) (fun n p ↦ ?_) fun p ↦ ?_
+      · by_cases hp : p ∈ ⋃ i ∈ Finset.range n, f i <;> simp [hp]
+      refine tendsto_const_nhds.congr' ?_
+      by_cases hp : p ∈ ⋃ i, f i
+      · obtain ⟨i, hi⟩ := mem_iUnion.1 hp
+        filter_upwards [eventually_gt_atTop i] with n hn
+        rw [indicator_of_mem hp, indicator_of_mem (mem_iUnion₂.2 ⟨i, Finset.mem_range.2 hn, hi⟩)]
+      · refine .of_forall fun n ↦ ?_
+        rw [indicator_of_notMem hp, indicator_of_notMem fun h ↦ hp ?_]
+        obtain ⟨i, -, hi⟩ := mem_iUnion₂.1 h
+        exact mem_iUnion.2 ⟨i, hi⟩
+  -- simple integrands
+  have hsimple (G : SimpleFunc (α × (ℝ≥0 × Ω)) ℝ) : HasMeasurableVersion P I G := by
+    induction G using SimpleFunc.induction with
+    | const r hS =>
+      convert hadd r hempty (hind _ hS) using 1
+      funext p
+      rw [SimpleFunc.coe_piecewise]
+      simp [Set.piecewise, Set.indicator]
+    | add _ hG hK =>
+      convert hadd 1 hG hK using 1
+      funext p
+      simp
+  have hHs : StronglyMeasurable H := hH.stronglyMeasurable
+  have hC (n : ℕ) (p : α × (ℝ≥0 × Ω)) : |hHs.approxBounded (max c 0) n p| ≤ max c 0 :=
+    hHs.norm_approxBounded_le (le_max_right _ _) n p
+  exact (hlim (fun n ↦ hsimple (hHs.approxBounded (max c 0) n)) hH hC fun p ↦
+    hHs.tendsto_approxBounded_of_norm_le ((hc p).trans (le_max_left _ _))).2.2
 
 /-! ### The strong law of large numbers with a parameter -/
 

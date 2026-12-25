@@ -22,6 +22,7 @@ import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
 import MathFinLib.Probability.Brownian.SDE.TransitionRegularity
 import MathFinLib.Probability.Brownian.SDE.ScalarFlow
+import MathFinLib.Probability.Martingales.Semimartingale.StochasticFubini
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 import MathFinLib.Models.ModelFree.VarianceSwapEquivalence
@@ -676,6 +677,39 @@ theorem sde_mean_derivative_start
 
 end
 end S_sc_sde_mean_derivative_start
+
+namespace S_sc_stochastic_fubini_integrator
+section
+
+open MathFinLib MeasureTheory ProbabilityTheory
+open scoped NNReal
+
+variable {Ω α : Type*} {mΩ : MeasurableSpace Ω} {mα : MeasurableSpace α} {P : Measure Ω}
+  {𝓕 : Filtration ℝ≥0 mΩ}
+
+theorem stochastic_fubini_integrator [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
+    {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)
+    (hX : IsIntegrator 𝓕 P X) {μ : Measure α} [IsFiniteMeasure μ] {H : α × (ℝ≥0 × Ω) → ℝ}
+    (hH : Measurable[mα.prod 𝓕.predictable] H) {c : ℝ} (hc : ∀ p, |H p| ≤ c) {t : ℝ≥0}
+    {Y : α → Ω → ℝ} (hYm : Measurable fun p : α × Ω ↦ Y p.1 p.2)
+    (hY : ∀ᵐ a ∂μ, ∀ᵐ ω ∂P, Y a ω = I (fun z ↦ H (a, z)) t ω)
+    (hi : ∀ᵐ ω ∂P, Integrable (fun a ↦ max (Y a ω) 0) μ) :
+    ∀ᵐ ω ∂P, Integrable (Y · ω) μ ∧
+      ∫ a, Y a ω ∂μ = I (fun z ↦ ∫ a, H (a, z) ∂μ) t ω :=
+  IsIntegralOperator.stochFubini hI hX hH hc hYm hY hi
+
+/-- The jointly measurable version exists. -/
+theorem stochastic_fubini_version [IsFiniteMeasure P] {X : ℝ≥0 → Ω → ℝ}
+    {I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} (hI : IsIntegralOperator 𝓕 P X I)
+    {H : α × (ℝ≥0 × Ω) → ℝ} (hH : Measurable[mα.prod 𝓕.predictable] H) {c : ℝ}
+    (hc : ∀ p, |H p| ≤ c) :
+    ∃ Y : α → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : α × Ω ↦ Y p.1 t p.2) ∧
+      (∀ a ω, Function.IsRightContinuous (Y a · ω)) ∧
+      ∀ a, ∀ᵐ ω ∂P, ∀ t, Y a t ω = I (fun z ↦ H (a, z)) t ω :=
+  hI.exists_measurable_version hH hc
+
+end
+end S_sc_stochastic_fubini_integrator
 
 namespace S_sc_ito_formula_scalar_c12
 section
