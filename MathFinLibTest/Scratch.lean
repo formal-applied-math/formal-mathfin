@@ -2,6 +2,7 @@ import MathFinLib.Insurance.SurvivalForce
 import MathFinLib.Insurance.Insurance
 import MathFinLib.Insurance.AnnuityValue
 import MathFinLib.Insurance.SurvivalUnification
+import MathFinLib.Models.BlackScholes.StrikeGreeks
 import MathFinLib.Pricing.Market
 import MathFinLib.Models.BlackScholes.NewtonConvergence
 import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
@@ -101,8 +102,29 @@ theorem force_of_mortality_hazard_rate
 
 end S3
 
--- mf-bull-call-spread-payoff-le
+-- mf-cash-digital-strike
 namespace S4
+
+open MathFinLib ProbabilityTheory
+
+theorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)
+    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :
+    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)
+      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /
+        (K * σ * Real.sqrt τ))) K :=
+  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ
+
+/-- The chain-rule steps: `d₁` and `d₂` have the same derivative in the strike. -/
+theorem bsd_strike_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)
+    {K : ℝ} (hK : 0 < K) :
+    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K ∧
+      HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K :=
+  ⟨MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK,
+    MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK⟩
+end S4
+
+-- mf-bull-call-spread-payoff-le
+namespace S5
 
 open MeasureTheory MathFinLib MathFinLib.Contracts
 open scoped NNReal
@@ -113,10 +135,10 @@ theorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M :
     M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=
   MathFinLib.Market.IsPricingMeasure.antitone_price_europeanCall hQ hN h
 
-end S4
+end S5
 
 -- mf-newton-raphson-fixed-at-root
-namespace S5
+namespace S6
 
 open Filter Topology MathFinLib
 
@@ -142,10 +164,10 @@ theorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x�
     MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin,
     fun _ _ _ _ _ _ hK hS hσ hT hC => impliedVol_newton_converges hK hS hσ hT hC⟩
 
-end S5
+end S6
 
 -- mf-sabr-fk-y-beta-one-limit
-namespace S6
+namespace S7
 
 open MathFinLib Filter Topology
 
@@ -157,10 +179,10 @@ theorem sabr_fk_y_beta_one_thm {F k : ℝ} (hF : 0 < F) (hk : 0 < k) :
   ⟨tendsto_sabrFKY_beta_one hF hk, fun _ _ _ hFk hα hρ hν ↦
     tendsto_sabrFKOmega0_beta_one hF hk hFk hα hρ hν⟩
 
-end S6
+end S7
 
 -- mf-sabr-fk-omega0-nu-zero-limit
-namespace S7
+namespace S8
 
 open MathFinLib Filter Topology
 
@@ -174,10 +196,10 @@ theorem sabr_fk_omega0_nu_zero_thm {F k α ρ β : ℝ} (hα : α ≠ 0) (hρ : 
   ⟨tendsto_sabrFKOmega0_nu_zero hα hρ hy, fun hF hβ ↦
     tendsto_sabrFKOmega0_nu_zero_atm hF hβ α⟩
 
-end S7
+end S8
 
 -- mf-parity-corollaries
-namespace S8
+namespace S9
 
 open MeasureTheory
 open scoped NNReal
@@ -225,10 +247,10 @@ theorem american_parity_bounds {u d r K : ℝ} (h : BinomialNoArb u d r) (hr : 0
         - americanPrice u d r (fun x ↦ max (K - x) 0) n S ≤ S - K * Real.exp (-(n : ℝ) * r) :=
   americanPrice_call_sub_put_mem_Icc h hr hK n S
 
-end S8
+end S9
 
 -- mf-contract-cds-cox-default-time
-namespace S9
+namespace S10
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -247,10 +269,10 @@ theorem value_cdsBuyer_coxDefaultTime' {Ω : Type*} {mΩ : MeasurableSpace Ω} {
             D (t (i + 1)) * (((t (i + 1) : ℝ) - t i) * survivalFromIntensity h (t (i + 1))) :=
   value_cdsBuyer_coxDefaultTime hh hpos hdiv hξmeas hξlaw D t s R n
 
-end S9
+end S10
 
 -- mf-contract-cds-losses-mesh-limit
-namespace S10
+namespace S11
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal
@@ -264,10 +286,10 @@ theorem tendsto_cdsLossesGrid' {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀
       (t k) (n k)) atTop (𝓝 (Cox.cdsLosses r h T)) :=
   tendsto_cdsLossesGrid hh hpos r T hgrid hδ
 
-end S10
+end S11
 
 -- mf-hazard-survival-const
-namespace S11
+namespace S12
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -278,10 +300,10 @@ theorem hazardSurvival_eq_const_survival_thm (h_0 T : ℝ) :
       MathFinLib.survivalProbability h_0 0 T :=
   MathFinLib.survivalFromIntensity_const_eq_survivalProbability h_0 T
 
-end S11
+end S12
 
 -- mf-credit-spread-time-avg-hazard
-namespace S12
+namespace S13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -301,10 +323,10 @@ theorem hazard_recovers_from_survival_thm {h : ℝ → ℝ} (t : ℝ)
     (hh : Continuous h) :
     HasDerivAt (fun s => -(Real.log (MathFinLib.survivalFromIntensity h s))) (h t) t :=
   MathFinLib.hasDerivAt_neg_log_survivalFromIntensity hh t
-end S12
+end S13
 
 -- mf-cva-gaussian-exposure
-namespace S13
+namespace S14
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal
@@ -326,10 +348,10 @@ theorem cva_gaussian_exposure {Ω₁ Ω₂ : Type*} {m₁ : MeasurableSpace Ω�
   MathFinLib.CVA.cva_gaussian hh hnn hτ hcdf hD hDb hm hσ hmb hσpos hσb hZm hZ LGD hT
 
 
-end S13
+end S14
 
 -- mf-survival-tpx-hazard
-namespace S14
+namespace S15
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal
@@ -345,10 +367,10 @@ theorem survive_hazard {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   MathFinLib.survive_eq_exp_neg_integral hh hnn hτ hcdf hx ht
 
 
-end S14
+end S15
 
 -- mf-dva-cva-mirror
-namespace S15
+namespace S16
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib
@@ -368,10 +390,10 @@ theorem dva_eq_integral_expected_negative_exposure {Ω₁ Ω₂ : Type*} {m₁ :
           D s * CVA.expectedNegativeExposure V ν s * DefaultDensity.defaultDensity h s :=
   CVA.dva_eq_integral_expectedNegativeExposure hh hnn hτ hcdf hD hV LGDBank hT hint
 
-end S15
+end S16
 
 -- mf-mixed-hazard-jensen
-namespace S16
+namespace S17
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
@@ -409,10 +431,10 @@ theorem mixed_survival_cox_prob {Ω₁ : Type*} [MeasurableSpace Ω₁] {μ₁ :
       ≥ ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) :=
   MathFinLib.Cox.cox_mixedSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint hτ
 
-end S16
+end S17
 
 -- mf-recovery-conventions
-namespace S17
+namespace S18
 
 open MeasureTheory
 open scoped NNReal
@@ -431,10 +453,10 @@ theorem rtv_value {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
       = D T * (R + (1 - R) * S T) :=
   MathFinLib.Contracts.value_treasuryRecoveryBond hτ hS D T R
 
-end S17
+end S18
 
 -- mf-joint-cva-independent-density-specialization
-namespace S18
+namespace S19
 
 open MathFinLib MathFinLib.Contracts MathFinLib.CVA MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -457,10 +479,10 @@ theorem joint_cva_independent_density_specialization [IsProbabilityMeasure ν] [
         DefaultDensity.defaultDensity h s :=
   CVA.valueOfDefaultLoss_prod_eq_density hh hnn hτ hcdf hD hV T LGD hint
 
-end S18
+end S19
 
 -- mf-li-default-times-gaussian-copula
-namespace S19
+namespace S20
 
 open MeasureTheory ProbabilityTheory Set Filter Topology
 open scoped NNReal ENNReal
@@ -489,10 +511,10 @@ theorem li_default_times_joint {n : ℕ} {ρ : ℝ} {h : Fin n → ℝ → ℝ} 
     MathFinLib.measureReal_liDefaultTime_le hh hpos hdiv hρ⟩
 
 
-end S19
+end S20
 
 -- mf-asian-geom-price-le-arith
-namespace S20
+namespace S21
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -532,10 +554,10 @@ example {T : ℝ≥0} {n : ℕ} (hn : 0 < n) (τ : Fin n → ℝ≥0)
       (market μ hm S r r σ).price μ (arithAsianCall K T τ) :=
   MathFinLib.Contracts.BlackScholes.geomAsian_le_arithAsian_price hW hm hn τ hτ hS hK hσ hT hV
 
-end S20
+end S21
 
 -- mf-margrabe-normalized-spread-normal
-namespace S21
+namespace S22
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib
@@ -560,10 +582,10 @@ theorem margrabe_normalized_spread_std {Ω : Type*} {mΩ : MeasurableSpace Ω} {
     MathFinLib.margrabe_price_of_gaussian hjoint hW₁meas hW₂meas hW₁ hW₂ hcov hS1 hS2 hσeff hT
       hσeff_sq hc⟩
 
-end S21
+end S22
 
 -- mf-gap-option-price
-namespace S22
+namespace S23
 
 open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts
 open MathFinLib.Contracts.BlackScholes
@@ -606,10 +628,10 @@ theorem gap_put_price {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsPro
         S * Real.exp (-q * T) * Phi (-bsd1 S K₂ (r - q) σ T) :=
   price_gapPut_of_isPricingMeasure hB hW hWc hR K₁ q hS hK₂ hσ hT hU
 
-end S22
+end S23
 
 -- mf-compound-option-geske
-namespace S23
+namespace S24
 
 open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts
 open MathFinLib.Contracts.BlackScholes
@@ -691,10 +713,10 @@ theorem critical_price_put {K₁ K₂ σ τ : ℝ} (r q : ℝ) (hK₁ : 0 < K₁
     ∃! L, 0 < L ∧ bsDivPutFormula K₂ r q σ L τ = K₁ :=
   existsUnique_criticalPrice_put r q hK₁ hK hK₂ hσ hτ
 
-end S23
+end S24
 
 -- mf-coupon-bond-strict-anti
-namespace S24
+namespace S25
 
 open MathFinLib
 
@@ -706,10 +728,10 @@ theorem coupon_bond_strict_anti_thm
     StrictAnti (fun r => ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) :=
   MathFinLib.strictAnti_bondPortfolioValue c T t h_pos h_future h_nonempty
 
-end S24
+end S25
 
 -- mf-bootstrap-solve-second
-namespace S25
+namespace S26
 
 open MeasureTheory MathFinLib MathFinLib.Contracts
 open scoped NNReal
@@ -727,10 +749,10 @@ theorem bootstrap_second_thm {m : ℕ} (c F P : Fin m → ℝ) (h : ∀ k, c k +
     value_fixedFlows_strip_iff X t (fun n i ↦ cpn n + if i = n then face n else 0) price
       (fun n ↦ by simpa using hcf n) hD⟩
 
-end S25
+end S26
 
 -- mf-vasicek-deterministic-ode
-namespace S26
+namespace S27
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
@@ -749,10 +771,10 @@ theorem vasicekDeterministic_solves_ODE_thm
   filter_upwards [eventually_gt_nhds ht] with s hs
   rw [integral_vasicekShortRate, Real.coe_toNNReal s hs.le]
 
-end S26
+end S27
 
 -- mf-vasicek-half-life
-namespace S27
+namespace S28
 
 open MeasureTheory ProbabilityTheory Real Filter Topology
 open scoped NNReal
@@ -768,10 +790,10 @@ theorem vasicekDeterministic_at_halfLife_thm
   have h0 : 0 ≤ meanReversionHalfLife κ := div_nonneg (Real.log_nonneg one_le_two) hκ.le
   exact ⟨by rw [integral_vasicekShortRate, Real.coe_toNNReal _ h0, h], h⟩
 
-end S27
+end S28
 
 -- mf-bond-forward-from-no-arbitrage
-namespace S28
+namespace S29
 
 open MeasureTheory MathFinLib MathFinLib.Contracts
 open scoped NNReal
@@ -790,10 +812,10 @@ theorem bond_forward_price {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Marke
         (zeroCurve Q M.deflator T) :=
   MathFinLib.price_bond_forward_eq_zero_iff s' a m t c n hV hD h0 P0 X hP0
 
-end S28
+end S29
 
 -- mf-jump-diffusion-price-law
-namespace S29
+namespace S30
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
@@ -811,10 +833,10 @@ theorem jump_diffusion_price_law_thm (b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (Λ :
   ⟨MathFinLib.jumpDiffusionIncrementLaw_map_mul_exp b hσ Λ ν hτ hS,
     fun f ↦ MathFinLib.map_mul_exp_withDensity f hS⟩
 
-end S29
+end S30
 
 -- mf-gaussian-mean-abs-deviation
-namespace S30
+namespace S31
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
@@ -829,10 +851,10 @@ theorem gaussian_mean_abs_deviation_thm (v : ℝ≥0) :
   ⟨MathFinLib.integral_abs_gaussianReal v, fun hW hWmeas _ _ T hσ ↦
     Bachelier.price_straddle_atm hW hWmeas hσ T⟩
 
-end S30
+end S31
 
 -- mf-impliedvol-bisection
-namespace S31
+namespace S32
 
 open Filter Topology
 open MathFinLib
@@ -851,4 +873,4 @@ theorem impliedVol_bisection_converges_thm {K r T S σ_lo σ_hi C_obs : ℝ}
     fun _ _ _ _ hab hcont hmono hc ↦
       MathFinLib.existsUnique_root_Ioo_of_strictMonoOn hab hcont hmono hc⟩
 
-end S31
+end S32

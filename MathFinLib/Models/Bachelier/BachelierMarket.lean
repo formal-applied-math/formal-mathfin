@@ -156,6 +156,7 @@ theorem price_europeanCall {K : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (
   simp [europeanCallPayoff, Payoff.eval, scenarioAt, hterm]
 
 include hW in
+omit [IsProbabilityMeasure μ] in
 /-- **The at-the-money straddle in the Bachelier market** is worth `σ √(2T/π)`, for `σ ≥ 0`: it
 pays `|S_T − S₀| = σ |W_T|` and the deflator is `1`, so its price is `σ` times the mean absolute
 value of a centred Gaussian of variance `T` (`integral_abs_gaussianReal`). -/

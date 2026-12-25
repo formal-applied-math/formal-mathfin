@@ -1248,9 +1248,9 @@
       "id": "mf-cash-digital-strike",
       "name": "Cash-or-Nothing Digital Strike Derivative",
       "domain": "mathematical_finance",
-      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ).",
+      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ). The entry also states the step: ∂_K d₁ = ∂_K d₂ = −1/(K σ √τ).",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n\n/-- The chain-rule steps: `d₁` and `d₂` have the same derivative in the strike. -/\ntheorem bsd_strike_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K ∧\n      HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K :=\n  ⟨MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK,\n    MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK⟩"
       },
       "metadata": {
         "chapter": 9,
@@ -1400,50 +1400,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Two applications of canonical put–call parity price the box spread. The payoff-level result is Contracts.value_boxSpread, which applies to any measure, deflator and asset process."
-      }
-    },
-    {
-      "id": "mf-bsd1-K-deriv",
-      "name": "Strike Derivative of d_1",
-      "description": "∂_K d_1(S, K, r, σ, τ) = -1/(K·σ·√τ). Mirror of the ∂_S d_1 result.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd1_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_1 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Real.log_div + HasDerivAt.congr_of_eventuallyEq on a (k ≠ 0)-neighborhood. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-bsd2-K-deriv",
-      "name": "Strike Derivative of d_2",
-      "description": "∂_K d_2(S, K, r, σ, τ) = -1/(K·σ·√τ), same as ∂_K d_1 since d_2 - d_1 = -σ√τ is K-independent.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd2_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_2 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof: bsd2 = bsd1 - σ√τ, so K-derivative is same as bsd1's. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1607,28 +1563,6 @@
       }
     },
     {
-      "id": "mf-capped-call-bull-spread",
-      "name": "Capped Call equals Bull Call Spread",
-      "description": "min(max(S - K₁, 0), K₂ - K₁) = max(S - K₁, 0) - max(S - K₂, 0). Pure pointwise algebra via case split on S.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Contracts.Instruments.CallPayoff\n\nopen Real\nopen MathFinLib\n\ntheorem capped_call_eq_bull_spread_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    min (max (S - K₁) 0) (K₂ - K₁) = max (S - K₁) 0 - max (S - K₂) 0 :=\n  MathFinLib.cappedCall_eq_bull_spread S K₁ K₂ h\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Capped call decomposition (Hull 11.2)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.2"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bull-call-spread-payoff-le",
       "name": "A Call Price Falls with the Strike",
       "description": "In a one-asset market with the money-market numéraire at rate r, under a pricing measure up to T, the price of the European call paid at T is nonincreasing in the strike: for K₁ ≤ K₂ the call struck at K₂ is worth at most the call struck at K₁, so a bull-call spread has a nonnegative price.",
@@ -1648,28 +1582,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Re-export of Market.IsPricingMeasure.antitone_price_europeanCall (MathFinLib/Pricing/Market.lean): the call payoff is antitone in the strike and integrable under the pricing measure. The pricing measure and the money-market numéraire are hypotheses."
-      }
-    },
-    {
-      "id": "mf-butterfly-payoff-nonneg",
-      "name": "Butterfly Spread Payoff Non-Negativity",
-      "description": "For any strikes K₁, K₃ with midpoint K₂ = (K₁+K₃)/2, max(S-K₁, 0) - 2·max(S-K₂, 0) + max(S-K₃, 0) ≥ 0. The butterfly payoff is non-negative — the foundation for Breeden-Litzenberger's implied PDF.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem butterfly_payoff_nonneg_thm (S K₁ K₃ : ℝ) :\n    0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0 :=\n  MathFinLib.butterfly_payoff_nonneg S K₁ K₃\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Butterfly spread (Hull 11.5)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.5"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
