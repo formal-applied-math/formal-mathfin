@@ -246,6 +246,7 @@ public import MathFinLib.Probability.Dependence.CopulaFamilies
 public import MathFinLib.Probability.Dependence.ClaytonCopula
 public import MathFinLib.Probability.Dependence.GaussianCopula
 public import MathFinLib.Probability.Dependence.GaussianCopulaLimits
+public import MathFinLib.Probability.Dependence.StudentTCopula
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin
 public import MathFinLib.Probability.Dependence.CorrelationFallacies

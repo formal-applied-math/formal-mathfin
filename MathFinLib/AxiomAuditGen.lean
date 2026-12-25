@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2585 MathFinLib constants, 30 upstream). Citations
+corpus (2591 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -7617,6 +7617,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isCopula_copulaOf
 
+/-- info: 'MathFinLib.isCopula_studentTCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCopula_studentTCopula
+
 /-- info: 'MathFinLib.isEMM_horizonSpot' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isEMM_horizonSpot
@@ -9437,6 +9441,18 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.stronglyMeasurable_leftProcess
 
+/-- info: 'MathFinLib.studentTCopula_real_Iic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTCopula_real_Iic
+
+/-- info: 'MathFinLib.studentTPair_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTPair_eq_map
+
+/-- info: 'MathFinLib.studentTTailDependence_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTTailDependence_pos
+
 /-- info: 'MathFinLib.stulzCallMaxPrice_zero_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.stulzCallMaxPrice_zero_strike
@@ -9740,6 +9756,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendsto_sabrImpliedVol_atm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_sabrImpliedVol_atm
+
+/-- info: 'MathFinLib.tendsto_studentTCopula_lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_studentTCopula_lowerTail
+
+/-- info: 'MathFinLib.tendsto_studentTCopula_upperTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_studentTCopula_upperTail
 
 /-- info: 'MathFinLib.tendsto_stulzCallMaxPrice_zero_strike' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

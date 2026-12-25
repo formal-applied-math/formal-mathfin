@@ -4722,6 +4722,38 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one
 
+/-- info: 'MathFinLib.studentTPair_eq_map' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTPair_eq_map
+
+/-- info: 'MathFinLib.isCopula_studentTCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCopula_studentTCopula
+
+/-- info: 'MathFinLib.studentTCopula_real_Iic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTCopula_real_Iic
+
+/-- info: 'MathFinLib.studentTCopula_map_one_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTCopula_map_one_sub
+
+/-- info: 'MathFinLib.tendsto_studentTPair_corner_div' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_studentTPair_corner_div
+
+/-- info: 'MathFinLib.tendsto_studentTCopula_lowerTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_studentTCopula_lowerTail
+
+/-- info: 'MathFinLib.tendsto_studentTCopula_upperTail' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_studentTCopula_upperTail
+
+/-- info: 'MathFinLib.studentTTailDependence_pos' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.studentTTailDependence_pos
+
 /-- info: 'MathFinLib.ext_of_isGaussian_of_covariance_eval' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.ext_of_isGaussian_of_covariance_eval

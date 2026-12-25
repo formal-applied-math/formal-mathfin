@@ -73,6 +73,7 @@ public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
+public import MathFinLibExamples.Applications.JointDefaultStudentT
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.LeastFavourablePrice
@@ -317,6 +318,9 @@ Each application states what the library supplies and what it does not.
   a given default probability each: some loading fits every joint default probability from the
   independent one to the comonotone one, and the probability of a second early default given the
   first.
+* `Applications.JointDefaultStudentT`: two safe names under a Student-t and a Gaussian copula. The
+  Student-t joint default probability exceeds every multiple of the Gaussian one as the names get
+  safer.
 * `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
   90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
   gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.
