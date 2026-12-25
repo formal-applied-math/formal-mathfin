@@ -315,6 +315,7 @@ import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 import MathFinLib.Probability.Brownian.LevyCharacterization
 import MathFinLib.Probability.Brownian.MartingaleRepresentation
 import MathFinLib.Probability.Brownian.SDE.HJBVerification
+import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
 import MathFinLib.Insurance.SurvivalUnification
@@ -4924,6 +4925,29 @@ attribute [blueprint "thm:hjb-verification"
   greatest of the integrable expected rewards over any class of controls with such lower bounds that
   contains it. -/)]
   MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest
+
+attribute [blueprint "thm:hjb-verification-infinite-horizon"
+  (title := "Verification for a discounted problem on an infinite horizon")
+  (uses := ["thm:hjb-verification"])
+  (statement := /-- Run the controlled diffusion of \ref{thm:hjb-verification}, with continuous
+  Brownian paths, from $x\in D$ for ever or until its state $X$ leaves the open domain $D$. It earns
+  a running reward $f$, and a payoff $g$ at the exit, both discounted at the rate $\delta$, which
+  may have any sign. Let $v$ be $C^2$ in $D$ and continuous on the admissible states, with
+  $\delta v\geq b\cdot\nabla v+\tfrac12\mathrm{tr}(\sigma\sigma^\top\nabla^2v)+f$ in $D$ for every
+  control value and $v\geq g$ on the admissible states outside $D$. A nonnegative function of time
+  and state is transversal along a control if for every $T$ its values at the stopping times up to
+  $T$ and the exit are uniformly integrable and its mean over the paths still in $D$ at the time $T$
+  has the lower limit $0$ for $T\to\infty$. A control for which the negative part of
+  $e^{-\delta t}v(X_t)$ is transversal has an expected discounted reward of at most $v(x)$. The
+  reward is a number in $[-\infty,\infty]$, and no integrability is asked. The control reaches
+  $v(x)$ only if it attains equality at almost all times (`hamiltonian_ae_eq`). In any class of such
+  controls $v(x)$ is the greatest reward if one of them attains equality at almost all times, has
+  $v\leq g$ at its exit, a transversal positive part and a reward that is not $-\infty$. For
+  $\delta>0$ and a bounded $v$ both parts are transversal along every control
+  (`isGreatest_of_bounded`). If a control attains equality at almost all times and $v=g$ at its
+  exit, both parts are transversal and its reward is not $-\infty$, then the reward is $v(x)$,
+  optimal or not (`expectedReward_discount_eq`). -/)]
+  MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest
 
 attribute [blueprint "thm:merton-portfolio-fraction"
   (title := "The Merton fraction")

@@ -9375,6 +9375,33 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.MertonPortfolio.exists_isWealth_of_isSelfFinancingPortfolio
 
+/-! ### Verification on an infinite horizon (2026-12-25) -/
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.hamiltonian_ae_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.hamiltonian_ae_eq
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_bounded' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_bounded
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsPerpetualSupersolution.isGreatest' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsPerpetualSupersolution.isGreatest
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl.expectedReward_discount_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsPerpetualControl.expectedReward_discount_eq
+
 /-! ### Kyle's sequential auctions (2026-12-23) -/
 
 /-- info: 'MathFinLib.KyleSequential.kyleSequentialEquilibrium' depends on axioms:

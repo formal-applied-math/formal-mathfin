@@ -36,6 +36,8 @@ Mathlib has the corresponding statement for functions of two variables,
 
 * `MathFinLib.hasStrictFDerivAt_of_hasLineDerivAt`
 * `MathFinLib.contDiffOn_two_of_hasLineDerivAt`
+* `MathFinLib.HasC12On.mul_time`, `MathFinLib.HasC12On.neg`: the function times a factor that
+  depends on time, and the function with the opposite sign.
 * `MathFinLib.HasC12On.of_scalar`: one state, with the ordinary partial derivatives.
 
 ## Tags
@@ -185,9 +187,11 @@ structure HasC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (f_x : ι → ℝ × (�
   continuousOn_space : ∀ i, ContinuousOn (f_x i) U
   continuousOn_space_space : ∀ i k, ContinuousOn (f_xx i k) U
 
-theorem HasC12On.mono {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ}
-    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} {U V : Set (ℝ × (ι → ℝ))} (h : HasC12On f f_t f_x f_xx U)
-    (hV : V ⊆ U) : HasC12On f f_t f_x f_xx V where
+variable {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
+  {U V : Set (ℝ × (ι → ℝ))}
+
+theorem HasC12On.mono (h : HasC12On f f_t f_x f_xx U) (hV : V ⊆ U) :
+    HasC12On f f_t f_x f_xx V where
   time p hp := h.time p (interior_mono hV hp)
   space i p hp := h.space i p (hV hp)
   space_space i k p hp := h.space_space i k p (hV hp)
@@ -195,6 +199,35 @@ theorem HasC12On.mono {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ ×
   continuousOn_time := h.continuousOn_time.mono hV
   continuousOn_space i := (h.continuousOn_space i).mono hV
   continuousOn_space_space i k := (h.continuousOn_space_space i k).mono hV
+
+theorem HasC12On.neg (h : HasC12On f f_t f_x f_xx U) :
+    HasC12On (fun p ↦ -f p) (fun p ↦ -f_t p) (fun i p ↦ -f_x i p) (fun i k p ↦ -f_xx i k p) U where
+  time p hp := (h.time p hp).neg
+  space i p hp := (h.space i p hp).neg
+  space_space i k p hp := (h.space_space i k p hp).neg
+  continuousOn := h.continuousOn.neg
+  continuousOn_time := h.continuousOn_time.neg
+  continuousOn_space i := (h.continuousOn_space i).neg
+  continuousOn_space_space i k := (h.continuousOn_space_space i k).neg
+
+/-- A function of class `C^{1,2}` times a continuously differentiable function of time. -/
+theorem HasC12On.mul_time (h : HasC12On f f_t f_x f_xx U) {φ φ' : ℝ → ℝ}
+    (hφ : ∀ t, HasDerivAt φ (φ' t) t) (hφ' : Continuous φ') :
+    HasC12On (fun p ↦ φ p.1 * f p) (fun p ↦ φ' p.1 * f p + φ p.1 * f_t p)
+      (fun i p ↦ φ p.1 * f_x i p) (fun i k p ↦ φ p.1 * f_xx i k p) U := by
+  have hc : ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ φ p.1) U :=
+    ((continuous_iff_continuousAt.2 fun t ↦ (hφ t).continuousAt).comp continuous_fst).continuousOn
+  have hl {v : ℝ × (ι → ℝ) → ℝ} {d : ℝ} {p : ℝ × (ι → ℝ)} {e : ι → ℝ}
+      (hv : HasLineDerivAt ℝ v d p (0, e)) :
+      HasLineDerivAt ℝ (fun p ↦ φ p.1 * v p) (φ p.1 * d) p (0, e) := by
+    simpa [HasLineDerivAt] using HasDerivAt.const_mul (φ p.1) hv
+  refine ⟨fun p hp ↦ ?_, fun i p hp ↦ hl (h.space i p hp),
+    fun i k p hp ↦ hl (h.space_space i k p hp), hc.mul h.continuousOn,
+    ((hφ'.comp continuous_fst).continuousOn.mul h.continuousOn).add (hc.mul h.continuousOn_time),
+    fun i ↦ hc.mul (h.continuousOn_space i), fun i k ↦ hc.mul (h.continuousOn_space_space i k)⟩
+  have h1 : HasDerivAt (fun r ↦ φ (p.1 + r)) (φ' p.1) 0 :=
+    HasDerivAt.comp_const_add p.1 0 (by simpa using hφ p.1)
+  simpa [HasLineDerivAt] using h1.fun_mul (h.time p hp)
 
 /-- A function of time and one real state, with the ordinary partial derivatives, as a function of
 time and a state with one coordinate. -/

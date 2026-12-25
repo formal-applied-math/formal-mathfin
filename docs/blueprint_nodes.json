@@ -11848,4 +11848,28 @@
   "latexEnv": "definition",
   "label": "def:stochastic-volterra-equation",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean"},
+ {"uses":
+  ["thm:hjb-verification",
+   "def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family",
+   "thm:doob-maximal-inequality",
+   "thm:isometry-extension",
+   "thm:ito-formula-family-c12",
+   "def:simple-ito-integral",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "Verification for a discounted problem on an infinite horizon",
+  "text":
+  "Run the controlled diffusion of \\ref{thm:hjb-verification}, with continuous\n  Brownian paths, from $x\\in D$ for ever or until its state $X$ leaves the open domain $D$. It earns\n  a running reward $f$, and a payoff $g$ at the exit, both discounted at the rate $\\delta$, which\n  may have any sign. Let $v$ be $C^2$ in $D$ and continuous on the admissible states, with\n  $\\delta v\\geq b\\cdot\\nabla v+\\tfrac12\\mathrm{tr}(\\sigma\\sigma^\\top\\nabla^2v)+f$ in $D$ for every\n  control value and $v\\geq g$ on the admissible states outside $D$. A nonnegative function of time\n  and state is transversal along a control if for every $T$ its values at the stopping times up to\n  $T$ and the exit are uniformly integrable and its mean over the paths still in $D$ at the time $T$\n  has the lower limit $0$ for $T\\to\\infty$. A control for which the negative part of\n  $e^{-\\delta t}v(X_t)$ is transversal has an expected discounted reward of at most $v(x)$. The\n  reward is a number in $[-\\infty,\\infty]$, and no integrability is asked. The control reaches\n  $v(x)$ only if it attains equality at almost all times (`hamiltonian_ae_eq`). In any class of such\n  controls $v(x)$ is the greatest reward if one of them attains equality at almost all times, has\n  $v\\leq g$ at its exit, a transversal positive part and a reward that is not $-\\infty$. For\n  $\\delta>0$ and a bounded $v$ both parts are transversal along every control\n  (`isGreatest_of_bounded`). If a control attains equality at almost all times and $v=g$ at its\n  exit, both parts are transversal and its reward is not $-\\infty$, then the reward is $v(x)$,\n  optimal or not (`expectedReward_discount_eq`).",
+  "name":
+  "MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest",
+  "module": "MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted",
+  "line": 254,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:hjb-verification-infinite-horizon",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HJBVerificationDiscounted.lean"}]
