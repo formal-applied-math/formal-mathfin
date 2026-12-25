@@ -545,9 +545,9 @@
     "gir-thm-9.1.8-predictable": {
       "benchmark_file": "girsanov_finance.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.0,
-      "input_hash": "1a5099a7a5a8f24d857831e6295c3bf417901b8fa05bc0444f56fa67a7bcbcf4",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.1,
+      "input_hash": "a0468091fb6f773a0d9153f776bd519750bf9bc4cbd483f17130a5d41f52e27d",
+      "verified_at_commit": "6bc2560"
     },
     "gir-thm-9.3.4": {
       "benchmark_file": "girsanov_finance.json",
@@ -1175,9 +1175,9 @@
     "mf-bachelier-theta": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.4,
-      "input_hash": "c1e4f903a9a8253ef5dacbe5529f468bd718d4de1b3858c844f33e7b13688c4a",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 5.3,
+      "input_hash": "44078c6b4aa6292ff6eb0d279539e6b80ea8765449419ee406ffabc027c4cea2",
+      "verified_at_commit": "6bc2560"
     },
     "mf-bachelier-vega": {
       "benchmark_file": "black_scholes.json",
@@ -1512,8 +1512,8 @@
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
       "elapsed_s": 1.9,
-      "input_hash": "2d2fe8fcdf09c724380482ad48550fbd9509d078706cc85d2383d4e0617747a4",
-      "verified_at_commit": "63a435f"
+      "input_hash": "20ff7765e01b13e19bea2d1b1df171a48322f39bd9e0bdd102a43019672e2ef5",
+      "verified_at_commit": "6bc2560"
     },
     "mf-black-litterman-1d-mean": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -2015,9 +2015,9 @@
     "mf-bs-discrete-hedge-gamma-expansion": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "3f5f8cbb7e901c8db3de79acb343ec6c73e94ce171128e7a7a6b81a23436b38b",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.9,
+      "input_hash": "2699cb1988fa165350521163c19cfdbc1d3e3b2275f2aa17ab9214907d4440e9",
+      "verified_at_commit": "6bc2560"
     },
     "mf-bs-discrete-hedge-second-moment": {
       "benchmark_file": "black_scholes.json",
@@ -3059,8 +3059,8 @@
       "benchmark_file": "girsanov_finance.json",
       "date": "2026-12-25",
       "elapsed_s": 2.0,
-      "input_hash": "6055fb0c7aab766325849baed37ae6101b4e714a85b4aacbbf1ce948cd5fab8e",
-      "verified_at_commit": "63a435f"
+      "input_hash": "c9fd3e565e2b23522d3cb2cded62d30cd91e981af774746467f23ffaa05566f2",
+      "verified_at_commit": "6bc2560"
     },
     "mf-continuous-superhedging-minimum": {
       "benchmark_file": "no_arbitrage.json",
@@ -8819,9 +8819,9 @@
     "mf-svi-jw-reparametrisation": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 3.7,
-      "input_hash": "8240de447905a941f9eea417bb8615d9b9083244ca3b386be1e91890eae6b79c",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.5,
+      "input_hash": "aa66d98ec518ea343c11083226cb9aa956ada7386d593173a7519027892d007f",
+      "verified_at_commit": "6bc2560"
     },
     "mf-svi-slice-shape": {
       "benchmark_file": "volatility_smile.json",
@@ -9645,9 +9645,9 @@
     "qrm-es-dual-representation": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "3e5b9a209c6420dcbbda8187dd438cf7fb3a11b0a9e1ff9ef950783e15ce3db5",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.0,
+      "input_hash": "5bd971d2fbbff669715d39215c0199880e417cbf68860d461fcd9fb60c1f35c5",
+      "verified_at_commit": "6bc2560"
     },
     "qrm-es-exponential": {
       "benchmark_file": "quantitative_risk_management.json",
@@ -10766,8 +10766,8 @@
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-25",
       "elapsed_s": 2.0,
-      "input_hash": "cb29431475bd73bf192b9e9ae1e0056d2dc855dc0002cbc90287b14f456798d2",
-      "verified_at_commit": "63a435f"
+      "input_hash": "3c3e592cfd6cd890626cb58468e87d3493c034c67883274eeea6b01d56162f8a",
+      "verified_at_commit": "6bc2560"
     },
     "sc-levy-integral-stochastic-integral": {
       "benchmark_file": "stochastic_calculus.json",
