@@ -64,7 +64,7 @@ the indicator of `(s, t] × F` is the embedded simple process `iocSPT`, whose in
 theorem isItoIntegral_itoIntegralCLM [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
     IsItoIntegral μ B hBmeas T (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T) := by
-  intro s t hst htT F hF φ hφ
+  intro s t hst htT F (hF : MeasurableSet[natFiltration hBmeas s] F) φ hφ
   obtain rfl : φ = simpleAssemblyT (μ := μ) T (natFiltration hBmeas)
       (iocSPT (natFiltration hBmeas) hst htT hF) :=
     Lp.ext (hφ.trans (ae_simpleAssemblyT_iocSPT (μ := μ) (natFiltration hBmeas) hst htT hF).symm)

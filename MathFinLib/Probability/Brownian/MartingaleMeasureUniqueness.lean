@@ -10,10 +10,10 @@ public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 
 /-!
-# A martingale of the Brownian filtration and its integrand
+# A martingale whose increment is an Itô integral
 
-Let `X` be a martingale of the Brownian filtration whose increment is an Itô integral,
-`X_T − X_0 = ∫₀ᵀ ψ dB`. The integral process of `ψ` is then `X_t − X_0` for every `t ≤ T`, and the
+Let `B` be a Brownian motion of a filtration and let `X` be a martingale of that filtration whose
+increment is an Itô integral, `X_T − X_0 = ∫₀ᵀ ψ dB`. The integral process of `ψ` is then `X_t − X_0` for every `t ≤ T`, and the
 integral of `φ ψ` over a predictable rectangle is the covariance of `∫₀ᵀ φ dB` with an increment of
 `X` on an event. These are the two facts behind the uniqueness of the martingale measure, which is
 `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero` for several drivers and
@@ -43,7 +43,6 @@ measure, MSC 60H05, MSC 60G44, MSC 91G20
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
@@ -54,20 +53,17 @@ open ItoIntegralCovariation
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-  {X : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ) {X : ℝ≥0 → Ω → ℝ}
 
 /-- **The integral process of a martingale increment is the martingale.** If the terminal integral
-of `ψ` is `X_T − X_0` for a martingale `X` of the Brownian filtration, the integral process is
+of `ψ` is `X_T − X_0` for a martingale `X` of the filtration, the integral process is
 `(ψ●B)_t = X_t − X_0` for `t ≤ T`. -/
-lemma itoProcessCLM_ae_eq_of_martingale (T : ℝ≥0) (hX : Martingale X (natFiltration hBmeas) μ)
-    (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ)
-    {t : ℝ≥0} (ht : t ≤ T) :
-    itoProcessCLM (hB.isFilteredPreBrownian hBmeas) T t ψ =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
-  have h := ae_sum_itoProcessCLM_eq_of_martingale
-    (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)) T hX (fun _ : Unit ↦ ψ)
-    (by rw [Fintype.sum_unique]; exact hψ) ht
+lemma itoProcessCLM_ae_eq_of_martingale (T : ℝ≥0) (hX : Martingale X ℱ μ)
+    (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T ψ) {t : ℝ≥0} (ht : t ≤ T) :
+    itoProcessCLM hB T t ψ =ᵐ[μ] fun ω ↦ X t ω - X 0 ω := by
+  have h := ae_sum_itoProcessCLM_eq_of_martingale (IsBrownianFamily.singleton hB) T hX
+    (fun _ : Unit ↦ ψ) (by rw [Fintype.sum_unique]; exact hψ) ht
   rw [Fintype.sum_unique] at h
   exact h
 
@@ -75,16 +71,13 @@ lemma itoProcessCLM_ae_eq_of_martingale (T : ℝ≥0) (hX : Martingale X (natFil
 increment is the integral of the two integrands' product over the corresponding
 predictable rectangle. -/
 theorem integral_rectangle_eq_setIntegral_itoIntegral_mul_increment (T : ℝ≥0)
-    (hX : Martingale X (natFiltration hBmeas) μ)
-    (ψ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T ψ)
-    {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T)
-    {A : Set Ω} (hA : MeasurableSet[natFiltration hBmeas s] A) :
-    (∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas))) =
-      ∫ ω in A, itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ ω * (X u ω - X s ω) ∂μ := by
-  have h := setIntegral_sum_mul_eq_setIntegral_mul_increment
-    (IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)) T hX (fun _ : Unit ↦ ψ)
-    (fun _ ↦ φ) (by rw [Fintype.sum_unique]; exact hψ) hsu huT hA
+    (hX : Martingale X ℱ μ) (ψ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
+    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T ψ)
+    {s u : ℝ≥0} (hsu : s ≤ u) (huT : u ≤ T) {A : Set Ω} (hA : MeasurableSet[ℱ s] A) :
+    (∫ z in Set.Ioc s u ×ˢ A, φ z * ψ z ∂(trimMeasureT (μ := μ) T ℱ)) =
+      ∫ ω in A, itoIntegralCLM hB T φ ω * (X u ω - X s ω) ∂μ := by
+  have h := setIntegral_sum_mul_eq_setIntegral_mul_increment (IsBrownianFamily.singleton hB) T hX
+    (fun _ : Unit ↦ ψ) (fun _ ↦ φ) (by rw [Fintype.sum_unique]; exact hψ) hsu huT hA
   simp only [Fintype.sum_unique] at h
   exact h
 

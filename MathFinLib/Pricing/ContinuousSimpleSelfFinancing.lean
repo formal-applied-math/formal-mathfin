@@ -98,8 +98,7 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
     (hm i ht).mul ((M.stronglyAdapted_deflated () t).mono (hle t)).measurable
   have hpred {t : ℝ≥0} {Z : Ω → ℝ} (hZ : Measurable[ℱ t] Z) :
       StronglyMeasurable[ℱ.predictable] (afterFactor t Z) :=
-    (measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ))
-      hZ).stronglyMeasurable
+    (measurable_afterFactor hZ).stronglyMeasurable
   have hshares : IsStronglyPredictable ℱ A.shares := by
     change StronglyMeasurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ ∑ i : Fin A.N,
       (afterFactor (A.time i.castSucc) (A.hold i) z - afterFactor (A.time i.succ) (A.hold i) z)

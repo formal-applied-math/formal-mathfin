@@ -107,8 +107,7 @@ theorem integral_mul_eventIncrement_eq_zero
   rcases le_total T s with h | h
   · simp [min_eq_right h, min_eq_right (h.trans hsu)]
   simp only [min_eq_left h]
-  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB.toIsPreBrownianReal
-      hB.measurable_eval T
+  have hr := integral_rectangle_eq_setIntegral_itoIntegral_mul_increment hB T
     (hx j) (σ j) φ (hs j) (le_min hsu h) (min_le_right u T) hA
   rw [← integral_indicator (ℱ.le s _ hA)] at hr
   refine Eq.trans (integral_congr_ae ?_) (hr.symm.trans

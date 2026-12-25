@@ -8,6 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Topology.Algebra.Order.Floor
+public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Gronwall's inequality on the nonnegative time axis
@@ -114,10 +115,11 @@ theorem existsUnique_fixedPoint_of_volterra {X : Type*} [NormedAddCommGroup X] [
       (by positivity)).exists
   have hc : ContractingWith (1 / 2) Φ^[n] := by
     refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun x y ↦ ?_⟩
-    rw [dist_eq_norm, dist_eq_norm, ← abs_of_nonneg (norm_nonneg (Φ^[n] x - Φ^[n] y))]
-    refine abs_le_of_sq_le_sq ((hiter x y n).trans ?_) (by positivity)
-    rw [mul_pow, mul_comm]
-    exact mul_le_mul_of_nonneg_right (by simpa using hn.le) (sq_nonneg _)
+    rw [dist_eq_norm, dist_eq_norm]
+    refine (sq_le_sq₀ (norm_nonneg _) (by positivity)).1 ?_
+    rw [mul_pow _ ‖x - y‖, mul_comm]
+    exact (hiter x y n).trans
+      (mul_le_mul_of_nonneg_left (by simpa using hn.le) (sq_nonneg _))
   exact ⟨hc.fixedPoint _, hc.isFixedPt_fixedPoint_iterate,
     fun y hy ↦ hc.fixedPoint_unique (Function.IsFixedPt.iterate hy n)⟩
 

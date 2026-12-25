@@ -87,8 +87,8 @@ theorem integral_eq_of_brownian_replication {a : ℝ}
     have he (t) (ht : t ≤ T) :
         X j (min t T) - X j (min 0 T) =ᵐ[μ] pricePath
           (hB.isFilteredPreBrownian hBmeas) T 0 (σ j) t := by
-      filter_upwards [itoProcessCLM_ae_eq_of_martingale hB hBmeas T (hx j) (σ j)
-        (hs j) ht] with ω hw
+      filter_upwards [itoProcessCLM_ae_eq_of_martingale (hB.isFilteredPreBrownian hBmeas) T (hx j)
+        (σ j) (hs j) ht] with ω hw
       simp only [Pi.sub_apply, min_eq_left ht, min_eq_left (show 0 ≤ T from zero_le),
         pricePath, zero_add, hw]
     rw [← gainsFunctional_apply, gainsFunctional_eq_zero T hBmeas (σ j) hD hr he hp]
