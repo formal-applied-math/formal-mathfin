@@ -697,8 +697,8 @@ Proved, with all moments as integrals in `[0, ∞]`:
   (`MeasureTheory.Martingale.lintegral_iSup_le_posLog_le`).
 
 The example `LargestLoss` applies the inequalities at `p = 1` to a self-financing portfolio without a
-credit limit: its mean gain is zero, and the mean of its largest loss is at most 16 times the mean
-root of its integrated squared exposure.
+credit limit, with an integrable cost and a finite mean root of its integrated squared exposure: its
+mean gain is zero, and the mean of its largest loss is at most 16 times that mean root.
 
 Not proved: the inequalities for martingales with jumps, the best constants, and a converse of the
 bound at exponent one.
@@ -964,11 +964,13 @@ the frontier, is tagged.
   (`MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration`). The integrands are
   predictable for this filtration, and their squares are integrable in time on almost every path. The
   null sets are used only to define the integral. Nothing is asked of the jumps or the moments of the
-  local martingale. Conversely these integrals are local martingales.
+  local martingale. Conversely, an adapted process with continuous paths that is such an integral is a
+  local martingale.
 - An integrable variable known at `T` is its mean plus such integrals, and the integrals up to `t` give
   its conditional means (`MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod`).
-- Both hold on every filtration with the predictable representation property. The property itself is
-  equivalent to the representation of the conditional means of all integrable variables
+- Both have a form on every filtration with the predictable representation property: at every horizon
+  for local martingales, up to `T` for claims, with `E[F | ℱ₀]` in place of the mean. The property
+  itself is equivalent to the representation of the conditional means of all integrable variables
   (`MathFinLib.FilteredIto.hasPredictableRepresentation_iff_forall_integrable`).
 - In a market without drift, with as many assets as Brownian motions and an invertible loading matrix,
   every integrable claim is the value at `T` of a self-financing portfolio whose value is a martingale

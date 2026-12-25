@@ -29,8 +29,9 @@ property at every horizon, those on claims only up to `T`.
   `M_t = M_0 + ∑ⱼ ∫₀ᵗ φⱼ dBʲ` for all `t` at once. The `φⱼ` are predictable, and `∫₀ᵀ φⱼ² ds < ∞`
   almost surely for every `T`. Nothing is asked of the jumps or the moments of `M`. The `φⱼ` are
   unique at almost every time on almost every path (`HasItoDifferential.unique`).
-* **The converse.** Integrals of such integrands are local martingales
-  (`HasItoDifferential.isLocalMartingale`), so the local martingales are exactly the integrals.
+* **The converse.** An adapted càdlàg process with such a differential is a local martingale if the
+  filtration contains the null sets (`HasItoDifferential.isLocalMartingale`), so among these
+  processes the local martingales are exactly the integrals.
 * **Integrable claims.** The conditional means of an integrable `F` are `E[F | ℱ₀]` plus stochastic
   integrals. On the Brownian filtration `F = E F + ∑ⱼ ∫₀ᵀ φⱼ dBʲ`.
 * **The property itself.** It holds up to `T` if and only if the conditional means of every
@@ -52,12 +53,12 @@ bounded and has integrands up to the stop. These agree before both of two stops 
 
 ## What is not proved
 
-This module shows that an integral is a local martingale. It is a martingale under the conditions
-of `exists_martingale_sum_localItoMod` and `HasItoDifferential.exists_martingale`; no example of an
-integral that is not a martingale is given. For a martingale with a square-integrable value at `T`
-the integrands are square integrable in time and outcome
-(`HasItoDifferential.lintegral_sq_ne_top_of_martingale`). Other moments are not treated; in
-particular nothing is said about the martingales with an integrable maximum (`H¹`).
+This module shows that an adapted integral with càdlàg paths is a local martingale. It is a
+martingale under the conditions of `exists_martingale_sum_localItoMod` and
+`HasItoDifferential.exists_martingale`; no example of an integral that is not a martingale is given.
+For a martingale with a square-integrable value at `T` the integrands are square integrable in time
+and outcome (`HasItoDifferential.lintegral_sq_ne_top_of_martingale`). Other moments are not treated;
+in particular nothing is said about the martingales with an integrable maximum (`H¹`).
 
 ## Main results
 

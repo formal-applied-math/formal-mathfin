@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Init
+public import BrownianMotion.Auxiliary.MeanInequalities
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.QuadraticDiscriminant
 public import Mathlib.Probability.Moments.Covariance
@@ -146,22 +147,10 @@ and nothing is assumed on the function. -/
 theorem rpow_lintegral_le_measure_univ_rpow_mul (ν : Measure α) (f : α → ℝ≥0∞) {p : ℝ}
     (hp : 1 ≤ p) :
     (∫⁻ a, f a ∂ν) ^ p ≤ ν Set.univ ^ (p - 1) * ∫⁻ a, f a ^ p ∂ν := by
-  rcases hp.eq_or_lt with rfl | hp1
-  · simp
-  have hp0 : 0 < p := zero_lt_one.trans hp1
   obtain ⟨g, hg, hgf, hfg⟩ := exists_measurable_le_lintegral_eq ν f
   rw [hfg]
-  refine le_trans ?_ (mul_le_mul_right (lintegral_mono fun a ↦
-    ENNReal.rpow_le_rpow (hgf a) hp0.le) _)
-  have hq : p.HolderConjugate p.conjExponent := .conjExponent hp1
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν hq hg.aemeasurable (aemeasurable_const (b := 1))
-  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_one] at h
-  refine (ENNReal.rpow_le_rpow h hp0.le).trans_eq ?_
-  rw [ENNReal.mul_rpow_of_nonneg _ _ hp0.le, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul,
-    one_div_mul_cancel hp0.ne', ENNReal.rpow_one, mul_comm]
-  congr 2
-  rw [Real.conjExponent]
-  field_simp
+  exact (rpow_lintegral_le hg.aemeasurable hp).trans (mul_le_mul_right (lintegral_mono fun a ↦
+    ENNReal.rpow_le_rpow (hgf a) (zero_le_one.trans hp)) _)
 
 /-- **Cauchy–Schwarz against the constant one, in `ℝ≥0∞`**: `(∫⁻ f)² ≤ ν(univ) · ∫⁻ f²`, for every
 function `f`. -/

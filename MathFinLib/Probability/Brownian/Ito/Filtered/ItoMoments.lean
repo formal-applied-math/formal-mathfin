@@ -50,8 +50,9 @@ filtration itself is claimed. The other statements add the null sets
 * `HasItoDifferential.exists_martingale_of_lintegral_runningSup_ne_top`,
   `HasItoDifferential.ae_eq_condExp_of_lintegral_runningSup_ne_top`: an integrable maximum makes the
   process a martingale.
-* `HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`: every integrand with
-  `E (∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞` gives a martingale with an integrable maximum.
+* `HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`: predictable integrands with
+  `E (∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞` and an integrable start known at time zero give a martingale with
+  an integrable maximum.
 * `HasItoDifferential.lintegral_runningSup_rpow_le_terminal`,
   `HasItoDifferential.lintegral_runningSup_le_posLog_terminal`,
   `HasItoDifferential.lintegral_rpow_terminal_le`,

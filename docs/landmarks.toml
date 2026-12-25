@@ -71,7 +71,8 @@ summary = """Every square-integrable F^B_T-measurable claim H is E[H] plus a sto
 ∫₀ᵀ φ dB for a unique φ, so it is replicated from initial wealth E[H] by a unique strategy."""
 scope = """This proves that a hedge exists and is unique, but does not identify it; that needs \
 the Clark–Ocone formula (open). The companion theorems need no second moment: they represent every \
-local martingale of finitely many Brownian motions, and hedge every integrable claim."""
+local martingale of the filtration of finitely many independent Brownian motions, and, in a market \
+without drift with invertible loadings, hedge every integrable claim."""
 also = [
   "MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration",
   "MathFinLib.exists_isSelfFinancingPortfolio_of_integrable",
