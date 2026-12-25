@@ -6,8 +6,8 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.MomentBounds
+public import MathFinLib.Probability.Brownian.PredictableRepresentation
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
-public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 public import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
@@ -30,8 +30,8 @@ at all times almost surely, `Z` almost everywhere.
 
 The filtration enters in two ways only, and the general statement asks for these: it contains the
 null sets, and every square-integrable variable known at `T` is one known at time zero plus
-stochastic integrals (`HasPredictableRepresentation`). The estimates and uniqueness hold on every
-filtration for which `B` is a Brownian family.
+stochastic integrals (`HasPredictableRepresentation`, from `PredictableRepresentation`). The
+estimates and uniqueness hold on every filtration for which `B` is a Brownian family.
 
 **The proof.** The a priori estimate bounds the distance of two solutions by the distances of the
 terminal values and of the drivers along one of them, with an explicit constant (`bsdeConst`). It
@@ -42,7 +42,6 @@ step is a contraction, of a length that does not depend on `a`.
 
 ## Main definitions
 
-* `HasPredictableRepresentation`: the predictable representation property up to `T`.
 * `IsLipschitzDriver`: a Lipschitz driver.
 * `IsBSDESolution`: a square-integrable solution of the backward equation.
 
@@ -91,7 +90,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.ItoLocalMartingale (nullsAlg condExp_sup_nulls nullAugmentation)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonPredictable
@@ -103,15 +102,6 @@ variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J] {B : J → ℝ≥0 → Ω → ℝ} {T K : ℝ≥0}
 
 /-! ### Definitions -/
-
-/-- **The predictable representation property up to `T`**: every square-integrable variable known
-at `T` is a variable known at time zero plus Itô integrals over `[0, T]` against the members of the
-Brownian family. -/
-def HasPredictableRepresentation [IsProbabilityMeasure μ] (hB : IsBrownianFamily B ℱ μ)
-    (T : ℝ≥0) : Prop :=
-  ∀ F : Ω → ℝ, MemLp F 2 μ → StronglyMeasurable[ℱ T] F →
-    ∃ (x : Ω → ℝ) (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)), StronglyMeasurable[ℱ 0] x ∧
-      F =ᵐ[μ] fun ω ↦ x ω + (∑ j, itoIntegralCLMT (hB.filtered j) T (φ j)) ω
 
 /-- **A Lipschitz driver on `[0, T]`**: at fixed arguments the driver is predictable, at each time
 and outcome it is `K`-Lipschitz in its arguments `(y, z)`, and `f(·, 0, 0)`, integrated over
@@ -535,34 +525,6 @@ private lemma lintegral_backward_le_of_nulls (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 
 variable {f f' : ℝ≥0 → Ω → (ι → ℝ) → (ι → J → ℝ) → ι → ℝ} {ξ ξ' : Ω → ι → ℝ}
   {Y Y' : ℝ≥0 → Ω → ι → ℝ} {Z Z' : ℝ≥0 → Ω → ι → J → ℝ}
-
-/-! ### The representation property of the Brownian filtration -/
-
-/-- The joint natural filtration of a Brownian family with continuous paths has the predictable
-representation property. -/
-theorem hasPredictableRepresentation_jointNatFiltration {hBm : ∀ j t, Measurable (B j t)}
-    (h : IsBrownianFamily B (jointNatFiltration hBm) μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) : HasPredictableRepresentation h T := by
-  intro F hF hFm
-  obtain ⟨φ, hφ, -⟩ := existsUnique_sum_itoIntegral_representation h hBc T (hF.toLp F)
-    (hFm.aestronglyMeasurable.congr hF.coeFn_toLp.symm)
-  exact ⟨fun _ ↦ ∫ x, hF.toLp F x ∂μ, φ, stronglyMeasurable_const, hF.coeFn_toLp.symm.trans hφ⟩
-
-/-- The representation property survives when the null sets are added to the filtration. -/
-theorem HasPredictableRepresentation.nullAugmentation (h : HasPredictableRepresentation hB T) :
-    HasPredictableRepresentation hB.nullAugmentation T := by
-  intro F hF hFm
-  have hle (t : ℝ≥0) : ℱ t ≤ ItoLocalMartingale.nullAugmentation ℱ μ t := le_sup_left
-  have hFi : Integrable F μ := hF.integrable one_le_two
-  have he : F =ᵐ[μ] μ[F | ℱ T] := by
-    have h1 := condExp_of_stronglyMeasurable
-      ((ItoLocalMartingale.nullAugmentation ℱ μ).le T) hFm hFi
-    exact (Eq.eventuallyEq h1.symm).trans (condExp_sup_nulls (ℱ.le T) hFi)
-  obtain ⟨x, φ, hx, hφ⟩ := h _ ((memLp_congr_ae he).1 hF) stronglyMeasurable_condExp
-  refine ⟨x, fun j ↦ CommonLift.lpLift hle T (φ j), hx.mono (hle 0), ?_⟩
-  simp only [fun j ↦ CommonLift.integral_commutes hle (hB.filtered j)
-    (hB.nullAugmentation.filtered j) T (φ j)]
-  exact he.trans hφ
 
 /-! ### Solutions -/
 

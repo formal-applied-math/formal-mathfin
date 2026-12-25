@@ -635,6 +635,7 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+public import MathFinLib.Probability.Brownian.PredictableRepresentation
 
 -- Contracts
 public import MathFinLib.Contracts.Instruments.Asian
