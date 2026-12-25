@@ -44,7 +44,7 @@ HJM, Ho–Lee model, zero-coupon bond, self-financing strategy, MSC 91G30, JEL G
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib MathFinLib.HJM MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2
-open MathFinLib.ItoIntegralProcessLocalMartingaleGeneral (augFiltration)
+open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)
 open scoped NNReal
 
@@ -166,7 +166,7 @@ stopped at maturity and less their initial values, are local martingales. -/
 theorem discountedBonds_isLocalMartingale :
     ∀ T ≤ (1 : ℝ≥0), IsLocalMartingale
       (fun t ω ↦ (model 0.01).discountedBond (min t T) T ω - (model 0.01).discountedBond 0 T ω)
-      (augFiltration (μ := gaussianLimit) measurable_brownian) gaussianLimit := by
+      (nullAugmentation (natFiltration measurable_brownian) gaussianLimit) gaussianLimit := by
   have h := hoLee_isRegular hBrownian measurable_brownian continuous_brownian 1 0.01 initialCurve
     continuous_initialCurve
   refine (h.forall_isLocalMartingale_discountedBond_iff_drift_eq (fun s _ ↦ ?_)

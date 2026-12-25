@@ -34,8 +34,7 @@ The deductive chain:
 3. `hasLaw_esscher_tilt` — static Girsanov for a random variable: if `W` is
    standard normal under `P`, then under `Q := P.withDensity(exp(c·W−c²/2))`
    the same `W` has law `N(c,1)`.
-4. `hasLaw_sub_const` — recentring: `W − c ~ N(0,1)` under `Q`.
-5. `BSCallHyp.exists_of_physical` — the capstone: `BSCallHyp` holds for `Q` and the
+4. `BSCallHyp.exists_of_physical` — the capstone: `BSCallHyp` holds for `Q` and the
    recentred driver, with `Q` and the driver both *constructed* from the
    physical data. The economic instantiation is `c = (r − μ)·√T / σ`, i.e.
    the market price of risk `θ = (μ − r)/σ` enters as `c = −θ√T`; then the
@@ -100,20 +99,6 @@ theorem hasLaw_esscher_tilt {Ω : Type*} {mΩ : MeasurableSpace Ω}
         map_withDensity_comp P hWmeas (by fun_prop), hW.map_eq,
         h]
 
-/-- **Shifting a Gaussian driver**: if `W ~ N(m, 1)` then `W − c ~ N(m − c, 1)`.
-Recentering by a constant translates the mean. -/
-theorem hasLaw_sub_const {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {Q : Measure Ω} {W : Ω → ℝ} (c m : ℝ)
-    (hWmeas : Measurable W) (hW : HasLaw W (gaussianReal m 1) Q) :
-    HasLaw (fun ω ↦ W ω - c) (gaussianReal (m - c) 1) Q where
-  aemeasurable := (hWmeas.sub_const c).aemeasurable
-  map_eq := by
-    rw [show (fun ω ↦ W ω - c) = (fun y : ℝ ↦ y - c) ∘ W from rfl,
-        ← Measure.map_map (show Measurable (fun y : ℝ ↦ y - c) by fun_prop) hWmeas,
-        hW.map_eq,
-        show (fun y : ℝ ↦ y - c) = (fun y ↦ y + (-c)) from by funext y; ring,
-        gaussianReal_map_add_const, sub_eq_add_neg]
-
 /-- **The Esscher-tilted measure is a probability measure.** Its total mass
 is the standard-normal MGF evaluated to `1` (the Esscher density is
 normalised), read off from the fact that `W` has a genuine law (`N(c,1)`)
@@ -165,7 +150,7 @@ theorem BSCallHyp.exists_of_physical {Ω : Type*} {mΩ : MeasurableSpace Ω}
       @BSCallHyp _ _ Q hQ S_0 K r σ T (fun ω ↦ W ω - c) := by
   have h_std : HasLaw (fun ω ↦ W ω - c) (gaussianReal 0 1)
       (P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2)))) := by
-    have h := hasLaw_sub_const c c hWmeas (hasLaw_esscher_tilt c hWmeas hW)
+    have h := gaussianReal_sub_const (hasLaw_esscher_tilt c hWmeas hW) c
     rwa [sub_self] at h
   exact ⟨P.withDensity (fun ω ↦ ENNReal.ofReal (Real.exp (c * W ω - c ^ 2 / 2))),
     esscherTilt_isProbabilityMeasure c hWmeas hW, rfl,

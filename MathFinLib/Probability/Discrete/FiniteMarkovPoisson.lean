@@ -49,7 +49,7 @@ variable {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
 
 /-- **Maximum principle**: a function `g` with `P g = g` for an irreducible stochastic matrix is
 constant. -/
-lemma eq_of_mulVec_eq_self [Nonempty S] (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P)
+lemma eq_of_mulVec_eq_self [Nonempty S] (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {g : S → ℝ} (hg : P *ᵥ g = g) (i j : S) : g i = g j := by
   obtain ⟨i₀, hi₀⟩ := Finite.exists_max g
   have hpow (n : ℕ) : (P ^ n) *ᵥ g = g := by
@@ -57,7 +57,7 @@ lemma eq_of_mulVec_eq_self [Nonempty S] (hP : P ∈ rowStochastic ℝ S) (hirr :
     | zero => simp
     | succ n ih => rw [pow_succ, ← Matrix.mulVec_mulVec, hg, ih]
   have hall (j : S) : g j = g i₀ := by
-    obtain ⟨n, hn⟩ := hirr i₀ j
+    obtain ⟨n, -, hn⟩ := exists_pow_pos hirr i₀ j
     have h1 : ∑ l, (P ^ n) i₀ l = 1 := (Matrix.mem_rowStochastic_iff_sum.1 (pow_mem hP n)).2 i₀
     have h2 : ∑ l, (P ^ n) i₀ l * g l = g i₀ := congrFun (hpow n) i₀
     have hsum : ∑ l, (P ^ n) i₀ l * (g i₀ - g l) = 0 := by
@@ -74,7 +74,7 @@ lemma eq_of_mulVec_eq_self [Nonempty S] (hP : P ∈ rowStochastic ℝ S) (hirr :
 /-- **The Poisson equation**: for an irreducible stochastic matrix with stationary distribution
 `π`, every `f` has a `g` with `g - P g = f - π f`. -/
 theorem exists_poisson_solution [Nonempty S] (hP : P ∈ rowStochastic ℝ S)
-    (hirr : IsIrreducible P) {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary P π) (f : S → ℝ) :
+    (hirr : P.IsIrreducible) {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary P π) (f : S → ℝ) :
     ∃ g : S → ℝ, g - P *ᵥ g = f - fun _ ↦ π.weights ⬝ᵥ f := by
   let T : (S → ℝ) →ₗ[ℝ] (S → ℝ) := Matrix.mulVecLin (1 - P)
   let φ : (S → ℝ) →ₗ[ℝ] ℝ := ∑ i, π.weights i • LinearMap.proj i

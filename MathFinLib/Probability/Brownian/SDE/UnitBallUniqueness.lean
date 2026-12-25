@@ -477,7 +477,7 @@ private lemma integral_gap_eq_zero (hBc : ∀ j ω, Continuous fun t ↦ B j t �
   simp only [hfe]
   lift t to ℝ≥0 using ht.1
   rw [intervalIntegral.integral_const_mul,
-    ← ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval (g := fun s ↦ modulus (φ s))]
+    ← ItoIntegralL2.timeMeasure_Ioc_eq_interval (g := fun s ↦ modulus (φ s))]
   simp only [f, Real.toNNReal_coe]
   refine (h t (NNReal.coe_le_coe.1 ht.2)).trans (mul_le_mul_of_nonneg_left ?_ hC.le)
   rw [integral_prod _ (hmod t).2]

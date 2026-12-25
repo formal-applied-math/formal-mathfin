@@ -66,11 +66,6 @@ open MeasureTheory ProbabilityTheory Filter Set
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}
 
-/-- A value of `ℕ∞` below a natural number is a natural number. -/
-theorem exists_natCast_eq_of_le {x : ℕ∞} {N : ℕ} (h : x ≤ N) : ∃ k : ℕ, x = k ∧ k ≤ N := by
-  obtain ⟨k, rfl⟩ := ENat.ne_top_iff_exists.1 (ne_top_of_le_ne_top (ENat.coe_ne_top N) h)
-  exact ⟨k, rfl, by exact_mod_cast h⟩
-
 /-- The arbitrary-default projection `ℕ∞ → ℕ` returns the natural number of a finite value. -/
 theorem untopA_eq_of_eq_natCast {x : ℕ∞} {k : ℕ} (h : x = k) : x.untopA = k := by
   subst h
@@ -139,7 +134,7 @@ theorem snellContactAfter_spec {N k : ℕ} {σ : Ω → ℕ∞} {ω : Ω} (hk : 
 
 theorem le_snellContactAfter {N : ℕ} {σ : Ω → ℕ∞} (hσN : ∀ ω, σ ω ≤ N) :
     σ ≤ fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞) := fun ω ↦ by
-  obtain ⟨k, hk, hkN⟩ := exists_natCast_eq_of_le (hσN ω)
+  obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
   show σ ω ≤ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)
   rw [hk]
   exact_mod_cast (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN).1
@@ -201,14 +196,14 @@ theorem condExp_stoppedValue_snellContactAfter (ha : Adapted 𝓕 Z)
       stoppedValue U (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞))
     rw [stoppedValue_natCast, stoppedValue_natCast]
     funext ω
-    obtain ⟨k, hk, hkN⟩ := exists_natCast_eq_of_le (hσN ω)
+    obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
     exact (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN).2.1.symm
   -- the compensator does not move between `σ` and `τ`
   have hAeq : stoppedValue A τ =ᵐ[P] stoppedValue A σ := by
     change stoppedValue A (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)) =ᵐ[P] _
     rw [stoppedValue_natCast]
     filter_upwards [hflat] with ω hω
-    obtain ⟨k, hk, hkN⟩ := exists_natCast_eq_of_le (hσN ω)
+    obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
     obtain ⟨hle, -, hbefore⟩ := snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN
     have hleN := snellContactAfter_le (P := P) (𝓕 := 𝓕) (Z := Z) N σ ω
     have key : ∀ j, k ≤ j → j ≤ snellContactAfter P 𝓕 Z N σ ω → A j ω = A k ω := by

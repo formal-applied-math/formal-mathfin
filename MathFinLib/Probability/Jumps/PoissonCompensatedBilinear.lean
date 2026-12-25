@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureLaplace
 
 /-!
 # The compensated Poisson random measure is an orthogonal martingale measure
@@ -67,24 +68,13 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [MeasurableSpace Ω] {E : Type*} [MeasurableSpace E]
   {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
 
-/-- **Counts are a.e. finite** on finite-intensity sets: `N(·, B)` has law `Poisson(ν̂ B)`, which is
-supported on `ℕ ⊂ ℝ≥0∞`, so `⊤` is a null value. -/
+/-- **Counts are a.e. finite** on finite-intensity sets: `N(·, B)` is almost surely a natural
+number. -/
 theorem ae_count_ne_top (N : PoissonRandomMeasure P ν) {B : Set (ℝ × E)}
     (hB : MeasurableSet B) (hfin : referenceIntensity ν B ≠ ⊤) :
-    ∀ᵐ ω ∂P, N.N ω B ≠ ⊤ := by
-  rw [ae_iff]
-  have hset : {ω | ¬ N.N ω B ≠ ⊤} = (fun ω => N.N ω B) ⁻¹' {⊤} := by
-    ext ω; simp [Set.mem_preimage]
-  rw [hset, ← Measure.map_apply (N.measurable_eval hB) (measurableSet_singleton ⊤),
-    N.poisson_law hB hfin]
-  change poissonMeasureENN (referenceIntensity ν B).toNNReal {⊤} = 0
-  unfold poissonMeasureENN
-  rw [Measure.map_apply (by fun_prop) (measurableSet_singleton ⊤),
-    show (fun n : ℕ => (n : ℝ≥0∞)) ⁻¹' {(⊤ : ℝ≥0∞)} = ∅ from by
-      ext n
-      simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_empty_iff_false, iff_false]
-      exact ENNReal.natCast_ne_top n]
-  exact measure_empty
+    ∀ᵐ ω ∂P, N.N ω B ≠ ⊤ :=
+  (N.isPoissonRandomMeasure.ae_exists_nat_count_eq hB hfin).mono
+    fun _ ⟨n, hn⟩ ↦ hn ▸ ENNReal.natCast_ne_top n
 
 /-- **Additivity of the compensated increment** on disjoint finite-intensity sets:
 `Ñ(X ∪ Y) = Ñ(X) + Ñ(Y)` a.e. (count additivity + a.e. finiteness). -/

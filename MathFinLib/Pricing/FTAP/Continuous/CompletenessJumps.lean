@@ -287,7 +287,7 @@ private lemma martingale_min_of_forall_integral_eq_zero (hQ : IsEquivProbMeasure
     obtain ⟨G, Z, hG, hZ⟩ := hY.exists_between (le_min hst hsT) hA
     have hZM : Martingale (fun u ↦ Z (min u T)) 𝓕 Q := by
       refine (martingale_mul_increment hM hst (stronglyMeasurable_one.indicator hA) (C := 1)
-        fun ω ↦ ?_).congr_ae (fun u ↦ (hG.adapted _).mono (𝓕.mono (min_le_left _ _))) fun u ↦ ?_
+        fun ω ↦ ?_).congr (fun u ↦ (hG.adapted _).mono (𝓕.mono (min_le_left _ _))) fun u ↦ ?_
       · by_cases hω : ω ∈ A <;> simp [hω]
       · filter_upwards [hQ.ac.ae_le hZ] with ω h1
         rw [h1]
@@ -354,7 +354,7 @@ theorem mem_sigmaMartingaleLaws_of_forall_integral_eq_zero (hS : ∀ i, IsIntegr
   have hXR := hXI.of_absolutelyContinuous hR.ac
   have hIR := hXR.isIntegralOperator_stochInt
   have hYa := hG.mul_left hφ hφb
-  have hYM : Martingale (stochInt 𝓕 P X φ) 𝓕 Q := hM.congr_ae hYa.adapted fun t ↦
+  have hYM : Martingale (stochInt 𝓕 P X φ) 𝓕 Q := hM.congr hYa.adapted fun t ↦
     (hI.ae_eq_of_le_of_absolutelyContinuous hIQ le_rfl hQ.ac hφ hφb hφb').mono fun ω h ↦ h t
   -- it is constant after `T`
   have hMT : ∀ᵐ ω ∂P, ∀ t, stochInt 𝓕 P X φ (min t T) ω = stochInt 𝓕 P X φ t ω := by
@@ -369,7 +369,7 @@ theorem mem_sigmaMartingaleLaws_of_forall_integral_eq_zero (hS : ∀ i, IsIntegr
     exact h2.ae_eq h1
   have hYM' : Martingale (fun t ↦ stochInt 𝓕 P X φ (min t T)) 𝓕 R :=
     martingale_min_of_forall_integral_eq_zero hQ hR h hYa (martingale_min_of_martingale hYM T)
-  have hRM : Martingale (stochInt 𝓕 R X φ) 𝓕 R := hYM'.congr_ae (hIR.adapted _ hφ hφb') fun t ↦ by
+  have hRM : Martingale (stochInt 𝓕 R X φ) 𝓕 R := hYM'.congr (hIR.adapted _ hφ hφb') fun t ↦ by
     filter_upwards [hR.ac.ae_le hMT,
       hI.ae_eq_of_le_of_absolutelyContinuous hIR le_rfl hR.ac hφ hφb hφb'] with ω h1 h2
     rw [h1, h2]
@@ -722,10 +722,10 @@ theorem forall_trim_eq_iff_forall_isLocalMartingale [𝓕.IsRightContinuous]
   have hM := martingale_condExp f 𝓕 Q
   have hNa := stronglyAdapted_cadlagModifReal hM.isRealQuasimartingale
   have hNM : Martingale (cadlagModifReal fun t ↦ Q[f | 𝓕 t]) 𝓕 Q :=
-    hM.congr_ae hNa fun t ↦ (hM.cadlagModifReal_ae_eq t).symm
+    hM.congr hNa fun t ↦ (hM.cadlagModifReal_ae_eq t).symm
   obtain ⟨a, H, Y, hY, hNY⟩ := h _ (Martingale.IsLocalMartingale hNM isCadlag_cadlagModifReal)
   have hYM : Martingale (fun t ↦ Y (min t T)) 𝓕 Q := by
-    refine ((martingale_min_of_martingale hNM T).sub (martingale_const 𝓕 Q a)).congr_ae
+    refine ((martingale_min_of_martingale hNM T).sub (martingale_const 𝓕 Q a)).congr
       (fun t ↦ (hY.adapted _).mono (𝓕.mono (min_le_left _ _))) fun t ↦ ?_
     filter_upwards [hQ.1.ac.ae_le hNY] with ω h1
     simp only [Pi.sub_apply, h1 _ (min_le_right t T)]

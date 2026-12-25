@@ -139,6 +139,81 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-25 — corpus 1575, modules 1810 — limits of the tree, laws of Brownian motion, and Poisson measures
+
+The branch joins fifteen contributed pull requests, by axknxla, Yang Ye and Aleksey Salkutsan. Three
+reviewers split the eight lenses over the first twelve, and one reader took each of the last three. No
+theorem is false or vacuous, and no header names a wrong author. The findings below were fixed on
+the branch unless they appear under next work.
+
+- **Inspired math.** The American put of the binomial tree converges to the Black–Scholes American
+  put, over all stopping rules. The whole path of the log-price converges, by Donsker's invariance
+  principle. Every martingale of a Brownian filtration has a stochastic integral, with no second
+  moment asked. The Burkholder–Davis–Gundy inequalities, the law of the iterated logarithm and the
+  existence of Poisson random measures are proved.
+- **Architectural ingenuity.** The value of stopping Brownian motion with drift depends on nothing
+  but its law. This was proved for the put. It is now stated for any bounded continuous reward
+  (`stoppingValue_logState_eq`), and the equality of the American put for the raw and the usual
+  filtration is a corollary, with no condition on the strike or the rate.
+- **Coherence.** That the integrand of a square-integrable martingale is square integrable had a
+  proof of its own, 75 lines long. It is the case `p = 2` of the moment inequality. The law of a copula,
+  the constant hazard and the measurability of a sum over a random number of marks each had a second
+  copy.
+- **First principles.** The representation of integrable claims says which part is unique, in the
+  corpus entry as well as in the library.
+- **Prose against statement.** The default probability of a loan is between 0 and 1 where the density
+  of the pool loss is given a credit meaning. The criterion for the revealed market is an equivalence
+  and reads as one. The counterexample to Piterbarg's formula names whose formula it is and what it
+  refutes. The limit of the path does not claim more for discontinuous functionals than it proves.
+- **Credit.** Aleksey Salkutsan holds the copyright of the downside metrics, at their request. The
+  notes on contributors list the new results.
+
+### Next work in order
+
+1. One convergence argument for the three limits of the binomial tree. [#1077]
+2. The iterated explicit finite-difference scheme is stable. One step is monotone and bounded
+   already. [#615]
+3. The mixture density of the Ornstein–Uhlenbeck equation is the law of its solution. [#1079]
+4. Small repetitions. [#1078]
+
+## 2026-12-25 — corpus 1545, modules 1769 — one Itô integral
+
+Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
+vacuous. Four more compared the statements that were removed since v3.1.0 with what replaced them. The
+findings below were fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** The Itô integral for a Brownian motion on its own filtration was a
+  second development beside the one for any filtration. It is gone, and the integral on the Brownian
+  filtration is a case of `itoIntegralCLM`. The bracket, the Riemann sums, stochastic Fubini, the
+  characterisation of the integral and Girsanov's theorem hold for any filtration now. There was also
+  a second operator that cuts an integrand to a time interval; `CommonLocality.bandRestrict` is the one
+  that stays.
+- **First principles.** The integral up to `T` reads the integrand on `(0, T]` only. So the continuous
+  version of the integral on `[0, ∞)` is glued from the versions on `[0, n]`, by the lemma that also
+  serves the local integral and the martingale isometry (`exists_continuous_version_of_forall`). The
+  statement now also says that the version starts at zero.
+- **Inspired math.** The conversion had dropped that the half-line integral is a martingale at every
+  time, not only for its continuous version. It is back, with the conditional expectation formula it
+  rests on.
+- **What the last refactors removed.** No main theorem was lost, but five results had no replacement
+  that proves as much. They are stated again on the present objects: the fixed point of a Volterra map
+  (`Volterra.existsUnique_fixedPoint_of_volterra`), Riemann sums on equal steps for an unbounded
+  integrand (`tendstoInMeasure_riemannσ_localItoMod`), the Heston transform on the closed strip, as a
+  local martingale and at a stopping time (`IsHestonState.integral_transform_stopped`), the loss of a
+  constant-product pool for a geometric Brownian price, and the integral past its horizon. The Heston
+  identity now asks `κθ ≥ 0`, and the pool result asks `L ≥ 0` and the null sets at time zero.
+- **Prose against statement.** Thirty rows of the migration notes named a replacement that asks for
+  more or proves less than the old statement, or were missing. They say now what changed. Descriptions
+  that spoke of the natural filtration say "any filtration" where the statement takes one.
+
+### Next work in order
+
+1. The mean of Itô's formula for square-integrable coefficients, and the second moment of the
+   reflected solution: they held for the earlier objects and are not stated for the present ones.
+   [#1083]
+2. State the Heath–Jarrow–Morton model for any filtration. It is on the Brownian filtration. [#951]
+3. The small lemmas that repeat Mathlib or BrownianMotion: delete ours and use theirs. [#1022]
+
 ## 2026-12-24 — corpus 1545, modules 1779 — one Itô formula
 
 Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
@@ -3357,7 +3432,7 @@ clipping bound. The rebuilt map has 197 proved nodes and no disconnected compone
    density has unit mean, while independent increments under that density remain to prove. [#311]
 3. Derive independent exponential interarrivals from the counting-process law, then connect the
    embedded insurance walk to ruin in continuous time. [#22]
-4. Identify the replicating holding of a general claim by Clark–Ocone. [#182]
+4. Identify the replicating holding of a general claim by Clark–Ocone. [#886]
 5. Express coherent-risk representing measures and the one-period martingale probability vectors
    on the standard simplex. [#478]
 6. For the contract pricing trunk, express the autocall first-hit predicate directly through

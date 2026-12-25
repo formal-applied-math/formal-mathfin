@@ -25,6 +25,7 @@ maximum of a continuous process is measurable.
 
 * `MathFinLib.runningSup_eq_iSup_denseSeq`: a dense sequence of times is enough.
 * `MathFinLib.aemeasurable_runningSup`, `MathFinLib.measurable_runningSup`: measurability.
+* `MathFinLib.iSup_runningSup`: the limit is the maximum over all times.
 * `MathFinLib.tendsto_of_runningSup_sub`: convergence in the space of continuous paths.
 * `MathFinLib.lintegral_runningSup_sub_sq_le`: the distance of two processes, by the maximum in mean
   square, through a third one.
@@ -60,6 +61,16 @@ theorem runningSup_le {f : ℝ≥0 → E} {t : ℝ≥0} {c : ℝ≥0∞} (h : �
 
 theorem runningSup_mono (f : ℝ≥0 → E) : Monotone (runningSup f) := fun _ _ h ↦
   runningSup_le fun _ hs ↦ enorm_le_runningSup f (hs.trans h)
+
+/-- The running maximum up to `T` depends on the path up to `T` only. -/
+theorem runningSup_congr {f g : ℝ≥0 → E} {T : ℝ≥0} (h : ∀ t ≤ T, f t = g t) :
+    runningSup f T = runningSup g T :=
+  iSup_congr fun t ↦ iSup_congr fun ht ↦ by rw [h t ht]
+
+/-- The limit of the running maximum is the maximum over all times. -/
+theorem iSup_runningSup (f : ℝ≥0 → E) : ⨆ t, runningSup f t = ⨆ t, ‖f t‖ₑ :=
+  le_antisymm (iSup_le fun _ ↦ runningSup_le fun s _ ↦ le_iSup (fun t ↦ ‖f t‖ₑ) s)
+    (iSup_mono fun _ ↦ enorm_le_runningSup f le_rfl)
 
 /-- A quantity of affine growth in the value of a path has affine growth in its running maximum. -/
 theorem enorm_le_mul_runningSup_add_one {F : Type*} [NormedAddCommGroup F] {f : ℝ≥0 → E} {t : ℝ≥0}

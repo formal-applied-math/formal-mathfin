@@ -116,8 +116,8 @@ theorem exists_integrand_optional (hB : IsFilteredPreBrownian B ℱ μ)
     (hσ : IsOptional ℱ σ) (hσT : ∀ ω, σ ω ≤ T) :
     ∃ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       ⇑ψ =ᵐ[trimMeasureT (μ := μ) T ℱ] (fun p ↦ stopFactor σ p * φ p) ∧
-      ⇑(itoIntegralCLMT hB T ψ) =ᵐ[μ]
-        fun ω ↦ itoContinuousMod T hB.measurable_eval φ (σ ω) ω := by
+      ⇑(itoIntegralCLM hB T ψ) =ᵐ[μ]
+        fun ω ↦ itoContinuousMod T B φ (σ ω) ω := by
   let ν := trimMeasureT (μ := μ) T ℱ
   let τ (k : ℕ) := dyadicUpper T k σ
   have hτ (k : ℕ) : IsStop ℱ (τ k) := isStop_dyadicUpper hσ T k
@@ -149,19 +149,19 @@ theorem exists_integrand_optional (hB : IsFilteredPreBrownian B ℱ μ)
     exact mul_le_of_le_one_left (abs_nonneg _) (abs_stopFactor_le _ p)
   refine ⟨hg.toLp g, hg.coeFn_toLp, ?_⟩
   have hI := tendstoInMeasure_of_tendsto_Lp
-    (((itoIntegralCLMT hB T).continuous.tendsto _).comp hL)
-  have hmod (k : ℕ) := itoIntegralCLMT_stopKernel hB T hB.measurable_eval hBc (hτ k) φ
-  have ha : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLMT hB T (F k) ω) atTop
-      (𝓝 (itoContinuousMod T hB.measurable_eval φ (σ ω) ω)) := by
+    (((itoIntegralCLM hB T).continuous.tendsto _).comp hL)
+  have hmod (k : ℕ) := itoIntegralCLM_stopKernel hB T hBc (hτ k) φ
+  have ha : ∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLM hB T (F k) ω) atTop
+      (𝓝 (itoContinuousMod T B φ (σ ω) ω)) := by
     filter_upwards [ae_all_iff.2 hmod,
-      itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ] with ω hw hc
+      itoContinuousMod_continuousOn hB T hBc φ] with ω hw hc
     have ht : Tendsto (fun k ↦ τ k ω) atTop (𝓝[Set.Icc 0 T] (σ ω)) :=
       tendsto_nhdsWithin_iff.2 ⟨tendsto_dyadicUpper hσT ω, Eventually.of_forall fun k ↦
         ⟨zero_le, dyadicUpper_le T k σ ω⟩⟩
     refine ((hc _ ⟨zero_le, hσT ω⟩).tendsto.comp ht).congr fun k ↦ ?_
     simpa only [Function.comp_apply, min_eq_right (show τ k ω ≤ T from dyadicUpper_le T k σ ω)]
       using (hw k).symm
-  have hmeas (k : ℕ) := Lp.aestronglyMeasurable (itoIntegralCLMT hB T (F k))
+  have hmeas (k : ℕ) := Lp.aestronglyMeasurable (itoIntegralCLM hB T (F k))
   exact tendstoInMeasure_ae_unique hI (tendstoInMeasure_of_tendsto_ae hmeas ha)
 
 /-- **Optional stopping for continuous Itô integrals.** At a bounded optional time the
@@ -170,11 +170,11 @@ theorem itoContinuousMod_optional (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) {T : ℝ≥0}
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {σ : Ω → ℝ≥0}
     (hσ : IsOptional ℱ σ) (hσT : ∀ ω, σ ω ≤ T) :
-    Integrable (fun ω ↦ itoContinuousMod T hB.measurable_eval φ (σ ω) ω) μ ∧
-      ∫ ω, itoContinuousMod T hB.measurable_eval φ (σ ω) ω ∂μ = 0 := by
+    Integrable (fun ω ↦ itoContinuousMod T B φ (σ ω) ω) μ ∧
+      ∫ ω, itoContinuousMod T B φ (σ ω) ω ∂μ = 0 := by
   obtain ⟨ψ, _, he⟩ := exists_integrand_optional hB hBc φ hσ hσT
   exact ⟨((Lp.memLp _).integrable one_le_two).congr he,
-    (integral_congr_ae he).symm.trans (integral_itoIntegralCLMT hB T ψ)⟩
+    (integral_congr_ae he).symm.trans (integral_itoIntegralCLM hB T ψ)⟩
 
 /-! ### Rational-grid exit times -/
 
@@ -301,29 +301,29 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
     {φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)} {r : ℝ} (hr : 0 ≤ r) (hφ : r < ‖φ‖) :
     ∃ (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (c : ℝ),
       (∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ, ψ p = 0 ∨ ψ p = φ p) ∧
-      (∀ᵐ ω ∂μ, ‖itoIntegralCLMT hB T ψ ω‖ ≤ c) ∧ r < ‖itoIntegralCLMT hB T ψ‖ := by
-  let X := itoContinuousMod T hB.measurable_eval φ
+      (∀ᵐ ω ∂μ, ‖itoIntegralCLM hB T ψ ω‖ ≤ c) ∧ r < ‖itoIntegralCLM hB T ψ‖ := by
+  let X := itoContinuousMod T B φ
   let Y := fun t ω ↦ ‖X t ω‖
   have hy (t) : Measurable[ℱ t] (Y t) := by
-    have h := itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc φ
+    have h := itoContinuousMod_isStronglyPredictable hB T hBc φ
     have ha := h.stronglyAdapted t
     let : MeasurableSpace Ω := ℱ t
     exact ha.measurable.norm
   have hc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ Y t ω) (Set.Icc 0 T) :=
-    (itoContinuousMod_continuousOn hB T hB.measurable_eval hBc φ).mono fun _ h ↦ h.norm
+    (itoContinuousMod_continuousOn hB T hBc φ).mono fun _ h ↦ h.norm
   have h0 : X 0 =ᵐ[μ] (fun _ ↦ (0 : ℝ)) := by
-    have h := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (show 0 ≤ T from zero_le)
+    have h := itoContinuousMod_modification hB T hBc φ (show 0 ≤ T from zero_le)
     rw [itoProcessCLM_zero_time] at h
     exact h.trans (Lp.coeFn_zero ℝ 2 μ)
   let τ := fun n : ℕ ↦ ratExitTime T Y (n : ℝ)
   choose ψ he hu using fun n : ℕ ↦ exists_integrand_optional hB hBc φ
     (isOptional_ratExitTime hy T n) (ratExitTime_le T Y n)
-  let Z := fun n : ℕ ↦ itoIntegralCLMT hB T (ψ n)
+  let Z := fun n : ℕ ↦ itoIntegralCLM hB T (ψ n)
   have hex : ∃ n : ℕ, 0 < (n : ℝ) ∧ r < ‖Z n‖ := by
     by_contra! h
-    have ht := itoContinuousMod_modification hB T hB.measurable_eval hBc φ (le_refl T)
+    have ht := itoContinuousMod_modification hB T hBc φ (le_refl T)
     rw [itoProcessCLM_terminal_eq] at ht
-    have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ Z n ω) atTop (𝓝 (itoIntegralCLMT hB T φ ω)) := by
+    have hlim : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ Z n ω) atTop (𝓝 (itoIntegralCLM hB T φ ω)) := by
       filter_upwards [hc, ht, ae_all_iff.mpr hu] with ω hw heq hω
       refine tendsto_const_nhds.congr' ?_
       filter_upwards [eventually_ratExitTime_eq (g := Y) hw] with n hn
@@ -334,7 +334,7 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
       exact ENNReal.ofReal_le_ofReal (h n (by exact_mod_cast hn))
     have hle := Lp.eLpNorm_le_of_ae_tendsto hb
       (fun n ↦ Lp.aestronglyMeasurable (Z n)) (Lp.aestronglyMeasurable _) hlim
-    rw [← Lp.eNorm_def, ← ofReal_norm, itoIntegralCLMT_norm] at hle
+    rw [← Lp.eNorm_def, ← ofReal_norm, itoIntegralCLM_norm] at hle
     exact (ENNReal.ofReal_lt_ofReal_iff_of_nonneg hr).mpr hφ |>.not_ge hle
   obtain ⟨n, hn, hne⟩ := hex
   refine ⟨ψ n, n, ?_, ?_, hne⟩
