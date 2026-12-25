@@ -84,6 +84,8 @@ public import MathFinLib.Probability.Laws.GammaPoissonMixturePgf
 -- The freezing lemma: E[g(X, Y)] = ∫ x, E[g(x, Y)] d(law X) for independent X, Y
 public import MathFinLib.Probability.Analysis.IdentDistribSum
 public import MathFinLib.Probability.Dependence.IndepPast
+-- The laws of independent increments determine the law of the path
+public import MathFinLib.Probability.Dependence.PathLaw
 public import MathFinLib.Probability.Dependence.IndependentPairs
 public import MathFinLib.Probability.Dependence.IndependentHitting
 public import MathFinLib.Probability.Analysis.IndepFreezing
@@ -97,6 +99,8 @@ public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
+-- The Esscher measure of a process with independent increments: up to the horizon the increments
+-- stay independent of the past, and the law of each one is tilted
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
 public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
@@ -937,9 +941,11 @@ public import MathFinLib.Models.Jumps.JumpDiffusionBrownian
 -- exponent κ (where the jump law has the moment of order θ); power claims at each date
 public import MathFinLib.Models.Jumps.JumpDiffusionExponent
 -- The Esscher transform of a jump-diffusion log-return law: again a jump-diffusion law when the
--- jump law's moment-generating function is finite near θ; Esscher pricing is Merton's formula for
+-- jump law's moment-generating function is finite at θ; Esscher pricing is Merton's formula for
 -- the tilted jumps, and Black–Scholes without jumps
 public import MathFinLib.Models.Jumps.JumpDiffusionEsscher
+-- When an interest rate has an Esscher parameter, also without a Gaussian part: for every rate
+-- exactly one if and only if σ ≠ 0 or there are jumps of both signs
 -- The law at one date determines the drift, σ² and the Lévy measure off 0 (Lévy–Khintchine
 -- uniqueness for jump laws whose moment-generating function is finite near 0)
 public import MathFinLib.Models.Jumps.JumpDiffusionIdentifiability
@@ -948,6 +954,9 @@ public import MathFinLib.Models.Jumps.JumpDiffusionIdentifiability
 -- differently when the jumps are nontrivial
 public import MathFinLib.Models.Jumps.JumpDiffusionIncompleteness
 public import MathFinLib.Models.Jumps.Market
+-- The Esscher measure of the process: up to the horizon it is a jump-diffusion with the tilted
+-- characteristics, exactly one such measure prices the stock if σ ≠ 0 or there are jumps of both
+-- signs, and the market has a pricing measure if and only if one of them is one
 -- The log-return law is a Gaussian mixture; with σ ≠ 0 and τ > 0 it has a continuous density, so
 -- no atoms, and with σ = 0 it has an atom at bτ; the tail of a law with a density is
 -- differentiable where the density is continuous; the law of the price Seʸ has the density
