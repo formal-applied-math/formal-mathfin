@@ -145,6 +145,6 @@ among them and are proved (`def:stochastic-integral-general`,
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
 should not build for itself, are labelled `status:blocked-upstream`. The label is for the exception:
 a missing definition that the library can write down is planned here instead, as the noncentral
-chi-squared law is for the CEV price. [`upstreaming.md`](upstreaming.md) logs what the library
+chi-squared law for the CEV price was, before it was proved. [`upstreaming.md`](upstreaming.md) logs what the library
 contributes back. The library depends on Mathlib and BrownianMotion only. A third dependency is a
 decision for the maintainer, not a convenience.
