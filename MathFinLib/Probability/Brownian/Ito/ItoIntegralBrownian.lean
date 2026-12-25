@@ -59,8 +59,9 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFinLib.FilteredIto
-  (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly
+  trimMeasureT TBoundedSP simpleAssemblyT itoSimple itoSimpleLp itoSimple_add itoSimple_apply
+  stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 

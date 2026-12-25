@@ -65,10 +65,9 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto
-  (integral_itoIntegralCLM itoProcessCLM itoProcessCLM_ae_eq_condExp
-    itoProcessCLM_aeStronglyMeasurable itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq
-    itoProcessCLM_zero_time)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm integral_itoIntegralCLM
+  itoProcessCLM itoProcessCLM_ae_eq_condExp itoProcessCLM_aeStronglyMeasurable
+  itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq itoProcessCLM_zero_time trimMeasureT)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 namespace MathFinLib

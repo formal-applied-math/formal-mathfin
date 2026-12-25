@@ -116,9 +116,11 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto
-  (bandRestrict bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
-    itoIntegralCLM_smulAdapted)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm bandRestrict
+  bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
+  itoIntegralCLM_smulAdapted itoProcessCLM measurable_afterFactor smulAdapted coeFn_smulAdapted
+  ae_fst_ne_zero stepSP coe_stepSP trimMeasureT TBoundedSP simpleAssemblyOfMeasure
+  coeFn_simpleAssemblyOfMeasure uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
 namespace MathFinLib
 namespace ItoIntegralAgainstMartingale
 

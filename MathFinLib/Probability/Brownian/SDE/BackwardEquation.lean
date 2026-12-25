@@ -93,8 +93,7 @@ open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto
-  (timeMeasureT trimMeasureT ae_ae_of_ae_trimMeasureT)
+open MathFinLib.FilteredIto (timeMeasureT trimMeasureT ae_ae_of_ae_trimMeasureT itoIntegralCLM)
 open scoped NNReal ENNReal
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}

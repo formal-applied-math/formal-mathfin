@@ -53,8 +53,8 @@ second fundamental theorem, martingale representation, market completeness, JEL 
 
 @[expose] public section
 
-open MathFinLib.FilteredIto
-  (integral_itoIntegralCLM itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq)
+open MathFinLib.FilteredIto (itoIntegralCLM integral_itoIntegralCLM
+  itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq trimMeasureT)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 
