@@ -647,8 +647,7 @@ random walks, for Brownian motion in several dimensions and for continuous local
 ### The premium-included delta of FX options (2026-12-25)
 
 One new `full` entry, `mf-fx-premium-included-delta`, in benchmarks/volatility_smile.json; module
-[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean). The corpus goes from
-1557 to 1558 entries, 1519 of them `full`. The source is Bossens, Rayée, Skantzos and Deelstra,
+[`FxPremiumIncludedDelta`](../MathFinLib/Markets/FxPremiumIncludedDelta.lean).
 §3.1–§3.2 and Appendix B, with Reiswich and Wystup, eq. (9), for the definition,
 §1.4, Table 3, for the at-the-money strikes and deltas and §1.5 for the strikes of a given delta.
 
@@ -881,8 +880,7 @@ default together under this copula. The probability of the second default given 
 ### The bond yield under the forward measure, and the cash-settled swaption (2026-12-25)
 
 Two `full` entries, `mf-contract-bond-yield-convexity-adjustment` and
-`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`. The
-corpus goes from 1549 to 1551 entries, of which 1512 are `full` (1510 before).
+`mf-contract-cash-settled-swaption`, from `MathFinLib/Models/Rates/ConvexityAdjustment.lean`.
 
 - The yield per period `discYield n x = x^(-1/n) - 1` is convex in the price of the bond, so the
   yield at the forward price is at most the mean yield under the `T₀`-forward measure
