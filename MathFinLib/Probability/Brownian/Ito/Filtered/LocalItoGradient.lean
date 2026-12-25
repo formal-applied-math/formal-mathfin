@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.Indicator
 public import Mathlib.Topology.Order.WithTop

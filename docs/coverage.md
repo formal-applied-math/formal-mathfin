@@ -2976,7 +2976,7 @@ Proved: for a general predictable `L²` integrand `φ`, the Itô integral proces
 for the filtration `ℱ`, at all times. `pricesGainsAtZero_self` is now derived through
 `pricesGainsAtZero_of_gains_martingale` from it, so the second `PricesGainsAtZero` guard is
 exhibited with its three hypotheses inhabited. Not proved: path continuity of this representative
-(the continuous modification is a local martingale, `exists_continuous_localMartingale_modification`).
+(the continuous version is `exists_continuous_martingale_itoProcessCLM`).
 
 ### The Girsanov measure of a predictable market price of risk is an EMM (2026-12-10)
 

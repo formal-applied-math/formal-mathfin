@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.FTAP.Continuous.PricingLaw
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 
 /-!
 # Testing uniqueness of a martingale law on densities

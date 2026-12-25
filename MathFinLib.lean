@@ -377,7 +377,6 @@ public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.ItoSubmartingale
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
 -- The [0,∞) crown: the unbounded-horizon Itô integral as a continuous local martingale on ℝ≥0
 -- Pathwise discrete Itô identity for `f(x) = x²` (the squaring keystone)

@@ -9,7 +9,7 @@ public import MathFinLib.Probability.Martingales.BracketCompensator
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
 
 /-!
 # The quadratic variation of an Itô integral
@@ -44,8 +44,9 @@ quadratic variation, Itô integral, bracket, realised variance, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_modification)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
+open MathFinLib.FilteredIto.CommonProcessGeneral
+  (exists_continuous_martingale_itoProcessCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable
+    itoProcessCLM_zero_time)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
@@ -53,7 +54,6 @@ open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
 open MathFinLib.FilteredIto.CommonPredictable
 open MathFinLib.ItoIntegralAgainstMartingale MathFinLib.LpMulIsometry MathFinLib.PointwiseBracket
 open MathFinLib.BracketCompensator MathFinLib.ItoLocalMartingale
-  MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
 
 open scoped NNReal ENNReal Topology
 
@@ -84,15 +84,6 @@ variable (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
 
 include hB hBcont
 
-/-- The continuous Itô integral vanishes at time `0`. -/
-theorem itoProcessCLM_zero : (itoProcessCLM hB T 0 φ : Ω → ℝ) =ᵐ[μ] 0 := by
-  have h := itoContinuousMod_modification hB T hBcont φ (zero_le (a := T))
-  have e (ω : Ω) : MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod T B φ 0 ω = 0 := by
-    refine Tendsto.limUnder_eq ?_
-    simp only [MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_zero_time]
-    exact tendsto_const_nhds
-  exact h.symm.trans (.of_forall e)
-
 /-- **The bracket of an Itô integral is `∫ φ² ds`**: there are a continuous martingale version
 `M` of `∫ φ dB`, started at `0` and constant after `T`, and a bracket `A` of it equal to
 `bracketProcess` almost surely at each time. -/
@@ -103,24 +94,24 @@ theorem exists_isBracket_itoProcess :
       (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
       (∀ t, M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ) ∧
       (∀ t, A t =ᵐ[μ] bracketProcess (μ := μ) T φ t) := by
-  obtain ⟨X, hXeq, hXc, -, hXad⟩ :=
-    exists_continuous_localMartingale_modification hB T hBcont φ
+  obtain ⟨X, hXeq, hXc, hXm⟩ := exists_continuous_martingale_itoProcessCLM hB hBcont T φ
+  have hX0 : X 0 =ᵐ[μ] 0 := by
+    refine (hXeq 0).trans ?_
+    rw [itoProcessCLM_zero_time]
+    exact Lp.coeFn_zero ℝ 2 μ
   set 𝓖 := nullAugmentation ℱ μ with h𝓖
   set M : ℝ≥0 → Ω → ℝ := fun t ω ↦ X (min t T) ω - X 0 ω with hM
   have hMeq (t : ℝ≥0) : M t =ᵐ[μ] itoProcessCLM hB T (min t T) φ := by
-    filter_upwards [hXeq _ (min_le_right t T), hXeq 0 zero_le,
-      itoProcessCLM_zero hB T hBcont φ] with ω h1 h2 h3
-    simp only [hM, h1, h2, h3, Pi.zero_apply, sub_zero]
+    filter_upwards [hXeq (min t T), hX0] with ω h1 h2
+    simp only [hM, h1, h2, Pi.zero_apply, sub_zero]
   have hMad : StronglyAdapted 𝓖 M := fun t ↦
-    ((hXad _).mono (𝓖.mono (min_le_left t T))).sub ((hXad 0).mono (𝓖.mono zero_le))
+    ((hXm.stronglyAdapted _).mono (𝓖.mono (min_le_left t T))).sub
+      ((hXm.stronglyAdapted 0).mono (𝓖.mono zero_le))
   have hMc (ω : Ω) : Continuous fun t ↦ M t ω :=
     ((hXc ω).comp (continuous_id.min continuous_const)).sub continuous_const
-  have hMm : Martingale M 𝓖 μ := by
-    refine ⟨hMad, fun s t hst ↦ ?_⟩
-    refine (condExp_congr_ae (hMeq t)).trans (EventuallyEq.trans ?_ (hMeq s).symm)
-    refine (condExp_sup_nulls (ℱ.le s)
-      ((Lp.memLp _).integrable one_le_two)).trans ?_
-    exact condExp_itoProcessCLM_min hB T φ hst
+  have hMm : Martingale M 𝓖 μ :=
+    ((martingale_min_of_martingale hXm T).sub (martingale_min_of_martingale hXm 0)).congr_ae hMad
+      fun t ↦ .of_forall fun ω ↦ by simp [hM]
   -- a good set on which `φ²` is integrable in time
   have hsq : Integrable (fun z ↦ (φ z) ^ 2) (trimMeasureT (μ := μ) T ℱ) :=
     (Lp.memLp φ).integrable_sq

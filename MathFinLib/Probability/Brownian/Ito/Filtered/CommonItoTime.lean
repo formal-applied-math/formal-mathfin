@@ -5,6 +5,7 @@ Authors: Granville Gu
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift

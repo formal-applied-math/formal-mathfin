@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoLocal

@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy

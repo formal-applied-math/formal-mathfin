@@ -50,7 +50,7 @@ MSC 91G30, MSC 60G44, JEL E43, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
+open MathFinLib.ItoIntegralL2
   MathFinLib.AdaptedDrift
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcess itoProcess_martingale

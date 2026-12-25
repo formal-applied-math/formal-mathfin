@@ -580,6 +580,8 @@ otherwise.
 | `ItoIntegralProcessL2Infinite.itoProcessL2Inf`, `itoProcessL2Inf_eq_itoProcessCLM`, `condExp_itoSimple_eq` (`ItoIntegralProcessL2Inf`, `ItoIntegralProcessL2Infinite`) | `FilteredIto.CommonProcessGeneral.*`, the second in `Filtered.ItoHalfLine`; the clamped simple processes `clampSP` and their lemmas are removed. |
 | `ItoLocalMartingaleInfinite.exists_continuous_martingale_modification_infinite`, `exists_continuous_localMartingale_modification_infinite`, `horizonProc`, `gluedProc` | `FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf`; it is a local martingale by `Martingale.IsLocalMartingale`. |
 | `ItoIntegralProcessLocalMartingaleGeneral.augFiltration hBmeas μ` | `ItoLocalMartingale.nullAugmentation (natFiltration hBmeas) μ` |
+| `ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification`, `itoLocalMod` and its lemmas | `FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM`, in `Filtered.ItoHalfLine`: a martingale, equal to the integral at every time. |
+| `condExp_sup_nulls` and the other lemmas on null sets of `ItoIntegralProcessLocalMartingaleGeneral` (the module) | Same names in `Martingales.CompletedFiltration`. |
 | `FilteredIto.CommonQv.*` | `tendsto_weighted_qv_process`, `tendsto_weighted_qv_process_of_ae_continuous`, `integral_adapted_mul_centered_sq` and the rest in the namespace `MathFinLib`, for any filtration. |
 | `FilteredIto.CommonPairing.AdaptedAt` and its lemmas, `CommonL2.adaptedAt_of_measurable` | Mathlib's `Measurable[ℱ t]`; for the Brownian motion, `IsFilteredPreBrownian.measurable_eval_of_le`. |
 

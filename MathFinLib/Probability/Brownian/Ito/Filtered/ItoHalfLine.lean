@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!
@@ -28,6 +28,7 @@ martingale of the filtration completed by the null sets.
   its restriction to `(0, T]`.
 * `exists_continuous_martingale_itoProcessL2Inf`: the integral process on the half-line has a
   version with every path continuous, and it is a martingale.
+* `exists_continuous_martingale_itoProcessCLM`: the same for an integrand on `(0, T]`.
 
 ## References
 
@@ -135,5 +136,16 @@ theorem exists_continuous_martingale_itoProcessL2Inf (hB : IsFilteredPreBrownian
   exact ⟨X, hX, hXc, (martingale_nullAugmentation_of_ac Measure.AbsolutelyContinuous.rfl
     (martingale_condExp (itoIntegralL2 hB f) ℱ μ)).congr_ae hXa
       fun t ↦ ((hX t).trans (hY t)).symm⟩
+
+/-- **The Itô integral on `[0, T]` is a continuous martingale.** For a square-integrable predictable
+`φ` on `(0, T]`, the process `t ↦ ∫₀ᵗ φ dB`, constant after `T`, has a version with every path
+continuous, and it is a martingale of the filtration completed by the null sets. The null sets are
+needed because the paths are repaired on a null set. -/
+theorem exists_continuous_martingale_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
+    ∃ X : ℝ≥0 → Ω → ℝ, (∀ t, X t =ᵐ[μ] itoProcessCLM hB T t φ) ∧
+      (∀ ω, Continuous fun t ↦ X t ω) ∧ Martingale X (nullAugmentation ℱ μ) μ :=
+  exists_continuous_martingale_itoProcessL2Inf hB hBc (bandExtend T ℱ φ)
 
 end MathFinLib.FilteredIto.CommonProcessGeneral

@@ -1645,18 +1645,6 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonContinuous.exists_continuous_modification_itoProcess
 
--- The IsLocalMartingale follow-on (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`):
--- the everywhere-continuous representative of the modification, adapted to the
--- NULL-AUGMENTED Brownian filtration `𝓕ᴮ ⊔ 𝓝`, is a genuine `IsLocalMartingale`.
--- The measure-theoretic heart is `condExp_sup_nulls` — conditioning on the null
--- augmentation agrees a.e. with conditioning on `𝓕ᴮ` (proved via the σ-algebra crux
--- `exists_ae_eq_of_sup_nulls`), which transfers the L² martingale property to the
--- a.e.-defined modification while repairing it into an everywhere-continuous adapted
--- process — the `∀ ω, IsCadlag` hypothesis of Degenne's `Martingale.IsLocalMartingale`.
-/-- info: 'MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.ItoIntegralProcessLocalMartingaleGeneral.exists_continuous_localMartingale_modification
-
 -- The Itô integral on the half-line (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`): up to
 -- `T` it only reads the integrand on `(0, T]` (`itoProcessL2Inf_eq_itoProcessCLM`), so the
 -- continuous versions on the intervals `[0, n]` glue to one continuous version, a martingale of the
@@ -1664,6 +1652,17 @@ namespace MathFinLib.AxiomAudit
 /-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf
+
+/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM
+
+-- Conditioning on the completed σ-algebra agrees almost everywhere with conditioning on `ℱ t`.
+/-- info: 'MathFinLib.ItoLocalMartingale.condExp_sup_nulls' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ItoLocalMartingale.condExp_sup_nulls
 
 /-! ## Finite-Ω Fundamental Theorem of Asset Pricing (Harrison–Pliska, 2026-06-25) -/
 

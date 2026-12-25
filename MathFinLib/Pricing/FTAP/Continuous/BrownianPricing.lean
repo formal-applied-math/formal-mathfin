@@ -8,7 +8,7 @@ module
 public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 
 /-!
@@ -67,7 +67,7 @@ variable {Ω : Type*} {m : MeasurableSpace Ω} {μ Q : Measure Ω}
 
 open FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 (natFiltration)
-open ItoIntegralProcessLocalMartingaleGeneral MarketCompletenessInPrice
+open MarketCompletenessInPrice
 
 
 /-- **One martingale law with one driver.** Let the increments of the martingales `Xʲ` up to `T` be

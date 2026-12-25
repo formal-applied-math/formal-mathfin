@@ -224,7 +224,7 @@ def _open_commands(code: str):
     lines while they are indented past the `open` keyword, as in
 
         open MathFinLib.ItoIntegralL2 MathFinLib.ItoLocalMartingale
-          MathFinLib.ItoIntegralProcessLocalMartingaleGeneral
+          MathFinLib.FilteredIto.CommonPredictable
     """
     lines = code.splitlines()
     i = 0

@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Dependence.Compatible
 import MathFinLib.Probability.Analysis.MeasurableCluster
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
