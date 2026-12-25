@@ -34,7 +34,7 @@ stock-price model at every positive maturity
 (`Market.IsStockPriceModel.exists_isLargeStrikeImpliedVol`), and there the decay
 rate of the call fixes the growth of the implied volatility (`Market.limsup_impliedVol_eq`; in
 terms of the law of the asset, `Market.limsup_impliedVol_eq_piterbargValue` in
-`PiterbargConjecture.lean`).
+`PiterbargFormula.lean`).
 
 Every law on the nonnegative reals with a finite mean and unbounded support is, for every `T > 0`
 and every rate, the law of the asset at `T` in a stock-price model

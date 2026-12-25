@@ -23,6 +23,7 @@ most 2 (`half_year_put`). At a zero rate it is exact (`zero_rate`).
 
 * `americanPrice_eq_price_europeanPut_add_premium`: the premium as an integral over the exercise
   region.
+* `americanPrice_le_price_europeanPut_add_interest`: that integral is at most `K (1 - e^{-rT})`.
 * `price_europeanPut_lt_americanPrice_iff`: the premium is positive exactly for a positive rate.
 
 ## What it does not supply
@@ -63,24 +64,9 @@ noncomputable def premium (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measura
 /-- **Early exercise is worth at most the interest on the strike**, at every spot and volatility. -/
 theorem premium_le (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))
     (hpaths : ∀ ω, Continuous fun t ↦ W t ω) (hσ : 0 < σ) (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S₀)
-    (hT : 0 < T) : premium hW hWmeas S₀ m r σ K T ≤ K * (1 - Real.exp (-r * T)) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) T
-  rw [premium, americanPrice_eq_price_europeanPut_add_premium hWmeas hW hpaths hσ le_rfl hK hr hS
-    hT, add_sub_cancel_left]
-  have hFTC : ∫ u in (0 : ℝ)..T, Real.exp (-r * u) * (r * K) = K * (1 - Real.exp (-r * T)) := by
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun u ↦ -K * Real.exp (-r * u))
-      (fun u _ ↦ ?_) (Continuous.intervalIntegrable (by fun_prop) _ _)]
-    · simp only [mul_zero, Real.exp_zero]
-      ring
-    · convert! (((hasDerivAt_id u).const_mul (-r)).exp).const_mul (-K) using 1
-      simp only [id]
-      ring
-  rw [← hFTC, intervalIntegral.integral_of_le T.coe_nonneg,
-    intervalIntegral.integral_of_le T.coe_nonneg]
-  have h0 (u : ℝ) : 0 ≤ Real.exp (-r * u) * (r * K) := by positivity
-  exact integral_mono_of_nonneg (ae_of_all _ fun u ↦ mul_nonneg (h0 u) measureReal_nonneg)
-    ((Continuous.integrableOn_Icc (by fun_prop)).mono_set Set.Ioc_subset_Icc_self)
-    (ae_of_all _ fun u ↦ mul_le_of_le_one_right (h0 u) measureReal_le_one)
+    (hT : 0 < T) : premium hW hWmeas S₀ m r σ K T ≤ K * (1 - Real.exp (-r * T)) :=
+  sub_le_iff_le_add'.mpr (americanPrice_le_price_europeanPut_add_interest hWmeas hW hpaths hσ le_rfl
+    hK hr hS hT)
 
 /-- **A six-month put struck at 100, at a rate of 4%.** At every spot and volatility the European
 price is too low for the American put, by at most 2. -/

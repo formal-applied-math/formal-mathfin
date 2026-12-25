@@ -1651,6 +1651,101 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.valueAtRisk_migrationLoss and MathFinLib.measureReal_migrationLoss_le (MathFinLib/Risk/Credit/MigrationLoss.lean). SCOPE: the loss is the large-pool horizon loss a*p(F), deterministic given the horizon factor F; the finite-pool Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to this object are not modelled. The shifted migration probability pi and the scale a enter as parameters; the risk-premium adjustment of the migration trigger printed in Vasicek's eqs. (8)/(9) is not transcribed (his paper was consulted through a secondary source's transcription, so the loss family is derived in the module from the one-factor profile instead). All migrations carry the same loss a: a per-state value schedule over the credit states at the remaining life's end is not modelled (one trigger, one severity). The horizon correlation rho*H/T needs rho*H/T < 1 for the quantile form (horizonCorrelation_lt_one: from rho < 1, 0 <= H <= T and 0 < T) and rho*H/T in (0, 1) for the CDF form; as in VasicekIRB.lean, Lean's square root reads rho*H/T < 0 as 0."
       }
+    },
+    {
+      "id": "mf-gaussian-copula-tail-loading",
+      "name": "One-Factor Gaussian Copula: Tail Dependence, Loading and Equicorrelation",
+      "description": "For the one-factor Gaussian copula C_ρ of n names, the copula of X_i = ρ Z_0 + √(1−ρ²) Z_i. (1) For ρ² < 1 two distinct names have no tail dependence: P(U_i > q, U_j > q)/(1−q) → 0 as q → 1⁻ and P(U_i ≤ q, U_j ≤ q)/q → 0 as q → 0⁺. (2) For every u, ρ ↦ C_ρ(u) is continuous on [−1, 1]; its limits are the independence copula at ρ → 0 and the comonotonicity copula at ρ → 1⁻ and at ρ → (−1)⁺. The limits are pointwise in u. (3) If a random vector is jointly Gaussian with centred coordinates of unit variance and one common pairwise correlation r ∈ [0, 1], its copula is C_√r.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Dependence.GaussianCopulaLimits\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- No upper and no lower tail dependence between two names, for `ρ² < 1`. -/\ntheorem gaussian_copula_no_tail_dependence {n : ℕ} {ρ : ℝ} (hρ : ρ ^ 2 < 1) {i j : Fin n}\n    (hij : i ≠ j) :\n    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | q < u i ∧ q < u j} / (1 - q))\n      (𝓝[<] 1) (𝓝 0) ∧\n    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | u i ≤ q ∧ u j ≤ q} / q)\n      (𝓝[>] 0) (𝓝 0) :=\n  ⟨MathFinLib.tendsto_gaussianFactorCopula_upperTail hρ hij,\n    MathFinLib.tendsto_gaussianFactorCopula_lowerTail hρ hij⟩\n\n/-- Continuity in the loading, and the limits at `0`, `1` and `−1`. -/\ntheorem gaussian_copula_loading {n : ℕ} (u : Fin n → ℝ) :\n    ContinuousOn (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (Icc (-1) 1) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝 0)\n      (𝓝 ((independenceCopula (Fin n)).real (Iic u))) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝[≤] 1)\n      (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) ∧\n    Tendsto (fun ρ ↦ (gaussianFactorCopula n ρ).real (Iic u)) (𝓝[≥] (-1))\n      (𝓝 ((comonotoneCopula (Fin n)).real (Iic u))) :=\n  ⟨MathFinLib.continuousOn_gaussianFactorCopula_real_Iic u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_zero u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_one u,\n    MathFinLib.tendsto_gaussianFactorCopula_real_Iic_neg_one u⟩\n\n/-- The copula of an equicorrelated standardized Gaussian vector is the one-factor copula. -/\ntheorem equicorrelated_gaussian_copula {n : ℕ} {r : ℝ} {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {X : Ω → Fin n → ℝ} (hX : HasGaussianLaw X P) (hr : r ∈ Icc 0 1)\n    (hmean : ∀ i, ∫ ω, X ω i ∂P = 0) (hvar : ∀ i, Var[fun ω ↦ X ω i; P] = 1)\n    (hcov : ∀ i j, i ≠ j → cov[fun ω ↦ X ω i, fun ω ↦ X ω j; P] = r) :\n    copulaOf X P = gaussianFactorCopula n √r :=\n  MathFinLib.copulaOf_eq_gaussianFactorCopula hX hr hmean hvar hcov\n\n"
+      },
+      "metadata": {
+        "chapter": 18,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 18; Hull, OFOD 11th ed. lecture slides, ch. 24",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, Def 18.3 and Thm 18.4 (the Gaussian half); Example 18.1"
+          },
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 24, slides 48 and 50"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Probability/Dependence/GaussianCopulaLimits.lean. The tail statements bound the diagonal of the bivariate normal distribution function by the law of the sum of the two coordinates, then use L'Hôpital's rule; the rate of decay is not stated. The notes state the tail dependence coefficient of the bivariate Gaussian copula with correlation ρ < 1; here the correlation of two names is ρ², so it is nonnegative, and the bivariate limit for negative correlations is a lemma of the module outside this snippet. The notes give the independent and the comonotone pair but no limits in the correlation. The continuity is pointwise in u. An equicorrelated vector with a negative common correlation is outside the statement: it has no one-factor form with equal loadings.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-li-default-times-gaussian-copula",
+      "name": "Li's Default Times: Margins, Copula and Joint Law",
+      "description": "Li's one-factor Gaussian copula model of default times. Name i has a deterministic, continuous, positive hazard rate h_i with infinite total hazard and survival function S_i(t) = exp(−∫₀ᵗ h_i), and its default time τ_i solves ∫₀^{τ_i} h_i = −log(1 − Φ(X_i)), where X is the one-factor Gaussian latent vector with loading ρ. (1) Percentile to percentile: τ_i ≤ t exactly when Φ(X_i) ≤ 1 − S_i(t). (2) For ρ ∈ [−1, 1] each default time keeps its own survival function: P(τ_i > t) = S_i(t) for t ≥ 0. (3) The copula of (τ_1, …, τ_n) is the one-factor Gaussian copula C_ρ. (4) For ρ ∈ [−1, 1], P(τ_i ≤ t_i for all i) = C_ρ(1 − S_1(t_1), …, 1 − S_n(t_n)).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Credit.LiModel\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- The percentile-to-percentile transformation and the survival function of each default time. -/\ntheorem li_default_time_margin {n : ℕ} {ρ : ℝ} {h : ℝ → ℝ} (hh : Continuous h)\n    (hpos : ∀ s, 0 < h s) (hdiv : Tendsto (cumHazard h) atTop atTop) (hρ : ρ ∈ Icc (-1) 1) :\n    (∀ x t, liDefaultTime h x ≤ t ↔ Phi x ≤ 1 - hazardSurvival h t) ∧\n    ∀ (i : Fin n) (t : ℝ), 0 ≤ t →\n      stdNormalFactors n {z | t < liDefaultTime h (gaussianFactorVec ρ z i)} =\n        ENNReal.ofReal (hazardSurvival h t) :=\n  ⟨MathFinLib.liDefaultTime_le_iff hh hpos hdiv,\n    fun i _ ht ↦ MathFinLib.measure_lt_liDefaultTime_gaussianFactorVec hh hpos hdiv hρ i ht⟩\n\n/-- The copula and the joint distribution function of the default times. -/\ntheorem li_default_times_joint {n : ℕ} {ρ : ℝ} {h : Fin n → ℝ → ℝ} (hh : ∀ i, Continuous (h i))\n    (hpos : ∀ i s, 0 < h i s) (hdiv : ∀ i, Tendsto (cumHazard (h i)) atTop atTop)\n    (hρ : ρ ∈ Icc (-1) 1) :\n    copulaOf (fun z i ↦ liDefaultTime (h i) (gaussianFactorVec ρ z i)) (stdNormalFactors n) =\n      gaussianFactorCopula n ρ ∧\n    ∀ t : Fin n → ℝ,\n      (stdNormalFactors n).real {z | ∀ i, liDefaultTime (h i) (gaussianFactorVec ρ z i) ≤ t i} =\n        (gaussianFactorCopula n ρ).real (Iic fun i ↦ 1 - hazardSurvival (h i) (t i)) :=\n  ⟨MathFinLib.copulaOf_liDefaultTime hh hpos hdiv ρ,\n    MathFinLib.measureReal_liDefaultTime_le hh hpos hdiv hρ⟩\n\n"
+      },
+      "metadata": {
+        "chapter": 24,
+        "reference": "Hull, OFOD 11th ed. lecture slides, ch. 24; the model of Li (2000)",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 24, slides 43 and 44"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, §18.2"
+          },
+          {
+            "key": "Li2000"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Models/Credit/LiModel.lean. The default time is the library's Cox default time driven by the clock −log(1 − Φ(X)), which is proved Exp(1). Hazard rates are deterministic, continuous and positive with infinite total hazard, so every name defaults at some finite time. The dependence is the one-factor Gaussian copula with one common loading, not a general correlation matrix. Li (2000) was not opened; the model is taken from the lecture slides. No price, recovery or calibration is formalized.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-large-pool-density-mode",
+      "name": "The Density and the Mode of the Large-Pool Loss",
+      "description": "The loss of the large homogeneous pool in the one-factor Gaussian model is p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)) for a standard normal factor F. (1) For ρ ∈ (0, 1) its law is Lebesgue measure on (0, 1) weighted by f(x) = √((1 − ρ)/ρ) exp(−(√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))²/(2ρ) + Φ⁻¹(x)²/2), and f is the derivative of x ↦ P(p(F) ≤ x) on (0, 1). (2) For 0 < ρ < 1/2, f is strictly below its value at m = Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ)) at every other point of (0, 1); it increases strictly on (0, m] and decreases strictly on [m, 1). (3) For 1/2 < ρ < 1 it decreases strictly on (0, m] and increases strictly on [m, 1). (4) For ρ = 1/2 it decreases strictly on (0, 1) if 0 < π < 1/2 and increases strictly if 1/2 < π < 1. π is the default probability of each loan: for π outside (0, 1) the term Φ⁻¹(π) is a default value of Lean and the statements say nothing about credit.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Credit.VasicekLossDensity\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib\n\n/-- The law of the large-pool loss has Vasicek's density on `(0, 1)`. -/\ntheorem large_pool_loss_density {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {F : Ω → ℝ}\n    {π ρ : ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ ∈ Ioo 0 1) :\n    P.map (fun ω ↦ oneFactorPD π ρ (F ω)) =\n        (volume.restrict (Ioo 0 1)).withDensity (fun x ↦ ENNReal.ofReal (√((1 - ρ) / ρ) *\n          Real.exp (-(√(1 - ρ) * PhiInv x - PhiInv π) ^ 2 / (2 * ρ) + PhiInv x ^ 2 / 2))) ∧\n      ∀ x ∈ Ioo 0 1, HasDerivAt (fun y ↦ P.real {ω | oneFactorPD π ρ (F ω) ≤ y})\n        (largePoolLossDensity π ρ x) x :=\n  ⟨MathFinLib.map_oneFactorPD_eq_withDensity hF hρ,\n    fun _ hx ↦ MathFinLib.hasDerivAt_measureReal_oneFactorPD_le hF hρ hx⟩\n\n/-- The mode for `ρ < 1/2`. -/\ntheorem large_pool_loss_mode {π ρ x : ℝ} (hρ : ρ ∈ Ioo 0 (1 / 2)) (hx : x ∈ Ioo 0 1)\n    (hne : x ≠ Phi (√(1 - ρ) * PhiInv π / (1 - 2 * ρ))) :\n    largePoolLossDensity π ρ x <\n      largePoolLossDensity π ρ (Phi (√(1 - ρ) * PhiInv π / (1 - 2 * ρ))) :=\n  MathFinLib.largePoolLossDensity_lt_mode hρ hx hne\n\n/-- Unimodal for `ρ < 1/2`, U-shaped for `ρ > 1/2`, monotone for `ρ = 1/2`. -/\ntheorem large_pool_loss_shape {π ρ : ℝ} :\n    (ρ ∈ Ioo 0 (1 / 2) →\n      StrictMonoOn (largePoolLossDensity π ρ) (Ioc 0 (largePoolLossMode π ρ)) ∧\n        StrictAntiOn (largePoolLossDensity π ρ) (Ico (largePoolLossMode π ρ) 1)) ∧\n    (ρ ∈ Ioo (1 / 2) 1 →\n      StrictAntiOn (largePoolLossDensity π ρ) (Ioc 0 (largePoolLossMode π ρ)) ∧\n        StrictMonoOn (largePoolLossDensity π ρ) (Ico (largePoolLossMode π ρ) 1)) ∧\n    (π ∈ Ioo 0 (1 / 2) → StrictAntiOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1)) ∧\n    (π ∈ Ioo (1 / 2) 1 → StrictMonoOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1)) :=\n  ⟨fun h ↦ ⟨MathFinLib.strictMonoOn_largePoolLossDensity h π,\n      MathFinLib.strictAntiOn_largePoolLossDensity h π⟩,\n    fun h ↦ ⟨MathFinLib.strictAntiOn_largePoolLossDensity_of_half_lt h π,\n      MathFinLib.strictMonoOn_largePoolLossDensity_of_half_lt h π⟩,\n    MathFinLib.strictAntiOn_largePoolLossDensity_half,\n    MathFinLib.strictMonoOn_largePoolLossDensity_half⟩\n\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002), the density and the mode after eq. (5)",
+        "citations": [
+          {
+            "key": "Vasicek2002",
+            "locator": "eq. (5), and the density and the mode after it"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Risk/Credit/VasicekLossDensity.lean. The distribution function is the library's measureReal_oneFactorPD_le; its derivative is the chain rule with the derivative of the normal quantile, and the law follows by the change of variables y = (√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ. For ρ ≠ 1/2 the shape follows from the completed square of the exponent in Φ⁻¹(x); at ρ = 1/2 the exponent is linear in Φ⁻¹(x) and the sign of Φ⁻¹(π) decides. The statements concern the limiting loss p(F) of identical loans with zero recovery; the convergence of the loss fraction to p(F) is a separate entry (qrm-large-portfolio-lln), and no density is stated for a finite pool. At ρ = 1/2 and π = 1/2 the density is constant (largePoolLossDensity_half), outside this snippet.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.3, GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs, added the law and the cases ρ ≥ 1/2, and drafted the worked example. claude-sonnet-5-6 made the review fixes, including proof-line changes.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
+        }
+      }
     }
   ]
 }

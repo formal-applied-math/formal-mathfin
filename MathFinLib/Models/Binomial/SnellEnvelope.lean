@@ -58,8 +58,8 @@ Merton's no-early-exercise theorem for the tree call (`bermudanCallPrice_eq_bino
 `MertonAmericanCallTree.lean`) are instances of the minimality, with another exercise-set price
 and the European price process as the competitor.
 
-The remaining classical form — `americanPrice = sup over stopping times τ of
-E^Q[e^{−rτ} g(S_τ)]` — is downstream work on top of this file's path layer.
+The remaining classical form, `americanPrice = sup over stopping times τ of
+E^Q[e^{−rτ} g(S_τ)]`, is in `Models/Binomial/AmericanMarket.lean`.
 
 ## Main definitions
 

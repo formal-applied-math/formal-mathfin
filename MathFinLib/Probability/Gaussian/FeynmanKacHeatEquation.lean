@@ -183,7 +183,7 @@ private lemma hasDerivAt_heatKernel_t {y : ℝ} {t : ℝ} (ht : 0 < t) :
 
 /-- Second `y`-derivative of the heat kernel: `∂²_y K = K · (y² − t) / t²`.
 The first-derivative function being `z ↦ -(z/t) · K(t, z)`. -/
-private lemma hasDerivAt_heatKernel_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
+lemma hasDerivAt_heatKernel_y_y {t : ℝ} (ht : 0 < t) (y : ℝ) :
     HasDerivAt (fun z ↦ -(z / t) * heatKernel t z) (heatKernel t y * (y ^ 2 - t) / t ^ 2) y := by
   have ht_ne : t ≠ 0 := ht.ne'
   have h_a : HasDerivAt (fun z : ℝ ↦ -(z / t)) (-(1 / t)) y := by

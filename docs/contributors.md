@@ -38,8 +38,9 @@ the [bibliography](references.bib) credits the mathematical sources.
   Brownian drawup, ported from
   [MindFormal](https://github.com/anoopmenon9/mindformal) (what each port took is in
   [`sources.md`](sources.md)).
-- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
-  performance metrics.
+- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements, downside
+  performance metrics, and first-order stochastic dominance of any two laws on the line as the order
+  of the expectations of bounded nondecreasing utilities.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm and speed, the Black-76
   speed, and the Black-76 caplet and floorlet with their parity.
 - [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
@@ -59,16 +60,21 @@ the [bibliography](references.bib) credits the mathematical sources.
   call, the strict American put premium, contango and basis convergence, the Balancer
   constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
   Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
-  and GARCH and EWMA.
+  and GARCH and EWMA; the vanna–volga price with the broker strangle, the premium-included delta,
+  the explicit finite-difference step as a trinomial step, the exit of a Brownian motion from an
+  interval, the limits and the tail dependence of the Gaussian copula with Li's default times, the
+  density and the mode of the large-pool loss, and the forward equation of the Ornstein–Uhlenbeck
+  density.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and
   the chain ladder with its exact rational evaluation.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
-  motion with a first application to its first-passage times, complete mixability of the uniform
-  laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
-  worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
+  motion with a first application to its first-passage times, its law of the iterated logarithm,
+  complete mixability of the uniform laws on a parallelotope and on a triangle, the closed form for
+  the perpetual American put, the worst-case value-at-risk of a sum attained by complete mixability,
+  the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
   tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
@@ -85,11 +91,12 @@ the [bibliography](references.bib) credits the mathematical sources.
   Wu), exponential hedging by duality with relative entropy and the local martingale law of least
   entropy, Lipschitz backward stochastic differential equations with their comparison theorem and
   stochastic differential utility, backward equations of quadratic growth with exponential utility
-  under trading constraints, Itô's formula for predictable coefficients with the change of numéraire
+  under trading constraints, the representation of integrable claims and local martingales as
+  Brownian integrals, Itô's formula for predictable coefficients with the change of numéraire
   for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation on
   a finite and on an infinite horizon, with Merton's portfolio problem, the early-exercise premium
-  of the American put with the integral equation of its boundary, the equilibrium of Kyle's model
-  with several auctions, the
+  of the American put with the integral equation of its boundary, the limit of the American put
+  price on the binomial tree, the equilibrium of Kyle's model with several auctions, the
   Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
   and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
   martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a
@@ -97,10 +104,14 @@ the [bibliography](references.bib) credits the mathematical sources.
   equations, the exponential ruin bound for any surplus, the Carr–Madan call price, integration by
   parts for an Itô process and a path of finite variation, measurable selection from analytic sets
   with one step of a robust dynamic programme, laws of least relative entropy under moment
-  constraints, the optimal dividend problem of several insurers with a free boundary on which
-  waiting is the only optimal control, pathwise uniqueness for diffusions in the unit ball with any
-  mean reversion, and Lean proofs of uniqueness for the Zakai equation with a singular control, of
-  one Snell envelope for a nondominated family of laws, and of Schrödinger potentials for the joint
-  calibration to SPX and VIX (the first public written accounts of these three are Zhouding Liu's).
+  constraints, Donsker's invariance principle with the limit of the path of the binomial tree, the
+  optimal dividend problem of several insurers with a free boundary on which waiting is the only
+  optimal control, pathwise uniqueness for diffusions in the unit ball with any mean reversion, the
+  Burkholder–Davis–Gundy inequalities for continuous local martingales with the moments of Itô
+  integrals, Poisson processes from exponential waiting times, the existence of Poisson random
+  measures with their Laplace functional and jump counts, and Lean proofs of uniqueness for the
+  Zakai equation with a singular control, of one Snell envelope for a nondominated family of laws,
+  and of Schrödinger potentials for the joint calibration to SPX and VIX (the first public written
+  accounts of these three are Zhouding Liu's).
 
 Each module's header names its authors.

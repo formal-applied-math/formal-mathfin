@@ -84,6 +84,35 @@
       }
     },
     {
+      "id": "cm-doob-llogl",
+      "name": "Doob's Maximal Inequality at Exponent One",
+      "description": "(i) For a martingale X with right-continuous paths in a Banach space, under a probability measure, E sup_{t ≤ T} ‖X_t‖ ≤ e/(e−1) (1 + E ‖X_T‖ log⁺ ‖X_T‖). (ii) The same bound for a real process M with dM = ∑ⱼ φⱼ dBʲ on [0, T], for finitely many independent Brownian motions with continuous paths, whose value at each t ≤ T is the conditional mean of M_T almost surely. The right sides may be infinite.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments\nimport MathFinLib.Probability.Martingales.DoobLLogL\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal ENNReal\n\ntheorem doob_llogl {Ω E : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 mΩ} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [CompleteSpace E] {X : ℝ≥0 → Ω → E} (hX : Martingale X 𝓕 P) (T : ℝ≥0)\n    (hc : ∀ ω, IsRightContinuous (X · ω)) :\n    ∫⁻ ω, ⨆ t ≤ T, ‖X t ω‖ₑ ∂P ≤ ENNReal.ofReal (exp 1 / (exp 1 - 1)) *\n      (1 + ∫⁻ ω, ENNReal.ofReal (‖X T ω‖ * log⁺ ‖X T ω‖) ∂P) := by\n  simpa only [measure_univ] using Martingale.lintegral_iSup_le_posLog_le hX T hc\n\ntheorem doob_llogl_ito {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {M : ℝ≥0 → Ω → ℝ} {φ : J → ℝ≥0 → Ω → ℝ}\n    (hd : HasItoDifferential hB T M (fun _ _ ↦ 0) φ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hM : ∀ t ≤ T, M t =ᵐ[μ] μ[M T | ℱ t]) :\n    ∫⁻ ω, ⨆ t ≤ T, ‖M t ω‖ₑ ∂μ ≤ ENNReal.ofReal (exp 1 / (exp 1 - 1)) *\n      (1 + ∫⁻ ω, ENNReal.ofReal (‖M T ω‖ * log⁺ ‖M T ω‖) ∂μ) :=\n  HasItoDifferential.lintegral_runningSup_le_posLog_terminal hd hBc hM\n"
+      },
+      "metadata": {
+        "reference": "Doob, Stochastic Processes, Chapter VII; Revuz–Yor, Chapter II",
+        "citations": [
+          {
+            "key": "Doob1953",
+            "locator": "Chapter VII; cited for the subject, the book was not read"
+          },
+          {
+            "key": "RevuzYor",
+            "locator": "Chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statements as written. The library theorem behind (i) has a finite measure, with its mass in place of 1, and any second-countable linearly ordered time set, and there is a version for nonnegative submartingales. In (ii) the filtration need not contain the null sets and M itself need not be adapted to it. Only this direction is proved: nothing is said on what an integrable maximum implies for the terminal value. Lives in MathFinLib/Probability/Martingales/DoobLLogL.lean and MathFinLib/Probability/Brownian/Ito/Filtered/ItoMoments.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "cm-thm-4.3.10",
       "name": "L^p-Bounded Right-Continuous Martingale: Convergence a.s. Along ℕ and in Measure",
       "description": "Theorem 4.3.10, DELIVERED form: a right-continuous martingale bounded in L^p (p > 1) converges a.s. along the integers to an integrable M_∞, and in measure in real time. The textbook statement's L^p-convergence half is not delivered.",

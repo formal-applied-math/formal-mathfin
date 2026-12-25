@@ -73,8 +73,10 @@ Itô's formula makes functionals of `X` computable. Girsanov's theorem turns a d
 of measure, and martingale representation says every square-integrable claim on the Brownian
 filtration is an Itô integral, which is completeness.
 
-* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/ItoIntegralCLM.lean`), a continuous
-  linear map out of `L²` of the predictable integrands with the Itô isometry.
+* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/Filtered/CommonIntegral.lean`), a
+  continuous linear map out of `L²` of the predictable integrands with the Itô isometry, for a
+  Brownian motion relative to any filtration. The Brownian filtration is the instance
+  `IsPreBrownianReal.isFilteredPreBrownian`.
 * The formula: `ito_formula_predictable`
   (`Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean`), Itô's formula for finitely many
   Itô processes with predictable coefficients; `HasItoDifferential`
@@ -96,9 +98,15 @@ filtration is an Itô integral, which is completeness.
   `existsUnique_sum_itoIntegral_representation`
   (`Probability/Brownian/VectorMartingaleRepresentation.lean`) and
   `exists_replicating_holdings_ae_unique` (`Pricing/VectorMarketCompleteness.lean`).
+  Without a second moment, `exists_hasItoDifferential_jointNatFiltration`
+  (`Probability/Brownian/LocalMartingaleRepresentation.lean`) for local martingales and
+  `exists_replicating_holdings_of_integrable` (`Pricing/IntegrableClaimCompleteness.lean`) for
+  integrable claims.
 * Bracket: `condExp_band_second_moment` (`Probability/Martingales/PointwiseBracket.lean`) for an Itô
   integral, and `exists_isLocalBracket` (`Probability/Martingales/LocalBracket.lean`) for any
-  continuous local martingale, as the limit of sums of squared increments.
+  continuous local martingale, as the limit of sums of squared increments. Its moments and those of
+  the maximum are compared in `Probability/Martingales/BurkholderDavisGundy.lean`, and for sums of
+  Itô integrals in `Probability/Brownian/Ito/Filtered/ItoMoments.lean`.
 * The integral against a continuous semimartingale, for a predictable locally bounded integrand:
   `IsSemimartingaleDecomposition.exists_integral`
   (`Probability/Martingales/SemimartingaleIntegral.lean`).
@@ -140,7 +148,7 @@ Girsanov's theorem is proved for predictable `θ`, for the natural filtration of
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
 density is a martingale under weaker conditions. Itô's formula is proved for C² functions, not for
 convex ones. In the Brownian market the hedge is not identified with an explicit integrand
-(Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+(Clark–Ocone, [#886](https://github.com/formal-applied-math/mathfinlib/issues/886)).
 
 The linear equation `Z = Z₀ + ∫ Z₋ dX` is solved for every adapted càdlàg `X` with an integral, jumps
 included, for a finite measure and a complete filtration: up to indistinguishability its one solution
@@ -250,7 +258,13 @@ Proved connections:
   (`bsCallFormula_satisfies_bs_pde_via_feynmanKac`).
 * Discrete and continuous. The binomial price of a call converges to the Black–Scholes price
   (`binomialPrice_call_tendsto_bs`, `Models/Binomial/CRRCharFun.lean`), by characteristic
-  functions and Lévy's continuity theorem. Donsker's invariance principle is not formalized.
+  functions and Lévy's continuity theorem. The American put price converges too
+  (`tendsto_americanPrice_crrMarket_europeanPutPayoff`, `Models/Binomial/AmericanLimit.lean`): the
+  tree is a random walk in the log price, and the values of stopping random walks converge if their
+  increments do (`tendstoUniformly_walkStoppingValue_stoppingValue`). The path of the log-price
+  converges in law as a whole (`tendstoInDistribution_crr_logSpot`,
+  `Models/Binomial/CRRInvariance.lean`), by Donsker's invariance principle
+  (`tendstoInDistribution_interpolatedWalk_of_identDistrib`).
 * Valuation and risk. `superhedgingPrice_isLUB` and `esscherPremium_eq_price`.
 * Valuation and choice. `OnePeriodVector.isOptimalPortfolio_iff_isEMM`, and the Hansen–Jagannathan bound
   `Market.IsPricingMeasure.abs_sharpeRatio_le` (`Choice/Portfolio/MarketSDF.lean`).

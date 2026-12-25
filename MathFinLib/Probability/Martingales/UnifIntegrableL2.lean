@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -39,6 +39,8 @@ that lets convergence in measure upgrade to `L¹` (hence `∫ Z⁽ⁿ⁾ → ∫
   principle in place of convergence in measure.
 * `memLp_two_of_subseq_ae_of_sq_bound`: an a.e.-subsequence limit of an `L²`-bounded sequence of
   measurable functions is in `L²` (Fatou).
+* `exists_setIntegral_sq_le_of_uniformIntegrable`: if the squares of a family are uniformly
+  integrable, then for each `ε > 0` one level `C` cuts off all but `ε` of each second moment.
 
 ## Tags
 
@@ -197,5 +199,36 @@ theorem memLp_two_of_subseq_ae_of_sq_bound {f : ℕ → α → ℝ} {g : α → 
   exact ((lintegral_liminf_le (fun k ↦ ((hmeas (ms k)).pow_const 2).eNorm)).trans
     ((liminf_le_liminf (Filter.Eventually.of_forall hsqbnd)).trans (liminf_const _).le)).trans_lt
     ENNReal.ofReal_lt_top
+
+/-- **Uniform integrability of the squares, in terms of tails.** If the squares of the family `f`
+are uniformly integrable, then for each `ε > 0` there is a level `C` with `∫_{|f i| > C} (f i)² ≤ ε`
+for all `i`. In this form the condition also makes sense when each `f i` lives on a space of its
+own. -/
+theorem exists_setIntegral_sq_le_of_uniformIntegrable
+    (hf : UniformIntegrable (fun i x ↦ f i x ^ 2) 1 μ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ C : ℝ, ∀ i, ∫ x in {x | C < |f i x|}, f i x ^ 2 ∂μ ≤ ε := by
+  obtain ⟨C, hC⟩ := hf.spec one_ne_zero ENNReal.one_ne_top (ENNReal.ofReal_pos.2 hε)
+  refine ⟨√C, fun i ↦ ?_⟩
+  have hm : AEStronglyMeasurable (fun x ↦ f i x ^ 2) μ := hf.aestronglyMeasurable i
+  have hA : {x | √C < |f i x|} = {x | (C : ℝ) < f i x ^ 2} := by
+    ext x
+    rw [Set.mem_ofPred_eq, Set.mem_ofPred_eq, ← Real.sqrt_sq_eq_abs,
+      Real.sqrt_lt_sqrt_iff C.coe_nonneg]
+  have hAm : NullMeasurableSet {x | (C : ℝ) < f i x ^ 2} μ :=
+    nullMeasurableSet_lt aemeasurable_const hm.aemeasurable
+  rw [hA, integral_eq_lintegral_of_nonneg_ae (.of_forall fun x ↦ sq_nonneg _) hm.restrict]
+  refine ENNReal.toReal_le_of_le_ofReal hε.le (le_trans ?_ (hC i))
+  rw [eLpNorm_one_eq_lintegral_eNorm, ← lintegral_indicator₀ hAm]
+  · refine lintegral_mono fun x ↦ ?_
+    by_cases hx : (C : ℝ) < f i x ^ 2
+    · have hB : x ∈ {x | C ≤ ‖f i x ^ 2‖₊} := by
+        change C ≤ ‖f i x ^ 2‖₊
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.norm_of_nonneg (sq_nonneg _)]
+        exact hx.le
+      rw [Set.indicator_of_mem (show x ∈ {x | (C : ℝ) < f i x ^ 2} from hx),
+        Set.indicator_of_mem hB, ← ofReal_norm, Real.norm_of_nonneg (sq_nonneg _)]
+    · rw [Set.indicator_of_notMem (show x ∉ {x | (C : ℝ) < f i x ^ 2} from hx)]
+      exact zero_le
+  · exact hm.indicator₀ (nullMeasurableSet_le aemeasurable_const hm.nnNorm.aemeasurable)
 
 end MathFinLib

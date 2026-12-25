@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.MeasurableCluster
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
@@ -73,7 +74,7 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter Topology Matrix ItoLocalMartingale
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT TBoundedSP)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -126,7 +127,7 @@ theorem isPricingMeasure_vectorMarket : (vectorMarket h T Λ S0).IsPricingMeasur
 /-- The increment of a price over `[0,T]` is the sum of the integrals of its loadings. -/
 theorem vectorPrice_sub_ae_eq (i : J) :
     (fun ω ↦ vectorPrice h T Λ S0 i T ω - vectorPrice h T Λ S0 i 0 ω)
-      =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (Λ i j)) := by
+      =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (Λ i j)) := by
   have h0 : ∑ j, itoProcessCLM (h.filtered j) T 0 (Λ i j) = 0 :=
     Finset.sum_eq_zero fun j _ ↦
       CommonProcessGeneral.itoProcessCLM_zero_time (h.filtered j) T (Λ i j)
@@ -146,12 +147,12 @@ theorem ae_sum_gain_vectorPrice_eq (V : J → TBoundedSP T ℱ)
       fun z ↦ ∑ i, (V i).val z.1 z.2 * Λ i j z) :
     (fun ω ↦ ∑ i, (V i).val.value.sum fun p v ↦
         v ω * (vectorPrice h T Λ S0 i p.2 ω - vectorPrice h T Λ S0 i p.1 ω))
-      =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) := by
+      =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (φ j)) := by
   have hband (i : J) (p : (V i).val.value.support) (j : J) :
       ∃ χ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
         ⇑χ =ᵐ[trimMeasureT (μ := μ) T ℱ] (fun z ↦ (Set.Ioc p.1.1 p.1.2).indicator
           (fun _ ↦ (V i).val.value p.1 z.2 * Λ i j z) z.1) ∧
-        ⇑(itoIntegralCLMT (h.filtered j) T χ) =ᵐ[μ] fun ω ↦ (V i).val.value p.1 ω
+        ⇑(itoIntegralCLM (h.filtered j) T χ) =ᵐ[μ] fun ω ↦ (V i).val.value p.1 ω
           * (itoProcessCLM (h.filtered j) T p.1.2 (Λ i j) ω
             - itoProcessCLM (h.filtered j) T p.1.1 (Λ i j) ω) := by
     obtain ⟨C, hC⟩ := (V i).val.bounded_value
@@ -187,7 +188,7 @@ theorem ae_sum_gain_vectorPrice_eq (V : J → TBoundedSP T ℱ)
   have hterm (i : J) (p : (V i).val.value.support) :
       (fun ω ↦ (V i).val.value p.1 ω
           * (vectorPrice h T Λ S0 i p.1.2 ω - vectorPrice h T Λ S0 i p.1.1 ω))
-        =ᵐ[μ] fun ω ↦ ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j) ω := by
+        =ᵐ[μ] fun ω ↦ ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j) ω := by
     filter_upwards [ae_all_iff.mpr (hIχ i p), vectorPrice_ae_eq h T Λ S0 i p.1.2,
       vectorPrice_ae_eq h T Λ S0 i p.1.1,
       Lp.coeFn_fun_finsetSum Finset.univ
@@ -196,21 +197,21 @@ theorem ae_sum_gain_vectorPrice_eq (V : J → TBoundedSP T ℱ)
         (fun j ↦ itoProcessCLM (h.filtered j) T p.1.1 (Λ i j))] with ω h1 h2 h3 h4 h5
     simp only [h1]
     rw [h2, h3, h4, h5, add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib, Finset.mul_sum]
-  have htot : ∑ j, itoIntegralCLMT (h.filtered j) T (φ j)
-      = ∑ i, ∑ p, ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j) := by
+  have htot : ∑ j, itoIntegralCLM (h.filtered j) T (φ j)
+      = ∑ i, ∑ p, ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j) := by
     simp only [hφχ, map_sum]
     rw [Finset.sum_comm]
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
   have hcoe : ∀ᵐ ω ∂μ,
-      (∑ i, ∑ p, ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j) : Lp ℝ 2 μ) ω
-        = ∑ i, ∑ p, ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j) ω := by
+      (∑ i, ∑ p, ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j) : Lp ℝ 2 μ) ω
+        = ∑ i, ∑ p, ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j) ω := by
     have h1 := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun p ↦
       Lp.coeFn_fun_finsetSum Finset.univ
-        (fun j ↦ itoIntegralCLMT (h.filtered j) T (χ i p j))
+        (fun j ↦ itoIntegralCLM (h.filtered j) T (χ i p j))
     have h2 := ae_all_iff.mpr fun i ↦ Lp.coeFn_fun_finsetSum Finset.univ
-      (fun p ↦ ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j))
+      (fun p ↦ ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j))
     filter_upwards [h1, h2, Lp.coeFn_fun_finsetSum Finset.univ
-      (fun i ↦ ∑ p, ∑ j, itoIntegralCLMT (h.filtered j) T (χ i p j))] with ω e1 e2 e3
+      (fun i ↦ ∑ p, ∑ j, itoIntegralCLM (h.filtered j) T (χ i p j))] with ω e1 e2 e3
     rw [e3]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [e2 i]
@@ -235,40 +236,22 @@ theorem exists_replicating_holdings_ae_unique [DecidableEq J]
     ∃ (Δ : J → ℝ≥0 × Ω → ℝ) (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)),
       (∀ i, Measurable[ℱ.predictable] (Δ i)) ∧
       (∀ j, φ j =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ ∑ i, Δ i z * Λ i j z) ∧
-      (⇑H) =ᵐ[μ] (fun ω ↦ (∫ x, H x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω) ∧
+      (⇑H) =ᵐ[μ] (fun ω ↦ (∫ x, H x ∂μ) + (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) ω) ∧
       ∀ (d : ℝ) (Δ' : J → ℝ≥0 × Ω → ℝ) (φ' : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)),
         (∀ j, φ' j =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ ∑ i, Δ' i z * Λ i j z) →
-        (⇑H) =ᵐ[μ] (fun ω ↦ d + (∑ j, itoIntegralCLMT (h.filtered j) T (φ' j)) ω) →
+        (⇑H) =ᵐ[μ] (fun ω ↦ d + (∑ j, itoIntegralCLM (h.filtered j) T (φ' j)) ω) →
         d = (∫ x, H x ∂μ) ∧
           ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), ∀ i, Δ' i z = Δ i z := by
   subst hℱ
   obtain ⟨φ, hφ, huniq⟩ := existsUnique_sum_itoIntegral_representation h hBcont T H hH
-  let A : ℝ≥0 × Ω → Matrix J J ℝ := fun z ↦ Matrix.of fun i j ↦ Λ i j z
-  let Δ : J → ℝ≥0 × Ω → ℝ := fun i z ↦ ((fun j ↦ φ j z) ᵥ* (A z)⁻¹) i
-  have hsolve : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
-      (fun i ↦ Δ i z) ᵥ* A z = fun j ↦ φ j z := by
-    filter_upwards [hΛ] with z hz
-    change ((fun j ↦ φ j z) ᵥ* (A z)⁻¹) ᵥ* A z = _
-    rw [vecMul_vecMul, nonsing_inv_mul _ (isUnit_iff_ne_zero.mpr hz), vecMul_one]
-  refine ⟨Δ, φ, fun i ↦ ?_, fun j ↦ ?_, hφ, fun d Δ' φ' hφ' hrep ↦ ?_⟩
-  · let _ : MeasurableSpace (ℝ≥0 × Ω) := (jointNatFiltration hBmeas).predictable
-    have hA : Measurable fun z (i j : J) ↦ Λ i j z :=
-      .of_eval fun i ↦ .of_eval fun j ↦ (Lp.stronglyMeasurable (Λ i j)).measurable
-    have hdet : Continuous fun a : J → J → ℝ ↦ (Matrix.of a).det :=
-      Continuous.matrix_det (A := fun a : J → J → ℝ ↦ Matrix.of a) continuous_id
-    have hadj (j k : J) : Continuous fun a : J → J → ℝ ↦ (Matrix.of a).adjugate j k :=
-      (Continuous.matrix_adjugate (A := fun a : J → J → ℝ ↦ Matrix.of a)
-        continuous_id).matrix_elem j k
-    have hinv (j k : J) : Measurable fun z ↦ (A z)⁻¹ j k := by
-      have he : (fun z ↦ (A z)⁻¹ j k) = fun z ↦ (A z).det⁻¹ * (A z).adjugate j k := by
-        funext z
-        rw [inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
-      rw [he]
-      exact (hdet.measurable.comp hA).inv.mul ((hadj j k).measurable.comp hA)
-    exact Finset.measurable_sum _ fun j _ ↦
-      (Lp.stronglyMeasurable (φ j)).measurable.mul (hinv j i)
-  · filter_upwards [hsolve] with z hz
-    exact (congrFun hz j).symm
+  obtain ⟨Δ, hΔm, hΔ⟩ :=
+    let : MeasurableSpace (ℝ≥0 × Ω) := (jointNatFiltration hBmeas).predictable
+    exists_measurable_sum_mul_eq_iff (A := fun z ↦ Matrix.of fun i j ↦ Λ i j z)
+      (fun i j ↦ (Lp.stronglyMeasurable (Λ i j)).measurable)
+      fun j ↦ (Lp.stronglyMeasurable (φ j)).measurable
+  refine ⟨Δ, φ, hΔm, fun j ↦ ?_, hφ, fun d Δ' φ' hφ' hrep ↦ ?_⟩
+  · filter_upwards [hΛ] with z hz
+    exact ((hΔ z hz fun i ↦ Δ i z).2 fun _ ↦ rfl) j |>.symm
   · have hrep' : (⇑H) =ᵐ[μ]
         fun ω ↦ d + (vectorItoIsometry h T (WithLp.toLp 2 φ')) ω := by
       rw [vectorItoIsometry_apply]
@@ -282,12 +265,8 @@ theorem exists_replicating_holdings_ae_unique [DecidableEq J]
     have hall : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
         ∀ j, φ j z = ∑ i, Δ' i z * Λ i j z :=
       ae_all_iff.mpr fun j ↦ hφφ ▸ hφ' j
-    filter_upwards [hall, hsolve, hΛ] with z h1 h2 hz i
-    have hunit : IsUnit (A z) := (isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hz)
-    have heq : (fun i ↦ Δ' i z) ᵥ* A z = (fun i ↦ Δ i z) ᵥ* A z := by
-      rw [h2]
-      exact funext fun j ↦ (h1 j).symm
-    exact congrFun (vecMul_injective_of_isUnit hunit heq) i
+    filter_upwards [hall, hΛ] with z h1 hz
+    exact (hΔ z hz fun i ↦ Δ' i z).1 fun j ↦ (h1 j).symm
 
 /-! ### The pricing law -/
 
@@ -302,7 +281,7 @@ theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
     {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} (hX : ∀ i, Martingale (X i) ℱ μ)
     (ψ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hψ : ∀ i, (fun ω ↦ X i T ω - X i 0 ω)
-      =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ i j)))
+      =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ i j)))
     (horth : ∀ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (∀ i, (fun z ↦ ∑ j, φ j z * ψ i j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0) → φ = 0)
     {Q : Measure Ω} [IsProbabilityMeasure Q] (hQ : Q ≪ μ)
@@ -322,8 +301,8 @@ theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
     · filter_upwards [ae_sum_itoProcessCLM_eq_of_martingale h T (hX i) (ψ i) (hψ i) ht,
         Lp.coeFn_fun_finsetSum Finset.univ (fun j ↦ itoProcessCLM (h.filtered j) T t (ψ i j)),
         ae_all_iff.mpr hZe, ae_all_iff.mpr fun j ↦
-          CommonContinuous.itoContinuousMod_modification (h.filtered j) T
-            (h.filtered j).measurable_eval (hBcont j) (ψ i j) ht] with ω h1 h2 h3 h4
+          CommonContinuous.itoContinuousMod_modification (h.filtered j) T (hBcont j)
+            (ψ i j) ht] with ω h1 h2 h3 h4
       rw [Finset.sum_congr rfl fun j _ ↦ (h3 j t ht).trans (h4 j), ← h2, h1, add_sub_cancel]
   choose Y hYa hYc hYe using hversion
   exact trim_eq_of_martingales_of_continuous_versions (X := X) (Y := Y) hX hYa hYc hYe 2
