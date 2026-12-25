@@ -330,6 +330,9 @@ import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
+import MathFinLib.Probability.Jumps.PoissonThinning
+import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
+import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
 import MathFinLib.Risk.AcceptanceSet
 import MathFinLib.Risk.EntropicRisk
 import MathFinLib.Risk.DistortionRisk
@@ -1036,9 +1039,33 @@ attribute [blueprint "def:poisson-random-measure"
   (statement := /-- A random measure $N$ on $\mathbb R \times E$ with intensity
   $\hat\nu = \mathrm{Leb}|_{[0,\infty)} \otimes \nu$: the count $N(B)$ of every region of finite
   intensity is $\mathrm{Poisson}(\hat\nu(B))$, and the counts on all the regions disjoint from
-  $D$ are jointly independent of $N(D)$. The jump object of the compensated-Poisson integral and
-  of its martingales. -/)]
+  $D$ are jointly independent of $N(D)$. Equivalently, the counts of finitely many pairwise disjoint
+  regions are independent (`isPoissonRandomMeasure_iff_iIndepFun_count`). The jump object of the
+  compensated-Poisson integral and of its martingales. -/)]
   MathFinLib.PoissonRandomMeasure
+
+attribute [blueprint "thm:poisson-random-measure-exists"
+  (title := "Poisson random measures exist")
+  (uses := ["def:poisson-random-measure"])
+  (statement := /-- For every $\sigma$-finite measure $\nu$ on a measurable space $E$ there are a
+  probability space and on it a Poisson random measure on $\mathbb R \times E$ of intensity
+  $\mathrm{Leb}|_{[0,\infty)} \otimes \nu$. A finite intensity is realised by a Poisson number of
+  i.i.d. points (`isPoissonRandomMeasure_sum_dirac`), and countably many independent Poisson random
+  measures add up to one (`IsPoissonRandomMeasure.sum`). The same is proved for every
+  $\sigma$-finite intensity on a measurable space (`exists_isPoissonRandomMeasure`). -/)]
+  MathFinLib.exists_poissonRandomMeasure
+
+attribute [blueprint "thm:poisson-random-measure-counts"
+  (title := "The jumps with marks in disjoint sets are independent Poisson processes")
+  (uses := ["def:poisson-random-measure", "def:poisson-process"])
+  (statement := /-- Let $N$ be a Poisson random measure with mark-intensity $\nu$ and let the
+  measurable sets $A_k$ be pairwise disjoint with $\nu(A_k) < \infty$. There are independent
+  Poisson processes $K^k$ of rates $\nu(A_k)$ such that for each $k$, almost surely,
+  $N((0,t] \times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a
+  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost
+  surely, there is at most one jump at every instant, for all marks together
+  (`PoissonRandomMeasure.ae_count_instant`). -/)]
+  MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess
 
 attribute [blueprint "thm:compensated-poisson-integral"
   (title := "Compensated-Poisson integral")
@@ -1092,6 +1119,19 @@ attribute [blueprint "thm:poisson-interarrival-iid"
   identified with that of the partial sums of $n$ i.i.d. $\mathrm{Exp}(\lambda)$ variables on
   boxes of separated windows, without the strong Markov property or joint densities. -/)]
   MathFinLib.IsPoissonProcess.interarrival_iid
+
+attribute [blueprint "thm:poisson-process-from-waiting-times"
+  (title := "Independent exponential waiting times give a Poisson process")
+  (uses := ["def:poisson-process", "thm:poisson-interarrival-iid"])
+  (statement := /-- Let $\lambda > 0$. A process $N$ counts the arrivals of some independent waiting
+  times $T_0, T_1, \dots$ with the $\mathrm{Exp}(\lambda)$ law, that is, almost surely, for all $t$
+  and $n$, $n \le N_t$ exactly when $T_0 + \dots + T_{n-1} \le t$, if and only if it is almost surely
+  equal, for all times at once, to a Poisson process of rate $\lambda$. All independent
+  $\mathrm{Exp}(\lambda)$ waiting times have such a count (`isArrivalCount_arrivalCount`). The sum of
+  two independent Poisson processes is a Poisson process and the rates add
+  (`IsPoissonProcess.add`), and i.i.d. marks which are independent of the path split a Poisson
+  process into two independent ones (`IsPoissonProcess.thinned_streams`). -/)]
+  MathFinLib.exists_isArrivalCount_iff
 
 -- ===== probability/gaussian: Gaussian analysis =====
 

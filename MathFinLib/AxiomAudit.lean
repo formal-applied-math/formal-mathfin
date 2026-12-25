@@ -10072,4 +10072,66 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mpMeasure
 
+/-! ### Poisson processes from waiting times, and Poisson random measures (2026-12-25) -/
+
+/-- info: 'MathFinLib.exists_isArrivalCount_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isArrivalCount_iff
+
+/-- info: 'MathFinLib.IsArrivalCount.exists_isPoissonProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsArrivalCount.exists_isPoissonProcess
+
+/-- info: 'MathFinLib.isArrivalCount_arrivalCount' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isArrivalCount_arrivalCount
+
+/-- info: 'MathFinLib.isArrivalCount_arrivalCount_of_iid' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isArrivalCount_arrivalCount_of_iid
+
+/-- info: 'MathFinLib.IsPoissonProcess.add' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.add
+
+/-- info: 'MathFinLib.IsPoissonProcess.thinned_streams' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.thinned_streams
+
+/-- info: 'MathFinLib.exists_isPoissonRandomMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isPoissonRandomMeasure
+
+/-- info: 'MathFinLib.exists_poissonRandomMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_poissonRandomMeasure
+
+/-- info: 'MathFinLib.isPoissonRandomMeasure_iff_iIndepFun_count' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isPoissonRandomMeasure_iff_iIndepFun_count
+
+/-- info: 'MathFinLib.IsPoissonRandomMeasure.lintegral_exp_neg_lintegral' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonRandomMeasure.lintegral_exp_neg_lintegral
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.ae_count_instant' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.ae_count_instant
+
 end MathFinLib.AxiomAudit

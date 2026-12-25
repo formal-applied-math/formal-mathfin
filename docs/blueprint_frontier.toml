@@ -997,11 +997,3 @@ statement = "Let an integrable X be split as X = X_1 + … + X_n into integrable
 uses = ["def:convex-order", "def:law-invariant", "thm:comonotone-worst-case"]
 area = "risk/insurance"
 family = "insurance"
-
-[[node]]
-label = "thm:poisson-process-from-waiting-times"
-title = "Independent exponential waiting times give a Poisson process"
-statement = "If the waiting times are independent and exponential with rate r > 0, then the number of arrivals by time t, as a process in t, has independent increments and the increment over [s, t] has the Poisson law with mean r(t − s). So the sum of two independent Poisson processes is a Poisson process, and independent marks split one into independent ones. The converse, that the waiting times of a Poisson process are independent and exponential, is proved."
-uses = ["def:poisson-process", "thm:poisson-interarrival-iid"]
-area = "probability/jumps"
-core = ["pp-thm-3.3.9"]

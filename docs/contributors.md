@@ -98,8 +98,10 @@ the [bibliography](references.bib) credits the mathematical sources.
   with one step of a robust dynamic programme, laws of least relative entropy under moment
   constraints, the optimal dividend problem of several insurers with a free boundary on which
   waiting is the only optimal control, pathwise uniqueness for diffusions in the unit ball with any
-  mean reversion, and Lean proofs of uniqueness for the Zakai equation with a singular control, of
-  one Snell envelope for a nondominated family of laws, and of Schrödinger potentials for the joint
-  calibration to SPX and VIX (the first public written accounts of these three are Zhouding Liu's).
+  mean reversion, Poisson processes from exponential waiting times, the existence of Poisson random
+  measures with their Laplace functional and jump counts, and Lean proofs of uniqueness for the Zakai
+  equation with a singular control, of one Snell envelope for a nondominated family of laws, and of
+  Schrödinger potentials for the joint calibration to SPX and VIX (the first public written accounts
+  of these three are Zhouding Liu's).
 
 Each module's header names its authors.
