@@ -10818,6 +10818,13 @@
       "input_hash": "706bc435f2ef546514d09b1a04887222558e058829dbbb8ab148a5df547212e1",
       "verified_at_commit": "ad8ddbe"
     },
+    "sc-sde-holder-diffusion-exists-unique": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.5,
+      "input_hash": "30bd9ff9ff1ac0ce5a0b1cc0850b832e057db013d22e159face3e3ed52bdd2f5",
+      "verified_at_commit": "95ce4f32d"
+    },
     "sc-sde-lipschitz-filtered-exists-unique": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-25",
