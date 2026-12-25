@@ -38,6 +38,8 @@ Bermudan pair; `E = univ` is the American pair.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11, eq. (11.7)
+* [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 5 (European put–call
+  parity, used in the upper bound)
 
 ## Tags
 
