@@ -13,9 +13,9 @@ import threading
 import time
 
 CLIP = 30_000
-SECONDS = 6000  # a wait for the Lean slot and the 15 minutes a command may then use it
+SECONDS = 6000  # several Lean commands of at most 15 minutes each
 TOOL = dict(name="shell", description="Run one bash command in the sealed container, from the root of your checkout. "
-            "The library is compiled there. No network. Lean commands wait for the machine's one slot.",
+            "The library is compiled there. No network. A Lean command stops after 15 minutes.",
             inputSchema=dict(type="object", properties=dict(command=dict(type="string")), required=["command"],
                              additionalProperties=False))
 
