@@ -4950,6 +4950,67 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isRiskParity_iff_componentVaR_eq
 
+/-! ## Proportional transaction costs and shadow prices -/
+
+/-- info: 'MathFinLib.ProportionalCostMarket' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ProportionalCostMarket
+
+/-- info: 'MathFinLib.costIntegral_const' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.costIntegral_const
+
+/-- info: 'MathFinLib.costIntegral_indicator_Ici' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.costIntegral_indicator_Ici
+
+/-- info: 'MathFinLib.costIntegral_indicator_Ioi' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.costIntegral_indicator_Ioi
+
+/-- info: 'MathFinLib.exists_pos_supporting_price' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_pos_supporting_price
+
+/-- info: 'MathFinLib.IsOptimalPlan' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalPlan
+
+/-- info: 'MathFinLib.exists_shadowPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_shadowPrice
+
+/-- info: 'MathFinLib.exists_shadowPrice_of_qualification' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_shadowPrice_of_qualification
+
+/-- info: 'MathFinLib.exists_shadowPrice_of_domain_eq_univ' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_shadowPrice_of_domain_eq_univ
+
+/-- info: 'MathFinLib.ShadowPriceCounterexample.not_exists_shadowPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ShadowPriceCounterexample.not_exists_shadowPrice
+
+/-- info: 'MathFinLib.ProportionalCostMarket.IsSelfFinancing.budget_of_mem_spread' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ProportionalCostMarket.IsSelfFinancing.budget_of_mem_spread
+
+/-- info: 'MathFinLib.costIntegral_mono' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.costIntegral_mono
 
 /-- info: 'MathFinLib.DeFi.price_lpPayoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

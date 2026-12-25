@@ -8144,6 +8144,20 @@
       "input_hash": "3f07ca272bcd6afa04940dd41f5dc8137e4f4c1f0fe46314f74442a747c8bc3a",
       "verified_at_commit": "4fee39bf4"
     },
+    "mf-shadow-price-finite": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "93795b737d4855c1babb3429c64bcb1f20b29902b27222eeb24f7f3dd84061f0",
+      "verified_at_commit": "4e003fd74"
+    },
+    "mf-shadow-price-finite-counterexample": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.1,
+      "input_hash": "d101f8130a76ea141e469d03de116e936e5c9ef4b296b7f1015703d6c1d2dfbe",
+      "verified_at_commit": "4e003fd74"
+    },
     "mf-sharpe-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",
       "date": "2026-12-22",
@@ -8689,6 +8703,13 @@
       "elapsed_s": 2.0,
       "input_hash": "9802690432ace6f13dac12f49a66095a66e8c53527a9071d040d910dac6021b3",
       "verified_at_commit": "a79db837f"
+    },
+    "mf-transaction-costs-only-restrict": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.3,
+      "input_hash": "576feec0af774faa563a42300ec5de2b1a6ee0bca5ff8dc6e958454dcab1d8d2",
+      "verified_at_commit": "4e003fd74"
     },
     "mf-treynor-scale-invariant": {
       "benchmark_file": "portfolio_and_performance.json",

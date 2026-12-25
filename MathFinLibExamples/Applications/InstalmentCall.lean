@@ -17,8 +17,8 @@ the price of a compound option.
 
 The first instalment plus the discounted second exceeds the price of the call by exactly the price
 of the right to sell the call at `T₁` for `K₁`, which is the price of walking away
-(`first_add_second`). That right is worth at least nothing, so in discounted terms the client never
-pays less in instalments than at once (`call_le_instalments`).
+(`first_add_second`). That right is worth at least nothing, so a client who pays both instalments never
+pays less (in discounted terms) than at once (`call_le_instalments`).
 
 ## What the library supplies
 
@@ -88,7 +88,7 @@ theorem first_add_second (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (
     S * Real.exp (-q * T₂) * hN (bsd1 S L (r - q) σ T₁) (bsd1 S K₂ (r - q) σ T₂) -
       K₂ * Real.exp (-r * T₂) * hN (bsd2 S L (r - q) σ T₁) (bsd2 S K₂ (r - q) σ T₂)
 
-/-- **Paying in instalments never costs less**, with the second instalment discounted. -/
+/-- **A client who pays both instalments never pays less (in discounted terms) than at once.** -/
 theorem call_le_instalments (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (W t))
     (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     (hR : (market μ hW S m r σ).IsPricingMeasure U R) (q : ℝ) (hS : 0 < S) (hK₁ : 0 < K₁)
