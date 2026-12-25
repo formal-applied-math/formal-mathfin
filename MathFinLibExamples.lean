@@ -20,6 +20,7 @@ public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
+public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
@@ -71,6 +72,7 @@ public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
+public import MathFinLibExamples.Applications.LeastFavourablePrice
 public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
@@ -177,6 +179,8 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
   settlement by sufficient conditions on the yield of the last bond.
+* `Applications.CashToHoldAShare`: with a constant ask and bid price, buying one share and keeping
+  it needs exactly the spread in cash.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
@@ -227,6 +231,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
   two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
   each on the event that its level is the open.
+* `Applications.LeastFavourablePrice`: with a positive bid at date 0 and nonnegative
+  holdings, a logarithmic investor's value with transaction costs is the least frictionless value
+  over the prices between bid and ask.
 * `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
   equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
   factor; the two prices are equal for every correlation, by uniqueness in law.

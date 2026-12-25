@@ -9325,6 +9325,32 @@ value on each side of the ex-date and for `r < 0` is false; and Black's printed 
 substitution for the leg maturing at `T`, which prices the same forward but a different European
 value than the exact shifted-strike price the lower bound uses.
 
+### Proportional transaction costs and shadow prices on a finite space (2026-12-25)
+
+Three `full` entries in `benchmarks/portfolio_and_performance.json`.
+
+`mf-shadow-price-finite`, in `MathFinLib/Choice/Utility/ShadowPrice.lean`: on a finite probability
+space, a consumption plan that is optimal with adapted bid and ask prices is optimal without spread
+at some adapted price between them, and that price gives a consistent price system
+(`exists_shadowPrice_of_qualification`). The utilities live on upper sets of consumption levels,
+and either some plan consumes inside every domain or the optimal plan is at the bottom of every
+domain. Two corollaries need no such hypothesis: utilities of nonnegative consumption, with a
+positive bid at date 0 and nonnegative endowments (`exists_shadowPrice`), and a utility finite on
+the whole line at the last date (`exists_shadowPrice_of_domain_eq_univ`).
+
+`mf-shadow-price-finite-counterexample`, in `ShadowPriceCounterexample.lean`: without the
+hypothesis the conclusion can fail. With `√(c − 1/2)` on `[1/2, ∞)` at date 0 there is an optimum and
+no shadow price (`not_exists_shadowPrice`).
+
+`mf-transaction-costs-only-restrict`, in `MathFinLib/Pricing/ProportionalCosts.lean`: in the market
+with proportional costs in continuous time (`ProportionalCostMarket`), a strategy that is
+self-financing with costs satisfies the budget without spread at every càdlàg price between bid and
+ask, and its liquidation value is at most its value at that price
+(`IsSelfFinancing.budget_of_mem_spread`, `liquidation_le`).
+
+The blueprint node `thm:shadow-price-finite` was reworded: the condition on consumption is part of its
+statement.
+
 ## History
 
 Per-pass session logs and the pre-2026-05 hybrid-backend validation records
