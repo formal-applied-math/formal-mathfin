@@ -509,8 +509,8 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 ### Callable convertible bonds with default (2026-12-25)
 
 One new `full` entry in benchmarks/credit.json, `mf-convertible-bond-tree`
-([`ConvertibleBond.lean`](../MathFinLib/Models/Credit/ConvertibleBond.lean); corpus counts 1545 to
-1546, full 1506 to 1507). In each step of the tree the stock moves up, moves down, or the issuer
+([`ConvertibleBond.lean`](../MathFinLib/Models/Credit/ConvertibleBond.lean)).
+In each step of the tree the stock moves up, moves down, or the issuer
 defaults. The probabilities are the survival probability times those of the default-free tree at the
 rate `r + λ`, so the rollback is the default-free one at that rate plus a recovery leg, for `u ≠ d`
 (`creditOnePeriodPrice_eq`). For `0 < d < e^{r+λ} < u` and `λ > 0`, and a physical law of
