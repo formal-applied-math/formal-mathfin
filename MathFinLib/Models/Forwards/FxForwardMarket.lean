@@ -50,7 +50,7 @@ namespace MathFinLib
 open MeasureTheory
 open scoped NNReal
 
-variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
   {M : Market Unit Ω} {t : ℝ≥0} {X₀ r_d r_f μ σ : ℝ} {Z : Ω → ℝ}
 
 /-- **The expected spot is the forward rate.** In a market with a domestic money-market numéraire
@@ -68,8 +68,8 @@ theorem market_fx_expected_terminal_eq_fxForward (hN : M.IsMoneyMarket r_d)
 /-- **The FX drift is the rate differential.** Under the hypotheses of
 `market_fx_expected_terminal_eq_fxForward`, let moreover the spot at `t` be lognormal with drift
 `μ` under `Q`. Then `μ = r_d − r_f`. -/
-theorem market_fx_drift_eq_rate_differential (hN : M.IsMoneyMarket r_d)
-    (h : LognormalHyp Q X₀ μ σ t Z)
+theorem market_fx_drift_eq_rate_differential [IsProbabilityMeasure Q]
+    (hN : M.IsMoneyMarket r_d) (h : LognormalHyp Q X₀ μ σ t Z)
     (hX : ∀ᵐ ω ∂Q, M.asset () t ω = bsTerminal X₀ μ σ t (Z ω))
     (h_for : M.price Q (.pay t (.obs () t)) = X₀ * Real.exp (-(r_f * t))) :
     μ = r_d - r_f := by

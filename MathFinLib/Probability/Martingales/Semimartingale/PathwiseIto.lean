@@ -197,6 +197,7 @@ theorem HasC12On.continuousOn_pd2 (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD :
     ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd2 (fun y ↦ f (p.1, y)) i k p.2) (I ×ˢ D) :=
   (h.continuousOn_space_space i k).congr fun _ hp ↦ h.pd2_eq hD hp.1 hp.2 i k
 
+omit [Fintype ι] in
 /-- At an interior time the named derivative `f_t` is the derivative in time. -/
 theorem HasC12On.hasDerivAt_time (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D) {s : ℝ}
     (hs : s ∈ interior I) {y : ι → ℝ} (hy : y ∈ D) :

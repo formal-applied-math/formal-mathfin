@@ -50,7 +50,7 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal Topology
 
-variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ → Ω → ℝ}
+variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}
 
 /-- BS log-price process: `X_t(ω) = log S_0 + (r − σ²/2)·t + σ · B_t(ω)`. -/
 noncomputable def bsLogPrice (S_0 r σ : ℝ) (B : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
