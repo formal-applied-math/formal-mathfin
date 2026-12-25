@@ -125,7 +125,7 @@ theorem callHedge_discounted_liquidation {t : ℝ≥0} (ht : t ≤ 1) :
     (fun ω ↦ portfolioValue pricingMarket (fun _ ↦ callShares) callUnits t ω
         / pricingMarket.numeraire t ω) =ᵐ[gaussianLimit]
       fun ω ↦ pricingMarket.price gaussianLimit (europeanCall 100 1)
-        + itoProcessCLM (hBrownian.isFilteredPreBrownian measurable_brownian) 1 t
+        + itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 t
           (deltaHedgeLp hBrownian
             measurable_brownian continuous_brownian 1 100 0.05 0.2 100) ω := by
   filter_upwards [discounted_bsCallPrice_ae_eq (T := 1) (S_0 := 100) (K := 100) (r := 0.05)
@@ -142,7 +142,7 @@ theorem twoCalls_closeout_cost {t : ℝ≥0} (ht : t ≤ 1) :
     (∫ ω, 2 * (portfolioValue pricingMarket (fun _ ↦ callShares) callUnits t ω
         / pricingMarket.numeraire t ω) ∂gaussianLimit)
       = 2 * pricingMarket.price gaussianLimit (europeanCall 100 1) := by
-  let I := itoProcessCLM (hBrownian.isFilteredPreBrownian measurable_brownian) 1 t
+  let I := itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 t
     (deltaHedgeLp hBrownian measurable_brownian continuous_brownian 1 100 0.05 0.2 100)
   let c := pricingMarket.price gaussianLimit (europeanCall 100 1)
   rw [integral_const_mul, integral_congr_ae (callHedge_discounted_liquidation ht)]
@@ -162,14 +162,14 @@ theorem twoCalls_stockHolding :
       (fun ω ↦ 2 * (europeanCall 100 1).pathPV (fun u ↦ Real.exp (-0.05 * u))
           (scenarioAt (pathAssets 100 0.05 0.2 brownian) ω)) =ᵐ[gaussianLimit]
         (fun ω ↦ 2 * pricingMarket.price gaussianLimit (europeanCall 100 1)
-          + itoIntegralAgainstCLM hBrownian 1 v η ω) →
+          + itoIntegralAgainstCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 v η ω) →
       ⇑η =ᵐ[β] fun z ↦ 2 * callShares z.1 z.2 := by
   intro v β η hη
   obtain ⟨δ, ⟨hgain, hdelta⟩, _⟩ := europeanCall_hedge_in_stock_eq_delta
     (T := 1) (S_0 := 100) (K := 100) (r := 0.05) (σ := 0.2)
     hBrownian measurable_brownian continuous_brownian
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-  let I := itoIntegralAgainstCLM hBrownian 1 v
+  let I := itoIntegralAgainstCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) 1 v
   have hI : I η = I ((2 : ℝ) • δ) := by
     rw [map_smul]
     refine Lp.ext ?_
@@ -180,7 +180,8 @@ theorem twoCalls_stockHolding :
     change _ = bsCallPrice 100 0.05 0.2 100 (1 : ℝ≥0) + I δ ω at h2
     linarith
   have hz : I (η - (2 : ℝ) • δ) = 0 := by rw [map_sub, hI, sub_self]
-  have hn := norm_itoIntegralAgainstCLM (hB := hBrownian) 1 v (η - (2 : ℝ) • δ)
+  have hn := norm_itoIntegralAgainstCLM
+    (hB := (hBrownian).isFilteredPreBrownian measurable_brownian) 1 v (η - (2 : ℝ) • δ)
   change ‖I (η - (2 : ℝ) • δ)‖ = _ at hn
   rw [hz, norm_zero] at hn
   rw [sub_eq_zero.mp (norm_eq_zero.mp hn.symm)]
@@ -192,7 +193,7 @@ theorem twoCalls_stockHolding :
 the pricing law: the discounted stock is 100 plus an Itô integral, which has mean zero. -/
 theorem discountedStock_expected_sale (t : ℝ≥0) :
     (∫ ω, pricingMarket.deflated () t ω ∂gaussianLimit) = 100 := by
-  let I := itoProcessCLM (hBrownian.isFilteredPreBrownian measurable_brownian) t t
+  let I := itoProcessCLM ((hBrownian).isFilteredPreBrownian measurable_brownian) t t
     (stockVol hBrownian measurable_brownian continuous_brownian t 100 0.2)
   have hmark : pricingMarket.deflated () t =ᵐ[gaussianLimit] fun ω ↦ 100 + I ω := by
     refine .trans (ae_of_all _ fun ω ↦ ?_) (pricePath_stockVol_ae_eq hBrownian measurable_brownian
