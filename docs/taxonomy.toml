@@ -444,6 +444,7 @@ modules = [
   "MathFinLib.Risk.Spectral", "MathFinLib.Risk.WorstCaseRisk", "MathFinLib.Risk.UtilityDerivation",
   "MathFinLib.Risk.PositionsConvention", "MathFinLib.Risk.EntropicRisk",
   "MathFinLib.Risk.ConvexRepresentation", "MathFinLib.Risk.Delbaen", "MathFinLib.Risk.DelbaenFinite",
+  "MathFinLib.Risk.ScenarioGradient",
 ]
 subjects = ["MSC 91G70", "JEL G32"]
 landmarks = [
