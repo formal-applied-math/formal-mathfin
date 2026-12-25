@@ -5646,7 +5646,8 @@ limit). -/
 /-! ### Two-date competitive storage (2026-12-25)
 
 The storage equilibrium exists and is unique, its convenience yield is `convenienceYield`, its spot
-is `storageSpotPrice` at the inventory held, and its forward falls as supply rises. -/
+is `storageSpotPrice` at the inventory held, and its forward falls as supply rises once there is
+inventory. -/
 
 /-- info: 'MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

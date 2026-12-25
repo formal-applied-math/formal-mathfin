@@ -31,12 +31,14 @@ is positive only if nothing is stored, and nothing is stored exactly when `Sbar 
 and then the forward is `Sbar + k` at every availability (`storageForward_at_availability`). In
 equilibrium that holds at a stockout only. With positive inventory the forward is strictly below
 `Sbar + k` and falls strictly as supply rises. The spot is `storageSpotPrice` with the floor
-`F(I) - k` at the inventory held, which is below `Sbar`.
+`F(I) - k` at the inventory held. That floor is below `Sbar` when `0 < I` and equals `Sbar` at a
+stockout.
 
 **All of the supply is never stored.** At `I = z` a storer who wants to store more cannot, so the
-condition there would be `P₀ + k ≤ F(I)`. That case does not arise for `z > 0`: the harvest is
-nonnegative and `k ≥ 0`, so an equilibrium stores at most half the supply
-(`IsEquilibrium.le_half`).
+condition there would be `P₀ + k ≤ F(z)`. For `z > 0` neither case of it arises, because the harvest
+is nonnegative and `k ≥ 0`. A strict inequality is excluded by `IsInverseDemand.forward_le_spot` at
+`J = z`, which gives `F(z) ≤ P₀`. With equality `z` would be an equilibrium inventory, and an
+equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
 
 **The domain of the demand.** `D` is used on a set `C` of consumption levels that is `(0, ∞)` or
 `[0, ∞)`. The first covers a demand that blows up at zero, such as the isoelastic one; the harvest
@@ -80,8 +82,9 @@ and spoilage, is not treated.
   dynamics*][DeatonLaroque1996], §II, eq. (5): the price is the larger of the discounted expected
   price, net of spoilage, and the price of selling everything. `IsEquilibrium.spot_eq` is its form
   for two dates, no interest, no spoilage and the cost `k`.
-* [A. Deaton and G. Laroque, *On the behaviour of commodity prices*][DeatonLaroque1992], for the
-  infinite-horizon model with independent harvests (Theorem 1, as cited in the 1996 paper)
+* [A. Deaton and G. Laroque, *On the behaviour of commodity prices*][DeatonLaroque1992], §1.1,
+  eqs. (1) and (3), Theorem 1: the storage condition, the price it implies, and the unique
+  stationary equilibrium of the infinite-horizon model with independent harvests
 * [B. R. Routledge, D. J. Seppi and C. S. Spatt, *Equilibrium forward curves for
   commodities*][RoutledgeSeppiSpatt2000], for forward curves when inventory cannot be negative
 
@@ -160,8 +163,8 @@ theorem forward_strictAntiOn [IsProbabilityMeasure μ] (hD : IsInverseDemand C D
   obtain ⟨ω, h, h'⟩ := (hlt.and h_eq).exists
   exact h.ne h'
 
-/-- **Once half the supply is stored, storing more loses money.** The next harvest is nonnegative,
-so the next date consumes at least as much as today and the forward is at most the spot. -/
+/-- **With at least half the supply stored, the forward is at most the spot.** The next harvest is
+nonnegative, so the next date consumes at least as much as today. -/
 theorem forward_le_spot [IsProbabilityMeasure μ] (hD : IsInverseDemand C D)
     (hH : ∀ᵐ ω ∂μ, H ω ∈ C) (hint : Integrable (fun ω ↦ D (H ω + J)) μ) (hJ : 0 ≤ J)
     (hzJ : z - J ∈ C) (hhalf : z ≤ 2 * J) : forward μ D H J ≤ D (z - J) := by

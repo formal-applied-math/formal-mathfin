@@ -100,14 +100,15 @@
         "lean": "import MathFinLib.Models.Forwards.CompetitiveStorage\n\nopen MeasureTheory Set MathFinLib MathFinLib.CompetitiveStorage\n\n/-- **Two-date competitive storage.** The equilibrium inventory `I` exists and is unique. Its\nconvenience yield is `max (D z − Sbar) 0` with `Sbar = E[D(H)] − k`; nothing is stored iff\n`Sbar ≤ D z`; the spot is `max (F − k) (D z)`; `F` is the zero-value forward strike, and it is\nbelow `E[D(H)]` when `I > 0`. -/\ntheorem competitive_storage {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {C : Set ℝ} {D : ℝ → ℝ} {H : Ω → ℝ} {k z : ℝ}\n    (hD : IsInverseDemand C D) (hcont : ContinuousOn D C) (hH : ∀ᵐ ω ∂μ, H ω ∈ C)\n    (hint : ∀ J ∈ Icc 0 z, Integrable (fun ω ↦ D (H ω + J)) μ) (hz : z ∈ C) (hk : 0 ≤ k) :\n    (∃! I, IsEquilibrium μ C D H k z I) ∧ ∀ I, IsEquilibrium μ C D H k z I →\n      D (z - I) + k - forward μ D H I = convenienceYield (forward μ D H 0 - k) D z ∧\n      (I = 0 ↔ forward μ D H 0 - k ≤ D z) ∧\n      D (z - I) = storageSpotPrice (forward μ D H I - k) D z ∧\n      (∀ F T, (Contracts.forward F T).value μ (fun _ _ ↦ 1) (fun _ _ ω ↦ D (H ω + I)) = 0 ↔\n        F = forward μ D H I) ∧\n      (0 < I → forward μ D H I < forward μ D H 0) :=\n  ⟨existsUnique_isEquilibrium hD hcont hH hint hz hk, fun _ h ↦\n    ⟨h.yield_eq hD hH hint hz, h.eq_zero_iff hD hH hint hz, h.spot_eq hD hz,\n      value_forward_eq_zero_iff (hint _ (h.mem_Icc hD)), h.forward_lt_forward_zero hD hH hint⟩⟩\n\n/-- **The forward never rises with supply**, and it falls once there is inventory. -/\ntheorem competitive_storage_forward_anti {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {C : Set ℝ} {D : ℝ → ℝ} {H : Ω → ℝ} {k z z' I I' : ℝ}\n    (hD : IsInverseDemand C D) (hH : ∀ᵐ ω ∂μ, H ω ∈ C)\n    (hint : ∀ J ∈ Icc 0 z', Integrable (fun ω ↦ D (H ω + J)) μ) (hzz' : z < z')\n    (h : IsEquilibrium μ C D H k z I) (h' : IsEquilibrium μ C D H k z' I') :\n    forward μ D H I' ≤ forward μ D H I ∧ (0 < I' → forward μ D H I' < forward μ D H I) :=\n  ⟨h.forward_anti h' hD hH hint hzz', h.forward_lt h' hD hH hint hzz'⟩\n"
       },
       "metadata": {
-        "reference": "A. Deaton and G. Laroque, Competitive Storage and Commodity Price Dynamics, Journal of Political Economy 104(5) (1996), 896–923, §II, eq. (5): the price is the larger of the expected price net of carrying costs and the price of selling everything",
+        "reference": "A. Deaton and G. Laroque, Competitive Storage and Commodity Price Dynamics, Journal of Political Economy 104(5) (1996), 896–923, §II, eq. (5): the price is the larger of the expected price net of carrying costs and the price of selling everything; A. Deaton and G. Laroque, On the Behaviour of Commodity Prices, Review of Economic Studies 59(1) (1992), 1–23, §1.1, eqs. (1) and (3), Theorem 1",
         "citations": [
           {
             "key": "DeatonLaroque1996",
             "locator": "§II, eq. (5)"
           },
           {
-            "key": "DeatonLaroque1992"
+            "key": "DeatonLaroque1992",
+            "locator": "§1.1, eqs. (1) and (3), Theorem 1"
           },
           {
             "key": "RoutledgeSeppiSpatt2000"
