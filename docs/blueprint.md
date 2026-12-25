@@ -712,6 +712,7 @@ graph TD
   kramkovSchachermayer["Kramkov–Schachermayer: utility maximisation in an incomplete market"]:::proved
   kunitaWatanabeDecomposition["The decomposition of Galtchouk, Kunita and Watanabe"]:::proved
   marketPriceOfRiskJumps["The market price of risk with jumps"]:::proved
+  martingaleRepresentationL1["Martingale representation without a second moment"]:::proved
   mertonExponentialConstraints["Merton's problem with exponential utility and trading constraints"]:::proved
   robustUtilityDuality["Robust utility maximisation by duality (Schied–Wu)"]:::proved
   sdeHolderSolution["Existence and uniqueness for a Hölder diffusion coefficient in dimension one"]:::proved
@@ -795,7 +796,6 @@ graph TD
     feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::frontier
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
     lawIteratedLogarithm["Law of the iterated logarithm"]:::frontier
-    martingaleRepresentationL1["Martingale representation for integrable claims"]:::frontier
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
     sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::frontier
@@ -3862,6 +3862,18 @@ graph TD
   quadraticCovariation --> marketPriceOfRiskJumps
   stochasticExponentialEquation --> marketPriceOfRiskJumps
   stochasticLogarithm --> marketPriceOfRiskJumps
+  brownianFamily --> martingaleRepresentationL1
+  brownianMotion --> martingaleRepresentationL1
+  brownianNaturalFiltration --> martingaleRepresentationL1
+  commonFiltrationItoIntegral --> martingaleRepresentationL1
+  fullHorizonItoIntegral --> martingaleRepresentationL1
+  localItoPathwiseSquareIntegrable --> martingaleRepresentationL1
+  localMartingale --> martingaleRepresentationL1
+  doobMaximalInequality --> martingaleRepresentationL1
+  isometryExtension --> martingaleRepresentationL1
+  itoFormulaPredictableCoefficients --> martingaleRepresentationL1
+  martingaleRepresentationVector --> martingaleRepresentationL1
+  stoppedLocalItoEnergy --> martingaleRepresentationL1
   brownianFamily --> mertonExponentialConstraints
   brownianMotion --> mertonExponentialConstraints
   commonFiltrationItoIntegral --> mertonExponentialConstraints
@@ -4190,7 +4202,6 @@ graph TD
   isometryExtension --> exponentialUtilityConstraints
   itoFormulaPredictableCoefficients --> exponentialUtilityConstraints
   kazamakiBmo --> exponentialUtilityConstraints
-  martingaleRepresentationVector --> exponentialUtilityConstraints
   stoppedLocalItoEnergy --> exponentialUtilityConstraints
   brownianFamily --> hestonCf
   brownianMotion --> hestonCf
@@ -4409,8 +4420,6 @@ graph TD
   mackChainLadder --> mackReserveError
   marchenkoPasturLaw --> marchenkoPasturLimit
   avellanedaStoikovSolution --> marketMakingStationaryQuotes
-  martingaleRepresentation --> martingaleRepresentationL1
-  localItoPathwiseSquareIntegrable --> martingaleRepresentationL1
   continuousSelfFinancing --> meanVarianceContinuous
   itoIntegralClm --> meanVarianceContinuous
   itoFormulaC2 --> meanVarianceContinuous
@@ -5149,6 +5158,7 @@ graph TD
 | `thm:kramkov-schachermayer` Kramkov–Schachermayer: utility maximisation in an incomplete market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akramkov-schachermayer%22%20in%3Abody) |
 | `thm:kunita-watanabe-decomposition` The decomposition of Galtchouk, Kunita and Watanabe | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akunita-watanabe-decomposition%22%20in%3Abody) |
 | `thm:market-price-of-risk-jumps` The market price of risk with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-price-of-risk-jumps%22%20in%3Abody) |
+| `thm:martingale-representation-l1` Martingale representation without a second moment | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
 | `thm:merton-exponential-constraints` Merton's problem with exponential utility and trading constraints | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-exponential-constraints%22%20in%3Abody) |
 | `thm:robust-utility-duality` Robust utility maximisation by duality (Schied–Wu) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-utility-duality%22%20in%3Abody) |
 | `thm:sde-holder-solution` Existence and uniqueness for a Hölder diffusion coefficient in dimension one | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-holder-solution%22%20in%3Abody) |
@@ -5255,7 +5265,6 @@ graph TD
 | `thm:mack-reserve-error` The error of the chain-ladder reserve | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-reserve-error%22%20in%3Abody) |
 | `thm:marchenko-pastur-limit` The Marchenko-Pastur theorem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarchenko-pastur-limit%22%20in%3Abody) |
 | `thm:market-making-stationary-quotes` The stationary quotes of the Avellaneda-Stoikov market maker | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-making-stationary-quotes%22%20in%3Abody) |
-| `thm:martingale-representation-l1` Martingale representation for integrable claims | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-l1%22%20in%3Abody) |
 | `thm:mean-variance-continuous` Continuous-time mean-variance selection (Zhou-Li) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-variance-continuous%22%20in%3Abody) |
 | `thm:mean-variance-equilibrium` The equilibrium mean-variance strategy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-variance-equilibrium%22%20in%3Abody) |
 | `thm:merton-consumption` Merton's consumption and investment problem on an infinite horizon | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-consumption%22%20in%3Abody) |
