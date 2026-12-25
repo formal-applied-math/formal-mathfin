@@ -94,7 +94,7 @@ Picard iteration, linear equation, stochastic exponential, jump process, MSC 60H
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton)
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal Topology MeasureTheory.Filtration
 
 variable {Ω ι κ : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -489,17 +489,11 @@ theorem stochInt_time_leftProcess_ae_eq [IsFiniteMeasure P] [𝓕.IsComplete P] 
     (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω)) :
     ∀ᵐ ω ∂P, ∀ t, stochInt 𝓕 P (fun (t : ℝ≥0) _ ↦ (t : ℝ)) (leftProcess X) t ω
       = ∫ s in Ioc 0 t, X s ω ∂timeMeasure := by
-  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
   have hH := stronglyMeasurable_leftProcess hX hXc
   have hb : IsLocallyBounded 𝓕 P _ := isLocallyBounded_leftProcess hX hXc
   filter_upwards [isIntegrator_time.isIntegralOperator_stochInt.time_ae_eq
     (.of_forall fun _ _ ↦ rfl) hH hb] with ω h1 t
-  have h4 : ∀ᵐ s ∂timeMeasure, s ∉ {s | 0 < s ∧ leftProcess X (s, ω) ≠ X s ω} :=
-    (countable_setOf_leftLimit_ne fun s hs ↦ have := neBot_nhdsLT_of_pos hs
-      tendsto_leftProcess ((hXc ω).tendsto_nhdsLT s)).ae_notMem timeMeasure
-  rw [h1 t]
-  refine setIntegral_congr_ae measurableSet_Ioc (h4.mono fun s hs h0 ↦ ?_)
-  exact not_not.1 fun h ↦ hs ⟨h0.1, h⟩
+  exact (h1 t).trans (integral_congr_ae (ae_restrict_of_ae (ae_leftProcess_eq (hXc ω))))
 
 /-! ### Linear equations -/
 

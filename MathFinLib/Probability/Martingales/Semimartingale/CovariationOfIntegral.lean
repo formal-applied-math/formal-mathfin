@@ -39,6 +39,8 @@ bounded intervals in probability, where no dominating process is at hand.
 * `covariation_ae_eq_neg_integral`: `[L, Y] = -∫ H d[X, Y]` for `L = L₀ - ∫ H dX`.
 * `isIntegrator_drift_brownian`, `isIntegralOperator_drift_brownian`: `Y_t = b t + σ W_t` is an
   integrator, with `[Y, Y]_t = σ² t`.
+* `exists_isIntegralOperator_itoProcess`: an Itô process `X₀ + ∫ b ds + ∫ σ dW` with predictable
+  locally bounded coefficients as an integrator, and its quadratic variation `∫ σ² ds`.
 
 ## References
 
@@ -658,5 +660,92 @@ theorem isIntegralOperator_drift_brownian [IsProbabilityMeasure P] [𝓕.IsCompl
     with ω h1 h2 h3 h4 t
   rw [h2 t, h3 t, covariation_comm, h4 t, h1 t]
   ring
+
+open ItoIntegralL2 (timeMeasure) in
+/-- **An Itô process as an integrator.** Let `P` be a probability measure, `𝓕` complete, `W` a
+Brownian motion of `𝓕` with continuous paths, and `J` an integral operator of `W`. Let `b` and `σ`
+be predictable and locally bounded, and let `X₀` be known at time `0`. There is an adapted process
+`Y` with continuous paths and `Y_t = X₀ + ∫₀ᵗ b ds + ∫₀ᵗ σ dW` for all `t`, almost surely. The
+integral against `Y` is `∫ H dY = ∫ H b ds + ∫ H σ dW`, and the integral against `[Y, Y]` is
+`∫ H σ² ds`. -/
+theorem exists_isIntegralOperator_itoProcess [IsProbabilityMeasure P] [𝓕.IsComplete P]
+    {b σ : ℝ≥0 × Ω → ℝ} (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω))
+    (hJ : IsIntegralOperator 𝓕 P W J) (hb : StronglyMeasurable[𝓕.predictable] b)
+    (hbb : IsLocallyBounded 𝓕 P b) (hσ : StronglyMeasurable[𝓕.predictable] σ)
+    (hσb : IsLocallyBounded 𝓕 P σ) {X₀ : Ω → ℝ} (hX₀ : StronglyMeasurable[𝓕 0] X₀) :
+    ∃ (Y : ℝ≥0 → Ω → ℝ) (I L : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ), StronglyAdapted 𝓕 Y ∧
+      (∀ ω, Continuous (Y · ω)) ∧
+      (∀ᵐ ω ∂P, ∀ t, Y t ω = X₀ ω + ∫ s in Ioc 0 t, b (s, ω) ∂timeMeasure + J σ t ω) ∧
+      IsIntegralOperator 𝓕 P Y I ∧ IsIntegralOperator 𝓕 P (covariation I I Y Y) L ∧
+      ∀ H : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] H → IsLocallyBounded 𝓕 P H →
+        ∀ᵐ ω ∂P, ∀ t,
+          I H t ω = ∫ s in Ioc 0 t, H (s, ω) * b (s, ω) ∂timeMeasure + J (H * σ) t ω ∧
+            L H t ω = ∫ s in Ioc 0 t, H (s, ω) * σ (s, ω) ^ 2 ∂timeMeasure := by
+  -- the integral against the time
+  have hT := isFiniteVariationProcess_const_mul_time (𝓕 := 𝓕) 1
+  set R := hT.toIsCadlagFiniteVariation.stieltjesOperator
+  have hR : IsIntegralOperator 𝓕 P (fun (t : ℝ≥0) (_ : Ω) ↦ 1 * (t : ℝ)) R :=
+    hT.toIsCadlagFiniteVariation.isIntegralOperator
+  have hRt {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)
+      (hHb : IsLocallyBounded 𝓕 P H) :
+      ∀ᵐ ω ∂P, ∀ t, R H t ω = ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure :=
+    hR.time_ae_eq (.of_forall fun _ _ ↦ one_mul _) hH hHb
+  have hF : IsFiniteVariationProcess 𝓕 (R b) := hT.isFiniteVariationProcess_stieltjesOperator hb hbb
+  have hFc (ω : Ω) : IsCadlag (R b · ω) := (hF.continuous ω).isCadlag
+  have hF' : ∀ᵐ ω ∂P, Continuous (R b · ω) ∧ LocallyBoundedVariationOn (R b · ω) univ :=
+    .of_forall fun ω ↦ ⟨hF.continuous ω, hF.boundedVariation ω⟩
+  -- the martingale part
+  have hMa : StronglyAdapted 𝓕 (J σ) := hJ.adapted σ hσ hσb
+  have hMc : ∀ ω, IsCadlag (J σ · ω) := hJ.cadlag σ hσ hσb
+  have hMc' : ∀ᵐ ω ∂P, Continuous (J σ · ω) := hJ.ae_continuous (.of_forall hWc) hσ hσb
+  have hG := hR.assoc hb hbb
+  have hI := hJ.assoc hσ hσb
+  have hS : IsIntegralOperator 𝓕 P (R b + (1 : ℝ) • J σ) fun H ↦ R (H * b) + J (H * σ) := by
+    simpa only [one_smul] using hG.add hI
+  have hMa' : StronglyAdapted 𝓕 ((1 : ℝ) • J σ) := fun t ↦ (hMa t).const_smul (1 : ℝ)
+  have hTa : StronglyAdapted 𝓕 (R b + (1 : ℝ) • J σ) := hF.adapted.add hMa'
+  obtain ⟨Y, hY, hYc, hYe⟩ := exists_stronglyAdapted_forall_of_ae (P := P) (𝓕 := 𝓕)
+    (A := fun t ω ↦ X₀ ω + (R b + (1 : ℝ) • J σ) t ω) (p := Continuous) (c := fun _ ↦ 0)
+    (fun t ↦ (hX₀.mono (𝓕.mono zero_le)).add (hTa t))
+    continuous_const (hMc'.mono fun ω h ↦
+      continuous_const.add ((hF.continuous ω).add (h.const_smul (1 : ℝ))))
+  have hYS : ∀ᵐ ω ∂P, ∀ t, (R b + (1 : ℝ) • J σ) t ω - (R b + (1 : ℝ) • J σ) 0 ω
+      = Y t ω - Y 0 ω := hYe.mono fun ω h t ↦ by rw [← h, ← h, add_sub_add_left_eq_sub]
+  have hIY := hS.iff_of_sub_zero.2 hYS
+  -- the quadratic variation
+  have hWW : IsIntegralOperator 𝓕 P (covariation J J W W) R := by
+    have h1 := (isIntegralOperator_drift_brownian hW hWc (b := 0) (σ := 1) (Y := W)
+      (by simp only [zero_mul, one_mul, zero_add])).2 J hJ
+    refine hR.iff_of_sub_zero.2 (h1.mono fun ω h t ↦ ?_)
+    rw [h, h]
+    simp
+  have hσ2 : StronglyMeasurable[𝓕.predictable] (σ * σ) := hσ.mul hσ
+  have hσ2b : IsLocallyBounded 𝓕 P (σ * σ) := hσb.mul hσb
+  have hYY : ∀ᵐ ω ∂P, ∀ t, covariation (fun H ↦ R (H * b) + J (H * σ))
+      (fun H ↦ R (H * b) + J (H * σ)) Y Y t ω = R (σ * σ) t ω := by
+    have hTc (ω : Ω) : IsCadlag ((R b + (1 : ℝ) • J σ) · ω) :=
+      (hFc ω).add ((hMc ω).const_smul (1 : ℝ))
+    have hYc' (ω : Ω) : IsCadlag (Y · ω) := (hYc ω).isCadlag
+    have hYS' := hYS.mono fun ω h t ↦ (h t).symm
+    filter_upwards [covariation_ae_eq_of_sub_zero hIY hS hIY hS hY hYc' hTa hTc hY hYc' hTa hTc
+        hYS' hYS',
+      covariation_add_smul_of_continuous_ae_eq hS hG hI hS hF.adapted hFc hF' hMa hMc hTa hTc,
+      covariation_add_smul_of_continuous_ae_eq hS hG hI hI hF.adapted hFc hF' hMa hMc hMa hMc,
+      covariation_integral_ae_eq hJ hJ hWW hW.stronglyAdapted (fun ω ↦ (hWc ω).isCadlag)
+        hW.stronglyAdapted (fun ω ↦ (hWc ω).isCadlag) hσ hσb hσ hσb] with ω h1 h2 h3 h4 t
+    rw [h1 t, h2 t, covariation_comm, h3 t, h4 t, one_mul, one_mul]
+  have hR0 : ∀ᵐ ω ∂P, R (σ * σ) 0 ω = 0 := (hRt hσ2 hσ2b).mono fun ω h ↦ by simp [h]
+  refine ⟨Y, fun H ↦ R (H * b) + J (H * σ), fun H ↦ R (H * (σ * σ)), hY, hYc, ?_, hIY,
+    (hR.assoc hσ2 hσ2b).iff_of_sub_zero.2 ?_, fun H hH hHb ↦ ?_⟩
+  · filter_upwards [hYe, hRt hb hbb] with ω h1 h2 t
+    rw [← h1 t, Pi.add_apply, Pi.add_apply, h2 t, Pi.smul_apply, Pi.smul_apply, one_smul, add_assoc]
+  · filter_upwards [hYY] with ω h t
+    rw [h, h]
+  · filter_upwards [hRt (hH.mul hb) (hHb.mul hbb), hRt (hH.mul hσ2) (hHb.mul hσ2b)] with ω h1 h2 t
+    refine ⟨?_, ?_⟩
+    · rw [Pi.add_apply, Pi.add_apply, h1 t]
+      rfl
+    · rw [h2 t]
+      simp only [Pi.mul_apply, pow_two]
 
 end MathFinLib

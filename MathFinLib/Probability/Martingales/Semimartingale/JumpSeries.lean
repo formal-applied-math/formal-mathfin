@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.ExponentialRemainder
+public import MathFinLib.Probability.Analysis.FiniteMeasureFamily
 public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
@@ -29,6 +30,10 @@ sums: the sum of `log |1 + ΔX| - ΔX`, the number of jumps below `-1` and the n
 to `-1` (`tprod_one_add_mul_exp_neg` in `Probability/Analysis/ExponentialRemainder.lean`). This
 shows that it is adapted.
 
+## Main definitions
+
+* `IsPureJumpProcess`: adapted càdlàg processes which are the sum of their jumps.
+
 ## Main results
 
 * `isCadlag_tsum_Ioc`, `leftLim_tsum_Ioc`, `locallyBoundedVariationOn_of_hasSum`: sums of jumps.
@@ -40,6 +45,8 @@ shows that it is adapted.
   jumps is the sum `∑_{0 < s ≤ t} H_s ΔA_s`.
 * `ae_hasSum_covariation_of_hasSum`: its covariation with `X` is `∑_{0 < s ≤ t} ΔA_s ΔX_s`.
 * `ae_summable_jump`, `exists_isCadlagFiniteVariation_jumpSum`: the sums `∑ g (ΔX_s)`.
+* `IsPureJumpProcess.exists_isIntegralOperator`: a process which is the sum of its jumps has an
+  integral operator.
 * `exists_jumpProd`: `∏_{0 < s ≤ t} (1 + ΔX_s) e^{-ΔX_s}` as an adapted càdlàg process.
 
 ## References
@@ -57,6 +64,7 @@ MSC 60H05, MSC 60G07
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Function
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
 open scoped NNReal ENNReal Topology
 
 /-! ### Paths which move only by jumps -/
@@ -682,6 +690,71 @@ theorem exists_jumpProd [IsFiniteMeasure P] [𝓕.IsComplete P] (hI : IsIntegral
   · beta_reduce
     rw [indicator_of_mem (s := G) hω]
     exact hω.1 t
+
+/-! ### Processes which are the sum of their jumps -/
+
+/-- `V` **moves only by jumps**: it is adapted and càdlàg, and almost surely
+`V_t - V_0 = ∑_{0 < s ≤ t} ΔV_s` for all `t`, with an absolutely convergent sum. -/
+structure IsPureJumpProcess (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (V : ℝ≥0 → Ω → ℝ) : Prop where
+  adapted : StronglyAdapted 𝓕 V
+  cadlag : ∀ ω, IsCadlag (V · ω)
+  hasSum_jump : ∀ᵐ ω ∂P, ∀ t : ℝ≥0,
+    HasSum (fun s : Ioc 0 t ↦ V s ω - leftProcess V (s, ω)) (V t ω - V 0 ω)
+
+variable {V Y : ℝ≥0 → Ω → ℝ}
+
+/-- The paths of a process which moves only by jumps have finite variation. -/
+theorem IsPureJumpProcess.ae_locallyBoundedVariationOn (hV : IsPureJumpProcess 𝓕 P V) :
+    ∀ᵐ ω ∂P, LocallyBoundedVariationOn (V · ω) univ :=
+  hV.hasSum_jump.mono fun _ h ↦ locallyBoundedVariationOn_of_hasSum
+    (w := fun s ↦ V s _ - leftProcess V (s, _)) h
+
+/-- A process which moves only by jumps has an integral operator, if the filtration is complete. -/
+theorem IsPureJumpProcess.exists_isIntegralOperator [IsFiniteMeasure P] [𝓕.IsComplete P]
+    (hV : IsPureJumpProcess 𝓕 P V) : ∃ K, IsIntegralOperator 𝓕 P V K := by
+  obtain ⟨A, hA, hp, h⟩ := exists_stronglyAdapted_forall_of_ae (P := P) (𝓕 := 𝓕)
+    (A := fun t ω ↦ V t ω - V 0 ω)
+    (fun t ↦ (hV.adapted t).sub ((hV.adapted 0).mono (𝓕.mono zero_le)))
+    (p := fun a ↦ IsCadlag a ∧ a 0 = 0 ∧ LocallyBoundedVariationOn a univ) (c := fun _ ↦ 0)
+    ⟨.const, rfl, (monotone_const.monotoneOn _).locallyBoundedVariationOn⟩
+    (hV.ae_locallyBoundedVariationOn.mono fun ω h ↦ ⟨(hV.cadlag ω).sub .const, sub_self _,
+      locallyBoundedVariationOn_sub h monotoneOn_const.locallyBoundedVariationOn⟩)
+  have hA' : IsCadlagFiniteVariation 𝓕 A :=
+    ⟨hA, fun ω ↦ (hp ω).1, fun ω ↦ (hp ω).2.1, fun ω ↦ (hp ω).2.2⟩
+  exact ⟨_, hA'.isIntegralOperator.iff_of_sub_zero.2 (h.mono fun ω hω t ↦ by
+    rw [← hω, ← hω, sub_self, sub_zero])⟩
+
+/-- The left limits of the sum of a process with a continuous path and a càdlàg process. -/
+theorem leftProcess_add_of_continuous {ω : Ω} (hY : Continuous (Y · ω)) (hV : IsCadlag (V · ω))
+    (s : ℝ≥0) : leftProcess (Y + V) (s, ω) = Y s ω + leftProcess V (s, ω) := by
+  have h1 := leftLim_add_mul hY.isCadlag hV 1 s
+  have h2 : leftLim (Y · ω) s = Y s ω := hY.continuousAt.continuousWithinAt.leftLim_eq
+  simp only [one_mul, h2] at h1
+  exact h1
+
+/-- A càdlàg path differs from its left limits at countably many times, so at almost no time. -/
+theorem ae_leftProcess_eq {ω : Ω} (hX : IsCadlag (X · ω)) :
+    ∀ᵐ s ∂timeMeasure, leftProcess X (s, ω) = X s ω := by
+  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
+  have h : ∀ᵐ s ∂timeMeasure, s ∉ {s | 0 < s ∧ leftProcess X (s, ω) ≠ X s ω} :=
+    (countable_setOf_leftLimit_ne fun s hs ↦ have := neBot_nhdsLT_of_pos hs
+      tendsto_leftProcess (hX.tendsto_nhdsLT s)).ae_notMem timeMeasure
+  filter_upwards [h] with s hs
+  rcases eq_or_ne s 0 with rfl | h0
+  · exact leftProcess_zero X ω
+  · exact not_not.1 fun h ↦ hs ⟨pos_iff_ne_zero.2 h0, h⟩
+
+/-- A predictable and locally bounded process is integrable over each bounded time interval, along
+almost every path. -/
+theorem IsLocallyBounded.ae_integrableOn_timeMeasure {H : ℝ≥0 × Ω → ℝ}
+    (hHb : IsLocallyBounded 𝓕 P H) (hH : StronglyMeasurable[𝓕.predictable] H) :
+    ∀ᵐ ω ∂P, ∀ t, IntegrableOn (fun s ↦ H (s, ω)) (Ioc 0 t) timeMeasure := by
+  filter_upwards [hHb.ae_isPathBounded] with ω h t
+  obtain ⟨c, hc⟩ := h t
+  exact .of_bound (by rw [timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top)
+    ((hH.mono 𝓕.predictable_le_prod).comp_measurable
+      measurable_prodMk_right).aestronglyMeasurable c
+    (ae_restrict_of_forall_mem measurableSet_Ioc hc)
 
 end Process
 

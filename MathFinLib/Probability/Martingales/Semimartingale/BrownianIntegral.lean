@@ -9,6 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.PredictableBracket
 
 /-!
 # The Brownian integral is the integral against a semimartingale
@@ -42,6 +43,8 @@ a locally bounded process has a version that both integrals accept.
   integral of all such versions on every horizon.
 * `tendsto_measure_leftSum_localItoMod`: the left-point sums over any sequence of grids whose steps
   tend to `0` converge to the Itô integral, uniformly on `[0, T]` in probability.
+* `IsIntegralOperator.martingale_of_lintegral_sq_ne_top`: the integral `∫ H dB` is a martingale if
+  `E ∫₀ᵗ H² ds` is finite for all `t`.
 
 ## References
 
@@ -61,6 +64,7 @@ predictable process, local martingale, MSC 60H05
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonContinuous
   MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
@@ -230,5 +234,50 @@ theorem tendsto_measure_leftSum_localItoMod [𝓕.IsComplete P] (hB : IsFiltered
   filter_upwards [hI.localItoMod_ae_eq hB hBc hb h] with ω h1
   rintro ⟨t, ht, h2⟩
   exact ⟨t, ht, by rwa [h1 t ht] at h2⟩
+
+/-- **An integral against a Brownian motion is a martingale** if its integrand has a finite second
+moment. Let `P` be a probability measure, `𝓕` complete, `W` a Brownian motion of `𝓕` with continuous
+paths and `J` an integral operator of `W`. If `H` is predictable and locally bounded with
+`E ∫₀ᵗ H² ds < ∞` for all `t`, then `∫ H dW` is a martingale. -/
+theorem IsIntegralOperator.martingale_of_lintegral_sq_ne_top [𝓕.IsComplete P]
+    {W : ℝ≥0 → Ω → ℝ} {J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+    (hJ : IsIntegralOperator 𝓕 P W J) (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) (hH : StronglyMeasurable[𝓕.predictable] H)
+    (hHb : IsLocallyBounded 𝓕 P H)
+    (hHi : ∀ t, ∫⁻ ω, ∫⁻ s in Ioc 0 t, ‖H (s, ω)‖ₑ ^ 2 ∂timeMeasure ∂P ≠ ∞) :
+    Martingale (J H) 𝓕 P := by
+  have hWm := isLocalMartingale_brownian hW hWc
+  have hN := hJ.isLocalMartingale hWm hH hHb
+  have hNa := hJ.adapted H hH hHb
+  have hNc := hJ.cadlag H hH hHb
+  -- the quadratic variation of the integral
+  obtain ⟨Y, I, L, hY, hYc, hYe, hI, hL, hIL⟩ := exists_isIntegralOperator_itoProcess hW hWc hJ
+    (b := 0) stronglyMeasurable_const (isLocallyBounded_of_bounded (c := 0) (by simp)) hH hHb
+    (X₀ := 0) stronglyMeasurable_const
+  have hYN : ∀ᵐ ω ∂P, ∀ t, Y t ω = J H t ω := hYe.mono fun ω h t ↦ by simp [h t]
+  have hIN : IsIntegralOperator 𝓕 P (J H) I :=
+    hI.iff_of_sub_zero.2 (hYN.mono fun ω h t ↦ by rw [h, h])
+  have hYc' (ω : Ω) : IsCadlag (Y · ω) := (hYc ω).isCadlag
+  have hV : ∀ᵐ ω ∂P, ∀ t, covariation I I (J H) (J H) t ω
+      = ∫ s in Ioc 0 t, H (s, ω) ^ 2 ∂timeMeasure := by
+    filter_upwards [hL.one_ae_eq, ae_covariation_zero hI hI hY hYc' hY hYc',
+      hIL 1 stronglyMeasurable_const (isLocallyBounded_of_bounded (c := 1) (by simp)),
+      covariation_ae_eq_of_sub_zero hIN hI hIN hI hNa hNc hY hYc' hNa hNc hY hYc'
+        (hYN.mono fun ω h t ↦ by rw [h, h]) (hYN.mono fun ω h t ↦ by rw [h, h])]
+      with ω h1 h2 h3 h4 t
+    rw [h4 t, ← sub_zero (covariation I I Y Y t ω), ← h2, ← h1 t, (h3 t).2]
+    simp
+  have h0 : ∀ᵐ ω ∂P, J H 0 ω = 0 := hJ.zero_ae_eq hH hHb
+  have hs (T : ℝ≥0) : ∫⁻ ω, supUpTo T (J H) ω ^ 2 ∂P ≠ ∞ := by
+    refine ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofNat_ne_top (hHi T))
+      ((lintegral_sq_supUpTo_le_covariation hN hNa hNc h0 hIN T).trans
+        (mul_le_mul_right (lintegral_mono_ae ?_) _))
+    filter_upwards [hV] with ω h
+    rw [h T]
+    exact (Real.ofReal_le_eNorm _).trans ((eNorm_integral_le_lintegral_eNorm _).trans_eq
+      (lintegral_congr fun s ↦ eNorm_pow _ _))
+  have hsm (T : ℝ≥0) := (memLp_toReal_supUpTo (P := P) hNa hNc (hs T)).integrable one_le_two
+  exact Locally.martingale_of_dominated hN.left hNa fun T ↦ ⟨_, hsm T,
+    .of_forall fun ω t ht ↦ norm_le_toReal_supUpTo (hNc ω) ht⟩
 
 end MathFinLib
