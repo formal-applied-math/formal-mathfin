@@ -11639,7 +11639,7 @@
   "For each $n$ let $X_{n,k}$ be finitely many independent square-integrable real\n  variables, on a probability space which may change with $n$. If the sums of the means of the\n  rows converge to $m$, the sums of the variances to $v \\ge 0$, and for each $\\varepsilon > 0$ the\n  sum $\\sum_k E[(X_{n,k} - EX_{n,k})^2;\\ |X_{n,k} - EX_{n,k}| > \\varepsilon]$ converges to $0$,\n  then the row sums converge in law to $N(m, v)$. The characteristic functions of the row and of\n  normal variables with the same variances are compared factor by factor. Mathlib's central limit\n  theorem is for one sequence of variables with the same law.",
   "name": "MathFinLib.tendstoInDistribution_sum_of_lindeberg",
   "module": "MathFinLib.Probability.Laws.LindebergCLT",
-  "line": 129,
+  "line": 133,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:lindeberg-clt",
@@ -11832,4 +11832,20 @@
   "latexEnv": "definition",
   "label": "def:simple-ito-integral",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "def:brownian-family"],
+  "title": "Stochastic Volterra equations",
+  "text":
+  "A solution on $[0,T]$ of\n  $X_t = g_t + \\int_0^t b(t,s,X_s)\\,ds + \\int_0^t\\sigma(t,s,X_s)\\,dB_s$ for a state in\n  $\\mathbb R^\\iota$, a finite Brownian family $B$ and a given process $g$: an adapted process with\n  continuous paths that satisfies the equation almost surely at each $t \\le T$. The Itô integral is\n  taken for each $t$ of its own integrand. For each $t \\le T$ the drift is integrable, and the\n  integrand of the noise is predictable and square integrable, over $(0,t]$ on every path. The\n  convolution equation has the coefficients $K(t-s)\\,b(s,x)$ and $K(t-s)\\,\\sigma(s,x)$. If $K$ is\n  measurable and square integrable on $(0,T]$, and $b$, $\\sigma$ are jointly measurable and bounded\n  on bounded sets of states, uniformly on $[0,T]$, a solution is an adapted process with continuous\n  paths that satisfies the equation (`isVolterraSolution_convCoeff_iff`); $K$ may be singular at $0$.\n  For $K = 1$ and $g_t = y$ for all $t$ the solutions are those of\n  $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). Existence\n  and uniqueness are not part of it.",
+  "name": "MathFinLib.FilteredIto.IsVolterraSolution",
+  "module": "MathFinLib.Probability.Brownian.SDE.VolterraEquation",
+  "line": 104,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:stochastic-volterra-equation",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraEquation.lean"}]
