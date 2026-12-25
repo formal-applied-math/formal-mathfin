@@ -361,6 +361,8 @@ public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
 -- The solution of a Lipschitz equation is differentiable in the point it starts from
 public import MathFinLib.Probability.Analysis.FiniteDimensionalCalculus
 public import MathFinLib.Probability.Analysis.EveryLp
+public import MathFinLib.Probability.Brownian.SDE.LpEstimate
+public import MathFinLib.Probability.Brownian.SDE.ContinuousFlow
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
