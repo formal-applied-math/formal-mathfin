@@ -443,6 +443,7 @@ graph TD
   binomialAmericanHedge["The binomial exercise value is the least hedging capital"]:::proved
   boundedSemistaticSuperhedging["Calibrated valuation and Fatou coverage"]:::proved
   bracketCompensator["Bracket of the Itô integral"]:::proved
+  burkholderDavisGundy["The Burkholder–Davis–Gundy inequalities for continuous local martingales"]:::proved
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
@@ -701,10 +702,12 @@ graph TD
   hestonLaw["The Heston equation has one law for each start"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
+  itoIntegralMoments["Moments of Itô integrals and true martingales"]:::proved
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
   martingaleRepresentationVector["Martingale representation for several Brownian motions"]:::proved
   mertonAdaptedStrategies["Merton's portfolio problem over adapted strategies"]:::proved
   mertonExponentialConstraints["Merton's problem with exponential utility and trading constraints"]:::proved
+  sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::proved
   sdeMarkov["Solutions of a Lipschitz equation are Markov"]:::proved
   selfFinancingNumeraireInvariance["Self-financing does not depend on the numéraire"]:::proved
   sellerPriceProcess["The seller's price process"]:::proved
@@ -799,7 +802,6 @@ graph TD
     martingaleRepresentationL1["Martingale representation for integrable claims"]:::frontier
     novikovDensityMartingale["The Novikov density process is a martingale"]:::frontier
     reflectedSdeSolution["Reflected SDEs: existence and uniqueness"]:::frontier
-    sdeFlowDerivative["The solution of an SDE is differentiable in its starting point"]:::frontier
   end
   subgraph frontier_probabilityGaussian["⏳ frontier · Probability · Gaussian analysis"]
     weakForwardFlowGaussian["A constant-coefficient weak forward flow is the initial law convolved with a Gaussian"]:::frontier
@@ -1686,6 +1688,9 @@ graph TD
   commonFiltrationItoIntegral --> bracketCompensator
   fullHorizonItoIntegral --> bracketCompensator
   isometryExtension --> bracketCompensator
+  localMartingale --> burkholderDavisGundy
+  continuousMartingaleBracket --> burkholderDavisGundy
+  doobMaximalInequality --> burkholderDavisGundy
   exDividendPrice --> cashflowDeflatedGains
   market --> cashflowDeflatedGains
   contract --> cashflowExDividendNumeraire
@@ -3783,6 +3788,19 @@ graph TD
   isometryExtension --> hjmDriftCondition
   itoFormulaPredictableCoefficients --> hjmDriftCondition
   itoProcessLocalMartingaleIffZeroDrift --> hjmDriftCondition
+  brownianFamily --> itoIntegralMoments
+  brownianMotion --> itoIntegralMoments
+  commonFiltrationItoIntegral --> itoIntegralMoments
+  fullHorizonItoIntegral --> itoIntegralMoments
+  itoDifferential --> itoIntegralMoments
+  localItoPathwiseSquareIntegrable --> itoIntegralMoments
+  localMartingale --> itoIntegralMoments
+  burkholderDavisGundy --> itoIntegralMoments
+  doobMaximalInequality --> itoIntegralMoments
+  isometryExtension --> itoIntegralMoments
+  itoProcessLocalMartingaleIffZeroDrift --> itoIntegralMoments
+  itoProductRule --> itoIntegralMoments
+  stoppedLocalItoEnergy --> itoIntegralMoments
   brownianFamily --> marketDupire
   contract --> marketDupire
   contractValue --> marketDupire
@@ -3821,9 +3839,25 @@ graph TD
   doobMaximalInequality --> mertonExponentialConstraints
   isometryExtension --> mertonExponentialConstraints
   itoFormulaPredictableCoefficients --> mertonExponentialConstraints
+  itoProcessLocalMartingaleIffZeroDrift --> mertonExponentialConstraints
   itoProductRule --> mertonExponentialConstraints
   kazamakiBmo --> mertonExponentialConstraints
   stoppedLocalItoEnergy --> mertonExponentialConstraints
+  brownianFamily --> sdeFlowDerivative
+  brownianMotion --> sdeFlowDerivative
+  commonFiltrationItoIntegral --> sdeFlowDerivative
+  fullHorizonItoIntegral --> sdeFlowDerivative
+  itoDifferential --> sdeFlowDerivative
+  localItoPathwiseSquareIntegrable --> sdeFlowDerivative
+  localMartingale --> sdeFlowDerivative
+  burkholderDavisGundy --> sdeFlowDerivative
+  doobMaximalInequality --> sdeFlowDerivative
+  isometryExtension --> sdeFlowDerivative
+  itoProcessLocalMartingaleIffZeroDrift --> sdeFlowDerivative
+  itoProductRule --> sdeFlowDerivative
+  sdeLipschitzSolution --> sdeFlowDerivative
+  sdeSolutionMap --> sdeFlowDerivative
+  stoppedLocalItoEnergy --> sdeFlowDerivative
   brownianFamily --> sdeMarkov
   brownianMotion --> sdeMarkov
   brownianNaturalFiltration --> sdeMarkov
@@ -4282,6 +4316,7 @@ graph TD
   doobMaximalInequality --> exponentialUtilityConstraints
   isometryExtension --> exponentialUtilityConstraints
   itoFormulaPredictableCoefficients --> exponentialUtilityConstraints
+  itoProcessLocalMartingaleIffZeroDrift --> exponentialUtilityConstraints
   itoProductRule --> exponentialUtilityConstraints
   kazamakiBmo --> exponentialUtilityConstraints
   martingaleRepresentationVector --> exponentialUtilityConstraints
@@ -4513,8 +4548,6 @@ graph TD
   impliedVolExistence --> sabrHagan
   scaleFunction --> scaleFunctionExit
   ruinGeometricSum --> scaleFunctionExit
-  sdeSolutionMap --> sdeFlowDerivative
-  sdeLipschitzSolution --> sdeFlowDerivative
   semistaticNoArbitrage --> semistaticFtap
   dmwFtap --> semistaticFtap
   transactionCostDuality --> shadowPriceContinuous
@@ -4940,6 +4973,7 @@ graph TD
 | `thm:binomial-american-hedge` The binomial exercise value is the least hedging capital | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-hedge%22%20in%3Abody) |
 | `thm:bounded-semistatic-superhedging` Calibrated valuation and Fatou coverage | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-semistatic-superhedging%22%20in%3Abody) |
 | `thm:bracket-compensator` Bracket of the Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-compensator%22%20in%3Abody) |
+| `thm:burkholder-davis-gundy` The Burkholder–Davis–Gundy inequalities for continuous local martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aburkholder-davis-gundy%22%20in%3Abody) |
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
@@ -5198,10 +5232,12 @@ graph TD
 | `thm:heston-law` The Heston equation has one law for each start | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-law%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
+| `thm:ito-integral-moments` Moments of Itô integrals and true martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-moments%22%20in%3Abody) |
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
 | `thm:martingale-representation-vector` Martingale representation for several Brownian motions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-representation-vector%22%20in%3Abody) |
 | `thm:merton-adapted-strategies` Merton's portfolio problem over adapted strategies | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-adapted-strategies%22%20in%3Abody) |
 | `thm:merton-exponential-constraints` Merton's problem with exponential utility and trading constraints | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-exponential-constraints%22%20in%3Abody) |
+| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:sde-markov` Solutions of a Lipschitz equation are Markov | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-markov%22%20in%3Abody) |
 | `thm:self-financing-numeraire-invariance` Self-financing does not depend on the numéraire | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aself-financing-numeraire-invariance%22%20in%3Abody) |
 | `thm:seller-price-process` The seller's price process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseller-price-process%22%20in%3Abody) |
@@ -5338,7 +5374,6 @@ graph TD
 | `thm:ruin-risky-investment` Ruin when the reserve is in a risky asset | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aruin-risky-investment%22%20in%3Abody) |
 | `thm:sabr-hagan` SABR at-the-money implied volatility at small maturity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-hagan%22%20in%3Abody) |
 | `thm:scale-function-exit` Exit from an interval and ruin through the scale function | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ascale-function-exit%22%20in%3Abody) |
-| `thm:sde-flow-derivative` The solution of an SDE is differentiable in its starting point | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-flow-derivative%22%20in%3Abody) |
 | `thm:semistatic-ftap` Semistatic FTAP with entropy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asemistatic-ftap%22%20in%3Abody) |
 | `thm:shadow-price-continuous` Shadow prices for continuous price processes | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-continuous%22%20in%3Abody) |
 | `thm:shadow-price-finite` Shadow prices exist on a finite probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-finite%22%20in%3Abody) |
