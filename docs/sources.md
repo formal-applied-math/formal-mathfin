@@ -89,7 +89,8 @@ and what each took:
   `ReflectedOUGaussian.lean`, `ReflectedOUHalfNormal.lean`: the integrating factor, the clock,
   the clocked Brownian motion and the half-normal law (`ReflectedOU/`); changed: the Wiener
   integral is identified with the pathwise integral through
-  `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`
+  `MathFinLib/Probability/Brownian/Wiener/WienerIntegralByParts.lean` and `WienerIntegralCut.lean`,
+  and the integral process is `ExponentialWienerIntegral.lean` in the same folder
   (Riemann sums, cut-off kernels) in place of the Itô filtration of the source, and the law is stated as the
   pushforward of a Gaussian by `abs`.
 * `MathFinLib/Probability/Brownian/Reflected/BrownianDrawup.lean` and
@@ -159,8 +160,8 @@ replaced. The market with two states is now a case of the market with finitely m
 condition on signs and unique weights (`MathFinLib/Pricing/FTAP/FTAPTwoState.lean`). The discrete Itô
 formula is proved in time and space by induction on the number of steps, and the formula for a
 function of space is a case of it (`MathFinLib/Probability/Discrete/DiscreteIto.lean`). The drift of
-the log-price is computed from the derivatives of the logarithm
-(`MathFinLib/Probability/Brownian/Ito/ItoLemma2D.lean`). The modules cite the paper as the earlier
+the log-price is the drift in the Itô differential of the logarithm of the stock
+(`MathFinLib/Models/BlackScholes/BlackScholesSDE.lean`). The modules cite the paper as the earlier
 Lean proof.
 
 ## Pusceddu and Bartoletti, automated market makers

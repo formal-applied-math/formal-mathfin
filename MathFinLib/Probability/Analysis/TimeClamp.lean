@@ -7,6 +7,8 @@ module
 
 public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
@@ -25,6 +27,7 @@ from some level on.
 * `MathFinLib.clampM_abs_le`, `MathFinLib.abs_clampM_le_abs`, `MathFinLib.clampM_eq_self`,
   `MathFinLib.tendsto_clampM`: the truncation is bounded by `M` and by `|x|`, is `x` for `|x| ≤ M`,
   and tends to `x`.
+* `MathFinLib.tendsto_Lp_clampM`: the truncations of an `L²` function converge to it in `L²`.
 
 ## Tags
 
@@ -91,5 +94,32 @@ lemma tendsto_clampM (x : ℝ) : Tendsto (fun n : ℕ ↦ clampM n x) atTop (�
   refine tendsto_const_nhds.congr' ?_
   filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop |x|] with n hn
   exact (clampM_eq_self hn).symm
+
+/-- The truncations of an `L²` function at the levels `n` converge to it in `L²`. -/
+theorem tendsto_Lp_clampM {α : Type*} {m : MeasurableSpace α} {ν : MeasureTheory.Measure α}
+    (f : MeasureTheory.Lp ℝ 2 ν) {fn : ℕ → MeasureTheory.Lp ℝ 2 ν}
+    (h : ∀ n, fn n =ᵐ[ν] fun z ↦ clampM n (f z)) : Tendsto fn atTop (𝓝 f) := by
+  have key : Tendsto (fun n : ℕ ↦ ∫ z, (clampM n (f z) - f z) ^ 2 ∂ν) atTop (𝓝 0) := by
+    have hD := MeasureTheory.tendsto_integral_of_dominated_convergence (μ := ν)
+      (F := fun (n : ℕ) z ↦ (clampM n (f z) - f z) ^ 2) (f := fun _ ↦ (0 : ℝ))
+      (fun z ↦ f z ^ 2)
+      (fun n ↦ (((continuous_clampM n).comp_aestronglyMeasurable
+        (MeasureTheory.Lp.aestronglyMeasurable f)).sub
+          (MeasureTheory.Lp.aestronglyMeasurable f)).pow 2)
+      (MeasureTheory.Lp.memLp f).integrable_sq
+      (fun n ↦ MeasureTheory.ae_of_all _ fun z ↦ by
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+        exact sq_le_sq.2 (clampM_sub_self_abs_le n.cast_nonneg _))
+      (MeasureTheory.ae_of_all _ fun z ↦ by
+        simpa using ((tendsto_clampM (f z)).sub_const (f z)).pow 2)
+    simpa using hD
+  have hn (n : ℕ) : ‖fn n - f‖ ^ 2 = ∫ z, (clampM n (f z) - f z) ^ 2 ∂ν := by
+    rw [← real_inner_self_eq_norm_sq, MeasureTheory.L2.inner_def]
+    refine MeasureTheory.integral_congr_ae ?_
+    filter_upwards [MeasureTheory.Lp.coeFn_sub (fn n) f, h n] with z h1 h2
+    rw [real_inner_self_eq_norm_sq, h1, Pi.sub_apply, h2, Real.norm_eq_abs, sq_abs]
+  refine tendsto_iff_norm_sub_tendsto_zero.2 ?_
+  have hsqrt := (Real.continuous_sqrt.tendsto 0).comp (key.congr fun n ↦ (hn n).symm)
+  simpa [Function.comp_def, Real.sqrt_sq (norm_nonneg _)] using hsqrt
 
 end MathFinLib
