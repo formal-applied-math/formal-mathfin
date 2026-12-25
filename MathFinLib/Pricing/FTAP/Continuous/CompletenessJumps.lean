@@ -375,7 +375,8 @@ theorem mem_sigmaMartingaleLaws_of_forall_integral_eq_zero (hS : ∀ i, IsIntegr
       hI.ae_eq_of_le_of_absolutelyContinuous hIR le_rfl hR.ac hφ hφb hφb'] with ω h1 h2
     rw [h1, h2]
   have hσR : IsSigmaMartingale 𝓕 R X :=
-    ⟨hXR, φ, hφ, hφ0, ⟨c, hφc⟩, Martingale.IsLocalMartingale hRM (hIR.cadlag _ hφ hφb')⟩
+    ⟨hXR, _, φ, hIR, hφ, hφ0, ⟨c, hφc⟩,
+      Martingale.IsLocalMartingale hRM (hIR.cadlag _ hφ hφb')⟩
   exact hσR.congr_ae (hσ i).isIntegrator.adapted (hσ i).isIntegrator.cadlag
     (.of_forall fun ω t ↦ by simp [hX])
 

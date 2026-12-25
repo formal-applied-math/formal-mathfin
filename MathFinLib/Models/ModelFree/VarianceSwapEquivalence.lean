@@ -107,7 +107,7 @@ theorem tendsto_expected_bsLogPrice_equipartition_sum
   simp only [expected_bsLogPrice_equipartition_sum hB S_0 r σ hT]
   have h0 : Tendsto (fun n : ℕ ↦ (r - σ ^ 2 / 2) ^ 2 * T ^ 2 / ((n : ℝ) + 1)) atTop (𝓝 0) := by
     simpa only [mul_one_div, mul_zero] using
-      tendsto_one_div_add_atTop_nhds_zero_nat.const_mul ((r - σ ^ 2 / 2) ^ 2 * T ^ 2)
+      (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul ((r - σ ^ 2 / 2) ^ 2 * T ^ 2)
   simpa only [add_zero] using h0.const_add (σ ^ 2 * T)
 
 /-- **The log contract and the realized variance give the model variance.** The log contract,

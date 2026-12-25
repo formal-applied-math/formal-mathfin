@@ -303,7 +303,7 @@ lemma countermonotonePair_real_Iic_prod (c d : ℝ) :
     · rintro ⟨h1, h2⟩; exact ⟨by linarith, h1⟩
     · rintro ⟨h1, h2⟩; exact ⟨h2, by linarith⟩
   rw [map_measureReal_apply (by fun_prop) (measurableSet_Iic.prod measurableSet_Iic), hpre]
-  have hPhi : ∀ x : ℝ, (gaussianReal 0 1).real (Set.Iic x) = Phi x := fun _ => rfl
+  have hPhi : ∀ x : ℝ, (gaussianReal 0 1).real (Set.Iic x) = Phi x := fun x ↦ (cdf_eq_real _ x).symm
   rcases le_or_gt (-d) c with hle | hgt
   · -- `−d ≤ c`: the quadrant meets the line in `Icc (−d, c) = Iic c \ Iio (−d)`
     have hdiff : (Set.Icc (-d) c : Set ℝ) = Set.Iic c \ Set.Iio (-d) := by

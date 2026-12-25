@@ -280,7 +280,8 @@ theorem measureReal_gbm_not_beyond (hB : IsPreBrownianReal W Q) (c : BarrierDire
       = (gaussianReal 0 1).real (Set.Iio (c.eta * bsd2 s K b σ T)) := by
         rw [← hU.map_eq, map_measureReal_apply_of_aemeasurable hU.aemeasurable measurableSet_Iio]
         rfl
-    _ = Phi (c.eta * bsd2 s K b σ T) := measureReal_congr Iio_ae_eq_Iic
+    _ = Phi (c.eta * bsd2 s K b σ T) :=
+        (measureReal_congr Iio_ae_eq_Iic).trans (cdf_eq_real _ _).symm
 
 omit [IsProbabilityMeasure Q] in
 /-- **The law of the geometric Brownian motion at two dates**: for `0 < t ≤ T` it is strictly on the
