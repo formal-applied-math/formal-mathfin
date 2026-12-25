@@ -354,7 +354,7 @@ lemma marshalPart_card_sub_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
 
 /-- **The marshalled drift equals the elementary drift of `V`.** `simpleDrift` over the enumerated
 partition with the per-cell multipliers reproduces `∑_p V(p)·(p.2∧u − p.1∧u)` — the pathwise
-time-integral of the step process `V` up to `u` (i.e. `driftSimpleProcess V u`). Same sum-swap +
+time-integral of the step process `V` up to `u`. Same sum-swap +
 `telescope_cover` proof as the stochastic exponent, now with `F = min · u`. -/
 lemma marshalDrift_eq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (u : ℝ≥0) (ω : Ω)

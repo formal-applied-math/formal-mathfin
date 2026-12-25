@@ -593,14 +593,23 @@ private lemma isLocalBracket_brownian_sub_zero [IsProbabilityMeasure P]
     ⟨IsPreBrownianReal.isMartingale M 𝓕 P, fun ω ↦ (hc ω).isCadlag⟩,
     (isBracket_brownian hB).isLocalBracket hc⟩
 
+/-- A Brownian motion of a filtration with continuous paths is a local martingale. -/
+theorem isLocalMartingale_brownian [IsProbabilityMeasure P] (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) : IsLocalMartingale W 𝓕 P :=
+  .of_prop ⟨hW.isMarkovMartingale.martingale, fun ω ↦ (hWc ω).isCadlag⟩
+
+/-- A Brownian motion of a filtration with continuous paths is an integrator. -/
+theorem isIntegrator_brownian [IsProbabilityMeasure P] (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hWc : ∀ ω, Continuous (W · ω)) : IsIntegrator 𝓕 P W :=
+  isIntegrator_of_isLocalMartingale (isLocalMartingale_brownian hW hWc) hW.stronglyAdapted
+    fun ω ↦ (hWc ω).isCadlag
+
 /-- Brownian motion with drift is an integrator, for every filtration: `b t + σ W_t` for a Brownian
 motion `W` of the filtration with continuous paths and a probability measure. -/
 theorem isIntegrator_drift_brownian [IsProbabilityMeasure P] (hW : IsFilteredPreBrownian W 𝓕 P)
     (hWc : ∀ ω, Continuous (W · ω)) (b σ : ℝ) :
     IsIntegrator 𝓕 P fun t ω ↦ b * t + σ * W t ω :=
-  (isIntegrator_time.const_smul b).add <| (isIntegrator_of_isLocalMartingale
-    (.of_prop ⟨hW.isMarkovMartingale.martingale, fun ω ↦ (hWc ω).isCadlag⟩) hW.stronglyAdapted
-    fun ω ↦ (hWc ω).isCadlag).const_smul σ
+  (isIntegrator_time.const_smul b).add ((isIntegrator_brownian hW hWc).const_smul σ)
 
 /-- **Brownian motion with drift as an integrator.** Let `P` be a probability measure, `𝓕` complete,
 and `W` a Brownian motion of `𝓕` with continuous paths. Then `Y_t = b t + σ W_t` has an integral

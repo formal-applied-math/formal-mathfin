@@ -20,7 +20,7 @@ so that `r_t ~ N( r_0 · e^{−κt} + θ · (1 − e^{−κt}), σ² · (1 − e
 This file names the mean, the variance and the terminal rate as a function of a standard normal `Z`,
 with their elementary properties. The law is derived in `Models/Rates/VasicekSDEGaussian.lean`
 (`vasicekShortRate_hasLaw_gaussian`), and the equation is proved in
-`Models/Rates/GaussianShortRateSDE.lean` (`gaussRatePath_solves_sde`).
+`Models/Rates/GaussianShortRateSDE.lean` (`isScalarSDESolution_gaussRatePath`).
 
 ## Main definitions
 

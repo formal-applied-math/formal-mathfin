@@ -85,9 +85,7 @@ theorem integral_correlatedProduct (h : IsBrownianFamily ![B, Z] ℱ μ)
   simp only [Measure.restrict_univ] at hmean
   have h0 : (fun ω ↦ (x + σ * B 0 ω) * (y + τ * correlatedNoise ρ B Z 0 ω) - ρ * σ * τ * (0 : ℝ≥0))
       =ᵐ[μ] fun _ ↦ x * y := by
-    filter_upwards [MathFinLib.ItoIntegralBrownian.eval_zero_ae h.left_law h.left.measurable_eval,
-      MathFinLib.ItoIntegralBrownian.eval_zero_ae h.right_law h.right.measurable_eval]
-      with ω hb hz
+    filter_upwards [h.left_law.eval_zero_ae_eq_zero, h.right_law.eval_zero_ae_eq_zero] with ω hb hz
     simp [correlatedNoise, linearNoise, hb, hz]
   have hT : Integrable (fun ω ↦ (x + σ * B T ω) * (y + τ * correlatedNoise ρ B Z T ω)) μ :=
     ((hM.integrable T).add (integrable_const (ρ * σ * τ * (T : ℝ)))).congr

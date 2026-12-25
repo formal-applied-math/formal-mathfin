@@ -92,7 +92,7 @@ theorem stochFubini_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ) (T t : �
     (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∫ u, itoProcessCLM hB T t (φ u) ∂ν = itoProcessCLM hB T t g :=
@@ -131,7 +131,7 @@ theorem stochFubini_process (hB : IsFilteredPreBrownian B ℱ μ) {T : ℝ≥0} 
     (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν)
     (X : A → ℝ≥0 → Ω → ℝ) (Y : ℝ≥0 → Ω → ℝ)
@@ -173,7 +173,7 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
     (hBmeas : ∀ u, Measurable (B u)) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : A → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (hφ : Integrable φ ν) (ψ : A → ℝ≥0 × Ω → ℝ)
     (hψ : JointIntegrable ψ ν (trimMeasureT (μ := μ) T ℱ))
-    (hφψ : ∀ u, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
+    (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[trimMeasureT (μ := μ) T ℱ] ψ u)
     (g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hg : ⇑g =ᵐ[trimMeasureT (μ := μ) T ℱ] fun s ↦ ∫ u, ψ u s ∂ν) :
     ∃ X : A → ℝ≥0 → Ω → ℝ, (∀ t, Measurable fun p : A × Ω ↦ X p.1 t p.2) ∧

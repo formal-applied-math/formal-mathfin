@@ -63,14 +63,13 @@ theorem identDistrib_bsTerminal_asset {ν : Measure Ωs} {Z : Ωs → ℝ}
       ((market μ hWmeas S₀ m r σ).asset () T)
       ν (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
   have hstd := scaled_isPreBrownian_eval_law _
-    (isPreBrownianReal_constBtheta hW hWmeas ((m - r) / σ) H) hT
+    (isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H) hT
   simp only [Real.toNNReal_coe] at hstd
   have hsim := (hZ.identDistrib hstd).comp
     (show Measurable (bsTerminal S₀ r σ T) by unfold bsTerminal; fun_prop)
-  refine hsim.trans (IdentDistrib.of_ae_eq hsim.aemeasurable_snd ?_)
-  filter_upwards [pathAssets_physical_ae_eq hW hWmeas (S_0 := S₀) (m := m) (r := r)
-    hσ H hTH] with ω hω
-  exact (hω.trans (pathAssets_eq_bsTerminal _ hT S₀ r σ ω)).symm
+  refine hsim.trans (IdentDistrib.of_ae_eq hsim.aemeasurable_snd (ae_of_all _ fun ω ↦ ?_))
+  exact ((pathAssets_eq_girsanovDriver (W := W) (m := m) hσ hTH ω).trans
+    (pathAssets_eq_bsTerminal _ hT S₀ r σ ω)).symm
 
 /-- An arbitrary measurable payoff of the stock, square-integrable under the law of `bsTerminal`
 applied to a standard normal, is estimated consistently and with the discounted-payoff CLT
