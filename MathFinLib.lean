@@ -270,6 +270,7 @@ public import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import MathFinLib.Probability.Jumps.PoissonMaxima
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.DerivativeExtension
 public import MathFinLib.Probability.Analysis.InverseSquareTail
 -- The discrete Itô formula
 public import MathFinLib.Probability.Discrete.DiscreteIto

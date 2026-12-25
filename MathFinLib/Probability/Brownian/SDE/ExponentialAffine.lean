@@ -5,6 +5,7 @@ Authors: Raphael Coelho, Granville Gu
 -/
 module
 
+public import MathFinLib.Probability.Analysis.DerivativeExtension
 public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 
@@ -166,26 +167,6 @@ private lemma itoDriftND_affineExp [Fintype J] (ℓ : ℂ →L[ℝ] ℝ) (p : �
     exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by ring
   rw [h1, h2, Complex.ofReal_div, Complex.ofReal_one, Complex.ofReal_ofNat]
   ring
-
-/-- A function with a continuous derivative on `[0, T]` agrees there with a function whose
-derivative exists and is continuous on the whole line. -/
-private lemma exists_hasDerivAt_eqOn {T : ℝ} (hT : 0 ≤ T) {g g' : ℝ → ℂ}
-    (hg : ∀ t ∈ Icc 0 T, HasDerivWithinAt g (g' t) (Icc 0 T) t) (hg' : ContinuousOn g' (Icc 0 T)) :
-    ∃ G G' : ℝ → ℂ, (∀ t, HasDerivAt G (G' t) t) ∧ Continuous G' ∧ EqOn G g (Icc 0 T) ∧
-      EqOn G' g' (Icc 0 T) := by
-  let G' : ℝ → ℂ := IccExtend hT ((Icc 0 T).restrict g')
-  have hc : Continuous G' := (continuousOn_iff_continuous_restrict.1 hg').Icc_extend'
-  have he : EqOn G' g' (Icc 0 T) := fun t ht ↦ IccExtend_of_mem hT _ ht
-  refine ⟨fun t ↦ g 0 + ∫ s in (0 : ℝ)..t, G' s, G', fun t ↦
-    (hc.integral_hasStrictDerivAt 0 t).hasDerivAt.const_add _, hc, fun t ht ↦ ?_, he⟩
-  have h : ∫ s in (0 : ℝ)..t, G' s = g t - g 0 := by
-    refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht.1
-      (fun s hs ↦ (hg s ⟨hs.1, hs.2.trans ht.2⟩).continuousWithinAt.mono
-        (Icc_subset_Icc_right ht.2)) (fun s hs ↦ ?_) (hc.intervalIntegrable _ _)
-    rw [he ⟨hs.1.le, hs.2.le.trans ht.2⟩]
-    exact (hg s ⟨hs.1.le, hs.2.le.trans ht.2⟩).hasDerivAt
-      (Icc_mem_nhds hs.1 (hs.2.trans_le ht.2))
-  simp only [h, add_sub_cancel]
 
 /-! ### The differential and the conditional transform -/
 

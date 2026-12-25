@@ -32,6 +32,8 @@ proof splits the difference into
 
 ## Main results
 
+* `integral_adapted_mul_centered_sq`: the centred squared increment of a Brownian motion, times a
+  coefficient known at its start, has mean zero.
 * `tendsto_riemann_continuous`: left-endpoint Riemann sums of a continuous bounded `h : ℝ≥0 → ℝ`
   along `unifPart T n` converge to its integral.
 * `tendsto_riemann_L2_process`: left-endpoint Riemann sums of a bounded continuous-path process
@@ -68,7 +70,7 @@ against `χ` to zero: `E[χ·((ΔB)² − (t₁−t₀))] = 0`. The `χ ≡ 1` c
 `integral_increment_centered_mean`; the general adapted `L²` weight is what makes the
 weighted-QV fluctuation's cross terms vanish. Immediate from the isometry kernel
 `integral_adapted_mul_increment_sq` (`E[χ·(ΔB)²] = E[χ]·(t₁−t₀)`) minus `(t₁−t₀)·E[χ]`. -/
-private theorem integral_adapted_mul_centered_sq {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
+theorem integral_adapted_mul_centered_sq {t₀ t₁ : ℝ≥0} (ht : t₀ ≤ t₁)
     {χ : Ω → ℝ} (hχ : Measurable[ℱ t₀] χ) :
     ∫ ω, χ ω * ((B t₁ ω - B t₀ ω) ^ 2 - ((t₁ : ℝ) - t₀)) ∂μ = 0 := by
   have : IsProbabilityMeasure μ := hB.isGaussianProcess.isProbabilityMeasure

@@ -135,14 +135,6 @@ namespace PointwiseBracket
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-/-- Trims of a filtration are σ-finite: `μ` is a probability measure,
-so its restriction to any sub-σ-algebra is finite, hence σ-finite. Side-condition shim for
-the tower property of the conditional expectation (`condExp_condExp_of_le`). -/
-private instance instSigmaFiniteTrim {u : ℝ≥0} : SigmaFinite (μ.trim (ℱ.le u)) :=
-  haveI : IsFiniteMeasure (μ.trim (ℱ.le u)) :=
-    MeasureTheory.isFiniteMeasure_trim _
-  inferInstance
-
 /-! ### The conditional Brownian kernels -/
 
 /-- **Kernel 3 (adapted diagonal)**: an `𝓕_c`-measurable coefficient times a squared
