@@ -6,6 +6,12 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFinLib.Choice.Portfolio.Equicorrelation
+public import MathFinLib.Probability.Analysis.SqrtProductIntegral
+public import Mathlib.MeasureTheory.Measure.Dirac.Basic
+public import Mathlib.MeasureTheory.Measure.Support
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Algebra.Order.Ring.Abs
@@ -18,7 +24,7 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
 
 /-!
-# The Marchenko-Pastur support edges
+# The Marchenko-Pastur law and its support edges
 
 For an `N × T` matrix of independent entries with mean `0` and variance `σ²`, the sample
 covariance `S = X Xᵀ / T` has, as `N, T → ∞` with aspect ratio `c = N/T` held fixed, an
@@ -30,7 +36,10 @@ in the reciprocal parameter `q = T/N`, as the cut `eMax = σ²(1 + 1/√q)²` se
 eigenvalues from signal when denoising a correlation matrix.
 
 This file defines the two edges as functions `mpUpperEdge σ c = σ²(1 + √c)²` and
-`mpLowerEdge σ c = σ²(1 − √c)²` and proves the algebraic, ordering, scaling and limiting
+`mpLowerEdge σ c = σ²(1 − √c)²`, builds the law on them as the measure `mpMeasure σ c` (the atom
+plus the density `√((λ₊ − x)(x − λ₋)) / (2πσ²cx)`), and proves that for `σ ≠ 0` and `c > 0` it is
+a probability measure on `[0, ∞)` whose support is `[λ₋, λ₊]` (`c ≤ 1`) or `{0} ∪ [λ₋, λ₊]`
+(`c > 1`), with mean `σ²`. It also proves the algebraic, ordering, scaling and limiting
 facts about the closed forms that the denoising cut uses: the support width `4σ²√c`, the
 sandwich `λ₋ ≤ σ² ≤ λ₊` (for `c ≤ 1` on the left), strict monotonicity of the upper edge
 in `c`, homogeneity `λ±(kσ, c) = k²λ±(σ, c)`, the limits `λ±(σ, c) → σ²` as `c → 0⁺`
@@ -44,20 +53,31 @@ matrix) sum to its dimension, so their average is `1 = σ²`, which lies in
 `[mpLowerEdge 1 c, mpUpperEdge 1 c]` for every aspect ratio `c ≤ 1` and is the point both edges
 collapse to as `c → 0⁺`.
 
-Nothing here is probabilistic: the convergence of the empirical spectrum to the
-Marchenko-Pastur law (the theorem the endpoints are the support of) is not proved, and no
-random matrix, sample covariance matrix or eigenvalue appears. The aspect ratio `c` is
-`N/T`; `Real.sqrt` is total (zero on negatives), so the functions are defined on all of `ℝ`
-and the statements that read "for `c ≤ 1`" are about the model's regime, not a domain
-restriction.
+The convergence of the empirical spectral distribution of a sample covariance matrix to this law
+(the Marchenko-Pastur theorem) is not proved, and no random matrix or sample covariance matrix
+appears. The aspect ratio `c` is `N/T`; `Real.sqrt` is total (zero on negatives), so the edges are
+defined on all of `ℝ`. Outside `c > 0`, `σ ≠ 0` the formula `mpMeasure` is not claimed to be the
+law: at `c = 0` it is the point mass at `0`.
 
 ## Main definitions
 
 * `mpUpperEdge`: the upper support edge `σ²(1 + √c)²`.
 * `mpLowerEdge`: the lower support edge `σ²(1 − √c)²`.
+* `mpDensity`: the density of the continuous part.
+* `mpMeasure`: the Marchenko-Pastur law.
 
 ## Main results
 
+* `isProbabilityMeasure_mpMeasure`: the law has total mass `1`; the density part has mass
+  `min 1 c⁻¹` (`lintegral_mpDensity`).
+* `mpMeasure_Iio_zero`, `mpMeasure_singleton_zero`: no mass below `0`, and mass
+  `ENNReal.ofReal (1 − c⁻¹)` at `0`.
+* `support_mpMeasure_of_le_one`, `support_mpMeasure_of_one_lt`: the support.
+* `isGreatest_support_mpMeasure`, `isLeast_support_mpMeasure`,
+  `isLeast_support_mpMeasure_diff_zero`: the edges are the endpoints.
+* `integral_id_mpMeasure`: the mean is `σ²`.
+* `integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix`: at `σ = 1` the mean is the
+  average eigenvalue of an equicorrelation matrix.
 * `mpUpperEdge_sub_mpLowerEdge`: the support width `λ₊ − λ₋ = 4σ²√c`.
 * `mpLowerEdge_le_mpUpperEdge`: `λ₋ ≤ λ₊` for every `σ`, `c`.
 * `le_mpUpperEdge`: `σ² ≤ λ₊` for every `σ`, `c`.
@@ -102,8 +122,8 @@ MSC 60B20, MSC 91G10, JEL C58, JEL G11
 
 namespace MathFinLib
 
-open scoped Topology
-open Filter
+open scoped Topology Real
+open Filter MeasureTheory Set Real
 
 /-- The upper support edge of the Marchenko-Pastur law: `λ₊ = σ²(1 + √c)²`, where `σ²` is the
 entry variance and `c` the aspect ratio `N/T`. This is the closed form of the support
@@ -302,5 +322,257 @@ theorem sum_eigenvalues_equicorrelationMatrix (n : Type*) [Fintype n] [Decidable
     ∑ i, (isHermitian_equicorrelationMatrix (n := n) (ρ := ρ)).eigenvalues i
       = Fintype.card n :=
   sum_eigenvalues_eq_card _ fun i ↦ by simp [equicorrelationMatrix]
+
+/-! ### The law -/
+
+/-- The density of the continuous part of the Marchenko-Pastur law,
+`√((λ₊ − x)(x − λ₋)) / (2πσ²cx)`. It vanishes outside the edges with no indicator, because `√` of a
+negative number is `0`. -/
+noncomputable def mpDensity (σ c x : ℝ) : ℝ :=
+  √((mpUpperEdge σ c - x) * (x - mpLowerEdge σ c)) / (2 * π * σ ^ 2 * c * x)
+
+/-- **The Marchenko-Pastur law** of entry variance `σ²` and aspect ratio `c`: the density
+`mpDensity` plus an atom of mass `1 − c⁻¹` at `0`. The atom is nothing when `0 < c ≤ 1`, since
+`ENNReal.ofReal` of a nonpositive number is `0`. It is a probability measure for `σ ≠ 0` and
+`0 < c` (`isProbabilityMeasure_mpMeasure`). -/
+noncomputable def mpMeasure (σ c : ℝ) : Measure ℝ :=
+  ENNReal.ofReal (1 - c⁻¹) • Measure.dirac 0 +
+    volume.withDensity fun x ↦ ENNReal.ofReal (mpDensity σ c x)
+
+theorem measurable_mpDensity (σ c : ℝ) : Measurable (mpDensity σ c) := by
+  unfold mpDensity
+  fun_prop
+
+theorem mpLowerEdge_nonneg (σ c : ℝ) : 0 ≤ mpLowerEdge σ c :=
+  mul_nonneg (sq_nonneg σ) (sq_nonneg _)
+
+theorem mpLowerEdge_lt_mpUpperEdge {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    mpLowerEdge σ c < mpUpperEdge σ c := by
+  have := sqrt_pos.2 hc
+  rw [← sub_pos, mpUpperEdge_sub_mpLowerEdge]
+  positivity
+
+/-- The density vanishes outside the edges. -/
+theorem mpDensity_of_notMem_Icc {σ c x : ℝ} (hx : x ∉ Icc (mpLowerEdge σ c) (mpUpperEdge σ c)) :
+    mpDensity σ c x = 0 := by
+  have h := mpLowerEdge_le_mpUpperEdge σ c
+  rw [mpDensity, sqrt_eq_zero'.2, zero_div]
+  rcases not_and_or.1 hx with hx | hx <;> rw [not_le] at hx
+  · exact mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+  · exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
+
+theorem mpDensity_nonneg (σ : ℝ) {c : ℝ} (hc : 0 ≤ c) (x : ℝ) : 0 ≤ mpDensity σ c x := by
+  by_cases hx : x ∈ Icc (mpLowerEdge σ c) (mpUpperEdge σ c)
+  · have : 0 ≤ x := (mpLowerEdge_nonneg σ c).trans hx.1
+    exact div_nonneg (sqrt_nonneg _) (by positivity)
+  · exact (mpDensity_of_notMem_Icc hx).ge
+
+private theorem mpDensity_eq_const_mul (σ c : ℝ) :
+    mpDensity σ c = fun x ↦ (2 * π * σ ^ 2 * c)⁻¹ *
+      (√((mpUpperEdge σ c - x) * (x - mpLowerEdge σ c)) / x) := by
+  ext x
+  rw [mpDensity]
+  ring
+
+theorem integrable_mpDensity (σ c : ℝ) : Integrable (mpDensity σ c) := by
+  have h := mpLowerEdge_le_mpUpperEdge σ c
+  refine (integrableOn_iff_integrable_of_support_subset
+    (s := Icc (mpLowerEdge σ c) (mpUpperEdge σ c))
+    (Function.support_subset_iff'.2 fun x hx ↦ mpDensity_of_notMem_Icc hx)).1 ?_
+  rw [mpDensity_eq_const_mul, integrableOn_Icc_iff_integrableOn_Ioc]
+  exact ((intervalIntegrable_iff_integrableOn_Ioc_of_le h).1
+    (intervalIntegrable_sqrt_sub_mul_sub_div (mpLowerEdge_nonneg σ c) h)).const_mul _
+
+/-- An integral over `ℝ` of a function vanishing outside the edges is the integral between them. -/
+private theorem integral_eq_intervalIntegral_mpEdges {σ c : ℝ} {f : ℝ → ℝ}
+    (hf : ∀ x ∉ Icc (mpLowerEdge σ c) (mpUpperEdge σ c), f x = 0) :
+    ∫ x, f x = ∫ x in mpLowerEdge σ c..mpUpperEdge σ c, f x := by
+  rw [intervalIntegral.integral_of_le (mpLowerEdge_le_mpUpperEdge σ c),
+    ← integral_Icc_eq_integral_Ioc, setIntegral_eq_integral_of_forall_compl_eq_zero hf]
+
+/-- The continuous part of the law has mass `min 1 c⁻¹`: the normalisation integral. -/
+theorem lintegral_mpDensity {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    ∫⁻ x, ENNReal.ofReal (mpDensity σ c x) = ENNReal.ofReal (min 1 c⁻¹) := by
+  rw [← ofReal_integral_eq_lintegral_ofReal (integrable_mpDensity σ c)
+    (ae_of_all _ (mpDensity_nonneg σ hc.le)),
+    integral_eq_intervalIntegral_mpEdges fun x hx ↦ mpDensity_of_notMem_Icc hx,
+    mpDensity_eq_const_mul, intervalIntegral.integral_const_mul,
+    integral_sqrt_sub_mul_sub_div (mpLowerEdge_nonneg σ c) (mpLowerEdge_le_mpUpperEdge σ c)]
+  congr 1
+  have hU : √(mpUpperEdge σ c) = |σ| * (1 + √c) := by
+    rw [mpUpperEdge, sqrt_mul (sq_nonneg σ), sqrt_sq_eq_abs,
+      sqrt_sq (add_nonneg zero_le_one (sqrt_nonneg c))]
+  have hL : √(mpLowerEdge σ c) = |σ| * |1 - √c| := by
+    rw [mpLowerEdge, sqrt_mul (sq_nonneg σ), sqrt_sq_eq_abs, sqrt_sq_eq_abs]
+  rw [hU, hL, ← mul_sub, mul_pow, sq_abs]
+  have hs := sq_sqrt hc.le
+  rcases le_total c 1 with h | h
+  · have h1 : √c ≤ 1 := sqrt_le_one.2 h
+    rw [abs_of_nonneg (sub_nonneg.2 h1), min_eq_left ((one_le_inv₀ hc).2 h),
+      show 1 + √c - (1 - √c) = 2 * √c by ring, mul_pow, hs]
+    field_simp
+  · have h1 : 1 ≤ √c := one_le_sqrt.2 h
+    rw [abs_of_nonpos (sub_nonpos.2 h1), min_eq_right (inv_le_one_of_one_le₀ h),
+      show 1 + √c - -(1 - √c) = 2 by ring]
+    field_simp
+
+/-- **The Marchenko-Pastur law is a probability measure.** -/
+theorem isProbabilityMeasure_mpMeasure {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    IsProbabilityMeasure (mpMeasure σ c) := by
+  constructor
+  rw [mpMeasure, add_apply, smul_apply, measure_univ, smul_eq_mul, mul_one,
+    withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ, lintegral_mpDensity hσ hc]
+  rcases le_total c 1 with h | h
+  · have := (one_le_inv₀ hc).2 h
+    rw [ENNReal.ofReal_of_nonpos (by linarith), min_eq_left this, zero_add, ENNReal.ofReal_one]
+  · have := inv_le_one_of_one_le₀ h
+    rw [min_eq_right this, ← ENNReal.ofReal_add (by linarith) (inv_nonneg.2 hc.le),
+      sub_add_cancel, ENNReal.ofReal_one]
+
+/-- The law lives on `[0, ∞)`. -/
+theorem mpMeasure_Iio_zero (σ c : ℝ) : mpMeasure σ c (Iio 0) = 0 := by
+  have h : ∀ x ∈ Iio (0 : ℝ), ENNReal.ofReal (mpDensity σ c x) = 0 := fun x hx ↦ by
+    rw [mpDensity_of_notMem_Icc fun h ↦ (not_lt.2 ((mpLowerEdge_nonneg σ c).trans h.1)) hx,
+      ENNReal.ofReal_zero]
+  simp [mpMeasure, withDensity_apply _ measurableSet_Iio,
+    setLIntegral_congr_fun measurableSet_Iio h]
+
+/-- The mass at `0` is `ENNReal.ofReal (1 − c⁻¹)`: that is `1 − 1/c` for `c ≥ 1`, and nothing for
+`0 < c ≤ 1`. -/
+theorem mpMeasure_singleton_zero (σ c : ℝ) :
+    mpMeasure σ c {0} = ENNReal.ofReal (1 - c⁻¹) := by
+  simp [mpMeasure]
+
+/-! ### The support -/
+
+private theorem support_withDensity_mpDensity {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    (volume.withDensity fun x ↦ ENNReal.ofReal (mpDensity σ c x)).support
+      = Icc (mpLowerEdge σ c) (mpUpperEdge σ c) := by
+  refine Subset.antisymm (Measure.support_subset_of_isClosed isClosed_Icc ?_) ?_
+  · rw [mem_ae_iff, withDensity_apply _ measurableSet_Icc.compl]
+    exact setLIntegral_eq_zero measurableSet_Icc.compl fun x hx ↦ by
+      simp [mpDensity_of_notMem_Icc hx]
+  rw [← closure_Ioo (mpLowerEdge_lt_mpUpperEdge hσ hc).ne]
+  refine closure_minimal (fun x hx ↦ ?_) Measure.isClosed_support
+  refine (Measure.mem_support_iff_forall x).2 fun U hU ↦ pos_iff_ne_zero.2 fun h0 ↦ ?_
+  rw [withDensity_apply_eq_zero (measurable_mpDensity σ c).ennreal_ofReal] at h0
+  refine (Measure.measure_pos_of_mem_nhds volume (Filter.inter_mem hU (Ioo_mem_nhds hx.1 hx.2))).ne'
+    (measure_mono_null (fun y (hy : y ∈ U ∩ Ioo (mpLowerEdge σ c) (mpUpperEdge σ c)) ↦
+      show ENNReal.ofReal (mpDensity σ c y) ≠ 0 ∧ y ∈ U from ⟨?_, hy.1⟩) h0)
+  replace hy := hy.2
+  have hy0 : 0 < y := (mpLowerEdge_nonneg σ c).trans_lt hy.1
+  have hP : 0 < (mpUpperEdge σ c - y) * (y - mpLowerEdge σ c) :=
+    mul_pos (sub_pos.2 hy.2) (sub_pos.2 hy.1)
+  have : 0 < mpDensity σ c y := div_pos (sqrt_pos.2 hP) (by positivity)
+  exact (ENNReal.ofReal_pos.2 this).ne'
+
+/-- For `c ≤ 1`, the boundary `c = 1` included, the support of the law is `[λ₋, λ₊]`. -/
+theorem support_mpMeasure_of_le_one {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) (hc1 : c ≤ 1) :
+    (mpMeasure σ c).support = Icc (mpLowerEdge σ c) (mpUpperEdge σ c) := by
+  have := (one_le_inv₀ hc).2 hc1
+  rw [mpMeasure, ENNReal.ofReal_of_nonpos (by linarith), zero_smul, zero_add,
+    support_withDensity_mpDensity hσ hc]
+
+/-- For `c > 1` the support of the law is `{0} ∪ [λ₋, λ₊]`. -/
+theorem support_mpMeasure_of_one_lt {σ c : ℝ} (hσ : σ ≠ 0) (hc : 1 < c) :
+    (mpMeasure σ c).support = insert 0 (Icc (mpLowerEdge σ c) (mpUpperEdge σ c)) := by
+  have hk : ENNReal.ofReal (1 - c⁻¹) ≠ 0 :=
+    (ENNReal.ofReal_pos.2 (sub_pos.2 (inv_lt_one_of_one_lt₀ hc))).ne'
+  have hdirac : (Measure.dirac (0 : ℝ)).support = {0} := by
+    ext x
+    rw [Measure.mem_support_iff_forall, mem_singleton_iff]
+    refine ⟨fun h ↦ by_contra fun hx ↦ ?_, fun h U hU ↦ ?_⟩
+    · simpa using h {0}ᶜ (isOpen_compl_singleton.mem_nhds hx)
+    · simp [Measure.dirac_apply_of_mem (mem_of_mem_nhds (h ▸ hU))]
+  have hatom : (ENNReal.ofReal (1 - c⁻¹) • Measure.dirac (0 : ℝ)).support = {0} := by
+    rw [← hdirac]
+    exact Subset.antisymm (Measure.smul_absolutelyContinuous.support_mono)
+      (Measure.absolutelyContinuous_smul hk).support_mono
+  rw [mpMeasure, Measure.support_add, hatom,
+    support_withDensity_mpDensity hσ (zero_lt_one.trans hc), singleton_union]
+
+/-- For every `c > 0` the upper edge is the largest point of the support. -/
+theorem isGreatest_support_mpMeasure {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    IsGreatest (mpMeasure σ c).support (mpUpperEdge σ c) := by
+  have h := isGreatest_Icc (mpLowerEdge_le_mpUpperEdge σ c)
+  rcases le_or_gt c 1 with hc1 | hc1
+  · rwa [support_mpMeasure_of_le_one hσ hc hc1]
+  rw [support_mpMeasure_of_one_lt hσ hc1]
+  have h0 : 0 ≤ mpUpperEdge σ c := (sq_nonneg σ).trans (le_mpUpperEdge σ c)
+  simpa only [max_eq_right h0] using h.insert 0
+
+/-- For `c ≤ 1` the lower edge is the smallest point of the support. -/
+theorem isLeast_support_mpMeasure {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) (hc1 : c ≤ 1) :
+    IsLeast (mpMeasure σ c).support (mpLowerEdge σ c) := by
+  rw [support_mpMeasure_of_le_one hσ hc hc1]
+  exact isLeast_Icc (mpLowerEdge_le_mpUpperEdge σ c)
+
+/-- Away from the rank boundary `c = 1`, the lower edge is the smallest nonzero point of the
+support. -/
+theorem isLeast_support_mpMeasure_diff_zero {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) (hc1 : c ≠ 1) :
+    IsLeast ((mpMeasure σ c).support \ {0}) (mpLowerEdge σ c) := by
+  have hL : 0 < mpLowerEdge σ c := (mpLowerEdge_nonneg σ c).lt_of_ne' fun h ↦
+    hc1 ((mpLowerEdge_eq_zero_iff (abs_pos.2 hσ) c).1
+      (by simpa only [mpLowerEdge, sq_abs] using h))
+  have h0 : (0 : ℝ) ∉ Icc (mpLowerEdge σ c) (mpUpperEdge σ c) := fun h ↦ (not_le.2 hL) h.1
+  have hs : (mpMeasure σ c).support \ {0} = Icc (mpLowerEdge σ c) (mpUpperEdge σ c) := by
+    rcases le_or_gt c 1 with h | h
+    · rw [support_mpMeasure_of_le_one hσ hc h, sdiff_singleton_eq_self h0]
+    · rw [support_mpMeasure_of_one_lt hσ h, insert_sdiff_self_of_notMem h0]
+  rw [hs]
+  exact isLeast_Icc (mpLowerEdge_le_mpUpperEdge σ c)
+
+/-! ### The mean -/
+
+/-- **The mean of the Marchenko-Pastur law is the entry variance** `σ²`, for every aspect
+ratio. -/
+theorem integral_id_mpMeasure {σ c : ℝ} (hσ : σ ≠ 0) (hc : 0 < c) :
+    ∫ x, x ∂mpMeasure σ c = σ ^ 2 := by
+  have h := mpLowerEdge_le_mpUpperEdge σ c
+  have hmul : ∀ x, mpDensity σ c x * x = (2 * π * σ ^ 2 * c)⁻¹ *
+      √((mpUpperEdge σ c - x) * (x - mpLowerEdge σ c)) := fun x ↦ by
+    rcases eq_or_ne x 0 with rfl | hx
+    · rw [sqrt_eq_zero'.2, mul_zero, mul_zero]
+      exact mul_nonpos_of_nonneg_of_nonpos (by linarith [mpLowerEdge_nonneg σ c])
+        (by linarith [mpLowerEdge_nonneg σ c])
+    · rw [mpDensity]
+      field_simp
+  have hm : Measurable fun x ↦ ENNReal.ofReal (mpDensity σ c x) :=
+    (measurable_mpDensity σ c).ennreal_ofReal
+  have hsm : ∀ x, (ENNReal.ofReal (mpDensity σ c x)).toReal • x = mpDensity σ c x * x :=
+    fun x ↦ by rw [ENNReal.toReal_ofReal (mpDensity_nonneg σ hc.le x), smul_eq_mul]
+  have hdens : Integrable id (volume.withDensity fun x ↦ ENNReal.ofReal (mpDensity σ c x)) := by
+    rw [integrable_withDensity_iff_integrable_smul' hm (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+    simp only [id_eq, hsm, hmul]
+    refine ((Continuous.integrableOn_Icc (a := mpLowerEdge σ c) (b := mpUpperEdge σ c)
+      (by fun_prop)).integrable_of_forall_notMem_eq_zero fun x hx ↦ ?_).const_mul _
+    rw [sqrt_eq_zero'.2]
+    rcases not_and_or.1 hx with hx | hx <;> rw [not_le] at hx
+    · exact mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+    · exact mul_nonpos_of_nonpos_of_nonneg (by linarith) (by linarith)
+  have hatom : Integrable id (ENNReal.ofReal (1 - c⁻¹) • Measure.dirac (0 : ℝ)) :=
+    (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top
+  rw [mpMeasure, integral_add_measure (f := fun x : ℝ ↦ x) hatom hdens, integral_smul_measure,
+    integral_dirac, smul_zero, zero_add,
+    integral_withDensity_eq_integral_toReal_smul hm (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)]
+  simp only [hsm]
+  rw [integral_eq_intervalIntegral_mpEdges fun x hx ↦ by
+    rw [mpDensity_of_notMem_Icc hx, zero_mul]]
+  simp only [hmul]
+  rw [intervalIntegral.integral_const_mul, integral_sqrt_sub_mul_sub h,
+    mpUpperEdge_sub_mpLowerEdge, mul_pow, sq_sqrt hc.le]
+  field_simp
+  ring
+
+/-- **The first moment of the law is the first spectral moment of a correlation matrix**, here an
+equicorrelation matrix of any nonzero size: both are `1`, for every aspect ratio `c > 0`. Only the
+means agree; the eigenvalues of this matrix are not distributed by the law. -/
+theorem integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix
+    (n : Type*) [Fintype n] [DecidableEq n] [Nonempty n] (ρ : ℝ) {c : ℝ} (hc : 0 < c) :
+    ∫ x, x ∂mpMeasure 1 c =
+      (∑ i, (isHermitian_equicorrelationMatrix (n := n) (ρ := ρ)).eigenvalues i)
+        / Fintype.card n := by
+  rw [integral_id_mpMeasure one_ne_zero hc, sum_eigenvalues_equicorrelationMatrix,
+    div_self (Nat.cast_ne_zero.2 Fintype.card_ne_zero), one_pow]
 
 end MathFinLib
