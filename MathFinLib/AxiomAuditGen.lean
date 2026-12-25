@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2585 MathFinLib constants, 30 upstream). Citations
+corpus (2594 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -376,6 +376,42 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.CalibrationProblem.semistaticGains' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.CalibrationProblem.semistaticGains
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.eq_zero_iff
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.forward_anti' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.forward_anti
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt_forward_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt_forward_zero
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.mem_Icc' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.mem_Icc
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.spot_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.spot_eq
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.yield_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.yield_eq
+
+/-- info: 'MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium
+
+/-- info: 'MathFinLib.CompetitiveStorage.value_forward_eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.value_forward_eq_zero_iff
 
 /-- info: 'MathFinLib.CompletelyMixable.mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

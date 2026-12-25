@@ -505,6 +505,25 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Two-date competitive storage (2026-12-25)
+
+One new `full` entry in benchmarks/commodities.json, `mf-competitive-storage`
+([`CompetitiveStorage.lean`](../MathFinLib/Models/Forwards/CompetitiveStorage.lean)). An inventory
+that cannot be negative is carried from a supply `z` to a random harvest `H` at the unit cost `k`.
+With inverse demand `D` the forward is `F(I) = E[D(H + I)]`, and in equilibrium
+`F(I) ≤ D(z − I) + k`, with equality if `I > 0`.
+
+The equilibrium exists and is unique (`existsUnique_isEquilibrium`). Its convenience yield is the
+library's `convenienceYield` at the floor `Sbar = F(0) − k` (`IsEquilibrium.yield_eq`), and nothing
+is stored exactly when `Sbar ≤ D(z)` (`IsEquilibrium.eq_zero_iff`). The spot is `storageSpotPrice`
+at the floor `F(I) − k` (`IsEquilibrium.spot_eq`). With positive inventory the forward is below
+`F(0)` and falls strictly as supply rises (`IsEquilibrium.forward_lt_forward_zero`,
+`IsEquilibrium.forward_lt`). An equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
+The isoelastic demand, infinite at zero, is an instance (`existsUnique_isEquilibrium_isoelastic`).
+
+Not proved: the infinite-horizon stationary equilibrium, interest, spoilage, and the case where
+`E[D(H)]` is infinite. The corpus counts go 1575 to 1576, full 1537 to 1538.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration

@@ -1370,6 +1370,8 @@ public import MathFinLib.Models.ModelFree.SVI.Market.SliceCrossing
 public import MathFinLib.Models.Forwards.FisherSraffaOwnRate
 -- Theory of storage: convenience yield and the kink point of the storage price curve
 public import MathFinLib.Models.Forwards.TheoryOfStorage
+-- Two-date competitive storage: the convenience yield from an inventory that cannot be negative
+public import MathFinLib.Models.Forwards.CompetitiveStorage
 -- AR(1) <-> Ornstein-Uhlenbeck parameter inversion for commodity calibration
 public import MathFinLib.Models.Forwards.AR1OUCalibration
 public import MathFinLib.Models.Binomial.PathMeasure
