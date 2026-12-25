@@ -44,7 +44,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.Contracts.BlackScholes
-open MathFinLib.ItoIntegralL2 (timeMeasure)
+open MathFinLib.ItoIntegralL2 (timeMeasure measurableEmbedding_nnrealCoe)
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
