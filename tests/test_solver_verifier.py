@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -11,7 +12,7 @@ import sys
 import pytest
 
 from tools.solver import records, verifier, workspace
-from tools.verify import blueprint_issues as bi, program_tree
+from tools.verify import blueprint_issues as bi
 from tools.verify.mathfinlib_index import strip_comments
 
 USE = "MathFinLibExamples/Applications/New.lean"
@@ -335,18 +336,17 @@ def test_a_blueprint_link_has_to_be_a_dependency_of_the_proof(tmp_path):
         verifier.check_nodes(rest, [node("new", leanOk=False), *rest], job, idx)
 
 
-def test_a_second_tag_is_taken_only_when_something_is_off_the_map_without_it(tmp_path, monkeypatch, capsys):
+def test_a_second_tag_is_taken_only_when_something_is_off_the_map_without_it(tmp_path):
     """On 2026-12-24 the law of #608 stood alone on the map. On 2026-12-25 it was the counterexample of #976, an entry that
     cannot cite the theorem it limits, only the definition they share."""
     idx = index(tmp_path / "index.json", dict(name="law", uses=["Shared"]), dict(name="lone"), dict(name="old"),
                 dict(name="mean", uses=["law", "old"]), dict(name="Shared", kind="def"), dict(name="limit", uses=["Shared"]))
     fill(tmp_path, {"MathFinLib/A.lean": "".join(f"theorem {x} : True := trivial\n" for x in ("law", "lone", "old", "mean", "limit")),
                     "benchmarks/a.json": "[]", bi.NODES_JSON: "[]"})
-    monkeypatch.chdir(tmp_path)
 
-    def gate(tool, *args):
-        assert tool == "tools.verify.program_tree" and program_tree.main([str(x) for x in args]) == 0
-        return capsys.readouterr().out.encode()
+    def gate(tool, *args):  # its own process, as in the gates: the reader of the library keeps what it read
+        return subprocess.run([sys.executable, "-B", "-m", tool, *map(str, args)], cwd=tmp_path, check=True, capture_output=True,
+                              env=dict(os.environ, PYTHONPATH=str(workspace.REPO))).stdout
 
     def check(entry, *new):
         fill(tmp_path, {bi.NODES_JSON: json.dumps([*rest, *new]), "benchmarks/a.json": json.dumps(
