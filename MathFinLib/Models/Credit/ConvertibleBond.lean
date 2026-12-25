@@ -41,11 +41,12 @@ with one payment (`ConvertibleTerms.contract`), valued in the market `creditMark
 hazard-adjusted law. The rules `conversionTime` and `callTime` are a saddle point, and the value
 there is `convertibleBondPrice` (`convertibleBondPrice_saddle`, `convertibleGameValue_optimal`).
 This is Dynkin's game with the holder's payment on ties ([Kifer2013], (2.10) and (3.1)). The proof
-is a backward submartingale argument on the paths of the tree.
+is a submartingale argument on the paths of the tree.
 
 The market has three states per step and two assets, so its pricing measure is not unique. The
-default intensity is an input, and the hazard-adjusted law is a pricing measure
-(`isPricingMeasure_creditPathLaw`).
+default intensity is an input. For `0 < d < e^{r+λ} < u` and `λ > 0`, and a physical law of
+independent draws in which all three moves are possible, the hazard-adjusted law is a pricing
+measure (`isPricingMeasure_creditPathLaw`).
 
 **Without the call.** A bond whose call price is out of reach is the straight defaultable bond plus
 `κ` American calls struck at `F / κ`, on the default-free tree at the rate `r + λ`
@@ -193,8 +194,8 @@ private lemma prob_pos (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam) (m :
   | default => exact sub_pos.2 (Real.exp_lt_one_iff.2 (neg_lt_zero.2 hlam))
 
 /-- The risk-neutral law of one step: mass `prob u d r lam m` on the move `m`. It is a probability
-measure when `d < e^{r+λ} < u` and `λ ≥ 0`; elsewhere a negative number counts as mass `0`, and the
-measure is no law of a step. -/
+measure when `d < e^{r+λ} < u` and `λ ≥ 0`; elsewhere a number can be negative; it then counts as
+mass `0`, and the measure need not be a probability measure. -/
 noncomputable def stepLaw (u d r lam : ℝ) : Measure CreditMove :=
   Measure.ofWeights univ (prob u d r lam)
 
@@ -333,6 +334,18 @@ private lemma bondPlusCall_succ (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ 
     creditOnePeriodPrice_eq hna.d_lt_u, binomialOptionPriceOnePeriod_eq_formula]
   ring
 
+private lemma creditOnePeriodPrice_bondPlusCall_le (hud : d < u) (hκ : 0 < b.ratio) (n : ℕ)
+    (S : ℝ) :
+    creditOnePeriodPrice u d r lam (bondPlusCall u d r lam b n (S * u))
+      (bondPlusCall u d r lam b n (S * d)) b.recovery ≤ bondPlusCall u d r lam b (n + 1) S := by
+  have h := mul_le_mul_of_nonneg_left (le_max_right (max (S - b.face / b.ratio) 0)
+    (binomialOptionPriceOnePeriod u d (r + lam)
+      (americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n (S * u))
+      (americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n (S * d)))) hκ.le
+  simp only [bondPlusCall, americanPrice_succ, defaultableBondPrice_succ hud,
+    creditOnePeriodPrice_eq hud, binomialOptionPriceOnePeriod_eq_formula] at h ⊢
+  linarith
+
 private lemma creditOnePeriodPrice_mono (hna : BinomialNoArb u d (r + lam)) {Vu Vu' Vd Vd' R : ℝ}
     (hu : Vu ≤ Vu') (hd : Vd ≤ Vd') :
     creditOnePeriodPrice u d r lam Vu Vd R ≤ creditOnePeriodPrice u d r lam Vu' Vd' R := by
@@ -346,12 +359,13 @@ private lemma onePeriod_ratio_mul (hud : d < u) (κ S : ℝ) :
   linear_combination (Real.exp (-r) * κ * S) * h + κ * S * exp_neg_mul_exp r
 
 private lemma ratio_mul_le_bondPlusCall (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
-    (hr : 0 ≤ r + lam) (hκ : 0 < b.ratio) (hF : 0 ≤ b.face) (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
+    (hκ : 0 < b.ratio) (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
     b.ratio * S ≤ bondPlusCall u d r lam b n S := by
   induction n generalizing S with
   | zero => rw [bondPlusCall_zero b hκ]; exact le_max_left _ _
   | succ n ih =>
-    rw [bondPlusCall_succ b hna hr hκ hF, creditOnePeriodPrice_eq hna.d_lt_u]
+    refine le_trans ?_ (creditOnePeriodPrice_bondPlusCall_le b hna.d_lt_u hκ n S)
+    rw [creditOnePeriodPrice_eq hna.d_lt_u]
     have hleg : 0 ≤ Real.exp (-r) * (1 - Real.exp (-lam)) * b.recovery :=
       mul_nonneg (mul_nonneg (Real.exp_pos _).le
         (sub_nonneg.2 (Real.exp_le_one_iff.2 (neg_nonpos.2 hlam)))) hR
@@ -363,8 +377,7 @@ private lemma ratio_mul_le_bondPlusCall (hna : BinomialNoArb u d (r + lam)) (hla
 /-- **A callable convertible is worth at most the straight bond plus `ratio` American calls** struck
 at `face / ratio`, the calls being priced on the default-free tree at the rate `r + λ`. -/
 theorem convertibleBondPrice_le_bond_add_americanCall (hna : BinomialNoArb u d (r + lam))
-    (hlam : 0 ≤ lam) (hr : 0 ≤ r + lam) (hκ : 0 < b.ratio) (hF : 0 ≤ b.face)
-    (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
+    (hlam : 0 ≤ lam) (hκ : 0 < b.ratio) (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
     convertibleBondPrice u d r lam b n S
       ≤ defaultableBondPrice r lam b.face b.recovery n
         + b.ratio * americanPrice u d (r + lam) (fun x ↦ max (x - b.face / b.ratio) 0) n S := by
@@ -373,9 +386,9 @@ theorem convertibleBondPrice_le_bond_add_americanCall (hna : BinomialNoArb u d (
   | zero => exact (bondPlusCall_zero b hκ S).ge
   | succ n ih =>
     refine max_le ((min_le_left _ _).trans ?_)
-      (ratio_mul_le_bondPlusCall b hna hlam hr hκ hF hR _ S)
-    rw [bondPlusCall_succ b hna hr hκ hF]
-    exact creditOnePeriodPrice_mono hna (ih _) (ih _)
+      (ratio_mul_le_bondPlusCall b hna hlam hκ hR _ S)
+    exact (creditOnePeriodPrice_mono hna (ih _) (ih _)).trans
+      (creditOnePeriodPrice_bondPlusCall_le b hna.d_lt_u hκ n S)
 
 private lemma bondPlusCall_le (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ r + lam)
     (hκ : 0 < b.ratio) (hF : 0 ≤ b.face) (n : ℕ) {S : ℝ} (hS : 0 ≤ S) :
@@ -420,7 +433,7 @@ theorem convertibleBondPrice_eq_bond_add_americanCall (hna : BinomialNoArb u d (
         have := hna.d_lt_u.le
         gcongr) (hup m hm),
       ← bondPlusCall_succ b hna hr hκ hF, min_eq_left, max_eq_left]
-    · exact ratio_mul_le_bondPlusCall b hna hlam hr hκ hF hR _ S
+    · exact ratio_mul_le_bondPlusCall b hna hlam hκ hR _ S
     · refine (bondPlusCall_le b hna hr hκ hF (n + 1) hS).trans ?_
       simpa using hcall (n + 1) le_rfl
 
@@ -466,8 +479,8 @@ private lemma map_flips_absolutelyContinuous (μ ν : Measure CreditMove)
     exact absurd h (prod_ne_zero_iff.2 fun i _ ↦ (hν (x i)).ne')
 
 /-- **The hazard-adjusted law is a pricing measure of the market with default**, when
-`d < e^{r+λ} < u` and `λ > 0`, for any physical law of independent draws in which all three moves
-are possible. The deflated stock is a martingale because `p_u u + p_d d = e^r`. -/
+`0 < d < e^{r+λ} < u` and `λ > 0`, for any physical law of independent draws in which all three
+moves are possible. The deflated stock is a martingale because `p_u u + p_d d = e^r`. -/
 theorem isPricingMeasure_creditPathLaw (hna : BinomialNoArb u d (r + lam)) (hlam : 0 < lam)
     (ν : Measure CreditMove) [IsProbabilityMeasure ν] (hν : ∀ m, 0 < ν {m}) (S₀ : ℝ) (T : ℝ≥0) :
     (creditMarket (Measure.infinitePi fun _ ↦ ν) S₀ u d r).IsPricingMeasure T

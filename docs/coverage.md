@@ -513,13 +513,14 @@ One new `full` entry in benchmarks/credit.json, `mf-convertible-bond-tree`
 1558, full 1518 to 1519). In each step of the
 tree the stock moves up, moves down, or the issuer defaults. The probabilities are the survival
 probability times those of the default-free tree at the rate `r + λ`, so the rollback is the
-default-free one at that rate plus a recovery leg (`creditOnePeriodPrice_eq`). For `λ > 0` the law
-is a pricing measure of the market of the stock and the money market
-(`isPricingMeasure_creditPathLaw`).
+default-free one at that rate plus a recovery leg (`creditOnePeriodPrice_eq`). For
+`0 < d < e^{r+λ} < u` and `λ > 0`, and a physical law of independent draws that gives all three
+moves positive probability, this law is a pricing measure of the market of the stock and the money
+market (`isPricingMeasure_creditPathLaw`).
 
-The tree value `max (min Q₁ Q₂) Q₃` is the value of a game: the holder picks a conversion time, the
-issuer a call time, and explicit stopping times form a saddle point (`convertibleBondPrice_saddle`,
-`convertibleGameValue_optimal`). The bond for a pair of stopping times is a contract with one
+For `0 < d < e^{r+λ} < u` and `λ ≥ 0` the tree value `max (min Q₁ Q₂) Q₃` is the value of a
+game: the holder picks a conversion time, the issuer a call time, and explicit stopping times form a
+saddle point (`convertibleBondPrice_saddle`, `convertibleGameValue_optimal`). The bond for a pair of stopping times is a contract with one
 payment, valued in the market. The bond is worth at most the straight defaultable bond plus American
 calls, and exactly that when the call price is out of reach
 (`convertibleBondPrice_le_bond_add_americanCall`, `convertibleBondPrice_eq_bond_add_americanCall`).

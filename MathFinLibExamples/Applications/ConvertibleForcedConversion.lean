@@ -26,9 +26,10 @@ and `36` on default, and converts into two shares of `45`. Callable at `80`, it 
 the issuer should call at once (`sample_game`). Callable only at `423`, it is worth `102`
 (`sample_unreachable`). So the issuer's call is worth `12` (`sample_issuerCall`).
 
-Inputs: a tree with `d < e^{r+λ} < u`, `0 ≤ λ`, `0 ≤ r + λ`, a positive conversion ratio, and
-non-negative face and recovery. Limits: no coupon, no dividend, no notice period for the call, and a
-constant default intensity.
+Inputs: a tree with `0 < d < e^{r+λ} < u` and `0 ≤ λ`. The sign of the issuer's call also takes a
+positive conversion ratio and a non-negative recovery, and the comparison with a call price out of
+reach takes in addition `0 ≤ r + λ`, a non-negative face and a non-negative stock price.
+Limits: no coupon, no dividend, no notice period for the call, and a constant default intensity.
 -/
 
 @[expose] public section
@@ -82,10 +83,10 @@ theorem issuerCall_eq_sub_of_unreachable (hna : BinomialNoArb u d (r + lam)) (hl
     hF hR n hS hC]
 
 /-- The issuer's call is worth at least zero. -/
-theorem issuerCall_nonneg (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam) (hr : 0 ≤ r + lam)
-    (hκ : 0 < b.ratio) (hF : 0 ≤ b.face) (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
+theorem issuerCall_nonneg (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
+    (hκ : 0 < b.ratio) (hR : 0 ≤ b.recovery) (n : ℕ) (S : ℝ) :
     0 ≤ issuerCall u d r lam b n S :=
-  sub_nonneg.2 (convertibleBondPrice_le_bond_add_americanCall b hna hlam hr hκ hF hR n S)
+  sub_nonneg.2 (convertibleBondPrice_le_bond_add_americanCall b hna hlam hκ hR n S)
 
 /-- At a node of forced conversion the issuer's call is worth the whole premium of the straight bond
 plus American calls over the shares. -/
