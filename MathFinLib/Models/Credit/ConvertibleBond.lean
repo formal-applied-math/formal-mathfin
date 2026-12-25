@@ -27,9 +27,9 @@ the rate and `λ` the default intensity, both per step, the probabilities are
 
 `p_u = (e^r − d e^{−λ}) / (u − d)`, `p_d = (u e^{−λ} − e^r) / (u − d)` and `1 − e^{−λ}`
 
-(`CreditMove.prob`; [HullOFOD11eSlides], ch. 27 slide 19; [MilanovKounchev2012], Table 2). They are
-the survival probability `e^{−λ}` times the probabilities of the default-free tree at the rate
-`r + λ`. So the rollback is the default-free one at the rate `r + λ`, plus a recovery leg
+(`CreditMove.prob`; [HullOFOD11eSlides], ch. 27 slide 19; [MilanovKounchev2012], Table 2). The up
+and down probabilities are the survival probability `e^{−λ}` times those of the default-free tree at
+the rate `r + λ`. So the rollback is the default-free one at the rate `r + λ`, plus a recovery leg
 (`creditOnePeriodPrice_eq`).
 
 **The recursion.** With `Q₁` the rollback, `Q₂` the call price and `Q₃` the conversion value, a node
@@ -52,7 +52,7 @@ measure (`isPricingMeasure_creditPathLaw`).
 most the straight defaultable bond plus `κ` American calls struck at `F / κ`, on the default-free
 tree at the rate `r + λ`, whatever the call price (`convertibleBondPrice_le_bond_add_americanCall`).
 It is worth exactly that when also `r + λ ≥ 0`, `F ≥ 0`, the stock price is non-negative and the
-call price is out of reach (`convertibleBondPrice_eq_bond_add_americanCall`).
+call price is out of reach before maturity (`convertibleBondPrice_eq_bond_add_americanCall`).
 
 One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the yearly numbers times
 `Δt`. The bond pays no coupon, the stock pays no dividend, and the holder has no put.
@@ -73,8 +73,8 @@ One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the ye
 
 ## Main results
 
-* `CreditMove.prob_up`, `CreditMove.prob_down`: the probabilities are the survival probability
-  times those of the default-free tree at the rate `r + λ`.
+* `CreditMove.prob_up`, `CreditMove.prob_down`: the up and down probabilities are the survival
+  probability times those of the default-free tree at the rate `r + λ`.
 * `creditOnePeriodPrice_eq`: the rollback is the default-free one at the rate `r + λ` plus a
   recovery leg.
 * `ratio_mul_le_convertibleBondPrice`, `convertibleBondPrice_succ_le`: the bond is worth at least
@@ -423,12 +423,13 @@ private lemma bondPlusCall_le (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ r 
     linear_combination h
 
 /-- **A convertible that is never called is the straight bond plus `ratio` American calls** struck
-at `face / ratio`. The call price is out of reach when at every number `m` of steps to go it is at
-least the straight bond plus the conversion value at the highest node. -/
+at `face / ratio`. The call price is out of reach when at every number `m ≥ 1` of steps to go it
+is at least the straight bond plus the conversion value at the highest node. At maturity there is no
+call, so `m = 0` is not constrained. -/
 theorem convertibleBondPrice_eq_bond_add_americanCall (hna : BinomialNoArb u d (r + lam))
     (hlam : 0 ≤ lam) (hr : 0 ≤ r + lam) (hκ : 0 < b.ratio) (hF : 0 ≤ b.face)
     (hR : 0 ≤ b.recovery) (n : ℕ) {S : ℝ} (hS : 0 ≤ S)
-    (hcall : ∀ m ≤ n, defaultableBondPrice r lam b.face b.recovery m
+    (hcall : ∀ m, 1 ≤ m → m ≤ n → defaultableBondPrice r lam b.face b.recovery m
       + b.ratio * (S * u ^ (n - m)) ≤ b.call) :
     convertibleBondPrice u d r lam b n S
       = defaultableBondPrice r lam b.face b.recovery n
@@ -438,18 +439,18 @@ theorem convertibleBondPrice_eq_bond_add_americanCall (hna : BinomialNoArb u d (
   | zero => exact (bondPlusCall_zero b hκ S).symm
   | succ n ih =>
     have hu := hna.u_pos.le
-    have hup : ∀ m ≤ n, defaultableBondPrice r lam b.face b.recovery m
-        + b.ratio * (S * u * u ^ (n - m)) ≤ b.call := fun m hm ↦ by
-      have := hcall m (by omega)
+    have hup : ∀ m, 1 ≤ m → m ≤ n → defaultableBondPrice r lam b.face b.recovery m
+        + b.ratio * (S * u * u ^ (n - m)) ≤ b.call := fun m h1 hm ↦ by
+      have := hcall m h1 (by omega)
       rwa [show n + 1 - m = n - m + 1 by omega, pow_succ', ← mul_assoc S] at this
     rw [convertibleBondPrice, ih (mul_nonneg hS hu) hup,
-      ih (mul_nonneg hS hna.d_pos.le) fun m hm ↦ le_trans (by
+      ih (mul_nonneg hS hna.d_pos.le) fun m h1 hm ↦ le_trans (by
         have := hna.d_lt_u.le
-        gcongr) (hup m hm),
+        gcongr) (hup m h1 hm),
       ← bondPlusCall_succ b hna hr hκ hF, min_eq_left, max_eq_left]
     · exact ratio_mul_le_bondPlusCall b hna hlam hκ hR _ S
     · refine (bondPlusCall_le b hna hr hκ hF (n + 1) hS).trans ?_
-      simpa using hcall (n + 1) le_rfl
+      simpa using hcall (n + 1) (by omega) le_rfl
 
 /-! ### The market with default -/
 

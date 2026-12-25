@@ -11,9 +11,10 @@ public import MathFinLib
 # Forced conversion, and what the issuer's call is worth
 
 An issuer calls a convertible bond to force conversion: once the shares are worth at least the call
-price, the holder of a called bond takes the shares. On the tree with default the bond is then worth
-exactly the shares (`convertibleBondPrice_eq_of_call_le`), and calling at once is optimal for the
-issuer (`call_at_once_optimal`, from the saddle point `convertibleBondPrice_saddle`).
+price, the holder of a called bond takes the shares. On the tree with default the bond is then,
+before maturity, worth exactly the shares (`convertibleBondPrice_eq_of_call_le`), and calling at
+once is optimal for the issuer (`call_at_once_optimal`, from the saddle point
+`convertibleBondPrice_saddle`).
 
 The issuer's call is worth the straight bond plus American calls, less the callable bond
 (`issuerCall`). The first two together are the same bond with a call price out of reach
@@ -23,7 +24,7 @@ a node of forced conversion it is the whole premium over the shares (`issuerCall
 **A tree in numbers.** In each of two steps the stock doubles, halves, or the issuer defaults, with
 probabilities `8/15`, `4/15` and `1/5` (`e^r = 6/5`, `e^λ = 5/4`). The bond pays `63` at maturity
 and `36` on default, and converts into two shares of `45`. Callable at `80`, it is worth `90`, and
-the issuer should call at once (`sample_game`). Callable only at `423`, it is worth `102`
+the issuer should call at once (`sample_game`). Callable only at `228`, it is worth `102`
 (`sample_unreachable`). So the issuer's call is worth `12` (`sample_issuerCall`).
 
 Inputs: a tree with `0 < d < e^{r+λ} < u` and `0 ≤ λ`. The sign of the issuer's call also takes a
@@ -74,7 +75,8 @@ noncomputable def issuerCall (u d r lam : ℝ) (b : ConvertibleTerms) (n : ℕ) 
 reach. -/
 theorem issuerCall_eq_sub_of_unreachable (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
     (hr : 0 ≤ r + lam) (hκ : 0 < b.ratio) (hF : 0 ≤ b.face) (hR : 0 ≤ b.recovery) (n : ℕ)
-    {S C : ℝ} (hS : 0 ≤ S) (hC : ∀ m ≤ n, defaultableBondPrice r lam b.face b.recovery m
+    {S C : ℝ} (hS : 0 ≤ S)
+    (hC : ∀ m, 1 ≤ m → m ≤ n → defaultableBondPrice r lam b.face b.recovery m
       + b.ratio * (S * u ^ (n - m)) ≤ C) :
     issuerCall u d r lam b n S
       = convertibleBondPrice u d r lam { b with call := C } n S
@@ -140,9 +142,9 @@ theorem sample_game :
     (by norm_num [terms])
   rwa [show terms.ratio * 45 = 90 by norm_num [terms]] at h
 
-/-- With the call price at `423`, out of reach, the bond is worth `102`. -/
+/-- With the call price at `228`, out of reach, the bond is worth `102`. -/
 theorem sample_unreachable :
-    convertibleBondPrice 2 (1 / 2) rate intensity { terms with call := 423 } 2 45 = 102 := by
+    convertibleBondPrice 2 (1 / 2) rate intensity { terms with call := 228 } 2 45 = 102 := by
   norm_num [convertibleBondPrice, rollback, terms]
 
 private lemma straight_zero : defaultableBondPrice rate intensity 63 36 0 = 63 := by
@@ -158,10 +160,10 @@ private lemma straight_succ (n : ℕ) : defaultableBondPrice rate intensity 63 3
 `90` for the callable one. -/
 theorem sample_issuerCall : issuerCall 2 (1 / 2) rate intensity terms 2 45 = 12 := by
   rw [issuerCall_eq_sub_of_unreachable terms sample_noArb intensity_nonneg rate_add_nonneg
-    (by norm_num [terms]) (by norm_num [terms]) (by norm_num [terms]) 2 (C := 423) (by norm_num) ?_,
+    (by norm_num [terms]) (by norm_num [terms]) (by norm_num [terms]) 2 (C := 228) (by norm_num) ?_,
     sample_unreachable, convertibleBondPrice_eq_of_call_le terms 1 (by norm_num [terms])]
   · norm_num [terms]
-  · intro m hm
+  · intro m h1 hm
     interval_cases m <;> norm_num [terms, straight_succ, straight_zero]
 
 end MathFinLib.Examples.ConvertibleForcedConversion
