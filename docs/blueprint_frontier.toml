@@ -801,13 +801,6 @@ family = "mechanisms"
 # ---- Joints: definitions and theorems that several planned results wait for
 
 [[node]]
-label = "thm:sde-flow-derivative"
-title = "The solution of an SDE is differentiable in its starting point"
-statement = "If the coefficients of an SDE, bounded at x = 0, have bounded continuous derivatives in x of orders one and two, the solution has a version continuously differentiable in the starting point, and the derivative solves the linearised equation and has moments of every order bounded on compacts; the solution is moreover twice differentiable in the starting point in every Lᵖ, the second derivative solving the twice linearised equation."
-uses = ["thm:sde-solution-map", "thm:sde-lipschitz-solution"]
-area = "probability/brownian"
-
-[[node]]
 label = "def:malliavin-derivative"
 title = "The Malliavin derivative on Brownian paths"
 statement = "The derivative D on smooth cylindrical functionals of Wiener integrals, its closability in L², the space D^{1,2}, the chain rule for Lipschitz functions, and the duality of D with the Itô integral on adapted integrands."
