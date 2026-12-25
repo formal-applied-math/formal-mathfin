@@ -11196,4 +11196,19 @@
   "latexEnv": "theorem",
   "label": "thm:marchenko-pastur-mean",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/MarchenkoPasturEdge.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:standard-normal-cdf",
+   "thm:reflection-principle"],
+  "title": "Law of the iterated logarithm",
+  "text":
+  "For a Brownian motion $B$, almost surely\n  $\\limsup_{t \\to \\infty} B_t / \\sqrt{2t \\log\\log t} = 1$. By the reflection principle and the\n  Chernoff bound, $B_t < c\\sqrt{2t\\log\\log t}$ for all large $t$ if $c > 1$. The increments over\n  $[q^n, q^{n+1}]$ are independent, and by the lower Mills bound and the second Borel–Cantelli\n  lemma they are large infinitely often, which gives every $c < 1$. The liminf is $-1$, the set of\n  cluster points is $[-1, 1]$ (`IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`), and time\n  inversion gives the same as $t \\to 0$ with $\\log\\log(1/t)$.",
+  "name": "ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log",
+  "module": "MathFinLib.Probability.Brownian.IteratedLogarithm",
+  "line": 409,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:law-iterated-logarithm",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/IteratedLogarithm.lean"}]

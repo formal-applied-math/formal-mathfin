@@ -38,6 +38,13 @@
       "input_hash": "f15965469a3a85f4c6794066abd36119b215a2bc1438f13505a31a5a20b23683",
       "verified_at_commit": "97efd05"
     },
+    "bm-iterated-logarithm-cluster-set": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.1,
+      "input_hash": "f751e6175ab38007adbccd7af5332529b1410417399f8574b3dae6827048bc8f",
+      "verified_at_commit": "531f820b9"
+    },
     "bm-joint-reflection-identity": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-22",
@@ -110,10 +117,10 @@
     },
     "bm-thm-5.3.5": {
       "benchmark_file": "brownian_motion.json",
-      "date": "2026-12-22",
-      "elapsed_s": 6.1,
-      "input_hash": "7f7488225c9f115518e765d1e2ddcd50116e0b300be85322d462abca5621eaf3",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-25",
+      "elapsed_s": 3.5,
+      "input_hash": "cd485be4dbb3023ed38cbd16cc00c2537c19e59c55e7840dbe8ebb5d9dcdf902",
+      "verified_at_commit": "531f820b9"
     },
     "ce-conditional-freezing-lemma": {
       "benchmark_file": "conditional_expectation.json",
@@ -7069,9 +7076,9 @@
     "mf-merton-two-equation-calibration": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.4,
-      "input_hash": "4ccba0fc382e7f33e2fb1d94854ae50e73559d76f15fbe62120831939138cfaa",
-      "verified_at_commit": "36ef1a136"
+      "elapsed_s": 3.4,
+      "input_hash": "802672dd08e08031ec065a6ff0400cd683e0c8d41e3263506284d994b3d224c5",
+      "verified_at_commit": "531f820b9"
     },
     "mf-merton-vega": {
       "benchmark_file": "jumps_and_variance_swaps.json",
