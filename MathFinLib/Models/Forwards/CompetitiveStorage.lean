@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -72,6 +72,8 @@ and spoilage, is not treated.
 * `IsEquilibrium.eq_zero_iff`: nothing is stored exactly when `F(0) - k ≤ D z`.
 * `IsEquilibrium.yield_eq`: the convenience yield is `convenienceYield (F(0) - k) D z`.
 * `IsEquilibrium.spot_eq`: the spot is `storageSpotPrice (F(I) - k) D z`.
+* `IsEquilibrium.value_forward_spot_add_cost`: the forward contract struck at the spot plus the
+  storage cost is worth minus the convenience yield.
 * `IsEquilibrium.forward_lt_forward_zero`: with inventory, `F(I) < F(0)`.
 * `IsEquilibrium.inventory_lt`, `IsEquilibrium.forward_lt`, `IsEquilibrium.forward_anti`: inventory
   and the forward as supply rises.
@@ -296,6 +298,19 @@ theorem yield_eq (h : IsEquilibrium μ C D H k z I) (hD : IsInverseDemand C D)
     ring
   · rw [convenienceYield, max_eq_right (sub_nonpos.2 (le_of_not_ge fun hS ↦
       hI.ne' ((h.eq_zero_iff hD hH hint hz).2 hS))), h.forward_eq hI, sub_self]
+
+/-- **Cash and carry in equilibrium.** Under `μ`, with no discounting, the forward contract struck at
+the spot plus the storage cost is worth minus the convenience yield. So to store a unit and sell it
+forward at that strike breaks even when something is stored, and the contract is worth less than
+zero to its buyer at a stockout with a positive yield. -/
+theorem value_forward_spot_add_cost (h : IsEquilibrium μ C D H k z I) (hD : IsInverseDemand C D)
+    (hH : ∀ᵐ ω ∂μ, H ω ∈ C) (hint : ∀ J ∈ Icc 0 z, Integrable (fun ω ↦ D (H ω + J)) μ)
+    (hz : z ∈ C) (T : ℝ≥0) :
+    (Contracts.forward (D (z - I) + k) T).value μ (fun _ _ ↦ 1) (fun _ _ ω ↦ D (H ω + I)) =
+      -convenienceYield (forward μ D H 0 - k) D z := by
+  rw [Contracts.value_forward_of_integral (D := fun _ ↦ 1) (S₀ := forward μ D H I)
+    (by simpa using hint I (h.mem_Icc hD)) (by simp [forward]), mul_one,
+    ← h.yield_eq hD hH hint hz, neg_sub]
 
 /-- **With inventory the forward is below its stockout level.** -/
 theorem forward_lt_forward_zero (h : IsEquilibrium μ C D H k z I) (hD : IsInverseDemand C D)

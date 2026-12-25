@@ -7,7 +7,8 @@ declaration index (``lake exe mathfinlib_index``):
 
 * an entry **rests on** a node when a MathFinLib constant its proof cites depends on the node's
   declaration, through the index's ``uses`` (the same proof-term walk that draws the
-  blueprint's edges, ``Architect.collectUsed``, stopping at tagged constants);
+  blueprint's edges, ``Architect.collectUsed``, stopping at tagged constants) and its
+  ``upstream_uses`` (the few tagged objects of other packages, such as Mathlib's Brownian motion);
 * it **feeds** a node when the node's declaration depends on a constant the entry cites;
 * it is **upstream only** when its proof cites no MathFinLib constant (a ``library_wrapper``);
 * otherwise it is **off the map**: proved, and connected to the library by imports, but in no
@@ -131,7 +132,8 @@ def place_corpus(idx: DeclIndex, nodes: list[dict]) -> list[Placement]:
                     if u not in tagged and u not in rests and u not in onstack:
                         stack.append((u, False))
                 continue
-            acc: set[str] = set()
+            # a node defined in another package has no record of its own, only this edge
+            acc: set[str] = {tagged[u] for u in (d.upstream_uses if d else ()) if u in tagged}
             for u in (d.uses if d else ()):
                 if u in tagged:
                     acc.add(tagged[u])
