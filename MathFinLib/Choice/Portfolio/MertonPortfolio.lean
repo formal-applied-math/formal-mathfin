@@ -9,7 +9,7 @@ public import MathFinLib.Choice.Utility.RiskAversion
 public import MathFinLib.Pricing.SelfFinancingNumeraire
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
-public import MathFinLib.Probability.Brownian.Ito.ItoProductRule
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 public import MathFinLib.Probability.Brownian.SDE.HJBVerification
 public import MathFinLib.Probability.Gaussian.GaussianMoments
 
@@ -96,7 +96,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
 open MathFinLib.ItoIntegralL2 (exp_mul_eq_one_add_setIntegral_Ioc)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.ContinuousMarket
 open scoped NNReal ENNReal
 
@@ -557,75 +557,54 @@ theorem isWealth_fractionWealth (hB : IsFilteredPreBrownian B ℱ μ)
     continuous_const.mul (Real.continuous_exp.comp (hLc ω))
   have hXp : PathwiseSquareIntegrable ℱ T (fractionWealth r m σ t₀ w B π) :=
     .ofContinuous hXa hXc
-  have h1 : PathwiseSquareIntegrable ℱ T fun (_ : ℝ≥0) (_ : Ω) ↦ (1 : ℝ) :=
-    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ continuous_const
-  have hb : PathwiseSquareIntegrable ℱ T fun s (_ : Ω) ↦ (Ioi t₀).indicator (fun _ ↦ β * 1) s :=
-    (h1.const_mul β).indicator_Ioi t₀
-  have hg : PathwiseSquareIntegrable ℱ T fun s ω ↦
-      (Ioi t₀).indicator (fun s ↦ σ * (π * fractionWealth r m σ t₀ w B π s ω)) s :=
-    ((hXp.const_mul π).const_mul σ).indicator_Ioi t₀
-  have hIoc {t : ℝ≥0} : Ioc 0 t ∩ Ioi t₀ = Ioc t₀ t := by
-    ext s
-    simp only [mem_inter_iff, mem_Ioc, mem_Ioi]
-    exact ⟨fun h ↦ ⟨h.2, h.1.2⟩, fun h ↦ ⟨⟨zero_le.trans_lt h.1, h.2⟩, h.1⟩⟩
-  have hLI : IsItoProcessUntil (IsBrownianFamily.singleton hB) T (fun _ ↦ T) (fun (_ : Unit) _ ↦ 0)
-      (fun _ s _ ↦ (Ioi t₀).indicator (fun _ ↦ α) s)
-      (fun _ _ s _ ↦ (Ioi t₀).indicator (fun _ ↦ β * 1) s) fun _ ↦ L := by
-    refine ⟨fun _ ↦ hLa, fun _ ↦ hLc, fun _ ↦ ?_, ae_of_all _ fun ω _ ↦ ?_, fun _ _ ↦ hb, ?_⟩
-    · exact ((measurable_const.indicator measurableSet_Ioi).comp
-        (WienerIntegralIto.measurable_fst_predictable _)).stronglyMeasurable
-    · exact (integrableOn_const (by simp [timeMeasure_Ioc])).indicator measurableSet_Ioi
-    · filter_upwards [localItoMod_indicator_Ioi hB hBc (h1.const_mul β) t₀ hb,
-        localItoMod_const_mul hB hBc β h1 (h1.const_mul β), localItoMod_one hB hBc h1]
-        with ω e1 e2 e3 t ht _
-      have ht' : min t t₀ ≤ T := (min_le_left _ _).trans ht
-      rw [setIntegral_indicator measurableSet_Ioi, hIoc, setIntegral_const, Finset.univ_unique,
-        Finset.sum_singleton]
-      change L t ω = 0 + _ + localItoMod hB hb t ω
-      rw [e1 t ht, e2 t ht, e2 _ ht', e3 t ht, e3 _ ht', hL, measureReal_def, timeMeasure_Ioc,
-        ENNReal.toReal_ofReal', ← NNReal.coe_sub_def, smul_eq_mul]
-      ring
-  have hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ w * Real.exp (p.2 ())) (fun _ ↦ 0)
-      (fun _ p ↦ w * Real.exp (p.2 ())) (fun _ _ p ↦ w * Real.exp (p.2 ())) univ :=
-    HasC12On.of_scalar (f := fun _ z ↦ w * Real.exp z) (f_t := fun _ _ ↦ 0)
-      (f_x := fun _ z ↦ w * Real.exp z) (f_xx := fun _ z ↦ w * Real.exp z) (U := univ)
-      (fun p _ ↦ hasDerivAt_const _ _) (fun p _ ↦ (Real.hasDerivAt_exp _).const_mul w)
-      (fun p _ ↦ (Real.hasDerivAt_exp _).const_mul w) (by fun_prop) (by fun_prop) (by fun_prop)
-      (by fun_prop)
   refine ⟨hXp.const_mul π, hXa, hXc, fun t ht ω ↦ ?_,
     ae_of_all _ fun ω t _ ↦ (fractionWealth_pos hw π t ω).le, ?_⟩
   · simp [fractionWealth, tsub_eq_zero_of_le ht, min_eq_left ht]
-  · have hI := ito_formula_predictable (IsBrownianFamily.singleton hB) (fun _ ↦ hBc) isOpen_univ hf
-      (fun _ ↦ measurable_const) (fun _ ↦ MeasurableSet.const _) (fun _ ↦ le_rfl) hLI
-      (g := fun _ _ s ω ↦
-        (Ioi t₀).indicator (fun s ↦ σ * (π * fractionWealth r m σ t₀ w B π s ω)) s)
-      (fun _ _ ↦ hg) (ae_of_all _ fun ω ↦ ae_of_all _ fun s _ _ _ _ ↦ by
-        by_cases hs : s ∈ Ioi t₀
-        · simp only [indicator_of_mem hs, hX, hβ]
-          ring
-        · simp only [indicator_of_notMem hs, mul_zero])
-    filter_upwards [hI, localItoMod_indicator_Ioi hB hBc ((hXp.const_mul π).const_mul σ) t₀ hg,
-      localItoMod_const_mul hB hBc σ (hXp.const_mul π) ((hXp.const_mul π).const_mul σ)]
-      with ω e1 e2 e3 t ht₀ ht
-    have h2 := e1 t ht fun _ _ ↦ mem_univ _
-    have h3 : ∫ s in Ioc 0 t, itoDriftND (J := Unit) (fun _ : ℝ × (Unit → ℝ) ↦ (0 : ℝ))
-          (fun _ p ↦ w * Real.exp (p.2 ())) (fun _ _ p ↦ w * Real.exp (p.2 ()))
-          ((s : ℝ), fun _ ↦ L s ω) (fun _ ↦ (Ioi t₀).indicator (fun _ ↦ α) s)
-          (fun _ _ ↦ (Ioi t₀).indicator (fun _ ↦ β * 1) s) ∂timeMeasure
-        = ∫ s in Ioc t₀ t, (r * fractionWealth r m σ t₀ w B π s ω
-            + π * fractionWealth r m σ t₀ w B π s ω * (m - r)) ∂timeMeasure := by
-      rw [← hIoc, ← setIntegral_indicator measurableSet_Ioi]
-      refine integral_congr_ae (ae_of_all _ fun s ↦ ?_)
-      by_cases hs : s ∈ Ioi t₀
-      · simp only [itoDriftND, Finset.univ_unique, Finset.sum_singleton, indicator_of_mem hs, hX,
-          hα]
-        ring
-      · simp only [itoDriftND, Finset.univ_unique, Finset.sum_singleton, indicator_of_notMem hs]
-        ring
-    rw [h3, Finset.univ_unique, Finset.sum_singleton, Finset.sum_singleton] at h2
-    change fractionWealth r m σ t₀ w B π t ω = w * Real.exp 0 + _ + localItoMod hB hg t ω at h2
-    rw [h2, e2 t ht, e3 t ht, e3 _ ((min_le_left _ _).trans ht), min_eq_right ht₀, Real.exp_zero]
+  have hF := (IsBrownianFamily.singleton hB).nullAugmentation (μ := μ)
+  have h0 : nullsAlg mΩ μ ≤ nullAugmentation ℱ μ 0 := le_sup_right
+  have hle (t : ℝ≥0) : ℱ t ≤ nullAugmentation ℱ μ t := le_sup_left
+  have hBc' : ∀ (_ : Unit) ω, Continuous fun t ↦ B t ω := fun _ ↦ hBc
+  -- `L` is the Brownian motion with drift `α t + β B_t`, switched on at the time `t₀`
+  have hY := (HasItoDifferential.drift_add_brownian hF hBc' T α fun _ ↦ β).mul_sub_min hBc'
+    (r := t₀) (Z := fun _ ↦ 1) measurable_const
+  have hE (t : ℝ≥0) (ω : Ω) : w * Real.exp (1 * ((α * t + ∑ _j : Unit, β * B t ω)
+      - (α * (min t t₀ : ℝ≥0) + ∑ _j : Unit, β * B (min t t₀) ω)))
+      = fractionWealth r m σ t₀ w B π t ω := by
+    have h1 : ((t - t₀ : ℝ≥0) : ℝ) = t - (min t t₀ : ℝ≥0) := by
+      rw [← tsub_min, NNReal.coe_sub (min_le_left _ _)]
+    rw [hX]
+    simp only [hL, h1, Finset.univ_unique, Finset.sum_singleton]
+    congr 2
     ring
+  have hV : HasItoDifferential hF T (fractionWealth r m σ t₀ w B π)
+      (fun s ω ↦ (Ioi t₀).indicator (fun s ↦ r * fractionWealth r m σ t₀ w B π s ω
+        + π * fractionWealth r m σ t₀ w B π s ω * (m - r)) s)
+      fun _ s ω ↦ (Ioi t₀).indicator
+        (fun s ↦ σ * (π * fractionWealth r m σ t₀ w B π s ω)) s := by
+    refine ((hY.rexp hBc' h0).const_mul hBc' w).congr (ae_of_all _ fun ω t _ ↦ hE t ω)
+      (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+      fun _ ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
+    all_goals
+      by_cases hs : s ∈ Ioi t₀
+      · simp only [indicator_of_mem hs, ← hE s ω, Finset.univ_unique, Finset.sum_singleton, hα, hβ]
+        ring
+      · simp [indicator_of_notMem hs]
+  have hg : PathwiseSquareIntegrable ℱ T fun s ω ↦
+      (Ioi t₀).indicator (fun s ↦ σ * (π * fractionWealth r m σ t₀ w B π s ω)) s :=
+    ((hXp.const_mul π).const_mul σ).indicator_Ioi t₀
+  filter_upwards [hV.ae_forall_eq hBc' (fun _ ↦ hg.mono_filtration hle)
+      fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl,
+    localItoMod_eq_of_le_filtration hle hB (hF.filtered ()) hBc hg (hg.mono_filtration hle),
+    localItoMod_indicator_Ioi hB hBc ((hXp.const_mul π).const_mul σ) t₀ hg,
+    localItoMod_const_mul hB hBc σ (hXp.const_mul π) ((hXp.const_mul π).const_mul σ)]
+    with ω e1 e2 e3 e4 t ht₀ ht
+  have hX0 : fractionWealth r m σ t₀ w B π 0 ω = w := by
+    rw [fractionWealth, zero_tsub, min_eq_left zero_le]
+    simp
+  rw [e1 t ht, hX0, Finset.univ_unique, Finset.sum_singleton, e2 t ht, e3 t ht, e4 t ht,
+    e4 _ ((min_le_left _ _).trans ht), min_eq_right ht₀, driftPath,
+    setIntegral_indicator measurableSet_Ioi, Ioc_inter_Ioi, sup_eq_right.2 zero_le]
+  ring
 
 /-! ### The expected utility of a constant fraction -/
 

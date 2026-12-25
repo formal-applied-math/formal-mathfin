@@ -29,7 +29,6 @@ open MeasureTheory ProbabilityTheory Set
 open MathFinLib
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
 open MathFinLib.ItoIntegralCLM (itoIntegralCLM)
-open MathFinLib.ItoIntegralProcessContinuousModification (driftContinuousMod)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
@@ -64,7 +63,7 @@ theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
     (a : ℝ) :
     let Q := P.withDensity fun ω ↦
       ENNReal.ofReal (contDoleansExp (⇑(itoIntegralCLM hM T hMm φ)) θ T ω)
-    let W := fun u ω ↦ M u ω + driftContinuousMod T hMm φ u ω
+    let W := BthetaPred M θ T
     Q (A ∩ {ω | a ≤ W t ω - W s ω}) =
       Q A * ENNReal.ofReal (Phi (-a / Real.sqrt (t - s : ℝ≥0))) := by
   intro Q W

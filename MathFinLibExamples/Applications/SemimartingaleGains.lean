@@ -167,7 +167,7 @@ theorem rebalancing_converges_localItoMod (hB : IsFilteredPreBrownian B 𝓕 P)
       zero := fun _ ↦ rfl
       boundedVariation := fun _ ↦ (monotone_const.monotoneOn _).locallyBoundedVariationOn }
   have hX : IsSemimartingaleDecomposition 𝓕 P B B 0 :=
-    ⟨.of_prop ⟨hB.isMarkovMartingale.martingale, fun ω ↦ (hBc ω).isCadlag⟩, hB.stronglyAdapted,
+    ⟨isLocalMartingale_brownian hB hBc, hB.stronglyAdapted,
       hBc, hB0, hF, fun t ω ↦ by simp [hB0]⟩
   obtain ⟨Y, hY, hlim⟩ := exists_gains hX (hB.stronglyAdapted 0) hφ hK
   obtain ⟨I, hI, -⟩ := hX.exists_isIntegralOperator

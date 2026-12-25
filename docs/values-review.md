@@ -139,6 +139,83 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-24 — corpus 1545, modules 1779 — one Itô formula
+
+Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
+vacuous. The findings below were fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** The library had several families of Itô formulas for one Brownian motion
+  on its own filtration, with remainder estimates of their own. They are gone. The formula is proved
+  once, for predictable coefficients and finitely many Brownian motions, and the case `X = B` holds on
+  any filtration. The chain rule for `f(t, X_t)` with one process is `HasItoDifferential.comp_time`,
+  and the product rule is an instance of the rule for two processes.
+- **First principles.** `f(t, B_t) - f(0, B_0) - ∫ (f_t + ½ f_xx) ds` was a local martingale for the
+  filtration with the null sets added. It is one for the filtration itself, because a continuous
+  adapted process that is a local martingale for a larger filtration is one for the smaller
+  (`isLocalMartingale_of_le_filtration`). The American put used the larger filtration and
+  descended at the end. It works on the Brownian filtration throughout, and the larger
+  one is deleted.
+- **Coherence.** The mean of `f(X_τ)` had three proofs. It has one,
+  `HasItoDifferential.integral_comp_eq`, which now also gives the integrability of `f(X_τ)` and asks
+  nothing of the filtration. That a Brownian motion is zero at time zero was proved beside Mathlib's
+  own statement of it.
+- **Inspired math.** Itô's formula with an `L²` stochastic term holds at every time up to the horizon,
+  for any square-integrable integrand, where it was stated at the horizon for a bounded one. The
+  density with constant volatility names its integrand. The density that makes the increments of one
+  period fair comes with their integrability.
+- **Prose against statement.** Some rows of the migration notes named a replacement that proves less
+  than the removed entry. They say now what is no longer stated. Two descriptions omitted that the
+  Brownian paths are continuous.
+- **Zero slop.** Eleven entries are removed in favour of the general ones, with about 14,600 lines of
+  the library.
+
+### Next work in order
+
+1. One name for the integral against a Brownian motion: the integral on the natural filtration is the
+   general one on that filtration. [#951]
+2. Itô's formula on `[0, ∞)` in one statement: the local martingale, equal on each horizon to the local
+   Itô integral of `f_x(·, B)`. [#951]
+3. The pathwise formulas and the formula with jumps ask for `f` in the older class `IsC12On`. Convert
+   them to `HasC12On`. [#951]
+4. The statements with a long list of derivative hypotheses take one hypothesis on `f` instead. [#951]
+
+## 2026-12-24 — corpus 1554, modules 1814 — finance models on one Itô differential, second part
+
+Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
+vacuous. One corpus entry had become weaker in the conversion and is restored. The findings below were
+fixed on the branch unless they appear under next work.
+
+- **Architectural ingenuity.** The Black–Scholes and the Bachelier model each proved that their pricing
+  law is unique. The reason is one: a price with the Itô differential `dS = ψ dB`, `ψ` without zeros,
+  is a martingale under a single law on the Brownian filtration
+  (`trim_eq_of_martingale_of_hasItoDifferential`). Both models are now a few lines. They need only that
+  the volatility is not zero, and for Black–Scholes that the initial price is not.
+- **Inspired math.** The short rate is a process on each path and solves its equation. The integrated
+  rate in the bond price is its integral over time, by integration by parts
+  (`mf-hull-white-rate-equation`). Gyöngy's theorem concludes that the two processes have the same laws,
+  from the uniqueness of the forward equation, where it gave the means of test functions before.
+- **Prose against statement.** Twenty-seven descriptions and scopes said that the short-rate equation is
+  cited and not proved. They say now that it is proved for constant volatility and continuous Brownian
+  paths. The entries on Dupire's formula and the gamma swap did not mention that the paths of the
+  Brownian motions are continuous.
+- **Coherence.** The integrated rate of the model without drift was defined beside the Ho–Lee rate, of
+  which it is the case of zero drift. The Doléans density of a constant had two proofs. The
+  exponential step after the horizon is stated for any filtration.
+- **Concept clarity.** The one Itô process of the library had no node on the blueprint. It has one,
+  `def:ito-differential`, and the models rest on it there too.
+- **Proof economy.** The older drift operator, the density-restricted uniqueness theorems and the
+  second construction of the short rate are gone. The library is about 2,500 lines shorter.
+
+### Next work in order
+
+1. Delete the older Itô formulas and state their entries with `HasItoDifferential`; then one name for the
+   integral against a Brownian motion. [#951]
+2. The existence and uniqueness of the pricing law is written twice, for a pricing measure and for a local
+   one, in both models. [#951]
+3. The driver of a constant market price of risk is a Brownian motion of any filtration, not only of
+   the natural one. The uniqueness theorem gives the pricing law of a local volatility model with
+   positive volatility. [#951]
+
 ## 2026-12-24 — corpus 1555, modules 1815 — Itô's formula for continuous semimartingales, and the Poisson integral
 
 Three reviewers split the eight lenses and read the branch. No theorem is false or vacuous. The findings

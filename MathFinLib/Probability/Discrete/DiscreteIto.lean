@@ -25,10 +25,8 @@ Summing over the steps of a path gives
 
 This is an identity for every sequence. It needs no derivative and no probability, because the
 remainder is defined by it. Itô's formula follows from it in the limit of fine partitions: there the
-squares `(ΔX)²` have the quadratic variation as limit, and for a smooth `f` the remainders vanish
-(`Probability/Brownian/Ito/ItoFormulaRemainder.lean`,
-`Probability/Brownian/Ito/ItoFormulaTDRemainder.lean`). A function of space alone is the case in
-which time does not move.
+squares `(ΔX)²` have the quadratic variation as limit, and for a smooth `f` the remainders vanish.
+A function of space alone is the case in which time does not move.
 
 ## Main definitions
 

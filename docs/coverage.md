@@ -538,6 +538,16 @@ default by the horizon with probability `p` each. Every joint default probabilit
 attained at some loading in `[0, 1]`. For `ρ² < 1` the probability of the second default given the
 first tends to `0` as the horizon shrinks.
 
+### One Itô formula (2026-12-24)
+
+The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite
+family of independent ones, of a filtration. `sc-thm-7.1.1` is the textbook theorem for every `C²`
+function, at all times up to the horizon at once, with the local Itô integral; `sc-thm-7.1.2` is the
+time-dependent one. The formulas for one Brownian motion on its own filtration are deleted, with the
+second construction of a localised Itô integral that they used. Removed entries and their
+replacements are listed in [migration-v3.md](migration-v3.md). The dated sections below this one
+record earlier states of the library and name declarations that no longer exist.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
@@ -4027,9 +4037,9 @@ finite-band proof includes both static replication and the Itô floating-leg ide
   `S_0` slot, compact range) — and `gammaSwapFairStrike_eq_integral` proves
   `2 E_Q[phi(S_T)]/(kappa T)`. For a driftless Itô forward confined throughout the horizon
   to the positive strike band, `gammaSwapFairStrike_eq_weightedVariance` equates that value
-  to the expected floating leg. Its absolute diffusion is bounded, adapted and continuous
-  along paths. The proof uses the existing Itô drift identity on a smooth localization of
-  the payoff, then Fubini to recover the expected path integral.
+  to the expected floating leg. The volatility may be unbounded and there may be several Brownian
+  motions. The proof is Itô's formula for the payoff of the forward, whose drift is half the
+  floating leg.
 
   Disclosed out of scope: the unbounded strip, the nonzero-rate factor `e^{2rT}`, the
   mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the source's
@@ -4071,35 +4081,22 @@ the mesh times the discounted grid losses. For a constant funding rate and conti
 positive intensity the rolls converge to the funded integral, equal to `Cox.cdsAnnuity`.
 The integral factorization holds separately for interval-integrable signed intensities.
 
-### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE (2026-11-30)
+### The Gaussian short rate solves its SDE, and the bond price satisfies the bond-price SDE
 
-Entry `mf-gaussian-short-rate-sde` (`benchmarks/interest_rates.json`), module
-`MathFinLib/Models/Rates/GaussianShortRateSDE.lean`. The Itô-process form of the Gaussian short
-rate, `Rates.gaussRatePath` (the deterministic part `HullWhite.deterministic` plus `σ·e^{−κt}`
-times the driver integral `∫₀ᵗ e^{κu} dB_u` of `Rates.gaussDriver`), solves its SDE as an
-identity of processes (`Rates.gaussRatePath_solves_sde`: drift `θ(t) − κ·r`, diffusion `σ`, by
-`ito_formula_adapted_unbounded_process`). At constant forcing `θ ≡ κθ_v` and `κ ≠ 0` the Vasicek
-affine form at remaining maturity `T − t` satisfies the bond-price SDE (`Rates.vasicekBondPrice_sde`):
-`dP/P = r·dt − vasicekBondB κ (T−t)·σ·dB`. The drift is the Vasicek pricing PDE read in calendar
-time, and the diffusion coefficient is `∂_r P = −vasicekBondB κ (T−t)·P` times `σ`. For `0 < κ`
-the Vasicek market's price of the unit payment is the affine form
-(`Rates.price_pay_vasicekMarket`, existing). For `0 < κ` and each `t ≤ T` the contract value `Contracts.bondPrice` of the Vasicek
-discount factor is almost surely the affine form at the library's short rate
-(`Rates.contracts_bondPrice_eq`). On the Wiener side, for `0 < κ` the library's Vasicek and
-Hull–White short rates are almost surely their deterministic part plus `σ·e^{−κt}` times the
-driver kernel's Wiener integral (`Rates.vasicekShortRate_ae_eq_driver`,
-`Rates.shortRate_ae_eq_driver`), and for `0 ≤ κ` the Vasicek kernel's Wiener integral is
-`e^{−κt}` times the driver kernel's (`Rates.wienerIntegralLp_kernel_eq`). Corpus: 935 → 936
-entries; 76 in `interest_rates.json`.
-
-`Rates.gaussDriver_ae_eq_wienerIntegralLp` identifies the Wiener and Itô drivers almost
-surely at each fixed time by uniqueness of the Riemann-sum limit in probability.
-`Rates.shortRate_ae_eq_gaussRatePath` identifies the Hull–White rate on that basis.
-For Vasicek, `Rates.contracts_bondPrice_eq_gaussRatePath` values the bond on the Itô path
-of the proved SDE. The fixed-time identification permits a different null set at each time.
-The Hull–White bond SDE with a
-time-dependent `θ(t)` (it needs the `θ`-dependent level coefficient) and the CIR volatility case
-`dP/P = r dt − B σ √r dz` are not treated.
+Entries `mf-hull-white-rate-equation` and `mf-gaussian-short-rate-sde`
+(`benchmarks/interest_rates.json`), module `MathFinLib/Models/Rates/GaussianShortRateSDE.lean`.
+`Rates.gaussRatePath` is the short rate on each continuous path of the Brownian motion, the
+deterministic part `HullWhite.deterministic` plus `e^{−κt} ∫₀ᵗ σ e^{κs} dB_s` with the Wiener
+integral by parts. It solves `dr = (θ(t) − κ r) dt + σ dB` for a continuous forcing and every real
+`κ` (`Rates.isScalarSDESolution_gaussRatePath`), and every solution agrees with it
+(`Rates.ae_forall_eq_gaussRatePath`). For `κ > 0` its value at a time is `HullWhite.shortRate` and
+its integral over `[0, T]` is `HullWhite.integratedRate`, almost surely
+(`Rates.shortRate_ae_eq_gaussRatePath`, `Rates.setIntegral_gaussRatePath_ae_eq_integratedRate`); for
+`κ = 0` the integral is `HoLee.bondRate`. The bond price with the discount factor of the solution is
+the affine function `HullWhite.bondFormula` of the current rate (`Rates.bondPrice_gaussRatePath`),
+and for `κ ≠ 0` it satisfies `dP = r P dt − vasicekBondB κ (T − t) σ P dB`
+(`Rates.hasItoDifferential_bondFormula`), with time-dependent forcing; Vasicek is the constant
+forcing. The CIR case `dP/P = r dt − B σ √r dB` is not treated.
 
 ### Ho–Lee as an HJM model, and the HJM integrability hypotheses derived (2026-12-07)
 
@@ -4672,10 +4669,11 @@ entry to the corpus.
   (`bondPrice_eq`), with the kernel `T−u` and its variance `∫₀ᵀ (T−u)² du = T³/3` shared with the
   driftless Gaussian model (`brownianIntegratedKernelLp_integral_sq`) and the mean identity `∫₀ᵀ (r₀ + ∫₀ˢ θ) ds =
   r₀T + ∫₀ᵀ θ(s)(T−s) ds` by integration by parts (`integratedMean_eq`). Cited: Ho & Lee (1986),
-  Brigo & Mercurio 2nd ed. §3.3.1. Disclosed out of scope: the integrated short rate is carried
-  in its Wiener representation, as in the Vasicek and Hull–White files, so the Ho–Lee SDE and
-  the swap of time integrals behind that representation are cited, not proved; the bond price at
-  `t > 0`, calibration of `θ` to an initial curve and a change of measure are not treated.
+  Brigo & Mercurio 2nd ed. §3.3.1. The integrated short rate is carried in its Wiener
+  representation, as in the Vasicek and Hull–White files; for continuous Brownian paths it is almost
+  surely the time integral of the solution of the Ho–Lee equation (`mf-hull-white-rate-equation` at
+  `κ = 0`). The bond price at `t > 0`, calibration of `θ` to an initial curve and a change of measure
+  are not treated.
   Axioms-clean, `full`.
 
   Follow-up additions in the same module: the constant-drift coefficient
@@ -4683,11 +4681,11 @@ entry to the corpus.
   `∫₀ᵀ θ·(T−s) ds = θ·T²/2`, by the reflection substitution
   (`integral_const_driftLoading`)); the
   zero-drift identification `bondPrice_zero_drift` (at `θ ≡ 0` the Ho–Lee price is the driftless
-  price `brownianBondPrice_eq` of `VasicekZeroMeanReversionLimit.lean`); and the bridge
+  price `exp(−r₀T + σ²T³/6)`); and the bridge
   `tendsto_vasicekBondPrice_hoLee`: the Vasicek closed form at long-run level `θ/κ` — the level
   rescaling that lets the drift `κ(θ/κ − r) → θ` survive vanishing mean reversion — tends to the
   constant-drift Ho–Lee price as `κ → 0⁺`. A limit of the closed forms, not of random variables;
-  at level `0` the limit is the driftless price instead (`tendsto_vasicekBondPrice_brownianBondPrice`),
+  at a fixed level the limit is the driftless price instead (`tendsto_vasicekBondPrice_zero_drift`),
   so the level, not the limit, carries the drift. The two added theorems carry curated
   `#print axioms` guards in `MathFinLib/AxiomAudit.lean`.
 
@@ -5423,8 +5421,8 @@ split by area. What each bridge proves, by area:
   `σ²B(S)²/2` (`mf-hull-white-forward-measure-short-rate`, `mf-hull-white-futures-forward-gap`;
   #68 for the instantaneous short rate only). The inflation reconstitution factor has mean one
   under that measure (`mf-inflation-hw-reconstitution-normaliser`); the reconstitution formula is
-  not derived. Throughout, rates are carried in their Wiener representation: that it solves the
-  SDE is cited, not proved.
+  not derived. Throughout, rates are carried in their Wiener representation, for continuous Brownian
+  paths almost surely the solution of the rate equation (`mf-hull-white-rate-equation`).
 - **Curves and affine models** (`interest_rates.json`). The Vasicek yield in Nelson–Siegel slope
   factors, with its short and long ends (`mf-vasicek-yield-nelson-siegel-factors`,
   `mf-vasicek-yield-curve-ends`); the affine bond PDE from the Riccati equations, for the CIR closed
@@ -5565,9 +5563,9 @@ split by area. What each bridge proves, by area:
   (`mf-binomial-price-path-measure`); merged Poisson arrivals (one-time marginal) and thinning from
   i.i.d. marks, with the jump count of a Merton-type jump-diffusion split by a
   set of jump sizes (`pp-thm-3.3.9`, `mf-poisson-thinning-iid-marks`, `mf-merton-jump-count-split`); Picard iterates as an a.e.
-  decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity for
-  the constructed process at every `τ ≤ T`, and the conditional route applied to it
-  (`mf-ito-drift-expectation-constructed`, `mf-ito-drift-expectation-discrete-route`; #290).
+  decomposition (removed on 2026-12-24 with the earlier theory); the Itô–drift expectation identity at
+  every `τ ≤ T` for a process with bounded coefficients (`mf-ito-drift-expectation-constructed`;
+  #290).
 - **Portfolio and performance** (`portfolio_and_performance.json`). Markowitz first-order conditions
   are sufficient for the global minimum, by the convex-QP KKT hub (`mf-markowitz-lagrangian-sufficient`,
   `mf-markowitz-variance-random-returns`, `mf-markowitz-two-asset-variance-of-returns`,
@@ -5614,8 +5612,8 @@ commits after the values review of 2026-10-21 (`docs/values-review.md`). Seven e
   `ln S_T = m_T + σ∫₀ᵀ e^{−κ(T−s)} dB_s`, `E[S_T] = exp(m_T + v_T/2)` for `κ > 0`, with
   `m_T = vasicekSDEMean` and `v_T = vasicekSDEVariance` (`schwartzFuturesPrice_eq_integral`): Mathlib's
   `mgf_gaussianReal` at `1` composed with the derived Gaussian law of the representation
-  (`vasicekShortRate_hasLaw_gaussian`). That the representation solves the Schwartz (1997)
-  log-price SDE is cited, not proved, as for `mf-vasicek-sde-terminal-gaussian`. The long-maturity
+  (`vasicekShortRate_hasLaw_gaussian`). The Schwartz (1997) log-price equation is the Vasicek
+  equation, solved in `mf-hull-white-rate-equation`. The long-maturity
   limit `tendsto_schwartzFuturesPrice_atTop` (through
   `tendsto_vasicekSDEVariance_atTop` in `Models/Rates/VasicekSDE`) is proved but not benchmarked.
   The expectation is under the given measure, read as the pricing measure; that the futures price
@@ -6764,26 +6762,24 @@ One entry added, `sc-ito-integral-against-drifted-price` (`full`). Corpus 373 �
 
 `Pricing/PricePathDrift.lean` adds `S = S₀ + ∫b ds + (σ●B)` next to the driftless
 `MarketCompletenessInPrice.pricePath`, which is unchanged, so nothing downstream of it moves.
-The drift is `driftContinuousMod`, the pathwise object the Girsanov track built. No second
-time-integral is constructed. `∫ψ dS` is `gainsDrift`, the drift integral of `ψb` plus
+The drift is `AdaptedDrift.driftPath`, the pathwise integral of the representative of `b`, stopped
+at `T`. `∫ψ dS` is `gainsDrift`, the drift integral of `ψb` plus
 `itoIntegralAgainstCLM`.
 
 `gainsDrift_eq_setIntegral`, the entry, proves the gains are a.e. `∫₀ᵀ ψ(s,ω) b(s,ω) ds + ∫ψ dM`.
-The Itô half holds by definition. The work is on the drift half: `driftContinuousMod_eq_setIntegral`
-identifies the limit object for an `L²` integrand, and `ae_slice_of_ae_trim` moves the
+The Itô half holds by definition. The work is on the drift half: `ae_slice_of_ae_trim` moves the
 `trim`-a.e. identity `toLp (ψb) = ψb` onto a.e. path. Predictability makes the set measurable,
-which is what lets the two a.e. quantifiers swap. `pricePathDrift_eq_setIntegral` is the same
-identification for the price itself.
+which is what lets the two a.e. quantifiers swap. `pricePathDrift_eq_setIntegral` reads the
+price the same way.
 
 `b = 0` recovers the driftless objects a.e. (`pricePathDrift_zero_drift`,
-`gainsDrift_zero_drift`), not definitionally. `driftContinuousMod 0` is a `limUnder` along a chosen
-approximating sequence, and nothing makes that sequence vanish pointwise.
+`gainsDrift_zero_drift`), not definitionally: the representative of `0` vanishes only almost
+everywhere.
 `memLp_mul_zero_drift` shows the side condition holds for every holding at `b = 0`, so
 `gainsDrift_zero_drift` discharges it rather than assuming it.
 
 Scope. `ψb ∈ L²(trim)` is a hypothesis. Square-integrability against the bracket does not imply
-it, and `L²` is more than a pathwise integral needs. It is what `driftContinuousMod`'s domain
-asks for. The drift term also reads `ψ` where the bracket does not: a holding in `L²(σ²·trim)` is
+it, and `L²` is more than a pathwise integral needs. The drift term also reads `ψ` where the bracket does not: a holding in `L²(σ²·trim)` is
 determined only where `σ ≠ 0`, while `∫ψb ds` reads it wherever `b ≠ 0`. On `{σ = 0, b ≠ 0}` the
 gains depend on the representative, not only on the class. That is the set where a drift can be
 collected without risk. For a discounted price, no arbitrage forces `b = σλ` and then it is
@@ -9335,6 +9331,32 @@ before the ex-date), which for `r ≥ 0` would follow from optional sampling of 
 value on each side of the ex-date and for `r < 0` is false; and Black's printed escrowed-spot
 substitution for the leg maturing at `T`, which prices the same forward but a different European
 value than the exact shifted-strike price the lower bound uses.
+
+### Proportional transaction costs and shadow prices on a finite space (2026-12-25)
+
+Three `full` entries in `benchmarks/portfolio_and_performance.json`.
+
+`mf-shadow-price-finite`, in `MathFinLib/Choice/Utility/ShadowPrice.lean`: on a finite probability
+space, a consumption plan that is optimal with adapted bid and ask prices is optimal without spread
+at some adapted price between them, and that price gives a consistent price system
+(`exists_shadowPrice_of_qualification`). The utilities live on upper sets of consumption levels,
+and either some plan consumes inside every domain or the optimal plan is at the bottom of every
+domain. Two corollaries need no such hypothesis: utilities of nonnegative consumption, with a
+positive bid at date 0 and nonnegative endowments (`exists_shadowPrice`), and a utility finite on
+the whole line at the last date (`exists_shadowPrice_of_domain_eq_univ`).
+
+`mf-shadow-price-finite-counterexample`, in `ShadowPriceCounterexample.lean`: without the
+hypothesis the conclusion can fail. With `√(c − 1/2)` on `[1/2, ∞)` at date 0 there is an optimum and
+no shadow price (`not_exists_shadowPrice`).
+
+`mf-transaction-costs-only-restrict`, in `MathFinLib/Pricing/ProportionalCosts.lean`: in the market
+with proportional costs in continuous time (`ProportionalCostMarket`), a strategy that is
+self-financing with costs satisfies the budget without spread at every càdlàg price between bid and
+ask, and its liquidation value is at most its value at that price
+(`IsSelfFinancing.budget_of_mem_spread`, `liquidation_le`).
+
+The blueprint node `thm:shadow-price-finite` was reworded: the condition on consumption is part of its
+statement.
 
 ## History
 

@@ -46,11 +46,14 @@ derivative in time.
   many processes, of class `C^{1,2}` on an open set that the path does not leave.
 * `HasItoDifferential.comp_of_isOpen`, `HasItoDifferential.comp`: the same for a function of the
   processes alone, of class `C²` on an open set, and on the whole space.
+* `HasItoDifferential.comp_time`, `HasItoDifferential.comp_time₂`: the formula for a function of
+  time and one or two processes, in the ordinary partial derivatives.
 * `HasItoDifferential.linearCombination`, `HasItoDifferential.sum`: linear combinations and sums.
 * `HasItoDifferential.mul_sub_min`: the gain of a position that is opened at a date.
 * `HasItoDifferential.mul`, `HasItoDifferential.inv`, `HasItoDifferential.div`: product,
   reciprocal and quotient.
-* `HasItoDifferential.drift_add_brownian`: Brownian motion with drift.
+* `HasItoDifferential.drift_add_brownian`, `HasItoDifferential.single_brownian`: Brownian motion
+  with drift, and one Brownian motion.
 * `HasItoDifferential.exp_driftPath`: the exponential of a time integral, a bank account.
 * `HasItoDifferential.unique`: uniqueness of the coefficients.
 * `HasItoDifferential.ae_forall_eq`: the equation, with any versions of the coefficients.
@@ -64,6 +67,9 @@ derivative in time.
   Theorem 3.3.6
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII],
   §4.4 (Itô processes) and §4.6 (several variables, the product rule)
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Chapter 7
+* [B. Øksendal, *Stochastic Differential Equations*][Oksendal2003], §7.4
+* [D. Revuz and M. Yor, *Continuous Martingales and Brownian Motion*][RevuzYor], §IV.3
 
 ## Tags
 
@@ -415,6 +421,15 @@ theorem drift_add_brownian (hB : IsBrownianFamily B ℱ μ)
     rw [AdaptedDrift.driftPath_const, Finset.sum_congr rfl fun j _ ↦ h4 j, Finset.sum_sub_distrib]
     ring
 
+/-- **One Brownian motion is an Itô process** with no drift and the volatility `1`. -/
+theorem single_brownian [Unique J] (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) :
+    HasItoDifferential hB T (B default) (fun _ _ ↦ 0) fun _ _ _ ↦ 1 :=
+  (drift_add_brownian hB hBc T 0 fun _ ↦ 1).congr
+    (ae_of_all _ fun _ _ _ ↦ by simp only [Fintype.sum_unique, zero_mul, zero_add, one_mul])
+    (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+
 /-- A process with an Itô differential has an adapted version with every path continuous. -/
 theorem exists_version (h : HasItoDifferential hB T X a σ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) :
@@ -761,6 +776,104 @@ theorem comp_scalar (hX : HasItoDifferential hB T X a σ) {V : Set ℝ} (hV : Is
     simp only [Function.comp_def, Finset.univ_unique, Finset.sum_singleton,
       PUnit.default_eq_unit, h1 (fun _ ↦ X s ω) (h s hs.2)]
 
+/-- **Itô's formula for a function of time and one process.** For `f(t,x)` with continuous `f_t`,
+`f_x` and `f_xx`, `df(t,X) = (f_t + f_x a + ½ f_xx ∑ⱼ σⱼ²) dt + ∑ⱼ f_x σⱼ dBʲ`. -/
+theorem comp_time (hX : HasItoDifferential hB T X a σ) {f f_t f_x f_xx : ℝ → ℝ → ℝ}
+    (hf_t : ∀ t x, HasDerivAt (fun s ↦ f s x) (f_t t x) t)
+    (hf_x : ∀ t x, HasDerivAt (fun u ↦ f t u) (f_x t x) x)
+    (hf_xx : ∀ t x, HasDerivAt (fun u ↦ f_x t u) (f_xx t x) x)
+    (hfc : Continuous fun p : ℝ × ℝ ↦ f p.1 p.2)
+    (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
+    (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
+    (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :
+    HasItoDifferential hB T (fun t ω ↦ f t (X t ω))
+      (fun s ω ↦ f_t s (X s ω) + f_x s (X s ω) * a s ω
+        + 1 / 2 * (f_xx s (X s ω) * ∑ j, σ j s ω * σ j s ω))
+      fun j s ω ↦ f_x s (X s ω) * σ j s ω :=
+  (comp_time_of_isOpen hBc h0 (fun _ : Unit ↦ hX) isOpen_univ
+    (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
+      (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
+      hf_xxc.continuousOn) (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp [itoDriftND])
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp
+
+/-- **Itô's formula for a function of time and two processes.** For `f(t,x,y)` with continuous
+`f_t`, `f_x`, `f_y`, `f_xx`, `f_xy = ∂_y f_x`, `f_yx = ∂_x f_y` and `f_yy`,
+`df(t,X,Y) = (f_t + f_x a + f_y b + ½ (f_xx ∑σ² + (f_xy + f_yx) ∑στ + f_yy ∑τ²)) dt
++ ∑ⱼ (f_x σⱼ + f_y τⱼ) dBʲ`. -/
+theorem comp_time₂ (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
+    {f f_t f_x f_y f_xx f_xy f_yx f_yy : ℝ → ℝ → ℝ → ℝ}
+    (hf_t : ∀ t x y, HasDerivAt (fun s ↦ f s x y) (f_t t x y) t)
+    (hf_x : ∀ t x y, HasDerivAt (fun u ↦ f t u y) (f_x t x y) x)
+    (hf_y : ∀ t x y, HasDerivAt (fun v ↦ f t x v) (f_y t x y) y)
+    (hf_xx : ∀ t x y, HasDerivAt (fun u ↦ f_x t u y) (f_xx t x y) x)
+    (hf_xy : ∀ t x y, HasDerivAt (fun v ↦ f_x t x v) (f_xy t x y) y)
+    (hf_yx : ∀ t x y, HasDerivAt (fun u ↦ f_y t u y) (f_yx t x y) x)
+    (hf_yy : ∀ t x y, HasDerivAt (fun v ↦ f_y t x v) (f_yy t x y) y)
+    (hfc : Continuous fun p : ℝ × ℝ × ℝ ↦ f p.1 p.2.1 p.2.2)
+    (hf_tc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_t p.1 p.2.1 p.2.2)
+    (hf_xc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_x p.1 p.2.1 p.2.2)
+    (hf_yc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_y p.1 p.2.1 p.2.2)
+    (hf_xxc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_xx p.1 p.2.1 p.2.2)
+    (hf_xyc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_xy p.1 p.2.1 p.2.2)
+    (hf_yxc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_yx p.1 p.2.1 p.2.2)
+    (hf_yyc : Continuous fun p : ℝ × ℝ × ℝ ↦ f_yy p.1 p.2.1 p.2.2) :
+    HasItoDifferential hB T (fun t ω ↦ f t (X t ω) (Y t ω))
+      (fun s ω ↦ f_t s (X s ω) (Y s ω) + f_x s (X s ω) (Y s ω) * a s ω
+        + f_y s (X s ω) (Y s ω) * b s ω
+        + (1 / 2) * (f_xx s (X s ω) (Y s ω) * ∑ j, σ j s ω * σ j s ω
+          + (f_xy s (X s ω) (Y s ω) + f_yx s (X s ω) (Y s ω)) * ∑ j, σ j s ω * τ j s ω
+          + f_yy s (X s ω) (Y s ω) * ∑ j, τ j s ω * τ j s ω))
+      fun j s ω ↦ f_x s (X s ω) (Y s ω) * σ j s ω + f_y s (X s ω) (Y s ω) * τ j s ω := by
+  have hP : Continuous fun p : ℝ × (Fin 2 → ℝ) ↦ ((p.1, p.2 0, p.2 1) : ℝ × ℝ × ℝ) := by
+    fun_prop
+  have htime (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
+      (fun p : ℝ × (Fin 2 → ℝ) ↦ f p.1 (p.2 0) (p.2 1)) (f_t p.1 (p.2 0) (p.2 1)) p (1, 0) := by
+    have h : HasDerivAt (fun s ↦ f (p.1 + s) (p.2 0) (p.2 1)) (f_t p.1 (p.2 0) (p.2 1)) 0 :=
+      HasDerivAt.comp_const_add (f := fun s ↦ f s (p.2 0) (p.2 1)) p.1 0
+        (by rw [add_zero]; exact hf_t p.1 (p.2 0) (p.2 1))
+    simpa [HasLineDerivAt] using h
+  have h0x {v v' : ℝ → ℝ → ℝ → ℝ} (hv : ∀ t x y, HasDerivAt (fun u ↦ v t u y) (v' t x y) x)
+      (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
+      (fun p : ℝ × (Fin 2 → ℝ) ↦ v p.1 (p.2 0) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) p
+        (0, Pi.single 0 1) := by
+    have h : HasDerivAt (fun s ↦ v p.1 (p.2 0 + s) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) 0 :=
+      HasDerivAt.comp_const_add (f := fun u ↦ v p.1 u (p.2 1)) (p.2 0) 0
+        (by rw [add_zero]; exact hv p.1 (p.2 0) (p.2 1))
+    simpa [HasLineDerivAt, Pi.single_apply] using h
+  have h1y {v v' : ℝ → ℝ → ℝ → ℝ} (hv : ∀ t x y, HasDerivAt (fun u ↦ v t x u) (v' t x y) y)
+      (p : ℝ × (Fin 2 → ℝ)) : HasLineDerivAt ℝ
+      (fun p : ℝ × (Fin 2 → ℝ) ↦ v p.1 (p.2 0) (p.2 1)) (v' p.1 (p.2 0) (p.2 1)) p
+        (0, Pi.single 1 1) := by
+    have h : HasDerivAt (fun s ↦ v p.1 (p.2 0) (p.2 1 + s)) (v' p.1 (p.2 0) (p.2 1)) 0 :=
+      HasDerivAt.comp_const_add (f := fun u ↦ v p.1 (p.2 0) u) (p.2 1) 0
+        (by rw [add_zero]; exact hv p.1 (p.2 0) (p.2 1))
+    simpa [HasLineDerivAt, Pi.single_apply] using h
+  have hf : HasC12On (fun p : ℝ × (Fin 2 → ℝ) ↦ f p.1 (p.2 0) (p.2 1))
+      (fun p ↦ f_t p.1 (p.2 0) (p.2 1))
+      ![fun p ↦ f_x p.1 (p.2 0) (p.2 1), fun p ↦ f_y p.1 (p.2 0) (p.2 1)]
+      ![![fun p ↦ f_xx p.1 (p.2 0) (p.2 1), fun p ↦ f_xy p.1 (p.2 0) (p.2 1)],
+        ![fun p ↦ f_yx p.1 (p.2 0) (p.2 1), fun p ↦ f_yy p.1 (p.2 0) (p.2 1)]]
+      Set.univ :=
+    ⟨fun p _ ↦ htime p, Fin.forall_fin_two.2 ⟨fun p _ ↦ h0x hf_x p, fun p _ ↦ h1y hf_y p⟩,
+      Fin.forall_fin_two.2
+        ⟨Fin.forall_fin_two.2 ⟨fun p _ ↦ h0x hf_xx p, fun p _ ↦ h1y hf_xy p⟩,
+          Fin.forall_fin_two.2 ⟨fun p _ ↦ h0x hf_yx p, fun p _ ↦ h1y hf_yy p⟩⟩,
+      (hfc.comp hP).continuousOn, (hf_tc.comp hP).continuousOn,
+      Fin.forall_fin_two.2 ⟨(hf_xc.comp hP).continuousOn, (hf_yc.comp hP).continuousOn⟩,
+      Fin.forall_fin_two.2
+        ⟨Fin.forall_fin_two.2 ⟨(hf_xxc.comp hP).continuousOn, (hf_xyc.comp hP).continuousOn⟩,
+          Fin.forall_fin_two.2 ⟨(hf_yxc.comp hP).continuousOn, (hf_yyc.comp hP).continuousOn⟩⟩⟩
+  refine (comp_time_of_isOpen hBc h0 (X := ![X, Y]) (a := ![a, b]) (σ := ![σ, τ])
+    (Fin.forall_fin_two.2 ⟨hX, hY⟩) isOpen_univ hf
+    (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp [Fin.sum_univ_two]
+  have hc : ∑ j, τ j s ω * σ j s ω = ∑ j, σ j s ω * τ j s ω :=
+    Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
+  simp only [itoDriftND, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, hc]
+  ring
+
 /-- **The differential of an exponential.** If `dL = ℓ dt + ∑ⱼ σⱼ dBʲ`, then
 `d(e^L) = (ℓ + ½ ∑ⱼ σⱼ²) e^L dt + ∑ⱼ σⱼ e^L dBʲ`. -/
 theorem rexp {L ℓ : ℝ≥0 → Ω → ℝ} (hL : HasItoDifferential hB T L ℓ σ) :
@@ -790,32 +903,17 @@ theorem exp_driftPath (hB : IsBrownianFamily B ℱ μ) {ρ : ℝ≥0 → Ω → 
 theorem mul (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ) :
     HasItoDifferential hB T (fun t ω ↦ X t ω * Y t ω)
       (fun s ω ↦ X s ω * b s ω + Y s ω * a s ω + ∑ j, σ j s ω * τ j s ω)
-      fun j s ω ↦ X s ω * τ j s ω + Y s ω * σ j s ω := by
-  let e (i : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
-  have hd1 (y : Fin 2 → ℝ) : fderiv ℝ (fun y ↦ e 0 y * e 1 y) y = e 0 y • e 1 + e 1 y • e 0 :=
-    ((e 0).hasFDerivAt.mul (e 1).hasFDerivAt).fderiv
-  have h1 (i : Fin 2) (y : Fin 2 → ℝ) :
-      pd (fun y ↦ e 0 y * e 1 y) i y = ![y 1, y 0] i := by
-    rw [pd, hd1]
-    fin_cases i <;> simp [e]
-  have h2 (i k : Fin 2) (y : Fin 2 → ℝ) :
-      pd2 (fun y ↦ e 0 y * e 1 y) i k y = !![0, 1; 1, 0] i k := by
-    have : fderiv ℝ (fun y ↦ e 0 y * e 1 y) = fun y ↦ e 0 y • e 1 + e 1 y • e 0 := funext hd1
-    have hd : HasFDerivAt (fun y ↦ e 0 y • e 1 + e 1 y • e 0)
-        ((e 0).smulRight (e 1) + (e 1).smulRight (e 0)) y :=
-      ((e 0).hasFDerivAt.smul_const (e 1)).add ((e 1).hasFDerivAt.smul_const (e 0))
-    rw [pd2, this, hd.fderiv]
-    fin_cases i <;> fin_cases k <;> simp [e]
-  have h := comp (X := ![X, Y]) (a := ![a, b]) (σ := ![σ, τ]) hBc h0
-    (fun i ↦ by fin_cases i <;> assumption) ((e 0).contDiff.mul (e 1).contDiff)
-  refine h.congr (ae_of_all _ fun ω t _ ↦ by simp [e]) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
-    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_
-  · simp only [generator, h1, h2, Fin.sum_univ_two]
-    simp [mul_comm]
-    ring
-  · simp only [h1, Fin.sum_univ_two]
-    simp
-    ring
+      fun j s ω ↦ X s ω * τ j s ω + Y s ω * σ j s ω :=
+  (comp_time₂ hBc h0 hX hY (f := fun _ x y ↦ x * y) (f_t := fun _ _ _ ↦ 0)
+    (f_x := fun _ _ y ↦ y) (f_y := fun _ x _ ↦ x) (f_xx := fun _ _ _ ↦ 0) (f_xy := fun _ _ _ ↦ 1)
+    (f_yx := fun _ _ _ ↦ 1) (f_yy := fun _ _ _ ↦ 0)
+    (fun _ _ _ ↦ hasDerivAt_const _ _) (fun _ _ y ↦ hasDerivAt_mul_const y)
+    (fun _ x _ ↦ hasDerivAt_const_mul x) (fun _ _ _ ↦ hasDerivAt_const _ _)
+    (fun _ _ y ↦ hasDerivAt_id' y) (fun _ x _ ↦ hasDerivAt_id' x)
+    (fun _ _ _ ↦ hasDerivAt_const _ _) (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)
+    (by fun_prop) (by fun_prop) (by fun_prop) (by fun_prop)).congr
+    (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by beta_reduce; ring)
+    fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by beta_reduce; ring
 
 /-- **The reciprocal of a process that does not vanish.** For `dN = ν dt + ∑ⱼ ηⱼ dBʲ` with
 `N_t ≠ 0` for all `t ≤ T`, almost surely,
