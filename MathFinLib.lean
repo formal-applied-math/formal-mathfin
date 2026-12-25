@@ -117,7 +117,11 @@ public import MathFinLib.Probability.Jumps.PoissonCompensatedJumpQV
 public import MathFinLib.Probability.Jumps.PoissonCompensatedClip
 public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 -- Random measures with a deterministic intensity, measures of jumps, and the Itô–Lévy formula
+public import MathFinLib.Probability.Analysis.NatValuedMeasure
 public import MathFinLib.Probability.Jumps.JumpIntensity
+public import MathFinLib.Probability.Jumps.JumpMeasure
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureAtoms
+public import MathFinLib.Probability.Jumps.MarkedPointMeasure
 -- QV of an Itô process: drift contributes nothing (Saporito 7.4.5)
 public import MathFinLib.Probability.Brownian.Ito.ItoProcessQV
 public import MathFinLib.Probability.Gaussian.GaussianMoments
