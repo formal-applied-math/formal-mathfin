@@ -669,8 +669,6 @@ graph TD
   optionalDecompositionContinuous["Optional decomposition in continuous time"]:::proved
   predictableDensity["The predictable density of a process of finite variation"]:::proved
   predictableProjection["The predictable projection"]:::proved
-  sabrAbsorbedExistence["Existence of the absorbed SABR process"]:::proved
-  sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
   specialSemimartingale["Special semimartingales and their canonical decomposition"]:::proved
   stateEquationComparison["Sub- and supersolutions bound the law of a diffusion in an open set"]:::proved
   timeDependentVolMarket["Black–Scholes with a deterministic volatility clock is a market"]:::proved
@@ -717,6 +715,8 @@ graph TD
   itoFormulaC2["Itô's formula for Brownian motion"]:::proved
   itoProductRule["Itô's product rule"]:::proved
   perpetualAmerican["Perpetual American option"]:::proved
+  sabrAbsorbedExistence["Existence of the absorbed SABR process"]:::proved
+  sabrAbsorbedUniqueness["Pathwise uniqueness of the absorbed SABR process"]:::proved
   sellerPriceProcess["The seller's price process"]:::proved
   varianceOptimalHedgeJumps["The variance-optimal hedge when prices jump"]:::proved
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
@@ -2113,7 +2113,6 @@ graph TD
   quadraticCovariation --> deltaHedgeJumps
   holdingGainsJumps --> deltaHedgeJumps
   itoFormulaJumps --> deltaHedgeJumps
-  pathwiseItoFormula --> deltaHedgeJumps
   quadraticCovariation --> deltaHedgeJumps
   emm --> dynamicMarketGridSuperhedging
   market --> dynamicMarketGridSuperhedging
@@ -2200,6 +2199,9 @@ graph TD
   gaussianValueAtRisk --> gaussianExpectedShortfall
   quantile --> gaussianExpectedShortfall
   standardNormalCdf --> gaussianExpectedShortfall
+  valueAtRisk --> gaussianExpectedShortfall
+  gaussianQuantile --> gaussianExpectedShortfall
+  quantileTransform --> gaussianExpectedShortfall
   rockafellarUryasev --> gaussianExpectedShortfall
   brownianMotion --> girsanovBrownianCharacterisation
   continuousDoleansExponential --> girsanovBrownianCharacterisation
@@ -2237,9 +2239,6 @@ graph TD
   fullHorizonItoIntegral --> hoLeeHjm
   hjmModel --> hoLeeHjm
   itoIntegralClm --> hoLeeHjm
-  simpleItoIntegral --> hoLeeHjm
-  wienerIntegral --> hoLeeHjm
-  isometryExtension --> hoLeeHjm
   market --> insuredMarket
   pricingMeasure --> insuredMarket
   oneDateMarket --> insuredMarket
@@ -2256,7 +2255,6 @@ graph TD
   generalSemimartingaleIntegral --> itoFormulaContinuousSemimartingales
   itoFormulaJumps --> itoFormulaContinuousSemimartingales
   localMartingaleIntegrator --> itoFormulaContinuousSemimartingales
-  pathwiseItoFormula --> itoFormulaContinuousSemimartingales
   quadraticCovariation --> itoFormulaContinuousSemimartingales
   brownianFamily --> itoFormulaFamilyRandomStart
   brownianMotion --> itoFormulaFamilyRandomStart
@@ -2381,7 +2379,6 @@ graph TD
   itoFormulaJumps --> semimartingaleSmoothImage
   jumpIntegralLocalMartingale --> semimartingaleSmoothImage
   localMartingaleIntegrator --> semimartingaleSmoothImage
-  pathwiseItoFormula --> semimartingaleSmoothImage
   quadraticCovariation --> semimartingaleSmoothImage
   contract --> smileNoArbitrage
   contractValue --> smileNoArbitrage
@@ -2400,7 +2397,6 @@ graph TD
   quadraticCovariation --> stochasticExponentialEquation
   stochasticExponential --> stochasticExponentialEquation
   itoFormulaJumps --> stochasticExponentialEquation
-  pathwiseItoFormula --> stochasticExponentialEquation
   productRuleJumps --> stochasticExponentialEquation
   quadraticCovariation --> stochasticExponentialEquation
   brownianMotion --> stochasticFubini
@@ -2523,6 +2519,7 @@ graph TD
   contract --> bsCall
   contractValue --> bsCall
   filteredBrownianMotion --> bsCall
+  fullHorizonItoIntegral --> bsCall
   gbm --> bsCall
   itoIntegralClm --> bsCall
   market --> bsCall
@@ -2544,7 +2541,6 @@ graph TD
   finiteVariationLocalMartingale --> compensator
   jumpIntegralLocalMartingale --> compensator
   localMartingaleIntegrator --> compensator
-  pathwiseItoFormula --> compensator
   quadraticCovariation --> compensator
   stochasticExponentialEquation --> compensator
   contractValue --> counterpartyCollateralMonotone
@@ -2672,7 +2668,6 @@ graph TD
   jumpIntegralLocalMartingale --> integrabilityContinuousSemimartingale
   localMartingaleIntegral --> integrabilityContinuousSemimartingale
   localMartingaleIntegrator --> integrabilityContinuousSemimartingale
-  pathwiseItoFormula --> integrabilityContinuousSemimartingale
   quadraticCovariation --> integrabilityContinuousSemimartingale
   semimartingaleIntegral --> integrabilityContinuousSemimartingale
   quantile --> irbValueAtRisk
@@ -2713,7 +2708,6 @@ graph TD
   itoFormulaJumps --> itoLevyFormula
   localMartingaleIntegral --> itoLevyFormula
   localMartingaleIntegrator --> itoLevyFormula
-  pathwiseItoFormula --> itoLevyFormula
   quadraticCovariation --> itoLevyFormula
   semimartingaleIntegral --> itoLevyFormula
   brownianFamily --> itoProcessByPartsFiniteVariation
@@ -2760,7 +2754,6 @@ graph TD
   localMartingaleIntegral --> jumpDiffusionPriceEquation
   localMartingaleIntegrator --> jumpDiffusionPriceEquation
   mertonRiskNeutralDrift --> jumpDiffusionPriceEquation
-  pathwiseItoFormula --> jumpDiffusionPriceEquation
   quadraticCovariation --> jumpDiffusionPriceEquation
   semimartingaleIntegral --> jumpDiffusionPriceEquation
   stochasticExponentialEquation --> jumpDiffusionPriceEquation
@@ -2791,7 +2784,6 @@ graph TD
   jumpIntegralLocalMartingale --> kazamakiBmo
   localMartingaleIntegral --> kazamakiBmo
   localMartingaleIntegrator --> kazamakiBmo
-  pathwiseItoFormula --> kazamakiBmo
   quadraticCovariation --> kazamakiBmo
   semimartingaleIntegral --> kazamakiBmo
   integralOperator --> localTimeExists
@@ -2801,7 +2793,6 @@ graph TD
   quadraticCovariation --> localTimeExists
   itoFormulaContinuousSemimartingales --> localTimeExists
   localMartingaleIntegrator --> localTimeExists
-  pathwiseItoFormula --> localTimeExists
   quadraticCovariation --> localTimeExists
   emeryTopology --> martingaleIntegralsClosed
   integralOperator --> martingaleIntegralsClosed
@@ -2813,7 +2804,6 @@ graph TD
   pricingMeasure --> quotesMarketRealisation
   smileNoArbitrage --> quotesMarketRealisation
   brownianMotion --> runningMinimumDrift
-  brownianNaturalFiltration --> runningMinimumDrift
   continuousDoleansExponential --> runningMinimumDrift
   filteredBrownianMotion --> runningMinimumDrift
   fullHorizonItoIntegral --> runningMinimumDrift
@@ -2856,7 +2846,6 @@ graph TD
   pathCovariation --> stochasticLogarithm
   quadraticCovariation --> stochasticLogarithm
   stochasticExponential --> stochasticLogarithm
-  pathwiseItoFormula --> stochasticLogarithm
   quadraticCovariation --> stochasticLogarithm
   stochasticExponentialEquation --> stochasticLogarithm
   brownianMotion --> stoppedLocalItoEnergy
@@ -2979,7 +2968,6 @@ graph TD
   compensator --> girsanovSemimartingale
   jumpIntegralLocalMartingale --> girsanovSemimartingale
   localMartingaleIntegrator --> girsanovSemimartingale
-  pathwiseItoFormula --> girsanovSemimartingale
   quadraticCovariation --> girsanovSemimartingale
   blackScholesLaw --> hestonBsMarketLimit
   brownianMotion --> hestonBsMarketLimit
@@ -3133,7 +3121,6 @@ graph TD
   compensator --> predictableDensity
   jumpIntegralLocalMartingale --> predictableDensity
   localMartingaleIntegrator --> predictableDensity
-  pathwiseItoFormula --> predictableDensity
   quadraticCovariation --> predictableDensity
   integralOperator --> predictableProjection
   localMartingale --> predictableProjection
@@ -3142,29 +3129,8 @@ graph TD
   compensator --> predictableProjection
   jumpIntegralLocalMartingale --> predictableProjection
   localMartingaleIntegrator --> predictableProjection
-  pathwiseItoFormula --> predictableProjection
   predictableSection --> predictableProjection
   quadraticCovariation --> predictableProjection
-  brownianFamily --> sabrAbsorbedExistence
-  brownianMotion --> sabrAbsorbedExistence
-  filteredBrownianMotion --> sabrAbsorbedExistence
-  fullHorizonItoIntegral --> sabrAbsorbedExistence
-  itoIntegralClm --> sabrAbsorbedExistence
-  localItoPathwiseSquareIntegrable --> sabrAbsorbedExistence
-  sabrModel --> sabrAbsorbedExistence
-  simpleItoIntegral --> sabrAbsorbedExistence
-  isometryExtension --> sabrAbsorbedExistence
-  itoFormulaFamilyLocalEnergy --> sabrAbsorbedExistence
-  brownianFamily --> sabrAbsorbedUniqueness
-  brownianMotion --> sabrAbsorbedUniqueness
-  filteredBrownianMotion --> sabrAbsorbedUniqueness
-  fullHorizonItoIntegral --> sabrAbsorbedUniqueness
-  itoIntegralClm --> sabrAbsorbedUniqueness
-  localItoPathwiseSquareIntegrable --> sabrAbsorbedUniqueness
-  sabrModel --> sabrAbsorbedUniqueness
-  simpleItoIntegral --> sabrAbsorbedUniqueness
-  isometryExtension --> sabrAbsorbedUniqueness
-  itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
   compensator --> specialSemimartingale
   localMartingale --> specialSemimartingale
   compensator --> specialSemimartingale
@@ -3265,7 +3231,6 @@ graph TD
   dmwMultiAsset --> delbaenSchachermayerSigma
   jumpIntegralLocalMartingale --> delbaenSchachermayerSigma
   localMartingaleIntegrator --> delbaenSchachermayerSigma
-  pathwiseItoFormula --> delbaenSchachermayerSigma
   quadraticCovariation --> delbaenSchachermayerSigma
   specialSemimartingale --> delbaenSchachermayerSigma
   stochasticExponentialEquation --> delbaenSchachermayerSigma
@@ -3324,7 +3289,6 @@ graph TD
   compensator --> girsanovCanonicalDecomposition
   jumpIntegralLocalMartingale --> girsanovCanonicalDecomposition
   localMartingaleIntegrator --> girsanovCanonicalDecomposition
-  pathwiseItoFormula --> girsanovCanonicalDecomposition
   quadraticCovariation --> girsanovCanonicalDecomposition
   specialSemimartingale --> girsanovCanonicalDecomposition
   stochasticExponentialEquation --> girsanovCanonicalDecomposition
@@ -3341,7 +3305,6 @@ graph TD
   itoFormulaLocalContdiff --> itoFormulaFamilyC12
   pathwiseItoFormula --> itoFormulaFamilyC12
   brownianMotion --> liquidationFirstPassage
-  brownianNaturalFiltration --> liquidationFirstPassage
   continuousDoleansExponential --> liquidationFirstPassage
   filteredBrownianMotion --> liquidationFirstPassage
   fullHorizonItoIntegral --> liquidationFirstPassage
@@ -3361,7 +3324,6 @@ graph TD
   itoTanakaMeyer --> occupationTimes
   localMartingaleIntegrator --> occupationTimes
   localTimeExists --> occupationTimes
-  pathwiseItoFormula --> occupationTimes
   quadraticCovariation --> occupationTimes
   stochasticFubiniIntegrator --> occupationTimes
   compensator --> optionalDecompositionJumps
@@ -3378,7 +3340,6 @@ graph TD
   compensator --> optionalDecompositionJumps
   jumpIntegralLocalMartingale --> optionalDecompositionJumps
   localMartingaleIntegrator --> optionalDecompositionJumps
-  pathwiseItoFormula --> optionalDecompositionJumps
   quadraticCovariation --> optionalDecompositionJumps
   specialSemimartingale --> optionalDecompositionJumps
   stochasticExponentialEquation --> optionalDecompositionJumps
@@ -3397,7 +3358,6 @@ graph TD
   doobMaximalInequality --> predictableBracketIsometry
   jumpIntegralLocalMartingale --> predictableBracketIsometry
   localMartingaleIntegrator --> predictableBracketIsometry
-  pathwiseItoFormula --> predictableBracketIsometry
   quadraticCovariation --> predictableBracketIsometry
   brownianFamily --> sabrRightTailCorrection
   brownianMotion --> sabrRightTailCorrection
@@ -3422,7 +3382,6 @@ graph TD
   generalSemimartingaleIntegral --> semimartingaleEquation
   jumpIntegralLocalMartingale --> semimartingaleEquation
   localMartingaleIntegrator --> semimartingaleEquation
-  pathwiseItoFormula --> semimartingaleEquation
   quadraticCovariation --> semimartingaleEquation
   specialSemimartingale --> semimartingaleEquation
   bipolarL0 --> superhedgingPolar
@@ -3492,7 +3451,6 @@ graph TD
   localMartingaleIntegral --> jumpRiskPremium
   localMartingaleIntegrator --> jumpRiskPremium
   mertonRiskNeutralDrift --> jumpRiskPremium
-  pathwiseItoFormula --> jumpRiskPremium
   quadraticCovariation --> jumpRiskPremium
   semimartingaleIntegral --> jumpRiskPremium
   stochasticExponentialEquation --> jumpRiskPremium
@@ -3531,7 +3489,6 @@ graph TD
   girsanovCanonicalDecomposition --> marketPriceOfRiskJumps
   jumpIntegralLocalMartingale --> marketPriceOfRiskJumps
   localMartingaleIntegrator --> marketPriceOfRiskJumps
-  pathwiseItoFormula --> marketPriceOfRiskJumps
   predictableDensity --> marketPriceOfRiskJumps
   quadraticCovariation --> marketPriceOfRiskJumps
   stochasticExponentialEquation --> marketPriceOfRiskJumps
@@ -3582,7 +3539,6 @@ graph TD
   doobMaximalInequality --> semimartingaleEquationStability
   jumpIntegralLocalMartingale --> semimartingaleEquationStability
   localMartingaleIntegrator --> semimartingaleEquationStability
-  pathwiseItoFormula --> semimartingaleEquationStability
   quadraticCovariation --> semimartingaleEquationStability
   semimartingaleEquation --> semimartingaleEquationStability
   specialSemimartingale --> semimartingaleEquationStability
@@ -3602,7 +3558,6 @@ graph TD
   jumpIntegralLocalMartingale --> unboundedJumpSuperhedging
   jumpSuperhedging --> unboundedJumpSuperhedging
   localMartingaleIntegrator --> unboundedJumpSuperhedging
-  pathwiseItoFormula --> unboundedJumpSuperhedging
   quadraticCovariation --> unboundedJumpSuperhedging
   specialSemimartingale --> unboundedJumpSuperhedging
   stochasticExponentialEquation --> unboundedJumpSuperhedging
@@ -3797,6 +3752,28 @@ graph TD
   isometryExtension --> perpetualAmerican
   itoFormulaPredictableCoefficients --> perpetualAmerican
   stoppedLocalItoEnergy --> perpetualAmerican
+  brownianFamily --> sabrAbsorbedExistence
+  brownianMotion --> sabrAbsorbedExistence
+  filteredBrownianMotion --> sabrAbsorbedExistence
+  fullHorizonItoIntegral --> sabrAbsorbedExistence
+  itoIntegralClm --> sabrAbsorbedExistence
+  localItoPathwiseSquareIntegrable --> sabrAbsorbedExistence
+  sabrModel --> sabrAbsorbedExistence
+  simpleItoIntegral --> sabrAbsorbedExistence
+  isometryExtension --> sabrAbsorbedExistence
+  itoFormulaFamilyLocalEnergy --> sabrAbsorbedExistence
+  itoFormulaPredictableCoefficients --> sabrAbsorbedExistence
+  brownianFamily --> sabrAbsorbedUniqueness
+  brownianMotion --> sabrAbsorbedUniqueness
+  filteredBrownianMotion --> sabrAbsorbedUniqueness
+  fullHorizonItoIntegral --> sabrAbsorbedUniqueness
+  itoIntegralClm --> sabrAbsorbedUniqueness
+  localItoPathwiseSquareIntegrable --> sabrAbsorbedUniqueness
+  sabrModel --> sabrAbsorbedUniqueness
+  simpleItoIntegral --> sabrAbsorbedUniqueness
+  isometryExtension --> sabrAbsorbedUniqueness
+  itoFormulaFamilyLocalEnergy --> sabrAbsorbedUniqueness
+  itoFormulaPredictableCoefficients --> sabrAbsorbedUniqueness
   emeryTopology --> sellerPriceProcess
   integralOperator --> sellerPriceProcess
   localMartingale --> sellerPriceProcess
@@ -3821,7 +3798,6 @@ graph TD
   jumpIntegralLocalMartingale --> varianceOptimalHedgeJumps
   kunitaWatanabeDecomposition --> varianceOptimalHedgeJumps
   localMartingaleIntegrator --> varianceOptimalHedgeJumps
-  pathwiseItoFormula --> varianceOptimalHedgeJumps
   quadraticCovariation --> varianceOptimalHedgeJumps
   varianceOptimalHedging --> varianceOptimalHedgeJumps
   americanPrice --> americanPutBoundaryConvex
@@ -4537,6 +4513,7 @@ graph TD
   girsanovBrownianCharacterisation --> binaryBarrierPrices
   admissibleGain --> blackScholesFundedCallStrip
   blackScholesLaw --> blackScholesFundedCallStrip
+  boundedReplication --> blackScholesFundedCallStrip
   brownianMotion --> blackScholesFundedCallStrip
   brownianNaturalFiltration --> blackScholesFundedCallStrip
   bsCallPrice --> blackScholesFundedCallStrip
@@ -4549,13 +4526,17 @@ graph TD
   gbm --> blackScholesFundedCallStrip
   itoIntegralClm --> blackScholesFundedCallStrip
   jumpDiffusionLogReturn --> blackScholesFundedCallStrip
+  localMartingale --> blackScholesFundedCallStrip
   market --> blackScholesFundedCallStrip
+  nflvr --> blackScholesFundedCallStrip
   pricingFunctional --> blackScholesFundedCallStrip
   pricingMeasure --> blackScholesFundedCallStrip
   standardNormalCdf --> blackScholesFundedCallStrip
   blackScholesMarket --> blackScholesFundedCallStrip
   bsPricingMeasureUniqueGeneral --> blackScholesFundedCallStrip
   compoundPoissonMgf --> blackScholesFundedCallStrip
+  continuousNflvr --> blackScholesFundedCallStrip
+  continuousSecondFtap --> blackScholesFundedCallStrip
   fundedHedgeCashflows --> blackScholesFundedCallStrip
   girsanovBrownianCharacterisation --> blackScholesFundedCallStrip
   physicalMeasurePricing --> blackScholesFundedCallStrip
@@ -4576,6 +4557,7 @@ graph TD
   contract --> bsAmericanMarket
   contractValue --> bsAmericanMarket
   filteredBrownianMotion --> bsAmericanMarket
+  fullHorizonItoIntegral --> bsAmericanMarket
   gbm --> bsAmericanMarket
   itoIntegralClm --> bsAmericanMarket
   market --> bsAmericanMarket
@@ -4620,6 +4602,7 @@ graph TD
   physicalMeasurePricing --> bsArbitrageFreePrice
   admissibleGain --> bsCallWealth
   blackScholesLaw --> bsCallWealth
+  boundedReplication --> bsCallWealth
   brownianMotion --> bsCallWealth
   brownianNaturalFiltration --> bsCallWealth
   bsCallPrice --> bsCallWealth
@@ -4631,7 +4614,9 @@ graph TD
   gbm --> bsCallWealth
   itoIntegralClm --> bsCallWealth
   jumpDiffusionLogReturn --> bsCallWealth
+  localMartingale --> bsCallWealth
   market --> bsCallWealth
+  nflvr --> bsCallWealth
   pricingFunctional --> bsCallWealth
   pricingMeasure --> bsCallWealth
   standardNormalCdf --> bsCallWealth
@@ -4639,6 +4624,8 @@ graph TD
   blackScholesMarket --> bsCallWealth
   bsPricingMeasureUniqueGeneral --> bsCallWealth
   compoundPoissonMgf --> bsCallWealth
+  continuousNflvr --> bsCallWealth
+  continuousSecondFtap --> bsCallWealth
   girsanovBrownianCharacterisation --> bsCallWealth
   physicalMeasurePricing --> bsCallWealth
   brownianFamily --> cirIntensitySurvival
@@ -4790,6 +4777,7 @@ graph TD
   crrRiskNeutralProbability --> crrAmericanPutLimit
   emm --> crrAmericanPutLimit
   filteredBrownianMotion --> crrAmericanPutLimit
+  fullHorizonItoIntegral --> crrAmericanPutLimit
   gbm --> crrAmericanPutLimit
   itoIntegralClm --> crrAmericanPutLimit
   market --> crrAmericanPutLimit
@@ -5658,8 +5646,6 @@ graph TD
 | `thm:optional-decomposition-continuous` Optional decomposition in continuous time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aoptional-decomposition-continuous%22%20in%3Abody) |
 | `thm:predictable-density` The predictable density of a process of finite variation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-density%22%20in%3Abody) |
 | `thm:predictable-projection` The predictable projection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apredictable-projection%22%20in%3Abody) |
-| `thm:sabr-absorbed-existence` Existence of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-existence%22%20in%3Abody) |
-| `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
 | `thm:special-semimartingale` Special semimartingales and their canonical decomposition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspecial-semimartingale%22%20in%3Abody) |
 | `thm:state-equation-comparison` Sub- and supersolutions bound the law of a diffusion in an open set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astate-equation-comparison%22%20in%3Abody) |
 | `thm:time-dependent-vol-market` Black–Scholes with a deterministic volatility clock is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-dependent-vol-market%22%20in%3Abody) |
@@ -5706,6 +5692,8 @@ graph TD
 | `thm:ito-formula-c2` Itô's formula for Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-c2%22%20in%3Abody) |
 | `thm:ito-product-rule` Itô's product rule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-product-rule%22%20in%3Abody) |
 | `thm:perpetual-american` Perpetual American option | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aperpetual-american%22%20in%3Abody) |
+| `thm:sabr-absorbed-existence` Existence of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-existence%22%20in%3Abody) |
+| `thm:sabr-absorbed-uniqueness` Pathwise uniqueness of the absorbed SABR process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asabr-absorbed-uniqueness%22%20in%3Abody) |
 | `thm:seller-price-process` The seller's price process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aseller-price-process%22%20in%3Abody) |
 | `thm:variance-optimal-hedge-jumps` The variance-optimal hedge when prices jump | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avariance-optimal-hedge-jumps%22%20in%3Abody) |
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
