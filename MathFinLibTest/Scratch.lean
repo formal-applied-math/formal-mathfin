@@ -1,7 +1,9 @@
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Models.BlackScholes.BlackScholesTimeValue
+import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow
+import MathFinLib.Models.LocalVol.CallTimeValue
+import MathFinLib.Probability.Brownian.SDE.ScalarFlow
 import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
-import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
 import MathFinLib.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
 import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity
 
@@ -77,6 +79,86 @@ theorem verify_bs_call_time_value (S σ K : ℝ) (T : ℝ≥0) :
 end
 end S_mf_bs_call_time_value_local_time
 
+namespace S_mf_bs_pathwise_delta_along_the_flow
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib Real
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal
+
+theorem bs_delta_along_the_flow {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}
+    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) :
+    ∃ X Y, IsSDEFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X ∧
+      IsTangentFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X Y ∧
+      ∀ s : ℝ, 0 < s →
+        (HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (X (fun _ ↦ s) ω T () - K) 0 ∂μ)
+          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())
+            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧
+        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())
+            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T)) ∧
+        HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (K - X (fun _ ↦ s) ω T ()) 0 ∂μ)
+          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())
+            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧
+        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())
+            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T) - 1 :=
+  Contracts.BlackScholes.exists_hasDerivAt_europeanCall_europeanPut_of_tangentFlow
+    hB hBc h0 hT hK hσ
+
+end
+end S_mf_bs_pathwise_delta_along_the_flow
+
+namespace S_mf_convex_payoff_two_laws_call_prices
+section
+
+open MeasureTheory MathFinLib Set
+
+theorem convex_means_of_two_laws {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]
+    (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)
+    (hmass : μ.real univ = ν.real univ) (hmean : ∫ x, x ∂μ = ∫ x, x ∂ν) {f : ℝ → ℝ}
+    (hf : ConvexOn ℝ univ f) (hfμ : Integrable f μ) (hfν : Integrable f ν) :
+    Integrable (fun K ↦ ∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) hf.secondDerivMeasure ∧
+      ∫ x, f x ∂ν - ∫ x, f x ∂μ
+        = ∫ K, (∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) ∂hf.secondDerivMeasure :=
+  Dupire.integral_convex_sub_integral_convex hμ hν hmass hmean hf hfμ hfν
+
+end
+end S_mf_convex_payoff_two_laws_call_prices
+
+namespace S_sc_sde_mean_derivative_start
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal
+
+theorem sde_mean_derivative_start
+    {Ω J : Type*} [Fintype J] [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) {B : J → ℝ≥0 → Ω → ℝ}
+    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ}
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (hb1 : ∀ t, Differentiable ℝ (b t)) (hσ1 : ∀ t, Differentiable ℝ (σ t))
+    (hz : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ‖b t 0‖ ≤ K ∧ ‖σ t 0‖ ≤ K)
+    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖deriv (b t) x‖ ≤ K ∧ ‖deriv (σ t) x‖ ≤ K) :
+    ∃ X Y, IsSDEFlow hB (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X ∧
+      IsTangentFlow hB (fun t x _ ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) X Y ∧
+      ∀ (g : ℝ → ℝ) (L : ℝ≥0), LipschitzWith L g → ∀ T x,
+        (∀ᵐ ω ∂μ, DifferentiableAt ℝ g (X (fun _ ↦ x) ω T ())) →
+        HasDerivAt (fun x ↦ ∫ ω, g (X (fun _ ↦ x) ω T ()) ∂μ)
+          (∫ ω, deriv g (X (fun _ ↦ x) ω T ()) * Y (fun _ ↦ x) ω T 1 () ∂μ) x := by
+  have hc := isDifferentiableCoeff_scalar hb hσ hb1 hσ1 hz h1
+  obtain ⟨X, hXs, hX0, hXc⟩ := IsLipschitzCoeff.exists_continuous_solutions hc.isLipschitzCoeff h0 hB hBc
+  obtain ⟨Y, hY⟩ := IsDifferentiableCoeff.exists_isTangentFlow hc h0 hBc hXs
+  exact ⟨X, Y, ⟨hXs, hX0, hXc⟩, hY, fun _ _ hg T x hd ↦
+    IsTangentFlow.hasDerivAt_integral_comp hY hXs (fun x ↦ ae_of_all _ (hX0 x)) hc hBc hg T x hd⟩
+
+end
+end S_sc_sde_mean_derivative_start
+
 namespace S_mf_american_put_boundary_hypertranscendental
 section
 
@@ -97,28 +179,6 @@ theorem american_put_boundary_hypertranscendental {K r q σ : ℝ}
 
 end
 end S_mf_american_put_boundary_hypertranscendental
-
-namespace S_mf_american_put_canonical_classical_solution
-section
-
-open scoped NNReal MathFinLib.BlackScholes.AmericanPut.Stopping.TotalReturnMarket
-open MathFinLib.BlackScholes.AmericanPut.Boundary MathFinLib.BlackScholes.AmericanPut.Stopping
-open MathFinLib.BlackScholes.AmericanPut.Hyper MeasureTheory ProbabilityTheory
-
-noncomputable section
-
-theorem american_put_canonical_classical_solution {k h : ℝ}
-    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
-    DividendPutSolution k h (fun x t ↦
-      let M := brownianUsualTotalReturnMarket (Real.exp x) k (Real.sqrt 2)
-      M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal)
-      (canonicalLogBoundary k h) :=
-  canonicalMarketPrice_dividendPutSolution hk hh hhk
-
-end
-
-end
-end S_mf_american_put_canonical_classical_solution
 
 namespace S_mf_american_put_boundary_late_strict_convexity
 section

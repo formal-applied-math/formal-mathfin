@@ -57,6 +57,7 @@ theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     price_smooth := (canonicalPrice_contDiffOn hk.le).mono
       (fun z hz => ⟨hz.1, hcontinue z.1 z.2 hz.1 hz.2⟩)
     initial := fun x => by
+      change canonicalPrice k h x (0 : ℝ).toNNReal = putPayoff x
       simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk.le x
     dominates := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).1
     bounded := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).2

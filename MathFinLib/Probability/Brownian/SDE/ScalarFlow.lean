@@ -175,26 +175,33 @@ theorem isTwiceDifferentiableCoeff_scalar {b : ℝ≥0 → ℝ → ℝ} {σ : �
 /-- **The mean of a function of a scalar diffusion is differentiable in the start**, and the
 derivative can be taken path by path: the derivative of `x ↦ E g(X x T)` is `E (g'(X x T) Y x T)`,
 where `Y x` solves the linearised equation from `1`. The coefficients are Lipschitz and
-differentiable in the state, and the function `g` is differentiable with a bounded derivative. For
-the price of a payoff of one asset this is the pathwise delta; a payoff with a kink, such as a call,
-is not covered. -/
+differentiable in the state. The function `g` is Lipschitz, and differentiable at `X x T` almost
+surely: it may fail to be differentiable on a set that `X x T` does not charge. For the price of a
+payoff of one asset this is the pathwise delta, and a call, with its kink at the strike, is covered
+when `X x T` has no atom there. -/
 theorem IsTangentFlow.hasDerivAt_integral_comp {b : ℝ≥0 → (Unit → ℝ) → Unit → ℝ}
     {σ : ℝ≥0 → (Unit → ℝ) → Unit → J → ℝ} {X : (Unit → ℝ) → Ω → C(ℝ≥0, Unit → ℝ)}
     {Y : (Unit → ℝ) → Ω → C(ℝ≥0, (Unit → ℝ) →L[ℝ] (Unit → ℝ))} (hY : IsTangentFlow hB b σ X Y)
     (hX : ∀ x, SolvesSDE hB b σ (X x)) (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x)
     (hc : IsDifferentiableCoeff b σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {g : ℝ → ℝ}
-    (hg : Differentiable ℝ g) {A : ℝ} (hgA : ∀ s, |deriv g s| ≤ A) (T : ℝ≥0) (x : ℝ) :
+    {L : ℝ≥0} (hgL : LipschitzWith L g) (T : ℝ≥0) (x : ℝ)
+    (hg : ∀ᵐ ω ∂μ, DifferentiableAt ℝ g (X (fun _ ↦ x) ω T ())) :
     HasDerivAt (fun x ↦ ∫ ω, g (X (fun _ ↦ x) ω T ()) ∂μ)
       (∫ ω, deriv g (X (fun _ ↦ x) ω T ()) * Y (fun _ ↦ x) ω T 1 () ∂μ) x := by
-  have hd : Differentiable ℝ fun x : Unit → ℝ ↦ g (x ()) := hg.comp (differentiable_apply ())
-  have hL : LipschitzWith A.toNNReal fun x : Unit → ℝ ↦ g (x ()) :=
-    lipschitzWith_of_nnNorm_fderiv_le (𝕜 := ℝ) hd fun x ↦ NNReal.le_toNNReal_of_coe_le
-      (x := ‖fderiv ℝ (fun x : Unit → ℝ ↦ g (x ())) x‖₊)
-        ((norm_fderiv_comp_unit_le hg x).trans (hgA _))
-  have h1 := hasLineDerivAt_unit_iff.1 (hY.hasLineDerivAt_integral_comp hX hX0 hc hBc hd hL T
-    (fun _ ↦ x) (Pi.single () 1))
+  have hd : ∀ᵐ ω ∂μ, DifferentiableAt ℝ (fun y : Unit → ℝ ↦ g (y ())) (X (fun _ ↦ x) ω T) :=
+    hg.mono fun ω h ↦ h.comp (X (fun _ ↦ x) ω T) (differentiable_apply () _)
+  have h1 := hasLineDerivAt_unit_iff.1 (hY.hasLineDerivAt_integral_comp hX hX0 hc hBc
+    (hgL.comp (LipschitzWith.eval (α := fun _ : Unit ↦ ℝ) ())) T (fun _ ↦ x) (Pi.single () 1) hd)
   have h2 : (Pi.single () 1 : Unit → ℝ) = 1 := by ext; simp
-  rw [fderiv_comp_unit hg, h2] at h1
-  simpa [mul_comm] using h1
+  refine h1.congr_deriv (integral_congr_ae (hg.mono fun ω h ↦ ?_))
+  have h3 : HasFDerivAt (fun y : Unit → ℝ ↦ g (y ()))
+      ((fderiv ℝ g (X (fun _ ↦ x) ω T ())).comp (ContinuousLinearMap.proj ()))
+      (X (fun _ ↦ x) ω T) :=
+    h.hasFDerivAt.comp (X (fun _ ↦ x) ω T) (hasFDerivAt_apply () _)
+  change fderiv ℝ (fun y : Unit → ℝ ↦ g (y ())) (X (fun _ ↦ x) ω T)
+    (Y (fun _ ↦ x) ω T (Pi.single () 1)) = _
+  rw [h3.fderiv, h2]
+  change fderiv ℝ g (X (fun _ ↦ x) ω T ()) (Y (fun _ ↦ x) ω T 1 ()) = _
+  rw [fderiv_eq_smul_deriv, smul_eq_mul, mul_comm]
 
 end MathFinLib.FilteredIto

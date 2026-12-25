@@ -174,8 +174,9 @@ theorem exists_hasDerivAt_discounted_mean (hac : Continuous (Function.uncurry a)
   obtain ⟨Y, hY⟩ := hc.exists_isTangentFlow h0 hBc hXs
   refine ⟨X, Y, ⟨hXs, hX0, hXc⟩, hY, fun S ↦ ?_⟩
   rw [integral_const_mul]
-  exact (hY.hasDerivAt_integral_comp hXs (fun x ↦ ae_of_all _ (hX0 x)) hc hBc hg hgA
-    T S).const_mul _
+  exact (hY.hasDerivAt_integral_comp hXs (fun x ↦ ae_of_all _ (hX0 x)) hc hBc
+    (lipschitzWith_of_nnNorm_deriv_le hg fun s ↦ NNReal.le_toNNReal_of_coe_le (hgA s)) T S
+    (ae_of_all _ fun _ ↦ hg _)).const_mul _
 
 /-- The coefficient `2 + sin S` satisfies the assumption. It does not vanish at `S = 0`, so the
 price may become negative, as in the model of Bachelier. -/
@@ -298,8 +299,9 @@ theorem hasDerivAt_localVolPrice (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥
     rw [integral_const_mul] at h2
     simpa [localVolPrice] using h2.symm
   rw [h1, integral_const_mul]
-  exact (hY.hasDerivAt_integral_comp hX.solves hX0 hc.toIsDifferentiableCoeff hBc hg hgA T
-    S).const_mul _
+  exact (hY.hasDerivAt_integral_comp hX.solves hX0 hc.toIsDifferentiableCoeff hBc
+    (lipschitzWith_of_nnNorm_deriv_le hg fun s ↦ NNReal.le_toNNReal_of_coe_le (hgA s)) T S
+    (ae_of_all _ fun _ ↦ hg _)).const_mul _
 
 /-- The pricing equation for `a (t, S) = 2 + sin S` and the payoff `sin S`. -/
 theorem exists_pricing_equation_sin (r : ℝ) (T : ℝ≥0) :

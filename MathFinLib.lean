@@ -1354,6 +1354,7 @@ public import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeGamma
 -- The replicating holding in the stock is the delta
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
+public import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow
 public import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Models.Binomial.BinomialCompleteMarket

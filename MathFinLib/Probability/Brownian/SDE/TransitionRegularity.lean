@@ -479,7 +479,7 @@ theorem IsTwiceDifferentiableCoeff.exists_hasBoundedSpaceDerivs [DecidableEq ι]
           (he i)).trans (NNReal.coe_le_coe.2 (le_max_right _ _)) }⟩
   · rintro i ⟨s, x⟩ ⟨hs, -⟩
     have h1 := (hY s.toNNReal).hasLineDerivAt_integral_comp (hX' _) (hX0 _)
-      (hc.lateStart _).toIsDifferentiableCoeff hBc hgd hgL T x (Pi.single i 1)
+      (hc.lateStart _).toIsDifferentiableCoeff hBc hgL T x (Pi.single i 1) (ae_of_all _ fun _ ↦ hgd _)
     simp only [← hw hs] at h1
     simpa [HasLineDerivAt] using h1
   · rintro i k ⟨s, x⟩ ⟨hs, -⟩
