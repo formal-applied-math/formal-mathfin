@@ -801,9 +801,9 @@ open scoped NNReal
 /-- **The law of the jump-diffusion price**: `f(log(K/S))/K dK` on `(0, ∞)`. -/
 theorem jump_diffusion_price_law_thm (b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (Λ : ℝ≥0) (ν : Measure ℝ)
     [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) {S : ℝ} (hS : 0 < S) :
-    (MathFinLib.jumpDiffusionIncrementLaw b σ Λ ν τ).map (fun y ↦ S * Real.exp y)
-      = (volume.restrict (Ioi 0)).withDensity
-          fun K ↦ ENNReal.ofReal (MathFinLib.jumpDiffusionDensity b σ Λ ν τ (Real.log (K / S)) / K)
+    ((MathFinLib.jumpDiffusionIncrementLaw b σ Λ ν τ).map (fun y ↦ S * Real.exp y)
+      = (volume.restrict (Ioi 0)).withDensity fun K ↦
+          ENNReal.ofReal (MathFinLib.jumpDiffusionDensity b σ Λ ν τ (Real.log (K / S)) / K))
     ∧ ∀ f : ℝ → ℝ,
       (volume.withDensity fun y ↦ ENNReal.ofReal (f y)).map (fun y ↦ S * Real.exp y)
         = (volume.restrict (Ioi 0)).withDensity
