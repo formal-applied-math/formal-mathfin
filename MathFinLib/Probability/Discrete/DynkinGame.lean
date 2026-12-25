@@ -116,9 +116,10 @@ private theorem integrable_dynkinPayoff (hX : ∀ i, Integrable (X i) P)
     (hσN : ∀ ω, σ ω ≤ N) : Integrable (dynkinPayoff X Y τ σ) P := by
   have hm {ρ : Ω → ℕ} (hρ : IsStoppingTime 𝓕 fun ω ↦ (ρ ω : WithTop ℕ)) : Measurable ρ := by
     refine measurable_to_countable' fun n ↦ 𝓕.le n _ ?_
-    have h := hρ.measurableSet_eq_of_countable n
-    simp only [WithTop.coe_eq_coe] at h
-    exact h
+    have e : ρ ⁻¹' {n} = {ω | (ρ ω : WithTop ℕ) = (n : WithTop ℕ)} :=
+      Set.ext fun ω ↦ WithTop.coe_eq_coe.symm
+    rw [e]
+    exact hρ.measurableSet_eq_of_countable n
   have hstop {Z : ℕ → Ω → ℝ} (hZ : ∀ i, Integrable (Z i) P) {ρ : Ω → ℕ}
       (hρ : IsStoppingTime 𝓕 fun ω ↦ (ρ ω : WithTop ℕ)) (hρN : ∀ ω, ρ ω ≤ N) :
       Integrable (fun ω ↦ Z (ρ ω) ω) P := by
@@ -297,9 +298,9 @@ theorem exists_saddle :
     rw [max_eq_right h3.le]
     exact min_le_right _ _
   · refine ae_of_all _ fun ω ↦ ?_
-    have he : ∃ j ∈ Icc 0 N, g j ω ∈ Iic (0 : ℝ) :=
+    have he : ∃ j ∈ Set.Icc 0 N, g j ω ∈ Set.Iic (0 : ℝ) :=
       ⟨N, ⟨Nat.zero_le N, le_rfl⟩, by simp [hg, h.terminal]⟩
-    exact sub_nonpos.1 (hittingBtwn_mem_set he)
+    exact sub_nonpos.1 (hittingBtwn_mem_set (u := g) (s := Set.Iic 0) he)
   · filter_upwards [h.recursion i hi, h.ae_value_le hXY] with ω h1 h2 hlt
     have h3 : 0 < Y i ω - V i ω := not_le.1 (notMem_of_lt_hittingBtwn hlt (Nat.zero_le i))
     have h4 : V i ω < Y i ω := sub_pos.1 h3
@@ -312,7 +313,7 @@ theorem exists_saddle :
   · refine ae_of_all _ fun ω hlt ↦ ?_
     obtain ⟨j, hj, hjm⟩ := (hittingBtwn_lt_iff N le_rfl).1 hlt
     exact sub_nonpos.1 (hittingBtwn_mem_set (u := k) (s := Iic 0)
-      ⟨j, Ico_subset_Icc_self hj, hjm⟩)
+      ⟨j, Set.Ico_subset_Icc_self hj, hjm⟩)
 
 end IsDynkinValue
 
