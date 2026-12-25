@@ -194,9 +194,9 @@ theorem mul_deriv_deriv_executionPath {η c : ℝ} (hη : 0 < η) (hc : 0 ≤ c)
   · have h : deriv (executionPath η 0 T X₀) = fun _ ↦ -(X₀ / T) := by
       funext s
       rw [executionPath_zero]
-      refine HasDerivAt.deriv ?_
-      convert (((hasDerivAt_id s).const_sub T).const_mul X₀).div_const T using 1
-      ring
+      have h := (((hasDerivAt_id s).const_sub T).const_mul X₀).div_const T
+      rw [mul_neg, mul_one, neg_div] at h
+      exact h.deriv
     rw [h, deriv_const, mul_zero, zero_mul]
   · rw [executionPath_of_ne_zero hc0, (almgrenChrissPath_satisfies_EL X₀ _ T t).deriv,
       Real.sq_sqrt (div_nonneg hc hη.le)]
