@@ -1169,7 +1169,8 @@ private theorem exists_volterraSolution_rpow (hB : IsBrownianFamily B ℱ μ)
     rw [ENNReal.zero_rpow_of_pos hp0] at h2
     refine h2.congr fun n ↦ ?_
     dsimp only [Function.comp_apply]
-    rw [hsn _ ((hf n).sub (hYm t).aestronglyMeasurable), ← ENNReal.rpow_mul, one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
+    rw [hsn _ ((hf n).sub (hYm t).aestronglyMeasurable), ← ENNReal.rpow_mul,
+      one_div_mul_cancel hp0.ne', ENNReal.rpow_one]
     rfl
   -- the moments of the limit
   have hfatou (F : ℕ → Ω → ι → ℝ) (G : Ω → ι → ℝ) (hF : ∀ n, Measurable (F n))

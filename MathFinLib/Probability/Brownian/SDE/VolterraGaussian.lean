@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.SDE.VolterraExistence
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 
 /-!
