@@ -74,7 +74,7 @@ stochastic integral against price, MSC 91G20, MSC 60H05, JEL G13
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory
-open MathFinLib ItoIntegralCLM ItoIntegralAgainstMartingale ItoIntegralL2
+open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal
 
 namespace MathFinLib.Contracts
@@ -102,9 +102,10 @@ theorem Contract.exists_unique_hedge_in_price (hB : IsPreBrownianReal B μ)
     (hX : ∀ i t, Measurable[natFiltration hBmeas t] (X i t))
     (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T)
     (hL2 : MemLp (fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) 2 μ) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) =ᵐ[μ]
-        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   have hmeas : Measurable[natFiltration hBmeas T]
       fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω) :=
     Contract.measurable_pathPV_of_le (𝓕 := natFiltration hBmeas) hc hD hX hobs hdates
@@ -116,11 +117,13 @@ theorem Contract.exists_unique_hedge_in_price (hB : IsPreBrownianReal B μ)
   obtain ⟨ψ, hψ, huniq⟩ := MarketCompletenessInPrice.exists_replicating_strategy_in_price
     (hB := hB) hBmeas hBcont T σ hσ H hHmeas
   have hint : ∫ ω, H ω ∂μ = c.value μ D X := integral_congr_ae hae
-  have key (ψ' : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ)) :
+  have key (ψ' : Lp ℝ 2 (bracketMeasure (μ := μ) T σ)) :
       ((fun ω ↦ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) =ᵐ[μ]
-        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM hB T hBmeas σ ψ' : Ω → ℝ) ω) ↔
+        fun ω ↦ c.value μ D X + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω → ℝ) ω) ↔
       (⇑H =ᵐ[μ] fun ω ↦
-        (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM hB T hBmeas σ ψ' : Ω → ℝ) ω) := by
+        (∫ ω, H ω ∂μ) + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ' : Ω →
+          ℝ) ω) := by
     rw [hint]
     exact ⟨fun h ↦ hae.trans h, fun h ↦ hae.symm.trans h⟩
   exact ⟨ψ, (key ψ).2 hψ, fun ψ' h ↦ huniq ψ' ((key ψ').1 h)⟩
@@ -137,10 +140,10 @@ theorem Contract.exists_unique_hedge_in_price_of_bounded (hB : IsPreBrownianReal
     (hX : ∀ i t, Measurable[natFiltration hBmeas t] (X i t))
     (hXb : ∀ i t, ∃ C, ∀ ω, |X i t ω| ≤ C)
     (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (fun ω ↦ c.pathPV D (scenarioAt X ω)) =ᵐ[μ]
         fun ω ↦ c.value μ (fun t _ ↦ D t) X
-          + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+          + (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   obtain ⟨C, hC⟩ := Contract.exists_bound_pathPV D hXb hc
   have hXamb (i : ι) (t : ℝ≥0) : Measurable (X i t) :=
     (hX i t).mono ((natFiltration hBmeas).le t) le_rfl
@@ -174,9 +177,10 @@ theorem Market.exists_unique_hedge_in_price {M : Market ι Ω}
     (hobs : ∀ p ∈ c.obsList, p.2 ≤ T) (hdates : ∀ t ∈ c.dates, t ≤ T)
     (hL2 : MemLp (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (Contracts.scenarioAt M.asset ω))
       2 μ) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       (fun ω ↦ c.pathPV (fun t ↦ M.deflator t ω) (Contracts.scenarioAt M.asset ω)) =ᵐ[μ]
-        fun ω ↦ M.price μ c + (itoIntegralAgainstCLM hB T hBmeas σ ψ : Ω → ℝ) ω := by
+        fun ω ↦ M.price μ c + (itoIntegralAgainstCLM
+          (hB.isFilteredPreBrownian hBmeas) T σ ψ : Ω → ℝ) ω := by
   have hFt (t : ℝ≥0) : M.𝓕 t = natFiltration hBmeas t := by rw [hF]
   have hD (t : ℝ≥0) : Measurable[natFiltration hBmeas t] (M.deflator t) := by
     rw [← hFt t]

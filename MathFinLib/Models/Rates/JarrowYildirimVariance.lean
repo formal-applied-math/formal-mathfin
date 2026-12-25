@@ -827,9 +827,12 @@ theorem jyNoise_integral (h : IsBrownianFamily X 𝓕 P) (a : Fin 3 → ℝ)
       ∑ i, a i • wienerIncrementLp _ (h.law i) k := by
     apply Lp.ext
     filter_upwards [(memLp_increment hb k.1.1 k.1.2).coeFn_toLp,
-      Lp.coeFn_fun_finsetSum Finset.univ (fun i ↦ a i • wienerIncrementLp _ (h.law i) k),
-      ae_all_iff.mpr (fun i ↦ Lp.coeFn_smul (a i) (wienerIncrementLp _ (h.law i) k)),
-      ae_all_iff.mpr (fun i ↦ (memLp_increment (h.law i) k.1.1 k.1.2).coeFn_toLp)]
+      Lp.coeFn_fun_finsetSum Finset.univ (fun i ↦ a i • wienerIncrementLp _
+        (h.law i) k),
+      ae_all_iff.mpr (fun i ↦ Lp.coeFn_smul (a i)
+        (wienerIncrementLp _ (h.law i) k)),
+      ae_all_iff.mpr (fun i ↦
+        (memLp_increment (h.law i) k.1.1 k.1.2).coeFn_toLp)]
       with ω hw hs hm hi
     rw [hs, wienerIncrementLp, hw]
     simp only [jyNoise, Finset.sum_apply, ← Finset.sum_sub_distrib]
@@ -1006,9 +1009,11 @@ private theorem jyNoise_channel (h : IsBrownianFamily X 𝓕 P) {u T : ℝ≥0}
 
 private theorem jyIndependent_inner (h : IsBrownianFamily X 𝓕 P) (T : ℝ≥0)
     (i j : Fin 3) (hij : i ≠ j) (f g : H(T)) :
-    ⟪wienerIntegralLp _ (h.law i) T f, wienerIntegralLp _ (h.law j) T g⟫_ℝ = 0 := by
+    ⟪wienerIntegralLp _ (h.law i) T f, wienerIntegralLp _
+      (h.law j) T g⟫_ℝ = 0 := by
   have hm (k t) := ((h.adapted k t).mono (𝓕.le t)).measurable
-  have hi := indepFun_wienerIntegral_of_indepFun (h.law i) (h.law j) (hm i) (hm j)
+  have hi := indepFun_wienerIntegral_of_indepFun (h.law i) (h.law j)
+      (hm i) (hm j)
     (h.indepFun_paths hij) T f g
   have hz := (wienerIntegralLp_hasLaw_gaussian (h.law i) T f).integral_eq
   rw [integral_id_gaussianReal] at hz
@@ -1051,7 +1056,8 @@ theorem jyDrivers_of_independent (h : IsBrownianFamily X 𝓕 P)
     intro l _
     rw [inner_sum, Finset.sum_eq_single l]
     · rw [real_inner_smul_left, real_inner_smul_right, mul_assoc]
-      exact congrArg (fun z ↦ a i l * (a j l * z)) ((jyWiener (h.law l) T).inner_map_map f g)
+      exact congrArg (fun z ↦ a i l *
+          (a j l * z)) ((jyWiener (h.law l) T).inner_map_map f g)
     · intro k _ hk
       rw [real_inner_smul_left, real_inner_smul_right,
         jyIndependent_inner h T l k hk.symm, mul_zero, mul_zero]

@@ -33,9 +33,11 @@ Lévy characterisation, trading strategy, gains, reflection, worked example, MSC
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM_terminal_eq)
+
 open MeasureTheory ProbabilityTheory MathFinLib
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.ItoIntegralCLM MathFinLib.ItoIntegralProcessGeneral
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal
 
@@ -49,9 +51,10 @@ theorem hasLaw_gain_of_sq_eq_one (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, 
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
     (hφ : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), φ z ^ 2 = 1) :
-    HasLaw (itoIntegralCLM hB T hBmeas φ) (gaussianReal 0 T) μ := by
+    HasLaw (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ) (gaussianReal 0 T) μ := by
   obtain ⟨W, -, hW, hae⟩ :=
-    exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one hB T hBmeas hBcont φ hφ
+    exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one
+      (hB.isFilteredPreBrownian hBmeas) T hBcont φ hφ
   have h := (hW.toIsPreBrownianReal.hasLaw_eval T).congr (hae T le_rfl).symm
   rwa [itoProcessCLM_terminal_eq] at h
 
@@ -83,10 +86,10 @@ theorem position_predictable (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Meas
 /-- **The switching rule leaves the law of the gains alone**: they are `N(0, T)`. -/
 theorem hasLaw_switching_gain (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0) :
-    HasLaw (itoIntegralCLM hB T hBmeas (processToLpPredictable (μ := μ) T hBmeas
+    HasLaw (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T (processToLpPredictable (μ := μ) T
       (position_predictable hB hBmeas) abs_position)) (gaussianReal 0 T) μ := by
   refine hasLaw_gain_of_sq_eq_one hB hBmeas hBcont T _ ?_
-  filter_upwards [processToLpPredictable_coeFn (μ := μ) T hBmeas
+  filter_upwards [processToLpPredictable_coeFn (μ := μ) T
     (position_predictable hB hBmeas) abs_position] with z hz
   rw [hz]
   simp only [Function.uncurry, position]

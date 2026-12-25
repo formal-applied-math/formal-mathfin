@@ -72,7 +72,7 @@ measure, Girsanov theorem, local volatility, MSC 91G20, MSC 60G44, JEL G13
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal
-open MathFinLib ItoIntegralL2 ItoIntegralProcessContinuousModification
+open MathFinLib ItoIntegralL2
 
 namespace MathFinLib.Contracts.TimeDepVol
 

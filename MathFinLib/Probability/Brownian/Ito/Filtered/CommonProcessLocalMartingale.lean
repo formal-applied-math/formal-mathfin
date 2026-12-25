@@ -13,9 +13,8 @@ public import BrownianMotion.StochasticIntegral.LocalMartingale
 
 ## Provenance
 
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension for Heston, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main results
 
@@ -47,23 +46,23 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 include hB
 
 omit hB in
-theorem itoSimpleProcess_pathContinuous (hBmeas : ∀ t, Measurable (B t))
+theorem itoSimpleProcess_pathContinuous
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
-    Continuous fun t : ℝ≥0 ↦ itoSimpleProcess hBmeas V t ω := by
-  simp_rw [fun t ↦ itoSimpleProcess_apply hBmeas V t ω, Finsupp.sum]
+    Continuous fun t : ℝ≥0 ↦ itoSimpleProcess B V t ω := by
+  simp_rw [fun t ↦ itoSimpleProcess_apply (B := B) V t ω, Finsupp.sum]
   refine continuous_finsetSum _ fun p _ ↦ ?_
   refine continuous_const.mul (Continuous.sub ?_ ?_)
   · exact (hBcont ω).comp (continuous_const.min continuous_id)
   · exact (hBcont ω).comp (continuous_const.min continuous_id)
 
-theorem itoSimpleProcess_isLocalMartingale (hBmeas : ∀ t, Measurable (B t))
+theorem itoSimpleProcess_isLocalMartingale
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (V : SimpleProcess ℝ ℱ) :
-    IsLocalMartingale (fun t ω ↦ itoSimpleProcess hBmeas V t ω)
+    IsLocalMartingale (fun t ω ↦ itoSimpleProcess B V t ω)
       ℱ μ :=
-  Martingale.IsLocalMartingale (itoSimpleProcess_isMartingale hB hBmeas V)
-    (fun ω ↦ (itoSimpleProcess_pathContinuous hBmeas hBcont V ω).isCadlag)
+  Martingale.IsLocalMartingale (itoSimpleProcess_isMartingale hB V)
+    (fun ω ↦ (itoSimpleProcess_pathContinuous hBcont V ω).isCadlag)
 
 end CommonProcess
 end MathFinLib.FilteredIto

@@ -16,11 +16,8 @@ measure-theoretic results: no Brownian or stochastic-calculus hypothesis occurs.
 
 ## Provenance
 
-Derived from the pinned local ItoIntegralCLM by derive-common-predictable.py.
-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main definitions
 
@@ -129,14 +126,13 @@ lemma isPiSystem_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
 theorem generateFrom_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
     MeasurableSpace.generateFrom (predictableRect (mΩ := mΩ) ℱ) =
       ℱ.predictable := by
-  let 𝓕 := ℱ
   apply le_antisymm
   ·
     apply MeasurableSpace.generateFrom_le
     rintro S (⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩)
     ·
-      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓕) hF₀
-    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
+      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := ℱ) hF₀
+    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) a b hF
   ·
     apply MeasureTheory.measurableSpace_le_predictable_of_measurableSet
     · intro A hA
@@ -161,12 +157,11 @@ lemma trimMeasureT_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
       ((ItoIntegralL2.timeMeasure.prod μ).trim
         ℱ.predictable_le_prod).restrict
         (Set.Ioc 0 T ×ˢ Set.univ) := by
-  let 𝓕 := ℱ
-  show ((timeMeasureT T).prod μ).trim 𝓕.predictable_le_prod = _
+  show ((timeMeasureT T).prod μ).trim ℱ.predictable_le_prod = _
   unfold timeMeasureT
   rw [Measure.restrict_prod_eq_prod_univ,
-      ← MeasureTheory.restrict_trim 𝓕.predictable_le_prod _
-        (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ)]
+      ← MeasureTheory.restrict_trim ℱ.predictable_le_prod _
+        (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ)]
 
 lemma ae_fst_mem_Ioc_trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ∈ Set.Ioc 0 T := by
@@ -377,11 +372,10 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
     (hR : MeasurableSet[ℱ.predictable] R) :
     ∫ z in R, g z ∂(trimMeasureT (μ := μ) T ℱ) =
       ∫ z in R ∩ (Set.Ioc 0 T ×ˢ Set.univ), g z ∂(trimMeasureT (μ := μ) T ℱ) := by
-  let 𝓕 := ℱ
 
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hS_pred : MeasurableSet (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ
 
   have h1 : (trimMeasureT (μ := μ) T ℱ).restrict R
       = (trimMeasureT (μ := μ) T ℱ).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ) := by
