@@ -44,12 +44,11 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonL2
+namespace MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2
   (ae_fst_ne_zero_prod timeMeasure_Ioc_inter timeMeasure_Ioc timeMeasure elemIntegrand)
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (iocSPT uncurry_coe_add uncurry_coe_smul)
+open MathFinLib.FilteredIto (iocSPT uncurry_coe_add uncurry_coe_smul)
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -339,4 +338,4 @@ theorem assembly_isometry (hB : IsFilteredPreBrownian B ℱ μ)
     rw [itoSimpleLp_norm_sq hB V, simpleProcessL2_norm_sq V]
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp hsq
 
-end MathFinLib.FilteredIto.CommonL2
+end MathFinLib.FilteredIto

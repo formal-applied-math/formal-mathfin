@@ -31,8 +31,7 @@ Itô integral, localisation, change of horizon, MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonHorizon
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 

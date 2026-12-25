@@ -219,7 +219,7 @@ theorem IsPricingMeasure.gammaSwapFairStrike_eq_integral {M : Market Unit Ω} {T
   rw [gammaSwapFairStrike, hQ.integral_eq_gammaSwap hN hL hLκ hκU hS]
 
 open Filter Topology ProbabilityTheory
-open FilteredIto.CommonNoise (IsBrownianFamily)
+open FilteredIto (IsBrownianFamily)
 open ItoIntegralL2 (timeMeasure)
 
 /-- **The gamma swap prices the weighted variance.** Under a pricing measure of a market with the

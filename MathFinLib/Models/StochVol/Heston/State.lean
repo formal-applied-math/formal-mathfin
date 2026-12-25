@@ -69,8 +69,7 @@ noncomputable section
 namespace MathFinLib.Heston
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto
 open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal

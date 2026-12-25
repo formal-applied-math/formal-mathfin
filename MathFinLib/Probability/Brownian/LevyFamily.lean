@@ -52,7 +52,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}

@@ -51,12 +51,10 @@ Dynkin formula, exit time, subsolution, supersolution, local supermartingale, MS
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonCovariation
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal
 
@@ -323,4 +321,4 @@ theorem lintegral_le (hX : IsSolutionIn hB hA hS U T y X)
         exact hn.trans (hG _ (Nat.le_add_left _ _)).2
 
 end IsSolutionIn
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

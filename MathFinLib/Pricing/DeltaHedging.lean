@@ -52,8 +52,7 @@ MSC 60H05, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
-  MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

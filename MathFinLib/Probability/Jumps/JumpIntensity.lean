@@ -72,7 +72,7 @@ local martingale, MSC 60G57, MSC 60G55
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set Filter
-open FilteredIto.CommonPredictable (generateFrom_predictableRectangles)
+open FilteredIto (generateFrom_predictableRectangles)
 open scoped NNReal ENNReal Topology
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E}

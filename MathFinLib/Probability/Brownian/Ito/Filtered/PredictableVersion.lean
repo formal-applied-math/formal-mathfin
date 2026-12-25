@@ -32,11 +32,8 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonContinuous
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
 open scoped NNReal ENNReal
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -49,7 +46,7 @@ theorem itoSimpleProcess_isStronglyPredictable
     IsStronglyPredictable ℱ (itoSimpleProcess B V) := by
   apply StronglyAdapted.isStronglyPredictable_of_leftContinuous
   · exact (itoSimpleProcess_isMartingale hB V).1
-  · exact fun ω _ => (CommonProcess.itoSimpleProcess_pathContinuous hc V ω).continuousWithinAt
+  · exact fun ω _ => (itoSimpleProcess_pathContinuous hc V ω).continuousWithinAt
 
 theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0)
     (hc : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
@@ -66,4 +63,4 @@ theorem itoContinuousMod_isStronglyPredictable (T : ℝ≥0)
   exact StronglyMeasurable.limUnder (fun n =>
     itoSimpleProcess_isStronglyPredictable hB hc ((approxSeq T φ).choose n).val)
 
-end MathFinLib.FilteredIto.CommonContinuous
+end MathFinLib.FilteredIto

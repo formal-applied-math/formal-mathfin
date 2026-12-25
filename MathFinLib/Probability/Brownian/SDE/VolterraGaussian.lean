@@ -51,8 +51,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration measurePreserving_sub_left_timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.WienerIntegralL2 (wienerIntegralLp wienerIntegralLp_hasLaw_gaussian_of_integral_sq)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -97,9 +96,9 @@ theorem LocalIto.PathwiseSquareIntegrable.hasLaw_localItoMod_of_deterministic {B
     rfl
   have h := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB.toIsPreBrownianReal t f hv
   refine h.congr ?_
-  have h1 := localItoMod_eq_of_le_filtration (CommonLift.natural_le hB) hB' hB hBc hσ' hσ
+  have h1 := localItoMod_eq_of_le_filtration (natural_le hB) hB' hB hBc hσ' hσ
   have h2 := localItoMod_eq_continuousMod hB' hBc hσ' φ hφk
-  have h3 := CommonContinuous.itoContinuousMod_modification hB' t hBc φ le_rfl
+  have h3 := itoContinuousMod_modification hB' t hBc φ le_rfl
   have h4 := MathFinLib.WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB.toIsPreBrownianReal
     hBm le_rfl φ f F hFm2.coeFn_toLp (by
       filter_upwards [hφF] with p hp _ using hp)

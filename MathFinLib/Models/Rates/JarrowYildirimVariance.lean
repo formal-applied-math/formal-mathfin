@@ -754,7 +754,7 @@ end JYDrivers
 
 section Independent
 
-open FilteredIto.CommonNoise
+open FilteredIto
 open scoped MatrixOrder
 
 variable {𝓕 : Filtration ℝ≥0 m} {X : Fin 3 → ℝ≥0 → Ω → ℝ}

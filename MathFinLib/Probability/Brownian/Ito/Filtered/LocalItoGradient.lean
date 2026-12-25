@@ -49,12 +49,10 @@ Itô formula, local martingale, localisation, stochastic integral, MSC 60H05, MS
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonCovariation
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation exists_nullsAlg_of_ae
   continuous_indicator_min)
@@ -222,13 +220,13 @@ theorem tendstoInMeasure_localItoMod {B : ℝ≥0 → Ω → ℝ} (hB : IsFilter
   obtain ⟨φ, ψ, hφ, hn, h₀⟩ := key N
   have hrep (χ : Lp ℝ 2 ν) := itoContinuousMod_modification hB T hBc χ ht
   have hI := tendstoInMeasure_of_tendsto_Lp
-    (((CommonProcessGeneral.itoProcessCLM hB T t).continuous.tendsto ψ).comp hφ)
+    (((itoProcessCLM hB T t).continuous.tendsto ψ).comp hφ)
   rw [tendstoInMeasure_iff_norm] at hI
   obtain ⟨n₀, hn₀⟩ := (ENNReal.tendsto_atTop_zero.mp (hI ε hε)) (δ / 2)
     (ENNReal.half_pos hδ.ne')
   refine ⟨n₀, fun n hle ↦ ?_⟩
-  refine (measure_mono_ae (t := {ω | τ N ω ≠ T} ∪ {ω | ε ≤ ‖CommonProcessGeneral.itoProcessCLM
-    hB T t (φ n) ω - CommonProcessGeneral.itoProcessCLM hB T t ψ ω‖}) ?_).trans ?_
+  refine (measure_mono_ae (t := {ω | τ N ω ≠ T} ∪ {ω | ε ≤ ‖itoProcessCLM
+    hB T t (φ n) ω - itoProcessCLM hB T t ψ ω‖}) ?_).trans ?_
   · filter_upwards [hn n, h₀, hrep (φ n), hrep ψ] with ω h₁ h₂ h₃ h₄ (h : ε ≤ _)
     by_cases hω : τ N ω = T
     · exact Or.inr (show ε ≤ _ by rwa [← h₃, ← h₄, ← h₁ hω, ← h₂ hω])
@@ -366,4 +364,4 @@ theorem ito_formula_localState_gradient (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 
 end Formula
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

@@ -61,7 +61,7 @@ namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg exists_nullsAlg_of_ae)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -91,7 +91,7 @@ theorem exists_isPicardStep [Finite ι] (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : I
   have hyi (i : ι) (t : ℝ≥0) : StronglyMeasurable[ℱ t] fun ω ↦ y ω i :=
     Measurable.stronglyMeasurable <|
       @Measurable.eval _ _ _ (ℱ t) _ i _ (hy.mono (ℱ.mono zero_le) le_rfl)
-  have h1 (i : ι) := CommonIto.exists_continuous_version (T := T) h0
+  have h1 (i : ι) := FilteredIto.exists_continuous_version (T := T) h0
     (X := fun t ω ↦ y ω i + ∫ s in Ioc 0 t, b s (X s ω) i ∂timeMeasure
       + ∑ j, localItoMod (hB.filtered j) (hσ i j) t ω)
     (fun t ↦ ((hyi i t).add

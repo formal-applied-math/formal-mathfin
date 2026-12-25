@@ -40,11 +40,8 @@ measure, MSC 60H05, MSC 60G44, MSC 91G20
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology

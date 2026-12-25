@@ -46,8 +46,7 @@ open scoped NNReal ENNReal
 
 namespace MathFinLib.Contracts
 
-open FilteredIto.LocalIto FilteredIto.CommonIto FilteredIto.CommonNoise AdaptedDrift
-open FilteredIto.CommonContinuous FilteredIto.CommonProcessGeneral FilteredIto.CommonIntegral
+open FilteredIto.LocalIto FilteredIto AdaptedDrift
 open ItoLocalMartingale (nullsAlg)
 open ItoIntegralL2 (timeMeasure natFiltration)
 open ItoIntegralRiemannBridge (riemannσ)

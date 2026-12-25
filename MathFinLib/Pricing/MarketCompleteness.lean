@@ -141,13 +141,11 @@ unique pricing measure, Brownian filtration, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (integral_itoIntegralCLM itoProcess itoProcessCLM_terminal_eq itoProcessCLM_zero_time
     itoProcess_ae_eq itoProcess_martingale)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory

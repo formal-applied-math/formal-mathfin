@@ -43,7 +43,7 @@ stochastic integral, stopping, Doléans measure, Doob inequality, MSC 60H05
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}

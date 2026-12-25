@@ -24,13 +24,12 @@ time and probability measure.
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT)
 
 namespace MathFinLib.Examples.BrownianDigital
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MathFinLib.ItoIntegralAgainstMartingale (bracketMeasure itoIntegralAgainstCLM)
 open scoped NNReal ENNReal
 

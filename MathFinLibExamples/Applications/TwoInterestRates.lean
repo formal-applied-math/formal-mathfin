@@ -67,11 +67,10 @@ theorem, Black–Scholes model, MSC 60H10, MSC 91G20
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.FilteredIto
 open MathFinLib.ContinuousMarket MathFinLib.Contracts.BlackScholes
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc natFiltration)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open scoped NNReal ENNReal
 
 namespace MathFinLib.Examples.TwoInterestRates

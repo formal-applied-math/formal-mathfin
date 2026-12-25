@@ -61,7 +61,7 @@ noncomputable section
 namespace MathFinLib.Examples.SharedNoiseWeights
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 /-- The inputs and what they leave out. -/

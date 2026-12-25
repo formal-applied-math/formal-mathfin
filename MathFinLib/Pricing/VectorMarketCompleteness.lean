@@ -72,10 +72,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Matrix ItoLocalMartingale
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT TBoundedSP)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -97,7 +94,7 @@ theorem vectorPrice_ae_eq (i : J) (t : ℝ≥0) :
       = ∑ j, itoProcessCLM (h.filtered j) T t (Λ i j) := by
     rw [vectorItoIsometry_apply, map_sum, Submodule.coe_sum]
     exact Finset.sum_congr rfl fun j _ ↦
-      (CommonProcessGeneral.itoProcessCLM_eq_condExpL2 (h.filtered j) T t (Λ i j)).symm
+      (FilteredIto.itoProcessCLM_eq_condExpL2 (h.filtered j) T t (Λ i j)).symm
   have hce := (Lp.memLp (vectorItoIsometry h T (WithLp.toLp 2 (Λ i)))).condExpL2_ae_eq_condExp
     (𝕜 := ℝ) (ℱ.le t)
   rw [Lp.toLp_coeFn, hproj] at hce
@@ -130,11 +127,11 @@ theorem vectorPrice_sub_ae_eq (i : J) :
       =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (Λ i j)) := by
   have h0 : ∑ j, itoProcessCLM (h.filtered j) T 0 (Λ i j) = 0 :=
     Finset.sum_eq_zero fun j _ ↦
-      CommonProcessGeneral.itoProcessCLM_zero_time (h.filtered j) T (Λ i j)
+      FilteredIto.itoProcessCLM_zero_time (h.filtered j) T (Λ i j)
   filter_upwards [vectorPrice_ae_eq h T Λ S0 i T, vectorPrice_ae_eq h T Λ S0 i 0,
     Lp.coeFn_zero ℝ 2 μ] with ω h1 h2 h3
   rw [h0, h3, Pi.zero_apply, add_zero] at h2
-  simp only [CommonProcessGeneral.itoProcessCLM_terminal_eq] at h1
+  simp only [FilteredIto.itoProcessCLM_terminal_eq] at h1
   rw [h1, h2, add_sub_cancel_left]
 
 /-- **The gains of simple holdings are driver integrals.** Hold `Vᵢ`, a bounded predictable
@@ -292,7 +289,7 @@ theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
       (∀ ω, ContinuousOn (fun t ↦ Y t ω) (Set.Icc 0 T)) ∧
       ∀ t ≤ T, Y t =ᵐ[μ] X i t := by
     choose Z hZa hZc hZe using fun j ↦
-      CommonIto.exists_continuous_version_itoContinuousMod (h.filtered j) (hBcont j) (ψ i j)
+      FilteredIto.exists_continuous_version_itoContinuousMod (h.filtered j) (hBcont j) (ψ i j)
     refine ⟨fun t ω ↦ X i 0 ω + ∑ j, Z j t ω, fun t ↦ ?_, fun ω ↦ ?_, fun t ht ↦ ?_⟩
     · have hX0 : StronglyMeasurable[nullAugmentation ℱ μ t] (X i 0) :=
         ((hX i).stronglyAdapted 0).mono ((ℱ.mono zero_le).trans le_sup_left)
@@ -301,7 +298,7 @@ theorem trim_eq_of_vectorMartingales_of_orthogonal_eq_zero
     · filter_upwards [ae_sum_itoProcessCLM_eq_of_martingale h T (hX i) (ψ i) (hψ i) ht,
         Lp.coeFn_fun_finsetSum Finset.univ (fun j ↦ itoProcessCLM (h.filtered j) T t (ψ i j)),
         ae_all_iff.mpr hZe, ae_all_iff.mpr fun j ↦
-          CommonContinuous.itoContinuousMod_modification (h.filtered j) T (hBcont j)
+          FilteredIto.itoContinuousMod_modification (h.filtered j) T (hBcont j)
             (ψ i j) ht] with ω h1 h2 h3 h4
       rw [Finset.sum_congr rfl fun j _ ↦ (h3 j t ht).trans (h4 j), ← h2, h1, add_sub_cancel]
   choose Y hYa hYc hYe using hversion

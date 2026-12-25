@@ -77,7 +77,7 @@ namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure
   setIntegral_timeMeasure_Ioc_eq_intervalIntegral)
 open MathFinLib.ItoLocalMartingale (nullsAlg)

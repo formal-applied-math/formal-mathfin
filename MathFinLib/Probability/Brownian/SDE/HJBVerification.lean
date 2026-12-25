@@ -80,9 +80,7 @@ noncomputable section
 namespace MathFinLib.StochasticControl
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal
 

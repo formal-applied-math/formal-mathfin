@@ -58,20 +58,14 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (itoProcessCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
-open MathFinLib.FilteredIto.CommonLocality (bandRestrict coeFn_bandRestrict
-  itoIntegralCLM_bandRestrict stepSP itoSimple_stepSP)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    memLp_uncurry_trimMeasureT)
 namespace MathFinLib
 namespace AdaptedStochasticIntegralFreezing
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open ItoIntegralL2 ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian ItoIntegralCovariation QuadraticVariationL2
-open MathFinLib.FilteredIto.CommonL2 (itoSimpleLp memLp_itoSimple)
 open scoped NNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

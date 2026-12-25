@@ -900,6 +900,22 @@ column says where their results are now. The names are relative to `MathFinLib`.
 
 The left column is the name in v4.0.0.
 
+## One namespace for the filtered Itô calculus
+
+The namespaces `FilteredIto.CommonClock`, `CommonContinuous`, `CommonCovariation`, `CommonHorizon`,
+`CommonIntegral`, `CommonIto`, `CommonL2`, `CommonLift`, `CommonLocality`, `CommonNoise`,
+`CommonOptional`, `CommonPathCLM`, `CommonPredictable`, `CommonProcess`, `CommonProcessGeneral`,
+`CommonRiemann` and `CommonStopping` kept the names of files that are gone. Their declarations are
+now in `MathFinLib.FilteredIto`, under the same names. The rows below and above that name one of these
+namespaces are read with this change.
+
+| v4.0.0 | Now |
+|---|---|
+| `MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily` | `MathFinLib.FilteredIto.IsBrownianFamily` |
+| `MathFinLib.FilteredIto.CommonIto.ito_formula_all` | `MathFinLib.FilteredIto.ito_formula_all` |
+| `open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto` | `open MathFinLib.FilteredIto` |
+| every other `MathFinLib.FilteredIto.Common….x` | `MathFinLib.FilteredIto.x` |
+
 ## One survival curve, and other copies
 
 | v4.0.0 | Now |

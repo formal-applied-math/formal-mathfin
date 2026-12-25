@@ -59,14 +59,10 @@ MSC 60G44
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonClock
-  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonRiemann
-  MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
@@ -633,4 +629,4 @@ theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
 
 end Formula
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

@@ -34,7 +34,7 @@ noncomputable section
 namespace MathFinLib.Examples.DiscountedBrownianReward
 
 open MathFinLib MathFinLib.StochasticControl MeasureTheory ProbabilityTheory Set Bornology
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal
 

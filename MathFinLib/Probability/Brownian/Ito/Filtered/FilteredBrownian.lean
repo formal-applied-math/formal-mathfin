@@ -29,7 +29,7 @@ Brownian motion, independent increments, MSC 60H05
 
 @[expose] public section
 
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
@@ -60,4 +60,4 @@ theorem isFilteredPreBrownian_of_indep_shift
     rw [hA']
     exact hi.measure_inter_preimage_eq_mul ({1} : Set ℝ) S (by simp) hS
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

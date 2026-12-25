@@ -53,7 +53,6 @@ namespace MathFinLib
 
 open Set
 open MathFinLib.FilteredIto
-open MathFinLib.FilteredIto.CommonIto (itoDriftND)
 open scoped NNReal
 
 variable {J : Type*} [Fintype J] {b : ℝ≥0 → ℝ → ℝ} {σ : ℝ≥0 → ℝ → J → ℝ} {g : ℝ → ℝ} {T : ℝ≥0}

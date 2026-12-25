@@ -55,12 +55,10 @@ bracket measure, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_terminal_eq)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm itoProcessCLM
+  itoProcessCLM_terminal_eq trimMeasureT IsBrownianFamily)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MeasureTheory ProbabilityTheory
 open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
   LpMulIsometry

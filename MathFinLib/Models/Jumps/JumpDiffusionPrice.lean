@@ -233,7 +233,7 @@ theorem nullAugmentation (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) :
     JumpDiffusionDrivers P (ItoLocalMartingale.nullAugmentation 𝓕 P) W N J Λ ν where
   brownian :=
     have : IsProbabilityMeasure P := h.isProbabilityMeasure
-    (FilteredIto.CommonNoise.IsBrownianFamily.singleton h.brownian).nullAugmentation.filtered ()
+    (FilteredIto.IsBrownianFamily.singleton h.brownian).nullAugmentation.filtered ()
   continuous := h.continuous
   poisson := h.poisson
   adapted t := (h.adapted t).mono le_sup_left le_rfl

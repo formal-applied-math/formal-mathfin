@@ -69,7 +69,7 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open FilteredIto (itoProcessCLM)
 
 section Fubini
 

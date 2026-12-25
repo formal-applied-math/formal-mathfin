@@ -323,7 +323,6 @@ namespace FilteredIto
 
 open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae
   stronglyAdapted_of_ae_eq)
-open MathFinLib.FilteredIto.CommonNoise
 
 variable {ι J Ω : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}

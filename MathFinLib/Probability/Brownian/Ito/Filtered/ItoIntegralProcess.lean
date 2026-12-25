@@ -53,14 +53,11 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 namespace MathFinLib.FilteredIto
-namespace CommonProcessGeneral
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
-open CommonL2 CommonPredictable CommonIntegral CommonProcess
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -122,7 +119,7 @@ integral given the supplied filtration at time `t`. -/
 noncomputable def itoProcessL2Inf (t : ℝ≥0) :
     Lp ℝ 2 ((ItoIntegralL2.timeMeasure.prod μ).trim ℱ.predictable_le_prod) →L[ℝ] Lp ℝ 2 μ :=
   ((lpMeas ℝ ℝ (ℱ t) 2 μ).subtypeL.comp (condExpL2 ℝ ℝ (ℱ.le t))).comp
-    (CommonIntegral.itoIntegralL2 hB)
+    (itoIntegralL2 hB)
 
 /-- At time `t` the integral process on the half-line is the conditional expectation, given `ℱ t`,
 of the integral over the whole half-line. -/
@@ -157,7 +154,7 @@ theorem itoProcessL2Inf_norm_le (t : ℝ≥0)
 /-- Continuous linear evaluation of the Itô integral of a finite-horizon integrand. -/
 noncomputable def itoProcessCLM (T t : ℝ≥0) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 μ :=
-  (itoProcessL2Inf hB t).comp (CommonIntegral.bandExtend T ℱ).toContinuousLinearMap
+  (itoProcessL2Inf hB t).comp (bandExtend T ℱ).toContinuousLinearMap
 
 theorem itoProcessCLM_eq_condExpL2 (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
@@ -271,7 +268,7 @@ theorem itoIntegralProcessGen_l2_continuous (T : ℝ≥0)
 measurable representative of the `L²` class `itoProcessCLM t φ`
 (`itoProcessCLM_aeStronglyMeasurable`), so that the family is a `Martingale` in Mathlib's sense
 (`itoProcess_martingale`), not only a family of a.e.-adapted classes. Paths are not claimed
-continuous; the continuous modification is `CommonContinuous.itoContinuousMod`. -/
+continuous; the continuous modification is `itoContinuousMod`. -/
 noncomputable def itoProcess (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (t : ℝ≥0) : Ω → ℝ :=
   (itoProcessCLM_aeStronglyMeasurable hB T t φ).mk _
@@ -291,6 +288,4 @@ theorem itoProcess_martingale (T : ℝ≥0)
     fun _ j hij ↦ (condExp_congr_ae (itoProcess_ae_eq hB T φ j)).trans
       ((itoIntegralProcessGen_isMartingale hB T φ hij).trans
         (itoProcess_ae_eq hB T φ _).symm)⟩
-
-end CommonProcessGeneral
 end MathFinLib.FilteredIto

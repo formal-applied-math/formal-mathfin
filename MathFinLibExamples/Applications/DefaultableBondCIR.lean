@@ -32,7 +32,6 @@ namespace MathFinLib.Examples.DefaultableBondCIR
 
 open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Cox
 open MathFinLib.AdaptedDrift MathFinLib.FilteredIto MathFinLib.Rates
-open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
 open scoped NNReal
 
 /-- One unit paid at `T`, on no asset. -/

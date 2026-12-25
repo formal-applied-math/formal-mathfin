@@ -66,8 +66,7 @@ noncomputable section
 namespace MathFinLib.Examples.ShortSaleBan
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open scoped NNReal RealInnerProductSpace

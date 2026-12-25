@@ -1973,210 +1973,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FeynmanKacHeatEquation.feynmanU_eq_expectation
 
-/-- info: 'MathFinLib.FilteredIto.CommonContinuous.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonContinuous.exists_continuous_modification_itoProcess
-
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_apply
-
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm
-
-/-- info: 'MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2_norm
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ItoProc.lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ItoProc.lift
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.exists_tendstoInMeasure_pathLeftSum_brownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.exists_tendstoInMeasure_pathLeftSum_brownian
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.itoCutoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.itoCutoff
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_all
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_contDiff
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_itoProcessCLM
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_itoProcessCLM
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localState_scalar
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localised' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_localised
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_predictable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_stochasticIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.ito_formula_stochasticIntegral
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.localState
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.pd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.pd
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.pd2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.pd2
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_brownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_brownian
-
-/-- info: 'MathFinLib.FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_localItoMod
-
-/-- info: 'MathFinLib.FilteredIto.CommonLift.continuousMod_commutes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonLift.continuousMod_commutes
-
-/-- info: 'MathFinLib.FilteredIto.CommonLift.integralL2_commutes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonLift.integralL2_commutes
-
-/-- info: 'MathFinLib.FilteredIto.CommonLift.lifted_modification_isStochasticIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonLift.lifted_modification_isStochasticIntegral
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.filtered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.filtered
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLM_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.norm_sum_itoIntegralCLM_sq
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.nullAugmentation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.nullAugmentation
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.singleton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.singleton
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.sup_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily.sup_const
-
-/-- info: 'MathFinLib.FilteredIto.CommonNoise.isBrownianFamily_natFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonNoise.isBrownianFamily_natFiltration
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcessLp_l2_continuous
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isLocalMartingale
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isMartingale
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess_isometry_time
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcess.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcess.memLp_itoSimpleProcess
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessCLM
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_isMartingale
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoIntegralProcessGen_l2_continuous
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_terminal
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_ae_eq
-
-/-- info: 'MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
-
 /-- info: 'MathFinLib.FilteredIto.HasMatrixBracket.exists_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.HasMatrixBracket.exists_extension
@@ -2185,9 +1981,41 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.HasPredictableRepresentation.nullAugmentation
 
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.filtered' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.filtered
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.norm_le_norm_itoIntegral_sub' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.norm_le_norm_itoIntegral_sub
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.norm_sum_itoIntegralCLM_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.norm_sum_itoIntegralCLM_sq
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.nullAugmentation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.nullAugmentation
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.singleton' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.singleton
+
+/-- info: 'MathFinLib.FilteredIto.IsBrownianFamily.sup_const' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsBrownianFamily.sup_const
+
 /-- info: 'MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsHolderCoeff.exists_unique_solvesSDE
+
+/-- info: 'MathFinLib.FilteredIto.IsItoProcessUntil.integral_comp_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsItoProcessUntil.integral_comp_eq
 
 /-- info: 'MathFinLib.FilteredIto.IsLipschitzCoeff.existsUnique_isWeakSolutionLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2257,6 +2085,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsVolterraSolution.ae_forall_eq_of_lipschitzWith
 
+/-- info: 'MathFinLib.FilteredIto.ItoProc.lift' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ItoProc.lift
+
 /-- info: 'MathFinLib.FilteredIto.LocalIto.PathwiseSquareIntegrable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.LocalIto.PathwiseSquareIntegrable
@@ -2313,6 +2145,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.SolvesSDE.map_eq_transitionKernel
 
+/-- info: 'MathFinLib.FilteredIto.continuousMod_commutes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.continuousMod_commutes
+
 /-- info: 'MathFinLib.FilteredIto.continuous_integral_solutionKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.continuous_integral_solutionKernel
@@ -2324,6 +2160,18 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod
+
+/-- info: 'MathFinLib.FilteredIto.exists_continuous_martingale_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_continuous_martingale_itoProcessCLM
+
+/-- info: 'MathFinLib.FilteredIto.exists_continuous_martingale_itoProcessL2Inf' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_continuous_martingale_itoProcessL2Inf
+
+/-- info: 'MathFinLib.FilteredIto.exists_continuous_modification_itoProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_continuous_modification_itoProcess
 
 /-- info: 'MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2345,6 +2193,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_solutionMap_unitBall_neg_mul
 
+/-- info: 'MathFinLib.FilteredIto.exists_tendstoInMeasure_pathLeftSum_brownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_tendstoInMeasure_pathLeftSum_brownian
+
 /-- info: 'MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.exists_unique_isBSDESolution_jointNatFiltration
@@ -2360,6 +2212,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration
+
+/-- info: 'MathFinLib.FilteredIto.integralL2_commutes' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.integralL2_commutes
+
+/-- info: 'MathFinLib.FilteredIto.isBrownianFamily_natFiltration' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.isBrownianFamily_natFiltration
 
 /-- info: 'MathFinLib.FilteredIto.isLipschitzCoeff_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2385,6 +2245,138 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.isVolterraSolution_convCoeff_one_iff
 
+/-- info: 'MathFinLib.FilteredIto.itoCutoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoCutoff
+
+/-- info: 'MathFinLib.FilteredIto.itoIntegralCLM_apply' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoIntegralCLM_apply
+
+/-- info: 'MathFinLib.FilteredIto.itoIntegralCLM_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoIntegralCLM_norm
+
+/-- info: 'MathFinLib.FilteredIto.itoIntegralL2_norm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoIntegralL2_norm
+
+/-- info: 'MathFinLib.FilteredIto.itoIntegralProcessGen_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoIntegralProcessGen_isMartingale
+
+/-- info: 'MathFinLib.FilteredIto.itoIntegralProcessGen_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoIntegralProcessGen_l2_continuous
+
+/-- info: 'MathFinLib.FilteredIto.itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcessCLM
+
+/-- info: 'MathFinLib.FilteredIto.itoProcessCLM_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcessCLM_norm_sq
+
+/-- info: 'MathFinLib.FilteredIto.itoProcessCLM_norm_terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcessCLM_norm_terminal
+
+/-- info: 'MathFinLib.FilteredIto.itoProcessCLM_terminal_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcessCLM_terminal_eq
+
+/-- info: 'MathFinLib.FilteredIto.itoProcess_ae_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcess_ae_eq
+
+/-- info: 'MathFinLib.FilteredIto.itoProcess_martingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoProcess_martingale
+
+/-- info: 'MathFinLib.FilteredIto.itoSimpleProcessLp_l2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoSimpleProcessLp_l2_continuous
+
+/-- info: 'MathFinLib.FilteredIto.itoSimpleProcess_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoSimpleProcess_isLocalMartingale
+
+/-- info: 'MathFinLib.FilteredIto.itoSimpleProcess_isMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoSimpleProcess_isMartingale
+
+/-- info: 'MathFinLib.FilteredIto.itoSimpleProcess_isometry_time' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.itoSimpleProcess_isometry_time
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_all
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_brownian_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_brownian_contDiff
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_brownian_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_brownian_itoProcessCLM
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_brownian_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_brownian_localItoMod
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localState
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localState_c12' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localState_c12
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localState_contDiff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localState_contDiff
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localState_itoProcessCLM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localState_itoProcessCLM
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localState_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localState_scalar
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_localised' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_localised
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_predictable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_predictable
+
+/-- info: 'MathFinLib.FilteredIto.ito_formula_stochasticIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.ito_formula_stochasticIntegral
+
+/-- info: 'MathFinLib.FilteredIto.lifted_modification_isStochasticIntegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.lifted_modification_isStochasticIntegral
+
+/-- info: 'MathFinLib.FilteredIto.localState' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.localState
+
+/-- info: 'MathFinLib.FilteredIto.memLp_itoSimpleProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.memLp_itoSimpleProcess
+
+/-- info: 'MathFinLib.FilteredIto.pd' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.pd
+
+/-- info: 'MathFinLib.FilteredIto.pd2' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.pd2
+
 /-- info: 'MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall
@@ -2396,6 +2388,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.sdeUniqueInLawOn_unitBall_neg_mul' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.sdeUniqueInLawOn_unitBall_neg_mul
+
+/-- info: 'MathFinLib.FilteredIto.tendstoInMeasure_pathLeftSum_brownian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.tendstoInMeasure_pathLeftSum_brownian
+
+/-- info: 'MathFinLib.FilteredIto.tendstoInMeasure_pathLeftSum_localItoMod' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.tendstoInMeasure_pathLeftSum_localItoMod
 
 /-- info: 'MathFinLib.FilteredIto.transitionKernel' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -92,10 +92,9 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto
   (timeMeasureT trimMeasureT ae_ae_of_ae_trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -169,7 +168,7 @@ theorem IsLipschitzDriver.exists_isStronglyPredictable_comp {E F G : Type*}
       ∫⁻ ω, (∫⁻ t in Ioc 0 T, ‖φ t ω‖ₑ ∂timeMeasure) ^ 2 ∂μ ≠ ∞ := by
   let S : Set (ℝ≥0 × Ω) := {p | p.1 ≤ T}
   have hS : MeasurableSet[ℱ.predictable] S :=
-    CommonClock.measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
+    measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
   let F₀ (q : E × F) (p : ℝ≥0 × Ω) : G := S.indicator (fun p ↦ f p.1 p.2 q.1 q.2) p
   have hF₀ {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) (q : E × F) : F₀ q (t, ω) = f t ω q.1 q.2 :=
     indicator_of_mem (s := S) ht _
@@ -603,7 +602,7 @@ theorem IsBSDESolution.nullAugmentation (h : IsBSDESolution hB T f ξ Y Z)
       lintegral_integrand_sq_ne_top := h.lintegral_integrand_sq_ne_top
       driver := fun i ↦ by
         obtain ⟨v, hv, hvi, hve⟩ := h.driver i
-        exact ⟨v, CommonLift.predictable_mono hle hv, hvi, hve⟩
+        exact ⟨v, predictable_mono hle hv, hvi, hve⟩
       equation := by
         filter_upwards [h.equation, ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦
           localItoMod_eq_of_le_filtration hle (hB.filtered j) (hB.nullAugmentation.filtered j)
@@ -710,8 +709,8 @@ theorem IsBSDESolution.lintegral_sub_sq_le (hBc : ∀ j ω, Continuous fun t ↦
     le_sup_right hBc (fun i ↦ (hD i).nullAugmentation hBc)
     (fun t ↦ ((h.adapted t).sub (h'.adapted t)).mono (hle t))
     (fun ω ↦ (h.continuous ω).sub (h'.continuous ω))
-    (fun i ↦ CommonLift.predictable_mono hle ((hv i).fun_sub (hv' i)))
-    (fun i j ↦ CommonLift.predictable_mono hle
+    (fun i ↦ predictable_mono hle ((hv i).fun_sub (hv' i)))
+    (fun i j ↦ predictable_mono hle
       ((h.integrand i j).predictable.fun_sub (h'.integrand i j).predictable)) ?_ ?_ ?_
   · refine key.trans_eq ?_
     congr 2
@@ -1131,7 +1130,7 @@ theorem IsLipschitzDriver.exists_unique_isBSDESolution (hf : IsLipschitzDriver �
   -- the driver without its value at the origin, cut off after the horizon
   let S : Set (ℝ≥0 × Ω) := {p | p.1 ≤ T}
   have hS : MeasurableSet[ℱ.predictable] S :=
-    CommonClock.measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
+    measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
   let f₀ (t : ℝ≥0) (ω : Ω) (y : ι → ℝ) (z : ι → J → ℝ) : ι → ℝ :=
     S.indicator (fun p ↦ f p.1 p.2 y z - f p.1 p.2 0 0) (t, ω)
   have hf₀ {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) (y : ι → ℝ) (z : ι → J → ℝ) :

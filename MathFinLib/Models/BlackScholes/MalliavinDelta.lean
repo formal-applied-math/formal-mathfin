@@ -59,7 +59,7 @@ likelihood ratio, Greeks, Lipschitz payoff, MSC 60H07, MSC 91G20, MSC 91G60, JEL
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
-open FilteredIto.CommonNoise
+open FilteredIto
 open Contracts.BlackScholes (pathAssets pathAssets_eq_gbmValue pathAssets_eq_bsTerminal)
 open scoped NNReal
 

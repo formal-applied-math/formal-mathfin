@@ -121,7 +121,7 @@ theorem gain_ae_eq {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : 
       = ∫ z in Ioc (0 : ℝ) T ×ˢ A, holding N A (z.1.toNNReal, ω) ∂N.N ω
         - (ν A).toReal * ∫ s in Ioc 0 T, holding N A (s, ω) ∂timeMeasure := by
   filter_upwards [stochInt_compensatedProcess_ae_eq h𝓕 hA hν
-    ((stronglyMeasurable_holding hA).mono (FilteredIto.CommonLift.predictable_le h𝓕))
+    ((stronglyMeasurable_holding hA).mono (FilteredIto.predictable_le h𝓕))
     (isLocallyBounded_of_bounded abs_holding_le)] with ω h
   exact (h T).trans (compensatedMarkIntegral_indicator_fst hA _ T ω)
 

@@ -83,8 +83,7 @@ open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 /-- Predictable integrands whose energy has a finite moment, of any order `q > 0`, have a finite
@@ -99,7 +98,7 @@ theorem predictableMemLp_of_lintegral_energy_rpow_ne_top {Ω J : Type*}
     ((hφ i).measurable.mono ℱ.predictable_le_prod le_rfl).eNorm.pow_const 2
   have hE : Measurable fun ω ↦ ∫⁻ s in Ioc 0 T, ∑ j, ‖φ j s ω‖ₑ ^ 2 ∂timeMeasure :=
     (Finset.measurable_fun_sum _ fun i _ ↦ hm i).lintegral_prod_left'
-  refine .of_ae le_sup_right (CommonLift.predictable_mono (fun _ ↦ le_sup_left) (hφ j)) ?_
+  refine .of_ae le_sup_right (FilteredIto.predictable_mono (fun _ ↦ le_sup_left) (hφ j)) ?_
   filter_upwards [ae_lt_top (hE.pow_const q) h] with ω h1
   have hsm : AEStronglyMeasurable (fun s ↦ φ j s ω) (timeMeasureT T) :=
     (((hφ j).mono ℱ.predictable_le_prod).comp_measurable measurable_prodMk_right)

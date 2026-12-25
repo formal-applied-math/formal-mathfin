@@ -109,7 +109,7 @@ private lemma IsCadlagIncreasing.stronglyMeasurable_pathIntegral (hA : IsCadlagI
   have hB : @IsCadlagIncreasing Ω (𝓕 t) 𝓖 fun s ↦ A (min s t) :=
     hA.min_const t fun s ↦ (hA.adapted (min s t)).mono (𝓕.mono (min_le_right s t))
   have h1 : Measurable[𝓖.predictable] fun z : ℝ≥0 × Ω ↦ z.1 := by
-    simpa using (@FilteredIto.CommonClock.measurable_time_predictable Ω (𝓕 t) 𝓖).real_toNNReal
+    simpa using (@FilteredIto.measurable_time_predictable Ω (𝓕 t) 𝓖).real_toNNReal
   have h2 : @Measurable _ _ 𝓖.predictable (𝓕 t) (Prod.snd : ℝ≥0 × Ω → Ω) := fun S hS ↦ by
     convert (measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓖) hS).union
       (measurableSet_predictable_Ioi_prod (𝓕 := 𝓖) (i := ⊥) hS)

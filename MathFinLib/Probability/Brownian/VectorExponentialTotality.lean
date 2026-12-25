@@ -64,7 +64,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : J → ℝ≥0 → Ω → ℝ}
@@ -84,16 +84,16 @@ lemma jointNatFiltration_apply (hBmeas : ∀ j t, Measurable (B j t)) (t : ℝ�
   rfl
 
 /-- The filtration of the paths is contained in every filtration of the family. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.jointNatFiltration_le
+theorem FilteredIto.IsBrownianFamily.jointNatFiltration_le
     {ℱ : Filtration ℝ≥0 mΩ} (h : IsBrownianFamily B ℱ μ)
     (hBmeas : ∀ j t, Measurable (B j t)) (s : ℝ≥0) :
     MathFinLib.jointNatFiltration hBmeas s ≤ ℱ s := by
   rw [MathFinLib.jointNatFiltration_apply]
-  exact iSup_le fun j ↦ FilteredIto.CommonLift.natural_le (h.filtered j) s
+  exact iSup_le fun j ↦ FilteredIto.natural_le (h.filtered j) s
 
 /-- A Brownian family on some filtration is a Brownian family on its joint natural
 filtration, which is the smallest filtration to which all its members are adapted. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.jointNatFiltration {ℱ : Filtration ℝ≥0 mΩ}
+theorem FilteredIto.IsBrownianFamily.jointNatFiltration {ℱ : Filtration ℝ≥0 mΩ}
     (h : IsBrownianFamily B ℱ μ) (hBmeas : ∀ j t, Measurable (B j t)) :
     IsBrownianFamily B (MathFinLib.jointNatFiltration hBmeas) μ where
   law := h.law
@@ -131,7 +131,7 @@ theorem jointNatFiltration_le_sup (hBmeas : ∀ j t, Measurable (B j t)) (s T : 
 /-- **A larger filtration does not help to predict a functional of the Brownian paths**: if the
 increments after `s` are independent of `ℱ s`, then `E[X | ℱ s] = E[X | 𝒢 s]` for every variable
 `X` that depends on the paths alone, `𝒢` the filtration of the paths. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.condExp_eq [IsProbabilityMeasure μ]
+theorem FilteredIto.IsBrownianFamily.condExp_eq [IsProbabilityMeasure μ]
     {ℱ : Filtration ℝ≥0 mΩ} (h : IsBrownianFamily B ℱ μ)
     (hBmeas : ∀ j t, Measurable (B j t)) {T : ℝ≥0} {X : Ω → ℝ}
     (hX : AEStronglyMeasurable[MathFinLib.jointNatFiltration hBmeas T] X μ)
@@ -143,7 +143,7 @@ theorem FilteredIto.CommonNoise.IsBrownianFamily.condExp_eq [IsProbabilityMeasur
   fun_prop
 
 /-- Finitely many independent Brownian motions are jointly a Gaussian process. -/
-theorem FilteredIto.CommonNoise.IsBrownianFamily.isGaussianProcess [Finite J]
+theorem FilteredIto.IsBrownianFamily.isGaussianProcess [Finite J]
     {ℱ : Filtration ℝ≥0 mΩ} (h : IsBrownianFamily B ℱ μ) :
     IsGaussianProcess (fun p : J × ℝ≥0 ↦ B p.1 p.2) μ := by
   classical

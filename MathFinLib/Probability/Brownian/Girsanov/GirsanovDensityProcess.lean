@@ -357,8 +357,7 @@ theorem isFilteredPreBrownian_withDensity_contDoleansExp [IsProbabilityMeasure P
 
 /-! ### Novikov's condition -/
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT)
 
 /-- **The integral of the operator is the `L²` Itô integral.** Let `W` be a Brownian motion with
 continuous paths of a complete filtration, `I` an integral operator of `W`, and `θ` predictable,
@@ -383,10 +382,10 @@ theorem IsIntegralOperator.ae_eq_itoIntegralCLM [IsProbabilityMeasure P] [𝓕.I
   filter_upwards [hI.ae_eq_of_indistinguishable (hv T).predictable hvb hθ hb
       (hvθ.mono fun ω h t _ ↦ h t), hI.localItoMod_ae_eq hW hWc hvb (hv T),
     MathFinLib.FilteredIto.LocalIto.localItoMod_eq_continuousMod hW hWc (hv T) φ hvφ,
-    MathFinLib.FilteredIto.CommonContinuous.itoContinuousMod_modification hW T hWc φ le_rfl]
+    MathFinLib.FilteredIto.itoContinuousMod_modification hW T hWc φ le_rfl]
     with ω h1 h2 h3 h4
   rw [← h1 T, ← h2 T le_rfl, h3 T le_rfl, h4,
-    MathFinLib.FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq hW T φ]
+    MathFinLib.FilteredIto.itoProcessCLM_terminal_eq hW T φ]
 
 /-- **Girsanov's theorem on a finite horizon under Novikov's condition.** Let `P` be a probability
 measure, `𝓕` complete and right-continuous, `W` a Brownian motion of `𝓕` with continuous paths and

@@ -374,11 +374,9 @@ end Density
 /-! ### The law of the solution -/
 
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc_eq_interval)
-open MathFinLib.FilteredIto (SolvesSDE)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (SolvesSDE IsBrownianFamily localItoMod_one)
 open MathFinLib.FilteredIto.LocalIto
   (PathwiseSquareIntegrable localItoMod localItoMod_congr localItoMod_const_mul)
-open MathFinLib.FilteredIto.CommonIto (localItoMod_one)
 open MathFinLib.WienerByParts (kernelLp memLp_kernel wienerIntegralLp_kernelLp_ae_eq)
 open MathFinLib.WienerIntegralL2 (wienerIntegralLp wienerIntegralLp_hasLaw_gaussian_of_integral_sq)
 open scoped NNReal ENNReal

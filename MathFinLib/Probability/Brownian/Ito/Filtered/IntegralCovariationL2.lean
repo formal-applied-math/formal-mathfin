@@ -44,15 +44,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonCovariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-        MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
-        MathFinLib.FilteredIto.CommonRiemann
 open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
@@ -649,6 +642,4 @@ theorem tendsto_covariation_cross_L2 {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrow
       simpa only [sub_zero] using tendsto_covariation_cross hP hBc hZc T hw (hc₁.trunc k)
         (hc₂.trunc k) (coeFn_truncKernel T hc₁ k) (coeFn_truncKernel T hc₂ k))
   simpa only [sub_zero] using key
-
-end CommonCovariation
 end MathFinLib.FilteredIto

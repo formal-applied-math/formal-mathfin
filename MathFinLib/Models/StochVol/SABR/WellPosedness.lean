@@ -68,8 +68,7 @@ namespace MathFinLib.SABR
 open MathFinLib.PowerDiffusion
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.AbsorbedPath MathFinLib.Volterra
-open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
-  MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath stronglyAdapted_driftPath_of_continuous)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)

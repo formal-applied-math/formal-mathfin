@@ -55,7 +55,7 @@ spread option, covariance matrix, Bachelier model, factor model, MSC 91G20, JEL 
 
 namespace MathFinLib.Examples.SpreadFromCovariance
 
-open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.FilteredIto
 open scoped NNReal Matrix
 
 universe u

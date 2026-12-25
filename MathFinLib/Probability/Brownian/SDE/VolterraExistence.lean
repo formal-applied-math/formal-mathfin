@@ -61,8 +61,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg stronglyAdapted_of_ae_eq)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 /-! ### The estimate -/
@@ -832,7 +831,7 @@ private lemma exists_continuous_adapted_version (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       ∀ t, Z t =ᵐ[μ] U t := by
   have key (i : ι) : ∃ Z : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ Z ∧ (∀ ω, Continuous fun t ↦ Z t ω) ∧
       (∀ ω, Z 0 ω = 0) ∧ ∀ t, Z t =ᵐ[μ] fun ω ↦ U t ω i := by
-    refine CommonIto.exists_continuous_version_of_forall h0 fun n ↦ ?_
+    refine exists_continuous_version_of_forall h0 fun n ↦ ?_
     obtain ⟨M, hM⟩ := h n
     set V : ℝ≥0 → Ω → ℝ := fun t ω ↦ U (min t n) ω i with hV
     have hVa : StronglyAdapted ℱ V := fun t ↦ (continuous_apply i).comp_stronglyMeasurable

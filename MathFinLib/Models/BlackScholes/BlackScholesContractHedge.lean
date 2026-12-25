@@ -37,7 +37,7 @@ MSC 60H05, JEL G13
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT)
 open MeasureTheory ProbabilityTheory
 open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal

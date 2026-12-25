@@ -47,11 +47,9 @@ martingale representation, portfolio, bracket measure, JEL G13, MSC 60H05, MSC 9
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM integral_itoIntegralCLM trimMeasureT)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
 namespace MathFinLib
 

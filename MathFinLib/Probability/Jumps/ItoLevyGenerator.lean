@@ -76,7 +76,7 @@ MSC 60H05, MSC 60G51, MSC 60G57
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Function
-open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
+open MathFinLib.FilteredIto MathFinLib.ItoIntegralL2
 open scoped NNReal ENNReal Topology
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E}

@@ -60,11 +60,7 @@ namespace MathFinLib.SABR
 open MathFinLib.PowerDiffusion
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonCovariation
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonProcessGeneral
-  MathFinLib.FilteredIto.CommonIntegral
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath driftPath_one)
 open scoped NNReal ENNReal
 

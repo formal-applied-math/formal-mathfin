@@ -86,7 +86,7 @@ theorem exists_brownian_poissonRandomMeasure (ν : Measure E) [SigmaFinite ν] :
   have hind : Indep (⨆ t, 𝓖 t) (⨆ t, N.history t) P :=
     indep_of_indep_of_le_left (indep_of_indep_of_le_right ((IndepFun_iff_Indep _ _ _).1 hWξ) hN) h𝓖
   have hB' : IsFilteredPreBrownian W (𝓖 ⊔ N.history) P := by
-    have h := ((FilteredIto.CommonNoise.IsBrownianFamily.singleton hB).sup_const
+    have h := ((FilteredIto.IsBrownianFamily.singleton hB).sup_const
       (iSup_le N.history.le) hind.symm).filtered ()
     exact ⟨hW, fun t ↦ (hB.stronglyAdapted t).mono (le_sup_left (b := N.history t)),
       fun s t hst ↦ indep_of_indep_of_le_right (h.indep s t hst)
@@ -95,7 +95,7 @@ theorem exists_brownian_poissonRandomMeasure (ν : Measure E) [SigmaFinite ν] :
     sup_comm 𝓖 N.history ▸ N.hasJumpIntensity.sup hind.symm
   exact ⟨Ω, mΩ, P, hP, ItoLocalMartingale.nullAugmentation (𝓖 ⊔ N.history) P, W, N,
     ItoLocalMartingale.isComplete_nullAugmentation _,
-    (FilteredIto.CommonNoise.IsBrownianFamily.singleton hB').nullAugmentation.filtered (), hWc,
+    (FilteredIto.IsBrownianFamily.singleton hB').nullAugmentation.filtered (), hWc,
     hWξ.comp (φ := id) (ψ := N₀.N) measurable_id N₀.isPoissonRandomMeasure.measurable,
     hNi.nullAugmentation, N.isPoissonRandomMeasure.ae_isJumpMeasure⟩
 

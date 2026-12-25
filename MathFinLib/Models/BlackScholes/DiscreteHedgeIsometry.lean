@@ -36,12 +36,10 @@ hedging error, MSC 60H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes

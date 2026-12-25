@@ -54,12 +54,9 @@ MSC 60G44
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonProcessGeneral
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonL2 MathFinLib.FilteredIto.CommonLocality
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullAugmentation martingale_nullAugmentation_of_ac)
 open scoped NNReal ENNReal
@@ -187,12 +184,11 @@ theorem exists_continuous_martingale_itoProcessCLM (hB : IsFilteredPreBrownian B
       Martingale X (nullAugmentation ℱ μ) μ :=
   exists_continuous_martingale_itoProcessL2Inf hB hBc (bandExtend T ℱ φ)
 
-end MathFinLib.FilteredIto.CommonProcessGeneral
+end MathFinLib.FilteredIto
 
 namespace MathFinLib.FilteredIto.LocalIto
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
@@ -213,7 +209,7 @@ theorem exists_isLocalMartingale_forall_sum_localItoMod (h0 : nullsAlg mΩ μ �
       ∀ T, ∀ᵐ ω ∂μ, ∀ t ≤ T, M t ω = ∑ k, localItoMod (hW k) (hσ T k) t ω := by
   -- the integrals at the integer horizons
   choose N hNc hNa hNl hNe using fun n : ℕ ↦
-    CommonIto.exists_isLocalMartingale_sum_localItoMod h0 hW hWc (hσ n)
+    exists_isLocalMartingale_sum_localItoMod h0 hW hWc (hσ n)
   have hN (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) :
       N n t =ᵐ[μ] fun ω ↦ ∑ k, localItoMod (hW k) (hσ t k) t ω := by
     filter_upwards [hNe n, ae_all_iff.2 fun k ↦
@@ -226,7 +222,7 @@ theorem exists_isLocalMartingale_forall_sum_localItoMod (h0 : nullsAlg mΩ μ �
     rw [h1 0, min_eq_left zero_le]
     exact Finset.sum_eq_zero fun k _ ↦ h2 k
   -- they glue to one process
-  obtain ⟨M, hMa, hMc, hM0, hM⟩ := CommonIto.exists_continuous_version_of_forall h0
+  obtain ⟨M, hMa, hMc, hM0, hM⟩ := exists_continuous_version_of_forall h0
     (Y := fun t ω ↦ ∑ k, localItoMod (hW k) (hσ t k) t ω) fun n ↦
       ⟨fun t ω ↦ N n t ω - N n 0 ω, fun t ↦ (hNa n t).sub ((hNa n 0).mono (ℱ.mono zero_le)),
         fun ω ↦ (hNc n ω).sub continuous_const, fun ω ↦ sub_self _, fun t ht ↦ by

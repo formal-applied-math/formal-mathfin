@@ -90,9 +90,8 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
-    generateFrom_predictableRectangles)
+open MathFinLib.FilteredIto (itoProcessCLM trimMeasureT ae_fst_mem_Ioc_trimMeasureT
+  generateFrom_predictableRectangles)
 namespace MathFinLib
 
 open MeasureTheory Filter Topology

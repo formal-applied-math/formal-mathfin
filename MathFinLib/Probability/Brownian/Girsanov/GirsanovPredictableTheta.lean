@@ -73,10 +73,9 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
-    memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub
-    integrable_sq_simple_sub)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
+  memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub integrable_sq_simple_sub
+  itoSimple)
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero
     stronglyAdapted_driftPath_of_isStronglyPredictable)
 namespace MathFinLib
@@ -84,7 +83,6 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
-open MathFinLib.FilteredIto.CommonL2 (itoSimple)
 open ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}

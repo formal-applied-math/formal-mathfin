@@ -55,7 +55,7 @@ MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.ContinuousMarket
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 
@@ -104,7 +104,7 @@ theorem europeanCall_isSelfFinancing (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ�
         (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
     ac := Measure.AbsolutelyContinuous.rfl
     ac' := Measure.AbsolutelyContinuous.rfl
-    le_filtration := FilteredIto.CommonLift.natural_le hB }
+    le_filtration := FilteredIto.natural_le hB }
 
 /-- **One share of the stock.** Holding one share and nothing in the bank account is self-financing
 and, for a nonnegative spot, admissible. Its value in units of the bank account is the discounted
@@ -123,7 +123,7 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
         (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1
       ac := Measure.AbsolutelyContinuous.rfl
       ac' := Measure.AbsolutelyContinuous.rfl
-      le_filtration := FilteredIto.CommonLift.natural_le hB },
+      le_filtration := FilteredIto.natural_le hB },
     ⟨0, ae_of_all _ fun ω t _ ↦ ?_⟩, ?_⟩
   · simpa [portfolioValue, market] using
       div_nonneg (pathAssets_nonneg B hS₀ m σ t ω) (Real.exp_pos (r * t)).le

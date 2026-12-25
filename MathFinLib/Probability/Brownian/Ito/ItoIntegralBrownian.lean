@@ -59,9 +59,8 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral
+open MathFinLib.FilteredIto
   (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
@@ -69,8 +68,6 @@ namespace MathFinLib
 namespace ItoIntegralBrownian
 
 open ItoIntegralL2 ItoIsometryAdapted ItoIntegralRiemannBridge
-open MathFinLib.FilteredIto.CommonL2 (itoSimple itoSimpleLp itoSimple_add itoSimple_apply)
-open MathFinLib.FilteredIto.CommonLocality (stepSP coe_stepSP itoSimple_stepSP itoSimple_sum)
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}

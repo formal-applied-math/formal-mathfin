@@ -45,7 +45,7 @@ HJM, Ho–Lee model, zero-coupon bond, self-financing strategy, MSC 91G30, JEL G
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib MathFinLib.HJM MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)
+open MathFinLib.FilteredIto (IsBrownianFamily isBrownianFamily_natFiltration)
 open scoped NNReal
 
 namespace MathFinLib.Examples.HJMBondFinancing

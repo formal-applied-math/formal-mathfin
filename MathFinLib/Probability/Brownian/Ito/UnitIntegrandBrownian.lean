@@ -48,9 +48,8 @@ Lévy characterisation, Itô integral, Brownian motion, quadratic variation, MSC
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (exists_continuous_martingale_itoProcessCLM itoProcessCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal

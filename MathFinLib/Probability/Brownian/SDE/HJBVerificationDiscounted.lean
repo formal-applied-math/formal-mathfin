@@ -63,7 +63,7 @@ noncomputable section
 namespace MathFinLib.StochasticControl
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 

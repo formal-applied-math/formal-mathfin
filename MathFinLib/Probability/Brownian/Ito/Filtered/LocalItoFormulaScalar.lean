@@ -53,12 +53,10 @@ Itô formula, time-dependent, Brownian motion, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonClock MathFinLib.FilteredIto.CommonCovariation
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
@@ -236,7 +234,7 @@ theorem ito_formula_brownian_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (⇑gfx =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       ∀ t ≤ T, (fun ω ↦ f t (B t ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦
-        FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t gfx ω
+        FilteredIto.itoProcessCLM hB T t gfx ω
         + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure := by
   have hg := pathwiseSquareIntegrable_comp hB.stronglyAdapted hBc hf_xc T
   have h2 : MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ f_x s (B s ω)) 2
@@ -270,7 +268,7 @@ theorem ito_formula_localState_itoProcessCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       ∀ t ≤ T, (fun ω ↦ f t (X t ω)) =ᵐ[μ] fun ω ↦ f 0 (x ω)
         + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω
             + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
-        + FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t (h2.toLp _) ω := by
+        + FilteredIto.itoProcessCLM hB T t (h2.toLp _) ω := by
   intro X hgX t ht
   filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont isOpen_univ
     ((hasC12On_univ hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc).mono (subset_univ _)) hg
@@ -339,7 +337,7 @@ theorem tendstoInMeasure_riemannσ_localItoMod (hB : IsFilteredPreBrownian B ℱ
       (fun s hs ↦ (clampM_eq_self (hω s ⟨zero_le, hs⟩)).symm) _
   filter_upwards [h1, localItoMod_eq_of_le_horizon hB hBc (hθL.mono_horizon ht) hθL ht,
     localItoMod_ae_eq_itoProcessCLM hB hBc (hθL.mono_horizon ht) hm le_rfl] with ω h2 h3 h4 hω
-  rw [h2 hω, ← h3 t le_rfl, h4, FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq]
+  rw [h2 hω, ← h3 t le_rfl, h4, FilteredIto.itoProcessCLM_terminal_eq]
   rfl
 
 /-- **Left-point sums of an integrand with almost surely continuous paths**, on a complete
@@ -380,4 +378,4 @@ theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
     filter_upwards [heq] with ω h
     exact pathLeftSum_congr (fun i j hij ↦ by gcongr) (fun s hs ↦ (h s (hs.trans ht)).symm) _
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

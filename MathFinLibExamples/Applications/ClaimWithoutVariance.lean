@@ -56,7 +56,7 @@ model, MSC 91G20, MSC 60H05
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter
-open MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.FilteredIto
 open MathFinLib.ContinuousMarket MathFinLib.Contracts.BlackScholes
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
@@ -157,7 +157,7 @@ theorem exists_hedge_payoff [IsProbabilityMeasure μ] (hW : IsPreBrownianReal W 
     (Λ := fun _ _ s ω ↦ σ * pathAssets S₀ 0 σ W () s ω) (fun _ _ ↦ hSp.const_mul σ)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by
       simpa [pathAssets, hσ] using hS₀)
-    (S := pathAssets S₀ 0 σ W) (fun _ ↦ hSp.mono (CommonLift.predictable_le fun _ ↦ le_sup_left))
+    (S := pathAssets S₀ 0 σ W) (fun _ ↦ hSp.mono (FilteredIto.predictable_le fun _ ↦ le_sup_left))
     (fun _ ↦ hS) hF
     (hpay.comp (measurable_pathAssets_natFiltration hWm S₀ 0 σ () T)).aestronglyMeasurable
   simp only [Finset.univ_unique, Finset.sum_singleton, PUnit.default_eq_unit] at hθT hθt

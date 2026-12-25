@@ -55,7 +55,7 @@ namespace MathFinLib.Examples.LocalVolBand
 
 open MeasureTheory ProbabilityTheory MathFinLib.Dupire MathFinLib.GyongyMimicry
   MathFinLib.ItoIntegralL2
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open scoped NNReal ContDiff
 
 /-- The normal volatility `15 + 10 cos B_t`. -/

@@ -52,8 +52,6 @@ open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open scoped NNReal
 
 namespace MathFinLib
@@ -129,7 +127,7 @@ theorem exists_isSelfFinancingPortfolio_of_integrable (h : HasPredictableReprese
   obtain ⟨V, Δ, hV, hVc, hVT, hVe, hΔ, hd, -, -⟩ :=
     exists_replicating_holdings_of_integrable h hBc hΛ hdet hF hFm
   have hΔ' (i : J) : IsStronglyPredictable (nullAugmentation ℱ μ) (Δ i) :=
-    FilteredIto.CommonLift.predictable_mono (fun _ ↦ le_sup_left) (hΔ i)
+    FilteredIto.predictable_mono (fun _ ↦ le_sup_left) (hΔ i)
   let θ : Option J → ℝ≥0 → Ω → ℝ := fun i ↦ i.elim (fun t ω ↦ V t ω - ∑ i, Δ i t ω * S i t ω) Δ
   have hval (t : ℝ≥0) (ω : Ω) : θ none t ω + ∑ i, θ (some i) t ω * S i t ω = V t ω :=
     sub_add_cancel _ _

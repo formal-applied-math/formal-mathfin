@@ -2890,7 +2890,7 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   integrals (`MathFinLib.ito_formula_continuous`) and for given decompositions
   (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
-  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12`). The statement of
+  (`MathFinLib.FilteredIto.ito_formula_localState_c12`). The statement of
   `sc-ito-formula-local-c12` did not change. Its old proof, by mollification in time, is gone.
 - For a Brownian motion with continuous paths, the local Itô integral on `[0, T]` of a predictable,
   locally bounded process that is square integrable in time on every path is its integral in the
@@ -8353,7 +8353,7 @@ tagged).
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as
-> `FilteredIto.CommonProcessGeneral.integral_itoIntegralCLM`, not assumed.
+> `FilteredIto.integral_itoIntegralCLM`, not assumed.
 > **`gir-thm-9.3.4` flips `reduced_core → full`** (14 → 13 reduced cores): it had been a `Prop`
 > structure whose conclusion was a bundled field read off by projection, and it now re-exports
 > `martingale_representation`, the process form the entry states.

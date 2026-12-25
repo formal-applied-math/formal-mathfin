@@ -42,7 +42,7 @@ volatility, MSC 91G20, MSC 60H10, JEL G13
 @[expose] public section
 
 open MeasureTheory MathFinLib.Contracts Filter
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.Market

@@ -60,7 +60,7 @@ MSC 60G07
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT timeMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
 open scoped NNReal ENNReal
 namespace MathFinLib

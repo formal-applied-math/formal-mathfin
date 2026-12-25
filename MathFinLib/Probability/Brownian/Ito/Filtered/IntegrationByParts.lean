@@ -33,7 +33,7 @@ limits.
 * Their `dBʲ` part converges in measure to `∫ v_{s-} γⱼ dBʲ`. It is the integral of the frozen
   kernel `∑ₖ v(tₖ) 𝟙_{(tₖ, tₖ₊₁]} γⱼ`. At a time `s > 0` the frozen weight is `v` at the last node
   strictly before `s`, so the frozen weights tend to `v_{s-}`, and the integral is an isometry. This
-  extends `CommonRiemann.tendsto_riemannStieltjes`, which asks for continuous weights.
+  extends `FilteredIto.tendsto_riemannStieltjes`, which asks for continuous weights.
 
 The integral against `dv` is the one against the Stieltjes vector measure of a path. For a
 predictable integrand it is the pathwise integral of `FiniteVariationIntegral`
@@ -70,13 +70,10 @@ MSC 60H05
 open MeasureTheory Set Filter Topology ProbabilityTheory
 open Function (leftLim)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonContinuous
-open MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonStopping
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonRiemann
+open MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto
 open scoped ENNReal NNReal
 
-namespace MathFinLib.FilteredIto.CommonRiemann
+namespace MathFinLib.FilteredIto
 
 /-! ### The frozen weight at one time -/
 
@@ -228,7 +225,7 @@ theorem tendstoInMeasure_sum_localItoMod (hB : IsFilteredPreBrownian B ℱ P)
       with ω h1 h2
     rw [h1 T le_rfl, h2, itoProcessCLM_terminal_eq]
 
-end MathFinLib.FilteredIto.CommonRiemann
+end MathFinLib.FilteredIto
 
 namespace MathFinLib
 

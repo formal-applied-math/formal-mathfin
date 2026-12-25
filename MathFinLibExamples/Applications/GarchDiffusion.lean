@@ -55,7 +55,7 @@ namespace MathFinLib.Examples.GarchDiffusion
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath_const)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal

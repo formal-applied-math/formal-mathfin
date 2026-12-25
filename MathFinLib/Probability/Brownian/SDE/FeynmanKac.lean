@@ -75,9 +75,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIto (itoDriftND)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib
@@ -233,7 +231,7 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     have hle : timeMeasureT S ≤ timeMeasureT T :=
       Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hST.le)
     have hρS : PredictableMemLp (ItoLocalMartingale.nullAugmentation ℱ μ) μ S 1 ρ :=
-      .of_ae h0 (FilteredIto.CommonLift.predictable_mono (fun _ ↦ le_sup_left) hρ)
+      .of_ae h0 (FilteredIto.predictable_mono (fun _ ↦ le_sup_left) hρ)
         (hρi.mono fun ω h ↦ memLp_one_iff_integrable.2 (Integrable.mono_measure h hle))
     have hV := discounted_of_pde hBc h0
       (fun i ↦ ((hX i).nullAugmentation hBc).mono_horizon hBc hST.le) hρS hU hu

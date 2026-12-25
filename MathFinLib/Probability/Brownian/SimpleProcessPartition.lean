@@ -17,7 +17,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleProcess
 The simple-θ Girsanov theorem `MathFinLib.isExpQMartingale_BthetaSimple` consumes a **single
 monotone
 partition** `s : ℕ → ℝ≥0` with `𝓕_{s i}`-measurable multipliers `c : ℕ → Ω → ℝ`. The Itô-integral
-density family (`FilteredIto.CommonL2.simpleAssembly`, dense by `simpleAssemblyT_denseRange`)
+density family (`FilteredIto.simpleAssembly`, dense by `simpleAssemblyT_denseRange`)
 is indexed by `ProbabilityTheory.SimpleProcess`, whose `value : (ℝ≥0 × ℝ≥0) →₀ (Ω → ℝ)` is a
 `Finsupp`
 over **arbitrary overlapping intervals**. This file marshals the latter into the former: sort all
@@ -63,18 +63,15 @@ step process, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_simpleAssembly)
-open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP itoSimple_sum)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
-    simpleAssemblyT_denseRange memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_simpleAssembly stepSP itoSimple_stepSP
+  itoSimple_sum trimMeasureT TBoundedSP simpleAssemblyT simpleAssemblyT_denseRange
+  memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT itoSimple memLp_itoSimple itoAssemblyT
+  itoSimpleProcess itoSimpleProcess_apply)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
-open MathFinLib.FilteredIto.CommonL2 (itoSimple memLp_itoSimple)
-open MathFinLib.FilteredIto.CommonIntegral (itoAssemblyT)
-open MathFinLib.FilteredIto.CommonProcess (itoSimpleProcess itoSimpleProcess_apply)
 open ItoIntegralRiemannBridge
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}

@@ -39,7 +39,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open scoped NNReal ENNReal
 
@@ -211,7 +211,7 @@ theorem exists_isBrownianFamily_start (J : Type v) {E : Type u} [MeasurableSpace
 
 /-! ### Image of a family, and its law -/
 
-namespace FilteredIto.CommonNoise.IsBrownianFamily
+namespace FilteredIto.IsBrownianFamily
 
 variable {Ω Ω' J : Type*} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω}
   {P' : Measure Ω'} {Φ : Ω → Ω'} {ℱ : Filtration ℝ≥0 mΩ} {ℱ' : Filtration ℝ≥0 mΩ'}
@@ -277,7 +277,7 @@ theorem map_prodMk_eq [Countable J] {E : Type*} {mE : MeasurableSpace E}
     (measurable_pi_iff.2 fun j ↦ measurable_pi_iff.2 (h.measurable j)).aemeasurable).1
     (h.indepFun_paths_of_measurable_zero hξ), h.map_paths_eq]
 
-end FilteredIto.CommonNoise.IsBrownianFamily
+end FilteredIto.IsBrownianFamily
 
 /-! ### A Brownian motion and an independent source -/
 

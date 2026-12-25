@@ -57,7 +57,7 @@ open scoped NNReal
 
 namespace MathFinLib.Contracts
 
-open FilteredIto.LocalIto FilteredIto.CommonIto FilteredIto.CommonNoise AdaptedDrift
+open FilteredIto.LocalIto FilteredIto AdaptedDrift
 open ItoLocalMartingale (nullsAlg)
 open ItoIntegralL2 (timeMeasure)
 

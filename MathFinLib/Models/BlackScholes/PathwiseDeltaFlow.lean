@@ -41,7 +41,7 @@ MSC 60H10, JEL G13
 namespace MathFinLib.Contracts.BlackScholes
 
 open MeasureTheory ProbabilityTheory Real Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.BlackScholes.AmericanPut.Stopping (gbmValue_ne_ae)
 open scoped NNReal

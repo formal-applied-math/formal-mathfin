@@ -70,7 +70,7 @@ measure, Lebesgue–Stieltjes integral, MSC 60H05, MSC 60G07, MSC 28A25
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT timeMeasureT)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}

@@ -60,7 +60,7 @@ status:
       literature_dependencies:
         - statement: Martingale representation theorem for Brownian motion, terminal form (Itô 1951)
           source: ito-1951-multiple-wiener-integral
-    - declaration: MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm
+    - declaration: MathFinLib.FilteredIto.itoIntegralCLM_norm
       file: MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean
       sorry_count: 0
       axioms:

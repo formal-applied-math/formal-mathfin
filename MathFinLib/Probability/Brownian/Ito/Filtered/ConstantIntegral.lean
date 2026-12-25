@@ -38,10 +38,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
-  itoIntegralCLM_simpleAssembly)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -61,10 +58,10 @@ theorem itoIntegralCLM_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ�
     rw [hV, h1, h3, Set.indicator_of_mem (show z ∈ Set.Ioc 0 T ×ˢ Set.univ from
       ⟨h2, Set.mem_univ _⟩), Function.const_apply]
   rw [← hconst, itoIntegralCLM_simpleAssembly]
-  filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW V.val).coeFn_toLp,
+  filter_upwards [(FilteredIto.memLp_itoSimple hW V.val).coeFn_toLp,
     hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h1 h2
   refine Eq.trans ?_ h1.symm
-  rw [hV, FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),
+  rw [hV, FilteredIto.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),
     h2, sub_zero]
 
 /-- The integral of a constant `c` is `c W_T`. -/

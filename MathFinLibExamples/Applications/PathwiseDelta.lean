@@ -74,7 +74,7 @@ Feynman–Kac formula, MSC 91G20, MSC 91G60
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib MathFinLib.Contracts MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.Contracts MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

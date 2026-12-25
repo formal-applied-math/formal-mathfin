@@ -49,7 +49,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal
 
 namespace MathFinLib

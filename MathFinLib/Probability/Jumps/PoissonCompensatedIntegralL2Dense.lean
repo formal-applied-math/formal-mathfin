@@ -22,13 +22,13 @@ that sum as the `L²`-norm of the *integrand itself* against the product referen
 so the isometry becomes the norm identity `𝔼[(∫ H dÑ)²] = ‖H‖²_{L²(dP ⊗ dt ⊗ dν)}` — the shape the
 compensated-integral CLM is completed from (`LinearMap.extendOfNorm`) and the shape in which the
 Itô–Lévy isometry is usually stated. The integrand-`L²`-norm computation is the jump analogue of
-`FilteredIto.CommonL2.simpleProcessL2_norm_sq`, but *simpler*: the grid boxes are pairwise
+`FilteredIto.simpleProcessL2_norm_sq`, but *simpler*: the grid boxes are pairwise
 disjoint, so the cross terms vanish by `ν̂(boxᵢ ∩ boxⱼ) = 0`
 rather than an interval-overlap formula.
 
 ## Provenance
 
-Mirrors our continuous `FilteredIto.CommonL2.simpleProcessL2_norm_sq`; consumes B1
+Mirrors our continuous `FilteredIto.simpleProcessL2_norm_sq`; consumes B1
 (`compensated_simple_isometry`), whose Poisson-random-measure object's field shape is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0, cited) — a faithful rendering of Applebaum 2009 Def. 2.3.1.
 Christian Garry proves the compensated-Poisson isometry in LevyStochCalc v0.1.1.

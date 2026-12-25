@@ -65,14 +65,12 @@ market completeness, Doléans exponential, hedging a claim, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (integral_itoIntegralCLM itoProcessCLM itoProcessCLM_ae_eq_condExp
     itoProcessCLM_aeStronglyMeasurable itoProcessCLM_eq_condExpL2 itoProcessCLM_terminal_eq
     itoProcessCLM_zero_time)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -115,9 +113,9 @@ theorem mem_range_itoIntegralCLM_of_centered (hBmeas : ∀ t, Measurable (B t))
   have key (ℱ : Filtration ℝ≥0 mΩ)
       (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
       (hW : IsFilteredPreBrownian B ℱ μ) (hm : AEStronglyMeasurable[ℱ T] (⇑F) μ) :
-      F ∈ LinearMap.range (FilteredIto.CommonIntegral.itoIntegralCLM hW T).toLinearMap := by
+      F ∈ LinearMap.range (FilteredIto.itoIntegralCLM hW T).toLinearMap := by
     subst hℱ
-    have h := FilteredIto.CommonNoise.IsBrownianFamily.singleton hW
+    have h := FilteredIto.IsBrownianFamily.singleton hW
     obtain ⟨φ, hφ, -⟩ :=
       existsUnique_itoIntegral_representation_of_unique h (fun _ ↦ hBcont) T F hm
     refine ⟨φ, Lp.ext ?_⟩

@@ -40,13 +40,11 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 namespace MathFinLib.FilteredIto
-namespace CommonProcess
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -100,9 +98,9 @@ lemma itoSimpleProcess_neg
 lemma itoSimpleProcess_eq_itoSimple
     (V : SimpleProcess ℝ ℱ)
     {t : ℝ≥0} (ht : ∀ p ∈ V.value.support, p.2 ≤ t) :
-    itoSimpleProcess B V t = CommonL2.itoSimple B V := by
+    itoSimpleProcess B V t = itoSimple B V := by
   funext ω
-  rw [itoSimpleProcess_apply, CommonL2.itoSimple_apply]
+  rw [itoSimpleProcess_apply, itoSimple_apply]
   refine Finsupp.sum_congr fun p hp ↦ ?_
   have h2 : min p.2 t = p.2 := min_eq_left (ht p hp)
   have h1 : min p.1 t = p.1 := min_eq_left ((V.le_of_mem_support_value p hp).trans (ht p hp))
@@ -152,6 +150,4 @@ noncomputable def itoSimpleProcessLp
     (V : SimpleProcess ℝ ℱ)
     (t : ℝ≥0) : Lp ℝ 2 μ :=
   (memLp_itoSimpleProcess hB V t).toLp _
-
-end CommonProcess
 end MathFinLib.FilteredIto

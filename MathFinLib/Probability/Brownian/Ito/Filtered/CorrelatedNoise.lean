@@ -42,7 +42,6 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonNoise
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
@@ -224,6 +223,4 @@ theorem IsBrownianFamily.covariance_correlated (h : IsBrownianFamily ![B, Z] ℱ
     simp [linearNoise]
   rw [hid] at he
   simpa only [correlatedNoise, one_mul, zero_mul, mul_zero, add_zero, mul_one] using he
-
-end CommonNoise
 end MathFinLib.FilteredIto

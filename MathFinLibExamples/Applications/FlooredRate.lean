@@ -47,7 +47,7 @@ namespace MathFinLib.Examples.FlooredRate
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift MathFinLib.ReflectedSDE
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

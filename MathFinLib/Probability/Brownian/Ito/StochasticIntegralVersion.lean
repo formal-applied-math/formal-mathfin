@@ -30,8 +30,7 @@ stochastic integration, predictable processes, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_modification)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (itoContinuousMod_modification trimMeasureT)
 namespace MathFinLib.StochasticIntegralCharacterisation
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.ItoIntegralL2 MathFinLib.ItoIntegralAgainstMartingale
@@ -85,7 +84,7 @@ integrator in BrownianMotion's characterization. -/
 theorem isStochasticIntegral_itoContinuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hcont : ∀ ω, Continuous (fun t ↦ B t ω)) :
     IsStochasticIntegral μ
-      (fun t ↦ FilteredIto.CommonContinuous.itoContinuousMod T B φ (min t T))
+      (fun t ↦ FilteredIto.itoContinuousMod T B φ (min t T))
       ℱ (sIntegral T φ hB) (domain T φ) :=
   isStochasticIntegral_of_modification hB fun t ↦
     itoContinuousMod_modification hB T

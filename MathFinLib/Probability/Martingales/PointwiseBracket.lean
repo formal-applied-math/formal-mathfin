@@ -112,22 +112,16 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral
+open MathFinLib.FilteredIto
   (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
-open MathFinLib.FilteredIto.CommonLocality
+open MathFinLib.FilteredIto
   (bandRestrict bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
     itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after itoIntegralCLM_smulAdapted
     itoProcessCLM_eq_zero_of_vanishes_before)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP
-  coe_stepSP)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT
-    memLp_uncurry_trimMeasureT memLp_prod_of_lp)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIsometryAdapted
-open MathFinLib.FilteredIto.CommonL2 (memLp_itoSimple)
 open ItoIntegralAgainstMartingale LpMulIsometry
 
 namespace PointwiseBracket

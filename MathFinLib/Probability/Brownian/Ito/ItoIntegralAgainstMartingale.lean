@@ -116,21 +116,14 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonLocality
+open MathFinLib.FilteredIto
   (bandRestrict bandRestrict_eq_zero_of_le coeFn_bandRestrict itoIntegralCLM_bandRestrict
     itoIntegralCLM_smulAdapted)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted
-  ae_fst_ne_zero stepSP coe_stepSP)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure
-  coeFn_simpleAssemblyOfMeasure)
 namespace MathFinLib
 namespace ItoIntegralAgainstMartingale
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralL2 LpMulIsometry
   PredictableDensityGeneral
-open MathFinLib.FilteredIto.CommonL2 (uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -277,7 +270,7 @@ theorem itoIntegralAgainst_stepSP (T : ℝ≥0)
 /-! ### A simple process is a finite sum of bands
 
 The single-band identity is summed over a simple process here. A simple process *is* the finite
-sum of its bands: `FilteredIto.CommonL2.rectTerm` is the elementary integrand at the band `p`, by
+sum of its bands: `FilteredIto.rectTerm` is the elementary integrand at the band `p`, by
 definition, and the a.e. decomposition is `uncurry_ae_eq_sum_rectTerm_of_ae_fst_ne_zero`, which
 holds for any measure charging the time origin nothing — the bracket measure among them. What is
 added here is its `Lp` form. -/

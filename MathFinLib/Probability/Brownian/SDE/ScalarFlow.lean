@@ -50,7 +50,6 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 

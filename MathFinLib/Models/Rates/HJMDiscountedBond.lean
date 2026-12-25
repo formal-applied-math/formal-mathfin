@@ -52,14 +52,10 @@ MSC 91G30, MSC 60G44, JEL E43, JEL G13
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 MathFinLib.AdaptedDrift
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcess itoProcess_martingale
-  itoProcess_ae_eq)
-open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
-  itoIntegralCLM_restrictKernel)
+open MathFinLib.FilteredIto (itoIntegralCLM itoProcessCLM itoProcess itoProcess_martingale
+  itoProcess_ae_eq restrictKernel coeFn_restrictKernel trimMeasureT_mono
+  itoIntegralCLM_restrictKernel timeMeasureT trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 open MathFinLib.FilteredIto.LocalIto (memLp_trimMeasureT_of_integral_sq_le)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT
-  ae_fst_mem_Ioc_trimMeasureT)
 open scoped NNReal
 
 namespace MathFinLib.HJM.HJMModel.IsRegular

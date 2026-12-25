@@ -42,7 +42,7 @@ MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket.SimpleStrategy

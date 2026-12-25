@@ -58,7 +58,7 @@ bank account, JEL E43, MSC 91G30
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT itoProcessCLM)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 
@@ -66,7 +66,6 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 /-- **The HJM model bundle** on the horizon `[0,H]` over a Brownian motion `B`.
 `fwd t T ω = f(t,T)(ω)`, `drift s T = α(s,T)`, `vol s T = σ(s,T)`; `volLp T` is the `L²(trim_H)`

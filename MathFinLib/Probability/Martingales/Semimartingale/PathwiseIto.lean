@@ -65,7 +65,7 @@ cutoff function, MSC 60H05, MSC 26A42
 @[expose] public section
 
 open Filter Set Function MeasureTheory
-open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
+open MathFinLib.FilteredIto MathFinLib.ItoIntegralL2
 open scoped NNReal Topology ContDiff
 
 namespace MathFinLib

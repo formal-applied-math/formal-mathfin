@@ -49,13 +49,8 @@ Brownian motion, stochastic integration, localisation, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-      MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonContinuous
-      MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonOptional
-      MathFinLib.FilteredIto.CommonRiemann
 open scoped NNReal ENNReal
 
 local notation "leb" => MathFinLib.ItoIntegralL2.timeMeasure
@@ -221,6 +216,4 @@ theorem ito_formula_localised {ι : Type*} [Fintype ι] [DecidableEq ι]
       simp only [h0, hm0, Finset.sum_const_zero, add_zero]
 
 end Localised
-
-end CommonIto
 end MathFinLib.FilteredIto

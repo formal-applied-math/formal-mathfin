@@ -56,7 +56,7 @@ noncomputable section
 namespace MathFinLib.SABR
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.Contracts MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.Contracts MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

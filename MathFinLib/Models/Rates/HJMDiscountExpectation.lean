@@ -59,7 +59,8 @@ JEL E43, MSC 91G30
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT timeMeasureT itoProcessCLM
+  itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
 
@@ -67,8 +68,6 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 StochasticFubini WienerIntegralL2
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open FilteredIto.CommonLocality (itoIntegralCLM_eq_itoProcessCLM_of_vanishes_after)
 
 namespace HJMModel
 

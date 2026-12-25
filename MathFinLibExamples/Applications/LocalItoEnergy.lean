@@ -32,7 +32,7 @@ namespace MathFinLib.Examples.LocalItoEnergy
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib (coe_untopA untopA_min_zero)
 open MathFinLib.FilteredIto
-open CommonNoise CommonIto LocalIto CommonStopping
+open LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 

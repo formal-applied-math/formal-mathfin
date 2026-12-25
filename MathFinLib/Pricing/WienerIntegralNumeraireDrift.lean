@@ -69,9 +69,8 @@ forward measure, covariance rate, MSC 91G20, MSC 60H05, JEL G13
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real WienerIntegralL2 WienerIntegralIto
-open FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal InnerProductSpace
-open FilteredIto.CommonPredictable
+open FilteredIto
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ}

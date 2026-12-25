@@ -65,7 +65,7 @@ Brownian motion, independent increments, filtration, MSC 60J65
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
@@ -289,4 +289,4 @@ theorem isBrownianFamily_natFiltration [IsProbabilityMeasure μ] {B : ℝ≥0 �
     exact le_of_eq_of_le (MeasurableSpace.comap_comp (f := fun (f : ℝ≥0 → ℝ) (_ : Unit) ↦ f)
       (g := fun ω (t : ℝ≥0) ↦ B (s + t) ω - B s ω)).symm (MeasurableSpace.comap_mono hg.comap_le)
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

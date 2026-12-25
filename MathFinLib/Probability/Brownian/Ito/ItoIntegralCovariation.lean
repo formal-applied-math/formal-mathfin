@@ -49,8 +49,7 @@ covariance, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm trimMeasureT)
 namespace MathFinLib
 namespace ItoIntegralCovariation
 

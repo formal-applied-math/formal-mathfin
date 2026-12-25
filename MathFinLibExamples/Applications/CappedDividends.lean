@@ -84,8 +84,8 @@ noncomputable section
 
 namespace MathFinLib.Examples.CappedDividends
 
-open MathFinLib MathFinLib.StochasticControl MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
+open MathFinLib MathFinLib.StochasticControl MathFinLib.FilteredIto
+open MathFinLib.ItoIntegralL2
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
 

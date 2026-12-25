@@ -44,7 +44,7 @@ Bachelier, arithmetic Brownian motion, completeness, pricing measure, MSC 91G20,
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 open MathFinLib.Market MathFinLib.Contracts MathFinLib.ItoIntegralL2
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 
 namespace MathFinLib.Bachelier
 

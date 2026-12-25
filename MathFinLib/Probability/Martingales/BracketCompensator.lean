@@ -74,9 +74,8 @@ Doob–Meyer, MSC 60G44, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRectangles)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal

@@ -965,7 +965,7 @@ attribute [blueprint "def:simple-ito-integral"
   sum makes sense for any process $B$; when $B$ is a Brownian motion of $\mathcal F$, it is a
   martingale of $\mathcal F$, and the integral of a square-integrable predictable integrand is the
   $L^2$ limit of such sums. -/)]
-  MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess
+  MathFinLib.FilteredIto.itoSimpleProcess
 
 attribute [blueprint "def:full-horizon-ito-integral"
   (title := "Itô integral on the half-line")
@@ -973,7 +973,7 @@ attribute [blueprint "def:full-horizon-ito-integral"
   increments independent of the past. The integral of a simple process is
   $\sum_i \xi_i (B_{t_{i+1}}-B_{t_i})$. It extends by density to a linear isometry from the
   predictable square-integrable integrands on $[0,\infty)$ into $L^2(P)$. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
+  MathFinLib.FilteredIto.itoIntegralL2
 
 attribute [blueprint "def:ito-integral-clm"
   (title := "Itô integral and Itô isometry")
@@ -983,7 +983,7 @@ attribute [blueprint "def:ito-integral-clm"
   the half-line of the integrand extended by zero. On simple integrands the cross terms of the
   isometry vanish because the increments of $B$ are independent of the past, and the Wiener
   integral of a deterministic integrand is a special case. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
+  MathFinLib.FilteredIto.itoIntegralCLM
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula for Brownian motion")
@@ -993,7 +993,7 @@ attribute [blueprint "thm:ito-formula-c2"
   $f(t,B_t) = f(0,B_0) + \int_0^t (f_t + \tfrac12 f_{xx})(s,B_s)\,ds + \int_0^t f_x(s,B_s)\,dB_s$,
   the stochastic integral being the local Itô integral. Several states and predictable coefficients
   are `thm:ito-formula-predictable-coefficients`. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
+  MathFinLib.FilteredIto.ito_formula_brownian_localItoMod
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -1044,7 +1044,7 @@ attribute [blueprint "thm:ito-integral-martingale"
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
   are not claimed continuous here; a version with every path continuous is
   `exists_continuous_martingale_itoProcessCLM`. -/)]
-  MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
+  MathFinLib.FilteredIto.itoProcess_martingale
 
 attribute [blueprint "thm:bracket-quadratic-variation"
   (title := "The bracket is the quadratic variation of an Itô integral")
@@ -6606,7 +6606,7 @@ attribute [blueprint "def:brownian-family"
   paths, whose increments after any time $s$, all members at once, are independent of
   $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
   correlated-noise and Heston modules is the family on two members. -/)]
-  MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
+  MathFinLib.FilteredIto.IsBrownianFamily
 
 attribute [blueprint "thm:martingale-representation-vector"
   (title := "Martingale representation for several Brownian motions")
@@ -6675,7 +6675,7 @@ attribute [blueprint "thm:ito-formula-family-random-start"
   and second derivatives must be bounded and the Hessian uniformly continuous. The
   Brownian drivers share a filtration, and the covariance correction sums the diffusion
   coefficient products over the driver index. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_all
+  MathFinLib.FilteredIto.ito_formula_all
 
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")
@@ -6707,7 +6707,7 @@ attribute [blueprint "thm:ito-formula-family-local-energy"
   a spatial $C^2$ test with bounded first and second derivatives and uniformly continuous
   Hessian, the change-of-variables formula holds almost surely at all times on the finite
   horizon, with the diffusion products summed over the drivers. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState
+  MathFinLib.FilteredIto.ito_formula_localState
 
 attribute [blueprint "thm:stopped-local-ito-energy"
   (title := "Energy stops give true Brownian integral martingales")
@@ -6726,7 +6726,7 @@ attribute [blueprint "thm:ito-formula-local-contdiff"
   filtration. For a spatial $C^2$ test the formula holds almost surely for all times on a
   finite horizon. The stochastic term is a predictable limit of cutoff integrals that
   eventually agree throughout that horizon along almost every path. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
+  MathFinLib.FilteredIto.ito_formula_localState_contDiff
 
 attribute [blueprint "thm:ito-formula-family-c12"
   (title := "Itô's formula for $C^{1,2}$ functions of a family state")
@@ -6738,7 +6738,7 @@ attribute [blueprint "thm:ito-formula-family-c12"
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. The function may be given on an open set only, if almost every path of
   the state stays there. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+  MathFinLib.FilteredIto.ito_formula_localState_c12
 
 attribute [blueprint "thm:ito-formula-predictable-coefficients"
   (title := "Itô's formula for predictable coefficients on an open set")
@@ -6756,7 +6756,7 @@ attribute [blueprint "thm:ito-formula-predictable-coefficients"
   finite energy along every path. Where that energy is infinite, as it can be near the boundary of
   $U$, the formula holds up to stopping times (`exists_localized_ito_formula`). The filtration need
   not contain the null sets. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
+  MathFinLib.FilteredIto.ito_formula_predictable
 
 attribute [blueprint "thm:state-equation-comparison"
   (title := "Sub- and supersolutions bound the law of a diffusion in an open set")
@@ -6769,7 +6769,7 @@ attribute [blueprint "thm:state-equation-comparison"
   direction (`IsSolutionIn.lintegral_le`), if $y \in U$ and $g \ge 0$ has a nonpositive drift on
   $U$, then $E[g(X_T); X \in U \text{ on } [0,T]] \le g(y)$. Nothing is assumed after the exit from
   $U$. -/)]
-  MathFinLib.FilteredIto.CommonIto.IsSolutionIn.le_mul_measureReal
+  MathFinLib.FilteredIto.IsSolutionIn.le_mul_measureReal
 
 attribute [blueprint "def:sabr-model"
   (title := "The SABR model absorbed at zero")
@@ -6957,7 +6957,7 @@ attribute [blueprint "thm:dynkin-formula-bounded-ito-process"
   $E f(X_T)=E f(X_0)+E\int_0^T\bigl(\sum_i a^i\,\partial_if
   +\tfrac12\sum_{i,k}\sum_jb^{ij}b^{kj}\,\partial_{ik}f\bigr)(X_s)\,ds$, and the integrand is
   integrable for the product of time and probability. The coefficients may depend on the past. -/)]
-  MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
+  MathFinLib.FilteredIto.IsItoProcessUntil.integral_comp_eq
 
 attribute [blueprint "thm:unit-ball-pathwise-uniqueness"
   (title := "Pathwise uniqueness for a diffusion in the unit ball")

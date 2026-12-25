@@ -529,7 +529,7 @@ namespace MathFinLib.Contracts
 
 open ProbabilityTheory Filter Topology
 open scoped InnerProductSpace
-open FilteredIto.CommonNoise AdaptedDrift
+open FilteredIto AdaptedDrift
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {𝓕 : Filtration ℝ≥0 m} {B Z : ℝ≥0 → Ω → ℝ}
 

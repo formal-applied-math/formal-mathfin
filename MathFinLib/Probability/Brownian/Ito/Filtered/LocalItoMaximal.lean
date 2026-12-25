@@ -44,8 +44,7 @@ Itô integral, Doob maximal inequality, localisation, change of horizon, MSC 60H
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonHorizon
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto.LocalIto
@@ -70,7 +69,7 @@ theorem enorm_toLp_sq {E : Type*} [NormedAddCommGroup E] {f : ℝ≥0 × Ω → 
     (h : MemLp f 2 (trimMeasureT (μ := μ) T ℱ)) :
     ‖h.toLp f‖ₑ ^ 2 = ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖f (s, ω)‖ₑ ^ 2 ∂timeMeasure ∂μ := by
   rw [← lintegral_trimMeasureT (hf.eNorm.pow_const 2), ← ENNReal.rpow_two,
-    ← CommonPathCLM.lintegral_enorm_rpow_two_eq]
+    ← lintegral_enorm_rpow_two_eq]
   refine lintegral_congr_ae ?_
   filter_upwards [h.coeFn_toLp] with p hp
   rw [hp, ENNReal.rpow_two]
@@ -93,20 +92,20 @@ private lemma lintegral_iSup_localItoMod_sq_le_horizon (hB : IsFilteredPreBrowni
   let S (n : ℕ) (ω : Ω) : ℝ≥0∞ :=
     (⨆ s ≤ T, ‖itoContinuousMod T B (energyKernel (μ := μ) hσ n) s ω‖ₑ) ^ 2
   have hS (n : ℕ) : ∫⁻ ω, S n ω ∂μ ≤ 4 * ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ s ω‖ₑ ^ 2 ∂timeMeasure ∂μ := by
-    have h := CommonPathCLM.lintegral_iSup_itoContinuousMod_le hB hBc T
+    have h := lintegral_iSup_itoContinuousMod_le hB hBc T
       (energyKernel (μ := μ) hσ n) le_rfl
     simp only [ENNReal.rpow_two] at h
     refine h.trans (mul_le_mul_right ?_ _)
     refine le_trans (pow_le_pow_left₀ zero_le ?_ 2) (enorm_energyKernel_sq_le hσ n)
     rw [← ofReal_norm, ← ofReal_norm]
-    exact ENNReal.ofReal_le_ofReal (CommonProcessGeneral.itoProcessCLM_norm_le hB T T _)
+    exact ENNReal.ofReal_le_ofReal (itoProcessCLM_norm_le hB T T _)
   have hSm (n : ℕ) : AEMeasurable (S n) μ := by
-    obtain ⟨g, hg, hgE⟩ := CommonPathCLM.exists_itoPath hB T hBc
+    obtain ⟨g, hg, hgE⟩ := exists_itoPath hB T hBc
       (energyKernel (μ := μ) hσ n)
     refine (hg.eNorm.pow_const 2).aemeasurable.congr ?_
     filter_upwards [hgE] with ω hω
     refine congrArg (· ^ 2) (le_antisymm
-      (CommonPathCLM.enorm_le_of_forall_enorm_le _ fun s ↦ ?_) (iSup₂_le fun s hs ↦ ?_))
+      (enorm_le_of_forall_enorm_le _ fun s ↦ ?_) (iSup₂_le fun s hs ↦ ?_))
     · rw [hω s]
       exact le_iSup₂ (f := fun s (_ : s ≤ T) ↦ ‖itoContinuousMod T B
         (energyKernel (μ := μ) hσ n) s ω‖ₑ) (s : ℝ≥0) s.2.2

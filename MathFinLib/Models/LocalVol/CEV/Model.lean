@@ -64,8 +64,7 @@ namespace MathFinLib.CEV
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.AbsorbedPath (cutLevel cutLevel_pos cutLevel_anti exists_cutLevel_lt)
 open MathFinLib.AdaptedDrift (driftPath stronglyAdapted_driftPath_of_continuous)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal

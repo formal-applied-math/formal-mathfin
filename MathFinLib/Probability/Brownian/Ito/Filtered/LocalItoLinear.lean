@@ -52,8 +52,7 @@ Itô integral, localisation, linearity, correlated Brownian motion, MSC 60H05
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto.LocalIto
@@ -108,10 +107,10 @@ theorem itoContinuousMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
     exact (continuousOn_const.mul h₁).add (continuousOn_const.mul h₂)
   · have hm := fun κ ↦ itoContinuousMod_modification hB T hBc κ ht
     filter_upwards [hm (a • φ + b • θ), hm φ, hm θ,
-      Lp.coeFn_add (a • CommonProcessGeneral.itoProcessCLM hB T t φ)
-        (b • CommonProcessGeneral.itoProcessCLM hB T t θ),
-      Lp.coeFn_smul a (CommonProcessGeneral.itoProcessCLM hB T t φ),
-      Lp.coeFn_smul b (CommonProcessGeneral.itoProcessCLM hB T t θ)] with ω h₁ h₂ h₃ h₄ h₅ h₆
+      Lp.coeFn_add (a • itoProcessCLM hB T t φ)
+        (b • itoProcessCLM hB T t θ),
+      Lp.coeFn_smul a (itoProcessCLM hB T t φ),
+      Lp.coeFn_smul b (itoProcessCLM hB T t θ)] with ω h₁ h₂ h₃ h₄ h₅ h₆
     rw [h₁, map_add, map_smul, map_smul, h₄, Pi.add_apply, h₅, h₆, h₂, h₃]
     rfl
 
@@ -240,10 +239,9 @@ end MathFinLib.FilteredIto.LocalIto
 
 /-! ### The correlated driver -/
 
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 
-open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonProcessGeneral
-  MathFinLib.FilteredIto.CommonHorizon MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto.LocalIto
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B Z W σ : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
@@ -310,4 +308,4 @@ theorem localItoMod_correlated {Z' : ℝ≥0 → Ω → ℝ} {ρ : ℝ} (h : IsB
   have hle := le_energyStop_of_lt hσ n ht (hn.trans_lt (lt_add_one _))
   rw [a n t ht hle, b n t ht hle, c n t ht hle, d n t ht]
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

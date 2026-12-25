@@ -56,7 +56,7 @@ namespace MathFinLib.SABR
 open MathFinLib.PowerDiffusion
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace Tube

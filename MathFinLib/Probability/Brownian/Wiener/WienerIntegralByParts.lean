@@ -49,9 +49,8 @@ namespace MathFinLib.WienerByParts
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.FilteredIto (ae_fst_mem_Ioc_trimMeasureT itoIntegralCLM)
 open ItoIntegralL2 ItoIntegralRiemannBridge WienerIntegralIto WienerIntegralL2
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 /-- **Abel summation along the uniform partitions.** For a continuous path `β` and a `C¹` function
 `g`, the Riemann sums `∑ g(t_k)(β(t_{k+1}) - β(t_k))` on the uniform partitions of `[0, T]` tend to

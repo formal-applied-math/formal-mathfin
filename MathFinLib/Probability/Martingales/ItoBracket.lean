@@ -46,13 +46,13 @@ quadratic variation, Itô integral, bracket, realised variance, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
   (exists_continuous_martingale_itoProcessCLM itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralAgainstMartingale MathFinLib.LpMulIsometry MathFinLib.PointwiseBracket
 open MathFinLib.BracketCompensator MathFinLib.ItoLocalMartingale
 

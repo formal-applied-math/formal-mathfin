@@ -53,7 +53,7 @@ volatility, MSC 91G20, MSC 91G30, MSC 60J60, JEL G12, JEL G13
 @[expose] public section
 
 open MeasureTheory MathFinLib.Contracts Filter Set
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure setIntegral_timeMeasure_add_left)
 open scoped NNReal
 

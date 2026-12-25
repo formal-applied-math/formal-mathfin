@@ -38,10 +38,7 @@ both drivers. Its gain is `∫θ dS¹ = 2 ∫θ dB⁰`.
 namespace MathFinLib.Examples.TwoDriverHedge
 
 open MeasureTheory ProbabilityTheory Filter
-open MathFinLib MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM_terminal_eq)
+open MathFinLib MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

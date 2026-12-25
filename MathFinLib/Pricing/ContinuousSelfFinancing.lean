@@ -58,7 +58,7 @@ JEL G13
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket

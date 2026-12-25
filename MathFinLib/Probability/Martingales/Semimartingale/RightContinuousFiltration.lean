@@ -251,7 +251,7 @@ theorem IsVectorIntegral.rightCont (hY : IsVectorIntegral 𝓕 P S H Y) :
   have : 𝓕₊.IsComplete P := isComplete_rightCont
   have hS (i : ι) := (hY.integrator i).rightCont
   have hH (i : ι) : StronglyMeasurable[𝓕₊.predictable] (H i) :=
-    (hY.predictable i).mono (FilteredIto.CommonLift.predictable_le 𝓕.le_rightCont)
+    (hY.predictable i).mono (FilteredIto.predictable_le 𝓕.le_rightCont)
   refine ⟨hS, hH, fun t ↦ (hY.adapted t).mono (𝓕.le_rightCont t), hY.cadlag, ?_⟩
   refine ((tendstoEmery_rightCont_iff fun n ω t ↦ ?_).2 hY.tendstoEmery).congr (fun n ↦ ?_)
     (.of_forall fun _ _ ↦ rfl)
@@ -271,7 +271,7 @@ theorem IsVectorIntegral.of_rightCont (hSa : ∀ i, StronglyAdapted 𝓕 (S i))
   have : 𝓕₊.IsComplete P := isComplete_rightCont
   have hG (i : ι) := stronglyMeasurable_predictable_indicator_of_rightCont (hY.predictable i)
   exact (hY.congr_integrand (fun i ↦ (hG i).mono
-    (FilteredIto.CommonLift.predictable_le 𝓕.le_rightCont)) (.of_forall fun ω t ht i ↦
+    (FilteredIto.predictable_le 𝓕.le_rightCont)) (.of_forall fun ω t ht i ↦
       (indicator_of_mem (mk_mem_prod ht (mem_univ ω)) (H i)).symm)).of_le_of_absolutelyContinuous
         𝓕.le_rightCont .rfl hSa hG
 
@@ -290,7 +290,7 @@ The measure is finite and `𝓕` is complete. -/
 theorem isSigmaMartingale_rightCont_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
     (ha : StronglyAdapted 𝓕 X) : IsSigmaMartingale 𝓕₊ P X ↔ IsSigmaMartingale 𝓕 P X := by
   have : 𝓕₊.IsComplete P := isComplete_rightCont
-  have hle := FilteredIto.CommonLift.predictable_le 𝓕.le_rightCont
+  have hle := FilteredIto.predictable_le 𝓕.le_rightCont
   have hb {φ : ℝ≥0 × Ω → ℝ} {𝓖 : Filtration ℝ≥0 mΩ} (h0 : ∀ z, 0 < φ z) (hc : ∃ c, ∀ z, φ z ≤ c) :
       IsLocallyBounded 𝓖 P φ :=
     have ⟨_, hc⟩ := hc
