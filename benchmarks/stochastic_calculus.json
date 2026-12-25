@@ -3248,6 +3248,31 @@
       }
     },
     {
+      "id": "sc-hjb-verification-infinite-horizon",
+      "name": "Verification for a Discounted Problem on an Infinite Horizon",
+      "description": "A controlled diffusion with a predictable control u, driven by finitely many Brownian motions with continuous paths, is run from a point x of an open domain, for ever or until its state X leaves the domain. It earns a running reward f, and a payoff g if it leaves, discounted at the rate δ; J is the expected discounted reward. Let v be C² in the domain and continuous on the set of admissible states, with δv ≥ b·∇v + ½ tr(σσᵀ∇²v) + f in the domain for every control value and v ≥ g outside it. Take any class of controls for which the negative part of exp(−δt) v(X_t) satisfies the transversality condition. Every control of the class has J ≤ v(x), and J = v(x) only if it attains equality at almost all times. If a control of the class attains equality at almost all times, v ≤ g at its exit, the positive part satisfies the transversality condition along its path and its J is not −∞, then v(x) is the greatest reward in the class. The transversality condition for a nonnegative function of time and state: for every T its values at the stopping times up to T and the exit are uniformly integrable, and its mean over the paths still in the domain at the time T has the lower limit 0 for T → ∞.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted\n\nopen MeasureTheory Set MathFinLib MathFinLib.StochasticControl\nopen MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2\nopen scoped NNReal ENNReal\n\ntheorem verify_hjb_verification_infinite_horizon {ι J A Ω : Type*} [Fintype ι] [Fintype J]\n    [DecidableEq ι] [MeasurableSpace A] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (P : ControlProblem ι J A) {δ : ℝ} {v : (ι → ℝ) → ℝ}\n    (hv : ContDiffOn ℝ 2 v P.domain) (hvc : ContinuousOn v P.states)\n    (heq : ∀ t, ∀ y ∈ P.domain, ∀ a,\n      P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) t y a ≤ δ * v y)\n    (hexit : ∀ t, ∀ y ∈ P.states, y ∉ P.domain → P.payoff t y ≤ v y)\n    {x : ι → ℝ} (hx : x ∈ P.domain) {𝒜 : (ℝ≥0 → Ω → A) → (ι → ℝ≥0 → Ω → ℝ) → Prop}\n    (h𝒜 : ∀ u X, 𝒜 u X → P.IsPerpetualControl hB 0 x u X ∧\n      P.IsTransversal ℱ μ (fun p ↦ max (-(Real.exp (-(δ * p.1)) * v p.2)) 0) 0 X) :\n    let J := (P.discount δ).expectedReward μ 0\n    let Attains (u : ℝ≥0 → Ω → A) (X : ι → ℝ≥0 → Ω → ℝ) : Prop :=\n      ∀ᵐ p ∂(timeMeasure.prod μ).restrict (P.activeSet 0 X),\n        P.hamiltonian (fun i p ↦ pd v i p.2) (fun i k p ↦ pd2 v k i p.2) p.1\n          (fun k ↦ X k p.1 p.2) (u p.1 p.2) = δ * v fun k ↦ X k p.1 p.2\n    (∀ u X, 𝒜 u X → J u X ≤ v x ∧ (J u X = v x → Attains u X)) ∧\n      ∀ u X, 𝒜 u X → Attains u X →\n        (∀ᵐ ω ∂μ, ∀ τ : ℝ≥0, P.lifetime X ω = τ →\n          v (fun k ↦ X k τ ω) ≤ P.payoff τ fun k ↦ X k τ ω) →\n        P.IsTransversal ℱ μ (fun p ↦ max (Real.exp (-(δ * p.1)) * v p.2) 0) 0 X → J u X ≠ ⊥ →\n        IsGreatest {r | ∃ w Y, 𝒜 w Y ∧ r = J w Y} (v x : EReal) := by\n  intro J Attains\n  have hs : P.IsStationarySupersolution δ v := ⟨hv, hvc, heq, hexit⟩\n  exact ⟨fun u X h ↦\n      ⟨ControlProblem.IsStationarySupersolution.expectedReward_le hs (h𝒜 u X h).1 hBc hx\n          (h𝒜 u X h).2,\n        ControlProblem.IsStationarySupersolution.hamiltonian_ae_eq hs (h𝒜 u X h).1 hBc hx\n          (h𝒜 u X h).2⟩,\n    fun u X h hu hpay hT hJ ↦ ControlProblem.IsStationarySupersolution.isGreatest hs hBc hx h𝒜 h hu\n      hpay hT hJ⟩\n"
+      },
+      "metadata": {
+        "reference": "H. Pham, Continuous-time Stochastic Control and Optimization with Financial Applications, Chapter 3",
+        "citations": [
+          {
+            "key": "Pham2009",
+            "locator": "Chapter 3; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Finitely many Brownian motions with continuous paths, coefficients that are only measurable. A control comes with its state process on every finite horizon; no existence or uniqueness theorem for the state is used or proved. The reward is a number in [-∞, ∞], so the upper bound asks for no integrability; a control whose rewards or payoffs have a negative part with an infinite mean has the reward -∞. δ may have any sign and the coefficients may depend on time, as long as the inequality for v holds at every time. The transversality condition is a hypothesis. It is proved for δ > 0 and a bounded v along every path (isGreatest_of_bounded), and its first half is trivial for v ≥ 0 (expectedReward_le_of_nonneg); for other v it has to be checked. The lower bound for one control needs neither the inequality for the other control values nor the one at the boundary (IsPerpetualControl.le_expectedReward_discount), and with equality along the path it gives the value of a control that need not be optimal (IsPerpetualControl.expectedReward_discount_eq). The version for a value that depends on time, and for a start after time 0, is IsPerpetualSupersolution.isGreatest. That a value function is C², or that a maximiser exists, is not proved. Lives in MathFinLib/Probability/Brownian/SDE/HJBVerificationDiscounted.lean and HJBVerificationInfinite.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "sc-emery-complete",
       "name": "The Integrators Are Complete in the Semimartingale Topology",
       "description": "Let the filtration be complete for P, and let Y₁, Y₂, … be integrators: adapted càdlàg processes with a control measure on each [0, T]. Suppose that for all T and ε > 0 there is an N such that for all m, n ≥ N the probability that sup_{t ≤ T} |∫₀ᵗ V d(Yₘ − Yₙ)| reaches ε is at most ε for every simple predictable V with |V| ≤ 1, and the probability that |Yₘ(0) − Yₙ(0)| reaches ε is at most ε. Then there is an integrator Y to which the Yₙ converge in this sense.",

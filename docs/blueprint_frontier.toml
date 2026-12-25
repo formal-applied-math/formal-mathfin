@@ -530,14 +530,6 @@ area = "market"
 # ---- Dynamic choice
 
 [[node]]
-label = "thm:hjb-verification-infinite-horizon"
-title = "Verification for a discounted problem on an infinite horizon"
-statement = "Let a controlled diffusion run while its state stays in an open domain, with running reward f and discount rate δ > 0, the reward being 0 after the exit, and let V of class C² in the domain and continuous up to its boundary solve δV ≥ sup_a (L^a V + f) in the domain with V ≥ 0 on the boundary. An admissible control with integrable discounted rewards earns at most V(x) if for every t the negative parts of exp(−δσ) V(X_σ), σ ranging over the stopping times up to t and the exit, are uniformly integrable and the expectation of the negative part of exp(−δt) V(X_t) on the surviving paths tends to 0. If a feedback control attains the supremum and the equation, V = 0 on the boundary, the positive parts of exp(−δσ) V(X_σ) are uniformly integrable in the same sense and the expectation of the positive part of exp(−δt) V(X_t) on the surviving paths tends to 0, it earns at least V(x); meeting both sets of conditions, it earns exactly V(x)."
-uses = ["thm:hjb-verification", "thm:ito-formula-predictable-coefficients"]
-area = "choice/dynamic"
-family = "diffusions"
-
-[[node]]
 label = "thm:merton-consumption"
 title = "Merton's consumption and investment problem on an infinite horizon"
 statement = "Let a stock have the return m dt + σ dB with σ > 0 and a bank account the rate r, let an investor with wealth x > 0 choose a predictable amount in the stock and a consumption rate c ≥ 0 keeping the wealth nonnegative, let γ > 0, γ ≠ 1 and U(c) = c^(1−γ)/(1−γ), with U(0) = −∞ if γ > 1, and let ν = (δ − (1 − γ)(r + (m − r)²/(2γσ²)))/γ. If ν > 0, the largest value of E∫₀^∞ exp(−δt) U(c_t) dt is ν^(−γ) x^(1−γ)/(1−γ), attained by holding the fraction (m − r)/(γσ²) of wealth in the stock and consuming ν times wealth; if ν ≤ 0 the value is +∞ for γ < 1 and −∞ for γ > 1. For U = log and δ > 0 the value is log(δx)/δ + (r + (m − r)²/(2σ²) − δ)/δ², attained by the fraction (m − r)/σ² and c = δ times wealth."

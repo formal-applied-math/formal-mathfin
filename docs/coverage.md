@@ -506,6 +506,41 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Verification for the HJB equation on an infinite horizon (2026-12-25)
+
+One `full` entry: `sc-hjb-verification-infinite-horizon` in benchmarks/stochastic_calculus.json. New
+modules `Probability/Brownian/SDE/HJBVerificationInfinite` and
+`Probability/Brownian/SDE/HJBVerificationDiscounted`.
+
+Proved for a controlled diffusion that runs for ever or until its state leaves an open domain, with
+rewards discounted at a rate `δ` of any sign. The reward is a number in `[-∞, ∞]`.
+
+- If `v` is a classical supersolution of the stationary equation, a control has at most the expected
+  reward `v x`, provided the negative part of `exp (-δ t) v (X_t)` satisfies a transversality
+  condition along its path. A control with this reward attains the equation at almost all times
+  (`IsStationarySupersolution.hamiltonian_ae_eq`).
+- A control that attains the equation at almost all times, has `v` at most the payoff at its exit, a
+  transversal positive part and a reward that is not `-∞` has at least the reward `v x`. So `v x` is
+  the greatest reward over any class of controls with the first condition that contains it
+  (`IsStationarySupersolution.isGreatest`).
+- The lower bound needs no supersolution: the inequality has to hold along the path of the control
+  only. With equality along the path both bounds give the value of a control that is not optimal
+  (`IsPerpetualControl.expectedReward_discount_eq`).
+- For `δ > 0` and a bounded `v` the transversality conditions hold along every path
+  (`IsStationarySupersolution.isGreatest_of_bounded`). For `v ≥ 0` the one of the upper bound does.
+
+The same is proved for a value that depends on time and for any starting time
+(`IsPerpetualSupersolution.isGreatest`).
+
+Not proved: that a value function is smooth, that a maximiser exists, and the transversality
+conditions for an unbounded `v`, apart from the one of the upper bound for `v ≥ 0`. They are
+hypotheses.
+
+The [worked example](../MathFinLibExamples/Applications/CappedDividends.lean) finds the best
+dividends of a firm that is closed when its surplus is used up, if the cap on their rate is small
+compared with the risk. It also has the value of every constant rate, and a firm for which the full
+rate is not the best. The best policy for a large cap is not proved.
+
 ### One Itô formula (2026-12-24)
 
 The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite

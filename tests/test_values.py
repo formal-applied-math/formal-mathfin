@@ -583,6 +583,7 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
+    ("sc-hjb-verification-infinite-horizon", ".restrict"): "Mathlib's `Measure.restrict`, in a `let` of the statement",
 }
 
 

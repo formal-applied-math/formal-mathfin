@@ -88,7 +88,8 @@ papers, so these three are well measured.
   Kramkov–Schachermayer's utility maximisation in incomplete markets, and Fleming–Soner's
   controlled Markov processes. Since this count, Merton's problem without consumption and the
   verification theorem behind it are proved (`thm:merton-adapted-strategies`,
-  `thm:hjb-verification`; 2026-12-23).
+  `thm:hjb-verification`; 2026-12-23), and the verification theorem on an infinite horizon
+  (`thm:hjb-verification-infinite-horizon`; 2026-12-25).
 * **Market microstructure** (`choice/trading`): 6.7% of the field, 1.2% of the library (11
   entries, three proved nodes). It rests on Almgren–Chriss optimal execution, Kyle's insider
   trading model and Avellaneda–Stoikov market making.
@@ -114,7 +115,7 @@ An arrow means that the second result is proved with the first.
 theorem.
 
 * Consumption and an infinite horizon: `thm:hjb-verification-infinite-horizon` →
-  `thm:merton-consumption` → `thm:davis-norman`.
+  `thm:merton-consumption` → `thm:davis-norman`, the first one proved.
 * Duality: `def:utility-conjugate` → `thm:abstract-utility-duality` → `thm:kramkov-schachermayer`,
   and → `thm:robust-utility-duality`, all four proved. The same abstract theorem gives
   `thm:transaction-cost-duality`.
