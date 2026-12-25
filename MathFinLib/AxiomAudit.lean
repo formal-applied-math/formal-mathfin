@@ -11323,4 +11323,24 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MeasureTheory.exists_equivalent_probability_iff_of_isLowerSet
 
+/-- info: 'MathFinLib.survivalFromIntensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.survivalFromIntensity
+
+/-- info: 'MathFinLib.HasLowerTailDependence' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasLowerTailDependence
+
+/-- info: 'MathFinLib.measureReal_iInter_default_eq_integral_prod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.measureReal_iInter_default_eq_integral_prod
+
+/-- info: 'MathFinLib.mean_add_mul_variance_shortfall_executionPath_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mean_add_mul_variance_shortfall_executionPath_le
+
 end MathFinLib.AxiomAudit

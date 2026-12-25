@@ -70,7 +70,8 @@ Also proved is the discrete counterpart: over `N` periods of length
 * `hasDerivAt_almgrenChrissPath`: first derivative.
 * `almgrenChrissPath_satisfies_EL`: `X''(t) = κ² · X(t)`.
 * `mul_deriv_deriv_executionPath`: `η X'' = c X` along the optimal trajectory.
-* `executionCost_eq_add`: the cost of an admissible path splits off the cost of the optimal one.
+* `executionCost_eq_add`: the cost of an admissible path splits off the cost of the optimal
+  one.
 * `isMinOn_executionPath`, `eqOn_of_executionCost_le`: `executionPath` minimizes `executionCost` on
   the admissible paths, and every minimizer agrees with it on `[0, T]`.
 * `integral_add_mul_variance_shortfall`: mean plus `λ` times variance of the shortfall is the cost.

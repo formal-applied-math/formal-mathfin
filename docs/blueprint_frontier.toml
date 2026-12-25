@@ -575,16 +575,6 @@ family = "mechanisms"
 ground = "Mathlib: interval integrals; continuity and a two-block round trip"
 
 [[node]]
-label = "thm:almgren-chriss-continuous"
-title = "The Almgren-Chriss trajectory is the unique optimum in continuous time"
-statement = "For η > 0 and c ≥ 0, among the absolutely continuous inventories on [0, T] with square-integrable derivative that start at x and end at 0, the cost ∫₀ᵀ (η X'² + c X²) dt has exactly one minimiser: x sinh(κ(T − t))/sinh(κT) with κ² = c/η, and the straight line when c = 0."
-uses = []
-area = "choice/trading"
-family = "mechanisms"
-ground = "Mathlib: absolutely continuous functions and integration by parts"
-core = ["mf-almgren-chriss-EL"]
-
-[[node]]
 label = "thm:execution-nonlinear-impact"
 title = "Existence and uniqueness of the optimal trajectory under nonlinear temporary impact"
 statement = "Let L ≥ 0 with L(0) = 0 be strictly convex with L(v)/|v| → ∞ as |v| → ∞, and let c ≥ 0 be continuous. Among absolutely continuous inventories from x to 0 on [0, T], the cost ∫₀ᵀ (L(X'_t) + c(t) X_t²) dt has exactly one minimiser; it is monotone, and if L is continuously differentiable it solves (L'(X'))' = 2cX."

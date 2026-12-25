@@ -180,6 +180,7 @@ import MathFinLib.Markets.DeFi.LiquidationFirstPassage
 import MathFinLib.Markets.DeFi.ConstantMeanAMM
 import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
+import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -321,6 +322,10 @@ import MathFinLib.Probability.Brownian.SDE.HJBVerification
 import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
+import MathFinLib.Probability.Dependence.GaussianCopulaLimits
+import MathFinLib.Probability.Dependence.StudentTCopula
+import MathFinLib.Risk.Credit.BernoulliMixture
+import MathFinLib.Models.Credit.FirstToDefault
 import MathFinLib.Insurance.SurvivalUnification
 import MathFinLib.Probability.Dependence.Sklar
 import MathFinLib.Probability.Discrete.DoobDecomposition
@@ -1490,14 +1495,23 @@ attribute [blueprint "thm:gpd-mean-excess"
 
 -- ===== probability/dependence: Dependence =====
 
+attribute [blueprint "thm:first-to-default-spread"
+  (title := "The first-to-default spread of independent names")
+  (uses := ["def:hazard-survival"])
+  (statement := /-- For independent exponential default times with rates $\lambda_i>0$ and $t>0$, the
+  spread $-\log P(\min_i\tau_i>t)/t$ of the first default is $\sum_i\lambda_i$, the sum of the
+  spreads of the names. -/)]
+  MathFinLib.firstToDefault_spread_eq_sum_hazards
+
 attribute [blueprint "thm:marshall-olkin"
   (title := "Marshall–Olkin first-to-default")
   (statement := /-- With independent exponential clocks $T_0, T_1, T_2$ of positive rates and
   default times $\min(T_0,T_2)$, $\min(T_1,T_2)$ (a common shock $T_2$), the first default
   survives past $t \ge 0$ with probability $e^{-(\lambda_0+\lambda_1+\lambda_2)t}$: its
   survival function is the credit survival curve of the constant hazard
-  $\lambda_0+\lambda_1+\lambda_2$. The default-indicator covariance is
-  `covariance_indicator_marshallOlkin`; it is not normalised to a correlation. -/)]
+  $\lambda_0+\lambda_1+\lambda_2$. Both names survive with probability $P(\tau_1>s,\tau_2>t)=
+  e^{-\lambda_0s-\lambda_1t-\lambda_2\max(s,t)}$ (`marshallOlkin_survival`). The default-indicator
+  covariance is `covariance_indicator_marshallOlkin`; it is not normalised to a correlation. -/)]
   MathFinLib.marshallOlkin_firstToDefault_survivalFunction
 
 attribute [blueprint "def:gaussian-factor-copula"
@@ -1548,11 +1562,12 @@ attribute [blueprint "thm:sklar-general"
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
   (statement := /-- For square-integrable $X, Y$, $\mathrm{Cov}(X,Y) = \iint \bigl(P(X \le x,
-  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$ (`covariance_eq_integral_cdf`). When the
+  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$. When the
   distribution functions $F_X, F_Y$ are continuous, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a
   copula (Sklar) and $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) -
-  F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$ its distribution function. -/)]
-  MathFinLib.covariance_eq_integral_copulaOf
+  F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$ its distribution function
+  (`covariance_eq_integral_copulaOf`). -/)]
+  MathFinLib.covariance_eq_integral_cdf
 
 attribute [blueprint "def:copula-of-vector"
   (title := "The copula of a random vector")
@@ -1565,6 +1580,31 @@ attribute [blueprint "def:clayton-copula"
   (statement := /-- $C_\theta(u,v) = (u^{-\theta} + v^{-\theta} - 1)^{-1/\theta}$, read on $(0,1]^2$
   for $\theta > 0$. -/)]
   MathFinLib.claytonCopulaFun
+
+attribute [blueprint "def:tail-dependence"
+  (title := "Tail dependence")
+  (statement := /-- Two names $i,j$ of a copula have lower tail dependence $\ell$ if
+  $P(U_i\le q,U_j\le q)/q\to\ell$ as $q\to0^+$, and upper tail dependence $\ell$ if
+  $P(U_i>q,U_j>q)/(1-q)\to\ell$ as $q\to1^-$ (`HasUpperTailDependence`): the chance that one name is
+  extreme when the other is. For the Clayton copula the lower one is $2^{-1/\theta}$
+  (`hasLowerTailDependence_claytonCopula`). -/)]
+  MathFinLib.HasLowerTailDependence
+
+attribute [blueprint "thm:gaussian-tail-independence"
+  (title := "The Gaussian copula has no tail dependence")
+  (uses := ["def:tail-dependence", "def:gaussian-factor-copula"])
+  (statement := /-- For a loading $\rho$ with $\rho^2<1$ two different names of the one-factor Gaussian
+  copula have tail dependence $0$, in the upper tail and in the lower one
+  (`tendsto_gaussianFactorCopula_lowerTail`): joint extremes are rare, whatever the correlation. -/)]
+  MathFinLib.tendsto_gaussianFactorCopula_upperTail
+
+attribute [blueprint "thm:student-t-tail-dependence"
+  (title := "The Student-t copula has tail dependence")
+  (uses := ["def:tail-dependence", "def:student-t"])
+  (statement := /-- For $\rho^2<1$ and $\nu>0$ the two names of the Student-t copula have in both tails
+  the tail dependence $2t_{\nu+1}\bigl(-\sqrt{(\nu+1)(1-\rho)/(1+\rho)}\bigr)$, with $t_{\nu+1}$ the
+  distribution function of the Student-t law. It is positive (`studentTTailDependence_pos`). -/)]
+  MathFinLib.tendsto_studentTCopula_upperTail
 
 attribute [blueprint "thm:clayton-is-copula"
   (title := "The Clayton function is a copula")
@@ -4308,6 +4348,14 @@ attribute [blueprint "def:net-ex-dividend-value"
   payments when the individual deflated remainders are integrable. -/)]
   MathFinLib.Market.netExDividendValue
 
+attribute [blueprint "thm:netting-exposure"
+  (title := "Netting does not raise expected exposure")
+  (uses := ["def:net-ex-dividend-value"])
+  (statement := /-- If the ex-dividend marks of the trades of a finite book are integrable at a date
+  under the scenario law, the expected exposure of the net mark at that date is at most the sum of
+  the expected exposures of the trades. -/)]
+  MathFinLib.Market.expectedExposure_netExDividendValue_le
+
 attribute [blueprint "thm:contract-exposure-scenario-version"
   (title := "Scenario exposure is invariant across conditional pricing versions")
   (uses := ["def:net-ex-dividend-value"])
@@ -6194,6 +6242,14 @@ attribute [blueprint "thm:large-pool-loss"
   weak convergence of the laws. -/)]
   MathFinLib.measureReal_oneFactorPD_le
 
+attribute [blueprint "thm:bernoulli-mixture"
+  (title := "Joint default in a Bernoulli mixture")
+  (statement := /-- Obligor $i$ defaults when $U_i\le Q_i$, where the $U_i$ are independent uniforms on
+  $(0,1)$ and independent of the mixing variables $Q_i\in[0,1]$. A group $s$ of obligors defaults
+  jointly with probability $E\bigl[\prod_{i\in s}Q_i\bigr]$. With one mixing variable $Q$ this is the
+  moment $E[Q^{|s|}]$ (`measureReal_iInter_default_eq_integral_pow`). -/)]
+  MathFinLib.measureReal_iInter_default_eq_integral_prod
+
 attribute [blueprint "thm:one-factor-copula-default"
   (title := "One-factor Gaussian copula default")
   (statement := /-- In the one-factor Gaussian model, a name defaults when its latent variable
@@ -7031,6 +7087,19 @@ attribute [blueprint "thm:discounted-pricing-equation-martingale"
   (`FilteredIto.IsSDESolution.condExp_discounted_eq`), and so are the affine models
   (`HasItoDifferential.condExp_exp_affine`). -/)]
   MathFinLib.HasItoDifferential.condExp_discounted_eq
+
+attribute [blueprint "thm:almgren-chriss-continuous"
+  (title := "The Almgren–Chriss schedule is the mean–variance optimal liquidation")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For $\eta>0$ and $c\ge0$, among the absolutely continuous inventories on $[0,T]$ with
+  square-integrable velocity from $X_0$ to $0$, the cost $\int_0^T(\eta y'^2+cy^2)\,dt$ has exactly one
+  minimiser: $X_0\sinh(\kappa(T-t))/\sinh(\kappa T)$ with $\kappa^2=c/\eta$, and the straight line when
+  $c=0$ (`isMinOn_executionPath`, `eqOn_of_executionCost_le`). Against a price $\sigma B$ with $B$ a
+  Brownian motion the schedule $y$ has the implementation shortfall
+  $\eta\int y'^2dt-\sigma\int y\,dB$. For $\lambda\ge0$ and $c=\lambda\sigma^2$ the minimiser is the
+  only deterministic schedule with the smallest mean plus $\lambda$ times variance of the
+  shortfall. Adapted schedules are not compared. -/)]
+  MathFinLib.mean_add_mul_variance_shortfall_executionPath_le
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
