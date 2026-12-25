@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Markets.DeFi.ConstantProductAMM
+public import MathFinLib.Markets.DeFi.ConstantMeanAMM
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 public import Mathlib.Topology.Order.IntermediateValue
 
@@ -26,8 +27,8 @@ $$A \, n^n \textstyle\sum_i x_i + D = A \, D \, n^n + \dfrac{D^{n+1}}{n^n \prod_
 The equation is the root equation of `stableswapResidual`, and the whitepaper's two limits
 are proved exactly: at $A = 0$ the equation is $D^n = n^n \prod_i x_i$, the constant-product
 invariant $\prod_i x_i = (D/n)^n$; and for $A > 0$ the root's deviation from the constant-sum
-value $\sum_i x_i$ is an explicit quantity divided by $A \, n^n$, bounded by a constant that
-does not depend on $A$ once $A\,n^n \ge 2$. The constant-product limit is the bridge to the
+value $\sum_i x_i$ is an explicit quantity divided by $A \, n^n$; a positive root's deviation
+is bounded by a constant that does not depend on $A$ once $A\,n^n \ge 2$. The constant-product limit is the bridge to the
 library's pool: at two tokens the $A = 0$ total is twice the constant-mean invariant of the
 equal-weight pool (`constantMeanInvariant_two_sq_eq`), and the library's constant-product
 swap keeps the point on the same $A = 0$ surface.
@@ -35,7 +36,7 @@ swap keeps the point on the same $A = 0$ surface.
 The whitepaper solves for $D$ by an iterative method whose convergence it reports
 empirically; here existence and uniqueness of the positive root are proved, so the value the
 iteration hunts is well defined. The whitepaper charges a fixed fee per trade and prints no
-dynamic-fee formula, so none is transcribed; its Newton iteration is not formalized.
+dynamic-fee formula, so none is transcribed; its iterative solution is not formalized.
 
 ## Main definitions
 
@@ -56,10 +57,10 @@ dynamic-fee formula, so none is transcribed; its Newton iteration is not formali
   constant-product pool.
 * `stableswap_two_zero_swap_preserves`: the library's constant-product swap keeps the point on
   the same `A = 0` surface with the same total.
-* `stableswap_sum_deviation`: for `A > 0`, a positive root satisfies
+* `stableswap_sum_deviation`: for `A > 0`, a root satisfies
   `∑ x − D = (D^(n+1) / (n^n · ∏ x) − D) / (A · n^n)` exactly.
-* `stableswap_sum_deviation_le`: the deviation is at most an explicit constant over `A · n ^ n`
-  once `A · n ^ n ≥ 2` — the constant-sum limit.
+* `stableswap_sum_deviation_le`: a positive root's deviation is at most an explicit constant
+  over `A · n ^ n` once `A · n ^ n ≥ 2` — the constant-sum limit.
 
 ## References
 
