@@ -8539,9 +8539,9 @@
     "mf-student-t-copula-tail-dependence": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
-      "elapsed_s": 3.7,
-      "input_hash": "95d2234eda36d49687ac116475351350b20320b2ea96dc09c03e76bff68950b5",
-      "verified_at_commit": "603a37083"
+      "elapsed_s": 3.2,
+      "input_hash": "e432e002bca4d9349df31075b196276b33cd074e51659c7f83e327e8edc95647",
+      "verified_at_commit": "c1620975a"
     },
     "mf-stulz-call-max-expected-payoff": {
       "benchmark_file": "exotic_options.json",
@@ -9868,38 +9868,38 @@
     },
     "qrm-student-t-cauchy": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.4,
-      "input_hash": "df20f0354958c909aacddcc5dfa8e79e4dd3a49fba9118d3235a6d8ca54ba5b7",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-25",
+      "elapsed_s": 3.0,
+      "input_hash": "6637bf7ecced2d86369093c1dcddadf8d137e8407bb13ce812c844069424dabe",
+      "verified_at_commit": "c1620975a"
     },
     "qrm-student-t-density": {
       "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 1.9,
-      "input_hash": "ef7c0ee2f54e51654e7b29d63bc63363c0d98f402fac1f058e2e1ccad6907c9b",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-25",
+      "elapsed_s": 2.2,
+      "input_hash": "0b73ec33edf36583c60d31854f8bd6e19909b3614ebbf17ec236a145e36ceb9b",
+      "verified_at_commit": "c1620975a"
     },
     "qrm-student-t-es": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.7,
-      "input_hash": "32a641759c4716c2d300ccddcba0654f7b578f2c670f77c7127344555de439a4",
-      "verified_at_commit": "3de8f00"
+      "elapsed_s": 1.9,
+      "input_hash": "26c02858a7c9f805481fa2af651d55e9363e8194d0d8b37b5e4792c37d117fec",
+      "verified_at_commit": "c1620975a"
     },
     "qrm-student-t-var": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.5,
-      "input_hash": "2ce7dd9281965d209885b5336a5b6afbea762c45d86c6a76e728251eefd709a9",
-      "verified_at_commit": "3de8f00"
+      "elapsed_s": 2.3,
+      "input_hash": "5c1d6eba185fffca4c6be540c676f514f235650a56c1dda7bbbfb4f825eba9ca",
+      "verified_at_commit": "c1620975a"
     },
     "qrm-student-t-var-le-es": {
       "benchmark_file": "quantitative_risk_management.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "15a033674da831794748dc1a3591b4276ba3a9f19777056655b2829350da1158",
-      "verified_at_commit": "3de8f00"
+      "elapsed_s": 2.8,
+      "input_hash": "0a38b1a193ab3125e0adfdab8cf63dde7bbbc32bf51cabffb0428ca7d701e1ba",
+      "verified_at_commit": "c1620975a"
     },
     "qrm-systematic-floor": {
       "benchmark_file": "quantitative_risk_management.json",
