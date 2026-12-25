@@ -142,8 +142,8 @@ private lemma solution_iff (hR : IsIntegrator 𝓕 P R) {g : ℝ → ℝ} {L : �
         (fun V _ _ t ω ↦ g (V () t ω)) (fun _ ↦ V) ↔
       StronglyAdapted 𝓕 V ∧ (∀ ω, IsCadlag (V · ω)) ∧
         ∀ᵐ ω ∂P, ∀ t, V t ω = v₀ + stochInt 𝓕 P R (fun z ↦ g (leftProcess V z)) t ω := by
-  refine (isSemimartingaleEquationSolution_unit_iff hR (G := fun V t ω ↦ g (V t ω))).trans
-    (and_congr_right fun _ ↦ and_congr_right fun hc ↦ ?_)
+  refine (isSemimartingaleEquationSolution_unit_iff hR hR.exists_isIntegralOperator
+    (G := fun V t ω ↦ g (V t ω))).trans (and_congr_right fun _ ↦ and_congr_right fun hc ↦ ?_)
   rw [leftProcess_comp hc hg.continuous]
 
 /-- The wealth of the fund solves a stochastic differential equation. -/

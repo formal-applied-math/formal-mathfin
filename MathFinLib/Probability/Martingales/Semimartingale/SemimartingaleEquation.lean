@@ -384,7 +384,7 @@ theorem exists_isSemimartingaleEquationSolution [Finite ι] (hZ : ∀ k, IsInteg
       · exact h hq hqp
       · simp only [supUpTo_sub_comm T (X p i)]
         exact h hp hqp
-  refine ⟨W, hZ, hWa, hWc, fun i ↦ ?_⟩
+  refine ⟨W, hZ, fun k ↦ (hZ k).exists_isIntegralOperator, hWa, hWc, fun i ↦ ?_⟩
   -- pass to the limit in the iteration
   have h1 := tendstoUcp_sumInt_leftProcess hZ (fun n ↦ hA n i) (fun n ↦ hAc n i)
     (hF.adapted W hWa hWc i) (hF.cadlag W hWa hWc i)
@@ -474,17 +474,17 @@ theorem isFunctionalLipschitz_of_lipschitzWith [Fintype ι] {L : ℝ≥0} {g : �
 
 /-! ### One unknown and one driver -/
 
-/-- The equation for one unknown and one driver is `X = J + ∫ G(X)₋ dZ`. The driver is an
-integrator, the measure is finite and the filtration is complete, so the integral exists. -/
-theorem isSemimartingaleEquationSolution_unit_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
-    {Z J X : ℝ≥0 → Ω → ℝ} (hZ : IsIntegrator 𝓕 P Z)
-    {G : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
+/-- The equation for one unknown and one driver is `X = J + ∫ G(X)₋ dZ`, for an integrator `Z` that
+has an integral. For a finite measure and a complete filtration every integrator has one
+(`IsIntegrator.exists_isIntegralOperator`). -/
+theorem isSemimartingaleEquationSolution_unit_iff {Z J X : ℝ≥0 → Ω → ℝ} (hZ : IsIntegrator 𝓕 P Z)
+    (hI : ∃ I, IsIntegralOperator 𝓕 P Z I) {G : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
     IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ Z) (fun _ : Unit ↦ J)
         (fun X _ _ ↦ G (X ())) (fun _ ↦ X) ↔
       StronglyAdapted 𝓕 X ∧ (∀ ω, IsCadlag (X · ω)) ∧
         ∀ᵐ ω ∂P, ∀ t, X t ω = J t ω + stochInt 𝓕 P Z (leftProcess (G X)) t ω := by
   refine ⟨fun h ↦ ⟨h.adapted (), h.cadlag (), ?_⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨fun _ ↦ hZ,
-    fun _ ↦ hZ.exists_isIntegralOperator, fun _ ↦ h1, fun _ ↦ h2, fun _ ↦ ?_⟩⟩
+    fun _ ↦ hI, fun _ ↦ h1, fun _ ↦ h2, fun _ ↦ ?_⟩⟩
   · simpa [sumInt] using h.eq ()
   · simpa [sumInt] using h3
 
@@ -573,7 +573,7 @@ theorem isSemimartingaleEquationSolution_iff_eq_mul_stochasticExp [IsFiniteMeasu
       ∀ᵐ ω ∂P, ∀ t, Y t ω = Y 0 ω * stochasticExp (stochInt 𝓕 P X) X t ω := by
   rw [← eq_add_integral_iff_eq_mul_stochasticExp hX.isIntegralOperator_stochInt hX.adapted
     hX.cadlag hY hYc]
-  exact (isSemimartingaleEquationSolution_unit_iff hX (G := id)).trans
+  exact (isSemimartingaleEquationSolution_unit_iff hX hX.exists_isIntegralOperator (G := id)).trans
     ⟨fun h ↦ h.2.2, fun h ↦ ⟨hY, hYc, h⟩⟩
 
 end MathFinLib

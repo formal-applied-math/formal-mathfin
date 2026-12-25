@@ -953,7 +953,7 @@ Only the module names change; the declarations keep theirs.
 
 | Earlier API | Current API |
 |---|---|
-| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the fields `integrator` and `exists_integral`: the drivers are integrators and have an integral. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take the first as a hypothesis. `isSemimartingaleEquationSolution_unit_iff` takes it, a finite measure and a complete filtration. |
+| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the fields `integrator` and `exists_integral`: the drivers are integrators and have an integral. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take the first as a hypothesis. `isSemimartingaleEquationSolution_unit_iff` takes both. |
 | `Phi x` as `(gaussianReal 0 1 (Set.Iic x)).toReal` | `Phi x` is `cdf (gaussianReal 0 1) x`. The earlier form is `Phi_def`, no longer by `rfl`. |
 
 ### The Ornstein–Uhlenbeck kernel and other lemmas
