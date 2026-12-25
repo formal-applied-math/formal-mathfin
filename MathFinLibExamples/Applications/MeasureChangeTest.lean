@@ -67,11 +67,11 @@ theorem price_under_new_measure [IsProbabilityMeasure P] [IsProbabilityMeasure Q
     (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp K L t ω) :
     IsFilteredPreBrownian (W - covariation I K W L) 𝓕 Q ∧
       (∀ᵐ ω ∂Q, LocallyBoundedVariationOn (covariation I K W L · ω) Set.univ) ∧
-      ∀ t ω, 100 + 5 * (t : ℝ) + 20 * W t ω = 100 + 20 * (W - covariation I K W L) t ω
+      ∀ (t : ℝ≥0) ω, 100 + 5 * (t : ℝ) + 20 * W t ω = 100 + 20 * (W - covariation I K W L) t ω
         + (5 * (t : ℝ) + 20 * covariation I K W L t ω) := by
   refine ⟨hZ.isFilteredPreBrownian_sub_covariation hPQ hW hWc hI hK hL hLc h,
-    hZ.absolutelyContinuous.ae_le
-      (ae_locallyBoundedVariationOn_covariation hI hK hW.stronglyAdapted (fun ω ↦ (hWc ω).isCadlag) hL hLc),
+    hZ.absolutelyContinuous.ae_le (ae_locallyBoundedVariationOn_covariation hI hK
+      hW.stronglyAdapted (fun ω ↦ (hWc ω).isCadlag) hL hLc),
     fun t ω ↦ ?_⟩
   simp only [Pi.sub_apply]
   ring

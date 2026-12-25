@@ -35,9 +35,8 @@ noncomputable def jumpWings : JWParams := ⟨1, 0, 1 / 2, 1 / 2, 1⟩
 theorem convexOn_bsSmile_slice : ConvexOn ℝ (Ioi 0) (bsSmile slice) := by
   have hs : 0 < slice.sigma := one_pos
   have hw (k : ℝ) : 0 < variance slice k := by
-    have := Real.sqrt_nonneg ((k - 0) ^ 2 + 1 ^ 2)
-    simp only [variance, slice]
-    linarith
+    simp only [variance, slice, zero_mul, zero_add]
+    positivity
   refine (bsSmile_convex_iff slice hs hw).2 ((durrleman_nonneg_iff slice hs hw).2 fun t ht ↦ ?_)
   have h : numerator slice t = 15 / 16 + 27 / 4 * t + 427 / 16 * t ^ 2 + 72 * t ^ 3
       + 1059 / 8 * t ^ 4 + 325 / 2 * t ^ 5 + 1059 / 8 * t ^ 6 + 72 * t ^ 7 + 427 / 16 * t ^ 8

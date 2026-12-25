@@ -152,7 +152,8 @@ theorem isFund_iff : IsFund 𝓕 P R m b F v₀ V ↔
       (fun V _ _ t ω ↦ exposure m b F (V () t ω)) (fun _ ↦ V) :=
   ⟨fun h ↦ (solution_iff h.integrator (lipschitzWith_exposure m b F)).2
     ⟨h.adapted, h.cadlag, h.equation⟩, fun h ↦
-      ⟨h.integrator (), (solution_iff (h.integrator ()) (lipschitzWith_exposure m b F)).1 h⟩⟩
+      have ⟨h1, h2, h3⟩ := (solution_iff (h.integrator ()) (lipschitzWith_exposure m b F)).1 h
+      ⟨h.integrator (), h1, h2, h3⟩⟩
 
 /-- **The strategy is well defined**: for a finite measure, a complete filtration, every integrator
 `R`, jumps allowed, and all `m`, `b`, `F` and `v₀` there is a wealth process for all times. -/
