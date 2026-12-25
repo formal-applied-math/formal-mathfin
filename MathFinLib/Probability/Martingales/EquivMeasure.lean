@@ -46,6 +46,7 @@ measures equivalent on the whole space.
 ## Main results
 
 * `IsEquivProbMeasure.comp` composes changes of law.
+* `isEquivProbMeasure_tilted`: `P.tilted f` is equivalent to `P` when `e^f` is integrable.
 * `exists_isProbabilityMeasure_ae_iff`: two probability measures have a common one whose null sets
   are the events that are null for both.
 * `StronglyMeasurable.integral_eq_of_trim_eq` transfers integrals on common information.
@@ -152,6 +153,13 @@ theorem isEquivProbMeasure_withDensity {Ω : Type*} {mΩ : MeasurableSpace Ω} (
         ← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun ω ↦ (hpos ω).le), hsum,
         ENNReal.ofReal_one]⟩
 
+/-- **An integrable exponential tilt is an equivalent probability measure.** For `P ≠ 0` and an
+integrable `e^f`, Mathlib's `P.tilted f` is a probability measure with the null sets of `P`. -/
+theorem isEquivProbMeasure_tilted {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [NeZero P]
+    {f : Ω → ℝ} (hf : Integrable (fun ω ↦ Real.exp (f ω)) P) :
+    IsEquivProbMeasure P (P.tilted f) :=
+  ⟨isProbabilityMeasure_tilted hf, tilted_absolutelyContinuous P f, absolutelyContinuous_tilted hf⟩
+
 section Normalised
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {g : Ω → ℝ}
@@ -176,8 +184,7 @@ theorem isEquivProbMeasure_withDensity_div_integral_iff [NeZero P] (hpos : ∀ �
   · have hexp : Integrable (fun ω ↦ Real.exp (Real.log (g ω))) P := by
       simpa only [Real.exp_log (hpos _)] using hg
     rw [withDensity_div_integral_eq_tilted hpos]
-    exact ⟨isProbabilityMeasure_tilted hexp, tilted_absolutelyContinuous P _,
-      absolutelyContinuous_tilted hexp⟩
+    exact isEquivProbMeasure_tilted hexp
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 

@@ -322,14 +322,21 @@ private theorem approx_eq_of_forall_lt {n : ℕ} {a : ℝ} {ω : Ω} {s t : ℝ�
 
 end Approximation
 
+/-- The indicator of `{X ∈ S}` is predictable for a continuous adapted `X` and a Borel set `S`. -/
+theorem stronglyMeasurable_indicator_preimage (hX : StronglyAdapted 𝓕 X)
+    (hXc : ∀ ω, Continuous (X · ω)) {S : Set ℝ} (hS : MeasurableSet S) :
+    StronglyMeasurable[𝓕.predictable]
+      ({z : ℝ≥0 × Ω | X z.1 z.2 ∈ S}.indicator (1 : ℝ≥0 × Ω → ℝ)) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  exact stronglyMeasurable_one.indicator
+    ((stronglyMeasurable_uncurry_of_continuous hX hXc).measurable hS)
+
 /-- The indicator of `{X > a}` is predictable for a continuous adapted `X`. -/
 theorem stronglyMeasurable_indicator_lt (hX : StronglyAdapted 𝓕 X)
     (hXc : ∀ ω, Continuous (X · ω)) (a : ℝ) :
     StronglyMeasurable[𝓕.predictable]
-      ({z : ℝ≥0 × Ω | a < X z.1 z.2}.indicator (1 : ℝ≥0 × Ω → ℝ)) := by
-  let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-  exact stronglyMeasurable_one.indicator
-    ((stronglyMeasurable_uncurry_of_continuous hX hXc).measurable measurableSet_Ioi)
+      ({z : ℝ≥0 × Ω | a < X z.1 z.2}.indicator (1 : ℝ≥0 × Ω → ℝ)) :=
+  stronglyMeasurable_indicator_preimage hX hXc measurableSet_Ioi
 
 variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
@@ -522,11 +529,8 @@ theorem tanaka_abs (h : IsLocalTime 𝓕 P X L) (hX : IsSemimartingale 𝓕 P X)
     · simp [indicator, hz, not_lt.2 hz]
     · simp [indicator, hz, not_le.2 hz]
   have hm' : StronglyMeasurable[𝓕.predictable]
-      ({z : ℝ≥0 × Ω | X z.1 z.2 ≤ a}.indicator (1 : ℝ≥0 × Ω → ℝ)) := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-    exact stronglyMeasurable_one.indicator
-      ((stronglyMeasurable_uncurry_of_continuous hX.isIntegrator.adapted hXc).measurable
-        measurableSet_Iic)
+      ({z : ℝ≥0 × Ω | X z.1 z.2 ≤ a}.indicator (1 : ℝ≥0 × Ω → ℝ)) :=
+    stronglyMeasurable_indicator_preimage hX.isIntegrator.adapted hXc measurableSet_Iic
   filter_upwards [h.tanaka a, h.tanaka_neg hX hXc a, hI.sub_ae_eq hm
     (isLocallyBounded_indicator_one _) hm' (isLocallyBounded_indicator_one _)] with ω h1 h2 h3 t
   have h4 (x : ℝ) : |x - a| = max (x - a) 0 + max (a - x) 0 := by
@@ -592,11 +596,7 @@ theorem neg_ae_eq (h : IsLocalTime 𝓕 P X L) (h' : IsLocalTime 𝓕 P (-X) L')
       L' (-a) t ω = L a t ω - 2 * stochInt 𝓕 P X ({z | X z.1 z.2 = a}.indicator 1) t ω := by
   have hI := hX.isIntegralOperator_stochInt
   have ha := hX.isIntegrator.adapted
-  have hXm := (stronglyMeasurable_uncurry_of_continuous ha hXc).measurable
-  have hs {S : Set ℝ} (hS : MeasurableSet S) : StronglyMeasurable[𝓕.predictable]
-      ({z : ℝ≥0 × Ω | X z.1 z.2 ∈ S}.indicator (1 : ℝ≥0 × Ω → ℝ)) := by
-    let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
-    exact stronglyMeasurable_one.indicator (hXm hS)
+  have hs {S : Set ℝ} (hS : MeasurableSet S) := stronglyMeasurable_indicator_preimage ha hXc hS
   have hJ : IsIntegralOperator 𝓕 P (-X) fun H ↦ -stochInt 𝓕 P X H := by
     simpa only [neg_one_smul] using hI.const_smul (-1)
   have hJ' := isIntegralOperator_stochInt ⟨_, hJ⟩

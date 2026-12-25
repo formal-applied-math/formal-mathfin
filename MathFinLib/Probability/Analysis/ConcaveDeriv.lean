@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Init
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Stieltjes
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Darboux
@@ -25,6 +26,10 @@ integral of its left derivative.
 A differentiable concave function is continuously differentiable: its derivative decreases, and as a
 derivative it has the intermediate value property (Darboux). A decreasing function with this
 property has no jumps.
+
+## Main definitions
+
+* `ConvexOn.secondDerivMeasure`: the second derivative of a convex function on `ℝ`, as a measure.
 
 ## Main results
 
@@ -46,7 +51,7 @@ MSC 26A51
 
 @[expose] public section
 
-open Filter Set
+open Filter MeasureTheory Set
 open scoped Topology
 
 namespace ConvexOn
@@ -127,6 +132,26 @@ theorem sub_eq_integral_leftDeriv (hfc : ConvexOn ℝ S f) (hS : IsOpen S) (hx :
   filter_upwards [self_mem_nhdsWithin, nhdsWithin_le_nhds (hS.mem_nhds huS)] with v hv hvS
   exact (hfc.rightDeriv_le_slope_of_mem_interior (hi huS) hvS hv).trans
     (hfc.slope_le_leftDeriv_of_mem_interior huS (hi hvS) hv)
+
+/-- **The second derivative of a convex function**, as a measure: the mass of `[x, y)` is the
+increment `f'_- y - f'_- x` of the left derivative. -/
+noncomputable def secondDerivMeasure (hf : ConvexOn ℝ univ f) : Measure ℝ :=
+  hf.monotone_leftDeriv.stieltjesFunction.measure
+
+instance isLocallyFiniteMeasure_secondDerivMeasure (hf : ConvexOn ℝ univ f) :
+    IsLocallyFiniteMeasure hf.secondDerivMeasure :=
+  inferInstanceAs (IsLocallyFiniteMeasure hf.monotone_leftDeriv.stieltjesFunction.measure)
+
+/-- The mass which the second derivative of a convex function gives to `[x, y)`. -/
+theorem secondDerivMeasure_Ico (hf : ConvexOn ℝ univ f) (x y : ℝ) :
+    hf.secondDerivMeasure (Ico x y)
+      = ENNReal.ofReal (derivWithin f (Iio y) y - derivWithin f (Iio x) x) := by
+  have h (z : ℝ) : Function.leftLim hf.monotone_leftDeriv.stieltjesFunction z
+      = derivWithin f (Iio z) z :=
+    (leftLim_rightLim (hf.monotone_leftDeriv.tendsto_leftLim z)).trans
+      (leftLim_eq_of_tendsto
+        ((hf.continuousWithinAt_Iic_leftDeriv isOpen_univ (mem_univ z)).mono Iio_subset_Iic_self))
+  rw [secondDerivMeasure, StieltjesFunction.measure_Ico, h, h]
 
 end ConvexOn
 

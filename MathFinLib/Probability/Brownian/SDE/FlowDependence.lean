@@ -394,8 +394,8 @@ theorem IsSecondTangentFlow.lintegral_runningSup_apply_ne_top
 /-- **The second derivative of the mean.** With the linearised flow `Y` and the twice linearised
 flow `Z`, the derivative of `x ↦ E g'(X x T) (Y x T k)` is the linear map
 `v ↦ E (g''(X x T) (Y x T v) (Y x T k) + g'(X x T) (Z x T v k))`. The function `g` is twice
-differentiable, with `g` and `g'` Lipschitz. For the price of a payoff this is the pathwise gamma.
-A payoff with a kink, such as a call, is not covered. -/
+differentiable, with `g` and `g'` Lipschitz. For a mean that is a price this is the pathwise gamma,
+up to discounting. A payoff with a kink, such as a call, is not covered. -/
 theorem IsSecondTangentFlow.hasFDerivAt_integral_fderiv_comp
     (hZ : IsSecondTangentFlow hB b σ X Y Z) (hY : IsTangentFlow hB b σ X Y)
     (hX : ∀ x, SolvesSDE hB b σ (X x)) (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x)

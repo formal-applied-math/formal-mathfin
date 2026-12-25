@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.AlexandrovTheorem
 public import MathFinLib.Risk.AcceptanceSet
+public import MathFinLib.Risk.HedgedRisk
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 
 /-!
@@ -15,7 +16,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 On a finite state space a coherent risk measure `ρ` of losses is the largest expected loss over its
 representing set of probability vectors (`coherentRisk_isLUB`). A vector which attains `ρ L` is a
 worst-case scenario of the loss `L`. The worst-case scenarios of `L` are exactly the subgradients
-of `ρ` at `L`, so every loss has one, and `ρ` is differentiable at `L` if and only if there is only
+of `ρ` at `L`. Every loss has one, and `ρ` is differentiable at `L` if and only if there is only
 one. The gradient is then this scenario.
 
 A firm holds `w k` units of the line `k`, and `X k i` is the loss of one unit of the line `k` in
@@ -147,9 +148,10 @@ private theorem convexOn_euclideanSpace [Finite ι] (hρ : IsCoherentRiskMeasure
 representation of a coherent risk measure is attained. -/
 theorem worstScenarios_nonempty (hρ : IsCoherentRiskMeasure P ρ) (L : ι → ℝ) :
     (worstScenarios ρ L).Nonempty := by
-  obtain ⟨q, hq⟩ := hρ.convexOn_euclideanSpace.exists_forall_add_inner_le isOpen_univ
-    (mem_univ (toLp 2 L))
-  exact ⟨q, hρ.isSubgradientAt_iff.1 fun K ↦ hq K (mem_univ K)⟩
+  obtain ⟨q₀, hq₀⟩ := (coherentRisk_isLUB hρ L).nonempty.of_image
+  obtain ⟨⟨q, hq, hqL⟩, -⟩ := isGreatest_hedgedRisk (G := ⊥) hρ
+    ⟨q₀, hq₀, hq₀.1, hq₀.2.1, by simp⟩ L
+  exact ⟨q, hq.1, by simpa using hqL⟩
 
 /-- **A coherent risk measure on a finite state space is differentiable exactly where the worst-case
 scenario is unique**, and its gradient is this scenario. -/

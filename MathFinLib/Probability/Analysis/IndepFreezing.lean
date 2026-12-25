@@ -6,9 +6,9 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
-public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Independence.Integration
@@ -66,10 +66,6 @@ jump-diffusion prices of `Models/Jumps/JumpDiffusionOptionPrices.lean`).
 * `indepFun_prodMk_of_indepFun_prodMk`: if `X` is independent of `(Y, W)` and `Y` of `W`, then
   `Y` is independent of `(X, W)`. Mutual independence of three variables can be stated with any
   of them split off first.
-* `setIntegral_eq_zero_of_isPiSystem`: set integrals that vanish on a π-system vanish on the
-  σ-algebra it generates.
-* `ae_eq_zero_of_forall_setIntegral_Iic_eq_zero`: a function whose integrals over all `(-∞, t]` are
-  zero is zero almost everywhere.
 * `condExp_eq_condExp_of_indep`: independent information does not change a conditional expectation:
   `𝔼[X | m] = 𝔼[X | m₁]` for `m₁ ≤ m` and `X` measurable for `m₁ ⊔ m₂`, with `m₂` independent
   of `m`.
@@ -276,38 +272,6 @@ section Indep
 
 variable {Ω E : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 
-/-- **Set integrals that vanish on a π-system vanish on the σ-algebra it generates**, if the
-integral over the whole space is zero. -/
-theorem setIntegral_eq_zero_of_isPiSystem [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {m : MeasurableSpace Ω} (hm : m ≤ mΩ) {f : Ω → E} (hf : Integrable f μ) {S : Set (Set Ω)}
-    (hS : IsPiSystem S) (hgen : m = MeasurableSpace.generateFrom S) (h0 : ∫ ω, f ω ∂μ = 0)
-    (h : ∀ s ∈ S, ∫ ω in s, f ω ∂μ = 0) {A : Set Ω} (hA : MeasurableSet[m] A) :
-    ∫ ω in A, f ω ∂μ = 0 := by
-  induction A, hA using MeasurableSpace.induction_on_inter hgen hS with
-  | empty => simp
-  | basic s hs => exact h s hs
-  | compl s hs ih =>
-    have := integral_add_compl (hm _ hs) hf
-    rwa [ih, h0, zero_add] at this
-  | iUnion t hd ht ih =>
-    rw [integral_iUnion (fun i ↦ hm _ (ht i)) hd hf.integrableOn]
-    simp [ih]
-
-/-- An integrable function on an ordered space is zero almost everywhere if its integrals over all
-the sets `(-∞, t]` are zero. -/
-theorem ae_eq_zero_of_forall_setIntegral_Iic_eq_zero {α : Type*} [LinearOrder α] [Nonempty α]
-    [TopologicalSpace α] [OrderTopology α] [SecondCountableTopology α] [MeasurableSpace α]
-    [BorelSpace α] [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {ν : Measure α}
-    {g : α → E} (hg : Integrable g ν) (h : ∀ t, ∫ x in Set.Iic t, g x ∂ν = 0) : g =ᵐ[ν] 0 := by
-  have h0 : ∫ x, g x ∂ν = 0 := by
-    refine tendsto_nhds_unique
-      ((aecover_Iic (μ := ν) Filter.tendsto_id).integral_tendsto_of_countably_generated hg) ?_
-    simp only [id_eq, h, tendsto_const_nhds]
-  refine hg.ae_eq_zero_of_forall_setIntegral_eq_zero fun s hs _ ↦ ?_
-  exact setIntegral_eq_zero_of_isPiSystem le_rfl hg isPiSystem_Iic
-    (‹BorelSpace α›.measurable_eq.trans (borel_eq_generateFrom_Iic α)) h0
-    (by rintro _ ⟨t, rfl⟩; exact h t) hs
-
 variable [IsProbabilityMeasure μ]
 
 /-- Let `m₂` be independent of `m`, and let `m₁ ≤ m`. For a variable that is measurable for
@@ -349,11 +313,13 @@ theorem condExp_eq_condExp_of_indep {m m₁ m₂ : MeasurableSpace Ω} (h₁ : m
       · rintro _ ⟨C, D, hC, hD, rfl⟩
         exact MeasurableSet.inter ((le_sup_left : m₁ ≤ m₁ ⊔ m₂) _ hC)
           ((le_sup_right : m₂ ≤ m₁ ⊔ m₂) _ hD)
-    refine setIntegral_eq_zero_of_isPiSystem (mΩ := mΩ) (sup_le h₁' h₂) hZi ?_ hgen
-      (by simpa using hZ1 Set.univ .univ) ?_ hS
+    refine (setIntegral_eq_of_isPiSystem (m0 := mΩ) (sup_le h₁' h₂) hgen ?_ hZi
+      (integrable_zero _ _ _) (by simpa using hZ1 Set.univ .univ) (fun t ht ↦ ?_) hS).trans
+      (by simp)
     · rintro _ ⟨C, D, hC, hD, rfl⟩ _ ⟨C', D', hC', hD', rfl⟩ _
       exact ⟨C ∩ C', D ∩ D', hC.inter hC', hD.inter hD', Set.inter_inter_inter_comm _ _ _ _⟩
-    · rintro _ ⟨C, D, hC, hD, rfl⟩
+    · obtain ⟨C, D, hC, hD, rfl⟩ := ht
+      rw [integral_zero]
       have h1 := condExp_indep_eq hm h₂ (hZm.indicator (h₁ C hC)) hind
       rw [Set.inter_comm, ← setIntegral_indicator (h₁' C hC), ← setIntegral_condExp h₂
         (hZi.indicator (h₁' C hC)) hD, setIntegral_congr_ae (h₂ D hD) (h1.mono fun ω h _ ↦ h),

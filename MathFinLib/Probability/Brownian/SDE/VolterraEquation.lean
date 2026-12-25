@@ -30,9 +30,10 @@ has the coefficients `convCoeff K b`, `convCoeff K σ`. The usual equation, from
 with coefficients `b(x)`, `σ(x)` that do not depend on time, is the case of the forcing
 `fun _ _ ↦ x₀` and of `convCoeff K fun _ ↦ b`, `convCoeff K fun _ ↦ σ`. The kernel is meant to be
 square integrable on bounded intervals and may be singular at `0`, as `t ^ (H - 1/2)` for
-`0 < H < 1/2`. This is a hypothesis of the theorems that use it and not a part of `convCoeff`. Rough
-volatility models are stated in this form. With two times in the coefficients the drift and the
-noise, and the components of the state, may have different kernels.
+`0 < H < 1/2` (`integrableOn_sq_rpow_kernel`). This is a hypothesis of the theorems that use it and
+not a part of `convCoeff`. Rough volatility models are stated in this form. With two times in the
+coefficients the drift and the noise, and the components of the state, may have different kernels;
+`PathIntegrableCoeff.of_kernels` allows one kernel for each component.
 
 If the coefficients do not depend on the first time, and so for the kernel `K = 1`, a solution with
 the forcing `g t = y` is a solution of the stochastic differential equation with the start `y`, in
@@ -57,14 +58,18 @@ Whether a solution exists, and whether there is only one, is not treated here.
 
 ## Main results
 
-* `isVolterraSolution_const_iff`: for coefficients that do not depend on the first time the
-  solutions are those of the stochastic differential equation.
+* `isVolterraSolution_const_iff`: for coefficients that do not depend on the first time and a
+  forcing `g t = y`, the solutions are those of the stochastic differential equation from `y` (the
+  Brownian paths continuous).
 * `isVolterraSolution_convCoeff_one_iff`: the same for the convolution equation with the kernel `1`.
 * `isVolterraSolution_iff_of_pathIntegrableCoeff`: for path-integrable coefficients a solution is a
   continuous adapted process that satisfies the equation.
-* `PathIntegrableCoeff.convCoeff`: a measurable kernel in `L²(0, T]`, times jointly measurable
-  coefficients that are bounded on bounded sets of states, uniformly in time, is path-integrable at
-  every time of `[0, T]`.
+* `PathIntegrableCoeff.of_kernels`: measurable kernels in `L²(0, T]`, one for each component of
+  the state, times jointly measurable coefficients that are bounded on bounded sets of states,
+  uniformly in time, are path-integrable at every time of `[0, T]`.
+* `PathIntegrableCoeff.convCoeff`: the case of one kernel for all components.
+* `integrableOn_sq_rpow_kernel`: the fractional kernel `c t ^ (H - 1/2)`, `0 < H`, is in
+  `L²(0, T]`.
 * `isVolterraSolution_convCoeff_iff`: for such a kernel and such coefficients a solution of the
   convolution equation is a continuous adapted process that satisfies it.
 * `IsVolterraSolution.congr`: for path-integrable coefficients a solution may be changed on a null
@@ -90,7 +95,8 @@ noncomputable section
 namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurableEmbedding_nnrealCoe
+  measurePreserving_sub_left_timeMeasure)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
@@ -246,14 +252,78 @@ theorem isVolterraSolution_convCoeff_one_iff [Finite ι]
       ↔ IsSDESolution hB b σ T y X := by
   rw [convCoeff_one, convCoeff_one, isVolterraSolution_const_iff hBc]
 
-/-- Reversal of time on `[0, t]` preserves the time measure on `(0, t]`. -/
-theorem measurePreserving_sub_left_timeMeasure (t : ℝ≥0) :
-    MeasurePreserving (t - ·) (timeMeasure.restrict (Ioc 0 t))
-      (timeMeasure.restrict (Ioc 0 t)) := by
-  have hm : Measurable fun s : ℝ≥0 ↦ t - s := by fun_prop
-  refine ⟨hm, Measure.ext_of_lintegral _ fun f hf ↦ ?_⟩
-  rw [lintegral_map hf hm]
-  simpa using Volterra.setLIntegral_timeMeasure_sub_left f (le_refl t)
+/-- **The fractional kernel is square integrable**: `c t ^ (H - 1/2)` is in `L²(0, T]` for `0 < H`,
+also when it is singular at zero. -/
+theorem integrableOn_sq_rpow_kernel {H : ℝ} (hH : 0 < H) (c : ℝ) (T : ℝ≥0) :
+    IntegrableOn (fun s : ℝ≥0 ↦ (c * (s : ℝ) ^ (H - 1 / 2)) ^ 2) (Ioc 0 T) timeMeasure := by
+  have he := measurableEmbedding_nnrealCoe
+  have h1 : IntegrableOn (fun x : ℝ ↦ x ^ (2 * H - 1)) (Ioc 0 (T : ℝ)) :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).1
+      (intervalIntegral.intervalIntegrable_rpow' (by linarith))
+  have h2 : IntegrableOn (fun x : ℝ ↦ x ^ (2 * H - 1)) (Ioc 0 (T : ℝ))
+      (Measure.map ((↑) : ℝ≥0 → ℝ) timeMeasure) := by
+    rw [timeMeasure, he.map_comap]
+    exact h1.mono_measure Measure.restrict_le_self
+  have h3 := he.integrableOn_map_iff.1 h2
+  have hp : ((↑) : ℝ≥0 → ℝ) ⁻¹' Ioc (0 : ℝ) T = Ioc 0 T := by
+    ext x
+    simp
+  rw [hp] at h3
+  refine IntegrableOn.congr_fun (Integrable.const_mul h3 (c ^ 2)) (fun s hs ↦ ?_) measurableSet_Ioc
+  have hs0 : (0 : ℝ) < s := NNReal.coe_pos.2 hs.1
+  change c ^ 2 * (s : ℝ) ^ (2 * H - 1) = (c * (s : ℝ) ^ (H - 1 / 2)) ^ 2
+  rw [mul_pow, ← Real.rpow_natCast ((s : ℝ) ^ (H - 1 / 2)) 2, ← Real.rpow_mul hs0.le]
+  congr 2
+  push_cast
+  ring
+
+/-- **Kernels in `L²_loc` are admissible, one for each component.** Let `K` be measurable with each
+component square integrable on `(0, T]`, and let `b` and `σ` be jointly measurable, and bounded on
+bounded sets of states, uniformly on `[0, T]`. Then for each `t ≤ T` the coefficients
+`Kᵢ(t - s) bᵢ(s, x)` and `Kᵢ(t - s) σᵢⱼ(s, x)` are path-integrable on `[0, t]`. The kernels may be
+singular at zero. -/
+theorem PathIntegrableCoeff.of_kernels [Fintype ι] {K : ℝ≥0 → ι → ℝ} (hKm : Measurable K)
+    (hK : ∀ i, IntegrableOn (fun s ↦ K s i ^ 2) (Ioc 0 T) timeMeasure)
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (h : ∀ R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C)
+    {t : ℝ≥0} (ht : t ≤ T) :
+    PathIntegrableCoeff (fun s x i ↦ K (t - s) i * b s x i)
+      (fun s x i j ↦ K (t - s) i * σ s x i j) t := by
+  have hKi (i : ι) : Measurable fun s ↦ K s i := (measurable_pi_apply i).comp hKm
+  have hK' (i : ι) : MemLp (fun s ↦ K (t - s) i) 2 (timeMeasure.restrict (Ioc 0 t)) :=
+    (((memLp_two_iff_integrable_sq (hKi i).aestronglyMeasurable).2 (hK i)).mono_measure
+      (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht))).comp_measurePreserving
+        (measurePreserving_sub_left_timeMeasure t)
+  have hC {x : ℝ≥0 → ι → ℝ} (hx : Continuous x) :
+      ∃ C : ℝ, ∀ s ∈ Ioc 0 t, ‖b s (x s)‖ ≤ C ∧ ‖σ s (x s)‖ ≤ C := by
+    obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
+      hx.continuousOn
+    obtain ⟨C, hC⟩ := h R.toNNReal
+    exact ⟨C, fun s hs ↦ hC s (hs.2.trans ht) _
+      ((hR s ⟨zero_le, hs.2.trans ht⟩).trans (Real.le_coe_toNNReal R))⟩
+  -- an entry of a coefficient, times its kernel, is in `L²`
+  have key (i : ι) {f : ℝ≥0 → (ι → ℝ) → ℝ} (hf : Measurable (Function.uncurry f))
+      {x : ℝ≥0 → ι → ℝ} (hx : Continuous x) {C : ℝ} (hC : ∀ s ∈ Ioc 0 t, ‖f s (x s)‖ ≤ C) :
+      MemLp (fun s ↦ K (t - s) i * f s (x s)) 2 (timeMeasure.restrict (Ioc 0 t)) := by
+    refine (hK' i).of_le_mul (c := C) (((hKi i).comp (by fun_prop)).mul
+      (hf.comp (measurable_id.prodMk hx.measurable))).aestronglyMeasurable
+      ((ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_)
+    rw [norm_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_right (hC s hs) (norm_nonneg _)
+  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) :=
+    ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
+  have hsub : Measurable fun p : ℝ≥0 × (ι → ℝ) ↦ t - p.1 := by fun_prop
+  refine ⟨measurable_pi_iff.2 fun i ↦ ((hKi i).comp hsub).mul ((measurable_pi_apply i).comp hb),
+    measurable_pi_iff.2 fun i ↦ measurable_pi_iff.2 fun j ↦ ((hKi i).comp hsub).mul
+      ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hσ)),
+    fun hx i ↦ ?_, fun hx i j ↦ ?_⟩
+  · obtain ⟨C, hC⟩ := hC hx
+    exact (key i (f := fun s x ↦ b s x i) ((measurable_pi_apply i).comp hb) hx fun s hs ↦
+      (norm_le_pi_norm _ i).trans (hC s hs).1).integrable one_le_two
+  · obtain ⟨C, hC⟩ := hC hx
+    exact (key i (f := fun s x ↦ σ s x i j)
+      ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hσ)) hx fun s hs ↦
+        ((norm_le_pi_norm _ j).trans (norm_le_pi_norm _ i)).trans (hC s hs).2).integrable_sq
 
 /-- **Kernels in `L²_loc` are admissible.** Let `K` be measurable and square integrable on
 `(0, T]`, and let `b` and `σ` be jointly measurable, and bounded on bounded sets of states,
@@ -264,38 +334,8 @@ theorem PathIntegrableCoeff.convCoeff [Fintype ι] {K : ℝ≥0 → ℝ} (hKm : 
     (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
     (h : ∀ R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C)
     {t : ℝ≥0} (ht : t ≤ T) :
-    PathIntegrableCoeff (FilteredIto.convCoeff K b t) (FilteredIto.convCoeff K σ t) t := by
-  have hK' : MemLp (fun s ↦ K (t - s)) 2 (timeMeasure.restrict (Ioc 0 t)) :=
-    (((memLp_two_iff_integrable_sq hKm.aestronglyMeasurable).2 hK).mono_measure
-      (Measure.restrict_mono_set _ (Ioc_subset_Ioc_right ht))).comp_measurePreserving
-        (measurePreserving_sub_left_timeMeasure t)
-  have hKt : Measurable fun p : ℝ≥0 × (ι → ℝ) ↦ K (t - p.1) := hKm.comp (by fun_prop)
-  have hC {x : ℝ≥0 → ι → ℝ} (hx : Continuous x) :
-      ∃ C : ℝ, ∀ s ∈ Ioc 0 t, ‖b s (x s)‖ ≤ C ∧ ‖σ s (x s)‖ ≤ C := by
-    obtain ⟨R, hR⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := T)).exists_bound_of_continuousOn
-      hx.continuousOn
-    obtain ⟨C, hC⟩ := h R.toNNReal
-    exact ⟨C, fun s hs ↦ hC s (hs.2.trans ht) _
-      ((hR s ⟨zero_le, hs.2.trans ht⟩).trans (Real.le_coe_toNNReal R))⟩
-  -- an entry of a coefficient, times the kernel, is in `L²`
-  have key {f : ℝ≥0 → (ι → ℝ) → ℝ} (hf : Measurable (Function.uncurry f)) {x : ℝ≥0 → ι → ℝ}
-      (hx : Continuous x) {C : ℝ} (hC : ∀ s ∈ Ioc 0 t, ‖f s (x s)‖ ≤ C) :
-      MemLp (fun s ↦ K (t - s) * f s (x s)) 2 (timeMeasure.restrict (Ioc 0 t)) := by
-    refine hK'.of_le_mul (c := C) ((hKm.comp (by fun_prop)).mul
-      (hf.comp (measurable_id.prodMk hx.measurable))).aestronglyMeasurable
-      ((ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ ?_)
-    rw [norm_mul, mul_comm]
-    exact mul_le_mul_of_nonneg_right (hC s hs) (norm_nonneg _)
-  have : IsFiniteMeasure (timeMeasure.restrict (Ioc 0 t)) :=
-    ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-  refine ⟨hKt.smul hb, hKt.smul hσ, fun hx i ↦ ?_, fun hx i j ↦ ?_⟩
-  · obtain ⟨C, hC⟩ := hC hx
-    exact (key (f := fun s x ↦ b s x i) ((measurable_pi_apply i).comp hb) hx fun s hs ↦
-      (norm_le_pi_norm _ i).trans (hC s hs).1).integrable one_le_two
-  · obtain ⟨C, hC⟩ := hC hx
-    exact (key (f := fun s x ↦ σ s x i j)
-      ((measurable_pi_apply j).comp ((measurable_pi_apply i).comp hσ)) hx fun s hs ↦
-        ((norm_le_pi_norm _ j).trans (norm_le_pi_norm _ i)).trans (hC s hs).2).integrable_sq
+    PathIntegrableCoeff (FilteredIto.convCoeff K b t) (FilteredIto.convCoeff K σ t) t :=
+  .of_kernels (K := fun s _ ↦ K s) (measurable_pi_iff.2 fun _ ↦ hKm) (fun _ ↦ hK) hb hσ h ht
 
 /-- **The convolution equation with a square-integrable kernel.** Let `K` be measurable and square
 integrable on `(0, T]`, and let `b` and `σ` be jointly measurable, and bounded on bounded sets of

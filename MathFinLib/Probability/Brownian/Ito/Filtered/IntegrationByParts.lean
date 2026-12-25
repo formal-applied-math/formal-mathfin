@@ -69,7 +69,7 @@ MSC 60H05
 
 open MeasureTheory Set Filter Topology ProbabilityTheory
 open Function (leftLim)
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton)
+open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonPredictable
 open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonContinuous
 open MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonStopping
@@ -237,7 +237,6 @@ namespace MathFinLib
 /-- The left limits of a path of finite variation agree with the path at almost every time. -/
 theorem ae_leftLim_eq {v : ℝ≥0 → ℝ} (hv : BoundedVariationOn v univ) :
     ∀ᵐ s ∂timeMeasure, v.leftLim s = v s := by
-  have : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
   filter_upwards [hv.countable_not_continuousAt.ae_notMem timeMeasure] with s hs
   exact (not_not.1 hs : ContinuousAt v s).continuousWithinAt.leftLim_eq
 

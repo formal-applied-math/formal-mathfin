@@ -306,10 +306,8 @@ theorem exists_isItoLevyProcess [IsProbabilityMeasure P] [SigmaFinite ν] [𝓕.
     {γ : (ℝ≥0 × Ω) × E → ℝ} (hγ : Measurable[𝓕.predictable.prod mE] γ)
     (hγi : ∀ᵐ ω ∂P, IsMarkIntegrable m γ ω) {X₀ : Ω → ℝ} (hX₀ : StronglyMeasurable[𝓕 0] X₀) :
     ∃ X, IsItoLevyProcess 𝓕 P W m ν b σ γ X ∧ X 0 =ᵐ[P] X₀ := by
-  have hI : IsIntegralOperator 𝓕 P W (stochInt 𝓕 P W) := isIntegralOperator_stochInt
-    (isIntegrator_of_isLocalMartingale
-    (.of_prop ⟨hW.isMarkovMartingale.martingale, fun ω ↦ (hWc ω).isCadlag⟩)
-    hW.stronglyAdapted fun ω ↦ (hWc ω).isCadlag).exists_isIntegralOperator
+  have hI : IsIntegralOperator 𝓕 P W (stochInt 𝓕 P W) :=
+    isIntegralOperator_stochInt (isIntegrator_brownian hW hWc).exists_isIntegralOperator
   obtain ⟨Y, -, -, hY, hYc, hYe, -⟩ :=
     exists_isIntegralOperator_itoProcess hW hWc hI hb hbb hσ hσb hX₀
   obtain ⟨V, hV, hV0, hVe⟩ := hm.exists_isPureJumpProcess hj hγ hγi
@@ -332,9 +330,8 @@ variable {W X : ℝ≥0 → Ω → ℝ} {b σ : ℝ≥0 × Ω → ℝ} {γ : (�
 theorem isIntegralOperator [IsProbabilityMeasure P] [𝓕.IsComplete P]
     (h : IsItoLevyProcess 𝓕 P W m ν b σ γ X) :
     IsIntegralOperator 𝓕 P W (stochInt 𝓕 P W) :=
-  isIntegralOperator_stochInt (isIntegrator_of_isLocalMartingale
-    (.of_prop ⟨h.brownian.isMarkovMartingale.martingale, fun ω ↦ (h.continuous ω).isCadlag⟩)
-    h.brownian.stronglyAdapted fun ω ↦ (h.continuous ω).isCadlag).exists_isIntegralOperator
+  isIntegralOperator_stochInt
+    (isIntegrator_brownian h.brownian h.continuous).exists_isIntegralOperator
 
 /-- **The jumps of an Itô–Lévy process** are those of `∫ ∫ γ dm`: the jump at `s` is the integral of
 `γ` over this instant. -/
@@ -605,8 +602,7 @@ theorem exists_isLocalMartingale (h : IsItoLevyProcess 𝓕 P W m ν b σ γ X) 
       (measurable_jumpField hφ h.adapted h.cadlag h.measurable_jump)
       (h.isMarkIntegrable_jumpField hφ hi)
   have hJ := h.isIntegralOperator
-  have hWm : IsLocalMartingale W 𝓕 P :=
-    .of_prop ⟨h.brownian.isMarkovMartingale.martingale, fun ω ↦ (h.continuous ω).isCadlag⟩
+  have hWm := isLocalMartingale_brownian h.brownian h.continuous
   refine ⟨_, isLocalMartingale_add (hJ.isLocalMartingale hWm hH hHb) hN,
     fun t ↦ (hJ.adapted _ hH hHb t).add (hNa t), fun ω ↦ (hJ.cadlag _ hH hHb ω).add (hNc ω), ?_⟩
   filter_upwards [h.ito_levy_formula hD hfm hf hXD hi, hNe] with ω h1 h2 t

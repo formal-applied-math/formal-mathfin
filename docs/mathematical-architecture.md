@@ -195,9 +195,10 @@ every path and twice differentiable in every `Lᵖ`, and the derivatives solve t
 
 A stochastic Volterra equation, in which the coefficients also depend on the time at which the
 equation is read, has its solution notion in `IsVolterraSolution`
-(`Probability/Brownian/SDE/VolterraEquation.lean`). With the kernel `1` its solutions are those of the
-stochastic differential equation (`isVolterraSolution_convCoeff_one_iff`). Existence and uniqueness for
-other kernels are not proved.
+(`Probability/Brownian/SDE/VolterraEquation.lean`). With the kernel `1`
+and a forcing that is constant in time its solutions are those of the stochastic differential
+equation (`isVolterraSolution_convCoeff_one_iff`). Existence and uniqueness for other kernels are not
+proved.
 
 ## III. Generator and PDE
 

@@ -13,6 +13,7 @@ public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Martingales.TimeChange
 public import Mathlib.Probability.Process.HittingTime
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Callable convertible bonds on the binomial tree with default
@@ -79,12 +80,16 @@ One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the ye
   recovery leg.
 * `ratio_mul_le_convertibleBondPrice`, `convertibleBondPrice_succ_le`: the bond is worth at least
   its conversion value and, before maturity, at most what a call pays.
+* `convertibleBondPrice_eq_of_call_le`: forced conversion, before maturity the bond is worth the
+  shares when they are worth at least the call price.
 * `defaultableBondPrice_succ`: the straight bond satisfies the same one-period recursion.
 * `pathAdaptedAt_creditSpot`: the stock after `n` moves is a function of those moves.
 * `isPricingMeasure_creditPathLaw`: the hazard-adjusted law prices the market.
 * `isStoppingTime_conversionTime`, `isStoppingTime_callTime`: both rules are stopping times.
 * `convertibleBondPrice_saddle`, `convertibleGameValue_optimal`: the tree value is the value of the
   game.
+* `convertibleGameValue_straight`: with nothing to convert into and neither side acting, the value
+  of the game is `defaultableBondPrice`.
 * `convertibleBondPrice_eq_bond_add_americanCall`, `convertibleBondPrice_le_bond_add_americanCall`:
   the straight bond plus American calls.
 
@@ -92,7 +97,7 @@ One step is one unit of time. For steps of length `Δt`, `r` and `λ` are the ye
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives, 11th edition, lecture
   slides*][HullOFOD11eSlides], ch. 27 slides 18 to 22 (§27.4 of the book): the tree with default,
-  the probabilities, the node rule and Example 27.1
+  the probabilities and the node rule
 * [K. Milanov and O. Kounchev, *Binomial tree model for convertible bond pricing within equity to
   credit risk framework*][MilanovKounchev2012], Table 2
 * [Y. Kifer, *Dynkin's games and Israeli options*][Kifer2013], (2.9), (2.10) and (3.1)
@@ -120,14 +125,11 @@ inductive CreditMove
   | down
   /-- The issuer defaults and the stock falls to zero. -/
   | default
+  deriving DecidableEq, Fintype
 
 namespace CreditMove
 
 instance : Inhabited CreditMove := ⟨up⟩
-
-noncomputable instance : DecidableEq CreditMove := Classical.decEq _
-
-noncomputable instance : Fintype CreditMove := ⟨{up, down, default}, by rintro (_ | _ | _) <;> simp⟩
 
 instance : MeasurableSpace CreditMove := ⊤
 
@@ -135,7 +137,7 @@ instance : DiscreteMeasurableSpace CreditMove := ⟨fun _ ↦ trivial⟩
 
 /-- A sum over the three moves. -/
 private lemma sum_eq (f : CreditMove → ℝ) : ∑ m, f m = f up + f down + f default := by
-  rw [show (univ : Finset CreditMove) = {up, down, default} from rfl]
+  rw [show (univ : Finset CreditMove) = {up, down, default} by ext m; cases m <;> simp]
   simp [add_assoc]
 
 /-- What a move multiplies the stock by; a default sends it to zero. -/
@@ -281,6 +283,13 @@ value if that is larger. -/
 theorem convertibleBondPrice_succ_le (n : ℕ) (S : ℝ) :
     convertibleBondPrice u d r lam b (n + 1) S ≤ max b.call (b.ratio * S) :=
   max_le_max_right _ (min_le_right _ _)
+
+/-- **Forced conversion**: before maturity, at a stock price where the shares are worth at least the
+call price, the bond is worth the shares. -/
+theorem convertibleBondPrice_eq_of_call_le (n : ℕ) {S : ℝ} (hS : b.call ≤ b.ratio * S) :
+    convertibleBondPrice u d r lam b (n + 1) S = b.ratio * S :=
+  le_antisymm ((convertibleBondPrice_succ_le b n S).trans_eq (max_eq_right hS))
+    (ratio_mul_le_convertibleBondPrice b _ S)
 
 /-! ### The straight bond, and the bond that is never called -/
 
@@ -591,22 +600,13 @@ theorem isStoppingTime_callTime : IsStoppingTime flipFiltration (callTime S₀ u
   isStoppingTime_of_pathAdapted fun n ω ω' h ↦ by
     simp only [pathAdaptedAt_creditSpot S₀ u d n ω ω' h]
 
-private lemma le_iff_of_agree (hτ : IsStoppingTime flipFiltration τ) {n k : ℕ} (hnk : n ≤ k)
-    {ω ω' : ℕ → CreditMove} (h : ∀ i < k, ω i = ω' i) : τ ω ≤ n ↔ τ ω' ≤ n := by
-  obtain ⟨S, -, hS⟩ := MeasurableSpace.measurableSet_comap.1 (hτ n)
-  have hfl : flips n ω = flips n ω' := funext fun i ↦ h i (i.2.trans_le hnk)
-  have hmem (x : ℕ → CreditMove) : τ x ≤ n ↔ flips n x ∈ S := by
-    rw [← Set.mem_preimage, hS]
-    rfl
-  rw [hmem, hmem, hfl]
-
 private lemma settled_iff_of_agree (hτ : IsStoppingTime flipFiltration τ)
     (hσ : IsStoppingTime flipFiltration σ) {n k : ℕ} (hnk : n ≤ k)
     {ω ω' : ℕ → CreditMove} (h : ∀ i < k, ω i = ω' i) :
     ConvertibleSettled N τ σ n ω ↔ ConvertibleSettled N τ σ n ω' := by
   have hdef : (∃ i < n, ω i = .default) ↔ ∃ i < n, ω' i = .default :=
     exists_congr fun i ↦ and_congr_right fun hi ↦ by rw [h i (hi.trans_le hnk)]
-  rw [ConvertibleSettled, ConvertibleSettled, le_iff_of_agree hτ hnk h, le_iff_of_agree hσ hnk h,
+  rw [ConvertibleSettled, ConvertibleSettled, hτ.le_iff_of_agree hnk h, hσ.le_iff_of_agree hnk h,
     hdef]
 
 private lemma settled_settlement (ω : ℕ → CreditMove) :
@@ -636,7 +636,7 @@ private lemma settlementAmount_of_agree (hτ : IsStoppingTime flipFiltration τ)
     settlementAmount S₀ u d b N τ n ω = settlementAmount S₀ u d b N τ n ω' := by
   have hdef : (∃ i < n, ω i = .default) ↔ ∃ i < n, ω' i = .default :=
     exists_congr fun i ↦ and_congr_right fun hi ↦ by rw [h i (hi.trans_le hnk)]
-  simp only [settlementAmount, hdef, le_iff_of_agree hτ hnk h,
+  simp only [settlementAmount, hdef, hτ.le_iff_of_agree hnk h,
     pathAdaptedAt_creditSpot S₀ u d n ω ω' fun i hi ↦ h i (hi.trans_le hnk)]
 
 open Classical in
@@ -682,27 +682,22 @@ private lemma convertibleGameValue_eq :
     split_ifs <;>
       simp [Payoff.eval, scenarioAt, creditMarket, DiscreteMarket.ofTimeChange]
 
-/-- Averaging one more move raises the process, so the first value is below the last mean. -/
+/-- Averaging one more move raises the process, so the first value is below every later mean. -/
 private lemma le_integral_of_oneStep (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
     {M : ℕ → (ℕ → CreditMove) → ℝ} (hM : ∀ n, PathAdaptedAt n (M n))
-    (hstep : ∀ n < N, ∀ ω, M n ω
+    (hstep : ∀ n ω, M n ω
       ≤ ∑ m, CreditMove.prob u d r lam m * M (n + 1) (Function.update ω n m))
-    (ω₀ : ℕ → CreditMove) : M 0 ω₀ ≤ ∫ ω, M N ω ∂creditPathLaw u d r lam := by
+    (N : ℕ) (ω₀ : ℕ → CreditMove) : M 0 ω₀ ≤ ∫ ω, M N ω ∂creditPathLaw u d r lam := by
   have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
-  have hprob : IsProbabilityMeasure (creditPathLaw u d r lam) := by
-    unfold creditPathLaw; infer_instance
-  induction N with
-  | zero =>
+  have hsub := submartingale_infinitePi_of_oneStep (CreditMove.stepLaw u d r lam) hM
+    fun n ω ↦ by simpa only [CreditMove.stepLaw_real_singleton hna hlam] using hstep n ω
+  have h := hsub.setIntegral_le N.zero_le MeasurableSet.univ
+  simp only [setIntegral_univ] at h
+  have h0 : ∫ ω, M 0 ω ∂(Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam) = M 0 ω₀ := by
     rw [show M 0 = fun _ ↦ M 0 ω₀ from funext fun ω ↦ hM 0 _ _ (by simp)]
     simp
-  | succ n ih =>
-    refine (ih fun k hk ↦ hstep k (hk.trans n.lt_succ_self)).trans ?_
-    rw [← integral_condExp (flipFiltration.le n) (f := M (n + 1))]
-    refine integral_mono_ae ((hM n).integrable _) integrable_condExp ?_
-    filter_upwards [condExp_infinitePi_flipFiltration_succ (CreditMove.stepLaw u d r lam)
-      (hM (n + 1))] with ω hω
-    rw [creditPathLaw, hω]
-    simpa only [CreditMove.stepLaw_real_singleton hna hlam] using hstep n n.lt_succ_self ω
+  unfold creditPathLaw
+  exact h0.ge.trans h
 
 private lemma bondProcess_step_settled (hud : d < u) (hτ : IsStoppingTime flipFiltration τ)
     (hσ : IsStoppingTime flipFiltration σ) {n : ℕ} {ω : ℕ → CreditMove}
@@ -833,11 +828,12 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
       (N := N)
     rw [convertibleGameValue_eq]
     refine le_trans ?_ (le_integral_of_oneStep hna hlam (pathAdaptedAt_bondProcess b hτ hσ)
-      (fun n hn ω ↦ ?_) fun _ ↦ .up)
+      (fun n ω ↦ ?_) N fun _ ↦ .up)
     · simpa [hspot0] using le_bondProcess b (σ := σ) (S₀ := S₀) (u := u) (d := d) (r := r)
         (lam := lam) N.zero_le (ω := fun _ ↦ .up) (by simp) (by simp)
     by_cases hs : ConvertibleSettled N (conversionTime S₀ u d r lam b N) σ n ω
     · exact (bondProcess_step_settled b hna.d_lt_u hτ hσ hs).ge
+    have hn : n < N := not_le.1 fun h ↦ hs (.inl h)
     obtain ⟨hf, hR, hd⟩ := bondProcess_next b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       hτ hσ hs
     have hup := le_bondProcess b hn (hf .up) (hd .up (by simp))
@@ -870,13 +866,14 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
     refine le_trans ?_ (le_integral_of_oneStep hna hlam
       (M := fun n ω ↦ -bondProcess S₀ u d r lam b N τ (callTime S₀ u d r lam b N) n ω)
       (fun n ω ω' h ↦ congrArg Neg.neg (pathAdaptedAt_bondProcess b hτ hσ n ω ω' h))
-      (fun n hn ω ↦ ?_) fun _ ↦ .up)
+      (fun n ω ↦ ?_) N fun _ ↦ .up)
     · rw [neg_le_neg_iff]
       simpa [hspot0] using bondProcess_le b (τ := τ) (S₀ := S₀) (u := u) (d := d) (r := r)
         (lam := lam) N.zero_le (ω := fun _ ↦ .up) (by simp) (by simp)
     simp only [mul_neg, sum_neg_distrib, neg_le_neg_iff]
     by_cases hs : ConvertibleSettled N τ (callTime S₀ u d r lam b N) n ω
     · exact (bondProcess_step_settled b hna.d_lt_u hτ hσ hs).le
+    have hn : n < N := not_le.1 fun h ↦ hs (.inl h)
     obtain ⟨hf, hR, hd⟩ := bondProcess_next b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       hτ hσ hs
     have hup := bondProcess_le b hn (hf .up) (hd .up (by simp))
@@ -911,5 +908,103 @@ theorem convertibleGameValue_optimal (hna : BinomialNoArb u d (r + lam)) (hlam :
       (callTime S₀ u d r lam b N) = convertibleBondPrice u d r lam b N S₀ :=
   have h := convertibleBondPrice_saddle b hna hlam S₀ N
   le_antisymm (h.2 _ (isStoppingTime_conversionTime b)) (h.1 _ (isStoppingTime_callTime b))
+
+/-! ### The straight bond in the market -/
+
+/-- With nothing to convert into and neither side ever acting, the value of the game is the straight
+bond `defaultableBondPrice`, whatever the call price. -/
+theorem convertibleGameValue_straight (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
+    (S₀ : ℝ) {F : ℝ} (C R : ℝ) (hF : 0 ≤ F) (N : ℕ) :
+    convertibleGameValue S₀ u d r lam ⟨0, F, C, R⟩ N (fun _ ↦ ⊤) (fun _ ↦ ⊤)
+      = defaultableBondPrice r lam F R N := by
+  set b : ConvertibleTerms := ⟨0, F, C, R⟩ with hb
+  have htop : IsStoppingTime flipFiltration (fun _ : ℕ → CreditMove ↦ (⊤ : WithTop ℕ)) :=
+    fun n ↦ by simp
+  have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
+  have hD0 : defaultableBondPrice r lam F R 0 = F := by
+    simp [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero]
+  let M : ℕ → (ℕ → CreditMove) → ℝ := fun n ω ↦
+    open Classical in
+    if ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω then
+      bondProcess S₀ u d r lam b N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω
+    else Real.exp (-(r * n)) * defaultableBondPrice r lam F R (N - n)
+  have hM (n : ℕ) : PathAdaptedAt n (M n) := fun ω ω' h ↦ by
+    simp only [M, settled_iff_of_agree (N := N) htop htop le_rfl h,
+      pathAdaptedAt_bondProcess b htop htop n ω ω' h]
+  -- at maturity, on a path without default, the bond pays its face
+  have hface (ω : ℕ → CreditMove)
+      (hf : ∀ j < N, ¬ ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) j ω)
+      (hd : ¬ ∃ i < N, ω i = .default) :
+      bondProcess S₀ u d r lam b N (fun _ ↦ ⊤) (fun _ ↦ ⊤) N ω = Real.exp (-(r * N)) * F := by
+    have hs : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) N ω := .inl le_rfl
+    rw [bondProcess_of_not_settled_before b hf, ite_eq_left hs, settlementAmount,
+      ite_eq_right hd, ite_eq_left rfl]
+    simp [hb, max_eq_right hF]
+  have hstep (n : ℕ) (ω : ℕ → CreditMove) :
+      ∑ m, CreditMove.prob u d r lam m * M (n + 1) (Function.update ω n m) = M n ω := by
+    by_cases hs : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) n ω
+    · have h (m : CreditMove) : M (n + 1) (Function.update ω n m)
+          = bondProcess S₀ u d r lam b N (fun _ ↦ ⊤) (fun _ ↦ ⊤) (n + 1)
+              (Function.update ω n m) := by
+        have hag : ∀ i < n, ω i = Function.update ω n m i := fun i hi ↦ by
+          rw [Function.update_of_ne hi.ne]
+        exact ite_eq_left (((settled_iff_of_agree htop htop le_rfl hag).1 hs).mono n.le_succ)
+      simp only [h]
+      rw [bondProcess_step_settled b hna.d_lt_u htop htop hs]
+      exact (ite_eq_left hs).symm
+    have hn : n < N := not_le.1 fun h ↦ hs (.inl h)
+    obtain ⟨hf, hR, hd⟩ := bondProcess_next b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
+      htop htop hs
+    have hdflt : M (n + 1) (Function.update ω n .default)
+        = Real.exp (-(r * (n + 1 : ℕ))) * R := by
+      have hs' : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) (n + 1)
+          (Function.update ω n .default) :=
+        .inr (.inr (.inr ⟨n, n.lt_succ_self, Function.update_self ..⟩))
+      exact (ite_eq_left hs').trans hR
+    have hsurv (m : CreditMove) (hm : m ≠ .default) : M (n + 1) (Function.update ω n m)
+        = Real.exp (-(r * (n + 1 : ℕ))) * defaultableBondPrice r lam F R (N - (n + 1)) := by
+      by_cases hs' : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) (n + 1)
+          (Function.update ω n m)
+      · have hN : N = n + 1 := by
+          rcases hs' with h | h | h | h
+          · omega
+          · simp at h
+          · simp at h
+          · exact absurd h (hd m hm)
+        refine (ite_eq_left hs').trans ?_
+        subst hN
+        rw [Nat.sub_self, hD0]
+        exact hface _ (hf m) (hd m hm)
+      · exact ite_eq_right hs'
+    have hNn : N - n = N - (n + 1) + 1 := by omega
+    rw [show M n ω = Real.exp (-(r * n)) * defaultableBondPrice r lam F R (N - n) from
+        ite_eq_right hs, hNn, defaultableBondPrice_succ hna.d_lt_u.ne',
+      exp_mul_creditOnePeriodPrice, CreditMove.sum_eq, hsurv .up (by simp),
+      hsurv .down (by simp), hdflt]
+  have hmart := martingale_infinitePi_of_oneStep (CreditMove.stepLaw u d r lam) (M := M) hM
+    fun n ω ↦ by
+    simpa only [CreditMove.stepLaw_real_singleton hna hlam] using hstep n ω
+  have h := hmart.setIntegral_eq N.zero_le MeasurableSet.univ
+  simp only [setIntegral_univ] at h
+  have h0 (ω : ℕ → CreditMove) : M 0 ω = defaultableBondPrice r lam F R N := by
+    by_cases hs : ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) 0 ω
+    · have hN : N = 0 := by
+        rcases hs with h | h | h | ⟨i, hi, -⟩
+        · omega
+        · simp at h
+        · simp at h
+        · omega
+      refine (ite_eq_left hs).trans ?_
+      subst hN
+      rw [hD0, hface ω (by simp) (by simp)]
+      simp
+    · refine (ite_eq_right hs).trans ?_
+      simp
+  have hMN : ∀ ω, M N ω = bondProcess S₀ u d r lam b N (fun _ ↦ ⊤) (fun _ ↦ ⊤) N ω :=
+    fun ω ↦ ite_eq_left
+      (show ConvertibleSettled N (fun _ ↦ ⊤) (fun _ ↦ ⊤) N ω from .inl le_rfl)
+  simp only [h0, hMN, integral_const, probReal_univ, one_smul] at h
+  rw [convertibleGameValue_eq]
+  exact h.symm
 
 end MathFinLib

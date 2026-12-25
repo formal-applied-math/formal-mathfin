@@ -8,7 +8,7 @@ module
 public import MathFinLib
 
 /-!
-# The drift of a stock with jumps and any random volatility
+# The drift of a stock with jumps and a random volatility
 
 A model builder writes the log-price of a stock as
 `X_t = x + ∫₀ᵗ b ds + ∫₀ᵗ σ dW + ∑_{i < N_t} J_i`.
@@ -18,27 +18,31 @@ of law `ν`, as in the model of Bates (1996). Does the drift which works for a c
 still work?
 
 It does. With `b = r - ½ σ² - Λ (∫ e^y ν(dy) - 1)` the discounted price `e^{X_t - r t}` is a local
-martingale, whatever the model of the volatility (`exists_isLocalMartingale_discountedPrice`). This
-is the compensated Itô–Lévy formula for the exponential: its generator is
-`e^x (b - r + ½ σ² + Λ ∫ (e^y - 1) ν(dy))`, which vanishes. Being positive, the discounted price is
-a supermartingale, so `E e^{X_t - r t} ≤ e^x` at every date (`integral_discountedPrice_le`): no such
-model values the stock above its price today, and a call with a strike `K ≥ 0` is worth at most the
-stock (`integral_discountedCall_le`). For every such volatility the price process exists
-(`exists_discountedLogPrice`).
+martingale after its value at `0` is subtracted, whatever the model of the volatility
+(`isLocalMartingale_discountedPrice`). This is the compensated Itô–Lévy formula for the exponential:
+its generator is `e^x (b - r + ½ σ² + Λ ∫ (e^y - 1) ν(dy))`, which vanishes. Being positive, the
+discounted price is a supermartingale, so `E e^{X_t - r t} ≤ e^x` at every date
+(`integral_discountedPrice_le`): in no such model does the mean discounted price exceed the price
+today, and the mean discounted payoff of a call with a discounted strike `k ≥ 0` is at most the
+price of the stock today (`integral_discountedCall_le`). For every such volatility the price process
+exists (`exists_discountedLogPrice`).
 
 Limits. That no other drift does the same is not proved here; the library has it for constant
 coefficients (`JumpDiffusionDrivers.martingale_jumpDiffusionPrice_iff`). Equality
-`E e^{X_t - r t} = e^x` is not claimed: for some volatilities the discounted price is a strict local
-martingale. The jump sizes need `∫ e^y ν(dy) < ∞`. The filtration may be larger than the one which
-`W`, `N` and `J` generate, so the volatility may have a noise of its own, but after each date `s`
-the drivers must be independent of what is known at `s`: the volatility must not anticipate them.
+`E e^{X_t - r t} = e^x` is not claimed: in diffusion models it is known to fail for some
+volatilities, which is not proved here. The jump sizes need `∫ e^y ν(dy) < ∞`. The filtration may be
+larger than the one which `W`, `N` and `J` generate, so the volatility may have a noise of its own,
+but after each date `s` the drivers must be independent of what is known at `s`: the volatility must
+not anticipate them.
 
 ## Main results
 
 * `exists_discountedLogPrice`: the discounted log-price exists for every volatility.
-* `exists_isLocalMartingale_discountedPrice`: the discounted price is a local martingale.
+* `isLocalMartingale_discountedPrice`: the discounted price minus its initial value is a local
+  martingale.
 * `integral_discountedPrice_le`: its mean is at most the price today.
-* `integral_discountedCall_le`: a call is worth at most the stock.
+* `integral_discountedCall_le`: the mean discounted payoff of a call is at most the price of the
+  stock today.
 
 ## References
 
@@ -96,16 +100,16 @@ theorem exists_discountedLogPrice (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) 
   rw [h1 t, h2]
 
 /-- **The discounted price is a local martingale** for every predictable locally bounded volatility.
-Here `Y` is the discounted log-price `X_t - r t`, with the drift `discountedDrift Λ ν σ`. The change
-`e^{Y_t} - e^{Y_0}` agrees almost surely, for all `t` at once, with an adapted local martingale. -/
-theorem exists_isLocalMartingale_discountedPrice (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
+Here `Y` is the discounted log-price `X_t - r t`, with the drift `discountedDrift Λ ν σ`. The
+process `e^{Y_t} - e^{Y_0}` is a local martingale. -/
+theorem isLocalMartingale_discountedPrice (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
     (hν : Integrable Real.exp ν) {σ : ℝ≥0 × Ω → ℝ} (hσ : StronglyMeasurable[𝓕.predictable] σ)
     (hσb : IsLocallyBounded 𝓕 P σ) {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted 𝓕 Y)
     (hYc : ∀ ω, IsCadlag (Y · ω))
     (hYe : ∀ᵐ ω ∂P, ∀ t, Y t ω = Y 0 ω + ∫ s in Ioc 0 t, discountedDrift Λ ν σ (s, ω) ∂timeMeasure
       + stochInt 𝓕 P W σ t ω + compoundSum (N t) J ω) :
-    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M 𝓕 P ∧ StronglyAdapted 𝓕 M ∧
-      ∀ᵐ ω ∂P, ∀ t, Real.exp (Y t ω) - Real.exp (Y 0 ω) = M t ω := by
+    IsLocalMartingale (fun t ω ↦ Real.exp (Y t ω) - Real.exp (Y 0 ω)) 𝓕 P := by
+  have := h.isProbabilityMeasure
   obtain ⟨hb, hbb⟩ := discountedDrift_props (Λ := Λ) (ν := ν) hσ hσb
   have hgen (x : ℝ) : ∫ y, (Real.exp (x + y) - Real.exp x) ∂ν
       = Real.exp x * (∫ y, Real.exp y ∂ν - 1) := by
@@ -123,13 +127,18 @@ theorem exists_isLocalMartingale_discountedPrice (h : JumpDiffusionDrivers P �
       rw [Real.exp_add, ← mul_sub_one, ← ofReal_norm, ← ofReal_norm, norm_mul, norm_mul,
         Real.norm_of_nonneg (Real.exp_pos x).le, Real.norm_of_nonneg (Real.exp_pos K).le]
       exact ENNReal.ofReal_le_ofReal (by gcongr; exact (le_abs_self x).trans hx)
-  refine ⟨M, hM, hMa, hMe.mono fun ω h1 t ↦ ?_⟩
-  rw [← h1 t, integral_eq_zero_of_ae, sub_zero]
-  refine ae_of_all _ fun s ↦ ?_
-  simp only [Real.deriv_exp, hgen, discountedDrift, Pi.zero_apply]
-  ring
+  have hMD : ∀ᵐ ω ∂P, ∀ t, M t ω = Real.exp (Y t ω) - Real.exp (Y 0 ω) := by
+    refine hMe.mono fun ω h1 t ↦ ?_
+    rw [← h1 t, integral_eq_zero_of_ae, sub_zero]
+    refine ae_of_all _ fun s ↦ ?_
+    simp only [Real.deriv_exp, hgen, discountedDrift, Pi.zero_apply]
+    ring
+  refine isLocalMartingale_congr_ae hM (fun t ↦ ?_) (fun ω ↦ ?_) hMD
+  · exact (Real.continuous_exp.comp_stronglyMeasurable (hY t)).sub
+      (Real.continuous_exp.comp_stronglyMeasurable ((hY 0).mono (𝓕.mono zero_le)))
+  · exact (hYc ω).continuous_comp (g := fun x ↦ Real.exp x - Real.exp (Y 0 ω)) (by fun_prop)
 
-/-- **The model does not value the stock above its price today**: `E e^{Y_t} ≤ e^y` if the
+/-- **The mean discounted price does not exceed the price today**: `E e^{Y_t} ≤ e^y` if the
 discounted log-price starts at the constant `y`. -/
 theorem integral_discountedPrice_le (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
     (hν : Integrable Real.exp ν) {σ : ℝ≥0 × Ω → ℝ} (hσ : StronglyMeasurable[𝓕.predictable] σ)
@@ -139,24 +148,27 @@ theorem integral_discountedPrice_le (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν
       + stochInt 𝓕 P W σ t ω + compoundSum (N t) J ω) (t : ℝ≥0) :
     Integrable (fun ω ↦ Real.exp (Y t ω)) P ∧ ∫ ω, Real.exp (Y t ω) ∂P ≤ Real.exp y := by
   have := h.isProbabilityMeasure
-  obtain ⟨M, hM, hMa, hMe⟩ := exists_isLocalMartingale_discountedPrice h hν hσ hσb hY hYc hYe
+  have hM := isLocalMartingale_discountedPrice h hν hσ hσb hY hYc hYe
+  set M : ℝ≥0 → Ω → ℝ := fun t ω ↦ Real.exp (Y t ω) - Real.exp (Y 0 ω) with hMdef
+  have hMa : StronglyAdapted 𝓕 M := fun t ↦
+    (Real.continuous_exp.comp_stronglyMeasurable (hY t)).sub
+      (Real.continuous_exp.comp_stronglyMeasurable ((hY 0).mono (𝓕.mono zero_le)))
   have h1 : ∀ᵐ ω ∂P, ∀ t, Real.exp (Y t ω) = M t ω + Real.exp y := by
-    filter_upwards [hMe, hY0] with ω h1 h2 t
-    rw [← h1 t, h2, sub_add_cancel]
-  have hs := supermartingale_of_isLocalMartingale_of_le hM hMa
-    (hMe.mono fun ω h1 ↦ by rw [← h1 0, sub_self]) (b := -Real.exp y)
+    filter_upwards [hY0] with ω h2 t
+    simp only [hMdef, h2, sub_add_cancel]
+  have h0 (ω : Ω) : M 0 ω = 0 := sub_self _
+  have hs := supermartingale_of_isLocalMartingale_of_le hM hMa (ae_of_all _ h0) (b := -Real.exp y)
     (h1.mono fun ω h2 t ↦ by have := (Real.exp_pos (Y t ω)).le; rw [h2 t] at this; linarith)
   have h2 : (fun ω ↦ Real.exp (Y t ω)) =ᵐ[P] fun ω ↦ M t ω + Real.exp y := h1.mono fun ω h ↦ h t
   refine ⟨((hs.integrable t).add (integrable_const _)).congr h2.symm, ?_⟩
   have h3 := hs.setIntegral_le (zero_le : 0 ≤ t) MeasurableSet.univ
-  have h4 : ∫ ω, M 0 ω ∂P = 0 := integral_eq_zero_of_ae
-    (hMe.mono fun ω h ↦ by rw [← h 0, sub_self]; rfl)
+  have h4 : ∫ ω, M 0 ω ∂P = 0 := integral_eq_zero_of_ae (ae_of_all _ h0)
   simp only [setIntegral_univ, h4] at h3
   rw [integral_congr_ae h2, integral_add (hs.integrable t) (integrable_const _)]
   simpa using h3
 
-/-- **A call is worth at most the stock**: with the drift above, `E (e^{Y_t} - k)⁺ ≤ e^y` for a
-discounted strike `k ≥ 0`, whatever the volatility does. -/
+/-- **The mean discounted payoff of a call is at most the price of the stock today**: with the drift
+above, `E (e^{Y_t} - k)⁺ ≤ e^y` for a discounted strike `k ≥ 0`, whatever the volatility does. -/
 theorem integral_discountedCall_le (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
     (hν : Integrable Real.exp ν) {σ : ℝ≥0 × Ω → ℝ} (hσ : StronglyMeasurable[𝓕.predictable] σ)
     (hσb : IsLocallyBounded 𝓕 P σ) {Y : ℝ≥0 → Ω → ℝ} (hY : StronglyAdapted 𝓕 Y)

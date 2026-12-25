@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2676 MathFinLib constants, 30 upstream). Citations
+corpus (2678 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -609,6 +609,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.eventually_abs_callCellRemainder_le
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.existsUnique_criticalPrice_put' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.existsUnique_criticalPrice_put
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.exists_admissibleGain_callStrip
@@ -697,14 +701,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.pathAssets_strong_solution
 
-/-- info: 'MathFinLib.Contracts.BlackScholes.pathPV_gapOption_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.pathPV_gapOption_call
-
-/-- info: 'MathFinLib.Contracts.BlackScholes.pathPV_gapOption_put' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.Contracts.BlackScholes.pathPV_gapOption_put
-
 /-- info: 'MathFinLib.Contracts.BlackScholes.portfolioValue_hedge' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.portfolioValue_hedge
@@ -765,9 +761,17 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_forwardStartCall_constGirsanovMeasure
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.price_gapOption_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_gapOption_of_isPricingMeasure
+
+/-- info: 'MathFinLib.Contracts.BlackScholes.price_gapPut_of_isPricingMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.price_gapPut_of_isPricingMeasure
 
 /-- info: 'MathFinLib.Contracts.BlackScholes.stockVol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2201,6 +2205,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration
 
+/-- info: 'MathFinLib.FilteredIto.isDifferentiableCoeff_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.isDifferentiableCoeff_scalar
+
 /-- info: 'MathFinLib.FilteredIto.isLipschitzCoeff_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.isLipschitzCoeff_scalar
@@ -2212,10 +2220,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_of_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_of_continuous
-
-/-- info: 'MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_scalar' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_scalar
 
 /-- info: 'MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_scalar_of_continuous' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3337,9 +3341,9 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.isProbabilityMeasure
 
-/-- info: 'MathFinLib.JumpDiffusionDrivers.ito_levy_formula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.JumpDiffusionDrivers.ito_levy_formula_jumps' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.JumpDiffusionDrivers.ito_levy_formula
+#print axioms MathFinLib.JumpDiffusionDrivers.ito_levy_formula_jumps
 
 /-- info: 'MathFinLib.JumpDiffusionDrivers.jumpDiffusionHyp' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5744,6 +5748,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.convertibleGameValue_optimal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convertibleGameValue_optimal
+
+/-- info: 'MathFinLib.convertibleGameValue_straight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleGameValue_straight
 
 /-- info: 'MathFinLib.convexOn_integral_call' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

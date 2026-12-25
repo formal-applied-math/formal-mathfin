@@ -7,11 +7,12 @@ module
 
 public import MathFinLib.Models.BlackScholes.PathAssets
 public import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
+public import BrownianMotion.Gaussian.BrownianMotion
 public import Mathlib.Analysis.BoundedVariation
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 
 /-!
-# The Malliavin derivative of the Black–Scholes stock, and one weight for every delta
+# Malliavin derivative of the Black–Scholes stock: one delta weight for every Lipschitz payoff
 
 The stock price `S_t = S₀ e^{(r − σ²/2)t + σB_t}` is a functional of the Brownian path up to `t`,
 and its Malliavin derivative is `D_s S_t = σ S_t` for `s ≤ t`. For a Lipschitz payoff `φ` the chain
@@ -23,7 +24,9 @@ So the delta of the payoff is a mean of the payoff itself,
 depend on `φ`. For the call it is the weight in the likelihood-ratio estimator
 `likelihoodRatioDeltaPayoff`. The derivative of the price is taken under the integral. That needs
 `φ` to be differentiable at almost every value of `S_T`, which holds because the law of `S_T` has a
-density: the derivative of `S_T` does not vanish.
+density: the derivative of `S_T` does not vanish. `ae_differentiableAt_bsTerminal`
+(`PathwiseRho.lean`) has the same almost-everywhere differentiability for `S, σ > 0`, from the
+inverse of the terminal price.
 
 The payoff depends on the price at one date. For such a payoff, integration by parts in one normal
 variable would give the same weight. A payoff that jumps, such as a digital, is not Lipschitz and is
@@ -36,6 +39,8 @@ not covered.
 * `map_pathAssets_absolutelyContinuous`: the law of `S_T` has a density.
 * `hasDerivAt_integral_discounted_pathAssets`: the delta of a Lipschitz payoff as the mean of the
   discounted payoff times the weight.
+* `hasDerivAt_discounted_integral_bsTerminal_S`: the same delta for the price written as an integral
+  over the standard normal law, the form of the rho in `PathwiseRho.lean`.
 
 ## References
 
@@ -55,7 +60,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open FilteredIto.CommonNoise
-open Contracts.BlackScholes (pathAssets pathAssets_eq_gbmValue)
+open Contracts.BlackScholes (pathAssets pathAssets_eq_gbmValue pathAssets_eq_bsTerminal)
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -168,5 +173,39 @@ theorem hasDerivAt_integral_discounted_pathAssets (hB : IsPreBrownianReal B Q)
     rw [Real.coe_nnabs, h8, Real.dist_eq, Real.dist_eq, ← sub_mul, abs_mul, abs_of_pos h7]
     ring
   · exact hω.hasDerivAt.comp S (by simpa using (hasDerivAt_id S).mul_const (A ω))
+
+/-- **The delta from the payoff, over the standard normal law**:
+`∂_S [e^{−rτ} ∫ φ(S_τ(z)) dγ(z)] = e^{−rτ} ∫ φ(S_τ(z)) z / (S σ √τ) dγ(z)` for a Lipschitz payoff
+`φ`, where `S_τ(z)` is `bsTerminal S r σ τ z`. It is
+`hasDerivAt_integral_discounted_pathAssets` for the constructed Brownian motion. -/
+theorem hasDerivAt_discounted_integral_bsTerminal_S (hφ : LipschitzWith c φ) (hS : S ≠ 0)
+    (hσ : σ ≠ 0) {τ : ℝ} (hτ : 0 < τ) :
+    HasDerivAt (fun s ↦ Real.exp (-r * τ) * ∫ z, φ (bsTerminal s r σ τ z) ∂gaussianReal 0 1)
+      (Real.exp (-r * τ) * ∫ z, φ (bsTerminal S r σ τ z) * (z / (S * σ * Real.sqrt τ))
+        ∂gaussianReal 0 1) S := by
+  obtain ⟨T, rfl⟩ : ∃ T : ℝ≥0, (T : ℝ) = τ := ⟨⟨τ, hτ.le⟩, rfl⟩
+  have hT : 0 < T := by exact_mod_cast hτ
+  have hB := isBrownianReal_brownian.toIsPreBrownianReal
+  have hZ : HasLaw (fun ω ↦ brownian T ω / Real.sqrt T) (gaussianReal 0 1) gaussianLimit := by
+    simpa using scaled_isPreBrownian_eval_law brownian hB hτ
+  have hI (g : ℝ → ℝ) (hg : Measurable g) :
+      ∫ ω, g (brownian T ω / Real.sqrt T) ∂gaussianLimit = ∫ z, g z ∂gaussianReal 0 1 :=
+    hZ.integral_comp hg.aestronglyMeasurable
+  have hP (s : ℝ) (ω : ℝ≥0 → ℝ) : pathAssets s r σ brownian () T ω
+      = bsTerminal s r σ T (brownian T ω / Real.sqrt T) :=
+    pathAssets_eq_bsTerminal brownian hτ s r σ ω
+  have hm (s : ℝ) : Measurable fun z ↦ φ (bsTerminal s r σ T z) :=
+    hφ.continuous.measurable.comp (by unfold bsTerminal; fun_prop)
+  refine ((hasDerivAt_integral_discounted_pathAssets (r := r) hB measurable_brownian hS hσ hT
+    hφ).congr_of_eventuallyEq (.of_forall fun s ↦ ?_)).congr_deriv ?_
+  · rw [← hI _ (hm s), ← integral_const_mul]
+    simp only [hP]
+  · have h1 : Real.sqrt T * (S * σ * Real.sqrt T) = S * σ * T := by
+      rw [mul_left_comm, Real.mul_self_sqrt T.coe_nonneg]
+    rw [← hI (fun z ↦ φ (bsTerminal S r σ T z) * (z / (S * σ * Real.sqrt T)))
+      ((hm S).mul (measurable_id.div_const _)), ← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    simp only [hP]
+    rw [mul_assoc, div_div, h1]
 
 end MathFinLib

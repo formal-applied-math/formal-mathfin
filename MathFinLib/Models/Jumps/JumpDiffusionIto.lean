@@ -21,9 +21,10 @@ with predictable locally bounded `b` and `σ`, for example adapted continuous on
 `+ ∑_{0 < s ≤ t} [f (X_s) - f (X_{s-})]`.
 The sum has one term for each event of `N`. The process
 `f (X_t) - f (X_0) - ∫₀ᵗ (b f' + ½ σ² f'' + Λ ∫ [f (X_s + y) - f (X_s)] ν(dy)) ds`
-is a local martingale if `∫ |f (x + y) - f x| ν(dy)` is locally bounded in `x`, and a martingale if
-`σ`, `f'` and this integral are bounded. The integral is bounded if `f` is bounded, or if `f'` is
-bounded and the jump sizes have a first moment (`exists_lintegral_enorm_sub_le`).
+agrees, for all `t` almost surely, with a local martingale if `∫ |f (x + y) - f x| ν(dy)` is
+locally bounded in `x`, and is a martingale if `σ`, `f'` and this integral are bounded. The
+integral is bounded if `f` is bounded, or if `f'` is bounded and the jump sizes have a first moment
+(`exists_lintegral_enorm_sub_le`).
 
 The proof puts the jumps in the general form of `IsItoLevyProcess`: the random measure with the
 points `(S_{i+1}, J_i)`, where `S_{i+1}` is the time of the event number `i + 1`, is a measure of
@@ -36,7 +37,7 @@ jumps with the intensity `Λ dt ⊗ ν`. The size of the jump may then be any pr
   drivers as a random measure with the intensity `Λ dt ⊗ ν`.
 * `JumpDiffusionDrivers.isItoLevyProcess`, `JumpDiffusionDrivers.exists_isItoLevyProcess`:
   jump-diffusions with random coefficients are Itô–Lévy processes, and exist.
-* `JumpDiffusionDrivers.ito_levy_formula`: the Itô–Lévy formula.
+* `JumpDiffusionDrivers.ito_levy_formula_jumps`: the Itô–Lévy formula.
 * `JumpDiffusionDrivers.exists_isLocalMartingale_generator`,
   `JumpDiffusionDrivers.martingale_generator`: the compensated form.
 
@@ -191,7 +192,7 @@ continuously differentiable. Then almost surely, for all `t` at once,
 `+ ∑_{0 < s ≤ t} [f (X_s) - f (X_{s-})]`.
 The time integral exists, and the sum over the jumps is the finite sum over the events `i < N_t` of
 `f (X_{S-} + J_i) - f (X_{S-})` at the time `S = S_{i+1}` of the event. -/
-theorem ito_levy_formula (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
+theorem ito_levy_formula_jumps (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
     (hb : StronglyMeasurable[𝓕.predictable] b) (hbb : IsLocallyBounded 𝓕 P b)
     (hσ : StronglyMeasurable[𝓕.predictable] σ) (hσb : IsLocallyBounded 𝓕 P σ)
     (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
@@ -224,8 +225,8 @@ theorem ito_levy_formula (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
     (h.poisson.zero ω) hm] at h5
 
 /-- **The compensated form, local martingale.** Under the hypotheses of
-`JumpDiffusionDrivers.ito_levy_formula` let `∫ |f (x + y) - f x| ν(dy)` be bounded for `x` in each
-bounded interval. Then
+`JumpDiffusionDrivers.ito_levy_formula_jumps` let `∫ |f (x + y) - f x| ν(dy)` be bounded for `x`
+in each bounded interval. Then
 `f (X_t) - f (X_0) - ∫₀ᵗ (b f' (X_s) + ½ σ² f'' (X_s) + Λ ∫ [f (X_s + y) - f (X_s)] ν(dy)) ds`
 agrees, for all `t` almost surely, with a local martingale which is adapted and has càdlàg paths in
 every scenario. -/
@@ -259,7 +260,7 @@ theorem exists_isLocalMartingale_generator (h : JumpDiffusionDrivers P 𝓕 W N 
     exact mul_le_mul_right (hc _ (hs ▸ hK s hst)) _
 
 /-- **The compensated form, martingale.** Under the hypotheses of
-`JumpDiffusionDrivers.ito_levy_formula` let `σ` and `f'` be bounded, and let
+`JumpDiffusionDrivers.ito_levy_formula_jumps` let `σ` and `f'` be bounded, and let
 `∫ |f (x + y) - f x| ν(dy)` be bounded in `x`, for example because `f` is bounded, or because the
 jump sizes have a first moment (`exists_lintegral_enorm_sub_le`). Then
 `f (X_t) - f (X_0) - ∫₀ᵗ (b f' (X_s) + ½ σ² f'' (X_s) + Λ ∫ [f (X_s + y) - f (X_s)] ν(dy)) ds`

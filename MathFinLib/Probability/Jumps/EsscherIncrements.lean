@@ -28,10 +28,11 @@ at `t` the measure for the horizon `T ≥ t` is the one for the horizon `t`.
 
 For `E = ℝ` and `L x = θ x` this is the transform of Gerber and Shiu for a price `exp X`.
 
+The statement on two sources is in `Probability/Laws/Esscher.lean` (`tilted_add_inter_preimage`,
+`indep_tilted_add`, `map_tilted_add`, `trim_tilted_add`).
+
 ## Main results
 
-* `tilted_add_inter_preimage`, `indep_tilted_add`, `map_tilted_add`, `trim_tilted_add`: tilting by a
-  sum of two independent terms.
 * `trim_tilted_eq_of_indep_increments`: the Esscher measures of two horizons agree on the past of
   the earlier one.
 * `indep_increment_tilted`, `map_increment_tilted`: the increments under the Esscher measure.
@@ -54,110 +55,7 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal
 
-variable {Ω E : Type*} {𝒢 mΩ : MeasurableSpace Ω} [MeasurableSpace E]
-
-/-! ### Two independent sources -/
-
-section Sum
-
-variable {μ : Measure Ω} {u : Ω → ℝ} {D : Ω → E} {f : E → ℝ}
-
-/-- **The tilted measure of a sum factorises.** Let `u` be measurable for `𝒢` and `D` independent of
-`𝒢`. For `A ∈ 𝒢` and a measurable `B` the measure tilted by `u + f D` gives `A ∩ {D ∈ B}` the
-product of the mass of `A` for the measure tilted by `u` and the mass of `{D ∈ B}` for the measure
-tilted by `f D`. -/
-theorem tilted_add_inter_preimage (h𝒢 : 𝒢 ≤ mΩ) (hu : Measurable[𝒢] u) (hD : Measurable D)
-    (hf : Measurable f) (hind : Indep (MeasurableSpace.comap D inferInstance) 𝒢 μ) {A : Set Ω}
-    (hA : MeasurableSet[𝒢] A) {B : Set E} (hB : MeasurableSet B) :
-    μ.tilted (fun ω ↦ u ω + f (D ω)) (A ∩ D ⁻¹' B)
-      = μ.tilted u A * μ.tilted (fun ω ↦ f (D ω)) (D ⁻¹' B) := by
-  have hDB := hD hB
-  have hfD : Measurable[MeasurableSpace.comap D inferInstance] fun ω ↦ Real.exp (f (D ω)) :=
-    (Real.measurable_exp.comp hf).comp (comap_measurable D)
-  have hu' : Measurable[𝒢] fun ω ↦ Real.exp (u ω) := Real.measurable_exp.comp hu
-  have hint : ∫ ω, Real.exp (u ω + f (D ω)) ∂μ
-      = (∫ ω, Real.exp (u ω) ∂μ) * ∫ ω, Real.exp (f (D ω)) ∂μ := by
-    simp only [Real.exp_add]
-    exact IndepFun.integral_fun_mul_eq_mul_integral
-      (indep_of_indep_of_le_left (indep_of_indep_of_le_right hind.symm hfD.comap_le) hu'.comap_le)
-      (hu'.mono h𝒢 le_rfl).aestronglyMeasurable (hfD.mono hD.comap_le le_rfl).aestronglyMeasurable
-  have hmul : (fun ω ↦
-        ENNReal.ofReal (Real.exp (u ω + f (D ω)) / ∫ ω, Real.exp (u ω + f (D ω)) ∂μ))
-      = fun ω ↦ ENNReal.ofReal (Real.exp (u ω) / ∫ ω, Real.exp (u ω) ∂μ)
-        * ENNReal.ofReal (Real.exp (f (D ω)) / ∫ ω, Real.exp (f (D ω)) ∂μ) := by
-    ext ω
-    rw [hint, Real.exp_add, ← ENNReal.ofReal_mul (by positivity), div_mul_div_comm]
-  rw [tilted_apply' _ _ ((h𝒢 _ hA).inter hDB), tilted_apply' _ _ (h𝒢 _ hA), tilted_apply' _ _ hDB,
-    ← lintegral_indicator ((h𝒢 _ hA).inter hDB), ← lintegral_indicator (h𝒢 _ hA),
-    ← lintegral_indicator hDB, hmul]
-  refine (lintegral_congr fun ω ↦ Set.inter_indicator_mul _ _ ω).trans ?_
-  exact lintegral_mul_eq_lintegral_mul_lintegral_of_independent_measurableSpace h𝒢 hD.comap_le
-    hind.symm ((hu'.div_const _).ennreal_ofReal.indicator hA)
-    ((hfD.div_const _).ennreal_ofReal.indicator ⟨B, hB, rfl⟩)
-
-variable [IsProbabilityMeasure μ]
-
-/-- Let `u` be measurable for `𝒢` and `D` independent of `𝒢`. If `exp (u + f D)` has a finite mean,
-then the measures tilted by `u` and by `f D` are probability measures. -/
-theorem isProbabilityMeasure_tilted_of_add (h𝒢 : 𝒢 ≤ mΩ) (hu : Measurable[𝒢] u) (hD : Measurable D)
-    (hf : Measurable f) (hind : Indep (MeasurableSpace.comap D inferInstance) 𝒢 μ)
-    (hint : Integrable (fun ω ↦ Real.exp (u ω + f (D ω))) μ) :
-    IsProbabilityMeasure (μ.tilted u) ∧ IsProbabilityMeasure (μ.tilted fun ω ↦ f (D ω)) := by
-  have := isProbabilityMeasure_tilted hint
-  have h1 := tilted_add_inter_preimage h𝒢 hu hD hf hind .univ (B := Set.univ) .univ
-  rw [Set.preimage_univ, Set.univ_inter, measure_univ] at h1
-  constructor
-  · by_cases h : Integrable (fun ω ↦ Real.exp (u ω)) μ
-    · exact isProbabilityMeasure_tilted h
-    · simp [tilted_of_not_integrable h] at h1
-  · by_cases h : Integrable (fun ω ↦ Real.exp (f (D ω))) μ
-    · exact isProbabilityMeasure_tilted h
-    · simp [tilted_of_not_integrable h] at h1
-
-/-- **On the known events only the known factor of the density counts.** Let `u` be measurable for
-`𝒢` and `D` independent of `𝒢`, and let `exp (u + f D)` have a finite mean. On `𝒢` the measure
-tilted by `u + f D` is the measure tilted by `u`. -/
-theorem trim_tilted_add (h𝒢 : 𝒢 ≤ mΩ) (hu : Measurable[𝒢] u) (hD : Measurable D)
-    (hf : Measurable f) (hind : Indep (MeasurableSpace.comap D inferInstance) 𝒢 μ)
-    (hint : Integrable (fun ω ↦ Real.exp (u ω + f (D ω))) μ) :
-    (μ.tilted fun ω ↦ u ω + f (D ω)).trim h𝒢 = (μ.tilted u).trim h𝒢 := by
-  refine @Measure.ext _ 𝒢 _ _ fun A hA ↦ ?_
-  have h1 := tilted_add_inter_preimage h𝒢 hu hD hf hind hA (B := Set.univ) .univ
-  have := (isProbabilityMeasure_tilted_of_add h𝒢 hu hD hf hind hint).2
-  rw [Set.preimage_univ, Set.inter_univ, measure_univ, mul_one] at h1
-  rw [trim_measurableSet_eq h𝒢 hA, trim_measurableSet_eq h𝒢 hA, h1]
-
-/-- **The law of the new term is tilted by its own factor.** Let `u` be measurable for `𝒢` and `D`
-independent of `𝒢`, and let `exp (u + f D)` have a finite mean. Under the measure tilted by
-`u + f D` the law of `D` is the old law tilted by `f`. -/
-theorem map_tilted_add (h𝒢 : 𝒢 ≤ mΩ) (hu : Measurable[𝒢] u) (hD : Measurable D)
-    (hf : Measurable f) (hind : Indep (MeasurableSpace.comap D inferInstance) 𝒢 μ)
-    (hint : Integrable (fun ω ↦ Real.exp (u ω + f (D ω))) μ) :
-    (μ.tilted fun ω ↦ u ω + f (D ω)).map D = (μ.map D).tilted f := by
-  rw [← map_tilted_comp μ hD hf]
-  ext B hB
-  have h1 := tilted_add_inter_preimage h𝒢 hu hD hf hind (A := Set.univ) .univ hB
-  have := (isProbabilityMeasure_tilted_of_add h𝒢 hu hD hf hind hint).1
-  rwa [Set.univ_inter, measure_univ, one_mul, ← Measure.map_apply hD hB,
-    ← Measure.map_apply hD hB] at h1
-
-/-- **A new term stays independent of the past.** Let `u` be measurable for `𝒢` and `D`
-independent of `𝒢`, and let `exp (u + f D)` have a finite mean. Then `D` is independent of `𝒢` also
-under the measure tilted by `u + f D`. -/
-theorem indep_tilted_add (h𝒢 : 𝒢 ≤ mΩ) (hu : Measurable[𝒢] u) (hD : Measurable D)
-    (hf : Measurable f) (hind : Indep (MeasurableSpace.comap D inferInstance) 𝒢 μ)
-    (hint : Integrable (fun ω ↦ Real.exp (u ω + f (D ω))) μ) :
-    Indep (MeasurableSpace.comap D inferInstance) 𝒢 (μ.tilted fun ω ↦ u ω + f (D ω)) := by
-  refine Indep.symm ((Indep_iff _ _ _).2 ?_)
-  rintro A - hA ⟨B, hB, rfl⟩
-  obtain ⟨h1, h2⟩ := isProbabilityMeasure_tilted_of_add h𝒢 hu hD hf hind hint
-  have h3 := tilted_add_inter_preimage h𝒢 hu hD hf hind hA (B := Set.univ) .univ
-  have h4 := tilted_add_inter_preimage h𝒢 hu hD hf hind (A := Set.univ) .univ hB
-  rw [Set.preimage_univ, Set.inter_univ, h2.measure_univ, mul_one] at h3
-  rw [Set.univ_inter, h1.measure_univ, one_mul] at h4
-  rw [tilted_add_inter_preimage h𝒢 hu hD hf hind hA hB, h3, h4]
-
-end Sum
+variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E]
 
 /-! ### Processes -/
 

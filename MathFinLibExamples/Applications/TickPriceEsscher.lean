@@ -10,11 +10,11 @@ public import MathFinLib
 /-!
 # Which model prices options on a price that moves by ticks?
 
-The price of a stock changes only at random times, at the rate `Λ`, and each change is one tick of
-the log price: up by `a` with probability `p`, down by `a` otherwise. Between the ticks the price
-earns the interest rate `r`. Options on this stock have no single price: the stock fixes the odds of
-an up tick against a down tick, but not how often the ticks come (not proved here). The Esscher
-measure is one choice of the rate. Which model does it give, and what is left of the trend `p`?
+The price of a stock grows at the interest rate `r` and otherwise moves only by ticks, which come at
+random times at the rate `Λ`: each one moves the log price up by `a` with probability `p`, down by
+`a` otherwise. Options on this stock have no single price: the stock fixes the odds of an up tick
+against a down tick, but not how often the ticks come (not proved here). The Esscher measure is one
+choice of the rate. Which model does it give, and what is left of the trend `p`?
 
 * **There is exactly one Esscher parameter**, `θ = (log ((1 - p) / p) - a) / (2 a)`
   (`isPricingMeasure_iff`).

@@ -67,7 +67,7 @@ private theorem exponentialHedge_duality_tradedGains_of_tilt (hγ : 0 < γ)
   obtain ⟨hR, heq, _, hdual⟩ := exponentialHedge_duality_of_tilt hγ hg hH hFair
   have hprob : IsProbabilityMeasure R := hR.1
   have hEMM : IsEMM 𝓕 P S T R :=
-    ⟨⟨hprob, tilted_absolutelyContinuous _ _, absolutelyContinuous_tilted hg.2⟩,
+    ⟨isEquivProbMeasure_tilted hg.2,
       martingale_min_of_integral_tradedGainsSubmodule_eq_zero_of_integrable hS hI
         (fun k hk ↦ (hFair k hk).2)⟩
   refine ⟨hEMM, hR.2.1, heq, ⟨R, ⟨hEMM, hR.2.1, hH⟩, heq⟩, ?_⟩

@@ -10980,10 +10980,10 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isItoLevyProcess_poissonRandomMeasure
 
-/-- info: 'MathFinLib.JumpDiffusionDrivers.ito_levy_formula' depends on axioms:
+/-- info: 'MathFinLib.JumpDiffusionDrivers.ito_levy_formula_jumps' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.JumpDiffusionDrivers.ito_levy_formula
+#print axioms MathFinLib.JumpDiffusionDrivers.ito_levy_formula_jumps
 
 /-- info: 'MathFinLib.JumpDiffusionDrivers.exists_isLocalMartingale_generator' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

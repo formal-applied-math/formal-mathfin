@@ -545,7 +545,8 @@ rewards discounted at a rate `δ` of any sign. The reward is a number in `[-∞,
   the greatest reward over any class of controls with the first condition that contains it
   (`IsStationarySupersolution.isGreatest`).
 - The lower bound needs no supersolution: the inequality has to hold along the path of the control
-  only. With equality along the path both bounds give the value of a control that is not optimal
+  only. With equality along the path, `v` equal to the payoff at the exit, both transversality
+  conditions and a reward that is not `-∞`, they give the value of a control that is not optimal
   (`IsPerpetualControl.expectedReward_discount_eq`).
 - For `δ > 0` and a bounded `v` the transversality conditions hold along every path
   (`IsStationarySupersolution.isGreatest_of_bounded`). For `v ≥ 0` the one of the upper bound does.
@@ -590,17 +591,19 @@ rate `r`:
 - For Lipschitz coefficients every classical solution of polynomial growth is the expectation of its
   terminal value, which may have a kink (`MathFinLib.eqOn_feynmanKacValue`).
 - For Lipschitz coefficients and a continuous `g` of polynomial growth `u` is continuous in time and
-  state up to the time `T` (`MathFinLib.continuous_feynmanKacValue`). If the mean `E[g(X_T)]` has
-  derivatives in the state of the orders one and two that are continuous, and bounded on
-  `[0,T'] × ℝⁿ` for each `T' < T`, then `u` solves the equation before `T`
+  state up to the time `T` (`MathFinLib.continuous_feynmanKacValue`). If moreover `b`
+  and `σ` are continuous in time and state, and the mean `E[g(X_T)]` has derivatives in the state of
+  the orders one and two that are continuous, and bounded on `[0,T'] × ℝⁿ` for each `T' < T`, then
+  `u` solves the equation before `T`
   (`MathFinLib.exists_hasC12On_feynmanKacValue_of_forall_lt`).
 - For one real state the same existence and uniqueness are stated with ordinary derivatives
   (`MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_hasDerivAt_feynmanKacValue`,
   `MathFinLib.eq_feynmanKacValue_of_hasDerivAt`).
 
 The example `PathwiseDelta` now also shows that in a local volatility model with smooth coefficients
-the price of a smooth payoff solves the pricing equation, and that a solution of polynomial growth is
-the price.
+the discounted mean of a smooth payoff solves the pricing equation, that a solution of polynomial
+growth is that mean, and that at time zero it is `Market.price` of the claim under the measure for
+which the asset solves the equation. That this measure is a pricing measure is not proved.
 
 Not proved: that the expectation solves the equation for a payoff with a kink, such as that of a call
 or a put (the usual argument takes derivatives of the transition law, for a diffusion matrix bounded
@@ -669,9 +672,11 @@ solution of a degenerate elliptic equation exactly when it is a classical one.
 
 `mf-viscosity-comparison-discounted-hjb`
 ([ViscosityComparison](../MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean)): for
-`δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0` on the whole space, with `δ > 0` and drifts and
-volatilities that are Lipschitz uniformly in the control, a subsolution bounded above lies below
-every supersolution bounded below. So there is at most one bounded viscosity solution
+`δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0` on the whole space, with `δ > 0`, a
+nonempty set of controls, drifts and volatilities that are Lipschitz with one constant and bounded
+at `0` uniformly in the control, and running rewards `f_a` that are uniformly equicontinuous and
+bounded above at every point, a subsolution bounded above lies below every supersolution bounded
+below. So there is at most one bounded viscosity solution
 (`IsViscositySolution.eq_of_hjbOperator`). The module has the comparison on open sets with boundary
 values, for a discount rate that depends on state and control, and for operators that satisfy the
 structure condition of the User's Guide. At the derivatives of a `C²` function, without discount and
@@ -725,11 +730,11 @@ benchmarks/poisson_processes.json. Ten new modules: `MarkIntegral`, `JumpIntensi
 - `sc-ito-levy-formula`: a jump-diffusion `X` has the drift `b`, the volatility `σ`, both adapted with
   continuous paths, and compound Poisson jumps of rate `Λ` and law `ν`. For every `f` of class `C²`,
   almost surely for all `t`, `f (X_t)` is given by Itô's formula with the sum of the jumps of `f (X)`
-  (`JumpDiffusionDrivers.ito_levy_formula`). If `σ` and `f'` are bounded, and `f` is bounded or the
+  (`JumpDiffusionDrivers.ito_levy_formula_jumps`). If `σ` and `f'` are bounded, and `f` is bounded or the
   jumps have a first moment, then `f (X_t) − f (X_0)` minus the time integral of
   `b f' + ½σ² f'' + Λ ∫ (f (x + y) − f (x)) ν(dy)` is a martingale
-  (`JumpDiffusionDrivers.martingale_generator`). For unbounded coefficients it is a local martingale,
-  if `∫ |f (x + y) − f (x)| ν(dy)` is locally bounded in `x`
+  (`JumpDiffusionDrivers.martingale_generator`). For unbounded coefficients it agrees almost
+  surely, for all `t`, with a local martingale if `∫ |f (x + y) − f (x)| ν(dy)` is locally bounded in `x`
   (`JumpDiffusionDrivers.exists_isLocalMartingale_generator`).
 - `sc-ito-levy-infinite-activity`: for every σ-finite `ν` with `∫ min(|y|, 1) ν(dy)` finite, also an
   infinite one, there is a process with constant drift and volatility whose jumps are the points of a
@@ -748,7 +753,7 @@ independent increments. It rests on the compensation formula for predictable fie
 
 [`StochasticVolatilityJumpDrift`](../MathFinLibExamples/Applications/StochasticVolatilityJumpDrift.lean)
 shows that the drift which compensates the jumps for a constant volatility makes the discounted price
-a local martingale for every random volatility.
+a local martingale for every predictable, locally bounded volatility.
 
 Not proved: the formula for compensated small jumps, `∫ ∫ γ (dN − dt ν(dy))` with only `∫ γ² dν`
 finite, so that processes whose jumps have infinite variation are not covered; the formula for several
@@ -849,8 +854,7 @@ Black–Scholes market under every pricing measure, with a constant dividend yie
 The gap call and put are worth the Black–Scholes formula with `d₁` and `d₂` at the trigger and the
 cash leg at the strike. The claims are the contracts `gapCall` and `gapPut`
 (`price_gapCall_of_isPricingMeasure`, `price_gapPut_of_isPricingMeasure`). Both prices come from one
-signed form, `gapOption` (`price_gapOption_of_isPricingMeasure`), which pays what the contracts pay
-on every scenario (`pathPV_gapOption_call`, `pathPV_gapOption_put`).
+formula with a sign (`price_gapOption_of_isPricingMeasure`).
 
 A compound option is a call or put on a European call or put. One formula with two signs prices the
 four of them at a given critical price (`price_compoundOption_of_isPricingMeasure`). For a call on a
@@ -864,8 +868,9 @@ The [instalment example](../MathFinLibExamples/Applications/InstalmentCall.lean)
 paid in two instalments, the second optional, has a first instalment plus discounted second
 instalment never less than the price of the call: the excess is the price of the put on it.
 
-Not proved: that an underlying put has a critical price, which needs a first strike below the
-discounted second one, and the identification with `Market.priceAt` when there are dividends.
+An underlying put has exactly one critical price when the first strike is positive and below the
+discounted second one (`existsUnique_criticalPrice_put`). Not proved: the identification with
+`Market.priceAt` when there are dividends.
 
 ### The Student-t copula and its tail dependence (2026-12-25)
 
@@ -1253,10 +1258,12 @@ for Lipschitz functions of several variables with coefficients that exist and ar
 `measurePreserving_fst_trimMeasure` now holds for every filtration; it was stated for the natural
 one.
 
+The smooth functions of compact support give the same closure as the class used
+(`graph_malliavinDeriv_eq_closure_hasCompactSupport`), so this is the operator of the textbooks.
+
 Not proved: a product rule on the domain of the closure, derivatives of higher order, the adjoint
-(the Skorokhod integral), a comparison of the derivatives for two horizons, and that the class of
-functions `f` gives the same closure as the smooth functions of polynomial growth. Payoffs with a
-jump, such as digitals, are not covered.
+(the Skorokhod integral), and a comparison of the derivatives for two horizons. Payoffs with a jump,
+such as digitals, are not covered.
 
 ### The vanna-volga price and the broker strangle (2026-12-25)
 

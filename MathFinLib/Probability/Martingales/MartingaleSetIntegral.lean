@@ -6,6 +6,8 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Init
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 public import Mathlib.Probability.Martingale.Basic
 
 /-!
@@ -28,6 +30,8 @@ equivalent martingale measure, promoted local martingales) are built.
   two measures, and back to one of them.
 * `setIntegral_eq_of_isPiSystem`: two functions with the same integral over the sets of a
   `π`-system, and over the whole space, have the same integral over each set it generates.
+* `ae_eq_zero_of_forall_setIntegral_Iic_eq_zero`: a function whose integrals over all `(-∞, t]` are
+  zero is zero almost everywhere.
 * `integral_mul_sub_condExp_eq_zero`: a bounded function known to `m` is orthogonal to
   `Y - μ[Y | m]`.
 * `integral_indicator_add_indicator_compl_condExp`: a payoff `f` on a `m`-measurable set `A` and
@@ -138,6 +142,22 @@ theorem setIntegral_eq_of_isPiSystem {m : MeasurableSpace Ω} (hm : m ≤ m0) {C
     rw [integral_iUnion (fun i ↦ hm _ (hs i)) hd hf.integrableOn,
       integral_iUnion (fun i ↦ hm _ (hs i)) hd hg.integrableOn]
     exact tsum_congr ih
+
+/-- An integrable function on an ordered space is zero almost everywhere if its integrals over all
+the sets `(-∞, t]` are zero. -/
+theorem ae_eq_zero_of_forall_setIntegral_Iic_eq_zero {α : Type*} [LinearOrder α] [Nonempty α]
+    [TopologicalSpace α] [OrderTopology α] [SecondCountableTopology α] [MeasurableSpace α]
+    [BorelSpace α] {ν : Measure α} {g : α → E} (hg : Integrable g ν)
+    (h : ∀ t, ∫ x in Set.Iic t, g x ∂ν = 0) : g =ᵐ[ν] 0 := by
+  have h0 : ∫ x, g x ∂ν = 0 := by
+    refine tendsto_nhds_unique
+      ((aecover_Iic (μ := ν) Filter.tendsto_id).integral_tendsto_of_countably_generated hg) ?_
+    simp only [id_eq, h, tendsto_const_nhds]
+  refine hg.ae_eq_zero_of_forall_setIntegral_eq_zero fun s hs _ ↦ ?_
+  refine (setIntegral_eq_of_isPiSystem le_rfl
+    (‹BorelSpace α›.measurable_eq.trans (borel_eq_generateFrom_Iic α)) isPiSystem_Iic hg
+    (integrable_zero _ _ _) (by simpa using h0) (by rintro _ ⟨t, rfl⟩; simpa using h t) hs).trans
+    (by simp)
 
 /-- A bounded function known to `m` is orthogonal to `Y - μ[Y | m]`. -/
 theorem integral_mul_sub_condExp_eq_zero {m : MeasurableSpace Ω} [IsFiniteMeasure μ] (hm : m ≤ m0)

@@ -41,10 +41,12 @@ The derivative is stated as a relation `HasMalliavinDeriv W F G` between functio
 `HasDerivAt`; the operator `malliavinDeriv W` is a closed `LinearPMap`.
 
 **Differences from the textbooks.** The functions `f` are of class `C¹` with exponential growth.
-This class contains the class `C_p^∞` of the textbooks. Both should have the same closure, by
-mollification and truncation; this is not proved here. The space `𝓗` need not be separable, and the
-σ-algebra of `Ω` may be larger than the one of `W`, so `𝔻^{1,2}` is dense only in the variables
-measurable for the σ-algebra of `W`.
+This class contains the class `C_p^∞` of the textbooks, which contains the smooth functions with
+compact support. The smooth functions with compact support already give the same closure, by
+truncation and mollification (`graph_malliavinDeriv_eq_closure_hasCompactSupport`), so `D` is the
+operator of the textbooks. The space `𝓗` need not be separable, and the σ-algebra of `Ω` may be
+larger than the one of `W`, so `𝔻^{1,2}` is dense only in the variables measurable for the
+σ-algebra of `W`.
 
 **Not contained**: a product rule on `𝔻^{1,2}`, the spaces `𝔻^{k,p}`, and the adjoint of `D` (the
 Skorokhod integral). `LinearPMap.adjoint` is not the right definition of the adjoint if the domain
@@ -61,7 +63,8 @@ is not dense in `L²(P)`.
 * `isClosable_smoothMalliavinGraph`, `isClosed_malliavinDeriv`: closability, closedness.
 * `IsSmoothFunctional.unique`: the derivative does not depend on the representation `f(W h₁, …)`.
 * `completeSpace_graph_malliavinDeriv`: `𝔻^{1,2}` is complete for the graph norm.
-* `hasCore_malliavinDeriv`: the smooth functionals are a core.
+* `graph_malliavinDeriv_eq_closure_hasCompactSupport`: the smooth compactly supported functions
+  give the same closure.
 * `topologicalClosure_domain_malliavinDeriv`: the closure of `𝔻^{1,2}` in `L²(P)` is the space of
   variables that are measurable for the σ-algebra of `W`.
 * `HasMalliavinDeriv.integral_inner_eq`: integration by parts, `E⟪DF, g⟫ = E[F W g]`.
@@ -322,6 +325,107 @@ theorem integral_inner_smul_eq (h : IsSmoothFunctional W F G) (h' : IsSmoothFunc
 
 end IsSmoothFunctional
 
+/-! ### Approximation by smooth functions of compact support -/
+
+/-- A `C¹` function of compact support is of exponential growth. -/
+theorem IsC1ExpGrowth.of_hasCompactSupport {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : E → ℝ} (hf : ContDiff ℝ 1 f) (hs : HasCompactSupport f) : IsC1ExpGrowth f := by
+  obtain ⟨C, hC⟩ := hs.exists_bound_of_continuous hf.continuous
+  obtain ⟨C', hC'⟩ := (hs.fderiv ℝ).exists_bound_of_continuous (hf.continuous_fderiv one_ne_zero)
+  refine ⟨hf, max C C', 0, fun x ↦ ?_⟩
+  rw [zero_mul, Real.exp_zero, mul_one]
+  exact ⟨(hC x).trans (le_max_left _ _), (hC' x).trans (le_max_right _ _)⟩
+
+/-- A `C¹` function of exponential growth and its derivative are pointwise limits of smooth
+compactly supported functions and their derivatives, under one exponential bound. -/
+theorem IsC1ExpGrowth.exists_seq_hasCompactSupport {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {f : E → ℝ} (hf : IsC1ExpGrowth f) :
+    ∃ (g : ℕ → E → ℝ) (C c : ℝ), (∀ n, ContDiff ℝ (⊤ : ℕ∞) (g n) ∧ HasCompactSupport (g n)) ∧
+      (∀ n x, |g n x| ≤ C * Real.exp (c * ‖x‖) ∧ ‖fderiv ℝ (g n) x‖ ≤ C * Real.exp (c * ‖x‖)) ∧
+      ∀ x, Tendsto (fun n ↦ g n x) atTop (𝓝 (f x)) ∧
+        Tendsto (fun n ↦ fderiv ℝ (g n) x) atTop (𝓝 (fderiv ℝ f x)) := by
+  obtain ⟨C, c, hC, hc, hb⟩ := hf.exists_nonneg_bound
+  -- cut off at radius `n + 1`, then mollify
+  let χ : ContDiffBump (0 : E) := ⟨1, 2, one_pos, one_lt_two⟩
+  obtain ⟨M, hM⟩ := (χ.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
+    ((χ.contDiff (n := 1)).continuous_fderiv one_ne_zero)
+  have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
+  let a (n : ℕ) : ℝ := ((n : ℝ) + 1)⁻¹
+  have ha0 (n : ℕ) : 0 < a n := inv_pos.2 (by positivity)
+  have ha1 (n : ℕ) : a n ≤ 1 := inv_le_one_of_one_le₀ (le_add_of_nonneg_left (Nat.cast_nonneg n))
+  have ha : Tendsto a atTop (𝓝 0) :=
+    (tendsto_one_div_add_atTop_nhds_zero_nat : Tendsto (fun n : ℕ ↦ 1 / ((n : ℝ) + 1)) atTop
+      (𝓝 0)).congr fun n ↦ one_div _
+  let h (n : ℕ) (x : E) : ℝ := χ (a n • x) * f x
+  have hh (n : ℕ) : ContDiff ℝ 1 (h n) :=
+    ((χ.contDiff (n := 1)).comp (contDiff_id.const_smul (a n))).mul hf.contDiff
+  have hs (n : ℕ) : HasCompactSupport (h n) :=
+    (χ.hasCompactSupport.comp_smul (ha0 n).ne').mul_right (f' := f)
+  choose g hg hgs hg0 hg1 using fun n ↦ (hs n).exists_contDiff_dist_le (hh n) (ha0 n)
+  have hχ (n : ℕ) (x : E) : HasFDerivAt (fun x ↦ χ (a n • x))
+      ((fderiv ℝ χ (a n • x)).comp (a n • ContinuousLinearMap.id ℝ E)) x :=
+    ((χ.contDiff (n := 1)).differentiable one_ne_zero (a n • x)).hasFDerivAt.comp x
+      ((hasFDerivAt_id x).const_smul (a n))
+  have hb0 (n : ℕ) (x : E) : |h n x| ≤ C * Real.exp (c * ‖x‖) := by
+    change |χ (a n • x) * f x| ≤ _
+    rw [abs_mul, abs_of_nonneg χ.nonneg]
+    exact (mul_le_of_le_one_left (abs_nonneg _) χ.le_one).trans (hb x).1
+  have hb1 (n : ℕ) (x : E) : ‖fderiv ℝ (h n) x‖ ≤ C * Real.exp (c * ‖x‖) * (1 + M) := by
+    have hCe : 0 ≤ C * Real.exp (c * ‖x‖) := mul_nonneg hC (Real.exp_pos _).le
+    have hd : fderiv ℝ (h n) x = χ (a n • x) • fderiv ℝ f x
+        + f x • (fderiv ℝ χ (a n • x)).comp (a n • ContinuousLinearMap.id ℝ E) :=
+      ((hχ n x).mul (hf.differentiable x).hasFDerivAt).fderiv
+    have h1 : ‖χ (a n • x) • fderiv ℝ f x‖ ≤ C * Real.exp (c * ‖x‖) := by
+      rw [norm_smul, Real.norm_of_nonneg χ.nonneg]
+      exact (mul_le_of_le_one_left (norm_nonneg _) χ.le_one).trans (hb x).2
+    have h2 : ‖(fderiv ℝ χ (a n • x)).comp (a n • ContinuousLinearMap.id ℝ E)‖ ≤ M := by
+      refine (ContinuousLinearMap.opNorm_comp_le _ _).trans ?_
+      refine (mul_le_mul (hM _) ?_ (norm_nonneg _) hM0).trans_eq (mul_one M)
+      rw [norm_smul, Real.norm_of_nonneg (ha0 n).le]
+      exact mul_le_one₀ (ha1 n) (norm_nonneg _) ContinuousLinearMap.norm_id_le
+    have h3 : ‖f x • (fderiv ℝ χ (a n • x)).comp (a n • ContinuousLinearMap.id ℝ E)‖
+        ≤ C * Real.exp (c * ‖x‖) * M := by
+      rw [norm_smul]
+      exact mul_le_mul (hb x).1 h2 (norm_nonneg _) hCe
+    rw [hd]
+    refine (norm_add_le _ _).trans ?_
+    linarith
+  -- near a given point the cut-off does nothing
+  have hev (x : E) : ∀ᶠ n in atTop, h n =ᶠ[𝓝 x] f := by
+    refine (tendsto_natCast_atTop_atTop.eventually_gt_atTop ‖x‖).mono fun n hn ↦ ?_
+    have h1 : ∀ᶠ y in 𝓝 x, ‖y‖ < (n : ℝ) + 1 :=
+      (continuous_norm.tendsto x).eventually_lt_const (by linarith)
+    filter_upwards [h1] with y hy
+    have h2 : a n • y ∈ Metric.closedBall (0 : E) χ.rIn := by
+      rw [mem_closedBall_zero_iff, norm_smul, Real.norm_of_nonneg (ha0 n).le]
+      change ((n : ℝ) + 1)⁻¹ * ‖y‖ ≤ 1
+      rw [inv_mul_le_one₀ (by positivity)]
+      exact hy.le
+    change χ (a n • y) * f y = f y
+    rw [χ.one_of_mem_closedBall h2, one_mul]
+  refine ⟨g, C * (1 + M) + 1, c, fun n ↦ ⟨hg n, hgs n⟩, fun n x ↦ ?_, fun x ↦ ⟨?_, ?_⟩⟩
+  · have hCe : 0 ≤ C * Real.exp (c * ‖x‖) := mul_nonneg hC (Real.exp_pos _).le
+    have h0 : 0 ≤ C * Real.exp (c * ‖x‖) * M := mul_nonneg hCe hM0
+    have h1 : 1 ≤ Real.exp (c * ‖x‖) := Real.one_le_exp (mul_nonneg hc (norm_nonneg x))
+    have e : (C * (1 + M) + 1) * Real.exp (c * ‖x‖) = C * Real.exp (c * ‖x‖)
+        + C * Real.exp (c * ‖x‖) * M + Real.exp (c * ‖x‖) := by ring
+    rw [e]
+    constructor
+    · have h2 := hg0 n x
+      rw [Real.dist_eq] at h2
+      linarith [abs_sub_abs_le_abs_sub (g n x) (h n x), hb0 n x, ha1 n]
+    · have h2 := hg1 n x
+      rw [dist_eq_norm] at h2
+      linarith [norm_le_norm_sub_add (fderiv ℝ (g n) x) (fderiv ℝ (h n) x), hb1 n x, ha1 n]
+  · refine tendsto_iff_dist_tendsto_zero.2
+      (squeeze_zero' (.of_forall fun _ ↦ dist_nonneg) ((hev x).mono fun n hn ↦ ?_) ha)
+    rw [← hn.eq_of_nhds]
+    exact hg0 n x
+  · refine tendsto_iff_dist_tendsto_zero.2
+      (squeeze_zero' (.of_forall fun _ ↦ dist_nonneg) ((hev x).mono fun n hn ↦ ?_) ha)
+    rw [← hn.fderiv_eq]
+    exact hg1 n x
+
 /-! ### The operator -/
 
 /-- The graph of the derivative on smooth cylindrical functionals. -/
@@ -345,7 +449,8 @@ def smoothMalliavinGraph (W : 𝓗 →ₗᵢ[ℝ] Lp ℝ 2 P) : Submodule ℝ (L
 /-- The **Malliavin derivative** `D : L²(P) → L²(P; 𝓗)`: Mathlib's closure of the operator
 `f(W h₁, …, W hₙ) ↦ ∑ᵢ ∂ᵢf(W h₁, …, W hₙ) hᵢ` on smooth cylindrical functionals. For an isonormal
 process on a complete `𝓗` this operator is closable (`isClosable_smoothMalliavinGraph`), so `D` is
-closed (`isClosed_malliavinDeriv`) and its domain is the space `𝔻^{1,2}`. The domain is dense in
+closed (`isClosed_malliavinDeriv`) and its domain is the space `𝔻^{1,2}`
+(`graph_malliavinDeriv_eq_closure_hasCompactSupport`). The domain is dense in
 the variables measurable for the σ-algebra of `W` (`topologicalClosure_domain_malliavinDeriv`), not
 in `L²(P)` unless that σ-algebra is all of `mΩ` up to null sets. -/
 def malliavinDeriv (W : 𝓗 →ₗᵢ[ℝ] Lp ℝ 2 P) : Lp ℝ 2 P →ₗ.[ℝ] Lp 𝓗 2 P :=
@@ -444,12 +549,65 @@ space norm `(E F² + E‖DF‖²)^{1/2}` of `𝔻^{1,2}`. -/
 theorem completeSpace_graph_malliavinDeriv : CompleteSpace (malliavinDeriv W).graph :=
   (isClosed_malliavinDeriv hW).completeSpace_coe
 
-omit hW [CompleteSpace 𝓗] in
-/-- The smooth cylindrical functionals are a core of the Malliavin derivative: it is the closure of
-its restriction to them. -/
-theorem hasCore_malliavinDeriv :
-    (malliavinDeriv W).HasCore (smoothMalliavinGraph W).toLinearPMap.domain :=
-  LinearPMap.closureHasCore _
+/-- **The textbook class gives the same operator**: the graph of the Malliavin derivative is already
+the closure of the graph over the functionals `f(W h₁, …, W hₙ)` with `f` smooth and of compact
+support. -/
+theorem graph_malliavinDeriv_eq_closure_hasCompactSupport :
+    ((malliavinDeriv W).graph : Set (Lp ℝ 2 P × Lp 𝓗 2 P)) = closure
+      {p | ∃ (n : ℕ) (f : (Fin n → ℝ) → ℝ) (h : Fin n → 𝓗), ContDiff ℝ (⊤ : ℕ∞) f ∧
+        HasCompactSupport f ∧ p.1 =ᵐ[P] (fun ω ↦ f fun i ↦ W (h i) ω) ∧
+        p.2 =ᵐ[P] cylinderDeriv W f h} := by
+  rw [graph_malliavinDeriv hW, Submodule.topologicalClosure_coe]
+  refine subset_antisymm (closure_minimal (fun p hp ↦ ?_) isClosed_closure) (closure_mono ?_)
+  · have hp' : IsSmoothFunctional W p.1 p.2 := hp
+    obtain ⟨n, f, h, hf, h1, h2⟩ := hp'
+    obtain ⟨g, C, c, hg, hgb, hlim⟩ := hf.exists_seq_hasCompactSupport
+    have hsm (k : ℕ) : IsSmoothFunctional W (fun ω ↦ g k fun i ↦ W (h i) ω)
+        (cylinderDeriv W (g k) h) :=
+      .of_fintype (.of_hasCompactSupport ((hg k).1.of_le (mod_cast le_top)) (hg k).2) h
+    have hF (k : ℕ) := (hsm k).memLp hW (p := 2) ENNReal.ofNat_ne_top
+    have hG (k : ℕ) := (hsm k).memLp_deriv hW (p := 2) ENNReal.ofNat_ne_top
+    have hX := hW.hasGaussianLaw_pi h
+    have := hX.isGaussian_map
+    have hB : MemLp (fun ω ↦ Real.exp (c * ‖fun i ↦ W (h i) ω‖)) 2 P :=
+      (memLp_exp_mul_norm_of_isGaussian (P.map fun ω i ↦ W (h i) ω) c
+        ENNReal.ofNat_ne_top).comp_of_map hX.aemeasurable
+    have l1 : Tendsto (fun k ↦ eLpNorm ((fun ω ↦ g k fun i ↦ W (h i) ω)
+        - fun ω ↦ f fun i ↦ W (h i) ω) 2 P) atTop (𝓝 0) :=
+      tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top
+        (fun ω ↦ C * Real.exp (c * ‖fun i ↦ W (h i) ω‖))
+        (fun k ↦ (hF k).aestronglyMeasurable) (hB.const_mul C)
+        (fun k ↦ ae_of_all _ fun ω ↦ (hgb k _).1) (ae_of_all _ fun ω ↦ (hlim _).1)
+    have l2 : Tendsto (fun k ↦ eLpNorm (cylinderDeriv W (g k) h - cylinderDeriv W f h) 2 P)
+        atTop (𝓝 0) := by
+      refine tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top
+        (fun ω ↦ C * Real.exp (c * ‖fun i ↦ W (h i) ω‖) * ∑ i, ‖h i‖)
+        (fun k ↦ (hG k).aestronglyMeasurable) ((hB.const_mul C).mul_const _)
+        (fun k ↦ ae_of_all _ fun ω ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
+      · rw [cylinderDeriv, Finset.mul_sum]
+        refine norm_sum_le_of_le _ fun i _ ↦ ?_
+        rw [norm_smul]
+        refine mul_le_mul_of_nonneg_right ?_ (norm_nonneg _)
+        refine ((fderiv ℝ (g k) _).le_opNorm _).trans ?_
+        rw [Pi.norm_single, norm_one, mul_one]
+        exact (hgb k _).2
+      · simp only [cylinderDeriv]
+        exact tendsto_finsetSum _ fun i _ ↦
+          (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).continuous.tendsto _).comp
+            (hlim _).2).smul_const (h i)
+    have t1 : Tendsto (fun k ↦ (hF k).toLp _) atTop (𝓝 p.1) := by
+      refine tendsto_iff_edist_tendsto_0.2 (l1.congr fun k ↦ ?_)
+      rw [Lp.edist_def]
+      exact (eLpNorm_congr_ae ((hF k).coeFn_toLp.sub h1)).symm
+    have t2 : Tendsto (fun k ↦ (hG k).toLp _) atTop (𝓝 p.2) := by
+      refine tendsto_iff_edist_tendsto_0.2 (l2.congr fun k ↦ ?_)
+      rw [Lp.edist_def]
+      exact (eLpNorm_congr_ae ((hG k).coeFn_toLp.sub h2)).symm
+    exact mem_closure_of_tendsto (t1.prodMk_nhds t2) (.of_forall fun k ↦
+      ⟨n, g k, h, (hg k).1, (hg k).2, (hF k).coeFn_toLp, (hG k).coeFn_toLp⟩)
+  · rintro p ⟨n, f, h, hf, hs, h1, h2⟩
+    change IsSmoothFunctional W p.1 p.2
+    exact ⟨n, f, h, .of_hasCompactSupport (hf.of_le (mod_cast le_top)) hs, h1, h2⟩
 
 end Closable
 
@@ -766,7 +924,7 @@ theorem comp_pi [Fintype κ] [DecidableEq κ] {φ : (κ → ℝ) → ℝ} (hφ :
 
 /-- **Chain rule** for a `C¹` function with a bounded derivative: `D φ(F) = φ'(F) DF`. This is a
 step towards `HasMalliavinDeriv.comp_lipschitz`, which contains it. -/
-theorem comp {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) {K : ℝ} (hK : ∀ x, |deriv φ x| ≤ K)
+private theorem comp {φ : ℝ → ℝ} (hφ : ContDiff ℝ 1 φ) {K : ℝ} (hK : ∀ x, |deriv φ x| ≤ K)
     (h : HasMalliavinDeriv W F G) :
     HasMalliavinDeriv W (fun ω ↦ φ (F ω)) fun ω ↦ deriv φ (F ω) • G ω := by
   let L : (Unit → ℝ) →L[ℝ] ℝ := .proj (R := ℝ) (φ := fun _ ↦ ℝ) ()

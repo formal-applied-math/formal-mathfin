@@ -118,8 +118,7 @@ theorem semistaticExponentialHedge_duality_of_finite [IsProbabilityMeasure P]
     (mem_pricingProbVectorsForGains_of_quoteCalibrated hC) (hQ.1.positive_state_weights hP) hγ Y
   obtain ⟨ψ, hψ, rfl⟩ := mem_terminalMarginalGains_iff.mp hg
   let R := P.tilted fun ω ↦ γ * (Y - ψ.gain S ν) ω
-  have hEquiv : IsEquivProbMeasure P R :=
-    ⟨hR.1, tilted_absolutelyContinuous _ _, absolutelyContinuous_tilted Integrable.of_finite⟩
+  have hEquiv : IsEquivProbMeasure P R := isEquivProbMeasure_tilted Integrable.of_finite
   have hRc : R ∈ finiteEntropyCalibratedMartingaleMeasures 𝓕 P S ν := by
     refine ⟨?_, hR.2.1⟩
     rw [← quoteCalibratedMartingaleMeasures_terminalIndicator]

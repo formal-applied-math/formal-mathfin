@@ -30,8 +30,8 @@ no volatility.
 
 **Convex payoffs.** For a convex payoff `f` with `f (F_T)` integrable, the time value
 `E f (F_T) - E f (F_0)` is the integral of the time values of the calls against the second
-derivative measure of `f`. This is the static replication by calls in terms of time values; `f` need
-not be differentiable.
+derivative measure of `f`. This is an identity of means, the expected form of the
+static replication by calls; `f` need not be differentiable.
 
 **In a market** with unit numéraire, a continuous asset and a pricing measure `Q` up to `T`, the
 price of the call less the mean of its intrinsic value is half the mean local time at the strike of

@@ -41,10 +41,6 @@ integrals against `A` are integrals along each path (`IsCadlagIncreasing.pathMea
 All functions are defined on `ℝ`; a semimartingale with values in an open interval and a function
 which is convex only there are not treated.
 
-## Main definitions
-
-* `ConvexOn.secondDerivMeasure`: the second derivative of a convex function on `ℝ`, as a measure.
-
 ## Main results
 
 * `IsLocalTime.ito_tanaka_meyer`, `IsLocalTime.ito_tanaka_meyer_sub`: the Itô–Tanaka–Meyer formula
@@ -119,35 +115,6 @@ theorem integral_max_sub_max_eq (ν : Measure ℝ) [IsFiniteMeasure ν] (x y : �
   · exact key h
   · rw [intervalIntegral.integral_symm, ← key h, ← integral_neg]
     exact integral_congr_ae (.of_forall fun a ↦ by ring)
-
-/-! ### The second derivative of a convex function -/
-
-section Convex
-
-variable {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f)
-
-include hf
-
-/-- **The second derivative of a convex function**, as a measure: the mass of `[x, y)` is the
-increment `f'_- y - f'_- x` of the left derivative. -/
-noncomputable def _root_.ConvexOn.secondDerivMeasure : Measure ℝ :=
-  hf.monotone_leftDeriv.stieltjesFunction.measure
-
-instance _root_.ConvexOn.isLocallyFiniteMeasure_secondDerivMeasure :
-    IsLocallyFiniteMeasure hf.secondDerivMeasure :=
-  inferInstanceAs (IsLocallyFiniteMeasure hf.monotone_leftDeriv.stieltjesFunction.measure)
-
-/-- The mass which the second derivative of a convex function gives to `[x, y)`. -/
-theorem _root_.ConvexOn.secondDerivMeasure_Ico (x y : ℝ) : hf.secondDerivMeasure (Ico x y)
-    = ENNReal.ofReal (derivWithin f (Iio y) y - derivWithin f (Iio x) x) := by
-  have h (z : ℝ) : Function.leftLim hf.monotone_leftDeriv.stieltjesFunction z
-      = derivWithin f (Iio z) z :=
-    (leftLim_rightLim (hf.monotone_leftDeriv.tendsto_leftLim z)).trans
-      (leftLim_eq_of_tendsto
-        ((hf.continuousWithinAt_Iic_leftDeriv isOpen_univ (mem_univ z)).mono Iio_subset_Iic_self))
-  rw [ConvexOn.secondDerivMeasure, StieltjesFunction.measure_Ico, h, h]
-
-end Convex
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
   {X A : ℝ≥0 → Ω → ℝ} {L : ℝ → ℝ≥0 → Ω → ℝ} [IsFiniteMeasure P] [𝓕.IsComplete P]

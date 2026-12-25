@@ -542,13 +542,15 @@ theorem setIntegral_eq_zero_of_orthogonal_exp {X : ι → Ω → ℝ} {k : ι �
     have h0 : W (0 : 𝓗) =ᵐ[P] 0 := by rw [map_zero]; exact Lp.coeFn_zero _ _ _
     filter_upwards [h0] with ω hω
     rw [hω, Pi.zero_apply, Real.exp_zero, mul_one]
-  refine setIntegral_eq_zero_of_isPiSystem hle hfi
+  refine (setIntegral_eq_of_isPiSystem hle ?_
     (isPiSystem_piiUnionInter _ (fun i ↦ @MeasurableSpace.isPiSystem_measurableSet Ω
-      (MeasurableSpace.comap (X i) inferInstance)) Set.univ) ?_ hzero ?_ hA
+      (MeasurableSpace.comap (X i) inferInstance)) Set.univ) hfi (integrable_zero _ _ _)
+    (by simpa using hzero) (fun t ht ↦ ?_) hA).trans (by simp)
   · rw [generateFrom_piiUnionInter_measurableSet
       (fun i ↦ MeasurableSpace.comap (X i) inferInstance) Set.univ]
     simp
-  rintro _ ⟨s, -, u, hu, rfl⟩
+  obtain ⟨s, -, u, hu, rfl⟩ := ht
+  rw [integral_zero]
   refine setIntegral_eq_zero_of_orthogonal_exp_linear (X := fun i : s ↦ X i) (fun i ↦ hXm i)
     (fun a ↦ ?_) hf (fun a ↦ ?_) ?_
   · exact MemLp.ae_eq (hexp s a).symm (hW.memLp_comp (ι := Unit)
