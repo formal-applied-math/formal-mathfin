@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Jumps.JumpIntensity
+public import MathFinLib.Probability.Martingales.Semimartingale.Compensator
 public import MathFinLib.Probability.Martingales.Semimartingale.JumpSeries
 
 /-!
@@ -34,6 +35,10 @@ the integral of `γ` over `{s} × E`. If a process `X` has these jumps, then for
 * `HasJumpIntensity.ae_isMarkIntegrable_of_min`: the integral `∫ ∫ γ dm` exists if
   `∫₀ᵗ ∫ min(|γ|, 1) dν ds` is finite.
 * `HasJumpIntensity.exists_isPureJumpProcess`: an integral `∫ ∫ γ dm` moves only by jumps.
+* `HasJumpIntensity.exists_isCompensator`: `∫₀ᵗ ∫ γ dν ds` is the predictable compensator of
+  `∫ ∫ γ dm`.
+* `HasJumpIntensity.exists_isCompensator_count`: `t ν(K)` is the predictable compensator of the
+  number of points with marks in `K`.
 * `IsJumpMeasure.integrableOn_jumpField_iff_and_hasSum`: the sum over the jumps of `φ (s, X_s)` as
   an integral.
 
@@ -244,6 +249,96 @@ theorem HasJumpIntensity.exists_isPureJumpProcess [IsFiniteMeasure P] [SigmaFini
   rw [h6, sub_zero, ← h3 t]
   refine h4.congr_fun fun s ↦ ?_
   rw [← h2.sub_leftLim s.2.1, leftProcess, h5, h3]
+
+/-! ### Compensators -/
+
+/-- The integral against `dt ⊗ ν` has paths of locally bounded variation where it exists: it is the
+difference of the integrals of the positive and the negative part, which are monotone. -/
+private theorem locallyBoundedVariationOn_markIntegral_referenceIntensity
+    (h : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) G ω) :
+    LocallyBoundedVariationOn (markIntegral (fun _ ↦ referenceIntensity ν) G · ω) univ := by
+  have hmono (F : (ℝ≥0 × Ω) × E → ℝ) (hF : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) F ω)
+      (h0 : ∀ p, 0 ≤ F p) :
+      Monotone (markIntegral (fun _ ↦ referenceIntensity ν) F · ω) := fun s t hst ↦
+    setIntegral_mono_set (hF t) (ae_of_all _ fun _ ↦ h0 _)
+      (ae_of_all _ fun _ hz ↦
+        prod_mono (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 hst)) subset_rfl hz)
+  have hp : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) (fun p ↦ max (G p) 0) ω :=
+    fun t ↦ (h t).pos_part
+  have hn : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) (fun p ↦ max (-G p) 0) ω :=
+    fun t ↦ (h t).neg_part
+  have he : (markIntegral (fun _ ↦ referenceIntensity ν) G · ω) = fun t ↦
+      markIntegral (fun _ ↦ referenceIntensity ν) (fun p ↦ max (G p) 0) t ω
+        - markIntegral (fun _ ↦ referenceIntensity ν) (fun p ↦ max (-G p) 0) t ω := by
+    funext t
+    simp only [markIntegral]
+    rw [← integral_sub (hp t) (hn t)]
+    exact integral_congr_ae (ae_of_all _ fun _ ↦ (max_zero_sub_max_neg_zero_eq_self _).symm)
+  rw [he]
+  exact locallyBoundedVariationOn_sub
+    ((hmono _ hp fun _ ↦ le_max_right _ _).monotoneOn _).locallyBoundedVariationOn
+    ((hmono _ hn fun _ ↦ le_max_right _ _).monotoneOn _).locallyBoundedVariationOn
+
+/-- **The intensity integrated in time is the compensator of the integral against the random
+measure.** Let `P` be a finite measure, `𝓕` complete, let `m` have the intensity `dt ⊗ ν`, and let
+the predictable field `G` be almost surely integrable against `dt ⊗ ν` over bounded times. Then
+there are processes `A` and `B` which are almost surely, for all `t`, `∫_{(0, t]} ∫ G dm` and
+`∫₀ᵗ ∫ G dν ds`, and `B` is the predictable compensator of `A`. -/
+theorem HasJumpIntensity.exists_isCompensator [IsFiniteMeasure P] [SigmaFinite ν] [𝓕.IsComplete P]
+    (h : HasJumpIntensity 𝓕 P m ν) (hG : Measurable[𝓕.predictable.prod mE] G)
+    (hGi : ∀ᵐ ω ∂P, IsMarkIntegrable (fun _ ↦ referenceIntensity ν) G ω) :
+    ∃ A B : ℝ≥0 → Ω → ℝ, IsCompensator 𝓕 P A B ∧ ∀ᵐ ω ∂P, ∀ t,
+      A t ω = markIntegral m G t ω ∧
+        B t ω = markIntegral (fun _ ↦ referenceIntensity ν) G t ω := by
+  have href := hasJumpIntensity_referenceIntensity (ν := ν) 𝓕 P
+  obtain ⟨-, M, hM, -, -, hMe⟩ := h.exists_isLocalMartingale_compensatedMarkIntegral hG hGi
+  obtain ⟨B, hB, hp, hBe⟩ := exists_stronglyAdapted_forall_of_ae (P := P) (𝓕 := 𝓕)
+    (A := markIntegral (fun _ ↦ referenceIntensity ν) G) (href.stronglyAdapted_markIntegral hG)
+    (p := fun a ↦ Continuous a ∧ a 0 = 0 ∧ LocallyBoundedVariationOn a univ) (c := fun _ ↦ 0)
+    ⟨continuous_const, rfl, (monotone_const.monotoneOn _).locallyBoundedVariationOn⟩
+    (hGi.mono fun ω h ↦ ⟨h.continuous, markIntegral_zero_time,
+      locallyBoundedVariationOn_markIntegral_referenceIntensity h⟩)
+  refine ⟨M + B, B, ⟨⟨hB, fun ω ↦ (hp ω).1.isCadlag, fun ω ↦ (hp ω).2.1, fun ω ↦ (hp ω).2.2⟩,
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous hB
+      fun ω _ ↦ (hp ω).1.continuousWithinAt,
+    by rwa [add_sub_cancel_right]⟩, ?_⟩
+  filter_upwards [hMe, hBe] with ω h1 h2 t
+  refine ⟨?_, (h2 t).symm⟩
+  simp only [Pi.add_apply]
+  rw [← h1 t, ← h2 t, compensatedMarkIntegral, sub_add_cancel]
+
+/-- **The compensator of the counting process of a random measure is `t ν(K)`.** Let `P` be a finite
+measure, `𝓕` complete, let `m` have the intensity `dt ⊗ ν`, and let `ν K` be finite. There is a
+process which is almost surely, for all `t`, the mass `m((0, t] × K)`, and whose predictable
+compensator is the deterministic process `t ν(K)`. -/
+theorem HasJumpIntensity.exists_isCompensator_count [IsFiniteMeasure P] [SigmaFinite ν]
+    [𝓕.IsComplete P] (h : HasJumpIntensity 𝓕 P m ν) {K : Set E} (hK : MeasurableSet K)
+    (hKν : ν K ≠ ∞) :
+    ∃ A : ℝ≥0 → Ω → ℝ, IsCompensator 𝓕 P A (fun (t : ℝ≥0) _ ↦ (ν K).toReal * t) ∧
+      ∀ᵐ ω ∂P, ∀ t : ℝ≥0, A t ω = (m ω).real (Ioc (0 : ℝ) t ×ˢ K) := by
+  set G : (ℝ≥0 × Ω) × E → ℝ := (univ ×ˢ K).indicator fun _ ↦ 1
+  have hG : Measurable[𝓕.predictable.prod mE] G :=
+    measurable_const.indicator (@MeasurableSet.prod _ _ 𝓕.predictable mE _ _ MeasurableSet.univ hK)
+  have hGi (ω : Ω) : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) G ω :=
+    (isMarkIntegrable_indicator_iff hK).2 fun t ↦ integrableOn_const (by
+      rw [referenceIntensity_box le_rfl]
+      exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top hKν)
+  obtain ⟨-, M, hM, -, -, hMe⟩ :=
+    h.exists_isLocalMartingale_compensatedMarkIntegral hG (ae_of_all P hGi)
+  have hB := isFiniteVariationProcess_const_mul_time (𝓕 := 𝓕) (ν K).toReal
+  refine ⟨M + fun (t : ℝ≥0) _ ↦ (ν K).toReal * t, ⟨hB.toIsCadlagFiniteVariation,
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous hB.adapted
+      fun ω _ ↦ (hB.continuous ω).continuousWithinAt,
+    by rwa [add_sub_cancel_right]⟩, ?_⟩
+  filter_upwards [hMe] with ω h1 t
+  have h2 : markIntegral m G t ω = (m ω).real (Ioc (0 : ℝ) t ×ˢ K) := by
+    rw [markIntegral_indicator hK, setIntegral_const, smul_eq_mul, mul_one]
+  have h3 : markIntegral (fun _ ↦ referenceIntensity ν) G t ω = (ν K).toReal * t := by
+    rw [markIntegral_indicator hK, setIntegral_const, smul_eq_mul, mul_one, measureReal_def,
+      referenceIntensity_box le_rfl, ENNReal.toReal_mul, sub_zero,
+      ENNReal.toReal_ofReal t.coe_nonneg, mul_comm]
+  simp only [Pi.add_apply]
+  rw [← h1 t, compensatedMarkIntegral, h2, h3, sub_add_cancel]
 
 /-- The change of `φ (s, X_s)` which the mark `x` causes, if it adds `G (s, x)` to `X_{s-}`:
 the field `φ (s, X_{s-} + G (s, x)) - φ (s, X_{s-})`. -/

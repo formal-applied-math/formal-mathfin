@@ -22,6 +22,8 @@ random variable with any given law that is known at time zero.
 * `exists_isBrownianFamily`: a space with a Brownian family, for each index type.
 * `isPreBrownianReal_map_iff`, `iIndepFun_map_iff`: the two notions depend only on the law.
 * `exists_isBrownianFamily_start`: a space with a Brownian family and a start with a given law.
+* `exists_isPreBrownianReal_indepFun`: a complete space with a Brownian motion and an independent
+  random variable with a given law.
 * `IsBrownianFamily.map`: a Brownian family that factors through a map is one for the image measure.
 * `IsBrownianFamily.map_prodMk_eq`: the joint law of a variable that is known at time zero and of
   the paths of a Brownian family.
@@ -276,5 +278,34 @@ theorem map_prodMk_eq [Countable J] {E : Type*} {mE : MeasurableSpace E}
     (h.indepFun_paths_of_measurable_zero hξ), h.map_paths_eq]
 
 end FilteredIto.CommonNoise.IsBrownianFamily
+
+/-! ### A Brownian motion and an independent source -/
+
+/-- **A Brownian motion and an independent source on one complete space.** For every probability
+measure `μ` there are a complete probability space, a Brownian motion `W` with continuous paths and
+a random variable with law `μ` that is independent of the paths of `W`. The space is the completion
+of the one of `exists_isBrownianFamily_start`. -/
+theorem exists_isPreBrownianReal_indepFun {E : Type u} [MeasurableSpace E]
+    (μ : Measure E) [IsProbabilityMeasure μ] :
+    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (_ : P.IsComplete) (W : ℝ≥0 → Ω → ℝ) (ξ : Ω → E),
+      IsPreBrownianReal W P ∧ (∀ t, Measurable (W t)) ∧ (∀ ω, Continuous (W · ω)) ∧
+        MeasurePreserving ξ P μ ∧ IndepFun (fun ω t ↦ W t ω) ξ P := by
+  obtain ⟨Ω', _, Q, hQ, 𝓖, W, ξ, hW, hWc, hξ, hξμ⟩ := exists_isBrownianFamily_start Unit μ
+  have hξm : Measurable ξ := hξ.mono (𝓖.le 0) le_rfl
+  set P := Q.completion
+  have hP : IsProbabilityMeasure P := ⟨measure_univ (μ := Q)⟩
+  set φ : NullMeasurableSpace Ω' Q → Ω' := id
+  have hφ : MeasurePreserving φ P Q := by
+    have hm : Measurable φ := fun s hs ↦ hs.nullMeasurableSet
+    exact ⟨hm, Measure.ext fun s hs ↦ Measure.map_apply hm hs⟩
+  have hind : IndepFun (fun ω t ↦ W () t ω) ξ Q :=
+    ((hW.indepFun_paths_of_measurable_zero hξ).comp measurable_id (measurable_pi_apply ())).symm
+  refine ⟨_, _, P, hP, inferInstance, fun t ω ↦ W () t (φ ω), fun ω ↦ ξ (φ ω),
+    ⟨fun I ↦ ((hW.law ()).hasLaw I).comp hφ.hasLaw⟩,
+    fun t ↦ (hW.measurable () t).comp hφ.measurable, fun ω ↦ hWc () (φ ω),
+    (show MeasurePreserving ξ Q μ from ⟨hξm, hξμ⟩).comp hφ, ?_⟩
+  rw [indepFun_iff_measure_inter_preimage_eq_mul] at hind ⊢
+  exact fun s t hs ht ↦ hind s t hs ht
 
 end MathFinLib

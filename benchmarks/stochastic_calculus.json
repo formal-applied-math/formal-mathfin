@@ -4353,6 +4353,48 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "sc-jump-intensity-compensator",
+      "name": "The Compensator of a Random Measure with a Deterministic Intensity",
+      "description": "Let a random measure have the intensity dt⊗ν for a complete filtration on a finite measure space, with ν σ-finite. For a set K of marks with ν(K) finite, a process that is almost surely the mass of (0, t] × K has the predictable compensator tν(K). For a predictable field G that is almost surely integrable against dt⊗ν over bounded times, processes that are almost surely the integrals of G over (0, t] against the measure and against dt⊗ν are a process and its predictable compensator. For the drivers of a jump-diffusion and a measurable u integrable for the jump law ν, Λ(∫u dν)t is the predictable compensator of the compound sum of u over the jumps up to t.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionMeasureChange\nimport MathFinLib.Probability.Jumps.JumpMeasure\n\nopen MeasureTheory ProbabilityTheory MathFinLib Set\nopen scoped NNReal ENNReal\n\ntheorem jump_count_compensator {Ω E : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E]\n    {𝓕 : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {m : Ω → Measure (ℝ × E)} {ν : Measure E} [SigmaFinite ν] (h : HasJumpIntensity 𝓕 P m ν)\n    {K : Set E} (hK : MeasurableSet K) (hKν : ν K ≠ ∞) :\n    ∃ A : ℝ≥0 → Ω → ℝ, IsCompensator 𝓕 P A (fun (t : ℝ≥0) _ ↦ (ν K).toReal * t) ∧\n      ∀ᵐ ω ∂P, ∀ t : ℝ≥0, A t ω = (m ω).real (Ioc (0 : ℝ) t ×ˢ K) :=\n  h.exists_isCompensator_count hK hKν\n\ntheorem jump_integral_compensator {Ω E : Type*} {mΩ : MeasurableSpace Ω} [mE : MeasurableSpace E]\n    {𝓕 : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsFiniteMeasure P] [𝓕.IsComplete P]\n    {m : Ω → Measure (ℝ × E)} {ν : Measure E} [SigmaFinite ν] (h : HasJumpIntensity 𝓕 P m ν)\n    {G : (ℝ≥0 × Ω) × E → ℝ} (hG : Measurable[𝓕.predictable.prod mE] G)\n    (hGi : ∀ᵐ ω ∂P, IsMarkIntegrable (fun _ ↦ referenceIntensity ν) G ω) :\n    ∃ A B : ℝ≥0 → Ω → ℝ, IsCompensator 𝓕 P A B ∧ ∀ᵐ ω ∂P, ∀ t,\n      A t ω = markIntegral m G t ω ∧\n        B t ω = markIntegral (fun _ ↦ referenceIntensity ν) G t ω :=\n  h.exists_isCompensator hG hGi\n\ntheorem compound_sum_compensator {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ} {J : ℕ → Ω → ℝ} {Λ : ℝ≥0}\n    {ν : Measure ℝ} [IsProbabilityMeasure ν] (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)\n    {u : ℝ → ℝ} (hu : Measurable u) (hui : Integrable u ν) :\n    IsCompensator 𝓕 P (fun t ω ↦ compoundSum (N t) (fun i ω ↦ u (J i ω)) ω)\n      (fun (t : ℝ≥0) _ ↦ Λ * (∫ x, u x ∂ν) * t) :=\n  h.isCompensator_compoundSum hu hui\n"
+      },
+      "metadata": {
+        "reference": "Jacod & Shiryaev, Limit Theorems for Stochastic Processes, chapter II",
+        "citations": [
+          {
+            "key": "JacodShiryaev2003",
+            "locator": "chapter II; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the three statements. A compensator B of A is a predictable càdlàg process of finite variation from 0 with A − B a local martingale (IsCompensator). For the random measure the processes are versions up to a null set; for the compound sum they are the processes themselves. Lives in MathFinLib/Probability/Jumps/JumpMeasure.lean and MathFinLib/Models/Jumps/JumpDiffusionMeasureChange.lean."
+      }
+    },
+    {
+      "id": "sc-ito-levy-continuous-part",
+      "name": "The Continuous Part of an Itô–Lévy Process",
+      "description": "For an Itô–Lévy process X_t = X_0 + ∫b ds + ∫σ dW + ∫∫γ dm on a probability space with a complete filtration there is an adapted process Y with continuous paths such that almost surely X_t = Y_t + ∫_{(0,t]}∫γ dm for all t, and on every horizon Y has the Itô differential dY = b dt + σ dW.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.ItoLevyGenerator\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem ito_levy_continuous_part {Ω E : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace E]\n    {𝓕 : Filtration ℝ≥0 mΩ} {P : Measure Ω} [IsProbabilityMeasure P] [𝓕.IsComplete P]\n    {W X : ℝ≥0 → Ω → ℝ} {m : Ω → Measure (ℝ × E)} {ν : Measure E} {b σ : ℝ≥0 × Ω → ℝ}\n    {γ : (ℝ≥0 × Ω) × E → ℝ} (h : IsItoLevyProcess 𝓕 P W m ν b σ γ X) :\n    ∃ Y : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Y ∧ (∀ ω, Continuous (Y · ω)) ∧\n      (∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω + markIntegral m γ t ω) ∧\n      ∀ T, HasItoDifferential (.singleton h.brownian) T Y (fun s ω ↦ b (s, ω))\n        fun _ s ω ↦ σ (s, ω) :=\n  h.exists_hasItoDifferential\n"
+      },
+      "metadata": {
+        "reference": "Applebaum, Lévy Processes and Stochastic Calculus, §4.3–4.4",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "§4.3–4.4; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. The differential is HasItoDifferential, for predictable versions of b and σ with integrable and square integrable paths. Lives in MathFinLib/Probability/Jumps/ItoLevyGenerator.lean."
+      }
     }
   ]
 }

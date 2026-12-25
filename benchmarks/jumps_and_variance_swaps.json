@@ -2392,6 +2392,29 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-kou-esscher-parameter",
+      "name": "Kou's Model: One Esscher Measure Prices the Stock",
+      "description": "Kou's jump law has jump Exp(η₁) with probability p and −Exp(η₂) with probability 1 − p. For 0 < p < 1 and η₁, η₂ > 0, e^{uJ} is integrable exactly for u ∈ (−η₂, η₁). For a jump-diffusion process with these jumps, η₁ > 1, jump rate Λ > 0, any volatility σ, S₀ ≠ 0, every interest rate r and every horizon T > 0, there is exactly one θ for which the measure with density proportional to e^{θX_T} is a pricing measure up to T for the stock S₀e^{X_t}. No option price under this measure is computed here.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.Jumps.KouEsscher\n\nopen MeasureTheory ProbabilityTheory MathFinLib Set\nopen scoped NNReal\n\ntheorem kou_exp_moment_finite_iff {p η₁ η₂ u : ℝ} (hp₀ : 0 < p) (hp₁ : p < 1) (h₁ : 0 < η₁)\n    (h₂ : 0 < η₂) :\n    Integrable (fun x ↦ Real.exp (u * x)) (kouJumpLaw p η₁ η₂) ↔ u ∈ Ioo (-η₂) η₁ :=\n  integrable_exp_mul_kouJumpLaw_iff hp₀ hp₁ h₁ h₂\n\ntheorem kou_esscher_measure {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {p η₁ η₂ b σ S₀ : ℝ} {Λ : ℝ≥0}\n    (h : JumpDiffusionProcess P 𝓕 X b σ Λ (kouJumpLaw p η₁ η₂)) (hp₀ : 0 < p) (hp₁ : p < 1)\n    (h₁ : 1 < η₁) (h₂ : 0 < η₂) (hΛ : 0 < Λ) (hS₀ : S₀ ≠ 0) (r : ℝ) {T : ℝ≥0} (hT : 0 < T) :\n    ∃! θ, (h.market S₀ r).IsPricingMeasure T (P.tilted fun ω ↦ θ * X T ω) :=\n  h.existsUnique_isPricingMeasure_tilted_kou hp₀ hp₁ h₁ h₂ hΛ hS₀ r hT\n"
+      },
+      "metadata": {
+        "reference": "Kou (2002), A jump-diffusion model for option pricing; Gerber & Shiu (1994), Option pricing by Esscher transforms",
+        "citations": [
+          {
+            "key": "Kou2002"
+          },
+          {
+            "key": "GerberShiu1994"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of both statements. The moment generating function blows up at −η₂ and at η₁ (tendsto_integral_exp_mul_kouJumpLaw_nhdsGT, ..._nhdsLT), so the finite moments are those of the interval, and the general theorem for steep jump laws (existsUnique_esscher_of_steep) gives the parameter. Kou's option price series is not proved. A process with these jumps is assumed through its defining properties; one exists by exists_jumpDiffusionProcess. Lives in MathFinLib/Models/Jumps/KouEsscher.lean."
+      }
     }
   ]
 }

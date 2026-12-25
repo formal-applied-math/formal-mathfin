@@ -421,39 +421,24 @@ theorem exists_jumpDiffusionDrivers (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabi
       (W : ℝ≥0 → Ω → ℝ) (N : ℝ≥0 → Ω → ℕ) (J : ℕ → Ω → ℝ),
       IsProbabilityMeasure P ∧ 𝓕.IsComplete P ∧ JumpDiffusionDrivers P 𝓕 W N J Λ ν := by
   obtain ⟨P₂, N₀, hP₂, hN₀⟩ := exists_isPoissonProcess Λ
-  -- the completion of the product of the three laws
-  set Q : Measure ((ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) × (ℕ → ℝ)) :=
-    gaussianLimit.prod (P₂.prod (Measure.infinitePi fun _ ↦ ν))
-  set P := Q.completion
-  have hP : IsProbabilityMeasure P := ⟨measure_univ (μ := Q)⟩
-  set φ : NullMeasurableSpace ((ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) × (ℕ → ℝ)) Q
-    → (ℝ≥0 → ℝ) × (ℝ≥0 → ℝ) × (ℕ → ℝ) := id
-  have hφ : MeasurePreserving φ P Q := by
-    have hm : Measurable φ := fun s hs ↦ hs.nullMeasurableSet
-    exact ⟨hm, Measure.ext fun s hs ↦ Measure.map_apply hm hs⟩
-  have hφ1 : MeasurePreserving (fun ω ↦ (φ ω).1) P gaussianLimit := measurePreserving_fst.comp hφ
-  have hφ2 : MeasurePreserving (fun ω ↦ (φ ω).2) P (P₂.prod (Measure.infinitePi fun _ ↦ ν)) :=
-    measurePreserving_snd.comp hφ
-  have hφ3 : MeasurePreserving (fun ω ↦ (φ ω).2.1) P P₂ := measurePreserving_fst.comp hφ2
-  have hφ4 : MeasurePreserving (fun ω ↦ (φ ω).2.2) P (Measure.infinitePi fun _ ↦ ν) :=
-    measurePreserving_snd.comp hφ2
-  have hJ (i : ℕ) : HasLaw (fun ω ↦ (φ ω).2.2 i) ν P :=
-    ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) i).comp hφ4).hasLaw
-  have hJm (i : ℕ) : Measurable fun ω ↦ (φ ω).2.2 i := (measurable_pi_apply i).comp hφ4.measurable
-  have h := JumpDiffusionDrivers.of_indepFun (P := P) (ν := ν) (W := fun t ω ↦ brownian t (φ ω).1)
-    (N := fun t ω ↦ N₀ t (φ ω).2.1) (J := fun i ω ↦ (φ ω).2.2 i)
-    ⟨fun I ↦ (isBrownianReal_brownian.hasLaw I).comp hφ1.hasLaw⟩
-    (fun t ↦ (measurable_brownian t).comp hφ1.measurable) (fun ω ↦ continuous_brownian _)
-    (hN₀.comp_measurePreserving hφ3) hJm ?_ hJ ?_ ?_
-  · exact ⟨_, _, P, _, _, _, _, hP, ItoLocalMartingale.isComplete_nullAugmentation _,
+  obtain ⟨Ω, mΩ, P, hP, hPc, W, ξ, hW, hWm, hWc, hξ, hWξ⟩ :=
+    exists_isPreBrownianReal_indepFun (P₂.prod (Measure.infinitePi fun _ : ℕ ↦ ν))
+  have hξ1 : MeasurePreserving (fun ω ↦ (ξ ω).1) P P₂ := measurePreserving_fst.comp hξ
+  have hξ2 : MeasurePreserving (fun ω ↦ (ξ ω).2) P (Measure.infinitePi fun _ ↦ ν) :=
+    measurePreserving_snd.comp hξ
+  have hJ (i : ℕ) : HasLaw (fun ω ↦ (ξ ω).2 i) ν P :=
+    ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) i).comp hξ2).hasLaw
+  have hJm (i : ℕ) : Measurable fun ω ↦ (ξ ω).2 i := (measurable_pi_apply i).comp hξ2.measurable
+  have h := JumpDiffusionDrivers.of_indepFun (P := P) (ν := ν) (W := W)
+    (N := fun t ω ↦ N₀ t (ξ ω).1) (J := fun i ω ↦ (ξ ω).2 i)
+    hW hWm hWc (hN₀.comp_measurePreserving hξ1) hJm ?_ hJ ?_ ?_
+  · exact ⟨Ω, mΩ, P, _, _, _, _, hP, ItoLocalMartingale.isComplete_nullAugmentation _,
       h.nullAugmentation⟩
   · rw [iIndepFun_iff_map_fun_eq_infinitePi_map hJm]
-    exact hφ4.map_eq.trans (congrArg _ (funext fun i ↦ (hJ i).map_eq.symm))
-  · exact ((indepFun_iff_hasLaw_prodMk_prod hφ1.hasLaw hφ2.hasLaw).2 hφ.hasLaw).comp
-      (φ := fun f t ↦ brownian t f) (ψ := fun p ↦ (fun t ↦ N₀ t p.1, p.2))
-      (Measurable.of_eval measurable_brownian)
+    exact hξ2.map_eq.trans (congrArg _ (funext fun i ↦ (hJ i).map_eq.symm))
+  · exact hWξ.comp (φ := id) (ψ := fun p ↦ (fun t ↦ N₀ t p.1, p.2)) measurable_id
       ((Measurable.of_eval fun t ↦ (hN₀.measurable t).comp measurable_fst).prodMk measurable_snd)
-  · exact ((indepFun_iff_hasLaw_prodMk_prod hφ3.hasLaw hφ4.hasLaw).2 hφ2.hasLaw).comp
+  · exact ((indepFun_iff_hasLaw_prodMk_prod hξ1.hasLaw hξ2.hasLaw).2 hξ.hasLaw).comp
       (φ := fun f t ↦ N₀ t f) (ψ := id) (Measurable.of_eval hN₀.measurable) measurable_id
 
 /-! ### Compound Poisson processes -/
