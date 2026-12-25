@@ -1789,6 +1789,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 
 -- analytic sets, upper semianalytic functions, measurable selection
