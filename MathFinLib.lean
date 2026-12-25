@@ -65,8 +65,8 @@ public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
 public import MathFinLib.Probability.Laws.ErlangSum
--- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
--- first-interarrival law (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
+-- Poisson-process theory: marginal-from-arrivals, first-interarrival law, the process from its
+-- waiting times, superposition and thinning as processes (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
 public import MathFinLib.Probability.Jumps.PoissonSuperposition
 public import MathFinLib.Probability.Jumps.PoissonThinning
 public import MathFinLib.Probability.Jumps.PoissonCounting
@@ -74,6 +74,8 @@ public import MathFinLib.Probability.Laws.ArrivalCone
 public import MathFinLib.Probability.Laws.ExpPartialSums
 public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
+public import MathFinLib.Probability.Jumps.PoissonMarks
+public import MathFinLib.Probability.Jumps.PoissonWaitingTimes
 -- Poisson probability generating function E[x^N] = e^{r(x−1)} (absent from
 -- Mathlib); the engine behind Merton-mixture compensation identities
 public import MathFinLib.Probability.Jumps.PoissonPgf
@@ -97,6 +99,10 @@ public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
+-- Poisson random measures: Laplace functional, existence, and their counts as Poisson processes
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureLaplace
 public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear

@@ -54,6 +54,7 @@ process isometry, see Christian Garry's `itoLevyIsometry` in LevyStochCalc v0.1.
   for `sa ≤ sb` and `Ba` disjoint from `(sb, tb] × Ab`.
 * `memLp_adapted_mul_compensated`: `φ·Ñ((s, t] × A)` is in `L²(P)` for adapted `L²` `φ`.
 * `referenceIntensity_box_toReal`: `ν̂((a, b] × A).toReal = (b − a)·(ν A).toReal` for `0 ≤ a ≤ b`.
+* `continuousWithinAt_measure_box`: the mass of the box `(0, t] × A` is right-continuous in `t`.
 
 ## Tags
 
@@ -147,6 +148,27 @@ theorem referenceIntensity_box_toReal {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
     rw [Measure.prod_prod, Measure.restrict_apply measurableSet_Ioc,
         Set.inter_eq_left.mpr hsub, Real.volume_Ioc]
   rw [hval, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith)]
+
+/-- **The mass of a box is right-continuous in time**: for a measure on `ℝ × E` which is finite on
+one box `(0, r] × A` with `r > t`, the mass of `(0, s] × A` tends to the mass of `(0, t] × A` as `s`
+decreases to `t`. -/
+theorem continuousWithinAt_measure_box {m : Measure (ℝ × E)} {A : Set E} (hA : MeasurableSet A)
+    {t r : ℝ≥0} (hr : t < r) (hfin : m (Set.Ioc (0 : ℝ) r ×ˢ A) ≠ ⊤) :
+    ContinuousWithinAt (fun s : ℝ≥0 ↦ m (Set.Ioc (0 : ℝ) s ×ˢ A)) (Set.Ioi t) t := by
+  have e : ⋂ s > t, Set.Ioc (0 : ℝ) (s : ℝ≥0) ×ˢ A = Set.Ioc (0 : ℝ) t ×ˢ A := by
+    ext ⟨u, x⟩
+    simp only [Set.mem_iInter, Set.mem_prod, Set.mem_Ioc]
+    refine ⟨fun h ↦ ?_, fun h s hs ↦
+      ⟨⟨h.1.1, h.1.2.trans (NNReal.coe_le_coe.2 (le_of_lt hs))⟩, h.2⟩⟩
+    refine ⟨⟨(h r hr).1.1, le_of_forall_gt_imp_ge_of_dense fun s hs ↦ ?_⟩, (h r hr).2⟩
+    have h1 := (h s.toNNReal (Real.lt_toNNReal_iff_coe_lt.2 hs)).1.2
+    rwa [Real.coe_toNNReal s (t.coe_nonneg.trans hs.le)] at h1
+  have h := tendsto_measure_biInter_gt (μ := m) (a := t)
+    (s := fun s : ℝ≥0 ↦ Set.Ioc (0 : ℝ) s ×ˢ A)
+    (fun s _ ↦ (measurableSet_Ioc.prod hA).nullMeasurableSet)
+    (fun i j _ hij ↦ Set.prod_mono_left (Set.Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 hij)))
+    ⟨r, hr, hfin⟩
+  rwa [e] at h
 
 /-! ### The independence cornerstone and the energy identities -/
 
