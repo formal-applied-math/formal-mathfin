@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.LpMulIsometry
+public import MathFinLib.Probability.Jumps.JumpIntensity
 public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
@@ -34,8 +35,9 @@ jump:
 
 So for these integrands the isometry, proved for the `L²` integral, holds for the stochastic
 integral of the theory of semimartingales, which has Itô's formula and the change of measure.
-Integrands that depend on the mark are not treated here. Sets of marks of infinite intensity are
-covered by the `L²` integral only.
+For integrands that depend on the mark, and for sets of marks of infinite intensity, there are the
+`L²` integral and, if the integrand is integrable, the integral in each scenario
+(`compensatedMarkIntegral`). That the two agree is not proved here.
 
 ## Main definitions
 
@@ -47,6 +49,9 @@ covered by the `L²` integral only.
 * `PoissonRandomMeasure.exists_isPoissonProcess_compensatedProcess_eq`: it is a Poisson process
   minus its mean.
 * `PoissonRandomMeasure.exists_isIntegralOperator_compensatedProcess`: it has a stochastic integral.
+* `PoissonRandomMeasure.hasJumpIntensity`: `N` has the intensity `dt ν(dx)` for its history in the
+  sense of `HasJumpIntensity`, so the compensated integrals of integrable predictable fields are
+  martingales (`HasJumpIntensity.martingale_compensatedMarkIntegral`).
 * `PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq`: the stochastic integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq`: the `L²` integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt`: the two integrals agree.
@@ -115,6 +120,19 @@ def history : Filtration ℝ≥0 mΩ where
   seq t := N.pastFiltration t
   mono' _ _ h := N.pastFiltration.mono (NNReal.coe_le_coe.2 h)
   le' t := N.pastFiltration.le t
+
+/-- **A Poisson random measure has the intensity `dt ⊗ ν`** for its history in the sense of
+`HasJumpIntensity`: the compensated counts are martingales. -/
+theorem hasJumpIntensity : HasJumpIntensity N.history P N.N ν :=
+  .of_indep
+    (fun s t _ B hB _ ↦ measurable_iff_comap_le.2 (le_iSup₂_of_le (Ioc (s : ℝ) t ×ˢ B)
+      ⟨prod_mono Ioc_subset_Iic_self (subset_univ B), measurableSet_Ioc.prod hB⟩ le_rfl))
+    (fun s _ _ B hB _ ↦ indep_of_indep_of_le_left
+      (N.indep_of_disjoint_region (measurableSet_Ioc.prod hB))
+      (show N.pastFiltration (s : ℝ) ≤ _ from iSup₂_le fun C hC ↦
+        le_iSup₂_of_le C (pastSet_mem_regionSigma_index le_rfl B hC) le_rfl))
+    fun s _ _ B hB _ ↦ (N.isPoissonRandomMeasure.lintegral_count (measurableSet_Ioc.prod hB)).trans
+      (referenceIntensity_box (NNReal.coe_nonneg s) B)
 
 /-- The **compensated process** `Ñ_t(A) = N((0, t] × A) - t ν(A)` of the jumps with a mark in `A`.
 It has this meaning if `ν A` is finite. -/
@@ -233,23 +251,31 @@ private lemma setIntegral_referenceIntensity (g : ℝ≥0 → ℝ) (t : ℝ≥0)
       = (ν A).toReal * ∫ s in Ioc 0 t, g s ∂timeMeasure := by
   have h := setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le : (0 : ℝ≥0) ≤ t)
     fun x ↦ g x.toNNReal
-  have hsub : Ioc (0 : ℝ) t ⊆ Ici 0 := Ioc_subset_Ioi_self.trans Ioi_subset_Ici_self
   simp only [Real.toNNReal_coe] at h
-  rw [h, NNReal.coe_zero, intervalIntegral.integral_of_le t.coe_nonneg, referenceIntensity,
-    ← Measure.prod_restrict, Measure.restrict_restrict_of_subset hsub,
-    integral_fun_fst fun x : ℝ ↦ g x.toNNReal, measureReal_restrict_apply_univ, smul_eq_mul,
-    measureReal_def]
+  rw [h, NNReal.coe_zero, intervalIntegral.integral_of_le t.coe_nonneg,
+    referenceIntensity_restrict_Ioc_prod, integral_fun_fst fun x : ℝ ↦ g x.toNNReal,
+    measureReal_restrict_apply_univ, smul_eq_mul, measureReal_def]
+
+/-- The compensated integral of `H_s 1_A(x)` is the integral of `H` against `N` over `(0, t] × A`
+minus `ν(A) ∫₀ᵗ H_s ds`. -/
+theorem compensatedMarkIntegral_indicator_fst (hA : MeasurableSet A) (H : ℝ≥0 × Ω → ℝ) (t : ℝ≥0)
+    (ω : Ω) : compensatedMarkIntegral N.N ν ((univ ×ˢ A).indicator fun p ↦ H p.1) t ω
+      = ∫ z in Ioc (0 : ℝ) t ×ˢ A, H (z.1.toNNReal, ω) ∂N.N ω
+        - (ν A).toReal * ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure := by
+  rw [compensatedMarkIntegral, markIntegral_indicator hA, markIntegral_indicator hA,
+    ← setIntegral_referenceIntensity fun s ↦ H (s, ω)]
+  rfl
 
 /-- **The stochastic integral against the compensated process, jump by jump.** Let `ν A` be finite
 and let `𝓕` be a complete filtration that contains the history of `N`. For a locally bounded
-predictable `H`, almost surely for all `t` at once,
-`∫₀ᵗ H dÑ(A) = ∫_{(0, t] × A} H_s N(ds, dx) - ν(A) ∫₀ᵗ H_s ds`. -/
+predictable `H`, almost surely for all `t` at once, `∫₀ᵗ H dÑ(A)` is the compensated integral of the
+field `H_s 1_A(x)`, which is
+`∫_{(0, t] × A} H_s N(ds, dx) - ν(A) ∫₀ᵗ H_s ds` (`compensatedMarkIntegral_indicator_fst`). -/
 theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A)
     (hν : ν A ≠ ⊤) {H : ℝ≥0 × Ω → ℝ} (hH : StronglyMeasurable[𝓕.predictable] H)
     (hb : IsLocallyBounded 𝓕 P H) : ∀ᵐ ω ∂P, ∀ t,
       stochInt 𝓕 P (N.compensatedProcess A) H t ω
-        = ∫ z in Ioc (0 : ℝ) t ×ˢ A, H (z.1.toNNReal, ω) ∂N.N ω
-          - (ν A).toReal * ∫ s in Ioc 0 t, H (s, ω) ∂timeMeasure := by
+        = compensatedMarkIntegral N.N ν ((univ ×ˢ A).indicator fun p ↦ H p.1) t ω := by
   have hc : 0 ≤ (ν A).toReal := ENNReal.toReal_nonneg
   have h0 := isCadlagIncreasing_time (𝓕 := 𝓕)
   have hC := isCadlagIncreasing_counting h𝓕 hA hν
@@ -270,7 +296,8 @@ theorem stochInt_compensatedProcess_ae_eq (h𝓕 : ∀ t, N.history t ≤ 𝓕 t
     (hH.mono 𝓕.predictable_le_prod).comp_measurable measurable_prodMk_right
   have hN (t : ℝ≥0) : N.N ω (Ioc (0 : ℝ) t ×ˢ A) = ENNReal.ofReal (N.counting A t ω) := by
     rw [counting_eq hω, ENNReal.ofReal_toReal (count_ne_top hω t)]
-  rw [h1 t, hV.integral_eq_sub hC (h0.const_smul hc) (fun _ ↦ rfl) hH h2 t,
+  rw [compensatedMarkIntegral_indicator_fst hA, h1 t,
+    hV.integral_eq_sub hC (h0.const_smul hc) (fun _ ↦ rfl) hH h2 t,
     hC.pathIntegral_eq_setIntegral_box hN hHω,
     (h0.const_smul hc).pathIntegral_eq_setIntegral_box hν' hHω,
     setIntegral_referenceIntensity fun s ↦ H (s, ω)]
@@ -535,7 +562,7 @@ theorem exists_itoLevyIntegralL2_ae_eq_stochInt [𝓕.IsComplete P] (h𝓕 : ∀
   refine ⟨G, h1, h2.trans ?_⟩
   filter_upwards [stochInt_compensatedProcess_ae_eq h𝓕 hA hν
     (hH.mono (FilteredIto.CommonLift.predictable_le h𝓕)) (isLocallyBounded_of_bounded hc)] with ω h
-  exact (h T).symm
+  rw [h T, compensatedMarkIntegral_indicator_fst hA]
 
 /-- The integral of a bounded predictable process against the compensated process is
 square-integrable. -/

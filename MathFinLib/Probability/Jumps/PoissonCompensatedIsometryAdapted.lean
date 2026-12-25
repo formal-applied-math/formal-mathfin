@@ -141,13 +141,7 @@ theorem referenceIntensity_box_ne_top {s t : ℝ} {A : Set E} (hAfin : ν A ≠ 
 `L²(dt ⊗ dν)`-weight one term of the isometry carries. -/
 theorem referenceIntensity_box_toReal {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) {A : Set E} :
     (referenceIntensity ν (Set.Ioc a b ×ˢ A)).toReal = (b - a) * (ν A).toReal := by
-  have hsub : Set.Ioc a b ⊆ Set.Ici (0 : ℝ) :=
-    fun x hx => le_of_lt (lt_of_le_of_lt ha (Set.mem_Ioc.mp hx).1)
-  have hval : referenceIntensity ν (Set.Ioc a b ×ˢ A) = ENNReal.ofReal (b - a) * ν A := by
-    change ((volume.restrict (Set.Ici (0 : ℝ))).prod ν) (Set.Ioc a b ×ˢ A) = _
-    rw [Measure.prod_prod, Measure.restrict_apply measurableSet_Ioc,
-        Set.inter_eq_left.mpr hsub, Real.volume_Ioc]
-  rw [hval, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith)]
+  rw [referenceIntensity_box ha, ENNReal.toReal_mul, ENNReal.toReal_ofReal (by linarith)]
 
 /-- **The mass of a box is right-continuous in time**: for a measure on `ℝ × E` which is finite on
 one box `(0, r] × A` with `r > t`, the mass of `(0, s] × A` tends to the mass of `(0, t] × A` as `s`

@@ -124,6 +124,14 @@ theorem poissonMeasure_integral_id (r : ℝ≥0) :
   simp only [smul_eq_mul]
   exact (hasSum_pw_mul_id r).tsum_eq
 
+/-- The mean of the Poisson law of parameter `r` is `r`, as an integral with values in `[0, ∞]`. -/
+theorem lintegral_natCast_poissonMeasure (r : ℝ≥0) :
+    ∫⁻ n : ℕ, (n : ℝ≥0∞) ∂poissonMeasure r = r := by
+  have h := ofReal_integral_eq_lintegral_ofReal (PoissonPgf.integrable_natCast_poissonMeasure r)
+    (ae_of_all _ fun n ↦ n.cast_nonneg)
+  rw [poissonMeasure_integral_id, ENNReal.ofReal_coe_nnreal] at h
+  simpa using h.symm
+
 /-- **Second-moment sum**: `HasSum (fun n => c_r(n)·n²) (r² + r)` — via `n² = n(n-1) + n`,
 using the same `(n+1)·c_r(n+1) = r·c_r(n)` shift twice. -/
 private theorem hasSum_pw_mul_sq (r : ℝ≥0) :
@@ -280,7 +288,9 @@ finitely many pairwise disjoint sets (Last and Penrose, Definition 3.1): the two
 `IsPoissonRandomMeasure.of_iIndepFun_count`.
 
 The measures `N ω` are not assumed to be sums of point masses, as they are in that book. For each
-`B` of finite intensity the law says that `N ω B` is almost surely a natural number.
+`B` of finite intensity the law says that `N ω B` is almost surely a natural number. For the
+intensity `dt ⊗ ν` on the time axis with marks in a standard Borel space, where `ν` is σ-finite,
+almost every `N ω` is such a sum (`IsPoissonRandomMeasure.ae_exists_eq_count_restrict`).
 
 The intensity is an arbitrary measure. If it is σ-finite, then the field `ae_eq_top` follows from
 the others (`IsPoissonRandomMeasure.of_sigmaFinite`), and if it is a countable sum of finite
@@ -309,6 +319,19 @@ noncomputable def referenceIntensity (ν : Measure E) : Measure (ℝ × E) :=
 
 instance (ν : Measure E) [SigmaFinite ν] : SigmaFinite (referenceIntensity ν) :=
   inferInstanceAs (SigmaFinite ((volume.restrict (Set.Ici (0 : ℝ))).prod ν))
+
+/-- The reference intensity of a box `(a, b] × A` after the time `0` is `(b - a) ν(A)`. -/
+theorem referenceIntensity_box {ν : Measure E} [SigmaFinite ν] {a b : ℝ} (ha : 0 ≤ a) (A : Set E) :
+    referenceIntensity ν (Set.Ioc a b ×ˢ A) = ENNReal.ofReal (b - a) * ν A := by
+  rw [referenceIntensity, Measure.prod_prod, Measure.restrict_apply measurableSet_Ioc,
+    Set.inter_eq_left.2 fun _ (h : _ ∈ Set.Ioc a b) ↦ ha.trans h.1.le, Real.volume_Ioc]
+
+/-- The reference intensity on a box `(0, t] × A` is the product of the restrictions. -/
+theorem referenceIntensity_restrict_Ioc_prod (ν : Measure E) [SFinite ν] (t : ℝ) (A : Set E) :
+    (referenceIntensity ν).restrict (Set.Ioc 0 t ×ˢ A)
+      = (volume.restrict (Set.Ioc 0 t)).prod (ν.restrict A) := by
+  rw [referenceIntensity, ← Measure.prod_restrict, Measure.restrict_restrict_of_subset
+    (Set.Ioc_subset_Icc_self.trans Set.Icc_subset_Ici_self)]
 
 /-- **Poisson random measure on `[0,∞) × E`** with σ-finite mark-intensity `ν`, over a
 probability space `(Ω, P)`: a Poisson random measure of intensity `ν̂ = Leb[0,∞) ⊗ ν` on the

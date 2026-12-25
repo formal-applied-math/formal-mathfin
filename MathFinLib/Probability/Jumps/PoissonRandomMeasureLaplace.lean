@@ -354,12 +354,8 @@ theorem lintegral_count (hN : IsPoissonRandomMeasure N m P) {B : Set S} (hB : Me
     simp
   · have h1 : ∫⁻ ω, N ω B ∂P = ∫⁻ x, x ∂P.map fun ω ↦ N ω B :=
       (lintegral_map measurable_id (hN.measurable_eval hB)).symm
-    have h2 (n : ℕ) : (n : ℝ≥0∞) = ENNReal.ofReal n := by simp
     rw [h1, hN.poisson_law hB hfin, poissonMeasureENN, lintegral_map (by fun_prop) (by fun_prop),
-      lintegral_congr h2, ← ofReal_integral_eq_lintegral_ofReal
-        (PoissonPgf.integrable_natCast_poissonMeasure _) (.of_forall fun n ↦ Nat.cast_nonneg n),
-      poissonMeasure_integral_id]
-    simp [hfin]
+      lintegral_natCast_poissonMeasure, ENNReal.coe_toNNReal hfin]
 
 /-- In a set of intensity zero there is almost surely no point. -/
 theorem ae_count_eq_zero (hN : IsPoissonRandomMeasure N m P) {B : Set S} (hB : MeasurableSet B)
