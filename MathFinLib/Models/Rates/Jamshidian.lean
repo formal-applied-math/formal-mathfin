@@ -415,7 +415,7 @@ theorem value_bondPut_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Meas
               * Real.sqrt (vasicekSDEVariance σ κ T₀)) 1) := by
   exact value_bondPut_wiener hB hBm (M := fun T ↦ HullWhite.integratedMean θ κ r₀ T)
     (c := fun _ ↦ σ) (g := fun T ↦ vasicekIntegratedKernelLp hκ T) (fun _ _ ↦ rfl) hb
-    (vasicekSDE_variance_pos σ κ T₀ hκ (NNReal.coe_pos.2 h0) hσ)
+    (vasicekSDE_variance_pos σ κ T₀ hκ.ne' (NNReal.coe_pos.2 h0) hσ)
     (HullWhite.shortRate_hasLaw_forwardMeasure hB θ κ σ r₀ hκ T₀) (Real.exp_pos _)
     (vasicekBondB_pos hκ (NNReal.coe_pos.2 (tsub_pos_of_lt hT))) hk
     (bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ hT.le)
@@ -676,7 +676,7 @@ theorem value_payerSwaption_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s
   set D := shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ) with hD
   have hDi : Integrable (D T₀) μ := integrable_shortRateDiscount_hullWhite hB θ κ σ r₀ hκ T₀
   have hP : ∀ i ∈ Finset.Icc 1 n, X (b i) T₀ =ᵐ[μ] fun ω ↦
-      hullWhiteBondOfRate θ κ σ T₀ (T i) (HullWhite.shortRate hB θ κ σ r₀ hκ T₀ ω) := fun i hi ↦
+      hullWhiteBondOfRate θ κ σ T₀ (T i) (HullWhite.shortRate hB θ κ σ r₀ T₀ ω) := fun i hi ↦
     (hb i hi).trans (bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ (hT i hi).le)
   refine value_payerSwaption_eq_sum_bondPut hn hKδ
     (fun i hi ↦ hullWhiteBondOfRate_antitone θ hκ σ (hT i hi)) hroot hP fun i hi ↦ ?_

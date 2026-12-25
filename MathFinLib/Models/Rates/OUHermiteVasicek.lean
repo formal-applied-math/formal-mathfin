@@ -56,9 +56,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 `N(0, vasicekSDEVariance σ κ T)`: `vasicekShortRate_hasLaw_gaussian` shifted by its mean. -/
 private theorem vasicekNoise_hasLaw (hB : IsPreBrownianReal B μ) (σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     (T : ℝ≥0) :
-    HasLaw (fun ω ↦ σ * wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω)
+    HasLaw (fun ω ↦ σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω)
       (gaussianReal 0 (vasicekSDEVariance σ κ T).toNNReal) μ := by
-  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB 0 0 σ hκ T)
+  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB 0 0 σ hκ.ne' T)
     (vasicekSDEMean 0 0 κ T)
   rw [sub_self] at h
   convert h using 1
@@ -73,7 +73,7 @@ eigenidentity `ouGen κ σ q_n = −nκ·q_n` (`ouGen_scaledHermite`). -/
 theorem integral_scaledHermite_vasicekShortRate (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ)
     {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) {s : ℝ} (hs : s ≠ 0) (h : 2 * κ * s ^ 2 = σ ^ 2) (n : ℕ) :
     ∫ ω, (scaledHermite s n).eval
-        (vasicekSDEMean r₀ θ κ T + σ * wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω - θ)
+        (vasicekSDEMean r₀ θ κ T + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ)
         ∂μ
       = Real.exp (-(n * κ * T)) * (scaledHermite s n).eval (r₀ - θ) := by
   have hcomp := (vasicekNoise_hasLaw hB σ hκ T).integral_comp
@@ -88,7 +88,7 @@ theorem integral_scaledHermite_vasicekShortRate (hB : IsPreBrownianReal B μ) (r
     ring
   have hκ0 : κ ≠ 0 := hκ.ne'
   have hV : ((vasicekSDEVariance σ κ T).toNNReal : ℝ) = s ^ 2 * (1 - Real.exp (-(2 * κ * T))) := by
-    rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ T.coe_nonneg), vasicekSDEVariance, ← h]
+    rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ _ T.coe_nonneg), vasicekSDEVariance, ← h]
     field_simp
   have hE : Real.exp (-(2 * κ * T)) = Real.exp (-(κ * T)) ^ 2 := by
     rw [← Real.exp_nat_mul]

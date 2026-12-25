@@ -62,9 +62,9 @@ theorem integral_vasicekShortRate_eq_ouSemigroup (hB : IsPreBrownianReal B μ) (
     {σ κ : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) {T : ℝ≥0} (hT : 0 < (T : ℝ)) {f : ℝ → ℝ}
     (hfc : Continuous f) :
     ∫ ω, f (vasicekSDEMean r₀ θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω - θ) ∂μ
+        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω - θ) ∂μ
       = ouSemigroup f σ κ T (r₀ - θ) := by
-  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hκ T) θ
+  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hκ.ne' T) θ
   have hmean : vasicekSDEMean r₀ θ κ T - θ = Real.exp (-(κ * T)) * (r₀ - θ) := by
     unfold vasicekSDEMean
     ring

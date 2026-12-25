@@ -21,7 +21,7 @@ This is the Ornstein–Uhlenbeck dynamics of the Vasicek short rate, so, carryin
 `ln S_T` in its Wiener representation (the SDE bridge is cited, not proven — see
 `schwartzFuturesPrice_eq_integral`), it has the Gaussian law `N(m_T, v_T)` with
 `m_T = vasicekSDEMean` and `v_T = vasicekSDEVariance` (`vasicekShortRate_hasLaw_gaussian`),
-for `κ > 0`. The futures
+for `κ ≠ 0`. The futures
 price is `F(0,T) = E[S_T] = E[e^{ln S_T}]`, the Gaussian moment-generating
 function at `1`:
 
@@ -47,7 +47,7 @@ quoted futures curve) is out of scope.
 
 ## Main results
 
-* `schwartzFuturesPrice_eq_formula`: the closed form `exp(m_T + v_T / 2)` for `T ≥ 0` and `κ > 0`.
+* `schwartzFuturesPrice_eq_formula`: the closed form `exp(m_T + v_T / 2)` for `T ≥ 0` and `κ ≠ 0`.
 * `schwartzFuturesPrice_eq_integral` — the price equals `E[S_T]` for the log spot in its
   Wiener representation (the SDE bridge is cited, not proven).
 * `tendsto_schwartzFuturesPrice_atTop` — for `κ > 0`, the long-maturity flattening limit
@@ -83,7 +83,7 @@ noncomputable def schwartzFuturesPrice (x₀ θ κ σ T : ℝ) : ℝ :=
 
 /-- A constant equilibrium level reduces the Schwartz–Smith spot mean to the
 one-factor Gaussian exponential moment. -/
-theorem schwartzFuturesPrice_eq_formula (x₀ θ σ : ℝ) {κ T : ℝ} (hκ : 0 < κ) (hT : 0 ≤ T) :
+theorem schwartzFuturesPrice_eq_formula (x₀ θ σ : ℝ) {κ T : ℝ} (hκ : κ ≠ 0) (hT : 0 ≤ T) :
     schwartzFuturesPrice x₀ θ κ σ T =
       Real.exp (vasicekSDEMean x₀ θ κ T + vasicekSDEVariance σ κ T / 2) := by
   rw [schwartzFuturesPrice, schwartzSmithFuturesPrice_eq_spotMean _ _ _ _ _ _ _ hκ (by norm_num)]
@@ -99,18 +99,18 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-- **Schwartz futures price = expected terminal spot.** With the log spot
 carried in its Wiener representation `ln S_T = m_T + σ ∫₀ᵀ e^{−κ(T−s)} dB_s`
 (the OU solution representation of `vasicekShortRate_hasLaw_gaussian` — the
-modelling bridge from the SDE is cited, not proven here) and `κ > 0`, `E[S_T] =
+modelling bridge from the SDE is cited, not proven here) and `κ ≠ 0`, `E[S_T] =
 schwartzFuturesPrice`, the expectation taken under the given probability measure `μ`. -/
 theorem schwartzFuturesPrice_eq_integral (hB : IsPreBrownianReal B μ)
-    (x₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+    (x₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) :
     ∫ ω, Real.exp (vasicekSDEMean x₀ θ κ (T : ℝ)
-        + σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω)) ∂μ
+        + σ * (wienerIntegralLp B hB T (ouKernelLp κ T) ω)) ∂μ
       = schwartzFuturesPrice x₀ θ κ σ T := by
   have h := integral_exp_mul_of_hasLaw_gaussianReal
     (vasicekShortRate_hasLaw_gaussian hB x₀ θ σ hκ T) 1
   simp only [one_mul, mul_one, one_pow] at h
   rw [h, schwartzFuturesPrice_eq_formula x₀ θ σ hκ T.coe_nonneg,
-    Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ T.coe_nonneg)]
+    Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ _ T.coe_nonneg)]
 
 /-- **Long-maturity flattening**: as `T → ∞` the Schwartz futures price tends
 to `exp(θ + σ² / (4κ))`, independent of the initial spot. -/
@@ -125,6 +125,6 @@ theorem tendsto_schwartzFuturesPrice_atTop (x₀ θ σ : ℝ) {κ : ℝ} (hκ : 
   rw [← hlim]
   refine (Real.continuous_exp.tendsto _ |>.comp (hm.add (hv.div_const 2))).congr' ?_
   filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-  exact (schwartzFuturesPrice_eq_formula x₀ θ σ hκ ht).symm
+  exact (schwartzFuturesPrice_eq_formula x₀ θ σ hκ.ne' ht).symm
 
 end MathFinLib
