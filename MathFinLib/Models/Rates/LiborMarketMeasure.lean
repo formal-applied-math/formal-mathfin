@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.Rates.LiborMarketModel
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovAdaptedTheta
+public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 
 /-!
 # The LIBOR market model: payment measures
@@ -48,9 +49,48 @@ namespace MathFinLib.Contracts
 open FilteredIto.LocalIto FilteredIto.CommonIto FilteredIto.CommonNoise AdaptedDrift
 open FilteredIto.CommonContinuous FilteredIto.CommonProcessGeneral FilteredIto.CommonIntegral
 open ItoLocalMartingale (nullsAlg)
-open ItoIntegralL2 (timeMeasure)
+open ItoIntegralL2 (timeMeasure natFiltration)
+open ItoIntegralRiemannBridge (riemannσ)
+open WienerIntegralL2 WienerIntegralIto Filter Topology
 
 namespace LiborMarketData
+
+/-! ### The volatility as a Wiener kernel -/
+
+section Kernel
+
+variable {n : ℕ} (d : LiborMarketData n)
+
+/-- The volatility of rate `k` as a function of real time. -/
+noncomputable def volFun (k : Fin n) (x : ℝ) : ℝ := d.volClip k x.toNNReal
+
+theorem continuous_volFun (k : Fin n) : Continuous (d.volFun k) :=
+  (d.continuous_volClip k).comp continuous_real_toNNReal
+
+instance (t : ℝ≥0) : IsFiniteMeasure (volume.restrict (Ioc (0 : ℝ) t)) :=
+  ⟨by simp⟩
+
+theorem memLp_volFun (k : Fin n) (t : ℝ≥0) :
+    MemLp (d.volFun k) 2 (volume.restrict (Ioc (0 : ℝ) t)) := by
+  obtain ⟨C, -, hC⟩ := d.exists_abs_volClip_le
+  exact MemLp.of_bound (d.continuous_volFun k).aestronglyMeasurable C
+    (ae_of_all _ fun x ↦ by rw [Real.norm_eq_abs]; exact hC k _)
+
+/-- The volatility of rate `k` on `(0, t]`, as a kernel of the Wiener integral. -/
+noncomputable def volKernel (k : Fin n) (t : ℝ≥0) : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) t)) :=
+  (d.memLp_volFun k t).toLp _
+
+theorem coeFn_volKernel (k : Fin n) (t : ℝ≥0) :
+    ⇑(d.volKernel k t) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)] d.volFun k :=
+  (d.memLp_volFun k t).coeFn_toLp
+
+/-- Along a subsequence, a sequence converging in measure still converges in measure. -/
+private theorem tendstoInMeasure_comp {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+    {f : ℕ → Ω → ℝ} {g : Ω → ℝ} (h : TendstoInMeasure μ f atTop g) {ns : ℕ → ℕ}
+    (hns : StrictMono ns) : TendstoInMeasure μ (fun i ↦ f (ns i)) atTop g :=
+  fun ε hε ↦ (h ε hε).comp hns.tendsto_atTop
+
+end Kernel
 
 variable {n : ℕ} (d : LiborMarketData n)
   {Ω : Type*} {m : MeasurableSpace Ω} {Q : Measure Ω} [IsProbabilityMeasure Q]
@@ -139,6 +179,103 @@ theorem isFilteredPreBrownian_paymentBrownian (k : Fin n) :
 theorem isProbabilityMeasure_paymentMeasure (k : Fin n) :
     IsProbabilityMeasure (d.paymentMeasure hB k) :=
   (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k).isGaussianProcess.isProbabilityMeasure
+
+/-! ### The log rate under the payment measure -/
+
+omit h0 hBc in
+private theorem riemannσ_paymentBrownian (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) (N : ℕ)
+    (ω : Ω) :
+    riemannσ (B := d.paymentBrownian hB k) (fun s _ ↦ d.volClip k s) t N ω =
+      riemannσ (B := B) (fun s _ ↦ d.volClip k s) t N ω + ∑ i ∈ Finset.range N,
+        d.volClip k (unifPart t N i) *
+          (driftPath (fun s ω ↦ -d.laterVol hB ((k : ℕ) + 1) s ω) (unifPart t N (i + 1)) ω -
+            driftPath (fun s ω ↦ -d.laterVol hB ((k : ℕ) + 1) s ω) (unifPart t N i) ω) := by
+  unfold riemannσ
+  rw [← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hi := Finset.mem_range.1 hi
+  simp only [paymentBrownian, BthetaPred, min_eq_left ((unifPart_le_T hi.le).trans ht),
+    min_eq_left ((unifPart_le_T (Nat.succ_le_of_lt hi)).trans ht)]
+  ring
+
+/-- **The log rate under the payment measure is Gaussian.** Under the payment measure of rate `k`,
+for `t ≤ Tₖ₊₁`, almost surely `Xₖ(t) = ∫₀ᵗ σₖ dWₖ - ½∫₀ᵗ σₖ² ds`, the Wiener integral of the
+volatility against `Wₖ`. Both sides are limits of the same Riemann sums: the sums against `B`
+converge to `∫σₖ dB` under `Q`, the corrections to `-∫σₖθₖ₊₁ ds` path by path, and the sums against
+`Wₖ` to the Wiener integral under the payment measure, which is absolutely continuous. -/
+theorem logRate_ae_eq_wiener (k : Fin n) {t : ℝ≥0} (ht : t ≤ d.payment k) :
+    d.logRate hB k t =ᵐ[d.paymentMeasure hB k] fun ω ↦
+      wienerIntegralLp (d.paymentBrownian hB k)
+        (d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k).toIsPreBrownianReal t
+        (d.volKernel k t) ω - 1 / 2 * ∫ s in Ioc 0 t, d.volClip k s ^ 2 ∂timeMeasure := by
+  have hW := d.isFilteredPreBrownian_paymentBrownian hB h0 hBc k
+  have := d.isProbabilityMeasure_paymentMeasure hB h0 hBc k
+  obtain ⟨C, hC0, hC⟩ := d.exists_abs_volClip_le
+  have hP : d.paymentMeasure hB k ≪ Q := withDensity_absolutelyContinuous _ _
+  have htH : t ≤ d.horizon := ht.trans (d.payment_le_horizon k)
+  have hH : 0 < d.horizon := zero_le.trans_lt ((d.fixing_lt_payment k).trans_le
+    (d.payment_le_horizon k))
+  set b : ℝ≥0 → Ω → ℝ := fun s ω ↦ -d.laterVol hB ((k : ℕ) + 1) s ω
+  have hbc (ω : Ω) : Continuous fun s ↦ b s ω := (d.continuous_laterVol hB _ ω).neg
+  have hbb (ω : Ω) (s : ℝ≥0) : |b s ω| ≤ n * C := by
+    simp only [b, abs_neg]
+    exact d.abs_laterVol_le hB hC0 hC _ s ω
+  have hσ : StronglyAdapted 𝓕 fun s (_ : Ω) ↦ d.volClip k s := fun _ ↦ stronglyMeasurable_const
+  -- under `Q`: the sums against `B`, along a subsequence
+  obtain ⟨ns, hns, hQ⟩ := (tendstoInMeasure_riemannσ_localItoMod hB hBc hσ
+    (fun _ ↦ d.continuous_volClip k) (d.pathwise_volClip k) hH htH).exists_seq_tendsto_ae
+  -- under the payment measure: the sums against `W` and the Wiener integral
+  have hWm (s : ℝ≥0) : Measurable (d.paymentBrownian hB k s) :=
+    ((hW.stronglyAdapted s).mono (𝓕.le s)).measurable
+  have hWc (ω : Ω) : Continuous fun s ↦ d.paymentBrownian hB k s ω :=
+    continuous_BthetaPred (hBc ω) ((integrableOn_Ioc_of_continuous (hbc ω) _))
+  have hWn := hW.toIsPreBrownianReal.isFilteredPreBrownian hWm
+  have hσn : PathwiseSquareIntegrable (natFiltration hWm) d.horizon
+      fun s (_ : Ω) ↦ d.volClip k s :=
+    .ofContinuous (fun _ ↦ stronglyMeasurable_const) fun _ ↦ d.continuous_volClip k
+  have hRW := tendstoInMeasure_comp (tendstoInMeasure_riemannσ_localItoMod hWn hWc
+    (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ d.continuous_volClip k) hσn hH htH) hns
+  obtain ⟨ms, hms, hPW⟩ := hRW.exists_seq_tendsto_ae
+  set φ := processToLp (μ := d.paymentMeasure hB k) (ℱ := natFiltration hWm) d.horizon
+    (fun _ ↦ stronglyMeasurable_const) (fun _ ↦ d.continuous_volClip k) (fun t _ ↦ hC k t)
+  have hwien : localItoMod hWn hσn t =ᵐ[d.paymentMeasure hB k]
+      wienerIntegralLp (d.paymentBrownian hB k) hW.toIsPreBrownianReal t (d.volKernel k t) := by
+    filter_upwards [localItoMod_eq_continuousMod hWn hWc hσn φ
+        (processToLp_coeFn _ _ _ _),
+      itoContinuousMod_modification hWn d.horizon hWc φ htH] with ω h₁ h₂
+    rw [h₁ t htH, h₂, itoProcessCLM_eq_wiener_of_det hW.toIsPreBrownianReal hWm htH φ
+      (d.volKernel k t) (d.volFun k) (d.coeFn_volKernel k t)]
+    filter_upwards [processToLp_coeFn (μ := d.paymentMeasure hB k) (ℱ := natFiltration hWm)
+      d.horizon (fun _ ↦ stronglyMeasurable_const) (fun (_ : Ω) ↦ d.continuous_volClip k)
+      (fun t _ ↦ hC k t)] with p hp _
+    rw [hp]
+    simp [volFun, Function.uncurry]
+  filter_upwards [hP.ae_le hQ, hPW, hwien, hP.ae_le (d.ae_noise_eq hB h0 hBc k)]
+    with ω hq hp hw hn
+  -- the limit of the sums against `W`, computed under `Q`
+  have hlim : Tendsto (fun i ↦ riemannσ (B := d.paymentBrownian hB k)
+      (fun s _ ↦ d.volClip k s) t (ns (ms i)) ω) atTop
+      (𝓝 (localItoMod hB (d.pathwise_volClip k) t ω +
+        ∫ s in Ioc 0 t, d.volClip k s * b s ω ∂timeMeasure)) := by
+    simp_rw [riemannσ_paymentBrownian d hB k ht]
+    exact (hq.comp hms.tendsto_atTop).add ((tendsto_sum_mul_driftPath_sub (hbc ω) (hbb ω) t
+      (d.continuous_volClip k).continuousOn fun s _ ↦ hC k s).comp
+        (hns.comp hms).tendsto_atTop)
+  have hu := tendsto_nhds_unique hlim hp
+  have hd : driftPath (d.logDrift hB k) t ω = (∫ s in Ioc 0 t, d.volClip k s * b s ω ∂timeMeasure)
+      - 1 / 2 * ∫ s in Ioc 0 t, d.volClip k s ^ 2 ∂timeMeasure := by
+    have hi₁ : IntegrableOn (fun s ↦ d.volClip k s * b s ω) (Ioc 0 t) timeMeasure :=
+      integrableOn_Ioc_of_continuous ((d.continuous_volClip k).mul (hbc ω)) t
+    have hi₂ : IntegrableOn (fun s ↦ 1 / 2 * d.volClip k s ^ 2) (Ioc 0 t) timeMeasure :=
+      integrableOn_Ioc_of_continuous (continuous_const.mul ((d.continuous_volClip k).pow 2)) t
+    rw [driftPath, ← integral_const_mul, ← integral_sub hi₁ hi₂]
+    refine setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_
+    simp only [logDrift, b]
+    ring
+  rw [← hw, ← hu, d.logRate_eq hB k]
+  change d.noise hB k t ω + driftPath (d.logDrift hB k) t ω = _
+  rw [hn t htH, hd]
+  ring
 
 end LiborMarketData
 
