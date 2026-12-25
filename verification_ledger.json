@@ -59,6 +59,13 @@
       "input_hash": "ed1b676ba4029bab5f4520099e59bbbc50cfa570c496dadfa151cbe8e0796562",
       "verified_at_commit": "4323d24"
     },
+    "bm-strong-markov-property": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-25",
+      "elapsed_s": 16.6,
+      "input_hash": "3bfb01ae551ff0048ee5db9e3722f893e76481b9e7df9ac78d0295685064f0db",
+      "verified_at_commit": "531f820b9"
+    },
     "bm-thm-5.1.4": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-22",
@@ -4245,6 +4252,13 @@
       "input_hash": "4c4dfafeb337f739f998a923e5ca53540b8f9a40163153f5d8a51415a9d96db2",
       "verified_at_commit": "531f820b9"
     },
+    "pp-thm-3.3.5": {
+      "benchmark_file": "poisson_processes.json",
+      "date": "2026-12-25",
+      "elapsed_s": 8.2,
+      "input_hash": "0d1e0241572169226ef2779f68bea7beeca6eefd374dffcdc248d97db7f0c6ee",
+      "verified_at_commit": "531f820b9"
+    },
     "pp-thm-3.3.8": {
       "benchmark_file": "poisson_processes.json",
       "date": "2026-12-22",
@@ -4748,6 +4762,20 @@
       "elapsed_s": 2.8,
       "input_hash": "a7cb5b24a274d675595ad64090099a47a68782aa41e2e7caa171f14766c20e38",
       "verified_at_commit": "41242fc"
+    },
+    "sc-levy-bilinear-pairing": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 9.8,
+      "input_hash": "5a1fc62d79dc23f5d23e9b886a53aa2cb1239202fdfc95ff208de8be3fd848ac",
+      "verified_at_commit": "531f820b9"
+    },
+    "sc-levy-isometry-compensated-simple": {
+      "benchmark_file": "stochastic_calculus.json",
+      "date": "2026-12-25",
+      "elapsed_s": 10.0,
+      "input_hash": "fafb772cec2851f9a6da0e943f4087b441fc042575691a54945d1a03a34dca99",
+      "verified_at_commit": "531f820b9"
     },
     "sc-osgood-lemma": {
       "benchmark_file": "stochastic_calculus.json",
