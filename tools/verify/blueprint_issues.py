@@ -272,12 +272,24 @@ def retired_problems(retired: dict[str, Retired], nodes: dict[str, Node]) -> lis
 
 def fetch_issues(repo: str = REPO) -> list[Issue]:
     """Every issue and pull request, open and closed (the REST issues endpoint lists both)."""
-    raw = subprocess.run(
-        ["gh", "api", "--paginate", f"repos/{repo}/issues?state=all&per_page=100",
-         "--jq", ".[] | {number, title, state, body, labels: [.labels[].name], "
-                 "is_pr: (.pull_request != null)}"],
-        check=True, capture_output=True, text=True).stdout
-    return [_issue(json.loads(line)) for line in raw.splitlines() if line.strip()]
+    return _fetch("--paginate", f"repos/{repo}/issues?state=all&per_page=100",
+                  "--jq", f".[] | {_FIELDS}")
+
+
+def fetch_issue(repo: str, number: int) -> list[Issue]:
+    """One issue, by one request: what is wrong with an issue is read off that issue alone."""
+    return _fetch(f"repos/{repo}/issues/{number}", "--jq", _FIELDS)
+
+
+_FIELDS = ("{number, title, state, body, labels: [.labels[].name], "
+           "is_pr: (.pull_request != null)}")
+
+
+def _fetch(*args: str) -> list[Issue]:
+    got = subprocess.run(["gh", "api", *args], capture_output=True, text=True)
+    if got.returncode:  # GitHub's reason (often its hourly request limit), not a bare traceback
+        raise SystemExit(f"gh api failed: {got.stderr.strip()}")
+    return [_issue(json.loads(line)) for line in got.stdout.splitlines() if line.strip()]
 
 
 def _issue(r: dict) -> Issue:
@@ -547,7 +559,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     nodes = load_nodes()
-    issues = load_issues(args.issues) if args.issues else fetch_issues(args.repo)
+    if args.issues:
+        issues = load_issues(args.issues)
+    elif args.number is not None:
+        issues = fetch_issue(args.repo, args.number)
+    else:
+        issues = fetch_issues(args.repo)
 
     if args.cmd == "labels":
         if args.number is not None:

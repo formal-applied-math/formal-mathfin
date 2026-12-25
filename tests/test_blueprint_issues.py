@@ -291,3 +291,26 @@ def test_a_label_that_is_already_gone_is_no_failure(monkeypatch) -> None:
     monkeypatch.setattr(bi.subprocess, "run", answer("gh: Forbidden (HTTP 403)"))
     with pytest.raises(subprocess.CalledProcessError):
         bi._drop_label("o/r", 604, "area:probability/brownian")
+
+
+def test_one_issue_is_read_by_one_request(monkeypatch) -> None:
+    """An issue event asks about one issue; downloading them all for each event of a batch of new
+    issues used up GitHub's hourly request limit (2026-12-25)."""
+    calls = []
+
+    def run(cmd, **_):
+        calls.append(cmd)
+        row = {"number": 7, "title": "t", "state": "open", "body": "Blueprint: thm:x",
+               "labels": [], "is_pr": False}
+        return subprocess.CompletedProcess(cmd, 0, json.dumps(row), "")
+
+    monkeypatch.setattr(bi.subprocess, "run", run)
+    assert bi.main(["labels", "7", "--repo", "o/r"]) == 0
+    assert [c[2] for c in calls] == ["repos/o/r/issues/7"]
+
+
+def test_a_refused_request_says_why(monkeypatch) -> None:
+    monkeypatch.setattr(bi.subprocess, "run", lambda cmd, **_: subprocess.CompletedProcess(
+        cmd, 1, "", "gh: API rate limit exceeded (HTTP 403)"))
+    with pytest.raises(SystemExit, match="rate limit"):
+        bi.fetch_issues("o/r")
