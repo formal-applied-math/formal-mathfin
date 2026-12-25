@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2728 MathFinLib constants, 30 upstream). Citations
+corpus (2733 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -316,6 +316,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Btheta_simple_isBrownianOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Btheta_simple_isBrownianOn
+
+/-- info: 'MathFinLib.CEV.IsAbsorbedCEV.equation_all' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.IsAbsorbedCEV.equation_all
 
 /-- info: 'MathFinLib.CEV.exists_space_isAbsorbedCEV' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -2217,6 +2221,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsScalarSDESolution.integral_discounted_eq
 
+/-- info: 'MathFinLib.FilteredIto.IsSecondTangentFlow.ae_forall_apply_comm' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.IsSecondTangentFlow.ae_forall_apply_comm
+
 /-- info: 'MathFinLib.FilteredIto.IsTangentFlow' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.FilteredIto.IsTangentFlow
@@ -2637,6 +2645,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasItoDifferential.mul
 
+/-- info: 'MathFinLib.HasJumpIntensity.exists_isCompensator' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasJumpIntensity.exists_isCompensator
+
+/-- info: 'MathFinLib.HasJumpIntensity.exists_isCompensator_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.HasJumpIntensity.exists_isCompensator_count
+
 /-- info: 'MathFinLib.HasMalliavinDeriv.comp_lipschitz' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HasMalliavinDeriv.comp_lipschitz
@@ -2920,6 +2936,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsDensityProcess.martingale_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsDensityProcess.martingale_iff
+
+/-- info: 'MathFinLib.IsDynkinValue.exists_saddle' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsDynkinValue.exists_saddle
 
 /-- info: 'MathFinLib.IsEMM' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
