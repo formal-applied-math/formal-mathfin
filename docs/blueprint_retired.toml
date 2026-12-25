@@ -56,6 +56,11 @@ folded_into = "def:ito-integral-clm"
 reason = "the Wiener integral, the Itô integral of a deterministic integrand"
 
 [[retired]]
+label = "def:common-filtration-ito-integral"
+folded_into = "def:ito-integral-clm"
+reason = "the library has one Itô integral, for a Brownian motion relative to any filtration"
+
+[[retired]]
 label = "thm:conditional-bracket"
 folded_into = "thm:bracket-compensator"
 reason = "the conditional Itô isometry behind the bracket compensator"

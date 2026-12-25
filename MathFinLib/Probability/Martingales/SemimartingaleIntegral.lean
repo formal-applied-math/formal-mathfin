@@ -122,8 +122,8 @@ theorem IsLocalMartingaleIntegral.congr_integrator [IsProbabilityMeasure P] [�
     have hint : ∀ᵐ ω ∂P, ∀ t, (d1 n).integral hI t ω = (d2 n).integral hI' t ω := by
       refine IsBracket.integralProcess_congr ((d1 n).isBracket hI) ((d2 n).isBracket hI')
         ((d1 n).martingale hI) ((d2 n).martingale hI') ((d1 n).memLp_integrator hI)
-        ((d2 n).memLp_integrator hI') _ (continuous_stoppedProcess hI.continuous _)
-        (continuous_stoppedProcess hI'.continuous _) ?_ ((d1 n).memLp hI) ((d2 n).memLp hI')
+        ((d2 n).memLp_integrator hI') _ (fun ω ↦ (hI.continuous ω).stoppedProcess _)
+        (fun ω ↦ (hI'.continuous ω).stoppedProcess _) ?_ ((d1 n).memLp hI) ((d2 n).memLp hI')
       filter_upwards [hMM] with ω hω t
       exact hω _
     filter_upwards [hN.stopped (d1 n), hN'.stopped (d2 n), hint] with ω h1 h2 h3 t
@@ -397,7 +397,7 @@ theorem IsSemimartingaleDecomposition.isSemimartingaleIntegral_indicator_countab
       unfold IsLocalisedAt.integral
       rw [e]
       filter_upwards [(d.isBracket hI).integralProcess_smul (d.martingale hI)
-        (d.memLp_integrator hI) T (continuous_stoppedProcess hI.continuous _) 0
+        (d.memLp_integrator hI) T (fun ω ↦ (hI.continuous ω).stoppedProcess _) 0
           ((d.memLp hI).toLp H)]
         with ω hω t
       rw [hω t, zero_mul]

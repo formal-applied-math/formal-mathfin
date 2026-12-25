@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Discrete.MarkovPathSpace
 public import MathFinLib.Probability.Analysis.StdSimplexMix
+public import Mathlib.LinearAlgebra.Matrix.Irreducible.Defs
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.NumberTheory.FrobeniusNumber
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -42,12 +43,8 @@ the lazy chain `(I + P) / 2`, which has the same stationary vectors and is primi
 
 * `MathFinLib.FiniteMarkov.IsStationary`: `π`, a point of Mathlib's standard simplex
   `Convexity.StdSimplex ℝ S` (a probability vector), satisfies `π ᵥ* P = π`.
-* `MathFinLib.FiniteMarkov.IsIrreducible`: every state reaches every state, `0 < (P ^ n) i j` for
-  some `n`; for a chain, `isIrreducible_transitionMatrix_iff` says this is `0 < ℙ_i(X_n = j)` for
-  some `n`.
 * `MathFinLib.FiniteMarkov.IsAperiodic`: the only natural number dividing every return time
   `n ≥ 1` with `0 < (P ^ n) i i` of a state `i` is `1` (the gcd of the return times is `1`).
-* `MathFinLib.FiniteMarkov.IsPrimitive`: some positive power of `P` has all entries positive.
 * `MathFinLib.FiniteMarkov.lazyChain`: the lazy chain `(I + P) / 2`.
 
 ## Main results
@@ -77,10 +74,11 @@ of the one-step laws `K : S → PMF S` of `markovPathMeasure`. Aperiodicity is s
 on return times, which is the textbook definition; no rate of convergence is part of the
 statements (the proof does give a geometric one).
 
-The reachability predicate below permits a zero-step path from a state to itself. Mathlib’s
-`Matrix.IsIrreducible` requires entrywise nonnegativity and positive-length paths between all
-pairs. Its `Matrix.IsPrimitive` includes nonnegativity alongside positivity of a power. Here the
-row-stochastic hypothesis on the convergence theorems supplies nonnegativity.
+Irreducible and primitive matrices are Mathlib's `Matrix.IsIrreducible` and `Matrix.IsPrimitive`.
+For a stochastic matrix, irreducible means that every state reaches every state, `0 < (P ^ n) i j`
+for some `n ≥ 1` (`exists_pow_pos`), and for a chain that `0 < ℙ_i(X_n = j)` for some `n ≥ 1`
+(`isIrreducible_transitionMatrix_iff`). Primitive means that some positive power of `P` has all its
+entries positive.
 
 ## References
 
@@ -100,19 +98,11 @@ open Matrix Filter Topology
 
 variable {S : Type*} [Fintype S] [DecidableEq S] {P : Matrix S S ℝ}
 
-/-- `P` is irreducible: every state can reach every state, `0 < (P ^ n) i j` for some `n`. -/
-def IsIrreducible (P : Matrix S S ℝ) : Prop :=
-  ∀ i j, ∃ n : ℕ, 0 < (P ^ n) i j
-
 /-- `P` is aperiodic: the only natural number dividing every return time `n ≥ 1` of a state `i`
 (that is, every `n ≥ 1` with `0 < (P ^ n) i i`) is `1`. Equivalently the gcd of the return times of
 every state is `1`. -/
 def IsAperiodic (P : Matrix S S ℝ) : Prop :=
   ∀ i, ∀ d : ℕ, (∀ n : ℕ, 0 < n → 0 < (P ^ n) i i → d ∣ n) → d = 1
-
-/-- `P` is primitive: some positive power of `P` has all entries strictly positive. -/
-def IsPrimitive (P : Matrix S S ℝ) : Prop :=
-  ∃ m : ℕ, 0 < m ∧ ∀ i j, 0 < (P ^ m) i j
 
 /-- `π` is a stationary distribution for `P`: a probability vector (a point of Mathlib's standard
 simplex) with `π ᵥ* P = π`. -/
@@ -128,10 +118,9 @@ lemma IsStationary.sum_mul {π : Convexity.StdSimplex ℝ S} (h : IsStationary P
     ∑ i, π.weights i * P i j = π.weights j :=
   congrFun h j
 
-lemma IsPrimitive.isIrreducible (h : IsPrimitive P) : IsIrreducible P :=
-  fun i j => by
-    obtain ⟨m, -, hm⟩ := h
-    exact ⟨m, hm i j⟩
+/-- In an irreducible stochastic matrix every state reaches every state in some `n ≥ 1` steps. -/
+lemma exists_pow_pos (hirr : P.IsIrreducible) (i j : S) : ∃ n > 0, 0 < (P ^ n) i j :=
+  (Matrix.isIrreducible_iff_exists_pow_pos hirr.nonneg).1 hirr i j
 
 /-! ### Positivity -/
 
@@ -157,10 +146,10 @@ lemma vecMul_pow_eq {u : S → ℝ} (hu : u ᵥ* P = u) (n : ℕ) : u ᵥ* P ^ n
 
 /-- A nonnegative `P`-invariant vector of an irreducible chain that is positive somewhere is
 positive everywhere. -/
-lemma pos_of_isIrreducible (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P) {u : S → ℝ}
+lemma pos_of_isIrreducible (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible) {u : S → ℝ}
     (hu0 : ∀ i, 0 ≤ u i) (hu : ∀ j, ∑ i, u i * P i j = u j) {i₁ : S} (hi₁ : 0 < u i₁)
     (j : S) : 0 < u j := by
-  obtain ⟨n, hn⟩ := hirr i₁ j
+  obtain ⟨n, -, hn⟩ := exists_pow_pos hirr i₁ j
   have h := congrFun (vecMul_pow_eq (funext hu : u ᵥ* P = u) n) j
   rw [Matrix.vecMul_apply_eq_sum] at h
   rw [← h]
@@ -188,7 +177,7 @@ lemma posPart_sum (hP : P ∈ rowStochastic ℝ S) {w : S → ℝ}
 
 /-- If the positive part `u` of a signed `P`-invariant vector is positive somewhere, then `u` and
 the negative part `v` are both positive everywhere. -/
-lemma pos_pair (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P) {u v : S → ℝ}
+lemma pos_pair (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible) {u v : S → ℝ}
     (hu0 : ∀ i, 0 ≤ u i) (hv0 : ∀ i, 0 ≤ v i)
     (hu : ∀ j, ∑ i, u i * P i j = u j) (hv : ∀ j, ∑ i, v i * P i j = v j)
     (hsum : ∑ i, u i = ∑ i, v i) {j₀ : S} (hj₀ : 0 < u j₀) (j : S) : 0 < u j ∧ 0 < v j := by
@@ -203,7 +192,7 @@ lemma pos_pair (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P) {u v : 
 
 /-- **Uniqueness of the stationary distribution** (Saporito Theorem 1.4.25): an irreducible
 stochastic matrix has at most one stationary distribution. -/
-theorem IsStationary.eq_of_isIrreducible (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P)
+theorem IsStationary.eq_of_isIrreducible (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible)
     {π ν : Convexity.StdSimplex ℝ S} (hπ : IsStationary P π) (hν : IsStationary P ν) : ν = π := by
   have hd : ∀ j, ∑ i, (ν.weights i - π.weights i) * P i j = ν.weights j - π.weights j :=
     fun j => by simp only [sub_mul, Finset.sum_sub_distrib, hν.sum_mul j, hπ.sum_mul j]
@@ -384,10 +373,10 @@ lemma exists_tendsto_col [Nonempty S] (hP : P ∈ rowStochastic ℝ S) {m : ℕ}
 /-- **Convergence for a primitive chain**: a primitive stochastic matrix on a nonempty finite state
 space has a stationary distribution `π`, and `(P ^ n) i j → π j` for every `i` and `j`. -/
 theorem exists_isStationary_tendsto_pow_of_isPrimitive [Nonempty S]
-    (hP : P ∈ rowStochastic ℝ S) (hprim : IsPrimitive P) :
+    (hP : P ∈ rowStochastic ℝ S) (hprim : P.IsPrimitive) :
     ∃ π : Convexity.StdSimplex ℝ S, IsStationary P π ∧
       ∀ i j, Tendsto (fun n : ℕ => (P ^ n) i j) atTop (𝓝 (π.weights j)) := by
-  obtain ⟨m, hm, hpos⟩ := hprim
+  obtain ⟨m, hm, hpos⟩ := hprim.exists_pos_pow
   obtain ⟨p, -, hp⟩ := Finset.exists_min_image (Finset.univ : Finset (S × S))
     (fun p => (P ^ m) p.1 p.2) ⟨(Classical.arbitrary S, Classical.arbitrary S), Finset.mem_univ _⟩
   have hε0 : 0 < (P ^ m) p.1 p.2 := hpos p.1 p.2
@@ -430,7 +419,7 @@ def returnTimes (hP : P ∈ rowStochastic ℝ S) (i : S) : AddSubmonoid ℕ wher
 /-- **Irreducible and aperiodic imply primitive**: by Schur's theorem, the return times of each
 state contain all large integers, and irreducibility connects any two states. -/
 theorem isPrimitive_of_isIrreducible_of_isAperiodic (hP : P ∈ rowStochastic ℝ S)
-    (hirr : IsIrreducible P) (hap : IsAperiodic P) : IsPrimitive P := by
+    (hirr : P.IsIrreducible) (hap : IsAperiodic P) : P.IsPrimitive := by
   have hN : ∀ i, ∃ N : ℕ, ∀ n ≥ N, 0 < (P ^ n) i i := fun i => by
     obtain ⟨N, hN⟩ := Nat.exists_mem_closure_of_ge {n : ℕ | 0 < (P ^ n) i i}
     refine ⟨N, fun n hn => ?_⟩
@@ -443,13 +432,13 @@ theorem isPrimitive_of_isIrreducible_of_isAperiodic (hP : P ∈ rowStochastic �
       AddSubmonoid.closure_le.2 fun _ hx => hx
     exact hle hmem
   choose N hN using hN
-  choose a ha using (hirr : ∀ i j, ∃ n : ℕ, 0 < (P ^ n) i j)
+  choose a _ ha using exists_pow_pos hirr
   obtain ⟨N', hN'⟩ : ∃ N' : ℕ, ∀ i, N i ≤ N' :=
     ⟨Finset.univ.sup N, fun i => Finset.le_sup (f := N) (Finset.mem_univ i)⟩
   obtain ⟨A, hA⟩ : ∃ A : ℕ, ∀ i j, a i j ≤ A :=
     ⟨Finset.univ.sup fun p : S × S => a p.1 p.2, fun i j =>
       Finset.le_sup (f := fun p : S × S => a p.1 p.2) (Finset.mem_univ (i, j))⟩
-  refine ⟨N' + A + 1, Nat.succ_pos _, fun i j => ?_⟩
+  refine ⟨hirr.nonneg, N' + A + 1, Nat.succ_pos _, fun i j => ?_⟩
   have h1 := hA i j
   have h2 := hN' j
   have h3 := pow_add_pos hP (ha i j) (hN j (N' + A + 1 - a i j) (by omega))
@@ -511,13 +500,13 @@ lemma lazyChain_pow_pos (hP : P ∈ rowStochastic ℝ S) :
 /-- **Existence of a stationary distribution** for an irreducible stochastic matrix on a nonempty
 finite state space. -/
 theorem exists_isStationary_of_isIrreducible [Nonempty S] (hP : P ∈ rowStochastic ℝ S)
-    (hirr : IsIrreducible P) : ∃ π : Convexity.StdSimplex ℝ S, IsStationary P π := by
-  choose a ha using (hirr : ∀ i j, ∃ n : ℕ, 0 < (P ^ n) i j)
+    (hirr : P.IsIrreducible) : ∃ π : Convexity.StdSimplex ℝ S, IsStationary P π := by
+  choose a _ ha using exists_pow_pos hirr
   obtain ⟨A, hA⟩ : ∃ A : ℕ, ∀ i j, a i j ≤ A :=
     ⟨Finset.univ.sup fun p : S × S => a p.1 p.2, fun i j =>
       Finset.le_sup (f := fun p : S × S => a p.1 p.2) (Finset.mem_univ (i, j))⟩
-  have hprim : IsPrimitive (lazyChain P) :=
-    ⟨A + 1, Nat.succ_pos A, fun i j =>
+  have hprim : (lazyChain P).IsPrimitive :=
+    ⟨fun _ _ => nonneg_of_mem_rowStochastic (lazyChain_mem hP), A + 1, Nat.succ_pos A, fun i j =>
       lazyChain_pow_pos hP (A + 1) (a i j) (by have := hA i j; omega) i j (ha i j)⟩
   obtain ⟨π, hπ, -⟩ := exists_isStationary_tendsto_pow_of_isPrimitive (lazyChain_mem hP) hprim
   refine ⟨π, ?_⟩
@@ -533,14 +522,14 @@ theorem exists_isStationary_of_isIrreducible [Nonempty S] (hP : P ∈ rowStochas
 /-- An irreducible stochastic matrix on a nonempty finite state space has exactly one stationary
 distribution (Saporito Theorem 1.4.25). -/
 theorem existsUnique_isStationary_of_isIrreducible [Nonempty S] (hP : P ∈ rowStochastic ℝ S)
-    (hirr : IsIrreducible P) : ∃! π : Convexity.StdSimplex ℝ S, IsStationary P π :=
+    (hirr : P.IsIrreducible) : ∃! π : Convexity.StdSimplex ℝ S, IsStationary P π :=
   let ⟨π, hπ⟩ := exists_isStationary_of_isIrreducible hP hirr
   ⟨π, hπ, fun _ hν => hπ.eq_of_isIrreducible hP hirr hν⟩
 
 /-- **Convergence to the stationary distribution** (Saporito Theorem 1.4.40): for an irreducible
 aperiodic stochastic matrix and a stationary distribution `π`, `(P ^ n) i j → π j` for all `i`
 and `j`. -/
-theorem tendsto_pow_of_isStationary (hP : P ∈ rowStochastic ℝ S) (hirr : IsIrreducible P)
+theorem tendsto_pow_of_isStationary (hP : P ∈ rowStochastic ℝ S) (hirr : P.IsIrreducible)
     (hap : IsAperiodic P) {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary P π) (i j : S) :
     Tendsto (fun n : ℕ => (P ^ n) i j) atTop (𝓝 (π.weights j)) := by
   haveI := π.nonempty
@@ -557,10 +546,12 @@ variable [MeasurableSpace S] [MeasurableSingletonClass S] (K : S → PMF S)
 
 /-- **Irreducibility of a chain**: the transition matrix of the one-step laws `K` is irreducible
 exactly when every state is reached from every state with positive probability, `0 < ℙ_i(X_n = j)`
-for some `n`. -/
+for some `n ≥ 1`. -/
 theorem isIrreducible_transitionMatrix_iff :
-    IsIrreducible (transitionMatrix K) ↔ ∀ i j, ∃ n : ℕ, 0 < chainLaw K i {ω | ω n = j} := by
-  refine forall₂_congr fun i j => exists_congr fun n => ?_
+    (transitionMatrix K).IsIrreducible ↔ ∀ i j, ∃ n > 0, 0 < chainLaw K i {ω | ω n = j} := by
+  rw [Matrix.isIrreducible_iff_exists_pow_pos fun _ _ =>
+    nonneg_of_mem_rowStochastic (transitionMatrix_mem_rowStochastic K)]
+  refine forall₂_congr fun i j => exists_congr fun n => and_congr_right fun _ => ?_
   simp only [← chainLaw_visit_toReal_eq_pow K i n j, ENNReal.toReal_pos_iff,
     MeasureTheory.measure_lt_top, and_true]
 
@@ -575,7 +566,7 @@ theorem IsStationary.sum_mul_chainLaw {π : Convexity.StdSimplex ℝ S}
 
 /-- **Convergence to equilibrium for a chain** (Saporito Theorem 1.4.40): if the transition matrix
 of `K` is irreducible and aperiodic and `π` is stationary, then `ℙ_i(X_n = j) → π j`. -/
-theorem tendsto_chainLaw_visit (hirr : IsIrreducible (transitionMatrix K))
+theorem tendsto_chainLaw_visit (hirr : (transitionMatrix K).IsIrreducible)
     (hap : IsAperiodic (transitionMatrix K)) {π : Convexity.StdSimplex ℝ S}
     (hπ : IsStationary (transitionMatrix K) π) (i j : S) :
     Tendsto (fun n : ℕ => (chainLaw K i {ω | ω n = j}).toReal) atTop (𝓝 (π.weights j)) := by

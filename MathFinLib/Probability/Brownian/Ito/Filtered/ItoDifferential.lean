@@ -487,6 +487,13 @@ theorem nullAugmentation (h : HasItoDifferential hB T X a σ)
     with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_congr rfl fun j _ ↦ (h2 j t ht).symm]
 
+/-- The values of a process with an Itô differential are measurable up to null sets. -/
+theorem aestronglyMeasurable (h : HasItoDifferential hB T X a σ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {t : ℝ≥0} (ht : t ≤ T) :
+    AEStronglyMeasurable (X t) μ := by
+  obtain ⟨Z, hZa, -, hZ⟩ := (h.nullAugmentation hBc).exists_version hBc le_sup_right
+  exact ((hZa t).mono (Filtration.le _ t)).aestronglyMeasurable.congr (hZ.mono fun ω h ↦ h t ht)
+
 /-- **Linearity**: `d(c X + d Y) = c dX + d dY`. -/
 theorem linearCombination (hX : HasItoDifferential hB T X a σ) (hY : HasItoDifferential hB T Y b τ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (c d : ℝ) :
@@ -1124,7 +1131,7 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
     (hσ : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
     HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation T X a (fun _ ↦ σ) ↔
       ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure
-        + itoContinuousMod T hW.measurable_eval (hσ.toLp _) t ω := by
+        + itoContinuousMod T W (hσ.toLp _) t ω := by
   have h0 : nullsAlg mΩ μ ≤ nullAugmentation ℱ μ 0 := le_sup_right
   have hle (t : ℝ≥0) : ℱ t ≤ nullAugmentation ℱ μ t := le_sup_left
   let hW' := (IsBrownianFamily.singleton hW).nullAugmentation (μ := μ)
@@ -1146,7 +1153,7 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
     filter_upwards [h1, h2] with s h3 h4 using h3.trans h4
   -- the local integral of the version is the `L²` integral
   have hint : ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod (hW'.filtered ()) hw t ω
-      = itoContinuousMod T hW.measurable_eval φ t ω := by
+      = itoContinuousMod T W φ t ω := by
     have hφ : ⇑(FilteredIto.CommonLift.lpLift hle T φ)
         =ᵐ[trimMeasureT (μ := μ) T (nullAugmentation ℱ μ)]
           Function.uncurry w := by
@@ -1206,8 +1213,8 @@ theorem HasItoDifferential.of_ae_eq_add_itoProcessCLM {W X a σ : ℝ≥0 → Ω
     (h : ∀ t ≤ S, X t =ᵐ[μ] fun ω ↦ X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure
       + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω) :
     HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation S X a fun _ ↦ σ := by
-  let N := itoContinuousMod T hW.measurable_eval (hσ.toLp _)
-  have hN {t : ℝ≥0} (ht : t ≤ T) := itoContinuousMod_modification hW T hW.measurable_eval hWc
+  let N := itoContinuousMod T W (hσ.toLp _)
+  have hN {t : ℝ≥0} (ht : t ≤ T) := itoContinuousMod_modification hW T hWc
     (hσ.toLp _) ht
   have hN0 : ∀ᵐ ω ∂μ, N 0 ω = 0 := by
     have h1 := hN zero_le
@@ -1246,7 +1253,7 @@ theorem HasItoDifferential.ae_eq_add_itoProcessCLM {W X σ : ℝ≥0 → Ω → 
       + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω := by
   filter_upwards [(hasItoDifferential_iff_itoContinuousMod hW hWc hX IsStronglyPredictable.const
       (ae_of_all _ fun _ ↦ integrableOn_zero) hσ).mp h,
-    itoContinuousMod_modification hW T hW.measurable_eval hWc (hσ.toLp _) ht] with ω h1 h2
+    itoContinuousMod_modification hW T hWc (hσ.toLp _) ht] with ω h1 h2
   rw [h1 t ht, ← h2, integral_zero, add_zero]
 
 end Differential

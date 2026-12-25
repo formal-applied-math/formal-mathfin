@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -28,10 +28,13 @@ is needed for this approximation theorem.
   reward of every grid rule, and nonnegative.
 * `payoff_le_gridValue`, `european_expectation_le_gridValue`: the grid value is at least the
   immediate payoff (if `W 0 = 0` almost surely) and, for `0 < δ`, the European expectation.
+* `tendsto_stoppingValue_exerciseGrid`: for bounded rewards which are right-continuous in time and
+  positive meshes `δ n → 0`, the values of stopping on the grids tend to the value of stopping at
+  any time.
 * `gridValue_tendsto_americanValue`: for measurable `W` with continuous paths, the grid values at
-  meshes `gridStep n` tend to `americanPutValue`.
+  positive meshes `δ n → 0` tend to `americanPutValue`.
 * `americanValue_eq_sup_gridValues`: under the same hypotheses, `americanPutValue` is the
-  supremum of those grid values.
+  supremum of the grid values at the meshes `gridStep n`.
 * `canonicalGridPrice_tendsto`: for `0 ≤ k`, `canonicalGridPrice k h x T n` tends to
   `canonicalPrice k h x T`.
 
@@ -101,21 +104,42 @@ theorem european_expectation_le_gridValue (hW : Measurable W.uncurry)
     (∫ ω, putReward W K r q σ S (fun _ => T) ω ∂P) ≤ gridAmericanPutValue P 𝓕 W K r q σ S T δ :=
   expectedReward_le_gridValue hW hK hr hS _ (maturity_mem_valuedIn_exerciseGrid 𝓕 T hδ)
 
+/-- **The Bermudan values converge to the American value.** Let the rewards `Z t`, `t ≤ T`, be
+measurable and bounded by `C`, and let `t ↦ Z t ω` be right-continuous on `[0, T]` for almost every
+`ω`. For positive meshes `δ n → 0` the value over the rules that stop on the grid
+`exerciseGrid T (δ n)` converges to the value over all rules bounded by `T`. -/
+theorem tendsto_stoppingValue_exerciseGrid {Z : ℝ≥0 → Ω → ℝ} {C : ℝ}
+    (hZ : ∀ t ≤ T, Measurable (Z t)) (hC : ∀ t ≤ T, ∀ ω, |Z t ω| ≤ C)
+    (hpath : ∀ᵐ ω ∂P, ∀ t ≤ T, ContinuousWithinAt (fun s ↦ Z s ω) (Icc t T) t)
+    {δ : ℕ → ℝ≥0} (hδ : ∀ n, 0 < δ n) (hlim : Tendsto δ atTop (𝓝 0)) :
+    Tendsto (fun n ↦ stoppingValue P 𝓕 Z T (StoppingRule.valuedIn 𝓕 T (exerciseGrid T (δ n)))) atTop
+      (𝓝 (stoppingValue P 𝓕 Z T)) := by
+  have hbd (θ : StoppingRule 𝓕 T) : ∫ ω, Z (θ.time ω) ω ∂P ≤ C := by
+    refine (Real.le_norm_self _).trans ((norm_integral_le_of_norm_le_const (C := C)
+      (ae_of_all _ fun ω ↦ (Real.norm_eq_abs _).trans_le (hC _ (θ.le_horizon ω) _))).trans_eq ?_)
+    simp
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ Eventually.of_forall fun n ↦ ?_⟩
+  · obtain ⟨θ, -, hθ⟩ := exists_lt_of_lt_stoppingValue ha univ_nonempty
+    filter_upwards [(integral_roundUp_tendsto hZ hC hpath θ hδ hlim).eventually_const_lt hθ]
+      with n hn
+    exact hn.trans_le (integral_le_stoppingValue (fun η _ ↦ hbd η) (θ.roundUp_mem_grid (hδ n)))
+  · exact (stoppingValue_le ⟨_, zero_mem_valuedIn_exerciseGrid 𝓕 T (δ n)⟩ fun η _ ↦
+      integral_le_stoppingValue (fun θ _ ↦ hbd θ) (mem_univ η)).trans_lt hb
+
+/-- **The grid values of the put converge to the American put value**, for all positive meshes
+`δ n → 0`. -/
 theorem gridValue_tendsto_americanValue (hW : Measurable W.uncurry)
     (hpaths : ∀ ω, Continuous (fun t => W t ω))
-    (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S) :
-    Tendsto (fun n => gridAmericanPutValue P 𝓕 W K r q σ S T (gridStep n)) atTop
-      (𝓝 (americanPutValue P 𝓕 W K r q σ S T)) := by
-  apply tendsto_order.mpr
-  constructor
-  · intro a ha
-    obtain ⟨θ,-,hθ⟩ := exists_lt_of_lt_stoppingValue ha univ_nonempty
-    have he := expectedReward_roundUp_tendsto (P := P) (q := q) (σ := σ) hW hpaths hK hr hS θ
-    filter_upwards [he.eventually (Ioi_mem_nhds hθ)] with n hn
-    exact hn.trans_le (expectedReward_le_gridValue hW hK hr hS (θ.roundUp (gridStep_pos n))
-      (θ.roundUp_mem_grid (gridStep_pos n)))
-  · intro a ha
-    exact Eventually.of_forall (fun _ => (gridValue_le_value hW hK hr hS).trans_lt ha)
+    (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S)
+    {δ : ℕ → ℝ≥0} (hδ : ∀ n, 0 < δ n) (hlim : Tendsto δ atTop (𝓝 0)) :
+    Tendsto (fun n => gridAmericanPutValue P 𝓕 W K r q σ S T (δ n)) atTop
+      (𝓝 (americanPutValue P 𝓕 W K r q σ S T)) :=
+  tendsto_stoppingValue_exerciseGrid (C := K)
+    (fun _ _ ↦ putReward_measurable hW K r q σ S measurable_const)
+    (fun _ _ ω ↦ (abs_of_nonneg (putReward_nonneg W K r q σ S _ ω)).trans_le
+      (putReward_le_strike W hK hr hS _ ω))
+    (Eventually.of_forall fun ω _ _ ↦
+      (putReward_time_continuous hpaths K r q σ S ω).continuousWithinAt) hδ hlim
 
 /-- The limiting value is also the supremum of these genuine finite-grid values.
 The sequence need not be monotone, since meshes `1/(n+1)` are not nested. -/
@@ -129,7 +153,8 @@ theorem americanValue_eq_sup_gridValues (hW : Measurable W.uncurry)
     rintro _ ⟨n,rfl⟩
     exact gridValue_le_value hW hK hr hS
   apply le_antisymm
-  · exact le_of_tendsto (gridValue_tendsto_americanValue hW hpaths hK hr hS)
+  · exact le_of_tendsto (gridValue_tendsto_americanValue hW hpaths hK hr hS gridStep_pos
+      gridStep_tendsto_zero)
       (Eventually.of_forall (fun n => le_csSup hb ⟨n,rfl⟩))
   · apply csSup_le (range_nonempty _)
     rintro _ ⟨n,rfl⟩
@@ -150,5 +175,6 @@ theorem canonicalGridPrice_tendsto {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact gridValue_tendsto_americanValue (P := μ) (𝓕 := brownianUsualFiltration)
     brownian_completed_measurable continuous_brownian (by norm_num) hk (Real.exp_pos x).le
+    gridStep_pos gridStep_tendsto_zero
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

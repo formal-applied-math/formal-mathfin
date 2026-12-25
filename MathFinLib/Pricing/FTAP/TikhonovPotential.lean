@@ -59,25 +59,20 @@ open MeasureTheory Filter Topology
 section Pointwise
 
 /-- `σ(u) u ≥ -1`: the logistic weight cannot push a negative gain below `-1`. -/
-lemma neg_one_le_logistic_mul (u : ℝ) : -1 ≤ logistic u * u := by
+lemma neg_one_le_sigmoid_mul (u : ℝ) : -1 ≤ Real.sigmoid u * u := by
   rcases le_or_gt 0 u with hu | hu
-  · exact (neg_one_lt_zero.le).trans (mul_nonneg (logistic_pos u).le hu)
-  · have he := Real.exp_pos u
-    have h1 := Real.add_one_le_exp (-u)
-    have h2 : Real.exp u * Real.exp (-u) = 1 := by rw [← Real.exp_add]; simp
-    rw [logistic, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
-    nlinarith [mul_pos he (Real.exp_pos (-u))]
+  · exact (neg_one_lt_zero.le).trans (mul_nonneg (Real.sigmoid_nonneg u) hu)
+  · rw [Real.sigmoid_def, inv_mul_eq_div, le_div_iff₀ (by positivity)]
+    linarith [Real.add_one_le_exp (-u)]
 
 /-- `u⁺ ≤ 2 (σ(u) u + 1)`: a positive gain is paid for by the logistic weight at least half. -/
-lemma max_le_two_mul_logistic_mul_add_one (u : ℝ) : max u 0 ≤ 2 * (logistic u * u + 1) := by
+lemma max_le_two_mul_sigmoid_mul_add_one (u : ℝ) : max u 0 ≤ 2 * (Real.sigmoid u * u + 1) := by
   rcases le_or_gt 0 u with hu | hu
-  · have hσ : 1 / 2 ≤ logistic u := by
-      rw [logistic, div_le_div_iff₀ (by norm_num) (by positivity)]
-      linarith [Real.one_le_exp hu]
+  · have hσ : 2⁻¹ ≤ Real.sigmoid u := Real.sigmoid_zero ▸ Real.sigmoid_le hu
     rw [max_eq_left hu]
-    nlinarith [neg_one_le_logistic_mul u, mul_le_mul_of_nonneg_right hσ hu]
+    nlinarith [neg_one_le_sigmoid_mul u, mul_le_mul_of_nonneg_right hσ hu]
   · rw [max_eq_right hu.le]
-    linarith [neg_one_le_logistic_mul u]
+    linarith [neg_one_le_sigmoid_mul u]
 
 end Pointwise
 
@@ -109,7 +104,7 @@ lemma tendsto_tikhonovPotential_cocompact {ε : ℝ} (hε : 0 < ε) :
 
 lemma hasDerivAt_tikhonovPotential_dir (hρ : Integrable (fun x : F ↦ x) ρ) (ε : ℝ) (θ u : F) :
     HasDerivAt (fun t : ℝ ↦ tikhonovPotential ρ ε (θ + t • u))
-      ((∫ x, logistic (inner ℝ θ x) * inner ℝ u x ∂ρ) + ε * inner ℝ θ u) 0 := by
+      ((∫ x, Real.sigmoid (inner ℝ θ x) * inner ℝ u x ∂ρ) + ε * inner ℝ θ u) 0 := by
   have hq : HasDerivAt (fun t : ℝ ↦ ε / 2 * ‖θ + t • u‖ ^ 2) (ε * inner ℝ θ u) 0 := by
     have hfun : (fun t : ℝ ↦ ε / 2 * ‖θ + t • u‖ ^ 2) =
         fun t : ℝ ↦ ε / 2 * (‖θ‖ ^ 2 + 2 * inner ℝ θ u * t + ‖u‖ ^ 2 * t ^ 2) := by
@@ -130,47 +125,47 @@ lemma hasDerivAt_tikhonovPotential_dir (hρ : Integrable (fun x : F ↦ x) ρ) (
 direction `u`, `∫ σ⟪θ, x⟫ ⟪u, x⟫ ∂ρ + ε ⟪θ, u⟫ = 0`. -/
 lemma integral_logistic_mul_inner_add_eq_zero (hρ : Integrable (fun x : F ↦ x) ρ) {ε : ℝ}
     {θ : F} (hmin : ∀ θ', tikhonovPotential ρ ε θ ≤ tikhonovPotential ρ ε θ') (u : F) :
-    (∫ x, logistic (inner ℝ θ x) * inner ℝ u x ∂ρ) + ε * inner ℝ θ u = 0 := by
+    (∫ x, Real.sigmoid (inner ℝ θ x) * inner ℝ u x ∂ρ) + ε * inner ℝ θ u = 0 := by
   have hmin0 : IsLocalMin (fun t : ℝ ↦ tikhonovPotential ρ ε (θ + t • u)) 0 :=
     Filter.Eventually.of_forall fun t ↦ by simp only [zero_smul, add_zero]; exact hmin _
   exact hmin0.hasDerivAt_eq_zero (hasDerivAt_tikhonovPotential_dir hρ ε θ u)
 
 omit [FiniteDimensional ℝ F] [BorelSpace F] [IsProbabilityMeasure ρ] in
 lemma integrable_logistic_smul (hρ : Integrable (fun x : F ↦ x) ρ) (θ : F) :
-    Integrable (fun x : F ↦ logistic (inner ℝ θ x) • x) ρ := by
+    Integrable (fun x : F ↦ Real.sigmoid (inner ℝ θ x) • x) ρ := by
   refine Integrable.mono' hρ.norm
-    ((continuous_logistic.comp_aestronglyMeasurable
+    ((continuous_sigmoid.comp_aestronglyMeasurable
       ((continuous_const.inner continuous_id).comp_aestronglyMeasurable
         hρ.aestronglyMeasurable)).smul hρ.aestronglyMeasurable)
     (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (logistic_pos _)]
-  exact mul_le_of_le_one_left (norm_nonneg _) (logistic_lt_one _).le
+  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.sigmoid_pos _)]
+  exact mul_le_of_le_one_left (norm_nonneg _) (Real.sigmoid_le_one _)
 
 omit [FiniteDimensional ℝ F] [BorelSpace F] [IsProbabilityMeasure ρ] in
 lemma integrable_logistic_mul_inner (hρ : Integrable (fun x : F ↦ x) ρ) (θ u : F) :
-    Integrable (fun x : F ↦ logistic (inner ℝ θ x) * inner ℝ u x) ρ := by
+    Integrable (fun x : F ↦ Real.sigmoid (inner ℝ θ x) * inner ℝ u x) ρ := by
   have hm : AEStronglyMeasurable (fun x : F ↦ inner ℝ u x) ρ :=
     (continuous_const.inner continuous_id).comp_aestronglyMeasurable hρ.aestronglyMeasurable
   refine Integrable.mono' (hρ.norm.const_mul ‖u‖)
-    ((continuous_logistic.comp_aestronglyMeasurable
+    ((continuous_sigmoid.comp_aestronglyMeasurable
       ((continuous_const.inner continuous_id).comp_aestronglyMeasurable
         hρ.aestronglyMeasurable)).mul hm)
     (Filter.Eventually.of_forall fun x ↦ ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (logistic_pos _)]
-  calc logistic (inner ℝ θ x) * |inner ℝ u x| ≤ 1 * (‖u‖ * ‖x‖) :=
-        mul_le_mul (logistic_lt_one _).le (abs_real_inner_le_norm u x) (abs_nonneg _) zero_le_one
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.sigmoid_pos _)]
+  calc Real.sigmoid (inner ℝ θ x) * |inner ℝ u x| ≤ 1 * (‖u‖ * ‖x‖) :=
+        mul_le_mul (Real.sigmoid_le_one _) (abs_real_inner_le_norm u x) (abs_nonneg _) zero_le_one
     _ = ‖u‖ * ‖x‖ := one_mul _
 
 /-- **First-order condition** at a minimiser of the regularised potential, vector form:
 `∫ σ⟪θ, x⟫ • x ∂ρ + ε • θ = 0`. -/
 theorem integral_logistic_smul_add_smul_eq_zero (hρ : Integrable (fun x : F ↦ x) ρ) {ε : ℝ}
     {θ : F} (hmin : ∀ θ', tikhonovPotential ρ ε θ ≤ tikhonovPotential ρ ε θ') :
-    ∫ x, logistic (inner ℝ θ x) • x ∂ρ + ε • θ = 0 := by
+    ∫ x, Real.sigmoid (inner ℝ θ x) • x ∂ρ + ε • θ = 0 := by
   refine (inner_self_eq_zero (𝕜 := ℝ)).mp ?_
   have hG := integrable_logistic_smul hρ θ
-  have hu (u : F) : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ + ε • θ) u = 0 := by
-    have h1 : inner ℝ (∫ x, logistic (inner ℝ θ x) • x ∂ρ) u =
-        ∫ x, logistic (inner ℝ θ x) * inner ℝ u x ∂ρ := by
+  have hu (u : F) : inner ℝ (∫ x, Real.sigmoid (inner ℝ θ x) • x ∂ρ + ε • θ) u = 0 := by
+    have h1 : inner ℝ (∫ x, Real.sigmoid (inner ℝ θ x) • x ∂ρ) u =
+        ∫ x, Real.sigmoid (inner ℝ θ x) * inner ℝ u x ∂ρ := by
       rw [real_inner_comm u, ← integral_inner (𝕜 := ℝ) hG u]
       simp_rw [real_inner_smul_right]
     rw [inner_add_left, h1, real_inner_smul_left]
@@ -185,9 +180,9 @@ theorem mul_norm_sq_le_one (hρ : Integrable (fun x : F ↦ x) ρ) {ε : ℝ}
   have h := integral_logistic_mul_inner_add_eq_zero hρ hmin θ
   rw [real_inner_self_eq_norm_sq] at h
   have hint := integrable_logistic_mul_inner hρ θ θ
-  have : -1 ≤ ∫ x, logistic (inner ℝ θ x) * inner ℝ θ x ∂ρ := by
+  have : -1 ≤ ∫ x, Real.sigmoid (inner ℝ θ x) * inner ℝ θ x ∂ρ := by
     calc (-1 : ℝ) = ∫ _ : F, (-1 : ℝ) ∂ρ := by simp
-      _ ≤ _ := integral_mono (integrable_const _) hint fun x ↦ neg_one_le_logistic_mul _
+      _ ≤ _ := integral_mono (integrable_const _) hint fun x ↦ neg_one_le_sigmoid_mul _
   linarith
 
 /-- **The gain of an escaping minimiser has bounded positive part**: `∫ ⟪θ_ε, x⟫⁺ ∂ρ ≤ 2`. -/
@@ -198,9 +193,9 @@ theorem integral_posPart_inner_le_two (hρ : Integrable (fun x : F ↦ x) ρ) {�
   rw [real_inner_self_eq_norm_sq] at h
   have hint := integrable_logistic_mul_inner hρ θ θ
   have hle : ∫ x, max (inner ℝ θ x) 0 ∂ρ ≤
-      ∫ x, 2 * (logistic (inner ℝ θ x) * inner ℝ θ x + 1) ∂ρ :=
+      ∫ x, 2 * (Real.sigmoid (inner ℝ θ x) * inner ℝ θ x + 1) ∂ρ :=
     integral_mono (integrable_posPart_inner ρ (fun x : F ↦ x) hρ θ)
-      ((hint.add (integrable_const _)).const_mul 2) fun x ↦ max_le_two_mul_logistic_mul_add_one _
+      ((hint.add (integrable_const _)).const_mul 2) fun x ↦ max_le_two_mul_sigmoid_mul_add_one _
   rw [integral_const_mul, integral_add hint (integrable_const _)] at hle
   simp only [integral_const, probReal_univ, smul_eq_mul, one_mul] at hle
   nlinarith [mul_nonneg hε (sq_nonneg ‖θ‖)]
@@ -211,7 +206,7 @@ theorem inner_eq_zero_of_inner_ae_eq_zero (hρ : Integrable (fun x : F ↦ x) ρ
     (hε : 0 < ε) {θ : F} (hmin : ∀ θ', tikhonovPotential ρ ε θ ≤ tikhonovPotential ρ ε θ')
     {u : F} (hu : ∀ᵐ x ∂ρ, inner ℝ u x = (0 : ℝ)) : inner ℝ θ u = 0 := by
   have h := integral_logistic_mul_inner_add_eq_zero hρ hmin u
-  have h0 : ∫ x, logistic (inner ℝ θ x) * inner ℝ u x ∂ρ = 0 :=
+  have h0 : ∫ x, Real.sigmoid (inner ℝ θ x) * inner ℝ u x ∂ρ = 0 :=
     integral_eq_zero_of_ae (by filter_upwards [hu] with x hx; simp [hx])
   rw [h0, zero_add] at h
   exact (mul_eq_zero.mp h).resolve_left hε.ne'

@@ -107,7 +107,7 @@ theorem optimalGridRule_payoffs_tendsto (hW : Measurable W.uncurry) (ha : Adapte
       (fun n => gridAmericanPutValue P 𝓕 W K r q σ S T (gridStep n)) :=
     funext (fun n => optimalGridRule_attains_value hW ha hK hr hS (gridStep_pos n))
   rw [he]
-  exact gridValue_tendsto_americanValue hW hpaths hK hr hS
+  exact gridValue_tendsto_americanValue hW hpaths hK hr hS gridStep_pos gridStep_tendsto_zero
 
 /-- The optimal grid rule of the canonical model (strike `1`, rates `k` and `h`, volatility
 `Real.sqrt 2`, spot `Real.exp x`, horizon `T`) at grid step `gridStep n`. -/

@@ -6,7 +6,6 @@ Authors: Robert Martin
 module
 
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
-public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.PositiveExerciseBoundary
 public import Mathlib.Analysis.Asymptotics.Defs
 
 /-!

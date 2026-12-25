@@ -655,7 +655,7 @@ theorem HolderCoeff.exists_isSDESolution_of_lintegral_sq_ne_top (hc : HolderCoef
     have hm : Measurable fun ω ↦ ‖X s ω - Z (φ n) s ω‖ₑ :=
       (((hX s).sub ((hZ (φ n)).adapted s)).mono (ℱ.le s)).eNorm
     refine (ENNReal.pow_le_pow_left_iff two_ne_zero).1 ?_
-    refine (sq_lintegral_le_measure_univ_mul hm.aemeasurable).trans ?_
+    refine (sq_lintegral_le_measure_univ_mul _ _).trans ?_
     rw [measure_univ, one_mul]
     refine (hsq n s hs).trans ?_
     have h22 : (2 ^ 2 : ℝ≥0∞) = 4 := by norm_num
@@ -739,7 +739,8 @@ theorem IsHolderCoeff.exists_isScalarSDESolution (hc : IsHolderCoeff b σ)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {y : Ω → ℝ} (hy : Measurable[ℱ 0] y) :
     ∃ X, ∀ T, IsScalarSDESolution hB b σ T y X := by
-  obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc (measurable_fun_unit hy)
+  obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc
+    (@Measurable.of_eval _ _ _ (ℱ 0) _ _ fun _ ↦ hy)
   exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
 
 end Existence

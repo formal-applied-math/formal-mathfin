@@ -49,7 +49,7 @@ open scoped NNReal ENNReal
 
 namespace MathFinLib.IsPoissonProcess
 
-variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
+variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω}
   {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hN : IsPoissonProcess N rate P) (hr : 0 < rate)
 
 include hN hr
@@ -85,6 +85,7 @@ theorem gap_iid {X : ℕ → Ω → ℝ} (c : ℝ) (hm : ∀ k, Measurable (X k)
       (∀ k, IdentDistrib (fun ω ↦ c * interarrival N k ω - X k ω)
         (fun ω ↦ c * interarrival N 0 ω - X 0 ω) P P) ∧
       IndepFun (interarrival N 0) (X 0) P := by
+  have := hN.isProbabilityMeasure
   obtain ⟨hwait, hlaw⟩ := hN.interarrival_iid hr
   have ht := measurable_interarrival hN
   have htx := hN.indepFun_interarrival hind
@@ -111,6 +112,7 @@ theorem cramerLundberg_ruin_le {X : ℕ → Ω → ℝ} {c R : ℝ} (u : ℝ)
     (hadj : IsLundbergAdjustmentCoefficient rate c R fun r ↦ mgf (X 0) P r) :
     P {ω | ∃ t : ℝ≥0, cramerLundbergSurplus u c N X t ω < 0}
       ≤ ENNReal.ofReal (Real.exp (-R * u)) := by
+  have := hN.isProbabilityMeasure
   have hmgf (r : ℝ) : ∫ x, Real.exp (r * x) ∂P.map (X 0) = mgf (X 0) P r :=
     integral_map (hm 0).aemeasurable (by fun_prop)
   have hF : Integrable (fun x ↦ Real.exp (R * x)) (P.map (X 0)) := by

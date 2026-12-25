@@ -980,12 +980,12 @@ integral, and the orthogonality argument that identifies the representation.
 ### `𝓕_a`-linearity of a stochastic integral, by simple-process density
 
 The shape: build the two sides as continuous linear maps and equalize them on the dense range of
-simple-process assemblies via `DenseRange.equalizer`, exactly as `Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`'s
-`itoProcessCLM_eq_condExpL2` (:134, the `DenseRange.equalizer` call at :144) and
-`itoProcessCLM_terminal_eq` (:213, at :216) already do. Both are worth reading as templates before
+simple-process assemblies via `DenseRange.equalizer`, exactly as
+`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`'s `itoProcessCLM_zero_time` and
+`itoProcessCLM_eq_terminal_of_ge` already do. Both are worth reading as templates before
 writing a third instance of this technique.
 
-The wrinkle that made it non-obvious (`Probability/Brownian/Ito/ItoIntegralLocality.lean`, Task 2): multiplying an
+The wrinkle that made it non-obvious (`Probability/Brownian/Ito/Filtered/CommonLocality.lean`): multiplying an
 Itô integrand by a merely `𝓕_a`-measurable `Z` is *not* predictable. Predictability of
 `(t,ω) ↦ Z ω` would need `Z` to be `𝓕_0`-measurable, and the trim measure `trim_T` charges the whole
 band `(0,a]`, not just `{0}`, so no a.e.-equal predictable representative exists either. The statement
@@ -999,12 +999,12 @@ the definition. The unconditional a.e. form is `coeFn_smulAdapted_afterFactor`.
 
 Extracted along the way: `mulBddCLM` — multiplication by a bounded measurable function as a CLM on
 `Lp ℝ 2 ν`, for an arbitrary measure and σ-algebra. Mathlib has no such operator; both scalings in
-`ItoIntegralLocality.lean` are instances of it.
+`CommonLocality.lean` are instances of it.
 
 ### An unbounded multiplier, without truncation machinery
 
 The obvious route to extend the bounded-`Z` result to unbounded `Z` is `clampM` plus dominated
-convergence. `itoIntegralCLM_smulAdapted_of_memLp` (`Probability/Brownian/Ito/ItoIntegralLocality.lean`) doesn't
+convergence. `itoIntegralCLM_smulAdapted_of_memLp` (`Probability/Brownian/Ito/Filtered/CommonLocality.lean`) doesn't
 do that: for each `M : ℕ`, let `A = {|Z| ≤ M} ∈ 𝓕_a` and apply the *bounded* theorem twice — once
 factoring `𝟙_A` (bound `1`) against the sample-side integrand, once factoring `𝟙_A · Z` (bound `M`)
 against the trim-side one. The two scaled results coincide a.e. (both reduce to `𝟙_{a<t}·𝟙_A·Z·φ`), so

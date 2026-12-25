@@ -5,14 +5,16 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.BrownianBellman
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.IndependentIncrements
 public import
   MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.BrownianUsualTransition
 
 /-! # The same Gaussian Snell-envelope prices in the raw and usual Brownian filtrations
 
-Finite-grid identification and convergence remove the classical-solution premise
-from raw/usual American-value equality at positive spot.
+The grid prices computed in the raw and in the usual Brownian filtration are the same numbers. The
+American put value does not depend on the filtration at all
+(`americanPutValue_eq_brownianAmericanPut`), so the raw and the usual one agree at every positive
+spot, with no classical solution assumed.
 
 ## Main results
 
@@ -21,8 +23,8 @@ from raw/usual American-value equality at positive spot.
   `exp x`.
 * `brownianGridPrice_tendsto_usual`: for `0 ≤ K`, `0 ≤ r`, the grid prices along the meshes
   `gridStep n` converge to the usual-filtration American put price at spot `exp x`.
-* `brownianUsualAmericanPut_eq_raw_of_pos`: for `0 ≤ K`, `0 ≤ r` and `S > 0`, with no classical
-  solution assumed, the usual and raw American put values agree.
+* `brownianUsualAmericanPut_eq_raw_of_pos`: for `S > 0` and every real strike, rate, dividend yield
+  and volatility, the usual and raw American put values agree.
 * `brownianGridPrice_tendsto_canonical`: for `0 ≤ k`, the normalized grid prices converge to the
   canonical price.
 
@@ -65,16 +67,16 @@ theorem brownianGridPrice_tendsto_usual {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 
     funext (fun n => brownianGridPrice_eq_usualGridValue hK hr T (gridStep_pos n) x)
   rw [he]
   exact gridValue_tendsto_americanValue brownian_completed_measurable continuous_brownian hK hr
-      (Real.exp_pos x).le
+      (Real.exp_pos x).le gridStep_pos gridStep_tendsto_zero
 
-/-- No classical solution, volatility sign, or dividend restriction is needed. -/
-theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ}
-    (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 < S) (T : ℝ≥0) :
-    brownianUsualAmericanPut K r q σ S T = brownianAmericanPut K r q σ S T := by
-  have he := tendsto_nhds_unique
-    (brownianGridPrice_tendsto_usual (q := q) (σ := σ) hK hr T (Real.log S))
-    (brownianGridPrice_tendsto (q := q) (σ := σ) hK hr T (Real.log S))
-  simpa only [Real.exp_log hS] using he
+/-- The raw and the usual Brownian filtration give the same American put value, for every positive
+spot and every real strike, rate, dividend yield and volatility: `brownian` is a Brownian motion for
+both, and the value depends on nothing else. -/
+theorem brownianUsualAmericanPut_eq_raw_of_pos {K r q σ S : ℝ} (hS : 0 < S) (T : ℝ≥0) :
+    brownianUsualAmericanPut K r q σ S T = brownianAmericanPut K r q σ S T :=
+  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
+  americanPutValue_eq_brownianAmericanPut (P := completedMeasure gaussianLimit)
+    (𝓕 := brownianUsualFiltration) brownian_usual_filtered continuous_brownian hS T
 
 theorem brownianGridPrice_tendsto_canonical {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
     Tendsto (fun n => brownianGridPrice 1 k h (Real.sqrt 2) T (gridStep n) x)

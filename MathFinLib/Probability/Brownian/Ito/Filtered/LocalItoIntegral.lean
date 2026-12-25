@@ -221,14 +221,14 @@ theorem continuousMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ)
     {φ ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hEq : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ τ p.2 → φ p = ψ p) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ ω → itoContinuousMod T hB.measurable_eval φ t ω =
-      itoContinuousMod T hB.measurable_eval ψ t ω := by
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ ω → itoContinuousMod T B φ t ω =
+      itoContinuousMod T B ψ t ω := by
   have hK : stopKernel T hτ φ = stopKernel T hτ ψ := by
     refine Lp.ext ?_
     filter_upwards [coeFn_stopKernel T hτ φ, coeFn_stopKernel T hτ ψ, hEq] with p hφ hψ hp
     by_cases ht : p.1 ≤ τ p.2 <;> simp [hφ, hψ, stopFactor_apply, ht, hp]
-  filter_upwards [itoContinuousMod_stopKernel hB T hB.measurable_eval hBc hτ φ,
-    itoContinuousMod_stopKernel hB T hB.measurable_eval hBc hτ ψ] with ω hφ hψ t ht hle
+  filter_upwards [itoContinuousMod_stopKernel hB T hBc hτ φ,
+    itoContinuousMod_stopKernel hB T hBc hτ ψ] with ω hφ hψ t ht hle
   rw [hK] at hφ
   simpa only [min_eq_left hle] using (hφ t ht).symm.trans (hψ t ht)
 
@@ -236,8 +236,8 @@ theorem continuousMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
 theorem energyMod_agree (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) (n k : ℕ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T σ n ω → t ≤ energyStop T σ k ω →
-      itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω =
-        itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ k) t ω := by
+      itoContinuousMod T B (energyKernel (μ := μ) hσ n) t ω =
+        itoContinuousMod T B (energyKernel (μ := μ) hσ k) t ω := by
   have hStop := (isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hσ k)
   have hEq : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
       p.1 ≤ min (energyStop T σ n p.2) (energyStop T σ k p.2) →
@@ -249,15 +249,16 @@ theorem energyMod_agree (hB : IsFilteredPreBrownian B ℱ μ)
   filter_upwards [continuousMod_eq_until hB hBc hStop hEq] with ω h t ht hn hk
   exact h t ht (le_min hn hk)
 
-/-- The local integral, using the continuous `L²` integral at a level above the energy used. -/
-def localItoMod (hB : IsFilteredPreBrownian B ℱ μ) (hσ : PathwiseSquareIntegrable ℱ T σ)
+/-- The local integral, using the continuous `L²` integral at a level above the energy used. The
+first argument says which Brownian motion is integrated against, and under which law. -/
+def localItoMod (_hB : IsFilteredPreBrownian B ℱ μ) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
-  itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ ⌈energy T σ t ω⌉₊) t ω
+  itoContinuousMod T B (energyKernel (μ := μ) hσ ⌈energy T σ t ω⌉₊) t ω
 
 theorem localItoMod_eq_energyMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) :
     ∀ᵐ ω ∂μ, ∀ n, ∀ t ≤ T, t ≤ energyStop T σ n ω → localItoMod hB hσ t ω =
-      itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω := by
+      itoContinuousMod T B (energyKernel (μ := μ) hσ n) t ω := by
   filter_upwards [ae_all_iff.mpr fun n ↦ ae_all_iff.mpr fun k ↦ energyMod_agree hB hBc hσ n k]
     with ω h n t ht hn
   have hCeil : energy T σ t ω < (⌈energy T σ t ω⌉₊ : ℝ) + 1 :=
@@ -268,7 +269,7 @@ theorem localItoMod_continuousOn (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) :
     ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ localItoMod hB hσ t ω) (Set.Icc 0 T) := by
   filter_upwards [localItoMod_eq_energyMod hB hBc hσ,
-    ae_all_iff.mpr fun n ↦ itoContinuousMod_continuousOn hB T hB.measurable_eval hBc
+    ae_all_iff.mpr fun n ↦ itoContinuousMod_continuousOn hB T hBc
       (energyKernel (μ := μ) hσ n)] with ω h hc
   obtain ⟨n, hn⟩ := exists_nat_ge (energy T σ T ω)
   refine (hc n).congr fun t ht ↦ h n t ht.2 ?_
@@ -282,14 +283,14 @@ theorem localItoMod_isStronglyPredictable (hB : IsFilteredPreBrownian B ℱ μ)
     (energy_stronglyAdapted hσ)
     (fun ω _ ↦ (energy_continuous hσ ω).continuousWithinAt)
   exact (measurable_apply_countable (mΩ := ℱ.predictable)
-    (f := fun n p ↦ itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) p.1 p.2)
-    (fun n ↦ (itoContinuousMod_isStronglyPredictable hB T hB.measurable_eval hBc _).measurable)
+    (f := fun n p ↦ itoContinuousMod T B (energyKernel (μ := μ) hσ n) p.1 p.2)
+    (fun n ↦ (itoContinuousMod_isStronglyPredictable hB T hBc _).measurable)
     (Nat.measurable_ceil.comp hEnergy.measurable)).stronglyMeasurable
 
 theorem localItoMod_zero_ae (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ) :
     localItoMod hB hσ 0 =ᵐ[μ] 0 := by
-  have hMod := itoContinuousMod_modification hB T hB.measurable_eval hBc
+  have hMod := itoContinuousMod_modification hB T hBc
     (energyKernel (μ := μ) hσ 0) (t := 0) zero_le
   rw [CommonProcessGeneral.itoProcessCLM_zero_time] at hMod
   filter_upwards [hMod, Lp.coeFn_zero ℝ 2 μ, localItoMod_eq_energyMod hB hBc hσ]
@@ -306,14 +307,14 @@ theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrowni
   let ψ := stopKernel T hτ φ
   have hMart := martingale_min_of_martingale
     (CommonProcessGeneral.itoProcess_martingale hB T ψ) T
-  refine hMart.congr_ae (IsStronglyProgressive.stronglyAdapted_stoppedProcess
+  refine hMart.congr (IsStronglyProgressive.stronglyAdapted_stoppedProcess
     (localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive hτ.isStoppingTime)
     fun t ↦ ?_
   let r := min t T
   have hr : r ≤ T := min_le_right _ _
   filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T ψ r,
-    itoContinuousMod_modification hB T hB.measurable_eval hBc ψ hr,
-    itoContinuousMod_stopKernel hB T hB.measurable_eval hBc hτ φ,
+    itoContinuousMod_modification hB T hBc ψ hr,
+    itoContinuousMod_stopKernel hB T hBc hτ φ,
     localItoMod_eq_energyMod hB hBc hσ] with ω hRep hVer hStop hLoc
   have hClock : min r (τ ω) = min t (τ ω) := by
     rw [show r = min t T from rfl, min_assoc, min_eq_right ((hτn ω).trans (energyStop_le n ω))]
@@ -335,14 +336,14 @@ theorem localItoMod_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
     (hφ : ⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ] Function.uncurry σ) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hσ t ω = itoContinuousMod T hB.measurable_eval φ t ω := by
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB hσ t ω = itoContinuousMod T B φ t ω := by
   have hK (n : ℕ) : energyKernel (μ := μ) hσ n = stopKernel T (isStop_energyStop hσ n) φ := by
     refine Lp.ext ?_
     filter_upwards [coe_energyKernel (μ := μ) hσ n, coeFn_stopKernel T (isStop_energyStop hσ n) φ,
       hφ] with p h₁ h₂ h₃
     by_cases hp : p.1 ≤ energyStop T σ n p.2 <;>
       simp [h₁, h₂, h₃, energyTrunc_apply, stopFactor_apply, Function.uncurry, hp]
-  have hStop (n : ℕ) := itoContinuousMod_stopKernel hB T hB.measurable_eval hBc
+  have hStop (n : ℕ) := itoContinuousMod_stopKernel hB T hBc
     (isStop_energyStop hσ n) φ
   filter_upwards [localItoMod_eq_energyMod hB hBc hσ, ae_all_iff.mpr hStop] with ω h₁ h₂ t ht
   obtain ⟨n, hn⟩ := exists_nat_ge (energy T σ t ω)
@@ -359,8 +360,8 @@ theorem localItoMod_eq_until (hB : IsFilteredPreBrownian B ℱ μ)
     ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ ω → localItoMod hB hσ t ω = localItoMod hB hψ t ω := by
   have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ τ ω → t ≤ energyStop T σ n ω →
       t ≤ energyStop T ψ n ω →
-      itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω =
-        itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω := by
+      itoContinuousMod T B (energyKernel (μ := μ) hσ n) t ω =
+        itoContinuousMod T B (energyKernel (μ := μ) hψ n) t ω := by
     let ρ := fun ω ↦ min (τ ω) (min (energyStop T σ n ω) (energyStop T ψ n ω))
     have hρ := hτ.min_of_isStop ((isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n))
     have hTrunc : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ ρ p.2 →

@@ -93,15 +93,6 @@ section Preorder
 variable {Ω I : Type*} {m : MeasurableSpace Ω} [Preorder I] {Q : Measure Ω} {𝓖 : Filtration I m}
   [SigmaFiniteFiltration Q 𝓖] {X Y : I → Ω → ℝ}
 
-/-- An adapted process which is a version of a supermartingale is a supermartingale. -/
-theorem Supermartingale.congr_ae (hX : Supermartingale X 𝓖 Q) (hY : StronglyAdapted 𝓖 Y)
-    (h : ∀ t, X t =ᵐ[Q] Y t) : Supermartingale Y 𝓖 Q :=
-  supermartingale_of_setIntegral_le hY (fun t ↦ (hX.integrable t).congr (h t))
-    fun s t hst A hA ↦ by
-    rw [← integral_congr_ae (ae_restrict_of_ae (h t)),
-      ← integral_congr_ae (ae_restrict_of_ae (h s))]
-    exact hX.setIntegral_le hst hA
-
 /-- If a supermartingale is at least `f` at the time `T`, and `f` is integrable and known at
 `t ≤ T`, then it is at least `f` at `t`. -/
 theorem Supermartingale.ae_le_of_ae_le {f : Ω → ℝ} (hX : Supermartingale X 𝓖 Q) {t T : I}
@@ -722,7 +713,7 @@ private lemma IsCommonSupermartingale.exists_isCadlagIncreasing_of_approx
     · simp only [indicator_of_notMem hω]
       exact monotone_const
   · have := (h𝒬 R hR).isProb
-    refine (hlim hR).1.congr_ae (fun t ↦ ?_) fun t ↦ ?_
+    refine (hlim hR).1.congr (fun t ↦ ?_) fun t ↦ ?_
     · exact ((ha _).add ((hC₀a _).indicator (hBm _))).mono (𝓕.mono (min_le_left t T))
     · filter_upwards [(h𝒬 R hR).ac.ae_le hC₀0] with ω h
       simp only [Pi.add_apply, indicator_of_mem (show ω ∈ B from h), hC₀]

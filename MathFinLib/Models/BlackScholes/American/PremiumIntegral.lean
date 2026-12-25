@@ -62,8 +62,10 @@ The rate satisfies `r ≥ 0` and the yield `q` is any real number, unless a cond
   `brownianUsualExerciseBoundary_integral_equation`: the integral equation of the boundary, under
   the same conditions. Uniqueness of its solution is not proved.
 * `MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium`,
-  `MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPrice_iff`: the premium formula
-  and its sign for the prices of the Black–Scholes market under its Girsanov pricing measure.
+  `MathFinLib.Contracts.BlackScholes.price_europeanPut_lt_americanPrice_iff`,
+  `MathFinLib.Contracts.BlackScholes.americanPrice_le_price_europeanPut_add_interest`: the premium
+  formula, its sign and the bound `K (1 - e^{-rT})` for the prices of the Black–Scholes market under
+  its Girsanov pricing measure.
 * `exerciseThreshold_eq_brownianUsualExerciseBoundary`: every filtered Brownian motion with
   continuous paths has the same exercise boundary.
 
@@ -570,8 +572,8 @@ theorem americanPutValue_eq_bsDivPutPrice_add_carry (hW : IsFilteredPreBrownian 
     have : (fun ω ↦ brownianUsualAmericanPut K r q σ (gbmValue S (r - q) σ 0 (W 0 ω)) T) =ᵐ[P]
         fun _ ↦ americanPutValue P 𝓕 W K r q σ S T := by
       filter_upwards [hzero] with ω hω
-      rw [americanPutValue_eq_brownianAmericanPut hW hpaths hK.le hr hS T,
-        ← brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hS T]
+      rw [americanPutValue_eq_brownianAmericanPut hW hpaths hS T,
+        ← brownianUsualAmericanPut_eq_raw_of_pos hS T]
       simp [gbmValue, hω]
     rw [integral_congr_ae this]
     simp
@@ -660,8 +662,8 @@ theorem exerciseThreshold_eq_brownianUsualExerciseBoundary (hW : IsFilteredPreBr
     · rw [value_at_zero_spot hWm hW.toIsPreBrownianReal.eval_zero_ae_eq_zero hK hr]
       let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
       exact (value_at_zero_spot (P := μ) brownian_completed_measurable hz hK hr).symm
-    · rw [americanPutValue_eq_brownianAmericanPut hW hpaths hK hr hS,
-        brownianUsualAmericanPut_eq_raw_of_pos hK hr hS]
+    · rw [americanPutValue_eq_brownianAmericanPut hW hpaths hS,
+        brownianUsualAmericanPut_eq_raw_of_pos hS]
   have hset : exerciseSet P 𝓕 W K r q σ T = {S | 0 ≤ S ∧ S ≤ K ∧
       brownianUsualAmericanPut K r q σ S T = K - S} := by
     ext S
@@ -1080,7 +1082,7 @@ theorem brownianUsualExerciseBoundary_integral_equation_dividend {K r q σ : ℝ
   have hb := brownianUsualExerciseBoundary_pos hK hr hσ h τ
   rw [← americanPutValue_eq_bsDivPutFormula_add_integral brownian_filtered continuous_brownian hK hr
     hσ h hb hτ, ← brownianUsualAmericanPut_boundary hK.le hr τ,
-    brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hb, brownianAmericanPut]
+    brownianUsualAmericanPut_eq_raw_of_pos hb, brownianAmericanPut]
 
 /-- **The integral equation of the exercise boundary.** For `K, r, σ > 0` and every time to maturity
 `τ > 0`, the exercise boundary `b` of the American put without dividends satisfies
@@ -1130,8 +1132,9 @@ theorem americanPrice_eq_price_europeanPut_add_premium (hWmeas : ∀ t, Measurab
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
   have hB := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
   have hBc (ω : Ω) := continuous_girsanovDriver (hpaths ω) ((m - r) / σ) H
-  rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
-    ← americanPutValue_eq_brownianAmericanPut hB hBc hK.le hr hS T,
+  rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ hS K
+      (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH),
+    ← americanPutValue_eq_brownianAmericanPut hB hBc hS T,
     americanPutValue_eq_bsPutPrice_add_premium hB hBc hK hr hσ hS T,
     price_europeanPut_eq_bsPutPrice hW hWmeas hTH hσ.ne' (NNReal.coe_pos.mpr hT)]
   congr 1
@@ -1141,12 +1144,36 @@ theorem americanPrice_eq_price_europeanPut_add_premium (hWmeas : ∀ t, Measurab
   have hu0 : (u.toNNReal : ℝ) = u := Real.coe_toNNReal _ hu.1
   have hasset (ω : Ω) : (market μ hWmeas S_0 m r σ).asset () u.toNNReal ω =
       gbmValue S_0 r σ u (girsanovDriver W ((m - r) / σ) H u.toNNReal ω) := by
-    change S_0 * Real.exp ((m - σ ^ 2 / 2) * (u.toNNReal : ℝ) + σ * W u.toNNReal ω) = _
-    rw [gbmValue, girsanovDriver, min_eq_left huH, hu0]
-    congr 2
-    field_simp
-    ring
+    rw [asset_market_eq_gbmValue hWmeas hσ.ne' huH, hu0]
   simp only [hasset]
+
+/-- **Early exercise is worth at most the interest on the strike.** Under the same hypotheses the
+American price of the put is at most the price of the European put plus `K (1 - e^{-rT})`: in
+`americanPrice_eq_price_europeanPut_add_premium` a probability is at most one. -/
+theorem americanPrice_le_price_europeanPut_add_interest (hWmeas : ∀ t, Measurable (W t))
+    (hW : IsPreBrownianReal W μ) (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {S_0 m r σ K : ℝ}
+    {T H : ℝ≥0} (hσ : 0 < σ) (hTH : T ≤ H) (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S_0) (hT : 0 < T) :
+    (market μ hWmeas S_0 m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+        (europeanPutPayoff K) T ≤
+      (market μ hWmeas S_0 m r σ).price (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+          (europeanPut K T) + K * (1 - Real.exp (-r * T)) := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
+  rw [americanPrice_eq_price_europeanPut_add_premium hWmeas hW hpaths hσ hTH hK hr hS hT,
+    add_le_add_iff_left]
+  have hFTC : ∫ u in (0 : ℝ)..T, Real.exp (-r * u) * (r * K) = K * (1 - Real.exp (-r * T)) := by
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (f := fun u ↦ -K * Real.exp (-r * u))
+      (fun u _ ↦ ?_) (Continuous.intervalIntegrable (by fun_prop) _ _)]
+    · simp only [mul_zero, Real.exp_zero]
+      ring
+    · convert! (((hasDerivAt_id u).const_mul (-r)).exp).const_mul (-K) using 1
+      simp only [id]
+      ring
+  rw [← hFTC, intervalIntegral.integral_of_le T.coe_nonneg,
+    intervalIntegral.integral_of_le T.coe_nonneg]
+  have h0 (u : ℝ) : 0 ≤ Real.exp (-r * u) * (r * K) := by positivity
+  exact integral_mono_of_nonneg (ae_of_all _ fun u ↦ mul_nonneg (h0 u) measureReal_nonneg)
+    ((Continuous.integrableOn_Icc (by fun_prop)).mono_set Set.Ioc_subset_Icc_self)
+    (ae_of_all _ fun u ↦ mul_le_of_le_one_right (h0 u) measureReal_le_one)
 
 /-- **The American put of the Black–Scholes market is strictly dearer than the European put exactly
 when the interest rate is positive**, at every spot `S₀ > 0`, for `K, σ, T > 0`, `r ≥ 0` and `W`
@@ -1162,8 +1189,9 @@ theorem price_europeanPut_lt_americanPrice_iff (hWmeas : ∀ t, Measurable (W t)
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
   have hB := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
   have hBc (ω : Ω) := continuous_girsanovDriver (hpaths ω) ((m - r) / σ) H
-  rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ.ne' hTH hK.le hr hS,
-    ← americanPutValue_eq_brownianAmericanPut hB hBc hK.le hr hS T,
+  rw [americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ hS K
+      (isPricingMeasure_constGirsanovMeasure hW hWmeas hσ.ne' hTH),
+    ← americanPutValue_eq_brownianAmericanPut hB hBc hS T,
     price_europeanPut_eq_bsPutPrice hW hWmeas hTH hσ.ne' (NNReal.coe_pos.mpr hT)]
   simpa [bsDivPutPrice] using
     bsDivPutPrice_lt_americanPutValue_iff (q := 0) hB hBc hK hr hσ hS hT

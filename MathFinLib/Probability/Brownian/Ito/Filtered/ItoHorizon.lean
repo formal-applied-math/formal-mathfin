@@ -54,8 +54,8 @@ theorem localItoMod_eq_of_le_horizon [IsProbabilityMeasure μ] (hB : IsFilteredP
     (hσ : PathwiseSquareIntegrable ℱ T σ) (htT : t ≤ T) :
     ∀ᵐ ω ∂μ, ∀ s ≤ t, localItoMod hB hσt s ω = localItoMod hB hσ s ω := by
   have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ s ≤ t, s ≤ energyStop t σ n ω → s ≤ energyStop T σ n ω →
-      itoContinuousMod t hB.measurable_eval (energyKernel (μ := μ) hσt n) s ω
-        = itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) s ω := by
+      itoContinuousMod t B (energyKernel (μ := μ) hσt n) s ω
+        = itoContinuousMod T B (energyKernel (μ := μ) hσ n) s ω := by
     have hρ := (isStop_energyStop hσt n).min_of_isStop (isStop_energyStop hσ n)
     have hKer : ∀ᵐ p ∂(trimMeasureT (μ := μ) t ℱ),
         p.1 ≤ min (energyStop t σ n p.2) (energyStop T σ n p.2) →

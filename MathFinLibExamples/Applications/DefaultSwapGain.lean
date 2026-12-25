@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -17,9 +17,11 @@ until the first event" against the compensated number of events,
 
 `gain = ∫₀ᵀ H dÑ(A) = ∫_{(0, T] × A} H_s N(ds, dx) - λ ∫₀ᵀ H_s ds`.
 
-The payments are kept as `∫ H dN`, the number of events counted while protection runs. That almost
-surely no two events share an instant, so that this number is `1` or `0`, is not proved here, and
-the results below do not depend on it. The library takes the random measure `N` as given.
+Almost surely no two events share an instant, and if there is an event before `T`, then there is a
+first one. So the payments `∫ H dN`, the number of events counted while protection runs, are `1` if
+there is an event up to `T` and `0` if there is none: protection pays at the first event and nothing
+after it (`payments_ae_eq`). Such a random measure `N` exists for every σ-finite `ν`
+(`exists_poissonRandomMeasure`).
 
 The holding is known just before each date, since it looks only at the dates strictly before. So the
 gain is a stochastic integral, and the isometry for the compensated Poisson measure gives its
@@ -34,7 +36,8 @@ interest, and the law `P` is the one under which the events have the rate `λ`.
 
 ## Main results
 
-* `gain_ae_eq`: the protection payments minus the premium paid.
+* `payments_ae_eq`: protection pays `1` at the first event and nothing after it.
+* `gain_ae_eq`, `gain_ae_eq_indicator`: the protection payment minus the premium paid.
 * `integral_gain`: the premium is fair.
 * `integral_sq_gain`: the variance is the probability of an event.
 
@@ -121,6 +124,49 @@ theorem gain_ae_eq {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : 
     ((stronglyMeasurable_holding hA).mono (FilteredIto.CommonLift.predictable_le h𝓕))
     (isLocallyBounded_of_bounded abs_holding_le)] with ω h
   exact h T
+
+/-- **Protection pays `1` at the first event and nothing after it.** Almost surely, for every
+maturity `T` at once, the payments up to `T` are `1` if there is an event up to `T` and `0` if there
+is none. -/
+theorem payments_ae_eq (hA : MeasurableSet A) (hν : ν A ≠ ⊤) : ∀ᵐ ω ∂P, ∀ T : ℝ≥0,
+    ∫ z in Ioc (0 : ℝ) T ×ˢ A, holding N A (z.1.toNNReal, ω) ∂N.N ω
+      = (noEvent N A T)ᶜ.indicator 1 ω := by
+  filter_upwards [N.ae_exists_first_jump hA hν] with ω h1 T
+  by_cases h2 : N.N ω (Ioc (0 : ℝ) T ×ˢ A) = 0
+  · rw [indicator_of_notMem (not_not.2 h2 : ω ∉ (noEvent N A T)ᶜ), setIntegral_measure_zero _ h2]
+  rw [indicator_of_mem (h2 : ω ∈ (noEvent N A T)ᶜ)]
+  -- the first event is at the time `s`: protection runs up to `s` and not after it
+  obtain ⟨s, hs, h3, h4⟩ := h1 T h2
+  have h5 : EqOn (fun z : ℝ × E ↦ holding N A (z.1.toNNReal, ω))
+      ((Ioc 0 s ×ˢ A).indicator 1) (Ioc (0 : ℝ) T ×ˢ A) := by
+    rintro ⟨x, y⟩ ⟨hx, hy⟩
+    have h6 : (x.toNNReal, ω) ∈ alive N A ↔ x ≤ s := by
+      rw [alive, mem_ofPred_eq, Real.coe_toNNReal x hx.1.le]
+      refine ⟨fun h ↦ ?_, fun h ↦ measure_mono_null (prod_mono_left (Ioo_subset_Ioo_right h)) h3⟩
+      by_contra h7
+      have h8 : ({s} : Set ℝ) ×ˢ A ⊆ Ioo 0 x ×ˢ A :=
+        prod_mono_left (singleton_subset_iff.2 ⟨hs.1, not_le.1 h7⟩)
+      exact one_ne_zero (h4.symm.trans (measure_mono_null h8 h))
+    by_cases h7 : x ≤ s
+    · simp [holding, h6.2 h7, hx.1, h7, hy]
+    · simp [holding, mt h6.1 h7, h7]
+  have h6 : N.N ω (Ioc 0 s ×ˢ A) = 1 := by
+    rw [← Ioo_union_right hs.1, union_prod, measure_union (Set.disjoint_prod.2 (.inl (by simp)))
+      ((measurableSet_singleton s).prod hA), h3, h4, zero_add]
+  have h7 : Ioc 0 s ×ˢ A ⊆ Ioc (0 : ℝ) T ×ˢ A := prod_mono_left (Ioc_subset_Ioc_right hs.2)
+  rw [setIntegral_congr_fun (measurableSet_Ioc.prod hA) h5, integral_indicator_one
+    (measurableSet_Ioc.prod hA), measureReal_restrict_apply (measurableSet_Ioc.prod hA),
+    inter_eq_left.2 h7, measureReal_def, h6]
+  simp
+
+/-- **The gain is the payment at the first event minus the premium paid**, almost surely: `1` if
+there is an event up to `T`, less the rate times the time under protection. -/
+theorem gain_ae_eq_indicator {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P]
+    (h𝓕 : ∀ t, N.history t ≤ 𝓕 t) (hA : MeasurableSet A) (hν : ν A ≠ ⊤) (T : ℝ≥0) :
+    ∀ᵐ ω ∂P, gain N A 𝓕 T ω = (noEvent N A T)ᶜ.indicator 1 ω
+        - (ν A).toReal * ∫ s in Ioc 0 T, holding N A (s, ω) ∂timeMeasure := by
+  filter_upwards [gain_ae_eq h𝓕 hA hν T, payments_ae_eq (N := N) hA hν] with ω h1 h2
+  rw [h1, h2]
 
 /-- The gain is square-integrable. -/
 theorem memLp_gain {𝓕 : Filtration ℝ≥0 mΩ} [𝓕.IsComplete P] (h𝓕 : ∀ t, N.history t ≤ 𝓕 t)

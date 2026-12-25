@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Martingales.DriftUniqueness
+public import MathFinLib.Probability.Martingales.StoppedMartingaleTests
 
 /-!
 # Itô processes with square integrable integrands, and the other forms of an Itô process
@@ -59,6 +60,8 @@ finite variation is the integral of the drift.
 * `HasItoDifferential.exists_isLocalMartingale`: the noise is a continuous local martingale.
 * `HasItoDifferential.isLocalMartingale_iff`: a process with an Itô differential is a local
   martingale if and only if its drift vanishes.
+* `HasItoDifferential.isLocalMartingale`: a process with a differential without drift on every
+  horizon is a local martingale on `[0, ∞)`.
 * `HasItoDifferential.exists_isSemimartingaleDecomposition`: a process with an Itô differential
   agrees on the horizon with a continuous semimartingale.
 
@@ -436,6 +439,39 @@ theorem HasItoDifferential.isLocalMartingale_iff (h0 : nullsAlg mΩ P ≤ ℱ 0)
         filter_upwards [h2, h3] with s h5 h6 using h6.trans h5) (min_le_right t T)]
       simp [driftPath]
     rw [h1 t, h4, zero_add]
+
+/-- **Integrals against a Brownian family are local martingales.** An adapted càdlàg process that
+has an Itô differential without drift on every `[0, T]` is a local martingale. The coefficients may
+depend on `T`. The filtration contains the null sets. -/
+theorem HasItoDifferential.isLocalMartingale (h0 : nullsAlg mΩ P ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hXa : StronglyAdapted ℱ X)
+    (hXc : ∀ ω, IsCadlag (X · ω)) (h : ∀ T, ∃ σ, HasItoDifferential hB T X (fun _ _ ↦ 0) σ) :
+    IsLocalMartingale X ℱ P := by
+  choose σ hσ using h
+  have hc : ∀ᵐ ω ∂P, Continuous fun t ↦ X t ω := by
+    filter_upwards [ae_all_iff.2 fun n : ℕ ↦ (hσ n).ae_continuousOn hBc] with ω h1
+    refine continuous_iff_continuousAt.2 fun t ↦ ?_
+    obtain ⟨n, hn⟩ := exists_nat_gt t
+    exact (h1 n).continuousAt (mem_of_superset (Iio_mem_nhds hn) fun s hs ↦ ⟨zero_le, hs.le⟩)
+  -- a version with every path continuous
+  obtain ⟨G, hG, hGc, hGood⟩ := exists_nullsAlg_of_ae (μ := P) hc
+  let Y (t : ℝ≥0) : Ω → ℝ := G.indicator (X t)
+  have hYa : StronglyAdapted ℱ Y := fun t ↦ (hXa t).indicator (ℱ.mono zero_le _ (h0 _ hG))
+  have hYc (ω : Ω) : Continuous fun t ↦ Y t ω := by
+    by_cases hω : ω ∈ G
+    · simpa only [Y, indicator_of_mem hω] using hGood ω hω
+    · simpa only [Y, indicator_of_notMem hω] using continuous_const
+  have hYX : ∀ᵐ ω ∂P, ∀ t, Y t ω = X t ω := by
+    filter_upwards [ae_iff.2 hGc] with ω hω t
+    exact indicator_of_mem hω _
+  refine isLocalMartingale_congr_ae
+    ((isLocalMartingale_iff_forall_min hYa hYc).2 fun n ↦ ?_) hXa hXc hYX
+  obtain ⟨M, hM, -, -, -, -, hXM⟩ := (hσ n).exists_isLocalMartingale h0 hBc
+  refine isLocalMartingale_congr_ae (isLocalMartingale_add (isLocalMartingale_const (hYa 0)) hM)
+    (fun t ↦ (hYa (min t n)).mono (ℱ.mono (min_le_left _ _)))
+    (fun ω ↦ ((hYc ω).comp (continuous_id.min continuous_const)).isCadlag) ?_
+  filter_upwards [hXM, hYX] with ω h1 h2 t
+  rw [h2, h2, h1, driftPath, integral_zero, add_zero]
 
 /-- **A process with an Itô differential is a continuous semimartingale.** Let
 `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, for Brownian motions with continuous paths and a filtration

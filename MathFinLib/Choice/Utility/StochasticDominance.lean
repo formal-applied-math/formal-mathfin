@@ -1,11 +1,12 @@
 /-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
+Copyright (c) 2026 Raphael Coelho, Aleksey Salkutsan. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Aleksey Salkutsan
 -/
 module
 
 public import MathFinLib.Choice.Utility.VonNeumannMorgenstern
+public import MathFinLib.Probability.Laws.Quantile
 public import Mathlib.Algebra.BigOperators.Module
 public import Mathlib.Analysis.Convex.Slope
 
@@ -22,7 +23,7 @@ the distribution function is the step function equal to `F(x_j)` on `[x_j, x_{j+
 integral is `∑_{j < k} (x_{j+1} − x_j) F(x_j)`).
 
 The classical characterisations of the two orders by expected utility (Hadar and Russell 1969;
-Rothschild and Stiglitz 1970) run one way here:
+Rothschild and Stiglitz 1970) run one way on the grid:
 
 * **first order** (`expectedUtility_le_of_firstOrderDominates`): if `p` dominates `q` to the first
   order, `E_p[u] ≥ E_q[u]` for every nondecreasing `u`;
@@ -37,8 +38,11 @@ nonnegative by the hypothesis. The expectation is the von Neumann–Morgenstern
 `expectedUtility` of `Choice/Utility/VonNeumannMorgenstern.lean`, at the outcome utilities
 `i ↦ u (xᵢ)`. The weights need not be probabilities: only that they have equal total mass.
 
-The converses (the expected-utility ordering for all such `u` forces the dominance) and the
-distribution-function form for general laws on `ℝ` are not proved.
+For general probability laws on `ℝ`, first-order dominance is equivalent to the ordering of
+expectations for all bounded nondecreasing utilities. The quantile transform compares both
+expectations on the unit interval. The converse tests the indicators of upper half-lines.
+
+The converses on the grid are not proved, and neither is second-order dominance for general laws.
 
 ## Main definitions
 
@@ -53,6 +57,8 @@ distribution-function form for general laws on `ℝ` are not proved.
   ordering for nondecreasing `u`.
 * `expectedUtility_le_of_secondOrderDominates`: second-order dominance gives it for nondecreasing
   concave `u`.
+* `cdf_le_cdf_iff_integral_monotone_le`: for probability laws on `ℝ`, first-order dominance is
+  equivalent to the expected-utility ordering for all bounded nondecreasing `u`.
 
 ## References
 
@@ -178,5 +184,39 @@ theorem expectedUtility_le_of_secondOrderDominates {n : ℕ} {x p q : ℕ → �
   have hS := sum_increment_mul_nonneg hd hx hu hc
   simp only [expectedUtility]
   linarith
+
+open MeasureTheory ProbabilityTheory Set in
+/-- The first-order stochastic order of probability laws on `ℝ` agrees with the order of
+expectations against all bounded nondecreasing real-valued functions. -/
+theorem cdf_le_cdf_iff_integral_monotone_le (μ ν : Measure ℝ) [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] :
+    (∀ x, cdf ν x ≤ cdf μ x) ↔
+      ∀ u : ℝ → ℝ, Monotone u → (∃ C, ∀ x, |u x| ≤ C) → ∫ x, u x ∂μ ≤ ∫ x, u x ∂ν := by
+  constructor
+  · intro h u hu ⟨C, hC⟩
+    have integrable (ρ : Measure ℝ) [IsProbabilityMeasure ρ] : Integrable u ρ :=
+      .of_bound hu.measurable.aestronglyMeasurable C
+        (ae_of_all _ fun x ↦ by simpa only [Real.norm_eq_abs] using hC x)
+    have hμ := (integrable μ).aestronglyMeasurable
+    have hν := (integrable ν).aestronglyMeasurable
+    rw [integral_eq_setIntegral_quantile hμ, integral_eq_setIntegral_quantile hν]
+    refine setIntegral_mono_on ((integrableOn_comp_quantile_iff hμ).2 (integrable μ))
+      ((integrableOn_comp_quantile_iff hν).2 (integrable ν)) measurableSet_Ioo ?_
+    intro p hp
+    exact hu ((quantile_le_iff hp).2
+      (((quantile_le_iff (μ := ν) hp).1 le_rfl).trans (h (quantile ν p))))
+  · intro h x
+    let u : ℝ → ℝ := (Ioi x).indicator (1 : ℝ → ℝ)
+    have hu : Monotone u := by
+      intro a b hab
+      by_cases ha : x < a
+      · simp [u, ha, ha.trans_le hab]
+      · by_cases hb : x < b <;> simp [u, ha, hb]
+    have hb : ∀ a, |u a| ≤ 1 := fun a ↦ by
+      by_cases ha : x < a <;> simp [u, ha]
+    have ht := h u hu ⟨1, hb⟩
+    simp only [u, integral_indicator_one measurableSet_Ioi] at ht
+    simp only [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, ← cdf_eq_real] at ht
+    linarith only [ht]
 
 end MathFinLib
