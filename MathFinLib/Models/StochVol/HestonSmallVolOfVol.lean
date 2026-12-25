@@ -379,25 +379,26 @@ theorem tendsto_hestonTransform_smallVolOfVol_marketPrice {Ω : Type*} [mΩ : Me
   refine ⟨Contracts.BlackScholes.isPricingMeasure_constGirsanovMeasure hW hWmeas
     (S_0 := S_0) (m := m) (r := r) hσ.ne' hTH, ?_⟩
   have := Contracts.BlackScholes.constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have hB := Contracts.BlackScholes.isPreBrownianReal_constBtheta hW hWmeas ((m - r) / σ) H
+  have hB := Contracts.BlackScholes.isPreBrownianReal_girsanovDriver hW hWmeas ((m - r) / σ) H
   have h : BSCallHyp (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-      S_0 S_0 r σ (T : ℝ) (fun ω ↦ Contracts.BlackScholes.constBtheta (μ := μ) hWmeas
+      S_0 S_0 r σ (T : ℝ) (fun ω ↦ Contracts.BlackScholes.girsanovDriver W
         ((m - r) / σ) H T ω / Real.sqrt T) := by
     simpa using BSCallHyp.of_isPreBrownian
       (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
-      (Contracts.BlackScholes.constBtheta (μ := μ) hWmeas ((m - r) / σ) H) hB hS₀ hS₀ hσ hT
+      (Contracts.BlackScholes.girsanovDriver W ((m - r) / σ) H) hB hS₀ hS₀ hσ hT
   have hlim := (tendsto_hestonTransform_smallVolOfVol_bsMoment h hκ hu1 hu2 ρ).const_mul
     (Real.exp (-r * T))
   have hprice : (Contracts.BlackScholes.market μ hWmeas S_0 m r σ).price
       (Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
       (.pay T (.rpow (.obs () T) u.toNNReal))
-      = Real.exp (-r * T) * ∫ ω, bsTerminal S_0 r σ T (Contracts.BlackScholes.constBtheta
-          (μ := μ) hWmeas ((m - r) / σ) H T ω / Real.sqrt T) ^ u
+      = Real.exp (-r * T) * ∫ ω, bsTerminal S_0 r σ T (Contracts.BlackScholes.girsanovDriver
+          W ((m - r) / σ) H T ω / Real.sqrt T) ^ u
           ∂(Contracts.BlackScholes.constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
     rw [Contracts.BlackScholes.price_market, Contracts.Contract.value_pay, ← integral_const_mul]
     refine integral_congr_ae ?_
-    filter_upwards [Contracts.BlackScholes.pathAssets_physical_ae_eq hW hWmeas
-      (S_0 := S_0) (m := m) (r := r) hσ.ne' H hTH] with ω hω
+    filter_upwards with ω
+    have hω := Contracts.BlackScholes.pathAssets_eq_girsanovDriver (W := W) (S_0 := S_0) (m := m)
+      (r := r) hσ.ne' hTH ω
     simp only [Contracts.Payoff.eval, Contracts.scenarioAt]
     rw [hω, Contracts.BlackScholes.pathAssets_eq_bsTerminal _ hT, Real.coe_toNNReal _ hu1.le]
   rw [hprice]

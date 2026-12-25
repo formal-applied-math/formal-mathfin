@@ -27,11 +27,17 @@ Hull–White model it is `integratedMean_sub`:
 
 from the splitting `B(T − s) = B(t − s) + e^{−κ(t−s)} B(T − t)` of the integrated kernel.
 
+## Main definitions
+
+* `bondFormula`: the bond price as a function of time and of the short rate.
+
 ## Main results
 
-* `integratedMean_sub` — the increment of the integrated deterministic part.
-* `bondA_shift` — the coefficient `A_t` is `exp(−∫_t^T θ(s) B(T − s) ds + σ²V(T − t)/2)`.
-* `integratedRate_condExp` — the conditional discount factor, affine in `r_t`.
+* `integratedMean_sub`: the increment of the integrated deterministic part.
+* `bondA_shift`: the coefficient `A_t` is `exp(−∫_t^T θ(s) B(T − s) ds + σ²V(T − t)/2)`.
+* `bondFormula_eq_exp`: the bond price is the exponential of an affine function of the short rate;
+  `bondFormula_const` is the Vasicek case.
+* `integratedRate_condExp`: the conditional discount factor, affine in `r_t`.
 
 ## References
 
@@ -110,6 +116,21 @@ lemma bondA_shift (θ : ℝ → ℝ) (σ κ t T : ℝ) :
   simp only [sub_sub]
   rw [h]
 
+/-- **The Hull–White bond price as a function of time and of the short rate**: at time `t`, when the
+short rate is `r`, the bond that pays one unit at `T` is worth `A_t(T − t) exp(−B(T − t) r)`, with
+`A_t = bondA (θ(t + ·))` the coefficient of the forcing seen from `t`. It is the price of the bond
+in `Rates.bondPrice_gaussRatePath`. -/
+noncomputable def bondFormula (θ : ℝ → ℝ) (σ κ T t r : ℝ) : ℝ :=
+  bondA (fun s ↦ θ (t + s)) σ κ (T - t) * Real.exp (-(vasicekBondB κ (T - t) * r))
+
+/-- The bond price is the exponential of an affine function of the short rate, with coefficients
+that depend on time. -/
+lemma bondFormula_eq_exp (θ : ℝ → ℝ) (σ κ T t r : ℝ) :
+    bondFormula θ σ κ T t r
+      = Real.exp (-(∫ s in t..T, θ s * vasicekBondB κ (T - s)) + σ ^ 2 * vasicekBondV κ (T - t) / 2
+          + -vasicekBondB κ (T - t) * r) := by
+  rw [bondFormula, bondA_shift, ← Real.exp_add, neg_mul]
+
 variable [IsProbabilityMeasure μ]
 
 /-- **The Hull–White bond price at time `t`.** Given the information `𝓕_t` of the driving Brownian
@@ -148,6 +169,12 @@ lemma bondA_const (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (τ : ℝ) :
   rw [bondA, vasicekBondA, intervalIntegral.integral_const_mul, hmass]
   congr 2
   field_simp
+
+/-- At constant forcing `θ ≡ κ·θ_v` the Hull–White bond price is the Vasicek one at the remaining
+maturity. -/
+lemma bondFormula_const (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T t r : ℝ) :
+    bondFormula (fun _ ↦ κ * θ) σ κ T t r = vasicekBondFormula θ σ κ (T - t) r := by
+  rw [bondFormula, bondA_const θ σ hκ, vasicekBondFormula]
 
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate at constant forcing is Vasicek's**: with `θ ≡ κ·θ_v` the short rate

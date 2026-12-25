@@ -62,7 +62,7 @@ open scoped NNReal
 
 namespace MathFinLib.Contracts
 
-open ItoIntegralL2 ItoIntegralCLM HJM
+open ItoIntegralL2 HJM
 
 variable {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {hB : IsPreBrownianReal B μ} {hBmeas : ∀ t, Measurable (B t)} {H : ℝ≥0}
