@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Dependence.IndepLimit
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import BrownianMotion.StochasticIntegral.LocalMartingale
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Martingale.Basic
 
@@ -48,8 +49,11 @@ give the usual conditions.
 * `ItoLocalMartingale.martingale_nullAugmentation_of_ac`, `supermartingale_nullAugmentation`: a
   martingale or a supermartingale stays one when the null sets are added. The null sets may be those
   of a law that dominates the martingale's.
+* `ItoLocalMartingale.isLocalMartingale_nullAugmentation_of_ac`: the same for a local martingale.
 * `ItoLocalMartingale.exists_nullsAlg_of_ae`, `continuous_indicator_min`: the repair of the paths of
   a process on a null set.
+* `ItoLocalMartingale.nullAugmentation_le_eventuallyMeasurableSpace`: an event of the null
+  augmentation is almost surely an event of the filtration.
 * `ItoLocalMartingale.isComplete_nullAugmentation`: the null augmentation for a complete measure is
   complete.
 * `isComplete_rightCont`: the right-continuous version of a complete filtration is complete.
@@ -89,6 +93,11 @@ noncomputable def nullAugmentation (𝓕 : Filtration ι m0) (μ : Measure Ω) :
 @[simp] lemma nullAugmentation_apply (𝓕 : Filtration ι m0) (i : ι) :
     nullAugmentation 𝓕 μ i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
 
+/-- An event of the null augmentation is almost surely an event of the filtration. -/
+theorem nullAugmentation_le_eventuallyMeasurableSpace (𝓕 : Filtration ι m0) (i : ι) :
+    nullAugmentation 𝓕 μ i ≤ eventuallyMeasurableSpace (𝓕 i) (ae μ) :=
+  fun _ ↦ exists_ae_eq_of_sup_nulls
+
 /-- For a complete measure the null augmentation of a filtration is complete. -/
 theorem isComplete_nullAugmentation [μ.IsComplete] (𝓕 : Filtration ι m0) :
     (nullAugmentation 𝓕 μ).IsComplete μ :=
@@ -124,6 +133,17 @@ theorem martingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
   have he' : A =ᵐ[Q] B := hQ.ae_le he
   rw [setIntegral_congr_set he', setIntegral_congr_set he']
   exact hX.setIntegral_eq hij hB
+
+/-- Adding the null events of `μ` preserves every local martingale whose law is absolutely
+continuous with respect to `μ`. -/
+theorem isLocalMartingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
+    {𝓕 : Filtration ℝ≥0 m0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {X : ℝ≥0 → Ω → E} (hQ : Q ≪ μ) (hX : IsLocalMartingale X 𝓕 Q) :
+    IsLocalMartingale X (nullAugmentation 𝓕 μ) Q := by
+  obtain ⟨σ, hσ, hm⟩ := hX
+  have hle (t : ℝ≥0) : 𝓕 t ≤ nullAugmentation 𝓕 μ t := le_sup_left
+  exact ⟨σ, ⟨⟨fun n t ↦ hle t _ (hσ.isStoppingTime n t), hσ.tendsto_top⟩, hσ.mono⟩,
+    fun n ↦ ⟨martingale_nullAugmentation_of_ac hQ (hm n).1, (hm n).2⟩⟩
 
 /-- **A supermartingale stays one under the null augmentation**: adaptedness is inherited, and
 conditioning on `𝓕 i ⊔ 𝓝` agrees a.e. with conditioning on `𝓕 i` (`condExp_sup_nulls`). -/

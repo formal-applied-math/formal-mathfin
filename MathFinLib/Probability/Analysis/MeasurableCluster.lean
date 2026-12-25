@@ -22,7 +22,7 @@ import Mathlib.Analysis.Matrix.Order
 import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Measurable
 
 /-!
-# Measurable cluster points, minimisers, projections and square roots
+# Measurable cluster points, minimisers, projections, square roots and inverses
 
 Two selection lemmas for functions that are measurable for an arbitrary sigma-algebra `m` on the
 sample space (a sub-sigma-algebra of some ambient one, as in conditional expectations and
@@ -40,9 +40,12 @@ A family of continuous coercive functions that is `m`-measurable in the paramete
 sequence are measurable and stay in a compact sublevel set, and a cluster point of them is a
 minimiser by continuity.
 
-Two constructions of linear algebra are measurable too: the orthogonal projection on the span of
-countably many measurable vectors (`MathFinLib.stronglyMeasurable_starProjection_span`), and a
-square root of a positive semidefinite matrix (`MathFinLib.exists_measurable_matrixSqrt`).
+Three constructions of linear algebra are measurable too: the orthogonal projection on the span of
+countably many measurable vectors (`MathFinLib.stronglyMeasurable_starProjection_span`), a square
+root of a positive semidefinite matrix (`MathFinLib.exists_measurable_matrixSqrt`), and the inverse
+of a matrix (`MathFinLib.measurable_matrix_inv_apply`). So the solution of a linear system depends
+measurably on the matrix and the right-hand side
+(`MathFinLib.exists_measurable_sum_mul_eq_iff`).
 
 ## Main results
 
@@ -59,12 +62,14 @@ square root of a positive semidefinite matrix (`MathFinLib.exists_measurable_mat
   countably many measurable vectors is measurable.
 * `MathFinLib.exists_measurable_matrixSqrt`: a measurable map sends each positive semidefinite
   matrix `C` to a matrix `R` with `R * Rᵀ = C`.
+* `MathFinLib.measurable_matrix_inv_apply`: the entries of an inverse matrix are measurable.
+* `MathFinLib.exists_measurable_sum_mul_eq_iff`: the measurable solution of a linear system.
 
 ## Tags
 
 measurable selection, cluster point, Bolzano-Weierstrass, measurable minimiser, argmin,
 M-estimator, coercive function, orthogonal projection, Gram-Schmidt, matrix square root,
-MSC 28B20
+matrix inverse, linear system, MSC 28B20
 -/
 
 @[expose] public section
@@ -370,3 +375,35 @@ theorem MathFinLib.exists_measurable_matrixSqrt (ι : Type*) [Fintype ι] :
   exact CFC.sqrt_mul_sqrt_self C hC.nonneg
 
 end MatrixSqrt
+
+/-! ### Inverse matrices -/
+
+/-- **The entries of the inverse matrix are measurable** if the entries of the matrix are. Where the
+matrix is not invertible, the inverse is `0`. -/
+theorem MathFinLib.measurable_matrix_inv_apply {E ι : Type*} [MeasurableSpace E] [Fintype ι]
+    [DecidableEq ι] {R : E → Matrix ι ι ℝ} (hR : ∀ i k, Measurable fun z ↦ R z i k) (i k : ι) :
+    Measurable fun z ↦ (R z)⁻¹ i k := by
+  have h : Measurable R := .of_eval_matrix R hR
+  simp only [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul]
+  exact (continuous_id.matrix_det.measurable.comp h).inv.mul
+    ((continuous_id.matrix_adjugate.matrix_elem i k).measurable.comp h)
+
+/-- **The solution of a linear system is measurable in the data.** For a square matrix `A` and a
+vector `b` with measurable entries there is a measurable `x` that is the only solution of `x A = b`
+wherever `A` is invertible. -/
+theorem MathFinLib.exists_measurable_sum_mul_eq_iff {E ι : Type*} [MeasurableSpace E] [Fintype ι]
+    [DecidableEq ι] {A : E → Matrix ι ι ℝ} (hA : ∀ i j, Measurable fun z ↦ A z i j)
+    {b : ι → E → ℝ} (hb : ∀ j, Measurable (b j)) :
+    ∃ x : ι → E → ℝ, (∀ i, Measurable (x i)) ∧ ∀ z, (A z).det ≠ 0 → ∀ y : ι → ℝ,
+      (∀ j, ∑ i, y i * A z i j = b j z) ↔ ∀ i, y i = x i z := by
+  refine ⟨fun i z ↦ ∑ j, b j z * (A z)⁻¹ j i, fun i ↦ Finset.measurable_fun_sum _ fun j _ ↦
+    (hb j).mul (MathFinLib.measurable_matrix_inv_apply hA j i), fun z hz y ↦ ?_⟩
+  have hu : IsUnit (A z).det := isUnit_iff_ne_zero.2 hz
+  change (∀ j, (Matrix.vecMul y (A z)) j = (fun j ↦ b j z) j) ↔
+    ∀ i, y i = (Matrix.vecMul (fun j ↦ b j z) (A z)⁻¹) i
+  rw [← funext_iff, ← funext_iff]
+  constructor
+  · intro h
+    rw [← h, Matrix.vecMul_vecMul, Matrix.mul_nonsing_inv _ hu, Matrix.vecMul_one]
+  · intro h
+    rw [h, Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hu, Matrix.vecMul_one]

@@ -34,6 +34,8 @@ bounded martingale the convergence is in `L²` (`IsBracket.tendsto_sqSum`).
 * `exists_glue`: gluing processes that are consistent along increasing stopping times.
 * `IsLocalBracket.ae_eq`: a continuous local martingale has at most one bracket.
 * `exists_isLocalBracket`: it has one.
+* `IsLocalBracket.exists_isBracket_stoppedProcess`: a local martingale and its bracket, stopped so
+  that both are bounded.
 * `IsBracket.tendsto_sqSum`: for a bounded martingale the dyadic sums of squared increments converge
   to the bracket, uniformly on `[0, T]` in `L²`.
 * `martingale_mul_stopped_sub`: if `X Y − A` is a local martingale, then
@@ -94,7 +96,7 @@ theorem IsIncreasingProcess.stoppedProcess (hA : IsIncreasingProcess 𝓕 A)
     {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) :
     IsIncreasingProcess 𝓕 (MeasureTheory.stoppedProcess A σ) where
   adapted := stronglyAdapted_stoppedProcess hA.adapted hA.rightContinuous hσ
-  continuous ω := continuous_stoppedProcess hA.continuous σ ω
+  continuous ω := (hA.continuous ω).stoppedProcess σ
   zero ω := by simp only [MeasureTheory.stoppedProcess, untopA_min_zero, hA.zero]
   mono ω _ _ hst := hA.mono ω <|
     WithTop.untopA_mono (ne_top_of_le_ne_top WithTop.coe_ne_top (min_le_left _ _))
@@ -251,7 +253,7 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
     isLocalizingSequence_exitTime_succ (fun t ↦ (had t).measurable) hc
   set N : ℕ → ℝ≥0 → Ω → ℝ := fun n ↦ stoppedProcess M (σ n) with hN
   have hNm (n : ℕ) : Martingale (N n) 𝓕 P := martingale_stoppedProcess_exitTime hM had hc h0 n
-  have hNc (n : ℕ) (ω : Ω) : Continuous fun t ↦ N n t ω := continuous_stoppedProcess hc _ ω
+  have hNc (n : ℕ) (ω : Ω) : Continuous fun t ↦ N n t ω := (hc ω).stoppedProcess _
   have hN0 (n : ℕ) (ω : Ω) : N n 0 ω = 0 := by
     simp only [hN, stoppedProcess, untopA_min_zero, h0]
   -- the bracket of each stopped martingale
@@ -354,7 +356,7 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
   have h0' (ω : Ω) : M 0 ω ^ 2 - A 0 ω = 0 := by simp [h0, hA0]
   rw [stoppedProcess_indicator_of_zero (X := fun t ω ↦ M t ω ^ 2 - A t ω) h0']
   exact ⟨(hbr n).martingale, fun ω ↦
-    (((hNc n ω).pow 2).sub (continuous_stoppedProcess hAc _ ω)).isCadlag⟩
+    (((hNc n ω).pow 2).sub ((hAc ω).stoppedProcess _)).isCadlag⟩
 
 /-- Stopping a local bracket at the exit times gives brackets of the stopped martingales. -/
 theorem IsLocalBracket.isBracket_exitTime [IsProbabilityMeasure P] [𝓕.IsComplete P]
@@ -367,6 +369,51 @@ theorem IsLocalBracket.isBracket_exitTime [IsProbabilityMeasure P] [𝓕.IsCompl
       (isStoppingTime_exitTime_of_measurable (fun t ↦ (had t).measurable) hc (n + 1)))
     (martingale_stoppedProcess_exitTime hM had hc h0 n).stronglyAdapted
     ((hA'.ae_eq hA).mono fun _ hω _ ↦ hω _)
+
+/-- **An adapted continuous local martingale started at `0` and its bracket, reduced to bounded
+martingales**: there are stopping times `ρ n` such that `M` stopped at `ρ n` is a bounded martingale
+with the bracket `A` stopped at `ρ n`, and each path passes every time `T` before all but finitely
+many of them. The filtration need not be complete; for a complete one the exit times of `M` alone
+will do (`IsLocalBracket.isBracket_exitTime`). -/
+theorem IsLocalBracket.exists_isBracket_stoppedProcess [IsProbabilityMeasure P]
+    (hA : IsLocalBracket 𝓕 P M A) (hM : IsLocalMartingale M 𝓕 P) (had : StronglyAdapted 𝓕 M)
+    (hc : ∀ ω, Continuous fun t ↦ M t ω) (h0 : ∀ ω, M 0 ω = 0) :
+    ∃ ρ : ℕ → Ω → WithTop ℝ≥0, (∀ n, IsStoppingTime 𝓕 (ρ n)) ∧
+      (∀ n, Martingale (stoppedProcess M (ρ n)) 𝓕 P) ∧
+      (∀ n, IsBracket 𝓕 P (stoppedProcess M (ρ n)) (stoppedProcess A (ρ n))) ∧
+      (∀ n, ∃ C : ℝ, ∀ t ω, ‖stoppedProcess M (ρ n) t ω‖ ≤ C) ∧
+      ∀ (T : ℝ≥0) ω, ∀ᶠ n in atTop, (T : WithTop ℝ≥0) ≤ ρ n ω := by
+  set Z : ℝ≥0 → Ω → ℝ × ℝ := fun t ω ↦ (M t ω, A t ω)
+  have hZ : StronglyAdapted 𝓕 Z := fun t ↦ (had t).prodMk (hA.adapted t)
+  have hZc (ω : Ω) : Continuous fun t ↦ Z t ω := (hc ω).prodMk (hA.continuous ω)
+  have hZ0 (ω : Ω) : Z ⊥ ω = 0 := Prod.ext (h0 ω) (hA.zero ω)
+  set ρ : ℕ → Ω → WithTop ℝ≥0 := fun n ↦ hittingAfter Z {x | ((n + 1 : ℕ) : ℝ) ≤ ‖x‖} ⊥
+  have hρ (n : ℕ) : IsStoppingTime 𝓕 (ρ n) := hZ.isStoppingTime_hittingAfter_norm hZc _ _
+  have hbd (n : ℕ) (t : ℝ≥0) (ω : Ω) : ‖stoppedProcess Z (ρ n) t ω‖ ≤ (n + 1 : ℕ) :=
+    norm_stoppedProcess_hittingAfter_le hZc (by rw [hZ0, norm_zero]; exact Nat.cast_nonneg _) t
+  have hMb (n : ℕ) (t : ℝ≥0) (ω : Ω) : ‖stoppedProcess M (ρ n) t ω‖ ≤ (n + 1 : ℕ) :=
+    (norm_fst_le (stoppedProcess Z (ρ n) t ω)).trans (hbd n t ω)
+  have hAb (n : ℕ) (t : ℝ≥0) (ω : Ω) : ‖stoppedProcess A (ρ n) t ω‖ ≤ (n + 1 : ℕ) :=
+    (norm_snd_le (stoppedProcess Z (ρ n) t ω)).trans (hbd n t ω)
+  have hpos (n : ℕ) (ω : Ω) : ⊥ < ρ n ω := by
+    by_contra h
+    obtain ⟨s, hs, hst⟩ := (hittingAfter_le_iff_of_isClosed
+      (isClosed_le continuous_const continuous_norm) (hZc ω) _ (⊥ : ℝ≥0)).1 (not_lt.1 h)
+    rw [le_bot_iff.1 hs.2, mem_ofPred_eq, hZ0, norm_zero] at hst
+    exact absurd hst (not_le.2 (Nat.cast_pos.2 n.succ_pos))
+  refine ⟨ρ, hρ, fun n ↦ ?_, fun n ↦ ?_, fun n ↦ ⟨_, hMb n⟩, fun T ω ↦ ?_⟩
+  · exact martingale_stoppedProcess_of_locally_bounded hM had hc (hρ n) (hpos n)
+      fun _ ↦ ⟨_, fun t _ ω ↦ hMb n t ω⟩
+  · refine ⟨hA.toIsIncreasingProcess.stoppedProcess (hρ n), ?_⟩
+    refine martingale_stoppedProcess_of_locally_bounded hA.localMartingale
+      (fun t ↦ ((had t).pow 2).sub (hA.adapted t))
+      (fun ω ↦ ((hc ω).pow 2).sub (hA.continuous ω)) (hρ n) (hpos n)
+      fun _ ↦ ⟨((n + 1 : ℕ) : ℝ) ^ 2 + (n + 1 : ℕ), fun t _ ω ↦ ?_⟩
+    refine (norm_sub_le _ _).trans (add_le_add ?_ (hAb n t ω))
+    rw [norm_pow]
+    exact pow_le_pow_left₀ (norm_nonneg _) (hMb n t ω) 2
+  · have h := (tendsto_hittingAfter_norm_atTop (hZc ω) ⊥).comp (tendsto_add_atTop_nat 1)
+    exact (h.eventually (lt_mem_nhds (WithTop.coe_lt_top T))).mono fun n hn ↦ hn.le
 
 /-- The uniform distance of two continuous adapted processes is measurable. -/
 theorem measurable_iSup_enorm_sub {X Y : ℝ≥0 → Ω → ℝ} (hX : StronglyAdapted 𝓕 X)
@@ -545,11 +592,11 @@ theorem martingale_mul_stopped_sub [IsProbabilityMeasure P] {X Y A : ℝ≥0 →
     rw [norm_mul]
     exact mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
   have m1 := martingale_stopped_mul_sub_stopped hXτ.stronglyAdapted
-    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hYτ
-    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hρ (hbd hCX)
+    (fun ω ↦ (hXc ω).stoppedProcess τ) hYτ
+    (fun ω ↦ (hYc ω).stoppedProcess τ') hρ (hbd hCX)
   have m2 := martingale_stopped_mul_sub_stopped hYτ.stronglyAdapted
-    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hXτ
-    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hρ (hbd hCY)
+    (fun ω ↦ (hYc ω).stoppedProcess τ') hXτ
+    (fun ω ↦ (hXc ω).stoppedProcess τ) hρ (hbd hCY)
   rw [eX, eY] at m1 m2
   convert (m0.add m1).add m2 using 1
   funext t ω

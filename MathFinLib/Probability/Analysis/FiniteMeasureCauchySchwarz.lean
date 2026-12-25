@@ -6,6 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Init
+public import BrownianMotion.Auxiliary.MeanInequalities
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Algebra.QuadraticDiscriminant
 public import Mathlib.Probability.Moments.Covariance
@@ -39,7 +40,9 @@ Gaussian VaR subadditivity.
 * `sum_sq_integral_mul_le`: for bounded `φ` and a bounded vector `g`, the sum over `j` of the
   squares of `∫ φ g_j` is at most the squared bound times the squared mass.
 * `sq_integral_le_measureReal_mul`: `(∫ f)² ≤ ν(univ)·∫ f²` on a finite measure.
-* `sq_lintegral_le_measure_univ_mul`: the same in `ℝ≥0∞`, on any measure.
+* `rpow_lintegral_le_measure_univ_rpow_mul`: `(∫⁻ f)^p ≤ ν(univ)^(p-1)·∫⁻ f^p` for `p ≥ 1`, on any
+  measure and for any function.
+* `sq_lintegral_le_measure_univ_mul`: its case `p = 2`.
 * `memLp_two_iff_lintegral`: `f` is in `L²(ν)` exactly when `∫⁻ ‖f‖²` is finite.
 * `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
   three terms.
@@ -138,17 +141,23 @@ theorem sq_integral_le_measureReal_mul [IsFiniteMeasure ν] {f : α → ℝ} (hf
         rw [mul_pow, Real.sq_sqrt (integral_nonneg fun _ ↦ sq_nonneg _),
           Real.sq_sqrt measureReal_nonneg, mul_comm, measureReal_def]
 
-/-- **Cauchy–Schwarz against the constant one, in `ℝ≥0∞`**: `(∫⁻ f)² ≤ ν(univ) · ∫⁻ f²`. Neither
-integral need be finite. -/
-theorem sq_lintegral_le_measure_univ_mul {f : α → ℝ≥0∞} (hf : AEMeasurable f ν) :
+/-- **Jensen's inequality for a power**: for `p ≥ 1` the `p`-th power of an integral is at most the
+total mass to the power `p - 1` times the integral of the `p`-th power. The mass may be infinite,
+and nothing is assumed on the function. -/
+theorem rpow_lintegral_le_measure_univ_rpow_mul (ν : Measure α) (f : α → ℝ≥0∞) {p : ℝ}
+    (hp : 1 ≤ p) :
+    (∫⁻ a, f a ∂ν) ^ p ≤ ν Set.univ ^ (p - 1) * ∫⁻ a, f a ^ p ∂ν := by
+  obtain ⟨g, hg, hgf, hfg⟩ := exists_measurable_le_lintegral_eq ν f
+  rw [hfg]
+  exact (rpow_lintegral_le hg.aemeasurable hp).trans (mul_le_mul_right (lintegral_mono fun a ↦
+    ENNReal.rpow_le_rpow (hgf a) (zero_le_one.trans hp)) _)
+
+/-- **Cauchy–Schwarz against the constant one, in `ℝ≥0∞`**: `(∫⁻ f)² ≤ ν(univ) · ∫⁻ f²`, for every
+function `f`. -/
+theorem sq_lintegral_le_measure_univ_mul (ν : Measure α) (f : α → ℝ≥0∞) :
     (∫⁻ a, f a ∂ν) ^ 2 ≤ ν Set.univ * ∫⁻ a, f a ^ 2 ∂ν := by
-  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two hf
-    (aemeasurable_const (b := (1 : ℝ≥0∞)))
-  simp only [Pi.mul_apply, mul_one, ENNReal.rpow_two, one_pow, lintegral_const, one_mul] at h
-  refine (pow_le_pow_left₀ zero_le h 2).trans_eq ?_
-  rw [mul_pow, ← ENNReal.rpow_two, ← ENNReal.rpow_two, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]
-  norm_num
-  exact mul_comm _ _
+  have h := rpow_lintegral_le_measure_univ_rpow_mul ν f one_le_two
+  simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
 
 /-- A function is in `L²(ν)` exactly when the integral of its squared norm in `ℝ≥0∞` is finite. -/
 theorem memLp_two_iff_lintegral {E : Type*} [NormedAddCommGroup E] {f : α → E}

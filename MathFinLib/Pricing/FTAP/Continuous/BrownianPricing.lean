@@ -144,7 +144,7 @@ theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
       (fun _ _ ↦ σ) (fun _ ↦ S₀) () t] with ω hω
     rw [hω, Finset.univ_unique, Finset.sum_singleton]
     rfl
-  exact hm.congr_ae (fun t ↦ ((vectorPrice_martingale _ T _ _ ()).stronglyAdapted _).mono
+  exact hm.congr (fun t ↦ ((vectorPrice_martingale _ T _ _ ()).stronglyAdapted _).mono
       ((natFiltration hBmeas).mono (min_le_left _ _)))
     fun t ↦ hQ.ae_eq ((hs _ (min_le_right t T)).trans (hprice _).symm)
 
@@ -194,7 +194,7 @@ theorem martingale_iff_pricesGainsAtZero_of_pricePath (hQ : Q ≪ μ)
     exact (measure_eq_of_pricesGainsAtZero hB hBmeas hBc T hQ hg hA).symm
   apply martingale_min_of_trim_eq he
   have hx := pricePathCondExp_isMartingale (hB.isFilteredPreBrownian hBmeas) T S₀ σ
-  exact (martingale_min_of_martingale hx T).congr_ae ha fun t ↦
+  exact (martingale_min_of_martingale hx T).congr ha fun t ↦
     (pricePathCondExp_ae_eq (hB.isFilteredPreBrownian hBmeas) T S₀ σ _).trans
     (hs _ (min_le_right t T)).symm
 

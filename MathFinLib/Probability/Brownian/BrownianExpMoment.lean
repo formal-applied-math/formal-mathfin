@@ -128,14 +128,10 @@ lemma memLp_exp_incr (u v : ℝ≥0) (c : ℝ) :
       (0 : ℝ) ≤ 1 / 2 * (Real.exp (2 * c * B v ω) + Real.exp (-(2 * c) * B u ω)))]
   exact key ω
 
-/-- `exp(c · |B_s|)` is integrable: dominated by `exp(c·B_s) + exp(−c·B_s) ∈ L¹`. -/
+/-- `exp(c · |B_s|)` is integrable, since `exp(± c · B_s)` are. -/
 lemma integrable_exp_abs_eval (s : ℝ≥0) (c : ℝ) :
     Integrable (fun ω ↦ Real.exp (c * |B s ω|)) μ :=
-  ((integrable_exp_mul_eval hB s c).add (integrable_exp_mul_eval hB s (-c))).mono'
-    ((Real.continuous_exp.comp (continuous_const.mul continuous_abs)).measurable.comp_aemeasurable
-      (hB.hasLaw_eval s).aemeasurable).aestronglyMeasurable
-    (ae_of_all _ fun ω ↦ by
-      rw [Real.norm_eq_abs, abs_of_nonneg (Real.exp_nonneg _)]; exact exp_mul_abs_le_add c (B s ω))
+  integrable_exp_mul_abs (integrable_exp_mul_eval hB s c) (integrable_exp_mul_eval hB s (-c))
 
 /-- Uniform exponential-moment bound: `∫ exp(c · |B_s|) ∂μ ≤ 2 · exp(c² s / 2)`. -/
 lemma integral_exp_abs_eval_le (s : ℝ≥0) (c : ℝ) :

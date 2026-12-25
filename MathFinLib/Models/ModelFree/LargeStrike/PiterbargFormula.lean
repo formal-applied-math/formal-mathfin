@@ -1,14 +1,14 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
 public import MathFinLib.Pricing.RevealedMarket
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
-public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
+public import MathFinLib.Models.ModelFree.LargeStrike.TriplingScale
 
 /-!
 # Piterbarg's conjecture on implied volatility when all moments are finite
@@ -95,6 +95,8 @@ available.
 ## Main definitions
 
 * `Market.PiterbargFormula`: formula (55) for the law of the asset at `T`.
+* `PiterbargCounterexample`: the counterexample as one object — the law and the scale as
+  data fields, and the twelve properties of the statement of record as fields.
 
 ## Main results
 
@@ -128,7 +130,8 @@ available.
 * `TriplingScale.limsup_impliedVol_spreadLaw`: when the asset at `T > 0` has the law
   `spreadLaw c`, `c ≥ 0`, under a pricing measure up to `T` in a market with the money-market
   numéraire, the `limsup` is `1 / √(2 T · min (3, 1 + c))`.
-* `exists_not_piterbargFormula`: the statement of record. There are a probability law with a
+* `exists_not_piterbargFormula`: the statement of record, `Nonempty PiterbargCounterexample`.
+  There are a probability law with a
   density, all moments finite and unbounded support, and a continuous, strictly increasing scale
   `w`, positive on `(0, ∞)` with `w K / log K → ∞` and with sharp rises, such that `exp (p · w)`
   is integrable exactly for `p < 1`, and at every rate and maturity `T > 0` there is a
@@ -433,6 +436,44 @@ theorem forall_piterbargFormula_iff_hasNoSharpRises {w : ℝ → ℝ} (hmono : M
 
 /-! ### The counterexample -/
 
+/-- **A counterexample to Piterbarg's formula in Gulisashvili's generality**, as one object: a
+probability law `law` on the positive reals, with a density with respect to Lebesgue measure, all
+moments finite and unbounded support, and a scale `scale` — continuous, strictly increasing,
+positive on `(0, ∞)`, dominating the logarithm, with sharp rises and with `exp (p · scale)`
+integrable exactly for `p < 1` — such that at every rate `r` and maturity `T > 0` there are a
+stock-price model (`Market.IsStockPriceModel`, Gulisashvili's standing assumptions and his class
+`PF_∞` when `r ≥ 0`), a measure `Q` and a number `x₀` whose asset is `x₀` at time `0` in every
+scenario, has the law `law` at `T` under `Q`, and whose calls of maturity `T` have an implied
+volatility at large strikes — every such implied volatility has `limsup` equal to `1 / √(6T)`,
+and none satisfies Piterbarg's formula, whose right side is `1 / √(2T)`.
+
+The witness is `exists_not_piterbargFormula`: the law `TriplingScale.spreadLaw 2` on the scale
+`TriplingScale.scale`, each mass spread over a short interval to the right of its atom, and the
+market in which the discounted value is revealed at an independent time, uniform on `(0, T]`. -/
+structure PiterbargCounterexample : Type where
+  /-- The law of the asset at maturity that the markets below realise. -/
+  law : Measure ℝ
+  /-- The scale read by Piterbarg's formula, with sharp rises. -/
+  scale : ℝ → ℝ
+  law_isProbabilityMeasure : IsProbabilityMeasure law
+  law_absolutelyContinuous : law ≪ volume
+  law_ae_pos : ∀ᵐ x ∂law, 0 < x
+  law_integrable_pow : ∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) law
+  law_Ioi_ne_zero : ∀ K, law (Ioi K) ≠ 0
+  scale_continuous : Continuous scale
+  scale_strictMono : StrictMono scale
+  scale_pos : ∀ u, 0 < u → 0 < scale u
+  scale_div_log_tendsto : Tendsto (fun K ↦ scale K / Real.log K) atTop atTop
+  scale_not_hasNoSharpRises : ¬HasNoSharpRises scale
+  integrable_exp_iff : ∀ p : ℝ, Integrable (fun x ↦ rexp (p * scale x)) law ↔ p < 1
+  refutes : ∀ (r : ℝ) (T : ℝ≥0), 0 < T →
+    ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),
+      M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧
+        Q.map (M.asset () T) = law ∧ (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
+          ∀ I, M.IsLargeStrikeImpliedVol Q r T I →
+            limsup (fun K ↦ I K * √(scale K) / Real.log K) atTop = 1 / √(6 * T) ∧
+              ¬M.PiterbargFormula Q scale T I
+
 namespace TriplingScale
 
 /-- **The `limsup` at the tail index `3`.** In a market with the money-market numéraire `e^{rt}`
@@ -496,49 +537,18 @@ theorem limsup_impliedVol_spreadLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {M :
 end TriplingScale
 
 open TriplingScale in
-/-- **Formula (55) fails in the generality in which Gulisashvili states it.** There are a
-probability law `ρ` on the positive reals, with a density with respect to Lebesgue measure, all
-moments finite and unbounded support, and a scale `w`, continuous, strictly increasing, positive
-on `(0, ∞)`, with `w K / log K → ∞` and with sharp rises (it fails Gulisashvili's condition
-(57)), such that
-`exp (p · w)` is `ρ`-integrable exactly for `p < 1`, and for every rate `r` and maturity `T > 0`
-there are a market, a measure `Q` and a number `x₀` such that
-
-* the market is a stock-price model at the rate `r` with the initial price `x₀` under `Q`
-  (`Market.IsStockPriceModel`): the numéraire is `e^{rt}`, `Q` is a pricing measure up to every
-  horizon, `x₀ > 0`, the asset is nonnegative at every date and in every scenario, and every call
-  of positive maturity, at every strike, has a positive price;
-* the asset is `x₀` at time `0` in every scenario;
-* the `Q`-law of the asset at `T` is `ρ`;
-* the calls of maturity `T` have a Black–Scholes implied volatility at all large strikes, every
-  such implied volatility `I` has `limsup I K · √(w K) / log K = 1 / √(6T)`, and none satisfies
-  Piterbarg's formula, whose right side is `1 / √(2T)`.
-
-The first is Gulisashvili's standing assumptions and his class `PF_∞` when `r ≥ 0`; the third
-says which law the market realises. The witnesses are the tripling scale, the masses of the law
-on its ramps, each spread over a short interval to the right of its atom
+/-- **Formula (55) fails in the generality in which Gulisashvili states it**: a
+`PiterbargCounterexample` exists. The witnesses are the tripling scale, with the masses of the
+law on its ramps each spread over a short interval to the right of its atom
 (`TriplingScale.spreadLaw 2`, with indices `1` and `3` like the atomic `TriplingScale.law`), and
-the market in which the discounted value `e^{−rT} X`, for `X` of that law, is revealed at an
+the market in which the discounted value `e^{−rT} X`, for `X` of the law, is revealed at an
 independent time, uniform on `(0, T]`: a pure-law model, so nothing is claimed for diffusion or
-local-volatility models. The statement asserts that such a law and scale exist, not their
-form. -/
-theorem exists_not_piterbargFormula :
-    ∃ (ρ : Measure ℝ) (w : ℝ → ℝ), IsProbabilityMeasure ρ ∧ ρ ≪ volume ∧ (∀ᵐ x ∂ρ, 0 < x) ∧
-      (∀ k : ℕ, Integrable (fun x : ℝ ↦ x ^ k) ρ) ∧ (∀ K, ρ (Ioi K) ≠ 0) ∧
-      Continuous w ∧ StrictMono w ∧ (∀ u, 0 < u → 0 < w u) ∧
-      Tendsto (fun K ↦ w K / Real.log K) atTop atTop ∧ ¬HasNoSharpRises w ∧
-      (∀ p : ℝ, Integrable (fun x ↦ rexp (p * w x)) ρ ↔ p < 1) ∧
-      ∀ (r : ℝ) (T : ℝ≥0), 0 < T →
-        ∃ (M : Market Unit (ℝ × ℝ)) (Q : Measure (ℝ × ℝ)) (x₀ : ℝ),
-          M.IsStockPriceModel Q r x₀ ∧ (∀ ω, M.asset () 0 ω = x₀) ∧
-          Q.map (M.asset () T) = ρ ∧ (∃ I, M.IsLargeStrikeImpliedVol Q r T I) ∧
-          ∀ I, M.IsLargeStrikeImpliedVol Q r T I →
-            limsup (fun K ↦ I K * √(w K) / Real.log K) atTop = 1 / √(6 * T) ∧
-              ¬M.PiterbargFormula Q w T I := by
-  refine ⟨spreadLaw 2, scale, inferInstance, spreadLaw_absolutelyContinuous 2,
+local-volatility models. -/
+theorem exists_not_piterbargFormula : Nonempty PiterbargCounterexample := by
+  refine ⟨⟨spreadLaw 2, scale, inferInstance, spreadLaw_absolutelyContinuous 2,
     ae_spreadLaw_pos 2, integrable_pow_spreadLaw 2, spreadLaw_Ioi_ne_zero 2, continuous_scale,
     strictMono_scale, fun u hu ↦ scale_pos hu, tendsto_scale_div_log, not_hasNoSharpRises_scale,
-    fun p ↦ integrable_exp_spreadLaw_iff 2, fun r T hT ↦ ?_⟩
+    fun p ↦ integrable_exp_spreadLaw_iff 2, fun r T hT ↦ ?_⟩⟩
   have hidx : tailExpMomentIndex (spreadLaw 2) scale = 3 :=
     tailExpMomentIndex_spreadLaw_of_two_le le_rfl
   obtain ⟨M, Q, x₀, hM, h0, hlaw, hex, hnot⟩ :=

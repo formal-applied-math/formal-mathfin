@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -41,8 +41,16 @@ By continuity, every strict crossing on `[0, t]` is detected on all sufficiently
 The absence of atoms of the Gaussian law removes the level shifts `ε, δ`. The marginal law of the
 running maximum is the case `x = a`, since `{B_t ≥ a}` lies inside the crossing event.
 
+The same identity holds for the event that the path exceeds the level, `P(∃ s ≤ t, a < B_s)`. Such
+an event is the union of the events with the levels above `a`, so its probability is the limit of
+theirs (`tendsto_measure_exists_ge_nhdsGT`).
+
 ## Main results
 
+* `measure_lt_abs_le_of_hasGaussianLaw`: `P(|X| > ε) ≤ 6 (Var X)² / ε⁴` for a centred Gaussian
+  variable `X`
+* `tendsto_measure_exists_ge_nhdsGT`: the probability to reach a level `b` tends to the probability
+  to exceed `a` as `b` decreases to `a`
 * `measure_exists_grid_inter_lt_le`: the grid inequality
   `P(H_n ∩ {S_n < x}) ≤ P(S_n > 2a − x)`
 * `measure_lt_add_le`: the grid inequality `P(S_n > 2a − x + 2δ) ≤ P(H_n ∩ {S_n < x}) + P(bad)`
@@ -50,6 +58,7 @@ running maximum is the case `x = a`, since `{B_t ≥ a}` lies inside the crossin
   `P(∃ s ≤ t, a ≤ B_s, B_t < x) = P(2a − x < B_t)` for `a > 0`, `x ≤ a`
 * `ProbabilityTheory.IsBrownianReal.reflection_principle`: the reflection principle
   `P(∃ s ≤ t, a ≤ B_s) = 2 · P(a ≤ B_t)` for `a > 0`
+* `ProbabilityTheory.IsBrownianReal.reflection_principle_lt`: the same for `P(∃ s ≤ t, a < B_s)`
 
 ## References
 
@@ -104,7 +113,52 @@ theorem gaussianReal_Iio_neg (v : ℝ≥0) (c : ℝ) :
         (Measure.map_apply measurable_neg measurableSet_Ioi).symm
     _ = gaussianReal 0 v (Set.Ioi c) := by rw [h]
 
+/-- **Fourth-moment tail bound.** A centred Gaussian variable `X` satisfies
+`P(|X| > ε) ≤ 6 (Var X)² / ε⁴`. -/
+theorem measure_lt_abs_le_of_hasGaussianLaw {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {X : Ω → ℝ} (hX : HasGaussianLaw X P) (h0 : P[X] = 0) {ε : ℝ} (hε : 0 < ε) :
+    P {ω | ε < |X ω|} ≤ ENNReal.ofReal (6 * Var[X; P] ^ 2 / ε ^ 4) := by
+  have h1 : {ω | ε < |X ω|} = X ⁻¹' (Set.Iio (-ε) ∪ Set.Ioi ε) := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_union, Set.mem_Iio, Set.mem_Ioi, lt_abs,
+      lt_neg, or_comm]
+  rw [h1, ← Measure.map_apply_of_aemeasurable hX.aemeasurable
+    (measurableSet_Iio.union measurableSet_Ioi), hX.map_eq_gaussianReal, h0]
+  refine (measure_union_le _ _).trans ?_
+  rw [gaussianReal_Iio_neg, ← two_mul]
+  refine (mul_le_mul_right (gaussianReal_Ioi_le _ hε) 2).trans ?_
+  rw [Real.coe_toNNReal _ (variance_nonneg _ _), ← ENNReal.ofReal_ofNat 2,
+    ← ENNReal.ofReal_mul zero_le_two]
+  exact ENNReal.ofReal_le_ofReal (by rw [← mul_div_assoc, ← mul_assoc]; norm_num)
+
 end Gaussian
+
+/-! ### Reaching and exceeding a level -/
+
+/-- **The probability to exceed a level is a limit from the right.** For any family `X` of real
+functions on a measure space, a set `s` of indices and a level `a`, the measure of the event
+`∃ t ∈ s, b ≤ X t` tends to that of `∃ t ∈ s, a < X t` as `b` decreases to `a`. Nothing is
+measurable by assumption. So if the measure of the first event is continuous in `b` from the right
+at `a`, both events have the same measure at `a`. -/
+theorem tendsto_measure_exists_ge_nhdsGT {Ω ι : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
+    (X : ι → Ω → ℝ) (s : Set ι) (a : ℝ) :
+    Tendsto (fun b ↦ μ {ω | ∃ t ∈ s, b ≤ X t ω}) (𝓝[>] a) (𝓝 (μ {ω | ∃ t ∈ s, a < X t ω})) := by
+  have hf : Antitone fun b ↦ μ {ω | ∃ t ∈ s, b ≤ X t ω} := fun b c h ↦
+    measure_mono fun ω ⟨t, ht, h1⟩ ↦ ⟨t, ht, h.trans h1⟩
+  obtain ⟨u, hu, hua, hlim⟩ := exists_seq_strictAnti_tendsto a
+  have h1 : {ω | ∃ t ∈ s, a < X t ω} = ⋃ n, {ω | ∃ t ∈ s, u n ≤ X t ω} := by
+    ext ω
+    simp only [Set.mem_ofPred_eq, Set.mem_iUnion]
+    refine ⟨fun ⟨t, ht, h⟩ ↦ ?_, fun ⟨n, t, ht, h⟩ ↦ ⟨t, ht, (hua n).trans_le h⟩⟩
+    obtain ⟨n, hn⟩ := (hlim.eventually_lt_const h).exists
+    exact ⟨n, t, ht, hn.le⟩
+  have h2 : Tendsto (fun n ↦ μ {ω | ∃ t ∈ s, u n ≤ X t ω}) atTop
+      (𝓝 (μ {ω | ∃ t ∈ s, a < X t ω})) := by
+    rw [h1]
+    exact tendsto_measure_iUnion_atTop fun m n h ω ⟨t, ht, h3⟩ ↦
+      ⟨t, ht, (hu.antitone h).trans h3⟩
+  have h3 := hf.tendsto_nhdsGT a
+  rwa [tendsto_nhds_unique (h3.comp (tendsto_nhdsWithin_iff.2 ⟨hlim, .of_forall hua⟩)) h2] at h3
 
 section GridEvents
 
@@ -675,6 +729,23 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_principle
     simp only [Set.mem_setOf_eq, hω]
   rw [measure_congr h1, measure_congr h2]
   exact reflection_of_measurable hYB hYm ha
+
+/-- **The reflection principle for the passage above a level.** For a Brownian motion `B`, a time
+`t` and a level `a > 0`, the probability that `B` exceeds `a` at some time `s ≤ t` is
+`2 P(B t ≥ a)`, as for the event that `B` reaches `a`. In particular the maximum of `B` over
+`[0, t]` has no atom at `a`. -/
+theorem _root_.ProbabilityTheory.IsBrownianReal.reflection_principle_lt
+    (hB : IsBrownianReal X P) {t : ℝ≥0} {a : ℝ} (ha : 0 < a) :
+    P {ω | ∃ s : ℝ≥0, s ≤ t ∧ a < X s ω} = 2 * P {ω | a ≤ X t ω} := by
+  -- both sides are limits from the right in the level
+  have h1 := tendsto_measure_exists_ge_nhdsGT P X (Set.Iic t) a
+  have h2 := tendsto_measure_exists_ge_nhdsGT P X {t} a
+  simp only [Set.mem_singleton_iff, exists_eq_left] at h2
+  rw [BrownianReflection.measure_Ici_eq_Ioi_of_pos hB.toIsPreBrownianReal t ha]
+  refine tendsto_nhds_unique h1
+    ((ENNReal.Tendsto.const_mul h2 (.inr ENNReal.ofNat_ne_top)).congr' ?_)
+  filter_upwards [self_mem_nhdsWithin] with b hb
+  exact (hB.reflection_principle (ha.trans hb)).symm
 
 end Main
 

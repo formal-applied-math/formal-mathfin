@@ -67,7 +67,7 @@ stochastic integral construction, predictable rectangles, MSC 60H05, MSC 60G07
 
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
     simpleAssemblyT_denseRange simpleAssemblyOfMeasure coeFn_simpleAssemblyOfMeasure
-    memLp_uncurry_of_isFiniteMeasure predictableRect setIntegral_eq_zero_of_orthogonal_pred
+    memLp_uncurry_of_isFiniteMeasure setIntegral_eq_zero_of_orthogonal_pred
     setIntegral_eq_setIntegral_inter_supp iocSPT uncurry_iocSPT_eq)
 namespace MathFinLib
 namespace PredictableDensityGeneral
@@ -193,7 +193,7 @@ theorem simpleAssembly_sqWeight_denseRange (T : ℝ≥0)
     rw [HasFiniteIntegral, hlint]
     exact ((Lp.memLp g).integrable one_le_two).2
   -- orthogonality on every basic predictable rectangle
-  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+  have h_orth : ∀ R ∈ ℱ.predictableRectangles,
       ∫ z in R, f z ^ 2 * (g : ℝ≥0 × Ω → ℝ) z ∂(trimMeasureT (μ := μ) T ℱ) = 0
           := by
     intro R hR

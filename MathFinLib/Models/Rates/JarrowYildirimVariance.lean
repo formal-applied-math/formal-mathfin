@@ -381,7 +381,7 @@ theorem jyForward_martingale (𝓕 : Filtration ℝ≥0 m) (I : ℝ) {Z : Ω →
   intro Q M
   have : IsProbabilityMeasure Q := forwardMeasure_isProbabilityMeasure
     (fun ω ↦ one_div_pos.mpr (hd T ω)) (by simpa using hi)
-  refine (martingale_condExp (fun ω ↦ I * Z ω * R T ω / D T ω) 𝓕 Q).congr_ae ?_ (fun t ↦
+  refine (martingale_condExp (fun ω ↦ I * Z ω * R T ω / D T ω) 𝓕 Q).congr ?_ (fun t ↦
     jyForward_condExp 𝓕 I t (hd T) ((hm T).mono (𝓕.le T)).measurable hi hz hzm hzi hr
       (hd t) (hr₀ t))
   intro t

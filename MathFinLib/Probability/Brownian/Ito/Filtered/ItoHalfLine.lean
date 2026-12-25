@@ -164,7 +164,7 @@ theorem exists_continuous_martingale_itoProcessL2Inf (hB : IsFilteredPreBrownian
     rw [h1, h2, itoProcessL2Inf_zero_time, h3, Pi.zero_apply, sub_zero]
   obtain ⟨X, hXa, hXc, hX0, hX⟩ := exists_continuous_version_of_forall le_sup_right h
   exact ⟨X, hX, hXc, hX0, (martingale_nullAugmentation_of_ac Measure.AbsolutelyContinuous.rfl
-    (martingale_condExp (itoIntegralL2 hB f) ℱ μ)).congr_ae hXa
+    (martingale_condExp (itoIntegralL2 hB f) ℱ μ)).congr hXa
       fun t ↦ ((hX t).trans (itoProcessL2Inf_ae_eq_condExp hB t f)).symm⟩
 
 /-- **The Itô integral on `[0, T]` is a continuous martingale.** For a square-integrable predictable

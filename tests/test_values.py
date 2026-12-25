@@ -585,6 +585,8 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
     ("mf-bs-call-arbitrage-free-price", "hB.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, `hB` being a `let` of the statement",
+    ("mf-seller-price-process", "hB.aestronglyMeasurable"):
+        "Mathlib's `StronglyMeasurable.aestronglyMeasurable`, not the one of `HasItoDifferential`",
 }
 
 
