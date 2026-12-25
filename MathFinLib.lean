@@ -1332,6 +1332,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 public import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFinLib.Models.BlackScholes.CompoundOption
+public import MathFinLib.Models.BlackScholes.GapOption
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge

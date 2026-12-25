@@ -16,16 +16,14 @@ import MathFinLib.Models.BlackScholes.PutGreeks
 import MathFinLib.Models.Jumps.JumpDiffusionBrownian
 
 /-!
-# Gap options and compound options
+# Compound options
 
-A gap option pays the difference between the price and the strike `K₁` when the price is beyond a
-different level, the trigger `K₂`. A compound option is the right to buy or sell a European option
-of maturity `T₂` for `K₁` at an earlier date `T₁`. This file prices both in the Black–Scholes market
-under every pricing measure, on an asset with a constant dividend yield.
+A compound option is the right to buy or sell a European option of maturity `T₂` for `K₁` at an
+earlier date `T₁`. This file prices it in the Black–Scholes market under every pricing measure, on
+an asset with a constant dividend yield.
 
-The gap call is an asset-or-nothing digital less `K₁` cash-or-nothing digitals, and the gap put is
-the opposite difference of the put digitals, all at the trigger. So each price is the Black–Scholes
-formula with `d₁` and `d₂` at `K₂` and the cash leg at `K₁`.
+The right to buy less the right to sell is worth the underlying option less the discounted strike
+`K₁`, whatever the critical price: the two payoffs differ by the underlying option less `K₁`.
 
 The compound option is exercised when the price at `T₁` is on one side of the critical price `L`, at
 which the underlying option is worth `K₁`. On that event, which is known at `T₁`, the value of the
@@ -51,9 +49,9 @@ strike `K₂ e^{−r(T₂−T₁)}`.
 
 * `condExp_max_eq_bsDivOptionFormula`: the option price is the conditional expectation of the
   discounted payoff.
-* `value_gapOption`, `value_compoundOption`: the values on the asset with the carry `r - q`.
-* `price_gapCall_of_isPricingMeasure`, `price_gapPut_of_isPricingMeasure`: the contracts `gapCall`
-  and `gapPut` in the market, from the form with one sign `price_gapOption_of_isPricingMeasure`.
+* `value_compoundOption`: the value on the asset with the carry `r - q`.
+* `value_compoundOption_sub`, `price_compoundOption_sub_of_isPricingMeasure`: parity of the right
+  to buy and the right to sell.
 * `price_compoundOption_of_isPricingMeasure`: the four compound options in the market.
 * `existsUnique_criticalPrice`, `existsUnique_criticalPrice_put`: the critical price of an option
   on a call and on a put.
@@ -63,22 +61,20 @@ strike `K₂ e^{−r(T₂−T₁)}`.
 
 ## References
 
-* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11th ed., §§26.4 and 26.7
-* [J. C. Hull, lecture slides to the 11th ed.][HullOFOD11eSlides], ch. 26, slide 7 for the gap call
-  and put and slide 10 for the four compound options (§26.7)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11th ed., §26.7
+* [J. C. Hull, lecture slides to the 11th ed.][HullOFOD11eSlides], ch. 26, slide 10 for the four compound options (§26.7)
 * [R. Geske, *The valuation of compound options*][Geske1979]
 * [J. L. Teall, *Beyond Plain Vanilla Options on Stock*][TeallCompoundOptions], part A, pp. 8-9, for
   the four compound formulas without dividends. The call on a put is misprinted there: its asset leg
   reads `M(−d₂, −y₂; ·)` where `M(−d₁, −y₁; ·)` belongs.
-* [M. Čudina, *Black–Scholes: Gap options*][CudinaGapOptions], for the formula of the gap put
 
-The printed text of Hull and of Geske was not consulted. The formulas were read in the slides, in
-Teall's notes and in Čudina's problem set.
+The printed text of Hull and of Geske was not consulted. The formulas were read in the slides and
+in Teall's notes.
 
 ## Tags
 
-gap option, compound option, option on an option, critical price, Geske formula, bivariate normal,
-change of measure, MSC 91G20, JEL G13
+compound option, option on an option, critical price, Geske formula, bivariate normal,
+change of measure, parity, MSC 91G20, JEL G13
 -/
 
 @[expose] public section
@@ -90,32 +86,6 @@ open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]
   {W : ℝ≥0 → Ω → ℝ}
-
-/-- The payment of the gap call (`isCall = true`) or gap put at the terminal price `x`, written as
-digitals at the trigger `K₂`. -/
-private noncomputable def gapPayoff (isCall : Bool) (K₁ K₂ x : ℝ) : ℝ :=
-  (exerciseSide isCall).eta *
-    (digitalPayoff isCall 1 K₂ x - K₁ * digitalPayoff isCall 0 K₂ x)
-
-private lemma measurable_gapPayoff (isCall : Bool) (K₁ K₂ : ℝ) :
-    Measurable (gapPayoff isCall K₁ K₂) := by
-  unfold gapPayoff
-  fun_prop
-
-/-- The contracts `gapCall` and `gapPut` pay `gapPayoff` of the terminal price. -/
-private lemma pathPV_gap (isCall : Bool) (K₁ K₂ : ℝ) (T : ℝ≥0) (D : ℝ≥0 → ℝ) (s : Scenario Unit) :
-    HasCashflows.pathPV D s (bif isCall then gapCall K₁ K₂ T else gapPut K₁ K₂ T) =
-      HasCashflows.pathPV D s (TerminalClaim.onAsset () T (gapPayoff isCall K₁ K₂)
-        (measurable_gapPayoff isCall K₁ K₂)) := by
-  cases isCall
-  · simp only [gapPayoff, gapPut, TerminalClaim.onAsset, exerciseSide, digitalPayoff,
-      HasCashflows.pathPV_contract, TerminalClaim.pathPV_eq, Contract.pathPV_pay, Payoff.eval,
-      Bool.cond_false, BarrierDirection.eta_up]
-    by_cases h : s () T < K₂ <;> simp [h]
-  · simp only [gapPayoff, gapCall, TerminalClaim.onAsset, exerciseSide, digitalPayoff,
-      HasCashflows.pathPV_contract, TerminalClaim.pathPV_eq, Contract.pathPV_pay, Payoff.eval,
-      Bool.cond_true, BarrierDirection.eta_down]
-    by_cases h : K₂ < s () T <;> simp [h]
 
 /-- The **compound option**: at `T₁` the holder may buy (`isCall₁ = true`) or sell
 (`isCall₁ = false`) for `K₁` the European call (`isCall₂ = true`) or put with strike `K₂` and
@@ -302,98 +272,61 @@ theorem value_compoundOption (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurabl
     bivariateNormalCDF_comm _ (d.eta * bsd2 S L (r - q) σ T₁) hr, hdη, ← h2, ← h1]
   ring
 
-private lemma value_gapPayoff (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
-    (isCall : Bool) {S K₂ σ : ℝ} (K₁ r q : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) {T : ℝ≥0}
-    (hT : 0 < T) :
+/-- **Parity of compound options**: the right to buy the underlying option less the right to sell
+it is worth the underlying option less the discounted strike `K₁`. It uses no critical price: the
+two payoffs differ by the value of the underlying option at `T₁` less `K₁`. -/
+theorem value_compoundOption_sub (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t))
+    (isCall₂ : Bool) {S K₂ r q σ : ℝ} (K₁ : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ)
+    {T₁ T₂ : ℝ≥0} (hT : T₁ < T₂) :
     HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)
-        (TerminalClaim.onAsset () T (gapPayoff isCall K₁ K₂)
-          (measurable_gapPayoff isCall K₁ K₂)) =
-      (exerciseSide isCall).eta *
-        (S * Real.exp (-q * T) * Phi ((exerciseSide isCall).eta * bsd1 S K₂ (r - q) σ T) -
-          K₁ * Real.exp (-r * T) * Phi ((exerciseSide isCall).eta * bsd2 S K₂ (r - q) σ T)) := by
-  have hd (n : ℕ) := integrable_digitalPayoff_gbm hB hW S (r - q) σ isCall n K₂ T
-  have h : Real.exp (-r * T) * Real.exp ((r - q) * T) = Real.exp (-q * T) := by
+        (compoundOption true isCall₂ K₁ K₂ r q σ T₁ T₂) -
+      HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)
+        (compoundOption false isCall₂ K₁ K₂ r q σ T₁ T₂) =
+      bsDivOptionFormula isCall₂ K₂ r q σ S T₂ - K₁ * Real.exp (-r * T₁) := by
+  have hT₂ : 0 < T₂ := (zero_le T₁).trans_lt hT
+  let X (t : ℝ≥0) (ω : Ω) := gbmValue S (r - q) σ t (W t ω)
+  let P (x : ℝ) := max ((exerciseSide isCall₂).eta * (x - K₂)) 0
+  let V (x : ℝ) := bsDivOptionFormula isCall₂ K₂ r q σ x (T₂ - T₁)
+  have hc := condExp_max_eq_bsDivOptionFormula hB hW isCall₂ hS hK₂ hσ (q := q) (r := r) hT
+  have hVi : Integrable (fun ω ↦ V (X T₁ ω)) Q := integrable_condExp.congr hc
+  have hV : ∫ ω, V (X T₁ ω) ∂Q = Real.exp (-r * (T₂ - T₁)) * ∫ ω, P (X T₂ ω) ∂Q := by
+    rw [← integral_const_mul]
+    exact (integral_congr_ae hc).symm.trans (integral_condExp ((natFiltration hW).le T₁))
+  have h0 : Real.exp (-r * T₂) * ∫ ω, P (X T₂ ω) ∂Q =
+      bsDivOptionFormula isCall₂ K₂ r q σ S T₂ := by
+    have hc0 := condExp_max_eq_bsDivOptionFormula hB hW isCall₂ hS hK₂ hσ (q := q) (r := r) hT₂
+    have h := (integral_condExp ((natFiltration hW).le 0)).symm.trans (integral_congr_ae hc0)
+    simp only [NNReal.coe_zero, sub_zero] at h
+    rw [← integral_const_mul]
+    refine h.trans ((integral_congr_ae (g := fun _ ↦ bsDivOptionFormula isCall₂ K₂ r q σ S T₂)
+      ?_).trans (by simp))
+    filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
+    simp [gbmValue, hω]
+  have hint (φ : ℝ) : Integrable (fun ω ↦ max (φ * (V (X T₁ ω) - K₁)) 0) Q :=
+    ((hVi.sub (integrable_const K₁)).const_mul φ).pos_part
+  have he (a : ℝ) : max (1 * a) 0 - max (-1 * a) 0 = a := by
+    rw [one_mul, neg_one_mul]
+    exact max_zero_sub_max_neg_zero_eq_self a
+  have hd : ∫ ω, max ((exerciseSide true).eta * (V (X T₁ ω) - K₁)) 0 ∂Q -
+      ∫ ω, max ((exerciseSide false).eta * (V (X T₁ ω) - K₁)) 0 ∂Q =
+      ∫ ω, V (X T₁ ω) ∂Q - K₁ := by
+    simp only [exerciseSide, Bool.cond_true, Bool.cond_false, BarrierDirection.eta_down,
+      BarrierDirection.eta_up]
+    rw [← integral_sub (hint 1) (hint (-1))]
+    simp only [he]
+    rw [integral_sub hVi (integrable_const K₁), integral_const, probReal_univ, one_smul]
+  have h1 : Real.exp (-r * T₁) * Real.exp (-r * (T₂ - T₁)) = Real.exp (-r * T₂) := by
     rw [← Real.exp_add]
     ring_nf
-  rw [value_onAsset_gbm]
-  simp only [gapPayoff]
-  rw [integral_const_mul, integral_sub (hd 1) ((hd 0).const_mul K₁), integral_const_mul,
-    integral_digitalPayoff_gbm hB hW hS hK₂ hσ isCall 1 hT,
-    integral_digitalPayoff_gbm hB hW hS hK₂ hσ isCall 0 hT, ← h]
-  simp only [Nat.cast_one, one_mul, sub_self, mul_zero, zero_div, zero_mul, add_zero, pow_one,
-    CharP.cast_eq_zero, pow_zero, Real.exp_zero, mul_one,
-    bsd2_add_sq S K₂ _ hσ (NNReal.coe_pos.2 hT)]
-  ring
-
-/-- **The value of the gap call and put** on the asset with the carry `r - q`: the formula of the
-call or put with `d₁` and `d₂` at the trigger `K₂` and the cash leg at the strike `K₁`. The strike
-`K₁` is any real number. The payment is negative at a price that triggers the exercise on the wrong
-side of the strike. -/
-theorem value_gapOption (hB : IsPreBrownianReal W Q) (hW : ∀ t, Measurable (W t)) (isCall : Bool)
-    {S K₂ σ : ℝ} (K₁ r q : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) {T : ℝ≥0} (hT : 0 < T) :
-    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)
-        (bif isCall then gapCall K₁ K₂ T else gapPut K₁ K₂ T) =
-      (exerciseSide isCall).eta *
-        (S * Real.exp (-q * T) * Phi ((exerciseSide isCall).eta * bsd1 S K₂ (r - q) σ T) -
-          K₁ * Real.exp (-r * T) * Phi ((exerciseSide isCall).eta * bsd2 S K₂ (r - q) σ T)) := by
-  rw [← value_gapPayoff hB hW isCall K₁ r q hS hK₂ hσ hT]
-  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-  exact pathPV_gap isCall K₁ K₂ T _ _
+  rw [compoundOption, compoundOption, value_onAsset_gbm, value_onAsset_gbm, ← mul_sub]
+  refine (congrArg _ hd).trans ?_
+  rw [hV, mul_sub, ← mul_assoc, h1, h0, mul_comm K₁]
 
 /-! ### Prices in the Black–Scholes market -/
 
 section Market
 
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {S m r σ : ℝ}
-
-/-- **The Black–Scholes price of the gap call and put** under every pricing measure up to a horizon
-`U ≥ T`, on an asset with the dividend yield `q`:
-`S e^{−qT} Φ(d₁) − K₁ e^{−rT} Φ(d₂)` for the call and `K₁ e^{−rT} Φ(−d₂) − S e^{−qT} Φ(−d₁)` for the
-put, with `d₁` and `d₂` at the trigger `K₂`. All paths of `W` are continuous. -/
-theorem price_gapOption_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
-    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R)
-    (isCall : Bool) (K₁ q : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R
-        (ExDividendClaim.mk q (bif isCall then gapCall K₁ K₂ T else gapPut K₁ K₂ T)) =
-      (exerciseSide isCall).eta *
-        (S * Real.exp (-q * T) * Phi ((exerciseSide isCall).eta * bsd1 S K₂ (r - q) σ T) -
-          K₁ * Real.exp (-r * T) * Phi ((exerciseSide isCall).eta * bsd2 S K₂ (r - q) σ T)) := by
-  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
-  have h : (market μ hWmeas S m r σ).price R
-        (ExDividendClaim.mk q (bif isCall then gapCall K₁ K₂ T else gapPut K₁ K₂ T)) =
-      (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q
-        (TerminalClaim.onAsset () T (gapPayoff isCall K₁ K₂)
-          (measurable_gapPayoff isCall K₁ K₂))) := by
-    refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-    simp only [ExDividendClaim.pathPV_eq, pathPV_gap]
-  rw [h, price_exDividend_terminalClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
-  exact value_gapPayoff (isPreBrownianReal_girsanovDriver hW hWmeas _ U)
-    (measurable_girsanovDriver hWmeas _ U) isCall K₁ r q hS hK₂ hσ hT
-
-/-- **The price of the contract `gapCall`** under every pricing measure up to a horizon `U ≥ T`. -/
-theorem price_gapCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
-    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R) (K₁ q : ℝ)
-    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q (gapCall K₁ K₂ T)) =
-      S * Real.exp (-q * T) * Phi (bsd1 S K₂ (r - q) σ T) -
-        K₁ * Real.exp (-r * T) * Phi (bsd2 S K₂ (r - q) σ T) := by
-  refine (price_gapOption_of_isPricingMeasure hW hWmeas hWcont hR true K₁ q hS hK₂ hσ hT hU).trans
-    ?_
-  simp only [exerciseSide, Bool.cond_true, BarrierDirection.eta_down, one_mul]
-
-/-- **The price of the contract `gapPut`** under every pricing measure up to a horizon `U ≥ T`. -/
-theorem price_gapPut_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
-    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
-    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R) (K₁ q : ℝ)
-    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
-    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q (gapPut K₁ K₂ T)) =
-      K₁ * Real.exp (-r * T) * Phi (-bsd2 S K₂ (r - q) σ T) -
-        S * Real.exp (-q * T) * Phi (-bsd1 S K₂ (r - q) σ T) := by
-  refine (price_gapOption_of_isPricingMeasure hW hWmeas hWcont hR false K₁ q hS hK₂ hσ hT hU).trans
-    ?_
-  simp only [exerciseSide, Bool.cond_false, BarrierDirection.eta_up, neg_one_mul, neg_sub]
 
 /-- **The four compound options under every pricing measure** up to a horizon `U ≥ T₁`, on an asset
 with the dividend yield `q`: the formula of `value_compoundOption`. The critical price `L` is a
@@ -496,6 +429,24 @@ theorem existsUnique_criticalPrice_put {K₁ K₂ σ τ : ℝ} (r q : ℝ) (hK�
     ⟨hb.le, hlow⟩
   exact ⟨L, ⟨ha.trans_le hL.1, hLv⟩, fun x hx ↦
     hm.injOn (Set.mem_Ioi.2 hx.1) (Set.mem_Ioi.2 (ha.trans_le hL.1)) (hx.2.trans hLv.symm)⟩
+
+/-- **Parity of compound options under every pricing measure** up to a horizon `U ≥ T₁`: the right
+to buy less the right to sell is worth the underlying option less the discounted strike `K₁`. -/
+theorem price_compoundOption_sub_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
+    {K₂ : ℝ} {T₁ T₂ U : ℝ≥0} {R : Measure Ω}
+    (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R) (isCall₂ : Bool) (K₁ q : ℝ) (hS : 0 < S)
+    (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : T₁ < T₂) (hU : T₁ ≤ U) :
+    (market μ hWmeas S m r σ).price R
+          (ExDividendClaim.mk q (compoundOption true isCall₂ K₁ K₂ r q σ T₁ T₂)) -
+        (market μ hWmeas S m r σ).price R
+          (ExDividendClaim.mk q (compoundOption false isCall₂ K₁ K₂ r q σ T₁ T₂)) =
+      bsDivOptionFormula isCall₂ K₂ r q σ S T₂ - K₁ * Real.exp (-r * T₁) := by
+  have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) U
+  rw [price_exDividend_terminalClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU,
+    price_exDividend_terminalClaim_of_isPricingMeasure hW hWmeas hWcont hS hσ hR q _ hU]
+  exact value_compoundOption_sub (isPreBrownianReal_girsanovDriver hW hWmeas _ U)
+    (measurable_girsanovDriver hWmeas _ U) isCall₂ K₁ hS hK₂ hσ hT
 
 /-- **Geske's formula for a call on a call**, under every pricing measure, with a dividend yield
 `q`. With the critical price `L` at which the underlying call is worth `K₁` at `T₁`, the price is
