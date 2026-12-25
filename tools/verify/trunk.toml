@@ -106,6 +106,7 @@ quotes = [
   "MathFinLib.DeFi.internalPrice",
   "MathFinLib.DeFi.spotPrice",
   "MathFinLib.DeFi.tickPrice",
+  "MathFinLib.VannaVolga.price",
   "MathFinLib.quoteConstA",
   "MathFinLib.quoteConstB",
 ]

@@ -111,6 +111,7 @@ public import MathFinLibExamples.Applications.TwoRateScenarios
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
+public import MathFinLibExamples.Applications.VannaVolgaWings
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
@@ -382,6 +383,9 @@ Each application states what the library supplies and what it does not.
   replicates.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
+* `Applications.VannaVolgaWings`: the vanna-volga method gives the call and put at the
+  at-the-money-volatility 25-delta strikes, with the quoted wing volatilities assigned to them,
+  their prices at those volatilities, and one volatility prices the two together.
 * `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
   stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
   `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.

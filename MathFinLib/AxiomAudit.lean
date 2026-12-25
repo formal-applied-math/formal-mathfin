@@ -9976,4 +9976,76 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendsto_fdExplicitStep_bsCallPrice
 
+/-! ## The vanna-volga price and the broker strangle -/
+
+/-- info: 'MathFinLib.hasVolGreeks_bsCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasVolGreeks_bsCallPrice
+
+/-- info: 'MathFinLib.hasVolGreeks_bsPutPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasVolGreeks_bsPutPrice
+
+/-- info: 'MathFinLib.VannaVolga.isDeltaStrikes_flat' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.isDeltaStrikes_flat
+
+/-- info: 'MathFinLib.VannaVolga.hasVolGreeks_strategies' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.hasVolGreeks_strategies
+
+/-- info: 'MathFinLib.VannaVolga.det_greekMatrix' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.det_greekMatrix
+
+/-- info: 'MathFinLib.VannaVolga.hasVolGreeks_portfolio_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.hasVolGreeks_portfolio_iff
+
+/-- info: 'MathFinLib.VannaVolga.price_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.price_eq
+
+/-- info: 'MathFinLib.VannaVolga.price_eq_marketPrices' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.price_eq_marketPrices
+
+/-- info: 'MathFinLib.VannaVolga.price_strategies' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.price_strategies
+
+/-- info: 'MathFinLib.VannaVolga.exists_brokerStrangleVol' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.exists_brokerStrangleVol
+
+/-- info: 'MathFinLib.VannaVolga.eq_vegaWeightedVol_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.eq_vegaWeightedVol_iff
+
+/-- info: 'MathFinLib.VannaVolga.vegaWeightedVol_eq_half_sum' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.vegaWeightedVol_eq_half_sum
+
+/-- info: 'MathFinLib.VannaVolga.half_straddle_eq_value' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.half_straddle_eq_value
+
+/-- info: 'MathFinLib.VannaVolga.strangle_eq_value' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.VannaVolga.strangle_eq_value
+
 end MathFinLib.AxiomAudit

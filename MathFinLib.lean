@@ -1702,6 +1702,7 @@ public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.CallPriceInterpolation
 public import MathFinLib.Models.ModelFree.CubicSplineSmile
 public import MathFinLib.Markets.FxSmileQuotes
+public import MathFinLib.Markets.FxVannaVolga
 public import MathFinLib.Models.ModelFree.SABRChainRuleGreeks
 public import MathFinLib.Models.BlackScholes.ContinuousLookbackPricing
 public import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity

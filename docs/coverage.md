@@ -559,6 +559,33 @@ theorems in the spot and the strike are their instances, with unchanged statemen
 Not proved: the derivative in the maturity from the payoff, and a rho for payoffs that are not
 Lipschitz, such as digitals.
 
+### The vanna-volga price and the broker strangle (2026-12-25)
+
+Two new `full` entries, `mf-vanna-volga` and `mf-broker-strangle`, in benchmarks/volatility_smile.json;
+module [`FxVannaVolga`](../MathFinLib/Markets/FxVannaVolga.lean). The source is Bossens, Rayée,
+Skantzos and Deelstra, §3.3 and §4.1.
+
+- The three hedging strategies (half an at-the-money straddle, a risk reversal, a butterfly) have a
+  matrix of vega, vanna and volga whose determinant is `−2 S² T φ(0) φ(d)² d³ / σ²` at strikes with
+  `d₁ = 0, d, −d` (`det_greekMatrix`). The strikes of delta `±Δ ≠ ±1/2` are such
+  (`isDeltaStrikes_flat`). So exactly one portfolio has given Greeks (`hasVolGreeks_portfolio_iff`).
+- The vanna-volga price has the two forms of eq. (19) (`price_eq`, `price_eq_marketPrices`), and a
+  portfolio of the three strategies gets its market price (`price_strategies`).
+- One volatility gives a call and a put, together, their smile value; it is unique and lies between
+  the two smile volatilities, for any strikes (`exists_brokerStrangleVol`).
+- The vega-weighted volatility solves eq. (12) read as an equality, and is the mean of the wing
+  volatilities at strikes with opposite `d₁`.
+
+The [application](../MathFinLibExamples/Applications/VannaVolgaWings.lean) takes a quoted smile,
+assumes that its wing volatilities hold at the strikes of delta ±1/4 at the at-the-money volatility
+(the hedge strikes of §4; the quotes belong to strikes with delta ±1/4 at their own volatility,
+premium included, with a foreign rate), and shows that the method returns the prices of that
+call and put at those volatilities.
+
+Not proved: any no-arbitrage or replication statement about the method, the attenuation factors of
+eq. (21), a foreign interest rate, the premium-included delta, and the broker strangle with strikes
+that move with its volatility.
+
 ### The SVI slice-crossing quartic (2026-12-24)
 
 `mf-svi-crossing-quartic` (module `MathFinLib/Models/ModelFree/SVI/Market/SliceCrossing.lean`)

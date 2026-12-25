@@ -54,7 +54,7 @@ The quoting conventions are maps from smile data to quotes, and what is proved h
 their algebra plus the flat-slice strike geometry. What is **not** proved: nothing
 probabilistic appears (no process, no measure, no price); no market-data construction
 turns the quote triple into a full smile (the `1`-vol broker strangle of BRSD eq. (11) and
-the vega-weighted approximation eq. (13) are not treated); no-arbitrage content of the
+the vega-weighted approximation eq. (13) are in `FxVannaVolga.lean`); no-arbitrage content of the
 quotes is not addressed; and the strike solving is proved only on the flat slice — on a
 non-flat smile the `Δ`-strike solves `Φ(d₊(k, σ(k)²τ)) = Δ` in `k`, whose existence and
 uniqueness is the smile's no-butterfly-arbitrage property (the Durrleman condition of
