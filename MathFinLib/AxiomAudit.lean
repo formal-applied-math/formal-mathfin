@@ -5827,6 +5827,36 @@ limit). -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.HoLee.tendsto_vasicekBondPrice_hoLee
 
+/-! ### Two-date competitive storage (2026-12-25)
+
+The storage equilibrium exists and is unique, its convenience yield is `convenienceYield`, its spot
+is `storageSpotPrice` at the inventory held, and its forward falls as supply rises once there is
+inventory. -/
+
+/-- info: 'MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.yield_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.yield_eq
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.eq_zero_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.eq_zero_iff
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.spot_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.spot_eq
+
+/-- info: 'MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.IsEquilibrium.forward_lt
+
+/-- info: 'MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium_isoelastic' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CompetitiveStorage.existsUnique_isEquilibrium_isoelastic
+
 /-! ### Contango, backwardation and basis convergence (2026-11-23)
 
 The commodity reading of the covered-parity forward `fxForward S r δ T = S·e^{(r−δ)T}`
