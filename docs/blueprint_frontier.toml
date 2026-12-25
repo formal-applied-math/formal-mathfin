@@ -71,11 +71,10 @@ core = ["mf-heynen-kat-independent-bs-factor"]
 [[node]]
 label = "thm:variance-gamma-call"
 title = "Variance-gamma European call"
-statement = "In the variance-gamma model the log-price is a Brownian motion with drift θ and volatility σ run on a gamma clock G_T of mean T and variance νT, with the martingale correction ω = log(1 − θν − σ²ν/2)/ν, where θν + σ²ν/2 < 1. The European call is the expectation over G_T of the Black–Scholes price with spot S₀exp(ωT + θG_T + σ²G_T/2) and total variance σ²G_T."
+statement = "In the variance-gamma model with interest rate r, the price at T under the pricing measure is S_T = S₀ exp(rT + ωT + X_T), S₀ > 0, where X_t = θG_t + σW_{G_t} is a Brownian motion W with drift run on an independent gamma process G with E G_t = t and Var G_t = νt (σ, ν > 0), and ω = log(1 − θν − σ²ν/2)/ν with θν + σ²ν/2 < 1. Then E[S_T] = S₀e^(rT), and for K > 0 and T > 0 the call price e^(−rT) E[(S_T − K)⁺] is the expectation over G_T of the Black–Scholes call price at rate r and maturity T with spot S₀ exp(ωT + θG_T + σ²G_T/2) and total variance σ²G_T."
 uses = ["thm:bs-call"]
 area = "valuation/jumps"
 family = "jumps"
-
 [[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
@@ -87,12 +86,11 @@ family = "default"
 [[node]]
 label = "thm:affine-term-structure"
 title = "Affine term structure: bond prices as expectations"
-statement = "If the short rate solves dr = (b₀(t) + b₁r)dt + √(a₀(t) + a₁r)dW and A, B solve the Riccati system with A = B = 0 at maturity, then the conditional expectation of exp(−∫ₜᵀ r) is exp(A(t,T) − B(t,T)r_t) whenever the discounted candidate is a martingale. Vasicek, Ho–Lee, Hull–White and Cox–Ingersoll–Ross are instances."
+statement = "Let b₀ and a₀ be continuous on [0,T], b₁ and a₁ constants, and r a solution of dr = (b₀(t) + b₁r) dt + √(a₀(t) + a₁r) dW with a₀(t) + a₁r_t ≥ 0 for all t ≤ T almost surely. Let A, B solve A′ = b₀B − ½a₀B², B′ = −1 − b₁B + ½a₁B² on [0,T] with A(T) = B(T) = 0, and put M_t = exp(A(t) − B(t)·r_t − ∫₀ᵗ r_s ds). Then M is a local martingale, and if E sup_{t≤T} M_t < ∞ then E[exp(−∫_t^T r_s ds) | F_t] = exp(A(t) − B(t)·r_t) for t ≤ T. Vasicek, Ho-Lee, Hull-White and Cox-Ingersoll-Ross are instances."
 uses = ["thm:affine-bond-pde", "thm:vasicek-bond-pde", "thm:sde-lipschitz-solution"]
-core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation"]
 area = "valuation/term"
 family = "term"
-
+core = ["mf-affine-bond-pde-from-riccati", "mf-holee-bond-price", "sc-exponential-affine-transform", "mf-cir-bond-expectation"]
 [[node]]
 label = "thm:futures-forward-convexity"
 title = "Futures–forward convexity adjustment for a term rate"
@@ -178,10 +176,9 @@ area = "choice/dynamic"
 [[node]]
 label = "thm:kusuoka"
 title = "Kusuoka representation"
-statement = "On an atomless probability space, every law-invariant coherent risk measure of bounded losses with the Fatou property is the supremum, over a set of probability measures on the levels α ∈ [0, 1], of the corresponding mixtures of expected shortfall, the level 1 being the essential supremum."
-uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:quantile-transform", "def:expected-shortfall"]
+statement = "On an atomless probability space, every law-invariant coherent risk measure ρ of bounded losses is a supremum ρ(X) = sup_{μ ∈ M} ∫_[0,1] ES_α(X) μ(dα) over a set M of probability measures on the levels, where ES_α is expected shortfall at level α, ES_0(X) = E[X] and ES_1(X) is the essential supremum of X. No continuity is assumed: the Fatou property follows from law invariance."
+uses = ["def:coherent-risk-measure", "thm:delbaen-representation", "thm:law-invariant-fatou", "thm:quantile-transform", "def:expected-shortfall"]
 area = "risk/measures"
-
 [[node]]
 label = "thm:life-table-fractional-ages"
 title = "Life tables at fractional ages"
@@ -193,11 +190,10 @@ family = "insurance"
 [[node]]
 label = "thm:mack-reserve-error"
 title = "The error of the chain-ladder reserve"
-statement = "With independent accident years, conditional means f_jC_ij and conditional variances α_j²C_ij, the development factor estimators are unbiased given the columns they are computed from, and the conditional mean squared error of an accident year's ultimate claims is the process variance, in closed form in f and α, plus the squared estimation error."
+statement = "Let the cumulative claims C_ij > 0 of accident years i = 0, …, n at development years j = 0, …, n be square integrable, observed for i + j ≤ n. Let the accident years be independent and, for all i and j < n, E[C_{i,j+1} | C_i0, …, C_ij] = f_j C_ij and Var(C_{i,j+1} | C_i0, …, C_ij) = α_j² C_ij with constants f_j > 0 and α_j ≥ 0. Let D be the σ-algebra of the observed triangle, B_j that of the observed amounts with development year at most j, S_j = ∑_{i ≤ n−j−1} C_ij, f̂_j = ∑_{i ≤ n−j−1} C_{i,j+1}/S_j, m = n − i and Ĉ_in = C_im ∏_{j=m}^{n−1} f̂_j. Then E[f̂_j | B_j] = f_j, Var(f̂_j | B_j) = α_j²/S_j and E[∏_{j=m}^{n−1} f̂_j] = ∏_{j=m}^{n−1} f_j. For j ≤ n − 2 the estimator α̂_j² = (n−j−1)⁻¹ ∑_{i ≤ n−j−1} C_ij (C_{i,j+1}/C_ij − f̂_j)² has E[α̂_j² | B_j] = α_j². And E[(Ĉ_in − C_in)² | D] = Var(C_in | D) + C_im² (∏_{j=m}^{n−1} f̂_j − ∏_{j=m}^{n−1} f_j)², where Var(C_in | D) = C_im ∑_{k=m}^{n−1} (∏_{j=m}^{k−1} f_j) α_k² (∏_{j=k+1}^{n−1} f_j²). The second term is the true squared estimation error, which depends on the unknown factors; Mack's formula for it is an estimator, and nothing is claimed about it."
 uses = ["thm:mack-chain-ladder"]
 area = "valuation/insurance"
 family = "insurance"
-
 [[node]]
 label = "thm:bates-cf"
 title = "Bates European call pricing"
@@ -227,11 +223,10 @@ family = "volatility"
 [[node]]
 label = "thm:rough-heston-pathwise-uniqueness"
 title = "Rough-Heston pathwise uniqueness"
-statement = "Open (MF-OP-001): whether pathwise uniqueness holds for the square-root rough-Heston variance equation, a stochastic Volterra equation with a singular fractional kernel."
-uses = ["def:stochastic-volterra-equation"]
+statement = "Open (MF-OP-001): whether, for H ∈ (0, 1/2), v₀ > 0, ν > 0 and a Brownian motion W, any two nonnegative continuous adapted solutions of V_t = v₀ + (ν/Γ(H + 1/2)) ∫₀ᵗ (t − s)^(H − 1/2) √V_s dW_s with sup over t ≤ T of E[V_t^p] finite for all p ≥ 1 and T, on one filtered probability space with the same W, are indistinguishable."
+uses = ["def:stochastic-volterra-equation", "thm:stochastic-volterra-existence"]
 area = "valuation/volatility"
 family = "volatility"
-
 [[node]]
 label = "thm:sabr-hagan"
 title = "SABR at-the-money implied volatility at small maturity"
@@ -253,11 +248,10 @@ core = ["bm-reflected-ou-half-normal", "sc-reflected-sde-strong-solution"]
 [[node]]
 label = "thm:american-put-superhedging-price"
 title = "The American put value is the superhedging price"
-statement = "In the complete Black–Scholes market the American put value (the supremum of discounted expected payoffs over stopping rules) equals the superreplication price of the American put, that is, the least initial capital of a self-financing strategy dominating the put payoff at every date. Needs the superreplication price of a path-dependent claim in Market, which is not defined yet."
-uses = ["def:american-put-value", "thm:american-put-smooth-boundary", "thm:market-completeness", "def:continuous-self-financing"]
+statement = "In the complete Black–Scholes market on the Brownian filtration, the American put value (the supremum of discounted expected payoffs over stopping rules) equals the superreplication price of the American put, that is, the least initial capital of a self-financing strategy whose value is at least the put payoff at every date up to maturity, and that least capital is attained."
+uses = ["thm:american-superhedging-duality", "def:american-put-value", "thm:bs-american-market", "thm:bs-pricing-measure-unique-general", "def:continuous-self-financing"]
 area = "valuation/american"
 family = "diffusions"
-
 [[node]]
 label = "thm:ito-market-fundamental-theorems"
 title = "No arbitrage and completeness of an Itô market"
@@ -847,11 +841,10 @@ family = "insurance"
 [[node]]
 label = "thm:reinsurance-layers"
 title = "Optimal reinsurance under distortion risk measures, layer by layer"
-statement = "Let X ≥ 0 be a bounded loss with survival function S, and let an insurer cede I(X), where I(0) = 0 and both I and x − I(x) are nondecreasing. With distortion functions g and h and a loading θ ≥ 0, let the insurer measure risk by ∫₀^∞ g(P(· > x)) dx and pay (1 + θ)∫₀^∞ h(P(I(X) > x)) dx. The total risk of the retained loss plus the premium is smallest when exactly the layers x with (1 + θ) h(S(x)) < g(S(x)) are ceded. For expected shortfall at a level above θ/(1 + θ) and h(s) = s, this is a deductible at the quantile of X of level θ/(1 + θ)."
+statement = "Let X ≥ 0 be a bounded loss with survival function S(x) = P(X > x), and let an insurer cede I(X), where I(0) = 0 and both I and x − I(x) are nondecreasing, so that I′ exists almost everywhere with values in [0, 1]. Let g and h be distortion functions (nondecreasing from [0,1] to [0,1], 0 at 0 and 1 at 1) and θ ≥ 0, let the insurer measure risk by ρ_g(Z) = ∫₀^∞ g(P(Z > x)) dx and pay (1 + θ)ρ_h(I(X)). The least value of ρ_g(X − I(X)) + (1 + θ)ρ_h(I(X)) is ∫₀^∞ min(g(S(x)), (1 + θ)h(S(x))) dx, and I attains it if and only if, for almost every x, I′(x) = 1 where (1 + θ)h(S(x)) < g(S(x)) and I′(x) = 0 where (1 + θ)h(S(x)) > g(S(x)); where the two are equal I′(x) is free. For expected shortfall at a level α with θ/(1+θ) < α < 1, that is g(s) = min(s/(1 − α), 1), and h(s) = s, the contract I(x) = (x − q)⁺ with q = inf{x ≥ 0 : P(X ≤ x) ≥ θ/(1+θ)} attains it."
 uses = ["thm:risk-measure-families", "def:expected-shortfall", "thm:deductible-optimal"]
 area = "risk/insurance"
 family = "insurance"
-
 [[node]]
 label = "thm:pareto-risk-sharing"
 title = "Borch's theorem: efficient risk sharing"
@@ -875,3 +868,595 @@ statement = "Let an integrable X be split as X = X_1 + … + X_n into integrable
 uses = ["def:convex-order", "def:law-invariant", "thm:comonotone-worst-case"]
 area = "risk/insurance"
 family = "insurance"
+
+# ---- Insurance: contracts, reserves, mortality and valuation
+
+[[node]]
+label = "thm:excess-of-loss-optimal"
+title = "Excess of loss is the optimal dynamic reinsurance for exponential utility"
+statement = "Let claims arrive at the times of a Poisson process of rate λ > 0, their sizes positive, independent with one law and independent of the arrival times, and let T > 0. An insurer with initial surplus x, interest rate r ∈ ℝ, premium rate c ∈ ℝ and risk aversion γ > 0 chooses a retention h_t(y) ∈ [0, y], predictable in (ω, t) for the filtration of the claims and measurable in the claim size y: of a claim of size y at time t it keeps h_t(y), and it pays the reinsurer at the rate (1 + θ)λ∫(y − h_t(y)) F(dy), where F is the claim law and θ > 0. Its surplus is dX_t = (rX_t + c − (1 + θ)λ∫(y − h_t(y)) F(dy)) dt minus the kept parts of the claims. If E exp(γ max(1, e^{rT}) Y) is finite for Y with law F, the expected utility −E exp(−γX_T) is largest when h_t(y) = min(y, log(1 + θ) e^{−r(T−t)}/γ), an excess-of-loss contract with a deterministic retention."
+uses = ["def:poisson-random-measure", "thm:ito-levy-formula", "thm:compound-poisson-mgf"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:lifetime-ruin-investment"
+title = "The least probability of lifetime ruin (Young)"
+statement = "In a Black–Scholes market with rate r > 0, stock drift μ > r and volatility σ > 0, a person consumes at the constant rate c > 0, holds the amount π_t in the stock, and dies at an exponential time of rate λ > 0 independent of the market. So wealth solves dW = (rW + (μ − r)π − c) dt + σπ dB, where π is progressively measurable for the filtration of B with ∫₀^t π² ds finite for every t; neither borrowing nor short selling is restricted. Ruin means that W reaches 0 before death. For initial wealth 0 ≤ w < c/r the least probability of ruin over such π is (1 − rw/c)^d, where d = [(r + λ + m) + √((r + λ + m)² − 4rλ)]/(2r) > 1 and m = ((μ − r)/σ)²/2. It is attained by π = ((μ − r)/σ²)(c/r − W)/(d − 1). From wealth c/r on it is 0."
+uses = ["thm:hjb-verification-infinite-horizon", "def:brownian-motion"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:bowley-reinsurance"
+title = "The Bowley solution of the reinsurance game"
+statement = "Let X ≥ 0 be a bounded loss with survival function S, and let g and k be distortion functions (nondecreasing from [0,1] to [0,1], 0 at 0 and 1 at 1), those of the insurer and of the reinsurer, with ρ_g(Z) = ∫₀^∞ g(P(Z > x)) dx for Z ≥ 0. The reinsurer names a distortion function h and charges ρ_h(I(X)); the insurer then picks I, with I(0) = 0 and I and x − I(x) nondecreasing, to minimise ρ_g(X − I(X)) + ρ_h(I(X)), and among its minimisers it takes one that is best for the reinsurer. The greatest profit ρ_h(I(X)) − ρ_k(I(X)) of the reinsurer over all h is ∫₀^∞ (g(S(x)) − k(S(x)))⁺ dx. It is attained by h = g, with I′(x) = 1 where k(S(x)) < g(S(x)) and I′(x) = 0 elsewhere, and then the insurer's total risk equals ρ_g(X), as without reinsurance."
+uses = ["thm:reinsurance-layers"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:conditional-mean-sharing"
+title = "Conditional mean risk sharing of log-concave losses is comonotone"
+statement = "Let n ≥ 1, let X_1, …, X_n be independent losses, each with a log-concave density on ℝ (so each is integrable), and S their sum. There are nondecreasing functions h_1, …, h_n with h_1(s) + … + h_n(s) = s for every real s and h_i(S) = E[X_i | S] almost surely, and each h_i(S) is below X_i in convex order. So charging each member h_i(S) is a comonotone sharing of S that every risk-averse member prefers to keeping X_i."
+uses = ["def:convex-order"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:additive-premium-principles"
+title = "Monotone premium principles additive for independent risks are mixtures of entropic ones"
+statement = "On a nonatomic probability space let Φ assign to each bounded random variable a real number that depends only on its law, with Φ(c) = c for constants. Then Φ is monotone (Φ(X) ≥ Φ(Y) whenever X ≥ Y) and additive for independent risks (Φ(X + Y) = Φ(X) + Φ(Y)) if and only if there is a Borel probability μ on [−∞, ∞] with Φ(X) = ∫ K_a(X) μ(da) for all X, where K_a(X) = (1/a) log E[exp(aX)] for real a ≠ 0, K_0 is the expectation, and K_∞ and K_{−∞} are the essential supremum and infimum. The measure μ is unique."
+uses = ["def:law-invariant"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:exact-credibility"
+title = "Exact credibility for exponential families (Jewell)"
+statement = "Let ν be a σ-finite measure on ℝ, let b(θ) = log ∫ exp(θx) ν(dx), and let the set Θ of θ with b(θ) finite be a nonempty open interval. Take n₀ > 0 and x₀ in the interior of the convex hull of the support of ν. Then exp(n₀(x₀θ − b(θ))) is integrable over Θ. Give θ the prior density proportional to it, and let X_1, …, X_n be, given θ, independent with law exp(θx − b(θ)) ν(dx). Then b′(θ), the mean of one observation given θ, is integrable, E[b′(θ)] = x₀, and E[b′(θ) | X_1, …, X_n] = (n₀x₀ + X_1 + … + X_n)/(n₀ + n) almost surely: the Bayes premium is the affine credibility premium."
+uses = []
+area = "valuation/insurance"
+family = "insurance"
+ground = "Mathlib's exponential tilting and the derivatives of the cumulant generating function, integration by parts on an interval, and conditional distributions with Bayes' rule"
+
+[[node]]
+label = "thm:chain-ladder-poisson-likelihood"
+title = "Chain ladder is maximum likelihood in the Poisson model"
+statement = "Let nonnegative increments X_ij, i + j ≤ n, form a run-off triangle with cumulative sums C_ij, such that every accident year has a positive total of observed increments, every development year has a positive total of observed increments, and ∑_{i ≤ n−j} C_{i,j−1} > 0 for j = 1, …, n. Consider the Poisson quasi-log-likelihood ∑ (X_ij log(x_i y_j) − x_i y_j) over the observed cells, for x, y ≥ 0, where a term with X_ij = 0 is −x_i y_j and a term with X_ij > 0 and x_i y_j = 0 is −∞. It has a maximiser, all maximisers have the same products x_i y_j for 0 ≤ i, j ≤ n, and the fitted ultimate claim x_i ∑_{j=0}^n y_j of accident year i is the chain-ladder prediction C_{i,n−i} ∏_{j=n−i+1}^n f̂_j with f̂_j = ∑_{i ≤ n−j} C_ij / ∑_{i ≤ n−j} C_{i,j−1}."
+uses = ["def:chain-ladder-prediction"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:ibnr-marked-poisson"
+title = "Incurred but not reported claims in a marked Poisson model"
+statement = "Let w ≥ 0 be locally integrable on [0, ∞), let T_1, T_2, … be the points of a Poisson random measure on [0, ∞) of intensity w(t) dt, and let K be a probability kernel from [0, ∞) to [0, ∞) × E, where E is a measurable space. Give each point T_i a mark (U_i, Z_i), U_i the reporting delay and Z_i the later development, with law K(T_i, ·), the marks being independent given the points. Then the points (T_i, U_i, Z_i) form a Poisson random measure of intensity w(t) dt K(t, du dz). Hence at a date τ the claims with T + U ≤ τ and those with T ≤ τ < T + U form two independent Poisson random measures, and the number of incurred but not reported claims is Poisson with mean ∫₀^τ w(t) K(t, {u > τ − t}) dt and is independent of the reported claims."
+uses = ["def:poisson-random-measure", "thm:poisson-random-measure-exists"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:forward-mortality-drift"
+title = "The drift condition of forward mortality"
+statement = "Let f(t,T) and g(t,T) = f(t,T) + μ(t,T) be forward rates of a regular HJM model over one Brownian motion under a pricing measure, up to a horizon, with volatilities σ_f and σ_f + σ_μ and drifts α_f and α_f + α_μ. Take f(t,t) as the short rate, and let h_t = μ(t,t) be nonnegative and the intensity of a Cox lifetime τ. So exp(−∫_t^T f(t,u) du) is the price of a default-free bond and 1_{τ>t} exp(−∫_t^T g(t,u) du) that of a survival bond paying 1 if τ > T. The discounted default-free bonds, and the discounted survival bonds before death, exp(−∫₀^t (f(s,s) + h_s) ds − ∫_t^T g(t,u) du), are local martingales for all maturities if and only if α_f = σ_f Σ_f and α_μ = σ_μ(Σ_μ + Σ_f) + σ_f Σ_μ for almost every time t and all maturities T ≥ t, where Σ(t,T) = ∫_t^T σ(t,u) du. When σ_f or σ_μ vanishes, the cross terms drop out."
+uses = ["def:hjm-model", "thm:hjm-drift-condition", "thm:cox-default-construction"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:optimal-tontine"
+title = "The optimal annuity is level and the optimal tontine is not (Milevsky–Salisbury)"
+statement = "Let n ≥ 1 people each pay 1, have independent lifetimes with a common survival function p with p(0) = 1, no bequest motive, the utility u(c) = c^{1−γ}/(1−γ) of consumption with γ > 0 (u = log at γ = 1, and u(0) = −∞ for γ ≥ 1), and discount at the interest rate r > 0. Utility is earned while alive, and times with p(t) = 0 count for nothing. Among annuity rates c(t) ≥ 0 per survivor with ∫₀^∞ e^{−rt} p(t) c(t) dt = 1, expected discounted utility, a number in [−∞, ∞), is largest for the constant c = 1/∫₀^∞ e^{−rt} p(t) dt. Among tontines, in which the survivors share the total rate n d(t) equally, d ≥ 0 with ∫₀^∞ e^{−rt} d(t) dt = 1, it is largest for d(t) proportional to β(p(t))^{1/γ}, where β(p) = p E[(n/N)^{1−γ}] and N − 1 is binomial with n − 1 trials and probability p. For logarithmic utility d is proportional to p."
+uses = ["def:survival-function"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:merton-life-insurance"
+title = "Optimal consumption, investment and life insurance (Richard, Pliska–Ye)"
+statement = "A wage earner trades a stock with constant drift μ and volatility σ > 0 and a bank account of constant rate r, earns income at a deterministic continuous rate i(t) ≥ 0 until retirement T or death, dies with a deterministic continuous force λ(t) > 0 independently of the market, and buys instantaneous term insurance: the premium rate p_t, of either sign, pays p_t/η(t) at death, η > 0 continuous. Before death wealth solves dX = (rX + (μ − r)π + i − c − p) dt + σπ dB. Let b(t) = ∫_t^T i(s) exp(−∫_t^s (r + η)) ds. From x + b(0) > 0, the admissible (c, π, p) are progressively measurable for the Brownian filtration, with locally integrable c ≥ 0 and p, square integrable π, X_t + b(t) ≥ 0 and bequest X + p/η ≥ 0. With γ < 1, γ ≠ 0, ρ ∈ ℝ and U(z,t) = e^{−ρt} z^γ/γ (−∞ at z = 0 when γ < 0), they are ranked by the expected value of ∫₀^{T∧τ} U(c_t,t) dt, plus U(X_τ + p_τ/η(τ), τ) if τ ≤ T, plus U(X_T,T) if τ > T, τ the time of death. Put H = (λ + ρ)/(1 − γ) − γ(μ − r)²/(2σ²(1 − γ)²) − γ(r + η)/(1 − γ), K = 1 + λ^{1/(1−γ)} η^{−γ/(1−γ)}, and let e solve e′ = He − K, e(T) = 1. The optimum has consumption (X + b)/e, amount in the stock (μ − r)(X + b)/(σ²(1 − γ)) and bequest (λ/η)^{1/(1−γ)}(X + b)/e, and from wealth x at time t, alive, its value is e^{−ρt} e(t)^{1−γ}(x + b(t))^γ/γ."
+uses = ["thm:hjb-verification", "thm:merton-adapted-strategies", "thm:survival-model"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:risk-minimising-payment-processes"
+title = "Risk-minimising hedging of insurance payment processes (Møller)"
+statement = "Under the usual conditions, let the discounted prices S be càdlàg locally square-integrable local martingales and A an adapted càdlàg payment process with A_t square integrable for every t ≤ T. A strategy (ξ, η), with ξ predictable and ∫ξ dS a square-integrable martingale, holds ξ in the assets and has the value V_t = ξ_t·S_t + η_t after payments, η adapted, V càdlàg and square integrable, with V_T = 0. Its cost is C = V − ∫ξ dS + A and its risk R_t = E[(C_T − C_t)² | F_t]. Some strategy minimises R_t over all strategies at every t ≤ T: ξ is the integrand of the Galtchouk–Kunita–Watanabe decomposition E[A_T | F_t] = E[A_T | F_0] + ∫₀^t ξ dS + L_t, and V_t = E[A_T − A_t | F_t]. Its risk is E[(L_T − L_t)² | F_t], and every strategy that minimises the risk at every t has the same value process and the same gains ∫ξ dS."
+uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:indifference-price-independent-risk"
+title = "Indifference price of a liability with independent insurance risk (Becherer)"
+statement = "Let F be the filtration of a market with continuous prices and trivial F_0 which is complete: it has one equivalent local martingale measure Q, and every bounded F_T-measurable claim is E_Q of the claim plus the gain of a strategy whose gain process is a bounded Q-martingale. Let Q have finite entropy relative to P, let Y be a random element independent of F_T under P, and let B = b(ω, Y) be a bounded liability due at T, with b measurable for F_T ⊗ σ(Y). With strategies adapted to F, whose gains are Q-martingales, the seller's exponential indifference price of B at risk aversion γ > 0 is E_Q[g], where g(ω) = (1/γ) log E[exp(γ b(ω, Y))] is the entropic premium computed with ω fixed."
+uses = ["thm:exponential-indifference-equation", "thm:exponential-entropy-duality", "def:hedged-entropic-risk"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:delbaen-haezendonck"
+title = "The equivalent measures that keep a compound Poisson process (Delbaen–Haezendonck)"
+statement = "Let S_t = ∑_{i ≤ N_t} Y_i be compound Poisson under P with rate λ > 0 and claim law F on (0, ∞), and (F_t) its own filtration. For a probability Q on the same space, Q is equivalent to P on every F_t and S is compound Poisson under Q if and only if there is a measurable β with E_P[exp β(Y_1)] finite such that for every t the density of Q with respect to P on F_t is exp(∑_{i ≤ N_t} β(Y_i) − λt E_P[exp β(Y_1) − 1]). Under Q the rate is λE_P[exp β(Y_1)] and the claim law is exp β dF divided by that expectation, so every claim law equivalent to F and every positive rate occur."
+uses = ["def:poisson-process", "thm:compound-poisson-mgf", "thm:exponential-martingale-independent-increments"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:glwb-bang-bang"
+title = "Bang-bang withdrawals in a lifelong withdrawal guarantee (Azimzadeh–Forsyth)"
+statement = "Between anniversaries n = 0, 1, …, N an investment account x₁ is a geometric Brownian motion with drift r − α (r the constant rate, α the fee) and volatility σ under the pricing measure, and the benefit base x₂ is constant; x₁, x₂ ≥ 0. At anniversary n < N the holder chooses λ ∈ [0, 2]; R_n ≥ 0 is the surviving fraction, δ ∈ [0,1] the contract rate, κ_n ∈ [0,1] the penalty, β ≥ 0 the bonus and I_n ∈ {0,1} marks a ratchet date. λ = 0 pays nothing and moves (x₁, x₂) to (x₁, max(x₂(1+β), I_n x₁)); λ ∈ (0,1] pays R_n λδx₂ and moves to (y, max(x₂, I_n y)) with y = (x₁ − λδx₂)⁺; λ ∈ (1,2] pays R_n(δx₂ + (λ−1)(1−κ_n)(x₁ − δx₂)⁺) and moves to 2 − λ times the state reached at λ = 1. The insurer's worst-case cost is zero at N. Backwards, just after anniversary n it is the expectation of e^{−r} times the cost just before anniversary n + 1, plus the death benefits ∫₀¹ e^{−rs} M(n+s) x₁(s) ds with a death density M ≥ 0; just before anniversary n it is the supremum over λ of the payment plus the cost just after at the new state. Then this cost is finite, convex and nondecreasing in (x₁, x₂), and at every anniversary and state the supremum is attained at some λ ∈ {0, 1, 2}."
+uses = ["def:gbm"]
+area = "valuation/insurance"
+family = "insurance"
+
+
+# ---- Interest rates and credit
+
+[[node]]
+label = "thm:long-rates-never-fall"
+title = "Long zero-coupon rates never fall (Dybvig-Ingersoll-Ross)"
+statement = "Let Y > 0 be an adapted deflator and P(t,T) > 0 the price at t of one unit paid at T, such that t ↦ Y_t·P(t,T) is a supermartingale on [0,T] for every integer T. Put R_t(T) = −log P(t,T)/(T − t). If s < t and the limits ℓ_s = lim R_s(T) and ℓ_t = lim R_t(T), taken over T → ∞, exist almost surely in [−∞,∞], then ℓ_s ≤ ℓ_t almost surely."
+uses = ["def:pricing-functional"]
+area = "valuation/term"
+family = "term"
+ground = "Mathlib: conditional expectation, conditional Fatou and Jensen inequalities"
+
+[[node]]
+label = "thm:positive-rates-potential"
+title = "Non-negative interest rates are potentials (Rogers, Flesaker-Hughston)"
+statement = "Let V > 0 be an integrable adapted state-price density, F₀ trivial, and P(t,T) = E[V_T | F_t]/V_t. Then P(t,T) ≤ 1 for all t ≤ T if and only if V is a supermartingale, and then V is a potential (E[V_T] → 0) if and only if P(0,T) → 0. Let a > 0 be progressively measurable with E∫₀^∞ a_s ds < ∞ and M(t,s), t ≤ s, a jointly measurable version of E[a_s | F_t] (defined for almost every s). If V_t = E[∫_t^∞ a_s ds | F_t] for every t, then P(t,T) = ∫_T^∞ M(t,s) ds / ∫_t^∞ M(t,s) ds. Conversely, if V is a positive potential and there is such an a with V_t + ∫₀ᵗ a_s ds a uniformly integrable martingale, then V_t = E[∫_t^∞ a_s ds | F_t]."
+uses = ["def:pricing-functional"]
+area = "valuation/term"
+family = "term"
+ground = "Mathlib: conditional expectation, Fubini, L¹ martingale convergence"
+
+[[node]]
+label = "thm:affine-term-structure-necessary"
+title = "An affine term structure forces an affine short rate (Duffie-Kan)"
+statement = "Let I be an open interval and b, σ continuous on I. For x ∈ I and a compact interval K ⊂ I with x in its interior, let r solve dr = b(r) dt + σ(r) dW from r₀ = x up to the time ρ at which it leaves K (weak solutions, each on its own filtered space). Let A, B be continuously differentiable on [0,T*] with A(0) = B(0) = 0, and suppose that for all such x, K and every T ≤ T* the process exp(A(T−t) − B(T−t)·r_t − ∫₀ᵗ r_s ds), t ≤ T∧ρ, is a local martingale. Then there are constants with b(r) = b₀ + b₁r and σ(r)² = a₀ + a₁r on I, and A′ = −b₀B + ½a₀B², B′ = 1 + b₁B − ½a₁B² on [0,T*]."
+uses = ["thm:ito-formula-predictable-coefficients", "thm:ito-process-local-martingale-iff-zero-drift", "def:sde-weak-solution"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:affine-diffusion-canonical"
+title = "Affine diffusions on the canonical state space (Duffie-Filipović-Schachermayer)"
+statement = "On D = ℝ₊^m × ℝ^n, with I the first m and J the last n coordinates, let dX = (β + BX) dt + ρ(X) dW, where W is an (m+n)-dimensional Brownian motion and ρ is a measurable matrix function with ρ(x)ρ(x)ᵀ = a + Σ_{i∈I} x_i α_i on D. Call the parameters admissible if a and α_i are symmetric positive semidefinite, a_II = 0, (α_i)_{kl} = 0 whenever k ∈ I∖{i}, β_I ≥ 0, B_IJ = 0 and B_II has non-negative off-diagonal entries. For admissible parameters ρ can be chosen so that from every x ∈ D there is a unique strong solution in D; for every u ∈ ℂ₋^m × iℝ^n (ℂ₋ the complex numbers with real part ≤ 0) the Riccati system ∂_tφ = ½ψ_Jᵀa_JJψ_J + βᵀψ, ∂_tψ_i = ½ψᵀα_iψ + (Bᵀψ)_i for i ∈ I, ∂_tψ_J = B_JJᵀψ_J, φ(0) = 0, ψ(0) = u, has a unique global solution with ψ in ℂ₋^m × iℝ^n; and E[exp(uᵀX_T) | F_t] = exp(φ(T−t,u) + ψ(T−t,u)ᵀX_t) for t ≤ T."
+uses = ["def:filtered-brownian-motion", "thm:sde-holder-solution", "thm:yamada-watanabe-strong"]
+area = "valuation/term"
+family = "term"
+ground = "Mathlib: ordinary differential equations; weak existence for continuous coefficients of linear growth, and pathwise uniqueness for square-root coefficients in several dimensions"
+core = ["mf-cir-bond-expectation", "sc-exponential-affine-transform"]
+
+[[node]]
+label = "thm:nelson-siegel-inconsistent"
+title = "No arbitrage-free model keeps the curve in the Nelson-Siegel family (Filipović)"
+statement = "Let F(x,z) = z₁ + (z₂ + z₃x)e^{−z₄x} on z₄ > 0, let Z be an Itô process with values in ℝ³ × (0,∞) driven by a Brownian motion, and let the forward rates be f(t,T) = F(T−t, Z_t). If the discounted zero-coupon bond of every maturity is a local martingale, then almost surely f(t,T) = f(0,T) for all t ≤ T: the model is deterministic."
+uses = ["thm:hjm-drift-condition", "thm:ito-formula-predictable-coefficients", "thm:ito-process-local-martingale-iff-zero-drift"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:hjmm-existence"
+title = "Existence of forward-rate models with state-dependent volatility (HJMM equation)"
+statement = "For β > 0 let H be the Hilbert space of absolutely continuous h on [0,∞) with ‖h‖² = |h(0)|² + ∫₀^∞ h′(x)² e^{βx} dx < ∞, H⁰ its subspace with h(∞) = 0, and S_t h = h(t+·) the shift semigroup on H. Let σ₁, …, σ_d : H → H⁰ be Lipschitz and bounded, α(h)(x) = Σ_j σ_j(h)(x)·∫₀ˣ σ_j(h)(y) dy, and W¹, …, W^d independent Brownian motions. Then for each r₀ ∈ H there is a unique adapted continuous H-valued process r with E sup_{t≤T} ‖r_t‖² < ∞ for every T and r_t = S_t r₀ + ∫₀ᵗ S_{t−s} α(r_s) ds + Σ_j ∫₀ᵗ S_{t−s} σ_j(r_s) dW^j_s (the mild solution of dr = (∂_x r + α(r)) dt + Σ_j σ_j(r) dW^j)."
+uses = ["thm:hjm-drift-condition"]
+area = "valuation/term"
+family = "term"
+ground = "Mathlib: strongly continuous semigroups; a Hilbert-space stochastic integral, which neither Mathlib nor BrownianMotion has yet"
+
+[[node]]
+label = "thm:multi-curve-drift-condition"
+title = "Drift and consistency conditions with several curves (multiplicative spreads)"
+statement = "Let B(t,T) be the bonds of a regular HJM model of the overnight curve under its pricing measure, Σ(t,T) = ∫_t^T σ(t,u) du its integrated volatility, and define the multiplicative spread of tenor δ by 1 + δL(t,T) = S(t,T)·B(t,T)/B(t,T+δ), with S(t,T) = exp(Z_t + ∫_t^T η(t,u) du), dZ = μ dt + b dW, dη(t,T) = a(t,T) dt + h(t,T) dW and H(t,T) = ∫_t^T h(t,u) du, regular in the same sense. Then S(·,T) is a local martingale under the T-forward measure for every T if and only if η(t,t) = μ_t + ½b_t² and ∫_t^T a(t,u) du = ½b_t² − ½(b_t + H(t,T))² + (b_t + H(t,T))·Σ(t,T) for a.e. t ≤ T. In that case the forward rate L(·,T) is a local martingale under the (T+δ)-forward measure."
+uses = ["thm:hjm-drift-condition", "thm:forward-measure", "def:density-process"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:futures-price-expectation"
+title = "The futures price is the pricing-measure expectation, and differs from the forward price by a covariance (Cox-Ingersoll-Ross)"
+statement = "In discrete time up to N let the bank account B be positive, predictable, bounded and bounded away from zero, Q a pricing measure and X an integrable payoff at N. A futures price is an adapted integrable process Φ with Φ_N = X whose contract costs nothing and pays Φ_{n+1} − Φ_n at n+1, so that E_Q[(Φ_{n+1} − Φ_n)/B_{n+1} | F_n] = 0. Then Φ_n = E_Q[X | F_n], and the forward price G_n = E_Q[X/B_N | F_n]/E_Q[1/B_N | F_n] satisfies G_n − Φ_n = Cov_Q(X, 1/B_N | F_n)/E_Q[1/B_N | F_n]."
+uses = ["def:pricing-functional", "thm:forward-measure"]
+area = "valuation/forwards"
+family = "model-free"
+
+[[node]]
+label = "thm:hazard-process-pricing"
+title = "Pricing with a general default time: the hazard process"
+statement = "Let τ > 0 be a random time, F a filtration with the usual conditions, G the smallest right-continuous filtration containing F that makes τ a stopping time, and Z_t = P(τ > t | F_t) with Z_t > 0 and Z_{t−} > 0. Then E[1_{τ>t}Y | G_t] = 1_{τ>t} E[1_{τ>t}Y | F_t]/Z_t for integrable Y, and E[X 1_{τ>T} | G_t] = 1_{τ>t} E[X Z_T | F_t]/Z_t for bounded F_T-measurable X. If A is predictable, non-decreasing, integrable, A₀ = 0, with Z + A an F-martingale, then 1_{τ≤t} − ∫₀^{t∧τ} dA_s/Z_{s−} is a G-martingale. If Z is continuous and non-increasing and Γ = −log Z, then E[X 1_{τ>T} | G_t] = 1_{τ>t} E[X e^{Γ_t − Γ_T} | F_t]."
+uses = ["thm:cox-default-construction"]
+area = "valuation/default"
+family = "default"
+ground = "Mathlib: conditional expectation and filtrations; BrownianMotion: predictable processes"
+core = ["mf-cox-default-time-random-intensity"]
+
+[[node]]
+label = "thm:immersion-hypothesis"
+title = "Immersion: the three forms of the (H)-hypothesis"
+statement = "With F, τ and G as for the hazard process, the following are equivalent: every bounded F-martingale is a G-martingale; P(τ ≤ t | F_∞) = P(τ ≤ t | F_t) for every t; F_∞ and G_t are conditionally independent given F_t for every t. They hold for a Cox default time, they make Z_t = P(τ > t | F_t) non-increasing, and they keep every F-Brownian motion a G-Brownian motion."
+uses = ["thm:hazard-process-pricing", "thm:cox-default-construction"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:default-density"
+title = "The conditional density approach: before and after default"
+statement = "Let F, τ and G be as for the hazard process and η a σ-finite atomless measure on ℝ₊. Suppose P(τ ∈ dθ | F_t) = α_t(θ) η(dθ), where α_t(ω,θ) is optional in (t,ω) jointly with θ and t ↦ α_t(θ) is a càdlàg F-martingale for every θ (Jacod's version), and Z_t = ∫_t^∞ α_t(u) η(du) > 0 for all t. For bounded F_T ⊗ B(ℝ₊)-measurable Y and t ≤ T, E[Y_T(τ) | G_t] equals E[∫_t^∞ Y_T(u)α_T(u) η(du) | F_t]/Z_t on {t < τ}, and E[Y_T(θ)α_T(θ) | F_t]/α_t(θ) evaluated at θ = τ on {τ ≤ t}. The process 1_{τ≤t} − ∫₀^{t∧τ} α_s(s)/Z_s η(ds) is a G-martingale, and immersion holds if and only if, for η-a.e. θ, α_t(θ) = α_θ(θ) for all t ≥ θ almost surely."
+uses = ["thm:hazard-process-pricing", "thm:immersion-hypothesis"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:incomplete-information-intensity"
+title = "Incomplete information gives a default intensity (Duffie-Lando)"
+statement = "Let X_t = X₀ + μt + σW_t be the log distance of the firm's assets from the default barrier, σ > 0, X₀ > 0 independent of W, and τ the first time X reaches 0. At fixed dates 0 < t₁ < t₂ < …, finitely many in every bounded interval, one observes X_{t_k} + ε_k, with ε_k centred Gaussian errors of positive variance, independent of each other and of (X₀, W), and at all times whether default has happened; call H this filtration. Then for every t > 0, on {τ > t}, the conditional law of X_t given H_t has a density f(t,·) on (0,∞) with f(t,0+) = 0 and a finite derivative ∂_x f(t,0+), and 1_{τ≤t} − ∫₀^{t∧τ} ½σ² ∂_x f(s,0+) ds is an H-martingale."
+uses = ["thm:hazard-process-pricing", "thm:reflection-principle", "thm:running-minimum-drift"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:xva-bsde"
+title = "Valuation with default, collateral and funding spreads is a backward equation"
+statement = "On a Brownian filtration let r, c, s_b, s_l be bounded progressive rates (short, collateral, borrowing and lending spreads), λ_B, λ_C ≥ 0 bounded default intensities of bank and counterparty, L_B, L_C ∈ [0,1], ξ ∈ L²(F_T), W_t = E[e^{−∫_t^T r} ξ | F_t] the clean value, θ_C = W − L_C(W−C)⁺ and θ_B = W + L_B(W−C)⁻ the close-out values, and, for a collateral process C, the equation V_t = E[ξ + ∫_t^T (−rV + (r−c)C + λ_C(θ_C − V) + λ_B(θ_B − V) − s_b(V−C)⁺ + s_l(V−C)⁻) ds | F_t]. With C = κW, κ ∈ [0,1], it has one square-integrable solution; V is non-increasing in s_b and non-decreasing in s_l; and if s_b = s_l = 0 and c = r, then V = W − CVA + DVA, where CVA_t = E[∫_t^T e^{−∫_t^s (r+λ_B+λ_C)} λ_C L_C (W−C)⁺ ds | F_t] and DVA is the same with λ_B L_B (W−C)⁻. With C = V instead (collateral equal to the value) and λ_B = λ_C = 0, the solution is V_t = E[e^{−∫_t^T c} ξ | F_t]."
+uses = ["thm:bsde-lipschitz", "thm:bsde-comparison", "thm:ito-product-rule"]
+area = "risk/exposure"
+family = "default"
+
+[[node]]
+label = "thm:granular-portfolio"
+title = "Capital is portfolio-invariant for a fine-grained one-factor portfolio (Gordy)"
+statement = "Let losses U_i ∈ [0,1] be independent given a factor X, exposures A_i > 0 with Σ_{i≤n} A_i → ∞ and A_n/Σ_{i≤n} A_i = O(n^{−1/2−ζ}) for some ζ > 0, L_n the loss ratio of the first n names, μ_i a version of x ↦ E[U_i | X = x] and M_n = Σ_{i≤n} A_i μ_i / Σ_{i≤n} A_i, so that M_n(X) = E[L_n | X]. Then L_n − M_n(X) → 0 a.s. Let now X be real, q ∈ (0,1), x_q the q-quantile of X, and B an open interval around x_q on which the distribution function of X is continuous and strictly increasing and every μ_i is differentiable, with constants 0 < δ ≤ δ̄ and n₀ such that δ ≤ M_n′ ≤ δ̄ on B for n ≥ n₀, M_n(x) ≤ inf_B M_n for x to the left of B and M_n(x) ≥ sup_B M_n for x to the right. Then P(L_n ≤ M_n(x_q)) → q and VaR_q(L_n) − M_n(x_q) → 0."
+uses = ["def:quantile", "def:value-at-risk"]
+area = "risk/credit"
+family = "default"
+core = ["qrm-large-portfolio-lln", "qrm-basel-irb-formula"]
+
+[[node]]
+label = "thm:eisenberg-noe-clearing"
+title = "Clearing payments in a network of liabilities (Eisenberg-Noe, Rogers-Veraart)"
+statement = "Banks i = 1..N owe each other L_ij ≥ 0 (L_ii = 0), p̄_i = Σ_j L_ij, Π_ij = L_ij/p̄_i (zero if p̄_i = 0), and hold external assets e_i ≥ 0. A clearing vector solves p = min(p̄, e + Πᵀp) componentwise. There is a greatest and a least one, and all give every bank the same equity (e + Πᵀp − p)⁺. It is unique if and only if every strongly connected set of banks with positive debts and no debts outside itself contains a bank with e_i > 0 or can be reached along debts from one. With default costs, where bank i pays p̄_i if e_i + (Πᵀp)_i ≥ p̄_i and αe_i + β(Πᵀp)_i otherwise, for fixed α, β ∈ (0,1], a greatest and a least clearing vector still exist."
+uses = []
+area = "risk/credit"
+family = "default"
+ground = "Mathlib: the Knaster-Tarski fixed points (OrderHom.lfp and gfp), nonnegative matrices"
+
+[[node]]
+label = "thm:default-clustering-limit"
+title = "Law of large numbers for defaults with contagion (Giesecke-Spiliopoulos-Sowers)"
+statement = "In a pool of N names let dλ^n = −α(λ^n − λ̄) dt + σ√(λ^n) dW^n + β dL^N, λ^n_0 = λ₀, with α, λ̄, σ, β, λ₀ ≥ 0, independent Brownian motions W^n, default of name n when ∫₀ᵗ λ^n reaches E_n, where the E_n are unit exponentials independent of each other and of the W^n, and L^N_t the fraction of names defaulted by t. There is a unique continuous non-decreasing F with F(0) = 0 and F(t) = 1 − E[exp(−∫₀ᵗ λ*_s ds)], where dλ* = −α(λ* − λ̄) dt + σ√(λ*) dW + β dF, λ*_0 = λ₀; and sup_{t≤T} |L^N_t − F(t)| → 0 in probability for every T."
+uses = ["thm:cox-default-construction", "thm:sde-holder-solution"]
+area = "risk/credit"
+family = "default"
+ground = "Mathlib: tightness and weak convergence of processes"
+
+
+# ---- Volatility, American claims and model-free bounds
+
+[[node]]
+label = "thm:stochastic-volterra-existence"
+title = "Stochastic Volterra equations have solutions"
+statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the kernel K satisfies ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are Lipschitz, there is exactly one continuous adapted solution on any given Brownian motion. If K is scalar, completely monotone and not zero, b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
+uses = ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:rough-heston-cf"
+title = "The characteristic function of rough Heston"
+statement = "Let K(t) = t^(α−1)/Γ(α) with α in (1/2, 1], let κ, θ, ξ ≥ 0, |ρ| ≤ 1, V₀ ≥ 0, S₀ > 0, and let V_t = V₀ + ∫₀ᵗ K(t − s)(κ(θ − V_s) ds + ξ√V_s dW_s), dS = S√V dB with d⟨B, W⟩ = ρ dt. A weak solution with V ≥ 0 exists, the law of (S, V) is unique, S is a martingale, and for complex u with real part in [0, 1], E[(S_T/S₀)^u] = exp(κθ∫₀ᵀψ(t) dt + V₀ (I^(1−α)ψ)(T)), where ψ is the unique continuous solution of D^α ψ = (u² − u)/2 + (ρξu − κ)ψ + ξ²ψ²/2, (I^(1−α)ψ)(0) = 0, with I and D the Riemann-Liouville fractional integral and derivative."
+uses = ["thm:stochastic-volterra-existence", "def:stochastic-volterra-equation", "thm:girsanov-brownian-characterisation"]
+area = "valuation/volatility"
+family = "volatility"
+core = ["mf-heston-characteristic-function"]
+
+[[node]]
+label = "thm:stochastic-vol-martingality"
+title = "When the price of a stochastic volatility model is a martingale (Sin)"
+statement = "Let dY = μ(Y) dt + σ(Y) dW have a solution for all times, with μ, σ, b locally Lipschitz on ℝ, let d⟨B, W⟩ = ρ dt with |ρ| ≤ 1, and let S = S₀ E(∫b(Y) dB), S₀ > 0. Let Ỹ solve dỸ = (μ + ρσb)(Ỹ) dt + σ(Ỹ) dW from the same start up to its explosion time ζ. Then E[S_T] = S₀ P(ζ > T). So S is a martingale on [0, T] exactly when Ỹ does not explode before T."
+uses = ["thm:girsanov-brownian-characterisation", "thm:sde-lipschitz-solution"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:heston-moment-explosion"
+title = "Moment explosion in the Heston model"
+statement = "In the Heston model dS = S√V dB, dV = κ(θ − V) dt + ξ√V dW, d⟨B, W⟩ = ρ dt, with κ, θ, ξ > 0, |ρ| ≤ 1 and fixed starting values S₀ > 0, V₀ ≥ 0, put χ = ρξu − κ and Δ = χ² − ξ²u(u − 1) for real u. Then E[S_T^u] is finite if and only if T < T*(u), where T*(u) = ∞ if u lies in [0, 1] or if Δ ≥ 0 and χ < 0; T*(u) = Δ^(−1/2) log((χ + √Δ)/(χ − √Δ)) if u is outside [0, 1], Δ > 0 and χ > 0; T*(u) = 2/χ if Δ = 0 and χ > 0; and T*(u) = 2(−Δ)^(−1/2)(π/2 − arctan(χ/√(−Δ))) if Δ < 0."
+uses = ["thm:heston-cf", "thm:heston-law", "thm:heston-pde", "thm:heston-market"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:short-maturity-harmonic-mean"
+title = "Short-maturity implied volatility in local volatility (Berestycki-Busca-Florent)"
+statement = "Let dS = σ(S) S dW, S₀ > 0, at zero rates, where y ↦ σ(S₀eʸ) is Lipschitz and takes values in [c, C] with c > 0, and let I(T, k) be the Black-Scholes implied volatility of the call with strike S₀eᵏ and maturity T. Then, as T → 0, I(T, k) tends to k / ∫₀ᵏ dy/σ(S₀eʸ) for k ≠ 0, and to σ(S₀) for k = 0."
+uses = ["thm:implied-vol-existence", "thm:sde-lipschitz-solution", "thm:girsanov-brownian-characterisation", "thm:ito-formula-c2"]
+area = "valuation/smile"
+family = "volatility"
+
+[[node]]
+label = "thm:smile-tail-limit"
+title = "Lee's formula is a limit for regularly varying tails (Benaim-Friz)"
+statement = "Let X = log(S_T/F), with E[e^X] = 1 under the pricing measure and E[e^((1+ε)X)] finite for some ε > 0, and let −log P(X > x) be regularly varying at infinity with a positive index. If V(k) is the implied total volatility σ√T at forward log-strike k and ψ(x) = 2 − 4(√(x² + x) − x), then V(k)²/k is asymptotic to ψ(−1 − log P(X > k)/k) as k → ∞."
+uses = ["thm:carr-lee-moment", "thm:implied-vol-existence", "def:regular-variation"]
+area = "valuation/smile"
+family = "volatility"
+ground = "Mathlib: Bingham's lemma is not there"
+
+[[node]]
+label = "thm:exponential-levy-ftap"
+title = "No arbitrage in an exponential Lévy market"
+statement = "Let X be a real Lévy process from 0, S_t = S₀ exp(X_t) with S₀ > 0, the numéraire e^(rt), the filtration that of X completed, and T > 0. There is a probability equivalent to P on 𝓕_T under which e^(−rt)S_t is a martingale on [0, T] if and only if X_t − rt is identically zero, or is neither almost surely nondecreasing nor almost surely nonincreasing. In that case the measure can be chosen so that X is still a Lévy process."
+uses = ["thm:esscher-emm-levy", "thm:exponential-martingale-independent-increments"]
+area = "valuation/jumps"
+family = "jumps"
+ground = "Mathlib: infinitely divisible laws and the Lévy-Khintchine formula are not there"
+core = ["mf-jump-diffusion-pricing-measure-iff"]
+
+[[node]]
+label = "thm:snell-envelope-continuous"
+title = "The Snell envelope in continuous time and its martingale dual"
+statement = "Let the filtration satisfy the usual conditions with trivial 𝓕₀ and let Z be an adapted càdlàg process with E[sup over t ≤ T of |Z_t|^p] finite for some p > 1. There is a smallest càdlàg supermartingale V ≥ Z on [0, T], with V_σ the essential supremum of E[Z_τ | 𝓕_σ] over stopping times τ in [σ, T]. Moreover V₀ equals the minimum, over martingales M with M₀ = 0 and sup|M| in L^p, of E[sup over t ≤ T of (Z_t − M_t)], and the martingale part of V attains it, with sup (Z_t − M_t) = V₀ almost surely (Rogers, Haugh-Kogan)."
+uses = ["thm:compensator"]
+area = "valuation/american"
+core = ["mf-snell-duality"]
+
+[[node]]
+label = "thm:american-superhedging-duality"
+title = "Superhedging an American claim (Kramkov)"
+statement = "Let S be a continuous semimartingale in ℝᵈ (discounted prices) on a filtration with the usual conditions and trivial 𝓕₀, with a nonempty set 𝓜 of equivalent local martingale measures, and let Z ≥ 0 be an adapted càdlàg payoff with v = sup over Q in 𝓜 and stopping times τ ≤ T of E_Q[Z_τ] finite. Then v is the least x for which some predictable S-integrable H has x + (H·S)_t ≥ Z_t for all t ≤ T almost surely, and the least is attained."
+uses = ["thm:snell-envelope-continuous", "thm:optional-decomposition-continuous", "def:american-price"]
+area = "valuation/american"
+
+[[node]]
+label = "thm:american-obstacle-viscosity"
+title = "The American value is the viscosity solution of the obstacle problem"
+statement = "Let dX = b(t, X) dt + σ(t, X) dW in ℝⁿ, W a Brownian motion, with b, σ continuous and Lipschitz in x uniformly on [0, T], let g be continuous with polynomial growth, r real, and u(t, x) the supremum of E[e^(−r(τ−t)) g(X_τ)] over stopping times τ of the completed filtration of W with values in [t, T], for X started at x at time t. Then u is the only continuous function of polynomial growth with u(T, ·) = g on [0, T] × ℝⁿ that is a viscosity solution on (0, T) × ℝⁿ of min(ru − ∂_t u − b·Du − tr(σσᵀD²u)/2, u − g) = 0."
+uses = ["def:viscosity-solution", "thm:hjb-viscosity-comparison", "thm:sde-lipschitz-solution", "thm:sde-markov"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:binomial-american-put-rate"
+title = "The error of the binomial American put (Lamberton)"
+statement = "Let r, σ, T, K, S₀ > 0 and h = T/n. On the recombining tree in which log S moves by (r − σ²/2)h ± σ√h with probability 1/2 each, let Pₙ be the American put value computed backwards with the discount e^(−rh), and P the Black-Scholes American put value. Then there is C > 0 with −C (log n)^(3/2)/n ≤ P − Pₙ ≤ C (log n)^(5/4)/n for all n ≥ 2."
+uses = ["def:american-put-value", "thm:american-put-boundary-continuous", "thm:american-put-smooth-boundary", "thm:american-put-near-expiry"]
+area = "valuation/american"
+family = "trees"
+
+[[node]]
+label = "thm:euler-maruyama-rates"
+title = "Strong and weak rates of the Euler-Maruyama scheme"
+statement = "Let X solve dX = b(X) dt + σ(X) dW in ℝᵈ from x with b, σ Lipschitz, and let Xⁿ be the continuous Euler scheme with step h = T/n: dXⁿ_t = b(Xⁿ_s) dt + σ(Xⁿ_s) dW_t with s the last grid time before t, Xⁿ_0 = x. For every p ≥ 2 there is C with E[sup over t ≤ T of |X_t − Xⁿ_t|^p] ≤ C h^(p/2). If moreover b and σ have bounded derivatives of the orders 1 to 4 and g has bounded derivatives of the orders 0 to 4, then |E g(X_T) − E g(Xⁿ_T)| ≤ C′h."
+uses = ["thm:sde-lipschitz-solution", "thm:burkholder-davis-gundy", "thm:feynman-kac-variable-coefficient", "thm:sde-flow-derivative"]
+area = "valuation/diffusions"
+family = "diffusions"
+
+[[node]]
+label = "thm:bismut-elworthy-li"
+title = "Greeks as weighted expectations (Bismut-Elworthy-Li)"
+statement = "Let b(t, x) ∈ ℝᵈ and the d × d matrix σ(t, x) be continuous, with bounded continuous derivatives in x of the orders one and two, σ invertible with a bounded inverse, W a d-dimensional Brownian motion, X^x the solution of dX = b dt + σ dW from x and Y^x its derivative in x. For bounded measurable f and T > 0 the function u(x) = E f(X^x_T) is differentiable, and its derivative in the direction v is E[f(X^x_T) (1/T)∫₀ᵀ (σ(t, X^x_t)⁻¹ Y^x_t v)·dW_t]."
+uses = ["thm:sde-flow-derivative", "thm:feynman-kac-variable-coefficient"]
+area = "valuation/diffusions"
+family = "diffusions"
+
+[[node]]
+label = "thm:azema-yor-lookback-bound"
+title = "The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"
+statement = "Let μ be a law on ℝ with mean 0, Ψ(x) the mean of μ conditioned on [x, ∞) (and x where that set is null), B a Brownian motion and τ the first time its running maximum is at least Ψ(B_t). Then τ is finite, B_τ has law μ and B stopped at τ is uniformly integrable. For every continuous uniformly integrable martingale M from 0 with final law μ and every z > 0, P(sup M ≥ z) ≤ P(sup over t ≤ τ of B_t ≥ z), and the right side is the infimum over K < z of ∫(y − K)⁺ μ(dy)/(z − K)."
+uses = ["def:brownian-motion", "thm:strong-markov"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:root-rost-variance-bound"
+title = "Root's barrier and the lower bound on variance options (Rost)"
+statement = "Let B be a Brownian motion and μ a law on ℝ with mean 0 and finite second moment v. There is a closed barrier R in time and space, containing (s, x) whenever it contains (t, x) with t < s, such that its first hitting time τ by (t, B_t) has B_τ of law μ and E τ = v. For every stopping time S, of a filtration for which B is a Brownian motion, with B_S of law μ and E S = v, and every convex nondecreasing F ≥ 0 on [0, ∞), E F(τ) ≤ E F(S)."
+uses = ["def:brownian-motion", "thm:strong-markov", "def:viscosity-solution"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:martingale-transport-duality"
+title = "Duality of martingale optimal transport"
+statement = "Let μ₁, …, μₙ be laws on ℝ with first moments, increasing in convex order, and Φ : ℝⁿ → (−∞, ∞] lower semicontinuous with Φ(s) ≥ −C(1 + |s₁| + … + |sₙ|). The infimum of E_Q Φ over the laws Q on ℝⁿ with marginals μᵢ under which the coordinates are a martingale in their own filtration is attained, and it equals the supremum of Σᵢ∫uᵢ dμᵢ over functions uᵢ that are affine plus finitely many call payoffs for which there are bounded continuous Δⱼ(s₁, …, sⱼ) with Σᵢuᵢ(sᵢ) + Σⱼ Δⱼ(s₁, …, sⱼ)(sⱼ₊₁ − sⱼ) ≤ Φ(s) everywhere."
+uses = ["thm:strassen-martingale-kernel", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
+ground = "Mathlib: Prokhorov compactness and Sion's minimax theorem; transport duality is not there"
+
+
+# ---- Risk measures and statistics
+
+[[node]]
+label = "thm:dynamic-risk-consistency"
+title = "Time consistency of dynamic convex risk measures"
+statement = "Let (F_t), t = 0, …, T, be a filtration on (Ω, F, P) with F₀ trivial and F_T = F, and let ρ_t : L∞(F) → L∞(F_t) be conditional convex risk measures of losses with ρ_t(0) = 0 (nondecreasing, ρ_t(X + m) = ρ_t(X) + m for m ∈ L∞(F_t), ρ_t(λX + (1 − λ)Y) ≤ λρ_t(X) + (1 − λ)ρ_t(Y) for F_t-measurable λ in [0, 1]), each with the Fatou property (X_n ↑ X almost surely, all in L∞, implies ρ_t(X_n) ↑ ρ_t(X)). Let A_t = {X : ρ_t(X) ≤ 0}, A_{t,t+1} = A_t ∩ L∞(F_{t+1}), and for Q ≪ P let α_t(Q) and α_{t,t+1}(Q) be the Q-essential suprema of E_Q[X | F_t] over A_t and over A_{t,t+1}. Then the following are equivalent: ρ_t(ρ_{t+1}(X)) = ρ_t(X) for all t and X; A_t = A_{t,t+1} + A_{t+1} for all t; α_t(Q) = α_{t,t+1}(Q) + E_Q[α_{t+1}(Q) | F_t] Q-a.s. for all t and Q ≪ P; E_Q[ρ_{t+1}(X) + α_{t+1}(Q) | F_t] ≤ ρ_t(X) + α_t(Q) Q-a.s. for all t, X and Q ≪ P."
+uses = ["def:convex-risk-measure", "thm:convex-risk-representation", "def:fatou-property"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:g-expectation-risk-measure"
+title = "Backward equations give time-consistent convex risk measures"
+statement = "Let B be a d-dimensional Brownian motion with its augmented filtration and let g(ω, t, z) be predictable in (ω, t), convex and L-Lipschitz in z ∈ ℝ^d, with g(ω, t, 0) = 0. For ξ ∈ L²(F_T) let (Y, Z) be the square-integrable solution of Y_t = ξ + ∫ₜᵀ g(s, Z_s) ds − ∫ₜᵀ Z_s · dB_s and put ρ_t(ξ) = Y_t. Then every ρ_t is nondecreasing, convex and additive in F_t-measurable cash, ρ_s(ρ_t(ξ)) = ρ_s(ξ) for s ≤ t, and ρ_0(ξ) is the maximum of E_Q[ξ − ∫₀ᵀ g*(s, q_s) ds] over predictable q with |q| ≤ L, where dQ/dP is the stochastic exponential of ∫ q · dB at T and g*(s, q) = sup_z (q · z − g(s, z)). If g is also positively homogeneous in z, then ρ_0 is coherent."
+uses = ["thm:bsde-lipschitz", "thm:bsde-comparison", "thm:ito-product-rule", "def:convex-risk-measure"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:law-invariant-fatou"
+title = "Law-invariant convex risk measures have the Fatou property"
+statement = "On an atomless probability space every law-invariant convex risk measure ρ on L∞ (nondecreasing, ρ(X + m) = ρ(X) + m, convex) has the Fatou property: ρ(X) ≤ liminf ρ(X_n) whenever X_n → X almost surely with |X_n| bounded by one constant. So ρ(X) = sup_{Q ≪ P} (E_Q[X] − α(Q)), and the minimal penalty α(Q) depends only on the law of dQ/dP under P."
+uses = ["def:law-invariant", "def:convex-risk-measure", "def:fatou-property", "thm:convex-risk-representation", "thm:quantile-transform"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:schmeidler-representation"
+title = "Comonotonic additive functionals are Choquet integrals"
+statement = "Let I be a functional on the bounded measurable functions of (Ω, F) with I(1) = 1 that is monotone and satisfies I(X + Y) = I(X) + I(Y) whenever X and Y are comonotone, that is (X(ω) − X(ω′))(Y(ω) − Y(ω′)) ≥ 0 for all ω, ω′. With the capacity v(A) = I(1_A), I(X) = ∫₀^∞ v(X > t) dt + ∫_{−∞}^0 (v(X > t) − 1) dt. Conversely every monotone set function v with v(∅) = 0 and v(Ω) = 1 defines such a functional, and it is subadditive exactly when v(A ∪ B) + v(A ∩ B) ≤ v(A) + v(B)."
+uses = ["def:coherent-risk-measure"]
+area = "choice/preferences"
+core = ["mf-distortion-risk-wang"]
+
+[[node]]
+label = "thm:quantile-risk-sharing"
+title = "Risk sharing with range value at risk"
+statement = "On an atomless probability space let q_X(u) = inf{x : P(X ≤ x) ≥ u}, and for a ≥ 0, w > 0 with a + w < 1 let R_{a,w}(X) = (1/w) ∫ₐ^{a+w} q_X(1 − u) du. For X ∈ L¹ and such pairs (a_i, w_i), i = 1, …, n, with A = a_1 + … + a_n, w = max w_i and A + w < 1, the infimum of R_{a_1,w_1}(X_1) + … + R_{a_n,w_n}(X_n) over integrable X_1 + … + X_n = X equals R_{A,w}(X), and it is attained."
+uses = ["def:value-at-risk", "def:expected-shortfall", "thm:quantile-transform"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "thm:coherent-elicitable-expectile"
+title = "The only coherent elicitable law-invariant risk measures are expectiles"
+statement = "On an atomless probability space let ρ be a law-invariant coherent risk measure on bounded losses. Suppose there is a function S(x, y), measurable and bounded on bounded sets in y for each x, such that for every law F with bounded support, the value ρ(F) of ρ on a loss with law F is the unique minimiser of x ↦ ∫ S(x, y) F(dy). Then ρ is the expectile of one level τ ∈ [1/2, 1): ρ(X) is the solution e of τ E[(X − e)⁺] = (1 − τ) E[(e − X)⁺]."
+uses = ["thm:kusuoka", "def:law-invariant", "thm:expected-shortfall-not-elicitable"]
+area = "risk/law-invariant"
+core = ["mf-expectile-coherent", "mf-expectile-elicitable"]
+
+[[node]]
+label = "def:regular-variation"
+title = "Regular variation"
+statement = "A measurable f : (0, ∞) → (0, ∞) is regularly varying of index ρ ∈ ℝ if f(tx)/f(x) → t^ρ as x → ∞ for every t > 0. Then the convergence is uniform for t in compact subsets of (0, ∞); for every A > 1 and δ > 0 there is X with f(y)/f(x) ≤ A max((y/x)^{ρ+δ}, (y/x)^{ρ−δ}) for all x, y ≥ X; and if ρ < −1 the integral ∫ₓ^∞ f is finite for large x and asymptotic to x f(x)/(−ρ − 1)."
+uses = []
+area = "statistics"
+ground = "Mathlib: measure theory on the half line, Steinhaus-type arguments"
+
+[[node]]
+label = "thm:fisher-tippett-gnedenko"
+title = "Limit laws of maxima and their domains of attraction"
+statement = "Let F be a distribution function with right endpoint x_F ≤ ∞ and H a non-degenerate one. If F(c_n x + d_n)^n → H(x) at the continuity points of H for some c_n > 0 and d_n, then H(x) = H_ξ((x − m)/s) for some ξ, m ∈ ℝ and s > 0, where H_ξ(x) = exp(−(1 + ξx)^{−1/ξ}) on 1 + ξx > 0 and H_0(x) = exp(−e^{−x}). Such constants exist with ξ > 0 exactly when x_F = ∞ and 1 − F is regularly varying of index −1/ξ; with ξ < 0 exactly when x_F < ∞ and x ↦ 1 − F(x_F − 1/x) is regularly varying of index 1/ξ; and with ξ = 0 exactly when there is a positive function a with (1 − F(u + x a(u)))/(1 − F(u)) → e^{−x} for all x as u ↑ x_F."
+uses = ["def:regular-variation", "def:quantile"]
+area = "statistics"
+core = ["qrm-gev-max-stable", "qrm-exponential-gumbel-mda", "qrm-gpd-mda"]
+
+[[node]]
+label = "thm:pickands-balkema-de-haan"
+title = "Excesses over high thresholds are generalized Pareto"
+statement = "Let X have distribution function F with right endpoint x_F ≤ ∞ and let F_u(x) = P(X − u ≤ x | X > u). For ξ ∈ ℝ there are constants c_n > 0, d_n with F(c_n x + d_n)^n → H_ξ(x) exactly when there is a positive function β with sup_{x ≥ 0} |F_u(x) − G_{ξ,β(u)}(x)| → 0 as u ↑ x_F (u < x_F), where for x ≥ 0 G_{ξ,β}(x) = 1 − (max(1 + ξx/β, 0))^{−1/ξ} if ξ ≠ 0 and 1 − e^{−x/β} if ξ = 0."
+uses = ["thm:fisher-tippett-gnedenko"]
+area = "statistics"
+core = ["qrm-gpd-mean-excess"]
+
+[[node]]
+label = "thm:hill-estimator"
+title = "Consistency of Hill's estimator"
+statement = "Let X_1, X_2, … be independent positive variables with one law whose tail P(X > x) is regularly varying of index −1/γ, γ > 0, and let X_(1) ≥ … ≥ X_(n) be the order statistics of the first n. If k_n → ∞ and k_n/n → 0, then (1/k_n) Σ_{i ≤ k_n} log X_(i) − log X_(k_n+1) → γ in probability."
+uses = ["def:regular-variation", "def:quantile", "thm:quantile-transform"]
+area = "statistics"
+
+[[node]]
+label = "thm:realised-variance-clt"
+title = "The central limit theorem of realised variance"
+statement = "Let X_t = X_0 + ∫₀ᵗ b_s ds + ∫₀ᵗ σ_s dW_s on a filtered space with W a Brownian motion for the filtration, b progressive and locally bounded and σ adapted and càdlàg, and let RV_n = Σ_{i ≤ n} (X_{iT/n} − X_{(i−1)T/n})². Then √n (RV_n − ∫₀ᵀ σ_s² ds) converges stably in law to √(2T) ∫₀ᵀ σ_s² dW′_s, where W′ is a Brownian motion independent of the original σ-algebra, defined on an extension of the space. With Q_n = (n/(3T)) Σ_{i ≤ n} (X_{iT/n} − X_{(i−1)T/n})⁴, which tends in probability to ∫₀ᵀ σ⁴, the ratio √n (RV_n − ∫σ²)/√(2T Q_n) converges in law to the standard normal when ∫₀ᵀ σ⁴ > 0 almost surely."
+uses = ["def:ito-differential", "thm:ito-product-rule", "thm:quadratic-variation", "thm:burkholder-davis-gundy", "thm:lindeberg-clt"]
+area = "statistics"
+family = "diffusions"
+ground = "Mathlib: convergence in distribution; stable convergence has to be defined"
+
+[[node]]
+label = "thm:realised-variance-two-scales"
+title = "Two time scales under microstructure noise"
+statement = "Observe Y_i = X_{iT/n} + ε_i, i = 0, …, n, where dX = b dt + σ dW for a Brownian motion W, with b, σ adapted to its filtration, continuous and bounded, σ bounded away from zero, and the noise variables ε_i are independent of each other and of the σ-algebra F of (W, b, σ, X_0), with one law, mean zero and finite fourth moment. For integers K = K_n let RV_n(K) = (1/K) Σ_{i=K}^n (Y_i − Y_{i−K})², n̄ = (n − K + 1)/K and TS_n = RV_n(K) − (n̄/n) RV_n(1). If K/n^{2/3} → c > 0, then n^{1/6} (TS_n − ∫₀ᵀ σ_s² ds) converges stably in law to Z (8 c^{−2} (E ε²)² + c (4T/3) ∫₀ᵀ σ_s⁴ ds)^{1/2}, stably with respect to F, with Z standard normal independent of F."
+uses = ["thm:realised-variance-clt"]
+area = "statistics"
+
+[[node]]
+label = "thm:garch-stationarity"
+title = "When GARCH(1,1) is stationary, and how heavy its tails are"
+statement = "Let z_t, t ∈ ℤ, be independent with one law, E z = 0 and E z² = 1, let ω > 0 and α, β ≥ 0, and consider σ²_t = ω + α σ²_{t−1} z²_{t−1} + β σ²_{t−1}. A finite strictly stationary solution with σ_t measurable with respect to (z_s), s < t, exists exactly when E log(β + α z²) < 0; it is then unique, ergodic and equal to ω (1 + Σ_{k ≥ 1} Π_{i ≤ k} (β + α z²_{t−i})). The return σ_t z_t has a finite second moment exactly when α + β < 1, and it is then ω/(1 − α − β). If moreover the law of log(β + α z²) on the event β + α z² > 0 has a density and some κ > 0 satisfies E (β + α z²)^κ = 1 with E[(β + α z²)^κ log⁺(β + α z²)] finite, then x^κ P(σ²_t > x) tends to a positive constant."
+uses = ["thm:goldie-implicit-renewal"]
+area = "statistics"
+ground = "Mathlib: strong law of large numbers and ergodicity of shifts of independent sequences"
+core = ["mf-garch-ewma-recursion"]
+
+[[node]]
+label = "thm:granger-representation"
+title = "The Granger representation theorem of cointegration"
+statement = "Let X in ℝ^d satisfy ΔX_t = αβᵀX_{t−1} + Σ_{i<k} Γ_i ΔX_{t−i} + ε_t for t ≥ 1, with ε_t, t ∈ ℤ, independent, identically distributed, centred, with finite covariance, and α, β of size d × r, each of rank r < d. Suppose that det((1 − z)I − αβᵀz − Σ_{i<k} Γ_i (1 − z) z^i) = 0 only for |z| > 1 or z = 1, and that α⊥ᵀ Γ β⊥ is invertible, where Γ = I − Σ_{i<k} Γ_i and the columns of α⊥, β⊥ span the orthogonal complements of those of α, β. Then the initial values can be chosen so that ΔX and βᵀX are stationary and X_t = C Σ_{i=1}^t ε_i + Y_t + A for t ≥ 1, where C = β⊥ (α⊥ᵀ Γ β⊥)^{−1} α⊥ᵀ, Y is a stationary linear process in ε with geometrically decaying coefficients, and βᵀA = 0."
+uses = []
+area = "statistics"
+ground = "Mathlib: matrix power series and their analytic inverse"
+
+
+# ---- Portfolios, preferences and market makers
+
+[[node]]
+label = "thm:universal-portfolio"
+title = "Universal portfolios"
+statement = "Let m, n ≥ 1, let x_1, …, x_n ∈ ℝ^m be nonzero vectors of nonnegative price relatives, Δ = {b ∈ ℝ^m_+ : Σ_i b_i = 1} the simplex of portfolios, S_n(b) = Π_{t ≤ n} b · x_t and U_n the mean of S_n(b) over Δ with respect to the uniform law. U_n is the final wealth, from initial wealth 1, of the strategy b_t = ∫ b S_{t−1}(b) db / ∫ S_{t−1}(b) db ∈ Δ, which at time t uses only x_1, …, x_{t−1}, and U_n ≥ max_{b ∈ Δ} S_n(b) / binom(n + m − 1, m − 1) for every such sequence. Moreover, over all strategies b_t = b_t(x_1, …, x_{t−1}) ∈ Δ, t ≤ n, the largest value of the infimum over sequences of the ratio of final wealth to max_{b ∈ Δ} S_n(b) is 1/V_n, where V_n = Σ_{n_1+…+n_m = n} (n!/(n_1!⋯n_m!)) Π_i (n_i/n)^{n_i}, with 0⁰ = 1."
+uses = []
+area = "choice/portfolio"
+ground = "Mathlib: integrals over the standard simplex"
+
+[[node]]
+label = "thm:functionally-generated-portfolios"
+title = "Fernholz master formula"
+statement = "Let the market weights μ be a continuous semimartingale in the open unit simplex of ℝ^n, and measure wealth in units of the whole market, so that a self-financing strategy ϑ has wealth V = ϑ · μ = V_0 + ∫ ϑ · dμ. Let G > 0 be twice continuously differentiable on an open set of ℝ^n containing that simplex and put Γ_t = −½ Σ_{i,j} ∫₀ᵗ D²_ij G(μ) d⟨μ_i, μ_j⟩. The holdings ϑ_i = D_i G(μ) + Γ + G(μ) − Σ_j μ_j D_j G(μ) are self-financing with wealth G(μ) + Γ. The portfolio weights π_i = μ_i (1 + D_i log G(μ) − Σ_j μ_j D_j log G(μ)), that is the holdings π_i V/μ_i, give a positive wealth V with log(V_t/V_0) = log(G(μ_t)/G(μ_0)) + ∫₀ᵗ dΓ_s/G(μ_s)."
+uses = ["thm:ito-formula-continuous-semimartingales", "thm:semimartingale-integral"]
+area = "choice/portfolio"
+
+[[node]]
+label = "thm:relative-arbitrage-volatility"
+title = "Enough volatility beats the market"
+statement = "Let n ≥ 2 and let the market weights μ be a continuous semimartingale under P in the open unit simplex of ℝ^n, with μ_0 constant, wealth being measured in units of the whole market, so that a self-financing strategy ϑ has wealth ϑ · μ = V_0 + ∫ ϑ · dμ. Let H(x) = −Σ x_i log x_i, Γ_t = ½ Σ_i ∫₀ᵗ d⟨μ_i⟩/μ_i, and let T > 0 be a deterministic time with Γ_T > H(μ_0) almost surely. Then the self-financing strategy generated additively by G = H/H(μ_0), namely ϑ_i = D_i G(μ) + Γ/H(μ_0) + G(μ) − Σ_j μ_j D_j G(μ), has wealth (H(μ_t) + Γ_t)/H(μ_0): it starts at 1, stays nonnegative and is above 1 at T almost surely. So no probability equivalent to P on F_T makes (μ_t)_{t ≤ T} a martingale. The condition on T holds for every T > H(μ_0)/η when Γ_t − ηt is nondecreasing for some η > 0."
+uses = ["thm:functionally-generated-portfolios", "thm:semimartingale-integral"]
+area = "choice/portfolio"
+
+[[node]]
+label = "thm:plug-in-portfolio-loss"
+title = "What estimation error costs a mean-variance investor"
+statement = "Let returns be independent N(μ, Σ) vectors in ℝ^N, Σ invertible, observed T times, with sample mean m and sample covariance S (divided by T), and let U(w) = wᵀμ − (γ/2) wᵀΣw with γ > 0 and θ² = μᵀΣ^{−1}μ. For T > N + 4 the plug-in portfolio w = S^{−1}m/γ has E[U(w)] = k θ²/(2γ) − N T (T − 2)/(2γ (T − N − 1)(T − N − 2)(T − N − 4)), where k = (T/(T − N − 2)) (2 − T(T − 2)/((T − N − 1)(T − N − 4))). For T > N + 1 the sample global minimum variance portfolio w = S^{−1}1/(1ᵀS^{−1}1) has E[wᵀΣw] = (T − 2)/(T − N − 1) times the smallest variance 1/(1ᵀΣ^{−1}1) of a fully invested portfolio, a factor tending to 1/(1 − c) as N/T → c ∈ (0, 1)."
+uses = ["thm:markowitz-lagrangian"]
+area = "choice/portfolio"
+ground = "Mathlib: Gaussian measures; the inverse Wishart moments have to be built"
+
+[[node]]
+label = "thm:grs-test"
+title = "The Gibbons-Ross-Shanken test"
+statement = "Let R_t = a + B f_t + ε_t, t = 1, …, T, where R_t ∈ ℝ^N are excess returns, the factor excess returns f_t ∈ ℝ^L are fixed numbers with mean f̄ and invertible sample covariance Ω (divided by T), the errors are independent N(0, Σ), Σ invertible, and T > N + L. Let â be the least squares intercept and S the residual covariance (divided by T). Then ((T − N − L)/N) âᵀS^{−1}â/(1 + f̄ᵀΩ^{−1}f̄) has the noncentral F law with N and T − N − L degrees of freedom and noncentrality λ = T aᵀΣ^{−1}a/(1 + f̄ᵀΩ^{−1}f̄), that is the law of (X/N)/(Y/(T − N − L)) for independent X noncentral chi-squared (N degrees of freedom, noncentrality λ) and Y chi-squared (T − N − L degrees of freedom); it is central when a = 0. Also, almost surely, âᵀS^{−1}â is the largest squared sample Sharpe ratio (wᵀz̄)²/(wᵀV̂w), w ≠ 0, of assets and factors together, z = (R, f) with sample mean z̄ and sample covariance V̂ (divided by T), minus that of the factors alone, f̄ᵀΩ^{−1}f̄."
+uses = ["def:sharpe-ratio", "def:noncentral-chi-squared"]
+area = "statistics"
+ground = "Mathlib: multivariate Gaussian; Wishart, Hotelling and F laws have to be built"
+
+[[node]]
+label = "thm:quantile-formulation"
+title = "Optimal wealth through quantiles: cheapest payoffs and rank-dependent utility"
+statement = "Let ξ > 0 be an integrable random variable whose law has no atoms (the state price density), q_Y the quantile function of Y and U = 1 − F_ξ(ξ), which is uniform on (0, 1). For a law F on [0, ∞) with quantile function Q, the least E[ξX] over random variables X with law F is ∫₀¹ Q(s) q_ξ(1 − s) ds; it is attained by X = Q(U), and when it is finite only by it, up to null sets. Let u on (0, ∞) be strictly concave and continuously differentiable with u′ running from ∞ to 0, I = (u′)^{−1}, w an increasing bijection of [0, 1], continuously differentiable with positive derivative inside, W(s) = 1 − w(1 − s), Φ(z) = ∫₀^{W^{−1}(z)} q_ξ(1 − s) ds and Φ̂ the least concave majorant of Φ on [0, 1]. If x > 0 and λ > 0 make X* = I(λ Φ̂′(W(U))) satisfy E[ξX*] = x with ∫₀¹ u(q_{X*}(s)) w′(1 − s) ds finite, then X* maximises ∫₀¹ u(q_X(s)) w′(1 − s) ds over random variables X > 0 with E[ξX] ≤ x (for each of them the positive part of the integrand is integrable; the value may be −∞)."
+uses = ["thm:quantile-transform", "def:quantile"]
+area = "choice/preferences"
+
+[[node]]
+label = "thm:lucas-tree"
+title = "Asset prices in an exchange economy"
+statement = "Let dividends (y_t) be a Markov chain on (0, ∞) for a filtration (F_t), started at a point, with a Feller transition kernel (it maps bounded continuous functions to continuous ones), let 0 < β < 1, and let u be bounded and strictly concave on [0, ∞), continuously differentiable on (0, ∞) with u′ > 0. There is exactly one continuous p ≥ 0 on (0, ∞) with u′p bounded and u′(y) p(y) = β E[u′(y_1)(p(y_1) + y_1) | y_0 = y]. At the price p(y_t), starting with one share, keeping one share and consuming the dividend maximises E Σ_{t ≥ 0} β^t u(c_t) over (F_t)-adapted holdings z_t ∈ [0, z̄], z̄ ≥ 1, with z_{−1} = 1 and c_t = z_{t−1}(y_t + p(y_t)) − z_t p(y_t) ≥ 0."
+uses = []
+area = "choice/equilibrium"
+ground = "Mathlib: contraction mapping theorem on bounded continuous functions, Markov kernels"
+
+[[node]]
+label = "thm:replicating-market-makers"
+title = "Every concave homogeneous payoff is a market maker"
+statement = "For a nonempty closed convex set S ⊆ ℝ^n_+ with S + ℝ^n_+ ⊆ S, the admissible reserves of a market maker, let V_S(p) = inf_{R ∈ S} p · R for p ∈ ℝ^n_+. Then V_S is nonnegative, concave, nondecreasing, positively homogeneous and continuous on ℝ^n_+. Conversely every V on ℝ^n_+ that is nonnegative, concave, continuous and positively homogeneous is V_S for exactly one such S, namely {R ∈ ℝ^n_+ : p · R ≥ V(p) for all p ∈ ℝ^n_+}."
+uses = ["thm:cone-separation"]
+area = "valuation/model-free"
+family = "mechanisms"
+
+[[node]]
+label = "thm:amm-arbitrage-with-fees"
+title = "Arbitrage against a market maker with fees and discrete blocks"
+statement = "Let B be a Brownian motion, σ > 0, and τ_1 < τ_2 < … the jump times (blocks) of a Poisson process of rate λ > 0 independent of B. Let the log mispricing z of a pool with fee γ > 0 move as σB between blocks and be reset at each block to max(−γ, min(z_{τ_k−}, γ)), so that the block holds an arbitrage trade exactly when |z_{τ_k−}| > γ. With η = √(2λ) γ/σ, the Markov process z has exactly one stationary law π: mass η/(1 + η) spread uniformly on [−γ, γ], and beyond each end an exponential tail of rate √(2λ)/σ and mass 1/(2(1 + η)). The values z_{τ_k−} just before the blocks form a Markov chain whose unique stationary law is also π; so in the stationary regime of that chain a block holds an arbitrage trade with probability 1/(1 + η)."
+uses = ["def:poisson-process", "def:brownian-motion"]
+area = "choice/trading"
+family = "mechanisms"
+
+
+# ---- Controlled diffusions
+
+[[node]]
+label = "thm:hjb-value-viscosity"
+title = "The value function is the viscosity solution of its Hamilton–Jacobi–Bellman equation"
+statement = "Let A be a compact metric space, let b(t, x, a) ∈ ℝⁿ, σ(t, x, a) (an n × d matrix) and f(t, x, a) ∈ ℝ be continuous on [0, T] × ℝⁿ × A and Lipschitz in x with one constant for all t and a, and let g be Lipschitz on ℝⁿ. For a progressively measurable control α with values in A let X solve dX = b(s, X, α) ds + σ(s, X, α) dW from x at time t, W a d-dimensional Brownian motion, and let v(t, x) be the supremum over α of E[∫_t^T f(s, X_s, α_s) ds + g(X_T)]. Then v is continuous with at most linear growth; for t ≤ θ ≤ T it is the supremum over α of E[∫_t^θ f(s, X_s, α_s) ds + v(θ, X_θ)] (dynamic programming); and it is the only continuous function of at most linear growth with v(T, ·) = g that is a viscosity solution on (0, T) × ℝⁿ of −∂_t v − sup_{a ∈ A} (b(t, x, a)·Dv + tr(σσᵀ(t, x, a) D²v)/2 + f(t, x, a)) = 0."
+uses = ["def:viscosity-solution", "thm:hjb-viscosity-comparison", "thm:sde-lipschitz-solution", "thm:sde-markov"]
+area = "choice/dynamic"
+family = "diffusions"
