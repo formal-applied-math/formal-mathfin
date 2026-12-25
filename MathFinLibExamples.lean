@@ -85,6 +85,7 @@ public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
+public import MathFinLibExamples.Applications.OneTouchOnTree
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
 public import MathFinLibExamples.Applications.PerpetuityValuation
@@ -342,6 +343,8 @@ Each application states what the library supplies and what it does not.
   self-financing in bank units but not in currency.
 * `Applications.OneIntoFourSwaption`: a one-into-four payer swaption in Hull–White as four bond
   puts struck at one critical short rate, with bounds on its value.
+* `Applications.OneTouchOnTree`: the limit of the tree prices of a one-touch, and why the contract
+  costs exactly two digital calls when the interest rate is half the squared volatility.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson

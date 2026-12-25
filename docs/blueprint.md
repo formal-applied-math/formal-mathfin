@@ -149,6 +149,7 @@ graph TD
   kellyCriterion["The Kelly fraction is a critical point of the growth rate"]:::proved
   keyRenewalDensity["The key renewal theorem for a law with a density"]:::proved
   kktSufficiency["Karush–Kuhn–Tucker sufficiency for convex quadratic programs"]:::proved
+  lindebergClt["Lindeberg's central limit theorem"]:::proved
   martingaleTransform["Martingale transform"]:::proved
   monteCarloConsistency["Consistency of the Monte Carlo sample mean"]:::proved
   movingFrameFiniteVariation["A moving frame removes a path of finite variation, jumps included"]:::proved
@@ -235,6 +236,7 @@ graph TD
   dividendBoundaryWaiting["Waiting on the free boundary of the dividend problem"]:::proved
   dividendValuePoisson["The dividend problem along a Poisson process"]:::proved
   dmwMultiAsset["Dalang–Morton–Willinger for several assets"]:::proved
+  donskerInvariance["Donsker's invariance principle"]:::proved
   entropicRiskCertaintyEquivalent["Entropic risk is the certainty equivalent of exponential utility"]:::proved
   equicorrelationPsd["Admissible equicorrelation"]:::proved
   expectedUtilityAxioms["Expected utility satisfies independence and continuity"]:::proved
@@ -345,6 +347,7 @@ graph TD
   cramerRuinAsymptotics["The exact exponential decay of the ruin probability (Cramér)"]:::proved
   creditPortfolioIsMerton["The one-factor credit portfolio is Merton's"]:::proved
   crrMarketCallLimit["The CRR market call price converges to the Black–Scholes price"]:::proved
+  crrPathLimit["The path of the binomial tree converges to geometric Brownian motion"]:::proved
   cvaIsPrice["CVA is the price of the default loss"]:::proved
   dcfDeflatedTransversality["Fixed-measure DCF uniqueness under transversality"]:::proved
   dcfFtap["Finite-horizon FTAP for discounted cash flow"]:::proved
@@ -644,6 +647,7 @@ graph TD
   predictableBracket["The predictable bracket"]:::proved
   basketCallFromCovariance["A basket call priced from the covariance matrix"]:::proved
   continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
+  crrOneTouchLimit["The tree prices of a one-touch converge to its Black–Scholes price"]:::proved
   dcfMilesEzzellContinuation["The Miles–Ezzell correction on the discounted continuation"]:::proved
   diffusionPriceInvariance["The price depends on the equation and not on the driver"]:::proved
   dividendDownOutCall["Barrier reflection with a continuous dividend yield"]:::proved
@@ -796,7 +800,6 @@ graph TD
     malliavinDerivative["The Malliavin derivative on Brownian paths"]:::frontier
     pathSignature["Signature of a path of bounded variation"]:::frontier
     clarkOcone["Clark–Ocone"]:::frontier
-    donskerInvariance["Donsker's invariance principle"]:::frontier
     expectedSignatureMomentProblem["Expected signature of stopped Brownian motion"]:::frontier
     feynmanKacVariableCoefficient["Feynman–Kac: the expectation solves the equation"]:::frontier
     itoIntegralHorizonFree["The Itô integral of a continuous integrand on every horizon at once"]:::frontier
@@ -1032,6 +1035,8 @@ graph TD
   poissonProcess --> dividendValuePoisson
   emm --> dmwMultiAsset
   martingaleTransform --> dmwMultiAsset
+  brownianMotion --> donskerInvariance
+  lindebergClt --> donskerInvariance
   expectedUtility --> entropicRiskCertaintyEquivalent
   equicorrelationMatrix --> equicorrelationPsd
   expectedUtility --> expectedUtilityAxioms
@@ -1299,6 +1304,11 @@ graph TD
   standardNormalCdf --> crrMarketCallLimit
   statePricePricing --> crrMarketCallLimit
   crrBsCallRate --> crrMarketCallLimit
+  brownianMotion --> crrPathLimit
+  coinFlipMeasure --> crrPathLimit
+  crrRiskNeutralProbability --> crrPathLimit
+  donskerInvariance --> crrPathLimit
+  lindebergClt --> crrPathLimit
   contractValue --> cvaIsPrice
   market --> cvaIsPrice
   pricingFunctional --> cvaIsPrice
@@ -2981,6 +2991,25 @@ graph TD
   gbm --> continuousDownOutCall
   standardNormalCdf --> continuousDownOutCall
   continuousDownOutValue --> continuousDownOutCall
+  brownianMotion --> crrOneTouchLimit
+  brownianNaturalFiltration --> crrOneTouchLimit
+  coinFlipMeasure --> crrOneTouchLimit
+  commonFiltrationItoIntegral --> crrOneTouchLimit
+  continuousDoleansExponential --> crrOneTouchLimit
+  contract --> crrOneTouchLimit
+  contractValue --> crrOneTouchLimit
+  crrRiskNeutralProbability --> crrOneTouchLimit
+  emm --> crrOneTouchLimit
+  fullHorizonItoIntegral --> crrOneTouchLimit
+  gbm --> crrOneTouchLimit
+  market --> crrOneTouchLimit
+  pricingFunctional --> crrOneTouchLimit
+  pricingMeasure --> crrOneTouchLimit
+  standardNormalCdf --> crrOneTouchLimit
+  barrierImagePayoff --> crrOneTouchLimit
+  bsPricingMeasureUniqueGeneral --> crrOneTouchLimit
+  crrPathLimit --> crrOneTouchLimit
+  girsanovBrownianCharacterisation --> crrOneTouchLimit
   costOfCapital --> dcfMilesEzzellContinuation
   dcfDiscountDenominator --> dcfMilesEzzellContinuation
   dcfFundamentalDeflatedValue --> dcfMilesEzzellContinuation
@@ -4436,7 +4465,6 @@ graph TD
   runningMinimumDrift --> dividendRatcheting
   optimalDividendProblem --> dividendValueViscosity
   cramerLundbergClaims --> dividendValueViscosity
-  brownianMotion --> donskerInvariance
   mertonAdaptedStrategies --> drawdownConstraint
   gbm --> drawdownConstraint
   dupireZeroRates --> dupireLocalVol
@@ -4689,6 +4717,7 @@ graph TD
 | `thm:kelly-criterion` The Kelly fraction is a critical point of the growth rate | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akelly-criterion%22%20in%3Abody) |
 | `thm:key-renewal-density` The key renewal theorem for a law with a density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akey-renewal-density%22%20in%3Abody) |
 | `thm:kkt-sufficiency` Karush–Kuhn–Tucker sufficiency for convex quadratic programs | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akkt-sufficiency%22%20in%3Abody) |
+| `thm:lindeberg-clt` Lindeberg's central limit theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alindeberg-clt%22%20in%3Abody) |
 | `thm:martingale-transform` Martingale transform | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transform%22%20in%3Abody) |
 | `thm:monte-carlo-consistency` Consistency of the Monte Carlo sample mean | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-consistency%22%20in%3Abody) |
 | `thm:moving-frame-finite-variation` A moving frame removes a path of finite variation, jumps included | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amoving-frame-finite-variation%22%20in%3Abody) |
@@ -4775,6 +4804,7 @@ graph TD
 | `thm:dividend-boundary-waiting` Waiting on the free boundary of the dividend problem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-boundary-waiting%22%20in%3Abody) |
 | `thm:dividend-value-poisson` The dividend problem along a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-value-poisson%22%20in%3Abody) |
 | `thm:dmw-multi-asset` Dalang–Morton–Willinger for several assets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Admw-multi-asset%22%20in%3Abody) |
+| `thm:donsker-invariance` Donsker's invariance principle | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adonsker-invariance%22%20in%3Abody) |
 | `thm:entropic-risk-certainty-equivalent` Entropic risk is the certainty equivalent of exponential utility | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-certainty-equivalent%22%20in%3Abody) |
 | `thm:equicorrelation-psd` Admissible equicorrelation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aequicorrelation-psd%22%20in%3Abody) |
 | `thm:expected-utility-axioms` Expected utility satisfies independence and continuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexpected-utility-axioms%22%20in%3Abody) |
@@ -4885,6 +4915,7 @@ graph TD
 | `thm:cramer-ruin-asymptotics` The exact exponential decay of the ruin probability (Cramér) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acramer-ruin-asymptotics%22%20in%3Abody) |
 | `thm:credit-portfolio-is-merton` The one-factor credit portfolio is Merton's | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acredit-portfolio-is-merton%22%20in%3Abody) |
 | `thm:crr-market-call-limit` The CRR market call price converges to the Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-market-call-limit%22%20in%3Abody) |
+| `thm:crr-path-limit` The path of the binomial tree converges to geometric Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-path-limit%22%20in%3Abody) |
 | `thm:cva-is-price` CVA is the price of the default loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acva-is-price%22%20in%3Abody) |
 | `thm:dcf-deflated-transversality` Fixed-measure DCF uniqueness under transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-deflated-transversality%22%20in%3Abody) |
 | `thm:dcf-ftap` Finite-horizon FTAP for discounted cash flow | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-ftap%22%20in%3Abody) |
@@ -5184,6 +5215,7 @@ graph TD
 | `def:predictable-bracket` The predictable bracket | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apredictable-bracket%22%20in%3Abody) |
 | `thm:basket-call-from-covariance` A basket call priced from the covariance matrix | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abasket-call-from-covariance%22%20in%3Abody) |
 | `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
+| `thm:crr-one-touch-limit` The tree prices of a one-touch converge to its Black–Scholes price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-one-touch-limit%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell-continuation` The Miles–Ezzell correction on the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell-continuation%22%20in%3Abody) |
 | `thm:diffusion-price-invariance` The price depends on the equation and not on the driver | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiffusion-price-invariance%22%20in%3Abody) |
 | `thm:dividend-down-out-call` Barrier reflection with a continuous dividend yield | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-down-out-call%22%20in%3Abody) |
@@ -5327,7 +5359,6 @@ graph TD
 | `thm:dividend-capital-injection` When it pays to save the company: dividends with capital injections | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-capital-injection%22%20in%3Abody) |
 | `thm:dividend-ratcheting` Dividends that may never be cut | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-ratcheting%22%20in%3Abody) |
 | `thm:dividend-value-viscosity` The value of the dividend problem as the smallest supersolution | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adividend-value-viscosity%22%20in%3Abody) |
-| `thm:donsker-invariance` Donsker's invariance principle | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adonsker-invariance%22%20in%3Abody) |
 | `thm:drawdown-constraint` Long-run growth under a drawdown constraint (Grossman-Zhou) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adrawdown-constraint%22%20in%3Abody) |
 | `thm:dupire-local-vol` Dupire local volatility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adupire-local-vol%22%20in%3Abody) |
 | `thm:entropic-risk-sharing` Entropic agents share risk in proportion to their tolerance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aentropic-risk-sharing%22%20in%3Abody) |

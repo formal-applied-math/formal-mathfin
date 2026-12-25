@@ -362,7 +362,11 @@ This is the genuine distributional CLT for the binomial tree: the charFun-power
 convergence `crr_charFun_pow_tendsto_gaussian` is upgraded to weak convergence of
 probability measures by Lévy's continuity theorem
 (`ProbabilityMeasure.tendsto_of_tendsto_charFun`), using
-`charFun (convPow ν n) = (charFun ν)ⁿ` and `charFun (crrStepMeasure) = crrStepCharFun`. -/
+`charFun (convPow ν n) = (charFun ν)ⁿ` and `charFun (crrStepMeasure) = crrStepCharFun`.
+
+The whole path of the log-price converges in law too
+(`Contracts.Binomial.tendstoInDistribution_crr_logSpot`, `Models/Binomial/CRRInvariance.lean`);
+this theorem is about its value at `T`. -/
 theorem crr_tendsto_gaussian_inDistribution {r σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T)
     (hp : ∀ n, 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1) :
     Tendsto (fun n : ℕ ↦ crrRowProbMeasure r σ T n (hp n).1 (hp n).2) atTop

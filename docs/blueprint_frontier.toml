@@ -809,14 +809,6 @@ area = "probability/laws"
 ground = "Mathlib: convolution of measures, independent sums, asymptotic equivalence"
 
 [[node]]
-label = "thm:donsker-invariance"
-title = "Donsker's invariance principle"
-statement = "For each n let the steps be independent and identically distributed with mean 0 and variance 1, their squares uniformly integrable in n; the random walks of n steps, divided by √n and linearly interpolated, converge in law in C([0, 1]) to Brownian motion."
-uses = ["def:brownian-motion"]
-area = "probability/brownian"
-ground = "Mathlib: weak convergence of measures, Prokhorov's theorem, the central limit theorem"
-
-[[node]]
 label = "def:viscosity-solution"
 title = "Viscosity solutions and comparison for Hamilton-Jacobi-Bellman equations"
 statement = "Viscosity sub- and supersolutions of degenerate elliptic equations, their stability under locally uniform limits, and comparison for δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0 on ℝⁿ with δ > 0 and b_a, σ_a, f_a bounded and Lipschitz uniformly in a: a bounded upper semicontinuous subsolution lies below a bounded lower semicontinuous supersolution."

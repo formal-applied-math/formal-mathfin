@@ -593,8 +593,11 @@ name = "One-touch and no-touch"
 class = "continuous-path"
 pays = "1 at τ_B; 1{τ_B > T} at T"
 status = ["E", "H", "P"]
-targets = "the first-passage law; at zero rates the one-touch is twice the digital"
-nodes = ["thm:reflection-principle"]
+library = ["MathFinLib.Contracts.BlackScholes.value_noTouch", "MathFinLib.Contracts.BlackScholes.value_oneTouch", "MathFinLib.Contracts.BlackScholes.price_exDividend_oneTouch_of_isPricingMeasure", "MathFinLib.Contracts.Binomial.price_oneTouch_of_isPricingMeasure", "MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch"]
+modules = ["MathFinLib.Models.BlackScholes.BarrierClaimPrice", "MathFinLib.Models.Binomial.BarrierMarket", "MathFinLib.Models.Binomial.CRRInvariance"]
+have = "One unit at `T` if the barrier is reached, or is not reached, on `[0, t₁]`, `t₁ ≤ T`, as a `BarrierClaim` on an asset with constant volatility and rate: closed forms in both directions, the one-touch under every pricing measure, also with a constant dividend yield. In the binomial market the one-touch with an upper barrier is `upAndIn` on the payoff 1, and its prices in the Cox–Ross–Rubinstein trees converge to the Black–Scholes price"
+targets = "Payment when the barrier is hit; the price of the no-touch under every pricing measure"
+nodes = ["thm:reflection-principle", "thm:barrier-image-payoff", "thm:crr-one-touch-limit"]
 
 [[contract]]
 n = 44

@@ -11395,4 +11395,97 @@
   "latexEnv": "theorem",
   "label": "thm:crr-american-put-limit",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/AmericanLimit.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/AmericanLimit.lean"},
+ {"uses":
+  ["thm:ito-formula-c2",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "def:common-filtration-ito-integral",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "def:ito-integral-clm"],
+  "title": "Two-process Itô formula",
+  "text":
+  "For $X = x_0 + \\int b\\,ds + \\int \\sigma\\,dB$ and $Y = y_0 + \\int c\\,ds + \\int\n  \\tau\\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$\n  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost\n  surely for every $t \\in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \\int_0^t (f_t + f_x b +\n  f_y c + \\tfrac12 f_{xx}\\sigma^2 + f_{xy}\\sigma\\tau + \\tfrac12 f_{yy}\\tau^2)\\,ds + \\bigl(\\int\n  (f_x\\sigma + f_y\\tau)\\,dB\\bigr)_t$; the cross term $\\sigma\\tau$ is derived. One driver, the\n  natural filtration; the formula for a finite state driven by a Brownian family on one\n  filtration is `ito_formula` and `ito_formula_localised`.",
+  "name": "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process",
+  "module": "MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded",
+  "line": 307,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ito-formula-2d",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/ItoFormulaTwoFactorUnbounded.lean"},
+ {"uses":
+  ["def:brownian-motion",
+   "def:coin-flip-measure",
+   "def:crr-risk-neutral-probability",
+   "thm:donsker-invariance",
+   "thm:lindeberg-clt"],
+  "title":
+  "The path of the binomial tree converges to geometric Brownian motion",
+  "text":
+  "For $\\sigma, T > 0$ and any real interest rate $r$, the log-return of the\n  Cox–Ross–Rubinstein tree with $n$ steps over $[0,T]$, linearly interpolated, converges in law in\n  the space of continuous paths to $\\sigma W_t + (r - \\sigma^2/2)t$, with a Brownian motion $W$.\n  The moves are independent and have for all large $n$ the risk-neutral probability. In the tree\n  of two assets the limit is a pair of such processes. The correlation of the two moves in one step\n  is that of the two Brownian motions (`tendstoInDistribution_twoAsset_logSpot`).",
+  "name": "MathFinLib.tendstoInDistribution_crr_logSpot",
+  "module": "MathFinLib.Models.Binomial.CRRInvariance",
+  "line": 110,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:crr-path-limit",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/CRRInvariance.lean"},
+ {"uses": [],
+  "title": "Lindeberg's central limit theorem",
+  "text":
+  "For each $n$ let $X_{n,k}$ be finitely many independent square-integrable real\n  variables, on a probability space which may change with $n$. If the sums of the means of the\n  rows converge to $m$, the sums of the variances to $v \\ge 0$, and for each $\\varepsilon > 0$ the\n  sum $\\sum_k E[(X_{n,k} - EX_{n,k})^2;\\ |X_{n,k} - EX_{n,k}| > \\varepsilon]$ converges to $0$,\n  then the row sums converge in law to $N(m, v)$. The characteristic functions of the row and of\n  normal variables with the same variances are compared factor by factor. Mathlib's central limit\n  theorem is for one sequence of variables with the same law.",
+  "name": "MathFinLib.tendstoInDistribution_sum_of_lindeberg",
+  "module": "MathFinLib.Probability.Laws.LindebergCLT",
+  "line": 129,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:lindeberg-clt",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/LindebergCLT.lean"},
+ {"uses":
+  ["def:market",
+   "def:brownian-natural-filtration",
+   "def:gbm",
+   "thm:crr-path-limit",
+   "def:brownian-motion",
+   "def:pricing-measure",
+   "def:contract",
+   "def:pricing-functional",
+   "thm:barrier-image-payoff",
+   "def:common-filtration-ito-integral",
+   "def:emm",
+   "def:continuous-doleans-exponential",
+   "thm:girsanov-brownian-characterisation",
+   "thm:bs-pricing-measure-unique-general",
+   "def:standard-normal-cdf",
+   "def:coin-flip-measure",
+   "def:crr-risk-neutral-probability",
+   "def:contract-value",
+   "def:full-horizon-ito-integral"],
+  "title": "The tree prices of a one-touch converge to its Black–Scholes price",
+  "text":
+  "Let $0 < S_0 < H$, $\\sigma, T > 0$ and $r$ real. The one-touch pays one unit\n  at $T$ if the spot has reached $H$; the tree with $n$ steps watches the barrier at its $n + 1$\n  dates, the Black–Scholes market at all times of $[0,T]$. Under pricing measures of the trees for\n  all large $n$ and any pricing measure of the Black–Scholes market up to a horizon at or after\n  $T$, the market prices in the trees converge to the market price in the Black–Scholes market. In\n  closed form the limit is $e^{-rT}(\\Phi(d_2(S_0,H)) + (H/S_0)^{2\\mu}\\,\\Phi(-d_2(H^2/S_0,H)))$\n  with $\\mu = (r - \\sigma^2/2)/\\sigma^2$ (`tendsto_crr_price_oneTouch`). The barrier lies above\n  the spot; no rate of convergence is proved.",
+  "name":
+  "MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch_blackScholes",
+  "module": "MathFinLib.Models.Binomial.CRRInvariance",
+  "line": 445,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:crr-one-touch-limit",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Binomial/CRRInvariance.lean"},
+ {"uses": ["def:brownian-motion", "thm:lindeberg-clt"],
+  "title": "Donsker's invariance principle",
+  "text":
+  "For each $n$ let $\\xi_{n,0}, \\dots, \\xi_{n,n-1}$ be independent real steps\n  with mean $0$ and variance $1$, on a probability space which may change with $n$, and let the\n  squares of all steps be uniformly integrable. The random walks of $n$ steps, divided by\n  $\\sqrt n$ and linearly interpolated, converge in law in $C([0,1])$ to Brownian motion. The steps\n  of a row need not have the same law. By the reflection principle\n  $P(\\max_{k \\le n} S_k \\ge a\\sqrt n) \\to 2P(N \\ge a)$ for $a > 0$ and $N$ standard normal\n  (`tendsto_measure_exists_le_sum`). The general form is for rows of independent steps, real or in\n  $\\mathbb R^d$, under the condition of Lindeberg, in $C([0,\\infty))$ with uniform convergence on\n  compact time intervals; the limit is a continuous Gaussian process with independent increments\n  (`tendstoInDistribution_interpolatedWalk_of_lindeberg`,\n  `tendstoInDistribution_interpolatedWalk_pi_of_lindeberg`). The finite-dimensional laws converge\n  by Lindeberg's theorem, and Ottaviani's inequality bounds the oscillation between the points of\n  a grid. No rate of convergence is proved.",
+  "name": "MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval",
+  "module": "MathFinLib.Probability.Brownian.Donsker",
+  "line": 805,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:donsker-invariance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Donsker.lean"}]

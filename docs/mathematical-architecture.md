@@ -259,8 +259,10 @@ Proved connections:
   functions and Lévy's continuity theorem. The American put price converges too
   (`tendsto_americanPrice_crrMarket_europeanPutPayoff`, `Models/Binomial/AmericanLimit.lean`): the
   tree is a random walk in the log price, and the values of stopping random walks converge if their
-  increments do (`tendstoUniformly_walkStoppingValue_stoppingValue`). Donsker's invariance principle
-  is not formalized.
+  increments do (`tendstoUniformly_walkStoppingValue_stoppingValue`). The path of the log-price
+  converges in law as a whole (`tendstoInDistribution_crr_logSpot`,
+  `Models/Binomial/CRRInvariance.lean`), by Donsker's invariance principle
+  (`tendstoInDistribution_interpolatedWalk_of_identDistrib`).
 * Valuation and risk. `superhedgingPrice_isLUB` and `esscherPremium_eq_price`.
 * Valuation and choice. `OnePeriodVector.isOptimalPortfolio_iff_isEMM`, and the Hansen–Jagannathan bound
   `Market.IsPricingMeasure.abs_sharpeRatio_le` (`Choice/Portfolio/MarketSDF.lean`).
