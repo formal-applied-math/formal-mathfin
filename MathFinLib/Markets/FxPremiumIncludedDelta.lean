@@ -62,7 +62,8 @@ not proved. The strike at which the premium-included call delta is largest is no
   derivatives: from theory to market practice*][BossensRayeeSkantzosDeelstra2010], §3.1, eqs.
   (3)–(4); §3.2, eq. (5); Appendix B, eqs. (57) and (59)
 * [D. Reiswich and U. Wystup, *FX volatility smile construction*][ReiswichWystup2009], §1.3, eqs.
-  (9), (10) and (12); §1.5, the two strikes of a call delta and the monotone put delta
+  (9), (10) and (12); §1.4, Table 3, the at-the-money strikes and deltas; §1.5, the two strikes of a
+  call delta and the monotone put delta
 
 ## Tags
 

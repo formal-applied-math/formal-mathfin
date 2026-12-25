@@ -317,7 +317,7 @@
         "lean": "import MathFinLib.Markets.FxPremiumIncludedDelta\n\nopen MathFinLib Real\n\ntheorem fx_premium_included_delta {S K r_d r_f σ τ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)\n    (hτ : 0 < τ) :\n    fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K r_d r_f σ s τ) S\n        = K / S * exp (-(r_d * τ)) * Phi (bsd2 S K (r_d - r_f) σ τ) ∧\n      fxPremiumIncludedDelta (fun s ↦ bsDivPutPrice K r_d r_f σ s τ) S\n        = -(K / S * exp (-(r_d * τ)) * Phi (-bsd2 S K (r_d - r_f) σ τ)) ∧\n      (deriv (fun s ↦ bsDivCallPrice K r_d r_f σ s τ + bsDivPutPrice K r_d r_f σ s τ) S = 0\n        ↔ K = fxForward S r_d r_f τ * exp (σ ^ 2 * τ / 2)) ∧\n      (fxPremiumIncludedDelta\n          (fun s ↦ bsDivCallPrice K r_d r_f σ s τ + bsDivPutPrice K r_d r_f σ s τ) S = 0\n        ↔ K = fxForward S r_d r_f τ * exp (-(σ ^ 2 * τ / 2))) :=\n  ⟨fxPremiumIncludedDelta_bsDivCallPrice hS hK hσ hτ, fxPremiumIncludedDelta_bsDivPutPrice hS hK hσ hτ,\n    deriv_bsDivStraddle_eq_zero_iff hS hK hσ hτ,\n    fxPremiumIncludedDelta_bsDivStraddle_eq_zero_iff hS hK hσ hτ⟩\n\ntheorem fx_strikes_of_premium_included_delta {S r_d r_f σ τ Δ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    (hτ : 0 < τ) (hΔ : 0 < Δ) :\n    (Δ < exp (-(r_f * τ)) * exp (-(σ ^ 2 * τ / 2)) / 2 →\n      ∃ K₁ K₂, 0 < K₁ ∧ K₁ < fxForward S r_d r_f τ * exp (-(σ ^ 2 * τ / 2)) ∧\n        fxForward S r_d r_f τ * exp (-(σ ^ 2 * τ / 2)) < K₂ ∧\n        fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₁ r_d r_f σ s τ) S = Δ ∧\n        fxPremiumIncludedDelta (fun s ↦ bsDivCallPrice K₂ r_d r_f σ s τ) S = Δ) ∧\n      ∃! K, 0 < K ∧ fxPremiumIncludedDelta (fun s ↦ bsDivPutPrice K r_d r_f σ s τ) S = -Δ :=\n  ⟨exists_two_strikes_fxPremiumIncludedDelta_call hS hσ hτ hΔ,\n    existsUnique_strike_fxPremiumIncludedDelta_put hS hσ hτ (neg_neg_of_pos hΔ)⟩\n"
       },
       "metadata": {
-        "reference": "F. Bossens, G. Rayée, N. S. Skantzos and G. Deelstra, Vanna-Volga methods applied to FX derivatives: from theory to market practice, arXiv:0904.1074v3 (2010), sec. 3.1-3.2 and app. B; D. Reiswich and U. Wystup, FX volatility smile construction, CPQF Working Paper 20 (2009, version of April 2010), sec. 1.3 and 1.5",
+        "reference": "F. Bossens, G. Rayée, N. S. Skantzos and G. Deelstra, Vanna-Volga methods applied to FX derivatives: from theory to market practice, arXiv:0904.1074v3 (2010), sec. 3.1-3.2 and app. B; D. Reiswich and U. Wystup, FX volatility smile construction, CPQF Working Paper 20 (2009, version of April 2010), sec. 1.3, 1.4 (Table 3) and 1.5",
         "citations": [
           {
             "key": "BossensRayeeSkantzosDeelstra2010",
@@ -325,15 +325,15 @@
           },
           {
             "key": "ReiswichWystup2009",
-            "locator": "sec. 1.3, eqs. (9), (10) and (12); sec. 1.5"
+            "locator": "sec. 1.3, eqs. (9), (10) and (12); sec. 1.4, Table 3; sec. 1.5"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof in MathFinLib/Markets/FxPremiumIncludedDelta.lean. The deltas are derivatives of the library's contract values bsDivCallPrice and bsDivPutPrice, with the domestic rate as the rate and the foreign rate as the yield. The module also proves that the premium-included delta is S times the spot derivative of V(S)/S, the forward-delta variants (K/F) Φ(d₂) and -(K/F) Φ(-d₂) of Bossens, Rayée, Skantzos and Deelstra, eq. (4), and the call delta exp(-r_f τ) exp(-σ²τ/2)/2 at the strike F exp(-σ²τ/2). Items (3) and (4) make precise two facts that Reiswich and Wystup, sec. 1.5, state without proof. Not covered: a volatility that depends on the strike, the number of call strikes at a level beyond at least two, and the strike of the largest call delta.",
         "provenance": {
-          "model": "claude-opus-5-6",
-          "note": "Statements, proofs and application by Claude (Opus 5.6), under the contributor's direction."
+          "model": "claude-opus-5-6, claude-sonnet-5-6",
+          "note": "Statements, proofs and application by Claude (Opus 5.6), with a citation fix by Claude (Sonnet 5.6), under the contributor's direction."
         }
       }
     },
