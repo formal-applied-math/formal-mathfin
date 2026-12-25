@@ -171,18 +171,22 @@ theorem IsPricingMeasure.exists_isLocalTime (hQ : M.IsPricingMeasure T Q) (hN : 
 
 /-- **The time value of a call in a market.** In a market with unit numéraire and a continuous
 asset, let `Q` be a pricing measure up to `T` for which the filtration is complete, and let `L` be
-the local time under `Q` of the asset frozen at `T`. Then the price of the call with the strike `K`
-and the maturity `T`, less the mean of the intrinsic value `(S_0 - K)⁺`, is `½ E_Q L^K_T`. -/
+the local time under `Q` of the asset frozen at `T`. Then `L^K_T` is integrable, and the price of
+the call with the strike `K` and the maturity `T`, less the mean of the intrinsic value
+`(S_0 - K)⁺`, is `½ E_Q L^K_T`. -/
 theorem IsPricingMeasure.price_europeanCall_sub_eq_integral_localTime
     (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0) [M.𝓕.IsComplete Q]
     (hSc : ∀ ω, Continuous (M.asset () · ω)) {L : ℝ → ℝ≥0 → Ω → ℝ}
     (h : IsLocalTime M.𝓕 Q (fun t ↦ M.asset () (min t T)) L) (K : ℝ) :
-    M.price Q (europeanCall K T) - ∫ ω, max (M.asset () 0 ω - K) 0 ∂Q
+    Integrable (L K T) Q ∧ M.price Q (europeanCall K T) - ∫ ω, max (M.asset () 0 ω - K) 0 ∂Q
       = (∫ ω, L K T ω ∂Q) / 2 := by
   have := hQ.isProb
-  rw [price_europeanCall_eq_callSurface hN, ← Dupire.callSurface_sub_eq_integral_localTime h
-    (hQ.martingale_frozen hN)
-    (fun ω ↦ (hSc ω).comp (continuous_id.min continuous_const)) T K]
+  have hS := hQ.martingale_frozen hN
+  have hc (ω : Ω) : Continuous fun t ↦ M.asset () (min t T) ω :=
+    (hSc ω).comp (continuous_id.min continuous_const)
+  refine ⟨(h.integral_eq_of_martingale hS hc K T).1, ?_⟩
+  rw [price_europeanCall_eq_callSurface hN,
+    ← Dupire.callSurface_sub_eq_integral_localTime h hS hc T K]
   simp [Dupire.callSurface]
 
 end MathFinLib.Market

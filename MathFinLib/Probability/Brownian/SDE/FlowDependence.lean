@@ -56,15 +56,6 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open scoped NNReal ENNReal
 
-/-- A function with values in the linear maps on a finite-dimensional space is integrable if all its
-values at vectors are. -/
-theorem integrable_clm_of_forall_apply {α V W : Type*} {mα : MeasurableSpace α} {ν : Measure α}
-    [NormedAddCommGroup V] [NormedSpace ℝ V] [FiniteDimensional ℝ V] [NormedAddCommGroup W]
-    [NormedSpace ℝ W] {D : α → V →L[ℝ] W} (h : ∀ v, Integrable (fun z ↦ D z v) ν) :
-    Integrable D ν := by
-  rw [funext fun z ↦ clm_eq_sum_smulRightL (D z)]
-  exact integrable_finsetSum _ fun i _ ↦ ContinuousLinearMap.integrable_comp _ (h _)
-
 namespace FilteredIto
 
 open MathFinLib.ItoIntegralL2 (timeMeasure)

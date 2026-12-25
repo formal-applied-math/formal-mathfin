@@ -514,7 +514,8 @@ Two new `full` entries in benchmarks/stochastic_calculus.json, from
 `IsVolterraSolution` is the notion of a solution of
 `X_t = g_t + ∫₀ᵗ b(t, s, X_s) ds + ∫₀ᵗ σ(t, s, X_s) dB_s`: an adapted process with continuous paths
 that satisfies the equation almost surely at each time, with the Itô integral taken for each `t` of
-its own integrand.
+its own integrand. On every path the drift is integrable over `(0, t]` and the integrand of the
+noise is square integrable; the integrand is also predictable.
 
 - `sc-volterra-kernel-one`: for the convolution equation with the kernel `1` and a forcing that is
   constant in time, the solutions are those of the stochastic differential equation.

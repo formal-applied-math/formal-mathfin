@@ -440,7 +440,6 @@ Each application states what the library supplies and what it does not.
   with jumps a local martingale for a constant volatility does so for every predictable, locally
   bounded volatility which does not anticipate the drivers, so the mean discounted payoff of a call
   is at most the price of the stock today.
-
 * `Applications.StopLossStartGain`: a sold call hedged by holding one unit forward only above the
   strike. The strategy looks free of cost, and its mean shortfall is the whole time value.
 * `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,

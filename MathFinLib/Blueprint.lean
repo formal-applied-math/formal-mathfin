@@ -6543,9 +6543,10 @@ attribute [blueprint "thm:feynman-kac-variable-coefficient"
   \frac12\operatorname{tr}(\sigma\sigma^\top u_{xx}) = ru$ there and equals $g$ at $T$. Its
   derivatives are continuous up to the ends of $[0,T]$, and those in $x$ are bounded
   (`IsTwiceDifferentiableCoeff.exists_hasC12On_feynmanKacValue`). The matrix $\sigma\sigma^\top$
-  may be degenerate. That $u$ is the only solution needs Lipschitz coefficients only, and $g$ may
-  have a kink there (`eqOn_feynmanKacValue`); that $u$ is a solution is not proved for a payoff
-  with a kink, nor for a rate $c(t,x)$. -/)]
+  may be degenerate. Already for Lipschitz coefficients every classical solution of polynomial
+  growth is the discounted mean of its terminal value, which may have a kink
+  (`eqOn_feynmanKacValue`); that the mean is a solution is not proved for a payoff with a kink, nor
+  for a rate $c(t,x)$. -/)]
   MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff
 
 attribute [blueprint "thm:markov-state-price"

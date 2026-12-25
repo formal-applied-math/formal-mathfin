@@ -581,6 +581,9 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("sc-feynman-kac-variable-coefficient", ".measurable"): "Mathlib's `Continuous.measurable`, by dot notation on a term",
     ("sc-feynman-kac-variable-coefficient", "hu.mono"): "Mathlib's `ContinuousOn.mono`",
     ("sc-feynman-kac-variable-coefficient", "isOpen_Iio.prod"): "Mathlib's `IsOpen.prod`",
+    ("sc-feynman-kac-construction", ".continuous_fderiv"):
+        "Mathlib's `ContDiff.continuous_fderiv`, by dot notation on a term",
+    ("sc-ito-levy-formula", "hf.differentiable"): "Mathlib's `ContDiff.differentiable`",
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
     ("sc-hjb-verification-infinite-horizon", ".restrict"): "Mathlib's `Measure.restrict`, in a `let` of the statement",

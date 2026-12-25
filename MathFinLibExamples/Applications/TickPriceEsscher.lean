@@ -19,7 +19,8 @@ choice of the rate. Which model does it give, and what is left of the trend `p`?
 * **There is exactly one Esscher parameter**, `θ = (log ((1 - p) / p) - a) / (2 a)`
   (`isPricingMeasure_iff`).
 * **The pricing model is again a tick model**, and its up probability is `1 / (1 + eᵃ)`, whatever
-  `p` is (`hasLaw_increment`). This is the probability for which one tick is a fair game for the
+  `p` is: `hasLaw_increment` for one increment, and `JumpDiffusionProcess.map_path_tilted` in the
+  library for the whole path up to `T`. This is the probability for which one tick is a fair game for the
   price (`fair_tick`), as in the binomial model.
 * **The trend changes the number of ticks.** Under the pricing measure they come at the rate
   `2 √(p (1 - p)) cosh (a / 2) Λ`. The factor is at most `cosh (a / 2)`, and equal to it only

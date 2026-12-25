@@ -14,9 +14,10 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PredictableProce
 # The Itô–Lévy formula: the change of variables for a continuous process plus jumps
 
 A process `V` moves only by jumps (`IsPureJumpProcess`) if `V_t - V_0 = ∑_{0 < s ≤ t} ΔV_s` with an
-absolutely convergent sum. Let `X = Y + V` with a continuous integrator `Y`. Then
-`[X, X]ᶜ = [Y, Y]`, and the integral `∫ f' (X₋) dV = ∑ f' (X_{s-}) ΔV_s` cancels the first-order
-term which Itô's formula with jumps subtracts in the sum over the jumps. What is left is
+absolutely convergent sum. Let `X = Y + V` with a continuous integrator `Y`. Then `[X, X]ᶜ = [Y, Y]`
+(`IsPureJumpProcess.covariationContinuousPart_ae_eq`), and the integral
+`∫ f' (X₋) dV = ∑ f' (X_{s-}) ΔV_s` cancels the first-order term which Itô's formula with jumps
+subtracts in the sum over the jumps. What is left is
 `f (X_t) = f (X_0) + ∫ f' (X₋) dY + ½ ∫ f'' (X₋) d[Y, Y] + ∑_{0 < s ≤ t} [f (X_s) - f (X_{s-})]`.
 
 For an Itô process `Y_t = Y_0 + ∫₀ᵗ b ds + ∫₀ᵗ σ dW` with predictable locally bounded coefficients
@@ -27,7 +28,6 @@ such as a Lévy process with jumps of infinite variation, is not covered.
 
 ## Main results
 
-* `IsPureJumpProcess.covariationContinuousPart_ae_eq`: `[X, X]ᶜ = [Y, Y]`.
 * `ito_levy_formula`, `ito_levy_formula_time`: the formula for finitely many processes, for `f` of
   class `C²` on an open set, and for `f (t, x)` of class `C^{1,2}` up to a time `T`.
 * `ito_levy_formula_real`, `ito_levy_formula_time_real`: the formula for one Itô process with jumps.
@@ -55,78 +55,6 @@ open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
-
-/-! ### The continuous part of the covariation -/
-
-section Jump
-
-variable {V Y V' Y' : ℝ≥0 → Ω → ℝ} {I K I' K' : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
-
-namespace IsPureJumpProcess
-
-/-- The continuous part of the covariation of `Y + V` and `Y' + V'` is `[Y, Y']`, for adapted
-continuous `Y`, `Y'` and processes `V`, `V'` which move only by jumps. -/
-theorem covariationContinuousPart_add_ae_eq [IsFiniteMeasure P] (hV : IsPureJumpProcess 𝓕 P V)
-    (hV' : IsPureJumpProcess 𝓕 P V') (hI : IsIntegralOperator 𝓕 P Y I)
-    (hK : IsIntegralOperator 𝓕 P V K) (hI' : IsIntegralOperator 𝓕 P Y' I')
-    (hK' : IsIntegralOperator 𝓕 P V' K') (hY : StronglyAdapted 𝓕 Y)
-    (hYc : ∀ ω, Continuous (Y · ω)) (hY' : StronglyAdapted 𝓕 Y')
-    (hYc' : ∀ ω, Continuous (Y' · ω)) : ∀ᵐ ω ∂P, ∀ t,
-      covariationContinuousPart (fun H ↦ I H + K H) (fun H ↦ I' H + K' H) (Y + V) (Y' + V') t ω
-        = covariation I I' Y Y' t ω := by
-  have hc (ω : Ω) : IsCadlag (Y · ω) := (hYc ω).isCadlag
-  have hc' (ω : Ω) : IsCadlag (Y' · ω) := (hYc' ω).isCadlag
-  have hX' : StronglyAdapted 𝓕 (Y' + V') := hY'.add hV'.adapted
-  have hXc' (ω : Ω) : IsCadlag ((Y' + V') · ω) := (hc' ω).add (hV'.cadlag ω)
-  have hS : IsIntegralOperator 𝓕 P (Y + (1 : ℝ) • V) fun H ↦ I H + K H := by
-    simpa only [one_smul] using hI.add hK
-  have hS' : IsIntegralOperator 𝓕 P (Y' + (1 : ℝ) • V') fun H ↦ I' H + K' H := by
-    simpa only [one_smul] using hI'.add hK'
-  filter_upwards [covariation_add_smul_ae_eq hS hI hK (hI'.add hK') hY hc hV.adapted hV.cadlag
-      hX' hXc',
-    covariation_add_smul_ae_eq hS' hI' hK' hI hY' hc' hV'.adapted hV'.cadlag hY hc,
-    covariation_ae_eq_zero hK' hI hV'.adapted hV'.cadlag hV'.ae_locallyBoundedVariationOn hY hc
-      (.of_forall fun ω t ↦ .inr (hYc ω).continuousAt),
-    ae_hasSum_covariation hK (hI'.add hK') hV.adapted hV.cadlag hV.ae_locallyBoundedVariationOn
-      hX' hXc'] with ω h1 h2 h3 h4 t
-  simp only [one_smul, one_mul] at h1 h2
-  have h5 : ∑' s : Ioc 0 t, ((Y + V) s ω - leftProcess (Y + V) (s, ω))
-      * ((Y' + V') s ω - leftProcess (Y' + V') (s, ω))
-        = covariation K (fun H ↦ I' H + K' H) V (Y' + V') t ω := by
-    rw [← (h4 t).tsum_eq]
-    refine tsum_congr fun s ↦ congrArg (· * _) ?_
-    rw [leftProcess_add_of_continuous (hYc ω) (hV.cadlag ω), Pi.add_apply, Pi.add_apply,
-      add_sub_add_left_eq_sub, leftProcess]
-  rw [covariationContinuousPart, h5, h1 t, add_sub_cancel_right, covariation_comm, h2 t, h3 t,
-    add_zero, covariation_comm]
-
-/-- **The continuous part of the covariation does not see jumps.** Let `X` and `X'` be adapted
-càdlàg processes with `X = Y + V` and `X' = Y' + V'` almost surely, for adapted continuous `Y`, `Y'`
-and processes `V`, `V'` which move only by jumps. Then `[X, X']ᶜ = [Y, Y']`. -/
-theorem covariationContinuousPart_ae_eq [IsFiniteMeasure P] {X X' : ℝ≥0 → Ω → ℝ}
-    (hV : IsPureJumpProcess 𝓕 P V) (hV' : IsPureJumpProcess 𝓕 P V')
-    (hI : IsIntegralOperator 𝓕 P Y I) (hK : IsIntegralOperator 𝓕 P V K)
-    (hI' : IsIntegralOperator 𝓕 P Y' I') (hK' : IsIntegralOperator 𝓕 P V' K')
-    (hY : StronglyAdapted 𝓕 Y) (hYc : ∀ ω, Continuous (Y · ω)) (hY' : StronglyAdapted 𝓕 Y')
-    (hYc' : ∀ ω, Continuous (Y' · ω)) (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
-    (hX' : StronglyAdapted 𝓕 X') (hXc' : ∀ ω, IsCadlag (X' · ω))
-    (h : ∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω + V t ω) (h' : ∀ᵐ ω ∂P, ∀ t, X' t ω = Y' t ω + V' t ω) :
-    ∀ᵐ ω ∂P, ∀ t, covariationContinuousPart (fun H ↦ I H + K H) (fun H ↦ I' H + K' H) X X' t ω
-      = covariation I I' Y Y' t ω := by
-  have hS : IsIntegralOperator 𝓕 P X fun H ↦ I H + K H :=
-    (hI.add hK).iff_of_sub_zero.2 (h.mono fun ω hω t ↦ by simp only [hω, Pi.add_apply])
-  have hS' : IsIntegralOperator 𝓕 P X' fun H ↦ I' H + K' H :=
-    (hI'.add hK').iff_of_sub_zero.2 (h'.mono fun ω hω t ↦ by simp only [hω, Pi.add_apply])
-  filter_upwards [hV.covariationContinuousPart_add_ae_eq hV' hI hK hI' hK' hY hYc hY' hYc',
-    covariation_ae_eq hS (hI.add hK) hS' (hI'.add hK') hX hXc (hY.add hV.adapted)
-      (fun ω ↦ (hYc ω).isCadlag.add (hV.cadlag ω)) hX' hXc' (hY'.add hV'.adapted)
-      (fun ω ↦ (hYc' ω).isCadlag.add (hV'.cadlag ω)) h h', h, h'] with ω h1 h2 h3 h4 t
-  rw [← h1 t]
-  simp only [covariationContinuousPart, h2 t, leftProcess, h3, h4, Pi.add_apply]
-
-end IsPureJumpProcess
-
-end Jump
 
 /-! ### The formula -/
 

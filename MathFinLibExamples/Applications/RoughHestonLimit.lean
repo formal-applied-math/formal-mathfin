@@ -6,7 +6,6 @@ Authors: axknxla
 module
 
 public import MathFinLib
-public import MathFinLibExamples.Applications.HestonTwoDesks
 
 /-!
 # Does a rough Heston pricer return the Heston price when the roughness is switched off?
@@ -46,8 +45,8 @@ mean has the value `0` on both desks.
   component, give path-integrable coefficients.
 * `MathFinLib.FilteredIto.isVolterraSolution_const_iff`: without the first time in the coefficients
   its solutions are those of the stochastic differential equation.
-* `MathFinLib.Heston.sdeUniqueInLaw`, `MathFinLib.Market.price_eq_of_sdeUniqueInLawOn`: uniqueness
-  in law for the Heston equation, and the equality of prices that follows from it.
+* `MathFinLib.Heston.price_eq_of_solvesSDE`: a contract that pays at fixed dates has one price in two
+  markets whose assets follow the Heston equation with the same parameters and the same start.
 
 ## References
 
@@ -65,8 +64,16 @@ namespace MathFinLib.Examples.RoughHestonLimit
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.ItoIntegralL2 (timeMeasure integrableOn_Ioc_of_continuousOn)
-open MathFinLib.Examples.HestonTwoDesks (params)
 open scoped NNReal
+
+/-- The parameters of the test. -/
+def params : Parameters where
+  kappa := 2
+  theta := 0.04
+  xi := 0.5
+  rho := -0.7
+  r := 0.03
+  q := 0
 
 /-- The kernels of the rough model: `1` for the log-price, `t ^ (H - 1/2) / Γ(H + 1/2)` for the
 variance. -/
@@ -165,7 +172,7 @@ theorem same_price {Ω Ω' : Type*} [mΩ : MeasurableSpace Ω] [mΩ' : Measurabl
     (hN' : M'.IsMoneyMarket 0.03) (hS : ∀ t, M.asset () t =ᵐ[Q] fun ω ↦ Real.exp (Z ω t 0))
     (hS' : ∀ t, M'.asset () t =ᵐ[Q'] fun ω ↦ Real.exp (Z' ω t 0)) {c : Contract Unit}
     (hc : c.FixedDated) : M.price Q c = M'.price Q' c :=
-  HestonTwoDesks.same_price hBc hBc' ((isRoughState_one_half_iff hBc).1 hZ) ⟨hZ', hZ0⟩ hN hN' hS
-    hS' hc
+  have h := (isRoughState_one_half_iff hBc).1 hZ
+  price_eq_of_solvesSDE params hBc hBc' h.1 h.2 hZ' hZ0 hN hN' hS hS' hc
 
 end MathFinLib.Examples.RoughHestonLimit
