@@ -2831,6 +2831,13 @@
       "input_hash": "bf253912d12860c0315ac6ab4bfcf440b19d199b0e8b14497180389533a132f1",
       "verified_at_commit": "32c8330"
     },
+    "mf-competitive-storage": {
+      "benchmark_file": "commodities.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.0,
+      "input_hash": "6f379c7e6d21fa6ac5ef6031d299b9b7fa43f8098a818e732c0c68ca140d73cf",
+      "verified_at_commit": "4b2e430e5"
+    },
     "mf-complete-expectation-integral": {
       "benchmark_file": "actuarial.json",
       "date": "2026-12-22",
@@ -8500,6 +8507,13 @@
       "elapsed_s": 3.4,
       "input_hash": "52e2d58fec87f17ca1d2260ebd2b4e9b6efd11be4c1c1fe34391430b826b1c35",
       "verified_at_commit": "32c8330"
+    },
+    "mf-stableswap-invariant": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-25",
+      "elapsed_s": 1.9,
+      "input_hash": "a5462c0d95bd65fdd16eb189fd633c5f3e308ab3ca33e8f4fe5cc50350ff0340",
+      "verified_at_commit": "4b2e430e5"
     },
     "mf-state-price-pricing-linear": {
       "benchmark_file": "no_arbitrage.json",
