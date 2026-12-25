@@ -139,7 +139,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2026-12-24 — corpus 1543, modules 1777 — one Itô formula
+## 2026-12-24 — corpus 1545, modules 1779 — one Itô formula
 
 Three reviewers split the eight lenses and read the branch after it compiled. No theorem is false or
 vacuous. The findings below were fixed on the branch unless they appear under next work.
