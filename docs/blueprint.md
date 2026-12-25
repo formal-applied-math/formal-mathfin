@@ -130,6 +130,7 @@ graph TD
   upperSemianalytic["Upper semianalytic functions"]:::proved
   utilityConjugate["Inada utility functions, their conjugates and asymptotic elasticity"]:::proved
   v3PositionValue["Value of a concentrated-liquidity position"]:::proved
+  viscositySolution["Viscosity solutions of second-order equations"]:::proved
   affineBondPde["Affine bond prices solve the term-structure equation"]:::proved
   alexandrov["Alexandrov's theorem"]:::proved
   bipolarL0["The bipolar theorem for nonnegative random variables"]:::proved
@@ -254,6 +255,7 @@ graph TD
   hansenJagannathanBound["The Hansen–Jagannathan bound"]:::proved
   impliedVolExistence["Implied volatility for every arbitrage-free price"]:::proved
   intensityDefaultModel["Intensity model of default"]:::proved
+  ishiiLemma["Ishii's lemma"]:::proved
   jumpDiffusionLaw["Compound-Poisson and jump-diffusion law"]:::proved
   jumpIntegralLocalMartingale["The integral against a local martingale with jumps is a local martingale"]:::proved
   kellyEvenMoneySigmoidPricing["The sigmoid Kelly stake makes the even-money bet fair"]:::proved
@@ -383,6 +385,7 @@ graph TD
   gordonGrowthTransversality["Gordon–Shapiro valuation and transversality"]:::proved
   gridReplication["Replication of terminal claims at the market price on a complete grid"]:::proved
   hestonPde["The explicit Heston transform solves the pricing equation"]:::proved
+  hjbViscosityComparison["Comparison of viscosity solutions of a Hamilton–Jacobi–Bellman equation"]:::proved
   holdingGainsJumps["Gains of predictable holdings when prices jump"]:::proved
   immunizationMarketPrice["Immunization for market prices"]:::proved
   impliedVolLargeStrike["Gulisashvili's formula: implied volatility at large strikes and the tail index"]:::proved
@@ -801,9 +804,6 @@ graph TD
   subgraph frontier_market["⏳ frontier · Positions and markets"]
     brownianSuperreplicationDuality["One superhedging duality for the Brownian market"]:::frontier
   end
-  subgraph frontier_probabilityAnalysis["⏳ frontier · Probability · Analysis and convexity"]
-    viscositySolution["Viscosity solutions and comparison for Hamilton-Jacobi-Bellman equations"]:::frontier
-  end
   subgraph frontier_probabilityBrownian["⏳ frontier · Probability · Brownian calculus"]
     brownianBridge["The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration"]:::frontier
     brownianSignature["Signature of Brownian motion"]:::frontier
@@ -1061,6 +1061,7 @@ graph TD
   sharpeRatio --> hansenJagannathanBound
   standardNormalCdf --> impliedVolExistence
   hazardSurvival --> intensityDefaultModel
+  alexandrov --> ishiiLemma
   jumpDiffusionLogReturn --> jumpDiffusionLaw
   compoundPoissonMgf --> jumpDiffusionLaw
   integralOperator --> jumpIntegralLocalMartingale
@@ -1421,6 +1422,8 @@ graph TD
   martingaleTransform --> gridReplication
   hestonAffineIntercept --> hestonPde
   hestonTransform --> hestonPde
+  viscositySolution --> hjbViscosityComparison
+  ishiiLemma --> hjbViscosityComparison
   integralOperator --> holdingGainsJumps
   localMartingale --> holdingGainsJumps
   market --> holdingGainsJumps
@@ -4720,6 +4723,7 @@ graph TD
   runningMinimumDrift --> dividendRatcheting
   optimalDividendProblem --> dividendValueViscosity
   cramerLundbergClaims --> dividendValueViscosity
+  viscositySolution --> dividendValueViscosity
   mertonAdaptedStrategies --> drawdownConstraint
   gbm --> drawdownConstraint
   dupireZeroRates --> dupireLocalVol
@@ -4950,6 +4954,7 @@ graph TD
 | `def:upper-semianalytic` Upper semianalytic functions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aupper-semianalytic%22%20in%3Abody) |
 | `def:utility-conjugate` Inada utility functions, their conjugates and asymptotic elasticity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Autility-conjugate%22%20in%3Abody) |
 | `def:v3-position-value` Value of a concentrated-liquidity position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Av3-position-value%22%20in%3Abody) |
+| `def:viscosity-solution` Viscosity solutions of second-order equations | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aviscosity-solution%22%20in%3Abody) |
 | `thm:affine-bond-pde` Affine bond prices solve the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-bond-pde%22%20in%3Abody) |
 | `thm:alexandrov` Alexandrov's theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aalexandrov%22%20in%3Abody) |
 | `thm:bipolar-l0` The bipolar theorem for nonnegative random variables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abipolar-l0%22%20in%3Abody) |
@@ -5074,6 +5079,7 @@ graph TD
 | `thm:hansen-jagannathan-bound` The Hansen–Jagannathan bound | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahansen-jagannathan-bound%22%20in%3Abody) |
 | `thm:implied-vol-existence` Implied volatility for every arbitrage-free price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimplied-vol-existence%22%20in%3Abody) |
 | `thm:intensity-default-model` Intensity model of default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintensity-default-model%22%20in%3Abody) |
+| `thm:ishii-lemma` Ishii's lemma | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aishii-lemma%22%20in%3Abody) |
 | `thm:jump-diffusion-law` Compound-Poisson and jump-diffusion law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-law%22%20in%3Abody) |
 | `thm:jump-integral-local-martingale` The integral against a local martingale with jumps is a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-integral-local-martingale%22%20in%3Abody) |
 | `thm:kelly-even-money-sigmoid-pricing` The sigmoid Kelly stake makes the even-money bet fair | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akelly-even-money-sigmoid-pricing%22%20in%3Abody) |
@@ -5203,6 +5209,7 @@ graph TD
 | `thm:gordon-growth-transversality` Gordon–Shapiro valuation and transversality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agordon-growth-transversality%22%20in%3Abody) |
 | `thm:grid-replication` Replication of terminal claims at the market price on a complete grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agrid-replication%22%20in%3Abody) |
 | `thm:heston-pde` The explicit Heston transform solves the pricing equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-pde%22%20in%3Abody) |
+| `thm:hjb-viscosity-comparison` Comparison of viscosity solutions of a Hamilton–Jacobi–Bellman equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-viscosity-comparison%22%20in%3Abody) |
 | `thm:holding-gains-jumps` Gains of predictable holdings when prices jump | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aholding-gains-jumps%22%20in%3Abody) |
 | `thm:immunization-market-price` Immunization for market prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimmunization-market-price%22%20in%3Abody) |
 | `thm:implied-vol-large-strike` Gulisashvili's formula: implied volatility at large strikes and the tail index | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimplied-vol-large-strike%22%20in%3Abody) |
@@ -5595,7 +5602,6 @@ graph TD
 | `def:scale-function` The scale functions of a Lévy process without positive jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ascale-function%22%20in%3Abody) |
 | `def:stochastic-volterra-equation` Stochastic Volterra equations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-volterra-equation%22%20in%3Abody) |
 | `def:supercooled-stefan-solution` Physical solutions of the supercooled Stefan problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asupercooled-stefan-solution%22%20in%3Abody) |
-| `def:viscosity-solution` Viscosity solutions and comparison for Hamilton-Jacobi-Bellman equations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aviscosity-solution%22%20in%3Abody) |
 | `def:zakai-equation` The Zakai equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation%22%20in%3Abody) |
 | `thm:affine-term-structure` Affine term structure: bond prices as expectations | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-term-structure%22%20in%3Abody) |
 | `thm:almgren-chriss-continuous` The Almgren-Chriss trajectory is the unique optimum in continuous time | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aalmgren-chriss-continuous%22%20in%3Abody) |
