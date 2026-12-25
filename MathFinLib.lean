@@ -136,6 +136,8 @@ public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFinLib.Probability.Laws.Esscher
+-- A measure on ℝ, not assumed finite, is fixed by its Laplace transform on (0, 2)
+public import MathFinLib.Probability.Laws.LaplaceUniqueness
 -- The noncentral chi-squared law: the Poisson mixture of gamma laws, its Laplace transform, and
 -- the sum of squares of unit normals, through the MGF of a squared Gaussian
 public import MathFinLib.Probability.Gaussian.GaussianSquareMGF

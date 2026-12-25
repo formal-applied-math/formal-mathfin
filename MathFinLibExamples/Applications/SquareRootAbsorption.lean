@@ -67,10 +67,10 @@ theorem measureReal_eq_zero (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
   have hm := ((h.adapted T).mono (ℱ.le T)).measurable
   have hset : {ω | S T ω = 0} = {ω | 0 < S T ω}ᶜ :=
     Set.ext fun ω ↦ ⟨fun h0 h1 ↦ h1.ne' h0, fun h0 ↦ le_antisymm (not_lt.1 h0) (h.nonneg T ω)⟩
-  have h0 : scaledPrice (1 / 2) r σ T 0 = 0 := by norm_num [scaledPrice]
-  have hx : (scaledPrice (1 / 2) r σ T (s₀ * Real.exp (r * T)) : ℝ)
+  have h0 : besselCoord (1 / 2) r σ T 0 = 0 := by norm_num [besselCoord]
+  have hx : (besselCoord (1 / 2) r σ T (s₀ * Real.exp (r * T)) : ℝ)
       = 2 * (s₀ * Real.exp (r * T)) / (σ ^ 2 * ∫ s in (0 : ℝ)..T, Real.exp (r * s)) := by
-    rw [coe_scaledPrice T.coe_nonneg (by positivity), clock,
+    rw [coe_besselCoord T.coe_nonneg (by positivity), clock,
       show (2 : ℝ) * (1 - 1 / 2) = 1 by norm_num, Real.rpow_one]
     simp only [show 2 * r * (1 - 1 / 2) = r by ring]
     field_simp
@@ -79,7 +79,7 @@ theorem measureReal_eq_zero (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     h.measure_gt hWc (by norm_num) hσ hs₀ hT le_rfl, h0, mul_zero, noncentralChiSquaredMeasure_zero,
     show (1 : ℝ) / (1 - 1 / 2) / 2 = 1 by norm_num, ← hx]
   have h2 := cdf_expMeasure_eq (r := 1 / 2) (by norm_num)
-    (2 * (scaledPrice (1 / 2) r σ T (s₀ * Real.exp (r * T)) : ℝ))
+    (2 * (besselCoord (1 / 2) r σ T (s₀ * Real.exp (r * T)) : ℝ))
   have := isProbabilityMeasure_expMeasure (r := 1 / 2) (by norm_num)
   rw [cdf_eq_real, ite_eq_left (by positivity)] at h2
   change 1 - (expMeasure (1 / 2)).real (Set.Iic _) = _

@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.LocalVol.CEV.Model
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ExitDynkin
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoJet
-public import MathFinLib.Probability.Laws.Esscher
+public import MathFinLib.Probability.Laws.LaplaceUniqueness
 public import MathFinLib.Probability.Laws.NoncentralChiSquaredDuality
 
 /-!
@@ -27,8 +27,9 @@ stochastic equation, without a transition density and without the Kolmogorov equ
   `s e^{A(T−t) − B(T−t) s^{2(1−β)}}` of time and price has no drift when `A` and `B` solve a
   Riccati equation, and Itô's formula up to the exit from a box gives the mean. A path that leaves
   through the low side contributes little, because the function is of the order of the price there.
-* So under the measure with density `S_T`, the variable `2k S_T^{2(1−β)}` is noncentral chi-squared
-  with `2 + 1/(1−β)` degrees of freedom and noncentrality `2x`, up to the mass `s₀ e^{rT}`
+* The Laplace transform determines a law (`measure_eq_of_lintegral_exp_neg`). So under the measure
+  with density `S_T`, the variable `2k S_T^{2(1−β)}` is noncentral chi-squared with
+  `2 + 1/(1−β)` degrees of freedom and noncentrality `2x`, up to the mass `s₀ e^{rT}`
   (`IsAbsorbedCEV.map_withDensity_eq`).
 * Schroder's identity (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`) turns this into the
   distribution of `S_T` under `μ`:
@@ -41,6 +42,8 @@ solves the equation. The Markov property and the joint law at several dates are 
 ## Main definitions
 
 * `clock`: `2 (1−β)² σ² ∫₀^τ e^{2r(1−β)s} ds`, the reciprocal of `k`.
+* `besselCoord`: `k s^{2(1−β)}`, whose values at `s₀ e^{rT}` and at the strike are the numbers `x`
+  and `y` of the call formula.
 
 ## Main results
 
@@ -236,26 +239,24 @@ theorem hasIto_transformFn (hβ1 : β < 1) (hx : 0 < x 1) (hu : 0 < 1 + θ * clo
 
 /-- The number `k s^{2(1−β)}` of a price `s ≥ 0`, with `k` the reciprocal of the clock. The numbers
 `x` and `y` of the call formula are those of `s₀ e^{rT}` and of the strike. -/
-def scaledPrice (β r σ T s : ℝ) : ℝ≥0 := (s ^ (2 * (1 - β)) / clock β r σ T).toNNReal
+def besselCoord (β r σ T s : ℝ) : ℝ≥0 := (s ^ (2 * (1 - β)) / clock β r σ T).toNNReal
 
-theorem coe_scaledPrice {s : ℝ} (hT : 0 ≤ T) (hs : 0 ≤ s) :
-    (scaledPrice β r σ T s : ℝ) = s ^ (2 * (1 - β)) / clock β r σ T :=
+theorem coe_besselCoord {s : ℝ} (hT : 0 ≤ T) (hs : 0 ≤ s) :
+    (besselCoord β r σ T s : ℝ) = s ^ (2 * (1 - β)) / clock β r σ T :=
   Real.coe_toNNReal _ (div_nonneg (Real.rpow_nonneg hs _) (clock_nonneg hT))
 
-theorem two_mul_scaledPrice_lt {T : ℝ≥0} {s s' : ℝ} (hβ1 : β < 1) (hσ : σ ≠ 0) (hT : 0 < T)
+theorem two_mul_besselCoord_lt {T : ℝ≥0} {s s' : ℝ} (hβ1 : β < 1) (hσ : σ ≠ 0) (hT : 0 < T)
     (hs : 0 ≤ s) (hs' : 0 ≤ s') :
-    2 * (scaledPrice β r σ T s : ℝ) < 2 * scaledPrice β r σ T s' ↔ s < s' := by
-  rw [coe_scaledPrice T.coe_nonneg hs, coe_scaledPrice T.coe_nonneg hs',
+    2 * (besselCoord β r σ T s : ℝ) < 2 * besselCoord β r σ T s' ↔ s < s' := by
+  rw [coe_besselCoord T.coe_nonneg hs, coe_besselCoord T.coe_nonneg hs',
     mul_lt_mul_iff_right₀ two_pos,
     div_lt_div_iff_of_pos_right (clock_pos hβ1 hσ (NNReal.coe_pos.2 hT)),
     Real.rpow_lt_rpow_iff hs hs' (by linarith)]
 
 end Exponents
 
-/-! ### Two facts of analysis -/
-
 /-- `x e^{−b x^p}` is bounded in `x ≥ 0`. -/
-private lemma mul_exp_neg_rpow_le {b p x : ℝ} (hb : 0 < b) (hp : 0 < p) (hx : 0 ≤ x) :
+theorem mul_exp_neg_rpow_le {b p x : ℝ} (hb : 0 < b) (hp : 0 < p) (hx : 0 ≤ x) :
     x * Real.exp (-(b * x ^ p)) ≤ ((b * p) ^ (1 / p))⁻¹ := by
   have h1 : (b * p * x ^ p) ^ (1 / p) ≤ Real.exp (b * x ^ p) := by
     have h := Real.add_one_le_exp (b * p * x ^ p)
@@ -268,53 +269,6 @@ private lemma mul_exp_neg_rpow_le {b p x : ℝ} (hb : 0 < b) (hp : 0 < p) (hx : 
   rw [Real.exp_neg, ← div_eq_mul_inv, div_le_iff₀ (Real.exp_pos _), inv_mul_eq_div,
     le_div_iff₀ (by positivity), mul_comm]
   exact h1
-
-/-- A measure on `ℝ` is determined by the finite values of `∫ e^{−sz}` for `0 < s < 2`. Its product
-with `e^{−z}` is finite and has exponential moments near `0`. -/
-private lemma measure_eq_of_lintegral_exp_neg {m m' : Measure ℝ}
-    (hfin : ∀ s ∈ Set.Ioo (0 : ℝ) 2, ∫⁻ z, ENNReal.ofReal (Real.exp (-(s * z))) ∂m' ≠ ∞)
-    (h : ∀ s ∈ Set.Ioo (0 : ℝ) 2, ∫⁻ z, ENNReal.ofReal (Real.exp (-(s * z))) ∂m
-      = ∫⁻ z, ENNReal.ofReal (Real.exp (-(s * z))) ∂m') : m = m' := by
-  let f : ℝ → ℝ≥0∞ := fun z ↦ ENNReal.ofReal (Real.exp (-z))
-  have hf : Measurable f := by fun_prop
-  have hlap (n : Measure ℝ) (t : ℝ) :
-      ∫⁻ z, ENNReal.ofReal (Real.exp (t * id z)) ∂n.withDensity f
-        = ∫⁻ z, ENNReal.ofReal (Real.exp (-((1 - t) * z))) ∂n := by
-    rw [lintegral_withDensity_eq_lintegral_mul _ hf (by fun_prop)]
-    refine lintegral_congr fun z ↦ ?_
-    rw [Pi.mul_apply, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]
-    congr 2
-    simp only [id]
-    ring
-  have hmgf (n : Measure ℝ) (t : ℝ) : mgf id (n.withDensity f) t
-      = (∫⁻ z, ENNReal.ofReal (Real.exp (-((1 - t) * z))) ∂n).toReal := by
-    rw [mgf, integral_eq_lintegral_of_nonneg_ae (ae_of_all _ fun _ ↦ (Real.exp_pos _).le)
-      (by fun_prop), hlap]
-  have hint (n : Measure ℝ) {t : ℝ}
-      (hn : ∫⁻ z, ENNReal.ofReal (Real.exp (-((1 - t) * z))) ∂n ≠ ∞) :
-      t ∈ integrableExpSet id (n.withDensity f) := by
-    refine ⟨by fun_prop, ?_⟩
-    rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ fun _ ↦ (Real.exp_pos _).le), hlap]
-    exact hn.lt_top
-  have hF (n : Measure ℝ) (hn : ∫⁻ z, ENNReal.ofReal (Real.exp (-(1 * z))) ∂n ≠ ∞) :
-      IsFiniteMeasure (n.withDensity f) :=
-    isFiniteMeasure_withDensity (by simpa only [f, one_mul] using hn)
-  have h1 : (1 : ℝ) ∈ Set.Ioo (0 : ℝ) 2 := by norm_num
-  have := hF m' (hfin 1 h1)
-  have := hF m (h 1 h1 ▸ hfin 1 h1)
-  have hs {t : ℝ} (ht : t ∈ Set.Ioo (-1 : ℝ) 1) : 1 - t ∈ Set.Ioo (0 : ℝ) 2 :=
-    ⟨by linarith [ht.2], by linarith [ht.1]⟩
-  have hnhds : Set.Ioo (-1 : ℝ) 1 ∈ 𝓝 (0 : ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
-  have hw : m.withDensity f = m'.withDensity f := by
-    refine measure_eq_of_mgf_id_eventuallyEq (mem_interior_iff_mem_nhds.2 ?_) ?_
-    · filter_upwards [hnhds] with t ht
-      exact hint m (h _ (hs ht) ▸ hfin _ (hs ht))
-    · filter_upwards [hnhds] with t ht
-      rw [hmgf, hmgf, h _ (hs ht)]
-  have hne (n : Measure ℝ) : (n.withDensity f).withDensity (fun z ↦ (f z)⁻¹) = n :=
-    withDensity_inv_same hf (ae_of_all _ fun _ ↦ (ENNReal.ofReal_pos.2 (Real.exp_pos _)).ne')
-      (ae_of_all _ fun _ ↦ ENNReal.ofReal_ne_top)
-  rw [← hne m, hw, hne m']
 
 /-! ### The transform of the price -/
 
@@ -535,21 +489,21 @@ with `2 + 1/(1−β)` degrees of freedom and noncentrality `2x`, times the forwa
 theorem map_withDensity_eq (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hβ1 : β < 1) (hσ : σ ≠ 0) (hs₀ : 0 < s₀) (hT : 0 < T) :
     (μ.withDensity fun ω ↦ ENNReal.ofReal (S T ω)).map
-        (fun ω ↦ 2 * (scaledPrice β r σ T (S T ω) : ℝ))
+        (fun ω ↦ 2 * (besselCoord β r σ T (S T ω) : ℝ))
       = ENNReal.ofReal (s₀ * Real.exp (r * T)) • noncentralChiSquaredMeasure (2 + 1 / (1 - β))
-          (2 * scaledPrice β r σ T (s₀ * Real.exp (r * T))) := by
+          (2 * besselCoord β r σ T (s₀ * Real.exp (r * T))) := by
   have hb : 0 < 1 - β := sub_pos.2 hβ1
   have hc : 0 < clock β r σ T := clock_pos hβ1 hσ (NNReal.coe_pos.2 hT)
   have hm := ((h.adapted T).mono (ℱ.le T)).measurable
   have hδ : 0 < 2 + 1 / (1 - β) := by positivity
-  have hq : Measurable fun ω ↦ 2 * (scaledPrice β r σ T (S T ω) : ℝ) := by
-    unfold scaledPrice
+  have hq : Measurable fun ω ↦ 2 * (besselCoord β r σ T (S T ω) : ℝ) := by
+    unfold besselCoord
     fun_prop
   set f := s₀ * Real.exp (r * T) with hf
   have hf0 : 0 < f := by positivity
-  set l := 2 * scaledPrice β r σ T f with hl
+  set l := 2 * besselCoord β r σ T f with hl
   have hl0 : (l : ℝ) = 2 * (f ^ (2 * (1 - β)) / clock β r σ T) := by
-    rw [hl, NNReal.coe_mul, coe_scaledPrice T.coe_nonneg hf0.le]
+    rw [hl, NNReal.coe_mul, coe_besselCoord T.coe_nonneg hf0.le]
     norm_num
   have hR {s : ℝ} (hs : 0 < s) :
       ∫⁻ z, ENNReal.ofReal (Real.exp (-(s * z)))
@@ -582,7 +536,7 @@ theorem map_withDensity_eq (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
           * Real.exp (-(2 * s / clock β r σ T * S T ω ^ (2 * (1 - β))))) ∂μ := by
         refine lintegral_congr fun ω ↦ ?_
         rw [Pi.mul_apply, ← ENNReal.ofReal_mul (h.nonneg T ω),
-          coe_scaledPrice T.coe_nonneg (h.nonneg T ω)]
+          coe_besselCoord T.coe_nonneg (h.nonneg T ω)]
         congr 4
         ring
     _ = _ := by
@@ -601,49 +555,49 @@ theorem setLIntegral_gt (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     (hK : 0 ≤ K) :
     ∫⁻ ω in {ω | K < S T ω}, ENNReal.ofReal (S T ω) ∂μ
       = ENNReal.ofReal (s₀ * Real.exp (r * T)) * noncentralChiSquaredMeasure (2 + 1 / (1 - β))
-          (2 * scaledPrice β r σ T (s₀ * Real.exp (r * T)))
-          (Set.Ioi (2 * scaledPrice β r σ T K)) := by
+          (2 * besselCoord β r σ T (s₀ * Real.exp (r * T)))
+          (Set.Ioi (2 * besselCoord β r σ T K)) := by
   have hm := ((h.adapted T).mono (ℱ.le T)).measurable
   rw [← smul_eq_mul, ← smul_apply, ← h.map_withDensity_eq hWc hβ1 hσ hs₀ hT,
-    Measure.map_apply (by unfold scaledPrice; fun_prop) measurableSet_Ioi,
+    Measure.map_apply (by unfold besselCoord; fun_prop) measurableSet_Ioi,
     ← withDensity_apply _ (measurableSet_lt measurable_const hm)]
   congr 1
   ext ω
-  exact (two_mul_scaledPrice_lt hβ1 hσ hT hK (h.nonneg T ω)).symm
+  exact (two_mul_besselCoord_lt hβ1 hσ hT hK (h.nonneg T ω)).symm
 
 /-- **The transition law of the CEV model**: for `K ≥ 0`,
 `P(S_T > K) = χ²(2x; 1/(1−β), 2k K^{2(1−β)})`. -/
 theorem measure_gt (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hβ1 : β < 1) (hσ : σ ≠ 0) (hs₀ : 0 < s₀) (hT : 0 < T)
     (hK : 0 ≤ K) :
-    μ {ω | K < S T ω} = noncentralChiSquaredMeasure (1 / (1 - β)) (2 * scaledPrice β r σ T K)
-      (Set.Iic (2 * scaledPrice β r σ T (s₀ * Real.exp (r * T)))) := by
+    μ {ω | K < S T ω} = noncentralChiSquaredMeasure (1 / (1 - β)) (2 * besselCoord β r σ T K)
+      (Set.Iic (2 * besselCoord β r σ T (s₀ * Real.exp (r * T)))) := by
   have hb : 0 < 1 - β := sub_pos.2 hβ1
   have hp : 0 < 2 * (1 - β) := by positivity
   have hc : 0 < clock β r σ T := clock_pos hβ1 hσ (NNReal.coe_pos.2 hT)
   have hm := ((h.adapted T).mono (ℱ.le T)).measurable
-  have hq : Measurable fun ω ↦ 2 * (scaledPrice β r σ T (S T ω) : ℝ) := by
-    unfold scaledPrice
+  have hq : Measurable fun ω ↦ 2 * (besselCoord β r σ T (S T ω) : ℝ) := by
+    unfold besselCoord
     fun_prop
   have hset : MeasurableSet {ω | K < S T ω} := measurableSet_lt measurable_const hm
   -- `(2k s^{2(1−β)})^{1/(2(1−β))}` is a multiple of `s`
-  have hroot {s : ℝ} (hs : 0 ≤ s) : (2 * (scaledPrice β r σ T s : ℝ)) ^ (1 / (2 * (1 - β)))
+  have hroot {s : ℝ} (hs : 0 ≤ s) : (2 * (besselCoord β r σ T s : ℝ)) ^ (1 / (2 * (1 - β)))
       = (2 / clock β r σ T) ^ (1 / (2 * (1 - β))) * s := by
-    rw [coe_scaledPrice T.coe_nonneg hs, show 2 * (s ^ (2 * (1 - β)) / clock β r σ T)
+    rw [coe_besselCoord T.coe_nonneg hs, show 2 * (s ^ (2 * (1 - β)) / clock β r σ T)
       = 2 / clock β r σ T * s ^ (2 * (1 - β)) by ring, Real.mul_rpow (by positivity)
       (by positivity), ← Real.rpow_mul hs, mul_one_div_cancel hp.ne', Real.rpow_one]
   set f := s₀ * Real.exp (r * T) with hf
   have hf0 : 0 < f := by positivity
   have key := lintegral_Ioi_rpow_noncentralChiSquaredMeasure (ν := 1 / (2 * (1 - β)))
-    (by positivity) (2 * scaledPrice β r σ T f) (2 * scaledPrice β r σ T K)
+    (by positivity) (2 * besselCoord β r σ T f) (2 * besselCoord β r σ T K)
   rw [show 2 * (1 / (2 * (1 - β))) = 1 / (1 - β) by field_simp, add_comm (1 / (1 - β))] at key
   push_cast at key
   rw [← key, hroot hf0.le, ENNReal.ofReal_mul (by positivity), mul_assoc, ← smul_eq_mul
     (ENNReal.ofReal f), ← lintegral_smul_measure, ← Measure.restrict_smul,
     ← h.map_withDensity_eq hWc hβ1 hσ hs₀ hT, setLIntegral_map measurableSet_Ioi (by fun_prop) hq,
-    show (fun ω ↦ 2 * (scaledPrice β r σ T (S T ω) : ℝ)) ⁻¹' Set.Ioi (2 * scaledPrice β r σ T K)
+    show (fun ω ↦ 2 * (besselCoord β r σ T (S T ω) : ℝ)) ⁻¹' Set.Ioi (2 * besselCoord β r σ T K)
       = {ω | K < S T ω} from Set.ext fun ω ↦
-        two_mul_scaledPrice_lt hβ1 hσ hT hK (h.nonneg T ω),
+        two_mul_besselCoord_lt hβ1 hσ hT hK (h.nonneg T ω),
     setLIntegral_withDensity_eq_setLIntegral_mul _ (by fun_prop) (by fun_prop) hset,
     ← lintegral_const_mul _ (by fun_prop), ← setLIntegral_one]
   refine setLIntegral_congr_fun hset fun ω hω ↦ ?_
@@ -660,10 +614,10 @@ theorem integral_eq (h : IsAbsorbedCEV hW hβ r σ s₀ T S) (hWc : ∀ ω, Cont
   have hm := ((h.adapted T).mono (ℱ.le T)).measurable
   have := isProbabilityMeasure_noncentralChiSquaredMeasure
     (show 0 < 2 + 1 / (1 - β) by have := sub_pos.2 hβ1; positivity)
-    (2 * scaledPrice β r σ T (s₀ * Real.exp (r * T)))
+    (2 * besselCoord β r σ T (s₀ * Real.exp (r * T)))
   have h1 := congrArg (· Set.univ) (h.map_withDensity_eq hWc hβ1 hσ hs₀ hT)
   simp only [smul_apply, measure_univ, smul_eq_mul, mul_one] at h1
-  rw [Measure.map_apply (by unfold scaledPrice; fun_prop) .univ, Set.preimage_univ,
+  rw [Measure.map_apply (by unfold besselCoord; fun_prop) .univ, Set.preimage_univ,
     withDensity_apply _ .univ, Measure.restrict_univ] at h1
   have hi : Integrable (S T) μ := ⟨hm.aestronglyMeasurable, by
     rw [hasFiniteIntegral_iff_ofReal (ae_of_all _ (h.nonneg T)), h1]

@@ -27,7 +27,10 @@ of a gamma law is the sum of all the later gaps between the gamma laws of shapes
 
 ## Main results
 
-* `gammaMeasure_Iic_eq_tsum`: the distribution function of a gamma law as a series.
+* `gammaMeasure_Iic_eq_add`, `gammaMeasure_Iic_eq_tsum`: the gap between the distribution functions
+  of the gamma laws of shapes `s` and `s + 1`, and the distribution function as a series.
+* `gammaMeasure_Ioi_eq_sum`: the tail of a gamma law with an integer shape is a Poisson sum.
+* `lintegral_Ioi_rpow_gammaMeasure`: a power lowers the shape of a gamma law.
 * `lintegral_Ioi_rpow_noncentralChiSquaredMeasure`: Schroder's identity.
 
 ## References
@@ -53,7 +56,7 @@ open scoped NNReal ENNReal Nat
 variable {ν s r t : ℝ}
 
 /-- The gap between the distribution functions of the gamma laws of shapes `s` and `s + 1`. -/
-private lemma gammaMeasure_Iic_eq_add (hs : 0 < s) (hr : 0 < r) (ht : 0 ≤ t) :
+theorem gammaMeasure_Iic_eq_add (hs : 0 < s) (hr : 0 < r) (ht : 0 ≤ t) :
     gammaMeasure s r (Set.Iic t) = ENNReal.ofReal (rexp (-(r * t)) * (r * t) ^ s / Gamma (s + 1))
       + gammaMeasure (s + 1) r (Set.Iic t) := by
   have h0 : 0 < s + 1 := by linarith
@@ -102,7 +105,7 @@ theorem gammaMeasure_Iic_eq_tsum (hs : 0 < s) (hr : 0 < r) (ht : 0 ≤ t) :
   simpa using CompleteLattice.summable.hasSum.tendsto_sum_nat.add hlim
 
 /-- The tail of a gamma law with an integer shape is a Poisson sum. -/
-private lemma gammaMeasure_Ioi_eq_sum (hr : 0 < r) (ht : 0 ≤ t) (n : ℕ) :
+theorem gammaMeasure_Ioi_eq_sum (hr : 0 < r) (ht : 0 ≤ t) (n : ℕ) :
     gammaMeasure (n + 1) r (Set.Ioi t)
       = ∑ m ∈ Finset.range (n + 1), ENNReal.ofReal (rexp (-(r * t)) * (r * t) ^ m / m !) := by
   have hc (k : ℕ) : gammaMeasure (k + 1) r (Set.Ioi t)
@@ -132,7 +135,7 @@ private lemma gammaMeasure_Ioi_eq_sum (hr : 0 < r) (ht : 0 ≤ t) (n : ℕ) :
     ring
 
 /-- The power `z^{−ν}` lowers the shape of a gamma law by `ν`. -/
-private lemma lintegral_Ioi_rpow_gammaMeasure (hν : 0 < ν) {a : ℝ} (ha : 0 ≤ a) (hr : 0 < r)
+theorem lintegral_Ioi_rpow_gammaMeasure (hν : 0 < ν) {a : ℝ} (ha : 0 ≤ a) (hr : 0 < r)
     (hs : 0 < s) :
     ∫⁻ z in Set.Ioi a, ENNReal.ofReal (z ^ (-ν)) ∂gammaMeasure (ν + s) r
       = ENNReal.ofReal (r ^ ν * Gamma s / Gamma (ν + s)) * gammaMeasure s r (Set.Ioi a) := by
@@ -152,7 +155,7 @@ private lemma lintegral_Ioi_rpow_gammaMeasure (hν : 0 < ν) {a : ℝ} (ha : 0 �
   rw [rpow_add hr, show ν + s - 1 = ν + (s - 1) by ring, rpow_add hz0, rpow_neg hz0.le]
   field_simp
 
-private lemma tsum_sum_range_mul (f g : ℕ → ℝ≥0∞) :
+theorem tsum_sum_range_mul (f g : ℕ → ℝ≥0∞) :
     ∑' n, ∑ m ∈ Finset.range (n + 1), f m * g n = ∑' m, ∑' j, f m * g (m + j) := by
   rw [← tsum_prod (f := fun m j ↦ f m * g (m + j)),
     ← (Finset.HasAntidiagonal.sigmaAntidiagonalEquivProd (A := ℕ)).tsum_eq, tsum_sigma']

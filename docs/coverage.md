@@ -1573,8 +1573,10 @@ Proved, for `dS = rS dt + σS^β dW` with `0 ≤ β < 1`, `σ ≠ 0`, `S₀ > 0`
   (`price_europeanCall_of_rate_ne_zero`; `price_europeanCall` includes the rate zero).
 
 New ingredient: Schroder's identity between the noncentral chi-squared laws with `2ν + 2` and `2ν`
-degrees of freedom (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`). The incomplete gamma
-recursion in `Probability/Jumps/PoissonCounting` now holds for every real shape.
+degrees of freedom (`lintegral_Ioi_rpow_noncentralChiSquaredMeasure`). A measure on `ℝ` is
+determined by finite values of its Laplace transform on `(0, 2)`
+(`measure_eq_of_lintegral_exp_neg`, `Probability/Laws/LaplaceUniqueness`). The incomplete gamma recursion in
+`Probability/Jumps/PoissonCounting` now holds for every real shape.
 
 Not proved: the Markov property and the joint law at several dates, uniqueness of the pricing
 measure, and the case `β ≥ 1`. Corpus counts: 1575 → 1576 entries (1537 → 1538 full).

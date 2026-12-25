@@ -95,13 +95,13 @@ theorem isPricingMeasure_market (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
   rfl
 
 /-- **The CEV call price.** With `x` and `y` the scaled forward price and the scaled strike
-(`scaledPrice`), the European call costs
+(`besselCoord`), the European call costs
 `S₀ (1 − χ²(2y; 2 + 1/(1−β), 2x)) − K e^{−rT} χ²(2x; 1/(1−β), 2y)`. -/
 theorem price_europeanCall (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hβ1 : β < 1) (hσ : σ ≠ 0) (hs₀ : 0 < s₀) (hT : 0 < T)
     (hK : 0 ≤ K) :
-    let x := scaledPrice β r σ T (s₀ * Real.exp (r * T))
-    let y := scaledPrice β r σ T K
+    let x := besselCoord β r σ T (s₀ * Real.exp (r * T))
+    let y := besselCoord β r σ T K
     (market h).price μ (europeanCall K T)
       = s₀ * (1 - cdf (noncentralChiSquaredMeasure (2 + 1 / (1 - β)) (2 * x)) (2 * y))
         - K * Real.exp (-r * T)
@@ -152,12 +152,12 @@ theorem price_europeanCall_of_rate_ne_zero (h : IsAbsorbedCEV hW hβ r σ s₀ T
         - K * Real.exp (-r * T)
           * cdf (noncentralChiSquaredMeasure (1 / (1 - β)) (2 * y)) (2 * x) := by
   have hk' : k = (clock β r σ T)⁻¹ := by rw [hk, clock_eq hβ1 hr, inv_div]
-  have h1 : x = scaledPrice β r σ T (s₀ * Real.exp (r * T)) := NNReal.eq <| by
-    rw [hx, hk', coe_scaledPrice T.coe_nonneg (by positivity),
+  have h1 : x = besselCoord β r σ T (s₀ * Real.exp (r * T)) := NNReal.eq <| by
+    rw [hx, hk', coe_besselCoord T.coe_nonneg (by positivity),
       Real.mul_rpow hs₀.le (Real.exp_pos _).le, ← Real.exp_mul]
     ring_nf
-  have h2 : y = scaledPrice β r σ T K := NNReal.eq <| by
-    rw [hy, hk', coe_scaledPrice T.coe_nonneg hK, inv_mul_eq_div]
+  have h2 : y = besselCoord β r σ T K := NNReal.eq <| by
+    rw [hy, hk', coe_besselCoord T.coe_nonneg hK, inv_mul_eq_div]
   rw [h1, h2]
   exact price_europeanCall h hWc hβ1 hσ hs₀ hT hK
 
