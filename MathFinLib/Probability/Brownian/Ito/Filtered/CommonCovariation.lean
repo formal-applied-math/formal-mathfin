@@ -171,7 +171,8 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ)
   show ⇑(bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) φ
     - CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
         (fun ω ↦ hhb _ ω)
-      (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
+      (bandRestrict T (unifPart T n j) (unifPart T n (j + 1))
+        (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
   rw [h1, Pi.sub_apply, h2, h3, h4, h5]
   simp only [MathFinLib.afterFactor, bandInd, ← unifPart_eq_gridPt]
   by_cases ha : unifPart T n j < p.1

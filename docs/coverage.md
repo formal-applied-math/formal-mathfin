@@ -7430,7 +7430,7 @@ tagged).
 > σ-algebras of `BrownianCylinderGeneration`, whose supremum is the natural filtration
 > (`iSup_cylinderFiltration_eq_natFiltration`). No Malliavin calculus and no adapted-integrand Itô
 > formula. Centering, `𝔼[∫₀ᵀ φ dB] = 0`, is proved a floor down as
-> `ItoIntegralProcessGeneral.integral_itoIntegralCLM`, not assumed.
+> `FilteredIto.CommonProcessGeneral.integral_itoIntegralCLM`, not assumed.
 > **`gir-thm-9.3.4` flips `reduced_core → full`** (14 → 13 reduced cores): it had been a `Prop`
 > structure whose conclusion was a bundled field read off by projection, and it now re-exports
 > `martingale_representation`, the process form the entry states.
@@ -8010,7 +8010,7 @@ tagged).
 > a.e.-identification pass names it (`gfx =ᵐ [f_x(·,B_·)]`).
 > Axioms-clean `[propext, Classical.choice, Quot.sound]`. Earlier:
 > **The unbounded-horizon Itô integral is a continuous local martingale on
-> the whole half-line `ℝ≥0`** (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`,
+> the whole half-line `ℝ≥0`** (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`,
 > entry `sc-ito-infinite-local-martingale`, **`full`**): an everywhere-continuous
 > representative modifying the process at *every* `t`. The per-horizon `[0,T=n]` continuous
 > local martingales are **glued** — horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
@@ -8021,11 +8021,11 @@ tagged).
 > `itoProcessL2Inf_isMartingale` through `condExp_sup_nulls`. This crowns the
 > pathwise-regularity layer (2026-06-26): the
 > L²-valued process `(φ●B)_t` has a **continuous modification on `[0,T]`**
-> (`Probability/Brownian/Ito/ItoIntegralProcessContinuousModification.lean`, entry
+> (`Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, entry
 > `sc-ito-general-continuous-modification`, **`full`**) — the first sample-path result for the
 > *general* integrand, via Degenne's continuous-time Doob maximal inequality + Borel–Cantelli
 > on a fast subsequence — upgraded to a genuine **continuous local martingale**
-> (`Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`, entry
+> (`Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, entry
 > `sc-ito-general-local-martingale`, **`full`**): the everywhere-continuous representative,
 > adapted to the **null-augmented** Brownian filtration `𝓕ᴮ ⊔ 𝓝`, meets Degenne's
 > `IsLocalMartingale` interface. The measure-theoretic core is `condExp_sup_nulls`
@@ -8076,7 +8076,7 @@ tagged).
 >
 > **Summit B / B1b round (2026-06-12).** The **general-integrand** Itô integral
 > `(φ●B)_t = ∫₀ᵗ φ dB` for a general predictable `φ ∈ L2Predictable[0,T]`, as a
-> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/ItoIntegralProcessGeneral.lean`).
+> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`).
 > It extends B1a (simple integrands) by density along the *same* `simpleAssemblyHorizon`
 > embedding that builds the terminal CLM `itoIntegralCLM`, so the bridge to B1a
 > is definitional (`extendOfNorm_eq`). The key identity
@@ -8089,7 +8089,7 @@ tagged).
 >
 > **Isometry round (2026-06-12).** The explicit per-t isometry
 > `E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds` — deferred at B1b — is now **proved**
-> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/ItoIntegralProcessIsometry.lean`, entry
+> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/Filtered/CommonProcessIsometry.lean`, entry
 > `sc-ito-general-time-isometry`): the band-restricted simple-process isometry
 > (B1a's per-endpoint-`∧t`-truncated rectangle double sum = the joint-overlap-`∩(0,t]`
 > double sum, equal by a pure-ℝ interval-length identity) transfers to all predictable
@@ -8542,7 +8542,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > Three full entries complete the pathwise-regularity layer. (1) **Continuous
 > modification on `[0,T]`** (`sc-ito-general-continuous-modification`,
 > `exists_continuous_modification_itoProcess`,
-> `Probability/Brownian/Ito/ItoIntegralProcessContinuousModification.lean`, corpus 290): the
+> `Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, corpus 290): the
 > general-integrand Itô process `t ↦ (φ●B)_t` admits an a.s.-continuous
 > representative agreeing a.e. with the L² value at each `t ≤ T`. Route: Degenne's
 > continuous-time Doob maximal inequality → Chebyshev on simple-process maxima →
@@ -8551,7 +8551,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > The running-max keystone binds the pathwise norm under the supremum over `[0,T]`.
 > (2) **Continuous local martingale on `[0,T]`** (`sc-ito-general-local-martingale`,
 > `exists_continuous_localMartingale_modification`,
-> `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleGeneral.lean`, corpus 291): the
+> `Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, corpus 291): the
 > continuous modification is upgraded to a genuine `IsLocalMartingale` on the
 > **null-augmented** Brownian filtration `𝓕ᴮ ⊔ 𝓝`. The measure-theoretic core is
 > `condExp_sup_nulls` (conditioning on the null augmentation agrees a.e. with
@@ -8561,7 +8561,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > (sorry-backed) general càdlàg modification. (3) **Continuous local martingale on
 > `[0,∞)`** (`sc-ito-infinite-local-martingale`,
 > `exists_continuous_localMartingale_modification_infinite`,
-> `Probability/Brownian/Ito/ItoIntegralProcessLocalMartingaleInfinite.lean`, corpus 292): the
+> `Probability/Brownian/Ito/Filtered/ItoHalfLine.lean`, corpus 292): the
 > per-horizon `[0,T=n]` continuous local martingales are **glued** into one path
 > continuous on all of `ℝ≥0`. Horizon consistency (`itoProcessL2Inf_eq_itoProcessCLM`,
 > resting on a hand-built `[0,T]` clamp of Degenne's `SimpleProcess` and the
@@ -9125,7 +9125,7 @@ its consumers live; statement and proof are unchanged. `DriftUniqueness.lean` no
 contains the common change of variables between `timeMeasure` and real interval integrals.
 The Itô, HJM, and drift-uniqueness statements use that proof. HJM now calls
 `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral` directly. The public theorem
-`ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval` retains its name and statement.
+`timeMeasure_Ioc_eq_interval`, now in the namespace `ItoIntegralL2`, keeps its statement.
 What still separates the folder from
 importing nothing from `Probability/Brownian/`: `LevyQuadraticSums` (UnifPart),
 `PointwiseBracket` (BrownianMartingale, ItoIntegralAgainstMartingale, CommonL2),

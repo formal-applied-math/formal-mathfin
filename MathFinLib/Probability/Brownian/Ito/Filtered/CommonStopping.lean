@@ -214,7 +214,8 @@ theorem itoProcessCLM_smulAdapted_band (T a b t : ℝ≥0) (hab : a ≤ b) (hbT 
     (htT : t ≤ T)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z) (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    (itoProcessCLM hB T t (CommonLocality.smulAdapted T a Z hZm C hZb (bandRestrict T a b φ)) : Ω → ℝ)
+    (itoProcessCLM hB T t
+        (CommonLocality.smulAdapted T a Z hZm C hZb (bandRestrict T a b φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ Z ω * (itoProcessCLM hB T (min b t) φ ω
         - itoProcessCLM hB T (min a t) φ ω) := by
   have haT : a ≤ T := hab.trans hbT

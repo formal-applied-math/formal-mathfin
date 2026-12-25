@@ -47,8 +47,8 @@ moment bound on the densities:
 ## What is not here
 
 `θ` is predictable for a filtration `𝓕` relative to which `B` is a Brownian motion; Saporito's
-setting is the natural filtration. The condition is Novikov's at the horizon `T`, and the measure `Q = Z_T·μ` depends on `T`. The process
-`t ↦ Z_t` is not shown to be a martingale.
+setting is the natural filtration. The condition is Novikov's at the horizon `T`, and the measure
+`Q = Z_T·μ` depends on `T`. The process `t ↦ Z_t` is not shown to be a martingale.
 
 ## References
 
@@ -195,12 +195,11 @@ theorem aestronglyMeasurable_contDoleansExp (hB : IsFilteredPreBrownian B ℱ μ
   exact ((h1.congr h2).limUnder_eq).symm
 
 /-- **Girsanov's theorem under Novikov's condition, as exponential-martingale data.** Let `θ` be
-predictable for a filtration `𝓕` relative to which `B` is a Brownian motion, let `φ ∈ L²(trimMeasureT T)` be
-its class, and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Under `Q = μ.withDensity(Z_T)` with
-`Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)`, the drift-corrected process `B^θ_u = B_u + ∫₀ᵘθ ds` (in Lean
-`BthetaPred`, whose drift stops at `T`) is `𝓕`-adapted, starts at `0`, and every `exp(a·B^θ_t −
-½a²t)` is a `Q`-martingale on
-`[0,T]`.
+predictable for a filtration `𝓕` relative to which `B` is a Brownian motion, let
+`φ ∈ L²(trimMeasureT T)` be its class, and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Under
+`Q = μ.withDensity(Z_T)` with `Z_T = exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds)`, the drift-corrected process
+`B^θ_u = B_u + ∫₀ᵘθ ds` (in Lean `BthetaPred`, whose drift stops at `T`) is `𝓕`-adapted, starts at
+`0`, and every `exp(a·B^θ_t − ½a²t)` is a `Q`-martingale on `[0,T]`.
 
 The identity is the limit of the bounded one for the clips `clip n θ`: for `A ∈ 𝓕_s` and bounded
 continuous `g`, `∫_A g(Yⁿ_t − Yⁿ_s) Zⁿ dμ = (∫_A Zⁿ dμ)·∫ g dN(0,t−s)`, where `Yⁿ → Y` almost
@@ -361,8 +360,9 @@ theorem isExpQMartingale_of_novikov_all (hB : IsFilteredPreBrownian B ℱ μ)
 /-- **Girsanov's theorem for the filtration, under Novikov's condition.** For a predictable `θ` of
 class `φ` with `E exp(½∫₀ᵀθ² ds) < ∞`, the drift-corrected process
 `B^θ_u = B_u + ∫₀^{u∧T} θ ds` is an `𝓕`-pre-Brownian motion under `Q = Z_T·μ`, for any
-filtration `𝓕` relative to which `B` is a Brownian motion: adapted, started at `0`, with `N(0, t−s)` increments, each
-independent of `𝓕_s`, on all of `ℝ≥0` (past `T` it continues as `B` plus the frozen drift). -/
+filtration `𝓕` relative to which `B` is a Brownian motion: adapted, started at `0`, with
+`N(0, t−s)` increments, each independent of `𝓕_s`, on all of `ℝ≥0` (past `T` it continues as `B`
+plus the frozen drift). -/
 theorem isFilteredPreBrownian_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
     (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)

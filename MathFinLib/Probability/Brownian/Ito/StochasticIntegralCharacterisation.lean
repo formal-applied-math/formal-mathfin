@@ -21,9 +21,10 @@ convergence. `IsStochasticIntegral` adds that `I` agrees almost surely with ever
 on the intersection of their domains.
 
 This file instantiates both for the integral against `M = φ●B` of `ItoIntegralAgainstMartingale`
-(`isStochasticIntegral`), with integrator `M` stopped at `T`, a filtration relative to which `B` is Brownian, and
-the processes indistinguishable from a predictable process square-integrable against the bracket
-`⟨M⟩` as domain. BrownianMotion does not instantiate the predicate anywhere at this pin.
+(`isStochasticIntegral`), with integrator `M` stopped at `T`, a filtration relative to which `B` is
+Brownian, and the processes indistinguishable from a predictable process square-integrable against
+the bracket `⟨M⟩` as domain. BrownianMotion does not instantiate the predicate anywhere at this
+pin.
 
 ## Three design points
 
@@ -842,8 +843,8 @@ end Uniqueness
 `IsStochasticIntegral` asks for an extension of the Riemann–Stieltjes integral (elementary values,
 linearity, indistinguishability, dominated convergence) that agrees with every other such
 extension on their common domain. The integrator is `M` stopped at `T`, the filtration is any one
-relative to which `B` is a Brownian motion, and the domain is the processes indistinguishable from a predictable
-process square-integrable against the bracket. -/
+relative to which `B` is a Brownian motion, and the domain is the processes indistinguishable from a
+predictable process square-integrable against the bracket. -/
 theorem isStochasticIntegral (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (integrator T φ hB) ℱ
       (sIntegral T φ hB) (domain T φ) :=

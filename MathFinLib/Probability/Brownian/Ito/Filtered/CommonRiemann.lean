@@ -347,7 +347,8 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
   rw [← itoProcessCLM_terminal_eq hB T, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
       (itoProcessCLM hB T T (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
-        (hw _) C (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)) : Ω → ℝ)
+        (hw _) C (fun ω ↦ hC _ ω)
+        (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
         (itoProcessCLM hB T (unifPart T n (k + 1)) φ ω
           - itoProcessCLM hB T (unifPart T n k) φ ω) := by
@@ -361,7 +362,8 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T
       (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
-        (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))), hall] with ω h1 h2
+        (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))), hall]
+    with ω h1 h2
   rw [h1, Finset.sum_apply]
   exact Finset.sum_congr rfl fun k hk => h2 k hk
 

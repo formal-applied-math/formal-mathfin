@@ -20,7 +20,8 @@ martingale of the filtration completed by the null sets.
 
 ## Main definitions
 
-* `restrictToBand`: the restriction of a class on the half-line to `(0, T]`, a continuous linear map.
+* `restrictToBand`: the restriction of a class on the half-line to `(0, T]`, a continuous linear
+  map.
 
 ## Main results
 

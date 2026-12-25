@@ -265,8 +265,8 @@ theorem exists_subseq_ae_tendsto_clip (hB : IsFilteredPreBrownian B ℱ μ) (T :
       hns.tendsto_atTop
   exact ⟨ns, hns, hae, hAlim⟩
 
-/-- **Novikov's criterion for the Itô integral.** Let `θ` be predictable for a
-filtration relative to which `B` is a Brownian motion, let `φ ∈ L²(trimMeasureT T)` be its class (that is, `θ` is
+/-- **Novikov's criterion for the Itô integral.** Let `θ` be predictable for a filtration relative
+to which `B` is a Brownian motion, let `φ ∈ L²(trimMeasureT T)` be its class (that is, `θ` is
 square-integrable on `(0,T] × Ω`), and suppose `E exp(½∫₀ᵀθ² ds) < ∞`. Then the Doléans
 exponential has unit mean:
 
@@ -376,10 +376,11 @@ theorem memLp_trim_of_novikov (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
   exact ENNReal.mul_lt_top (by simp) hNov.lt_top
 
 /-- **Novikov's theorem for the Itô integral, `E Z_T = 1`.** Let `θ` be predictable for a
-filtration relative to which `B` is a Brownian motion, with almost surely integrable slices `θ_·(ω)²` on `(0,T]` and
-`E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasureT T)` and the Doléans exponential of
-its `L²` Itô integral has unit mean, `E exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds) = 1`. This is the unit mean of
-`Z_T`, not the martingale property of `t ↦ Z_t` nor Girsanov's theorem for `θ`. -/
+filtration relative to which `B` is a Brownian motion, with almost surely integrable slices
+`θ_·(ω)²` on `(0,T]` and `E exp(½∫₀ᵀθ² ds) < ∞`. Then `θ` has a class `φ ∈ L²(trimMeasureT T)`
+and the Doléans exponential of its `L²` Itô integral has unit mean,
+`E exp(−∫₀ᵀθ dB − ½∫₀ᵀθ² ds) = 1`. This is the unit mean of `Z_T`, not the martingale property of
+`t ↦ Z_t` nor Girsanov's theorem for `θ`. -/
 theorem exists_integral_contDoleansExp_eq_one_of_novikov (hB : IsFilteredPreBrownian B ℱ μ)
     (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
     (hpred : IsStronglyPredictable ℱ θ)
