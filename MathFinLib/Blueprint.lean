@@ -458,6 +458,7 @@ import MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction
 import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Probability.Brownian.SDE.VolterraEquation
+import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
@@ -7043,8 +7044,8 @@ attribute [blueprint "def:stochastic-volterra-equation"
   on bounded sets of states, uniformly on $[0,T]$, a solution is an adapted process with continuous
   paths that satisfies the equation (`isVolterraSolution_convCoeff_iff`); $K$ may be singular at $0$.
   For $K = 1$ and $g_t = y$ for all $t$ the solutions are those of
-  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). Existence
-  and uniqueness are not part of it. -/)]
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). For
+  Lipschitz coefficients there is exactly one (`thm:stochastic-volterra-lipschitz`). -/)]
   MathFinLib.FilteredIto.IsVolterraSolution
 
 attribute [blueprint "thm:stochastic-volterra-lipschitz"
