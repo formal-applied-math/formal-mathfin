@@ -117,16 +117,22 @@ private theorem integrable_dynkinPayoff (hX : ∀ i, Integrable (X i) P)
   have hm {ρ : Ω → ℕ} (hρ : IsStoppingTime 𝓕 fun ω ↦ (ρ ω : WithTop ℕ)) : Measurable ρ := by
     refine measurable_to_countable' fun n ↦ 𝓕.le n _ ?_
     have h := hρ.measurableSet_eq_of_countable n
-    simpa only [WithTop.coe_eq_coe] using h
+    simp only [WithTop.coe_eq_coe] at h
+    exact h
   have hstop {Z : ℕ → Ω → ℝ} (hZ : ∀ i, Integrable (Z i) P) {ρ : Ω → ℕ}
       (hρ : IsStoppingTime 𝓕 fun ω ↦ (ρ ω : WithTop ℕ)) (hρN : ∀ ω, ρ ω ≤ N) :
       Integrable (fun ω ↦ Z (ρ ω) ω) P := by
     have hb : ∀ ω, (ρ ω : WithTop ℕ) ≤ (N : WithTop ℕ) := fun ω ↦ by exact_mod_cast hρN ω
     convert! integrable_stoppedValue ℕ hρ hZ hb using 1
   have hset : MeasurableSet {ω | τ ω ≤ σ ω} := measurableSet_le (hm hτ) (hm hσ)
-  have h := Integrable.piecewise hset (hstop hX hτ hτN).integrableOn
+  have h := Integrable.piecewise hset.nullMeasurableSet (hstop hX hτ hτN).integrableOn
     (hstop hY hσ hσN).integrableOn
-  exact h
+  refine h.congr (.of_forall fun ω ↦ ?_)
+  by_cases hle : τ ω ≤ σ ω
+  · rw [dynkinPayoff, ite_eq_left hle,
+      Set.piecewise_eq_of_mem _ _ _ (show ω ∈ {ω | τ ω ≤ σ ω} from hle)]
+  · rw [dynkinPayoff, ite_eq_right hle,
+      Set.piecewise_eq_of_notMem _ _ _ (show ω ∉ {ω | τ ω ≤ σ ω} from hle)]
 
 /-- The mean of an integrable adapted process at a bounded stopping time is at most its initial
 mean, when each step before the stopping time is a supermartingale step. -/
@@ -148,7 +154,7 @@ private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ �
       + ∑ i ∈ range N, {ω | i < κ ω}.indicator (fun ω ↦ U (i + 1) ω - U i ω) ω := by
     have e : (range N).filter (fun i ↦ i < κ ω) = range (κ ω) := by
       ext i
-      simp only [mem_filter, mem_range]
+      simp only [Finset.mem_filter, Finset.mem_range]
       exact ⟨fun h ↦ h.2, fun h ↦ ⟨h.trans_le (hκN ω), h⟩⟩
     simp only [indicator_apply, mem_setOf_eq]
     rw [← sum_filter, e, sum_range_sub (fun i ↦ U i ω)]
@@ -161,14 +167,13 @@ private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ �
     (hUi i).integrableOn, ← setIntegral_condExp (𝓕.le i) (hUi (i + 1)) (hset i), sub_nonpos]
   refine setIntegral_mono_on_ae integrable_condExp.integrableOn (hUi i).integrableOn
     (𝓕.le i _ (hset i)) ?_
-  exact h i (mem_range.1 hi)
+  exact h i (Finset.mem_range.1 hi)
 
 private theorem isStoppingTime_min {τ σ : Ω → ℕ}
     (hτ : IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ))
     (hσ : IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) :
-    IsStoppingTime 𝓕 fun ω ↦ ((min (τ ω) (σ ω) : ℕ) : WithTop ℕ) := by
-  have h := hτ.min hσ
-  simpa only [WithTop.coe_min] using h
+    IsStoppingTime 𝓕 fun ω ↦ ((min (τ ω) (σ ω) : ℕ) : WithTop ℕ) :=
+  hτ.min hσ
 
 namespace IsDynkinValue
 
@@ -275,9 +280,9 @@ theorem exists_saddle :
         ∫ ω, dynkinPayoff X Y τ σ' ω ∂P ≤ ∫ ω, V 0 ω ∂P := by
   set g : ℕ → Ω → ℝ := fun i ω ↦ V i ω - X i ω with hg
   set k : ℕ → Ω → ℝ := fun i ω ↦ Y i ω - V i ω with hk
-  have hgτ : IsStoppingTime 𝓕 fun ω ↦ (hittingBtwn g (Iic 0) 0 N ω : WithTop ℕ) :=
+  have hgτ : IsStoppingTime 𝓕 fun ω ↦ ((hittingBtwn g (Iic 0) 0 N ω : ℕ) : WithTop ℕ) :=
     Adapted.isStoppingTime_hittingBtwn (fun i ↦ (h.adapted i).sub (hX i)) measurableSet_Iic
-  have hkσ : IsStoppingTime 𝓕 fun ω ↦ (hittingBtwn k (Iic 0) 0 N ω : WithTop ℕ) :=
+  have hkσ : IsStoppingTime 𝓕 fun ω ↦ ((hittingBtwn k (Iic 0) 0 N ω : ℕ) : WithTop ℕ) :=
     Adapted.isStoppingTime_hittingBtwn (fun i ↦ (hY i).sub (h.adapted i)) measurableSet_Iic
   refine ⟨hittingBtwn g (Iic 0) 0 N, hittingBtwn k (Iic 0) 0 N, hgτ, hkσ,
     fun ω ↦ hittingBtwn_le ω, fun ω ↦ hittingBtwn_le ω,
