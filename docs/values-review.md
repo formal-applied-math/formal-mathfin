@@ -139,7 +139,7 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
-## 2026-12-25 — corpus 1572, modules 1803 — limits of the tree, laws of Brownian motion, and Poisson measures
+## 2026-12-25 — corpus 1575, modules 1810 — limits of the tree, laws of Brownian motion, and Poisson measures
 
 The branch joins fifteen contributed pull requests, by axknxla, Yang Ye and Aleksey Salkutsan. Three
 reviewers split the eight lenses over the first twelve, and one reader took each of the last three. No
