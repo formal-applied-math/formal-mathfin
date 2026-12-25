@@ -8,7 +8,7 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Models.BlackScholes.DeltaHedge
 public import MathFinLib.Models.BlackScholes.ImpliedVolExistence
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Models.Credit.MertonMarket
 
 /-!
@@ -185,10 +185,10 @@ theorem equity_dynamics_constGirsanovMeasure (hWcont : ∀ ω, Continuous fun t 
   have hBm := measurable_girsanovDriver hWmeas ((m - r) / σ) H
   have hV {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) :
       pathAssets V₀ r σ (girsanovDriver W ((m - r) / σ) H) () t ω = V t ω :=
-    (market_asset_eq_girsanovDriver hWmeas hσ.ne' (ht.trans hTH) ω).symm
+    (pathAssets_eq_girsanovDriver hσ.ne' (ht.trans hTH) ω).symm
   have h := hasItoDifferential_equity
     ((IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBm)).nullAugmentation.filtered ())
-    (continuous_girsanovDriver hWcont _ H) le_sup_right hT hV₀ hF hσ r r
+    (fun ω ↦ continuous_girsanovDriver (hWcont ω) _ H) le_sup_right hT hV₀ hF hσ r r
   refine h.congr (ae_of_all _ fun ω t ht ↦ ?_) (ae_of_all _ fun ω ↦ ?_)
     fun _ ↦ ae_of_all _ fun ω ↦ ?_
   · simp only [E, hV ht ω]

@@ -10,17 +10,15 @@ public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 
 /-!
-# Uniqueness of the martingale measure on the Brownian filtration
+# A martingale of the Brownian filtration and its integrand
 
-Let `X` be a `μ`-martingale of the Brownian filtration whose increment is an Itô integral,
-`X_T − X_0 = ∫₀ᵀ ψ dB`, with an integrand `ψ` that never vanishes (the discounted geometric
-Brownian motion: `ψ = σX`). A second measure `Q = D·μ` with a square-integrable density that
-makes `X` a martingale agrees with `μ` on `𝓕_T`. This is the uniqueness half of market
-completeness, in the direction that needs the density in `L²(μ)`.
-
-The two lemmas on the integral process and on predictable rectangles, and the theorems
-`trim_eq_of_martingales_withDensity` and `trim_eq_of_martingale_withDensity`, are the case of
-one driver of the results of `VectorMartingaleLaw`, where the arguments are given.
+Let `X` be a martingale of the Brownian filtration whose increment is an Itô integral,
+`X_T − X_0 = ∫₀ᵀ ψ dB`. The integral process of `ψ` is then `X_t − X_0` for every `t ≤ T`, and the
+integral of `φ ψ` over a predictable rectangle is the covariance of `∫₀ᵀ φ dB` with an increment of
+`X` on an event. These are the two facts behind the uniqueness of the martingale measure, which is
+`trim_eq_of_vectorMartingales_of_orthogonal_eq_zero` for several drivers and
+`trim_eq_of_martingales_of_orthogonal_eq_zero` for one. They are the case of one driver of the
+results of `VectorMartingaleLaw`, where the arguments are given.
 
 ## Main results
 
@@ -28,11 +26,6 @@ one driver of the results of `VectorMartingaleLaw`, where the arguments are give
   integrand of a martingale is the martingale, less its initial value.
 * `MathFinLib.integral_rectangle_eq_setIntegral_itoIntegral_mul_increment` computes the pairing
   of a Brownian integral with an increment on an event.
-* `MathFinLib.trim_eq_of_martingales_withDensity` handles an arbitrary family of martingales
-  such that the only integrand orthogonal
-  to all of theirs is zero.
-* `MathFinLib.trim_eq_of_martingale_withDensity`: a probability measure with an `L²(μ)` density that
-  makes `X` a martingale equals `μ` on `𝓕_T`.
 
 ## References
 
@@ -41,8 +34,8 @@ one driver of the results of `VectorMartingaleLaw`, where the arguments are give
 
 ## Tags
 
-martingale measure, uniqueness of the risk-neutral measure, martingale representation theorem,
-Itô integral, market completeness, MSC 60H05, MSC 60G44, MSC 91G20
+martingale representation theorem, Itô integral, predictable rectangle, Itô isometry, martingale
+measure, MSC 60H05, MSC 60G44, MSC 91G20
 -/
 
 @[expose] public section
@@ -90,52 +83,5 @@ theorem integral_rectangle_eq_setIntegral_itoIntegral_mul_increment (T : ℝ≥0
     (fun _ ↦ φ) (by rw [Fintype.sum_unique]; exact hψ) hsu huT hA
   simp only [Fintype.sum_unique] at h
   exact h
-
-/-- **Uniqueness for a family with no common orthogonal integrand.** Each
-martingale's terminal increment is a Brownian integral. If only the zero
-integrand has zero product with every volatility, a common martingale probability
-with a square-integrable density must agree at maturity. The null set in the
-product test may depend on the asset. -/
-theorem trim_eq_of_martingales_withDensity (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (T : ℝ≥0) {J : Type*} {Y : J → ℝ≥0 → Ω → ℝ}
-    (hX : ∀ j, Martingale (Y j) (natFiltration hBmeas) μ)
-    (ψ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : ∀ j, (fun ω ↦ Y j T ω - Y j 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas (ψ j))
-    (hψ0 : ∀ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      (∀ j, (fun z ↦ φ z * ψ j z) =ᵐ[trimMeasureT (μ := μ) T (natFiltration hBmeas)] 0) →
-      φ = 0)
-    (D : Lp ℝ 2 μ) (hD0 : ∀ᵐ ω ∂μ, 0 ≤ D ω) {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
-    (hQ : ∀ j, Martingale (fun t ↦ Y j (min t T)) (natFiltration hBmeas) Q) :
-    Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  have h : IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ :=
-    IsBrownianFamily.singleton (hB.isFilteredPreBrownian hBmeas)
-  refine trim_eq_of_vectorMartingales_withDensity (hBmeas := fun _ ↦ hBmeas) h
-    (jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas).symm
-    (fun _ ↦ hBcont) T hX (fun i _ ↦ ψ i) (fun i ↦ ?_) (fun φ hφ ↦ ?_) D hD0 hQD hQ
-  · rw [Fintype.sum_unique]
-    exact hψ i
-  · funext u
-    exact hψ0 (φ u) fun i ↦ by simpa only [Fintype.sum_unique] using hφ i
-
-/-- **Uniqueness of the martingale measure with a square-integrable density.** Let `X` be a
-martingale of the Brownian filtration with `X_T − X_0 = ∫₀ᵀ ψ dB` and `ψ ≠ 0` almost
-everywhere. A probability measure `Q = D·μ` with `D ∈ L²(μ)` nonnegative under which `X`,
-frozen at `T`, is a martingale of the Brownian filtration agrees with `μ` on `𝓕_T`. -/
-theorem trim_eq_of_martingale_withDensity (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
-    (T : ℝ≥0) (hX : Martingale X (natFiltration hBmeas) μ)
-    (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hψ : (fun ω ↦ X T ω - X 0 ω) =ᵐ[μ] itoIntegralCLM hB T hBmeas ψ)
-    (hψ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), ψ z ≠ 0)
-    (D : Lp ℝ 2 μ) (hD0 : ∀ᵐ ω ∂μ, 0 ≤ D ω) {Q : Measure Ω} [IsProbabilityMeasure Q]
-    (hQD : Q = μ.withDensity fun ω ↦ ENNReal.ofReal (D ω))
-    (hQ : Martingale (fun t ↦ X (min t T)) (natFiltration hBmeas) Q) :
-    Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) :=
-  trim_eq_of_martingales_withDensity hB hBmeas hBcont T (J := Unit) (Y := fun _ ↦ X)
-    (fun _ ↦ hX) (fun _ ↦ ψ) (fun _ ↦ hψ)
-    (fun φ hφ ↦ Lp.eq_zero_iff_ae_eq_zero.2 <| by
-      filter_upwards [hφ (), hψ0] with z h1 h2
-      simpa [h2] using h1)
-    D hD0 hQD fun _ ↦ hQ
 
 end MathFinLib

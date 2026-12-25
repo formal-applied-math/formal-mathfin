@@ -29,11 +29,9 @@ subsequence of the grids `T i 2⁻ᵐ` almost every path of `Y` has the covariat
 end points of `∂ᵢf(s, Y_s)` against `Yᵢ`. In probability these sums converge to the drift integrals
 and the stochastic integrals.
 
-Compared with the Itô formulas on the natural filtration of one Brownian motion (such as
-`ito_formula_unrestricted` and `ito_formula_adapted_unbounded_process`), these ask for the null
-sets at time zero and for coefficients with continuous paths, and write the stochastic term with
-`localItoMod` instead of an `L²` Itô integral.  They allow a random start, several drivers and, in
-the first form, a function that is given on an open set only.
+These ask for the null sets at time zero and for coefficients with continuous paths, and write the
+stochastic term with `localItoMod`.  They allow a random start, several drivers and, in the first
+form, a function that is given on an open set only.
 
 ## Main results
 

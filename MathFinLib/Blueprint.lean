@@ -18,15 +18,13 @@ import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
+import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaTwoFactorUnbounded
 import MathFinLib.Probability.Martingales.BracketCompensator
 import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 import MathFinLib.Probability.Discrete.DiscreteIto
 import MathFinLib.Probability.Brownian.Ito.ItoFormulaSquaredL2
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaCLM
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaTD
-import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
 import MathFinLib.Models.BlackScholes.GaussianGirsanov
 import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
@@ -58,10 +56,9 @@ import MathFinLib.Models.Binomial.BinomialLimit
 import MathFinLib.Models.Jumps.MertonDominance
 import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
-import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedProcess
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
+import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
 import MathFinLib.Models.Forwards.FxForwardParity
@@ -90,7 +87,7 @@ import MathFinLib.Pricing.FTAP.DensityPasting
 import MathFinLib.Pricing.FTAP.DalangMortonWillinger
 import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 import MathFinLib.Models.BlackScholes.BlackScholesSDE
-import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+import MathFinLib.Models.BlackScholes.GirsanovDriver
 import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 import MathFinLib.Models.BlackScholes.PriceGreeks
 import MathFinLib.Models.BlackScholes.Completeness
@@ -100,7 +97,6 @@ import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 import MathFinLib.Models.BlackScholes.BinaryBarrierOption
 import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 import MathFinLib.Models.BlackScholes.HeynenKatValuation
-import MathFinLib.Probability.Brownian.Ito.ItoProductRule
 import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
@@ -838,29 +834,14 @@ attribute [blueprint "def:common-filtration-ito-integral"
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
 
 attribute [blueprint "thm:ito-formula-c2"
-  (title := "Itô's formula")
-  (statement := /-- For an Itô process $X = x_0 + \int b\,ds + \int \sigma\,dB$ with adapted
-  continuous coefficients (no boundedness) and $f(t,x)$ with jointly continuous $f_t$, $f_x$,
-  $f_{xx}$, almost surely for every $t \in [0,T]$ at once $f(t,X_t) = f(0,x_0) + \int_0^t (f_t
-  + f_x b + \tfrac12 f_{xx}\sigma^2)(s,X_s)\,ds + \bigl(\int
-  f_x(\cdot,X)\,\sigma\,dB\bigr)_t$, the stochastic integral being the localised predictable
-  Itô integral. The textbook $C^2$ scope, as an identity of processes. One real Brownian
-  motion and a finite horizon $[0,T]$; the multi-dimensional formula and jumps are not
-  covered. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process
-
-attribute [blueprint "thm:ito-formula-2d"
-  (title := "Two-process Itô formula")
-  (uses := ["thm:ito-formula-c2"])
-  (statement := /-- For $X = x_0 + \int b\,ds + \int \sigma\,dB$ and $Y = y_0 + \int c\,ds + \int
-  \tau\,dB$ driven by one Brownian motion, with adapted continuous coefficients, and $f(t,x,y)$
-  with jointly continuous partials $f_t, f_x, f_y, f_{xx}, f_{xy}, f_{yy}$ (none bounded), almost
-  surely for every $t \in [0,T]$ at once $f(t,X_t,Y_t) = f(0,x_0,y_0) + \int_0^t (f_t + f_x b +
-  f_y c + \tfrac12 f_{xx}\sigma^2 + f_{xy}\sigma\tau + \tfrac12 f_{yy}\tau^2)\,ds + \bigl(\int
-  (f_x\sigma + f_y\tau)\,dB\bigr)_t$; the cross term $\sigma\tau$ is derived. One driver, the
-  natural filtration; the formula for a finite state driven by a Brownian family on one
-  filtration is `ito_formula` and `ito_formula_localised`. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_formula_adapted_two_factor_process
+  (title := "Itô's formula for Brownian motion")
+  (statement := /-- Let $B$ be a Brownian motion of any filtration with continuous paths, and
+  $f(t,x)$ with jointly continuous $f$, $f_t$, $f_x$ and $f_{xx}$, with no bound on any of them.
+  Almost surely, for every $t \in [0,T]$ at once,
+  $f(t,B_t) = f(0,B_0) + \int_0^t (f_t + \tfrac12 f_{xx})(s,B_s)\,ds + \int_0^t f_x(s,B_s)\,dB_s$,
+  the stochastic integral being the local Itô integral. Several states and predictable coefficients
+  are `thm:ito-formula-predictable-coefficients`. -/)]
+  MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -905,12 +886,12 @@ attribute [blueprint "thm:ito-integral-martingale"
   (title := "General-integrand Itô process is a martingale")
   (statement := /-- For a general predictable $L^2$ integrand $\varphi$ on $[0,T]$, the Itô
   integral process $t \mapsto \int_0^t \varphi\,dB$, taken with an $\mathcal{F}^B_t$-measurable
-  representative at each time, is a `Martingale` in Mathlib's bundled sense for the natural
-  Brownian filtration, at all times $t \ge 0$. It is the object on which the gains-martingale
+  representative at each time, is a `Martingale` in Mathlib's bundled sense for the filtration
+  of the Brownian motion, at all times $t \ge 0$. It is the object on which the gains-martingale
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
   are not claimed continuous here; the continuous modification is the local-martingale
   statement. -/)]
-  MathFinLib.ItoIntegralProcessGeneral.itoProcess_isMartingale
+  MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
 
 attribute [blueprint "thm:bracket-quadratic-variation"
   (title := "The bracket is the quadratic variation of an Itô integral")
@@ -951,13 +932,12 @@ attribute [blueprint "thm:stochastic-fubini-process"
 
 attribute [blueprint "thm:ito-product-rule"
   (title := "Itô's product rule")
-  (statement := /-- For two Itô processes $X = x_0 + \int b\,ds + \int\sigma\,dB$ and $Y = y_0
-  + \int c\,ds + \int\tau\,dB$ driven by one Brownian motion, with continuous adapted
-  coefficients and no bounds, almost surely at every $t \le T$ at once, $X_tY_t = x_0y_0 +
-  \int_0^t (Xc + Yb + \sigma\tau)\,ds + \int_0^t (X\tau + Y\sigma)\,dB$: the cross term
-  $\int\sigma\tau\,ds$ is derived, by polarisation from the one-process formula. This is Itô's
-  formula for $f(x,y) = xy$ only. -/)]
-  MathFinLib.ItoFormulaAdapted.ito_product_rule_process
+  (statement := /-- Let $dX = a\,dt + \sum_j \sigma_j\,dB^j$ and $dY = b\,dt + \sum_j
+  \tau_j\,dB^j$ on $[0,T]$, for a finite Brownian family with continuous paths on a filtration
+  that contains the null sets at time zero, with predictable coefficients, the drifts integrable
+  and the noise square integrable in time along almost every path. Then $d(XY) = (Xb + Ya +
+  \sum_j \sigma_j\tau_j)\,dt + \sum_j (X\tau_j + Y\sigma_j)\,dB^j$. -/)]
+  MathFinLib.HasItoDifferential.mul
 
 attribute [blueprint "thm:levy-characterization"
   (title := "Lévy's characterization of Brownian motion")
@@ -1113,15 +1093,16 @@ attribute [blueprint "thm:feynman-kac-heat-eq"
 
 attribute [blueprint "thm:gyongy-mimicking"
   (title := "Gyöngy mimicking, given uniqueness of the forward flow")
-  (statement := /-- Let $X = c + \int\beta\,ds + \int\delta\,dB$ with $\beta$ and $\delta$
-  continuous, adapted and bounded, and let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat
-  b^2(t,x) = E[\delta_t^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
-  on any probability space, start from the law of $X_0$ and satisfy the integrated forward identity
-  of $dY = \hat a\,dt + \hat b\,dW$. If the weak forward equation with coefficients $\hat a, \hat
-  b^2$ has at most one flow of probability measures from a given initial law, then $E f(Y_t) = E
-  f(X_t)$ for every $C^2$ function $f$ and $0 < t \le T$. The flow uniqueness is a hypothesis, the
-  existence of $Y$ is not proved, and no nondegeneracy of $\delta$ is assumed. -/)]
-  MathFinLib.GyongyMimicry.gyongy_mimicry_gated
+  (statement := /-- Let $dX = \beta\,dt + \sum_j \delta_j\,dB^j$ on $[0,T]$, for finitely many
+  Brownian motions with continuous paths on any filtration, with $X$, $\beta$ and the $\delta_j$
+  path-continuous, the coefficients bounded and $X_0$ integrable. Let $\hat a(t,x) = E[\beta_t \mid X_t = x]$ and $\hat b^2(t,x) =
+  E[\sum_j \delta_j(t)^2 \mid X_t = x]$ be Borel versions of the Markovian coefficients. Let $Y$,
+  on any probability space, start from the law of $X_0$, with laws that solve the weak forward
+  equation of $dY = \hat a\,dt + \hat b\,dW$. If that equation has at most one flow of probability
+  measures from a given initial law, then $Y_t$ has the law of $X_t$ for $0 < t \le T$. The
+  uniqueness is a hypothesis, the existence of $Y$ is not proved, and no nondegeneracy of the
+  $\delta_j$ is assumed. -/)]
+  MathFinLib.GyongyMimicry.gyongy_mimicry_of_flowUnique
 
 attribute [blueprint "def:standard-normal-cdf"
   (title := "Standard normal distribution function Φ")
@@ -2850,10 +2831,10 @@ attribute [blueprint "thm:bs-pricing-measure-unique-general"
   (statement := /-- In the Black–Scholes market with continuous Brownian paths,
   $S_0,\sigma>0$ and the natural filtration of the driver, every pricing
   measure through $T$ agrees on $\mathcal F_T$ with the Girsanov measure for
-  $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. It suffices to check pricing
-  measures dominated by twice the reference pricing law, whose densities are
-  square-integrable. For positive maturity, every pricing measure gives the
-  canonical call and put prices. For positive strike these equal the closed forms. -/)]
+  $\theta=(m-r)/\sigma$ at any horizon $H\ge T$. Under that measure the deflated
+  stock is a Brownian integral with a volatility that never vanishes, so no
+  condition on the density of a competitor is needed. For positive maturity, every
+  pricing measure gives the canonical call and put prices. For positive strike these equal the closed forms. -/)]
   MathFinLib.Contracts.BlackScholes.trim_eq_of_isPricingMeasure
 
 attribute [blueprint "thm:bs-delta-hedge"
@@ -3239,7 +3220,8 @@ attribute [blueprint "thm:bates-terminal-cf"
 attribute [blueprint "thm:dupire-zero-rates"
   (title := "Dupire's formula at zero rates, from the conditional local variance")
   (statement := /-- For an Itô process whose local variance $\sigma_{loc}(K)^2 K^2$ is a
-  continuous version of $E[\delta_t^2 \mid X_t = K]$ on a window of strikes, at every strike
+  continuous version of $E[\sum_j \delta_j(t)^2 \mid X_t = K]$ on a window of strikes, at every
+  strike
   of the window with $\partial_K^2 C > 0$: $\sigma_{loc}(K)^2 = 2\,\partial_T C / (K^2
   \partial_K^2 C)$. Zero interest rate. -/)]
   MathFinLib.Dupire.dupire_pointwise
@@ -3264,8 +3246,9 @@ attribute [blueprint "thm:market-call-surface"
 attribute [blueprint "thm:market-dupire"
   (title := "Dupire's formula for a market's call prices, at zero rates")
   (statement := /-- In a market with unit numéraire whose asset is, under a probability measure
-  $Q$, an Itô process $c + Y$ driven by a Brownian motion, let $\sigma_{loc}(K)^2K^2$ be a
-  continuous version of $E_Q[\delta_t^2 \mid S_t = K]$ on a window of strikes in $[0,\infty)$.
+  $Q$, a path-continuous driftless Itô process $dS = \sum_j \delta_j\,dB^j$ of Brownian motions with
+  continuous paths, with bounded path-continuous $\delta_j$, let $\sigma_{loc}(K)^2K^2$ be a continuous version of $E_Q[\sum_j \delta_j(t)^2 \mid
+  S_t = K]$ on a window of strikes in $[0,\infty)$.
   If the market's call prices $C(T,K)$ have the strike derivatives $\partial_K C$,
   $\partial_K^2 C$ and the maturity derivative $\partial_T C$ on the window, then
   $\sigma_{loc}(K)^2 = 2\,\partial_T C/(K^2\partial_K^2 C)$ wherever $\partial_K^2 C > 0$. The
@@ -3367,8 +3350,9 @@ attribute [blueprint "thm:schwartz-commodity-futures"
   (title := "Schwartz commodity futures price")
   (statement := /-- With the log spot in its Ornstein–Uhlenbeck Wiener representation $\ln S_T
   = m_T + \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ and $\kappa > 0$, the expected terminal spot
-  is the closed form $\exp(m_T + v_T/2)$. The modelling bridge from the SDE to that
-  representation is cited, not proved here. -/)]
+  is the closed form $\exp(m_T + v_T/2)$. For continuous Brownian paths the representation is almost
+  surely the value at $T$ of the solution of $dx = \kappa(\theta - x)\,dt + \sigma\,dB$
+  (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.schwartzFuturesPrice_eq_integral
 
 attribute [blueprint "thm:interest-rate-parity"
@@ -3499,9 +3483,22 @@ attribute [blueprint "thm:vasicek-short-rate-law"
   (statement := /-- For a pre-Brownian motion $B$ and $\kappa > 0$, the short rate in its Wiener
   representation $r_T = r_0e^{-\kappa T} + \theta(1 - e^{-\kappa T}) +
   \sigma\int_0^T e^{-\kappa(T-s)}\,dB_s$ has the law $N\big(r_0e^{-\kappa T} + \theta(1 -
-  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. That this representation solves
-  the Vasicek equation is cited, not proved. -/)]
+  e^{-\kappa T}),\ \sigma^2(1 - e^{-2\kappa T})/(2\kappa)\big)$. For continuous paths it is
+  almost surely the value at $T$ of the solution of the rate equation
+  (`Rates.shortRate_ae_eq_gaussRatePath`). -/)]
   MathFinLib.vasicekShortRate_hasLaw_gaussian
+
+attribute [blueprint "thm:vasicek-integrated-rate"
+  (title := "The integral of the Gaussian short rate")
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths, $\theta$ continuous and
+  $\kappa > 0$, and let $r$ be the solution of $dr = (\theta(t) - \kappa r)\,dt + \sigma\,dB$,
+  $r_0$ constant. Then almost surely
+  $\int_0^T r_s\,ds = \int_0^T \alpha(s)\,ds + \sigma\int_0^T \frac{1 -
+  e^{-\kappa(T-u)}}{\kappa}\,dB_u$, with $\alpha$ the solution of $\alpha' = \theta -
+  \kappa\alpha$, $\alpha(0) = r_0$. So the bond price, the conditional expectation of the discount
+  factor of the solution, is the affine formula (`Rates.bondPrice_gaussRatePath`). The Ho–Lee
+  rate, $\kappa = 0$, is `Rates.setIntegral_gaussRatePath_ae_eq_bondRate`. -/)]
+  MathFinLib.Rates.setIntegral_gaussRatePath_ae_eq_integratedRate
 
 attribute [blueprint "thm:vasicek-bond-pde"
   (title := "The Vasicek bond price solves the term-structure equation")
@@ -5784,6 +5781,17 @@ attribute [blueprint "def:local-ito-pathwise-square-integrable"
   intervals. This defines a predictable local integral with almost surely continuous
   paths on the finite horizon. -/)]
   MathFinLib.FilteredIto.LocalIto.localItoMod
+
+attribute [blueprint "def:ito-differential"
+  (title := "Itô process: $dX = a\\,dt + \\sum_j \\sigma_j\\,dB^j$")
+  (uses := ["def:brownian-family", "def:local-ito-pathwise-square-integrable"])
+  (statement := /-- For a finite Brownian family on any filtration, $X$ has the Itô differential
+  $dX=a\,dt+\sum_j\sigma_j\,dB^j$ on $[0,T]$ if, almost surely, for all $t\leq T$ at once,
+  $X_t=x+\int_0^ta_s\,ds+\sum_j\int_0^t\sigma_{j,s}\,dB^j_s$, with $x$ known at time zero and the
+  integrals taken with predictable versions of the coefficients, $a$ integrable and $\sigma_j$ square
+  integrable in time on every path. No moment is assumed. It is the one Itô process of the library:
+  the models state their prices, rates and wealth as differentials of this form. -/)]
+  MathFinLib.HasItoDifferential
 
 attribute [blueprint "thm:ito-formula-family-local-energy"
   (title := "Itô's formula for continuous unbounded coefficients on a Brownian family")

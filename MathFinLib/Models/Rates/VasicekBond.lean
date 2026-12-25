@@ -50,22 +50,21 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 
 /-- **The Vasicek bond price at time `t`.** With `D t = exp(−∫₀ᵗ r)` along the Vasicek integrated
 rate and `𝓕` the natural filtration of the driving Brownian motion, the price at `t` of one unit
-paid at `T` is `P(t, T) = A(T − t)·exp(−B(T − t)·r_t)` almost surely, where `r_t` is the short
-rate in its Wiener representation and `A`, `B` are the coefficients of the time-`0` price at the
-remaining maturity (`vasicekBondPrice_affine`). The measure is read as the pricing measure. -/
+paid at `T` is the time-`0` price function at the remaining maturity and the current short rate,
+`P(t, T) = A(T − t)·exp(−B(T − t)·r_t)` (`vasicekBondFormula`), almost surely. Here `r_t` is the
+short rate in its Wiener representation. The measure is read as the pricing measure. -/
 theorem bondPrice_vasicek (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s))
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
     bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
         (shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)) t T
-      =ᵐ[μ] fun ω ↦ vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
-        * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-          * (vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω))) := by
+      =ᵐ[μ] fun ω ↦ vasicekBondFormula θ σ κ ((T - t : ℝ≥0) : ℝ)
+        (vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω) := by
   have hD : shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)
       = shortRateDiscount (HullWhite.integratedRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ) := by
     funext T ω
     simp only [shortRateDiscount, HullWhite.integratedRate_const]
   rw [hD]
   filter_upwards [bondPrice_hullWhite hB hBm continuous_const κ σ r₀ hκ htT] with ω h
-  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const]
+  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const, vasicekBondFormula]
 
 end MathFinLib.Contracts

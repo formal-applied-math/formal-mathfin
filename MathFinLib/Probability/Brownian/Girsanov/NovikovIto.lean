@@ -7,7 +7,10 @@ module
 
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralPredictableL2
+public import MathFinLib.Probability.Analysis.TimeClamp
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-!
 # Novikov's criterion for the Itô integral: `E Z_T = 1`
@@ -25,11 +28,15 @@ its hypotheses from the Itô integral, by truncating `θ`:
 * `Aₙ ≤ A' = ∫₀ᵀθ² ds` and `Aₙ → A'` almost surely, by monotone domination and dominated
   convergence on the almost surely integrable slices of the square-integrable `θ`.
 * The classes of the clips converge to the class `φ` of `θ` in `L²(trimMeasureT T)`
-  (`tendsto_processToLpPredictable_clip`), so the Itô integrals converge in `L²(μ)`, hence in
+  (`tendsto_Lp_clampM`), so the Itô integrals converge in `L²(μ)`, hence in
   measure, hence almost surely along a subsequence.
 
 The condition `E exp(½A') < ∞` also forces `E A' < ∞`, i.e. `θ ∈ L²((0,T] × Ω)`, which is the
 domain of the `L²` Itô integral (`memLp_trim_of_novikov`).
+
+## Main definitions
+
+* `clip`: a process clipped to `[−N, N]`.
 
 ## Main results
 
@@ -73,10 +80,28 @@ open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
 open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments ItoIntegralProcessContinuousModification
-  ItoIntegralLocalised
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
+
+/-! ### Clipping a process -/
+
+/-- The process `σ` clipped to `[−N, N]`. -/
+noncomputable def clip {Ω : Type*} (N : ℕ) (σ : ℝ≥0 → Ω → ℝ) : ℝ≥0 → Ω → ℝ :=
+  fun t ω ↦ clampM N (σ t ω)
+
+theorem abs_clip_le {Ω : Type*} (N : ℕ) (σ : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
+    |clip N σ t ω| ≤ N :=
+  clampM_abs_le (Nat.cast_nonneg N) _
+
+theorem clip_eq_self {Ω : Type*} {N : ℕ} {σ : ℝ≥0 → Ω → ℝ} {t : ℝ≥0} {ω : Ω}
+    (h : |σ t ω| ≤ N) : clip N σ t ω = σ t ω :=
+  clampM_eq_self h
+
+theorem clip_isStronglyPredictable {Ω : Type*} [MeasurableSpace Ω]
+    {ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›} {σ : ℝ≥0 → Ω → ℝ} (hσ : IsStronglyPredictable ℱ σ)
+    (N : ℕ) : IsStronglyPredictable ℱ (clip N σ) :=
+  (continuous_clampM N).comp_stronglyMeasurable hσ
 
 /-! ### Measurability and integrability of the slices -/
 
@@ -196,18 +221,21 @@ theorem exists_subseq_ae_tendsto_clip (hB : IsPreBrownianReal B μ)
     ∃ ns : ℕ → ℕ, StrictMono ns ∧
       (∀ᵐ ω ∂μ, Tendsto (fun k ↦ itoIntegralCLM hB T hBmeas
         (processToLpPredictable (μ := μ) T hBmeas
-          (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ)) ω) atTop
+          (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ)) ω) atTop
         (𝓝 (itoIntegralCLM hB T hBmeas φ ω))) ∧
       (∀ᵐ ω ∂μ, Tendsto
         (fun k ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure) atTop
         (𝓝 (∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure))) := by
   have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
-    stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+    stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hpred N)
   set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
-    processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+    processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hpred N)
       (abs_clip_le N θ) with hφn
-  have hlim : Tendsto φn atTop (𝓝 φ) :=
-    tendsto_processToLpPredictable_clip hBmeas hpred φ hφ
+  have hlim : Tendsto φn atTop (𝓝 φ) := tendsto_Lp_clampM φ fun n ↦ by
+    filter_upwards [processToLpPredictable_coeFn (μ := μ) T hBmeas
+      (clip_isStronglyPredictable hpred n) (abs_clip_le n θ), hφ] with z h1 h2
+    rw [h2]
+    exact h1
   -- the Itô integrals of the clips converge in measure, hence a.e. along a subsequence
   have hWlim : TendstoInMeasure μ (fun n ↦ ⇑(itoIntegralCLM hB T hBmeas (φn n))) atTop
       ⇑(itoIntegralCLM hB T hBmeas φ) :=
@@ -262,10 +290,10 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
     ∫ ω, contDoleansExp (⇑(itoIntegralCLM hB T hBmeas φ)) θ T ω ∂μ = 1 := by
   obtain ⟨ns, hns, hae, hAlim⟩ := exists_subseq_ae_tendsto_clip hB hBmeas T hpred φ hφ
   have hSM : ∀ N : ℕ, StronglyMeasurable (Function.uncurry (clip N θ)) := fun N ↦
-    stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+    stronglyMeasurable_uncurry_of_predictable hBmeas (clip_isStronglyPredictable hpred N)
   have hSMθ := stronglyMeasurable_uncurry_of_predictable hBmeas hpred
   set φn : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)) := fun N ↦
-    processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hBmeas hpred N)
+    processToLpPredictable (μ := μ) T hBmeas (clip_isStronglyPredictable hpred N)
       (abs_clip_le N θ) with hφn
   have hint := ae_integrable_sq_slice hBmeas T φ hφ
   have hclip_le : ∀ (n : ℕ) (s : ℝ≥0) (ω : Ω), clip n θ s ω ^ 2 ≤ θ s ω ^ 2 := fun n s ω ↦
@@ -289,7 +317,7 @@ theorem integral_contDoleansExp_eq_one_of_novikov (hB : IsPreBrownianReal B μ)
       (c * -(itoIntegralCLM hB T hBmeas (φn (ns k)) ω)
         - c ^ 2 / 2 * ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure)) ∂μ = 1 :=
     fun k c ↦ lintegral_exp_scaled_eq_one hB hBmeas T
-      (clip_isStronglyPredictable hBmeas hpred (ns k)) (abs_clip_le (ns k) θ) c
+      (clip_isStronglyPredictable hpred (ns k)) (abs_clip_le (ns k) θ) c
   exact integral_exp_eq_one_of_novikov (P := μ)
     (M := fun k ω ↦ -(itoIntegralCLM hB T hBmeas (φn (ns k)) ω))
     (A := fun k ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, clip (ns k) θ s ω ^ 2 ∂timeMeasure)

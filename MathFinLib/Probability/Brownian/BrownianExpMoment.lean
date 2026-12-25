@@ -19,8 +19,8 @@ moment. Concretely, transferring the standard Gaussian moment-generating functio
 and the absolute-value variant `exp(c · |B_s|) ∈ L²(μ)` with the uniform bound
 `∫ exp(c · |B_s|) ∂μ ≤ 2 · exp(c² s / 2)` (via `exp(c|x|) ≤ exp(cx) + exp(−cx)`).
 
-These are the integrability base stones the exponential-growth Itô formula
-(`ItoFormulaLocalized`) needs to dominate its cutoff approximants: the marginal
+These give the square integrability of integrands of exponential growth
+(`memLp_trimMeasureT_of_abs_le_exp`): the marginal
 exponential moment, together with Tonelli, controls the `L²` norm of path
 integrals of exponential-growth integrands. `GaussianMoments` holds the
 *polynomial* moments; this file holds the exponential ones.

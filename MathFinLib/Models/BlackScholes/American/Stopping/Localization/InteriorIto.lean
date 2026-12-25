@@ -19,7 +19,7 @@ the drift has been proved zero on the entire interior-stopped trajectory.
 * `ae_eq_through_positive_time`: if two continuous-path processes agree almost surely at each fixed
   time before `θ`, then almost surely, when `0 < θ`, they agree at every time `t ≤ θ`.
 * `brownianInteriorRule_ito_representation`: for `0 < K`, `0 < S`, `0 < σ` and a
-  `DividendPutSolution`, there is a continuous local martingale `M` for the Brownian augmented
+  `DividendPutSolution`, there is a continuous local martingale `M` for the Brownian
   filtration such that, almost surely, the classical candidate stopped at the interior rule,
   minus its time-`0` value, equals `M` stopped at the rule (on `{0 < θ}`) at all times.
 
@@ -59,7 +59,7 @@ theorem brownianInteriorRule_ito_representation {p : ℝ → ℝ → ℝ} {b : �
     (hK : 0 < K) (hS : 0 < S) (hσ : 0 < σ) (T : ℝ≥0) (n : ℕ) :
     let θ := brownianInteriorRule (K := K) (S := S) hp T n
     ∃ M : ℝ≥0 → (ℝ≥0 → ℝ) → ℝ, (∀ ω, Continuous (fun t => M t ω)) ∧
-      IsLocalMartingale M brownianAugFiltration gaussianLimit ∧
+      IsLocalMartingale M brownianFiltration gaussianLimit ∧
       (fun t ω => {ω | 0 < θ.time ω}.indicator (fun ω => M (min t (θ.time ω)) ω) ω)
         ≡ᵐ[gaussianLimit] fun t ω =>
           classicalCandidate brownian K r q σ S p T (min t (θ.time ω)) ω -
@@ -67,9 +67,7 @@ theorem brownianInteriorRule_ito_representation {p : ℝ → ℝ → ℝ} {b : �
   classical
   let θ := brownianInteriorRule (K := K) (S := S) hp T n
   obtain ⟨G,hG,_,hpath⟩ := brownianInteriorRule_smooth_extension hp hK hS hσ T n
-  obtain ⟨M,hMcont,hM,hIto⟩ := plane_ito_localMartingale
-    isBrownianReal_brownian.toIsPreBrownianReal measurable_brownian continuous_brownian
-    hG
+  obtain ⟨M,hMcont,hM,hIto⟩ := plane_ito_localMartingale brownian_filtered continuous_brownian hG
   refine ⟨M,hMcont,hM,?_⟩
   have ha : ∀ᵐ ω ∂gaussianLimit, 0 < θ.time ω → ∀ t ≤ θ.time ω,
       G (t,brownian t ω)-G (0,brownian 0 ω) = M t ω := by
