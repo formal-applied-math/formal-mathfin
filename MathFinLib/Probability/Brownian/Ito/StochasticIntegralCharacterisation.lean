@@ -21,9 +21,10 @@ convergence. `IsStochasticIntegral` adds that `I` agrees almost surely with ever
 on the intersection of their domains.
 
 This file instantiates both for the integral against `M = φ●B` of `ItoIntegralAgainstMartingale`
-(`isStochasticIntegral`), with integrator `M` stopped at `T`, the natural Brownian filtration, and
-the processes indistinguishable from a predictable process square-integrable against the bracket
-`⟨M⟩` as domain. BrownianMotion does not instantiate the predicate anywhere at this pin.
+(`isStochasticIntegral`), with integrator `M` stopped at `T`, a filtration relative to which `B` is
+Brownian, and the processes indistinguishable from a predictable process square-integrable against
+the bracket `⟨M⟩` as domain. BrownianMotion does not instantiate the predicate anywhere at this
+pin.
 
 ## Three design points
 
@@ -66,8 +67,8 @@ which works for any measure and any finite exponent.
 ## Main results
 
 * `General.isStochasticIntegral_of_predictable_versions` proves uniqueness for a
-  Riemann–Stieltjes extension on a predictable-version domain. Both the natural-filtration
-  bracket integral and the common-filtration Brownian integral specialize this argument.
+  Riemann–Stieltjes extension on a predictable-version domain. Both the integral against `M` and
+  the integral against `B` specialise this argument.
 
 * `isStochasticIntegral` — **the characterisation**: the integral against `M` is an
   `IsStochasticIntegral` for `M` stopped at `T`.
@@ -89,7 +90,7 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
     generateFrom_predictableRect)
 namespace MathFinLib
@@ -99,11 +100,11 @@ open scoped NNReal ENNReal
 
 namespace StochasticIntegralCharacterisation
 
-open ProbabilityTheory ItoIntegralAgainstMartingale ItoIntegralCLM ItoIntegralL2 LpMulIsometry
-  ItoIntegralProcessGeneral
+open ProbabilityTheory ItoIntegralAgainstMartingale ItoIntegralL2 LpMulIsometry
+
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ}
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-! ### From "every time, almost surely" to "`⟨M⟩`-almost everywhere" -/
 
@@ -111,17 +112,17 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 `⟨M⟩`-almost everywhere, provided the set where it holds is predictable.
 
 The exceptional set then sits inside `ℝ≥0 × N` for a `μ`-null `N`. That product need not be
-predictable, the natural filtration not being complete, which is why the predictability of the
+predictable, since the filtration need not be complete, which is why the predictability of the
 set itself is assumed: it is what lets the trim be computed as the product measure. -/
-theorem ae_bracketMeasure_of_ae_forall (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) {q : ℝ≥0 × Ω → Prop}
-    (hq : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] {z | q z})
+theorem ae_bracketMeasure_of_ae_forall (T : ℝ≥0)
+    (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) {q : ℝ≥0 × Ω → Prop}
+    (hq : MeasurableSet[ℱ.predictable] {z | q z})
     (h : ∀ᵐ ω ∂μ, ∀ t, q (t, ω)) :
-    ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), q z := by
-  have hnull : trimMeasureT (μ := μ) T (natFiltration hBmeas) {z | ¬ q z} = 0 := by
+    ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ), q z := by
+  have hnull : trimMeasureT (μ := μ) T ℱ {z | ¬ q z} = 0 := by
     unfold trimMeasureT
     rw [trim_measurableSet_eq _
-      (show MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] {z | ¬ q z} from hq.compl)]
+      (show MeasurableSet[ℱ.predictable] {z | ¬ q z} from hq.compl)]
     refine measure_mono_null (t := Set.univ ×ˢ {ω | ¬ ∀ t, q (t, ω)})
       (fun z hz ↦ ⟨Set.mem_univ _, fun hall ↦ hz (hall z.1)⟩) ?_
     rw [Measure.prod_prod, ae_iff.1 h, mul_zero]
@@ -147,8 +148,8 @@ noncomputable def predictableL2Class (μ : Measure Ω) (ℱ : Filtration ℝ≥0
 
 /-! ### The domain: processes with a predictable square-integrable version -/
 
-variable (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) (φ : Lp ℝ 2
-    (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+variable (T : ℝ≥0) (φ : Lp ℝ 2
+    (trimMeasureT (μ := μ) T ℱ))
 
 /-- `X'` is a **predictable square-integrable version** of the process `X`: predictable as a
 function of `(t, ω)`, square-integrable against the bracket `⟨M⟩`, and indistinguishable from
@@ -156,63 +157,62 @@ function of `(t, ω)`, square-integrable against the bracket `⟨M⟩`, and indi
 characterisation is stated for, and it is genuinely different: a process indistinguishable from
 a predictable one need not be predictable, or even jointly measurable, whatever the filtration. -/
 def IsPredictableVersion (X X' : ℝ≥0 → Ω → ℝ) : Prop :=
-  PredictableL2Version μ (natFiltration hBmeas) (bracketMeasure T hBmeas φ) X X'
+  PredictableL2Version μ ℱ (bracketMeasure T φ) X X'
 
 /-- **The domain** of the integral against `M`: the processes with a predictable
 square-integrable version. -/
 noncomputable def domain : Set (ℝ≥0 → Ω → ℝ) :=
-  predictableL2Domain μ (natFiltration hBmeas) (bracketMeasure T hBmeas φ)
+  predictableL2Domain μ ℱ (bracketMeasure T φ)
 
-variable {T hBmeas φ}
+variable {T φ}
 
 /-- Two predictable versions of one process are equal `⟨M⟩`-almost everywhere. -/
 theorem uncurry_ae_eq_of_isPredictableVersion {X X₁ X₂ : ℝ≥0 → Ω → ℝ}
-    (h₁ : IsPredictableVersion T hBmeas φ X X₁) (h₂ : IsPredictableVersion T hBmeas φ X X₂) :
-    Function.uncurry X₁ =ᵐ[bracketMeasure (μ := μ) T hBmeas φ] Function.uncurry X₂ := by
-  refine ae_bracketMeasure_of_ae_forall T hBmeas φ
+    (h₁ : IsPredictableVersion T φ X X₁) (h₂ : IsPredictableVersion T φ X X₂) :
+    Function.uncurry X₁ =ᵐ[bracketMeasure (μ := μ) T φ] Function.uncurry X₂ := by
+  refine ae_bracketMeasure_of_ae_forall T φ
     (q := fun z ↦ Function.uncurry X₁ z = Function.uncurry X₂ z)
     (measurableSet_eq_fun h₁.1 h₂.1) ?_
   filter_upwards [h₁.2.2, h₂.2.2] with ω h1 h2 t
   exact (h1 t).symm.trans (h2 t)
 
-variable (T hBmeas φ) in
+variable (T φ) in
 open scoped Classical in
 /-- The class in `L²(⟨M⟩)` of a process in the domain, read off any predictable version
 (`integrandLp_eq`); `0` off the domain. -/
-noncomputable def integrandLp (X : ℝ≥0 → Ω → ℝ) : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ) :=
-  predictableL2Class μ (natFiltration hBmeas) (bracketMeasure T hBmeas φ) X
+noncomputable def integrandLp (X : ℝ≥0 → Ω → ℝ) : Lp ℝ 2 (bracketMeasure (μ := μ) T φ) :=
+  predictableL2Class μ ℱ (bracketMeasure T φ) X
 
 /-- `integrandLp` does not depend on the version chosen. -/
-theorem integrandLp_eq {X X' : ℝ≥0 → Ω → ℝ} (h : IsPredictableVersion T hBmeas φ X X') :
-    integrandLp T hBmeas φ X = h.2.1.toLp _ := by
-  have hX : X ∈ domain T hBmeas φ := ⟨X', h⟩
-  have hd : X ∈ predictableL2Domain μ (natFiltration hBmeas) (bracketMeasure T hBmeas φ) := hX
+theorem integrandLp_eq {X X' : ℝ≥0 → Ω → ℝ} (h : IsPredictableVersion T φ X X') :
+    integrandLp T φ X = h.2.1.toLp _ := by
+  have hX : X ∈ domain T φ := ⟨X', h⟩
+  have hd : X ∈ predictableL2Domain μ ℱ (bracketMeasure T φ) := hX
   rw [integrandLp, predictableL2Class, dite_eq_left hd]
   exact MemLp.toLp_congr _ _ (uncurry_ae_eq_of_isPredictableVersion hX.choose_spec h)
 
 /-! ### The integrator and the integral -/
 
-variable (T hBmeas φ) in
+variable (T φ) in
 /-- **The integrator**: `M = φ●B` stopped at `T`, `t ↦ M_{t ∧ T}`, read through a representative
 of each `M_t`. The upstream predicate integrates over the whole time axis; stopping the
 integrator at `T` is what makes that the integral over `[0, T]`. The predicate reads the
 integrator only through increments `Y_j − Y_i` almost surely, at fixed times, so the choice of
 representatives does not matter. -/
-noncomputable def integrator (hB : IsPreBrownianReal B μ) : ℝ≥0 → Ω → ℝ :=
-  fun t ↦ ⇑(itoProcessCLM hB T (min t T) hBmeas φ)
+noncomputable def integrator (hB : IsFilteredPreBrownian B ℱ μ) : ℝ≥0 → Ω → ℝ :=
+  fun t ↦ ⇑(itoProcessCLM hB T (min t T) φ)
 
-variable (T hBmeas φ) in
+variable (T φ) in
 /-- **The integral against `M`, on processes**: integrate the `L²(⟨M⟩)` class of the process.
 Named after the upstream `SIntegral`, the type of maps from processes to random variables. -/
-noncomputable def sIntegral (hB : IsPreBrownianReal B μ) : (ℝ≥0 → Ω → ℝ) → Ω → ℝ :=
-  fun X ↦ ⇑(itoIntegralAgainstCLM hB T hBmeas φ (integrandLp T hBmeas φ X))
+noncomputable def sIntegral (hB : IsFilteredPreBrownian B ℱ μ) : (ℝ≥0 → Ω → ℝ) → Ω → ℝ :=
+  fun X ↦ ⇑(itoIntegralAgainstCLM hB T φ (integrandLp T φ X))
 
 /-- The bracket lives on `(0, T] × Ω`: it charges neither the time origin nor any time after `T`.
 Read off `trim_T` through the density. -/
 theorem ae_fst_mem_Ioc_bracketMeasure :
-    ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ), z.1 ∈ Set.Ioc 0 T :=
-  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasureT T
-      (natFiltration hBmeas))
+    ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ), z.1 ∈ Set.Ioc 0 T :=
+  (withDensity_absolutelyContinuous _ _).ae_le (ae_fst_mem_Ioc_trimMeasureT T ℱ)
 
 /-! ### The elementary processes -/
 
@@ -227,10 +227,10 @@ theorem uncurry_band (i j : ℝ≥0) (X : Ω → ℝ) :
 omit [IsProbabilityMeasure μ] in
 /-- A band with a bounded `𝓕_i`-measurable coefficient is its own predictable version. -/
 theorem isPredictableVersion_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
-    (hXm : Measurable[natFiltration hBmeas i] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
-    IsPredictableVersion T hBmeas φ (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0)
+    (hXm : Measurable[ℱ i] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
+    IsPredictableVersion T φ (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0)
       (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) := by
-  have hm := measurable_elemIntegrand hBmeas hij hXm
+  have hm := measurable_elemIntegrand hij hXm
   refine ⟨by rw [uncurry_band]; exact hm, ?_, .rfl⟩
   rw [uncurry_band]
   exact MemLp.of_bound hm.aestronglyMeasurable C
@@ -238,27 +238,27 @@ theorem isPredictableVersion_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → �
 
 /-- **The band identity, on processes**: the integral of `1_{(i,j]}·X` against `M` is
 `X·(M_{j∧T} − M_{i∧T})`, with the band cut off at `T`. -/
-theorem sIntegral_band (hB : IsPreBrownianReal B μ) {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
-    (hXm : Measurable[natFiltration hBmeas i] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
-    sIntegral T hBmeas φ hB (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0)
-      =ᵐ[μ] X * (integrator T hBmeas φ hB j - integrator T hBmeas φ hB i) := by
+theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
+    (hXm : Measurable[ℱ i] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
+    sIntegral T φ hB (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0)
+      =ᵐ[μ] X * (integrator T φ hB j - integrator T φ hB i) := by
   have hv := isPredictableVersion_band (T := T) (φ := φ) hij hXm hC
   simp only [sIntegral, integrandLp_eq hv]
   by_cases hiT : i ≤ T
-  · have hcut : ⇑(hv.2.1.toLp _) =ᵐ[bracketMeasure (μ := μ) T hBmeas φ]
+  · have hcut : ⇑(hv.2.1.toLp _) =ᵐ[bracketMeasure (μ := μ) T φ]
         elemIntegrand i (min j T) X := by
       filter_upwards [MemLp.coeFn_toLp hv.2.1, ae_fst_mem_Ioc_bracketMeasure (T := T) (φ := φ)]
         with z hz hzT
       rw [hz, uncurry_band]
       simp only [elemIntegrand, Set.indicator_apply, Set.mem_Ioc, le_min_iff, hzT.2, and_true]
-    filter_upwards [itoIntegralAgainst_elementary (hB := hB) T hBmeas φ (le_min hij hiT)
+    filter_upwards [itoIntegralAgainst_elementary (hB := hB) T φ (le_min hij hiT)
       (min_le_right _ _) X hXm C hC (hv.2.1.toLp _) hcut] with ω hω
     simp only [hω, integrator, Pi.mul_apply, Pi.sub_apply, min_eq_left hiT]
   · rw [not_le] at hiT
     have hzero : hv.2.1.toLp _ = 0 := by
       refine Lp.ext ?_
       filter_upwards [MemLp.coeFn_toLp hv.2.1, ae_fst_mem_Ioc_bracketMeasure (T := T) (φ := φ),
-        Lp.coeFn_zero ℝ 2 (bracketMeasure (μ := μ) T hBmeas φ)] with z hz hzT h0
+        Lp.coeFn_zero ℝ 2 (bracketMeasure (μ := μ) T φ)] with z hz hzT h0
       rw [hz, h0, uncurry_band]
       simp only [elemIntegrand, Set.indicator_apply, Set.mem_Ioc, Pi.zero_apply]
       rw [ite_eq_right fun h ↦ absurd (hiT.trans h.1) (not_lt.2 hzT.2), zero_mul]
@@ -278,12 +278,12 @@ theorem uncurry_bottomBand_of_ne_zero (i : ℝ≥0) (X : Ω → ℝ) {z : ℝ≥
 /-- The initial band, with an `𝓕_0`-measurable coefficient, is predictable. Unlike the later bands
 it charges the time origin, through `{0} × Ω`. -/
 theorem measurable_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
-    (hXm : Measurable[natFiltration hBmeas ⊥] X) :
-    Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable]
+    (hXm : Measurable[ℱ ⊥] X) :
+    Measurable[ℱ.predictable]
       (Function.uncurry (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)) := by
-  have hX : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] fun z : ℝ≥0 × Ω ↦ X z.2 :=
+  have hX : Measurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ X z.2 :=
     fun S hS ↦ by
-      have h := measurableSet_predictable_univ_prod (𝓕 := natFiltration hBmeas) (hXm hS)
+      have h := measurableSet_predictable_univ_prod (𝓕 := ℱ) (hXm hS)
       rw [Set.univ_prod] at h
       exact h
   convert hX.indicator
@@ -295,8 +295,8 @@ omit [IsProbabilityMeasure μ] in
 /-- The initial band with a bounded `𝓕_0`-measurable coefficient is its own predictable
 version. -/
 theorem isPredictableVersion_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
-    (hXm : Measurable[natFiltration hBmeas ⊥] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
-    IsPredictableVersion T hBmeas φ (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)
+    (hXm : Measurable[ℱ ⊥] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
+    IsPredictableVersion T φ (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)
       (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0) := by
   refine ⟨measurable_bottomBand i hXm, ?_, .rfl⟩
   refine MemLp.of_bound (measurable_bottomBand i hXm).aestronglyMeasurable C
@@ -309,10 +309,10 @@ theorem isPredictableVersion_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
 /-- **The initial band identity**: the integral of `1_{[0,i]}·X` against `M` is
 `X·(M_{i∧T} − M_0)`. The time origin is `⟨M⟩`-null, so the initial band has the class of the band
 on `(0, i]`, and the band identity applies. -/
-theorem sIntegral_bottomBand (hB : IsPreBrownianReal B μ) (i : ℝ≥0) {X : Ω → ℝ}
-    (hXm : Measurable[natFiltration hBmeas ⊥] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
-    sIntegral T hBmeas φ hB (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)
-      =ᵐ[μ] X * (integrator T hBmeas φ hB i - integrator T hBmeas φ hB ⊥) := by
+theorem sIntegral_bottomBand (hB : IsFilteredPreBrownian B ℱ μ) (i : ℝ≥0) {X : Ω → ℝ}
+    (hXm : Measurable[ℱ ⊥] X) {C : ℝ} (hC : ∀ ω, ‖X ω‖ ≤ C) :
+    sIntegral T φ hB (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)
+      =ᵐ[μ] X * (integrator T φ hB i - integrator T φ hB ⊥) := by
   have hv := isPredictableVersion_bottomBand (T := T) (φ := φ) i hXm hC
   have hv' := isPredictableVersion_band (T := T) (φ := φ) (zero_le : (0 : ℝ≥0) ≤ i) hXm hC
   have hclass : hv.2.1.toLp _ = hv'.2.1.toLp _ := by
@@ -328,30 +328,30 @@ theorem sIntegral_bottomBand (hB : IsPreBrownianReal B μ) (i : ℝ≥0) {X : Ω
 
 omit [IsProbabilityMeasure μ] in
 theorem IsPredictableVersion.add {X₁ X₂ X₁' X₂' : ℝ≥0 → Ω → ℝ}
-    (h₁ : IsPredictableVersion T hBmeas φ X₁ X₁') (h₂ : IsPredictableVersion T hBmeas φ X₂ X₂') :
-    IsPredictableVersion T hBmeas φ (X₁ + X₂) (X₁' + X₂') :=
+    (h₁ : IsPredictableVersion T φ X₁ X₁') (h₂ : IsPredictableVersion T φ X₂ X₂') :
+    IsPredictableVersion T φ (X₁ + X₂) (X₁' + X₂') :=
   ⟨h₁.1.add h₂.1, h₁.2.1.add h₂.2.1, h₁.2.2.add h₂.2.2⟩
 
 omit [IsProbabilityMeasure μ] in
 theorem IsPredictableVersion.const_smul {X X' : ℝ≥0 → Ω → ℝ}
-    (h : IsPredictableVersion T hBmeas φ X X') (c : ℝ) :
-    IsPredictableVersion T hBmeas φ (c • X) (c • X') :=
+    (h : IsPredictableVersion T φ X X') (c : ℝ) :
+    IsPredictableVersion T φ (c • X) (c • X') :=
   ⟨h.1.const_smul c, h.2.1.const_smul c, h.2.2.const_smul⟩
 
 omit [IsProbabilityMeasure μ] in
 theorem IsPredictableVersion.of_indistinguishable {X Y X' : ℝ≥0 → Ω → ℝ}
-    (h : IsPredictableVersion T hBmeas φ X X') (hXY : X ≡ᵐ[μ] Y) :
-    IsPredictableVersion T hBmeas φ Y X' :=
+    (h : IsPredictableVersion T φ X X') (hXY : X ≡ᵐ[μ] Y) :
+    IsPredictableVersion T φ Y X' :=
   ⟨h.1, h.2.1, hXY.symm.trans h.2.2⟩
 
 theorem integrandLp_add {X₁ X₂ X₁' X₂' : ℝ≥0 → Ω → ℝ}
-    (h₁ : IsPredictableVersion T hBmeas φ X₁ X₁') (h₂ : IsPredictableVersion T hBmeas φ X₂ X₂') :
-    integrandLp T hBmeas φ (X₁ + X₂) = integrandLp T hBmeas φ X₁ + integrandLp T hBmeas φ X₂ := by
+    (h₁ : IsPredictableVersion T φ X₁ X₁') (h₂ : IsPredictableVersion T φ X₂ X₂') :
+    integrandLp T φ (X₁ + X₂) = integrandLp T φ X₁ + integrandLp T φ X₂ := by
   rw [integrandLp_eq (h₁.add h₂), integrandLp_eq h₁, integrandLp_eq h₂]
   exact MemLp.toLp_add _ _
 
-theorem integrandLp_const_smul {X X' : ℝ≥0 → Ω → ℝ} (h : IsPredictableVersion T hBmeas φ X X')
-    (c : ℝ) : integrandLp T hBmeas φ (c • X) = c • integrandLp T hBmeas φ X := by
+theorem integrandLp_const_smul {X X' : ℝ≥0 → Ω → ℝ} (h : IsPredictableVersion T φ X X')
+    (c : ℝ) : integrandLp T φ (c • X) = c • integrandLp T φ X := by
   rw [integrandLp_eq (h.const_smul c), integrandLp_eq h]
   exact MemLp.toLp_const_smul c _
 
@@ -360,17 +360,17 @@ theorem integrandLp_const_smul {X X' : ℝ≥0 → Ω → ℝ} (h : IsPredictabl
 /-- **Dominated convergence for the integral against `M`.** A sequence in the domain, converging
 at every time and outcome and dominated by one process of the domain, has its limit in the domain,
 and the integrals converge in measure. -/
-theorem sIntegral_dct (hB : IsPreBrownianReal B μ) (X : ℕ → ℝ≥0 → Ω → ℝ)
-    (X_dom X_lim : ℝ≥0 → Ω → ℝ) (h₁ : ∀ n, X n ∈ domain T hBmeas φ)
-    (h₂ : X_dom ∈ domain T hBmeas φ) (h_dom : ∀ n i ω, |X n i ω| ≤ |X_dom i ω|)
+theorem sIntegral_dct (hB : IsFilteredPreBrownian B ℱ μ) (X : ℕ → ℝ≥0 → Ω → ℝ)
+    (X_dom X_lim : ℝ≥0 → Ω → ℝ) (h₁ : ∀ n, X n ∈ domain T φ)
+    (h₂ : X_dom ∈ domain T φ) (h_dom : ∀ n i ω, |X n i ω| ≤ |X_dom i ω|)
     (h_lim : ∀ i ω, Tendsto (X · i ω) atTop (𝓝 (X_lim i ω))) :
-    X_lim ∈ domain T hBmeas φ ∧
-      TendstoInMeasure μ (fun n ↦ sIntegral T hBmeas φ hB (X n)) atTop
-        (sIntegral T hBmeas φ hB X_lim) := by
-  have h₁' : ∀ n, ∃ V, IsPredictableVersion T hBmeas φ (X n) V := h₁
+    X_lim ∈ domain T φ ∧
+      TendstoInMeasure μ (fun n ↦ sIntegral T φ hB (X n)) atTop
+        (sIntegral T φ hB X_lim) := by
+  have h₁' : ∀ n, ∃ V, IsPredictableVersion T φ (X n) V := h₁
   choose V hV using h₁'
   obtain ⟨Vd, hVd⟩ := h₂
-  set pred := (natFiltration (mΩ := mΩ) hBmeas).predictable
+  set pred := ℱ.predictable
   -- the limit version, pathwise
   set Vl : ℝ≥0 → Ω → ℝ := fun t ω ↦ limUnder atTop (fun n ↦ V n t ω)
   have hall : ∀ᵐ ω ∂μ, (∀ n t, V n t ω = X n t ω) ∧ ∀ t, Vd t ω = X_dom t ω := by
@@ -387,41 +387,41 @@ theorem sIntegral_dct (hB : IsPreBrownianReal B μ) (X : ℕ → ℝ≥0 → Ω 
   have hVl_meas : Measurable[pred] (Function.uncurry Vl) :=
     (StronglyMeasurable.limUnder (l := atTop) hVm).measurable
   -- domination and convergence, `⟨M⟩`-almost everywhere
-  have hdom (n : ℕ) : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ),
+  have hdom (n : ℕ) : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ),
       ‖Function.uncurry (V n) z‖ ≤ ‖Function.uncurry Vd z‖ := by
-    refine ae_bracketMeasure_of_ae_forall T hBmeas φ
+    refine ae_bracketMeasure_of_ae_forall T φ
       (measurableSet_le (hV n).1.norm hVd.1.norm) ?_
     filter_upwards [hall] with ω hω t
     simpa only [Function.uncurry_apply_pair, Real.norm_eq_abs, hω.1 n t, hω.2 t] using h_dom n t ω
-  have hconv : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ),
+  have hconv : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ),
       Tendsto (fun n ↦ Function.uncurry (V n) z) atTop (𝓝 (Function.uncurry Vl z)) := by
-    have hex : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ),
+    have hex : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ),
         ∃ c, Tendsto (fun n ↦ Function.uncurry (V n) z) atTop (𝓝 c) := by
-      refine ae_bracketMeasure_of_ae_forall T hBmeas φ
+      refine ae_bracketMeasure_of_ae_forall T φ
         (StronglyMeasurable.measurableSet_exists_tendsto hVm) ?_
       filter_upwards [htend] with ω hω t
       exact ⟨_, hω t⟩
     filter_upwards [hex] with z hz
     exact tendsto_nhds_limUnder hz
-  have hdom_lim : ∀ᵐ z ∂(bracketMeasure (μ := μ) T hBmeas φ),
+  have hdom_lim : ∀ᵐ z ∂(bracketMeasure (μ := μ) T φ),
       ‖Function.uncurry Vl z‖ ≤ ‖Function.uncurry Vd z‖ := by
     filter_upwards [hconv, ae_all_iff.2 hdom] with z hz hzd
     exact le_of_tendsto' hz.norm hzd
-  have hVl : IsPredictableVersion T hBmeas φ X_lim Vl :=
+  have hVl : IsPredictableVersion T φ X_lim Vl :=
     ⟨hVl_meas, hVd.2.1.of_le hVl_meas.stronglyMeasurable.aestronglyMeasurable hdom_lim,
       hVl_eq.symm⟩
   refine ⟨⟨Vl, hVl⟩, ?_⟩
   -- convergence in `L²(⟨M⟩)`, then through the isometry, then in measure
-  have hLp : Tendsto (fun n ↦ integrandLp T hBmeas φ (X n)) atTop
-      (𝓝 (integrandLp T hBmeas φ X_lim)) := by
-    have hseq : (fun n ↦ integrandLp T hBmeas φ (X n)) = fun n ↦ (hV n).2.1.toLp _ :=
+  have hLp : Tendsto (fun n ↦ integrandLp T φ (X n)) atTop
+      (𝓝 (integrandLp T φ X_lim)) := by
+    have hseq : (fun n ↦ integrandLp T φ (X n)) = fun n ↦ (hV n).2.1.toLp _ :=
       funext fun n ↦ integrandLp_eq (hV n)
     rw [hseq, integrandLp_eq hVl]
     exact (Lp.tendsto_Lp_iff_tendsto_eLpNorm'' _ (fun n ↦ (hV n).2.1) _ hVl.2.1).2
       (tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top _
         (fun n ↦ (hVm n).aestronglyMeasurable) hVd.2.1.norm hdom hconv)
   exact tendstoInMeasure_of_tendsto_Lp
-    (((itoIntegralAgainstCLM hB T hBmeas φ).continuous.tendsto _).comp hLp)
+    (((itoIntegralAgainstCLM hB T φ).continuous.tendsto _).comp hLp)
 
 /-! ### The integral against `M` extends the Riemann–Stieltjes integral -/
 
@@ -429,19 +429,19 @@ theorem sIntegral_dct (hB : IsPreBrownianReal B μ) (X : ℕ → ℝ≥0 → Ω 
 BrownianMotion's `IsRiemannStieltjesExtension`: on elementary processes it is the Riemann–Stieltjes
 sum against `M` stopped at `T`, and it respects linearity, indistinguishability and dominated
 convergence. -/
-theorem isRiemannStieltjesExtension (hB : IsPreBrownianReal B μ) :
-    IsRiemannStieltjesExtension μ (integrator T hBmeas φ hB) (natFiltration hBmeas)
-      (sIntegral T hBmeas φ hB) (domain T hBmeas φ) where
+theorem isRiemannStieltjesExtension (hB : IsFilteredPreBrownian B ℱ μ) :
+    IsRiemannStieltjesExtension μ (integrator T φ hB) ℱ
+      (sIntegral T φ hB) (domain T φ) where
   measurable _ _ := Lp.aestronglyMeasurable _
   elementary_ioc i j hij X := by
     -- a simple function over `𝓕_i` is bounded and `𝓕_i`-measurable
-    obtain ⟨⟨C, hC⟩, hXm⟩ : (∃ C, ∀ ω, ‖X ω‖ ≤ C) ∧ Measurable[natFiltration hBmeas i] X := by
-      let : MeasurableSpace Ω := natFiltration hBmeas i
+    obtain ⟨⟨C, hC⟩, hXm⟩ : (∃ C, ∀ ω, ‖X ω‖ ≤ C) ∧ Measurable[ℱ i] X := by
+      let : MeasurableSpace Ω := ℱ i
       exact ⟨X.exists_forall_norm_le, X.measurable⟩
     exact ⟨⟨_, isPredictableVersion_band hij hXm hC⟩, sIntegral_band hB hij hXm hC⟩
   elementary_iic i X := by
-    obtain ⟨⟨C, hC⟩, hXm⟩ : (∃ C, ∀ ω, ‖X ω‖ ≤ C) ∧ Measurable[natFiltration hBmeas ⊥] X := by
-      let : MeasurableSpace Ω := natFiltration hBmeas ⊥
+    obtain ⟨⟨C, hC⟩, hXm⟩ : (∃ C, ∀ ω, ‖X ω‖ ≤ C) ∧ Measurable[ℱ ⊥] X := by
+      let : MeasurableSpace Ω := ℱ ⊥
       exact ⟨X.exists_forall_norm_le, X.measurable⟩
     exact ⟨⟨_, isPredictableVersion_bottomBand i hXm hC⟩, sIntegral_bottomBand hB i hXm hC⟩
   integral_add X₁ X₂ h₁ h₂ := by
@@ -461,8 +461,8 @@ theorem isRiemannStieltjesExtension (hB : IsPreBrownianReal B μ) :
     obtain ⟨V, hV⟩ := h₁
     refine ⟨⟨V, IsPredictableVersion.of_indistinguishable (T := T) (φ := φ) hV h₂⟩, ?_⟩
     simp only [sIntegral]
-    rw [integrandLp_eq hV, integrandLp_eq (IsPredictableVersion.of_indistinguishable (T := T) (φ
-          := φ) hV h₂)]
+    rw [integrandLp_eq hV, integrandLp_eq (IsPredictableVersion.of_indistinguishable (T := T)
+      (φ := φ) hV h₂)]
   integral_dct := sIntegral_dct hB
 
 /-! ### Uniqueness: every extension agrees with this one on the common domain
@@ -577,10 +577,10 @@ A Dynkin argument over the predictable rectangles, on which agreement is the ele
 identity. -/
 private theorem agree_cut_indicator (hI : IsRiemannStieltjesExtension μ Y ℱ I S) (hI' :
       IsRiemannStieltjesExtension μ Y ℱ I' S') (K : ℝ≥0) :
-    ∀ A, MeasurableSet[(ℱ).predictable] A →
+    ∀ A, MeasurableSet[ℱ.predictable] A →
       Agree μ I S I' S' (cut (A.indicator 1) K) := by
   classical
-  refine MeasurableSpace.induction_on_inter (m := (ℱ).predictable)
+  refine MeasurableSpace.induction_on_inter (m := ℱ.predictable)
     (C := fun A _ ↦ Agree μ I S I' S' (cut (A.indicator 1) K))
     hgen.symm
           (Filtration.isSetSemiring_predictableRectangles ℱ).isPiSystem ?_ ?_ ?_ ?_
@@ -653,9 +653,9 @@ private theorem agree_cut_indicator (hI : IsRiemannStieltjesExtension μ Y ℱ I
 /-- **Simple predictable functions**, cut at `K`, by linearity. -/
 private theorem agree_cut_simpleFunc (hI : IsRiemannStieltjesExtension μ Y ℱ I S) (hI' :
       IsRiemannStieltjesExtension μ Y ℱ I' S') (K : ℝ≥0)
-    (f : @SimpleFunc (ℝ≥0 × Ω) (ℱ).predictable ℝ) :
+    (f : @SimpleFunc (ℝ≥0 × Ω) ℱ.predictable ℝ) :
     Agree μ I S I' S' (cut f K) := by
-  let : MeasurableSpace (ℝ≥0 × Ω) := (ℱ).predictable
+  let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   induction f using SimpleFunc.induction with
   | @const c A hA =>
     convert (agree_cut_indicator hgen hI hI' K A hA).const_smul hI hI' c using 1
@@ -669,7 +669,7 @@ private theorem agree_cut_simpleFunc (hI : IsRiemannStieltjesExtension μ Y ℱ 
 dominated by the constant. -/
 private theorem agree_cut_bounded (hI : IsRiemannStieltjesExtension μ Y ℱ I S) (hI' :
       IsRiemannStieltjesExtension μ Y ℱ I' S') (K : ℝ≥0)
-    {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[(ℱ).predictable] Z)
+    {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[ℱ.predictable] Z)
     {C : ℝ} (hC : 0 ≤ C) (hZC : ∀ z, ‖Z z‖ ≤ C) : Agree μ I S I' S' (cut Z K) := by
   have hsm := hZ.stronglyMeasurable
   have hdom := (agree_cut_univ hI hI' K).const_smul hI hI' C
@@ -703,9 +703,9 @@ theorem ae_eq_of_predictable_version
   set W : ℕ → ℝ≥0 → Ω → ℝ := fun n ↦
     cut ({z | |Function.uncurry V z| ≤ n}.indicator (Function.uncurry V)) n
   have hWagree (n : ℕ) : Agree μ I S I' S' (W n) := by
-    have hm : Measurable[(ℱ).predictable]
+    have hm : Measurable[ℱ.predictable]
         ({z | |Function.uncurry V z| ≤ n}.indicator (Function.uncurry V)) := by
-      let : MeasurableSpace (ℝ≥0 × Ω) := (ℱ).predictable
+      let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
       exact hp.measurable.indicator (measurableSet_le hp.measurable.abs measurable_const)
     refine agree_cut_bounded hgen hI hI' n hm (Nat.cast_nonneg n) fun z ↦ ?_
     by_cases h : |Function.uncurry V z| ≤ n
@@ -740,85 +740,85 @@ end General
 
 section Uniqueness
 
-variable (hB : IsPreBrownianReal B μ) (I' : (ℝ≥0 → Ω → ℝ) → Ω → ℝ) (S' : Set (ℝ≥0 → Ω → ℝ))
+variable (hB : IsFilteredPreBrownian B ℱ μ) (I' : (ℝ≥0 → Ω → ℝ) → Ω → ℝ) (S' : Set (ℝ≥0 → Ω → ℝ))
 
-variable (T hBmeas φ) in
+variable (T φ) in
 /-- The processes in both domains on which the integral against `M` and `I'` agree. -/
 def Agree (Z : ℝ≥0 → Ω → ℝ) : Prop :=
-  Z ∈ domain T hBmeas φ ∧ Z ∈ S' ∧ sIntegral T hBmeas φ hB Z =ᵐ[μ] I' Z
+  Z ∈ domain T φ ∧ Z ∈ S' ∧ sIntegral T φ hB Z =ᵐ[μ] I' Z
 
 variable {hB I' S'}
 
 /-- The other extension, as a hypothesis. -/
-abbrev IsOtherExtension (hB : IsPreBrownianReal B μ) (I' : (ℝ≥0 → Ω → ℝ) → Ω → ℝ)
+abbrev IsOtherExtension (hB : IsFilteredPreBrownian B ℱ μ) (I' : (ℝ≥0 → Ω → ℝ) → Ω → ℝ)
     (S' : Set (ℝ≥0 → Ω → ℝ)) : Prop :=
-  IsRiemannStieltjesExtension μ (integrator T hBmeas φ hB) (natFiltration hBmeas) I' S'
+  IsRiemannStieltjesExtension μ (integrator T φ hB) ℱ I' S'
 
 theorem Agree.add (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {Z₁ Z₂ : ℝ≥0 → Ω → ℝ}
-    (h₁ : Agree T hBmeas φ hB I' S' Z₁) (h₂ : Agree T hBmeas φ hB I' S' Z₂) :
-    Agree T hBmeas φ hB I' S' (Z₁ + Z₂) :=
+    (h₁ : Agree T φ hB I' S' Z₁) (h₂ : Agree T φ hB I' S' Z₂) :
+    Agree T φ hB I' S' (Z₁ + Z₂) :=
   General.Agree.add (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' h₁ h₂
 
 theorem Agree.const_smul (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S')
-    {Z : ℝ≥0 → Ω → ℝ} (h : Agree T hBmeas φ hB I' S' Z) (c : ℝ) :
-    Agree T hBmeas φ hB I' S' (c • Z) :=
+    {Z : ℝ≥0 → Ω → ℝ} (h : Agree T φ hB I' S' Z) (c : ℝ) :
+    Agree T φ hB I' S' (c • Z) :=
   General.Agree.const_smul (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' h c
 
 theorem Agree.sub (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {Z₁ Z₂ : ℝ≥0 → Ω → ℝ}
-    (h₁ : Agree T hBmeas φ hB I' S' Z₁) (h₂ : Agree T hBmeas φ hB I' S' Z₂) :
-    Agree T hBmeas φ hB I' S' (Z₁ - Z₂) :=
+    (h₁ : Agree T φ hB I' S' Z₁) (h₂ : Agree T φ hB I' S' Z₂) :
+    Agree T φ hB I' S' (Z₁ - Z₂) :=
   General.Agree.sub (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' h₁ h₂
 
 /-- **`Agree` is closed under dominated limits**: both integrals pass to the limit in measure,
 and limits in measure are almost surely unique. -/
 theorem Agree.of_tendsto (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S')
-    {Z : ℕ → ℝ≥0 → Ω → ℝ} {Zd Zl : ℝ≥0 → Ω → ℝ} (hZ : ∀ n, Agree T hBmeas φ hB I' S' (Z n))
-    (hZd : Zd ∈ domain T hBmeas φ ∧ Zd ∈ S') (hdom : ∀ n t ω, |Z n t ω| ≤ |Zd t ω|)
-    (hlim : ∀ t ω, Tendsto (Z · t ω) atTop (𝓝 (Zl t ω))) : Agree T hBmeas φ hB I' S' Zl :=
+    {Z : ℕ → ℝ≥0 → Ω → ℝ} {Zd Zl : ℝ≥0 → Ω → ℝ} (hZ : ∀ n, Agree T φ hB I' S' (Z n))
+    (hZd : Zd ∈ domain T φ ∧ Zd ∈ S') (hdom : ∀ n t ω, |Z n t ω| ≤ |Zd t ω|)
+    (hlim : ∀ t ω, Tendsto (Z · t ω) atTop (𝓝 (Zl t ω))) : Agree T φ hB I' S' Zl :=
   General.Agree.of_tendsto (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' hZ hZd hdom hlim
 
 theorem agree_band (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {i j : ℝ≥0} (hij : i ≤ j)
-    (X : @SimpleFunc Ω (natFiltration hBmeas i) ℝ) :
-    Agree T hBmeas φ hB I' S' (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) :=
+    (X : @SimpleFunc Ω (ℱ i) ℝ) :
+    Agree T φ hB I' S' (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) :=
   General.agree_band (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' hij X
 
 theorem agree_bottomBand (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (i : ℝ≥0)
-    (X : @SimpleFunc Ω (natFiltration hBmeas ⊥) ℝ) :
-    Agree T hBmeas φ hB I' S' (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0) :=
+    (X : @SimpleFunc Ω (ℱ ⊥) ℝ) :
+    Agree T φ hB I' S' (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0) :=
   General.agree_bottomBand (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' i X
 
 /-! #### Predictable indicators, cut at a time -/
 
 theorem agree_cut_univ (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0) :
-    Agree T hBmeas φ hB I' S' (cut 1 K) :=
+    Agree T φ hB I' S' (cut 1 K) :=
   General.agree_cut_univ (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K
 
 theorem agree_zero (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') :
-    Agree T hBmeas φ hB I' S' 0 :=
+    Agree T φ hB I' S' 0 :=
   General.agree_zero (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI'
 
 /-- **Predictable indicators**: for every predictable `A`, the integrals agree on `𝟙_A` cut at `K`.
 A Dynkin argument over the predictable rectangles, on which agreement is the elementary
 identity. -/
 theorem agree_cut_indicator (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0) :
-    ∀ A, MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable] A →
-      Agree T hBmeas φ hB I' S' (cut (A.indicator 1) K) :=
-  General.agree_cut_indicator (generateFrom_predictableRect (natFiltration hBmeas))
+    ∀ A, MeasurableSet[ℱ.predictable] A →
+      Agree T φ hB I' S' (cut (A.indicator 1) K) :=
+  General.agree_cut_indicator (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K
 
 /-- **Simple predictable functions**, cut at `K`, by linearity. -/
 theorem agree_cut_simpleFunc (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
-    (f : @SimpleFunc (ℝ≥0 × Ω) (natFiltration (mΩ := mΩ) hBmeas).predictable ℝ) :
-    Agree T hBmeas φ hB I' S' (cut f K) :=
-  General.agree_cut_simpleFunc (generateFrom_predictableRect (natFiltration hBmeas))
+    (f : @SimpleFunc (ℝ≥0 × Ω) ℱ.predictable ℝ) :
+    Agree T φ hB I' S' (cut f K) :=
+  General.agree_cut_simpleFunc (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K f
 
 /-- **Bounded predictable processes**, cut at `K`: a bounded approximation by simple functions,
 dominated by the constant. -/
 theorem agree_cut_bounded (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
-    {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[(natFiltration (mΩ := mΩ) hBmeas).predictable] Z)
-    {C : ℝ} (hC : 0 ≤ C) (hZC : ∀ z, ‖Z z‖ ≤ C) : Agree T hBmeas φ hB I' S' (cut Z K) :=
-  General.agree_cut_bounded (generateFrom_predictableRect (natFiltration hBmeas))
+    {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[ℱ.predictable] Z)
+    {C : ℝ} (hC : 0 ≤ C) (hZC : ∀ z, ‖Z z‖ ≤ C) : Agree T φ hB I' S' (cut Z K) :=
+  General.agree_cut_bounded (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K hZ hC hZC
 
 /-- **Uniqueness, in full.** Two Riemann–Stieltjes extensions for the same integrator agree on their
@@ -828,9 +828,9 @@ processes on which they agree; the version itself dominates the truncations, so 
 pass to the limit. -/
 theorem sIntegral_ae_eq_of_isRiemannStieltjesExtension
     (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {X : ℝ≥0 → Ω → ℝ}
-    (hX : X ∈ domain T hBmeas φ) (hX' : X ∈ S') : sIntegral T hBmeas φ hB X =ᵐ[μ] I' X := by
+    (hX : X ∈ domain T φ) (hX' : X ∈ S') : sIntegral T φ hB X =ᵐ[μ] I' X := by
   obtain ⟨V, hV⟩ := hX
-  exact General.ae_eq_of_predictable_version (generateFrom_predictableRect (natFiltration hBmeas))
+  exact General.ae_eq_of_predictable_version (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' ⟨V, hV⟩ hX'
     ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩
 
@@ -842,14 +842,13 @@ end Uniqueness
 
 `IsStochasticIntegral` asks for an extension of the Riemann–Stieltjes integral (elementary values,
 linearity, indistinguishability, dominated convergence) that agrees with every other such
-extension on their common domain. The integrator is `M` stopped at `T`, the filtration is the
-natural Brownian filtration, and the domain is the processes indistinguishable from a predictable
-process square-integrable against the bracket. -/
-theorem isStochasticIntegral (hB : IsPreBrownianReal B μ) :
-    IsStochasticIntegral μ (integrator T hBmeas φ hB) (natFiltration hBmeas)
-      (sIntegral T hBmeas φ hB) (domain T hBmeas φ) :=
-  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect
-      (natFiltration hBmeas))
+extension on their common domain. The integrator is `M` stopped at `T`, the filtration is any one
+relative to which `B` is a Brownian motion, and the domain is the processes indistinguishable from a
+predictable process square-integrable against the bracket. -/
+theorem isStochasticIntegral (hB : IsFilteredPreBrownian B ℱ μ) :
+    IsStochasticIntegral μ (integrator T φ hB) ℱ
+      (sIntegral T φ hB) (domain T φ) :=
+  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 

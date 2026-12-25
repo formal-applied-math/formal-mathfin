@@ -737,7 +737,7 @@ theorem IsIntegralMap.map_eq_integralCLM (hJ : IsIntegralMap z S J)
     refine Lp.ext (EventuallyEq.trans ?_ (hA.integralCLM_simple hM hL2 T _).symm)
     have h1 : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (iocSPT 𝓕 hab hbT hF).val M T
         = F.indicator fun ω ↦ M b ω - M a ω := by
-      rw [← CommonL2.itoSimple_iocSPT 𝓕 hMm hab hbT hF]
+      rw [← CommonL2.itoSimple_iocSPT 𝓕 hab hbT hF]
       exact funext fun ω ↦ simpleIntegral_horizon _ M ω
     rw [h1]
     filter_upwards [coeFn_indicatorLpTwoCLM (𝓕.le a F hF) (z i b - z i a),

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Probability.Discrete.MartingaleTransform
 
 /-! # The pricing measure, from a square-integrable density
@@ -93,13 +94,15 @@ MSC 60G44, JEL G13
 
 @[expose] public section
 
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
 namespace MathFinLib
 namespace PricingMeasureL2Density
 
-open MeasureTheory ProbabilityTheory Filter ItoIntegralCLM LpMulIsometry
-  ItoIntegralAgainstMartingale PredictableDensityGeneral ItoIntegralProcessGeneral
+open MeasureTheory ProbabilityTheory Filter LpMulIsometry
+  ItoIntegralAgainstMartingale PredictableDensityGeneral
   MarketCompletenessInPrice
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -114,13 +117,14 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 is an isometry, and the `Q`-integral is an inner product against the density. -/
 noncomputable def gainsFunctional (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (D : Lp ℝ 2 μ) : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ) →L[ℝ] ℝ :=
-  (innerSL ℝ D).comp (itoIntegralAgainstCLM hB T hBmeas σ)
+    (D : Lp ℝ 2 μ) : Lp ℝ 2 (bracketMeasure (μ := μ) T σ) →L[ℝ] ℝ :=
+  (innerSL ℝ D).comp (itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ)
 
 theorem gainsFunctional_apply (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     (σ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas))) (D : Lp ℝ 2 μ)
-    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ)) :
-    gainsFunctional hB T hBmeas σ D ψ = ⟪D, itoIntegralAgainstCLM hB T hBmeas σ ψ⟫_ℝ := rfl
+    (ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ)) :
+    gainsFunctional hB T hBmeas σ D ψ = ⟪D, itoIntegralAgainstCLM
+      (hB.isFilteredPreBrownian hBmeas) T σ ψ⟫_ℝ := rfl
 
 /-- **The functional vanishes on a single band.** The integral of `Z·1_{(a,b]}` against the
 price is `Z·(S_b − S_a)`, a predictable weight against a `Q`-martingale increment. The band's
@@ -130,18 +134,19 @@ theorem gainsFunctional_bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath
+    (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
     (V : TBoundedSP T (natFiltration hBmeas)) {p : ℝ≥0 × ℝ≥0} (hp : p ∈ V.val.value.support) :
-    gainsFunctional hB T hBmeas σ D (bandLp T hBmeas σ V p) = 0 := by
+    gainsFunctional hB T hBmeas σ D (bandLp T σ V p) = 0 := by
   obtain ⟨C, hC⟩ := V.val.bounded_value
   have hab : p.1 ≤ p.2 := V.val.le_of_mem_support_value p hp
   have hbT : p.2 ≤ T := V.property p hp
   -- the band's integral is the increment, weighted
-  have hband := itoIntegralAgainst_elementary (hB := hB) T hBmeas σ hab hbT
+  have hband := itoIntegralAgainst_elementary (hB := hB.isFilteredPreBrownian hBmeas) T σ hab hbT
     (V.val.value p) (V.val.measurable_value p) C (fun ω ↦ by
       simpa [Real.norm_eq_abs] using hC p hp ω)
-    (bandLp T hBmeas σ V p) (coeFn_bandLp T hBmeas σ V hp)
+    (bandLp T σ V p) (coeFn_bandLp T σ V hp)
   -- its `Q`-mean is zero: a bounded `𝓕_{p.1}`-measurable weight against a martingale increment
   have hincr := integral_inner_sub_eq_zero hmart hab
     ((V.val.measurable_value p).stronglyMeasurable)
@@ -163,11 +168,12 @@ theorem gainsFunctional_simpleAssembly (T : ℝ≥0) (hBmeas : ∀ t, Measurable
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath
+    (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
     (V : TBoundedSP T (natFiltration hBmeas)) :
     gainsFunctional hB T hBmeas σ D
-      (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T hBmeas σ) V) = 0
+      (simpleAssemblyOfMeasure T (natFiltration hBmeas) (bracketMeasure (μ := μ) T σ) V) = 0
           := by
   rw [simpleAssemblyOfMeasure_eq_sum_bands, map_sum]
   refine Finset.sum_eq_zero fun p hp ↦ ?_
@@ -179,14 +185,15 @@ theorem gainsFunctional_eq_zero (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath
+    (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q) :
     gainsFunctional hB T hBmeas σ D = 0 := by
   have : IsFiniteMeasure (sqWeight (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (⇑σ)) :=
-    instIsFiniteMeasureBracketMeasure (μ := μ) T hBmeas σ
+    instIsFiniteMeasureBracketMeasure (μ := μ) T σ
   refine ContinuousLinearMap.ext fun ψ ↦ ?_
   refine congrFun (DenseRange.equalizer
-    (simpleAssembly_sqWeight_denseRange T hBmeas (Lp.stronglyMeasurable σ).measurable)
+    (simpleAssembly_sqWeight_denseRange T (Lp.stronglyMeasurable σ).measurable)
     (gainsFunctional hB T hBmeas σ D).continuous continuous_const
     (funext fun V ↦ ?_)) ψ
   exact gainsFunctional_simpleAssembly T hBmeas σ hD hQ hSmod hmart V
@@ -203,17 +210,19 @@ theorem pricesGainsAtZero_of_density (T : ℝ≥0) (hBmeas : ∀ t, Measurable (
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath
+    (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q) :
     PricesGainsAtZero hB T hBmeas Q := by
   intro φ
   refine ⟨integrable_of_density hD hQ _, ?_⟩
   -- every `B`-integrand is `σψ` for some holding `ψ` in the price
-  obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T hBmeas σ),
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T σ),
       mulLI (trimMeasureT (μ := μ) T (natFiltration hBmeas)) (Lp.stronglyMeasurable σ).measurable ψ
           = φ :=
     exists_mulLI_eq (Lp.stronglyMeasurable σ).measurable hσ φ
-  have hval : itoIntegralAgainstCLM hB T hBmeas σ ψ = itoIntegralCLM hB T hBmeas φ := by
+  have hval : itoIntegralAgainstCLM (hB.isFilteredPreBrownian hBmeas) T σ ψ = itoIntegralCLM
+      (hB.isFilteredPreBrownian hBmeas) T φ := by
     rw [itoIntegralAgainstCLM_apply, hψ]
   have h0 := DFunLike.congr_fun
     (gainsFunctional_eq_zero (hB := hB) T hBmeas σ hD hQ hSmod hmart) ψ
@@ -230,7 +239,8 @@ theorem measure_eq_of_density (hBmeas : ∀ t, Measurable (B t))
     {D : Lp ℝ 2 μ} (hD : ∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : Q = μ.withDensity fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+    {S : ℝ≥0 → Ω → ℝ} (hSmod : ∀ t ≤ T, S t =ᵐ[μ] pricePath
+    (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
     (hmart : Martingale S (ItoIntegralL2.natFiltration hBmeas) Q)
     {A : Set Ω} (hA : MeasurableSet[ItoIntegralL2.natFiltration hBmeas T] A) :
     Q A = μ A :=
@@ -252,12 +262,12 @@ theorem exists_density_price_martingale (T : ℝ≥0) (hBmeas : ∀ t, Measurabl
     ∃ (D : Lp ℝ 2 μ) (S : ℝ≥0 → Ω → ℝ),
       (∀ᵐ ω ∂μ, 0 ≤ (D : Ω → ℝ) ω)
         ∧ μ = μ.withDensity (fun ω ↦ ENNReal.ofReal ((D : Ω → ℝ) ω))
-        ∧ (∀ t ≤ T, S t =ᵐ[μ] pricePath hB T hBmeas S₀ σ t)
+        ∧ (∀ t ≤ T, S t =ᵐ[μ] pricePath (hB.isFilteredPreBrownian hBmeas) T S₀ σ t)
         ∧ Martingale S (ItoIntegralL2.natFiltration hBmeas) μ := by
   have hconst : MemLp (fun _ : Ω ↦ (1 : ℝ)) 2 μ := memLp_const 1
-  refine ⟨hconst.toLp _, pricePathCondExp hB T hBmeas S₀ σ, ?_, ?_,
-    fun t _ ↦ pricePathCondExp_ae_eq T hBmeas S₀ σ t,
-    pricePathCondExp_isMartingale T hBmeas S₀ σ⟩
+  refine ⟨hconst.toLp _, pricePathCondExp (hB.isFilteredPreBrownian hBmeas) T S₀ σ, ?_, ?_,
+    fun t _ ↦ pricePathCondExp_ae_eq (hB.isFilteredPreBrownian hBmeas) T S₀ σ t,
+    pricePathCondExp_isMartingale (hB.isFilteredPreBrownian hBmeas) T S₀ σ⟩
   · filter_upwards [hconst.coeFn_toLp] with ω hω
     rw [hω]
     norm_num

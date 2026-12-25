@@ -251,6 +251,7 @@ public import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import MathFinLib.Probability.Jumps.PoissonMaxima
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.DerivativeExtension
 public import MathFinLib.Probability.Analysis.InverseSquareTail
 -- The discrete Itô formula
 public import MathFinLib.Probability.Discrete.DiscreteIto
@@ -263,7 +264,6 @@ public import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFinLib.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Analysis.CountableSpanning
 public import MathFinLib.Probability.Analysis.VarianceRegression
@@ -300,11 +300,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
 -- Covariation of Itô integrals: the bilinear Itô isometry ⟪∫φdB,∫ψdB⟫=⟪φ,ψ⟫ (D1)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 -- The general-integrand Itô integral as an L² martingale on [0,T] (Summit B / B1b)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 -- The deferred time-indexed Itô isometry E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds (B1b refinement)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 -- Continuous modification of the general-integrand Itô process on [0,T] (the gate)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
@@ -381,12 +378,8 @@ public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.ItoSubmartingale
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Infinite
 -- The [0,∞) crown: the unbounded-horizon Itô integral as a continuous local martingale on ℝ≥0
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite
 -- Pathwise discrete Itô identity for `f(x) = x²` (the squaring keystone)
 public import MathFinLib.Probability.Brownian.Ito.ItoSquaringIdentity
 -- Polynomial Itô remainders (x³, x⁴) + the pathwise discrete cubing identity
@@ -400,7 +393,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoRiemannSum
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 -- `𝓕_a`-linearity: a bounded `𝓕_a`-measurable factor passes through `∫₀ᵀ · dB`
 -- when the integrand lives on `(a,T]` (locality of the stochastic integral)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
 -- Summit A: bounded-derivative continuous-time Itô formula in L² (CLM-identified)
 public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 -- Riemann↔CLM bridge for a bounded adapted continuous integrand θ (α4 brick b): ∫θdB CLM
@@ -1733,6 +1725,7 @@ public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
 -- integration by parts for an Itô process and a path of finite variation, jumps included
 public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment

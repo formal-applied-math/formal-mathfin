@@ -151,11 +151,11 @@ theorem coeFn_composeKernel (hφ : MeasurePreserving φ μ' μ)
 
 omit [IsProbabilityMeasure μ] in
 /-- The elementary integral of a rectangle up to time `t`. -/
-theorem itoSimpleProcess_iocSPT (hBm : ∀ t, Measurable (B t)) {a b : ℝ≥0} (hab : a ≤ b)
+theorem itoSimpleProcess_iocSPT {a b : ℝ≥0} (hab : a ≤ b)
     (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[ℱ a] F) (t : ℝ≥0) :
-    itoSimpleProcess hBm (iocSPT ℱ hab hbT hF).val t
+    itoSimpleProcess B (iocSPT ℱ hab hbT hF).val t
       = F.indicator fun ω ↦ B (min b t) ω - B (min a t) ω := by
-  rw [← CommonL2.itoSimple_iocSPT (B := fun s ↦ B (min s t)) ℱ (fun s ↦ hBm _) hab hbT hF]
+  rw [← CommonL2.itoSimple_iocSPT (B := fun s ↦ B (min s t)) ℱ hab hbT hF]
   funext ω
   rw [itoSimpleProcess_apply, CommonL2.itoSimple_apply]
 
@@ -200,13 +200,13 @@ theorem itoProcessCLM_composeKernel (hB : IsFilteredPreBrownian B ℱ μ)
     refine Lp.ext ?_
     let U := (iocSPT ℱ hab hbT hF).val
     have hU (s : ℝ≥0) := hφ.quasiMeasurePreserving.ae_eq_comp
-      (memLp_itoSimpleProcess hB hB.measurable_eval U s).coeFn_toLp
-    filter_upwards [hD (itoSimpleProcessLp hB hB.measurable_eval U (r + t)
-        - itoSimpleProcessLp hB hB.measurable_eval U r),
+      (memLp_itoSimpleProcess hB U s).coeFn_toLp
+    filter_upwards [hD (itoSimpleProcessLp hB U (r + t)
+        - itoSimpleProcessLp hB U r),
       hφ.quasiMeasurePreserving.ae_eq_comp (Lp.coeFn_sub
-        (itoSimpleProcessLp hB hB.measurable_eval U (r + t))
-        (itoSimpleProcessLp hB hB.measurable_eval U r)), hU (r + t), hU r,
-      (memLp_itoSimpleProcess hB' hB'.measurable_eval
+        (itoSimpleProcessLp hB U (r + t))
+        (itoSimpleProcessLp hB U r)), hU (r + t), hU r,
+      (memLp_itoSimpleProcess hB'
         (iocSPT ℱ' hab' hbT' hF').val t).coeFn_toLp] with ω h1 h2 h3 h4 h5
     have hmin (c : ℝ≥0) : B (r + min (c - r) t) (φ ω) - B r (φ ω)
         = B (min c (r + t)) (φ ω) - B (min c r) (φ ω) := by
@@ -235,19 +235,19 @@ theorem itoContinuousMod_composeKernel (hB : IsFilteredPreBrownian B ℱ μ)
     (hφℱ : ∀ t, Measurable[ℱ' t, ℱ (r + t)] φ)
     (hinc : ∀ s t ω, B' t ω - B' s ω = B (r + t) (φ ω) - B (r + s) (φ ω)) (T : ℝ≥0)
     (κ : Lp ℝ 2 (trimMeasureT (μ := μ) (r + T) ℱ)) :
-    ∀ᵐ ω ∂μ', ∀ t ≤ T, itoContinuousMod T hB'.measurable_eval (composeKernel T hφ hφℱ κ) t ω
-      = itoContinuousMod (r + T) hB.measurable_eval κ (r + t) (φ ω)
-        - itoContinuousMod (r + T) hB.measurable_eval κ r (φ ω) := by
-  refine ae_forall_eq_of_continuousOn T (itoContinuousMod_continuousOn hB' T _ hBc' _) ?_
+    ∀ᵐ ω ∂μ', ∀ t ≤ T, itoContinuousMod T B' (composeKernel T hφ hφℱ κ) t ω
+      = itoContinuousMod (r + T) B κ (r + t) (φ ω)
+        - itoContinuousMod (r + T) B κ r (φ ω) := by
+  refine ae_forall_eq_of_continuousOn T (itoContinuousMod_continuousOn hB' T hBc' _) ?_
     fun t ht ↦ ?_
   · filter_upwards [hφ.quasiMeasurePreserving.ae
-      (itoContinuousMod_continuousOn hB (r + T) hB.measurable_eval hBc κ)] with ω h
+      (itoContinuousMod_continuousOn hB (r + T) hBc κ)] with ω h
     have hr : MapsTo (r + ·) (Icc 0 T) (Icc 0 (r + T)) := fun t ht ↦
       ⟨zero_le, add_le_add_right ht.2 r⟩
     exact (h.comp (continuous_const_add r).continuousOn hr).sub continuousOn_const
   · have hmod {s : ℝ≥0} (hs : s ≤ r + T) := hφ.quasiMeasurePreserving.ae_eq_comp
-      (itoContinuousMod_modification hB (r + T) hB.measurable_eval hBc κ hs)
-    filter_upwards [itoContinuousMod_modification hB' T hB'.measurable_eval hBc'
+      (itoContinuousMod_modification hB (r + T) hBc κ hs)
+    filter_upwards [itoContinuousMod_modification hB' T hBc'
         (composeKernel T hφ hφℱ κ) ht, itoProcessCLM_composeKernel hB hB' hφ hφℱ hinc T t κ,
       hφ.quasiMeasurePreserving.ae_eq_comp (Lp.coeFn_sub (itoProcessCLM hB (r + T) (r + t) κ)
         (itoProcessCLM hB (r + T) r κ)), hmod (add_le_add_right ht r), hmod le_self_add]
@@ -294,8 +294,8 @@ theorem localItoMod_transport (hB : IsFilteredPreBrownian B ℱ μ)
     simp only [energyTrunc_apply, stopFactor_apply]
     split_ifs <;> simp
   have hker (n : ℕ) : ∀ᵐ ω ∂μ', ∀ t ≤ T, localItoMod hB' (hint n) t ω
-      = itoContinuousMod (r + T) hB.measurable_eval (energyKernel (μ := μ) hσ n) (r + t) (φ ω)
-        - itoContinuousMod (r + T) hB.measurable_eval (energyKernel (μ := μ) hσ n) r (φ ω) := by
+      = itoContinuousMod (r + T) B (energyKernel (μ := μ) hσ n) (r + t) (φ ω)
+        - itoContinuousMod (r + T) B (energyKernel (μ := μ) hσ n) r (φ ω) := by
     filter_upwards [localItoMod_eq_continuousMod hB' hBc' (hint n)
         (composeKernel T hφ hφℱ (energyKernel hσ n))
         (coeFn_composeKernel hφ hφℱ (coe_energyKernel (μ := μ) hσ n)),
