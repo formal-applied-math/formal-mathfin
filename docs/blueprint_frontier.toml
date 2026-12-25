@@ -1460,3 +1460,523 @@ statement = "Let A be a compact metric space, let b(t, x, a) ∈ ℝⁿ, σ(t, x
 uses = ["def:viscosity-solution", "thm:hjb-viscosity-comparison", "thm:sde-lipschitz-solution", "thm:sde-markov"]
 area = "choice/dynamic"
 family = "diffusions"
+
+[[node]]
+label = "thm:power-utility-distortion"
+title = "Power utility with one stochastic factor: the distortion transformation"
+statement = "Let B, B' be independent Brownian motions, ρ ∈ [−1,1], let a factor solve dY = b(Y)dt + a(Y)(ρ dB + √(1−ρ²) dB'), Y₀ = y, let a stock satisfy dS/S = (r(Y) + σ(Y)λ(Y))dt + σ(Y)dB and a bank account have rate r(Y), with b, a, r, λ bounded continuous, σ > 0 continuous, and the filtration that of (B, B'). Let γ > 0, γ ≠ 1, q = γ/(γ + (1−γ)ρ²), and let f ∈ C^{1,2}([0,T] × ℝ), bounded, bounded away from 0 and with f_y/f bounded, solve f_t + ½a²f_yy + (b + ((1−γ)/γ)ρaλ)f_y + ((1−γ)/q)(r + λ²/(2γ))f = 0, f(T,·) = 1. Then, over all predictable fractions π of wealth in the stock with ∫₀ᵀπ²σ(Y)²dt < ∞ a.s., sup E[X_T^{1−γ}/(1−γ)] with X₀ = x > 0 equals x^{1−γ}/(1−γ) · f(0,y)^q and is attained by π_t = λ(Y_t)/(γσ(Y_t)) + ρ q a(Y_t) f_y(t,Y_t)/(γ σ(Y_t) f(t,Y_t))."
+uses = ["thm:merton-adapted-strategies", "thm:ito-formula-c2", "thm:girsanov-brownian-characterisation"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:long-run-power-utility"
+title = "Long-run power utility through the ergodic HJB equation"
+statement = "Let E ⊂ ℝ be an open interval, r locally Hölder, μ, b of class C^1 and σ, a of class C^2 on E with σ, a > 0 (derivatives locally Hölder), ρ ∈ [−1,1], let a factor solve dY = b(Y)dt + a(Y)dW in E from y, and let a stock satisfy dS/S = (r(Y) + μ(Y))dt + σ(Y)dZ with a bank rate r(Y), where d⟨Z,W⟩ = ρ dt. Let p < 1, p ≠ 0, q = p/(p−1), and let v ∈ C²(E), λ ∈ ℝ solve pr − (q/2)μ²/σ² + ½a²(1 − qρ²)v'² + (b − qρaμ/σ)v' + ½a²v'' = λ. Assume the diffusion on E with diffusion coefficient a and drift b − qρaμ/σ + a²(1 − qρ²)v' does not reach the ends of E, and write P̂ for its law from y. Put π = (μ + ρσa v')/((1−p)σ²), X the wealth from 1 holding the fraction π(Y), and M = exp(−∫r(Y)dt)·ℰ(−∫(μ/σ)dZ + √(1−ρ²)∫a v'(Y)dZ^⊥), where W = ρZ + √(1−ρ²)Z^⊥. Then for every T: E[X_T^p] = e^{λT+v(y)} Ê[e^{−v(Y_T)}] and E[M_T^q]^{1−p} = e^{λT+v(y)} Ê[e^{−v(Y_T)/(1−p)}]^{1−p}, and every predictable fraction with positive wealth X' from 1 has E[X'_T^p]/p ≤ E[M_T^q]^{1−p}/p. If moreover the laws of Y_t under P̂, t ≥ 0, are tight in E and F is bounded above on E, where F = (pr − λ − (q/2)μ²/σ² + (q/2)ρ²a²v'²)e^{−v} if p < 0 and F = (pr − λ − (q/2)μ²/σ² − (q/2)a²(1−ρ²)v'²)e^{−v/(1−p)} if 0 < p < 1, then lim (1/(pT)) log E[X_T^p] = λ/p, and limsup (1/(pT)) log E[X'_T^p] ≤ λ/p for every such X'."
+uses = ["thm:ito-formula-c2", "thm:girsanov-semimartingale", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:long-run-outperformance"
+title = "The best probability of beating a growth rate in the long run"
+statement = "In the Black–Scholes market with bank rate r, stock drift r + σθ, σ > 0, θ ∈ ℝ, let X^π be the wealth from x > 0 of a predictable fraction π with ∫₀ᵀπ²dt < ∞ for every T, and L_T = (1/T) log X^π_T. Then for every ℓ ∈ ℝ, sup_π limsup_{T→∞} (1/T) log P(L_T ≥ ℓ) equals 0 if ℓ ≤ r + θ²/2 and −(√(ℓ−r) − |θ|/√2)² if ℓ > r + θ²/2. For ℓ > r + θ²/2 it is attained, as a limit, by a constant fraction of absolute value √(2(ℓ−r))/σ with the sign of θ (either sign if θ = 0). The risk-sensitive side is limsup (1/T) log sup_π E[(X^π_T)^η] = ηr + ηθ²/(2(1−η)) for η ∈ [0,1), and the value above is the infimum over such η of this function minus ηℓ."
+uses = ["thm:merton-adapted-strategies", "thm:girsanov-brownian-characterisation"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:portfolio-turnpike"
+title = "The portfolio turnpike"
+statement = "In the Black–Scholes market with bank rate r ≥ 0, constant drift μ and volatility σ > 0, let U be an Inada utility on (0,∞) with U'(x)/x^{p−1} → 1 as x → ∞ for some p < 1. For x > 0 and a horizon T let X^T be the optimal wealth from x for sup E[U(X_T)] over nonnegative self-financing wealth, π^T its fraction in the stock, π̂ = (μ − r)/(σ²(1−p)), and X̂ the wealth from x holding the constant fraction π̂. Then for every t ≥ 0, sup_{u≤t} |X^T_u/X̂_u − 1| → 0 and ∫₀ᵗ(π^T_u − π̂)²du → 0 in probability as T → ∞."
+uses = ["thm:complete-market-optimal-wealth", "def:utility-conjugate"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:growth-optimal-minimal-time"
+title = "The numéraire portfolio reaches a level fastest in market time"
+statement = "In a continuous Itô market in discounted prices with a market price of risk λ such that ∫₀ᵗ|λ|² < ∞ for every t and ∫₀^∞|λ|² = ∞ a.s., let X̂ be the numéraire portfolio from 1, so log X̂ = ½∫|λ|²dt + ∫λ dW, and let O_t = ½∫₀ᵗ|λ_s|²ds. For 0 < x < ℓ and a nonnegative self-financing wealth X from x let τ(X) = inf{t : X_t ≥ ℓ}, with O_{τ} = ∞ on {τ = ∞}. Then inf_X E[O_{τ(X)}] = E[O_{τ(xX̂)}] = log(ℓ/x). For constant λ ≠ 0 the numéraire portfolio therefore has the least expected time to reach ℓ, namely log(ℓ/x)/(λ²/2)."
+uses = ["thm:log-optimal-numeraire"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:optimal-relative-arbitrage"
+title = "Optimal relative arbitrage against the market"
+statement = "Let n capitalisations in (0,∞)ⁿ solve dX_i = X_i(b_i(X)dt + Σ_k s_ik(X)dW_k), X(0) = x, with W an n-dimensional Brownian motion, X adapted to the filtration of W, s(·) invertible, θ = s⁻¹b with ∫₀ᵀ|θ(X)|²dt < ∞ a.s., and zero interest rate. Put Σ = X_1 + … + X_n, L = exp(−∫θ·dW − ½∫|θ|²dt), and let u(T,x) be the least w such that some self-financing strategy in the n stocks and cash with nonnegative wealth from wΣ(0) has wealth at least Σ(T) a.s. Then u(T,x) = E[L_T Σ(T)]/Σ(0) ∈ (0,1], the infimum is attained, and a strategy from Σ(0) with nonnegative wealth that ends at least at Σ(T), and above it with positive probability, exists exactly when u(T,x) < 1. If moreover the equation has unique strong solutions from every x and u ∈ C^{1,2}((0,∞) × (0,∞)ⁿ) ∩ C([0,∞) × (0,∞)ⁿ), then ∂_τu = Σ_{ij} a_ij x_i x_j (½∂_ij u + ∂_i u/(x_1+…+x_n)) with a = ssᵀ and u(0,·) = 1; u is the smallest nonnegative classical supersolution with initial value at least 1; and the weights π_i = x_i ∂_i log u(T−t, x) + x_i/(x_1+…+x_n), evaluated at x = X(t), attain u(T,x)."
+uses = ["thm:martingale-representation-vector", "thm:relative-arbitrage-volatility", "thm:ito-formula-continuous-semimartingales"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:robust-asymptotic-growth"
+title = "Robust growth-optimal investment through the principal eigenfunction"
+statement = "Let E ⊂ ℝ^d be open, connected and exhausted by bounded connected C^{2,α} domains with closure in the next, c: E → symmetric positive definite matrices locally C^{2,α}, L = ½Σ c_ij ∂_ij, and λ* = sup{λ : some η ∈ C²(E), η > 0, has Lη = −λη}. Then 0 ≤ λ* < ∞ and some such η* exists for λ = λ*; take η*(x₀) = 1. Let Π be the laws of continuous semimartingales that start at x₀, never leave E and have ⟨X⟩ = ∫c(X)dt; let V be the positive processes 1 + ∫ϑ·dX under all of Π; let g(V;P) be the supremum of γ with P((1/t) log V_t ≥ γ) → 1; and let Π* be the P ∈ Π with P((1/t) log η*(X_t) ≥ −ε) → 1 for all ε > 0. Then V*_t = e^{λ*t}η*(X_t) belongs to V, g(V*;P) ≥ λ* for every P ∈ Π*, and λ* = sup_{V} inf_{P∈Π*} g(V;P) = inf_{P∈Π*} sup_{V} g(V;P)."
+uses = ["thm:ito-formula-local-contdiff"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:long-term-factorisation"
+title = "Permanent and transitory parts of a discount factor"
+statement = "Let X be a Markov chain on a finite set with irreducible transition matrix P, M_0 = 1, M_{t+1}/M_t = m(X_t,X_{t+1}) > 0, and A(i,j) = P(i,j)m(i,j). There are ρ > 0 and φ > 0 with Aφ = ρφ; every positive eigenvector of A is a multiple of φ, with eigenvalue ρ. Then M_t = ρ^t (φ(X_0)/φ(X_t)) N_t where N_t = M_t φ(X_t)/(ρ^t φ(X_0)) is a positive martingale with mean 1, under whose measure X is a Markov chain with transitions P̃(i,j) = A(i,j)φ(j)/(ρφ(i)). The yield of the zero-coupon bond of maturity τ, −(1/τ) log E[M_τ | X_0 = i], tends to −log ρ. If P is also aperiodic, ρ^{−τ} E[M_τ ψ(X_τ) | X_0 = i] → φ(i) Σ_j π̃(j)ψ(j)/φ(j) for every ψ, where π̃ is the stationary law of P̃."
+uses = ["thm:perron-frobenius-markov"]
+area = "valuation/general"
+
+[[node]]
+label = "thm:merton-dual-heat-equation"
+title = "In a complete market the inverse marginal value solves the heat equation"
+statement = "In the Black–Scholes market with zero rate, volatility σ > 0 and Sharpe ratio θ ≠ 0, let U be an Inada utility of class C² with U'' < 0 whose inverse marginal utility I = (U')⁻¹ satisfies I(y) ≤ κ(1 + y^{−α}) for some κ, α > 0, and let M(t,w) be the supremum of E[U(X_T)] over nonnegative self-financing wealth with X_t = w. Let H(t,x) = E[I(exp(−x − θ√(T−t)·Z))], Z standard normal. Then H_t + ½θ²H_xx = 0 with H(T,x) = I(e^{−x}); H(t,·) increases from 0 to ∞; for t < T one has M_w(t,H(t,x)) = exp(−x − θ²(T−t)/2) and M_t = ½θ²M_w²/M_ww; and the optimal amount in the stock at wealth w is −(θ/σ)M_w/M_ww = (θ/σ) H_x(t, H(t,·)⁻¹(w))."
+uses = ["thm:complete-market-optimal-wealth", "def:utility-conjugate", "thm:feynman-kac-heat-eq"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "def:forward-performance"
+title = "Forward performance processes"
+statement = "In a market with self-financing wealth processes, a forward performance is a family of adapted processes U(t,x), x ≥ 0, strictly increasing and strictly concave in x, with U(0,x) deterministic, such that U(t,X_t) is a supermartingale for every admissible nonnegative wealth X with E[U(0,X_0)] finite, and from every initial wealth x there is an admissible X* for which U(t,X*_t) is a martingale."
+uses = ["def:continuous-self-financing"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:time-monotone-forward-performance"
+title = "Time-monotone forward performance built from a measure"
+statement = "Let dS/S = σ_t(λ_t dt + dW) on the Brownian filtration with zero rate, λ predictable and bounded, σ > 0, and A_t = ∫₀ᵗλ². Let ν be a finite nonzero measure supported in [a,b] with 1 < a ≤ b, h(z,s) = ∫ e^{yz − y²s/2} y⁻¹ ν(dy), and u(x,s) = ∫₀ˣ u_x(w,s)dw where u_x(h(z,s),s) = e^{−z+s/2}. Then h_s + ½h_zz = 0, h(·,s) increases from 0 to ∞, u is strictly increasing and strictly concave in x with u_s = u_x²/(2u_xx), and U(t,x) = u(x,A_t) is a forward performance: U(t,X_t) is a supermartingale for every nonnegative self-financing wealth X, and a martingale for X*_t = h(z₀ + A_t + ∫₀ᵗλ dW, A_t), h(z₀,0) = x, which is self-financing with amount λ_t h_z/σ_t in the stock."
+uses = ["def:forward-performance", "thm:ito-formula-c2"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:widder-backward-heat"
+title = "Widder's representation of positive solutions of the backward heat equation"
+statement = "A function u ≥ 0 of class C^{1,2} on (0,∞) × ℝ solves u_t + u_yy = 0 if and only if u(t,y) = ∫ e^{zy − z²t} ν(dz) for a Borel measure ν on ℝ for which the integral is finite for every t > 0 and y ∈ ℝ; the measure is unique."
+uses = ["thm:feynman-kac-heat-eq"]
+area = "probability/analysis"
+
+[[node]]
+label = "thm:merton-jump-diffusion"
+title = "Merton's problem with jumps"
+statement = "Let W be a Brownian motion, N an independent Poisson process of rate Λ ≥ 0 and Y_1, Y_2, … i.i.d. relative jump sizes in (−1, ∞) with E|Y_1| < ∞, independent of (W, N), all for one filtration as for the drivers of a jump-diffusion, and put Q_t = Σ_{i ≤ N_t} Y_i and ν = Λ·law(Y_1). The bank account has the constant rate r and the stock dS/S₋ = μ dt + σ dW + dQ with σ > 0. Let K = {p ∈ ℝ : 1 + p y ≥ 0 for ν-a.e. y}. A strategy is a predictable fraction π with values in K and ∫_0^T π_t² dt < ∞ a.s., and its wealth from x > 0 is dX = X₋ (r dt + π((μ − r) dt + σ dW + dQ)) ≥ 0. Let γ < 1, U(z) = z^γ/γ if γ ≠ 0 and U = log if γ = 0, with U(0) = −∞ if γ ≤ 0, and on K let G(p) = r + p(μ − r) − (1 − γ)σ²p²/2 + ∫ ((1 + p y)^γ − 1)/γ ν(dy), the integrand being log(1 + p y) if γ = 0. Then G has exactly one maximiser p* over K, G(p*) is finite, the constant fraction p* gives the largest value of E U(X_T) among all strategies, its wealth is positive a.s., and that value is x^γ exp(γ G(p*) T)/γ for γ ≠ 0 and log x + G(p*) T for γ = 0."
+uses = ["def:jump-diffusion-drivers", "thm:ito-levy-formula", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "jumps"
+
+[[node]]
+label = "thm:power-utility-constraints"
+title = "Power and log utility with trading constraints (Hu-Imkeller-Müller)"
+statement = "On the filtration generated by finitely many independent Brownian motions B with continuous paths and the null sets, let finitely many stocks have a predictable drift b and volatility σ, both bounded, with σσᵀ uniformly elliptic, let the interest rate be 0 and θ = σᵀ(σσᵀ)⁻¹b. The fractions of wealth ρ_t in the stocks lie in a nonempty closed set A, not necessarily convex, C_t = Aσ_t, and the wealth from x > 0 is dX = X ρσ (dB + θ dt). Let γ < 1, γ ≠ 0, and call ρ admissible if ρσ is predictable with square-integrable paths and, when γ < 0, the family X_τ^γ over stopping times τ ≤ T is uniformly integrable. The backward equation Y_T = 0, dY = −f(t, Z) dt + Z dB with f(t, z) = |z|²/2 + γ|z + θ_t|²/(2(1 − γ)) − γ(1 − γ) dist²((z + θ_t)/(1 − γ), C_t)/2 has exactly one solution with a bounded Y and a square-integrable Z, the largest value of E[X_T^γ/γ] over admissible ρ is x^γ exp(Y_0)/γ, it is attained, and an admissible ρ attains it if and only if ρσ is a nearest point of C to (Z + θ)/(1 − γ) at almost all times. For U = log, over ρ with E∫_0^T |ρσ|² dt < ∞, the largest value of E log X_T is log x + E∫_0^T (|θ|² − dist²(θ_t, C_t))/2 dt, attained exactly when ρσ is a nearest point of C to θ at almost all times."
+uses = ["thm:bsde-quadratic", "thm:exponential-utility-constraints"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:mean-variance-cone"
+title = "Mean-variance selection with holdings in a cone"
+statement = "In a Black-Scholes market with d stocks driven by a d-dimensional Brownian motion W, constant rate r, constant excess drift β ∈ ℝ^d and invertible volatility matrix σ, let K be a closed convex cone in ℝ^d and let the amounts π_t held in the stocks be predictable for the filtration of W, with values in K and E∫_0^T |π|² dt < ∞, so that dX = (rX + π·β) dt + π·σ dW and X_0 = x. Let θ = σ⁻¹β and let θ̂ be the projection of θ on the closed convex cone σᵀK. If θ̂ ≠ 0 and z ≥ x exp(rT), the least variance of X_T among these strategies with E X_T = z is (z − x exp(rT))²/(exp(|θ̂|²T) − 1). It is attained by π_t = (g exp(−r(T − t)) − X_t)⁺ (σᵀ)⁻¹θ̂ with g = (z − x exp((r − |θ̂|²)T))/(1 − exp(−|θ̂|²T)). If θ̂ = 0, every such strategy has E X_T ≤ x exp(rT)."
+uses = ["thm:mean-variance-continuous"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:mean-variance-no-bankruptcy"
+title = "Mean-variance selection without bankruptcy"
+statement = "In the Black-Scholes market with θ = (m − r)/σ ≠ 0, let H = exp(−rT − θW_T − θ²T/2) be the state-price density, x > 0 and z > x exp(rT). There is exactly one pair λ > 0, μ > 0 such that X* = (λ − μH)⁺ satisfies E[H X*] = x and E[X*] = z. X* is the terminal wealth of a square-integrable self-financing strategy from x with nonnegative wealth, and among all such strategies with E X_T = z it has the least variance; every other such strategy with the same variance ends at X* a.s."
+uses = ["thm:mean-variance-continuous", "thm:admissible-replication"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:monotone-mean-variance"
+title = "Monotone mean-variance preferences"
+statement = "For a > 0 and X ∈ L²(P) let MV(X) = E X − (a/2) Var X and V(X) = inf E[ZX] + (E[Z²] − 1)/(2a), the infimum over densities Z ∈ L², Z ≥ 0, E Z = 1. Then V is nondecreasing, V ≥ MV, and there is exactly one κ with E[(κ − X)⁺] = 1/a, for which V(X) = MV(min(X, κ)); hence V(X) = sup{MV(Y) : Y ∈ L², Y ≤ X}, and V(X) = MV(X) if and only if X − E X ≤ 1/a a.s. In the Black-Scholes market with θ = (m − r)/σ, let Z be the density of the risk-neutral measure and X* = x exp(rT) + (exp(θ²T) − Z)/a. Then X* is the terminal wealth of a square-integrable self-financing strategy from x, and among all such terminal wealths it maximises both MV and V, with the common value x exp(rT) + (exp(θ²T) − 1)/(2a)."
+uses = ["thm:mean-variance-continuous"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:stochastic-maximum-principle-sufficient"
+title = "Sufficient stochastic maximum principle"
+statement = "Let W be a Brownian motion, U a nonempty Borel subset of ℝ^k, and dX = b(t, X, u) dt + σ(t, X, u) dW, X_0 = x, a scalar state with progressively measurable controls u for the filtration of W, valued in U. Let b, σ, f be jointly measurable, continuously differentiable in x with bounded derivative, with b(t, 0, u), σ(t, 0, u), f(t, 0, u), ∂_x f(t, 0, u) bounded, and h continuously differentiable with h' of linear growth; maximise J(u) = E[∫_0^T f(t, X_t, u_t) dt + h(X_T)]. Put H(t, x, u, p, q) = b p + σ q + f. For a control û with state X̂ let (p, q) be the square-integrable solution of dp = −∂_x H(t, X̂, û, p, q) dt + q dW, p_T = h'(X̂_T). If h is concave, x ↦ sup_{v ∈ U} H(t, x, v, p_t, q_t) is finite and concave for almost every (t, ω), and H(t, X̂_t, û_t, p_t, q_t) equals that supremum at x = X̂_t for almost every (t, ω), then û maximises J."
+uses = ["thm:bsde-lipschitz", "thm:sde-lipschitz-solution"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:stochastic-maximum-principle"
+title = "Peng's stochastic maximum principle"
+statement = "Let W be a Brownian motion, U a nonempty Borel subset of ℝ^k, not necessarily convex, and dX = b(t, X, u) dt + σ(t, X, u) dW, X_0 = x, a scalar state with progressively measurable controls u for the completed filtration of W, valued in U. Let b, σ, f : [0, T] × ℝ × U → ℝ and h : ℝ → ℝ be bounded, twice continuously differentiable in x with bounded first and second derivatives, and continuous in u together with these derivatives. Let ū maximise J(u) = E[∫_0^T f(t, X_t, u_t) dt + h(X_T)], with state X̄, write b_x, σ_x, … for derivatives along (X̄, ū), and put H(t, x, u, p, q) = b p + σ q + f. Let (p, q) solve −dp = (b_x p + σ_x q + f_x) dt − q dW, p_T = h'(X̄_T), and (P, Q) solve −dP = ((2 b_x + σ_x²) P + 2 σ_x Q + b_xx p + σ_xx q + f_xx) dt − Q dW, P_T = h''(X̄_T). Then for almost every (t, ω) and every v ∈ U: H(t, X̄_t, v, p_t, q_t) − H(t, X̄_t, ū_t, p_t, q_t) + P_t (σ(t, X̄_t, v) − σ(t, X̄_t, ū_t))²/2 ≤ 0."
+uses = ["thm:bsde-lipschitz", "thm:sde-lipschitz-solution"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:linear-quadratic-multiplicative-noise"
+title = "Linear-quadratic control with multiplicative noise"
+statement = "Let (A_t, B_t), t < T, be independent square-integrable random pairs with A_t ∈ ℝ, B_t ∈ ℝ^m, and x_{t+1} = A_t x_t + B_t·u_t from x_0 ∈ ℝ. Let q_t, S_t ∈ ℝ^m, R_t be deterministic with R_t symmetric positive definite and the matrix with blocks q_t, S_tᵀ, S_t, R_t positive semidefinite, and q_T ≥ 0. Let H be a real matrix and d ≥ 0 a vector. A control is admissible if u_t is square integrable, measurable with respect to the pairs before t, and H u_t ≤ d |x_t| a.s.; its cost is E[Σ_{t<T} (q_t x_t² + 2 x_t S_t·u_t + u_tᵀR_t u_t) + q_T x_T²]. Put G⁺_T = G⁻_T = q_T and, for s = ±1 and k with H k ≤ d, g_t^s(k) = q_t + 2 s S_t·k + kᵀR_t k + E[G⁺_{t+1} ((s A_t + B_t·k)⁺)² + G⁻_{t+1} ((s A_t + B_t·k)⁻)²], where y⁻ = max(−y, 0). Each g_t^s has exactly one minimiser k_t^s on {H k ≤ d}; let G⁺_t = g_t⁺(k_t⁺) and G⁻_t = g_t⁻(k_t⁻), both nonnegative. Then the least cost is G⁺_0 (x_0⁺)² + G⁻_0 (x_0⁻)², and the only optimal control is u_t = k_t⁺ x_t⁺ + k_t⁻ x_t⁻. Without the constraint G⁺_t = G⁻_t = G_t = q_t + G_{t+1} E[A_t²] − c_tᵀM_t⁻¹c_t with M_t = R_t + G_{t+1} E[B_t B_tᵀ], c_t = S_t + G_{t+1} E[A_t B_t], and u_t = −M_t⁻¹c_t x_t."
+uses = []
+ground = "Mathlib: conditional expectation, independence, minimisation of a strictly convex coercive function on a closed convex set"
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:utility-shortfall-constraint"
+title = "Optimal terminal wealth under a shortfall constraint"
+statement = "Let H > 0 be a random variable with E H < ∞ (the state-price density of a complete market), x > 0, and U an Inada utility on (0, ∞) with E[H I(yH)] < ∞ and E|U(I(yH))| < ∞ for every y > 0, I = (U')⁻¹. Let the loss function L : (−∞, 0] → ℝ be convex, nondecreasing and continuously differentiable with L(s) = 0 for s ≤ −β, β > 0, so that a terminal wealth X ≥ 0 has shortfall E L(−X). For λ ≥ 0 let I_λ be the inverse of w ↦ U'(w) + λ L'(−w) on (0, ∞). Let m be the infimum of E L(−X) over X ≥ 0 with E[HX] ≤ x, and x₁ > m. Then there are y > 0 and λ ≥ 0 such that X* = I_λ(yH) satisfies E[H X*] = x, E L(−X*) ≤ x₁ and λ (x₁ − E L(−X*)) = 0, and X* is the a.s. unique maximiser of E U(X) over X ≥ 0 with E[HX] ≤ x, E L(−X) ≤ x₁ and U(X) quasi-integrable from below (E U(X)⁻ < ∞)."
+uses = ["thm:complete-market-optimal-wealth", "def:utility-conjugate"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:merton-risk-constraint"
+title = "A risk constraint scales down the Merton proportion"
+statement = "Let finitely many stocks have constant excess drift β and volatility matrix σ with σσᵀ invertible, W a Brownian motion, r the rate, ζ_M = (σσᵀ)⁻¹β the Merton proportions and λ² = βᵀ(σσᵀ)⁻¹β. Let f : ℝ × [0, ∞) → ℝ be convex, continuous and nonincreasing in its first argument, h > f(0, 0), and F = {ζ : f(ζ·β, |σᵀζ|) ≤ h}. Put D = {δ ≥ 0 : f(δλ², δλ) ≤ h} and δ* = min(1, sup D). If λ > 0 then δ* ∈ (0, 1], and ζ* = δ* ζ_M is the only maximiser over F of g(ζ) = r + ζ·β − |σᵀζ|²/2; if λ = 0 the maximum is attained at ζ = 0. Consequently, over predictable proportions ζ_t ∈ F with E∫_0^T |σᵀζ_t|² dt < ∞, whose wealth is dX = X (r dt + ζ·(β dt + σ dW)) from x > 0, the largest value of E log X_T is log x + g(ζ*) T, attained by holding ζ* constant."
+uses = ["thm:merton-portfolio-fraction", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:innovation-brownian-motion"
+title = "The innovation of a noisy observation is a Brownian motion"
+statement = "Let (ℱ_t) satisfy the usual conditions, W be a Brownian motion for it, σ > 0, h a progressive process with E∫₀ᵀ|h_t| dt < ∞, and Y_t = ∫₀ᵗ h_s ds + σW_t. Let (𝒢_t) ⊆ (ℱ_t) be a filtration satisfying the usual conditions to which Y is adapted. There is a 𝒢-progressive process ĥ with ĥ_t = E[h_t | 𝒢_t] almost surely for almost every t ≤ T, and N_t = (Y_t − ∫₀ᵗ ĥ_s ds)/σ is a 𝒢-Brownian motion on [0, T]."
+uses = ["thm:levy-characterization", "def:filtered-brownian-motion"]
+area = "statistics"
+family = "diffusions"
+
+[[node]]
+label = "thm:kalman-bucy-drift-filter"
+title = "The Kalman–Bucy filter of a Gaussian drift"
+statement = "Let B and W be independent Brownian motions, μ₀ a normal variable of mean m₀ and variance v₀ ≥ 0 independent of them, dμ = α(δ − μ) dt + β dB with α, δ, β real, β ≥ 0, and R_t = ∫₀ᵗ μ_s ds + σW_t with σ > 0. Let (𝒢_t) be the usual augmentation of the filtration of R. Let γ solve γ′ = −2αγ + β² − γ²/σ², γ₀ = v₀, and let m solve dm = α(δ − m) dt + (γ_t/σ²)(dR − m dt), m₀ as given. Then for every t ≥ 0 the conditional law of μ_t given 𝒢_t is normal with mean m_t and the deterministic variance γ_t, and N_t = (R_t − ∫₀ᵗ m_s ds)/σ is a 𝒢-Brownian motion. If α > 0 then γ_t tends to σ√(α²σ² + β²) − ασ² as t → ∞."
+uses = ["thm:innovation-brownian-motion", "thm:ito-product-rule"]
+area = "statistics"
+family = "diffusions"
+
+[[node]]
+label = "thm:wonham-filter"
+title = "Wonham's filter of a finite-state Markov drift"
+statement = "Let (ℱ_t) satisfy the usual conditions, Q = (q_{ij}) be a generator on a finite set {1, …, D}, and Y an adapted right-continuous process with left limits in that set such that 1{Y_t = i} − ∫₀ᵗ q_{Y_s i} ds is an ℱ-martingale for every i. Let W be an ℱ-Brownian motion, a : {1, …, D} → ℝ, σ > 0, R_t = ∫₀ᵗ a(Y_s) ds + σW_t and (𝒢_t) the usual augmentation of the filtration of R. Then there are continuous 𝒢-adapted processes p^i with p^i_t = P(Y_t = i | 𝒢_t) for every t; with â = Σ_i a(i)p^i the process N_t = (R_t − ∫₀ᵗ â_s ds)/σ is a 𝒢-Brownian motion; and p^i_t = P(Y₀ = i) + ∫₀ᵗ Σ_k q_{ki} p^k_s ds + ∫₀ᵗ p^i_s (a(i) − â_s)/σ dN_s."
+uses = ["thm:innovation-brownian-motion", "thm:martingale-representation", "thm:girsanov-brownian-characterisation"]
+area = "statistics"
+
+[[node]]
+label = "thm:log-utility-partial-information"
+title = "The log-optimal portfolio when the drift is not observed"
+statement = "Let (ℱ_t) satisfy the usual conditions, W be an ℱ-Brownian motion, r real, σ > 0, x > 0, μ an ℱ-progressive process with E∫₀ᵀ μ_t² dt < ∞, and dS/S = μ dt + σ dW. Let (𝒢_t) ⊆ (ℱ_t) satisfy the usual conditions with S adapted to it, and μ̂ a progressive version of E[μ_t | 𝒢_t]. For a 𝒢-progressive fraction π with ∫₀ᵀ π² dt < ∞ almost surely let dX/X = (r + π(μ − r)) dt + πσ dW, X₀ = x. Then π* = (μ̂ − r)/σ² is such a fraction, E[log X_T] exists in [−∞, ∞) for every π and is largest at π*, where it equals log x + rT + E∫₀ᵀ (μ̂_t − r)²/(2σ²) dt. It falls short of the value for the filtration ℱ by exactly E∫₀ᵀ (μ_t − μ̂_t)² dt/(2σ²)."
+uses = ["thm:innovation-brownian-motion", "thm:merton-adapted-strategies", "def:continuous-self-financing"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:jacod-initial-enlargement"
+title = "Initial enlargement of a Brownian filtration under Jacod's condition"
+statement = "Let (ℱ_t) be the usual augmentation of the filtration of a Brownian motion B, L a random variable with values in a standard Borel space and law λ, and T ∈ (0, ∞]. Suppose that for every t < T the conditional law of L given ℱ_t is almost surely absolutely continuous with respect to λ. Then there are jointly measurable p_t(l) ≥ 0 and α_t(l), t < T, such that for λ-almost every l the process p(l) is a continuous martingale with p_t(l) = 1 + ∫₀ᵗ p_s(l)α_s(l) dB_s and p_t(l) λ(dl) is the conditional law of L given ℱ_t; moreover ∫₀ᵗ α_s(L)² ds < ∞ almost surely, and B_t − ∫₀ᵗ α_s(L) ds is, on [0, T), a Brownian motion independent of L for the usual augmentation of ℱ_t ∨ σ(L). For L = B_{T₀} and T = T₀ one has α_t(l) = (l − B_t)/(T₀ − t)."
+uses = ["thm:martingale-representation", "thm:girsanov-brownian-characterisation", "thm:levy-characterization", "def:filtered-brownian-motion"]
+area = "probability/martingales"
+family = "diffusions"
+
+[[node]]
+label = "thm:insider-log-utility"
+title = "An insider with logarithmic utility gains the mutual information"
+statement = "In the setting of thm:jacod-initial-enlargement let r be real, σ > 0, x > 0, μ a bounded ℱ-progressive process and dS/S = μ dt + σ dB. Let t < T, or t = T if the condition of Jacod holds up to T, let 𝒢 be the enlarged filtration and B̃ = B − ∫α(L) ds. The insider chooses 𝒢-progressive fractions π with ∫₀ᵗ π² ds < ∞, with dX/X = (r + π(μ − r)) ds + πσ (dB̃ + α(L) ds). The supremum of E[log X_t] over those π for which it is defined equals the supremum over ℱ-progressive fractions plus I(L; ℱ_t) = E[log p_t(L)] = ½E∫₀ᵗ α_s(L)² ds, all in [0, ∞], where I is the mutual information; when finite it is attained at π = ((μ − r)/σ + α(L))/σ. If L takes countably many values and is ℱ_T-measurable, I(L; ℱ_T) is the entropy of L; if L = B_{T₀} and t < T₀, I(L; ℱ_t) = ½ log(T₀/(T₀ − t))."
+uses = ["thm:jacod-initial-enlargement", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:robust-merton-saddle-point"
+title = "Merton's problem with uncertain drift and volatility"
+statement = "Let Θ be a compact convex set of pairs (m, S), m ∈ ℝᵈ and S a symmetric positive definite d×d matrix, r real, 𝟏 the vector of ones, R > 0, R ≠ 1, δ real, A > 0, T > 0, x > 0, and (m*, S*) a minimiser over Θ of (m − r𝟏)ᵀS⁻¹(m − r𝟏), with minimum h. A model is a pair of progressive processes (μ, σ) with (μ_t, σ_tσ_tᵀ) ∈ Θ; wealth follows dX/X = (r + πᵀ(μ − r𝟏) − κ) dt + πᵀσ dW, X₀ = x, with π progressive, ∫|π|² dt < ∞, and κ ≥ 0 the consumption per unit of wealth, ∫κ dt < ∞. Let J = E[∫₀ᵀ e^{−δt} U(κ_tX_t) dt + A U(X_T)] with U(z) = z^{1−R}/(1−R). Put k = (1 − R)(r + h/(2R)) and g(t) = A^{1/R} e^{k(T−t)/R} + ∫ₜᵀ e^{k(s−t)/R} e^{−δs/R} ds. Then π* = S*⁻¹(m* − r𝟏)/R, κ*_t = e^{−δt/R}/g(t) and the constant model (m*, S*) form a saddle point: J(π*, κ*; μ, σ) ≥ J(π*, κ*; m*, S*) ≥ J(π, κ; m*, S*) for every model and every strategy, and the common value is g(0)^R x^{1−R}/(1−R). Hence sup inf = inf sup."
+uses = ["thm:merton-adapted-strategies", "thm:merton-portfolio-fraction", "thm:ito-formula-predictable-coefficients"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:robust-discrete-utility-maximisation"
+title = "An optimal strategy exists for robust utility in discrete time"
+statement = "(1) One period: let 𝔓 be any nonempty set of probabilities on (Ω, 𝒜), Y : Ω → ℝᵈ measurable and U : ℝ → [−∞, ∞) concave, upper semicontinuous, nondecreasing and bounded above; if h·Y ≥ 0 𝔓-quasi-surely implies h·Y = 0 𝔓-quasi-surely, then for every x some h* ∈ ℝᵈ attains sup over h of inf over P ∈ 𝔓 of E_P U(x + h·Y). (2) T periods: let Ω = Ω₁ᵀ with Ω₁ Polish, S an adapted ℝᵈ-valued process with S_t Borel on Ω₁ᵗ, and 𝔓 the products P₀⊗…⊗P_{T−1} of universally measurable selectors P_t of nonempty convex sets 𝒫_t(ω) of laws on Ω₁ with analytic graph; strategies are predictable for the universal completions. Assume that (H·S)_T ≥ 0 𝔓-quasi-surely implies (H·S)_T = 0 𝔓-quasi-surely. Let U : (0, ∞) → ℝ be concave, nondecreasing and bounded above, U(0) = U(0+), and x > 0. Then the supremum of inf over P ∈ 𝔓 of E_P U(x + (H·S)_T), over H with x + (H·S)_t ≥ 0 quasi-surely for all t, is finite and attained."
+uses = ["thm:discrete-utility-maximisation", "thm:robust-dynamic-programming-step", "def:conditional-laws", "thm:one-period-utility-maximisation"]
+area = "choice/dynamic"
+
+[[node]]
+label = "def:prospect-theory-value"
+title = "The value of a payoff under cumulative prospect theory"
+statement = "For utilities u₊, u₋ : [0, ∞) → [0, ∞), nondecreasing with u(0) = 0, and probability distortions w₊, w₋ : [0, 1] → [0, 1], nondecreasing with w(0) = 0 and w(1) = 1, the value of a random variable X under P is V(X) = V₊(X) − V₋(X) with V₊(X) = ∫₀^∞ w₊(P(u₊(X⁺) > y)) dy and V₋(X) = ∫₀^∞ w₋(P(u₋(X⁻) > y)) dy, defined when not both are infinite. It depends only on the law of X, and with w₊ = w₋ = id and both terms finite it is E[u₊(X⁺) − u₋(X⁻)]."
+uses = ["def:expected-utility"]
+area = "choice/preferences"
+
+[[node]]
+label = "thm:prospect-theory-well-posedness"
+title = "When a prospect-theory portfolio problem has a finite value"
+statement = "Let ρ > 0 with E ρ = 1 have a continuous distribution function and finite moments of every positive and negative order. In def:prospect-theory-value take u₊(z) = z^α, u₋(z) = z^β, w₊(p) = p^γ, w₋(p) = p^δ with α, β > 0 and γ, δ ∈ (0, 1], fix x₀ and maximise V(X) over X with E[ρ|X|] < ∞, E[ρX] = x₀ and V₋(X) < ∞. (1) If α > β, or α > γ, or β < δ, the supremum is +∞. (2) If α < β, α < γ and δ < β, the supremum is finite. (3) Under the conditions of (2), if the space carries a uniform variable independent of ρ, the supremum is attained."
+uses = ["def:prospect-theory-value", "def:quantile"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:prospect-theory-optimal-portfolio"
+title = "The optimal payoff of a prospect-theory investor in a complete market"
+statement = "Let ρ > 0 be integrable with continuous distribution function F, x₀ ≥ 0, α ∈ (0, 1), k > 0, and w₊, w₋ increasing differentiable bijections of [0, 1] with F⁻¹(z)/w₊′(z) nondecreasing on (0, 1). Consider X bounded below with E[ρX] = x₀ and V(X) = ∫₀^∞ w₊(P((X⁺)^α > y)) dy − k∫₀^∞ w₋(P((X⁻)^α > y)) dy. Let φ(c) = E[(w₊′(F(ρ))/ρ)^{1/(1−α)} ρ 1{ρ ≤ c}], assume φ(∞) < ∞, and for c with 0 < F(c) < 1 let k(c) = k w₋(1 − F(c)) / (φ(c)^{1−α} (E[ρ 1{ρ > c}])^α). If inf k(c) ≥ 1, then X* = (x₀/φ(∞)) (w₊′(F(ρ))/ρ)^{1/(1−α)} is optimal and V(X*) = φ(∞)^{1−α} x₀^α. If inf k(c) < 1, the supremum of V is +∞."
+uses = ["def:prospect-theory-value", "thm:quantile-transform", "def:quantile"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:non-concave-utility-concavification"
+title = "A non-concave utility and its concave envelope give the same optimal payoff"
+statement = "Let h > 0 be an integrable random variable whose law has no atoms, x > 0, and U : [0, ∞) → [−∞, ∞) nondecreasing, upper semicontinuous, finite on (0, ∞), with limsup U(z)/z ≤ 0 as z → ∞; let U** be its smallest concave majorant. Let y > 0 and X* ≥ 0 be such that X* maximises z ↦ U**(z) − y h z almost surely, E[hX*] = x and E|U**(X*)| < ∞. Then U(X*) = U**(X*) almost surely, and X* maximises both E U(X) and E U**(X) over X ≥ 0 with E[hX] ≤ x (the expectations being defined in [−∞, ∞)), so the two values are equal."
+uses = ["def:utility-conjugate"]
+area = "choice/preferences"
+
+[[node]]
+label = "thm:utility-duality-bounded-endowment"
+title = "Utility duality with a bounded random endowment"
+statement = "Let S be a locally bounded semimartingale in ℝᵈ on [0, T], with trivial 𝓕₀ and an equivalent local martingale measure, let e ∈ L^∞(𝓕_T), let U be an Inada utility on (0, ∞) with asymptotic elasticity below 1, extended by U(0) = U(0+) and U = −∞ on (−∞, 0), and let u(x) = sup E U(x + (H·S)_T + e) over predictable H with H·S bounded below by a constant. Let 𝒟 be the set of finitely additive probabilities Q on 𝓕_T, zero on null sets, with ⟨Q, g⟩ ≤ 0 for every g ∈ L^∞ with g ≤ (H·S)_T for such an H; write Q^r for the countably additive part of Q, V(y) = sup_{c>0}(U(c) − cy), v(y) = inf_{Q∈𝒟} (E V(y dQ^r/dP) + y⟨Q, e⟩) and x₀ = sup_{Q∈𝒟} ⟨Q, −e⟩. Assume u(x) < ∞ for some x > x₀. Then u = −∞ on (−∞, x₀); u and v are finite and continuously differentiable on (x₀, ∞) and (0, ∞); u(x) = inf_{y>0}(v(y) + xy) for x > x₀ and v(y) = sup_{x>x₀}(u(x) − xy) for y > 0; each v(y) is attained, with the same countably additive part for all minimisers; and for x > x₀ and y = u′(x) some H as above has x + (H·S)_T + e = I(y dQ^r/dP), I = (U′)⁻¹, where Q attains v(y), and this wealth attains u(x)."
+uses = ["thm:kramkov-schachermayer", "def:utility-conjugate", "thm:jump-superhedging"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:utility-duality-whole-line"
+title = "Utility duality for utilities on the whole real line"
+statement = "Let S be a locally bounded semimartingale in ℝᵈ on [0, T], e ∈ L^∞(𝓕_T), and U : ℝ → ℝ strictly concave, increasing and continuously differentiable with U(0) > 0, U′(−∞) = ∞, U′(∞) = 0, liminf_{x→−∞} xU′(x)/U(x) > 1 and limsup_{x→∞} xU′(x)/U(x) < 1. Let V(y) = sup_x (U(x) − xy), and let ℳ be the set of probabilities Q ≪ P under which S is a local martingale and E V(y dQ/dP) < ∞ for some y > 0; assume ℳ nonempty. Call H permissible when H·S is a supermartingale under every Q ∈ ℳ. Then sup over permissible H of E U((H·S)_T + e) equals the minimum over y ≥ 0 and Q ∈ ℳ of E V(y dQ/dP) + y E_Q e, it is less than U(∞), it equals the supremum over H with H·S bounded below, and the measure y dQ at the minimum is unique and not zero. If some member of ℳ is equivalent to P, then the minimising Q is equivalent to P, and some permissible H has (H·S)_T + e = (U′)⁻¹(y dQ/dP) at the minimiser (y, Q); it attains the supremum and E_Q (H·S)_T = 0."
+uses = ["thm:kramkov-schachermayer", "thm:jump-superhedging"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:consumption-investment-duality"
+title = "Utility duality for consumption with a stochastic clock"
+statement = "Let S be a semimartingale in ℝᵈ on [0, ∞) with trivial 𝓕₀, such that for every T the terminal values X_T of the wealths X = 1 + H·S ≥ 0 are bounded in probability. Let κ be an adapted, nondecreasing, càdlàg clock with κ₀ = 0, κ_∞ ≤ A for a constant A and P(κ_∞ > 0) > 0. Let U(t, ω, x) be optional in (t, ω) and, in x > 0, strictly concave, strictly increasing and continuously differentiable with U′(0+) = ∞ and U′(∞) = 0, with V(t, ω, y) = sup_{x>0}(U(t, ω, x) − xy). Let 𝒜(x) be the optional c ≥ 0 with x + H·S ≥ ∫c dκ for some H; let 𝒵 be the positive càdlàg local martingales Z with Z₀ = 1 and ZX a local martingale for every wealth X = 1 + H·S ≥ 0; let 𝒴(y) be the closure, in dκ × P measure, of the optional Y ≥ 0 with Y ≤ yZ for some Z ∈ 𝒵. Put u(x) = sup_{c∈𝒜(x)} E∫U(t, c_t) dκ_t and v(y) = inf_{Y∈𝒴(y)} E∫V(t, Y_t) dκ_t, an expectation whose negative part is infinite being −∞ in u and its positive part infinite +∞ in v. If v(y) < ∞ for all y > 0 and u(x) > −∞ for all x > 0, then u and v are finite and conjugate; u and −v are strictly concave, strictly increasing, continuously differentiable and satisfy the Inada conditions; both optimisers exist and are unique; for y = u′(x) the dual optimiser is U′(t, ĉ_t) dκ × P-almost everywhere and E∫ĉ Ŷ dκ = xy; and v(y) = inf_{Z∈𝒵} E∫V(t, yZ_t) dκ_t."
+uses = ["thm:abstract-utility-duality", "thm:bipolar-l0", "thm:optional-decomposition-jumps", "def:utility-conjugate"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:utility-maximisation-stability"
+title = "The optimal wealth depends continuously on preferences and beliefs"
+statement = "Let S be a locally bounded semimartingale in ℝᵈ on [0, T] with an equivalent local martingale measure, U and Uₙ Inada utilities on (0, ∞) with Uₙ → U pointwise, and Pₙ probabilities equivalent to P with Pₙ → P in total variation. Let Vₙ be the conjugate of Uₙ and assume that some equivalent local martingale measure Q makes the family (dPₙ/dP) Vₙ⁺(y dQ/dPₙ), n ∈ ℕ, uniformly P-integrable for every y > 0. Let u(x; U, P) be the supremum of E_P U(X_T) over wealths X = x + H·S ≥ 0 and v(y; U, P) = sup_{x>0} (u(x; U, P) − xy). Then for xₙ → x > 0 and yₙ → y > 0 the values u(xₙ; Uₙ, Pₙ), v(yₙ; Uₙ, Pₙ) and their derivatives in x and y converge to those of (U, P), and the optimal terminal wealths converge in probability."
+uses = ["thm:kramkov-schachermayer", "def:utility-conjugate"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:power-utility-value-derivative"
+title = "The derivative of the power utility value in the market price of risk"
+statement = "Let 𝓕₀ be trivial, M a continuous local martingale on [0, T], λ and λ′ progressive with ∫λ²d⟨M⟩ and ∫λ′²d⟨M⟩ finite, R^ε = M + ∫(λ + ελ′) d⟨M⟩, p < 0, and u(ε) the supremum of E X_T^p/p over the wealths X = x·ℰ(∫π dR^ε), π progressive with ∫π²d⟨M⟩ < ∞. Assume ∫₀ᵀ λ′²d⟨M⟩ ∈ L^{1−p} and ∫₀ᵀ λ′ dR⁰ ∈ L^s for some s > 1 − p. Let X̂ be the optimal wealth for ε = 0 and dP̃/dP = (X̂_T^p/p)/u(0). Then the right derivative of u at 0 exists and equals p u(0) E_{P̃}[∫₀ᵀ λ′ dR⁰]."
+uses = ["thm:kramkov-schachermayer", "thm:log-optimal-numeraire"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:opportunity-process"
+title = "The opportunity process of power utility"
+statement = "Let 𝓕₀ be trivial, R a semimartingale in ℝᵈ with ΔRⁱ > −1 such that S = ℰ(R) has an equivalent σ-martingale measure, D adapted càdlàg with 0 < k₁ ≤ D ≤ k₂, p < 1 with p ≠ 0, and x > 0. A pair (π, c) is admissible when π is predictable and R-integrable, c ≥ 0 is optional, X = x + ∫X₋π dR − ∫c ds satisfies X > 0 and X₋ > 0, and c_T = X_T is consumed at the end. Maximise J(c) = E[∫₀ᵀ D_t c_t^p/p dt + D_T c_T^p/p] and assume the supremum finite. Then there is a unique càdlàg semimartingale L with L_t X_t^p/p = ess sup E[∫_t^T D_s c̃_s^p/p ds + D_T c̃_T^p/p | 𝓕_t] over admissible c̃ which agree with c up to t, for every admissible (π, c); L_T = D_T; for J(c) > −∞ the process L X^p/p + ∫₀^· D_s c_s^p/p ds is a supermartingale, and it is a martingale exactly when (π, c) is optimal; an optimal pair (π̂, ĉ) exists, with ĉ_t = (D_t/L_t)^{1/(1−p)} X̂_t for dt × P-almost every (t, ω); and L X̂^{p−1} solves the dual problem."
+uses = ["thm:consumption-investment-duality", "def:utility-conjugate"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:mutual-fund-numeraire"
+title = "A mutual fund theorem: one fund replicates what every investor wants"
+statement = "Let S be a locally bounded semimartingale in ℝᵈ (discounted prices) on [0, T] with an equivalent local martingale measure, let N be the wealth from 1 that maximises E log X_T over wealths X ≥ 0, with that supremum finite, and assume 1/N is a martingale. Let M = 1 + H·S be a wealth such that every bounded f, measurable for the usual augmentation of the filtration of N at T, is c + ∫₀ᵀ h dM for a constant c and an h with ∫h dM bounded. Then for every Inada utility U on (0, ∞) with asymptotic elasticity below 1 and every x > 0 with finite value, the optimal wealth is x + ∫k dM for a predictable k. In particular, when dSⁱ/Sⁱ = μⁱ dt + Σⱼ σⁱʲ dWʲ with constant μ and σ, σσᵀ invertible, interest rate r and an n-dimensional Brownian motion W, every such investor holds in the stocks amounts of the form φ_t (σσᵀ)⁻¹(μ − r1) with a real process φ."
+uses = ["thm:kramkov-schachermayer", "thm:log-optimal-numeraire", "thm:martingale-representation"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:arrow-debreu-equilibrium"
+title = "Existence and uniqueness of an Arrow–Debreu equilibrium with additive utilities"
+statement = "Let (Ω, 𝓕, μ) be a probability space and for m = 1, …, M let U_m(c, ω) be measurable in ω and, for c > 0, strictly increasing, strictly concave and continuously differentiable with ∂_c U_m → ∞ at 0 and → 0 at ∞, with U_m(0, ω) = U_m(0+, ω) ∈ [−∞, ∞). Let endowments e_m ≥ 0, none almost surely 0, have total Λ > 0 almost surely. An equilibrium is a ζ > 0 with E[ζΛ] < ∞ and c_m ≥ 0 with Σc_m = Λ such that E|U_m(c_m)| < ∞ and c_m maximises E U_m(c) over c ≥ 0 with E[ζ(c − e_m)] = 0, E U_m(c) being −∞ when its negative part is not integrable. An equilibrium exists if and only if there are a_m ≥ 0 with Σa_m = Λ and E[|U_m(a_m)| + ∂_c U_m(a_m) Λ] < ∞ for all m, and in particular when E|U_m(sΛ)| < ∞ for all s ∈ (0, 1] and all m. In that last case, if c ↦ c ∂_c U_m(c, ω) is nondecreasing for every m except possibly one, the equilibrium allocation (c_m) is unique and ζ is unique up to a positive factor."
+uses = ["thm:pareto-risk-sharing", "def:expected-utility"]
+ground = "Mathlib: integration on a probability space; a fixed-point lemma on the simplex (Knaster-Kuratowski-Mazurkiewicz), which Mathlib does not have yet"
+area = "choice/equilibrium"
+
+[[node]]
+label = "thm:follmer-schweizer-decomposition"
+title = "The Föllmer–Schweizer decomposition and local risk minimisation"
+statement = "Under the usual conditions, let S = S₀ + M + ∫d⟨M⟩λ be a continuous price in ℝᵈ, M a continuous square-integrable martingale and λ predictable with K_T = ∫₀ᵀ λᵀ d⟨M⟩ λ bounded by a constant. Then every ξ ∈ L²(𝓕_T) is ξ = H₀ + ∫₀ᵀ β dS + L_T with H₀ ∈ L²(𝓕₀), β predictable with E∫₀ᵀ βᵀd⟨M⟩β < ∞, and L a square-integrable martingale with L₀ = 0 and ⟨L, Mⁱ⟩ = 0 for every i; H₀, the integral β·S and L are unique. The strategy which holds β and has the value V_t = H₀ + ∫₀ᵗ β dS + L_t is the only one with V_T = ξ whose cost V − ∫β dS is a square-integrable martingale orthogonal to M. The density ℰ(−∫λ dM)_T is that of an equivalent martingale measure P̂, and V_t = E_P̂[ξ | 𝓕_t]."
+uses = ["thm:kunita-watanabe-decomposition", "thm:variance-optimal-hedge-jumps"]
+area = "valuation/general"
+
+[[node]]
+label = "thm:quantile-efficient-hedging"
+title = "Quantile hedging and efficient hedging in a complete market"
+statement = "In the complete market of one stock with bounded predictable coefficients and volatility bounded away from 0 on the Brownian filtration, discounted, with pricing measure Q and Z = dQ/dP, let H ≥ 0 be an 𝓕_T-measurable claim with E_Q H < ∞, let 0 < x < E_Q H, and let V range over the terminal values of nonnegative self-financing wealths with initial capital x. (1) If c > 0 satisfies E_Q[H 1{cZH < 1}] = x, then the replication of H 1{cZH < 1} from x maximises P(V ≥ H). (2) Let l : [0, ∞) → [0, ∞) be strictly convex, increasing and continuously differentiable with l(0) = 0, l′(0) = 0, l′(∞) = ∞ and E l(H) < ∞, and I = (l′)⁻¹. Then there is exactly one c > 0 with E_Q[(H − I(cZ))⁺] = x, and V = (H − I(cZ))⁺ is the unique such terminal value that minimises E l((H − V)⁺)."
+uses = ["thm:complete-market-optimal-wealth"]
+area = "valuation/general"
+family = "diffusions"
+
+[[node]]
+label = "thm:superreplication-proportional-costs"
+title = "Superreplication under proportional transaction costs"
+statement = "In the market of def:proportional-cost-market with ask price S, bid price (1 − λ)S and trivial 𝓕₀, let S and the filtration be constant after T, and for every μ ∈ (0, 1) let there be a μ-consistent price system for S. Call a self-financing strategy admissible when its liquidation value is bounded below by a constant at all times. Then for every 𝓕_T-measurable g bounded below and every real x, some admissible strategy starting with x in cash and no shares ends, after T, with at least g in cash and no shares, if and only if E[Z⁰_T g] ≤ x for every λ-consistent price system (Z⁰, Z¹) with Z⁰₀ = 1."
+uses = ["def:proportional-cost-market"]
+area = "valuation/general"
+
+[[node]]
+label = "thm:extended-hjb-verification"
+title = "Verification by the extended Hamilton–Jacobi–Bellman system"
+statement = "Let U ⊂ ℝᵏ be compact and let b(s, z, u) ∈ ℝⁿ and σ(s, z, u) (an n × d matrix) be continuous on [0, T] × ℝⁿ × U and Lipschitz in (z, u) with one constant. Under a feedback u(s, z) ∈ U that is continuous and Lipschitz in z, X solves dX = b(s, X, u(s, X)) ds + σ(s, X, u(s, X)) dW from z at time t. Let H(t, y, s, z, u) and F(t, y, z) be continuous with polynomial growth in the state variables, let G(y, w) be continuous and differentiable in w with D_w G continuous, and put J(t, x, u) = E_{t,x}[∫_t^T H(t, x, s, X_s, u(s, X_s)) ds + F(t, x, X_T)] + G(x, E_{t,x}[X_T]). Write A^u φ = ∂_s φ + b(·, u)·∇_z φ + ½ tr(σσᵀ(·, u) ∇²_z φ). Let û be such a feedback, let g: [0, T] × ℝⁿ → ℝⁿ and, for each (t, y), f(·, ·; t, y): [0, T] × ℝⁿ → ℝ be C^{1,2} with derivatives of polynomial growth, such that A^û g = 0 and g(T, z) = z, and A^û f(s, z; t, y) + H(t, y, s, z, û(s, z)) = 0 and f(T, z; t, y) = F(t, y, z). Suppose that for every (t, x) with t < T the value û(t, x) maximises over u ∈ U the sum H(t, x, t, x, u) + A^u f(t, x; t, x) + D_w G(x, g(t, x)) A^u g(t, x), the operator acting on (s, z) only. Then J(t, x, û) = f(t, x; t, x) + G(x, g(t, x)), and û is an equilibrium: for every (t, x) with t < T and every u ∈ U, if u^h applies the constant u on [t, t + h) and û afterwards, then liminf_{h ↓ 0} (J(t, x, û) − J(t, x, u^h))/h ≥ 0."
+uses = ["def:equilibrium-control", "thm:sde-lipschitz-solution", "thm:ito-formula-predictable-coefficients"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:non-exponential-discounting-merton"
+title = "Merton's problem with non-exponential discounting: the equilibrium strategy"
+statement = "Let a stock have the return (r + μ) dt + σ dW with σ > 0, the bank account the rate r, and let h: [0, T] → (0, ∞) be C¹ with h(0) = 1. Wealth solves dX = X(r + πμ − k) dt + Xπσ dW, where π is the fraction in the stock and k ≥ 0 the consumption per unit of wealth. Let a > 0, γ < 1, U(c) = c^γ/γ for γ ≠ 0 and U = log for γ = 0, and at (t, x) let J = E[∫_t^T h(s − t) U(k_s X_s) ds + a h(T − t) U(X_T)]. Put K = γ(r + μ²/(2(1 − γ)σ²)). There is exactly one continuous λ: [0, T] → (0, ∞) with λ(t)^{γ−1} = ∫_t^T h(s − t) λ(s)^γ exp(∫_t^s (K − γλ)) ds + a h(T − t) exp(∫_t^T (K − γλ)); for γ = 0 it is λ(t) = 1/(∫_0^{T−t} h + a h(T − t)). The policy π = μ/((1 − γ)σ²), k = λ(t) is an equilibrium: for every t < T, x > 0 and every bounded progressively measurable (π′, k′) with k′ ≥ 0 used on [t, t + ε), the policy being followed afterwards, liminf_{ε ↓ 0} (J(candidate) − J(deviation))/ε ≥ 0. Its value from (t, x) is λ(t)^{γ−1} x^γ/γ when γ ≠ 0. For h(s) = e^{−δs} it is Merton's optimal policy."
+uses = ["def:equilibrium-control", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:lq-open-loop-equilibrium"
+title = "Open-loop equilibria of time-inconsistent linear-quadratic control"
+statement = "Let W be a d-dimensional Brownian motion with its augmented filtration and dX = (A X + Bᵀu + b) ds + Σ_j (C^j X + D^j u + σ^j) dW^j, X_0 = x_0 ∈ ℝⁿ, u square integrable with values in ℝˡ, where A is deterministic and bounded, B, C^j, D^j are bounded progressively measurable and b, σ^j are square integrable. Let Q, R be bounded progressively measurable with symmetric positive semidefinite values, G symmetric positive semidefinite, h symmetric, μ₁ an n × n matrix, μ₂ ∈ ℝⁿ, and J(t, x; u) = ½E_t[∫_t^T (XᵀQX + uᵀRu) ds + X_TᵀGX_T] − ½(E_t X_T)ᵀ h (E_t X_T) − (μ₁x + μ₂)ᵀ E_t X_T, with X started from x at t. A control u* with state X* is an open-loop equilibrium if for every t < T and every square-integrable F_t-measurable v, liminf_{ε ↓ 0} (J(t, X*_t; u* + v 1_{[t,t+ε)}) − J(t, X*_t; u*))/ε ≥ 0 almost surely. For each t let (p(·; t), k(·; t)) solve on [t, T] the equation dp = −(Aᵀp + Σ_j C^{jᵀ}k^j + Q X*) ds + Σ_j k^j dW^j, p(T; t) = G X*_T − h E_t X*_T − μ₁X*_t − μ₂, and put Λ(s; t) = B_s p(s; t) + Σ_j D_s^{jᵀ} k^j(s; t) + R_s u*_s. Then k does not depend on t, Λ(s; t) = λ₁(s) + λ₂(s)ξ_t with λ₁ square integrable, λ₂ bounded and ξ continuous, and u* is an open-loop equilibrium if and only if Λ(s; s) = λ₁(s) + λ₂(s)ξ_s = 0 for almost every s, almost surely."
+uses = ["thm:bsde-lipschitz"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:habit-formation-reduction"
+title = "Additive habits reduce to a time-separable problem"
+statement = "On a filtered probability space let H be a positive adapted process with E∫_0^T H_t dt < ∞, let α, δ, z ≥ 0 be constants, and for a progressively measurable consumption rate c ≥ 0 with locally integrable paths let the habit solve Z′ = δc − αZ, Z_0 = z. Call c feasible from x if c ≥ Z and E∫_0^T H_t c_t dt ≤ x. Put w_t = e^{(δ−α)t}, ĉ = c − Z and Γ_t = H_t + δ E[∫_t^T e^{(δ−α)(s−t)} H_s ds | F_t]. Then c ↦ ĉ is a bijection from the processes with c ≥ Z onto the nonnegative progressively measurable processes, with inverse c = ĉ + Z and Z_t = z w_t + δ∫_0^t w_{t−s} ĉ_s ds, and E∫H c dt = E∫Γ ĉ dt + z E∫H w dt. So c is feasible from x exactly when E∫Γ ĉ ≤ x − z E∫H w. Let U be an Inada utility on (0, ∞), U(0) = U(0+), with inverse marginal utility I, let x > z E∫H w, and let y > 0 satisfy E∫Γ_t I(yΓ_t) dt = x − z E∫H w with E∫|U(I(yΓ_t))| dt < ∞. Then ĉ* = I(yΓ) gives a consumption c* = ĉ* + Z that attains the maximum of E∫_0^T U(c_t − Z_t) dt over the feasible c whose expected utility is defined, and it is the only maximiser."
+uses = ["def:utility-conjugate"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:epstein-zin-utility"
+title = "Existence and uniqueness of Epstein–Zin utility"
+statement = "Let γ > 1, ψ > 1, δ > 0, θ = (1 − γ)/(1 − 1/ψ) (negative), and f(c, v) = δθ v [(c/((1 − γ)v)^{1/(1−γ)})^{1−1/ψ} − 1] for c ≥ 0 and (1 − γ)v > 0. On the augmented filtration of a d-dimensional Brownian motion let c ≥ 0 be a progressively measurable consumption rate and c_T a terminal consumption with E∫_0^T e^{−δs} c_s^{1−1/ψ} ds < ∞ and E[c_T^{1−γ}] < ∞. Then the backward equation Y_t = e^{−δθT} c_T^{1−γ} + ∫_t^T δθ e^{−δs} c_s^{1−1/ψ} Y_s^{1−1/θ} ds − ∫_t^T Z dW has exactly one solution with Y continuous, strictly positive and of class D and ∫_0^T |Z|² ds < ∞ almost surely; and V_t = e^{δθt} Y_t/(1 − γ) satisfies V_t = E[∫_t^T f(c_s, V_s) ds + c_T^{1−γ}/(1 − γ) | F_t] for every t."
+uses = ["def:stochastic-differential-utility", "thm:bsde-lipschitz", "thm:bsde-comparison"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:epstein-zin-merton"
+title = "Merton's problem with Epstein–Zin utility"
+statement = "Let γ > 1, ψ > 1, δ > 0, x > 0, a stock with return (r + μ) dt + σ dW, σ > 0, and a bank account of rate r. A strategy is a progressively measurable fraction π in the stock and consumption rate c ≥ 0 with wealth W > 0 solving dW = W(r + πμ) dt + Wπσ dW_t − c dt, W_0 = x; it is permissible if E∫_0^T e^{−δs} c_s^{1−1/ψ} ds < ∞, E[W_T^{1−γ}] < ∞ and W^{1−γ} is of class D. Let V_0 be the Epstein–Zin utility of consumption c with terminal consumption W_T. Put R = r + μ²/(2γσ²), ν = δψ + (1 − ψ)R, θ = (1 − γ)/(1 − 1/ψ), and let g solve g′ = g² − νg on [0, T] with g(T) = δ^ψ (1/g solves a linear equation, so g exists and is positive). Then the largest value of V_0 over permissible strategies is (x^{1−γ}/(1 − γ)) (g(0)/δ^ψ)^{−θ/ψ}, attained by π = μ/(γσ²) and c_t = g(t) W_t."
+uses = ["thm:epstein-zin-utility", "thm:merton-adapted-strategies"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:multiperiod-crra-consumption"
+title = "Consumption and investment over several periods with power utility"
+statement = "Let R_f > 0 and let R_1, …, R_N be identically distributed gross returns in ℝᵈ, adapted, R_{n+1} independent of F_n. Let B be a set of portfolios π with ρ_π(R) = R_f + π·(R − R_f 1) > 0 almost surely. Wealth is W_{n+1} = (W_n − c_n) ρ_{π_n}(R_{n+1}) with W_0 > 0, adapted c_n ∈ [0, W_n] and adapted π_n ∈ B. Let β > 0, γ > 0, γ ≠ 1, U(c) = c^{1−γ}/(1 − γ), U(0) = −∞ if γ > 1, and let π* ∈ B maximise E[U(ρ_π(R_1))] with m = E[ρ_{π*}(R_1)^{1−γ}] finite. Put d_N = 1 and d_n^{1/γ} = 1 + (β m d_{n+1})^{1/γ}. Then the largest value of E[Σ_{n<N} βⁿ U(c_n) + β^N U(W_N)] is d_0 U(W_0), attained by π_n = π* and c_n = W_n d_n^{−1/γ}. For U = log, if E[log⁺ ρ_π(R_1)] is bounded over π ∈ B and π* maximises E[log ρ_π(R_1)] with E|log ρ_{π*}(R_1)| < ∞, the optimum is π_n = π* and c_n = W_n/(1 + β + … + β^{N−n})."
+uses = []
+ground = "Mathlib: conditional expectation of a function of an independent variable, MeasureTheory.condExp and ProbabilityTheory.IndepFun"
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:relative-performance-equilibrium"
+title = "Nash equilibrium of investors who care about relative wealth"
+statement = "Let n ≥ 2, let B, W¹, …, Wⁿ be independent Brownian motions, the rate zero, and let agent i trade only a stock with dSⁱ/Sⁱ = μ_i dt + ν_i dWⁱ + σ_i dB, μ_i > 0, ν_i, σ_i ≥ 0, ν_i + σ_i > 0, up to T. Strategies are progressively measurable with E∫_0^T |πⁱ|² dt < ∞; a profile is a Nash equilibrium if no agent gains by changing only its own strategy. Let δ_i > 0 and θ_i ∈ [0, 1]. (CARA) With πⁱ the amount in the stock, Xⁱ the wealth and agent i maximising E[−exp(−(Xⁱ_T − θ_i X̄_T)/δ_i)], X̄ = (1/n)Σ_k X^k, put d_i = σ_i² + ν_i²(1 − θ_i/n), φ = (1/n)Σ δ_kμ_kσ_k/d_k and η = (1/n)Σ θ_kσ_k²/d_k. Then η ≤ 1; if η < 1 there is exactly one equilibrium in constant strategies, πⁱ = δ_iμ_i/d_i + θ_iσ_i φ/(d_i(1 − η)), and if η = 1 there is none. (CRRA) With πⁱ the fraction of wealth in the stock, positive initial wealth, U_i(x) = x^{1−1/δ_i}/(1 − 1/δ_i) (log if δ_i = 1) and agent i maximising E[U_i(Xⁱ_T X̃_T^{−θ_i})], X̃ = (Π_k X^k)^{1/n}, put d_i = σ_i² + ν_i²(1 + (δ_i − 1)θ_i/n), φ = (1/n)Σ δ_kμ_kσ_k/d_k and η = (1/n)Σ θ_k(δ_k − 1)σ_k²/d_k. Then 1 + η > 0 and there is exactly one equilibrium in constant strategies, πⁱ = δ_iμ_i/d_i − θ_i(δ_i − 1)σ_i φ/(d_i(1 + η))."
+uses = ["thm:merton-exponential-constraints", "thm:merton-adapted-strategies", "thm:girsanov-brownian-characterisation"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:holmstrom-milgrom-linear-contract"
+title = "The optimal contract is linear (Holmström–Milgrom)"
+statement = "Let B be a Brownian motion on [0, T] with its augmented filtration, σ, κ, R_A, R_P > 0, w_0 ∈ ℝ, X = σB the output and M ≥ 1/κ. An effort is a progressively measurable a with |a| ≤ M; it changes the law to P^a with density ℰ(∫(a/σ) dB)_T, under which X has drift a. A contract is an F_T-measurable payment ξ with E[exp(p|ξ|)] < ∞ for all p, E the expectation under the law of B. The agent maximises E^a[−exp(−R_A(ξ − ∫_0^T κa_t²/2 dt))]. Every contract has an optimal effort a(ξ), unique up to null sets. Among the contracts with agent's value at least −exp(−R_A w_0) the principal maximises E^{a(ξ)}[−exp(−R_P(X_T − ξ))]. Put z* = (1 + R_Pκσ²)/(1 + (R_A + R_P)κσ²). The only optimal contract is ξ* = w_0 + (z*² T/2)(R_Aσ² − 1/κ) + z* X_T, and it induces the constant effort z*/κ. The principal's value is −exp(R_P(w_0 − T m)) with m = z*/κ − z*²/(2κ) − R_Aσ²z*²/2 − R_Pσ²(1 − z*)²/2."
+uses = ["thm:girsanov-brownian-characterisation", "thm:martingale-representation", "thm:bsde-quadratic", "thm:bsde-comparison"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:dynamic-programming-measurable-selection"
+title = "The dynamic programming principle by measurable selection"
+statement = "Let E be a Polish space, Ω = C([0, ∞), E) with the canonical process X, its filtration and the shifts θ_t, and for each x ∈ E let P^x be a nonempty set of laws on Ω with X_0 = x, such that the graph {(x, μ): μ ∈ P^x} is analytic. Let T be a class of finite stopping times such that for every μ ∈ P^x and τ ∈ T: (i) the conditional law of θ_τ X given F_τ belongs to P^{X_τ}, μ-almost surely; (ii) for every universally measurable y ↦ ν_y ∈ P^y, the law μ ⊗_τ ν of the path that follows μ up to τ and then an independent path drawn from ν_{X_τ} belongs to P^x. Let G: Ω → [0, ∞] be Borel with G ∘ θ_τ = G ρ-almost surely for every ρ ∈ P^x and τ ∈ T, and v(x) = sup_{μ ∈ P^x} E^μ[G]. Then v is upper semianalytic, for every ε > 0 there is a universally measurable y ↦ ν_y ∈ P^y with E^{ν_y}[G] ≥ min(v(y) − ε, 1/ε), and v(x) = sup_{μ ∈ P^x} E^μ[v(X_τ)] for every x ∈ E and τ ∈ T."
+uses = ["def:upper-semianalytic", "thm:analytic-selection", "thm:robust-dynamic-programming-step"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:singular-tracking-band"
+title = "Keeping a Brownian deviation small with proportional costs: reflect in a band"
+statement = "Let α, σ, k_u, k_d > 0 and x₀³ = 3α²(k_u + k_d)/(4σ²), a = σ²x₀²/2. (1) There are exactly one real a and one function w ∈ C²(ℝ), bounded below, with w(0) = 0, such that max{a − σ²x²/2 − α²w″(x)/2, w′(x) − k_d, −w′(x) − k_u} = 0 for all x; this a is the one above, w′ is a cubic on [−x₀, x₀] and w is affine with slope −k_u on the left and k_d on the right of it. (2) For a Brownian motion W and adapted nondecreasing right-continuous processes U, D started from 0 before time 0, let X = x + αW + U − D. The infimum over (U, D) of limsup_{T→∞} (1/T) E[∫₀ᵀ σ²X_t²/2 dt + k_u U_T + k_d D_T] equals a, and it is attained by jumping into [−x₀, x₀] at time 0 and then reflecting X at ±x₀."
+uses = ["thm:reflected-sde-solution", "thm:ito-formula-jumps"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:small-cost-consumption-expansion"
+title = "Small proportional costs: the value of the Merton consumption problem falls like the cost to the power two thirds"
+statement = "One stock dS = S(μ dt + σ dW), σ > 0, a bank account with rate r ≥ 0, utility U(c) = c^(1−γ)/(1−γ) with γ > 0, γ ≠ 1, discount rate β > 0. Assume π = (μ − r)/(γσ²) ∈ (0, 1) and c_M = (β − (1 − γ)(r + (μ − r)²/(2γσ²)))/γ > 0. Money in the bank X and in the stock Y follow dX = (rX − c) dt + dM − (1 + ε³) dL, dY = Y dS/S + dL − (1 + ε³) dM, with c ≥ 0 progressive and L, M adapted nondecreasing right-continuous transfers started from 0 before time 0; a strategy is admissible when for all t both X_t + Y_t/(1 + ε³) ≥ 0 and Y_t + X_t/(1 + ε³) ≥ 0. Let v^ε(x, y) be the supremum of E∫₀^∞ exp(−βt) U(c_t) dt from (x, y). Then for x, y > 0, with z = x + y, ρ₀ = (3γ²π²(1 − π)²/2)^(1/3) and u₀ = σ²ρ₀²/(2γ c_M^(1+γ)), as ε → 0: v^ε(x, y) = c_M^(−γ) z^(1−γ)/(1−γ) − ε² u₀ z^(1−γ) + o(ε²)."
+uses = ["def:proportional-cost-market", "thm:merton-consumption", "def:viscosity-solution", "thm:singular-tracking-band"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:small-cost-cara-ito-price"
+title = "Small proportional costs for an Itô price and exponential utility: the cube-root band"
+statement = "Bond price 1, stock a positive Itô process S traded at ask (1+ε)S and bid (1−ε)S, horizon T, U(x) = −exp(−px), p > 0, initial cash and stock value (x_B, x_S), x = x_B + x_S, admissible strategies being predictable, of finite variation, self-financing with liquidation wealth bounded below. Assume an equivalent local martingale measure of finite relative entropy exists, let Q be the minimal entropy one and φ the frictionless optimal number of shares; assume φ and ϱ = d⟨φ⟩/d⟨S⟩ are Itô processes and ϱ never vanishes. With R = ln S, π = φS, η = ϱS⁴, assume that π, η, 1/η, the drifts of π and η, d⟨R⟩/dt, its inverse, d⟨π⟩/dt and d⟨η⟩/dt have E_Q sup_{t≤T} |·|ⁿ < ∞ for every n, that the covariation densities of R, π, η are continuous, and that E_Q exp(9p |∫₀ᵀ φ dS|) < ∞. Put Δ = (3ϱSε/(2p))^(1/3). Then there is a strategy φ^ε = φ + D, D ∈ [−Δ, Δ], started at the projection of x_S/S_0 on [φ_0 − Δ_0, φ_0 + Δ_0] and buying only when D = −Δ, selling only when D = Δ, and stopping times τ_ε (first time liquidation wealth is more than 1 away from x + ∫φ dS or exceeds ε^(−4/3) in absolute value, at most T) with P(τ_ε = T) → 1, such that trading φ^ε until τ_ε and liquidating there is optimal up to o(ε^(2/3)) in expected utility, and the best certainty equivalent with costs equals CE(x + ∫₀ᵀ φ dS) − (p/2) E_Q∫₀ᵀ Δ_t² d⟨S⟩_t + o(ε^(2/3)), where CE(Z) = −(1/p) ln E exp(−pZ)."
+uses = ["def:proportional-cost-market", "thm:exponential-entropy-duality", "thm:reflected-sde-solution"]
+area = "choice/dynamic"
+family = "diffusions"
+
+[[node]]
+label = "thm:small-price-impact-tracking"
+title = "Small quadratic costs: trade towards the frictionless position at a rate of order one over the square root of the cost"
+statement = "Let dS = μ_S(Y) dt + σ_S(Y) dW¹, dY = μ_Y(Y) dt + σ_Y(Y) d(ρW¹ + √(1−ρ²) W²), (W¹, W²) a Brownian motion, ρ ∈ [−1, 1], the four coefficients smooth, bounded with all derivatives, σ_S, σ_Y bounded away from 0. Let U(x) = −exp(−ηx), η > 0, and let v⁰(t, y, x) and θ⁰(t, y) be the value and the optimal number of shares of the problem sup E U(x + ∫_t^T θ dS) without costs; let Q have density proportional to U′(X⁰_T), X⁰ the optimal wealth. With price impact λ > 0 the position is θ_s = ϑ + ∫_t^s θ̇, θ̇ progressive and square integrable, θ bounded, the wealth is X_s = x + ∫_t^s θ dS − λ∫_t^s θ̇² dr, and v^λ(t, y, x, ϑ) = sup E[U(X_T) − √λ U′(X_T) σ_S(Y_T) √(η/2) (θ_T − θ⁰(T, Y_T))²]. Then, as λ → 0, v^λ(t, y, x, ϑ) = v⁰(t, y, x − √λ C(t, y, ϑ)) + o(√λ), where C = √(η/2) (E_Q∫_t^T σ_S(Y_r) σ_Y(Y_r)² (∂_y θ⁰(r, Y_r))² dr + σ_S(y)(ϑ − θ⁰(t, y))²), the expectation being for Y started at y at time t; and the feedback θ̇_s = √(η σ_S(Y_s)²/(2λ)) (θ⁰(s, Y_s) − θ_s) attains v^λ up to o(√λ)."
+uses = ["thm:hjb-verification", "thm:feynman-kac-variable-coefficient", "thm:ito-formula-c2"]
+area = "choice/trading"
+family = "diffusions"
+
+[[node]]
+label = "thm:liquidation-singular-bsde"
+title = "Optimal liquidation with random costs: the value is Y x², where Y explodes at the end"
+statement = "On the augmented filtration of a finite-dimensional Brownian motion W let η and λ be bounded progressive processes with η ≥ η₀ > 0 and λ ≥ 0, and let T > 0. There is exactly one pair (Y, Z) on [0, T) with Y ≥ 0 adapted and continuous, E sup_{t≤τ} Y_t² + E∫₀^τ |Z_t|² dt < ∞ for every τ < T, Y_t = Y_τ + ∫_t^τ (λ_s − Y_s²/η_s) ds − ∫_t^τ Z_s dW_s for 0 ≤ t ≤ τ < T, and Y_t → ∞ a.s. as t → T. There are constants 0 < c₀ ≤ c₁ with c₀/(T−t) ≤ Y_t ≤ c₁/(T−t). For t < T and x real, over progressive ξ with E∫_t^T ξ² ds < ∞ such that X_s = x − ∫_t^s ξ dr ends at X_T = 0, the essential infimum of E[∫_t^T (η_s ξ_s² + λ_s X_s²) ds | F_t] equals Y_t x², and it is attained by ξ_s = Y_s X_s/η_s."
+uses = ["thm:bsde-lipschitz", "thm:bsde-comparison", "thm:ito-product-rule"]
+area = "choice/trading"
+family = "diffusions"
+
+[[node]]
+label = "def:irreversible-investment-problem"
+title = "Irreversible investment: capacity that can only be added"
+statement = "A filtered probability space with the usual conditions, a discount rate r > 0, an initial capacity y > 0 and a profit π(ω, t, c) ≥ 0, progressive in (ω, t), and for every (ω, t) strictly concave and nondecreasing in c ≥ 0, continuously differentiable on (0, ∞) with π_c → ∞ at 0; for every ε > 0 there is a progressive K with π(t, c) ≤ εc + K_t and E∫₀^∞ exp(−rt) K_t dt < ∞. A plan is an adapted, left-continuous, nondecreasing process ν with ν_0 = 0 and E∫_{[0,∞)} exp(−rt) dν_t < ∞; its value is J(ν) = E∫₀^∞ exp(−rt) π(t, y + ν_t) dt − E∫_{[0,∞)} exp(−rt) dν_t."
+uses = []
+ground = "Mathlib: conditional expectation, stopping times, Stieltjes measures of monotone functions, concave functions"
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:irreversible-investment-first-order"
+title = "First-order conditions for irreversible investment"
+statement = "In the irreversible investment problem of def:irreversible-investment-problem, a plan ν maximises J if and only if (a) E[∫_τ^∞ exp(−rs) π_c(s, y + ν_s) ds | F_τ] ≤ exp(−rτ) a.s. for every finite stopping time τ, and (b) E∫_{[0,∞)} (∫_t^∞ exp(−rs) π_c(s, y + ν_s) ds − exp(−rt)) dν_t = 0. There is at most one maximiser."
+uses = ["def:irreversible-investment-problem"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:irreversible-investment-base-capacity"
+title = "Invest just enough to keep capacity above the running maximum of a base capacity"
+statement = "In the irreversible investment problem of def:irreversible-investment-problem, let ℓ > 0 be an optional process with E[∫_τ^∞ exp(−rs) π_c(s, sup_{τ≤u<s} ℓ_u) ds | F_τ] = exp(−rτ) for every finite stopping time τ. If ν_t = (sup_{0≤u<t} ℓ_u − y)⁺ (ν_0 = 0) is finite and E∫_{[0,∞)} exp(−rt) dν_t < ∞, then ν is the optimal plan."
+uses = ["thm:irreversible-investment-first-order"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:singular-verification"
+title = "Verification theorem for singular control"
+statement = "Let μ, σ: ℝ → ℝ be Lipschitz, f ≥ 0 continuous, β, k₊, k₋ > 0, and for adapted nondecreasing right-continuous ξ⁺, ξ⁻ started from 0 before time 0 let dX = μ(X) dt + σ(X) dW + dξ⁺ − dξ⁻, X from x, and J(x, ξ) = E[∫₀^∞ exp(−βt) f(X_t) dt + ∫_{[0,∞)} exp(−βt)(k₊ dξ⁺_t + k₋ dξ⁻_t)]. Let w ∈ C²(ℝ) have bounded derivative and satisfy min{σ²w″/2 + μw′ − βw + f, k₊ + w′, k₋ − w′} ≥ 0. Call ξ admissible if E∫₀^t σ(X_s)² ds < ∞ for every t and exp(−βT) E w(X_T) → 0. Then w(x) ≤ J(x, ξ) for every admissible ξ. If an admissible ξ is such that σ²w″/2 + μw′ − βw + f vanishes at X_t for almost every t, the continuous part of ξ⁺ increases only when w′(X) = −k₊, that of ξ⁻ only when w′(X) = k₋, and at every jump time w(X_t) − w(X_{t−}) = −k₊Δξ⁺_t − k₋Δξ⁻_t, then w(x) = J(x, ξ)."
+uses = ["thm:ito-formula-jumps", "thm:hjb-verification-infinite-horizon"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:singular-control-optimal-stopping"
+title = "The derivative of a convex singular control problem is an optimal stopping problem"
+statement = "On a filtered probability space with the usual conditions let h(ω, t, x) ≥ 0 be progressive in (ω, t), strictly convex, nondecreasing and continuously differentiable in x ≥ 0 with h(t, 0) = 0, and E∫₀^∞ (h(t, x) + x h_x(t, x)) dt < ∞ for every x > 0; let κ > 0 be adapted, continuous and of class (D), and κ_∞ = liminf κ_t. For x > 0 a control is an adapted, nondecreasing, right-continuous ν with ν_{0−} = 0 and ν ≤ x; let V(x) be the infimum of E[∫₀^∞ h(t, x − ν_t) dt + ∫_{[0,∞)} κ_t dν_t]. For y > 0 let u(y) be the infimum over stopping times τ ≤ ∞ of E[∫₀^τ h_x(t, y) dt + κ_τ]. Then V(x) = ∫₀ˣ u(y) dy, so V′ = u. If τ*(y) is the first time the Snell envelope (from below) of the reward of this stopping problem meets the reward, then τ* is nonincreasing in y and the right-continuous version of ν_t = (x − inf{y > 0 : τ*(y) ≤ t})⁺ is optimal, and it is the only optimal control."
+uses = ["thm:snell-envelope-continuous"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:dividend-finite-horizon"
+title = "Dividends over a finite horizon: the barrier moves and the derivative of the value is a stopping value"
+statement = "Let μ, σ, r > 0, T > 0, λ = 2μ/σ². A surplus X_s = x + μs + σW_s − D_s pays dividends D (adapted, nondecreasing, right-continuous, D_{0−} = 0, keeping X ≥ 0) until the ruin time γ, the first time X ≤ 0, and V(t, x) = sup_D E∫_{[0, γ∧(T−t)]} exp(−rs) dD_s. With S_s = sup_{u≤s} (−μu + σW_u) and U(t, x) = sup over stopping times τ ≤ T − t of E exp(λ(S_τ − x)⁺ − rτ), one has V(t, x) = ∫₀ˣ U(t, y) dy. There is a continuous nonincreasing b on [0, T] with b > 0 on [0, T) and b(T) = 0 such that paying D_s = sup_{u≤s} (x + μu + σW_u − b(t+u))⁺ (with the initial jump (x − b(t))⁺) is optimal."
+uses = ["thm:dividend-barrier-brownian", "thm:running-minimum-drift", "thm:snell-envelope-continuous"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:reflected-bsde"
+title = "Reflected backward equations: existence, uniqueness and the link with optimal stopping"
+statement = "On the augmented filtration of a finite-dimensional Brownian motion W let ξ be square integrable and F_T-measurable, f(ω, t, y, z) predictable, Lipschitz in (y, z) with E∫₀ᵀ f(t,0,0)² dt < ∞, and S an adapted continuous process with E sup (S⁺)² < ∞ and S_T ≤ ξ. There is exactly one triple (Y, Z, K) with Y adapted continuous, E sup Y² < ∞, Z predictable with E∫|Z|² < ∞, K adapted continuous nondecreasing with K_0 = 0 and E K_T² < ∞, such that Y_t = ξ + ∫_t^T f(s, Y_s, Z_s) ds + K_T − K_t − ∫_t^T Z dW, Y ≥ S and ∫₀ᵀ (Y − S) dK = 0. If f does not depend on (y, z), then Y_t is the essential supremum over stopping times τ with values in [t, T] of E[∫_t^τ f ds + S_τ 1{τ<T} + ξ 1{τ=T} | F_t], attained at the first time after t at which Y = S, or at T."
+uses = ["thm:bsde-lipschitz", "thm:snell-envelope-continuous"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:optimal-switching"
+title = "Optimal switching is a system of reflected backward equations"
+statement = "On the augmented filtration of a finite-dimensional Brownian motion take regimes i = 1, …, m, progressive running rewards ψ^i with E∫₀ᵀ |ψ^i|² dt < ∞, square integrable F_T-measurable terminal rewards ξ^i, and adapted continuous switching costs c_ij with E sup c_ij² < ∞, c_ii = 0, c_ij ≥ κ > 0 for i ≠ j, and ξ^i ≥ max_{j≠i} (ξ^j − c_ij(T)). There is exactly one family (Y^i, Z^i, K^i), with the integrability of thm:reflected-bsde, such that Y^i_t = ξ^i + ∫_t^T ψ^i ds + K^i_T − K^i_t − ∫_t^T Z^i dW, Y^i_t ≥ max_{j≠i} (Y^j_t − c_ij(t)) and ∫ (Y^i − max_{j≠i}(Y^j − c_ij)) dK^i = 0. A switching strategy from i at time t is a nondecreasing sequence of stopping times τ_n ∈ [t, T] with F_{τ_n}-measurable new regimes, finitely many switches and square integrable total cost; Y^i_t is the essential supremum over such strategies of E[∫_t^T ψ^{a_s}_s ds + ξ^{a_T} − Σ costs paid | F_t], where a is the current regime, and it is attained by switching each time the value of the current regime meets its obstacle."
+uses = ["thm:reflected-bsde"]
+area = "choice/dynamic"
