@@ -22,7 +22,7 @@ handles. This file proves the limit such a branch must reach, at the level of th
 closed forms.
 
 At `ξ = 0` the variance follows the deterministic ODE `dv = κ(θ − v)dt`, whose solution is
-`vasicekDeterministic v₀ θ κ` (`Models/Rates/Vasicek`), and the transform tends to the
+`vasicekSDEMean v₀ θ κ` (`Models/Rates/VasicekSDE`), and the transform tends to the
 Black–Scholes real moment with total variance
 `W = ∫₀^τ v(s) ds = v₀B(τ) + θ(τ − B(τ))`, `B(τ) = (1 − e^{−κτ})/κ` — `vasicekIntegratedMean`
 and `vasicekBondB` from `Models/Rates/VasicekBondPrice` (with `hasDerivAt_vasicekBondB` from

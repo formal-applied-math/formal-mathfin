@@ -9,6 +9,7 @@ public import MathFinLib.Models.BlackScholes.Call
 public import MathFinLib.Models.BlackScholes.Put
 public import MathFinLib.Models.BlackScholes.PutGreeks
 public import MathFinLib.Models.BlackScholes.PDE
+public import MathFinLib.Pricing.ParityBounds
 public import Mathlib.Algebra.Order.Star.Real
 
 /-!
@@ -41,8 +42,8 @@ theorem reduces to a one-liner.
 |------------------------------------|----------------------------------------|
 | `bsCallFormula_le_S`                         | `Phi ≤ 1` + `Phi ≥ 0` (direct)         |
 | `bsPutFormula_le_K_disc`                    | `Phi ≤ 1` + `Phi ≥ 0` (direct)         |
-| `bsCallFormula_ge_forward_lower_bound`       | parity + `bsPutFormula_nonneg`                  |
-| `bsPutFormula_ge_intrinsic_no_arb`          | parity + `bsCallFormula_nonneg`                  |
+| `bsCallFormula_ge_forward_lower_bound`       | `value_europeanCall_ge_of_integral`      |
+| `bsPutFormula_ge_intrinsic_no_arb`          | `value_europeanPut_ge_of_integral`        |
 | `bsCallFormula_strict_gt_immediate_exercise` | forward lb + `exp(-rT) < 1` for `rT>0` |
 | `box_spread_identity`              | subtract two parities                  |
 
@@ -205,33 +206,50 @@ lemma bsPutFormula_le_K_disc (K r σ : ℝ) (S τ : ℝ) (hS : 0 ≤ S) (hK : 0 
   have h_second : 0 ≤ S * Phi (-bsd1 S K r σ τ) := mul_nonneg hS h_Φnegd1
   linarith
 
-/-! ### The four parity-driven corollaries (one-line proofs each) -/
+/-! ### The lower bounds, as instances of the model-free ones -/
 
-/-- **Forward lower bound**: `S − K · e^{−rτ} ≤ bsCallFormula`. By parity
-`bsCallFormula = bsPutFormula + S − K · e^{−rτ}` and `bsPutFormula ≥ 0`. -/
+/-- Under `BSCallHyp` the discounted terminal price is integrable with mean the spot. -/
+private lemma integrable_integral_discounted_bsTerminal {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {Q : Measure Ω} [IsProbabilityMeasure Q] {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
+    (h : BSCallHyp Q S_0 K r σ T Z) :
+    Integrable (fun ω ↦ Real.exp (-(r * T)) * bsTerminal S_0 r σ T (Z ω)) Q ∧
+      ∫ ω, Real.exp (-(r * T)) * bsTerminal S_0 r σ T (Z ω) ∂Q = S_0 := by
+  refine ⟨(integrable_bsTerminal h.Z_law S_0 r σ T).const_mul _, ?_⟩
+  rw [integral_const_mul, expected_terminal_eq_forward h.toLognormalHyp, mul_left_comm,
+    ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
+
+/-- **Forward lower bound**: `S − K · e^{−rτ} ≤ bsCallFormula`. It is the model-free bound
+`value_europeanCall_ge_of_integral` at the lognormal terminal price. -/
 theorem bsCallFormula_ge_forward_lower_bound
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ T Z) :
     S_0 - K * Real.exp (-(r * T)) ≤ bsCallFormula K r σ S_0 T := by
-  have h_par := bsPutFormula_eq_bsCallFormula K r σ S_0 T
-  have h_pos := bsPutFormula_nonneg h
-  linarith
+  obtain ⟨hi, hm⟩ := integrable_integral_discounted_bsTerminal h
+  have hv := Contracts.value_europeanCall_ge_of_integral (Q := Q) (K := K) (T := T.toNNReal)
+    (D := fun _ ↦ Real.exp (-(r * T))) (X := fun _ _ ω ↦ bsTerminal S_0 r σ T (Z ω))
+    (Real.exp_pos _).le hi hm
+  refine (le_max_left _ _).trans (hv.trans_eq ?_)
+  rw [bsCallFormula_eq_riskNeutralExpectation h, Contracts.europeanCall,
+      Contracts.Contract.value_pay]
+  simp [Contracts.europeanCallPayoff, Contracts.Payoff.eval, Contracts.scenarioAt]
 
-/-- **Intrinsic-style put lower bound**: `K · e^{−rτ} − S ≤ bsPutFormula`. By parity
-`bsPutFormula = bsCallFormula + K · e^{−rτ} − S` and `bsCallFormula ≥ 0`. The "dual" of the call's
-forward
-lower bound. -/
+/-- **Intrinsic-style put lower bound**: `K · e^{−rτ} − S ≤ bsPutFormula`. It is the model-free
+bound `value_europeanPut_ge_of_integral` at the lognormal terminal price. -/
 theorem bsPutFormula_ge_intrinsic_no_arb
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {Q : Measure Ω} [IsProbabilityMeasure Q]
     {S_0 K r σ T : ℝ} {Z : Ω → ℝ}
     (h : BSCallHyp Q S_0 K r σ T Z) :
     K * Real.exp (-(r * T)) - S_0 ≤ bsPutFormula K r σ S_0 T := by
-  have h_par := bsPutFormula_eq_bsCallFormula K r σ S_0 T
-  have h_pos := bsCallFormula_nonneg h
-  linarith
+  obtain ⟨hi, hm⟩ := integrable_integral_discounted_bsTerminal h
+  have hv := Contracts.value_europeanPut_ge_of_integral (Q := Q) (K := K) (T := T.toNNReal)
+    (D := fun _ ↦ Real.exp (-(r * T))) (X := fun _ _ ω ↦ bsTerminal S_0 r σ T (Z ω))
+    (Real.exp_pos _).le hi hm
+  refine (le_max_left _ _).trans (hv.trans_eq ?_)
+  rw [bsPutFormula_eq_riskNeutralExpectation h, Contracts.europeanPut, Contracts.Contract.value_pay]
+  simp [Contracts.europeanPutPayoff, Contracts.Payoff.eval, Contracts.scenarioAt]
 
 /-- **Box-spread identity**: `(bsCallFormula(K₁) − bsPutFormula(K₁)) − (bsCallFormula(K₂) −
 bsPutFormula(K₂)) =

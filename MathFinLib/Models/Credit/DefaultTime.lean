@@ -28,7 +28,8 @@ and the protection buyer's CDS is worth their difference (`value_cdsBuyer`), zer
 discrete analogues of `Cox.cdsAnnuity`, `Cox.cdsLosses` and `Cox.cdsFairSpreadTV`.
 
 The Cox default time of `Models/Credit/Cox.lean`, built by inverting a unit-exponential clock
-through the cumulative hazard, has `S = hazardSurvival h` (`cox_cdf_timeVarying`), so under it the
+through the cumulative hazard, has `S = survivalFromIntensity h` (`cox_cdf_timeVarying`), so under
+it the
 CDS contract is worth the grid legs of the hazard curve (`value_cdsBuyer_coxDefaultTime`). The
 protection leg paid at `τ` itself is the contract `cdsProtectionAtDefault` (`Contract.payAtHit` on
 the default indicator): its value is `(1 − R)·𝔼[D(τ)·1{τ ≤ T}]` (`value_cdsProtectionAtDefault`),
@@ -312,19 +313,19 @@ open MathFinLib.Cox
 variable {μ : Measure Ω} [IsProbabilityMeasure μ] {h : ℝ → ℝ}
 
 omit [IsProbabilityMeasure μ] in
-/-- **The Cox default time has survival function `hazardSurvival h`**, in the form the CDS
+/-- **The Cox default time has survival function `survivalFromIntensity h`**, in the form the CDS
 legs consume: `μ(τ ≤ u) = 1 − S u` for every date `u ≥ 0`. -/
 theorem measureReal_coxDefaultTime_le (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (u : ℝ≥0) :
-    μ.real {ω | coxDefaultTime h ξ ω ≤ u} = 1 - hazardSurvival h u := by
-  have hS1 : hazardSurvival h u ≤ 1 :=
+    μ.real {ω | coxDefaultTime h ξ ω ≤ u} = 1 - survivalFromIntensity h u := by
+  have hS1 : survivalFromIntensity h u ≤ 1 :=
     Real.exp_le_one_iff.2 (neg_nonpos.2 (intervalIntegral.integral_nonneg u.coe_nonneg fun s _ ↦
       (hpos s).le))
   have hcdf := cox_cdf_timeVarying (μ := μ) hh hpos hdiv hξmeas hξlaw u.coe_nonneg
   refine (congrArg ENNReal.toReal hcdf).trans ?_
   rw [ENNReal.toReal_sub_of_le (ENNReal.ofReal_le_one.2 hS1) ENNReal.one_ne_top,
-    ENNReal.toReal_ofReal (hazardSurvival_pos h u).le, ENNReal.toReal_one]
+    ENNReal.toReal_ofReal (survivalFromIntensity_pos h u).le, ENNReal.toReal_one]
 
 /-- **The CDS contract under the Cox default time**: the protection buyer's CDS on the grid `t`,
 priced against the default time built from a unit-exponential clock `ξ` by inverting the
@@ -335,8 +336,8 @@ theorem value_cdsBuyer_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (D : ℝ≥0 → ℝ)
     (t : ℕ → ℝ≥0) (s R : ℝ) (n : ℕ) :
     (cdsBuyer t s R n).value μ (fun t _ ↦ D t) (defaultIndicator (coxDefaultTime h ξ))
-      = (1 - R) * cdsLossesGrid D (hazardSurvival h) t n
-        - s * cdsAnnuityGrid D (hazardSurvival h) t n :=
+      = (1 - R) * cdsLossesGrid D (survivalFromIntensity h) t n
+        - s * cdsAnnuityGrid D (survivalFromIntensity h) t n :=
   value_cdsBuyer (measurable_coxDefaultTime hh hpos hξmeas)
     (measureReal_coxDefaultTime_le hh hpos hdiv hξmeas hξlaw) D t s R n
 
@@ -350,8 +351,8 @@ the undiscounted grid losses of the hazard curve equal `Cox.cdsLosses 0 h (t n)`
 of the default density. -/
 theorem cdsLossesGrid_one_eq_cdsLosses (hh : Continuous h) (t : ℕ → ℝ≥0) (n : ℕ)
     (h0 : t 0 = 0) :
-    cdsLossesGrid (fun _ ↦ 1) (hazardSurvival h) t n = cdsLosses 0 h (t n) := by
-  rw [cdsLossesGrid_one, h0, NNReal.coe_zero, hazardSurvival_at_zero, cdsLosses]
+    cdsLossesGrid (fun _ ↦ 1) (survivalFromIntensity h) t n = cdsLosses 0 h (t n) := by
+  rw [cdsLossesGrid_one, h0, NNReal.coe_zero, survivalFromIntensity_zero, cdsLosses]
   simp only [zero_mul, neg_zero, Real.exp_zero, one_mul]
   exact (defaultDensity_antideriv hh _).symm
 
@@ -365,7 +366,7 @@ theorem ae_pos_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) :
     ∀ᵐ ω ∂μ, 0 < coxDefaultTime h ξ ω := by
   have h0 := cox_cdf_timeVarying (μ := μ) hh hpos hdiv hξmeas hξlaw (le_refl (0 : ℝ))
-  rw [hazardSurvival_at_zero, ENNReal.ofReal_one, tsub_self] at h0
+  rw [survivalFromIntensity_zero, ENNReal.ofReal_one, tsub_self] at h0
   filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with ω hω
   exact not_le.1 hω
 

@@ -142,7 +142,7 @@ theorem sample_unreachable :
 
 private lemma straight_zero : defaultableBondPrice rate intensity 63 36 0 = 63 := by
   simp [defaultableBondPrice, zcbPrice_eq_formula, constantRateFactor,
-    hazardSurvival_eq_const_survival, survivalProbability]
+    survivalFromIntensity_const_eq_survivalProbability, survivalProbability]
 
 private lemma straight_succ (n : ℕ) : defaultableBondPrice rate intensity 63 36 (n + 1)
     = 2 / 3 * defaultableBondPrice rate intensity 63 36 n + 6 := by

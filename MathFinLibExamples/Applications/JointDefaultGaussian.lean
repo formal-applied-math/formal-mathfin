@@ -79,7 +79,7 @@ noncomputable def jointDefault (lam T ρ : ℝ) : ℝ :=
 private lemma default_eq (hlam : 0 < lam) (T ρ : ℝ) (i : Fin 2) :
     Default lam T ρ i = {z | Phi (gaussianFactorVec ρ z i) ≤ defaultProb lam T} := by
   ext z
-  simp only [Default, mem_ofPred_eq, defaultProb, hazardSurvival_const,
+  simp only [Default, mem_ofPred_eq, defaultProb, survivalFromIntensity_const_exp,
     liDefaultTime_le_iff continuous_const (fun _ ↦ hlam) (tendsto_cumHazard_const hlam)]
 
 private lemma defaultProb_mem_Ioo (hlam : 0 < lam) (hT : 0 < T) :
@@ -101,7 +101,7 @@ theorem jointDefault_eq (hlam : 0 < lam) (T : ℝ) (hρ : ρ ∈ Icc (-1) 1) :
     jointDefault lam T ρ = (gaussianFactorCopula 2 ρ).real (Iic fun _ ↦ defaultProb lam T) := by
   have h := measureReal_liDefaultTime_le (n := 2) (h := fun _ _ ↦ lam)
     (fun _ ↦ continuous_const) (fun _ _ ↦ hlam) (fun _ ↦ tendsto_cumHazard_const hlam) hρ fun _ ↦ T
-  simp only [hazardSurvival_const, Fin.forall_fin_two] at h
+  simp only [survivalFromIntensity_const_exp, Fin.forall_fin_two] at h
   exact h
 
 /-- At loading `0` the names default independently: `p²`. -/

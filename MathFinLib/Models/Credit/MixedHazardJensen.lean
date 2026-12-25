@@ -22,12 +22,12 @@ paths are interval-integrable on `[0, T]` almost surely and whose integrated int
 integrable. The mixed survival is the Cox mixing integral of
 `Models/Credit/Cox.lean`,
 and the survival of the mean-intensity hazard is
-`hazardSurvival (fun s ↦ ∫ ω, h s ω dμ₁) T` (`Models/Credit/HazardCurve.lean`). The measure
+`survivalFromIntensity (fun s ↦ ∫ ω, h s ω dμ₁) T` (`Models/Credit/HazardCurve.lean`). The measure
 theory is the exponential-Jensen pair and the running-integral exchange of
 `Probability/Analysis/MixingJensen.lean`:
 
 * `cox_mixingSurvival_ge_meanIntensitySurvival` — the mixed survival integral is at least
-  `ENNReal.ofReal (hazardSurvival …)` (`MixingJensen.exp_jensen_of_nonneg` plus Fubini moving
+  `ENNReal.ofReal (survivalFromIntensity …)` (`MixingJensen.exp_jensen_of_nonneg` plus Fubini moving
   the mean of the integrated intensity inside the time integral,
   `MixingJensen.runningIntegral_mean_eq`).
 * `cox_mixingSurvival_gt_or_intensityConst` — the strict dichotomy of Calculation 16.10: either
@@ -54,7 +54,8 @@ objects.
   `T ≥ 0`, for a nonnegative jointly measurable hazard `h` whose paths are interval-integrable
   on `[0, T]` almost surely and whose integrated intensity is integrable in the mean, the mixed
   survival integral
-  `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least `hazardSurvival` of the mean-intensity hazard at `T`.
+  `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least `survivalFromIntensity` of the mean-intensity hazard at
+  `T`.
 * `cox_mixingSurvival_gt_or_intensityConst`: under the same hypotheses, either the integrated
   intensity equals its own mean almost surely, or the mixed survival integral is strictly
   greater than that bound.
@@ -82,7 +83,8 @@ open MeasureTheory ProbabilityTheory Real MathFinLib MathFinLib.MixingJensen
 open scoped NNReal ENNReal
 
 /-- The survival curve of the mean-intensity hazard is the exponential of the negative mean
-integrated intensity, in `ENNReal` form: the `rfl`-unfolding of `hazardSurvival` composed with
+integrated intensity, in `ENNReal` form: the `rfl`-unfolding of `survivalFromIntensity` composed
+with
 `runningIntegral_mean_eq`. Both mixed-survival theorems below identify their bound this way. -/
 private theorem ofReal_hazardSurvival_mean_eq
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
@@ -91,10 +93,10 @@ private theorem ofReal_hazardSurvival_mean_eq
     (hnn : ∀ s ω, 0 ≤ h s ω)
     (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)
     (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :
-    ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
+    ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
       = ENNReal.ofReal (rexp (-(∫ ω : Ω₁, (∫ s in (0)..T, h s ω) ∂μ₁))) := by
   have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
-  have hrfl : hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
+  have hrfl : survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T
       = rexp (-(∫ s in (0)..T, ∫ ω : Ω₁, h s ω ∂μ₁)) := rfl
   rw [hrfl, ← hmean]
 
@@ -103,7 +105,7 @@ under a probability mixing law `μ₁` at a horizon `T ≥ 0`, for a random haza
 nonnegative sections, jointly measurable in `(s, ω)`, whose paths are interval-integrable on
 `[0, T]` almost surely and whose integrated intensity is integrable in the mean, the mixed
 survival integral `∫⁻ ω, e^(−∫₀ᵀ h s ω) dμ₁` is at least the survival curve of the
-mean-intensity hazard, `hazardSurvival (fun s ↦ ∫ ω, h s ω) T`. -/
+mean-intensity hazard, `survivalFromIntensity (fun s ↦ ∫ ω, h s ω) T`. -/
 theorem cox_mixingSurvival_ge_meanIntensitySurvival
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -111,7 +113,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
     (hnn : ∀ s ω, 0 ≤ h s ω)
     (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)
     (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :
-    ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
+    ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
       ≤ ∫⁻ ω : Ω₁, ENNReal.ofReal (rexp (-(∫ s in (0)..T, h s ω))) ∂μ₁ := by
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
@@ -132,7 +134,7 @@ theorem cox_mixingSurvival_gt_or_intensityConst
     (hωint : ∀ᵐ ω ∂μ₁, IntervalIntegrable (fun s ↦ h s ω) volume 0 T)
     (hΛint : Integrable (fun ω ↦ ∫ s in (0)..T, h s ω) μ₁) :
     (∀ᵐ ω ∂μ₁, (∫ s in (0)..T, h s ω) = ∫ s in (0)..T, ∫ ω' : Ω₁, h s ω' ∂μ₁)
-    ∨ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
+    ∨ ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T)
         < ∫⁻ ω : Ω₁, ENNReal.ofReal (rexp (-(∫ s in (0)..T, h s ω))) ∂μ₁ := by
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
@@ -151,7 +153,7 @@ theorem cox_mixingSurvival_gt_or_intensityConst
 under the hypotheses of `cox_mixingSurvival_ge_meanIntensitySurvival`, through
 `cox_mixing_survival`: a default time on the product of the path space with the unit-exponential
 clock whose survival event is the clock beating the integrated intensity has survival
-probability at least `hazardSurvival` of the mean-intensity hazard. -/
+probability at least `survivalFromIntensity` of the mean-intensity hazard. -/
 theorem cox_mixedSurvival_ge_meanIntensitySurvival
     {Ω₁ : Type*} {m₁ : MeasurableSpace Ω₁} {μ₁ : Measure Ω₁} [IsProbabilityMeasure μ₁]
     {h : ℝ → Ω₁ → ℝ} {T : ℝ} (hT : 0 ≤ T)
@@ -162,7 +164,7 @@ theorem cox_mixedSurvival_ge_meanIntensitySurvival
     {τ : Ω₁ × ℝ → ℝ}
     (hτ : ∀ p : Ω₁ × ℝ, T < τ p ↔ (∫ s in (0)..T, h s p.1) < p.2) :
     (μ₁.prod (expMeasure 1)) {p : Ω₁ × ℝ | T < τ p}
-      ≥ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) := by
+      ≥ ENNReal.ofReal (survivalFromIntensity (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) := by
   rw [show {p : Ω₁ × ℝ | T < τ p} = {p | (∫ s in (0)..T, h s p.1) < p.2} from Set.ext hτ,
     cox_mixing_survival (runningIntegral_measurable hmeas hT)
       (ae_of_all _ fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω)]

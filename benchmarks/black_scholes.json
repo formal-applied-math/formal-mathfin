@@ -1248,9 +1248,9 @@
       "id": "mf-cash-digital-strike",
       "name": "Cash-or-Nothing Digital Strike Derivative",
       "domain": "mathematical_finance",
-      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ).",
+      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ). The entry also states the step: ∂_K d₁ = ∂_K d₂ = −1/(K σ √τ).",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n\n/-- The chain-rule steps: `d₁` and `d₂` have the same derivative in the strike. -/\ntheorem bsd_strike_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K ∧\n      HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K :=\n  ⟨MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK,\n    MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK⟩"
       },
       "metadata": {
         "chapter": 9,
@@ -1400,50 +1400,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Two applications of canonical put–call parity price the box spread. The payoff-level result is Contracts.value_boxSpread, which applies to any measure, deflator and asset process."
-      }
-    },
-    {
-      "id": "mf-bsd1-K-deriv",
-      "name": "Strike Derivative of d_1",
-      "description": "∂_K d_1(S, K, r, σ, τ) = -1/(K·σ·√τ). Mirror of the ∂_S d_1 result.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd1_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_1 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Real.log_div + HasDerivAt.congr_of_eventuallyEq on a (k ≠ 0)-neighborhood. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-bsd2-K-deriv",
-      "name": "Strike Derivative of d_2",
-      "description": "∂_K d_2(S, K, r, σ, τ) = -1/(K·σ·√τ), same as ∂_K d_1 since d_2 - d_1 = -σ√τ is K-independent.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd2_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_2 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof: bsd2 = bsd1 - σ√τ, so K-derivative is same as bsd1's. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1607,34 +1563,12 @@
       }
     },
     {
-      "id": "mf-capped-call-bull-spread",
-      "name": "Capped Call equals Bull Call Spread",
-      "description": "min(max(S - K₁, 0), K₂ - K₁) = max(S - K₁, 0) - max(S - K₂, 0). Pure pointwise algebra via case split on S.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Contracts.Instruments.CallPayoff\n\nopen Real\nopen MathFinLib\n\ntheorem capped_call_eq_bull_spread_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    min (max (S - K₁) 0) (K₂ - K₁) = max (S - K₁) 0 - max (S - K₂) 0 :=\n  MathFinLib.cappedCall_eq_bull_spread S K₁ K₂ h\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Capped call decomposition (Hull 11.2)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.2"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bull-call-spread-payoff-le",
-      "name": "Bull-Call Spread Payoff Non-Negativity",
-      "description": "For K₁ ≤ K₂, max(S - K₂, 0) ≤ max(S - K₁, 0): the bull-call spread payoff is non-negative everywhere.",
+      "name": "A Call Price Falls with the Strike",
+      "description": "In a one-asset market with the money-market numéraire at rate r, under a pricing measure up to T, the price of the European call paid at T is nonincreasing in the strike: for K₁ ≤ K₂ the call struck at K₂ is worth at most the call struck at K₁, so a bull-call spread has a nonnegative price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem bull_call_spread_payoff_le_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    max (S - K₂) 0 ≤ max (S - K₁) 0 :=\n  MathFinLib.bull_call_spread_payoff_le S K₁ K₂ h\n"
+        "lean": "import MathFinLib.Pricing.Market\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :\n    M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=\n  MathFinLib.Market.IsPricingMeasure.antitone_price_europeanCall hQ hN h\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1647,29 +1581,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-butterfly-payoff-nonneg",
-      "name": "Butterfly Spread Payoff Non-Negativity",
-      "description": "For any strikes K₁, K₃ with midpoint K₂ = (K₁+K₃)/2, max(S-K₁, 0) - 2·max(S-K₂, 0) + max(S-K₃, 0) ≥ 0. The butterfly payoff is non-negative — the foundation for Breeden-Litzenberger's implied PDF.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem butterfly_payoff_nonneg_thm (S K₁ K₃ : ℝ) :\n    0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0 :=\n  MathFinLib.butterfly_payoff_nonneg S K₁ K₃\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Butterfly spread (Hull 11.5)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.5"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Re-export of Market.IsPricingMeasure.antitone_price_europeanCall (MathFinLib/Pricing/Market.lean): the call payoff is antitone in the strike and integrable under the pricing measure. The pricing measure and the money-market numéraire are hypotheses."
       }
     },
     {
@@ -1760,7 +1672,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (bull_call_spread_payoff_le, mf-bull-call-spread-payoff-le), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (antitone_call_payoff), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
@@ -1824,28 +1736,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The spread limit is stated on the call transform of the law of X, the undiscounted call price (callTransform_map); the differentiability iff reads the same function of the strike in its integral form. The left spread: dominated convergence, as for mf-call-spread-digital; the spread payoff ((X − K + h)⁺ − (X − K)⁺)/h is at most 1 in absolute value (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), equal to 1 when X ≥ K and to 0 once h < K − X. Off an atom C is differentiable (hasDerivAt_integral_call, mf-call-strike-derivative). Conversely, if C is differentiable at K its right and left slopes both tend to C'(K) (Mathlib's HasDerivAt.tendsto_slope_zero_right and tendsto_slope_zero_left, the latter composed with h ↦ −h), so tendsto_nhds_unique gives C'(K) = −μ{X > K} = −μ{X ≥ K}; and μ{X ≥ K} = μ{X > K} + μ{X = K} (measureReal_union). Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-impliedvol-bracket",
-      "name": "Unique Root in a Bracket for a Continuous Strictly Increasing Function",
-      "description": "For f continuous and strictly increasing on [a, b], any level c strictly between f(a) and f(b) is attained at a unique x in (a, b): the intermediate value theorem gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method, for example for the implied volatility. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Probability.Analysis.BisectionStraddle\n\nopen Set\nopen MathFinLib\n\ntheorem existsUnique_root_Ioo_of_strictMonoOn_thm {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b)\n    (hcont : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))\n    (hc : f a < c ∧ c < f b) : ∃! x : ℝ, x ∈ Ioo a b ∧ f x = c :=\n  MathFinLib.existsUnique_root_Ioo_of_strictMonoOn hab hcont hmono hc\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Intermediate value theorem; bracketing for bisection (Press et al., Numerical Recipes, 3rd ed. (Cambridge University Press, 2007), section 9.1)",
-        "citations": [
-          {
-            "key": "PressEtAlNumericalRecipes",
-            "locator": "§9.1"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
@@ -2035,11 +1925,11 @@
     },
     {
       "id": "mf-newton-raphson-fixed-at-root",
-      "name": "Newton-Raphson Iteration: Local Quadratic Convergence",
-      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement.",
+      "name": "Newton-Raphson: Local Quadratic Convergence, and the Implied Volatility",
+      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement. For the implied volatility: if C is the Black-Scholes call price at a volatility σ > 0, with K, S, T > 0, there are ε > 0 and M ≥ 0 such that from every start within ε of σ the Newton iterates with the vega converge to σ, and each error is at most M times the square of the one before. ε and M are not explicit.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) ∧\n      ∀ (K rate S σ T C : ℝ), 0 < K → 0 < S → 0 < σ → 0 < T → bsCallFormula K rate σ S T = C →\n        ∃ ε > 0, ∃ M ≥ 0, ∀ y₀, |y₀ - σ| ≤ ε →\n          Tendsto (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C) (bsVega K rate S T) y₀)\n            atTop (𝓝 σ) ∧\n          ∀ n, |newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ (n + 1) - σ|\n            ≤ M * (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ n - σ) ^ 2 :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin,\n    fun _ _ _ _ _ _ hK hS hσ hT hC => impliedVol_newton_converges hK hS hσ hT hC⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -2047,7 +1937,7 @@
         "citations": [],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). In the implied-vol application f' = vega > 0 (bsCallFormula_vega_pos) discharges the simple-root hypothesis. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). The implied-volatility statement is impliedVol_newton_converges: the vega is positive and the volga bounded on [σ/2, 3σ/2], which gives the lower bound and the Lipschitz constant; floating-point error and stopping rules are not modelled. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
       }
     },
     {
@@ -2422,9 +2312,9 @@
       "id": "mf-sabr-fk-y-beta-one-limit",
       "name": "Le Floc'h-Kennedy SABR Normalizing Transform Tends to -log(F/k) as beta -> 1",
       "domain": "mathematical_finance",
-      "description": "Le Floc'h & Kennedy's normalizing transform y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta), one of the two building blocks of their SABR implied-vol expansion, is 0/0 at the lognormal case beta = 1. The removable singularity resolves to y(k) -> -log(F/k) as beta -> 1, beta != 1, for F, k > 0. The full Le Floc'h-Kennedy expansion and its approximation quality against the true SABR implied vol are not formalized here.",
+      "description": "Le Floc'h & Kennedy's normalizing transform y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta), one of the two building blocks of their SABR implied-vol expansion, is 0/0 at the lognormal case beta = 1. The removable singularity resolves to y(k) -> -log(F/k) as beta -> 1, beta != 1, for F, k > 0. Consequently, for F != k, alpha != 0, |rho| < 1 and nu != 0, the leading-order vol omega_0 at y(k) tends as beta -> 1 to alpha*z/x(z) with z = (nu/alpha) log(F/k), Hagan's lognormal-SABR implied volatility (beta = 1) with its time-to-expiry correction dropped. The full Le Floc'h-Kennedy expansion and its approximation quality against the true SABR implied vol are not formalized here.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_y_beta_one_thm {F k : ℝ} (hF : 0 < F) (hk : 0 < k) :\n    Tendsto (fun β ↦ sabrFKY F k β) (𝓝[≠] 1) (𝓝 (-Real.log (F / k))) :=\n  tendsto_sabrFKY_beta_one hF hk\n"
+        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_y_beta_one_thm {F k : ℝ} (hF : 0 < F) (hk : 0 < k) :\n    Tendsto (fun β ↦ sabrFKY F k β) (𝓝[≠] 1) (𝓝 (-Real.log (F / k))) ∧\n      ∀ α ρ ν : ℝ, F ≠ k → α ≠ 0 → |ρ| < 1 → ν ≠ 0 →\n        Tendsto (fun β ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 1)\n          (𝓝 (sabrImpliedVol k F α 1 ρ ν 0)) :=\n  ⟨tendsto_sabrFKY_beta_one hF hk, fun _ _ _ hFk hα hρ hν ↦\n    tendsto_sabrFKOmega0_beta_one hF hk hFk hα hρ hν⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2443,16 +2333,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the beta -> 1 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKY_beta_one, via a difference-quotient argument on the derivative of ε ↦ k^ε - F^ε at ε = 0). Axioms-clean. LIMITS: only the normalizing transform y's own limit is covered, not the full Le Floc'h-Kennedy vol (the ω0 correction terms, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
+        "formalization_scope": "Full formal proof of the beta -> 1 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKY_beta_one, via a difference-quotient argument on the derivative of ε ↦ k^ε - F^ε at ε = 0). Axioms-clean. LIMITS: the limits of the transform y and of the leading-order vol omega_0 (tendsto_sabrFKOmega0_beta_one, against sabrImpliedVol at beta = 1 and expiry correction t_ex = 0) are covered, not the full Le Floc'h-Kennedy vol (the ω0 correction terms, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
       }
     },
     {
       "id": "mf-sabr-fk-omega0-nu-zero-limit",
       "name": "Le Floc'h-Kennedy Leading-Order SABR Vol's nu -> 0 Limit",
       "domain": "mathematical_finance",
-      "description": "Le Floc'h & Kennedy's leading-order vol omega_0(k) = log(F/k)/Dint(k) is an infinity-times-zero indeterminate form at zero vol-of-vol nu = 0, since their distance Dint(k) = (1/nu)*log(1) there. The removable singularity resolves to omega_0(k) -> -alpha*log(F/k)/y as nu -> 0, nu != 0, for alpha != 0, rho != 1 and y = y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta) (the printed transform, sabrFKY F k beta) with y != 0. The limit is obtained via Dint = nu^-1 * x(-nu*y/alpha), reusing Hagan's x(z) building block and its known slope x'(0) = 1 at the origin.",
+      "description": "Le Floc'h & Kennedy's leading-order vol omega_0(k) = log(F/k)/Dint(k) is an infinity-times-zero indeterminate form at zero vol-of-vol nu = 0, since their distance Dint(k) = (1/nu)*log(1) there. The removable singularity resolves to omega_0(k) -> -alpha*log(F/k)/y as nu -> 0, nu != 0, for alpha != 0, rho != 1 and y = y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta) (the printed transform, sabrFKY F k beta) with y != 0. The limit is obtained via Dint = nu^-1 * x(-nu*y/alpha), reusing Hagan's x(z) building block and its known slope x'(0) = 1 at the origin. For F > 0 and beta != 1, this limit, as a function of the strike, tends at the money (k -> F) to Hagan's backbone alpha/F^(1-beta). The two limits are taken one after the other (nu -> 0, then k -> F); no joint limit is claimed.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_omega0_nu_zero_thm {F k α ρ β : ℝ} (hα : α ≠ 0) (hρ : ρ ≠ 1)\n    (hy : sabrFKY F k β ≠ 0) :\n    Tendsto (fun ν ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 0)\n      (𝓝 (-α * Real.log (F / k) / sabrFKY F k β)) :=\n  tendsto_sabrFKOmega0_nu_zero hα hρ hy\n"
+        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_omega0_nu_zero_thm {F k α ρ β : ℝ} (hα : α ≠ 0) (hρ : ρ ≠ 1)\n    (hy : sabrFKY F k β ≠ 0) :\n    Tendsto (fun ν ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 0)\n      (𝓝 (-α * Real.log (F / k) / sabrFKY F k β)) ∧\n      (0 < F → β ≠ 1 →\n        Tendsto (fun k' ↦ -α * Real.log (F / k') / sabrFKY F k' β) (𝓝[≠] F)\n          (𝓝 (sabrBackbone F α β))) :=\n  ⟨tendsto_sabrFKOmega0_nu_zero hα hρ hy, fun hF hβ ↦\n    tendsto_sabrFKOmega0_nu_zero_atm hF hβ α⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2471,7 +2361,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the nu -> 0 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKOmega0_nu_zero, built on tendsto_sabrFKDint_nu_zero and the identity sabrFKDint_eq_sabrX relating Dint to Hagan's sabrX via hasDerivAt_sabrX_zero from SABRImpliedVol.lean). Axioms-clean. The statement is for the printed closed forms sabrFKOmega0 and sabrFKY (the underlying lemma takes y as a free real argument); that these closed forms are the integrals y = int_F^k x^(-beta) dx and Dint = int_k^F dx/D(x) is not proved here. LIMITS: only the leading-order vol omega_0's own limit is covered, not the full Le Floc'h-Kennedy expansion (the correction terms in log omega_0, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
+        "formalization_scope": "Full formal proof of the nu -> 0 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKOmega0_nu_zero, built on tendsto_sabrFKDint_nu_zero and the identity sabrFKDint_eq_sabrX relating Dint to Hagan's sabrX via hasDerivAt_sabrX_zero from SABRImpliedVol.lean). Axioms-clean. The statement is for the printed closed forms sabrFKOmega0 and sabrFKY (the underlying lemma takes y as a free real argument); that these closed forms are the integrals y = int_F^k x^(-beta) dx and Dint = int_k^F dx/D(x) is not proved here. The at-the-money statement is tendsto_sabrFKOmega0_nu_zero_atm, against sabrBackbone. LIMITS: only the leading-order vol omega_0's own limit is covered, not the full Le Floc'h-Kennedy expansion (the correction terms in log omega_0, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
       }
     },
     {

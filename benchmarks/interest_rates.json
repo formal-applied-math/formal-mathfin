@@ -216,10 +216,10 @@
     {
       "id": "mf-coupon-bond-strict-anti",
       "name": "Coupon Bond Strictly Decreasing in Yield",
-      "description": "For a coupon bond with strictly positive coupons paid at strictly future times, the price is a strictly decreasing function of the yield. Establishes YTM uniqueness at the parameter-monotonicity level.",
+      "description": "For a bond with strictly positive payments at dates after t, at least one of them, the price Σ c_i·e^{−r(T_i − t)} is strictly decreasing in the yield r, so at most one yield gives a price. It follows from the duration formula: the derivative of the price in r is minus the duration times the price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.CouponBonds\n\nopen MathFinLib\n\ntheorem coupon_bond_strict_anti_thm\n    {ι : Type*} (s : Finset ι) (c T : ι → ℝ) (t : ℝ)\n    (h_pos : ∀ i ∈ s, 0 < c i)\n    (h_future : ∀ i ∈ s, t < T i)\n    (h_nonempty : s.Nonempty) :\n    StrictAnti (fun r => ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) :=\n  MathFinLib.couponBondPrice_strictAnti s c T t h_pos h_future h_nonempty\n"
+        "lean": "import MathFinLib.Models.Rates.Immunization\n\nopen MathFinLib\n\ntheorem coupon_bond_strict_anti_thm\n    {ι : Type*} (s : Finset ι) (c T : ι → ℝ) (t : ℝ)\n    (h_pos : ∀ i ∈ s, 0 < c i)\n    (h_future : ∀ i ∈ s, t < T i)\n    (h_nonempty : s.Nonempty) :\n    StrictAnti (fun r => ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) :=\n  MathFinLib.strictAnti_bondPortfolioValue c T t h_pos h_future h_nonempty\n"
       },
       "metadata": {
         "chapter": 14,
@@ -235,7 +235,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.sum_lt_sum_of_nonempty and Real.exp_lt_exp on each summand. Lives in MathFinLib/Models/Rates/CouponBonds.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. strictAnti_bondPortfolioValue in MathFinLib/Models/Rates/Immunization.lean: the derivative −D_P·P (hasDerivAt_bondPortfolioValue_r) is negative. Existence of a yield for a given price is not part of this entry."
       }
     },
     {
@@ -383,11 +383,11 @@
     },
     {
       "id": "mf-bootstrap-solve-second",
-      "name": "Yield Curve Bootstrap: Second Bond Step",
-      "description": "For a two-period coupon bond paying c at both dates plus F at the second: B_2 = (P - c·B_1)/(c + F).",
+      "name": "Yield Curve Bootstrap: One Vector of Discount Factors Reprices the Bonds",
+      "description": "Take bonds maturing at the dates 1, …, n, the bond k paying the coupon c_k at every date up to k and the face value F_k at k, with c_k + F_k ≠ 0. For any quoted prices P there is exactly one vector B of discount factors with P_k = c_k·Σ_{j ≤ k} B_j + F_k·B_k for all k. In a discount model (Q, D) with integrable discount factors, such bonds at all dates are worth the quoted prices exactly when the zero curve at the dates is the bootstrapped one. No sign or monotonicity of the factors is claimed.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MathFinLib\n\ntheorem bootstrap_second_thm (P c F B_1 B_2 : ℝ) (h : c + F ≠ 0)\n    (hP : P = c * B_1 + (c + F) * B_2) :\n    B_2 = (P - c * B_1) / (c + F) :=\n  MathFinLib.bootstrap_solve_second P c F B_1 B_2 h hP\n"
+        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bootstrap_second_thm {m : ℕ} (c F P : Fin m → ℝ) (h : ∀ k, c k + F k ≠ 0) :\n    (∃! B : Fin m → ℝ, ∀ k, P k = c k * ∑ j ∈ Finset.Iic k, B j + F k * B k) ∧\n    ∀ {Ω : Type} [MeasurableSpace Ω] {Q : Measure Ω} {D : ℝ≥0 → Ω → ℝ}\n      (X : Unit → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (cpn face price : ℕ → ℝ),\n      (∀ n, cpn n + face n ≠ 0) → (∀ i, Integrable (D (t i)) Q) →\n      ((∀ n, (fixedFlows t (fun i ↦ cpn n + if i = n then face n else 0) (n + 1) :\n          Contract Unit).value Q D X = price n) ↔\n        (fun i ↦ zeroCurve Q D (t i))\n          = stripDiscount (fun n i ↦ cpn n + if i = n then face n else 0) price) :=\n  ⟨existsUnique_discount_of_couponBonds c F P h, fun X t cpn face price hcf hD ↦\n    value_fixedFlows_strip_iff X t (fun n i ↦ cpn n + if i = n then face n else 0) price\n      (fun n ↦ by simpa using hcf n) hD⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -400,7 +400,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp + ring. Lives in MathFinLib/Models/Rates/YieldCurve.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. existsUnique_discount_of_couponBonds and value_fixedFlows_strip_iff in MathFinLib/Models/Rates/YieldCurve.lean: the bond equations are a triangular linear system with nonzero diagonal c_k + F_k."
       }
     },
     {
@@ -475,11 +475,11 @@
     },
     {
       "id": "mf-vasicek-deterministic-ode",
-      "name": "Vasicek Deterministic ODE Solution",
-      "description": "The closed form r(t) = θ + (r₀ - θ)·e^{-κt} solves the deterministic part of the Vasicek SDE dr/dt = κ(θ - r(t)). Exhibits exponential mean reversion to θ at rate κ.",
+      "name": "The Expected Vasicek Short Rate Solves m' = κ(θ − m)",
+      "description": "For the Vasicek short rate r_t = m_t + σ∫₀ᵗ e^{−κ(t−u)} dB_u with κ > 0, the expected rate E[r_t] is differentiable at every t > 0 with derivative κ(θ − E[r_t]). The mean m_t = r₀e^{−κt} + θ(1 − e^{−κt}) solves m' = κ(θ − m) at every real t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.Vasicek\n\nopen Real\nopen MathFinLib\n\ntheorem vasicekDeterministic_solves_ODE_thm (r₀ θ κ t : ℝ) :\n    HasDerivAt (MathFinLib.vasicekDeterministic r₀ θ κ)\n      (κ * (θ - MathFinLib.vasicekDeterministic r₀ θ κ t)) t :=\n  MathFinLib.vasicekDeterministic_solves_ODE r₀ θ κ t\n"
+        "lean": "import MathFinLib.Models.Rates.VasicekMarket\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal\nopen MathFinLib MathFinLib.Rates\n\ntheorem vasicekDeterministic_solves_ODE_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) :\n    (∀ t : ℝ, 0 < t →\n      HasDerivAt (fun s : ℝ ↦ ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ s.toNNReal ω ∂μ)\n        (κ * (θ - ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ t.toNNReal ω ∂μ)) t) ∧\n    ∀ t : ℝ, HasDerivAt (vasicekSDEMean r₀ θ κ) (κ * (θ - vasicekSDEMean r₀ θ κ t)) t := by\n  refine ⟨fun t ht ↦ ?_, hasDerivAt_vasicekSDEMean r₀ θ κ⟩\n  rw [integral_vasicekShortRate, Real.coe_toNNReal t ht.le]\n  refine (Filter.EventuallyEq.hasDerivAt_iff ?_).2 (hasDerivAt_vasicekSDEMean r₀ θ κ t)\n  filter_upwards [eventually_gt_nhds ht] with s hs\n  rw [integral_vasicekShortRate, Real.coe_toNNReal s hs.le]\n"
       },
       "metadata": {
         "chapter": 12,
@@ -491,16 +491,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. integral_vasicekShortRate (MathFinLib/Models/Rates/VasicekMarket.lean) and hasDerivAt_vasicekSDEMean (MathFinLib/Models/Rates/VasicekSDE.lean). The short rate is the library's Wiener representation; that it solves the Vasicek stochastic differential equation is not part of this entry."
       }
     },
     {
       "id": "mf-vasicek-half-life",
-      "name": "Vasicek/OU Half-Life at log 2 / κ",
-      "description": "At t = log(2)/κ the gap between r(t) and θ has closed to half its initial value.",
+      "name": "After ln 2/κ the Expected Vasicek Rate Is Half as Far from θ",
+      "description": "For the Vasicek short rate with κ > 0, at t = ln 2/κ the expected rate satisfies E[r_t] − θ = (r₀ − θ)/2: the distance of the expected rate to θ has halved. The same identity holds for the mean r₀e^{−κt} + θ(1 − e^{−κt}).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.Vasicek\n\nopen Real\nopen MathFinLib\n\ntheorem vasicekDeterministic_at_halfLife_thm (r₀ θ κ : ℝ) (hκ : 0 < κ) :\n    MathFinLib.vasicekDeterministic r₀ θ κ (MathFinLib.meanReversionHalfLife κ) - θ =\n      (r₀ - θ) / 2 :=\n  MathFinLib.vasicekDeterministic_at_halfLife r₀ θ κ hκ\n"
+        "lean": "import MathFinLib.Models.Rates.VasicekMarket\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal\nopen MathFinLib MathFinLib.Rates\n\ntheorem vasicekDeterministic_at_halfLife_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) :\n    (∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ (meanReversionHalfLife κ).toNNReal ω ∂μ) - θ\n        = (r₀ - θ) / 2 ∧\n      vasicekSDEMean r₀ θ κ (meanReversionHalfLife κ) - θ = (r₀ - θ) / 2 := by\n  have h := vasicekSDEMean_at_halfLife r₀ θ hκ\n  have h0 : 0 ≤ meanReversionHalfLife κ := div_nonneg (Real.log_nonneg one_le_two) hκ.le\n  exact ⟨by rw [integral_vasicekShortRate, Real.coe_toNNReal _ h0, h], h⟩\n"
       },
       "metadata": {
         "chapter": 12,
@@ -512,7 +512,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. integral_vasicekShortRate (MathFinLib/Models/Rates/VasicekMarket.lean) and vasicekSDEMean_at_halfLife (MathFinLib/Models/Rates/VasicekSDE.lean)."
       }
     },
     {
@@ -1535,9 +1535,9 @@
       "id": "mf-bond-forward-from-no-arbitrage",
       "name": "Bond Forward Price in a Market",
       "domain": "mathematical_finance",
-      "description": "In a market with pricing functional under Q, let the delivered asset be worth at delivery T the value then of the bond's remaining flows, and let the spot P0 be the value of the coupons before delivery plus the value of the remaining flows. The forward (pay S_T − X at T) has value zero exactly when X = (P0 − Σ Z(t_k)·c_k)/Z(T), where Z is the zero curve, assumed nonzero at T.",
+      "description": "In a market with pricing functional under Q, let the delivered asset be worth at delivery T the value then of the bond's remaining flows, and let the spot P0 be the value Σ Z(t_k)·c_k of the coupons before delivery on the zero curve plus the value of the remaining flows. The forward (pay S_T − X at T) has value zero exactly when X = (P0 − Σ Z(t_k)·c_k)/Z(T), where Z is the zero curve, assumed nonzero at T.",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.BondForward\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The forward price of a coupon bond in a market. -/\ntheorem bond_forward_price {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}\n    {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)\n    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)\n    (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)\n    (ht : ∀ k < n, Integrable (M.deflator (t k)) Q) (hD : Integrable (M.deflator T) Q)\n    (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)\n    (hP0 : P0 = M.price Q (fixedFlows t c n : Contract κ)\n      + M.price Q (fixedFlows s' a m : Contract κ)) :\n    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔\n      X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0\n        (zeroCurve Q M.deflator T) :=\n  MathFinLib.price_bond_forward_eq_zero_iff s' a m t c n hV ht hD h0 P0 X hP0\n"
+        "lean": "import MathFinLib.Models.Rates.BondForward\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The forward price of a coupon bond in a market. -/\ntheorem bond_forward_price {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}\n    {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)\n    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)\n    (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)\n    (hD : Integrable (M.deflator T) Q)\n    (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)\n    (hP0 : P0 = (∑ k ∈ Finset.range n, zeroCurve Q M.deflator (t k) * c k)\n      + M.price Q (fixedFlows s' a m : Contract κ)) :\n    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔\n      X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0\n        (zeroCurve Q M.deflator T) :=\n  MathFinLib.price_bond_forward_eq_zero_iff s' a m t c n hV hD h0 P0 X hP0\n"
       },
       "metadata": {
         "chapter": 14,

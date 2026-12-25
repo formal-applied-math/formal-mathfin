@@ -250,14 +250,6 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.forwardRate_eq_neg_log_discount
 
-/-- info: 'MathFinLib.force_eq_neg_log_deriv_survival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.force_eq_neg_log_deriv_survival
-
-/-- info: 'MathFinLib.hazard_eq_neg_log_deriv_survival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hazard_eq_neg_log_deriv_survival
-
 /-! ## Static Girsanov: the risk-neutral measure derived -/
 
 -- The Gaussian Esscher transform (Probability/Laws/Esscher, 2026-10-08): the static Girsanov change of
@@ -657,10 +649,6 @@ namespace MathFinLib.AxiomAudit
 /-- info: 'MathFinLib.dotProduct_mulVec_diag_eq_herfindahl' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.dotProduct_mulVec_diag_eq_herfindahl
-
-/-- info: 'MathFinLib.survivalFromForce_eq_hazardSurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.survivalFromForce_eq_hazardSurvival
 
 /-- info: 'MathFinLib.gompertz_cumHazard' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5642,10 +5630,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'MathFinLib.riskContribution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.riskContribution
-
-/-- info: 'MathFinLib.hazardSurvival' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.hazardSurvival
 
 /-- info: 'MathFinLib.DeFi.v3PositionValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

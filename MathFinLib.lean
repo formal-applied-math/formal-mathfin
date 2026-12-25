@@ -1223,7 +1223,6 @@ public import MathFinLib.Models.Rates.MacaulayModified
 public import MathFinLib.Models.Credit.HazardCurve
 public import MathFinLib.Models.Rates.ForwardRate
 public import MathFinLib.Models.Rates.TimingAdjustment
-public import MathFinLib.Models.Rates.Vasicek
 -- Phase 13 additions:
 public import MathFinLib.Models.Credit.KMVMerton
 public import MathFinLib.Models.Credit.BlackCox
@@ -1334,6 +1333,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.BarrierClaimPrice
 public import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice
 public import MathFinLib.Models.BlackScholes.CompoundOption
+public import MathFinLib.Models.BlackScholes.GapOption
 public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge

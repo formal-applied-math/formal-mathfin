@@ -184,6 +184,6 @@ lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ
     shortRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ t ω
       = vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω := by
   rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
-    mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
+    mul_div_cancel_left₀ _ hκ.ne']
 
 end MathFinLib.HullWhite

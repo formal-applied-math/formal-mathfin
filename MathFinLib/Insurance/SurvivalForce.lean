@@ -12,11 +12,11 @@ public import MathFinLib.Insurance.SurvivalModel
 # The force of mortality of a lifetime
 
 The analytic mortality layer of `Insurance/Mortality.lean` builds a survival function from a force
-of mortality, `survivalFromForce μ t = exp(−∫₀ᵗ μ)`. The probabilistic layer of
+of mortality, `survivalFromIntensity μ t = exp(−∫₀ᵗ μ)`. The probabilistic layer of
 `Insurance/SurvivalModel.lean` starts from the age-at-death random variable `X` and its survival
 function `S_X(t) = P(X > t)`. This file is the seam between them: the force of mortality of the
 lifetime `X` is `μ(u) = −d/du log S_X(u)` (`forceOfMortality`), and the survival function of `X`
-is rebuilt from it, `S_X = survivalFromForce μ`, on the interval where it is positive and
+is rebuilt from it, `S_X = survivalFromIntensity μ`, on the interval where it is positive and
 differentiable (`survivalFunction_eq_survivalFromForce`). Hence the survival probability of a
 life aged `x` is the exponential of the integrated force,
 `tpₓ = exp(−∫ₓ^{x+t} μ)` (`survive_eq_exp_neg_integral_force`).
@@ -25,7 +25,7 @@ The hypotheses are the classical regularity ones, and they say what a force of m
 `S_X` continuous on `[0, t]` (no atom of the lifetime in `[0, t]`), differentiable inside,
 positive at `t`, with an integrable force. The direction from the force to the lifetime is
 `forceOfMortality_eq_of_survivalFunction_eq`: a lifetime whose survival function is
-`survivalFromForce μ` has the force `μ`. The Gompertz law is the instance
+`survivalFromIntensity μ` has the force `μ`. The Gompertz law is the instance
 `survive_gompertz`, `forceOfMortality_gompertz`. The probabilistic instance
 `forceOfMortality_eq_hazard` of `Insurance/SurvivalUnification.lean` shows that the hypotheses
 are met by a lifetime with a hazard rate, for example the Cox default time.
@@ -40,11 +40,11 @@ here from the mathematics.
 
 ## Main results
 
-* `survivalFunction_eq_survivalFromForce`: `S_X(t) = survivalFromForce μ t`, the survival
+* `survivalFunction_eq_survivalFromForce`: `S_X(t) = survivalFromIntensity μ t`, the survival
   function rebuilt from its force.
 * `survive_eq_exp_neg_integral_force`: `tpₓ = exp(−∫ₓ^{x+t} μ)`.
 * `forceOfMortality_eq_of_survivalFunction_eq`: a lifetime whose survival function is
-  `survivalFromForce μ` has the force `μ`.
+  `survivalFromIntensity μ` has the force `μ`.
 * `survive_gompertz`, `forceOfMortality_gompertz`: the Gompertz instance.
 
 ## References
@@ -74,14 +74,15 @@ noncomputable def forceOfMortality (P : Measure Ω) (X : Ω → ℝ) (u : ℝ) :
 
 /-- **The survival function is rebuilt from the force of mortality of the lifetime**: if `S_X` is
 continuous on `[0, t]`, differentiable on `(0, t)` and positive at `t`, and the force
-`μ = −(log S_X)'` is integrable on `[0, t]`, then `S_X(t) = exp(−∫₀ᵗ μ) = survivalFromForce μ t`.
+`μ = −(log S_X)'` is integrable on `[0, t]`, then `S_X(t) = exp(−∫₀ᵗ μ) = survivalFromIntensity μ
+t`.
 The age at death is positive almost surely, so `S_X(0) = 1`. -/
 theorem survivalFunction_eq_survivalFromForce [IsProbabilityMeasure P]
     (hpos : ∀ᵐ ω ∂P, 0 < X ω) {t : ℝ} (ht : 0 ≤ t) (hSt : 0 < survivalFunction P X t)
     (hcont : ContinuousOn (survivalFunction P X) (Set.Icc 0 t))
     (hdiff : ∀ s ∈ Set.Ioo 0 t, DifferentiableAt ℝ (survivalFunction P X) s)
     (hint : IntervalIntegrable (forceOfMortality P X) volume 0 t) :
-    survivalFunction P X t = survivalFromForce (forceOfMortality P X) t := by
+    survivalFunction P X t = survivalFromIntensity (forceOfMortality P X) t := by
   have hSpos (s : ℝ) (hs : s ∈ Set.Icc 0 t) : 0 < survivalFunction P X s :=
     lt_of_lt_of_le hSt (survivalFunction_antitone hs.2)
   have hlogcont : ContinuousOn (fun s ↦ Real.log (survivalFunction P X s)) (Set.Icc 0 t) :=
@@ -92,7 +93,7 @@ theorem survivalFunction_eq_survivalFromForce [IsProbabilityMeasure P]
       (by rw [forceOfMortality, neg_neg])
   have hFTC := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le ht hlogcont hderiv hint.neg
   rw [intervalIntegral.integral_neg, survivalFunction_zero hpos, Real.log_one, sub_zero] at hFTC
-  rw [survivalFromForce, survivalFromIntensity, cumulativeIntensity, hFTC, Real.exp_log hSt]
+  rw [survivalFromIntensity, cumulativeIntensity, hFTC, Real.exp_log hSt]
 
 /-- **The survival probability is the exponential of the integrated force of mortality**:
 `tpₓ = exp(−∫ₓ^{x+t} μ)` for `x, t ≥ 0`, when the survival function of the lifetime is continuous
@@ -116,24 +117,24 @@ theorem survive_eq_exp_neg_integral_force [IsProbabilityMeasure P] (hX : Measura
     (hcont.mono (Set.Icc_subset_Icc le_rfl hxt))
     (fun s hs ↦ hdiff s ⟨hs.1, hs.2.trans_le hxt⟩) hint_x
   rw [survive_eq_survivalFunction_div hX x ht, h1, h2]
-  simp only [survivalFromForce, survivalFromIntensity, cumulativeIntensity]
+  simp only [survivalFromIntensity, cumulativeIntensity]
   rw [← Real.exp_sub]
   congr 1
   rw [← intervalIntegral.integral_interval_sub_left hint hint_x]
   ring
 
-/-- **A lifetime whose survival function is `survivalFromForce μ` has the force of mortality
+/-- **A lifetime whose survival function is `survivalFromIntensity μ` has the force of mortality
 `μ`**: if `S_X(s) = exp(−∫₀ˢ μ)` for `s ≥ 0`, with `μ` continuous, then
 `−(log S_X)'(u) = μ(u)` at every age `u > 0`. -/
 theorem forceOfMortality_eq_of_survivalFunction_eq {μ : ℝ → ℝ} (hμ : Continuous μ)
-    (hS : ∀ s, 0 ≤ s → survivalFunction P X s = survivalFromForce μ s) {u : ℝ} (hu : 0 < u) :
+    (hS : ∀ s, 0 ≤ s → survivalFunction P X s = survivalFromIntensity μ s) {u : ℝ} (hu : 0 < u) :
     forceOfMortality P X u = μ u := by
   have hev : (fun s ↦ Real.log (survivalFunction P X s))
-      =ᶠ[nhds u] fun s ↦ Real.log (survivalFromForce μ s) :=
+      =ᶠ[nhds u] fun s ↦ Real.log (survivalFromIntensity μ s) :=
     Filter.eventually_of_mem (Ioi_mem_nhds hu) fun s hs ↦ by
       simp only [hS s (le_of_lt (show 0 < s from hs))]
-  have h : HasDerivAt (fun s ↦ Real.log (survivalFromForce μ s)) (-μ u) u := by
-    convert (force_eq_neg_log_deriv_survival u hμ).neg using 1
+  have h : HasDerivAt (fun s ↦ Real.log (survivalFromIntensity μ s)) (-μ u) u := by
+    convert (hasDerivAt_neg_log_survivalFromIntensity hμ u).neg using 1
     funext s
     simp
   rw [forceOfMortality, hev.deriv_eq, h.deriv, neg_neg]
@@ -143,11 +144,11 @@ survival `exp(−∫₀ˢ B e^{cu} du)` on `s ≥ 0`, a life aged `x ≥ 0` surv
 probability `exp(−(B/c)(e^{c(x+t)} − e^{cx}))`, `c ≠ 0`. -/
 theorem survive_gompertz (hX : Measurable X) {B c : ℝ} (hc : c ≠ 0)
     (hS : ∀ s, 0 ≤ s →
-      survivalFunction P X s = survivalFromForce (fun u ↦ B * Real.exp (c * u)) s)
+      survivalFunction P X s = survivalFromIntensity (fun u ↦ B * Real.exp (c * u)) s)
     {x t : ℝ} (hx : 0 ≤ x) (ht : 0 ≤ t) :
     survive P X t x = Real.exp (-((B / c) * (Real.exp (c * (x + t)) - Real.exp (c * x)))) := by
   rw [survive_eq_survivalFunction_div hX x ht, hS (x + t) (add_nonneg hx ht), hS x hx]
-  simp only [survivalFromForce, survivalFromIntensity, cumulativeIntensity]
+  simp only [survivalFromIntensity, cumulativeIntensity]
   rw [gompertz_cumulative_force B c (x + t) hc, gompertz_cumulative_force B c x hc,
     ← Real.exp_sub]
   congr 1
@@ -158,7 +159,7 @@ lifetime is the Gompertz survival of `u ↦ B e^{cu}` on `s ≥ 0`, its force of
 `B e^{cu}` at every age `u > 0`. -/
 theorem forceOfMortality_gompertz {B c : ℝ}
     (hS : ∀ s, 0 ≤ s →
-      survivalFunction P X s = survivalFromForce (fun u ↦ B * Real.exp (c * u)) s)
+      survivalFunction P X s = survivalFromIntensity (fun u ↦ B * Real.exp (c * u)) s)
     {u : ℝ} (hu : 0 < u) : forceOfMortality P X u = B * Real.exp (c * u) :=
   forceOfMortality_eq_of_survivalFunction_eq (by fun_prop) hS hu
 

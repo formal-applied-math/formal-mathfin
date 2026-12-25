@@ -10,29 +10,20 @@ public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.ParityBounds
 
 /-!
-# Static spread no-arbitrage relations (bull-call, butterfly)
+# The butterfly spread has a nonnegative price
 
-Two static no-arbitrage payoff inequalities at expiry, both expressing
-*structural properties of the call payoff in the strike*:
-
-* **Bull-call spread** `max(S − K₂, 0) ≤ max(S − K₁, 0)` for `K₁ ≤ K₂`:
-  the payoff `K ↦ max(S − K, 0)` is *antitone* in `K`.
-* **Butterfly spread** `0 ≤ max(S − K₁, 0) − 2 · max(S − (K₁+K₃)/2, 0) +
-  max(S − K₃, 0)`: the payoff is *convex* in `K`, so its discrete
-  second-difference at the midpoint is non-negative.
-
-These are not two independent theorems; they are the *antitone* and *convex*
-faces of `K ↦ max(S − K, 0)`. Both structural facts are recorded in
-`Probability/Analysis/CallPayoff.lean` (`antitone_call_payoff` and `convexOn_call_payoff`).
+The butterfly spread pays `max(S − K₁, 0) − 2 · max(S − (K₁+K₃)/2, 0) + max(S − K₃, 0)`, which is
+never negative: the call payoff is *convex* in the strike
+(`Probability/Analysis/CallPayoff.lean`, `convexOn_call_payoff`), so its discrete second difference
+at the midpoint is nonnegative. Its price is therefore nonnegative in every market.
 
 The same convexity, applied infinitesimally rather than discretely, yields
 non-negativity of the second `K`-derivative of the European call price —
-i.e. the Breeden-Litzenberger implied PDF.
+i.e. the Breeden-Litzenberger implied PDF. The monotonicity of the call price in the strike, the
+price of a bull spread, is `Market.IsPricingMeasure.antitone_price_europeanCall`.
 
 ## Main results
 
-* `bull_call_spread_payoff_le`: for `K₁ ≤ K₂`, `max (S - K₂) 0 ≤ max (S - K₁) 0`, a payoff
-  inequality at expiry, not a statement about prices.
 * `Market.price_butterfly_nonneg`: the butterfly contract (`Contracts.butterfly`) has a nonnegative
   price in every market, under every measure, because it pays a nonnegative amount on every path
   (`Contracts.pathPV_butterfly_nonneg`, from `butterfly_payoff_nonneg`, both beside the butterfly
@@ -46,19 +37,13 @@ i.e. the Breeden-Litzenberger implied PDF.
 
 ## Tags
 
-bull spread, butterfly spread, static arbitrage, call payoff, Breeden–Litzenberger, MSC 91G20,
+butterfly spread, static arbitrage, call payoff, Breeden–Litzenberger, MSC 91G20,
 JEL G13
 -/
 
 @[expose] public section
 
 namespace MathFinLib
-
-/-- **Bull-call spread payoff non-negativity**: for `K₁ ≤ K₂`,
-`max(S − K₂, 0) ≤ max(S − K₁, 0)`. Antitone face of the call payoff in `K`. -/
-lemma bull_call_spread_payoff_le (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :
-    max (S - K₂) 0 ≤ max (S - K₁) 0 :=
-  antitone_call_payoff S h
 
 section Contracts
 

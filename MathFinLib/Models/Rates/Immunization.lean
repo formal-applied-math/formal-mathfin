@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Models.Rates.ZCB
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 
 /-!
 # Bond portfolio immunization under a deterministic short rate
@@ -33,6 +34,8 @@ which case `∂(P − L)/∂r = 0` at the current rate.
 ## Main results
 
 * `hasDerivAt_bondPortfolioValue_r`: `∂P/∂r = −D_P · P`.
+* `strictAnti_bondPortfolioValue`: with positive payments at future dates, such as a coupon bond,
+  the value is strictly decreasing in the rate, so at most one yield gives a price.
 * `bondPortfolio_single_bond_dur`: a single-bond portfolio's duration-value
   equals `w · (T − t) · exp(−r·(T − t))`, recovering the ZCB result in
   `ZCB.lean`.
@@ -87,6 +90,16 @@ lemma hasDerivAt_bondPortfolioValue_r
   have h_raw := HasDerivAt.fun_sum h_each
   rw [Finset.sum_neg_distrib] at h_raw
   exact h_raw
+
+/-- **The price of a coupon bond falls with its yield**: with positive payments `w i` at dates
+`T i` after `t`, at least one of them, the value is strictly decreasing in the rate, because its
+derivative `−D_P · P` is negative. -/
+theorem strictAnti_bondPortfolioValue {ι : Type*} {s : Finset ι} (w T : ι → ℝ) (t : ℝ)
+    (h_pos : ∀ i ∈ s, 0 < w i) (h_future : ∀ i ∈ s, t < T i) (hs : s.Nonempty) :
+    StrictAnti (bondPortfolioValue s w T t) :=
+  strictAnti_of_hasDerivAt_neg (hasDerivAt_bondPortfolioValue_r s w T t) fun _ ↦
+    neg_neg_of_pos <| Finset.sum_pos (fun i hi ↦
+      mul_pos (mul_pos (h_pos i hi) (sub_pos.2 (h_future i hi))) (exp_pos _)) hs
 
 /-- **Single-bond portfolio duration**: matches the ZCB duration `(T − t)`. -/
 lemma bondPortfolio_single_bond_dur

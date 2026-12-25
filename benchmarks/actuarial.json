@@ -3,33 +3,12 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
-      "id": "mf-annuity-due-closed-form",
-      "name": "Annuity-Due Geometric Closed Form",
-      "description": "Σ_{k=0}^{n-1} v^k = (1 - v^n)/(1 - v) for v ≠ 1. The annuity-due present value formula, mirror of the immediate-annuity case.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem annuityDue_closed_form_thm (v : ℝ) (n : ℕ) (hv : v ≠ 1) :\n    ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  MathFinLib.annuityDue_closed_form v n hv\n"
-      },
-      "metadata": {
-        "chapter": 11,
-        "reference": "Annuity-due formula (Bowers et al., Actuarial Mathematics)",
-        "citations": [
-          {
-            "key": "BowersEtAl"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-gompertz-cumulative-force",
-      "name": "Gompertz Cumulative Force of Mortality",
-      "description": "∫₀^t B·e^{c·u} du = (B/c)·(e^{c·t} - 1) for c ≠ 0. The closed-form cumulative force of mortality under the Gompertz law μ(t) = B·e^{c·t}.",
+      "name": "Survival Under Gompertz's Force of Mortality",
+      "description": "For c ≠ 0, ∫₀^t B·e^{cu} du = (B/c)(e^{ct} − 1). If the survival function of a lifetime X is the survival of the intensity u ↦ B·e^{cu}, that is S(s) = exp(−∫₀^s B e^{cu} du) for s ≥ 0, then a life aged x ≥ 0 survives y ≥ 0 further years with probability exp(−(B/c)(e^{c(x+y)} − e^{cx})). The survival function is a hypothesis.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Insurance.Mortality\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) :=\n  MathFinLib.gompertz_cumulative_force B c t hc\n"
+        "lean": "import MathFinLib.Insurance.SurvivalForce\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem gompertz_cumulative_force_thm (B c t : ℝ) (hc : c ≠ 0) :\n    ∫ u in (0:ℝ)..t, B * Real.exp (c * u) =\n      (B / c) * (Real.exp (c * t) - 1) ∧\n    ∀ {Ω : Type} [MeasurableSpace Ω] {P : Measure Ω} {X : Ω → ℝ}, Measurable X →\n      (∀ s, 0 ≤ s → SurvivalModel.survivalFunction P X s\n        = survivalFromIntensity (fun u ↦ B * Real.exp (c * u)) s) →\n      ∀ x y : ℝ, 0 ≤ x → 0 ≤ y → SurvivalModel.survive P X y x\n        = Real.exp (-((B / c) * (Real.exp (c * (x + y)) - Real.exp (c * x)))) :=\n  ⟨MathFinLib.gompertz_cumulative_force B c t hc, fun hX hS _ _ hx hy ↦\n    MathFinLib.survive_gompertz hX hc hS hx hy⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -41,7 +20,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. gompertz_cumulative_force (MathFinLib/Insurance/Mortality.lean) and survive_gompertz (MathFinLib/Insurance/SurvivalForce.lean). That a lifetime with this survival function exists is not part of this entry."
       }
     },
     {
@@ -218,9 +197,9 @@
       "id": "mf-life-annuity-due-constant-force",
       "name": "Life Annuity-Due Under a Constant Force of Mortality",
       "domain": "mathematical_finance",
-      "description": "With flat-rate discount factors B(0, k) = e^{−rk} (zero-coupon bond prices) and survival probabilities S(k) = exp(−∫₀ᵏ μ) for a constant force of mortality μ ≡ m, the n-payment life annuity-due Σ_{k<n} B(0, k)·S(k) equals (1 − vⁿ)/(1 − v) with v = e^{−(r+m)}, provided v ≠ 1: a constant force of mortality acts as an addition to the interest rate. The life annuity-due is defined as this sum; its identification with the value of the payments made while a random lifetime has not ended is the entry mf-life-annuity-due-is-contract-value.",
+      "description": "With flat-rate discount factors B(0, k) = e^{−rk} (zero-coupon bond prices) and survival probabilities S(k) = exp(−∫₀ᵏ μ) for a constant force of mortality μ ≡ m, the n-payment life annuity-due Σ_{k<n} B(0, k)·S(k) equals (1 − vⁿ)/(1 − v) with v = e^{−(r+m)}, provided v ≠ 1: a constant force of mortality acts as an addition to the interest rate. The life annuity-due is defined as this sum; its identification with the value of the payments made while a random lifetime has not ended is the entry mf-life-annuity-due-is-contract-value. The entry also states the annuity-certain it rests on: Σ_{k<n} v^k = (1 − vⁿ)/(1 − v) for every real v ≠ 1.",
       "code": {
-        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MathFinLib\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) :=\n  lifeAnnuityDue_const n hv\n"
+        "lean": "import MathFinLib.Insurance.Insurance\n\nopen MathFinLib\n\n/-- Under a constant force of mortality `m`, the life annuity-due is the annuity-certain at the\ndiscount factor `e^{−(r + m)}`. -/\ntheorem life_annuity_due_constant_force_thm {r m : ℝ} (n : ℕ)\n    (hv : Real.exp (-(r + m)) ≠ 1) :\n    lifeAnnuityDue r (fun _ ↦ m) n =\n      (1 - Real.exp (-(r + m)) ^ n) / (1 - Real.exp (-(r + m))) ∧\n    ∀ v : ℝ, v ≠ 1 → ∑ k ∈ Finset.range n, v ^ k = (1 - v ^ n) / (1 - v) :=\n  ⟨lifeAnnuityDue_const n hv, fun v ↦ annuityDue_closed_form v n⟩\n"
       },
       "metadata": {
         "chapter": 11,
@@ -233,16 +212,16 @@
         ],
         "difficulty": "introductory",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.lifeAnnuityDue_const (MathFinLib/Insurance/Insurance.lean). lifeAnnuityDue r μ n := Σ_{k<n} zcbPrice r 0 k · survivalFromForce μ k, with zcbPrice from MathFinLib/Models/Rates/ZCB.lean and survivalFromForce from MathFinLib/Insurance/Mortality.lean; the closed form is the annuity-due geometric sum annuityDue_closed_form at v = e^{−(r+m)}. SCOPE: constant force of mortality and flat rate; the probabilistic reading of the sum as the value of payments to a random lifetime is lifeAnnuityDue_eq_value (MathFinLib/Insurance/AnnuityValue.lean), a separate entry."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.lifeAnnuityDue_const (MathFinLib/Insurance/Insurance.lean). lifeAnnuityDue r μ n := Σ_{k<n} zcbPrice r 0 k · survivalFromIntensity μ k, with zcbPrice from MathFinLib/Models/Rates/ZCB.lean and survivalFromIntensity from MathFinLib/Insurance/Mortality.lean; the closed form is the annuity-due geometric sum annuityDue_closed_form at v = e^{−(r+m)}. SCOPE: constant force of mortality and flat rate; the probabilistic reading of the sum as the value of payments to a random lifetime is lifeAnnuityDue_eq_value (MathFinLib/Insurance/AnnuityValue.lean), a separate entry."
       }
     },
     {
       "id": "mf-life-annuity-due-is-contract-value",
       "name": "The Life Annuity-Due Is the Value of Payments Made While the Default Indicator of the Lifetime Is Zero",
       "domain": "mathematical_finance",
-      "description": "Let tau be a measurable lifetime under a probability measure Q whose survival probabilities S_tau(k) = Q(tau > k) at the dates k < n are those of a force of mortality mu, survivalFromForce mu k. Then the life annuity-due of n payments, the sum over k < n of the flat-rate zero-coupon bond price zcbPrice r 0 k times survivalFromForce mu k (lifeAnnuityDue), is the value (Contract.value) under Q, on the deterministic flat-rate discount t -> zcbPrice r 0 t, of the contract that pays one at each date k < n while the default indicator 1{tau <= k} of the lifetime is still zero (the schedule of payments payFlows of 1 - 1{tau <= k}). The value is under the law of the lifetime: no market is involved, and the survival probabilities at the other dates are not used.",
+      "description": "Let tau be a measurable lifetime under a probability measure Q whose survival probabilities S_tau(k) = Q(tau > k) at the dates k < n are those of a force of mortality mu, survivalFromIntensity mu k. Then the life annuity-due of n payments, the sum over k < n of the flat-rate zero-coupon bond price zcbPrice r 0 k times survivalFromIntensity mu k (lifeAnnuityDue), is the value (Contract.value) under Q, on the deterministic flat-rate discount t -> zcbPrice r 0 t, of the contract that pays one at each date k < n while the default indicator 1{tau <= k} of the lifetime is still zero (the schedule of payments payFlows of 1 - 1{tau <= k}). The value is under the law of the lifetime: no market is involved, and the survival probabilities at the other dates are not used.",
       "code": {
-        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The life annuity-due is the value, on the flat-rate discount, of the payments of one made\nwhile the default indicator of the lifetime is zero. -/\ntheorem life_annuity_due_is_contract_value {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω) [IsProbabilityMeasure Q]\n    {τ : Ω → ℝ} (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)\n    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromForce μ k) :\n    lifeAnnuityDue r μ n =\n      (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n        Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  lifeAnnuityDue_eq_value Q hτ r μ n hS\n"
+        "lean": "import MathFinLib.Insurance.AnnuityValue\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The life annuity-due is the value, on the flat-rate discount, of the payments of one made\nwhile the default indicator of the lifetime is zero. -/\ntheorem life_annuity_due_is_contract_value {Ω : Type*} {mΩ : MeasurableSpace Ω} (Q : Measure Ω) [IsProbabilityMeasure Q]\n    {τ : Ω → ℝ} (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)\n    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromIntensity μ k) :\n    lifeAnnuityDue r μ n =\n      (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value\n        Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=\n  lifeAnnuityDue_eq_value Q hτ r μ n hS\n"
       },
       "metadata": {
         "reference": "D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed., Cambridge University Press (2013), Chapter 5 (annuities)",
@@ -548,7 +527,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFinLib/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromForce (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFinLib/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. survive_eq_exp_neg_integral_force in MathFinLib/Insurance/SurvivalForce.lean: the force of mortality of the random lifetime is the derivative −(log S_X)' (forceOfMortality); the fundamental theorem of calculus for log S_X on [0, t] gives S_X(t) = survivalFromIntensity (forceOfMortality P X) t (survivalFunction_eq_survivalFromForce), the deterministic calculus of MathFinLib/Insurance/Mortality.lean, and the conditional survival is the ratio S_X(x+t)/S_X(x). SCOPE: the regularity of S_X on [0, x+t] (continuity, differentiability inside, integrable force) is assumed, not derived from the law of X; x, t ≥ 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,
@@ -562,7 +541,7 @@
       "domain": "mathematical_finance",
       "description": "Let τ be a measurable random time with P(τ ≤ a) = 1 − exp(−∫₀ᵃ h) for a ≥ 0, h continuous and nonnegative. Then the force of mortality of the lifetime, forceOfMortality P τ t = −(log S_τ)'(t) with S_τ(t) = P(τ > t), equals h(t) at every t > 0. It ties the probabilistic force of mortality to the reduced-form credit hazard rate.",
       "code": {
-        "lean": "import MathFinLib.Insurance.SurvivalUnification\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The force of mortality of a lifetime with hazard rate `h` is `h`. -/\ntheorem force_of_mortality_hazard_rate\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n    {h : ℝ → ℝ} {τ : Ω → ℝ}\n    (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) {t : ℝ}\n    (ht : 0 < t) : forceOfMortality P τ t = h t :=\n  forceOfMortality_eq_hazard hh hnn hτ hcdf ht\n"
+        "lean": "import MathFinLib.Insurance.SurvivalUnification\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- The force of mortality of a lifetime with hazard rate `h` is `h`. -/\ntheorem force_of_mortality_hazard_rate\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]\n    {h : ℝ → ℝ} {τ : Ω → ℝ}\n    (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) (hτ : Measurable τ)\n    (hcdf : ∀ a, 0 ≤ a → P {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) {t : ℝ}\n    (ht : 0 < t) : forceOfMortality P τ t = h t :=\n  forceOfMortality_eq_hazard hh hnn hτ hcdf ht\n"
       },
       "metadata": {
         "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model; D. C. M. Dickson, M. R. Hardy and H. R. Waters, Actuarial Mathematics for Life Contingent Risks, 2nd ed. (2013), §2.4",
@@ -577,7 +556,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFinLib/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve hazardSurvival h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromForce h, and forceOfMortality_eq_of_survivalFunction_eq of MathFinLib/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
+        "formalization_scope": "Full formal proof of the statement as written. forceOfMortality_eq_hazard in MathFinLib/Insurance/SurvivalUnification.lean: the survival function of the lifetime is the credit survival curve survivalFromIntensity h on t ≥ 0 (survivalFunction_eq_hazardSurvival), which is the deterministic survivalFromIntensity h, and forceOfMortality_eq_of_survivalFunction_eq of MathFinLib/Insurance/SurvivalForce.lean differentiates its logarithm. SCOPE: the distribution function is given on a ≥ 0 by the hazard form; h is continuous and nonnegative; ages t > 0. Axioms-clean.",
         "provenance": {
           "source": "afp-actuarial-mathematics",
           "issue": 116,
@@ -673,7 +652,7 @@
       "id": "mf-thiele-reserve-ode",
       "name": "Thiele's Differential Equation for the Prospective Reserve",
       "domain": "mathematical_finance",
-      "description": "Let delta (force of interest), mu (force of mortality), prem (premium rate) and b (death benefit) be continuous on [0, T] with T > 0, and g a terminal payment. The prospective reserve V(t) = integral_t^T F(t, s) (mu(s) b(s) - prem(s)) ds + F(t, T) g, with F(t, s) = exp(-integral_t^s delta) * hazardSurvival mu s / hazardSurvival mu t the discount at delta times the survival factor from t to s under the force mu (a probability when mu ≥ 0) (thieleReserve, thieleFactor), is differentiable at every t in (0, T) with V'(t) = (delta(t) + mu(t)) V(t) + prem(t) - mu(t) b(t). This entry states the differential equation; the discrete one-step recursion for the reserve is mf-net-reserve-recursion.",
+      "description": "Let delta (force of interest), mu (force of mortality), prem (premium rate) and b (death benefit) be continuous on [0, T] with T > 0, and g a terminal payment. The prospective reserve V(t) = integral_t^T F(t, s) (mu(s) b(s) - prem(s)) ds + F(t, T) g, with F(t, s) = exp(-integral_t^s delta) * survivalFromIntensity mu s / survivalFromIntensity mu t the discount at delta times the survival factor from t to s under the force mu (a probability when mu ≥ 0) (thieleReserve, thieleFactor), is differentiable at every t in (0, T) with V'(t) = (delta(t) + mu(t)) V(t) + prem(t) - mu(t) b(t). This entry states the differential equation; the discrete one-step recursion for the reserve is mf-net-reserve-recursion.",
       "code": {
         "lean": "import MathFinLib.Insurance.Mortality\n\nopen MathFinLib\n\n/-- Thiele's differential equation for the prospective reserve. -/\ntheorem thiele_reserve_ode (δ μ prem b : ℝ → ℝ) (g T : ℝ) (hT : 0 < T)\n    (hδ : ContinuousOn δ (Set.Icc 0 T)) (hμ : ContinuousOn μ (Set.Icc 0 T))\n    (hprem : ContinuousOn prem (Set.Icc 0 T)) (hb : ContinuousOn b (Set.Icc 0 T))\n    (t : ℝ) (ht0 : 0 < t) (htT : t < T) :\n    HasDerivAt (thieleReserve δ μ prem b g T)\n      ((δ t + μ t) * thieleReserve δ μ prem b g T t + prem t - μ t * b t) t :=\n  hasDerivAt_thieleReserve δ μ prem b g T hT hδ hμ hprem hb t ht0 htT\n"
       },
@@ -687,7 +666,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFinLib/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of hazardSurvival mu as the credit survival curve of MathFinLib/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion is mf-net-reserve-recursion. Axioms-clean."
+        "formalization_scope": "Full formal proof of the statement as written. hasDerivAt_thieleReserve in MathFinLib/Insurance/Mortality.lean: on [0, T] the factor thieleFactor equals S(s)/S(t) for S(u) = exp(-integral_0^u (delta + mu)) (thieleFactor_eq_exp_neg_integral, from the identification of survivalFromIntensity mu as the credit survival curve of MathFinLib/Models/Credit/HazardCurve.lean), so the reserve is the quotient of an integral depending on t through its lower limit by S(t); the fundamental theorem of calculus and the quotient rule give the derivative. SCOPE: continuity of the four rates on [0, T] and interior times 0 < t < T; the rates are deterministic; the discrete recursion is mf-net-reserve-recursion. Axioms-clean."
       }
     },
     {

@@ -3,72 +3,6 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
-      "id": "mf-log-forward-bsTerminal",
-      "name": "Log-Discount Algebraic Identity",
-      "description": "log((S_0·e^{rT}) / (S_0·exp((r-σ²/2)T + σ√T·z))) = σ²T/2 - σ√T·z, after the S_0 cancellation. Setup for the variance swap fair-strike formula.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.VarianceSwap\n\nopen MathFinLib\n\ntheorem log_forward_bsTerminal_thm {S_0 : ℝ} (hS : 0 < S_0) (r σ T z : ℝ) :\n    Real.log ((S_0 * Real.exp (r * T)) /\n              (S_0 * Real.exp ((r - σ^2/2) * T + σ * Real.sqrt T * z)))\n      = σ^2 * T / 2 - σ * Real.sqrt T * z :=\n  MathFinLib.log_forward_div_bsTerminal_eq hS r σ T z\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Demeterfi-Derman-Kamal log-replication setup (More Than You Ever Wanted to Know About Volatility Swaps 1999)",
-        "citations": [
-          {
-            "key": "DemeterfiDermanKamalZou1999"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via S_0 cancellation + Real.exp_sub + Real.log_exp + ring. Lives in MathFinLib/Models/ModelFree/VarianceSwap.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-integral-log-forward",
-      "name": "Log-Moment Integral over Gaussian",
-      "description": "E[log(F/S_T)] = σ²T/2 under the BS lognormal hypothesis (using ∫z d(gaussianReal 0 1) = 0).",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.VarianceSwap\n\nopen ProbabilityTheory MathFinLib\n\ntheorem integral_log_forward_thm {S_0 : ℝ} (hS : 0 < S_0) (r σ T : ℝ) :\n    ∫ z, Real.log ((S_0 * Real.exp (r * T)) /\n                  (S_0 * Real.exp ((r - σ^2/2) * T + σ * Real.sqrt T * z)))\n      ∂(gaussianReal 0 1) = σ^2 * T / 2 :=\n  MathFinLib.integral_log_forward_div_bsTerminal_eq hS r σ T\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Log moment of risk-neutral discount factor (Demeterfi-Derman-Kamal 1999)",
-        "citations": [
-          {
-            "key": "DemeterfiDermanKamalZou1999"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof: rewrite via algebraic identity, then linearity of integral + integral_id_gaussianReal (mean = 0) + integral_const on a probability measure. Lives in MathFinLib/Models/ModelFree/VarianceSwap.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-variance-swap-log",
-      "name": "Variance Swap Fair Strike (Log-Payoff Contribution)",
-      "description": "(2/T)·E[log(F/S_T)] = σ² under BS lognormal — the log-payoff piece of the Demeterfi-Derman-Kamal variance swap replication.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.VarianceSwap\n\nopen ProbabilityTheory MathFinLib\n\ntheorem variance_swap_log_thm {S_0 : ℝ} (hS : 0 < S_0) (r σ T : ℝ) (hT : T ≠ 0) :\n    (2 / T) *\n      (∫ z, Real.log ((S_0 * Real.exp (r * T)) /\n            (S_0 * Real.exp ((r - σ^2/2) * T + σ * Real.sqrt T * z)))\n        ∂(gaussianReal 0 1)) = σ^2 :=\n  MathFinLib.varianceSwap_log_contribution hS r σ T hT\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Variance swap fair strike via log-replication (Demeterfi-Derman-Kamal 1999; Carr-Madan 1998)",
-        "citations": [
-          {
-            "key": "DemeterfiDermanKamalZou1999"
-          },
-          {
-            "key": "CarrMadan1998"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof: log-moment integral identity + (2/T)·(σ²T/2) = σ² via field_simp. Lives in MathFinLib/Models/ModelFree/VarianceSwap.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-model-free-variance-strip",
       "name": "Model-Free Implied Variance as a 1/K² Strip of Out-of-the-Money Options",
       "description": "In a market with unit numeraire and a pricing measure Q up to T under which the asset S_T is almost surely positive, with forward F = E_Q[S_T], if the strip K ↦ P(K)/K² on (0, F] and K ↦ C(K)/K² on (F, ∞), with P and C the market's put and call prices at maturity T, is integrable, then log S_T is Q-integrable and E_Q[log(F/S_T)] = ∫₀^F P(K)/K² dK + ∫_F^∞ C(K)/K² dK; so (2/T)·E_Q[log(F/S_T)], the model-free implied variance, is (2/T) times the strip in every model. That this is the fair strike of a variance swap needs continuous price paths and is not proved here. Zero rates (unit numeraire); the integrability of the strip is a hypothesis (it holds exactly when the log contract has a finite price, integrable_log_iff_integrableOn_strip).",
@@ -89,7 +23,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip (MathFinLib/Models/ModelFree/ModelFreeVariance.lean). Proof: the case r = 0 of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, itself an instance of the law-level Carr–Madan decomposition MathFinLib.integral_log_eq_strip (mf-carr-madan-log-contract-law) for the law of S_T under Q at the strike κ = F: with unit numeraire (the money market at rate zero) the market's put and call prices are the Q-expectations of the payoffs (price_europeanPut_of_numeraire_exp and price_europeanCall_of_numeraire_exp at r = 0, image measure), and the forward term κ⁻¹(E_Q[S_T] − κ) vanishes. SCOPE: unit numeraire, so zero rates and the forward is the Q-mean of the asset; the discounted form with numéraire e^{rt} is MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, of which this entry is the case r = 0 (mf-variance-swap-strip-jump-diffusion applies it in the jump-diffusion market). The strike range is all of (0, ∞), not a bounded interval as in the Carr–Madan market entry. The Black–Scholes value σ²T/2 of the strip is not derived here (mf-variance-swap-log gives E[log(F/S_T)] for the lognormal law)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip (MathFinLib/Models/ModelFree/ModelFreeVariance.lean). Proof: the case r = 0 of MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, itself an instance of the law-level Carr–Madan decomposition MathFinLib.integral_log_eq_strip (mf-carr-madan-log-contract-law) for the law of S_T under Q at the strike κ = F: with unit numeraire (the money market at rate zero) the market's put and call prices are the Q-expectations of the payoffs (price_europeanPut_of_numeraire_exp and price_europeanCall_of_numeraire_exp at r = 0, image measure), and the forward term κ⁻¹(E_Q[S_T] − κ) vanishes. SCOPE: unit numeraire, so zero rates and the forward is the Q-mean of the asset; the discounted form with numéraire e^{rt} is MathFinLib.Market.IsPricingMeasure.integral_log_eq_strip_of_numeraire_exp, of which this entry is the case r = 0 (mf-variance-swap-strip-jump-diffusion applies it in the jump-diffusion market). The strike range is all of (0, ∞), not a bounded interval as in the Carr–Madan market entry. The Black–Scholes value σ²T/2 of the strip is not derived here (mf-variance-swap-equivalence gives E[log(F/S_T)] for the lognormal law)."
       }
     },
     {
@@ -1371,33 +1305,12 @@
       }
     },
     {
-      "id": "mf-price-law-change-of-variables",
-      "name": "The Law of the Price Se^Y When the Log-Return Has a Density",
-      "domain": "mathematical_finance",
-      "description": "Let f : ℝ → ℝ and S > 0. The image of the measure f(y) dy under y ↦ Seʸ is the measure f(log(K/S))/K dK on (0, ∞) (Lebesgue measure restricted to (0, ∞), with that density). No sign or measurability condition on f is needed: a negative value counts as density 0 on both sides. So if the log-return Y has the law f(y) dy, the price Seʸ has the density K ↦ f(log(K/S))/K. This is the change of variables K = Seʸ, dK = K dy.",
-      "code": {
-        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionDensity\n\nopen MeasureTheory Set\n\n/-- **The law of `Seʸ` when `Y` has a density**: `f(y) dy` maps to `f(log(K/S))/K dK` on\n`(0, ∞)`. -/\ntheorem price_law_change_of_variables_thm (f : ℝ → ℝ) {S : ℝ} (hS : 0 < S) :\n    (volume.withDensity fun y ↦ ENNReal.ofReal (f y)).map (fun y ↦ S * Real.exp y)\n      = (volume.restrict (Ioi 0)).withDensity\n          fun K ↦ ENNReal.ofReal (f (Real.log (K / S)) / K) :=\n  MathFinLib.map_mul_exp_withDensity f hS\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Breeden & Litzenberger (1978), Prices of state-contingent claims implicit in option prices, Journal of Business 51, 621-651",
-        "citations": [
-          {
-            "key": "BreedenLitzenberger1978"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. On a measurable set A, the left side is ∫ over the preimage of A of f(y) dy. The map y ↦ Seʸ is injective with derivative Seʸ and maps that preimage onto A ∩ (0, ∞) (Set.image_preimage_eq_inter_range, the range being (0, ∞)), so Mathlib's lintegral_image_eq_lintegral_abs_deriv_mul turns the right side ∫_{A ∩ (0, ∞)} f(log(K/S))/K dK into ∫ over the preimage of Seʸ · f(y)/(Seʸ) dy. Lives in MathFinLib/Models/Jumps/JumpDiffusionDensity.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-jump-diffusion-price-law",
       "name": "The Jump-Diffusion Price Has the Density f(log(K/S))/K",
       "domain": "mathematical_finance",
-      "description": "Take a jump-diffusion log-return law over τ > 0 with drift b, volatility coefficient σ ≠ 0, jump rate Λ ≥ 0 and jump law ν, and let f be its density (mf-jump-diffusion-density) and S > 0. Then the price Seʸ has the law f(log(K/S))/K dK on (0, ∞). So the density of the price, which mf-breeden-litzenberger-jump-diffusion identifies as the derivative of the distribution function of the price and, discounted, as the second strike derivative of the call price, is the density of the law of the price as a measure.",
+      "description": "Take a jump-diffusion log-return law over τ > 0 with drift b, volatility coefficient σ ≠ 0, jump rate Λ ≥ 0 and jump law ν, and let f be its density (mf-jump-diffusion-density) and S > 0. Then the price Seʸ has the law f(log(K/S))/K dK on (0, ∞). So the density of the price, which mf-breeden-litzenberger-jump-diffusion identifies as the derivative of the distribution function of the price and, discounted, as the second strike derivative of the call price, is the density of the law of the price as a measure. The entry also states the change of variables for any f : ℝ → ℝ: the image of the measure f(y) dy under y ↦ Seʸ is f(log(K/S))/K dK on (0, ∞), with a negative value counted as density 0 on both sides.",
       "code": {
-        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionDensity\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\n/-- **The law of the jump-diffusion price**: `f(log(K/S))/K dK` on `(0, ∞)`. -/\ntheorem jump_diffusion_price_law_thm (b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) {S : ℝ} (hS : 0 < S) :\n    (MathFinLib.jumpDiffusionIncrementLaw b σ Λ ν τ).map (fun y ↦ S * Real.exp y)\n      = (volume.restrict (Ioi 0)).withDensity\n          fun K ↦ ENNReal.ofReal (MathFinLib.jumpDiffusionDensity b σ Λ ν τ (Real.log (K / S)) / K) :=\n  MathFinLib.jumpDiffusionIncrementLaw_map_mul_exp b hσ Λ ν hτ hS\n"
+        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionDensity\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\n/-- **The law of the jump-diffusion price**: `f(log(K/S))/K dK` on `(0, ∞)`. -/\ntheorem jump_diffusion_price_law_thm (b : ℝ) {σ : ℝ} (hσ : σ ≠ 0) (Λ : ℝ≥0) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] {τ : ℝ≥0} (hτ : 0 < τ) {S : ℝ} (hS : 0 < S) :\n    ((MathFinLib.jumpDiffusionIncrementLaw b σ Λ ν τ).map (fun y ↦ S * Real.exp y)\n      = (volume.restrict (Ioi 0)).withDensity fun K ↦\n          ENNReal.ofReal (MathFinLib.jumpDiffusionDensity b σ Λ ν τ (Real.log (K / S)) / K))\n    ∧ ∀ f : ℝ → ℝ,\n      (volume.withDensity fun y ↦ ENNReal.ofReal (f y)).map (fun y ↦ S * Real.exp y)\n        = (volume.restrict (Ioi 0)).withDensity\n            fun K ↦ ENNReal.ofReal (f (Real.log (K / S)) / K) :=\n  ⟨MathFinLib.jumpDiffusionIncrementLaw_map_mul_exp b hσ Λ ν hτ hS,\n    fun f ↦ MathFinLib.map_mul_exp_withDensity f hS⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -1412,7 +1325,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The log-return law is f(y) dy (jumpDiffusionIncrementLaw_eq_withDensity, mf-jump-diffusion-density) and the change of variables y ↦ Seʸ maps it to f(log(K/S))/K dK on (0, ∞) (map_mul_exp_withDensity, mf-price-law-change-of-variables). Lives in MathFinLib/Models/Jumps/JumpDiffusionDensity.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The log-return law is f(y) dy (jumpDiffusionIncrementLaw_eq_withDensity, mf-jump-diffusion-density) and the change of variables y ↦ Seʸ maps it to f(log(K/S))/K dK on (0, ∞) (map_mul_exp_withDensity, the second statement of this entry). Lives in MathFinLib/Models/Jumps/JumpDiffusionDensity.lean. Axioms-clean."
       }
     },
     {
@@ -1557,7 +1470,7 @@
       "id": "mf-log-contract-any-law",
       "name": "The Log Contract Under Any Law of the Log-Return",
       "domain": "mathematical_finance",
-      "description": "Let μ be the law of the log-return Y of a price S_τ = Se^Y over a time τ, with S > 0 and E|Y| < ∞, and let F = Se^{rτ} be the forward at the rate r. If E[e^Y] < ∞, the Demeterfi–Derman–Kamal–Zou log contract has expected payoff E[log(F/S_τ) + (S_τ − F)/F] = rτ − E[Y] + (e^{−rτ}E[e^Y] − 1), its forward value when μ is a pricing law: pointwise its payoff is rτ − Y + (e^{Y − rτ} − 1). No model is assumed. When the forward is the mean of S_τ (E[e^Y] = e^{rτ}) the last term vanishes and the expected payoff is the gap rτ − E[Y] = log F − E[log S_τ]. In Black–Scholes that gap is σ²τ/2, half the variance of Y (mf-variance-swap-log); for a jump-diffusion at the compensated drift it differs from half the variance by Λτ·E[e^J − 1 − J − J²/2] (mf-jump-diffusion-log-contract-jump-bias).",
+      "description": "Let μ be the law of the log-return Y of a price S_τ = Se^Y over a time τ, with S > 0 and E|Y| < ∞, and let F = Se^{rτ} be the forward at the rate r. If E[e^Y] < ∞, the Demeterfi–Derman–Kamal–Zou log contract has expected payoff E[log(F/S_τ) + (S_τ − F)/F] = rτ − E[Y] + (e^{−rτ}E[e^Y] − 1), its forward value when μ is a pricing law: pointwise its payoff is rτ − Y + (e^{Y − rτ} − 1). No model is assumed. When the forward is the mean of S_τ (E[e^Y] = e^{rτ}) the last term vanishes and the expected payoff is the gap rτ − E[Y] = log F − E[log S_τ]. In Black–Scholes that gap is σ²τ/2, half the variance of Y (mf-variance-swap-equivalence); for a jump-diffusion at the compensated drift it differs from half the variance by Λτ·E[e^J − 1 − J − J²/2] (mf-jump-diffusion-log-contract-jump-bias).",
       "metadata": {
         "chapter": 9,
         "reference": "Demeterfi, Derman, Kamal & Zou (1999), More than you ever wanted to know about volatility swaps, Goldman Sachs Quantitative Strategies Research Notes; Carr & Wu (2009), Variance risk premiums, Review of Financial Studies 22, 1311-1341; Cont & Tankov (2004), Financial Modelling with Jump Processes",
@@ -1626,7 +1539,7 @@
       "id": "mf-jump-diffusion-log-contract",
       "name": "With Jumps the Log Contract Prices σ² + 2ΛE[eᴶ − 1 − J]",
       "domain": "mathematical_finance",
-      "description": "Let Y have the jump-diffusion log-return law over τ (mf-jump-diffusion-log-return-mgf) at the compensated drift b = r − σ²/2 − Λ(E[e^J] − 1), for a jump law whose moment-generating function is finite near 0 and at 1, a spot S > 0, a rate r and a horizon τ > 0, and let S_τ = Se^Y. The Demeterfi–Derman–Kamal–Zou log contract on the forward F = Se^{rτ}, scaled as a variance rate, has expected payoff (2/τ)·E[log(F/S_τ) + (S_τ − F)/F] = σ² + 2ΛE[e^J − 1 − J]. Without jumps this is σ², the Black–Scholes value (varianceSwap_fairStrike, whose log piece is mf-variance-swap-log). With jumps the jump term is 2ΛE[e^J − 1 − J], rather than ΛE[J²], the jumps' contribution to the variance of the log-return (mf-jump-diffusion-log-contract-jump-bias). The law at the compensated drift is one pricing law, the one that keeps σ, Λ and ν; the market is incomplete, and other pricing laws, such as the Esscher transform, change Λ and ν (mf-jump-diffusion-incompleteness). No replication argument is used: the Carr–Madan strip of the log payoff is formalized pointwise on a bounded strike range (mf-carr-madan-log-contract), not integrated against this law.",
+      "description": "Let Y have the jump-diffusion log-return law over τ (mf-jump-diffusion-log-return-mgf) at the compensated drift b = r − σ²/2 − Λ(E[e^J] − 1), for a jump law whose moment-generating function is finite near 0 and at 1, a spot S > 0, a rate r and a horizon τ > 0, and let S_τ = Se^Y. The Demeterfi–Derman–Kamal–Zou log contract on the forward F = Se^{rτ}, scaled as a variance rate, has expected payoff (2/τ)·E[log(F/S_τ) + (S_τ − F)/F] = σ² + 2ΛE[e^J − 1 − J]. Without jumps this is σ², the Black–Scholes value (varianceSwap_fairStrike, whose log piece is mf-variance-swap-equivalence). With jumps the jump term is 2ΛE[e^J − 1 − J], rather than ΛE[J²], the jumps' contribution to the variance of the log-return (mf-jump-diffusion-log-contract-jump-bias). The law at the compensated drift is one pricing law, the one that keeps σ, Λ and ν; the market is incomplete, and other pricing laws, such as the Esscher transform, change Λ and ν (mf-jump-diffusion-incompleteness). No replication argument is used: the Carr–Madan strip of the log payoff is formalized pointwise on a bounded strike range (mf-carr-madan-log-contract), not integrated against this law.",
       "metadata": {
         "chapter": 9,
         "reference": "Demeterfi, Derman, Kamal & Zou (1999), More than you ever wanted to know about volatility swaps, Goldman Sachs Quantitative Strategies Research Notes; Carr & Wu (2009), Variance risk premiums, Review of Financial Studies 22, 1311-1341; Cont & Tankov (2004), Financial Modelling with Jump Processes",

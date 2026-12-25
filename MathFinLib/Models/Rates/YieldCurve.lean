@@ -10,6 +10,8 @@ public import MathFinLib.Pricing.Value
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Order.Interval.Finset.Fin
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
@@ -55,8 +57,6 @@ recovers the factor named by `bootstrap_solve`.
 
 * `bootstrap_solve`: from the pricing equation, recovers `B_last` as a
   closed-form ratio.
-* `bootstrap_solve_second`: bootstrap step for the second bond:
-  `B_2 = (P_2 − c · B_1) / (c + F)`.
 * `bootstrap_consistency`: the bootstrapped price, plugged back into the pricing
   equation, recovers the bond price.
 * `parBootstrap_reprices`, `parBootstrap_unique`: the bootstrapped curve prices every par bond
@@ -64,6 +64,8 @@ recovers the factor named by `bootstrap_solve`.
 * `parBootstrap_succ_of_coupon_eq`: a coupon repeated in the next year gives
   `B (n + 1) = B n / (1 + c n)`.
 * `eq_stripDiscount_iff`: a triangular strip of bond equations has exactly one solution.
+* `existsUnique_discount_of_couponBonds`: for bonds maturing at the dates `1, …, n`, with
+  `c k + F k ≠ 0`, exactly one vector of discount factors reprices any quoted prices.
 * `value_fixedFlows_succ_eq_iff`, `value_fixedFlows_strip_iff`: in a discount model, bond values
   fix the zero curve at the payment dates.
 
@@ -101,16 +103,6 @@ lemma bootstrap_solve {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
   field_simp
   linarith
 
-/-- **Second-bond bootstrap step**: with one previous ZCB price `B_1` and a
-two-period bond paying coupon `c` at both dates plus face `F` at the second,
-`B_2 = (P − c · B_1) / (c + F)`. -/
-lemma bootstrap_solve_second (P c F B_1 B_2 : ℝ) (h : c + F ≠ 0)
-    (hP : P = c * B_1 + (c + F) * B_2) :
-    B_2 = (P - c * B_1) / (c + F) := by
-  rw [hP]
-  field_simp
-  ring
-
 /-- **Recursive consistency**: the bootstrapped ZCB price, plugged back into
 the pricing equation, recovers the original bond price. -/
 lemma bootstrap_consistency {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
@@ -147,6 +139,39 @@ theorem eq_stripDiscount_iff {a : ℕ → ℕ → ℝ} {p : ℕ → ℝ} (ha : �
         Finset.sum_congr rfl fun i hi ↦ by rw [ih i (Finset.mem_range.1 hi)]]
   · rintro rfl n
     exact (step _ n).2 (stripDiscount_eq a p n)
+
+/-- **Bootstrapping**: take bonds maturing at the dates `1, …, n`, where the bond `k` pays the
+coupon `c k` at every date up to `k` and the face value `F k` at `k`, with `c k + F k ≠ 0`. For any
+quoted prices `P` there is exactly one vector of discount factors `B` that reprices all of them,
+`P k = c k · ∑_{j ≤ k} B j + F k · B k`. Nothing is claimed about the sign of `B`. -/
+theorem existsUnique_discount_of_couponBonds {n : ℕ} (c F P : Fin n → ℝ)
+    (h : ∀ k, c k + F k ≠ 0) :
+    ∃! B : Fin n → ℝ, ∀ k, P k = c k * ∑ j ∈ Finset.Iic k, B j + F k * B k := by
+  let L : (Fin n → ℝ) →ₗ[ℝ] Fin n → ℝ :=
+    { toFun := fun B k ↦ c k * ∑ j ∈ Finset.Iic k, B j + F k * B k
+      map_add' := fun x y ↦ by
+        funext k
+        simp only [Pi.add_apply, Finset.sum_add_distrib]
+        ring
+      map_smul' := fun a x ↦ by
+        funext k
+        simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, RingHom.id_apply]
+        ring }
+  have hinj : Function.Injective L := by
+    rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro B hB
+    funext k
+    induction k using WellFoundedLT.induction with
+    | _ k ih =>
+      have h0 : c k * ∑ j ∈ Finset.Iic k, B j + F k * B k = 0 := congrFun hB k
+      have hsum : ∑ j ∈ Finset.Iic k, B j = B k :=
+        Finset.sum_eq_single_of_mem k (Finset.mem_Iic.2 le_rfl) fun j hj hjk ↦
+          ih j (lt_of_le_of_ne (Finset.mem_Iic.1 hj) hjk)
+      rw [hsum, ← add_mul] at h0
+      exact (mul_eq_zero.1 h0).resolve_left (h k)
+  obtain ⟨B, hB⟩ := LinearMap.injective_iff_surjective.1 hinj P
+  exact ⟨B, fun k ↦ (congrFun hB k).symm, fun B' hB' ↦
+    hinj ((funext fun k ↦ (hB' k).symm).trans hB.symm)⟩
 
 /-- One bootstrap step in any discount model: the value of a bond with flows `a` at the dates `t`
 fixes the last zero-curve point from the earlier ones. -/

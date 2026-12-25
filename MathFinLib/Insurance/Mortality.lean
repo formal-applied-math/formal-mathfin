@@ -32,7 +32,7 @@ the FTC connection between cumulative force and survival.
 
 This is the deterministic half of the survival model. `Insurance/SurvivalForce.lean` joins it to
 the probabilistic lifetime of `Insurance/SurvivalModel.lean`: the force of mortality of a random
-age at death `X` is `−(log S_X)'`, and `survivalFromForce` reconstructs `S_X` from it.
+age at death `X` is `−(log S_X)'`, and `survivalFromIntensity` reconstructs `S_X` from it.
 
 We mirror `Models/Credit/HazardCurve.lean` (which formalizes the same exponential
 identity for credit hazard) — the actuarial and credit terminologies share the
@@ -41,16 +41,14 @@ same calculus.
 ## Main definitions
 
 * `forceCumulative`: the cumulative force of mortality `∫₀^t μ(u) du`.
-* `survivalFromForce`: the survival probability `exp(−∫₀^t μ(u) du)` built from the force `μ`.
 * `thieleFactor`: the Thiele discount factor, the discount at the force of interest times the
-  survival probability `hazardSurvival μ s / hazardSurvival μ t` of the force of mortality.
+  survival probability `survivalFromIntensity μ s / survivalFromIntensity μ t` of the force of
+  mortality.
 * `thieleReserve`: the prospective reserve, the `thieleFactor`-discounted future death benefits
   less premiums plus the terminal payment.
 
 ## Main results
 
-* `survivalFromForce_at_zero`: `S(0) = 1`.
-* `survivalFromForce_pos`: positivity.
 * `gompertz_cumulative_force`: for `c ≠ 0`, `∫₀^t B·e^{c·u} du = (B/c)·(e^{c·t} − 1)`.
 * `thieleFactor_eq_exp_neg_integral`: the factor is `exp(−∫ₜˢ (δ + μ))`.
 * `hasDerivAt_integral_div_exp_neg_integral`: the integrating-factor reserve lemma, the derivative
@@ -81,29 +79,6 @@ open Real MeasureTheory intervalIntegral
 shared `cumulativeIntensity` (`Probability/Analysis/ExponentialDiscount`). -/
 noncomputable def forceCumulative (μ : ℝ → ℝ) (t : ℝ) : ℝ :=
   cumulativeIntensity μ t
-
-/-- Survival probability from the force of mortality `S(t) = exp(-∫₀^t μ(u) du)` —
-the mortality instance of the shared `survivalFromIntensity`. -/
-noncomputable def survivalFromForce (μ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  survivalFromIntensity μ t
-
-/-- `S(0) = 1` (no mortality before age `0`). -/
-lemma survivalFromForce_at_zero (μ : ℝ → ℝ) :
-    survivalFromForce μ 0 = 1 :=
-  survivalFromIntensity_zero μ
-
-/-- Survival is strictly positive. -/
-lemma survivalFromForce_pos (μ : ℝ → ℝ) (t : ℝ) :
-    0 < survivalFromForce μ t := Real.exp_pos _
-
-/-- **Force of mortality as the negative log-derivative of survival** — the
-recovery direction `μ(t) = −d/dt log S(t)` that the classical definition
-`μ(t) = −S'(t)/S(t)` encodes: for continuous `μ`, the mortality instance of
-`hasDerivAt_neg_log_survivalFromIntensity`. -/
-theorem force_eq_neg_log_deriv_survival {μ : ℝ → ℝ} (t : ℝ)
-    (hμ : Continuous μ) :
-    HasDerivAt (fun s ↦ -(Real.log (survivalFromForce μ s))) (μ t) t :=
-  hasDerivAt_neg_log_survivalFromIntensity hμ t
 
 /-- **Gompertz cumulative force** in closed form:
 `∫₀^t B · e^{c u} du = (B/c) · (e^{c t} − 1)` for `c ≠ 0`. -/
@@ -177,12 +152,12 @@ theorem hasDerivAt_integral_div_exp_neg_integral (lam G : ℝ → ℝ) (c T : �
   ring
 
 /-- The **Thiele discount factor** from `t` to `s`: the discount `exp(−∫ₜˢ δ)` at the force of
-interest `δ`, times the survival factor `hazardSurvival μ s / hazardSurvival μ t` from `t` to `s`
+interest `δ`, times the survival factor `survivalFromIntensity μ s / survivalFromIntensity μ t` from
+`t` to `s`
 under the force of mortality `μ`, a probability when `μ ≥ 0`
-(`survivalFromForce μ = hazardSurvival μ`, the credit survival curve of
-`Models/Credit/HazardCurve.lean`). -/
+(the `survivalFromIntensity` of `Probability/Analysis/ExponentialDiscount.lean`). -/
 noncomputable def thieleFactor (δ μ : ℝ → ℝ) (t s : ℝ) : ℝ :=
-  Real.exp (-∫ u in t..s, δ u) * (hazardSurvival μ s / hazardSurvival μ t)
+  Real.exp (-∫ u in t..s, δ u) * (survivalFromIntensity μ s / survivalFromIntensity μ t)
 
 /-- **The Thiele factor is the exponential of the integrated force of interest plus mortality**:
 `thieleFactor δ μ t s = exp(−∫ₜˢ (δ + μ))`, when `δ` is integrable on `[t, s]` and `μ` on
@@ -191,7 +166,7 @@ theorem thieleFactor_eq_exp_neg_integral {δ μ : ℝ → ℝ} {t s : ℝ}
     (hδ : IntervalIntegrable δ volume t s) (hμt : IntervalIntegrable μ volume 0 t)
     (hμs : IntervalIntegrable μ volume 0 s) :
     thieleFactor δ μ t s = Real.exp (-∫ u in t..s, (δ u + μ u)) := by
-  rw [thieleFactor, hazardSurvival, hazardSurvival, survivalFromIntensity, survivalFromIntensity,
+  rw [thieleFactor, survivalFromIntensity, survivalFromIntensity,
     cumulativeIntensity, cumulativeIntensity, ← Real.exp_sub, ← Real.exp_add,
     integral_add hδ (hμt.symm.trans hμs), ← integral_interval_sub_left hμs hμt]
   congr 1

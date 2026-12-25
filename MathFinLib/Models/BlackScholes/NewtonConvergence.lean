@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Models.BlackScholes.HigherGreeks
 public import MathFinLib.Models.BlackScholes.ImpliedVolatility
 
 /-!
@@ -43,9 +44,10 @@ is ever mentioned.
 `|xₙ₊₁ − r| ≤ ½|xₙ − r|`, hence `|xₙ − r| ≤ (½)ⁿ·|x₀ − r| → 0`
 (`newtonSeq_error_le_geometric`), and `xₙ → r`.
 
-In the implied-volatility application, `f(σ) = bsCallFormula(σ) − C_obs` has
-`f' = vega > 0` (`bsCallFormula_vega_pos`), so `m` is a positive vega lower bound on the
-bracketing interval and the simple-root hypothesis is automatic.
+**The implied volatility** (`impliedVol_newton_converges`): for `f(σ) = bsCallFormula(σ) − C`
+with `C` the price at a volatility `σ* > 0`, the hypotheses hold on a neighbourhood of `σ*`. The
+vega is positive (`bsCallFormula_vega_pos`) and its derivative, the volga, is bounded on compact
+sets of positive volatilities.
 
 ## Main definitions
 
@@ -56,6 +58,8 @@ bracketing interval and the simple-root hypothesis is automatic.
 * `newtonStep_quadratic_error`: one-step quadratic error bound `(L/(2m))·e²`.
 * `newtonSeq_error_le_geometric`: geometric error decay in the basin.
 * `newtonSeq_tendsto_root`: convergence `xₙ → r`.
+* `impliedVol_newton_converges`: Newton's iteration with the Black–Scholes vega converges to the
+  implied volatility from every start near it, with a quadratic error bound.
 
 ## Tags
 
@@ -67,7 +71,7 @@ MSC 91G20, JEL G13
 
 namespace MathFinLib
 
-open Filter Topology
+open Filter Topology ProbabilityTheory
 
 /-- The **Newton–Raphson iterates**: `x₀`, then `x_{n+1} = newtonStep f f' xₙ`. -/
 noncomputable def newtonSeq (f f' : ℝ → ℝ) (x₀ : ℝ) : ℕ → ℝ
@@ -270,5 +274,68 @@ theorem newtonSeq_tendsto_root
   refine squeeze_zero (fun n ↦ dist_nonneg) (fun n ↦ ?_) h_geo
   rw [Real.dist_eq]
   exact newtonSeq_error_le_geometric hroot hm0 hL hd hlip hm hx₀ hbasin n
+
+/-- **Newton's iteration for the implied volatility converges.** Let `C` be the Black–Scholes call
+price at a volatility `σ > 0`. There are `δ > 0` and `M ≥ 0` such that from every start within `δ`
+of `σ`, the Newton iterates of `v ↦ bsCallFormula K r v S T − C` with derivative the vega converge
+to `σ`, and each error is at most `M` times the square of the one before. -/
+theorem impliedVol_newton_converges {K r S σ T C : ℝ} (hK : 0 < K) (hS : 0 < S) (hσ : 0 < σ)
+    (hT : 0 < T) (hC : bsCallFormula K r σ S T = C) :
+    ∃ δ > 0, ∃ M ≥ 0, ∀ x₀, |x₀ - σ| ≤ δ →
+      Tendsto (newtonSeq (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T) x₀)
+        atTop (𝓝 σ) ∧
+      ∀ n, |newtonSeq (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T) x₀ (n + 1) - σ|
+        ≤ M * (newtonSeq (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T) x₀ n - σ) ^ 2 := by
+  set I : Set ℝ := Set.Icc (σ / 2) (3 * σ / 2) with hI
+  have hpos : ∀ v ∈ I, 0 < v := fun v hv ↦ lt_of_lt_of_le (half_pos hσ) hv.1
+  have hσI : σ ∈ I := ⟨by linarith, by linarith⟩
+  have hvolga : ∀ v ∈ I, HasDerivAt (bsVega K r S T) (bsVolga K r S T v) v := by
+    intro v hv
+    refine (hasDerivAt_deriv_bsCallFormula_sigma (r := r) hK hS (hpos v hv)
+      hT).congr_of_eventuallyEq ?_
+    filter_upwards [eventually_gt_nhds (hpos v hv)] with w hw
+    exact (hasDerivAt_bsCallFormula_sigma hK hS hw hT).deriv.symm
+  have hvega_cont : ContinuousOn (bsVega K r S T) I := fun v hv ↦
+    (hvolga v hv).continuousAt.continuousWithinAt
+  have hd1 : ContinuousOn (fun v ↦ bsd1 S K r v T) I := fun v hv ↦
+    (hasDerivAt_bsd1_sigma_clean S K r (hpos v hv) hT).continuousAt.continuousWithinAt
+  have hd2 : ContinuousOn (fun v ↦ bsd2 S K r v T) I := fun v hv ↦
+    (hasDerivAt_bsd2_sigma S K r (hpos v hv) hT).continuousAt.continuousWithinAt
+  have hvolga_cont : ContinuousOn (bsVolga K r S T) I :=
+    ((hvega_cont.mul hd1).mul hd2).div continuousOn_id fun v hv ↦ (hpos v hv).ne'
+  obtain ⟨L, hL⟩ := (isCompact_Icc : IsCompact I).exists_bound_of_continuousOn hvolga_cont
+  have hL0 : 0 ≤ L := (norm_nonneg _).trans (hL σ hσI)
+  obtain ⟨w, hwI, hmin⟩ := (isCompact_Icc : IsCompact I).exists_isMinOn ⟨σ, hσI⟩ hvega_cont
+  set m := bsVega K r S T w with hm
+  have hm0 : 0 < m := bsCallFormula_vega_pos hS hT
+  set δ := min (σ / 2) (m / (L + 1)) with hδ
+  have hδ0 : 0 < δ := lt_min (half_pos hσ) (div_pos hm0 (by positivity))
+  have hsub : Set.Icc (σ - δ) (σ + δ) ⊆ I := by
+    have h : δ ≤ σ / 2 := min_le_left _ _
+    exact Set.Icc_subset_Icc (by linarith) (by linarith)
+  have hbasin : L * δ ≤ m := by
+    have h : δ * (L + 1) ≤ m := (le_div_iff₀ (by positivity)).1 (min_le_right _ _)
+    nlinarith
+  have hroot : (fun v ↦ bsCallFormula K r v S T - C) σ = 0 := sub_eq_zero.2 hC
+  have hd : ∀ y ∈ Set.Icc (σ - δ) (σ + δ),
+      HasDerivAt (fun v ↦ bsCallFormula K r v S T - C) (bsVega K r S T y) y := fun y hy ↦
+    (hasDerivAt_bsCallFormula_sigma hK hS (hpos y (hsub hy)) hT).sub_const C
+  have hlip : ∀ y ∈ Set.Icc (σ - δ) (σ + δ), ∀ z ∈ Set.Icc (σ - δ) (σ + δ),
+      |bsVega K r S T y - bsVega K r S T z| ≤ L * |y - z| := fun y hy z hz ↦
+    (convex_Icc (σ / 2) (3 * σ / 2)).norm_image_sub_le_of_norm_hasDerivWithin_le
+      (fun v hv ↦ (hvolga v hv).hasDerivWithinAt) hL (hsub hz) (hsub hy)
+  have hmle : ∀ y ∈ Set.Icc (σ - δ) (σ + δ), m ≤ |bsVega K r S T y| := fun y hy ↦
+    (hmin (hsub hy)).trans (le_abs_self _)
+  refine ⟨δ, hδ0, L / (2 * m), by positivity, fun x₀ hx₀ ↦
+    ⟨newtonSeq_tendsto_root (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+      hroot hm0 hL0 hd hlip hmle hx₀ hbasin, fun n ↦ ?_⟩⟩
+  have hn := newtonSeq_error_le_geometric (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+    hroot hm0 hL0 hd hlip hmle hx₀ hbasin n
+  have hle : (1 / 2 : ℝ) ^ n * |x₀ - σ| ≤ δ :=
+    (mul_le_of_le_one_left (abs_nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))).trans hx₀
+  have h := abs_le.1 (hn.trans hle)
+  exact newtonStep_quadratic_error (f := fun v ↦ bsCallFormula K r v S T - C) (r := σ)
+    hroot hm0 hL0 hd hlip hmle
+    ⟨by linarith [h.1], by linarith [h.2]⟩
 
 end MathFinLib
