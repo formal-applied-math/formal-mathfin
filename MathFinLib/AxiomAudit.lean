@@ -11325,4 +11325,14 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mean_add_mul_variance_shortfall_executionPath_le
 
+/-- info: 'MathFinLib.BlackScholes.AmericanPut.Geometry.physical_strict_recovery' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.BlackScholes.AmericanPut.Geometry.physical_strict_recovery
+
+/-- info: 'MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
+
 end MathFinLib.AxiomAudit

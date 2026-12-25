@@ -3694,6 +3694,12 @@
       },
       "metadata": {
         "reference": "Carr and Madan, Towards a theory of volatility trading (static replication by options)",
+        "citations": [
+          {
+            "key": "CarrMadan1998",
+            "locator": "static replication by options"
+          }
+        ],
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the statement as written. The measures are given: that they are the laws of a price under a pricing measure is not part of the statement."
