@@ -1679,7 +1679,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1714,7 +1714,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1774,8 +1774,8 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version with the copula and its distribution function was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated and proved the results on MathFinLib, added the tail dependence limits and drafted the worked example.",
-          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6"
+          "note": "A first version with the copula and its distribution function was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated and proved the results on MathFinLib, added the tail dependence limits and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
         }
       }
     }
