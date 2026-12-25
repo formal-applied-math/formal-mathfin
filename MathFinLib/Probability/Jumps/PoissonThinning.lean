@@ -1,18 +1,19 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Probability.Jumps.PoissonMarks
 public import MathFinLib.Probability.Jumps.PoissonSuperposition
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Topology.UniformSpace.Uniformizable
 
 /-!
-# Thinning (splitting) of a Poisson count: the binomial-marking factorisation
+# Thinning (splitting) of a Poisson count and of a Poisson process
 
 Saporito, Theorem 3.3.10: mark each event of a `Poisson(r)` count
 independently as type 1 with probability `p`, type 2 with probability `1 − p`.
@@ -39,6 +40,19 @@ whether `Y i` lies in a set `A`. Given `N = n` the number of the first `n` marks
 marks (a sum over the `C(n, j)` sets of `j` indices), and `N` is independent of the marks; so
 the pair of counts satisfies the marking hypothesis (`thinned_streams_of_iid_marks`).
 
+The last part is about processes. Let `N` be a Poisson process of rate `r` and let the i.i.d. marks
+be independent of its path. For a measurable set `A` of marks the events with a mark in `A` are
+counted by a Poisson process of rate `p·r` (`IsPoissonProcess.isPoissonProcess_marksIn`), and for
+pairwise disjoint sets, as `A` and `Aᶜ`, these processes are independent, each with its whole path
+(`IsPoissonProcess.iIndepFun_marksIn`, `IsPoissonProcess.thinned_streams`). The reason is that the
+marks after a time `s` are new independent marks, independent of the past, although the number `N_s`
+of marks used up to `s` is random (`Probability/Jumps/PoissonMarks`).
+
+The independence of the numbers of marks in disjoint sets is here twice. For `A` and `Aᶜ` it comes
+with the laws from the binomial weights (`thinned_streams_of_iid_marks`), as in the book. For any
+family of disjoint sets it comes from characteristic functions (`iIndepFun_marksIn`), and this
+contains the independence for `A` and `Aᶜ`.
+
 ## Main definitions
 
 * `markedWeight`: the weight `e^{−r} r^{j+k}/(j+k)! · C(j+k, j) pʲ (1−p)ᵏ` of the binomially
@@ -56,15 +70,21 @@ the pair of counts satisfies the marking hypothesis (`thinned_streams_of_iid_mar
   same statement for a.e.-measurable counts.
 * `PoissonThinning.measure_marksIn_eq` — the number of the first `n` i.i.d. marks in `A` is
   `Binomial(n, P(Y 0 ∈ A))`.
-* `PoissonThinning.thinned_streams_of_arrival_times` — the same at time `t ≥ 0` for the count of an
-  arrival-time construction (i.i.d. `Exp(r)` interarrival times) with i.i.d. marks independent of
-  it.
 * `PoissonThinning.thinned_streams_of_iid_marks` — Theorem 3.3.10 from the mechanism: for a
   `Poisson(r)` count with i.i.d. marks independent of it, the counts of marks in `A` and in
   `Aᶜ` are independent with laws `Poisson(p·r)` and `Poisson((1−p)·r)`.
+* `PoissonThinning.iIndepFun_marksIn` — the numbers of marks in pairwise disjoint sets are
+  independent, for any family of sets.
+* `IsPoissonProcess.isPoissonProcess_marksIn`, `IsPoissonProcess.iIndepFun_marksIn`,
+  `IsPoissonProcess.thinned_streams` — the thinned streams of a Poisson process are Poisson
+  processes, and they are independent as processes.
+* `PoissonThinning.exists_thinned_streams_of_arrival_times` — the same for the count of an
+  arrival-time construction (i.i.d. `Exp(r)` interarrival times) with i.i.d. marks independent of
+  it; `PoissonThinning.thinned_streams_of_arrival_times` is the case of one time.
 
 ## References
 
+* [G. Last and M. Penrose, *Lectures on the Poisson Process*][LastPenrose2017], Corollary 5.9
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorem 3.3.10
 
 ## Tags
@@ -251,6 +271,13 @@ lemma setOf_filter_eq (Y : ℕ → Ω → α) (A : Set α) {n : ℕ} {S : Finset
       exact ⟨hi, hi'⟩
 
 open scoped Classical in
+/-- The number of marks in `A` among the first `m + n` is the number among the first `m` plus the
+number among the next `n`. -/
+lemma marksIn_add (Y : ℕ → Ω → α) (A : Set α) (m n : ℕ) (ω : Ω) :
+    marksIn Y A (m + n) ω = marksIn Y A m ω + marksIn (fun i ↦ Y (m + i)) A n ω := by
+  simp only [marksIn, card_filter, sum_range_add]
+
+open scoped Classical in
 lemma measurableSet_setOf_filter_eq {Y : ℕ → Ω → α} (hY : ∀ i, Measurable (Y i)) {A : Set α}
     (hA : MeasurableSet A) {n : ℕ} {S : Finset ℕ} (hS : S ⊆ range n) :
     MeasurableSet {ω | (range n).filter (fun i ↦ Y i ω ∈ A) = S} := by
@@ -414,34 +441,231 @@ theorem thinned_streams_of_iid_marks [IsProbabilityMeasure μ] {r : ℝ≥0} {N 
     ENNReal.ofReal_pow (NNReal.coe_nonneg p), ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_pow hq0,
     ENNReal.ofReal_sub _ (NNReal.coe_nonneg p), ENNReal.ofReal_one, ENNReal.ofReal_coe_nnreal]
 
-/-- **Thinning an arrival-time construction (Theorem 3.3.10 at a fixed time).** Let `ξ` be i.i.d.
-`Exp(r)` interarrival times, `N` the count of their arrivals (`IsArrivalCount`) and `Y` i.i.d. marks
-independent of `ξ`. Then at every time `t` the numbers of the first `N t` marks in `A` and in
-`Aᶜ`, the type-one and type-two counts by time `t`, are independent, with laws
-`Poisson(p·r·t)` and `Poisson((1 − p)·r·t)`, where `p = P(Y 0 ∈ A)`.
+open scoped Classical in
+/-- **The counts of disjoint sets of marks are independent.** Let `N` be a `Poisson(r)` count and
+`Y 0, Y 1, …` i.i.d. marks independent of `N`. For any family of pairwise disjoint measurable sets
+`A k` of marks, the numbers of the first `N` marks in the `A k` are independent. -/
+theorem iIndepFun_marksIn {κ : Type*} {r : ℝ≥0} {N : Ω → ℕ} {Y : ℕ → Ω → α} {A : κ → Set α}
+    (hA : ∀ k, MeasurableSet (A k)) (hdisj : Pairwise (Function.onFun Disjoint A))
+    (hN : HasLaw N (poissonMeasure r) μ) (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ) (hNY : IndepFun N (fun ω i ↦ Y i ω) μ) :
+    iIndepFun (fun k ω ↦ marksIn Y (A k) (N ω) ω) μ := by
+  have h := (iIndepFun_sum_range_poisson (g := fun k ↦ (A k).indicator (1 : α → ℝ))
+    (fun k ↦ measurable_one.indicator (hA k)) (fun y k l hk hl ↦ ?_) hN hY hind hid hNY).comp
+    (fun _ ↦ Nat.floor) fun _ ↦ Nat.measurable_floor
+  · convert h using 3 with k ω
+    simp only [marksIn, card_filter, Function.comp_apply, Set.indicator_apply, Pi.one_apply]
+    exact_mod_cast (Nat.floor_natCast (R := ℝ) _).symm
+  · by_contra hkl
+    exact Set.disjoint_left.1 (hdisj hkl) (Set.mem_of_indicator_ne_zero hk)
+      (Set.mem_of_indicator_ne_zero hl)
 
-The Poisson law of `N t` is `PoissonCounting.map_count_eq_poissonMeasure`, and `N t` is independent
-of the marks because it is almost surely a function of `ξ` (`IsArrivalCount.indepFun`); the rest is
-`thinned_streams_of_iid_marks`. Only the time-`t` marginals are stated, not the increments of the
-thinned streams. -/
-theorem thinned_streams_of_arrival_times [IsProbabilityMeasure μ] {r : ℝ≥0} (hr : 0 < r)
-    {ξ : ℕ → Ω → ℝ} (hξm : ∀ i, Measurable (ξ i))
-    (hξlaw : ∀ i, μ.map (ξ i) = expMeasure r) (hξind : iIndepFun ξ μ)
-    {N : ℝ≥0 → Ω → ℕ} (hN : IsArrivalCount ξ N μ)
-    {Y : ℕ → Ω → α} {A : Set α} (hA : MeasurableSet A) (hY : ∀ i, Measurable (Y i))
+end IidMarks
+
+/-! ### The thinned streams as processes -/
+
+section Process
+
+open Set Function
+
+variable {α : Type*} [MeasurableSpace α] {N : ℝ≥0 → Ω → ℕ} {Y : ℕ → Ω → α} {A : Set α} {r : ℝ≥0}
+
+omit [MeasurableSpace α] in
+/-- The number of marks in `A` which come between the times `s ≤ t` is a function of the number of
+events in `(s, t]` and of the marks after the first `N s`. -/
+lemma marksIn_sub_eq (hN : IsPoissonProcess N r μ) (Y : ℕ → Ω → α) (A : Set α) {s t : ℝ≥0}
+    (hst : s ≤ t) (ω : Ω) : marksIn Y A (N t ω) ω - marksIn Y A (N s ω) ω
+      = marksIn (fun i ω ↦ Y (N s ω + i) ω) A (N t ω - N s ω) ω := by
+  have h : N t ω = N s ω + (N t ω - N s ω) := (Nat.add_sub_cancel' (hN.mono ω hst)).symm
+  conv_lhs => rw [h, marksIn_add, Nat.add_sub_cancel_left]
+  rfl
+
+open scoped Classical in
+/-- The number of marks in `A` up to time `s` is known at time `s`. -/
+lemma measurable_marksIn_markFiltration (hN : IsPoissonProcess N r μ)
+    (hY : ∀ i, Measurable (Y i)) (hA : MeasurableSet A) (s : ℝ≥0) :
+    Measurable[hN.markFiltration hY s] fun ω ↦ marksIn Y A (N s ω) ω := by
+  refine hN.measurable_markFiltration hY (g := marksIn Y A) (fun n ↦ ?_) fun _ ↦ rfl
+  have h : marksIn Y A n = fun ω ↦ ∑ i ∈ Finset.range n, if Y i ω ∈ A then 1 else 0 := by
+    ext ω
+    simp only [marksIn, Finset.card_filter]
+  rw [h]
+  refine @Finset.measurable_fun_sum _ _ _ _ _ _ (hN.pastWithMarks Y s n) _ _ fun i hi ↦ ?_
+  exact Measurable.ite (hN.measurable_pastWithMarks (Finset.mem_range.1 hi) hA) measurable_const
+    measurable_const
+
+/-- The numbers of marks in the sets `A k` which come between the times `s ≤ t` are together
+independent of the past at time `s`. -/
+lemma indep_marksIn_sub (hN : IsPoissonProcess N r μ) (hY : ∀ i, Measurable (Y i))
     (hind : iIndepFun Y μ) (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
-    (hξY : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ Y i ω) μ) (t : ℝ≥0) :
+    (hNY : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ Y i ω) μ) {κ : Type*} {A : κ → Set α}
+    (hA : ∀ k, MeasurableSet (A k)) {s t : ℝ≥0} (hst : s ≤ t) :
+    Indep (⨆ k, MeasurableSpace.comap
+        (fun ω ↦ marksIn Y (A k) (N t ω) ω - marksIn Y (A k) (N s ω) ω) inferInstance)
+      (hN.markFiltration hY s) μ := by
+  refine indep_of_indep_of_le_left (hN.hasLaw_indep_marks_restart hY hind hid hNY hst).2
+    (iSup_le fun k ↦ Measurable.comap_le ?_)
+  simp only [marksIn_sub_eq hN Y (A k) hst]
+  exact (measurable_marksIn_uncurry (hA k)).comp (comap_measurable _)
+
+/-- **A thinned Poisson process is a Poisson process.** Let `N` be a Poisson process of rate `r` and
+`Y 0, Y 1, …` i.i.d. marks which are independent of `N` (of the whole path). For a measurable set
+`A` of marks, the number of the first `N t` marks in `A` is a Poisson process in `t`, of rate `p·r`
+with `p = P(Y 0 ∈ A)`. -/
+theorem _root_.MathFinLib.IsPoissonProcess.isPoissonProcess_marksIn (hN : IsPoissonProcess N r μ)
+    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hNY : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) :
+    IsPoissonProcess (fun t ω ↦ marksIn Y A (N t ω) ω)
+      ((μ (Y 0 ⁻¹' A)).toNNReal * r) μ := by
+  have := hind.isProbabilityMeasure
+  refine ⟨fun t ↦ ?_, fun ω ↦ ?_, fun ω s t hst ↦ ?_, fun ω t ↦ ?_, ?_, fun s t hst ↦ ?_⟩
+  · exact (measurable_marksIn_uncurry hA).comp
+      ((hN.measurable t).prodMk (measurable_pi_iff.2 hY))
+  · simp [hN.zero, marksIn]
+  · have h : N t ω = N s ω + (N t ω - N s ω) := (Nat.add_sub_cancel' (hN.mono ω hst)).symm
+    change marksIn Y A (N s ω) ω ≤ marksIn Y A (N t ω) ω
+    rw [h, marksIn_add]
+    exact Nat.le_add_right _ _
+  · exact (continuous_of_discreteTopology
+      (f := fun n ↦ marksIn Y A n ω)).continuousAt.comp_continuousWithinAt
+        (hN.rightCont ω t)
+  · refine hasIndepIncrements_of_indep_past (hN.markFiltration hY)
+      (measurable_marksIn_markFiltration hN hY hA) fun s t hst ↦ ?_
+    exact indep_of_indep_of_le_left (indep_marksIn_sub hN hY hind hid hNY (A := fun _ : Unit ↦ A)
+      (fun _ ↦ hA) hst) (le_iSup (fun _ : Unit ↦ MeasurableSpace.comap (fun ω ↦
+        marksIn Y A (N t ω) ω - marksIn Y A (N s ω) ω) _) ())
+  · obtain ⟨h1, h2, h3⟩ := hN.iIndepFun_marks_restart hY hind hid hNY hst
+    have hm (i : ℕ) : Measurable fun ω ↦ Y (N s ω + i) ω :=
+      (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
+        fun n ↦ hY (n + i)).comp ((hN.measurable s).prodMk measurable_id)
+    have h4 := (thinned_streams_of_iid_marks hA
+      ⟨((hN.measurable t).sub (hN.measurable s)).aemeasurable, hN.map_increment hst⟩ hm h1
+      (fun i ↦ (h2 i).identDistrib (h2 0)) h3).1
+    simp only [marksIn_sub_eq hN Y A hst]
+    refine h4.trans ?_
+    rw [← Measure.map_apply (hm 0) hA, (h2 0).map_eq, Measure.map_apply (hY 0) hA, mul_assoc]
+
+/-- **The thinned streams of a Poisson process are independent as processes.** Let `N` be a Poisson
+process and `Y 0, Y 1, …` i.i.d. marks which are independent of `N` (of the whole path). For any
+family of pairwise disjoint measurable sets `A k` of marks, the processes which count the marks in
+the `A k` are independent: the σ-algebras of the whole paths are independent. Each of them is a
+Poisson process (`IsPoissonProcess.isPoissonProcess_marksIn`). -/
+theorem _root_.MathFinLib.IsPoissonProcess.iIndepFun_marksIn (hN : IsPoissonProcess N r μ)
+    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hNY : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ Y i ω) μ) {κ : Type*} {A : κ → Set α}
+    (hA : ∀ k, MeasurableSet (A k)) (hdisj : Pairwise (onFun Disjoint A)) :
+    iIndepFun (fun k ω t ↦ marksIn Y (A k) (N t ω) ω) μ := by
+  have := hind.isProbabilityMeasure
+  have hM (k : κ) := hN.isPoissonProcess_marksIn hY hind hid hNY (hA k)
+  rw [iIndepFun_iff_iIndep]
+  have h1 (k : κ) : MeasurableSpace.comap
+        (fun ω (t : ℝ≥0) ↦ marksIn Y (A k) (N t ω) ω) MeasurableSpace.pi
+      = ⨆ t : ℝ≥0, MeasurableSpace.comap
+        (fun ω ↦ marksIn Y (A k) (N t ω) ω) inferInstance := by
+    rw [MeasurableSpace.pi, MeasurableSpace.comap_iSup]
+    simp_rw [MeasurableSpace.comap_comp]
+    rfl
+  rw [show (fun k ↦ MeasurableSpace.comap
+    (fun ω (t : ℝ≥0) ↦ marksIn Y (A k) (N t ω) ω) _) = _ from funext h1]
+  refine iIndep_iSup_of_increments (𝓕 := hN.markFiltration hY) (𝒟 := fun k s t ↦
+    MeasurableSpace.comap (fun ω ↦ marksIn Y (A k) (N t ω) ω - marksIn Y (A k) (N s ω) ω)
+      inferInstance) (fun k ↦ ?_) (fun k t ↦ ?_) (fun k s t ↦ ?_) (fun k s t hst ↦ ?_)
+    (fun s t hst ↦ ?_)
+    fun s t hst ↦ indep_marksIn_sub hN hY hind hid hNY hA hst
+  · simp only [bot_eq_zero, (hM k).zero]
+    exact MeasurableSpace.comap_const _
+  · exact (measurable_marksIn_markFiltration hN hY (hA k) t).comap_le
+  · exact (((hM k).measurable t).sub ((hM k).measurable s)).comap_le
+  · refine Measurable.comap_le ?_
+    have h2 : (fun ω ↦ marksIn Y (A k) (N t ω) ω) = fun ω ↦ marksIn Y (A k) (N s ω) ω
+        + (marksIn Y (A k) (N t ω) ω - marksIn Y (A k) (N s ω) ω) :=
+      funext fun ω ↦ (Nat.add_sub_cancel' ((hM k).mono ω hst)).symm
+    rw [h2]
+    exact ((comap_measurable _).mono le_sup_left le_rfl).add
+      ((comap_measurable _).mono le_sup_right le_rfl)
+  · obtain ⟨h2, h3, h4⟩ := hN.iIndepFun_marks_restart hY hind hid hNY hst
+    have hm (i : ℕ) : Measurable fun ω ↦ Y (N s ω + i) ω :=
+      (measurable_from_prod_countable_right (f := fun p : ℕ × Ω ↦ Y (p.1 + i) p.2)
+        fun n ↦ hY (n + i)).comp ((hN.measurable s).prodMk measurable_id)
+    have h5 := PoissonThinning.iIndepFun_marksIn hA hdisj
+      ⟨((hN.measurable t).sub (hN.measurable s)).aemeasurable, hN.map_increment hst⟩ hm h2
+      (fun i ↦ (h3 i).identDistrib (h3 0)) h4
+    simp only [marksIn_sub_eq hN Y _ hst]
+    exact (iIndepFun_iff_iIndep _ _ _).1 h5
+
+/-- **The two streams of a Poisson process are independent Poisson processes** (Theorem 3.3.10 for
+processes). Let `N` be a Poisson process of rate `r`, let `Y 0, Y 1, …` be i.i.d. marks which are
+independent of `N` (of the whole path), and let `A` be a measurable set of marks with
+`p = P(Y 0 ∈ A)`. Then the events with a mark in `A` and the events with a mark in `Aᶜ` are counted
+by Poisson processes of rates `p·r` and `(1 − p)·r`, and the two processes are independent. -/
+theorem _root_.MathFinLib.IsPoissonProcess.thinned_streams (hN : IsPoissonProcess N r μ)
+    (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hNY : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) :
+    IsPoissonProcess (fun t ω ↦ marksIn Y A (N t ω) ω)
+        ((μ (Y 0 ⁻¹' A)).toNNReal * r) μ ∧
+      IsPoissonProcess (fun t ω ↦ marksIn Y Aᶜ (N t ω) ω)
+        ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) μ ∧
+      IndepFun (fun ω t ↦ marksIn Y A (N t ω) ω)
+        (fun ω t ↦ marksIn Y Aᶜ (N t ω) ω) μ := by
+  have := hind.isProbabilityMeasure
+  refine ⟨hN.isPoissonProcess_marksIn hY hind hid hNY hA, ?_, ?_⟩
+  · have h := hN.isPoissonProcess_marksIn hY hind hid hNY hA.compl
+    rwa [preimage_compl, prob_compl_eq_one_sub (hY 0 hA), ENNReal.toNNReal_sub (measure_ne_top _ _),
+      ENNReal.toNNReal_one] at h
+  · have h := hN.iIndepFun_marksIn hY hind hid hNY (A := fun b : Bool ↦ bif b then A else Aᶜ)
+      (by rintro (_ | _); exacts [hA.compl, hA]) (by
+        rintro (_ | _) (_ | _) h
+        exacts [absurd rfl h, disjoint_compl_left, disjoint_compl_right, absurd rfl h])
+    exact h.indepFun (i := true) (j := false) (by simp)
+
+/-- **Thinning an arrival-time construction, as processes.** Let `ξ` be i.i.d. `Exp(r)` interarrival
+times, `r > 0`, `N` the count of their arrivals (`IsArrivalCount`) and `Y` i.i.d. marks independent
+of `ξ`. Let `A` be a measurable set of marks and `p = P(Y 0 ∈ A)`. Then there are independent
+Poisson processes of rates `p·r` and `(1 − p)·r` which are almost surely equal, for all times at
+once, to the counts of the events with a mark in `A` and with a mark in `Aᶜ`. -/
+theorem exists_thinned_streams_of_arrival_times (hr : 0 < r) {ξ : ℕ → Ω → ℝ}
+    (hξlaw : ∀ i, HasLaw (ξ i) (expMeasure r) μ) (hξind : iIndepFun ξ μ)
+    (hN : IsArrivalCount ξ N μ) (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hξY : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) :
+    ∃ K₁ K₂ : ℝ≥0 → Ω → ℕ, IsPoissonProcess K₁ ((μ (Y 0 ⁻¹' A)).toNNReal * r) μ ∧
+      IsPoissonProcess K₂ ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) μ ∧
+      IndepFun (fun ω t ↦ K₁ t ω) (fun ω t ↦ K₂ t ω) μ ∧
+      ∀ᵐ ω ∂μ, ∀ t, marksIn Y A (N t ω) ω = K₁ t ω ∧ marksIn Y Aᶜ (N t ω) ω = K₂ t ω := by
+  obtain ⟨K, hK, hNK⟩ := hN.exists_isPoissonProcess hr hξind hξlaw
+  obtain ⟨h1, h2, h3⟩ := hK.thinned_streams hY hind hid
+    ((hN.indepFun_path hξY).congr (hNK.mono fun ω h ↦ funext h) .rfl) hA
+  exact ⟨_, _, h1, h2, h3, hNK.mono fun ω h t ↦ by rw [h]; exact ⟨rfl, rfl⟩⟩
+
+/-- **Thinning an arrival-time construction (Theorem 3.3.10 at a fixed time).** Let `ξ` be i.i.d.
+`Exp(r)` interarrival times, `r > 0`, `N` the count of their arrivals (`IsArrivalCount`) and `Y`
+i.i.d. marks independent of `ξ`. Then at every time `t` the numbers of the first `N t` marks in `A`
+and in `Aᶜ`, the type-one and type-two counts by time `t`, are independent, with laws
+`Poisson(p·r·t)` and `Poisson((1 − p)·r·t)`, where `p = P(Y 0 ∈ A)`: they are the values at `t` of
+two independent Poisson processes (`exists_thinned_streams_of_arrival_times`). -/
+theorem thinned_streams_of_arrival_times (hr : 0 < r) {ξ : ℕ → Ω → ℝ}
+    (hξlaw : ∀ i, HasLaw (ξ i) (expMeasure r) μ) (hξind : iIndepFun ξ μ)
+    (hN : IsArrivalCount ξ N μ) (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)
+    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)
+    (hξY : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) (t : ℝ≥0) :
     μ.map (fun ω ↦ marksIn Y A (N t ω) ω)
         = poissonMeasure ((μ (Y 0 ⁻¹' A)).toNNReal * (r * t)) ∧
       μ.map (fun ω ↦ marksIn Y Aᶜ (N t ω) ω)
         = poissonMeasure ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * (r * t)) ∧
-      IndepFun (fun ω ↦ marksIn Y A (N t ω) ω) (fun ω ↦ marksIn Y Aᶜ (N t ω) ω) μ :=
-  thinned_streams_of_iid_marks hA
-    ⟨hN.aemeasurable_count hξm t,
-      PoissonCounting.map_count_eq_poissonMeasure hr hξm hξlaw hξind hN t⟩
-    hY hind hid (hN.indepFun t hξY)
+      IndepFun (fun ω ↦ marksIn Y A (N t ω) ω) (fun ω ↦ marksIn Y Aᶜ (N t ω) ω) μ := by
+  obtain ⟨K₁, K₂, h1, h2, h3, h⟩ :=
+    exists_thinned_streams_of_arrival_times hr hξlaw hξind hN hY hind hid hξY hA
+  have h4 : (fun ω ↦ marksIn Y A (N t ω) ω) =ᵐ[μ] K₁ t := h.mono fun ω h ↦ (h t).1
+  have h5 : (fun ω ↦ marksIn Y Aᶜ (N t ω) ω) =ᵐ[μ] K₂ t := h.mono fun ω h ↦ (h t).2
+  refine ⟨(Measure.map_congr h4).trans ?_, (Measure.map_congr h5).trans ?_, ?_⟩
+  · simpa [h1.zero, mul_assoc] using h1.map_increment (zero_le (a := t))
+  · simpa [h2.zero, mul_assoc] using h2.map_increment (zero_le (a := t))
+  · exact (h3.comp (measurable_pi_apply t) (measurable_pi_apply t)).congr h4.symm h5.symm
 
-end IidMarks
+end Process
 
 end PoissonThinning
 

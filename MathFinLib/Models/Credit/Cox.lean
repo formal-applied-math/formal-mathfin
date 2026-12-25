@@ -124,9 +124,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 /-- **Survival of the default time under constant intensity**: if default is the first arrival of
 a Poisson process `N` of rate `rate`, that is, `τ > t ↔ N_t = 0` almost surely, then
 `P(τ > t) = e^{−rate·t}`. -/
-theorem defaultSurvival_const [IsProbabilityMeasure μ] {rate : ℝ≥0} {N : ℝ≥0 → Ω → ℕ}
-    (hN : IsPoissonProcess N rate μ) {τ : Ω → ℝ}
-    {t : ℝ≥0} (hτ : ∀ᵐ ω ∂μ, (t : ℝ) < τ ω ↔ N t ω = 0) :
+theorem defaultSurvival_const {rate : ℝ≥0} {N : ℝ≥0 → Ω → ℕ} (hN : IsPoissonProcess N rate μ)
+    {τ : Ω → ℝ} {t : ℝ≥0} (hτ : ∀ᵐ ω ∂μ, (t : ℝ) < τ ω ↔ N t ω = 0) :
     μ {ω | (t : ℝ) < τ ω} = ENNReal.ofReal (rexp (-((rate : ℝ) * t))) :=
   (measure_congr (Filter.eventuallyEqSet_iff.2 hτ)).trans (hN.measure_count_eq_zero t)
 
