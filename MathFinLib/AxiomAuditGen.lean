@@ -5497,10 +5497,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.buhlmann_mse_le
 
-/-- info: 'MathFinLib.bull_call_spread_payoff_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.bull_call_spread_payoff_le
-
 /-- info: 'MathFinLib.butterfly_payoff_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.butterfly_payoff_nonneg

@@ -17,7 +17,7 @@ public import Mathlib.Topology.Algebra.Group.Order
 
 A bull-call spread long `1/h` calls struck at `K` and short `1/h` calls struck at `K + h` pays
 `((X − K)⁺ − (X − K − h)⁺)/h`. The payoff lies in `[0, 1]` (it is nonnegative because the call
-payoff is antitone in the strike, `bull_call_spread_payoff_le`), and its absolute value is at most
+payoff is antitone in the strike, `antitone_call_payoff`), and its absolute value is at most
 `1` because the call payoff is `1`-Lipschitz in the strike (`abs_call_payoff_sub_le`, in
 `Probability/Analysis/CallPayoff.lean`). As `h ↓ 0`
 it tends to the digital payoff `1_{X > K}`. So in any model, minus the right strike derivative of

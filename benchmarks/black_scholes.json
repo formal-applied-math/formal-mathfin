@@ -1630,11 +1630,11 @@
     },
     {
       "id": "mf-bull-call-spread-payoff-le",
-      "name": "Bull-Call Spread Payoff Non-Negativity",
-      "description": "For K₁ ≤ K₂, max(S - K₂, 0) ≤ max(S - K₁, 0): the bull-call spread payoff is non-negative everywhere.",
+      "name": "A Call Price Falls with the Strike",
+      "description": "In a one-asset market with the money-market numéraire at rate r, under a pricing measure up to T, the price of the European call paid at T is nonincreasing in the strike: for K₁ ≤ K₂ the call struck at K₂ is worth at most the call struck at K₁, so a bull-call spread has a nonnegative price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem bull_call_spread_payoff_le_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    max (S - K₂) 0 ≤ max (S - K₁) 0 :=\n  MathFinLib.bull_call_spread_payoff_le S K₁ K₂ h\n"
+        "lean": "import MathFinLib.Pricing.Market\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :\n    M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=\n  hQ.antitone_price_europeanCall hN h\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1647,7 +1647,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Re-export of Market.IsPricingMeasure.antitone_price_europeanCall (MathFinLib/Pricing/Market.lean): the call payoff is antitone in the strike and integrable under the pricing measure. The pricing measure and the money-market numéraire are hypotheses."
       }
     },
     {
@@ -1760,7 +1760,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (bull_call_spread_payoff_le, mf-bull-call-spread-payoff-le), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (antitone_call_payoff), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
