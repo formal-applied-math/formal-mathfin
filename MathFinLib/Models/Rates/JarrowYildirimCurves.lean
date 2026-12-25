@@ -48,7 +48,7 @@ open scoped NNReal InnerProductSpace
 
 namespace MathFinLib.Inflation.JarrowYildirim
 
-open Contracts Rates ItoIntegralL2 ItoIntegralLocalised ItoFormulaAdapted
+open Contracts Rates ItoIntegralL2
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
@@ -74,12 +74,12 @@ variable {hB} {T : ℝ≥0} {ρrI ρnI ρnr : ℝ} (d : JYDrivers hB T ρrI ρnI
   {ar an : ℝ} (hr : 0 < ar) (hn : 0 < an) (σI σr σn : ℝ)
   (θn θr : ℝ → ℝ) (hθn : Continuous θn) (hθr : Continuous θr) (n₀ r₀ I : ℝ)
 
-local notation "G₀" u:arg h:arg => d.J u h 0 (σI • expKernelLp 0 u)
+local notation "G₀" u:arg h:arg => d.J u h 0 (σI • stepIndicatorLp u (StepIndex.whole u))
 local notation "N₀" u:arg h:arg => d.J u h 2 (σn • vasicekIntegratedKernelLp hn u)
 local notation "R₀" u:arg h:arg => d.J u h 1 (σr • vasicekIntegratedKernelLp hr u)
 local notation "θᵣ" => (fun s ↦ θr s - ρrI * σr * σI)
-local notation "nPath" => gaussRatePath θn an σn n₀ P (d.meas 2) T
-local notation "rPath" => gaussRatePath θᵣ ar σr r₀ P (d.meas 1) T
+local notation "nPath" => gaussRatePath θn an σn n₀ (d.X 2)
+local notation "rPath" => gaussRatePath θᵣ ar σr r₀ (d.X 1)
 local notation "Y" => jyPathIndex nPath rPath (d.X 0) I σI
 local notation "Mn" => HullWhite.integratedMean θn an n₀
 local notation "Mr" => HullWhite.integratedMean θᵣ ar r₀
@@ -103,7 +103,7 @@ theorem zcCaplet_eq_curves (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     have he := integral_exp_neg_add_mul_wienerIntegralLp hB T (Mn T) 1 (N₀ T le_rfl)
     simp only [one_mul, one_pow, ← lp_two_norm_sq] at he
     refine Eq.trans (integral_congr_ae ?_) he
-    filter_upwards [JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl
+    filter_upwards [JYChannel.account hB _ (d.meas 2) (d.cont 2)
       (d.channel T le_rfl 2) θn hθn hn σn n₀] with ω hw
     simp only [Dn, shortRateDiscount, Real.exp_neg, hw, jyAccount]
   have hr' : Pr = Real.exp (-Mr T + ‖R₀ T le_rfl‖ ^ 2 / 2 -
@@ -112,7 +112,7 @@ theorem zcCaplet_eq_curves (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     refine Eq.trans (integral_congr_ae ?_)
       (integral_inv_jyAccount_real hB T (Mr T) (G₀ T le_rfl) (R₀ T le_rfl))
     have hac : Qr ≪ P := withDensity_absolutelyContinuous _ _
-    filter_upwards [hac.ae_le (JYChannel.account hB _ (d.meas 1) (d.cont 1) le_rfl
+    filter_upwards [hac.ae_le (JYChannel.account hB _ (d.meas 1) (d.cont 1)
       (d.channel T le_rfl 1) θᵣ (hθr.sub continuous_const) hr σr r₀)] with ω hw
     simp only [Dr, shortRateDiscount, Real.exp_neg, hw]
   rw [hn', hr']

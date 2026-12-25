@@ -5,7 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Models.BlackScholes.PricingFromBrownian
 public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 

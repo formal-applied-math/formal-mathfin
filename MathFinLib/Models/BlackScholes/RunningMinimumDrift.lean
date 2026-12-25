@@ -5,7 +5,7 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Models.BlackScholes.PricingMeasureUnique
+public import MathFinLib.Models.BlackScholes.GirsanovDriver
 public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
@@ -89,8 +89,7 @@ theorem isBrownianReal_girsanovDriver (hB : IsBrownianReal W μ) (hWmeas : ∀ t
   toIsPreBrownianReal := isPreBrownianReal_girsanovDriver hB.toIsPreBrownianReal hWmeas θ H
   cont := (withDensity_absolutelyContinuous _ _).ae_le (by
     filter_upwards [hB.cont] with ω hω
-    exact hω.add
-      (continuous_const.mul (NNReal.continuous_coe.comp (continuous_id.min continuous_const))))
+    exact continuous_girsanovDriver hω θ H)
 
 /-- **The original measure is the tilt of the Girsanov measure.** With `Y = W + θ min(·, T)` the
 driver, `Q = μ.withDensity (exp(−θ W_T − θ²T/2))` and `exp(θ Y_T − θ²T/2) = exp(θ W_T + θ²T/2)`
