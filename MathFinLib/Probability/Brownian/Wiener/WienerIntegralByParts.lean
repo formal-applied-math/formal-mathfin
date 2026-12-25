@@ -249,7 +249,6 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
       itoIntegralCLM (hB.isFilteredPreBrownian hBm) t
           (processToLp (μ := μ) t hadap hcont hbdd) := by
     erw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
-    rfl
   rw [hc]
   exact hω.trans (by rw [h0, mul_zero, sub_zero])
 

@@ -162,8 +162,8 @@ theorem exists_replicating_strategy_in_price {hB : IsPreBrownianReal B μ}
     filter_upwards [h1] with ω hω
     linarith [hω]
   have hnorm : ‖ψ' - ψ‖ = 0 := by
-    rw [← norm_itoIntegralAgainstCLM (hB := hB) T σ (ψ' - ψ), map_sub, hsame, sub_self,
-      norm_zero]
+    rw [← norm_itoIntegralAgainstCLM (hB := hB.isFilteredPreBrownian hBmeas) T σ (ψ' - ψ),
+      map_sub, hsame, sub_self, norm_zero]
   exact sub_eq_zero.mp (norm_eq_zero.mp hnorm)
 
 /-- When the volatility is nonzero almost everywhere, holdings in the price generate the same

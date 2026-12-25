@@ -280,7 +280,7 @@ theorem exists_isLocalMartingale_affineExp (hBc : ∀ j ω, Continuous fun t ↦
       simp only [eΦ' hsT, fun i ↦ eΨ' i hsT, fun i ↦ eΨ i hsT, h2]
       rw [mul_comm, ← Complex.real_smul, map_smul, smul_eq_mul])
   refine ⟨M, hM, hMa, hMc, hM0, h.mono fun ω h1 t ht ↦ ?_⟩
-  rw [← hE ⟨t.2, NNReal.coe_le_coe.2 ht⟩, ← hE ⟨le_rfl, T.2⟩]
+  rw [← hE ⟨t.coe_nonneg, NNReal.coe_le_coe.2 ht⟩, ← hE ⟨le_rfl, T.coe_nonneg⟩]
   exact h1 t ht
 
 /-- **The exponential-affine transform.** Let `dXⁱ = aⁱ dt + ∑ⱼ σⁱʲ dBʲ` on `[0, T]`, let `Xⁱ_t` be

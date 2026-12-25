@@ -178,7 +178,7 @@ theorem ae_eq_hedgeDelta_of_replicates (hB : IsPreBrownianReal B μ)
       = itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
         (deltaHedgeLp hB hBmeas hBcont T K r σ S_0) := by
     refine Lp.ext ?_
-    have hA := itoIntegralAgainstCLM_apply (hB := hB) T
+    have hA := itoIntegralAgainstCLM_apply (hB := hB.isFilteredPreBrownian hBmeas) T
       (stockVol hB hBmeas hBcont T S_0 σ) ψ
     filter_upwards [hψ, europeanCall_payoff_eq_value_add_itoIntegral hB hBmeas hBcont hT hS₀ hK
       hσ] with ω h h'

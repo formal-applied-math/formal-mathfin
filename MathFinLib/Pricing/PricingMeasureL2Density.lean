@@ -142,7 +142,7 @@ theorem gainsFunctional_bandLp (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
   have hab : p.1 ≤ p.2 := V.val.le_of_mem_support_value p hp
   have hbT : p.2 ≤ T := V.property p hp
   -- the band's integral is the increment, weighted
-  have hband := itoIntegralAgainst_elementary (hB := hB) T σ hab hbT
+  have hband := itoIntegralAgainst_elementary (hB := hB.isFilteredPreBrownian hBmeas) T σ hab hbT
     (V.val.value p) (V.val.measurable_value p) C (fun ω ↦ by
       simpa [Real.norm_eq_abs] using hC p hp ω)
     (bandLp T σ V p) (coeFn_bandLp T σ V hp)
