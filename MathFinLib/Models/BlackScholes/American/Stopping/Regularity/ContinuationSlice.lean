@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, Yang Ye
 -/
 module
 
@@ -18,11 +18,12 @@ Only price values, not derivatives, are passed to the initial-time limit.
 ## Main definitions
 
 * `canonicalIntrinsicPremium`: the canonical price above its unclipped payoff,
-  `canonicalPrice k h x t - (1 - exp x)`.
+  `canonicalPrice k h x t.toNNReal - (1 - exp x)`.
 
 ## Main results
 
-* `canonicalPrice_monotone_time`: for `0 ≤ k`, the canonical price is monotone in time.
+* `canonicalPrice_monotone_time`: for `0 ≤ k`, the canonical price is monotone in the horizon;
+  `canonicalPrice_clamped_monotone_time` is the form on the real time axis.
 * `canonicalPrice_time_deriv_nonneg`: for `0 ≤ k`, its time derivative is nonnegative.
 * `canonicalIntrinsicPremium_nonneg`: for `0 ≤ k`, the price is at least the unclipped payoff
   `1 - exp x`.
@@ -47,23 +48,29 @@ theorem canonicalPrice_monotone_time {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
   intro s t hst
   rw [canonicalPrice_eq_brownianUsualAmericanPut, canonicalPrice_eq_brownianUsualAmericanPut]
   exact value_mono_horizon (P := μ) (𝓕 := brownianUsualFiltration)
-    brownian_completed_measurable (by norm_num) hk (Real.exp_pos x).le
-    (Real.toNNReal_mono hst)
+    brownian_completed_measurable (by norm_num) hk (Real.exp_pos x).le hst
+
+/-- The canonical price, read at `t.toNNReal`, is monotone in the real time `t`. -/
+theorem canonicalPrice_clamped_monotone_time {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
+    Monotone (fun t : ℝ => canonicalPrice k h x t.toNNReal) :=
+  fun _ _ hst => canonicalPrice_monotone_time hk x (Real.toNNReal_mono hst)
 
 theorem canonicalPrice_time_deriv_nonneg {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
-    0 ≤ deriv (canonicalPrice k h x) t := (canonicalPrice_monotone_time hk x).deriv_nonneg
+    0 ≤ deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t :=
+  (canonicalPrice_clamped_monotone_time hk x).deriv_nonneg
 
-/-- The canonical price above its unclipped payoff: `canonicalPrice k h x t-(1-Real.exp x)`. -/
+/-- The canonical price above its unclipped payoff:
+`canonicalPrice k h x t.toNNReal - (1-Real.exp x)`. -/
 noncomputable def canonicalIntrinsicPremium (k h x t : ℝ) : ℝ :=
-  canonicalPrice k h x t - (1-Real.exp x)
+  canonicalPrice k h x t.toNNReal - (1-Real.exp x)
 
 theorem canonicalIntrinsicPremium_nonneg {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
     0 ≤ canonicalIntrinsicPremium k h x t :=
-  sub_nonneg.mpr ((le_max_left _ _).trans (canonicalPrice_bounds hk x t).1)
+  sub_nonneg.mpr ((le_max_left _ _).trans (canonicalPrice_bounds hk x t.toNNReal).1)
 
 theorem canonicalIntrinsicPremium_continuous {k h : ℝ} (hk : 0 ≤ k) :
     Continuous (fun z : ℝ × ℝ => canonicalIntrinsicPremium k h z.1 z.2) :=
-  (canonicalPrice_continuous hk).sub (by fun_prop)
+  (canonicalPrice_clamped_continuous hk).sub (by fun_prop)
 
 theorem canonicalIntrinsicPremium_contDiffAt {k h x t : ℝ} (hk : 0 ≤ k)
     (hz : (x, t) ∈ canonicalContinuationRegion k h) :
@@ -78,18 +85,18 @@ theorem canonicalIntrinsicPremium_forcing {k h x t : ℝ} (hk : 0 ≤ k)
       deriv (deriv (fun y => canonicalIntrinsicPremium k h y t)) x +
         (k-h-1)*deriv (fun y => canonicalIntrinsicPremium k h y t) x -
         k*canonicalIntrinsicPremium k h x t := by
-  have hp : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t) x :=
+  have hp : ContDiffAt ℝ 2 (fun y => canonicalPrice k h y t.toNNReal) x :=
     ((canonicalPrice_contDiffAt hk hz).of_le (WithTop.coe_le_coe.mpr le_top)).comp
       (f := fun y : ℝ => (y,t)) x (by fun_prop)
   have hg : ContDiffAt ℝ 2 (fun y : ℝ => 1-Real.exp y) x := by fun_prop
   have hsecond : deriv (deriv (fun y => canonicalIntrinsicPremium k h y t)) x =
-      deriv (deriv (fun y => canonicalPrice k h y t)) x + Real.exp x := by
+      deriv (deriv (fun y => canonicalPrice k h y t.toNNReal)) x + Real.exp x := by
     have he := iteratedDeriv_fun_sub (n := 2) hp hg
     simpa only [canonicalIntrinsicPremium,show (2 : ℕ) = 1+1 from rfl,
       iteratedDeriv_succ,iteratedDeriv_zero,deriv_const_sub',Real.deriv_exp,
       deriv.fun_neg',sub_neg_eq_add] using he
   have hfirst : deriv (fun y => canonicalIntrinsicPremium k h y t) x =
-      deriv (fun y => canonicalPrice k h y t) x + Real.exp x := by
+      deriv (fun y => canonicalPrice k h y t.toNNReal) x + Real.exp x := by
     unfold canonicalIntrinsicPremium
     rw [deriv_fun_sub (hp.differentiableAt (by norm_num)) (hg.differentiableAt (by norm_num))]
     simp only [deriv_const_sub',Real.deriv_exp,sub_neg_eq_add]
@@ -165,8 +172,8 @@ theorem no_small_forced_profile {f : ℝ → ℝ} {k α c ρ δ η : ℝ}
 endpoints were in contact. No initial derivative convergence is required. -/
 theorem canonicalPrice_no_instantaneous_interval {k h c ρ a : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (hρ : 0 < ρ) (hR : c + ρ < 0)
-    (hinitL : canonicalPrice k h (c - ρ) a = 1 - Real.exp (c - ρ))
-    (hinitR : canonicalPrice k h (c + ρ) a = 1 - Real.exp (c + ρ))
+    (hinitL : canonicalPrice k h (c - ρ) a.toNNReal = 1 - Real.exp (c - ρ))
+    (hinitR : canonicalPrice k h (c + ρ) a.toNNReal = 1 - Real.exp (c + ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   let δ := k-h*Real.exp (c+ρ)

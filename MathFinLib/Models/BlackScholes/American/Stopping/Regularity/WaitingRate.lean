@@ -180,10 +180,12 @@ exceeds the value of waiting until remaining time `a`, and then holding the opti
 this bound. The dividend rate `h` may have any sign. -/
 theorem canonicalPrice_sub_evolution_le {k : ℝ} (hk : 0 ≤ k) (h : ℝ) {a t : ℝ} (ha : 0 ≤ a)
     (hat : a ≤ t) (x : ℝ) :
-    canonicalPrice k h x t - linearPriceEvolution (fun y ↦ canonicalPrice k h y a) k h a x t ≤
+    canonicalPrice k h x t.toNNReal -
+        linearPriceEvolution (fun y ↦ canonicalPrice k h y a.toNNReal) k h a x t ≤
       (k + max (-h) 0) * (t - a) := by
   lift t to ℝ≥0 using ha.trans hat
   lift a to ℝ≥0 using ha
+  simp only [Real.toNNReal_coe]
   have hat' : a ≤ t := by exact_mod_cast hat
   set δ : ℝ≥0 := t - a
   have hδt : δ ≤ t := tsub_le_self
@@ -223,7 +225,8 @@ theorem canonicalPrice_sub_evolution_le {k : ℝ} (hk : 0 ≤ k) (h : ℝ) {a t 
       linearPriceEvolution (fun y ↦ canonicalPrice k h y a) k h a x t := by
     have ht : (t : ℝ) - δ = a := by rw [hδ]; ring
     have hY' (ω : ℝ≥0 → ℝ) : Y δ ω = Real.exp (-k * δ) * canonicalPrice k h (L δ ω) a := by
-      simp only [Y, canonicalDiscountedPrice_apply, min_eq_left hδt, ht, L]
+      simp only [Y, canonicalDiscountedPrice_apply, min_eq_left hδt, ht, L,
+        Real.toNNReal_coe]
     simp only [hY', integral_const_mul]
     have hf : Continuous fun y ↦ canonicalPrice k h y a :=
       (canonicalPrice_continuous hk).comp (continuous_id.prodMk continuous_const)
@@ -306,7 +309,7 @@ theorem canonicalPrice_sub_evolution_le {k : ℝ} (hk : 0 ≤ k) (h : ℝ) {a t 
   have hval : canonicalPrice k h x t =
       americanPutValue gaussianLimit brownianFiltration brownian 1 k h (Real.sqrt 2)
         (Real.exp x) t := by
-    rw [canonicalPrice_eq_brownianUsualAmericanPut, Real.toNNReal_coe,
+    rw [canonicalPrice_eq_brownianUsualAmericanPut,
       brownianUsualAmericanPut_eq_raw_of_pos (Real.exp_pos x), brownianAmericanPut]
   have hle := stoppingValue_le (P := gaussianLimit) (𝓕 := brownianFiltration)
     (Z := putRewardAt brownian 1 k h (Real.sqrt 2) (Real.exp x)) univ_nonempty fun θ _ ↦ hrule θ
@@ -452,7 +455,8 @@ times at most `T`, with a function `F` smooth at `(x, T)`. Then the cost of wait
 divided by `ε`, tends to `pricingOperator k h F (x, T)` as `ε ↓ 0`. -/
 theorem canonicalPrice_tendsto_waitingRate {k : ℝ} (hk : 0 ≤ k) (h x : ℝ) {T : ℝ≥0}
     {F : ℝ × ℝ → ℝ} (hF : ContDiffAt ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) F (x, (T : ℝ)))
-    (he : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) =ᶠ[𝓝[{z | z.2 ≤ T}] (x, (T : ℝ))] F) :
+    (he : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) =ᶠ[
+      𝓝[{z | z.2 ≤ T}] (x, (T : ℝ))] F) :
     Tendsto (fun ε : ℝ≥0 ↦ (ε : ℝ)⁻¹ * (canonicalPrice k h x T -
         linearPriceEvolution (fun y ↦ canonicalPrice k h y (T - ε)) k h (T - ε) x T))
       (𝓝[>] 0) (𝓝 (pricingOperator k h F (x, (T : ℝ)))) := by
@@ -474,13 +478,14 @@ theorem canonicalPrice_tendsto_waitingRate {k : ℝ} (hk : 0 ≤ k) (h x : ℝ) 
       hGe.filter_mono nhdsWithin_le_nhds] with z h1 h2 h3
     rw [h3, canonicalDiscountedPlane, pricingTestKernel, h1, h2]
   have hmeas (ε : ℝ) : Measurable fun w ↦ canonicalDiscountedPlane k h x T (ε, w) :=
-    ((canonicalPrice_continuous (h := h) hk).comp
+    ((canonicalPrice_clamped_continuous (h := h) hk).comp
       (f := fun w ↦ (x + (k - h - 1) * ε + Real.sqrt 2 * w, (T : ℝ) - ε))
         (by fun_prop)).measurable.const_mul (Real.exp (-k * ε))
   have hbound (ε : ℝ≥0) (w : ℝ) : ‖canonicalDiscountedPlane k h x T (ε, w)‖ ≤ 1 := by
     obtain ⟨h1, h2⟩ := canonicalPrice_bounds (h := h) hk
-      (x + (k - h - 1) * (ε : ℝ) + Real.sqrt 2 * w) ((T : ℝ) - ε)
-    have h3 : 0 ≤ canonicalPrice k h (x + (k - h - 1) * (ε : ℝ) + Real.sqrt 2 * w) ((T : ℝ) - ε) :=
+      (x + (k - h - 1) * (ε : ℝ) + Real.sqrt 2 * w) ((T : ℝ) - ε).toNNReal
+    have h3 : 0 ≤ canonicalPrice k h (x + (k - h - 1) * (ε : ℝ) + Real.sqrt 2 * w)
+        ((T : ℝ) - ε).toNNReal :=
       (le_max_right _ _).trans h1
     have h4 : Real.exp (-k * (ε : ℝ)) ≤ 1 :=
       Real.exp_le_one_iff.mpr (by nlinarith [ε.coe_nonneg])
@@ -501,14 +506,15 @@ theorem canonicalPrice_tendsto_waitingRate {k : ℝ} (hk : 0 ≤ k) (h x : ℝ) 
   rw [hgen] at hlim
   refine hlim.congr' ?_
   filter_upwards with ε
-  have hfc : Continuous fun y ↦ canonicalPrice k h y ((T : ℝ) - ε) :=
-    (canonicalPrice_continuous hk).comp (continuous_id.prodMk continuous_const)
+  have hfc : Continuous fun y ↦ canonicalPrice k h y ((T : ℝ) - ε).toNNReal :=
+    (canonicalPrice_clamped_continuous hk).comp (continuous_id.prodMk continuous_const)
   have h0 : canonicalDiscountedPlane k h x T (0, 0) = canonicalPrice k h x T := by
     simp [canonicalDiscountedPlane]
   have h1 : ∫ ω, canonicalDiscountedPlane k h x T (ε, brownian ε ω) ∂gaussianLimit =
       linearPriceEvolution (fun y ↦ canonicalPrice k h y (T - ε)) k h (T - ε) x T := by
     have := brownianLogState_integral hfc (k - h - 1) (Real.sqrt 2) x ε
-    simp only [canonicalDiscountedPlane, integral_const_mul, linearPriceEvolution, sub_sub_cancel]
+    simp only [canonicalDiscountedPlane, integral_const_mul, linearPriceEvolution, sub_sub_cancel,
+      NNReal.sub_def]
     simp only [logState, Real.sq_sqrt zero_le_two] at this
     rw [this]
   rw [h0, h1]
@@ -532,7 +538,8 @@ theorem canonicalPrice_tendsto_waitingRate_of_ne {k : ℝ} (hk : 0 ≤ k) (h : �
     have hmono {s : ℝ} (hsT : s ≤ T) :
         canonicalStockBoundary k h T ≤ canonicalStockBoundary k h s :=
       brownianUsualExerciseBoundary_antitone zero_le_one hk (Real.toNNReal_le_toNNReal hsT)
-    have he : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2) =ᶠ[𝓝[{z | z.2 ≤ T}] (x, (T : ℝ))] F := by
+    have he : (fun z : ℝ × ℝ ↦ canonicalPrice k h z.1 z.2.toNNReal) =ᶠ[
+      𝓝[{z | z.2 ≤ T}] (x, (T : ℝ))] F := by
       have h1 : ∀ᶠ z : ℝ × ℝ in 𝓝 (x, (T : ℝ)),
           Real.exp z.1 < canonicalStockBoundary k h T :=
         (Real.continuous_exp.comp continuous_fst).continuousAt.eventually_lt_const hlt

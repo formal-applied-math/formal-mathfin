@@ -99,7 +99,7 @@ nonnegative backward-driver generator. -/
 theorem canonicalPrice_upper_pointwise_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0, 0), canonicalDiscountedPlane k h x T z ≤ G z) :
     0 ≤ planeGenerator G (0,0) := by
   by_contra! hneg
@@ -114,7 +114,7 @@ theorem canonicalPrice_upper_pointwise_test {k h x : ℝ} (hk : 0 ≤ k) {T : �
 theorem canonicalPrice_lower_pointwise_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {G : ℝ × ℝ → ℝ} (hG : ContDiff ℝ 2 G) (hc : HasCompactSupport G)
-    (h0 : G (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : G (0, 0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0, 0), G z ≤ canonicalDiscountedPlane k h x T z) :
     planeGenerator G (0,0) ≤ 0 := by
   by_contra! hpos
@@ -152,7 +152,7 @@ theorem exists_compact_test {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F) (z 
 theorem canonicalPrice_upper_generator_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : F (0, 0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0, 0), canonicalDiscountedPlane k h x T z ≤ F z) :
     0 ≤ planeGenerator F (0,0) := by
   obtain ⟨G,hG,hc,he⟩ := exists_compact_test hF (0,0)
@@ -164,7 +164,7 @@ theorem canonicalPrice_upper_generator_test {k h x : ℝ} (hk : 0 ≤ k) {T : �
 theorem canonicalPrice_lower_generator_test {k h x : ℝ} (hk : 0 ≤ k) {T : ℝ≥0}
     (hp : (x, (T : ℝ)) ∈ canonicalContinuationRegion k h)
     {F : ℝ × ℝ → ℝ} (hF : ContDiff ℝ 2 F)
-    (h0 : F (0, 0) = canonicalPrice k h x (T : ℝ))
+    (h0 : F (0, 0) = canonicalPrice k h x T)
     (htouch : ∀ᶠ z in 𝓝 (0, 0), F z ≤ canonicalDiscountedPlane k h x T z) :
     planeGenerator F (0,0) ≤ 0 := by
   obtain ⟨G,hG,hc,he⟩ := exists_compact_test hF (0,0)

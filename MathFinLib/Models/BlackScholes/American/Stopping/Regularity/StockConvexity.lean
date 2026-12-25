@@ -40,12 +40,14 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 open Set Boundary
 
 /-- The canonical price is a `MonotonePutSolution`: a continuous-boundary solution (for `0 < k`)
-whose price is monotone in time (`canonicalPrice_monotone_time`). -/
+whose price, read at `t.toNNReal`, is monotone in the real time
+`t` (`canonicalPrice_clamped_monotone_time`). -/
 theorem canonicalPrice_monotonePutSolution {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) :
-    MonotonePutSolution k h (canonicalPrice k h) (canonicalLogBoundary k h) :=
+    MonotonePutSolution k h (fun x t => canonicalPrice k h x t.toNNReal)
+      (canonicalLogBoundary k h) :=
   ⟨canonicalPrice_continuousBoundaryPutSolution hk hh hhk,
-    fun x ↦ (canonicalPrice_monotone_time hk.le x).monotoneOn _⟩
+    fun x ↦ (canonicalPrice_clamped_monotone_time hk.le x).monotoneOn _⟩
 
 theorem canonicalLogBoundary_strictAntiOn {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) : StrictAntiOn (canonicalLogBoundary k h) (Ioi 0) := by

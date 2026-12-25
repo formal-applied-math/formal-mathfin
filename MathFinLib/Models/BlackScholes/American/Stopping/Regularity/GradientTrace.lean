@@ -15,15 +15,10 @@ stock gradient trace. The exponential coordinate change gives the log-price
 trace required by the classical pricing contract. Boundary smoothness is not
 assumed here.
 
-## Main definitions
-
-* `canonicalStockPrice`: the canonical stopping value in normalized stock price `S` instead of log
-  spot, `brownianUsualAmericanPut 1 k h √2 S t`.
-
 ## Main results
 
 * `canonicalStockPrice_exp`, `canonicalStockPrice_eq_log`: the stock-coordinate price at `exp x`
-  is `canonicalPrice k h x t`, and at `S > 0` it is `canonicalPrice k h (log S) t`.
+  is `canonicalPrice k h x T`, and at `S > 0` it is `canonicalPrice k h (log S) T`.
 * `canonicalStockPrice_convexOn`: for `0 ≤ k`, the price is convex in the stock on `[0, ∞)`.
 * `canonicalStockPrice_smooth_fit`: for `0 < k`, `0 ≤ h ≤ k` and `0 < t`, the price has right
   derivative `-1` at the stock boundary.
@@ -48,25 +43,25 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology ContDiff
 
-theorem canonicalStockPrice_exp (k h x t : ℝ) :
-    canonicalStockPrice k h (Real.exp x) t = canonicalPrice k h x t := rfl
+theorem canonicalStockPrice_exp (k h x : ℝ) (T : ℝ≥0) :
+    canonicalStockPrice k h (Real.exp x) T = canonicalPrice k h x T := rfl
 
-theorem canonicalStockPrice_eq_log (k h t : ℝ) {S : ℝ} (hS : 0 < S) :
-    canonicalStockPrice k h S t = canonicalPrice k h (Real.log S) t := by
+theorem canonicalStockPrice_eq_log (k h : ℝ) (T : ℝ≥0) {S : ℝ} (hS : 0 < S) :
+    canonicalStockPrice k h S T = canonicalPrice k h (Real.log S) T := by
   simp only [canonicalPrice, Real.exp_log hS]
 
-theorem canonicalStockPrice_convexOn {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
-    ConvexOn ℝ (Ici 0) (fun S => canonicalStockPrice k h S t) := by
+theorem canonicalStockPrice_convexOn {k h : ℝ} (hk : 0 ≤ k) (T : ℝ≥0) :
+    ConvexOn ℝ (Ici 0) (fun S => canonicalStockPrice k h S T) := by
   simp only [canonicalStockPrice_eq_brownianUsualAmericanPut]
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   exact value_convexOn_spot (P := μ) (𝓕 := brownianUsualFiltration)
-    (q := h) (σ := Real.sqrt 2) (T := t.toNNReal)
+    (q := h) (σ := Real.sqrt 2) (T := T)
     brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk
 
 theorem canonicalStockPrice_smooth_fit {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    HasDerivWithinAt (fun S => canonicalStockPrice k h S t) (-1)
+    HasDerivWithinAt (fun S => canonicalStockPrice k h S t.toNNReal) (-1)
       (Ici (canonicalStockBoundary k h t)) (canonicalStockBoundary k h t) := by
   have hB := canonicalStockBoundary_pos hk hh hhk ht.le
   have hfit := canonicalPrice_smooth_fit hk hh hhk ht
@@ -82,11 +77,11 @@ theorem canonicalStockPrice_smooth_fit {k h t : ℝ} (hk : 0 < k)
   rw [he] at hc
   apply hc.congr_of_mem _ (by simp)
   intro S hS
-  exact canonicalStockPrice_eq_log k h t (hB.trans_le hS)
+  exact canonicalStockPrice_eq_log k h _ (hB.trans_le hS)
 
 theorem canonicalPrice_differentiableAt_continuation {k h x t : ℝ} (hk : 0 ≤ k)
     (ht : 0 < t) (hx : canonicalStockBoundary k h t < Real.exp x) :
-    DifferentiableAt ℝ (fun y => canonicalPrice k h y t) x := by
+    DifferentiableAt ℝ (fun y => canonicalPrice k h y t.toNNReal) x := by
   have hz : (x,t) ∈ canonicalContinuationRegion k h :=
     ⟨ht,(canonicalPrice_strict_continuation_iff hk x ht).mpr hx⟩
   have hp := (canonicalPrice_contDiffAt hk hz).differentiableAt (by simp)
@@ -94,21 +89,21 @@ theorem canonicalPrice_differentiableAt_continuation {k h x t : ℝ} (hk : 0 ≤
 
 theorem canonicalStockPrice_differentiableAt_continuation {k h S t : ℝ} (hk : 0 ≤ k)
     (ht : 0 < t) (hS : 0 < S) (hx : canonicalStockBoundary k h t < S) :
-    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R t) S := by
+    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R t.toNNReal) S := by
   have hp := canonicalPrice_differentiableAt_continuation (h := h) hk ht
     (show canonicalStockBoundary k h t < Real.exp (Real.log S) by rwa [Real.exp_log hS])
   have hc := hp.hasDerivAt.comp S (Real.hasDerivAt_log hS.ne')
   apply (hc.congr_of_eventuallyEq ?_).differentiableAt
   filter_upwards [Ioi_mem_nhds hS] with R hR
-  exact canonicalStockPrice_eq_log k h t hR
+  exact canonicalStockPrice_eq_log k h _ hR
 
 theorem canonicalStockPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    Tendsto (deriv (fun S => canonicalStockPrice k h S t))
+    Tendsto (deriv (fun S => canonicalStockPrice k h S t.toNNReal))
       (𝓝[>] canonicalStockBoundary k h t) (𝓝 (-1)) := by
   have hB := canonicalStockBoundary_pos hk hh hhk ht.le
   apply convex_deriv_tendsto_right
-    ((canonicalStockPrice_convexOn (h := h) hk.le t).subset
+    ((canonicalStockPrice_convexOn (h := h) hk.le _).subset
       (fun S hS => hB.le.trans hS) (convex_Ici _))
     (canonicalStockPrice_smooth_fit hk hh hhk ht)
   intro S hS
@@ -118,7 +113,7 @@ theorem canonicalStockPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
 `DividendPutSolution.gradient_trace`, without a classical-solution premise. -/
 theorem canonicalPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    Tendsto (fun x => deriv (fun y => canonicalPrice k h y t) x)
+    Tendsto (fun x => deriv (fun y => canonicalPrice k h y t.toNNReal) x)
       (𝓝[>] canonicalLogBoundary k h t)
       (𝓝 (-Real.exp (canonicalLogBoundary k h t))) := by
   have hexp : Tendsto Real.exp (𝓝[>] canonicalLogBoundary k h t)
@@ -135,7 +130,7 @@ theorem canonicalPrice_gradient_trace {k h t : ℝ} (hk : 0 < k)
   have he := (Real.continuous_exp.tendsto (canonicalLogBoundary k h t)).mono_left
     (nhdsWithin_le_nhds (s := Ioi (canonicalLogBoundary k h t)))
   have hlim : Tendsto
-      (fun x => deriv (fun S => canonicalStockPrice k h S t) (Real.exp x) * Real.exp x)
+      (fun x => deriv (fun S => canonicalStockPrice k h S t.toNNReal) (Real.exp x) * Real.exp x)
       (𝓝[>] canonicalLogBoundary k h t)
       (𝓝 (-Real.exp (canonicalLogBoundary k h t))) := by
     simpa only [Function.comp_def,neg_one_mul] using hs.mul he

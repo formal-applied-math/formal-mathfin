@@ -40,8 +40,9 @@ theorem canonicalPrice_time_deriv_linear_near_boundary {k h t : ℝ} (hk : 0 < k
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
     ∃ η N : ℝ, 0 < η ∧ 0 < N ∧ ∀ u : ℝ, dist u t < η → 0 < u ∧
       ∀ x ∈ Icc (canonicalLogBoundary k h u) 0,
-        0 ≤ deriv (canonicalPrice k h x) u ∧
-        deriv (canonicalPrice k h x) u ≤ N*(x-canonicalLogBoundary k h u) := by
+        0 ≤ deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) u ∧
+        deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) u ≤
+          N*(x-canonicalLogBoundary k h u) := by
   obtain ⟨ε,A,hε,hA,hcontact⟩ := canonicalPrice_contact_increment_quadratic hk hh hhk ht
   let r := min ε (t/2)
   have hr : 0 < r := lt_min hε (half_pos ht)
@@ -112,16 +113,17 @@ theorem canonicalPrice_time_deriv_linear_near_boundary {k h t : ℝ} (hk : 0 < k
       simpa only [canonicalTimeIncrement,add_sub_cancel_left] using he
     · exact ⟨hau,le_rfl,hx.1,hx.2⟩
   have hquot : ∀ᶠ δ : ℝ in 𝓝[>] 0,
-      (canonicalPrice k h x (u+δ)-canonicalPrice k h x u)/δ ≤
+      (canonicalPrice k h x (u+δ).toNNReal-canonicalPrice k h x u.toNNReal)/δ ≤
         A*δ+C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x := by
     filter_upwards [self_mem_nhdsWithin,
       nhdsWithin_le_nhds (Iio_mem_nhds (by positivity : 0 < r/4))] with δ hδ hδr
     apply (div_le_iff₀ (show 0 < δ from hδ)).mpr
     have he := hinc δ hδ hδr
-    change canonicalPrice k h x (u+δ)-canonicalPrice k h x u ≤ _ at he
+    change canonicalPrice k h x (u+δ).toNNReal-canonicalPrice k h x u.toNNReal ≤ _ at he
     nlinarith only [he]
-  have hlim : Tendsto (fun δ : ℝ ↦ (canonicalPrice k h x (u+δ)-canonicalPrice k h x u)/δ)
-      (𝓝[>] 0) (𝓝 (deriv (canonicalPrice k h x) u)) := by
+  have hlim : Tendsto
+      (fun δ : ℝ ↦ (canonicalPrice k h x (u+δ).toNNReal-canonicalPrice k h x u.toNNReal)/δ)
+      (𝓝[>] 0) (𝓝 (deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) u)) := by
     simpa only [smul_eq_mul,div_eq_inv_mul] using
       (canonicalPrice_differentiableAt_time hk hh hhk hu0).hasDerivAt.tendsto_slope_zero_right
   have hlimR : Tendsto (fun δ : ℝ ↦
@@ -132,7 +134,8 @@ theorem canonicalPrice_time_deriv_linear_near_boundary {k h t : ℝ} (hk : 0 < k
       fun_prop
     simpa only [mul_zero,zero_add] using he.tendsto.mono_left nhdsWithin_le_nhds
   calc
-    deriv (canonicalPrice k h x) u ≤ C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x :=
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) u ≤
+      C*stationaryBoundaryBarrier ρ (canonicalLogBoundary k h u) x :=
       le_of_tendsto_of_tendsto hlim hlimR hquot
     _ ≤ C*(ρ*(x-canonicalLogBoundary k h u)) :=
       mul_le_mul_of_nonneg_left (stationaryBoundaryBarrier_le_linear ρ _ x) hC.le

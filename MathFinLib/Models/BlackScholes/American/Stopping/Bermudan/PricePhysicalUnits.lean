@@ -37,7 +37,7 @@ open scoped NNReal Topology
 theorem brownianUsualAmericanPut_normalization_log {K r q σ : ℝ}
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (T : ℝ≥0) (x : ℝ) :
     brownianUsualAmericanPut K r q σ (Real.exp (x+Real.log K)) T =
-      K*canonicalPrice (normalizedRate r σ) (normalizedRate q σ) x (σ^2/2*(T : ℝ)) := by
+      K*canonicalPrice (normalizedRate r σ) (normalizedRate q σ) x (σ^2/2*(T : ℝ)).toNNReal := by
   let a := (σ^2/2).toNNReal
   have ha : 0 < a := Real.toNNReal_pos.mpr (by positivity)
   have hk : 0 ≤ normalizedRate r σ := by unfold normalizedRate; positivity
@@ -63,7 +63,7 @@ theorem brownianUsualAmericanPut_normalization {K r q σ S : ℝ}
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) (T : ℝ≥0) :
     brownianUsualAmericanPut K r q σ S T =
       K*canonicalPrice (normalizedRate r σ) (normalizedRate q σ)
-        (Real.log (S/K)) (σ^2/2*(T : ℝ)) := by
+        (Real.log (S/K)) (σ^2/2*(T : ℝ)).toNNReal := by
   have he : Real.exp (Real.log (S/K)+Real.log K) = S := by
     rw [Real.exp_add,Real.exp_log (div_pos hS hK),Real.exp_log hK,div_mul_cancel₀ _ hK.ne']
   simpa only [he] using brownianUsualAmericanPut_normalization_log hK hr hσ T (Real.log (S/K))
@@ -72,7 +72,7 @@ theorem brownianAmericanPut_normalization {K r q σ S : ℝ}
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) (hS : 0 < S) (T : ℝ≥0) :
     brownianAmericanPut K r q σ S T =
       K*canonicalPrice (normalizedRate r σ) (normalizedRate q σ)
-        (Real.log (S/K)) (σ^2/2*(T : ℝ)) := by
+        (Real.log (S/K)) (σ^2/2*(T : ℝ)).toNNReal := by
   rw [← brownianUsualAmericanPut_eq_raw_of_pos hS T]
   exact brownianUsualAmericanPut_normalization hK hr hσ hS T
 

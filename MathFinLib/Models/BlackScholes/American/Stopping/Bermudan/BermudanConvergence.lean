@@ -35,8 +35,8 @@ is needed for this approximation theorem.
   positive meshes `δ n → 0` tend to `americanPutValue`.
 * `americanValue_eq_sup_gridValues`: under the same hypotheses, `americanPutValue` is the
   supremum of the grid values at the meshes `gridStep n`.
-* `canonicalGridPrice_tendsto`: for `0 ≤ k`, `canonicalGridPrice k h x t n` tends to
-  `canonicalPrice k h x t`.
+* `canonicalGridPrice_tendsto`: for `0 ≤ k`, `canonicalGridPrice k h x T n` tends to
+  `canonicalPrice k h x T`.
 
 ## Tags
 
@@ -162,14 +162,14 @@ theorem americanValue_eq_sup_gridValues (hW : Measurable W.uncurry)
 
 /-- The finite-grid counterpart of `canonicalPrice`: `gridAmericanPutValue` on the completed
 usual Brownian filtration at strike `1`, rate `k`, dividend `h`, volatility `Real.sqrt 2`,
-spot `Real.exp x`, horizon `t.toNNReal` and mesh `gridStep n`. -/
-noncomputable def canonicalGridPrice (k h x t : ℝ) (n : ℕ) : ℝ :=
+spot `Real.exp x`, horizon `T` and mesh `gridStep n`. -/
+noncomputable def canonicalGridPrice (k h x : ℝ) (T : ℝ≥0) (n : ℕ) : ℝ :=
   @gridAmericanPutValue (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit)
     (completedMeasure gaussianLimit) brownianUsualFiltration brownian
-    1 k h (Real.sqrt 2) (Real.exp x) t.toNNReal (gridStep n)
+    1 k h (Real.sqrt 2) (Real.exp x) T (gridStep n)
 
-theorem canonicalGridPrice_tendsto {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
-    Tendsto (canonicalGridPrice k h x t) atTop (𝓝 (canonicalPrice k h x t)) := by
+theorem canonicalGridPrice_tendsto {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
+    Tendsto (canonicalGridPrice k h x T) atTop (𝓝 (canonicalPrice k h x T)) := by
   rw [canonicalPrice_eq_brownianUsualAmericanPut]
   let μ := completedMeasure gaussianLimit
   let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit

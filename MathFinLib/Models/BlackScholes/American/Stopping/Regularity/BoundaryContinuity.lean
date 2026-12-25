@@ -60,11 +60,11 @@ theorem canonicalStockBoundary_exists_later_gt {k h a u : ℝ} (hk : 0 < k)
   have hL : l < c-ρ := by dsimp [c,ρ]; linarith
   have hR : c+ρ < r := by dsimp [c,ρ]; linarith
   have hR0 : c+ρ < 0 := hR.trans_le hr0
-  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a = 1-Real.exp x := by
+  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a.toNNReal = 1-Real.exp x := by
     have hx0 : x < 0 := hx.trans_lt hR0
-    have hp : canonicalPrice k h x a = putPayoff x := by
+    have hp : canonicalPrice k h x a.toNNReal = putPayoff x := by
       rcases ha.eq_or_lt with he | ht
-      · rw [← he,canonicalPrice_initial hk.le]
+      · rw [← he,Real.toNNReal_zero,canonicalPrice_initial hk.le]
       · exact (canonicalPrice_contact_iff_logBoundary hk hh hhk ht).mpr (hx.trans hR.le)
     simpa only [putPayoff,max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr hx0.le))] using hp
   apply canonicalPrice_no_instantaneous_interval hk hh hhk hρ hR0

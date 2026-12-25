@@ -15,7 +15,8 @@ boundary for `t > 0`, extended by the expiry wall at `t = 0`) satisfies every fi
 
 ## Main results
 
-* `canonicalPrice_tailSolution`: `TailSolution k h (canonicalPrice k h) (rightBoundary k h)`.
+* `canonicalPrice_tailSolution`: the canonical price, read at `t.toNNReal`, and `rightBoundary k h`
+  form a `TailSolution k h`.
 
 ## References
 
@@ -38,12 +39,12 @@ open scoped Topology ContDiff
 /-- The stopping solution with its positive-time boundary extended to the
 right expiry limit, in the regime where the dividend exceeds the rate. -/
 theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
-    TailSolution k h (canonicalPrice k h) (rightBoundary k h) := by
+    TailSolution k h (fun x t => canonicalPrice k h x t.toNNReal) (rightBoundary k h) := by
   have hh := (hk.trans hkh).le
   have hcontinue (x t : ℝ) (ht : 0 < t) (hx : rightBoundary k h t < x) :
-      putPayoff x < canonicalPrice k h x t := by
+      putPayoff x < canonicalPrice k h x t.toNNReal := by
     rw [rightBoundary_eq ht] at hx
-    exact lt_of_le_of_ne (canonicalPrice_bounds hk.le x t).1
+    exact lt_of_le_of_ne (canonicalPrice_bounds hk.le x t.toNNReal).1
       (fun he => hx.not_ge ((weak_contact hk hh ht).mp he.symm))
   refine {
     rate_pos := hk
@@ -52,19 +53,20 @@ theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     boundary_initial := by simp [rightBoundary]
     wall_bound := rightBoundary_le_wall hk hkh
     boundary_continuous := rightBoundary_continuousOn hk hkh
-    price_continuous := (canonicalPrice_continuous hk.le).continuousOn
+    price_continuous := (canonicalPrice_clamped_continuous hk.le).continuousOn
     price_smooth := (canonicalPrice_contDiffOn hk.le).mono
       (fun z hz => ⟨hz.1, hcontinue z.1 z.2 hz.1 hz.2⟩)
-    initial := canonicalPrice_initial hk.le
-    dominates := fun x t _ => (canonicalPrice_bounds hk.le x t).1
-    bounded := fun x t _ => (canonicalPrice_bounds hk.le x t).2
+    initial := fun x => by
+      simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk.le x
+    dominates := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).1
+    bounded := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).2
     exercise := ?_
     continuation := hcontinue
     equation := fun x t ht hx => canonicalPrice_continuation_pde hk.le
       ⟨ht, hcontinue x t ht hx⟩
     smooth_fit := ?_
     gradient_trace := ?_
-    decay := fun t _ => canonicalPrice_decay hk.le t }
+    decay := fun t _ => canonicalPrice_decay hk.le t.toNNReal }
   · intro x t ht hx
     rw [rightBoundary_eq ht] at hx
     exact weak_exercise_value hk hh ht hx
@@ -73,8 +75,8 @@ theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     exact (weak_smooth_fit hk hh ht).hasDerivWithinAt
   · intro t ht
     rw [rightBoundary_eq ht]
-    have hd : Continuous (deriv (fun y => canonicalPrice k h y t)) := by
-      have he : deriv (fun y => canonicalPrice k h y t) =
+    have hd : Continuous (deriv (fun y => canonicalPrice k h y t.toNNReal)) := by
+      have he : deriv (fun y => canonicalPrice k h y t.toNNReal) =
           (deriv (fun y => canonicalIntrinsicPremium k h y t) - Real.exp) := by
         funext x
         rw [Pi.sub_apply, weak_premium_deriv hk hh ht, add_sub_cancel_right]

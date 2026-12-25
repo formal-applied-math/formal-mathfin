@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin, Raphael Coelho
+Authors: Robert Martin, Raphael Coelho, Yang Ye
 -/
 module
 
@@ -12,23 +12,26 @@ public import MathFinLib.Models.BlackScholes.American.Boundary.Problem.Continuou
 
 /-! # A canonical stopping-value candidate for the normalized classical price
 
-Strike one and volatility sqrt(2) make physical time equal normalized time.
-Time is clamped at zero only to define a total real-valued function. The
-classical contract uses nonnegative times. No PDE or boundary is postulated.
+Strike one and volatility `√2` make physical time equal normalized time. The horizon is a
+nonnegative real, as in the market price and the grid rule. A statement on the real time axis (a
+`PutEnvelope`, a time derivative) reads the price at `t.toNNReal`. No PDE or boundary is
+postulated.
 
 ## Main definitions
 
-* `canonicalPrice`: the `Market.americanPrice` at strike `1`, rate `k`, dividend `h`, volatility
-  `√2`, spot `exp x` and horizon `t.toNNReal`; negative `t` is clamped to zero.
-* `canonicalStockPrice`: the same price in spot coordinates.
+* `canonicalStockPrice`: the `Market.americanPrice` at strike `1`, rate `k`, dividend `h`,
+  volatility `√2`, spot `S` and horizon `T : ℝ≥0`.
+* `canonicalPrice`: the same price at the spot `exp x`.
 
 ## Main results
 
 * `canonicalPrice_eq_brownianUsualAmericanPut`: the corresponding Brownian stopping value.
 * `canonicalPrice_continuous`: for `0 ≤ k`, `canonicalPrice k h` is jointly continuous.
-* `canonicalPrice_initial`: for `0 ≤ k`, the price at time `0` is the put payoff.
+* `canonicalPrice_clamped_continuous`: for `0 ≤ k`, the price at `t.toNNReal` is jointly continuous
+  in `x` and the real time `t`.
+* `canonicalPrice_initial`: for `0 ≤ k`, the price at horizon `0` is the put payoff.
 * `canonicalPrice_bounds`: for `0 ≤ k`, the price lies between the put payoff and `1`.
-* `canonicalPrice_putEnvelope`: for `0 ≤ k`, the price is a `PutEnvelope`.
+* `canonicalPrice_putEnvelope`: for `0 ≤ k`, the price at `t.toNNReal` is a `PutEnvelope`.
 
 ## Tags
 
@@ -45,23 +48,24 @@ open scoped NNReal Topology
 
 open scoped TotalReturnMarket in
 /-- The American market price at strike `1`, rate `k`, dividend `h`, volatility
-`Real.sqrt 2`, spot `S` and horizon `t.toNNReal`. -/
-noncomputable def canonicalStockPrice (k h S t : ℝ) : ℝ :=
+`Real.sqrt 2`, spot `S` and horizon `T`. -/
+noncomputable def canonicalStockPrice (k h S : ℝ) (T : ℝ≥0) : ℝ :=
   let M := brownianUsualTotalReturnMarket S k (Real.sqrt 2)
-  M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal
+  M.americanPrice M.P (dividendPutExercisePayoff 1 h) T
 
 /-- The normalized American market price in log spot coordinates. -/
-noncomputable def canonicalPrice (k h x t : ℝ) : ℝ := canonicalStockPrice k h (Real.exp x) t
+noncomputable def canonicalPrice (k h x : ℝ) (T : ℝ≥0) : ℝ :=
+  canonicalStockPrice k h (Real.exp x) T
 
 /-- The market price at any spot equals the Brownian stopping value. -/
-theorem canonicalStockPrice_eq_brownianUsualAmericanPut (k h S t : ℝ) :
-    canonicalStockPrice k h S t = brownianUsualAmericanPut 1 k h (Real.sqrt 2) S t.toNNReal :=
-  (brownianUsualAmericanPut_market 1 k h (Real.sqrt 2) S t.toNNReal).2
+theorem canonicalStockPrice_eq_brownianUsualAmericanPut (k h S : ℝ) (T : ℝ≥0) :
+    canonicalStockPrice k h S T = brownianUsualAmericanPut 1 k h (Real.sqrt 2) S T :=
+  (brownianUsualAmericanPut_market 1 k h (Real.sqrt 2) S T).2
 
 /-- The normalized market price equals the value of its Brownian stopping problem. -/
-theorem canonicalPrice_eq_brownianUsualAmericanPut (k h x t : ℝ) :
-    canonicalPrice k h x t = brownianUsualAmericanPut 1 k h (Real.sqrt 2) (Real.exp x) t.toNNReal :=
-  canonicalStockPrice_eq_brownianUsualAmericanPut k h (Real.exp x) t
+theorem canonicalPrice_eq_brownianUsualAmericanPut (k h x : ℝ) (T : ℝ≥0) :
+    canonicalPrice k h x T = brownianUsualAmericanPut 1 k h (Real.sqrt 2) (Real.exp x) T :=
+  canonicalStockPrice_eq_brownianUsualAmericanPut k h (Real.exp x) T
 
 /-- The canonical discounted put reward is integrable at any measurable time, for any process `W`
 jointly measurable in time and sample. -/
@@ -71,93 +75,84 @@ theorem canonicalReward_integrable {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥
     Integrable (putReward W 1 k h (Real.sqrt 2) (Real.exp x) θ) P :=
   putReward_integrable hW P zero_le_one hk (Real.exp_pos x).le hθ
 
+section CompletedPathSpace
+
+local notation "μ" => completedMeasure gaussianLimit
+
+private theorem brownian_zero_ae : ∀ᵐ ω ∂μ, brownian 0 ω = 0 :=
+  isBrownianReal_brownian.eval_zero_ae_eq_zero
+
+private noncomputable local instance : MeasurableSpace (ℝ≥0 → ℝ) :=
+  completedMeasurableSpace gaussianLimit
+
 /-- No bounded rule on the usual Brownian filtration earns more than `canonicalPrice`. -/
 theorem expectedReward_le_canonicalPrice {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0)
     (θ : @StoppingRule (ℝ≥0 → ℝ) (completedMeasurableSpace gaussianLimit) ℝ≥0 _
       brownianUsualFiltration T) :
     (∫ ω, putReward brownian 1 k h (Real.sqrt 2) (Real.exp x)
       (@StoppingRule.time _ (completedMeasurableSpace gaussianLimit) _ _ _ _ θ) ω
-        ∂completedMeasure gaussianLimit) ≤ canonicalPrice k h x (T : ℝ) := by
-  let μ := completedMeasure gaussianLimit
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  simpa only [canonicalPrice_eq_brownianUsualAmericanPut, Real.toNNReal_coe,
-    brownianUsualAmericanPut] using
+        ∂completedMeasure gaussianLimit) ≤ canonicalPrice k h x T := by
+  simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut] using
     expectedReward_le_value (P := μ) (q := h) (σ := Real.sqrt 2)
       brownian_completed_measurable zero_le_one hk (Real.exp_pos x).le θ
 
 theorem canonicalPrice_continuous {k h : ℝ} (hk : 0 ≤ k) :
-    Continuous (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2) := by
-  let μ := completedMeasure gaussianLimit
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  apply continuous_iff_continuousAt.mpr
-  intro z
+    Continuous (fun z : ℝ × ℝ≥0 => canonicalPrice k h z.1 z.2) := by
+  refine continuous_iff_continuousAt.mpr fun z => ?_
   have hv := americanPutValue_joint_continuousAt (P := μ) (𝓕 := brownianUsualFiltration)
     (q := h) (σ := Real.sqrt 2) brownian_completed_measurable continuous_brownian
-    (show (0 : ℝ) ≤ 1 by norm_num) hk (Real.exp_pos z.1) z.2.toNNReal
-  have ht : Tendsto (fun z : ℝ × ℝ => (Real.exp z.1,z.2.toNNReal)) (𝓝 z)
-      (𝓝 (Real.exp z.1,z.2.toNNReal)) :=
-    (show Continuous (fun z : ℝ × ℝ => (Real.exp z.1,z.2.toNNReal)) by fun_prop).tendsto z
-  have hh := Tendsto.comp
-    (g := fun w : ℝ × ℝ≥0 => americanPutValue μ brownianUsualFiltration brownian
-      1 k h (Real.sqrt 2) w.1 w.2)
-    (f := fun w : ℝ × ℝ => (Real.exp w.1,w.2.toNNReal)) hv ht
+    zero_le_one hk (Real.exp_pos z.1) z.2
+  have ht : Continuous (fun z : ℝ × ℝ≥0 => (Real.exp z.1, z.2)) := by fun_prop
   simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut,
-    ContinuousAt, Function.comp_def] using hh
+    ContinuousAt, Function.comp_def] using Tendsto.comp
+      (g := fun w : ℝ × ℝ≥0 => americanPutValue μ brownianUsualFiltration brownian
+        1 k h (Real.sqrt 2) w.1 w.2) hv (ht.tendsto z)
 
 theorem canonicalPrice_initial {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) :
     canonicalPrice k h x 0 = putPayoff x := by
-  let μ := completedMeasure gaussianLimit
-  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  have hh :=
-      value_at_expiry (P := μ) (𝓕 := brownianUsualFiltration) (K := 1) (q := h) (σ := Real.sqrt 2)
-    brownian_completed_measurable hz
-    (by norm_num) hk (Real.exp_pos x).le
   simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut,
-    putPayoff, Real.toNNReal_zero] using hh
+    putPayoff] using value_at_expiry (P := μ) (𝓕 := brownianUsualFiltration) (K := 1) (q := h)
+      (σ := Real.sqrt 2) brownian_completed_measurable brownian_zero_ae zero_le_one hk
+      (Real.exp_pos x).le
 
-theorem canonicalPrice_bounds {k h : ℝ} (hk : 0 ≤ k) (x t : ℝ) :
-    putPayoff x ≤ canonicalPrice k h x t ∧ canonicalPrice k h x t ≤ 1 := by
+theorem canonicalPrice_bounds {k h : ℝ} (hk : 0 ≤ k) (x : ℝ) (T : ℝ≥0) :
+    putPayoff x ≤ canonicalPrice k h x T ∧ canonicalPrice k h x T ≤ 1 := by
   rw [canonicalPrice_eq_brownianUsualAmericanPut]
-  let μ := completedMeasure gaussianLimit
-  have hz : ∀ᵐ ω ∂μ, brownian 0 ω = 0 := isBrownianReal_brownian.eval_zero_ae_eq_zero
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  exact ⟨payoff_le_value (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable hz
-    (by norm_num) hk (Real.exp_pos x).le,
+  exact ⟨payoff_le_value (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
+    brownian_zero_ae zero_le_one hk (Real.exp_pos x).le,
     value_le_strike (P := μ) (𝓕 := brownianUsualFiltration) brownian_completed_measurable
-      (by norm_num) hk (Real.exp_pos x).le⟩
+      zero_le_one hk (Real.exp_pos x).le⟩
 
-/-- The canonical price is a `PutEnvelope`, so the classical first-contact and verification
-arguments apply to it at strike `1`, volatility `Real.sqrt 2` and spot `Real.exp x`. -/
-theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) : PutEnvelope (canonicalPrice k h) where
-  price_continuous := (canonicalPrice_continuous hk).continuousOn
-  initial := canonicalPrice_initial hk
-  dominates x t _ := (canonicalPrice_bounds hk x t).1
-  bounded x t _ := (canonicalPrice_bounds hk x t).2
-
-theorem canonicalPrice_decay {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
-    Tendsto (fun x => canonicalPrice k h x t) atTop (𝓝 0) := by
-  let μ := completedMeasure gaussianLimit
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  have hd := americanPutValue_spot_decay (P := μ) (𝓕 := brownianUsualFiltration)
-    (q := h) (σ := Real.sqrt 2) (T := t.toNNReal)
-    brownian_completed_measurable continuous_brownian (show (0 : ℝ) ≤ 1 by norm_num) hk
-  have hh := hd.comp Real.tendsto_exp_atTop
+theorem canonicalPrice_decay {k h : ℝ} (hk : 0 ≤ k) (T : ℝ≥0) :
+    Tendsto (fun x => canonicalPrice k h x T) atTop (𝓝 0) := by
   simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut,
-    Function.comp_def] using hh
+    Function.comp_def] using (americanPutValue_spot_decay (P := μ) (𝓕 := brownianUsualFiltration)
+      (q := h) (σ := Real.sqrt 2) (T := T) brownian_completed_measurable continuous_brownian
+      zero_le_one hk).comp Real.tendsto_exp_atTop
 
-theorem canonicalPrice_decay_uniform {k h : ℝ} (hk : 0 ≤ k) (T : ℝ)
-    {ε : ℝ} (hε : 0 < ε) :
-    ∀ᶠ x in atTop, ∀ t : ℝ, t ≤ T →
-      0 ≤ canonicalPrice k h x t ∧ canonicalPrice k h x t < ε := by
-  let μ := completedMeasure gaussianLimit
-  let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
-  have hd := americanPutValue_spot_decay_uniform (P := μ) (𝓕 := brownianUsualFiltration)
-    (q := h) (σ := Real.sqrt 2) brownian_completed_measurable continuous_brownian
-    (show (0 : ℝ) ≤ 1 by norm_num) hk T.toNNReal hε
-  filter_upwards [Real.tendsto_exp_atTop.eventually hd] with x hx
-  intro t ht
+theorem canonicalPrice_decay_uniform {k h : ℝ} (hk : 0 ≤ k) (T : ℝ≥0) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ x in atTop, ∀ t ≤ T, 0 ≤ canonicalPrice k h x t ∧ canonicalPrice k h x t < ε := by
   simpa only [canonicalPrice_eq_brownianUsualAmericanPut, brownianUsualAmericanPut] using
-    hx t.toNNReal (Real.toNNReal_mono ht)
+    Real.tendsto_exp_atTop.eventually (americanPutValue_spot_decay_uniform (P := μ)
+      (𝓕 := brownianUsualFiltration) (q := h) (σ := Real.sqrt 2) brownian_completed_measurable
+      continuous_brownian zero_le_one hk T hε)
+
+end CompletedPathSpace
+
+/-- The canonical price is jointly continuous in log spot and real time, read at `t.toNNReal`. -/
+theorem canonicalPrice_clamped_continuous {k h : ℝ} (hk : 0 ≤ k) :
+    Continuous (fun z : ℝ × ℝ => canonicalPrice k h z.1 z.2.toNNReal) :=
+  (canonicalPrice_continuous hk).comp
+    (continuous_fst.prodMk (continuous_real_toNNReal.comp continuous_snd))
+
+/-- The canonical price, read at `t.toNNReal`, is a `PutEnvelope`, so the classical first-contact
+and verification arguments apply to it at strike `1`, volatility `Real.sqrt 2` and spot
+`Real.exp x`. -/
+theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) :
+    PutEnvelope (fun x t => canonicalPrice k h x t.toNNReal) where
+  price_continuous := (canonicalPrice_clamped_continuous hk).continuousOn
+  initial x := by simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk x
+  dominates x t _ := (canonicalPrice_bounds hk x t.toNNReal).1
+  bounded x t _ := (canonicalPrice_bounds hk x t.toNNReal).2
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

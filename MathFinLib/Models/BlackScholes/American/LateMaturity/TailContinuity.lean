@@ -61,8 +61,8 @@ theorem rightBoundary_antitoneOn {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
 instantaneous appearance of an open continuation interval. -/
 private theorem no_instantaneous_below_wall {k h c ρ a : ℝ} (hk : 0 < k)
     (hkh : k < h) (hρ : 0 < ρ) (hR : c+ρ < expiryWall k h)
-    (hinitL : canonicalPrice k h (c-ρ) a = 1-Real.exp (c-ρ))
-    (hinitR : canonicalPrice k h (c+ρ) a = 1-Real.exp (c+ρ))
+    (hinitL : canonicalPrice k h (c - ρ) a.toNNReal = 1 - Real.exp (c - ρ))
+    (hinitR : canonicalPrice k h (c + ρ) a.toNNReal = 1 - Real.exp (c + ρ))
     (hcont : ∀ t : ℝ, a < t → ∀ x ∈ Ioo (c-ρ) (c+ρ),
       (x,t) ∈ canonicalContinuationRegion k h) : False := by
   have hh := (hk.trans hkh).le
@@ -120,9 +120,9 @@ private theorem rightBoundary_exists_later_gt {k h a u : ℝ} (hk : 0 < k) (hkh 
   have hL : u < c-ρ := by dsimp [c,ρ]; linarith
   have hR : c+ρ < r := by dsimp [c,ρ]; linarith
   have hRw := hR.trans_le (rightBoundary_le_wall hk hkh a ha)
-  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a = 1-Real.exp x := by
+  have hinit (x : ℝ) (hx : x ≤ c+ρ) : canonicalPrice k h x a.toNNReal = 1-Real.exp x := by
     rcases ha.eq_or_lt with he | ht
-    · rw [← he, canonicalPrice_initial hk.le]
+    · rw [← he, Real.toNNReal_zero, canonicalPrice_initial hk.le]
       exact putPayoff_of_nonpos (hx.trans (hRw.trans (wall_neg hk hkh)).le)
     · apply Hyper.weak_exercise_value hk hh ht
       rw [← rightBoundary_eq ht]

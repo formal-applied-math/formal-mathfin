@@ -59,7 +59,7 @@ theorem canonicalIncrementGauge_continuous {k h : ℝ} (hk : 0 < k) (δ : ℝ) :
 
 theorem canonicalIncrementGauge_nonneg {k h δ : ℝ} (hk : 0 < k)
     (hδ : 0 ≤ δ) (x t : ℝ) : 0 ≤ canonicalIncrementGauge k h δ x t :=
-  div_nonneg (sub_nonneg.mpr (canonicalPrice_monotone_time hk.le x (by linarith)))
+  div_nonneg (sub_nonneg.mpr (canonicalPrice_clamped_monotone_time hk.le x (by linarith)))
     ((profile_data hk.le).pos x).le
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

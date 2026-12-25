@@ -66,7 +66,7 @@ theorem lowerCoeff_pos {v m d : ℝ} (hm : 0 < m) (hd : d < 0) :
 theorem deficit_quadratic {k m d y L : ℝ} (hk : 0 < k) (hm : 0 < m)
     (hd : d < 0) (he : Real.exp d = m/(1+m)) (hy : 0 < y) (hL : y ≤ L) (h T : ℝ) :
     deficit k h m d (d+2*y) T ≤ (4*(m+1)^2*Real.exp ((m+1)*(2*L)))*y^2 := by
-  have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T :=
+  have hb : 1-Real.exp (d+2*y) ≤ canonicalPrice k h (d+2*y) T.toNNReal :=
     (le_max_left _ _).trans (canonicalPrice_bounds hk.le _ _).1
   have ht : Real.exp d*(m+1) = m := by rw [he]; field_simp; ring
   let z := (m+1)*(2*y)

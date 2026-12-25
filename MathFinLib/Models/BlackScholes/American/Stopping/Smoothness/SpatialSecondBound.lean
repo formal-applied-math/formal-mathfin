@@ -69,7 +69,8 @@ theorem canonicalIntrinsicPremium_deriv2_le_bound {k h x t a T : ℝ}
   have hα0 := mul_le_mul_of_nonneg_right (neg_le_abs (k-h-1)) hgrad.1
   have hα1 := mul_le_mul_of_nonneg_left hgrad.2 (abs_nonneg (k-h-1))
   have hdiv : 0 ≤ h*Real.exp x := mul_nonneg hh (Real.exp_pos x).le
-  have hdt : deriv (canonicalIntrinsicPremium k h x) t = deriv (canonicalPrice k h x) t :=
+  have hdt : deriv (canonicalIntrinsicPremium k h x) t =
+    deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t :=
     deriv_sub_const (1-Real.exp x)
   rw [hdt] at hpde
   unfold actualSpatialSecondBound
