@@ -60,7 +60,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-- **The Itô integral of a deterministic integrand is Gaussian**: `∫₀ᵗ k dB` has the law
 `N(0, ∫₀ᵗ k²)`. -/
-theorem PathwiseSquareIntegrable.hasLaw_localItoMod_of_deterministic {B : ℝ≥0 → Ω → ℝ}
+theorem LocalIto.PathwiseSquareIntegrable.hasLaw_localItoMod_of_deterministic {B : ℝ≥0 → Ω → ℝ}
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω) {k : ℝ≥0 → ℝ}
     (hk : Measurable k) {t : ℝ≥0} (hσ : PathwiseSquareIntegrable ℱ t fun s _ ↦ k s) :
     HasLaw (localItoMod hB hσ t)
