@@ -744,6 +744,7 @@ graph TD
   bsArbitrageFreePrice["The Black–Scholes call price and its stock hedge"]:::proved
   bsCallWealth["The admissible wealth process for a Black–Scholes call"]:::proved
   cirIntensitySurvival["A CIR intensity survives with the CIR bond formula"]:::proved
+  crrAmericanPutLimit["The binomial American put converges to the American put"]:::proved
   exponentialUtilityConstraints["Exponential utility with trading constraints (Hu-Imkeller-Müller)"]:::proved
   partialBarrierCallPrice["The Heynen–Kat partial-time barrier formula is a price"]:::proved
   subgraph frontier_choiceDynamic["⏳ frontier · Choice · Dynamic choice"]
@@ -854,7 +855,6 @@ graph TD
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
     americanPutSuperhedgingPrice["The American put value is the superhedging price"]:::frontier
-    crrAmericanPutLimit["The binomial American put converges to the American put"]:::frontier
     longstaffSchwartz["Longstaff–Schwartz regression for American options"]:::frontier
     robustAmericanIrregularDuality["Robust American hedging with irregular payoffs"]:::frontier
     shoutFloorValue["The shout floor is the at-the-money put when r ≤ q"]:::frontier
@@ -4302,6 +4302,25 @@ graph TD
   isometryExtension --> cirIntensitySurvival
   itoFormulaPredictableCoefficients --> cirIntensitySurvival
   stoppedLocalItoEnergy --> cirIntensitySurvival
+  americanPrice --> crrAmericanPutLimit
+  brownianMotion --> crrAmericanPutLimit
+  brownianNaturalFiltration --> crrAmericanPutLimit
+  coinFlipMeasure --> crrAmericanPutLimit
+  commonFiltrationItoIntegral --> crrAmericanPutLimit
+  continuousDoleansExponential --> crrAmericanPutLimit
+  contract --> crrAmericanPutLimit
+  contractValue --> crrAmericanPutLimit
+  crrRiskNeutralProbability --> crrAmericanPutLimit
+  emm --> crrAmericanPutLimit
+  gbm --> crrAmericanPutLimit
+  market --> crrAmericanPutLimit
+  pricingMeasure --> crrAmericanPutLimit
+  snellEnvelope --> crrAmericanPutLimit
+  statePricePricing --> crrAmericanPutLimit
+  binomialAmericanMarket --> crrAmericanPutLimit
+  bsAmericanMarket --> crrAmericanPutLimit
+  bsPricingMeasureUniqueGeneral --> crrAmericanPutLimit
+  girsanovBrownianCharacterisation --> crrAmericanPutLimit
   brownianFamily --> exponentialUtilityConstraints
   brownianMotion --> exponentialUtilityConstraints
   brownianNaturalFiltration --> exponentialUtilityConstraints
@@ -4395,10 +4414,6 @@ graph TD
   propagatorNoArbitrage --> convexDecayNoManipulation
   convexOrder --> convexOrderMinimalSum
   frechetHoeffding --> convexOrderMinimalSum
-  binomialAmericanMarket --> crrAmericanPutLimit
-  bsAmericanMarket --> crrAmericanPutLimit
-  crrMarketCallLimit --> crrAmericanPutLimit
-  donskerInvariance --> crrAmericanPutLimit
   proportionalCostMarket --> davisNorman
   hjbVerificationInfiniteHorizon --> davisNorman
   mertonConsumption --> davisNorman
@@ -5269,6 +5284,7 @@ graph TD
 | `thm:bs-arbitrage-free-price` The Black–Scholes call price and its stock hedge | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-arbitrage-free-price%22%20in%3Abody) |
 | `thm:bs-call-wealth` The admissible wealth process for a Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call-wealth%22%20in%3Abody) |
 | `thm:cir-intensity-survival` A CIR intensity survives with the CIR bond formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acir-intensity-survival%22%20in%3Abody) |
+| `thm:crr-american-put-limit` The binomial American put converges to the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
 | `thm:exponential-utility-constraints` Exponential utility with trading constraints (Hu-Imkeller-Müller) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexponential-utility-constraints%22%20in%3Abody) |
 | `thm:partial-barrier-call-price` The Heynen–Kat partial-time barrier formula is a price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apartial-barrier-call-price%22%20in%3Abody) |
 | `def:brownian-bridge` The Brownian bridge to a normal endpoint is a Brownian motion in its own filtration | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Abrownian-bridge%22%20in%3Abody) |
@@ -5303,7 +5319,6 @@ graph TD
 | `thm:constrained-auxiliary-market` Portfolio constraints through auxiliary markets (Cvitanić-Karatzas) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconstrained-auxiliary-market%22%20in%3Abody) |
 | `thm:convex-decay-no-manipulation` Convex decay kernels admit no transaction-triggered manipulation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-decay-no-manipulation%22%20in%3Abody) |
 | `thm:convex-order-minimal-sum` Convex-order minimal sums | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-order-minimal-sum%22%20in%3Abody) |
-| `thm:crr-american-put-limit` The binomial American put converges to the American put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
 | `thm:davis-norman` Davis-Norman: the no-transaction wedge | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adavis-norman%22%20in%3Abody) |
 | `thm:deductible-optimal` Arrow's theorem: a deductible is the best contract for its price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adeductible-optimal%22%20in%3Abody) |
 | `thm:discrete-utility-maximisation` Utility maximisation in discrete time on any probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-utility-maximisation%22%20in%3Abody) |

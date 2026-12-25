@@ -367,6 +367,17 @@ theorem behind them holds for convex sets.
 | `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
 | `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
 
+### Exercise at the dates of a grid
+
+| Earlier API | Current API |
+|---|---|
+| `expectedReward_roundUp_tendsto`, `expectedReward_roundUp_tendsto_of_mesh` | `integral_roundUp_tendsto`, for any bounded reward with right-continuous paths. |
+| `gridValue_tendsto_americanValue_of_mesh` | `gridValue_tendsto_americanValue`, for any positive mesh that tends to zero. |
+| `StoppingRule.roundUp_time_tendsto_of_mesh` | `StoppingRule.roundUp_time_tendsto`, for any positive mesh that tends to zero. |
+| `Binomial.exerciseValue_market_europeanPutPayoff` | `Binomial.exerciseValue_market`, for any payoff of the spot. |
+| `BlackScholes.exerciseValue_europeanPutPayoff_eq_putRewardAt` | `BlackScholes.exerciseValue_market`, for any payoff of the spot. |
+| `BlackScholes.americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ hTH hK hr hS` | Same name, under every pricing measure and for any real strike and rate. It takes `0 < σ`, `0 < S₀`, the strike and the pricing measure. |
+
 ### The down-and-out call
 
 | Earlier API | Current API |

@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2552 MathFinLib constants, 30 upstream). Citations
+corpus (2555 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -1036,6 +1036,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.Contracts.shortRateDiscount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.shortRateDiscount
+
+/-- info: 'MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff
+
+/-- info: 'MathFinLib.Contracts.tendsto_americanPrice_sub_price_crrMarket_put' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.tendsto_americanPrice_sub_price_crrMarket_put
 
 /-- info: 'MathFinLib.Contracts.tendsto_binomial_value_digitalCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9444,6 +9452,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.tendstoUniformly_empiricalCDF_ae' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.tendstoUniformly_empiricalCDF_ae
+
+/-- info: 'MathFinLib.tendstoUniformly_walkStoppingValue_stoppingValue' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendstoUniformly_walkStoppingValue_stoppingValue
 
 /-- info: 'MathFinLib.tendsto_bgkDownOutCall' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

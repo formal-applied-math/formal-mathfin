@@ -126,7 +126,7 @@ theorem americanPrice_eq_stoppingValue_of_isPricingMeasure
   refine (stoppingValue_congr fun t ht ω ↦
     exerciseValue_market hWmeas hσ.ne' ht (hg t ht) ω).trans (stoppingValue_eq_of_trim_eq
       (StronglyAdapted.isStronglyProgressive_of_continuous (fun t ↦ ?_) fun ω ↦ ?_)
-      (trim_eq_of_isPricingMeasure hW hWmeas hpaths hS hσ le_rfl hQ))
+      (trim_eq_of_isPricingMeasure hW hWmeas hpaths hS.ne' hσ.ne' le_rfl hQ))
   · have h1 : StronglyMeasurable[natFiltration hWmeas t] (girsanovDriver W ((m - r) / σ) T t) :=
       ((stronglyAdapted_natFiltration hWmeas t).measurable.add_const _).stronglyMeasurable
     have h2 : Continuous fun x ↦ Real.exp (-r * t) * G (gbmValue S_0 r σ t x) := by
