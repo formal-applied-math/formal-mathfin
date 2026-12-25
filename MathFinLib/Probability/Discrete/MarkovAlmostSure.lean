@@ -224,7 +224,7 @@ theorem martingale_poissonMartingale [Nonempty S] (g : S → ℝ) :
 under the law of the chain with any initial distribution, the time averages of any `f` converge
 almost surely to its stationary mean, `(1/n) ∑_{k<n} f(X_k) → ∑ⱼ πⱼ f(j)`. Neither aperiodicity nor
 the strong Markov property is needed. -/
-theorem ae_tendsto_timeAverage [Nonempty S] (hirr : IsIrreducible (transitionMatrix K))
+theorem ae_tendsto_timeAverage [Nonempty S] (hirr : (transitionMatrix K).IsIrreducible)
     {π : Convexity.StdSimplex ℝ S} (hπ : IsStationary (transitionMatrix K) π) (f : S → ℝ) :
     ∀ᵐ ω ∂markovPathMeasure init K, Tendsto
       (fun n : ℕ ↦ (n : ℝ)⁻¹ * ∑ k ∈ range n, f (ω k)) atTop (𝓝 (∑ j, π.weights j * f j)) := by
@@ -271,7 +271,7 @@ distribution, strictly positive and the only one; every state is recurrent; the 
 every function converge almost surely to its stationary mean, from every initial distribution; and
 if the chain is aperiodic, the law of `X_n` converges to the stationary distribution from every
 starting state. -/
-theorem finite_chain_ergodicity [Nonempty S] (hirr : IsIrreducible (transitionMatrix K)) :
+theorem finite_chain_ergodicity [Nonempty S] (hirr : (transitionMatrix K).IsIrreducible) :
     ∃ π : Convexity.StdSimplex ℝ S, IsStationary (transitionMatrix K) π ∧
       (∀ j, 0 < π.weights j) ∧
       (∀ ν, IsStationary (transitionMatrix K) ν → ν = π) ∧

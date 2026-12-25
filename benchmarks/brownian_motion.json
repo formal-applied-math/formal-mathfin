@@ -224,6 +224,33 @@
       }
     },
     {
+      "id": "bm-exit-interval",
+      "name": "Exit of a Brownian Motion from an Interval (Gambler's Ruin)",
+      "description": "For a Brownian motion X (IsBrownianReal) with measurable sections and paths continuous everywhere, and lo < 0 < hi, let τ = hittingAfter X (lo, hi)ᶜ 0 be the exit time from (lo, hi). Then τ is finite almost surely, X falls to lo at a time before it first reaches hi with probability hi/(hi − lo), and τ is integrable with mean −lo·hi. At lo = −a, hi = 1 the probability is 1/(1 + a) and the mean is a. The law of τ is not derived.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.ExitInterval\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\n/-- The exit of a Brownian motion from `(lo, hi)` with `lo < 0 < hi`: the exit time is finite almost\nsurely, the path falls to `lo` before it first reaches `hi` with probability `hi / (hi − lo)`, and\nthe mean exit time is `−lo · hi`. -/\ntheorem brownian_exit_interval {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) (hcont : ∀ ω, Continuous fun t ↦ X t ω) {lo hi : ℝ}\n    (hlo : lo < 0) (hhi : 0 < hi) :\n    (∀ᵐ ω ∂P, hittingAfter X (Ioo lo hi)ᶜ 0 ω ≠ ⊤) ∧\n    P.real {ω | ∃ t : ℝ≥0, t < hittingAfter X (Ici hi) 0 ω ∧ X t ω ≤ lo} = hi / (hi - lo) ∧\n    Integrable (fun ω ↦ ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ)) P ∧\n    ∫ ω, ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ) ∂P = -lo * hi :=\n  ⟨IsBrownianReal.ae_hittingAfter_compl_Ioo_ne_top hB hX lo hhi,\n    IsBrownianReal.measureReal_exists_le_before_hittingAfter_Ici hB hX hcont hlo hhi,\n    IsBrownianReal.integral_exitTime_Ioo hB hX hcont hlo hhi⟩\n"
+      },
+      "metadata": {
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, Theorem 1.12 and Calculation 4.15",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "Theorem 1.12; Calculation 4.15, equation (4.5)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Brownian/ExitInterval.lean. τ is finite because X reaches hi almost surely (IsBrownianReal.ae_hittingAfter_Ici_ne_top, from the reflection principle). The process stopped at τ stays in [lo, hi], so optional stopping at an unbounded stopping time with a bounded stopped process (Martingale.integral_stoppedValue_of_bounded, a case of the uniformly integrable form Martingale.integral_stoppedValue_of_uniformIntegrable in MathFinLib/Probability/Martingales/OptionalStopping.lean) gives E[X_τ] = 0, and X_τ is lo or hi almost surely. The mean exit time is the limit of E[t ∧ τ] = E[X_{t ∧ τ}²], from the martingale X_t² − t. SCOPE: paths continuous everywhere and measurable sections; X_0 = 0 is used only almost surely. The reference prints the probability at lo = −a, hi = 1; the general interval and the mean exit time are derived here and are not printed there. The law of τ is not derived. Axioms-clean.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "Statements, proofs, corpus entry and worked example drafted by claude-opus-5-6 under Yang Ye.",
+          "model": "claude-opus-5-6"
+        }
+      }
+    },
+    {
       "id": "bm-rmk-5.1.6-square",
       "name": "B_t² - t is a Martingale",
       "description": "Remark 5.1.6: The process X_t = B_t² - t is a martingale w.r.t. the natural filtration of BM",
@@ -298,11 +325,11 @@
     },
     {
       "id": "bm-thm-5.3.5",
-      "name": "BM Strong Law (limsup B_t / sqrt(2t log log t) = 1)",
-      "description": "Theorem 5.3.5 (law of the iterated logarithm), STRUCTURE SPECIFICATION: a structure records the Brownian axioms for B (zero start, Gaussian independent increments, a.s. continuous paths) together with limsup_{t→∞} B_t / √(2t log log t) = 1 a.s. as a field; the theorem reads that field off by projection. The law of the iterated logarithm is not derived from the Brownian axioms here.",
+      "name": "Law of the Iterated Logarithm",
+      "description": "Theorem 5.3.5 (law of the iterated logarithm): for a Brownian motion B (IsBrownianReal: Brownian finite-dimensional laws and almost surely continuous paths), almost surely limsup_{t→∞} B_t / √(2t log log t) = 1. Derived from the independent Gaussian increments, the reflection principle and the Borel–Cantelli lemmas, not assumed.",
       "domain": "brownian_motion",
       "code": {
-        "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory Real Filter\n\n/-- Statement-level specification for Theorem 5.3.5 (law of the iterated\n    logarithm): the Brownian axioms for `B` together with\n    `limsup_{t → ∞} B_t / √(2 t log log t) = 1` almost surely, as a field. The\n    LIL is not derived here. -/\nstructure BrownianLIL {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (B : ℝ → Ω → ℝ) : Prop where\n  zero_start : ∀ᵐ ω ∂μ, B 0 ω = 0\n  gaussian_increments : ∀ ⦃s t : ℝ⦄, s ≤ t →\n    ∃ v : NNReal, (v : ℝ) = t - s ∧\n      Measure.map (fun ω => B t ω - B s ω) μ = gaussianReal 0 v\n  independent_increments : HasIndepIncrements B μ\n  continuous_paths : ∀ᵐ ω ∂μ, Continuous fun t => B t ω\n  /-- The textbook conclusion, assumed: the LIL identity holds almost surely. -/\n  lil :\n    ∀ᵐ ω ∂μ,\n      Filter.limsup\n        (fun t : ℝ => B t ω / Real.sqrt (2 * t * Real.log (Real.log t)))\n        Filter.atTop = 1\n\n/-- Theorem 5.3.5, read off the structure: the LIL identity, by projection —\n    not derived. -/\ntheorem BrownianLIL.law_of_iterated_logarithm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}\n    (hB : BrownianLIL μ B) :\n    ∀ᵐ ω ∂μ,\n      Filter.limsup\n        (fun t : ℝ => B t ω / Real.sqrt (2 * t * Real.log (Real.log t)))\n        Filter.atTop = 1 :=\n  hB.lil\n"
+        "lean": "import MathFinLib.Probability.Brownian.IteratedLogarithm\n\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal\n\n/-- Theorem 5.3.5 (law of the iterated logarithm): for a Brownian motion `B`, almost surely\n    `limsup_{t → ∞} B_t / √(2 t log log t) = 1`. -/\ntheorem brownian_law_of_iterated_logarithm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P, limsup (fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log t))) atTop = 1 :=\n  ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log hB\n"
       },
       "metadata": {
         "chapter": 5,
@@ -310,12 +337,45 @@
         "citations": [
           {
             "key": "Saporito",
-            "locator": "Theorem 5.3.5"
+            "locator": "Theorem 5.3.5; cited for the subject, the notes were not read"
+          },
+          {
+            "key": "MortersPeres2010",
+            "locator": "Theorem 5.1"
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Lean specification: the structure encodes the textbook hypotheses and the textbook conclusion as fields, so any inhabitant satisfies the textbook statement by construction; the theorem reads off the conclusion via a structural projection. This is statement-level encoding, not a derivation of the textbook conclusion from foundational primitives. Marked `reduced_core` to remain honest: a real proof requires the underlying process / measure-theoretic infrastructure currently outside Mathlib at the pinned toolchain."
+        "formalization_status": "full",
+        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.IteratedLogarithm for every IsBrownianReal process, indexed by ℝ≥0. The limsup is taken in ℝ, where Lean gives the value 0 to a function that is not eventually bounded above (and to one that tends to −∞), so the value 1 includes that the quotient is bounded above for large t. Upper bound, c > 1: the reflection principle and the Chernoff bound give P(∃ s ≤ t, a ≤ B_s) ≤ 2 exp(−a²/(2t)); with t = cⁿ⁺¹ and a = c √(2 cⁿ log log cⁿ) this is 2 (n log c)^(−c), which is summable. Lower bound, γ² < 1 − 1/q: the increments over [qⁿ, qⁿ⁺¹] are independent, and by the lower Mills bound for the normal tail each is at least γ √(2 qⁿ⁺¹ log log qⁿ⁺¹) with probability at least 1/((n+1) log q) for large n; the upper bound for −B controls the path at time qⁿ. SCOPE: nothing is said about how often the path exceeds the boundary √(2t log log t) itself, about Strassen's functional law or about random walks. The lecture notes whose Theorem 5.3.5 this is were not read; the statement is the one this entry has always named.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "bm-iterated-logarithm-cluster-set",
+      "name": "Cluster Set in the Law of the Iterated Logarithm",
+      "description": "For a Brownian motion B (IsBrownianReal), almost surely the set of cluster points of B_t / √(2t log log t) as t → ∞, and that of B_t / √(2t log log(1/t)) as t → 0 with t > 0, is the interval [−1, 1].",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.IteratedLogarithm\n\nopen MeasureTheory ProbabilityTheory Filter Topology\nopen scoped NNReal\n\n/-- The cluster set in the law of the iterated logarithm: almost surely the cluster points of\n    `B_t / √(2 t log log t)` as `t → ∞`, and those of `B_t / √(2 t log log (1/t))` as `t → 0`,\n    are exactly the numbers in `[-1, 1]`. -/\ntheorem brownian_iterated_logarithm_cluster_set {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P,\n      {x : ℝ | MapClusterPt x atTop\n        fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log t))} = Set.Icc (-1) 1 ∧\n      {x : ℝ | MapClusterPt x (𝓝[>] 0)\n        fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log (1 / t)))} = Set.Icc (-1) 1 := by\n  filter_upwards [ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log hB,\n    ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log_nhdsGT_zero hB]\n    with ω h1 h2\n  exact ⟨h1, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "Consequence of Mörters and Peres, Brownian Motion, Theorem 5.1 and Remark 5.2, by continuity of the paths",
+        "citations": [
+          {
+            "key": "MortersPeres2010",
+            "locator": "Theorem 5.1 and Remark 5.2 (the limsup and the liminf; the interval is not stated there)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.IteratedLogarithm. For x in (−1, 1) the continuous path meets x √(2t log log t) at arbitrarily large times, by the intermediate value theorem between a time when it is above |x| √(2t log log t) and a time when it is below −|x| √(2t log log t); the set of cluster points is closed, and the upper bound for B and −B excludes every other real number. The source states the limsup and the liminf; the set of cluster points is not stated there. Small times follow because t B_{1/t} is a Brownian motion. SCOPE: cluster points in ℝ of the quotient, not of the rescaled paths (Strassen's functional law). The law at small times is the one at time 0; it is not claimed at all times of a path at once.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
@@ -363,6 +423,40 @@
         "provenance": {
           "source": "mindformal",
           "upstream": "Anoop R. Menon, MindFormal v1.0.0 (vendor/BrownianMotion/StochasticIntegral/DoobLp.lean, commit f21542b), Apache-2.0: the proof of BrownianMotion's two sorried Doob L^p statements, ported to MathFinLib and stated for non-negative right-continuous submartingales"
+        }
+      }
+    },
+    {
+      "id": "bm-donsker-invariance",
+      "name": "Donsker's Invariance Principle and the Maximum of a Random Walk",
+      "description": "For each n let n real steps be independent, with mean 0 and variance 1, and let their squares be uniformly integrable over all n. The walks, divided by √n and linearly interpolated, converge in law in C([0, 1]) to a Brownian motion. For a > 0 the probability that a partial sum of at most n steps is at least a√n converges to 2P(N ≥ a) with a standard normal variable N. The steps of a row need not have the same law, and the rows may live on different probability spaces.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.DonskerMaximum\n\nopen MeasureTheory ProbabilityTheory MathFinLib Filter Topology\nopen scoped NNReal\n\nvariable {Ω : ℕ → Type*} {mΩ : ∀ n, MeasurableSpace (Ω n)} {P : ∀ n, Measure (Ω n)}\n  [∀ n, IsProbabilityMeasure (P n)] {ξ : ∀ n, ℕ → Ω n → ℝ}\n\n/-- Rows of `n` independent steps with mean 0, variance 1 and uniformly integrable squares: the\nwalks, divided by `√n` and linearly interpolated, converge in law in `C([0, 1])` to a Brownian\nmotion. -/\ntheorem verify_donsker_invariance {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}\n    [IsProbabilityMeasure P'] {W : Ω' → C(ℝ≥0, ℝ)}\n    (hW : IsPreBrownianReal (fun t ω ↦ W ω t) P')\n    (hindep : ∀ n, iIndepFun (fun k : Fin n ↦ ξ n k) (P n))\n    (hX : ∀ n, ∀ k < n, AEMeasurable (ξ n k) (P n)) (h0 : ∀ n, ∀ k < n, (P n)[ξ n k] = 0)\n    (h1 : ∀ n, ∀ k < n, Var[ξ n k; P n] = 1)\n    (hui : ∀ ε > 0, ∃ C : ℝ, ∀ n, ∀ k < n, ∫ ω in {ω | C < |ξ n k ω|}, ξ n k ω ^ 2 ∂P n ≤ ε) :\n    TendstoInDistribution (fun (n : ℕ) ω ↦ (interpolatedWalk n fun k ↦ (√n)⁻¹ * ξ n k ω).comp\n        ⟨unitInterval.toNNReal, unitInterval.toNNReal_continuous⟩) atTop\n      (fun ω ↦ (W ω).comp ⟨unitInterval.toNNReal, unitInterval.toNNReal_continuous⟩) P P' :=\n  tendstoInDistribution_interpolatedWalk_unitInterval hW hindep hX h0 h1 hui\n\n/-- The probability that such a walk reaches `a √n` within `n` steps tends to `2 P(N ≥ a)`. -/\ntheorem verify_walk_maximum_limit (hindep : ∀ n, iIndepFun (fun k : Fin n ↦ ξ n k) (P n))\n    (hX : ∀ n, ∀ k < n, AEMeasurable (ξ n k) (P n)) (h0 : ∀ n, ∀ k < n, (P n)[ξ n k] = 0)\n    (h1 : ∀ n, ∀ k < n, Var[ξ n k; P n] = 1)\n    (hui : ∀ ε > 0, ∃ C : ℝ, ∀ n, ∀ k < n, ∫ ω in {ω | C < |ξ n k ω|}, ξ n k ω ^ 2 ∂P n ≤ ε)\n    {a : ℝ} (ha : 0 < a) :\n    Tendsto (fun n : ℕ ↦ P n {ω | ∃ k ≤ n, a * √n ≤ ∑ j ∈ Finset.range k, ξ n j ω}) atTop\n      (𝓝 (2 * gaussianReal 0 1 (Set.Ici a))) :=\n  tendsto_measure_exists_le_sum hindep hX h0 h1 hui ha\n"
+      },
+      "metadata": {
+        "chapter": 5,
+        "reference": "M. D. Donsker, An invariance principle for certain probability limit theorems, Mem. Amer. Math. Soc. 6 (1951); R. Durrett, Probability: Theory and Examples, 5th ed. (2019), Theorem 8.1.4 and Example 8.1.6",
+        "citations": [
+          {
+            "key": "Donsker1951",
+            "locator": "cited for the subject, the paper was not read"
+          },
+          {
+            "key": "Billingsley1999",
+            "locator": "cited for the subject, the book was not read"
+          },
+          {
+            "key": "Durrett2019",
+            "locator": "Theorem 8.1.4 and Example 8.1.6, for one sequence of independent steps with the same law; author's online version of January 11, 2019"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof, in MathFinLib/Probability/Brownian/Donsker.lean and DonskerMaximum.lean. The steps are real, measurable up to null sets and independent in each row. Uniform integrability is stated by the tails: for each ε > 0 one level C bounds E[ξ²; |ξ| > C] by ε for all steps of all rows. On one probability space it follows from Mathlib's UniformIntegrable for the squares (tendstoInDistribution_interpolatedWalk_unitInterval_of_uniformIntegrable). C([0, 1]) carries the topology of uniform convergence. The limit is any random continuous path with the finite-dimensional laws of a Brownian motion, on any probability space. The proof goes through Lindeberg's central limit theorem (tendstoInDistribution_sum_of_lindeberg), Ottaviani's inequality for the oscillation, and a criterion for convergence in law of continuous paths. SCOPE: no rate of convergence. Rows with a drift, the condition of Lindeberg on [0, ∞) and steps in ℝᵈ are theorems of the same module and not part of the entry.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
     },

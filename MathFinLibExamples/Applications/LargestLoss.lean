@@ -15,7 +15,7 @@ to a horizon `T`: is the mean gain zero, and how large is the worst loss on the 
 
 A credit limit only makes the mean gain at most zero, and an exposure with a second moment answers
 both questions. Here neither is assumed. Let `ξ` be the exposure of the portfolio to the Brownian
-motions, in money. If
+motions, in money. Let the cost of the portfolio be integrable. If
 
 `E (∫₀ᵀ |ξ|² ds)^{1/2} < ∞`,
 

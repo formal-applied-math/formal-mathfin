@@ -33,14 +33,21 @@ public import MathFinLib.Probability.Discrete.SnellAttainment
 public import MathFinLib.Probability.Discrete.SnellDoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellDuality
 public import MathFinLib.Probability.Discrete.SnellEnvelope
+public import MathFinLib.Probability.Discrete.WalkStopping
 public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Empirical
+public import MathFinLib.Probability.Discrete.OttavianiInequality
 public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
+public import MathFinLib.Probability.Brownian.Donsker
+public import MathFinLib.Probability.Brownian.DonskerMaximum
 public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
+public import MathFinLib.Probability.Martingales.OptionalStopping
+public import MathFinLib.Probability.Brownian.ExitInterval
+public import MathFinLib.Probability.Brownian.IteratedLogarithm
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
@@ -63,11 +70,13 @@ public import MathFinLib.Probability.Laws.ChoquetDeny
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
+public import MathFinLib.Probability.Laws.LindebergCLT
+public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
 public import MathFinLib.Probability.Laws.ErlangSum
--- Poisson-process theory: superposition, thinning, marginal-from-arrivals,
--- first-interarrival law (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
+-- Poisson-process theory: marginal-from-arrivals, first-interarrival law, the process from its
+-- waiting times, superposition and thinning as processes (Saporito 3.3.5/3.3.6/3.3.9/3.3.10)
 public import MathFinLib.Probability.Jumps.PoissonSuperposition
 public import MathFinLib.Probability.Jumps.PoissonThinning
 public import MathFinLib.Probability.Jumps.PoissonCounting
@@ -75,6 +84,8 @@ public import MathFinLib.Probability.Laws.ArrivalCone
 public import MathFinLib.Probability.Laws.ExpPartialSums
 public import MathFinLib.Probability.Jumps.PoissonArrivals
 public import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
+public import MathFinLib.Probability.Jumps.PoissonMarks
+public import MathFinLib.Probability.Jumps.PoissonWaitingTimes
 -- Poisson probability generating function E[x^N] = e^{r(x−1)} (absent from
 -- Mathlib); the engine behind Merton-mixture compensation identities
 public import MathFinLib.Probability.Jumps.PoissonPgf
@@ -98,6 +109,10 @@ public import MathFinLib.Probability.Analysis.Sublinear
 -- The exponential martingale of a process with independent increments
 public import MathFinLib.Probability.Jumps.ExpMartingaleIndepIncrements
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
+-- Poisson random measures: Laplace functional, existence, and their counts as Poisson processes
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureLaplace
 public import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 public import MathFinLib.Probability.Jumps.PoissonCompensatedIsometryAdapted
 public import MathFinLib.Probability.Jumps.PoissonCompensatedBilinear
@@ -116,6 +131,7 @@ public import MathFinLib.Probability.Gaussian.PolynomialStein
 public import MathFinLib.Probability.Gaussian.GaussianSmallBall
 public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Gaussian.GaussianProcess
 public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
@@ -229,6 +245,7 @@ public import MathFinLib.Probability.Dependence.Sklar
 public import MathFinLib.Probability.Dependence.CopulaFamilies
 public import MathFinLib.Probability.Dependence.ClaytonCopula
 public import MathFinLib.Probability.Dependence.GaussianCopula
+public import MathFinLib.Probability.Dependence.GaussianCopulaLimits
 public import MathFinLib.Probability.Dependence.HoeffdingCovariance
 public import MathFinLib.Probability.Dependence.MarshallOlkin
 public import MathFinLib.Probability.Dependence.CorrelationFallacies
@@ -241,6 +258,7 @@ public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Laws.UniformWeakConvergence
 public import MathFinLib.Probability.Martingales.MarkovMartingale
 public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
 public import MathFinLib.Probability.Martingales.Kellerer.Forecast
@@ -252,6 +270,7 @@ public import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 public import MathFinLib.Probability.Laws.GeneralizedPareto
 public import MathFinLib.Probability.Jumps.PoissonMaxima
 public import MathFinLib.Probability.Analysis.DerivOfDeriv
+public import MathFinLib.Probability.Analysis.DerivativeExtension
 public import MathFinLib.Probability.Analysis.InverseSquareTail
 -- The discrete Itô formula
 public import MathFinLib.Probability.Discrete.DiscreteIto
@@ -264,7 +283,6 @@ public import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 -- 𝓕ᴮ_T is the countable supremum of dyadic cylinder σ-algebras (path continuity)
 public import MathFinLib.Probability.Brownian.BrownianCylinderGeneration
 -- The Itô integral as a continuous linear isometry `Lp 2 trim_T → Lp 2 μ` on `[0,T]`
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Analysis.CountableSpanning
 public import MathFinLib.Probability.Analysis.VarianceRegression
@@ -302,11 +320,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralL2Dense
 -- Covariation of Itô integrals: the bilinear Itô isometry ⟪∫φdB,∫ψdB⟫=⟪φ,ψ⟫ (D1)
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 -- The general-integrand Itô integral as an L² martingale on [0,T] (Summit B / B1b)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessGeneral
 -- The deferred time-indexed Itô isometry E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds (B1b refinement)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessIsometry
 -- Continuous modification of the general-integrand Itô process on [0,T] (the gate)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessContinuousModification
 -- Predictability of the assembled drift process (SDE-existence keystone II)
 -- Cauchy–Schwarz on a finite measure (shared by the drift L² bound and SDE uniqueness)
 public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
@@ -391,12 +406,8 @@ public import MathFinLib.Probability.Brownian.SDE.QuadraticBackwardEquation
 public import MathFinLib.Probability.Brownian.SDE.ItoSubmartingale
 public import MathFinLib.Choice.Utility.ConstrainedExponentialUtility
 -- The general-integrand Itô process as a continuous local martingale (null-augmented filtration)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 -- The unbounded-horizon Itô process: the L² process, horizon consistency (the [0,∞) climb)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Inf
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessL2Infinite
 -- The [0,∞) crown: the unbounded-horizon Itô integral as a continuous local martingale on ℝ≥0
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite
 -- Pathwise discrete Itô identity for `f(x) = x²` (the squaring keystone)
 public import MathFinLib.Probability.Brownian.Ito.ItoSquaringIdentity
 -- Polynomial Itô remainders (x³, x⁴) + the pathwise discrete cubing identity
@@ -410,7 +421,6 @@ public import MathFinLib.Probability.Brownian.Ito.ItoRiemannSum
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralBrownian
 -- `𝓕_a`-linearity: a bounded `𝓕_a`-measurable factor passes through `∫₀ᵀ · dB`
 -- when the integrand lives on `(a,T]` (locality of the stochastic integral)
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralLocality
 -- Summit A: bounded-derivative continuous-time Itô formula in L² (CLM-identified)
 public import MathFinLib.Probability.Brownian.WeightedQuadraticVariation
 -- Riemann↔CLM bridge for a bounded adapted continuous integrand θ (α4 brick b): ∫θdB CLM
@@ -553,6 +563,7 @@ public import MathFinLib.Probability.Brownian.SDE.OUHermite
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroup
 -- its derivatives, the backward equation and the generator on the payoff
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
+public import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward
 public import MathFinLib.Probability.Brownian.SDE.OUDynkin
 -- the Skorokhod map and the reflected ODE with a continuous driver
 public import MathFinLib.Probability.Brownian.Reflected.Skorokhod
@@ -592,6 +603,10 @@ public import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.VectorMartingaleLaw
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+public import MathFinLib.Probability.Brownian.PredictableRepresentation
+-- Local martingales and integrable claims as stochastic integrals
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialLocalisation
+public import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 
 -- Contracts
 public import MathFinLib.Contracts.Instruments.Asian
@@ -801,6 +816,7 @@ public import MathFinLib.Pricing.AutocallValue
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Pricing.FundedHedge
 public import MathFinLib.Pricing.VectorMarketCompleteness
+public import MathFinLib.Pricing.IntegrableClaimCompleteness
 -- The law of a Wiener-represented rate under the forward measure of a Wiener-represented account
 public import MathFinLib.Pricing.WienerIntegralForwardMeasure
 -- The change-of-numeraire drift rule for two numeraires whose logarithms are Wiener integrals
@@ -1057,6 +1073,7 @@ public import MathFinLib.Models.Binomial.American
 public import MathFinLib.Models.Binomial.AmericanMarket
 public import MathFinLib.Models.Binomial.AmericanHedge
 public import MathFinLib.Models.Binomial.AmericanPutPremium
+public import MathFinLib.Models.Binomial.AmericanLimit
 public import MathFinLib.Models.Binomial.CRRConvergence
 public import MathFinLib.Models.Binomial.DriftLimit
 public import MathFinLib.Models.Binomial.Bermudan
@@ -1155,6 +1172,8 @@ public import MathFinLib.Models.Credit.ContinuousPremium
 public import MathFinLib.Models.Credit.Cox
 -- The default time with a random intensity, and the pricing of claims subject to default
 public import MathFinLib.Models.Credit.CoxConstruction
+-- Li's Gaussian-copula model of default times
+public import MathFinLib.Models.Credit.LiModel
 -- Survival with a Cox–Ingersoll–Ross intensity
 public import MathFinLib.Models.Credit.CIRIntensity
 -- Default-time density of a deterministic hazard curve (law of τ as Lebesgue density)
@@ -1263,6 +1282,7 @@ public import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Models.Binomial.BinomialCompleteMarket
 public import MathFinLib.Models.Binomial.BinomialLimit
+public import MathFinLib.Models.Binomial.CRRInvariance
 public import MathFinLib.Models.Binomial.Market
 public import MathFinLib.Models.LocalVol.TimeDependentVol
 public import MathFinLib.Models.Rates.Caplet
@@ -1374,6 +1394,7 @@ public import MathFinLib.Models.BlackScholes.American.PremiumStrict
 -- exercise boundary, and when the premium is positive
 public import MathFinLib.Models.BlackScholes.American.PremiumIntegral
 public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
+public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.IndependentIncrements
 public import MathFinLib.Models.BlackScholes.American.AmericanPutMarketBound
 public import MathFinLib.Models.Rates.OUHermiteVasicek
 -- the OU semigroup is the Vasicek short rate's transition: variance and expectation
@@ -1511,6 +1532,8 @@ public import MathFinLib.Risk.LawInvariance
 public import MathFinLib.Risk.Credit.BernoulliMixture
 public import MathFinLib.Risk.Credit.CreditMetrics
 public import MathFinLib.Risk.Credit.VasicekIRB
+-- The density and the mode of the large-pool loss
+public import MathFinLib.Risk.Credit.VasicekLossDensity
 -- The market-value loss of rating migrations at a shorter horizon (Vasicek 2002)
 public import MathFinLib.Risk.Credit.MigrationLoss
 public import MathFinLib.Risk.Credit.FinitePool
@@ -1607,6 +1630,8 @@ public import MathFinLib.Choice.Utility.MarketUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityDuality
 public import MathFinLib.Choice.Utility.RobustUtilityMinimax
 public import MathFinLib.Choice.Utility.RobustMarketUtility
+public import MathFinLib.Choice.Utility.ShadowPrice
+public import MathFinLib.Choice.Utility.ShadowPriceCounterexample
 -- exponential hedging by duality with relative entropy
 public import MathFinLib.Pricing.FTAP.Continuous.MinimalEntropyMeasure
 public import MathFinLib.Risk.ExponentialEntropyDuality
@@ -1704,12 +1729,15 @@ public import MathFinLib.Markets.Microstructure.KylePropagator
 -- Contributed 2026-11 (#432–#467): lattices, smile interpolation and quoting, SABR Greeks,
 -- lookback and shout options, Marchenko–Pastur edges, concentrated-liquidity VaR
 public import MathFinLib.Models.Binomial.TrinomialMomentMatching
+public import MathFinLib.Models.Binomial.ExplicitFiniteDifferences
 public import MathFinLib.Models.Binomial.WillowTree
 public import MathFinLib.Models.Binomial.RobustDuality
 public import MathFinLib.Models.ModelFree.Knots
 public import MathFinLib.Models.ModelFree.CallPriceInterpolation
 public import MathFinLib.Models.ModelFree.CubicSplineSmile
 public import MathFinLib.Markets.FxSmileQuotes
+public import MathFinLib.Markets.FxVannaVolga
+public import MathFinLib.Markets.FxPremiumIncludedDelta
 public import MathFinLib.Models.ModelFree.SABRChainRuleGreeks
 public import MathFinLib.Models.BlackScholes.ContinuousLookbackPricing
 public import MathFinLib.Models.BlackScholes.ShoutFloorMonotonicity
@@ -1724,7 +1752,6 @@ public import MathFinLib.Probability.Analysis.UniversalCompletion
 public import MathFinLib.Probability.Analysis.UniversallyMeasurable
 public import MathFinLib.Probability.Laws.CallTransform
 public import MathFinLib.Probability.Laws.ExpMoment.Indices
-public import MathFinLib.Probability.Laws.ExpMoment.TriplingScale
 public import MathFinLib.Probability.Laws.ExpMoment.SharpRises
 public import MathFinLib.Probability.Laws.ExpMoment.SpreadAtoms
 public import MathFinLib.Probability.Laws.NondominatedDuality
@@ -1736,10 +1763,12 @@ public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentFormula
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentMarket
 public import MathFinLib.Models.ModelFree.LargeStrike.LeeMomentConverse
 public import MathFinLib.Models.ModelFree.LargeStrike.MarketImpliedVol
-public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
+public import MathFinLib.Models.ModelFree.LargeStrike.TriplingScale
 -- integration by parts for an Itô process and a path of finite variation, jumps included
 public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
@@ -1764,6 +1793,9 @@ public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
+public import MathFinLib.Probability.Analysis.CadlagStieltjes
+public import MathFinLib.Probability.Analysis.FiniteCone
+public import MathFinLib.Probability.Discrete.FiltrationAtoms
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalValue
 public import MathFinLib.Probability.Martingales.RobustSnell.Restart
@@ -1802,3 +1834,5 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableFrame
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MatrixBracket
 public import MathFinLib.Probability.Brownian.Ito.Filtered.EnlargedRepresentation
 public import MathFinLib.Pricing.CovarianceMarket
+public import MathFinLib.Pricing.Duality.SupportingPrice
+public import MathFinLib.Pricing.ProportionalCosts

@@ -198,14 +198,14 @@ theorem martingale : Martingale (stoppedProcess M τ) 𝓕 P := by
   rw [← hn M]
   exact martingale_stoppedProcess_of_zero
     (martingale_stoppedProcess_exitTime hI.localMartingale hI.adapted hI.continuous hI.zero n)
-    (continuous_stoppedProcess hI.continuous _)
+    (fun ω ↦ (hI.continuous ω).stoppedProcess _)
     (fun ω ↦ by simp only [stoppedProcess, untopA_min_zero, hI.zero]) d.stopping
 
 theorem isBracket : IsBracket 𝓕 P (stoppedProcess M τ) (stoppedProcess A τ) := by
   obtain ⟨n, hn⟩ := d.stoppedProcess_exitTime hI
   rw [← hn M, ← hn A]
   exact (hI.bracket.isBracket_exitTime hI.localMartingale hI.adapted hI.continuous hI.zero
-    n).stoppedProcess (continuous_stoppedProcess hI.continuous _)
+    n).stoppedProcess (fun ω ↦ (hI.continuous ω).stoppedProcess _)
     (fun ω ↦ by simp only [MeasureTheory.stoppedProcess, untopA_min_zero, hI.zero])
     d.stopping
 
@@ -228,7 +228,7 @@ theorem memLp : MemLp H 2 ((d.isBracket hI).doleans T P) :=
 /-- The integral of `H` against `M` stopped at `τ`. -/
 noncomputable def integral : ℝ≥0 → Ω → ℝ :=
   (d.isBracket hI).integralProcess (d.martingale hI) (d.memLp_integrator hI) T
-    (continuous_stoppedProcess hI.continuous _) ((d.memLp hI).toLp H)
+    (fun ω ↦ (hI.continuous ω).stoppedProcess _) ((d.memLp hI).toLp H)
 
 theorem martingale_integral : Martingale (d.integral hI) 𝓕 P :=
   (d.isBracket hI).martingale_integralProcess _ _ _ _ _
@@ -243,8 +243,8 @@ theorem integral_zero (ω : Ω) : d.integral hI 0 ω = 0 :=
 theorem stoppedProcess_integral :
     ∀ᵐ ω ∂P, ∀ t, stoppedProcess (d.integral hI) τ t ω = d.integral hI t ω :=
   (d.isBracket hI).integralProcess_stopped (d.martingale hI) (d.memLp_integrator hI) T
-    (continuous_stoppedProcess hI.continuous _) d.stopping (d.isBracket hI) (d.martingale hI)
-    (d.memLp_integrator hI) (continuous_stoppedProcess hI.continuous _)
+    (fun ω ↦ (hI.continuous ω).stoppedProcess _) d.stopping (d.isBracket hI) (d.martingale hI)
+    (d.memLp_integrator hI) (fun ω ↦ (hI.continuous ω).stoppedProcess _)
     (stoppedProcess_stoppedProcess_of_le_left le_rfl).symm
     (stoppedProcess_stoppedProcess_of_le_left le_rfl).symm (d.memLp hI) (d.memLp hI)
 
@@ -264,7 +264,7 @@ theorem of_le {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) (h : 
 theorem integral_horizon (hTT' : T ≤ T') (d' : IsLocalisedAt 𝓕 M H τ T' K c) :
     ∀ᵐ ω ∂P, ∀ t, d.integral hI t ω = d'.integral hI t ω := by
   refine (d.isBracket hI).integralProcess_horizon (d.martingale hI) (d.memLp_integrator hI) T
-    (continuous_stoppedProcess hI.continuous _) hTT' (fun t ω ↦ ?_) (d.memLp hI) (d'.memLp hI)
+    (fun ω ↦ (hI.continuous ω).stoppedProcess _) hTT' (fun t ω ↦ ?_) (d.memLp hI) (d'.memLp hI)
   simp only [stoppedProcess, WithTop.coe_min]
   rw [min_assoc, min_eq_right (d.le ω)]
 
@@ -290,13 +290,13 @@ theorem stoppedProcess_integral_comm (d' : IsLocalisedAt 𝓕 M H τ' T' K' c') 
       exact d'.bound_integrator _ ω,
       fun ω t ht hle ↦ d'.bound_integrand ω t ht (hle.trans (min_le_left _ _))⟩
   have h1 := (d.isBracket hI).integralProcess_stopped (d.martingale hI) (d.memLp_integrator hI)
-    T (continuous_stoppedProcess hI.continuous _) d'.stopping (d1.isBracket hI) (d1.martingale hI)
-    (d1.memLp_integrator hI) (continuous_stoppedProcess hI.continuous _) (e1 M).symm (e1 A).symm
+    T (fun ω ↦ (hI.continuous ω).stoppedProcess _) d'.stopping (d1.isBracket hI) (d1.martingale hI)
+    (d1.memLp_integrator hI) (fun ω ↦ (hI.continuous ω).stoppedProcess _) (e1 M).symm (e1 A).symm
     (d.memLp hI) (d1.memLp hI)
   have h2 := (d'.isBracket hI).integralProcess_stopped (d'.martingale hI)
-    (d'.memLp_integrator hI) T' (continuous_stoppedProcess hI.continuous _) d.stopping
+    (d'.memLp_integrator hI) T' (fun ω ↦ (hI.continuous ω).stoppedProcess _) d.stopping
     (d2.isBracket hI)
-    (d2.martingale hI) (d2.memLp_integrator hI) (continuous_stoppedProcess hI.continuous _)
+    (d2.martingale hI) (d2.memLp_integrator hI) (fun ω ↦ (hI.continuous ω).stoppedProcess _)
     (e2 M).symm
     (e2 A).symm (d'.memLp hI) (d2.memLp hI)
   -- the two horizons
@@ -434,7 +434,7 @@ theorem isLocalMartingale : IsLocalMartingale N 𝓕 P := by
   have h (u : ℝ≥0) : stoppedProcess N (σ n) u =ᵐ[P] (d n).integral hI u :=
     (hN.stopped (d n)).mono fun ω hω ↦ hω u
   refine ⟨⟨had, fun s t hst ↦ ?_⟩, fun ω ↦
-    (continuous_stoppedProcess hN.continuous _ ω).isCadlag⟩
+    ((hN.continuous ω).stoppedProcess _).isCadlag⟩
   exact (condExp_congr_ae (h t)).trans
     ((((d n).martingale_integral hI).condExp_ae_eq hst).trans (h s).symm)
 
@@ -456,7 +456,7 @@ theorem add {G : ℝ≥0 × Ω → ℝ} {hG : IsIntegrandFor 𝓕 P M A G}
     have hadd (n : ℕ) : ∀ᵐ ω ∂P, ∀ t,
         (d3 n).integral hS t ω = (d1 n).integral hI t ω + (d2 n).integral hG t ω := by
       have h := ((d1 n).isBracket hI).integralProcess_add ((d1 n).martingale hI)
-        ((d1 n).memLp_integrator hI) n (continuous_stoppedProcess hI.continuous _)
+        ((d1 n).memLp_integrator hI) n (fun ω ↦ (hI.continuous ω).stoppedProcess _)
         (((d1 n).memLp hI).toLp H) (((d2 n).memLp hG).toLp G)
       rw [← MemLp.toLp_add] at h
       exact h
@@ -490,7 +490,7 @@ theorem smul (a : ℝ) (hS : IsIntegrandFor 𝓕 P M A (a • H)) :
         exact mul_le_mul_of_nonneg_left ((d n).bound_integrand ω t ht hle) (abs_nonneg a)⟩
     have hsm (n : ℕ) : ∀ᵐ ω ∂P, ∀ t, (d' n).integral hS t ω = a * (d n).integral hI t ω := by
       have h := ((d n).isBracket hI).integralProcess_smul ((d n).martingale hI)
-        ((d n).memLp_integrator hI) n (continuous_stoppedProcess hI.continuous _) a
+        ((d n).memLp_integrator hI) n (fun ω ↦ (hI.continuous ω).stoppedProcess _) a
         (((d n).memLp hI).toLp H)
       rw [← MemLp.toLp_const_smul] at h
       exact h
@@ -540,7 +540,7 @@ theorem of_simple (V : SimpleProcess ℝ 𝓕)
       d.bound_integrator, d.bound_integrand⟩
   have h1 := d.integral_horizon hS (le_max_left _ _) d'
   have h2 := (d'.isBracket hS).integralProcess_simple (d'.martingale hS) (d'.memLp_integrator hS)
-    T' (continuous_stoppedProcess hS.continuous _) W rfl (d'.memLp hS)
+    T' (fun ω ↦ (hS.continuous ω).stoppedProcess _) W rfl (d'.memLp hS)
   filter_upwards [h1, h2] with ω h1 h2 t
   rw [h1 t]
   refine Eq.trans ?_ (h2 t).symm
@@ -604,7 +604,7 @@ theorem tendsto_measure_sub {Hk : ℕ → ℝ≥0 × Ω → ℝ} {Nk : ℕ → �
     rw [mul_zero] at h2
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds h2 (fun _ ↦ zero_le)
       fun k ↦ (d.isBracket hI).lintegral_iSup_sq_integralProcess_sub (d.martingale hI)
-        (d.memLp_integrator hI) n (continuous_stoppedProcess hI.continuous _) _ _
+        (d.memLp_integrator hI) n (fun ω ↦ (hI.continuous ω).stoppedProcess _) _ _
   have hcheb : Tendsto (fun k ↦ P {ω | ENNReal.ofReal ε ^ 2 ≤ Z k ω ^ 2}) atTop (𝓝 0) := by
     have hε0 : ENNReal.ofReal ε ^ 2 ≠ 0 := pow_ne_zero _ (ENNReal.ofReal_pos.2 hε).ne'
     have h := ENNReal.Tendsto.div_const (b := ENNReal.ofReal ε ^ 2) hZ2 (.inr hε0)

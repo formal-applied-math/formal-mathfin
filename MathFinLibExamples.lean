@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibExamples.Applications.AmericanPutHedge
+public import MathFinLibExamples.Applications.AmericanPutOnTree
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
@@ -20,7 +21,9 @@ public import MathFinLibExamples.Applications.CalibratedDigital
 public import MathFinLibExamples.Applications.CallUpperPrice
 public import MathFinLibExamples.Applications.CappedCall
 public import MathFinLibExamples.Applications.CashOrPhysicalSettlement
+public import MathFinLibExamples.Applications.CashToHoldAShare
 public import MathFinLibExamples.Applications.ChainLadderReserve
+public import MathFinLibExamples.Applications.ClaimWithoutVariance
 public import MathFinLibExamples.Applications.ClaimsPooling
 public import MathFinLibExamples.Applications.CollaredIndexNote
 public import MathFinLibExamples.Applications.CompleteLogMarket
@@ -69,8 +72,10 @@ public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JointDefaultClayton
+public import MathFinLibExamples.Applications.JointDefaultGaussian
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
+public import MathFinLibExamples.Applications.LeastFavourablePrice
 public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
@@ -82,6 +87,8 @@ public import MathFinLibExamples.Applications.MarketValueFinancing
 public import MathFinLibExamples.Applications.MinimumVariance
 public import MathFinLibExamples.Applications.NumeraireChange
 public import MathFinLibExamples.Applications.OneIntoFourSwaption
+public import MathFinLibExamples.Applications.OneTouchOnTree
+public import MathFinLibExamples.Applications.OrderFlow
 public import MathFinLibExamples.Applications.PathwiseDelta
 public import MathFinLibExamples.Applications.PayerSwap
 public import MathFinLibExamples.Applications.PerpetuityTransversality
@@ -99,7 +106,9 @@ public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
+public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
@@ -109,13 +118,18 @@ public import MathFinLibExamples.Applications.TwoEngines
 public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
+public import MathFinLibExamples.Applications.TwoRateScenarios
+public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
+public import MathFinLibExamples.Applications.UsdJpyAtTheMoney
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
+public import MathFinLibExamples.Applications.VannaVolgaWings
 public import MathFinLibExamples.Applications.VarianceSwapCrash
 public import MathFinLibExamples.Applications.UnmodelledSignal
 public import MathFinLibExamples.Applications.WorstCaseVolatility
 public import MathFinLibExamples.Applications.WrongFraction
+public import MathFinLibExamples.Applications.WrittenDownBond
 public import MathFinLibExamples.Applications.AccumulatingPayouts
 public import MathFinLibExamples.Applications.CheapestSuperhedge
 public import MathFinLibExamples.Applications.CoveredCallFinancing
@@ -123,6 +137,7 @@ public import MathFinLibExamples.Applications.CrashInsurance
 public import MathFinLibExamples.Applications.CreditLineTarget
 public import MathFinLibExamples.Applications.DefaultCompensator
 public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.GridTimeSteps
 public import MathFinLibExamples.Applications.GrowthBenchmark
 public import MathFinLibExamples.Applications.LimitsOfPortfolios
 public import MathFinLibExamples.Applications.MarketComparison
@@ -150,6 +165,8 @@ Each application states what the library supplies and what it does not.
   Kelly, variance swap) restated in a few lines each.
 * `Applications.AmericanPutHedge`: least hedging capital for a two-step put with early exercise
   and the value of restricting the exercise dates.
+* `Applications.AmericanPutOnTree`: the value of early exercise of a put read from a fine
+  Cox–Ross–Rubinstein tree is positive and hardly more than the interest on the strike.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
@@ -178,8 +195,12 @@ Each application states what the library supplies and what it does not.
   Black–Scholes market, with static bounds.
 * `Applications.CashOrPhysicalSettlement`: a two-year swaption on a coin, ordered against cash
   settlement by sufficient conditions on the yield of the last bond.
+* `Applications.CashToHoldAShare`: with a constant ask and bid price, buying one share and keeping
+  it needs exactly the spread in cash.
 * `Applications.ChainLadderReserve`: a chain-ladder reserve computed exactly over `ℚ` and
   certified against the real chain ladder.
+* `Applications.ClaimWithoutVariance`: a claim on a Black–Scholes stock whose payoff has a mean but no
+  variance. A self-financing portfolio whose value is a martingale costs `√2` and delivers it.
 * `Applications.ClaimsPooling`: two independent books of insurance claims pooled into one, and the
   reserve per book whose Chebyshev bound the pooling halves.
 * `Applications.CollaredIndexNote`: a floored and capped index note compiles to bonds and a call
@@ -202,9 +223,9 @@ Each application states what the library supplies and what it does not.
   Gaussian threshold pool.
 * `Applications.DefaultSwap`: the premium of a credit default swap bounds the probability of a
   default, for a loss known only up to an interval, and the seller of default cover has a hedge.
-* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest, the
-  gain on default protection at the fair premium has mean zero, and its variance is the probability
-  of a default before the maturity.
+* `Applications.DefaultSwapGain`: at a constant hazard rate, with no recovery and no interest,
+  protection pays 1 at the first default and nothing after it. The gain at the fair premium has mean
+  zero, and its variance is the probability of a default before the maturity.
 * `Applications.DefaultableBondCIR`: the value and the credit spread of a corporate zero-coupon bond
   whose issuer defaults with a square-root intensity, in closed form from a Brownian motion alone.
 * `Applications.DelbaenStress`: calculate the capital for a default loss and characterize the
@@ -228,6 +249,9 @@ Each application states what the library supplies and what it does not.
 * `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
   two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
   each on the event that its level is the open.
+* `Applications.LeastFavourablePrice`: with a positive bid at date 0 and nonnegative
+  holdings, a logarithmic investor's value with transaction costs is the least frictionless value
+  over the prices between bid and ask.
 * `Applications.TwoEngines`: a book on one stock with a local volatility function, priced by an
   equity engine with one driver and by a hybrid engine whose stock is correlated with a volatility
   factor; the two prices are equal for every correlation, by uniqueness in law.
@@ -290,6 +314,10 @@ Each application states what the library supplies and what it does not.
   in every equilibrium of a Kyle market, as functions of the noise volume.
 * `Applications.JointDefaultClayton`: the joint default probability of two loans under a Clayton
   copula, and the chance of the second default given the first as the loans get safer.
+* `Applications.JointDefaultGaussian`: Li's one-factor Gaussian copula model for two names with
+  a given default probability each: some loading fits every joint default probability from the
+  independent one to the comonotone one, and the probability of a second early default given the
+  first.
 * `Applications.JumpGains`: trading around an announcement which moves a stock from 100 to 110 or to
   90. A stop order bears the whole jump, every predictable locally bounded holding has an integrable
   gain with mean zero, and the holding which buys with hindsight is adapted and not predictable.
@@ -327,6 +355,12 @@ Each application states what the library supplies and what it does not.
   puts struck at one critical short rate, with bounds on its value.
 * `Applications.PathwiseDelta`: the delta of a smooth payoff in a local volatility model without a
   closed formula, as a mean along the same simulated paths as the price.
+* `Applications.OneTouchOnTree`: the limit of the tree prices of a one-touch, and why the contract
+  costs exactly two digital calls when the interest rate is half the squared volatility.
+
+* `Applications.OrderFlow`: how long a market maker waits for an order on each side, when one order
+  in four is a buy: no buy in two minutes and no sell in one has the probability `exp (-5/2)`,
+  because the two sides are independent as processes.
 * `Applications.PayerSwap`: a par payer swap valued just before and after settling its first
   coupon.
 * `Applications.PerpetuityTransversality`: derives a geometric perpetuity value under two Poisson
@@ -366,6 +400,13 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
+* `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,
+  gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
+  Without the stop, the loss passes every credit line with positive probability.
+
+* `Applications.SquareRootStop`: a stop at the distance `c √t` below the median path of a
+  Black–Scholes stock is met at once and at arbitrarily late dates, for every `c`. The distance
+  `σ √(2 t log log t)` separates the stops that are crossed again and again from those that are not.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,
@@ -381,11 +422,23 @@ Each application states what the library supplies and what it does not.
   investors in two stocks, with their betas and market premium.
 * `Applications.TwoLoanCapital`: two loans with no 99% value-at-risk of their own can need one
   unit of capital together, and neither independence nor joint default shows it.
+* `Applications.TwoRateScenarios`: a mean-reverting rate gap that starts at one of two levels; the
+  forward equation gives the integral of an unbounded function against its density at every date.
+
+* `Applications.TypicalPoolLoss`: the most likely default rate of a large loan pool is below the
+  median, and the median is below the expected rate. At an expected rate of 8.1% they are about
+  0.003% and 4.0%.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.
+* `Applications.UsdJpyAtTheMoney`: a dollar–yen at-the-money volatility belongs to a strike two yen
+  lower when the delta includes the premium, and, at that volatility, a premium-included delta of
+  1/4 belongs to a call struck on each side of it.
 * `Applications.VShapedSmile`: the exact wing slopes, b² ≤ a(4 − a), at which the call price of
   the smile w(k) = a + b|k| is convex in the strike, for 0 < a ≤ 2.
+* `Applications.VannaVolgaWings`: the vanna-volga method gives the call and put at the
+  at-the-money-volatility 25-delta strikes, with the quoted wing volatilities assigned to them,
+  their prices at those volatilities, and one volatility prices the two together.
 * `Applications.RaisedSmile`: an SVI smile with `b > 0` and `σ > 0`, lifted by a constant `c > 0`,
   stays above the first one, and the crossing quartic sees it exactly when `c < 2bσ`. The smiles
   `4 + √(k² + 1)` and `5 + √(k² + 1)` are quoted by two markets with strictly ordered calls.
@@ -395,6 +448,9 @@ Each application states what the library supplies and what it does not.
   volatility is known, and one scenario rule that is nearly the worst at every price.
 * `Applications.WrongFraction`: a saver who holds the wrong constant share of stocks loses as much
   as by a yearly fee of γσ²(π − π*)²/2, and no trading rule makes up for it.
+* `Applications.WrittenDownBond`: a bond that loses a fraction of its claim at every credit event.
+  Its spread is the rate of the events weighted with the fraction lost, also for infinitely many
+  small losses: 1% if events come at 2% a year and each halves the claim.
 
 * `Applications.AccumulatingPayouts`: a lender's view of the unseen cash of a firm whose payout
   dates pile up at the end of the year. The Zakai equation fixes it: two desks agree, and without
@@ -411,6 +467,8 @@ Each application states what the library supplies and what it does not.
   protection against it prices each predictable amount and each maturity.
 * `Applications.DriftAndNoise`: a price which is a supermartingale for the market has a drift and a
   noise for a trader with another law and less information.
+* `Applications.GridTimeSteps`: an explicit finite-difference grid with 2.5% spacing needs 64 time
+  steps a year at 20% volatility to keep the order of payoffs, and then does not amplify errors.
 * `Applications.GrowthBenchmark`: in a market with jumps, a fund ends with twice the growth-optimal
   wealth with a probability of at most one half.
 * `Applications.LimitsOfPortfolios`: a limit of self-financing portfolios in the semimartingale

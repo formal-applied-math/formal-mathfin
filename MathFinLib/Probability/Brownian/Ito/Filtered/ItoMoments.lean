@@ -50,12 +50,15 @@ filtration itself is claimed. The other statements add the null sets
 * `HasItoDifferential.exists_martingale_of_lintegral_runningSup_ne_top`,
   `HasItoDifferential.ae_eq_condExp_of_lintegral_runningSup_ne_top`: an integrable maximum makes the
   process a martingale.
-* `HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`: every integrand with
-  `E (∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞` gives a martingale with an integrable maximum.
+* `HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`: predictable integrands with
+  `E (∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞` and an integrable start known at time zero give a martingale with
+  an integrable maximum.
 * `HasItoDifferential.lintegral_runningSup_rpow_le_terminal`,
   `HasItoDifferential.lintegral_runningSup_le_posLog_terminal`,
   `HasItoDifferential.lintegral_rpow_terminal_le`,
   `HasItoDifferential.lintegral_rpow_add_le_terminal`: the terminal value.
+* `HasItoDifferential.lintegral_sq_ne_top_of_martingale`: the integrands of a square-integrable
+  martingale are square integrable in time and outcome.
 
 ## References
 
@@ -347,7 +350,7 @@ private theorem exists_martingale_of_ae_eq_condExp (hd : HasItoDifferential hB T
   obtain ⟨Z, hZa, hZc, hZ⟩ := (hd.nullAugmentation hBc).exists_version hBc le_sup_right
   have hMT : Integrable (M T) μ := (integrable_congr (hM T le_rfl)).2 integrable_condExp
   refine ⟨fun t ↦ Z (min t T), (martingale_min_of_martingale (martingale_condExp (M T)
-    (ItoLocalMartingale.nullAugmentation ℱ μ) μ) T).congr_ae
+    (ItoLocalMartingale.nullAugmentation ℱ μ) μ) T).congr
       (fun t ↦ (hZa _).mono (Filtration.mono _ (min_le_left _ _))) fun t ↦ ?_,
     fun ω ↦ (hZc ω).comp (continuous_id.min continuous_const),
     hZ.mono fun ω h t ↦ h _ (min_le_right _ _)⟩
@@ -415,6 +418,26 @@ theorem lintegral_rpow_add_le_terminal (hd : HasItoDifferential hB T M (fun _ _ 
   rw [← one_add_mul, mul_assoc]
   gcongr
   exact hd.lintegral_runningSup_rpow_le_terminal hBc hM hp
+
+/-- **The integrands of a square-integrable martingale** are square integrable in time and outcome:
+if a martingale has the differential `dM = ∑ⱼ φⱼ dBʲ` on `[0, T]` and `M_T` is square integrable,
+then `E ∫₀ᵀ φⱼ² ds < ∞` for every `j`. This is `lintegral_rpow_add_le_terminal` for `p = 2`. -/
+theorem lintegral_sq_ne_top_of_martingale (hd : HasItoDifferential hB T M (fun _ _ ↦ 0) φ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hM : Martingale M ℱ μ) (hM2 : MemLp (M T) 2 μ)
+    (j : J) : ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖φ j s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞ := by
+  have h := hd.lintegral_rpow_add_le_terminal hBc (fun t ht ↦ (hM.condExp_ae_eq ht).symm)
+    one_lt_two
+  have hC : ((1 : ℝ≥0∞) + 2 ^ (2 : ℝ) * bdgConst 2) * ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ))
+      * ∫⁻ ω, ‖M T ω‖ₑ ^ (2 : ℝ) ∂μ ≠ ∞ := by
+    refine ENNReal.mul_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2 ⟨ENNReal.one_ne_top,
+      ENNReal.mul_ne_top (ENNReal.rpow_ne_top_of_nonneg zero_le_two ENNReal.ofNat_ne_top)
+        ENNReal.coe_ne_top⟩) ENNReal.ofReal_ne_top) ?_
+    simpa only [ENNReal.toReal_ofNat] using (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top
+      two_ne_zero ENNReal.ofNat_ne_top hM2.eLpNorm_lt_top).ne
+  have h2 := ne_top_of_le_ne_top hC (le_add_self.trans h)
+  simp only [div_self (two_ne_zero' ℝ), ENNReal.rpow_one] at h2
+  exact ne_top_of_le_ne_top h2 (lintegral_mono fun ω ↦ lintegral_mono fun s ↦
+    Finset.single_le_sum (f := fun j ↦ ‖φ j s ω‖ₑ ^ 2) (fun _ _ ↦ zero_le) (Finset.mem_univ j))
 
 /-- **True martingales without a second moment.** Let the `φⱼ` be predictable with
 `E (∫₀ᵀ ∑ⱼ φⱼ² ds)^{1/2} < ∞` and let `x` be integrable and known at time zero. Then there is a

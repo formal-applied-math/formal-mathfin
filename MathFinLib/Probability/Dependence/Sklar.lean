@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -61,6 +61,7 @@ the `Fᵢ`; that is not formalized here.
 * `eq_copulaOf_of_measureReal_le`: Sklar's theorem, uniqueness (continuous margins).
 * `hasLaw_quantile_coord`, `measureReal_quantile_le_eq`: the converse of Sklar's theorem.
 * `copulaOf_comp_strictMono`: the copula is invariant under strictly increasing transformations.
+* `copulaOf_eq_copulaOf_map`: the copula of a random vector depends only on its law.
 
 ## References
 
@@ -95,6 +96,17 @@ omit [Fintype ι] in
 lemma aemeasurable_cdf_coord [Finite ι] (hX : AEMeasurable X P) :
     AEMeasurable (fun ω i ↦ cdf (P.map fun ω ↦ X ω i) (X ω i)) P :=
   aemeasurable_pi_iff.2 fun i ↦ (monotone_cdf _).measurable.comp_aemeasurable (hX.eval i)
+
+omit [Fintype ι] in
+/-- The copula of a random vector depends only on its law. -/
+theorem copulaOf_eq_copulaOf_map (hX : AEMeasurable X P) :
+    copulaOf X P = copulaOf (fun x : ι → ℝ ↦ x) (P.map X) := by
+  have hi (i : ι) : (P.map X).map (fun x ↦ x i) = P.map fun ω ↦ X ω i :=
+    AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable hX
+  have hF : Measurable fun (x : ι → ℝ) i ↦ cdf (P.map fun ω ↦ X ω i) (x i) :=
+    .of_eval fun i ↦ (monotone_cdf _).measurable.comp (measurable_pi_apply i)
+  simp only [copulaOf, hi]
+  exact (AEMeasurable.map_map_of_aemeasurable hF.aemeasurable hX).symm
 
 variable [IsProbabilityMeasure P]
 
