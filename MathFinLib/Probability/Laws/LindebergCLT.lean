@@ -26,6 +26,10 @@ deviations larger than `ε`,
 tends to zero, then the row sums converge in law to the normal law with mean `m` and variance `v`.
 The variables of a row need not have the same law. The case `v = 0` is allowed.
 
+Mathlib's central limit theorem for independent variables with one law and a second moment,
+`tendstoInDistribution_inv_sqrt_mul_sum_sub`, is the case of the rows `(X k - E[X k]) / √n` with
+`k < n`.
+
 The proof compares characteristic functions. The product of the characteristic functions of a row
 differs from that of normal variables with the same variances by at most the sum of the
 differences (`norm_finsetProd_sub_finsetProd_le`), and each difference is bounded by the second
