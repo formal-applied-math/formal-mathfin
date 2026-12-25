@@ -26,9 +26,10 @@ changes with `n`, and its mean is of the order `1 / n`. The law of the path at t
 is the subject of `crr_tendsto_gaussian_inDistribution` in `Models/Binomial/CRRCharFun.lean`, which
 is proved by characteristic functions.
 
-So the expectation of a bounded functional of the path converges if the functional is continuous up
-to a null set of the limit. The file does this for the price of one claim, the one-touch, which pays
-one unit at `T` if the spot has reached the barrier `H`. In the tree the barrier is watched at the
+So the law of a continuous functional of the path converges (`TendstoInDistribution.continuous_comp`).
+The touch of a barrier is not continuous in the path and needs an argument of its own. It is given
+here for the price of one claim, the one-touch, which pays one unit at `T` if the spot has reached
+the barrier `H`. In the tree the barrier is watched at the
 dates of the tree, by the contract `upAndIn`; in the Black–Scholes market it is watched at all
 times, by a `BarrierClaim`. The market prices of the first converge to the market price of the
 second. The interest rate can be any real number: the trees need a pricing measure only for large

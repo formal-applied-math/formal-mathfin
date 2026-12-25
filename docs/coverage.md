@@ -768,8 +768,7 @@ The value of the one-touch and of the no-touch in the Black–Scholes market is 
 [`OneTouchOnTree.lean`](../MathFinLibExamples/Applications/OneTouchOnTree.lean) gives the limit for a
 sample contract, and shows that a one-touch is worth two digital calls when `r = σ²/2`.
 
-Not proved: a rate of convergence, the limit of the American put (`thm:crr-american-put-limit`), and
-the limit of other barrier contracts in the trees.
+Not proved: a rate of convergence, and the limit of other barrier contracts in the trees.
 
 ### Poisson processes from waiting times, and Poisson random measures (2026-12-25)
 
