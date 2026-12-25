@@ -28,7 +28,9 @@ are built on it (`docs/specs/2026-11-05-library-practices-design.md` §2).
 
 Uses look through the compiler's auxiliary constants (`foo._proof_1`, `foo.match_1`, …): an edge
 `a → b` means `b` occurs in `a`'s statement or value, directly or inside an auxiliary constant
-that `a` refers to.
+that `a` refers to. The blueprint also tags a few objects defined upstream, such as Mathlib's Brownian
+motion; `upstream_uses` lists those that `a` refers to, so that a result about one of them is placed on
+the map (`tools/verify/program_tree.py`).
 
 Run on the runner after `lake build` (the load is the same as `lake lint`'s), or locally with
 the daemon down:
@@ -115,6 +117,35 @@ def usesOf (env : Environment) (isIndexed : Name → Bool) (self : Name) (ci : C
       ((env.find? c).map (·.getUsedConstantsAsSet.toArray)).getD #[]
     else #[]
 
+/-- The constants of other packages that the blueprint tags, read from its export
+(`docs/blueprint_nodes.json`); none if there is no export. -/
+def upstreamNodes (env : Environment) (path : System.FilePath := "docs/blueprint_nodes.json") :
+    IO NameHashSet := do
+  unless ← path.pathExists do return {}
+  let text ← IO.FS.readFile path
+  let nodes ← IO.ofExcept ((Json.parse text).bind (·.getArr?))
+  return nodes.foldl (init := {}) fun s node =>
+    match node.getObjValAs? String "name" with
+    | .ok name =>
+      let n := name.toName
+      if env.contains n && !inLibrary env n then s.insert n else s
+    | .error _ => s
+
+/-- The tagged upstream constants `ci` refers to, looking through auxiliary library constants and
+through the constants of the modules that declare the tagged ones: `IsBrownianReal` extends the
+tagged `IsPreBrownianReal` in the same module. -/
+def upstreamUsesOf (env : Environment) (isIndexed : Name → Bool) (upstream : NameHashSet)
+    (self : Name) (ci : ConstantInfo) : Array Name := Id.run do
+  if upstream.isEmpty then return #[]
+  let modules := upstream.fold (init := ({} : NameHashSet)) fun s n =>
+    ((moduleOf env n).map s.insert).getD s
+  let found ← indexedUses (fun c => upstream.contains c || isIndexed c) self
+    ci.getUsedConstantsAsSet.toArray fun c =>
+      return if inLibrary env c || ((moduleOf env c).map modules.contains).getD false then
+        ((env.find? c).map (·.getUsedConstantsAsSet.toArray)).getD #[]
+      else #[]
+  return found.toArray.filter upstream.contains
+
 /-- Constants in a value's term positions. Binder domains, type arguments and local type
 annotations can repeat a statement's constants inside the value's expression. Expand let
 bindings so a reference whose result is discarded or used only in a type earns no edge. -/
@@ -148,8 +179,8 @@ def ppType (t : Expr) : MetaM String := do
   catch _ =>
     return toString t
 
-def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool) (client : Bool)
-    (n : Name) (ci : ConstantInfo) : MetaM Json := do
+def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool)
+    (upstream : NameHashSet) (client : Bool) (n : Name) (ci : ConstantInfo) : MetaM Json := do
   let doc ← findDocString? env n
   let line := (← findDeclarationRanges? n).map (·.range.pos.line) |>.getD 0
   let uses := usesOf env isIndexed n ci
@@ -175,6 +206,7 @@ def record (env : Environment) (simps : SimpTheorems) (isIndexed : Name → Bool
     ("type_uses_mathfin", typeUsesLib),
     ("type_uses", toJson ((typeNames.filter isIndexed).qsort Name.lt)),
     ("uses", toJson (uses.toArray.qsort Name.lt)),
+    ("upstream_uses", toJson ((upstreamUsesOf env isIndexed upstream n ci).qsort Name.lt)),
     ("attrs", Json.arr attrs)] ++ extra)
 
 /-- The indexed declarations, sorted. -/
@@ -183,12 +215,13 @@ def indexedNames (root : Name) (env : Environment) : Array Name :=
     if indexed root env n ci then acc.push n else acc).qsort Name.lt
 
 /-- The records of one slice of the declarations. -/
-def records (names : Array Name) (isIndexed : Name → Bool) (client : Bool) : MetaM (Array Json) := do
+def records (names : Array Name) (isIndexed : Name → Bool) (upstream : NameHashSet)
+    (client : Bool) : MetaM (Array Json) := do
   let env ← getEnv
   let simps := simpExtension.getState env
   names.filterMapM fun n => do
     let some ci := env.find? n | return none
-    return some (← record env simps isIndexed client n ci)
+    return some (← record env simps isIndexed upstream client n ci)
 
 end MathFinLibTools.Index
 
@@ -213,11 +246,14 @@ unsafe def main (args : List String) : IO UInt32 := do
   let set := if root == `MathFinLibFrontier || root == `MathFinLibExamples then
     (indexedNames `MathFinLib env).foldl (·.insert ·) set
   else set
+  let upstream ← upstreamNodes env
   let size := (names.size + jobs - 1) / jobs
   let tasks ← (List.range jobs).toArray.mapM fun j =>
     IO.asTask (prio := .dedicated) do
       let slice := names.extract (j * size) ((j + 1) * size)
-      return (← ((records slice set.contains (root == `MathFinLibExamples)).run' {} {}).toIO ctx { env }).1
+      return (←
+        ((records slice set.contains upstream (root == `MathFinLibExamples)).run' {} {}).toIO
+          ctx { env }).1
   let mut out : Array Json := #[]
   for t in tasks do
     out := out ++ (← IO.ofExcept (← IO.wait t))

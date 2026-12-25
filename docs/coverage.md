@@ -898,6 +898,28 @@ default with probability `p` each. For every `M` the joint default probability u
 copula is more than `M` times the one under a Gaussian copula once `p` is small enough, for every
 Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`.
 
+### Two-date competitive storage (2026-12-25)
+
+One new `full` entry in benchmarks/commodities.json, `mf-competitive-storage`
+([`CompetitiveStorage.lean`](../MathFinLib/Models/Forwards/CompetitiveStorage.lean)). An inventory
+that cannot be negative is carried from a supply `z` to a random harvest `H` at the unit cost `k`.
+With inverse demand `D` the forward is `F(I) = E[D(H + I)]`, and in equilibrium
+`F(I) ≤ D(z − I) + k`, with equality if `I > 0`.
+
+The equilibrium exists and is unique (`existsUnique_isEquilibrium`). Its convenience yield is the
+library's `convenienceYield` at the floor `Sbar = F(0) − k` (`IsEquilibrium.yield_eq`), and nothing
+is stored exactly when `Sbar ≤ D(z)` (`IsEquilibrium.eq_zero_iff`). The spot is `storageSpotPrice`
+at the floor `F(I) − k` (`IsEquilibrium.spot_eq`). With positive inventory the forward is below
+`F(0)` and falls strictly as supply rises (`IsEquilibrium.forward_lt_forward_zero`,
+`IsEquilibrium.forward_lt`). An equilibrium stores at most half the supply (`IsEquilibrium.le_half`).
+The isoelastic demand, infinite at zero, is an instance (`existsUnique_isEquilibrium_isoelastic`).
+
+The yield is the stockout component only, zero whenever something is stored. The Kaldor–Working
+yield at positive stocks, from the service value of inventory, is not modelled.
+
+Not proved: the infinite-horizon stationary equilibrium, interest, spoilage, and the case where
+`E[D(H)]` is infinite.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
@@ -10230,6 +10252,33 @@ ask, and its liquidation value is at most its value at that price
 
 The blueprint node `thm:shadow-price-finite` was reworded: the condition on consumption is part of its
 statement.
+
+### The StableSwap invariant: unique positive total and its two limits (2026-12-25)
+
+One `full` entry, `mf-stableswap-invariant`, in `MathFinLib/Markets/DeFi/StableSwap.lean`.
+Egorov's StableSwap invariant `A·n^n·∑xᵢ + D = A·D·n^n + D^{n+1}/(n^n·∏xᵢ)` is transcribed
+in the whitepaper's printed form (`stableswapResidual`, the balances in its equal-price
+units), and the two limits it states are proved exactly. For positive balances and `A ≥ 0`
+the equation has at most one positive solution in `D` (`stableswap_root_unique`; an identity
+cancels the equation's linear part against the difference of powers) and has one
+(`stableswap_root_exists`; explicit at `A = 0`, the intermediate value theorem at `A > 0`).
+At `A = 0` the equation is `D^n = n^n·∏xᵢ`, the whitepaper's constant-product limit
+(`stableswap_zero_root_eq`); at two tokens the total is
+`D = 2 · constantMeanInvariant ![x, y] ![1/2, 1/2]`
+(`stableswap_two_zero_eq_constantMean`, the library's constant-mean invariant whose square is
+the constant product), and the library's constant-product swap keeps the point on the same
+`A = 0` surface (`stableswap_two_zero_swap_preserves`) — the bridge to the constant-product
+pool. For `A > 0` the root's deviation from the constant-sum value `∑xᵢ` is exactly
+`(D^{n+1}/(n^n·∏xᵢ) − D)/(A·n^n)` (`stableswap_sum_deviation`). For every `A ≥ 0` the root lies
+between the two limits, `n^n·∏xᵢ ≤ D^n` and `D ≤ ∑xᵢ` (`stableswap_root_mem_limits`), so for
+`A > 0` the deviation is nonnegative and at most `(∑xᵢ)^{n+1}/(n^n·∏xᵢ)` over `A·n^n`
+(`stableswap_sum_deviation_le`): the whitepaper's constant-sum limit.
+
+Not proved: the whitepaper's iterative solution for `D` (its convergence is reported
+empirically there; uniqueness and existence here make the value it hunts well defined), the
+whitepaper's fixed per-trade fee (it prints no fee formula), and the marginal-price formula
+of the invariant surface, which needs the implicit differentiation of the level set and is
+left as future work.
 
 ## History
 

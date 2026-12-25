@@ -97,3 +97,27 @@ def test_open_problem_nodes_come_from_unsolved_records() -> None:
                 dict(blueprint="z", mathematical_status="solved"),
                 dict(blueprint=None, mathematical_status="open")]
     assert pt.open_problem_nodes(problems) == {"x", "y"}
+
+
+def test_an_entry_about_an_upstream_object_rests_on_its_node(monkeypatch) -> None:
+    """Mathlib's Brownian motion is a node without a record in the index: a lemma about it is on
+    the map through `upstream_uses`, also when the entry cites another lemma that uses it."""
+    from tools.verify.decl_index import DeclIndex, IndexedDecl
+
+    def rec(name, uses=(), upstream=()):
+        return IndexedDecl(name=name, kind="theorem", module="MathFinLib.M", line=1, private=False,
+                           doc=None, type="", type_hash=name, type_uses_mathfin=False,
+                           uses=tuple(uses), attrs=(), upstream_uses=tuple(upstream))
+
+    decls = [rec("MathFinLib.a", upstream=["P.IsBM"]), rec("MathFinLib.b", uses=["MathFinLib.a"]),
+             rec("MathFinLib.c")]
+    entries = [("f", dict(id=n, code=dict(lean=n))) for n in "abc"]
+    monkeypatch.setattr(pt, "iter_entries", lambda: entries)
+    monkeypatch.setattr(pt, "declaration_index", dict)
+    monkeypatch.setattr(pt, "cited_constants", lambda code, source: {f"MathFinLib.{code}"})
+    monkeypatch.setattr(pt, "cell_of_module", lambda m: "x")
+    monkeypatch.setattr(pt.taxonomy, "family_of", lambda m: None)
+    placed = pt.place_corpus(DeclIndex("", {d.name: d for d in decls}),
+                             [dict(label="def:bm", name="P.IsBM", uses=[])])
+    assert {p.entry: p.kind for p in placed} == {
+        "a": "rests-on-node", "b": "rests-on-node", "c": "off-map"}

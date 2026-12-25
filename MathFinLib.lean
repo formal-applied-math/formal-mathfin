@@ -1453,6 +1453,8 @@ public import MathFinLib.Models.ModelFree.SVI.Market.SliceCrossing
 public import MathFinLib.Models.Forwards.FisherSraffaOwnRate
 -- Theory of storage: convenience yield and the kink point of the storage price curve
 public import MathFinLib.Models.Forwards.TheoryOfStorage
+-- Two-date competitive storage: the stockout convenience yield, from a nonnegative inventory
+public import MathFinLib.Models.Forwards.CompetitiveStorage
 -- AR(1) <-> Ornstein-Uhlenbeck parameter inversion for commodity calibration
 public import MathFinLib.Models.Forwards.AR1OUCalibration
 public import MathFinLib.Models.Binomial.PathMeasure
@@ -1771,6 +1773,9 @@ public import MathFinLib.Markets.DeFi.ConstantProductAMM
 public import MathFinLib.Markets.DeFi.ConstantMeanAMM
 -- the constant-mean LP position as a payoff, priced (the bridge into the payoff language)
 public import MathFinLib.Markets.DeFi.ConstantMeanLPContract
+-- Curve StableSwap invariant: the unique positive total, its constant-product bridge and
+-- constant-sum limit
+public import MathFinLib.Markets.DeFi.StableSwap
 -- DeFi/AMM group: Uniswap v2/v3 mechanics (impermanent loss, TWAP, fee invariant, v3 real reserves)
 public import MathFinLib.Markets.DeFi.UniswapMechanics
 -- DeFi/lending group: Aave kinked-rate + health factor, Compound cToken exchange rate
