@@ -19,8 +19,8 @@ extreme, the probability that the other is too does not vanish:
   `lim_{q → 1⁻} P(U > q | V > q) = λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ))) > 0`
 
 for every `ρ ∈ (−1, 1)` and every `ν > 0`, where `t_{ν+1}` is the distribution function of the
-Student-t law. The Gaussian copula has the coefficient `0` (`tendsto_gaussianFactorCopula_upperTail`
-in `Probability/Dependence/GaussianCopulaLimits.lean`).
+Student-t law. The Gaussian copula has the coefficient `0` for a loading with `ρ² < 1`
+(`tendsto_gaussianFactorCopula_upperTail` in `Probability/Dependence/GaussianCopulaLimits.lean`).
 
 The proof reads the law through its regression form. If `Y ~ t_ν` and `W ~ t_{ν+1}` are independent,
 then `(ρY + s(Y) W, Y)` with `s(y) = √((1 − ρ²)(ν + y²)/(ν + 1))` has the bivariate law
@@ -270,20 +270,6 @@ theorem studentTCopula_real_Iic (hρ : ρ ^ 2 < 1) (hν : 0 < ν) {u v : ℝ} (h
     · exact (cdf_quantile continuous_cdf hu).symm
     · exact (cdf_quantile continuous_cdf hv).symm
 
-private lemma cdf_studentT_neg (hν : 0 < ν) (x : ℝ) :
-    cdf (studentT ν) (-x) = 1 - cdf (studentT ν) x := by
-  have := isProbabilityMeasure_studentT hν
-  have hmap : (studentT ν).map (fun y ↦ -y) = studentT ν := by
-    rw [← studentTPair_map_fst (ρ := 0) (by norm_num) hν, Measure.map_map measurable_neg
-      measurable_fst]
-    conv_rhs => rw [← studentTPair_map_neg, Measure.map_map measurable_fst measurable_neg]
-    rfl
-  rw [cdf_eq_real, cdf_eq_real, ← probReal_compl_eq_one_sub measurableSet_Iic, compl_Iic]
-  conv_lhs => rw [← hmap]
-  rw [map_measureReal_apply measurable_neg measurableSet_Iic,
-    show (fun y : ℝ ↦ -y) ⁻¹' Iic (-x) = Ici x by ext; simp]
-  exact measureReal_congr Ioi_ae_eq_Ici.symm
-
 /-- **Radial symmetry**: the Student-t copula is unchanged by the reflection `u ↦ 1 − u` of both
 coordinates, so its upper and its lower tails agree. -/
 theorem studentTCopula_map_one_sub (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
@@ -306,15 +292,6 @@ the coefficient of the copula for `ρ² < 1` and `ν > 0` is `tendsto_studentTCo
 outside `ρ² < 1` the formula is not claimed to be the coefficient, and at `ρ = −1` it is junk. -/
 noncomputable def studentTTailDependence (ρ ν : ℝ) : ℝ :=
   2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ)))
-
-private lemma cdf_studentT_pos (hν : 0 < ν) (x : ℝ) : 0 < cdf (studentT ν) x := by
-  have := isProbabilityMeasure_studentT hν
-  have : (studentT ν).IsOpenPosMeasure :=
-    (withDensity_absolutelyContinuous' (measurable_studentTPDF ν).aemeasurable (ae_of_all _
-      fun x ↦ (ENNReal.ofReal_pos.2 (studentTPDFReal_pos hν x)).ne')).isOpenPosMeasure
-  rw [cdf_eq_real]
-  exact (ENNReal.toReal_pos (isOpen_Iio.measure_pos _ nonempty_Iio).ne'
-    (measure_ne_top _ _)).trans_le (measureReal_mono Iio_subset_Iic_self)
 
 /-- The closed form is positive for every `ν > 0` and every `ρ`; it is the tail dependence
 coefficient only for `ρ² < 1`, and at `ρ = −1` it is junk. -/
@@ -471,7 +448,8 @@ theorem tendsto_studentTCopula_lowerTail (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
 /-- **Upper tail dependence of the Student-t copula** (`BagariaFIDP`, ch. 18, Definition 18.3 and
 Theorem 18.4): for `ρ² < 1` and `ν > 0`,
 `P(U > q, V > q)/(1 − q) → λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ)))` as `q → 1⁻`. The limit is
-positive (`studentTTailDependence_pos`), where the Gaussian copula's is `0`. -/
+positive (`studentTTailDependence_pos`), where the Gaussian copula's is `0` for a loading with
+`ρ² < 1`. -/
 theorem tendsto_studentTCopula_upperTail (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
     Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | q < u 0 ∧ q < u 1} / (1 - q)) (𝓝[<] 1)
       (𝓝 (studentTTailDependence ρ ν)) := by
