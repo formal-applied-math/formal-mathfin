@@ -193,7 +193,7 @@ theorem MarketCompletenessInPrice.exists_replicating_strategy_in_price_iff :
         (⇑H) =ᵐ[μ] fun ω ↦ (∫ ω, H ω ∂μ) + itoIntegralAgainstCLM
           (hB.isFilteredPreBrownian hBmeas) T v θ ω) ↔
     ∀ᵐ z ∂trimMeasureT (μ := μ) T (natFiltration hBmeas), v z ≠ 0 := by
-  refine ⟨?_, fun hv ↦ exists_replicating_strategy_in_price hBmeas hBc T v hv⟩
+  refine ⟨?_, fun hv ↦ exists_replicating_strategy_in_price (hB := hB) hBmeas hBc T v hv⟩
   intro h
   have hx := pricePathCondExp_isMartingale (hB.isFilteredPreBrownian hBmeas) T 0 v
   have hs := pricePath_increment hB hBmeas v (S := pricePathCondExp
