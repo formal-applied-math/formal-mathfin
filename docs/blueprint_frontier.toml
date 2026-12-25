@@ -108,14 +108,6 @@ area = "valuation/term"
 family = "term"
 
 [[node]]
-label = "thm:lmm-construction"
-title = "Existence of a LIBOR market model"
-statement = "On a Brownian filtration, given positive initial forward rates and deterministic volatilities, there are bond prices on a finite tenor grid whose forward rates are each a lognormal martingale under the forward measure of their payment date, so that every caplet is worth Black's formula at once."
-uses = ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure", "thm:sde-lipschitz-solution", "thm:girsanov-brownian-characterisation"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
 label = "thm:hjm-short-rate"
 title = "HJM induces a short-rate model"
 statement = "In the HJM model with the initial curve and the coefficients differentiable in the maturity with integrable derivatives, the short rate r(t) = f(t,t) solves dr = (∂_Tf(t,t) + α(t,t))dt + σ(t,t)dW. The exponential-volatility case is proved."

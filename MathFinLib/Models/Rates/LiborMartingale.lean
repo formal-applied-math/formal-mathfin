@@ -33,7 +33,9 @@ integral. Its two terms are the discount factors at fixing and payment.
   under the forward measure of the payment date.
 * `forwardLibor_wiener` and `BondModel.caplet_wiener`: the process and the
   Black caplet formula from an exponential Wiener fixing.
-* `BondModel.libor_consistency`: the martingale, forward path and caplet in one model.
+* `BondModel.libor_consistency`: the martingale, forward path and caplet in one model;
+  `BondModel.libor_consistency_filtered` and `forwardLibor_wiener_filtered` for a Brownian
+  motion of any filtration of the model.
 * `BondModel.adjacent_measure`: the next gross return changes payment measures.
 * `forwardLibor_adjacent_drift` and `forwardLibor_adjacent_drift_limit`: the
   conditional mean adjustment and its instantaneous limit.
@@ -203,21 +205,21 @@ theorem BondModel.caplet_wiener {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ}
 
 omit [IsProbabilityMeasure Q] in
 /-- An exponential fixing and the own-measure martingale property determine
-every earlier forward. Only volatility accumulated before observation remains. -/
-theorem forwardLibor_wiener {P : Measure Ω} [IsProbabilityMeasure P]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hm : ∀ s, Measurable (B s))
-    (h𝓕 : 𝓕 = Filtration.natural B (fun s ↦ (hm s).stronglyMeasurable))
+every earlier forward. Only volatility accumulated before observation remains.
+`B` may be a Brownian motion of any filtration `𝓕` (`IsFilteredPreBrownian`). -/
+theorem forwardLibor_wiener_filtered {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B 𝓕 P)
     (hL : Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 P)
     (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) S))) (F : ℝ)
     (hl : forwardLibor Q 𝓕 D S T δ S =ᵐ[P] fun ω ↦ F * Real.exp
-      (wienerIntegralLp B hB S f ω - ‖f‖ ^ 2 / 2)) {t : ℝ≥0} (ht : t ≤ S) :
+      (wienerIntegralLp B hB.toIsPreBrownianReal S f ω - ‖f‖ ^ 2 / 2)) {t : ℝ≥0} (ht : t ≤ S) :
     forwardLibor Q 𝓕 D S T δ t =ᵐ[P] fun ω ↦ F * Real.exp
-      (wienerIntegralLp B hB t (kernelRestrict ht f) ω - ‖kernelRestrict ht f‖ ^ 2 / 2) := by
-  subst 𝓕
+      (wienerIntegralLp B hB.toIsPreBrownianReal t (kernelRestrict ht f) ω -
+        ‖kernelRestrict ht f‖ ^ 2 / 2) := by
   refine (hL.condExp_ae_eq ht).symm.trans ((condExp_congr_ae hl).trans ?_)
   refine (condExp_smul F (fun ω ↦ Real.exp
-    (wienerIntegralLp B hB S f ω - ‖f‖ ^ 2 / 2)) _).trans ?_
-  have h := condExp_exp_wienerIntegralLp hB hm ht 0 f (-(‖f‖ ^ 2 / 2)) 0 (-1)
+    (wienerIntegralLp B hB.toIsPreBrownianReal S f ω - ‖f‖ ^ 2 / 2)) _).trans ?_
+  have h := condExp_exp_wienerIntegralLp_filtered hB ht 0 f (-(‖f‖ ^ 2 / 2)) 0 (-1)
   simp only [zero_mul, add_zero, neg_one_mul, sub_neg_eq_add, neg_add_eq_sub,
     neg_sq, one_pow, one_mul] at h
   have he : (∫ s in Set.Ioc (0 : ℝ) t, kernelRestrict ht f s ^ 2) =
@@ -229,9 +231,64 @@ theorem forwardLibor_wiener {P : Measure Ω} [IsProbabilityMeasure P]
   congr 2
   ring
 
+omit [IsProbabilityMeasure Q] in
+/-- An exponential fixing and the own-measure martingale property determine
+every earlier forward. Only volatility accumulated before observation remains.
+The natural filtration of `B` is the case of `forwardLibor_wiener_filtered`. -/
+theorem forwardLibor_wiener {P : Measure Ω} [IsProbabilityMeasure P]
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hm : ∀ s, Measurable (B s))
+    (h𝓕 : 𝓕 = Filtration.natural B (fun s ↦ (hm s).stronglyMeasurable))
+    (hL : Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 P)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) S))) (F : ℝ)
+    (hl : forwardLibor Q 𝓕 D S T δ S =ᵐ[P] fun ω ↦ F * Real.exp
+      (wienerIntegralLp B hB S f ω - ‖f‖ ^ 2 / 2)) {t : ℝ≥0} (ht : t ≤ S) :
+    forwardLibor Q 𝓕 D S T δ t =ᵐ[P] fun ω ↦ F * Real.exp
+      (wienerIntegralLp B hB t (kernelRestrict ht f) ω - ‖kernelRestrict ht f‖ ^ 2 / 2) := by
+  subst 𝓕
+  exact forwardLibor_wiener_filtered (hB.isFilteredPreBrownian hm) hL f F hl ht
+
 /-- Single-tenor consistency. An exponential Wiener fixing in the payment
 measure determines the whole stopped forward before fixing and the price of
-the caplet in the original measure. Both use the same bond model. -/
+the caplet in the original measure. Both use the same bond model. `B` may be a Brownian motion
+of any filtration `𝓕` for which the model is set up (`IsFilteredPreBrownian`). -/
+theorem BondModel.libor_consistency_filtered {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} {b ℓ : ι}
+    (h : BondModel Q 𝓕 D X b ℓ S T δ) {P : Measure Ω} [IsProbabilityMeasure P]
+    (hP : P = forwardMeasure Q fun ω ↦ 1 / D T ω)
+    (hD : ∀ t, t ≤ S → ∀ ω, 0 < D t ω) (hd : ∀ ω, 0 < D T ω)
+    (hm : Measurable (D T)) (hi : Integrable (D S) Q)
+    (hs : StronglyMeasurable[𝓕 S] (D S))
+    (hp : ∀ t, t ≤ S → ∀ᵐ ω ∂Q, 0 < (Q[D T | 𝓕 t]) ω)
+    (hx : ∀ t, Integrable (fun ω ↦ D T ω * forwardLibor Q 𝓕 D S T δ t ω) Q)
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B 𝓕 P)
+    (f : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) S))) (hf : 0 < ‖f‖)
+    {F K : ℝ} (hF : 0 < F) (hK : 0 < K)
+    (hl : X ℓ S =ᵐ[P] fun ω ↦ F * Real.exp
+      (wienerIntegralLp B hB.toIsPreBrownianReal S f ω - ‖f‖ ^ 2 / 2)) :
+    Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 P ∧
+    (∀ t (ht : t ≤ S), forwardLibor Q 𝓕 D S T δ t =ᵐ[P] fun ω ↦ F * Real.exp
+      (wienerIntegralLp B hB.toIsPreBrownianReal t (kernelRestrict ht f) ω -
+        ‖kernelRestrict ht f‖ ^ 2 / 2)) ∧
+    (caplet ℓ S T δ K).value Q D X = zeroCurve Q D T *
+      blackCaplet (fraForwardRate (zeroCurve Q D S) (zeroCurve Q D T) δ) K ‖f‖ 1 δ := by
+  have hL : Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 P := by
+    rw [hP]
+    exact martingale_forwardLibor hD hd hm h.integrable_D hi hp hx
+  have ha : P ≪ Q := by
+    rw [hP]
+    exact withDensity_absolutelyContinuous _ _
+  have he := h.forwardLibor_fixing hi hs
+  have hfix : Integrable (fun ω ↦ D T ω * X ℓ S ω) Q := by
+    refine (hx S).congr ?_
+    filter_upwards [he] with ω hw
+    rw [hw]
+  exact ⟨hL, fun _ ht ↦ forwardLibor_wiener_filtered hB hL f F
+      (Filter.EventuallyEq.trans (ha.ae_le he) hl) ht,
+    h.caplet_wiener hP hd hm hi hfix hB.toIsPreBrownianReal f hf hF hK hl⟩
+
+/-- Single-tenor consistency. An exponential Wiener fixing in the payment
+measure determines the whole stopped forward before fixing and the price of
+the caplet in the original measure. Both use the same bond model. The natural filtration of `B`
+is the case of `BondModel.libor_consistency_filtered`. -/
 theorem BondModel.libor_consistency {ι : Type*} {X : ι → ℝ≥0 → Ω → ℝ} {b ℓ : ι}
     (h : BondModel Q 𝓕 D X b ℓ S T δ) {P : Measure Ω} [IsProbabilityMeasure P]
     (hP : P = forwardMeasure Q fun ω ↦ 1 / D T ω)
@@ -251,20 +308,9 @@ theorem BondModel.libor_consistency {ι : Type*} {X : ι → ℝ≥0 → Ω → 
       (wienerIntegralLp B hB t (kernelRestrict ht f) ω - ‖kernelRestrict ht f‖ ^ 2 / 2)) ∧
     (caplet ℓ S T δ K).value Q D X = zeroCurve Q D T *
       blackCaplet (fraForwardRate (zeroCurve Q D S) (zeroCurve Q D T) δ) K ‖f‖ 1 δ := by
-  have hL : Martingale (forwardLibor Q 𝓕 D S T δ) 𝓕 P := by
-    rw [hP]
-    exact martingale_forwardLibor hD hd hm h.integrable_D hi hp hx
-  have ha : P ≪ Q := by
-    rw [hP]
-    exact withDensity_absolutelyContinuous _ _
-  have he := h.forwardLibor_fixing hi hs
-  have hfix : Integrable (fun ω ↦ D T ω * X ℓ S ω) Q := by
-    refine (hx S).congr ?_
-    filter_upwards [he] with ω hw
-    rw [hw]
-  exact ⟨hL, fun _ ht ↦ forwardLibor_wiener hB hb h𝓕 hL f F
-      (Filter.EventuallyEq.trans (ha.ae_le he) hl) ht,
-    h.caplet_wiener hP hd hm hi hfix hB f hf hF hK hl⟩
+  subst 𝓕
+  exact h.libor_consistency_filtered hP hD hd hm hi hs hp hx (hB.isFilteredPreBrownian hb) f hf
+    hF hK hl
 
 /-- Change between consecutive payment measures. For any payoff known by the
 earlier payment date, the density is the next gross return scaled by the

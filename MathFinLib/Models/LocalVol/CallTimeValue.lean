@@ -65,6 +65,8 @@ Prices are forward prices: there is no interest. The measure is finite and the f
   decomposition into intrinsic and time value*][CarrJarrow1990]
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   chapter 3
+* [P. Carr and D. Madan, *Towards a theory of volatility trading*][CarrMadan1998], for convex payoffs
+  as mixtures of calls
 
 ## Tags
 

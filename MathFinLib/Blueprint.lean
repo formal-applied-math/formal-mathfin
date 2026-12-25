@@ -263,6 +263,7 @@ import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 import MathFinLib.Models.Rates.BermudanClaims
 import MathFinLib.Models.Rates.Caplet
 import MathFinLib.Models.Rates.LiborMartingale
+import MathFinLib.Models.Rates.LiborMarketCaplet
 import MathFinLib.Models.Rates.DeterministicMarket
 import MathFinLib.Models.Rates.VasicekMarket
 import MathFinLib.Models.StochVol.Heston
@@ -4182,6 +4183,24 @@ attribute [blueprint "thm:lmm-forward-martingale"
   discounts up to fixing are positive almost surely, and each rate multiplied by the
   payment discount is integrable. Lognormality is not required. -/)]
   MathFinLib.Contracts.martingale_forwardLibor
+
+attribute [blueprint "thm:lmm-construction"
+  (title := "Existence of a LIBOR market model")
+  (uses := ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure",
+    "thm:girsanov-brownian-characterisation", "thm:ito-formula-family-c12"])
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths of a filtration whose
+  time-zero $\sigma$-algebra contains the null sets. Given tenor dates $T_0<\dots<T_n$, positive
+  accruals $\delta_k$, positive initial rates $L_k(0)$ and continuous deterministic volatilities
+  $\sigma_k(t)$, there are a positive adapted deflator $D$ with $D(0)=1$, bond prices
+  $P(t,T)=E[D(T)\mid\mathcal F_t]/D(t)$ and, for each rate, a Brownian motion $W_k$ of the same
+  filtration under the forward measure of the payment date $T_{k+1}$, such that the bond-implied
+  forward rate over $(T_k,T_{k+1}]$ is a martingale of that measure, equal before fixing to
+  $L_k(0)\exp(\int_0^t\sigma_k\,dW_k-\tfrac12\int_0^t\sigma_k^2\,ds)$, and the caplet on it is worth
+  $P(0,T_{k+1})$ times Black's formula with total volatility $(\int_0^{T_k}\sigma_k^2\,ds)^{1/2}$, for
+  every $k$ at once. The rates are built under the terminal measure by backward induction, each
+  log rate an integral with a bounded drift that depends only on the later rates. One Brownian
+  factor drives all rates. -/)]
+  MathFinLib.Contracts.LiborMarketData.exists_liborMarketModel
 
 attribute [blueprint "thm:black76-caplet"
   (title := "Black's caplet formula, given a lognormal forward rate")
