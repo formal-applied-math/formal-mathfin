@@ -99,14 +99,14 @@ variable [IsProbabilityMeasure μ]
 theorem itoContinuousMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (a b : ℝ)
     (φ θ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hB.measurable_eval (a • φ + b • θ) t ω
-      = a * itoContinuousMod T hB.measurable_eval φ t ω
-        + b * itoContinuousMod T hB.measurable_eval θ t ω := by
-  have hc := itoContinuousMod_continuousOn hB T hB.measurable_eval hBc (μ := μ)
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T B (a • φ + b • θ) t ω
+      = a * itoContinuousMod T B φ t ω
+        + b * itoContinuousMod T B θ t ω := by
+  have hc := itoContinuousMod_continuousOn hB T hBc (μ := μ)
   refine FilteredIto.ae_forall_eq_of_continuousOn T (hc _) ?_ fun t ht ↦ ?_
   · filter_upwards [hc φ, hc θ] with ω h₁ h₂
     exact (continuousOn_const.mul h₁).add (continuousOn_const.mul h₂)
-  · have hm := fun κ ↦ itoContinuousMod_modification hB T hB.measurable_eval hBc κ ht
+  · have hm := fun κ ↦ itoContinuousMod_modification hB T hBc κ ht
     filter_upwards [hm (a • φ + b • θ), hm φ, hm θ,
       Lp.coeFn_add (a • CommonProcessGeneral.itoProcessCLM hB T t φ)
         (b • CommonProcessGeneral.itoProcessCLM hB T t θ),
@@ -135,9 +135,9 @@ theorem localItoMod_linearCombination (hB : IsFilteredPreBrownian B ℱ μ)
       ((Measure.ae_ae_comm hset').mpr h))
   have hAgree (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ energyStop T σ n ω → t ≤ energyStop T ψ n ω →
       t ≤ energyStop T χ n ω →
-      itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hχ n) t ω
-        = a * itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hσ n) t ω
-          + b * itoContinuousMod T hB.measurable_eval (energyKernel (μ := μ) hψ n) t ω := by
+      itoContinuousMod T B (energyKernel (μ := μ) hχ n) t ω
+        = a * itoContinuousMod T B (energyKernel (μ := μ) hσ n) t ω
+          + b * itoContinuousMod T B (energyKernel (μ := μ) hψ n) t ω := by
     have hρ := (isStop_energyStop hσ n).min_of_isStop
       ((isStop_energyStop hψ n).min_of_isStop (isStop_energyStop hχ n))
     have hKer : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ),
@@ -258,8 +258,8 @@ theorem continuous_correlatedNoise {ρ : ℝ} (hBc : ∀ ω, Continuous fun t �
 theorem itoContinuousMod_smul_ae (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) {T : ℝ≥0} (c : ℝ)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T hW.measurable_eval (c • φ) t ω
-      = c * itoContinuousMod T hW.measurable_eval φ t ω := by
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T W (c • φ) t ω
+      = c * itoContinuousMod T W φ t ω := by
   have h := itoContinuousMod_linearCombination hW hWc c 0 φ φ
   rw [zero_smul, add_zero] at h
   exact h.mono fun ω hω t ht ↦ by rw [hω t ht, zero_mul, add_zero]
@@ -270,25 +270,22 @@ integral against the correlated noise is `ρ` times the `B`-integral plus `√(1
 theorem itoContinuousMod_correlated (hP : IsBrownianFamily ![B, Z] ℱ μ)
     (hBc : ∀ ω, Continuous fun u : ℝ≥0 ↦ B u ω) (hZc : ∀ ω, Continuous fun u : ℝ≥0 ↦ Z u ω)
     {ρ : ℝ} (hρ : |ρ| ≤ 1) {T : ℝ≥0} (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T (hP.correlated_brownian hρ).measurable_eval φ t ω
-      = ρ * itoContinuousMod T hP.left.measurable_eval φ t ω
-        + orthogonalWeight ρ * itoContinuousMod T hP.right.measurable_eval φ t ω := by
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T (correlatedNoise ρ B Z) φ t ω
+      = ρ * itoContinuousMod T B φ t ω
+        + orthogonalWeight ρ * itoContinuousMod T Z φ t ω := by
   have hWc := continuous_correlatedNoise (ρ := ρ) hBc hZc
   refine ae_forall_eq_of_continuousOn _
-    (itoContinuousMod_continuousOn (hP.correlated_brownian hρ) T
-      (hP.correlated_brownian hρ).measurable_eval hWc φ) ?_ fun t ht ↦ ?_
-  · filter_upwards [itoContinuousMod_continuousOn hP.left T hP.left.measurable_eval hBc φ,
-      itoContinuousMod_continuousOn hP.right T hP.right.measurable_eval hZc φ] with ω h1 h2
+    (itoContinuousMod_continuousOn (hP.correlated_brownian hρ) T hWc φ) ?_ fun t ht ↦ ?_
+  · filter_upwards [itoContinuousMod_continuousOn hP.left T hBc φ,
+      itoContinuousMod_continuousOn hP.right T hZc φ] with ω h1 h2
     exact (continuousOn_const.mul h1).add (continuousOn_const.mul h2)
   · have hrot := hP.itoIntegral_correlated hρ t (restrictKernel ht φ)
-    rw [itoIntegralCLMT_restrictKernel (hP.correlated_brownian hρ) ht
-        (hP.correlated_brownian hρ).measurable_eval,
-      itoIntegralCLMT_restrictKernel hP.left ht hP.left.measurable_eval,
-      itoIntegralCLMT_restrictKernel hP.right ht hP.right.measurable_eval] at hrot
-    filter_upwards [itoContinuousMod_modification (hP.correlated_brownian hρ) T
-        (hP.correlated_brownian hρ).measurable_eval hWc φ ht,
-      itoContinuousMod_modification hP.left T hP.left.measurable_eval hBc φ ht,
-      itoContinuousMod_modification hP.right T hP.right.measurable_eval hZc φ ht,
+    rw [itoIntegralCLM_restrictKernel (hP.correlated_brownian hρ) ht,
+      itoIntegralCLM_restrictKernel hP.left ht,
+      itoIntegralCLM_restrictKernel hP.right ht] at hrot
+    filter_upwards [itoContinuousMod_modification (hP.correlated_brownian hρ) T hWc φ ht,
+      itoContinuousMod_modification hP.left T hBc φ ht,
+      itoContinuousMod_modification hP.right T hZc φ ht,
       Lp.coeFn_add (ρ • itoProcessCLM hP.left T t φ)
         (orthogonalWeight ρ • itoProcessCLM hP.right T t φ),
       Lp.coeFn_smul ρ (itoProcessCLM hP.left T t φ),

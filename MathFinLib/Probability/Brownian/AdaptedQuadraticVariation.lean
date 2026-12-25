@@ -71,21 +71,21 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
 namespace MathFinLib
 namespace AdaptedQuadraticVariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open ItoIntegralL2 ItoIntegralCLM ItoIntegralProcessGeneral ItoIntegralRiemannBridge
+open ItoIntegralL2 ItoIntegralRiemannBridge
   ItoIntegralAgainstMartingale ItoIntegralBrownian QuadraticVariationL2
   AdaptedStochasticIntegralFreezing LpMulIsometry
 open scoped NNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
+  {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
   {σ : ℝ≥0 → Ω → ℝ}
-  (hadap : ∀ t, StronglyMeasurable[(natFiltration hBmeas t : MeasurableSpace Ω)] (σ t))
+  (hadap : ∀ t, StronglyMeasurable[(ℱ t : MeasurableSpace Ω)] (σ t))
   (hcont : ∀ ω, Continuous (fun t : ℝ≥0 ↦ σ t ω)) {C : ℝ} (hbdd : ∀ t ω, |σ t ω| ≤ C)
 
 /-! ### Tools: the pointwise split -/
@@ -121,7 +121,8 @@ theorem memLp_weighted_qv_sub {v : ℝ≥0 → Ω → ℝ} (hv_meas : ∀ s, Mea
       v (unifPart T n k) ω * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2) 2 μ := by
     refine memLp_finsetSum _ fun k _ ↦ ?_
     have hZ : MemLp (fun ω ↦ (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2) 2 μ := by
-      simpa using memLp_increment_sq_centered_two hB (unifPart T n k) (unifPart T n (k + 1)) 0
+      simpa using memLp_increment_sq_centered_two hB.toIsPreBrownianReal (unifPart T n k)
+          (unifPart T n (k + 1)) 0
     exact (memLp_top_of_bound (hv_meas _).aestronglyMeasurable Cv
       (ae_of_all _ fun ω ↦ hv_bdd _ ω)).fun_mul hZ
   exact hsum.sub (memLp_pathIntegral_process_of_ae_continuous hv_meas
@@ -131,7 +132,7 @@ include hB in
 /-- **The weighted quadratic variation of `B`, in `L¹`**:
 `tendsto_weighted_qv_process_of_ae_continuous` read through `∫|f| ≤ √(∫f²)`. -/
 theorem tendsto_integral_abs_weighted_qv {v : ℝ≥0 → Ω → ℝ}
-    (hv_adap : ∀ s, StronglyMeasurable[(natFiltration hBmeas s : MeasurableSpace Ω)] (v s))
+    (hv_adap : ∀ s, StronglyMeasurable[(ℱ s : MeasurableSpace Ω)] (v s))
     (hv_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ v s ω) (Set.Icc 0 T)) {Cv : ℝ}
     (hv_bdd : ∀ s ω, |v s ω| ≤ Cv) :
     Tendsto (fun n : ℕ ↦ ∫ ω, |∑ k ∈ Finset.range n,
@@ -139,8 +140,8 @@ theorem tendsto_integral_abs_weighted_qv {v : ℝ≥0 → Ω → ℝ}
       - ∫ s in Set.Ioc 0 T, v s ω ∂ItoIntegralL2.timeMeasure| ∂μ) atTop (𝓝 0) :=
   squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _)
     (fun n ↦ integral_abs_le_sqrt_integral_sq (memLp_weighted_qv_sub hB T
-      (fun s ↦ ((hv_adap s).mono ((natFiltration hBmeas).le s)).measurable) hv_cont hv_bdd n))
-    (by simpa using (tendsto_weighted_qv_process_of_ae_continuous hB hBmeas
+      (fun s ↦ ((hv_adap s).mono (ℱ.le s)).measurable) hv_cont hv_bdd n))
+    (by simpa using (tendsto_weighted_qv_process_of_ae_continuous hB
       (fun s ↦ (hv_adap s).measurable)
       ((abs_nonneg _).trans (hv_bdd 0 (nonempty_of_isProbabilityMeasure μ).some)) hv_bdd T
       hv_cont).sqrt)
@@ -150,28 +151,28 @@ theorem tendsto_integral_abs_weighted_qv {v : ℝ≥0 → Ω → ℝ}
 /-- **The increment of `M = σ●B` over `(a, b]` has squared `L²` norm at most `C²·(b − a)`.** By the
 bracket identity the squared norm is `⟨M⟩((a,b] × Ω)`, the integral of `σ²` over the band. -/
 theorem norm_sq_increment_le {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
-    ‖itoProcessCLM hB T b hBmeas (processToLp T hBmeas hadap hcont hbdd)
-      - itoProcessCLM hB T a hBmeas (processToLp T hBmeas hadap hcont hbdd)‖ ^ 2
+    ‖itoProcessCLM hB T b (processToLp T hadap hcont hbdd)
+      - itoProcessCLM hB T a (processToLp T hadap hcont hbdd)‖ ^ 2
       ≤ C ^ 2 * ((b : ℝ) - a) := by
-  rw [norm_sq_increment_eq_bracket (hB := hB) T hBmeas _ hab hbT]
-  have hS : MeasurableSet[(natFiltration (mΩ := mΩ) hBmeas).predictable]
+  rw [norm_sq_increment_eq_bracket (hB := hB) T _ hab hbT]
+  have hS : MeasurableSet[ℱ.predictable]
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) :=
     measurableSet_predictable_Ioc_prod a b MeasurableSet.univ
   -- the density `σ²` is at most `C²`
-  have hbound : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)),
-      ‖(processToLp (μ := μ) T hBmeas hadap hcont hbdd : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
+  have hbound : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ),
+      ‖(processToLp (μ := μ) T hadap hcont hbdd : ℝ≥0 × Ω → ℝ) z‖ₑ ^ 2
         ≤ ENNReal.ofReal (C ^ 2) := by
-    filter_upwards [processToLp_coeFn (μ := μ) T hBmeas hadap hcont hbdd] with z hz
+    filter_upwards [processToLp_coeFn (μ := μ) T hadap hcont hbdd] with z hz
     rw [hz, Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _)]
     exact ENNReal.ofReal_le_ofReal (pow_le_pow_left₀ (abs_nonneg _) (hbdd z.1 z.2) 2)
   -- the trim measure of the band is its length
-  have htrim : trimMeasureT (μ := μ) T (natFiltration hBmeas) (Set.Ioc a b ×ˢ (Set.univ : Set Ω))
+  have htrim : trimMeasureT (μ := μ) T ℱ (Set.Ioc a b ×ˢ (Set.univ : Set Ω))
       = ENNReal.ofReal ((b : ℝ) - a) := by
     unfold trimMeasureT
     rw [trim_measurableSet_eq _ hS, Measure.prod_prod, measure_univ, mul_one, timeMeasureT,
       Measure.restrict_apply measurableSet_Ioc,
       Set.inter_eq_left.2 (Set.Ioc_subset_Ioc zero_le hbT), timeMeasure_Ioc]
-  have hle : bracketMeasure (μ := μ) T hBmeas (processToLp T hBmeas hadap hcont hbdd)
+  have hle : bracketMeasure (μ := μ) T (processToLp T hadap hcont hbdd)
       (Set.Ioc a b ×ˢ (Set.univ : Set Ω)) ≤ ENNReal.ofReal (C ^ 2) *
           ENNReal.ofReal ((b : ℝ) - a) := by
     rw [bracketMeasure_eq, sqWeight, withDensity_apply _ hS, ← htrim, ← setLIntegral_const]
@@ -183,13 +184,13 @@ theorem norm_sq_increment_le {a b : ℝ≥0} (hab : a ≤ b) (hbT : b ≤ T) :
 
 /-- The increment `ΔMₖ` of `M = σ●B` over the `k`-th cell of the uniform partition. -/
 noncomputable def cellIncrement (n k : ℕ) : Lp ℝ 2 μ :=
-  itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas (processToLp T hBmeas hadap hcont hbdd)
-    - itoProcessCLM hB T (unifPart T n k) hBmeas (processToLp T hBmeas hadap hcont hbdd)
+  itoProcessCLM hB T (unifPart T n (k + 1)) (processToLp T hadap hcont hbdd)
+    - itoProcessCLM hB T (unifPart T n k) (processToLp T hadap hcont hbdd)
 
 /-- The increment over a cell has squared `L²` norm at most `C²·T/n`. -/
 theorem norm_sq_cellIncrement_le {n k : ℕ} (hk : k < n) :
-    ‖cellIncrement hB T hBmeas hadap hcont hbdd n k‖ ^ 2 ≤ C ^ 2 * (T / n) := by
-  simpa only [cellIncrement, unifPart_succ_sub] using norm_sq_increment_le hB T hBmeas hadap hcont
+    ‖cellIncrement hB T hadap hcont hbdd n k‖ ^ 2 ≤ C ^ 2 * (T / n) := by
+  simpa only [cellIncrement, unifPart_succ_sub] using norm_sq_increment_le hB T hadap hcont
     hbdd (unifPart_mono T n (Nat.le_succ k)) (unifPart_le_T hk)
 
 /-! ### The quadratic variation -/
@@ -199,12 +200,12 @@ section QV
 variable {X A : ℝ≥0 → Ω → ℝ} {X₀ : Ω → ℝ} {Ca : ℝ}
   (hA : ∀ ⦃s t : ℝ≥0⦄, s ≤ t → ∀ ω, |A t ω - A s ω| ≤ Ca * ((t : ℝ) - s))
   (hX : ∀ t ≤ T, X t =ᵐ[μ] fun ω ↦ X₀ ω + A t ω
-    + itoProcessCLM hB T t hBmeas (processToLp T hBmeas hadap hcont hbdd) ω)
+    + itoProcessCLM hB T t (processToLp T hadap hcont hbdd) ω)
 
 section Weighted
 
 variable (hX_meas : ∀ t, AEStronglyMeasurable (X t) μ) {w : ℝ≥0 → Ω → ℝ}
-  (hw_adap : ∀ s, StronglyMeasurable[(natFiltration hBmeas s : MeasurableSpace Ω)] (w s))
+  (hw_adap : ∀ s, StronglyMeasurable[(ℱ s : MeasurableSpace Ω)] (w s))
   (hw_cont : ∀ᵐ ω ∂μ, ContinuousOn (fun s ↦ w s ω) (Set.Icc 0 T)) {Cw : ℝ}
   (hw_bdd : ∀ s ω, |w s ω| ≤ Cw)
 
@@ -224,24 +225,24 @@ theorem ae_abs_weighted_qv_sub_le (n : ℕ) : ∀ᵐ ω ∂μ,
           * (X (unifPart T n (k + 1)) ω - X (unifPart T n k) ω) ^ 2
         - ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure|
       ≤ ∑ k ∈ (Finset.range n).attach, Cw * ((Ca * (T / n)) ^ 2
-            + 2 * (Ca * (T / n)) * |cellIncrement hB T hBmeas hadap hcont hbdd n k ω|
-            + 2 * |freezingDefect hB T hBmeas hadap hcont hbdd n k ω
-                * cellIncrement hB T hBmeas hadap hcont hbdd n k ω|
-            + freezingDefect hB T hBmeas hadap hcont hbdd n k ω ^ 2)
+            + 2 * (Ca * (T / n)) * |cellIncrement hB T hadap hcont hbdd n k ω|
+            + 2 * |freezingDefect hB T hadap hcont hbdd n k ω
+                * cellIncrement hB T hadap hcont hbdd n k ω|
+            + freezingDefect hB T hadap hcont hbdd n k ω ^ 2)
         + |∑ k ∈ Finset.range n, w (unifPart T n k) ω * σ (unifPart T n k) ω ^ 2
               * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
             - ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure| := by
   have hXn : ∀ᵐ ω ∂μ, ∀ j : ℕ, j ≤ n → X (unifPart T n j) ω = X₀ ω + A (unifPart T n j) ω
-      + itoProcessCLM hB T (unifPart T n j) hBmeas (processToLp T hBmeas hadap hcont hbdd) ω := by
+      + itoProcessCLM hB T (unifPart T n j) (processToLp T hadap hcont hbdd) ω := by
     refine ae_all_iff.2 fun j ↦ ?_
     by_cases hj : j ≤ n
     · filter_upwards [hX _ (unifPart_le_T hj)] with ω hω _ using hω
     · exact ae_of_all _ fun ω h ↦ absurd h hj
-  have hΔ : ∀ᵐ ω ∂μ, ∀ k : ℕ, cellIncrement hB T hBmeas hadap hcont hbdd n k ω
-      = itoProcessCLM hB T (unifPart T n (k + 1)) hBmeas (processToLp T hBmeas hadap hcont hbdd) ω
-        - itoProcessCLM hB T (unifPart T n k) hBmeas (processToLp T hBmeas hadap hcont hbdd) ω :=
+  have hΔ : ∀ᵐ ω ∂μ, ∀ k : ℕ, cellIncrement hB T hadap hcont hbdd n k ω
+      = itoProcessCLM hB T (unifPart T n (k + 1)) (processToLp T hadap hcont hbdd) ω
+        - itoProcessCLM hB T (unifPart T n k) (processToLp T hadap hcont hbdd) ω :=
     ae_all_iff.2 fun k ↦ Lp.coeFn_sub _ _
-  have hD := ae_all_iff.2 fun k ↦ coeFn_freezingDefect hB T hBmeas hadap hcont hbdd n k
+  have hD := ae_all_iff.2 fun k ↦ coeFn_freezingDefect hB T hadap hcont hbdd n k
   filter_upwards [hXn, hΔ, hD] with ω hXω hΔω hDω
   set q : ℕ → ℝ := fun k ↦ w (unifPart T n k) ω
     * (X (unifPart T n (k + 1)) ω - X (unifPart T n k) ω) ^ 2
@@ -275,8 +276,8 @@ theorem integral_abs_weighted_qv_sub_le {n : ℕ} (hn : n ≠ 0) :
         - ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure| ∂μ
       ≤ Cw * ((Ca * T) ^ 2 / n + 2 * (Ca * T) * √(C ^ 2 * (T / n))
           + (2 * (√(∑ k ∈ (Finset.range n).attach,
-                ‖freezingDefect hB T hBmeas hadap hcont hbdd n k‖ ^ 2) * √(C ^ 2 * T))
-            + ∑ k ∈ (Finset.range n).attach, ‖freezingDefect hB T hBmeas hadap hcont hbdd n k‖ ^ 2))
+                ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2) * √(C ^ 2 * T))
+            + ∑ k ∈ (Finset.range n).attach, ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2))
         + ∫ ω, |∑ k ∈ Finset.range n, w (unifPart T n k) ω * σ (unifPart T n k) ω ^ 2
               * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω) ^ 2
             - ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure| ∂μ := by
@@ -284,7 +285,7 @@ theorem integral_abs_weighted_qv_sub_le {n : ℕ} (hn : n ≠ 0) :
   have hCw : 0 ≤ Cw := (abs_nonneg _).trans (hw_bdd 0 ω₀)
   have hCa : 0 ≤ Ca := by simpa using (abs_nonneg _).trans (hA (zero_le_one' ℝ≥0) ω₀)
   have hbr_int := ((memLp_weighted_qv_sub hB T (v := fun s ω ↦ w s ω * σ s ω ^ 2)
-    (fun s ↦ (((hw_adap s).mul ((hadap s).pow 2)).mono ((natFiltration hBmeas).le s)).measurable)
+    (fun s ↦ (((hw_adap s).mul ((hadap s).pow 2)).mono (ℱ.le s)).measurable)
     (hw_cont.mono fun ω h ↦ h.mul ((hcont ω).pow 2).continuousOn)
         (abs_mul_sq_le hbdd hw_bdd) n).integrable
     one_le_two).abs
@@ -294,11 +295,11 @@ theorem integral_abs_weighted_qv_sub_le {n : ℕ} (hn : n ≠ 0) :
     linear_combination (Ca ^ 2 * (T / n) + 2 * Ca * √(C ^ 2 * (T / n))) * hnT
   set ε : ℝ := Ca * (T / n)
   set q : ℝ := C ^ 2 * (T / n) with hq
-  set Δ := cellIncrement hB T hBmeas hadap hcont hbdd n
-  set D := freezingDefect hB T hBmeas hadap hcont hbdd n
+  set Δ := cellIncrement hB T hadap hcont hbdd n
+  set D := freezingDefect hB T hadap hcont hbdd n
   have hε0 : 0 ≤ ε := by positivity
   have hΔ_le (k : {x // x ∈ Finset.range n}) : ‖Δ k‖ ^ 2 ≤ q :=
-    norm_sq_cellIncrement_le hB T hBmeas hadap hcont hbdd (Finset.mem_range.mp k.2)
+    norm_sq_cellIncrement_le hB T hadap hcont hbdd (Finset.mem_range.mp k.2)
   have hΔi (k : ℕ) : Integrable (fun ω ↦ |Δ k ω|) μ :=
     ((Lp.memLp (Δ k)).integrable one_le_two).abs
   have hDΔi (k : {x // x ∈ Finset.range n}) : Integrable (fun ω ↦ |D k ω * Δ k ω|) μ :=
@@ -338,7 +339,7 @@ theorem integral_abs_weighted_qv_sub_le {n : ℕ} (hn : n ≠ 0) :
       (mul_le_mul_of_nonneg_left (Real.sqrt_le_sqrt hΔsq) (Real.sqrt_nonneg _))
   refine (integral_mono_of_nonneg (ae_of_all _ fun _ ↦ abs_nonneg _)
     ((integrable_finsetSum _ fun k _ ↦ hcell_i k).add hbr_int)
-    (ae_abs_weighted_qv_sub_le hB T hBmeas hadap hcont hbdd hA hX hw_bdd n)).trans ?_
+    (ae_abs_weighted_qv_sub_le hB T hadap hcont hbdd hA hX hw_bdd n)).trans ?_
   rw [integral_add' (integrable_finsetSum _ fun k _ ↦ hcell_i k) hbr_int,
     integral_finsetSum _ fun k _ ↦ hcell_i k]
   gcongr ?_ + _
@@ -375,10 +376,10 @@ theorem tendsto_weighted_qv_adapted :
     (((tendsto_const_div_atTop_nhds_zero_nat (T : ℝ)).const_mul (C ^ 2)).sqrt.const_mul
       (2 * (Ca * T)))
   -- the freezing term
-  have hd := tendsto_sum_norm_sq_freezingDefect hB T hBmeas hadap hcont hbdd
+  have hd := tendsto_sum_norm_sq_freezingDefect hB T hadap hcont hbdd
   have hfr := ((hd.sqrt.mul_const (√(C ^ 2 * T))).const_mul 2).add hd
   -- the Brownian term
-  have hbr := tendsto_integral_abs_weighted_qv hB T hBmeas (v := fun s ω ↦ w s ω * σ s ω ^ 2)
+  have hbr := tendsto_integral_abs_weighted_qv hB T (v := fun s ω ↦ w s ω * σ s ω ^ 2)
     (fun s ↦ (hw_adap s).mul ((hadap s).pow 2))
         (hw_cont.mono fun ω h ↦ h.mul ((hcont ω).pow 2).continuousOn)
     (abs_mul_sq_le hbdd hw_bdd)
@@ -386,7 +387,7 @@ theorem tendsto_weighted_qv_adapted :
   simp only [mul_zero, Real.sqrt_zero, zero_mul, add_zero] at hlim
   refine squeeze_zero' (Eventually.of_forall fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) ?_ hlim
   filter_upwards [eventually_ne_atTop 0] with n hn
-  exact integral_abs_weighted_qv_sub_le hB T hBmeas hadap hcont hbdd hA hX hw_adap hw_cont hw_bdd hn
+  exact integral_abs_weighted_qv_sub_le hB T hadap hcont hbdd hA hX hw_adap hw_cont hw_bdd hn
 
 include hA hX hX_meas hw_adap hw_cont hw_bdd in
 /-- **The weighted quadratic variation of an Itô process converges in measure.** The `L¹`
@@ -397,9 +398,9 @@ theorem tendstoInMeasure_weighted_qv_adapted :
       fun ω ↦ ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure := by
   obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
   have hw_meas (s : ℝ≥0) : Measurable (w s) :=
-    ((hw_adap s).mono ((natFiltration hBmeas).le s)).measurable
+    ((hw_adap s).mono (ℱ.le s)).measurable
   have hσ_meas (s : ℝ≥0) : Measurable (σ s) :=
-    ((hadap s).mono ((natFiltration hBmeas).le s)).measurable
+    ((hadap s).mono (ℱ.le s)).measurable
   have hW : Integrable
       (fun ω ↦ ∫ s in Set.Ioc 0 T, w s ω * σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure) μ :=
     (memLp_pathIntegral_process_of_ae_continuous (w := fun s ω ↦ w s ω * σ s ω ^ 2)
@@ -408,9 +409,9 @@ theorem tendstoInMeasure_weighted_qv_adapted :
       (hw_cont.mono fun ω h ↦ h.mul ((hcont ω).pow 2).continuousOn)).integrable one_le_two
   -- each increment of `X` is in `L²`: a bounded drift increment plus an `L²` class
   have hΔ {s t : ℝ≥0} (hst : s ≤ t) (ht : t ≤ T) : MemLp (fun ω ↦ X t ω - X s ω) 2 μ := by
-    set φ := processToLp (μ := μ) T hBmeas hadap hcont hbdd
-    have hI := (Lp.memLp (itoProcessCLM hB T t hBmeas φ)).sub
-      (Lp.memLp (itoProcessCLM hB T s hBmeas φ))
+    set φ := processToLp (μ := μ) T hadap hcont hbdd
+    have hI := (Lp.memLp (itoProcessCLM hB T t φ)).sub
+      (Lp.memLp (itoProcessCLM hB T s φ))
     have hAm : MemLp (fun ω ↦ A t ω - A s ω) 2 μ :=
       MemLp.of_bound ((((hX_meas t).sub (hX_meas s)).sub hI.aestronglyMeasurable).congr (by
         filter_upwards [hX t ht, hX s (hst.trans ht)] with ω h1 h2
@@ -422,7 +423,7 @@ theorem tendstoInMeasure_weighted_qv_adapted :
     ring
   refine LocalisationInMeasure.tendstoInMeasure_of_tendsto_integral_norm (fun n ↦ Integrable.sub
     (integrable_finsetSum _ fun k hk ↦ ?_) hW)
-    (tendsto_weighted_qv_adapted hB T hBmeas hadap hcont hbdd hA hX hw_adap hw_cont hw_bdd)
+    (tendsto_weighted_qv_adapted hB T hadap hcont hbdd hA hX hw_adap hw_cont hw_bdd)
   have hk' := Finset.mem_range.mp hk
   have hd := hΔ (unifPart_mono T n (Nat.le_succ k)) (unifPart_le_T hk')
   refine (hd.integrable_sq.const_mul Cw).mono'
@@ -442,7 +443,7 @@ theorem tendsto_qv_adapted :
     Tendsto (fun n : ℕ ↦ ∫ ω, |∑ k ∈ Finset.range n,
           (X (unifPart T n (k + 1)) ω - X (unifPart T n k) ω) ^ 2
         - ∫ s in Set.Ioc 0 T, σ s ω ^ 2 ∂ItoIntegralL2.timeMeasure| ∂μ) atTop (𝓝 0) := by
-  simpa using tendsto_weighted_qv_adapted hB T hBmeas hadap hcont hbdd hA hX
+  simpa using tendsto_weighted_qv_adapted hB T hadap hcont hbdd hA hX
     (w := fun _ _ ↦ (1 : ℝ)) (fun _ ↦ stronglyMeasurable_const)
         (Eventually.of_forall fun _ ↦ continuousOn_const)
     (Cw := 1) fun _ _ ↦ abs_one.le

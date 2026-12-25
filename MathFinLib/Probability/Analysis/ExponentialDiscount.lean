@@ -66,8 +66,6 @@ identity as `rate_eq_neg_log_deriv` below.
   `survivalFromIntensity_const`: it is the survival of a constant intensity.
 * `intervalIntegral_exp_neg_mul`: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ`.
 * `hasDerivAt_exp_neg_mul_add_integral`: the solution of `y' = f − κ y` by an integrating factor.
-* `discount_pos`: `exp(-H) > 0` always (so all five discount/survival
-  quantities are positive).
 
 ## Tags
 
@@ -99,13 +97,6 @@ theorem rate_eq_neg_log_deriv {H : ℝ → ℝ} {H' t : ℝ}
     funext s; rw [Real.log_exp, neg_neg]
   rw [h_eq]
   exact hH
-
-/-- Universal discount/survival positivity: `0 < exp(−H)` for any `H`.
-
-Underpins `survival_pos` (constant-hazard credit), `hazardSurvival_pos`
-(time-varying hazard), `survivalFromForce_pos` (mortality), and the
-implicit positivity of the BS discount factor `exp(−rT)`. -/
-lemma discount_pos (H : ℝ) : 0 < Real.exp (-H) := Real.exp_pos _
 
 /-- **Cumulative intensity** `∫₀ᵗ r(u) du` — the domain-neutral cumulative of a
 rate/intensity/force. The single definition that the actuarial cumulative force

@@ -96,7 +96,7 @@ theorem IsIncreasingProcess.stoppedProcess (hA : IsIncreasingProcess 𝓕 A)
     {σ : Ω → WithTop ℝ≥0} (hσ : IsStoppingTime 𝓕 σ) :
     IsIncreasingProcess 𝓕 (MeasureTheory.stoppedProcess A σ) where
   adapted := stronglyAdapted_stoppedProcess hA.adapted hA.rightContinuous hσ
-  continuous ω := continuous_stoppedProcess hA.continuous σ ω
+  continuous ω := (hA.continuous ω).stoppedProcess σ
   zero ω := by simp only [MeasureTheory.stoppedProcess, untopA_min_zero, hA.zero]
   mono ω _ _ hst := hA.mono ω <|
     WithTop.untopA_mono (ne_top_of_le_ne_top WithTop.coe_ne_top (min_le_left _ _))
@@ -253,7 +253,7 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
     isLocalizingSequence_exitTime_succ (fun t ↦ (had t).measurable) hc
   set N : ℕ → ℝ≥0 → Ω → ℝ := fun n ↦ stoppedProcess M (σ n) with hN
   have hNm (n : ℕ) : Martingale (N n) 𝓕 P := martingale_stoppedProcess_exitTime hM had hc h0 n
-  have hNc (n : ℕ) (ω : Ω) : Continuous fun t ↦ N n t ω := continuous_stoppedProcess hc _ ω
+  have hNc (n : ℕ) (ω : Ω) : Continuous fun t ↦ N n t ω := (hc ω).stoppedProcess _
   have hN0 (n : ℕ) (ω : Ω) : N n 0 ω = 0 := by
     simp only [hN, stoppedProcess, untopA_min_zero, h0]
   -- the bracket of each stopped martingale
@@ -356,7 +356,7 @@ theorem exists_isLocalBracket [IsProbabilityMeasure P] [𝓕.IsComplete P]
   have h0' (ω : Ω) : M 0 ω ^ 2 - A 0 ω = 0 := by simp [h0, hA0]
   rw [stoppedProcess_indicator_of_zero (X := fun t ω ↦ M t ω ^ 2 - A t ω) h0']
   exact ⟨(hbr n).martingale, fun ω ↦
-    (((hNc n ω).pow 2).sub (continuous_stoppedProcess hAc _ ω)).isCadlag⟩
+    (((hNc n ω).pow 2).sub ((hAc ω).stoppedProcess _)).isCadlag⟩
 
 /-- Stopping a local bracket at the exit times gives brackets of the stopped martingales. -/
 theorem IsLocalBracket.isBracket_exitTime [IsProbabilityMeasure P] [𝓕.IsComplete P]
@@ -592,11 +592,11 @@ theorem martingale_mul_stopped_sub [IsProbabilityMeasure P] {X Y A : ℝ≥0 →
     rw [norm_mul]
     exact mul_le_mul h1 h2 (norm_nonneg _) ((norm_nonneg _).trans h1)
   have m1 := martingale_stopped_mul_sub_stopped hXτ.stronglyAdapted
-    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hYτ
-    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hρ (hbd hCX)
+    (fun ω ↦ (hXc ω).stoppedProcess τ) hYτ
+    (fun ω ↦ (hYc ω).stoppedProcess τ') hρ (hbd hCX)
   have m2 := martingale_stopped_mul_sub_stopped hYτ.stronglyAdapted
-    (fun ω ↦ continuous_stoppedProcess hYc τ' ω) hXτ
-    (fun ω ↦ continuous_stoppedProcess hXc τ ω) hρ (hbd hCY)
+    (fun ω ↦ (hYc ω).stoppedProcess τ') hXτ
+    (fun ω ↦ (hXc ω).stoppedProcess τ) hρ (hbd hCY)
   rw [eX, eY] at m1 m2
   convert (m0.add m1).add m2 using 1
   funext t ω

@@ -84,7 +84,7 @@ blurb = "integration against Brownian motion: the Itô integral and formula, Gir
 modules = ["MathFinLib.Probability.Brownian"]
 subjects = ["MSC 60H05", "MSC 60H10", "MSC 60J65"]
 landmarks = [
-  "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.ItoIntegralCovariation.itoIsometry",
+  "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM",
   "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
   "MathFinLib.HasItoDifferential.mul",
   "MathFinLib.isFilteredPreBrownian_of_novikov",

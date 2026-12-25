@@ -95,7 +95,7 @@ open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
 open MathFinLib.FilteredIto.CommonPredictable
   (timeMeasureT trimMeasureT ae_ae_of_ae_trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal
 
 variable {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -842,7 +842,7 @@ private lemma exists_isBSDESolution_const (hrep : HasPredictableRepresentation h
     filter_upwards [hvle i] with ω hω using pow_le_pow_left₀ zero_le hω 2
   choose x η hx hη using fun i ↦ hrep _ (hFL i) ((hF i).add (hvT i))
   choose σ hσ hσT hσ2 using fun i j ↦
-    exists_localItoMod_eq_itoIntegralCLMT h0 (hB.filtered j) (hBc j) (η i j)
+    exists_localItoMod_eq_itoIntegralCLM h0 (hB.filtered j) (hBc j) (η i j)
   -- the solution, first without a continuous version
   let X (i : ι) (t : ℝ≥0) (ω : Ω) : ℝ := x i ω - driftPath (v i) t ω
     + ∑ j, localItoMod (hB.filtered j) (hσ i j) t ω
@@ -859,7 +859,7 @@ private lemma exists_isBSDESolution_const (hrep : HasPredictableRepresentation h
       fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ rfl
   have hXT (i : ι) : ∀ᵐ ω ∂μ, Y₀ i T ω = ξ ω i := by
     filter_upwards [hη i, hFe i, ae_all_iff.2 (hσT i),
-      Lp.coeFn_finsetSum Finset.univ fun j ↦ itoIntegralCLMT (hB.filtered j) T (η i j), hYe i]
+      Lp.coeFn_finsetSum Finset.univ fun j ↦ itoIntegralCLM (hB.filtered j) T (η i j), hYe i]
       with ω h1 h2 h3 h4 h5
     rw [h5 T le_rfl]
     simp only [X, h3]

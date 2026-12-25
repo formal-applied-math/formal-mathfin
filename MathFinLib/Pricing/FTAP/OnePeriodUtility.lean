@@ -14,6 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
+public import Mathlib.Probability.Distributions.Exponential
 
 /-!
 # Utility maximisation and no arbitrage in one period
@@ -828,13 +829,6 @@ lemma strictConcaveOn_neg_exp_neg_mul (hγ : 0 < γ) :
 lemma strictMono_neg_exp_neg_mul (hγ : 0 < γ) : StrictMono fun x ↦ -Real.exp (-(γ * x)) :=
   fun _ _ h ↦ neg_lt_neg (Real.exp_lt_exp.2 (neg_lt_neg (mul_lt_mul_of_pos_left h hγ)))
 
-/-- The marginal utility of `x ↦ -e^{-γx}` is `γ e^{-γx}`. -/
-lemma hasDerivAt_neg_exp_neg_mul (γ x : ℝ) :
-    HasDerivAt (fun x ↦ -Real.exp (-(γ * x))) (γ * Real.exp (-(γ * x))) x := by
-  have h : HasDerivAt (fun x ↦ -(γ * x)) (-γ) x := by
-    simpa using ((hasDerivAt_id' x).const_mul γ).fun_neg
-  exact h.exp.fun_neg.congr_deriv (by ring)
-
 /-- The exponential utility is bounded above, by `0`. -/
 lemma bddAbove_range_neg_exp_neg_mul (γ : ℝ) :
     BddAbove (range fun x ↦ -Real.exp (-(γ * x))) :=
@@ -851,9 +845,10 @@ theorem isOptimalPortfolio_neg_exp_iff_isCentringMeasure_tilted [NeZero P]
   have hsplit (x : ℝ) : Real.exp (-(γ * (w + x))) = Real.exp (-(γ * w)) * Real.exp (-(γ * x)) := by
     rw [← Real.exp_add]; ring_nf
   have hderiv : deriv (fun x ↦ -Real.exp (-(γ * x))) = fun x ↦ γ * Real.exp (-(γ * x)) :=
-    funext fun x ↦ (hasDerivAt_neg_exp_neg_mul γ x).deriv
+    funext fun x ↦ ProbabilityTheory.hasDerivAt_neg_exp_mul_exp.deriv
   rw [isOptimalPortfolio_iff_isCentringMeasure hY (strictConcaveOn_neg_exp_neg_mul hγ).concaveOn
-    (strictMono_neg_exp_neg_mul hγ) (fun x ↦ (hasDerivAt_neg_exp_neg_mul γ x).differentiableAt)
+    (strictMono_neg_exp_neg_mul hγ)
+    (fun x ↦ ProbabilityTheory.hasDerivAt_neg_exp_mul_exp.differentiableAt)
     (hfin.mono fun θ' h ↦ by
       simpa only [hsplit, ← neg_mul (Real.exp _)] using h.const_mul (-Real.exp (-(γ * w)))),
     Measure.tilted]

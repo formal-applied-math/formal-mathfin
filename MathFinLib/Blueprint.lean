@@ -12,7 +12,6 @@ import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
-import MathFinLib.Probability.Brownian.Ito.ItoIntegralCLM
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
@@ -857,31 +856,23 @@ attribute [blueprint "thm:quadratic-variation"
   pricing. -/)]
   MathFinLib.QuadraticVariationL2.tendsto_qv
 
-attribute [blueprint "def:ito-integral-clm"
-  (title := "Itô integral and Itô isometry")
-  (statement := /-- For a real Brownian motion $B$ and a horizon $T$, the Itô integral is a
-  linear isometry from the predictable $L^2(P \otimes dt)$ integrands on $[0,T]$ into
-  $L^2(P)$: $E[(\int_0^T \varphi\,dB)^2] = E\int_0^T \varphi_t^2\,dt$. It extends the
-  elementary integral of simple processes by density (Dynkin $\pi$-$\lambda$ on predictable
-  rectangles) and `LinearMap.extendOfNorm`; on adapted simple integrands the cross terms of
-  the isometry vanish by the weak Markov property, which is where Itô departs from Wiener. The
-  Wiener integral of a deterministic integrand is the special case. -/)]
-  MathFinLib.ItoIntegralCovariation.itoIsometry
-
 attribute [blueprint "def:full-horizon-ito-integral"
-  (title := "Itô integral on the half-line for a supplied filtration")
-  (statement := /-- For a Brownian motion on a supplied filtration, the increment-sum map on
-  adapted simple processes extends by density to a linear isometry from the predictable
-  square-integrable kernels on $[0,\infty)$ into $L^2$ of the probability space. -/)]
+  (title := "Itô integral on the half-line")
+  (statement := /-- Let $B$ be a Brownian motion relative to a filtration: adapted to it, with
+  increments independent of the past. The integral of a simple process is
+  $\sum_i \xi_i (B_{t_{i+1}}-B_{t_i})$. It extends by density to a linear isometry from the
+  predictable square-integrable integrands on $[0,\infty)$ into $L^2(P)$. -/)]
   MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
 
-attribute [blueprint "def:common-filtration-ito-integral"
-  (title := "Filtered Brownian Itô integral")
-  (statement := /-- For a Brownian motion on a supplied filtration, extend the increment-sum
-  map by density to an isometry on the predictable square-integrable kernels on $[0,\infty)$.
-  The terminal integral on $[0,T]$ is this isometry after extension by zero off $(0,T]$.
-  The natural Brownian filtration gives the corresponding scalar instance. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLMT
+attribute [blueprint "def:ito-integral-clm"
+  (title := "Itô integral and Itô isometry")
+  (statement := /-- For a Brownian motion $B$ relative to a filtration and a horizon $T$, the Itô
+  integral is a linear isometry from the predictable $L^2(P \otimes dt)$ integrands on $[0,T]$
+  into $L^2(P)$: $E[(\int_0^T \varphi\,dB)^2] = E\int_0^T \varphi_t^2\,dt$. It is the integral on
+  the half-line of the integrand extended by zero. On simple integrands the cross terms of the
+  isometry vanish because the increments of $B$ are independent of the past, and the Wiener
+  integral of a deterministic integrand is a special case. -/)]
+  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula for Brownian motion")
@@ -913,18 +904,18 @@ attribute [blueprint "def:continuous-doleans-exponential"
 
 attribute [blueprint "thm:girsanov-brownian-characterisation"
   (title := "Girsanov's theorem")
-  (statement := /-- Let $\theta$ be predictable for the natural filtration of a Brownian motion
-  $B$ with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$, $\theta$ in $L^2$ on $[0,T]$.
+  (statement := /-- Let $B$ be a Brownian motion relative to a filtration and let $\theta$ be
+  predictable for that filtration, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds)<\infty$, $\theta$ in $L^2$ on $[0,T]$.
   Under $Q=Z_T\,\mu$, $Z_T$ the Doléans density of $-\theta$, the drift-corrected process
-  $B+\int_0^{\cdot\wedge T}\theta\,ds$ is a pre-Brownian motion for the natural filtration of $B$
-  on all of $[0,\infty)$. The measure depends on $T$. Bounded $\theta$ is the special case
+  $B+\int_0^{\cdot\wedge T}\theta\,ds$ is a pre-Brownian motion relative to the same
+  filtration on all of $[0,\infty)$. The measure depends on $T$. Bounded $\theta$ is the special case
   `Btheta_isFilteredPreBrownian_predictable_of_bdd`. -/)]
   MathFinLib.isFilteredPreBrownian_of_novikov
 
 attribute [blueprint "thm:girsanov-continuous-emm"
   (title := "Girsanov EMM from the Itô tower")
-  (statement := /-- Let $\theta$ be a market price of risk, predictable for the natural filtration
-  of a Brownian motion $B$, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
+  (statement := /-- Let $\theta$ be a market price of risk, predictable for a filtration relative
+  to which $B$ is a Brownian motion, with $\mathbb{E}\exp(\tfrac12\int_0^T\theta^2\,ds) < \infty$, and
   $Q = Z_T\,\mu$ for the Doléans density $Z_T$ built from the Itô integral of $\theta$. Then
   $Q \approx \mu$ and the discounted price $S_0\exp(\sigma B^\theta_t - \tfrac12\sigma^2 t)$,
   $B^\theta = B + \int_0^{\cdot}\theta\,ds$, is a $Q$-martingale on $[0,T]$: the continuous-time
@@ -936,12 +927,12 @@ attribute [blueprint "thm:girsanov-continuous-emm"
 attribute [blueprint "thm:ito-integral-martingale"
   (title := "General-integrand Itô process is a martingale")
   (statement := /-- For a general predictable $L^2$ integrand $\varphi$ on $[0,T]$, the Itô
-  integral process $t \mapsto \int_0^t \varphi\,dB$, taken with an $\mathcal{F}^B_t$-measurable
-  representative at each time, is a `Martingale` in Mathlib's bundled sense for the filtration
-  of the Brownian motion, at all times $t \ge 0$. It is the object on which the gains-martingale
+  integral process $t \mapsto \int_0^t \varphi\,dB$, taken with an $\mathcal{F}_t$-measurable
+  representative at each time, is a `Martingale` in Mathlib's bundled sense, at all times
+  $t \ge 0$, for any filtration $\mathcal{F}$ relative to which $B$ is a Brownian motion. It is the object on which the gains-martingale
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
-  are not claimed continuous here; the continuous modification is the local-martingale
-  statement. -/)]
+  are not claimed continuous here; a version with every path continuous is
+  `exists_continuous_martingale_itoProcessCLM`. -/)]
   MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
 
 attribute [blueprint "thm:bracket-quadratic-variation"
@@ -1017,7 +1008,7 @@ attribute [blueprint "thm:local-martingale-iff-zero-drift"
   drift integral of a continuous rate has locally bounded variation, so the uniqueness of the
   decomposition applies, and a continuous rate with vanishing primitive vanishes. The statement is
   abstract in $M$ and needs the filtration to be $P$-complete; its instance at the library's Itô
-  process, on a finite horizon and for the null-augmented Brownian filtration, is
+  process, on a finite horizon and for a filtration that contains the null sets at time zero, is
   \texttt{thm:ito-process-local-martingale-iff-zero-drift}. -/)]
   MathFinLib.DriftUniqueness.isLocalMartingale_iff_drift_eq_zero
 
@@ -5881,7 +5872,7 @@ attribute [blueprint "def:brownian-family"
 
 attribute [blueprint "thm:martingale-representation-vector"
   (title := "Martingale representation for several Brownian motions")
-  (uses := ["def:brownian-family", "def:common-filtration-ito-integral"])
+  (uses := ["def:brownian-family", "def:ito-integral-clm"])
   (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions with continuous
   paths and $\mathcal G$ their joint natural filtration. Every $F\in L^2(\mathcal G_T)$ is
   $E[F]+\sum_j\int_0^T\varphi_j\,dB^j$ for a unique family of predictable $L^2$ integrands. In
@@ -5939,7 +5930,7 @@ attribute [blueprint "thm:vector-brownian-market-completeness"
 
 attribute [blueprint "thm:ito-formula-family-random-start"
   (title := "Itô's formula from a random start on a Brownian family")
-  (uses := ["def:common-filtration-ito-integral", "def:brownian-family"])
+  (uses := ["def:ito-integral-clm", "def:brownian-family"])
   (statement := /-- A continuous finite-dimensional Itô process with a random initial
   state and predictable square-integrable diffusion kernels satisfies the $C^2$
   change-of-variables formula almost surely for all times on a finite horizon. The first
@@ -5950,7 +5941,7 @@ attribute [blueprint "thm:ito-formula-family-random-start"
 
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")
-  (uses := ["def:common-filtration-ito-integral"])
+  (uses := ["def:ito-integral-clm"])
   (statement := /-- Suppose a predictable integrand has finite squared time integral on
   every path through the horizon. Stop it at successive levels of this integral.
   Each stopped integrand is square-integrable in the predictable

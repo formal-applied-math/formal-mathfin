@@ -43,7 +43,7 @@ said about filtrations larger than `𝒢`. Integrable variables and local martin
 
 ## Main results
 
-* `exists_itoIntegralCLMT_eq_doleans_band`, `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`:
+* `exists_itoIntegralCLM_eq_doleans_band`, `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one`:
   Doléans exponentials of step integrands as sums of integrals.
 * `existsUnique_sum_itoIntegral_representation`: the representation of a terminal variable.
 * `vector_martingale_representation`: the representation of a martingale.
@@ -70,12 +70,11 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm
-  itoIntegralCLMT_simpleAssembly)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
+  itoIntegralCLM_simpleAssembly)
+open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_ae_eq_condExp)
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -108,43 +107,38 @@ lemma integral_sub_lpConst_integral (F : Lp ℝ 2 μ) :
 motion `W` of `ℱ` with continuous paths, `M_t = exp(σW_t − σ²t/2)` and `a ≤ b ≤ T`, the
 increment `M_b − M_a` is the Itô integral over `[0,T]` of an `ℱ`-predictable integrand
 vanishing up to time `a`. -/
-theorem exists_itoIntegralCLMT_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
+theorem exists_itoIntegralCLM_eq_doleans_band {W : ℝ≥0 → Ω → ℝ}
     (hW : IsFilteredPreBrownian W ℱ μ) (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω)
     (a b T : ℝ≥0) (hab : a ≤ b) (hbT : b ≤ T) (σ : ℝ) :
     ∃ φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ a → φ p = 0) ∧
       (fun ω ↦ Real.exp (σ * W b ω - σ ^ 2 * (b : ℝ) / 2)
           - Real.exp (σ * W a ω - σ ^ 2 * (a : ℝ) / 2))
-        =ᵐ[μ] ⇑(itoIntegralCLMT hW T φ) := by
+        =ᵐ[μ] ⇑(itoIntegralCLM hW T φ) := by
   have haT : a ≤ T := hab.trans hbT
   have hWm := hW.measurable_eval
   obtain ⟨ψ, -, hψ⟩ := constDoleans_sub_one_mem_range hW hWc T σ
   have hproc (u : ℝ≥0) (huT : u ≤ T) : ⇑(itoProcessCLM hW T u ψ)
       =ᵐ[μ] fun ω ↦ Real.exp (σ * W u ω - σ ^ 2 * (u : ℝ) / 2) - 1 := by
-    have hcond : ⇑(itoProcessCLM hW T u ψ) =ᵐ[μ] μ[⇑(itoIntegralCLMT hW T ψ) | ℱ u] := by
-      rw [FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2 hW T u ψ]
-      have h := (Lp.memLp (itoIntegralCLMT hW T ψ)).condExpL2_ae_eq_condExp (𝕜 := ℝ) (ℱ.le u)
-      rwa [Lp.toLp_coeFn] at h
-    have := hW
-    refine hcond.trans ((condExp_congr_ae hψ.symm).trans ?_)
+    refine (itoProcessCLM_ae_eq_condExp hW T u ψ).trans ((condExp_congr_ae hψ.symm).trans ?_)
     exact ((IsFilteredPreBrownian.waldExponential_isMartingale σ).sub
       (martingale_const _ _ 1)).2 u T huT
-  set φ := FilteredIto.CommonLocality.restrictAfterCLM T a hWm ψ
-    - FilteredIto.CommonLocality.restrictAfterCLM T b hWm ψ with hφ
+  set φ := FilteredIto.CommonLocality.restrictAfterCLM T a ψ
+    - FilteredIto.CommonLocality.restrictAfterCLM T b ψ with hφ
   refine ⟨φ, ?_, ?_⟩
-  · filter_upwards [Lp.coeFn_sub (FilteredIto.CommonLocality.restrictAfterCLM T a hWm ψ)
-        (FilteredIto.CommonLocality.restrictAfterCLM T b hWm ψ),
-      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T a hWm ψ,
-      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T b hWm ψ] with p h1 h2 h3 hpa
+  · filter_upwards [Lp.coeFn_sub (FilteredIto.CommonLocality.restrictAfterCLM T a ψ)
+        (FilteredIto.CommonLocality.restrictAfterCLM T b ψ),
+      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T a ψ,
+      FilteredIto.CommonLocality.coeFn_restrictAfterCLM T b ψ] with p h1 h2 h3 hpa
     rw [hφ, h1, Pi.sub_apply, h2, h3, ite_eq_right (not_lt.mpr hpa),
       ite_eq_right (not_lt.mpr (hpa.trans hab)), sub_self]
   · rw [hφ, map_sub,
-      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T a haT hWm ψ,
-      FilteredIto.CommonLocality.itoIntegralCLMT_restrictAfterCLM hW T b hbT hWm ψ]
-    filter_upwards [Lp.coeFn_sub (itoIntegralCLMT hW T ψ - itoProcessCLM hW T a ψ)
-        (itoIntegralCLMT hW T ψ - itoProcessCLM hW T b ψ),
-      Lp.coeFn_sub (itoIntegralCLMT hW T ψ) (itoProcessCLM hW T a ψ),
-      Lp.coeFn_sub (itoIntegralCLMT hW T ψ) (itoProcessCLM hW T b ψ),
+      FilteredIto.CommonLocality.itoIntegralCLM_restrictAfterCLM hW T a haT ψ,
+      FilteredIto.CommonLocality.itoIntegralCLM_restrictAfterCLM hW T b hbT ψ]
+    filter_upwards [Lp.coeFn_sub (itoIntegralCLM hW T ψ - itoProcessCLM hW T a ψ)
+        (itoIntegralCLM hW T ψ - itoProcessCLM hW T b ψ),
+      Lp.coeFn_sub (itoIntegralCLM hW T ψ) (itoProcessCLM hW T a ψ),
+      Lp.coeFn_sub (itoIntegralCLM hW T ψ) (itoProcessCLM hW T b ψ),
       hproc a haT, hproc b hbT] with ω h1 h2 h3 ha hb
     rw [h1, Pi.sub_apply, h2, h3, Pi.sub_apply, Pi.sub_apply, ha, hb]
     ring
@@ -180,7 +174,7 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
     {s : ℕ → ℝ≥0} (hs : Monotone s) (g : J → ℕ → ℝ) (N : ℕ) (hsN : s N ≤ T) :
     ∃ φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (fun ω ↦ (∏ j, stepDoleansExp (B j) s (g j) N ω) - 1)
-        =ᵐ[μ] ⇑(∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) := by
+        =ᵐ[μ] ⇑(∑ j, itoIntegralCLM (h.filtered j) T (φ j)) := by
   induction N with
   | zero =>
     refine ⟨0, ?_⟩
@@ -218,7 +212,7 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
     have hWc (ω : Ω) : Continuous fun u : ℝ≥0 ↦ W u ω :=
       continuous_finsetSum _ fun j _ ↦ (hBcont j ω).const_mul _
     obtain ⟨χ, hχ0, hχ⟩ :=
-      exists_itoIntegralCLMT_eq_doleans_band hW hWc (s n) (s (n + 1)) T hstep hsN r
+      exists_itoIntegralCLM_eq_doleans_band hW hWc (s n) (s (n + 1)) T hstep hsN r
     set Z : Ω → ℝ := fun ω ↦ D n ω * Real.exp (-(r * W (s n) ω) + r ^ 2 * (s n : ℝ) / 2)
       with hZdef
     have halg (ω : Ω) : Z ω * (Real.exp (r * W (s (n + 1)) ω - r ^ 2 * (s (n + 1) : ℝ) / 2)
@@ -253,21 +247,21 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
           (hBm (hs (Nat.le_of_succ_le hk1)))).const_mul _).sub measurable_const)
       exact hDm.mul (Real.measurable_exp.comp
         (((hW.stronglyAdapted (s n)).measurable.const_mul r).neg.add_const _))
-    have hZI : MemLp (fun ω ↦ Z ω * itoIntegralCLMT hW T χ ω) 2 μ := by
+    have hZI : MemLp (fun ω ↦ Z ω * itoIntegralCLM hW T χ ω) 2 μ := by
       refine (memLp_congr_ae ?_).mp
         ((memLp_prod_stepDoleans h.law s g (n + 1)).sub (memLp_prod_stepDoleans h.law s g n))
       filter_upwards [hχ] with ω hω
       rw [Pi.sub_apply, ← hω, halg ω]
-    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLMT_smul_of_memLp hW T (s n)
-      hW.measurable_eval Z hZm χ hχ0 hZI
+    obtain ⟨ψ, -, hψ⟩ := FilteredIto.CommonLocality.itoIntegralCLM_smul_of_memLp hW T
+        (s n) Z hZm χ hχ0 hZI
     refine ⟨fun j ↦ φ j + c j • ψ, ?_⟩
-    have hsum : ∑ j, itoIntegralCLMT (h.filtered j) T (φ j + c j • ψ)
-        = (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) + itoIntegralCLMT hW T ψ := by
+    have hsum : ∑ j, itoIntegralCLM (h.filtered j) T (φ j + c j • ψ)
+        = (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) + itoIntegralCLM hW T ψ := by
       simp only [map_add, map_smul, Finset.sum_add_distrib]
-      rw [← h.itoIntegralCLMT_linearCombination c hc T ψ]
+      rw [← h.itoIntegralCLM_linearCombination c hc T ψ]
     rw [hsum]
-    filter_upwards [Lp.coeFn_add (∑ j, itoIntegralCLMT (h.filtered j) T (φ j))
-      (itoIntegralCLMT hW T ψ), hφ, hψ, hχ] with ω h1 h2 h3 h4
+    filter_upwards [Lp.coeFn_add (∑ j, itoIntegralCLM (h.filtered j) T (φ j))
+      (itoIntegralCLM hW T ψ), hφ, hψ, hχ] with ω h1 h2 h3 h4
     rw [h1, Pi.add_apply, ← h2, h3, ← h4, halg ω]
     change D (n + 1) ω - 1 = D n ω - 1 + (D (n + 1) ω - D n ω)
     ring
@@ -278,17 +272,17 @@ theorem exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one [Fintype J]
 isometry from the `ℓ²`-sum of the integrand spaces into `L²(μ)`. -/
 def vectorItoIsometry [Fintype J] (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0) :
     PiLp 2 (fun _ : J ↦ Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) →ₗᵢ[ℝ] Lp ℝ 2 μ where
-  toFun φ := ∑ j, itoIntegralCLMT (h.filtered j) T (φ j)
+  toFun φ := ∑ j, itoIntegralCLM (h.filtered j) T (φ j)
   map_add' φ ψ := by simp [Finset.sum_add_distrib]
   map_smul' c φ := by simp [Finset.smul_sum]
   norm_map' φ := by
     refine (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
-    change ‖∑ j, itoIntegralCLMT (h.filtered j) T (φ j)‖ ^ 2 = ‖φ‖ ^ 2
-    rw [h.norm_sum_itoIntegralCLMT_sq, PiLp.norm_sq_eq_of_L2]
+    change ‖∑ j, itoIntegralCLM (h.filtered j) T (φ j)‖ ^ 2 = ‖φ‖ ^ 2
+    rw [h.norm_sum_itoIntegralCLM_sq, PiLp.norm_sq_eq_of_L2]
 
 @[simp] lemma vectorItoIsometry_apply [Fintype J] (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : PiLp 2 (fun _ : J ↦ Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))) :
-    vectorItoIsometry h T φ = ∑ j, itoIntegralCLMT (h.filtered j) T (φ j) := rfl
+    vectorItoIsometry h T φ = ∑ j, itoIntegralCLM (h.filtered j) T (φ j) := rfl
 
 /-- A sum of Itô integrals over `[0,T]` is `ℱ T`-measurable. -/
 lemma vectorItoIsometry_mem_lpMeas [Fintype J] (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
@@ -305,7 +299,7 @@ lemma integral_vectorItoIsometry [Fintype J] (h : IsBrownianFamily B ℱ μ) (T 
   rw [← inner_lpConst_one_left, vectorItoIsometry_apply, inner_sum]
   refine Finset.sum_eq_zero fun j _ ↦ ?_
   rw [inner_lpConst_one_left]
-  exact FilteredIto.CommonProcessGeneral.integral_itoIntegralCLMT (h.filtered j) T (φ j)
+  exact FilteredIto.CommonProcessGeneral.integral_itoIntegralCLM (h.filtered j) T (φ j)
 
 /-! ### The representation theorem on the joint filtration -/
 
@@ -350,7 +344,7 @@ theorem mem_range_vectorItoIsometry_of_centered (F : Lp ℝ 2 μ)
       ∫ ω, z ω * ∏ j, stepDoleansExp (B j) s (g j) N ω ∂μ = 0 := by
     obtain ⟨χ, hχ⟩ :=
       exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one h hBcont T hs g N hsN.le
-    set X : Lp ℝ 2 μ := ∑ j, itoIntegralCLMT (h.filtered j) T (χ j) with hX
+    set X : Lp ℝ 2 μ := ∑ j, itoIntegralCLM (h.filtered j) T (χ j) with hX
     have hXz : ∫ ω, X ω * z ω ∂μ = 0 := by
       rw [← inner_eq_integral_mul]
       exact (Submodule.mem_orthogonal _ z).mp hz _ ⟨WithLp.toLp 2 χ, rfl⟩
@@ -372,7 +366,7 @@ vector `φ` of predictable integrands. -/
 theorem existsUnique_sum_itoIntegral_representation (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
-      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (φ j)) ω := by
+      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + (∑ j, itoIntegralCLM (h.filtered j) T (φ j)) ω := by
   obtain ⟨ψ, hψ⟩ := mem_range_vectorItoIsometry_of_centered h hBcont T
     (F - Lp.const 2 μ (∫ x, F x ∂μ))
     (mem_lpMeas_iff_aestronglyMeasurable.mp <|
@@ -382,10 +376,10 @@ theorem existsUnique_sum_itoIntegral_representation (F : Lp ℝ 2 μ)
           (stronglyMeasurable_const.aestronglyMeasurable.congr (Lp.coeFn_const 2 μ _).symm)))
     (integral_sub_lpConst_integral F)
   have hval : (⇑F : Ω → ℝ) =ᵐ[μ] fun ω ↦
-      (∫ x, F x ∂μ) + (∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)) ω := by
-    have h1 : (⇑(∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)) : Ω → ℝ)
+      (∫ x, F x ∂μ) + (∑ j, itoIntegralCLM (h.filtered j) T (ψ j)) ω := by
+    have h1 : (⇑(∑ j, itoIntegralCLM (h.filtered j) T (ψ j)) : Ω → ℝ)
         =ᵐ[μ] fun ω ↦ F ω - ∫ x, F x ∂μ := by
-      rw [show ∑ j, itoIntegralCLMT (h.filtered j) T (ψ j)
+      rw [show ∑ j, itoIntegralCLM (h.filtered j) T (ψ j)
         = F - Lp.const 2 μ (∫ x, F x ∂μ) from hψ]
       exact coeFn_sub_lpConst_integral F
     filter_upwards [h1] with ω hω
@@ -438,7 +432,7 @@ def vectorItoIsometryEquiv :
 @[simp] lemma coe_vectorItoIsometryEquiv
     (φ : PiLp 2 (fun _ : J ↦ Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)))) :
     (vectorItoIsometryEquiv h hBcont T φ : Lp ℝ 2 μ)
-      = ∑ j, itoIntegralCLMT (h.filtered j) T (φ j) := rfl
+      = ∑ j, itoIntegralCLM (h.filtered j) T (φ j) := rfl
 
 /-- **Martingale representation for several Brownian motions, process form.** A
 `𝒢`-martingale with `M_T ∈ L²` is, at every `t ≤ T`, its initial value plus the sum of the
@@ -450,7 +444,7 @@ theorem vector_martingale_representation (M : ℝ≥0 → Ω → ℝ)
         M 0 ω + (∑ j, itoProcessCLM (h.filtered j) T t (φ j)) ω := by
   obtain ⟨φ, hφ, -⟩ := existsUnique_sum_itoIntegral_representation h hBcont T (hMT.toLp (M T))
     ((hM.1 T).aestronglyMeasurable.congr hMT.coeFn_toLp.symm)
-  set X : Lp ℝ 2 μ := ∑ j, itoIntegralCLMT (h.filtered j) T (φ j) with hX
+  set X : Lp ℝ 2 μ := ∑ j, itoIntegralCLM (h.filtered j) T (φ j) with hX
   set m : ℝ := ∫ x, (hMT.toLp (M T)) x ∂μ with hm
   have hsum (t : ℝ≥0) : ∑ j, itoProcessCLM (h.filtered j) T t (φ j)
       = (condExpL2 ℝ ℝ ((jointNatFiltration hBmeas).le t) X : Lp ℝ 2 μ) := by
@@ -491,7 +485,7 @@ theorem existsUnique_itoIntegral_representation_of_unique [Unique J]
     (hBcont : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) (T : ℝ≥0) (F : Lp ℝ 2 μ)
     (hFmeas : AEStronglyMeasurable[jointNatFiltration hBmeas T] (⇑F) μ) :
     ∃! φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (jointNatFiltration hBmeas)),
-      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLMT (h.filtered default) T φ ω := by
+      (⇑F) =ᵐ[μ] fun ω ↦ (∫ x, F x ∂μ) + itoIntegralCLM (h.filtered default) T φ ω := by
   obtain ⟨φ, hφ, huniq⟩ := existsUnique_sum_itoIntegral_representation h hBcont T F hFmeas
   rw [Fintype.sum_unique] at hφ
   refine ⟨φ default, hφ, fun ψ hψ ↦ ?_⟩
@@ -509,10 +503,10 @@ sum equals it. -/
 theorem FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub
     (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0) {k : J} {S : Finset J} (hk : k ∉ S) (a : ℝ)
     (ψ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) (χ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖ψ‖ ≤ ‖itoIntegralCLMT (h.filtered k) T ψ
-      - (Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLMT (h.filtered j) T (χ j))‖ := by
-  set X := itoIntegralCLMT (h.filtered k) T ψ with hX
-  set Y := Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLMT (h.filtered j) T (χ j) with hY
+    ‖ψ‖ ≤ ‖itoIntegralCLM (h.filtered k) T ψ
+      - (Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLM (h.filtered j) T (χ j))‖ := by
+  set X := itoIntegralCLM (h.filtered k) T ψ with hX
+  set Y := Lp.const 2 μ a + ∑ j ∈ S, itoIntegralCLM (h.filtered j) T (χ j) with hY
   have hconst : ⟪X, Lp.const 2 μ a⟫_ℝ = 0 := by
     have ha : Lp.const 2 μ a = a • Lp.const 2 μ (1 : ℝ) := by
       refine Lp.ext ?_
@@ -521,13 +515,13 @@ theorem FilteredIto.CommonNoise.IsBrownianFamily.norm_le_norm_itoIntegral_sub
       rw [h1, h2, Pi.smul_apply, h3]
       simp
     rw [ha, real_inner_smul_right, real_inner_comm, inner_lpConst_one_left,
-      FilteredIto.CommonProcessGeneral.integral_itoIntegralCLMT (h.filtered k) T ψ, mul_zero]
+      FilteredIto.CommonProcessGeneral.integral_itoIntegralCLM (h.filtered k) T ψ, mul_zero]
   have horth : ⟪X, Y⟫_ℝ = 0 := by
     rw [hY, inner_add_right, hconst, zero_add, inner_sum]
     exact Finset.sum_eq_zero fun j hj ↦
       (h.pair (ne_of_mem_of_not_mem hj hk).symm).inner_itoIntegral T ψ (χ j)
   refine (pow_le_pow_iff_left₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).mp ?_
-  rw [norm_sub_sq_real, horth, hX, itoIntegralCLMT_norm, mul_zero, sub_zero]
+  rw [norm_sub_sq_real, horth, hX, itoIntegralCLM_norm, mul_zero, sub_zero]
   exact le_add_of_nonneg_right (sq_nonneg _)
 
 end MathFinLib

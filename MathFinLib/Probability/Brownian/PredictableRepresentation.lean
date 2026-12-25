@@ -48,7 +48,7 @@ open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.ItoLocalMartingale (condExp_sup_nulls)
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto
@@ -62,7 +62,7 @@ Brownian family. -/
 def HasPredictableRepresentation (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0) : Prop :=
   ∀ F : Ω → ℝ, MemLp F 2 μ → StronglyMeasurable[ℱ T] F →
     ∃ (x : Ω → ℝ) (φ : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)), StronglyMeasurable[ℱ 0] x ∧
-      F =ᵐ[μ] fun ω ↦ x ω + (∑ j, itoIntegralCLMT (hB.filtered j) T (φ j)) ω
+      F =ᵐ[μ] fun ω ↦ x ω + (∑ j, itoIntegralCLM (hB.filtered j) T (φ j)) ω
 
 /-- The joint natural filtration of a Brownian family with continuous paths has the predictable
 representation property. -/

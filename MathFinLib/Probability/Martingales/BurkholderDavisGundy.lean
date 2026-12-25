@@ -110,11 +110,11 @@ private theorem lintegral_sq_stopped_sub (hA : IsBracket 𝓕 P M A) (hM : Marti
       = ∫⁻ ω, ENNReal.ofReal
         (stoppedProcess A κ T ω - stoppedProcess (stoppedProcess A κ) τ T ω) ∂P := by
   have hU := martingale_stoppedProcess_of_zero hM hc h0 hκ
-  have hUc := continuous_stoppedProcess hc κ
+  have hUc (ω : Ω) := (hc ω).stoppedProcess κ
   have hU0 (ω : Ω) : stoppedProcess M κ 0 ω = 0 :=
     (stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ κ ω from bot_le)).trans (h0 ω)
   have hV := martingale_stoppedProcess_of_zero hU hUc hU0 hτ
-  have hVc := continuous_stoppedProcess hUc τ
+  have hVc (ω : Ω) := (hUc ω).stoppedProcess τ
   have hV0 (ω : Ω) : stoppedProcess (stoppedProcess M κ) τ 0 ω = 0 :=
     (stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ τ ω from bot_le)).trans (hU0 ω)
   have hBU := hA.stoppedProcess hc h0 hκ
@@ -220,9 +220,9 @@ private theorem measure_lt_runningSup_le (hA : IsBracket 𝓕 P M A) (hM : Marti
     rw [h8, stoppedProcess_eq_of_le hsκ]
   have hU := stronglyAdapted_stoppedProcess hM.stronglyAdapted
     (fun ω ↦ (hc ω).isCadlag.isRightContinuous) hκ
-  have hUc := continuous_stoppedProcess hc κ
+  have hUc (ω : Ω) := (hc ω).stoppedProcess κ
   have hV := stronglyAdapted_stoppedProcess hU (fun ω ↦ (hUc ω).isCadlag.isRightContinuous) hτ
-  have hVc := continuous_stoppedProcess hUc τ
+  have hVc (ω : Ω) := (hUc ω).stoppedProcess τ
   have h5 : (t : ℝ≥0∞) ^ 2 * P {ω | (2 : ℝ≥0) * t < runningSup (fun s ↦ M s ω) T ∧
         ENNReal.ofReal (A T ω) ^ (2 : ℝ)⁻¹ < δ * t}
       ≤ (t : ℝ≥0∞) ^ 2 * ((4 * δ ^ 2 : ℝ≥0) * P {ω | t ≤ runningSup (fun s ↦ M s ω) T}) :=
@@ -355,7 +355,7 @@ theorem IsLocalBracket.lintegral_runningSup_rpow_le (hA : IsLocalBracket 𝓕 P 
       ≤ bdgConst p * ∫⁻ ω, ENNReal.ofReal (A T ω) ^ (p / 2) ∂P := by
   obtain ⟨ρ, hρ, hMρ, hAρ, hC, hT⟩ := hA.exists_isBracket_stoppedProcess hM had hc h0
   have hm (n : ℕ) := measurable_runningSup_of_adapted (hMρ n).stronglyAdapted
-    (continuous_stoppedProcess hc _) T
+    (fun ω ↦ (hc ω).stoppedProcess _) T
   refine lintegral_le_of_ae_eventually_le (fun n ↦ ((hm n).pow_const p).aemeasurable)
     (ae_of_all _ fun ω ↦ (hT T ω).mono fun n hn ↦ ENNReal.rpow_le_rpow
       (runningSup_le fun s hs ↦ ?_) hp.le) fun n ↦ ?_
@@ -365,7 +365,7 @@ theorem IsLocalBracket.lintegral_runningSup_rpow_le (hA : IsLocalBracket 𝓕 P 
     have hAm : Measurable fun ω ↦ ENNReal.ofReal (stoppedProcess A (ρ n) T ω) ^ (2 : ℝ)⁻¹ :=
       ((((hAρ n).adapted T).mono (𝓕.le T)).measurable.ennreal_ofReal).pow_const _
     refine (lintegral_rpow_le_bdgConst_mul (hm n).aemeasurable hAm.aemeasurable hp fun δ t ht ↦
-      measure_lt_runningSup_le (hAρ n) (hMρ n) (continuous_stoppedProcess hc _)
+      measure_lt_runningSup_le (hAρ n) (hMρ n) (fun ω ↦ (hc ω).stoppedProcess _)
         (fun ω ↦ (stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ ρ n ω from
           bot_le)).trans (h0 ω)) hC T δ ht).trans ?_
     refine mul_le_mul_right (lintegral_mono fun ω ↦ ?_) _
@@ -384,7 +384,7 @@ theorem IsLocalBracket.lintegral_rpow_le (hA : IsLocalBracket 𝓕 P M A)
       ≤ bdgConst p * ∫⁻ ω, runningSup (fun t ↦ M t ω) T ^ p ∂P := by
   obtain ⟨ρ, hρ, hMρ, hAρ, hC, hT⟩ := hA.exists_isBracket_stoppedProcess hM had hc h0
   have hm (n : ℕ) := measurable_runningSup_of_adapted (hMρ n).stronglyAdapted
-    (continuous_stoppedProcess hc _) T
+    (fun ω ↦ (hc ω).stoppedProcess _) T
   have hAm (n : ℕ) : Measurable fun ω ↦ ENNReal.ofReal (stoppedProcess A (ρ n) T ω) :=
     (((hAρ n).adapted T).mono (𝓕.le T)).measurable.ennreal_ofReal
   refine lintegral_le_of_ae_eventually_le (fun n ↦ ((hAm n).pow_const (p / 2)).aemeasurable)
@@ -392,7 +392,7 @@ theorem IsLocalBracket.lintegral_rpow_le (hA : IsLocalBracket 𝓕 P M A)
   obtain ⟨C, hC⟩ := hC n
   have h1 := lintegral_rpow_le_bdgConst_mul ((hAm n).pow_const _).aemeasurable
     (hm n).aemeasurable hp fun δ t ht ↦
-    measure_lt_bracket_le (hAρ n) (hMρ n) (continuous_stoppedProcess hc _)
+    measure_lt_bracket_le (hAρ n) (hMρ n) (fun ω ↦ (hc ω).stoppedProcess _)
       (fun ω ↦ (stoppedProcess_eq_of_le (show ((0 : ℝ≥0) : WithTop ℝ≥0) ≤ ρ n ω from
         bot_le)).trans (h0 ω)) hC T δ ht
   simp only [← ENNReal.rpow_mul, inv_mul_eq_div] at h1

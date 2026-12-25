@@ -57,31 +57,31 @@ theorem natFiltration_add_const (hWmeas : ∀ t, Measurable (W t)) (c : ℝ≥0 
       ((natFiltration hm).mono hs)).measurable.sub_const (c s)
     simpa only [add_sub_cancel_right] using h
 
-variable [IsProbabilityMeasure μ]
+variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **The density of a constant is Wald's exponential.** `Z_H(θ) = exp(−θ W_H − θ² H/2)` almost
 surely. -/
-theorem ZTpred_const_ae_eq (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t)) (θ : ℝ)
+theorem ZTpred_const_ae_eq (hW : IsFilteredPreBrownian W ℱ μ) (θ : ℝ)
     (H : ℝ≥0) :
-    ZTpred hW H hWmeas (isStronglyPredictable_const hWmeas θ) (fun _ _ ↦ le_rfl)
+    ZTpred hW H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl)
       =ᵐ[μ] fun ω ↦ Real.exp (-θ * W H ω - θ ^ 2 * (H : ℝ) / 2) := by
-  have hθ : processToLpPredictable (μ := μ) H hWmeas (isStronglyPredictable_const hWmeas θ)
-      (fun _ _ ↦ le_rfl) = Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hWmeas)) θ := by
+  have hθ : processToLpPredictable (μ := μ) H (isStronglyPredictable_const θ)
+      (fun _ _ ↦ le_rfl) = Lp.const 2 (trimMeasureT (μ := μ) H ℱ) θ := by
     refine Lp.ext ?_
-    filter_upwards [processToLpPredictable_coeFn (μ := μ) H hWmeas
-        (isStronglyPredictable_const hWmeas θ) (fun _ _ ↦ le_rfl),
-      Lp.coeFn_const 2 (trimMeasureT (μ := μ) H (natFiltration hWmeas)) θ] with z h1 h2
+    filter_upwards [processToLpPredictable_coeFn (μ := μ) H
+        (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl),
+      Lp.coeFn_const 2 (trimMeasureT (μ := μ) H ℱ) θ] with z h1 h2
     rw [h1, h2]
     rfl
-  have hI : itoIntPred hW H hWmeas (isStronglyPredictable_const hWmeas θ) (fun _ _ ↦ le_rfl)
+  have hI : itoIntPred hW H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl)
       =ᵐ[μ] fun ω ↦ θ * W H ω := by
     rw [itoIntPred, hθ]
-    exact itoIntegralCLMT_const (hW.isFilteredPreBrownian hWmeas) θ H
+    exact itoIntegralCLM_const hW θ H
   have hH : timeMeasure.real (Set.Ioc (0 : ℝ≥0) H) = H := by
     rw [measureReal_def, timeMeasure_Ioc, ENNReal.toReal_ofReal (by simp), NNReal.coe_zero,
       sub_zero]
-  filter_upwards [ZTpred_ae_eq_contDoleansExp_itoIntPred hW H hWmeas
-    (isStronglyPredictable_const hWmeas θ) (fun _ _ ↦ le_rfl), hI] with ω h1 h2
+  filter_upwards [ZTpred_ae_eq_contDoleansExp_itoIntPred hW H
+    (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl), hI] with ω h1 h2
   rw [h1]
   simp only [contDoleansExp, h2, setIntegral_const, hH, smul_eq_mul]
   congr 1

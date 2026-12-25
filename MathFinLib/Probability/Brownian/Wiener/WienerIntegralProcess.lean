@@ -32,10 +32,10 @@ Wiener integral, Itô process, deterministic kernel, MSC 60H05, MSC 60J65
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
-  itoIntegralCLMT_restrictKernel)
+  itoIntegralCLM_restrictKernel)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -60,9 +60,9 @@ theorem itoProcessCLM_eq_wiener_of_det (hB : IsPreBrownianReal B μ) (hBm : ∀ 
       hg.filter_mono (ae_mono (trimMeasureT_mono ht)),
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with p h1 h2 h3 hp
     rw [h1, h2, h3 hp.2]
-  rw [wienerIntegralLp_eq_itoIntegralCLMT hB t hBm]
-  change _ = itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t (detEmbed (μ := μ) t hBm f)
+  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
+  change _ = itoIntegralCLM (hB.isFilteredPreBrownian hBm) t (detEmbed (μ := μ) t hBm f)
   rw [e]
-  exact (itoIntegralCLMT_restrictKernel _ ht hBm g).symm
+  exact (itoIntegralCLM_restrictKernel _ ht g).symm
 
 end MathFinLib.WienerIntegralIto

@@ -135,8 +135,8 @@ theorem predictable_induction_of_bounded {C : (ℝ≥0 × Ω → ℝ) → Prop}
   have hset (A : Set (ℝ≥0 × Ω)) (hA : MeasurableSet A) : C (A.indicator fun _ ↦ 1) := by
     refine MeasurableSpace.induction_on_inter
       (C := fun A _ ↦ C (A.indicator fun _ ↦ 1))
-      (FilteredIto.CommonPredictable.generateFrom_predictableRect 𝓕).symm
-      (FilteredIto.CommonPredictable.isPiSystem_predictableRect 𝓕) ?_ ?_ ?_ ?_ A hA
+      (FilteredIto.CommonPredictable.generateFrom_predictableRectangles 𝓕).symm
+      𝓕.isSetSemiring_predictableRectangles.isPiSystem ?_ ?_ ?_ ?_ A hA
     · change C ((∅ : Set (ℝ≥0 × Ω)).indicator fun _ ↦ (1 : ℝ))
       rwa [indicator_empty (M := ℝ)]
     · rintro _ (⟨A, hA, rfl⟩ | ⟨i, j, -, A, hA, rfl⟩)

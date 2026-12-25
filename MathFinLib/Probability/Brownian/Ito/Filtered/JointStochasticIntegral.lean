@@ -48,13 +48,13 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 theorem ae_horizon_of_ae_forall (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) {q : ℝ≥0 × Ω → Prop}
-    (hq : MeasurableSet[(ℱ).predictable] {z | q z})
+    (hq : MeasurableSet[ℱ.predictable] {z | q z})
     (h : ∀ᵐ ω ∂μ, ∀ t, q (t, ω)) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), q z := by
   apply ae_iff.2
   unfold trimMeasureT
   rw [trim_measurableSet_eq _
-      (show MeasurableSet[(ℱ).predictable] {z | ¬ q z} from hq.compl)]
+      (show MeasurableSet[ℱ.predictable] {z | ¬ q z} from hq.compl)]
   refine measure_mono_null (t := Set.univ ×ˢ {ω | ¬ ∀ t, q (t, ω)})
       (fun z hz ↦ ⟨Set.mem_univ _, fun hall ↦ hz (hall z.1)⟩) ?_
   rw [Measure.prod_prod, ae_iff.1 h, mul_zero]
@@ -88,14 +88,14 @@ theorem integrandLp_eq {X X' : ℝ≥0 → Ω → ℝ} (h : PredictableL2Version
 variable (T ℱ) in
 /-- Read the terminal continuous linear Itô operator on a process with a predictable version. -/
 noncomputable def sIntegral (hB : IsFilteredPreBrownian B ℱ μ) (X : ℝ≥0 → Ω → ℝ) : Ω → ℝ :=
-  itoIntegralCLMT hB T (predictableL2Class μ ℱ (trimMeasureT (μ := μ) T ℱ) X)
+  itoIntegralCLM hB T (predictableL2Class μ ℱ (trimMeasureT (μ := μ) T ℱ) X)
 
 private theorem version_band {i j : ℝ≥0} (hij : i ≤ j) {X : Ω → ℝ}
     (hm : Measurable[ℱ i] X) {C : ℝ} (hb : ∀ ω, ‖X ω‖ ≤ C) :
     PredictableL2Version μ ℱ (trimMeasureT (μ := μ) T ℱ) (fun k ω ↦ if k ∈ Set.Ioc i j then X ω
           else 0)
       (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) := by
-  let V := stepSP (B := fun _ _ ↦ 0) (fun _ ↦ measurable_const) hij (le_refl j) hm hb
+  let V := stepSP hij (le_refl j) hm hb
   have he : (fun k ω ↦ if k ∈ Set.Ioc i j then X ω else 0) = ⇑V.val := by
     funext k ω
     rw [coe_stepSP]
@@ -111,7 +111,7 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
   have hv := version_band (T := T) (μ := μ) hij hm hb
   simp only [sIntegral, integrandLp_eq hv]
   by_cases hi : i ≤ T
-  · let V := stepSP hB.measurable_eval (le_min hij hi) (min_le_right j T) hm hb
+  · let V := stepSP (le_min hij hi) (min_le_right j T) hm hb
     have hc : hv.2.1.toLp _ = simpleAssemblyT (μ := μ) T ℱ V := by
       apply Lp.ext
       filter_upwards [hv.2.1.coeFn_toLp, (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).coeFn_toLp,
@@ -119,9 +119,9 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
       change _ = (memLp_uncurry_trimMeasureT (μ := μ) T ℱ V.val).toLp _ z
       rw [hz, hz']
       simp [V, Function.uncurry, coe_stepSP, Set.indicator, Set.mem_Ioc, ht.2]
-    rw [hc, itoIntegralCLMT_simpleAssembly]
-    filter_upwards [(CommonL2.memLp_itoSimple hB hB.measurable_eval V.val).coeFn_toLp] with ω hω
-    change (CommonL2.memLp_itoSimple hB hB.measurable_eval V.val).toLp _ ω = _
+    rw [hc, itoIntegralCLM_simpleAssembly]
+    filter_upwards [(CommonL2.memLp_itoSimple hB V.val).coeFn_toLp] with ω hω
+    change (CommonL2.memLp_itoSimple hB V.val).toLp _ ω = _
     rw [hω, itoSimple_stepSP, min_eq_left hi]
     rfl
   · have hc : hv.2.1.toLp _ = 0 := by
@@ -138,9 +138,9 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
 it charges the time origin, through `{0} × Ω`. -/
 theorem measurable_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
     (hXm : Measurable[ℱ ⊥] X) :
-    Measurable[(ℱ).predictable]
+    Measurable[ℱ.predictable]
       (Function.uncurry (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)) := by
-  have hX : Measurable[(ℱ).predictable] fun z : ℝ≥0 × Ω ↦ X z.2 :=
+  have hX : Measurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ X z.2 :=
     fun S hS ↦ by
       have h := measurableSet_predictable_univ_prod (𝓕 := ℱ) (hXm hS)
       rw [Set.univ_prod] at h
@@ -240,7 +240,7 @@ theorem sIntegral_dct (hB : IsFilteredPreBrownian B ℱ μ) (X : ℕ → ℝ≥0
   have h₁' : ∀ n, ∃ V, PredictableL2Version μ ℱ (trimMeasureT (μ := μ) T ℱ) (X n) V := h₁
   choose V hV using h₁'
   obtain ⟨Vd, hVd⟩ := h₂
-  set pred := (ℱ).predictable
+  set pred := ℱ.predictable
   -- the limit version, pathwise
   set Vl : ℝ≥0 → Ω → ℝ := fun t ω ↦ limUnder atTop (fun n ↦ V n t ω)
   have hall : ∀ᵐ ω ∂μ, (∀ n t, V n t ω = X n t ω) ∧ ∀ t, Vd t ω = X_dom t ω := by
@@ -292,7 +292,7 @@ theorem sIntegral_dct (hB : IsFilteredPreBrownian B ℱ μ) (X : ℕ → ℝ≥0
       (tendsto_eLpNorm_sub_of_dominated_convergence ENNReal.ofNat_ne_top _
         (fun n ↦ (hVm n).aestronglyMeasurable) hVd.2.1.norm hdom hconv)
   exact tendstoInMeasure_of_tendsto_Lp
-    (((itoIntegralCLMT hB T).continuous.tendsto _).comp hLp)
+    (((itoIntegralCLM hB T).continuous.tendsto _).comp hLp)
 
 /-! ### The integral against the stopped driver extends the Riemann–Stieltjes integral -/
 
@@ -344,7 +344,7 @@ theorem isStochasticIntegral_stopped (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (fun t ↦ B (min t T)) ℱ (sIntegral T ℱ hB) (predictableL2Domain μ ℱ
           (trimMeasureT (μ := μ) T ℱ)) :=
   MathFinLib.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
-    (generateFrom_predictableRect ℱ)
+    (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 
@@ -352,7 +352,7 @@ theorem isStochasticIntegral_stopped (hB : IsFilteredPreBrownian B ℱ μ) :
 the terminal operator used by the common-filtration SDE. -/
 theorem sIntegral_curry (hB : IsFilteredPreBrownian B ℱ μ) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T
       ℱ)) :
-    sIntegral T ℱ hB (Function.curry (⇑φ)) = ⇑(itoIntegralCLMT hB T φ) := by
+    sIntegral T ℱ hB (Function.curry (⇑φ)) = ⇑(itoIntegralCLM hB T φ) := by
   have hv : PredictableL2Version μ ℱ (trimMeasureT (μ := μ) T ℱ) (Function.curry (⇑φ))
         (Function.curry (⇑φ)) :=
     ⟨(Lp.stronglyMeasurable φ).measurable, Lp.memLp φ, .rfl⟩
@@ -365,8 +365,8 @@ is a version of the BrownianMotion stochastic integral. -/
 theorem sIntegral_curry_ae_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hc : ∀ ω, Continuous (fun s ↦ B s ω)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     sIntegral T ℱ hB (Function.curry (⇑φ)) =ᵐ[μ]
-      CommonContinuous.itoContinuousMod T hB.measurable_eval φ T := by
-  have hh := CommonContinuous.itoContinuousMod_modification hB T hB.measurable_eval hc φ (le_refl T)
+      CommonContinuous.itoContinuousMod T B φ T := by
+  have hh := CommonContinuous.itoContinuousMod_modification hB T hc φ (le_refl T)
   rw [sIntegral_curry, ← CommonProcessGeneral.itoProcessCLM_terminal_eq hB T]
   exact hh.symm
 

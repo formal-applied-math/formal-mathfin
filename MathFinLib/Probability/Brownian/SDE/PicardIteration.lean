@@ -5,6 +5,7 @@ Authors: axknxla, Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Analysis.RunningSup
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient

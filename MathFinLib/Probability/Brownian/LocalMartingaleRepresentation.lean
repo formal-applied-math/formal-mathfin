@@ -108,7 +108,7 @@ open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
   MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.ItoLocalMartingale (nullsAlg exists_nullsAlg_of_ae
   martingale_nullAugmentation_of_ac isLocalMartingale_nullAugmentation_of_ac
   nullAugmentation_le_eventuallyMeasurableSpace)
@@ -132,18 +132,18 @@ private theorem exists_martingale_of_memLp (h : HasPredictableRepresentation hB 
       HasItoDifferential hB T N (fun _ _ ↦ 0) φ := by
   obtain ⟨x, φ, hx, he⟩ := h F hF hFm
   choose w hw hwe hw2 using fun j ↦
-    exists_localItoMod_eq_itoIntegralCLMT h0 (hB.filtered j) (hBc j) (φ j)
+    exists_localItoMod_eq_itoIntegralCLM h0 (hB.filtered j) (hBc j) (φ j)
   obtain ⟨N, hNc, hN, hNe⟩ := exists_martingale_sum_localItoMod h0 hB hBc hw hw2
   have hxi : Integrable x μ := by
     refine ((hF.integrable one_le_two).sub
-      ((Lp.memLp (∑ j, itoIntegralCLMT (hB.filtered j) T (φ j))).integrable one_le_two)).congr ?_
+      ((Lp.memLp (∑ j, itoIntegralCLM (hB.filtered j) T (φ j))).integrable one_le_two)).congr ?_
     filter_upwards [he] with ω h1
     simp [h1]
   refine ⟨fun t ω ↦ x ω + N t ω, w, (martingale_const_fun ℱ μ hx hxi).add hN,
     fun ω ↦ continuous_const.add (hNc ω), ?_, .of_eq hx.measurable (.const 0) hw
       (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) ?_⟩
   · filter_upwards [he, hNe, ae_all_iff.2 hwe, Lp.coeFn_finsetSum Finset.univ
-      fun j ↦ itoIntegralCLMT (hB.filtered j) T (φ j)] with ω h1 h2 h3 h4
+      fun j ↦ itoIntegralCLM (hB.filtered j) T (φ j)] with ω h1 h2 h3 h4
     rw [h1, h2 T, min_self, h4, Finset.sum_apply, Finset.sum_congr rfl fun j _ ↦ h3 j]
   · filter_upwards [hNe] with ω h1 t ht
     rw [h1 t, min_eq_left ht, driftPath, integral_zero, add_zero]
@@ -540,7 +540,7 @@ theorem hasPredictableRepresentation_iff_forall_integrable
     rw [← h1, h3, ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _), Real.eNorm_eq_ofReal_abs]
   have hle (t : ℝ≥0) : ℱ t ≤ ItoLocalMartingale.nullAugmentation ℱ μ t := le_sup_left
   have hint (j : J) : localItoMod (hB.nullAugmentation.filtered j) (hγ j) T
-      =ᵐ[μ] itoIntegralCLMT (hB.filtered j) T (hvL j).toLp := by
+      =ᵐ[μ] itoIntegralCLM (hB.filtered j) T (hvL j).toLp := by
     have h1 : ⇑(CommonLift.lpLift hle T (hvL j).toLp)
         =ᵐ[trimMeasureT (μ := μ) T (ItoLocalMartingale.nullAugmentation ℱ μ)]
           Function.uncurry (γ j) := by
@@ -560,7 +560,7 @@ theorem hasPredictableRepresentation_iff_forall_integrable
       CommonLift.integral_commutes hle (hB.filtered j)]
   refine ⟨μ[F | ℱ 0], fun j ↦ (hvL j).toLp, stronglyMeasurable_condExp, ?_⟩
   filter_upwards [hXd.ae_forall_eq hBc hγ hγe, hXT, hZe zero_le, ae_all_iff.2 hint,
-    Lp.coeFn_finsetSum Finset.univ fun j ↦ itoIntegralCLMT (hB.filtered j) T (hvL j).toLp]
+    Lp.coeFn_finsetSum Finset.univ fun j ↦ itoIntegralCLM (hB.filtered j) T (hvL j).toLp]
     with ω h1 h2 h3 h4 h5
   rw [← h2, h1 T le_rfl, h5, Finset.sum_apply, Finset.sum_congr rfl fun j _ ↦ h4 j, driftPath,
     integral_zero, add_zero]
