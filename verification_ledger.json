@@ -780,6 +780,13 @@
       "input_hash": "bccf5c565976d579d76070178f5256b16f339b2c285856f024dddd89f1f9388a",
       "verified_at_commit": "3de8f00"
     },
+    "mf-cev-european-call": {
+      "benchmark_file": "volatility_smile.json",
+      "date": "2026-12-25",
+      "elapsed_s": 2.4,
+      "input_hash": "5ef0b095f4f3b72bcb051f1b58a66b8669ccdbe2db4ac7e5db7e3cb074113ce3",
+      "verified_at_commit": "a93febacf"
+    },
     "mf-change-of-numeraire": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-25",
@@ -2746,13 +2753,6 @@
       "elapsed_s": 5.1,
       "input_hash": "24498abe36860a5dc9f50da961d087fafe860bec915cced0c7fa0d8d93b2d42e",
       "verified_at_commit": "de168b9ef"
-    },
-    "pp-thm-3.3.5": {
-      "benchmark_file": "poisson_processes.json",
-      "date": "2026-12-25",
-      "elapsed_s": 2.7,
-      "input_hash": "0d1e0241572169226ef2779f68bea7beeca6eefd374dffcdc248d97db7f0c6ee",
-      "verified_at_commit": "3de8f00"
     },
     "pp-thm-3.3.8": {
       "benchmark_file": "poisson_processes.json",

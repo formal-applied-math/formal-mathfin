@@ -159,10 +159,14 @@ public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
 public import MathFinLib.Probability.Laws.Esscher
+-- A measure on ℝ, not assumed finite, is fixed by its Laplace transform on (0, 2)
+public import MathFinLib.Probability.Laws.LaplaceUniqueness
 -- The noncentral chi-squared law: the Poisson mixture of gamma laws, its Laplace transform, and
 -- the sum of squares of unit normals, through the MGF of a squared Gaussian
 public import MathFinLib.Probability.Gaussian.GaussianSquareMGF
 public import MathFinLib.Probability.Laws.NoncentralChiSquared
+-- Schroder's identity between the noncentral chi-squared laws with 2 nu + 2 and 2 nu degrees
+public import MathFinLib.Probability.Laws.NoncentralChiSquaredDuality
 public import MathFinLib.Probability.Laws.ConvolutionSemigroup
 public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
@@ -328,6 +332,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 -- Itô differentials: functions, products and quotients of processes, uniqueness of coefficients
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoExpMul
 public import MathFinLib.Probability.Brownian.Ito.Filtered.StochasticIntegralIdentification
 -- The pointwise bracket: conditional Brownian kernels + single-band generators whose
 -- integrals evaluate to explicit increments (the rung toward the conditional second moment)
@@ -655,6 +660,8 @@ public import MathFinLib.Probability.Brownian.PredictableRepresentation
 -- Local martingales and integrable claims as stochastic integrals
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialLocalisation
 public import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
+-- `x e^(-b x^p)` is bounded on `x >= 0`
+public import MathFinLib.Probability.Analysis.MulExpNegRpow
 
 -- Contracts
 public import MathFinLib.Contracts.Instruments.Asian
@@ -961,6 +968,11 @@ public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
 -- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
 public import MathFinLib.Models.StochVol.SABR.RightTail
+-- the CEV model absorbed at zero: existence, the law of the price and the European call through
+-- the noncentral chi-squared law
+public import MathFinLib.Models.LocalVol.CEV.Model
+public import MathFinLib.Models.LocalVol.CEV.TransitionLaw
+public import MathFinLib.Models.LocalVol.CEV.CallPrice
 public import MathFinLib.Models.BlackScholes.LognormalMoments
 public import MathFinLib.Models.ModelFree.VarianceSwap
 -- gamma swap: replication payoff, its 1/K strip in a market, fair strike

@@ -10995,4 +10995,49 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.martingale_generator
 
+/-! ### The CEV model absorbed at zero (2026-12-25)
+
+The law of the price at a date and the European call, derived from the stochastic equation, and
+Schroder's identity between noncentral chi-squared laws. -/
+
+/-- info: 'MathFinLib.lintegral_Ioi_rpow_noncentralChiSquaredMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lintegral_Ioi_rpow_noncentralChiSquaredMeasure
+
+/-- info: 'MathFinLib.CEV.exists_isAbsorbedCEV' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.exists_isAbsorbedCEV
+
+/-- info: 'MathFinLib.CEV.exists_space_isAbsorbedCEV' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.exists_space_isAbsorbedCEV
+
+/-- info: 'MathFinLib.CEV.IsAbsorbedCEV.integral_mul_exp_neg' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.IsAbsorbedCEV.integral_mul_exp_neg
+
+/-- info: 'MathFinLib.CEV.IsAbsorbedCEV.measure_gt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.IsAbsorbedCEV.measure_gt
+
+/-- info: 'MathFinLib.CEV.isPricingMeasure_market' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.isPricingMeasure_market
+
+/-- info: 'MathFinLib.CEV.price_europeanCall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.price_europeanCall
+
+/-- info: 'MathFinLib.CEV.price_europeanCall_of_rate_ne_zero' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.CEV.price_europeanCall_of_rate_ne_zero
+
 end MathFinLib.AxiomAudit

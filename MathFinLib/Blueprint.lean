@@ -221,6 +221,7 @@ import MathFinLib.Models.Credit.BlackCox
 import MathFinLib.Models.Jumps.JumpDiffusionIncompleteness
 import MathFinLib.Models.Jumps.JumpDiffusionMixing
 import MathFinLib.Models.Jumps.Market
+import MathFinLib.Models.LocalVol.CEV.CallPrice
 import MathFinLib.Models.LocalVol.Dupire
 import MathFinLib.Models.LocalVol.MarketCallSurface
 import MathFinLib.Models.LocalVol.CallTimeValue
@@ -6294,6 +6295,24 @@ attribute [blueprint "thm:sabr-far-digital"
   $f_0e^k$ is $c_-k^2 + c_{3/2}k^{3/2} + O(k^{4/3})$. The price is $P(F_T > f_0e^k)$ under the law
   of the model; that this law is a pricing measure of the market is not proved. -/)]
   MathFinLib.SABR.price_digitalCall_isBigO
+
+attribute [blueprint "thm:cev-call"
+  (title := "CEV European call")
+  (uses := ["def:pricing-functional", "def:noncentral-chi-squared", "def:market",
+    "def:local-ito-pathwise-square-integrable", "thm:ito-formula-family-local-energy"])
+  (statement := /-- Let $0 \le \beta < 1$, $\sigma \ne 0$, $S_0 > 0$, $T > 0$, $K \ge 0$ and let $r$
+  be real. Let the continuous adapted process $S \ge 0$ start at $S_0$, solve $dS = rS\,dt + \sigma
+  S^\beta\,dW$ up to its first zero in $[0,T]$ and stay at zero afterwards, for a Brownian motion $W$
+  with continuous paths. In the market of $S$ and the numéraire $e^{rt}$ the given measure is a
+  pricing measure up to $T$ (`isPricingMeasure_market`), and the European call costs
+  $S_0\bigl(1 - F(2y; 2 + \tfrac1{1-\beta}, 2x)\bigr) - Ke^{-rT}F(2x; \tfrac1{1-\beta}, 2y)$, where
+  $F(\cdot; \delta, \lambda)$ is the distribution function of the noncentral chi-squared law,
+  $x = kS_0^{2(1-\beta)}e^{2r(1-\beta)T}$, $y = kK^{2(1-\beta)}$ and $1/k = 2(1-\beta)^2\sigma^2
+  \int_0^Te^{2r(1-\beta)s}\,ds$. For $r \ne 0$, $k = r/(\sigma^2(1-\beta)(e^{2r(1-\beta)T}-1))$
+  (`price_europeanCall_of_rate_ne_zero`). The law of $S_T$ is derived from the stochastic equation
+  (`IsAbsorbedCEV.measure_gt`), and some probability space carries the process
+  (`exists_space_isAbsorbedCEV`). -/)]
+  MathFinLib.CEV.price_europeanCall
 
 attribute [blueprint "def:sde-weak-solution"
   (title := "Weak solutions of a stochastic differential equation")

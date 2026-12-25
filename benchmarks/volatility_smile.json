@@ -1291,6 +1291,37 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-cev-european-call",
+      "name": "CEV European Call through the Noncentral Chi-Squared Law",
+      "description": "Let W be a Brownian motion with continuous paths on a filtration, 0 ≤ β < 1, σ ≠ 0, r ≠ 0, S_0 > 0, T > 0 and K ≥ 0. Let S ≥ 0 be a continuous adapted process that starts at S_0, solves dS = rS dt + σS^β dW until it first hits zero and stays at zero afterwards. In the market of S and the numéraire e^{rt} the given measure is a pricing measure up to T, and the European call costs S_0(1 - F(2y; 2 + 1/(1-β), 2x)) - K e^{-rT} F(2x; 1/(1-β), 2y). Here F(·; δ, λ) is the distribution function of the noncentral chi-squared law with δ degrees of freedom and noncentrality λ, k = r/(σ²(1-β)(e^{2r(1-β)T} - 1)), x = k S_0^{2(1-β)} e^{2r(1-β)T} and y = k K^{2(1-β)}. For all these β and every S_0 > 0, r, σ and T some probability space carries such a process.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.LocalVol.CEV.CallPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.CEV\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\ntheorem cev_call_price {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {W S : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}\n    {β r σ s₀ K k : ℝ} {hW : IsFilteredPreBrownian W ℱ μ} {hβ : 0 ≤ β}\n    (h : IsAbsorbedCEV hW hβ r σ s₀ T S) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hβ1 : β < 1)\n    (hσ : σ ≠ 0) (hs₀ : 0 < s₀) (hT : 0 < T) (hK : 0 ≤ K) (hr : r ≠ 0) {x y : ℝ≥0}\n    (hk : k = r / (σ ^ 2 * (1 - β) * (Real.exp (2 * r * (1 - β) * T) - 1)))\n    (hx : x = k * s₀ ^ (2 * (1 - β)) * Real.exp (2 * r * (1 - β) * T))\n    (hy : y = k * K ^ (2 * (1 - β))) :\n    (market h).IsPricingMeasure T μ ∧\n    (market h).price μ (europeanCall K T)\n      = s₀ * (1 - cdf (noncentralChiSquaredMeasure (2 + 1 / (1 - β)) (2 * x)) (2 * y))\n        - K * Real.exp (-r * T)\n          * cdf (noncentralChiSquaredMeasure (1 / (1 - β)) (2 * y)) (2 * x) :=\n  ⟨isPricingMeasure_market h hWc hβ1 hσ hs₀ hT,\n    price_europeanCall_of_rate_ne_zero h hWc hβ1 hσ hs₀ hT hK hr hk hx hy⟩\n\n/-- The model exists: the hypotheses can be met. -/\ntheorem cev_exists {β s₀ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (r σ : ℝ) (hs₀ : 0 < s₀) (T : ℝ≥0) :\n    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)\n      (ℱ : Filtration ℝ≥0 mΩ) (W S : ℝ≥0 → Ω → ℝ) (hW : IsFilteredPreBrownian W ℱ μ),\n      (∀ ω, Continuous fun t ↦ W t ω) ∧ IsAbsorbedCEV hW hβ r σ s₀ T S :=\n  exists_space_isAbsorbedCEV hβ hβ1 r σ hs₀ T\n"
+      },
+      "metadata": {
+        "reference": "M. Schroder, Computing the constant elasticity of variance option pricing formula (The Journal of Finance 44(1), 1989), as quoted in A. E. Lindsay and D. R. Brecher (Mathematics and Computers in Simulation 82(5), 2012) and A. Araneda (Journal of Computational and Applied Mathematics 363, 2020; arXiv:1903.05747), eq. (11)",
+        "citations": [
+          {
+            "key": "Schroder1989"
+          },
+          {
+            "key": "LindsayBrecher2012"
+          },
+          {
+            "key": "Araneda2020",
+            "locator": "eq. (11)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, from the stochastic equation. The function s·exp(A(T-t) - B(T-t)s^{2(1-β)}) of time and price has no drift when A and B solve a Riccati equation, and Itô's formula up to the exit from a box gives E[S_T exp(-θS_T^{2(1-β)})] for θ > 0. Uniqueness of the Laplace transform identifies the law of the scaled price under the density S_T as noncentral chi-squared with 2 + 1/(1-β) degrees of freedom, and Schroder's identity between noncentral chi-squared laws gives P(S_T > K). No transition density, Bessel function or Kolmogorov equation is used. The formula is proved for every process with the stated properties. The rate zero is covered by price_europeanCall, with 1/k = 2(1-β)²σ² ∫₀ᵀ e^{2r(1-β)s} ds. LIMITS: the law is that of the price at one date from a constant S_0; the Markov property is not stated. That the pricing measure is unique is not proved. β ≥ 1 is excluded. The original paper of Schroder was not consulted; the formula was checked against the two later papers. Lives in MathFinLib/Models/LocalVol/CEV/ (Model, TransitionLaw, CallPrice). Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

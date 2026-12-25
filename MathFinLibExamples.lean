@@ -113,6 +113,7 @@ public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootAbsorption
 public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StochasticVolatilityJumpDrift
@@ -444,6 +445,8 @@ Each application states what the library supplies and what it does not.
   gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
   Without the stop, the loss passes every credit line with positive probability.
 
+* `Applications.SquareRootAbsorption`: the probability that a share with the volatility `σ √S` is
+  worthless at a date, `e^{−2 s₀ / (σ² T)}` at the rate zero, while its mean stays the forward.
 * `Applications.SquareRootStop`: a stop at the distance `c √t` below the median path of a
   Black–Scholes stock is met at once and at arbitrarily late dates, for every `c`. The distance
   `σ √(2 t log log t)` separates the stops that are crossed again and again from those that are not.

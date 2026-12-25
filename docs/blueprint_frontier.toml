@@ -208,14 +208,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:cev-call"
-title = "CEV European call"
-statement = "In the CEV model dS = rS dt + σS^β dW with 0 ≤ β < 1, absorbed at zero, and r > 0, the European call price is given in closed form through the distribution function of the non-central chi-squared law."
-uses = ["thm:bs-call", "def:pricing-functional", "def:noncentral-chi-squared"]
-area = "valuation/volatility"
-family = "volatility"
-
-[[node]]
 label = "thm:dupire-local-vol"
 title = "Dupire local volatility"
 statement = "Let the discounted price be a martingale with dS = rS dt + σ(t,S)S dB and σ bounded and continuous. Where the call prices C(T,K) are differentiable in the maturity and twice in the strike with positive second derivative, σ²(T,K) = (∂_T C + rK ∂_K C)/(½K² ∂²_K C). The bounded-coefficient case is proved and does not cover geometric Brownian motion."
