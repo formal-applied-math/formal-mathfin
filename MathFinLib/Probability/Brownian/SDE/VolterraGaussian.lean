@@ -18,8 +18,8 @@ With no drift and a constant volatility `σ`, the convolution equation reads
 
 for one Brownian motion `B`. The integral of a deterministic integrand is Gaussian, so every
 solution has at each time the law `N(g t, σ² ∫₀ᵗ K²)`. A solution exists when the kernel has
-Hölder increments in `L²` (`IsVolterraKernel`); square integrability alone does not give the
-continuous paths that `IsVolterraSolution` asks for. For the fractional kernel `t^(H - 1/2)`,
+Hölder increments in `L²` (`IsVolterraKernel`), which give it the continuous paths that
+`IsVolterraSolution` asks for. For the fractional kernel `t^(H - 1/2)`,
 `0 < H ≤ 1/2`, the variance is `σ² t^(2H) / (2H)`.
 
 ## Main results
@@ -38,7 +38,7 @@ continuous paths that `IsVolterraSolution` asks for. For the fractional kernel `
 ## Tags
 
 stochastic Volterra equation, Riemann-Liouville process, fractional kernel, Wiener integral,
-MSC 60G15, MSC 60G22, MSC 60H20
+MSC 60G15, MSC 60G22, MSC 60H10
 -/
 
 @[expose] public section

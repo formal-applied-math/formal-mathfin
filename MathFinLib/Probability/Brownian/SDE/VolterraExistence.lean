@@ -48,7 +48,7 @@ Gronwall inequality for a singular kernel is needed. With `k` the difference of 
 ## Tags
 
 stochastic Volterra equation, singular kernel, existence and uniqueness, rough volatility,
-Picard iteration, MSC 60H20, MSC 45D05
+Picard iteration, MSC 60H10, MSC 45D05
 -/
 
 @[expose] public section
