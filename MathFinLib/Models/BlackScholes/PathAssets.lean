@@ -6,7 +6,7 @@ Authors: Raphael Coelho, axknxla
 module
 
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 
 /-!
 # The Black–Scholes asset path

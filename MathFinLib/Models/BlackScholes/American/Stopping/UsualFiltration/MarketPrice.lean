@@ -5,7 +5,7 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.UsualBrownianValue
 public import MathFinLib.Pricing.AmericanPrice
 public import MathFinLib.Probability.Brownian.BrownianMartingale

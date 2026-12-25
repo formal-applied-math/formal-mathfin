@@ -75,10 +75,12 @@ filtration is an Itô integral, which is completeness.
 
 * The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/ItoIntegralCLM.lean`), a continuous
   linear map out of `L²` of the predictable integrands with the Itô isometry.
-* The formula: `ito_formula_adapted_local_le`
-  (`Probability/Brownian/Ito/ItoFormulaAdaptedTD.lean`), Itô's formula along an Itô process with
-  bounded adapted continuous coefficients; `Probability/Brownian/Ito/ItoFormulaUnrestrictedLocMart.lean`
-  for functions of Brownian motion as a local martingale.
+* The formula: `ito_formula_predictable`
+  (`Probability/Brownian/Ito/Filtered/PredictableItoFormula.lean`), Itô's formula for finitely many
+  Itô processes with predictable coefficients; `HasItoDifferential`
+  (`Probability/Brownian/Ito/Filtered/ItoDifferential.lean`) for the rules of calculation;
+  `Probability/Brownian/Ito/Filtered/BrownianItoLocalMartingale.lean` for functions of Brownian
+  motion as a local martingale.
 * Change of measure: `changeOfMeasure_setIntegral_eq`
   (`Probability/Martingales/ChangeOfMeasure.lean`), the Bayes rule for martingales;
   `bs_discounted_isQMartingale` (`Pricing/Girsanov.lean`), the Black–Scholes pricing measure as a
@@ -234,8 +236,8 @@ Proved connections:
   `exists_replicating_strategy_in_price`). In [Brownian portfolios](ftap.md#brownian-price-portfolios)
   the Itô isometry also identifies the variance-optimal residual. Stopping its integral
   yields a bounded change of probability that separates an unspanned claim. In
-  Black–Scholes the square-integrable density comparison in `PricingMeasureUnique` and
-  the general bounded-change theorem give one law on terminal information. This yields
+  Black–Scholes the deflated stock under the Girsanov measure is a Brownian integral whose
+  volatility never vanishes, which gives one law on terminal information. This yields
   conditional call and put prices in `PriceProcess` and replication by admissible trades
   in the physical market.
 * I and IV. The numéraire measure (`numeraireMeasure`, `Pricing/Numeraire.lean`) gives the

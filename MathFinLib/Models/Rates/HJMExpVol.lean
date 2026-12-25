@@ -50,8 +50,9 @@ open scoped NNReal
 namespace MathFinLib
 namespace HJM
 
-open ItoIntegralL2 ItoIntegralProcessGeneral ItoIntegralLocalised ItoFormulaAdapted
+open ItoIntegralL2
   StochasticFubini WienerByParts AdaptedDrift WienerIntegralL2
+open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))
@@ -118,7 +119,8 @@ noncomputable def expVol {κ : ℝ} (hκ : κ ≠ 0) (σ : ℝ) (f₀ : ℝ≥0 
     ring_nf
   fwd_ito := fun u t _ htH ↦ by
     have hgc : Continuous fun s : ℝ ↦ Real.exp (κ * s) := by fun_prop
-    have hI : itoProcessCLM hB H t hBm (WienerIntegralIto.detEmbed (μ := μ) H hBm
+    have hI : itoProcessCLM (hB.isFilteredPreBrownian hBm) H t
+        (WienerIntegralIto.detEmbed (μ := μ) H hBm
           ((σ * Real.exp (-(κ * u))) • kernelLp hgc H))
         = wienerIntegralLp B hB t ((σ * Real.exp (-(κ * u))) • kernelLp hgc t) := by
       refine WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH _ _

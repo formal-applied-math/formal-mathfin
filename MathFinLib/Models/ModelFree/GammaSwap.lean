@@ -7,9 +7,7 @@ module
 
 public import MathFinLib.Init
 public import MathFinLib.Models.ModelFree.CarrMadanMarket
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed
-public import Mathlib.Analysis.Calculus.BumpFunction.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Support
+public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 
 /-!
 # Gamma swap replication and fair strike
@@ -37,8 +35,8 @@ spanning identity has no cash or forward leg at all:
   in the `S₀` slot, compact range).
 * `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the normalized strip equals
   twice the expected replication payoff per `κ·T`, `2𝔼_Q[φ(S_T)]/(κT)`. For a driftless Itô forward
-  staying in the band, `gammaSwapFairStrike_eq_weightedVariance` gives the expected
-  floating leg by applying the Itô drift identity and Fubini.
+  staying in the band, `gammaSwapFairStrike_eq_weightedVariance` gives the expected floating leg by
+  Itô's formula for `φ(S)`, whose drift is half the floating leg.
 
 The mark-to-market formula, the Greeks and the dynamic dispersion decomposition of the
 source's §5 need the forward dynamics of `S` and a multi-asset index; they are not treated
@@ -68,7 +66,7 @@ assembled.
 * `Market.IsPricingMeasure.gammaSwapFairStrike_eq_integral`: the normalized strip equals
   twice the expected payoff per `κ·T`.
 * `Market.IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance` prices the floating leg
-  of a driftless Itô forward with bounded continuous adapted diffusion in the strike band.
+  of a driftless Itô forward in the strike band. The volatility may be unbounded.
 
 ## References
 
@@ -117,6 +115,13 @@ private theorem gammaSwapPayoff_derivs {κ x : ℝ} (hκ : 0 < κ) (hx : 0 < x) 
   convert ((h1.sub (hasDerivAt_id' x)).add_const κ) using 1
   · rfl
   · simp [mul_inv_cancel₀ hx.ne']
+
+/-- The curvature of the replication payoff is `1/x`. -/
+private theorem deriv_deriv_gammaSwapPayoff {κ x : ℝ} (hκ : 0 < κ) (hx : 0 < x) :
+    deriv (deriv (gammaSwapPayoff κ)) x = x⁻¹ := by
+  have h : deriv (gammaSwapPayoff κ) =ᶠ[nhds x] fun y ↦ Real.log (y / κ) := by
+    filter_upwards [lt_mem_nhds hx] with y hy using (gammaSwapPayoff_derivs hκ hy).1.deriv
+  exact h.deriv_eq.trans (gammaSwapPayoff_derivs hκ hx).2.deriv
 
 /-- **Gamma swap replication (pathwise).** On a positive strike range `0 < L ≤ κ ≤ U`, the
 replication payoff is exactly its `1/K` strip — the payoff *is* the static book of puts on
@@ -213,127 +218,64 @@ theorem IsPricingMeasure.gammaSwapFairStrike_eq_integral {M : Market Unit Ω} {T
       = M.gammaSwapFairStrike T Q κ L U := by
   rw [gammaSwapFairStrike, hQ.integral_eq_gammaSwap hN hL hLκ hκU hS]
 
-open Filter Topology ItoIntegralL2 ItoFormulaAdapted
+open Filter Topology ProbabilityTheory
+open FilteredIto.CommonNoise (IsBrownianFamily)
+open ItoIntegralL2 (timeMeasure)
 
-/-- A smooth compactly supported test agrees with the replication payoff near every
-price in the strike band, including its endpoints. -/
-private theorem exists_gammaSwap_test {κ L U : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) :
-    ∃ f : ℝ → ℝ, ContDiff ℝ 2 f ∧ HasCompactSupport f ∧
-      ∀ x ∈ Icc L U, f =ᶠ[𝓝 x] gammaSwapPayoff κ := by
-  let c := (L + U) / 2
-  let χ : ContDiffBump c :=
-    ⟨c - L / 2, c - L / 4, by dsimp [c]; linarith, by linarith⟩
-  refine ⟨fun x ↦ χ x * gammaSwapPayoff κ x, ?_, χ.hasCompactSupport.mul_right, ?_⟩
-  · apply contDiff_iff_contDiffAt.mpr
-    intro x
-    by_cases hx : x ∈ tsupport χ
-    · rw [χ.tsupport_eq, Metric.mem_closedBall, Real.dist_eq, abs_le] at hx
-      have hxpos : 0 < x := by dsimp [χ, c] at hx; linarith [hx.1]
-      have hκ : 0 < κ := lt_of_lt_of_le hL hLκ
-      exact χ.contDiffAt.mul (((contDiffAt_id.mul
-        ((contDiffAt_id.div_const κ).log (div_pos hxpos hκ).ne')).sub contDiffAt_id).add
-          contDiffAt_const)
-    · apply (contDiffAt_const (c := (0 : ℝ))).congr_of_eventuallyEq
-      filter_upwards [notMem_tsupport_iff_eventuallyEq.mp hx] with y hy
-      simp [hy]
-  · intro x hx
-    have hi : x ∈ Metric.ball c χ.rIn := by
-      rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-      dsimp [c, χ]
-      constructor <;> linarith [hx.1, hx.2]
-    filter_upwards [χ.eventuallyEq_one_of_mem_ball hi] with y hy
-    rw [show χ y = 1 from hy, one_mul]
-
-/-- The normalized option-strip price equals the expected annualized floating gamma leg
-for a driftless Itô forward confined to the strike band. Here δ is the absolute diffusion of
-the forward, so δ²/S is the spot-weighted instantaneous relative variance. -/
+/-- **The gamma swap prices the weighted variance.** Under a pricing measure of a market with the
+unit numéraire, let the forward start at `κ`, have the differential `dS = ∑ⱼ δⱼ dBʲ` on `[0, T]` for
+Brownian motions with continuous paths, and stay in the strike band `[L, U]`. For `T > 0` the
+normalized strip is the expected annualized floating leg `E[∫₀ᵀ (∑ⱼ δⱼ²) / S dt] / (κT)`. Here
+`∑ⱼ δⱼ²` is the squared absolute volatility of the forward, so `(∑ⱼ δⱼ²) / S = σ² S` for the
+relative volatility `σ`. The coefficients `δⱼ` may be unbounded. -/
 theorem IsPricingMeasure.gammaSwapFairStrike_eq_weightedVariance
     {M : Market Unit Ω} {T : ℝ≥0} {Q : Measure Ω} [IsProbabilityMeasure Q]
     (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)
-    {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U) (hT : 0 < T)
-    {B : ℝ≥0 → Ω → ℝ} (hB : ProbabilityTheory.IsPreBrownianReal B Q)
-    (hBm : ∀ s, Measurable (B s)) (hBc : ∀ ω, Continuous fun s ↦ B s ω)
-    {δ : ℝ≥0 → Ω → ℝ} (ha : ∀ s, StronglyMeasurable[natFiltration hBm s] (δ s))
-    (hc : ∀ ω, Continuous fun s ↦ δ s ω) {D : ℝ} (hb : ∀ s ω, |δ s ω| ≤ D)
-    (hX : ∀ s ≤ T, M.asset () s =ᵐ[Q]
-      adaptedItoProcess T hBm (processToLp (μ := Q) T hBm ha hc hb) κ (fun _ _ ↦ 0) s)
-    (hSm : Measurable (Function.uncurry (M.asset ())))
-    (hband : ∀ᵐ ω ∂Q, ∀ s ≤ T, M.asset () s ω ∈ Icc L U) :
+    {L U κ : ℝ} (hL : 0 < L) (hLκ : L ≤ κ) (hκU : κ ≤ U)
+    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ Q} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    {δ : J → ℝ≥0 → Ω → ℝ} (hS : HasItoDifferential hB T (M.asset ()) (fun _ _ ↦ 0) δ)
+    (h0 : M.asset () 0 =ᵐ[Q] fun _ ↦ κ) (hband : ∀ᵐ ω ∂Q, ∀ s ≤ T, M.asset () s ω ∈ Icc L U) :
     M.gammaSwapFairStrike T Q κ L U =
-      (∫ ω, (∫ s in Ioc (0 : ℝ≥0) T, (δ s ω) ^ 2 / M.asset () s ω ∂timeMeasure) ∂Q) /
-        (κ * (T : ℝ)) := by
-  have hS (s) (hs : s ≤ T) := hband.mono (fun ω h ↦ h s hs)
-  obtain ⟨f, hf, hfC, he⟩ := exists_gammaSwap_test hL hLκ hκU
-  have hκ : 0 < κ := lt_of_lt_of_le hL hLκ
-  have hf' : ContDiff ℝ 1 (deriv f) := hf.deriv'
-  have hf'' : Continuous (deriv (deriv f)) := hf'.continuous_deriv (by decide)
-  have hg (x) : HasDerivAt f (deriv f x) x := (hf.differentiable (by decide) x).hasDerivAt
-  have hg' (x) : HasDerivAt (deriv f) (deriv (deriv f) x) x :=
-    (hf'.differentiable (by decide) x).hasDerivAt
-  obtain ⟨C₁, h₁⟩ := hfC.deriv.exists_bound_of_continuous hf'.continuous
-  obtain ⟨C₂, h₂⟩ := hfC.deriv.deriv.exists_bound_of_continuous hf''
-  have hess (x) (hx : x ∈ Icc L U) : deriv (deriv f) x = x⁻¹ := by
-    have hd : deriv f =ᶠ[𝓝 x] fun y ↦ Real.log (y / κ) := by
-      filter_upwards [(he x hx).eventuallyEq_nhds, lt_mem_nhds (hL.trans_le hx.1)] with y hy hpos
-      exact hy.deriv_eq.trans (gammaSwapPayoff_derivs hκ hpos).1.deriv
-    exact hd.deriv_eq.trans (gammaSwapPayoff_derivs hκ (hL.trans_le hx.1)).2.deriv
-  let X := adaptedItoProcess T hBm (processToLp (μ := Q) T hBm ha hc hb) κ (fun _ _ ↦ 0)
-  have hIto := itoDrift_expectation_identity_adaptedItoProcess (T := T) hBm ha hc hb hB hBc
-    (β := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ stronglyMeasurable_const)
-    (fun _ ↦ continuous_const) (Db := 0) (by simp) κ hg hg' hf''
-    (by simpa only [Real.norm_eq_abs] using h₁) (by simpa only [Real.norm_eq_abs] using h₂)
-  have hpay : ∫ ω, gammaSwapPayoff κ (M.asset () T ω) ∂Q = ∫ ω, f (X T ω) ∂Q := by
-    apply integral_congr_ae
-    filter_upwards [hX T le_rfl, hS T le_rfl] with ω hx hs
-    exact (he _ hs).self_of_nhds.symm.trans (congrArg f hx)
-  have h0 : f κ = 0 := (he κ ⟨hLκ, hκU⟩).self_of_nhds.trans (by simp [gammaSwapPayoff, hκ.ne'])
-  have hcurv (s : ℝ≥0) (hs : s ≤ T) :
-      ∫ ω, deriv (deriv f) (X s ω) * (δ s ω * δ s ω) ∂Q =
-        ∫ ω, (δ s ω) ^ 2 / M.asset () s ω ∂Q := by
-    apply integral_congr_ae
-    filter_upwards [hX s hs, hS s hs] with ω hx hr
-    rw [← show M.asset () s ω = X s ω from hx, hess _ hr]
-    ring
-  let w (s : ℝ≥0) (ω : Ω) := (δ s ω) ^ 2 / max L (M.asset () s ω)
-  have hmδ := (isStronglyPredictable_of_bdd_adapted_cont hBm ha hc).mono
-    (natFiltration hBm).predictable_le_prod
-  have hm : Measurable (Function.uncurry w) :=
-    (hmδ.measurable.pow_const 2).div (measurable_const.max hSm)
-  let ν := timeMeasure.restrict (Ioc (0 : ℝ≥0) T)
-  have : IsFiniteMeasure ν := ⟨by simp [ν, timeMeasure_Ioc]⟩
-  have hi : Integrable (Function.uncurry w) (ν.prod Q) := by
-    apply Integrable.of_bound hm.aestronglyMeasurable (D ^ 2 / L)
-    filter_upwards with z
-    have hx := hb z.1 z.2
-    have hs : (δ z.1 z.2) ^ 2 ≤ D ^ 2 := by
-      rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hx 2
-    have hpos := hL.trans_le (le_max_left L (M.asset () z.1 z.2))
-    change ‖_ / _‖ ≤ _
-    rw [Real.norm_eq_abs, abs_of_nonneg (div_nonneg (sq_nonneg _) hpos.le)]
-    exact div_le_div₀ (sq_nonneg D) hs hL (le_max_left _ _)
-  have hFub : (∫ s in Ioc (0 : ℝ≥0) T, (∫ ω, (δ s ω) ^ 2 / M.asset () s ω ∂Q) ∂timeMeasure) =
-      ∫ ω, (∫ s in Ioc (0 : ℝ≥0) T, (δ s ω) ^ 2 / M.asset () s ω ∂timeMeasure) ∂Q := by
-    calc _ = ∫ s, (∫ ω, w s ω ∂Q) ∂ν := by
-           apply setIntegral_congr_fun measurableSet_Ioc
-           intro s hs
-           apply integral_congr_ae
-           filter_upwards [hS s hs.2] with ω hω
-           simp [w, max_eq_right hω.1]
-         _ = ∫ ω, (∫ s, w s ω ∂ν) ∂Q := integral_integral_swap hi
-         _ = _ := by
-           apply integral_congr_ae
-           filter_upwards [hband] with ω hω
-           exact setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by
-             simp [w, max_eq_right (hω s hs.2).1]
-  rw [← hFub]
-  rw [← hQ.gammaSwapFairStrike_eq_integral hN hL hLκ hκU (hS T le_rfl), hpay]
-  change (∫ ω, f (X T ω) ∂Q) = _ at hIto
-  simp only [mul_zero, integral_zero, zero_add, h0] at hIto
-  rw [hIto, MeasureTheory.integral_const_mul]
-  have hh := setIntegral_congr_fun (μ := timeMeasure) measurableSet_Ioc
-    (fun s (hs : s ∈ Ioc (0 : ℝ≥0) T) ↦ hcurv s hs.2)
-  change _ * (_ * (∫ s in Ioc (0 : ℝ≥0) T, _ ∂timeMeasure)) = _
-  rw [hh]
-  field_simp [hκ.ne', (show (0 : ℝ) < T from hT).ne']
+      (∫ ω, ∫ s in Ioc 0 T, (∑ j, δ j s ω ^ 2) / M.asset () s ω ∂timeMeasure ∂Q) / (κ * T) := by
+  have hκ : 0 < κ := hL.trans_le hLκ
+  have hpos : ∀ᵐ ω ∂Q, ∀ s ≤ T, 0 < M.asset () s ω :=
+    hband.mono fun ω h s hs ↦ hL.trans_le (h s hs).1
+  -- Itô's formula for the payoff, whose curvature is `1 / S`
+  have hφ : ContDiffOn ℝ 2 (gammaSwapPayoff κ) (Ioi 0) :=
+    ((contDiffOn_id.mul ((contDiffOn_id.div_const κ).log fun x hx ↦
+      (div_pos (mem_Ioi.1 hx) hκ).ne')).sub contDiffOn_id).add contDiffOn_const
+  have hY := ((hS.nullAugmentation hBc).comp_scalar hBc le_sup_right isOpen_Ioi hφ hpos).congr
+    (b := fun s ω ↦ 1 / 2 * ((∑ j, δ j s ω ^ 2) / M.asset () s ω)) (ae_of_all _ fun _ _ _ ↦ rfl) (by
+      filter_upwards [hpos] with ω h
+      filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+      simp only [deriv_deriv_gammaSwapPayoff hκ (h s hs.2), mul_zero, zero_add, div_eq_inv_mul,
+        sq]) fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
+  have hYm (s : ℝ≥0) : AEStronglyMeasurable (fun ω ↦ gammaSwapPayoff κ (M.asset () s ω)) Q := by
+    have h1 := ((M.asset_adapted () s).mono (M.𝓕.le s)).measurable
+    unfold gammaSwapPayoff
+    exact (by fun_prop : Measurable fun ω ↦
+      M.asset () s ω * Real.log (M.asset () s ω / κ) - M.asset () s ω + κ).aestronglyMeasurable
+  -- the payoff is bounded on the band, and the drift is not negative, so the mean can be taken
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc L U)
+    (hφ.continuousOn.mono fun x hx ↦ hL.trans_le hx.1)
+  have hYs : ∫⁻ ω, runningSup (fun s ↦ gammaSwapPayoff κ (M.asset () s ω)) T ∂Q ≠ ⊤ := by
+    refine ((lintegral_mono_ae (g := fun _ ↦ ENNReal.ofReal C) (hband.mono fun ω h ↦
+      runningSup_le fun s hs ↦ ?_)).trans_lt (by simp)).ne
+    rw [← ofReal_norm]
+    exact ENNReal.ofReal_le_ofReal (hC _ (h s hs))
+  have hdrift := HasItoDifferential.lintegral_drift_ne_top_of_nonneg (hB := hB) hBc hY hYm hYs <| by
+    filter_upwards [hpos] with ω h
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
+    exact mul_nonneg one_half_pos.le
+      (div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (h s hs.2).le)
+  have hmean := (HasItoDifferential.setIntegral_eq (hB := hB) hBc hY hYm hYs hdrift zero_le le_rfl
+    MeasurableSet.univ).2
+  have hstart : ∫ ω, gammaSwapPayoff κ (M.asset () 0 ω) ∂Q = 0 := integral_eq_zero_of_ae <| by
+    filter_upwards [h0] with ω h
+    simp [h, gammaSwapPayoff, hκ.ne']
+  simp only [setIntegral_univ, hstart, zero_add, integral_const_mul] at hmean
+  rw [← hQ.gammaSwapFairStrike_eq_integral hN hL hLκ hκU (hband.mono fun ω h ↦ h T le_rfl), hmean]
+  ring
 
 end MathFinLib.Market
