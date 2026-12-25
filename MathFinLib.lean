@@ -291,6 +291,7 @@ public import MathFinLib.Probability.Martingales.BracketCompensator
 public import MathFinLib.Probability.Martingales.ContinuousBracket
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
+public import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 public import MathFinLib.Probability.Martingales.DoleansMeasure
 public import MathFinLib.Probability.Martingales.PointwiseBracket
 -- The unbounded-horizon `[0,∞)` Itô integral CLM `Lp 2 trim_full → Lp 2 μ` (Summit B / B2)
