@@ -4662,6 +4662,18 @@ The landmarks of `docs/blueprint.md` that no section above pins: one `#print axi
 #guard_msgs (whitespace := lax) in
 #print axioms ProbabilityTheory.IsFilteredPreBrownian.strong_markov
 
+/-- info: 'ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log
+
+/-- info: 'ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log
+
+/-- info: 'ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log_nhdsGT_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log_nhdsGT_zero
+
 /-- info: 'MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.BlackScholes.AmericanPut.Stopping.brownianPerpetualPut_eq
@@ -6222,6 +6234,10 @@ Classical.choice, Quot.sound] -/
 Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.gaussianPDFReal_sq_add_mul_Phi_lt
+
+/-- info: 'MathFinLib.isEquivalent_Phi_neg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isEquivalent_Phi_neg
 
 /-- info: 'MathFinLib.Contracts.Merton.calibrationResidual_eq_zero_unique' depends on axioms: [propext,
 Classical.choice, Quot.sound] -/

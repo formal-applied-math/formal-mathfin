@@ -178,13 +178,6 @@ uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm", "
 area = "probability/jumps"
 
 [[node]]
-label = "thm:law-iterated-logarithm"
-title = "Law of the iterated logarithm"
-statement = "Almost surely limsup_{t→∞} B_t / √(2t log log t) = 1 for the canonical continuous Brownian motion."
-uses = ["def:brownian-motion", "thm:reflection-principle"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:semistatic-ftap"
 title = "Semistatic FTAP with entropy"
 statement = "Open (MF-OP-005): whether a semistatic no-arbitrage criterion is equivalent to the existence of an equivalent martingale measure of finite relative entropy that is calibrated to the observed option prices."

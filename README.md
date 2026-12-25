@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1557 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1518 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
+The [corpus](docs/glossary.md#corpus) records 1558 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1520 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 19 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -42,7 +42,8 @@ shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) prints
 the Lean statements of selected results below and describes the scope of each.
 
-- **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
+- **Brownian motion.** The reflection principle, the law of the iterated logarithm, and almost
+  surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
@@ -102,9 +103,9 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty of the results prove less than the theorem they are named after.
+- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
-  and assumptions for every one, including the Brownian iterated-logarithm projection.
+  and assumptions for every one.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open

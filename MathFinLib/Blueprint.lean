@@ -394,6 +394,7 @@ import MathFinLib.Probability.Brownian.ReflectionPrinciple
 import MathFinLib.Probability.Brownian.FirstPassage
 import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
 import MathFinLib.Probability.Brownian.NowhereDifferentiable
+import MathFinLib.Probability.Brownian.IteratedLogarithm
 import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFinLib.Choice.Utility.VonNeumannMorgensternRepresentation
 import MathFinLib.Models.Rates.Jamshidian
@@ -800,6 +801,18 @@ attribute [blueprint "thm:brownian-nowhere-differentiable"
   Three consecutive increments of size at most $c/n$ have probability $O(n^{-3/2})$ at a fixed
   grid position. Summing over the grid on a bounded interval gives $O(n^{-1/2})$. -/)]
   ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
+
+attribute [blueprint "thm:law-iterated-logarithm"
+  (title := "Law of the iterated logarithm")
+  (uses := ["def:brownian-motion", "thm:reflection-principle", "def:standard-normal-cdf"])
+  (statement := /-- For a Brownian motion $B$, almost surely
+  $\limsup_{t \to \infty} B_t / \sqrt{2t \log\log t} = 1$. By the reflection principle and the
+  Chernoff bound, $B_t < c\sqrt{2t\log\log t}$ for all large $t$ if $c > 1$. The increments over
+  $[q^n, q^{n+1}]$ are independent, and by the lower Mills bound and the second Borel–Cantelli
+  lemma they are large infinitely often, which gives every $c < 1$. The liminf is $-1$, the set of
+  cluster points is $[-1, 1]$ (`IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`), and time
+  inversion gives the same as $t \to 0$ with $\log\log(1/t)$. -/)]
+  ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log
 
 attribute [blueprint "thm:quadratic-variation"
   (title := "Quadratic variation of Brownian motion")

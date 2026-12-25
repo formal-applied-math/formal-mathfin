@@ -127,7 +127,6 @@ supply some of the ingredients. They do not change the scope of the checked entr
 
 | Corpus entry | What a complete proof still needs |
 |---|---|
-| `bm-thm-5.3.5` | Derive the Brownian law of the iterated logarithm from Brownian hypotheses. The current structure assumes the limsup. |
 | `gir-thm-9.1.7` | Prove the density process is a martingale under Novikov's condition (#40). Unit mass at the horizon and the shifted driver's law are available. |
 | `mc-thm-1.4.25` | Existence and uniqueness of the invariant probability for a countable irreducible positive recurrent chain. The current proof uses finiteness. |
 | `mc-thm-1.4.32` | Almost-sure ergodic convergence for the countable positive recurrent chain. The entry gives mean-square convergence on a finite space. |
@@ -505,6 +504,36 @@ identifies both coefficients. At zero frequency both sides equal one. The one-dr
 time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
+
+### The law of the iterated logarithm for Brownian motion (2026-12-25)
+
+`bm-thm-5.3.5` moves from `reduced_core` to `full` (#50). The structure that had the limsup as a
+field is gone. The new module
+[IteratedLogarithm](../MathFinLib/Probability/Brownian/IteratedLogarithm.lean) proves, for every
+`IsBrownianReal` process `B`, that almost surely `limsup B_t / √(2t log log t) = 1` as `t → ∞`
+(`IsBrownianReal.ae_limsup_div_sqrt_log_log`). The limsup is a real one, and Lean gives the value
+`0` to the limsup of a function that is not eventually bounded above, so the value `1` contains the
+upper bound.
+
+The new `full` entry `bm-iterated-logarithm-cluster-set` adds the set of cluster points of the
+quotient: it is `[−1, 1]`, also as `t → 0` with `log log (1/t)`. The module also has the liminf, the
+crossings of every continuous boundary `g` with `|g(t)| ≤ c √(2t log log t)`, `c < 1`, at
+arbitrarily large times, those of `c √t` at large and at small times, and the laws at small times
+for the increments after an almost surely finite stopping time.
+
+The upper bound uses the reflection principle and the Chernoff bound, the lower bound the
+independent increments and the lower Mills bound `x/(1 + x²) · φ(x) < Φ(−x)`. That bound,
+`Φ(−x) ~ φ(x)/x` and `log Φ(−x)/x² → −1/2` are new in
+[NormalMillsRatio](../MathFinLib/Probability/Gaussian/NormalMillsRatio.lean).
+
+In the [worked example](../MathFinLibExamples/Applications/SquareRootStop.lean) the price of a
+Black–Scholes stock is at or below a stop at the distance `c √t` from its median path with the
+probability `Φ(−c/σ)` at each single date `t > 0`. Almost surely the stop is met at once and again
+at arbitrarily late dates, whatever `c` is.
+
+Not proved: whether the path exceeds the boundary `√(2t log log t)` itself at arbitrarily large
+times, and the integral test which decides such questions; Strassen's functional law; the law for
+random walks, for Brownian motion in several dimensions and for continuous local martingales.
 
 ### Rho from the payoff (2026-12-25)
 
@@ -6855,7 +6884,8 @@ general case under Novikov's condition, stayed `reduced_core` then and is `full`
 Seven structure entries encoded "independent increments" the same pairwise way, and each now uses
 `HasIndepIncrements`: the definitions `bm-def-5.1.1` (Brownian motion) and `cv-poisson-def`
 (Poisson process), whose scope notes call them faithful encodings; the specifications
-`bm-thm-5.1.7`, `bm-cor-5.3.4` and `bm-thm-5.3.5`, which assume the Brownian axioms;
+`bm-thm-5.1.7`, `bm-cor-5.3.4` and `bm-thm-5.3.5`, which assume the Brownian axioms (all three are
+proved from `IsBrownianReal` since, `bm-thm-5.3.5` on 2026-12-25);
 `sc-thm-9.1.1`, whose assumed conclusion is Gaussian independent increments; and `sc-thm-9.1.8`,
 which has both. The two definitions also move from the index `ℝ` to `ℝ≥0`: indexed by `ℝ`, the
 Brownian increment law constrained negative times as well. The specifications keep the index `ℝ`,
