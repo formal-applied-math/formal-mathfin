@@ -3730,6 +3730,27 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-bs-delta-hedge-stock-numeraire",
+      "name": "The Black–Scholes Delta Hedge with the Stock as Numéraire",
+      "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0, exchange the numéraire with the stock: the bank account e^{rt} is then the traded asset and the stock the unit of account. The holdings of the call's delta hedge, ψ_t units of the bank account and Φ(d₁(S_t, T − t)) units of the stock, are self-financing on [0, T] in this market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_delta_hedge_stock_numeraire {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    IsSelfFinancing\n      ((market μ hB.measurable_eval S₀ m r σ).exchangeNumeraire ()\n        fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)) (IsBrownianFamily.singleton hB) T\n      (fun _ ↦ hedgeBankUnits K r σ T (pathAssets S₀ m σ B ()))\n      (hedgeDelta K r σ T (pathAssets S₀ m σ B ())) :=\n  MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing_stockNumeraire hB hBc h0 hT hS₀ hK\n    hσ m r\n"
+      },
+      "metadata": {
+        "reference": "ShreveSCFII, §9.2",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§9.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Self-financing is the library's predicate for finitely many Itô prices. The Brownian motion has continuous paths and its filtration contains the null sets at time zero. The statement is the change of numéraire of the hedge; no price under the stock measure is computed here."
+      }
     }
   ]
 }
