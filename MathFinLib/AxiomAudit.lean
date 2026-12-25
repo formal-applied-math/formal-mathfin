@@ -9539,6 +9539,55 @@ Lipschitz and quadratic drivers. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.JumpDiffusionDrivers.exists_isPricingMeasure
 
+-- The Esscher measure of a jump-diffusion process (2026-12-25): up to the horizon the process is a
+-- jump-diffusion with the tilted characteristics; when an interest rate has exactly one Esscher
+-- parameter, also for σ = 0; when the market has a pricing measure
+
+/-- info: 'MathFinLib.map_path_eq_of_hasIndepIncrements' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.map_path_eq_of_hasIndepIncrements
+
+/-- info: 'MathFinLib.forall_existsUnique_esscher_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.forall_existsUnique_esscher_iff
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.map_path_tilted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.map_path_tilted
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.isPricingMeasure_tilted_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.isPricingMeasure_tilted_iff
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.price_europeanCall_market_tilted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.price_europeanCall_market_tilted
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff
+
+/-- info: 'MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted
+
+/-- info: 'MathFinLib.JumpDiffusionDrivers.tilted_eq_withDensity' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.JumpDiffusionDrivers.tilted_eq_withDensity
+
 /-- info: 'MathFinLib.exists_mem_sigmaMartingaleLaws_near' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

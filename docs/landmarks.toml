@@ -231,8 +231,9 @@ and reading P as the pricing measure, the conditional discounted call payoff is 
 series."""
 scope = """The results assume the properties bundled in JumpDiffusionProcess; a process with \
 them is constructed for every jump rate and jump law, and one with càdlàg paths from a Brownian \
-motion, a Poisson process and the jump sizes (exists_jumpDiffusionDrivers). A change of measure \
-that alters the jump rate or the jump law is not covered."""
+motion, a Poisson process and the jump sizes (exists_jumpDiffusionDrivers). The law \
+of the path under an Esscher measure is in JumpDiffusionProcess.map_path_tilted. Other changes of \
+the jump rate or the jump law are given by their density (JumpDiffusionMeasureChange)."""
 also = ["MathFinLib.JumpDiffusionProcess.condExp_call_eq_mertonCallFormula"]
 
 [[landmark]]

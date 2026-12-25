@@ -76,9 +76,9 @@ the [bibliography](references.bib) credits the mathematical sources.
   any probability space, the stochastic integral of semimartingales with jumps with its covariation,
   Itô's formula and the stochastic exponential, the vector stochastic integral of integrands that
   are not locally bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
-  predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the
-  decomposition of Galtchouk, Kunita and Watanabe, stochastic differential equations driven by
-  semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for
+  predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the Esscher
+  measure of a jump-diffusion process, the decomposition of Galtchouk, Kunita and Watanabe,
+  stochastic differential equations driven by semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for
   prices with jumps of any size with its superhedging duality, the optional decomposition and the
   second fundamental theorem through stochastic integrals for the same prices, utility maximisation
   by duality in incomplete markets (Kramkov and Schachermayer) and its robust version (Schied and
