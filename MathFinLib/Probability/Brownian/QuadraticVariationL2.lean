@@ -36,6 +36,10 @@ the precise reason the quadratic variation is `t` and not, say, `0`. For the uni
 
 * `integral_increment_pow4` — `E[(B_{t₁} − B_{t₀})⁴] = 3(t₁ − t₀)²`.
 
+## References
+
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Theorem 6.1.1
+
 ## Tags
 
 quadratic variation of Brownian motion, mean-square convergence, Gaussian kurtosis,

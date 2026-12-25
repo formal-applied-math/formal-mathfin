@@ -46,6 +46,8 @@ not here.
 * [A. Friedman, *Stochastic Differential Equations and Applications*, Volume 1][Friedman1975SDE],
   chapter 5
 * [P. E. Protter, *Stochastic Integration and Differential Equations*][Protter2005], §V.7
+* [H. Kunita, *Stochastic differential equations and stochastic flows of
+  diffeomorphisms*][Kunita1984], chapter II
 
 ## Tags
 

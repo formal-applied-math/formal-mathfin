@@ -75,8 +75,8 @@ Also proved is the discrete counterpart: over `N` periods of length
 * `isMinOn_executionPath`, `eqOn_of_executionCost_le`: `executionPath` minimizes `executionCost` on
   the admissible paths, and every minimizer agrees with it on `[0, T]`.
 * `integral_add_mul_variance_shortfall`: mean plus `λ` times variance of the shortfall is the cost.
-* `mean_add_mul_variance_shortfall_executionPath_le`: so `executionPath` is the mean–variance optimal
-  deterministic schedule, and the only one.
+* `mean_add_mul_variance_shortfall_executionPath_le`: so `executionPath` is the mean–variance
+  optimal deterministic schedule, and the only one.
 * `cosh_liquidationRate_mul`: `cosh (κ̃ Δ) = 1 + c Δ² / (2 η)`.
 * `isMinOn_liquidationPath`, `eq_liquidationPath_of_isMinOn`: `liquidationPath` minimizes
   `liquidationCost` on the feasible paths, and every minimizer equals it.

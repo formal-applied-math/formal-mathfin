@@ -61,6 +61,8 @@ For `σ ≠ 0` and a Brownian motion with continuous paths, every pricing measur
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 5.3
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 9
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991], 3.4
+* [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions*,
+  Vol. 1][JohnsonKotzBalakrishnan1994], ch. 13, for the mean deviation of the normal law
 
 ## Tags
 

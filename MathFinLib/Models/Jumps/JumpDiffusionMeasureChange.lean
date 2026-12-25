@@ -99,6 +99,8 @@ law of the drivers for `Q` is given by its Laplace functional, not as a statemen
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
 * [P. Protter, *Stochastic Integration and Differential Equations*][Protter2005], chapter III
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
+* [J. Jacod and A. N. Shiryaev, *Limit Theorems for Stochastic Processes*][JacodShiryaev2003],
+  chapter II, for compensators
 
 ## Tags
 

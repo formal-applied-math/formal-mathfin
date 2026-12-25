@@ -55,6 +55,10 @@ positive times up to the `n`-th one its norm is at most `n`.
 * `le_hittingAfter_norm_of_forall_lt`: the hitting time of a level is at least `T` if the norm stays
   below the level up to `T`.
 
+## References
+
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Proposition 4.3.6
+
 ## Tags
 
 hitting time, first exit, stopping time, localizing sequence, continuous adapted process, MSC 60G40,

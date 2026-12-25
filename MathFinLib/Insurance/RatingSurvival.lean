@@ -26,6 +26,7 @@ probabilities of the chain are the distribution function of a default time.
 
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
   Tools*][McNeilFreyEmbrechts], Section 11.1
+* [*CreditMetrics Technical Document*][CreditMetrics1997], ch. 6, for the absorbing default state
 
 ## Tags
 

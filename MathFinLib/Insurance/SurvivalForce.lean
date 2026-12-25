@@ -52,6 +52,7 @@ here from the mathematics.
 * [Y. Ito, *AFP Actuarial Mathematics*][ItoAFPActuarial], theory `Survival_Model`
 * [D. C. M. Dickson, M. R. Hardy and H. R. Waters, *Actuarial Mathematics for Life
   Contingent Risks*][DicksonHardyWaters2013], §§2.3–2.4
+* [N. L. Bowers et al., *Actuarial Mathematics*][BowersEtAl], for the law of Gompertz
 
 ## Tags
 

@@ -1783,7 +1783,7 @@
         "citations": [
           {
             "key": "Kunita1984",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           },
           {
             "key": "Protter2005",
@@ -3127,7 +3127,7 @@
         "citations": [
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3152,7 +3152,7 @@
         "citations": [
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3206,7 +3206,7 @@
         "citations": [
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3484,7 +3484,7 @@
         "citations": [
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3513,7 +3513,7 @@
           },
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3542,7 +3542,7 @@
           },
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3567,7 +3567,7 @@
         "citations": [
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -3596,7 +3596,7 @@
           },
           {
             "key": "Protter2005",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
@@ -4451,7 +4451,7 @@
         "citations": [
           {
             "key": "JacodShiryaev2003",
-            "locator": "chapter II; cited for the subject, the book was not read"
+            "locator": "chapter II, cited for the subject only"
           }
         ],
         "difficulty": "advanced",
