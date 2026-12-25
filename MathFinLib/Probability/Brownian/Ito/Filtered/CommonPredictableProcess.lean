@@ -14,7 +14,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
 
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the upstream LICENSE.
-Common-filtration extension of ItoProcessPredictable, 2026-10-18.
+The process of the Itô integral on a common filtration, 2026-10-18.
 
 ## Main results
 

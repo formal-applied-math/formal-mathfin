@@ -56,7 +56,7 @@ in a given set `𝒞`, for example the paths that stay at zero once they are the
   along a path gives integrands of the two integrals.
 * `IsPathIntegrableCoeff.of_locallyBounded`, `IsPathIntegrableCoeff.of_continuous`: coefficients
   that are bounded on bounded sets of times and states are path-integrable, and so are continuous
-  coefficients that do not depend on time.
+  functions of time and state.
 * `IsSDESolution.congr`, `SolvesSDE.exists_forall_start`: a solution may be changed on a null set.
 * `SDEUniqueInLaw.existsUnique_isWeakSolutionLaw`: existence and uniqueness of the law of the
   solution from a given law of the start.
@@ -345,19 +345,21 @@ theorem IsPathIntegrableCoeff.of_locallyBounded [Fintype ι] [Fintype J]
     (h : ∀ T R : ℝ≥0, ∃ C : ℝ, ∀ t ≤ T, ∀ x, ‖x‖ ≤ R → ‖b t x‖ ≤ C ∧ ‖σ t x‖ ≤ C) :
     IsPathIntegrableCoeff b σ := fun T ↦ .of_locallyBounded hb hσ (h T)
 
-/-- **Continuous coefficients that do not depend on time are path-integrable.** -/
-theorem IsPathIntegrableCoeff.of_continuous [Finite ι] [Finite J] {b : (ι → ℝ) → ι → ℝ}
-    {σ : (ι → ℝ) → ι → J → ℝ} (hb : Continuous b) (hσ : Continuous σ) :
-    IsPathIntegrableCoeff (fun _ ↦ b) fun _ ↦ σ := by
+/-- **Continuous functions of time and state are path-integrable coefficients.** -/
+theorem IsPathIntegrableCoeff.of_continuous [Finite ι] [Finite J]
+    (hb : Continuous (Function.uncurry b)) (hσ : Continuous (Function.uncurry σ)) :
+    IsPathIntegrableCoeff b σ := by
   have := Fintype.ofFinite ι
   have := Fintype.ofFinite J
-  refine .of_locallyBounded (hb.measurable.comp measurable_snd) (hσ.measurable.comp measurable_snd)
-    fun _ R ↦ ?_
-  have hK : IsCompact (Metric.closedBall (0 : ι → ℝ) R) := isCompact_closedBall 0 _
+  refine .of_locallyBounded hb.measurable hσ.measurable fun T R ↦ ?_
+  have hK : IsCompact (Icc (0 : ℝ≥0) T ×ˢ Metric.closedBall (0 : ι → ℝ) R) :=
+    isCompact_Icc.prod (isCompact_closedBall 0 _)
   obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hb.continuousOn
   obtain ⟨C', hC'⟩ := hK.exists_bound_of_continuousOn hσ.continuousOn
-  exact ⟨max C C', fun _ _ x hx ↦ ⟨(hC x (mem_closedBall_zero_iff.2 hx)).trans (le_max_left _ _),
-    (hC' x (mem_closedBall_zero_iff.2 hx)).trans (le_max_right _ _)⟩⟩
+  refine ⟨max C C', fun t ht x hx ↦ ?_⟩
+  have h : (t, x) ∈ Icc (0 : ℝ≥0) T ×ˢ Metric.closedBall (0 : ι → ℝ) R :=
+    ⟨⟨zero_le, ht⟩, mem_closedBall_zero_iff.2 hx⟩
+  exact ⟨(hC _ h).trans (le_max_left _ _), (hC' _ h).trans (le_max_right _ _)⟩
 
 variable [Finite ι] {X Y : ℝ≥0 → Ω → ι → ℝ}
 

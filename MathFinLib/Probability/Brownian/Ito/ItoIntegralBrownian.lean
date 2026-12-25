@@ -289,24 +289,13 @@ lemma tendsto_integral_truncRiemann_sub_sq (hBmeas : ∀ t, Measurable (B t)) (T
 /-! ### The limit `½(B_T² − B₀² − T)` as an `L²` element -/
 
 omit [IsProbabilityMeasure μ] in
-/-- `B 0 = 0` a.s. (its second moment `∫ (B 0)² = 0`). -/
-lemma eval_zero_ae (hBmeas : ∀ t, Measurable (B t)) : B 0 =ᵐ[μ] 0 := by
-  have hint : ∫ ω, (B 0 ω) ^ 2 ∂μ = 0 := by rw [integral_eval_sq hB hBmeas 0]; simp
-  have hsq : (fun ω ↦ (B 0 ω) ^ 2) =ᵐ[μ] 0 :=
-    (integral_eq_zero_iff_of_nonneg_ae (ae_of_all _ fun ω ↦ sq_nonneg _)
-      (memLp_eval hB 0).integrable_sq).mp hint
-  filter_upwards [hsq] with ω hω
-  exact pow_eq_zero_iff two_ne_zero |>.mp hω
-
-omit [IsProbabilityMeasure μ] in
 /-- `MemLp` of the keystone limit `½(B_T² − B₀² − T)` (`= ½(B_T² − T)` a.s. since `B₀ = 0`),
 via the centered squared increment `(B_T − B₀)² − T ∈ L²`. -/
-lemma memLp_halfD (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
+lemma memLp_halfD (T : ℝ≥0) :
     MemLp (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) 2 μ := by
   refine (memLp_congr_ae ?_).mp
     (MemLp.const_mul (memLp_increment_sq_centered_two hB 0 T (T : ℝ)) (1 / 2))
-  filter_upwards [eval_zero_ae hB hBmeas] with ω hω
-  simp only [Pi.zero_apply] at hω
+  filter_upwards [hB.eval_zero_ae_eq_zero] with ω hω
   rw [hω]; ring
 
 omit mΩ [IsProbabilityMeasure μ] hB in
@@ -343,9 +332,9 @@ unbounded-`L²` discrete isometry. -/
 theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) :
     ∃ gB : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)),
       itoIntegralCLM hB T hBmeas gB
-        = (memLp_halfD hB hBmeas T).toLp
+        = (memLp_halfD hB T).toLp
             (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) := by
-  set c := (memLp_halfD hB hBmeas T).toLp
+  set c := (memLp_halfD hB T).toLp
     (fun ω ↦ (1 / 2 : ℝ) * (B T ω ^ 2 - B 0 ω ^ 2 - (T : ℝ))) with hc
   -- Diagonal truncation level `M n` making the truncation error `< 1/(n+1)`.
   have hMex : ∀ n, ∃ m, ∫ ω, (riemannσ (B := B) (clampPath B m) T n ω
@@ -372,7 +361,7 @@ theorem itoIntegralCLM_brownian (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
     have hb1 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_clampPath hB hBmeas T n (M n))
       (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n) herr
     have hb2 := tendsto_norm_toLp_sub (fun n ↦ memLp_riemannσ_brownian hB hBmeas T n)
-      (fun _ ↦ memLp_halfD hB hBmeas T) hrito
+      (fun _ ↦ memLp_halfD hB T) hrito
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero (fun n ↦ norm_nonneg _) (fun n ↦ ?_) (by simpa using hb1.add hb2)
     calc ‖(memLp_riemannσ_clampPath hB hBmeas T n (M n)).toLp

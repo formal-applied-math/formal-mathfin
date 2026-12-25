@@ -105,6 +105,30 @@ still require a level strictly above the median.
 
 ## Changes after v3.1.0
 
+### Girsanov drift
+
+The drift of the Girsanov theorems is the pathwise integral `AdaptedDrift.driftPath` of the market
+price of risk itself, stopped at the horizon.
+
+| Earlier API | Current API |
+|---|---|
+| `BthetaPred T hBmeas hpred hbdd` | `BthetaPred B θ T`, the process `B_u + ∫₀^{u∧T} θ ds`. |
+| `B_u + driftContinuousMod T hBmeas φ u` in the Novikov theorems | `BthetaPred B θ T u` |
+| `constBtheta hWmeas θ H`, `constBthetaPath W θ H` | `girsanovDriver W θ H`, the process `W_u + θ min(u, H)`. |
+| `isPreBrownianReal_constBtheta`, `isFilteredPreBrownian_constBtheta`, `isFilteredPreBrownian_constBthetaPath` | `isPreBrownianReal_girsanovDriver`, `isFilteredPreBrownian_girsanovDriver` |
+| `constBtheta_drift_ae`, `constBtheta_ae_eq_path`, `constBtheta_ae_eq_girsanovDriver` | Removed. The three processes are one, by definition. |
+| `pathAssets_physical_ae_eq` | `pathAssets_eq_girsanovDriver`, an equality on every path. |
+| `continuous_girsanovDriver hWcont θ H`, `continuous_constBthetaPath` | `continuous_girsanovDriver (hWcont ω) θ H`, for one path. |
+| `price_europeanPut_le_americanPutValue`, `price_europeanPut_lt_americanPutValue_of_deep_in_the_money` | Same names; they assume `W` jointly measurable instead of the shifted process. |
+| `BthetaPred_ae_eq_BthetaCont` | `BthetaPred_eq_BthetaCont`, an equality at every path. |
+| Modules `Probability.Brownian.Ito.DriftProcessPredictable` and `DriftProcessModification` (`driftSimpleProcess`, `driftProcessAssembled`, `driftContinuousMod` and their lemmas) | Removed. The drift is the pathwise integral `AdaptedDrift.driftPath`, which stops at the horizon by definition and is continuous where `θ` is integrable. |
+| Module `Probability.Brownian.Ito.ItoIntegralPredictableL2` (`ae_predItoIntegral_eq_itoContinuousMod`, `ae_predItoIntegral_eq_itoProcessCLM`) | Removed. The local integral of an integrand in `L²` is the `L²` integral: `FilteredIto.LocalIto.localItoMod_eq_continuousMod`. |
+| `memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le`, for any filtration. |
+| `drift_slice_energy_eq`, `drift_slice_sq_integrable` | `FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub` and `integrable_sq_simple_sub`, for any filtration. |
+| `memLp_slice` | Same name in `FilteredIto.CommonPredictable`, for any filtration. |
+| `setIntegral_expDrift_tail hB hBmeas` | `setIntegral_expDrift_tail hB`, with `hB : IsFilteredPreBrownian B ℱ μ` for any filtration. |
+| `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM` | `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT` |
+
 ### Martingale representation
 
 The representation theorem, replication and the uniqueness of the pricing law are proved for
@@ -118,7 +142,7 @@ and statements and are the case of one driver.
 | `stepDoleans_sub_one_mem_range` | `exists_sum_itoIntegral_eq_prod_stepDoleans_sub_one` |
 | `constDoleans_band_mem_range`, `constDoleans_shift_sub_one_mem_range`, `memLp_exp_stepSum`, `integral_mul_exp_linear_eq_zero`, `memLp_exp_linear` | Removed. They were steps of the proof for one driver. |
 | `exists_rectIntegrand` | Same name in `Probability.Brownian.VectorMartingaleLaw`, for any filtered Brownian motion and a bounded weight. |
-| `trim_eq_of_martingale_withDensity` | Same name, without the hypothesis that the martingale is square integrable at time zero. |
+| `trim_eq_of_martingale_withDensity`, `trim_eq_of_martingales_withDensity` | `trim_eq_of_martingales_of_orthogonal_eq_zero`, for any absolutely continuous measure. For a price with an Itô differential, `trim_eq_of_martingale_of_hasItoDifferential`. |
 | `trim_eq_of_martingales_of_trivial_common_kernel` | `trim_eq_of_martingales_of_orthogonal_eq_zero`; for several drivers, `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`. |
 | `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
 | `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
@@ -139,6 +163,34 @@ and statements and are the case of one driver.
 | `price_bondForward_eq_zero_iff` | `Market.price_forward_eq_zero_iff`, for any market with integrable deflator and deflated asset and a nonzero bond price. |
 | `DCF.LaitenbergerLoeffler.condExp_payoff_of_deterministic_ratio` | `DCF.condExp_payoff_of_deterministic_ratio` |
 | `HJM.setIntegral_timeMeasure_Ioc_eq_clamp` | `ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp` |
+
+### The Gaussian short rate
+
+The short rate is defined on every continuous path of the Brownian motion, so it no longer takes the
+measure, the measurability of `B` or a horizon: `Rates.gaussRatePath θ κ σ r₀ μ hBm T` is
+`Rates.gaussRatePath θ κ σ r₀ B`.
+
+| Earlier API | Current API |
+|---|---|
+| `brownianIntegratedRate hB r₀ σ T` | `HoLee.bondRate hB (fun _ ↦ 0) σ r₀ T`, the Ho–Lee rate without drift. |
+| `brownianBondPrice_eq` | `HoLee.bondPrice_zero_drift`, stated by the value `exp(−r₀T + σ²T³/6)`. |
+| `tendsto_vasicekBondPrice_brownianBondPrice` | `HoLee.tendsto_vasicekBondPrice_zero_drift` |
+| `Rates.gaussDriver` | `WienerByParts.expWienerIntegral κ 1 B`; the rate uses `expWienerIntegral κ σ B`. |
+| `Rates.gaussRatePath_solves_sde` | `Rates.isScalarSDESolution_gaussRatePath`, or `Rates.gaussRatePath_eq_add_integral` for the integral equation on a path. |
+| `Rates.gaussDriver_ae_eq_wienerIntegralLp` | `WienerByParts.expWienerIntegral_ae_eq_wienerIntegralLp` |
+| `Rates.expKernelLp`, `Rates.expKernel_memLp` | `WienerByParts.kernelLp` and `memLp_kernel` at a continuous kernel. The constant kernel `expKernelLp 0 u` is `stepIndicatorLp u (StepIndex.whole u)`. |
+| `Rates.wienerIntegralLp_kernel_eq`, `Rates.vasicekShortRate_ae_eq_driver`, `Rates.shortRate_ae_eq_driver` | `WienerByParts.exp_neg_mul_expWienerIntegral_ae_eq`; for the rate, `Rates.shortRate_ae_eq_gaussRatePath`, now without a horizon. |
+| `Rates.vasicekBondPrice_sde` | `Rates.hasItoDifferential_vasicekBondFormula`, the constant forcing of `Rates.hasItoDifferential_bondFormula`. |
+| `Rates.isStronglyPredictable_bondIntegrand` | Removed. The Itô differential carries the predictability. |
+| `Rates.contracts_bondPrice_eq`, `Rates.contracts_bondPrice_eq_gaussRatePath` | `Rates.bondPrice_gaussRatePath`, with the discount factor of the short rate itself; `HullWhite.bondFormula_const` gives the Vasicek formula. |
+| `Rates.continuous_deterministic` | `HullWhite.continuous_deterministic` |
+| `Inflation.JarrowYildirim.jyAccount_integral`, `jyAccount_kernel` | `Rates.setIntegral_gaussRatePath_ae_eq_integratedRate` |
+| `Inflation.JarrowYildirim.jyIndex_driver` | `WienerIntegralL2.eval_ae_eq_wienerIntegralLp_stepIndicator`, with the sides swapped. |
+| `Inflation.JarrowYildirim.jyIndex_kernel_variance` | `norm_smul` and `WienerIntegralL2.norm_stepIndicatorLp_whole_sq` |
+| `ReflectedOU.integralProcess` | `WienerByParts.expWienerIntegral` |
+| `ReflectedOU.integralProcess_continuous`, `measurable_integralProcess`, `integralProcess_ae_eq_wiener`, `isGaussianProcess_integralProcess`, `integralProcess_mean` | `WienerByParts.continuous_expWienerIntegral`, `measurable_expWienerIntegral`, `expWienerIntegral_ae_eq_wienerIntegralLp`, `isGaussianProcess_expWienerIntegral`, `integral_expWienerIntegral` |
+| `ReflectedOU.integralProcess_covariance`, `integralProcess_clock` | `ReflectedOU.covariance_expWienerIntegral`, `expWienerIntegral_clock` |
+| `ReflectedOU.continuous_expKernel`, `hasDerivAt_expKernel`, `kernelRestrict_kernelLp` | The same names in `WienerByParts`. |
 
 ### No arbitrage in one period
 
@@ -175,6 +227,13 @@ together with `ItoLocalMartingale.nullAugmentation`. The earlier names below are
 | `hasLaw_completion` with `Measurable f` | `hasLaw_completion` without this hypothesis |
 | `bounded_supermartingale_completion` | `supermartingale_completion`, with no bound on the process |
 | `brownian_isPreBrownianReal_completed` | `IsFilteredPreBrownian.completion` in the namespace `ProbabilityTheory`, for every filtered pre-Brownian motion. `brownian_completed_filtered` is its case for `brownian`. |
+
+### Itô's formula for a function on the plane
+
+| Earlier API | Current API |
+|---|---|
+| `BlackScholes.AmericanPut.Stopping.plane_ito_localMartingale` with `hW : IsPreBrownianReal W P` and `hmeas` | Same name, for a Brownian motion of any filtration `ℱ` (`hW : IsFilteredPreBrownian W ℱ P`), with the local martingale on `ℱ` itself. Pass `hW.isFilteredPreBrownian_natFiltration hmeas` for the natural filtration. |
+| `planeGenerator_continuous` in `Stopping.Localization.PlaneDynkin` | The same name in `Stopping.Verification.PlaneIto`. |
 
 ### One stochastic calculus
 
@@ -464,10 +523,38 @@ definitions of its own any more.
 | `signs_opposite_of_not_hasArbitrageTwoState` | `not_hasArbitrageMultiState_two_iff` |
 | `emmWeightUp z_up z_down`, `emmWeightDown z_up z_down` | `centringWeight z_up z_down`, `centringWeight z_down z_up` |
 | `binomial_q_eq_emm`, `binomial_emmWeightDown_eq` | `centringWeight_binomial_up`, `centringWeight_binomial_down` |
-| `itoDrift f' f'' μ σ` | `itoDrift2D 0 f' f'' μ σ` in `Probability.Brownian.Ito.ItoLemma2D` |
-| `itoDrift_log_gbm`, `gbm_log_volatility` | `itoDrift2D_log`, with the derivatives of the logarithm as hypotheses. The volatility is `mul_inv_cancel_right₀`. |
+| `itoDrift f' f'' μ σ` | Removed. Itô's formula for a process is `HasItoDifferential.comp_scalar`. |
+| `itoDrift_log_gbm`, `gbm_log_volatility` | `BlackScholes.hasItoDifferential_log_pathAssets`: the drift and the noise of the log-price. |
 | `itoDrift_id`, `itoDrift2D_no_time` | Removed. |
 | Module `Probability.Brownian.Ito.ItoLemma` | Removed. `discrete_ito_formula_2d` and `discreteTaylorRemainder2D` are in `Probability.Discrete.DiscreteIto`. |
+
+### One Itô formula
+
+The Itô formulas for one Brownian motion on its own filtration are removed, with the integrals and
+the lemmas that only they used. Itô's formula is stated on a filtration for which the driver is a
+Brownian motion: `FilteredIto.CommonIto.ito_formula_predictable` for finitely many processes with
+predictable coefficients, and `HasItoDifferential` for the rules of calculation. All modules named
+here were in `Probability.Brownian.Ito`.
+
+| Earlier API (module) | Current API |
+|---|---|
+| `ito_formula_L2_bddDeriv`, `_mk`, `ito_formula_td_L2`, `ito_formula_td_L2_bddDeriv`, `ito_formula_td_localized`, `exists_itoIntegral_const`, `heat_solution_itoIntegral_rep` and their lemmas (`ItoFormulaCLM`, `ItoFormulaTD`, `ItoFormulaTDRemainder`, `ItoFormulaRemainder`, `ItoFormulaLocalized`, `ItoIntegralRiemannBridgeTD`) | `FilteredIto.CommonIto.ito_formula_brownian_localItoMod`, which needs no growth condition; `memLp_trimMeasureT_of_abs_le_exp` with `FilteredIto.LocalIto.localItoMod_eq_continuousMod` identifies the stochastic term with the `L²` integral. |
+| `ito_formula_gbm`, `discountedGBM_eq_itoIntegral`, `ito_formula_expBrownian`, `ito_formula_itoProcess`, `ito_formula_td_process`, `exists_fullHorizon_extension` (`ItoFormulaGBM`, `ItoFormulaItoProcess`, `ItoFormulaProcess`) | `Contracts.BlackScholes.pathAssets_strong_solution`, `hasItoDifferential_discounted_pathAssets`, and `ito_formula_brownian_localItoMod`; the extension of an integrand by zero is removed. |
+| `ItoFormulaAdapted.*` for one and two processes, with `adaptedItoProcess` and `localItoProcess` (`ItoFormulaAdapted*`, `ItoFormulaTwoFactor*`) | `HasItoDifferential.comp_time_of_isOpen`, `comp_time`, `comp_time₂`, `comp_scalar`; `ito_formula_localState_scalar`. A process is one with `HasItoDifferential`. |
+| `ItoFormulaAdapted.ito_product_rule_process` and its lemmas (`ItoProductRule`) | `HasItoDifferential.mul` |
+| `ItoFormulaAdapted.ae_exp_mul_of_ito_representation` | `HasItoDifferential.ae_forall_eq_geometric`, for the linear equation. |
+| `ito_formula_unrestricted`, `ito_formula_unrestricted_local`, `itoResidual` and its lemmas (`ItoFormulaUnrestrictedLocMart`) | `IsFilteredPreBrownian.isLocalMartingale_ito`, for the filtration itself, without the null sets. |
+| `isStoppingTime_exitTime`, `isLocalizingSequence_exitTime`, `sigmaSeq`, `isLocalizingSequence_sigma`, `SummitC.*`, `SmoothTrunc` and `smoothTrunc_exists` (`ItoFormulaCutoff`, `ItoFormulaLocalized`) | `isStoppingTime_exitTime_of_measurable`, `isLocalizingSequence_exitTime_of_measurable`; the truncations are removed. |
+| `ItoIntegralLocalised.localItoIntegral`, `predItoIntegral`, `clipItoMod`, `clipPredMod`, `pathLevel`, `denseLevel` and their lemmas (`ItoIntegralLocalised`, `ItoIntegralLocalisedLocalMartingale`, `ItoIntegralLocalisedPredictable`, `ItoIntegralPredictableL2`) | `FilteredIto.LocalIto.localItoMod`, the local Itô integral of a predictable integrand that is square integrable in time. Riemann sums: `FilteredIto.CommonIto.tendstoInMeasure_pathLeftSum_localItoMod`. |
+| `ItoIntegralLocalised.clip`, `abs_clip_le`, `clip_eq_self`, `clip_isStronglyPredictable` | `clip` and its lemmas in the namespace `MathFinLib` (`Probability.Brownian.Girsanov.NovikovIto`); `clip_isStronglyPredictable` for any filtration, without `hBmeas`. |
+| `ItoIntegralLocalised.tendsto_processToLpPredictable_clip` | `tendsto_Lp_clampM`, for any `L²` function. |
+| `ItoIntegralLocalised.memLp_uncurry_trimMeasure_of_integral_sq_le` | `FilteredIto.LocalIto.memLp_trimMeasureT_of_integral_sq_le` |
+| `itoProcessCLM_consist`, `itoIntegralCLM_cross_horizon`, `ae_eq_itoProcessCLM_*`, `itoProcessCLM_eq_terminal_of_ge` (`ItoIntegralCrossHorizon`) | `FilteredIto.CommonIto.localItoMod_eq_of_le_horizon` for the local integral. |
+| `ItoIntegralPredictable.*` (`ItoIntegralPredictableRiemann`), `ItoIntegralProcessContinuousModification.itoProcessAssembled*` and `memLp_itoContinuousMod` (`ItoProcessPredictable`) | `tendstoInMeasure_pathLeftSum_localItoMod` for the Riemann sums; the assembled process is removed. |
+| `ito_drift_expectation_identity`, `itoDrift_expectation_identity_adapted*`, `ItoDriftConditional.*`, `LocalisationInMeasure.tendstoInMeasure_prodMk`, `tendstoInMeasure_neg`, `tendsto_measure_compl_inter`, the fourth-moment lemmas `MeasureTheory.MemLp.integrable_pow_four` and the like (`ItoDrift*`, `ItoFormulaAdaptedDrift*`, `ItoStepSumFourthMoment`) | `HasItoDifferential.integral_comp_eq` (`Probability.Brownian.SDE.ItoExpectation`); the steps of the discrete proof are removed. |
+| `constDoleans_sub_one_mem_range hB hBmeas hBcont T σ` | `constDoleans_sub_one_mem_range hB hBcont T σ`, for a Brownian motion of any filtration; it now also names the integrand. |
+| `ItoIntegralBrownian.eval_zero_ae hB hBmeas` | Mathlib's `hB.eval_zero_ae_eq_zero` |
+| `BlackScholes.AmericanPut.Stopping.brownianAugFiltration`, `brownianFiltration_le_aug` | Removed. The local martingales of the American put are stated for `brownianFiltration`. |
 
 ### Corpus entries that were removed
 
@@ -477,9 +564,18 @@ definitions of its own any more.
 | `mf-poisson-merged-arrivals` | `pp-thm-3.3.9` |
 | `sde-picard-existence-uniqueness`, `sc-sde-existence-any-horizon`, `sc-sde-strong-solution-any-horizon`, `mf-sde-picard-pathwise` | `sc-thm-8.2.5`, which is now existence and uniqueness; for several coordinates, `sc-sde-lipschitz-filtered-exists-unique`. |
 | `sc-feynman-kac-brownian-family` | `sc-discounted-pricing-equation-martingale`, for an Itô process, and `sc-feynman-kac-sde-solution`, for the solution of an equation. |
-| `mf-black-scholes-pricing-measure-unique-bounded` | `mf-black-scholes-pricing-measure-unique`, with no bound on the density. |
+| `mf-black-scholes-pricing-measure-unique-bounded`, `mf-black-scholes-pricing-measure-unique-l2` | `mf-black-scholes-pricing-measure-unique`, with no condition on the density. |
+| `mf-bachelier-pricing-measure-unique-l2` | `mf-bachelier-pricing-measure-unique`, with no condition on the density. |
 | `mf-bs-path-solves-sde` | `mf-bs-path-strong-solution`, which is existence and uniqueness. |
 | `mf-bs-self-financing-hedge`, `mf-bs-settled-call-self-financing` | `mf-bs-delta-hedge-self-financing-strategy`, now up to and including the expiry. |
+| `sc-ito-formula-gbm` | `mf-bs-path-strong-solution`, the equation of the stock; `sc-ito-formula-localized` for the `L²` stochastic term. |
+| `sc-discounted-gbm-ito` | `mf-bs-discounted-stock-ito`; `sc-ito-formula-localized` for the `L²` stochastic term. |
+| `mf-ito-drift-expectation-discrete-route` | `mf-ito-drift-expectation-constructed` |
+| `sc-ito-formula-unrestricted-local` | `sc-ito-formula-unrestricted-islocalmartingale` |
+| `sc-ito-formula-ito-process`, `sc-ito-formula-td-process` | `sc-ito-formula-localized`, at every time up to the horizon, and `sc-ito-formula-unrestricted-islocalmartingale` for the local martingale. That the `L²` term is a martingale is `FilteredIto.CommonProcessGeneral.itoProcessCLM_eq_condExpL2`, not an entry. |
+| `sc-ito-formula-adapted-c2-every-time`, `sc-ito-formula-adapted-time-dependent`, `sc-ito-formula-adapted-unbounded-coefficients` | `sc-ito-formula-scalar-c12`, on a filtration with the null sets at time zero, and `sc-ito-formula-adapted` for the `L²` term. On a complete filtration `sc-ito-integral-predictable-ae-continuous` gives the sums of `f_x(·, X)` against `∫ σ dB` over the dyadic grids; the grids with `n` equal steps are no longer stated. |
+| `sc-ito-formula-adapted-process` | `sc-ito-formula-scalar-c12`. For `X = B` the local martingale is `sc-ito-formula-unrestricted-islocalmartingale`; for a general `X` it is no longer an entry (`HasItoDifferential.exists_isLocalMartingale` applied to `HasItoDifferential.comp_time`). |
+| `sc-ito-integral-unbounded-local-martingale` | `sc-local-ito-integral-operator`. Its predictable version with continuous paths needs a complete filtration; the localizing sequence of exit times is no longer stated. |
 
 ### Contracts up to static equivalence
 
@@ -520,3 +616,52 @@ names and statements, so only code which builds the structure changes.
 | `IsArrivalCount.exists_measurable_ae_eq` | `IsArrivalCount.ae_eq_arrivalCount` with `measurable_arrivalCount`: one measurable function of the waiting times for all times at once. |
 | `PoissonSuperposition.map_add_count_eq_poissonMeasure`, `PoissonThinning.thinned_streams_of_arrival_times` | Same names. The laws of the waiting times are `HasLaw (ξ i) (expMeasure r) μ`, and their measurability is not a hypothesis. `PoissonSuperposition.exists_isPoissonProcess_add_count` and `PoissonThinning.exists_thinned_streams_of_arrival_times` give the processes. |
 | `IsPoissonProcess.indep_increment`, `interarrival_iid`, `isArrivalCount` and the other theorems on one Poisson process | Same names, without the argument `[IsProbabilityMeasure μ]`: it is `IsPoissonProcess.isProbabilityMeasure`. |
+
+### Uniqueness of the pricing measure
+
+The uniqueness of the pricing measure at maturity is proved without a condition on its density, so
+the versions for a square-integrable density are gone.
+
+| Earlier API | Current API |
+|---|---|
+| `Bachelier.trim_eq_of_isPricingMeasure_withDensity` | `Bachelier.trim_eq_of_isPricingMeasure` |
+| `Bachelier.price_europeanCall_of_isPricingMeasure_withDensity` | `Bachelier.price_europeanCall_of_isPricingMeasure` |
+| `BlackScholes.trim_eq_of_isPricingMeasure_withDensity` | `BlackScholes.trim_eq_of_isPricingMeasure` |
+| `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_eq_bsCallPrice_of_isPricingMeasure` |
+| `BlackScholes.price_europeanCall_of_isPricingMeasure_withDensity` | `BlackScholes.price_europeanCall_of_isPricingMeasure`, with the price written `bsCallFormula`. |
+| Module `Models.BlackScholes.PricingMeasureUnique` | `Models.BlackScholes.GirsanovDriver` for the driver of the Girsanov measure, and `Probability.Brownian.Girsanov.ConstantDensity` for the Wald density. |
+| `BlackScholes.trim_eq_of_isPricingMeasure`, `existsUnique_pricingLaw`, `existsUnique_localPricingLaw`, `price_eq_of_isPricingMeasure` with `0 < S_0`, `0 < σ` | Same names with `S_0 ≠ 0`, `σ ≠ 0`. |
+| `ZTconst`, `ae_ZTconst_eq_wald` | `ZTpred` at the constant, and `ZTpred_const_ae_eq`. |
+| `market_asset_eq_girsanovDriver` | `Contracts.BlackScholes.pathAssets_eq_girsanovDriver` |
+| `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLMT_const`; the energy of a constant is `setIntegral_const`. |
+
+### Geometric Brownian motion
+
+| Earlier API | Current API |
+|---|---|
+| Module `Probability.Brownian.Ito.ItoLemma2D` | `Probability.Brownian.GeometricBrownianMotion`: `gbmValue` and its first derivatives. |
+| `gbm_solves_sde` | `isScalarSDESolution_geometric`, which says that the process solves the equation; `BlackScholes.pathAssets_strong_solution` for the stock. |
+| `hasDerivAt_gbmValue_space_space` | `(hasDerivAt_gbmValue_space S₀ μ σ t x).const_mul σ` |
+| `itoDrift2D` | Removed. Itô's formula for processes is `HasItoDifferential.comp_time_of_isOpen`. |
+| `itoDrift2D_log`, `bsLogReturn_mean_eq_itoDrift` | `BlackScholes.hasItoDifferential_log_pathAssets` and `bsLogReturn_mean`. |
+
+### Gyöngy's theorem and Dupire's formula
+
+The process is given by its Itô differential on any filtration, for a finite family of Brownian
+motions: `GyongyMimicry.IsBoundedCoeffItoProcess hB T X β δ` says `dX = β dt + ∑ⱼ δⱼ dBʲ` on `[0, T]`
+with bounded path-continuous coefficients, an integrable `X_0`, and Brownian motions with continuous
+paths, which the earlier statements did not ask. It replaces the hypotheses
+`hD : IsAdaptedItoDrift …`, `hXrel` and their companions in `marginal_flow_*`, `gyongy_mimicry_*`
+and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
+
+| Earlier API | Current API |
+|---|---|
+| `GyongyMimicry.gyongy_mimicry_gated` | `GyongyMimicry.gyongy_mimicry_of_flowUnique`. It concludes that the two laws are equal, and it takes the forward equation of `Y` as `IsWeakForwardFlow` of its laws; `isWeakForwardFlow_map` gives that from the means. |
+| `GyongyMimicry.gyongy_mimicry_const` | Same name, with the same changes. |
+| `GyongyMimicry.measurable_comp_comap`, `measurable_f2_comp`, `integrable_of_bounded` | Mathlib's `Measurable.comp`, `Continuous.measurable` and `Integrable.of_bound`. |
+| `GyongyMimicry.BoundedCoeffData`, `constructedCoeffData`, `stronglyMeasurable_X_hXrel` | `GyongyMimicry.IsBoundedCoeffItoProcess` |
+| `GyongyMimicry.constructedGenIntegrandExp`, `constructedGenIntegrandExp_coe` | `∫ ω, GyongyMimicry.generatorIntegrand X β δ f' f'' u ω ∂μ` |
+| `GyongyMimicry.continuous_marginal_integrand` | `GyongyMimicry.IsBoundedCoeffItoProcess.continuous_integral_generatorIntegrand` |
+| `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedCoeffItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
+| `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
+| `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
