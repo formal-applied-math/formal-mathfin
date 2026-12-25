@@ -103,14 +103,9 @@ theorem floor_pos (hk : 0 < k) (h : ℝ) : 0 < floorBoundary k h :=
 theorem stock_floor (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     floorBoundary k h ≤ canonicalStockBoundary k h t := by
   let d := Real.log (floorBoundary k h)
-  have hm := (perpetualExponent_pos (h := h) hk)
-  have hd0 : d < 0 := Real.log_neg (floor_pos hk h) (by
-    unfold floorBoundary
-    exact (div_lt_one (by linarith)).mpr (by linarith))
   have hd : Real.exp d = floorBoundary k h := Real.exp_log (floor_pos hk h)
-  have he := canonicalPrice_contact_below_stationary_join hk hh ((perpetualExponent_pos (h := h)
-    hk)) hd0 hd
-    ((perpetualExponent_quadratic (h := h) hk.le)).ge le_rfl t.toNNReal
+  have he := canonicalPrice_contact_below_stationary_join hk hh (perpetualExponent_pos hk) hd
+    (perpetualExponent_quadratic (h := h) hk.le).ge le_rfl t.toNNReal
   rw [← hd]
   exact (canonicalPrice_contact_iff hk.le d ht).mp he
 

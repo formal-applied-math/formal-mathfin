@@ -261,13 +261,6 @@ private theorem weak_stock_gradient {k h S t : ℝ} (hk : 0 < k)
     (fun _ _ hS ht => weak_stock_differentiable hk hh (Real.toNNReal_pos.mpr ht) hS)
     (fun _ _ hS _ => canonicalStockPrice_continuousAt hk.le hS) hS ht
 
-private theorem weak_stock_chain {k h x : ℝ} {T : ℝ≥0} (hk : 0 < k)
-    (hh : 0 ≤ h) (hT : 0 < T) :
-    deriv (fun y => canonicalPrice k h y T) x =
-      deriv (fun S => canonicalStockPrice k h S T) (Real.exp x)*Real.exp x :=
-  ((weak_stock_differentiable hk hh hT (Real.exp_pos x)).hasDerivAt.comp x
-    (Real.hasDerivAt_exp x)).deriv
-
 private theorem weak_price_gradient {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (ht : 0 < t) :
     ContinuousAt (fun z : ℝ × ℝ => deriv (fun y => canonicalPrice k h y z.2.toNNReal) z.1)
@@ -277,8 +270,7 @@ private theorem weak_price_gradient {k h x t : ℝ} (hk : 0 < k)
     (f := fun z : ℝ × ℝ => (Real.exp z.1,z.2)) hm
   have he : ContinuousAt (fun z : ℝ × ℝ => Real.exp z.1) (x,t) := by fun_prop
   apply (hg.mul he).congr_of_eventuallyEq
-  filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz
-  exact weak_stock_chain hk hh (Real.toNNReal_pos.mpr hz)
+  exact .of_forall fun z => canonicalPrice_spatial_deriv_eq_stock k h z.1 z.2.toNNReal
 
 theorem weak_premium_deriv {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (ht : 0 < t) :
@@ -328,7 +320,7 @@ theorem weak_continuation_slope {k h x t : ℝ} (hk : 0 < k)
     simp only [slope,vsub_eq_sub,smul_eq_mul,← div_eq_inv_mul,hcontact]
     apply (lt_div_iff₀ (sub_pos.mpr hBS)).mpr
     linarith
-  rw [weak_stock_chain hk hh (Real.toNNReal_pos.mpr ht)]
+  rw [canonicalPrice_spatial_deriv_eq_stock]
   have he := mul_lt_mul_of_pos_right (hsecpos.trans_le hsec) (Real.exp_pos x)
   simpa only [neg_one_mul] using he
 

@@ -206,7 +206,7 @@ theorem deficit_above_strike {k h m v d : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm :
   refine dipole_comparison hv (seed_pos v hd) (deficit_continuous hk)
     (fun z s hz hs => deficit_smooth hk (hreg z s hz hs))
     (fun z s hz hs => by rw [← hD]; exact deficit_pde hk hb (hreg z s hz hs))
-    (fun _ _ _ => deficit_nonneg hk hh hm hb hd he) ?_ hx ht
+    (fun _ _ _ => deficit_nonneg hk hh hm hb he) ?_ hx ht
   intro y hy
   rw [deficit_eq, Real.toNNReal_zero, canonicalPrice_initial hk.le, putPayoff,
     max_eq_right (sub_nonpos.mpr (Real.one_le_exp_iff.mpr hy)), mul_zero,sub_zero]
@@ -301,7 +301,7 @@ theorem moving_dipole {k h m v d t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < 
     (η := hopfScale v L (seed v d) t) (lam := 1+2*v) hL htT
     (mul_pos (seed_pos v hd) (Real.exp_pos _)) (by positivity) hu.continuousOn hux hut heq
     (fun _ _ _ _ _ _ => by linarith) (fun x hx hxl => edge x t (by linarith) hxl le_rfl htT)
-    (fun _ _ _ => deficit_nonneg hk hh hm hb hd he)
+    (fun _ _ _ => deficit_nonneg hk hh hm hb he)
     (fun s hs hsT => edge L s (by unfold L at *; linarith) le_rfl hs hsT)
     y (show y ∈ Icc 0 L by unfold y L; change d < b at hdx; constructor <;> linarith)
   simpa only [u, movingLineTransform, one_mul, show t+1-T = b by unfold T; ring,

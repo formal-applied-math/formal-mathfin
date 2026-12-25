@@ -22,7 +22,7 @@ smooth fit or free-boundary regularity is assumed.
 ## Main results
 
 * `canonicalPrice_le_stationaryPutCap`: for `0 < k`, `0 ≤ h` and parameters `m > 0`,
-  `d < 0` with `exp d = m/(1+m)` and `0 ≤ k + (k-h-1) m - m²`, the canonical price is at most the
+  `d` with `exp d = m/(1+m)` and `0 ≤ k + (k-h-1) m - m²`, the canonical price is at most the
   stationary cap `stationaryPutCap m d` at every `x` and every horizon.
 * `canonicalPrice_contact_below_stationary_join`: under the same hypotheses, for `x ≤ d`
   the canonical price equals the payoff at every horizon.
@@ -52,8 +52,8 @@ open Set Filter Boundary
 open scoped NNReal Topology ContDiff
 
 theorem canonicalPrice_le_stationaryPutCap {k h m d : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
-    (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
+    (hh : 0 ≤ h) (hm : 0 < m) (hd : Real.exp d = m / (1 + m))
+    (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
     (x : ℝ) (T : ℝ≥0) :
     canonicalPrice k h x T ≤ stationaryPutCap m d x := by
   apply le_of_forall_pos_le_add
@@ -68,13 +68,13 @@ theorem canonicalPrice_le_stationaryPutCap {k h m d : ℝ} (hk : 0 < k)
       Real.exp L ≤ Real.exp (Real.log ε) := Real.exp_le_exp.mpr
         ((min_le_right _ _).trans (min_le_right _ _))
       _ = ε := Real.exp_log hε
-  have hcap := stationaryPutCap_ge_payoff hm hd0 hd
-  have hnonneg := stationaryPutCap_nonneg hm hd0 hd
+  have hcap := stationaryPutCap_ge_payoff hm hd
+  have hnonneg := stationaryPutCap_nonneg hm hd
   have hbound := canonicalPrice_le_of_upper_supports hk
     (U := fun z => stationaryPutCap m d z.1+ε) (L := L) (R := R) (T := T)
     (((stationaryPutCap_continuous m d).comp continuous_fst).add continuous_const).continuousOn
     (fun z _ => (hcap z.1).trans (le_add_of_nonneg_right hε.le))
-    (fun z _ => stationaryPutCap_upper_support hk.le hh hm hd0 hd hmQ hε.le z)
+    (fun z _ => stationaryPutCap_upper_support hk.le hh hm hd hmQ hε.le z)
     (fun y _ => by
       rw [canonicalPrice_initial hk.le]
       exact (hcap y).trans (le_add_of_nonneg_right hε.le))
@@ -90,13 +90,13 @@ theorem canonicalPrice_le_stationaryPutCap {k h m d : ℝ} (hk : 0 < k)
     hbound (x,T) ⟨⟨hLx,le_max_left _ _⟩,T.coe_nonneg,le_rfl⟩
 
 theorem canonicalPrice_contact_below_stationary_join {k h m d : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hm : 0 < m) (hd0 : d < 0)
-    (hd : Real.exp d = m / (1 + m)) (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
+    (hh : 0 ≤ h) (hm : 0 < m) (hd : Real.exp d = m / (1 + m))
+    (hmQ : 0 ≤ k + (k - h - 1) * m - m ^ 2)
     {x : ℝ} (hx : x ≤ d) (T : ℝ≥0) : canonicalPrice k h x T = putPayoff x := by
   apply le_antisymm _ (canonicalPrice_bounds hk.le x T).1
-  have hu := canonicalPrice_le_stationaryPutCap hk hh hm hd0 hd hmQ x T
+  have hu := canonicalPrice_le_stationaryPutCap hk hh hm hd hmQ x T
   simpa only [stationaryPutCap,ite_eq_left hx,putPayoff,
-    max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (hx.trans hd0.le)))] using hu
+    max_eq_left (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (hx.trans (join_neg hm hd).le)))] using hu
 
 /-- The positive lower bound is uniform over all nonnegative maturities. -/
 theorem canonicalStockBoundary_uniform_pos {k h : ℝ} (hk : 0 < k)
@@ -109,7 +109,7 @@ theorem canonicalStockBoundary_uniform_pos {k h : ℝ} (hk : 0 < k)
   · rw [← he,canonicalStockBoundary_initial (hh.trans hhk)]
     exact Real.exp_le_one_iff.mpr hd0.le
   · exact (canonicalPrice_contact_iff hk.le d ht).mp
-      (canonicalPrice_contact_below_stationary_join hk hh hm hd0 hd hmQ le_rfl t.toNNReal)
+      (canonicalPrice_contact_below_stationary_join hk hh hm hd hmQ le_rfl t.toNNReal)
 
 theorem canonicalStockBoundary_pos {k h t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 ≤ t) : 0 < canonicalStockBoundary k h t := by

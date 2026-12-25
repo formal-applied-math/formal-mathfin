@@ -127,7 +127,7 @@ theorem canonicalPerpetualPrice_le_stationaryPutCap (hk : 0 < k) (hh : 0 ≤ h)
     canonicalPerpetualPrice k h x ≤
       stationaryPutCap (perpetualExponent k h) (perpetualJoin k h) x :=
   ciSup_le (canonicalPrice_le_stationaryPutCap hk hh (perpetualExponent_pos hk)
-    (perpetualJoin_neg hk) (exp_perpetualJoin hk) (perpetualExponent_quadratic hk.le).ge x)
+    (exp_perpetualJoin hk) (perpetualExponent_quadratic hk.le).ge x)
 
 /-! ### The lower bound above the exercise level -/
 
