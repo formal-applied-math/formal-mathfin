@@ -521,8 +521,10 @@ the same holds with `S₀ e^{−qT}` in place of `S₀` (`value_europeanCall_ge_
 [`DividendProcess.lean`](../MathFinLib/Models/BlackScholes/DividendProcess.lean) now follow from the
 model-free ones, with unchanged statements.
 [`Price.lean`](../MathFinLib/Models/BlackScholes/Price.lean) now imports `ParityBounds.lean`, and
-`bsCallPrice_ge_forward_lower_bound` follows from `value_europeanCall_ge_of_integral`; its statement
-is unchanged.
+`bsCallPrice_nonneg` and `bsCallPrice_ge_forward_lower_bound` follow from
+`value_europeanCall_ge_of_integral`. `Market.price_butterfly_nonneg`
+([`Spreads.lean`](../MathFinLib/Models/ModelFree/Spreads.lean)) now goes through
+`Contract.value_nonneg`. The three statements are unchanged.
 
 [`AmericanParity.lean`](../MathFinLib/Models/Binomial/AmericanParity.lean) proves
 `S − K ≤ C − P ≤ S − K e^{−nr}` in the binomial tree without dividends, for `r ≥ 0` and `K ≥ 0`:

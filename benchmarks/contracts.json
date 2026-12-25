@@ -2563,7 +2563,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Market.price_butterfly_nonneg in MathFinLib/Models/ModelFree/Spreads.lean: Contracts.pathPV_butterfly_nonneg bounds the butterfly's present value below by 0 on every path under a discount nonnegative at T (butterfly_payoff_nonneg, the midpoint convexity of the call payoff in the strike), and the market deflator is positive (Market.deflator_pos), so integral_nonneg applies. Axioms-clean."
+        "formalization_scope": "Full formal proof. Market.price_butterfly_nonneg in MathFinLib/Models/ModelFree/Spreads.lean: Contracts.pathPV_butterfly_nonneg bounds the butterfly's present value below by 0 on every path under a discount nonnegative at T (butterfly_payoff_nonneg, the midpoint convexity of the call payoff in the strike), and the market deflator is positive (Market.deflator_pos), so Contract.value_nonneg applies. Axioms-clean."
       }
     },
     {

@@ -114,10 +114,17 @@ theorem bsCallPrice_eq_integral (K r σ S τ : ℝ) :
   simp only [bsCallPrice, europeanCall, europeanCallPayoff, Contract.value_pay, Payoff.eval,
     scenarioAt, assets, id_eq]
 
+/-- The model-free lower bound `value_europeanCall_ge_of_integral` in the canonical model. -/
+private theorem max_le_bsCallPrice (K r σ S τ : ℝ) :
+    max (S - K * Real.exp (-r * τ.toNNReal)) 0 ≤ bsCallPrice K r σ S τ :=
+  value_europeanCall_ge_of_integral (K := K) (T := τ.toNNReal)
+    (D := fun _ ↦ Real.exp (-r * τ.toNNReal)) (X := assets S r σ τ.toNNReal id) (Real.exp_pos _).le
+    ((integrable_bsTerminal_gaussianReal S r σ τ.toNNReal).const_mul _)
+    (integral_discounted_bsTerminal HasLaw.id S r σ (NNReal.coe_nonneg _))
+
 /-- A call is never worth less than zero. -/
-theorem bsCallPrice_nonneg (K r σ S τ : ℝ) : 0 ≤ bsCallPrice K r σ S τ := by
-  rw [bsCallPrice_eq_integral]
-  exact integral_nonneg fun z ↦ mul_nonneg (Real.exp_pos _).le (le_max_right _ _)
+theorem bsCallPrice_nonneg (K r σ S τ : ℝ) : 0 ≤ bsCallPrice K r σ S τ :=
+  (le_max_right _ _).trans (max_le_bsCallPrice K r σ S τ)
 
 /-- The call price is jointly measurable in the spot and the time to maturity. -/
 theorem measurable_bsCallPrice (K r σ : ℝ) :
@@ -264,10 +271,7 @@ theorem bsCallPut_boxSpread (K₁ K₂ r σ S τ : ℝ) :
 /-- The canonical call price is at least the spot minus the discounted strike. -/
 theorem bsCallPrice_ge_forward_lower_bound (K r σ S τ : ℝ) :
     S - K * Real.exp (-r * τ.toNNReal) ≤ bsCallPrice K r σ S τ :=
-  (le_max_left _ _).trans <| value_europeanCall_ge_of_integral (K := K) (T := τ.toNNReal)
-    (D := fun _ ↦ Real.exp (-r * τ.toNNReal)) (X := assets S r σ τ.toNNReal id) (Real.exp_pos _).le
-    ((integrable_bsTerminal_gaussianReal S r σ τ.toNNReal).const_mul _)
-    (integral_discounted_bsTerminal HasLaw.id S r σ (NNReal.coe_nonneg _))
+  (le_max_left _ _).trans (max_le_bsCallPrice K r σ S τ)
 
 private theorem measurable_terminalAssets {Ω : Type*} [MeasurableSpace Ω] {Z : Ω → ℝ}
     (hZ : Measurable Z) (r σ S : ℝ) (T : ℝ≥0) (i : Unit) (t : ℝ≥0) :

@@ -105,7 +105,8 @@ theorem value_europeanPut_ge_of_integral [IsProbabilityMeasure Q] (hD : 0 ≤ D 
 
 /-- **The forward read off one call–put pair.** Where the discounted underlying at `T` is integrable
 and the discount factor is not zero, the forward struck at `F` is worth zero exactly at
-`F = K + (C(K) − P(K)) / D(T)`, for every strike `K`. -/
+`F = K + (C(K) − P(K)) / D(T)`, for every strike `K`. In a `Market`,
+`Market.price_forward_eq_zero_iff` gives the same strike as a ratio of two prices. -/
 theorem value_forward_eq_zero_iff_of_integral [IsProbabilityMeasure Q] (hD : D T ≠ 0)
     (hX : Integrable (fun ω ↦ D T * X () T ω) Q) (K F : ℝ) :
     (forward F T).value Q (fun t _ ↦ D t) X = 0 ↔
