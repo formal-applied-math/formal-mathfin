@@ -93,6 +93,10 @@ public import MathFinLib.Probability.Analysis.AffineMinorant
 public import MathFinLib.Probability.Analysis.ConcaveDeriv
 -- A convex function has a second-order expansion at almost every point
 public import MathFinLib.Probability.Analysis.AlexandrovTheorem
+-- Ishii's lemma, viscosity solutions of second-order equations, stability and comparison
+public import MathFinLib.Probability.Analysis.Viscosity.JensenMaximum
+public import MathFinLib.Probability.Analysis.Viscosity.SupConvolution
+public import MathFinLib.Probability.Analysis.Viscosity.TheoremOnSums
 public import MathFinLib.Probability.Analysis.AeTrim
 public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
