@@ -17,8 +17,8 @@ the price of a compound option.
 
 The first instalment plus the discounted second exceeds the price of the call by exactly the price
 of the right to sell the call at `T₁` for `K₁`, which is the price of walking away
-(`first_add_second`). That right is worth at least nothing, so a client who pays both instalments never
-pays less (in discounted terms) than at once (`call_le_instalments`).
+(`first_add_second`). That right is worth at least nothing, so a client who pays both instalments
+never pays less (in discounted terms) than at once (`call_le_instalments`).
 
 ## What the library supplies
 
