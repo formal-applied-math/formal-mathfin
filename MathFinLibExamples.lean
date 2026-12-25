@@ -101,6 +101,7 @@ public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
+public import MathFinLibExamples.Applications.TiedScenarios
 public import MathFinLibExamples.Applications.TwoDeskWorstCase
 public import MathFinLibExamples.Applications.TwoDriverHedge
 public import MathFinLibExamples.Applications.TwoEngines
@@ -364,6 +365,8 @@ Each application states what the library supplies and what it does not.
   how much of each order flow is informed, and how far 1,000 shares move the price.
 * `Applications.ThreeNumerairesCall`: one call with the same price, 16, under the money-account,
   stock and bond numéraires, with the probability each gives the good state.
+* `Applications.TiedScenarios`: a bank whose capital does not say how it is shared between two desks,
+  because two scenarios tie, and why this has probability zero if the sizes have a density.
 * `Applications.TwoDeskWorstCase`: the largest expected shortfall of two Gaussian desks over every
   dependence between them, and the diversification credit an independence assumption would claim.
 * `Applications.TwoDriverHedge`: replicates every square-integrable claim with two correlated
