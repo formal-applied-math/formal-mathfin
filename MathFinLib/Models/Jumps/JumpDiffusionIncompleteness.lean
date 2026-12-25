@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -30,18 +30,18 @@ the Merton law need not be equivalent to the physical law: without a Gaussian pa
 law has an atom at `bτ`, the event of no jumps, and a change of drift moves it.
 
 `exists_call_esscher_ne_merton`: let `σ ≠ 0`, let the jumps be nontrivial (`Λ > 0` and `ν` not the
-point mass at `0`), and let the jump law's moment-generating function be finite near `θ`, with
-finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`. If the physical drift is not
-already the compensated one, the two laws are equivalent to the physical law, both have the
-forward `∫ eʸ = e^{rτ}`, and they price the call differently at some strike. The physical drift
-being off the compensated one makes `θ ≠ 0`. Equal call prices at every strike would make the two
-laws equal (`measure_eq_of_integral_call_eq`). Equal laws have equal Lévy measures off `0`
-(`jumpDiffusionIncrementLaw_eq_iff`), but the Esscher law's is `e^{θx}` times the physical one
-(`smul_tilted_eq_withDensity`), and `e^{θx} ≠ 1` for `x ≠ 0`.
+point mass at `0`), and let the exponential moments `∫ eˣ dν`, `∫ e^{θx} dν` and `∫ e^{(1+θ)x} dν`
+be finite. If the physical drift is not already the compensated one, the two laws are equivalent to
+the physical law, both have the forward `∫ eʸ = e^{rτ}`, and they price the call differently at some
+strike. The physical drift being off the compensated one makes `θ ≠ 0`. Equal call prices at every
+strike would make the two laws equal (`measure_eq_of_integral_call_eq`). Equal laws have equal Lévy
+measures off `0` (`jumpDiffusionIncrementLaw_eq_iff`), but the Esscher law's is `e^{θx}` times the
+physical one (`smul_tilted_eq_withDensity`), and `e^{θx} ≠ 1` for `x ≠ 0`.
 
 The statement is about laws at one date. Equivalent martingale measures for the price process are in
-`JumpDiffusionMeasureChange` (`JumpDiffusionDrivers.isPricingMeasure_market_iff`). That the two laws
-here are laws of the log-return under two of them is not proved.
+`JumpDiffusionMeasureChange` (`JumpDiffusionDrivers.isPricingMeasure_market_iff`). The Esscher law
+is the law of the log-return under one of them (`JumpDiffusionProcess.isPricingMeasure_tilted_iff`).
+For the law of the Merton measure this is not proved.
 
 ## Main results
 
@@ -107,17 +107,15 @@ lemma jumpDiffusionIncrementLaw_absolutelyContinuous (b b' : ℝ) {σ : ℝ} (h�
     Measure.AbsolutelyContinuous.rfl).map (measurable_jumpDiffusionLogReturn b σ τ)
 
 /-- **Incompleteness at one date.** Let `σ ≠ 0`, let the jumps be nontrivial (`Λ > 0` and `ν` not
-the point mass at `0`), let the jump law's moment-generating function be finite near `0` and near
-`θ`, with finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`, and let `θ` be an Esscher
-parameter, `κ(1 + θ) − κ(θ) = r`. If the physical drift `b` is not the compensated drift `c`, then
-at every date `τ > 0` the Esscher law and the Merton measure's law (the same `σ`, `Λ`, `ν` and the
-drift `c`) are both equivalent to the physical law and both compensated, `∫ eʸ = e^{rτ}`, and for
-every spot `S > 0` there is a strike `K > 0` at which the discounted call prices under them
-differ. -/
+the point mass at `0`), let the exponential moments `∫ eˣ dν`, `∫ e^{θx} dν` and
+`∫ e^{(1+θ)x} dν` be finite, and let `θ` be an Esscher parameter, `κ(1 + θ) − κ(θ) = r`. If the
+physical drift `b` is not the compensated drift `c`, then at every date `τ > 0` the Esscher law and
+the Merton measure's law (the same `σ`, `Λ`, `ν` and the drift `c`) are both equivalent to the
+physical law and both compensated, `∫ eʸ = e^{rτ}`, and for every spot `S > 0` there is a strike
+`K > 0` at which the discounted call prices under them differ. -/
 theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ ≠ 0) {Λ : ℝ≥0}
     (hΛ : 0 < Λ) {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν0 : ν ≠ Measure.dirac 0)
-    (h1 : Integrable rexp ν) {θ : ℝ}
-    (hθν : θ ∈ interior (integrableExpSet id ν))
+    (h1 : Integrable rexp ν) {θ : ℝ} (hθν : Integrable (fun x ↦ rexp (θ * x)) ν)
     (h1θ : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
     (hc : c = r - σ ^ 2 / 2 - Λ * (∫ x, rexp x ∂ν - 1)) (hb : b ≠ c) {τ : ℝ≥0} (hτ : 0 < τ) :
@@ -131,19 +129,18 @@ theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ 
         ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
             ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·))
           ≠ jumpDiffusionCallPrice S K r c σ Λ ν τ := by
-  have hθ' : Integrable (fun x ↦ rexp (θ * x)) ν := interior_subset (s := integrableExpSet id ν) hθν
-  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθ'
+  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθν
   have hE1 : Integrable rexp (ν.tilted (θ * ·)) := by
-    simpa only [one_mul] using integrable_exp_mul_tilted_const_mul hθ' h1θ
+    simpa only [one_mul] using integrable_exp_mul_tilted_const_mul hθν h1θ
   refine ⟨⟨tilted_absolutelyContinuous _ _, absolutelyContinuous_tilted
-      (integrable_exp_mul_jumpDiffusionIncrementLaw b σ Λ hθ' τ), ?_⟩,
+      (integrable_exp_mul_jumpDiffusionIncrementLaw b σ Λ hθν τ), ?_⟩,
     ⟨jumpDiffusionIncrementLaw_absolutelyContinuous b c hσ Λ ν hτ,
       jumpDiffusionIncrementLaw_absolutelyContinuous c b hσ Λ ν hτ, ?_⟩, ?_⟩
   · -- the Esscher law is compensated: its characteristics are at their compensated drift
     rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθν τ,
       integral_exp_jumpDiffusionIncrementLaw _ _ _ hE1]
     congr 1
-    linear_combination (τ : ℝ) * (compensated_tilted_iff b σ r Λ hθ').2 hθ
+    linear_combination (τ : ℝ) * (compensated_tilted_iff b σ r Λ hθν).2 hθ
   · -- and so is the Merton measure's law, by construction
     exact integral_exp_jumpDiffusionIncrementLaw_of_compensated h1 hc τ
   subst hc
@@ -174,7 +171,7 @@ theorem exists_call_esscher_ne_merton {S r b c σ : ℝ} (hS : 0 < S) (hσ : σ 
     exact mul_left_cancel₀ (Real.exp_pos _).ne' h
   -- so the Lévy measures agree off `0`: `e^{θx}·Λν = Λν` there
   have hLevy := ((jumpDiffusionIncrementLaw_eq_iff hτ).1 hlaw).2.2
-  rw [smul_tilted_eq_withDensity Λ hθ', Measure.restrict_smul, Measure.restrict_smul,
+  rw [smul_tilted_eq_withDensity Λ hθν, Measure.restrict_smul, Measure.restrict_smul,
     restrict_withDensity (measurableSet_singleton (0 : ℝ)).compl] at hLevy
   have hLevy' : (ν.restrict {0}ᶜ).withDensity (fun x ↦ ENNReal.ofReal (rexp (θ * x)))
       = (ν.restrict {0}ᶜ).withDensity 1 := by

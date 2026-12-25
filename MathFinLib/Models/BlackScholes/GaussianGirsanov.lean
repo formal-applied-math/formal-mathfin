@@ -28,9 +28,9 @@ The deductive chain:
    variance fixed). It is the case `N(0,1)` of the Gaussian Esscher transform
    `gaussianReal_tilted_const_mul` (`Probability/Laws/Esscher.lean`), whose
    normalizing constant is `𝔼[e^{cZ}] = e^{c²/2}`.
-2. `map_withDensity_comp` — pushforward commutes with a density factoring
-   through the map (so the change of measure can be read at the level of the
-   driver's law).
+2. `map_withDensity_comp` (`Probability/Laws/Esscher.lean`) — pushforward
+   commutes with a density factoring through the map (so the change of measure
+   can be read at the level of the driver's law).
 3. `hasLaw_esscher_tilt` — static Girsanov for a random variable: if `W` is
    standard normal under `P`, then under `Q := P.withDensity(exp(c·W−c²/2))`
    the same `W` has law `N(c,1)`.
@@ -50,8 +50,6 @@ through `Probability/Brownian/Girsanov/GirsanovPredictableTheta.lean`.
 
 ## Main results
 
-* `map_withDensity_comp`: for measurable `W` and a density `g ∘ W` factoring through it,
-  `(P.withDensity (g ∘ W)).map W = (P.map W).withDensity g`.
 * `hasLaw_esscher_tilt`: if `W` is `N(0, 1)` under `P`, it is `N(c, 1)` under `P` tilted by
   `exp (c W - c²/2)`.
 * `esscherTilt_isProbabilityMeasure`, `esscherTilt_isEquivProbMeasure`: the tilted measure is a
@@ -80,20 +78,6 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal
-
-/-- **Pushforward commutes with a density that factors through the map**:
-for measurable `W : Ω → β` and `g : β → ℝ≥0∞`, the law of `W` under
-`P.withDensity (g ∘ W)` is `(law of W under P).withDensity g`. This is the
-plumbing that lets a change of measure defined on `Ω` (via a density in the
-driver `W`) be read entirely at the level of `W`'s law. -/
-theorem map_withDensity_comp {Ω β : Type*} {mΩ : MeasurableSpace Ω} {mβ : MeasurableSpace β}
-    (P : Measure Ω) {W : Ω → β} (hW : Measurable W) {g : β → ℝ≥0∞}
-    (hg : Measurable g) :
-    (P.withDensity (g ∘ W)).map W = (P.map W).withDensity g := by
-  ext s hs
-  rw [Measure.map_apply hW hs, withDensity_apply _ (hW hs),
-      withDensity_apply _ hs, setLIntegral_map hs hg hW]
-  rfl
 
 /-- **Static Girsanov for a random variable**: if the driver `W` is standard
 normal under the physical measure `P`, then under the Esscher-tilted measure

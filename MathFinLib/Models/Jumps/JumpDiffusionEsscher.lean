@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -19,14 +19,11 @@ The Esscher transform with parameter `θ` reweights a law by `e^{θy}` and renor
 over `τ` of a jump-diffusion with drift `b`, volatility coefficient `σ`, jump rate `Λ` and jump
 law `ν` (`jumpDiffusionIncrementLaw`), whose Laplace exponent is `κ` (`jumpDiffusionExponent`).
 
-* `jumpDiffusionIncrementLaw_tilted`: when the moment-generating function of `ν` is finite near
-  `θ`, the tilted law is again a jump-diffusion log-return law. The drift becomes `b + θσ²`, `σ`
-  is unchanged, the rate becomes `Λ·m(θ)` with `m(θ) = ∫ e^{θx} dν` (`jumpMoment`), and the jump
-  law is tilted the same way. The proof compares moment-generating functions near `0`
-  (`measure_eq_of_mgf_id_eventuallyEq`): both laws have the moment-generating function
-  `u ↦ e^{(κ(u + θ) − κ(θ))τ}` there, since `κ(u + θ) − κ(θ)` is the Laplace exponent of the tilted
-  characteristics (`jumpDiffusionExponent_tilted`). Jump laws whose moment-generating function is
-  finite only on an interval, such as Kou's double-exponential jumps, are covered.
+* `jumpDiffusionIncrementLaw_tilted`: when `m(θ) = ∫ e^{θx} dν` (`jumpMoment`) is finite, the
+  tilted law is again a jump-diffusion log-return law. The drift becomes `b + θσ²`, `σ` is
+  unchanged, the rate becomes `Λ·m(θ)`, and the jump law is tilted the same way. The proof compares
+  the characteristic functions. The Laplace exponent of the tilted characteristics is
+  `κ(u + θ) − κ(θ)` (`jumpDiffusionExponent_tilted`).
 * `smul_tilted_eq_withDensity`: the transform multiplies the Lévy measure `Λν` by `e^{θx}`, the
   unnormalized transform of the Esscher layer (`ofReal_integral_exp_smul_tilted`).
 * `compensated_tilted_iff`: the tilted characteristics are at their compensated drift exactly
@@ -52,13 +49,14 @@ its
   parameter is `θ = (r − b − σ²/2)/σ²` (`jumpDiffusionExponent_zero_esscher`), and the price is the
   Black–Scholes formula.
 
-The statements are about the law at one date, not about the process under a changed measure. The
-Esscher law is equivalent to the physical law (Mathlib's `tilted_absolutelyContinuous` and
-`absolutelyContinuous_tilted`), but with nontrivial jumps it is not the only compensated law
-equivalent to it: for `σ ≠ 0`, when the physical drift is not already compensated, the Merton
-measure's law is another, and the two price some call differently (`exists_call_esscher_ne_merton`,
-under its moment conditions). Without a Gaussian part (`σ = 0`) the existence of an Esscher
-parameter is not proved.
+The statements are about the law at one date. The process under the Esscher measure is in
+`Models/Jumps/JumpDiffusionEsscherProcess.lean`. The Esscher law is equivalent to the physical law
+(Mathlib's `tilted_absolutelyContinuous` and `absolutelyContinuous_tilted`), but with nontrivial
+jumps it is not the only compensated law equivalent to it: for `σ ≠ 0`, when the physical drift is
+not already compensated, the Merton measure's law is another, and the two price some call
+differently (`exists_call_esscher_ne_merton`, under its moment conditions). When there is an Esscher
+parameter without a Gaussian part (`σ = 0`) is in `Models/Jumps/JumpDiffusionEsscherParameter.lean`
+(`exists_esscher_iff`).
 
 ## Main definitions
 
@@ -67,12 +65,15 @@ parameter is not proved.
 
 ## Main results
 
-* `jumpDiffusionIncrementLaw_tilted`: for `θ` in the interior of the exponentially integrable
-  set of `ν`, the Esscher transform of the log-return law is the log-return law with drift
-  `b + θσ²`, rate `Λ m(θ)` and jump law `ν.tilted (θ * ·)`.
+* `jumpDiffusionIncrementLaw_tilted`: if `∫ e^{θx} dν < ∞`, the Esscher transform of the
+  log-return law is the log-return law with drift `b + θσ²`, rate `Λ m(θ)` and jump law
+  `ν.tilted (θ * ·)`.
 * `smul_tilted_eq_withDensity`: tilting multiplies the Lévy measure by `e^{θx}`.
 * `compensated_tilted_iff`: the tilted characteristics are at their compensated drift iff
   `κ(θ + 1) − κ(θ) = r`, with `κ` the Laplace exponent.
+* `strictMonoOn_integral_exp_one_add_sub`, `monotoneOn_integral_exp_one_add_sub`: the jump part
+  `θ ↦ ∫ e^{(1 + θ)x} dν − ∫ e^{θx} dν` of the Esscher map is nondecreasing where it is finite, and
+  strictly increasing if there are jumps other than `0`.
 * `existsUnique_esscher`: for `σ ≠ 0` and a jump law with every exponential moment, exactly one
   `θ` satisfies `κ(1 + θ) − κ(θ) = r`.
 * `existsUnique_esscher_of_steep`: for `σ ≠ 0`, `Λ > 0` and a jump law whose exponential moments
@@ -134,28 +135,26 @@ lemma jumpDiffusionExponent_tilted (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ
   field_simp
   ring
 
-open Filter Topology in
-/-- **The Esscher transform of a jump-diffusion log-return law.** When the moment-generating
-function of the jump law is finite near `θ` (`θ` in the interior of `integrableExpSet id ν`),
-tilting the log-return law over `τ` by `e^{θy}` gives the log-return law with drift `b + θσ²`, the
-same volatility coefficient, the rate `Λ·m(θ)` and the tilted jump law `ν.tilted (θ * ·)`. Both
-laws have the moment-generating function `u ↦ e^{(κ(u + θ) − κ(θ))τ}` near `0`, which determines
-them (`measure_eq_of_mgf_id_eventuallyEq`). -/
+/-- **The Esscher transform of a jump-diffusion log-return law.** If `∫ e^{θx} dν < ∞`, tilting the
+log-return law over `τ` by `e^{θy}` gives the log-return law with drift `b + θσ²`, the same
+volatility coefficient, the rate `Λ·m(θ)` and the tilted jump law `ν.tilted (θ * ·)`. The two laws
+have the same characteristic function. -/
 theorem jumpDiffusionIncrementLaw_tilted (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
-    [IsProbabilityMeasure ν] {θ : ℝ} (hθ : θ ∈ interior (integrableExpSet id ν)) (τ : ℝ≥0) :
+    [IsProbabilityMeasure ν] {θ : ℝ} (hθ : Integrable (fun x ↦ rexp (θ * x)) ν) (τ : ℝ≥0) :
     (jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·)
       = jumpDiffusionIncrementLaw (b + θ * σ ^ 2) σ (Λ * jumpMoment ν θ) (ν.tilted (θ * ·)) τ := by
-  have hθν : Integrable (fun x ↦ rexp (θ * x)) ν := interior_subset (s := integrableExpSet id ν) hθ
-  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθν
-  -- near `0`, the jump law has the exponential moments of the orders `u + θ`
-  have hU := eventually_integrable_exp_add_mul hθ
-  refine Eq.symm (measure_eq_of_mgf_id_eventuallyEq
-    (zero_mem_interior_integrableExpSet_jumpDiffusionIncrementLaw _ _ _
-      (zero_mem_interior_integrableExpSet_tilted hθ) τ) (hU.mono fun u hu ↦ ?_))
-  rw [mgf_id_jumpDiffusionIncrementLaw _ _ _ (integrable_exp_mul_tilted_const_mul hθν hu),
-    jumpDiffusionExponent_tilted b σ Λ hθν u, mgf_id_tilted_const_mul,
-    mgf_id_jumpDiffusionIncrementLaw b σ Λ hu, mgf_id_jumpDiffusionIncrementLaw b σ Λ hθν,
-    ← Real.exp_sub, sub_mul]
+  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθ
+  have hm : ((∫ x, rexp (θ * x) ∂ν : ℝ) : ℂ) ≠ 0 := by exact_mod_cast (integral_exp_pos hθ).ne'
+  refine Measure.ext_of_charFun (funext fun u ↦ ?_)
+  rw [← complexMGF_id_mul_I, ← complexMGF_id_mul_I, complexMGF_id_tilted_const_mul,
+    complexMGF_jumpDiffusionIncrementLaw _ _ _ _ (by simpa using hθ),
+    complexMGF_jumpDiffusionIncrementLaw _ _ _ _ (by simp), complexMGF_id_tilted_const_mul,
+    mgf_id_jumpDiffusionIncrementLaw b σ Λ hθ, Complex.ofReal_exp, ← Complex.exp_sub]
+  congr 1
+  simp only [jumpDiffusionExponent, NNReal.coe_mul, coe_jumpMoment, mgf, id_eq]
+  push_cast at hm ⊢
+  field_simp
+  ring
 
 /-- **The Esscher transform multiplies the Lévy measure by `e^{θx}`**: the tilted
 characteristics have the Lévy measure `Λm(θ)·ν_θ = e^{θx}·Λν`, where `m(θ) = ∫ e^{θx} dν`. It is
@@ -188,27 +187,54 @@ lemma jumpDiffusionExponent_one_add_sub (b σ : ℝ) (Λ : ℝ≥0) (ν : Measur
   simp only [jumpDiffusionExponent]
   ring
 
-/-- The jump part of the Esscher map, `θ ↦ ∫ e^{(1 + θ)x} dν − ∫ e^{θx} dν = ∫ e^{θx}(eˣ − 1) dν`,
-is nondecreasing where both moments are finite: for `θ ≤ θ'` the difference of integrands
-`(e^{θ'x} − e^{θx})(eˣ − 1)` is nonnegative, both factors having the sign of `x`. -/
+/-- Without jumps other than `0` the jump part of the Esscher map vanishes. -/
+lemma integral_exp_one_add_sub_eq_zero {ν : Measure ℝ} (h : ν {0}ᶜ = 0) (θ : ℝ) :
+    ∫ x, rexp ((1 + θ) * x) ∂ν - ∫ x, rexp (θ * x) ∂ν = 0 := by
+  refine sub_eq_zero.2 (integral_congr_ae ?_)
+  filter_upwards [measure_eq_zero_iff_ae_notMem.1 h] with x hx
+  have hx' : x = 0 := by simpa using hx
+  simp [hx']
+
+/-- **Jumps other than `0` make the Esscher map strictly increasing.** If `ν` charges the numbers
+`x ≠ 0`, the jump part `θ ↦ ∫ e^{(1 + θ)x} dν − ∫ e^{θx} dν = ∫ e^{θx}(eˣ − 1) dν` is strictly
+increasing where both moments are finite: for `θ < θ'` and `x ≠ 0` the difference of integrands
+`(e^{θ'x} − e^{θx})(eˣ − 1)` is positive, both factors having the sign of `x`. -/
+lemma strictMonoOn_integral_exp_one_add_sub {ν : Measure ℝ} (h0 : ν {0}ᶜ ≠ 0) :
+    StrictMonoOn (fun θ ↦ ∫ x, rexp ((1 + θ) * x) ∂ν - ∫ x, rexp (θ * x) ∂ν)
+      {θ | Integrable (fun x ↦ rexp (θ * x)) ν ∧ Integrable (fun x ↦ rexp ((1 + θ) * x)) ν} := by
+  rintro θ ⟨hθ0, hθ1⟩ θ' ⟨hθ'0, hθ'1⟩ hθ
+  have hpos (x : ℝ) (hx : x ≠ 0) :
+      0 < rexp ((1 + θ') * x) - rexp (θ' * x) - (rexp ((1 + θ) * x) - rexp (θ * x)) := by
+    have key : 0 < (rexp (θ' * x) - rexp (θ * x)) * (rexp x - 1) := by
+      rcases hx.lt_or_gt with hx | hx
+      · exact mul_pos_of_neg_of_neg (sub_neg.2 (Real.exp_lt_exp.2 (mul_lt_mul_of_neg_right hθ hx)))
+          (sub_neg.2 (Real.exp_lt_one_iff.2 hx))
+      · exact mul_pos (sub_pos.2 (Real.exp_lt_exp.2 (mul_lt_mul_of_pos_right hθ hx)))
+          (sub_pos.2 (Real.one_lt_exp_iff.2 hx))
+    rw [add_mul, add_mul, one_mul, Real.exp_add, Real.exp_add]
+    linarith
+  have hint := (hθ'1.sub hθ'0).sub (hθ1.sub hθ0)
+  have h : 0 < ∫ x, rexp ((1 + θ') * x) - rexp (θ' * x)
+      - (rexp ((1 + θ) * x) - rexp (θ * x)) ∂ν := by
+    refine (integral_pos_iff_support_of_nonneg_ae (.of_forall fun x ↦ ?_) hint).2
+      ((pos_iff_ne_zero.2 h0).trans_le (measure_mono fun x hx ↦ (hpos x hx).ne'))
+    rcases eq_or_ne x 0 with rfl | hx
+    · simp
+    · exact (hpos x hx).le
+  have h1 := integral_sub (hθ'1.sub hθ'0) (hθ1.sub hθ0)
+  simp only [Pi.sub_apply] at h1
+  rwa [h1, integral_sub hθ'1 hθ'0, integral_sub hθ1 hθ0, sub_pos] at h
+
+/-- The jump part of the Esscher map is nondecreasing where both moments are finite: it is `0`
+without jumps other than `0`, and else strictly increasing
+(`strictMonoOn_integral_exp_one_add_sub`). -/
 lemma monotoneOn_integral_exp_one_add_sub {ν : Measure ℝ} :
     MonotoneOn (fun θ ↦ ∫ x, rexp ((1 + θ) * x) ∂ν - ∫ x, rexp (θ * x) ∂ν)
       {θ | Integrable (fun x ↦ rexp (θ * x)) ν ∧ Integrable (fun x ↦ rexp ((1 + θ) * x)) ν} := by
-  rintro θ ⟨hθ0, hθ1⟩ θ' ⟨hθ'0, hθ'1⟩ hθ
-  change ∫ x, rexp ((1 + θ) * x) ∂ν - ∫ x, rexp (θ * x) ∂ν
-      ≤ ∫ x, rexp ((1 + θ') * x) ∂ν - ∫ x, rexp (θ' * x) ∂ν
-  rw [← integral_sub hθ1 hθ0, ← integral_sub hθ'1 hθ'0]
-  refine integral_mono (hθ1.sub hθ0) (hθ'1.sub hθ'0) fun x ↦ ?_
-  change rexp ((1 + θ) * x) - rexp (θ * x) ≤ rexp ((1 + θ') * x) - rexp (θ' * x)
-  have key : 0 ≤ (rexp (θ' * x) - rexp (θ * x)) * (rexp x - 1) := by
-    rcases le_total 0 x with hx | hx
-    · exact mul_nonneg (sub_nonneg.2 (Real.exp_le_exp.2 (mul_le_mul_of_nonneg_right hθ hx)))
-        (sub_nonneg.2 (Real.one_le_exp hx))
-    · exact mul_nonneg_of_nonpos_of_nonpos
-        (sub_nonpos.2 (Real.exp_le_exp.2 (mul_le_mul_of_nonpos_right hθ hx)))
-        (sub_nonpos.2 (Real.exp_le_one_iff.2 hx))
-  rw [add_mul, add_mul, one_mul, Real.exp_add, Real.exp_add]
-  linarith
+  by_cases h0 : ν {0}ᶜ = 0
+  · intro θ _ θ' _ _
+    simp only [integral_exp_one_add_sub_eq_zero h0, le_refl]
+  · exact (strictMonoOn_integral_exp_one_add_sub h0).monotoneOn
 
 /-- With every exponential moment, the jump part of the Esscher map is nondecreasing
 (`monotoneOn_integral_exp_one_add_sub`). -/
@@ -336,13 +362,13 @@ theorem existsUnique_esscher_of_steep (b σ r : ℝ) (hσ : σ ≠ 0) {Λ : ℝ�
     exact ((hlin.tendsto (β - 1)).mono_left nhdsWithin_le_nhds).add_atTop
       (hg.const_mul_atTop hΛ')
 
-/-- **The Esscher price is a price function of the tilted characteristics.** When the
-moment-generating function of the jump law is finite near `θ`, the discounted call payoff integrated
-against the Esscher-tilted log-return law is the call price function `jumpDiffusionCallPrice` of
-the characteristics `(b + θσ², σ, Λ·m(θ), ν.tilted (θ * ·))` (`jumpDiffusionIncrementLaw_tilted`),
-so results about price functions apply to it, such as Merton's formula at the compensated drift. -/
+/-- **The Esscher price is a price function of the tilted characteristics.** If
+`∫ e^{θx} dν < ∞`, the discounted call payoff integrated against the Esscher-tilted log-return law
+is the call price function `jumpDiffusionCallPrice` of the characteristics
+`(b + θσ², σ, Λ·m(θ), ν.tilted (θ * ·))` (`jumpDiffusionIncrementLaw_tilted`), so results about
+price functions apply to it, such as Merton's formula at the compensated drift. -/
 lemma integral_call_tilted_eq_jumpDiffusionCallPrice (S K r b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
-    [IsProbabilityMeasure ν] {θ : ℝ} (hθ : θ ∈ interior (integrableExpSet id ν)) (τ : ℝ≥0) :
+    [IsProbabilityMeasure ν] {θ : ℝ} (hθ : Integrable (fun x ↦ rexp (θ * x)) ν) (τ : ℝ≥0) :
     ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
         ∂((jumpDiffusionIncrementLaw b σ Λ ν τ).tilted (θ * ·))
       = jumpDiffusionCallPrice S K r (b + θ * σ ^ 2) σ (Λ * jumpMoment ν θ) (ν.tilted (θ * ·))
@@ -350,14 +376,14 @@ lemma integral_call_tilted_eq_jumpDiffusionCallPrice (S K r b σ : ℝ) (Λ : �
   rw [jumpDiffusionIncrementLaw_tilted b σ Λ hθ τ, jumpDiffusionCallPrice_eq_integral]
 
 /-- **Esscher pricing of the call.** When the moment-generating function of the jump law is finite
-near `θ` and at `1 + θ`, at an Esscher parameter, `κ(θ + 1) − κ(θ) = r`, the discounted call payoff
+at `θ` and at `1 + θ`, at an Esscher parameter, `κ(θ + 1) − κ(θ) = r`, the discounted call payoff
 integrated against the Esscher-tilted log-return law is Merton's formula for the tilted
 characteristics: the `Poisson(Λm(θ)τ)` mixture of Black–Scholes prices over jumps of law
 `ν.tilted (θ * ·)` (`integral_call_tilted_eq_jumpDiffusionCallPrice`,
 `jumpDiffusionCallPrice_eq_merton`). -/
 theorem integral_call_tilted_eq_merton {S K r b σ : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     {Λ : ℝ≥0} {ν : Measure ℝ} [IsProbabilityMeasure ν] {θ : ℝ}
-    (hθν : θ ∈ interior (integrableExpSet id ν)) (h1 : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
+    (hθν : Integrable (fun x ↦ rexp (θ * x)) ν) (h1 : Integrable (fun x ↦ rexp ((1 + θ) * x)) ν)
     (hθ : jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r)
     {τ : ℝ≥0} (hτ : 0 < τ) :
     ∫ y, rexp (-r * τ) * max (S * rexp y - K) 0
@@ -366,12 +392,11 @@ theorem integral_call_tilted_eq_merton {S K r b σ : ℝ} (hS : 0 < S) (hK : 0 <
           * (∫ x, rexp x ∂(ν.tilted (θ * ·)) - 1)) + ∑ i ∈ Finset.range n, j i)) τ
           ∂(Measure.infinitePi fun _ : ℕ ↦ ν.tilted (θ * ·))
           ∂(poissonMeasure (Λ * jumpMoment ν θ * τ)) := by
-  have hθ' : Integrable (fun x ↦ rexp (θ * x)) ν := interior_subset (s := integrableExpSet id ν) hθν
-  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθ'
+  have : IsProbabilityMeasure (ν.tilted (θ * ·)) := isProbabilityMeasure_tilted hθν
   rw [integral_call_tilted_eq_jumpDiffusionCallPrice S K r b σ Λ hθν τ]
   exact jumpDiffusionCallPrice_eq_merton hS hK hσ
-    (by simpa only [one_mul] using integrable_exp_mul_tilted_const_mul hθ' h1)
-    ((compensated_tilted_iff b σ r Λ hθ').2 hθ) hτ
+    (by simpa only [one_mul] using integrable_exp_mul_tilted_const_mul hθν h1)
+    ((compensated_tilted_iff b σ r Λ hθν).2 hθ) hτ
 
 /-- **Tilting keeps Merton's jumps lognormal**: Merton's log-jump law `N(log(1 + k) − δ²/2, δ²)`
 tilted by `e^{θx}` is Merton's log-jump law with the jump mean `(1 + k)e^{θδ²} − 1`
@@ -411,7 +436,7 @@ theorem integral_call_tilted_eq_mertonCallFormula {S K r b σ k δ : ℝ} (hS : 
   -- the Esscher condition is the compensated drift of the tilted Merton model
   have hb := (compensated_tilted_iff b σ r Λ (hν θ)).2 hθ
   rw [mertonJump_tilted hk δ θ, integral_exp_mertonJump hk' δ] at hb
-  rw [integral_call_tilted_eq_jumpDiffusionCallPrice S K r b σ Λ (by simp) τ,
+  rw [integral_call_tilted_eq_jumpDiffusionCallPrice S K r b σ Λ (hν θ) τ,
     mertonJump_tilted hk δ θ]
   exact jumpDiffusionCallPrice_gaussian_eq_mertonCallFormula hS hK hσ hk'
     (by linear_combination hb) hτ
