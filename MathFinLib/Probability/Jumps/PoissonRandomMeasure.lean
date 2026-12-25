@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Jumps.PoissonPgf
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Probability.Distributions.Poisson.Basic
@@ -13,15 +13,20 @@ public import Mathlib.Probability.Distributions.Poisson.Basic
 /-!
 # Poisson random measure and the compensated increment
 
-A *Poisson random measure* `N` on the time-mark space `[0, ∞) × E` with σ-finite
-mark-intensity `ν` is the driving object of Lévy-driven stochastic calculus: `N(·, B)`
-is `Poisson`-distributed with mean `ν̂(B)` (`ν̂ := Leb[0,∞) ⊗ ν`), and counts on disjoint
-regions are independent. The *compensated* measure `Ñ(B) := N(B) − ν̂(B)` is the mean-zero,
-`L²` object one integrates against.
+A *Poisson random measure* `N` of intensity `m` on a measurable space `S` is a random measure such
+that the number `N(·, B)` of points in `B` is `Poisson`-distributed with mean `m(B)`, and the
+numbers of points in disjoint sets are independent (`IsPoissonRandomMeasure`).
 
-This module provides the object as a hypothesis-bundling structure (its fields are the
-Applebaum Def. 2.3.1 properties) plus the two Poisson moment facts the isometry needs —
-`𝔼[N(B)] = ν̂(B)` and `𝔼[N(B)²] = ν̂(B)² + ν̂(B)` — hence `𝔼[Ñ(B)] = 0`, `𝔼[Ñ(B)²] = ν̂(B)`.
+On the time-mark space `[0, ∞) × E` with σ-finite mark-intensity `ν` it is the driving object of
+Lévy-driven stochastic calculus (`PoissonRandomMeasure`): the intensity is
+`ν̂ := Leb[0,∞) ⊗ ν`, and `N((s, t] × A)` is the number of jumps in `(s, t]` with a mark in `A`. The
+*compensated* measure `Ñ(B) := N(B) − ν̂(B)` is the mean-zero, `L²` object one integrates against.
+
+This module defines the two objects and proves the two Poisson moment facts the isometry needs —
+`𝔼[N(B)] = ν̂(B)` and `𝔼[N(B)²] = ν̂(B)² + ν̂(B)` — hence `𝔼[Ñ(B)] = 0`, `𝔼[Ñ(B)²] = ν̂(B)`. That
+Poisson random measures exist is in `Probability/Jumps/PoissonRandomMeasureExistence`, their Laplace
+functional in `Probability/Jumps/PoissonRandomMeasureLaplace`, and the Poisson processes which count
+the jumps in `Probability/Jumps/PoissonRandomMeasureCounts`.
 
 Mathlib carries the Poisson law (`poissonMeasure`, `integral_poissonMeasure`)
 but *not* its mean or variance; we derive them here from the total-mass identity by a single
@@ -29,18 +34,19 @@ index shift (`(n+1)·pmf(n+1) = r·pmf(n)`), with no exp-series differentiation.
 
 ## Provenance
 
-The `PoissonRandomMeasure` structure's field shape is consulted from
+The field shape of the structure is consulted from
 `cgarryZA/LevyStochCalc` (Apache-2.0), itself a faithful rendering of Applebaum Def. 2.3.1;
 the isometry developed on top (see `PoissonCompensatedIsometryAdapted` / `…IntegralL2`) is our
-own. LevyStochCalc v0.1.1 also proves the process isometry (`itoLevyIsometry`). References:
-Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Def. 2.3.1 / Thm 4.2.3.
+own. LevyStochCalc v0.1.1 also proves the process isometry (`itoLevyIsometry`).
 
 ## Main definitions
 
+* `IsPoissonRandomMeasure`: a random measure `N` on any measurable space with
+  `N(·, B) ∼ Poisson(m B)`, where `Poisson(∞)` is the point mass at `∞`, and with the counts on
+  the sets disjoint from `D` jointly independent of the count on `D`.
 * `referenceIntensity`: the product measure `Leb[0, ∞) ⊗ ν` on the time-mark space `ℝ × E`.
-* `PoissonRandomMeasure`: a family of counting measures `N ω` on `ℝ × E` that are measurable in
-  `ω`, with `N(·, B) ∼ Poisson(ν̂ B)` for finite-intensity `B`, and counts on regions disjoint
-  from `D` independent of the count on `D`.
+* `PoissonRandomMeasure`: a Poisson random measure of this intensity, as an object with its family
+  `N ω` of measures on `ℝ × E`.
 * `PoissonRandomMeasure.compensated`: the compensated increment `Ñ(B) = N(B) − ν̂(B)`.
 * `poissonMeasureENN`: the Poisson law pushed to `ℝ≥0∞`.
 
@@ -52,6 +58,16 @@ Applebaum, *Lévy Processes and Stochastic Calculus*, CUP 2009, Def. 2.3.1 / Thm
 * `compensated_integral_zero`: `𝔼[Ñ(B)] = 0` for measurable `B` of finite intensity.
 * `compensated_integral_sq`: `𝔼[Ñ(B)²] = ν̂(B)` for measurable `B` of finite intensity.
 * `memLp_compensated`: `Ñ(D) ∈ L²(P)` for measurable `D` of finite intensity.
+* `hasLaw_tsum_poissonMeasureENN`: a countable sum of independent Poisson variables is a Poisson
+  variable, and the parameters add, if their sum is finite.
+* `ae_eq_top_of_hasLaw_poissonMeasureENN_le`: a variable above Poisson variables of arbitrarily
+  large mean is almost surely infinite.
+
+## References
+
+* [D. Applebaum, *Lévy Processes and Stochastic Calculus*][Applebaum2009], Definition 2.3.1 and
+  Theorem 4.2.3
+* [G. Last and M. Penrose, *Lectures on the Poisson Process*][LastPenrose2017], Definition 3.1
 
 ## Tags
 
@@ -147,6 +163,146 @@ extended-real count `N(·, B)`. -/
 noncomputable def poissonMeasureENN (μ : ℝ≥0) : Measure ℝ≥0∞ :=
   (poissonMeasure μ).map (fun n : ℕ => (n : ℝ≥0∞))
 
+/-! ### Sums of independent Poisson variables -/
+
+section Sums
+
+open Set Filter Topology
+
+variable {P : Measure Ω}
+
+/-- The distribution function of the Poisson law on `[0, ∞]`. -/
+private lemma poissonMeasureENN_Iic (r : ℝ≥0) {a : ℝ≥0∞} (ha : a ≠ ⊤) :
+    poissonMeasureENN r (Iic a)
+      = ∑ k ∈ Finset.range (⌊a.toNNReal⌋₊ + 1),
+          ENNReal.ofReal (Real.exp (-r) * r ^ k / k.factorial) := by
+  lift a to ℝ≥0 using ha
+  have h : (fun n : ℕ ↦ (n : ℝ≥0∞)) ⁻¹' Iic (a : ℝ≥0∞) = ↑(Finset.range (⌊a⌋₊ + 1)) := by
+    ext n
+    simp only [mem_preimage, mem_Iic, Finset.coe_range, mem_Iio, Nat.lt_succ_iff,
+      Nat.le_floor_iff (zero_le (a := a)), ← ENNReal.coe_natCast, ENNReal.coe_le_coe]
+  rw [poissonMeasureENN, Measure.map_apply (by fun_prop) measurableSet_Iic, h, ENNReal.toNNReal_coe,
+    ← sum_measure_singleton]
+  exact Finset.sum_congr rfl fun k _ ↦ poissonMeasure_singleton r k
+
+private lemma continuous_poissonMeasureENN_Iic (a : ℝ≥0∞) :
+    Continuous fun r : ℝ≥0 ↦ poissonMeasureENN r (Iic a) := by
+  rcases eq_or_ne a ⊤ with rfl | ha
+  · have h (r : ℝ≥0) : IsProbabilityMeasure (poissonMeasureENN r) :=
+      inferInstanceAs (IsProbabilityMeasure ((poissonMeasure r).map _))
+    simp [continuous_const]
+  · simp_rw [poissonMeasureENN_Iic _ ha]
+    exact continuous_finsetSum _ fun k _ ↦ ENNReal.continuous_ofReal.comp (by fun_prop)
+
+private lemma tendsto_poissonMeasureENN_Iic {a : ℝ≥0∞} (ha : a ≠ ⊤) :
+    Tendsto (fun r : ℝ≥0 ↦ poissonMeasureENN r (Iic a)) atTop (𝓝 0) := by
+  simp_rw [poissonMeasureENN_Iic _ ha]
+  rw [show (0 : ℝ≥0∞) = ∑ k ∈ Finset.range (⌊a.toNNReal⌋₊ + 1), ENNReal.ofReal 0 by simp]
+  refine tendsto_finsetSum _ fun k _ ↦ (ENNReal.continuous_ofReal.tendsto 0).comp ?_
+  have h := ((Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero k).comp
+    (NNReal.tendsto_coe_atTop.2 tendsto_id)).div_const (k.factorial : ℝ)
+  simp only [zero_div] at h
+  exact h.congr fun r ↦ by simp [mul_comm]
+
+/-- **A variable above Poisson variables of arbitrarily large mean is infinite.** If `Z i ≤ Y`, the
+law of `Z i` is the Poisson law of parameter `Λ i`, and `Λ i → ∞`, then `Y = ∞` almost surely. -/
+theorem ae_eq_top_of_hasLaw_poissonMeasureENN_le {ι : Type*} {l : Filter ι} [l.NeBot]
+    {Y : Ω → ℝ≥0∞} {Z : ι → Ω → ℝ≥0∞} {Λ : ι → ℝ≥0}
+    (hZ : ∀ i, HasLaw (Z i) (poissonMeasureENN (Λ i)) P) (hle : ∀ i ω, Z i ω ≤ Y ω)
+    (hΛ : Tendsto Λ l atTop) : ∀ᵐ ω ∂P, Y ω = ⊤ := by
+  have h (n : ℕ) : P {ω | Y ω ≤ n} = 0 := by
+    refine le_antisymm (ge_of_tendsto' ((tendsto_poissonMeasureENN_Iic
+      (ENNReal.natCast_ne_top n)).comp hΛ) fun i ↦ ?_) zero_le
+    rw [Function.comp_apply, ← (hZ i).map_eq,
+      Measure.map_apply_of_aemeasurable (hZ i).aemeasurable measurableSet_Iic]
+    exact measure_mono fun ω hω ↦ (hle i ω).trans hω
+  filter_upwards [ae_all_iff.2 fun n ↦ measure_eq_zero_iff_ae_notMem.1 (h n)] with ω hω
+  by_contra h1
+  obtain ⟨n, hn⟩ := ENNReal.exists_nat_gt h1
+  exact hω n hn.le
+
+/-- A finite sum of independent Poisson variables. -/
+theorem hasLaw_finsetSum_poissonMeasureENN {ι : Type*} {X : ι → Ω → ℝ≥0∞} {Λ : ι → ℝ≥0}
+    (hX : ∀ i, HasLaw (X i) (poissonMeasureENN (Λ i)) P) (hind : iIndepFun X P) (F : Finset ι) :
+    HasLaw (fun ω ↦ ∑ i ∈ F, X i ω) (poissonMeasureENN (∑ i ∈ F, Λ i)) P := by
+  classical
+  have := hind.isProbabilityMeasure
+  induction F using Finset.induction_on with
+  | empty =>
+    refine ⟨by fun_prop, ?_⟩
+    simp only [Finset.sum_empty, poissonMeasureENN, poissonMeasure_zero]
+    rw [Measure.map_dirac' (f := fun n : ℕ ↦ (n : ℝ≥0∞)) (by fun_prop), Measure.map_const]
+    simp
+  | insert i F hi ih =>
+    have h1 : (∑ j ∈ F, X j) = fun ω ↦ ∑ j ∈ F, X j ω := Finset.sum_fn _ _
+    have h := (h1 ▸ hind.indepFun_finsetSum_of_notMem₀ (fun i ↦ (hX i).aemeasurable) hi
+      ).symm.hasLaw_add_map_cast_poissonMeasure (hX i) ih
+    simp only [Finset.sum_insert hi]
+    exact h
+
+/-- **A countable sum of independent Poisson variables** is a Poisson variable, and the parameters
+add, if their sum is finite. -/
+theorem hasLaw_tsum_poissonMeasureENN {ι : Type*} [Countable ι] {X : ι → Ω → ℝ≥0∞} {Λ : ι → ℝ≥0}
+    (hX : ∀ i, HasLaw (X i) (poissonMeasureENN (Λ i)) P) (hind : iIndepFun X P)
+    (hΛ : Summable Λ) : HasLaw (fun ω ↦ ∑' i, X i ω) (poissonMeasureENN (∑' i, Λ i)) P := by
+  have := hind.isProbabilityMeasure
+  have hS : AEMeasurable (fun ω ↦ ∑' i, X i ω) P := .tsum fun i ↦ (hX i).aemeasurable
+  refine ⟨hS, Measure.ext_of_Iic _ _ fun a ↦ ?_⟩
+  rw [Measure.map_apply_of_aemeasurable hS measurableSet_Iic]
+  have h1 : (fun ω ↦ ∑' i, X i ω) ⁻¹' Iic a = ⋂ F : Finset ι, {ω | ∑ i ∈ F, X i ω ≤ a} := by
+    ext ω
+    simp [tsum_eq_iSup_sum]
+  have h2 := tendsto_measure_iInter_atTop (μ := P)
+    (s := fun F : Finset ι ↦ {ω | ∑ i ∈ F, X i ω ≤ a})
+    (fun F ↦ (hasLaw_finsetSum_poissonMeasureENN hX hind F).aemeasurable.nullMeasurableSet_preimage
+      measurableSet_Iic)
+    (fun F F' hF ω (hω : _ ≤ a) ↦ (Finset.sum_le_sum_of_subset hF).trans hω)
+    ⟨∅, measure_ne_top _ _⟩
+  rw [h1]
+  refine tendsto_nhds_unique h2 (((continuous_poissonMeasureENN_Iic a).tendsto _).comp
+    hΛ.hasSum |>.congr fun F ↦ ?_)
+  have h3 := hasLaw_finsetSum_poissonMeasureENN hX hind F
+  rw [Function.comp_apply, ← h3.map_eq, Measure.map_apply_of_aemeasurable h3.aemeasurable
+    measurableSet_Iic]
+  rfl
+
+end Sums
+
+/-! ### Definition -/
+
+/-- A **Poisson random measure** `N` of intensity `m` on a measurable space `S`, under `P`. The
+number `N ω B` of points in a measurable set `B` has the Poisson law of mean `m B`, which is the
+point mass at `∞` if `m B = ∞`, and the numbers of points in disjoint sets are independent.
+
+This is the definition of the textbooks, where independence is stated for the numbers of points in
+finitely many pairwise disjoint sets (Last and Penrose, Definition 3.1): the two are equivalent
+(`isPoissonRandomMeasure_iff_iIndepFun_count`), and an `N` with the textbook properties is one by
+`IsPoissonRandomMeasure.of_iIndepFun_count`.
+
+The measures `N ω` are not assumed to be sums of point masses, as they are in that book. For each
+`B` of finite intensity the law says that `N ω B` is almost surely a natural number.
+
+The intensity is an arbitrary measure. If it is σ-finite, then the field `ae_eq_top` follows from
+the others (`IsPoissonRandomMeasure.of_sigmaFinite`), and if it is a countable sum of finite
+measures, then such an `N` exists (`exists_isPoissonRandomMeasure`). -/
+structure IsPoissonRandomMeasure {S : Type*} [MeasurableSpace S] (N : Ω → Measure S)
+    (m : Measure S) (P : Measure Ω) : Prop where
+  /-- Each evaluation `ω ↦ N ω B` is measurable. -/
+  measurable_eval : ∀ {B : Set S}, MeasurableSet B → Measurable fun ω ↦ N ω B
+  /-- The number of points in `B` has the Poisson law of mean `m B`, if `m B` is finite. -/
+  poisson_law : ∀ {B : Set S}, MeasurableSet B → m B ≠ ⊤ →
+    P.map (fun ω ↦ N ω B) = poissonMeasureENN (m B).toNNReal
+  /-- If `m B` is infinite, there are almost surely infinitely many points in `B`. -/
+  ae_eq_top : ∀ {B : Set S}, MeasurableSet B → m B = ⊤ → ∀ᵐ ω ∂P, N ω B = ⊤
+  /-- **Independent scattering**, in its `σ`-algebra form: the numbers of points in *all* measurable
+  sets disjoint from `D`, jointly, are independent of the number of points in `D`. For time-mark
+  space this contains both the independence of the counts of disjoint boxes and the independence of
+  future and past. -/
+  indep_of_disjoint_region : ∀ {D : Set S}, MeasurableSet D →
+    Indep (⨆ C ∈ {C : Set S | Disjoint C D ∧ MeasurableSet C},
+        MeasurableSpace.comap (fun ω ↦ N ω C) inferInstance)
+      (MeasurableSpace.comap (fun ω ↦ N ω D) inferInstance) P
+
 /-- The reference intensity `Leb[0,∞) ⊗ ν` on the time-mark space `ℝ × E`. -/
 noncomputable def referenceIntensity (ν : Measure E) : Measure (ℝ × E) :=
   (volume.restrict (Set.Ici (0 : ℝ))).prod ν
@@ -155,32 +311,51 @@ instance (ν : Measure E) [SigmaFinite ν] : SigmaFinite (referenceIntensity ν)
   inferInstanceAs (SigmaFinite ((volume.restrict (Set.Ici (0 : ℝ))).prod ν))
 
 /-- **Poisson random measure on `[0,∞) × E`** with σ-finite mark-intensity `ν`, over a
-probability space `(Ω, P)`. Its fields are the Applebaum (Def. 2.3.1) properties: each
-`N(·, B)` is `Poisson(ν̂(B))`-distributed (`ν̂ = Leb[0,∞) ⊗ ν`), and `N` scatters
-independently — the counts on any region disjoint from `D` are independent of `N(·, D)`
-(`indep_of_disjoint_region`), which unifies disjoint-box independence with past/future
-increment independence. Field shape consulted from `cgarryZA/LevyStochCalc` (cited); the
-isometry built on it is our own. -/
+probability space `(Ω, P)`: a Poisson random measure of intensity `ν̂ = Leb[0,∞) ⊗ ν` on the
+time-mark space. Its properties are those of Applebaum, Def. 2.3.1: `N(·, B)` is
+`Poisson(ν̂(B))`-distributed (`poisson_law`), and `N` scatters independently
+(`indep_of_disjoint_region`), which unifies disjoint-box independence with past/future increment
+independence. Field shape consulted from `cgarryZA/LevyStochCalc` (cited); the isometry built on it
+is our own. For every σ-finite `ν` there is one (`exists_poissonRandomMeasure`).
+
+This is the bundled form of `IsPoissonRandomMeasure` for the one intensity `ν̂`. -/
 structure PoissonRandomMeasure (P : Measure Ω) [IsProbabilityMeasure P]
     (ν : Measure E) [SigmaFinite ν] where
-  /-- The `ω`-indexed family of counting measures on the time-mark space `ℝ × E`. -/
+  /-- The family `N ω` of measures on the time-mark space `ℝ × E`. -/
   N : Ω → Measure (ℝ × E)
-  /-- Each evaluation `ω ↦ N(ω, B)` is measurable. -/
-  measurable_eval : ∀ {B : Set (ℝ × E)}, MeasurableSet B → Measurable (fun ω => N ω B)
-  /-- `N(·, B)` has `Poisson(ν̂ B)` law under `P`, for finite-intensity `B`. -/
-  poisson_law : ∀ {B : Set (ℝ × E)}, MeasurableSet B → referenceIntensity ν B ≠ ⊤ →
-    P.map (fun ω => N ω B) = poissonMeasureENN (referenceIntensity ν B).toNNReal
-  /-- **Independent scattering** (the defining Poisson-random-measure property, Applebaum
-  Def. 2.3.1(2), in its `σ`-algebra form): the counts `N(·, C)` on *all* measurable regions
-  `C` disjoint from `D`, jointly, are independent of the count `N(·, D)`. This single field
-  drives every cross-term of the Itô–Lévy isometry: it subsumes both count-independence on
-  disjoint boxes (take a two-element family) and past/future increment independence (the past
-  at `s` lives on `(-∞,s] × E`, disjoint from any future box `(s,t] × A`). -/
-  indep_of_disjoint_region : ∀ {D : Set (ℝ × E)}, MeasurableSet D →
+  /-- It is a Poisson random measure of intensity `Leb[0,∞) ⊗ ν`. -/
+  isPoissonRandomMeasure : IsPoissonRandomMeasure N (referenceIntensity ν) P
+
+namespace PoissonRandomMeasure
+
+variable {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
+
+/-- Each evaluation `ω ↦ N(ω, B)` is measurable. -/
+theorem measurable_eval (N : PoissonRandomMeasure P ν) {B : Set (ℝ × E)} (hB : MeasurableSet B) :
+    Measurable (fun ω => N.N ω B) :=
+  N.isPoissonRandomMeasure.measurable_eval hB
+
+/-- `N(·, B)` has `Poisson(ν̂ B)` law under `P`, for finite-intensity `B`. -/
+theorem poisson_law (N : PoissonRandomMeasure P ν) {B : Set (ℝ × E)} (hB : MeasurableSet B)
+    (hfin : referenceIntensity ν B ≠ ⊤) :
+    P.map (fun ω => N.N ω B) = poissonMeasureENN (referenceIntensity ν B).toNNReal :=
+  N.isPoissonRandomMeasure.poisson_law hB hfin
+
+/-- **Independent scattering** (the defining Poisson-random-measure property, Applebaum
+Def. 2.3.1(2), in its `σ`-algebra form): the counts `N(·, C)` on *all* measurable regions
+`C` disjoint from `D`, jointly, are independent of the count `N(·, D)`. This single property
+drives every cross-term of the Itô–Lévy isometry: it subsumes both count-independence on
+disjoint boxes (take a two-element family) and past/future increment independence (the past
+at `s` lives on `(-∞,s] × E`, disjoint from any future box `(s,t] × A`). -/
+theorem indep_of_disjoint_region (N : PoissonRandomMeasure P ν) {D : Set (ℝ × E)}
+    (hD : MeasurableSet D) :
     Indep
       (⨆ C ∈ {C : Set (ℝ × E) | Disjoint C D ∧ MeasurableSet C},
-        MeasurableSpace.comap (fun ω => N ω C) inferInstance)
-      (MeasurableSpace.comap (fun ω => N ω D) inferInstance) P
+        MeasurableSpace.comap (fun ω => N.N ω C) inferInstance)
+      (MeasurableSpace.comap (fun ω => N.N ω D) inferInstance) P :=
+  N.isPoissonRandomMeasure.indep_of_disjoint_region hD
+
+end PoissonRandomMeasure
 
 /-- The **compensated increment** `Ñ(B) := N(B) − ν̂(B)` (a real number for finite-intensity
 `B`) — the mean-zero, `L²` object one integrates against. -/

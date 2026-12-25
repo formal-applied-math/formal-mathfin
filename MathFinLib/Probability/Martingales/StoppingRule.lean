@@ -1,11 +1,11 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Martingales.EquivMeasure
 public import Mathlib.Probability.Process.Stopping
 
 /-!
@@ -48,6 +48,8 @@ of expected payoffs; the lemmas carry the nonemptiness, integrability and bound 
 * `exists_lt_of_lt_stoppingValue`: if `a < stoppingValue` and the class is nonempty, some rule has
   expected payoff above `a`.
 * `stoppingValue_congr`: payoff processes agreeing up to the horizon have the same value.
+* `stoppingValue_eq_of_trim_eq`: for a progressively measurable payoff, measures agreeing on the
+  information at the horizon give the same value.
 
 ## Tags
 
@@ -177,5 +179,20 @@ theorem stoppingValue_congr {Z' : ι → Ω → ℝ} (h : ∀ t ≤ T, ∀ ω, Z
   unfold stoppingValue
   congr 1
   exact image_congr fun θ _ ↦ integral_congr_ae (ae_of_all _ fun ω ↦ h _ (θ.le_horizon ω) ω)
+
+/-- **The stopping value sees only the law on the events known at the horizon.** If two measures
+agree on `𝓕 T` and the payoff process is progressively measurable, then the values of stopping with
+the horizon `T`, over the same class of rules, are equal. -/
+theorem stoppingValue_eq_of_trim_eq [TopologicalSpace ι] [OrderTopology ι]
+    [SecondCountableTopology ι] [MeasurableSpace ι] [BorelSpace ι] {Q : Measure Ω}
+    (hZ : IsStronglyProgressive 𝓕 Z) (h : P.trim (𝓕.le T) = Q.trim (𝓕.le T)) :
+    stoppingValue P 𝓕 Z T R = stoppingValue Q 𝓕 Z T R := by
+  unfold stoppingValue
+  congr 1
+  refine image_congr fun θ _ ↦ ?_
+  have : Nonempty ι := ⟨T⟩
+  have h1 := stronglyMeasurable_stoppedValue_of_le hZ θ.stopping
+    fun ω ↦ WithTop.coe_le_coe.2 (θ.le_horizon ω)
+  simpa [stoppedValue] using h1.integral_eq_of_trim_eq h
 
 end MathFinLib

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
+public import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
 public import MathFinLib.Probability.Martingales.Semimartingale.Integral
 
 /-!
@@ -44,6 +45,8 @@ covered by the `L²` integral only.
 
 ## Main results
 
+* `PoissonRandomMeasure.exists_isPoissonProcess_compensatedProcess_eq`: it is a Poisson process
+  minus its mean.
 * `PoissonRandomMeasure.exists_isIntegralOperator_compensatedProcess`: it has a stochastic integral.
 * `PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq`: the stochastic integral, jump by jump.
 * `PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq`: the `L²` integral, jump by jump.
@@ -148,6 +151,18 @@ private lemma compensatedProcess_eq {ω : Ω} (hω : ω ∈ N.finiteJumps A) (t 
     counting_eq hω]
   ring
 
+/-- **The compensated process is a compensated Poisson process.** Let `ν A` be finite. There is a
+Poisson process `K` of rate `ν A` such that almost surely, for all times `t` at once,
+`Ñ_t(A) = K_t - ν(A) t`. -/
+theorem exists_isPoissonProcess_compensatedProcess_eq (hA : MeasurableSet A) (hν : ν A ≠ ⊤) :
+    ∃ K : ℝ≥0 → Ω → ℕ, IsPoissonProcess K (ν A).toNNReal P ∧
+      ∀ᵐ ω ∂P, ∀ t : ℝ≥0, N.compensatedProcess A t ω = K t ω - (ν A).toReal * t := by
+  obtain ⟨K, hK, h⟩ := N.exists_isPoissonProcess_count hA hν
+  refine ⟨K, hK, h.mono fun ω hω t ↦ ?_⟩
+  rw [compensatedProcess, compensated, hω, referenceIntensity_box_toReal le_rfl t.coe_nonneg,
+    ENNReal.toReal_natCast]
+  ring
+
 /-- The count of the jumps up to `t` with a mark in `A` is known at the time `t`. -/
 theorem measurable_count_history (hA : MeasurableSet A) (t : ℝ≥0) :
     Measurable[N.history t] fun ω ↦ N.N ω (Ioc (0 : ℝ) t ×ˢ A) :=
@@ -158,22 +173,8 @@ theorem measurable_count_history (hA : MeasurableSet A) (t : ℝ≥0) :
 private lemma continuousWithinAt_counting (hA : MeasurableSet A) {ω : Ω}
     (hω : ω ∈ N.finiteJumps A) (t : ℝ≥0) :
     ContinuousWithinAt (N.counting A · ω) (Ioi t) t := by
-  have e : ⋂ r > t, Ioc (0 : ℝ) (r : ℝ≥0) ×ˢ A = Ioc (0 : ℝ) t ×ˢ A := by
-    ext ⟨s, x⟩
-    simp only [mem_iInter, mem_prod, mem_Ioc]
-    refine ⟨fun h ↦ ?_, fun h r hr ↦
-      ⟨⟨h.1.1, h.1.2.trans (NNReal.coe_le_coe.2 (le_of_lt hr))⟩, h.2⟩⟩
-    have h1 := h (t + 1) (lt_add_one t)
-    refine ⟨⟨h1.1.1, le_of_forall_gt_imp_ge_of_dense fun r hr ↦ ?_⟩, h1.2⟩
-    have h2 := (h r.toNNReal (Real.lt_toNNReal_iff_coe_lt.2 hr)).1.2
-    rwa [Real.coe_toNNReal r (t.coe_nonneg.trans hr.le)] at h2
-  have h := tendsto_measure_biInter_gt (μ := N.N ω) (a := t)
-    (s := fun r : ℝ≥0 ↦ Ioc (0 : ℝ) r ×ˢ A)
-    (fun r _ ↦ (measurableSet_Ioc.prod hA).nullMeasurableSet)
-    (fun i j _ hij ↦ prod_mono_left (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 hij)))
-    ⟨t + 1, lt_add_one t, count_ne_top hω _⟩
-  rw [e] at h
-  have h1 := (ENNReal.tendsto_toReal (count_ne_top hω t)).comp h
+  have h1 := (ENNReal.tendsto_toReal (count_ne_top hω t)).comp
+    (continuousWithinAt_measure_box hA (lt_add_one t) (count_ne_top hω _))
   change Tendsto (fun s ↦ N.counting A s ω) _ (𝓝 (N.counting A t ω))
   simp only [counting_eq hω]
   exact h1

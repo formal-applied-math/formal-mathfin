@@ -88,9 +88,9 @@ variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
 /-! ### Measurability and size of the coefficients -/
 
 /-- The Cauchy–Schwarz inequality for an integral over `[0, T]`. -/
-theorem sq_setLIntegral_timeMeasure_le {f : ℝ≥0 → ℝ≥0∞} (hf : Measurable f) :
+theorem sq_setLIntegral_timeMeasure_le {f : ℝ≥0 → ℝ≥0∞} :
     (∫⁻ s in Ioc 0 T, f s ∂timeMeasure) ^ 2 ≤ T * ∫⁻ s in Ioc 0 T, f s ^ 2 ∂timeMeasure := by
-  refine (sq_lintegral_le_measure_univ_mul hf.aemeasurable).trans_eq ?_
+  refine (sq_lintegral_le_measure_univ_mul _ _).trans_eq ?_
   rw [Measure.restrict_apply_univ, timeMeasure_Ioc, NNReal.coe_zero, sub_zero,
     ENNReal.ofReal_coe_nnreal]
 

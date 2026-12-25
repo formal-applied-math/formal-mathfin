@@ -366,6 +366,17 @@ theorem behind them holds for convex sets.
 | `physical_log_normalization` | `brownianUsualLogBoundary_normalization` |
 | `brownianUsualExerciseBoundary_eq_scaled_canonical`, `brownianUsualLogBoundary_normalization` with `0 ≤ q` and `q ≤ r` | Drop both hypotheses. The rate may be zero. |
 
+### Exercise at the dates of a grid
+
+| Earlier API | Current API |
+|---|---|
+| `expectedReward_roundUp_tendsto`, `expectedReward_roundUp_tendsto_of_mesh` | `integral_roundUp_tendsto`, for any bounded reward with right-continuous paths. |
+| `gridValue_tendsto_americanValue_of_mesh` | `gridValue_tendsto_americanValue`, for any positive mesh that tends to zero. |
+| `StoppingRule.roundUp_time_tendsto_of_mesh` | `StoppingRule.roundUp_time_tendsto`, for any positive mesh that tends to zero. |
+| `Binomial.exerciseValue_market_europeanPutPayoff` | `Binomial.exerciseValue_market`, for any payoff of the spot. |
+| `BlackScholes.exerciseValue_europeanPutPayoff_eq_putRewardAt` | `BlackScholes.exerciseValue_market`, for any payoff of the spot. |
+| `BlackScholes.americanPrice_market_europeanPutPayoff hWmeas hW hpaths hσ hTH hK hr hS` | Same name, under every pricing measure and for any real strike and rate. It takes `0 < σ`, `0 < S₀`, the strike and the pricing measure. |
+
 ### The down-and-out call
 
 | Earlier API | Current API |
@@ -659,6 +670,19 @@ the versions for a square-integrable density are gone.
 | `market_asset_eq_girsanovDriver` | `Contracts.BlackScholes.pathAssets_eq_girsanovDriver` |
 | `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLM_const`; the energy of a constant is `setIntegral_const`. |
 
+### Implied volatility at large strikes
+
+| Earlier API | Current API |
+|---|---|
+| Module `Models.ModelFree.LargeStrike.PiterbargConjecture` | `Models.ModelFree.LargeStrike.PiterbargFormula` |
+| Module `Probability.Laws.ExpMoment.TriplingScale` | `Models.ModelFree.LargeStrike.TriplingScale` |
+| `exists_not_piterbargFormula`, a conjunction under `∃` | Same name, `Nonempty PiterbargCounterexample`: the conjuncts are the fields of the structure. |
+| The field `initial_pos` of `Market.IsStockPriceModel` | A theorem with the same name; the constructor does not take it. |
+| `rademacher` and its lemmas in `Probability.Dependence.CorrelationFallacies` | Same names in `Probability.Laws.Rademacher`. |
+| `eventually_le_one_add_mul_of_le_add`, `eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le` in `Probability.Laws.ExpMoment.SpreadAtoms` | Same names in `Probability.Laws.ExpMoment.Indices`. |
+| `isProbabilityMeasure_cond_Ioc` | Mathlib's `cond_isProbabilityMeasure_of_finite` |
+| `tendsto_atTop_of_natCast_add_one_le` | Mathlib's `tendsto_atTop_mono` |
+
 ### Geometric Brownian motion
 
 | Earlier API | Current API |
@@ -689,3 +713,16 @@ and the `dupire_*` theorems, and the squared diffusion is `∑ⱼ δⱼ²`.
 | `GyongyMimicry.hitoid_constructed_terminal`, `hitoid_constructed_band` | `GyongyMimicry.IsBoundedCoeffItoProcess.integral_comp_eq`, `integral_comp_eq_intervalIntegral` |
 | `GyongyMimicry.marginal_flow_weak_equation_constructed` | `GyongyMimicry.marginal_flow_weak_equation`, without the third derivative |
 | `GyongyMimicry.marginal_flow_weak_equation_fn_constructed` | `GyongyMimicry.marginal_flow_weak_equation_fn`, without the third derivative |
+
+### Poisson processes and Poisson random measures
+
+The structure `PoissonRandomMeasure P ν` has two fields: the family `N` of measures and a proof of
+`IsPoissonRandomMeasure N (referenceIntensity ν) P`. The earlier fields are theorems with the same
+names and statements, so only code which builds the structure changes.
+
+| Earlier API | Current API |
+|---|---|
+| The constructor of `PoissonRandomMeasure` with `measurable_eval`, `poisson_law` and `indep_of_disjoint_region` | `⟨N, IsPoissonRandomMeasure.of_sigmaFinite hm hlaw hind⟩` with the same three proofs. `IsPoissonRandomMeasure.of_iIndepFun_count` takes the independence of the counts of finitely many disjoint sets instead. |
+| `IsArrivalCount.exists_measurable_ae_eq` | `IsArrivalCount.ae_eq_arrivalCount` with `measurable_arrivalCount`: one measurable function of the waiting times for all times at once. |
+| `PoissonSuperposition.map_add_count_eq_poissonMeasure`, `PoissonThinning.thinned_streams_of_arrival_times` | Same names. The laws of the waiting times are `HasLaw (ξ i) (expMeasure r) μ`, and their measurability is not a hypothesis. `PoissonSuperposition.exists_isPoissonProcess_add_count` and `PoissonThinning.exists_thinned_streams_of_arrival_times` give the processes. |
+| `IsPoissonProcess.indep_increment`, `interarrival_iid`, `isArrivalCount` and the other theorems on one Poisson process | Same names, without the argument `[IsProbabilityMeasure μ]`: it is `IsPoissonProcess.isProbabilityMeasure`. |

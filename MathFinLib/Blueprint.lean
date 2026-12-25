@@ -7,6 +7,7 @@ module
 
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
+import MathFinLib.Probability.Laws.LindebergCLT
 import MathFinLib.Probability.Laws.NoncentralChiSquared
 import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
@@ -52,6 +53,7 @@ import MathFinLib.Models.Binomial.CRRCharFun
 import MathFinLib.Models.Binomial.CRRClosedForm
 import MathFinLib.Models.Binomial.CRRFourierUpper
 import MathFinLib.Models.Binomial.BinomialLimit
+import MathFinLib.Models.Binomial.CRRInvariance
 import MathFinLib.Models.Jumps.MertonDominance
 import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
@@ -100,7 +102,7 @@ import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing
 import MathFinLib.Probability.Gaussian.StandardNormal
 import MathFinLib.Probability.Laws.MonteCarlo
 import MathFinLib.Probability.Laws.Quantile
-import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
+import MathFinLib.Models.ModelFree.LargeStrike.PiterbargFormula
 import MathFinLib.Probability.Laws.QuantileConvergence
 import MathFinLib.Probability.Martingales.EquivMeasure
 import MathFinLib.Pricing.EquivMartingaleMeasure
@@ -187,6 +189,7 @@ import MathFinLib.Markets.Microstructure.KylePropagator
 import MathFinLib.Models.Bachelier.Bachelier
 import MathFinLib.Models.Binomial.American
 import MathFinLib.Models.Binomial.AmericanHedge
+import MathFinLib.Models.Binomial.AmericanLimit
 import MathFinLib.Models.Binomial.TrinomialMomentMatching
 import MathFinLib.Models.BlackScholes.American.Stopping.Optimality.ContactRuleOptimality
 import MathFinLib.Models.BlackScholes.American.Stopping.Perpetual.PerpetualPut
@@ -325,6 +328,9 @@ import MathFinLib.Probability.Jumps.CompoundPoissonMGF
 import MathFinLib.Probability.Jumps.PoissonCompensatedProcess
 import MathFinLib.Probability.Jumps.PoissonStochasticIntegral
 import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
+import MathFinLib.Probability.Jumps.PoissonThinning
+import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts
+import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
 import MathFinLib.Risk.AcceptanceSet
 import MathFinLib.Risk.EntropicRisk
 import MathFinLib.Risk.DistortionRisk
@@ -386,9 +392,11 @@ import MathFinLib.Probability.Brownian.Ito.StochasticFubiniProcess
 import MathFinLib.Probability.Brownian.Ito.UnitIntegrandBrownian
 import MathFinLib.Models.StochVol.HestonSmallVolOfVol
 import MathFinLib.Probability.Brownian.ReflectionPrinciple
+import MathFinLib.Probability.Brownian.DonskerMaximum
 import MathFinLib.Probability.Brownian.FirstPassage
 import MathFinLib.Probability.Brownian.TiltedBrownianMaximum
 import MathFinLib.Probability.Brownian.NowhereDifferentiable
+import MathFinLib.Probability.Brownian.IteratedLogarithm
 import MathFinLib.Probability.Brownian.Reflected.ReflectedOUHalfNormal
 import MathFinLib.Choice.Utility.VonNeumannMorgensternRepresentation
 import MathFinLib.Models.Rates.Jamshidian
@@ -405,12 +413,14 @@ import MathFinLib.Models.Rates.HJMBondDynamics
 import MathFinLib.Models.Rates.HJMDiscountedBond
 import MathFinLib.Models.Rates.HJMTrading
 import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 import MathFinLib.Pricing.VectorMarketCompleteness
 import MathFinLib.Pricing.FundedHedge
 import MathFinLib.Pricing.DCF.ScheduleValue
 import MathFinLib.Pricing.DCF.FundedValuation
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaTime
 import MathFinLib.Probability.Martingales.LocalBracket
+import MathFinLib.Probability.Martingales.BurkholderDavisGundy
 import MathFinLib.Probability.Martingales.ItoBracket
 import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 import MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral
@@ -437,6 +447,7 @@ import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
 import MathFinLib.Models.Jumps.JumpDiffusionMerton
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
 import MathFinLib.Probability.Laws.Entropy.MomentConstraints
 import MathFinLib.Pricing.RobustAmericanPrice
@@ -548,6 +559,17 @@ attribute [blueprint "thm:continuous-martingale-bracket"
   the sums of squared increments of $M$ along the dyadic grids of $[0,T]$ converge to it uniformly
   on $[0,T]$ in probability (`IsLocalBracket.tendsto_measure_sqSum`). -/)]
   MathFinLib.exists_isLocalBracket
+
+attribute [blueprint "thm:burkholder-davis-gundy"
+  (title := "The Burkholder–Davis–Gundy inequalities for continuous local martingales")
+  (uses := ["def:local-martingale", "thm:continuous-martingale-bracket"])
+  (statement := /-- Let $M$ be an adapted continuous local martingale started at $0$ with bracket
+  $A$. For every $p>0$ and $T$, $E\sup_{t\le T}|M_t|^p\le C_p\,E A_T^{p/2}$ and
+  $E A_T^{p/2}\le C_p\,E\sup_{t\le T}|M_t|^p$ (`IsLocalBracket.lintegral_rpow_le`), with
+  $C_p=2^{p(p+5)/2+1}$, which is not the best constant. The same holds over all times
+  (`IsLocalBracket.lintegral_iSup_rpow_le_and`). Neither side is assumed to be finite, and the
+  filtration need not be complete. Martingales with jumps are not covered. -/)]
+  MathFinLib.IsLocalBracket.lintegral_runningSup_rpow_le
 
 attribute [blueprint "thm:local-martingale-integral"
   (title := "The stochastic integral against a continuous local martingale")
@@ -738,6 +760,24 @@ attribute [blueprint "thm:reflection-principle"
   (`IsBrownianReal.reflection_inter_lt`), which the same grid argument proves. -/)]
   ProbabilityTheory.IsBrownianReal.reflection_principle
 
+attribute [blueprint "thm:donsker-invariance"
+  (title := "Donsker's invariance principle")
+  (uses := ["def:brownian-motion", "thm:lindeberg-clt"])
+  (statement := /-- For each $n$ let $\xi_{n,0}, \dots, \xi_{n,n-1}$ be independent real steps
+  with mean $0$ and variance $1$, on a probability space which may change with $n$, and let the
+  squares of all steps be uniformly integrable. The random walks of $n$ steps, divided by
+  $\sqrt n$ and linearly interpolated, converge in law in $C([0,1])$ to Brownian motion. The steps
+  of a row need not have the same law. By the reflection principle
+  $P(\max_{k \le n} S_k \ge a\sqrt n) \to 2P(N \ge a)$ for $a > 0$ and $N$ standard normal
+  (`tendsto_measure_exists_le_sum`). The general form is for rows of independent steps, real or in
+  $\mathbb R^d$, under the condition of Lindeberg, in $C([0,\infty))$ with uniform convergence on
+  compact time intervals; the limit is a continuous Gaussian process with independent increments
+  (`tendstoInDistribution_interpolatedWalk_of_lindeberg`,
+  `tendstoInDistribution_interpolatedWalk_pi_of_lindeberg`). The finite-dimensional laws converge
+  by Lindeberg's theorem, and Ottaviani's inequality bounds the oscillation between the points of
+  a grid. No rate of convergence is proved. -/)]
+  MathFinLib.tendstoInDistribution_interpolatedWalk_unitInterval
+
 attribute [blueprint "thm:strong-markov"
   (title := "Strong Markov property of Brownian motion")
   (uses := ["def:brownian-motion"])
@@ -796,6 +836,18 @@ attribute [blueprint "thm:brownian-nowhere-differentiable"
   grid position. Summing over the grid on a bounded interval gives $O(n^{-1/2})$. -/)]
   ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici
 
+attribute [blueprint "thm:law-iterated-logarithm"
+  (title := "Law of the iterated logarithm")
+  (uses := ["def:brownian-motion", "thm:reflection-principle", "def:standard-normal-cdf"])
+  (statement := /-- For a Brownian motion $B$, almost surely
+  $\limsup_{t \to \infty} B_t / \sqrt{2t \log\log t} = 1$. By the reflection principle and the
+  Chernoff bound, $B_t < c\sqrt{2t\log\log t}$ for all large $t$ if $c > 1$. The increments over
+  $[q^n, q^{n+1}]$ are independent, and by the lower Mills bound and the second Borel–Cantelli
+  lemma they are large infinitely often. With the upper bound for $-B$ at the time $q^n$ this gives
+  every $c < 1$. The liminf is $-1$, the set of cluster points is $[-1, 1]$
+  (`IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log`), and time inversion gives the same as $t \to 0$ with $\log\log(1/t)$. -/)]
+  ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log
+
 attribute [blueprint "thm:quadratic-variation"
   (title := "Quadratic variation of Brownian motion")
   (statement := /-- Along the uniform partition of $[0,T]$ into $n$ pieces, $\sum_k
@@ -840,7 +892,8 @@ attribute [blueprint "thm:martingale-representation"
   unique predictable $L^2$ integrand $\varphi$: the range of the Itô isometry is closed, and
   Wiener-exponential totality kills the orthogonal remainder. In martingale form
   (`martingale_representation`), every square-integrable martingale $M$ of $\mathbb{F}^B$ satisfies
-  $M_t = M_0 + (\varphi\cdot B)_t$ almost surely for $t \le T$. One dimension, $L^2$ only. -/)]
+  $M_t = M_0 + (\varphi\cdot B)_t$ almost surely for $t \le T$. One dimension, $L^2$ only; the
+  local martingales are in `exists_hasItoDifferential_jointNatFiltration`. -/)]
   MathFinLib.exists_itoIntegral_representation
 
 attribute [blueprint "def:continuous-doleans-exponential"
@@ -970,6 +1023,19 @@ attribute [blueprint "thm:ito-process-local-martingale-iff-zero-drift"
   martingale of finite variation is constant. -/)]
   MathFinLib.HasItoDifferential.isLocalMartingale_iff
 
+attribute [blueprint "thm:ito-integral-moments"
+  (title := "Moments of Itô integrals and true martingales")
+  (uses := ["thm:burkholder-davis-gundy", "def:brownian-family",
+    "def:local-ito-pathwise-square-integrable", "thm:ito-process-local-martingale-iff-zero-drift"])
+  (statement := /-- Let $dM=\sum_j\varphi_j\,dB^j$ on $[0,T]$ for a finite Brownian family with
+  continuous paths, with predictable $\varphi_j$ that are square integrable in time along almost
+  every path. For every $p>0$, $E\sup_{t\le T}|M_t|^p$ is finite if and only if $E|M_0|^p$ and
+  $E\bigl(\int_0^T\sum_j\varphi_j^2\,ds\bigr)^{p/2}$ are. Predictable $\varphi_j$ with
+  $E\bigl(\int_0^T\sum_j\varphi_j^2\,ds\bigr)^{1/2}<\infty$ and an integrable start known at time
+  zero give a true martingale with continuous paths for the filtration with the null sets added
+  (`HasItoDifferential.exists_martingale_of_lintegral_rpow_ne_top`). -/)]
+  MathFinLib.HasItoDifferential.lintegral_runningSup_rpow_ne_top_iff
+
 attribute [blueprint "def:brownian-natural-filtration"
   (title := "Natural Brownian filtration")
   (statement := /-- The filtration $\mathcal F^B_t = \sigma(B_u : u \le t)$ generated by a
@@ -1007,9 +1073,33 @@ attribute [blueprint "def:poisson-random-measure"
   (statement := /-- A random measure $N$ on $\mathbb R \times E$ with intensity
   $\hat\nu = \mathrm{Leb}|_{[0,\infty)} \otimes \nu$: the count $N(B)$ of every region of finite
   intensity is $\mathrm{Poisson}(\hat\nu(B))$, and the counts on all the regions disjoint from
-  $D$ are jointly independent of $N(D)$. The jump object of the compensated-Poisson integral and
-  of its martingales. -/)]
+  $D$ are jointly independent of $N(D)$. Equivalently, the counts of finitely many pairwise disjoint
+  regions are independent (`isPoissonRandomMeasure_iff_iIndepFun_count`). The jump object of the
+  compensated-Poisson integral and of its martingales. -/)]
   MathFinLib.PoissonRandomMeasure
+
+attribute [blueprint "thm:poisson-random-measure-exists"
+  (title := "Poisson random measures exist")
+  (uses := ["def:poisson-random-measure"])
+  (statement := /-- For every $\sigma$-finite measure $\nu$ on a measurable space $E$ there are a
+  probability space and on it a Poisson random measure on $\mathbb R \times E$ of intensity
+  $\mathrm{Leb}|_{[0,\infty)} \otimes \nu$. A finite intensity is realised by a Poisson number of
+  i.i.d. points (`isPoissonRandomMeasure_sum_dirac`), and countably many independent Poisson random
+  measures add up to one (`IsPoissonRandomMeasure.sum`). The same is proved for every
+  $\sigma$-finite intensity on a measurable space (`exists_isPoissonRandomMeasure`). -/)]
+  MathFinLib.exists_poissonRandomMeasure
+
+attribute [blueprint "thm:poisson-random-measure-counts"
+  (title := "The jumps with marks in disjoint sets are independent Poisson processes")
+  (uses := ["def:poisson-random-measure", "def:poisson-process"])
+  (statement := /-- Let $N$ be a Poisson random measure with mark-intensity $\nu$ and let the
+  measurable sets $A_k$ be pairwise disjoint with $\nu(A_k) < \infty$. There are independent
+  Poisson processes $K^k$ of rates $\nu(A_k)$ such that for each $k$, almost surely,
+  $N((0,t] \times A_k) = K^k_t$ for all $t$ at once. So the compensated process of one such set is a
+  Poisson process minus its mean (`exists_isPoissonProcess_compensatedProcess_eq`). Also, almost
+  surely, there is at most one jump at every instant, for all marks together
+  (`PoissonRandomMeasure.ae_count_instant`). -/)]
+  MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess
 
 attribute [blueprint "thm:compensated-poisson-integral"
   (title := "Compensated-Poisson integral")
@@ -1064,6 +1154,19 @@ attribute [blueprint "thm:poisson-interarrival-iid"
   boxes of separated windows, without the strong Markov property or joint densities. -/)]
   MathFinLib.IsPoissonProcess.interarrival_iid
 
+attribute [blueprint "thm:poisson-process-from-waiting-times"
+  (title := "Independent exponential waiting times give a Poisson process")
+  (uses := ["def:poisson-process", "thm:poisson-interarrival-iid"])
+  (statement := /-- Let $\lambda > 0$. A process $N$ counts the arrivals of some independent waiting
+  times $T_0, T_1, \dots$ with the $\mathrm{Exp}(\lambda)$ law, that is, almost surely, for all $t$
+  and $n$, $n \le N_t$ exactly when $T_0 + \dots + T_{n-1} \le t$, if and only if it is almost surely
+  equal, for all times at once, to a Poisson process of rate $\lambda$. All independent
+  $\mathrm{Exp}(\lambda)$ waiting times have such a count (`isArrivalCount_arrivalCount`). The sum of
+  two independent Poisson processes is a Poisson process and the rates add
+  (`IsPoissonProcess.add`), and i.i.d. marks which are independent of the path split a Poisson
+  process into two independent ones (`IsPoissonProcess.thinned_streams`). -/)]
+  MathFinLib.exists_isArrivalCount_iff
+
 -- ===== probability/gaussian: Gaussian analysis =====
 
 attribute [blueprint "thm:feynman-kac-heat-eq"
@@ -1117,6 +1220,17 @@ attribute [blueprint "thm:gaussian-quantile"
 
 -- ===== probability/laws: Laws =====
 
+attribute [blueprint "thm:lindeberg-clt"
+  (title := "Lindeberg's central limit theorem")
+  (statement := /-- For each $n$ let $X_{n,k}$ be finitely many independent square-integrable real
+  variables, on a probability space which may change with $n$. If the sums of the means of the
+  rows converge to $m$, the sums of the variances to $v \ge 0$, and for each $\varepsilon > 0$ the
+  sum $\sum_k E[(X_{n,k} - EX_{n,k})^2;\ |X_{n,k} - EX_{n,k}| > \varepsilon]$ converges to $0$,
+  then the row sums converge in law to $N(m, v)$. The characteristic functions of the row and of
+  normal variables with the same variances are compared factor by factor. Mathlib's central limit
+  theorem is for one sequence of variables with the same law. -/)]
+  MathFinLib.tendstoInDistribution_sum_of_lindeberg
+
 attribute [blueprint "def:noncentral-chi-squared"
   (title := "The noncentral chi-squared law")
   (statement := /-- For $\delta > 0$ degrees of freedom and noncentrality $\lambda \ge 0$, let
@@ -1149,13 +1263,18 @@ attribute [blueprint "def:exp-moment-index"
   end of the set of integrable exponents of $w$, and the tail index is $\hat p_w = \sup\{p \ge 0 :
   \int\!\int_0^x e^{p\,w(y)}\,dy\,d\rho(x) < \infty\}$ (`tailExpMomentIndex`), the rate at which
   the call prices of $\rho$ decay in the scale $w$ (`integral_call_le_mul_exp`,
-  `frequently_exp_le_integral_call`). For a scale that is nondecreasing on $(0,\infty)$ with
-  $w(x)/\log x \to \infty$, $\tilde p_w \le \hat p_w$ (`expMomentIndex_le_tailExpMomentIndex`),
-  and for such a scale that is nonnegative on $(0,\infty)$ the two agree for every probability
-  law on the nonnegative reals with all moments finite and unbounded support exactly when $w$
-  has no sharp rises, Gulisashvili's condition
-  (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  `frequently_exp_le_integral_call`). -/)]
   MathFinLib.expMomentIndex
+
+attribute [blueprint "thm:exp-moment-agree"
+  (title := "When the two exponential-moment indices agree")
+  (statement := /-- For a scale that is nondecreasing on $(0,\infty)$ with
+  $w(x)/\log x \to \infty$, the exponential-moment index is at most the tail index
+  (`expMomentIndex_le_tailExpMomentIndex`), and for such a scale that is nonnegative on
+  $(0,\infty)$ the two agree for every probability law on the nonnegative reals with all
+  moments finite and unbounded support exactly when $w$ has no sharp rises, Gulisashvili's
+  condition (`forall_tailExpMomentIndex_eq_expMomentIndex_iff`). -/)]
+  MathFinLib.forall_tailExpMomentIndex_eq_expMomentIndex_iff
 
 attribute [blueprint "thm:strassen-martingale-kernel"
   (title := "Strassen's theorem: convex order is a martingale kernel")
@@ -1416,17 +1535,23 @@ attribute [blueprint "def:pricing-measure"
 attribute [blueprint "def:stock-price-model"
   (title := "Stock-price model")
   (statement := /-- A market with one asset and the money-market numéraire $e^{rt}$, with a
-  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0 > 0$,
+  measure $Q$ that prices it up to every horizon, whose asset starts at a constant $x_0$,
   $Q$-almost surely, and is nonnegative at every date and in every scenario, and whose calls have
   a positive $Q$-price at every positive maturity and every strike. These are Gulisashvili's
   standing assumptions on a stock price together with his class $PF_\infty$; he asks the calls at
   large strikes and a rate $r \ge 0$, and the bundle leaves the sign of the rate free. Asking
   every strike asks no more: with the other conditions, calls of every positive maturity that
   are worth something at arbitrarily large strikes are worth something at every strike
-  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`). In such a market the asset
+  (`Market.IsStockPriceModel.of_frequently_price_europeanCall_pos`), and the positivity of $x_0$
+  is a theorem of the bundle, not one of its fields
+  (`Market.IsStockPriceModel.initial_pos`). In such a market the asset
   delivered at any date is worth $x_0$, and at every positive date it exceeds every level with
   positive probability (`Market.IsStockPriceModel.price_pay_obs`,
-  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). -/)]
+  `Market.IsStockPriceModel.measure_lt_asset_ne_zero`). Concrete witnesses: the revealed market
+  of the existence theorem
+  (`Market.isStockPriceModel_ofLaw`), and the Black–Scholes market at the physical drift equal
+  to the rate, priced by its own physical measure,
+  for a positive spot and volatility (`Contracts.BlackScholes.isStockPriceModel_market`). -/)]
   MathFinLib.Market.IsStockPriceModel
 
 attribute [blueprint "thm:change-of-numeraire"
@@ -1458,13 +1583,20 @@ attribute [blueprint "thm:one-date-market"
   (`Market.IsPricingMeasure.congr`). -/)]
   MathFinLib.Market.isPricingMeasure_oneDate
 
-attribute [blueprint "thm:revealed-market"
+attribute [blueprint "def:revealed"
   (title := "The market of a value revealed at a random time")
   (statement := /-- The market with one asset, worth $e^{rt}D$ from a random time $\theta$ on and
   quoted at $e^{rt}s_0$ before, with the money market $e^{rt}$ as numéraire and, as information at
-  $t$, the measurable events that contain $\{t < \theta\}$ or miss it, is priced up to every
-  horizon by every probability measure $Q$ equivalent to the reference measure with $D$ integrable
-  and $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
+  $t$, the measurable events that contain $\{t < \theta\}$ or miss it (`Market.revealed`,
+  `Market.revealedFiltration`). Its pricing measures are the subject of
+  `thm:revealed-market`. -/)]
+  MathFinLib.Market.revealed
+
+attribute [blueprint "thm:revealed-market"
+  (title := "The pricing measures of the revealed market")
+  (statement := /-- The revealed market (`def:revealed`) is priced up to every horizon by every
+  probability measure $Q$ equivalent to the reference measure with $D$ integrable and
+  $\int_{\{t<\theta\}} D\,dQ = s_0\,Q\{t < \theta\}$ for every $t \ge 0$: the discounted
   price is the Doob martingale $E^Q[D \mid \mathcal F_t]$ (`Market.ae_eq_condExp_revealedSpace`).
   For a measure under which $D$ is integrable the condition on the quote is also necessary
   (`Market.forall_isPricingMeasure_revealed_iff`); the equivalence is necessary for every
@@ -1483,13 +1615,21 @@ attribute [blueprint "thm:revealed-market"
   hypothesis it need not be (`Market.exists_isPricingMeasure_revealed_not_integrable`).
   The one-date market is the case of a deterministic date: its information is defined as that
   of a revelation at the date, and up to that date its asset is this market's
-  (`Market.asset_revealed_eq_asset_oneDate`). With the value independent of the time and quoted at
-  its mean the condition is Fubini's theorem, so every law on the nonnegative reals with a finite
-  mean and unbounded support is, for every $T > 0$ and every rate, the law at $T$ of the asset of
-  a stock-price model (`def:stock-price-model`) whose asset starts at its initial price in every
-  scenario (`Market.exists_isStockPriceModel_map_asset_eq`): Gulisashvili's standing assumptions,
-  where the rate is nonnegative, and his class $PF_\infty$. -/)]
+  (`Market.asset_revealed_eq_asset_oneDate`). -/)]
   MathFinLib.Market.isPricingMeasure_revealed
+
+attribute [blueprint "thm:market-of-law"
+  (title := "Integrable laws on the nonnegative reals with unbounded support are terminal laws")
+  (statement := /-- With the value independent of the time and quoted at its mean the quote
+  condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on
+  the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every
+  rate, the law at $T$ of the asset of the market of a law `Market.ofLaw`
+  (`Market.map_asset_ofLaw`), a stock-price model (`def:stock-price-model`,
+  `Market.isStockPriceModel_ofLaw`) whose asset starts at its initial price in every scenario
+  (`Market.asset_ofLaw_zero`). The tagged theorem states that such a model exists:
+  Gulisashvili's standing assumptions, where the rate is nonnegative, and his class
+  $PF_\infty$. -/)]
+  MathFinLib.Market.exists_isStockPriceModel_map_asset_eq
 
 -- ===== valuation/general: Arbitrage pricing =====
 
@@ -2537,6 +2677,30 @@ attribute [blueprint "thm:crr-market-call-limit"
   interest rate may be any real number. -/)]
   MathFinLib.Contracts.Binomial.tendsto_crr_price_europeanCall
 
+attribute [blueprint "thm:crr-path-limit"
+  (title := "The path of the binomial tree converges to geometric Brownian motion")
+  (uses := ["thm:donsker-invariance"])
+  (statement := /-- For $\sigma, T > 0$ and any real interest rate $r$, the log-return of the
+  Cox–Ross–Rubinstein tree with $n$ steps over $[0,T]$, linearly interpolated, converges in law in
+  the space of continuous paths to $\sigma W_t + (r - \sigma^2/2)t$, with a Brownian motion $W$.
+  The moves are independent and have for all large $n$ the risk-neutral probability. In the tree
+  of two assets the limit is a pair of such processes. The correlation of the two moves in one step
+  is that of the two Brownian motions (`tendstoInDistribution_twoAsset_logSpot`). -/)]
+  MathFinLib.tendstoInDistribution_crr_logSpot
+
+attribute [blueprint "thm:crr-one-touch-limit"
+  (title := "The tree prices of a one-touch converge to its Black–Scholes price")
+  (uses := ["thm:crr-path-limit", "thm:barrier-image-payoff", "def:pricing-measure"])
+  (statement := /-- Let $0 < S_0 < H$, $\sigma, T > 0$ and $r$ real. The one-touch pays one unit
+  at $T$ if the spot has reached $H$; the tree with $n$ steps watches the barrier at its $n + 1$
+  dates, the Black–Scholes market at all times of $[0,T]$. Under pricing measures of the trees for
+  all large $n$ and any pricing measure of the Black–Scholes market up to a horizon at or after
+  $T$, the market prices in the trees converge to the market price in the Black–Scholes market. In
+  closed form the limit is $e^{-rT}(\Phi(d_2(S_0,H)) + (H/S_0)^{2\mu}\,\Phi(-d_2(H^2/S_0,H)))$
+  with $\mu = (r - \sigma^2/2)/\sigma^2$ (`tendsto_crr_price_oneTouch`). The barrier lies above
+  the spot; no rate of convergence is proved. -/)]
+  MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch_blackScholes
+
 attribute [blueprint "thm:trinomial-moment-matching"
   (title := "Trinomial lattice step as a pricing measure")
   (uses := ["def:pricing-measure"])
@@ -2958,7 +3122,9 @@ attribute [blueprint "thm:bs-american-market"
   and $r \ge 0$, the Girsanov measure of $\theta = (m - r)/\sigma$ is a pricing measure of the
   Black–Scholes market up to $T$, and the American price of the put under it, the supremum over the
   stopping rules of the information of $W$ bounded by $T$, is $K$ times `canonicalPrice` at rate
-  $2r/\sigma^2$, log-moneyness $\log(S_0/K)$ and time $\sigma^2T/2$. With a dividend yield, the
+  $2r/\sigma^2$, log-moneyness $\log(S_0/K)$ and time $\sigma^2T/2$. Every pricing measure up to
+  $T$ gives the same American price, and for any real strike and rate it is the American put value
+  (`americanPrice_market_europeanPutPayoff`). With a dividend yield, the
   completed Wiener measure prices the total-return market, where the market's American price of the
   put $(K - e^{-qt}S^{\mathrm{total}}_t)^+$ is the usual-filtration stopping value
   (`brownianUsualAmericanPut_market`). -/)]
@@ -2997,8 +3163,10 @@ attribute [blueprint "thm:american-put-classical-verification"
 attribute [blueprint "thm:bermudan-approximation"
   (title := "Bermudan approximation of the American put value")
   (statement := /-- For a jointly measurable $W$ with continuous paths and $K, r, S \ge 0$, the
-  values of the put restricted to the exercise grid of mesh $(n+1)^{-1}$ tend to the American put
-  value, which is their supremum; only the exercise opportunities are discretised. For an adapted
+  values of the put restricted to exercise grids of positive meshes $\delta_n \to 0$ tend to the
+  American put value, and for the meshes $(n+1)^{-1}$ it is their supremum; only the exercise
+  opportunities are discretised. The convergence holds for every bounded reward that is
+  right-continuous in time (`tendsto_stoppingValue_exerciseGrid`). For an adapted
   $W$ each grid value is the expectation at index $0$ of the Snell envelope of the grid reward on
   the sampled filtration (`gridValue_eq_integral_snellEnvelope`), attained by the first-contact
   rule. On the usual Brownian filtration the canonical grid price converges to `canonicalPrice`.
@@ -3077,14 +3245,30 @@ attribute [blueprint "def:american-price"
   MathFinLib.Market.americanPrice
 
 attribute [blueprint "thm:binomial-american-market"
-  (title := "The binomial American put is the market's American price")
-  (statement := /-- For a step $h > 0$ and the risk-neutral probability of the tree, the American
-  price of the put in the binomial market under the coin flips, the supremum over all stopping rules
+  (title := "The binomial American price is the market's American price")
+  (statement := /-- For a step $h > 0$, the risk-neutral probability of the tree and an exercise
+  right that pays a function of the spot at the time of exercise, such as the put, the American
+  price in the binomial market under the coin flips, the supremum over all stopping rules
   of the market of the expected deflated exercise value with horizon $T$, is the Bellman price of
   the tree with $\lfloor T/h \rfloor$ steps. That Bellman price is also the Snell envelope of the
   discounted intrinsic value along the spot path at time zero (`americanPrice_eq_snellEnvelope`).
-  -/)]
-  MathFinLib.Contracts.Binomial.americanPrice_market_europeanPutPayoff
+  For a positive initial spot, without arbitrage and with $T$ on the grid, every pricing measure
+  gives this price
+  (`americanPrice_eq_of_isPricingMeasure`). -/)]
+  MathFinLib.Contracts.Binomial.americanPrice_market_coinFlipMeasure
+
+attribute [blueprint "thm:crr-american-put-limit"
+  (title := "The binomial American put converges to the American put")
+  (uses := ["thm:binomial-american-market", "thm:bs-american-market",
+    "thm:bermudan-approximation"])
+  (statement := /-- For positive spot, volatility and maturity and any real strike and interest
+  rate, the American put price of the Cox–Ross–Rubinstein market with $n$ steps converges, as
+  $n \to \infty$, to the American put price of the Black–Scholes market. On both sides any pricing
+  measure may be taken; the driving Brownian motion has continuous paths. The same holds for
+  every payoff of the spot that is bounded and uniformly continuous in the log price
+  (`tendsto_americanPrice_crrMarket`), and for a positive strike the early-exercise premium of the
+  put converges (`tendsto_americanPrice_sub_price_crrMarket_put`). No rate of convergence is stated. -/)]
+  MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff
 
 attribute [blueprint "thm:binomial-american-hedge"
   (title := "The binomial exercise value is the least hedging capital")
@@ -5696,6 +5880,22 @@ attribute [blueprint "thm:martingale-representation-vector"
   integrable at $T$ is its initial value plus the sum of the integral processes up to $T$. -/)]
   MathFinLib.existsUnique_sum_itoIntegral_representation
 
+attribute [blueprint "thm:martingale-representation-l1"
+  (title := "Martingale representation without a second moment")
+  (uses := ["thm:martingale-representation-vector", "def:local-ito-pathwise-square-integrable",
+    "def:brownian-family", "def:local-martingale"])
+  (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions with continuous
+  paths and $\mathcal G$ their joint natural filtration. Every local martingale $M$ of
+  $\mathcal G$ is almost surely, for all $t$ at once, $M_t=M_0+\sum_j\int_0^t\varphi_j\,dB^j$, with
+  $\varphi_j$ predictable for $\mathcal G$ and $\int_0^T\varphi_j^2\,ds<\infty$ almost surely for
+  every $T$. The null sets are used only to define the integral. Among the adapted processes with
+  continuous paths these integrals are exactly the local martingales
+  (`isLocalMartingale_iff_exists_hasItoDifferential_jointNatFiltration`). An integrable $F$ known at
+  $T$ is $E[F]+\sum_j\int_0^T\varphi_j\,dB^j$, with
+  $E[F\mid\mathcal G_t]=E[F]+\sum_j\int_0^t\varphi_j\,dB^j$ for $t\le T$
+  (`exists_ae_eq_integral_add_sum_localItoMod`). -/)]
+  MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration
+
 attribute [blueprint "thm:vector-martingale-law-unique"
   (title := "Martingales that span the drivers have one law")
   (uses := ["thm:martingale-representation-vector"])
@@ -5724,7 +5924,8 @@ attribute [blueprint "thm:vector-brownian-market-completeness"
   everywhere, every square-integrable claim known at $T$ from the continuous drivers is almost
   surely its mean plus the gains of predictable holdings, whose exposures to the drivers are
   square integrable. The constant and the holdings are unique, the holdings up to a null set of
-  times and paths. -/)]
+  times and paths. A claim that is only integrable has a hedge whose value is a martingale
+  (`exists_replicating_holdings_of_integrable`). -/)]
   MathFinLib.exists_replicating_holdings_ae_unique
 
 attribute [blueprint "thm:ito-formula-family-random-start"

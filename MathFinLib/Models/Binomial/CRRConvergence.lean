@@ -371,10 +371,11 @@ theorem crr_variance_limit {σ T r : ℝ} (hσ : 0 < σ) (hT : 0 < T) :
 
 The `binomialPrice → bs_call_price` convergence is **proved** in
 `Models/Binomial/CRRCharFun.lean` (`binomialPrice_call_tendsto_bs`) via a
-characteristic-function/Lévy route plus put-call parity — no triangular-array
-CLT needed. The drift limit `n · (2 p_n − 1) · σ √Δt → (r − σ²/2) T` is proved
+characteristic-function/Lévy route plus put-call parity, without a central limit
+theorem for rows. The drift limit `n · (2 p_n − 1) · σ √Δt → (r − σ²/2) T` is proved
 in `Models/Binomial/DriftLimit.lean` (`crr_drift_limit_n`); the variance limit
 `crr_variance_limit` is above. Together they pin the matched BS log-return
-moments feeding that convergence. -/
+moments feeding that convergence. The convergence in law of the whole path of the
+log-price, by Donsker's invariance principle, is in `Models/Binomial/CRRInvariance.lean`. -/
 
 end MathFinLib

@@ -255,7 +255,7 @@ private lemma lintegral_sq_ne_top_of_bounded (hBc : ∀ j ω, Continuous fun t �
     refine lintegral_mono fun ω ↦ ?_
     have h3 : Measurable fun s ↦ ‖X s ω‖ₑ := h1.comp measurable_prodMk_right
     have h4 : Measurable fun s ↦ σn (s, ω) := hσn.comp measurable_prodMk_right
-    refine (sq_setLIntegral_timeMeasure_le (h3.add h4)).trans (mul_le_mul_right ?_ _)
+    refine sq_setLIntegral_timeMeasure_le.trans (mul_le_mul_right ?_ _)
     rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
       ← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top,
       ← lintegral_add_right _ ((h4.pow_const 2).const_mul _)]

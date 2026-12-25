@@ -133,13 +133,6 @@ uses = ["thm:martingale-representation", "def:malliavin-derivative"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:martingale-representation-l1"
-title = "Martingale representation for integrable claims"
-statement = "Every martingale on the Brownian filtration is almost surely its initial value plus the Itô integral of a predictable integrand whose square is almost surely integrable on every horizon."
-uses = ["thm:martingale-representation", "def:local-ito-pathwise-square-integrable"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:novikov-density-martingale"
 title = "The Novikov density process is a martingale"
 statement = "For a predictable θ with E exp(½∫₀ᵀθ²) finite, the exponential density process Z satisfies E[Z_t | 𝓕_s] = Z_s for s ≤ t ≤ T."
@@ -168,13 +161,6 @@ title = "Itô–Lévy change of variables"
 statement = "For a jump-diffusion driven by a Brownian motion and a compensated Poisson integral, and f of class C², f(X_t) − f(X_0) equals the continuous Itô terms plus the integral of f(X_{s−} + jump) − f(X_{s−}) against the jump measure, compensated where required."
 uses = ["thm:ito-formula-c2", "thm:ito-formula-jumps", "def:ito-integral-clm", "thm:compensated-poisson-integral"]
 area = "probability/jumps"
-
-[[node]]
-label = "thm:law-iterated-logarithm"
-title = "Law of the iterated logarithm"
-statement = "Almost surely limsup_{t→∞} B_t / √(2t log log t) = 1 for the canonical continuous Brownian motion."
-uses = ["def:brownian-motion", "thm:reflection-principle"]
-area = "probability/brownian"
 
 [[node]]
 label = "thm:semistatic-ftap"
@@ -513,14 +499,6 @@ area = "valuation/volatility"
 family = "volatility"
 
 [[node]]
-label = "thm:crr-american-put-limit"
-title = "The binomial American put converges to the American put"
-statement = "The American put price of the Cox–Ross–Rubinstein market with n steps converges, as n tends to infinity, to the Black–Scholes American put value."
-uses = ["thm:binomial-american-market", "thm:bs-american-market", "thm:crr-market-call-limit", "thm:donsker-invariance"]
-area = "valuation/american"
-family = "diffusions"
-
-[[node]]
 label = "thm:brownian-superreplication-duality"
 title = "One superhedging duality for the Brownian market"
 statement = "For a deflated price X_0 + ∫σ dB with σ ≠ 0 almost everywhere and a bounded terminal claim, the superreplication price over square-integrable Itô strategies equals the least admissible superhedging capital of the no-free-lunch duality, and both equal the expectation under the unique local martingale law."
@@ -831,14 +809,6 @@ area = "probability/laws"
 ground = "Mathlib: convolution of measures, independent sums, asymptotic equivalence"
 
 [[node]]
-label = "thm:donsker-invariance"
-title = "Donsker's invariance principle"
-statement = "For each n let the steps be independent and identically distributed with mean 0 and variance 1, their squares uniformly integrable in n; the random walks of n steps, divided by √n and linearly interpolated, converge in law in C([0, 1]) to Brownian motion."
-uses = ["def:brownian-motion"]
-area = "probability/brownian"
-ground = "Mathlib: weak convergence of measures, Prokhorov's theorem, the central limit theorem"
-
-[[node]]
 label = "def:viscosity-solution"
 title = "Viscosity solutions and comparison for Hamilton-Jacobi-Bellman equations"
 statement = "Viscosity sub- and supersolutions of degenerate elliptic equations, their stability under locally uniform limits, and comparison for δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0 on ℝⁿ with δ > 0 and b_a, σ_a, f_a bounded and Lipschitz uniformly in a: a bounded upper semicontinuous subsolution lies below a bounded lower semicontinuous supersolution."
@@ -989,11 +959,3 @@ statement = "Let an integrable X be split as X = X_1 + … + X_n into integrable
 uses = ["def:convex-order", "def:law-invariant", "thm:comonotone-worst-case"]
 area = "risk/insurance"
 family = "insurance"
-
-[[node]]
-label = "thm:poisson-process-from-waiting-times"
-title = "Independent exponential waiting times give a Poisson process"
-statement = "If the waiting times are independent and exponential with rate r > 0, then the number of arrivals by time t, as a process in t, has independent increments and the increment over [s, t] has the Poisson law with mean r(t − s). So the sum of two independent Poisson processes is a Poisson process, and independent marks split one into independent ones. The converse, that the waiting times of a Poisson process are independent and exponential, is proved."
-uses = ["def:poisson-process", "thm:poisson-interarrival-iid"]
-area = "probability/jumps"
-core = ["pp-thm-3.3.9"]

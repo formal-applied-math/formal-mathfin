@@ -56,6 +56,9 @@ process at each time.
 
 ## Main results
 
+* `MathFinLib.IsPoissonProcess.of_map_path_eq`: a counting process with the path law of a Poisson
+  process is a Poisson process. So a Poisson process stays one through a measure-preserving map
+  (`MathFinLib.IsPoissonProcess.comp_measurePreserving`).
 * `MathFinLib.countArrivalTime_le_iff`: `{S_k ≤ t} = {N_t ≥ k}`, by right-continuity.
 * `MathFinLib.IsPoissonProcess.measure_arrivalVector_windowBox`: the probability that the first
   `n + 1` arrival times fall in a separated box.
@@ -227,6 +230,72 @@ structure IsPoissonProcess (N : ℝ≥0 → Ω → ℕ) (rate : ℝ≥0) (μ : M
   map_increment : ∀ ⦃s t : ℝ≥0⦄, s ≤ t →
     μ.map (fun ω ↦ N t ω - N s ω) = poissonMeasure (rate * (t - s))
 
+/-! ### The law of the path decides -/
+
+section PathLaw
+
+variable {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {μ : Measure Ω} {μ' : Measure Ω'}
+  {N : ℝ≥0 → Ω → ℕ} {N' : ℝ≥0 → Ω' → ℕ} {r : ℝ≥0}
+
+/-- A Poisson process lives on a probability space, because its increments have a Poisson law. -/
+theorem IsPoissonProcess.isProbabilityMeasure (hN : IsPoissonProcess N r μ) :
+    IsProbabilityMeasure μ := by
+  have : IsProbabilityMeasure (μ.map fun ω ↦ N 0 ω - N 0 ω) :=
+    hN.map_increment (le_refl 0) ▸ inferInstance
+  exact Measure.isProbabilityMeasure_of_map ((hN.measurable 0).sub (hN.measurable 0)).aemeasurable
+
+/-- The process without events is a Poisson process of rate `0`. -/
+theorem isPoissonProcess_zero [IsProbabilityMeasure μ] :
+    IsPoissonProcess (fun (_ : ℝ≥0) (_ : Ω) ↦ 0) 0 μ where
+  measurable _ := measurable_const
+  zero _ := rfl
+  mono _ := monotone_const
+  rightCont _ _ := continuousWithinAt_const
+  indepIncrements := hasIndepIncrements_of_indep_past ⊥ (fun _ ↦ measurable_const) fun s _ _ ↦
+    indep_of_indep_of_le_left (indep_bot_left _) (MeasurableSpace.comap_const _).le
+  map_increment s t _ := by
+    rw [zero_mul, poissonMeasure_zero, Measure.map_const, measure_univ, one_smul]
+
+/-- **A counting process with the path law of a Poisson process is a Poisson process.** -/
+theorem IsPoissonProcess.of_map_path_eq (hN : IsPoissonProcess N r μ)
+    (hm : ∀ t, Measurable (N' t)) (h0 : ∀ ω, N' 0 ω = 0) (hmono : ∀ ω, Monotone fun t ↦ N' t ω)
+    (hrc : ∀ ω t, ContinuousWithinAt (fun s ↦ N' s ω) (Ici t) t)
+    (h : μ'.map (fun ω t ↦ N' t ω) = μ.map fun ω t ↦ N t ω) : IsPoissonProcess N' r μ' := by
+  have := hN.isProbabilityMeasure
+  have hp : Measurable fun ω t ↦ N t ω := measurable_pi_iff.2 hN.measurable
+  have hp' : Measurable fun ω t ↦ N' t ω := measurable_pi_iff.2 hm
+  have hlaw {E : Type} [MeasurableSpace E] {g : (ℝ≥0 → ℕ) → E} (hg : Measurable g) :
+      μ'.map (fun ω ↦ g fun t ↦ N' t ω) = μ.map fun ω ↦ g fun t ↦ N t ω := by
+    have h1 := congrArg (Measure.map g) h
+    rwa [Measure.map_map hg hp', Measure.map_map hg hp] at h1
+  have : IsProbabilityMeasure μ' := by
+    have : IsProbabilityMeasure (μ'.map fun ω t ↦ N' t ω) := h ▸ inferInstance
+    exact Measure.isProbabilityMeasure_of_map hp'.aemeasurable
+  have hinc (s t : ℝ≥0) : Measurable fun x : ℝ≥0 → ℕ ↦ x t - x s :=
+    (measurable_pi_apply t).sub (measurable_pi_apply s)
+  refine ⟨hm, h0, hmono, hrc, fun n t ht ↦ ?_, fun s t hst ↦ ?_⟩
+  · have h2 := (iIndepFun_iff_map_fun_eq_pi_map fun i : Fin n ↦
+      ((hinc (t i.castSucc) (t i.succ)).comp hp).aemeasurable).1 (hN.indepIncrements n t ht)
+    refine (iIndepFun_iff_map_fun_eq_pi_map fun i : Fin n ↦
+      ((hinc (t i.castSucc) (t i.succ)).comp hp').aemeasurable).2 ?_
+    refine (hlaw (measurable_pi_iff.2 fun i : Fin n ↦ hinc (t i.castSucc) (t i.succ))).trans
+      (h2.trans (congrArg Measure.pi (funext fun i ↦ ?_)))
+    exact (hlaw (hinc (t i.castSucc) (t i.succ))).symm
+  · exact (hlaw (hinc s t)).trans (hN.map_increment hst)
+
+/-- A Poisson process read through a measure-preserving map is a Poisson process, because the law of
+its path is the same. -/
+theorem IsPoissonProcess.comp_measurePreserving (hN : IsPoissonProcess N r μ) {f : Ω' → Ω}
+    (hf : MeasurePreserving f μ' μ) : IsPoissonProcess (fun t ω ↦ N t (f ω)) r μ' := by
+  refine hN.of_map_path_eq (fun t ↦ (hN.measurable t).comp hf.measurable) (fun ω ↦ hN.zero (f ω))
+    (fun ω ↦ hN.mono (f ω)) (fun ω ↦ hN.rightCont (f ω)) ?_
+  rw [← hf.map_eq, Measure.map_map (measurable_pi_iff.2 hN.measurable) hf.measurable]
+  rfl
+
+end PathLaw
+
+/-! ### Arrival times -/
+
 /-- **The `k`-th arrival time** `S_k = inf {t | N_t ≥ k}` of a counting process, `∞` if the path
 never reaches `k`. -/
 noncomputable def countArrivalTime (N : ℝ≥0 → Ω → ℕ) (k : ℕ) (ω : Ω) : ℝ≥0∞ :=
@@ -330,9 +399,9 @@ lemma IsPoissonProcess.measurableSet_count_eq (hP : IsPoissonProcess N rate μ) 
   hP.measurable_filtration hrs (measurableSet_singleton v)
 
 /-- The increment of a Poisson process over `[s, t]` is independent of the past up to `s`. -/
-lemma IsPoissonProcess.indep_increment [IsProbabilityMeasure μ] (hP : IsPoissonProcess N rate μ)
-    {s t : ℝ≥0} (hst : s ≤ t) :
+lemma IsPoissonProcess.indep_increment (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0} (hst : s ≤ t) :
     Indep (MeasurableSpace.comap (fun ω ↦ N t ω - N s ω) inferInstance) (hP.filtration s) μ := by
+  have := hP.isProbabilityMeasure
   refine indep_of_indep_of_le_left (indep_increment_natural (X := fun t ω ↦ (N t ω : ℝ))
     hP.measurable_cast (by funext ω; simp [hP.zero ω]) hP.hasIndepIncrements_cast hst) ?_
   have h : (fun ω ↦ N t ω - N s ω) = Nat.floor ∘ fun ω ↦ (N t ω : ℝ) - N s ω := by
@@ -343,8 +412,8 @@ lemma IsPoissonProcess.indep_increment [IsProbabilityMeasure μ] (hP : IsPoisson
 
 /-- **The one-step formula.** An event `A` of the past up to `s` on which `N s = v` is independent
 of the increment `N t − N s`: `P(A ∩ {N t = v + j}) = P(A) · Poisson(rate (t − s)){j}`. -/
-lemma IsPoissonProcess.measure_inter_count_eq [IsProbabilityMeasure μ]
-    (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
+lemma IsPoissonProcess.measure_inter_count_eq (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0}
+    (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[hP.filtration s] A) {v : ℕ} (hAv : ∀ ω ∈ A, N s ω = v) (j : ℕ) :
     μ (A ∩ {ω | N t ω = v + j}) = μ A * poissonMeasure (rate * (t - s)) {j} := by
   have hset : A ∩ {ω | N t ω = v + j} = (fun ω ↦ N t ω - N s ω) ⁻¹' {j} ∩ A := by
@@ -367,8 +436,8 @@ lemma IsPoissonProcess.measure_inter_count_eq [IsProbabilityMeasure μ]
   exact mul_comm _ _
 
 /-- **No arrival in `(s, t]`**: `P(A ∩ {N t = v}) = P(A) e^{−rate (t − s)}`. -/
-lemma IsPoissonProcess.measure_inter_count_stay [IsProbabilityMeasure μ]
-    (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
+lemma IsPoissonProcess.measure_inter_count_stay (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0}
+    (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[hP.filtration s] A) {v : ℕ} (hAv : ∀ ω ∈ A, N s ω = v) :
     μ (A ∩ {ω | N t ω = v}) = μ A * ENNReal.ofReal (Real.exp (-((rate : ℝ) * ((t : ℝ) - s)))) := by
   have h := hP.measure_inter_count_eq hst hA hAv 0
@@ -376,17 +445,17 @@ lemma IsPoissonProcess.measure_inter_count_stay [IsProbabilityMeasure μ]
 
 /-- **Exactly one arrival in `(s, t]`**: `P(A ∩ {N t = v + 1}) = P(A) · e^{−x} x` with
 `x = rate (t − s)`. -/
-lemma IsPoissonProcess.measure_inter_count_jump [IsProbabilityMeasure μ]
-    (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0} (hst : s ≤ t) {A : Set Ω}
+lemma IsPoissonProcess.measure_inter_count_jump (hP : IsPoissonProcess N rate μ) {s t : ℝ≥0}
+    (hst : s ≤ t) {A : Set Ω}
     (hA : MeasurableSet[hP.filtration s] A) {v : ℕ} (hAv : ∀ ω ∈ A, N s ω = v) :
     μ (A ∩ {ω | N t ω = v + 1}) = μ A * ENNReal.ofReal
       (Real.exp (-((rate : ℝ) * ((t : ℝ) - s))) * ((rate : ℝ) * ((t : ℝ) - s))) := by
   have h := hP.measure_inter_count_eq hst hA hAv 1
   simpa [poissonMeasure_singleton, NNReal.coe_sub hst] using h
 
-lemma IsPoissonProcess.measure_count_eq_zero [IsProbabilityMeasure μ]
-    (hP : IsPoissonProcess N rate μ) (t : ℝ≥0) :
+lemma IsPoissonProcess.measure_count_eq_zero (hP : IsPoissonProcess N rate μ) (t : ℝ≥0) :
     μ {ω | N t ω = 0} = ENNReal.ofReal (Real.exp (-((rate : ℝ) * t))) := by
+  have := hP.isProbabilityMeasure
   have h := hP.measure_inter_count_stay (zero_le : (0 : ℝ≥0) ≤ t) (A := Set.univ)
     MeasurableSet.univ
     (v := 0) (fun ω _ ↦ hP.zero ω)
@@ -412,8 +481,7 @@ lemma IsPoissonProcess.measurableSet_countWindows (hP : IsPoissonProcess N rate 
 
 /-- **The probability of the prescribed counts with no further arrival up to `T`**: the product of
 the probabilities of the successive increments, `∏ λ (bᵢ − aᵢ) · e^{−λ T}`. -/
-theorem IsPoissonProcess.measure_countWindows [IsProbabilityMeasure μ]
-    (hP : IsPoissonProcess N rate μ) :
+theorem IsPoissonProcess.measure_countWindows (hP : IsPoissonProcess N rate μ) :
     ∀ (m : ℕ) (a b : Fin m → ℝ≥0), (∀ i, a i ≤ b i) → (∀ i j, i < j → b i ≤ a j) →
       ∀ T : ℝ≥0, (∀ i, b i ≤ T) →
         μ (countWindows N a b ∩ {ω | N T ω = m}) =
@@ -533,8 +601,6 @@ lemma counts_iff {m : ℕ} (x y : Fin (m + 1) → ℕ) (hxy : ∀ i j, i < j →
   · rintro ⟨⟨h, hl⟩, hr⟩
     refine Fin.forall_fin_succ'.2 ⟨fun i ↦ ?_, by simp [hl], by simpa using hr⟩
     simp [(h i).1, (h i).2]
-
-variable [IsProbabilityMeasure μ]
 
 /-- **The first `m + 1` arrival times fall in a box of separated windows** `(aᵢ, bᵢ]` with
 probability `rateᵐ ∏_{i<m}(bᵢ − aᵢ) · (e^{−rate aₘ} − e^{−rate bₘ})`. -/
@@ -672,33 +738,6 @@ theorem IsPoissonProcess.integral_compoundSum (hN : IsPoissonProcess N rate μ) 
 end CompoundSum
 
 /-! ### Existence -/
-
-/-- A Poisson process read through a measure-preserving map is a Poisson process. -/
-theorem IsPoissonProcess.comp_measurePreserving {Ω' : Type*} {mΩ' : MeasurableSpace Ω'}
-    {μ : Measure Ω} {μ' : Measure Ω'} [IsProbabilityMeasure μ] [IsProbabilityMeasure μ']
-    {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hP : IsPoissonProcess N rate μ) {f : Ω' → Ω}
-    (hf : MeasurePreserving f μ' μ) : IsPoissonProcess (fun t ω ↦ N t (f ω)) rate μ' where
-  measurable t := (hP.measurable t).comp hf.measurable
-  zero ω := hP.zero (f ω)
-  mono ω := hP.mono (f ω)
-  rightCont ω := hP.rightCont (f ω)
-  indepIncrements n t ht := by
-    have h1 (i : Fin n) : Measurable (N (t i.succ) - N (t i.castSucc)) :=
-      (hP.measurable _).sub (hP.measurable _)
-    have h2 := (iIndepFun_iff_map_fun_eq_pi_map fun i ↦ (h1 i).aemeasurable).1
-      (hP.indepIncrements n t ht)
-    refine (iIndepFun_iff_map_fun_eq_pi_map
-      fun i ↦ ((h1 i).comp hf.measurable).aemeasurable).2 ?_
-    have h3 (i : Fin n) : μ'.map ((N (t i.succ) - N (t i.castSucc)) ∘ f)
-        = μ.map (N (t i.succ) - N (t i.castSucc)) := by
-      rw [← Measure.map_map (h1 i) hf.measurable, hf.map_eq]
-    rw [congrArg Measure.pi (funext h3), ← h2, ← hf.map_eq,
-      Measure.map_map (Measurable.of_eval h1) hf.measurable]
-    rfl
-  map_increment s t hst := by
-    have h1 : Measurable fun ω ↦ N t ω - N s ω := (hP.measurable t).sub (hP.measurable s)
-    rw [← hP.map_increment hst, ← hf.map_eq, Measure.map_map h1 hf.measurable]
-    rfl
 
 /-- The Poisson laws of the parameters `Λ t` form a convolution semigroup. -/
 theorem isConvolutionSemigroup_poissonMeasure (Λ : ℝ≥0) :

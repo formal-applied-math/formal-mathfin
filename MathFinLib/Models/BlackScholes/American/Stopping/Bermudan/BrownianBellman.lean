@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.American.Stopping.Brownian.Transition
 public import MathFinLib.Models.BlackScholes.American.Stopping.Bermudan.GridBellman
+public import MathFinLib.Probability.Discrete.WalkStopping
 
 /-! # Markov representation of the physical-grid Snell envelope (the Bellman recursion)
 
@@ -19,7 +20,7 @@ delayed grid are instances. No classical pricing solution is assumed.
 
 * `brownianGridMarkovAux`: the backward recursion in the log-spot variable `x` along a schedule `s`:
   stage `0` at index `i` is `Z i`, and each further stage takes the maximum of `Z i x` with the
-  Gaussian integral of the previous stage.
+  Gaussian integral of the previous stage: the case of `walkStoppingValue` with Gaussian increments.
 * `discountedLogPayoff`: the put payoff at log spot `x`, discounted to time zero:
   `exp (-r*t) * max (K - exp x) 0`.
 * `brownianGridPrice`: the deterministic Gaussian recursion for the capped-grid put value.
@@ -28,6 +29,8 @@ delayed grid are instances. No classical pricing solution is assumed.
 
 * `brownianGridMarkovAux_bound`, `brownianGridMarkovAux_continuous`: if the rewards `Z i` are
   bounded by `C` (resp. continuous), so is every stage of the recursion.
+* `brownianGridMarkovAux_eq_walkStoppingValue`: for measurable rewards the recursion is the value of
+  stopping a walk whose increments over the schedule are Gaussian.
 * `brownianGridMarkovAux_add_left`: delaying the schedule by a constant does not change the
   recursion.
 * `snellEnvelopeAux_eq_brownianGridMarkovAux`: for a monotone schedule, a log state that is
@@ -35,8 +38,8 @@ delayed grid are instances. No classical pricing solution is assumed.
   filtration equals the Gaussian recursion at the log state, almost surely.
 * `discountedLogPayoff_continuous`, `discountedLogPayoff_bound`: the discounted put payoff is
   continuous in the log spot and, for `0 ≤ K` and `0 ≤ r`, bounded in norm by `K`.
-* `gridReward_eq_discountedLogPayoff`: the Brownian grid reward is `discountedLogPayoff` at the
-  log state at the capped grid times.
+* `putRewardAt_eq_discountedLogPayoff`, `gridReward_eq_discountedLogPayoff`: the put reward at a
+  time, and at the capped grid times, is `discountedLogPayoff` at the log state.
 * `brownianGridPrice_eq_gridAmericanPutValue`: for `0 ≤ K`, `0 ≤ r`, `0 < δ` and any filtration
   and probability measure in which the log state is `IsGaussianMarkov`, `brownianGridPrice` is
   `gridAmericanPutValue`.
@@ -59,7 +62,8 @@ open scoped NNReal Topology
 
 /-- Backward recursion in the log-spot variable `x` along a schedule `s`: stage `0` at index `i` is
 `Z i`, and stage `n+1` is the max of `Z i x` with the `brownianHeatFlow` of stage `n` at index
-`i+1`, run over the step from `s i` to `s (i+1)`. -/
+`i+1`, run over the step from `s i` to `s (i+1)`. It is `walkStoppingValue` with the increments
+`N(β (s (i+1) - s i), σ² (s (i+1) - s i))` (`brownianGridMarkovAux_eq_walkStoppingValue`). -/
 noncomputable def brownianGridMarkovAux (Z : ℕ → ℝ → ℝ) (s : ℕ → ℝ≥0) (β σ : ℝ) :
     ℕ → ℕ → ℝ → ℝ
   | 0, i => Z i
@@ -67,6 +71,34 @@ noncomputable def brownianGridMarkovAux (Z : ℕ → ℝ → ℝ) (s : ℕ → �
       (brownianHeatFlow (brownianGridMarkovAux Z s β σ n (i+1))
         (σ^2*((s (i+1) : ℝ)-(s i : ℝ))).toNNReal
         (x+β*((s (i+1) : ℝ)-(s i : ℝ))))
+
+/-- **The Gaussian recursion is the recursion of a walk.** For measurable rewards,
+`brownianGridMarkovAux` along the schedule `s` is the value `walkStoppingValue` of stopping a walk
+whose increment over the step from `s i` to `s (i+1)` has the law
+`N(β (s (i+1) - s i), σ² (s (i+1) - s i))`. -/
+theorem brownianGridMarkovAux_eq_walkStoppingValue {Z : ℕ → ℝ → ℝ} (hZ : ∀ i, Measurable (Z i))
+    (s : ℕ → ℝ≥0) (β σ : ℝ) (n i : ℕ) (x : ℝ) :
+    brownianGridMarkovAux Z s β σ n i x = walkStoppingValue (fun i ↦ gaussianReal
+      (β * ((s (i + 1) : ℝ) - s i)) (σ ^ 2 * ((s (i + 1) : ℝ) - s i)).toNNReal) Z n i x := by
+  induction n generalizing i x with
+  | zero => rfl
+  | succ n ih =>
+    have hf : brownianGridMarkovAux Z s β σ n (i + 1) = walkStoppingValue (fun i ↦ gaussianReal
+      (β * ((s (i + 1) : ℝ) - s i)) (σ ^ 2 * ((s (i + 1) : ℝ) - s i)).toNNReal) Z n (i + 1) :=
+      funext fun x ↦ ih (i + 1) x
+    have hm := measurable_walkStoppingValue (κ := fun i ↦ gaussianReal
+      (β * ((s (i + 1) : ℝ) - s i)) (σ ^ 2 * ((s (i + 1) : ℝ) - s i)).toNNReal) hZ n (i + 1)
+    simp only [brownianGridMarkovAux, walkStoppingValue, hf, brownianHeatFlow]
+    congr 1
+    set v := (σ ^ 2 * ((s (i + 1) : ℝ) - s i)).toNNReal
+    set b := β * ((s (i + 1) : ℝ) - s i)
+    have hl : Measure.map (fun ω ↦ b + brownian v ω) gaussianLimit = gaussianReal b v := by
+      have h := gaussianReal_const_add (isBrownianReal_brownian.toIsPreBrownianReal.hasLaw_eval v) b
+      simpa using h.map_eq
+    have hmap := integral_map (μ := gaussianLimit) (φ := fun ω ↦ b + brownian v ω) (by fun_prop)
+      (hm.comp (measurable_const_add x)).aestronglyMeasurable
+    rw [← hl]
+    simpa only [Function.comp_def, add_assoc] using hmap.symm
 
 theorem brownianGridMarkovAux_bound {Z : ℕ → ℝ → ℝ} {C : ℝ}
     (hb : ∀ i x, ‖Z i x‖ ≤ C) (s : ℕ → ℝ≥0) (β σ : ℝ) (n i : ℕ) (x : ℝ) :
@@ -85,12 +117,8 @@ theorem brownianGridMarkovAux_continuous {Z : ℕ → ℝ → ℝ} {C : ℝ}
     (hc : ∀ i, Continuous (Z i)) (hb : ∀ i x, ‖Z i x‖ ≤ C)
     (s : ℕ → ℝ≥0) (β σ : ℝ) (n i : ℕ) :
     Continuous (brownianGridMarkovAux Z s β σ n i) := by
-  induction n generalizing i with
-  | zero => exact hc i
-  | succ n ih =>
-    exact (hc i).max ((brownianHeatFlow_continuous (ih (i+1))
-      (brownianGridMarkovAux_bound hb s β σ n (i+1))).comp
-      (continuous_const.prodMk (continuous_id.add continuous_const)))
+  rw [funext (brownianGridMarkovAux_eq_walkStoppingValue (fun i => (hc i).measurable) s β σ n i)]
+  exact continuous_walkStoppingValue hc hb n i
 
 /-- The recursion only sees the increments of its schedule, so a delay does not change it. -/
 theorem brownianGridMarkovAux_add_left (Z : ℕ → ℝ → ℝ) (u : ℝ≥0) {s' s : ℕ → ℝ≥0}
@@ -143,14 +171,21 @@ theorem discountedLogPayoff_bound {K r : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r)
   rw [discountedLogPayoff,Real.norm_eq_abs,abs_of_nonneg (mul_nonneg (Real.exp_pos _).le hp)]
   exact (mul_le_mul_of_nonneg_right he hp).trans (by simpa using hpK)
 
+/-- The put reward at spot `exp x` is the discounted put payoff at the log state started at `x`. -/
+theorem putRewardAt_eq_discountedLogPayoff {Ω : Type*} (W : ℝ≥0 → Ω → ℝ) (K r q σ x : ℝ)
+    (t : ℝ≥0) :
+    putRewardAt W K r q σ (Real.exp x) t =
+      fun ω => discountedLogPayoff K r t (logState W (r-q-σ^2/2) σ x t ω) := by
+  funext ω
+  simp only [putRewardAt,putReward,MathFinLib.gbmValue,discountedLogPayoff,logState,Real.exp_add,
+    mul_assoc]
+
 theorem gridReward_eq_discountedLogPayoff {Ω : Type*} (W : ℝ≥0 → Ω → ℝ) (K r q σ x : ℝ)
     (T δ : ℝ≥0) :
     gridReward W K r q σ (Real.exp x) T δ =
       fun i ω => discountedLogPayoff K r (cappedGridTime T δ i)
-        (logState W (r-q-σ^2/2) σ x (cappedGridTime T δ i) ω) := by
-  funext i ω
-  simp only [gridReward,putRewardAt,putReward,MathFinLib.gbmValue,discountedLogPayoff,
-    logState,cappedGridTime,Real.exp_add,mul_assoc]
+        (logState W (r-q-σ^2/2) σ x (cappedGridTime T δ i) ω) :=
+  funext fun _ => putRewardAt_eq_discountedLogPayoff W K r q σ x _
 
 /-- Deterministic Gaussian recursion for the canonical capped-grid put value. -/
 noncomputable def brownianGridPrice (K r q σ : ℝ) (T δ : ℝ≥0) (x : ℝ) : ℝ :=
@@ -214,28 +249,6 @@ theorem brownianGridPrice_tendsto {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r)
     funext (fun n => brownianGridPrice_eq_gridValue hK hr T (gridStep_pos n) x)
   rw [he]
   exact gridValue_tendsto_americanValue measurable_brownian_uncurry continuous_brownian hK hr
-      (Real.exp_pos x).le
-
-/-- **Law invariance of the American put value.** In any filtered probability space carrying a
-filtered pre-Brownian motion `W` with continuous paths, the American put value is the one computed
-on path space, `brownianAmericanPut`: both are the limit of the same Gaussian grid prices. -/
-theorem americanPutValue_eq_brownianAmericanPut {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {𝓕 : Filtration ℝ≥0 ‹MeasurableSpace Ω›}
-    {W : ℝ≥0 → Ω → ℝ} (hW : IsFilteredPreBrownian W 𝓕 P)
-    (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {K r q σ S : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r)
-    (hS : 0 < S) (T : ℝ≥0) :
-    americanPutValue P 𝓕 W K r q σ S T = brownianAmericanPut K r q σ S T := by
-  have ha : Adapted 𝓕 W := fun t ↦ (hW.stronglyAdapted t).measurable
-  have hWm : Measurable W.uncurry :=
-    measurable_uncurry_of_continuous_of_measurable hpaths fun t ↦ (ha t).mono (𝓕.le t) le_rfl
-  have hg : (fun n => brownianGridPrice K r q σ T (gridStep n) (Real.log S)) =
-      fun n => gridAmericanPutValue P 𝓕 W K r q σ (Real.exp (Real.log S)) T (gridStep n) :=
-    funext fun n ↦ brownianGridPrice_eq_gridAmericanPutValue hWm ha hW.eval_zero_ae_eq_zero
-      (logState_isGaussianMarkov hW) hK hr T (gridStep_pos n) _
-  have h1 := gridValue_tendsto_americanValue (P := P) (𝓕 := 𝓕) (q := q) (σ := σ) (T := T) hWm
-    hpaths hK hr (Real.exp_pos (Real.log S)).le
-  have h2 := brownianGridPrice_tendsto (q := q) (σ := σ) hK hr T (Real.log S)
-  rw [← hg] at h1
-  simpa only [Real.exp_log hS] using tendsto_nhds_unique h1 h2
+    (Real.exp_pos x).le gridStep_pos gridStep_tendsto_zero
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

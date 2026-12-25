@@ -1,16 +1,18 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Probability.Dependence.IndepLimit
 public import MathFinLib.Probability.Martingales.DoobLp
+public import MathFinLib.Probability.Martingales.LocalisationInMeasure
+public import MathFinLib.Probability.Martingales.MartingaleFrozen
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 
 /-!
-# Limits of continuous martingales in mean square
+# Limits of continuous martingales
 
 Let `Xₙ` be martingales with continuous paths, constant after a time `T`, whose terminal values
 are Cauchy in mean square. If the filtration contains the measurable `P`-null sets there is a
@@ -19,9 +21,15 @@ along a subsequence uniformly almost surely. The quadratic variation and the sto
 a continuous martingale are both built as such limits. The measure need not be complete: the proof
 changes `Xₙ` on one measurable null set.
 
+If the terminal values only converge in mean, to the value at `T` of some martingale, the limit is
+still a martingale with continuous paths. The convergence along a subsequence then comes from the
+maximal inequality.
+
 ## Main results
 
-* `exists_martingale_limit`: the limit martingale.
+* `exists_martingale_limit`: the limit martingale in mean square.
+* `exists_continuous_martingale_of_tendsto_eLpNorm`: a martingale whose value at `T` is a limit in
+  mean of values of continuous martingales has a continuous version.
 
 ## References
 
@@ -273,5 +281,112 @@ theorem exists_martingale_limit [IsProbabilityMeasure P]
   · by_cases hω : ω ∈ G
     · simp only [hN, Set.indicator_of_mem hω, h0, sub_self, tsum_zero, add_zero]
     · simp only [hN, Set.indicator_of_notMem hω]
+
+/-- **Limits of continuous martingales in mean.** If the values `Xₙ_T` of martingales with
+continuous paths converge in `L¹` to the value `M_T` of a martingale, then `M` has a version on
+`[0, T]` that is a martingale with continuous paths. The filtration contains the null sets, and
+nothing is asked of the paths of `M`. -/
+theorem exists_continuous_martingale_of_tendsto_eLpNorm [IsFiniteMeasure P] {M : ℝ≥0 → Ω → ℝ}
+    (h0 : ItoLocalMartingale.nullsAlg mΩ P ≤ 𝓕 0) (hX : ∀ n, Martingale (X n) 𝓕 P)
+    (hc : ∀ n ω, Continuous fun t ↦ X n t ω) (hM : Martingale M 𝓕 P)
+    (hlim : Tendsto (fun n ↦ eLpNorm (X n T - M T) 1 P) atTop (𝓝 0)) :
+    ∃ N : ℝ≥0 → Ω → ℝ, Martingale N 𝓕 P ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧
+      ∀ t ≤ T, N t =ᵐ[P] M t := by
+  have hXm (n : ℕ) (t : ℝ≥0) : AEStronglyMeasurable (X n t) P := ((hX n).integrable t).1
+  -- a subsequence with fast convergence at `T`
+  obtain ⟨φ, hφ, hφ'⟩ := extraction_forall_of_eventually
+    (P := fun k n ↦ eLpNorm (X n T - M T) 1 P ≤ 2⁻¹ ^ (2 * k + 1))
+    fun k ↦ hlim.eventually_le_const (ENNReal.pow_pos (by simp) _)
+  let D (k : ℕ) : ℝ≥0 → Ω → ℝ := X (φ (k + 1)) - X (φ k)
+  have hD (k : ℕ) : Martingale (D k) 𝓕 P := (hX _).sub (hX _)
+  -- Doob's inequality for the gaps
+  have hS (k : ℕ) : P {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ ⨆ i : Set.Iic T, ‖D k i ω‖ₑ} ≤ 2⁻¹ ^ k := by
+    have h1 : eLpNorm (D k T) 1 P ≤ 2⁻¹ ^ (2 * k) := by
+      calc eLpNorm (D k T) 1 P
+          = eLpNorm ((X (φ (k + 1)) T - M T) - (X (φ k) T - M T)) 1 P := by
+            rw [sub_sub_sub_cancel_right]; rfl
+        _ ≤ 2⁻¹ ^ (2 * (k + 1) + 1) + 2⁻¹ ^ (2 * k + 1) :=
+            (eLpNorm_sub_le le_rfl).trans (add_le_add (hφ' _) (hφ' _))
+        _ ≤ 2⁻¹ ^ (2 * k + 1) + 2⁻¹ ^ (2 * k + 1) :=
+            add_le_add (pow_le_pow_right_of_le_one' (by simp) (by omega)) le_rfl
+        _ = 2⁻¹ ^ (2 * k) := by rw [pow_succ, ← mul_add, ENNReal.inv_two_add_inv_two, mul_one]
+    have h2 := maximal_ineq_ennreal (hD k).submartingale_norm (fun _ _ ↦ norm_nonneg _)
+      ((2⁻¹ : ℝ≥0) ^ k) T fun ω ↦ ((hc _ ω).sub (hc _ ω)).norm.isRightContinuous
+    have hr : (((2⁻¹ : ℝ≥0) ^ k : ℝ≥0) : ℝ≥0∞) = 2⁻¹ ^ k := by
+      rw [ENNReal.coe_pow, ENNReal.coe_inv two_ne_zero, ENNReal.coe_ofNat]
+    simp only [ofReal_norm, hr] at h2
+    have h3 : (2⁻¹ : ℝ≥0∞) ^ k * P {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ ⨆ i : Set.Iic T, ‖D k i ω‖ₑ}
+        ≤ 2⁻¹ ^ k * 2⁻¹ ^ k := by
+      calc (2⁻¹ : ℝ≥0∞) ^ k * P {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ ⨆ i : Set.Iic T, ‖D k i ω‖ₑ}
+          = ENNReal.ofReal (((2⁻¹ : ℝ≥0) ^ k : ℝ≥0)
+              * P.real {ω | (2⁻¹ : ℝ≥0∞) ^ k ≤ ⨆ i : Set.Iic T, ‖D k i ω‖ₑ}) := by
+            rw [ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal, hr,
+              ofReal_measureReal]
+        _ ≤ ENNReal.ofReal (∫ ω, ‖D k T ω‖ ∂P) := ENNReal.ofReal_le_ofReal
+            (h2.trans (setIntegral_le_integral ((hD k).integrable T).norm
+              (.of_forall fun _ ↦ norm_nonneg _)))
+        _ = eLpNorm (D k T) 1 P := by
+            rw [ofReal_integral_norm_eq_lintegral_eNorm ((hD k).integrable T),
+              eLpNorm_one_eq_lintegral_eNorm ((hD k).integrable T).1]
+        _ ≤ 2⁻¹ ^ k * 2⁻¹ ^ k := by rwa [← pow_add, ← two_mul]
+    exact (ENNReal.mul_le_mul_iff_right (ENNReal.pow_pos (by simp) _).ne' (by finiteness)).1 h3
+  -- almost every path converges uniformly on `[0, T]`
+  let Y (t : ℝ≥0) (ω : Ω) : ℝ := limUnder atTop fun k ↦ X (φ k) t ω
+  have hunif : ∀ᵐ ω ∂P,
+      TendstoUniformlyOn (fun k t ↦ X (φ k) t ω) (fun t ↦ Y t ω) atTop (Set.Icc 0 T) := by
+    filter_upwards [ae_eventually_lt_two_inv_pow hS] with ω hω
+    have h1 : TendstoUniformlyOn (fun n t ↦ ∑ k ∈ Finset.range n, D k t ω)
+        (fun t ↦ ∑' k, D k t ω) atTop (Set.Icc 0 T) :=
+      tendstoUniformlyOn_tsum_nat_eventually (u := fun k ↦ (2⁻¹ : ℝ) ^ k)
+        (summable_geometric_of_lt_one (by norm_num) (by norm_num)) <| by
+          filter_upwards [hω] with k hk t ht
+          have h3 := (le_iSup (fun i : Set.Iic T ↦ ‖D k i ω‖ₑ) ⟨t, ht.2⟩).trans hk.le
+          simpa [toReal_eNorm] using ENNReal.toReal_mono (by finiteness) h3
+    have h2 : TendstoUniformlyOn (fun k t ↦ X (φ k) t ω)
+        (fun t ↦ X (φ 0) t ω + ∑' k, D k t ω) atTop (Set.Icc 0 T) := by
+      rw [Metric.tendstoUniformlyOn_iff] at h1 ⊢
+      refine fun ε hε ↦ (h1 ε hε).mono fun n hn t ht ↦ ?_
+      have h3 : ∑ k ∈ Finset.range n, D k t ω = X (φ n) t ω - X (φ 0) t ω :=
+        Finset.sum_range_sub (fun k ↦ X (φ k) t ω) n
+      replace hn := hn t ht
+      rw [h3, dist_eq_norm] at hn
+      rw [dist_eq_norm]
+      convert hn using 2
+      ring
+    exact h2.congr_right fun t ht ↦ (h2.tendsto_at ht).limUnder_eq.symm
+  -- the limit is set to `0` on a null set
+  obtain ⟨A, hA, hAm, hA0⟩ := exists_measurable_superset_of_null (ae_iff.1 hunif)
+  have hgood {ω : Ω} (hω : ω ∉ A) := not_not.1 fun h ↦ hω (hA h)
+  let N (t : ℝ≥0) : Ω → ℝ := Aᶜ.indicator (Y (min t T))
+  have hNa : StronglyAdapted 𝓕 N := fun t ↦ by
+    have h1 : StronglyMeasurable[𝓕 (min t T)] (Y (min t T)) :=
+      letI : MeasurableSpace Ω := 𝓕 (min t T)
+      StronglyMeasurable.limUnder fun k ↦ (hX (φ k)).stronglyAdapted (min t T)
+    exact (h1.mono (𝓕.mono (min_le_left _ _))).indicator
+      (ItoLocalMartingale.measurableSet_of_nullsAlg_le h0 zero_le hAm.compl (by rwa [compl_compl]))
+  have hNc (ω : Ω) : Continuous fun t ↦ N t ω := by
+    by_cases hω : ω ∈ A
+    · simpa only [N, Set.indicator_of_notMem (Set.notMem_compl_iff.2 hω)] using continuous_const
+    · simp only [N, Set.indicator_of_mem (Set.mem_compl hω)]
+      exact ((hgood hω).continuousOn (.of_forall fun k ↦ (hc _ ω).continuousOn)).comp_continuous
+        (continuous_id.min continuous_const) fun t ↦ ⟨zero_le, min_le_right _ _⟩
+  have hNM (t : ℝ≥0) (ht : t ≤ T) : N t =ᵐ[P] M t := by
+    have h1 : Tendsto (fun k ↦ eLpNorm (X (φ k) t - M t) 1 P) atTop (𝓝 0) :=
+      tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+        (hlim.comp hφ.tendsto_atTop) (fun _ ↦ zero_le) fun k ↦
+          (eLpNorm_congr_ae (((hX (φ k)).sub hM).condExp_ae_eq ht)).symm.trans_le
+            (eLpNorm_condExp_le_eLpNorm _ le_rfl)
+    refine tendstoInMeasure_ae_unique
+      (tendstoInMeasure_of_tendsto_ae (fun k : ℕ ↦ hXm (φ k) t) ?_)
+      (tendstoInMeasure_of_tendsto_eLpNorm one_ne_zero h1)
+    filter_upwards [measure_eq_zero_iff_ae_notMem.1 hA0] with ω h2
+    simp only [N, min_eq_left ht, Set.indicator_of_mem (Set.mem_compl h2)]
+    exact (hgood h2).tendsto_at ⟨zero_le, ht⟩
+  refine ⟨N, (martingale_condExp (M T) 𝓕 P).congr_ae hNa fun t ↦ ?_, hNc, hNM⟩
+  rcases le_total t T with ht | ht
+  · exact (hM.condExp_ae_eq ht).trans (hNM t ht).symm
+  · rw [condExp_of_stronglyMeasurable (𝓕.le t) ((hM.stronglyAdapted T).mono (𝓕.mono ht))
+      (hM.integrable T), show N t = N T by simp only [N, min_eq_right ht, min_self]]
+    exact (hNM T le_rfl).symm
 
 end MathFinLib
