@@ -8536,6 +8536,13 @@
       "input_hash": "9bd23273848aadeed97ce07acb0c907c62877ad1fbea13bafcf919f9bcec331b",
       "verified_at_commit": "3de8f00"
     },
+    "mf-student-t-copula-tail-dependence": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.7,
+      "input_hash": "95d2234eda36d49687ac116475351350b20320b2ea96dc09c03e76bff68950b5",
+      "verified_at_commit": "603a37083"
+    },
     "mf-stulz-call-max-expected-payoff": {
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-25",
