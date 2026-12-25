@@ -11,7 +11,7 @@ import sys
 import pytest
 
 from tools.solver import records, verifier, workspace
-from tools.verify import blueprint_issues as bi
+from tools.verify import blueprint_issues as bi, program_tree
 from tools.verify.mathfinlib_index import strip_comments
 
 USE = "MathFinLibExamples/Applications/New.lean"
@@ -335,17 +335,30 @@ def test_a_blueprint_link_has_to_be_a_dependency_of_the_proof(tmp_path):
         verifier.check_nodes(rest, [node("new", leanOk=False), *rest], job, idx)
 
 
-def test_a_second_tag_is_taken_only_when_it_ties_the_issues_own_node_to_the_map(tmp_path):
-    """On 2026-12-24 the law of #608 stood alone on the map, and the theorem that joins it was refused."""
-    idx = index(tmp_path / "index.json", dict(name="law", uses=[]), dict(name="lone"), dict(name="old"),
-                dict(name="mean", uses=["law", "old"]))
-    rest, job = [node("Upstream.IsBM", label="def:brownian-motion"), node("old", ["def:brownian-motion"])], dict(
-        labels=["thm:law"], results=["law"])
-    bridge = node("mean", ["thm:law", "thm:old"])
-    verifier.check_nodes(rest, [*rest, node("law"), bridge], job, idx)
-    for law, extra in ((node("law"), node("lone")), (node("law", ["def:brownian-motion"]), bridge)):
+def test_a_second_tag_is_taken_only_when_something_is_off_the_map_without_it(tmp_path, monkeypatch, capsys):
+    """On 2026-12-24 the law of #608 stood alone on the map. On 2026-12-25 it was the counterexample of #976, an entry that
+    cannot cite the theorem it limits, only the definition they share."""
+    idx = index(tmp_path / "index.json", dict(name="law", uses=["Shared"]), dict(name="lone"), dict(name="old"),
+                dict(name="mean", uses=["law", "old"]), dict(name="Shared", kind="def"), dict(name="limit", uses=["Shared"]))
+    fill(tmp_path, {"MathFinLib/A.lean": "".join(f"theorem {x} : True := trivial\n" for x in ("law", "lone", "old", "mean", "limit")),
+                    "benchmarks/a.json": "[]", bi.NODES_JSON: "[]"})
+    monkeypatch.chdir(tmp_path)
+
+    def gate(tool, *args):
+        assert tool == "tools.verify.program_tree" and program_tree.main([str(x) for x in args]) == 0
+        return capsys.readouterr().out.encode()
+
+    def check(entry, *new):
+        fill(tmp_path, {bi.NODES_JSON: json.dumps([*rest, *new]), "benchmarks/a.json": json.dumps(
+            [dict(id="e", code=dict(lean=f"theorem e : True := {entry}"))] if entry else [])})
+        verifier.check_extra(rest, [*rest, *new], dict(labels=["thm:law"]), idx, gate)
+    rest = [node("Upstream.IsBM", label="def:brownian-motion"), node("old", ["def:brownian-motion"])]
+    bridge, joined, shared = node("mean", ["thm:law", "thm:old"]), node("law", ["def:brownian-motion"]), node("Shared", label="def:shared")
+    check(None, node("law"), bridge)
+    check("limit", joined, shared)
+    for entry, law, extra in ((None, node("law"), node("lone")), (None, joined, bridge), ("law", joined, shared)):
         with pytest.raises(verifier.Rejected, match=f"Remove the blueprint tag {extra['label']}"):
-            verifier.check_nodes(rest, [*rest, law, extra], job, idx)
+            check(entry, law, extra)
 
 
 def test_an_export_keeps_the_place_and_the_text_of_an_unchanged_node():
