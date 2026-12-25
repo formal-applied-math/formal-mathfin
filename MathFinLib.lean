@@ -858,6 +858,7 @@ public import MathFinLib.Pricing.RevealedMarket
 public import MathFinLib.Pricing.RevealedMarketNotIntegrable
 public import MathFinLib.Pricing.RevealedMarketGains
 public import MathFinLib.Pricing.Parity
+public import MathFinLib.Pricing.ParityBounds
 public import MathFinLib.Pricing.StaticHedge
 public import MathFinLib.Pricing.AutocallValue
 public import MathFinLib.Pricing.DiscreteMarket
@@ -1145,6 +1146,7 @@ public import MathFinLib.Models.Binomial.Girsanov
 public import MathFinLib.Models.Binomial.SecondFTAP
 -- Phase 14: real new theorems
 public import MathFinLib.Models.Binomial.MertonAmericanCallTree
+public import MathFinLib.Models.Binomial.AmericanParity
 public import MathFinLib.Models.Binomial.ReplicatingUniqueness
 public import MathFinLib.Models.BlackScholes.GreekSigns
 -- Phase 16: reflection-principle algebraic core (André 1887)

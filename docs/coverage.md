@@ -781,6 +781,34 @@ Not proved: regularity of the local time in the level, and the local time of a p
 The [worked example](../MathFinLibExamples/Applications/StopLossStartGain.lean) finds the error in a
 hedge that holds the stock only above the strike: its mean shortfall is the time value of the call.
 
+### Corollaries of put–call parity (2026-12-25)
+
+One new `full` entry in benchmarks/contracts.json, `mf-parity-corollaries`, on two modules.
+
+[`ParityBounds.lean`](../MathFinLib/Pricing/ParityBounds.lean) works in every model where the
+discounted underlying at `T` is integrable with mean `S₀`. With a nonnegative discount factor the
+call is worth at least `max (S₀ − K D(T)) 0` and the put at least `max (K D(T) − S₀) 0`
+(`value_europeanCall_ge_of_integral`, `value_europeanPut_ge_of_integral`); with a dividend yield `q`
+the same holds with `S₀ e^{−qT}` in place of `S₀` (`value_europeanCall_ge_of_yield_martingale`,
+`value_europeanPut_ge_of_yield_martingale`). For `D(T) ≠ 0` the forward is worth zero exactly at
+`F = K + (C(K) − P(K)) / D(T)` (`value_forward_eq_zero_iff_of_integral`), and two strikes give `D(T)`
+(`discount_eq_of_two_strikes`). The lower bounds with discrete dividends in
+[`DividendProcess.lean`](../MathFinLib/Models/BlackScholes/DividendProcess.lean) now follow from the
+model-free ones, with unchanged statements.
+[`Price.lean`](../MathFinLib/Models/BlackScholes/Price.lean) now imports `ParityBounds.lean`, and
+`bsCallPrice_nonneg` and `bsCallPrice_ge_forward_lower_bound` follow from
+`value_europeanCall_ge_of_integral`. `Market.price_butterfly_nonneg`
+([`Spreads.lean`](../MathFinLib/Models/ModelFree/Spreads.lean)) now goes through
+`Contract.value_nonneg`. The three statements are unchanged.
+
+[`AmericanParity.lean`](../MathFinLib/Models/Binomial/AmericanParity.lean) proves
+`S − K ≤ C − P ≤ S − K e^{−nr}` in the binomial tree without dividends, for `r ≥ 0` and `K ≥ 0`:
+for the call and the put with the same early-exercise dates (`bermudanPrice_call_sub_put_mem_Icc`)
+and in particular for American options (`americanPrice_call_sub_put_mem_Icc`).
+
+Not proved: the American bounds outside the tree or with dividends, and a least-squares fit of the
+forward and the discount factor to many quotes.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration

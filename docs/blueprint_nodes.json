@@ -714,7 +714,7 @@
   "The value of the European call on a standard normal sample $Z$ is\n  $e^{-r\\tau} E[(S\\exp((r-\\sigma^2/2)\\tau+\\sigma\\sqrt{\\tau} Z)-K)^+]$ for\n  $\\tau\\ge 0$. At zero maturity it is $(S-K)^+$ and at zero volatility it is the\n  discounted forward payoff. Positive spot, strike, volatility and maturity give the\n  closed form (`bsCallPrice_eq_formula`). Real maturities in the definition are\n  truncated at zero.",
   "name": "MathFinLib.bsCallPrice",
   "module": "MathFinLib.Models.BlackScholes.Price",
-  "line": 74,
+  "line": 75,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:bs-call-price",

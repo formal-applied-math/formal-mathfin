@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.StrikeConvexity
 public import MathFinLib.Pricing.Market
+public import MathFinLib.Pricing.ParityBounds
 
 /-!
 # Static spread no-arbitrage relations (bull-call, butterfly)
@@ -73,8 +74,9 @@ which is not stated here. -/
 theorem Market.price_butterfly_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market Unit Ω)
     (Q : Measure Ω) (K h : ℝ) (T : ℝ≥0) :
     0 ≤ M.price Q (butterfly K h T) := by
-  simp only [Market.price_contract, Contract.value_eq_integral]
-  exact integral_nonneg fun ω ↦ pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h
+  simp only [Market.price_contract]
+  exact Contract.value_nonneg (ae_of_all _ fun ω ↦
+    pathPV_butterfly_nonneg (M.deflator_pos T ω).le _ K h)
 
 end Contracts
 
