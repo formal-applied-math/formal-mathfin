@@ -42,6 +42,7 @@ Gaussian VaR subadditivity.
 * `rpow_lintegral_le_measure_univ_rpow_mul`: `(∫⁻ f)^p ≤ ν(univ)^(p-1)·∫⁻ f^p` for `p ≥ 1`, on any
   measure and for any function.
 * `sq_lintegral_le_measure_univ_mul`: its case `p = 2`.
+* `lintegral_mul_rpow_le`: Cauchy–Schwarz for `∫⁻ (f g)^p`.
 * `memLp_two_iff_lintegral`: `f` is in `L²(ν)` exactly when `∫⁻ ‖f‖²` is finite.
 * `sq_sum_le_card_mul`: `(∑ f)² ≤ n ∑ f²` for a finite sum in `ℝ≥0∞`, with the cases of two and
   three terms.
@@ -169,6 +170,17 @@ theorem sq_lintegral_le_measure_univ_mul (ν : Measure α) (f : α → ℝ≥0�
     (∫⁻ a, f a ∂ν) ^ 2 ≤ ν Set.univ * ∫⁻ a, f a ^ 2 ∂ν := by
   have h := rpow_lintegral_le_measure_univ_rpow_mul ν f one_le_two
   simpa only [ENNReal.rpow_two, show (2 : ℝ) - 1 = 1 by norm_num, ENNReal.rpow_one] using h
+
+/-- **Cauchy–Schwarz for a power of a product**:
+`∫ (f g)^p ≤ (∫ f^{2p})^{1/2} (∫ g^{2p})^{1/2}`. -/
+theorem lintegral_mul_rpow_le {f g : α → ℝ≥0∞} (hf : AEMeasurable f ν) (hg : AEMeasurable g ν)
+    {p : ℝ} (hp : 0 ≤ p) :
+    ∫⁻ a, (f a * g a) ^ p ∂ν
+      ≤ (∫⁻ a, f a ^ (2 * p) ∂ν) ^ (2⁻¹ : ℝ) * (∫⁻ a, g a ^ (2 * p) ∂ν) ^ (2⁻¹ : ℝ) := by
+  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq ν Real.HolderConjugate.two_two
+    (hf.pow_const p) (hg.pow_const p)
+  simpa only [Pi.mul_apply, ← ENNReal.mul_rpow_of_nonneg _ _ hp, ← ENNReal.rpow_mul, one_div,
+    mul_comm p 2] using h
 
 /-- A function is in `L²(ν)` exactly when the integral of its squared norm in `ℝ≥0∞` is finite. -/
 theorem memLp_two_iff_lintegral {E : Type*} [NormedAddCommGroup E] {f : α → E}

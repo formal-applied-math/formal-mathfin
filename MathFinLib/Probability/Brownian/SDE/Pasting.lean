@@ -28,6 +28,8 @@ the coefficients be integrable along continuous paths and that two solutions on 
 * `IsSDESolution.piecewise`, `SolvesSDE.piecewise`: countably many solutions may be pasted
   along a variable that is known at time zero.
 * `exists_isSDESolution_of_forall_lintegral_sq_ne_top`: from square-integrable starts to all starts.
+* `exists_path_of_forall_nat`: continuous adapted processes on `[0, n]` that agree with each other
+  are glued to one random path.
 * `exists_solvesSDE_of_forall_nat`: from each horizon to `[0, ∞)`.
 * `exists_isWeakSolutionLaw_of_exists_solvesSDE`: from solutions to weak solutions with a given
   initial law.
@@ -184,6 +186,38 @@ theorem exists_isSDESolution_of_forall_lintegral_sq_ne_top [Fintype ι]
     simp only [y', ite_true]
   rwa [he] at h
 
+omit [IsProbabilityMeasure μ] in
+/-- **Gluing processes from the horizons.** Let `Z n` be continuous adapted processes such that any
+two of them agree almost surely on the smaller of their horizons `[0, n]`. On a filtration that
+contains the null sets at time zero there is a continuous adapted process, given as a random path,
+that agrees almost surely with `Z n` on `[0, n]` for every `n`. -/
+theorem exists_path_of_forall_nat {F : Type*} [TopologicalSpace F] [Inhabited F]
+    (h0 : nullsAlg mΩ μ ≤ ℱ 0) {Z : ℕ → ℝ≥0 → Ω → F} (hZ : ∀ n, StronglyAdapted ℱ (Z n))
+    (hZc : ∀ n ω, Continuous fun t ↦ Z n t ω)
+    (h : ∀ m n : ℕ, m ≤ n → ∀ᵐ ω ∂μ, ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω) :
+    ∃ X : Ω → C(ℝ≥0, F), StronglyAdapted ℱ (fun t ω ↦ X ω t) ∧
+      ∀ᵐ ω ∂μ, ∀ n : ℕ, ∀ t ≤ (n : ℝ≥0), X ω t = Z n t ω := by
+  classical
+  obtain ⟨S, hS, hSc, hSZ⟩ := exists_nullsAlg_of_ae (μ := μ)
+    (p := fun ω ↦ ∀ m n : ℕ, m ≤ n → ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω)
+    (ae_all_iff.2 fun m ↦ ae_all_iff.2 fun n ↦ ae_all_iff.2 fun hmn ↦ h m n hmn)
+  let X (t : ℝ≥0) (ω : Ω) : F := if ω ∈ S then Z ⌈t⌉₊ t ω else default
+  have hXZ (ω : Ω) (hω : ω ∈ S) (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) : X t ω = Z n t ω := by
+    simp only [X, ite_eq_left hω]
+    exact hSZ ω hω _ _ (Nat.ceil_le.2 ht) t (Nat.le_ceil t)
+  have hXc (ω : Ω) : Continuous fun t ↦ X t ω := by
+    by_cases hω : ω ∈ S
+    · refine continuous_iff_continuousAt.2 fun t ↦ ((hZc (⌈t⌉₊ + 1) ω).continuousAt).congr ?_
+      have ht : t < ((⌈t⌉₊ + 1 : ℕ) : ℝ≥0) := by
+        push_cast
+        exact (Nat.le_ceil t).trans_lt (lt_add_one _)
+      filter_upwards [Iio_mem_nhds ht] with s hs using (hXZ ω hω _ s hs.le).symm
+    · simp only [X, ite_eq_right hω]
+      exact continuous_const
+  refine ⟨fun ω ↦ ⟨fun t ↦ X t ω, hXc ω⟩, fun t ↦ StronglyMeasurable.ite
+    (ℱ.mono zero_le _ (h0 _ hS)) (hZ _ t) stronglyMeasurable_const, ?_⟩
+  filter_upwards [mem_ae_iff.2 hSc] with ω hω using hXZ ω hω
+
 /-- **Gluing the horizons.** Let the equation have a solution from `y` on each `[0, n]`, and let any
 two of them agree. On a filtration that contains the null sets at time zero one continuous adapted
 process then solves the equation on every horizon, and starts from `y` almost surely. -/
@@ -194,39 +228,13 @@ theorem exists_solvesSDE_of_forall_nat [Finite ι] (h0 : nullsAlg mΩ μ ≤ ℱ
     (hu : ∀ (n : ℕ) (X X' : ℝ≥0 → Ω → ι → ℝ), IsSDESolution hB b σ n y X →
       IsSDESolution hB b σ n y X' → ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), X t ω = X' t ω) :
     ∃ X, SolvesSDE hB b σ X ∧ ∀ᵐ ω ∂μ, X ω 0 = y ω := by
-  classical
   choose Z hZ using hex
-  have hcomp (m n : ℕ) (hmn : m ≤ n) : ∀ᵐ ω ∂μ, ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω :=
-    hu m _ _ (hZ m) ((hZ n).mono_horizon hBc (Nat.cast_le.2 hmn))
-  obtain ⟨S, hS, hSc, hSZ⟩ := exists_nullsAlg_of_ae (μ := μ)
-    (p := fun ω ↦ ∀ m n : ℕ, m ≤ n → ∀ t ≤ (m : ℝ≥0), Z m t ω = Z n t ω)
-    (ae_all_iff.2 fun m ↦ ae_all_iff.2 fun n ↦ ae_all_iff.2 fun hmn ↦ hcomp m n hmn)
-  let X (t : ℝ≥0) (ω : Ω) : ι → ℝ := if ω ∈ S then Z ⌈t⌉₊ t ω else 0
-  have hXZ (ω : Ω) (hω : ω ∈ S) (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) : X t ω = Z n t ω := by
-    simp only [X, ite_eq_left hω]
-    exact hSZ ω hω _ _ (Nat.ceil_le.2 ht) t (Nat.le_ceil t)
-  have hX : StronglyAdapted ℱ X := fun t ↦ StronglyMeasurable.ite
-    (ℱ.mono zero_le _ (h0 _ hS)) ((hZ _).adapted t) stronglyMeasurable_const
-  have hXc (ω : Ω) : Continuous fun t ↦ X t ω := by
-    by_cases hω : ω ∈ S
-    · refine continuous_iff_continuousAt.2 fun t ↦ ?_
-      refine ((hZ (⌈t⌉₊ + 1)).continuous ω).continuousAt.congr ?_
-      have ht : t < ((⌈t⌉₊ + 1 : ℕ) : ℝ≥0) := by
-        push_cast
-        exact (Nat.le_ceil t).trans_lt (lt_add_one _)
-      filter_upwards [Iio_mem_nhds ht] with s hs
-      exact (hXZ ω hω _ s (le_of_lt hs)).symm
-    · simp only [X, ite_eq_right hω]
-      exact continuous_const
-  refine ⟨fun ω ↦ ⟨fun t ↦ X t ω, hXc ω⟩, (forall_isSDESolution_iff hBc).1 fun T ↦ ?_⟩
-  have h1 : IsSDESolution hB b σ (⌈T⌉₊ : ℝ≥0) y X := by
-    refine (hZ ⌈T⌉₊).congr hBc (hc _) hX hXc ?_
-    have hSae : ∀ᵐ ω ∂μ, ω ∈ S := by
-      rw [ae_iff]
-      exact hSc
-    filter_upwards [hSae] with ω hω t ht
-    exact hXZ ω hω _ t ht
-  exact h1.mono_horizon hBc (Nat.le_ceil T)
+  obtain ⟨X, hX, hXZ⟩ := exists_path_of_forall_nat h0 (fun n ↦ (hZ n).adapted)
+    (fun n ↦ (hZ n).continuous) fun m n hmn ↦
+      hu m _ _ (hZ m) ((hZ n).mono_horizon hBc (Nat.cast_le.2 hmn))
+  refine ⟨X, (forall_isSDESolution_iff hBc).1 fun T ↦ ?_⟩
+  exact ((hZ ⌈T⌉₊).congr hBc (hc _) hX (fun ω ↦ (X ω).continuous) (hXZ.mono fun ω h t ht ↦
+    h _ t ht)).mono_horizon hBc (Nat.le_ceil T)
 
 end Vector
 
