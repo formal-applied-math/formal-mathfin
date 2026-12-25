@@ -30,8 +30,8 @@ end points of `∂ᵢf(s, Y_s)` against `Yᵢ`. In probability these sums conver
 and the stochastic integrals.
 
 These ask for the null sets at time zero and for coefficients with continuous paths, and write the
-stochastic term with `localItoMod`.  They allow a random start, several drivers and, in the first
-form, a function that is given on an open set only.
+stochastic term with `localItoMod`.  They allow a random start, several drivers and a function that
+is given on an open set only.
 
 ## Main results
 
@@ -39,9 +39,8 @@ form, a function that is given on an open set only.
   process against `∫ b dB` converge in probability to `∫ σ b dB`.
 * `exists_hasCovariationAlong_localState`: the covariation of the state along a subsequence of the
   grids.
-* `ito_formula_localState_of_isC12On`: the formula on an open set.
-* `ito_formula_localState_c12`: the formula for a function with continuous partial derivatives on
-  the whole space.
+* `ito_formula_localState_c12`: the formula for a function of class `C^{1,2}` on `[0, T] × D`,
+  with `D` open (`HasC12On`).
 
 The case of one state and one driver is in `Filtered.LocalItoFormulaScalar`.
 
@@ -449,26 +448,26 @@ private lemma eq_add_of_hasCovariationAlong {x : ℝ≥0 → ι → ℝ} (hx : C
     (hg : IsGridSequence g n)
     (h : HasCovariationAlong g n T x fun i k t ↦ ∫ s in Ioc 0 t, β i k s ∂timeMeasure) {t : ℝ≥0}
     (ht : t ≤ T) {D : Set (ι → ℝ)} (hD : IsOpen D) (hxD : ∀ s ≤ t, x s ∈ D)
-    {f f_t : ℝ × (ι → ℝ) → ℝ} (hf : IsC12On f f_t D t) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop)
-    {L : ℝ} (hL : Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ pd (fun y ↦ f (s, y)) i (x s)) (x · i)
+    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) {ψ : ℕ → ℕ} (hψ : Tendsto ψ atTop atTop)
+    {L : ℝ} (hL : Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ f_x i (s, x s)) (x · i)
       (g (ψ m)) (n (ψ m)) t) atTop (𝓝 L)) :
     f (t, x t) = f (0, x 0) + (∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure
-      + (1 / 2) * ∑ i, ∑ k, ∫ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i k (x s) * β i k s
-        ∂timeMeasure) + L := by
+      + (1 / 2) * ∑ i, ∑ k, ∫ s in Ioc 0 t, f_xx i k (s, x s) * β i k s ∂timeMeasure) + L := by
   have hl (s : ℝ≥0) : Function.leftLim x s = x s :=
     (hx.continuousAt (x := s)).continuousWithinAt.leftLim_eq
   have h1 := (h.ito_formula hg hx.isCadlag ht hD (fun s hs ↦ by simpa [hl] using hxD s hs) hf).2
   have h2 := tendsto_nhds_unique hL (h1.comp hψ)
-  have h3 (i k : ι) : ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i k (x s)
+  have h3 (i k : ι) : ∫ᵛ s in Ioc 0 t, f_xx i k (s, x s)
       ∂•(h.boundedVariationOn hg hx.isCadlag i k).vectorMeasure
-        = ∫ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i k (x s) * β i k s ∂timeMeasure := by
+        = ∫ s in Ioc 0 t, f_xx i k (s, x s) * β i k s ∂timeMeasure := by
     -- the second derivatives along the path, stopped at `t`
-    have hz : Continuous fun s ↦ pd2 (fun y ↦ f ((min s t : ℝ≥0), y)) i k (x (min s t)) :=
-      (continuousOn_clamp (hf.continuousOn_pd2 i k)).comp_continuous
+    have hz : Continuous fun s ↦ f_xx i k ((min s t : ℝ≥0), x (min s t)) :=
+      (continuousOn_clamp (hf.continuousOn_space_space i k)).comp_continuous
         (continuous_id.prodMk (hx.comp (continuous_id.min continuous_const)))
         fun s ↦ ⟨mem_univ _, hxD _ (min_le_right s t)⟩
     rw [VectorMeasure.setIntegral_congr_fun (g := fun s ↦
-        pd2 (fun y ↦ f ((min s t : ℝ≥0), y)) i k (x (min s t))) fun s hs ↦ by
+        f_xx i k ((min s t : ℝ≥0), x (min s t))) fun s hs ↦ by
           simp only [min_eq_left hs.2],
       setIntegral_vectorMeasure_of_density (hβ i k) hz fun s hs ↦
         h.vectorMeasure_Ioc hg hx.isCadlag i k (hs.trans ht)]
@@ -478,28 +477,30 @@ private lemma eq_add_of_hasCovariationAlong {x : ℝ≥0 → ι → ℝ} (hx : C
   rw [h2]
   ring
 
-/-- **Itô's formula in time and space on an open set.** Let `f(s, y)` be once continuously
-differentiable in time and twice in space for `0 ≤ s ≤ T` and `y` in the open set `D`, and let
+/-- **Itô's formula in time and space on an open set.** Let `f(s, y)` be of class `C^{1,2}` for
+`0 ≤ s ≤ T` and `y` in the open set `D`, with the derivative `f_t` in time, `f_x i` along the
+`i`-th coordinate and `f_xx i k` of `f_x i` along the `k`-th coordinate (`HasC12On`), and let
 almost every path of the state stay in `D` up to `T`. The formula holds for every predictable
-family `g` of finite pathwise energy that agrees almost surely with `∂ᵢf(s, Y_s) bᵢⱼ`. Outside `D`
-nothing is assumed about `f`. -/
-theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+family `g` of finite pathwise energy that agrees almost surely with `f_x i (s, Y_s) bᵢⱼ`. Outside
+`D` nothing is assumed about `f`. -/
+theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
     (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
     (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
-    {D : Set (ι → ℝ)} (hD : IsOpen D) {f f_t : ℝ × (ι → ℝ) → ℝ} (hf : IsC12On f f_t D T)
+    {D : Set (ι → ℝ)} (hD : IsOpen D) {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ}
+    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     {g : ι → J → ℝ≥0 → Ω → ℝ} (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) :
     let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
       fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
     let Y := localState hB y a hL
     (∀ᵐ ω ∂μ, ∀ s ≤ T, (fun i ↦ Y i s ω) ∈ D) →
     (∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T,
-      g i j s ω = pd (fun x ↦ f (s, x)) i (fun k ↦ Y k s ω) * b i j s ω) →
+      g i j s ω = f_x i (s, fun k ↦ Y k s ω) * b i j s ω) →
       ∀ᵐ ω ∂μ, ∀ t ≤ T, f (t, fun i ↦ Y i t ω) = f (0, fun i ↦ y i ω)
         + ∫ s in Set.Ioc 0 t, (f_t (s, fun k ↦ Y k s ω)
-          + ∑ i, pd (fun x ↦ f (s, x)) i (fun k ↦ Y k s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, pd2 (fun x ↦ f (s, x)) i k (fun k ↦ Y k s ω)
+          + ∑ i, f_x i (s, fun k ↦ Y k s ω) * a i s ω
+          + (1 / 2) * ∑ i, ∑ k, f_xx i k (s, fun k ↦ Y k s ω)
               * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure
         + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω := by
   intro hL Y hYD hgEq
@@ -519,17 +520,18 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (X := Y i) (fun t ↦ ((hY i).adapted t).stronglyMeasurable) (hY i).cont
   have hZY : ∀ᵐ ω ∂μ, ∀ i, ∀ s ≤ T, Z i s ω = Y i s ω := ae_all_iff.2 hZ
   let w (i : ι) (s : ℝ≥0) (ω : Ω) : ℝ :=
-    D.indicator (pd (fun x ↦ f ((min s T : ℝ≥0), x)) i) fun k ↦ Z k s ω
+    D.indicator (fun x ↦ f_x i ((min s T : ℝ≥0), x)) fun k ↦ Z k s ω
   have hwa (i : ι) : StronglyAdapted ℱ (w i) := fun s ↦ by
     classical
     let : MeasurableSpace Ω := ℱ s
-    have h1 : ContinuousOn (pd (fun x ↦ f ((min s T : ℝ≥0), x)) i) D :=
-      (continuousOn_clamp (hf.continuousOn_pd i)).comp (continuousOn_const.prodMk continuousOn_id)
+    have h1 : ContinuousOn (fun x ↦ f_x i ((min s T : ℝ≥0), x)) D :=
+      (continuousOn_clamp (hf.continuousOn_space i)).comp
+        (continuousOn_const.prodMk continuousOn_id)
         fun x hx ↦ ⟨mem_univ s, hx⟩
     exact ((h1.measurable_piecewise continuousOn_const hD.measurableSet).comp
       (Measurable.of_eval fun k ↦ (hZa k s).measurable)).stronglyMeasurable
   have hwD {ω : Ω} (h : ∀ s ≤ T, (fun i ↦ Z i s ω) ∈ D) (i : ι) (s : ℝ≥0) (hs : s ≤ T) :
-      w i s ω = pd (fun x ↦ f (s, x)) i fun k ↦ Z k s ω := by
+      w i s ω = f_x i (s, fun k ↦ Z k s ω) := by
     simp only [w, min_eq_left hs, indicator_of_mem (h s hs)]
   have hpath {ω : Ω} (h : ∀ s ≤ T, (fun i ↦ Z i s ω) ∈ D) {u : ℝ × (ι → ℝ) → ℝ}
       (hu : ContinuousOn u (Icc 0 (T : ℝ) ×ˢ D)) :
@@ -541,7 +543,7 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     simpa only [h2 _ s hs] using h1 s hs
   choose W hWa hWc hW using fun i ↦ exists_continuous_version (T := T) (μ := μ) h0 (hwa i) (by
     filter_upwards [hZD] with ω h
-    exact (hpath h (hf.continuousOn_pd i)).congr fun s hs ↦ hwD h i s hs.2)
+    exact (hpath h (hf.continuousOn_space i)).congr fun s hs ↦ hwD h i s hs.2)
   have hWi (i : ι) (j : J) : PathwiseSquareIntegrable ℱ T fun s ω ↦ W i s ω * b i j s ω :=
     .ofContinuous (fun s ↦ (hWa i s).mul (hb i j s)) fun ω ↦ (hWc i ω).mul (hbCont i j ω)
   -- the drift of `f (s, Y_s)`
@@ -549,14 +551,14 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   have hcc (i k : ι) (ω : Ω) : Continuous fun s ↦ c i k s ω :=
     continuous_finsetSum _ fun m _ ↦ (hbCont i m ω).mul (hbCont k m ω)
   let A (s : ℝ≥0) (ω : Ω) : ℝ := f_t (s, fun k ↦ Z k s ω)
-    + ∑ i, pd (fun x ↦ f (s, x)) i (fun k ↦ Z k s ω) * a i s ω
-    + (1 / 2) * ∑ i, ∑ k, pd2 (fun x ↦ f (s, x)) i k (fun k ↦ Z k s ω) * c i k s ω
+    + ∑ i, f_x i (s, fun k ↦ Z k s ω) * a i s ω
+    + (1 / 2) * ∑ i, ∑ k, f_xx i k (s, fun k ↦ Z k s ω) * c i k s ω
   have hA1 {ω : Ω} (h : ∀ s ≤ T, (fun i ↦ Z i s ω) ∈ D) (i : ι) :
-      ContinuousOn (fun s : ℝ≥0 ↦ pd (fun x ↦ f (s, x)) i (fun k ↦ Z k s ω) * a i s ω)
-        (Icc 0 T) := (hpath h (hf.continuousOn_pd i)).mul (haCont i ω).continuousOn
+      ContinuousOn (fun s : ℝ≥0 ↦ f_x i (s, fun k ↦ Z k s ω) * a i s ω) (Icc 0 T) :=
+    (hpath h (hf.continuousOn_space i)).mul (haCont i ω).continuousOn
   have hA2 {ω : Ω} (h : ∀ s ≤ T, (fun i ↦ Z i s ω) ∈ D) (i k : ι) :
-      ContinuousOn (fun s : ℝ≥0 ↦ pd2 (fun x ↦ f (s, x)) i k (fun k ↦ Z k s ω) * c i k s ω)
-        (Icc 0 T) := (hpath h (hf.continuousOn_pd2 i k)).mul (hcc i k ω).continuousOn
+      ContinuousOn (fun s : ℝ≥0 ↦ f_xx i k (s, fun k ↦ Z k s ω) * c i k s ω) (Icc 0 T) :=
+    (hpath h (hf.continuousOn_space_space i k)).mul (hcc i k ω).continuousOn
   -- the formula at one time, along a subsequence of the grids
   obtain ⟨φ, hφ, hcov⟩ :=
     exists_hasCovariationAlong_localState h0 hB hBc hy ha haCont hb hbCont hZa hZc hT hZY
@@ -574,7 +576,8 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     have h6 := tendsto_finsetSum Finset.univ fun i _ ↦ tendsto_pathLeftSum_localState (y := y)
       (hB := hB) (hL := hL) (hG.comp hψ.tendsto_atTop) (haCont i ω) (hWc i ω) fun j ↦ h1 (i, j)
     have h7 := eq_add_of_hasCovariationAlong (continuous_pi fun k ↦ hZc k ω)
-      (fun i k ↦ hcc i k ω) hG h2 ht hD (fun s hs ↦ h4 s (hs.trans ht)) (hf.mono ht)
+      (fun i k ↦ hcc i k ω) hG h2 ht hD (fun s hs ↦ h4 s (hs.trans ht))
+      (hf.mono (prod_mono_left (Icc_subset_Icc_right (NNReal.coe_le_coe.2 ht))))
       hψ.tendsto_atTop (h6.congr fun m ↦ Finset.sum_congr rfl fun i _ ↦ by
         rw [pathLeftSum_congr (hG.mono _) fun s hs ↦
           (h5 i s (hs.trans ht)).trans (hwD h4 i s (hs.trans ht))]
@@ -583,10 +586,10 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     have h8 : ∫ s in Ioc 0 t, A s ω ∂timeMeasure = ∫ s in Ioc 0 t, f_t (s, fun k ↦ Z k s ω)
         ∂timeMeasure + ∑ i, ∫ s in Ioc 0 t, W i s ω * a i s ω ∂timeMeasure
         + (1 / 2) * ∑ i, ∑ k, ∫ s in Ioc 0 t,
-          pd2 (fun x ↦ f (s, x)) i k (fun k ↦ Z k s ω) * c i k s ω ∂timeMeasure := by
+          f_xx i k (s, fun k ↦ Z k s ω) * c i k s ω ∂timeMeasure := by
       have h9 (i : ι) (k : ι) (_ : k ∈ Finset.univ) := hi (hA2 h4 i k)
       have h10 := integrable_finsetSum Finset.univ fun i _ ↦ hi (hA1 h4 i)
-      have h11 := hi (hpath h4 hf.continuousOn_deriv)
+      have h11 := hi (hpath h4 hf.continuousOn_time)
       refine (integral_add (h11.add h10) ((integrable_finsetSum _ fun i _ ↦
         integrable_finsetSum _ (h9 i)).const_mul _)).trans ?_
       rw [integral_add' h11 h10, integral_finsetSum _ fun i _ ↦ hi (hA1 h4 i), integral_const_mul,
@@ -603,7 +606,7 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       - ∫ s in Ioc 0 t, A s ω ∂timeMeasure) (Icc 0 T) := by
     filter_upwards [hZD] with ω h
     exact ((hpath h hf.continuousOn).sub continuousOn_const).sub (continuousOn_primitive
-      (((hpath h hf.continuousOn_deriv).add (continuousOn_finsetSum _ fun i _ ↦ hA1 h i)).add
+      (((hpath h hf.continuousOn_time).add (continuousOn_finsetSum _ fun i _ ↦ hA1 h i)).add
         (continuousOn_const.mul (continuousOn_finsetSum _ fun i _ ↦
           continuousOn_finsetSum _ fun k _ ↦ hA2 h i k))))
   have hI : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ ∑ i, ∑ j, localItoMod (hB.filtered j) (hWi i j) t ω)
@@ -627,44 +630,6 @@ theorem ito_formula_localState_of_isC12On (h0 : nullsAlg mΩ μ ≤ ℱ 0)
   simp only [fun k ↦ h3 k t ht, fun k ↦ h3 k 0 zero_le, h4, h2 _ _ t ht ht, h5] at h6
   rw [← h6]
   ring
-
-/-- **Itô's formula in time and space, `C^{1,2}` test.** `f_t`, `f_x i` and `f_xx i k` are the
-continuous derivatives of `f` along the time direction, the `i`-th coordinate, and of `f_x i`
-along the `k`-th coordinate (`HasC12On`). The formula holds for every predictable family of finite
-pathwise energy agreeing almost surely with `f_x i (s,Y_s) bᵢⱼ`. -/
-theorem ito_formula_localState_c12 (h0 : nullsAlg mΩ μ ≤ ℱ 0)
-    (hB : IsBrownianFamily B ℱ μ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : ∀ i, Measurable[ℱ 0] (y i))
-    (ha : ∀ i, StronglyAdapted ℱ (a i)) (haCont : ∀ i ω, Continuous fun t ↦ a i t ω)
-    (hb : ∀ i j, StronglyAdapted ℱ (b i j)) (hbCont : ∀ i j ω, Continuous fun t ↦ b i j t ω)
-    {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
-    (hf : HasC12On f f_t f_x f_xx univ) {g : ι → J → ℝ≥0 → Ω → ℝ}
-    (hg : ∀ i j, PathwiseSquareIntegrable ℱ T (g i j)) :
-    let hL : ∀ i j, PathwiseSquareIntegrable ℱ T (b i j) :=
-      fun i j ↦ PathwiseSquareIntegrable.ofContinuous (hb i j) (hbCont i j)
-    let Y := localState hB y a hL
-    (∀ᵐ ω ∂μ, ∀ i j, ∀ s ≤ T, g i j s ω = f_x i ((s : ℝ), fun k ↦ Y k s ω) * b i j s ω) →
-      ∀ᵐ ω ∂μ, ∀ t ≤ T, f ((t : ℝ), fun i ↦ Y i t ω) = f (0, fun i ↦ y i ω)
-        + ∫ s in Set.Ioc 0 t, (f_t ((s : ℝ), fun k ↦ Y k s ω)
-          + ∑ i, f_x i ((s : ℝ), fun k ↦ Y k s ω) * a i s ω
-          + (1 / 2) * ∑ i, ∑ k, f_xx i k ((s : ℝ), fun k ↦ Y k s ω)
-              * ∑ m, b i m s ω * b k m s ω) ∂timeMeasure
-        + ∑ i, ∑ j, localItoMod (hB.filtered j) (hg i j) t ω := by
-  intro hL Y hgEq
-  obtain ⟨hC, hd⟩ := (hf.mono (V := Icc 0 (T : ℝ) ×ˢ univ) (subset_univ _)).isC12On isOpen_univ
-  have hT {s : ℝ≥0} (hs : s ≤ T) : (s : ℝ) ∈ Icc 0 (T : ℝ) :=
-    ⟨s.2, NNReal.coe_le_coe.2 hs⟩
-  filter_upwards [ito_formula_localState_of_isC12On h0 hB hBc hy ha haCont hb hbCont isOpen_univ hC
-    hg (.of_forall fun _ _ _ ↦ mem_univ _) (hgEq.mono fun ω h i j s hs ↦
-      (h i j s hs).trans (congrArg (· * _) ((hd s (hT hs) _ (mem_univ _)).1 i).symm))]
-    with ω h t ht
-  rw [h t ht]
-  refine congrArg (_ + · + _) (setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_)
-  simp only [(hd s (hT (hs.2.trans ht)) _ (mem_univ _)).1,
-    (hd s (hT (hs.2.trans ht)) _ (mem_univ _)).2]
-  rw [Finset.sum_comm]
-  exact congrArg (_ + 1 / 2 * ·) (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦
-    congrArg (_ * ·) (Finset.sum_congr rfl fun m _ ↦ mul_comm _ _))
 
 end Formula
 

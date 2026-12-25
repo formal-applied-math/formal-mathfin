@@ -250,7 +250,7 @@ theorem calibration_existsUnique_market {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The positive firm-value and volatility pair matching the observed market equity price
 and initial relative equity diffusion coefficient is unique. The coefficient is `equityVolatility`,
-whose physical-measure interpretation is proved by `equity_dynamics_physical`. -/
+whose physical-measure interpretation is proved by `hasItoDifferential_equity_physical`. -/
 theorem calibration_existsUnique_market_equityVolatility {Ω : Type*} [MeasurableSpace Ω]
     {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]
     (hW : IsPreBrownianReal W μ) (hWmeas : ∀ t, Measurable (W t))

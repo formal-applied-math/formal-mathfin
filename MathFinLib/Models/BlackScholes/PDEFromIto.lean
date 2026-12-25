@@ -100,8 +100,7 @@ theorem discountedCallBrownian_eq_heatFlow {K r σ S₀ T t : ℝ} (hK : 0 < K) 
     bsCallFormula_eq_discount_feynmanU (show 0 < gbmValue S₀ r σ t x from mul_pos hS₀ (Real.exp_pos
       _))
       hK hσ (sub_pos.mpr ht),
-    ← mul_assoc, ← Real.exp_add, gbmValue, Real.log_mul hS₀.ne' (Real.exp_pos _).ne',
-    Real.log_exp]
+    ← mul_assoc, ← Real.exp_add, gbmValue_eq_exp hS₀, Real.log_exp]
   congr 2 <;> ring
 
 /-- **The integrand of the stochastic term: the discounted delta hedge.** For `K, σ, S₀ > 0`

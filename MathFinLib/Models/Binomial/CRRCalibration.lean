@@ -41,6 +41,8 @@ log return by explicit bounds of order `1/n`.
 ## References
 
 * [J. C. Cox et al., *Option pricing*][CoxRossRubinstein1979], §3, for the CRR model.
+* [S. E. Shreve, *Stochastic Calculus for Finance I*][ShreveSCFI], §1.2
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 21.1
 
 ## Tags
 

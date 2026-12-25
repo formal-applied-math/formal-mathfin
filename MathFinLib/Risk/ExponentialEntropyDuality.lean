@@ -659,14 +659,11 @@ theorem exponentialSellerPrice_le_of_le (hγ : 0 < γ) {γ' : ℝ} (hγ' : γ �
     (hδ : 0 < δ) (hHβ : Integrable (fun ω ↦ Real.exp (β * H ω)) P)
     (hHδ : Integrable (fun ω ↦ Real.exp (-δ * H ω)) P) :
     exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ
-      ≤ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ' := by
-  obtain ⟨Q, hQ, h1⟩ :=
-    (isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ (hγ'.trans_lt hβ) hδ hHβ hHδ).1
-  have h2 := (isGreatest_exponentialSellerPrice hS hb hne hQ₀ (hγ.trans_le hγ') hβ hδ hHβ hHδ).2
-    ⟨Q, hQ, rfl⟩
-  rw [← h1]
-  refine le_trans (sub_le_sub_left (mul_le_mul_of_nonneg_right (inv_anti₀ hγ hγ')
-    (sub_nonneg.2 (ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ)))) _) h2
+      ≤ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ' :=
+  exponentialSellerPrice_mono_of_isGreatest
+    (fun Q hQ ↦ ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ)) hγ hγ'
+    (isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ (hγ'.trans_lt hβ) hδ hHβ hHδ)
+    (isGreatest_exponentialSellerPrice hS hb hne hQ₀ (hγ.trans_le hγ') hβ hδ hHβ hHδ)
 
 /-- **The price for small risk aversion.** Let the claim have exponential moments of both signs
 under `P` and under the local martingale law `Q₀` of least entropy. As the risk aversion tends to
@@ -701,22 +698,11 @@ theorem tendsto_exponentialSellerPrice_atTop_of_isLUB
     (hP : ∀ t : ℝ, Integrable (fun ω ↦ Real.exp (t * H ω)) P) {s : ℝ}
     (hs : IsLUB ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q) '' finiteEntropyMartingaleLaws 𝓕 P S T) s) :
     Tendsto (fun γ ↦ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ) atTop
-      (𝓝 s) := by
-  have h {γ : ℝ} (hγ : 0 < γ) := isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ
-    (lt_add_one γ) one_pos (hP _) (hP _)
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
-  · obtain ⟨_, ⟨Q, hQ, rfl⟩, haQ, -⟩ := hs.exists_between ha
-    have hlim : Tendsto (fun γ : ℝ ↦
-        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) atTop
-        (𝓝 (∫ ω, H ω ∂Q)) := by
-      simpa using (tendsto_inv_atTop_zero.mul_const _).const_sub (∫ ω, H ω ∂Q)
-    filter_upwards [hlim.eventually (lt_mem_nhds haQ), eventually_gt_atTop 0] with γ h1 hγ
-    exact h1.trans_le ((h hγ).2 ⟨Q, hQ, rfl⟩)
-  · filter_upwards [eventually_gt_atTop 0] with γ hγ
-    obtain ⟨Q, hQ, h1⟩ := (h hγ).1
-    rw [← h1]
-    refine lt_of_le_of_lt (sub_le_self _ (mul_nonneg (inv_nonneg.2 hγ.le) (sub_nonneg.2
-      (ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ))))) ((hs.1 ⟨Q, hQ, rfl⟩).trans_lt hb)
+      (𝓝 s) :=
+  tendsto_exponentialSellerPrice_atTop_of_isGreatest
+    (fun γ hγ ↦ isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ (lt_add_one γ) one_pos
+      (hP _) (hP _))
+    (fun Q hQ ↦ ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ)) hs
 
 end Price
 

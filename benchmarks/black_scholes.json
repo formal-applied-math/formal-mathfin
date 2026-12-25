@@ -1585,23 +1585,6 @@
       }
     },
     {
-      "id": "mf-gaussianPDF-symmetry",
-      "name": "Standard Normal PDF Symmetry",
-      "description": "ϕ(-z) = ϕ(z) for the standard normal density, since the gaussian is symmetric around 0.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.PutStrikeConvexity\n\nopen ProbabilityTheory MathFinLib\n\ntheorem gaussianPDF_symmetry_thm (z : ℝ) :\n    gaussianPDFReal 0 1 (-z) = gaussianPDFReal 0 1 z :=\n  MathFinLib.gaussianPDFReal_zero_one_neg z\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Standard normal symmetry",
-        "citations": [],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via congr + ring on the PDF formula. Lives in MathFinLib/Models/BlackScholes/PutStrikeConvexity.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bsP-KK-deriv",
       "name": "Put Price Second Strike-Derivative",
       "description": "The second strike-derivative of the Black-Scholes put price: ∂²P/∂K² = e^{-rτ}·ϕ(d_2)/(K·σ·√τ), the same as the call's, since put and call differ by a function linear in K.",
@@ -1933,31 +1916,6 @@
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-quanto-correction-factor",
-      "name": "Quanto Correction Factor exp(-ρ σ_S σ_FX T)",
-      "description": "For the closed form F_q = S_0 exp((r_dom - rho sigma_S sigma_FX) T), taken as the definition of the quanto forward and not derived from a pricing model, the ratio F_q / (S_0 exp(r_dom T)) equals exp(-rho sigma_S sigma_FX T) for S_0 > 0.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.Dividends\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem quanto_correction_factor_thm (S_0 r_dom ρ σ_S σ_FX T : ℝ) (hS : 0 < S_0) :\n    MathFinLib.quantoForward S_0 r_dom ρ σ_S σ_FX T / (S_0 * Real.exp (r_dom * T))\n      = Real.exp (-(ρ * σ_S * σ_FX * T)) :=\n  MathFinLib.quanto_correction_factor S_0 r_dom ρ σ_S σ_FX T hS\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Quanto correction (Reiner 1992, Hull 31.4)",
-        "citations": [
-          {
-            "key": "Reiner1992"
-          },
-          {
-            "key": "Hull",
-            "locator": "31.4"
-          }
-        ],
-        "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }

@@ -35,7 +35,6 @@ rate. The model with a stochastic intensity (Cox, doubly stochastic Poisson) is 
 
 ## Main results
 
-* `survival_at_zero`: `S(T, T) = 1`.
 * `survival_pos`: survival probability is positive.
 * `creditSpread_eq_hazard`: under constant hazard, spread equals hazard.
 * `survival_strictAnti_of_pos_hazard`: positive hazard → strictly decreasing
@@ -63,9 +62,6 @@ open Real
 `exp(−h (T − t))`, at the hazard rate. It keeps its domain name; its basic lemmas are that
 factor's. -/
 noncomputable def survivalProbability (h t T : ℝ) : ℝ := constantRateFactor h t T
-
-/-- At `T = t`, survival is 1 (no time elapsed). -/
-lemma survival_at_zero (h T : ℝ) : survivalProbability h T T = 1 := constantRateFactor_self h T
 
 /-- Survival probability is strictly positive. -/
 lemma survival_pos (h t T : ℝ) : 0 < survivalProbability h t T := constantRateFactor_pos h t T

@@ -29,11 +29,11 @@
     },
     {
       "id": "mf-crr-one-step-martingale",
-      "name": "CRR One-Step Risk-Neutral Martingale Identity",
-      "description": "When the CRR down multiplier is strictly less than the up multiplier, the up and down multipliers weighted by the CRR up probability p and 1 − p sum to the risk-free growth factor exp(r Δt).",
+      "name": "The CRR Tree Is Arbitrage-Free for All Fine Enough Steps",
+      "description": "For σ > 0, T > 0, any rate r and every n at least crrCalibrationCutoff r σ T: the CRR factors exp(±σ√(T/n)) and per-step rate rT/n satisfy no-arbitrage, the risk-neutral up probability lies in [1/4, 3/4], and it makes the expected one-step multiplier equal to the cash growth factor.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Binomial.CRRConvergence\n\nopen MathFinLib\n\n/-- CRR one-step risk-neutral martingale identity. -/\ntheorem crr_one_step_martingale_identity {σ T r : ℝ} {n : ℕ}\n    (h_du : crrDown σ T n < crrUp σ T n) :\n    crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n\n      = Real.exp (crrPerStepRate r T n) :=\n  MathFinLib.crrUpProb_mul_up_add_of_lt (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n) h_du\n"
+        "lean": "import MathFinLib.Models.Binomial.CRRCalibration\n\nopen MathFinLib\n\n/-- The CRR tree is arbitrage-free from an explicit number of steps on. -/\ntheorem crr_arbitrage_free {r σ T : ℝ} {n : ℕ} (hσ : 0 < σ) (hT : 0 < T)\n    (hn : crrCalibrationCutoff r σ T ≤ n) :\n    BinomialNoArb (crrUp σ T n) (crrDown σ T n) (crrPerStepRate r T n) ∧\n      crrProb r σ T n ∈ Set.Icc (1 / 4 : ℝ) (3 / 4) ∧\n      crrProb r σ T n * crrUp σ T n + (1 - crrProb r σ T n) * crrDown σ T n\n        = Real.exp (crrPerStepRate r T n) :=\n  have h := MathFinLib.crr_calibration hσ hT hn\n  ⟨h.noArb, ⟨h.prob_lower, h.prob_upper⟩, MathFinLib.crrUpProb_mul_up_add _ _ _ h.noArb⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -50,7 +50,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "The algebraic one-step return identity, by specializing MathFinLib.crrUpProb_mul_up_add_of_lt from MathFinLib/Models/Binomial/Model.lean. The statement assumes the ordering of the step multipliers."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.crr_calibration and MathFinLib.crrUpProb_mul_up_add (Models/Binomial/CRRCalibration.lean, Model.lean). The cutoff is sufficient, not sharp."
       }
     },
     {
@@ -111,7 +111,7 @@
       "description": "Whenever every step's risk-neutral up-probability is a genuine probability (0 ≤ pₙ ≤ 1 — the non-strict closure of the no-arbitrage condition, which the degenerate n = 0 step satisfies), the law of the n-step CRR risk-neutral log-return — the n-fold convolution of the two-point per-step law — converges weakly to the Black-Scholes normal N((r − σ²/2)T, σ²T). The genuine distributional CLT for the binomial tree, via characteristic functions and Lévy's continuity theorem.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Binomial.CRRCharFun\n\nopen MathFinLib Filter\nopen scoped Topology\n\n/-- CRR → Black–Scholes, convergence in distribution: under no-arbitrage at every\n    step (`0 ≤ pₙ ≤ 1`), the `n`-step CRR risk-neutral log-return law — the `n`-fold\n    convolution `crrRowProbMeasure` of the two-point per-step law — converges weakly\n    to the Black–Scholes normal `N((r − σ²/2)T, σ²T)`. Re-export of\n    `MathFinLib.crr_tendsto_gaussian_inDistribution` (real derivation in\n    `MathFinLib/Models/Binomial/CRRCharFun.lean`: the per-step charFun is computed exactly,\n    its `n`-th power converges to the Gaussian charFun\n    (`crr_charFun_pow_tendsto_gaussian`), and Lévy's continuity theorem\n    (`ProbabilityMeasure.tendsto_of_tendsto_charFun`) upgrades charFun convergence\n    to weak convergence, via `charFun_convPow` for the `n`-fold row law). -/\ntheorem crr_log_return_tendsto_gaussian {r σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T)\n    (hp : ∀ n, 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1) :\n    Tendsto (fun n : ℕ => crrRowProbMeasure r σ T n (hp n).1 (hp n).2) atTop\n      (𝓝 (bsLimitProbMeasure r σ T)) :=\n  MathFinLib.crr_tendsto_gaussian_inDistribution hσ hT hp\n"
+        "lean": "import MathFinLib.Models.Binomial.CRRCharFun\n\nopen MathFinLib Filter\nopen scoped Topology\n\n/-- CRR → Black–Scholes, convergence in distribution: under no-arbitrage at every\n    step (`0 ≤ pₙ ≤ 1`), the `n`-step CRR risk-neutral log-return law — the `n`-fold\n    convolution `crrRowProbMeasure` of the two-point per-step law — converges weakly\n    to the Black–Scholes normal `N((r − σ²/2)T, σ²T)`. Re-export of\n    `MathFinLib.crr_tendsto_gaussian_inDistribution` (real derivation in\n    `MathFinLib/Models/Binomial/CRRCharFun.lean`: the per-step charFun is computed exactly,\n    and the weak limit of the `n`-fold row law is `tendsto_convPow_of_tendsto_charFun`, the\n    general limit of convolution powers by Lévy's continuity theorem). -/\ntheorem crr_log_return_tendsto_gaussian {r σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T)\n    (hp : ∀ n, 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1) :\n    Tendsto (fun n : ℕ => crrRowProbMeasure r σ T n (hp n).1 (hp n).2) atTop\n      (𝓝 (bsLimitProbMeasure r σ T)) :=\n  MathFinLib.crr_tendsto_gaussian_inDistribution hσ hT hp\n"
       },
       "metadata": {
         "chapter": 9,
@@ -131,7 +131,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The per-step CRR charFun is computed exactly from the two-point step law; its n-th power converges to the Gaussian charFun (crr_charFun_pow_tendsto_gaussian, via real cos/sin splitting of the complex exponential and second-order asymptotics of the CRR parameters); charFun_convPow identifies the n-step row law's charFun as that power; and Lévy's continuity theorem (ProbabilityMeasure.tendsto_of_tendsto_charFun) upgrades charFun convergence to weak convergence of the bundled ProbabilityMeasures. Lives in MathFinLib/Models/Binomial/CRRCharFun.lean (crr_tendsto_gaussian_inDistribution). Axioms-clean."
+        "formalization_scope": "Full formal proof. The per-step CRR charFun is computed exactly from the two-point step law, and (φₙ − 1)/(T/n) converges to the exponent of the Black–Scholes Gaussian (tendsto_crrStepCharFun_sub_one_div). The weak limit of the n-fold convolution row laws is then tendsto_convPow_of_tendsto_charFun, the general limit of convolution powers (powers of the characteristic function and Lévy's continuity theorem). Lives in MathFinLib/Models/Binomial/CRRCharFun.lean (crr_tendsto_gaussian_inDistribution). Axioms-clean."
       }
     },
     {
@@ -429,11 +429,11 @@
     },
     {
       "id": "mf-second-FTAP-single-period",
-      "name": "Second FTAP (Single-Period Binomial)",
-      "description": "Under no-arbitrage (0 < d < e^r < u) in the single-period binomial model, there is exactly one real number q satisfying the martingale condition q·u + (1 − q)·d = e^r. That this q is a probability is not part of the statement.",
+      "name": "Second FTAP (Single-Period Binomial): Unique Measure and Completeness",
+      "description": "In the one-period binomial model with S0 > 0 and 0 < d < e^r < u, there is exactly one q in (0,1) with q·u + (1−q)·d = e^r; for it every claim (V_u, V_d) has exactly one replicating portfolio of stock and cash, costing e^{−r}(q V_u + (1−q) V_d). Completeness and uniqueness both hold under no-arbitrage; their equivalence in general markets is not stated here.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Binomial.SecondFTAP\n\nopen Real\nopen MathFinLib\n\ntheorem second_FTAP_single_period_thm {u d r : ℝ} (h : MathFinLib.BinomialNoArb u d r) :\n    ∃! q : ℝ, q * u + (1 - q) * d = Real.exp r :=\n  MathFinLib.second_FTAP_single_period h\n"
+        "lean": "import MathFinLib.Models.Binomial.ReplicatingUniqueness\n\nopen MathFinLib\n\n/-- One-period binomial model: a unique fair probability, under which every claim is replicated at\nits discounted expectation. -/\ntheorem second_FTAP_single_period_thm {S₀ u d r : ℝ} (hS₀ : 0 < S₀) (h : BinomialNoArb u d r) :\n    ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ q * u + (1 - q) * d = Real.exp r ∧\n      ∀ V_u V_d : ℝ, ∃! x : ℝ × ℝ, x.1 * (S₀ * u) + x.2 * Real.exp r = V_u ∧\n        x.1 * (S₀ * d) + x.2 * Real.exp r = V_d ∧\n        x.1 * S₀ + x.2 = Real.exp (-r) * (q * V_u + (1 - q) * V_d) :=\n  MathFinLib.second_FTAP_single_period_complete hS₀ h\n"
       },
       "metadata": {
         "chapter": 7,
@@ -445,7 +445,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.second_FTAP_single_period_complete (Models/Binomial/ReplicatingUniqueness.lean). One period, two states."
       }
     },
     {

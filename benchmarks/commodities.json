@@ -93,11 +93,11 @@
     },
     {
       "id": "mf-sraffa-own-rate-from-forward",
-      "name": "Sraffa's Own Rate Recovered from the No-Arbitrage Forward",
+      "name": "Sraffa's Formula Recovers the Own Rate in a Market",
       "domain": "mathematical_finance",
-      "description": "In a finite-state market with discount factor (1 + m)^{−T} (money rate m > −1, maturity T ≠ 0) and a commodity whose loan in kind earns the own rate b > −1 (the claim on (1 + b)^T units at T is priced at the spot S₀ > 0), the forward F with zero value satisfies Sraffa's formula ((1 + m)^T·S₀/F)^{1/T} − 1 = b: the formula returns the own rate. The forward is derived from the library's no-arbitrage forward, which gives (1 + b)^T·F = S₀·(1 + m)^T.",
+      "description": "In a market with pricing functional under Q, where the discount factor to T ≠ 0 is (1+m)^{−T} and (1+b)^T times the value of S_T delivered at T equals the spot S0 > 0, the forward strike F of value zero satisfies ((1+m)^T·S0/F)^{1/T} − 1 = b.",
       "code": {
-        "lean": "import MathFinLib.Models.Forwards.FisherSraffaOwnRate\n\nopen MathFinLib\n\n/-- **Sraffa's formula returns the own rate of the no-arbitrage forward.** With\n`Σ q = (1 + m)^{−T}` and the in-kind loan priced at `S₀`, the zero-value forward `F` satisfies\n`sraffaOwnRate m S₀ F T = b`. Re-exports `MathFinLib.sraffaOwnRate_eq_of_no_arbitrage`. -/\ntheorem sraffa_own_rate_from_forward {ι : Type*} (s : Finset ι) (q S : ι → ℝ)\n    (m b S₀ F T : ℝ) (hm : 0 < 1 + m) (hb : 0 < 1 + b) (hT : T ≠ 0) (hS₀ : 0 < S₀)\n    (h_bond : ∑ i ∈ s, q i = (1 + m) ^ (-T))\n    (h_own : ∑ i ∈ s, q i * ((1 + b) ^ T * S i) = S₀)\n    (h_fwd : ∑ i ∈ s, q i * (S i - F) = 0) :\n    sraffaOwnRate m S₀ F T = b :=\n  sraffaOwnRate_eq_of_no_arbitrage s q S m b S₀ F T hm hb hT hS₀ h_bond h_own h_fwd\n"
+        "lean": "import MathFinLib.Models.Forwards.FisherSraffaOwnRate\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- Sraffa's formula at the forward of value zero returns the own rate. -/\ntheorem sraffa_own_rate {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market ι Ω} {Q : Measure Ω}\n    {T : ℝ≥0} {i : ι} {m b S₀ F : ℝ} (hm : 0 < 1 + m) (hb : 0 < 1 + b) (hT : (T : ℝ) ≠ 0)\n    (hS₀ : 0 < S₀) (hD : Integrable (M.deflator T) Q)\n    (hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q)\n    (hzcb : M.price Q (zeroCouponBond T) = (1 + m) ^ (-(T : ℝ)))\n    (hown : (1 + b) ^ (T : ℝ) * M.price Q (.pay T (.obs i T)) = S₀)\n    (hfwd : M.price Q (.pay T (.sub (.obs i T) (.const F))) = 0) :\n    sraffaOwnRate m S₀ F T = b :=\n  MathFinLib.sraffaOwnRate_eq_of_price_forward_eq_zero hm hb hT hS₀ hD hX hzcb hown hfwd\n"
       },
       "metadata": {
         "reference": "P. Sraffa, Dr. Hayek on Money and Capital, Economic Journal 42(165) (1932), 42–53; J. M. Keynes, The General Theory of Employment, Interest and Money (1936), ch. 17",
@@ -112,7 +112,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.sraffaOwnRate_eq_of_no_arbitrage (MathFinLib/Models/Forwards/FisherSraffaOwnRate.lean), from MathFinLib.forward_price_from_no_arbitrage (MathFinLib/Pricing/NoArbitrageDerivations.lean) applied to the in-kind claim (1 + b)^T·S_T. SCOPE: finite state space; compounding by real powers (1 + m)^T and (1 + b)^T with m, b > −1 and T ≠ 0; the pricing of the in-kind loan at S₀ is a hypothesis."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.sraffaOwnRate_eq_of_price_forward_eq_zero (Models/Forwards/FisherSraffaOwnRate.lean). The pricing of the loan in kind and the flat money rate to T are hypotheses; m, b > −1."
       }
     },
     {

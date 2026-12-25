@@ -5,8 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
-public import Mathlib.Geometry.Manifold.PartitionOfUnity
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
 
 /-!
 # Itô's formula up to an exit from an open set
@@ -23,7 +22,8 @@ that solves `dV = a dt + b dW`, `V_0 = c`, as long as it is at least `δ > 0`, a
 `f(V_t) = f(c) + ∫₀ᵗ (f'(V) a + ½ f''(V) b²) ds + ∫₀ᵗ H dW`
 
 at all times `t ≤ T` with `V > δ` on `[0, t]`, for every integrand `H` that equals `f'(V) b` while
-`V ≥ δ`. The integrand may be anything afterwards, so one integral serves all levels `δ`.
+`V ≥ δ`. The integrand may be anything afterwards, so one integral serves all levels `δ`. It is
+the case of `ito_formula_predictable` in which the time to stop is the exit from `(δ, ∞)`.
 
 ## Main results
 
@@ -48,7 +48,7 @@ namespace MathFinLib.FilteredIto.CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping
+  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonPredictable
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
@@ -95,82 +95,60 @@ theorem ito_until {W V a b H : ℝ≥0 → Ω → ℝ} {c δ : ℝ} {f f' f'' : 
       + localItoMod hW hH t ω := by
   have hbL : PathwiseSquareIntegrable ℱ T b := .ofContinuous hb hbc
   have hB := IsBrownianFamily.singleton hW
-  -- test functions of one coordinate that agree with `f` on `[δ, r]`
-  let P : (Unit → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj ()
-  have hU : IsOpen (P ⁻¹' Set.Ioi 0) := isOpen_Ioi.preimage P.continuous
-  have hPx (x : Unit → ℝ) (hx : 0 < P x) : fderiv ℝ (fun y ↦ f (P y)) =ᶠ[𝓝 x]
-      fun y ↦ f' (P y) • P := by
-    filter_upwards [hU.mem_nhds hx] with y hy
-    exact ((h1 (P y) hy).comp_hasFDerivAt y P.hasFDerivAt).fderiv
-  have hP1 : P (Pi.single () 1) = 1 := by simp [P]
-  have hex (r : ℕ) : ∃ (F : (Unit → ℝ) → ℝ) (C₁ C₂ : ℝ), ItoTest F C₁ C₂ ∧ ∀ x : Unit → ℝ,
-      x () ∈ Set.Icc δ (r : ℝ) →
-      F x = f (x ()) ∧ pd F () x = f' (x ()) ∧ pd2 F () () x = f'' (x ()) := by
-    obtain ⟨F, C₁, C₂, hF, he⟩ := exists_itoTest_eventuallyEq hU
-      (isCompact_univ_pi fun _ : Unit ↦ isCompact_Icc (a := δ) (b := (r : ℝ)))
-      (fun x hx ↦ hδ.trans_le (hx () trivial).1) (g := fun y ↦ f (P y))
-      fun x hx ↦ (hf _ hx).comp x P.contDiff.contDiffAt
-    refine ⟨F, C₁, C₂, hF, fun x hx ↦ ?_⟩
-    have hx0 : 0 < P x := hδ.trans_le hx.1
-    have he := he x fun _ _ ↦ hx
-    have e1 := hPx x hx0
-    have e2 : fderiv ℝ (fderiv ℝ (fun y ↦ f (P y))) x = (f'' (P x) • P).smulRight P := by
-      rw [e1.fderiv_eq]
-      exact (((h2 (P x) hx0).comp_hasFDerivAt x P.hasFDerivAt).smul_const P).fderiv
-    refine ⟨he.eq_of_nhds, ?_, ?_⟩
-    · rw [pd, he.fderiv_eq, e1.eq_of_nhds, _root_.smul_apply, hP1, smul_eq_mul, mul_one]
-      rfl
-    · rw [pd2, he.fderiv.fderiv_eq (𝕜 := ℝ), e2]
-      simp only [ContinuousLinearMap.smulRight_apply, _root_.smul_apply, hP1, smul_eq_mul, mul_one]
-      rfl
-  choose F C₁ C₂ hF hFf using hex
-  choose hI hIto using fun r : ℕ ↦ ito_formula_localState (T := T) hB (fun _ ↦ hWc)
-    (y := fun _ _ ↦ c) (fun _ ↦ measurable_const) (a := fun _ ↦ a) (fun _ ↦ ha) (fun _ ↦ hac)
-    (b := fun _ _ ↦ b) (fun _ _ ↦ hb) (fun _ _ ↦ hbc) (hF r)
-  -- the state of the library is `V` as long as `V ≥ δ`
-  have hY : ∀ᵐ ω ∂μ, ∀ t ≤ T, (∀ s ≤ t, δ ≤ V s ω) → localState hB (fun _ _ ↦ c) (fun _ ↦ a)
-      (fun _ _ ↦ hbL) () t ω = V t ω := by
-    filter_upwards [heq] with ω h t ht hs
-    rw [h t ht hs]
-    simp [localState]
-  have hInt (r : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ T, t ≤ exitCap T V (Set.Ioo δ r) ω →
-      localItoMod hW (hI r () ()) t ω = localItoMod hW hH t ω := by
-    refine localItoMod_eq_until hW hWc (hI r () ()) hH (isStop_exitCap isOpen_Ioo hV hVc) ?_
-    filter_upwards [hY] with ω h t ht hτ
-    -- up to a positive time before the exit the process is in `[δ, r]`
-    have h0 : V 0 ω ∈ Set.Icc δ (r : ℝ) :=
-      Set.Ioo_subset_Icc_self (mem_of_lt_exitCap (ht.1.trans_le hτ))
-    have hm (s : ℝ≥0) (hs : s ≤ t) : V s ω ∈ Set.Icc δ (r : ℝ) :=
-      mem_of_le_exitCap (hVc ω) isClosed_Icc Set.Ioo_subset_Icc_self h0 (hs.trans hτ)
-    have hVt := h t ht.2 fun s hs ↦ (hm s hs).1
-    rw [hHV ω t fun s hs ↦ (hm s hs).1]
-    rw [(hFf r _ (by rw [hVt]; exact hm t le_rfl)).2.1, hVt]
-  filter_upwards [hY, ae_all_iff.2 hInt, ae_all_iff.2 hIto, localItoMod_zero_ae hW hWc hbL, heq]
-    with ω hYω hIω hFω h0 hω t ht hs
-  obtain ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ≥0)) (b := t)).exists_bound_of_continuousOn
-    (hVc ω).continuousOn
-  obtain ⟨r, hr⟩ := exists_nat_gt C
-  have hm (s : ℝ≥0) (hst : s ≤ t) : V s ω ∈ Set.Ioo δ r :=
-    ⟨hs s hst, ((le_abs_self _).trans (hC s ⟨zero_le, hst⟩)).trans_lt hr⟩
-  have hVs (s : ℝ≥0) (hst : s ≤ t) := hYω s (hst.trans ht) fun u hu ↦ (hs u (hu.trans hst)).le
-  have hFs (s : ℝ≥0) (hst : s ≤ t) := hFf r
-    (fun i ↦ localState hB (fun _ _ ↦ c) (fun _ ↦ a) (fun _ _ ↦ hbL) i s ω)
-    (by rw [hVs s hst]; exact Set.Ioo_subset_Icc_self (hm s hst))
-  have hc : V 0 ω = c := by
-    have := hω 0 zero_le fun s hs' ↦ (hs s (hs'.trans zero_le)).le
-    rw [this, h0]
+  -- `f` as a function of time and of a state with one coordinate
+  have hfC : ContDiffOn ℝ 2 f (Set.Ioi 0) := fun x hx ↦ (hf x hx).contDiffWithinAt
+  have hf'' : ContinuousOn f'' (Set.Ioi 0) := by
+    refine (((contDiffOn_succ_iff_deriv_of_isOpen (n := 1) isOpen_Ioi).1
+      hfC).2.2.continuousOn_deriv_of_isOpen isOpen_Ioi le_rfl).congr fun x hx ↦ ?_
+    have he : deriv f =ᶠ[𝓝 x] f' := by
+      filter_upwards [isOpen_Ioi.mem_nhds hx] with y hy using (h1 y hy).deriv
+    exact ((h2 x hx).congr_of_eventuallyEq he).deriv.symm
+  have hs : ContinuousOn (Prod.snd : ℝ × ℝ → ℝ) (Prod.snd ⁻¹' Set.Ioi 0) :=
+    continuous_snd.continuousOn
+  have hC := HasC12On.of_scalar (f := fun _ x ↦ f x) (f_t := fun _ _ ↦ 0)
+    (f_x := fun _ x ↦ f' x) (f_xx := fun _ x ↦ f'' x) (U := Prod.snd ⁻¹' Set.Ioi 0)
+    (fun p _ ↦ hasDerivAt_const p.1 (f p.2)) (fun p hp ↦ h1 p.2 hp) (fun p hp ↦ h2 p.2 hp)
+    ((HasDerivAt.continuousOn (s := Set.Ioi 0) h1).comp hs fun _ h ↦ h) continuousOn_const
+    ((HasDerivAt.continuousOn (s := Set.Ioi 0) h2).comp hs fun _ h ↦ h) (hf''.comp hs fun _ h ↦ h)
+  -- the time to stop is the exit from `(δ, ∞)`
+  have hτ : IsStop ℱ (exitCap T V (Set.Ioi δ)) := isStop_exitCap isOpen_Ioi hV hVc
+  have hmem (ω : Ω) (t : ℝ≥0) (ht : 0 < t) (htτ : t ≤ exitCap T V (Set.Ioi δ) ω) :
+      ∀ s ≤ t, δ ≤ V s ω := fun s hst ↦
+    mem_of_le_exitCap (hVc ω) isClosed_Ici Set.Ioi_subset_Ici_self
+      (Set.Ioi_subset_Ici_self (mem_of_lt_exitCap (ht.trans_le htτ))) (hst.trans htτ)
+  have hinit : ∀ᵐ ω ∂μ, δ ≤ V 0 ω → V 0 ω = c := by
+    filter_upwards [heq, localItoMod_zero_ae hW hWc hbL] with ω h h0 hδ0
+    rw [h 0 zero_le fun s hs' ↦ by rwa [nonpos_iff_eq_zero.1 hs'], h0]
     simp [driftPath]
-  have hF0 := (hFf r (fun _ ↦ c) (by rw [← hc]; exact Set.Ioo_subset_Icc_self (hm 0 zero_le))).1
-  have key := hFω r t ht
-  rw [(hFs t le_rfl).1, hVs t le_rfl, hF0] at key
-  rw [key]
-  congr 1
-  · congr 1
-    refine setIntegral_congr_fun measurableSet_Ioc fun s hs' ↦ ?_
+  have hX : IsItoProcessUntil hB T (exitCap T V (Set.Ioi δ)) (fun _ : Unit ↦ V 0) (fun _ ↦ a)
+      (fun _ _ ↦ b) (fun _ ↦ V) := by
+    refine ⟨fun _ ↦ hV, fun _ ↦ hVc, fun _ ↦
+      StronglyAdapted.isStronglyPredictable_of_leftContinuous ha fun ω _ ↦
+        (hac ω).continuousWithinAt,
+      ae_of_all _ fun ω _ ↦ (hac ω).integrableOn_Ioc, fun _ _ ↦ hbL, ?_⟩
+    filter_upwards [heq, hinit, localItoMod_zero_ae hW hWc hbL] with ω h hc h0 t ht _
     simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton]
-    rw [(hFs s hs'.2).2.1, (hFs s hs'.2).2.2, hVs s hs'.2]
-    ring
-  · simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton]
-    exact hIω r t ht (le_exitCap isOpen_Ioo (hVc ω) ht hm)
+    change V t ω = V 0 ω + ∫ s in Set.Ioc 0 t, a s ω ∂timeMeasure + localItoMod hW hbL t ω
+    rcases eq_zero_or_pos t with rfl | htp
+    · simp [h0]
+    · have hm := hmem ω t htp ht
+      rw [h t (ht.trans (exitCap_le _ _ ω)) hm, hc (hm 0 zero_le)]
+      rfl
+  have hgEq : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, s ≤ exitCap T V (Set.Ioi δ) ω →
+      H s ω = f' (V s ω) * b s ω := ae_of_all _ fun ω ↦ by
+    filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hsT hsτ
+    exact hHV ω s (hmem ω s hsT.1 hsτ)
+  filter_upwards [ito_formula_predictable (ι := Unit) (J := Unit) hB (fun _ ↦ hWc)
+    ((isOpen_Ioi.preimage continuous_snd).preimage (by fun_prop)) hC
+    (fun _ ↦ (hV 0).measurable) hτ (fun ω ↦ exitCap_le _ _ ω) hX (g := fun _ _ ↦ H)
+    (fun _ _ ↦ hH) (hgEq.mono fun ω h ↦ h.mono fun s hs' hsτ _ _ _ ↦ hs' hsτ), hinit]
+    with ω h hc t ht hs'
+  have key := h t (le_exitCap isOpen_Ioi (hVc ω) ht hs') fun s hst ↦ hδ.trans (hs' s hst)
+  simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton] at key
+  rw [key, hc (hs' 0 zero_le).le]
+  refine congrArg₂ (· + ·) (congrArg (f c + ·)
+    (setIntegral_congr_fun measurableSet_Ioc fun s _ ↦ ?_)) rfl
+  simp only [itoDriftND, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, zero_add]
+  ring
 
 end MathFinLib.FilteredIto.CommonIto

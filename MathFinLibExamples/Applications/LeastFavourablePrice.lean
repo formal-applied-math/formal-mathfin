@@ -35,11 +35,11 @@ hypothesis: existence is not proved here.
 
 ## Main results
 
-* `MathFinLibExamples.LeastFavourablePrice.exists_frictionless_ge`: without the spread the same
+* `MathFinLib.Examples.LeastFavourablePrice.exists_frictionless_ge`: without the spread the same
   trades allow at least the same consumption.
-* `MathFinLibExamples.LeastFavourablePrice.exists_price_leastFavourable`: a logarithmic investor
+* `MathFinLib.Examples.LeastFavourablePrice.exists_price_leastFavourable`: a logarithmic investor
   has a price in the spread whose frictionless value is the value with costs.
-* `MathFinLibExamples.LeastFavourablePrice.exists_price_leastFavourable_exp`: so has an investor
+* `MathFinLib.Examples.LeastFavourablePrice.exists_price_leastFavourable_exp`: so has an investor
   with exponential utility.
 
 ## References
@@ -58,7 +58,7 @@ utility, duality, MSC 91G10, MSC 91B16, JEL G11
 
 open MeasureTheory MathFinLib Set
 
-namespace MathFinLibExamples.LeastFavourablePrice
+namespace MathFinLib.Examples.LeastFavourablePrice
 
 variable {ι Ω : Type*} [Fintype ι] {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℕ mΩ} {T : ℕ}
   {bid ask S : ℕ → Ω → ι → ℝ} {η₀ : ℝ} {η : ι → ℝ} {buy sell : ℕ → Ω → ι → ℝ} {c : ℕ → Ω → ℝ}
@@ -184,4 +184,4 @@ theorem exists_price_leastFavourable_exp [Finite Ω] [MeasurableSingletonClass �
     hask hopt hS' hmem'
   exact ⟨c', hplan, hle⟩
 
-end MathFinLibExamples.LeastFavourablePrice
+end MathFinLib.Examples.LeastFavourablePrice

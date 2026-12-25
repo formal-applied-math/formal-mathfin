@@ -79,8 +79,8 @@ namespace MathFinLib
 and stopping there in the state `x` pays `Z i x`. `walkStoppingValue κ Z m i x` is the value in the
 state `x` at the date `i` when the walk has to be stopped at the date `i + m` at the latest.
 
-With Gaussian increments this is `BlackScholes.AmericanPut.Stopping.brownianGridMarkovAux`
-(`brownianGridMarkovAux_eq_walkStoppingValue`). With the two-point increments of the
+With Gaussian increments (`BlackScholes.AmericanPut.Stopping.gaussianStepLaw`) this is the Bellman
+recursion of the put on a grid of dates (`brownianGridPrice`). With the two-point increments of the
 Cox–Ross–Rubinstein tree it is the Bellman price `americanPrice` in the log price, after discounting
 (`exp_mul_americanPrice_crr_eq_walkStoppingValue`). -/
 noncomputable def walkStoppingValue (κ : ℕ → Measure ℝ) (Z : ℕ → ℝ → ℝ) : ℕ → ℕ → ℝ → ℝ

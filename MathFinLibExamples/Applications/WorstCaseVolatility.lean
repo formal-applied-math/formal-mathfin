@@ -50,7 +50,7 @@ price does not move; the volatilities `σ` and `-σ` give the same law.
 
 open MeasureTheory ProbabilityTheory Set MathFinLib
 
-namespace MathFinLibExamples.WorstCaseVolatility
+namespace MathFinLib.Examples.WorstCaseVolatility
 
 /-- The law of the logarithm of the price after one period, from the log-price `p.1` with the
 volatility `p.2`. -/
@@ -140,4 +140,4 @@ theorem exists_scenario_rule (hK : 0 ≤ K) (n : ℕ) {ε : ℝ} (hε : 0 < ε) 
   exact ⟨⟨σ, hσ, hy.symm⟩, hle ((worstPut_mem_Icc B K hK (n + 1) y).2.trans_lt
     (EReal.coe_lt_top K)).ne⟩
 
-end MathFinLibExamples.WorstCaseVolatility
+end MathFinLib.Examples.WorstCaseVolatility

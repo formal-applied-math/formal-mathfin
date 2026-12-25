@@ -276,7 +276,9 @@ theorem continuous_integral_generatorIntegrand (hf' : Continuous f') (hf'' : Con
 theorem lintegral_runningSup_ne_top : ∫⁻ ω, runningSup (fun s ↦ X s ω) T ∂μ ≠ ∞ := by
   obtain ⟨Cβ, hβ⟩ := h.bdd_drift
   obtain ⟨Cδ, hδ⟩ := h.bdd_diffusion
-  exact h.ito.lintegral_runningSup_ne_top h.continuous_noise h.integrable_init hβ hδ
+  exact h.ito.lintegral_runningSup_ne_top h.continuous_noise h.integrable_init
+    (by simpa only [pow_one] using lintegral_setLIntegral_eNorm_pow_ne_top_of_bound (μ := μ) hβ T 1)
+    fun j ↦ lintegral_setLIntegral_eNorm_pow_ne_top_of_bound (hδ j) T 2
 
 /-- The process is integrable at each time of the horizon. -/
 theorem integrable {s : ℝ≥0} (hs : s ≤ T) : Integrable (X s) μ :=
@@ -312,7 +314,9 @@ theorem integral_comp_eq (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDe
     exact (norm_le_norm_sub_add _ (f 0)).trans (add_le_add h3 le_rfl)
   have key := (h.ito.integral_comp_eq h.continuous_noise (hm h.continuous_state h.measurable_state)
     (hm h.continuous_drift h.measurable_drift)
-    (fun j ↦ hm (h.continuous_diffusion j) (h.measurable_diffusion j)) hβ hδ h2
+    (fun j ↦ hm (h.continuous_diffusion j) (h.measurable_diffusion j))
+    (by simpa only [pow_one] using lintegral_setLIntegral_eNorm_pow_ne_top_of_bound (μ := μ) hβ T 1)
+    (fun j ↦ lintegral_setLIntegral_eNorm_pow_ne_top_of_bound (hδ j) T 2) h2
     (by simpa only [hd] using hg1) (by simpa only [hd, hd'] using hg2) hX0 hs).2
   simpa only [hd, hd', generatorIntegrand] using key
 

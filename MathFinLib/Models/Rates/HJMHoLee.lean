@@ -8,6 +8,7 @@ module
 public import MathFinLib.Models.Rates.HJMDeterministicVol
 public import MathFinLib.Models.Rates.HJMDriftCondition
 public import MathFinLib.Models.Rates.HoLeeBondPrice
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
 
 /-!
 # The Ho–Lee model as an HJM model
@@ -75,9 +76,7 @@ JEL E43, MSC 91G30
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable
-  (trimMeasureT timeMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
+open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -87,83 +86,49 @@ namespace HJM
 open ItoIntegralL2 WienerIntegralL2 WienerIntegralIto
 open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open FilteredIto.CommonIntegral (itoIntegralCLM)
-open FilteredIto.CommonLocality (itoIntegralCLM_restrictAfterCLM)
 
 section Constant
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-- **The constant `σ` as an element of `L²((0,H])`.** -/
+/-- **The constant `σ` as an element of `L²((0,H])`**: `σ` times the indicator of the whole
+window. -/
 noncomputable def constKernel (H : ℝ≥0) (σ : ℝ) : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) H)) :=
-  (memLp_const σ : MemLp (fun _ : ℝ ↦ σ) 2 (volume.restrict (Ioc (0 : ℝ) H))).toLp fun _ ↦ σ
+  σ • stepIndicatorLp H (StepIndex.whole H)
 
 lemma coeFn_constKernel (H : ℝ≥0) (σ : ℝ) :
-    ⇑(constKernel H σ) =ᵐ[volume.restrict (Ioc (0 : ℝ) H)] fun _ ↦ σ :=
-  MemLp.coeFn_toLp _
+    ⇑(constKernel H σ) =ᵐ[volume.restrict (Ioc (0 : ℝ) H)] fun _ ↦ σ := by
+  filter_upwards [Lp.coeFn_smul σ (stepIndicatorLp H (StepIndex.whole H)),
+    stepIndicatorLp_whole_ae_eq_one H] with x h1 h2
+  rw [constKernel, h1, Pi.smul_apply, h2, smul_eq_mul, mul_one]
 
 /-- **The Itô integral process of a constant** is `σ (B_t − B_0)` almost surely, for `t ≤ H`.
-The deterministic embedding of `σ 𝟙_{(0,H]}` agrees up to `t` with that of the step `σ 𝟙_{(0,t]}`
-(`itoProcessCLM` is the terminal integral of the integrand truncated at `t`,
-`itoIntegralCLM_restrictAfterCLM`), whose Wiener integral is the Brownian increment. -/
+It is the conditional expectation at `t` of the integral over `(0,H]`, which is `σ B_H`
+(`itoIntegralCLM_const`), and `B` is a martingale. -/
 theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
     (hBmeas : ∀ t, Measurable (B t)) (H : ℝ≥0) (σ : ℝ) {t : ℝ≥0} (ht : t ≤ H) :
     itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t
         (detEmbed (μ := μ) H hBmeas (constKernel H σ))
       =ᵐ[μ] fun ω ↦ σ * (B t ω - B 0 ω) := by
-  obtain ⟨i, hi⟩ : ∃ i : WienerIntegralL2.StepIndex H, i.1 = ((0 : ℝ≥0), t) :=
-    ⟨⟨(0, t), zero_le, ht⟩, rfl⟩
-  have e1 : i.1.1 = 0 := by rw [hi]
-  have e2 : i.1.2 = t := by rw [hi]
-  set φ := detEmbed (μ := μ) H hBmeas (constKernel H σ) with hφ
-  set g : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) H)) := σ • stepIndicatorLp H i with hg
-  have hproc : itoProcessCLM (hB.isFilteredPreBrownian hBmeas) H t φ
-      = itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) H
-        (φ - restrictAfterCLM H t φ) := by
-    erw [map_sub, itoIntegralCLM_restrictAfterCLM (hB.isFilteredPreBrownian hBmeas) H t ht
-        φ, sub_sub_cancel]
-  -- `φ - 𝟙_{(t,H]} φ` is the embedding of the step `σ 𝟙_{(0,t]}`
-  have hgc : ⇑g =ᵐ[volume.restrict (Ioc (0 : ℝ) H)]
-      fun x ↦ σ * i.interval.indicator (fun _ ↦ (1 : ℝ)) x := by
-    have h2 : (stepIndicatorLp H i : ℝ → ℝ) =ᵐ[volume.restrict (Ioc (0 : ℝ) H)]
-        (i.interval).indicator fun _ ↦ (1 : ℝ) := indicatorConstLp_coeFn
-    filter_upwards [Lp.coeFn_smul σ (stepIndicatorLp H i), h2] with x h1 h3
-    rw [hg, h1, Pi.smul_apply, h3, smul_eq_mul]
-  have hDg := coeFn_detEmbed (μ := μ) H hBmeas hgc
-  have hDφ := coeFn_detEmbed (μ := μ) H hBmeas (coeFn_constKernel H σ)
-  have hsub : φ - restrictAfterCLM H t φ = detEmbed (μ := μ) H hBmeas g := by
+  have : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
+  have hφ : detEmbed (μ := μ) H hBmeas (constKernel H σ)
+      = Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ := by
     refine Lp.ext ?_
-    filter_upwards [Lp.coeFn_sub φ (restrictAfterCLM H t φ),
-      coeFn_restrictAfterCLM H t φ, hDφ, hDg,
-      ae_fst_mem_Ioc_trimMeasureT (μ := μ) H (natFiltration hBmeas)] with p h1 h2 h3 h4 h5
-    have h3' : φ p = σ := h3
-    rw [h1, Pi.sub_apply, h2, h3', h4]
-    have hint : i.interval = Ioc 0 (t : ℝ) := by
-      simp only [WienerIntegralL2.StepIndex.interval, WienerIntegralL2.StepIndex.lo,
-        WienerIntegralL2.StepIndex.hi, e1, e2, NNReal.coe_zero]
-    by_cases hpt : t < p.1
-    · have hn : (p.1 : ℝ) ∉ i.interval := by
-        rw [hint]
-        exact fun h ↦ absurd h.2 (not_le.2 (NNReal.coe_lt_coe.2 hpt))
-      rw [if_pos hpt, Set.indicator_of_notMem hn]
-      ring
-    · have hm : (p.1 : ℝ) ∈ i.interval := by
-        rw [hint]
-        exact ⟨NNReal.coe_pos.2 h5.1, NNReal.coe_le_coe.2 (not_lt.1 hpt)⟩
-      rw [if_neg hpt, Set.indicator_of_mem hm]
-      ring
-  have hW : itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) H (detEmbed (μ := μ) H hBmeas g)
-      = σ • wienerIncrementLp B hB i :=
-    calc itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) H (detEmbed (μ := μ) H hBmeas g)
-        = wienerIntegralLp B hB H g :=
-          (DFunLike.congr_fun (wienerIntegralLp_eq_itoIntegralCLM hB H hBmeas) g).symm
-      _ = σ • wienerIncrementLp B hB i := by
-          rw [hg, map_smul, wienerIntegralLp_stepIndicator]
-  rw [hproc, hsub, hW]
-  have h2 : (wienerIncrementLp B hB i : Ω → ℝ) =ᵐ[μ] fun ω ↦ B i.1.2 ω - B i.1.1 ω :=
-    (memLp_increment hB i.1.1 i.1.2).coeFn_toLp
-  filter_upwards [Lp.coeFn_smul σ (wienerIncrementLp B hB i), h2] with ω h1 h3
-  rw [h1, Pi.smul_apply, smul_eq_mul, h3, e1, e2]
+    filter_upwards [coeFn_detEmbed (μ := μ) H hBmeas (coeFn_constKernel H σ),
+      Lp.coeFn_const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ] with p h1 h2
+    rw [h1, h2, Function.const_apply]
+  have hint : ⇑(itoIntegralCLM this H
+      (Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ)) =ᵐ[μ] σ • B H :=
+    itoIntegralCLM_const this σ H
+  rw [hφ]
+  filter_upwards [FilteredIto.CommonProcessGeneral.itoProcessCLM_ae_eq_condExp this H t
+      (Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ),
+    condExp_congr_ae (m := natFiltration hBmeas t) hint,
+    condExp_smul (μ := μ) σ (B H) (natFiltration hBmeas t),
+    (IsPreBrownianReal.isMartingale B (natFiltration hBmeas) μ).condExp_ae_eq ht,
+    hB.eval_zero_ae_eq_zero] with ω h1 h2 h3 h4 h5
+  rw [h1, h2, h3, Pi.smul_apply, h4, h5, sub_zero, smul_eq_mul]
 
 end Constant
 

@@ -41,7 +41,7 @@ The two-step market and strike are illustrative. The American hedge follows Shre
 
 @[expose] public section
 
-namespace MathFinLibExamples.AmericanPutHedge
+namespace MathFinLib.Examples.AmericanPutHedge
 
 open MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -252,4 +252,4 @@ theorem statewise_initialCapital_ge_one {x : ℝ} {φ C : ℕ → Bool → ℝ}
 
 end NullState
 
-end MathFinLibExamples.AmericanPutHedge
+end MathFinLib.Examples.AmericanPutHedge

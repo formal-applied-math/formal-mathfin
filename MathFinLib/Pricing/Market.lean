@@ -608,6 +608,19 @@ def withNumeraire (M : Market ι Ω) (N : ℝ≥0 → Ω → ℝ) (hN : ∀ t ω
     (hNa : StronglyAdapted M.𝓕 N) : Market ι Ω :=
   { M with numeraire := N, numeraire_pos := hN, numeraire_adapted := hNa }
 
+/-- **A traded asset as numéraire**: the market in which the asset `i₀`, of strictly positive
+price, is the numéraire, and the old numéraire is traded in its place. -/
+def exchangeNumeraire [DecidableEq ι] (M : Market ι Ω) (i₀ : ι) (h₀ : ∀ t ω, 0 < M.asset i₀ t ω) :
+    Market ι Ω :=
+  { M.withNumeraire (M.asset i₀) h₀ (M.asset_adapted i₀) with
+    asset := Function.update M.asset i₀ M.numeraire
+    asset_adapted := fun i ↦ by
+      rcases eq_or_ne i i₀ with h | h
+      · rw [h, Function.update_self]
+        exact M.numeraire_adapted
+      · rw [Function.update_of_ne h]
+        exact M.asset_adapted i }
+
 /-- **The price is invariant under the change of numéraire.** Replace the numéraire `B` of `M` by
 a strictly positive adapted `N`, with deterministic initial values `B 0 = b₀` and `N 0 = n₀`. The
 new market prices a payment at `T` under the numéraire measure `Q^N`, of density

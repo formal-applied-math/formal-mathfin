@@ -9,34 +9,18 @@ public import MathFinLib.Pricing.ContractHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 
 /-!
-# The European call under Black–Scholes is replicated by a holding in the price
+# The call on the Black–Scholes path as a square-integrable claim on the Brownian filtration
 
-`Pricing/ContractHedge.lean` proves, for every fixed-dated contract of the language with
-square-integrable discounted cash flows, that the cash flows are `value + ∫₀ᵀ ψ dS` for a unique
-holding `ψ` in the Brownian price `S = S₀ + (vol●B)`. This file instantiates it at the reified
-`europeanCall K T` on the Black–Scholes path `pathAssets S₀ r σ B`: the cash flow is the discounted
-payoff `e^{−rT} max (S_T − K) 0`, the initial wealth of the hedge is the Black–Scholes price
-`bsCallPrice K r σ S₀ T` (`value_europeanCall_pathAssets`), and the one new input is that the call
-payoff
+Two facts that the hedges of the European call use: the Black–Scholes path `pathAssets S₀ r σ B`
+is adapted to the filtration of `B`, and the discounted call payoff `e^{−rT} max (S_T − K) 0` on it
 is square-integrable, because the lognormal terminal price is (`memLp_two_bsTerminal`).
-
-## Scope
-
-The price `S` in which the hedge is held is the Itô price `S₀ + (vol●B)` for **any** volatility
-`vol` square-integrable against `dt ⊗ μ` and almost everywhere nonzero; here it is not shown to be
-the discounted Black–Scholes stock. That identification, for `vol = σ e^{−ru}S_u`, is
-`BlackScholesStockHedge`. Nothing here identifies the holding `ψ` with the delta `Φ(d₁)` of
-`europeanCall_deltaHedge`; for the stock's own volatility that is
-`europeanCall_hedge_in_stock_eq_delta` (`BlackScholesStockDelta`). What both hedges share is the
-capital they start from, the contract's value `bsCallPrice K r σ S₀ T`.
+`BlackScholesStockHedge` uses them to replicate the call in the discounted stock.
 
 ## Main results
 
 * `BlackScholes.measurable_pathAssets_natFiltration`: the Black–Scholes path is adapted to the
   Brownian filtration.
 * `BlackScholes.memLp_two_europeanCall_pathPV`: the discounted call payoff is square-integrable.
-* `BlackScholes.europeanCall_hedge_in_price`: the discounted call payoff is
-  `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ dS` almost surely for a unique holding `ψ` in the price.
 
 ## References
 
@@ -46,8 +30,8 @@ capital they start from, the contract's value `bsCallPrice K r σ S₀ T`.
 
 ## Tags
 
-replication, hedging strategy, European call, Black–Scholes price, complete market,
-martingale representation, MSC 91G20, MSC 60H05, JEL G13
+European call, Black–Scholes model, Brownian filtration, square-integrability, MSC 91G20,
+MSC 60H05, JEL G13
 -/
 
 @[expose] public section
@@ -108,37 +92,5 @@ theorem memLp_two_europeanCall_pathPV {μ : Measure Ω} [IsProbabilityMeasure μ
     abs_of_nonneg (mul_nonneg (Real.exp_pos _).le (le_max_right _ _)),
     abs_of_nonneg (mul_nonneg (Real.exp_pos _).le hS)]
   exact mul_le_mul_of_nonneg_left (max_le (by linarith) hS) (Real.exp_pos _).le
-
-/-- **The Black–Scholes call price is the initial capital of a replicating holding in a Brownian
-price.** Let `B` be a Brownian motion with continuous paths under `μ`, `S = S₀ + (vol●B)` a
-discounted price with volatility `vol ≠ 0` a.e., and `S₀, K, σ, T > 0`. The discounted payoff of
-`europeanCall K T` on the Black–Scholes path `pathAssets S₀ r σ B` is
-
-  `bsCallPrice K r σ S₀ T + ∫₀ᵀ ψ dS`  almost surely
-
-for a **unique** holding `ψ` in the price: the contract's value, which is the call price
-(`value_europeanCall_pathAssets`), is the capital the hedge starts from. The price `S` is not
-the stock; for the hedge in the discounted stock itself see `BlackScholesStockHedge`. -/
-theorem europeanCall_hedge_in_price {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
-    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω) {T : ℝ≥0} (hT : 0 < (T : ℝ))
-    {S_0 K r σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ)
-    (vol : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
-    (hvol : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), (vol : ℝ≥0 × Ω → ℝ) z ≠ 0) :
-    ∃! ψ : Lp ℝ 2 (bracketMeasure (μ := μ) T vol),
-      (fun ω ↦ (europeanCall K T).pathPV (fun u ↦ Real.exp (-r * u))
-          (scenarioAt (pathAssets S_0 r σ B) ω)) =ᵐ[μ]
-        fun ω ↦ bsCallPrice K r σ S_0 T + (itoIntegralAgainstCLM
-          (hB.isFilteredPreBrownian hBmeas) T vol ψ : Ω → ℝ) ω := by
-  have hfix : (europeanCall K T).FixedDated := by simp [europeanCall, Contract.FixedDated]
-  have hobs : ∀ p ∈ (europeanCall K T).obsList, p.2 ≤ T := by
-    simp [europeanCall, europeanCallPayoff, Contract.obsList, Payoff.obsList]
-  have hdates : ∀ t ∈ (europeanCall K T).dates, t ≤ T := by
-    simp [europeanCall, Contract.dates]
-  have h := Contract.exists_unique_hedge_in_price hB hBmeas hBcont T vol hvol hfix
-    (D := fun u _ ↦ Real.exp (-r * u)) (X := pathAssets S_0 r σ B) (fun _ ↦ measurable_const)
-    (measurable_pathAssets_natFiltration hBmeas S_0 r σ) hobs hdates
-    (memLp_two_europeanCall_pathPV hB hBmeas hT hS₀ hK hσ)
-  rwa [value_europeanCall_pathAssets hB hT] at h
 
 end MathFinLib.Contracts.BlackScholes

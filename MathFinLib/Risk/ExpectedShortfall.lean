@@ -22,10 +22,10 @@ expected shortfall is the minimum of the one-parameter objective
   `g(c) = c + (1 − α)⁻¹ E[(X − c)⁺]`,
 
 and that the minimum is attained at `c = VaR_α(X)` (`isLeast_rockafellarUryasev`,
-`rockafellarUryasev_valueAtRisk`). The Gaussian case is `Risk/RockafellarUryasev.lean`;
-this file proves it for every integrable loss, atoms included.
+`rockafellarUryasev_valueAtRisk`). This file proves it for every integrable
+loss, atoms included; the Gaussian case, `Risk/RockafellarUryasev.lean`, follows from it.
 
-The proof is the Gaussian file's pointwise certificate, moved to quantile coordinates. Under the
+The proof is a pointwise certificate in quantile coordinates. Under the
 quantile transform `E[(X − c)⁺] = ∫₀¹ (q(u) − c)⁺ du` with `q = VaR_·(X)`, and pointwise
 
   `(q(u) − c)⁺ ≥ (q(u) − c) · 𝟙{u > α}`,

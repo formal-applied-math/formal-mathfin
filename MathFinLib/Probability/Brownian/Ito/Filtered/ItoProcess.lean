@@ -350,21 +350,6 @@ open ItoLocalMartingale AdaptedDrift
 
 variable {X a : ℝ≥0 → Ω → ℝ} {σ : J → ℝ≥0 → Ω → ℝ}
 
-/-- The integral of a predictable rate that is integrable on `(0, T]`, stopped at `T`, is a
-continuous process of finite variation. -/
-theorem isFiniteVariationProcess_driftPath_min {b : ℝ≥0 → Ω → ℝ} (hb : IsStronglyPredictable ℱ b)
-    (hbi : ∀ ω, IntegrableOn (fun s ↦ b s ω) (Ioc 0 T) timeMeasure) :
-    IsFiniteVariationProcess ℱ fun t ω ↦ driftPath b (min t T) ω where
-  adapted t := (stronglyAdapted_driftPath_of_isStronglyProgressive hb.isStronglyProgressive
-    (min t T)).mono (ℱ.mono (min_le_left t T))
-  continuous ω := continuous_setIntegral_Ioc_min_timeMeasure (hbi ω)
-  zero ω := by
-    show driftPath b (min 0 T) ω = 0
-    rw [min_eq_left zero_le, driftPath_zero]
-  boundedVariation ω := DriftUniqueness.locallyBoundedVariationOn_driftPath_comp
-    (τ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min_right T h) fun t ↦
-      (hbi ω).mono_set (Ioc_subset_Ioc_right (min_le_right t T))
-
 /-- **The noise of an Itô process is a continuous local martingale.** For `dX = a dt + ∑ⱼ σⱼ dBʲ` on
 `[0, T]` there is a continuous local martingale `M` from `0`, frozen after `T`, with
 `X_t = X_0 + ∫_0^t a ds + M_t` for all `t ≤ T`, almost surely. -/

@@ -274,8 +274,12 @@ theorem isLocalMartingale_stoppedProcess_congr {X Y : ℝ≥0 → Ω → ℝ} {�
 
 /-! ### σ-martingales -/
 
-/-- `X` is a **σ-martingale**: an integrator such that `∫ φ dX` is a local martingale for some
-bounded predictable `φ` which is positive everywhere. The starting value `X 0` is free.
+/-- `X` is a **σ-martingale**: an integrator with an integral operator `I`, such that `∫ φ dX = I φ`
+is a local martingale for some bounded predictable `φ` which is positive everywhere. The starting
+value `X 0` is free.
+
+The integral is part of the definition: on a filtration that is not complete an integrator need not
+have one, and the function `stochInt` is then the process `0`, which is a local martingale.
 
 The sources take `X 0 = 0` and a martingale or local martingale `M` with `X = ∫ K dM`
 (`isSigmaMartingale_iff_exists_isVectorIntegral`), or predictable sets on which `X` is a uniformly
@@ -284,8 +288,9 @@ martingales (`isSigmaMartingale_iff_exists_iUnion`). The equivalences need a fin
 complete filtration. -/
 structure IsSigmaMartingale (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (X : ℝ≥0 → Ω → ℝ) : Prop where
   isIntegrator : IsIntegrator 𝓕 P X
-  exists_integrand : ∃ φ : ℝ≥0 × Ω → ℝ, StronglyMeasurable[𝓕.predictable] φ ∧ (∀ z, 0 < φ z) ∧
-    (∃ c, ∀ z, φ z ≤ c) ∧ IsLocalMartingale (stochInt 𝓕 P X φ) 𝓕 P
+  exists_integrand : ∃ (I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ) (φ : ℝ≥0 × Ω → ℝ),
+    IsIntegralOperator 𝓕 P X I ∧ StronglyMeasurable[𝓕.predictable] φ ∧ (∀ z, 0 < φ z) ∧
+      (∃ c, ∀ z, φ z ≤ c) ∧ IsLocalMartingale (I φ) 𝓕 P
 
 section Complete
 
@@ -324,7 +329,7 @@ theorem isSigmaMartingale_of_ne_zero (hX : IsIntegrator 𝓕 P X)
     @StronglyMeasurable.inf _ _ _ _ 𝓕.predictable _ _ _
       (continuous_abs.comp_stronglyMeasurable hφ) stronglyMeasurable_const
   have h0 (z : ℝ≥0 × Ω) : 0 < min |φ z| 1 := lt_min (abs_pos.2 (hφ0 z)) one_pos
-  exact ⟨hX, _, hK, h0, ⟨1, fun z ↦ min_le_right _ _⟩,
+  exact ⟨hX, _, _, hX.isIntegralOperator_stochInt, hK, h0, ⟨1, fun z ↦ min_le_right _ _⟩,
     isLocalMartingale_stochInt_of_abs_le hX hφ hφb hM hK (c := 1) fun z ↦ by
       rw [abs_of_pos (h0 z), one_mul]
       exact min_le_left _ _⟩
@@ -340,12 +345,23 @@ theorem isSigmaMartingale_of_isLocalMartingale (hX : IsLocalMartingale X 𝓕 P)
 
 namespace IsSigmaMartingale
 
+/-- The integrand of a σ-martingale, with the integral taken as `stochInt`. -/
+private lemma exists_integrand_stochInt (hX : IsSigmaMartingale 𝓕 P X) : ∃ φ : ℝ≥0 × Ω → ℝ,
+    StronglyMeasurable[𝓕.predictable] φ ∧ (∀ z, 0 < φ z) ∧ (∃ c, ∀ z, φ z ≤ c) ∧
+      IsLocalMartingale (stochInt 𝓕 P X φ) 𝓕 P := by
+  obtain ⟨I, φ, hI, hφ, h0, ⟨c, hc⟩, hM⟩ := hX.exists_integrand
+  have hb : IsLocallyBounded 𝓕 P φ :=
+    isLocallyBounded_of_bounded fun z ↦ (abs_of_pos (h0 z)).trans_le (hc z)
+  have hJ := hX.isIntegrator.isIntegralOperator_stochInt
+  exact ⟨φ, hφ, h0, ⟨c, hc⟩, isLocalMartingale_congr_ae hM (hJ.adapted φ hφ hb)
+    (hJ.cadlag φ hφ hb) (hI.ae_eq hJ hφ hb)⟩
+
 /-- The integrand of a σ-martingale and its local martingale. -/
 private lemma exists_integrand' (hX : IsSigmaMartingale 𝓕 P X) : ∃ φ : ℝ≥0 × Ω → ℝ,
     StronglyMeasurable[𝓕.predictable] φ ∧ (∀ z, 0 < φ z) ∧ IsLocallyBounded 𝓕 P φ ∧
       ∀ (K : ℝ≥0 × Ω → ℝ) (c : ℝ), StronglyMeasurable[𝓕.predictable] K →
         (∀ z, |K z| ≤ c * φ z) → IsLocalMartingale (stochInt 𝓕 P X K) 𝓕 P := by
-  obtain ⟨φ, hφ, h0, ⟨c, hc⟩, hM⟩ := hX.exists_integrand
+  obtain ⟨φ, hφ, h0, ⟨c, hc⟩, hM⟩ := hX.exists_integrand_stochInt
   have hb : IsLocallyBounded 𝓕 P φ :=
     isLocallyBounded_of_bounded fun z ↦ (abs_of_pos (h0 z)).trans_le (hc z)
   exact ⟨φ, hφ, h0, hb, fun K c hK hle ↦ isLocalMartingale_stochInt_of_abs_le hX.isIntegrator hφ hb
@@ -605,7 +621,8 @@ private theorem exists_martingale_of_iUnion (hX : IsIntegrator 𝓕 P X) {D : �
 private theorem isSigmaMartingale_of_martingale (hX : IsIntegrator 𝓕 P X)
     (hφ : StronglyMeasurable[𝓕.predictable] φ) (h0 : ∀ z, 0 < φ z) (hc : ∃ c, ∀ z, φ z ≤ c)
     (hM : Martingale (stochInt 𝓕 P X φ) 𝓕 P) : IsSigmaMartingale 𝓕 P X :=
-  ⟨hX, φ, hφ, h0, hc, Martingale.IsLocalMartingale hM (hX.isIntegralOperator_stochInt.cadlag φ hφ <|
+  ⟨hX, _, φ, hX.isIntegralOperator_stochInt, hφ, h0, hc,
+    Martingale.IsLocalMartingale hM (hX.isIntegralOperator_stochInt.cadlag φ hφ <|
     have ⟨_, hc⟩ := hc
     isLocallyBounded_of_bounded fun z ↦ (abs_of_pos (h0 z)).trans_le (hc z))⟩
 
@@ -982,8 +999,8 @@ theorem IsSigmaMartingale.smul_add_measure {Q R : Measure Ω} {X : ℝ≥0 → �
     · exact (Measure.absolutelyContinuous_smul h).add_right _
   have : 𝓕.IsComplete R := .of_absolutelyContinuous hQR
   have : 𝓕.IsComplete (a • Q + b • R) := .of_absolutelyContinuous hQW
-  obtain ⟨φ, hφ, hφ0, ⟨c, hc⟩, hM⟩ := hX.exists_integrand
-  obtain ⟨ψ, hψ, hψ0, ⟨d, hd⟩, hN⟩ := hX'.exists_integrand
+  obtain ⟨φ, hφ, hφ0, ⟨c, hc⟩, hM⟩ := hX.exists_integrand_stochInt
+  obtain ⟨ψ, hψ, hψ0, ⟨d, hd⟩, hN⟩ := hX'.exists_integrand_stochInt
   have hK : StronglyMeasurable[𝓕.predictable] fun z ↦ min (φ z) (ψ z) :=
     @StronglyMeasurable.inf _ _ _ _ 𝓕.predictable _ _ _ hφ hψ
   have h0 (z : ℝ≥0 × Ω) : 0 < min (φ z) (ψ z) := lt_min (hφ0 z) (hψ0 z)

@@ -23,8 +23,6 @@ the usual augmented filtration is a separate verification obligation.
   `ℝ≥0 → ℝ`.
 * `brownianAmericanPut`: the finite-horizon American put value of the constructed Brownian model,
   taken over the rules of the raw natural filtration `brownianFiltration`.
-* `brownianExerciseBoundary`: the in-the-money contact threshold of the canonical Brownian stopping
-  value; it is not assumed positive or smooth.
 
 ## Main results
 
@@ -35,11 +33,6 @@ the usual augmented filtration is a separate verification obligation.
   `max (K - S) 0` and `K`, equals `max (K - S) 0` at horizon `0`, and is monotone in the horizon.
 * `brownianAmericanPut_convexOn_spot`, `brownianAmericanPut_continuousOn_spot`: for `0 ≤ K` and
   `0 ≤ r`, the value is convex and continuous in the spot on `[0, ∞)`.
-* `brownianExerciseBoundary_bounds`, `brownianExerciseBoundary_at_expiry`,
-  `brownianExerciseBoundary_antitone`: for `0 ≤ K` and `0 ≤ r`, the boundary lies in `[0, K]`, is
-  `K` at horizon `0` and is antitone in the horizon.
-* `brownianExerciseBoundary_contact_set`: the spots in `[0, K]` where the value equals `K - S`
-  are exactly `[0, brownianExerciseBoundary K r q σ T]`.
 
 ## Tags
 
@@ -92,30 +85,6 @@ theorem brownianAmericanPut_convexOn_spot {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 
 theorem brownianAmericanPut_continuousOn_spot {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (T : ℝ≥0) :
     ContinuousOn (fun S => brownianAmericanPut K r q σ S T) (Set.Ici 0) :=
   value_continuousOn_spot measurable_brownian_uncurry
-      isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
-
-/-- The in-the-money contact threshold of the canonical Brownian stopping value.
-It is not assumed positive or smooth. Those facts are still to be proved. -/
-noncomputable def brownianExerciseBoundary (K r q σ : ℝ) (T : ℝ≥0) : ℝ :=
-  exerciseThreshold gaussianLimit brownianFiltration brownian K r q σ T
-
-theorem brownianExerciseBoundary_bounds {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (T : ℝ≥0) :
-    0 ≤ brownianExerciseBoundary K r q σ T ∧ brownianExerciseBoundary K r q σ T ≤ K :=
-  threshold_bounds measurable_brownian_uncurry isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
-
-theorem brownianExerciseBoundary_at_expiry {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) :
-    brownianExerciseBoundary K r q σ 0 = K :=
-  threshold_at_expiry measurable_brownian_uncurry isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
-
-theorem brownianExerciseBoundary_antitone {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) :
-    Antitone (brownianExerciseBoundary K r q σ) :=
-  threshold_antitone_horizon measurable_brownian_uncurry
-      isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
-
-theorem brownianExerciseBoundary_contact_set {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (T : ℝ≥0) :
-    {S | 0 ≤ S ∧ S ≤ K ∧ brownianAmericanPut K r q σ S T = K-S} =
-      Set.Icc 0 (brownianExerciseBoundary K r q σ T) :=
-  exerciseSet_eq_interval measurable_brownian_uncurry
       isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

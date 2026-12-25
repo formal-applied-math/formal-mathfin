@@ -8,6 +8,7 @@ module
 public import BrownianMotion.StochasticIntegral.PredictableTime
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Martingales.StochasticInterval
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!
 # The predictable section theorem
@@ -73,11 +74,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtra
 /-- Deterministic measurable sets of times are predictable. -/
 theorem measurableSet_predictable_prod_univ {C : Set ℝ≥0} (hC : MeasurableSet C) :
     MeasurableSet[𝓕.predictable] (C ×ˢ (univ : Set Ω)) := by
-  have h : IsStronglyPredictable 𝓕 fun (t : ℝ≥0) (_ : Ω) ↦ t :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
-      fun _ _ ↦ continuousWithinAt_id
   rw [prod_univ]
-  exact h.measurable hC
+  exact (FilteredIto.isStronglyPredictable_of_time 𝓕 (stronglyMeasurable_id (α := ℝ≥0))).measurable
+    hC
 
 /-- **A stopping time with a predictable graph is a predictable time**, and conversely. -/
 theorem isPredictableTime_iff_measurableSet_graph (hτ : IsStoppingTime 𝓕 τ) :

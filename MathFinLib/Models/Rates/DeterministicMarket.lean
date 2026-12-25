@@ -11,6 +11,7 @@ public import MathFinLib.Models.Rates.DeterministicCurve
 public import MathFinLib.Models.Rates.Immunization
 public import MathFinLib.Models.Rates.ConvexityImmunization
 public import MathFinLib.Models.Rates.ConvexitySensitivity
+public import MathFinLib.Models.Rates.MacaulayModified
 public import MathFinLib.Models.Rates.KeyRateDuration
 
 /-!
@@ -95,6 +96,8 @@ proved here.
   the same markets the market price of the cash flows has derivative `−ModNum(y)` (duration) and
   second derivative `ConvNum(y)` (convexity) in the yield, through
   `price_family_eventuallyEq_bondPriceDisc`.
+* `MathFinLib.Rates.hasDerivAt_price_yield_macaulay`: the same derivative is
+  `−(D_mac/(1+y))·P`, with Macaulay's duration `D_mac`.
 
 ## References
 
@@ -454,6 +457,22 @@ theorem hasDerivAt_price_yield (Q : Measure Ω) [IsProbabilityMeasure Q] (n : �
       (-MathFinLib.modifiedNumerator (Finset.range n) t c y) y :=
   (MathFinLib.hasDerivAt_bondPriceDisc _ t c hy.ne').congr_of_eventuallyEq
     (price_family_eventuallyEq_bondPriceDisc Q n t c M hM hy)
+
+/-- Macaulay's duration as the price sensitivity to the yield: `-dP/dy = D_mac/(1+y) · P`. -/
+theorem hasDerivAt_price_yield_macaulay {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)
+    [IsProbabilityMeasure Q] (n : ℕ) (t : ℕ → ℕ) (c : ℕ → ℝ) {y : ℝ} (M : ℝ → Market ι Ω)
+    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) (hy : 0 < 1 + y)
+    (hP : (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) ≠ 0) :
+    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))
+      (-(macaulayNumerator (Finset.range n) t c y
+          / (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) / (1 + y)
+          * (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))) y := by
+  have h := hasDerivAt_price_yield Q n t c M hM hy
+  rw [modifiedNumerator_eq_macaulayNumerator_div _ _ _ _ hy.ne'] at h
+  have e (N P : ℝ) (hP : P ≠ 0) : N / P / (1 + y) * P = N / (1 + y) := by
+    rw [div_right_comm, div_mul_cancel₀ _ hP]
+  rw [e _ _ hP]
+  exact h
 
 /-- **Convexity, for market prices.** In the same markets, at a yield `y > -1`, the derivative in
 the yield of the market price's derivative is `ConvNum(y) = ∑ tᵢ (tᵢ + 1) cᵢ / (1 + y)^{tᵢ + 2}`:

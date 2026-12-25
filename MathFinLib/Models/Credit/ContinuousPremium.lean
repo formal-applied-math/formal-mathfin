@@ -30,6 +30,8 @@ uses the model's survival theorem.
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], credit default swaps.
 * [D. Lando, *Credit Risk Modeling: Theory and Applications*][Lando2004], §8.1.1.
+* [R. A. Jarrow and S. M. Turnbull, *Pricing derivatives on financial securities subject to credit
+  risk*][JarrowTurnbull]
 
 ## Tags
 

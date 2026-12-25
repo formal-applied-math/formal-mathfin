@@ -215,8 +215,9 @@ theorem ito_levy_formula [IsFiniteMeasure P] [𝓕.IsComplete P]
   ring
 
 /-- **The Itô–Lévy formula in time and space, general form.** The hypotheses are those of
-`ito_levy_formula`, except that `f (s, y)` is once continuously differentiable in the time
-`s ∈ [0, T]` and twice in `y ∈ D`, and that all paths of `X` stay in `D` with their left limits.
+`ito_levy_formula`, except that `f (s, y)` is of class `C^{1,2}` for `s ∈ [0, T]` and `y ∈ D`, with
+the derivatives `f_t`, `f_x` and `f_xx` (`HasC12On`), and that all paths of `X` stay in `D` with
+their left limits.
 Then almost surely, for all `t ≤ T` at once,
 `f (t, X_t) = f (0, X_0) + ∫₀ᵗ ∂ₛf (s, X_s) ds + ∑ᵢ ∫ ∂ᵢf (s, X_{s-}) dYᵢ`
 `+ ½ ∑ᵢⱼ ∫ ∂ᵢⱼf (s, X_{s-}) d[Yᵢ, Yⱼ] + ∑_{0 < s ≤ t} [f (s, X_s) - f (s, X_{s-})]`.
@@ -227,21 +228,22 @@ theorem ito_levy_formula_time [IsFiniteMeasure P] [𝓕.IsComplete P]
     (hL : ∀ i j, IsIntegralOperator 𝓕 P (covariation (I i) (I j) (Y i) (Y j)) (L i j))
     (hX : ∀ i, StronglyAdapted 𝓕 (X i)) (hXc : ∀ i ω, IsCadlag (X i · ω))
     (hXe : ∀ i, ∀ᵐ ω ∂P, ∀ t, X i t ω = Y i t ω + V i t ω)
-    (hD : IsOpen D) {T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ} (hf : IsC12On f f_t D T)
+    (hD : IsOpen D) {T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ}
+    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,
       Summable (fun s : Ioc 0 t ↦
         f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))) ∧
       f (t, (X · t ω)) = f (0, (X · 0 ω)) + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure
-        + ∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω
+        + ∑ i, I i (fun z ↦ f_x i ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + (1 / 2) * ∑ i, ∑ j,
-          L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω
+          L i j (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + ∑' s : Ioc 0 t,
           (f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))) := by
   choose K hK using fun i ↦ (hV i).exists_isIntegralOperator
   obtain ⟨hS, hL'⟩ := isIntegralOperator_add_and_covariation hK hI hY hYc hV hL hX hXc hXe
   have hφ (i : ι) := isPredictable_isLocallyBounded_comp_leftVector (P := P) hX hXc hXD
-    (φ := fun p ↦ pd (fun y ↦ f ((min p.1 T : ℝ≥0), y)) i p.2)
-    ((hf.continuousOn_pd i).comp (f := fun p : ℝ≥0 × (ι → ℝ) ↦ (((min p.1 T : ℝ≥0) : ℝ), p.2))
+    (φ := fun p ↦ f_x i ((min p.1 T : ℝ≥0), p.2))
+    ((hf.continuousOn_space i).comp (f := fun p : ℝ≥0 × (ι → ℝ) ↦ (((min p.1 T : ℝ≥0) : ℝ), p.2))
       (by fun_prop) fun p hp ↦
         ⟨⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right _ _)⟩, hp.2⟩)
   filter_upwards [ito_formula_cadlag_continuousPart hS hX hXc hL' hD hf hXD,
@@ -399,27 +401,24 @@ theorem ito_levy_formula_time_real [IsProbabilityMeasure P] [𝓕.IsComplete P]
         + ∑' s : Ioc 0 t, (f (s : ℝ≥0) (X s ω) - f (s : ℝ≥0) (leftProcess X (s, ω))) := by
   obtain ⟨Y, I, L, hY, hYc, hYe, hI, hL, hIL⟩ :=
     exists_isIntegralOperator_itoProcess hW hWc hJ hb hbb hσ hσb (hX 0)
-  -- the same function on `Unit → ℝ`, and its partial derivatives
-  obtain ⟨hf, hd⟩ := HasC12On.isC12On (t := T) (D := (fun y : Unit → ℝ ↦ y ()) ⁻¹' D)
-    (hD.preimage (continuous_apply ())) (HasC12On.of_scalar (U := Icc 0 (T : ℝ) ×ˢ D)
+  have hT (s : ℝ≥0) : ((min s T : ℝ≥0) : ℝ) ∈ Icc 0 (T : ℝ) :=
+    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right s T)⟩
+  -- the same function on `Unit → ℝ`
+  have hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
+      (Icc 0 (T : ℝ) ×ˢ ((fun y : Unit → ℝ ↦ y ()) ⁻¹' D)) :=
+    HasC12On.of_scalar (f := f) (f_t := f_t) (f_x := f_x) (f_xx := f_xx)
+      (U := Icc 0 (T : ℝ) ×ˢ D)
       (fun p hp ↦ by
         rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
         exact hf_t p.1 hp.1 p.2 hp.2)
       (fun p hp ↦ hf_x p.1 hp.1 p.2 hp.2) (fun p hp ↦ hf_xx p.1 hp.1 p.2 hp.2) hfc hf_tc hf_xc
-      hf_xxc)
-  have hT (s : ℝ≥0) : ((min s T : ℝ≥0) : ℝ) ∈ Icc 0 (T : ℝ) :=
-    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right s T)⟩
-  have h1 (z : ℝ≥0 × Ω) : pd (fun y : Unit → ℝ ↦ f (min z.1 T : ℝ≥0) (y ())) ()
-      (leftVector (fun _ : Unit ↦ X) z) = f_x (min z.1 T : ℝ≥0) (leftProcess X z) :=
-    (hd _ (hT z.1) _ (hXD z.1 z.2).2).1 ()
-  have h2 (z : ℝ≥0 × Ω) : pd2 (fun y : Unit → ℝ ↦ f (min z.1 T : ℝ≥0) (y ())) () ()
-      (leftVector (fun _ : Unit ↦ X) z) = f_xx (min z.1 T : ℝ≥0) (leftProcess X z) :=
-    (hd _ (hT z.1) _ (hXD z.1 z.2).2).2 () ()
+      hf_xxc
   have h3 := ito_levy_formula_time (X := fun _ : Unit ↦ X) (I := fun _ ↦ I) (L := fun _ _ ↦ L)
     (fun _ ↦ hI) (fun _ ↦ hY) (fun _ ↦ hYc) (fun _ ↦ hV) (fun _ _ ↦ hL) (fun _ ↦ hX)
     (fun _ ↦ hXc) (fun _ ↦ by filter_upwards [hXe, hYe] with ω h1 h2 t; rw [h1 t, h2 t])
     (hD.preimage (continuous_apply ())) hf hXD
-  simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, h1, h2] at h3
+  simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, leftVector] at h3
   -- the integrands are predictable and locally bounded
   have hu {u : ℝ → ℝ → ℝ} (hu : ContinuousOn (uncurry u) (Icc 0 (T : ℝ) ×ˢ D)) :
       StronglyMeasurable[𝓕.predictable] (fun z ↦ u (min z.1 T : ℝ≥0) (leftProcess X z)) ∧
@@ -447,7 +446,6 @@ theorem ito_levy_formula_time_real [IsProbabilityMeasure P] [𝓕.IsComplete P]
     setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ by simp only [h10 hs]
   refine ⟨h9.1.congr_fun h11 measurableSet_Ioc, (h3 t ht).1, (h3 t ht).2.trans ?_⟩
   rw [← setIntegral_congr_fun measurableSet_Ioc h11, h9.2, h12, (h4 t).1, (h5 t).2]
-  simp only [leftVector]
   ring!
 
 end ItoProcess

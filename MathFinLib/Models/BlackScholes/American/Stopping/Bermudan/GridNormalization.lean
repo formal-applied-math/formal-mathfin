@@ -15,8 +15,8 @@ over each step. Both are unchanged by the Black--Scholes normalization.
 ## Main results
 
 * `cappedGridTime_scale`: `cappedGridTime (a*T) (a*δ) i = a * cappedGridTime T δ i`.
-* `brownianGridMarkovAux_scale`: for `0 ≤ K`, drift and variance rescaled by `a` and rewards
-  related by `Z i (x+d) = K * Z' i x`, the grid recursion for `Z` at `x+d` is `K` times that
+* `walkStoppingValue_gaussianStepLaw_scale`: for `0 ≤ K`, drift and variance rescaled by `a` and
+  rewards related by `Z i (x+d) = K * Z' i x`, the grid recursion for `Z` at `x+d` is `K` times that
   for `Z'` on the grid scaled by `a`.
 * `discountedLogPayoff_scale`: for `0 < K` and `k*a = r`, the discounted log payoff at
   `x + log K` is `K` times the strike-`1`, rate-`k` payoff at time `a*t`.
@@ -43,35 +43,27 @@ theorem cappedGridTime_scale (a T δ : ℝ≥0) (i : ℕ) :
   congr 1
   ring
 
-theorem brownianGridMarkovAux_scale {Z Z' : ℕ → ℝ → ℝ} {K d β β' σ σ' : ℝ}
+theorem walkStoppingValue_gaussianStepLaw_scale {Z Z' : ℕ → ℝ → ℝ} {K d β β' σ σ' : ℝ}
     {a : ℝ≥0} (hK : 0 ≤ K) (hβ : β' * (a : ℝ) = β) (hσ : σ' ^ 2 * (a : ℝ) = σ ^ 2)
     (hZ : ∀ i x, Z i (x + d) = K * Z' i x) (T δ : ℝ≥0) (n i : ℕ) (x : ℝ) :
-    brownianGridMarkovAux Z (cappedGridTime T δ) β σ n i (x+d) =
-      K*brownianGridMarkovAux Z' (cappedGridTime (a*T) (a*δ)) β' σ' n i x := by
+    walkStoppingValue (gaussianStepLaw β σ (cappedGridTime T δ)) Z n i (x+d) =
+      K*walkStoppingValue (gaussianStepLaw β' σ' (cappedGridTime (a*T) (a*δ))) Z' n i x := by
+  have hlaw : gaussianStepLaw β' σ' (cappedGridTime (a*T) (a*δ)) =
+      gaussianStepLaw β σ (cappedGridTime T δ) := by
+    funext j
+    simp only [gaussianStepLaw, cappedGridTime_scale, NNReal.coe_mul, ← mul_sub, ← mul_assoc,
+      hβ, hσ]
+  rw [hlaw]
   induction n generalizing i x with
   | zero => exact hZ i x
   | succ n ih =>
-    have htime : σ'^2*((cappedGridTime (a*T) (a*δ) (i+1) : ℝ)-
-        (cappedGridTime (a*T) (a*δ) i : ℝ)) =
-        σ^2*((cappedGridTime T δ (i+1) : ℝ)-(cappedGridTime T δ i : ℝ)) := by
-      simp only [cappedGridTime_scale,NNReal.coe_mul,← mul_sub,← mul_assoc,hσ]
-    have hdrift : β'*((cappedGridTime (a*T) (a*δ) (i+1) : ℝ)-
-        (cappedGridTime (a*T) (a*δ) i : ℝ)) =
-        β*((cappedGridTime T δ (i+1) : ℝ)-(cappedGridTime T δ i : ℝ)) := by
-      simp only [cappedGridTime_scale,NNReal.coe_mul,← mul_sub,← mul_assoc,hβ]
-    simp only [brownianGridMarkovAux]
-    rw [mul_max_of_nonneg _ _ hK,hZ]
+    simp only [walkStoppingValue]
+    rw [mul_max_of_nonneg _ _ hK, hZ, ← integral_const_mul]
     congr 1
-    rw [htime,hdrift]
-    unfold brownianHeatFlow
-    rw [← integral_const_mul]
-    apply integral_congr_ae
-    apply Eventually.of_forall
-    intro ω
-    convert! ih (i+1) (x+β*((cappedGridTime T δ (i+1) : ℝ)-
-      (cappedGridTime T δ i : ℝ))+brownian
-        (σ^2*((cappedGridTime T δ (i+1) : ℝ)-(cappedGridTime T δ i : ℝ))).toNNReal ω) using 1
-    simp only [add_assoc,add_comm]
+    refine integral_congr_ae (ae_of_all _ fun y => ?_)
+    dsimp only
+    rw [add_right_comm]
+    exact ih (i+1) (x+y)
 
 theorem discountedLogPayoff_scale {K r k : ℝ} {a : ℝ≥0}
     (hK : 0 < K) (hk : k * (a : ℝ) = r) (t : ℝ≥0) (x : ℝ) :
@@ -98,7 +90,7 @@ theorem brownianGridPrice_scale {K r q σ k h : ℝ} {a : ℝ≥0}
     rwa [Real.sq_sqrt zero_le_two]
   unfold brownianGridPrice
   rw [hcount]
-  apply brownianGridMarkovAux_scale hK.le hβ hv
+  apply walkStoppingValue_gaussianStepLaw_scale hK.le hβ hv
   intro i y
   rw [cappedGridTime_scale]
   exact discountedLogPayoff_scale hK hk _ y

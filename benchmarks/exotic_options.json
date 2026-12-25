@@ -62,31 +62,6 @@
       }
     },
     {
-      "id": "mf-chooser-decompose",
-      "name": "Chooser Option Payoff Decomposition (via Put-Call Parity)",
-      "description": "Assuming put-call parity at the chooser date, C − P = S − K' with K' = K e^{-r(T−t)}, the chooser payoff satisfies max(C, P) = C + max(0, K' − S): the call plus a put payoff with strike K'. Parity is a hypothesis of this algebraic identity.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.Chooser\n\nopen Real\nopen MathFinLib\n\ntheorem chooser_via_pcp_thm (C P S K_disc : ℝ) (hPCP : C - P = S - K_disc) :\n    max C P = C + max 0 (K_disc - S) :=\n  MathFinLib.chooser_via_pcp _ _ _ _ hPCP\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Chooser options (Hull 26.7, Rubinstein 1991)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "26.7"
-          },
-          {
-            "key": "Rubinstein1991"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-barrier-inout-parity",
       "name": "Knock-in / Knock-out Barrier Parity (in-out parity)",
       "description": "V_in + V_out = V_vanilla: the barrier-hit event A and its complement partition every path, so the discounted expected payoffs add to the vanilla price. Pure linearity of expectation; needs no barrier density.",
@@ -801,7 +776,7 @@
       "domain": "mathematical_finance",
       "description": "For a continuously monitored Black–Scholes call with no rebate, positive volatility and maturity, 0 < H < S, H ≤ K and constant dividend yield q, the down-and-out value equals the vanilla call value at S less (S/H)^(1−2(r−q)/σ²) times the vanilla value at H²/S. The asset has carry r−q and the payment is discounted at r. The entry also proves spatial scaling of the barrier formula and spatial and time scaling of the vanilla formula.",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem down_out_call_dividend_image {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r q σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)\n        (ContinuousDownOutCall.mk K H T) =\n      bsDivCallPrice K r q σ S T -\n        (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallPrice K r q σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_dividends_eq_image hB hm hH hHS.le hHK hσ hT\n\ntheorem ptDownOutCall_image_form_example {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K) (hH : 0 < H)\n    (hσ : 0 < σ) :\n    ptDownOutCall S K H r r σ T =\n      bsCallFormula K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallFormula K r σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image hS hK hH hσ\n\ntheorem ptDownOutCall_image_form_printed_example {K H r q σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hH : 0 < H) (hσ : 0 < σ) :\n    ptDownOutCall S K H (r - q) r σ T =\n      bsDivCallFormula K r q σ S T\n        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallFormula K r q σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image_printed hS hK hH hσ\n\ntheorem ptDownOutCall_spatial_scaling_example {K H b r σ S T c : ℝ} :\n    ptDownOutCall (c * S) (c * K) (c * H) b r σ T = c * ptDownOutCall S K H b r σ T :=\n  ptDownOutCall_scale\n\ntheorem bsCallFormula_spatial_scaling_example {K r σ S τ c : ℝ} :\n    bsCallFormula (c * K) r σ (c * S) τ = c * bsCallFormula K r σ S τ :=\n  bsCallFormula_scale\n\ntheorem bsCallFormula_time_scaling_example {K r σ S τ c : ℝ} (hc : 0 < c) :\n    bsCallFormula K (c * r) (σ * Real.sqrt c) S (τ / c) = bsCallFormula K r σ S τ :=\n  bsCallFormula_timeScale hc\n"
+        "lean": "import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem down_out_call_dividend_image {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω}\n    {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r q σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S (r - q) σ W)\n        (barrierOption .down .knockOut true K H (le_refl T)) =\n      bsDivCallPrice K r q σ S T -\n        (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallPrice K r q σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_dividends_eq_image hB hm hH hHS.le hHK hσ hT\n\ntheorem ptDownOutCall_image_form_example {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K) (hH : 0 < H)\n    (hσ : 0 < σ) :\n    ptDownOutCall S K H r r σ T =\n      bsCallFormula K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallFormula K r σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image hS hK hH hσ\n\ntheorem ptDownOutCall_image_form_printed_example {K H r q σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)\n    (hH : 0 < H) (hσ : 0 < σ) :\n    ptDownOutCall S K H (r - q) r σ T =\n      bsDivCallFormula K r q σ S T\n        - (S / H) ^ (1 - 2 * (r - q) / σ ^ 2) * bsDivCallFormula K r q σ (H ^ 2 / S) T :=\n  ptDownOutCall_eq_image_printed hS hK hH hσ\n\ntheorem ptDownOutCall_spatial_scaling_example {K H b r σ S T c : ℝ} :\n    ptDownOutCall (c * S) (c * K) (c * H) b r σ T = c * ptDownOutCall S K H b r σ T :=\n  ptDownOutCall_scale\n\ntheorem bsCallFormula_spatial_scaling_example {K r σ S τ c : ℝ} :\n    bsCallFormula (c * K) r σ (c * S) τ = c * bsCallFormula K r σ S τ :=\n  bsCallFormula_scale\n\ntheorem bsCallFormula_time_scaling_example {K r σ S τ c : ℝ} (hc : 0 < c) :\n    bsCallFormula K (c * r) (σ * Real.sqrt c) S (τ / c) = bsCallFormula K r σ S τ :=\n  bsCallFormula_timeScale hc\n"
       },
       "metadata": {
         "chapter": 14,
@@ -834,7 +809,7 @@
       "domain": "mathematical_finance",
       "description": "For positive volatility and maturity, no dividends or rebate, a lower barrier H below the initial spot S, and strike K at least H, continuously monitoring the Black–Scholes stock gives the vanilla call value at S less the call value at the reflected spot H²/S weighted by (H/S)^(2r/σ² − 1). The claim pays at maturity if the stock stayed strictly above the barrier at every date from zero through maturity.",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem continuous_down_out_call {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S r σ W)\n        (ContinuousDownOutCall.mk K H T) =\n      bsCallPrice K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallPrice K r σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_eq_image hB hm hH hHS.le hHK hσ hT\n"
+        "lean": "import MathFinLib.Models.BlackScholes.ContinuousBarrierPrice\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\ntheorem continuous_down_out_call {Ω : Type*} [MeasurableSpace Ω]\n    {Q : Measure Ω} {W : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal W Q) (hm : ∀ t, Measurable (W t))\n    {S K H r σ : ℝ} {T : ℝ≥0} (hH : 0 < H) (hHS : H < S) (hHK : H ≤ K)\n    (hσ : 0 < σ) (hT : 0 < T) :\n    HasCashflows.value Q (fun t _ ↦ Real.exp (-r * t)) (pathAssets S r σ W)\n        (barrierOption .down .knockOut true K H (le_refl T)) =\n      bsCallPrice K r σ S T - (H / S) ^ (2 * r / σ ^ 2 - 1) * bsCallPrice K r σ (H ^ 2 / S) T :=\n  value_continuousDownOutCall_eq_image hB hm hH hHS.le hHK hσ hT\n"
       },
       "metadata": {
         "reference": "Merton (1973), §9, equation (55) with constant barrier and zero rebate. Rubinstein and Reiner (1991), down-and-out call.",

@@ -215,67 +215,6 @@
       }
     },
     {
-      "id": "mf-survival-ccdf-zero",
-      "name": "Survival Function at Age Zero S_X(0)=1",
-      "description": "Ito's ccdfX_0_1: the survival function of the age at death is 1 at age 0, since X > 0 almost surely.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Insurance.SurvivalModel\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib.SurvivalModel\n\n/-- **`S_X(0) = 1`**: everyone is alive at age `0`, since the age at death `X > 0`\nalmost surely — Ito's `ccdfX_0_1`. Re-exports `MathFinLib.SurvivalModel.survivalFunction_zero`. -/\ntheorem survival_at_zero\n    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → ℝ}\n    (hpos : ∀ᵐ ω ∂P, 0 < X ω) :\n    survivalFunction P X 0 = 1 :=\n  MathFinLib.SurvivalModel.survivalFunction_zero hpos\n"
-      },
-      "metadata": {
-        "chapter": 11,
-        "reference": "Yosuke Ito, AFP Actuarial Mathematics, Survival_Model (ccdfX_0_1)",
-        "citations": [
-          {
-            "key": "ItoAFPActuarial"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof, our own design: X > 0 a.e. makes {X > 0} an ae-full event, so P{X>0} = 1 via measure_congr on the ae-equality to univ. The AFP entry (Ito, Actuarial Mathematics, Survival_Model) was consulted as a source and is cited. Axioms-clean.",
-        "provenance": {
-          "source": "afp-actuarial-mathematics",
-          "issue": 112,
-          "upstream": "Yosuke Ito, AFP Actuarial Mathematics (Survival_Model), BSD — consulted as a source, cited"
-        }
-      }
-    },
-    {
-      "id": "mf-insurance-premium-principles",
-      "name": "Classical loaded premium rules and their mean bounds",
-      "description": "For nonnegative loss moments and loadings, each of the expected-value, variance and standard-deviation premium rules gives an amount at least as large as the mean.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Insurance.ActuarialInsurance\n\nopen MathFinLib\n\n/-- The three classical loaded premium principles with nonnegative loadings price at or above the pure premium (the mean loss). -/\ntheorem mf_insurance_premium_principles (μ σ2 σ θ α β : ℝ) (hμ : 0 ≤ μ) (hσ2 : 0 ≤ σ2)\n    (hσ : 0 ≤ σ) (hθ : 0 ≤ θ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :\n    expectedValuePremium θ μ ≥ μ ∧ variancePremium α μ σ2 ≥ μ ∧ stdDevPremium β μ σ ≥ μ :=\n  MathFinLib.premium_ge_mean μ σ2 σ θ α β hμ hσ2 hσ hθ hα hβ\n"
-      },
-      "metadata": {
-        "chapter": 0,
-        "reference": "Kaas, Goovaerts, Dhaene and Denuit (2008), §5.3",
-        "citations": [
-          {
-            "key": "KaasEtAl2008",
-            "locator": "§5.3"
-          }
-        ],
-        "difficulty": "small",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFinLib/Insurance/ActuarialInsurance.lean. Each principle carries its own named bound (expectedValuePremium_ge_mean, variancePremium_ge_mean, stdDevPremium_ge_mean — one-term mul_nonneg certificates); premium_ge_mean bundles them. Re-export from MathFinLib. Axioms-clean. Introduces definitions: expectedValuePremium, variancePremium, stdDevPremium (new-defs review class). The expected-value loading has a separate contract bridge, expectedValuePremium_eq_value_scale. The variance and standard-deviation rules depend on the corresponding loss moments.",
-        "provenance": {
-          "statement_source": "magistral-autoform",
-          "statement_model": "magistral-medium",
-          "source": "leanstral-autoform",
-          "model": "labs-leanstral-1-5",
-          "issue": 85,
-          "new_defs": [
-            "expectedValuePremium",
-            "variancePremium",
-            "stdDevPremium"
-          ],
-          "refined": "signature-bound def arguments + docstrings (docBlame); unused hσ_eq hypothesis and unused Insurance import removed; per-principle lemmas extracted, bundle derived from them"
-        }
-      }
-    },
-    {
       "id": "mf-life-annuity-due-constant-force",
       "name": "Life Annuity-Due Under a Constant Force of Mortality",
       "domain": "mathematical_finance",

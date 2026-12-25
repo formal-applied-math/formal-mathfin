@@ -72,61 +72,30 @@ theorem predictable_mono (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {X : ℝ≥0 → �
   (show StronglyMeasurable[ℱ₁.predictable] (Function.uncurry X) from hX).mono
     (predictable_le hle)
 
-/-- Inclusion of a predictable L² kernel under enlargement of the filtration. -/
-def liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
-    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) :=
-  (memLp_of_memLp_trim (predictable_le hle) (by rw [trim_trim]; exact Lp.memLp f)).toLp f
+/-- Under enlargement of the filtration the identity preserves the measure from the larger
+predictable σ-algebra to the smaller one. -/
+private theorem measurePreserving_id_predictable (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
+    @MeasurePreserving (ℝ≥0 × Ω) (ℝ≥0 × Ω) ℱ₂.predictable ℱ₁.predictable id
+      ((ν.prod μ).trim ℱ₂.predictable_le_prod) ((ν.prod μ).trim ℱ₁.predictable_le_prod) := by
+  refine ⟨measurable_id'' (predictable_le hle), ?_⟩
+  rw [← trim_eq_map (predictable_le hle), trim_trim]
 
-private theorem coeFn_liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
-    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    (liftOfMeasure hle ν f : ℝ≥0 × Ω → ℝ) =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] f :=
-  MemLp.coeFn_toLp _
-
-private theorem liftOfMeasure_add (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
-    (f g : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    liftOfMeasure hle ν (f + g) = liftOfMeasure hle ν f + liftOfMeasure hle ν g := by
-  apply Lp.ext
-  filter_upwards [coeFn_liftOfMeasure hle ν (f + g), coeFn_liftOfMeasure hle ν f,
-    coeFn_liftOfMeasure hle ν g, Lp.coeFn_add (liftOfMeasure hle ν f) (liftOfMeasure hle ν g),
-    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
-      (Lp.coeFn_add f g)]
-    with z hfg hf hg ha he
-  rw [hfg, ha, Pi.add_apply, hf, hg]
-  exact he
-
-private theorem liftOfMeasure_smul (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) (a : ℝ)
-    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
-    liftOfMeasure hle ν (a • f) = a • liftOfMeasure hle ν f := by
-  apply Lp.ext
-  filter_upwards [coeFn_liftOfMeasure hle ν (a • f), coeFn_liftOfMeasure hle ν f,
-    Lp.coeFn_smul a (liftOfMeasure hle ν f),
-    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
-      (Lp.coeFn_smul a f)] with z hsa hf hs he
-  rw [hsa, hs, Pi.smul_apply, hf]
-  exact he
-
-private theorem norm_liftOfMeasure (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
-    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) : ‖liftOfMeasure hle ν f‖ = ‖f‖ := by
-  rw [liftOfMeasure, Lp.norm_toLp, Lp.norm_def]
-  congr 1
-  change eLpNorm (f : ℝ≥0 × Ω → ℝ) 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) = _
-  rw [eLpNorm_trim ℱ₂.predictable_le_prod ((Lp.stronglyMeasurable f).mono (predictable_le hle)),
-    ← eLpNorm_trim ℱ₁.predictable_le_prod (Lp.stronglyMeasurable f)]
-
-/-- Linear isometry implementing enlargement of the predictable `L²` space for a time measure. -/
+/-- Linear isometry implementing enlargement of the predictable `L²` space for a time measure:
+composition with the identity, `Lp.compMeasurePreservingₗᵢ`. -/
 def lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
     Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod) →ₗᵢ[ℝ]
-      Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) where
-  toFun := liftOfMeasure hle ν
-  map_add' := by exact liftOfMeasure_add hle ν
-  map_smul' := by exact liftOfMeasure_smul hle ν
-  norm_map' := by exact norm_liftOfMeasure hle ν
+      Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) :=
+  Lp.compMeasurePreservingₗᵢ ℝ id (measurePreserving_id_predictable hle ν)
+
+private theorem coeFn_lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
+    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
+    (lpLiftOfMeasureLI hle ν f : ℝ≥0 × Ω → ℝ) =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] f :=
+  Lp.coeFn_compMeasurePreserving f (measurePreserving_id_predictable hle ν)
 
 theorem memLp_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
     MemLp (f : ℝ≥0 × Ω → ℝ) 2 (trimMeasureT (μ := μ) T ℱ₂) :=
-  (Lp.memLp (liftOfMeasure hle (timeMeasureT T) f)).ae_eq (coeFn_liftOfMeasure hle _ f)
+  (Lp.memLp (lpLiftOfMeasureLI hle (timeMeasureT T) f)).ae_eq (coeFn_lpLiftOfMeasureLI hle _ f)
 
 /-- Linear isometry implementing enlargement on the finite horizon. -/
 def lpLiftLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) :
@@ -141,7 +110,7 @@ def lpLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
 theorem coeFn_lpLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
     (lpLift hle T f : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasureT (μ := μ) T ℱ₂] f :=
-  coeFn_liftOfMeasure hle (timeMeasureT T) f
+  coeFn_lpLiftOfMeasureLI hle (timeMeasureT T) f
 
 theorem ae_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) {f g : ℝ≥0 × Ω → ℝ}
     (hf : StronglyMeasurable[ℱ₁.predictable] f) (hg : StronglyMeasurable[ℱ₁.predictable] g)
@@ -205,7 +174,7 @@ private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ�
     ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
       (CommonL2.memLp_uncurry_trim (μ := μ) V).coeFn_toLp
   apply Lp.ext
-  exact (coeFn_liftOfMeasure hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V)).trans
+  exact (coeFn_lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V)).trans
     (he.trans (CommonL2.memLp_uncurry_trim (simpleLift hle V)).coeFn_toLp.symm)
 
 /-- A kernel predictable on the smaller filtration has the same full-horizon integral

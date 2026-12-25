@@ -31,6 +31,9 @@ and `MathFinLib.Pricing.DeltaHedging` that the delta hedge of a pricing function
 ## Main results
 
 * `isSelfFinancingPortfolio_iff`: the equation with any Itô differentials of the prices.
+* `IsSelfFinancingPortfolio.reindex`: the prices may be listed in any order.
+* `isSelfFinancing_exchangeNumeraire_iff`: a traded asset of positive price may be taken as the
+  numéraire of the market.
 * `isSelfFinancingPortfolio_const`, `isSelfFinancingPortfolio_elim_const`: constant holdings.
 * `isSelfFinancingPortfolio_elim_iff`, `isSelfFinancingPortfolio_pair_iff`: the equation for
   holdings in assets and in a numéraire, and for one asset and a numéraire.
@@ -92,6 +95,18 @@ theorem IsSelfFinancingPortfolio.congr (h : IsSelfFinancingPortfolio hB T S φ)
     (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
     fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl⟩
   exact Finset.sum_congr rfl fun i _ ↦ by rw [h t ht i]
+
+/-- Self-financing holdings stay self-financing when the prices are listed in another order. -/
+theorem IsSelfFinancingPortfolio.reindex {κ : Type*} [Fintype κ]
+    (h : IsSelfFinancingPortfolio hB T S φ) (e : κ ≃ ι) :
+    IsSelfFinancingPortfolio hB T (fun k ↦ S (e k)) fun k ↦ φ (e k) := by
+  obtain ⟨hφ, b, σ, hS, hV⟩ := h
+  refine ⟨fun k ↦ hφ (e k), fun k ↦ b (e k), fun k ↦ σ (e k), fun k ↦ hS (e k),
+    hV.congr (ae_of_all _ fun ω t _ ↦ ?_) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+    fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_⟩
+  · exact (e.sum_comp fun i ↦ φ i t ω * S i t ω).symm
+  · exact (e.sum_comp fun i ↦ φ i s ω * b i s ω).symm
+  · exact (e.sum_comp fun i ↦ φ i s ω * σ i j s ω).symm
 
 variable (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {b : ι → ℝ≥0 → Ω → ℝ}
   {σ : ι → J → ℝ≥0 → Ω → ℝ}
@@ -231,15 +246,60 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 m
   {B : J → ℝ≥0 → Ω → ℝ}
 
 /-- **Self-financing holdings in a market**: `φⁱ` units of the assets and `ψ` units of the
-numéraire, as holdings in finitely many Itô prices. The Brownian family has its own measure `μ` and
-its own filtration `ℱ`, so that the null events may be added to the information of the market, and
-so that the prices may be read under a pricing measure. The definition does not relate them to the
-market: it speaks of the market if `μ` and `M.P` have the same null events and `ℱ` contains the
-information of the market. -/
-abbrev IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
-    (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop :=
-  IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
-    fun k ↦ k.elim ψ φ
+numéraire, as holdings in finitely many Itô prices, read with a noise of the market. The Brownian
+family has its own measure `μ` and its own filtration `ℱ`, so that the null events may be added to
+the information of the market, and so that the prices may be read under a pricing measure. The two
+are tied to the market: `μ` has the same null events as `M.P`, and `ℱ` contains the information of
+the market. -/
+structure IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
+    (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop
+    extends IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
+      (fun k ↦ k.elim ψ φ) where
+  ac : μ ≪ M.P
+  ac' : M.P ≪ μ
+  le_filtration : M.𝓕 ≤ ℱ
+
+private lemma elim_update_eq_swap [DecidableEq ι] {α : Type*} (a : α) (f : ι → α) (i₀ : ι) :
+    (fun k : Option ι ↦ k.elim (f i₀) (Function.update f i₀ a))
+      = fun k ↦ (Equiv.swap none (some i₀) k).elim a f := by
+  funext k
+  rcases k with _ | i
+  · rw [Equiv.swap_apply_left]
+    rfl
+  · rcases eq_or_ne i i₀ with h | h
+    · subst h
+      rw [Equiv.swap_apply_right]
+      simp
+    · rw [Equiv.swap_apply_of_ne_of_ne (Option.some_ne_none i)
+        (fun e ↦ h (Option.some.inj e))]
+      simp [Function.update_of_ne h]
+
+/-- **A traded asset as the numéraire of a market.** Exchange the numéraire with the asset `i₀`,
+of positive price, and the holdings in the two with them: the holdings are self-financing in the
+new market if and only if they are in the old one. -/
+theorem isSelfFinancing_exchangeNumeraire_iff [DecidableEq ι] {M : Market ι Ω}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {φ : ι → ℝ≥0 → Ω → ℝ} {ψ : ℝ≥0 → Ω → ℝ} {i₀ : ι}
+    (h₀ : ∀ t ω, 0 < M.asset i₀ t ω) :
+    IsSelfFinancing (M.exchangeNumeraire i₀ h₀) hB T (Function.update φ i₀ ψ) (φ i₀) ↔
+      IsSelfFinancing M hB T φ ψ := by
+  have key : IsSelfFinancingPortfolio hB T
+      (fun k : Option ι ↦ k.elim (M.asset i₀) (Function.update M.asset i₀ M.numeraire))
+      (fun k ↦ k.elim (φ i₀) (Function.update φ i₀ ψ)) ↔
+      IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
+        (fun k ↦ k.elim ψ φ) := by
+    rw [elim_update_eq_swap M.numeraire M.asset i₀, elim_update_eq_swap ψ φ i₀]
+    refine ⟨fun h ↦ ?_, fun h ↦ h.reindex _⟩
+    simpa only [Equiv.swap_apply_self] using h.reindex (Equiv.swap none (some i₀))
+  exact ⟨fun h ↦
+      { toIsSelfFinancingPortfolio := key.mp h.toIsSelfFinancingPortfolio
+        ac := h.ac
+        ac' := h.ac'
+        le_filtration := h.le_filtration },
+    fun h ↦
+      { toIsSelfFinancingPortfolio := key.mpr h.toIsSelfFinancingPortfolio
+        ac := h.ac
+        ac' := h.ac'
+        le_filtration := h.le_filtration }⟩
 
 end Market
 

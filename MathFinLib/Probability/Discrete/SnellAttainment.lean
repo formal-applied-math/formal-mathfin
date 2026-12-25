@@ -14,11 +14,12 @@ public import Mathlib.Probability.Process.HittingTime
 
 For an adapted integrable reward `Z` with horizon `N` and `U = snellEnvelope P 𝓕 Set.univ Z N`,
 `condExp_stoppedValue_le_snellEnvelope` bounds the conditional expected reward of every stopping
-time `τ ≥ σ` by `U_σ`, and `snellContact_optimal` attains the bound at `σ = 0` in expectation. Here
-the bound is attained conditionally, and the optimal times are located.
+time `τ ≥ σ` by `U_σ`, and `snellContactOn_univ_optimal` attains the bound at `σ = 0` in
+expectation. Here the bound is attained conditionally, and the optimal times are located.
 
-* **Conditional attainment.** For a stopping time `σ ≤ N`, the first contact `snellContactAfter` of
-  `U` with `Z` at or after `σ` is a stopping time with `σ ≤ τ ≤ N` and
+* **Conditional attainment.** For a stopping time `σ ≤ N`, the first contact `snellContactAfter`
+  (`FiniteBellmanOptimality.lean`) of `U` with `Z` at or after `σ` is a stopping time with
+  `σ ≤ τ ≤ N` and
   `𝔼[Z_τ | 𝓕_σ] = U_σ` almost surely. Together with the optional sampling bound, `U_σ` is the
   essential supremum of `𝔼[Z_τ | 𝓕_σ]` over the stopping times `σ ≤ τ ≤ N`, and the supremum is a
   maximum. The proof is the Doob decomposition `U = M + A`: the compensator `A` is constant between
@@ -31,7 +32,6 @@ the bound is attained conditionally, and the optimal times are located.
 
 ## Main definitions
 
-* `snellContactAfter`: the first index in `[σ, N]` at which the Snell envelope meets the reward.
 * `snellLargestTime`: the first index in `[0, N]` at which the compensator of the Snell envelope
   decreases, `N` if none.
 
@@ -66,82 +66,16 @@ open MeasureTheory ProbabilityTheory Filter Set
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}
 
-/-- The arbitrary-default projection `ℕ∞ → ℕ` returns the natural number of a finite value. -/
-theorem untopA_eq_of_eq_natCast {x : ℕ∞} {k : ℕ} (h : x = k) : x.untopA = k := by
-  subst h
-  rfl
-
-/-- The first index in `[σ, N]` at which the Snell envelope meets the reward, that is at which
-`snellEnvelope P 𝓕 Set.univ Z N i - Z (min i N)` vanishes: the first contact at or after the
-stopping time `σ`, at most `N`. At `σ = 0` it is `snellContact`. -/
-noncomputable def snellContactAfter (P : Measure Ω) (𝓕 : Filtration ℕ ‹MeasurableSpace Ω›)
-    (Z : ℕ → Ω → ℝ) (N : ℕ) (σ : Ω → ℕ∞) : Ω → ℕ := fun ω ↦
-  hittingBtwn (fun i ω ↦ snellEnvelope P 𝓕 Set.univ Z N i ω - Z (min i N) ω) {0}
-    (σ ω).untopA N ω
-
-/-- At `σ = 0` the first contact after `σ` is the first contact. -/
-theorem snellContactAfter_zero (N : ℕ) :
-    snellContactAfter P 𝓕 Z N (fun _ ↦ 0) = snellContact P 𝓕 Z N := rfl
-
-theorem snellContactAfter_le (N : ℕ) (σ : Ω → ℕ∞) (ω : Ω) :
-    snellContactAfter P 𝓕 Z N σ ω ≤ N := hittingBtwn_le ω
-
-theorem snellContactAfter_stopping (ha : Adapted 𝓕 Z) {N : ℕ} {σ : Ω → ℕ∞}
-    (hσ : IsStoppingTime 𝓕 σ) (hσN : ∀ ω, σ ω ≤ N) :
-    IsStoppingTime 𝓕 fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞) := by
-  unfold snellContactAfter
-  refine Adapted.isStoppingTime_hittingBtwn_isStoppingTime hσ hσN (measurableSet_singleton 0) ?_
-  intro i
-  exact ((snellEnvelope_stronglyAdapted ha N i).measurable).sub
-    ((ha (min i N)).mono (𝓕.mono (min_le_left _ _)) le_rfl)
-
-/-- The facts about the first contact `τ` of `U` with `Z` at or after the time `k ≤ N`: it lies in
-`[k, N]`, `U` meets `Z` there, and strictly before it, from `k` on, `Z < U`. -/
-theorem snellContactAfter_spec {N k : ℕ} {σ : Ω → ℕ∞} {ω : Ω} (hk : σ ω = k) (hkN : k ≤ N) :
-    k ≤ snellContactAfter P 𝓕 Z N σ ω ∧
-      snellEnvelope P 𝓕 Set.univ Z N (snellContactAfter P 𝓕 Z N σ ω) ω =
-        Z (snellContactAfter P 𝓕 Z N σ ω) ω ∧
-      ∀ j, k ≤ j → j < snellContactAfter P 𝓕 Z N σ ω →
-        Z j ω < snellEnvelope P 𝓕 Set.univ Z N j ω := by
-  have hτ : snellContactAfter P 𝓕 Z N σ ω = hittingBtwn
-      (fun i ω ↦ snellEnvelope P 𝓕 Set.univ Z N i ω - Z (min i N) ω) {0} k N ω := by
-    unfold snellContactAfter
-    rw [untopA_eq_of_eq_natCast hk]
-  rw [hτ]
-  have hbound := hittingBtwn_le (u := fun i ω ↦ snellEnvelope P 𝓕 Set.univ Z N i ω -
-    Z (min i N) ω) (s := ({0} : Set ℝ)) (n := k) (m := N) ω
-  refine ⟨le_hittingBtwn hkN ω, ?_, fun j hkj hj ↦ ?_⟩
-  · have he : ∃ j ∈ Icc k N, snellEnvelope P 𝓕 Set.univ Z N j ω - Z (min j N) ω ∈
-        ({0} : Set ℝ) := by
-      refine ⟨N, ⟨hkN, le_rfl⟩, ?_⟩
-      simp [snellEnvelope_after_horizon le_rfl]
-    have hh := hittingBtwn_mem_set
-      (u := fun i ω ↦ snellEnvelope P 𝓕 Set.univ Z N i ω - Z (min i N) ω) (ω := ω) he
-    change snellEnvelope P 𝓕 Set.univ Z N (hittingBtwn _ ({0} : Set ℝ) k N ω) ω -
-      Z (min (hittingBtwn _ ({0} : Set ℝ) k N ω) N) ω = 0 at hh
-    rw [min_eq_left hbound] at hh
-    exact sub_eq_zero.mp hh
-  · have hn := notMem_of_lt_hittingBtwn
-      (u := fun i ω ↦ snellEnvelope P 𝓕 Set.univ Z N i ω - Z (min i N) ω)
-      (s := ({0} : Set ℝ)) hj hkj
-    have hjN : j < N := hj.trans_le hbound
-    have hne : snellEnvelope P 𝓕 Set.univ Z N j ω ≠ Z j ω := by
-      simpa only [mem_singleton_iff, min_eq_left hjN.le, sub_eq_zero] using hn
-    exact lt_of_le_of_ne
-      (by simpa only [min_eq_left hjN.le] using
-        snellEnvelope_dominates (P := P) (𝓕 := 𝓕) (Z := Z) (N := N) (Or.inl (mem_univ j)) ω)
-      hne.symm
-
 theorem le_snellContactAfter {N : ℕ} {σ : Ω → ℕ∞} (hσN : ∀ ω, σ ω ≤ N) :
-    σ ≤ fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞) := fun ω ↦ by
+    σ ≤ fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞) := fun ω ↦ by
   obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
-  show σ ω ≤ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)
+  show σ ω ≤ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞)
   rw [hk]
-  exact_mod_cast (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN).1
+  exact_mod_cast (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (E := Set.univ) (Z := Z) hk hkN).1
 
 theorem snellContactAfter_le_natCast (N : ℕ) (σ : Ω → ℕ∞) :
-    ∀ ω, ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞) ≤ N := fun ω ↦
-  by exact_mod_cast snellContactAfter_le (P := P) (𝓕 := 𝓕) (Z := Z) N σ ω
+    ∀ ω, ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞) ≤ N := fun ω ↦
+  by exact_mod_cast snellContactAfter_le (P := P) (𝓕 := 𝓕) (E := Set.univ) (Z := Z) N σ ω
 
 variable [IsProbabilityMeasure P]
 
@@ -169,10 +103,10 @@ before `τ` lie in the continuation region), so `A_τ = A_σ`, which is `𝓕_σ
 theorem condExp_stoppedValue_snellContactAfter (ha : Adapted 𝓕 Z)
     (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {σ : Ω → ℕ∞} (hσ : IsStoppingTime 𝓕 σ)
     (hσN : ∀ ω, σ ω ≤ N) :
-    P[stoppedValue Z (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)) |
+    P[stoppedValue Z (fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞)) |
         hσ.measurableSpace] =ᵐ[P] stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ := by
   set U := snellEnvelope P 𝓕 Set.univ Z N
-  set τ : Ω → ℕ∞ := fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)
+  set τ : Ω → ℕ∞ := fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞)
   have hUa : StronglyAdapted 𝓕 U := snellEnvelope_stronglyAdapted ha N
   have hUi : ∀ i, Integrable (U i) P := snellEnvelope_integrable hi N
   have hτ : IsStoppingTime 𝓕 τ := snellContactAfter_stopping ha hσ hσN
@@ -192,29 +126,30 @@ theorem condExp_stoppedValue_snellContactAfter (ha : Adapted 𝓕 Z)
     ae_forall_predictablePart_snellEnvelope_succ_eq ha hi N
   -- the contact lies on the envelope
   have hZU : stoppedValue Z τ = stoppedValue U τ := by
-    change stoppedValue Z (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)) =
-      stoppedValue U (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞))
+    change stoppedValue Z (fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞)) =
+      stoppedValue U (fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞))
     rw [stoppedValue_natCast, stoppedValue_natCast]
     funext ω
     obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
-    exact (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN).2.1.symm
+    exact (snellContactAfter_spec (P := P) (𝓕 := 𝓕) (E := Set.univ) (Z := Z) hk hkN).2.2.1.symm
   -- the compensator does not move between `σ` and `τ`
   have hAeq : stoppedValue A τ =ᵐ[P] stoppedValue A σ := by
-    change stoppedValue A (fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞)) =ᵐ[P] _
+    change stoppedValue A (fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞)) =ᵐ[P] _
     rw [stoppedValue_natCast]
     filter_upwards [hflat] with ω hω
     obtain ⟨k, hk, hkN⟩ := ENat.le_natCast_iff.1 (hσN ω)
-    obtain ⟨hle, -, hbefore⟩ := snellContactAfter_spec (P := P) (𝓕 := 𝓕) (Z := Z) hk hkN
-    have hleN := snellContactAfter_le (P := P) (𝓕 := 𝓕) (Z := Z) N σ ω
-    have key : ∀ j, k ≤ j → j ≤ snellContactAfter P 𝓕 Z N σ ω → A j ω = A k ω := by
+    obtain ⟨hle, -, -, hbefore⟩ :=
+      snellContactAfter_spec (P := P) (𝓕 := 𝓕) (E := Set.univ) (Z := Z) hk hkN
+    have hleN := snellContactAfter_le (P := P) (𝓕 := 𝓕) (E := Set.univ) (Z := Z) N σ ω
+    have key : ∀ j, k ≤ j → j ≤ snellContactAfter P 𝓕 Set.univ Z N σ ω → A j ω = A k ω := by
       intro j hj
       induction j, hj using Nat.le_induction with
       | base => intro _; rfl
       | succ j hj ih =>
         intro hj1
         rw [← ih (by omega)]
-        exact hω j (by omega) (hbefore j hj (by omega))
-    change A (snellContactAfter P 𝓕 Z N σ ω) ω = A (σ ω).untopA ω
+        exact hω j (by omega) (hbefore j hj (by omega) (mem_univ j))
+    change A (snellContactAfter P 𝓕 Set.univ Z N σ ω) ω = A (σ ω).untopA ω
     rw [untopA_eq_of_eq_natCast hk]
     exact key _ hle le_rfl
   have hMτi : Integrable (stoppedValue M τ) P := integrable_stoppedValue ℕ hτ hM.integrable hτN
@@ -249,7 +184,8 @@ theorem exists_condExp_stoppedValue_eq_snellEnvelope (ha : Adapted 𝓕 Z)
       P[stoppedValue Z τ | hσ.measurableSpace] =ᵐ[P]
         stoppedValue (snellEnvelope P 𝓕 Set.univ Z N) σ :=
   ⟨fun _ hρ hσρ hρN ↦ condExp_stoppedValue_le_snellEnvelope ha hi hσ hρ hσρ hρN,
-    fun ω ↦ ((snellContactAfter P 𝓕 Z N σ ω : ℕ) : ℕ∞), snellContactAfter_stopping ha hσ hσN,
+    fun ω ↦ ((snellContactAfter P 𝓕 Set.univ Z N σ ω : ℕ) : ℕ∞),
+    snellContactAfter_stopping ha hσ hσN,
     le_snellContactAfter hσN, snellContactAfter_le_natCast N σ,
     condExp_stoppedValue_snellContactAfter ha hi hσ hσN⟩
 

@@ -4,11 +4,11 @@
   "theorems": [
     {
       "id": "mf-zcb-maturity",
-      "name": "Zero-Coupon Bond at Maturity",
-      "description": "ZCB pays par at maturity: B(T, T) = exp(0) = 1.",
+      "name": "A Zero-Coupon Bond Pulls to Par",
+      "description": "In a market with a random numéraire and deflator integrable at T, the value at T of the zero-coupon bond maturing at T is 1.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.ZCB\n\nopen MathFinLib\n\ntheorem zcbPrice_maturity_thm (r T : ℝ) : MathFinLib.zcbPrice r T T = 1 :=\n  MathFinLib.zcbPrice_at_maturity r T\n"
+        "lean": "import MathFinLib.Pricing.BondPrice\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- A zero-coupon bond is worth `1` at maturity. -/\ntheorem zcb_pull_to_par {ι Ω : Type*} {mΩ : MeasurableSpace Ω} (M : Market ι Ω) (Q : Measure Ω)\n    [IsFiniteMeasure Q] (T : ℝ≥0) (hD : Integrable (M.deflator T) Q) :\n    M.priceAt Q T (zeroCouponBond T) = fun _ ↦ 1 :=\n  MathFinLib.Market.priceAt_zeroCouponBond_self M Q T hD\n"
       },
       "metadata": {
         "chapter": 10,
@@ -21,16 +21,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Lives in MathFinLib/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.priceAt_zeroCouponBond_self (Pricing/BondPrice.lean)."
       }
     },
     {
       "id": "mf-zcb-yield",
-      "name": "Zero-Coupon Bond Yield Identity",
-      "description": "Under a constant short rate r, the yield-to-maturity of a continuously-compounded ZCB equals r: -log(B(t,T))/(T-t) = r.",
+      "name": "The Zero-Coupon Yield Is the Average Short Rate",
+      "description": "With numéraire exp(∫_0^s r) for a continuous deterministic short rate r, the yield −log P(t,T)/(T−t) of the zero-coupon bond's market value equals (∫_t^T r)/(T−t), and this average tends to r(t) as T → t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.ZCB\n\nopen MathFinLib\n\ntheorem zcbPrice_yield_thm {r t T : ℝ} (htT : t < T) :\n    -Real.log (MathFinLib.zcbPrice r t T) / (T - t) = r :=\n  MathFinLib.zcbPrice_yield_eq_rate htT\n"
+        "lean": "import MathFinLib.Pricing.BondPrice\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The zero-coupon yield is the average short rate to maturity. -/\ntheorem zcb_yield_average {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market ι Ω} {r : ℝ → ℝ}\n    (hr : Continuous r) (hM : ∀ (s : ℝ≥0) ω, M.numeraire s ω = Real.exp (∫ u in (0 : ℝ)..s, r u))\n    (Q : Measure Ω) [IsFiniteMeasure Q] (t T : ℝ≥0) (ω : Ω) :\n    -Real.log (M.priceAt Q t (zeroCouponBond T) ω) / ((T : ℝ) - t)\n      = (∫ u in (t : ℝ)..T, r u) / ((T : ℝ) - t) :=\n  MathFinLib.Market.neg_log_priceAt_zeroCouponBond_div hr hM Q t T ω\n\n/-- The average short rate over a shrinking period tends to the short rate. -/\ntheorem average_short_rate_limit {r : ℝ → ℝ} (hr : Continuous r) (t : ℝ) :\n    Filter.Tendsto (fun T ↦ (∫ u in t..T, r u) / (T - t)) (nhdsWithin t {t}ᶜ) (nhds (r t)) :=\n  MathFinLib.Market.tendsto_integral_div_sub hr t\n"
       },
       "metadata": {
         "chapter": 10,
@@ -43,7 +43,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via log of exp + algebraic simplification. Lives in MathFinLib/Models/Rates/ZCB.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.neg_log_priceAt_zeroCouponBond_div and MathFinLib.Market.tendsto_integral_div_sub (Pricing/BondPrice.lean). The short rate is deterministic."
       }
     },
     {
@@ -378,11 +378,11 @@
     },
     {
       "id": "mf-bootstrap-solve",
-      "name": "Yield Curve Bootstrap: General Solve",
-      "description": "From the coupon-bond pricing equation P = ∑ c_i·B_i + (c_n + F)·B_n, the new ZCB price is B_n = (P - ∑ c_i·B_i)/(c_n + F).",
+      "name": "Bootstrap Step: a Bond's Value Fixes the Last Zero-Curve Point",
+      "description": "In any discount model (a measure Q and a deflator D integrable at the payment dates), a bond paying a_i at the dates t_0, …, t_n with a_n ≠ 0 is worth a given price exactly when the zero-curve point at t_n equals (price − Σ_{i<n} Z(t_i)·a_i)/a_n, where Z(t) = E_Q[D_t].",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MathFinLib\n\ntheorem bootstrap_solve_thm\n    {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)\n    (P c_last F B_last : ℝ) (h : c_last + F ≠ 0)\n    (hP : MathFinLib.couponBondPricingEq sprev c B P c_last F B_last) :\n    B_last = (P - ∑ i ∈ sprev, c i * B i) / (c_last + F) :=\n  MathFinLib.bootstrap_solve sprev c B P c_last F B_last h hP\n"
+        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- A bond's value fixes the last zero-curve point from the earlier ones. -/\ntheorem bootstrap_step {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℝ) {n : ℕ} (ha : a n ≠ 0)\n    (hD : ∀ i < n + 1, Integrable (D (t i)) Q) (price : ℝ) :\n    (fixedFlows t a (n + 1) : Contract ι).value Q D X = price ↔\n      zeroCurve Q D (t n)\n        = (price - ∑ i ∈ Finset.range n, zeroCurve Q D (t i) * a i) / a n :=\n  MathFinLib.value_fixedFlows_succ_eq_iff X t a ha hD price\n"
       },
       "metadata": {
         "chapter": 14,
@@ -399,7 +399,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp + linarith on the pricing equation. Lives in MathFinLib/Models/Rates/YieldCurve.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.value_fixedFlows_succ_eq_iff (Models/Rates/YieldCurve.lean), from value_fixedFlows. Linear algebra on the value of fixed flows; positivity of the solved factor is not claimed."
       }
     },
     {
@@ -448,11 +448,11 @@
     },
     {
       "id": "mf-bootstrap-consistency",
-      "name": "Yield Curve Bootstrap: Consistency",
-      "description": "The bootstrapped B_n price, plugged back into the pricing equation, reproduces the original observed bond price P.",
+      "name": "A Triangular Strip of Bond Prices Determines the Zero Curve",
+      "description": "Let bond n pay a_{n,i} at the dates t_0, …, t_n with a_{n,n} ≠ 0, in a discount model with D integrable at the dates. All bonds are worth their prices p_n exactly when the zero curve at the dates is the bootstrapped sequence stripDiscount a p, so such a curve is unique among zero curves. Existence of a discount model with that curve, and positivity of the factors, are not proved.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MathFinLib\n\ntheorem bootstrap_consistency_thm\n    {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)\n    (P c_last F : ℝ) (h : c_last + F ≠ 0) :\n    MathFinLib.couponBondPricingEq sprev c B P c_last F\n      ((P - ∑ i ∈ sprev, c i * B i) / (c_last + F)) :=\n  MathFinLib.bootstrap_consistency sprev c B P c_last F h\n"
+        "lean": "import MathFinLib.Models.Rates.YieldCurve\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- A triangular strip of bond values determines the zero curve. -/\ntheorem bootstrap_strip {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℕ → ℝ) (p : ℕ → ℝ)\n    (ha : ∀ n, a n n ≠ 0) (hD : ∀ i, Integrable (D (t i)) Q) :\n    (∀ n, (fixedFlows t (a n) (n + 1) : Contract ι).value Q D X = p n) ↔\n      (fun i ↦ zeroCurve Q D (t i)) = stripDiscount a p :=\n  MathFinLib.value_fixedFlows_strip_iff X t a p ha hD\n"
       },
       "metadata": {
         "chapter": 14,
@@ -465,16 +465,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via field_simp + ring on the pricing equation. Lives in MathFinLib/Models/Rates/YieldCurve.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.value_fixedFlows_strip_iff (Models/Rates/YieldCurve.lean)."
       }
     },
     {
       "id": "mf-macaulay-modified-discrete",
-      "name": "Modified Duration Numerator = Macaulay Numerator / (1+y)",
-      "description": "Under discrete annual compounding (1 + y ≠ 0), the modified duration numerator equals the Macaulay duration numerator divided by (1+y). This is the algebraic core of the price-sensitivity identity -dP/dy = D_mod · P with D_mod = D_mac / (1+y); that derivative identity is not part of this entry's statement.",
+      "name": "Macaulay Duration Is the Yield Sensitivity of a Bond's Market Price",
+      "description": "In a market whose numéraire at yield y is (1+y)^⌊s⌋, for y > −1 and a bond with nonzero price P paying c_i at whole-year dates t_i: dP/dy = −(D_mac/(1+y))·P, where D_mac = Σ t_i c_i (1+y)^{−t_i} / P is Macaulay's duration.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.MacaulayModified\n\nopen Real\nopen MathFinLib\n\ntheorem modifiedNumerator_eq_macaulayNumerator_div_thm {ι : Type*}\n    (s : Finset ι) (t : ι → ℕ) (c : ι → ℝ) (y : ℝ) (hy : 1 + y ≠ 0) :\n    MathFinLib.modifiedNumerator s t c y =\n      MathFinLib.macaulayNumerator s t c y / (1 + y) :=\n  MathFinLib.modifiedNumerator_eq_macaulayNumerator_div s t c y hy\n"
+        "lean": "import MathFinLib.Models.Rates.DeterministicMarket\n\nopen MeasureTheory MathFinLib MathFinLib.Rates MathFinLib.Contracts\nopen scoped NNReal\n\n/-- Macaulay's duration as the price sensitivity to the yield. -/\ntheorem macaulay_yield_sensitivity {ι Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω)\n    [IsProbabilityMeasure Q] (n : ℕ) (t : ℕ → ℕ) (c : ℕ → ℝ) {y : ℝ} (M : ℝ → Market ι Ω)\n    (hM : ∀ y, 0 < 1 + y → ∀ s ω, (M y).numeraire s ω = (1 + y) ^ ⌊s⌋₊) (hy : 0 < 1 + y)\n    (hP : (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) ≠ 0) :\n    HasDerivAt (fun y' ↦ (M y').price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))\n      (-(macaulayNumerator (Finset.range n) t c y\n          / (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n) / (1 + y)\n          * (M y).price Q (fixedFlows (fun i ↦ ((t i : ℕ) : ℝ≥0)) c n))) y :=\n  MathFinLib.Rates.hasDerivAt_price_yield_macaulay Q n t c M hM hy hP\n"
       },
       "metadata": {
         "chapter": 11,
@@ -487,16 +487,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Rates.hasDerivAt_price_yield_macaulay (Models/Rates/DeterministicMarket.lean). One flat annually compounded yield; dates are whole years."
       }
     },
     {
       "id": "mf-forward-rate-nonflat",
-      "name": "Forward Rate from Non-Flat Spot-Rate Curve",
-      "description": "When the spot rate R(T) is differentiable, d/dT [T · R(T)] = R(T) + T · R'(T) (product rule). This is the instantaneous forward rate, generalizing the flat-curve case.",
+      "name": "The Instantaneous Forward Rate Is the Limit of FRA Forward Rates",
+      "description": "For a spot curve R differentiable at T with discount factors exp(−t·R(t)), the simple forward rate of the FRA over [T, T+δ] tends to R(T) + T·R'(T) as δ → 0 (δ ≠ 0).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.ForwardRate\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem hasDerivAt_T_mul_spotRate_thm {R : ℝ → ℝ} {R'_T T : ℝ}\n    (hR : HasDerivAt R R'_T T) :\n    HasDerivAt (fun t => t * R t) (R T + T * R'_T) T :=\n  MathFinLib.hasDerivAt_T_mul_spotRate hR\n"
+        "lean": "import MathFinLib.Models.Rates.ForwardRate\n\nopen Filter MathFinLib\nopen scoped Topology\n\n/-- The instantaneous forward rate as a limit of simple forward rates. -/\ntheorem forward_rate_limit {R : ℝ → ℝ} {R'_T T : ℝ} (hR : HasDerivAt R R'_T T) :\n    Tendsto (fun δ ↦ fraForwardRate (Real.exp (-(T * R T)))\n        (Real.exp (-((T + δ) * R (T + δ)))) δ) (𝓝[≠] 0) (𝓝 (R T + T * R'_T)) :=\n  MathFinLib.tendsto_fraForwardRate_spotCurve hR\n"
       },
       "metadata": {
         "chapter": 11,
@@ -513,7 +513,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.tendsto_fraForwardRate_spotCurve (Models/Rates/ForwardRate.lean), from hasDerivAt_T_mul_spotRate."
       }
     },
     {
@@ -789,11 +789,11 @@
     },
     {
       "id": "mf-forward-measure-spot",
-      "name": "Forward Price under the T-Forward Measure",
+      "name": "Under the Forward Measure an Asset's Mean Is Its Forward Price (Stochastic Numéraire)",
       "domain": "mathematical_finance",
-      "description": "The T-forward measure Q^T is the pricing measure with the zero-coupon bond P(·,T) as numéraire. Its defining property is that the forward price is the Q^T-expectation of the spot: E^{Q^T}[S_T] = S_0/P(0,T) = S_0·e^{rT} = F(0,T), the no-arbitrage forward price. Built as a change-of-numéraire instance (bond slots N_T = P(T,T) = 1, N_0 = P(0,T) = e^{-rT}, money-market reference B_T = e^{rT}, B_0 = 1), the natural next numéraire instance after the stock and exchange-option S²-numéraires.",
+      "description": "In a market with pricing measure Q up to T, numéraire B with B_0 = 1 (possibly random) and 1/B_T integrable, the mean of S_T under the T-forward measure is E_Q[S_0]/E_Q[1/B_T]. The second statement is the Black–Scholes case: under the forward measure of the bank account e^{rT}, the mean of the terminal price is S_0·e^{rT}.",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.ForwardMeasure\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\n\n/-- **Black–Scholes forward price under the T-forward measure.**\nWith the zero-coupon bond `P(·,T)` as numéraire, the forward price of the spot is\nits `Q^T`-expectation: `𝔼^{Q^T}[S_T] = S_0·e^{rT} = S_0/P(0,T) = F(0,T)`, the\nno-arbitrage forward price. Re-exports `MathFinLib.forwardMeasure_bs_expected_terminal`. -/\ntheorem forward_measure_bs_expected_terminal\n    {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, bsTerminal S_0 r σ T (Z ω) ∂(forwardMeasure Q fun _ ↦ Real.exp (r * T)) =\n      S_0 * Real.exp (r * T) :=\n  MathFinLib.forwardMeasure_bs_expected_terminal h\n"
+        "lean": "import MathFinLib.Models.Rates.ForwardMeasure\nimport MathFinLib.Pricing.ForwardMeasure\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped NNReal\n\n/-- Under the forward measure the mean of an asset is its forward price. -/\ntheorem forward_measure_market {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market ι Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hB₀ : ∀ ω, M.numeraire 0 ω = 1)\n    (hint : Integrable (fun ω ↦ 1 / M.numeraire T ω) Q) (i : ι) :\n    ∫ ω, M.asset i T ω ∂(forwardMeasure Q (M.numeraire T))\n      = (∫ ω, M.asset i 0 ω ∂Q) / ∫ ω, 1 / M.numeraire T ω ∂Q :=\n  MathFinLib.Market.IsPricingMeasure.integral_forwardMeasure_asset hQ hB₀ hint i\n\n/-- The Black–Scholes case: the forward price of the terminal stock price. -/\ntheorem forward_measure_bs_expected_terminal\n    {Ω : Type*} [MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {S_0 K r σ T : ℝ} {Z : Ω → ℝ} (h : BSCallHyp Q S_0 K r σ T Z) :\n    ∫ ω, bsTerminal S_0 r σ T (Z ω) ∂(forwardMeasure Q fun _ ↦ Real.exp (r * T)) =\n      S_0 * Real.exp (r * T) :=\n  MathFinLib.forwardMeasure_bs_expected_terminal h\n"
       },
       "metadata": {
         "chapter": 10,
@@ -805,7 +805,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib.Models.Rates.ForwardMeasure (forwardMeasure_bs_expected_terminal). The T-forward measure Q^T (zero-coupon bond P(.,T) as numeraire) satisfies E^{Q^T}[S_T] = S_0*e^{rT} = S_0/P(0,T) = F(0,T), the no-arbitrage forward price. forwardMeasure Q B is the library's one T-forward measure, a numeraireMeasure instance for a general bank account B (N_T = P(T,T) = 1, N_0 = P(0,T) = E^Q[1/B_T], reference B_T, B_0 = 1) on the change-of-numeraire engine (MathFinLib.changeOfNumeraire, no integrability hypothesis); this entry is its constant-rate instance B = e^{rT}. forwardMeasure_price gives P(0,T)*E^{Q^T}[X] = E^Q[X/B_T] for any claim, and combined with the discounted-terminal EMM property discounted_terminal_eq_S0 yields the forward price of the BS terminal. HONEST SCOPE: in the constant-rate ZCB the density dQ^T/dQ = 1 so Q^T = Q coincides with the risk-neutral measure (the construction generalizes verbatim to a stochastic short rate where Q^T != Q). Natural next numeraire instance after the stock and S^2-numeraires. Axioms-clean: [propext, Classical.choice, Quot.sound]."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Market.IsPricingMeasure.integral_forwardMeasure_asset (Pricing/ForwardMeasure.lean) and MathFinLib.forwardMeasure_bs_expected_terminal (Models/Rates/ForwardMeasure.lean)."
       }
     },
     {
@@ -1576,11 +1576,11 @@
     },
     {
       "id": "mf-bond-forward-from-no-arbitrage",
-      "name": "Bond Forward Price from No-Arbitrage",
+      "name": "Bond Forward Price in a Market",
       "domain": "mathematical_finance",
-      "description": "In a finite-state market with state prices q at the forward-expiry date, where the zero-coupon bond to that date costs Df_fe = Σ q ≠ 0 and a coupon bond worth B in each state at expiry is priced as its pre-expiry coupons plus its expiry value, P₀ = Σ Df(t)·CF(t) + Σ q·B: the forward contract paying B − X at expiry has zero value iff X = (P₀ − Σ Df(t)·CF(t))/Df_fe.",
+      "description": "In a market with pricing functional under Q, let the delivered asset be worth at delivery T the value then of the bond's remaining flows, and let the spot P0 be the value of the coupons before delivery plus the value of the remaining flows. The forward (pay S_T − X at T) has value zero exactly when X = (P0 − Σ Z(t_k)·c_k)/Z(T), where Z is the zero curve.",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.BondForward\n\nopen MathFinLib\n\n/-- **Bond forward price from no-arbitrage.** -/\ntheorem bond_forward_from_no_arbitrage {Ω ι : Type*} (states : Finset Ω) (q B : Ω → ℝ)\n    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)\n    (h_zcbPrice : ∑ ω ∈ states, q ω = Df_fe)\n    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :\n    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe :=\n  bondForwardPrice_from_no_arbitrage states q B s Df CF P0 Df_fe X hDf h_zcbPrice h_bond\n"
+        "lean": "import MathFinLib.Models.Rates.BondForward\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\n/-- The forward price of a coupon bond in a market. -/\ntheorem bond_forward_price {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}\n    {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)\n    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)\n    (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)\n    (ht : ∀ k < n, Integrable (M.deflator (t k)) Q) (hD : Integrable (M.deflator T) Q)\n    (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)\n    (hP0 : P0 = M.price Q (fixedFlows t c n : Contract κ)\n      + M.price Q (fixedFlows s' a m : Contract κ)) :\n    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔\n      X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0\n        (zeroCurve Q M.deflator T) :=\n  MathFinLib.price_bond_forward_eq_zero_iff s' a m t c n hV ht hD h0 P0 X hP0\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1592,7 +1592,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.bondForwardPrice_from_no_arbitrage (MathFinLib/Models/Rates/BondForward.lean), which is forward_price_from_no_arbitrage (MathFinLib/Pricing/NoArbitrageDerivations.lean) applied with the coupon-stripped bond P₀ − Σ Df·CF as the spot. SCOPE: finite state space; the coupon dates in s are the caller's (the range (0, t_fe] is not enforced)."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.price_bond_forward_eq_zero_iff (Models/Rates/BondForward.lean). The remaining flows are fixed; accrued interest, delivery options and conversion factors are not modelled. Q is a finite measure; that it is a pricing measure is not used."
       }
     },
     {
@@ -2386,10 +2386,10 @@
     {
       "id": "mf-ou-forward-equation",
       "name": "The Ornstein–Uhlenbeck Forward Equation, the Flux and the Duality",
-      "description": "For κ > 0, σ ≠ 0 and t > 0, the explicit Gaussian transition density p(t, y) of dX = −κX dt + σ dW from a point satisfies the continuity equation ∂_t p = −∂_y J[p] with the flux J[p] = −κy·p − ∂_y(½σ²p). From any finite initial law μ, with p_t the mixture of these densities over μ, the pairing with a bounded measurable f is ⟨f, p_t⟩ = ⟨P_t f, μ⟩, where P_t is the OU semigroup. If μ has a finite first moment and f is C² and bounded with its two derivatives, then d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩, where Lf = −κy·f' + ½σ²·f''. The pointwise equation is proved only from a point. That p_t is the law of a solution started from μ is not proved, and neither is uniqueness for the forward equation.",
+      "description": "For κ > 0, σ ≠ 0 and t > 0, the explicit Gaussian transition density p(t, y) of dX = −κX dt + σ dW from a point satisfies the continuity equation ∂_t p = −∂_y J[p] with the flux J[p] = −κy·p − ∂_y(½σ²p). From any finite initial law μ, with p_t the mixture of these densities over μ, the pairing with a bounded measurable f is ⟨f, p_t⟩ = ⟨P_t f, μ⟩, where P_t is the OU semigroup. If μ has a finite first moment and f is C² and bounded with its two derivatives, then d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩, where Lf = −κy·f' + ½σ²·f''. The pointwise equation is proved only from a point. For every solution of the equation with X_0 of law μ, a probability, on a Brownian motion with continuous paths, X_t has density p_t for t > 0, and if X_0 is integrable then d/dt E[f(X_t)] = E[Lf(X_t)]. Uniqueness for the forward equation is not proved.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward\n\nopen MeasureTheory MathFinLib.OUSemigroup\n\n/-- The continuity equation of the OU transition density: `∂_t p = -∂_y J[p]` with the flux\n`J[p] = -κy·p - ∂_y(½σ²p)`, which is differentiable. -/\ntheorem ou_continuity_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (x y : ℝ) :\n    Differentiable ℝ (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n        - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z)\n      ∧ HasDerivAt (fun s ↦ ouDensity σ κ x s y)\n        (-deriv (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n          - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z) y) t :=\n  ⟨differentiable_ouFlux_ouDensity hσ hκ ht x, ouDensity_continuity_eq hσ hκ ht x y⟩\n\n/-- The duality of the forward and the backward evolution, for any finite initial law. -/\ntheorem ou_forward_backward_duality {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, |f y| ≤ C)\n    (μ : Measure ℝ) [IsFiniteMeasure μ] :\n    ∫ y, f y * ∫ x, ouDensity σ κ x t y ∂μ = ∫ x, ouSemigroup f σ κ t x ∂μ :=\n  integral_mul_ouMarginalDensity hσ hκ ht hf hC μ\n\n/-- The weak forward equation `d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩`, `Lf(y) = -κy·f'(y) + ½σ²·f''(y)`. -/\ntheorem ou_weak_forward_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f f' f'' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y) (hf' : ∀ y, HasDerivAt f' (f'' y) y)\n    (hc : Continuous f'') {C C' C'' : ℝ} (hC : ∀ y, |f y| ≤ C) (hC' : ∀ y, |f' y| ≤ C')\n    (hC'' : ∀ y, |f'' y| ≤ C'') {μ : Measure ℝ} [IsFiniteMeasure μ]\n    (hμ : Integrable (fun x ↦ |x|) μ) :\n    HasDerivAt (fun s ↦ ∫ y, f y * ∫ x, ouDensity σ κ x s y ∂μ)\n      (∫ y, (-(κ * y) * f' y + σ ^ 2 / 2 * f'' y) * ∫ x, ouDensity σ κ x t y ∂μ) t :=\n  hasDerivAt_integral_mul_ouMarginalDensity hσ hκ ht hf hf' hc hC hC' hC'' hμ\n"
+        "lean": "import MathFinLib.Probability.Brownian.SDE.OUSemigroupForward\n\nopen MeasureTheory ProbabilityTheory MathFinLib.OUSemigroup MathFinLib.FilteredIto\nopen MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\n/-- The continuity equation of the OU transition density: `∂_t p = -∂_y J[p]` with the flux\n`J[p] = -κy·p - ∂_y(½σ²p)`, which is differentiable. -/\ntheorem ou_continuity_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t) (x y : ℝ) :\n    Differentiable ℝ (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n        - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z)\n      ∧ HasDerivAt (fun s ↦ ouDensity σ κ x s y)\n        (-deriv (fun z ↦ -(κ * z) * ouDensity σ κ x t z\n          - deriv (fun w ↦ 1 / 2 * σ ^ 2 * ouDensity σ κ x t w) z) y) t :=\n  ⟨differentiable_ouFlux_ouDensity hσ hκ ht x, ouDensity_continuity_eq hσ hκ ht x y⟩\n\n/-- The duality of the forward and the backward evolution, for any finite initial law. -/\ntheorem ou_forward_backward_duality {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f : ℝ → ℝ} (hf : Measurable f) {C : ℝ} (hC : ∀ y, |f y| ≤ C)\n    (μ : Measure ℝ) [IsFiniteMeasure μ] :\n    ∫ y, f y * ∫ x, ouDensity σ κ x t y ∂μ = ∫ x, ouSemigroup f σ κ t x ∂μ :=\n  integral_mul_ouMarginalDensity hσ hκ ht hf hC μ\n\n/-- The weak forward equation `d/dt ⟨f, p_t⟩ = ⟨Lf, p_t⟩`, `Lf(y) = -κy·f'(y) + ½σ²·f''(y)`. -/\ntheorem ou_weak_forward_equation {σ κ t : ℝ} (hσ : σ ≠ 0) (hκ : 0 < κ) (ht : 0 < t)\n    {f f' f'' : ℝ → ℝ} (hf : ∀ y, HasDerivAt f (f' y) y) (hf' : ∀ y, HasDerivAt f' (f'' y) y)\n    (hc : Continuous f'') {C C' C'' : ℝ} (hC : ∀ y, |f y| ≤ C) (hC' : ∀ y, |f' y| ≤ C')\n    (hC'' : ∀ y, |f'' y| ≤ C'') {μ : Measure ℝ} [IsFiniteMeasure μ]\n    (hμ : Integrable (fun x ↦ |x|) μ) :\n    HasDerivAt (fun s ↦ ∫ y, f y * ∫ x, ouDensity σ κ x s y ∂μ)\n      (∫ y, (-(κ * y) * f' y + σ ^ 2 / 2 * f'' y) * ∫ x, ouDensity σ κ x t y ∂μ) t :=\n  hasDerivAt_integral_mul_ouMarginalDensity hσ hκ ht hf hf' hc hC hC' hC'' hμ\n\n/-- The law of a solution of `dX = -κX dt + σ dW` from `μ` has the mixture density. -/\ntheorem ou_law_of_solution {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {σ κ : ℝ} (hσ : σ ≠ 0)\n    (hκ : 0 < κ) (hW : IsFilteredPreBrownian W ℱ P) (hWc : ∀ ω, Continuous fun t ↦ W t ω)\n    {X : Ω → C(ℝ≥0, Unit → ℝ)}\n    (hX : SolvesSDE (IsBrownianFamily.singleton hW) (fun _ x _ ↦ -(κ * x ()))\n      (fun _ _ _ _ ↦ σ) X) {μ : Measure ℝ} (h0 : HasLaw (fun ω ↦ X ω 0 ()) μ P) {t : ℝ≥0}\n    (ht : 0 < t) :\n    HasLaw (fun ω ↦ X ω t ())\n      (volume.withDensity fun y ↦ ENNReal.ofReal (∫ x, ouDensity σ κ x t y ∂μ)) P :=\n  hasLaw_of_solvesSDE_ou hσ hκ hW hWc hX h0 ht\n\n/-- The forward equation on the laws of the solution: `d/dt E[f(X_t)] = E[Lf(X_t)]`. -/\ntheorem ou_forward_equation_of_solution {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {σ κ : ℝ} (hσ : σ ≠ 0)\n    (hκ : 0 < κ) (hW : IsFilteredPreBrownian W ℱ P) (hWc : ∀ ω, Continuous fun t ↦ W t ω)\n    {X : Ω → C(ℝ≥0, Unit → ℝ)}\n    (hX : SolvesSDE (IsBrownianFamily.singleton hW) (fun _ x _ ↦ -(κ * x ()))\n      (fun _ _ _ _ ↦ σ) X) (h0 : Integrable (fun ω ↦ X ω 0 ()) P) {f f' f'' : ℝ → ℝ}\n    (hf : ∀ y, HasDerivAt f (f' y) y) (hf' : ∀ y, HasDerivAt f' (f'' y) y)\n    (hc : Continuous f'') {C C' C'' : ℝ} (hC : ∀ y, |f y| ≤ C) (hC' : ∀ y, |f' y| ≤ C')\n    (hC'' : ∀ y, |f'' y| ≤ C'') {t : ℝ} (ht : 0 < t) :\n    HasDerivAt (fun s ↦ ∫ ω, f (X ω s.toNNReal ()) ∂P)\n      (∫ ω, (-(κ * X ω t.toNNReal ()) * f' (X ω t.toNNReal ())\n        + σ ^ 2 / 2 * f'' (X ω t.toNNReal ())) ∂P) t :=\n  hasDerivAt_integral_comp_solvesSDE_ou hσ hκ hW hWc hX h0 hf hf' hc hC hC' hC'' ht\n"
       },
       "metadata": {
         "reference": "S. Bagaria, Notes on Fixed Income Derivative Pricing (lecture notes), §3.3 (eq. 3.10, the probability flux; calculation 3.10 and eq. 3.11, the forward equation; eq. 3.12, the duality), at drift −κx and constant volatility",
@@ -2401,7 +2401,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "The pointwise equation is for a point start, where the density is an explicit Gaussian. From an initial law only the weak equation is proved. The mixture p_t is a definition here: that it is the law of a solution of the stochastic differential equation from μ is not proved, and neither is uniqueness for the forward equation. The first moment is needed because Lf can grow linearly. σ = 0, κ ≤ 0 and t = 0 are excluded.",
+        "formalization_scope": "The pointwise equation is for a point start, where the density is an explicit Gaussian. From an initial law only the weak equation is proved. The statements on the process assume a solution; that there is one is IsLipschitzCoeff.exists_unique_solvesSDE, which is not part of this entry. Uniqueness for the forward equation is not proved. The first moment is needed because Lf can grow linearly. σ = 0, κ ≤ 0 and t = 0 are excluded.",
         "provenance": {
           "source": "mathfinlib",
           "model": "ZCode/GLM-5.3-flash, claude-opus-5-6",

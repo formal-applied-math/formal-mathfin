@@ -95,23 +95,22 @@ also = [
 ]
 
 [[landmark]]
-decl = "MathFinLib.ftap_discrete"
+decl = "MathFinLib.noArbitrage_iff_exists_isEMM"
 title = "First fundamental theorem of asset pricing"
-summary = """A market with one discounted risky asset and finitely many trading dates \
-on a finite probability space of full support admits no arbitrage exactly when an \
-equivalent martingale measure exists."""
-scope = """The Dalang–Morton–Willinger theorem below extends this to finitely many assets \
-on an arbitrary probability space without assuming integrability of the original prices. \
-In continuous time, no free lunch with vanishing risk is equivalent to existence of an \
-equivalent local martingale law: for continuous paths with the stated trading limits, and for \
-finitely many locally bounded semimartingale prices, jumps included, with admissible vector \
-stochastic integrals under a complete filtration."""
+summary = """The Dalang–Morton–Willinger theorem: on any probability space, an adapted price of \
+finitely many assets over finitely many dates admits no arbitrage exactly when there is an \
+equivalent martingale measure."""
+scope = """The price takes values in a finite-dimensional space and is discounted; no integrability \
+of it is assumed. Discrete time. In continuous time, no free lunch with vanishing risk is equivalent \
+to existence of an equivalent local martingale law: for continuous paths with the stated trading \
+limits, and for finitely many locally bounded semimartingale prices, jumps included, with \
+admissible vector stochastic integrals under a complete filtration."""
 also = [
+  "MathFinLib.ftap_discrete",
   "MathFinLib.OnePeriodVector.ftap_one_period_vector",
   "MathFinLib.ftap_two",
   "MathFinLib.noArbitrage_iff_noArbitrageLocal",
   "MathFinLib.exists_isEMM_of_onePeriodDensities",
-  "MathFinLib.noArbitrage_iff_exists_isEMM",
   "ProbabilityTheory.exists_equivalent_local_martingale_iff_noFreeLunchVanishingRisk",
   "MathFinLib.localMartingaleLaws_nonempty_iff_noFreeLunchVanishingRisk",
 ]
@@ -446,3 +445,137 @@ also = [
   "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.eqOn_feynmanKacValue_iff",
   "MathFinLib.eqOn_feynmanKacValue",
 ]
+
+[[landmark]]
+decl = "MathFinLib.ito_formula_cadlag_real"
+title = "Integrals against semimartingales, and Itô's formula with jumps"
+summary = """Let X be an adapted càdlàg process with an integral of the locally bounded predictable \
+processes against it, for a finite measure and a complete filtration, whose paths and left limits \
+stay in an open set D. For f twice continuously differentiable on D, almost surely for all t, \
+f(X_t) = f(X_0) + ∫f'(X₋)dX + ½∫f''(X₋)d[X,X]ᶜ + ∑_{s≤t} (f(X_s) − f(X_{s-}) − f'(X_{s-})ΔX_s)."""
+scope = """The integral of X and the integral against the continuous part of its quadratic variation \
+are hypotheses of this statement; the statements below say when a process has one \
+(Bichteler–Dellacherie). This is one real process without a time variable; several processes and a \
+time dependence are in ito_formula_cadlag."""
+also = [
+  "MathFinLib.ito_formula_cadlag",
+  "MathFinLib.IsIntegrator.exists_isIntegralOperator",
+  "MathFinLib.isIntegrator_iff_isSemimartingale",
+]
+
+[[landmark]]
+decl = "MathFinLib.IsSellerPriceProcess.exists_optionalDecomposition"
+title = "Superhedging and the optional decomposition"
+summary = """For finitely many integrator prices with a separating law and a claim B bounded below \
+whose means under the separating laws are bounded, the seller's price process V (the essential \
+supremum of the conditional means of B) is V_0 plus a gain ∫H dS less an increasing process C, and \
+B = V_0 + ∫H dS − C at T."""
+scope = """The filtration is complete. A separating law is an equivalent law under which no \
+admissible gain has a positive mean. That the seller's price process exists, for a right-continuous \
+filtration, is exists_isSellerPriceProcess. The strategy is not computed."""
+also = [
+  "MathFinLib.exists_isSellerPriceProcess",
+  "MathFinLib.Market.forall_supermartingale_iff_exists_optionalDecomposition",
+  "MathFinLib.exists_optionalDecomposition",
+]
+
+[[landmark]]
+decl = "MathFinLib.MertonPortfolio.isGreatest_integral_utility"
+title = "Merton's portfolio problem"
+summary = """With one stock of constant drift and volatility, a constant rate and a utility with \
+marginal utility z^(−γ), the greatest expected utility of terminal wealth over the predictable \
+strategies of finite energy with a wealth that is never negative is attained by the constant \
+fraction (m − r)/(γσ²)."""
+scope = """Finite horizon, one stock, no consumption. A strategy that may end with nothing competes \
+only if U(0) is at most the utility of every positive wealth."""
+
+[[landmark]]
+decl = "MathFinLib.IsSuperhedgingPair.exists_optimal_gain"
+title = "Utility maximisation by duality"
+summary = """Let a set of gains satisfy the superhedging duality with a set of equivalent laws, and \
+let U be an Inada utility whose dual value is finite at every positive argument. Then there are a \
+unique dual optimiser Y and an optimal gain k with x + k = I(yY), where I is the inverse marginal \
+utility and y the derivative of the value at the capital x; the optimal gain is unique."""
+scope = """The duality of superhedging is a hypothesis of this statement. It is proved for the \
+admissible gains of continuous prices and of locally bounded prices with jumps, where the theorem of \
+Kramkov and Schachermayer follows (the statements below)."""
+also = [
+  "MathFinLib.exists_optimal_localizedGain",
+  "MathFinLib.exists_optimal_admissibleGain",
+]
+
+[[landmark]]
+decl = "MathFinLib.exists_replicating_holdings_ae_unique"
+title = "Martingale representation with several drivers"
+summary = """On the filtration of finitely many independent Brownian motions with continuous paths, \
+with an almost everywhere invertible loading matrix Λ, every square-integrable claim known at T is \
+its mean plus the integrals of the exposures of predictable holdings, and the constant and the \
+holdings are unique."""
+scope = """As many holdings as drivers. The claim is in L². The holdings are not computed from the \
+claim."""
+also = ["MathFinLib.FilteredIto.hasPredictableRepresentation_jointNatFiltration"]
+
+[[landmark]]
+decl = "MathFinLib.FilteredIto.IsLipschitzDriver.exists_unique_isScalarBSDESolution"
+title = "Backward stochastic differential equations"
+summary = """On a filtration with the null sets and the predictable representation property, a \
+scalar backward equation with a Lipschitz driver and a square-integrable terminal value has a \
+solution (Y, Z) on [0,T], and it is unique."""
+scope = """Brownian noise with continuous paths, finite horizon. Comparison is the first statement \
+below; drivers of quadratic growth are the second, under their own hypotheses."""
+also = [
+  "MathFinLib.FilteredIto.IsScalarBSDESolution.ae_le",
+  "MathFinLib.FilteredIto.IsQuadraticDriver.exists_unique_isScalarBSDESolution",
+]
+
+[[landmark]]
+decl = "MathFinLib.IsPeacock.exists_isMarkovMartingale"
+title = "Open problems solved in the library"
+summary = """Proofs of problems from the research catalogue (docs/research-problems): Markov \
+martingales mimicking a peacock, and below, integrable potentials for SPX/VIX calibration, \
+uniqueness of the Gaussian Kyle equilibrium, uniqueness for a Zakai equation, a robust binomial \
+duality, the right tail of absorbed SABR, complete mixability for all large n and pathwise \
+uniqueness in the unit ball."""
+scope = """Each statement printed here is the whole claim, with its hypotheses. The catalogue \
+records what each problem asked and who wrote the first account. The American put boundary and the \
+SVI certificate have their own cards."""
+also = [
+  "MathFinLib.SpxVix.IsCalibratingWeight.integrable_potentials",
+  "MathFinLib.kyleEquilibrium_unique",
+  "MathFinLib.ae_forall_eq_of_isZakaiSolution",
+  "MathFinLib.RobustBinomialModel.hasLInftyDuality_tfae",
+  "MathFinLib.SABR.sabr_right_tail",
+  "MathFinLib.eventually_completelyMixable_of_absolutelyContinuous",
+  "MathFinLib.FilteredIto.sdePathwiseUniqueOn_unitBall_neg_mul",
+]
+
+[[landmark]]
+decl = "MathFinLib.IsViscositySolution.eq_of_hjbOperator"
+title = "Viscosity solutions of the Hamilton–Jacobi–Bellman equation"
+summary = """The discounted Hamilton–Jacobi–Bellman equation of a controlled diffusion has at most \
+one bounded viscosity solution on the whole space."""
+scope = """The coefficients are Lipschitz in the state uniformly in the control, the discount rate \
+is at least a positive constant, and the discount rate and the running reward are uniformly \
+equicontinuous. This is uniqueness; existence is not part of the statement."""
+also = [
+  "MathFinLib.IsViscositySubsolution.le_of_structure_condition",
+]
+
+[[landmark]]
+decl = "MathFinLib.IsSemimartingale.exists_isLocalTime"
+title = "Local time and the Itô–Tanaka–Meyer formula"
+summary = """A semimartingale with continuous paths, for a finite measure and a complete \
+filtration, has a local time which at each level is constant while the process is away from that \
+level."""
+scope = """Continuous paths only. The first statement below is the Itô–Tanaka–Meyer formula for a \
+convex function."""
+also = ["MathFinLib.IsLocalTime.ito_tanaka_meyer"]
+
+[[landmark]]
+decl = "MathFinLib.HasMalliavinDeriv.setIntegral_inner_eq_integral_posPart_mul"
+title = "Malliavin derivative and integration by parts"
+summary = """For an isonormal process W on a Hilbert space and F with Malliavin derivative DF, \
+E[1_{F>a} ⟨DF, g⟩] = E[(F − a)⁺ W(g)] for every level a and direction g."""
+scope = """F is in the domain 𝔻^{1,2} of the closed derivative. The duality with the Itô integral is \
+the first statement below."""
+also = ["MathFinLib.HasMalliavinDerivProcess.integral_mul_vectorItoIsometry"]

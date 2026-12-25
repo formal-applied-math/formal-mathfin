@@ -49,7 +49,7 @@ to Monte Carlo methods in finance* (1999), for weights of this kind. The contrac
 
 @[expose] public section
 
-namespace MathFinLibExamples.DeltaWeight
+namespace MathFinLib.Examples.DeltaWeight
 
 open MathFinLib MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.BlackScholes.AmericanPut.Stopping (bsTerminal_eq_gbmValue)
@@ -122,4 +122,4 @@ theorem hasDerivAt_straddle (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurab
       rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq, ← sub_sub_sub_cancel_right x y K]
       exact abs_abs_sub_abs_le_abs_sub _ _)
 
-end MathFinLibExamples.DeltaWeight
+end MathFinLib.Examples.DeltaWeight

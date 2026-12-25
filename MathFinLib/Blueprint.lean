@@ -6202,7 +6202,7 @@ attribute [blueprint "thm:ito-formula-family-c12"
   second space derivatives, the change-of-variables formula holds almost surely at all times up to
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. The function may be given on an open set only, if almost every path of
-  the state stays there (`ito_formula_localState_of_isC12On`). -/)]
+  the state stays there. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
 attribute [blueprint "thm:ito-formula-predictable-coefficients"

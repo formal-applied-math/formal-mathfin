@@ -9,6 +9,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholes
 public import MathFinLib.Models.BlackScholes.BlackScholesAsian
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovFiltered
+public import MathFinLib.Probability.Brownian.Girsanov.ConstantDensity
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
 public import MathFinLib.Models.BlackScholes.Price
 
@@ -133,21 +134,29 @@ lemma constGirsanovMeasure_isProbabilityMeasure (θ : ℝ) (H : ℝ≥0) :
     (fun _ _ ↦ le_rfl) V hV
 
 include hW in
-/-- **The driver is a Brownian motion for the filtration under `Q`.** For the constant price of
-risk `θ`, under `Q = Z_H·μ` the process `W_u + θ min(u, H)` is an `𝓕`-pre-Brownian motion on all of
-`ℝ≥0` (`Btheta_isFilteredPreBrownian_predictable_of_bdd`). -/
-theorem isFilteredPreBrownian_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
-    IsFilteredPreBrownian (girsanovDriver W θ H) (natFiltration hWmeas)
-      (constGirsanovMeasure hW hWmeas θ H) := by
-  rw [← BthetaPred_const]
-  exact Btheta_isFilteredPreBrownian_predictable_of_bdd (hW.isFilteredPreBrownian hWmeas)
+/-- **The driver is a Brownian motion for the filtration under `Q`.** Let `W` be a pre-Brownian
+motion under `μ` for a filtration `𝓕`. For the constant price of risk `θ`, under `Q = Z_H·μ` the
+process `W_u + θ min(u, H)` is an `𝓕`-pre-Brownian motion on all of `ℝ≥0`
+(`Btheta_isFilteredPreBrownian_predictable_of_bdd`). The measure `Q` does not depend on `𝓕`: its
+density is Wald's exponential (`ZTpred_const_ae_eq`). -/
+theorem isFilteredPreBrownian_girsanovDriver {𝓕 : Filtration ℝ≥0 mΩ}
+    (h𝓕 : IsFilteredPreBrownian W 𝓕 μ) (θ : ℝ) (H : ℝ≥0) :
+    IsFilteredPreBrownian (girsanovDriver W θ H) 𝓕 (constGirsanovMeasure hW hWmeas θ H) := by
+  have he : constGirsanovMeasure hW hWmeas θ H
+      = μ.withDensity fun ω ↦ ENNReal.ofReal
+          (ZTpred h𝓕 H (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) ω) :=
+    withDensity_congr_ae <| ((ZTpred_const_ae_eq (hW.isFilteredPreBrownian hWmeas) θ H).trans
+      (ZTpred_const_ae_eq h𝓕 θ H).symm).mono fun _ e ↦ congrArg ENNReal.ofReal e
+  rw [he, ← BthetaPred_const]
+  exact Btheta_isFilteredPreBrownian_predictable_of_bdd h𝓕
     (isStronglyPredictable_const θ) (fun _ _ ↦ le_rfl) H
 
 include hW in
 /-- The driver is a pre-Brownian motion under `Q`, the hypothesis the contract theorems take. -/
 theorem isPreBrownianReal_girsanovDriver (θ : ℝ) (H : ℝ≥0) :
     IsPreBrownianReal (girsanovDriver W θ H) (constGirsanovMeasure hW hWmeas θ H) :=
-  (isFilteredPreBrownian_girsanovDriver hW hWmeas θ H).toIsPreBrownianReal
+  (isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas)
+    θ H).toIsPreBrownianReal
 
 omit mΩ in
 /-- **The physical asset is the risk-neutral asset of the driver**, on every path. For `σ ≠ 0`,

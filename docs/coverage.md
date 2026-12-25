@@ -2844,7 +2844,7 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   integrals (`MathFinLib.ito_formula_continuous`) and for given decompositions
   (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
-  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
+  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12`). The statement of
   `sc-ito-formula-local-c12` did not change. Its old proof, by mollification in time, is gone.
 - For a Brownian motion with continuous paths, the local Itô integral on `[0, T]` of a predictable,
   locally bounded process that is square integrable in time on every path is its integral in the
@@ -5910,7 +5910,6 @@ five entries, all `full`, in `benchmarks/american_put_boundary.json` (since 2026
 
 | Benchmark ID | Mathematical conclusion | Lean declaration |
 |---|---|---|
-| `mf-ju-zhong-raw-eq-stable` | Two Lean transcriptions of the Ju–Zhong quadratic-approximation price, the direct form and the limit-stable form, agree identically for every nonzero risk-free rate `r`; not tied to an American price. | `MathFinLib.juValueRaw_eq_juValue` |
 | `mf-ju-zhong-zero-rate-limit` | For any `Sk` tending to `S₀ > 0` as `r → 0+`, and two nonvanishing side conditions, the direct form along `Sk` tends to the limit-stable form as `r → 0+`. | `MathFinLib.tendsto_juValueRaw_zero_rate` |
 | `mf-american-put-boundary-expiry-limit` | For `0 < r`, `0 ≤ q ≤ r`, the American put exercise boundary tends to the strike `K` as time-to-expiry tends to `0`. | `MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_brownianUsualExerciseBoundary_expiry` |
 | `mf-qdplus-k12-endpoint-differentiable` | The QD+ fixed-point integrand `K12`, over an abstract boundary function `B`, has an explicit one-sided limit at its collocation endpoint when `B` is differentiable there. | `MathFinLib.tendsto_qdfpK12_endpoint` |
@@ -9606,8 +9605,7 @@ decomposition `U = M + A`, with `A` flat on the continuation region and optional
 `mf-snell-largest-optimal-time` re-exports `snellLargestTime_stopping`,
 `integral_stoppedValue_snellLargestTime` and `ae_le_snellLargestTime`: the first index at which the
 compensator decreases is optimal, and every optimal stopping time is a.s. at most it. Not here:
-`snellContact` is not redefined as `snellContactAfter 0` (they agree by `rfl`,
-`snellContactAfter_zero`); the binomial-tree `snell` is bridged, not merged, with the general
+the binomial-tree `snell` is bridged, not merged, with the general
 envelope. The callable-bond and Bermudan-swaption values (issue #70) are the next section, on a
 given filtration and reward; a short-rate model supplying them is not proved.
 

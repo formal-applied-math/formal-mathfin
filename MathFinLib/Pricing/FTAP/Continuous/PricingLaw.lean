@@ -30,6 +30,8 @@ integrable envelope on the family of asset prices is required.
   for densities in one `Lp` space to all local pricing laws.
 * `trim_eq_of_unique_localPricingLaw` compares laws requiring only absolute continuity.
 * `existsUnique_pricingLaw_iff_existsUnique_localPricingLaw` compares the two uniqueness tests.
+* `IsPricingMeasure.existsUnique_pricingLaws` gets both uniqueness statements from a
+  comparison of every pricing measure with one of them.
 * `existsUnique_pricingLaw_iff_replication` gives the second theorem for true pricing measures.
 * `boundedReplication_iff_pricingMeasures` tests agreement on a single terminal payoff.
 
@@ -142,6 +144,18 @@ theorem existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
     rintro _ ⟨S, hS, rfl⟩
     obtain ⟨U, hU, e⟩ := hS.exists_mem_localPricingLaws hc
     exact hu.unique ⟨U, hU, e⟩ ⟨R, hR.mem_localPricingLaws hc hr, he⟩
+
+/-- **One pricing measure to compare with.** If every pricing measure agrees with `Q` on the
+information at maturity, there is one pricing law on it, and one local pricing law. -/
+theorem IsPricingMeasure.existsUnique_pricingLaws (hQ : M.IsPricingMeasure T Q)
+    (hu : ∀ R, M.IsPricingMeasure T R → R.trim (M.𝓕.le T) = Q.trim (M.𝓕.le T)) :
+    (∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν) ∧
+      ∃! ν, ∃ R ∈ M.localPricingLaws T, R.trim (M.𝓕.le T) = ν := by
+  have h : ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν := by
+    refine ⟨Q.trim (M.𝓕.le T), ⟨Q, hQ, rfl⟩, ?_⟩
+    rintro _ ⟨R, hR, rfl⟩
+    exact hu R hR
+  exact ⟨h, (existsUnique_pricingLaw_iff_existsUnique_localPricingLaw hc ⟨Q, hQ⟩).mp h⟩
 
 /-- **Second fundamental theorem for market pricing measures.** A unique
 terminal pricing law is equivalent to existence and bounded replication of

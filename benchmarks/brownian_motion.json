@@ -3,11 +3,11 @@
   "theorems": [
     {
       "id": "bm-def-5.1.1",
-      "name": "Brownian Motion Definition",
-      "description": "Definition 5.1.1: A process B = (B_t)_{t ≥ 0} is a standard Brownian motion if B_0 = 0, it has independent and stationary increments, B_t - B_s ~ N(0, t-s), and paths are a.s. continuous",
+      "name": "Brownian Motion: the Textbook Definition",
+      "description": "Definition 5.1.1 as a theorem: a real process has Brownian finite-dimensional laws and almost surely continuous paths (IsBrownianReal) exactly when B_0 = 0 a.s., B_t − B_s ~ N(0, t−s) for s ≤ t, the increments are independent and the paths are a.s. continuous.",
       "domain": "brownian_motion",
       "code": {
-        "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n-- Formal Brownian-motion definition on the time axis `t ≥ 0` (`ℝ≥0`): zero start,\n-- Gaussian increments `B_t - B_s ~ N(0, t - s)`, jointly independent increments\n-- (Mathlib's `HasIndepIncrements`), and a.s. continuous paths.\nstructure StandardBrownianMotion {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (B : ℝ≥0 → Ω → ℝ) : Prop where\n  zero_at_zero : ∀ᵐ ω ∂μ, B 0 ω = 0\n  gaussian_increments : ∀ ⦃s t : ℝ≥0⦄, s ≤ t →\n    Measure.map (fun ω => B t ω - B s ω) μ = gaussianReal 0 (t - s)\n  independent_increments : HasIndepIncrements B μ\n  continuous_paths : ∀ᵐ ω ∂μ, Continuous fun t => B t ω\n\nexample {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 → Ω → ℝ}\n    (hB : StandardBrownianMotion μ B) :\n    (∀ᵐ ω ∂μ, B 0 ω = 0) ∧ (∀ᵐ ω ∂μ, Continuous fun t => B t ω) :=\n  ⟨hB.zero_at_zero, hB.continuous_paths⟩"
+        "lean": "import MathFinLib.Probability.Brownian.BrownianMarkov\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- The textbook definition of Brownian motion. -/\ntheorem brownian_motion_definition {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {B : ℝ≥0 → Ω → ℝ} :\n    IsBrownianReal B P ↔ (∀ᵐ ω ∂P, B 0 ω = 0) ∧\n      (∀ ⦃s t : ℝ≥0⦄, s ≤ t → HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P) ∧\n      HasIndepIncrements B P ∧ ∀ᵐ ω ∂P, Continuous (B · ω) :=\n  MathFinLib.isBrownianReal_iff"
       },
       "metadata": {
         "chapter": 5,
@@ -20,7 +20,7 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "full",
-        "formalization_scope": "Faithful Lean encoding of the standard Brownian motion definition on the time axis t ≥ 0 (ℝ≥0): zero start, N(0, t − s) increments for s ≤ t (which makes them stationary), jointly independent increments over any t₀ ≤ ⋯ ≤ tₙ (Mathlib's HasIndepIncrements), and a.s. continuous paths."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.isBrownianReal_iff (Probability/Brownian/BrownianMarkov.lean), from Mathlib's HasIndepIncrements.isPreBrownianReal_of_hasLaw. Existence is not part of it."
       }
     },
     {

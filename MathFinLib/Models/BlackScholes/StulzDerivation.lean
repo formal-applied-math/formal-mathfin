@@ -255,16 +255,16 @@ lemma bsTerminal_eq_exp {S : ℝ} (hS : 0 < S) (r σ T w : ℝ) :
 
 /-- **The strike event after the shift by `σ√T`**: `K ≤ S_T` at the driver `u + σ√T` iff
 `−u ≤ y`, with `y = (log(S/K) + (r + σ²/2)T)/(σ√T)` the Black–Scholes `d₁`
-(`stulzY1`). -/
+(`bsd1`). -/
 lemma le_bsTerminal_shift_iff {S K r σ T : ℝ} (hS : 0 < S) (hK : 0 < K) (hσ : 0 < σ)
     (hT : 0 < T) (u : ℝ) :
-    K ≤ bsTerminal S r σ T (u + σ * Real.sqrt T) ↔ -u ≤ stulzY1 S K r σ T := by
+    K ≤ bsTerminal S r σ T (u + σ * Real.sqrt T) ↔ -u ≤ bsd1 S K r σ T := by
   have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 hT
   have hss : Real.sqrt T * Real.sqrt T = T := Real.mul_self_sqrt hT.le
   have hσs : 0 < σ * Real.sqrt T := mul_pos hσ hs
   have hmul : σ * Real.sqrt T * (σ * Real.sqrt T) = σ ^ 2 * T := by
     linear_combination σ ^ 2 * hss
-  rw [bsTerminal_eq_exp hS, ← Real.log_le_iff_le_exp hK, stulzY1, le_div_iff₀ hσs,
+  rw [bsTerminal_eq_exp hS, ← Real.log_le_iff_le_exp hK, bsd1, le_div_iff₀ hσs,
     Real.log_div hS.ne' hK.ne']
   constructor <;> intro h <;> linarith [hmul]
 
@@ -383,7 +383,7 @@ theorem integral_stulz_first_ge {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
     ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
         bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1}.indicator
         (fun p ↦ Real.exp (-(r * T)) * bsTerminal S1 r σ1 T p.1) p ∂bivariateNormalLaw ρ
-      = S1 * bivariateNormalCDF (stulzY1 S1 K r σ1 T)
+      = S1 * bivariateNormalCDF (bsd1 S1 K r σ1 T)
           ((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)) ((σ1 - ρ * σ2) / v) := by
   have hE : MeasurableSet {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
       bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1} :=
@@ -395,7 +395,7 @@ theorem integral_stulz_first_ge {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
   have hset : {q : ℝ × ℝ | (q.1 + σ1 * Real.sqrt T, q.2 + ρ * (σ1 * Real.sqrt T)) ∈
       {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
         bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1}}
-      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ stulzY1 S1 K r σ1 T ∧
+      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ bsd1 S1 K r σ1 T ∧
           (-σ1 / v) * q.1 + (σ2 / v) * q.2
             ≤ (Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)} := by
     ext q
@@ -414,7 +414,7 @@ theorem integral_stulz_first_le {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
     ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
         bsTerminal S1 r σ1 T p.1 ≤ bsTerminal S2 r σ2 T p.2}.indicator
         (fun p ↦ Real.exp (-(r * T)) * bsTerminal S1 r σ1 T p.1) p ∂bivariateNormalLaw ρ
-      = S1 * bivariateNormalCDF (stulzY1 S1 K r σ1 T)
+      = S1 * bivariateNormalCDF (bsd1 S1 K r σ1 T)
           (-((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)))
           (-((σ1 - ρ * σ2) / v)) := by
   have hE : MeasurableSet {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
@@ -427,7 +427,7 @@ theorem integral_stulz_first_le {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 �
   have hset : {q : ℝ × ℝ | (q.1 + σ1 * Real.sqrt T, q.2 + ρ * (σ1 * Real.sqrt T)) ∈
       {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
         bsTerminal S1 r σ1 T p.1 ≤ bsTerminal S2 r σ2 T p.2}}
-      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ stulzY1 S1 K r σ1 T ∧
+      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ bsd1 S1 K r σ1 T ∧
           (σ1 / v) * q.1 + (-σ2 / v) * q.2
             ≤ -((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T))} := by
     ext q
@@ -443,14 +443,14 @@ theorem integral_stulz_first_strike {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 K r σ1 
     (hS1 : 0 < S1) (hK : 0 < K) (hσ1 : 0 < σ1) (hT : 0 < T) :
     ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1}.indicator
         (fun p ↦ Real.exp (-(r * T)) * bsTerminal S1 r σ1 T p.1) p ∂bivariateNormalLaw ρ
-      = S1 * Phi (stulzY1 S1 K r σ1 T) := by
+      = S1 * Phi (bsd1 S1 K r σ1 T) := by
   have hE : MeasurableSet {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1} :=
     measurableSet_le measurable_const (measurable_bsTerminal_fst S1 r σ1 T)
   rw [integral_indicator_bsTerminal_fst hρ hT hE]
   congr 1
   have hset : {q : ℝ × ℝ | (q.1 + σ1 * Real.sqrt T, q.2 + ρ * (σ1 * Real.sqrt T)) ∈
       {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1}}
-      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ stulzY1 S1 K r σ1 T} := by
+      = {q : ℝ × ℝ | (-1) * q.1 + 0 * q.2 ≤ bsd1 S1 K r σ1 T} := by
     ext q
     simp only [Set.mem_ofPred_eq]
     rw [le_bsTerminal_shift_iff hS1 hK hσ1 hT q.1]
@@ -470,7 +470,7 @@ coordinate, `y` the Black–Scholes `d₁`. -/
 lemma real_strike_fst {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S K r σ T : ℝ} (hS : 0 < S) (hK : 0 < K)
     (hσ : 0 < σ) (hT : 0 < T) :
     (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S r σ T p.1}
-      = Phi (stulzY1 S K r σ T - σ * Real.sqrt T) := by
+      = Phi (bsd1 S K r σ T - σ * Real.sqrt T) := by
   rw [← real_halfplane_bivariateNormalLaw (a₁ := -1) (b₁ := 0) hρ (by norm_num)]
   congr 1
   ext p
@@ -493,13 +493,17 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     Real.sq_sqrt (Real.sqrt_pos.1 hv).le
   have hρ2 := stulzRho2_sq_le_one σ1 σ2 ρ hρ
   unfold stulzRho2 at hρ2
-  rw [stulzCallMax, show stulzY2 S2 K r σ2 T = stulzY1 S2 K r σ2 T from rfl]
-  simp only [stulzRho1, stulzRho2, stulzD, sub_self, zero_add, zero_mul, Real.exp_zero, mul_one]
+  rw [stulzCallMax]
+  simp only [stulzRho1, stulzRho2, sub_self, zero_mul, Real.exp_zero, mul_one]
   generalize stulzEffVol σ1 σ2 ρ = v at hv hv2 hρ2 ⊢
   have hv2' : v ^ 2 = σ2 ^ 2 + σ1 ^ 2 - 2 * ρ * σ2 * σ1 := by rw [hv2]; ring
   have hs : 0 < Real.sqrt T := Real.sqrt_pos.2 hT
   have hss : Real.sqrt T * Real.sqrt T = T := Real.mul_self_sqrt hT.le
   have hvs : 0 < v * Real.sqrt T := mul_pos hv hs
+  have hd : bsd1 S1 S2 0 v T = (Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T) := by
+    unfold bsd1
+    rw [zero_add]
+  rw [hd]
   have hU : HasLaw Prod.fst (gaussianReal 0 1) (bivariateNormalLaw ρ) :=
     ⟨measurable_fst.aemeasurable, map_fst_bivariateNormalLaw hρ⟩
   have hV : HasLaw Prod.snd (gaussianReal 0 1) (bivariateNormalLaw ρ) :=
@@ -595,7 +599,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
   have t1 := integral_stulz_first_ge hρ hS1 hS2 hK hσ1 hT hv hv2 (r := r)
   have t2 : ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}.indicator
       (fun p ↦ Real.exp (-(r * T)) * bsTerminal S2 r σ2 T p.2) p ∂bivariateNormalLaw ρ
-      = S2 * Phi (stulzY1 S2 K r σ2 T) := by
+      = S2 * Phi (bsd1 S2 K r σ2 T) := by
     rw [← integral_stulz_first_strike hρ hS2 hK hσ2 hT (r := r),
       ← integral_swap_bivariateNormalLaw hρ]
     refine integral_congr_ae (ae_of_all _ fun p ↦ ?_)
@@ -603,7 +607,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
   have t3 : ∫ p, {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2 ∧
         bsTerminal S2 r σ2 T p.2 ≤ bsTerminal S1 r σ1 T p.1}.indicator
       (fun p ↦ Real.exp (-(r * T)) * bsTerminal S2 r σ2 T p.2) p ∂bivariateNormalLaw ρ
-      = S2 * bivariateNormalCDF (stulzY1 S2 K r σ2 T)
+      = S2 * bivariateNormalCDF (bsd1 S2 K r σ2 T)
           (-((Real.log (S2 / S1) + v ^ 2 / 2 * T) / (v * Real.sqrt T)))
           (-((σ2 - ρ * σ1) / v)) := by
     rw [← integral_stulz_first_le hρ hS2 hS1 hK hσ2 hT hv hv2' (r := r),
@@ -612,7 +616,7 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
     simp only [Set.indicator_apply, Set.mem_ofPred_eq, Prod.fst_swap, Prod.snd_swap]
   have p1 := real_strike_fst hρ hS1 hK hσ1 hT (r := r)
   have p2 : (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}
-      = Phi (stulzY1 S2 K r σ2 T - σ2 * Real.sqrt T) := by
+      = Phi (bsd1 S2 K r σ2 T - σ2 * Real.sqrt T) := by
     rw [← real_strike_fst hρ hS2 hK hσ2 hT (r := r),
       show {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.2}
         = Prod.swap ⁻¹' {p : ℝ × ℝ | K ≤ bsTerminal S2 r σ2 T p.1} from rfl,
@@ -621,8 +625,8 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
       bivariateNormalLaw_map_swap hρ]
   have p12 : (bivariateNormalLaw ρ).real {p : ℝ × ℝ | K ≤ bsTerminal S1 r σ1 T p.1 ∧
       K ≤ bsTerminal S2 r σ2 T p.2}
-      = bivariateNormalCDF (stulzY1 S1 K r σ1 T - σ1 * Real.sqrt T)
-          (stulzY1 S2 K r σ2 T - σ2 * Real.sqrt T) ρ := by
+      = bivariateNormalCDF (bsd1 S1 K r σ1 T - σ1 * Real.sqrt T)
+          (bsd1 S2 K r σ2 T - σ2 * Real.sqrt T) ρ := by
     rw [← real_quadrant_bivariateNormalLaw (a₁ := -1) (b₁ := 0) (a₂ := 0) (b₂ := -1) hρ
       (by norm_num) (by norm_num) (by ring)]
     congr 1
@@ -646,10 +650,10 @@ theorem integral_stulz_payoff {ρ : ℝ} (hρ : ρ ^ 2 ≤ 1) {S1 S2 K r σ1 σ2
       rw [hvv]; ring
     rw [hl, key, add_div, neg_div, mul_div_assoc, div_self hvs.ne', mul_one]
   rw [hdsw]
-  have hflip := bivariateNormalCDF_flip_snd (stulzY1 S2 K r σ2 T)
+  have hflip := bivariateNormalCDF_flip_snd (bsd1 S2 K r σ2 T)
     (-((Real.log (S1 / S2) + v ^ 2 / 2 * T) / (v * Real.sqrt T)) + v * Real.sqrt T) hρ2
-  have hnn := bivariateNormalCDF_neg_neg (stulzY1 S1 K r σ1 T - σ1 * Real.sqrt T)
-    (stulzY1 S2 K r σ2 T - σ2 * Real.sqrt T) hρ
+  have hnn := bivariateNormalCDF_neg_neg (bsd1 S1 K r σ1 T - σ1 * Real.sqrt T)
+    (bsd1 S2 K r σ2 T - σ2 * Real.sqrt T) hρ
   have e : ∀ y c : ℝ, -(y - c) = -y + c := fun y c ↦ by ring
   rw [e, e] at hnn
   linear_combination (-S2) * hflip + (-(K * Real.exp (-(r * T)))) * hnn

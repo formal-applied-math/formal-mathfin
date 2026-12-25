@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.Analysis.Convex.Cone.Dual
 
 /-!
 # Cone-separation roots for the convex-duality unification
@@ -145,14 +146,22 @@ theorem exists_separating_of_not_mem_cone
     (h0 : (0 : ι → ℝ) ∈ C) {x₀ : ι → ℝ} (hx₀ : x₀ ∉ C) :
     ∃ p : ι → ℝ, (∀ v ∈ C, ∑ i, p i * v i ≤ 0) ∧ 0 < ∑ i, p i * x₀ i := by
   classical
-  obtain ⟨f, u, hfx₀, hfC⟩ := geometric_hahn_banach_point_closed hCconv hCclosed hx₀
-  have hu_neg : u < 0 := by have h0' := hfC 0 h0; rwa [map_zero] at h0'
-  have hfC_nonneg : ∀ c ∈ C, 0 ≤ f c := functional_nonneg_on_cone hCcone hu_neg hfC
+  let K : ProperCone ℝ (ι → ℝ) :=
+    { carrier := C
+      add_mem' := fun {a b} ha hb ↦ by
+        have h := hCcone (hCconv ha hb (a := (1 / 2 : ℝ)) (b := 1 / 2) (by norm_num)
+          (by norm_num) (by norm_num)) (zero_le_two : (0 : ℝ) ≤ 2)
+        rwa [smul_add, smul_smul, smul_smul, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_smul,
+          one_smul] at h
+      zero_mem' := h0
+      smul_mem' := fun c _ hx ↦ hCcone hx c.2
+      isClosed' := hCclosed }
+  obtain ⟨f, hfC, hfx₀⟩ := K.hyperplane_separation_point (show x₀ ∉ K from hx₀)
   refine ⟨fun i ↦ - f (Pi.single i 1), fun v hv ↦ ?_, ?_⟩
   · have hsum : ∑ i, (- f (Pi.single i (1 : ℝ))) * v i = - f v := by
       rw [functional_eq_sum_single f v, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun i _ ↦ by ring
-    rw [hsum]; have := hfC_nonneg v hv; linarith
+    rw [hsum]; have := hfC v hv; linarith
   · have hsum : ∑ i, (- f (Pi.single i (1 : ℝ))) * x₀ i = - f x₀ := by
       rw [functional_eq_sum_single f x₀, ← Finset.sum_neg_distrib]
       exact Finset.sum_congr rfl fun i _ ↦ by ring

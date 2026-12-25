@@ -44,6 +44,10 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   gives the maximum expected exponential utility at any initial capital.
 * `eq_exponentialSellerPrice_iff`: the seller's price is the cash payment that makes
   the two maximized expected utilities equal.
+* `exponentialSellerPrice_mono_of_isGreatest`,
+  `tendsto_exponentialSellerPrice_atTop_of_isGreatest`: for any gains whose price is an attained
+  maximum over pricing laws with the entropy penalty, the price grows with the risk aversion and
+  tends to the supremum of the means of the claim.
 
 ## References
 
@@ -316,5 +320,54 @@ theorem eq_exponentialSellerPrice_iff [IsProbabilityMeasure P] (hγ : 0 < γ) {x
     have hr := mul_right_injective₀ hγ.ne' (Real.exp_injective (neg_injective he))
     unfold exponentialSellerPrice
     linarith
+
+/-! ### The price as an attained maximum over pricing laws
+
+On a finite state space and in continuous time the seller's price is the greatest value of
+`E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over a set of pricing laws `Q`, where `Q₀` has the least entropy.
+The statements of this section use nothing else. -/
+
+/-- **The seller's price grows with the risk aversion**, if at both risk aversions it is the
+greatest value of `E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over the laws `Q` in `𝒬`, and no law in `𝒬` has
+a smaller entropy than `Q₀`. -/
+theorem exponentialSellerPrice_mono_of_isGreatest {𝒬 : Set (Measure Ω)} {Q₀ : Measure Ω} {γ' : ℝ}
+    (hmin : ∀ Q ∈ 𝒬, (klDiv Q₀ P).toReal ≤ (klDiv Q P).toReal) (hγ : 0 < γ) (hγ' : γ ≤ γ')
+    (h : IsGreatest ((fun Q : Measure Ω ↦
+        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
+      (exponentialSellerPrice P G H γ))
+    (h' : IsGreatest ((fun Q : Measure Ω ↦
+        ∫ ω, H ω ∂Q - γ'⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
+      (exponentialSellerPrice P G H γ')) :
+    exponentialSellerPrice P G H γ ≤ exponentialSellerPrice P G H γ' := by
+  obtain ⟨Q, hQ, h1⟩ := h.1
+  have h2 := h'.2 ⟨Q, hQ, rfl⟩
+  rw [← h1]
+  exact le_trans (sub_le_sub_left (mul_le_mul_of_nonneg_right (inv_anti₀ hγ hγ')
+    (sub_nonneg.2 (hmin Q hQ))) _) h2
+
+/-- **The price for large risk aversion.** Let the seller's price be, at each risk aversion, the
+greatest value of `E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over the laws `Q` in `𝒬`, where no law in `𝒬`
+has a smaller entropy than `Q₀`, and let `L` be the supremum of the means `E_Q[H]` over `𝒬`. Then
+the price tends to `L` as the risk aversion tends to infinity. -/
+theorem tendsto_exponentialSellerPrice_atTop_of_isGreatest {𝒬 : Set (Measure Ω)} {Q₀ : Measure Ω}
+    {L : ℝ} (h : ∀ γ : ℝ, 0 < γ → IsGreatest ((fun Q : Measure Ω ↦
+        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
+      (exponentialSellerPrice P G H γ))
+    (hmin : ∀ Q ∈ 𝒬, (klDiv Q₀ P).toReal ≤ (klDiv Q P).toReal)
+    (hL : IsLUB ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q) '' 𝒬) L) :
+    Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) atTop (𝓝 L) := by
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
+  · obtain ⟨_, ⟨Q, hQ, rfl⟩, haQ, -⟩ := hL.exists_between ha
+    have hlim : Tendsto (fun γ : ℝ ↦
+        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) atTop
+        (𝓝 (∫ ω, H ω ∂Q)) := by
+      simpa using (tendsto_inv_atTop_zero.mul_const _).const_sub (∫ ω, H ω ∂Q)
+    filter_upwards [hlim.eventually (lt_mem_nhds haQ), eventually_gt_atTop 0] with γ h1 hγ
+    exact h1.trans_le ((h γ hγ).2 ⟨Q, hQ, rfl⟩)
+  · filter_upwards [eventually_gt_atTop 0] with γ hγ
+    obtain ⟨Q, hQ, h1⟩ := (h γ hγ).1
+    rw [← h1]
+    exact lt_of_le_of_lt (sub_le_self _ (mul_nonneg (inv_nonneg.2 hγ.le)
+      (sub_nonneg.2 (hmin Q hQ)))) ((hL.1 ⟨Q, hQ, rfl⟩).trans_lt hb)
 
 end MathFinLib

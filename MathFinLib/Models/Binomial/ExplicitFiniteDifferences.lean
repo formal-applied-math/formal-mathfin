@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.Binomial.TrinomialMomentMatching
 public import MathFinLib.Models.BlackScholes.PriceGreeks
-public import Mathlib.Analysis.Calculus.LHopital
+public import MathFinLib.Probability.Analysis.DifferenceQuotients
 
 /-!
 # The explicit finite-difference scheme is a trinomial tree
@@ -166,44 +166,13 @@ theorem tendsto_fdExplicitStep_sub_div {σ ν r x u'' : ℝ} {u u' D : ℝ → �
     Tendsto (fun p : ℝ × ℝ ↦
         (fdExplicitStep σ ν (D p.1) p.1 p.2 (fun k ↦ u (x + k * p.2)) 0 - u x) / p.1)
       (𝓝[≠] 0 ×ˢ 𝓝[≠] 0) (𝓝 (σ ^ 2 / 2 * u'' + ν * u' x - r * u x)) := by
-  have hplus {w : ℝ → ℝ} {w' h : ℝ} (hw : HasDerivAt w w' (x + h)) :
-      HasDerivAt (fun h ↦ w (x + h)) w' h := hw.comp_const_add x h
-  have hminus {w : ℝ → ℝ} {w' h : ℝ} (hw : HasDerivAt w w' (x - h)) :
-      HasDerivAt (fun h ↦ w (x - h)) (-w') h := hw.comp_const_sub x h
-  have central {w : ℝ → ℝ} {w' : ℝ} (hw : HasDerivAt w w' x) :
-      Tendsto (fun h ↦ (w (x + h) - w (x - h)) / (2 * h)) (𝓝[≠] 0) (𝓝 w') := by
-    have h := ((hplus (h := 0) (by simpa using hw)).sub
-      (hminus (h := 0) (by simpa using hw))).tendsto_slope
-    refine ((h.div_const 2).congr' ?_).trans_eq (by ring_nf)
-    filter_upwards with h
-    simp [slope_def_field, div_div, mul_comm]
-  have second : Tendsto (fun h ↦ (u (x + h) - 2 * u x + u (x - h)) / h ^ 2) (𝓝[≠] 0)
-      (𝓝 u'') := by
-    have hp : Tendsto (fun h ↦ x + h) (𝓝 0) (𝓝 x) := by
-      simpa using (continuous_const_add x).tendsto 0
-    have hm : Tendsto (fun h ↦ x - h) (𝓝 0) (𝓝 x) := by
-      simpa using (continuous_sub_left x).tendsto 0
-    refine HasDerivAt.lhopital_zero_nhdsNE (f' := fun h ↦ u' (x + h) - u' (x - h))
-      (g' := fun h ↦ 2 * h) ?_ ?_ ?_ ?_ ?_ (central hu')
-    · refine eventually_nhdsWithin_of_eventually_nhds ?_
-      filter_upwards [hp.eventually hu, hm.eventually hu] with h h₁ h₂
-      exact ((hplus h₁).sub_const _).add (hminus h₂)
-    · filter_upwards with h
-      simpa using hasDerivAt_pow 2 h
-    · filter_upwards [self_mem_nhdsWithin] with h hh
-      exact mul_ne_zero two_ne_zero hh
-    · have hc := hu.self_of_nhds.continuousAt.tendsto
-      refine (((hc.comp hp).sub_const (2 * u x)).add (hc.comp hm)).mono_left
-        nhdsWithin_le_nhds |>.trans_eq ?_
-      ring_nf
-    · exact ((continuous_pow 2).tendsto' 0 0 (by simp)).mono_left nhdsWithin_le_nhds
   have hrate : Tendsto (fun t ↦ (D t - 1) / t) (𝓝[≠] 0) (𝓝 (-r)) := by
     simpa [slope_fun_def_field, hD0] using hD.tendsto_slope
   have hone : Tendsto D (𝓝[≠] 0) (𝓝 1) :=
     hD0 ▸ hD.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
   have hlim := ((hrate.comp tendsto_fst).mul_const (u x)).add ((hone.comp tendsto_fst).mul
-    (((second.comp tendsto_snd).const_mul (σ ^ 2 / 2)).add
-      (((central hu.self_of_nhds).comp tendsto_snd).const_mul ν)))
+    ((((tendsto_second_central_difference hu hu').comp tendsto_snd).const_mul (σ ^ 2 / 2)).add
+      (((tendsto_central_difference hu.self_of_nhds).comp tendsto_snd).const_mul ν)))
   refine (hlim.congr' ?_).trans_eq (by ring_nf)
   filter_upwards [tendsto_fst.eventually self_mem_nhdsWithin] with p hp
   have hp : p.1 ≠ 0 := hp

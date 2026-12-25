@@ -112,7 +112,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The discounted price e^{−rt}·S_t = S₀·exp(σX_t − σ²t/2) is S₀ • (Wald exponential), and IsFilteredPreBrownian.waldExponential_isMartingale (MathFinLib/Probability/Brownian/BrownianMartingale.lean, the exponential martingale of independent increments, martingale_exp_sub_of_indep_increments, with the Gaussian MGF) plus Martingale.smul give the martingale property — no further stochastic-calculus machinery. Continuous-time analogue of the discrete binomial EMM (Models/Binomial/SecondFTAP.lean). Lives in MathFinLib/Pricing/FTAP/ContinuousFTAP.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The discounted price e^{−rt}·S_t = S₀·exp(σX_t − σ²t/2) is S₀ • (Wald exponential), and IsFilteredPreBrownian.waldExponential_isMartingale (MathFinLib/Probability/Brownian/BrownianMartingale.lean, the exponential martingale of independent increments, martingale_exp_sub_of_indep_increments, with the Gaussian MGF) plus Martingale.smul give the martingale property — no further stochastic-calculus machinery. Continuous-time analogue of the discrete binomial EMM (Models/Binomial/MultiPeriodFTAP.lean). Lives in MathFinLib/Pricing/FTAP/ContinuousFTAP.lean. Axioms-clean."
       }
     },
     {
@@ -673,7 +673,7 @@
       "description": "Let the stock and the numéraire of a market be Itô processes of a finite Brownian family with continuous paths, on a filtration that contains the information of the market. A simple strategy with bounded predictable shares, whose purchases are paid from the numéraire and whose sales credit it, starting with any fixed quantity of units of the numéraire, is self-financing on every horizon. The numéraire is a bank account or any other price with noise of its own.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Pricing.ContinuousSimpleSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_simple_strategy_self_financing {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {M : Market Unit Ω} (A : SimpleStrategy M.𝓕 ℝ) {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hle : ∀ t, M.𝓕 t ≤ ℱ t) {T : ℝ≥0} {a ν : ℝ≥0 → Ω → ℝ} {σ η : J → ℝ≥0 → Ω → ℝ}\n    (hS : HasItoDifferential hB T (M.asset ()) a σ) (hN : HasItoDifferential hB T M.numeraire ν η)\n    (p : ℝ) : IsSelfFinancing M hB T (fun _ ↦ A.shares) (A.bankUnits p) :=\n  A.isSelfFinancing hBc hle hS hN p\n"
+        "lean": "import MathFinLib.Pricing.ContinuousSimpleSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_simple_strategy_self_financing {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {M : Market Unit Ω} (A : SimpleStrategy M.𝓕 ℝ) {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)\n    (hle : ∀ t, M.𝓕 t ≤ ℱ t) {T : ℝ≥0} {a ν : ℝ≥0 → Ω → ℝ} {σ η : J → ℝ≥0 → Ω → ℝ}\n    (hS : HasItoDifferential hB T (M.asset ()) a σ) (hN : HasItoDifferential hB T M.numeraire ν η)\n    (p : ℝ) :\n    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim M.numeraire M.asset)\n      (fun k ↦ k.elim (A.bankUnits p) fun _ ↦ A.shares) :=\n  A.isSelfFinancingPortfolio hBc hle hS hN p\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -685,7 +685,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, SimpleStrategy.isSelfFinancing in MathFinLib/Pricing/ContinuousSimpleSelfFinancing.lean. One stock and one numéraire. The strategy has finitely many trading dates, which may lie after the horizon T, and shares known at the date of the trade. Self-financing is the library’s predicate for Itô prices (IsSelfFinancingPortfolio)."
+        "formalization_scope": "Full formal proof of the statement as written, SimpleStrategy.isSelfFinancingPortfolio in MathFinLib/Pricing/ContinuousSimpleSelfFinancing.lean. One stock and one numéraire. The strategy has finitely many trading dates, which may lie after the horizon T, and shares known at the date of the trade. Self-financing is the library’s predicate for Itô prices (IsSelfFinancingPortfolio)."
       }
     },
     {

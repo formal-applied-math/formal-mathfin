@@ -49,6 +49,7 @@ for every `𝓕ᵉ_{t₀}`-measurable `Y`. This is the simple Markov property at
 * `condExp_shift_eq_integral_gaussianLimit` — the Markov property in conditional-expectation
   form: given `𝓕ᵉ_{t₀}`, a functional of the past and the future increment path is
   integrated against `gaussianLimit` in its future argument.
+* `isBrownianReal_iff`: the textbook definition of Brownian motion.
 
 ## References
 
@@ -128,5 +129,28 @@ theorem condExp_shift_eq_integral_gaussianLimit (h : IsPreBrownianReal X P)
   exact condExp_comp_prodMk_of_indep
     ((Filtration.natural X fun t ↦ (hX t).stronglyMeasurable).le t₀) hY hshift.aemeasurable
     (shift_indep_natural h hX t₀) hg hgi
+
+/-- The textbook definition of Brownian motion is Mathlib's `IsBrownianReal`: start at `0`,
+Gaussian increments, independent increments and continuous paths. -/
+theorem isBrownianReal_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {B : ℝ≥0 → Ω → ℝ} :
+    IsBrownianReal B P ↔ (∀ᵐ ω ∂P, B 0 ω = 0) ∧
+      (∀ ⦃s t : ℝ≥0⦄, s ≤ t → HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 (t - s)) P) ∧
+      HasIndepIncrements B P ∧ ∀ᵐ ω ∂P, Continuous (B · ω) := by
+  refine ⟨fun h ↦ ⟨h.eval_zero_ae_eq_zero, fun s t hst ↦ ?_, h.hasIndepIncrements, h.cont⟩,
+    fun ⟨h0, hlaw, hind, hc⟩ ↦ ?_⟩
+  · have hv : nndist (t : ℝ) (s : ℝ) = t - s := by
+      apply NNReal.coe_injective
+      rw [coe_nndist, Real.dist_eq, NNReal.coe_sub hst,
+        abs_of_nonneg (sub_nonneg.2 (NNReal.coe_le_coe.2 hst))]
+    rw [← hv]
+    exact h.hasLaw_sub t s
+  · have law : ∀ t, HasLaw (B t) (gaussianReal 0 t) P := fun t ↦ by
+      have h := hlaw (show (0 : ℝ≥0) ≤ t from bot_le)
+      rw [tsub_zero] at h
+      refine h.congr ?_
+      filter_upwards [h0] with ω hω
+      simp [hω]
+    exact ⟨hind.isPreBrownianReal_of_hasLaw law, hc⟩
 
 end MathFinLib

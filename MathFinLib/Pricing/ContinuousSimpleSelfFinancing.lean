@@ -22,8 +22,8 @@ same units. Stock and bank positions use predictable intervals that are open on 
 
 ## Main results
 
-* `SimpleStrategy.isSelfFinancing`: in a market with Itô prices this trade requires only its initial
-  bank units.
+* `SimpleStrategy.isSelfFinancingPortfolio`, `SimpleStrategy.isSelfFinancing`: in a market with
+  Itô prices this trade requires only its initial bank units.
 * `SimpleStrategy.terminalValue_eq_martingaleTransform` shows that the strategy's final wealth
   in bank units is its initial endowment plus the discrete martingale transform of the sampled
   discounted stock.
@@ -87,9 +87,11 @@ contains the information of the market; it may contain the null events in additi
 
 Each purchase is a position opened at a date, so its gain is given by
 `HasItoDifferential.mul_sub_min`. -/
-theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : ∀ t, M.𝓕 t ≤ ℱ t)
-    (hS : HasItoDifferential hB T (M.asset ()) a σ) (hN : HasItoDifferential hB T M.numeraire ν η)
-    (p : ℝ) : IsSelfFinancing M hB T (fun _ ↦ A.shares) (A.bankUnits p) := by
+theorem isSelfFinancingPortfolio (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hle : ∀ t, M.𝓕 t ≤ ℱ t) (hS : HasItoDifferential hB T (M.asset ()) a σ)
+    (hN : HasItoDifferential hB T M.numeraire ν η) (p : ℝ) :
+    IsSelfFinancingPortfolio hB T (fun k : Option Unit ↦ k.elim M.numeraire M.asset)
+      (fun k ↦ k.elim (A.bankUnits p) fun _ ↦ A.shares) := by
   have hab (i : Fin A.N) : A.time i.castSucc ≤ A.time i.succ := A.mono (Fin.castSucc_le_succ i)
   have hm (i : Fin A.N) {t : ℝ≥0} (ht : A.time i.castSucc ≤ t) : Measurable[ℱ t] (A.hold i) :=
     ((A.meas i).mono ((M.𝓕.mono ht).trans (hle t))).measurable
@@ -138,6 +140,18 @@ theorem isSelfFinancing (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : �
   refine congrArg (p * M.numeraire t ω + ·) (Finset.sum_congr rfl fun i _ ↦ ?_)
   linear_combination afterFactor_value M (A.hold i) (A.time i.succ) t ω
     - afterFactor_value M (A.hold i) (A.time i.castSucc) t ω
+
+/-- **A simple strategy is self-financing in its market**, read with a noise of the market: the
+measure of the Brownian family has the null events of `M.P`
+(`isSelfFinancingPortfolio`). -/
+theorem isSelfFinancing (hac : μ ≪ M.P) (hac' : M.P ≪ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : ∀ t, M.𝓕 t ≤ ℱ t)
+    (hS : HasItoDifferential hB T (M.asset ()) a σ) (hN : HasItoDifferential hB T M.numeraire ν η)
+    (p : ℝ) : IsSelfFinancing M hB T (fun _ ↦ A.shares) (A.bankUnits p) :=
+  { toIsSelfFinancingPortfolio := A.isSelfFinancingPortfolio hBc hle hS hN p
+    ac := hac
+    ac' := hac'
+    le_filtration := hle }
 
 /-- At the horizon the bank-unit wealth has earned the martingale transform of the sampled
 discounted stock, with the initial bank units added. This accounting identity is pathwise. -/

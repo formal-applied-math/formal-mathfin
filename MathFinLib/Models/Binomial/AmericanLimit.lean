@@ -159,10 +159,8 @@ theorem tendstoUniformlyOn_crr_americanPrice (hW : IsFilteredPreBrownian W 𝓕 
       _ < ε := by
           have := abs_nonneg (Real.exp (-r * p.1) - Real.exp (-r * q.1))
           nlinarith
-  have hFC : ∀ t ≤ T, ∀ x, |F t x| ≤ Real.exp (|r| * T) * C := fun t ht x ↦ by
-    rw [hFdef, abs_mul, abs_of_pos (Real.exp_pos _)]
-    exact mul_le_mul (exp_neg_mul_le_exp_abs_mul r ht) (hC _ (Real.exp_pos _)) (abs_nonneg _)
-      (Real.exp_pos _).le
+  have hFC : ∀ t ≤ T, ∀ x, |F t x| ≤ Real.exp (|r| * T) * C :=
+    fun t ht x ↦ abs_exp_neg_mul_mul_le r hC ht x
   -- before the probabilities of the tree are in `[0, 1]`, the law of the step does not matter
   set ν : ℕ → Measure ℝ := fun n ↦
     if crrCalibrationCutoff r σ T ≤ n then crrStepMeasure r σ T n else Measure.dirac 0 with hνdef
@@ -261,7 +259,8 @@ theorem tendsto_americanPrice_crrMarket (hW : IsPreBrownianReal W μ)
   rw [BlackScholes.americanPrice_eq_stoppingValue_of_isPricingMeasure hWmeas hW hWcont hσ hS₀ hg
     hG.continuous hQ']
   refine ((tendstoUniformlyOn_crr_americanPrice
-    (BlackScholes.isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) T)
+    (BlackScholes.isFilteredPreBrownian_girsanovDriver hW hWmeas
+      (hW.isFilteredPreBrownian hWmeas) ((m - r) / σ) T)
     (ae_of_all _ fun ω ↦ BlackScholes.continuous_girsanovDriver (hWcont ω) _ T) hσ hT hG
     hC).tendsto_at hS₀).congr' ?_
   have hT' : (0 : ℝ) < T := hT
@@ -288,40 +287,6 @@ theorem tendsto_americanPrice_crrMarket_europeanPutPayoff (hW : IsPreBrownianRea
     (fun _ _ _ ↦ rfl) (lipschitzWith_put_payoff_exp K).uniformContinuous
     (fun _ hS ↦ abs_put_payoff_le K hS.le) hQ hQ'
 
-/-- **The European put of the Cox–Ross–Rubinstein market converges to the Black–Scholes put.** For
-`S₀, σ, T, K > 0` and any real rate `r`, the prices of the put under any pricing measures of the
-trees with `n` steps converge to `bsPutPrice K r σ S₀ T`: the limit of the call
-(`Binomial.tendsto_crr_price_europeanCall`) and put–call parity on both sides. -/
-theorem tendsto_crr_price_europeanPut {P Q : ℕ → Measure (ℕ → Bool)} {K : ℝ} (hS₀ : 0 < S₀)
-    (hσ : 0 < σ) (hT : 0 < T) (hK : 0 < K)
-    (hQ : ∀ᶠ n in atTop, (Binomial.crrMarket (P n) S₀ r σ T n).IsPricingMeasure T (Q n)) :
-    Tendsto (fun n ↦ (Binomial.crrMarket (P n) S₀ r σ T n).price (Q n) (europeanPut K T)) atTop
-      (𝓝 (bsPutPrice K r σ S₀ T)) := by
-  have hT' : (0 : ℝ) < T := hT
-  have h1 := (Binomial.tendsto_crr_price_europeanCall hσ hT' hS₀ hK hQ).sub_const
-    (S₀ - K * Real.exp (-r * T))
-  have h2 := bsCallPrice_sub_bsPutPrice K r σ S₀ T
-  rw [Real.toNNReal_coe] at h2
-  rw [show bsPutPrice K r σ S₀ T = bsCallPrice K r σ S₀ T - (S₀ - K * Real.exp (-r * T)) by
-    linarith]
-  refine h1.congr' ?_
-  filter_upwards [hQ, eventually_ge_atTop (crrCalibrationCutoff r σ T)] with n hQn hn
-  have hcal := crr_calibration hσ hT' hn
-  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hcal.steps_pos.ne'
-  have hh : 0 < crrStep T n := div_pos hT' (Nat.cast_pos.2 hcal.steps_pos)
-  have hTN : (T : ℝ) / crrStep T n = n := div_div_cancel₀ hT'.ne'
-  have hcall : (Binomial.crrMarket (P n) S₀ r σ T n).price (Q n) (europeanCall K T) = _ :=
-    Binomial.price_pay_eq_binomialPrice_of_isPricingMeasure (a := europeanCallPayoff K T)
-      (g := fun x ↦ max (x - K) 0) hS₀ hcal.noArb hh hTN (fun _ ↦ rfl) hQn
-  have hput : (Binomial.crrMarket (P n) S₀ r σ T n).price (Q n) (europeanPut K T) = _ :=
-    Binomial.price_pay_eq_binomialPrice_of_isPricingMeasure (a := europeanPutPayoff K T)
-      (g := fun x ↦ max (K - x) 0) hS₀ hcal.noArb hh hTN (fun _ ↦ rfl) hQn
-  rw [hcall, hput, binomialPrice_callPut_parity hcal.noArb,
-    show -(n : ℝ) * crrPerStepRate r T n = -r * T by
-      rw [crrPerStepRate, crrStep]
-      field_simp]
-  ring
-
 /-- **The early-exercise premium of the put converges.** Let `S₀, σ, T, K > 0`, let `W` be a
 Brownian motion with continuous paths, and let `r` and `m` be any real numbers. The American price
 less the European price of the put in the trees with `n` steps, under any pricing measures,
@@ -339,7 +304,7 @@ theorem tendsto_americanPrice_sub_price_crrMarket_put (hW : IsPreBrownianReal W 
   rw [BlackScholes.price_europeanPut_eq_bsPutPrice_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ hT
     hQ']
   exact (tendsto_americanPrice_crrMarket_europeanPutPayoff hW hWmeas hWcont hS₀ hσ hT K hQ hQ').sub
-    (tendsto_crr_price_europeanPut hS₀ hσ hT hK hQ)
+    (Binomial.tendsto_crr_price_europeanPut hσ (NNReal.coe_pos.2 hT) hS₀ hK hQ)
 
 end Contracts
 

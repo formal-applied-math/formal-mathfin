@@ -580,7 +580,7 @@ end Covariation
 variable {W M : ℝ≥0 → Ω → ℝ}
 
 /-- Brownian motion minus its starting value: a continuous martingale from `0` with bracket `t`. -/
-private lemma isLocalBracket_brownian_sub_zero [IsProbabilityMeasure P]
+theorem isLocalBracket_brownian_sub_zero [IsProbabilityMeasure P]
     (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω))
     (hM : M = fun t ω ↦ W t ω - W 0 ω) :
     StronglyAdapted 𝓕 M ∧ (∀ ω, Continuous (M · ω)) ∧ (∀ ω, M 0 ω = 0) ∧ IsLocalMartingale M 𝓕 P ∧

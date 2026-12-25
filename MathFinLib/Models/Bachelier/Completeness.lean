@@ -97,10 +97,10 @@ theorem existsUnique_pricingLaw (hσ : σ ≠ 0) :
     let M := market μ hWmeas S_0 σ
     ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν := by
   intro M
+  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
   have hm : M.IsPricingMeasure T μ := isPricingMeasure_market hW hWmeas T
-  refine ⟨μ.trim (M.𝓕.le T), ⟨μ, hm, rfl⟩, ?_⟩
-  rintro ν ⟨R, hR, rfl⟩
-  exact trim_eq_of_isPricingMeasure hW hWmeas hWcont hσ hR
+  exact (hm.existsUnique_pricingLaws (continuousOn_deflated_market hWmeas hWcont)
+    fun _ hR ↦ trim_eq_of_isPricingMeasure hW hWmeas hWcont hσ hR).1
 
 /-- All equivalent local martingale laws agree at maturity. -/
 theorem existsUnique_localPricingLaw (hσ : σ ≠ 0) :
@@ -108,9 +108,9 @@ theorem existsUnique_localPricingLaw (hσ : σ ≠ 0) :
     ∃! ν, ∃ R ∈ M.localPricingLaws T, R.trim (M.𝓕.le T) = ν := by
   intro M
   have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  exact (existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
-    (continuousOn_deflated_market hWmeas hWcont) ⟨μ, isPricingMeasure_market hW hWmeas T⟩).mp
-      (existsUnique_pricingLaw hW hWmeas hWcont hσ)
+  have hm : M.IsPricingMeasure T μ := isPricingMeasure_market hW hWmeas T
+  exact (hm.existsUnique_pricingLaws (continuousOn_deflated_market hWmeas hWcont)
+    fun _ hR ↦ trim_eq_of_isPricingMeasure hW hWmeas hWcont hσ hR).2
 
 /-- **Bachelier's formula under every pricing measure.** -/
 theorem price_europeanCall_of_isPricingMeasure {K : ℝ} (hK : 0 < K) (hσ : 0 < σ)

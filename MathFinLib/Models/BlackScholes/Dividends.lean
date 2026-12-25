@@ -41,8 +41,6 @@ The **Garman–Kohlhagen** FX call is the same theorem read with `r = r_d` (dome
 * `bs_dividends_call_eq_bsDivCallPrice`: the discounted expected payoff is the canonical value.
 * `bsDivCallPrice_eq_formula`, `bsDivPutPrice_eq_formula`: the values' closed forms for positive
   spot, strike, volatility and maturity.
-* `quanto_correction_factor`: for `S_0 > 0`,
-  `quantoForward / (S_0 e^{r_dom T}) = exp(−ρ σ_S σ_FX T)`.
 
 ## References
 
@@ -173,17 +171,5 @@ joint MGF. -/
 risk-neutral measure with quanto drift adjustment `−ρ σ_S σ_FX`. -/
 noncomputable def quantoForward (S_0 r_dom ρ σ_S σ_FX T : ℝ) : ℝ :=
   S_0 * Real.exp ((r_dom - ρ * σ_S * σ_FX) * T)
-
-/-- **Quanto correction factor**: ratio of quanto-adjusted forward to
-unadjusted domestic forward equals `exp(−ρ σ_S σ_FX T)`. -/
-theorem quanto_correction_factor (S_0 r_dom ρ σ_S σ_FX T : ℝ) (hS : 0 < S_0) :
-    quantoForward S_0 r_dom ρ σ_S σ_FX T / (S_0 * Real.exp (r_dom * T))
-      = Real.exp (-(ρ * σ_S * σ_FX * T)) := by
-  unfold quantoForward
-  have hS_ne : S_0 ≠ 0 := hS.ne'
-  have h_exp_pos : 0 < Real.exp (r_dom * T) := Real.exp_pos _
-  rw [mul_div_mul_left _ _ hS_ne, ← Real.exp_sub]
-  congr 1
-  ring
 
 end MathFinLib

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Models.Rates.FRA
 public import MathFinLib.Probability.Analysis.ExponentialDiscount
 public import Mathlib.Analysis.Calculus.Deriv.Mul
 
@@ -34,6 +35,8 @@ principle to express the result in terms of the actual bond price `P(T)`.
 * `forwardRate_eq_neg_log_discount`: forward rate as `−d/dT log P(T)` with the
   actual discount factor `P(T) = exp(−T · R(T))`, via the
   `ExponentialDiscount` principle.
+* `tendsto_fraForwardRate_spotCurve`: the simple forward rates of FRAs over shrinking periods tend
+  to `R(T) + T·R'(T)`.
 
 ## References
 
@@ -49,6 +52,9 @@ log-derivative of bond price, MSC 91G30, JEL E43
 @[expose] public section
 
 namespace MathFinLib
+
+open Filter
+open scoped Topology
 
 /-- **Forward-rate calculus identity** / **forward rate from a non-flat spot
 curve**: `d/dT [T · R(T)] = R(T) + T · R'(T)` when `R` is differentiable at `T`.
@@ -76,5 +82,22 @@ theorem forwardRate_eq_neg_log_discount {R : ℝ → ℝ} {R'_T T : ℝ}
     (hR : HasDerivAt R R'_T T) :
     HasDerivAt (fun t ↦ -(Real.log (Real.exp (-(t * R t))))) (R T + T * R'_T) T :=
   rate_eq_neg_log_deriv (hasDerivAt_T_mul_spotRate hR)
+
+/-- The instantaneous forward rate is the limit of the simple forward rates of FRAs over shrinking
+periods, for a differentiable spot curve `R` with discount factors `exp (-(T R T))`. -/
+theorem tendsto_fraForwardRate_spotCurve {R : ℝ → ℝ} {R'_T T : ℝ} (hR : HasDerivAt R R'_T T) :
+    Tendsto (fun δ ↦ fraForwardRate (Real.exp (-(T * R T)))
+        (Real.exp (-((T + δ) * R (T + δ)))) δ) (𝓝[≠] 0) (𝓝 (R T + T * R'_T)) := by
+  have h1 : HasDerivAt (fun δ ↦ (T + δ) * R (T + δ)) (R T + T * R'_T) 0 :=
+    (show HasDerivAt (fun t ↦ t * R t) (R T + T * R'_T) (T + 0) by
+      rw [add_zero]; exact hasDerivAt_T_mul_spotRate hR).comp_const_add T 0
+  have h0 : HasDerivAt (fun δ ↦ Real.exp ((T + δ) * R (T + δ) - T * R T))
+      (R T + T * R'_T) 0 := by
+    simpa using (h1.sub_const (T * R T)).exp
+  refine (hasDerivAt_iff_tendsto_slope.1 h0).congr fun δ ↦ ?_
+  rw [slope_def_field, fraForwardRate, ← Real.exp_sub]
+  simp only [add_zero, sub_self, Real.exp_zero, sub_zero]
+  congr 3
+  ring
 
 end MathFinLib

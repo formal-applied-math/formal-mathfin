@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Init
+public import MathFinLib.Probability.Analysis.TimeClamp
 public import Mathlib.MeasureTheory.Constructions.ProjectiveFamilyContent
 public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -112,30 +112,19 @@ lemma ext_of_integral_prod_boundedContinuousFunction {ι E : Type*} [Fintype ι]
 
 /-! ### Density in mean -/
 
-/-- Clip a real number to `[-1, 1]`. -/
-private noncomputable def clip (x : ℝ) : ℝ := max (-1) (min 1 x)
-
-private lemma lipschitzWith_clip : LipschitzWith 1 clip :=
-  (LipschitzWith.id.const_min 1).const_max (-1)
-
-private lemma abs_clip_le_one (x : ℝ) : |clip x| ≤ 1 :=
-  abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
-
-private lemma clip_of_abs_le_one {x : ℝ} (hx : |x| ≤ 1) : clip x = x := by
-  rw [abs_le] at hx
-  rw [clip, min_eq_right hx.2, max_eq_right hx.1]
-
-private lemma abs_sub_clip_le {x : ℝ} (hx : |x| ≤ 1) (y : ℝ) : |x - clip y| ≤ |x - y| := by
-  simpa [Real.dist_eq, clip_of_abs_le_one hx] using lipschitzWith_clip.dist_le_mul x y
+private lemma abs_sub_clampM_le {x : ℝ} (hx : |x| ≤ 1) (y : ℝ) :
+    |x - clampM 1 y| ≤ |x - y| := by
+  rw [abs_sub_comm, abs_sub_comm x]
+  exact clampM_dist_le hx
 
 /-- Clipping an approximation in mean of a function with values in `[-1, 1]` does no harm. -/
-private lemma integral_abs_sub_clip_le {X : Type*} [MeasurableSpace X] {ν : Measure X}
+private lemma integral_abs_sub_clampM_le {X : Type*} [MeasurableSpace X] {ν : Measure X}
     {φ g : X → ℝ} (hb : ∀ x, |φ x| ≤ 1) {ε : ℝ} (hε : 0 ≤ ε)
-    (h : eLpNorm (φ - g) 1 ν ≤ ENNReal.ofReal ε) : ∫ x, |φ x - clip (g x)| ∂ν ≤ ε := by
+    (h : eLpNorm (φ - g) 1 ν ≤ ENNReal.ofReal ε) : ∫ x, |φ x - clampM 1 (g x)| ∂ν ≤ ε := by
   have hi : Integrable (φ - g) ν := memLp_one_iff_integrable.1 (h.trans_lt ENNReal.ofReal_lt_top)
-  calc ∫ x, |φ x - clip (g x)| ∂ν ≤ ∫ x, ‖(φ - g) x‖ ∂ν :=
+  calc ∫ x, |φ x - clampM 1 (g x)| ∂ν ≤ ∫ x, ‖(φ - g) x‖ ∂ν :=
         integral_mono_of_nonneg (ae_of_all _ fun _ ↦ abs_nonneg _) hi.norm
-          (ae_of_all _ fun x ↦ abs_sub_clip_le (hb x) (g x))
+          (ae_of_all _ fun x ↦ abs_sub_clampM_le (hb x) (g x))
     _ ≤ ε := by
         rw [integral_norm_eq_lintegral_eNorm hi.1, ← eLpNorm_one_eq_lintegral_eNorm hi.1]
         exact ENNReal.toReal_le_of_le_ofReal hε h
@@ -223,8 +212,8 @@ lemma exists_lipschitz_approx {X : Type*} [PseudoMetricSpace X] [MeasurableSpace
     (fun c s hs _ ε hε ↦ exists_lipschitz_approx_indicator ν hs c hε)
     (fun f g ⟨K, hf⟩ ⟨L, hg⟩ ↦ ⟨K + L, hf.add hg⟩)
     (MemLp.of_bound hφ.aestronglyMeasurable 1 (ae_of_all _ hb)) (ENNReal.ofReal_pos.2 hε).ne'
-  exact ⟨_, _, lipschitzWith_clip.comp hK, fun x ↦ abs_clip_le_one _,
-    integral_abs_sub_clip_le hb hε.le hg⟩
+  exact ⟨_, _, (lipschitzWith_clampM 1).comp hK, fun x ↦ clampM_abs_le zero_le_one _,
+    integral_abs_sub_clampM_le hb hε.le hg⟩
 
 /-- Multiples of indicators are limits in mean of bounded continuous functions of finitely many
 values. -/
@@ -295,8 +284,8 @@ lemma exists_cylinder_approx {ι E : Type*} [MetricSpace E] [SecondCountableTopo
     (fun h ↦ ∃ (F : Finset ι) (g : (F → E) →ᵇ ℝ), h = fun x ↦ g (F.restrict x))
     (fun c s hs _ ε hε ↦ exists_cylinder_approx_indicator ν hs c hε) hadd
     (MemLp.of_bound hφ.aestronglyMeasurable 1 (ae_of_all _ hb)) (ENNReal.ofReal_pos.2 hε).ne'
-  exact ⟨F, .ofNormedAddCommGroup (fun x ↦ clip (g x))
-    (lipschitzWith_clip.continuous.comp g.continuous) 1 (fun x ↦ abs_clip_le_one _),
-    fun x ↦ abs_clip_le_one _, integral_abs_sub_clip_le hb hε.le hg⟩
+  exact ⟨F, .ofNormedAddCommGroup (fun x ↦ clampM 1 (g x))
+    ((continuous_clampM 1).comp g.continuous) 1 (fun x ↦ clampM_abs_le zero_le_one _),
+    fun x ↦ clampM_abs_le zero_le_one _, integral_abs_sub_clampM_le hb hε.le hg⟩
 
 end MathFinLib

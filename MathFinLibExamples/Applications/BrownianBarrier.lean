@@ -25,7 +25,7 @@ calculation concerns the drift-corrected process under the tilted measure.
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
-namespace MathFinLibExamples.BrownianBarrier
+namespace MathFinLib.Examples.BrownianBarrier
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib
@@ -78,4 +78,4 @@ theorem digitalInPriorEvent_underGirsanov [IsProbabilityMeasure P]
   rw [hprod, hNormal, show {x : ℝ | a ≤ x} = Ici a from rfl,
     gaussianReal_Ici_eq_ofReal_Phi (tsub_pos_of_lt hst).ne', zero_sub]
 
-end MathFinLibExamples.BrownianBarrier
+end MathFinLib.Examples.BrownianBarrier

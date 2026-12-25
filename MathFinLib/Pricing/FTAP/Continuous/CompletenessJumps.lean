@@ -59,6 +59,7 @@ for a market. For prices continuous on `[0, T]` it is
   uniqueness on the events known at `T` is the representation of all local martingales.
 * `Market.existsUnique_trim_localPricingLaws_iff_of_isLocallyBounded`,
   `Market.tfae_localPricingLaws`: the theorems for a market.
+* `Market.existsUnique_trim_localPricingLaws_iff_admissibleGains`: the case of continuous prices.
 
 ## References
 
@@ -816,6 +817,30 @@ theorem tfae_localPricingLaws (hm : m' ≤ m) (hQ : Q ∈ M.localPricingLaws T) 
   have hS (i : ι) := isIntegrator_priceGain hQ i (hc i)
   rw [← sigmaMartingaleLaws_eq_localPricingLaws hc hSb] at hQ ⊢
   exact tfae_sigmaMartingaleLaws hm hS hQ
+
+end Market
+
+namespace Market
+
+/-- **The second fundamental theorem with the strategies of the first one**, for continuous prices.
+Let the deflated prices be continuous on `[0, T]`. All local pricing laws have the same restriction
+to the information set `m'`, and there is one, if and only if there is no free lunch with vanishing
+risk for the admissible gains of general predictable strategies and every bounded claim known in
+`m'` is a constant plus `∫ H dS` at `T`, for an integral bounded uniformly in time. Each side
+implies that the prices are integrators. It is the case of continuous prices of
+`existsUnique_trim_localPricingLaws_iff_of_isLocallyBounded`. -/
+theorem existsUnique_trim_localPricingLaws_iff_admissibleGains {M : Market ι Ω}
+    [IsProbabilityMeasure M.P] [M.𝓕.IsComplete M.P]
+    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T)) (hm : m' ≤ m) :
+    (∃! ν, ∃ Q ∈ M.localPricingLaws T, Q.trim hm = ν) ↔
+      Payoff.NoFreeLunchVanishingRisk M.P (M.admissibleGains T) ∧
+      ∀ f : Ω → ℝ, Measurable[m'] f → MemLp f ∞ M.P → ∃ (a : ℝ) (H : ι → ℝ≥0 × Ω → ℝ)
+        (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral M.𝓕 M.P (M.priceGain T) H Y ∧
+          (∃ c, ∀ᵐ ω ∂M.P, ∀ t, |Y t ω| ≤ c) ∧ f =ᵐ[M.P] fun ω ↦ a + Y T ω :=
+  existsUnique_trim_localPricingLaws_iff_of_isLocallyBounded
+    (fun i ω ↦ (continuous_deflated_min hc i ω).isCadlag)
+    (fun i ↦ isLocallyBounded_of_continuous (M.stronglyAdapted_priceGain T i)
+      fun ω ↦ continuous_priceGain (continuous_deflated_min hc i ω)) hm
 
 end Market
 
