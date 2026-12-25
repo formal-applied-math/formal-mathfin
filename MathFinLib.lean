@@ -223,6 +223,7 @@ public import MathFinLib.Probability.Martingales.DoobLp
 public import MathFinLib.Probability.Martingales.DoobLLogL
 public import MathFinLib.Probability.Martingales.SupermartingaleMaximal
 public import MathFinLib.Probability.Discrete.DoobLpMaximalInequality
+public import MathFinLib.Probability.Discrete.DynkinGame
 public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
@@ -1338,6 +1339,7 @@ public import MathFinLib.Models.BlackScholes.BlackScholesSDE
 public import MathFinLib.Models.BlackScholes.BlackScholesChooser
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesContractHedge
+public import MathFinLib.Models.BlackScholes.BlackScholesTimeValue
 public import MathFinLib.Models.BlackScholes.BlackScholesStockHedge
 public import MathFinLib.Models.BlackScholes.BlackScholesPhysical
 public import MathFinLib.Models.BlackScholes.Market
@@ -1354,6 +1356,7 @@ public import MathFinLib.Models.BlackScholes.DiscreteHedgeIsometry
 public import MathFinLib.Models.BlackScholes.DiscreteHedgeGamma
 -- The replicating holding in the stock is the delta
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
+public import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow
 public import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Models.Binomial.BinomialCompleteMarket
@@ -1391,6 +1394,7 @@ public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.Loca
 public import MathFinLib.Models.BlackScholes.American.Stopping.Regularity.BoundaryExpiryLimit
 -- Exercise-boundary hypertranscendence and the classical solution in the dividend-put market
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.MarketStatement
+public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.MarketPriceC1
 public import MathFinLib.Models.BlackScholes.American.LateMaturity.PhysicalTailConvexity
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.CompleteMonotonicity

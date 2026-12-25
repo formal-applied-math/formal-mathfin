@@ -111,7 +111,7 @@ canonical price `canonicalPrice k h`, read at `t.toNNReal`, at strike `1`, rate 
 `h`, volatility `Real.sqrt 2` and spot `Real.exp x`. -/
 noncomputable abbrev canonicalDiscountedPrice (k h x : ℝ) (T : ℝ≥0) :=
   classicalCandidate brownian 1 k h (Real.sqrt 2) (Real.exp x)
-    (fun x t => canonicalPrice k h x t.toNNReal) T
+    (canonicalSurface k h) T
 
 /-- The discounted put reward of the canonical model frozen at the horizon `T`: strike `1`, rate
 `k`, dividend `h`, volatility `Real.sqrt 2`, spot `Real.exp x`. -/

@@ -34,6 +34,8 @@ the null events at time zero, which the natural filtration does not contain.
 * `BlackScholes.portfolioValue_hedge`: the hedge is worth the call price.
 * `BlackScholes.europeanCall_isSelfFinancing`, `BlackScholes.europeanCall_admissible`: the hedge is
   self-financing and admissible on `[0, T]`.
+* `BlackScholes.europeanCall_isSelfFinancing_stockNumeraire`: the same holdings are self-financing
+  in the market with the stock as numéraire.
 * `BlackScholes.longStock_isSelfFinancing`: one share is self-financing and admissible, and its
   discounted value earns the premium of the stock.
 
@@ -130,5 +132,24 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
       funext t ω
       exact deflated_market μ hB.measurable_eval S_0 m r σ t ω
     simpa only [h] using hasItoDifferential_pathAssets hB hBcont T S_0 (m - r) σ
+
+/-- **The hedge stays self-financing when the stock is the unit of account.** In the market with
+the stock as numéraire and the bank account as the traded asset, `ψ_t` units of the bank account
+and `Φ(d₁(S_t, T − t))` units of the numéraire are self-financing on `[0, T]`. -/
+theorem europeanCall_isSelfFinancing_stockNumeraire (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}
+    (hT : 0 < T) {S_0 K σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :
+    IsSelfFinancing
+      ((market μ hB.measurable_eval S_0 m r σ).exchangeNumeraire ()
+        fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)) (.singleton hB) T
+      (fun _ ↦ hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()))
+      (hedgeDelta K r σ T (pathAssets S_0 m σ B ())) := by
+  have h := (isSelfFinancing_exchangeNumeraire_iff (i₀ := ())
+    (M := market μ hB.measurable_eval S_0 m r σ) fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)).mpr
+    (europeanCall_isSelfFinancing hB hBcont h0 hT hS₀ hK hσ m r)
+  have e : Function.update (fun _ : Unit ↦ hedgeDelta K r σ T (pathAssets S_0 m σ B ())) ()
+      (hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()))
+      = fun _ ↦ hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()) :=
+    funext fun _ ↦ Function.update_self ..
+  rwa [e] at h
 
 end MathFinLib.Contracts.BlackScholes

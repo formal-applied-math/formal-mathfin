@@ -178,7 +178,7 @@ private theorem condExp_candidate_sub (hW : IsFilteredPreBrownian W 𝓕 P) (hr 
     obtain ⟨h1, h2⟩ := canonicalPrice_bounds (h := h) hk y a.toNNReal
     rw [Real.norm_of_nonneg ((le_max_right _ _).trans h1)]
     exact h2
-  have hY : classicalCandidate W K r q σ S (fun x t => canonicalPrice k h x t.toNNReal) T j =
+  have hY : classicalCandidate W K r q σ S (canonicalSurface k h) T j =
       (Real.exp (-r * j) * K) •
         fun ω ↦ f (logState W (r - q - σ ^ 2 / 2) σ (Real.log (S / K)) j ω) := by
     funext ω

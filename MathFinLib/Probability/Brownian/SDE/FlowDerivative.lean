@@ -685,11 +685,17 @@ theorem IsTangentFlow.isLpNull_runningSup_sub_sub (hY : IsTangentFlow hB b σ X 
     (fun _ s hs _ ↦ norm_fderiv_le_of_lipschitz ℝ (hK.lipschitz_diffusion s hs))
     (.sub_sub_fderiv (K := K) (φ := fun z : Ω × ℝ≥0 ↦ b z.2)
       (hc.measurable_drift.comp (measurable_snd.prodMap measurable_id))
-      (fun z ↦ hc.differentiable_drift z.2) (hT'.mono fun z hz ↦ hK.lipschitz_drift z.2 hz) hXt hXb
+      (measurable_fderiv_uncurry (hc.measurable_drift.comp (measurable_snd.prodMap measurable_id))
+        fun z : Ω × ℝ≥0 ↦ hc.differentiable_drift z.2)
+      (ae_of_all _ fun z ↦ hc.differentiable_drift z.2 _)
+      (hT'.mono fun z hz ↦ hK.lipschitz_drift z.2 hz) hXt hXb
       hv h0)
     (.sub_sub_fderiv (K := K) (φ := fun z : Ω × ℝ≥0 ↦ σ z.2)
       (hc.measurable_diffusion.comp (measurable_snd.prodMap measurable_id))
-      (fun z ↦ hc.differentiable_diffusion z.2)
+      (measurable_fderiv_uncurry
+        (hc.measurable_diffusion.comp (measurable_snd.prodMap measurable_id))
+        fun z : Ω × ℝ≥0 ↦ hc.differentiable_diffusion z.2)
+      (ae_of_all _ fun z ↦ hc.differentiable_diffusion z.2 _)
       (hT'.mono fun z hz ↦ hK.lipschitz_diffusion z.2 hz) hXt hXb hv h0)
   · filter_upwards [hX0 (x + h), hX0 x] with ω h1 h2
     simp [h1, h2, hY.start]
@@ -745,14 +751,16 @@ theorem IsTangentFlow.isLpNull_and_isLpBounded_div (hY : IsTangentFlow hB b σ X
 
 /-- **The mean of a function of the solution is differentiable in the start**, and the derivative
 can be taken path by path: with the linearised flow `Y`, the derivative of `x ↦ E g(X x T)` is
-`E g'(X x T) ∘ Y x T`, a linear map of the direction. The function `g` is differentiable and
-Lipschitz, and the coefficients are Lipschitz and differentiable in the state. For the price of a
-payoff this is the pathwise delta, the gradient in the prices of several assets. A payoff with a
-kink, such as a call, is not differentiable and is not covered. -/
+`E g'(X x T) ∘ Y x T`, a linear map of the direction. The function `g` is Lipschitz, and
+differentiable at `X x T` almost surely: it may fail to be differentiable on a set that `X x T`
+does not charge, as the payoff of a call does at its strike. The coefficients are Lipschitz and
+differentiable in the state. For the price of a payoff this is the pathwise delta, the gradient in
+the prices of several assets. -/
 theorem IsTangentFlow.hasFDerivAt_integral_comp {g : (ι → ℝ) → ℝ} (hY : IsTangentFlow hB b σ X Y)
     (hX : ∀ x, SolvesSDE hB b σ (X x)) (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x)
     (hc : IsDifferentiableCoeff b σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
-    (hg : Differentiable ℝ g) (hgL : LipschitzWith L g) (T : ℝ≥0) (x : ι → ℝ) :
+    (hgL : LipschitzWith L g) (T : ℝ≥0) (x : ι → ℝ)
+    (hg : ∀ᵐ ω ∂μ, DifferentiableAt ℝ g (X x ω T)) :
     Integrable (fun ω ↦ (fderiv ℝ g (X x ω T)).comp (Y x ω T)) μ ∧
       HasFDerivAt (fun y ↦ ∫ ω, g (X y ω T) ∂μ) (∫ ω, (fderiv ℝ g (X x ω T)).comp (Y x ω T) ∂μ)
         x := by
@@ -780,20 +788,24 @@ theorem IsTangentFlow.hasFDerivAt_integral_comp {g : (ι → ℝ) → ℝ} (hY :
           (hX x).measurable)).aestronglyMeasurable hYT.aestronglyMeasurable)
       (ae_of_all _ fun ω ↦ (ContinuousLinearMap.opNorm_comp_le _ _).trans
         (mul_le_mul_of_nonneg_right (norm_fderiv_le_of_lipschitz ℝ hgL) (norm_nonneg _)))
+  have hgT : ∀ᵐ z ∂μ.map (fun ω ↦ (ω, T)), DifferentiableAt ℝ g (X x z.1 z.2) :=
+    (measurableEmbedding_prod_mk_right T).ae_map_iff.2 hg
   simp only [Measure.prod_dirac] at h1 h2 hYv
   refine ⟨hD, IsLpNull.hasFDerivAt_integral
     (fun y ↦ (((h1 y).1.comp_map hm).comp_lipschitzWith hgL).integrable_limit) hD ?_⟩
-  exact (IsLpNull.sub_sub_fderiv (φ := fun _ ↦ g) (hg.continuous.measurable.comp measurable_snd)
-    (fun _ ↦ hg) (ae_of_all _ fun _ ↦ hgL) (h1 x).1 (h1 x).2 hYv h2.1).comp hm
+  exact (IsLpNull.sub_sub_fderiv (φ := fun _ ↦ g) (hgL.continuous.measurable.comp measurable_snd)
+    ((measurable_fderiv ℝ g).comp measurable_snd)
+    hgT
+    (ae_of_all _ fun _ ↦ hgL) (h1 x).1 (h1 x).2 hYv h2.1).comp hm
 
 /-- **The derivative of the mean in one direction** `v`: it is `E g'(X x T) (Y x T v)`. -/
 theorem IsTangentFlow.hasLineDerivAt_integral_comp {g : (ι → ℝ) → ℝ}
     (hY : IsTangentFlow hB b σ X Y) (hX : ∀ x, SolvesSDE hB b σ (X x))
     (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x) (hc : IsDifferentiableCoeff b σ)
-    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hg : Differentiable ℝ g) (hgL : LipschitzWith L g)
-    (T : ℝ≥0) (x v : ι → ℝ) : HasLineDerivAt ℝ (fun y ↦ ∫ ω, g (X y ω T) ∂μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hgL : LipschitzWith L g) (T : ℝ≥0) (x v : ι → ℝ)
+    (hg : ∀ᵐ ω ∂μ, DifferentiableAt ℝ g (X x ω T)) : HasLineDerivAt ℝ (fun y ↦ ∫ ω, g (X y ω T) ∂μ)
       (∫ ω, fderiv ℝ g (X x ω T) (Y x ω T v) ∂μ) x v := by
-  obtain ⟨hD, h⟩ := hY.hasFDerivAt_integral_comp hX hX0 hc hBc hg hgL T x
+  obtain ⟨hD, h⟩ := hY.hasFDerivAt_integral_comp hX hX0 hc hBc hgL T x hg
   simpa only [ContinuousLinearMap.integral_apply hD, ContinuousLinearMap.comp_apply] using
     h.hasLineDerivAt v
 

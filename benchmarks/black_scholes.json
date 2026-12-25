@@ -3620,6 +3620,84 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-bs-delta-hedge-stock-numeraire",
+      "name": "The Black–Scholes Delta Hedge with the Stock as Numéraire",
+      "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0, exchange the numéraire with the stock: the bank account e^{rt} is then the traded asset and the stock the unit of account. The holdings of the call's delta hedge, ψ_t units of the bank account and Φ(d₁(S_t, T − t)) units of the stock, are self-financing on [0, T] in this market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_delta_hedge_stock_numeraire {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    IsSelfFinancing\n      ((market μ hB.measurable_eval S₀ m r σ).exchangeNumeraire ()\n        fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)) (IsBrownianFamily.singleton hB) T\n      (fun _ ↦ hedgeBankUnits K r σ T (pathAssets S₀ m σ B ()))\n      (hedgeDelta K r σ T (pathAssets S₀ m σ B ())) :=\n  MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing_stockNumeraire hB hBc h0 hT hS₀ hK\n    hσ m r\n"
+      },
+      "metadata": {
+        "reference": "ShreveSCFII, §9.2",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§9.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Self-financing is the library's predicate for finitely many Itô prices. The Brownian motion has continuous paths and its filtration contains the null sets at time zero. The statement is the change of numéraire of the hedge; no price under the stock measure is computed here."
+      }
+    },
+    {
+      "id": "mf-bs-call-time-value-local-time",
+      "name": "The Time Value of a Black–Scholes Call Is Half the Mean Local Time at the Strike",
+      "description": "On the completed Wiener space with the usual filtration of Brownian motion, in the Black–Scholes market with rate zero, spot S and volatility σ, the Wiener measure is a pricing measure up to T, the stock frozen at T has a local time L, and the price of the call with strike K and maturity T less the intrinsic value (S − K)⁺ is half the mean of the local time L^K_T at the strike.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesTimeValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.BlackScholes.AmericanPut.Stopping MeasureTheory\nopen scoped NNReal MathFinLib.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\n\ntheorem verify_bs_call_time_value (S σ K : ℝ) (T : ℝ≥0) :\n    let M := brownianUsualTotalReturnMarket S 0 σ\n    M.IsPricingMeasure T M.P ∧ ∃ L, IsLocalTime M.𝓕 M.P (fun t ↦ M.asset () (min t T)) L ∧\n      Integrable (L K T) M.P ∧\n      M.price M.P (europeanCall K T) - max (S - K) 0 = (∫ ω, L K T ω ∂M.P) / 2 :=\n  MathFinLib.Contracts.BlackScholes.brownianUsualMarket_price_europeanCall_sub_eq_integral_localTime\n    S σ K T\n"
+      },
+      "metadata": {
+        "reference": "Carr and Jarrow (1990)",
+        "citations": [
+          {
+            "key": "CarrJarrow1990",
+            "locator": "cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Rate zero, so the price is a forward price. The market is brownianUsualTotalReturnMarket on the canonical path space with the completed Wiener measure. The parameters S and σ have any sign."
+      }
+    },
+    {
+      "id": "mf-bs-pathwise-delta-along-the-flow",
+      "name": "Black-Scholes call and put deltas along the paths of the SDE",
+      "description": "For a Brownian motion with continuous paths on a filtration containing the null sets at time zero, dS = r S dt + σ S dB has a flow of solutions X with a linearised flow Y, and for T, K, σ > 0 and every spot s > 0 the derivative in the spot of e^{-rT} E[g(X_T)] is e^{-rT} E[g'(X_T) Y_T] for the call and the put payoff g, equal to Φ(d1) for the call and Φ(d1) - 1 for the put.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow\n\nopen MeasureTheory ProbabilityTheory MathFinLib Real\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem bs_delta_along_the_flow {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) :\n    ∃ X Y, IsSDEFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X ∧\n      IsTangentFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X Y ∧\n      ∀ s : ℝ, 0 < s →\n        (HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (X (fun _ ↦ s) ω T () - K) 0 ∂μ)\n          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧\n        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T)) ∧\n        HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (K - X (fun _ ↦ s) ω T ()) 0 ∂μ)\n          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧\n        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T) - 1 :=\n  Contracts.BlackScholes.exists_hasDerivAt_europeanCall_europeanPut_of_tangentFlow\n    hB hBc h0 hT hK hσ\n"
+      },
+      "metadata": {
+        "reference": "Glasserman, Monte Carlo Methods in Financial Engineering, chapter 7",
+        "citations": [
+          {
+            "key": "Glasserman2003",
+            "locator": "chapter 7; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The interchange of derivative and mean is proved for these two payoffs, which are not differentiable at the strike; the stock at T has no atom there. Nothing is said about the variance of an estimator or the error of a discretised path, and that the discounted mean is the price of a claim is not part of the statement."
+      }
+    },
+    {
+      "id": "mf-convex-payoff-two-laws-call-prices",
+      "name": "Convex payoffs under two laws with the same mass and mean, by call prices",
+      "description": "For two finite measures on the line with finite first moments, the same mass and the same mean, and a convex f integrable under both, the difference of the integrals of f is the integral of the differences of the call prices E(x - K)+ against the second derivative measure of f.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.LocalVol.CallTimeValue\n\nopen MeasureTheory MathFinLib Set\n\ntheorem convex_means_of_two_laws {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)\n    (hmass : μ.real univ = ν.real univ) (hmean : ∫ x, x ∂μ = ∫ x, x ∂ν) {f : ℝ → ℝ}\n    (hf : ConvexOn ℝ univ f) (hfμ : Integrable f μ) (hfν : Integrable f ν) :\n    Integrable (fun K ↦ ∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) hf.secondDerivMeasure ∧\n      ∫ x, f x ∂ν - ∫ x, f x ∂μ\n        = ∫ K, (∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) ∂hf.secondDerivMeasure :=\n  Dupire.integral_convex_sub_integral_convex hμ hν hmass hmean hf hfμ hfν\n"
+      },
+      "metadata": {
+        "reference": "Carr and Madan, Towards a theory of volatility trading (static replication by options)",
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The measures are given: that they are the laws of a price under a pricing measure is not part of the statement."
+      }
     }
   ]
 }

@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -9,6 +9,7 @@ public import MathFinLib.Contracts.Instruments.FixedIncome
 public import MathFinLib.Models.Binomial.MertonAmericanCallTree
 public import MathFinLib.Models.Credit.HazardCurve
 public import MathFinLib.Models.Rates.ZCB
+public import MathFinLib.Probability.Discrete.DynkinGame
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Martingales.TimeChange
@@ -41,8 +42,10 @@ before maturity is worth `max (min Q₁ Q₂) Q₃` (`convertibleBondPrice`).
 with one payment (`ConvertibleTerms.contract`), valued in the market `creditMarket` at the
 hazard-adjusted law. The rules `conversionTime` and `callTime` are a saddle point, and the value
 there is `convertibleBondPrice` (`convertibleBondPrice_saddle`, `convertibleGameValue_optimal`).
-This is Dynkin's game with the holder's payment on ties ([Kifer2013], (2.10) and (3.1)). The proof
-is a submartingale argument on the paths of the tree.
+This is Dynkin's game with the holder's payment on ties ([Kifer2013], (2.10) and (3.1)): the
+discounted prices solve the recursion of `MathFinLib.IsDynkinValue` for the discounted conversion
+value and call payment, frozen at the recovery from a default on, and the saddle point is the one of
+that game.
 
 The market has three states per step and two assets, so its pricing measure is not unique. The
 default intensity is an input. For `0 < d < e^{r+λ} < u` and `λ > 0`, and a physical law of
@@ -685,23 +688,6 @@ private lemma convertibleGameValue_eq :
     split_ifs <;>
       simp [Payoff.eval, scenarioAt, creditMarket, DiscreteMarket.ofTimeChange]
 
-/-- Averaging one more move raises the process, so the first value is below every later mean. -/
-private lemma le_integral_of_oneStep (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
-    {M : ℕ → (ℕ → CreditMove) → ℝ} (hM : ∀ n, PathAdaptedAt n (M n))
-    (hstep : ∀ n ω, M n ω
-      ≤ ∑ m, CreditMove.prob u d r lam m * M (n + 1) (Function.update ω n m))
-    (N : ℕ) (ω₀ : ℕ → CreditMove) : M 0 ω₀ ≤ ∫ ω, M N ω ∂creditPathLaw u d r lam := by
-  have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
-  have hsub := submartingale_infinitePi_of_oneStep (CreditMove.stepLaw u d r lam) hM
-    fun n ω ↦ by simpa only [CreditMove.stepLaw_real_singleton hna hlam] using hstep n ω
-  have h := hsub.setIntegral_le N.zero_le MeasurableSet.univ
-  simp only [setIntegral_univ] at h
-  have h0 : ∫ ω, M 0 ω ∂(Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam) = M 0 ω₀ := by
-    rw [show M 0 = fun _ ↦ M 0 ω₀ from funext fun ω ↦ hM 0 _ _ (by simp)]
-    simp
-  unfold creditPathLaw
-  exact h0.ge.trans h
-
 private lemma bondProcess_step_settled (hud : d < u) (hτ : IsStoppingTime flipFiltration τ)
     (hσ : IsStoppingTime flipFiltration σ) {n : ℕ} {ω : ℕ → CreditMove}
     (hs : ConvertibleSettled N τ σ n ω) :
@@ -738,46 +724,6 @@ private lemma mem_of_hittingAfter_le {X : ℕ → (ℕ → CreditMove) → ℝ} 
   · exact absurd (hittingAfter_le_of_mem hj.1 hX) (hf j hlt)
   · exact hX
 
-/-- With the holder's rule the process never falls below the price, whatever the issuer does. -/
-private lemma le_bondProcess {n : ℕ} (hn : n ≤ N) {ω : ℕ → CreditMove}
-    (hf : ∀ j < n, ¬ ConvertibleSettled N (conversionTime S₀ u d r lam b N) σ j ω)
-    (hd : ¬ ∃ i < n, ω i = .default) :
-    Real.exp (-(r * n)) * convertibleBondPrice u d r lam b (N - n) (creditSpot S₀ u d n ω)
-      ≤ bondProcess S₀ u d r lam b N (conversionTime S₀ u d r lam b N) σ n ω := by
-  rw [bondProcess_of_not_settled_before b hf]
-  gcongr
-  split_ifs with hs
-  · rw [settlementAmount, ite_eq_right hd]
-    split_ifs with hN hτ
-    · rw [hN, Nat.sub_self, convertibleBondPrice]
-    · exact sub_nonpos.1 (mem_of_hittingAfter_le (fun j hj h ↦ hf j hj (.inr (.inl h))) hτ)
-    · obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.sub_ne_zero_of_lt (hn.lt_of_ne hN))
-      rw [hk]
-      exact convertibleBondPrice_succ_le b k _
-  · exact le_rfl
-
-/-- With the issuer's rule the process never rises above the price, whatever the holder does. -/
-private lemma bondProcess_le {n : ℕ} (hn : n ≤ N) {ω : ℕ → CreditMove}
-    (hf : ∀ j < n, ¬ ConvertibleSettled N τ (callTime S₀ u d r lam b N) j ω)
-    (hd : ¬ ∃ i < n, ω i = .default) :
-    bondProcess S₀ u d r lam b N τ (callTime S₀ u d r lam b N) n ω
-      ≤ Real.exp (-(r * n)) * convertibleBondPrice u d r lam b (N - n) (creditSpot S₀ u d n ω) := by
-  rw [bondProcess_of_not_settled_before b hf]
-  gcongr
-  split_ifs with hs
-  · rw [settlementAmount, ite_eq_right hd]
-    split_ifs with hN hτ
-    · rw [hN, Nat.sub_self, convertibleBondPrice]
-    · exact ratio_mul_le_convertibleBondPrice b _ _
-    · have hσ : callTime S₀ u d r lam b N ω ≤ n := by
-        rcases hs with h | h | h | h
-        · exact absurd (le_antisymm hn h) hN
-        · exact absurd h hτ
-        · exact h
-        · exact absurd h hd
-      exact sub_nonpos.1 (mem_of_hittingAfter_le (fun j hj h ↦ hf j hj (.inr (.inr (.inl h)))) hσ)
-  · exact le_rfl
-
 /-- The three moves out of a step at which the bond is not settled: the new path is not settled
 before the next step; after a default the process carries the recovery; otherwise no default has
 happened. -/
@@ -812,6 +758,256 @@ private lemma exp_mul_creditOnePeriodPrice (n : ℕ) (Vu Vd R : ℝ) :
     show -(r * (n + 1 : ℕ)) = -(r * n) + -r by push_cast; ring, Real.exp_add]
   ring
 
+/-! ### The bond as a Dynkin game -/
+
+/-- What the bond pays after a default, discounted from the end of the step of the first default. -/
+private noncomputable def defaultedValue (r R : ℝ) (ω : ℕ → CreditMove) : ℝ :=
+  Real.exp (-(r * (sInf {i | ω i = .default} + 1 : ℕ))) * R
+
+open Classical in
+/-- A process of the game: the discounted `f` before a default, the discounted recovery after. -/
+private noncomputable def gameProcess (r R : ℝ) (f : ℕ → (ℕ → CreditMove) → ℝ) (n : ℕ)
+    (ω : ℕ → CreditMove) : ℝ :=
+  if ∃ i < n, ω i = .default then defaultedValue r R ω else Real.exp (-(r * n)) * f n ω
+
+private lemma sInf_default_eq {n : ℕ} {ω ω' : ℕ → CreditMove} (h : ∀ i < n, ω i = ω' i)
+    (hd : ∃ i < n, ω i = .default) :
+    sInf {i | ω i = CreditMove.default} = sInf {i | ω' i = CreditMove.default} := by
+  obtain ⟨i, hi, hdi⟩ := hd
+  have h1 : sInf {i | ω i = CreditMove.default} < n := (Nat.sInf_le hdi).trans_lt hi
+  have h2 : ω (sInf {i | ω i = CreditMove.default}) = .default :=
+    Nat.sInf_mem (s := {i | ω i = CreditMove.default}) ⟨i, hdi⟩
+  have h3 : ω' (sInf {i | ω i = CreditMove.default}) = .default := (h _ h1).symm.trans h2
+  have h4 : sInf {i | ω' i = CreditMove.default} ≤ sInf {i | ω i = CreditMove.default} :=
+    Nat.sInf_le h3
+  have h5 : ω' (sInf {i | ω' i = CreditMove.default}) = .default :=
+    Nat.sInf_mem (s := {i | ω' i = CreditMove.default}) ⟨_, h3⟩
+  exact le_antisymm (Nat.sInf_le ((h _ (h4.trans_lt h1)).trans h5)) h4
+
+private lemma pathAdaptedAt_gameProcess (r R : ℝ) {f : ℕ → (ℕ → CreditMove) → ℝ}
+    (hf : ∀ n, PathAdaptedAt n (f n)) (n : ℕ) : PathAdaptedAt n (gameProcess r R f n) := by
+  intro ω ω' h
+  have hdef : (∃ i < n, ω i = .default) ↔ ∃ i < n, ω' i = .default :=
+    exists_congr fun i ↦ and_congr_right fun hi ↦ by rw [h i hi]
+  by_cases hd : ∃ i < n, ω i = .default
+  · rw [gameProcess, gameProcess, ite_eq_left hd, ite_eq_left (hdef.1 hd), defaultedValue,
+      defaultedValue, sInf_default_eq h hd]
+  · rw [gameProcess, gameProcess, ite_eq_right hd, ite_eq_right (mt hdef.2 hd), hf n ω ω' h]
+
+/-- The price of the bond along the path. -/
+private noncomputable def nodePrice (S₀ u d r lam : ℝ) (b : ConvertibleTerms) (N n : ℕ)
+    (ω : ℕ → CreditMove) : ℝ :=
+  convertibleBondPrice u d r lam b (N - n) (creditSpot S₀ u d n ω)
+
+/-- What the holder has by converting along the path, and at maturity. -/
+private noncomputable def nodeConversion (S₀ u d : ℝ) (b : ConvertibleTerms) (N n : ℕ)
+    (ω : ℕ → CreditMove) : ℝ :=
+  if n = N then max (b.ratio * creditSpot S₀ u d n ω) b.face else b.ratio * creditSpot S₀ u d n ω
+
+/-- What a call pays along the path. -/
+private noncomputable def nodeCall (S₀ u d : ℝ) (b : ConvertibleTerms) (n : ℕ)
+    (ω : ℕ → CreditMove) : ℝ :=
+  max b.call (b.ratio * creditSpot S₀ u d n ω)
+
+private lemma pathAdaptedAt_nodePrice (N n : ℕ) :
+    PathAdaptedAt n (nodePrice S₀ u d r lam b N n) := fun ω ω' h ↦ by
+  simp only [nodePrice, pathAdaptedAt_creditSpot S₀ u d n ω ω' h]
+
+private lemma pathAdaptedAt_nodeConversion (N n : ℕ) :
+    PathAdaptedAt n (nodeConversion S₀ u d b N n) := fun ω ω' h ↦ by
+  simp only [nodeConversion, pathAdaptedAt_creditSpot S₀ u d n ω ω' h]
+
+private lemma pathAdaptedAt_nodeCall (n : ℕ) :
+    PathAdaptedAt n (nodeCall S₀ u d b n) := fun ω ω' h ↦ by
+  simp only [nodeCall, pathAdaptedAt_creditSpot S₀ u d n ω ω' h]
+
+private lemma update_agree {n : ℕ} (ω : ℕ → CreditMove) (m : CreditMove) :
+    ∀ i < n, ω i = Function.update ω n m i := fun i hi ↦ by rw [Function.update_of_ne hi.ne]
+
+/-- After a default the mean of the next value of a process of the game is the discounted
+recovery. -/
+private lemma sum_gameProcess_of_default (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
+    (f : ℕ → (ℕ → CreditMove) → ℝ) (n : ℕ) {ω : ℕ → CreditMove} (hd : ∃ i < n, ω i = .default) :
+    ∑ m, (CreditMove.stepLaw u d r lam).real {m}
+        * gameProcess r b.recovery f (n + 1) (Function.update ω n m)
+      = defaultedValue r b.recovery ω := by
+  have h (m : CreditMove) : gameProcess r b.recovery f (n + 1) (Function.update ω n m)
+      = defaultedValue r b.recovery ω := by
+    have hd' : ∃ i < n + 1, Function.update ω n m i = .default := by
+      obtain ⟨i, hi, h⟩ := hd
+      exact ⟨i, hi.trans n.lt_succ_self, (update_agree ω m i hi).symm.trans h⟩
+    rw [gameProcess, ite_eq_left hd', defaultedValue, defaultedValue,
+      sInf_default_eq (update_agree ω m) hd]
+  simp only [h, CreditMove.stepLaw_real_singleton hna hlam, ← sum_mul,
+    CreditMove.sum_prob hna.d_lt_u, one_mul]
+
+/-- Before a default the mean of the next discounted price is the discounted rollback. -/
+private lemma sum_gameProcess_of_not_default (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
+    (S₀ : ℝ) (N n : ℕ) {ω : ℕ → CreditMove} (hd : ¬ ∃ i < n, ω i = .default) :
+    ∑ m, (CreditMove.stepLaw u d r lam).real {m}
+        * gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1) (Function.update ω n m)
+      = Real.exp (-(r * n)) * creditOnePeriodPrice u d r lam
+        (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * u))
+        (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * d))
+        b.recovery := by
+  have hsurv (m : CreditMove) (hm : m ≠ .default) :
+      gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1) (Function.update ω n m)
+        = Real.exp (-(r * (n + 1 : ℕ))) * convertibleBondPrice u d r lam b (N - (n + 1))
+          (creditSpot S₀ u d n ω * m.factor u d) := by
+    have hd' : ¬ ∃ i < n + 1, Function.update ω n m i = .default := by
+      rintro ⟨i, hi, h⟩
+      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi' | rfl
+      · exact hd ⟨i, hi', (update_agree ω m i hi').trans h⟩
+      · exact hm (by simpa using h)
+    rw [gameProcess, ite_eq_right hd', nodePrice, creditSpot_update_succ]
+  have hdflt : gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1)
+      (Function.update ω n .default) = Real.exp (-(r * (n + 1 : ℕ))) * b.recovery := by
+    have hd' : ∃ i < n + 1, Function.update ω n .default i = .default :=
+      ⟨n, n.lt_succ_self, Function.update_self ..⟩
+    have h1 : sInf {i | Function.update ω n .default i = CreditMove.default} = n := by
+      refine le_antisymm (Nat.sInf_le (Function.update_self ..))
+        (le_csInf ⟨n, Function.update_self ..⟩ fun i hi ↦ ?_)
+      exact not_lt.1 fun h ↦ hd ⟨i, h, (update_agree ω .default i h).trans hi⟩
+    rw [gameProcess, ite_eq_left hd', defaultedValue, h1]
+  simp only [CreditMove.stepLaw_real_singleton hna hlam]
+  rw [CreditMove.sum_eq, hsurv .up (by simp), hsurv .down (by simp), hdflt,
+    exp_mul_creditOnePeriodPrice]
+  rfl
+
+/-- The discounted prices solve the recursion of the Dynkin game of the discounted conversion value
+and the discounted call payment. -/
+private lemma isDynkinValue_nodePrice (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
+    (S₀ : ℝ) (N : ℕ) :
+    IsDynkinValue (creditPathLaw u d r lam) flipFiltration
+      (gameProcess r b.recovery (nodeConversion S₀ u d b N))
+      (gameProcess r b.recovery (nodeCall S₀ u d b))
+      (gameProcess r b.recovery (nodePrice S₀ u d r lam b N)) N := by
+  have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
+  have : IsProbabilityMeasure (creditPathLaw u d r lam) := by unfold creditPathLaw; infer_instance
+  have hV := pathAdaptedAt_gameProcess r b.recovery
+    (pathAdaptedAt_nodePrice (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam) b N)
+  refine ⟨fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hV n)).measurable,
+    fun n ↦ (hV n).integrable _, ?_, fun n hn ↦ ?_⟩
+  · funext ω
+    simp only [gameProcess, nodePrice, nodeConversion, Nat.sub_self, convertibleBondPrice,
+      ite_eq_left]
+  have hc : (creditPathLaw u d r lam)[gameProcess r b.recovery
+        (nodePrice S₀ u d r lam b N) (n + 1) | flipFiltration n] =ᵐ[creditPathLaw u d r lam]
+      fun ω ↦ ∑ m, (CreditMove.stepLaw u d r lam).real {m}
+        * gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1)
+          (Function.update ω n m) :=
+    condExp_infinitePi_flipFiltration_succ (CreditMove.stepLaw u d r lam) (hV (n + 1))
+  filter_upwards [hc] with ω hω
+  rw [hω]
+  by_cases hd : ∃ i < n, ω i = .default
+  · rw [sum_gameProcess_of_default b hna hlam _ n hd]
+    simp only [gameProcess, ite_eq_left hd, min_self, max_self]
+  · have hNn : N - n = N - (n + 1) + 1 := by omega
+    rw [sum_gameProcess_of_not_default b hna hlam S₀ N n hd]
+    simp only [gameProcess, ite_eq_right hd, nodePrice, nodeConversion, nodeCall,
+      ite_eq_right hn.ne, hNn, convertibleBondPrice]
+    rw [← mul_min_of_nonneg _ _ (Real.exp_pos _).le, ← mul_max_of_nonneg _ _ (Real.exp_pos _).le,
+      min_max_distrib_right, max_left_comm, max_eq_left (min_le_left _ _), min_comm b.call]
+
+/-- A rule of the bond, stopped at maturity at the latest. -/
+private noncomputable def capped (N : ℕ) (τ : (ℕ → CreditMove) → WithTop ℕ)
+    (ω : ℕ → CreditMove) : ℕ :=
+  (min (τ ω) N).untopA
+
+private lemma coe_capped (ω : ℕ → CreditMove) :
+    (capped N τ ω : WithTop ℕ) = min (τ ω) N := by
+  obtain ⟨k, hk, -⟩ := ENat.le_natCast_iff.1 (min_le_right (τ ω) (N : WithTop ℕ))
+  rw [capped, hk]
+  rfl
+
+private lemma capped_le (ω : ℕ → CreditMove) : capped N τ ω ≤ N := by
+  have h : (capped N τ ω : WithTop ℕ) ≤ N := (coe_capped ω).trans_le (min_le_right _ _)
+  exact_mod_cast h
+
+private lemma isStoppingTime_capped (hτ : IsStoppingTime flipFiltration τ) :
+    IsStoppingTime flipFiltration fun ω ↦ (capped N τ ω : WithTop ℕ) := by
+  rw [show (fun ω ↦ (capped N τ ω : WithTop ℕ)) = fun ω ↦ min (τ ω) (N : WithTop ℕ) from
+    funext coe_capped]
+  exact hτ.min (isStoppingTime_const flipFiltration N)
+
+/-- The value of the bond for a pair of rules is the mean payment of the Dynkin game. -/
+private lemma convertibleGameValue_eq_dynkinPayoff :
+    convertibleGameValue S₀ u d r lam b N τ σ
+      = ∫ ω, dynkinPayoff (gameProcess r b.recovery (nodeConversion S₀ u d b N))
+          (gameProcess r b.recovery (nodeCall S₀ u d b)) (capped N τ) (capped N σ) ω
+          ∂creditPathLaw u d r lam := by
+  rw [convertibleGameValue_eq]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  have hsN : ConvertibleSettled N τ σ N ω := .inl le_rfl
+  simp only [bondProcess, ite_eq_left hsN]
+  have hs := settled_settlement (N := N) (τ := τ) (σ := σ) ω
+  set s := convertibleSettlement N τ σ ω with hsdef
+  set a := capped N τ ω with ha
+  set c := capped N σ ω with hc
+  have haN : a ≤ N := capped_le ω
+  have hcN : c ≤ N := capped_le ω
+  have hcap {ρ : (ℕ → CreditMove) → WithTop ℕ} {n : ℕ} (hn : ρ ω ≤ n) : capped N ρ ω ≤ n := by
+    have h : (capped N ρ ω : WithTop ℕ) ≤ n := (coe_capped ω).trans_le ((min_le_left _ _).trans hn)
+    exact_mod_cast h
+  have hrule {ρ : (ℕ → CreditMove) → WithTop ℕ} {n : ℕ} (hn : capped N ρ ω ≤ n)
+      (hlt : capped N ρ ω < N) : ρ ω ≤ n := by
+    have h1 := coe_capped (N := N) (τ := ρ) ω
+    have h2 : ρ ω ≤ N := le_of_not_gt fun h ↦ by
+      rw [min_eq_right h.le] at h1
+      exact hlt.ne (by exact_mod_cast h1)
+    rw [min_eq_left h2] at h1
+    rw [← h1]
+    exact_mod_cast hn
+  have hsettled {ρ : (ℕ → CreditMove) → WithTop ℕ} :
+      N ≤ capped N ρ ω ∨ ρ ω ≤ capped N ρ ω :=
+    (le_or_gt N (capped N ρ ω)).imp_right fun h ↦ hrule le_rfl h
+  have hsa : s ≤ a :=
+    settlement_le (hsettled.imp_right fun h ↦ .inl h)
+  have hsc : s ≤ c :=
+    settlement_le (hsettled.imp_right fun h ↦ .inr (.inl h))
+  by_cases hd : ∃ i < s, ω i = .default
+  · have h1 : s = sInf {i | ω i = CreditMove.default} + 1 := by
+      obtain ⟨i, hi, hdi⟩ := hd
+      have h2 : ω (sInf {i | ω i = CreditMove.default}) = .default :=
+        Nat.sInf_mem (s := {i | ω i = CreditMove.default}) ⟨i, hdi⟩
+      have h3 : s ≤ sInf {i | ω i = CreditMove.default} + 1 :=
+        settlement_le (.inr (.inr (.inr ⟨_, Nat.lt_succ_self _, h2⟩)))
+      have h4 : sInf {i | ω i = CreditMove.default} ≤ i := Nat.sInf_le hdi
+      omega
+    have hD {n : ℕ} (hn : s ≤ n) (f : ℕ → (ℕ → CreditMove) → ℝ) :
+        gameProcess r b.recovery f n ω = defaultedValue r b.recovery ω := by
+      obtain ⟨i, hi, hdi⟩ := hd
+      exact ite_eq_left ⟨i, hi.trans_le hn, hdi⟩
+    simp only [dynkinPayoff, ← ha, ← hc, hD hsa, hD hsc, ite_self]
+    rw [settlementAmount, ite_eq_left hd, defaultedValue, ← h1]
+  have hsur (f : ℕ → (ℕ → CreditMove) → ℝ) :
+      gameProcess r b.recovery f s ω = Real.exp (-(r * s)) * f s ω := ite_eq_right hd
+  unfold dynkinPayoff
+  rw [← ha, ← hc, settlementAmount, ite_eq_right hd]
+  have hcases : N ≤ s ∨ τ ω ≤ s ∨ σ ω ≤ s := by
+    rcases hs with h | h | h | h
+    exacts [.inl h, .inr (.inl h), .inr (.inr h), absurd h hd]
+  by_cases hac : a ≤ c
+  · have has : a = s := le_antisymm (by
+      rcases hcases with h | h | h
+      exacts [haN.trans h, hcap h, hac.trans (hcap h)]) hsa
+    rw [ite_eq_left hac, has, hsur, nodeConversion]
+    by_cases hN : s = N
+    · rw [ite_eq_left hN, ite_eq_left hN]
+    have hτs : τ ω ≤ s := hrule (ρ := τ) (n := s) (by rw [← ha]; exact has.le)
+      (by rw [← ha]; omega)
+    rw [ite_eq_right hN, ite_eq_left hτs, ite_eq_right hN]
+  · have hca := not_le.1 hac
+    have hcs : c = s := le_antisymm (by
+      rcases hcases with h | h | h
+      exacts [hcN.trans h, hca.le.trans (hcap h), hcap h]) hsc
+    have hN : s ≠ N := by omega
+    have hτs : ¬ τ ω ≤ s := fun h ↦ by
+      have := hcap h
+      rw [← ha] at this
+      omega
+    rw [ite_eq_right hac, hcs, hsur, nodeCall, ite_eq_right hN, ite_eq_right hτs]
+
 /-- **The tree value is the value of the convertible bond game.** In the market with default, at the
 hazard-adjusted law, the holder who converts at `conversionTime` gets at least
 `convertibleBondPrice` whatever stopping time the issuer calls at, and the issuer who calls at
@@ -823,86 +1019,149 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
       ∧ ∀ τ, IsStoppingTime flipFiltration τ →
         convertibleGameValue S₀ u d r lam b N τ (callTime S₀ u d r lam b N)
           ≤ convertibleBondPrice u d r lam b N S₀ := by
-  have hprob := CreditMove.prob_nonneg hna hlam
-  have hspot0 : creditSpot S₀ u d 0 (fun _ ↦ .up) = S₀ := by simp [creditSpot]
+  have := CreditMove.isProbabilityMeasure_stepLaw hna hlam
+  have : IsProbabilityMeasure (creditPathLaw u d r lam) := by unfold creditPathLaw; infer_instance
+  have hgame := isDynkinValue_nodePrice b hna hlam S₀ N
+  have hXa (f : ℕ → (ℕ → CreditMove) → ℝ) (hf : ∀ n, PathAdaptedAt n (f n)) (n : ℕ) :=
+    pathAdaptedAt_gameProcess r b.recovery hf n
+  have hX := hXa _ (pathAdaptedAt_nodeConversion (S₀ := S₀) (u := u) (d := d) b N)
+  have hY := hXa _ (pathAdaptedAt_nodeCall (S₀ := S₀) (u := u) (d := d) b)
+  have hXm : Adapted flipFiltration (gameProcess r b.recovery (nodeConversion S₀ u d b N)) :=
+    fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hX n)).measurable
+  have hYm : Adapted flipFiltration (gameProcess r b.recovery (nodeCall S₀ u d b)) :=
+    fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hY n)).measurable
+  have hXi (n : ℕ) : Integrable (gameProcess r b.recovery (nodeConversion S₀ u d b N) n)
+      (creditPathLaw u d r lam) := (hX n).integrable _
+  have hYi (n : ℕ) : Integrable (gameProcess r b.recovery (nodeCall S₀ u d b) n)
+      (creditPathLaw u d r lam) := (hY n).integrable _
+  have h0 : ∫ ω, gameProcess r b.recovery (nodePrice S₀ u d r lam b N) 0 ω
+      ∂creditPathLaw u d r lam = convertibleBondPrice u d r lam b N S₀ := by
+    have h (ω : ℕ → CreditMove) : gameProcess r b.recovery (nodePrice S₀ u d r lam b N) 0 ω
+        = convertibleBondPrice u d r lam b N S₀ := by
+      simp [gameProcess, nodePrice, creditSpot]
+    simp [h]
+  -- the continuation of the discounted price is the discounted rollback
+  have hstep (n : ℕ) (hn : n < N) : ∀ᵐ ω ∂creditPathLaw u d r lam,
+      (∃ i < n, ω i = .default) ∨ ∃ Q : ℝ,
+        nodePrice S₀ u d r lam b N n ω = max (min Q b.call) (b.ratio * creditSpot S₀ u d n ω) ∧
+        (creditPathLaw u d r lam)[gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1) |
+          flipFiltration n] ω = Real.exp (-(r * n)) * Q := by
+    have hV := hXa _ (pathAdaptedAt_nodePrice (S₀ := S₀) (u := u) (d := d) (r := r)
+      (lam := lam) b N)
+    have hc : (creditPathLaw u d r lam)[gameProcess r b.recovery
+          (nodePrice S₀ u d r lam b N) (n + 1) | flipFiltration n] =ᵐ[creditPathLaw u d r lam]
+        fun ω ↦ ∑ m, (CreditMove.stepLaw u d r lam).real {m}
+          * gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1)
+            (Function.update ω n m) :=
+      condExp_infinitePi_flipFiltration_succ (CreditMove.stepLaw u d r lam) (hV (n + 1))
+    filter_upwards [hc] with ω hω
+    refine or_iff_not_imp_left.2 fun hd ↦ ?_
+    have hNn : N - n = N - (n + 1) + 1 := by omega
+    refine ⟨creditOnePeriodPrice u d r lam
+      (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * u))
+      (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * d))
+      b.recovery, by rw [nodePrice, hNn, convertibleBondPrice], ?_⟩
+    rw [hω, sum_gameProcess_of_not_default b hna hlam S₀ N n hd]
+  have hdflt (n : ℕ) : ∀ᵐ ω ∂creditPathLaw u d r lam, (∃ i < n, ω i = .default) →
+      (creditPathLaw u d r lam)[gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1) |
+        flipFiltration n] ω = gameProcess r b.recovery (nodePrice S₀ u d r lam b N) n ω := by
+    have hV := hXa _ (pathAdaptedAt_nodePrice (S₀ := S₀) (u := u) (d := d) (r := r)
+      (lam := lam) b N)
+    have hc : (creditPathLaw u d r lam)[gameProcess r b.recovery
+          (nodePrice S₀ u d r lam b N) (n + 1) | flipFiltration n] =ᵐ[creditPathLaw u d r lam]
+        fun ω ↦ ∑ m, (CreditMove.stepLaw u d r lam).real {m}
+          * gameProcess r b.recovery (nodePrice S₀ u d r lam b N) (n + 1)
+            (Function.update ω n m) :=
+      condExp_infinitePi_flipFiltration_succ (CreditMove.stepLaw u d r lam) (hV (n + 1))
+    filter_upwards [hc] with ω hω hd
+    rw [hω, sum_gameProcess_of_default b hna hlam _ n hd, gameProcess, ite_eq_left hd]
   constructor
   · intro σ hσ
     have hτ := isStoppingTime_conversionTime b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       (N := N)
-    rw [convertibleGameValue_eq]
-    refine le_trans ?_ (le_integral_of_oneStep hna hlam (pathAdaptedAt_bondProcess b hτ hσ)
-      (fun n ω ↦ ?_) N fun _ ↦ .up)
-    · simpa [hspot0] using le_bondProcess b (σ := σ) (S₀ := S₀) (u := u) (d := d) (r := r)
-        (lam := lam) N.zero_le (ω := fun _ ↦ .up) (by simp) (by simp)
-    by_cases hs : ConvertibleSettled N (conversionTime S₀ u d r lam b N) σ n ω
-    · exact (bondProcess_step_settled b hna.d_lt_u hτ hσ hs).ge
-    have hn : n < N := not_le.1 fun h ↦ hs (.inl h)
-    obtain ⟨hf, hR, hd⟩ := bondProcess_next b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
-      hτ hσ hs
-    have hup := le_bondProcess b hn (hf .up) (hd .up (by simp))
-    have hdn := le_bondProcess b hn (hf .down) (hd .down (by simp))
-    rw [creditSpot_update_succ] at hup hdn
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hn
-    have hNn : N - n = k + 1 := by omega
-    have hNn' : N - (n + 1) = k := by omega
-    have hroll : convertibleBondPrice u d r lam b (N - n) (creditSpot S₀ u d n ω)
-        ≤ creditOnePeriodPrice u d r lam
-          (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * u))
-          (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * d))
-          b.recovery := by
-      have hlt := notMem_of_lt_hittingAfter (k := n) (not_le.1 fun h ↦ hs (.inr (.inl h)))
-        n.zero_le
-      rw [Set.mem_Iic, not_le, sub_pos, hNn] at hlt
-      rw [hNn, hNn']
-      rw [convertibleBondPrice] at hlt ⊢
-      exact max_le ((min_le_left _ _)) ((lt_max_iff.1 hlt).resolve_right (lt_irrefl _)
-        |>.le.trans (min_le_left _ _))
-    rw [bondProcess, ite_eq_right hs]
-    refine (mul_le_mul_of_nonneg_left hroll (Real.exp_pos _).le).trans ?_
-    rw [exp_mul_creditOnePeriodPrice, CreditMove.sum_eq, hR]
-    exact add_le_add_left (add_le_add (mul_le_mul_of_nonneg_left hup (hprob _))
-      (mul_le_mul_of_nonneg_left hdn (hprob _))) _
+    rw [convertibleGameValue_eq_dynkinPayoff, ← h0]
+    refine hgame.integral_le_payoff hXm hYm hXi hYi (fun i _ ω ↦ ?_)
+      (isStoppingTime_capped hτ) (isStoppingTime_capped hσ) capped_le capped_le
+      (fun n hn ↦ ?_) (.of_forall fun ω ↦ ?_)
+    · simp only [gameProcess, nodeConversion, nodeCall]
+      split_ifs with hd hiN
+      · exact le_rfl
+      · omega
+      · exact mul_le_mul_of_nonneg_left (le_max_right _ _) (Real.exp_pos _).le
+    · filter_upwards [hstep n hn, hdflt n] with ω h1 h2 hlt
+      by_cases hd : ∃ i < n, ω i = .default
+      · exact (h2 hd).ge
+      obtain ⟨Q, hQ, hE⟩ := h1.resolve_left hd
+      have hnot : ¬ conversionTime S₀ u d r lam b N ω ≤ n := fun h ↦ by
+        have h' : (capped N (conversionTime S₀ u d r lam b N) ω : WithTop ℕ) ≤ n :=
+          (coe_capped ω).trans_le ((min_le_left _ _).trans h)
+        exact hlt.not_ge (by exact_mod_cast h')
+      have hmem := notMem_of_lt_hittingAfter (k := n) (not_le.1 hnot) n.zero_le
+      rw [Set.mem_Iic, not_le, sub_pos] at hmem
+      change b.ratio * creditSpot S₀ u d n ω < nodePrice S₀ u d r lam b N n ω at hmem
+      rw [hE, gameProcess, ite_eq_right hd]
+      refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+      rw [hQ] at hmem ⊢
+      exact max_le (min_le_left _ _)
+        ((lt_max_iff.1 hmem).resolve_right (lt_irrefl _) |>.le.trans (min_le_left _ _))
+    · simp only [gameProcess]
+      split_ifs with hd
+      · exact le_rfl
+      refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+      unfold nodeConversion
+      split_ifs with hN
+      · rw [nodePrice, hN, Nat.sub_self, convertibleBondPrice]
+      have hlt : capped N (conversionTime S₀ u d r lam b N) ω < N :=
+        lt_of_le_of_ne (capped_le ω) hN
+      have h1 := coe_capped (N := N) (τ := conversionTime S₀ u d r lam b N) ω
+      have h2 : conversionTime S₀ u d r lam b N ω
+          = capped N (conversionTime S₀ u d r lam b N) ω := by
+        rcases le_total (conversionTime S₀ u d r lam b N ω) N with h | h
+        · rw [h1, min_eq_left h]
+        · rw [min_eq_right h] at h1
+          exact absurd (show capped N (conversionTime S₀ u d r lam b N) ω = N by
+            exact_mod_cast h1) hN
+      exact sub_nonpos.1 (mem_of_hittingAfter_le (fun j hj h ↦ by
+        have h' : (capped N (conversionTime S₀ u d r lam b N) ω : WithTop ℕ) ≤ j := h2 ▸ h
+        exact hj.not_ge (by exact_mod_cast h')) h2.le)
   · intro τ hτ
     have hσ := isStoppingTime_callTime b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       (N := N)
-    rw [convertibleGameValue_eq, ← neg_le_neg_iff, ← integral_neg]
-    refine le_trans ?_ (le_integral_of_oneStep hna hlam
-      (M := fun n ω ↦ -bondProcess S₀ u d r lam b N τ (callTime S₀ u d r lam b N) n ω)
-      (fun n ω ω' h ↦ congrArg Neg.neg (pathAdaptedAt_bondProcess b hτ hσ n ω ω' h))
-      (fun n ω ↦ ?_) N fun _ ↦ .up)
-    · rw [neg_le_neg_iff]
-      simpa [hspot0] using bondProcess_le b (τ := τ) (S₀ := S₀) (u := u) (d := d) (r := r)
-        (lam := lam) N.zero_le (ω := fun _ ↦ .up) (by simp) (by simp)
-    simp only [mul_neg, sum_neg_distrib, neg_le_neg_iff]
-    by_cases hs : ConvertibleSettled N τ (callTime S₀ u d r lam b N) n ω
-    · exact (bondProcess_step_settled b hna.d_lt_u hτ hσ hs).le
-    have hn : n < N := not_le.1 fun h ↦ hs (.inl h)
-    obtain ⟨hf, hR, hd⟩ := bondProcess_next b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
-      hτ hσ hs
-    have hup := bondProcess_le b hn (hf .up) (hd .up (by simp))
-    have hdn := bondProcess_le b hn (hf .down) (hd .down (by simp))
-    rw [creditSpot_update_succ] at hup hdn
-    obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hn
-    have hNn : N - n = k + 1 := by omega
-    have hNn' : N - (n + 1) = k := by omega
-    have hroll : creditOnePeriodPrice u d r lam
-          (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * u))
-          (convertibleBondPrice u d r lam b (N - (n + 1)) (creditSpot S₀ u d n ω * d))
-          b.recovery
-        ≤ convertibleBondPrice u d r lam b (N - n) (creditSpot S₀ u d n ω) := by
-      have hlt := notMem_of_lt_hittingAfter (k := n)
-        (not_le.1 fun h ↦ hs (.inr (.inr (.inl h)))) n.zero_le
-      rw [Set.mem_Iic, not_le, sub_pos, hNn] at hlt
-      rw [hNn, hNn']
-      rw [convertibleBondPrice] at hlt ⊢
+    rw [convertibleGameValue_eq_dynkinPayoff, ← h0]
+    refine hgame.integral_payoff_le hXm hYm hXi hYi
+      (isStoppingTime_capped hτ) (isStoppingTime_capped hσ) capped_le capped_le
+      (fun n hn ↦ ?_) (.of_forall fun ω hlt ↦ ?_)
+    · filter_upwards [hstep n hn, hdflt n] with ω h1 h2 hlt
+      by_cases hd : ∃ i < n, ω i = .default
+      · exact (h2 hd).le
+      obtain ⟨Q, hQ, hE⟩ := h1.resolve_left hd
+      have hnot : ¬ callTime S₀ u d r lam b N ω ≤ n := fun h ↦ by
+        have h' : (capped N (callTime S₀ u d r lam b N) ω : WithTop ℕ) ≤ n :=
+          (coe_capped ω).trans_le ((min_le_left _ _).trans h)
+        exact hlt.not_ge (by exact_mod_cast h')
+      have hmem := notMem_of_lt_hittingAfter (k := n) (not_le.1 hnot) n.zero_le
+      rw [Set.mem_Iic, not_le, sub_pos] at hmem
+      change nodePrice S₀ u d r lam b N n ω < max b.call (b.ratio * creditSpot S₀ u d n ω) at hmem
+      rw [hE, gameProcess, ite_eq_right hd]
+      refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+      rw [hQ] at hmem ⊢
       refine le_max_of_le_left (le_min le_rfl (le_of_not_gt fun h ↦ ?_))
-      rw [min_eq_right h.le] at hlt
-      exact lt_irrefl _ hlt
-    rw [bondProcess, ite_eq_right hs]
-    refine le_trans ?_ (mul_le_mul_of_nonneg_left hroll (Real.exp_pos _).le)
-    rw [exp_mul_creditOnePeriodPrice, CreditMove.sum_eq, hR]
-    exact add_le_add_left (add_le_add (mul_le_mul_of_nonneg_left hup (hprob _))
-      (mul_le_mul_of_nonneg_left hdn (hprob _))) _
+      rw [min_eq_right h.le] at hmem
+      exact lt_irrefl _ hmem
+    · simp only [gameProcess]
+      split_ifs with hd
+      · exact le_rfl
+      refine mul_le_mul_of_nonneg_left ?_ (Real.exp_pos _).le
+      have h1 := coe_capped (N := N) (τ := callTime S₀ u d r lam b N) ω
+      have h2 : callTime S₀ u d r lam b N ω = capped N (callTime S₀ u d r lam b N) ω := by
+        rcases le_total (callTime S₀ u d r lam b N ω) N with h | h
+        · rw [h1, min_eq_left h]
+        · rw [min_eq_right h] at h1
+          exact absurd (show capped N (callTime S₀ u d r lam b N) ω = N by
+            exact_mod_cast h1) hlt.ne
+      exact sub_nonpos.1 (mem_of_hittingAfter_le (fun j hj h ↦ by
+        have h' : (capped N (callTime S₀ u d r lam b N) ω : WithTop ℕ) ≤ j := h2 ▸ h
+        exact hj.not_ge (by exact_mod_cast h')) h2.le)
 
 /-- When both sides follow their rules the bond is worth exactly `convertibleBondPrice`. -/
 theorem convertibleGameValue_optimal (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)

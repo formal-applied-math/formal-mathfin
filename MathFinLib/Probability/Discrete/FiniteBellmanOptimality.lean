@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, Raphael Coelho
 -/
 module
 
@@ -35,8 +35,10 @@ reward at the contact is the initial value of the envelope, which no stopping ti
   continuation.
 * `snellContactOn_le`, `snellContactOn_stopping`, `snellContactOn_spec`,
   `snellContactOn_before`: the same from the date `0`.
-* `snellContactOn_univ_optimal`: for adapted integrable `Z` exercisable at every date, no stopping
-  time bounded by `N` has larger expected reward `∫ Z (τ ω)` than the first contact.
+* `snellContactOn_martingale`, `snellContactOn_expected_payoff`: the envelope stopped at the
+  contact is a martingale, and the expected reward there is the initial value.
+* `snellContactOn_optimal`: for adapted integrable `Z`, no stopping time bounded by `N` that stops
+  at a date in `E` or at `N` has larger expected reward `∫ Z (τ ω)` than the first contact.
 
 ## References
 
@@ -174,64 +176,73 @@ theorem snellContactOn_before (N i : ℕ) (ω : Ω)
 
 variable [IsProbabilityMeasure P]
 
-theorem snellContactOn_univ_martingale (ha : Adapted 𝓕 Z)
+/-- The envelope of the exercise set `E`, stopped at the first contact, is a martingale. -/
+theorem snellContactOn_martingale (ha : Adapted 𝓕 Z)
     (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :
-    Martingale (stoppedProcess (snellEnvelope P 𝓕 Set.univ Z N)
-      (fun ω => (snellContactOn P 𝓕 Set.univ Z N ω : WithTop ℕ))) 𝓕 P :=
+    Martingale (stoppedProcess (snellEnvelope P 𝓕 E Z N)
+      (fun ω => (snellContactOn P 𝓕 E Z N ω : WithTop ℕ))) 𝓕 P :=
   discrete_stopped_martingale_of_before (snellEnvelope_stronglyAdapted ha N)
     (snellEnvelope_integrable hi N) (snellContactOn_stopping ha N)
     (snellContactOn_before N)
 
-theorem snellContactOn_univ_expected_payoff (ha : Adapted 𝓕 Z)
+/-- The expected reward at the first contact is the initial value of the envelope of `E`. -/
+theorem snellContactOn_expected_payoff (ha : Adapted 𝓕 Z)
     (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :
-    (∫ ω, Z (snellContactOn P 𝓕 Set.univ Z N ω) ω ∂P) =
-      ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P := by
-  have hm := snellContactOn_univ_martingale ha hi N
-  have h0 : stoppedProcess (snellEnvelope P 𝓕 Set.univ Z N)
-      (fun ω => (snellContactOn P 𝓕 Set.univ Z N ω : WithTop ℕ)) 0 =
-        snellEnvelope P 𝓕 Set.univ Z N 0 := by
+    (∫ ω, Z (snellContactOn P 𝓕 E Z N ω) ω ∂P) =
+      ∫ ω, snellEnvelope P 𝓕 E Z N 0 ω ∂P := by
+  have hm := snellContactOn_martingale (E := E) ha hi N
+  have h0 : stoppedProcess (snellEnvelope P 𝓕 E Z N)
+      (fun ω => (snellContactOn P 𝓕 E Z N ω : WithTop ℕ)) 0 = snellEnvelope P 𝓕 E Z N 0 := by
     ext ω
-    change snellEnvelope P 𝓕 Set.univ Z N (min 0 (snellContactOn P 𝓕 Set.univ Z N ω)) ω = _
+    change snellEnvelope P 𝓕 E Z N (min 0 (snellContactOn P 𝓕 E Z N ω)) ω = _
     simp
-  have hN : stoppedProcess (snellEnvelope P 𝓕 Set.univ Z N)
-      (fun ω => (snellContactOn P 𝓕 Set.univ Z N ω : WithTop ℕ)) N =
-        fun ω => Z (snellContactOn P 𝓕 Set.univ Z N ω) ω := by
+  have hN : stoppedProcess (snellEnvelope P 𝓕 E Z N)
+      (fun ω => (snellContactOn P 𝓕 E Z N ω : WithTop ℕ)) N =
+        fun ω => Z (snellContactOn P 𝓕 E Z N ω) ω := by
     ext ω
-    change snellEnvelope P 𝓕 Set.univ Z N (min N (snellContactOn P 𝓕 Set.univ Z N ω)) ω = _
+    change snellEnvelope P 𝓕 E Z N (min N (snellContactOn P 𝓕 E Z N ω)) ω = _
     rw [min_eq_right (snellContactOn_le N ω)]
     exact (snellContactOn_spec N ω).2
   have he := hm.setIntegral_eq (i := 0) (j := N) (Nat.zero_le _) (s := univ) MeasurableSet.univ
   rw [h0,hN] at he
   simpa only [Measure.restrict_univ] using he.symm
 
+/-- A stopping time bounded by `N` that stops at a date in `E` or at `N` has expected reward at most
+the initial value of the envelope of `E`. -/
 theorem expected_discrete_payoff_le_snellEnvelope (ha : Adapted 𝓕 Z)
     (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {τ : Ω → ℕ}
-    (hτ : IsStoppingTime 𝓕 (fun ω => (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N) :
-    (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P := by
-  have hU := snellEnvelope_supermartingale (X := univ) ha hi N
+    (hτ : IsStoppingTime 𝓕 (fun ω => (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N)
+    (hE : ∀ ω, τ ω ∈ E ∨ τ ω = N) :
+    (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, snellEnvelope P 𝓕 E Z N 0 ω ∂P := by
+  have hU := snellEnvelope_supermartingale (X := E) ha hi N
   have hbound : ∀ ω, (τ ω : WithTop ℕ) ≤ (N : WithTop ℕ) := fun ω => by exact_mod_cast hb ω
   have hiZ : Integrable (fun ω => Z (τ ω) ω) P := by
     convert! integrable_stoppedValue ℕ hτ hi hbound using 1
-  have hiU : Integrable (fun ω => snellEnvelope P 𝓕 Set.univ Z N (τ ω) ω) P := by
+  have hiU : Integrable (fun ω => snellEnvelope P 𝓕 E Z N (τ ω) ω) P := by
     convert! integrable_stoppedValue ℕ hτ (snellEnvelope_integrable hi N) hbound using 1
-  have hle : (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, snellEnvelope P 𝓕 Set.univ Z N (τ ω) ω ∂P := by
+  have hle : (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, snellEnvelope P 𝓕 E Z N (τ ω) ω ∂P := by
     apply integral_mono hiZ hiU
     intro ω
     simpa only [min_eq_left (hb ω)] using snellEnvelope_dominates (P := P) (𝓕 := 𝓕)
-        (Z := Z) (N := N) (Or.inl (mem_univ (τ ω))) ω
+        (X := E) (Z := Z) (N := N) (i := τ ω) ((hE ω).imp_right fun h => h.ge) ω
   have ho := hU.neg.expected_stoppedValue_mono (isStoppingTime_const 𝓕 0) hτ
     (fun ω => bot_le) hbound
-  have ho' : (∫ ω, snellEnvelope P 𝓕 Set.univ Z N (τ ω) ω ∂P) ≤
-      ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P := by
+  have ho' : (∫ ω, snellEnvelope P 𝓕 E Z N (τ ω) ω ∂P) ≤
+      ∫ ω, snellEnvelope P 𝓕 E Z N 0 ω ∂P := by
     simp only [stoppedValue,Pi.neg_apply,integral_neg,neg_le_neg_iff] at ho
     convert! ho using 1
   exact hle.trans ho'
 
-theorem snellContactOn_univ_optimal (ha : Adapted 𝓕 Z)
+/-- **The first contact is optimal for every set of exercise dates**: among the stopping times
+bounded by `N` that stop at a date in `E` or at `N`, none has a larger expected reward than the
+first contact of the envelope of `E`. With `E = univ` this is the American statement, with other
+sets the Bermudan ones. -/
+theorem snellContactOn_optimal (ha : Adapted 𝓕 Z)
     (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {τ : Ω → ℕ}
-    (hτ : IsStoppingTime 𝓕 (fun ω => (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N) :
-    (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, Z (snellContactOn P 𝓕 Set.univ Z N ω) ω ∂P := by
-  rw [snellContactOn_univ_expected_payoff ha hi N]
-  exact expected_discrete_payoff_le_snellEnvelope ha hi hτ hb
+    (hτ : IsStoppingTime 𝓕 (fun ω => (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N)
+    (hE : ∀ ω, τ ω ∈ E ∨ τ ω = N) :
+    (∫ ω, Z (τ ω) ω ∂P) ≤ ∫ ω, Z (snellContactOn P 𝓕 E Z N ω) ω ∂P := by
+  rw [snellContactOn_expected_payoff ha hi N]
+  exact expected_discrete_payoff_le_snellEnvelope ha hi hτ hb hE
 
 end MathFinLib

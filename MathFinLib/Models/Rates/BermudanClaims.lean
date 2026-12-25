@@ -217,6 +217,7 @@ theorem integral_le_bermudanValue (he : StrictMono e)
       ((sampledRuleEquiv 𝓕 he rfl).apply_symm_apply ⟨η, hη⟩))
   rw [← h]
   exact expected_discrete_payoff_le_snellEnvelope ha hi η'.stopping η'.le_horizon
+    fun _ ↦ .inl (Set.mem_univ _)
 
 /-- **The value of exercising at a fixed date is at most the value of the claim**: each European
 exercise `c k`, valued as a contract (`Contract.value`), is dominated by the Bermudan value. -/

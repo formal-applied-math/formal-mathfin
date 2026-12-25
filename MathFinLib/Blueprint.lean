@@ -3459,7 +3459,7 @@ attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   is the boundary assertion of Yan's Conjecture 8.2; Robert Martin's proof, not yet refereed. A
   related obstruction: in normalised rates $0 < k \le 1/529$, $0 \le h \le k$, the boundary gaps
   above the perpetual level are not completely monotone on any closed tail
-  (`brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`). -/)]
+  (`realBoundaryGaps_not_completelyMonotoneFrom_lowRate`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
@@ -3607,7 +3607,7 @@ attribute [blueprint "thm:american-put-late-maturity-convexity"
   (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
   relative to the strike are strictly convex on the open ray of times to expiry above
   `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+  MathFinLib.BlackScholes.AmericanPut.Geometry.physical_strict_recovery
 
 attribute [blueprint "thm:american-put-near-expiry"
   (title := "Near-expiry behaviour of the exercise boundary")
