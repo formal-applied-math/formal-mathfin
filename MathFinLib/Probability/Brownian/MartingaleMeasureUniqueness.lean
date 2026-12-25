@@ -13,12 +13,12 @@ public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 # A martingale whose increment is an Itô integral
 
 Let `B` be a Brownian motion of a filtration and let `X` be a martingale of that filtration whose
-increment is an Itô integral, `X_T − X_0 = ∫₀ᵀ ψ dB`. The integral process of `ψ` is then `X_t − X_0` for every `t ≤ T`, and the
-integral of `φ ψ` over a predictable rectangle is the covariance of `∫₀ᵀ φ dB` with an increment of
-`X` on an event. These are the two facts behind the uniqueness of the martingale measure, which is
-`trim_eq_of_vectorMartingales_of_orthogonal_eq_zero` for several drivers and
-`trim_eq_of_martingales_of_orthogonal_eq_zero` for one. They are the case of one driver of the
-results of `VectorMartingaleLaw`, where the arguments are given.
+increment is an Itô integral, `X_T − X_0 = ∫₀ᵀ ψ dB`. The integral process of `ψ` is then
+`X_t − X_0` for every `t ≤ T`, and the integral of `φ ψ` over a predictable rectangle is the
+covariance of `∫₀ᵀ φ dB` with an increment of `X` on an event. These are the two facts behind the
+uniqueness of the martingale measure, which is `trim_eq_of_vectorMartingales_of_orthogonal_eq_zero`
+for several drivers and `trim_eq_of_martingales_of_orthogonal_eq_zero` for one. They are the case of
+one driver of the results of `VectorMartingaleLaw`, where the arguments are given.
 
 ## Main results
 
