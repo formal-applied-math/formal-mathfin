@@ -27,7 +27,8 @@ spot, with no classical solution assumed.
   and volatility, the usual and raw American put values agree.
 * `brownianUsual_boundary_eq_classical`, `brownianUsual_boundary_conclusions`: for a
   `DividendPutSolution` with `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the usual exercise boundary at
-  `τ` is `K exp (b (σ²/2 · τ))`, and it and its logarithm are convex at `τ`.
+  `τ` is `K exp (b (σ²/2 · τ))`; its second derivative at `τ` is positive and that of its logarithm
+  is nonnegative.
 * `brownianGridPrice_tendsto_canonical`: for `0 ≤ k`, the normalized grid prices converge to the
   canonical price.
 
@@ -99,9 +100,10 @@ theorem brownianUsual_boundary_eq_classical {K r q σ : ℝ}
   exact threshold_eq_of_price_identification hp brownian_completed_measurable hz hK hr
     (mul_pos (div_pos (sq_pos_of_pos hσ) (by norm_num)) hτ) hprice
 
-/-- **The exercise boundary is convex, and its logarithm too.** For a `DividendPutSolution` at the
-normalized rates, `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the second derivative in the time to
-expiry of `log (boundary / K)` is nonnegative and that of the boundary is positive at `τ`. -/
+/-- **The second derivatives of the exercise boundary and of its logarithm.** For a
+`DividendPutSolution` at the normalized rates, `0 < K`, `0 ≤ r`, `0 < σ` and `τ > 0`, the second
+derivative in the time to expiry of `log (boundary / K)` is nonnegative and that of the boundary is
+positive at `τ`. -/
 theorem brownianUsual_boundary_conclusions {K r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)

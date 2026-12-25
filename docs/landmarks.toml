@@ -487,7 +487,12 @@ marginal utility z^(−γ), the greatest expected utility of terminal wealth ove
 strategies of finite energy with a wealth that is never negative is attained by the constant \
 fraction (m − r)/(γσ²)."""
 scope = """Finite horizon, one stock, no consumption. A strategy that may end with nothing competes \
-only if U(0) is at most the utility of every positive wealth."""
+only if U(0) is at most the utility of every positive wealth. The theorem gives the greatest value; \
+that the constant fraction is a strategy and has this value are the two results beside it."""
+also = [
+  "MathFinLib.MertonPortfolio.isWealth_fractionWealth",
+  "MathFinLib.MertonPortfolio.integral_utility_fractionWealth",
+]
 
 [[landmark]]
 decl = "MathFinLib.IsSuperhedgingPair.exists_optimal_gain"
@@ -554,9 +559,10 @@ decl = "MathFinLib.IsViscositySolution.eq_of_hjbOperator"
 title = "Viscosity solutions of the Hamilton–Jacobi–Bellman equation"
 summary = """The discounted Hamilton–Jacobi–Bellman equation of a controlled diffusion has at most \
 one bounded viscosity solution on the whole space."""
-scope = """The coefficients are Lipschitz in the state uniformly in the control, the discount rate \
-is at least a positive constant, and the discount rate and the running reward are uniformly \
-equicontinuous. This is uniqueness; existence is not part of the statement."""
+scope = """The drift and the diffusion are Lipschitz in the state uniformly in the control, and \
+bounded over the controls at the origin. The discount rate is at least a positive constant. The \
+discount rate and the running reward are uniformly equicontinuous, and at each point bounded above \
+over the controls. This is uniqueness; existence is not part of the statement."""
 also = [
   "MathFinLib.IsViscositySubsolution.le_of_structure_condition",
 ]
