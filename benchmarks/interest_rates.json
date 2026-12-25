@@ -475,11 +475,11 @@
     },
     {
       "id": "mf-vasicek-deterministic-ode",
-      "name": "Vasicek Deterministic ODE Solution",
-      "description": "The closed form r(t) = θ + (r₀ - θ)·e^{-κt} solves the deterministic part of the Vasicek SDE dr/dt = κ(θ - r(t)). Exhibits exponential mean reversion to θ at rate κ.",
+      "name": "The Expected Vasicek Short Rate Solves m' = κ(θ − m)",
+      "description": "For the Vasicek short rate r_t = m_t + σ∫₀ᵗ e^{−κ(t−u)} dB_u with κ > 0, the expected rate E[r_t] is differentiable at every t > 0 with derivative κ(θ − E[r_t]). The mean m_t = r₀e^{−κt} + θ(1 − e^{−κt}) solves m' = κ(θ − m) at every real t.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.Vasicek\n\nopen Real\nopen MathFinLib\n\ntheorem vasicekDeterministic_solves_ODE_thm (r₀ θ κ t : ℝ) :\n    HasDerivAt (MathFinLib.vasicekDeterministic r₀ θ κ)\n      (κ * (θ - MathFinLib.vasicekDeterministic r₀ θ κ t)) t :=\n  MathFinLib.vasicekDeterministic_solves_ODE r₀ θ κ t\n"
+        "lean": "import MathFinLib.Models.Rates.VasicekMarket\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal\nopen MathFinLib MathFinLib.Rates\n\ntheorem vasicekDeterministic_solves_ODE_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) :\n    (∀ t : ℝ, 0 < t →\n      HasDerivAt (fun s : ℝ ↦ ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ s.toNNReal ω ∂μ)\n        (κ * (θ - ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ t.toNNReal ω ∂μ)) t) ∧\n    ∀ t : ℝ, HasDerivAt (vasicekSDEMean r₀ θ κ) (κ * (θ - vasicekSDEMean r₀ θ κ t)) t := by\n  refine ⟨fun t ht ↦ ?_, hasDerivAt_vasicekSDEMean r₀ θ κ⟩\n  rw [integral_vasicekShortRate, Real.coe_toNNReal t ht.le]\n  refine (hasDerivAt_vasicekSDEMean r₀ θ κ t).congr_of_eventuallyEq ?_\n  filter_upwards [eventually_gt_nhds ht] with s hs\n  rw [integral_vasicekShortRate, Real.coe_toNNReal s hs.le]\n"
       },
       "metadata": {
         "chapter": 12,
@@ -491,16 +491,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. integral_vasicekShortRate (MathFinLib/Models/Rates/VasicekMarket.lean) and hasDerivAt_vasicekSDEMean (MathFinLib/Models/Rates/VasicekSDE.lean). The short rate is the library's Wiener representation; that it solves the Vasicek stochastic differential equation is not part of this entry."
       }
     },
     {
       "id": "mf-vasicek-half-life",
-      "name": "Vasicek/OU Half-Life at log 2 / κ",
-      "description": "At t = log(2)/κ the gap between r(t) and θ has closed to half its initial value.",
+      "name": "After ln 2/κ the Expected Vasicek Rate Is Half as Far from θ",
+      "description": "For the Vasicek short rate with κ > 0, at t = ln 2/κ the expected rate satisfies E[r_t] − θ = (r₀ − θ)/2: the distance of the expected rate to θ has halved. The same identity holds for the mean r₀e^{−κt} + θ(1 − e^{−κt}).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Rates.Vasicek\n\nopen Real\nopen MathFinLib\n\ntheorem vasicekDeterministic_at_halfLife_thm (r₀ θ κ : ℝ) (hκ : 0 < κ) :\n    MathFinLib.vasicekDeterministic r₀ θ κ (MathFinLib.meanReversionHalfLife κ) - θ =\n      (r₀ - θ) / 2 :=\n  MathFinLib.vasicekDeterministic_at_halfLife r₀ θ κ hκ\n"
+        "lean": "import MathFinLib.Models.Rates.VasicekMarket\n\nopen MeasureTheory ProbabilityTheory Real Filter Topology\nopen scoped NNReal\nopen MathFinLib MathFinLib.Rates\n\ntheorem vasicekDeterministic_at_halfLife_thm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable (B s)) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) :\n    (∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ (meanReversionHalfLife κ).toNNReal ω ∂μ) - θ\n        = (r₀ - θ) / 2 ∧\n      vasicekSDEMean r₀ θ κ (meanReversionHalfLife κ) - θ = (r₀ - θ) / 2 := by\n  have h := vasicekSDEMean_at_halfLife r₀ θ hκ\n  have h0 : 0 ≤ meanReversionHalfLife κ := div_nonneg (Real.log_nonneg one_le_two) hκ.le\n  exact ⟨by rw [integral_vasicekShortRate, Real.coe_toNNReal _ h0, h], h⟩\n"
       },
       "metadata": {
         "chapter": 12,
@@ -512,7 +512,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. integral_vasicekShortRate (MathFinLib/Models/Rates/VasicekMarket.lean) and vasicekSDEMean_at_halfLife (MathFinLib/Models/Rates/VasicekSDE.lean)."
       }
     },
     {

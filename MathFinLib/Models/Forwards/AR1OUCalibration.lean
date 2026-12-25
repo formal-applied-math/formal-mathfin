@@ -6,7 +6,6 @@ Authors: Yang Ye, Raphael Coelho
 module
 
 public import MathFinLib.Models.Rates.VasicekSDE
-public import MathFinLib.Models.Rates.Vasicek
 public import MathFinLib.Models.Rates.VasicekSDEGaussian
 
 /-!
@@ -48,7 +47,7 @@ it to the OU law.
 * `ouPhiFromK`, `ouKFromPhi` : the `φ ↔ k` dictionary: `ouKFromPhi ∘ ouPhiFromK`
   is the identity for `Δt ≠ 0` (`ouKFromPhi_ouPhiFromK`), and `ouPhiFromK ∘ ouKFromPhi`
   is the identity on `φ > 0` for `Δt ≠ 0` (`ouPhiFromK_ouKFromPhi`).
-* `ouPhiFromK_halfLife` : the decay factor at `Models.Rates.Vasicek`'s existing
+* `ouPhiFromK_halfLife` : the decay factor at `Models.Rates.VasicekSDE`'s existing
   `meanReversionHalfLife` (`ln 2 / k`) is `1/2`, for `k ≠ 0`.
 * `ouSigmaSqFromVar_vasicekSDEVariance` : `ouSigmaSqFromVar` recovers `σ²` from
   `vasicekSDEVariance σ k Δt`, for `k ≠ 0` and `1 − e^{−2kΔt} ≠ 0` (one direction
@@ -113,7 +112,7 @@ theorem ouPhiFromK_ouKFromPhi (φ Δt : ℝ) (hφ : 0 < φ) (hΔt : Δt ≠ 0) :
   unfold ouPhiFromK ouKFromPhi
   rw [neg_div, neg_mul, neg_neg, div_mul_cancel₀ _ hΔt, Real.exp_log hφ]
 
-/-- The decay factor at `Models.Rates.Vasicek`'s existing `meanReversionHalfLife`
+/-- The decay factor at `Models.Rates.VasicekSDE`'s existing `meanReversionHalfLife`
 is exactly `1/2`, for `k ≠ 0`. -/
 theorem ouPhiFromK_halfLife (k : ℝ) (hk : k ≠ 0) :
     ouPhiFromK k (meanReversionHalfLife k) = 1 / 2 := by

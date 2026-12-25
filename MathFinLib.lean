@@ -1222,7 +1222,6 @@ public import MathFinLib.Models.Rates.MacaulayModified
 public import MathFinLib.Models.Credit.HazardCurve
 public import MathFinLib.Models.Rates.ForwardRate
 public import MathFinLib.Models.Rates.TimingAdjustment
-public import MathFinLib.Models.Rates.Vasicek
 -- Phase 13 additions:
 public import MathFinLib.Models.Credit.KMVMerton
 public import MathFinLib.Models.Credit.BlackCox

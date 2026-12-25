@@ -47,6 +47,7 @@ the asset is `N_t P(t∧T, T) / N_{t∧T}` (`vasicekMarket_asset_ae_eq`).
 
 ## Main results
 
+* `MathFinLib.Rates.integral_vasicekShortRate`: the expected short rate is the Vasicek mean.
 * `MathFinLib.Rates.isPricingMeasure_vasicekMarket`: the reference measure prices the market at the
   horizon `T` (`Market.isPricingMeasure_ofShortRate`): the deflated bond frozen at `T` is
   `𝔼[exp(−∫₀ᵀ r) | 𝓕_t∧T]`, a Doob martingale.
@@ -144,6 +145,16 @@ lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
   (condExp_of_aestronglyMeasurable' ((natFiltration hBm).le t)
     (aestronglyMeasurable_vasicekDiffusionTerm hB hBm σ hκ t)
     (integrable_vasicekDiffusionTerm hB σ hκ t)).fun_comp (vasicekSDEMean r₀ θ κ t + ·)
+
+/-- **The expected short rate is the Vasicek mean** `m_t = θ + (r₀ − θ) e^{−κt}`: the Wiener
+integral has mean zero. -/
+theorem integral_vasicekShortRate (t : ℝ≥0) :
+    ∫ ω, vasicekShortRate hB hBm r₀ θ σ hκ t ω ∂μ = vasicekSDEMean r₀ θ κ t := by
+  rw [integral_congr_ae (vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ t),
+    integral_add (integrable_const _) (integrable_vasicekDiffusionTerm hB σ hκ t)]
+  simp only [vasicekDiffusionTerm, integral_const_mul,
+    WienerIntegralL2.integral_wienerIntegralLp, mul_zero, add_zero, integral_const,
+    probReal_univ, one_smul]
 
 /-- **The Vasicek bond market**: the market of the Vasicek short rate (`Market.ofShortRate`) with
 the one zero-coupon bond of maturity `T`. The information is the natural filtration of `B`, the

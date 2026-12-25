@@ -26,7 +26,7 @@ integral over `[0, T]`, almost surely. Everything below is derived from the repr
 
 * **The deterministic part** — `deterministic` is the particular solution
   `α(t) = e^{−κt}·(r₀ + ∫₀ᵗ e^{κs}·θ(s) ds)` with `α(0) = r₀`. The ODE lemma
-  `deterministic_solves_ODE` generalizes `vasicekDeterministic_solves_ODE`; constant `θ`
+  `deterministic_solves_ODE` generalizes `hasDerivAt_vasicekSDEMean`; constant `θ`
   reduces to Vasicek verbatim (`deterministic_const`); uniqueness of the ODE solution
   (`deterministic_eq_of_solves_ODE`) writes the deterministic part through any other
   solution `α` as `α(t) + (r₀ − α(0))·e^{−κt}` (`deterministic_eq_add_exp_of_solves_ODE`). It
@@ -167,38 +167,24 @@ lemma integral_exp_pos_const (Θ κ t : ℝ) (hκ : κ ≠ 0) :
   field_simp
 
 /-- **Constant θ reduces to Vasicek**: `deterministic (fun _ ↦ Θ) κ r₀ t =
-vasicekDeterministic r₀ (Θ/κ) κ t` — the HW drift `Θ − κr` is Vasicek's
-`κ(θ_v − r)` with `θ_v = Θ/κ`, so every proved Vasicek result transfers. -/
+vasicekSDEMean r₀ (Θ/κ) κ t` — the HW drift `Θ − κr` is Vasicek's `κ(θ_v − r)` with long-run mean
+`θ_v = Θ/κ`, not `Θ`. -/
 lemma deterministic_const (Θ κ r₀ t : ℝ) (hκ : κ ≠ 0) :
-    deterministic (fun _ ↦ Θ) κ r₀ t = vasicekDeterministic r₀ (Θ / κ) κ t := by
+    deterministic (fun _ ↦ Θ) κ r₀ t = vasicekSDEMean r₀ (Θ / κ) κ t := by
   have hint : ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * Θ
       = Θ * (Real.exp (κ * t) - 1) / κ := integral_exp_pos_const Θ κ t hκ
   have hexpmul : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by
     rw [← Real.exp_add]; simp
-  simp only [deterministic, hint, vasicekDeterministic]
+  simp only [deterministic, hint, vasicekSDEMean]
   field_simp [hexpmul]
   linear_combination Θ * hexpmul
 
-/-- **Vasicek's closed form for constant θ**: `deterministic (fun _ ↦ Θ) κ r₀ t
-= Θ/κ + (r₀ − Θ/κ)·e^{−κt}` — the mean-reversion solution to level `θ_v = Θ/κ`
-in explicit form (reached through the bridge `deterministic_const`;
-`vasicekDeterministic`'s definition body): constant HW forcing `Θ` is Vasicek
-with long-run mean `Θ/κ` — *not* HW forcing `Θ/κ`, which would be Vasicek with
-mean `Θ/κ²`. -/
-theorem deterministic_const_closed_form (Θ κ r₀ t : ℝ) (hκ : κ ≠ 0) :
-    deterministic (fun _ ↦ Θ) κ r₀ t = Θ / κ + (r₀ - Θ / κ) * Real.exp (-(κ * t)) := by
-  rw [deterministic_const Θ κ r₀ t hκ]
-  rfl
-
-/-- **Mean reversion for constant θ**: the deterministic part tends to `Θ/κ`,
-mirroring `vasicekDeterministic_tendsto_mean`. -/
+/-- **Mean reversion for constant θ**: the deterministic part tends to `Θ/κ`
+(`tendsto_vasicekSDEMean_atTop`). -/
 theorem deterministic_const_tendsto (Θ κ r₀ : ℝ) (hκ : 0 < κ) :
     Filter.Tendsto (deterministic (fun _ ↦ Θ) κ r₀) Filter.atTop (nhds (Θ / κ)) := by
-  have h : deterministic (fun _ ↦ Θ) κ r₀ = vasicekDeterministic r₀ (Θ / κ) κ := by
-    funext t
-    exact deterministic_const Θ κ r₀ t hκ.ne'
-  rw [h]
-  exact vasicekDeterministic_tendsto_mean r₀ (Θ / κ) κ hκ
+  rw [funext fun t ↦ deterministic_const Θ κ r₀ t hκ.ne']
+  exact tendsto_vasicekSDEMean_atTop r₀ (Θ / κ) hκ
 
 /-- Linearity of the particular solution in the initial condition: raising the
 initial rate by `a` shifts `α(t)` by `a·e^{−κt}` for every `t`. -/
