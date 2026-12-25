@@ -224,6 +224,33 @@
       }
     },
     {
+      "id": "bm-exit-interval",
+      "name": "Exit of a Brownian Motion from an Interval (Gambler's Ruin)",
+      "description": "For a Brownian motion X (IsBrownianReal) with measurable sections and paths continuous everywhere, and lo < 0 < hi, let τ = hittingAfter X (lo, hi)ᶜ 0 be the exit time from (lo, hi). Then τ is finite almost surely, X falls to lo at a time before it first reaches hi with probability hi/(hi − lo), and τ is integrable with mean −lo·hi. At lo = −a, hi = 1 the probability is 1/(1 + a) and the mean is a. The law of τ is not derived.",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.ExitInterval\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\n/-- The exit of a Brownian motion from `(lo, hi)` with `lo < 0 < hi`: the exit time is finite almost\nsurely, the path falls to `lo` before it first reaches `hi` with probability `hi / (hi − lo)`, and\nthe mean exit time is `−lo · hi`. -/\ntheorem brownian_exit_interval {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {X : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal X P)\n    (hX : ∀ t, Measurable (X t)) (hcont : ∀ ω, Continuous fun t ↦ X t ω) {lo hi : ℝ}\n    (hlo : lo < 0) (hhi : 0 < hi) :\n    (∀ᵐ ω ∂P, hittingAfter X (Ioo lo hi)ᶜ 0 ω ≠ ⊤) ∧\n    P.real {ω | ∃ t : ℝ≥0, t < hittingAfter X (Ici hi) 0 ω ∧ X t ω ≤ lo} = hi / (hi - lo) ∧\n    Integrable (fun ω ↦ ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ)) P ∧\n    ∫ ω, ((hittingAfter X (Ioo lo hi)ᶜ 0 ω).untopA : ℝ) ∂P = -lo * hi :=\n  ⟨IsBrownianReal.ae_hittingAfter_compl_Ioo_ne_top hB hX lo hhi,\n    IsBrownianReal.measureReal_exists_le_before_hittingAfter_Ici hB hX hcont hlo hhi,\n    IsBrownianReal.integral_exitTime_Ioo hB hX hcont hlo hhi⟩\n"
+      },
+      "metadata": {
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, Theorem 1.12 and Calculation 4.15",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "Theorem 1.12; Calculation 4.15, equation (4.5)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Brownian/ExitInterval.lean. τ is finite because X reaches hi almost surely (IsBrownianReal.ae_hittingAfter_Ici_ne_top, from the reflection principle). The process stopped at τ stays in [lo, hi], so optional stopping at an unbounded stopping time with a bounded stopped process (Martingale.integral_stoppedValue_of_bounded, a case of the uniformly integrable form Martingale.integral_stoppedValue_of_uniformIntegrable in MathFinLib/Probability/Martingales/OptionalStopping.lean) gives E[X_τ] = 0, and X_τ is lo or hi almost surely. The mean exit time is the limit of E[t ∧ τ] = E[X_{t ∧ τ}²], from the martingale X_t² − t. SCOPE: paths continuous everywhere and measurable sections; X_0 = 0 is used only almost surely. The reference prints the probability at lo = −a, hi = 1; the general interval and the mean exit time are derived here and are not printed there. The law of τ is not derived. Axioms-clean.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "Statements, proofs, corpus entry and worked example drafted by claude-opus-5-6 under Yang Ye.",
+          "model": "claude-opus-5-6"
+        }
+      }
+    },
+    {
       "id": "bm-rmk-5.1.6-square",
       "name": "B_t² - t is a Martingale",
       "description": "Remark 5.1.6: The process X_t = B_t² - t is a martingale w.r.t. the natural filtration of BM",

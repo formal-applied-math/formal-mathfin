@@ -98,6 +98,7 @@ public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
 public import MathFinLibExamples.Applications.SquareRootTransition
+public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
 public import MathFinLibExamples.Applications.ThreeNumerairesCall
@@ -361,6 +362,9 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
+* `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,
+  gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
+  Without the stop, the loss passes every credit line with positive probability.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,

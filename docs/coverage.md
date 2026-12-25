@@ -539,6 +539,28 @@ hypothesis for `f = sin` and an initial law of two atoms, and reads the integral
 Not proved: the pointwise equation for `p_t` from a general law, that `p_t` is the law of a solution
 started from `μ`, and uniqueness for the forward equation.
 
+### The exit of a Brownian motion from an interval (2026-12-25)
+
+One `full` entry, `bm-exit-interval` in `benchmarks/brownian_motion.json`. The library had optional
+stopping for stopping times bounded by a horizon. The new module
+[OptionalStopping](../MathFinLib/Probability/Martingales/OptionalStopping.lean) proves
+`E[X_τ] = E[X_0]` for a right-continuous martingale and an almost surely finite stopping time, which
+may be unbounded, when the stopped process is uniformly integrable
+(`Martingale.integral_stoppedValue_of_uniformIntegrable`), with the bounded stopped process as a
+case (`Martingale.integral_stoppedValue_of_bounded`).
+
+[ExitInterval](../MathFinLib/Probability/Brownian/ExitInterval.lean) applies it to the exit time `τ`
+of a Brownian motion from `(lo, hi)` with `lo < 0 < hi`. The exit time is finite almost surely
+(`IsBrownianReal.ae_hittingAfter_compl_Ioo_ne_top`). The path falls to `lo` before it first reaches
+`hi` with probability `hi/(hi − lo)` (`IsBrownianReal.measureReal_exists_le_before_hittingAfter_Ici`),
+and the mean exit time is `−lo·hi` (`IsBrownianReal.integral_exitTime_Ioo`). Not proved: the law of
+`τ`, and optional stopping conditional on the information at an earlier stopping time.
+
+In the [worked example](../MathFinLibExamples/Applications/StopLossTarget.lean) a position without
+drift is closed at a loss of `L` or a gain of `G`. It gains with probability `L/(L + G)`, the bound
+that the credit-line example proves for every strategy whose loss never exceeds `L`, on a finite
+horizon, and its mean holding time is `L·G/σ²`.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
