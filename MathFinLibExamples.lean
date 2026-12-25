@@ -74,6 +74,7 @@ public import MathFinLibExamples.Applications.JumpRiskHedge
 public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
+public import MathFinLibExamples.Applications.LargestLoss
 public import MathFinLibExamples.Applications.LeveragedCrash
 public import MathFinLibExamples.Applications.LocalItoEnergy
 public import MathFinLibExamples.Applications.LocalVolBand
@@ -302,6 +303,10 @@ Each application states what the library supplies and what it does not.
   at least 12 when the stock opens at 80 from 100 and the delta was 0.
 * `Applications.JumpRiskHedge`: how much stock to hold against a claim when the price also jumps,
   and the risk that is left.
+* `Applications.LargestLoss`: the mean gain and the mean largest loss of a portfolio without a
+  credit limit, from the mean root of its integrated squared exposure. A position whose size has
+  mean `√2` and no variance still gains nothing in the mean, and its mean largest loss is at most
+  `16 √2 σ`.
 * `Applications.LeveragedCrash`: a position with constant leverage in a stock which can crash by
   40%. The equity is a stochastic exponential. With leverage 2 no crash ruins it; with leverage 3
   the first crash does, and the probability of ruin within `T` years is `1 − e^{−T/10}` at one crash
