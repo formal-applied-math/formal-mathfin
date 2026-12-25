@@ -101,6 +101,7 @@ graph TD
   lawInvariant["Law-invariant risk functional"]:::proved
   localMartingale["Local martingale (BrownianMotion, upstream)"]:::upstream
   lundbergAdjustmentCoefficient["Lundberg adjustment coefficient"]:::proved
+  marchenkoPasturLaw["The Marchenko–Pastur law"]:::proved
   market["Market"]:::proved
   markovMartingale["Markov martingales"]:::proved
   markovPathMeasure["The Markov path measure"]:::proved
@@ -261,6 +262,7 @@ graph TD
   localMartingaleIntegrator["Local martingales with jumps are integrators"]:::proved
   longstaffSchwartzPopulation["Population Longstaff-Schwartz convergence"]:::proved
   mackChainLadder["Mack's model: the chain-ladder predictions are a martingale"]:::proved
+  marchenkoPasturMean["The mean of the Marchenko–Pastur law"]:::proved
   markovPathLaw["Ionescu–Tulcea theorem: the law of a Markov chain"]:::proved
   markowitzKktNecessity["Markowitz first-order conditions are necessary"]:::proved
   markowitzLagrangian["Markowitz mean–variance optimality"]:::proved
@@ -846,7 +848,6 @@ graph TD
     kusuoka["Kusuoka representation"]:::frontier
   end
   subgraph frontier_statistics["⏳ frontier · Statistics"]
-    marchenkoPasturLaw["The Marchenko–Pastur law"]:::frontier
     zakaiEquation["The Zakai equation"]:::frontier
     marchenkoPasturLimit["The Marchenko-Pastur theorem"]:::frontier
   end
@@ -1071,6 +1072,8 @@ graph TD
   snellEnvelope --> longstaffSchwartzPopulation
   chainLadderPrediction --> mackChainLadder
   emm --> mackChainLadder
+  equicorrelationMatrix --> marchenkoPasturMean
+  marchenkoPasturLaw --> marchenkoPasturMean
   markovPathMeasure --> markovPathLaw
   portfolioVariance --> markowitzKktNecessity
   portfolioVariance --> markowitzLagrangian
@@ -4597,6 +4600,7 @@ graph TD
 | `def:law-invariant` Law-invariant risk functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alaw-invariant%22%20in%3Abody) |
 | `def:local-martingale` Local martingale (BrownianMotion, upstream) | ✅ upstream | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-martingale%22%20in%3Abody) |
 | `def:lundberg-adjustment-coefficient` Lundberg adjustment coefficient | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alundberg-adjustment-coefficient%22%20in%3Abody) |
+| `def:marchenko-pastur-law` The Marchenko–Pastur law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:market` Market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarket%22%20in%3Abody) |
 | `def:markov-martingale` Markov martingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-martingale%22%20in%3Abody) |
 | `def:markov-path-measure` The Markov path measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarkov-path-measure%22%20in%3Abody) |
@@ -4757,6 +4761,7 @@ graph TD
 | `thm:local-martingale-integrator` Local martingales with jumps are integrators | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alocal-martingale-integrator%22%20in%3Abody) |
 | `thm:longstaff-schwartz-population` Population Longstaff-Schwartz convergence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alongstaff-schwartz-population%22%20in%3Abody) |
 | `thm:mack-chain-ladder` Mack's model: the chain-ladder predictions are a martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amack-chain-ladder%22%20in%3Abody) |
+| `thm:marchenko-pastur-mean` The mean of the Marchenko–Pastur law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarchenko-pastur-mean%22%20in%3Abody) |
 | `thm:markov-path-law` Ionescu–Tulcea theorem: the law of a Markov chain | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-path-law%22%20in%3Abody) |
 | `thm:markowitz-kkt-necessity` Markowitz first-order conditions are necessary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-kkt-necessity%22%20in%3Abody) |
 | `thm:markowitz-lagrangian` Markowitz mean–variance optimality | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkowitz-lagrangian%22%20in%3Abody) |
@@ -5243,7 +5248,6 @@ graph TD
 | `def:equilibrium-control` Equilibrium controls of a time-inconsistent problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aequilibrium-control%22%20in%3Abody) |
 | `def:hawkes-process` Hawkes processes: existence, uniqueness and mean intensity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ahawkes-process%22%20in%3Abody) |
 | `def:malliavin-derivative` The Malliavin derivative on Brownian paths | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amalliavin-derivative%22%20in%3Abody) |
-| `def:marchenko-pastur-law` The Marchenko–Pastur law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Amarchenko-pastur-law%22%20in%3Abody) |
 | `def:nondominated-model` Nondominated models | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Anondominated-model%22%20in%3Abody) |
 | `def:path-signature` Signature of a path of bounded variation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Apath-signature%22%20in%3Abody) |
 | `def:proportional-cost-market` Markets with proportional transaction costs and consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aproportional-cost-market%22%20in%3Abody) |

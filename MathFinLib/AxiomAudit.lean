@@ -120,6 +120,23 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.eulerGbmStep_variance_le_exact
 
+/-! ## Prices and rho read off the payoff -/
+
+/-- info: 'MathFinLib.sum_mul_price_nonneg_of_payoff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.sum_mul_price_nonneg_of_payoff
+
+/-- info: 'MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.hasDerivAt_discounted_integral_bsTerminal_r
+
+/-- info: 'MathFinLib.pathwiseRho_call' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.pathwiseRho_call
+
 /-! ## Feynman–Kac → Black–Scholes-PDE keystone -/
 
 /-- info: 'MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -5010,7 +5027,6 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isRiskParity_iff_componentVaR_eq
 
-end MathFinLib.AxiomAudit
 
 /-- info: 'MathFinLib.DeFi.price_lpPayoff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -10013,3 +10029,30 @@ characteristic function of the Bates model. -/
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin
+
+/-- info: 'MathFinLib.isProbabilityMeasure_mpMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isProbabilityMeasure_mpMeasure
+
+/-- info: 'MathFinLib.support_mpMeasure_of_le_one' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.support_mpMeasure_of_le_one
+
+/-- info: 'MathFinLib.support_mpMeasure_of_one_lt' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.support_mpMeasure_of_one_lt
+
+/-- info: 'MathFinLib.integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_id_mpMeasure_eq_average_eigenvalue_equicorrelationMatrix
+
+/-- info: 'MathFinLib.mpMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mpMeasure
+
+end MathFinLib.AxiomAudit

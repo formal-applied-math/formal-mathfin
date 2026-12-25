@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from tools.solver import client, cloud, gates, pick, solve, verifier
+from tools.solver import client, cloud, gates, pick, preview, solve, verifier
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / ".github/workflows/solver.yml").read_text()
@@ -20,7 +20,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
     words, gate, read, build, clash = map(iter, (words, gate, read, build, clash))
     sent, log = [], []
 
-    def turn(root, st, limit, seconds, room):
+    def turn(root, st, limit, seconds):
         sent.append(st["pending"])
         st.update(turns=st["turns"] + 1, usd=st["usd"] + 1)
         if draft:
@@ -28,7 +28,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
         solve.write(root / "src/PULL.md", "a title\n\nwhat is proved.")
         solve.write(root / "src/REPORT.md", next(words))
 
-    def check(root, st, word, assemble):
+    def check(root, st, word):
         log.append("gates")
         ok, said = next(gate)
         for name in ("source.patch", "verified.patch"):
@@ -46,7 +46,7 @@ def drive(root, monkeypatch, words, gate=(), read=(), build=(), clash=(), draft=
         log.append("follow")
         st.update(phase="check", pending="moved", moves=st.get("moves", 0) + 1)
     for where, name, new in ((solve, "turn", turn), (solve, "check", check), (solve, "reading", verdict("reader")),
-                             (cloud, "statement", verdict("statement")), (cloud.land, "commit", lambda *a: None),
+                             (cloud, "statement", verdict("statement")), (cloud, "room", lambda *a: None), (cloud.land, "commit", lambda *a: None),
                              (cloud, "clashes", lambda tree: next(clash, False)), (cloud, "follow", follow),
                              (cloud, "draft", lambda *a: log.append("draft") or "sha"),
                              (cloud, "built", lambda sha: log.append("build") or next(build))):
@@ -113,6 +113,18 @@ def test_only_sonnet_runs():
         client.receipt(ran("claude-sonnet-5-6", "claude-opus-5-6"), 0)
 
 
+def test_the_solver_is_the_one_scheduled_agent_and_every_agent_is_sonnet():
+    scheduled = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        text = path.read_text()
+        if "claude -p" in text or "CLAUDE_CODE_OAUTH_TOKEN" in text:
+            scheduled += [path.name] * len(re.findall(r"(?m)^\s*- cron:", text))
+            assert set(re.findall(r"claude-([a-z]+)-\d", text)) == {"sonnet"}, path.name
+    assert scheduled == ["solver.yml"]
+    for path in (ROOT / ".claude/agents").glob("*.md"):
+        assert re.search(r"(?m)^model: (.*)$", path.read_text())[1] == "sonnet", path.name
+
+
 def test_the_schedule_is_one_issue_a_week():
     assert re.findall(r'cron: "(.*)"', WORKFLOW) == ["17 9 * * 1"]
     assert "persist-credentials: false" in WORKFLOW and "contents: read" in WORKFLOW and "contents: write" not in WORKFLOW
@@ -126,6 +138,71 @@ def test_the_solver_passes_over_what_it_tried_before(monkeypatch):
     monkeypatch.setattr(solve, "settled", lambda n: "closed by #9")
     with pytest.raises(SystemExit, match="closed by #9"):
         cloud.choose(5)
+
+
+def test_the_claim_is_posted_once_and_with_the_operators_token(monkeypatch):
+    comments = [dict(author=dict(login="somebody"), body=cloud.CLAIM)]
+    monkeypatch.setenv("PUSH_TOKEN", "theirs")
+    monkeypatch.setattr(cloud.subprocess, "check_output", lambda *a, **k: json.dumps(dict(comments=comments)))
+    monkeypatch.setattr(cloud.subprocess, "run", lambda cmd, env, **k: comments.append(
+        dict(author=dict(login=pick.MAINTAINER), body=cmd[-1], token=env["GH_TOKEN"])))
+    cloud.claim(608)
+    cloud.claim(608)
+    assert [(c["body"], c["token"]) for c in comments[1:]] == [(cloud.CLAIM, "theirs")]
+
+
+def test_the_agents_own_gates_stop_at_the_text_and_name_every_fault_after_the_build(tmp_path, monkeypatch, capsys):
+    """``gates`` runs the rules of ``gates.py``. The run on GitHub tests it over the real library."""
+    tools, src = tmp_path / "tools", tmp_path / "src"
+    for path in (tools / "original" / preview.bi.NODES_JSON, src / preview.bi.NODES_JSON):
+        solve.write(path, "[]")
+    for path in ("docs/blueprint_frontier.toml", "MathFinLib/Blueprint.lean"):
+        solve.write(tools / "original" / path, "")
+        solve.write(src / path, "")
+    solve.write(tools / "job.json", json.dumps(dict(issue=1, labels=["thm:a"], base="b", context=str(tmp_path))))
+    solve.write(tmp_path / "decl-index.json", '{"decls": []}')
+    solve.write(tools / "records.py", "raise SystemExit(1)")
+    monkeypatch.chdir(src)
+    monkeypatch.setattr("sys.argv", ["preview.py", str(tools)])
+    ran, seen = [], []
+    monkeypatch.setattr(preview, "run", lambda *cmd, **kw: ran.append(cmd) or b"[]")
+    assert preview.main() == 1 and not ran and "nothing was built" in capsys.readouterr().out
+
+    def broken(reason):
+        seen.append((src / preview.bi.NODES_JSON).read_text())
+        raise verifier.Rejected(reason)
+    solve.write(tools / "records.py", "")
+    monkeypatch.setattr(solve, "job", lambda *a: dict(labels=[], results=["A.x"], entries=[]))
+    for name in ("scope", "check_use", "check_labels"):
+        monkeypatch.setattr(verifier, name, lambda *a: [])
+    monkeypatch.setattr(verifier, "exported", lambda raw, before: "[1]")
+    monkeypatch.setattr(gates, "compiled", lambda *a: [lambda: broken("idle"), lambda: broken("counts")])
+    assert preview.main() == 1
+    text = capsys.readouterr().out
+    assert "idle" in text and "counts" in text and seen == ["[1]"] * 2  # the counts read the new map
+    assert (src / preview.bi.NODES_JSON).read_text() == "[]"
+    monkeypatch.setattr(gates, "compiled", lambda *a: [])
+    assert preview.main() == 0 and "accept" in capsys.readouterr().out
+
+
+def test_a_count_that_rose_comes_back_with_what_to_do():
+    def gate(tool, *args, **kw):
+        if tool.endswith("ratchet"):
+            raise verifier.Rejected("Failed\nratchet: private_mathlib_shaped: 2 > baseline 0\nratchet: improved, long_files: 0 < baseline 1")
+        return b"- `helper` (MathFinLib/A.lean:3)\n"
+    with pytest.raises(verifier.Rejected) as e:
+        gates.counted(gate, Path("index.json"))
+    first, second, *_ = str(e.value).splitlines()
+    assert first.endswith("have risen: private_mathlib_shaped") and "Cite the lemma of Mathlib" in second and "helper" in str(e.value)
+    assert gates.ADVICE.keys() <= json.loads((ROOT / "ratchet.json").read_text())["baseline"].keys()
+
+
+def test_the_brief_names_each_rule_that_sent_work_back():
+    """Lean accepts what these forbid, so the agent can only know them from here."""
+    text = " ".join((ROOT / "tools/solver/brief.txt").read_text().split())
+    for rule in ("has a user", "private lemma", "same thing", "(uses := …)", "stand apart from the map", "Price, Premium, Quote",
+                 "carries the hypotheses", "100 characters", "Run `gates` until it accepts"):
+        assert rule in text, rule
 
 
 def test_a_conflict_with_main_is_seen_before_the_push(tmp_path, monkeypatch):

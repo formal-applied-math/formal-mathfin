@@ -57,6 +57,7 @@ public import MathFinLib.Probability.Discrete.FiniteMarkovPoisson
 public import MathFinLib.Probability.Discrete.MarkovAlmostSure
 public import MathFinLib.Probability.Discrete.MarkovErgodic
 -- renewal theory: convolution powers, the renewal equation, the key renewal theorem
+public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
 public import MathFinLib.Probability.Laws.ChoquetDeny
 public import MathFinLib.Probability.Laws.ConvolutionPower
@@ -1076,6 +1077,7 @@ public import MathFinLib.Models.BlackScholes.BisectionIV
 public import MathFinLib.Models.BlackScholes.StrikeConvexity
 public import MathFinLib.Models.BlackScholes.SpotConvexity
 public import MathFinLib.Models.BlackScholes.PayoffFlow
+public import MathFinLib.Models.BlackScholes.PathwiseRho
 public import MathFinLib.Models.ModelFree.PriceBounds
 public import MathFinLib.Models.ModelFree.CallPriceFunction
 public import MathFinLib.Models.ModelFree.MarketCallPrice

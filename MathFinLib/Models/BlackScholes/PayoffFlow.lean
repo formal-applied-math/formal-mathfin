@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
@@ -14,12 +14,14 @@ public import MathFinLib.Probability.Laws.ConvexOrder
 
 The Black–Scholes price of a European claim is the discounted expectation of its payoff
 composed with the terminal flow `S ↦ bsTerminal S r σ τ z = S · e^{(r − σ²/2)τ + σ√τ z}`,
-integrated against the standard normal law. The flow is increasing and linear in the spot, so
-the price inherits the shape of the payoff, with no formula for the price in sight:
-
-* a monotone payoff gives a price monotone in the spot (`monotone_integral_bsTerminal`), an
-  antitone payoff an antitone price (`antitone_integral_bsTerminal`);
-* a convex payoff gives a price convex in the spot (`convexOn_integral_bsTerminal`).
+integrated against the standard normal law. One transfer lemma,
+`sum_mul_price_nonneg_of_payoff`, takes a payoff property to a price property: a finite linear
+combination of integrable payoffs that is non-negative at every sample has a non-negative price.
+Monotonicity and convexity are such inequalities between two or three payoffs, so an integrable
+payoff that is monotone, antitone or convex in a parameter has a price of the same shape
+(`monotone_integral_bsTerminal`, `antitone_integral_bsTerminal`,
+`convexOn_integral_bsTerminal`), with no formula for the price in sight. The parameter is the
+spot, through the flow, which is increasing and linear in it, or the strike, through the payoff.
 
 The call `x ↦ (x − K)⁺` is monotone and convex, the put `x ↦ (K − x)⁺` antitone and convex, and
 the price is the integral of the payoff (`bsCallFormula_eq_exp_mul_integral`,
@@ -31,13 +33,16 @@ non-increasing in `K` and the put non-decreasing. Convexity in the strike is
 strike derivatives and (through convexity) gamma off these, as `deriv` of the price.
 
 The rate and the maturity move the flow *and* the discount, so their monotonicity is not a
-statement about a monotone payoff and stays with the formulas (`GreekSigns.lean`).
+statement about a monotone payoff and stays with the formulas (`GreekSigns.lean`). The derivative
+in the rate is read off the payoff in `PathwiseRho.lean`.
 
 ## Main results
 
+* `sum_mul_price_nonneg_of_payoff`: a linear inequality between integrable payoffs, at every
+  sample, is one between their prices.
 * `monotone_integral_bsTerminal`, `antitone_integral_bsTerminal`,
-  `convexOn_integral_bsTerminal`: a monotone, antitone or convex payoff has a price of the same
-  shape in the spot.
+  `convexOn_integral_bsTerminal`: an integrable payoff monotone, antitone or convex in a
+  parameter has a price of the same shape in it.
 * `bsCallFormula_eq_exp_mul_integral`, `bsPutFormula_eq_exp_mul_integral`: the call and put prices
 as `e^{−rτ}`
   times the integral of the payoff against the standard normal law.
@@ -65,7 +70,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 
-variable {f : ℝ → ℝ} {r σ τ : ℝ}
+variable {r σ τ : ℝ}
 
 /-! ## The terminal flow and a general payoff -/
 
@@ -73,38 +78,64 @@ variable {f : ℝ → ℝ} {r σ τ : ℝ}
 lemma monotone_bsTerminal_spot (r σ τ z : ℝ) : Monotone fun S ↦ bsTerminal S r σ τ z :=
   fun _ _ h ↦ mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
 
-/-- The terminal price is affine, hence convex, in the spot: a payoff convex in the terminal
-price is convex in the spot. -/
-lemma convexOn_comp_bsTerminal (hf : ConvexOn ℝ univ f) (r σ τ z : ℝ) :
+/-- The terminal price is linear in the spot, so a payoff convex in the terminal price is convex
+in the spot (Mathlib's `ConvexOn.comp_affineMap`). -/
+lemma convexOn_comp_bsTerminal {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) (r σ τ z : ℝ) :
     ConvexOn ℝ univ fun S ↦ f (bsTerminal S r σ τ z) :=
+  hf.comp_affineMap (LinearMap.mulRight ℝ
+    (Real.exp ((r - σ ^ 2 / 2) * τ + σ * Real.sqrt τ * z))).toAffineMap
+
+/-- **A payoff inequality is a price inequality.** Take finitely many claims with payoffs `f i`
+on terminal prices started at `S i`, each integrable, and weights
+`w i` of any sign. If the combination of the payoffs is non-negative at every sample `z`, so is
+the same combination of the prices `e^{−rτ} ∫ f i (S_T(S i, z)) dγ(z)`. -/
+theorem sum_mul_price_nonneg_of_payoff {ι : Type*} {s : Finset ι} {w S : ι → ℝ}
+    {f : ι → ℝ → ℝ}
+    (hint : ∀ i ∈ s, Integrable (fun z ↦ f i (bsTerminal (S i) r σ τ z)) (gaussianReal 0 1))
+    (h : ∀ z, 0 ≤ ∑ i ∈ s, w i * f i (bsTerminal (S i) r σ τ z)) :
+    0 ≤ ∑ i ∈ s, w i *
+      (Real.exp (-(r * τ)) * ∫ z, f i (bsTerminal (S i) r σ τ z) ∂gaussianReal 0 1) := by
+  simp only [mul_left_comm (w _), ← Finset.mul_sum, ← integral_const_mul (w _)]
+  rw [← integral_finsetSum s fun i hi ↦ (hint i hi).const_mul (w i)]
+  exact mul_nonneg (Real.exp_pos _).le (integral_nonneg h)
+
+variable {S : ℝ → ℝ} {f : ℝ → ℝ → ℝ}
+
+/-- **An integrable payoff non-decreasing in a parameter has a price non-decreasing in it.**
+The parameter `x` may move the spot `S x`, the payoff `f x`, or both. -/
+theorem monotone_integral_bsTerminal
+    (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
+    (h : ∀ z, Monotone fun x ↦ f x (bsTerminal (S x) r σ τ z)) :
+    Monotone fun x ↦
+      Real.exp (-(r * τ)) * ∫ z, f x (bsTerminal (S x) r σ τ z) ∂gaussianReal 0 1 :=
+  fun x y hxy ↦ by
+    simpa [Fin.sum_univ_two] using sum_mul_price_nonneg_of_payoff (s := Finset.univ)
+      (w := ![1, -1]) (S := S ∘ ![y, x]) (f := f ∘ ![y, x]) (fun _ _ ↦ hint _)
+      fun z ↦ by simpa [Fin.sum_univ_two] using h z hxy
+
+/-- **An integrable payoff non-increasing in a parameter has a price non-increasing in it**:
+the monotone case (`monotone_integral_bsTerminal`) in the reversed parameter. -/
+theorem antitone_integral_bsTerminal
+    (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
+    (h : ∀ z, Antitone fun x ↦ f x (bsTerminal (S x) r σ τ z)) :
+    Antitone fun x ↦
+      Real.exp (-(r * τ)) * ∫ z, f x (bsTerminal (S x) r σ τ z) ∂gaussianReal 0 1 :=
+  fun x y hxy ↦ by
+    simpa using monotone_integral_bsTerminal (S := fun x ↦ S (-x)) (f := fun x ↦ f (-x))
+      (fun x ↦ hint (-x)) (fun z ↦ (h z).comp fun _ _ ↦ neg_le_neg) (neg_le_neg hxy)
+
+/-- **An integrable payoff convex in a parameter has a price convex in it.** -/
+theorem convexOn_integral_bsTerminal
+    (hint : ∀ x, Integrable (fun z ↦ f x (bsTerminal (S x) r σ τ z)) (gaussianReal 0 1))
+    (h : ∀ z, ConvexOn ℝ univ fun x ↦ f x (bsTerminal (S x) r σ τ z)) :
+    ConvexOn ℝ univ fun x ↦
+      Real.exp (-(r * τ)) * ∫ z, f x (bsTerminal (S x) r σ τ z) ∂gaussianReal 0 1 :=
   ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ by
-    have e : bsTerminal (a • x + b • y) r σ τ z
-        = a • bsTerminal x r σ τ z + b • bsTerminal y r σ τ z := by
-      simp only [bsTerminal, smul_eq_mul]; ring
-    simpa only [e] using hf.2 (mem_univ _) (mem_univ _) ha hb hab⟩
-
-/-- **A monotone payoff has a price monotone in the spot**: `S ↦ ∫ f(S_T(S, z)) dγ(z)` is
-non-decreasing when `f` is, since the terminal flow is non-decreasing in the spot. -/
-theorem monotone_integral_bsTerminal (hf : Monotone f)
-    (hint : ∀ S, Integrable (fun z ↦ f (bsTerminal S r σ τ z)) (gaussianReal 0 1)) :
-    Monotone fun S ↦ ∫ z, f (bsTerminal S r σ τ z) ∂gaussianReal 0 1 :=
-  fun _ _ h ↦ integral_mono (hint _) (hint _) fun z ↦ hf (monotone_bsTerminal_spot r σ τ z h)
-
-/-- **An antitone payoff has a price antitone in the spot**, the twin of
-`monotone_integral_bsTerminal`. -/
-theorem antitone_integral_bsTerminal (hf : Antitone f)
-    (hint : ∀ S, Integrable (fun z ↦ f (bsTerminal S r σ τ z)) (gaussianReal 0 1)) :
-    Antitone fun S ↦ ∫ z, f (bsTerminal S r σ τ z) ∂gaussianReal 0 1 :=
-  fun _ _ h ↦ integral_mono (hint _) (hint _) fun z ↦ hf (monotone_bsTerminal_spot r σ τ z h)
-
-/-- **A convex payoff has a price convex in the spot**: integration against the standard normal
-law preserves the convexity of `S ↦ f(S_T(S, z))`, which is `f` composed with an affine map
-(`convexOn_comp_bsTerminal`); this is Mathlib's `integral_convexOn_of_integrand_ae`. -/
-theorem convexOn_integral_bsTerminal (hf : ConvexOn ℝ univ f)
-    (hint : ∀ S, Integrable (fun z ↦ f (bsTerminal S r σ τ z)) (gaussianReal 0 1)) :
-    ConvexOn ℝ univ fun S ↦ ∫ z, f (bsTerminal S r σ τ z) ∂gaussianReal 0 1 :=
-  integral_convexOn_of_integrand_ae convex_univ
-    (ae_of_all _ fun z ↦ convexOn_comp_bsTerminal hf r σ τ z) fun S _ ↦ hint S
+    have := sum_mul_price_nonneg_of_payoff (r := r) (σ := σ) (τ := τ) (s := Finset.univ)
+      (w := ![a, b, -1]) (S := S ∘ ![x, y, a • x + b • y]) (f := f ∘ ![x, y, a • x + b • y])
+      (fun _ _ ↦ hint _) fun z ↦ by
+        simpa [Fin.sum_univ_three] using (h z).2 (mem_univ x) (mem_univ y) ha hb hab
+    simpa [Fin.sum_univ_three] using this⟩
 
 /-! ## The call and put as integrals of their payoffs -/
 
@@ -149,13 +180,11 @@ lemma bsPutFormula_eq_exp_mul_integral {K r σ S τ : ℝ} (hS : 0 < S) (hK : 0 
 /-- **The call price is non-decreasing in the spot** on `(0, ∞)`: the call payoff is monotone
 (`monotone_integral_bsTerminal`). The sign of delta is `bsCallFormula_delta_nonneg`. -/
 theorem monotoneOn_bsCallFormula_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
-    MonotoneOn (fun s ↦ bsCallFormula K r σ s τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsCallFormula_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
-    bsCallFormula_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (monotone_integral_bsTerminal (f := fun x ↦ max (x - K) 0)
-      (fun _ _ h ↦ max_le_max (sub_le_sub_right h K) le_rfl)
-      (fun S ↦ integrable_call_bsTerminal K S r σ τ) hab) (Real.exp_pos _).le
+    MonotoneOn (fun s ↦ bsCallFormula K r σ s τ) (Ioi 0) :=
+  ((monotone_integral_bsTerminal (S := id) (f := fun _ x ↦ max (x - K) 0)
+    (fun S ↦ integrable_call_bsTerminal K S r σ τ) fun z _ _ h ↦
+      max_le_max_right 0 (sub_le_sub_right (monotone_bsTerminal_spot r σ τ z h) K)).monotoneOn
+    _).congr fun _ hs ↦ (bsCallFormula_eq_exp_mul_integral hs hK hσ hτ).symm
 
 /-- **The call price is convex in the spot** on `(0, ∞)`: the call payoff is convex
 (`convexOn_call_payoff_spot`), and the price is its integral over the terminal flow
@@ -164,55 +193,49 @@ positivity of
 gamma, which the payoff does not see. -/
 theorem convexOn_bsCallFormula_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsCallFormula K r σ s τ) :=
-  (((convexOn_integral_bsTerminal (convexOn_call_payoff_spot K)
-      (fun S ↦ integrable_call_bsTerminal K S r σ τ)).subset (subset_univ _)
-      (convex_Ioi 0)).smul (Real.exp_pos (-(r * τ))).le).congr fun s hs ↦ by
-    simp only [smul_eq_mul]
-    exact (bsCallFormula_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
+  ((convexOn_integral_bsTerminal (S := id) (f := fun _ x ↦ max (x - K) 0)
+    (fun S ↦ integrable_call_bsTerminal K S r σ τ)
+    (convexOn_comp_bsTerminal (convexOn_call_payoff_spot K) r σ τ)).subset (subset_univ _)
+    (convex_Ioi 0)).congr fun _ hs ↦ (bsCallFormula_eq_exp_mul_integral hs hK hσ hτ).symm
 
 /-- **The call price is non-increasing in the strike** on `(0, ∞)`: the call payoff is
 non-increasing in the strike (`antitone_call_payoff`). The sign of the strike derivative is
 `bsCallFormula_partial_K_nonpos`. -/
 theorem antitoneOn_bsCallFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    AntitoneOn (fun k ↦ bsCallFormula k r σ S τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsCallFormula_eq_exp_mul_integral hS (mem_Ioi.1 ha) hσ hτ,
-    bsCallFormula_eq_exp_mul_integral hS (mem_Ioi.1 hb) hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (integral_mono (integrable_call_bsTerminal b S r σ τ) (integrable_call_bsTerminal a S r σ τ)
-      fun z ↦ antitone_call_payoff _ hab) (Real.exp_pos _).le
+    AntitoneOn (fun k ↦ bsCallFormula k r σ S τ) (Ioi 0) :=
+  ((antitone_integral_bsTerminal (S := fun _ ↦ S) (f := fun k x ↦ max (x - k) 0)
+    (fun k ↦ integrable_call_bsTerminal k S r σ τ)
+    fun _ ↦ antitone_call_payoff _).antitoneOn _).congr
+    fun _ hk ↦ (bsCallFormula_eq_exp_mul_integral hS hk hσ hτ).symm
 
 /-! ## The put -/
 
 /-- **The put price is non-increasing in the spot** on `(0, ∞)`: the put payoff is antitone
 (`antitone_integral_bsTerminal`). The sign of put delta is `bsPutFormula_delta_nonpos`. -/
 theorem antitoneOn_bsPutFormula_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
-    AntitoneOn (fun s ↦ bsPutFormula K r σ s τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsPutFormula_eq_exp_mul_integral (mem_Ioi.1 ha) hK hσ hτ,
-    bsPutFormula_eq_exp_mul_integral (mem_Ioi.1 hb) hK hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (antitone_integral_bsTerminal (f := fun x ↦ max (K - x) 0)
-      (fun _ _ h ↦ max_le_max (sub_le_sub_left h K) le_rfl)
-      (fun S ↦ integrable_put_bsTerminal K S r σ τ) hab) (Real.exp_pos _).le
+    AntitoneOn (fun s ↦ bsPutFormula K r σ s τ) (Ioi 0) :=
+  ((antitone_integral_bsTerminal (S := id) (f := fun _ x ↦ max (K - x) 0)
+    (fun S ↦ integrable_put_bsTerminal K S r σ τ) fun z _ _ h ↦
+      max_le_max_right 0 (sub_le_sub_left (monotone_bsTerminal_spot r σ τ z h) K)).antitoneOn
+    _).congr fun _ hs ↦ (bsPutFormula_eq_exp_mul_integral hs hK hσ hτ).symm
 
 /-- **The put price is convex in the spot** on `(0, ∞)`: the put payoff is convex
 (`convexOn_call_payoff`, read in the spot). -/
 theorem convexOn_bsPutFormula_S {K r σ τ : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hτ : 0 < τ) :
     ConvexOn ℝ (Ioi (0 : ℝ)) (fun s ↦ bsPutFormula K r σ s τ) :=
-  (((convexOn_integral_bsTerminal (convexOn_call_payoff K)
-      (fun S ↦ integrable_put_bsTerminal K S r σ τ)).subset (subset_univ _)
-      (convex_Ioi 0)).smul (Real.exp_pos (-(r * τ))).le).congr fun s hs ↦ by
-    simp only [smul_eq_mul]
-    exact (bsPutFormula_eq_exp_mul_integral (mem_Ioi.1 hs) hK hσ hτ).symm
+  ((convexOn_integral_bsTerminal (S := id) (f := fun _ x ↦ max (K - x) 0)
+    (fun S ↦ integrable_put_bsTerminal K S r σ τ)
+    (convexOn_comp_bsTerminal (convexOn_call_payoff K) r σ τ)).subset (subset_univ _)
+    (convex_Ioi 0)).congr fun _ hs ↦ (bsPutFormula_eq_exp_mul_integral hs hK hσ hτ).symm
 
 /-- **The put price is non-decreasing in the strike** on `(0, ∞)`: the put payoff is
 non-decreasing in the strike. The sign of the strike derivative is `bsPutFormula_partial_K_nonneg`.
 -/
 theorem monotoneOn_bsPutFormula_K {S r σ τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
-    MonotoneOn (fun k ↦ bsPutFormula k r σ S τ) (Ioi 0) := fun a ha b hb hab ↦ by
-  simp only [bsPutFormula_eq_exp_mul_integral hS (mem_Ioi.1 ha) hσ hτ,
-    bsPutFormula_eq_exp_mul_integral hS (mem_Ioi.1 hb) hσ hτ]
-  exact mul_le_mul_of_nonneg_left
-    (integral_mono (integrable_put_bsTerminal a S r σ τ) (integrable_put_bsTerminal b S r σ τ)
-      fun z ↦ max_le_max (sub_le_sub_right hab _) le_rfl) (Real.exp_pos _).le
+    MonotoneOn (fun k ↦ bsPutFormula k r σ S τ) (Ioi 0) :=
+  ((monotone_integral_bsTerminal (S := fun _ ↦ S) (f := fun k x ↦ max (k - x) 0)
+    (fun k ↦ integrable_put_bsTerminal k S r σ τ) fun _ _ _ h ↦
+      max_le_max_right 0 (sub_le_sub_right h _)).monotoneOn _).congr
+    fun _ hk ↦ (bsPutFormula_eq_exp_mul_integral hS hk hσ hτ).symm
 
 end MathFinLib
