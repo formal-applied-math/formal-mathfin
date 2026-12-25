@@ -83,6 +83,7 @@ private theorem powerPath_pos (hx : 0 < x) (i : Unit) (t : ℝ≥0) (ω : Ω) :
     0 < powerPath m σ x B i t ω :=
   mul_pos hx (Real.exp_pos _)
 
+omit [IsProbabilityMeasure μ] in
 private theorem stronglyAdapted_powerPath (hB : IsFilteredPreBrownian B ℱ μ) (i : Unit) :
     StronglyAdapted ℱ (powerPath m σ x B i) := fun t ↦
   (Real.continuous_exp.comp_stronglyMeasurable (stronglyMeasurable_const.add
@@ -301,8 +302,8 @@ theorem integral_discounted_rpow_geometricBrownian (hB : IsFilteredPreBrownian B
     have ha : ((powerProblem m σ p).discount δ).activeSet 0 (powerPath m σ x B)
         = Ioi (0 : ℝ≥0) ×ˢ (univ : Set Ω) := by
       ext q
-      simp only [ControlProblem.activeSet, htop, mem_ofPred_eq, mem_prod, mem_Ioi, mem_univ, and_true,
-        and_iff_left_iff_imp]
+      simp only [ControlProblem.activeSet, htop, mem_ofPred_eq, mem_prod, mem_Ioi, mem_univ,
+        and_true, and_iff_left_iff_imp]
       exact fun _ ↦ WithTop.coe_lt_top _
     rw [ControlProblem.runningReward, ha, hg]
     congr 1

@@ -18,9 +18,9 @@ read on `EuclideanSpace`, are `driftField`, `noiseField` and `rewardField`, and 
 
 `hjbOperator b σ δ f (x, r, p, X) = δ r - sup_a hamiltonian p X x a`.
 
-So a `C²` supersolution, subsolution or solution of the stationary equation `δ v = sup_a (L^a v + f)`
-is a viscosity one. Under the hypotheses of the comparison theorem, a bounded `C²` solution on the
-whole space is the only bounded viscosity solution, and if a control attains the maximum, every
+So a `C²` supersolution, subsolution or solution of the stationary equation `δ v = sup_a (L^a v +
+f)` is a viscosity one. Under the hypotheses of the comparison theorem, a bounded `C²` solution on
+the whole space is the only bounded viscosity solution, and if a control attains the maximum, every
 bounded viscosity solution is the value of the problem. That the value function of a control problem
 is a viscosity solution when there is no `C²` solution is not proved here.
 
@@ -194,10 +194,7 @@ private theorem inner_fderiv_gradient_comp_ofLp {v : (ι → ℝ) → ℝ} {y : 
     rw [hs, hs]
   rw [h6, h9, h10]
   simp only [map_sum, map_smul, sum_apply, smul_apply, smul_eq_mul, pd2, Finset.mul_sum]
-  first
-    | exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring
-    | (rw [Finset.sum_comm]
-       exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring)
+  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ by ring
 
 /-! ### `C²` functions -/
 
@@ -220,11 +217,13 @@ private theorem hjbOperator_comp_ofLp [Nonempty A] (hv : ContDiffOn ℝ 2 v P.do
     (inner_fderiv_gradient_comp_ofLp (hv.contDiffAt (P.isOpen_domain.mem_nhds hy)))
     (hb y) (hσ y) (hf y) δ (v y.ofLp)
 
+omit [DecidableEq ι] in
 /-- A `C²` function of the coordinates is `C²` on `EuclideanSpace`. -/
 private theorem contDiffOn_comp_ofLp {v : (ι → ℝ) → ℝ} {D : Set (ι → ℝ)} (hv : ContDiffOn ℝ 2 v D) :
     ContDiffOn ℝ 2 (fun y : EuclideanSpace ℝ ι ↦ v y.ofLp) (WithLp.ofLp ⁻¹' D) :=
   hv.comp_continuousLinearMap (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap
 
+omit [DecidableEq ι] in
 private theorem antitone_hjbOperator_fields
     (hb : ∀ y, BddAbove (range fun a ↦ ‖P.driftField 0 a y‖))
     (hσ : ∀ y, BddAbove (range fun a ↦ ‖P.noiseField 0 a y‖))

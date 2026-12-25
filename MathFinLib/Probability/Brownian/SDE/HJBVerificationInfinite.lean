@@ -973,8 +973,8 @@ theorem expectedReward_nonneg (hr : ∀ t y a, 0 ≤ P.running t y a) (hp : ∀ 
 
 omit [Fintype J] [DecidableEq ι] [Fintype ι] in
 /-- **The expected reward of an integrable reward.** If the running reward is integrable in time and
-outcome and the payoff at the exit is integrable, then the expected reward is the mean of the running
-reward collected along the path plus the payoff. -/
+outcome and the payoff at the exit is integrable, then the expected reward is the mean of the
+running reward collected along the path plus the payoff. -/
 theorem expectedReward_eq_integral
     (hr : Integrable (P.runningReward t₀ u X) (timeMeasure.prod μ))
     (he : Integrable (P.exitReward X) μ) :
@@ -1326,7 +1326,7 @@ theorem IsPerpetualControl.isTransversal_of_dominated [Finite ι]
     (memLp_one_iff_integrable.2 hM)).spec one_ne_zero ENNReal.one_ne_top
     hε
   refine ⟨C, fun σ ↦ (eLpNorm_mono_ae ((hm σ).indicator₀
-    (nullMeasurableSet_le aemeasurable_const (hm σ).aemeasurable.nnnorm)) ?_).trans (hC ())⟩
+    (nullMeasurableSet_le aemeasurable_const (hm σ).aemeasurable.nnNorm)) ?_).trans (hC ())⟩
   filter_upwards [ae_mem_and_tendsto (h T) hY, hMb] with ω hω hω'
   by_cases hc : C ≤ ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖₊
   · have h1 : ‖Y ((σ.1 ω : ℝ), fun k ↦ X k (σ.1 ω) ω)‖ ≤ ‖M ω‖ :=

@@ -19,9 +19,10 @@ The theorems of `HJBVerificationInfinite` become statements about `v`. The trans
 is on the parts of `exp (-δ t) v(X_t)`. It holds along every admissible path if `v` is bounded and
 `δ > 0`, and its half for the upper bound is empty if `v ≥ 0`. For an unbounded `v` it follows from
 moment bounds on the state: a majorant `φ` of `|v|` whose mean along the path grows at a rate below
-`δ`, and which is bounded up to each time by an integrable variable. In general it cannot be dropped: if the state is `exp (-t)`, nothing
-is ever earned and `δ = 1`, then `v (y) = -1 / y` solves the equation on `y > 0`, and `v 1 = -1` is
-less than the reward `0`. The discount rate `δ` may have any sign.
+`δ`, and which is bounded up to each time by an integrable variable. In general it cannot be
+dropped: if the state is `exp (-t)`, nothing is ever earned and `δ = 1`, then `v (y) = -1 / y`
+solves the equation on `y > 0`, and `v 1 = -1` is less than the reward `0`. The discount rate `δ`
+may have any sign.
 
 ## Main definitions
 
