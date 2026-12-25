@@ -660,6 +660,31 @@ curve falls and the inequality is reversed. The example does not impose Bagaria'
 agreement of the two annuities; a variant that does, checked numerically and not in Lean, keeps the
 ratio 36/35.
 
+### The explicit finite-difference step as a trinomial tree step (2026-12-25)
+
+One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json`; the corpus goes
+from 1555 to 1556 results and from 1516 to 1517 proved in full. The module is
+[`ExplicitFiniteDifferences`](../MathFinLib/Models/Binomial/ExplicitFiniteDifferences.lean).
+
+- One step of the explicit scheme on a log-price grid combines three neighbouring values with the
+  weights of the trinomial tree of mean `ν Δt` and variance `σ² Δt − (ν Δt)²`
+  (`fdExplicitStep_eq_trinomialProb`). Where they are non-negative, the step is a discounted mean
+  under `trinomialLaw` (`fdExplicitStep_eq_integral_trinomialLaw`).
+- The weights are non-negative, and the step keeps the order of grid functions, exactly when
+  `|ν| dx ≤ σ²` and `σ² Δt ≤ dx²` (`trinomialWeights_fdExplicitStep_nonneg_iff`,
+  `monotone_fdExplicitStep_iff`). The step then takes values bounded by `s` to values bounded by
+  `D s` (`abs_fdExplicitStep_le`).
+- As `Δt` and `dx` tend to zero, the rate of change of a twice differentiable function in one step
+  tends to `(σ²/2) u'' + ν u' − r u` (`tendsto_fdExplicitStep_sub_div`). From the Black–Scholes
+  call prices, one step therefore makes an error of `o(Δt)` (`tendsto_fdExplicitStep_bsCallPrice`).
+
+The [application](../MathFinLibExamples/Applications/GridTimeSteps.lean) finds the number of time
+steps a year that a grid with 2.5% spacing needs at 20% volatility, 64, and bounds the effect of an
+error in the grid values over one year.
+
+Not proved: convergence over a fixed maturity, a rate, a grid with a boundary, and the implicit and
+Crank–Nicolson schemes, which the frontier node `thm:finite-difference-scheme` asks for.
+
 ### One theory of stochastic differential equations and one Feynman–Kac formula (2026-12-24)
 
 Three new `full` entries, `sc-sde-holder-diffusion-exists-unique`, `sc-exponential-affine-transform`

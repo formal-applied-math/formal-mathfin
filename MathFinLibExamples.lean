@@ -121,6 +121,7 @@ public import MathFinLibExamples.Applications.CrashInsurance
 public import MathFinLibExamples.Applications.CreditLineTarget
 public import MathFinLibExamples.Applications.DefaultCompensator
 public import MathFinLibExamples.Applications.DriftAndNoise
+public import MathFinLibExamples.Applications.GridTimeSteps
 public import MathFinLibExamples.Applications.GrowthBenchmark
 public import MathFinLibExamples.Applications.LimitsOfPortfolios
 public import MathFinLibExamples.Applications.MarketComparison
@@ -403,6 +404,8 @@ Each application states what the library supplies and what it does not.
   protection against it prices each predictable amount and each maturity.
 * `Applications.DriftAndNoise`: a price which is a supermartingale for the market has a drift and a
   noise for a trader with another law and less information.
+* `Applications.GridTimeSteps`: an explicit finite-difference grid with 2.5% spacing needs 64 time
+  steps a year at 20% volatility to keep the order of payoffs, and then does not amplify errors.
 * `Applications.GrowthBenchmark`: in a market with jumps, a fund ends with twice the growth-optimal
   wealth with a probability of at most one half.
 * `Applications.LimitsOfPortfolios`: a limit of self-financing portfolios in the semimartingale

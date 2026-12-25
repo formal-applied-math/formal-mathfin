@@ -9919,4 +9919,41 @@ characteristic function of the Bates model. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.mpMeasure
 
+/-! ### The explicit finite-difference scheme as a trinomial tree (2026-12-25) -/
+
+/-- info: 'MathFinLib.fdExplicitStep_eq_trinomialProb' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fdExplicitStep_eq_trinomialProb
+
+/-- info: 'MathFinLib.fdExplicitStep_eq_integral_trinomialLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.fdExplicitStep_eq_integral_trinomialLaw
+
+/-- info: 'MathFinLib.trinomialWeights_fdExplicitStep_nonneg_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.trinomialWeights_fdExplicitStep_nonneg_iff
+
+/-- info: 'MathFinLib.monotone_fdExplicitStep_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.monotone_fdExplicitStep_iff
+
+/-- info: 'MathFinLib.abs_fdExplicitStep_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_fdExplicitStep_le
+
+/-- info: 'MathFinLib.tendsto_fdExplicitStep_sub_div' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_fdExplicitStep_sub_div
+
+/-- info: 'MathFinLib.tendsto_fdExplicitStep_bsCallPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_fdExplicitStep_bsCallPrice
+
 end MathFinLib.AxiomAudit
