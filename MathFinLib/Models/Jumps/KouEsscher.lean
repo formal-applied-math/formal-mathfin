@@ -100,8 +100,8 @@ theorem tendsto_integral_exp_mul_kouJumpLaw_nhdsGT (hp₀ : 0 ≤ p) (hp₁ : p 
   exact (h4.tendsto.mono_left nhdsWithin_le_nhds).add_atTop h3
 
 /-- **Kou's jump law has the exponential moment of order `u` exactly for `u ∈ (-η₂, η₁)`**, with
-jumps of both signs. Outside, a finite moment would bound the moment generating function near the end
-of the interval, where it blows up. -/
+jumps of both signs. Outside, a finite moment would bound the moment generating function near the
+end of the interval, where it blows up. -/
 theorem integrable_exp_mul_kouJumpLaw_iff (hp₀ : 0 < p) (hp₁ : p < 1) (h₁ : 0 < η₁) (h₂ : 0 < η₂)
     {u : ℝ} :
     Integrable (fun x ↦ rexp (u * x)) (kouJumpLaw p η₁ η₂) ↔ u ∈ Ioo (-η₂) η₁ := by
