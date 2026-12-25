@@ -140,6 +140,8 @@ public import MathFinLib.Probability.Laws.Esscher
 -- the sum of squares of unit normals, through the MGF of a squared Gaussian
 public import MathFinLib.Probability.Gaussian.GaussianSquareMGF
 public import MathFinLib.Probability.Laws.NoncentralChiSquared
+-- Schroder's identity between the noncentral chi-squared laws with 2 nu + 2 and 2 nu degrees
+public import MathFinLib.Probability.Laws.NoncentralChiSquaredDuality
 public import MathFinLib.Probability.Laws.ConvolutionSemigroup
 public import MathFinLib.Probability.Laws.FiniteWeights
 public import MathFinLib.Probability.Gaussian.FeynmanKacHeatEquation
@@ -902,6 +904,11 @@ public import MathFinLib.Models.StochVol.SABRFlochKennedyLimits
 -- expansion of -log P(F_T >= f0 e^k) up to o(k^(3/2)) for correlation in (-1, 0]
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
 public import MathFinLib.Models.StochVol.SABR.RightTail
+-- the CEV model absorbed at zero: existence, the law of the price and the European call through
+-- the noncentral chi-squared law
+public import MathFinLib.Models.LocalVol.CEV.Model
+public import MathFinLib.Models.LocalVol.CEV.TransitionLaw
+public import MathFinLib.Models.LocalVol.CEV.CallPrice
 public import MathFinLib.Models.BlackScholes.LognormalMoments
 public import MathFinLib.Models.ModelFree.VarianceSwap
 -- gamma swap: replication payoff, its 1/K strip in a market, fair strike
