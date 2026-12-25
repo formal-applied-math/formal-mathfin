@@ -363,9 +363,8 @@ theorem secondMoment_payoff (h : BSCallHyp μ S_0 K r σ T Z) :
   rw [integral_exercise_payoff_sq (f := fun z ↦ (max (K - bsTerminal S_0 r σ T z) 0) ^ 2)
     h.Z_law (s := Set.Iic (-d₂)) measurableSet_Iic]
   · rw [integral_sq_strike_sub_bsTerminal_on (s := Set.Iic (-d₂)) measurableSet_Iic K S_0 r σ T,
-      show ∫ z in Set.Iic (-d₂), gaussianPDFReal 0 1 z = Phi (-d₂) from by
-      rw [setIntegral_gaussianPDFReal_eq_toReal measurableSet_Iic (0 : ℝ)]; rfl,
-      integral_exp_mul_gaussianPDFReal_Iic, integral_exp_mul_gaussianPDFReal_Iic]
+      ← Phi_eq_integral, integral_exp_mul_gaussianPDFReal_Iic,
+      integral_exp_mul_gaussianPDFReal_Iic]
     have hd₁ : -d₂ - v = -bsd1 S_0 K r σ T := by dsimp [d₂, v, bsd2]; ring
     have hd₂ : -d₂ - 2 * v = -bsd1 S_0 K r σ T - v := by rw [← hd₁]; ring
     rw [hd₁, hd₂, show (2 * v) ^ 2 / 2 = 2 * v ^ 2 by ring]
