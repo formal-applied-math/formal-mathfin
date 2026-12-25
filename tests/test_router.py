@@ -26,21 +26,10 @@ SORRY_ADMIT_RE = re.compile(r"\b(?:sorry|admit)\b")
 # `: Prop where`.
 PROP_STRUCTURE_RE = re.compile(r"\bstructure\b[\s\S]*?:\s*Prop\s+where")
 
-# The only legitimate `full` benchmarks that define a Prop-valued structure are
-# those *defining a stochastic object* as a predicate: its bundled fields are the
-# object's defining properties (not theorems), so projecting/deriving one is
-# faithful for a *definition* benchmark. Any new `full` benchmark bundling a
-# Prop-structure trips the test below, forcing a conscious choice between
-# "genuine definition → allowlist with justification" and "assumed conclusion
-# → reduced_core".
-DEFINITIONAL_FULL_ALLOWLIST = {
-    "bm-def-5.1.1",    # StandardBrownianMotion definition (Saporito Def 5.1.1)
-    "cv-poisson-def",  # PoissonProcess definition
-    # "pp-thm-3.3.5" was removed 2026-06-03: it is a THEOREM entry (marginal law)
-    # whose conclusion is a projected structure field, so it was demoted to
-    # reduced_core (see EXPECTED_REDUCED_CORE_THEOREMS) — definition entries keep
-    # the allowlist convention; theorem entries do not.
-}
+# A `full` benchmark that bundles a Prop-valued structure trips the test below, forcing a
+# conscious choice between "genuine definition → allowlist with justification" and
+# "assumed conclusion → reduced_core". Nothing is allowlisted.
+DEFINITIONAL_FULL_ALLOWLIST: set = set()
 
 PLACEHOLDER_PATTERNS = (
     "example : true := trivial",
@@ -52,7 +41,6 @@ PLACEHOLDER_PATTERNS = (
 
 EXPECTED_FULL_THEOREMS = {
     "bm-def-5.1.1",
-    "cv-poisson-def",
     "mc-def-1.1.1",
     "mc-prop-1.2.3",
     "mc-prop-1.4.13",

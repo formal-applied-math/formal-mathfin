@@ -34,6 +34,8 @@ variation.
 ## Main results
 
 * `IsCanonicalDecomposition.ae_eq`: uniqueness.
+* `IsSemimartingaleDecomposition.isCanonicalDecomposition`: the decomposition of a continuous
+  semimartingale is canonical.
 * `isSpecialSemimartingale_iff`: a semimartingale is special exactly if its jumps are locally
   dominated.
 * `IsSemimartingale.isSpecialSemimartingale_of_abs_jump_le`,
@@ -134,6 +136,20 @@ theorem add_smul [IsFiniteMeasure P] (h : IsCanonicalDecomposition 𝓕 P X M A)
     ring
 
 end IsCanonicalDecomposition
+
+/-- **The decomposition of a continuous semimartingale is its canonical decomposition**: the
+finite-variation part is continuous and adapted, hence predictable. So for a continuous `X` with a
+decomposition `IsSemimartingaleDecomposition` the theorems on canonical decompositions apply. -/
+theorem IsSemimartingaleDecomposition.isCanonicalDecomposition
+    (hX : IsSemimartingaleDecomposition 𝓕 P X M A) : IsCanonicalDecomposition 𝓕 P X M A where
+  isLocalMartingale := hX.localMartingale
+  adapted := hX.adapted
+  cadlag ω := (hX.continuous ω).isCadlag
+  zero := hX.zero
+  finiteVariation := hX.finiteVariation.toIsCadlagFiniteVariation
+  predictable := StronglyAdapted.isStronglyPredictable_of_leftContinuous hX.finiteVariation.adapted
+    fun ω _ ↦ (hX.finiteVariation.continuous ω).continuousWithinAt
+  eq_add := hX.eq_add
 
 /-- A linear combination of special semimartingales is a special semimartingale. -/
 theorem IsSpecialSemimartingale.add_smul [IsFiniteMeasure P]

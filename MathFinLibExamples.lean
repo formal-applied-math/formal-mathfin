@@ -164,6 +164,15 @@ public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
 public import MathFinLibExamples.Applications.VolatilitySampleBias
 public import MathFinLibExamples.Tour
+public import MathFinLibExamples.Applications.LogReturnWithJumps
+public import MathFinLibExamples.Applications.MeasureChangeTest
+public import MathFinLibExamples.Applications.MergedClaims
+public import MathFinLibExamples.Applications.PerfectCorrelationVaR
+public import MathFinLibExamples.Applications.PriceWithoutMean
+public import MathFinLibExamples.Applications.RecursiveUtility
+public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
+public import MathFinLibExamples.Applications.TenDayValueAtRisk
+public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
 
 /-!
 # Worked examples
@@ -546,4 +555,22 @@ Each application states what the library supplies and what it does not.
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
+* `Applications.LogReturnWithJumps`: the log-return of a positive price with jumps as the return of
+  the price, a correction for the continuous variation and a sum over the jumps.
+* `Applications.MeasureChangeTest`: how to check under the physical measure that a price is a local
+  martingale under an equivalent one, and what a change of measure does to a Brownian price.
+* `Applications.MergedClaims`: two claim streams merged into one Poisson process, and its large
+  claims split off as an independent one.
+* `Applications.PerfectCorrelationVaR`: value at risk of two Gaussian desks adds up at correlation
+  one and is 5 rather than 7 quantiles at correlation zero.
+* `Applications.PriceWithoutMean`: a one-period price which may have no mean still has an equivalent
+  martingale measure when it can move both ways.
+* `Applications.RecursiveUtility`: the recursive utility of a constant consumption plan, and a plan
+  which consumes at least as much is worth at least as much.
+* `Applications.SquareFromGainsAndVariance`: a squared price is trading gains plus realised variance
+  on every path.
+* `Applications.TenDayValueAtRisk`: when ten-day value at risk is `√10` times one-day value at risk,
+  and how a drift or a heavy tail breaks the rule.
+* `Applications.UnboundedPriceOfRisk`: a price of risk bounded only in conditional mean still gives
+  a density of mean one.
 -/

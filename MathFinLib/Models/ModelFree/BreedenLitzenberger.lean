@@ -25,8 +25,8 @@ Specialising to the BS model: `∂²_K bsCallFormula = e^{-rT} · ϕ(d_2)/(K σ 
 
 which is the lognormal density at `K` (parameters
 `log S_0 + (r − σ²/2)T, σ² T`). This file defines `lognormalTerminalPDF` as that
-formula. It proves neither that `S_T` has it as its density nor, beyond the
-differential identity at the end, that it integrates to 1. Both are proved
+formula. It proves neither that `S_T` has it as its density nor that it
+integrates to 1. Both are proved
 downstream, for the Black–Scholes price (the jump-diffusion without jumps at the
 drift `r − σ²/2`): the law of the price is `lognormalTerminalPDF(K) dK` on `(0, ∞)`
 (`jumpDiffusionIncrementLaw_zero_map_mul_exp`) and the formula integrates to one
@@ -153,29 +153,5 @@ theorem lognormalTerminalPDF_nonneg_via_strike_convexity
     (fun _ hk ↦ (hasDerivAt_bsCallFormula_K hS₀ hσ hk hT).differentiableAt) (Set.mem_Ioi.mpr hK)
   rw [(breedenLitzenberger hS₀ hσ hK hT).deriv] at h
   exact (mul_nonneg_iff_of_pos_left (Real.exp_pos _)).mp h
-
-/-! ## Change of variables to standard normal
-
-The implied PDF and the standard-normal PDF are related by the substitution
-`K ↦ z = −bsd2(K)`, whose Jacobian is `dz/dK = −1/(K σ √T)`. The
-differential identity below packages this.
-
-The integration-to-1 claim is `lintegral_lognormalTerminalPDF_eq_one`
-(`JumpDiffusionDigital.lean`), the mass of the law of the price, through the
-measure-level change of variables `y ↦ Seʸ` (`map_mul_exp_withDensity`); this file
-states only the differential. -/
-
-/-- **Differential change-of-variables identity** between the lognormal PDF
-of `S_T` and the standard-normal PDF:
-`f(K) · K · σ · √T = ϕ(bsd2(K))`. -/
-theorem lognormalTerminalPDF_change_of_variables
-    {S_0 r σ T K : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
-    lognormalTerminalPDF S_0 r σ T K * (K * σ * Real.sqrt T) =
-      gaussianPDFReal 0 1 (bsd2 S_0 K r σ T) := by
-  unfold lognormalTerminalPDF
-  have hsqrtT_pos : 0 < Real.sqrt T := Real.sqrt_pos.mpr hT
-  have h_den_ne : K * σ * Real.sqrt T ≠ 0 :=
-    (mul_pos (mul_pos hK hσ) hsqrtT_pos).ne'
-  field_simp
 
 end MathFinLib

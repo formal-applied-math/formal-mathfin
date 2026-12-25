@@ -30,8 +30,8 @@ pricing-free base.
 
 ## Main definitions
 
-* `Phi`: the standard normal CDF, `Φ(x) = P(Z ≤ x)` for `Z ~ N(0, 1)`, as the real value of
-  `gaussianReal 0 1 (Iic x)`.
+* `Phi`: the standard normal CDF, `Φ(x) = P(Z ≤ x)` for `Z ~ N(0, 1)`: Mathlib's `cdf` of
+  `gaussianReal 0 1`.
 
 ## Main results
 
@@ -40,7 +40,8 @@ pricing-free base.
 * `setIntegral_gaussianPDFReal_eq_toReal` — the `∫ pdf = N(s).toReal` bridge
   every closed-form Gaussian integral factors through.
 * `gaussianPDFReal_zero_one_neg` — evenness of the standard-normal density
-  `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous.
+  `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous;
+  `gaussianPDFReal_le_inv_sqrt` — it is at most `1/√(2πv)`.
 * `gaussianReal_Ioi_toReal` — the right tail `Q(Ioi a) = Φ(-a)`.
 * `gaussianReal_Ioi_eq_ofReal_Phi`, `gaussianReal_Ici_eq_ofReal_Phi` — the tails of `N(c, T)`,
   `N(c, T)((b, ∞)) = Φ((c − b)/√T)`.
@@ -68,11 +69,17 @@ open scoped NNReal ENNReal
 /-- The standard normal cumulative distribution function `Φ(x) = P(Z ≤ x)`
 where `Z ~ N(0, 1)`. -/
 noncomputable def Phi (x : ℝ) : ℝ :=
-  (gaussianReal 0 1 (Set.Iic x)).toReal
+  cdf (gaussianReal 0 1) x
 
-lemma Phi_def (x : ℝ) : Phi x = (gaussianReal 0 1 (Set.Iic x)).toReal := rfl
+lemma Phi_def (x : ℝ) : Phi x = (gaussianReal 0 1 (Set.Iic x)).toReal := by
+  rw [Phi, cdf_eq_real, measureReal_def]
 
-lemma Phi_nonneg (x : ℝ) : 0 ≤ Phi x := ENNReal.toReal_nonneg
+lemma Phi_nonneg (x : ℝ) : 0 ≤ Phi x := cdf_nonneg _ _
+
+/-- **Standard normal CDF upper bound** `Φ(x) ≤ 1`. The pricing-free home of the bound used across
+the Black–Scholes price rectangle (`PriceBounds`) and the KMV–Merton default probability
+(`KMVMerton`). -/
+lemma Phi_le_one (x : ℝ) : Phi x ≤ 1 := cdf_le_one _ _
 
 /-- The set-integral of the standard-normal density over a measurable set `s`
 equals the (real) Gaussian measure of `s`: `∫_{z ∈ s} ϕ(μ,1,z) dz = N(μ,1)(s)`.
@@ -92,21 +99,12 @@ lemma Phi_eq_integral (x : ℝ) :
 /-- `Φ(-x) = 1 − Φ(x)`. Symmetry of the standard normal around 0. -/
 lemma Phi_neg (x : ℝ) : Phi (-x) = 1 - Phi x := by
   have : NullSingletonClass (gaussianReal (0 : ℝ) 1) := nullSingletonClass_gaussianReal one_ne_zero
-  have h := cdf_neg_of_map_neg_eq_self (μ := gaussianReal 0 1)
+  exact cdf_neg_of_map_neg_eq_self (μ := gaussianReal 0 1)
     (by rw [gaussianReal_map_neg, neg_zero]) x
-  simpa only [cdf_eq_real, measureReal_def, Phi_def] using h
 
 /-- `Φ(x) + Φ(-x) = 1`. -/
 lemma Phi_add_Phi_neg (x : ℝ) : Phi x + Phi (-x) = 1 := by
   rw [Phi_neg]; ring
-
-/-- **Standard normal CDF upper bound** `Φ(x) ≤ 1`, from `Φ(x) + Φ(-x) = 1`
-and `Φ(-x) ≥ 0`. The pricing-free home of the bound used across the BS price
-rectangle (`PriceBounds`) and the KMV-Merton default probability (`KMVMerton`). -/
-lemma Phi_le_one (x : ℝ) : Phi x ≤ 1 := by
-  have h_sum : Phi x + Phi (-x) = 1 := Phi_add_Phi_neg x
-  have h_neg : 0 ≤ Phi (-x) := Phi_nonneg _
-  linarith
 
 /-- **Standard normal PDF evenness**: `ϕ(-z) = ϕ(z)`, since the density depends
 on `z` only through `z²`. Model-agnostic — consumed by the Greeks and the
@@ -121,6 +119,14 @@ lemma gaussianPDFReal_zero_one_neg (z : ℝ) :
 lemma continuous_gaussianPDFReal (μ : ℝ) (v : ℝ≥0) : Continuous (gaussianPDFReal μ v) := by
   rw [gaussianPDFReal_def]
   fun_prop
+
+/-- A Gaussian density is at most `1/√(2πv)`. -/
+lemma gaussianPDFReal_le_inv_sqrt (μ : ℝ) (v : ℝ≥0) (x : ℝ) :
+    gaussianPDFReal μ v x ≤ (√(2 * π * v))⁻¹ := by
+  rw [gaussianPDFReal]
+  refine mul_le_of_le_one_right (inv_nonneg.2 (Real.sqrt_nonneg _)) (Real.exp_le_one_iff.2 ?_)
+  rw [neg_div]
+  exact neg_nonpos.2 (by positivity)
 
 /-! ### Tail probabilities of the standard normal -/
 

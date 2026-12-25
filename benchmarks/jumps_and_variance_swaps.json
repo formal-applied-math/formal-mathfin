@@ -142,27 +142,6 @@
       }
     },
     {
-      "id": "mf-merton-call-series",
-      "name": "Merton (1976) Jump-Diffusion Call Price: Poisson-Weighted Series",
-      "description": "Merton's call formula is defined as the expectation, over a Poisson(Λ) jump count, of the conditional call terms; this statement writes that expectation as the series of the terms weighted by the Poisson probabilities. It restates the definition; the derivation of the formula from the jump-diffusion model is mf-merton-call-formula.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Jumps.MertonJumpDiffusion\n\nopen MeasureTheory ProbabilityTheory Real MathFinLib\nopen scoped NNReal Nat\n\ntheorem merton_call_series_thm (S_0 K r σ T k δ : ℝ) (Λ : ℝ≥0) :\n    MathFinLib.mertonCallFormula S_0 K r σ T k δ Λ\n      = ∑' n : ℕ, Real.exp (-(Λ : ℝ)) * (Λ : ℝ) ^ n / n !\n          * MathFinLib.mertonCallTerm S_0 K r σ T k δ Λ n :=\n  MathFinLib.mertonCallFormula_eq_tsum S_0 K r σ T k δ Λ\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
-        "citations": [
-          {
-            "key": "Merton1976"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. mertonCallFormula is defined as ∫ n, mertonCallTerm n ∂(poissonMeasure Λ) — an honest expectation over the jump count — and the textbook Poisson-weighted series falls out of Mathlib's integral_poissonMeasure. Each term is separately proved equal to a discounted conditional expected payoff (mertonCallTerm_eq_integral, bs_call_formula on (ℝ, gaussianReal 0 1)). Terminal-mixture-law formalization; no jump dynamics enter this statement. Lives in MathFinLib/Models/Jumps/MertonJumpDiffusion.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-merton-spot-recombination",
       "name": "Merton Compensation Identity: Conditional Spots Recombine to the Spot",
       "description": "E[mertonSpot(N)] = S₀ for N ~ Poisson(Λ): the jump compensator e^{-kΛ} exactly cancels the expected jump growth E[(1+k)^N] = e^{kΛ} (the Poisson pgf at 1+k) — Merton's risk-neutral consistency condition, exact for all k and Λ.",
@@ -1278,7 +1257,7 @@
       "id": "mf-merton-strike-derivatives",
       "name": "The Strike Derivatives of Merton's Call Price: Merton's Digital Series and Merton's Density Series",
       "domain": "mathematical_finance",
-      "description": "Let C(K) = mertonCallPrice, Merton's call value in the one-date market, which at positive inputs is mertonCallFormula = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ) be Merton's (1976) call price (mf-merton-call-series), with Poisson weights wₙ = e^{−Λ}Λⁿ/n!, jump factors cₙ = e^{−kΛ}(1 + k)ⁿ and volatilities σₙ = √(σ² + nδ²/T). For S, σ, T, K > 0 and k > −1: C is differentiable in the strike at K with ∂C/∂K = −D, where D = mertonDigitalPrice, the cash digital's value, which at positive inputs is mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ) is the Poisson mixture of the Black–Scholes cash-or-nothing prices at the spots S·cₙ and volatilities σₙ; D is differentiable at K with ∂D/∂K = −e^{−rT}·mertonTerminalPDF, where mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K) is the Poisson mixture of the lognormal density formula lognormalTerminalPDF of mf-breeden-litzenberger; and ∂C/∂K is differentiable at K with ∂²C/∂K² = e^{−rT}·mertonTerminalPDF. This is Breeden–Litzenberger for Merton's series as a function of the strike. With Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the two series at maturity τ and expected jump count Λτ are the jump-diffusion's digital price at the compensated drift b = r − σ²/2 − Λk (mf-jump-diffusion-merton-digital) and the density of its price at any drift b, with r = b + σ²/2 + Λk (mf-jump-diffusion-merton-density).",
+      "description": "Let C(K) = mertonCallPrice, Merton's call value in the one-date market, which at positive inputs is mertonCallFormula = ∑ₙ wₙ C_BS(S·cₙ, K, σₙ), Merton's (1976) series (mf-merton-call-formula), with Poisson weights wₙ = e^{−Λ}Λⁿ/n!, jump factors cₙ = e^{−kΛ}(1 + k)ⁿ and volatilities σₙ = √(σ² + nδ²/T). For S, σ, T, K > 0 and k > −1: C is differentiable in the strike at K with ∂C/∂K = −D, where D = mertonDigitalPrice, the cash digital's value, which at positive inputs is mertonDigitalFormula = ∑ₙ wₙ e^{−rT}Φ(d₂ⁿ) is the Poisson mixture of the Black–Scholes cash-or-nothing prices at the spots S·cₙ and volatilities σₙ; D is differentiable at K with ∂D/∂K = −e^{−rT}·mertonTerminalPDF, where mertonTerminalPDF = ∑ₙ wₙ·lognormalTerminalPDF(S·cₙ, r, σₙ, T, K) is the Poisson mixture of the lognormal density formula lognormalTerminalPDF of mf-breeden-litzenberger; and ∂C/∂K is differentiable at K with ∂²C/∂K² = e^{−rT}·mertonTerminalPDF. This is Breeden–Litzenberger for Merton's series as a function of the strike. With Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the two series at maturity τ and expected jump count Λτ are the jump-diffusion's digital price at the compensated drift b = r − σ²/2 − Λk (mf-jump-diffusion-merton-digital) and the density of its price at any drift b, with r = b + σ²/2 + Λk (mf-jump-diffusion-merton-density).",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.MertonPrices\n\nopen scoped NNReal\n\n/-- **The strike derivatives of Merton's call price**: `∂C/∂K = −mertonDigitalPrice`,\n`∂D/∂K = −e^{−rT}·mertonTerminalPDF` and `∂²C/∂K² = e^{−rT}·mertonTerminalPDF`. -/\ntheorem merton_strike_derivatives_thm {S K r σ T k δ : ℝ} {Λ : ℝ≥0} (hS : 0 < S) (hσ : 0 < σ)\n    (hT : 0 < T) (hk : -1 < k) (hK : 0 < K) :\n    HasDerivAt (fun x ↦ MathFinLib.mertonCallPrice S x r σ T k δ Λ)\n        (-MathFinLib.mertonDigitalPrice S K r σ T k δ Λ) K ∧\n      HasDerivAt (fun x ↦ MathFinLib.mertonDigitalPrice S x r σ T k δ Λ)\n        (-(Real.exp (-(r * T)) * MathFinLib.mertonTerminalPDF S r σ T k δ Λ K)) K ∧\n      HasDerivAt (deriv fun x ↦ MathFinLib.mertonCallPrice S x r σ T k δ Λ)\n        (Real.exp (-(r * T)) * MathFinLib.mertonTerminalPDF S r σ T k δ Λ K) K :=\n  ⟨MathFinLib.hasDerivAt_mertonCallPrice_strike hS hσ hT hk hK,\n    MathFinLib.hasDerivAt_mertonDigitalPrice_strike hS hσ hT hk hK,\n    MathFinLib.hasDerivAt_deriv_mertonCallPrice_strike hS hσ hT hk hK⟩\n"
       },
@@ -1395,7 +1374,7 @@
       "id": "mf-price-law-change-of-variables",
       "name": "The Law of the Price Se^Y When the Log-Return Has a Density",
       "domain": "mathematical_finance",
-      "description": "Let f : ℝ → ℝ and S > 0. The image of the measure f(y) dy under y ↦ Seʸ is the measure f(log(K/S))/K dK on (0, ∞) (Lebesgue measure restricted to (0, ∞), with that density). No sign or measurability condition on f is needed: a negative value counts as density 0 on both sides. So if the log-return Y has the law f(y) dy, the price Seʸ has the density K ↦ f(log(K/S))/K. This is the change of variables K = Seʸ, dK = K dy; for the Black–Scholes price its pointwise Jacobian identity is mf-lognormal-cov-differential.",
+      "description": "Let f : ℝ → ℝ and S > 0. The image of the measure f(y) dy under y ↦ Seʸ is the measure f(log(K/S))/K dK on (0, ∞) (Lebesgue measure restricted to (0, ∞), with that density). No sign or measurability condition on f is needed: a negative value counts as density 0 on both sides. So if the log-return Y has the law f(y) dy, the price Seʸ has the density K ↦ f(log(K/S))/K. This is the change of variables K = Seʸ, dK = K dy.",
       "code": {
         "lean": "import MathFinLib.Models.Jumps.JumpDiffusionDensity\n\nopen MeasureTheory Set\n\n/-- **The law of `Seʸ` when `Y` has a density**: `f(y) dy` maps to `f(log(K/S))/K dK` on\n`(0, ∞)`. -/\ntheorem price_law_change_of_variables_thm (f : ℝ → ℝ) {S : ℝ} (hS : 0 < S) :\n    (volume.withDensity fun y ↦ ENNReal.ofReal (f y)).map (fun y ↦ S * Real.exp y)\n      = (volume.restrict (Ioi 0)).withDensity\n          fun K ↦ ENNReal.ofReal (f (Real.log (K / S)) / K) :=\n  MathFinLib.map_mul_exp_withDensity f hS\n"
       },
@@ -1557,7 +1536,7 @@
       "id": "mf-merton-call-strictly-convex-strike",
       "name": "Merton's Call Series Is Strictly Convex in the Strike",
       "domain": "mathematical_finance",
-      "description": "Let C(K) = mertonCallPrice be Merton's (1976) call value in the one-date market, equal at positive strikes to mertonCallFormula (mf-merton-call-series), for S, σ, T > 0, k > −1, any rate r, jump-size volatility δ and expected jump count Λ. Then K ↦ C(K) is strictly convex on (0, ∞): every butterfly spread with distinct positive strikes has a positive price. The series is the call price of the jump-diffusion over T with Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the jump rate Λ/T and the compensated drift (mf-jump-diffusion-merton-1976-every-date), which is strictly convex in the strike (mf-jump-diffusion-call-convex-strike). The spot-side statement is mf-merton-call-convex-in-spot.",
+      "description": "Let C(K) = mertonCallPrice be Merton's (1976) call value in the one-date market, equal at positive strikes to mertonCallFormula (mf-merton-call-formula), for S, σ, T > 0, k > −1, any rate r, jump-size volatility δ and expected jump count Λ. Then K ↦ C(K) is strictly convex on (0, ∞): every butterfly spread with distinct positive strikes has a positive price. The series is the call price of the jump-diffusion over T with Gaussian log-jumps N(log(1 + k) − δ²/2, δ²), the jump rate Λ/T and the compensated drift (mf-jump-diffusion-merton-1976-every-date), which is strictly convex in the strike (mf-jump-diffusion-call-convex-strike). The spot-side statement is mf-merton-call-convex-in-spot.",
       "metadata": {
         "chapter": 9,
         "reference": "Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
@@ -1809,34 +1788,10 @@
       }
     },
     {
-      "id": "mf-jump-diffusion-terminal-law",
-      "name": "The Law of a Jump-Diffusion at Each Date",
-      "domain": "mathematical_finance",
-      "description": "Let X be a jump-diffusion log-price process (mf-jump-diffusion-discounted-price-martingale) with drift b, volatility coefficient σ, jump rate Λ ≥ 0 and jump law ν. For every t ≥ 0, X_t has the jump-diffusion log-return law over t (mf-jump-diffusion-log-return-mgf), in Mathlib's HasLaw: X starts at 0, so X_t agrees almost surely with the increment X_t − X_0, whose law is that law. This carries statements about the law to the process: the log contract on S_T = Se^{X_T} (mf-jump-diffusion-log-contract-on-process). JumpDiffusionProcess is a hypothesis on X: Brownian motion with drift satisfies it without jumps (mf-jump-diffusion-brownian-no-jumps), and a process exists for every jump rate, Λ > 0 included (mf-jump-diffusion-process-exists).",
-      "metadata": {
-        "chapter": 9,
-        "reference": "Cont & Tankov (2004), Financial Modelling with Jump Processes (exponential Lévy models); Merton (1976), Option pricing when underlying stock returns are discontinuous, J. Financial Economics 3, 125-144",
-        "citations": [
-          {
-            "key": "ContTankov2004"
-          },
-          {
-            "key": "Merton1976"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The increment over [0, t] has the law jumpDiffusionIncrementLaw b σ Λ ν (t − 0) (JumpDiffusionProcess.law, tsub_zero), and X_0 = 0 almost surely (JumpDiffusionProcess.zero), so X_t agrees almost everywhere with X_t − X_0 (Mathlib's HasLaw.congr) (JumpDiffusionProcess.hasLaw). The exponential moment of X_t is read off it (JumpDiffusionProcess.integral_exp, through Mathlib's HasLaw.integral_comp). The process is assumed through its defining properties; such a process is constructed without jumps (Λ = 0: jumpDiffusionProcess_brownian, mf-jump-diffusion-brownian-no-jumps) and for every jump rate (exists_jumpDiffusionProcess, mf-jump-diffusion-process-exists), so for Λ > 0 the hypothesis is satisfiable. Lives in MathFinLib/Models/Jumps/JumpDiffusionProcess.lean. Axioms-clean."
-      },
-      "code": {
-        "lean": "import MathFinLib.Models.Jumps.JumpDiffusionProcess\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- **The law of a jump-diffusion at each date.** -/\ntheorem jump_diffusion_terminal_law_thm {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    {𝓕 : Filtration ℝ≥0 mΩ} {X : ℝ≥0 → Ω → ℝ} {b σ : ℝ} {Λ : ℝ≥0} {ν : Measure ℝ}\n    (h : MathFinLib.JumpDiffusionProcess P 𝓕 X b σ Λ ν) (t : ℝ≥0) :\n    HasLaw (X t) (MathFinLib.jumpDiffusionIncrementLaw b σ Λ ν t) P :=\n  h.hasLaw t\n"
-      }
-    },
-    {
       "id": "mf-jump-diffusion-log-contract-on-process",
       "name": "The Log Contract on a Jump-Diffusion Process Under a Martingale Measure",
       "domain": "mathematical_finance",
-      "description": "Let X be a jump-diffusion log-price process (mf-jump-diffusion-discounted-price-martingale) with a jump law whose moment-generating function is finite near 0 and at 1, and let S > 0, a rate r and T > 0 be such that the discounted price e^{−rt}Se^{X_t} is a P-martingale. Then the Demeterfi–Derman–Kamal–Zou log contract on S_T = Se^{X_T} with the forward F = Se^{rT}, scaled as a variance rate, has expected payoff under P (2/T)·E_P[log(F/S_T) + (S_T − F)/F] = σ² + 2ΛE[e^J − 1 − J]: the martingale property forces the compensated drift (mf-jump-diffusion-discounted-price-martingale), X_T has the log-return law (mf-jump-diffusion-terminal-law), and that law prices the contract (mf-jump-diffusion-log-contract). Both the contract and the measure are those of the process. JumpDiffusionProcess is a hypothesis on X: Brownian motion with drift satisfies it without jumps (mf-jump-diffusion-brownian-no-jumps), and a process exists for every jump rate, Λ > 0 included (mf-jump-diffusion-process-exists).",
+      "description": "Let X be a jump-diffusion log-price process (mf-jump-diffusion-discounted-price-martingale) with a jump law whose moment-generating function is finite near 0 and at 1, and let S > 0, a rate r and T > 0 be such that the discounted price e^{−rt}Se^{X_t} is a P-martingale. Then the Demeterfi–Derman–Kamal–Zou log contract on S_T = Se^{X_T} with the forward F = Se^{rT}, scaled as a variance rate, has expected payoff under P (2/T)·E_P[log(F/S_T) + (S_T − F)/F] = σ² + 2ΛE[e^J − 1 − J]: the martingale property forces the compensated drift (mf-jump-diffusion-discounted-price-martingale), X_T has the log-return law, and that law prices the contract (mf-jump-diffusion-log-contract). Both the contract and the measure are those of the process. JumpDiffusionProcess is a hypothesis on X: Brownian motion with drift satisfies it without jumps (mf-jump-diffusion-brownian-no-jumps), and a process exists for every jump rate, Λ > 0 included (mf-jump-diffusion-process-exists).",
       "metadata": {
         "chapter": 9,
         "reference": "Demeterfi, Derman, Kamal & Zou (1999), More than you ever wanted to know about volatility swaps, Goldman Sachs Quantitative Strategies Research Notes; Carr & Wu (2009), Variance risk premiums, Review of Financial Studies 22, 1311-1341; Cont & Tankov (2004), Financial Modelling with Jump Processes",
@@ -1923,7 +1878,7 @@
       "id": "mf-black-scholes-log-contract-discrete-swap",
       "name": "Black–Scholes: the Log Contract Against the Discretely Sampled Variance Swap",
       "domain": "mathematical_finance",
-      "description": "Let B be a filtered pre-Brownian motion under P, and let the price be S_t = Se^{(r − σ²/2)t + σB_t} with S > 0 (its discounted value is then a martingale, gir-risk-neutral-drift-unique), and T > 0. The log contract on S_T with the forward F = Se^{rT}, scaled as a variance rate, has expected payoff σ² under P, and minus the expected realized variance of the log-price per unit time along the equipartition of [0, T] into n + 1 steps it is −(r − σ²/2)²T/(n + 1), for every n: there is no jump bias, only the discrete-sampling term, which vanishes as n → ∞. So the expected realized variance is σ²T + (r − σ²/2)²T²/(n + 1), the formula the library proves separately for the Black–Scholes log-price driven by a Brownian motion on ℝ (expected_bsLogPrice_equipartition_sum, not derived from this entry); its limit σ²T is mf-variance-swap-equivalence. It is the case Λ = 0 of mf-jump-diffusion-log-contract-on-process and mf-jump-diffusion-variance-swap-vs-log-contract, Brownian motion with drift being a jump-diffusion without jumps (mf-jump-diffusion-brownian-no-jumps).",
+      "description": "Let B be a filtered pre-Brownian motion under P, and let the price be S_t = Se^{(r − σ²/2)t + σB_t} with S > 0 (its discounted value is then a martingale, gir-risk-neutral-drift-unique), and T > 0. The log contract on S_T with the forward F = Se^{rT}, scaled as a variance rate, has expected payoff σ² under P, and minus the expected realized variance of the log-price per unit time along the equipartition of [0, T] into n + 1 steps it is −(r − σ²/2)²T/(n + 1), for every n: there is no jump bias, only the discrete-sampling term, which vanishes as n → ∞. So the expected realized variance is σ²T + (r − σ²/2)²T²/(n + 1), the formula expected_bsLogPrice_equipartition_sum states for the Black–Scholes log-price driven by a Brownian motion on ℝ; its limit σ²T is mf-variance-swap-equivalence. It is the case Λ = 0 of mf-jump-diffusion-log-contract-on-process and mf-jump-diffusion-variance-swap-vs-log-contract, Brownian motion with drift being a jump-diffusion without jumps (mf-jump-diffusion-brownian-no-jumps).",
       "metadata": {
         "chapter": 9,
         "reference": "Demeterfi, Derman, Kamal & Zou (1999), More than you ever wanted to know about volatility swaps, Goldman Sachs Quantitative Strategies Research Notes; Carr & Wu (2009), Variance risk premiums, Review of Financial Studies 22, 1311-1341; Cont & Tankov (2004), Financial Modelling with Jump Processes; Black & Scholes (1973), The pricing of options and corporate liabilities, Journal of Political Economy 81, 637-654",
@@ -1943,7 +1898,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. X_t = (r − σ²/2)t + σB_t is a JumpDiffusionProcess with rate 0 (IsFilteredPreBrownian.jumpDiffusionProcess) whose discounted price is a martingale (JumpDiffusionProcess.martingale_iff at Λ = 0); the jump law is irrelevant at Λ = 0, and N(0, 1) is used, which has every exponential moment (Mathlib's integrableExpSet_id_gaussianReal). The two conjuncts are JumpDiffusionProcess.integral_logContract_of_martingale and JumpDiffusionProcess.logContract_sub_realizedVariance_of_martingale with the jump terms erased (NNReal.coe_zero, zero_mul) (IsFilteredPreBrownian.logContract_realizedVariance). The library's earlier Black–Scholes realized variance, expected_bsLogPrice_equipartition_sum, is stated on ℝ time for a BrownianQuadraticVariation driver and is not derived from this. Lives in MathFinLib/Models/Jumps/JumpDiffusionVarianceSwap.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. X_t = (r − σ²/2)t + σB_t is a JumpDiffusionProcess with rate 0 (IsFilteredPreBrownian.jumpDiffusionProcess) whose discounted price is a martingale (JumpDiffusionProcess.martingale_iff at Λ = 0); the jump law is irrelevant at Λ = 0, and N(0, 1) is used, which has every exponential moment (Mathlib's integrableExpSet_id_gaussianReal). The two conjuncts are JumpDiffusionProcess.integral_logContract_of_martingale and JumpDiffusionProcess.logContract_sub_realizedVariance_of_martingale with the jump terms erased (NNReal.coe_zero, zero_mul) (IsFilteredPreBrownian.logContract_realizedVariance). The library's earlier Black–Scholes realized variance, expected_bsLogPrice_equipartition_sum, is stated on ℝ time for a BrownianQuadraticVariation driver; both use integral_sum_comp_increment_equipartition, the mean of the squared increments along an equipartition. Lives in MathFinLib/Models/Jumps/JumpDiffusionVarianceSwap.lean. Axioms-clean."
       },
       "code": {
         "lean": "import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\n/-- **Black–Scholes: the log contract against the discretely sampled variance swap.** -/\ntheorem black_scholes_log_contract_discrete_swap_thm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} [IsFilteredPreBrownian B 𝓕 P]\n    {S r σ : ℝ} (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :\n    2 / T * ∫ ω, (Real.log (S * Real.exp (r * T)\n          / (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω)))\n        + (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω) - S * Real.exp (r * T))\n          / (S * Real.exp (r * T))) ∂P = σ ^ 2 ∧\n    ∀ n : ℕ, 2 / T * ∫ ω, (Real.log (S * Real.exp (r * T)\n            / (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω)))\n          + (S * Real.exp ((r - σ ^ 2 / 2) * T + σ * B T ω) - S * Real.exp (r * T))\n            / (S * Real.exp (r * T))) ∂P\n      - (∫ ω, ∑ k ∈ Finset.range (n + 1),\n          ((r - σ ^ 2 / 2) * ((k + 1) * T / (n + 1) : ℝ≥0) + σ * B ((k + 1) * T / (n + 1)) ω\n            - ((r - σ ^ 2 / 2) * (k * T / (n + 1) : ℝ≥0) + σ * B (k * T / (n + 1)) ω)) ^ 2 ∂P)\n          / T\n      = -((r - σ ^ 2 / 2) ^ 2 * T / (n + 1)) :=\n  IsFilteredPreBrownian.logContract_realizedVariance 𝓕 hS hT\n"

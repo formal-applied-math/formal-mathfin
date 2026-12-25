@@ -27,6 +27,7 @@ from some level on.
 * `MathFinLib.clampM_abs_le`, `MathFinLib.abs_clampM_le_abs`, `MathFinLib.clampM_eq_self`,
   `MathFinLib.tendsto_clampM`: the truncation is bounded by `M` and by `|x|`, is `x` for `|x| ≤ M`,
   and tends to `x`.
+* `MathFinLib.lipschitzWith_clampM`: the truncation is `1`-Lipschitz.
 * `MathFinLib.tendsto_Lp_clampM`: the truncations of an `L²` function converge to it in `L²`.
 
 ## Tags
@@ -72,6 +73,10 @@ lemma abs_clampM_le_abs {M : ℝ} (hM : 0 ≤ M) (x : ℝ) : |clampM M x| ≤ |x
 lemma abs_clampM_sub_le (M x y : ℝ) : |clampM M x - clampM M y| ≤ |x - y| := by
   refine (abs_max_sub_max_le_max (-M) (min M x) (-M) (min M y)).trans (max_le (by simp) ?_)
   exact (abs_min_sub_min_le_max M x M y).trans (max_le (by simp) le_rfl)
+
+/-- The clamp map `clampM M` is `1`-Lipschitz. -/
+lemma lipschitzWith_clampM (M : ℝ) : LipschitzWith 1 (clampM M) :=
+  (LipschitzWith.id.const_min M).const_max (-M)
 
 /-- Truncation is a contraction toward any target in the range: for `|g| ≤ M`,
 `|clampM M x − g| ≤ |x − g|`. -/

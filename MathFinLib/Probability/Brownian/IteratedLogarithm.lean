@@ -216,6 +216,46 @@ theorem _root_.ProbabilityTheory.IsBrownianReal.ae_eventually_forall_le_lt_sqrt_
 
 /-! ### The lower bound -/
 
+/-- For large `n` the increment of a pre-Brownian motion over `[qⁿ, qⁿ⁺¹]` is at least
+`|γ| √(2 t log log t)`, with `t = qⁿ⁺¹`, with probability at least `1 / ((n + 1) log q)`. -/
+lemma eventually_le_measure_sqrt_log_log_le_increment {Y : ℝ≥0 → Ω → ℝ}
+    (hY : IsPreBrownianReal Y P) {q : ℝ≥0} (hq : 1 < q) {γ : ℝ} (hγ : γ ^ 2 < 1 - (q : ℝ)⁻¹) :
+    ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (((n : ℝ) + 1)⁻¹ * (log q)⁻¹) ≤
+      P {ω | |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1)))) ≤
+        Y (q ^ (n + 1)) ω - Y (q ^ n) ω} := by
+  have hq' : (1 : ℝ) < q := mod_cast hq
+  have hv0 : 0 < 1 - (q : ℝ)⁻¹ := (sq_nonneg γ).trans_lt hγ
+  set β : ℝ := γ ^ 2 / (1 - (q : ℝ)⁻¹) with hβ
+  have hpow : Tendsto (fun n : ℕ ↦ (q : ℝ) ^ (n + 1)) atTop atTop :=
+    (tendsto_pow_atTop_atTop_of_one_lt hq').comp (tendsto_add_atTop_nat 1)
+  have hlog : Tendsto (fun n : ℕ ↦ log (log ((q : ℝ) ^ (n + 1)))) atTop atTop :=
+    tendsto_log_atTop.comp (tendsto_log_atTop.comp hpow)
+  filter_upwards [hlog.eventually (eventually_exp_neg_le_Phi_neg_sqrt ((div_lt_one hv0).2 hγ)),
+    hlog.eventually_gt_atTop 0, hpow.eventually_gt_atTop (exp 1)] with n hn hll hen
+  have hqn : q ^ n < q ^ (n + 1) := pow_lt_pow_right₀ hq n.lt_succ_self
+  have hexp : exp (-log (log ((q : ℝ) ^ (n + 1)))) = ((n : ℝ) + 1)⁻¹ * (log q)⁻¹ := by
+    rw [exp_neg, exp_log (one_pos.trans ((lt_log_iff_exp_lt (by positivity)).2 hen)), log_pow,
+      mul_inv, Nat.cast_add_one]
+  -- the threshold in units of the standard deviation of the increment
+  have hz : |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1))))
+      / √((q ^ (n + 1) - q ^ n : ℝ≥0) : ℝ) = √(2 * β * log (log ((q : ℝ) ^ (n + 1)))) := by
+    have hv : ((q ^ (n + 1) - q ^ n : ℝ≥0) : ℝ) = (q : ℝ) ^ (n + 1) * (1 - (q : ℝ)⁻¹) := by
+      rw [NNReal.coe_sub hqn.le]
+      push_cast
+      field_simp
+      ring
+    rw [hv, ← sqrt_sq_eq_abs, ← sqrt_mul (sq_nonneg _), ← sqrt_div (by positivity), hβ]
+    congr 1
+    field_simp
+  have hEn := (hasLaw_increment hY hqn.le).measure_eq
+    (p := fun x ↦ |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1)))) ≤ x)
+    measurableSet_Ici
+  refine le_of_le_of_eq ?_ hEn.symm
+  change _ ≤ gaussianReal 0 _ (Ici _)
+  rw [gaussianReal_Ici_eq_ofReal_Phi (tsub_pos_of_lt hqn).ne', zero_sub, neg_div, hz,
+    ← hexp]
+  exact ENNReal.ofReal_le_ofReal hn
+
 /-- **Large increments along a geometric sequence of times.** For `q > 1` and `γ² < 1 − 1/q`, almost
 surely the increment of a pre-Brownian motion over `[qⁿ, qⁿ⁺¹]` is at least `γ √(2 t log log t)`
 with `t = qⁿ⁺¹`, for infinitely many `n`. The increments are independent, and for large `n` this
@@ -245,37 +285,8 @@ theorem _root_.ProbabilityTheory.IsPreBrownianReal.ae_frequently_sqrt_log_log_le
     (hY.hasIndepIncrements.nat (pow_right_mono₀ hq.le)).measure_inter_preimage_eq_mul s
       fun _ _ ↦ measurableSet_Ici
   have : IsProbabilityMeasure P := hind.isProbabilityMeasure
-  have hprob : ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (((n : ℝ) + 1)⁻¹ * (log q)⁻¹) ≤ P (E n) := by
-    set β : ℝ := γ ^ 2 / (1 - (q : ℝ)⁻¹) with hβ
-    have hpow : Tendsto (fun n : ℕ ↦ (q : ℝ) ^ (n + 1)) atTop atTop :=
-      (tendsto_pow_atTop_atTop_of_one_lt hq').comp (tendsto_add_atTop_nat 1)
-    have hlog : Tendsto (fun n : ℕ ↦ log (log ((q : ℝ) ^ (n + 1)))) atTop atTop :=
-      tendsto_log_atTop.comp (tendsto_log_atTop.comp hpow)
-    filter_upwards [hlog.eventually (eventually_exp_neg_le_Phi_neg_sqrt ((div_lt_one hv0).2 hγ)),
-      hlog.eventually_gt_atTop 0, hpow.eventually_gt_atTop (exp 1)] with n hn hll hen
-    have hqn : q ^ n < q ^ (n + 1) := pow_lt_pow_right₀ hq n.lt_succ_self
-    have hexp : exp (-log (log ((q : ℝ) ^ (n + 1)))) = ((n : ℝ) + 1)⁻¹ * (log q)⁻¹ := by
-      rw [exp_neg, exp_log (one_pos.trans ((lt_log_iff_exp_lt (by positivity)).2 hen)), log_pow,
-        mul_inv, Nat.cast_add_one]
-    -- the threshold in units of the standard deviation of the increment
-    have hz : |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1))))
-        / √((q ^ (n + 1) - q ^ n : ℝ≥0) : ℝ) = √(2 * β * log (log ((q : ℝ) ^ (n + 1)))) := by
-      have hv : ((q ^ (n + 1) - q ^ n : ℝ≥0) : ℝ) = (q : ℝ) ^ (n + 1) * (1 - (q : ℝ)⁻¹) := by
-        rw [NNReal.coe_sub hqn.le]
-        push_cast
-        field_simp
-        ring
-      rw [hv, ← sqrt_sq_eq_abs, ← sqrt_mul (sq_nonneg _), ← sqrt_div (by positivity), hβ]
-      congr 1
-      field_simp
-    have hEn := (hasLaw_increment hY hqn.le).measure_eq
-      (p := fun x ↦ |γ| * √(2 * (q : ℝ) ^ (n + 1) * log (log ((q : ℝ) ^ (n + 1)))) ≤ x)
-      measurableSet_Ici
-    refine le_of_le_of_eq ?_ hEn.symm
-    change _ ≤ gaussianReal 0 _ (Ici _)
-    rw [gaussianReal_Ici_eq_ofReal_Phi (tsub_pos_of_lt hqn).ne', zero_sub, neg_div, hz,
-      ← hexp]
-    exact ENNReal.ofReal_le_ofReal hn
+  have hprob : ∀ᶠ n : ℕ in atTop, ENNReal.ofReal (((n : ℝ) + 1)⁻¹ * (log q)⁻¹) ≤ P (E n) :=
+    eventually_le_measure_sqrt_log_log_le_increment hY hq hγ
   have hsum : ∑' n, P (E n) = ∞ := by
     by_contra h
     have h1 : Summable fun n : ℕ ↦ ((n : ℝ) + 1)⁻¹ * (log q)⁻¹ := by

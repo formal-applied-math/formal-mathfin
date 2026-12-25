@@ -8,7 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.BrownianMartingale
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralAgainstMartingale
 public import MathFinLib.Probability.Gaussian.GaussianMoments
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-! # The pointwise bracket and the conditional second moment
 

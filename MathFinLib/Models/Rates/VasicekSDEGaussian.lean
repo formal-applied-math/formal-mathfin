@@ -5,9 +5,8 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
-public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import MathFinLib.Models.Rates.VasicekSDE
+public import MathFinLib.Probability.Brownian.Wiener.OUKernel
 
 /-!
 # Vasicek terminal distribution of the Ornstein–Uhlenbeck solution (Itô→pricing bridge)
@@ -34,17 +33,13 @@ a pricing module, closing the two-tower gap for the Vasicek short rate.
 
 ## Main definitions
 
-* `vasicekKernel`, `vasicekKernelLp`: the diffusion kernel `s ↦ e^{−κ(T−s)}`, and the same kernel
-  as an element of `L²((0, T])`.
-* `vasicekKernelSqAntideriv`: the antiderivative `u ↦ e^{−2κ(T−u)}/(2κ)` of the squared kernel.
 * `vasicekDiffusionTerm`: the Vasicek diffusion term `σ ∫₀ᵀ e^{−κ(T−s)} dB_s`.
 
 ## Main results
 
-* `vasicekKernelLp_integral_sq`: the kernel's `L²`-element square integral is the
+* `ouKernelLp_integral_sq`: the kernel's `L²`-element square integral is the
   unit-volatility short-rate variance, `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T`.
-* `norm_vasicekKernelLp_sq`: the same fact as the `L²`-norm square of the kernel element.
-* `vasicekKernel_integral_sq`: `∫₀ᵀ (e^{−κ(T−s)})² ds = (1 − e^{−2κT})/(2κ)`.
+* `norm_ouKernelLp_sq`: the same fact as the `L²`-norm square of the kernel element.
 * `vasicekShortRate_hasLaw_gaussian`: the genuine terminal short rate
   `mean + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` has law `N(vasicekSDEMean, vasicekSDEVariance)`.
 
@@ -70,93 +65,29 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
   {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ}
 
-/-! ### The Vasicek diffusion kernel `e^{−κ(T−s)}` as an `L²` integrand -/
-
-/-- The Vasicek diffusion kernel `s ↦ e^{−κ(T−s)}`. -/
-noncomputable def vasicekKernel (κ T : ℝ) : ℝ → ℝ := fun s ↦ Real.exp (-(κ * (T - s)))
-
-/-- The kernel is in `L²((0, T])` (continuous, bounded by `1` on the support
-for `κ ≥ 0`). -/
-lemma vasicekKernel_memLp (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
-    MemLp (vasicekKernel κ T) 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
-  refine (memLp_top_of_bound (by unfold vasicekKernel; fun_prop) 1 ?_).mono_exponent le_top
-  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ ?_)
-  intro s hs
-  rw [vasicekKernel, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-  refine Real.exp_le_one_iff.mpr ?_
-  have hTs : 0 ≤ (T : ℝ) - s := by linarith [hs.2]
-  nlinarith [mul_nonneg hκ hTs]
-
-/-- The kernel as an element of `L²((0, T])`. -/
-noncomputable def vasicekKernelLp (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
-    Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-  (vasicekKernel_memLp κ hκ T).toLp _
-
-/-! ### The kernel's `L²`-norm is the Vasicek variance (the deterministic integral) -/
-
-/-- The antiderivative `u ↦ e^{−2κ(T−u)}/(2κ)` of the squared diffusion kernel
-`(e^{−κ(T−u)})²`. -/
-noncomputable def vasicekKernelSqAntideriv (κ T u : ℝ) : ℝ :=
-  Real.exp (-(2 * κ * (T - u))) / (2 * κ)
-
-/-- For `κ ≠ 0`, `vasicekKernelSqAntideriv` differentiates to the squared kernel
-`(e^{−κ(T−u)})² = e^{−2κ(T−u)}`. -/
-lemma hasDerivAt_vasicekKernelSqAntideriv (κ T u : ℝ) (hκ : κ ≠ 0) :
-    HasDerivAt (vasicekKernelSqAntideriv κ T) ((vasicekKernel κ T u) ^ 2) u := by
-  have hsq : (vasicekKernel κ T u) ^ 2 = Real.exp (-(2 * κ * (T - u))) := by
-    rw [vasicekKernel, sq, ← Real.exp_add]
-    congr 1
-    ring
-  have h1 : HasDerivAt (fun u ↦ -(2 * κ * (T - u))) (2 * κ) u := by
-    have : HasDerivAt (fun u ↦ -(2 * κ * (T - u))) (-(2 * κ * (-1))) u := by
-      apply HasDerivAt.neg
-      apply HasDerivAt.const_mul
-      simpa using (hasDerivAt_id u).const_sub T
-    simpa using this
-  have h3 := ((Real.hasDerivAt_exp _).comp u h1).div_const (2 * κ)
-  rw [hsq]
-  rwa [mul_div_assoc, div_self (mul_ne_zero two_ne_zero hκ), mul_one] at h3
-
-/-- The FTC form over any interval, for `κ ≠ 0`:
-`∫_A^B (e^{−κ(T−u)})² du = e^{−2κ(T−B)}/(2κ) − e^{−2κ(T−A)}/(2κ)`. -/
-lemma integral_vasicekKernel_sq_eq_sub (κ T A B : ℝ) (hκ : κ ≠ 0) :
-    ∫ u in A..B, (vasicekKernel κ T u) ^ 2
-      = vasicekKernelSqAntideriv κ T B - vasicekKernelSqAntideriv κ T A :=
-  intervalIntegral.integral_eq_sub_of_hasDerivAt
-    (fun u _ ↦ hasDerivAt_vasicekKernelSqAntideriv κ T u hκ)
-    (Continuous.intervalIntegrable (by unfold vasicekKernel; fun_prop) _ _)
-
-/-- **The Riemann integral fixing the variance**:
-`∫₀ᵀ (e^{−κ(T−s)})² ds = (1 − e^{−2κT})/(2κ)`, by the FTC with antiderivative
-`vasicekKernelSqAntideriv`. -/
-lemma vasicekKernel_integral_sq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0) :
-    ∫ s in Set.Ioc (0 : ℝ) (T : ℝ), (vasicekKernel κ T s) ^ 2 ∂volume
-      = (1 - Real.exp (-(2 * κ * T))) / (2 * κ) := by
-  rw [← intervalIntegral.integral_of_le T.coe_nonneg, integral_vasicekKernel_sq_eq_sub κ T 0 T hκ]
-  simp only [vasicekKernelSqAntideriv, sub_self, sub_zero, mul_zero, neg_zero, Real.exp_zero]
-  ring
+/-! ### The variance of the short rate is the `L²`-norm of the kernel -/
 
 /-- `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T` for the `L²` element of the kernel. -/
-theorem vasicekKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (vasicekKernelLp κ hκ.le T u) ^ 2
+theorem ouKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (ouKernelLp κ hκ.le T u) ^ 2
       = vasicekSDEVariance 1 κ T := by
-  rw [vasicekSDEVariance, one_pow, one_mul, ← vasicekKernel_integral_sq κ hκ.ne' T]
-  exact (vasicekKernel_memLp κ hκ.le T).integral_sq_toLp
+  rw [vasicekSDEVariance, one_pow, one_mul, ← ouKernel_integral_sq κ hκ.ne' T]
+  exact (ouKernel_memLp κ hκ.le T).integral_sq_toLp
 
 /-- The `L²`-norm square of the Vasicek kernel element is the unit-volatility short-rate
 variance: `‖e^{−κ(T−·)}‖²₂ = vasicekSDEVariance 1 κ T`, the variance the kernel's Wiener
 integral carries. -/
-theorem norm_vasicekKernelLp_sq {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
-    ‖(vasicekKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
+theorem norm_ouKernelLp_sq {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
+    ‖(ouKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
       = vasicekSDEVariance 1 κ (t : ℝ) :=
-  lp_two_norm_sq _ ▸ vasicekKernelLp_integral_sq hκ t
+  lp_two_norm_sq _ ▸ ouKernelLp_integral_sq hκ t
 
 /-! ### The genuine terminal short rate and its derived Gaussian law -/
 
 /-- The genuine Vasicek diffusion term `σ ∫₀ᵀ e^{−κ(T−s)} dB_s`. -/
 noncomputable def vasicekDiffusionTerm (hB : IsPreBrownianReal B μ) (κ σ : ℝ)
     (hκ : 0 ≤ κ) (T : ℝ≥0) (ω : Ω) : ℝ :=
-  σ * (wienerIntegralLp B hB T (vasicekKernelLp κ hκ T) ω)
+  σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ T) ω)
 
 /-- **Vasicek terminal law, derived.** The short rate in its Wiener representation
 `r_T = vasicekSDEMean + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` (the solution of the Vasicek SDE:
@@ -166,13 +97,13 @@ posited is now a theorem. -/
 theorem vasicekShortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ)
     (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ (T : ℝ)
-        + σ * (wienerIntegralLp B hB T (vasicekKernelLp κ hκ.le T) ω))
+        + σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω))
       (gaussianReal (vasicekSDEMean r₀ θ κ (T : ℝ)) (vasicekSDEVariance σ κ (T : ℝ)).toNNReal)
           μ := by
   -- The Wiener integral of the kernel is Gaussian, centred, variance = ∫ kernel².
-  have hW := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T (vasicekKernelLp κ hκ.le T)
-    ((vasicekKernel_memLp κ hκ.le T).integral_sq_toLp.trans
-      (vasicekKernel_integral_sq κ hκ.ne' T))
+  have hW := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T (ouKernelLp κ hκ.le T)
+    ((ouKernel_memLp κ hκ.le T).integral_sq_toLp.trans
+      (ouKernel_integral_sq κ hκ.ne' T))
   -- Scale by σ then shift by the mean; the affine map sends N(0, ∫kernel²) to N(mean, σ²·∫kernel²).
   have hkernel_nonneg : (0 : ℝ) ≤ (1 - Real.exp (-(2 * κ * (T : ℝ)))) / (2 * κ) := by
     simpa [vasicekSDEVariance] using vasicekSDEVariance_nonneg 1 hκ (NNReal.coe_nonneg T)

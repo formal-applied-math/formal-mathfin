@@ -30,6 +30,8 @@ gives uniqueness (`lintegral_runningSup_sq_le_of_affine`).
 ## Main results
 
 * `IsReflectedSDESolution.ae_forall_nonneg`: the solution is nonnegative.
+* `IsReflectedSDESolution.lintegral_runningSup_sq_ne_top`: from a square-integrable start,
+  `E sup_{t ≤ T} X_t² < ∞` for every solution.
 * `IsReflectedSDESolution.ae_forall_eq`: two solutions agree on `[0, T]`, together with their
   regulators, almost surely. The filtration is any, and no moment is assumed.
 * `exists_isReflectedSDESolution`: existence for a square-integrable start, on a filtration that
@@ -42,7 +44,7 @@ gives uniqueness (`lintegral_runningSup_sq_le_of_affine`).
 
 ## Tags
 
-reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, MSC 60H10
+reflected SDE, Skorokhod problem, strong solution, pathwise uniqueness, second moment, MSC 60H10
 -/
 
 @[expose] public section
@@ -102,6 +104,16 @@ private lemma enorm_reflection_sub_le {z z' : ℝ≥0 → Unit → ℝ} (hz : Co
     le_rfl).trans (mul_le_mul_right (iSup₂_le fun s hs ↦ ?_) _)
   exact (eNorm_le_iff_norm_le.2 (norm_le_pi_norm (z s - z' s) ())).trans
     (enorm_le_runningSup (fun s ↦ z s - z' s) hs)
+
+/-- The reflection of a path with one coordinate is at most twice as large as the path has
+been. -/
+private lemma enorm_reflection_le {z : ℝ≥0 → Unit → ℝ} (hz : Continuous z) (t : ℝ≥0) :
+    ‖fun _ : Unit ↦ z t () + runMax (fun s ↦ z s ()) t‖ₑ ≤ 2 * runningSup z t := by
+  have h1 : ‖(fun _ : Unit ↦ z t () + runMax (fun s ↦ z s ()) t)
+        - fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) t‖ₑ ≤ 2 * runningSup (fun s ↦ z s - 0) t :=
+    enorm_reflection_sub_le (z' := fun _ ↦ 0) hz continuous_const t
+  rw [show (fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) t) = 0 by funext _; simp, sub_zero] at h1
+  simpa only [sub_zero] using h1
 
 namespace IsReflectedSDESolution
 
@@ -181,6 +193,55 @@ theorem ae_forall_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (h2.eq_runMax hc t ht).trans ((h3.congr_left h4).eq_runMax hc t ht).symm
   exact ⟨by linarith [h4 t ht], h5⟩
 
+/-- **The maximum of a solution has a second moment** when the start has:
+`E sup_{t ≤ T} X_t² < ∞`, for every solution of the equation with Lipschitz coefficients. The
+filtration is any. -/
+theorem lintegral_runningSup_sq_ne_top (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hc : LipschitzCoeff (fun t (x : Unit → ℝ) (_ : Unit) ↦ b t (x ())) (fun t x _ ↦ σ t (x ())) T
+      K) (h : IsReflectedSDESolution hB b σ T y X L) (hy : MemLp y 2 μ) :
+    ∫⁻ ω, runningSup (fun s ↦ X s ω) T ^ 2 ∂μ ≠ ∞ := by
+  let U (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ := X t ω - L t ω
+  have hU : StronglyAdapted ℱ U := fun t ↦ Measurable.stronglyMeasurable <|
+    @Measurable.of_eval _ _ _ (_) _ _ fun _ ↦ ((h.adapted t).sub (h.regulator_adapted t)).measurable
+  have hUc (ω : Ω) : Continuous fun t ↦ U t ω :=
+    continuous_pi fun _ ↦ (h.continuous ω).sub (h.regulator_continuous ω)
+  have hbound : ∀ᵐ ω ∂μ, ∀ s ≤ T,
+      ‖fun _ : Unit ↦ X s ω‖ₑ ≤ 2 * runningSup (fun r ↦ U r ω) s := by
+    filter_upwards [h.ae_regulator_eq] with ω h1 s hs
+    have h3 : ‖fun _ : Unit ↦ X s ω - L s ω + runMax (fun r ↦ X r ω - L r ω) s‖ₑ
+        ≤ 2 * runningSup (fun r ↦ U r ω) s := enorm_reflection_le (hUc ω) s
+    rw [← h1 s hs] at h3
+    simpa only [sub_add_cancel] using h3
+  have hgrow : ∀ᵐ ω ∂μ, ∀ s ≤ T, (K : ℝ≥0∞) * (‖fun _ : Unit ↦ X s ω‖ₑ + 1)
+      ≤ ((K * 2 : ℝ≥0) : ℝ≥0∞) * (runningSup (fun r ↦ U r ω) s + (1 : ℝ≥0)) := by
+    refine hbound.mono fun ω h1 s hs ↦ ?_
+    calc (K : ℝ≥0∞) * (‖fun _ : Unit ↦ X s ω‖ₑ + 1)
+        ≤ K * (2 * runningSup (fun r ↦ U r ω) s + 2 * 1) :=
+          mul_le_mul_right (add_le_add (h1 s hs) (by norm_num)) _
+      _ = ((K * 2 : ℝ≥0) : ℝ≥0∞) * (runningSup (fun r ↦ U r ω) s + (1 : ℝ≥0)) := by
+          push_cast
+          ring
+  obtain ⟨hγ, heq⟩ := h.isPicardStep
+  have key := lintegral_runningSup_sq_le_of_affine (T := T) (K := K * 2) (g := 1) hB hBc
+    (D := U) (d := fun ω (_ : Unit) ↦ y ω) (β := fun s ω (_ : Unit) ↦ b s (X s ω))
+    (γ := fun s ω (_ : Unit) ↦ σ s (X s ω)) hU hUc hγ heq
+    (hgrow.mono fun ω h1 s hs ↦ (hc.enorm_drift_le hs fun _ : Unit ↦ X s ω).trans (h1 s hs))
+    (hgrow.mono fun ω h1 s hs ↦ (hc.enorm_diffusion_le hs fun _ : Unit ↦ X s ω).trans (h1 s hs))
+  have hy2 : ∫⁻ ω, ‖fun _ : Unit ↦ y ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
+    simpa only [enorm_unit] using (memLp_two_iff_lintegral hy.aestronglyMeasurable).1 hy
+  have hUfin : ∫⁻ ω, runningSup (fun s ↦ U s ω) T ^ 2 ∂μ ≠ ∞ :=
+    ne_top_of_le_ne_top (ENNReal.mul_ne_top (ENNReal.add_ne_top.2
+      ⟨ENNReal.mul_ne_top ENNReal.ofNat_ne_top hy2, by finiteness⟩) ENNReal.ofReal_ne_top) key
+  refine ne_top_of_le_ne_top (ENNReal.mul_ne_top (a := 4) ENNReal.ofNat_ne_top hUfin) ?_
+  rw [← lintegral_const_mul' _ _ ENNReal.ofNat_ne_top]
+  refine lintegral_mono_ae (hbound.mono fun ω h1 ↦ ?_)
+  have h2 : runningSup (fun s ↦ X s ω) T ≤ 2 * runningSup (fun r ↦ U r ω) T :=
+    runningSup_le fun s hs ↦ (enorm_unit fun _ : Unit ↦ X s ω).symm.trans_le
+      ((h1 s hs).trans (mul_le_mul_right (runningSup_mono _ hs) _))
+  refine (pow_le_pow_left₀ zero_le h2 2).trans_eq ?_
+  rw [mul_pow]
+  norm_num
+
 end IsReflectedSDESolution
 
 /-- **Existence for the reflected equation.** Let the coefficients be Lipschitz on `[0, T]` and let
@@ -228,12 +289,8 @@ theorem exists_isReflectedSDESolution
     rw [mul_pow]
     norm_num
   have hstart (s : ℝ≥0) (ω : Ω) : ‖Γ (fun _ ↦ v) s ω‖ₑ ≤ 2 * ‖v ω‖ₑ := by
-    have h1 : ‖(fun _ : Unit ↦ y ω + runMax (fun _ ↦ y ω) s)
-          - fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) s‖ₑ ≤ 2 * runningSup (fun _ ↦ v ω - 0) s :=
-      enorm_reflection_sub_le (z := fun _ ↦ v ω) (z' := fun _ ↦ 0) continuous_const
-        continuous_const s
-    rw [show (fun _ : Unit ↦ (0 : ℝ) + runMax (fun _ ↦ 0) s) = 0 by funext _; simp, sub_zero,
-      sub_zero] at h1
+    have h1 : ‖fun _ : Unit ↦ y ω + runMax (fun _ ↦ y ω) s‖ₑ ≤ 2 * runningSup (fun _ ↦ v ω) s :=
+      enorm_reflection_le (z := fun _ ↦ v ω) continuous_const s
     exact h1.trans (mul_le_mul_right (runningSup_le fun _ _ ↦ le_rfl) _)
   have hv2 : ∫⁻ ω, ‖v ω‖ₑ ^ 2 ∂μ ≠ ∞ := by
     simpa only [v, enorm_unit] using (memLp_two_iff_lintegral hy2.aestronglyMeasurable).1 hy2

@@ -564,9 +564,7 @@ theorem brownianPerpetualPut_attained {K r q σ S : ℝ} (hK : 0 < K) (hr : 0 < 
       fun_prop
     have hlogP (t : ℝ≥0) (ω : ℝ≥0 → ℝ) : Real.log (P t ω) =
         Real.log S + (r - q - σ ^ 2 / 2) * t + σ * brownian t ω := by
-      simp only [P, MathFinLib.gbmValue]
-      rw [Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp]
-      ring
+      simp only [P, MathFinLib.gbmValue_eq_exp hS, Real.log_exp]
     have hquad : normalizedRate r σ + (normalizedRate r σ - normalizedRate q σ - 1) * m - m ^ 2 =
         0 := perpetualExponent_quadratic hk.le
     simp only [normalizedRate] at hquad

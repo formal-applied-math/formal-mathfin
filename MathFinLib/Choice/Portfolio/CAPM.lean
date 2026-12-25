@@ -36,6 +36,8 @@ square-integrable random returns follow from linearity of covariance.
   of square-integrable random returns, by linearity of covariance.
 * `beta_market`: the market's beta is `1` (for nonzero market variance).
 * `beta_of_riskFree`: the risk-free asset's beta is `0` (zero covariance with the market).
+* `sum_mul_beta_eq_one`: the weighted average beta of a portfolio's assets against it is `1`.
+* `beta_cash_mix`: mixing a return with cash at weight `lam` scales its beta by `lam`.
 
 ## References
 
@@ -139,6 +141,26 @@ lemma beta_covariance_finset {ι : Type*} (s : Finset ι) (w : ι → ℝ) (R : 
   simpa only [covariance_smul_left] using
     beta_linearity_finset s w (fun i ↦ cov[R i, RM; P]) Var[RM; P]
 
+/-- The weighted average of the betas of a portfolio's assets against the portfolio is `1`. -/
+theorem sum_mul_beta_eq_one {ι : Type*} (s : Finset ι) (w : ι → ℝ) (R : ι → Ω → ℝ)
+    (hR : ∀ i ∈ s, MemLp (R i) 2 P) (hVar : Var[∑ j ∈ s, w j • R j; P] ≠ 0) :
+    ∑ i ∈ s, w i * beta cov[R i, ∑ j ∈ s, w j • R j; P] Var[∑ j ∈ s, w j • R j; P] = 1 := by
+  have hM : MemLp (∑ j ∈ s, w j • R j) 2 P :=
+    memLp_finsetSum' s fun j hj ↦ (hR j hj).const_smul (w j)
+  rw [← beta_covariance_finset s w R hR hM, covariance_self hM.aemeasurable, beta_market hVar]
+
 end RandomReturns
+
+/-- Mixing a return with cash at weight `lam` scales its beta by `lam`. -/
+theorem beta_cash_mix {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : MeasureTheory.Measure Ω}
+    [MeasureTheory.IsProbabilityMeasure P] {R RM : Ω → ℝ} (hR : MeasureTheory.Integrable R P)
+    (rf lam : ℝ) :
+    beta (ProbabilityTheory.covariance (fun ω ↦ (1 - lam) * rf + lam * R ω) RM P)
+        (ProbabilityTheory.variance RM P)
+      = lam * beta (ProbabilityTheory.covariance R RM P) (ProbabilityTheory.variance RM P) := by
+  rw [ProbabilityTheory.covariance_const_add_left (hR.const_mul lam),
+    ProbabilityTheory.covariance_const_mul_left]
+  unfold beta
+  exact mul_div_assoc _ _ _
 
 end MathFinLib

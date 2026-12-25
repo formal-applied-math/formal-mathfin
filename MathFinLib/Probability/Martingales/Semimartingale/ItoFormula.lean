@@ -157,28 +157,30 @@ theorem isPredictable_isLocallyBounded_comp_leftVector [Finite ι]
 
 variable [Fintype ι] [DecidableEq ι] {I : ι → (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
   {L : ι → ι → (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ} {f f_t : ℝ × (ι → ℝ) → ℝ}
+  {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
 
 /-- The convergence that the pathwise formula needs, along one sequence of grids for almost every
 path. The processes `W i j` are those of the second-order term. -/
 private lemma ae_exists_grid [IsFiniteMeasure P]
     (hI : ∀ i, IsIntegralOperator 𝓕 P (X i) (I i)) (hX : ∀ i, StronglyAdapted 𝓕 (X i))
     (hXc : ∀ i ω, IsCadlag (X i · ω)) {W : ι → ι → ℝ≥0 → Ω → ℝ}
-    (hL : ∀ i j, IsIntegralOperator 𝓕 P (W i j) (L i j)) (hf : IsC12On f f_t D T)
+    (hL : ∀ i j, IsIntegralOperator 𝓕 P (W i j) (L i j))
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) :
     ∀ᵐ ω ∂P, ∃ (g : ℕ → ℕ → ℝ≥0) (n : ℕ → ℕ), IsGridSequence g n ∧
       HasCovariationAlong g n T (fun s ↦ (X · s ω))
         (fun i j s ↦ covariation (I i) (I j) (X i) (X j) s ω) ∧
       (∀ t ≤ T, Tendsto (fun m ↦ ∑ i, pathLeftSum
-        (fun s ↦ pd (fun y ↦ f (s, y)) i (X · s ω)) (X i · ω) (g m) (n m) t) atTop
-        (𝓝 (∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω))) ∧
+        (fun s ↦ f_x i (s, (X · s ω))) (X i · ω) (g m) (n m) t) atTop
+        (𝓝 (∑ i, I i (fun z ↦ f_x i ((min z.1 T : ℝ≥0), leftVector X z)) t ω))) ∧
       ∀ i j, ∀ t ≤ T, ∀ μ : VectorMeasure ℝ≥0 ℝ, IsFiniteMeasure μ.variation →
         (∀ s ≤ t, μ (Ioc 0 s) = W i j s ω - W i j 0 ω) →
-        ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim (fun s ↦ (X · s ω)) s) ∂•μ
-          = L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω := by
+        ∫ᵛ s in Ioc 0 t, f_xx i j (s, leftLim (fun s ↦ (X · s ω)) s) ∂•μ
+          = L i j (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), leftVector X z)) t ω := by
   have h1 (i : ι) := stronglyAdapted_isCadlag_comp hX hXc hXD
-    (continuousOn_clamp (hf.continuousOn_pd i))
+    (continuousOn_clamp (hf.continuousOn_space i))
   have h2 (i j : ι) := stronglyAdapted_isCadlag_comp hX hXc hXD
-    (continuousOn_clamp (hf.continuousOn_pd2 i j))
+    (continuousOn_clamp (hf.continuousOn_space_space i j))
   have hg := isGridSequence_dyadic
   set g : ℕ → ℕ → ℝ≥0 := fun m i ↦ i / 2 ^ m
   set n : ℕ → ℕ := fun m ↦ m * 2 ^ m
@@ -201,7 +203,7 @@ private lemma ae_exists_grid [IsFiniteMeasure P]
     have h3 := (hA i t).comp hφ₂₃
     rw [(h1 i).2.2] at h3
     refine h3.congr fun m ↦ pathLeftSum_congr
-      (y := fun s ↦ pd (fun y ↦ f ((min s T : ℝ≥0), y)) i (X · s ω)) (hg'.mono m) (fun s hs ↦ ?_) _
+      (y := fun s ↦ f_x i ((min s T : ℝ≥0), (X · s ω))) (hg'.mono m) (fun s hs ↦ ?_) _
     rw [min_eq_left (hs.trans ht)]
   · have h3 := hC (i, j) t
     rw [(h2 i j).2.2] at h3
@@ -216,8 +218,8 @@ private lemma ae_exists_grid [IsFiniteMeasure P]
 /-- **Itô's formula in time and space for processes with jumps, on an open set, up to a time `T`.**
 Let `P` be a finite measure, let `X i` be finitely many adapted càdlàg processes with integral
 operators `I i`, and let `L i j` be an integral operator of the covariation `[Xᵢ, Xⱼ]`. Let the
-paths and their left limits stay in the open set `D`, and let `f (s, y)` be once continuously
-differentiable in `s` and twice in `y`, for `s` in `[0, T]` and `y` in `D`. Then almost surely, for
+paths and their left limits stay in the open set `D`, and let `f` be of class `C^{1,2}` on
+`[0, T] × D`, with the derivatives `f_t`, `f_x` and `f_xx` (`HasC12On`). Then almost surely, for
 all `t ≤ T` at once,
 `f (t, X_t) = f (0, X_0) + ∫₀ᵗ ∂ₛf (s, X_s) ds + ∑ᵢ ∫ ∂ᵢf (s, X_{s-}) dXᵢ`
 `+ ½ ∑ᵢⱼ ∫ ∂ᵢⱼf (s, X_{s-}) d[Xᵢ, Xⱼ] + ∑_{0 < s ≤ t} R_s`,
@@ -229,20 +231,21 @@ theorem ito_formula_cadlag [IsFiniteMeasure P]
     (hI : ∀ i, IsIntegralOperator 𝓕 P (X i) (I i)) (hX : ∀ i, StronglyAdapted 𝓕 (X i))
     (hXc : ∀ i ω, IsCadlag (X i · ω))
     (hL : ∀ i j, IsIntegralOperator 𝓕 P (covariation (I i) (I j) (X i) (X j)) (L i j))
-    (hD : IsOpen D) (hf : IsC12On f f_t D T)
+    (hD : IsOpen D) (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,
       Summable (fun s : Ioc 0 t ↦
         taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftVector X (s, ω)) (X · s ω)) ∧
       f (t, (X · t ω)) = f (0, (X · 0 ω)) + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure
-        + ∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω
+        + ∑ i, I i (fun z ↦ f_x i ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + (1 / 2) * ∑ i, ∑ j,
-          L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω
+          L i j (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + ∑' s : Ioc 0 t,
           taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftVector X (s, ω)) (X · s ω) := by
   filter_upwards [ae_exists_grid hI hX hXc hL hf hXD] with ω ⟨g, n, hg, h, h1, h2⟩ t ht
   obtain ⟨hx, hxl⟩ := isCadlag_vector fun i ↦ hXc i ω
   have h3 := h.ito_formula hg hx ht hD
-    (fun s _ ↦ ⟨(hXD s ω).1, by simpa only [hxl] using (hXD s ω).2⟩) (hf.mono ht)
+    (fun s _ ↦ ⟨(hXD s ω).1, by simpa only [hxl] using (hXD s ω).2⟩)
+    (hf.mono (prod_mono_left (Icc_subset_Icc_right (NNReal.coe_le_coe.2 ht))))
   have h4 (i j : ι) := h2 i j t ht (h.boundedVariationOn hg hx i j).vectorMeasure inferInstance
     fun s hs ↦ by rw [h.vectorMeasure_Ioc hg hx i j (hs.trans ht), h.apply_zero, sub_zero]
   simp only [h4] at h3
@@ -264,17 +267,17 @@ theorem ito_formula_cadlag_continuousPart [IsFiniteMeasure P]
     (hI : ∀ i, IsIntegralOperator 𝓕 P (X i) (I i)) (hX : ∀ i, StronglyAdapted 𝓕 (X i))
     (hXc : ∀ i ω, IsCadlag (X i · ω))
     (hL : ∀ i j, IsIntegralOperator 𝓕 P (covariationContinuousPart (I i) (I j) (X i) (X j)) (L i j))
-    (hD : IsOpen D) (hf : IsC12On f f_t D T)
+    (hD : IsOpen D) (hf : HasC12On f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     (hXD : ∀ t ω, (X · t ω) ∈ D ∧ leftVector X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,
       Summable (fun s : Ioc 0 t ↦ f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))
-        - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftVector X (s, ω))
+        - ∑ i, f_x i ((s : ℝ≥0), leftVector X (s, ω))
           * (X i s ω - leftProcess (X i) (s, ω))) ∧
       f (t, (X · t ω)) = f (0, (X · 0 ω)) + ∫ s in Ioc 0 t, f_t (s, (X · s ω)) ∂timeMeasure
-        + ∑ i, I i (fun z ↦ pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (leftVector X z)) t ω
+        + ∑ i, I i (fun z ↦ f_x i ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + (1 / 2) * ∑ i, ∑ j,
-          L i j (fun z ↦ pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (leftVector X z)) t ω
+          L i j (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), leftVector X z)) t ω
         + ∑' s : Ioc 0 t, (f ((s : ℝ≥0), (X · s ω)) - f ((s : ℝ≥0), leftVector X (s, ω))
-          - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftVector X (s, ω))
+          - ∑ i, f_x i ((s : ℝ≥0), leftVector X (s, ω))
             * (X i s ω - leftProcess (X i) (s, ω))) := by
   filter_upwards [ae_exists_grid hI hX hXc hL hf hXD, ae_all_iff.2 fun i ↦
     jump_covariation_ae_eq (hI i) (hI i) (hX i) (hXc i) (hX i) (hXc i)]
@@ -287,7 +290,8 @@ theorem ito_formula_cadlag_continuousPart [IsFiniteMeasure P]
     rw [pow_two, ← leftLim_coord hx i s]
     exact hj i s
   have h3 := h.ito_formula_continuousPart hg hx hj' ht hD
-    (fun s _ ↦ ⟨(hXD s ω).1, by simpa only [hxl] using (hXD s ω).2⟩) (hf.mono ht)
+    (fun s _ ↦ ⟨(hXD s ω).1, by simpa only [hxl] using (hXD s ω).2⟩)
+    (hf.mono (prod_mono_left (Icc_subset_Icc_right (NNReal.coe_le_coe.2 ht))))
   have hW (i j : ι) (s : ℝ≥0) : covariationContinuousPart (I i) (I j) (X i) (X j) s ω
       = continuousCovariation (fun s ↦ (X · s ω))
         (fun i j s ↦ covariation (I i) (I j) (X i) (X j) s ω) i j s := by
@@ -352,9 +356,10 @@ theorem pd2_unit (f : ℝ → ℝ) (y : Unit → ℝ) :
 /-- **Itô's formula in time and space for one process with jumps**, on an open set and up to a time
 `T`. Let `P` be a finite measure and `X` an adapted càdlàg process with the integral operator `I`,
 and let `L` be an integral operator of the continuous part `[X, X]ᶜ` of the quadratic variation. Let
-every path and its left limits stay in the open set `D`. For `s` in `[0, T]` and `x` in `D` let
-`f_t`, `f_x` and `f_xx` be the derivatives of `f (s, x)` in time, in space and twice in space, all
-continuous in both variables. Then almost surely, for all `t ≤ T` at once,
+every path and its left limits stay in the open set `D`. Let `f (s, x)` be of class `C^{1,2}` for
+`s` in `[0, T]` and `x` in `D`, with the derivatives `f_t`, `f_x` and `f_xx` in time, in space and
+twice in space (`HasC12On`, which `HasC12On.of_scalar` gives from ordinary derivatives). Then
+almost surely, for all `t ≤ T` at once,
 `f (t, X_t) = f (0, X_0) + ∫₀ᵗ f_t (s, X_s) ds + ∫ f_x (s, X_{s-}) dX`
 `+ ½ ∫ f_xx (s, X_{s-}) d[X, X]ᶜ`
 `+ ∑_{0 < s ≤ t} [f (s, X_s) - f (s, X_{s-}) - f_x (s, X_{s-}) ΔX_s]`,
@@ -364,13 +369,9 @@ theorem ito_formula_cadlag_time_real [IsFiniteMeasure P] (hI : IsIntegralOperato
     (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
     (hL : IsIntegralOperator 𝓕 P (covariationContinuousPart I I X X) L) (hD : IsOpen D)
     {f f_t f_x f_xx : ℝ → ℝ → ℝ}
-    (hf_t : ∀ s ∈ Ioo 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (f · x) (f_t s x) s)
-    (hf_x : ∀ s ∈ Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (f s) (f_x s x) x)
-    (hf_xx : ∀ s ∈ Icc 0 (T : ℝ), ∀ x ∈ D, HasDerivAt (f_x s) (f_xx s x) x)
-    (hfc : ContinuousOn (uncurry f) (Icc 0 (T : ℝ) ×ˢ D))
-    (hf_tc : ContinuousOn (uncurry f_t) (Icc 0 (T : ℝ) ×ˢ D))
-    (hf_xc : ContinuousOn (uncurry f_x) (Icc 0 (T : ℝ) ×ˢ D))
-    (hf_xxc : ContinuousOn (uncurry f_xx) (Icc 0 (T : ℝ) ×ˢ D))
+    (hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
+      ((fun p ↦ (p.1, p.2 ())) ⁻¹' (Icc 0 (T : ℝ) ×ˢ D)))
     (hXD : ∀ t ω, X t ω ∈ D ∧ leftProcess X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,
       Summable (fun s : Ioc 0 t ↦ f (s : ℝ≥0) (X s ω) - f (s : ℝ≥0) (leftProcess X (s, ω))
         - f_x (s : ℝ≥0) (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) ∧
@@ -379,33 +380,15 @@ theorem ito_formula_cadlag_time_real [IsFiniteMeasure P] (hI : IsIntegralOperato
         + (1 / 2) * L (fun z ↦ f_xx (min z.1 T : ℝ≥0) (leftProcess X z)) t ω
         + ∑' s : Ioc 0 t, (f (s : ℝ≥0) (X s ω) - f (s : ℝ≥0) (leftProcess X (s, ω))
           - f_x (s : ℝ≥0) (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) := by
-  -- the same function on `Unit → ℝ`, and its partial derivatives
-  obtain ⟨hf, hd⟩ := HasC12On.isC12On (t := T) (D := (fun y : Unit → ℝ ↦ y ()) ⁻¹' D)
-    (hD.preimage (continuous_apply ())) (HasC12On.of_scalar (U := Icc 0 (T : ℝ) ×ˢ D)
-      (fun p hp ↦ by
-        rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
-        exact hf_t p.1 hp.1 p.2 hp.2)
-      (fun p hp ↦ hf_x p.1 hp.1 p.2 hp.2) (fun p hp ↦ hf_xx p.1 hp.1 p.2 hp.2) hfc hf_tc hf_xc
-      hf_xxc)
-  have h1 {s : ℝ} (hs : s ∈ Icc 0 (T : ℝ)) {y : Unit → ℝ} (hy : y () ∈ D) :
-      pd (fun y : Unit → ℝ ↦ f s (y ())) () y = f_x s (y ()) := (hd s hs y hy).1 ()
-  have h2 {s : ℝ} (hs : s ∈ Icc 0 (T : ℝ)) {y : Unit → ℝ} (hy : y () ∈ D) :
-      pd2 (fun y : Unit → ℝ ↦ f s (y ())) () () y = f_xx s (y ()) := (hd s hs y hy).2 () ()
-  have hT (s : ℝ≥0) : ((min s T : ℝ≥0) : ℝ) ∈ Icc 0 (T : ℝ) :=
-    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right s T)⟩
-  have h5 := ito_formula_cadlag_continuousPart (X := fun _ : Unit ↦ X) (I := fun _ ↦ I)
+  have hf' : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
+      (Icc 0 (T : ℝ) ×ˢ ((fun y : Unit → ℝ ↦ y ()) ⁻¹' D)) := hf
+  filter_upwards [ito_formula_cadlag_continuousPart (X := fun _ : Unit ↦ X) (I := fun _ ↦ I)
     (L := fun _ _ ↦ L) (fun _ ↦ hI) (fun _ ↦ hX) (fun _ ↦ hXc) (fun _ _ ↦ hL)
-    (hD.preimage (continuous_apply ())) hf hXD
-  simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton,
-    fun z : ℝ≥0 × Ω ↦ h1 (hT z.1) (y := leftVector (fun _ : Unit ↦ X) z) (hXD z.1 z.2).2,
-    fun z : ℝ≥0 × Ω ↦ h2 (hT z.1) (y := leftVector (fun _ : Unit ↦ X) z) (hXD z.1 z.2).2] at h5
-  filter_upwards [h5] with ω h5 t ht
-  have h6 (s : Ioc 0 t) := h1 (s := (s : ℝ≥0))
-    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (s.2.2.trans ht)⟩
-    (y := leftVector (fun _ : Unit ↦ X) (s, ω)) (hXD s ω).2
-  have h7 := h5 t ht
-  simp only [h6] at h7
-  exact h7
+    (hD.preimage (continuous_apply ())) hf' hXD] with ω h t ht
+  have h1 := h t ht
+  simp only [Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton] at h1
+  exact h1
 
 end Real
 

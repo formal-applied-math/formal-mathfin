@@ -32,8 +32,8 @@ statements that use the kernel assume `0 < t`. With `0 < κ`, `0 < t` and `σ �
 is positive.
 
 The terminal variance `ouVar σ κ t` is the number `vasicekSDEVariance σ κ t` of
-`Models/Rates/VasicekSDE.lean`; `ouHeatTime` is likewise the value of that file's
-`vasicekKernel_integral_sq` (`Models/Rates/VasicekSDEGaussian.lean`), and the second moment
+`Models/Rates/VasicekSDE.lean`; `ouHeatTime` is the integral of the squared kernel
+`s ↦ e^{−κ(t−s)}` over `(0, t]` (`ouKernel_integral_sq`), and the second moment
 `ouSemigroup_sq_eq` is the closed form of `ouProcess_integral_sq`
 (`Models/Rates/CIRSquaredOU.lean`) under its κ = k/2 parametrization. This module sits below
 the `Models/` layer and cannot import these; the join is `Models/Rates/VasicekOUSemigroup.lean`

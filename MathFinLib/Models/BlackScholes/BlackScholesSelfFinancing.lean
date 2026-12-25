@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesHedge
 public import MathFinLib.Models.BlackScholes.Market
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 
 /-!
 # Trading in the Black–Scholes market
@@ -93,11 +94,15 @@ theorem europeanCall_isSelfFinancing (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ�
     IsSelfFinancing (market μ hB.measurable_eval S_0 m r σ) (.singleton hB) T
       (fun _ ↦ hedgeDelta K r σ T (pathAssets S_0 m σ B ()))
       (hedgeBankUnits K r σ T (pathAssets S_0 m σ B ())) :=
-  isSelfFinancingPortfolio_hedge (S := pathAssets S_0 m σ B ()) (fun _ ↦ hBcont) h0 hT hK hσ
-    (isStronglyPredictable_pathAssets hB.stronglyAdapted hBcont S_0 m σ)
-    (hasItoDifferential_pathAssets hB hBcont T S_0 m σ)
-    (ae_of_all _ fun ω t _ ↦ mul_pos hS₀ (Real.exp_pos _))
-    (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
+  { toIsSelfFinancingPortfolio :=
+      isSelfFinancingPortfolio_hedge (S := pathAssets S_0 m σ B ()) (fun _ ↦ hBcont) h0 hT hK hσ
+        (isStronglyPredictable_pathAssets hB.stronglyAdapted hBcont S_0 m σ)
+        (hasItoDifferential_pathAssets hB hBcont T S_0 m σ)
+        (ae_of_all _ fun ω t _ ↦ mul_pos hS₀ (Real.exp_pos _))
+        (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
+    ac := Measure.AbsolutelyContinuous.rfl
+    ac' := Measure.AbsolutelyContinuous.rfl
+    le_filtration := FilteredIto.CommonLift.natural_le hB }
 
 /-- **One share of the stock.** Holding one share and nothing in the bank account is self-financing
 and, for a nonnegative spot, admissible. Its value in units of the bank account is the discounted
@@ -110,9 +115,13 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
       HasItoDifferential (.singleton hB) T ((market μ hB.measurable_eval S_0 m r σ).deflated ())
         (fun s ω ↦ (m - r) * (market μ hB.measurable_eval S_0 m r σ).deflated () s ω)
         fun _ s ω ↦ σ * (market μ hB.measurable_eval S_0 m r σ).deflated () s ω := by
-  refine ⟨isSelfFinancingPortfolio_elim_const (fun _ ↦ hBcont)
-    (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBcont) T r)
-    (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1,
+  refine ⟨
+    { toIsSelfFinancingPortfolio := isSelfFinancingPortfolio_elim_const (fun _ ↦ hBcont)
+        (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBcont) T r)
+        (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1
+      ac := Measure.AbsolutelyContinuous.rfl
+      ac' := Measure.AbsolutelyContinuous.rfl
+      le_filtration := FilteredIto.CommonLift.natural_le hB },
     ⟨0, ae_of_all _ fun ω t _ ↦ ?_⟩, ?_⟩
   · simpa [portfolioValue, market] using
       div_nonneg (pathAssets_nonneg B hS₀ m σ t ω) (Real.exp_pos (r * t)).le

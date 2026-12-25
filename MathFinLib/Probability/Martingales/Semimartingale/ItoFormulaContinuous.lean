@@ -95,29 +95,15 @@ theorem ito_formula_continuous {T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → �
       + (1 / 2) * ∑ i, ∑ j,
         stochInt 𝓕 P (covariation (stochInt 𝓕 P (X i)) (stochInt 𝓕 P (X j)) (X i) (X j))
           (fun z ↦ f_xx i j ((min z.1 T : ℝ≥0), (X · z.1 z.2))) t ω := by
-  obtain ⟨hf', hd⟩ := hf.isC12On hD
   have hl := leftVector_of_continuous hXc
   have hl' (i : ι) (s : ℝ≥0) (ω : Ω) : leftProcess (X i) (s, ω) = X i s ω :=
     congrFun (leftProcess_of_continuous (hXc i)) (s, ω)
-  have hT (z : ℝ≥0 × Ω) : ((min z.1 T : ℝ≥0) : ℝ) ∈ Icc 0 (T : ℝ) :=
-    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right _ _)⟩
-  have h1 (i : ι) : (fun z : ℝ≥0 × Ω ↦
-      pd (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i (X · z.1 z.2))
-        = fun z ↦ f_x i ((min z.1 T : ℝ≥0), (X · z.1 z.2)) :=
-    funext fun z ↦ (hd _ (hT z) _ (hXD z.1 z.2)).1 i
-  have h2 (i j : ι) : (fun z : ℝ≥0 × Ω ↦
-      pd2 (fun y ↦ f ((min z.1 T : ℝ≥0), y)) i j (X · z.1 z.2))
-        = fun z ↦ f_xx j i ((min z.1 T : ℝ≥0), (X · z.1 z.2)) :=
-    funext fun z ↦ (hd _ (hT z) _ (hXD z.1 z.2)).2 i j
   filter_upwards [ito_formula_cadlag_continuousPart (fun i ↦ (hX i).isIntegralOperator_stochInt)
     (fun i ↦ (hX i).isIntegrator.adapted) (fun i ω ↦ (hXc i ω).isCadlag)
-    (isIntegralOperator_covariation hX hXc) hD hf'
+    (isIntegralOperator_covariation hX hXc) hD hf
     fun t ω ↦ ⟨hXD t ω, by simpa only [hl] using hXD t ω⟩] with ω h t ht
-  have h3 := (h t ht).2
-  simp only [hl, hl', h1, h2, sub_self, mul_zero, Finset.sum_const_zero, tsum_zero, add_zero] at h3
-  rw [h3, Finset.sum_comm]
-  congr 2
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ by rw [covariation_comm]
+  simpa only [hl, hl', sub_self, mul_zero, Finset.sum_const_zero, tsum_zero, add_zero]
+    using (h t ht).2
 
 /-- **Itô's formula for continuous semimartingales, on an open set.** Let `P` be a finite measure
 and `𝓕` complete, let almost all paths of the continuous semimartingales `X₁, …, X_d` stay in the

@@ -29,7 +29,7 @@ landmarks = [
   "MathFinLib.Dupire.dupire_weak",
   "MathFinLib.BlackScholes.AmericanPut.Stopping.brownianUsualStockBoundary_strictConvexOn",
   "MathFinLib.JumpDiffusionProcess.martingale_iff",
-  "MathFinLib.ftap_discrete",
+  "MathFinLib.noArbitrage_iff_exists_isEMM",
   "MathFinLib.isFilteredPreBrownian_of_novikov",
 ]
 problems = [

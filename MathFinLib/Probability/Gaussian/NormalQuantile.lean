@@ -64,9 +64,7 @@ open scoped NNReal
 variable {p x : ℝ}
 
 /-- The CDF of the standard normal law is `Φ`. -/
-lemma cdf_gaussianReal_zero_one : ⇑(cdf (gaussianReal 0 1)) = Phi := by
-  ext x
-  rw [cdf_eq_real, Phi_def, measureReal_def]
+lemma cdf_gaussianReal_zero_one : ⇑(cdf (gaussianReal 0 1)) = Phi := rfl
 
 /-- `Φ` is continuous. -/
 @[fun_prop] lemma continuous_Phi : Continuous Phi :=

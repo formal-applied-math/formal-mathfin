@@ -159,6 +159,15 @@ theorem exp_neg_mul_le_exp_abs_mul (r : ℝ) {t T : ℝ≥0} (ht : t ≤ T) :
   Real.exp_le_exp.2 ((mul_le_mul_of_nonneg_right (neg_le_abs r) t.coe_nonneg).trans
     (mul_le_mul_of_nonneg_left (NNReal.coe_le_coe.2 ht) (abs_nonneg r)))
 
+/-- A payoff bounded by `C` on the positive spots, read at the log spot and discounted from a time
+before the horizon, is at most `exp (|r| T) C` in absolute value. -/
+theorem abs_exp_neg_mul_mul_le (r : ℝ) {G : ℝ → ℝ} {C : ℝ} (hC : ∀ S, 0 < S → |G S| ≤ C)
+    {t T : ℝ≥0} (ht : t ≤ T) (x : ℝ) :
+    |Real.exp (-r * t) * G (Real.exp x)| ≤ Real.exp (|r| * T) * C := by
+  rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+  exact mul_le_mul (exp_neg_mul_le_exp_abs_mul r ht) (hC _ (Real.exp_pos _)) (abs_nonneg _)
+    (Real.exp_pos _).le
+
 end MathFinLib
 
 namespace MathFinLib.BlackScholes.AmericanPut.Stopping
@@ -252,10 +261,8 @@ theorem americanPutValue_eq_brownianAmericanPut (hW : IsFilteredPreBrownian W �
     simp only [Function.uncurry_def, discountedLogPayoff]
     fun_prop
   have hb : ∀ t ≤ T, ∀ x, |discountedLogPayoff K r t x| ≤ Real.exp (|r| * T) * |K| :=
-    fun t ht x ↦ by
-      rw [discountedLogPayoff, abs_mul, abs_of_pos (Real.exp_pos _)]
-      exact mul_le_mul (exp_neg_mul_le_exp_abs_mul r ht) (abs_put_payoff_le K (Real.exp_pos x).le)
-        (abs_nonneg _) (Real.exp_pos _).le
+    fun t ht x ↦ abs_exp_neg_mul_mul_le r (G := fun S ↦ max (K - S) 0)
+      (fun _ hS ↦ abs_put_payoff_le K hS.le) ht x
   have h := stoppingValue_logState_eq hW (ae_of_all _ hpaths) brownian_filtered
     (ae_of_all _ continuous_brownian) (r - q - σ ^ 2 / 2) σ x hc.continuousOn hb
   rw [brownianAmericanPut, americanPutValue, americanPutValue]

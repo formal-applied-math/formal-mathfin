@@ -241,8 +241,8 @@ against a semimartingale. Under the conditions stated in each theorem, every not
 gives an Itô differential (`HasItoDifferential`), `IsItoProcessUntil` for the time `T` only, and a
 process with an Itô differential on `[0, T]` agrees there with a continuous semimartingale. Stopped
 integrals use the stochastic intervals of BrownianMotion. Itô's formula in time and space takes one
-hypothesis `HasC12On` where the table says so. The formula along one path and the formula with jumps
-keep `IsC12On`, and `IsC12On.hasC12On` and `HasC12On.isC12On` relate the two. All names below are relative to `MathFinLib.FilteredIto` unless they are written in full.
+hypothesis `HasC12On`. All names below are relative to `MathFinLib.FilteredIto` unless they are written
+in full.
 
 | Earlier API | Current API |
 |---|---|
@@ -630,6 +630,86 @@ adapted or predictable drift and under Novikov's condition, `pricePath`, `priceP
 the Brownian filtration and keep it. The Heath–Jarrow–Morton model and the identification of the
 Wiener integral with the Itô integral are still stated on the Brownian filtration as well.
 
+### One regularity condition for Itô's formula
+
+`IsC12On` asked for a function that is `C¹` in time and `C²` in space with derivatives named by
+choice. It is gone. `HasC12On f f_t f_x f_xx s` names the derivatives on a set `s` of times and
+states, and every formula of the library takes it.
+
+| Earlier API | Current API |
+|---|---|
+| `IsC12On f f_t D t` | `HasC12On f f_t f_x f_xx (Set.Icc 0 t ×ˢ D)` |
+| `IsC12On.mono`, `isC12On_of_contDiffOn` | `HasC12On.mono`, `HasC12On.of_contDiffOn` |
+| `IsC12On.hasC12On`, `HasC12On.isC12On` | Removed. `HasC12On.pd_eq`, `HasC12On.pd2_eq` and `HasC12On.contDiffOn_slice` relate the derivatives to `pd` and `pd2`. |
+| `FilteredIto.LocalIto.HasC12On.of_contDiffOn` | `MathFinLib.HasC12On.of_contDiffOn` |
+| `FilteredIto.CommonIto.ito_formula_localState_of_isC12On` | `ito_formula_localState_c12`, which takes `HasC12On` on `Icc 0 T ×ˢ D` for an open `D`. |
+| `abs_le_N_of_le_exitTime` | `abs_le_of_pos_of_le_exitTime` |
+| `Contracts.Merton.equity_dynamics_physical`, `equity_dynamics_constGirsanovMeasure` | `hasItoDifferential_equity_physical`, `hasItoDifferential_equity_constGirsanovMeasure` |
+| `isStronglyPredictable_deterministic`, `isStronglyPredictable_time` | `FilteredIto.isStronglyPredictable_of_time`, which takes a `StronglyMeasurable` function of time. |
+
+`HasItoDifferential.integral_comp_eq`, the mean of `f(X_τ)`, asks for a drift in `L¹(dt ⊗ P)` and
+noise coefficients in `L²(dt ⊗ P)`. Bounded coefficients are the case
+`lintegral_setLIntegral_eNorm_pow_ne_top_of_bound`.
+
+### Optimal stopping on a grid and the contact rule
+
+The value of a Gaussian walk stopped on a grid is `walkStoppingValue` for every step law, and a rule
+that stops at contact with the Snell envelope is one definition with a set of allowed dates.
+
+| Earlier API | Current API |
+|---|---|
+| `brownianGridMarkovAux` | `walkStoppingValue (gaussianStepLaw β σ s)` |
+| `brownianGridMarkovAux_eq_walkStoppingValue` | Removed. It holds by definition. |
+| `brownianGridMarkovAux_bound`, `brownianGridMarkovAux_continuous` | `abs_walkStoppingValue_le`, `continuous_walkStoppingValue` |
+| `brownianGridMarkovAux_add_left`, `brownianGridMarkovAux_scale` | `gaussianStepLaw_add_left`, `walkStoppingValue_gaussianStepLaw_scale` |
+| `snellEnvelopeAux_eq_brownianGridMarkovAux` | `snellEnvelopeAux_ae_eq_walkStoppingValue_of_isGaussianMarkov` |
+| `rounded_grid_time_eq`, `StoppingRule.toGridIndexRule_time` | Removed; see `stoppingValue_valuedIn_range`. |
+| `brownianUsualAmericanPut_eq_raw` | `brownianUsualAmericanPut_eq_raw_of_pos` |
+| `brownianExerciseBoundary` | `exerciseThreshold gaussianLimit brownianFiltration brownian` |
+| `brownianExerciseBoundary_bounds`, `_at_expiry`, `_antitone`, `_contact_set`, `_upperSemicontinuous` | The `exerciseThreshold` and `threshold_*` lemmas, or the `brownianUsualExerciseBoundary_*` ones. |
+| `Contracts.tendsto_crr_price_europeanPut` | `Contracts.Binomial.tendsto_crr_price_europeanPut` |
+| `crr_charFun_pow_tendsto`, `crr_charFun_pow_tendsto_gaussian` | `crr_tendsto_gaussian_inDistribution`, or `tendsto_crrStepCharFun_sub_one_div` with `tendsto_convPow_of_tendsto_charFun`. |
+| `snellContact` | `snellContactOn P 𝓕 Set.univ Z N` |
+| `snellContact_le`, `_stopping`, `_contact`, `_before` | `snellContactOn_le`, `_stopping`, `_spec`, `_before` |
+| `snellContact_martingale`, `_expected_payoff`, `_optimal` | `snellContactOn_univ_martingale`, `_expected_payoff`, `_optimal` |
+| `snellContactAfter P 𝓕 Z N σ` | `snellContactAfter P 𝓕 Set.univ Z N σ` |
+| `snellContactAfter_zero`, `snellContactOn_univ` | Removed. |
+
+### Self-financing strategies in a market, and `bsd1` for every `d₁`
+
+`IsSelfFinancing` is a structure. It extends `IsSelfFinancingPortfolio`, the identity between wealth
+and gains, with the measurability that a market asks for. The bank account and the asset can change
+places as numéraire (`Market.exchangeNumeraire`, `isSelfFinancing_exchangeNumeraire_iff`).
+
+Every `d₁` and `d₂` of the exotic options is `bsd1` or `bsd2` at its own arguments.
+
+| Earlier API | Current API |
+|---|---|
+| `SimpleStrategy.isSelfFinancing` | The same name, with the arguments `hac` and `hac'` first; the identity alone is `SimpleStrategy.isSelfFinancingPortfolio`. |
+| `europeanCall_hedge_in_price` | `europeanCall_hedge_in_stock`, or `Contract.exists_unique_hedge_in_price` |
+| `isFilteredPreBrownian_girsanovDriver` | The same name; it takes `IsFilteredPreBrownian W 𝓕 μ`, for any filtration. |
+| module `Models.ModelFree.VarianceSwapFromQV`, `VarianceSwapEquipartition`, `VarianceSwapLimit` | `Models.ModelFree.VarianceSwapEquivalence` |
+| `expected_bsLogPrice_sq_increment`, `integrable_bsLogPrice_sq_increment` | `integral_sum_comp_increment_equipartition` |
+| module `Models.Binomial.SecondFTAP`, `second_FTAP_single_period` | `second_FTAP_single_period_complete` in `Models.Binomial.ReplicatingUniqueness`; for the measures, `existsUnique_isEMM_horizonSpot` at one period. |
+| `margrabeD1 S1 S2 σ T`, `margrabeD2 S1 S2 σ T` | `bsd1 S1 S2 0 σ T`, `bsd2 S1 S2 0 σ T` |
+| `stulzY1`, `stulzY2`, `ptD1`, `ptE1`, `hkD1` | `bsd1` |
+| `ptD2`, `ptE2`, `hkD2` | `bsd2` |
+| `stulzD S1 S2 b1 b2 σ1 σ2 ρ T` | `bsd1 S1 S2 (b1 - b2) (stulzEffVol σ1 σ2 ρ) T` |
+| `stulzD_eq_margrabeD1`, `hkD1_eq_bsd1`, `hkD2_eq_bsd2` | Removed. They hold by definition. |
+| `tendsto_stulzY1_zero_strike`, `tendsto_stulzY2_zero_strike` | `tendsto_bsd1_zero_strike` |
+| `Contracts.ContinuousDownOutCall`, `.pathPV_eq`, `pathPV_barrierOption_eq_continuousDownOutCall` | `barrierOption .down .knockOut true K H (le_refl T)` |
+| `market_fx_expected_terminal_eq_fxForward` | The same name without the arguments `h` and `hX`: no law of the spot is assumed. |
+
+### Performance measures on finitely many outcomes
+
+`FiniteReturnModel` carried weights and outcomes that every theorem used apart. The theorems take a
+weight vector `w ∈ stdSimplex ℝ ι` and the returns `R : ι → ℝ`.
+
+| Earlier API | Current API |
+|---|---|
+| `FiniteReturnModel`, with `.weight`, `.outcome`, `.weight_nonneg`, `.weight_sum_one` | `w ∈ stdSimplex ℝ ι` and `R : ι → ℝ` |
+| `finiteExpectedReturn`, `omegaUpside`, `omegaDownside`, `omegaRatio` and their theorems | The same names, applied to `w` and `R`. |
+
 ### Lemmas that Mathlib or BrownianMotion already has
 
 These names repeated something upstream. They are gone, and the library uses the upstream name.
@@ -654,6 +734,9 @@ These names repeated something upstream. They are gone, and the library uses the
 | `predictableRect`, `isPiSystem_predictableRect` | `MeasureTheory.Filtration.predictableRectangles` and `isSetSemiring_predictableRectangles`. |
 | `generateFrom_predictableRect` | `generateFrom_predictableRectangles`, for the same σ-algebra. |
 | `natTimeSubfiltration`, `shiftedFiltration` | `MeasureTheory.Filtration.indexComap` along the cast `ℕ → ℝ` and along `t ↦ n + t`. |
+| `integral_mul_sub_eq_zero` | `LevyQuadraticSums.integral_mul_increment_eq_zero` |
+| `FilteredIto.CommonLift.liftOfMeasure` | `FilteredIto.CommonLift.lpLiftOfMeasureLI` |
+| `integrable_shortfall` | Removed; it served one proof. |
 
 ### Corpus entries that were removed
 
@@ -676,6 +759,40 @@ These names repeated something upstream. They are gone, and the library uses the
 | `sc-ito-formula-adapted-c2-every-time`, `sc-ito-formula-adapted-time-dependent`, `sc-ito-formula-adapted-unbounded-coefficients` | `sc-ito-formula-scalar-c12`, on a filtration with the null sets at time zero, and `sc-ito-formula-adapted` for the `L²` term. On a complete filtration `sc-ito-integral-predictable-ae-continuous` gives the sums of `f_x(·, X)` against `∫ σ dB` over the dyadic grids; the grids with `n` equal steps are no longer stated. |
 | `sc-ito-formula-adapted-process` | `sc-ito-formula-scalar-c12`. For `X = B` the local martingale is `sc-ito-formula-unrestricted-islocalmartingale`; for a general `X` it is no longer an entry (`HasItoDifferential.exists_isLocalMartingale` applied to `HasItoDifferential.comp_time`). |
 | `sc-ito-integral-unbounded-local-martingale` | `sc-local-ito-integral-operator`. Its predictable version with continuous paths needs a complete filtration; the localizing sequence of exit times is no longer stated. |
+| `mf-survival-at-zero`, `mf-survival-pos` | `mf-hazard-survival-const`, `mf-cox-default-time-random-intensity` |
+| `mf-survival-ccdf-zero` | Removed: a lemma of the library, `MathFinLib.SurvivalModel.survivalFunction_zero`. |
+| `mf-state-price-pricing-linear`, `mf-state-price-risk-neutral` | `mf-market-state-prices`, `mf-ftap-multi-state-measure-form` |
+| `mf-chooser-decompose` | Removed: a lemma of the library, `MathFinLib.chooser_via_pcp`. |
+| `mf-quanto-correction-factor` | `mf-quanto-forward-grounded` |
+| `mf-merton-call-series` | `mf-merton-call-formula` |
+| `mf-jump-diffusion-terminal-law` | Removed: a lemma of the library, `MathFinLib.JumpDiffusionProcess.hasLaw`. |
+| `mf-lognormal-cov-differential` | `mf-black-scholes-price-law` |
+| `mf-gaussianPDF-symmetry` | Removed: a helper of the library, `MathFinLib.gaussianPDFReal_zero_one_neg`. |
+| `cv-poisson-def` | `pp-poisson-process-from-waiting-times`, `pp-thm-3.3.5` |
+| `sc-ito-chain-rule` | Removed: a theorem of the library, `MathFinLib.ItoIntegralAgainstMartingale.itoIntegralAgainst_eq_itoIntegral`. |
+| `mf-gaussian-var-translation`, `mf-gaussian-var-pos-homog` | `mf-gaussian-var-affine` |
+| `mf-gaussian-cvar-translation`, `mf-gaussian-cvar-pos-homog` | `mf-gaussian-cvar-affine` |
+| `mf-gaussian-cvar-monotone` | `qrm-es-coherent` |
+| `mf-bootstrap-solve-first` and `bootstrap_solve_first` | `mf-bootstrap-solve`, with no earlier dates; `bootstrap_solve`. |
+| `mf-bond-single-value` and `bondPortfolio_single_bond_value` | Removed: the definition `bondPortfolioValue` on one bond. |
+| `mf-storage-forward-kink-invariant` | `mf-storage-forward-convenience-yield` at zero rates; the lemma `storageForward_at_availability` stays in the library. |
+| `mf-insurance-premium-principles` | Removed: lemmas of the library, `MathFinLib.expectedValuePremium_ge_mean`, `variancePremium_ge_mean`, `stdDevPremium_ge_mean`. |
+
+### Corpus entries that proved less than their name
+
+The entries that keep their id now prove the named result. These library lemmas went with them.
+
+| Earlier API | Current API |
+|---|---|
+| `gaussianVaR_translation`, `gaussianCVaR_translation`, `gaussianVaR_positiveHomogeneity`, `gaussianCVaR_positiveHomogeneity` | `valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw` |
+| `gaussianVaR_monotone_mean`, `gaussianCVaR_monotone_mean` | `valueAtRisk_mono`, `expectedShortfall_mono` |
+| `survival_at_zero` | `constantRateFactor_self` |
+| `quanto_correction_factor` | Removed: the ratio follows from the definition of `quantoForward`. |
+| `lognormalTerminalPDF_change_of_variables` | `map_mul_exp_withDensity`, for the law of the price. |
+| `premium_ge_mean` | `expectedValuePremium_ge_mean`, `variancePremium_ge_mean`, `stdDevPremium_ge_mean` |
+| `trackingErrorSq_self`, `trackingErrorSq_ge_diff_sq` | `variance_sub_eq_zero_iff`, `trackingVariance_mem_bounds` |
+| `sraffaOwnRate_eq_of_no_arbitrage` | `sraffaOwnRate_eq_of_price_forward_eq_zero`, in a market. |
+| `bondForwardPrice_from_no_arbitrage` | `price_bond_forward_eq_zero_iff`, in a market; `statePricePricing_bondForward_eq_zero_iff` with `bondForwardDeliveryPrice_eq_formula` for finitely many states. |
 
 ### Contracts up to static equivalence
 
@@ -798,3 +915,72 @@ also where the moment-generating function is infinite on one side of `θ`.
 |---|---|
 | `pairFlipMeasure_flips_preimage_pos` | Removed. `map_flips_absolutelyContinuous` gives the equivalence it was a step of, for every law of the single moves. |
 | `continuousOn_gammaPDFReal`, `intervalIntegrable_gammaPDFReal` with `1 ≤ a` | `integrable_gammaPDFReal`, for `0 < a` and on the whole line. |
+
+### Modules of the filtered Itô integral
+
+The modules `MathFinLib.Probability.Brownian.Ito.Filtered.Common…` are named after what they contain.
+Only the module names change; the declarations keep theirs.
+
+| Earlier module | Current module |
+|---|---|
+| `CommonClock` | `ClockKernel` |
+| `CommonContinuous` | `ContinuousModification` |
+| `CommonCovariation` | `IntegralCovariation` |
+| `CommonCovariationL2` | `IntegralCovariationL2` |
+| `CommonHorizon` | `HorizonConsistency` |
+| `CommonIntegral` | `ItoIntegral` |
+| `CommonItoFormula` | `ItoFormulaTest` |
+| `CommonItoLocal` | `ItoFormulaUnbounded` |
+| `CommonItoTime` | `ItoFormulaStopped` |
+| `CommonL2` | `SimpleIntegralL2` |
+| `CommonLift` | `FiltrationChange` |
+| `CommonLocality` | `AdaptedMultiplier` |
+| `CommonMixed` | `CrossIsometry` |
+| `CommonMixedQv` | `CrossVariation` |
+| `CommonOptional` | `OptionalTime` |
+| `CommonPathCLM` | `PathCLM` |
+| `CommonPredictable` | `PredictableKernel` |
+| `CommonPredictableProcess` | `PredictableVersion` |
+| `CommonProcess` | `SimpleProcess` |
+| `CommonProcessGeneral` | `ItoIntegralProcess` |
+| `CommonProcessIsometry` | `ProcessIsometry` |
+| `CommonProcessLocalMartingale` | `SimpleProcessLocalMartingale` |
+| `CommonProcessMartingale` | `SimpleProcessMartingale` |
+| `CommonRiemann` | `RiemannSums` |
+| `CommonStopping` | `StoppedIntegral` |
+
+### Semimartingale equations and the normal distribution function
+
+| Earlier API | Current API |
+|---|---|
+| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the fields `integrator` and `exists_integral`: the drivers are integrators and have an integral. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take the first as a hypothesis. `isSemimartingaleEquationSolution_unit_iff` takes both. |
+| `Phi x` as `(gaussianReal 0 1 (Set.Iic x)).toReal` | `Phi x` is `cdf (gaussianReal 0 1) x`. The earlier form is `Phi_def`, no longer by `rfl`. |
+
+### The Ornstein–Uhlenbeck kernel and other lemmas
+
+| Earlier API | Current API |
+|---|---|
+| `vasicekKernel`, `vasicekKernelLp`, `vasicekKernelSqAntideriv` and the lemmas named after them, in `Models.Rates.VasicekSDEGaussian` | `ouKernel`, `ouKernelLp`, `ouKernelSqAntideriv` and the lemmas named after them, in `Probability.Brownian.Wiener.OUKernel`. `ouKernelLp_integral_sq` and `norm_ouKernelLp_sq`, about the variance of the short rate, stay in `VasicekSDEGaussian`. |
+| `gaussianPDFReal_le_inv_sqrt` in `Models.Jumps.JumpDiffusionDensity` | The same name in `Probability.Gaussian.StandardNormal`. |
+| `exists_isLocalMartingale_localItoMod_ae_eq`, with almost surely continuous paths | The same name; every path is continuous. |
+| `second_FTAP_single_period_complete` | The same name; uniqueness of the fair probability and replication are two statements. |
+
+### Modules that are gone
+
+These modules are not in the library any more, and neither are their auxiliary lemmas. The second
+column says where their results are now. The names are relative to `MathFinLib`.
+
+| Modules of v3.1.0 | Now |
+|---|---|
+| `Models.BlackScholes.American.Stopping.Brownian.CompletedSpace` | `Probability.Martingales.CompletedFiltration` |
+| `…Stopping.Verification.FirstContact`, `…Stopping.Verification.RectangleExit` | `exitCap` and `exitRule`; see *One exit time* |
+| `Models.StochVol.Heston.CIRApproximation`, `CIRNegativePart`, `CIRNonneg`, `CIRRegularity`, `CIRRegularized`, `CIRStrong`, `CIRYamada`, `SDEStability`, `YamadaCalculus`, `YamadaSmoothing` | `Probability.Brownian.SDE.SquareRootDiffusion` and `Probability.Brownian.SDE.HolderSolution` |
+| `Models.StochVol.Heston.CommonHestonState`, `CommonHestonIto`, `CommonFeynmanKac` | `Models.StochVol.Heston.State` and `Models.StochVol.Heston.PricingEquation` |
+| `Models.StochVol.Heston.CommonAffineCalc`, `CommonAffineTest` | `Models.StochVol.Heston.LaplaceGenerator` and `Probability.Brownian.SDE.ExponentialAffine` |
+| `Probability.Brownian.Ito.Filtered.LipschitzSDE`, `SDEGlobal`; `Probability.Brownian.SDE.SDEPathwise`, `SDEUniqueness` | `Probability.Brownian.SDE.LipschitzSolution` and `Probability.Brownian.SDE.LipschitzEstimate` |
+| `Probability.Brownian.SDE.VolterraPicard` | `Probability.Brownian.SDE.PicardIteration` |
+| `Probability.Brownian.SDE.FeynmanKacFamily`, `FeynmanKacSDE` | `Probability.Brownian.SDE.FeynmanKac` and `Probability.Brownian.SDE.ScalarFeynmanKac` |
+| `Probability.Brownian.Reflected.ReflectedPicard`, `ReflectedSDEBounds` | `Probability.Brownian.Reflected.ReflectedLipschitzSDE` |
+| `Probability.Brownian.Ito.ItoDriftBlock`, `ItoDriftExpectation`, `ItoDriftGapDecay`, `ItoDriftIncrementEnergy`, `ItoDriftMomentBounds`, `ItoDriftQuadraticCorrections`, `ItoDriftTaylorRemainder`, `ItoDriftWeightedIsometry` | `Probability.Brownian.SDE.ItoExpectation` |
+| `Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed`, `ItoFormulaAdaptedTD`, `ItoFormulaAdaptedUnbounded`, `ItoFormulaTwoFactorCutoff`, `ItoFormulaTwoFactorLocal`, `ItoFormulaTwoFactorTaylor`; `Probability.Brownian.Ito.Filtered.ContAdaptedDensity`, `DriftContinuous`, `ItoFormulaL2`, `ItoFormulaTime` | `Probability.Brownian.Ito.Filtered.PredictableItoFormula`, `LocalItoFormulaScalar` and `ItoDifferential` |
+| `Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite`, `ItoProcessLocalMartingale` | `Probability.Brownian.Ito.Filtered.ItoHalfLine` and `HasItoDifferential.isLocalMartingale_iff` |

@@ -395,11 +395,11 @@
     },
     {
       "id": "mf-american-intrinsic-bound",
-      "name": "American Option ≥ Intrinsic",
-      "description": "On the binomial tree, along every coin-flip path and at every step k, the discounted intrinsic payoff is at most the discounted American value: e^(−rk)·g(S_k(ω)) ≤ e^(−rk)·americanPrice(N−k, S_k(ω)). This is immediate from the maximum of exercise and continuation values that defines the American price; no no-arbitrage condition is assumed.",
+      "name": "The American Value Is the Least Supermartingale Above the Payoff",
+      "description": "On the binomial tree: the discounted American value dominates the discounted intrinsic payoff on every path and date; and under no-arbitrage, any process U that is a risk-neutral supermartingale up to N and dominates the discounted payoff at every date k ≤ N dominates the discounted American value. That the value is itself a supermartingale is mf-american-supermartingale.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Binomial.American\nimport MathFinLib.Models.Binomial.SnellEnvelope\n\nopen MathFinLib\n\ntheorem discounted_intrinsic_le_americanPrice_thm\n    (u d r : ℝ) (g : ℝ → ℝ) (S₀ : ℝ) (N k : ℕ) (ω : ℕ → Bool) :\n    Real.exp (-r * k) * g (MathFinLib.spotPath S₀ u d k ω)\n      ≤ Real.exp (-r * k) * MathFinLib.americanPrice u d r g (N - k)\n          (MathFinLib.spotPath S₀ u d k ω) :=\n  MathFinLib.discounted_intrinsic_le_bermudanPrice Set.univ u d r g S₀ (N := N) (k := k)\n    (Or.inr (Set.mem_univ _)) ω\n"
+        "lean": "import MathFinLib.Models.Binomial.American\nimport MathFinLib.Models.Binomial.SnellEnvelope\n\nopen MathFinLib\n\n/-- The discounted American value dominates the payoff and lies below every supermartingale that\ndoes. -/\ntheorem american_snell_minimal {u d r : ℝ} (g : ℝ → ℝ) (S₀ : ℝ) (N : ℕ)\n    (hna : BinomialNoArb u d r) :\n    (∀ (k : ℕ) (ω : ℕ → Bool), Real.exp (-r * k) * g (spotPath S₀ u d k ω)\n        ≤ Real.exp (-r * k) * americanPrice u d r g (N - k) (spotPath S₀ u d k ω)) ∧\n      ∀ U : ℕ → (ℕ → Bool) → ℝ,\n        (∀ k < N, ∀ ω : ℕ → Bool, crrUpProb u d r * U (k + 1) (Function.update ω k true)\n          + (1 - crrUpProb u d r) * U (k + 1) (Function.update ω k false) ≤ U k ω) →\n        (∀ k ≤ N, ∀ ω : ℕ → Bool,\n          Real.exp (-r * k) * g (spotPath S₀ u d k ω) ≤ U k ω) →\n        ∀ k ≤ N, ∀ ω : ℕ → Bool,\n          Real.exp (-r * k) * americanPrice u d r g (N - k) (spotPath S₀ u d k ω) ≤ U k ω :=\n  ⟨fun _ ω ↦ MathFinLib.discounted_intrinsic_le_bermudanPrice Set.univ u d r g S₀\n      (Or.inr (Set.mem_univ _)) ω,\n    fun _ hsuper hge _ hk ω ↦ MathFinLib.bermudanPrice_snell_minimal Set.univ u d r g S₀ hna hsuper\n      (fun j hj _ ω' ↦ hge j hj ω') hk ω⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -412,7 +412,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "The inequality follows from the exercise-everywhere case of discounted_intrinsic_le_bermudanPrice. It is the elementary clause of the Snell characterization; the supermartingale property, adaptedness and minimality are separate (see mf-american-supermartingale). Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.discounted_intrinsic_le_bermudanPrice and MathFinLib.bermudanPrice_snell_minimal (Models/Binomial/SnellEnvelope.lean) with every date an exercise date."
       }
     },
     {

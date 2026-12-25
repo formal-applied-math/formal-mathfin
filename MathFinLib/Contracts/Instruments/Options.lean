@@ -49,8 +49,6 @@ legs needs only their integrability (`Pricing/Parity.lean`).
 * `straddle`, `strangle`, `butterfly`, `boxSpread` — the static combinations of calls and puts.
 * `upAndIn`, `upAndOut` — the discretely monitored up-and-in knock-in and up-and-out knock-out on a
   payoff `f`, from the running maximum `Payoff.obsMax` and `indicatorLt`.
-* `ContinuousDownOutCall` — a call payment conditional on staying above a barrier throughout
-  the option's life.
 * `chooser` — the chooser option as the static portfolio of a call and a put at the chooser date.
 * `forwardStartCall` — the call whose strike is set at a reset date `t₁` as the multiple `α` of the
   then-observed price, paying `max (S_T − α S_{t₁}) 0` at `T`.
@@ -226,32 +224,6 @@ theorem upAndIn_add_upAndOut_equiv {ι : Type*} (B : ℝ) (f : Payoff ι) (i : �
     simp only [upAndIn, upAndInPayoff, upAndOut, upAndOutPayoff, Contract.pathPV_both,
       Contract.pathPV_pay, Payoff.eval]
     ring
-
-/-- A call knocked out when the underlying reaches or crosses the lower barrier by maturity. -/
-structure ContinuousDownOutCall where
-  /-- The exercise strike. -/
-  strike : ℝ
-  /-- The lower knock-out barrier. -/
-  barrier : ℝ
-  /-- The last monitoring date and the call's payment date. -/
-  maturity : ℝ≥0
-
-noncomputable instance : HasCashflows Unit ContinuousDownOutCall where
-  cashflows c s := by
-    classical
-    exact [(c.maturity, if ∃ t ≤ c.maturity, s () t ≤ c.barrier then 0
-      else (europeanCallPayoff c.strike c.maturity).eval s)]
-
-/-- The discount applies to the call's payment on the paths surviving to maturity. -/
-theorem ContinuousDownOutCall.pathPV_eq (c : ContinuousDownOutCall) (D : ℝ≥0 → ℝ)
-    (s : Scenario Unit) : HasCashflows.pathPV D s c = D c.maturity *
-      {t : Scenario Unit | ∃ u ≤ c.maturity, t () u ≤ c.barrier}ᶜ.indicator
-        (fun path ↦ max (path () c.maturity - c.strike) 0) s := by
-  classical
-  simp only [HasCashflows.pathPV, HasCashflows.cashflows, List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil, add_zero, europeanCallPayoff, Payoff.eval, Set.indicator_apply,
-    Set.mem_compl_iff, Set.mem_ofPred_eq]
-  split_ifs <;> simp_all
 
 /-- The reified geometric-average Asian call over the `n` averaging dates `τ`: pays
 `max ((∏ᵢ S_{τᵢ}) ^ (1/n) - K) 0` at maturity `T`, the geometric average being `Payoff.obsProd`

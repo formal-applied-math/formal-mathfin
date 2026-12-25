@@ -31,6 +31,8 @@ indifference price at their replication cost.
   replication capital for an attainable payoff.
 * `exists_tendsto_exponentialIndifferencePrices_zero`: both sides tend to the minimal-entropy
   law's expectation as risk aversion tends to zero.
+* `exists_isGreatest_exponentialSellerPrice_of_finite`: the seller's price is an attained maximum
+  over pricing laws, penalised by the entropy.
 * `tendsto_exponentialSellerPrice_atTop`, `tendsto_exponentialBuyerPrice_atTop`: high risk
   aversion gives the superhedging and subhedging capitals.
 
@@ -292,6 +294,44 @@ theorem exists_tendsto_exponentialIndifferencePrices_zero
   exact ⟨R, hR, hmin, fun H ↦ ⟨by simpa only [exponentialBuyerPrice, integral_neg', neg_neg]
     using (hs (-H)).neg, hs H⟩⟩
 
+/-- **The seller's price is an attained maximum over pricing laws.** One pricing law `R` of least
+entropy serves every claim and risk aversion: the price is the greatest value of
+`E_Q[H] - (H(Q|P) - H(R|P)) / γ` over the pricing laws `Q` of finite entropy. -/
+theorem exists_isGreatest_exponentialSellerPrice_of_finite
+    (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) :
+    ∃ R ∈ finiteEntropyPricingMeasuresForGains P G,
+      (∀ Q ∈ finiteEntropyPricingMeasuresForGains P G,
+        (klDiv R P).toReal ≤ (klDiv Q P).toReal) ∧
+      ∀ (H : Ω → ℝ) (γ : ℝ), 0 < γ → IsGreatest ((fun Q : Measure Ω ↦
+          ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv R P).toReal)) ''
+        finiteEntropyPricingMeasuresForGains P G) (exponentialSellerPrice P G H γ) := by
+  have := nonempty_of_isProbabilityMeasure P
+  obtain ⟨g, _, hR, hpyth⟩ := exists_pricingMeasure_klDiv_pythagorean hP hq hpos
+  have hmin : ∀ Q ∈ finiteEntropyPricingMeasuresForGains P G,
+      (klDiv (P.tilted (-g)) P).toReal ≤ (klDiv Q P).toReal := fun Q hQ ↦
+    (le_add_of_nonneg_left ENNReal.toReal_nonneg).trans_eq (hpyth Q hQ).symm
+  refine ⟨_, hR, hmin, fun H γ hγ ↦ ?_⟩
+  have h0 : hedgedEntropicRisk P G 0 γ = -(γ⁻¹ * (klDiv (P.tilted (-g)) P).toReal) := by
+    obtain ⟨_, _, _, _, _, hd⟩ := exponentialHedge_duality_of_finite hP hq hpos hγ (0 : Ω → ℝ)
+    obtain ⟨Q, hQ, h1⟩ := hd.1
+    have h2 := hd.2 ⟨_, hR, rfl⟩
+    simp only [Pi.zero_apply, integral_zero, zero_sub] at h1 h2
+    refine le_antisymm ?_ h2
+    rw [← h1]
+    exact neg_le_neg (mul_le_mul_of_nonneg_left (hmin Q hQ) (inv_nonneg.2 hγ.le))
+  obtain ⟨_, _, _, _, _, hH⟩ := exponentialHedge_duality_of_finite hP hq hpos hγ H
+  have e (Q : Measure Ω) :
+      ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv (P.tilted (-g)) P).toReal)
+        = ∫ ω, H ω ∂Q - γ⁻¹ * (klDiv Q P).toReal
+          + γ⁻¹ * (klDiv (P.tilted (-g)) P).toReal := by ring
+  simp only [e]
+  rw [exponentialSellerPrice, h0, sub_neg_eq_add]
+  constructor
+  · obtain ⟨Q, hQ, h1⟩ := hH.1
+    exact ⟨Q, hQ, by simp only [h1]⟩
+  · rintro _ ⟨Q, hQ, rfl⟩
+    exact add_le_add (hH.2 ⟨Q, hQ, rfl⟩) le_rfl
+
 /-- At infinite risk aversion the ask approaches the least superhedging capital. For
 each pricing law the entropy penalty vanishes, including laws arbitrarily close to the
 superhedging supremum. -/
@@ -299,9 +339,23 @@ theorem tendsto_exponentialSellerPrice_atTop
     (hP : ∀ ω, 0 < P {ω}) (hq : q ∈ pricingProbVectorsForGains G) (hpos : ∀ ω, 0 < q ω) :
     Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) atTop
       (𝓝 (superhedgingPriceForGains G H)) := by
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
-  · obtain ⟨_, ⟨p, ⟨hp, hpp⟩, rfl⟩, ha⟩ :=
-        (lt_isLUB_iff (superhedgingPriceForGains_isLUB_positive hq hpos H)).1 ha
+  obtain ⟨R₀, _, hmin, h⟩ := exists_isGreatest_exponentialSellerPrice_of_finite hP hq hpos
+  refine tendsto_atTop_of_isGreatest_sub_inv_mul (fun γ hγ ↦ h H γ hγ)
+    (fun Q hQ ↦ sub_nonneg.2 (hmin Q hQ)) ⟨?_, fun b hb ↦ ?_⟩
+  -- no pricing law has a mean above the superhedging capital
+  · rintro _ ⟨Q, hQ, rfl⟩
+    have hlim : Tendsto (fun γ : ℝ ↦
+        (∫ ω, H ω ∂Q) - γ⁻¹ * ((klDiv Q P).toReal - (klDiv R₀ P).toReal)) atTop
+        (𝓝 (∫ ω, H ω ∂Q)) := by
+      simpa using (tendsto_inv_atTop_zero.mul_const _).const_sub (∫ ω, H ω ∂Q)
+    refine le_of_tendsto hlim ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with γ hγ
+    exact ((h H γ hγ).2 ⟨Q, hQ, rfl⟩).trans
+      (exponentialSellerPrice_le_superhedgingPriceForGains hP hq hpos hγ)
+  -- and positive pricing laws come arbitrarily close to it
+  · refine le_of_forall_lt fun a ha ↦ ?_
+    obtain ⟨_, ⟨p, ⟨hp, hpp⟩, rfl⟩, ha⟩ :=
+      (lt_isLUB_iff (superhedgingPriceForGains_isLUB_positive hq hpos H)).1 ha
     obtain ⟨R, hR, hmass⟩ := exists_isProbabilityMeasure_real_singleton hpp hp.2.1
     have hK := klDiv_ne_top_of_finite_fullSupport (Q := R) hP
     have hqReal : (fun ω ↦ R.real {ω}) ∈ pricingProbVectorsForGains G := by
@@ -312,21 +366,7 @@ theorem tendsto_exponentialSellerPrice_atTop
       ⟨hR, hK, fun k hk ↦ ⟨Integrable.of_finite, hFair k hk⟩⟩
     have hi : (∫ ω, H ω ∂R) = ∑ ω, p ω * H ω := by
       simp only [integral_fintype (μ := R) (f := H) Integrable.of_finite, smul_eq_mul, hmass]
-    have hlim : Tendsto (fun γ : ℝ ↦ (∫ ω, H ω ∂R) - γ⁻¹ * (klDiv R P).toReal) atTop
-        (𝓝 (∫ ω, H ω ∂R)) := by
-      simpa only [zero_mul, sub_zero] using
-        (tendsto_const_nhds.sub (tendsto_inv_atTop_zero.mul_const (klDiv R P).toReal))
-    have ha' : a < ∫ ω, H ω ∂R := hi.symm ▸ ha
-    filter_upwards [eventually_gt_atTop (0 : ℝ), (tendsto_order.1 hlim).1 a ha'] with γ hγ hlo
-    refine hlo.trans_le ?_
-    have hup := exponentialDual_le_hedgedEntropicRisk hγ (P := P) (G := G) (H := H)
-      ⟨0, G.zero_mem, Integrable.of_finite⟩ hR' Integrable.of_finite
-    have hb := hedgedEntropicRisk_le_entropicRisk (H := 0) hP hq hpos hγ G.zero_mem
-    have hb₀ : hedgedEntropicRisk P G 0 γ ≤ 0 := by simpa [entropicRisk] using hb
-    unfold exponentialSellerPrice
-    linarith
-  · filter_upwards [eventually_gt_atTop (0 : ℝ)] with γ hγ
-    exact (exponentialSellerPrice_le_superhedgingPriceForGains hP hq hpos hγ).trans_lt hb
+    exact (hi.symm ▸ ha : a < ∫ ω, H ω ∂R).trans_le (hb ⟨R, hR', rfl⟩)
 
 /-- At infinite risk aversion the bid approaches the negative superhedging capital
 of the reversed liability. -/

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.Market
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # The zero-coupon bond price
@@ -37,11 +38,15 @@ deterministic bond formulas are tied to it in `Models/Rates/DeterministicMarket.
 * `bondPrice_deterministic`: a deterministic discount factor gives `P(t, T) = D T / D t`.
 * `Market.priceAt_pay_one_of_numeraire`: with a deterministic numéraire `f`, the market's price at
   `t` of one unit paid at `T` is `f t / f T`.
+* `Market.priceAt_zeroCouponBond_self`: the zero-coupon bond is worth `1` at maturity.
+* `Market.neg_log_priceAt_zeroCouponBond_div`, `Market.tendsto_integral_div_sub`: under a
+  continuous deterministic short rate, the yield is the average short rate and tends to it.
 
 ## References
 
 * [D. Brigo and F. Mercurio, *Interest Rate Models --- Theory and Practice*][BrigoMercurio2006],
   sec. 1.2
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], §4.2
 
 ## Tags
 
@@ -122,5 +127,35 @@ theorem priceAt_pay_one_of_numeraire {M : Market ι Ω} {f : ℝ≥0 → ℝ}
   funext ω
   have h0 : f 0 ≠ 0 := (hf 0 ω ▸ M.numeraire_pos 0 ω).ne'
   exact div_div_div_cancel_left' _ _ h0
+
+/-- **Pull to par**: with a random numéraire, the zero-coupon bond is worth `1` at maturity. -/
+theorem priceAt_zeroCouponBond_self (M : Market ι Ω) (Q : Measure Ω) [IsFiniteMeasure Q]
+    (T : ℝ≥0) (hD : Integrable (M.deflator T) Q) :
+    M.priceAt Q T (zeroCouponBond T) = fun _ ↦ 1 := by
+  rw [← bondPrice_deflator_eq_priceAt]
+  funext ω
+  simp only [bondPrice]
+  rw [condExp_of_stronglyMeasurable (M.𝓕.le T) (M.stronglyMeasurable_deflator T) hD]
+  exact div_self (M.deflator_pos T ω).ne'
+
+/-- Under a deterministic continuous short rate, the continuously compounded yield of the
+zero-coupon bond is the average short rate to maturity. -/
+theorem neg_log_priceAt_zeroCouponBond_div {M : Market ι Ω} {r : ℝ → ℝ} (hr : Continuous r)
+    (hM : ∀ (s : ℝ≥0) ω, M.numeraire s ω = Real.exp (∫ u in (0 : ℝ)..s, r u))
+    (Q : Measure Ω) [IsFiniteMeasure Q] (t T : ℝ≥0) (ω : Ω) :
+    -Real.log (M.priceAt Q t (zeroCouponBond T) ω) / ((T : ℝ) - t)
+      = (∫ u in (t : ℝ)..T, r u) / ((T : ℝ) - t) := by
+  simp only [priceAt_pay_one_of_numeraire
+    (f := fun s : ℝ≥0 ↦ Real.exp (∫ u in (0 : ℝ)..s, r u)) hM Q t T]
+  rw [← Real.exp_sub, Real.log_exp, neg_sub,
+    intervalIntegral.integral_interval_sub_left (hr.intervalIntegrable _ _)
+      (hr.intervalIntegrable _ _)]
+
+/-- The average of a continuous short rate over `[t, T]` tends to the short rate at `t`. -/
+theorem tendsto_integral_div_sub {r : ℝ → ℝ} (hr : Continuous r) (t : ℝ) :
+    Filter.Tendsto (fun T ↦ (∫ u in t..T, r u) / (T - t)) (nhdsWithin t {t}ᶜ) (nhds (r t)) := by
+  refine (hasDerivAt_iff_tendsto_slope.1 (hr.integral_hasStrictDerivAt t t).hasDerivAt).congr
+    fun T ↦ ?_
+  rw [slope_def_field, intervalIntegral.integral_same, sub_zero]
 
 end MathFinLib.Market

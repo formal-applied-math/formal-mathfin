@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Gaussian.MalliavinDerivative

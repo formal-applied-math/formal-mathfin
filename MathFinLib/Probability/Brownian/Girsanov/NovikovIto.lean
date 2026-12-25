@@ -8,8 +8,8 @@ module
 public import MathFinLib.Probability.Brownian.Girsanov.NovikovCore
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovPredictableTheta
 public import MathFinLib.Probability.Analysis.TimeClamp
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ProcessIsometry
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralRiemannBridgeAdapted
 
 /-!

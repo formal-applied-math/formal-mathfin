@@ -150,11 +150,11 @@ theorem existsUnique_pricingLaw (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) :
     let M := market μ hWmeas S_0 m r σ
     ∃! ν, ∃ R, M.IsPricingMeasure T R ∧ R.trim (M.𝓕.le T) = ν := by
   intro M
+  have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
   have hG : M.IsPricingMeasure T (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) :=
     isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl
-  refine ⟨_, ⟨_, hG, rfl⟩, ?_⟩
-  rintro ν ⟨R, hR, rfl⟩
-  exact trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ le_rfl hR
+  exact (hG.existsUnique_pricingLaws (continuousOn_deflated_market hWmeas hWcont)
+    fun _ hR ↦ trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ le_rfl hR).1
 
 /-- Every equivalent local martingale law induces the same law on the Brownian information at
 maturity. -/
@@ -163,10 +163,10 @@ theorem existsUnique_localPricingLaw (hS₀ : S_0 ≠ 0) (hσ : σ ≠ 0) :
     ∃! ν, ∃ R ∈ M.localPricingLaws T, R.trim (M.𝓕.le T) = ν := by
   intro M
   have : IsProbabilityMeasure M.P := inferInstanceAs (IsProbabilityMeasure μ)
-  exact (existsUnique_pricingLaw_iff_existsUnique_localPricingLaw
-    (continuousOn_deflated_market hWmeas hWcont)
-    ⟨_, isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl⟩).mp
-      (existsUnique_pricingLaw hW hWmeas hWcont hS₀ hσ)
+  have hG : M.IsPricingMeasure T (constGirsanovMeasure hW hWmeas ((m - r) / σ) T) :=
+    isPricingMeasure_constGirsanovMeasure hW hWmeas hσ le_rfl
+  exact (hG.existsUnique_pricingLaws (continuousOn_deflated_market hWmeas hWcont)
+    fun _ hR ↦ trim_eq_of_isPricingMeasure hW hWmeas hWcont hS₀ hσ le_rfl hR).2
 
 /-- All pricing measures give the same value to any fixed-dated contract whose
 observations and payments are known at maturity. A price has its financial

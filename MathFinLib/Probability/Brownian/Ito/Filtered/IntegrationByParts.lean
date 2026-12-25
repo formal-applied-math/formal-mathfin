@@ -8,7 +8,7 @@ module
 public import BrownianMotion.Auxiliary.ConvergenceInMeasure
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonRiemann
+public import MathFinLib.Probability.Brownian.Ito.Filtered.RiemannSums
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 public import MathFinLib.Probability.Martingales.DriftPath

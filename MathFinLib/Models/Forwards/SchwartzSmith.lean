@@ -93,7 +93,7 @@ Wiener integrals against independent motions are independent
 * `schwartzSmithFuturesPrice_eq_spotMean` — the zero-rate market corollary: the futures
   price (defined as the `Market.price` of the spot delivered at `T`) is the spot mean closed
   form, under a pricing measure.
-* `norm_vasicekKernelLp_sq`, `vasicekKernelLp_integral_sq` (in `VasicekMarketPriceOfRisk`) —
+* `norm_ouKernelLp_sq`, `ouKernelLp_integral_sq` (in `VasicekMarketPriceOfRisk`) —
   the Vasicek kernel's $L^2$ norm square, public.
 
 ## References
@@ -158,27 +158,27 @@ private lemma deterministic_zero_eq (κ x₀ : ℝ) (t : ℝ≥0) :
   simp [HullWhite.deterministic, mul_comm]
 
 /-- The mass of the Vasicek kernel over `(0, T]`, `integral_exp_neg_mul_sub` as a set integral. -/
-private lemma integral_vasicekKernel_eq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0) :
-    ∫ s in Set.Ioc (0 : ℝ) ((T : ℝ)), vasicekKernel κ (T : ℝ) s ∂volume
+private lemma integral_ouKernel_eq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0) :
+    ∫ s in Set.Ioc (0 : ℝ) ((T : ℝ)), ouKernel κ (T : ℝ) s ∂volume
       = vasicekBondB κ (T : ℝ) := by
   rw [← intervalIntegral.integral_of_le T.coe_nonneg]
   exact integral_exp_neg_mul_sub κ T hκ
 
 private lemma inner_kernel_stepIndicator (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ⟪vasicekKernelLp κ hκ.le t, stepIndicatorLp t (StepIndex.whole t)⟫_ℝ
+    ⟪ouKernelLp κ hκ.le t, stepIndicatorLp t (StepIndex.whole t)⟫_ℝ
       = vasicekBondB κ (t : ℝ) := by
-  rw [real_inner_comm, inner_stepIndicatorLp_whole, vasicekKernelLp,
-    MeasureTheory.integral_congr_ae (MemLp.coeFn_toLp (vasicekKernel_memLp κ hκ.le t))]
-  exact integral_vasicekKernel_eq κ hκ.ne' t
+  rw [real_inner_comm, inner_stepIndicatorLp_whole, ouKernelLp,
+    MeasureTheory.integral_congr_ae (MemLp.coeFn_toLp (ouKernel_memLp κ hκ.le t))]
+  exact integral_ouKernel_eq κ hκ.ne' t
 
 /-- The variance quadratic form at the kernel level: `A²‖k‖² + 2AB⟪k,w⟫ + B²‖w‖²` is the norm
 square of `A•k + B•w`, so it is nonnegative. -/
 private lemma kernelQuad_nonneg (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (A B : ℝ) :
     0 ≤ A ^ 2 * vasicekSDEVariance 1 κ (t : ℝ)
       + 2 * (A * B) * (vasicekBondB κ (t : ℝ)) + B ^ 2 * (t : ℝ) := by
-  have h := norm_smul_add_smul_sq_real A B (vasicekKernelLp κ hκ.le t)
+  have h := norm_smul_add_smul_sq_real A B (ouKernelLp κ hκ.le t)
     (stepIndicatorLp t (StepIndex.whole t))
-  rw [norm_vasicekKernelLp_sq hκ t, inner_kernel_stepIndicator κ hκ t,
+  rw [norm_ouKernelLp_sq hκ t, inner_kernel_stepIndicator κ hκ t,
     norm_stepIndicatorLp_whole_sq t] at h
   rw [← h]
   positivity
@@ -225,7 +225,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
             + 2 * (a * b) * (ρ * σ₁ * σ₂ * vasicekBondB κ (t : ℝ))
             + b ^ 2 * σ₂ ^ 2 * (t : ℝ)).toNNReal)) μ := by
   set k : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))) :=
-    vasicekKernelLp κ hκ.le t with hkeq
+    ouKernelLp κ hκ.le t with hkeq
   set w : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))) :=
     stepIndicatorLp t (StepIndex.whole t) with hweq
   set A : ℝ := a * σ₁
@@ -233,7 +233,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
   set C : ℝ := b * Real.sqrt (1 - ρ ^ 2) * σ₂
   set c₀ : ℝ := a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ))
   have hk2 : ‖k‖ ^ 2 = vasicekSDEVariance 1 κ (t : ℝ) := by
-    rw [hkeq]; exact norm_vasicekKernelLp_sq hκ t
+    rw [hkeq]; exact norm_ouKernelLp_sq hκ t
   have hkw : ⟪k, w⟫_ℝ = vasicekBondB κ (t : ℝ) := by
     rw [hkeq, hweq]; exact inner_kernel_stepIndicator κ hκ t
   have hw2 : ‖w‖ ^ 2 = (t : ℝ) := by rw [hweq]; exact norm_stepIndicatorLp_whole_sq t

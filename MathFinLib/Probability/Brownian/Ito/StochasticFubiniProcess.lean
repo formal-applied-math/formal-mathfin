@@ -7,8 +7,8 @@ module
 
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
 public import MathFinLib.Probability.Analysis.JointVersion
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonContinuous
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPathCLM
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PathCLM
 
 /-!
 # Stochastic Fubini for the Itô integral process
@@ -30,7 +30,7 @@ and density of a countable set of times.
 `stochFubini_exists_versions` removes the hypotheses on the versions. The continuous
 modification `itoContinuousMod (φ u)` is chosen for each `u` separately, so it is not measurable in
 `u`; instead the path of the Itô integral is made a *linear* object, `itoPathCLM : L²(trim_T) →L
-Lp C([0, T], ℝ) 2 μ` (`CommonPathCLM`, with norm at most `2` by Doob's `L²` inequality), the
+Lp C([0, T], ℝ) 2 μ` (`PathCLM`, with norm at most `2` by Doob's `L²` inequality), the
 family `u ↦ itoPathCLM (φ u)` is an `Lp`-valued family, and `Lp.exists_jointVersion_ae` gives it a
 jointly strongly measurable version `f : A × Ω → C([0, T], ℝ)`. Then `X u t ω := f (u, ω) t` is
 jointly measurable, continuous in `t` for **every** `(u, ω)`, a version of the integral process of

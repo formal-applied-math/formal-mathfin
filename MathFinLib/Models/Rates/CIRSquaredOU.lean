@@ -71,7 +71,7 @@ rate in its Wiener representation at mean level `0`, speed `k/2`, volatility `s`
 noncomputable def ouProcess (hB : IsPreBrownianReal B μ) (k s x0 : ℝ)
     (hk : 0 < k) (t : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekSDEMean x0 0 (k / 2) t
-    + s * wienerIntegralLp B hB t (vasicekKernelLp (k / 2) (half_pos hk).le t) ω
+    + s * wienerIntegralLp B hB t (ouKernelLp (k / 2) (half_pos hk).le t) ω
 
 /-- The OU second moment `𝔼[X_t²] = x₀²e^{−kt} + (s²/k)(1 − e^{−kt})`, from the Gaussian
 law `vasicekShortRate_hasLaw_gaussian`. -/
@@ -94,7 +94,7 @@ theorem ouProcess_integral_sq (hB : IsPreBrownianReal B μ) {k : ℝ} (hk : 0 < 
 theorem ouProcess_sq_integrable (hB : IsPreBrownianReal B μ) {k : ℝ} (hk : 0 < k)
     (s x0 : ℝ) (t : ℝ≥0) :
     Integrable (fun ω ↦ (ouProcess hB k s x0 hk t ω) ^ 2) μ := by
-  have h1 : MemLp (wienerIntegralLp B hB t (vasicekKernelLp (k / 2) (half_pos hk).le t)) 2 μ :=
+  have h1 : MemLp (wienerIntegralLp B hB t (ouKernelLp (k / 2) (half_pos hk).le t)) 2 μ :=
     Lp.memLp _
   have h2 := (memLp_const (vasicekSDEMean x0 0 (k / 2) t)).add (h1.const_mul s)
   exact h2.integrable_sq

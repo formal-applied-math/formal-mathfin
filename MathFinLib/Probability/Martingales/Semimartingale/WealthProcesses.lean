@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.MaximalInProbability
 public import MathFinLib.Probability.Analysis.SubsequenceInMeasure
+public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Martingales.Semimartingale.EmeryTopology
 
 /-!
@@ -817,14 +818,8 @@ private lemma tendsto_measure_exists_le_sub {α : Type*} {L : Filter α} [L.IsCo
   rw [Real.dist_eq, sub_zero]
   exact le_abs_self _
 
-/-- A real number cut off at `-1` and `1`. -/
-private def clip (x : ℝ) : ℝ := max (-1) (min 1 x)
-
-private lemma abs_clip_le (x : ℝ) : |clip x| ≤ 1 :=
-  abs_le.2 ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
-
-private lemma clip_eq {θ x y δ e : ℝ} (hδ : 0 < δ) (h0 : θ ∈ Icc (0 : ℝ) 1) (he : 0 < e)
-    (hy : e < y) (hx : |x - y| < δ * e) : δ * clip (θ * (x / y - 1) / δ) = θ * (x / y - 1) := by
+private lemma mul_clampM_eq {θ x y δ e : ℝ} (hδ : 0 < δ) (h0 : θ ∈ Icc (0 : ℝ) 1) (he : 0 < e)
+    (hy : e < y) (hx : |x - y| < δ * e) : δ * clampM 1 (θ * (x / y - 1) / δ) = θ * (x / y - 1) := by
   have hy0 : 0 < y := he.trans hy
   have h1 : |x / y - 1| ≤ δ := by
     rw [div_sub_one hy0.ne', abs_div, abs_of_pos hy0, div_le_iff₀ hy0]
@@ -832,7 +827,7 @@ private lemma clip_eq {θ x y δ e : ℝ} (hδ : 0 < δ) (h0 : θ ∈ Icc (0 : �
   have h2 : |θ * (x / y - 1) / δ| ≤ 1 := by
     rw [abs_div, abs_of_pos hδ, div_le_one hδ, abs_mul, abs_of_nonneg h0.1]
     exact (mul_le_of_le_one_left (abs_nonneg _) h0.2).trans h1
-  rw [clip, min_eq_right (abs_le.1 h2).2, max_eq_right (abs_le.1 h2).1, mul_div_cancel₀ _ hδ.ne']
+  rw [clampM_eq_self h2, mul_div_cancel₀ _ hδ.ne']
 
 /-- Among the events `B 0, B 1, …`: the number `n < N` of the first one, or `n = N` if none of them
 occurs before `N`. -/
@@ -914,11 +909,11 @@ private lemma tendsto_measure_le_gain_sub (h : IsWealthProcessSet 𝓕 P T 𝒳)
     (h.adapted Z (hX i.1.2)) k).measurable
   have hθm (k : ℕ) := (w.measurable k).measurable
   have hclip {m : MeasurableSpace Ω} {f : Ω → ℝ} (hf : Measurable[m] f) :
-      Measurable[m] fun ω ↦ clip (f ω) := measurable_const.max (measurable_const.min hf)
-  have hind (A : Set Ω) (f : Ω → ℝ) (ω : Ω) : |A.indicator (fun ω ↦ clip (f ω)) ω| ≤ 1 := by
+      Measurable[m] fun ω ↦ clampM 1 (f ω) := (measurable_clampM 1).comp hf
+  have hind (A : Set Ω) (f : Ω → ℝ) (ω : Ω) : |A.indicator (fun ω ↦ clampM 1 (f ω)) ω| ≤ 1 := by
     by_cases hω : ω ∈ A
     · rw [indicator_of_mem hω]
-      exact abs_clip_le _
+      exact clampM_abs_le zero_le_one _
     · rw [indicator_of_notMem hω, abs_zero]
       exact zero_le_one
   -- the events that one of the two processes is small
@@ -927,11 +922,11 @@ private lemma tendsto_measure_le_gain_sub (h : IsWealthProcessSet 𝓕 P T 𝒳)
     (measurableSet_le (hYm k) measurable_const).union (measurableSet_le (hZm k) measurable_const)
   have hBc (k : ℕ) := (w.measurableSet_occ hB k).compl
   have h5 := hw Z (hX i.1.2) w (fun k ↦ (occ B k)ᶜ.indicator fun ω ↦
-      clip ((1 - w.weight k ω) * (w.wealth Y Z k ω / Z (w.time k) ω - 1) / δ))
+      clampM 1 ((1 - w.weight k ω) * (w.wealth Y Z k ω / Z (w.time k) ω - 1) / δ))
     (fun k ↦ (hclip (((measurable_const.sub (hθm k)).mul
       (((hWm k).div (hZm k)).sub_const 1)).div_const δ)).indicator (hBc k)) fun k ↦ hind _ _
   have h6 := hw Y (hX i.1.1) w (fun k ↦ (occ B k)ᶜ.indicator fun ω ↦
-      clip (w.weight k ω * (w.wealth Y Z k ω / Y (w.time k) ω - 1) / δ))
+      clampM 1 (w.weight k ω * (w.wealth Y Z k ω / Y (w.time k) ω - 1) / δ))
     (fun k ↦ (hclip (((hθm k).mul
       (((hWm k).div (hYm k)).sub_const 1)).div_const δ)).indicator (hBc k)) fun k ↦ hind _ _
   have h7 := measure_le_sum_after_le h hw (hX i.1.1) (hXp i.1.1) w hB
@@ -962,23 +957,23 @@ private lemma tendsto_measure_le_gain_sub (h : IsWealthProcessSet 𝓕 P T 𝒳)
     rw [sum_compl_occ hnl hocc] at n5 n6
     have e1 : ∑ k ∈ Finset.range n, (1 - w.weight k ω) *
         (w.wealth Y Z k ω / Z (w.time k) ω - 1) * (Z (w.time (k + 1)) ω - Z (w.time k) ω) =
-        δ * ∑ k ∈ Finset.range n, clip ((1 - w.weight k ω) *
+        δ * ∑ k ∈ Finset.range n, clampM 1 ((1 - w.weight k ω) *
           (w.wealth Y Z k ω / Z (w.time k) ω - 1) / δ) *
             (Z (w.time (k + 1)) ω - Z (w.time k) ω) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k hk ↦ ?_
       have hk := Finset.mem_range.1 hk
-      rw [← mul_assoc, clip_eq (θ := 1 - w.weight k ω) hδ (w.compl.mem k ω) he (hlarge k hk).2
+      rw [← mul_assoc, mul_clampM_eq (θ := 1 - w.weight k ω) hδ (w.compl.mem k ω) he (hlarge k hk).2
         (hWZ k (hk.le.trans hnl))]
     have e2 : ∑ k ∈ Finset.range n, w.weight k ω *
         (w.wealth Y Z k ω / Y (w.time k) ω - 1) * (Y (w.time (k + 1)) ω - Y (w.time k) ω) =
-        δ * ∑ k ∈ Finset.range n, clip (w.weight k ω *
+        δ * ∑ k ∈ Finset.range n, clampM 1 (w.weight k ω *
           (w.wealth Y Z k ω / Y (w.time k) ω - 1) / δ) *
             (Y (w.time (k + 1)) ω - Y (w.time k) ω) := by
       rw [Finset.mul_sum]
       refine Finset.sum_congr rfl fun k hk ↦ ?_
       have hk := Finset.mem_range.1 hk
-      rw [← mul_assoc, clip_eq hδ (w.mem k ω) he (hlarge k hk).1 (hWY k (hk.le.trans hnl))]
+      rw [← mul_assoc, mul_clampM_eq hδ (w.mem k ω) he (hlarge k hk).1 (hWY k (hk.le.trans hnl))]
     change _ = w.wealth Y Z n ω - Z (w.time n) ω - ∑ k ∈ Finset.range n, (1 - w.weight k ω) *
         (w.wealth Y Z k ω / Z (w.time k) ω - 1) * (Z (w.time (k + 1)) ω - Z (w.time k) ω) -
       ∑ k ∈ Finset.range n, w.weight k ω *

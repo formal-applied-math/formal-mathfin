@@ -73,7 +73,7 @@ Itô's formula makes functionals of `X` computable. Girsanov's theorem turns a d
 of measure, and martingale representation says every square-integrable claim on the Brownian
 filtration is an Itô integral, which is completeness.
 
-* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/Filtered/CommonIntegral.lean`), a
+* The integral: `itoIntegralCLM` (`Probability/Brownian/Ito/Filtered/ItoIntegral.lean`), a
   continuous linear map out of `L²` of the predictable integrands with the Itô isometry, for a
   Brownian motion relative to any filtration. The Brownian filtration is the instance
   `IsPreBrownianReal.isFilteredPreBrownian`.

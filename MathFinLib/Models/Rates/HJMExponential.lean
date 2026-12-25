@@ -102,16 +102,16 @@ theorem forward_eq {t u : ℝ≥0} (htu : t ≤ u) (htH : t ≤ H) :
       σ ^ 2 / (2 * κ ^ 2) * (1 - Real.exp (-(κ * ((u : ℝ) - t)))) ^ 2 +
       Real.exp (-(κ * ((u : ℝ) - t))) * vasicekDiffusionTerm hB κ σ hκ.le t ω := by
   let c := Real.exp (-(κ * ((u : ℝ) - t))) * σ
-  let f := vasicekKernelLp κ hκ.le t
+  let f := ouKernelLp κ hκ.le t
   have hf : ⇑(c • f) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]
-      fun s ↦ c * vasicekKernel κ t s := by
-    filter_upwards [Lp.coeFn_smul c f, vasicekKernelLp_coeFn κ hκ.le t] with s hs he
+      fun s ↦ c * ouKernel κ t s := by
+    filter_upwards [Lp.coeFn_smul c f, ouKernelLp_coeFn κ hκ.le t] with s hs he
     rw [hs, Pi.smul_apply, smul_eq_mul, show f s = _ from he]
   have hI := WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH (M.volLp u)
     (c • f) _ hf (by
       filter_upwards [M.volLp_ae u] with p hp hs
       rw [hp, h.vol _ _ _ (hs.trans htu)]
-      dsimp [c, vasicekKernel]
+      dsimp [c, ouKernel]
       rw [mul_comm _ σ, mul_assoc, ← Real.exp_add]
       congr 2
       ring)

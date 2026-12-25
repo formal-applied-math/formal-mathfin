@@ -152,23 +152,6 @@
       }
     },
     {
-      "id": "mf-lognormal-cov-differential",
-      "name": "Lognormal-Gaussian Change of Variables (Differential)",
-      "description": "The library's formula for the Black–Scholes terminal density, f(K) = ϕ(d_2(K))/(K·σ·√T) (lognormalTerminalPDF), satisfies f(K)·K·σ·√T = ϕ(d_2(K)) for K, σ, T > 0. This is the definition of f with the denominator cleared. That f is the density of the price is mf-black-scholes-price-law, and the change of variables for the law of Seʸ is mf-price-law-change-of-variables.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.BreedenLitzenberger\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem lognormalTerminalPDF_change_of_variables_thm\n    {S_0 r σ T K : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :\n    MathFinLib.lognormalTerminalPDF S_0 r σ T K * (K * σ * Real.sqrt T) =\n      gaussianPDFReal 0 1 (bsd2 S_0 K r σ T) :=\n  MathFinLib.lognormalTerminalPDF_change_of_variables hK hσ hT\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Lognormal-gaussian change of variables (BS density jacobian)",
-        "citations": [],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-calendar-arbitrage-total-variance",
       "name": "Calendar-Spread Arbitrage: Calls Rise with Maturity iff Total Variance Does",
       "domain": "mathematical_finance",

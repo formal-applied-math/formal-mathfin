@@ -1,0 +1,251 @@
+/-
+Copyright (c) 2026 Granville Gu. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Granville Gu
+-/
+module
+
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ContinuousModification
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
+public import MathFinLib.Probability.Analysis.AeTrim
+public import Mathlib.MeasureTheory.Function.LpSeminorm.Trim
+
+/-!
+# Common Lift
+
+The norm-preserving inclusion of predictable `L²` kernels under enlargement of
+the filtration. When the driver is Brownian in each filtration, lifting a kernel
+preserves its full-horizon and finite-horizon integrals, including the continuous
+process on a finite horizon.
+
+## Main definitions
+
+* `lpLiftOfMeasureLI`
+* `lpLiftLI`
+* `simpleLift`
+* `boundedSimpleLift`
+
+## Main results
+
+* `integralL2_commutes`
+* `integral_commutes`
+* `process_commutes`
+* `continuousMod_commutes`
+
+## References
+
+* [I. Karatzas and S. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991]
+
+## Tags
+
+Brownian motion, stochastic integration, MSC 60H05
+-/
+
+@[expose] public section
+
+open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
+noncomputable section
+namespace MathFinLib.FilteredIto.CommonLift
+open MeasureTheory ProbabilityTheory
+open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
+      MathFinLib.FilteredIto.CommonIntegral
+open scoped NNReal ENNReal
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+  {ℱ₁ ℱ₂ : Filtration ℝ≥0 mΩ}
+
+theorem predictable_le (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) : ℱ₁.predictable ≤ ℱ₂.predictable := by
+  apply MeasurableSpace.generateFrom_mono
+  rintro s (⟨A, hA, rfl⟩ | ⟨t, A, hA, rfl⟩)
+  · exact Or.inl ⟨A, hle 0 A hA, rfl⟩
+  · exact Or.inr ⟨t, A, hle t A hA, rfl⟩
+
+theorem natural_le {B : ℝ≥0 → Ω → ℝ} (hB : IsFilteredPreBrownian B ℱ₂ μ) :
+    ∀ t, MathFinLib.ItoIntegralL2.natFiltration hB.measurable_eval t ≤ ℱ₂ t := by
+  intro t
+  apply iSup₂_le
+  intro s hst
+  exact (measurable_iff_comap_le.mp (hB.stronglyAdapted s).measurable).trans (ℱ₂.mono hst)
+
+theorem predictable_mono (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {X : ℝ≥0 → Ω → ℝ}
+    (hX : IsStronglyPredictable ℱ₁ X) : IsStronglyPredictable ℱ₂ X :=
+  (show StronglyMeasurable[ℱ₁.predictable] (Function.uncurry X) from hX).mono
+    (predictable_le hle)
+
+/-- Under enlargement of the filtration the identity preserves the measure from the larger
+predictable σ-algebra to the smaller one. -/
+theorem measurePreserving_id_predictable (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
+    @MeasurePreserving (ℝ≥0 × Ω) (ℝ≥0 × Ω) ℱ₂.predictable ℱ₁.predictable id
+      ((ν.prod μ).trim ℱ₂.predictable_le_prod) ((ν.prod μ).trim ℱ₁.predictable_le_prod) :=
+  @MeasurePreserving.mk _ _ ℱ₂.predictable ℱ₁.predictable _ _ _
+    (measurable_id'' (predictable_le hle))
+    ((trim_eq_map (predictable_le hle)).symm.trans trim_trim)
+
+/-- Linear isometry implementing enlargement of the predictable `L²` space for a time measure:
+composition with the identity, `Lp.compMeasurePreservingₗᵢ`. -/
+def lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0) :
+    Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod) →ₗᵢ[ℝ]
+      Lp ℝ 2 ((ν.prod μ).trim ℱ₂.predictable_le_prod) :=
+  @Lp.compMeasurePreservingₗᵢ (ℝ≥0 × Ω) ℝ ℱ₂.predictable 2 _ _ (ℝ≥0 × Ω) ℱ₁.predictable _ ℝ _ _ _ _
+    id (by exact measurePreserving_id_predictable hle ν)
+
+private theorem coeFn_lpLiftOfMeasureLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (ν : Measure ℝ≥0)
+    (f : Lp ℝ 2 ((ν.prod μ).trim ℱ₁.predictable_le_prod)) :
+    (lpLiftOfMeasureLI hle ν f : ℝ≥0 × Ω → ℝ) =ᵐ[(ν.prod μ).trim ℱ₂.predictable_le_prod] f :=
+  @Lp.coeFn_compMeasurePreserving (ℝ≥0 × Ω) ℝ ℱ₂.predictable 2 _ _ (ℝ≥0 × Ω) ℱ₁.predictable _ id f
+    (measurePreserving_id_predictable hle ν)
+
+theorem memLp_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    MemLp (f : ℝ≥0 × Ω → ℝ) 2 (trimMeasureT (μ := μ) T ℱ₂) :=
+  (Lp.memLp (lpLiftOfMeasureLI hle (timeMeasureT T) f)).ae_eq (coeFn_lpLiftOfMeasureLI hle _ f)
+
+/-- Linear isometry implementing enlargement on the finite horizon. -/
+def lpLiftLI (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁) →ₗᵢ[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₂) :=
+  lpLiftOfMeasureLI hle (timeMeasureT T)
+
+/-- Inclusion of a predictable L² kernel under enlargement of the filtration. -/
+def lpLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₂) := lpLiftLI hle T f
+
+theorem coeFn_lpLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    (lpLift hle T f : ℝ≥0 × Ω → ℝ) =ᵐ[trimMeasureT (μ := μ) T ℱ₂] f :=
+  coeFn_lpLiftOfMeasureLI hle (timeMeasureT T) f
+
+theorem ae_lift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) {f g : ℝ≥0 × Ω → ℝ}
+    (hf : StronglyMeasurable[ℱ₁.predictable] f) (hg : StronglyMeasurable[ℱ₁.predictable] g)
+    (he : f =ᵐ[trimMeasureT (μ := μ) T ℱ₁] g) :
+    f =ᵐ[trimMeasureT (μ := μ) T ℱ₂] g :=
+  ((hf.mono (predictable_le hle)).ae_eq_trim_iff ℱ₂.predictable_le_prod
+    (hg.mono (predictable_le hle))).2 (ae_eq_of_ae_eq_trim he)
+
+theorem lpLift_add (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (f g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    lpLift hle T (f + g) = lpLift hle T f + lpLift hle T g :=
+  map_add (lpLiftLI hle T) f g
+
+theorem lpLift_smul (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0) (a : ℝ)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    lpLift hle T (a • f) = a • lpLift hle T f :=
+  map_smul (lpLiftLI hle T) a f
+
+theorem norm_lpLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) : ‖lpLift hle T f‖ = ‖f‖ :=
+  (lpLiftLI hle T).norm_map f
+
+/-- The same elementary process viewed on the larger filtration. -/
+def simpleLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (V : SimpleProcess ℝ ℱ₁) : SimpleProcess ℝ ℱ₂ where
+  valueBot := V.valueBot
+  value := V.value
+  le_of_mem_support_value := V.le_of_mem_support_value
+  measurable_valueBot := V.measurable_valueBot.mono (hle 0) le_rfl
+  measurable_value' p _ := (V.measurable_value p).mono (hle p.1) le_rfl
+  bounded_valueBot := V.bounded_valueBot
+  bounded_value := V.bounded_value
+
+theorem simpleLift_coe (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (V : SimpleProcess ℝ ℱ₁) :
+    (simpleLift hle V : ℝ≥0 → Ω → ℝ) = V := rfl
+
+variable [IsProbabilityMeasure μ]
+
+/-- Lift a horizon-bounded elementary process without changing its bands. -/
+def boundedSimpleLift (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {T : ℝ≥0}
+    (V : TBoundedSP T ℱ₁) : TBoundedSP T ℱ₂ :=
+  ⟨simpleLift hle V.val, V.property⟩
+
+theorem lpLift_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
+    (V : TBoundedSP T ℱ₁) :
+    lpLift hle T (simpleAssemblyT (μ := μ) T ℱ₁ V) =
+      simpleAssemblyT (μ := μ) T ℱ₂ (boundedSimpleLift hle V) := by
+  have he := ae_lift hle T (Lp.stronglyMeasurable (simpleAssemblyT (μ := μ) T ℱ₁ V))
+    V.val.isStronglyPredictable (memLp_uncurry_trimMeasureT (μ := μ) T ℱ₁ V.val).coeFn_toLp
+  apply Lp.ext
+  filter_upwards [coeFn_lpLift hle T (simpleAssemblyT (μ := μ) T ℱ₁ V), he,
+    (memLp_uncurry_trimMeasureT (μ := μ) T ℱ₂ (boundedSimpleLift hle V).val).coeFn_toLp]
+    with z hl he hr
+  exact hl.trans (he.trans hr.symm)
+
+private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t)
+    (V : SimpleProcess ℝ ℱ₁) :
+    lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V) =
+      CommonL2.simpleAssembly (simpleLift hle V) := by
+  have he : CommonL2.simpleAssembly (μ := μ) V
+      =ᵐ[(timeMeasure.prod μ).trim ℱ₂.predictable_le_prod] Function.uncurry V :=
+    ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
+      (CommonL2.memLp_uncurry_trim (μ := μ) V).coeFn_toLp
+  apply Lp.ext
+  exact (coeFn_lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V)).trans
+    (he.trans (CommonL2.memLp_uncurry_trim (simpleLift hle V)).coeFn_toLp.symm)
+
+/-- A kernel predictable on the smaller filtration has the same full-horizon integral
+on either filtration when the driver is Brownian in both. -/
+theorem integralL2_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
+    (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ)
+    (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ₁.predictable_le_prod)) :
+    itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure f) = itoIntegralL2 hB₁ f := by
+  refine congrFun ((simpleAssembly_denseRange (μ := μ) (ℱ := ℱ₁)).equalizer
+    ((itoIntegralL2 hB₂).continuous.comp (lpLiftOfMeasureLI hle timeMeasure).continuous)
+    (itoIntegralL2 hB₁).continuous (funext fun V ↦ ?_)) f
+  change itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure
+    (CommonL2.simpleAssembly V)) =
+      itoIntegralL2 hB₁ (CommonL2.simpleAssembly V)
+  rw [lpLiftOfMeasureLI_simpleAssembly, itoIntegralL2_simpleAssembly, itoIntegralL2_simpleAssembly]
+  rfl
+
+theorem integral_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
+    (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    itoIntegralCLM hB₂ T (lpLift hle T f) = itoIntegralCLM hB₁ T f := by
+  have he : (fun g => itoIntegralCLM hB₂ T (lpLift hle T g)) =
+      (fun g => itoIntegralCLM hB₁ T g) := by
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
+      ((itoIntegralCLM hB₂ T).continuous.comp (lpLiftLI hle T).continuous)
+      (itoIntegralCLM hB₁ T).continuous
+    funext V
+    change itoIntegralCLM hB₂ T (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
+      itoIntegralCLM hB₁ T (simpleAssemblyT T ℱ₁ V)
+    rw [lpLift_simpleAssembly, itoIntegralCLM_simpleAssembly, itoIntegralCLM_simpleAssembly]
+    rfl
+  exact congrFun he f
+
+theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
+    (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ) (T t : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T f) =
+      CommonProcessGeneral.itoProcessCLM hB₁ T t f := by
+  have he : (fun g => CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T g)) =
+      (fun g => CommonProcessGeneral.itoProcessCLM hB₁ T t g) := by
+    apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
+      ((CommonProcessGeneral.itoProcessCLM hB₂ T t).continuous.comp
+            (lpLiftLI hle T).continuous)
+      (CommonProcessGeneral.itoProcessCLM hB₁ T t).continuous
+    funext V
+    change CommonProcessGeneral.itoProcessCLM hB₂ T t
+      (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
+        CommonProcessGeneral.itoProcessCLM hB₁ T t (simpleAssemblyT T ℱ₁ V)
+    rw [lpLift_simpleAssembly, CommonProcessGeneral.itoProcessCLM_simpleAssemblyT,
+      CommonProcessGeneral.itoProcessCLM_simpleAssemblyT]
+    rfl
+  exact congrFun he f
+
+/-- The continuous integral on `[0,T]` is unchanged almost surely at all times together
+when its integrand is lifted to a larger filtration in which the driver is still Brownian. -/
+theorem continuousMod_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
+    (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ)
+    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0)
+    (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T,
+      CommonContinuous.itoContinuousMod T B (lpLift hle T f) t ω =
+        CommonContinuous.itoContinuousMod T B f t ω := by
+  refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn T
+    (CommonContinuous.itoContinuousMod_continuousOn hB₂ T hBc _)
+    (CommonContinuous.itoContinuousMod_continuousOn hB₁ T hBc _) ?_
+  intro t ht
+  filter_upwards [CommonContinuous.itoContinuousMod_modification hB₂ T hBc
+    (lpLift hle T f) ht, CommonContinuous.itoContinuousMod_modification hB₁ T hBc f ht] with ω h₂ h₁
+  rw [h₂, h₁, process_commutes hle hB₁ hB₂]
+
+end MathFinLib.FilteredIto.CommonLift

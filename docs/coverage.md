@@ -901,7 +901,7 @@ Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`.
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
-([`CommonIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean)); the
+([`ItoIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean)); the
 general construction is Granville Gu's. The second construction, for a Brownian motion on its own
 filtration, is deleted, and that case is the instance `IsPreBrownianReal.isFilteredPreBrownian`. The
 corpus entries on the integral, its brackets, Riemann sums, the characterisation of the stochastic
@@ -2852,7 +2852,7 @@ benchmarks/no_arbitrage.json. Four new modules in `Probability/Martingales/Semim
   integrals (`MathFinLib.ito_formula_continuous`) and for given decompositions
   (`MathFinLib.ito_formula_isSemimartingaleDecomposition`). From Föllmer's formula for one path
   comes also the formula for a state driven by finitely many Brownian motions, now on an open set too
-  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On`). The statement of
+  (`MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12`). The statement of
   `sc-ito-formula-local-c12` did not change. Its old proof, by mollification in time, is gone.
 - For a Brownian motion with continuous paths, the local Itô integral on `[0, T]` of a predictable,
   locally bounded process that is square integrable in time on every path is its integral in the
@@ -3842,7 +3842,7 @@ The first, the strong solution of a scalar Lipschitz equation on every horizon, 
 Granville Gu's.
 
 `sc-ito-process-bundled-martingale`, module
-`MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean` (`itoProcess_martingale`).
+`MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean` (`itoProcess_martingale`).
 Proved: for a general predictable `L²` integrand `φ`, the Itô integral process, with an
 `ℱ_t`-measurable representative of its `L²` class at each time, is a `Martingale` in Mathlib's sense
 for the filtration `ℱ`, at all times. `pricesGainsAtZero_self` is now derived through
@@ -3929,7 +3929,7 @@ martingale (only its mean), and any pathwise statement.
 
 One new `full` entry, since merged into `sc-ito-formula-random-start-family-exit`, which allows a
 random start (benchmarks/stochastic_calculus.json), module
-`MathFinLib/Probability/Brownian/Ito/Filtered/CommonItoLocal.lean` (`ito_formula_localised`); one
+`MathFinLib/Probability/Brownian/Ito/Filtered/ItoFormulaUnbounded.lean` (`ito_formula_localised`); one
 rescoped `full` entry, `sc-ito-two-state-two-drivers` (`ito_formula_stochasticIntegral`); and
 `sc-thm-7.5.2`, `reduced_core → full` (#48), whose proof is unchanged. `def:brownian-family` and
 `thm:ito-formula-2d` are tagged on the blueprint.
@@ -4338,8 +4338,9 @@ intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`, `log_schwartzSmithSpotMean_d
 the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral identity
 `schwartzSmithLogSpot_mean` at `t >= 0`) and the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift` (the derivative of `t ↦ E[ln S_t]` at every `t > 0`). The covariance and the
-log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
-are public in `VasicekSDEGaussian.lean`. The zero-rate market corollary is proved:
+log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel is
+`ouKernel` (`Probability/Brownian/Wiener/OUKernel.lean`), and the lemmas `ouKernelLp_integral_sq` and
+`norm_ouKernelLp_sq` in `VasicekSDEGaussian.lean` give its norm. The zero-rate market corollary is proved:
 `schwartzSmithMarket` is the one-date market on the log-spot law, `schwartzSmithMarket_isPricingMeasure`
 proves that law a pricing measure, and `schwartzSmithFuturesPrice` is defined as that
 `Market.price` (listed in `trunk.toml` prices), with `schwartzSmithFuturesPrice_eq_spotMean`
@@ -6317,7 +6318,7 @@ split by area. What each bridge proves, by area:
   (`mf-ou-hermite-modes-decay`).
 - **Commodities** (`commodities.json`). The storage forward with convenience yield and the
   Sraffa own rate derived from `forward_price_from_no_arbitrage`
-  (`mf-storage-forward-convenience-yield`, `mf-storage-forward-kink-invariant`,
+  (`mf-storage-forward-convenience-yield`,
   `mf-sraffa-own-rate-from-forward`); the one-step AR(1) residual of the OU short rate
   (`mf-ar1-ou-one-step-residual`; multi-step not formalized).
 - **Credit** (`credit.json`; issues #286, #289). The bivariate normal is now on Mathlib's Gaussian
@@ -6650,8 +6651,8 @@ in place of inline copies.
   `JumpDiffusionProcess` the expected realized variance is
   `(σ² + ΛE[J²])T + (b + ΛE[J])²T²/(n + 1)`
   (`JumpDiffusionProcess.integral_sum_sq_increment_equipartition`), which tends to `(σ² + ΛE[J²])T`
-  whatever the drift (`tendsto_integral_sum_sq_increment_equipartition`), the jump-diffusion
-  counterparts of `VarianceSwapEquipartition` and `VarianceSwapLimit`. So the log contract minus the
+  whatever the drift (`tendsto_integral_sum_sq_increment_equipartition`). Black–Scholes is the case
+  without jumps, from the same first identity (`VarianceSwapEquivalence`). So the log contract minus the
   expected realized variance per unit time tends to the jump bias, where Black–Scholes has `0`
   (`VarianceSwapEquivalence`); since corpus 535 this is stated on the process under one measure
   (the section above).
@@ -8908,7 +8909,7 @@ tagged).
 > `itoProcessL2Inf_isMartingale` through `condExp_sup_nulls`. This crowns the
 > pathwise-regularity layer (2026-06-26): the
 > L²-valued process `(φ●B)_t` has a **continuous modification on `[0,T]`**
-> (`Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, entry
+> (`Probability/Brownian/Ito/Filtered/ContinuousModification.lean`, entry
 > `sc-ito-general-continuous-modification`, **`full`**) — the first sample-path result for the
 > *general* integrand, via Degenne's continuous-time Doob maximal inequality + Borel–Cantelli
 > on a fast subsequence — upgraded to a genuine **continuous local martingale**
@@ -8957,13 +8958,13 @@ tagged).
 > `itoIntegralL2`, `Probability/Brownian/Ito/ItoIntegralL2Dense.lean`, entry
 > `sc-ito-infinite-horizon-isometry`) and **B3** (the elementary Itô integral as
 > a continuous **local martingale** — pathwise continuity + Degenne's
-> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/Filtered/CommonProcessLocalMartingale.lean`,
+> `Martingale.IsLocalMartingale`, `Probability/Brownian/Ito/Filtered/SimpleProcessLocalMartingale.lean`,
 > entry `sc-ito-simple-process-local-martingale`). The figures further below are
 > the historical 2026-05-20 audit record, kept as provenance.
 >
 > **Summit B / B1b round (2026-06-12).** The **general-integrand** Itô integral
 > `(φ●B)_t = ∫₀ᵗ φ dB` for a general predictable `φ ∈ L2Predictable[0,T]`, as a
-> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/Filtered/CommonProcessGeneral.lean`).
+> continuous L² martingale on `[0,T]` (`Probability/Brownian/Ito/Filtered/ItoIntegralProcess.lean`).
 > It extends B1a (simple integrands) by density along the *same* `simpleAssemblyHorizon`
 > embedding that builds the terminal CLM `itoIntegralCLM`, so the bridge to B1a
 > is definitional (`extendOfNorm_eq`). The key identity
@@ -8976,7 +8977,7 @@ tagged).
 >
 > **Isometry round (2026-06-12).** The explicit per-t isometry
 > `E[(φ●B)_t²] = ∫₀ᵗ E[φ²] ds` — deferred at B1b — is now **proved**
-> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/Filtered/CommonProcessIsometry.lean`, entry
+> (`itoProcessCLM_norm_sq`, `Probability/Brownian/Ito/Filtered/ProcessIsometry.lean`, entry
 > `sc-ito-general-time-isometry`): the band-restricted simple-process isometry
 > (B1a's per-endpoint-`∧t`-truncated rectangle double sum = the joint-overlap-`∩(0,t]`
 > double sum, equal by a pure-ℝ interval-length identity) transfers to all predictable
@@ -9429,7 +9430,7 @@ Coverage as of 2026-06-22 (extended mathematical-finance pass: put greeks, highe
 > Three full entries complete the pathwise-regularity layer. (1) **Continuous
 > modification on `[0,T]`** (`sc-ito-general-continuous-modification`,
 > `exists_continuous_modification_itoProcess`,
-> `Probability/Brownian/Ito/Filtered/CommonContinuous.lean`, corpus 290): the
+> `Probability/Brownian/Ito/Filtered/ContinuousModification.lean`, corpus 290): the
 > general-integrand Itô process `t ↦ (φ●B)_t` admits an a.s.-continuous
 > representative agreeing a.e. with the L² value at each `t ≤ T`. Route: Degenne's
 > continuous-time Doob maximal inequality → Chebyshev on simple-process maxima →
@@ -9614,8 +9615,7 @@ decomposition `U = M + A`, with `A` flat on the continuation region and optional
 `mf-snell-largest-optimal-time` re-exports `snellLargestTime_stopping`,
 `integral_stoppedValue_snellLargestTime` and `ae_le_snellLargestTime`: the first index at which the
 compensator decreases is optimal, and every optimal stopping time is a.s. at most it. Not here:
-`snellContact` is not redefined as `snellContactAfter 0` (they agree by `rfl`,
-`snellContactAfter_zero`); the binomial-tree `snell` is bridged, not merged, with the general
+the binomial-tree `snell` is bridged, not merged, with the general
 envelope. The callable-bond and Bermudan-swaption values (issue #70) are the next section, on a
 given filtration and reward; a short-rate model supplying them is not proved.
 

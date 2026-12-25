@@ -62,6 +62,8 @@ curve as its mean of the calibrated short rate
   at the constant bank account `e^{rT}`.
 * `futuresForwardBasis_of_integral_mul_exp_neg` — the numéraire step of the futures–forward
   basis, for any law satisfying the covariance identity.
+* `Market.IsPricingMeasure.integral_forwardMeasure_asset`: under the forward measure of a pricing
+  measure, the mean of an asset at `T` is its initial mean over the bond price.
 
 ## References
 
@@ -203,5 +205,22 @@ theorem futuresForwardBasis_of_integral_mul_exp_neg {V Y : Ω → ℝ} (c : ℝ)
   rw [h', mul_assoc, ← Real.exp_add, neg_add_cancel, Real.exp_zero, mul_one]
 
 end FuturesForward
+
+/-- Under a pricing measure with `B 0 = 1`, the forward-measure mean of an asset at `T` is its
+initial value over the bond price, with a random numéraire. -/
+theorem Market.IsPricingMeasure.integral_forwardMeasure_asset {ι : Type*} {M : Market ι Ω}
+    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hB₀ : ∀ ω, M.numeraire 0 ω = 1)
+    (hint : Integrable (fun ω ↦ 1 / M.numeraire T ω) Q) (i : ι) :
+    ∫ ω, M.asset i T ω ∂(MathFinLib.forwardMeasure Q (M.numeraire T))
+      = (∫ ω, M.asset i 0 ω ∂Q) / ∫ ω, 1 / M.numeraire T ω ∂Q := by
+  have := hQ.isProb
+  have hp0 := integral_one_div_pos (Q := Q) (fun ω ↦ M.numeraire_pos T ω) hint
+  have h := (hQ.martingale i).setIntegral_eq (zero_le (a := T)) MeasurableSet.univ
+  have hS : ∫ ω, M.asset i 0 ω ∂Q = ∫ ω, M.asset i T ω / M.numeraire T ω ∂Q := by
+    simpa only [min_self, min_eq_left (zero_le (a := T)), Market.deflated, hB₀, div_one,
+      setIntegral_univ] using h
+  rw [eq_div_iff hp0.ne', mul_comm, hS]
+  exact forwardMeasure_price (Q := Q) (M.asset i T) (M.measurable_numeraire T)
+    (fun ω ↦ M.numeraire_pos T ω) hp0
 
 end MathFinLib

@@ -291,6 +291,6 @@ source = "ito-1951-multiple-wiener-integral"
 
 [[entries.main_results]]
 declaration = "MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM_norm"
-file = "MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean"
+file = "MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean"
 literature = "Itô isometry on a finite horizon"
 source = "karatzas-shreve-1991"

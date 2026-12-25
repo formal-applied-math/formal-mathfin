@@ -52,6 +52,7 @@ market price and `bsCallPrice`.
   limit is `binomialPrice_cash_or_nothing_tendsto_bs` (`Models/Binomial/CRRDigital.lean`).
 * `Binomial.abs_crr_price_europeanCall_sub_le` and `Binomial.tendsto_crr_price_europeanCall` —
   the market call prices have the explicit inverse-step error bound and converge to `bsCallPrice`.
+* `Binomial.tendsto_crr_price_europeanPut` — the market put prices converge to `bsPutPrice`.
 
 ## References
 
@@ -184,5 +185,39 @@ theorem tendsto_crr_price_europeanCall {P Q : ℕ → Measure (ℕ → Bool)}
   · simpa only [div_div, mul_comm (Real.pi)] using
       (tendsto_const_div_atTop_nhds_zero_nat
         (K * Real.exp (-(r * T)) * crrFourierCoefficient r σ T / Real.pi))
+
+/-- **The European put of the Cox–Ross–Rubinstein market converges to the Black–Scholes put.** For
+positive spot, strike, volatility and maturity and any real rate, the prices of the put under any
+measures that price the trees for all sufficiently large step counts converge to `bsPutPrice`: the
+limit of the call (`tendsto_crr_price_europeanCall`) and put–call parity on both sides. -/
+theorem tendsto_crr_price_europeanPut {P Q : ℕ → Measure (ℕ → Bool)}
+    {r σ S K : ℝ} {T : ℝ≥0} (hσ : 0 < σ) (hT : 0 < (T : ℝ))
+    (hS : 0 < S) (hK : 0 < K)
+    (hQ : ∀ᶠ n in atTop, (crrMarket (P n) S r σ T n).IsPricingMeasure T (Q n)) :
+    Tendsto (fun n ↦ (crrMarket (P n) S r σ T n).price (Q n) (europeanPut K T))
+      atTop (𝓝 (bsPutPrice K r σ S T)) := by
+  have h1 := (tendsto_crr_price_europeanCall hσ hT hS hK hQ).sub_const
+    (S - K * Real.exp (-r * T))
+  have h2 := bsCallPrice_sub_bsPutPrice K r σ S T
+  rw [Real.toNNReal_coe] at h2
+  rw [show bsPutPrice K r σ S T = bsCallPrice K r σ S T - (S - K * Real.exp (-r * T)) by
+    linarith]
+  refine h1.congr' ?_
+  filter_upwards [hQ, eventually_ge_atTop (crrFourierCutoff r σ T)] with n hQn hn
+  obtain ⟨hn₂, _, _, _, _, _, _, hna⟩ := crr_fourier_calibration hσ hT hn
+  have hh : 0 < crrStep T n := div_pos hT (Nat.cast_pos.mpr (by omega))
+  have hTN : (T : ℝ) / crrStep T n = n := div_div_cancel₀ hT.ne'
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hcall : (crrMarket (P n) S r σ T n).price (Q n) (europeanCall K T) = _ :=
+    price_pay_eq_binomialPrice_of_isPricingMeasure (a := europeanCallPayoff K T)
+      (g := fun x ↦ max (x - K) 0) hS hna hh hTN (fun _ ↦ rfl) hQn
+  have hput : (crrMarket (P n) S r σ T n).price (Q n) (europeanPut K T) = _ :=
+    price_pay_eq_binomialPrice_of_isPricingMeasure (a := europeanPutPayoff K T)
+      (g := fun x ↦ max (K - x) 0) hS hna hh hTN (fun _ ↦ rfl) hQn
+  rw [hcall, hput, binomialPrice_callPut_parity hna,
+    show -(n : ℝ) * crrPerStepRate r T n = -r * T by
+      rw [crrPerStepRate, crrStep]
+      field_simp]
+  ring
 
 end MathFinLib.Contracts.Binomial

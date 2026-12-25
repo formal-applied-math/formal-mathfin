@@ -590,19 +590,26 @@ theorem tailExpMomentIndex_expSpreadLaw_eq_min (hx : ∀ n : ℕ, (n : ℝ) + 1 
 `w (x n) ≥ n + 1` and positive widths, let the scale be nondecreasing and nonnegative on `(0, ∞)`
 and gain only a vanishing fraction of its height over each interval. If for every real `c` the
 widths are eventually at most `exp (−c · w (x n))`, the tail index of the spread law is the tail
-index `p̂` of the atoms: it is at least `min (p̂, 1 + c)` for every `c`
-(`min_le_tailExpMomentIndex_expSpreadLaw`) and at most `p̂`
-(`tailExpMomentIndex_expSpreadLaw_le`). -/
+index `p̂` of the atoms: the exponential rate of the widths is `∞`
+(`tailExpMomentIndex_expSpreadLaw_eq_liminf`). -/
 theorem tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp
     (hx : ∀ n : ℕ, (n : ℝ) + 1 ≤ w (x n)) (hx0 : ∀ n, 0 < x n) (hδ : ∀ n, 0 < δ n)
     (hmono : MonotoneOn w (Ioi 0)) (hpos : ∀ u, 0 < u → 0 ≤ w u)
     (hratio : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, w (x n + δ n) ≤ (1 + ε) * w (x n))
     (hnarrow : ∀ c : ℝ, ∀ᶠ n in atTop, δ n ≤ rexp (-c * w (x n))) :
     tailExpMomentIndex (expSpreadLaw w x δ) w = tailExpMomentIndex (expAtomLaw w x) w := by
-  refine le_antisymm (tailExpMomentIndex_expSpreadLaw_le hδ) (le_of_forall_lt fun q hq ↦ ?_)
-  exact (lt_min hq ((ENNReal.lt_ofReal_iff_toReal_lt hq.ne_top).2 (lt_one_add _))).trans_le
-    (min_le_tailExpMomentIndex_expSpreadLaw hx hx0 hmono hpos hratio (c := q.toReal)
-      fun ε _ ↦ hnarrow (q.toReal - ε))
+  have hw0 : ∀ n : ℕ, 0 < w (x n) := fun n ↦
+    lt_of_lt_of_le (show (0 : ℝ) < (n : ℝ) + 1 by positivity) (hx n)
+  have hrate : Filter.liminf (fun n : ℕ ↦
+      ENNReal.ofReal (Real.log (δ n)⁻¹) / ENNReal.ofReal (w (x n))) atTop = ∞ := by
+    refine ENNReal.eq_top_of_forall_nnreal_le fun r ↦ le_liminf_of_le (by isBoundedDefault) ?_
+    filter_upwards [hnarrow ((r : ℝ) + 1)] with n hn
+    rw [← ENNReal.ofReal_coe_nnreal]
+    refine ((ofReal_lt_ofReal_log_inv_div_iff (hδ n) (hw0 n) r.coe_nonneg).2
+      (hn.trans_lt (Real.exp_lt_exp.2 ?_))).le
+    nlinarith [hw0 n]
+  rw [tailExpMomentIndex_expSpreadLaw_eq_liminf hx hx0 hδ hmono hpos hratio
+    ((hnarrow 0).mono fun n hn ↦ by simpa using hn), hrate, add_top, min_top_right]
 
 /-- **Intervals that are frequently wider than a positive constant bring the tail index down to
 `1`.** For positive atoms with `w (x n) ≥ n + 1` and a scale that is nondecreasing on `(0, ∞)`,

@@ -96,8 +96,11 @@ of the bond, in any regular model. -/
 theorem isSelfFinancing_const (hT : T ≤ H) (a b : ℝ) :
     IsSelfFinancing (h.bondMarket T) (isBrownianFamily_natFiltration hB hBm).nullAugmentation T
       (fun _ _ _ ↦ a) fun _ _ ↦ b :=
-  isSelfFinancingPortfolio_elim_const (fun _ ↦ h.continuous_path)
-    (h.hasItoDifferential_bankAccount T) (fun _ ↦ h.hasItoDifferential_bond hT) b fun _ ↦ a
+  { toIsSelfFinancingPortfolio := isSelfFinancingPortfolio_elim_const (fun _ ↦ h.continuous_path)
+      (h.hasItoDifferential_bankAccount T) (fun _ ↦ h.hasItoDifferential_bond hT) b fun _ ↦ a
+    ac := Measure.AbsolutelyContinuous.rfl
+    ac' := Measure.AbsolutelyContinuous.rfl
+    le_filtration := fun _ ↦ le_sup_left }
 
 /-- **The model's measure is a pricing measure of the bond market** under the integrated drift
 condition, when the integrated volatility to `T` is bounded. -/

@@ -172,7 +172,8 @@ theorem isPricingMeasure_constGirsanovMeasure (hσ : σ ≠ 0) {T H : ℝ≥0} (
     (market μ hWmeas S_0 m r σ).IsPricingMeasure T
       (constGirsanovMeasure hW hWmeas ((m - r) / σ) H) := by
   have := constGirsanovMeasure_isProbabilityMeasure hW hWmeas ((m - r) / σ) H
-  have := isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H
+  have := isFilteredPreBrownian_girsanovDriver hW hWmeas (hW.isFilteredPreBrownian hWmeas)
+    ((m - r) / σ) H
   refine .of_isEquivProbMeasure (isEquivProbMeasure_constGirsanovMeasure hW hWmeas _ H)
     fun _ ↦ Martingale.congr (martingale_min_of_martingale
       ((IsFilteredPreBrownian.waldExponential_isMartingale

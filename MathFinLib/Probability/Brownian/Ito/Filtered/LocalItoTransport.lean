@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
+public import MathFinLib.Probability.Brownian.Ito.Filtered.FiltrationChange
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoMaximal
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 

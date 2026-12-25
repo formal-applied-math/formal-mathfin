@@ -92,11 +92,11 @@
     },
     {
       "id": "mf-capm-beta-market",
-      "name": "CAPM Beta of the Market Portfolio",
-      "description": "The library's CAPM beta is the quotient β(c, v) = c / v, and β(v, v) = 1 for every nonzero real v. Read with v = Var(R_M) = Cov(R_M, R_M) this says the market has beta one; no random return appears in the statement.",
+      "name": "The Weighted Average Beta of a Portfolio Against Itself Is One",
+      "description": "For square-integrable returns and weights w with Var(Σ w_j R_j) ≠ 0, Σ w_i β_i = 1, where β_i is the beta of asset i against the portfolio Σ w_j R_j. With the market portfolio for w this is the statement that the average beta is one.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_market_thm {varRm : ℝ} (hVar : varRm ≠ 0) :\n    MathFinLib.beta varRm varRm = 1 :=\n  MathFinLib.beta_market hVar\n"
+        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The weighted average beta of a portfolio's assets against the portfolio is one. -/\ntheorem average_beta_eq_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsFiniteMeasure P] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (R : ι → Ω → ℝ)\n    (hR : ∀ i ∈ s, MemLp (R i) 2 P) (hVar : Var[∑ j ∈ s, w j • R j; P] ≠ 0) :\n    ∑ i ∈ s, w i * beta cov[R i, ∑ j ∈ s, w j • R j; P] Var[∑ j ∈ s, w j • R j; P] = 1 :=\n  MathFinLib.sum_mul_beta_eq_one s w R hR hVar\n"
       },
       "metadata": {
         "chapter": 12,
@@ -112,16 +112,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from div_self. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.sum_mul_beta_eq_one (Choice/Portfolio/CAPM.lean). No equilibrium is assumed or derived."
       }
     },
     {
       "id": "mf-capm-beta-riskfree",
-      "name": "CAPM Beta of a Risk-Free Asset",
-      "description": "The library's CAPM beta β(c, v) = c / v vanishes at c = 0: β(0, v) = 0 for every real v (at v = 0 by Lean's convention x / 0 = 0). Read with c the covariance with the market, this is the zero beta of a riskless asset; no random return appears in the statement.",
+      "name": "Mixing with Cash Scales Beta",
+      "description": "For an integrable return R on a probability space, the beta of (1 − λ) r_f + λ R against any market return RM is λ times the beta of R; λ = 0 gives the riskless asset's beta 0.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_riskfree_thm (varRm : ℝ) :\n    MathFinLib.beta 0 varRm = 0 :=\n  MathFinLib.beta_of_riskFree varRm\n"
+        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Mixing a return with cash scales its beta. -/\ntheorem cash_mix_beta {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {R RM : Ω → ℝ} (hR : Integrable R P) (rf lam : ℝ) :\n    beta cov[fun ω ↦ (1 - lam) * rf + lam * R ω, RM; P] Var[RM; P]\n      = lam * beta cov[R, RM; P] Var[RM; P] :=\n  MathFinLib.beta_cash_mix hR rf lam\n"
       },
       "metadata": {
         "chapter": 12,
@@ -137,16 +137,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof from zero_div. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.beta_cash_mix (Choice/Portfolio/CAPM.lean)."
       }
     },
     {
       "id": "mf-capm-beta-linearity-two",
-      "name": "CAPM Beta Linearity for Two-Asset Portfolio",
-      "description": "The quotient β(c, v) = c / v is linear in its numerator: β(w₁c₁ + w₂c₂, v) = w₁β(c₁, v) + w₂β(c₂, v) for v ≠ 0. With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be w₁c₁ + w₂c₂, which the statement does not prove.",
+      "name": "Beta of a Two-Asset Portfolio",
+      "description": "For square-integrable returns R1, R2 and a market return RM of nonzero variance, β = cov(·, RM)/Var RM satisfies β(w1 R1 + w2 R2) = w1 β(R1) + w2 β(R2).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_two_thm {varRm : ℝ} (hVar : varRm ≠ 0)\n    (w₁ w₂ covR₁Rm covR₂Rm : ℝ) :\n    MathFinLib.beta (w₁ * covR₁Rm + w₂ * covR₂Rm) varRm =\n      w₁ * MathFinLib.beta covR₁Rm varRm + w₂ * MathFinLib.beta covR₂Rm varRm :=\n  MathFinLib.beta_linearity_two hVar w₁ w₂ covR₁Rm covR₂Rm\n"
+        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The beta of a two-asset portfolio. -/\ntheorem portfolio_beta_two {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsFiniteMeasure P] {R₁ R₂ RM : Ω → ℝ} (h₁ : MemLp R₁ 2 P) (h₂ : MemLp R₂ 2 P)\n    (hM : MemLp RM 2 P) (hVar : Var[RM; P] ≠ 0) (w₁ w₂ : ℝ) :\n    beta cov[w₁ • R₁ + w₂ • R₂, RM; P] Var[RM; P] =\n      w₁ * beta cov[R₁, RM; P] Var[RM; P] + w₂ * beta cov[R₂, RM; P] Var[RM; P] :=\n  MathFinLib.beta_covariance_two h₁ h₂ hM hVar w₁ w₂\n"
       },
       "metadata": {
         "chapter": 12,
@@ -159,16 +159,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the arithmetic identity `(w₁·c₁ + w₂·c₂)/v = w₁·c₁/v + w₂·c₂/v`; bilinearity of covariance is not part of the statement. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.beta_covariance_two (Choice/Portfolio/CAPM.lean)."
       }
     },
     {
       "id": "mf-capm-beta-linearity-finset",
-      "name": "CAPM Beta Linearity for Finset-Indexed Portfolio",
-      "description": "The quotient β(c, v) = c / v is linear in its numerator over a finite family: β(∑ wᵢcᵢ, v) = ∑ wᵢβ(cᵢ, v). With cᵢ = Cov(Rᵢ, R_M) this gives the portfolio beta rule once the covariance of the portfolio is known to be ∑ wᵢcᵢ, which the statement does not prove.",
+      "name": "Beta of a Finite Portfolio",
+      "description": "For square-integrable returns, the beta against a square-integrable market return of the portfolio Σ w_i R_i is Σ w_i β(R_i). At zero market variance both sides use Lean's division by zero.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MathFinLib\n\ntheorem capm_beta_linearity_finset_thm\n    {ι : Type*} (s : Finset ι) (w c : ι → ℝ) (varRm : ℝ) :\n    MathFinLib.beta (∑ i ∈ s, w i * c i) varRm =\n      ∑ i ∈ s, w i * MathFinLib.beta (c i) varRm :=\n  MathFinLib.beta_linearity_finset s w c varRm\n"
+        "lean": "import MathFinLib.Choice.Portfolio.CAPM\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The beta of a finite portfolio is the weighted sum of the betas. -/\ntheorem portfolio_beta_finset {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsFiniteMeasure P] {ι : Type*} (s : Finset ι) (w : ι → ℝ) (R : ι → Ω → ℝ) {RM : Ω → ℝ}\n    (hR : ∀ i ∈ s, MemLp (R i) 2 P) (hM : MemLp RM 2 P) :\n    beta cov[∑ i ∈ s, w i • R i, RM; P] Var[RM; P] =\n      ∑ i ∈ s, w i * beta cov[R i, RM; P] Var[RM; P] :=\n  MathFinLib.beta_covariance_finset s w R hR hM\n"
       },
       "metadata": {
         "chapter": 12,
@@ -181,7 +181,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Finset.sum_div + mul_div_assoc. Lives in MathFinLib/Choice/Portfolio/CAPM.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.beta_covariance_finset (Choice/Portfolio/CAPM.lean)."
       }
     },
     {
@@ -559,11 +559,11 @@
     },
     {
       "id": "mf-tracking-error-self",
-      "name": "Tracking Error Vanishes for Self-Benchmark",
-      "description": "When the benchmark equals the portfolio (σ_p = σ_b and cov = σ_p²), the tracking-error² vanishes.",
+      "name": "Zero Tracking Error Means the Benchmark Plus a Constant",
+      "description": "For square-integrable returns on a probability space, Var(R_p − R_b) = 0 exactly when R_p = R_b + c almost surely for a constant c.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\ntheorem tracking_error_self_thm (σ_p : ℝ) :\n    MathFinLib.trackingErrorSq σ_p σ_p (σ_p ^ 2) = 0 :=\n  MathFinLib.trackingErrorSq_self σ_p\n"
+        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Tracking variance vanishes exactly on the benchmark plus a constant. -/\ntheorem tracking_variance_zero {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :\n    Var[fun ω ↦ R_p ω - R_b ω; P] = 0 ↔ ∃ c : ℝ, ∀ᵐ ω ∂P, R_p ω = R_b ω + c :=\n  MathFinLib.variance_sub_eq_zero_iff hp hb\n"
       },
       "metadata": {
         "chapter": 15,
@@ -575,16 +575,16 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring. Lives in MathFinLib/Choice/Performance/RatiosExtended.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.variance_sub_eq_zero_iff (Choice/Performance/RatiosExtended.lean)."
       }
     },
     {
       "id": "mf-tracking-error-cauchy-bound",
-      "name": "Tracking Error Lower Bound from Cauchy-Schwarz",
-      "description": "Under the Cauchy-Schwarz bound cov ≤ σ_p·σ_b, the tracking-error² ≥ (σ_p - σ_b)².",
+      "name": "Tracking Variance Lies Between the Squared Difference and Squared Sum of Volatilities",
+      "description": "For square-integrable returns, (σ_p − σ_b)² ≤ Var(R_p − R_b) ≤ (σ_p + σ_b)².",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MathFinLib\n\ntheorem tracking_error_cauchy_bound_thm (σ_p σ_b cov : ℝ)\n    (h_cs : cov ≤ σ_p * σ_b) :\n    (σ_p - σ_b) ^ 2 ≤ MathFinLib.trackingErrorSq σ_p σ_b cov :=\n  MathFinLib.trackingErrorSq_ge_diff_sq σ_p σ_b cov h_cs\n"
+        "lean": "import MathFinLib.Choice.Performance.RatiosExtended\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Sharp bounds on tracking variance from the two volatilities. -/\ntheorem tracking_variance_bounds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsFiniteMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :\n    (Real.sqrt Var[R_p; P] - Real.sqrt Var[R_b; P]) ^ 2 ≤ Var[fun ω ↦ R_p ω - R_b ω; P] ∧\n      Var[fun ω ↦ R_p ω - R_b ω; P]\n        ≤ (Real.sqrt Var[R_p; P] + Real.sqrt Var[R_b; P]) ^ 2 :=\n  MathFinLib.trackingVariance_mem_bounds hp hb\n"
       },
       "metadata": {
         "chapter": 15,
@@ -596,7 +596,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via nlinarith on the algebraic identity. Lives in MathFinLib/Choice/Performance/RatiosExtended.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.trackingVariance_mem_bounds (Choice/Performance/RatiosExtended.lean), from Cauchy–Schwarz for the covariance."
       }
     },
     {
@@ -605,7 +605,7 @@
       "description": "Finite-state Omega is nonnegative and, when the expected downside below the threshold is nonzero, Ω − 1 equals the mean excess over the threshold divided by the expected downside; finite-path maximum drawdown is nonnegative and positively homogeneous; the Calmar ratio is invariant under positive common scaling.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Performance.DownsideMetrics\n\nopen MathFinLib\n\ntheorem downside_performance_metrics_full\n    {ι : Type*} [Fintype ι] (m : MathFinLib.FiniteReturnModel ι) (threshold : ℝ)\n    (hdown : MathFinLib.omegaDownside m threshold ≠ 0)\n    {n : ℕ} (price : Fin n → ℝ) (annualReturn c : ℝ) (hc : 0 < c) :\n    (0 ≤ MathFinLib.omegaRatio m threshold ∧\n      MathFinLib.omegaRatio m threshold - 1 =\n        (MathFinLib.finiteExpectedReturn m - threshold) / MathFinLib.omegaDownside m threshold) ∧\n    (0 ≤ MathFinLib.maximumDrawdown price ∧\n      MathFinLib.maximumDrawdown (fun i => c * price i) =\n        c * MathFinLib.maximumDrawdown price) ∧\n    MathFinLib.calmarRatio (c * annualReturn) (c * MathFinLib.maximumDrawdown price) =\n      MathFinLib.calmarRatio annualReturn (MathFinLib.maximumDrawdown price) :=\n  MathFinLib.downsideMetrics_bundle m threshold hdown price annualReturn c hc\n"
+        "lean": "import MathFinLib.Choice.Performance.DownsideMetrics\n\nopen MathFinLib\n\ntheorem downside_performance_metrics_full\n    {ι : Type*} [Fintype ι] {w : ι → ℝ} (hw : w ∈ stdSimplex ℝ ι) (R : ι → ℝ) (threshold : ℝ)\n    (hdown : MathFinLib.omegaDownside w R threshold ≠ 0)\n    {n : ℕ} (price : Fin n → ℝ) (annualReturn c : ℝ) (hc : 0 < c) :\n    (0 ≤ MathFinLib.omegaRatio w R threshold ∧\n      MathFinLib.omegaRatio w R threshold - 1 =\n        (MathFinLib.finiteExpectedReturn w R - threshold) / MathFinLib.omegaDownside w R threshold) ∧\n    (0 ≤ MathFinLib.maximumDrawdown price ∧\n      MathFinLib.maximumDrawdown (fun i => c * price i) =\n        c * MathFinLib.maximumDrawdown price) ∧\n    MathFinLib.calmarRatio (c * annualReturn) (c * MathFinLib.maximumDrawdown price) =\n      MathFinLib.calmarRatio annualReturn (MathFinLib.maximumDrawdown price) :=\n  MathFinLib.downsideMetrics_bundle hw R threshold hdown price annualReturn c hc\n"
       },
       "metadata": {
         "chapter": 15,
@@ -874,11 +874,11 @@
     },
     {
       "id": "mf-tangent-portfolio-N-sufficient",
-      "name": "N-Asset Tangent Portfolio Sufficient Condition",
-      "description": "If Σw = λ · μ_excess for some scalar λ, then w satisfies the cross-product Sharpe FOC: r_j · (Σw)_i = r_i · (Σw)_j.",
+      "name": "The Tangent Portfolio Maximises the Sharpe Ratio",
+      "description": "For square-integrable asset returns, excess expected returns μ and weights w of positive variance whose covariances with the assets equal λμ with λ > 0 (Σw = λμ), every portfolio v of positive variance has Sharpe ratio v·μ/sd(v) at most that of w. Sufficiency only.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Choice.Portfolio.TangentPortfolio\n\nopen Real Matrix\nopen MathFinLib\n\ntheorem isTangent_of_proportional_thm {ι : Type*} [Fintype ι]\n    (μ_excess : ι → ℝ) (Sg : Matrix ι ι ℝ) (w : ι → ℝ) (lam : ℝ)\n    (h : ∀ i, (Sg *ᵥ w) i = lam * μ_excess i) :\n    MathFinLib.IsTangentPortfolioN μ_excess Sg w :=\n  MathFinLib.isTangent_of_proportional μ_excess Sg w lam h\n"
+        "lean": "import MathFinLib.Choice.Portfolio.MarkowitzLagrangian\n\nopen MeasureTheory ProbabilityTheory Matrix MathFinLib\n\n/-- The tangent portfolio maximises the Sharpe ratio. -/\ntheorem tangent_portfolio_max_sharpe {κ Ω : Type*} [Fintype κ] {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} [IsFiniteMeasure P] (R : κ → Ω → ℝ) (hR : ∀ i, MemLp (R i) 2 P)\n    {μ w v : κ → ℝ} {lam : ℝ} (hlam : 0 < lam)\n    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * μ i)\n    (hw : 0 < Var[∑ i, w i • R i; P]) (hv : 0 < Var[∑ i, v i • R i; P]) :\n    v ⬝ᵥ μ / Real.sqrt Var[∑ i, v i • R i; P]\n      ≤ w ⬝ᵥ μ / Real.sqrt Var[∑ i, w i • R i; P] :=\n  MathFinLib.sharpe_le_of_covariance_proportional R hR hlam h hw hv\n"
       },
       "metadata": {
         "chapter": 10,
@@ -893,7 +893,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.sharpe_le_of_covariance_proportional (Choice/Portfolio/MarkowitzLagrangian.lean), by Cauchy–Schwarz for the covariance. μ are given numbers; no budget constraint (the ratio is scale invariant)."
       }
     },
     {

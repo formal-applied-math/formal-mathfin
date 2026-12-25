@@ -28,9 +28,9 @@ portfolio that replicates the claim costs the risk-neutral price: the law of one
 one-period binomial market.
 
 Scope: one period, two states. The multi-period tree and the equivalence between uniqueness
-of the martingale measure and completeness are not stated here (`Models.Binomial.SecondFTAP` proves
-the one-period uniqueness of `q`; `Models.Binomial.BinomialFromFTAP` identifies the price with the
-FTAP pricing kernel).
+of the martingale measure and completeness are not stated here (`Models.Binomial.MultiPeriodFTAP`
+proves them; `Models.Binomial.BinomialFromFTAP` identifies the price with the FTAP pricing
+kernel).
 
 ## Main results
 
@@ -38,6 +38,14 @@ FTAP pricing kernel).
   determined by the target payoffs `(V_u, V_d)`.
 * `binomial_replication_cost_eq_price`: any portfolio replicating `(V_u, V_d)` costs
   `binomialOptionPriceOnePeriod u d r V_u V_d`.
+* `second_FTAP_single_period_complete`: exactly one probability in `(0, 1)` makes the discounted
+  stock fair, and every claim has one replicating portfolio, which costs the discounted expectation
+  under it.
+
+## References
+
+* [Harrison and Pliska, *Martingales and stochastic integrals in the theory of continuous
+  trading*][HarrisonPliska1981]
 
 ## Tags
 
@@ -94,5 +102,25 @@ theorem binomial_replication_cost_eq_price {S₀ u d r V_u V_d Δ B : ℝ} (hS�
     (hp ((V_u - V_d) / (S₀ * (u - d)), Real.exp (-r) * (u * V_d - d * V_u) / (u - d))
       ⟨replicating_payoff_up hS₀ h, replicating_payoff_down hS₀ h⟩).symm
   exact replicating_portfolio_cost hS₀ h
+
+/-- **One-period binomial model**: exactly one probability in `(0, 1)` makes the stock's discounted
+price fair, and under a fair probability every claim has exactly one replicating portfolio, which
+costs the discounted expectation of the claim. -/
+theorem second_FTAP_single_period_complete {S₀ u d r : ℝ} (hS₀ : 0 < S₀)
+    (h : BinomialNoArb u d r) :
+    (∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ q * u + (1 - q) * d = Real.exp r) ∧
+      ∀ q : ℝ, q * u + (1 - q) * d = Real.exp r → ∀ V_u V_d : ℝ, ∃! x : ℝ × ℝ,
+        x.1 * (S₀ * u) + x.2 * Real.exp r = V_u ∧ x.1 * (S₀ * d) + x.2 * Real.exp r = V_d ∧
+        x.1 * S₀ + x.2 = Real.exp (-r) * (q * V_u + (1 - q) * V_d) := by
+  have hmart := crrUpProb_mul_up_add u d r h
+  have huniq (q : ℝ) (hq : q * u + (1 - q) * d = Real.exp r) : q = crrUpProb u d r := by
+    refine mul_right_cancel₀ (sub_pos.2 h.d_lt_u).ne' ?_
+    linear_combination hq - hmart
+  refine ⟨⟨crrUpProb u d r, ⟨crrUpProb_mem_Ioo h, hmart⟩, fun q hq ↦ huniq q hq.2⟩,
+    fun q hq V_u V_d ↦ ?_⟩
+  obtain ⟨x, hx, hx'⟩ := binomial_replicatingPortfolio_unique (V_u := V_u) (V_d := V_d) hS₀ h
+  rw [huniq q hq]
+  exact ⟨x, ⟨hx.1, hx.2, (binomial_replication_cost_eq_price hS₀ h hx.1 hx.2).trans
+    (binomialOptionPriceOnePeriod_eq_formula u d r V_u V_d)⟩, fun y hy ↦ hx' y ⟨hy.1, hy.2.1⟩⟩
 
 end MathFinLib

@@ -5,6 +5,7 @@ Authors: Yang Ye
 -/
 module
 
+public import MathFinLib.Pricing.Market
 public import MathFinLib.Pricing.NoArbitrageDerivations
 
 /-!
@@ -27,11 +28,11 @@ Here `s` is the caller-supplied set of coupon dates in `(0, t_fe]`; nothing in
 `Finset ι` itself enforces that range, so passing it correctly is the
 caller's responsibility. The coupon-stripped spot `P₀ - Σ Df(t)·CF(t)` plays
 the role of `S₀` in `forward_price_from_no_arbitrage`
-(`MathFinLib/Pricing/NoArbitrageDerivations.lean`), and
-`bondForwardPrice_from_no_arbitrage` derives the forward price from it: in a
-finite-state market whose state prices price the bond as its pre-expiry coupons
-plus its value at `t_fe`, the forward contract paying `B(t_fe) - X` is worth
-zero exactly at `X = bondForwardPrice`.
+(`MathFinLib/Pricing/NoArbitrageDerivations.lean`).
+
+In a market (`Pricing/Market.lean`) whose delivered asset is worth at delivery the value of the
+bond's remaining flows, the forward on it has value zero exactly at `bondForwardPrice`
+(`price_bond_forward_eq_zero_iff`).
 
 ## Main definitions
 
@@ -41,8 +42,9 @@ zero exactly at `X = bondForwardPrice`.
 
 ## Main results
 
-* `bondForwardPrice_from_no_arbitrage`: the forward price derived from
-  `forward_price_from_no_arbitrage`, with the coupon-stripped bond as the asset.
+* `statePricePricing_bondForward_eq_zero_iff`, `bondForwardDeliveryPrice_eq_formula`: with finitely
+  many states, the forward has value zero at the delivery price given by cash and carry.
+* `price_bond_forward_eq_zero_iff`: the forward price in a market.
 
 ## References
 
@@ -59,6 +61,9 @@ state prices, MSC 91G30, JEL G13
 namespace MathFinLib
 
 variable {ι : Type*}
+
+open MeasureTheory MathFinLib.Contracts
+open scoped NNReal
 
 /-- The **bond forward price**: the no-arbitrage forward price
 `X = (P₀ - Σ Df(t)·CF(t)) / Df(t_fe)`. -/
@@ -89,23 +94,39 @@ theorem bondForwardDeliveryPrice_eq_formula {Ω : Type*} (states : Finset Ω) (q
     bondForwardDeliveryPrice states q B = bondForwardPrice s Df CF P0 Df_fe := by
   rw [bondForwardDeliveryPrice, bondForwardPrice, h_zcb, h_bond, add_sub_cancel_left]
 
-/-- **Bond forward price from no-arbitrage.** A finite-state market with state
-prices `q` on the states `Ω` at the forward-expiry date `t_fe`: the zero-coupon
-bond to `t_fe` costs `Df_fe = Σ q ω` (`Df_fe ≠ 0`), and the bond, worth `B ω`
-(ex-coupon) at `t_fe` in state `ω`, is priced as its coupons paid up to `t_fe`
-plus its value then, `P₀ = Σ Df(t)·CF(t) + Σ q ω · B ω`. Then the forward
-contract paying `B - X` at `t_fe` is worth zero iff `X = bondForwardPrice`:
-this is `forward_price_from_no_arbitrage` with the coupon-stripped bond
-`P₀ - Σ Df(t)·CF(t)` as the spot. -/
-theorem bondForwardPrice_from_no_arbitrage {Ω : Type*} (states : Finset Ω) (q B : Ω → ℝ)
-    (s : Finset ι) (Df CF : ι → ℝ) (P0 Df_fe X : ℝ) (hDf : Df_fe ≠ 0)
-    (h_zcbPrice : ∑ ω ∈ states, q ω = Df_fe)
-    (h_bond : P0 = ∑ t ∈ s, Df t * CF t + ∑ ω ∈ states, q ω * B ω) :
-    ∑ ω ∈ states, q ω * (B ω - X) = 0 ↔ X = bondForwardPrice s Df CF P0 Df_fe := by
-  have h_zcb : statePricePricing states q (fun _ ↦ 1) = Df_fe :=
-    (statePricePricing_one states q).trans h_zcbPrice
-  change statePricePricing states q (fun ω ↦ B ω - X) = 0 ↔ _
-  rw [statePricePricing_bondForward_eq_zero_iff states q B X (h_zcb.symm ▸ hDf),
-    bondForwardDeliveryPrice_eq_formula states q B s Df CF P0 Df_fe h_zcb h_bond]
+/-- In a market, the forward on a bond has value zero exactly at the textbook forward price:
+spot less the value of the coupons before delivery, in units of the zero-coupon bond. -/
+theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}
+    {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)
+    (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)
+    (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)
+    (ht : ∀ k < n, Integrable (M.deflator (t k)) Q) (hD : Integrable (M.deflator T) Q)
+    (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)
+    (hP0 : P0 = M.price Q (fixedFlows t c n : Contract κ)
+      + M.price Q (fixedFlows s' a m : Contract κ)) :
+    M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔
+      X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0
+        (zeroCurve Q M.deflator T) := by
+  have hX : Integrable (fun ω ↦ M.deflator T ω * M.asset i T ω) Q := by
+    refine (integrable_condExp (m := M.𝓕 T) (μ := Q)
+      (f := fun ω' ↦ (fixedFlows s' a m : Contract κ).pathPV (fun s ↦ M.deflator s ω')
+        (scenarioAt M.asset ω'))).congr ?_
+    filter_upwards [hV] with ω h
+    rw [h, M.deflator_mul_priceAt]
+  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T := by
+    rw [M.price_contract, Contract.value_pay]
+    simp [zeroCurve, Payoff.eval]
+  have hS : M.price Q (.pay T (.obs i T))
+      = M.price Q (fixedFlows s' a m : Contract κ) := by
+    rw [← M.integral_deflator_mul_priceAt Q T (fixedFlows s' a m), M.price_contract,
+      Contract.value_pay]
+    refine integral_congr_ae ?_
+    filter_upwards [hV] with ω h
+    simp only [Payoff.eval, scenarioAt, h]
+  have hC : M.price Q (fixedFlows t c n : Contract κ)
+      = ∑ k ∈ Finset.range n, zeroCurve Q M.deflator (t k) * c k := by
+    rw [M.price_contract, value_fixedFlows M.asset t c n ht]
+  rw [Market.price_forward_eq_zero_iff hD hX (by rw [hZ]; exact h0) X, hS, hZ, hP0, hC,
+    bondForwardPrice, add_sub_cancel_left]
 
 end MathFinLib

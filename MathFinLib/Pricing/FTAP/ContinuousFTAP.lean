@@ -15,7 +15,8 @@ Under the risk-neutral measure, the **discounted Black–Scholes price process i
 martingale** w.r.t. the Brownian filtration — the defining property of the equivalent
 martingale measure (EMM), and the operational content of the first fundamental theorem
 of asset pricing in continuous time. This is the continuous-time analogue of the
-discrete binomial EMM (`Models/Binomial/SecondFTAP.lean`, `Models/Binomial/BinomialFromFTAP.lean`).
+discrete binomial EMM (`Models/Binomial/MultiPeriodFTAP.lean`,
+`Models/Binomial/BinomialFromFTAP.lean`).
 
 The risk-neutral geometric Brownian motion is `S_t = S_0 exp((r − σ²/2)t + σ X_t)`,
 driven by a filtered pre-Brownian motion `X`. Its discounted value is

@@ -29,7 +29,7 @@ a true martingale in its natural filtration after subtracting the time-zero valu
 
 @[expose] public section
 
-namespace MathFinLibExamples.FilteredItoGains
+namespace MathFinLib.Examples.FilteredItoGains
 
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib MathFinLib.FilteredIto
@@ -197,4 +197,4 @@ theorem martingale_boundedHeatPayoff (hW : IsPreBrownianReal W μ)
     (bounded_localMartingale_is_martingale hLoc (fun t ↦ (hHad t).mono (hle t)) (C := C + C)
       fun t ω ↦ (norm_sub_le _ _).trans (add_le_add (hC _ _) (hC _ _))) hHad
 
-end MathFinLibExamples.FilteredItoGains
+end MathFinLib.Examples.FilteredItoGains

@@ -32,9 +32,9 @@ part of the model.
 
 ## Main results
 
-* `MathFinLibExamples.SquareRootAbsorption.measureReal_eq_zero`,
-  `MathFinLibExamples.SquareRootAbsorption.measureReal_eq_zero_of_rate_zero`,
-  `MathFinLibExamples.SquareRootAbsorption.integral_eq_forward`.
+* `MathFinLib.Examples.SquareRootAbsorption.measureReal_eq_zero`,
+  `MathFinLib.Examples.SquareRootAbsorption.measureReal_eq_zero_of_rate_zero`,
+  `MathFinLib.Examples.SquareRootAbsorption.integral_eq_forward`.
 
 ## References
 
@@ -52,7 +52,7 @@ MSC 60J60, MSC 91G20
 open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.CEV MathFinLib.FilteredIto
 open scoped NNReal
 
-namespace MathFinLibExamples.SquareRootAbsorption
+namespace MathFinLib.Examples.SquareRootAbsorption
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {W S : ℝ≥0 → Ω → ℝ} {T : ℝ≥0} {r σ s₀ : ℝ}
@@ -98,4 +98,4 @@ theorem integral_eq_forward (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
     ∫ ω, S T ω ∂μ = s₀ * Real.exp (r * T) :=
   (h.integral_eq hWc (by norm_num) hσ hs₀ hT).2
 
-end MathFinLibExamples.SquareRootAbsorption
+end MathFinLib.Examples.SquareRootAbsorption

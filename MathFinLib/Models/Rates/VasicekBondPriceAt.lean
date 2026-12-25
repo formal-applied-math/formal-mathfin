@@ -71,9 +71,9 @@ lemma vasicekIntegratedKernelLp_coeFn {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
       vasicekIntegratedKernel κ T :=
   (vasicekIntegratedKernel_memLp hκ T).coeFn_toLp
 
-lemma vasicekKernelLp_coeFn (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
-    vasicekKernelLp κ hκ T =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) T)] vasicekKernel κ T :=
-  (vasicekKernel_memLp κ hκ T).coeFn_toLp
+lemma ouKernelLp_coeFn (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
+    ouKernelLp κ hκ T =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) T)] ouKernel κ T :=
+  (ouKernel_memLp κ hκ T).coeFn_toLp
 
 /-- **The horizon-`T` kernel seen from time `t`.** On `(0, t]`, the integrated kernel
 `g_T(u) = (1 − e^{−κ(T−u)})/κ` is `g_t(u) + B(T − t)·e^{−κ(t−u)}`, since
@@ -81,17 +81,17 @@ lemma vasicekKernelLp_coeFn (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
 lemma kernelRestrict_vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) {t T : ℝ≥0} (htT : t ≤ T) :
     kernelRestrict htT (vasicekIntegratedKernelLp hκ T)
       = vasicekIntegratedKernelLp hκ t
-        + vasicekBondB κ ((T - t : ℝ≥0) : ℝ) • vasicekKernelLp κ hκ.le t := by
+        + vasicekBondB κ ((T - t : ℝ≥0) : ℝ) • ouKernelLp κ hκ.le t := by
   refine Lp.ext ?_
   filter_upwards [kernelRestrict_coeFn htT (vasicekIntegratedKernelLp hκ T),
     (vasicekIntegratedKernelLp_coeFn hκ T).filter_mono (ae_mono (volume_restrict_Ioc_mono htT)),
     Lp.coeFn_add (vasicekIntegratedKernelLp hκ t)
-      (vasicekBondB κ ((T - t : ℝ≥0) : ℝ) • vasicekKernelLp κ hκ.le t),
-    Lp.coeFn_smul (vasicekBondB κ ((T - t : ℝ≥0) : ℝ)) (vasicekKernelLp κ hκ.le t),
-    vasicekIntegratedKernelLp_coeFn hκ t, vasicekKernelLp_coeFn κ hκ.le t]
+      (vasicekBondB κ ((T - t : ℝ≥0) : ℝ) • ouKernelLp κ hκ.le t),
+    Lp.coeFn_smul (vasicekBondB κ ((T - t : ℝ≥0) : ℝ)) (ouKernelLp κ hκ.le t),
+    vasicekIntegratedKernelLp_coeFn hκ t, ouKernelLp_coeFn κ hκ.le t]
     with u h1 h2 h3 h4 h5 h6
   rw [h3, Pi.add_apply, h1, h4, Pi.smul_apply, h5, h6, h2]
-  simp only [vasicekIntegratedKernel, vasicekKernel, vasicekBondB, smul_eq_mul, NNReal.coe_sub htT]
+  simp only [vasicekIntegratedKernel, ouKernel, vasicekBondB, smul_eq_mul, NNReal.coe_sub htT]
   have : Real.exp (-(κ * ((T : ℝ) - u)))
       = Real.exp (-(κ * ((t : ℝ) - u))) * Real.exp (-(κ * ((T : ℝ) - t))) := by
     rw [← Real.exp_add]; congr 1; ring
@@ -188,7 +188,7 @@ theorem condExp_exp_neg_integratedRate [IsProbabilityMeasure μ] (hB : IsPreBrow
         Real.exp (-(M_t + σ * wienerIntegralLp B hB t (vasicekIntegratedKernelLp hκ t) ω))
         * (Real.exp (-c + σ ^ 2 * vasicekBondV κ ((T - t : ℝ≥0) : ℝ) / 2)
           * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-            * (m + σ * wienerIntegralLp B hB t (vasicekKernelLp κ hκ.le t) ω)))) := by
+            * (m + σ * wienerIntegralLp B hB t (ouKernelLp κ hκ.le t) ω)))) := by
   have hsm (s : ℝ≥0) (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) s))) :
       ∀ᵐ ω ∂μ, wienerIntegralLp B hB s (σ • g) ω = σ * wienerIntegralLp B hB s g ω :=
     wienerIntegralLp_smul_ae hB s σ g
@@ -200,13 +200,13 @@ theorem condExp_exp_neg_integratedRate [IsProbabilityMeasure μ] (hB : IsPreBrow
       (ae_mono (Measure.restrict_mono (Set.Ioc_subset_Ioc_left t.coe_nonneg) le_rfl))] with u hu
     rw [hu, Pi.smul_apply, smul_eq_mul, mul_pow]
   have key := condExp_exp_neg_wienerIntegralLp hB hBm htT (σ • vasicekIntegratedKernelLp hκ T)
-    (σ • vasicekIntegratedKernelLp hκ t) (σ • vasicekKernelLp κ hκ.le t)
+    (σ • vasicekIntegratedKernelLp hκ t) (σ • ouKernelLp κ hκ.le t)
     (b := vasicekBondB κ ((T - t : ℝ≥0) : ℝ)) (c := c) (m := m)
     (by rw [map_smul, kernelRestrict_vasicekIntegratedKernelLp hκ htT, smul_add, smul_comm]) hv hM
   refine (condExp_congr_ae ?_).trans (key.trans ?_)
   · filter_upwards [hsm T (vasicekIntegratedKernelLp hκ T)] with ω hω
     rw [hω]
-  · filter_upwards [hsm t (vasicekIntegratedKernelLp hκ t), hsm t (vasicekKernelLp κ hκ.le t)]
+  · filter_upwards [hsm t (vasicekIntegratedKernelLp hκ t), hsm t (ouKernelLp κ hκ.le t)]
       with ω h1 h2
     rw [h1, h2]
 

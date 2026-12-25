@@ -21,10 +21,10 @@ separate obligation.
 
 * `brownian_price_identification`: for a `DividendPutSolution` with `0 < K`, `0 ≤ r`, `0 < S`
   and `0 < σ`, the Brownian American put equals `K*p (log (S/K)) (σ^2/2*T)`.
-* `brownian_boundary_curvature`: under the same hypotheses on `K`, `r`, `σ`, the exercise boundary
-  has strictly positive second derivative at every `τ > 0`.
-* `brownian_boundary_eq_classical`: for `τ > 0`, the Brownian exercise boundary at `τ` is
-  `K*exp (b (σ^2/2*τ))`, the classical free boundary.
+* `brownian_boundary_curvature`: under the same hypotheses on `K`, `r`, `σ`, the exercise threshold
+  of the raw Brownian filtration has strictly positive second derivative at every `τ > 0`.
+* `brownian_boundary_eq_classical`: for `τ > 0`, that threshold at `τ` is `K*exp (b (σ^2/2*τ))`,
+  the classical free boundary.
 
 ## Tags
 
@@ -51,7 +51,8 @@ theorem brownian_boundary_curvature {K r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
+    0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ :=
   brownian_boundary_curvature_of_supermartingales hp hK hr hσ
     (fun T _ _ => brownianClassicalCandidate_supermartingale hp.toPutEnvelope hp.putWaiting
       hK.le hr hσ T) hτ
@@ -60,7 +61,8 @@ theorem brownian_boundary_eq_classical {K r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    brownianExerciseBoundary K r q σ τ.toNNReal = K*Real.exp (b (σ^2/2*τ)) := by
+    exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ τ.toNNReal = K*Real.exp (b (σ^2/2*τ)) := by
   apply threshold_eq_of_price_identification hp measurable_brownian_uncurry
     isBrownianReal_brownian.eval_zero_ae_eq_zero hK hr
     (mul_pos (div_pos (sq_pos_of_pos hσ) (by norm_num)) hτ)
@@ -73,8 +75,10 @@ theorem brownian_logBoundary_curvature {K r q σ : ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
     0 ≤ deriv
-        (deriv (fun s : ℝ => Real.log (brownianExerciseBoundary K r q σ s.toNNReal/K))) τ := by
-  have heq : (fun s : ℝ => Real.log (brownianExerciseBoundary K r q σ s.toNNReal/K)) =ᶠ[𝓝 τ]
+        (deriv (fun s : ℝ => Real.log (exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal/K))) τ := by
+  have heq : (fun s : ℝ => Real.log (exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal/K)) =ᶠ[𝓝 τ]
       (fun s => b (σ^2/2*s)) := by
     filter_upwards [Ioi_mem_nhds hτ] with s hs
     rw [brownian_boundary_eq_classical hp hK hr hσ hs,
@@ -91,8 +95,10 @@ theorem brownian_boundary_conclusions {K r q σ : ℝ}
     {p : ℝ → ℝ → ℝ} {b : ℝ → ℝ}
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hσ : 0 < σ) {τ : ℝ} (hτ : 0 < τ) :
-    (0 ≤ deriv (deriv (fun s : ℝ => Real.log (brownianExerciseBoundary K r q σ s.toNNReal/K))) τ) ∧
-      0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
+    (0 ≤ deriv (deriv (fun s : ℝ => Real.log (exerciseThreshold gaussianLimit brownianFiltration
+        brownian K r q σ s.toNNReal/K))) τ) ∧
+      0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ :=
   ⟨brownian_logBoundary_curvature hp hK hr hσ hτ,brownian_boundary_curvature hp hK hr hσ hτ⟩
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

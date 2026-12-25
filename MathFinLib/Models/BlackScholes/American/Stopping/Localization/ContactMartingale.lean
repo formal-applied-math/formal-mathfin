@@ -154,7 +154,8 @@ theorem brownian_boundary_curvature_of_supermartingales {K r q σ : ℝ}
     (hsuper : ∀ (T : ℝ≥0) (S : ℝ), 0 < S →
       Supermartingale (classicalCandidate brownian K r q σ S p T) brownianFiltration gaussianLimit)
     {τ : ℝ} (hτ : 0 < τ) :
-    0 < deriv (deriv (fun s : ℝ => brownianExerciseBoundary K r q σ s.toNNReal)) τ :=
+    0 < deriv (deriv (fun s : ℝ => exerciseThreshold gaussianLimit brownianFiltration brownian
+        K r q σ s.toNNReal)) τ :=
   brownian_boundary_curvature_of_martingales hp hK hr hσ hsuper
     (fun T _ hS => brownianClassicalContactRule_martingale hp hK hr hS hσ T) hτ
 

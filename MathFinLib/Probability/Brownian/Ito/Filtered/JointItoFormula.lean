@@ -5,7 +5,7 @@ Authors: Granville Gu
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTest
 public import MathFinLib.Probability.Brownian.Ito.Filtered.JointStochasticIntegral
 
 /-!

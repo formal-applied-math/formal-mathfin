@@ -34,15 +34,9 @@ deviation is subadditive (`sqrt_variance_add_le`).
 of `a X + b` are `a` times those of `X`, plus `b`, in closed form
 (`valueAtRisk_affine_of_hasGaussianLaw`, `expectedShortfall_affine_of_hasGaussianLaw`).
 
-**The parameter formulas.** `gaussianVaR_translation`, `gaussianCVaR_translation`,
-`gaussianVaR_positiveHomogeneity`, `gaussianCVaR_positiveHomogeneity`, `gaussianVaR_monotone_mean`,
-`gaussianCVaR_monotone_mean`, `joint_stdev_le`, `gaussianVaR_subadditive` and
-`gaussianCVaR_subadditive` are identities and inequalities about the two real functions `μ + σ z`
-and `μ + σ ϕ(z)/(1 − α)` on all real parameters, including `σ < 0` and `α ≥ 1`, where neither is
-the risk measure of any law. They stay as parameter algebra for that reason. Monotonicity in the
-mean orders the parameters at equal volatility, not random variables, so it keeps its parameter
-form.
-In `gaussianVaR_subadditive` and `gaussianCVaR_subadditive` the correlation `ρ` is a free parameter;
+**The parameter formulas.** `joint_stdev_le`, `gaussianVaR_subadditive` and
+`gaussianCVaR_subadditive` are inequalities about the real functions `μ + σ z` and
+`μ + σ ϕ(z)/(1 − α)`; the correlation `ρ` is a free parameter.
 `valueAtRisk_add_le_of_hasGaussianLaw` and `gaussianCVaR_sd_add_le` are the statements at the
 correlation a pair actually has.
 
@@ -73,44 +67,6 @@ jointly Gaussian losses, translation invariance, MSC 91G70, JEL G32
 namespace MathFinLib
 
 open Real MeasureTheory Set ProbabilityTheory
-
-/-- **VaR translation invariance**: `VaR(L + c) = VaR(L) + c`. -/
-lemma gaussianVaR_translation (μ σ z c : ℝ) :
-    gaussianVaR (μ + c) σ z = gaussianVaR μ σ z + c := by
-  unfold gaussianVaR; ring
-
-/-- **CVaR translation invariance**: `CVaR(L + c) = CVaR(L) + c`. -/
-lemma gaussianCVaR_translation (μ σ z α c : ℝ) :
-    gaussianCVaR (μ + c) σ z α = gaussianCVaR μ σ z α + c := by
-  unfold gaussianCVaR; ring
-
-/-- **VaR positive homogeneity**: `VaR(λ·L) = λ·VaR(L)` for `λ ≥ 0`. The volatility
-scales by `|λ|·σ`, so the hypothesis `0 ≤ λ` is load-bearing (it discharges `|λ| = λ`). -/
-lemma gaussianVaR_positiveHomogeneity (μ σ z : ℝ) {l : ℝ} (hl : 0 ≤ l) :
-    gaussianVaR (l * μ) (|l| * σ) z = l * gaussianVaR μ σ z := by
-  unfold gaussianVaR; rw [abs_of_nonneg hl]; ring
-
-/-- **CVaR positive homogeneity**: `CVaR(λ·L) = λ·CVaR(L)` for `λ ≥ 0` (volatility
-scales by `|λ|·σ`, so `0 ≤ λ` is load-bearing). -/
-lemma gaussianCVaR_positiveHomogeneity (μ σ z α : ℝ) {l : ℝ} (hl : 0 ≤ l) :
-    gaussianCVaR (l * μ) (|l| * σ) z α = l * gaussianCVaR μ σ z α := by
-  unfold gaussianCVaR; rw [abs_of_nonneg hl]; ring
-
-/-- **VaR monotonicity in mean** at the same volatility and right-tail quantile:
-if `μ₁ ≤ μ₂` and `σ ≥ 0`, then `VaR(L₁) ≤ VaR(L₂)`. -/
-lemma gaussianVaR_monotone_mean {μ₁ μ₂ σ z : ℝ}
-    (hμ : μ₁ ≤ μ₂) :
-    gaussianVaR μ₁ σ z ≤ gaussianVaR μ₂ σ z := by
-  unfold gaussianVaR
-  linarith
-
-/-- **CVaR monotonicity in mean** at the same volatility: if `μ₁ ≤ μ₂`, then
-`CVaR(L₁) ≤ CVaR(L₂)`. -/
-lemma gaussianCVaR_monotone_mean {μ₁ μ₂ σ z α : ℝ}
-    (hμ : μ₁ ≤ μ₂) :
-    gaussianCVaR μ₁ σ z α ≤ gaussianCVaR μ₂ σ z α := by
-  unfold gaussianCVaR
-  linarith
 
 /-- **Joint-standard-deviation triangle inequality**:
 `√(σ₁² + 2 ρ σ₁ σ₂ + σ₂²) ≤ σ₁ + σ₂` whenever `ρ ≤ 1` and `σ_i ≥ 0`. This is

@@ -13,8 +13,8 @@ import MathFinLib.Probability.Brownian.QuadraticVariationL2
 import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
 import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormula
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
@@ -60,7 +60,7 @@ import MathFinLib.Probability.Discrete.MarkovPathMeasure
 import MathFinLib.Probability.Discrete.FiniteMarkovChain
 import MathFinLib.Probability.Martingales.DriftUniqueness
 import MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Credit.CVA
 import MathFinLib.Models.Forwards.FxForwardParity
@@ -6204,7 +6204,7 @@ attribute [blueprint "thm:ito-formula-family-c12"
   second space derivatives, the change-of-variables formula holds almost surely at all times up to
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. The function may be given on an open set only, if almost every path of
-  the state stays there (`ito_formula_localState_of_isC12On`). -/)]
+  the state stays there. -/)]
   MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
 
 attribute [blueprint "thm:ito-formula-predictable-coefficients"

@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import MathFinLib.Probability.Jumps.MarkIntegral
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasure
 public import MathFinLib.Probability.Martingales.CompletedFiltration

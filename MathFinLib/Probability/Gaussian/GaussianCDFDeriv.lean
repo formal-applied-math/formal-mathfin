@@ -10,7 +10,7 @@ public import MathFinLib.Probability.Gaussian.StandardNormal
 /-!
 # Derivative of the standard normal CDF: `Φ'(x) = ϕ(x)`
 
-The standard normal CDF `Phi x = (gaussianReal 0 1 (Iic x)).toReal` has
+The standard normal CDF `Phi x = cdf (gaussianReal 0 1) x` has
 derivative equal to the standard normal PDF at every point, by FTC.
 
 This is a foundational identity not present in Mathlib (no `Real.erf`, no

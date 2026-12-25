@@ -262,15 +262,21 @@ end LeftLimits
 
 /-! ### Existence and uniqueness -/
 
-/-- `X` **solves the equation** `X i = J i + ∑ k, ∫ F(X) i k₋ dZ k`: the processes `X i` are adapted
-and càdlàg, and almost surely the equation holds at all times. The integrand is the process of the
-left limits of the coefficient. The integral is `stochInt`. If `Z k` has no integral, or the left
-limits of `F X i k` are not predictable and locally bounded (they are if `F X i k` is adapted and
-càdlàg), that term is the process `0`; the theorems ask for integrators and for such
+/-- `X` **solves the equation** `X i = J i + ∑ k, ∫ F(X) i k₋ dZ k`: the drivers `Z k` are
+integrators with an integral, the processes `X i` are adapted and càdlàg, and almost surely the
+equation holds at all times. The integrand is the process of the left limits of the coefficient.
+
+The integral is `stochInt`. It is part of the definition that each driver has an integral operator:
+for a finite measure and a complete filtration every integrator has one
+(`IsIntegrator.exists_isIntegralOperator`), but in general it need not, and `stochInt` is then the
+process `0`. If the left limits of `F X i k` are not predictable and locally bounded (they are if
+`F X i k` is adapted and càdlàg), that term is the process `0` too; the theorems ask for such
 coefficients. -/
 structure IsSemimartingaleEquationSolution [Fintype κ] (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (Z : κ → ℝ≥0 → Ω → ℝ) (J : ι → ℝ≥0 → Ω → ℝ)
     (F : (ι → ℝ≥0 → Ω → ℝ) → ι → κ → ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) : Prop where
+  integrator : ∀ k, IsIntegrator 𝓕 P (Z k)
+  exists_integral : ∀ k, ∃ I, IsIntegralOperator 𝓕 P (Z k) I
   adapted : ∀ i, StronglyAdapted 𝓕 (X i)
   cadlag : ∀ i ω, IsCadlag (X i · ω)
   eq : ∀ i, ∀ᵐ ω ∂P, ∀ t,
@@ -287,8 +293,9 @@ integrators `Z k`, jumps allowed, a finite family `J` and a Lipschitz coefficien
 solutions of `X i = J i + ∑ k, ∫ F(X) i k₋ dZ k` are indistinguishable. -/
 theorem IsSemimartingaleEquationSolution.ae_eq [Finite ι]
     (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X)
-    (hY : IsSemimartingaleEquationSolution 𝓕 P Z J F Y) (hZ : ∀ k, IsIntegrator 𝓕 P (Z k))
-    (hF : IsFunctionalLipschitz 𝓕 P K F) : ∀ᵐ ω ∂P, ∀ i t, X i t ω = Y i t ω := by
+    (hY : IsSemimartingaleEquationSolution 𝓕 P Z J F Y) (hF : IsFunctionalLipschitz 𝓕 P K F) :
+    ∀ᵐ ω ∂P, ∀ i t, X i t ω = Y i t ω := by
+  have hZ := hX.integrator
   obtain ⟨ρ, hρ, hρK⟩ := exists_isPreLocalizingSequence_forall_le P hF.measurable_const
     hF.monotone_const
   have hA (i k) := hF.adapted X hX.adapted hX.cadlag i k
@@ -377,7 +384,7 @@ theorem exists_isSemimartingaleEquationSolution [Finite ι] (hZ : ∀ k, IsInteg
       · exact h hq hqp
       · simp only [supUpTo_sub_comm T (X p i)]
         exact h hp hqp
-  refine ⟨W, hWa, hWc, fun i ↦ ?_⟩
+  refine ⟨W, hZ, fun k ↦ (hZ k).exists_isIntegralOperator, hWa, hWc, fun i ↦ ?_⟩
   -- pass to the limit in the iteration
   have h1 := tendstoUcp_sumInt_leftProcess hZ (fun n ↦ hA n i) (fun n ↦ hAc n i)
     (hF.adapted W hWa hWc i) (hF.cadlag W hWa hWc i)
@@ -392,10 +399,10 @@ theorem exists_isSemimartingaleEquationSolution [Finite ι] (hZ : ∀ k, IsInteg
 integrator if and only if the adapted càdlàg process `J i` is one. Under the usual conditions the
 integrators are the semimartingales (`isIntegrator_iff_isSemimartingale`). -/
 theorem IsSemimartingaleEquationSolution.isIntegrator_iff
-    (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X) (hZ : ∀ k, IsIntegrator 𝓕 P (Z k))
-    (hF : IsFunctionalLipschitz 𝓕 P K F) {i : ι} (hJ : StronglyAdapted 𝓕 (J i))
-    (hJc : ∀ ω, IsCadlag (J i · ω)) : IsIntegrator 𝓕 P (X i) ↔ IsIntegrator 𝓕 P (J i) := by
-  have hI := isIntegrator_sumInt_leftProcess hZ (hF.adapted X hX.adapted hX.cadlag i)
+    (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X) (hF : IsFunctionalLipschitz 𝓕 P K F) {i : ι}
+    (hJ : StronglyAdapted 𝓕 (J i)) (hJc : ∀ ω, IsCadlag (J i · ω)) :
+    IsIntegrator 𝓕 P (X i) ↔ IsIntegrator 𝓕 P (J i) := by
+  have hI := isIntegrator_sumInt_leftProcess hX.integrator (hF.adapted X hX.adapted hX.cadlag i)
     (hF.cadlag X hX.adapted hX.cadlag i)
   refine ⟨fun h ↦ (h.add (hI.const_smul (-1))).congr hJ hJc ?_, fun h ↦
     (h.add hI).congr (hX.adapted i) (hX.cadlag i) ((hX.eq i).mono fun _ h t ↦ (h t).symm)⟩
@@ -467,15 +474,17 @@ theorem isFunctionalLipschitz_of_lipschitzWith [Fintype ι] {L : ℝ≥0} {g : �
 
 /-! ### One unknown and one driver -/
 
-/-- The equation for one unknown and one driver is `X = J + ∫ G(X)₋ dZ`. -/
-theorem isSemimartingaleEquationSolution_unit_iff {Z J X : ℝ≥0 → Ω → ℝ}
-    {G : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
+/-- The equation for one unknown and one driver is `X = J + ∫ G(X)₋ dZ`, for an integrator `Z` that
+has an integral. For a finite measure and a complete filtration every integrator has one
+(`IsIntegrator.exists_isIntegralOperator`). -/
+theorem isSemimartingaleEquationSolution_unit_iff {Z J X : ℝ≥0 → Ω → ℝ} (hZ : IsIntegrator 𝓕 P Z)
+    (hI : ∃ I, IsIntegralOperator 𝓕 P Z I) {G : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
     IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ Z) (fun _ : Unit ↦ J)
         (fun X _ _ ↦ G (X ())) (fun _ ↦ X) ↔
       StronglyAdapted 𝓕 X ∧ (∀ ω, IsCadlag (X · ω)) ∧
         ∀ᵐ ω ∂P, ∀ t, X t ω = J t ω + stochInt 𝓕 P Z (leftProcess (G X)) t ω := by
-  refine ⟨fun h ↦ ⟨h.adapted (), h.cadlag (), ?_⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨fun _ ↦ h1, fun _ ↦ h2,
-    fun _ ↦ ?_⟩⟩
+  refine ⟨fun h ↦ ⟨h.adapted (), h.cadlag (), ?_⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨fun _ ↦ hZ,
+    fun _ ↦ hI, fun _ ↦ h1, fun _ ↦ h2, fun _ ↦ ?_⟩⟩
   · simpa [sumInt] using h.eq ()
   · simpa [sumInt] using h3
 
@@ -564,7 +573,7 @@ theorem isSemimartingaleEquationSolution_iff_eq_mul_stochasticExp [IsFiniteMeasu
       ∀ᵐ ω ∂P, ∀ t, Y t ω = Y 0 ω * stochasticExp (stochInt 𝓕 P X) X t ω := by
   rw [← eq_add_integral_iff_eq_mul_stochasticExp hX.isIntegralOperator_stochInt hX.adapted
     hX.cadlag hY hYc]
-  exact (isSemimartingaleEquationSolution_unit_iff (G := id)).trans
+  exact (isSemimartingaleEquationSolution_unit_iff hX hX.exists_isIntegralOperator (G := id)).trans
     ⟨fun h ↦ h.2.2, fun h ↦ ⟨hY, hYc, h⟩⟩
 
 end MathFinLib

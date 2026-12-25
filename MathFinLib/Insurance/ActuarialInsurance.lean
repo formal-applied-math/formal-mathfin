@@ -9,13 +9,6 @@ public import MathFinLib.Pricing.Value
 public import MathFinLib.Init
 public import Mathlib.Basic.Real.Basic
 
--- pointers: MathFinLib/Insurance/Insurance.lean
--- main-module: MathFinLib/Insurance/ActuarialInsurance.lean
--- benchmark: benchmarks/mathematical_finance.json
--- benchmark-id: mf-insurance-premium-principles
--- source-issue: 85
--- new-defs: expectedValuePremium, variancePremium, stdDevPremium
-
 /-!
 # Loaded premium principles
 
@@ -100,14 +93,5 @@ theorem variancePremium_lt_of_scale {α v c : ℝ} (hα : 0 < α) (hv : 0 < v) (
   unfold variancePremium
   linarith only [h, show α * (c * (c - 1)) * v =
     (c * μ + α * (c ^ 2 * v)) - c * (μ + α * v) by ring]
-
-/-- All three classical premium principles with nonnegative loadings price at
-or above the pure premium. -/
-theorem premium_ge_mean (μ σ2 σ θ α β : ℝ) (hμ : 0 ≤ μ) (hσ2 : 0 ≤ σ2)
-    (hσ : 0 ≤ σ) (hθ : 0 ≤ θ) (hα : 0 ≤ α) (hβ : 0 ≤ β) :
-    expectedValuePremium θ μ ≥ μ ∧ variancePremium α μ σ2 ≥ μ ∧
-      stdDevPremium β μ σ ≥ μ :=
-  ⟨expectedValuePremium_ge_mean hθ hμ, variancePremium_ge_mean μ hα hσ2,
-    stdDevPremium_ge_mean μ hβ hσ⟩
 
 end MathFinLib

@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Probability.Analysis.FiniteMeasureCauchySchwarz
 public import MathFinLib.Choice.Portfolio.CAPMEquilibrium
 public import MathFinLib.Choice.Portfolio.ConvexQPKKT
 public import MathFinLib.Choice.Portfolio.CovariancePSD
@@ -104,6 +105,8 @@ that polynomial in `t` (no derivative statement is proved).
   actual portfolio variance and attains the closed-form value for `D > 0`.
 * `variance_two_asset_min_eq_zero_of_perfect_anticorr`: with positive volatilities and
   perfect anticorrelation the actual portfolio variance at that weight vanishes.
+* `sharpe_le_of_covariance_proportional`: a portfolio whose covariances with the assets are a
+  positive multiple of the excess returns attains the maximal Sharpe ratio.
 
 ## What is *not* in this file
 
@@ -629,5 +632,40 @@ theorem variance_two_asset_min_eq_zero_of_perfect_anticorr
   exact (isMinOn_variance_two_asset_and_eq_minPortfolioVarTwo h₁ h₂ hv₁ hv₂ hc hD).2.trans
     (minPortfolioVarTwo_perfect_anticorr σ₁ σ₂)
 end TwoAsset
+
+open MeasureTheory ProbabilityTheory in
+/-- A portfolio whose covariances with the assets are proportional, with a positive factor, to the
+excess returns attains the maximal Sharpe ratio. -/
+theorem sharpe_le_of_covariance_proportional {κ Ω : Type*} [Fintype κ]
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsFiniteMeasure P] (R : κ → Ω → ℝ)
+    (hR : ∀ i, MemLp (R i) 2 P) {μ w v : κ → ℝ} {lam : ℝ} (hlam : 0 < lam)
+    (h : ∀ i, ((Matrix.of fun i j ↦ cov[R i, R j; P]) *ᵥ w) i = lam * μ i)
+    (hw : 0 < Var[∑ i, w i • R i; P]) (hv : 0 < Var[∑ i, v i • R i; P]) :
+    v ⬝ᵥ μ / Real.sqrt Var[∑ i, v i • R i; P]
+      ≤ w ⬝ᵥ μ / Real.sqrt Var[∑ i, w i • R i; P] := by
+  have hmem (u : κ → ℝ) : MemLp (∑ i, u i • R i) 2 P :=
+    memLp_finsetSum' _ fun i _ ↦ (hR i).const_smul (u i)
+  have hcov (u : κ → ℝ) :
+      cov[∑ i, u i • R i, ∑ i, w i • R i; P] = lam * (u ⬝ᵥ μ) := by
+    rw [covariance_sum_left' (fun i _ ↦ (hR i).const_smul (u i)) (hmem w)]
+    simp only [dotProduct, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [covariance_smul_left, ← mulVec_covariance_eq_covariance R hR w i, h i]
+    ring
+  have hVw : Var[∑ i, w i • R i; P] = lam * (w ⬝ᵥ μ) := by
+    rw [← covariance_self (hmem w).aemeasurable, hcov w]
+  have hwμ : 0 < w ⬝ᵥ μ := pos_of_mul_pos_right (hVw ▸ hw) hlam.le
+  have hcs := covariance_sq_le_variance_mul (hmem v) (hmem w)
+  rw [hcov v, hVw] at hcs
+  have h1 : lam * (v ⬝ᵥ μ) ^ 2 ≤ Var[∑ i, v i • R i; P] * (w ⬝ᵥ μ) :=
+    le_of_mul_le_mul_left (by linear_combination hcs) hlam
+  have h2 : (v ⬝ᵥ μ * Real.sqrt Var[∑ i, w i • R i; P]) ^ 2
+      ≤ (w ⬝ᵥ μ * Real.sqrt Var[∑ i, v i • R i; P]) ^ 2 := by
+    rw [mul_pow, mul_pow, Real.sq_sqrt (variance_nonneg _ _),
+      Real.sq_sqrt (variance_nonneg _ _), hVw]
+    nlinarith [mul_le_mul_of_nonneg_right h1 hwμ.le]
+  rw [div_le_div_iff₀ (Real.sqrt_pos.2 hv) (Real.sqrt_pos.2 hw)]
+  exact (le_abs_self _).trans
+    ((sq_le_sq.1 h2).trans_eq (abs_of_nonneg (mul_nonneg hwμ.le (Real.sqrt_nonneg _))))
 
 end MathFinLib

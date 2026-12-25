@@ -266,7 +266,8 @@ theorem price_forwardStartCall_constGirsanovMeasure {μ : Measure Ω} [IsProbabi
     simp only [forwardStartCall, Contract.obsList, Payoff.obsList, List.append_nil,
       List.nil_append, List.mem_append, List.mem_singleton] at hp
     rcases hp with rfl | rfl <;> assumption, hval]
-  exact value_forwardStartCall (isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) H)
+  exact value_forwardStartCall (isFilteredPreBrownian_girsanovDriver hW hWmeas
+    (hW.isFilteredPreBrownian hWmeas) ((m - r) / σ) H)
     hS₀ hα hσ ht₁ hτ
 
 end MathFinLib.Contracts.BlackScholes

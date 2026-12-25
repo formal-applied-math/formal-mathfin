@@ -130,13 +130,11 @@ theorem americanPrice_eq_stoppingValue_of_isPricingMeasure
   · have h1 : StronglyMeasurable[natFiltration hWmeas t] (girsanovDriver W ((m - r) / σ) T t) :=
       ((stronglyAdapted_natFiltration hWmeas t).measurable.add_const _).stronglyMeasurable
     have h2 : Continuous fun x ↦ Real.exp (-r * t) * G (gbmValue S_0 r σ t x) := by
-      simp only [gbmValue]
-      conv => enter [1, x, 2, 1]; rw [← Real.exp_log hS, ← Real.exp_add]
+      simp only [gbmValue_eq_exp hS]
       exact continuous_const.mul (hG.comp (by fun_prop))
     exact h2.comp_stronglyMeasurable h1
   · have h1 := continuous_girsanovDriver (hpaths ω) ((m - r) / σ) T
-    simp only [gbmValue]
-    conv => enter [1, t, 2, 1]; rw [← Real.exp_log hS, ← Real.exp_add]
+    simp only [gbmValue_eq_exp hS]
     exact (by fun_prop : Continuous fun t : ℝ≥0 ↦ Real.exp (-r * t)).mul (hG.comp (by fun_prop))
 
 include hW in
@@ -154,7 +152,8 @@ theorem americanPrice_market_europeanPutPayoff (hpaths : ∀ ω, Continuous fun 
   rw [americanPrice_eq_stoppingValue_of_isPricingMeasure hWmeas hW hpaths hσ hS
       (G := fun S ↦ max (K - S) 0) (fun _ _ _ ↦ rfl) (by fun_prop) hQ,
     ← americanPutValue_eq_brownianAmericanPut
-      (isFilteredPreBrownian_girsanovDriver hW hWmeas ((m - r) / σ) T)
+      (isFilteredPreBrownian_girsanovDriver hW hWmeas
+        (hW.isFilteredPreBrownian hWmeas) ((m - r) / σ) T)
       (fun ω ↦ continuous_girsanovDriver (hpaths ω) _ T) hS T, americanPutValue]
   exact stoppingValue_congr fun t _ ω ↦ by simp only [putRewardAt, putReward, sub_zero]
 

@@ -7,8 +7,8 @@ module
 
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
 public import MathFinLib.Probability.Analysis.Viscosity.ViscosityComparison
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonClock
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ClockKernel
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTest
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.IntegrationByParts
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment

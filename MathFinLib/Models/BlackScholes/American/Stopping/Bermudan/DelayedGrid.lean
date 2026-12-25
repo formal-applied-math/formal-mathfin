@@ -99,14 +99,15 @@ theorem delayedGrid_snellEnvelope_ae_eq {K r q σ : ℝ} (hK : 0 ≤ K) (hr : 0 
   have he : snellEnvelopeAux gaussianLimit (delayedGridFiltration u T δ) Set.univ
       (fun i ω => discountedLogPayoff K r (cappedGridTime T δ i)
         (logState brownian (r-q-σ^2/2) σ x (delayedGridTime u T δ i) ω)) ⌈T/δ⌉₊ 0 =ᵐ[gaussianLimit]
-      fun ω => brownianGridMarkovAux (fun i => discountedLogPayoff K r (cappedGridTime T δ i))
-        (cappedGridTime T δ) (r-q-σ^2/2) σ ⌈T/δ⌉₊ 0
+      fun ω => walkStoppingValue (gaussianStepLaw (r-q-σ^2/2) σ (cappedGridTime T δ))
+        (fun i => discountedLogPayoff K r (cappedGridTime T δ i)) ⌈T/δ⌉₊ 0
         (logState brownian (r-q-σ^2/2) σ x (delayedGridTime u T δ 0) ω) := by
-    have h := snellEnvelopeAux_eq_brownianGridMarkovAux (delayedGridTime_mono u T δ)
+    have h := snellEnvelopeAux_ae_eq_walkStoppingValue_of_isGaussianMarkov
+      (delayedGridTime_mono u T δ)
       (logState_isGaussianMarkov brownian_filtered (r-q-σ^2/2) σ x)
       (fun i => discountedLogPayoff_continuous K r (cappedGridTime T δ i))
       (fun i y => discountedLogPayoff_bound hK hr (cappedGridTime T δ i) y) ⌈T/δ⌉₊ 0
-    rw [brownianGridMarkovAux_add_left _ u (s' := delayedGridTime u T δ)
+    rw [gaussianStepLaw_add_left (r-q-σ^2/2) σ u (s' := delayedGridTime u T δ)
       (s := cappedGridTime T δ) (fun _ => rfl)] at h
     exact h
   filter_upwards [hm,he] with ω hmω heω

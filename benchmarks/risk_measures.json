@@ -135,104 +135,12 @@
       }
     },
     {
-      "id": "mf-gaussian-var-translation",
-      "name": "Gaussian VaR Translation Invariance",
-      "description": "gaussianVaR (μ + c) σ z = gaussianVaR μ σ z + c for all real μ, σ, z, c: translation of the closed-form function μ + σ z in its location parameter, the parameter form of the Artzner-Delbaen-Eber-Heath translation axiom. A statement about real numbers, not about random variables or a risk measure. The closed-form lemma behind mf-gaussian-var-translation-law.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_var_translation_thm (μ σ z c : ℝ) :\n    MathFinLib.gaussianVaR (μ + c) σ z = MathFinLib.gaussianVaR μ σ z + c :=\n  MathFinLib.gaussianVaR_translation μ σ z c\n"
-      },
-      "metadata": {
-        "chapter": 13,
-        "reference": "Coherent risk measure axioms (Artzner-Delbaen-Eber-Heath 1999; McNeil-Frey-Embrechts Ch 2.3)",
-        "citations": [
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
-          },
-          {
-            "key": "McNeilFreyEmbrechts",
-            "locator": "Ch 2.3"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-gaussian-cvar-translation",
-      "name": "Gaussian CVaR Translation Invariance",
-      "description": "gaussianCVaR (μ + c) σ z α = gaussianCVaR μ σ z α + c for all real μ, σ, z, α, c: location shift of the closed form μ + σ φ(z)/(1 − α), the parameter form of the translation axiom. A statement about real numbers, not about random variables or a risk measure. The closed-form lemma behind mf-gaussian-es-translation-law.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_cvar_translation_thm (μ σ z α c : ℝ) :\n    MathFinLib.gaussianCVaR (μ + c) σ z α =\n      MathFinLib.gaussianCVaR μ σ z α + c :=\n  MathFinLib.gaussianCVaR_translation μ σ z α c\n"
-      },
-      "metadata": {
-        "chapter": 13,
-        "reference": "Coherent risk measure axioms (Artzner-Delbaen-Eber-Heath 1999; McNeil-Frey-Embrechts Ch 2.3)",
-        "citations": [
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
-          },
-          {
-            "key": "McNeilFreyEmbrechts",
-            "locator": "Ch 2.3"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-gaussian-var-pos-homog",
-      "name": "Gaussian VaR Positive Homogeneity",
-      "description": "gaussianVaR (λ μ) (|λ| σ) z = λ · gaussianVaR μ σ z for λ ≥ 0 and all real μ, σ, z: scaling both parameters of the closed form μ + σ z, the parameter form of the Artzner-Delbaen-Eber-Heath positive-homogeneity axiom. A statement about real numbers, not about random variables or a risk measure. The closed-form lemma behind mf-gaussian-var-pos-homog-law.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_var_pos_homog_thm (μ σ z : ℝ) {l : ℝ} (hl : 0 ≤ l) :\n    MathFinLib.gaussianVaR (l * μ) (|l| * σ) z = l * MathFinLib.gaussianVaR μ σ z :=\n  MathFinLib.gaussianVaR_positiveHomogeneity μ σ z hl\n"
-      },
-      "metadata": {
-        "chapter": 13,
-        "reference": "Coherent risk measure axioms (Artzner-Delbaen-Eber-Heath 1999)",
-        "citations": [
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-gaussian-cvar-pos-homog",
-      "name": "Gaussian CVaR Positive Homogeneity",
-      "description": "gaussianCVaR (λ μ) (|λ| σ) z α = λ · gaussianCVaR μ σ z α for λ ≥ 0 and all real μ, σ, z, α: scaling both parameters of the closed form μ + σ φ(z)/(1 − α), the parameter form of the positive-homogeneity axiom. A statement about real numbers, not about random variables or a risk measure. The closed-form lemma behind mf-gaussian-es-pos-homog-law.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_cvar_pos_homog_thm (μ σ z α : ℝ) {l : ℝ} (hl : 0 ≤ l) :\n    MathFinLib.gaussianCVaR (l * μ) (|l| * σ) z α =\n      l * MathFinLib.gaussianCVaR μ σ z α :=\n  MathFinLib.gaussianCVaR_positiveHomogeneity μ σ z α hl\n"
-      },
-      "metadata": {
-        "chapter": 13,
-        "reference": "Coherent risk measure axioms (Artzner-Delbaen-Eber-Heath 1999)",
-        "citations": [
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via ring. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-gaussian-var-monotone",
-      "name": "Gaussian VaR Monotonicity in Mean",
-      "description": "gaussianVaR μ₁ σ z ≤ gaussianVaR μ₂ σ z when μ₁ ≤ μ₂, for the same real σ and z: monotonicity of the closed form μ + σ z in the mean parameter. Not the Artzner-Delbaen-Eber-Heath monotonicity axiom, which orders random variables.",
+      "name": "Value-at-Risk Is Monotone",
+      "description": "For losses X ≤ Y almost surely on a probability space and α in (0, 1), VaR_α(X) ≤ VaR_α(Y). No distributional assumption.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_var_monotone_thm {μ₁ μ₂ σ z : ℝ} (hμ : μ₁ ≤ μ₂) :\n    MathFinLib.gaussianVaR μ₁ σ z ≤ MathFinLib.gaussianVaR μ₂ σ z :=\n  MathFinLib.gaussianVaR_monotone_mean hμ\n"
+        "lean": "import MathFinLib.Risk.ValueAtRisk\n\nopen MeasureTheory MathFinLib\n\n/-- Value-at-risk is monotone in the loss. -/\ntheorem value_at_risk_monotone {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}\n    [IsProbabilityMeasure P] {X Y : Ω → ℝ} (hX : AEMeasurable X P) (hY : AEMeasurable Y P)\n    (hXY : X ≤ᵐ[P] Y) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :\n    valueAtRisk X P α ≤ valueAtRisk Y P α :=\n  MathFinLib.valueAtRisk_mono hX hY hXY hα\n"
       },
       "metadata": {
         "chapter": 13,
@@ -244,28 +152,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof via linarith on the definition. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-gaussian-cvar-monotone",
-      "name": "Gaussian CVaR Monotonicity in Mean",
-      "description": "gaussianCVaR μ₁ σ z α ≤ gaussianCVaR μ₂ σ z α when μ₁ ≤ μ₂, for the same real σ, z and α: monotonicity of the closed form μ + σ φ(z)/(1 − α) in the mean parameter. Not the Artzner-Delbaen-Eber-Heath monotonicity axiom, which orders random variables.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Risk.CoherentAxioms\n\nopen MathFinLib\n\ntheorem gaussian_cvar_monotone_thm {μ₁ μ₂ σ z α : ℝ} (hμ : μ₁ ≤ μ₂) :\n    MathFinLib.gaussianCVaR μ₁ σ z α ≤ MathFinLib.gaussianCVaR μ₂ σ z α :=\n  MathFinLib.gaussianCVaR_monotone_mean hμ\n"
-      },
-      "metadata": {
-        "chapter": 13,
-        "reference": "Coherent risk measure axioms — monotonicity (Artzner-Delbaen-Eber-Heath 1999)",
-        "citations": [
-          {
-            "key": "ArtznerDelbaenEberHeath1999"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via linarith on the definition. Lives in MathFinLib/Risk/CoherentAxioms.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.valueAtRisk_mono (Risk/ValueAtRisk.lean)."
       }
     },
     {
@@ -492,7 +379,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation: the Rockafellar-Uryasev VARIATIONAL theorem for the Gaussian loss L = mu + sigma*Z — IsLeast: CVaR_alpha is the least value of g(c) = c + E[(L-c)+]/(1-alpha) over all thresholds c, attained at c = VaR_alpha (gaussianCVaR_isLeast_ruObjective, Risk/RockafellarUryasev.lean). Minimality by the pointwise certificate (L-c)+ >= (L-c)*1_{Z>z} integrated against the Gaussian density; the attained value via the expected-shortfall closed form E[(Z-z)+] = phi(z) - z(1-Phi(z)) built on the truncated-first-moment primitive. Quantile-parametrized (z with Phi(z) = alpha). Axioms-clean."
+        "formalization_scope": "Full derivation: the Rockafellar-Uryasev VARIATIONAL theorem for the Gaussian loss L = mu + sigma*Z. IsLeast: CVaR_alpha is the least value of g(c) = c + E[(L-c)+]/(1-alpha) over all thresholds c, attained at c = VaR_alpha (gaussianCVaR_isLeast_ruObjective, Risk/RockafellarUryasev.lean). Minimality is the theorem for every integrable loss (expectedShortfall_le_rockafellarUryasev) applied to sigma*Z + mu; the attained value is computed from the stop-loss transform E[(Z-z)+] = phi(z) - z(1-Phi(z)). Quantile-parametrized (z with Phi(z) = alpha). Axioms-clean."
       }
     },
     {

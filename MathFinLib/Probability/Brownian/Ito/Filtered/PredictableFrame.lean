@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonProcessGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegralProcess
 public import MathFinLib.Probability.Brownian.Ito.Filtered.MartingaleIsometry
 public import Mathlib.MeasureTheory.Function.Holder
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient

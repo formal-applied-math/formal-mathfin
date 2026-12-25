@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Models.Rates.HJMLogBond
 public import MathFinLib.Probability.Brownian.Ito.StochasticFubini
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 
 /-!
 # The log-bond dynamics of the Heath–Jarrow–Morton model at a fixed time

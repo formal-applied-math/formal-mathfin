@@ -6,9 +6,9 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Analysis.LpMulIsometry
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import Mathlib.Algebra.Ring.IsFormallyReal
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-! # Simple processes are dense in the bracket-weighted predictable `L²`
 

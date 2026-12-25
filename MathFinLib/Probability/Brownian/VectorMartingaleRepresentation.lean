@@ -9,8 +9,8 @@ public import MathFinLib.Probability.Brownian.Ito.ItoIntegralCovariation
 public import MathFinLib.Probability.Brownian.VectorExponentialTotality
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ConstantIntegral
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonMixed
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.CrossIsometry
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 
 /-!
 # Martingale representation for several Brownian motions

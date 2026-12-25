@@ -44,6 +44,9 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   gives the maximum expected exponential utility at any initial capital.
 * `eq_exponentialSellerPrice_iff`: the seller's price is the cash payment that makes
   the two maximized expected utilities equal.
+* `le_of_isGreatest_sub_inv_mul`, `tendsto_atTop_of_isGreatest_sub_inv_mul`: a price which is an
+  attained maximum over pricing laws with a nonnegative penalty, divided by the risk aversion, grows
+  with the risk aversion and tends to the supremum of the values without penalty.
 
 ## References
 
@@ -316,5 +319,41 @@ theorem eq_exponentialSellerPrice_iff [IsProbabilityMeasure P] (hγ : 0 < γ) {x
     have hr := mul_right_injective₀ hγ.ne' (Real.exp_injective (neg_injective he))
     unfold exponentialSellerPrice
     linarith
+
+/-! ### Prices that are attained maxima with a penalty
+
+On a finite state space and in continuous time the seller's price is the greatest value of
+`E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over a set of pricing laws `Q`, where `Q₀` has the least entropy.
+The dependence on the risk aversion `γ` uses nothing else: it is that of the greatest value of
+`a - d / γ` over a set on which the penalty `d` is nonnegative. -/
+
+/-- **An attained maximum with a penalty grows with the risk aversion**: if `m` and `m'` are the
+greatest values of `a - d / γ` and of `a - d / γ'` over `s`, with `0 < γ ≤ γ'` and `d ≥ 0` on `s`,
+then `m ≤ m'`. -/
+theorem le_of_isGreatest_sub_inv_mul {ι : Type*} {s : Set ι} {a d : ι → ℝ} {γ γ' m m' : ℝ}
+    (hγ : 0 < γ) (hγ' : γ ≤ γ') (h : IsGreatest ((fun i ↦ a i - γ⁻¹ * d i) '' s) m)
+    (h' : IsGreatest ((fun i ↦ a i - γ'⁻¹ * d i) '' s) m') (hd : ∀ i ∈ s, 0 ≤ d i) : m ≤ m' := by
+  obtain ⟨i, hi, h1⟩ := h.1
+  rw [← h1]
+  exact (sub_le_sub_left (mul_le_mul_of_nonneg_right (inv_anti₀ hγ hγ') (hd i hi)) _).trans
+    (h'.2 ⟨i, hi, rfl⟩)
+
+/-- **The limit for large risk aversion**: if `p γ` is the greatest value of `a - d / γ` over `s`
+for every `γ > 0`, with `d ≥ 0` on `s`, then `p γ` tends to the supremum `L` of `a` over `s` as
+`γ → ∞`. -/
+theorem tendsto_atTop_of_isGreatest_sub_inv_mul {ι : Type*} {s : Set ι} {a d : ι → ℝ} {p : ℝ → ℝ}
+    {L : ℝ} (h : ∀ γ, 0 < γ → IsGreatest ((fun i ↦ a i - γ⁻¹ * d i) '' s) (p γ))
+    (hd : ∀ i ∈ s, 0 ≤ d i) (hL : IsLUB (a '' s) L) : Tendsto p atTop (𝓝 L) := by
+  refine tendsto_order.2 ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+  · obtain ⟨_, ⟨i, hi, rfl⟩, hbi, -⟩ := hL.exists_between hb
+    have hlim : Tendsto (fun γ : ℝ ↦ a i - γ⁻¹ * d i) atTop (𝓝 (a i)) := by
+      simpa using (tendsto_inv_atTop_zero.mul_const (d i)).const_sub (a i)
+    filter_upwards [hlim.eventually (lt_mem_nhds hbi), eventually_gt_atTop 0] with γ h1 hγ
+    exact h1.trans_le ((h γ hγ).2 ⟨i, hi, rfl⟩)
+  · filter_upwards [eventually_gt_atTop 0] with γ hγ
+    obtain ⟨i, hi, h1⟩ := (h γ hγ).1
+    rw [← h1]
+    exact (sub_le_self _ (mul_nonneg (inv_nonneg.2 hγ.le) (hd i hi))).trans_lt
+      ((hL.1 ⟨i, hi, rfl⟩).trans_lt hb)
 
 end MathFinLib

@@ -3,51 +3,6 @@
   "alignment_source": "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)",
   "theorems": [
     {
-      "id": "mf-survival-at-zero",
-      "name": "Survival Probability at Maturity",
-      "description": "By definition of the constant-hazard survival probability exp(−h(T−t)), its value at T = t is 1.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Credit.Credit\n\nopen MathFinLib\n\ntheorem survival_at_zero_thm (h T : ℝ) :\n    MathFinLib.survivalProbability h T T = 1 :=\n  MathFinLib.survival_at_zero h T\n"
-      },
-      "metadata": {
-        "chapter": 17,
-        "reference": "Reduced-form credit risk (Duffie-Singleton 1999; Lando 2004)",
-        "citations": [
-          {
-            "key": "DuffieSingleton1999"
-          },
-          {
-            "key": "Lando2004"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof from exp(0) = 1. Lives in MathFinLib/Models/Credit/Credit.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-survival-pos",
-      "name": "Survival Probability Positivity",
-      "description": "The constant-hazard survival probability, defined as exp(−h(T−t)), is strictly positive for all h, t, T.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.Credit.Credit\n\nopen MathFinLib\n\ntheorem survival_pos_thm (h t T : ℝ) :\n    0 < MathFinLib.survivalProbability h t T :=\n  MathFinLib.survival_pos h t T\n"
-      },
-      "metadata": {
-        "chapter": 17,
-        "reference": "Reduced-form credit risk (Duffie-Singleton 1999)",
-        "citations": [
-          {
-            "key": "DuffieSingleton1999"
-          }
-        ],
-        "difficulty": "beginner",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof from Real.exp_pos. Lives in MathFinLib/Models/Credit/Credit.lean. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-credit-spread-eq-hazard",
       "name": "Credit Spread Equals Hazard Under Constant Hazard",
       "description": "Under constant hazard rate h and for t < T, the credit spread -log(S)/(T-t) of the survival probability S = exp(-h(T-t)) equals h. Structurally identical to ZCB yield equality under a flat rate.",
@@ -253,15 +208,15 @@
     },
     {
       "id": "mf-cds-fair-spread",
-      "name": "CDS Fair Spread: c = h · (1 − R)",
-      "description": "Under constant hazard h with recovery R, the fair CDS spread c = h · (1 − R), via leg equality.",
+      "name": "CDS Par Spread under a Time-Varying Hazard Rate",
+      "description": "In a Cox default-time model with continuous positive deterministic hazard h whose cumulative hazard diverges, constant rate r and recovery R, the premium account paid to maturity T > 0 and the protection paid at default have equal contract values exactly when the spread is (1 − R)·(discounted default losses)/(risky annuity) (cdsFairSpreadTV).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Credit.Credit\n\nopen Real\nopen MathFinLib\n\ntheorem cds_leg_equality_thm (h R factor c : ℝ) (h_factor_ne : factor ≠ 0) :\n    c * factor = (1 - R) * h * factor ↔ c = MathFinLib.cdsFairSpread h R :=\n  MathFinLib.cds_leg_equality h R factor c h_factor_ne\n"
+        "lean": "import MathFinLib.Models.Credit.ContinuousPremium\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.Cox\nopen scoped NNReal\n\n/-- The CDS par spread under a time-varying hazard rate. -/\ntheorem cds_par_spread {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)\n    (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop) {ξ : Ω → ℝ}\n    (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ Q = expMeasure 1) (c r R : ℝ)\n    {T : ℝ≥0} (hT : 0 < T) :\n    (Contract.pay T (.obs () T)).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (cdsPremiumAccount (coxDefaultTime h ξ) c r) =\n      (cdsProtectionAtDefault T R).value Q (fun u _ ↦ Real.exp (-(r * u)))\n        (defaultIndicator (coxDefaultTime h ξ)) ↔ c = cdsFairSpreadTV r h R T :=\n  MathFinLib.Contracts.value_continuousCds_legs_eq_iff hh hpos hdiv hξmeas hξlaw c r R hT\n"
       },
       "metadata": {
         "chapter": 12,
-        "reference": "CDS pricing under constant hazard with recovery (Jarrow-Turnbull)",
+        "reference": "CDS par spread under a deterministic hazard rate (Jarrow-Turnbull; Lando 2004, §8.1.1)",
         "citations": [
           {
             "key": "JarrowTurnbull"
@@ -269,7 +224,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the iff-characterisation c·factor = (1−R)·h·factor ⟺ c = (1−R)·h. `factor` is an abstract common annuity factor (both legs proportional to the same factor); the closed-form annuity computation (1−e^{−(r+h)T})/(r+h) is module prose, not Lean. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.Contracts.value_continuousCds_legs_eq_iff (Models/Credit/ContinuousPremium.lean). The hazard is deterministic; no counterparty risk, continuous premium."
       }
     },
     {
@@ -1094,7 +1049,7 @@
       "description": "For a firm whose assets follow the Black–Scholes asset process with physical drift m and constant volatility σ_V > 0, debt with face value F > 0 due at T > 0 and initial value V₀ > 0, let E_t = bsCallPrice F r σ_V V_t (T − t) be the call on the assets that represents Merton equity. Under the physical measure E has on [0, T] the differential dE = (r E + (m − r) V Φ(d₁)) dt + σ_E E dW, with the equity volatility σ_E = σ_V V Φ(d₁)/E (equityVolatility). At time zero E is almost surely the market price of the call under the Girsanov pricing measure at any horizon H ≥ T.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\n  MathFinLib.Contracts.BlackScholes MathFinLib.Contracts.Merton\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurable (W t))\n    (hWc : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {V₀ F σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hT : 0 < T) (hV₀ : 0 < V₀) (hF : 0 < F) (hσ : 0 < σ) (m r : ℝ) :\n    let M := market μ hWm V₀ m r σ\n    let V := M.asset ()\n    let E := fun (t : ℝ≥0) ω ↦ bsCallPrice F r σ (V t ω) (T - t)\n    (∀ᵐ ω ∂μ, E 0 ω = M.price (constGirsanovMeasure hW hWm ((m - r) / σ) H) (europeanCall F T)) ∧\n      HasItoDifferential\n        (IsBrownianFamily.nullAugmentation\n          (IsBrownianFamily.singleton (hW.isFilteredPreBrownian hWm))) T E\n        (fun s ω ↦ r * E s ω + (m - r) * V s ω * Phi (bsd1 (V s ω) F r σ (T - s)))\n        fun _ s ω ↦ equityVolatility F r σ (V s ω) (T - s) * E s ω :=\n  ⟨MathFinLib.Contracts.Merton.equity_initial_eq_market_price hW hWm hTH hσ.ne'\n      (NNReal.coe_pos.2 hT),\n    MathFinLib.Contracts.Merton.equity_dynamics_physical hW hWm hWc hT hV₀ hF hσ m r⟩\n"
+        "lean": "import MathFinLib.Models.Credit.MertonEquityDynamics\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\n  MathFinLib.Contracts.BlackScholes MathFinLib.Contracts.Merton\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_merton_equity_dynamics {Ω : Type*} [MeasurableSpace Ω]\n    {W : ℝ≥0 → Ω → ℝ} {μ : Measure Ω} [IsProbabilityMeasure μ]\n    (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurable (W t))\n    (hWc : ∀ ω, Continuous fun t : ℝ≥0 ↦ W t ω) {V₀ F σ : ℝ} {T H : ℝ≥0} (hTH : T ≤ H)\n    (hT : 0 < T) (hV₀ : 0 < V₀) (hF : 0 < F) (hσ : 0 < σ) (m r : ℝ) :\n    let M := market μ hWm V₀ m r σ\n    let V := M.asset ()\n    let E := fun (t : ℝ≥0) ω ↦ bsCallPrice F r σ (V t ω) (T - t)\n    (∀ᵐ ω ∂μ, E 0 ω = M.price (constGirsanovMeasure hW hWm ((m - r) / σ) H) (europeanCall F T)) ∧\n      HasItoDifferential\n        (IsBrownianFamily.nullAugmentation\n          (IsBrownianFamily.singleton (hW.isFilteredPreBrownian hWm))) T E\n        (fun s ω ↦ r * E s ω + (m - r) * V s ω * Phi (bsd1 (V s ω) F r σ (T - s)))\n        fun _ s ω ↦ equityVolatility F r σ (V s ω) (T - s) * E s ω :=\n  ⟨MathFinLib.Contracts.Merton.equity_initial_eq_market_price hW hWm hTH hσ.ne'\n      (NNReal.coe_pos.2 hT),\n    MathFinLib.Contracts.Merton.hasItoDifferential_equity_physical hW hWm hWc hT hV₀ hF hσ m r⟩\n"
       },
       "metadata": {
         "reference": "R. C. Merton (1974), On the pricing of corporate debt; F. Black and M. Scholes (1973), The pricing of options and corporate liabilities; S. E. Shreve, Stochastic Calculus for Finance II, section 4.5.",
@@ -1112,7 +1067,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the statement as written, equity_dynamics_physical and equity_initial_eq_market_price in MathFinLib/Models/Credit/MertonEquityDynamics.lean. The differential of the call price along the assets (hasItoDifferential_bsCallPrice) gives the drift and the noise Φ(d₁) σ_V V; the positive equity value before the maturity gives the normalised coefficient σ_E E. Neither the equation nor the volatility identity is a hypothesis. The Brownian motion has measurable sections and continuous paths, and the filtration is its own with the null sets. The horizon is closed: at T the value is the payoff (V_T − F)⁺. The dynamics under the pricing measure, with drift r E, are proved in the same module (equity_dynamics_constGirsanovMeasure) and are not part of this snippet. This is the instantaneous volatility of the model, not statistical estimation.",
+        "formalization_scope": "Full formal proof of the statement as written, hasItoDifferential_equity_physical and equity_initial_eq_market_price in MathFinLib/Models/Credit/MertonEquityDynamics.lean. The differential of the call price along the assets (hasItoDifferential_bsCallPrice) gives the drift and the noise Φ(d₁) σ_V V; the positive equity value before the maturity gives the normalised coefficient σ_E E. Neither the equation nor the volatility identity is a hypothesis. The Brownian motion has measurable sections and continuous paths, and the filtration is its own with the null sets. The horizon is closed: at T the value is the payoff (V_T − F)⁺. The dynamics under the pricing measure, with drift r E, are proved in the same module (hasItoDifferential_equity_constGirsanovMeasure) and are not part of this snippet. This is the instantaneous volatility of the model, not statistical estimation.",
         "provenance": {
           "source": "codex-assisted",
           "upstream": "https://github.com/formal-applied-math/mathfinlib/issues/691",

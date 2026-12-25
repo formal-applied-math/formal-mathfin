@@ -62,7 +62,7 @@ proved here; Liu (2026, Theorems 3.1 and 6.1) has results on this. No number is 
 open MeasureTheory InformationTheory Set MathFinLib MathFinLib.SpxVix
 open scoped ENNReal
 
-namespace MathFinLibExamples.SmileView
+namespace MathFinLib.Examples.SmileView
 
 /-- What a gain `k` is worth to an investor with the view `R` and the risk aversion `γ`: the cash
 with the same expected exponential utility. -/
@@ -155,4 +155,4 @@ theorem exists_smiles_independent_view (hτ : 0 < τ) {ν : Measure ℝ} [IsProb
   · obtain ⟨f, g, h, Δ, Γ, -, -, -, -, hbest⟩ := best_portfolio hm hψ .rfl .rfl hPP hQ
     exact (hbest γ hγ).2
 
-end MathFinLibExamples.SmileView
+end MathFinLib.Examples.SmileView

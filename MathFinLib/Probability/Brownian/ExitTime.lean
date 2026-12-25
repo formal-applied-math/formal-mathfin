@@ -248,7 +248,7 @@ theorem isLocalizingSequence_exitTime_of_measurable {𝓕 : Filtration ℝ≥0 m
     (fun t ↦ (hBmeas t).stronglyMeasurable) hBcont 0 μ
 
 /-- **The path stays in `[−N, N]` up to the exit time**, at every positive time. -/
-lemma abs_le_N_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
+lemma abs_le_of_pos_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)
     {N : ℕ} {s : ℝ≥0} {ω : Ω} (hs0 : 0 < s)
     (h : (s : WithTop ℝ≥0) ≤ exitTime B N ω) : |B s ω| ≤ (N : ℝ) := by
   have hK : {x : ℝ | (N : ℝ) ≤ |x|}ᶜ ⊆ {x | |x| ≤ (N : ℝ)} := fun x hx ↦ by
@@ -264,7 +264,7 @@ lemma abs_le_of_le_exitTime (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s
   rcases (zero_le : 0 ≤ s).eq_or_lt with rfl | hs0
   · by_contra hN
     exact hpos.not_ge <| (exitTime_le_iff hBcont N 0 ω).mpr ⟨0, ⟨le_rfl, le_rfl⟩, (not_le.mp hN).le⟩
-  · exact abs_le_N_of_le_exitTime hBcont hs0 h
+  · exact abs_le_of_pos_of_le_exitTime hBcont hs0 h
 
 /-- A continuous path started at `0` leaves `(−n−1, n+1)` at a positive time. -/
 lemma bot_lt_exitTime_succ (hBcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ B s ω)

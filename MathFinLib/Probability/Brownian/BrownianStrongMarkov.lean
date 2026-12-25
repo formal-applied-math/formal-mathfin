@@ -325,15 +325,9 @@ lemma indep_comap_of_ae_eq {β : Type*} [MeasurableSpace β] {f g : Ω → β}
     {m : MeasurableSpace Ω} (hfg : f =ᵐ[P] g)
     (h : Indep (MeasurableSpace.comap f inferInstance) m P) :
     Indep (MeasurableSpace.comap g inferInstance) m P := by
-  rw [Indep_iff] at h ⊢
-  rintro _ A ⟨C, hC, rfl⟩ hA
-  have hpre (B : Set Ω) : (g ⁻¹' C ∩ B : Set Ω) =ᵐ[P] f ⁻¹' C ∩ B := by
-    rw [Filter.eventuallyEqSet_iff]
-    filter_upwards [hfg] with ω hω
-    simp [hω]
-  rw [measure_congr (hpre A), ← Set.inter_univ (g ⁻¹' C), measure_congr (hpre _),
-    Set.inter_univ]
-  exact h _ _ ⟨C, hC, rfl⟩ hA
+  have h' := ((IndepFun_iff_Indep (mγ := m) f id P).2
+    (by rwa [MeasurableSpace.comap_id])).congr hfg Filter.EventuallyEq.rfl
+  simpa only [MeasurableSpace.comap_id] using (IndepFun_iff_Indep (mγ := m) _ _ _).1 h'
 
 /-! ### Filtered Brownian motion -/
 

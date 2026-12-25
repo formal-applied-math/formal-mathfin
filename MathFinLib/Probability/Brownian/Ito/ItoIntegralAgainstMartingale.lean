@@ -5,10 +5,10 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLocality
+public import MathFinLib.Probability.Brownian.Ito.Filtered.AdaptedMultiplier
 public import MathFinLib.Probability.Brownian.Girsanov.PredictableDensityGeneral
 public import Mathlib.CategoryTheory.Countable
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 
 /-! # The Itô integral against an Itô integral, and the chain rule
 
@@ -28,7 +28,7 @@ which is the defining property quadratic variation is for, at the level of expec
 conditional refinement (`𝔼[(M_b−M_a)² | 𝓕_a] = 𝔼[⟨M⟩_b−⟨M⟩_a | 𝓕_a]`) is not claimed *here* but does
 ship, in `PointwiseBracket` (`condExp_band_second_moment`) and `BracketCompensator`
 (`condExp_sq_sub_bracket`). Pathwise continuity of `M` lives in
-`Filtered/CommonContinuous`, not here. The integral itself is
+`Filtered/ContinuousModification`, not here. The integral itself is
 
   `∫ψ dM := ∫ ψφ dB`,
 

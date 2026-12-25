@@ -158,6 +158,21 @@ private lemma measurable_pd2 [Finite ι] [DecidableEq ι] (f : (ι → ℝ) → 
   (ContinuousLinearMap.measurable_apply _).comp
     ((ContinuousLinearMap.measurable_apply _).comp (measurable_fderiv ℝ (fderiv ℝ f)))
 
+/-- `HasC12On.of_contDiffOn` with the second partial derivatives in the order of `pd2`. -/
+private lemma hasC12On_of_contDiffOn_pd2 {κ : Type*} [Fintype κ] [DecidableEq κ]
+    {g : (κ → ℝ) → ℝ} {V : Set (κ → ℝ)} (hV : IsOpen V) (hg : ContDiffOn ℝ 2 g V) (I : Set ℝ) :
+    HasC12On (fun p : ℝ × (κ → ℝ) ↦ g p.2) (fun _ ↦ 0) (fun i p ↦ pd g i p.2)
+      (fun i k p ↦ pd2 g i k p.2) (I ×ˢ V) := by
+  have h := (HasC12On.of_contDiffOn hV hg).mono (V := I ×ˢ V) fun _ hp ↦ hp.2
+  have hs (i k : κ) : EqOn (fun p : ℝ × (κ → ℝ) ↦ pd2 g i k p.2) (fun p ↦ pd2 g k i p.2)
+      (I ×ˢ V) := fun p hp ↦
+    (hg.contDiffAt (hV.mem_nhds hp.2)).isSymmSndFDerivAt (by simp) _ _
+  exact ⟨h.time, h.space, fun i k p hp ↦ Eq.subst
+      (motive := fun d ↦ HasLineDerivAt ℝ (fun p : ℝ × (κ → ℝ) ↦ pd g i p.2) d p (0, Pi.single k 1))
+      (hs i k hp).symm (h.space_space i k p hp),
+    h.continuousOn, h.continuousOn_time, h.continuousOn_space,
+    fun i k ↦ (h.continuousOn_space_space i k).congr (hs i k)⟩
+
 /-- **Itô's formula for processes with jumps, with the continuous part of the covariation, on an
 open set, for almost all paths.** The hypotheses are those of `ito_formula_cadlag_continuousPart`,
 except that `f` depends on the space variable only, that only almost all paths have to stay in the
@@ -189,13 +204,13 @@ theorem ito_formula_cadlag_continuousPart_of_ae_mem [Fintype ι] [DecidableEq ι
       (hX' i) (hXc' i) (hX j) (hXc j) (hX' j) (hXc' j) (h' i) (h' j), h' i, h' j] with ω h1 h2 h3 t
     simp only [covariationContinuousPart, leftProcess, h1, h2, h3]
   filter_upwards [ae_all_iff.2 fun N : ℕ ↦ ito_formula_cadlag_continuousPart hI' hX' hXc' hL' hD
-      (isC12On_of_contDiffOn hD hf N) hXD', h,
+      (hasC12On_of_contDiffOn_pd2 hD hf _) hXD', h,
     ae_all_iff.2 fun i ↦ ae_integral_comp_leftVector_eq hX hXc hX' hXc' hXD' h (hI i)
       (measurable_pd f i) (continuousOn_pd hD hf i),
     ae_all_iff.2 fun i ↦ ae_all_iff.2 fun j ↦ ae_integral_comp_leftVector_eq hX hXc hX' hXc' hXD' h
       (hL i j) (measurable_pd2 f i j) (continuousOn_pd2 hD hf i j)] with ω h1 h2 h3 h4 t
   have h5 := h1 ⌈t⌉₊ t (Nat.le_ceil t)
-  simp only [Pi.zero_apply, integral_zero, add_zero] at h5
+  simp only [integral_zero, add_zero] at h5
   simpa only [h3, h4, leftProcess, ← leftVector_congr h2, ← h2] using h5
 
 end Formula

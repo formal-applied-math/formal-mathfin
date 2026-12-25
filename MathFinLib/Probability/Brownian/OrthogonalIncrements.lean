@@ -8,7 +8,7 @@ module
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
 public import MathFinLib.Probability.Martingales.TradingSpan
 public import MathFinLib.Probability.Analysis.CountableSpanning
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonOptional
+import MathFinLib.Probability.Brownian.Ito.Filtered.OptionalTime
 import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!

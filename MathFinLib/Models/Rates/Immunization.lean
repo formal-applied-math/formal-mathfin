@@ -96,13 +96,6 @@ lemma bondPortfolio_single_bond_dur
   unfold bondPortfolioDur
   simp
 
-/-- Single-bond portfolio value matches the ZCB price `w · exp(−r(T − t))`. -/
-lemma bondPortfolio_single_bond_value
-    {ι : Type*} (i : ι) (w T : ι → ℝ) (t r : ℝ) :
-    bondPortfolioValue {i} w T t r = w i * Real.exp (-(r * (T i - t))) := by
-  unfold bondPortfolioValue
-  simp
-
 /-- **First-order immunization**: if the duration-weighted asset value equals
 the duration-weighted liability value, then the net portfolio's first-order
 rate sensitivity is zero. -/

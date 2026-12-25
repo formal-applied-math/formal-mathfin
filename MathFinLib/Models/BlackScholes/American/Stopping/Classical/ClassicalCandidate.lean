@@ -26,6 +26,8 @@ stochastic verification obligations.
 
 ## Main results
 
+* `gbmValue_eq_mul_exp_classicalLogSpot`: for `0 < K` and `0 < S`, the stock is `K` times the
+  exponential of the strike-normalized log spot.
 * `scaled_classical_payoff`: for `0 < K`, `0 < S`, `K` times the put payoff at the
   strike-normalized log spot is the put payoff `max (K - S_t) 0` of the geometric Brownian value.
 * `classicalCandidate_bounds`: for a `PutEnvelope p`, `0 ≤ K` and `0 ≤ r`, the candidate lies
@@ -61,16 +63,21 @@ noncomputable def classicalCandidate (W : ℝ≥0 → Ω → ℝ) (K r q σ S : 
   Real.exp (-r*(s : ℝ))*
     (K*p (classicalLogSpot W K r q σ S s ω) (σ^2/2*((T : ℝ)-(s : ℝ))))
 
+/-- The stock is the strike times the exponential of the strike-normalized log spot. -/
+theorem gbmValue_eq_mul_exp_classicalLogSpot {W : ℝ≥0 → Ω → ℝ} {K r q σ S : ℝ}
+    (hK : 0 < K) (hS : 0 < S) (t : ℝ≥0) (ω : Ω) :
+    MathFinLib.gbmValue S (r-q) σ t (W t ω) =
+      K*Real.exp (classicalLogSpot W K r q σ S t ω) := by
+  simp only [classicalLogSpot,Real.exp_add,Real.exp_log (div_pos hS hK),MathFinLib.gbmValue]
+  field_simp
+
 theorem scaled_classical_payoff (W : ℝ≥0 → Ω → ℝ) {K r q σ S : ℝ}
     (hK : 0 < K) (hS : 0 < S) (t : ℝ≥0) (ω : Ω) :
     K*putPayoff (classicalLogSpot W K r q σ S t ω) =
       max (K-MathFinLib.gbmValue S (r-q) σ t (W t ω)) 0 := by
-  have he : K*Real.exp (classicalLogSpot W K r q σ S t ω) =
-      MathFinLib.gbmValue S (r-q) σ t (W t ω) := by
-    simp only [classicalLogSpot,Real.exp_add,Real.exp_log (div_pos hS hK),MathFinLib.gbmValue]
-    field_simp
   unfold putPayoff
-  rw [mul_max_of_nonneg _ _ hK.le,mul_zero,mul_sub,mul_one,he]
+  rw [mul_max_of_nonneg _ _ hK.le,mul_zero,mul_sub,mul_one,
+    ← gbmValue_eq_mul_exp_classicalLogSpot hK hS]
 
 theorem classicalCandidate_bounds {K r q σ S : ℝ} {p : ℝ → ℝ → ℝ}
     (hp : PutEnvelope p) (W : ℝ≥0 → Ω → ℝ)

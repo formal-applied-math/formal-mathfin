@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Init
+public import MathFinLib.Pricing.Value
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Real.Basic
@@ -48,13 +49,12 @@ recovers the factor named by `bootstrap_solve`.
 * `parAnnuity`, `parBootstrap`: for annual par bonds with coupons `c n` maturing in year `n + 1`,
   the sum of the solved factors and the factor to year `n + 1` solved from the bond maturing then.
 * `parBondPricingEq`: the bond with index `n` is priced at par on a curve `B`.
+* `stripDiscount`: the discount factors solving a triangular strip of bond equations.
 
 ## Main results
 
 * `bootstrap_solve`: from the pricing equation, recovers `B_last` as a
   closed-form ratio.
-* `bootstrap_solve_first`: bootstrap base case for the first bond with empty
-  previous schedule: `B_1 = P_1 / (c_1 + F)`.
 * `bootstrap_solve_second`: bootstrap step for the second bond:
   `B_2 = (P_2 − c · B_1) / (c + F)`.
 * `bootstrap_consistency`: the bootstrapped price, plugged back into the pricing
@@ -63,6 +63,9 @@ recovers the factor named by `bootstrap_solve`.
   of the strip at par, and a curve that does so is that curve.
 * `parBootstrap_succ_of_coupon_eq`: a coupon repeated in the next year gives
   `B (n + 1) = B n / (1 + c n)`.
+* `eq_stripDiscount_iff`: a triangular strip of bond equations has exactly one solution.
+* `value_fixedFlows_succ_eq_iff`, `value_fixedFlows_strip_iff`: in a discount model, bond values
+  fix the zero curve at the payment dates.
 
 ## References
 
@@ -79,6 +82,9 @@ MSC 91G30
 
 namespace MathFinLib
 
+open MeasureTheory MathFinLib.Contracts
+open scoped NNReal
+
 /-- Coupon-bond pricing equation expressed in terms of previously-known ZCB
 prices `B : ι → ℝ` and the new ZCB `B_last`. -/
 def couponBondPricingEq {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
@@ -94,14 +100,6 @@ lemma bootstrap_solve {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
   unfold couponBondPricingEq at hP
   field_simp
   linarith
-
-/-- **First-bond bootstrap** (empty previous schedule): a single-period coupon
-bond with cash flow `c_last + F` at maturity gives `B_last = P / (c_last + F)`. -/
-lemma bootstrap_solve_first (P c_last F B_last : ℝ) (h : c_last + F ≠ 0)
-    (hP : P = (c_last + F) * B_last) :
-    B_last = P / (c_last + F) := by
-  rw [hP]
-  field_simp
 
 /-- **Second-bond bootstrap step**: with one previous ZCB price `B_1` and a
 two-period bond paying coupon `c` at both dates plus face `F` at the second,
@@ -122,6 +120,57 @@ lemma bootstrap_consistency {ι : Type*} (sprev : Finset ι) (c B : ι → ℝ)
   unfold couponBondPricingEq
   field_simp
   ring
+
+/-- The discount factors solving a triangular strip: bond `n` pays `a n i` at date `i ≤ n` and is
+priced at `p n`. Each factor is solved from the earlier ones. -/
+noncomputable def stripDiscount (a : ℕ → ℕ → ℝ) (p : ℕ → ℝ) (n : ℕ) : ℝ :=
+  (p n - ∑ i : Fin n, a n i * stripDiscount a p i) / a n n
+termination_by n
+decreasing_by exact i.isLt
+
+theorem stripDiscount_eq (a : ℕ → ℕ → ℝ) (p : ℕ → ℝ) (n : ℕ) :
+    stripDiscount a p n = (p n - ∑ i ∈ Finset.range n, a n i * stripDiscount a p i) / a n n := by
+  conv_lhs => rw [stripDiscount]
+  rw [Fin.sum_univ_eq_sum_range (fun i ↦ a n i * stripDiscount a p i)]
+
+/-- With nonzero final payments, the strip equations have exactly one solution. -/
+theorem eq_stripDiscount_iff {a : ℕ → ℕ → ℝ} {p : ℕ → ℝ} (ha : ∀ n, a n n ≠ 0) (B : ℕ → ℝ) :
+    (∀ n, ∑ i ∈ Finset.range (n + 1), a n i * B i = p n) ↔ B = stripDiscount a p := by
+  have step (B : ℕ → ℝ) (n : ℕ) : ∑ i ∈ Finset.range (n + 1), a n i * B i = p n ↔
+      B n = (p n - ∑ i ∈ Finset.range n, a n i * B i) / a n n := by
+    rw [Finset.sum_range_succ, eq_div_iff (ha n)]
+    constructor <;> intro h <;> linarith
+  refine ⟨fun h ↦ funext fun n ↦ ?_, ?_⟩
+  · induction n using Nat.strong_induction_on with
+    | _ n ih =>
+      rw [(step B n).1 (h n), stripDiscount_eq,
+        Finset.sum_congr rfl fun i hi ↦ by rw [ih i (Finset.mem_range.1 hi)]]
+  · rintro rfl n
+    exact (step _ n).2 (stripDiscount_eq a p n)
+
+/-- One bootstrap step in any discount model: the value of a bond with flows `a` at the dates `t`
+fixes the last zero-curve point from the earlier ones. -/
+theorem value_fixedFlows_succ_eq_iff {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℝ) {n : ℕ} (ha : a n ≠ 0)
+    (hD : ∀ i < n + 1, Integrable (D (t i)) Q) (price : ℝ) :
+    (fixedFlows t a (n + 1) : Contract ι).value Q D X = price ↔
+      zeroCurve Q D (t n)
+        = (price - ∑ i ∈ Finset.range n, zeroCurve Q D (t i) * a i) / a n := by
+  rw [value_fixedFlows X t a (n + 1) hD, Finset.sum_range_succ, eq_div_iff ha]
+  constructor <;> intro h <;> linarith
+
+/-- A triangular strip of bond values determines the zero curve at the payment dates. -/
+theorem value_fixedFlows_strip_iff {ι Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    {D : ℝ≥0 → Ω → ℝ} (X : ι → ℝ≥0 → Ω → ℝ) (t : ℕ → ℝ≥0) (a : ℕ → ℕ → ℝ) (p : ℕ → ℝ)
+    (ha : ∀ n, a n n ≠ 0) (hD : ∀ i, Integrable (D (t i)) Q) :
+    (∀ n, (fixedFlows t (a n) (n + 1) : Contract ι).value Q D X = p n) ↔
+      (fun i ↦ zeroCurve Q D (t i)) = stripDiscount a p := by
+  have h (n : ℕ) : (fixedFlows t (a n) (n + 1) : Contract ι).value Q D X
+      = ∑ i ∈ Finset.range (n + 1), a n i * zeroCurve Q D (t i) := by
+    rw [value_fixedFlows X t (a n) (n + 1) fun i _ ↦ hD i]
+    exact Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  simp only [h]
+  exact eq_stripDiscount_iff ha (fun i ↦ zeroCurve Q D (t i))
 
 /-- The sum of the discount factors to years `1, …, n` of the par strip with coupons `c`, built
 with the curve: each step adds the factor the next bond solves for. -/
@@ -157,15 +206,27 @@ theorem parBootstrap_reprices (c : ℕ → ℝ) (n : ℕ) (hc : 1 + c n ≠ 0) :
   rwa [← Finset.mul_sum, ← parAnnuity_eq_sum, add_comm (c n) 1, ← parBootstrap] at h
 
 /-- **The bootstrapped curve is the only one that reprices the par strip.** A curve on which every
-bond is priced at par is the bootstrapped one: by induction on the maturity, each pricing equation
-determines the next factor from the earlier ones (`bootstrap_solve`). -/
+bond is priced at par is the bootstrapped one. The pricing equations form a triangular strip, which
+has one solution (`eq_stripDiscount_iff`). -/
 theorem parBootstrap_unique (c : ℕ → ℝ) (hc : ∀ n, 1 + c n ≠ 0) {B : ℕ → ℝ}
     (hB : ∀ n, parBondPricingEq c B n) (n : ℕ) : B n = parBootstrap c n := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rw [bootstrap_solve _ _ _ _ _ _ _ (by rw [add_comm]; exact hc n) (hB n), ← Finset.mul_sum,
-      Finset.sum_congr rfl fun k hk ↦ ih k (Finset.mem_range.1 hk), ← parAnnuity_eq_sum,
-      add_comm (c n) 1, parBootstrap]
+  have h (C : ℕ → ℝ) (n : ℕ) :
+      ∑ i ∈ Finset.range (n + 1), (c n + if i = n then (1 : ℝ) else 0) * C i = 1 ↔
+        parBondPricingEq c C n := by
+    have e : ∑ i ∈ Finset.range n, (c n + if i = n then (1 : ℝ) else 0) * C i
+        = ∑ i ∈ Finset.range n, c n * C i :=
+      Finset.sum_congr rfl fun i hi ↦ by rw [if_neg (Finset.mem_range.1 hi).ne, add_zero]
+    unfold parBondPricingEq couponBondPricingEq
+    rw [Finset.sum_range_succ, e, if_pos rfl, eq_comm]
+  have ha : ∀ n, c n + (if n = n then (1 : ℝ) else 0) ≠ 0 := fun n ↦ by
+    rw [if_pos rfl, add_comm]
+    exact hc n
+  have hu (C : ℕ → ℝ) (hC : ∀ n, parBondPricingEq c C n) :
+      C = stripDiscount (fun n i ↦ c n + if i = n then 1 else 0) (fun _ ↦ 1) :=
+    (eq_stripDiscount_iff (a := fun n i ↦ c n + if i = n then (1 : ℝ) else 0)
+      (p := fun _ ↦ 1) ha C).1 fun n ↦ (h C n).2 (hC n)
+  exact congrFun ((hu B hB).trans
+    (hu _ fun k ↦ parBootstrap_reprices c k (hc k)).symm) n
 
 /-- **A repeated coupon makes the curve geometric**: if the bond maturing in year `n + 2` pays the
 coupon of the one maturing in year `n + 1`, the factor to year `n + 2` is the factor to year

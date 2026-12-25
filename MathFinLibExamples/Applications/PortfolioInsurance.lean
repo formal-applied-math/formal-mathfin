@@ -114,25 +114,16 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtra
   {R V : ℝ≥0 → Ω → ℝ} {m b : ℝ≥0} {F v₀ : ℝ}
 
 /-- `V` is the **wealth of the insured fund** with the multiplier `m`, the cap `b`, the floor `F`
-and the initial wealth `v₀`, if the discounted stock has the returns `R`: an adapted process with
-càdlàg paths and `V_t = v₀ + ∫₀ᵗ e(V₋) dR` for all `t`, almost surely. If `R` is not an integrator
-the integral is `0` and the constant `v₀` is a fund; the theorems ask for an integrator. -/
+and the initial wealth `v₀`, if the discounted stock has the returns `R`, an integrator: an adapted
+process with càdlàg paths and `V_t = v₀ + ∫₀ᵗ e(V₋) dR` for all `t`, almost surely. The integral
+exists for a finite measure and a complete filtration, which the theorems ask for. -/
 structure IsFund (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (R : ℝ≥0 → Ω → ℝ) (m b : ℝ≥0) (F v₀ : ℝ)
     (V : ℝ≥0 → Ω → ℝ) : Prop where
+  integrator : IsIntegrator 𝓕 P R
   adapted : StronglyAdapted 𝓕 V
   cadlag : ∀ ω, IsCadlag (V · ω)
   equation : ∀ᵐ ω ∂P, ∀ t,
     V t ω = v₀ + stochInt 𝓕 P R (fun z ↦ exposure m b F (leftProcess V z)) t ω
-
-/-- A rule `g` for the amount in the stock gives a stochastic differential equation. -/
-private lemma solution_iff {g : ℝ → ℝ} {L : ℝ≥0} (hg : LipschitzWith L g) :
-    IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ R) (fun _ : Unit ↦ fun _ _ ↦ v₀)
-        (fun V _ _ t ω ↦ g (V () t ω)) (fun _ ↦ V) ↔
-      StronglyAdapted 𝓕 V ∧ (∀ ω, IsCadlag (V · ω)) ∧
-        ∀ᵐ ω ∂P, ∀ t, V t ω = v₀ + stochInt 𝓕 P R (fun z ↦ g (leftProcess V z)) t ω := by
-  refine (isSemimartingaleEquationSolution_unit_iff (G := fun V t ω ↦ g (V t ω))).trans
-    (and_congr_right fun _ ↦ and_congr_right fun hc ↦ ?_)
-  rw [leftProcess_comp hc hg.continuous]
 
 private lemma isLipschitz {g : ℝ → ℝ} {L : ℝ≥0} (hg : LipschitzWith L g) :
     IsFunctionalLipschitz 𝓕 P (fun _ _ ↦ L)
@@ -140,17 +131,29 @@ private lemma isLipschitz {g : ℝ → ℝ} {L : ℝ≥0} (hg : LipschitzWith L 
   isFunctionalLipschitz_of_lipschitzWith (g := fun _ _ x ↦ g (x ())) fun _ _ ↦
     (hg.comp (LipschitzWith.eval ())).weaken (mul_one L).le
 
+section
+
+variable [IsFiniteMeasure P] [𝓕.IsComplete P]
+
+/-- A rule `g` for the amount in the stock gives a stochastic differential equation. -/
+private lemma solution_iff (hR : IsIntegrator 𝓕 P R) {g : ℝ → ℝ} {L : ℝ≥0}
+    (hg : LipschitzWith L g) :
+    IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ R) (fun _ : Unit ↦ fun _ _ ↦ v₀)
+        (fun V _ _ t ω ↦ g (V () t ω)) (fun _ ↦ V) ↔
+      StronglyAdapted 𝓕 V ∧ (∀ ω, IsCadlag (V · ω)) ∧
+        ∀ᵐ ω ∂P, ∀ t, V t ω = v₀ + stochInt 𝓕 P R (fun z ↦ g (leftProcess V z)) t ω := by
+  refine (isSemimartingaleEquationSolution_unit_iff hR hR.exists_isIntegralOperator
+    (G := fun V t ω ↦ g (V t ω))).trans (and_congr_right fun _ ↦ and_congr_right fun hc ↦ ?_)
+  rw [leftProcess_comp hc hg.continuous]
+
 /-- The wealth of the fund solves a stochastic differential equation. -/
 theorem isFund_iff : IsFund 𝓕 P R m b F v₀ V ↔
     IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ R) (fun _ : Unit ↦ fun _ _ ↦ v₀)
       (fun V _ _ t ω ↦ exposure m b F (V () t ω)) (fun _ ↦ V) :=
-  ⟨fun h ↦ (solution_iff (lipschitzWith_exposure m b F)).2 ⟨h.1, h.2, h.3⟩, fun h ↦
-    have h' := (solution_iff (lipschitzWith_exposure m b F)).1 h
-    ⟨h'.1, h'.2.1, h'.2.2⟩⟩
-
-section
-
-variable [IsFiniteMeasure P] [𝓕.IsComplete P]
+  ⟨fun h ↦ (solution_iff h.integrator (lipschitzWith_exposure m b F)).2
+    ⟨h.adapted, h.cadlag, h.equation⟩, fun h ↦
+      have ⟨h1, h2, h3⟩ := (solution_iff (h.integrator ()) (lipschitzWith_exposure m b F)).1 h
+      ⟨h.integrator (), h1, h2, h3⟩⟩
 
 /-- **The strategy is well defined**: for a finite measure, a complete filtration, every integrator
 `R`, jumps allowed, and all `m`, `b`, `F` and `v₀` there is a wealth process for all times. -/
@@ -162,18 +165,17 @@ theorem exists_fund (hR : IsIntegrator 𝓕 P R) (m b : ℝ≥0) (F v₀ : ℝ) 
   exact ⟨V (), isFund_iff.2 hV⟩
 
 /-- The wealth is unique, up to indistinguishability. -/
-theorem IsFund.ae_eq {V' : ℝ≥0 → Ω → ℝ} (hR : IsIntegrator 𝓕 P R)
-    (hV : IsFund 𝓕 P R m b F v₀ V) (hV' : IsFund 𝓕 P R m b F v₀ V') :
-    ∀ᵐ ω ∂P, ∀ t, V t ω = V' t ω :=
-  ((isFund_iff.1 hV).ae_eq (isFund_iff.1 hV') (fun _ ↦ hR)
+theorem IsFund.ae_eq {V' : ℝ≥0 → Ω → ℝ} (hV : IsFund 𝓕 P R m b F v₀ V)
+    (hV' : IsFund 𝓕 P R m b F v₀ V') : ∀ᵐ ω ∂P, ∀ t, V t ω = V' t ω :=
+  ((isFund_iff.1 hV).ae_eq (isFund_iff.1 hV')
     (isLipschitz (lipschitzWith_exposure m b F))).mono fun _ h ↦ h ()
 
 /-- **The wealth at a jump**: it changes by the exposure before the jump times the return. -/
-theorem IsFund.jump (hR : IsIntegrator 𝓕 P R) (hV : IsFund 𝓕 P R m b F v₀ V) :
+theorem IsFund.jump (hV : IsFund 𝓕 P R m b F v₀ V) :
     ∀ᵐ ω ∂P, ∀ t, V t ω = leftProcess V (t, ω)
       + exposure m b F (leftProcess V (t, ω)) * (R t ω - leftProcess R (t, ω)) := by
   set I := stochInt 𝓕 P R
-  have hI : IsIntegralOperator 𝓕 P R I := hR.isIntegralOperator_stochInt
+  have hI : IsIntegralOperator 𝓕 P R I := hV.integrator.isIntegralOperator_stochInt
   have hc := (lipschitzWith_exposure m b F).continuous
   have hE : StronglyAdapted 𝓕 fun t ω ↦ exposure m b F (V t ω) := fun t ↦
     hc.comp_stronglyMeasurable (hV.adapted t)
@@ -194,17 +196,17 @@ surely never fall by the fraction `1 / m` or more at one jump. Then almost surel
 above the floor at all times. The cushion of a fund which would sell short below the floor is a
 stochastic exponential with jumps above `-1`. So that fund stays above the floor, where the two
 rules agree, and by uniqueness it is the insured fund. -/
-theorem IsFund.floor_lt (hR : IsIntegrator 𝓕 P R) (hv : F < v₀)
-    (hV : IsFund 𝓕 P R m b F v₀ V)
+theorem IsFund.floor_lt (hv : F < v₀) (hV : IsFund 𝓕 P R m b F v₀ V)
     (hjump : ∀ᵐ ω ∂P, ∀ t, -1 < m * (R t ω - leftProcess R (t, ω))) :
     ∀ᵐ ω ∂P, ∀ t, F < V t ω := by
+  have hR := hV.integrator
   -- the fund which would go short below the floor
   set e := rawExposure m b F with he
   have hel : LipschitzWith (max m b) e := lipschitzWith_rawExposure m b F
   obtain ⟨U, hU⟩ := exists_isSemimartingaleEquationSolution (ι := Unit) (κ := Unit)
     (Z := fun _ ↦ R) (J := fun _ _ _ ↦ v₀) (fun _ ↦ hR) (fun _ _ ↦ stronglyMeasurable_const)
     (fun _ _ ↦ .const) (isLipschitz hel)
-  obtain ⟨hUa, hUc, hUe⟩ := (solution_iff (V := U ()) hel).1 hU
+  obtain ⟨hUa, hUc, hUe⟩ := (solution_iff (V := U ()) hR hel).1 hU
   set I := stochInt 𝓕 P R
   have hI : IsIntegralOperator 𝓕 P R I := hR.isIntegralOperator_stochInt
   -- its cushion is a stochastic exponential
@@ -250,7 +252,7 @@ theorem IsFund.floor_lt (hR : IsIntegrator 𝓕 P R) (hv : F < v₀)
       · exact (h5 t).trans_le (mul_le_mul_of_nonpos_right (hH _).2 h7)
   -- above the floor the two rules agree, so this fund is the insured one
   have hE : IsFund 𝓕 P R m b F v₀ (U ()) := by
-    refine ⟨hUa, hUc, ?_⟩
+    refine ⟨hR, hUa, hUc, ?_⟩
     have hc := (lipschitzWith_exposure m b F).continuous
     have h1 := hI.leftProcess_ae_eq (Z := fun t ω ↦ e (U () t ω))
       (W := fun t ω ↦ exposure m b F (U () t ω))
@@ -264,17 +266,17 @@ theorem IsFund.floor_lt (hR : IsIntegrator 𝓕 P R) (hv : F < v₀)
     rw [leftProcess_comp hUc hel.continuous, leftProcess_comp hUc hc] at h1
     filter_upwards [hUe, h1] with ω h2 h3 t
     rw [h2 t, h3 t]
-  filter_upwards [hV.ae_eq hR hE, hpos] with ω h1 h2 t
+  filter_upwards [hV.ae_eq hE, hpos] with ω h1 h2 t
   exact (h2 t).trans_eq (h1 t).symm
 
 /-- **The gap risk.** Almost surely, for all `t`: if the wealth is above the floor just before `t`
 and the cap does not bind, then a fall of the price at `t` by more than the fraction `1 / m` takes
 the wealth below the floor. -/
-theorem IsFund.lt_floor_of_jump (hR : IsIntegrator 𝓕 P R) (hV : IsFund 𝓕 P R m b F v₀ V) :
+theorem IsFund.lt_floor_of_jump (hV : IsFund 𝓕 P R m b F v₀ V) :
     ∀ᵐ ω ∂P, ∀ t, F < leftProcess V (t, ω) →
       m * (leftProcess V (t, ω) - F) ≤ b * leftProcess V (t, ω) →
       m * (R t ω - leftProcess R (t, ω)) < -1 → V t ω < F := by
-  filter_upwards [hV.jump hR] with ω h t h1 h2 h3
+  filter_upwards [hV.jump] with ω h t h1 h2 h3
   have h4 : 0 < leftProcess V (t, ω) - F := sub_pos.2 h1
   have h5 : exposure m b F (leftProcess V (t, ω)) = m * (leftProcess V (t, ω) - F) := by
     rw [exposure, min_eq_left (h2.trans (mul_le_mul_of_nonneg_left (le_max_left _ _)
@@ -283,15 +285,14 @@ theorem IsFund.lt_floor_of_jump (hR : IsIntegrator 𝓕 P R) (hV : IsFund 𝓕 P
   nlinarith
 
 /-- **Small errors of the model make small errors of the wealth.** If the returns `Rn a` tend to `R`
-in the semimartingale topology, all of them integrators, then so do the wealth processes. In
+in the semimartingale topology, then so do the wealth processes. In
 particular the largest difference of the wealths up to a date tends to `0` in probability. -/
 theorem tendsto_fund {α : Type*} {l : Filter α} {Rn Vn : α → ℝ≥0 → Ω → ℝ}
-    (hR : IsIntegrator 𝓕 P R) (hRn : ∀ a, IsIntegrator 𝓕 P (Rn a))
     (h : TendstoEmery 𝓕 P Rn l R) (hV : IsFund 𝓕 P R m b F v₀ V)
     (hVn : ∀ a, IsFund 𝓕 P (Rn a) m b F v₀ (Vn a)) : TendstoEmery 𝓕 P Vn l V := by
   have hL := isLipschitz (𝓕 := 𝓕) (P := P) (lipschitzWith_exposure m b F)
   have hV' := isFund_iff.1 hV
-  exact hV'.tendstoEmery (fun _ ↦ hR) (fun a _ ↦ hRn a) (fun _ ↦ hL)
+  exact hV'.tendstoEmery (fun _ ↦ hL)
     (fun a ↦ isFund_iff.1 (hVn a)) (hL.adapted _ hV'.adapted hV'.cadlag)
     (hL.cadlag _ hV'.adapted hV'.cadlag) (fun _ ↦ tendstoEmery_const _) (fun _ ↦ h)
     (fun _ _ ↦ tendstoUcp_const _) ()
@@ -326,8 +327,8 @@ theorem floor_lt_jumpDiffusion [IsProbabilityMeasure ν] (h : JumpDiffusionDrive
     (hV : IsFund 𝓕 P (jumpDiffusionReturns r σ k W N J) m b F v₀ V) :
     ∀ᵐ ω ∂P, ∀ t, F < V t ω := by
   have : IsProbabilityMeasure P := h.isProbabilityMeasure
-  have hR := h.isIntegrator_returns r σ k
-  refine hV.floor_lt hR hv ?_
+  have hR := hV.integrator
+  refine hV.floor_lt hv ?_
   have hmR := hR.const_smul (m : ℝ)
   have hI := hmR.isIntegralOperator_stochInt
   have e : (m : ℝ) • jumpDiffusionReturns r σ k W N J = fun t ω ↦ m * (r - k) * t + m * σ * W t ω
@@ -367,8 +368,7 @@ theorem tendsto_fund_jumpDiffusion {α : Type*} {l : Filter α} {σn kn : α →
   have h1 : IsIntegrator 𝓕 P fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ) := isIntegrator_time
   have h2 : IsIntegrator 𝓕 P W := by
     simpa using isIntegrator_drift_brownian h.brownian h.continuous 0 1
-  refine (tendsto_fund (h.isIntegrator_returns r σ k) (fun a ↦ h.isIntegrator_returns r _ _) ?_ hV
-    hVn).tendstoUcp T ε hε
+  refine (tendsto_fund ?_ hV hVn).tendstoUcp T ε hε
   simp only [returns_eq]
   exact ((h1.tendstoEmery_smul (hk.const_sub r)).add (h2.tendstoEmery_smul hσ)).add
     (tendstoEmery_const _)

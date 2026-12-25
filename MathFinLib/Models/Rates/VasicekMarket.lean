@@ -106,7 +106,7 @@ lemma aestronglyMeasurable_vasicekDiffusionTerm (t : ℝ≥0) :
     AEStronglyMeasurable[natFiltration hBm t] (vasicekDiffusionTerm hB κ σ hκ.le t) μ :=
   (mem_lpMeas_iff_aestronglyMeasurable.1
     (wienerIntegralLp_mem_lpMeas hB hBm (t := t)
-      (vasicekKernelLp κ hκ.le t))).const_mul σ
+      (ouKernelLp κ hκ.le t))).const_mul σ
 
 lemma integrable_vasicekIntegratedRate (t : ℝ≥0) :
     Integrable (vasicekIntegratedRate hB r₀ θ σ hκ t) μ :=

@@ -57,6 +57,7 @@ Subadditivity of expected shortfall, the one coherence axiom that value-at-risk 
 * [A. J. McNeil, R. Frey and P. Embrechts, *Quantitative Risk Management: Concepts, Techniques and
   Tools*][McNeilFreyEmbrechts], Proposition 7.20
 * [*QRM Exercise Book*][QRMExerciseBook], Ex. 2.8
+* [P. Artzner et al., *Coherent measures of risk*][ArtznerDelbaenEberHeath1999]
 
 ## Tags
 

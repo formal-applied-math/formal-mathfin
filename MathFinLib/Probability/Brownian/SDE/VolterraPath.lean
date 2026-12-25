@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.Gronwall
 public import MathFinLib.Probability.Brownian.Ito.AdaptedDrift
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoTime
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaStopped
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 
 /-!

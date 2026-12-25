@@ -266,19 +266,19 @@ theorem deterministic_eq_add_exp_of_solves_ODE (θ : ℝ → ℝ) (κ : ℝ) (α
 
 /- The HW diffusion kernel `e^{−κ(t−u)}` — the deterministic integrand of the
 short rate's Wiener part `σ∫₀ᵗ e^{−κ(t−u)} dB_u` — is the Vasicek kernel
-`vasicekKernel` of `Models/Rates/VasicekSDEGaussian` verbatim, and is used through its
-`L²` element `vasicekKernelLp` there; nothing kernel-specific is redefined here. -/
+`ouKernel` of `Models/Rates/VasicekSDEGaussian` verbatim, and is used through its
+`L²` element `ouKernelLp` there; nothing kernel-specific is redefined here. -/
 
 /-- **The HW short rate in Wiener representation** (the counterpart of the Vasicek
 short rate of `VasicekSDEGaussian`), defined as `r_t = α(t) + σ·∫₀ᵗ e^{−κ(t−u)} dB_u`
 with `α` the particular solution `deterministic θ κ r₀` and the diffusion kernel the
-Vasicek `vasicekKernelLp` reused verbatim. At each time it is almost surely the path that solves
+Vasicek `ouKernelLp` reused verbatim. At each time it is almost surely the path that solves
 the HW SDE (`Rates.shortRate_ae_eq_gaussRatePath` and
 `Rates.isScalarSDESolution_gaussRatePath`, in `GaussianShortRateSDE.lean`). -/
 noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)
-    + σ * (wienerIntegralLp B hB t (vasicekKernelLp κ hκ.le t) ω)
+    + σ * (wienerIntegralLp B hB t (ouKernelLp κ hκ.le t) ω)
 
 /-- **The HW short rate is Gaussian**: `r_t ~ N(α(t), σ²(1 − e^{−2κt})/(2κ))` —
 θ(t) shifted the mean and left the Vasicek variance untouched: the zero-mean Vasicek law

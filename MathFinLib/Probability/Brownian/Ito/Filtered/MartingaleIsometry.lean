@@ -7,11 +7,11 @@ module
 
 public import MathFinLib.Probability.Analysis.LpIndicator
 public import MathFinLib.Probability.Analysis.LpMulIsometry
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import MathFinLib.Probability.Dependence.IndepLimit
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleIntegral
 import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
-import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
+import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
 import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
 import MathFinLib.Probability.Martingales.MartingaleSetIntegral

@@ -5,9 +5,10 @@ Authors: Raphael Coelho, axknxla
 -/
 module
 
+public import BrownianMotion.StochasticIntegral.MonotoneProcess
 public import MathFinLib.Probability.Analysis.DominatedConvergence
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.MeasureTheory.Measure.Stieltjes
 
@@ -24,9 +25,9 @@ integrable. For the clock `A_t = t` of Brownian motion it is the product of Lebe
 path by path; for a predictable `H` which is bounded on bounded time intervals along the path it is
 càdlàg in `t`, and its jump at `t` is `H t` times the jump of `A`.
 
-BrownianMotion has a Stieltjes function and a kernel for adapted right-continuous monotone paths
-(`StieltjesFunction.rightContMono`, `StieltjesFunction.kernelOfRightContAdaptedMono`). The path
-measures here are the library's own older ones, which are cut at the horizon.
+The path `t ↦ A_{t∧T}` is BrownianMotion's Stieltjes function of a right-continuous monotone path
+(`StieltjesFunction.rightContMono`), and the measurability of the path measures in `ω` is that of
+its kernel (`StieltjesFunction.kernel`).
 
 The increasing processes with continuous paths, `IsIncreasingProcess`, are a special case. A bracket
 of a continuous martingale is one of them, and its Doléans measure is the one of this module.
@@ -186,12 +187,12 @@ end Basic
 /-! ### The path measures -/
 
 /-- The path `t ↦ A_{t∧T}(ω)` as a Stieltjes function. -/
-def pathStieltjes (ω : Ω) : StieltjesFunction ℝ≥0 where
-  toFun t := A (min t T) ω
-  mono' _ _ h := hA.mono ω (min_le_min h le_rfl)
-  right_continuous' t := continuousWithinAt_Ioi_iff_Ici.1
-    ((hA.rightContinuous ω).comp_of_monotone_of_continuous (fun _ _ h ↦ min_le_min h le_rfl)
-      (continuous_id.min continuous_const) t)
+noncomputable def pathStieltjes (ω : Ω) : StieltjesFunction ℝ≥0 :=
+  StieltjesFunction.rightContMono (X := fun t ω ↦ A (min t T) ω)
+    (fun ω ↦ (hA.rightContinuous ω).comp_of_monotone_of_continuous
+      (ψ := fun t ↦ min t T) (fun _ _ h ↦ min_le_min h le_rfl)
+      (continuous_id.min continuous_const))
+    (fun ω _ _ h ↦ hA.mono ω (min_le_min h le_rfl)) ω
 
 /-- The measure `dA_t(ω)` on `(0, T]`. -/
 noncomputable def pathMeasure (ω : Ω) : Measure ℝ≥0 := (hA.pathStieltjes T ω).measure
@@ -253,14 +254,9 @@ theorem ae_mem_Ioc_pathMeasure (ω : Ω) : ∀ᵐ s ∂hA.pathMeasure T ω, s �
   filter_upwards [h0, ht] with s h1 h2 using ⟨not_le.1 h1, h2⟩
 
 /-- The path measure depends measurably on `ω`. -/
-theorem measurable_pathMeasure : Measurable (hA.pathMeasure T) := by
-  refine Measurable.measure_of_isPiSystem (S := range Iic)
-    (BorelSpace.measurable_eq.trans (borel_eq_generateFrom_Iic ℝ≥0)) isPiSystem_Iic ?_ ?_
-  · rintro _ ⟨x, rfl⟩
-    simp_rw [pathMeasure_Iic]
-    exact (hA.measurable _).ennreal_ofReal
-  · simp_rw [pathMeasure_univ]
-    exact (hA.measurable _).ennreal_ofReal
+theorem measurable_pathMeasure : Measurable (hA.pathMeasure T) :=
+  (StieltjesFunction.kernel (f := hA.pathStieltjes T)
+    fun t ↦ hA.measurable (min t T)).measurable
 
 /-- The total mass density `1 + A_T`. -/
 noncomputable def mass (A : ℝ≥0 → Ω → ℝ) (T : ℝ≥0) (ω : Ω) : ℝ≥0∞ :=

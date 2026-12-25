@@ -252,8 +252,8 @@ theorem financedStockTrade :
   have hT : scheduledShare.time (Fin.last scheduledShare.N) ≤ 1 := by
     change ((1 : ℕ) : ℝ≥0) ≤ 1
     norm_num
-  refine ⟨scheduledShare.isSelfFinancing (hB := driver) (fun _ ↦ continuous_brownian)
-    (fun _ ↦ le_sup_left)
+  refine ⟨scheduledShare.isSelfFinancing (hB := driver) Measure.AbsolutelyContinuous.rfl
+    Measure.AbsolutelyContinuous.rfl (fun _ ↦ continuous_brownian) (fun _ ↦ le_sup_left)
     (hasItoDifferential_pathAssets (driver.filtered ()) continuous_brownian 1 100 0.08 0.2)
     (HasItoDifferential.exp_mul driver (fun _ ↦ continuous_brownian) 1 0.05) 0, ?_⟩
   filter_upwards [isBrownianReal_brownian.eval_zero_ae_eq_zero] with ω hω

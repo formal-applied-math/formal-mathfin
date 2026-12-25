@@ -234,8 +234,7 @@ theorem of_continuousOn_comp (h0 : nullsAlg mΩ μ ≤ ℱ 0) {ι : Type*} [Fini
   have hZp (i : ι) := StronglyAdapted.isStronglyPredictable_of_leftContinuous (hZa i)
     fun ω _ ↦ (hZc i ω).continuousWithinAt
   have hTp : IsStronglyPredictable ℱ fun (t : ℝ≥0) (_ : Ω) ↦ (t : ℝ) :=
-    StronglyAdapted.isStronglyPredictable_of_leftContinuous (fun _ ↦ stronglyMeasurable_const)
-      fun _ _ ↦ NNReal.continuous_coe.continuousWithinAt
+    FilteredIto.isStronglyPredictable_of_time ℱ NNReal.continuous_coe.stronglyMeasurable
   -- outside the set the function is replaced by zero, which makes it measurable
   let G : ℝ × (ι → ℝ) → ℝ := U.piecewise g fun _ ↦ 0
   have hG : Measurable G := hg.measurable_piecewise continuousOn_const hU

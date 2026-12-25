@@ -207,15 +207,15 @@ variable [Finite ι] [Fintype κ] [IsFiniteMeasure P] [𝓕.IsComplete P] {Z : �
 
 /-- **Stability of the solution**, uniformly on bounded intervals in probability. Let the measure be
 finite and the filtration complete, and let there be finitely many components and drivers.
-* `X` solves the equation with integrators `Z k`, a family `J` and coefficients `F X i k` which are
+* `X` solves the equation with drivers `Z k`, a family `J` and coefficients `F X i k` which are
   adapted and càdlàg along `X`. Nothing else is asked of `F`.
-* `Xn a` solves the equation with integrators `Zn a k`, a family `Jn a` and a Lipschitz coefficient
+* `Xn a` solves the equation with drivers `Zn a k`, a family `Jn a` and a Lipschitz coefficient
   `Fn a`. All `Fn a` have the same Lipschitz constant `K`.
 * Along the filter `l`, `Jn a i → J i` and `Fn a X i k → F X i k` uniformly on bounded intervals in
   probability, and `Zn a k → Z k` in the sense of Émery.
 Then `Xn a i → X i` uniformly on bounded intervals in probability. -/
-theorem IsSemimartingaleEquationSolution.tendstoUcp (hZ : ∀ k, IsIntegrator 𝓕 P (Z k))
-    (hZn : ∀ a k, IsIntegrator 𝓕 P (Zn a k)) (hF : ∀ a, IsFunctionalLipschitz 𝓕 P K (Fn a))
+theorem IsSemimartingaleEquationSolution.tendstoUcp
+    (hF : ∀ a, IsFunctionalLipschitz 𝓕 P K (Fn a))
     (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X)
     (hXn : ∀ a, IsSemimartingaleEquationSolution 𝓕 P (Zn a) (Jn a) (Fn a) (Xn a))
     (hFX : ∀ i k, StronglyAdapted 𝓕 (F X i k)) (hFXc : ∀ i k ω, IsCadlag (F X i k · ω))
@@ -225,6 +225,8 @@ theorem IsSemimartingaleEquationSolution.tendstoUcp (hZ : ∀ k, IsIntegrator �
     TendstoUcp P (fun a ↦ Xn a i) l (X i) := by
   classical
   have := Fintype.ofFinite ι
+  have hZ := hX.integrator
+  have hZn a := (hXn a).integrator
   rcases l.eq_or_neBot with rfl | hl
   · exact fun _ _ _ ↦ tendsto_bot
   obtain ⟨a₀, -⟩ := hl.nonempty_of_mem univ_mem
@@ -388,8 +390,8 @@ theorem IsSemimartingaleEquationSolution.tendstoUcp (hZ : ∀ k, IsIntegrator �
 /-- **Stability of the solution in the sense of Émery.** Under the hypotheses of
 `IsSemimartingaleEquationSolution.tendstoUcp`, if `Jn a i → J i` in the sense of Émery, then also
 `Xn a i → X i` in the sense of Émery. Neither `J i` nor `X i` has to be an integrator. -/
-theorem IsSemimartingaleEquationSolution.tendstoEmery (hZ : ∀ k, IsIntegrator 𝓕 P (Z k))
-    (hZn : ∀ a k, IsIntegrator 𝓕 P (Zn a k)) (hF : ∀ a, IsFunctionalLipschitz 𝓕 P K (Fn a))
+theorem IsSemimartingaleEquationSolution.tendstoEmery
+    (hF : ∀ a, IsFunctionalLipschitz 𝓕 P K (Fn a))
     (hX : IsSemimartingaleEquationSolution 𝓕 P Z J F X)
     (hXn : ∀ a, IsSemimartingaleEquationSolution 𝓕 P (Zn a) (Jn a) (Fn a) (Xn a))
     (hFX : ∀ i k, StronglyAdapted 𝓕 (F X i k)) (hFXc : ∀ i k ω, IsCadlag (F X i k · ω))
@@ -397,11 +399,12 @@ theorem IsSemimartingaleEquationSolution.tendstoEmery (hZ : ∀ k, IsIntegrator 
     (hZl : ∀ k, TendstoEmery 𝓕 P (fun a ↦ Zn a k) l (Z k))
     (hFl : ∀ i k, TendstoUcp P (fun a ↦ Fn a X i k) l (F X i k)) (i : ι) :
     TendstoEmery 𝓕 P (fun a ↦ Xn a i) l (X i) := by
-  have hU := hX.tendstoUcp hZ hZn hF hXn hFX hFXc (fun i ↦ (hJl i).tendstoUcp) hZl hFl
+  have hU := hX.tendstoUcp hF hXn hFX hFXc (fun i ↦ (hJl i).tendstoUcp) hZl hFl
   have h1 k : TendstoUcp P (fun a ↦ Fn a (Xn a) i k) l (F X i k) := by
     simpa using (tendstoUcp_sub_of_isFunctionalLipschitz hF (fun a ↦ (hXn a).adapted)
       (fun a ↦ (hXn a).cadlag) hX.adapted hX.cadlag hU i k).add (hFl i k)
-  refine ((hJl i).add (tendstoEmery_sumInt_leftProcess hZn hZ hZl
+  refine ((hJl i).add (tendstoEmery_sumInt_leftProcess (fun a ↦ (hXn a).integrator)
+    hX.integrator hZl
     (fun a ↦ (hF a).adapted _ (hXn a).adapted (hXn a).cadlag i)
     (fun a ↦ (hF a).cadlag _ (hXn a).adapted (hXn a).cadlag i) (hFX i) (hFXc i) h1)).congr
       (fun a ↦ ?_) ?_

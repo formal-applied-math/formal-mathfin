@@ -40,7 +40,10 @@ without a jump to zero `IsDensityProcess.isLocalMartingale_of_ae_eq_sub_integral
 predictable form `IsDensityProcess.isLocalMartingale_of_ae_eq_sub_integral_compensator`). That such
 a process exists is not proved, and it need not: the filtration is complete for `P` and not for `Q`,
 and the integral can diverge at the time at which `Z` reaches zero, an event of `Q`-mass zero which
-can have a positive mass for `P`.
+can have a positive mass for `P`. What holds without such a process is the local form: there are
+stopping times which localise for `Q` up to which the corrected process is a local martingale for
+`Q` (`IsDensityProcess.exists_isLocalizingSequence_isLocalMartingale_sub_integral_add` and
+`..._sub_integral_compensator`).
 
 **Equivalent measures.** Then `Z = Z₀ ℰ(L)` for a local martingale `L` for `P`
 (`IsDensityProcess.exists_eq_mul_stochasticExp`), and the statements become equivalences.
@@ -67,6 +70,9 @@ The equivalence with `X + [X, L]` needs completeness alone.
 
 ## Main results
 
+* `IsDensityProcess.exists_isLocalizingSequence_isLocalMartingale_sub_integral_add`,
+  `IsDensityProcess.exists_isLocalizingSequence_isLocalMartingale_sub_integral_compensator`: the
+  local forms for `Q ≪ P`.
 * `IsDensityProcess.isLocalMartingale_sub_integral_inv`,
   `IsDensityProcess.isLocalMartingale_sub_integral_inv_add`,
   `IsDensityProcess.exists_isLocalMartingale_sub_integral_inv_add`,
@@ -484,17 +490,17 @@ theorem ae_isPathBounded_inv
 
 variable [𝓕.IsComplete P] [𝓕.IsRightContinuous]
 
-/-- **The predictable form of Girsanov's theorem** for `Q ≪ P`. Let `M` be a local martingale for
-`P` such that `[M, Z]` has a compensator `C` for `P`. Every adapted càdlàg process `N` with
-`N = M - ∫ (1 / Z₋) dC` almost surely for `Q` is a local martingale for `Q`. The density process can
-reach zero, also by a jump. -/
-theorem isLocalMartingale_of_ae_eq_sub_integral_compensator
+/-- **The predictable form of Girsanov's theorem, locally**, for `Q ≪ P`. Let `M` be a local
+martingale for `P` such that `[M, Z]` has a compensator `C` for `P`. There are stopping times `τₙ`
+which localise for `Q` such that up to each `τₙ` the process `M - ∫ (1 / Z₋) dC` is a local
+martingale for `Q`. No process equal to `M - ∫ (1 / Z₋) dC` at all times is assumed. -/
+theorem exists_isLocalizingSequence_isLocalMartingale_sub_integral_compensator
     (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M) (hMc : ∀ ω, IsCadlag (M · ω))
     (hI : IsIntegralOperator 𝓕 P M I) (hJ : IsIntegralOperator 𝓕 P Z J)
-    (hC : IsCompensator 𝓕 P (covariation I J M Z) C) (hN : StronglyAdapted 𝓕 N)
-    (hNc : ∀ ω, IsCadlag (N · ω)) (h : ∀ᵐ ω ∂Q, ∀ t, N t ω
-      = M t ω - hC.finiteVariation.integral (fun z ↦ (leftProcess Z z)⁻¹) t ω) :
-    IsLocalMartingale N 𝓕 Q := by
+    (hC : IsCompensator 𝓕 P (covariation I J M Z) C) :
+    ∃ τ : ℕ → Ω → WithTop ℝ≥0, IsLocalizingSequence 𝓕 τ Q ∧ ∀ n, ∃ R : ℝ≥0 → Ω → ℝ,
+      IsLocalMartingale R 𝓕 Q ∧ ∀ ω, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ n ω →
+        R t ω = M t ω - hC.finiteVariation.integral (fun z ↦ (leftProcess Z z)⁻¹) t ω := by
   obtain ⟨τ, hτ, hτZ⟩ := hZ.exists_isLocalizingSequence_inv_le
   have hs := stronglyMeasurable_leftProcess hZ.adapted hZ.cadlag
   have hb := isLocallyBounded_leftProcess (P := P) hZ.adapted hZ.cadlag
@@ -517,9 +523,8 @@ theorem isLocalMartingale_of_ae_eq_sub_integral_compensator
   have hF (n : ℕ) := hC.finiteVariation.isCadlagFiniteVariation_stieltjesOperator (hHs n) (hHb' n)
   have hFp (n : ℕ) := hC.finiteVariation.isStronglyPredictable_stieltjesOperator hC.predictable
     (hHs n) (hHb' n)
-  refine isLocalMartingale_of_forall_ae_eq (P := Q) hτ
-    (N := fun n ↦ stoppedProcess (M - hC.finiteVariation.stieltjesOperator (H n)) (τ n))
-    (fun n ↦ ?_) hN hNc fun n ↦ ?_
+  refine ⟨τ, hτ, fun n ↦ ⟨stoppedProcess (M - hC.finiteVariation.stieltjesOperator (H n)) (τ n),
+    ?_, fun ω t ht ↦ ?_⟩⟩
   · have hG := hCo.assoc (hHs n) (hHb' n)
     refine hZ.isLocalMartingale_stoppedProcess_sub hZ.absolutelyContinuous hM hMa hMc hI hJ (hF n)
       (G := fun K ↦ hC.finiteVariation.stieltjesOperator (K * H n)) (hτ.isStoppingTime n) ?_
@@ -545,12 +550,29 @@ theorem isLocalMartingale_of_ae_eq_sub_integral_compensator
       with ω h2 h3 t ht
     simp only [Pi.sub_apply]
     rw [h2 t ht, h3 t, hC.finiteVariation.zero, sub_zero]
-  · filter_upwards [h] with ω h t ht
-    rw [stoppedProcess_eq_of_le ht, h t, Pi.sub_apply, Pi.sub_apply,
+  · rw [stoppedProcess_eq_of_le ht, Pi.sub_apply, Pi.sub_apply,
       hC.finiteVariation.stieltjesOperator_of_isPathBounded fun T ↦ ⟨_, fun s _ ↦ hHb n (s, ω)⟩]
     congr 1
     exact hC.finiteVariation.integral_congr_integrand fun s hs ↦
-      (hHe n ω s hs.1 ((WithTop.coe_le_coe.2 hs.2).trans ht)).symm
+      hHe n ω s hs.1 ((WithTop.coe_le_coe.2 hs.2).trans ht)
+
+/-- **The predictable form of Girsanov's theorem** for `Q ≪ P`. Let `M` be a local martingale for
+`P` such that `[M, Z]` has a compensator `C` for `P`. Every adapted càdlàg process `N` with
+`N = M - ∫ (1 / Z₋) dC` almost surely for `Q` is a local martingale for `Q`. The density process can
+reach zero, also by a jump. -/
+theorem isLocalMartingale_of_ae_eq_sub_integral_compensator
+    (hM : IsLocalMartingale M 𝓕 P) (hMa : StronglyAdapted 𝓕 M) (hMc : ∀ ω, IsCadlag (M · ω))
+    (hI : IsIntegralOperator 𝓕 P M I) (hJ : IsIntegralOperator 𝓕 P Z J)
+    (hC : IsCompensator 𝓕 P (covariation I J M Z) C) (hN : StronglyAdapted 𝓕 N)
+    (hNc : ∀ ω, IsCadlag (N · ω)) (h : ∀ᵐ ω ∂Q, ∀ t, N t ω
+      = M t ω - hC.finiteVariation.integral (fun z ↦ (leftProcess Z z)⁻¹) t ω) :
+    IsLocalMartingale N 𝓕 Q := by
+  obtain ⟨τ, hτ, h1⟩ := hZ.exists_isLocalizingSequence_isLocalMartingale_sub_integral_compensator
+    hM hMa hMc hI hJ hC
+  choose R hR hRe using h1
+  refine isLocalMartingale_of_forall_ae_eq (P := Q) hτ hR hN hNc fun n ↦ ?_
+  filter_upwards [h] with ω h t ht
+  rw [h t, hRe n ω t ht]
 
 /-! ### The jump of the density process to zero -/
 
@@ -732,21 +754,23 @@ private lemma ae_covariation_sub_eq_jump_zero (hMa : StronglyAdapted 𝓕 M)
   rw [hVe t, m1, m2, m3]
   linarith
 
-/-- **The theorem of Girsanov and Meyer in the form of Lenglart**, for `Q ≪ P`. Let `M` be a local
-martingale for `P`, let `V` be the bracket `[M, Z]` and `U` the jump of `M` at the time at which `Z`
-jumps to zero, with the compensator `C` for `P`. Every adapted càdlàg process `N` with
-`N = M - ∫ (1 / Z) dV + C` almost surely for `Q` is a local martingale for `Q`. For the existence of
+/-- **The theorem of Girsanov and Meyer in the form of Lenglart, locally**, for `Q ≪ P`. Let `M`
+be a local martingale for `P`, let `V` be the bracket `[M, Z]` and `U` the jump of `M` at the time
+at which `Z` jumps to zero, with the compensator `C` for `P`. There are stopping times `τₙ` which
+localise for `Q` such that up to each `τₙ` the process `M - ∫ (1 / Z) dV + C` is a local martingale
+for `Q`. No process equal to `M - ∫ (1 / Z) dV + C` at all times is assumed. For the existence of
 `U` and `C` see `exists_isCompensator_jump_zero`. -/
-theorem isLocalMartingale_of_ae_eq_sub_integral_add (hM : IsLocalMartingale M 𝓕 P)
+theorem exists_isLocalizingSequence_isLocalMartingale_sub_integral_add
+    (hM : IsLocalMartingale M 𝓕 P)
     (hMa : StronglyAdapted 𝓕 M) (hMc : ∀ ω, IsCadlag (M · ω)) (hI : IsIntegralOperator 𝓕 P M I)
     (hJ : IsIntegralOperator 𝓕 P Z J) (hV : IsCadlagFiniteVariation 𝓕 V)
     (hVe : ∀ᵐ ω ∂P, ∀ t, covariation I J M Z t ω = V t ω) (hU : IsCadlagFiniteVariation 𝓕 U)
     (hUe : ∀ᵐ ω ∂P, ∀ t, HasSum (fun s : Ioc 0 t ↦
       if Z s ω = 0 ∧ leftProcess Z (s, ω) ≠ 0 then M s ω - leftProcess M (s, ω) else 0) (U t ω))
-    (hC : IsCompensator 𝓕 P U C) (hN : StronglyAdapted 𝓕 N) (hNc : ∀ ω, IsCadlag (N · ω))
-    (h : ∀ᵐ ω ∂Q, ∀ t, N t ω
-      = M t ω - hV.integral (fun z ↦ (Z z.1 z.2)⁻¹) t ω + C t ω) :
-    IsLocalMartingale N 𝓕 Q := by
+    (hC : IsCompensator 𝓕 P U C) :
+    ∃ τ : ℕ → Ω → WithTop ℝ≥0, IsLocalizingSequence 𝓕 τ Q ∧ ∀ n, ∃ R : ℝ≥0 → Ω → ℝ,
+      IsLocalMartingale R 𝓕 Q ∧ ∀ ω, ∀ t : ℝ≥0, (t : WithTop ℝ≥0) ≤ τ n ω →
+        R t ω = M t ω - hV.integral (fun z ↦ (Z z.1 z.2)⁻¹) t ω + C t ω := by
   obtain ⟨τ, hτ, hτZ⟩ := hZ.exists_isLocalizingSequence_inv_le
   have hs := stronglyMeasurable_leftProcess hZ.adapted hZ.cadlag
   have hb := isLocallyBounded_leftProcess (P := P) hZ.adapted hZ.cadlag
@@ -767,9 +791,8 @@ theorem isLocalMartingale_of_ae_eq_sub_integral_add (hM : IsLocalMartingale M �
       · exact (congrArg (|·⁻¹|) (stoppedProcess_eq_of_ge h)).le.trans (le_max_right _ _)⟩
   have hA (n : ℕ) := hV.isCadlagFiniteVariation_integral (hWp n) (hWb n)
   have hCo := hC.finiteVariation.isIntegralOperator (P := P)
-  refine isLocalMartingale_of_forall_ae_eq (P := Q) hτ
-    (N := fun n ↦ stoppedProcess (M - (hV.integral (W n) + (-1 : ℝ) • C)) (τ n))
-    (fun n ↦ ?_) hN hNc fun n ↦ ?_
+  refine ⟨τ, hτ, fun n ↦ ⟨stoppedProcess (M - (hV.integral (W n) + (-1 : ℝ) • C)) (τ n),
+    ?_, fun ω t ht ↦ ?_⟩⟩
   · have hAo := (hA n).isIntegralOperator (P := P)
     have hF := (hA n).add (hC.finiteVariation.const_smul (-1))
     have hG := hAo.add (hCo.const_smul (-1))
@@ -802,11 +825,33 @@ theorem isLocalMartingale_of_ae_eq_sub_integral_add (hM : IsLocalMartingale M �
     have h6 := h3 t
     simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h6 ⊢
     linarith
-  · filter_upwards [h] with ω h t ht
-    rw [stoppedProcess_eq_of_le ht, h t, hV.integral_congr_integrand (G := W n)
+  · rw [stoppedProcess_eq_of_le ht, hV.integral_congr_integrand
+      (H := fun z ↦ (Z z.1 z.2)⁻¹) (G := W n) (t := t) (ω := ω)
       fun s hs ↦ (hWe n ω s ((WithTop.coe_le_coe.2 hs.2).trans ht)).symm]
     simp only [Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     ring
+
+/-- **The theorem of Girsanov and Meyer in the form of Lenglart**, for `Q ≪ P`. Let `M` be a local
+martingale for `P`, let `V` be the bracket `[M, Z]` and `U` the jump of `M` at the time at which `Z`
+jumps to zero, with the compensator `C` for `P`. Every adapted càdlàg process `N` with
+`N = M - ∫ (1 / Z) dV + C` almost surely for `Q` is a local martingale for `Q`. It is the local form
+`exists_isLocalizingSequence_isLocalMartingale_sub_integral_add`, glued. -/
+theorem isLocalMartingale_of_ae_eq_sub_integral_add (hM : IsLocalMartingale M 𝓕 P)
+    (hMa : StronglyAdapted 𝓕 M) (hMc : ∀ ω, IsCadlag (M · ω)) (hI : IsIntegralOperator 𝓕 P M I)
+    (hJ : IsIntegralOperator 𝓕 P Z J) (hV : IsCadlagFiniteVariation 𝓕 V)
+    (hVe : ∀ᵐ ω ∂P, ∀ t, covariation I J M Z t ω = V t ω) (hU : IsCadlagFiniteVariation 𝓕 U)
+    (hUe : ∀ᵐ ω ∂P, ∀ t, HasSum (fun s : Ioc 0 t ↦
+      if Z s ω = 0 ∧ leftProcess Z (s, ω) ≠ 0 then M s ω - leftProcess M (s, ω) else 0) (U t ω))
+    (hC : IsCompensator 𝓕 P U C) (hN : StronglyAdapted 𝓕 N) (hNc : ∀ ω, IsCadlag (N · ω))
+    (h : ∀ᵐ ω ∂Q, ∀ t, N t ω
+      = M t ω - hV.integral (fun z ↦ (Z z.1 z.2)⁻¹) t ω + C t ω) :
+    IsLocalMartingale N 𝓕 Q := by
+  obtain ⟨τ, hτ, h1⟩ := hZ.exists_isLocalizingSequence_isLocalMartingale_sub_integral_add
+    hM hMa hMc hI hJ hV hVe hU hUe hC
+  choose R hR hRe using h1
+  refine isLocalMartingale_of_forall_ae_eq (P := Q) hτ hR hN hNc fun n ↦ ?_
+  filter_upwards [h] with ω h t ht
+  rw [h t, hRe n ω t ht]
 
 omit hZ [IsFiniteMeasure P] [IsFiniteMeasure Q] [𝓕.IsComplete P] [𝓕.IsRightContinuous] in
 /-- Without a jump of the density process to zero there is nothing to correct. -/

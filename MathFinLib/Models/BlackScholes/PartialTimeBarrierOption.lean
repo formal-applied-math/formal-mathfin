@@ -74,10 +74,10 @@ start-window out-barrier **call** value (`η = 1` down, `η = −1` up) is
 
 * `ptRho`: `ρ = √(t₁/T)`, the correlation between the barrier-window and full-life log-returns.
 * `ptMu`: `μ = (b − σ²/2)/σ²`, the drift parameter of the barrier formulas.
-* `ptD1`, `ptD2`: the Black–Scholes `d₁`, `d₂` with cost of carry `b` against the strike `X` over
-  the full life `T`.
-* `ptE1`, `ptE2`, `ptE3`, `ptE4`: the corresponding quantities against the barrier `H` over the
-  monitoring window `t₁`, with `ptE3`, `ptE4` carrying the barrier reflection term.
+* `ptE3`, `ptE4`: `bsd1`, `bsd2` against the barrier `H` over the monitoring window `t₁`, shifted
+  by the barrier reflection term. The other arguments, `d₁`, `d₂` against the strike `X` over the
+  full life `T` and `e₁`, `e₂` against the barrier over the window, are `bsd1`, `bsd2` with cost
+  of carry `b` in the rate slot.
 * `ptF1`, `ptF2`: `d₁` and `d₂` shifted by the barrier reflection term over the full life `T`.
 * `ptCA`: the partial-time-start barrier call closed form `CA(η)` (`η = 1` down, `η = −1` up),
   Haug's expression with the barrier live on `[0, t₁]`. `ContinuousBarrierPrice.lean` proves that it
@@ -147,22 +147,10 @@ noncomputable def ptRho (t1 T : ℝ) : ℝ := Real.sqrt (t1 / T)
 `σ²`, the same `hkMu`-style parameter the binary barrier's `mu` takes. -/
 noncomputable def ptMu (b σ : ℝ) : ℝ := hkMu b σ / σ ^ 2
 
-/-- **`d₁`**: the standard BS `d₁` (`bsd1`, `Models/BlackScholes/Call.lean`) with the cost-of-carry
-`b` in the rate slot, against strike `X` over the full life `T`. -/
-noncomputable def ptD1 (S X b σ T : ℝ) : ℝ := bsd1 S X b σ T
-
-/-- **`d₂`** = `bsd2 S X b σ T` — `d₁ − σ√T`. -/
-noncomputable def ptD2 (S X b σ T : ℝ) : ℝ := bsd2 S X b σ T
-
-/-- **`e₁`**: `bsd1` against the barrier `H` over the monitoring window `t₁`. -/
-noncomputable def ptE1 (S H b σ t1 : ℝ) : ℝ := bsd1 S H b σ t1
-
-/-- **`e₂` = `e₁ − σ√t₁`** = `bsd2 S H b σ t₁`. -/
-noncomputable def ptE2 (S H b σ t1 : ℝ) : ℝ := bsd2 S H b σ t1
-
-/-- **`e₃`**: `e₁` shifted by the barrier reflection term. -/
+/-- **`e₃`**: `e₁`, the `bsd1` against the barrier `H` over the monitoring window `t₁`, shifted by
+the barrier reflection term. -/
 noncomputable def ptE3 (S H b σ t1 : ℝ) : ℝ :=
-  ptE1 S H b σ t1 + 2 * Real.log (H / S) / (σ * Real.sqrt t1)
+  bsd1 S H b σ t1 + 2 * Real.log (H / S) / (σ * Real.sqrt t1)
 
 /-- **`e₄` = `e₃ − σ√t₁`**. -/
 noncomputable def ptE4 (S H b σ t1 : ℝ) : ℝ := ptE3 S H b σ t1 - σ * Real.sqrt t1
@@ -182,11 +170,11 @@ value of the contract for `0 < t₁ ≤ T` and a barrier at or beyond the spot
 expression is a junk value. -/
 noncomputable def ptCA (eta S X H b r σ t1 T : ℝ) : ℝ :=
   S * Real.exp ((b - r) * T) *
-      (bivariateNormalCDF (ptD1 S X b σ T) (eta * ptE1 S H b σ t1) (eta * ptRho t1 T)
+      (bivariateNormalCDF (bsd1 S X b σ T) (eta * bsd1 S H b σ t1) (eta * ptRho t1 T)
         - barrierReflection S H (ptMu b σ + 1) *
             bivariateNormalCDF (ptF1 S X H b σ T) (eta * ptE3 S H b σ t1) (eta * ptRho t1 T))
     - X * Real.exp (-r * T) *
-        (bivariateNormalCDF (ptD2 S X b σ T) (eta * ptE2 S H b σ t1) (eta * ptRho t1 T)
+        (bivariateNormalCDF (bsd2 S X b σ T) (eta * bsd2 S H b σ t1) (eta * ptRho t1 T)
           - barrierReflection S H (ptMu b σ) *
               bivariateNormalCDF (ptF2 S X H b σ T) (eta * ptE4 S H b σ t1) (eta * ptRho t1 T))
 
@@ -195,9 +183,9 @@ the `X ≥ H` branch. `value_continuousDownOutCall_of_carry` identifies this for
 with the discounted payoff of the continuously monitored contract. -/
 noncomputable def ptDownOutCall (S X H b r σ T : ℝ) : ℝ :=
   S * Real.exp ((b - r) * T) *
-      (Phi (ptD1 S X b σ T) - barrierReflection S H (ptMu b σ + 1) * Phi (ptF1 S X H b σ T))
+      (Phi (bsd1 S X b σ T) - barrierReflection S H (ptMu b σ + 1) * Phi (ptF1 S X H b σ T))
     - X * Real.exp (-r * T) *
-        (Phi (ptD2 S X b σ T) - barrierReflection S H (ptMu b σ) * Phi (ptF2 S X H b σ T))
+        (Phi (bsd2 S X b σ T) - barrierReflection S H (ptMu b σ) * Phi (ptF2 S X H b σ T))
 
 /-- `ρ² ≤ 1` whenever `0 ≤ t₁ ≤ T` — the hypothesis `bivariateNormalCDF_flip_snd` needs, since
 a monitoring window can only be a sub-interval of the option's life. -/
@@ -212,9 +200,9 @@ to each of the four `N₂` pairs (see the module docstring for the scope this ch
 theorem ptCA_down_add_up (S X H b r σ t1 T : ℝ) (ht1 : 0 ≤ t1) (hT : t1 ≤ T) :
     ptCA 1 S X H b r σ t1 T + ptCA (-1) S X H b r σ t1 T = ptDownOutCall S X H b r σ T := by
   have hr : ptRho t1 T ^ 2 ≤ 1 := ptRho_sq_le_one ht1 hT
-  have hd1 := bivariateNormalCDF_flip_snd (ptD1 S X b σ T) (ptE1 S H b σ t1) hr
+  have hd1 := bivariateNormalCDF_flip_snd (bsd1 S X b σ T) (bsd1 S H b σ t1) hr
   have hf1 := bivariateNormalCDF_flip_snd (ptF1 S X H b σ T) (ptE3 S H b σ t1) hr
-  have hd2 := bivariateNormalCDF_flip_snd (ptD2 S X b σ T) (ptE2 S H b σ t1) hr
+  have hd2 := bivariateNormalCDF_flip_snd (bsd2 S X b σ T) (bsd2 S H b σ t1) hr
   have hf2 := bivariateNormalCDF_flip_snd (ptF2 S X H b σ T) (ptE4 S H b σ t1) hr
   simp only [ptCA, ptDownOutCall, one_mul, neg_one_mul]
   linear_combination S * Real.exp ((b - r) * T) * hd1
@@ -241,21 +229,21 @@ theorem ptCA_down_monitored_full_life (S X H b r σ T : ℝ) (hS : 0 < S) (hX : 
     (Real.log_le_log_iff hSdX hSdH).mpr (by field_simp; linarith)
   -- every `(d/e, f/e)` pair differs exactly by `log(S/X) ≤ log(S/H)` over the same
   -- positive denominator `σ√T` (with `X ≥ H`), so `div_le_iff₀` reduces each to `hlog`
-  have hd1e1 : ptD1 S X b σ T ≤ ptE1 S H b σ T := by
-    unfold ptD1 ptE1 bsd1
+  have hd1e1 : bsd1 S X b σ T ≤ bsd1 S H b σ T := by
+    unfold bsd1
     rw [div_le_iff₀ hsqrt, div_mul_eq_mul_div, mul_div_cancel_right₀ _ hsqrt.ne']
     linarith
   have hF1decomp : ptF1 S X H b σ T
-      = ptD1 S X b σ T + 2 * Real.log (H / S) / (σ * Real.sqrt T) := by
-    simp only [ptF1, ptD1, bsd1]
+      = bsd1 S X b σ T + 2 * Real.log (H / S) / (σ * Real.sqrt T) := by
+    simp only [ptF1, bsd1]
     rw [add_div, add_div]
     ring
   have hf1e3 : ptF1 S X H b σ T ≤ ptE3 S H b σ T := by
     rw [hF1decomp]
     simp only [ptE3]
     linarith [hd1e1]
-  have hd2e2 : ptD2 S X b σ T ≤ ptE2 S H b σ T := by
-    unfold ptD2 ptE2
+  have hd2e2 : bsd2 S X b σ T ≤ bsd2 S H b σ T := by
+    unfold bsd2
     exact sub_le_sub_right hd1e1 _
   have hf2e4 : ptF2 S X H b σ T ≤ ptE4 S H b σ T := by
     unfold ptF2 ptE4
@@ -263,9 +251,9 @@ theorem ptCA_down_monitored_full_life (S X H b r σ T : ℝ) (hS : 0 < S) (hX : 
   have hrho : ptRho T T = 1 := by
     unfold ptRho
     rw [div_self hT.ne', Real.sqrt_one]
-  have hD1 := bivariateNormalCDF_one (ptD1 S X b σ T) (ptE1 S H b σ T)
+  have hD1 := bivariateNormalCDF_one (bsd1 S X b σ T) (bsd1 S H b σ T)
   have hF1 := bivariateNormalCDF_one (ptF1 S X H b σ T) (ptE3 S H b σ T)
-  have hD2 := bivariateNormalCDF_one (ptD2 S X b σ T) (ptE2 S H b σ T)
+  have hD2 := bivariateNormalCDF_one (bsd2 S X b σ T) (bsd2 S H b σ T)
   have hF2 := bivariateNormalCDF_one (ptF2 S X H b σ T) (ptE4 S H b σ T)
   simp only [ptCA, ptDownOutCall, one_mul, hrho, hD1, hF1, hD2, hF2,
     min_eq_left hd1e1, min_eq_left hf1e3, min_eq_left hd2e2, min_eq_left hf2e4]
@@ -310,7 +298,6 @@ theorem ptDownOutCall_eq_image_printed {K H r q σ S T : ℝ} (hS : 0 < S) (hK :
   unfold ptDownOutCall bsDivCallFormula bsCallFormula
   rw [← h0, ← hf1, ← hf2, h1, hE']
   nth_rewrite 1 [hsq]
-  simp only [ptD1, ptD2]
   linear_combination
     -(K * Phi (bsd2 S K (r - q) σ T)
       - barrierReflection S H (ptMu (r - q) σ) * K * Phi (ptF2 S K H (r - q) σ T)) * hE
@@ -343,7 +330,7 @@ theorem ptDownOutCall_eq_image {K H r σ S T : ℝ} (hS : 0 < S) (hK : 0 < K)
 is stated for `H ≠ 0`; a price needs `0 < H`. -/
 theorem ptDownOutCall_zero_barrier {K b r σ S T : ℝ} :
     ptDownOutCall S K 0 b r σ T = 0 := by
-  simp [ptDownOutCall, barrierReflection, ptF1, ptF2, ptD1, ptD2, bsd1, bsd2]
+  simp [ptDownOutCall, barrierReflection, ptF1, ptF2, bsd1, bsd2]
 
 /-- Spatial homogeneity of the closed form: scaling spot, strike and barrier by any real `c` scales
 `ptDownOutCall` by `c`, at any cost of carry `b`. An identity of the closed form, not a claim of
@@ -352,7 +339,7 @@ theorem ptDownOutCall_scale {K H b r σ S T c : ℝ} :
     ptDownOutCall (c * S) (c * K) (c * H) b r σ T = c * ptDownOutCall S K H b r σ T := by
   rcases eq_or_ne c 0 with rfl | hc
   · simp [ptDownOutCall_zero_barrier]
-  simp only [ptDownOutCall, ptD1, ptD2, ptF1, ptF2, barrierReflection, bsd1_scale hc,
+  simp only [ptDownOutCall, ptF1, ptF2, barrierReflection, bsd1_scale hc,
     bsd2_scale hc, mul_div_mul_left _ _ hc]
   ring
 
@@ -379,9 +366,9 @@ theorem ptDownOutCall_timeScale {K H b r σ S T c : ℝ} (hc : 0 < c) :
     unfold ptF2; rw [hF, hden]
   have e1 : (c * b - c * r) * (T / c) = (b - r) * T := by field_simp
   have e2 : -(c * r) * (T / c) = -r * T := by field_simp
-  have hD : ptD1 S K (c * b) (σ * Real.sqrt c) (T / c) = ptD1 S K b σ T :=
+  have hD : bsd1 S K (c * b) (σ * Real.sqrt c) (T / c) = bsd1 S K b σ T :=
     bsd1_timeScale hc
-  have hD2 : ptD2 S K (c * b) (σ * Real.sqrt c) (T / c) = ptD2 S K b σ T :=
+  have hD2 : bsd2 S K (c * b) (σ * Real.sqrt c) (T / c) = bsd2 S K b σ T :=
     bsd2_timeScale hc
   simp only [ptDownOutCall, hmu, hF, hF2, hD, hD2, e1, e2]
 

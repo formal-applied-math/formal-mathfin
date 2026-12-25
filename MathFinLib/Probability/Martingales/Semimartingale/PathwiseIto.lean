@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.PartialDerivatives
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoFormulaTest
 public import MathFinLib.Probability.Brownian.Ito.TimeMeasureIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
 import Mathlib.Geometry.Manifold.PartitionOfUnity
@@ -41,13 +41,12 @@ form with the continuous part of the covariation.
 ## Main definitions
 
 * `taylorRemainder`: the remainder of Taylor's formula of second order.
-* `IsC12On`: a function of time and space is once continuously differentiable in time and twice in
-  space, for the times in `[0, t]` and the points in `D`. It is `HasC12On` without the names of the
-  derivatives in space.
 
 ## Main results
 
-* `IsC12On.hasC12On`, `HasC12On.isC12On`: the class and the test by partial derivatives agree.
+* `HasC12On.pd_eq`, `HasC12On.pd2_eq`: the named derivatives of a `C^{1,2}` function are its
+  partial derivatives at fixed time.
+* `HasC12On.of_contDiffOn`: a `C²` function of the state on an open set satisfies `HasC12On`.
 * `HasCovariationAlong.ito_formula`: Föllmer's Itô formula in time and space, on an open set.
 * `HasCovariationAlong.ito_formula_continuousPart`: the formula with the continuous part of the
   covariation and with the remainder of first order at the jumps.
@@ -140,112 +139,108 @@ end Remainder
 
 section Class
 
-variable {D : Set (ι → ℝ)} {t : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ}
-
-/-- `f (s, y)` is once continuously differentiable in the time `s`, with the derivative `f_t`, and
-twice continuously differentiable in `y`, for `s` in `[0, t]` and `y` in `D`. The derivatives are
-continuous in both variables. The time derivative is asked for on the open time interval only. This
-is `HasC12On` on `[0, t] × D` for some derivatives in space (`IsC12On.hasC12On`,
-`HasC12On.isC12On`). -/
-structure IsC12On (f f_t : ℝ × (ι → ℝ) → ℝ) (D : Set (ι → ℝ)) (t : ℝ≥0) : Prop where
-  continuousOn : ContinuousOn f (Icc 0 (t : ℝ) ×ˢ D)
-  hasDerivAt : ∀ s ∈ Ioo 0 (t : ℝ), ∀ y ∈ D, HasDerivAt (fun r ↦ f (r, y)) (f_t (s, y)) s
-  continuousOn_deriv : ContinuousOn f_t (Icc 0 (t : ℝ) ×ˢ D)
-  contDiffOn : ∀ s ∈ Icc 0 (t : ℝ), ContDiffOn ℝ 2 (fun y ↦ f (s, y)) D
-  continuousOn_pd : ∀ i, ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd (fun y ↦ f (p.1, y)) i p.2)
-    (Icc 0 (t : ℝ) ×ˢ D)
-  continuousOn_pd2 : ∀ i j, ContinuousOn
-    (fun p : ℝ × (ι → ℝ) ↦ pd2 (fun y ↦ f (p.1, y)) i j p.2) (Icc 0 (t : ℝ) ×ˢ D)
-
-/-- A function of this class up to the time `t` is one up to each earlier time. -/
-theorem IsC12On.mono {s : ℝ≥0} (h : IsC12On f f_t D t) (hs : s ≤ t) :
-    IsC12On f f_t D s := by
-  have h1 : Icc 0 (s : ℝ) ⊆ Icc 0 (t : ℝ) := Icc_subset_Icc_right (NNReal.coe_le_coe.2 hs)
-  have h2 := prod_mono_left (t := D) h1
-  exact ⟨h.1.mono h2, fun r hr ↦ h.2 r ⟨hr.1, hr.2.trans_le (NNReal.coe_le_coe.2 hs)⟩, h.3.mono h2,
-    fun r hr ↦ h.4 r (h1 hr), fun i ↦ (h.5 i).mono h2, fun i j ↦ (h.6 i j).mono h2⟩
-
 /-- The first partial derivatives of a function in `C²(D)` are continuous on the open set `D`. -/
-theorem continuousOn_pd (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f D) (i : ι) :
+theorem continuousOn_pd {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ) → ℝ}
+    (hf : ContDiffOn ℝ 2 f D) (i : ι) :
     ContinuousOn (pd f i) D :=
   (hf.continuousOn_fderiv_of_isOpen hD (by norm_num)).clm_apply continuousOn_const
 
 /-- The second partial derivatives of a function in `C²(D)` are continuous on the open set `D`. -/
-theorem continuousOn_pd2 (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f D) (i j : ι) :
+theorem continuousOn_pd2 {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ) → ℝ}
+    (hf : ContDiffOn ℝ 2 f D) (i j : ι) :
     ContinuousOn (pd2 f i j) D :=
   (((hf.fderiv_of_isOpen hD (m := 1) one_add_one_eq_two.le).continuousOn_fderiv_of_isOpen hD
     le_rfl).clm_apply continuousOn_const).clm_apply continuousOn_const
 
-/-- A function of space alone which is twice continuously differentiable on an open set. -/
-theorem isC12On_of_contDiffOn (hD : IsOpen D) {f : (ι → ℝ) → ℝ} (hf : ContDiffOn ℝ 2 f D)
-    (t : ℝ≥0) : IsC12On (fun p ↦ f p.2) 0 D t where
-  continuousOn := hf.continuousOn.comp continuousOn_snd fun _ hp ↦ hp.2
-  hasDerivAt s _ y _ := hasDerivAt_const s (f y)
-  continuousOn_deriv := continuousOn_const
-  contDiffOn _ _ := hf
-  continuousOn_pd i := (MathFinLib.continuousOn_pd hD hf i).comp continuousOn_snd fun _ hp ↦ hp.2
-  continuousOn_pd2 i j :=
-    (MathFinLib.continuousOn_pd2 hD hf i j).comp continuousOn_snd fun _ hp ↦ hp.2
+/-- A function of the state that is `C²` on an open set, as a function of time and state. -/
+theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)} (hV : IsOpen V)
+    (hf : ContDiffOn ℝ 2 f V) :
+    HasC12On (fun p : ℝ × (ι → ℝ) ↦ f p.2) (fun _ ↦ 0) (fun i p ↦ pd f i p.2)
+      (fun i k p ↦ pd2 f k i p.2) (Prod.snd ⁻¹' V) := by
+  have hf' : ContDiffOn ℝ 1 (fderiv ℝ f) V := hf.fderiv_of_isOpen hV one_add_one_eq_two.le
+  have hs : ContinuousOn (Prod.snd : ℝ × (ι → ℝ) → ι → ℝ) (Prod.snd ⁻¹' V) :=
+    continuous_snd.continuousOn
+  refine ⟨fun p _ ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_, hf.continuousOn.comp hs fun _ h ↦ h,
+    continuousOn_const,
+    fun i ↦ (MathFinLib.continuousOn_pd hV hf i).comp hs fun _ h ↦ h,
+    fun i k ↦ (MathFinLib.continuousOn_pd2 hV hf k i).comp hs fun _ h ↦ h⟩
+  · simpa [HasLineDerivAt] using hasDerivAt_const (0 : ℝ) (f p.2)
+  · exact (((hf.contDiffAt (hV.mem_nhds hp)).differentiableAt two_ne_zero).hasFDerivAt.comp p
+      hasFDerivAt_snd).hasLineDerivAt _
+  · exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
+      ((hf'.contDiffAt (hV.mem_nhds hp)).differentiableAt one_ne_zero).hasFDerivAt).comp p
+        hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
 
-/-- A function of class `C^{1,2}` for the times in `[0, t]` and the points in the open set `D` has
-its partial derivatives in the sense of `HasC12On`. -/
-theorem IsC12On.hasC12On (hD : IsOpen D) (h : IsC12On f f_t D t) :
+variable {I : Set ℝ} {D : Set (ι → ℝ)} {f f_t : ℝ × (ι → ℝ) → ℝ}
+  {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
+
+/-- The partial derivative `pd` of the function at a fixed time is the named derivative `f_x`. -/
+theorem HasC12On.pd_eq (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D) {s : ℝ}
+    (hs : s ∈ I) {y : ι → ℝ} (hy : y ∈ D) (i : ι) :
+    pd (fun y ↦ f (s, y)) i y = f_x i (s, y) :=
+  (h.contDiffOn_slice hD hs).2.1 i y hy
+
+/-- The second partial derivative `pd2` of the function at a fixed time is the named derivative
+`f_xx`, with the indices in either order. -/
+theorem HasC12On.pd2_eq (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D) {s : ℝ}
+    (hs : s ∈ I) {y : ι → ℝ} (hy : y ∈ D) (i k : ι) :
+    pd2 (fun y ↦ f (s, y)) i k y = f_xx i k (s, y) :=
+  (h.contDiffOn_slice hD hs).2.2 i k y hy
+
+theorem HasC12On.continuousOn_pd (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D)
+    (i : ι) :
+    ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd (fun y ↦ f (p.1, y)) i p.2) (I ×ˢ D) :=
+  (h.continuousOn_space i).congr fun _ hp ↦ h.pd_eq hD hp.1 hp.2 i
+
+theorem HasC12On.continuousOn_pd2 (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D)
+    (i k : ι) :
+    ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd2 (fun y ↦ f (p.1, y)) i k p.2) (I ×ˢ D) :=
+  (h.continuousOn_space_space i k).congr fun _ hp ↦ h.pd2_eq hD hp.1 hp.2 i k
+
+omit [Fintype ι] in
+/-- At an interior time the named derivative `f_t` is the derivative in time. -/
+theorem HasC12On.hasDerivAt_time (h : HasC12On f f_t f_x f_xx (I ×ˢ D)) (hD : IsOpen D) {s : ℝ}
+    (hs : s ∈ interior I) {y : ι → ℝ} (hy : y ∈ D) :
+    HasDerivAt (fun r ↦ f (r, y)) (f_t (s, y)) s := by
+  have h1 := h.time (s, y) (by
+    rw [interior_prod_eq, hD.interior_eq]
+    exact ⟨hs, hy⟩)
+  rw [HasLineDerivAt, ← sub_self s] at h1
+  simpa using h1.comp_sub_const s s
+
+/-- A function on `I × D` is of class `C^{1,2}` if at each time it is `C²` in the state, it has a
+derivative in time, and these derivatives are continuous in both variables. -/
+private lemma hasC12On_of_contDiffOn_slice (hD : IsOpen D) (hc : ContinuousOn f (I ×ˢ D))
+    (ht : ∀ s ∈ interior I, ∀ y ∈ D, HasDerivAt (fun r ↦ f (r, y)) (f_t (s, y)) s)
+    (hct : ContinuousOn f_t (I ×ˢ D)) (h2 : ∀ s ∈ I, ContDiffOn ℝ 2 (fun y ↦ f (s, y)) D)
+    (hcx : ∀ i, ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd (fun y ↦ f (p.1, y)) i p.2) (I ×ˢ D))
+    (hcxx : ∀ i k, ContinuousOn (fun p : ℝ × (ι → ℝ) ↦ pd2 (fun y ↦ f (p.1, y)) i k p.2)
+      (I ×ˢ D)) :
     HasC12On f f_t (fun i p ↦ pd (fun y ↦ f (p.1, y)) i p.2)
-      (fun i k p ↦ pd2 (fun y ↦ f (p.1, y)) k i p.2) (Icc 0 (t : ℝ) ×ˢ D) where
+      (fun i k p ↦ pd2 (fun y ↦ f (p.1, y)) k i p.2) (I ×ˢ D) where
   time := by
     rintro ⟨s, y⟩ hp
-    rw [interior_prod_eq, interior_Icc, hD.interior_eq] at hp
+    rw [interior_prod_eq, hD.interior_eq] at hp
     have h1 : HasDerivAt (fun r ↦ f (s + r, y)) (f_t (s, y)) 0 :=
       HasDerivAt.comp_const_add (f := fun r ↦ f (r, y)) s 0
-        (by rw [add_zero]; exact h.hasDerivAt s hp.1 y hp.2)
+        (by rw [add_zero]; exact ht s hp.1 y hp.2)
     simpa [HasLineDerivAt] using h1
   space := by
     rintro i ⟨s, y⟩ ⟨hs, hy⟩
-    have h1 := (((h.contDiffOn s hs).contDiffAt (hD.mem_nhds hy)).differentiableAt
+    have h1 := (((h2 s hs).contDiffAt (hD.mem_nhds hy)).differentiableAt
       two_ne_zero).hasFDerivAt.hasLineDerivAt (Pi.single i (1 : ℝ))
     simpa [HasLineDerivAt, pd] using h1
   space_space := by
     rintro i k ⟨s, y⟩ ⟨hs, hy⟩
-    have h1 := (h.contDiffOn s hs).fderiv_of_isOpen hD (m := 1) one_add_one_eq_two.le
-    have h2 := ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp y
+    have h1 := (h2 s hs).fderiv_of_isOpen hD (m := 1) one_add_one_eq_two.le
+    have h3 := ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp y
       ((h1.contDiffAt (hD.mem_nhds hy)).differentiableAt one_ne_zero).hasFDerivAt).hasLineDerivAt
         (Pi.single k (1 : ℝ))
-    simpa [HasLineDerivAt, pd, pd2, Function.comp_def] using h2
-  continuousOn := h.continuousOn
-  continuousOn_time := h.continuousOn_deriv
-  continuousOn_space := h.continuousOn_pd
-  continuousOn_space_space i k := h.continuousOn_pd2 k i
-
-/-- **The `C^{1,2}` test.** A function with continuous partial derivatives on `[0, t] × D`, where
-`D` is open, is of class `C^{1,2}` there, and these are its derivatives. -/
-theorem HasC12On.isC12On (hD : IsOpen D) {f_x : ι → ℝ × (ι → ℝ) → ℝ}
-    {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ} (h : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
-    IsC12On f f_t D t ∧ ∀ s ∈ Icc 0 (t : ℝ), ∀ y ∈ D,
-      (∀ i, pd (fun y ↦ f (s, y)) i y = f_x i (s, y)) ∧
-        ∀ i k, pd2 (fun y ↦ f (s, y)) i k y = f_xx k i (s, y) := by
-  have hs {s : ℝ} (hs : s ∈ Icc 0 (t : ℝ)) := contDiffOn_two_of_hasLineDerivAt hD
-    (g := fun y ↦ f (s, y)) (g' := fun i y ↦ f_x i (s, y)) (g'' := fun i k y ↦ f_xx i k (s, y))
-    (fun i y hy ↦ by simpa [HasLineDerivAt] using h.space i (s, y) ⟨hs, hy⟩)
-    (fun i ↦ (h.continuousOn_space i).comp (f := fun y ↦ (s, y)) (by fun_prop)
-      fun y hy ↦ ⟨hs, hy⟩)
-    (fun i k y hy ↦ by simpa [HasLineDerivAt] using h.space_space i k (s, y) ⟨hs, hy⟩)
-    fun i k ↦ (h.continuousOn_space_space i k).comp (f := fun y ↦ (s, y)) (by fun_prop)
-      fun y hy ↦ ⟨hs, hy⟩
-  refine ⟨
-    { continuousOn := h.continuousOn
-      hasDerivAt := fun s hs y hy ↦ by
-        have h1 := h.time (s, y) (by
-          rw [interior_prod_eq, interior_Icc, hD.interior_eq]
-          exact ⟨hs, hy⟩)
-        rw [HasLineDerivAt, ← sub_self s] at h1
-        simpa using h1.comp_sub_const s s
-      continuousOn_deriv := h.continuousOn_time
-      contDiffOn := fun s h1 ↦ (hs h1).1
-      continuousOn_pd := fun i ↦ (h.continuousOn_space i).congr
-        fun p hp ↦ (hs hp.1).2.1 i p.2 hp.2
-      continuousOn_pd2 := fun i k ↦ (h.continuousOn_space_space k i).congr
-        fun p hp ↦ (hs hp.1).2.2 i k p.2 hp.2 },
-    fun s h1 y hy ↦ ⟨fun i ↦ (hs h1).2.1 i y hy, fun i k ↦ (hs h1).2.2 i k y hy⟩⟩
+    simpa [HasLineDerivAt, pd, pd2, Function.comp_def] using h3
+  continuousOn := hc
+  continuousOn_time := hct
+  continuousOn_space := hcx
+  continuousOn_space_space i k := hcxx k i
 
 end Class
 
@@ -460,7 +455,7 @@ end Space
 section Cutoff
 
 variable {D K : Set (ι → ℝ)} {t : ℝ≥0}
-  {f f_t : ℝ × (ι → ℝ) → ℝ}
+  {f f_t : ℝ × (ι → ℝ) → ℝ} {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
 
 omit [DecidableEq ι] in
 /-- A twice continuously differentiable function with support in the open set `D` which is `1` near
@@ -537,9 +532,11 @@ end Product
 
 /-- **The cut-off.** A smooth function with support in the open set `D` times a function which is
 once continuously differentiable in time and twice in space for the space variable in `D`. -/
-private lemma IsC12On.cutoff (hf : IsC12On f f_t D t) (hD : IsOpen D) {χ : (ι → ℝ) → ℝ}
-    (hχ : ContDiff ℝ 2 χ) (hχD : tsupport χ ⊆ D) :
-    IsC12On (fun p ↦ χ p.2 * f p) (fun p ↦ χ p.2 * f_t p) univ t := by
+private lemma hasC12On_cutoff (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D))
+    (hD : IsOpen D) {χ : (ι → ℝ) → ℝ} (hχ : ContDiff ℝ 2 χ) (hχD : tsupport χ ⊆ D) :
+    ∃ (f_x' : ι → ℝ × (ι → ℝ) → ℝ) (f_xx' : ι → ι → ℝ × (ι → ℝ) → ℝ),
+      HasC12On (fun p ↦ χ p.2 * f p) (fun p ↦ χ p.2 * f_t p) f_x' f_xx'
+        (Icc 0 (t : ℝ) ×ˢ univ) := by
   have hpd (i : ι) : Continuous (pd χ i) :=
     (hχ.continuous_fderiv (by norm_num)).clm_apply continuous_const
   have hpd2 (i j : ι) : Continuous (pd2 χ i j) := (((hχ.fderiv_right (m := 1)
@@ -558,27 +555,29 @@ private lemma IsC12On.cutoff (hf : IsC12On f f_t D t) (hD : IsOpen D) {χ : (ι 
     filter_upwards [hz hy] with v hv
     simp [hv]
   have hat {s : ℝ} (hs : s ∈ Icc 0 (t : ℝ)) {y : ι → ℝ} (hy : y ∈ D) :
-      ContDiffAt ℝ 2 (fun y ↦ f (s, y)) y := (hf.contDiffOn s hs).contDiffAt (hD.mem_nhds hy)
-  refine ⟨continuousOn_mul_of_tsupport hD hχ.continuous hχD hf.continuousOn, fun s hs y _ ↦ ?_,
-    continuousOn_mul_of_tsupport hD hχ.continuous hχD hf.continuousOn_deriv, fun s hs ↦ ?_,
-    fun i ↦ ?_, fun i j ↦ ?_⟩
+      ContDiffAt ℝ 2 (fun y ↦ f (s, y)) y :=
+    (hf.contDiffOn_slice hD hs).1.contDiffAt (hD.mem_nhds hy)
+  refine ⟨_, _, hasC12On_of_contDiffOn_slice isOpen_univ
+    (continuousOn_mul_of_tsupport hD hχ.continuous hχD hf.continuousOn) (fun s hs y _ ↦ ?_)
+    (continuousOn_mul_of_tsupport hD hχ.continuous hχD hf.continuousOn_time) (fun s hs ↦ ?_)
+    (fun i ↦ ?_) fun i j ↦ ?_⟩
   · by_cases hy : y ∈ D
-    · exact (hf.hasDerivAt s hs y hy).const_mul (χ y)
+    · exact (hf.hasDerivAt_time hD hs hy).const_mul (χ y)
     · simpa [(hz hy).self_of_nhds] using hasDerivAt_const s (0 : ℝ)
   · refine contDiffOn_univ.2 (contDiff_iff_contDiffAt.2 fun y ↦ ?_)
     by_cases hy : y ∈ D
     · exact hχ.contDiffAt.mul (hat hs hy)
     · exact contDiffAt_const.congr_of_eventuallyEq (hzm hy _)
-  · refine ((continuousOn_mul_of_tsupport hD hχ.continuous hχD (hf.continuousOn_pd i)).add
+  · refine ((continuousOn_mul_of_tsupport hD hχ.continuous hχD (hf.continuousOn_pd hD i)).add
       (continuousOn_mul_of_tsupport hD (hpd i) (hpdD i) hf.continuousOn)).congr ?_
     rintro ⟨s, y⟩ ⟨hs, -⟩
     by_cases hy : y ∈ D
     · exact pd_mul (hχ.contDiffAt.differentiableAt two_ne_zero)
         ((hat hs hy).differentiableAt two_ne_zero) i
     · simp [pd_eq_zero (hzm hy _), pd_eq_zero (hz hy), (hz hy).self_of_nhds]
-  · refine ((((continuousOn_mul_of_tsupport hD hχ.continuous hχD (hf.continuousOn_pd2 i j)).add
-      (continuousOn_mul_of_tsupport hD (hpd i) (hpdD i) (hf.continuousOn_pd j))).add
-      (continuousOn_mul_of_tsupport hD (hpd j) (hpdD j) (hf.continuousOn_pd i))).add
+  · refine ((((continuousOn_mul_of_tsupport hD hχ.continuous hχD (hf.continuousOn_pd2 hD i j)).add
+      (continuousOn_mul_of_tsupport hD (hpd i) (hpdD i) (hf.continuousOn_pd hD j))).add
+      (continuousOn_mul_of_tsupport hD (hpd j) (hpdD j) (hf.continuousOn_pd hD i))).add
       (continuousOn_mul_of_tsupport hD (hpd2 i j) (hpd2D i j) hf.continuousOn)).congr ?_
     rintro ⟨s, y⟩ ⟨hs, -⟩
     by_cases hy : y ∈ D
@@ -593,12 +592,16 @@ section Formula
 
 variable {x : ℝ≥0 → ι → ℝ} {q : ι → ι → ℝ≥0 → ℝ}
   {g : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {t T : ℝ≥0} {f f_t : ℝ × (ι → ℝ) → ℝ} {D : Set (ι → ℝ)}
+  {f_x : ι → ℝ × (ι → ℝ) → ℝ} {f_xx : ι → ι → ℝ × (ι → ℝ) → ℝ}
 
 /-- A path in `D` up to the time `t` has a cut-off of `f` which is of class `C^{1,2}` on the whole
 space and agrees with `f` near the path and its left limits up to `t`. -/
-private lemma exists_isC12On_eventuallyEq (hx : IsCadlag x) (hD : IsOpen D)
-    (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D) (hf : IsC12On f f_t D t) :
-    ∃ f' f_t' : ℝ × (ι → ℝ) → ℝ, IsC12On f' f_t' univ t ∧ (∀ s ≤ t, ∀ r,
+private lemma exists_hasC12On_eventuallyEq (hx : IsCadlag x) (hD : IsOpen D)
+    (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D)
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
+    ∃ (f' f_t' : ℝ × (ι → ℝ) → ℝ) (f_x' : ι → ℝ × (ι → ℝ) → ℝ)
+      (f_xx' : ι → ι → ℝ × (ι → ℝ) → ℝ),
+      HasC12On f' f_t' f_x' f_xx' (Icc 0 (t : ℝ) ×ˢ univ) ∧ (∀ s ≤ t, ∀ r,
       f_t' (r, x s) = f_t (r, x s) ∧ (fun y ↦ f' (r, y)) =ᶠ[𝓝 (x s)] (fun y ↦ f (r, y)) ∧
         (fun y ↦ f' (r, y)) =ᶠ[𝓝 (leftLim x s)] (fun y ↦ f (r, y))) := by
   obtain ⟨K, hK, hKD, hxK⟩ := exists_isCompact_subset_of_isCadlag hx hD hxD
@@ -607,12 +610,14 @@ private lemma exists_isC12On_eventuallyEq (hx : IsCadlag x) (hD : IsOpen D)
       (fun v ↦ χ v * f (r, v)) =ᶠ[𝓝 y] fun v ↦ f (r, v) := by
     filter_upwards [hχ1 y hy] with v hv
     rw [hv, one_mul]
-  refine ⟨_, _, hf.cutoff hD hχ hχD, fun s hs r ↦ ⟨?_, h1 (hxK s hs).1 r, h1 (hxK s hs).2 r⟩⟩
+  obtain ⟨f_x', f_xx', hf'⟩ := hasC12On_cutoff hf hD hχ hχD
+  refine ⟨_, _, _, _, hf', fun s hs r ↦ ⟨?_, h1 (hxK s hs).1 r, h1 (hxK s hs).2 r⟩⟩
   simp only [(hχ1 _ (hxK s hs).1).self_of_nhds, one_mul]
 
 /-- The formula for a function on the whole space. -/
 private lemma HasCovariationAlong.ito_formula_univ (h : HasCovariationAlong g n T x q)
-    (hg : IsGridSequence g n) (hx : IsCadlag x) (ht : t ≤ T) (hf : IsC12On f f_t univ t) :
+    (hg : IsGridSequence g n) (hx : IsCadlag x) (ht : t ≤ T)
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ univ)) :
     Summable (fun s : Ioc 0 t ↦
         taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s)) ∧
       Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ pd (fun y ↦ f (s, y)) i (x s)) (x · i)
@@ -629,9 +634,11 @@ private lemma HasCovariationAlong.ito_formula_univ (h : HasCovariationAlong g n 
   have hFf {s : ℝ≥0} (hs : s ≤ t) : F s = fun y ↦ f (s, y) := by simp only [hF, min_eq_left hs]
   obtain ⟨h1, h2⟩ := hg.summable_and_tendsto_sum_space hx (F := F)
     (fun s ↦ contDiffOn_univ.1
-      (hf.contDiffOn _ ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right _ _)⟩))
-    (continuous_clamp hf.continuousOn) (fun i ↦ continuous_clamp (hf.continuousOn_pd i))
-    (fun i j ↦ continuous_clamp (hf.continuousOn_pd2 i j))
+      (hf.contDiffOn_slice isOpen_univ
+        ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 (min_le_right _ _)⟩).1)
+    (continuous_clamp hf.continuousOn)
+    (fun i ↦ continuous_clamp (hf.continuousOn_pd isOpen_univ i))
+    (fun i j ↦ continuous_clamp (hf.continuousOn_pd2 isOpen_univ i j))
     (fun i j s hs ↦ h.tendsto i j s (hs.trans ht)) hμ
   have hJ (s : Ioc 0 t) : taylorRemainder (F s) (leftLim x s) (x s)
       = taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s) := by rw [hFf s.2.2]
@@ -640,7 +647,9 @@ private lemma HasCovariationAlong.ito_formula_univ (h : HasCovariationAlong g n 
     VectorMeasure.setIntegral_congr_fun fun s hs ↦ by simp only [hFf hs.2]
   simp only [hJ, hI] at h1 h2
   refine ⟨h1, ?_⟩
-  have h3 := hg.tendsto_sum_time hx hf.continuousOn hf.hasDerivAt hf.continuousOn_deriv
+  have h3 := hg.tendsto_sum_time hx hf.continuousOn
+    (fun s hs y hy ↦ hf.hasDerivAt_time isOpen_univ (by rwa [interior_Icc]) hy)
+    hf.continuousOn_time
   have h4 := (h3.const_sub (f (t, x t) - f (0, x 0))).sub h2
   rw [← sub_sub] at h4
   refine h4.congr' ?_
@@ -666,16 +675,11 @@ namespace HasCovariationAlong
 
 variable (h : HasCovariationAlong g n T x q) (hg : IsGridSequence g n) (hx : IsCadlag x)
 
-/-- **Föllmer's Itô formula in time and space on an open set.** Let `x` be a càdlàg path with the
-covariation `q` along the grids. Let `x` and its left limits stay in the open set `D` up to the time
-`t ≤ T`, and let `f (s, y)` be once continuously differentiable in `s` and twice in `y`, for `s` in
-`[0, t]` and `y` in `D`. Then
-`f (t, x_t) - f (0, x_0) = ∫₀ᵗ ∂ₛf (s, x_s) ds + lim ∑ ∂ᵢf (tₖ, x(tₖ)) Δxᵢ`
-`+ ½ ∑ ∫_{(0,t]} ∂ᵢⱼf (s, x_{s-}) dqᵢⱼ + ∑_{0 < s ≤ t} R_s`,
-where `R_s` is the remainder of Taylor's formula of second order for the step from `x_{s-}` to
-`x_s` at the time `s`. The sum of the remainders converges absolutely, and the limit exists. -/
-theorem ito_formula (ht : t ≤ T) (hD : IsOpen D)
-    (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D) (hf : IsC12On f f_t D t) :
+/-- `HasCovariationAlong.ito_formula` with the derivatives in space written as `pd` and `pd2` of the
+function at fixed time. -/
+private lemma ito_formula_pd (ht : t ≤ T) (hD : IsOpen D)
+    (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D)
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
     Summable (fun s : Ioc 0 t ↦
         taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s)) ∧
       Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ pd (fun y ↦ f (s, y)) i (x s)) (x · i)
@@ -684,7 +688,7 @@ theorem ito_formula (ht : t ≤ T) (hD : IsOpen D)
           - (1 / 2) * ∑ i, ∑ j, ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim x s)
               ∂•(h.boundedVariationOn hg hx i j).vectorMeasure
           - ∑' s : Ioc 0 t, taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s))) := by
-  obtain ⟨f', f_t', hf', he⟩ := exists_isC12On_eventuallyEq hx hD hxD hf
+  obtain ⟨f', f_t', f_x', f_xx', hf', he⟩ := exists_hasC12On_eventuallyEq hx hD hxD hf
   obtain ⟨h1, h2⟩ := h.ito_formula_univ hg hx ht hf'
   have hR (s : Ioc 0 t) : taylorRemainder (fun y ↦ f' ((s : ℝ≥0), y)) (leftLim x s) (x s)
       = taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s) := by
@@ -704,6 +708,37 @@ theorem ito_formula (ht : t ≤ T) (hD : IsOpen D)
       VectorMeasure.setIntegral_congr_fun fun s hs ↦ ?_))) (tsum_congr hR)
   simp only [pd2, (he s hs.2 s).2.2.fderiv.fderiv_eq]
 
+/-- **Föllmer's Itô formula in time and space on an open set.** Let `x` be a càdlàg path with the
+covariation `q` along the grids. Let `x` and its left limits stay in the open set `D` up to the time
+`t ≤ T`, and let `f (s, y)` be of class `C^{1,2}` on `[0, t] × D`: once continuously
+differentiable in `s` and twice in `y` (`HasC12On`). Then
+`f (t, x_t) - f (0, x_0) = ∫₀ᵗ ∂ₛf (s, x_s) ds + lim ∑ ∂ᵢf (tₖ, x(tₖ)) Δxᵢ`
+`+ ½ ∑ ∫_{(0,t]} ∂ᵢⱼf (s, x_{s-}) dqᵢⱼ + ∑_{0 < s ≤ t} R_s`,
+where `R_s` is the remainder of Taylor's formula of second order for the step from `x_{s-}` to
+`x_s` at the time `s`. The sum of the remainders converges absolutely, and the limit exists. -/
+theorem ito_formula (ht : t ≤ T) (hD : IsOpen D)
+    (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D)
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
+    Summable (fun s : Ioc 0 t ↦
+        taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s)) ∧
+      Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ f_x i (s, x s)) (x · i) (g m) (n m) t) atTop
+        (𝓝 (f (t, x t) - f (0, x 0) - ∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure
+          - (1 / 2) * ∑ i, ∑ j, ∫ᵛ s in Ioc 0 t, f_xx i j (s, leftLim x s)
+              ∂•(h.boundedVariationOn hg hx i j).vectorMeasure
+          - ∑' s : Ioc 0 t, taylorRemainder (fun y ↦ f ((s : ℝ≥0), y)) (leftLim x s) (x s))) := by
+  obtain ⟨h1, h2⟩ := h.ito_formula_pd hg hx ht hD hxD hf
+  have hmem {s : ℝ≥0} (hs : s ≤ t) : (s : ℝ) ∈ Icc 0 (t : ℝ) :=
+    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 hs⟩
+  have hI (i j : ι) : ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim x s)
+        ∂•(h.boundedVariationOn hg hx i j).vectorMeasure
+      = ∫ᵛ s in Ioc 0 t, f_xx i j (s, leftLim x s)
+        ∂•(h.boundedVariationOn hg hx i j).vectorMeasure :=
+    VectorMeasure.setIntegral_congr_fun fun s hs ↦
+      hf.pd2_eq hD (hmem hs.2) (hxD s hs.2).2 i j
+  simp only [hI] at h2
+  exact ⟨h1, h2.congr fun m ↦ Finset.sum_congr rfl fun i _ ↦
+    pathLeftSum_congr (hg.mono m) (fun s hs ↦ hf.pd_eq hD (hmem hs) (hxD s hs).1 i) _⟩
+
 /-- **Föllmer's Itô formula with the continuous part of the covariation**, in time and space on an
 open set. The hypotheses are those of `HasCovariationAlong.ito_formula`, and the diagonal of the
 covariation jumps by the squares of the jumps of `x`. Then
@@ -714,23 +749,23 @@ where `qᶜ` is the continuous part. The sum over the jumps converges absolutely
 theorem ito_formula_continuousPart
     (hj : ∀ i, ∀ s ∈ Ioc 0 T, q i i s - leftLim (q i i) s = (x s i - leftLim x s i) ^ 2)
     (ht : t ≤ T) (hD : IsOpen D) (hxD : ∀ s ≤ t, x s ∈ D ∧ leftLim x s ∈ D)
-    (hf : IsC12On f f_t D t) :
+    (hf : HasC12On f f_t f_x f_xx (Icc 0 (t : ℝ) ×ˢ D)) :
     Summable (fun s : Ioc 0 t ↦ f ((s : ℝ≥0), x s) - f ((s : ℝ≥0), leftLim x s)
-        - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftLim x s) * (x s i - leftLim x s i)) ∧
-      Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ pd (fun y ↦ f (s, y)) i (x s)) (x · i)
-          (g m) (n m) t) atTop
+        - ∑ i, f_x i ((s : ℝ≥0), leftLim x s) * (x s i - leftLim x s i)) ∧
+      Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ f_x i (s, x s)) (x · i) (g m) (n m) t) atTop
         (𝓝 (f (t, x t) - f (0, x 0) - ∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure
-          - (1 / 2) * ∑ i, ∑ j, ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim x s)
+          - (1 / 2) * ∑ i, ∑ j, ∫ᵛ s in Ioc 0 t, f_xx i j (s, leftLim x s)
               ∂•(h.boundedVariationOn_continuousCovariation hg hx hj i j).vectorMeasure
           - ∑' s : Ioc 0 t, (f ((s : ℝ≥0), x s) - f ((s : ℝ≥0), leftLim x s)
-              - ∑ i, pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftLim x s)
-                * (x s i - leftLim x s i)))) := by
-  obtain ⟨h1, h2⟩ := h.ito_formula hg hx ht hD hxD hf
-  obtain ⟨f', f_t', hf', he⟩ := exists_isC12On_eventuallyEq hx hD hxD hf
+              - ∑ i, f_x i ((s : ℝ≥0), leftLim x s) * (x s i - leftLim x s i)))) := by
+  have hmem {s : ℝ≥0} (hs : s ≤ t) : (s : ℝ) ∈ Icc 0 (t : ℝ) :=
+    ⟨NNReal.coe_nonneg _, NNReal.coe_le_coe.2 hs⟩
+  obtain ⟨h1, h2⟩ := h.ito_formula_pd hg hx ht hD hxD hf
+  obtain ⟨f', f_t', f_x', f_xx', hf', he⟩ := exists_hasC12On_eventuallyEq hx hD hxD hf
   -- the second derivatives along the path, with the time stopped at `t`
   set z : ι → ι → ℝ≥0 → ℝ := fun i j s ↦ pd2 (fun y ↦ f' ((min s t : ℝ≥0), y)) i j (x s)
   have hz (i j : ι) : IsCadlag (z i j) ∧ ∀ s, leftLim (z i j) s = _ :=
-    isCadlag_comp_prodMk hx (continuous_clamp (hf'.continuousOn_pd2 i j))
+    isCadlag_comp_prodMk hx (continuous_clamp (hf'.continuousOn_pd2 isOpen_univ i j))
   have hzl (i j : ι) {s : ℝ≥0} (hs : s ∈ Ioc 0 t) :
       leftLim (z i j) s = pd2 (fun y ↦ f (s, y)) i j (leftLim x s) := by
     rw [(hz i j).2, min_eq_left hs.2]
@@ -751,9 +786,21 @@ theorem ito_formula_continuousPart
     simp only [taylorRemainder, hzl _ _ s.2]
     ring
   have h7 := h5.congr_fun h6
+  have hx1 (s : Ioc 0 t) (i : ι) : pd (fun y ↦ f ((s : ℝ≥0), y)) i (leftLim x s)
+      = f_x i ((s : ℝ≥0), leftLim x s) := hf.pd_eq hD (hmem s.2.2) (hxD s s.2.2).2 i
+  have hxx (i j : ι) : ∫ᵛ s in Ioc 0 t, pd2 (fun y ↦ f (s, y)) i j (leftLim x s)
+        ∂•(h.boundedVariationOn_continuousCovariation hg hx hj i j).vectorMeasure
+      = ∫ᵛ s in Ioc 0 t, f_xx i j (s, leftLim x s)
+        ∂•(h.boundedVariationOn_continuousCovariation hg hx hj i j).vectorMeasure :=
+    VectorMeasure.setIntegral_congr_fun fun s hs ↦
+      hf.pd2_eq hD (hmem hs.2) (hxD s hs.2).2 i j
+  have h8 : Tendsto (fun m ↦ ∑ i, pathLeftSum (fun s ↦ f_x i (s, x s)) (x · i) (g m) (n m) t)
+      atTop _ := h2.congr fun m ↦ Finset.sum_congr rfl fun i _ ↦
+    pathLeftSum_congr (hg.mono m) (fun s hs ↦ hf.pd_eq hD (hmem hs) (hxD s hs).1 i) _
+  simp only [← hx1, ← hxx]
   refine ⟨h7.summable, ?_⟩
   rw [h7.tsum_eq]
-  convert h2 using 2
+  convert h8 using 2
   simp only [Finset.sum_sub_distrib]
   ring
 

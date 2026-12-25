@@ -5,6 +5,7 @@ Authors: Raphael Coelho
 -/
 module
 
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import MathFinLib.Init
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 public import Mathlib.Analysis.InnerProductSpace.Basic
@@ -46,10 +47,10 @@ solving the exact HJ equation, and the verification theorem linking `θ` to opti
 controlled marked-point-process control beyond the current pin); that the approximate value function
 approximates the true one (justified numerically in the paper); the exact Hopf–Cole linearisation
 (the fundamental structure; Mathlib's `hasDerivAt_exp_smul_const` covers the matrix-exponential
-calculus it needs, so what is missing is the construction itself); and deriving `δ̃_ξ` from the
-intensity sup (it is defined by its known closed form from Guéant [18] /
-Guéant–Lehalle–Fernandez-Tapia [20]). The multi-asset **approximate** matrix Riccati is now
-discharged in `MatrixMarketMakingRiccati`.
+calculus it needs, so what is missing is the construction itself). The quote map `δ̃_ξ` is defined
+by its closed form from Guéant [18] / Guéant–Lehalle–Fernandez-Tapia [20] and is proved to maximise
+the exponential-intensity objective. The multi-asset **approximate** matrix Riccati is treated in
+`MatrixMarketMakingRiccati`.
 
 ## Main definitions
 
@@ -69,6 +70,8 @@ discharged in `MatrixMarketMakingRiccati`.
   Hamilton–Jacobi right-hand side, for `z > 0`.
 * `mmHalfSpread_const`: `(δ̌ᵃ + δ̌ᵇ)/2 = A(t)·z + c`, independent of the inventory `q`.
 * `mmSkew_linear`: `(δ̌ᵃ − δ̌ᵇ)/2 = −2·A(t)·q − B(t)`.
+* `objective_lt_at_expIntensityQuote_cara`, `objective_lt_at_expIntensityQuote_riskNeutral`: the
+  quote map is the unique maximiser of the quote objective.
 
 ## References
 
@@ -169,8 +172,8 @@ theorem valueFunction_satisfies_approxHJ
 /-! ## §3  Closed-form quotes — constant spread + inventory-linear skew (Models A & B) -/
 
 /-- **Exponential-intensity quote map** `δ̃_ξ(p) = p + c` (Guéant [18] / GLFT [20]); `c` is the
-model
-    constant (`quoteConstA`/`quoteConstB`). Defined, not re-derived from the intensity sup. -/
+model constant (`quoteConstA`/`quoteConstB`). It maximises the quote objective
+(`objective_lt_at_expIntensityQuote_cara`, `_riskNeutral`). -/
 noncomputable def expIntensityQuote (c p : ℝ) : ℝ := p + c
 
 /-- **Model-A (CARA, `ξ = γ`) quote constant** `c = (1 / (γ z)) · log (1 + γ z / k)`. -/
@@ -199,5 +202,86 @@ theorem mmHalfSpread_const (A B : ℝ → ℝ) (z c t q : ℝ) :
 theorem mmSkew_linear (A B : ℝ → ℝ) (z c t q : ℝ) :
     (mmQuoteAsk A B z c t q - mmQuoteBid A B z c t q) / 2 = -2 * A t * q - B t := by
   unfold mmQuoteAsk mmQuoteBid expIntensityQuote; ring
+
+/-- For `g, k > 0` the function `δ ↦ e^{−kδ} (1 − e^{−g(δ−p)})` is largest only at
+`δ = p + log(1 + g/k)/g`, where its second factor is `g/(k + g)`. -/
+theorem exp_neg_mul_one_sub_exp_lt_of_ne {g k : ℝ} (hg : 0 < g) (hk : 0 < k) (p : ℝ) {δ : ℝ}
+    (hδ : δ ≠ p + Real.log (1 + g / k) / g) :
+    Real.exp (-(k * δ)) * (1 - Real.exp (-(g * (δ - p))))
+      < Real.exp (-(k * (p + Real.log (1 + g / k) / g))) * (g / (k + g)) := by
+  have hkg : 0 < k + g := add_pos hk hg
+  obtain ⟨y, rfl⟩ : ∃ y, δ = p + Real.log (1 + g / k) / g + y :=
+    ⟨δ - (p + Real.log (1 + g / k) / g), by ring⟩
+  have hy : y ≠ 0 := by
+    rintro rfl
+    exact hδ (add_zero _)
+  have hE : Real.exp (-(g * (p + Real.log (1 + g / k) / g + y - p)))
+      = k / (k + g) * Real.exp (-(g * y)) := by
+    rw [show p + Real.log (1 + g / k) / g + y - p = Real.log (1 + g / k) / g + y by ring,
+      mul_add, mul_div_cancel₀ _ hg.ne', neg_add, Real.exp_add, Real.exp_neg (Real.log _),
+      Real.exp_log (by positivity), one_add_div hk.ne', inv_div]
+  have hconv : Real.exp (g * y) < k / (k + g) + g / (k + g) * Real.exp ((k + g) * y) := by
+    have hab : k / (k + g) + g / (k + g) = 1 := by rw [← add_div, div_self hkg.ne']
+    have h := strictConvexOn_exp.2 (Set.mem_univ 0) (Set.mem_univ ((k + g) * y))
+      (Ne.symm (mul_ne_zero hkg.ne' hy)) (div_pos hk hkg) (div_pos hg hkg) hab
+    simp only [smul_eq_mul, mul_zero, zero_add, Real.exp_zero, mul_one] at h
+    rwa [show g / (k + g) * ((k + g) * y) = g * y by
+      rw [← mul_assoc, div_mul_cancel₀ _ hkg.ne']] at h
+  have h3 := mul_lt_mul_of_pos_right hconv (Real.exp_pos (-((k + g) * y)))
+  rw [add_mul (k / (k + g)), mul_assoc (g / (k + g)), ← Real.exp_add, ← Real.exp_add] at h3
+  rw [show g * y + -((k + g) * y) = -(k * y) by ring, add_neg_cancel, Real.exp_zero,
+    mul_one] at h3
+  rw [hE, show -(k * (p + Real.log (1 + g / k) / g + y))
+    = -(k * (p + Real.log (1 + g / k) / g)) + -(k * y) by ring, Real.exp_add, mul_assoc]
+  refine mul_lt_mul_of_pos_left ?_ (Real.exp_pos _)
+  rw [mul_sub, mul_one, mul_left_comm, ← Real.exp_add,
+    show -(k * y) + -(g * y) = -((k + g) * y) by ring]
+  linarith
+
+/-- With fill intensity `exp (-(k δ))` and exponential utility, `expIntensityQuote` at the
+constant `quoteConstA` is the unique maximiser of the quote objective. -/
+theorem objective_lt_at_expIntensityQuote_cara {γ z k : ℝ} (hγ : 0 < γ) (hz : 0 < z)
+    (hk : 0 < k) (p : ℝ) {δ : ℝ} (hδ : δ ≠ expIntensityQuote (quoteConstA γ z k) p) :
+    Real.exp (-(k * δ)) * (1 - Real.exp (-(γ * z * (δ - p))))
+      < Real.exp (-(k * expIntensityQuote (quoteConstA γ z k) p))
+        * (1 - Real.exp (-(γ * z * (expIntensityQuote (quoteConstA γ z k) p - p)))) := by
+  have hg : 0 < γ * z := mul_pos hγ hz
+  have hs : expIntensityQuote (quoteConstA γ z k) p
+      = p + Real.log (1 + γ * z / k) / (γ * z) := by
+    unfold expIntensityQuote quoteConstA
+    rw [one_div_mul_eq_div]
+  have hv : 1 - Real.exp (-(γ * z * (p + Real.log (1 + γ * z / k) / (γ * z) - p)))
+      = γ * z / (k + γ * z) := by
+    rw [add_sub_cancel_left, mul_div_cancel₀ _ hg.ne', Real.exp_neg,
+      Real.exp_log (by positivity), one_add_div hk.ne', inv_div,
+      one_sub_div (add_pos hk hg).ne', add_sub_cancel_left]
+  rw [hs] at hδ ⊢
+  rw [hv]
+  exact exp_neg_mul_one_sub_exp_lt_of_ne hg hk p hδ
+
+/-- The risk-neutral case: `p + 1 / k` is the unique maximiser of `exp (-(k δ)) (δ - p)`. -/
+theorem objective_lt_at_expIntensityQuote_riskNeutral {k : ℝ} (hk : 0 < k) (p : ℝ) {δ : ℝ}
+    (hδ : δ ≠ expIntensityQuote (quoteConstB k) p) :
+    Real.exp (-(k * δ)) * (δ - p)
+      < Real.exp (-(k * expIntensityQuote (quoteConstB k) p))
+        * (expIntensityQuote (quoteConstB k) p - p) := by
+  have hs : expIntensityQuote (quoteConstB k) p = p + 1 / k := rfl
+  rw [hs] at hδ ⊢
+  obtain ⟨y, rfl⟩ : ∃ y, δ = p + 1 / k + y := ⟨δ - (p + 1 / k), by ring⟩
+  have hy : y ≠ 0 := by
+    rintro rfl
+    exact hδ (add_zero _)
+  have h := Real.add_one_lt_exp (mul_ne_zero hk.ne' hy)
+  have h2 : (1 / k + y) * Real.exp (-(k * y)) < 1 / k := by
+    rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (Real.exp_pos _)]
+    calc 1 / k + y = (k * y + 1) / k := by
+          rw [eq_div_iff hk.ne', add_mul, one_div_mul_cancel hk.ne']
+          ring
+      _ < Real.exp (k * y) / k := div_lt_div_of_pos_right h hk
+      _ = 1 / k * Real.exp (k * y) := by ring
+  rw [show -(k * (p + 1 / k + y)) = -(k * (p + 1 / k)) + -(k * y) by ring, Real.exp_add,
+    show p + 1 / k + y - p = 1 / k + y by ring, add_sub_cancel_left, mul_assoc,
+    mul_comm (Real.exp (-(k * y)))]
+  exact mul_lt_mul_of_pos_left h2 (Real.exp_pos _)
 
 end MathFinLib

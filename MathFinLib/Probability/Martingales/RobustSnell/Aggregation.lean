@@ -518,8 +518,8 @@ theorem isSnellEnvelope_snellEnvelope {𝓖 : Filtration ℕ mΩ} {P : Measure �
     rw [hU, stoppedValue_natCast, hm] at h1
     exact h1
   · -- the reward at the first contact is the envelope
-    let c : StoppingRule 𝓖 ⌊(T : ℝ) / h⌋₊ := ⟨snellContactAfter P 𝓖 Z ⌊(T : ℝ) / h⌋₊ fun ω ↦
-      (((θ.floorDiv hφ hh).time ω : ℕ) : ℕ∞), snellContactAfter_stopping ha hσ hσT,
+    let c : StoppingRule 𝓖 ⌊(T : ℝ) / h⌋₊ := ⟨snellContactAfter P 𝓖 univ Z ⌊(T : ℝ) / h⌋₊
+      fun ω ↦ (((θ.floorDiv hφ hh).time ω : ℕ) : ℕ∞), snellContactAfter_stopping ha hσ hσT,
       snellContactAfter_le _ _⟩
     have hc (ω : Ω) : (θ.floorDiv hφ hh).time ω ≤ c.time ω :=
       Nat.cast_le.1 (le_snellContactAfter (P := P) (𝓕 := 𝓖) (Z := Z) hσT ω)

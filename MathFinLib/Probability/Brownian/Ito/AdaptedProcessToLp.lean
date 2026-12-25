@@ -6,7 +6,8 @@ Authors: Raphael Coelho
 module
 
 public import BrownianMotion.StochasticIntegral.Predictable
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonPredictable
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableKernel
+public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModification
 
 /-!
 # Realizing a bounded adapted continuous process as an Itô-integrand class (the σ-realization)
@@ -43,9 +44,7 @@ formable for a bounded adapted continuous `θ`.
 
 * `isStronglyPredictable_of_bdd_adapted_cont`: a bounded adapted process with continuous paths
   is strongly predictable.
-* `isStronglyPredictable_deterministic`, `isStronglyPredictable_const`,
-  `isStronglyPredictable_time`: a continuous function of time alone, a constant, and time itself
-  are predictable.
+* `isStronglyPredictable_const`: a constant is predictable.
 * `memLp_uncurry_of_bdd_adapted_cont`, `memLp_uncurry_of_bdd_predictable`: such a process, and
   any bounded predictable one, is in `L²` over `trimMeasureT T`.
 * `processToLp_coeFn`, `processToLpPredictable_coeFn`: the realization agrees with the process
@@ -84,22 +83,10 @@ theorem isStronglyPredictable_of_bdd_adapted_cont
   apply MeasureTheory.StronglyAdapted.isStronglyPredictable_of_leftContinuous hadap
   exact fun ω a ↦ (hcont ω).continuousWithinAt
 
-/-- **A deterministic continuous function of time is predictable** for every filtration. -/
-theorem isStronglyPredictable_deterministic {f : ℝ≥0 → ℝ}
-    (hf : Continuous f) :
-    IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ f s :=
-  isStronglyPredictable_of_bdd_adapted_cont (fun _ ↦ stronglyMeasurable_const)
-    fun _ ↦ hf
-
 /-- A constant process is predictable for every filtration. -/
 theorem isStronglyPredictable_const (c : ℝ) :
     IsStronglyPredictable ℱ fun (_ : ℝ≥0) (_ : Ω) ↦ c :=
-  isStronglyPredictable_deterministic continuous_const
-
-/-- Time itself, `(s, ω) ↦ s`, is predictable for every filtration. -/
-theorem isStronglyPredictable_time :
-    IsStronglyPredictable ℱ fun (s : ℝ≥0) (_ : Ω) ↦ (s : ℝ) :=
-  isStronglyPredictable_deterministic NNReal.continuous_coe
+  FilteredIto.isStronglyPredictable_of_time ℱ stronglyMeasurable_const
 
 /-- **A bounded adapted continuous process is `L²` over `trimMeasureT T`.** It is predictable
 (`isStronglyPredictable_of_bdd_adapted_cont`) and bounded, and `trimMeasureT T` is a finite

@@ -227,6 +227,7 @@ public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.OUKernel
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
@@ -635,6 +636,7 @@ public import MathFinLib.Probability.Jumps.CompoundPoissonMoments
 public import MathFinLib.Probability.Gaussian.GaussianPairLinearLaw
 public import MathFinLib.Probability.Gaussian.GaussianPartialMoments
 public import MathFinLib.Probability.Gaussian.GaussianAbsTail
+public import MathFinLib.Probability.Gaussian.GaussianExtensionality
 -- A one-sided Stein inequality for monotone functions, smoothing by a standard normal, and the
 -- regression of a normal signal on a transform of it plus normal noise
 public import MathFinLib.Probability.Gaussian.MonotoneStein
@@ -892,11 +894,8 @@ public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
 -- Phase 31: Pricing entry points from IsPreBrownian (composite corollaries)
 public import MathFinLib.Models.BlackScholes.PricingFromBrownian
 -- Phase 32: Variance-swap log-price squared-increment from BrownianQuadraticVariation
-public import MathFinLib.Models.ModelFree.VarianceSwapFromQV
 -- Phase 33: Variance-swap equipartition sum from BrownianQuadraticVariation
-public import MathFinLib.Models.ModelFree.VarianceSwapEquipartition
 -- Phase 34: Variance-swap QV limit theorem (realised-variance → σ²T as n → ∞)
-public import MathFinLib.Models.ModelFree.VarianceSwapLimit
 -- Variance-swap drift immunity: realized variance → σ²T in L² for ANY drift
 -- (consumes ItoProcessQV; strengthens phase 34 from expectation-level to L²)
 public import MathFinLib.Models.ModelFree.VarianceSwapDriftImmunity
@@ -1157,7 +1156,6 @@ public import MathFinLib.Models.Binomial.FlipPaths
 public import MathFinLib.Models.Binomial.CorrelatedTree
 -- Phase 13 additions:
 public import MathFinLib.Models.Binomial.Girsanov
-public import MathFinLib.Models.Binomial.SecondFTAP
 -- Phase 14: real new theorems
 public import MathFinLib.Models.Binomial.MertonAmericanCallTree
 public import MathFinLib.Models.Binomial.AmericanParity
@@ -1873,6 +1871,7 @@ public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.OptionalSection
 public import MathFinLib.Probability.Analysis.AtomLaws
 public import MathFinLib.Probability.Analysis.CadlagStieltjes
+public import MathFinLib.Probability.Analysis.DifferenceQuotients
 public import MathFinLib.Probability.Analysis.FiniteCone
 public import MathFinLib.Probability.Discrete.FiltrationAtoms
 public import MathFinLib.Probability.Martingales.RobustSnell.ConditionalLaws

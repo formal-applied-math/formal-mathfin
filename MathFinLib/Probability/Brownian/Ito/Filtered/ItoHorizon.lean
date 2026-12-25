@@ -6,7 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
+public import MathFinLib.Probability.Brownian.Ito.Filtered.HorizonConsistency
 
 /-!
 # The local Itô integral does not depend on the horizon
@@ -15,7 +15,8 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonHorizon
 `σ`-algebra on `(0, T]`. For `t ≤ T` an integrand on `[0, T]` is also an integrand on `[0, t]`, and
 this file shows that the two integrals agree almost surely at all times up to `t`. No moment is
 assumed. Before the energy stops of both horizons the two energy kernels are restrictions of the
-same process, so the claim follows from the change of horizon for `L²` kernels in `CommonHorizon`.
+same process, so the claim follows from the change of horizon for `L²` kernels in
+`HorizonConsistency`.
 
 ## Main results
 

@@ -6,7 +6,7 @@ Authors: Granville Gu, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
-public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonIntegral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoIntegral
 
 /-!
 # Correlated Integral

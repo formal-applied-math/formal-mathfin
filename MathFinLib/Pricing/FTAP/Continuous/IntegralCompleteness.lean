@@ -40,14 +40,14 @@ integral `IsVectorIntegral`: its components `∫ Hⁱ dSⁱ` need not exist one 
 * `ProbabilityTheory.exists_isGainLimit_of_cauchy`: Cauchy sequences of gains have gain limits.
 * `MathFinLib.Market.exists_isVectorIntegral_of_isGainLimit`: a limit of elementary gains is an
   integral against the prices.
+* `MathFinLib.Market.covered_iff_exists_mem_admissibleGains`: a claim is covered exactly when an
+  admissible gain dominates it.
 * `MathFinLib.Market.boundedReplication_iff_exists_isVectorIntegral`: bounded replication is
   replication by a bounded integral.
 * `MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral`: there are
   local pricing laws and they agree on an information set if and only if there is no free lunch with
   vanishing risk, in the sense of localized gains, and every bounded claim of that set is a constant
   plus a bounded integral.
-* `MathFinLib.Market.existsUnique_trim_localPricingLaws_iff_admissibleGains`: the same with the
-  absence of free lunches for the admissible gains of the first fundamental theorem.
 * `MathFinLib.Market.existsUnique_pricingLaw_iff_exists_isVectorIntegral`: the same for pricing
   measures and the claims known at `T`.
 
@@ -463,6 +463,82 @@ theorem boundedReplication_iff_exists_isVectorIntegral
         simp
     exact h.congr (.of_forall fun _ ↦ sub_zero _)
 
+/-- **A claim is covered exactly when an admissible gain dominates it.** Let the deflated prices of
+finitely many assets be continuous on `[0, T]`, with a local pricing law. A claim `f` is covered by
+the limits of elementary gains (`Covered`) if and only if `f ≤ g` almost surely for a final gain `g`
+of an admissible strategy, a vector integral against the prices which is bounded below. -/
+theorem covered_iff_exists_mem_admissibleGains
+    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))
+    (hQ : (M.localPricingLaws T).Nonempty) {f : Ω → ℝ} :
+    Covered (M.intervalFiltration T) M.P (M.continuousGains T) f ↔
+      ∃ g ∈ M.admissibleGains T, f ≤ᵐ[M.P] g := by
+  have hc' (i : ι) (ω : Ω) := continuousOn_iff_continuous_domRestrict.1 (hc i ω)
+  have ha := M.stronglyAdapted_interval T
+  have hG := isStableProcessSpace_localizedGains ha hc'
+  have hn := (localPricingLaws_nonempty_iff hc).1 hQ
+  constructor
+  · rintro ⟨Z, b, hz, hb, hu, -, hl⟩
+    have : (M.intervalFiltration T).IsComplete M.P :=
+      ⟨fun _ hs t ↦ Filtration.IsComplete.measurableSet_of_null (𝓕 := M.𝓕) hs t⟩
+    obtain ⟨X, hX, -, φ, hφ, hφX⟩ := exists_isGainLimit_of_cauchy hG hz hu
+    obtain ⟨Q, hQ⟩ := hQ
+    obtain ⟨H, hY⟩ := exists_isVectorIntegral_of_isGainLimit hc hQ hX
+    refine ⟨freeze T X T,
+      IsAdmissibleIntegral.mem_admissibleGains (a := -b) ⟨⟨H, hY⟩, ?_⟩, ?_⟩
+    · filter_upwards [hφX, ae_all_iff.2 fun n ↦ hb n] with ω h1 h2 t _
+      rw [neg_neg]
+      exact ge_of_tendsto' (h1.tendsto_at ⟨min t T, zero_le, min_le_right t T⟩) fun n ↦ h2 _ _
+    · filter_upwards [hφX, hl] with ω h1 h2
+      have h3 : freeze T X T ω = X ⊤ ω := congrFun (freeze_coe X ⊤) ω
+      rw [h3]
+      refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      exact sub_le_iff_le_add.1
+        (ge_of_tendsto (h1.tendsto_at ⊤) (hφ.tendsto_atTop.eventually (h2 ε hε)))
+  · rintro ⟨g, ⟨a, Y, hY, rfl⟩, hle⟩
+    refine Covered.mono ?_ hle
+    have hg : Y T ∈ M.admissibleGains T := hY.mem_admissibleGains
+    obtain ⟨H, hH⟩ := hY.exists_integrand
+    have hsep : Payoff.separatingLaws M.P (M.admissibleGains T) = M.localPricingLaws T :=
+      separatingLaws_admissibleGains (fun i ω ↦ (continuous_deflated_min hc i ω).isCadlag)
+        (fun i ↦ hH.integrator i) fun i ↦ isLocallyBounded_of_continuous
+          (M.stronglyAdapted_priceGain T i) fun ω ↦
+            continuous_priceGain (continuous_deflated_min hc i ω)
+    have hYm : Measurable (Y T) := ((hH.adapted T).mono (M.𝓕.le T)).measurable
+    have hlow : ∀ᵐ ω ∂M.P, -a ≤ Y T ω := hY.le.mono fun ω h ↦ h T le_rfl
+    -- the gain capped at `n` has a mean of at most `0` under every local pricing law
+    have hcov (n : ℕ) : Covered (M.intervalFiltration T) M.P (M.continuousGains T)
+        fun ω ↦ min (Y T ω) n := by
+      have hbd : ∀ᵐ ω ∂M.P, ‖min (Y T ω) n‖ ≤ |a| + n := by
+        filter_upwards [hlow] with ω h
+        have h0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+        rw [Real.norm_eq_abs, abs_le]
+        refine ⟨le_min ?_ ?_, (min_le_right _ _).trans (le_add_of_nonneg_left (abs_nonneg a))⟩
+        · linarith [le_abs_self a]
+        · linarith [abs_nonneg a]
+      have hm : AEStronglyMeasurable (fun ω ↦ min (Y T ω) n) M.P :=
+        (hYm.min measurable_const).aestronglyMeasurable
+      have h := (covered_sub_const_iff_forall_local_martingales ha hc' hn
+        (memLp_top_of_bound hm _ hbd) 0).2 fun Q hQ' ↦ by
+          have hQs : Q ∈ Payoff.separatingLaws M.P (M.admissibleGains T) := by
+            rw [hsep]
+            exact hQ'
+          obtain ⟨hQi, hQ0⟩ := hQs.2 (Y T) hg
+          have := hQs.1.isProb
+          have hi : Integrable (fun ω ↦ min (Y T ω) n) Q :=
+            Integrable.of_bound (hYm.min measurable_const).aestronglyMeasurable _
+              (hQs.1.ac.ae_le hbd)
+          exact (integral_mono hi hQi fun ω ↦ min_le_left _ _).trans hQ0
+      exact h.mono (.of_forall fun ω ↦ (sub_zero _).ge)
+    -- coverage passes to the limit, with a common lower bound
+    refine hG.covered_of_tendsto (hn.noSmallLoss hG) hn.noCoveredEvent
+      (u := fun (n : ℕ) ω ↦ min (Y T ω) n) (f := Y T) (b := min (-a) 0)
+      (fun n ↦ hYm.min measurable_const) hYm hcov
+      (fun n ↦ hlow.mono fun ω h ↦ le_min ((min_le_left _ _).trans h)
+        ((min_le_right _ _).trans (Nat.cast_nonneg n)))
+      (.of_forall fun ω ↦ tendsto_const_nhds.congr' ?_)
+    filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (Y T ω)] with n hn'
+    exact (min_eq_left hn').symm
+
 private theorem boundedReplication_sub_iff
     (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T))
     (hQ : (M.localPricingLaws T).Nonempty) (f : Ω → ℝ) (a : ℝ) :
@@ -480,7 +556,8 @@ claim known in `m'` is a constant plus `∫ H dS` at `T`, for an integral bounde
 
 The absence of free lunches is meant in the sense of `ProbabilityTheory.NoFreeLunchVanishingRisk`,
 with localized gains; for prices which are integrators this is the condition for admissible
-integrals (`existsUnique_trim_localPricingLaws_iff_admissibleGains`). The integral of a replicated
+integrals (`existsUnique_trim_localPricingLaws_iff_admissibleGains`, in `CompletenessJumps`, a case
+of the theorem for prices which may jump). The integral of a replicated
 claim is a martingale from `0` under every local pricing law
 (`martingale_of_isVectorIntegral_of_bounded`). -/
 theorem existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral
@@ -495,25 +572,6 @@ theorem existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral
     (fun i ω ↦ continuousOn_iff_continuous_domRestrict.1 (hc i ω)) hm
   refine h.trans (and_congr_right fun hn ↦ forall₃_congr fun f _ _ ↦ exists_congr fun a ↦ ?_)
   exact boundedReplication_sub_iff hc ((localPricingLaws_nonempty_iff hc).2 hn) f a
-
-/-- **The second fundamental theorem with the strategies of the first one.** Let the deflated prices
-be continuous on `[0, T]`. All local pricing laws have the same restriction to the information set
-`m'`, and there is one, if and only if there is no free lunch with vanishing risk for the admissible
-gains of general predictable strategies and every bounded claim known in `m'` is a constant plus
-`∫ H dS` at `T`, for an integral bounded uniformly in time. Each side implies that the prices are
-integrators. -/
-theorem existsUnique_trim_localPricingLaws_iff_admissibleGains
-    (hc : ∀ i ω, ContinuousOn (fun t ↦ M.deflated i t ω) (Icc 0 T)) (hm : m' ≤ m) :
-    (∃! ν, ∃ Q ∈ M.localPricingLaws T, Q.trim hm = ν) ↔
-      Payoff.NoFreeLunchVanishingRisk M.P (M.admissibleGains T) ∧
-      ∀ f : Ω → ℝ, Measurable[m'] f → MemLp f ∞ M.P → ∃ (a : ℝ) (H : ι → ℝ≥0 × Ω → ℝ)
-        (Y : ℝ≥0 → Ω → ℝ), IsVectorIntegral M.𝓕 M.P (M.priceGain T) H Y ∧
-          (∃ c, ∀ᵐ ω ∂M.P, ∀ t, |Y t ω| ≤ c) ∧ f =ᵐ[M.P] fun ω ↦ a + Y T ω := by
-  rw [existsUnique_trim_localPricingLaws_iff_exists_isVectorIntegral hc hm,
-    noFreeLunchVanishingRisk_admissibleGains_iff_continuousGains hc, and_assoc]
-  refine and_iff_right_of_imp fun h ↦ ?_
-  obtain ⟨_, _, _, hY, -⟩ := h.2 (fun _ ↦ 0) measurable_const (memLp_const 0)
-  exact hY.integrator
 
 /-- **The second fundamental theorem with stochastic integrals for pricing measures.** Let the
 deflated prices be continuous on `[0, T]`. The pricing measures give the same probabilities to the

@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoGradient
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Martingales.CompletedFiltration
 public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
@@ -17,6 +18,10 @@ public import MathFinLib.Probability.Martingales.MartingaleFrozen
 `(0, T]`: it is the integral on `[0, T]` of the restriction of `f`. So the continuous versions on
 the intervals `[0, n]` glue to one continuous version on the half-line, and that version is a
 martingale of the filtration completed by the null sets.
+
+Without the second moment, an integrand that is square integrable in time on every path and every
+horizon has an integral on the half-line that is a local martingale, and on each horizon it is the
+local integral `localItoMod`.
 
 ## Main definitions
 
@@ -31,6 +36,8 @@ martingale of the filtration completed by the null sets.
 * `exists_continuous_martingale_itoProcessL2Inf`: the integral process on the half-line has a
   version with every path continuous and started at `0`, and it is a martingale.
 * `exists_continuous_martingale_itoProcessCLM`: the same for an integrand on `(0, T]`.
+* `exists_isLocalMartingale_forall_sum_localItoMod`: a finite sum of integrals of pathwise square
+  integrable integrands is, on the half-line, one continuous local martingale.
 
 ## References
 
@@ -40,7 +47,8 @@ martingale of the filtration completed by the null sets.
 
 ## Tags
 
-Itô integral, half-line, continuous modification, martingale, MSC 60H05, MSC 60G44
+Itô integral, half-line, continuous modification, martingale, local martingale, MSC 60H05,
+MSC 60G44
 -/
 
 @[expose] public section
@@ -180,3 +188,64 @@ theorem exists_continuous_martingale_itoProcessCLM (hB : IsFilteredPreBrownian B
   exists_continuous_martingale_itoProcessL2Inf hB hBc (bandExtend T ℱ φ)
 
 end MathFinLib.FilteredIto.CommonProcessGeneral
+
+namespace MathFinLib.FilteredIto.LocalIto
+
+open MeasureTheory ProbabilityTheory
+open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal ENNReal
+
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+  {ℱ : Filtration ℝ≥0 mΩ}
+
+/-- **The integral on the half-line of pathwise square-integrable integrands is a local
+martingale.** Let each `σ k` be an integrand on every horizon, against a Brownian motion `W k` with
+continuous paths, and let the filtration contain the null sets at time zero. There is one adapted
+local martingale, with every path continuous and started at `0`, which on every horizon `[0, T]` is
+almost surely the sum of the local integrals on `[0, T]`, at all times of the horizon. -/
+theorem exists_isLocalMartingale_forall_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0) {κ : Type*}
+    [Fintype κ] {W σ : κ → ℝ≥0 → Ω → ℝ} (hW : ∀ k, IsFilteredPreBrownian (W k) ℱ μ)
+    (hWc : ∀ k ω, Continuous fun t ↦ W k t ω)
+    (hσ : ∀ T k, PathwiseSquareIntegrable ℱ T (σ k)) :
+    ∃ M : ℝ≥0 → Ω → ℝ, IsLocalMartingale M ℱ μ ∧ StronglyAdapted ℱ M ∧
+      (∀ ω, Continuous fun t ↦ M t ω) ∧ (∀ ω, M 0 ω = 0) ∧
+      ∀ T, ∀ᵐ ω ∂μ, ∀ t ≤ T, M t ω = ∑ k, localItoMod (hW k) (hσ T k) t ω := by
+  -- the integrals at the integer horizons
+  choose N hNc hNa hNl hNe using fun n : ℕ ↦
+    CommonIto.exists_isLocalMartingale_sum_localItoMod h0 hW hWc (hσ n)
+  have hN (n : ℕ) (t : ℝ≥0) (ht : t ≤ n) :
+      N n t =ᵐ[μ] fun ω ↦ ∑ k, localItoMod (hW k) (hσ t k) t ω := by
+    filter_upwards [hNe n, ae_all_iff.2 fun k ↦
+      localItoMod_eq_of_le_horizon (hW k) (hWc k) (hσ t k) (hσ n k) ht] with ω h1 h2
+    rw [h1 t, min_eq_left ht]
+    exact Finset.sum_congr rfl fun k _ ↦ (h2 k t le_rfl).symm
+  have hN0 (n : ℕ) : ∀ᵐ ω ∂μ, N n 0 ω = 0 := by
+    filter_upwards [hNe n, ae_all_iff.2 fun k ↦ localItoMod_zero_ae (hW k) (hWc k) (hσ n k)]
+      with ω h1 h2
+    rw [h1 0, min_eq_left zero_le]
+    exact Finset.sum_eq_zero fun k _ ↦ h2 k
+  -- they glue to one process
+  obtain ⟨M, hMa, hMc, hM0, hM⟩ := CommonIto.exists_continuous_version_of_forall h0
+    (Y := fun t ω ↦ ∑ k, localItoMod (hW k) (hσ t k) t ω) fun n ↦
+      ⟨fun t ω ↦ N n t ω - N n 0 ω, fun t ↦ (hNa n t).sub ((hNa n 0).mono (ℱ.mono zero_le)),
+        fun ω ↦ (hNc n ω).sub continuous_const, fun ω ↦ sub_self _, fun t ht ↦ by
+          filter_upwards [hN n t ht, hN0 n] with ω h1 h2
+          change N n t ω - N n 0 ω = ∑ k, localItoMod (hW k) (hσ t k) t ω
+          rw [h2, sub_zero]
+          exact h1⟩
+  have hMN (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), M t ω = N n t ω :=
+    ae_forall_eq_of_continuousOn (n : ℝ≥0) (ae_of_all _ fun ω ↦ (hMc ω).continuousOn)
+      (ae_of_all _ fun ω ↦ (hNc n ω).continuousOn) fun t ht ↦ (hM t).trans (hN n t ht).symm
+  refine ⟨M, isLocalMartingale_of_forall_min hMa hMc hM0 fun n ↦ ?_, hMa, hMc, hM0, fun T ↦ ?_⟩
+  · refine isLocalMartingale_congr_ae (hNl n) (fun t ↦ (hMa _).mono (ℱ.mono (min_le_left t _)))
+      (fun ω ↦ ((hMc ω).comp (continuous_id.min continuous_const)).isCadlag) ?_
+    filter_upwards [hMN n, hNe n] with ω h1 h2 t
+    rw [h1 _ (min_le_right _ _), h2 t, h2 (min t n), min_assoc, min_self]
+  · obtain ⟨n, hn⟩ := exists_nat_ge T
+    filter_upwards [hMN n, hNe n, ae_all_iff.2 fun k ↦
+      localItoMod_eq_of_le_horizon (hW k) (hWc k) (hσ T k) (hσ n k) hn] with ω h1 h2 h3 t ht
+    rw [h1 t (ht.trans hn), h2 t, min_eq_left (ht.trans hn)]
+    exact Finset.sum_congr rfl fun k _ ↦ (h3 k t ht).symm
+
+end MathFinLib.FilteredIto.LocalIto
