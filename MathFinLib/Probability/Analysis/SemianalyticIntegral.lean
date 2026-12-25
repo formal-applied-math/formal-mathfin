@@ -54,6 +54,7 @@ marginal of a law carried by the set above.
   `erealIntegral_const_mul`, `le_erealIntegral_add`: the integral in `EReal` of a constant, and that
   it is additive and homogeneous in the measure, homogeneous in the function, and superadditive in
   the function.
+* `erealIntegral_nonneg`: the integral in `EReal` of a nonnegative function.
 
 ## References
 
@@ -326,6 +327,11 @@ theorem exists_integrable_of_erealIntegral {μ : Measure Y} {f : Y → EReal} (h
 theorem erealIntegral_congr {μ : Measure Y} {f g : Y → EReal} (h : f =ᵐ[μ] g) :
     erealIntegral μ f = erealIntegral μ g :=
   (erealIntegral_mono h.le).antisymm (erealIntegral_mono h.symm.le)
+
+/-- The integral in `EReal` of a nonnegative function is nonnegative. -/
+theorem erealIntegral_nonneg {μ : Measure Y} {f : Y → EReal} (hf : 0 ≤ᵐ[μ] f) :
+    0 ≤ erealIntegral μ f := by
+  simpa [erealIntegral] using erealIntegral_mono hf
 
 /-- The integral in `EReal` of a constant against a probability measure. -/
 @[simp]

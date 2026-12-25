@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -149,6 +149,7 @@ lemma timeMeasure_singleton (a : ℝ≥0) : timeMeasure {a} = 0 := by
   rw [timeMeasure, measurableEmbedding_nnrealCoe.comap_apply, Set.image_singleton,
     Real.volume_singleton]
 
+instance : NullSingletonClass timeMeasure := ⟨timeMeasure_singleton⟩
 
 /-- **The elementary integrand** `Z·1_{(a,b]}`: a bounded weight on `Ω` switched on over a
 time band. It is the atom of every simple process (`rectTerm` in `Filtered/CommonL2` is this at

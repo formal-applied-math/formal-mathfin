@@ -40,6 +40,9 @@ Costs are minimised by applying this to `-V`. A payoff that is paid when the sta
 domain, such as a ruin payment for a dividend problem, is the value of `payoff` outside of
 `domain`. The bound for one control needs no optimal control, and then `V` is any supersolution.
 
+The infinite horizon is in `HJBVerificationInfinite`, and discounted rewards on it are in
+`HJBVerificationDiscounted`.
+
 ## Main definitions
 
 * `ControlProblem`: the coefficients, the rewards, the domain and the horizon.
@@ -80,7 +83,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
   MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonIto
-open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
+open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal
 
 /-- A stochastic control problem on a finite horizon. The state is a vector `x : ι → ℝ`, the noise
@@ -88,7 +91,8 @@ has the index `J`, a control takes its values in `A`; constraints on the control
 type `A`. The state starts in the open set `domain` and is controlled until it leaves this set, or
 until the horizon. Until then the reward `running` is collected, and at that time the `payoff`.
 `states` is the domain with the boundary points at which a payoff is collected; an admissible
-control does not lead out of it. The coefficients are only measurable. -/
+control does not lead out of it. The coefficients are only measurable. The same object serves for an
+infinite horizon (`HJBVerificationInfinite`), where the field `horizon` plays no role. -/
 structure ControlProblem (ι J A : Type*) [MeasurableSpace A] where
   /-- The drift of the `i`-th coordinate at a time, a state and a control. -/
   drift : ι → ℝ≥0 → (ι → ℝ) → A → ℝ
@@ -471,10 +475,6 @@ def IsLowerBounded (P : ControlProblem ι J A) (μ : Measure Ω) (V : ℝ × (ι
     -Z ω ≤ V ((t : ℝ), fun k ↦ X k t ω)
       + ∫ s in Ioc t₀ t, P.running s (fun k ↦ X k s ω) (u s ω) ∂timeMeasure
 
-private theorem ae_ne (t : ℝ≥0) : ∀ᵐ s ∂timeMeasure, s ≠ t := by
-  rw [ae_iff]
-  simpa only [not_not, ofPred_eq_eq_singleton] using timeMeasure_singleton t
-
 omit mΩ in
 /-- When control ends, the state has left the domain or the horizon is reached. -/
 private theorem exit_eq_or_notMem {ω : Ω} (hc : Continuous fun t ↦ fun i ↦ X i t ω) :
@@ -580,7 +580,8 @@ private theorem lintegral_reward_add_gap_le (hV : P.IsSupersolution V V_t V_x V_
       filter_upwards [hF n, hlow] with ω h1 h2
       have hg0 : 0 ≤ᵐ[timeMeasure.restrict (Ioc t₀ (ρ n ω))]
           fun s ↦ P.gap V_t V_x V_xx s (fun k ↦ X k s ω) (u s ω) := by
-        filter_upwards [ae_restrict_of_ae (ae_ne (P.exit X ω)), ae_restrict_mem measurableSet_Ioc]
+        filter_upwards [ae_restrict_of_ae (timeMeasure.ae_ne (P.exit X ω)),
+          ae_restrict_mem measurableSet_Ioc]
           with s hs hsI
         have hsτ := (hsI.2.trans (hρτ n ω)).lt_of_ne hs
         exact hV.gap_nonneg s (hsτ.trans_le (P.exit_le X ω)) _ (mem_domain_of_lt_exit hsτ) _
@@ -632,7 +633,7 @@ private theorem lintegral_reward_add_gap_le (hV : P.IsSupersolution V V_t V_x V_
   obtain ⟨q, hq, hqI, hqt⟩ := exists_seq_strictMono_tendsto' (hlt ω)
   have hΓ : Γ (P.exit X ω) ω = ⨆ m, Γ (q m) ω := by
     have hU : Ioc t₀ (P.exit X ω) =ᵐ[timeMeasure] ⋃ m, Ioc t₀ (q m) := by
-      filter_upwards [ae_ne (P.exit X ω)] with s hs
+      filter_upwards [timeMeasure.ae_ne (P.exit X ω)] with s hs
       refine ⟨fun hsI ↦ ?_, fun hsI ↦ ?_⟩
       · obtain ⟨m, hm⟩ := (hqt.eventually_const_lt (hsI.2.lt_of_ne hs)).exists
         exact mem_iUnion.2 ⟨m, hsI.1, hm.le⟩
@@ -755,7 +756,8 @@ theorem IsSupersolution.gap_ae_eq_zero (hV : P.IsSupersolution V V_t V_x V_xx U)
     have hU := hV.mem s (hs.trans_le (P.exit_le X ω)) _ (mem_domain_of_lt_exit hs)
     simp only [g, gap, hamiltonian, indicator_of_mem hU]
   have hae (ω : Ω) : ∀ᵐ s ∂timeMeasure.restrict (Ioc t₀ (P.exit X ω)), s < P.exit X ω := by
-    filter_upwards [ae_restrict_of_ae (ae_ne (P.exit X ω)), ae_restrict_mem measurableSet_Ioc]
+    filter_upwards [ae_restrict_of_ae (timeMeasure.ae_ne (P.exit X ω)),
+      ae_restrict_mem measurableSet_Ioc]
       with s hs hsI using hsI.2.lt_of_ne hs
   have hτ := h.measurable_exit
   let S : Set (Ω × ℝ≥0) := {p | t₀ < p.2 ∧ p.2 ≤ P.exit X p.1}
@@ -832,7 +834,7 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
     refine lt_of_le_of_lt (lintegral_mono fun ω ↦ ?_) (hL2 q.1 q.2)
     rw [← lintegral_indicator measurableSet_Ioc]
     refine (lintegral_mono' Measure.restrict_le_self le_rfl).trans (lintegral_mono_ae ?_)
-    filter_upwards [ae_ne (P.exit X ω)] with s hs
+    filter_upwards [timeMeasure.ae_ne (P.exit X ω)] with s hs
     change ‖g q s ω ^ 2‖ₑ ≤ _
     by_cases hsI : t₀ < s ∧ s ≤ P.exit X ω
     · rw [indicator_of_mem (show s ∈ Ioc t₀ (P.exit X ω) from hsI), hge q hsI.1 (hsI.2.lt_of_ne hs),
@@ -842,7 +844,7 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
   have hGg : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, ∀ n (q : ι × J), G n q.1 q.2 s ω
       = if t₀ < s ∧ s ≤ ρ n ω then g q s ω else 0 := by
     filter_upwards [hGe] with ω hω
-    filter_upwards [hω, ae_restrict_of_ae (ae_ne (P.exit X ω))] with s hs hsτ n q
+    filter_upwards [hω, ae_restrict_of_ae (timeMeasure.ae_ne (P.exit X ω))] with s hs hsτ n q
     rw [hs n q.1 q.2]
     by_cases h1 : t₀ < s ∧ s ≤ ρ n ω
     · rw [ite_eq_left h1, ite_eq_left h1, hge q h1.1 ((h1.2.trans (hρτ n ω)).lt_of_ne hsτ)]
@@ -865,7 +867,7 @@ theorem IsSupersolution.integral_reward_eq (hV : P.IsSupersolution V V_t V_x V_x
         · simp)
     fun q ↦ by
       filter_upwards [hGg] with ω hω
-      filter_upwards [hω, ae_restrict_of_ae (ae_ne (P.exit X ω))] with s hs hsτ
+      filter_upwards [hω, ae_restrict_of_ae (timeMeasure.ae_ne (P.exit X ω))] with s hs hsτ
       simp only [hs]
       by_cases h1 : t₀ < s ∧ s ≤ P.exit X ω
       · refine tendsto_const_nhds.congr' ?_

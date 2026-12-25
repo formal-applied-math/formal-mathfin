@@ -39,6 +39,7 @@ times for any filtration (`isStoppingTime_hittingAfter_of_isClosed`).
   exit time from an open set `V` is a stopping time, the process is in `V` before it and, if it
   starts in the closure of `V`, in the closure up to it, and at that time it is outside `V` unless
   it stayed inside up to `T`.
+* `exitCap_mono`: the exit time grows with the horizon and with the set.
 * `exists_forall_le_exitCap_ball`: the exit times from large balls pass every fixed time.
 * `measurableSet_forall_mem_of_isOpen`: for such a process and an open set `V`, the event
   `{X_s ∈ V for all s ≤ t}` is known at time `t`.
@@ -90,6 +91,13 @@ theorem coe_exitCap (T : ℝ≥0) (X : ℝ≥0 → Ω → E) (V : Set E) (ω : �
 
 theorem exitCap_le (X : ℝ≥0 → Ω → E) (V : Set E) (ω : Ω) : exitCap T X V ω ≤ T :=
   WithTop.coe_le_coe.1 ((coe_exitCap T X V ω).le.trans (min_le_left _ _))
+
+/-- The capped exit time grows with the horizon and with the set. -/
+theorem exitCap_mono {T' : ℝ≥0} (hT : T ≤ T') {V' : Set E} (hV : V ⊆ V') (X : ℝ≥0 → Ω → E) (ω : Ω) :
+    exitCap T X V ω ≤ exitCap T' X V' ω := by
+  rw [← WithTop.coe_le_coe, coe_exitCap, coe_exitCap]
+  exact min_le_min (WithTop.coe_le_coe.2 hT)
+    (hittingAfter_apply_anti X 0 ω (Set.compl_subset_compl.2 hV))
 
 theorem mem_of_lt_exitCap {s : ℝ≥0} (hs : s < exitCap T X V ω) : X s ω ∈ V := by
   by_contra h
