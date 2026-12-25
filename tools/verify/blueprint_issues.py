@@ -441,6 +441,38 @@ def comment_body(issue: Issue, problems: list[Problem]) -> str:
     return "\n".join(lines)
 
 
+def planned_in_open_prs(repo: str) -> set[str]:
+    """The labels that the open pull requests' frontier files plan. An issue may be opened next to
+    the pull request that adds its node; the node reaches main when that merges."""
+    numbers = subprocess.run(
+        ["gh", "api", "--paginate", f"repos/{repo}/pulls?state=open&per_page=100", "--jq",
+         ".[].number"], check=True, capture_output=True, text=True).stdout.split()
+    out: set[str] = set()
+    for n in numbers:
+        got = subprocess.run(
+            ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
+             f"repos/{repo}/contents/{FRONTIER_TOML}?ref=refs/pull/{n}/head"],
+            capture_output=True, text=True)
+        if got.returncode == 0:
+            out |= frontier_labels(got.stdout)
+    return out
+
+
+def frontier_labels(text: str) -> set[str]:
+    """The node labels of a frontier file; none when the text is not one."""
+    try:
+        return {n["label"] for n in tomllib.loads(text).get("node", []) if "label" in n}
+    except (tomllib.TOMLDecodeError, TypeError):
+        return set()
+
+
+def waits_for_pr(issue: Issue, nodes: dict[str, Node], planned: set[str]) -> bool:
+    """Every node the issue names is on this tree or planned by an open pull request, and at least
+    one is only planned there."""
+    missing = [label for label in issue.nodes if label not in nodes]
+    return bool(missing) and all(label in planned for label in missing)
+
+
 def _upsert_comment(repo: str, number: int, body: str, resolved: bool) -> None:
     raw = subprocess.run(
         ["gh", "api", "--paginate", f"repos/{repo}/issues/{number}/comments",
@@ -533,6 +565,10 @@ def main(argv: list[str] | None = None) -> int:
         if issue is None or issue.is_pr:
             return 0
         mine = [p for p in problems if p.issue == issue.number]
+        if any(label not in nodes for label in issue.nodes) and waits_for_pr(
+                issue, nodes, planned_in_open_prs(args.repo)):
+            print(f"#{issue.number} names a node that an open pull request adds")
+            return 0
         if issue.must_name_node or issue.nodes or mine:
             _upsert_comment(args.repo, issue.number, comment_body(issue, problems),
                             resolved=not mine)
