@@ -739,7 +739,7 @@ theorem IsHolderCoeff.exists_isScalarSDESolution (hc : IsHolderCoeff b σ)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {y : Ω → ℝ} (hy : Measurable[ℱ 0] y) :
     ∃ X, ∀ T, IsScalarSDESolution hB b σ T y X := by
-  obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc (measurable_fun_unit hy)
+  obtain ⟨X, hX, hXy, -⟩ := hc.exists_unique_solvesSDE h0 hB hBc (.of_eval fun _ ↦ hy)
   exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
 
 end Existence

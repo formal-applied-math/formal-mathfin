@@ -37,8 +37,6 @@ cite. It imports neither stack, so each stack can import it without the other.
 
 * `SimpleProcess.coe_finset_sum` — Degenne's `coe_add`, summed over a `Finset` (an upstream
   candidate).
-* `IsPreBrownianReal.isFilteredPreBrownian_natFiltration` — a pre-Brownian motion is a filtered
-  pre-Brownian motion for `natFiltration`.
 * `timeMeasure_Ioc`, `timeMeasure_Ioc_inter`, `timeMeasure_singleton` — the measure of a band, of
   the overlap of two bands, and of a time point.
 * `ae_fst_ne_zero_prod` — the time origin is `timeMeasure.prod μ`-null.
@@ -90,14 +88,6 @@ noncomputable abbrev natFiltration (hBmeas : ∀ t, Measurable (B t)) : Filtrati
 theorem stronglyAdapted_natFiltration (hBmeas : ∀ t, Measurable (B t)) :
     StronglyAdapted (natFiltration hBmeas) B :=
   Filtration.stronglyAdapted_natural _
-
-/-- A pre-Brownian motion is a filtered pre-Brownian motion for its natural filtration
-(BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, at `natFiltration`). This is how
-the natural-filtration statements read the general-filtration Itô integral. -/
-theorem _root_.ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian_natFiltration
-    (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t)) :
-    IsFilteredPreBrownian B (natFiltration hBmeas) μ :=
-  hB.isFilteredPreBrownian hBmeas
 
 
 /-! ### The time measure `ν` — Lebesgue on `ℝ≥0`
@@ -212,50 +202,21 @@ section MulBdd
 
 variable {α : Type*} {mα : MeasurableSpace α} {ν : Measure α}
 
-/-- `g·f` is `L²` whenever `f` is and `g` is measurable and bounded. -/
-theorem memLp_mul_of_bdd {g : α → ℝ} (hg : Measurable g) {C : ℝ} (hgC : ∀ x, |g x| ≤ C)
-    (f : Lp ℝ 2 ν) : MemLp (fun x ↦ g x * f x) 2 ν := by
-  refine MemLp.mono ((Lp.memLp f).const_mul C)
-    (hg.stronglyMeasurable.aestronglyMeasurable.mul (Lp.aestronglyMeasurable f)) ?_
-  filter_upwards with x
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_mul]
-  exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _)
-
-/-- **Multiplication by a bounded measurable function is a continuous operator on `L²`**,
-of operator norm at most `|C|`. Pointwise multiplication descends to `Lp` classes
-because the pointwise bound `|g·f| ≤ |C|·|f|` survives the a.e. quotient. -/
+/-- **Multiplication by a bounded measurable function is a continuous operator on `L²`**: Mathlib's
+Hölder pairing of `L^∞` with `L²`, at the function `g`. -/
 noncomputable def mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
     (hgC : ∀ x, |g x| ≤ C) : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν :=
-  LinearMap.mkContinuous
-    { toFun := fun f ↦ (memLp_mul_of_bdd hg hgC f).toLp _
-      map_add' := fun f₁ f₂ ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (f₁ + f₂)).coeFn_toLp,
-          Lp.coeFn_add ((memLp_mul_of_bdd hg hgC f₁).toLp (fun x ↦ g x * f₁ x))
-            ((memLp_mul_of_bdd hg hgC f₂).toLp (fun x ↦ g x * f₂ x)),
-          (memLp_mul_of_bdd hg hgC f₁).coeFn_toLp, (memLp_mul_of_bdd hg hgC f₂).coeFn_toLp,
-          Lp.coeFn_add f₁ f₂] with x e0 e1 e2 e3 e4
-        simp only [e0, e1, e2, e3, e4, Pi.add_apply]
-        ring
-      map_smul' := fun c f ↦ by
-        refine Lp.ext ?_
-        filter_upwards [(memLp_mul_of_bdd hg hgC (c • f)).coeFn_toLp,
-          Lp.coeFn_smul c ((memLp_mul_of_bdd hg hgC f).toLp (fun x ↦ g x * f x)),
-          (memLp_mul_of_bdd hg hgC f).coeFn_toLp, Lp.coeFn_smul c f] with x e0 e1 e2 e3
-        simp only [e0, e1, e2, e3, RingHom.id_apply, Pi.smul_apply, smul_eq_mul]
-        ring }
-    |C| (fun f ↦ by
-      simp only [LinearMap.coe_mk, AddHom.coe_mk]
-      refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-      filter_upwards [(memLp_mul_of_bdd hg hgC f).coeFn_toLp] with x hx
-      rw [hx, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul]
-      exact mul_le_mul_of_nonneg_right ((hgC x).trans (le_abs_self C)) (abs_nonneg _))
+  (ContinuousLinearMap.mul ℝ ℝ).holderL ν ∞ 2 2
+    ((memLp_top_of_bound hg.aestronglyMeasurable C (ae_of_all _ hgC)).toLp g)
 
 /-- The characterising a.e. identity for `mulBddCLM`. -/
 theorem coeFn_mulBddCLM (ν : Measure α) {g : α → ℝ} (hg : Measurable g) {C : ℝ}
     (hgC : ∀ x, |g x| ≤ C) (f : Lp ℝ 2 ν) :
-    ⇑(mulBddCLM ν hg hgC f) =ᵐ[ν] fun x ↦ g x * f x :=
-  (memLp_mul_of_bdd hg hgC f).coeFn_toLp
+    ⇑(mulBddCLM ν hg hgC f) =ᵐ[ν] fun x ↦ g x * f x := by
+  have h := memLp_top_of_bound hg.aestronglyMeasurable C (ae_of_all ν hgC)
+  filter_upwards [(ContinuousLinearMap.mul ℝ ℝ).coeFn_holder (r := 2) (h.toLp g) f, h.coeFn_toLp]
+    with x h1 h2
+  exact h1.trans (congrArg (· * f x) h2)
 
 end MulBdd
 

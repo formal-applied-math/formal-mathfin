@@ -84,10 +84,6 @@ theorem enorm_unit (x : Unit → ℝ) : ‖x‖ₑ = ‖x ()‖ₑ := by
   rw [← ofReal_norm, ← ofReal_norm]
   exact congrArg ENNReal.ofReal (pi_norm_const (ι := Unit) (x ()))
 
-/-- A real random variable, read as a state with one coordinate. The `σ`-algebra is any. -/
-theorem measurable_fun_unit {α : Type*} {m : MeasurableSpace α} {y : α → ℝ} (hy : Measurable y) :
-    Measurable fun a (_ : Unit) ↦ y a := .of_eval fun _ ↦ hy
-
 variable {J : Type*} [Fintype J]
 
 /-- **Lipschitz coefficients on `[0, T]`, for a real state.** -/
@@ -245,7 +241,7 @@ theorem LipschitzCoeff.exists_unique_isScalarSDESolution
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
     ∃ X, IsScalarSDESolution hB b σ T y X ∧
       ∀ Y, IsScalarSDESolution hB b σ T y Y → ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω = X t ω := by
-  obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc (measurable_fun_unit hy)
+  obtain ⟨X, hX⟩ := hc.exists_isSDESolution h0 hB hBc (.of_eval fun _ ↦ hy)
   exact ⟨fun t ω ↦ X t ω (), hX, fun Y hY ↦
     (IsSDESolution.ae_forall_eq_of_lipschitzWith hBc hc.lipschitz_drift hc.lipschitz_diffusion hY hX
       .rfl).mono fun _ h t ht ↦ congrFun (h t ht) ()⟩
@@ -282,7 +278,7 @@ theorem IsLipschitzCoeff.exists_isScalarSDESolution
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hy : Measurable[ℱ 0] y) :
     ∃ X, ∀ T, IsScalarSDESolution hB b σ T y X := by
-  obtain ⟨X, hX, hXy⟩ := hc.exists_solvesSDE h0 hB hBc (measurable_fun_unit hy)
+  obtain ⟨X, hX, hXy⟩ := hc.exists_solvesSDE h0 hB hBc (.of_eval fun _ ↦ hy)
   exact ⟨_, hX.isScalarSDESolution hBc hXy⟩
 
 end MathFinLib.FilteredIto

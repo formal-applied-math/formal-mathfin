@@ -429,7 +429,7 @@ of `D` form a martingale (`martingale_condExp`). -/
 theorem martingale_deflated_revealed {Q : Measure Ω} [IsFiniteMeasure Q] (hint : Integrable D Q)
     (hmean : ∀ t : ℝ≥0, ∫ ω in {ω | (t : ℝ) < θ ω}, D ω ∂Q = s₀ * Q.real {ω | (t : ℝ) < θ ω})
     (i : Unit) : Martingale ((revealed P hD hθ s₀ r).deflated i) (revealedFiltration θ) Q :=
-  (martingale_condExp D (revealedFiltration θ) Q).congr_ae
+  (martingale_condExp D (revealedFiltration θ) Q).congr
     ((revealed P hD hθ s₀ r).stronglyAdapted_deflated i) fun t ↦
       (ae_eq_condExp_revealedSpace hD hθ hint (hmean t)).symm.trans
         (.of_eq (deflated_revealed i t).symm)

@@ -66,11 +66,10 @@ noncomputable def hazardSurvival (h : ℝ → ℝ) (t : ℝ) : ℝ :=
 lemma hazardSurvival_at_zero (h : ℝ → ℝ) : hazardSurvival h 0 = 1 :=
   survivalFromIntensity_zero h
 
-/-- Hazard survival is strictly positive (an instance of the
-`ExponentialDiscount` principle `discount_pos`; holds regardless of hazard
-sign / integrability). -/
+/-- Hazard survival is strictly positive, whatever the sign or the integrability of the
+hazard. -/
 lemma hazardSurvival_pos (h : ℝ → ℝ) (t : ℝ) : 0 < hazardSurvival h t :=
-  discount_pos _
+  Real.exp_pos _
 
 /-- **Hazard intensity as the negative log-derivative of survival** — the
 recovery direction `h(t) = −d/dt log S(t)`: for continuous `h`, the credit instance of

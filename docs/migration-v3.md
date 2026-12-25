@@ -231,7 +231,7 @@ together with `ItoLocalMartingale.nullAugmentation`. The earlier names below are
 
 | Earlier API | Current API |
 |---|---|
-| `BlackScholes.AmericanPut.Stopping.plane_ito_localMartingale` with `hW : IsPreBrownianReal W P` and `hmeas` | Same name, for a Brownian motion of any filtration `ℱ` (`hW : IsFilteredPreBrownian W ℱ P`), with the local martingale on `ℱ` itself. Pass `hW.isFilteredPreBrownian_natFiltration hmeas` for the natural filtration. |
+| `BlackScholes.AmericanPut.Stopping.plane_ito_localMartingale` with `hW : IsPreBrownianReal W P` and `hmeas` | Same name, for a Brownian motion of any filtration `ℱ` (`hW : IsFilteredPreBrownian W ℱ P`), with the local martingale on `ℱ` itself. Pass `hW.isFilteredPreBrownian hmeas` for the natural filtration. |
 | `planeGenerator_continuous` in `Stopping.Localization.PlaneDynkin` | The same name in `Stopping.Verification.PlaneIto`. |
 
 ### One stochastic calculus
@@ -605,6 +605,31 @@ adapted or predictable drift and under Novikov's condition, `pricePath`, `priceP
 `gainsDrift` and `discounted_isEMM_of_novikov`. Martingale representation and what rests on it need
 the Brownian filtration and keep it. The Heath–Jarrow–Morton model and the identification of the
 Wiener integral with the Itô integral are still stated on the Brownian filtration as well.
+
+### Lemmas that Mathlib or BrownianMotion already has
+
+These names repeated something upstream. They are gone, and the library uses the upstream name.
+
+| Earlier API | Current API |
+|---|---|
+| `dotProduct_mulVec_symm_comm` in `ConvexQPKKT` | `Matrix.IsSymm.dotProduct_mulVec_comm`. |
+| `hasLaw_sub_const` | `ProbabilityTheory.gaussianReal_sub_const`. |
+| `MixingJensen.runningIntegral_nonneg` | `intervalIntegral.integral_nonneg_of_forall`. |
+| `discount_pos` in `ExponentialDiscount` | `Real.exp_pos`. |
+| `exists_natCast_eq_of_le` | `ENat.le_natCast_iff`. |
+| `integrable_sq_gaussianReal_zero` | `ProbabilityTheory.memLp_id_gaussianReal 2` with `MeasureTheory.MemLp.integrable_sq`. |
+| `OnePeriodVector.logistic` and `logistic_pos`, `logistic_lt_one`, `continuous_logistic` | `Real.sigmoid` and `Real.sigmoid_pos`, `Real.sigmoid_lt_one`, `continuous_sigmoid`. |
+| `neg_one_le_logistic_mul`, `max_le_two_mul_logistic_mul_add_one` | `neg_one_le_sigmoid_mul`, `max_le_two_mul_sigmoid_mul_add_one`, for `Real.sigmoid`. |
+| `memLp_mul_of_bdd` | `mulBddCLM`, now Mathlib's Hölder pairing `ContinuousLinearMap.holderL` at a bounded function. |
+| `FiniteMarkov.IsIrreducible`, `FiniteMarkov.IsPrimitive` | `Matrix.IsIrreducible` and `Matrix.IsPrimitive`. `FiniteMarkov.exists_pow_pos` gives `0 < (P ^ n) i j` for some `n ≥ 1`. |
+| `FiniteMarkov.IsPrimitive.isIrreducible` | `Matrix.IsPrimitive.isIrreducible`. |
+| `ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian_natFiltration` | `ProbabilityTheory.IsPreBrownianReal.isFilteredPreBrownian`. |
+| `IsStronglyPredictable.stronglyAdapted` in `FilteredIto` | `MeasureTheory.IsStronglyPredictable.stronglyAdapted`. |
+| `MeasureTheory.Martingale.congr_ae` | `MeasureTheory.Martingale.congr`. |
+| `continuous_stoppedProcess` | `Continuous.stoppedProcess`, path by path. |
+| `predictableRect`, `isPiSystem_predictableRect` | `MeasureTheory.Filtration.predictableRectangles` and `isSetSemiring_predictableRectangles`. |
+| `generateFrom_predictableRect` | `generateFrom_predictableRectangles`, for the same σ-algebra. |
+| `natTimeSubfiltration`, `shiftedFiltration` | `MeasureTheory.Filtration.indexComap` along the cast `ℕ → ℝ` and along `t ↦ n + t`. |
 
 ### Corpus entries that were removed
 

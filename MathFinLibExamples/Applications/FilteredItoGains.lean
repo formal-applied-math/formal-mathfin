@@ -170,7 +170,7 @@ theorem martingale_boundedHeatPayoff (hW : IsPreBrownianReal W μ)
   have hle (t : ℝ≥0) : natFiltration hWmeas t ≤ nullAugmentation (natFiltration hWmeas) μ t :=
     le_sup_left
   have hB := (IsBrownianFamily.singleton
-    (hW.isFilteredPreBrownian_natFiltration hWmeas)).nullAugmentation (μ := μ)
+    (hW.isFilteredPreBrownian hWmeas)).nullAugmentation (μ := μ)
   have hBc : ∀ (_ : Unit) ω, Continuous fun t ↦ W t ω := fun _ ↦ hWcont
   -- on each horizon `[0, n]` the payoff has no drift, so its change is a local martingale
   have hLoc : IsLocalMartingale H (nullAugmentation (natFiltration hWmeas) μ) μ := by

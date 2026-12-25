@@ -273,7 +273,7 @@ theorem martingale_discountedBond (hT : T ≤ H)
   set φ := hL.toLp _
   have hmart := (martingale_const (natFiltration hBm) μ (M.discountedBond 0 T ω₀)).add
     (martingale_min_of_martingale (itoProcess_martingale (hB.isFilteredPreBrownian hBm) T φ) T)
-  refine hmart.congr_ae (fun t ↦ (h.adapted_discountedBond _ T).mono
+  refine hmart.congr (fun t ↦ (h.adapted_discountedBond _ T).mono
     ((natFiltration hBm).mono (min_le_left t T))) fun t ↦ ?_
   -- the drift vanishes, so the bond is its initial value plus the integral
   have hrep := (h.hasItoDifferential_discountedBond hT).congr (b := fun _ _ ↦ 0)

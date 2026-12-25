@@ -134,7 +134,7 @@ theorem exists_isFilteredPreBrownian_itoIntegral_of_sq_eq_one (hB : IsFilteredPr
       ((hX2 T).sub (hB2 T))
   have hWq : Martingale (fun t ω ↦ W t ω ^ 2 - (t : ℝ)) 𝓖 μ := by
     refine (((hNq.add hBq).sub (martingale_min_of_martingale hBq T)).add
-      (hcross.add hcross)).congr_ae
+      (hcross.add hcross)).congr
         (fun t ↦ ((hWm.stronglyAdapted t).pow 2).sub stronglyMeasurable_const)
       fun t ↦ .of_forall fun ω ↦ ?_
     have hx : (X T ω - B T ω) * (B t ω - B (min t T) ω)
