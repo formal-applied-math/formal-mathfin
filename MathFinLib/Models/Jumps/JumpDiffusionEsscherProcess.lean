@@ -287,13 +287,13 @@ theorem existsUnique_isPricingMeasure_tilted (h : JumpDiffusionProcess P 𝓕 X 
   exact (forall_existsUnique_esscher_iff b σ Λ hν).2 hσ r
 
 /-- **Exactly one Esscher measure in a range prices the stock**, for jumps with exponential moments
-on an interval. Let `σ ≠ 0` and `Λ > 0`, let `∫ e^{u x} dν` be finite for `u ∈ (α, β)`,
+on an interval. Let `Λ > 0`, let `∫ e^{u x} dν` be finite for `u ∈ (α, β)`,
 `1 < β - α`, and let it tend to `+∞` at both ends. Let `S₀ ≠ 0` and `T > 0`. For every interest rate
 `r` there is exactly one `θ ∈ (α, β - 1)` for which `P` tilted by `e^{θ X_T}` is a pricing measure
 up to `T` for the stock `S₀ e^{X_t}`. In this range both `e^{θ x}` and `e^{(1 + θ) x}` are
 integrable over the jump law. Nothing is said about the `θ` outside it. -/
 theorem existsUnique_isPricingMeasure_tilted_of_steep (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν)
-    (hσ : σ ≠ 0) (hΛ : 0 < Λ) {α β : ℝ} (hαβ : 1 < β - α)
+    (hΛ : 0 < Λ) {α β : ℝ} (hαβ : 1 < β - α)
     (hI : ∀ u ∈ Ioo α β, Integrable (fun x ↦ rexp (u * x)) ν)
     (hα : Tendsto (fun u ↦ ∫ x, rexp (u * x) ∂ν) (𝓝[>] α) atTop)
     (hβ : Tendsto (fun u ↦ ∫ x, rexp (u * x) ∂ν) (𝓝[<] β) atTop) (hS₀ : S₀ ≠ 0) (r : ℝ)
@@ -304,7 +304,7 @@ theorem existsUnique_isPricingMeasure_tilted_of_steep (h : JumpDiffusionProcess 
     h.isPricingMeasure_tilted_iff (r := r) hS₀ (hI θ ⟨hθ.1, by linarith [hθ.2]⟩)
       (hI (1 + θ) ⟨by linarith [hθ.1], by linarith [hθ.2]⟩) hT
   exact (existsUnique_congr fun θ ↦ and_congr_right (hiff θ)).2
-    (existsUnique_esscher_of_steep b σ r hσ hΛ hαβ hI hα hβ)
+    (existsUnique_esscher_of_steep b σ r hΛ hαβ hI hα hβ)
 
 /-! ### Existence of a pricing measure -/
 

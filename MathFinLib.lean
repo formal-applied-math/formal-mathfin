@@ -1045,6 +1045,7 @@ public import MathFinLib.Models.Jumps.Market
 -- characteristics, exactly one such measure prices the stock if σ ≠ 0 or there are jumps of both
 -- signs, and the market has a pricing measure if and only if one of them is one
 public import MathFinLib.Models.Jumps.JumpDiffusionEsscherProcess
+public import MathFinLib.Models.Jumps.KouEsscher
 -- The log-return law is a Gaussian mixture; with σ ≠ 0 and τ > 0 it has a continuous density, so
 -- no atoms, and with σ = 0 it has an atom at bτ; the tail of a law with a density is
 -- differentiable where the density is continuous; the law of the price Seʸ has the density
