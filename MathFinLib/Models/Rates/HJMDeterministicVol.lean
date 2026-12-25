@@ -117,7 +117,7 @@ private lemma memLp_detTrunc (hσ : ∀ s u ω, M.vol s u ω = σ s u) (w : ℝ�
       ((M.volTrunc_ae w).trans (Filter.Eventually.of_forall (M.truncVol_eq hσ w)))
   rw [memLp_iff,
     ← eLpNorm_comp_measurePreserving hmeas.aestronglyMeasurable
-      (WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas)]
+      (WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H (natFiltration hBmeas))]
   exact h1
 
 /-- The kernel of `volTrunc w` as an element of `L²(τ_H)`. -/
@@ -125,20 +125,16 @@ private noncomputable def detKernelLp (hσ : ∀ s u ω, M.vol s u ω = σ s u) 
     Lp ℝ 2 (timeMeasureT H) :=
   (M.memLp_detTrunc hσ w).toLp (detTrunc σ w)
 
-/-- The isometry `L²(τ_H) → L²(trim_H)` of the time coordinate. -/
-private noncomputable abbrev timeEmbed :
-    Lp ℝ 2 (timeMeasureT H) →ₗᵢ[ℝ] Lp ℝ 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) :=
-  Lp.compMeasurePreservingₗᵢ ℝ Prod.fst
-    (WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas)
-
 /-- **`volTrunc w` is the time-coordinate image of its kernel.** -/
 private lemma volTrunc_eq_timeEmbed (hσ : ∀ s u ω, M.vol s u ω = σ s u) (w : ℝ≥0) :
     M.volTrunc w
-      = timeEmbed (μ := μ) (hBmeas := hBmeas) (H := H) (M.detKernelLp hσ w) := by
-  letI : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
-  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H hBmeas
+      = WienerIntegralIto.timeEmbed (μ := μ) H (natFiltration hBmeas) (M.detKernelLp hσ w) := by
+  let : MeasurableSpace (ℝ≥0 × Ω) := (natFiltration hBmeas).predictable
+  have hfst := WienerIntegralIto.measurePreserving_fst_trimMeasure (μ := μ) H
+    (natFiltration hBmeas)
   refine Lp.ext ?_
-  have h1 := Lp.coeFn_compMeasurePreserving (M.detKernelLp hσ w) hfst
+  have h1 := WienerIntegralIto.coeFn_timeEmbed (μ := μ) (𝓕 := natFiltration hBmeas)
+    (M.detKernelLp hσ w)
   have h2 := hfst.quasiMeasurePreserving.ae_eq_comp (M.memLp_detTrunc hσ w).coeFn_toLp
   filter_upwards [M.volTrunc_ae w, h1, h2] with p hp1 hp2 hp3
   rw [hp1, M.truncVol_eq hσ]
@@ -209,7 +205,8 @@ theorem integrable_volTrunc_of_detVol (hσ : ∀ s u ω, M.vol s u ω = σ s u) 
     (hσ2 : IntegrableOn (fun p : ℝ≥0 × ℝ≥0 ↦ σ p.1 p.2 ^ 2) (Ioc 0 T ×ˢ Ioc 0 T)
       (timeMeasure.prod timeMeasure)) :
     Integrable (fun w ↦ M.volTrunc w) (timeMeasure.restrict (Ioc 0 T)) := by
-  have h := (timeEmbed (μ := μ) (hBmeas := hBmeas) (H := H)).toContinuousLinearMap.integrable_comp
+  have h := (WienerIntegralIto.timeEmbed (μ := μ) H
+    (natFiltration hBmeas)).toContinuousLinearMap.integrable_comp
     (M.integrable_detKernelLp hσ hσ2)
   refine h.congr (Filter.Eventually.of_forall fun w ↦ ?_)
   exact (M.volTrunc_eq_timeEmbed hσ w).symm
