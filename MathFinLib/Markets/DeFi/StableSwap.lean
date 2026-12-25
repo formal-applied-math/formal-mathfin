@@ -1,13 +1,14 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Init
 public import MathFinLib.Markets.DeFi.ConstantProductAMM
 public import MathFinLib.Markets.DeFi.ConstantMeanAMM
+public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Order.Interval.Set.UnorderedInterval
 public import Mathlib.Topology.Order.IntermediateValue
 
@@ -27,9 +28,11 @@ $$A \, n^n \textstyle\sum_i x_i + D = A \, D \, n^n + \dfrac{D^{n+1}}{n^n \prod_
 The equation is the root equation of `stableswapResidual`, and the whitepaper's two limits
 are proved exactly: at $A = 0$ the equation is $D^n = n^n \prod_i x_i$, the constant-product
 invariant $\prod_i x_i = (D/n)^n$; and for $A > 0$ the root's deviation from the constant-sum
-value $\sum_i x_i$ is an explicit quantity divided by $A \, n^n$; a positive root's deviation
-is bounded by a constant that does not depend on $A$ once $A\,n^n \ge 2$. The constant-product limit is the bridge to the
-library's pool: at two tokens the $A = 0$ total is twice the constant-mean invariant of the
+value $\sum_i x_i$ is an explicit quantity divided by $A \, n^n$. The positive root lies between
+the two limits: it is at least the constant-product total and at most the constant-sum total. So
+its deviation from the constant-sum value is at most a constant that does not depend on $A$,
+divided by $A \, n^n$. The constant-product limit is the bridge to the library's pool: at two
+tokens the $A = 0$ total is twice the constant-mean invariant of the
 equal-weight pool (`constantMeanInvariant_two_sq_eq`), and the library's constant-product
 swap keeps the point on the same $A = 0$ surface.
 
@@ -59,8 +62,10 @@ dynamic-fee formula, so none is transcribed; its iterative solution is not forma
   the same `A = 0` surface with the same total.
 * `stableswap_sum_deviation`: for `A > 0`, a root satisfies
   `∑ x − D = (D^(n+1) / (n^n · ∏ x) − D) / (A · n^n)` exactly.
-* `stableswap_sum_deviation_le`: a positive root's deviation is at most an explicit constant
-  over `A · n ^ n` once `A · n ^ n ≥ 2` — the constant-sum limit.
+* `stableswap_root_mem_limits`: a positive root lies between the constant-product total and the
+  constant-sum total, for every `A ≥ 0`.
+* `stableswap_sum_deviation_le`: for `A > 0` a positive root satisfies
+  `0 ≤ ∑ x − D ≤ ((∑ x) ^ (n+1) / (n ^ n · ∏ x)) / (A · n ^ n)`, the constant-sum limit.
 
 ## References
 
@@ -342,83 +347,54 @@ theorem stableswap_sum_deviation (hA : 0 < A) (x : Fin n → ℝ) (hx : ∀ i, 0
   rw [eq_div_iff hANne]
   exact key
 
-/-- **The constant-sum deviation is `O(1/A)`**: once `A · n ^ n ≥ 2`, a positive root
-satisfies `|∑ x − D| ≤ (2 · ∑ x · ((2 · ∑ x) ^ n / (n ^ n · ∏ x) + 1)) / (A · n ^ n)`. The
-numerator does not depend on `A`: the root converges to the constant-sum value as the
-amplification grows. -/
+/-- **The total lies between its two limits**: for `A ≥ 0` a positive root `D` satisfies
+`n ^ n · ∏ x ≤ D ^ n`, so it is at least the constant-product total, and `D ≤ ∑ x`, the
+constant-sum total. The upper bound is the inequality of arithmetic and geometric means: past
+`∑ x` both parts of the residual are negative. -/
+theorem stableswap_root_mem_limits (hA : 0 ≤ A) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i) (hn : 2 ≤ n)
+    {D : ℝ} (hD : 0 < D) (hroot : stableswapResidual A x D = 0) :
+    (n : ℝ) ^ n * ∏ i, x i ≤ D ^ n ∧ D ≤ ∑ i, x i := by
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 (by omega)
+  have hN : (0 : ℝ) < (n : ℝ) ^ n := pow_pos hn0 n
+  have hP : 0 < ∏ i, x i := Finset.prod_pos fun i _ ↦ hx i
+  have hNP : 0 < (n : ℝ) ^ n * ∏ i, x i := mul_pos hN hP
+  have hS : 0 ≤ ∑ i, x i := Finset.sum_nonneg fun i _ ↦ (hx i).le
+  have hamgm : (n : ℝ) ^ n * ∏ i, x i ≤ (∑ i, x i) ^ n := by
+    have h := Real.geom_mean_le_arith_mean Finset.univ (fun _ ↦ (1 : ℝ)) x
+      (fun _ _ ↦ zero_le_one) (by simpa using hn0) fun i _ ↦ (hx i).le
+    simp only [Real.rpow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+      mul_one, one_mul] at h
+    have h2 := pow_le_pow_left₀ (Real.rpow_nonneg hP.le _) h n
+    rwa [Real.rpow_inv_natCast_pow hP.le (by omega), div_pow, le_div_iff₀ hN, mul_comm] at h2
+  simp only [stableswapResidual] at hroot
+  have hle : D ≤ ∑ i, x i := by
+    by_contra! hlt
+    have hbig : D < D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) := by
+      rw [lt_div_iff₀ hNP, pow_succ']
+      exact mul_lt_mul_of_pos_left (hamgm.trans_lt (pow_lt_pow_left₀ hlt hS (by omega))) hD
+    linarith [mul_le_mul_of_nonneg_left hlt.le (mul_nonneg hA hN.le)]
+  refine ⟨?_, hle⟩
+  have hge : D ≤ D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) := by
+    linarith [mul_le_mul_of_nonneg_left hle (mul_nonneg hA hN.le)]
+  rw [le_div_iff₀ hNP, pow_succ'] at hge
+  exact le_of_mul_le_mul_left hge hD
+
+/-- **The constant-sum deviation is `O(1/A)`**: a positive root is below the constant-sum value
+`∑ x` by at most `((∑ x) ^ (n+1) / (n ^ n · ∏ x)) / (A · n ^ n)`. The numerator does not depend on
+`A`: the root converges to the constant-sum value as the amplification grows. -/
 theorem stableswap_sum_deviation_le (hA : 0 < A) (x : Fin n → ℝ) (hx : ∀ i, 0 < x i)
-    (hn : 2 ≤ n) {D : ℝ} (hD : 0 < D) (hroot : stableswapResidual A x D = 0)
-    (hANN : 2 ≤ A * (n : ℝ) ^ n) :
-    |∑ i, x i - D|
-      ≤ (2 * (∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i) + 1))
-        / (A * (n : ℝ) ^ n) := by
-  have hNP : 0 < (n : ℝ) ^ n * ∏ i, x i :=
-    mul_pos (pow_pos (by exact_mod_cast lt_of_lt_of_le (by norm_num : (0 : ℕ) < 2) hn) n)
-      (Finset.prod_pos fun i _ => hx i)
-  have hAN : 0 < A * (n : ℝ) ^ n :=
-    mul_pos hA (pow_pos (by exact_mod_cast lt_of_lt_of_le (by norm_num : (0 : ℕ) < 2) hn) n)
-  have hQpos : 0 ≤ D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) :=
-    div_nonneg (pow_nonneg hD.le _) hNP.le
-  have hdev := stableswap_sum_deviation hA x hx hn hroot
-  have h3 : -(D / (A * (n : ℝ) ^ n))
-      ≤ (D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) - D) / (A * (n : ℝ) ^ n) := by
-    have h3' : (-D) / (A * (n : ℝ) ^ n)
-        ≤ (D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) - D) / (A * (n : ℝ) ^ n) := by
-      rw [div_le_iff₀ hAN, div_mul_cancel₀ _ hAN.ne']
-      linarith
-    rwa [neg_div] at h3'
-  have h4m : 2 * (D / (A * (n : ℝ) ^ n)) ≤ D := by
-    have h4 : D / (A * (n : ℝ) ^ n) ≤ D / 2 := by
-      rw [div_le_iff₀ hAN]
-      have h7 : (D / 2) * (A * (n : ℝ) ^ n) - D = D * ((A * (n : ℝ) ^ n) / 2 - 1) := by ring
-      have h8 : 0 ≤ D * ((A * (n : ℝ) ^ n) / 2 - 1) :=
-        mul_nonneg hD.le (by linarith)
-      linarith [h7, h8]
-    have h9 := mul_le_mul_of_nonneg_right h4 two_pos.le
-    rwa [mul_comm (D / (A * (n : ℝ) ^ n)) 2, div_mul_cancel₀ D two_ne_zero] at h9
-  have hDle : D ≤ 2 * ∑ i, x i := by
-    linarith [hdev, h3, h4m]
-  have hQeq : D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i)
-      = D * (D ^ n / ((n : ℝ) ^ n * ∏ i, x i)) := by
-    rw [pow_succ']
-    ring
-  have habs2 : |D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) - D|
-      ≤ D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) + D := by
-    rw [abs_le]
-    constructor <;> linarith
-  have hnpos : 0 < n := lt_of_lt_of_le (by norm_num : (0 : ℕ) < 2) hn
-  have hS : 0 < ∑ i, x i :=
-    Finset.sum_pos' (fun i _ => (hx i).le) ⟨⟨0, hnpos⟩, Finset.mem_univ _, hx _⟩
-  have hDn : D ^ n ≤ (2 * ∑ i, x i) ^ n := pow_le_pow_left₀ hD.le hDle n
-  have hu1 : 0 ≤ D ^ n / ((n : ℝ) ^ n * ∏ i, x i) :=
-    div_nonneg (pow_nonneg hD.le _) hNP.le
-  have h2 : D ^ n / ((n : ℝ) ^ n * ∏ i, x i)
-      ≤ (2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i) := by
-    rw [div_le_iff₀ hNP, div_mul_cancel₀ _ hNP.ne']
-    exact hDn
-  have h1 : D * (D ^ n / ((n : ℝ) ^ n * ∏ i, x i)) + D
-      ≤ (2 * ∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i))
-        + 2 * ∑ i, x i := by
-    have hDa : D * (D ^ n / ((n : ℝ) ^ n * ∏ i, x i))
-        ≤ (2 * ∑ i, x i) * (D ^ n / ((n : ℝ) ^ n * ∏ i, x i)) :=
-      mul_le_mul_of_nonneg_right hDle hu1
-    have h2S : (0 : ℝ) ≤ 2 * ∑ i, x i := by linarith
-    have hDb : (2 * ∑ i, x i) * (D ^ n / ((n : ℝ) ^ n * ∏ i, x i))
-        ≤ (2 * ∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i)) :=
-      mul_le_mul_of_nonneg_left h2 h2S
-    linarith
-  have hdist : 2 * (∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i) + 1)
-      = (2 * ∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i))
-        + 2 * ∑ i, x i := by ring
-  have key : |∑ i, x i - D| * (A * (n : ℝ) ^ n)
-      ≤ 2 * (∑ i, x i) * ((2 * ∑ i, x i) ^ n / ((n : ℝ) ^ n * ∏ i, x i) + 1) := by
-    have habschain : |∑ i, x i - D| * (A * (n : ℝ) ^ n)
-        = |D ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i) - D| := by
-      rw [hdev, abs_div, abs_of_pos hAN, div_mul_cancel₀ _ hAN.ne']
-    rw [habschain, hdist]
-    linarith [habs2, hQeq, h1]
-  rw [le_div_iff₀ hAN]
-  exact key
+    (hn : 2 ≤ n) {D : ℝ} (hD : 0 < D) (hroot : stableswapResidual A x D = 0) :
+    0 ≤ ∑ i, x i - D ∧
+      ∑ i, x i - D
+        ≤ ((∑ i, x i) ^ (n + 1) / ((n : ℝ) ^ n * ∏ i, x i)) / (A * (n : ℝ) ^ n) := by
+  have hN : (0 : ℝ) < (n : ℝ) ^ n := pow_pos (Nat.cast_pos.2 (by omega)) n
+  have hNP : 0 < (n : ℝ) ^ n * ∏ i, x i := mul_pos hN (Finset.prod_pos fun i _ ↦ hx i)
+  have hle := (stableswap_root_mem_limits hA.le x hx hn hD hroot).2
+  refine ⟨sub_nonneg.2 hle, ?_⟩
+  rw [stableswap_sum_deviation hA x hx hn hroot]
+  refine div_le_div_of_nonneg_right ?_ (mul_pos hA hN).le
+  exact (sub_le_self _ hD.le).trans
+    (div_le_div_of_nonneg_right (pow_le_pow_left₀ hD.le hle _) hNP.le)
 
 end DeFi
 

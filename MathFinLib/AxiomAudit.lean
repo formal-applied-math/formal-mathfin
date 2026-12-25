@@ -5996,6 +5996,10 @@ over the second-maturity forward `fxForward S₁ r δ (T − t₁)`. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.stableswap_two_zero_swap_preserves
 
+/-- info: 'MathFinLib.DeFi.stableswap_root_mem_limits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in
+#print axioms MathFinLib.DeFi.stableswap_root_mem_limits
+
 /-- info: 'MathFinLib.DeFi.stableswap_sum_deviation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.DeFi.stableswap_sum_deviation

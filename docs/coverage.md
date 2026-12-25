@@ -10269,9 +10269,10 @@ At `A = 0` the equation is `D^n = n^n·∏xᵢ`, the whitepaper's constant-produ
 the constant product), and the library's constant-product swap keeps the point on the same
 `A = 0` surface (`stableswap_two_zero_swap_preserves`) — the bridge to the constant-product
 pool. For `A > 0` the root's deviation from the constant-sum value `∑xᵢ` is exactly
-`(D^{n+1}/(n^n·∏xᵢ) − D)/(A·n^n)` (`stableswap_sum_deviation`), at most an explicit
-`A`-independent constant over `A·n^n` once `A·n^n ≥ 2` (`stableswap_sum_deviation_le`) — the
-whitepaper's constant-sum limit. The corpus counts go 1575 to 1576, full 1537 to 1538.
+`(D^{n+1}/(n^n·∏xᵢ) − D)/(A·n^n)` (`stableswap_sum_deviation`). For every `A ≥ 0` the root lies
+between the two limits, `n^n·∏xᵢ ≤ D^n` and `D ≤ ∑xᵢ` (`stableswap_root_mem_limits`), so for
+`A > 0` the deviation is nonnegative and at most `(∑xᵢ)^{n+1}/(n^n·∏xᵢ)` over `A·n^n`
+(`stableswap_sum_deviation_le`): the whitepaper's constant-sum limit.
 
 Not proved: the whitepaper's iterative solution for `D` (its convergence is reported
 empirically there; uniqueness and existence here make the value it hunts well defined), the
