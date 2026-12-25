@@ -289,7 +289,8 @@ theorem es_contribution_derivative_zero {ι κ : Type*} [Fintype ι] [Fintype κ
       ∀ s : EuclideanSpace ℝ κ → ι → ℝ,
         (∀ v : EuclideanSpace ℝ κ,
           s v ∈ worstScenarios (fun L ↦ expectedShortfall L P α) (v ᵥ* X)) →
-        HasFDerivAt (fun v ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ)) 0 w :=
+        HasFDerivAt
+          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ)) 0 w :=
   ae_exists_contribution_eq_expectedShortfall P hα X
 
 end

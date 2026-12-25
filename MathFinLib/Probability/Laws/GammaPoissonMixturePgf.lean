@@ -138,7 +138,7 @@ theorem integral_integral_pow_poissonMeasure_gammaMeasure {a r z : ℝ} (ha : 0 
   rw [← mgf_id_gammaMeasure ha hr (show z - 1 < r by linarith)]
   refine integral_congr_ae ?_
   filter_upwards [hpos] with lam hlam
-  rw [PoissonPgf.integral_pow_poissonMeasure, Real.coe_toNNReal _ hlam, mul_comm lam]
+  rw [PoissonPgf.integral_pow_poissonMeasure, Real.coe_toNNReal _ hlam, id_eq, mul_comm lam]
 
 /-- **Sector pgf, negative-binomial-style `p`-form.** With `β > 0` the mixture scale and
 `p = β / (1 + β)`, the sector pgf is `((1 − p) / (1 − p·z)) ^ a`, matching the CreditRisk+

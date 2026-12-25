@@ -243,7 +243,7 @@ theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : M
     (fun _ ↦ ae_of_all _ fun _ ↦ Ioo_subset_Icc_self (Phi_mem_Ioo _)) hU hUind
     (hFε.comp (φ := fun x i ↦ Phi ((c i - √ρ * x) / √(1 - ρ)))
       (ψ := fun e (i : Fin n) ↦ Phi (e i)) (.of_eval hq)
-      (.of_eval fun i ↦ continuous_Phi.measurable.comp (measurable_pi_apply i))) Finset.univ
+      (.of_eval fun i ↦ (continuous_Phi.comp (continuous_apply i)).measurable)) Finset.univ
   simp only [Finset.mem_univ, iInter_true] at h
   simp_rw [hev]
   exact h.trans (hF.integral_comp

@@ -603,6 +603,8 @@ theorem marshallOlkin_firstToDefault_survival (hrate : ∀ i, 0 < rate i)
   have hset : {ω | t < min (min (T 0 ω) (T 2 ω)) (min (T 1 ω) (T 2 ω))}
       = {ω | t < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)} := by
     ext ω
+    change t < min (min (T 0 ω) (T 2 ω)) (min (T 1 ω) (T 2 ω))
+      ↔ t < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)
     exact lt_min_iff
   rw [hset, marshallOlkin_survival hrate hT hind ht ht, max_self]
   congr 1

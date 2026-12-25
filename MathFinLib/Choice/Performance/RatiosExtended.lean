@@ -281,8 +281,9 @@ theorem performanceRatios_leverage {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : 
     rwa [show c * h + (h - c * h) = h by ring] at this
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · have hv : Var[fun ω ↦ rf + c * (R ω - rf); P] = c ^ 2 * Var[R; P] := by
-      rw [variance_const_add ((hR.aestronglyMeasurable.sub aestronglyMeasurable_const).const_mul c),
-        variance_const_mul, variance_sub_const hR.aestronglyMeasurable]
+      have hm : AEStronglyMeasurable (fun ω ↦ c * (R ω - rf)) P :=
+        (hR.sub (integrable_const rf)).aestronglyMeasurable.const_mul c
+      rw [variance_const_add hm, variance_const_mul, variance_sub_const hR.aestronglyMeasurable]
     simp only [sharpe, sharpeRatio]
     rw [hmean, hv, hsd, haff]
   · have hdd : ∫ ω, max (τ - (τ + c * (R ω - τ))) 0 ^ 2 ∂P

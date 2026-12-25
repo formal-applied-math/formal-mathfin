@@ -230,8 +230,12 @@ theorem executionCost_eq_add {η c T X_0 : ℝ} (hη : 0 < η) (hc : 0 < c) (hT 
   have hcross : ∫ t in (0 : ℝ)..T, (η * deriv x t * deriv w t + c * x t * w t) = 0 := by
     have hparts := (hx2.contDiffOn.absolutelyContinuousOnInterval (a := 0) (b := T)
       ).integral_deriv_mul_eq_sub hwac
-    have hw0 : w 0 = 0 := by simp only [hw, hy0, hx0, sub_self]
-    have hwT : w T = 0 := by simp only [hw, hyT, hxT, sub_self]
+    have hw0 : w 0 = 0 := by
+      change y 0 - almgrenChrissPath X_0 κ T 0 = 0
+      rw [hy0, hx0, sub_self]
+    have hwT : w T = 0 := by
+      change y T - almgrenChrissPath X_0 κ T T = 0
+      rw [hyT, hxT, sub_self]
     rw [hw0, hwT, mul_zero, mul_zero, sub_self] at hparts
     have hint : (fun t ↦ η * deriv x t * deriv w t + c * x t * w t)
         = fun t ↦ η * (deriv (deriv x) t * w t + deriv x t * deriv w t) := by
