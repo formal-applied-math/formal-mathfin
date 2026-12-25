@@ -273,9 +273,9 @@ alignment:
       status: full 7 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 110 statements
+      lean: 111 statements
       module: benchmarks/portfolio_and_performance.json
-      status: full 110 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 111 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: McNeil, Frey and Embrechts, Quantitative Risk Management (2015), with each entry's `reference`
       lean: 88 statements
