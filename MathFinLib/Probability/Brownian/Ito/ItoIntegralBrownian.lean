@@ -60,7 +60,6 @@ truncation, MSC 60H05, MSC 60J65
 
 open MathFinLib.FilteredIto.CommonIntegral
   (itoIntegralCLM itoIntegralCLM_norm itoIntegralCLM_simpleAssembly)
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
@@ -88,18 +87,20 @@ truncated Riemann–Itô sums. -/
 noncomputable def clampPath (B : ℝ≥0 → Ω → ℝ) (m : ℕ) (s : ℝ≥0) (ω : Ω) : ℝ :=
   clampM (m : ℝ) (B s ω)
 
-/-! ### Adaptedness of `B` to its own filtration -/
+/-! ### Adaptedness of the clamped path -/
 
+omit [IsProbabilityMeasure μ] in
 /-- `φ(B_t)` is `𝓕_t`-strongly measurable for measurable `φ`. -/
-lemma stronglyMeasurable_comp_eval {φ : ℝ → ℝ}
+lemma stronglyMeasurable_comp_eval (hB : IsFilteredPreBrownian B ℱ μ) {φ : ℝ → ℝ}
     (hφ : Measurable φ) (t : ℝ≥0) :
     StronglyMeasurable[ℱ t] (fun ω ↦ φ (B t ω)) :=
-  (hφ.comp (stronglyAdapted_ℱ t).measurable).stronglyMeasurable
+  (hφ.comp (hB.stronglyAdapted t).measurable).stronglyMeasurable
 
+omit [IsProbabilityMeasure μ] in
 /-- The clamped path is adapted: `clamp_m(B_t)` is `𝓕_t`-strongly measurable. -/
-lemma stronglyMeasurable_clampPath (m : ℕ) (t : ℝ≥0) :
+lemma stronglyMeasurable_clampPath (hB : IsFilteredPreBrownian B ℱ μ) (m : ℕ) (t : ℝ≥0) :
     StronglyMeasurable[ℱ t] (clampPath B m t) :=
-  stronglyMeasurable_comp_eval (measurable_clampM m) t
+  stronglyMeasurable_comp_eval hB (measurable_clampM m) t
 
 omit mΩ in
 /-- The clamped path is bounded by `m`. -/
@@ -209,7 +210,7 @@ lemma memLp_riemannσ_brownian (T : ℝ≥0) (n : ℕ) :
   unfold riemannσ
   refine memLp_finsetSum _ fun k _ ↦ ?_
   exact ItoIsometryAdapted.memLp_adapted_mul_increment hB
-    (unifPart_mono T n (Nat.le_succ k)) (stronglyAdapted_ℱ _).measurable
+    (unifPart_mono T n (Nat.le_succ k)) (hB.stronglyAdapted _).measurable
     (memLp_eval hB (unifPart T n k))
 
 omit [IsProbabilityMeasure μ] in
@@ -217,7 +218,7 @@ omit [IsProbabilityMeasure μ] in
 `clampPath B m`. -/
 lemma memLp_riemannσ_clampPath (T : ℝ≥0) (n m : ℕ) :
     MemLp (riemannσ (B := B) (clampPath B m) T n) 2 μ :=
-  memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval (stronglyMeasurable_clampPath m)
+  memLp_riemannσ hB.toIsPreBrownianReal (stronglyMeasurable_clampPath hB m)
       (abs_clampPath_le m) T n
 
 /-- **The CLM evaluated on `stepσ` is the `θ`-Riemann sum's `L²` class.** -/
@@ -226,7 +227,7 @@ lemma itoIntegralCLM_stepσ {θ : ℝ≥0 → Ω → ℝ}
     {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (n : ℕ) :
     itoIntegralCLM hB T
         (simpleAssemblyT (μ := μ) T ℱ (stepσ hadap hbdd T n))
-      = (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+      = (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
         (riemannσ (B := B) θ T n) := by
   refine (itoIntegralCLM_simpleAssembly hB T (stepσ hadap hbdd T n)).trans ?_
   exact (MemLp.toLp_eq_toLp_iff _ _).mpr
@@ -246,8 +247,8 @@ lemma integral_truncRiemann_sub_sq (T : ℝ≥0) (n m : ℕ) :
               * (B (unifPart T n (k + 1)) ω - B (unifPart T n k) ω)) ^ 2)
       from funext fun ω ↦ congrArg (· ^ 2) (riemannσ_sub (B := B) (clampPath B m) B T n ω)]
   refine ito_isometry_discrete hB (unifPart_mono T n)
-    (fun k ↦ ((measurable_clampM _).comp (stronglyAdapted_ℱ _).measurable).sub
-      (stronglyAdapted_ℱ _).measurable)
+    (fun k ↦ ((measurable_clampM _).comp (hB.stronglyAdapted _).measurable).sub
+      (hB.stronglyAdapted _).measurable)
     (fun k ↦ MemLp.sub ?_ (memLp_eval hB (unifPart T n k)))
   exact MemLp.of_bound ((measurable_clampM (m : ℝ)).comp
       (hB.measurable_eval _)).aestronglyMeasurable (m : ℝ)
@@ -362,12 +363,12 @@ theorem itoIntegralCLM_brownian (T : ℝ≥0) :
     AddMonoidHomClass.isometry_of_norm _ (itoIntegralCLM_norm hB T)
   set x : ℕ → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
     fun n ↦ simpleAssemblyT (μ := μ) T ℱ
-      (stepσ (stronglyMeasurable_clampPath (M n)) (abs_clampPath_le (M n)) T n)
+      (stepσ (stronglyMeasurable_clampPath hB (M n)) (abs_clampPath_le (M n)) T n)
     with hxdef
   have hax : ∀ n, itoIntegralCLM hB T (x n)
       = (memLp_riemannσ_clampPath hB T n (M n)).toLp
           (riemannσ (B := B) (clampPath B (M n)) T n) :=
-    fun n ↦ itoIntegralCLM_stepσ hB (stronglyMeasurable_clampPath (M n))
+    fun n ↦ itoIntegralCLM_stepσ hB (stronglyMeasurable_clampPath hB (M n))
       (abs_clampPath_le (M n)) T n
   have hxCauchy : CauchySeq x := by
     have haC : CauchySeq (fun n ↦ itoIntegralCLM hB T (x n)) := by

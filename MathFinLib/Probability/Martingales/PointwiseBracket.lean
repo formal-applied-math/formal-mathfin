@@ -127,7 +127,7 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal
 open ItoIntegralL2 ItoIsometryAdapted
 open MathFinLib.FilteredIto.CommonL2 (memLp_itoSimple)
-open ItoIntegralAgainstMartingale LpMulIsometry ItoIntegralBrownian
+open ItoIntegralAgainstMartingale LpMulIsometry
 
 namespace PointwiseBracket
 

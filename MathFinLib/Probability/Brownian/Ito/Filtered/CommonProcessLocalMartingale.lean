@@ -50,7 +50,7 @@ theorem itoSimpleProcess_pathContinuous
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (V : SimpleProcess ℝ ℱ) (ω : Ω) :
     Continuous fun t : ℝ≥0 ↦ itoSimpleProcess B V t ω := by
-  simp_rw [fun t ↦ itoSimpleProcess_apply V t ω, Finsupp.sum]
+  simp_rw [fun t ↦ itoSimpleProcess_apply (B := B) V t ω, Finsupp.sum]
   refine continuous_finsetSum _ fun p _ ↦ ?_
   refine continuous_const.mul (Continuous.sub ?_ ?_)
   · exact (hBcont ω).comp (continuous_const.min continuous_id)

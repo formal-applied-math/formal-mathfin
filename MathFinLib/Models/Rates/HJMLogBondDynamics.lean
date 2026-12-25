@@ -91,7 +91,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 integral process stops at `u`. -/
 theorem itoProcessCLM_sub_restrictAfterCLM (T t u : ℝ≥0) (htT : t ≤ T)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    itoProcessCLM hB T t
+    itoProcessCLM hB T t (φ - restrictAfterCLM T u φ)
       = itoProcessCLM hB T (min u t) φ := by
   set R := restrictAfterCLM T u φ
   have hafter : ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≤ u → R p = 0 := by

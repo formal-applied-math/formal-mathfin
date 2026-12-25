@@ -172,7 +172,7 @@ frozen increments assemble into the elementary integral of `stepσ`. -/
 theorem sum_freezingDefect {n : ℕ} (hn : n ≠ 0) :
     ∑ k ∈ (Finset.range n).attach, freezingDefect hB T hadap hcont hbdd n k
       = itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
-        - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+        - (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
           (riemannσ (B := B) σ T n) := by
   simp only [freezingDefect_eq]
   rw [Finset.sum_sub_distrib, Finset.sum_attach (Finset.range n) fun k ↦
@@ -190,7 +190,7 @@ theorem sum_freezingDefect {n : ℕ} (hn : n ≠ 0) :
 theorem sum_norm_sq_freezingDefect {n : ℕ} (hn : n ≠ 0) :
     ∑ k ∈ (Finset.range n).attach, ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2
       = ‖itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
-          - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+          - (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
             (riemannσ (B := B) σ T n)‖ ^ 2 := by
   rw [← sum_freezingDefect hB T hadap hcont hbdd hn,
     norm_sum_sq_of_pairwise_inner_eq_zero _ _
@@ -205,7 +205,7 @@ theorem tendsto_sum_norm_sq_freezingDefect :
       ‖freezingDefect hB T hadap hcont hbdd n k‖ ^ 2) atTop (𝓝 0) := by
   have hnorm : Tendsto (fun n ↦
       ‖itoIntegralCLM hB T (processToLp T hadap hcont hbdd)
-        - (memLp_riemannσ hB.toIsPreBrownianReal hB.measurable_eval hadap hbdd T n).toLp
+        - (memLp_riemannσ hB.toIsPreBrownianReal hadap hbdd T n).toLp
           (riemannσ (B := B) σ T n)‖)
       atTop (𝓝 0) := by
     simpa [norm_sub_rev] using tendsto_iff_norm_sub_tendsto_zero.1

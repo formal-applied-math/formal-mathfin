@@ -41,24 +41,23 @@ open ItoIntegralL2
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
-    {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **A deterministic drift does not change the filtration**: `u ↦ W_u + c(u)` generates the
 filtration of `W`. -/
 theorem natFiltration_add_const (hWmeas : ∀ t, Measurable (W t)) (c : ℝ≥0 → ℝ) :
     natFiltration (B := fun u ω ↦ W u ω + c u) (fun u ↦ (hWmeas u).add_const (c u))
-      = ℱ := by
+      = natFiltration hWmeas := by
   have hm (u : ℝ≥0) : Measurable fun ω ↦ W u ω + c u := (hWmeas u).add_const _
   refine le_antisymm (fun t ↦ ?_) fun t ↦ ?_
   · refine iSup₂_le fun s hs ↦ Measurable.comap_le ?_
-    exact ((stronglyAdapted_ℱ s).mono
-      (ℱ.mono hs)).measurable.add_const _
+    exact ((stronglyAdapted_natFiltration hWmeas s).mono
+      ((natFiltration hWmeas).mono hs)).measurable.add_const _
   · refine iSup₂_le fun s hs ↦ Measurable.comap_le ?_
     have h := ((stronglyAdapted_natFiltration hm s).mono
       ((natFiltration hm).mono hs)).measurable.sub_const (c s)
     simpa only [add_sub_cancel_right] using h
 
-variable [IsProbabilityMeasure μ]
+variable [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- **The density of a constant is Wald's exponential.** `Z_H(θ) = exp(−θ W_H − θ² H/2)` almost
 surely. -/
