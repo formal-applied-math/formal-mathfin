@@ -20,7 +20,7 @@ martingale of the filtration completed by the null sets.
 
 ## Main definitions
 
-* `restrictHorizon`: the restriction of a class on the half-line to `(0, T]`.
+* `restrictToBand`: the restriction of a class on the half-line to `(0, T]`.
 
 ## Main results
 
@@ -63,20 +63,20 @@ theorem trimMeasureT_le [SFinite μ] (T : ℝ≥0) :
   exact Measure.restrict_le_self
 
 /-- The restriction to `(0, T]` of a square-integrable predictable class on the half-line. -/
-def restrictHorizon (T : ℝ≥0) (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
+def restrictToBand (T : ℝ≥0) (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
     Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   ((Lp.memLp f).mono_measure (trimMeasureT_le T)).toLp f
 
 /-- **Up to `T`, the integral on the half-line reads the integrand on `(0, T]` only.** -/
 theorem itoProcessL2Inf_eq_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ) {t T : ℝ≥0}
     (htT : t ≤ T) (f : Lp ℝ 2 ((timeMeasure.prod μ).trim ℱ.predictable_le_prod)) :
-    itoProcessL2Inf hB t f = itoProcessCLM hB T t (restrictHorizon T f) := by
+    itoProcessL2Inf hB t f = itoProcessCLM hB T t (restrictToBand T f) := by
   have hs : MeasurableSet[ℱ.predictable] (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
     measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ
-  have hP : bandExtend T ℱ (restrictHorizon T f) = indicatorLpTwoCLM hs f :=
+  have hP : bandExtend T ℱ (restrictToBand T f) = indicatorLpTwoCLM hs f :=
     ((indicatorLpTwoCLM_eq_iff hs).2 ((bandExtend_coeFn T ℱ _).trans
       (indicator_band_ae_eq T ℱ (MemLp.coeFn_toLp _)))).symm
-  change _ = itoProcessL2Inf hB t (bandExtend T ℱ (restrictHorizon T f))
+  change _ = itoProcessL2Inf hB t (bandExtend T ℱ (restrictToBand T f))
   rw [hP]
   -- both sides are continuous in `f`, so take `f` simple: it lives on some `(0, N]` with `T ≤ N`
   refine (simpleAssembly_denseRange (μ := μ) (ℱ := ℱ)).induction_on f
@@ -117,7 +117,7 @@ theorem exists_continuous_martingale_itoProcessL2Inf (hB : IsFilteredPreBrownian
       (∀ ω, Continuous fun t ↦ N t ω) ∧ (∀ ω, N 0 ω = 0) ∧
       ∀ t ≤ (n : ℝ≥0), N t =ᵐ[μ] itoProcessL2Inf hB t f := by
     obtain ⟨Z, hZa, hZc, hZ⟩ :=
-      exists_continuous_version_itoContinuousMod hB hBc (restrictHorizon (n : ℝ≥0) f)
+      exists_continuous_version_itoContinuousMod hB hBc (restrictToBand (n : ℝ≥0) f)
     have hZt (t : ℝ≥0) (ht : t ≤ n) : Z t =ᵐ[μ] itoProcessL2Inf hB t f := by
       rw [itoProcessL2Inf_eq_itoProcessCLM hB ht]
       exact (hZ.mono fun ω h ↦ h t ht).trans (itoContinuousMod_modification hB n hBc _ ht)

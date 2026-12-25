@@ -127,7 +127,6 @@ price of risk itself, stopped at the horizon.
 | `drift_slice_energy_eq`, `drift_slice_sq_integrable` | `FilteredIto.CommonPredictable.integral_setIntegral_sq_simple_sub` and `integrable_sq_simple_sub`, for any filtration. |
 | `memLp_slice` | Same name in `FilteredIto.CommonPredictable`, for any filtration. |
 | `setIntegral_expDrift_tail hB hBmeas` | `setIntegral_expDrift_tail hB`, with `hB : IsFilteredPreBrownian B ℱ μ` for any filtration. |
-| `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM` | `WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT` |
 
 ### Martingale representation
 
@@ -147,7 +146,7 @@ and statements and are the case of one driver.
 | `trim_eq_of_density_kernel_eq_zero` | `trim_eq_of_vectorMartingales_withDensity` |
 | `ae_mul_eq_zero_of_orthogonal_increments` | `ae_sum_mul_eq_zero_of_orthogonal_increments` |
 | `exists_itoIntegral_eq_condExp_sub_one`, `setIntegral_itoIntegral_mul_increment_eq_zero`, `memLp_of_martingale_increment` | Removed. They were steps of the one-driver proof. |
-| `IsBrownianFamily.itoSimple_rotation`, `IsBrownianFamily.itoSimpleLp_rotation` | `IsBrownianFamily.itoIntegralCLMT_linearCombination` |
+| `IsBrownianFamily.itoSimple_rotation`, `IsBrownianFamily.itoSimpleLp_rotation` | `IsBrownianFamily.itoIntegralCLM_linearCombination` |
 | `integral_withDensity_ofReal_eq`, `integrable_withDensity_ofReal_iff` | Mathlib's `integral_withDensity_eq_integral_toReal_smul₀` and `integrable_withDensity_iff_integrable_smul₀'`. |
 | module `Probability.Brownian.WienerExponentialTotality` | `Probability.Brownian.VectorExponentialTotality` |
 
@@ -556,6 +555,41 @@ here were in `Probability.Brownian.Ito`.
 | `ItoIntegralBrownian.eval_zero_ae hB hBmeas` | Mathlib's `hB.eval_zero_ae_eq_zero` |
 | `BlackScholes.AmericanPut.Stopping.brownianAugFiltration`, `brownianFiltration_le_aug` | Removed. The local martingales of the American put are stated for `brownianFiltration`. |
 
+### One Itô integral
+
+The library had the Itô integral twice: for a Brownian motion on its own filtration, and for a
+Brownian motion relative to any filtration. The second is the one that stays, and the first is its
+instance: with `hB : IsPreBrownianReal B μ` and `hBmeas : ∀ t, Measurable (B t)`, write
+`hB.isFilteredPreBrownian hBmeas` where the general statement asks for
+`hB : IsFilteredPreBrownian B ℱ μ`. The arguments `hBmeas` are gone, since a filtered Brownian motion
+is adapted: `itoIntegralCLM hB T hBmeas φ` is now `itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T φ`.
+All modules named here were in `Probability.Brownian.Ito`. Short names are the same unless a row says
+otherwise.
+
+| Earlier API (module) | Current API |
+|---|---|
+| `FilteredIto.CommonIntegral.itoIntegralCLMT` and every name containing `itoIntegralCLMT` | `itoIntegralCLM` in the same place. |
+| `ItoIntegralCLM.*` (`ItoIntegralCLM`) | `FilteredIto.CommonIntegral.*`; `itoIntegralCLM_simpleAssemblyHorizon` and `bandExtend_simpleAssemblyHorizon` end in `simpleAssembly`. |
+| `ItoIntegralCLM.restrictToBand`, `restrictToBand_coeFn`, `monoMeasureLp` | `FilteredIto.CommonProcessGeneral.restrictToBand`, with `MemLp.coeFn_toLp`. |
+| `ItoIntegralL2.itoIntegralL2`, `itoIntegralL2_norm`, `itoIntegralL2_simpleAssembly`, `simpleAssembly_denseRange` | `FilteredIto.CommonIntegral.*` |
+| `ItoIntegralProcessGeneral.*` (`ItoIntegralProcessGeneral`, `ItoIntegralProcessIsometry`) | `FilteredIto.CommonProcessGeneral.*`; `itoProcess_isMartingale` is `itoProcess_martingale`. |
+| `ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`, `overlap_truncate_eq_truncate_overlap` | Same names in `ItoIntegralL2`. |
+| `ItoIntegralProcessGeneral.setIntegral_Ioc_prod_add`, `clm_band_energy` | Removed. `FilteredIto.CommonProcessGeneral.itoProcessCLM_norm_sq` gives the energy up to a time. |
+| `ItoIntegralProcessContinuousModification.*` | `FilteredIto.CommonContinuous.*` |
+| `itoIntegralCLM_smulAdapted`, `itoIntegralCLM_smul_of_memLp`, `itoIntegralCLM_restrictAfterCLM`, `itoProcessCLM_eq_zero_of_vanishes_before` and the other lemmas of `ItoIntegralLocality` | Same names in `FilteredIto.CommonLocality`. |
+| `ItoIntegralProcessL2Infinite.itoProcessL2Inf`, `itoProcessL2Inf_eq_itoProcessCLM`, `condExp_itoSimple_eq` (`ItoIntegralProcessL2Inf`, `ItoIntegralProcessL2Infinite`) | `FilteredIto.CommonProcessGeneral.*`, the second in `Filtered.ItoHalfLine`; the clamped simple processes `clampSP` and their lemmas are removed. |
+| `ItoLocalMartingaleInfinite.exists_continuous_martingale_modification_infinite`, `exists_continuous_localMartingale_modification_infinite`, `horizonProc`, `gluedProc` | `FilteredIto.CommonProcessGeneral.exists_continuous_martingale_itoProcessL2Inf`; it is a local martingale by `Martingale.IsLocalMartingale`. |
+| `ItoIntegralProcessLocalMartingaleGeneral.augFiltration hBmeas μ` | `ItoLocalMartingale.nullAugmentation (natFiltration hBmeas) μ` |
+| `FilteredIto.CommonQv.*` | `tendsto_weighted_qv_process`, `tendsto_weighted_qv_process_of_ae_continuous`, `integral_adapted_mul_centered_sq` and the rest in the namespace `MathFinLib`, for any filtration. |
+| `FilteredIto.CommonPairing.AdaptedAt` and its lemmas, `CommonL2.adaptedAt_of_measurable` | Mathlib's `Measurable[ℱ t]`; for the Brownian motion, `IsFilteredPreBrownian.measurable_eval_of_le`. |
+
+The theorems that took a Brownian motion on its own filtration take any filtration now, with the
+same names: the integral against an Itô integral, the bracket and its compensator, Riemann sums,
+the characterisation of the stochastic integral, stochastic Fubini, Girsanov's theorem with an
+adapted or predictable drift and under Novikov's condition, `pricePath`, `pricePathDrift`,
+`gainsDrift` and `discounted_isEMM_of_novikov`. Martingale representation and what rests on it need
+the Brownian filtration and keep it.
+
 ### Corpus entries that were removed
 
 | Entry | Now |
@@ -620,7 +654,7 @@ the versions for a square-integrable density are gone.
 | `BlackScholes.trim_eq_of_isPricingMeasure`, `existsUnique_pricingLaw`, `existsUnique_localPricingLaw`, `price_eq_of_isPricingMeasure` with `0 < S_0`, `0 < σ` | Same names with `S_0 ≠ 0`, `σ ≠ 0`. |
 | `ZTconst`, `ae_ZTconst_eq_wald` | `ZTpred` at the constant, and `ZTpred_const_ae_eq`. |
 | `market_asset_eq_girsanovDriver` | `Contracts.BlackScholes.pathAssets_eq_girsanovDriver` |
-| `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLMT_const`; the energy of a constant is `setIntegral_const`. |
+| `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLM_const`; the energy of a constant is `setIntegral_const`. |
 
 ### Geometric Brownian motion
 
