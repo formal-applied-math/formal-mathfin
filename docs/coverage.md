@@ -1579,7 +1579,7 @@ determined by finite values of its Laplace transform on `(0, 2)`
 recursion in `Probability/Jumps/PoissonCounting` now holds for every real shape.
 
 Not proved: the Markov property and the joint law at several dates, uniqueness of the pricing
-measure, and the case `β ≥ 1`. Corpus counts: 1575 → 1576 entries (1537 → 1538 full).
+measure, and the case `β ≥ 1`.
 
 ### Pathwise uniqueness for diffusions in the unit ball (2026-12-24)
 
