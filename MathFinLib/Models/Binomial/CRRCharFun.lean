@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Models.Binomial.DriftLimit
+public import MathFinLib.Probability.Analysis.CallPayoff
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Probability.Gaussian.GaussianMoments
@@ -34,11 +35,13 @@ The crux is `crr_charFun_pow_tendsto`. The argument:
 
 * Since the per-step value `±σ√Δt` is real, `φₙ(t) = cos θₙ + i (2pₙ−1) sin θₙ`
   with `θₙ = σ √(T/n) · t` real (`crrStepCharFun_eq`).
-* `n (φₙ − 1) → i t (r−σ²/2)T − ½ t²σ²T =: L`, splitting real/imag parts:
+* `(φₙ − 1) / (T/n) → i t (r−σ²/2) − ½ t²σ²` (`tendsto_crrStepCharFun_sub_one_div`),
+  splitting real/imag parts:
   - real: `n (cos θₙ − 1) = ((cos θₙ−1)/θₙ²)·(n θₙ²) → (−½)·σ²t²T`, since
     `n θₙ² = σ² t² T` exactly and `(cos u−1)/u² → −½`;
   - imag: `n (2pₙ−1) sin θₙ = [n(2pₙ−1)σ√(T/n)]·t·(sin θₙ/θₙ) → (r−σ²/2)T·t`,
     feeding `crr_drift_limit_n` and `sin u/u → 1`.
+* So `n (φₙ − 1) → i t (r−σ²/2)T − ½ t²σ²T =: L`.
 * `φₙ(t)ⁿ = (1 + (φₙ−1))ⁿ → exp L` via Mathlib's
   `Complex.tendsto_one_add_pow_exp_of_tendsto`.
 
@@ -68,6 +71,8 @@ with the characteristic function of each row. It uses Mathlib's `charFun`, `char
 
 ## Main results
 
+* `tendsto_crrStepCharFun_sub_one_div`: for `σ, T > 0`, `(crrStepCharFun r σ T n t − 1) / (T / n)`
+  converges to `i (r − σ²/2) t − ½ σ² t²`.
 * `crr_charFun_pow_tendsto`: for `σ, T > 0`, `crrStepCharFun r σ T n t ^ n` converges to
   `exp(i t (r − σ²/2) T − ½ t² σ² T)`; `crr_charFun_pow_tendsto_gaussian` states the limit as
   the characteristic function of the Gaussian.
@@ -161,7 +166,7 @@ lemma crrStepCharFun_eq (r σ T : ℝ) (n : ℕ) (t : ℝ) :
   push_cast
   ring
 
-/-! ### The two scalar limits feeding the exponent `L` -/
+/-! ### The rescaled angle and the cosine limit -/
 
 variable {σ T r : ℝ}
 
@@ -206,31 +211,41 @@ lemma tendsto_n_mul_cos_sub_one (hσ : 0 < σ) (hT : 0 < T) {t : ℝ} (ht : t �
   field_simp
   ring
 
-/-- **Imaginary part of `n(φₙ−1)`**: `n (2pₙ−1) sin θₙ → (r − σ²/2) T t`, with
-`θₙ = σ√(T/n) t`. Feeds `crr_drift_limit_n` and `sin u/u → 1`. -/
-private lemma tendsto_n_mul_two_p_sub_one_mul_sin
-    (hσ : 0 < σ) (hT : 0 < T) {t : ℝ} (ht : t ≠ 0) :
-    Tendsto (fun n : ℕ ↦
-      (n : ℝ) * (2 * crrProb r σ T n - 1) * Real.sin (σ * Real.sqrt (T / n) * t))
-      atTop (𝓝 ((r - σ ^ 2 / 2) * T * t)) := by
-  have hθ := tendsto_crrAngle_punctured hσ hT ht
-  have h_sin : Tendsto (fun n : ℕ ↦
-      Real.sin (σ * Real.sqrt (T / n) * t) / (σ * Real.sqrt (T / n) * t))
-      atTop (𝓝 1) := Real.tendsto_sin_div_nhdsNE_zero.comp hθ
-  have h_dt : Tendsto (fun n : ℕ ↦
-      (n : ℝ) * (2 * crrProb r σ T n - 1) * σ * Real.sqrt (T / n) * t)
-      atTop (𝓝 ((r - σ ^ 2 / 2) * T * t)) := (crr_drift_limit_n (r := r) hσ hT).mul_const t
-  have h_prod := h_dt.mul h_sin
-  rw [mul_one] at h_prod
-  refine h_prod.congr' ?_
-  filter_upwards [Filter.eventually_ge_atTop 1] with n hn
-  have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
-  have h_sqrt_pos : 0 < Real.sqrt (T / n) := Real.sqrt_pos.mpr (div_pos hT hn_pos)
-  have hθ_ne : σ * Real.sqrt (T / n) * t ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hσ.ne' h_sqrt_pos.ne') ht
-  field_simp
-
 /-! ### The characteristic-function convergence -/
+
+/-- **The increment of one step in the limit.** Let `σ, T > 0` and let `φₙ` be the characteristic
+function of the log return of one step under the risk-neutral probability. Then
+`(φₙ(t) − 1) / (T / n)` converges to `i (r − σ²/2) t − ½ σ² t²`.
+
+By `crrStepCharFun_eq` the real part is `(cos θₙ − 1) / (T / n)` (`tendsto_n_mul_cos_sub_one`). The
+imaginary part is `(2pₙ − 1) sin θₙ / (T / n)`; its limit is `crr_drift_limit_n` and
+`sin u / u → 1`. -/
+theorem tendsto_crrStepCharFun_sub_one_div (hσ : 0 < σ) (hT : 0 < T) (t : ℝ) :
+    Tendsto (fun n : ℕ ↦ (crrStepCharFun r σ T n t - 1) / ((T / n : ℝ) : ℂ)) atTop
+      (𝓝 (((r - σ ^ 2 / 2) * t : ℝ) * I - ((σ ^ 2 * t ^ 2 / 2 : ℝ) : ℂ))) := by
+  rcases eq_or_ne t 0 with rfl | ht
+  · simp [crrStepCharFun_eq]
+  have hA := (tendsto_n_mul_cos_sub_one hσ hT ht).div_const T
+  have hB := ((((crr_drift_limit_n (r := r) hσ hT).mul_const t).mul
+    (Real.tendsto_sin_div_nhdsNE_zero.comp (tendsto_crrAngle_punctured hσ hT ht))).div_const T)
+  have hAB := ((Complex.continuous_ofReal.tendsto _).comp hA).add
+    (((Complex.continuous_ofReal.tendsto _).comp hB).mul_const I)
+  refine (hAB.congr' ?_).trans_eq ?_
+  · filter_upwards [tendsto_nhdsWithin_iff.1 (tendsto_crrAngle_punctured hσ hT ht) |>.2] with n hn
+    have h1 : σ * √(T / n) * t ≠ 0 := hn
+    have h2 : (n : ℝ) * (2 * crrProb r σ T n - 1) * σ * √(T / n) * t *
+        (Real.sin (σ * √(T / n) * t) / (σ * √(T / n) * t)) =
+        n * ((2 * crrProb r σ T n - 1) * Real.sin (σ * √(T / n) * t)) := by
+      have h3 : √(T / n) ≠ 0 := fun h ↦ h1 (by simp [h])
+      field_simp
+    simp only [Function.comp_apply, h2, crrStepCharFun_eq]
+    push_cast [-Complex.ofReal_cos, -Complex.ofReal_sin]
+    rw [div_div_eq_mul_div]
+    ring
+  · rw [show -(σ ^ 2 * t ^ 2 * T) / 2 / T = -(σ ^ 2 * t ^ 2 / 2) by field_simp,
+      show (r - σ ^ 2 / 2) * T * t * 1 / T = (r - σ ^ 2 / 2) * t by field_simp]
+    push_cast
+    ring_nf
 
 /-- **CRR → BS characteristic-function convergence.** For `σ, T > 0`, the
 characteristic function of the `n`-step CRR risk-neutral log-return,
@@ -239,44 +254,25 @@ function `exp(i t (r − σ²/2) T − ½ t² σ² T)` — the charFun of
 `N((r − σ²/2) T, σ² T)`. This is the distributional heart of the
 Cox–Ross–Rubinstein → Black–Scholes convergence theorem.
 
-The increment is real-valued (`±σ√Δt`), so `φₙ = cos θₙ + i (2pₙ−1) sin θₙ`;
-`n (φₙ − 1) → L := i t (r−σ²/2)T − ½ t²σ²T` (real and imaginary parts via the
-two scalar limits above), and `φₙⁿ = (1 + (φₙ−1))ⁿ → exp L` by Mathlib's
+`n (φₙ − 1) → L := i t (r−σ²/2)T − ½ t²σ²T` is `T` times
+`tendsto_crrStepCharFun_sub_one_div`, and `φₙⁿ = (1 + (φₙ−1))ⁿ → exp L` by Mathlib's
 `Complex.tendsto_one_add_pow_exp_of_tendsto`. -/
 theorem crr_charFun_pow_tendsto (hσ : 0 < σ) (hT : 0 < T) (t : ℝ) :
     Tendsto (fun n : ℕ ↦ crrStepCharFun r σ T n t ^ n) atTop
       (𝓝 (Complex.exp (I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal t
         - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal t ^ 2 / 2))) := by
-  rcases eq_or_ne t 0 with rfl | ht
-  · -- `t = 0`: `φₙ = 1` and the exponent is `0`, so both sides are the constant `1`.
-    have hφ1 : ∀ n : ℕ, crrStepCharFun r σ T n 0 = 1 := by
-      intro n; rw [crrStepCharFun_eq]; simp
-    have h0 : I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal (0 : ℝ)
-        - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal (0 : ℝ) ^ 2 / 2 = 0 := by simp
-    simp only [hφ1, one_pow, h0, Complex.exp_zero]
-    exact tendsto_const_nhds
-  · -- `t ≠ 0`: `n (φₙ − 1) → L := i t (r−σ²/2)T − ½ t²σ²T`, then `(1 + (φₙ−1))ⁿ → exp L`.
-    have hA := tendsto_n_mul_cos_sub_one hσ hT ht
-    have hB := tendsto_n_mul_two_p_sub_one_mul_sin (r := r) hσ hT ht
-    have h_ng : Tendsto (fun n : ℕ ↦ (n : ℂ) * (crrStepCharFun r σ T n t - 1)) atTop
-        (𝓝 (I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal t
-          - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal t ^ 2 / 2)) := by
-      have h_sum := ((Complex.continuous_ofReal.tendsto _).comp hA).add
-        (((Complex.continuous_ofReal.tendsto _).comp hB).mul_const I)
-      rw [show (Complex.ofReal (-(σ ^ 2 * t ^ 2 * T) / 2)
-            + Complex.ofReal ((r - σ ^ 2 / 2) * T * t) * I)
-          = I * Complex.ofReal ((r - σ ^ 2 / 2) * T) * Complex.ofReal t
-            - Complex.ofReal (σ ^ 2 * T) * Complex.ofReal t ^ 2 / 2
-        from by push_cast; ring] at h_sum
-      refine h_sum.congr' (Eventually.of_forall fun n ↦ ?_)
-      simp only [Function.comp_apply, crrStepCharFun_eq]
-      push_cast [-Complex.ofReal_cos, -Complex.ofReal_sin]
-      ring
-    have h_pow := Complex.tendsto_one_add_pow_exp_of_tendsto
-      (g := fun n ↦ crrStepCharFun r σ T n t - 1) h_ng
-    refine h_pow.congr (fun n ↦ ?_)
-    show (1 + (crrStepCharFun r σ T n t - 1)) ^ n = crrStepCharFun r σ T n t ^ n
-    rw [show (1 : ℂ) + (crrStepCharFun r σ T n t - 1) = crrStepCharFun r σ T n t from by ring]
+  have h := ((tendsto_crrStepCharFun_sub_one_div (r := r) hσ hT t).const_mul (T : ℂ)).congr'
+    (f₂ := fun n : ℕ ↦ (n : ℂ) * (crrStepCharFun r σ T n t - 1)) ?_
+  · refine ((Complex.tendsto_one_add_pow_exp_of_tendsto h).congr fun n ↦ by
+      rw [add_sub_cancel]).trans_eq ?_
+    congr 2
+    push_cast
+    ring
+  · filter_upwards [eventually_gt_atTop 0] with n hn
+    have h1 : (T : ℂ) ≠ 0 := by exact_mod_cast hT.ne'
+    have h2 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+    push_cast
+    field_simp
 
 /-- **CRR → BS, Gaussian-characteristic-function form.** The same limit as
 `crr_charFun_pow_tendsto`, with the target written explicitly as the characteristic
@@ -366,7 +362,11 @@ This is the genuine distributional CLT for the binomial tree: the charFun-power
 convergence `crr_charFun_pow_tendsto_gaussian` is upgraded to weak convergence of
 probability measures by Lévy's continuity theorem
 (`ProbabilityMeasure.tendsto_of_tendsto_charFun`), using
-`charFun (convPow ν n) = (charFun ν)ⁿ` and `charFun (crrStepMeasure) = crrStepCharFun`. -/
+`charFun (convPow ν n) = (charFun ν)ⁿ` and `charFun (crrStepMeasure) = crrStepCharFun`.
+
+The whole path of the log-price converges in law too
+(`Contracts.Binomial.tendstoInDistribution_crr_logSpot`, `Models/Binomial/CRRInvariance.lean`);
+this theorem is about its value at `T`. -/
 theorem crr_tendsto_gaussian_inDistribution {r σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T)
     (hp : ∀ n, 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1) :
     Tendsto (fun n : ℕ ↦ crrRowProbMeasure r σ T n (hp n).1 (hp n).2) atTop
@@ -482,11 +482,8 @@ lemma tendsto_integral_put {r σ T S₀ K : ℝ} (hσ : 0 < σ) (hT : 0 < T) (hS
         ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal))) := by
   have hp (n : ℕ) : 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1 := crrProb_mem_Icc hna n
   have hcont : Continuous (fun x : ℝ ↦ max (K - S₀ * Real.exp x) 0) := by fun_prop
-  have hbound : ∀ x : ℝ, ‖max (K - S₀ * Real.exp x) 0‖ ≤ |K| := fun x ↦ by
-    rw [Real.norm_eq_abs, abs_of_nonneg (le_max_right _ _)]
-    calc max (K - S₀ * Real.exp x) 0
-        ≤ max K 0 := max_le_max (by nlinarith [mul_pos hS₀ (Real.exp_pos x)]) le_rfl
-      _ ≤ |K| := max_le (le_abs_self K) (abs_nonneg K)
+  have hbound : ∀ x : ℝ, ‖max (K - S₀ * Real.exp x) 0‖ ≤ |K| := fun x ↦
+    abs_put_payoff_le K (mul_pos hS₀ (Real.exp_pos x)).le
   have hconv := (ProbabilityMeasure.tendsto_iff_forall_integral_tendsto.mp
     (crr_tendsto_gaussian_inDistribution hσ hT hp))
     (BoundedContinuousFunction.ofNormedAddCommGroup _ hcont _ hbound)
@@ -513,9 +510,7 @@ theorem binomialPrice_put_tendsto_bs {r σ T S₀ K : ℝ} (hσ : 0 < σ) (hT : 
         ∂(gaussianReal ((r - σ ^ 2 / 2) * T) (σ ^ 2 * T).toNNReal))) := by
   have hp (n : ℕ) : 0 ≤ crrProb r σ T n ∧ crrProb r σ T n ≤ 1 := crrProb_mem_Icc hna n
   have hmeas : Measurable (fun y : ℝ ↦ max (K - y) 0) := by fun_prop
-  have hbd : ∀ y : ℝ, 0 < y → |max (K - y) 0| ≤ |K| := fun y hy ↦ by
-    rw [abs_of_nonneg (le_max_right _ _)]
-    exact (max_le_max (by linarith) le_rfl).trans (max_le (le_abs_self K) (abs_nonneg K))
+  have hbd (y : ℝ) (hy : 0 < y) : |max (K - y) 0| ≤ |K| := abs_put_payoff_le K hy.le
   refine ((tendsto_integral_put hσ hT hS₀ hna).const_mul (Real.exp (-(r * T)))).congr'
     (Filter.eventually_atTop.mpr ⟨1, fun n hn ↦ ?_⟩)
   change Real.exp (-(r * T)) * (∫ x, max (K - S₀ * Real.exp x) 0

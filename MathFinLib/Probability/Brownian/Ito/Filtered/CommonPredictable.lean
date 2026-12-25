@@ -16,11 +16,8 @@ measure-theoretic results: no Brownian or stochastic-calculus hypothesis occurs.
 
 ## Provenance
 
-Derived from the pinned local ItoIntegralCLM by derive-common-predictable.py.
-
-Copyright (c) 2026 Raphael Coelho. All rights reserved.
-Released under Apache 2.0 license as described in the upstream LICENSE.
-Adapted to an arbitrary filtration for this Heston project, 2026-10-18.
+The construction for the filtration of the Brownian motion itself is Raphael Coelho's. Granville Gu
+extended it to an arbitrary filtration, first for the Heston market.
 
 ## Main definitions
 
@@ -117,26 +114,16 @@ lemma uncurry_coe_smul (ℱ : Filtration ℝ≥0 mΩ) (c : ℝ) (V : SimpleProce
     Function.uncurry ⇑(c • V) = c • Function.uncurry ⇑V := by
   rw [SimpleProcess.coe_smul]; rfl
 
-/-- Rectangles generating the predictable sigma algebra of the given filtration. -/
-def predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
-    Set (Set (ℝ≥0 × Ω)) :=
-  ℱ.predictableRectangles
-
-lemma isPiSystem_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
-    IsPiSystem (predictableRect (mΩ := mΩ) ℱ) :=
-  (MeasureTheory.Filtration.isSetSemiring_predictableRectangles _).isPiSystem
-
-theorem generateFrom_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
-    MeasurableSpace.generateFrom (predictableRect (mΩ := mΩ) ℱ) =
+theorem generateFrom_predictableRectangles (ℱ : Filtration ℝ≥0 mΩ) :
+    MeasurableSpace.generateFrom ℱ.predictableRectangles =
       ℱ.predictable := by
-  let 𝓕 := ℱ
   apply le_antisymm
   ·
     apply MeasurableSpace.generateFrom_le
     rintro S (⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩)
     ·
-      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := 𝓕) hF₀
-    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) a b hF
+      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := ℱ) hF₀
+    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) a b hF
   ·
     apply MeasureTheory.measurableSpace_le_predictable_of_measurableSet
     · intro A hA
@@ -161,12 +148,11 @@ lemma trimMeasureT_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
       ((ItoIntegralL2.timeMeasure.prod μ).trim
         ℱ.predictable_le_prod).restrict
         (Set.Ioc 0 T ×ˢ Set.univ) := by
-  let 𝓕 := ℱ
-  show ((timeMeasureT T).prod μ).trim 𝓕.predictable_le_prod = _
+  show ((timeMeasureT T).prod μ).trim ℱ.predictable_le_prod = _
   unfold timeMeasureT
   rw [Measure.restrict_prod_eq_prod_univ,
-      ← MeasureTheory.restrict_trim 𝓕.predictable_le_prod _
-        (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ)]
+      ← MeasureTheory.restrict_trim ℱ.predictable_le_prod _
+        (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ)]
 
 lemma ae_fst_mem_Ioc_trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ∈ Set.Ioc 0 T := by
@@ -289,7 +275,7 @@ over every predictable set, for any finite predictable measure carried by `(0,T]
 theorem setIntegral_eq_zero_of_forall_rect (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
     {ν : @Measure (ℝ≥0 × Ω) ℱ.predictable}
     (hν : ∀ᵐ z ∂ν, z.1 ∈ Set.Ioc 0 T) {g : ℝ≥0 × Ω → ℝ} (hg_int : Integrable g ν)
-    (h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ, ∫ z in R, g z ∂ν = 0)
+    (h_orth : ∀ R ∈ ℱ.predictableRectangles, ∫ z in R, g z ∂ν = 0)
     (s : Set (ℝ≥0 × Ω)) (hs : MeasurableSet[ℱ.predictable] s) :
     ∫ z in s, g z ∂ν = 0 := by
   have h_total : ∫ z, g z ∂ν = 0 := by
@@ -299,15 +285,15 @@ theorem setIntegral_eq_zero_of_forall_rect (T : ℝ≥0) (ℱ : Filtration ℝ�
         simpa [Set.Ioc_self, ae_iff] using hν
       rw [h_zero]
       exact integral_zero_measure _
-    have hR : Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) ∈ predictableRect (mΩ := mΩ) ℱ :=
+    have hR : Set.Ioc 0 T ×ˢ (Set.univ : Set Ω) ∈ ℱ.predictableRectangles :=
       Or.inr ⟨0, T, pos_iff_ne_zero.2 hT, Set.univ, MeasurableSet.univ, rfl⟩
     rw [← h_orth _ hR, ← setIntegral_univ]
     exact setIntegral_congr_set (Filter.eventuallyEq_set.2 (hν.mono fun z hz ↦
       iff_of_true (Set.mem_univ z) ⟨hz, Set.mem_univ _⟩))
   refine MeasurableSpace.induction_on_inter
     (C := fun s _ ↦ ∫ z in s, g z ∂ν = 0)
-    (h_eq := (generateFrom_predictableRect ℱ).symm)
-    (h_inter := isPiSystem_predictableRect ℱ)
+    (h_eq := (generateFrom_predictableRectangles ℱ).symm)
+    (h_inter := ℱ.isSetSemiring_predictableRectangles.isPiSystem)
     (empty := setIntegral_empty)
     (basic := fun R hR ↦ h_orth R hR)
     (compl := ?_) (iUnion := ?_) s hs
@@ -322,7 +308,7 @@ lemma setIntegral_eq_zero_of_orthogonal_pred (T : ℝ≥0)
     (ℱ : Filtration ℝ≥0 mΩ)
     {g : ℝ≥0 × Ω → ℝ}
     (hg_int : Integrable g (trimMeasureT (μ := μ) T ℱ))
-    (h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ,
+    (h_orth : ∀ R ∈ ℱ.predictableRectangles,
       ∫ z in R, g z ∂(trimMeasureT (μ := μ) T ℱ) = 0)
     (s : Set (ℝ≥0 × Ω))
     (hs : MeasurableSet[ℱ.predictable] s) :
@@ -377,11 +363,10 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
     (hR : MeasurableSet[ℱ.predictable] R) :
     ∫ z in R, g z ∂(trimMeasureT (μ := μ) T ℱ) =
       ∫ z in R ∩ (Set.Ioc 0 T ×ˢ Set.univ), g z ∂(trimMeasureT (μ := μ) T ℱ) := by
-  let 𝓕 := ℱ
 
-  letI : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
+  letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hS_pred : MeasurableSet (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := 𝓕) 0 T MeasurableSet.univ
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ
 
   have h1 : (trimMeasureT (μ := μ) T ℱ).restrict R
       = (trimMeasureT (μ := μ) T ℱ).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ) := by
@@ -419,7 +404,7 @@ theorem dense_span_rectangles (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ)
   intro g h_mem
   rw [Submodule.mem_orthogonal] at h_mem
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
-  have h_orth : ∀ R ∈ predictableRect (mΩ := mΩ) ℱ, ∫ z in R, g z ∂ν = 0 := by
+  have h_orth : ∀ R ∈ ℱ.predictableRectangles, ∫ z in R, g z ∂ν = 0 := by
     have hclip : ∀ R : Set (ℝ≥0 × Ω),
         ∫ z in R, g z ∂ν = ∫ z in R ∩ Set.Ioc 0 T ×ˢ Set.univ, g z ∂ν := fun R ↦
       setIntegral_congr_set (Filter.eventuallyEq_set.2 (hν.mono fun z hz ↦

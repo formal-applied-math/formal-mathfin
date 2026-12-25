@@ -13,12 +13,12 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonL2
 /-!
 # The Wiener integral is the Itô integral of a deterministic integrand
 
-`WienerIntegralL2.wienerIntegralLp` (on `L²((0, T])`) and `CommonIntegral.itoIntegralCLMT` (on the
+`WienerIntegralL2.wienerIntegralLp` (on `L²((0, T])`) and `CommonIntegral.itoIntegralCLM` (on the
 predictable `L²` space `Lp ℝ 2 (trimMeasureT T)`) are built by the same `extendOfNorm`
 construction. This file identifies them: embedding `f ∈ L²((0, T])` as the deterministic process
 `(s, ω) ↦ f s` (`detEmbed`, an isometry), the Wiener integral is the Itô integral of that process,
 
-  `wienerIntegralLp B hB T = itoIntegralCLMT _ T ∘ detEmbed T hBmeas`.
+  `wienerIntegralLp B hB T = itoIntegralCLM _ T ∘ detEmbed T hBmeas`.
 
 ## Main definitions
 
@@ -27,7 +27,7 @@ construction. This file identifies them: embedding `f ∈ L²((0, T])` as the de
 
 ## Main results
 
-* `wienerIntegralLp_eq_itoIntegralCLMT` — the identification of the two continuous linear maps.
+* `wienerIntegralLp_eq_itoIntegralCLM` — the identification of the two continuous linear maps.
 * `coeFn_detEmbed` — the embedding of a kernel equal to `F` almost everywhere is the process
   `(s, ω) ↦ F s`, almost everywhere.
 
@@ -54,7 +54,7 @@ MSC 60H05, MSC 60J65
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT iocSPT
     ae_simpleAssemblyT_iocSPT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -178,35 +178,35 @@ open WienerIntegralL2 in
 lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (i : StepIndex T) :
-    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas) hBmeas
+    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas)
       (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
   MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
-    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) hBmeas i.2.1 i.2.2
+    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) i.2.1 i.2.2
       (F := Set.univ) MeasurableSet.univ) ω).trans (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 in
 /-- **The Wiener integral is the Itô integral of the deterministic integrand.** On `L²((0, T])`
-the two continuous linear maps agree: `wienerIntegralLp = itoIntegralCLMT _ T ∘ detEmbed`. Both are
+the two continuous linear maps agree: `wienerIntegralLp = itoIntegralCLM _ T ∘ detEmbed`. Both are
 continuous, they agree on step indicators (each sends `𝟙_{(s, t]}` to `B_t − B_s`), and step
 indicators are dense. -/
-theorem wienerIntegralLp_eq_itoIntegralCLMT (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
+theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t)) :
     wienerIntegralLp B hB T =
-      (itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).comp
+      (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp
           (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap := by
   have key (i : StepIndex T) : wienerIntegralLp B hB T (stepIndicatorLp T i) =
-      itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T
+      itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
           (detEmbed (μ := μ) T hBmeas (stepIndicatorLp T i)) := by
     rw [wienerIntegralLp_stepIndicator, detEmbed_stepIndicatorLp]
-    erw [CommonIntegral.itoIntegralCLMT_simpleAssembly, itoSimpleLp_iocSPHorizon]
+    erw [CommonIntegral.itoIntegralCLM_simpleAssembly, itoSimpleLp_iocSPHorizon]
   refine DFunLike.coe_injective <| (stepAssembly_denseRange T).equalizer
     (wienerIntegralLp B hB T).continuous
-    ((itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).comp
+    ((itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp
       (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap).continuous ?_
   refine congrArg DFunLike.coe (Finsupp.lhom_ext
     (φ := (wienerIntegralLp B hB T).toLinearMap ∘ₗ stepAssembly T)
-    (ψ := ((itoIntegralCLMT (hB.isFilteredPreBrownian hBmeas) T).comp
+    (ψ := ((itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp
       (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap).toLinearMap ∘ₗ stepAssembly T)
     fun i a ↦ ?_)
   simp only [LinearMap.comp_apply, stepAssembly, Finsupp.linearCombination_single,

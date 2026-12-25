@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Init
 public import BrownianMotion.Gaussian.BrownianMotion
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 
 /-!
 # A Brownian motion for the usual augmentation of its filtration

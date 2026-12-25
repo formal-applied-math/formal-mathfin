@@ -51,7 +51,7 @@ open scoped NNReal
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (ae_fst_mem_Ioc_trimMeasureT)
 open ItoIntegralL2 ItoIntegralRiemannBridge WienerIntegralIto WienerIntegralL2
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 
 /-- **Abel summation along the uniform partitions.** For a continuous path `β` and a `C¹` function
 `g`, the Riemann sums `∑ g(t_k)(β(t_{k+1}) - β(t_k))` on the uniform partitions of `[0, T]` tend to
@@ -221,13 +221,13 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     have := hC (min (s : ℝ) t) ⟨le_min s.coe_nonneg t.coe_nonneg, min_le_right _ _⟩
     simpa only [Real.norm_eq_abs] using this
   have hemb : detEmbed (μ := μ) t hBm (kernelLp hgc t) =
-      processToLp (μ := μ) t hBm hadap hcont hbdd := by
+      processToLp (μ := μ) t hadap hcont hbdd := by
     refine Lp.ext ((coeFn_detEmbed (μ := μ) t hBm (memLp_kernel hgc t).coeFn_toLp).trans ?_)
-    filter_upwards [processToLp_coeFn (μ := μ) t hBm hadap hcont hbdd,
+    filter_upwards [processToLp_coeFn (μ := μ) t hadap hcont hbdd,
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) t (natFiltration hBm)] with z hz hzt
     rw [hz]
     exact congrArg g (min_eq_left (show (z.1 : ℝ) ≤ (t : ℝ) from hzt.2)).symm
-  have hRS := tendstoInMeasure_riemannσ hB hBm hadap hcont hbdd t
+  have hRS := tendstoInMeasure_riemannσ (hB.isFilteredPreBrownian hBm) hadap hcont hbdd t
   have hpath : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ riemannσ (B := B) θ t n ω) atTop
       (𝓝 (g t * B t ω - g 0 * B 0 ω - ∫ s in (0 : ℝ)..(t : ℝ), g' s * B s.toNNReal ω)) := by
     refine ae_of_all _ fun ω ↦ ?_
@@ -242,12 +242,12 @@ theorem wienerIntegralLp_kernelLp_ae_eq (hB : IsPreBrownianReal B μ)
     (Finset.measurable_sum _ fun k _ ↦
       measurable_const.mul ((hBm _).sub (hBm _))).aestronglyMeasurable
   have he := tendstoInMeasure_ae_unique hRS (tendstoInMeasure_of_tendsto_ae hmeas hpath)
-  rw [wienerIntegralLp_eq_itoIntegralCLMT hB t hBm]
+  rw [wienerIntegralLp_eq_itoIntegralCLM hB t hBm]
   filter_upwards [he, hB.eval_zero_ae_eq_zero] with ω hω h0
-  have hc : ((itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t).comp
+  have hc : ((itoIntegralCLM (hB.isFilteredPreBrownian hBm) t).comp
       (detEmbed (μ := μ) t hBm).toContinuousLinearMap) (kernelLp hgc t) =
-      itoIntegralCLMT (hB.isFilteredPreBrownian hBm) t
-          (processToLp (μ := μ) t hBm hadap hcont hbdd) := by
+      itoIntegralCLM (hB.isFilteredPreBrownian hBm) t
+          (processToLp (μ := μ) t hadap hcont hbdd) := by
     erw [ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hemb]
   rw [hc]
   exact hω.trans (by rw [h0, mul_zero, sub_zero])

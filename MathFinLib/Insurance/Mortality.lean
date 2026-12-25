@@ -92,10 +92,9 @@ lemma survivalFromForce_at_zero (μ : ℝ → ℝ) :
     survivalFromForce μ 0 = 1 :=
   survivalFromIntensity_zero μ
 
-/-- Survival is strictly positive (an instance of the `ExponentialDiscount`
-principle `discount_pos`). -/
+/-- Survival is strictly positive. -/
 lemma survivalFromForce_pos (μ : ℝ → ℝ) (t : ℝ) :
-    0 < survivalFromForce μ t := discount_pos _
+    0 < survivalFromForce μ t := Real.exp_pos _
 
 /-- **Force of mortality as the negative log-derivative of survival** — the
 recovery direction `μ(t) = −d/dt log S(t)` that the classical definition

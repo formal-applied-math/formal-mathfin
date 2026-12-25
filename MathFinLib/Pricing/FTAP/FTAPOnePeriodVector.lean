@@ -15,6 +15,7 @@ public import Mathlib.Analysis.LocallyConvex.AbsConvexOpen
 public import Mathlib.MeasureTheory.Function.SpecialFunctions.Inner
 public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # One-period FTAP on a general probability space (finite-dimensional market)
@@ -77,7 +78,7 @@ encodings are proved equivalent to it, and the continuous-time notion restricts 
 
 `NoArbitrage`, `IsCentringMeasure` and `gainsKernel` are in `Pricing/FTAP/OnePeriodUtility.lean`.
 
-* `softplus`, `logistic`: `log (1 + eᵘ)` and its derivative `eᵘ / (1 + eᵘ)`.
+* `softplus`: `log (1 + eᵘ)`, whose derivative is the logistic function `Real.sigmoid`.
 * `potential`: the softplus potential `θ ↦ ∫ softplus ⟪θ, Y⟫ ∂P`, whose minimisers give the
   equivalent martingale measures with a logistic density.
 
@@ -202,20 +203,13 @@ theorem noArbitrage_of_isEMM (hY : Measurable Y) {Q : Measure Ω} (hQ : IsCentri
 /-! ### The softplus potential and its logistic derivative
 
 `softplus u = log(1+eᵘ)` is the smooth convex penalty whose derivative is the **logistic**
-`σ(u) = eᵘ/(1+eᵘ) ∈ (0,1)`. The bound `0 ≤ softplus u ≤ |u| + log 2` gives integrability of the
-potential's integrand for an integrable `Y`; `σ ∈ (0,1)` gives the uniform `L¹` domination for
-differentiating under the integral, which `Pricing/FTAP/TikhonovPotential.lean` uses. -/
+`σ(u) = 1/(1+e⁻ᵘ) ∈ (0,1)`, Mathlib's `Real.sigmoid`. The bound `0 ≤ softplus u ≤ |u| + log 2`
+gives integrability of the potential's integrand for an integrable `Y`; `σ ∈ (0,1)` gives the
+uniform `L¹` domination for differentiating under the integral, which
+`Pricing/FTAP/TikhonovPotential.lean` uses. -/
 
 /-- Softplus penalty `log(1 + eᵘ)`. -/
 noncomputable def softplus (u : ℝ) : ℝ := Real.log (1 + Real.exp u)
-
-/-- Logistic function `eᵘ/(1 + eᵘ) = σ(u)`, the derivative of `softplus`. -/
-noncomputable def logistic (u : ℝ) : ℝ := Real.exp u / (1 + Real.exp u)
-
-lemma logistic_pos (u : ℝ) : 0 < logistic u := by rw [logistic]; positivity
-
-lemma logistic_lt_one (u : ℝ) : logistic u < 1 := by
-  rw [logistic, div_lt_one (by positivity)]; linarith [Real.exp_pos u]
 
 lemma softplus_nonneg (u : ℝ) : 0 ≤ softplus u := by
   rw [softplus]; exact Real.log_nonneg (by linarith [Real.exp_pos u])
@@ -233,21 +227,15 @@ lemma softplus_le (u : ℝ) : softplus u ≤ |u| + Real.log 2 := by
         rw [Real.log_mul (by norm_num) (Real.exp_ne_zero _), Real.log_exp]; ring
 
 /-- `softplus` is differentiable with derivative the logistic `σ`. -/
-lemma hasDerivAt_softplus (u : ℝ) : HasDerivAt softplus (logistic u) u := by
-  have h2 : (1 : ℝ) + Real.exp u ≠ 0 := by positivity
-  have h1 : HasDerivAt (fun v ↦ 1 + Real.exp v) (Real.exp u) u := by
-    simpa using (Real.hasDerivAt_exp u).const_add 1
-  have h3 := (Real.hasDerivAt_log h2).comp u h1
-  rw [show logistic u = (1 + Real.exp u)⁻¹ * Real.exp u from by rw [logistic, div_eq_inv_mul]]
-  exact h3
+lemma hasDerivAt_softplus (u : ℝ) : HasDerivAt softplus (Real.sigmoid u) u := by
+  refine (((Real.hasDerivAt_exp u).const_add 1).log (by positivity)).congr_deriv ?_
+  rw [Real.sigmoid_def, Real.exp_neg]
+  field_simp
+  ring
 
 lemma continuous_softplus : Continuous softplus := by
   have hpos : ∀ u : ℝ, (0 : ℝ) < 1 + Real.exp u := fun u ↦ by positivity
   exact (continuous_const.add Real.continuous_exp).log (fun u ↦ (hpos u).ne')
-
-lemma continuous_logistic : Continuous logistic := by
-  have hpos : ∀ u : ℝ, (0 : ℝ) < 1 + Real.exp u := fun u ↦ by positivity
-  exact Real.continuous_exp.div (continuous_const.add Real.continuous_exp) (fun u ↦ (hpos u).ne')
 
 /-- The **softplus potential** `f(θ) = ∫ softplus⟪θ,Y⟫ ∂P`. It has a minimiser exactly when there is
 no arbitrage, and a minimiser gives an equivalent martingale measure, both for an integrable `Y`. -/
@@ -272,7 +260,7 @@ differentiable at `0` with derivative `∫ σ⟪θ,Y⟫ · ⟪u,Y⟫ ∂P` — d
 integral, dominated by `‖u‖‖Y‖` since `σ ∈ (0,1)`. -/
 lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ u : F) :
     HasDerivAt (fun t : ℝ ↦ potential P Y (θ + t • u))
-      (∫ ω, logistic (inner ℝ θ (Y ω)) * inner ℝ u (Y ω) ∂P) 0 := by
+      (∫ ω, Real.sigmoid (inner ℝ θ (Y ω)) * inner ℝ u (Y ω) ∂P) 0 := by
   have hbmeas : Measurable (fun ω ↦ inner ℝ u (Y ω)) := measurable_const.inner hY
   have hexp : ∀ (t : ℝ) (ω : Ω),
       inner ℝ (θ + t • u) (Y ω) = inner ℝ θ (Y ω) + t * inner ℝ u (Y ω) := fun t ω ↦ by
@@ -280,7 +268,7 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
   set Φ : ℝ → Ω → ℝ :=
     fun t ω ↦ softplus (inner ℝ θ (Y ω) + t * inner ℝ u (Y ω)) with hΦ
   set Φ' : ℝ → Ω → ℝ :=
-    fun t ω ↦ logistic (inner ℝ θ (Y ω) + t * inner ℝ u (Y ω)) * inner ℝ u (Y ω) with hΦ'
+    fun t ω ↦ Real.sigmoid (inner ℝ θ (Y ω) + t * inner ℝ u (Y ω)) * inner ℝ u (Y ω) with hΦ'
   have hmeas_arg : ∀ t : ℝ, AEStronglyMeasurable
       (fun ω ↦ inner ℝ θ (Y ω) + t * inner ℝ u (Y ω)) P :=
     fun t ↦ ((measurable_const.inner hY).add (hbmeas.const_mul t)).aestronglyMeasurable
@@ -290,14 +278,14 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
   have hΦ_int : Integrable (Φ 0) P := by
     simp only [hΦ, zero_mul, add_zero]; exact integrable_softplus_inner P Y hYint θ
   have hΦ'_meas : AEStronglyMeasurable (Φ' 0) P :=
-    (continuous_logistic.comp_aestronglyMeasurable (hmeas_arg 0)).mul hbmeas.aestronglyMeasurable
+    (continuous_sigmoid.comp_aestronglyMeasurable (hmeas_arg 0)).mul hbmeas.aestronglyMeasurable
   have h_bound : ∀ᵐ ω ∂P, ∀ x ∈ (Set.univ : Set ℝ), ‖Φ' x ω‖ ≤ ‖u‖ * ‖Y ω‖ := by
     filter_upwards with ω x _
     rw [hΦ', Real.norm_eq_abs, abs_mul]
-    have h1 : |logistic (inner ℝ θ (Y ω) + x * inner ℝ u (Y ω))| ≤ 1 := by
-      rw [abs_of_pos (logistic_pos _)]; exact (logistic_lt_one _).le
+    have h1 : |Real.sigmoid (inner ℝ θ (Y ω) + x * inner ℝ u (Y ω))| ≤ 1 := by
+      rw [abs_of_pos (Real.sigmoid_pos _)]; exact Real.sigmoid_le_one _
     have h2 : |inner ℝ u (Y ω)| ≤ ‖u‖ * ‖Y ω‖ := abs_real_inner_le_norm u (Y ω)
-    calc |logistic (inner ℝ θ (Y ω) + x * inner ℝ u (Y ω))| * |inner ℝ u (Y ω)|
+    calc |Real.sigmoid (inner ℝ θ (Y ω) + x * inner ℝ u (Y ω))| * |inner ℝ u (Y ω)|
         ≤ 1 * (‖u‖ * ‖Y ω‖) := mul_le_mul h1 h2 (abs_nonneg _) zero_le_one
       _ = ‖u‖ * ‖Y ω‖ := one_mul _
   have h_diff : ∀ᵐ ω ∂P, ∀ x ∈ (Set.univ : Set ℝ),
@@ -314,7 +302,7 @@ lemma hasDerivAt_potential_dir (hY : Measurable Y) (hYint : Integrable Y P) (θ 
   have hpot : (fun t : ℝ ↦ potential P Y (θ + t • u)) = fun t ↦ ∫ ω, Φ t ω ∂P := by
     funext t; simp only [potential, hΦ]
     exact integral_congr_ae (by filter_upwards with ω; rw [hexp t ω])
-  have hval : (∫ ω, Φ' 0 ω ∂P) = ∫ ω, logistic (inner ℝ θ (Y ω)) * inner ℝ u (Y ω) ∂P := by
+  have hval : (∫ ω, Φ' 0 ω ∂P) = ∫ ω, Real.sigmoid (inner ℝ θ (Y ω)) * inner ℝ u (Y ω) ∂P := by
     refine integral_congr_ae ?_; filter_upwards with ω; simp only [hΦ', zero_mul, add_zero]
   rw [hpot, ← hval]; exact hderiv
 
@@ -323,8 +311,8 @@ lemma lipschitzWith_softplus : LipschitzWith 1 softplus := by
   refine lipschitzWith_of_nnNorm_deriv_le
     (fun x ↦ (hasDerivAt_softplus x).differentiableAt) fun x ↦ ?_
   rw [(hasDerivAt_softplus x).deriv, ← NNReal.coe_le_coe, coe_nnNorm, NNReal.coe_one,
-    Real.norm_eq_abs, abs_of_pos (logistic_pos x)]
-  exact (logistic_lt_one x).le
+    Real.norm_eq_abs, abs_of_pos (Real.sigmoid_pos x)]
+  exact Real.sigmoid_le_one x
 
 omit [IsProbabilityMeasure P] [FiniteDimensional ℝ F] [MeasurableSpace F] [BorelSpace F] in
 /-- For a `1`-Lipschitz `φ`, the averaged map `θ ↦ ∫ φ⟪θ,Y⟫ ∂P` is `(∫‖Y‖)`-Lipschitz
@@ -384,17 +372,12 @@ potential at `-θ`, so the theorems on optimal portfolios (`OnePeriodUtility.lea
 about minimisers of the potential. For an integrable `Y` every portfolio has finite expected
 utility, because `softplus` grows linearly. -/
 
-/-- The logistic function is strictly increasing. -/
-lemma strictMono_logistic : StrictMono logistic := fun a b h ↦ by
-  rw [logistic, logistic, div_lt_div_iff₀ (by positivity) (by positivity)]
-  linarith [Real.exp_lt_exp.2 h]
-
 /-- The marginal utility of `x ↦ -softplus (-x)` is `σ(-x)`. -/
 lemma hasDerivAt_neg_softplus_neg (x : ℝ) :
-    HasDerivAt (fun x ↦ -softplus (-x)) (logistic (-x)) x := by
+    HasDerivAt (fun x ↦ -softplus (-x)) (Real.sigmoid (-x)) x := by
   simpa using ((hasDerivAt_softplus (-x)).comp x (hasDerivAt_neg x)).fun_neg
 
-lemma deriv_neg_softplus_neg : deriv (fun x ↦ -softplus (-x)) = fun x ↦ logistic (-x) :=
+lemma deriv_neg_softplus_neg : deriv (fun x ↦ -softplus (-x)) = fun x ↦ Real.sigmoid (-x) :=
   funext fun x ↦ (hasDerivAt_neg_softplus_neg x).deriv
 
 /-- The utility `x ↦ -softplus (-x)` is strictly concave: its derivative `σ(-x)` is strictly
@@ -403,11 +386,11 @@ lemma strictConcaveOn_neg_softplus_neg :
     StrictConcaveOn ℝ Set.univ fun x ↦ -softplus (-x) :=
   StrictAnti.strictConcaveOn_univ_of_deriv (continuous_softplus.comp continuous_neg).neg (by
     rw [deriv_neg_softplus_neg]
-    exact fun a b h ↦ strictMono_logistic (neg_lt_neg h))
+    exact fun a b h ↦ Real.sigmoid_lt (neg_lt_neg h))
 
 /-- The utility `x ↦ -softplus (-x)` is strictly increasing: its derivative is positive. -/
 lemma strictMono_neg_softplus_neg : StrictMono fun x ↦ -softplus (-x) :=
-  strictMono_of_deriv_pos fun x ↦ by rw [deriv_neg_softplus_neg]; exact logistic_pos _
+  strictMono_of_deriv_pos fun x ↦ by rw [deriv_neg_softplus_neg]; exact Real.sigmoid_pos _
 
 variable {P Y}
 
@@ -445,7 +428,7 @@ that of an equivalent martingale measure: `isOptimalPortfolio_iff_isCentringMeas
 theorem forall_potential_le_iff_isCentringMeasure (hYint : Integrable Y P) {θ₀ : F} :
     (∀ θ, potential P Y θ₀ ≤ potential P Y θ) ↔
       IsCentringMeasure P Y (P.withDensity fun ω ↦ ENNReal.ofReal
-        (logistic (inner ℝ θ₀ (Y ω)) / ∫ x, logistic (inner ℝ θ₀ (Y x)) ∂P)) := by
+        (Real.sigmoid (inner ℝ θ₀ (Y ω)) / ∫ x, Real.sigmoid (inner ℝ θ₀ (Y x)) ∂P)) := by
   have h := isOptimalPortfolio_neg_softplus_neg_iff hYint (θ := -θ₀)
   rw [neg_neg] at h
   rw [← h, isOptimalPortfolio_iff_isCentringMeasure hYint.aemeasurable

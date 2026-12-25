@@ -8,6 +8,8 @@ module
 public import MathFinLib.Models.BlackScholes.BlackScholes
 public import MathFinLib.Models.BlackScholes.Formula
 public import MathFinLib.Pricing.ParityBounds
+public import MathFinLib.Probability.Gaussian.NormalQuantile
+public import MathFinLib.Probability.Laws.CallTransform
 
 /-!
 # Canonical Black–Scholes prices
@@ -32,6 +34,8 @@ For the call and put the zero-maturity and zero-volatility formulas follow direc
 * `bsCallPrice_zero_sigma` and `bsPutPrice_zero_sigma`: the discounted forward payoffs.
 * `value_europeanCall_eq_bsCallPrice` and `value_europeanPut_eq_bsPutPrice`: law invariance.
 * `bsCallPrice_sub_bsPutPrice`: canonical put–call parity.
+* `bsCallPrice_pos`: the call price is positive at every real strike, for a positive spot,
+  volatility and maturity.
 * `bsPutPrice_le_discounted_strike`: upper bound on the canonical put.
 * `bsCallPut_boxSpread`: the present value of the two-strike box spread.
 * `bsCallPrice_discountedStrike`: the rate-zero value at the discounted strike.
@@ -267,6 +271,21 @@ theorem bsCallPut_boxSpread (K₁ K₂ r σ S τ : ℝ) :
         (K₂ - K₁) * Real.exp (-r * τ.toNNReal) := by
   rw [bsCallPrice_sub_bsPutPrice, bsCallPrice_sub_bsPutPrice]
   ring
+
+/-- **The Black–Scholes call price is positive** at every real strike, for a positive spot,
+volatility and maturity: the terminal price exceeds the strike with positive probability
+(`integral_call_pos_iff`), on the standard normal draws above `−d₂` (`bsTerminal_gt_K_iff`). A
+nonpositive strike is exceeded wherever the strike `1` is. -/
+theorem bsCallPrice_pos {K r σ S τ : ℝ} (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ) :
+    0 < bsCallPrice K r σ S τ := by
+  rw [bsCallPrice_eq_integral, integral_const_mul, Real.coe_toNNReal τ hτ.le]
+  refine mul_pos (Real.exp_pos _) ((integral_call_pos_iff
+    ((integrable_bsTerminal_gaussianReal S r σ τ).sub' (integrable_const K)).pos_part).2
+      fun h ↦ (Phi_pos (bsd2 S (max K 1) r σ τ)).ne' ?_)
+  have hIoi : gaussianReal 0 1 (Set.Ioi (-bsd2 S (max K 1) r σ τ)) = 0 :=
+    measure_mono_null (fun z hz ↦ (le_max_left K 1).trans_lt
+      ((bsTerminal_gt_K_iff hS (lt_max_of_lt_right one_pos) hσ hτ z).2 hz)) h
+  simpa [hIoi] using (gaussianReal_Ioi_toReal (-bsd2 S (max K 1) r σ τ)).symm
 
 /-- The canonical call price is at least the spot minus the discounted strike. -/
 theorem bsCallPrice_ge_forward_lower_bound (K r σ S τ : ℝ) :
