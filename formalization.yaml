@@ -75,7 +75,7 @@ sources:
     author_endorsement: n/a
     note: Canonical results whose textbook statements the wider corpus tracks.
 status:
-  scope: 1549 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1529 delivery-ready (full + library-wrapper).
+  scope: 1576 theorems across continuous-time stochastic processes and mathematical finance, built on Mathlib + BrownianMotion; 1557 delivery-ready (full + library-wrapper).
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -149,7 +149,7 @@ automation:
   spend_usd: 0 (Mistral Labs beta)
   notes: "scout, not author: the pipeline opens the PR; a human reviews and merges, so no machine proof enters the library unreviewed"
 fidelity:
-  divergences: 20 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
+  divergences: 19 reduced-core (a faithful but reduced formal core of the informal statement) and 19 library-wrappers (a thin restatement consuming a Mathlib/BrownianMotion lemma); 0 placeholders. The reduced-core entries are the honest divergences — each is itemised in docs/coverage.md.
 review:
   status: continuous — an 8-lens values-review panel runs at each proof-content change (docs/values-review.md); cadence machine-enforced by test_values_review_is_current
   reviewers: []
@@ -163,14 +163,14 @@ alignment:
       status: full 52 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "MathFinLib; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/5dabcb0a3c4988d05079d1fe40fc4634218ac69e; Robert Martin, AmericanPutConvexity, https://github.com/robertmartin8/AmericanPutConvexity/tree/9b2b208520341a63b64eef43c1ecb3c5708a8e63; Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 39 statements
+      lean: 42 statements
       module: benchmarks/american_options.json
-      status: full 38 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 41 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 36 statements
+      lean: 39 statements
       module: benchmarks/binomial.json
-      status: full 36 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 39 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 157 statements
@@ -178,9 +178,9 @@ alignment:
       status: full 155 · wrapper 1 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: brownian_motion (Saporito, Stochastic Processes)
-      lean: 17 statements
+      lean: 20 statements
       module: benchmarks/brownian_motion.json
-      status: full 13 · wrapper 3 · reduced 1 · placeholder 0
+      status: full 17 · wrapper 3 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 9 statements
@@ -193,9 +193,9 @@ alignment:
       status: full 2 · wrapper 5 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: martingales (Saporito, Stochastic Processes)
-      lean: 5 statements
+      lean: 6 statements
       module: benchmarks/continuous_martingales.json
-      status: full 3 · wrapper 2 · reduced 0 · placeholder 0
+      status: full 4 · wrapper 2 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 97 statements
@@ -203,9 +203,9 @@ alignment:
       status: full 97 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 71 statements
+      lean: 74 statements
       module: benchmarks/credit.json
-      status: full 71 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 74 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: measure_theory (Saporito, Stochastic Processes)
       lean: 3 statements
@@ -233,14 +233,14 @@ alignment:
       status: full 39 · wrapper 0 · reduced 4 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: stochastic_calculus (Saporito, Stochastic Processes)
-      lean: 36 statements
+      lean: 38 statements
       module: benchmarks/girsanov_finance.json
-      status: full 35 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 37 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 113 statements
+      lean: 114 statements
       module: benchmarks/interest_rates.json
-      status: full 111 · wrapper 0 · reduced 2 · placeholder 0
+      status: full 112 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 99 statements
@@ -263,19 +263,19 @@ alignment:
       status: full 6 · wrapper 4 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 118 statements
+      lean: 119 statements
       module: benchmarks/no_arbitrage.json
-      status: full 116 · wrapper 0 · reduced 2 · placeholder 0
+      status: full 117 · wrapper 0 · reduced 2 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: poisson_processes (Saporito, Stochastic Processes)
-      lean: 7 statements
+      lean: 11 statements
       module: benchmarks/poisson_processes.json
-      status: full 7 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 11 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
-      lean: 114 statements
+      lean: 115 statements
       module: benchmarks/portfolio_and_performance.json
-      status: full 114 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 115 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: McNeil, Frey and Embrechts, Quantitative Risk Management (2015), with each entry's `reference`
       lean: 88 statements
@@ -288,9 +288,9 @@ alignment:
       status: full 110 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: stochastic_calculus (Saporito, Stochastic Processes)
-      lean: 158 statements
+      lean: 160 statements
       module: benchmarks/stochastic_calculus.json
-      status: full 158 · wrapper 0 · reduced 0 · placeholder 0
+      status: full 160 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Several works: each entry's `reference` names its source (textbooks, papers and regulatory texts in mathematical finance)"
       lean: 28 statements
@@ -298,8 +298,8 @@ alignment:
       status: full 28 · wrapper 0 · reduced 0 · placeholder 0
       note: per-statement map in docs/coverage.md
     - source: "Gatheral and Jacquier (2014), Lemma 2.2; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Section 4; Robert Martin, ButterflyFreeSVI, https://github.com/robertmartin8/ButterflyFreeSVI/tree/eca8edd76aff6a22ffa7efbe0a9e5c3dc7c49c9a; Roper (2010), Theorem 2.1; Breeden and Litzenberger (1978); Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; MathFinLib issue #174; Roper (2010), Theorem 2.1; Gatheral and Jacquier (2014), Lemma 2.2; docs/specs/2026-11-08-chain-design.md K2"
-      lean: 45 statements
+      lean: 48 statements
       module: benchmarks/volatility_smile.json
-      status: full 44 · wrapper 0 · reduced 1 · placeholder 0
+      status: full 47 · wrapper 0 · reduced 1 · placeholder 0
       note: per-statement map in docs/coverage.md
 acknowledgements: ""

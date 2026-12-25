@@ -32,8 +32,8 @@ all the drivers. So for `ψ ≠ 0` the drivers in `S` do not represent `∫ψ dB
 all variables of the joint filtration.
 
 The statements concern the measure under which the `Bʲ` are Brownian motions. Nothing is
-said about filtrations larger than `𝒢`, or about local martingales that are not square
-integrable.
+said about filtrations larger than `𝒢`. Integrable variables and local martingales are in
+`LocalMartingaleRepresentation`.
 
 ## Main definitions
 

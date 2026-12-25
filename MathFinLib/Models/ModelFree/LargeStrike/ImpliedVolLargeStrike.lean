@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Pavel Gusev. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Pavel Gusev
+Authors: Pavel Gusev, Yang Ye
 -/
 module
 
@@ -345,7 +345,7 @@ theorem frequently_le_impliedVol (hw : Tendsto (fun K ↦ w K / Real.log K) atTo
 /-- **The value `1 / √(2 T p)`** of the large-strike `limsup` at a rate `p ∈ [0, ∞]`, as an
 element of `ℝ≥0∞`: it is `∞` at `p = 0` and, for `T > 0`, `0` at `p = ∞`. Gulisashvili's formula
 reads it at the tail index of the law of the asset and Piterbarg's formula at the
-exponential-moment index (`PiterbargConjecture.lean`). -/
+exponential-moment index (`PiterbargFormula.lean`). -/
 noncomputable def piterbargValue (T : ℝ) (p : ℝ≥0∞) : ℝ≥0∞ :=
   ((ENNReal.ofReal (2 * T) * p) ^ (1 / 2 : ℝ))⁻¹
 

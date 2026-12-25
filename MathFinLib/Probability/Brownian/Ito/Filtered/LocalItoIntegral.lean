@@ -307,7 +307,7 @@ theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrowni
   let ψ := stopKernel T hτ φ
   have hMart := martingale_min_of_martingale
     (CommonProcessGeneral.itoProcess_martingale hB T ψ) T
-  refine hMart.congr_ae (IsStronglyProgressive.stronglyAdapted_stoppedProcess
+  refine hMart.congr (IsStronglyProgressive.stronglyAdapted_stoppedProcess
     (localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive hτ.isStoppingTime)
     fun t ↦ ?_
   let r := min t T

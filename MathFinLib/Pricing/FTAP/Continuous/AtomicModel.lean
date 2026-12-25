@@ -182,7 +182,7 @@ theorem noFreeLunchVanishingRisk_iff_constant_of_countable_paths
     obtain ⟨C, hC⟩ := hb' k
     have hi : Integrable (exitFamily S k ⊥) P :=
       Integrable.of_bound ((ha' k ⊥).mono (𝓕.le ⊥)).aestronglyMeasurable C (ae_of_all _ (hC _))
-    refine (martingale_const_fun 𝓕 P (ha' k ⊥) hi).congr_ae (ha' k) fun t ↦ ?_
+    refine (martingale_const_fun 𝓕 P (ha' k ⊥) hi).congr (ha' k) fun t ↦ ?_
     filter_upwards [h k.1] with ω hw
     unfold exitFamily stoppedFamily stoppedProcess
     by_cases hω : ω ∈ {ω | (⊥ : WithTop I) < hittingAfter (S k.1) {x | k.2 ≤ ‖x‖} ⊥ ω}

@@ -176,7 +176,7 @@ theorem isLocalMartingale_mul_enlarge {X : ℝ≥0 → Ω → ℝ} {Y : ℝ≥0 
   refine ⟨_, hloc, fun n ↦ ?_⟩
   have hprod := martingale_stoppedProcess_of_zero
     (martingale_mul_enlarge (martingale_stoppedProcess_exitTime hX hXa hXc hX0 n) hY)
-    (fun z ↦ (continuous_stoppedProcess hXc _ z.1).mul (hYc z.2))
+    (fun z ↦ ((hXc z.1).stoppedProcess _).mul (hYc z.2))
     (fun z ↦ by rw [stoppedProcess, untopA_min_zero, hX0, zero_mul]) (hloc.isStoppingTime n)
   rw [stoppedProcess_indicator_of_zero fun z ↦ by rw [hX0, zero_mul]]
   have e : stoppedProcess (fun t (z : Ω × Ω') ↦ stoppedProcess X (exitTime X (n + 1)) t z.1
@@ -190,8 +190,8 @@ theorem isLocalMartingale_mul_enlarge {X : ℝ≥0 → Ω → ℝ} {Y : ℝ≥0 
     rw [coe_untopA_min, min_assoc]
     exact congrArg (fun c ↦ (min (t : WithTop ℝ≥0) c).untopA) (min_self _)
   rw [e] at hprod
-  exact ⟨hprod, fun z ↦ (continuous_stoppedProcess (fun z : Ω × Ω' ↦
-    (hXc z.1).mul (hYc z.2)) _ z).isCadlag⟩
+  exact ⟨hprod, fun z ↦ (Continuous.stoppedProcess
+    (X := fun t (z : Ω × Ω') ↦ X t z.1 * Y t z.2) ((hXc z.1).mul (hYc z.2)) _).isCadlag⟩
 
 end Martingale
 

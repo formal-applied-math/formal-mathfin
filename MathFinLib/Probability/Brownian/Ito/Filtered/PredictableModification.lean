@@ -34,7 +34,6 @@ predictable and equals `Y` on the good paths.
 
 * `MathFinLib.FilteredIto.exists_predictable_modification`: an adapted process with almost surely
   continuous paths on `[0, T]` has a predictable modification, indistinguishable on `[0, T]`.
-* `MathFinLib.FilteredIto.IsStronglyPredictable.stronglyAdapted`: a predictable process is adapted.
 * `MathFinLib.FilteredIto.IsStronglyPredictable.measurable_path`: its paths are measurable.
 * `MathFinLib.FilteredIto.isStronglyPredictable_comp`: a measurable function of time and of a
   continuous adapted process is predictable.
@@ -55,12 +54,6 @@ open MeasureTheory Filter Topology TopologicalSpace Set
 open scoped NNReal
 
 namespace MathFinLib.FilteredIto
-
-/-- A predictable process is adapted: it is progressively measurable. -/
-theorem IsStronglyPredictable.stronglyAdapted {Ω : Type*} {mΩ : MeasurableSpace Ω}
-    {ℱ : Filtration ℝ≥0 mΩ} {u : ℝ≥0 → Ω → ℝ} (h : IsStronglyPredictable ℱ u) :
-    StronglyAdapted ℱ u :=
-  h.isStronglyProgressive.stronglyAdapted
 
 /-- Each path of a predictable process is a measurable function of time. -/
 theorem IsStronglyPredictable.measurable_path {Ω : Type*} {mΩ : MeasurableSpace Ω}

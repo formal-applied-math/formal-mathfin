@@ -328,7 +328,7 @@ theorem isStochasticIntegral_stopped (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (fun t ↦ B (min t T)) ℱ (sIntegral T ℱ hB) (predictableL2Domain μ ℱ
           (trimMeasureT (μ := μ) T ℱ)) :=
   MathFinLib.StochasticIntegralCharacterisation.General.isStochasticIntegral_of_predictable_versions
-    (generateFrom_predictableRect ℱ)
+    (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 

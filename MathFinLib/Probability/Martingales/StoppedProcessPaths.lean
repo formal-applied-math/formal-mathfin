@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -14,7 +14,7 @@ public import Mathlib.Probability.Process.Stopping
 
 Facts about `stoppedProcess X ρ t ω = X (min t (ρ ω)) ω` that are independent of what `X` and `ρ`
 are: the stopped time `t ∧ ρ` read back in `ℝ≥0` (`coe_untopA_min`), its continuity and value at
-`0`, the stopped process inheriting continuity of paths (`continuous_stoppedProcess`), and the
+`0`, and the
 stopping indicator being inert when `ρ` is positive (`stoppedProcess_indicator_eq`).
 `BoundedLocalMartingale` and `LevyCharacterization` localise by stopping, and share these.
 
@@ -22,12 +22,12 @@ stopping indicator being inert when `ρ` is positive (`stoppedProcess_indicator_
 
 * `coe_untopA_min`: `min t ρ`, read back in `ℝ≥0`, is again `min t ρ` in `WithTop ℝ≥0`, and
   `le_untopA_min_iff` compares it with a finite time.
+* `min_untopA_min`: freezing at a fixed time and stopping commute.
 * `continuous_untopA_min`, `untopA_min_zero`: `t ↦ t ∧ ρ` is continuous and equals `0` at `t = 0`.
 * `stoppedProcess_coe`, `stoppedProcess_coe_const`: a process stopped at a finite time `τ` is
   `X (min t τ)`.
 * `stoppedProcess_indicator_eq`: when every `ρ ω` is positive, the indicator `{⊥ < ρ}` inside a
   stopped process changes nothing.
-* `continuous_stoppedProcess`: a stopped process has continuous paths when `X` does.
 * `stronglyAdapted_stoppedProcess`: an adapted right-continuous process stays adapted when stopped
   at a stopping time.
 
@@ -54,6 +54,12 @@ theorem coe_untopA_min (t : ℝ≥0) (c : WithTop ℝ≥0) :
   induction c using WithTop.recTopCoe with
   | top => rw [min_top_right]; rfl
   | coe c => rw [← WithTop.coe_min, coe_untopA]
+
+/-- Freezing at `S` and stopping at `ρ` commute. -/
+theorem min_untopA_min (t S : ℝ≥0) (c : WithTop ℝ≥0) :
+    min (min (t : WithTop ℝ≥0) c).untopA S = (min ((min t S : ℝ≥0) : WithTop ℝ≥0) c).untopA :=
+  WithTop.coe_injective <| by
+    rw [WithTop.coe_min, coe_untopA_min, coe_untopA_min, WithTop.coe_min, min_right_comm]
 
 /-- A time is at most `min t ρ`, read back in `ℝ≥0`, when it is at most both. -/
 theorem le_untopA_min_iff {s t : ℝ≥0} {c : WithTop ℝ≥0} :
@@ -92,12 +98,6 @@ theorem stoppedProcess_indicator_eq {ρ : Ω → WithTop ℝ≥0} (hρ : ∀ ω,
   funext t ω
   simp only [stoppedProcess]
   exact Set.indicator_of_mem (show ω ∈ {ω : Ω | ⊥ < ρ ω} from hρ ω) _
-
-/-- The stopped process has continuous paths. -/
-theorem continuous_stoppedProcess (hcont : ∀ ω, Continuous fun t ↦ X t ω)
-    (ρ : Ω → WithTop ℝ≥0) (ω : Ω) :
-    Continuous fun t ↦ stoppedProcess X ρ t ω :=
-  (hcont ω).comp (continuous_untopA_min (ρ ω))
 
 /-- An adapted process with right-continuous paths stopped at a stopping time is adapted. -/
 theorem stronglyAdapted_stoppedProcess {mΩ : MeasurableSpace Ω} {𝓕 : Filtration ℝ≥0 mΩ}

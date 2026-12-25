@@ -246,8 +246,7 @@ theorem exists_isLocalMartingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0
       ∀ᵐ ω ∂μ, ∀ t, M t ω = ∑ k, localItoMod (hW k) (hσ k) (min t T) ω := by
   choose Z hZa hZc hZ using fun k ↦ exists_continuous_version (T := T) (μ := μ) h0
     (X := localItoMod (hW k) (hσ k))
-    (IsStronglyPredictable.stronglyAdapted
-      (localItoMod_isStronglyPredictable (hW k) (hWc k) (hσ k)))
+    (localItoMod_isStronglyPredictable (hW k) (hWc k) (hσ k)).stronglyAdapted
     (localItoMod_continuousOn (hW k) (hWc k) (hσ k))
   have hZae := ae_all_iff.mpr hZ
   have untopA_coe_min (u v : ℝ≥0) : (min (u : WithTop ℝ≥0) v).untopA = min u v := by

@@ -92,7 +92,7 @@ uniqueness of stochastic integral, Dynkin monotone class, Itô integral, MSC 60H
 
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT
-    generateFrom_predictableRect)
+    generateFrom_predictableRectangles)
 namespace MathFinLib
 
 open MeasureTheory Filter Topology
@@ -803,14 +803,14 @@ identity. -/
 theorem agree_cut_indicator (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0) :
     ∀ A, MeasurableSet[ℱ.predictable] A →
       Agree T φ hB I' S' (cut (A.indicator 1) K) :=
-  General.agree_cut_indicator (generateFrom_predictableRect ℱ)
+  General.agree_cut_indicator (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K
 
 /-- **Simple predictable functions**, cut at `K`, by linearity. -/
 theorem agree_cut_simpleFunc (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
     (f : @SimpleFunc (ℝ≥0 × Ω) ℱ.predictable ℝ) :
     Agree T φ hB I' S' (cut f K) :=
-  General.agree_cut_simpleFunc (generateFrom_predictableRect ℱ)
+  General.agree_cut_simpleFunc (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K f
 
 /-- **Bounded predictable processes**, cut at `K`: a bounded approximation by simple functions,
@@ -818,7 +818,7 @@ dominated by the constant. -/
 theorem agree_cut_bounded (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') (K : ℝ≥0)
     {Z : ℝ≥0 × Ω → ℝ} (hZ : Measurable[ℱ.predictable] Z)
     {C : ℝ} (hC : 0 ≤ C) (hZC : ∀ z, ‖Z z‖ ≤ C) : Agree T φ hB I' S' (cut Z K) :=
-  General.agree_cut_bounded (generateFrom_predictableRect ℱ)
+  General.agree_cut_bounded (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' K hZ hC hZC
 
 /-- **Uniqueness, in full.** Two Riemann–Stieltjes extensions for the same integrator agree on their
@@ -830,7 +830,7 @@ theorem sIntegral_ae_eq_of_isRiemannStieltjesExtension
     (hI' : IsOtherExtension (T := T) (φ := φ) hB I' S') {X : ℝ≥0 → Ω → ℝ}
     (hX : X ∈ domain T φ) (hX' : X ∈ S') : sIntegral T φ hB X =ᵐ[μ] I' X := by
   obtain ⟨V, hV⟩ := hX
-  exact General.ae_eq_of_predictable_version (generateFrom_predictableRect ℱ)
+  exact General.ae_eq_of_predictable_version (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB) hI' ⟨V, hV⟩ hX'
     ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩
 
@@ -848,7 +848,7 @@ predictable process square-integrable against the bracket. -/
 theorem isStochasticIntegral (hB : IsFilteredPreBrownian B ℱ μ) :
     IsStochasticIntegral μ (integrator T φ hB) ℱ
       (sIntegral T φ hB) (domain T φ) :=
-  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRect ℱ)
+  General.isStochasticIntegral_of_predictable_versions (generateFrom_predictableRectangles ℱ)
     (isRiemannStieltjesExtension (T := T) (φ := φ) hB)
     (fun _ ⟨V, hV⟩ ↦ ⟨V, hV.1.stronglyMeasurable, hV.2.2⟩)
 

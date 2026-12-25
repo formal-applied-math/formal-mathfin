@@ -76,15 +76,15 @@ omit [FiniteDimensional ℝ F] [BorelSpace F] in
 /-- The first-order map `θ ↦ ∫ σ⟪θ, y⟫ • y ∂ρ` is continuous. -/
 lemma continuous_integral_logistic_smul {ρ : Measure F}
     (hρ : Integrable (fun y : F ↦ y) ρ) :
-    Continuous fun θ : F ↦ ∫ y, logistic (inner ℝ θ y) • y ∂ρ :=
+    Continuous fun θ : F ↦ ∫ y, Real.sigmoid (inner ℝ θ y) • y ∂ρ :=
   continuous_of_dominated (bound := fun y ↦ ‖y‖)
     (fun θ ↦ (integrable_logistic_smul hρ θ).aestronglyMeasurable)
     (fun θ ↦ Filter.Eventually.of_forall fun y ↦ by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (logistic_pos _)]
-      exact mul_le_of_le_one_left (norm_nonneg _) (logistic_lt_one _).le)
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (Real.sigmoid_pos _)]
+      exact mul_le_of_le_one_left (norm_nonneg _) (Real.sigmoid_le_one _))
     hρ.norm
     (Filter.Eventually.of_forall fun y ↦
-      (continuous_logistic.comp (continuous_id.inner continuous_const)).smul continuous_const)
+      (continuous_sigmoid.comp (continuous_id.inner continuous_const)).smul continuous_const)
 
 section Fibre
 
@@ -204,7 +204,8 @@ of `θ n ω`, and `ε_n θ n ω → 0` along a bounded sequence. -/
 theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂κ ω, ‖y‖ ≤ 1)
     {θ : ℕ → Ω → F} (hθm : ∀ n, Measurable (θ n)) (hθ : IsTikhonovMinimiser κ θ)
     {A : Set Ω} (hA : MeasurableSet A) (hb : ∀ ω, ω ∉ A → ∃ K : ℝ, ∀ n, ‖θ n ω‖ ≤ K) :
-    ∃ θ₀ : Ω → F, Measurable θ₀ ∧ ∀ ω, ω ∉ A → ∫ y, logistic (inner ℝ (θ₀ ω) y) • y ∂κ ω = 0 := by
+    ∃ θ₀ : Ω → F, Measurable θ₀ ∧
+      ∀ ω, ω ∉ A → ∫ y, Real.sigmoid (inner ℝ (θ₀ ω) y) • y ∂κ ω = 0 := by
   classical
   have hint ω : Integrable (fun y : F ↦ y) (κ ω) :=
     Integrable.of_bound aestronglyMeasurable_id 1 (hκ ω)
@@ -224,11 +225,11 @@ theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂�
   obtain ⟨θ₀, hθ₀m, hθ₀c⟩ := exists_measurable_mapClusterPt u hum hub
   refine ⟨θ₀, hθ₀m, fun ω hω ↦ ?_⟩
   obtain ⟨K, hK⟩ := hb ω hω
-  have hfoc n : ∫ y, logistic (inner ℝ (u n ω) y) • y ∂κ ω = -(tikhonovWeight n • θ n ω) := by
+  have hfoc n : ∫ y, Real.sigmoid (inner ℝ (u n ω) y) • y ∂κ ω = -(tikhonovWeight n • θ n ω) := by
     have := integral_logistic_smul_add_smul_eq_zero (hint ω) (hθ n ω)
     rw [hu, if_neg hω]
     exact eq_neg_of_add_eq_zero_left this
-  have hlim : Tendsto (fun n ↦ ∫ y, logistic (inner ℝ (u n ω) y) • y ∂κ ω) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun n ↦ ∫ y, Real.sigmoid (inner ℝ (u n ω) y) • y ∂κ ω) atTop (𝓝 0) := by
     simp only [hfoc]
     refine squeeze_zero_norm (a := fun n ↦ tikhonovWeight n * K) (fun n ↦ ?_) ?_
     · rw [norm_neg, norm_smul, Real.norm_eq_abs, abs_of_pos (tikhonovWeight_pos n)]
@@ -236,7 +237,7 @@ theorem exists_measurable_integral_logistic_eq_zero (hκ : ∀ ω, ∀ᵐ y ∂�
     · simpa using tendsto_tikhonovWeight.mul_const K
   exact eq_of_mapClusterPt_of_tendsto
     ((hθ₀c ω).continuousAt_comp
-      (f := fun θ' : F ↦ ∫ y, logistic (inner ℝ θ' y) • y ∂κ ω)
+      (f := fun θ' : F ↦ ∫ y, Real.sigmoid (inner ℝ θ' y) • y ∂κ ω)
       (continuous_integral_logistic_smul (hint ω)).continuousAt) hlim
 
 /-- The regularised potential of the fibres is measurable in the base point. -/
@@ -273,9 +274,9 @@ lemma stronglyMeasurable_uncurry_ite {A : Set Ω} (hA : MeasurableSet A) {η : �
 lemma stronglyMeasurable_uncurry_logistic {g : Ω → ℝ} (hg : Measurable g) {θ₀ : Ω → F}
     (hθ₀ : Measurable θ₀) :
     StronglyMeasurable (Function.uncurry fun ω y ↦
-      g ω • (logistic (inner ℝ (θ₀ ω) y) • y)) :=
+      g ω • (Real.sigmoid (inner ℝ (θ₀ ω) y) • y)) :=
   ((hg.comp measurable_fst).smul
-    ((continuous_logistic.measurable.comp ((hθ₀.comp measurable_fst).inner measurable_snd)).smul
+    ((continuous_sigmoid.measurable.comp ((hθ₀.comp measurable_fst).inner measurable_snd)).smul
       measurable_snd)).stronglyMeasurable
 
 end Fibre
