@@ -1533,7 +1533,7 @@ attribute [blueprint "thm:revealed-market"
   MathFinLib.Market.isPricingMeasure_revealed
 
 attribute [blueprint "thm:market-of-law"
-  (title := "Every integrable law on the nonnegative reals with unbounded support is a terminal law")
+  (title := "Integrable laws on the nonnegative reals with unbounded support are terminal laws")
   (statement := /-- With the value independent of the time and quoted at its mean the quote
   condition of the revealed market (`thm:revealed-market`) is Fubini's theorem, so every law on
   the nonnegative reals with a finite mean and unbounded support is, for every $T > 0$ and every
