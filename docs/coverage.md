@@ -561,6 +561,28 @@ drift is closed at a loss of `L` or a gain of `G`. It gains with probability `L/
 that the credit-line example proves for every strategy whose loss never exceeds `L`, on a finite
 horizon, and its mean holding time is `L·G/σ²`.
 
+### The density and the mode of the large-pool loss (2026-12-25)
+
+One `full` entry, `mf-large-pool-density-mode` (`benchmarks/credit.json`), in
+[VasicekLossDensity](../MathFinLib/Risk/Credit/VasicekLossDensity.lean). The large-pool loss of the
+one-factor Gaussian model is `p(F) = oneFactorPD π ρ F`, and its distribution function is the
+Vasicek curve `measureReal_oneFactorPD_le`. For `ρ ∈ (0, 1)`:
+
+- The law of `p(F)` is Lebesgue measure on `(0, 1)` weighted by the density Vasicek (2002) prints
+  after eq. (5) (`map_oneFactorPD_eq_withDensity`), and that density is the derivative of the
+  distribution function (`hasDerivAt_measureReal_oneFactorPD_le`).
+- The exponent is quadratic in `Φ⁻¹(x)`. For `ρ ≠ 1/2` its completed square
+  (`largePoolLossDensity_eq_exp_sub_sq`) gives the shape he states: unimodal for `ρ < 1/2` with mode
+  `Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ))` and U-shaped for `ρ > 1/2`. At `ρ = 1/2` the exponent is linear in
+  `Φ⁻¹(x)` (`largePoolLossDensity_half`), and the sign of `Φ⁻¹(π)` decides: the density decreases
+  for `π < 1/2` and increases for `π > 1/2`.
+
+Not proved: a density for unequal loans or a random recovery. A finite pool has a discrete loss.
+
+In the [worked example](../MathFinLibExamples/Applications/TypicalPoolLoss.lean) the most likely
+default rate of a pool is below the median, and the median is below the expected rate, for `π` and
+`ρ` below `1/2`.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`

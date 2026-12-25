@@ -109,6 +109,7 @@ public import MathFinLibExamples.Applications.TwoInterestRates
 public import MathFinLibExamples.Applications.TwoInvestorCAPM
 public import MathFinLibExamples.Applications.TwoLoanCapital
 public import MathFinLibExamples.Applications.TwoRateScenarios
+public import MathFinLibExamples.Applications.TypicalPoolLoss
 public import MathFinLibExamples.Applications.UnboundedAttainability
 public import MathFinLibExamples.Applications.VShapedSmile
 public import MathFinLibExamples.Applications.RaisedSmile
@@ -382,6 +383,10 @@ Each application states what the library supplies and what it does not.
   unit of capital together, and neither independence nor joint default shows it.
 * `Applications.TwoRateScenarios`: a mean-reverting rate gap that starts at one of two levels; the
   forward equation gives the integral of an unbounded function against its density at every date.
+
+* `Applications.TypicalPoolLoss`: the most likely default rate of a large loan pool is below the
+  median, and the median is below the expected rate. At an expected rate of 8.1% they are about
+  0.003% and 4.0%.
 * `Applications.UnboundedAttainability`: a hedge that must grow without bound with a Gaussian
   signal, and the open interval of prices of a digital on that signal which no strategy
   replicates.

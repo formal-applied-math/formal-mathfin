@@ -1651,6 +1651,34 @@
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.valueAtRisk_migrationLoss and MathFinLib.measureReal_migrationLoss_le (MathFinLib/Risk/Credit/MigrationLoss.lean). SCOPE: the loss is the large-pool horizon loss a*p(F), deterministic given the horizon factor F; the finite-pool Bernoulli mixture and the conditional-LLN reduction from Vasicek's model to this object are not modelled. The shifted migration probability pi and the scale a enter as parameters; the risk-premium adjustment of the migration trigger printed in Vasicek's eqs. (8)/(9) is not transcribed (his paper was consulted through a secondary source's transcription, so the loss family is derived in the module from the one-factor profile instead). All migrations carry the same loss a: a per-state value schedule over the credit states at the remaining life's end is not modelled (one trigger, one severity). The horizon correlation rho*H/T needs rho*H/T < 1 for the quantile form (horizonCorrelation_lt_one: from rho < 1, 0 <= H <= T and 0 < T) and rho*H/T in (0, 1) for the CDF form; as in VasicekIRB.lean, Lean's square root reads rho*H/T < 0 as 0."
       }
+    },
+    {
+      "id": "mf-large-pool-density-mode",
+      "name": "The Density and the Mode of the Large-Pool Loss",
+      "description": "The loss of the large homogeneous pool in the one-factor Gaussian model is p(F) = Φ((Φ⁻¹(π) − √ρ F)/√(1 − ρ)) for a standard normal factor F. (1) For ρ ∈ (0, 1) its law is Lebesgue measure on (0, 1) weighted by f(x) = √((1 − ρ)/ρ) exp(−(√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))²/(2ρ) + Φ⁻¹(x)²/2), and f is the derivative of x ↦ P(p(F) ≤ x) on (0, 1). (2) For 0 < ρ < 1/2, f is strictly below its value at m = Φ(√(1 − ρ) Φ⁻¹(π)/(1 − 2ρ)) at every other point of (0, 1); it increases strictly on (0, m] and decreases strictly on [m, 1). (3) For 1/2 < ρ < 1 it decreases strictly on (0, m] and increases strictly on [m, 1). (4) For ρ = 1/2 it decreases strictly on (0, 1) if 0 < π < 1/2 and increases strictly if 1/2 < π < 1.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.Credit.VasicekLossDensity\n\nopen MeasureTheory ProbabilityTheory Set\nopen MathFinLib\n\n/-- The law of the large-pool loss has Vasicek's density on `(0, 1)`. -/\ntheorem large_pool_loss_density {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {F : Ω → ℝ}\n    {π ρ : ℝ} (hF : HasLaw F (gaussianReal 0 1) P) (hρ : ρ ∈ Ioo 0 1) :\n    P.map (fun ω ↦ oneFactorPD π ρ (F ω)) =\n        (volume.restrict (Ioo 0 1)).withDensity (fun x ↦ ENNReal.ofReal (√((1 - ρ) / ρ) *\n          Real.exp (-(√(1 - ρ) * PhiInv x - PhiInv π) ^ 2 / (2 * ρ) + PhiInv x ^ 2 / 2))) ∧\n      ∀ x ∈ Ioo 0 1, HasDerivAt (fun y ↦ P.real {ω | oneFactorPD π ρ (F ω) ≤ y})\n        (largePoolLossDensity π ρ x) x :=\n  ⟨MathFinLib.map_oneFactorPD_eq_withDensity hF hρ,\n    fun _ hx ↦ MathFinLib.hasDerivAt_measureReal_oneFactorPD_le hF hρ hx⟩\n\n/-- The mode for `ρ < 1/2`. -/\ntheorem large_pool_loss_mode {π ρ x : ℝ} (hρ : ρ ∈ Ioo 0 (1 / 2)) (hx : x ∈ Ioo 0 1)\n    (hne : x ≠ Phi (√(1 - ρ) * PhiInv π / (1 - 2 * ρ))) :\n    largePoolLossDensity π ρ x <\n      largePoolLossDensity π ρ (Phi (√(1 - ρ) * PhiInv π / (1 - 2 * ρ))) :=\n  MathFinLib.largePoolLossDensity_lt_mode hρ hx hne\n\n/-- Unimodal for `ρ < 1/2`, U-shaped for `ρ > 1/2`, monotone for `ρ = 1/2`. -/\ntheorem large_pool_loss_shape {π ρ : ℝ} :\n    (ρ ∈ Ioo 0 (1 / 2) →\n      StrictMonoOn (largePoolLossDensity π ρ) (Ioc 0 (largePoolLossMode π ρ)) ∧\n        StrictAntiOn (largePoolLossDensity π ρ) (Ico (largePoolLossMode π ρ) 1)) ∧\n    (ρ ∈ Ioo (1 / 2) 1 →\n      StrictAntiOn (largePoolLossDensity π ρ) (Ioc 0 (largePoolLossMode π ρ)) ∧\n        StrictMonoOn (largePoolLossDensity π ρ) (Ico (largePoolLossMode π ρ) 1)) ∧\n    (π ∈ Ioo 0 (1 / 2) → StrictAntiOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1)) ∧\n    (π ∈ Ioo (1 / 2) 1 → StrictMonoOn (largePoolLossDensity π (1 / 2)) (Ioo 0 1)) :=\n  ⟨fun h ↦ ⟨MathFinLib.strictMonoOn_largePoolLossDensity h π,\n      MathFinLib.strictAntiOn_largePoolLossDensity h π⟩,\n    fun h ↦ ⟨MathFinLib.strictAntiOn_largePoolLossDensity_of_half_lt h π,\n      MathFinLib.strictMonoOn_largePoolLossDensity_of_half_lt h π⟩,\n    MathFinLib.strictAntiOn_largePoolLossDensity_half,\n    MathFinLib.strictMonoOn_largePoolLossDensity_half⟩\n\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "O. Vasicek, \"Loan portfolio value\", Risk 15(12) (2002), the density and the mode after eq. (5)",
+        "citations": [
+          {
+            "key": "Vasicek2002",
+            "locator": "eq. (5), and the density and the mode after it"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Risk/Credit/VasicekLossDensity.lean. The distribution function is the library's measureReal_oneFactorPD_le; its derivative is the chain rule with the derivative of the normal quantile, and the law follows by the change of variables y = (√(1 − ρ) Φ⁻¹(x) − Φ⁻¹(π))/√ρ. For ρ ≠ 1/2 the shape follows from the completed square of the exponent in Φ⁻¹(x); at ρ = 1/2 the exponent is linear in Φ⁻¹(x) and the sign of Φ⁻¹(π) decides. The statements concern the limiting loss p(F) of identical loans with zero recovery; the convergence of the loss fraction to p(F) is a separate entry (qrm-large-portfolio-lln), and no density is stated for a finite pool. At ρ = 1/2 and π = 1/2 the density is constant (largePoolLossDensity_half), outside this snippet.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.3, GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs, added the law and the cases ρ ≥ 1/2, and drafted the worked example. claude-sonnet-5-6 made the review fixes, including proof-line changes.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
+        }
+      }
     }
   ]
 }

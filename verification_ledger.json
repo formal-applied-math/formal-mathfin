@@ -3384,6 +3384,13 @@
       "input_hash": "cb2843a13a4fa834dad022d9d062619f598c97c8e576519f0c20f41e69090cc3",
       "verified_at_commit": "36ef1a136"
     },
+    "mf-large-pool-density-mode": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 1.9,
+      "input_hash": "ed281254d88030d89f29d750554d0f371a5a23b991b23c11c6414504f4195ad9",
+      "verified_at_commit": "cbd097732"
+    },
     "mf-law-invariant-gaussian-portfolio": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-24",
