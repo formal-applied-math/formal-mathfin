@@ -629,6 +629,7 @@ public import MathFinLib.Probability.Brownian.Girsanov.WienerIntegralGirsanov
 -- Weak uniqueness for the constant-coefficient integrated weak forward equation, via
 -- the characteristic-function/Groenwall method
 public import MathFinLib.Probability.Gaussian.WeakForwardUniqueness
+-- The Malliavin derivative: isonormal processes, the closed operator, and Brownian paths
 public import MathFinLib.Probability.Gaussian.IsonormalProcess
 public import MathFinLib.Probability.Gaussian.MalliavinDerivative
 public import MathFinLib.Probability.Brownian.Malliavin.BrownianDerivative
@@ -1084,6 +1085,7 @@ public import MathFinLib.Models.BlackScholes.StrikeConvexity
 public import MathFinLib.Models.BlackScholes.SpotConvexity
 public import MathFinLib.Models.BlackScholes.PayoffFlow
 public import MathFinLib.Models.BlackScholes.PathwiseRho
+public import MathFinLib.Models.BlackScholes.MalliavinDelta
 public import MathFinLib.Models.ModelFree.PriceBounds
 public import MathFinLib.Models.ModelFree.CallPriceFunction
 public import MathFinLib.Models.ModelFree.MarketCallPrice
