@@ -1937,6 +1937,90 @@
       }
     },
     {
+      "id": "sc-volterra-fractional-constant-volatility",
+      "name": "The Riemann-Liouville Process Solves the Volterra Equation with a Fractional Kernel",
+      "description": "Let B be a Brownian motion with continuous paths on a filtration that contains the null sets at time zero, H ∈ (0, 1/2], g a continuous deterministic path in ℝ^ι with ι finite, and σ a constant vector. Then the stochastic Volterra equation with forcing g, kernel (t - s)^(H - 1/2), no drift and constant volatility σ has a solution on every [0, T], adapted and with continuous paths, and at each time t its coordinate i has the Gaussian law with mean g_t,i and variance σ_i² t^(2H) / (2H).",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraGaussian\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem volterra_fractional_constant_volatility {Ω ι : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Finite ι]\n    {B : Unit → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) {H : ℝ} (hH : 0 < H)\n    (hH2 : H ≤ 1 / 2) {g : ℝ≥0 → ι → ℝ} (hg : Continuous g) (σ : ι → ℝ) :\n    ∃ X : ℝ≥0 → Ω → ι → ℝ,\n      (∀ T, IsVolterraSolution hB (convCoeff (fun t : ℝ≥0 ↦ (t : ℝ) ^ (H - 1 / 2)) fun _ _ ↦ 0)\n        (convCoeff (fun t : ℝ≥0 ↦ (t : ℝ) ^ (H - 1 / 2)) fun _ _ i _ ↦ σ i) T\n        (fun t _ ↦ g t) X) ∧\n      ∀ t i, HasLaw (fun ω ↦ X t ω i)\n        (gaussianReal (g t i) (σ i ^ 2 * ((t : ℝ) ^ (2 * H) / (2 * H))).toNNReal) μ :=\n  exists_isVolterraSolution_rpow_const hB hBc h0 hH hH2 hg σ\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, Example 2.3",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "Example 2.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of exists_isVolterraSolution_rpow_const (MathFinLib/Probability/Brownian/SDE/VolterraGaussian.lean). The Itô integral is the localised integral of the library, taken for each t of its own integrand; that the continuous solution exists is the Kolmogorov criterion applied to the increments in every moment. LIMITS: one Brownian motion with all paths continuous; no drift; constant volatility; the law is stated one time and one coordinate at a time, not for the finite-dimensional distributions."
+      }
+    },
+    {
+      "id": "sc-volterra-pathwise-lipschitz",
+      "name": "A Volterra Equation with an Integrable Kernel and a Lipschitz Drift Driven by a Path",
+      "description": "Let k be a measurable kernel on [0, ∞) integrable on every bounded interval, which may be singular at 0, let g(s, x) be continuous and, on each [0, R], Lipschitz in x uniformly in s ≤ R, and let p be an adapted process with continuous paths, for instance a noise added to the equation. Then x_t = p_t + ∫₀ᵗ k(t - s) g(s, x_s) ds has an adapted solution with continuous paths that solves it on every path, and on each path any continuous solution is equal to it.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraPath\n\nopen MeasureTheory Set MathFinLib.Volterra\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal\n\ntheorem volterra_pathwise_lipschitz {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {ℱ : Filtration ℝ≥0 mΩ} {p : ℝ≥0 → Ω → ℝ} {k : ℝ≥0 → ℝ} {g : ℝ≥0 → ℝ → ℝ}\n    (hk : Measurable k) (hki : ∀ T, IntegrableOn k (Ioc 0 T) timeMeasure)\n    (hp : StronglyAdapted ℱ p) (hpc : ∀ ω, Continuous (p · ω))\n    (hg : Continuous (Function.uncurry g))\n    (hL : ∀ R : ℝ≥0, ∃ K, 0 ≤ K ∧ ∀ s ≤ R, ∀ a b, |g s a - g s b| ≤ K * |a - b|) :\n    ∃ x : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ x ∧ (∀ ω, Continuous (x · ω)) ∧\n      (∀ t ω, x t ω = p t ω + ∫ s in Ioc 0 t, k (t - s) * g s (x s ω) ∂timeMeasure) ∧\n      ∀ ω, ∀ y : ℝ≥0 → ℝ, Continuous y →\n        (∀ t, y t = p t ω + ∫ s in Ioc 0 t, k (t - s) * g s (y s) ∂timeMeasure) →\n        ∀ t, y t = x t ω := by\n  obtain ⟨x, hxa, hxc, hx⟩ := exists_stronglyAdapted_volterra hk hki hp hpc hg hL\n  refine ⟨x, hxa, hxc, hx, fun ω y hy h t ↦ ?_⟩\n  obtain ⟨K, hK, hKL⟩ := hL t\n  exact eq_of_volterra hk hki hg hK hKL hy (hxc ω) (fun s _ ↦ h s) (fun s _ ↦ hx s ω) t le_rfl\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, equation (1.1)",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "equation (1.1)"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Built on exists_stronglyAdapted_volterra and eq_of_volterra (MathFinLib/Probability/Brownian/SDE/VolterraPath.lean): the uniqueness and the convergence of the Picard iterates come from a norm weighted by exp(-βt). LIMITS: one real state; the kernel and the drift are deterministic; the noise enters only through the continuous forcing p, so it does not depend on the state."
+      }
+    },
+    {
+      "id": "sc-volterra-lipschitz-existence",
+      "name": "Existence of Solutions of Lipschitz Stochastic Volterra Equations with Singular Kernels",
+      "description": "Let B be a finite Brownian family with continuous paths on a filtration that contains the null sets at time zero. Let K be a measurable kernel such that for every T there is C with ∫₀ʰ K² ≤ C h^γ and ∫₀ᵀ (K(r + h) - K(r))² dr ≤ C h^γ for h ≤ T, with γ > 0; it may be singular at 0, as t^(H - 1/2) for H ∈ (0, 1/2). Let b(t, x), σ(t, x) be jointly measurable, Lipschitz in x on each [0, T] and bounded at x = 0, and g a continuous deterministic path. Then the stochastic Volterra equation with forcing g, kernel K, drift b and volatility σ, both integrals taken against the kernel at t - s, has an adapted solution with continuous paths on every [0, T], and for every q ≥ 0 the moment E‖X_t‖^q is bounded on bounded times.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraExistence\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal ENNReal\n\ntheorem volterra_lipschitz_existence {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0) {K : ℝ≥0 → ℝ} {γ : ℝ}\n    (hK : IsVolterraKernel K γ) {b : ℝ≥0 → (ι → ℝ) → ι → ℝ}\n    {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ} (hL : IsLipschitzCoeff b σ) {g : ℝ≥0 → ι → ℝ}\n    (hg : Continuous g) :\n    ∃ X : ℝ≥0 → Ω → ι → ℝ,\n      (∀ T, IsVolterraSolution hB (convCoeff K b) (convCoeff K σ) T (fun t _ ↦ g t) X) ∧\n      ∀ q : ℝ, 0 ≤ q → ∀ T : ℝ≥0, ∃ M : ℝ≥0∞, M ≠ ∞ ∧ ∀ t ≤ T, ∫⁻ ω, ‖X t ω‖ₑ ^ q ∂μ ≤ M :=\n  exists_isVolterraSolution_of_isLipschitzCoeff hB hBc h0 hK hL hg\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, Theorem 3.3",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "Theorem 3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of exists_isVolterraSolution_of_isLipschitzCoeff (MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean): a Picard iteration that contracts for the weight exp(-βt), the Burkholder-Davis-Gundy inequality for the moments, and the Kolmogorov criterion for the continuous version. The condition on the kernel is the one of Assumption 2.5 of the source, asked on every horizon. LIMITS: a finite Brownian family with all paths continuous; the state is ℝ^ι with ι finite; one real kernel for the drift and the noise and for all components; the forcing is deterministic. The source also has weak solutions for coefficients of linear growth, which are not proved here."
+      }
+    },
+    {
+      "id": "sc-volterra-lipschitz-uniqueness",
+      "name": "Pathwise Uniqueness for Lipschitz Stochastic Volterra Equations",
+      "description": "Let B be a finite Brownian family with continuous paths, K a measurable kernel square integrable on (0, T], and b(t, ·), σ(t, ·) Lipschitz with one constant for t ≤ T. Two solutions on [0, T] of the stochastic Volterra equation with kernel K, drift b and volatility σ, with the same forcing g and the same Brownian family agree almost surely at all times of [0, T]. No moment of the solutions is assumed, and the forcing may be random.",
+      "domain": "stochastic_differential_equations",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.SDE.VolterraExistence\n\nopen MeasureTheory ProbabilityTheory MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\ntheorem volterra_lipschitz_uniqueness {Ω ι J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} [Fintype ι] [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {K : ℝ≥0 → ℝ}\n    {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}\n    {g X Y : ℝ≥0 → Ω → ι → ℝ} (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hKm : Measurable K)\n    (hK : ∫⁻ r in Set.Ioc 0 T, ‖K r‖ₑ ^ 2 ∂timeMeasure ≠ ∞)\n    (hL : ∃ L : ℝ≥0, ∀ t ≤ T, LipschitzWith L (b t) ∧ LipschitzWith L (σ t))\n    (hX : IsVolterraSolution hB (convCoeff K b) (convCoeff K σ) T g X)\n    (hY : IsVolterraSolution hB (convCoeff K b) (convCoeff K σ) T g Y) :\n    ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω = Y t ω :=\n  hX.ae_forall_eq_of_lipschitzWith hBc hKm hK hL hY\n"
+      },
+      "metadata": {
+        "reference": "Abi Jaber, Larsson and Pulido, Affine Volterra processes, Theorem 3.3",
+        "citations": [
+          {
+            "key": "AbiJaberLarssonPulido2019",
+            "locator": "Theorem 3.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. Re-export of IsVolterraSolution.ae_forall_eq_of_lipschitzWith (MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean): localisation, then a second moment that is bounded by its own convolution with K², which vanishes by the weight exp(-βt). LIMITS: coefficients Lipschitz in the state; a finite Brownian family; all paths of a solution are continuous, which is a part of the definition. Coefficients that are only Hölder, as the square root of the rough Heston equation, are not covered."
+      }
+    },
+    {
       "id": "sc-reflected-sde-strong-solution",
       "name": "Existence and Uniqueness for a Scalar Lipschitz Equation Reflected at Zero",
       "description": "Let b and σ₁, …, σₘ be Lipschitz functions on the line, B¹, …, Bᵐ independent Brownian motions with continuous paths on a filtration ℱ that contains the null sets at time zero, and η ≥ 0 an ℱ₀-measurable start with a second moment. On any horizon [0, T] there are adapted continuous processes X and L with dX = b(X) dt + ∑ⱼ σⱼ(X) dBʲ + dL, X₀ = η, X ≥ 0, L₀ = 0, L nondecreasing and constant while X > 0, and any other such pair agrees with (X, L) almost surely, at all t ≤ T at once. One real state, reflected at zero, one horizon at a time; the vector equation with floors and caps is not proved.",
