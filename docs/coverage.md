@@ -515,7 +515,7 @@ discounted underlying at `T` is integrable with mean `S₀`. With a nonnegative 
 call is worth at least `max (S₀ − K D(T)) 0` and the put at least `max (K D(T) − S₀) 0`
 (`value_europeanCall_ge_of_integral`, `value_europeanPut_ge_of_integral`); with a dividend yield `q`
 the same holds with `S₀ e^{−qT}` in place of `S₀` (`value_europeanCall_ge_of_yield_martingale`,
-`value_europeanPut_ge_of_yield_martingale`). The forward is worth zero exactly at
+`value_europeanPut_ge_of_yield_martingale`). For `D(T) ≠ 0` the forward is worth zero exactly at
 `F = K + (C(K) − P(K)) / D(T)` (`value_forward_eq_zero_iff_of_integral`), and two strikes give `D(T)`
 (`discount_eq_of_two_strikes`). The lower bounds with discrete dividends in
 [`DividendProcess.lean`](../MathFinLib/Models/BlackScholes/DividendProcess.lean) now follow from the

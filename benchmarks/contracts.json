@@ -466,11 +466,11 @@
       },
       "metadata": {
         "chapter": 11,
-        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, ch. 11, eqs. (11.4), (11.5) and (11.7); S. Bagaria, Notes on Fixed Income Derivative Pricing, ch. 5 (put–call parity and the forward read out of option prices)",
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, ch. 11, eqs. (11.4), (11.5) and (11.7), and ch. 17, eqs. (17.1) and (17.2); S. Bagaria, Notes on Fixed Income Derivative Pricing, ch. 5 (put–call parity and the forward read out of option prices)",
         "citations": [
           {
             "key": "Hull",
-            "locator": "ch. 11, eqs. (11.4), (11.5), (11.7)"
+            "locator": "ch. 11, eqs. (11.4), (11.5), (11.7); ch. 17, eqs. (17.1), (17.2)"
           },
           {
             "key": "BagariaFIDP",

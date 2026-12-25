@@ -18,7 +18,7 @@ reads it in three ways, still without choosing a model.
   (`Contract.value_nonneg`). So the call is worth at least the forward, the put at least minus the
   forward, and both at least zero.
 * **The forward from one strike.** The strike at which the forward is worth zero is
-  `F = K + (C(K) − P(K)) / D(T)`, whatever the strike `K` of the pair.
+  `F = K + (C(K) − P(K)) / D(T)`, for `D(T) ≠ 0` and whatever the strike `K` of the pair.
 * **The discount factor from two strikes.** `D(T)` is minus the slope of `K ↦ C(K) − P(K)`.
 
 In the three statements `S₀` is the discounted mean of the underlying at `T`. It is the spot when
@@ -34,8 +34,9 @@ martingale is then the discounted price with dividends reinvested, `e^{qt} D(t) 
 * `value_europeanCall_ge_of_integral`, `value_europeanPut_ge_of_integral` — with `D(T) ≥ 0`,
   `C ≥ max (S₀ − K D(T)) 0` and `P ≥ max (K D(T) − S₀) 0`.
 * `value_forward_eq_zero_iff_of_integral` — the forward struck at `F` is worth zero iff
-  `F = K + (C(K) − P(K)) / D(T)`.
-* `discount_eq_of_two_strikes` — `D(T) = ((C(K₁) − P(K₁)) − (C(K₂) − P(K₂))) / (K₂ − K₁)`.
+  `F = K + (C(K) − P(K)) / D(T)`, for `D(T) ≠ 0`.
+* `discount_eq_of_two_strikes` — `D(T) = ((C(K₁) − P(K₁)) − (C(K₂) − P(K₂))) / (K₂ − K₁)`, for
+  `K₁ ≠ K₂`.
 * `integrable_integral_discounted_of_yield_martingale` — with a dividend yield `q`, the discounted
   underlying at `T` is integrable with mean `S₀ e^{−qT}`.
 * `value_europeanCall_ge_of_yield_martingale`, `value_europeanPut_ge_of_yield_martingale` — the
@@ -45,6 +46,8 @@ martingale is then the discounted price with dividends reinvested, `e^{qt} D(t) 
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 11, eqs. (11.4) and (11.5)
   (the lower bounds without dividends)
+* [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], ch. 17, eqs. (17.1) and (17.2)
+  (the lower bounds with a dividend yield)
 * [S. Bagaria, *Notes on Fixed Income Derivative Pricing*][BagariaFIDP], ch. 5 (put–call parity and
   the forward read out of option prices)
 
@@ -64,10 +67,10 @@ namespace MathFinLib.Contracts
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω} {D : ℝ≥0 → ℝ}
   {X : Unit → ℝ≥0 → Ω → ℝ} {S₀ K : ℝ} {T : ℝ≥0}
 
-/-- **A contract that never costs its holder anything has a nonnegative value**: if the deflated
-present value is nonnegative almost surely, so is its integral. No integrability is assumed; the
-value of a non-integrable contract is the junk `0`, so the statement has pricing content only in the
-integrable case. -/
+/-- **A contract whose deflated present value is almost surely nonnegative has a nonnegative
+value**: the integral of an almost surely nonnegative function is nonnegative. No integrability is
+assumed; the value of a non-integrable contract is the junk `0`, so the statement has pricing
+content only in the integrable case. -/
 theorem Contract.value_nonneg {ι : Type*} {D : ℝ≥0 → Ω → ℝ} {X : ι → ℝ≥0 → Ω → ℝ}
     {c : Contract ι} (h : ∀ᵐ ω ∂Q, 0 ≤ c.pathPV (fun t ↦ D t ω) (scenarioAt X ω)) :
     0 ≤ c.value Q D X :=
