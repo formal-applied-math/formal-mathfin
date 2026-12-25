@@ -40,7 +40,7 @@ false finance claim. The library has met this repeatedly:
   the integral is infinite the Bochner integral is `0` and `κ(θ)` is junk (values review,
   2026-08-07).
 - An Itô-process drift `A` that is not assumed measurable makes every drift integral `0`, and the
-  theorem then says nothing about it (disclosed in `ItoFormulaAdapted.lean`).
+  theorem then says nothing about it (a drift is therefore assumed predictable).
 - `cirBondA κ θ 0` is junk, while the true limit as `σ → 0` is the deterministic Vasicek-type
   loading.
 - In Glosten–Milgrom, a prior at `θ = 1, p = 1` makes a trade event null. The quote is then the

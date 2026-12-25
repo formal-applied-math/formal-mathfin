@@ -41,7 +41,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.ouStepResidual_hasLaw and MathFinLib.ouSigmaSqFromVar_variance_ouStepResidual (MathFinLib/Models/Forwards/AR1OUCalibration.lean), from MathFinLib.vasicekShortRate_hasLaw_gaussian (MathFinLib/Models/Rates/VasicekSDEGaussian.lean) and MathFinLib.ouSigmaSqFromVar_vasicekSDEVariance. SCOPE: one step from a deterministic start, the rate in its Wiener representation (its SDE cited, not proved); the multi-step AR(1) with independent innovations needs the OU Markov transition law and is not formalized; no estimator is analysed."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.ouStepResidual_hasLaw and MathFinLib.ouSigmaSqFromVar_variance_ouStepResidual (MathFinLib/Models/Forwards/AR1OUCalibration.lean), from MathFinLib.vasicekShortRate_hasLaw_gaussian (MathFinLib/Models/Rates/VasicekSDEGaussian.lean) and MathFinLib.ouSigmaSqFromVar_vasicekSDEVariance. SCOPE: one step from a deterministic start, the rate in its Wiener representation (for continuous Brownian paths almost surely the solution of its equation, mf-hull-white-rate-equation); the multi-step AR(1) with independent innovations needs the OU Markov transition law and is not formalized; no estimator is analysed."
       }
     },
     {
