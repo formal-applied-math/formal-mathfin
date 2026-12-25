@@ -97,7 +97,6 @@ theorem exists_forall_mul_lintegral_exp_le {w : ℝ≥0 → ℝ≥0∞} (hw : Me
     rw [← lintegral_const_mul _ (hm n), ← (measurePreserving_sub_left_timeMeasure t).lintegral_comp
       ((hm n).const_mul (ENNReal.ofReal (Real.exp (n * t))))]
     refine setLIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    dsimp only
     rw [mul_left_comm, ← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add,
       NNReal.coe_sub hs.2]
     congr 3
@@ -168,7 +167,7 @@ theorem continuous_kernel_integral (hk : Measurable k)
         exact (indicator_of_notMem (s := Iic t) (not_le.2 ht) fun r ↦ k r * f (t - r)).symm
   refine hcut.congr ?_
   filter_upwards [Iio_mem_nhds (lt_add_one a)] with t ht
-  rw [hrev, setIntegral_indicator measurableSet_Iic, Ioc_inter_Iic, min_eq_right (le_of_lt ht)]
+  rw [hrev, setIntegral_indicator measurableSet_Iic, Ioc_inter_Iic, min_eq_right (le_of_lt (mem_Iio.1 ht))]
 
 /-- The distance of two integrals of a Lipschitz rate, in the weighted norm: if
 `|x s - y s| ≤ D e^{β s}` up to `t`, and `β` makes the kernel small, the integrals are within
@@ -197,7 +196,7 @@ theorem abs_integral_sub_le_half (hk : Measurable k)
           refine setLIntegral_mono' measurableSet_Ioc fun s hs ↦ ?_
           have h1 : ‖g s (x s) - g s (y s)‖ₑ
               ≤ ENNReal.ofReal K * ENNReal.ofReal D * ENNReal.ofReal (Real.exp (β * s)) := by
-            rw [eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hK,
+            rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_mul hK,
               ← ENNReal.ofReal_mul (mul_nonneg hK hD)]
             refine ENNReal.ofReal_le_ofReal ((hL s (hs.2.trans ht) _ _).trans ?_)
             rw [mul_assoc]
@@ -216,7 +215,7 @@ theorem abs_integral_sub_le_half (hk : Measurable k)
             ← ENNReal.ofReal_mul (by norm_num), ← ENNReal.ofReal_mul hD]
           congr 1
           ring
-  rw [eNorm_eq_ofReal_abs] at key
+  rw [Real.eNorm_eq_ofReal_abs] at key
   exact (ENNReal.ofReal_le_ofReal_iff (by positivity)).1 key
 
 /-! ### The equation -/
@@ -382,5 +381,25 @@ theorem stronglyAdapted_picardIter {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ 
       (hk.comp (measurable_const.sub measurable_snd)).stronglyMeasurable.mul
         (h1.comp_measurable measurable_swap)
     exact h2.integral_prod_right'
+
+/-- **The equation driven by an adapted continuous path has an adapted solution.** The forcing `p`
+may be random, for instance a noise added to the equation; the kernel and the rate are
+deterministic. The solution is continuous and solves the equation on every path. -/
+theorem exists_stronglyAdapted_volterra {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {p : ℝ≥0 → Ω → ℝ} (hk : Measurable k)
+    (hki : ∀ T, IntegrableOn k (Ioc 0 T) timeMeasure) (hp : StronglyAdapted ℱ p)
+    (hpc : ∀ ω, Continuous (p · ω)) (hg : Continuous (Function.uncurry g))
+    (hL : ∀ R : ℝ≥0, ∃ K, 0 ≤ K ∧ ∀ s ≤ R, ∀ a b, |g s a - g s b| ≤ K * |a - b|) :
+    ∃ x : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ x ∧ (∀ ω, Continuous (x · ω)) ∧
+      ∀ t ω, x t ω = p t ω + ∫ s in Ioc 0 t, k (t - s) * g s (x s ω) ∂timeMeasure := by
+  choose x h1 h2 h3 using fun ω ↦ exists_volterra hk hki (hpc ω) hg hL
+  refine ⟨fun t ω ↦ x ω t, fun t ↦ ?_, h1, fun t ω ↦ h2 ω t⟩
+  have hm (s : ℝ≥0) : Measurable[(ℱ s).prod inferInstance] fun z : Ω × ℝ ↦ g s z.2 := by
+    let : MeasurableSpace Ω := ℱ s
+    exact (hg.comp (continuous_const.prodMk continuous_id)).measurable.comp measurable_snd
+  have ha (n : ℕ) := stronglyAdapted_picardIter (g := fun _ : Ω ↦ g) hk hki hp hpc (fun _ ↦ hg)
+    hm n t
+  let : MeasurableSpace Ω := ℱ t
+  exact stronglyMeasurable_of_tendsto atTop ha (tendsto_pi_nhds.2 fun ω ↦ h3 ω t)
 
 end MathFinLib.Volterra

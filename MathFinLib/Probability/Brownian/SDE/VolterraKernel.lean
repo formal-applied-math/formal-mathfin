@@ -28,7 +28,7 @@ the exponent `γ = 2 H`; the case `H = 1/2` is the constant kernel `1`.
 
 * `IsVolterraKernel.of_antitoneOn`: for a nonnegative nonincreasing kernel the bound near `0` is
   enough.
-* `isVolterraKernel_rpow`: the fractional kernel.
+* `isVolterraKernel_rpow`: the fractional kernel, and `integral_sq_rpow_kernel` its mass.
 * `IsVolterraKernel.integrableOn_sq`: the kernel is square integrable on every `(0, T]`.
 
 ## References
@@ -110,7 +110,7 @@ theorem of_antitoneOn (hKm : Measurable K) (h0 : ∀ r, 0 < r → 0 ≤ K r)
     have h1 : K (r + d) ≤ K r := ha hr.1 hrd le_self_add
     have h2 : 0 ≤ K (r + d) := h0 _ hrd
     have hsq (a : ℝ) : ‖a‖ₑ ^ 2 = ENNReal.ofReal (a ^ 2) := by
-      rw [eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg a), sq_abs]
+      rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg a), sq_abs]
     rw [add_comm d r, hsq, hsq, hsq, ← ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _)]
     refine ENNReal.ofReal_le_ofReal ?_
     nlinarith [mul_nonneg h2 (sub_nonneg.2 h1)]
@@ -126,6 +126,21 @@ theorem of_antitoneOn (hKm : Measurable K) (h0 : ∀ r, 0 < r → 0 ≤ K r)
 
 end IsVolterraKernel
 
+/-- The mass of the squared fractional kernel on `(0, h]`, for `H > 0`. -/
+theorem integral_sq_rpow_kernel {H : ℝ} (hH : 0 < H) (h : ℝ≥0) :
+    ∫ r in Ioc 0 h, ((r : ℝ) ^ (H - 1 / 2)) ^ 2 ∂timeMeasure = (h : ℝ) ^ (2 * H) / (2 * H) := by
+  have h1 : ∫ r in Ioc 0 h, ((r : ℝ) ^ (H - 1 / 2)) ^ 2 ∂timeMeasure
+      = ∫ r in Ioc 0 h, (r : ℝ) ^ (2 * H - 1) ∂timeMeasure := by
+    refine setIntegral_congr_fun measurableSet_Ioc fun r hr ↦ ?_
+    have hr0 : (0 : ℝ) < r := NNReal.coe_pos.2 hr.1
+    rw [← Real.rpow_natCast ((r : ℝ) ^ (H - 1 / 2)) 2, ← Real.rpow_mul hr0.le]
+    congr 1
+    push_cast
+    ring
+  rw [h1, setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := h))
+    (fun x ↦ x ^ (2 * H - 1)), integral_rpow (Or.inl (by linarith)), NNReal.coe_zero,
+    show 2 * H - 1 + 1 = 2 * H by ring, Real.zero_rpow (by positivity), sub_zero]
+
 /-- **The fractional kernel** `t^(H - 1/2)` has Hölder increments in `L²` of exponent `2 H`, for
 `0 < H ≤ 1/2`. -/
 theorem isVolterraKernel_rpow {H : ℝ} (hH : 0 < H) (hH2 : H ≤ 1 / 2) :
@@ -136,27 +151,13 @@ theorem isVolterraKernel_rpow {H : ℝ} (hH : 0 < H) (hH2 : H ≤ 1 / 2) :
       (NNReal.coe_le_coe.2 hab) (by linarith)) (by linarith) fun _ ↦ ?_
   refine ⟨(2 * H)⁻¹.toNNReal, fun h _ ↦ le_of_eq ?_⟩
   have hsq (r : ℝ≥0) : ‖(r : ℝ) ^ (H - 1 / 2)‖ₑ ^ 2
-      = ENNReal.ofReal ((1 * (r : ℝ) ^ (H - 1 / 2)) ^ 2) := by
-    rw [one_mul, eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
-  have hint : ∫ r in Ioc 0 h, (1 * (r : ℝ) ^ (H - 1 / 2)) ^ 2 ∂timeMeasure
-      = (h : ℝ) ^ (2 * H) * (2 * H)⁻¹ := by
-    have h1 : ∫ r in Ioc 0 h, (1 * (r : ℝ) ^ (H - 1 / 2)) ^ 2 ∂timeMeasure
-        = ∫ r in Ioc 0 h, (r : ℝ) ^ (2 * H - 1) ∂timeMeasure := by
-      refine setIntegral_congr_fun measurableSet_Ioc fun r hr ↦ ?_
-      have hr0 : (0 : ℝ) < r := NNReal.coe_pos.2 hr.1
-      dsimp only
-      rw [one_mul, ← Real.rpow_natCast ((r : ℝ) ^ (H - 1 / 2)) 2, ← Real.rpow_mul hr0.le]
-      congr 1
-      push_cast
-      ring
-    rw [h1, setIntegral_timeMeasure_Ioc_eq_intervalIntegral (zero_le (a := h))
-      (fun x ↦ x ^ (2 * H - 1)), integral_rpow (Or.inl (by linarith)), NNReal.coe_zero,
-      show 2 * H - 1 + 1 = 2 * H by ring, Real.zero_rpow (by positivity), sub_zero,
-      div_eq_mul_inv]
+      = ENNReal.ofReal (((r : ℝ) ^ (H - 1 / 2)) ^ 2) := by
+    rw [Real.eNorm_eq_ofReal_abs, ← ENNReal.ofReal_pow (abs_nonneg _), sq_abs]
+  have hint : IntegrableOn (fun r : ℝ≥0 ↦ ((r : ℝ) ^ (H - 1 / 2)) ^ 2) (Ioc 0 h) timeMeasure := by
+    simpa only [one_mul] using integrableOn_sq_rpow_kernel hH 1 h
   simp only [hsq]
-  rw [← ofReal_integral_eq_lintegral_ofReal (integrableOn_sq_rpow_kernel hH 1 h)
-      (ae_of_all _ fun _ ↦ sq_nonneg _), hint,
-    ENNReal.ofReal_mul (Real.rpow_nonneg h.2 _), mul_comm,
+  rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ ↦ sq_nonneg _),
+    integral_sq_rpow_kernel hH h, div_eq_inv_mul, ENNReal.ofReal_mul (by positivity),
     ← ENNReal.ofReal_rpow_of_nonneg h.2 (by linarith), ENNReal.ofReal_coe_nnreal]
   rfl
 
