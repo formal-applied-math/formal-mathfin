@@ -2428,9 +2428,9 @@
     "mf-call-time-value-local-time": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.2,
-      "input_hash": "f034bd767ec8d09e164d16c9984f520697f78e042883df2affaaa641bc6c3a54",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.8,
+      "input_hash": "e2989cda98379b12fcfdf924a37e286f0798241531576f7d230937133ec40067",
+      "verified_at_commit": "0dddd9232"
     },
     "mf-callable-bond-snell": {
       "benchmark_file": "contracts.json",
@@ -10702,9 +10702,9 @@
     "sc-ito-tanaka-meyer": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.0,
-      "input_hash": "e63c8dcdc24de82db1b76c8e9fa3fa4b0e7b9e81c1850c8a600abc26359e093a",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.7,
+      "input_hash": "9fd91545e79c07ef8a6ba388289c128c5b0f69dcde6994953f9a6f609fa1b58e",
+      "verified_at_commit": "0dddd9232"
     },
     "sc-ito-two-state-two-drivers": {
       "benchmark_file": "stochastic_calculus.json",
@@ -11108,9 +11108,9 @@
     "sc-stochastic-fubini-integrator": {
       "benchmark_file": "stochastic_calculus.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "d9cdf8ae38cb52ff9a76c0f599fa29edfa4c56cff949bc29290c1b74c68d1882",
-      "verified_at_commit": "63a435f"
+      "elapsed_s": 2.7,
+      "input_hash": "7232c48bd16b2d0975e37403248e04f645bdbb25629d3a353f3a89d1a7c0fdcc",
+      "verified_at_commit": "0dddd9232"
     },
     "sc-stochastic-fubini-ito": {
       "benchmark_file": "stochastic_calculus.json",
