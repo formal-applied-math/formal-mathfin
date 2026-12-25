@@ -210,9 +210,7 @@ scratch: the left-endpoint step function integrates (over `timeMeasure`, via
 convergence (bound `C`, finite measure `timeMeasure (0,T]=T`) upgrades this to convergence of
 the integrals. The pathwise core: consumed in-file by the `L²` wrappers
 (`tendsto_riemann_L2_process`, `memLp_pathIntegral_process`) and Term II of
-`tendsto_weighted_qv_process`, and — through the local bound, applied per path of a process
-with no *uniform* bound — by the exponential-growth path integral
-(`ItoFormulaLocalized.pathIntegral_expGrowth_memLp`). -/
+`tendsto_weighted_qv_process`. -/
 theorem tendsto_riemann_continuous {h : ℝ≥0 → ℝ} (hcont : Continuous h)
     (T : ℝ≥0) {C : ℝ} (hbdd : ∀ s ≤ T, |h s| ≤ C) :
     Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.range n,
@@ -359,8 +357,7 @@ omit hB in
 is measurable.** It is the pointwise limit of the (measurable) left-endpoint Riemann sums —
 each path is bounded on the compact `[0,T]` (no *uniform* bound needed), so
 `tendsto_riemann_continuous` applies per path. The shared measurability core of the `L²`
-Riemann lemmas and `memLp_pathIntegral_process`, exported for the exponential-growth path
-integral (`ItoFormulaLocalized`), whose integrand has no uniform bound. -/
+Riemann lemmas and `memLp_pathIntegral_process`. -/
 theorem measurable_pathIntegral
     {w : ℝ≥0 → Ω → ℝ} (hw_meas : ∀ s, Measurable (w s))
     (hw_cont : ∀ ω, Continuous fun s ↦ w s ω) (T : ℝ≥0) :

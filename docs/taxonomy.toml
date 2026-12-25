@@ -85,8 +85,8 @@ modules = ["MathFinLib.Probability.Brownian"]
 subjects = ["MSC 60H05", "MSC 60H10", "MSC 60J65"]
 landmarks = [
   "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.ItoIntegralCovariation.itoIsometry",
-  "MathFinLib.ItoFormulaAdapted.ito_formula_adapted_unbounded_process",
-  "MathFinLib.ItoFormulaAdapted.ito_product_rule_process",
+  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
+  "MathFinLib.HasItoDifferential.mul",
   "MathFinLib.isFilteredPreBrownian_of_novikov",
   "MathFinLib.exists_itoIntegral_representation",
   "MathFinLib.FeynmanKacHeatEquation.feynmanU_heat_equation",

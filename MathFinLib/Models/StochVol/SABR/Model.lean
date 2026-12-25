@@ -8,7 +8,7 @@ module
 public import MathFinLib.Pricing.Market
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
