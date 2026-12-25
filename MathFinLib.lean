@@ -389,6 +389,7 @@ public import MathFinLib.Probability.Brownian.Ito.AdaptedProcessToLp
 public import MathFinLib.Probability.Martingales.UnifIntegrableL2
 -- Solutions of a stochastic equation on a filtered space, weak solutions, the Lipschitz case
 public import MathFinLib.Probability.Brownian.SDE.PicardIteration
+public import MathFinLib.Probability.Brownian.SDE.PowerDiffusion
 public import MathFinLib.Probability.Brownian.SDE.Pasting
 public import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 -- The equation with Itô differentials, one real state, a Hölder diffusion coefficient

@@ -57,6 +57,8 @@ SABR model, Lamperti transform, infinitesimal generator, hyperbolic plane, MSC 6
 noncomputable section
 namespace MathFinLib.SABR
 
+open MathFinLib.PowerDiffusion
+
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonStopping

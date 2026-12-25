@@ -53,6 +53,8 @@ SABR model, tail asymptotics, subsolution, MSC 60J60, MSC 91G20
 noncomputable section
 namespace MathFinLib.SABR
 
+open MathFinLib.PowerDiffusion
+
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal

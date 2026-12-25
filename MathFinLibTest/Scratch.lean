@@ -2,6 +2,9 @@ import MathFinLib.Probability.Jumps.PoissonInterarrivalIID
 import MathFinLib.Models.Forwards.SchwartzOneFactor
 import MathFinLib.Models.Forwards.SchwartzSmith
 import MathFinLib.Models.Forwards.LogPriceFuturesCalibration
+import MathFinLib.Models.StochVol.SABR.WellPosedness
+import MathFinLib.Models.StochVol.SABR.RightTail
+import MathFinLib.Models.LocalVol.CEV.CallPrice
 import MathFinLib.Probability.Brownian.Girsanov.NovikovIto
 import MathFinLib.Probability.Martingales.ChangeOfMeasure
 import MathFinLib.Probability.Martingales.ContinuousExit
@@ -145,6 +148,108 @@ theorem log_price_reprices_futures_curve
 
 end
 end S_mf_log_price_futures_calibration
+
+namespace S_mf_sabr_absorbed_exists_unique
+section
+
+open MeasureTheory
+open MathFinLib.SABR MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
+open scoped NNReal
+
+theorem sabr_absorbed_exists_unique {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' : ℝ≥0 → Ω → ℝ} {β ρ f₀ : ℝ}
+    (h : IsBrownianFamily ![Z, Z'] ℱ μ) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)
+    (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
+    (hβ : 0 ≤ β) (hβ1 : β < 1) (hρ : |ρ| ≤ 1) (ν α : ℝ) (hf₀ : 0 < f₀) (T : ℝ≥0) :
+    (∃ F, IsAbsorbedSABR h hZc hβ hρ ν α f₀ T F) ∧
+    ∀ F G, IsAbsorbedSABR h hZc hβ hρ ν α f₀ T F → IsAbsorbedSABR h hZc hβ hρ ν α f₀ T G →
+      ∀ᵐ ω ∂μ, ∀ t ≤ T, F t ω = G t ω :=
+  ⟨exists_isAbsorbedSABR h hZc hZc' h0 hβ hβ1 hρ ν α hf₀ T,
+    fun _ _ hF hG ↦ MathFinLib.SABR.IsAbsorbedSABR.ae_eq hF hG hZc' hβ1 hf₀⟩
+
+end
+end S_mf_sabr_absorbed_exists_unique
+
+namespace S_mf_sabr_absorbed_right_tail
+section
+
+open MeasureTheory Filter Asymptotics
+open MathFinLib.SABR MathFinLib.FilteredIto.CommonNoise
+open scoped NNReal
+
+theorem sabr_absorbed_right_tail {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    {β ν ρ α f₀ : ℝ} (h : IsBrownianFamily ![Z, Z'] ℱ μ)
+    (hZc : ∀ ω, Continuous fun t ↦ Z t ω) (hZc' : ∀ ω, Continuous fun t ↦ Z' t ω)
+    (hβ : 0 < β) (hβ1 : β < 1) (hρ1 : -1 < ρ) (hρ0 : ρ ≤ 0) (hν : 0 < ν) (hα : 0 < α)
+    (hf₀ : 0 < f₀) (hT : 0 < T)
+    (hF : IsAbsorbedSABR h hZc hβ.le (abs_le.2 ⟨hρ1.le, by linarith⟩ : |ρ| ≤ 1) ν α f₀ T F) :
+    (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k ≤ F T ω})
+        - ((1 - β) ^ 2 / (2 * ν ^ 2 * T * (1 - ρ ^ 2)) * k ^ 2
+          + √(2 * β) * (1 - β) * |ρ| / (ν * (1 - ρ ^ 2) * √T) * k ^ (3 / 2 : ℝ)))
+      =o[atTop] (fun k ↦ k ^ (3 / 2 : ℝ)) ∧
+    (fun k : ℝ ↦ -Real.log (μ.real {ω | f₀ * Real.exp k < F T ω})
+        - ((1 - β) ^ 2 / (2 * ν ^ 2 * T * (1 - ρ ^ 2)) * k ^ 2
+          + √(2 * β) * (1 - β) * |ρ| / (ν * (1 - ρ ^ 2) * √T) * k ^ (3 / 2 : ℝ)))
+      =o[atTop] (fun k ↦ k ^ (3 / 2 : ℝ)) :=
+  ⟨sabr_right_tail_ge h hZc hZc' hβ hβ1 hρ1 hρ0 hν hα hf₀ hT hF,
+    sabr_right_tail h hZc hZc' hβ hβ1 hρ1 hρ0 hν hα hf₀ hT hF⟩
+
+end
+end S_mf_sabr_absorbed_right_tail
+
+namespace S_mf_cev_european_call
+section
+
+open MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts MathFinLib.CEV
+open MathFinLib.FilteredIto
+open scoped NNReal
+
+theorem cev_call_price {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {W S : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    {β r σ s₀ K k : ℝ} {hW : IsFilteredPreBrownian W ℱ μ} {hβ : 0 ≤ β}
+    (h : IsAbsorbedCEV hW hβ r σ s₀ T S) (hWc : ∀ ω, Continuous fun t ↦ W t ω) (hβ1 : β < 1)
+    (hσ : σ ≠ 0) (hs₀ : 0 < s₀) (hT : 0 < T) (hK : 0 ≤ K) (hr : r ≠ 0) {x y : ℝ≥0}
+    (hk : k = r / (σ ^ 2 * (1 - β) * (Real.exp (2 * r * (1 - β) * T) - 1)))
+    (hx : x = k * s₀ ^ (2 * (1 - β)) * Real.exp (2 * r * (1 - β) * T))
+    (hy : y = k * K ^ (2 * (1 - β))) :
+    (market h).IsPricingMeasure T μ ∧
+    (market h).price μ (europeanCall K T)
+      = s₀ * (1 - cdf (noncentralChiSquaredMeasure (2 + 1 / (1 - β)) (2 * x)) (2 * y))
+        - K * Real.exp (-r * T)
+          * cdf (noncentralChiSquaredMeasure (1 / (1 - β)) (2 * y)) (2 * x) :=
+  ⟨isPricingMeasure_market h hWc hβ1 hσ hs₀ hT,
+    price_europeanCall_of_rate_ne_zero h hWc hβ1 hσ hs₀ hT hK hr hk hx hy⟩
+
+/-- The model exists: the hypotheses can be met. -/
+theorem cev_exists {β s₀ : ℝ} (hβ : 0 ≤ β) (hβ1 : β < 1) (r σ : ℝ) (hs₀ : 0 < s₀) (T : ℝ≥0) :
+    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+      (ℱ : Filtration ℝ≥0 mΩ) (W S : ℝ≥0 → Ω → ℝ) (hW : IsFilteredPreBrownian W ℱ μ),
+      (∀ ω, Continuous fun t ↦ W t ω) ∧ IsAbsorbedCEV hW hβ r σ s₀ T S :=
+  exists_space_isAbsorbedCEV hβ hβ1 r σ hs₀ T
+
+/-- For `0 < β` the process solves the equation at all times, past its first zero. -/
+theorem cev_equation_all {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {W S : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    {β r σ s₀ : ℝ} {hW : IsFilteredPreBrownian W ℱ μ} {hβ : 0 ≤ β}
+    (h : IsAbsorbedCEV hW hβ r σ s₀ T S) (hβ0 : 0 < β) (hWc : ∀ ω, Continuous fun t ↦ W t ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, S t ω = s₀ + MathFinLib.AdaptedDrift.driftPath (fun s ω ↦ r * S s ω) t ω
+      + MathFinLib.FilteredIto.LocalIto.localItoMod hW
+        (pathwiseSquareIntegrable_cev (T := T) hβ σ h.adapted h.continuous) t ω :=
+  h.equation_all hβ0 hWc
+
+/-- The absorbed SABR forward without volatility of volatility is the CEV process at rate zero. -/
+theorem cev_of_sabr_without_volvol {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {Z Z' F : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}
+    {β ρ α f₀ : ℝ} {h : MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily ![Z, Z'] ℱ μ}
+    {hZc : ∀ ω, Continuous fun t ↦ Z t ω} {hβ : 0 ≤ β} {hρ : |ρ| ≤ 1} :
+    MathFinLib.SABR.IsAbsorbedSABR h hZc hβ hρ 0 α f₀ T F
+      ↔ IsAbsorbedCEV (h.correlated_brownian hρ) hβ 0 α f₀ T F :=
+  isAbsorbedSABR_zero_iff_isAbsorbedCEV
+
+end
+end S_mf_cev_european_call
 
 namespace S_gir_thm_9_1_7
 section

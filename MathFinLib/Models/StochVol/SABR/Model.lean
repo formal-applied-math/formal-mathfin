@@ -6,10 +6,10 @@ Authors: axknxla, Yang Ye
 module
 
 public import MathFinLib.Pricing.Market
+public import MathFinLib.Probability.Brownian.SDE.PowerDiffusion
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoIntegral
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
-public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
 # The SABR model absorbed at zero
@@ -33,15 +33,11 @@ martingale property or bound on the law is part of it.
 
 * `sabrVol`: the volatility, a geometric Brownian motion (`gbmValue`).
 * `IsAbsorbedSABR`: `F` is the SABR forward absorbed at zero, on `[0, T]`.
-* `stateOfFwd`, `fwdOfState`: the Lamperti coordinate `X = F ^ (1 - β) / (1 - β)` and its inverse.
-* `singularDrift`: the constant `b = β / (2 (1 - β))` in the drift `-b σ² / X` of the coordinate.
 
 ## Main results
 
 * `pathwiseSquareIntegrable_sabr`: the integrand `σ F ^ β` has finite energy on each path.
 * `price_digitalCall_eq`: the price of a digital call on the forward is `P(F_T > K)`.
-* `stateOfFwd_drift`: the drift of the coordinate.
-* `fwdOfState_stateOfFwd`: the two coordinates are inverse to each other.
 
 ## References
 
@@ -138,74 +134,5 @@ theorem price_digitalCall_eq {h : IsBrownianFamily ![Z, Z'] ℱ μ}
   simp only [neg_zero, zero_mul, Real.exp_zero, one_mul]
   refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
   simp [Payoff.eval, scenarioAt, Set.indicator_apply, hM]
-
-/-! ### The Lamperti coordinate -/
-
-/-- The constant `b = β / (2 (1 - β))` of the singular drift of the Lamperti coordinate. -/
-def singularDrift (β : ℝ) : ℝ := β / (2 * (1 - β))
-
-theorem singularDrift_nonneg (hβ : 0 ≤ β) (hβ1 : β < 1) : 0 ≤ singularDrift β :=
-  div_nonneg hβ (by linarith)
-
-theorem singularDrift_pos (hβ : 0 < β) (hβ1 : β < 1) : 0 < singularDrift β :=
-  div_pos hβ (by linarith)
-
-/-- The state `F ^ (1 - β) / (1 - β)` as a function of the forward. -/
-def stateOfFwd (β f : ℝ) : ℝ := f ^ (1 - β) / (1 - β)
-
-theorem continuous_stateOfFwd (hβ1 : β < 1) : Continuous (stateOfFwd β) :=
-  (Real.continuous_rpow_const (sub_nonneg.2 hβ1.le)).div_const _
-
-theorem stateOfFwd_pos (hβ1 : β < 1) {f : ℝ} (hf : 0 < f) : 0 < stateOfFwd β f :=
-  div_pos (Real.rpow_pos_of_pos hf _) (sub_pos.2 hβ1)
-
-theorem stateOfFwd_le (hβ1 : β < 1) {f g : ℝ} (hf : 0 ≤ f) (h : f ≤ g) :
-    stateOfFwd β f ≤ stateOfFwd β g :=
-  div_le_div_of_nonneg_right (Real.rpow_le_rpow hf h (sub_nonneg.2 hβ1.le)) (sub_nonneg.2 hβ1.le)
-
-theorem stateOfFwd_lt_iff (hβ1 : β < 1) {f g : ℝ} (hf : 0 ≤ f) (hg : 0 ≤ g) :
-    stateOfFwd β f < stateOfFwd β g ↔ f < g := by
-  rw [stateOfFwd, stateOfFwd, div_lt_div_iff_of_pos_right (sub_pos.2 hβ1),
-    Real.rpow_lt_rpow_iff hf hg (sub_pos.2 hβ1)]
-
-/-- Multiplying the forward by `eᵏ` multiplies its coordinate by `e ^ ((1 - β) k)`. -/
-theorem stateOfFwd_mul_exp {f : ℝ} (hf : 0 ≤ f) (k : ℝ) :
-    stateOfFwd β (f * Real.exp k) = stateOfFwd β f * Real.exp ((1 - β) * k) := by
-  rw [stateOfFwd, stateOfFwd, Real.mul_rpow hf (Real.exp_pos k).le, ← Real.exp_mul, mul_comm k]
-  ring
-
-theorem hasDerivAt_stateOfFwd (hβ1 : β < 1) {f : ℝ} (hf : 0 < f) :
-    HasDerivAt (stateOfFwd β) (f ^ (-β)) f := by
-  have h : 1 - β ≠ 0 := (sub_pos.2 hβ1).ne'
-  refine ((Real.hasDerivAt_rpow_const (p := 1 - β) (Or.inl hf.ne')).div_const _).congr_deriv ?_
-  rw [show 1 - β - 1 = -β by ring]
-  field_simp
-
-theorem contDiffAt_stateOfFwd {f : ℝ} (hf : 0 < f) : ContDiffAt ℝ 2 (stateOfFwd β) f :=
-  (contDiffAt_id.rpow_const_of_ne hf.ne').div_const _
-
-/-- **The drift of the state** is `-b v² / X` when the forward has no drift and noise `v F ^ β`. -/
-theorem stateOfFwd_drift (hβ1 : β < 1) {f : ℝ} (hf : 0 < f) (v : ℝ) :
-    f ^ (-β) * 0 + 1 / 2 * (-β * f ^ (-β - 1)) * (v * f ^ β) ^ 2
-      = -(singularDrift β * v ^ 2 / stateOfFwd β f) := by
-  have h : 1 - β ≠ 0 := (sub_pos.2 hβ1).ne'
-  have h1 : f ^ (-β - 1) * (f ^ β * f ^ β) * f ^ (1 - β) = 1 := by
-    rw [← Real.rpow_add hf, ← Real.rpow_add hf, ← Real.rpow_add hf]
-    ring_nf
-    exact Real.rpow_zero f
-  have h2 : f ^ (1 - β) ≠ 0 := (Real.rpow_pos_of_pos hf _).ne'
-  rw [stateOfFwd, singularDrift]
-  field_simp
-  linear_combination (-β * v ^ 2) * h1
-
-/-- The forward as a function of `X = F ^ (1 - β) / (1 - β)`. -/
-def fwdOfState (β x : ℝ) : ℝ := ((1 - β) * x) ^ (1 / (1 - β))
-
-/-- The two coordinates are inverse to each other on the nonnegative forwards. -/
-theorem fwdOfState_stateOfFwd (hβ1 : β < 1) {f : ℝ} (hf : 0 ≤ f) :
-    fwdOfState β (stateOfFwd β f) = f := by
-  have h : 1 - β ≠ 0 := (sub_pos.2 hβ1).ne'
-  rw [fwdOfState, stateOfFwd, mul_div_cancel₀ _ h, ← Real.rpow_mul hf, mul_one_div_cancel h,
-    Real.rpow_one]
 
 end MathFinLib.SABR
