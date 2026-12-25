@@ -68,14 +68,6 @@ section OneDate
 variable {Ω α : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace α] {μ : Measure Ω}
   {N : Ω → ℕ} {Y : ℕ → Ω → α} {Λ : ℝ≥0}
 
-/-- The sum of a function of the first `n` marks is measurable in `n` and the marks together. -/
-lemma measurable_sum_range_marks {E : Type*} [AddCommMonoid E] [MeasurableSpace E]
-    [MeasurableAdd₂ E] {g : α → E} (hg : Measurable g) :
-    Measurable fun p : ℕ × (ℕ → α) ↦ ∑ i ∈ Finset.range p.1, g (p.2 i) := by
-  refine measurable_from_prod_countable_right fun n ↦ ?_
-  change Measurable fun y : ℕ → α ↦ ∑ i ∈ Finset.range n, g (y i)
-  exact Finset.measurable_fun_sum _ fun i _ ↦ hg.comp (measurable_pi_apply i)
-
 /-- **The characteristic function of a sum over a Poisson number of marks.** Let `N` have the
 Poisson law of parameter `Λ`, and let the marks `Y 0, Y 1, …` be independent with one law and
 independent of `N`. Then `∑_{i < N} g (Y i)`, with values in a Banach space, has the characteristic
