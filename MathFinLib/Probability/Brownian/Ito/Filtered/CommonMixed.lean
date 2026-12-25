@@ -19,7 +19,7 @@ paths alone is not substituted for independence of random adapted integrals.
 * `IsBrownianFamily.integral_itoSimple_mul`
 * `IsBrownianFamily.inner_itoSimpleLp`
 * `IsBrownianFamily.inner_itoIntegral`
-* `IsBrownianFamily.norm_sum_itoIntegralCLMT_sq`
+* `IsBrownianFamily.norm_sum_itoIntegralCLM_sq`
 
 ## References
 
@@ -128,8 +128,8 @@ variable [IsProbabilityMeasure μ]
 
 theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    (∫ ω, CommonL2.itoSimple h.left.measurable_eval V ω *
-      CommonL2.itoSimple h.right.measurable_eval W ω ∂μ) = 0 := by
+    (∫ ω, CommonL2.itoSimple B V ω *
+      CommonL2.itoSimple Z W ω ∂μ) = 0 := by
   let a := fun p ω => V.value p ω * (B p.2 ω - B p.1 ω)
   let b := fun p ω => W.value p ω * (Z p.2 ω - Z p.1 ω)
   have ha : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := by
@@ -162,20 +162,20 @@ theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] �
 
 theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    ⟪CommonL2.itoSimpleLp h.left h.left.measurable_eval V,
-      CommonL2.itoSimpleLp h.right h.right.measurable_eval W⟫_ℝ = 0 := by
+    ⟪CommonL2.itoSimpleLp h.left V,
+      CommonL2.itoSimpleLp h.right W⟫_ℝ = 0 := by
   rw [L2.inner_def]
   calc
-    _ = ∫ ω, CommonL2.itoSimple h.left.measurable_eval V ω * CommonL2.itoSimple
-          h.right.measurable_eval W
+    _ = ∫ ω, CommonL2.itoSimple B V ω * CommonL2.itoSimple
+          Z W
           ω ∂μ := by
       apply integral_congr_ae
-      filter_upwards [(CommonL2.memLp_itoSimple h.left h.left.measurable_eval V).coeFn_toLp,
-        (CommonL2.memLp_itoSimple h.right h.right.measurable_eval W).coeFn_toLp] with ω hb hz
-      change (CommonL2.itoSimpleLp h.right h.right.measurable_eval W ω) *
-        (CommonL2.itoSimpleLp h.left h.left.measurable_eval V ω) = _
-      rw [show CommonL2.itoSimpleLp h.left h.left.measurable_eval V ω = _ from hb,
-        show CommonL2.itoSimpleLp h.right h.right.measurable_eval W ω = _ from hz]
+      filter_upwards [(CommonL2.memLp_itoSimple h.left V).coeFn_toLp,
+        (CommonL2.memLp_itoSimple h.right W).coeFn_toLp] with ω hb hz
+      change (CommonL2.itoSimpleLp h.right W ω) *
+        (CommonL2.itoSimpleLp h.left V ω) = _
+      rw [show CommonL2.itoSimpleLp h.left V ω = _ from hb,
+        show CommonL2.itoSimpleLp h.right W ω = _ from hz]
       ring
     _ = 0 := h.integral_itoSimple_mul V W
 
@@ -183,34 +183,34 @@ theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
 kernels on the COMMON filtration. No independence of these integrals is claimed. -/
 theorem IsBrownianFamily.inner_itoIntegral (h : IsBrownianFamily ![B, Z] ℱ μ) (T : ℝ≥0)
     (f g : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ = 0 := by
+    ⟪itoIntegralCLM h.left T f, itoIntegralCLM h.right T g⟫_ℝ = 0 := by
   have hv (V : TBoundedSP T ℱ) :
-      (fun g => ⟪itoIntegralCLMT h.left T (simpleAssemblyT (μ := μ) T ℱ V),
-        itoIntegralCLMT h.right T g⟫_ℝ) = (fun _ => (0 : ℝ)) := by
+      (fun g => ⟪itoIntegralCLM h.left T (simpleAssemblyT (μ := μ) T ℱ V),
+        itoIntegralCLM h.right T g⟫_ℝ) = (fun _ => (0 : ℝ)) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
-      (continuous_const.inner (itoIntegralCLMT h.right T).continuous) continuous_const
+      (continuous_const.inner (itoIntegralCLM h.right T).continuous) continuous_const
     funext W
-    simp only [Function.comp_apply, itoIntegralCLMT_simpleAssembly]
+    simp only [Function.comp_apply, itoIntegralCLM_simpleAssembly]
     exact h.inner_itoSimpleLp V.val W.val
-  have he : (fun f => ⟪itoIntegralCLMT h.left T f, itoIntegralCLMT h.right T g⟫_ℝ) =
+  have he : (fun f => ⟪itoIntegralCLM h.left T f, itoIntegralCLM h.right T g⟫_ℝ) =
       (fun _ => (0 : ℝ)) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ).equalizer
-      ((itoIntegralCLMT h.left T).continuous.inner continuous_const) continuous_const
+      ((itoIntegralCLM h.left T).continuous.inner continuous_const) continuous_const
     funext V
     exact congrFun (hv V) g
   exact congrFun he f
 
 /-- The squared `L²` norm of the sum of Itô gains against finitely many Brownian drivers
 is the sum of the individual predictable kernel energies. -/
-theorem IsBrownianFamily.norm_sum_itoIntegralCLMT_sq {J : Type*} [Fintype J]
+theorem IsBrownianFamily.norm_sum_itoIntegralCLM_sq {J : Type*} [Fintype J]
     {W : J → ℝ≥0 → Ω → ℝ} (h : IsBrownianFamily W ℱ μ) (T : ℝ≥0)
     (f : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ‖∑ j, itoIntegralCLMT (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 := by
+    ‖∑ j, itoIntegralCLM (h.filtered j) T (f j)‖ ^ 2 = ∑ j, ‖f j‖ ^ 2 := by
   classical
   rw [← real_inner_self_eq_norm_sq, sum_inner]
   refine Finset.sum_congr rfl fun j hj ↦ ?_
   rw [inner_sum, Finset.sum_eq_single_of_mem j hj]
-  · rw [real_inner_self_eq_norm_sq, itoIntegralCLMT_norm]
+  · rw [real_inner_self_eq_norm_sq, itoIntegralCLM_norm]
   · intro k _ hkj
     exact (h.pair hkj.symm).inner_itoIntegral T (f j) (f k)
 

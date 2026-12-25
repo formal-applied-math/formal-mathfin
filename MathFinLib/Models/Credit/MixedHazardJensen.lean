@@ -115,7 +115,7 @@ theorem cox_mixingSurvival_ge_meanIntensitySurvival
       ≤ ∫⁻ ω : Ω₁, ENNReal.ofReal (rexp (-(∫ s in (0)..T, h s ω))) ∂μ₁ := by
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
-    fun ω ↦ runningIntegral_nonneg hnn hT ω
+    fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω
   rw [ofReal_hazardSurvival_mean_eq hT hmeas hnn hωint hΛint]
   exact (exp_jensen_of_nonneg hΛmeas hΛnn hΛint).1
 
@@ -136,7 +136,7 @@ theorem cox_mixingSurvival_gt_or_intensityConst
         < ∫⁻ ω : Ω₁, ENNReal.ofReal (rexp (-(∫ s in (0)..T, h s ω))) ∂μ₁ := by
   have hΛmeas := runningIntegral_measurable (m := m₁) hmeas hT
   have hΛnn : ∀ ω : Ω₁, 0 ≤ ∫ s in (0)..T, h s ω :=
-    fun ω ↦ runningIntegral_nonneg hnn hT ω
+    fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω
   have hmean := runningIntegral_mean_eq hT hmeas hnn hωint hΛint
   obtain ⟨hle, hiff⟩ := exp_jensen_of_nonneg hΛmeas hΛnn hΛint
   by_cases hconst : ∀ᵐ ω ∂μ₁, (∫ s in (0)..T, h s ω) = ∫ ω', (∫ s in (0)..T, h s ω') ∂μ₁
@@ -165,7 +165,7 @@ theorem cox_mixedSurvival_ge_meanIntensitySurvival
       ≥ ENNReal.ofReal (hazardSurvival (fun s ↦ ∫ ω : Ω₁, h s ω ∂μ₁) T) := by
   rw [show {p : Ω₁ × ℝ | T < τ p} = {p | (∫ s in (0)..T, h s p.1) < p.2} from Set.ext hτ,
     cox_mixing_survival (runningIntegral_measurable hmeas hT)
-      (ae_of_all _ (runningIntegral_nonneg hnn hT))]
+      (ae_of_all _ fun ω ↦ intervalIntegral.integral_nonneg_of_forall hT fun s ↦ hnn s ω)]
   exact cox_mixingSurvival_ge_meanIntensitySurvival hT hmeas hnn hωint hΛint
 
 end MathFinLib.Cox

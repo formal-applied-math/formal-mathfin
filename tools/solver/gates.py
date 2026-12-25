@@ -20,7 +20,7 @@ from tools.verify import blueprint_issues as bi
 from tools.verify.decl_index import DeclIndex
 from . import workspace
 from .records import derived
-from .verifier import (PULL, REVIEW, Rejected, blocks, check_api, check_labels, check_nodes, check_reach, check_use,
+from .verifier import (PULL, REVIEW, Rejected, blocks, check_api, check_extra, check_labels, check_nodes, check_reach, check_use,
                        check_warnings, exported, links, noted, problems, protect, recount, scope, snippets, tags)
 
 BOX = "mathfin-box"  # Python, Git and pytest. Lean and the library are mounted into it
@@ -33,7 +33,8 @@ ADVICE = {
     "duplicate_statements": "two theorems state the same thing. Keep the one in the more general module and use it",
     "blueprint_islands": "a tagged node has no link to the rest of the map. Use a tagged object in it, or prove and tag one theorem "
                          "that ties it to one and is worth knowing for itself",
-    "corpus_off_blueprint": "nothing tagged is under the proof of a corpus entry. Let the entry cite the tagged declaration",
+    "corpus_off_blueprint": "nothing tagged is under the proof of a corpus entry. Let the entry cite the tagged declaration. If it "
+                            "cannot, as a counterexample cannot, tag the definition that it shares with the issue's own node",
     "pricing_names_unclassified": "a public definition has Price, Premium, Quote or Value in its name, and only the maintainer lists "
                                   "such names. Choose another name, or state the price through what the library has",
     "price_entries_off_trunk": "a corpus entry uses a price formula and never reaches Market.price. Tie it with the theorem that "
@@ -104,6 +105,7 @@ def compiled(job: dict, index: Path, fresh: Path, before: str, after: str, sides
     return [lambda: check_api(index, fresh, set(job["results"]), set().union(*sides)),
             lambda: check_reach(index, fresh, set(job["results"]), sides),
             lambda: check_nodes(json.loads(before), json.loads(after), job, fresh),
+            lambda: check_extra(json.loads(before), json.loads(after), job, fresh, gate),
             lambda: gate("tools.verify.decl_index", "check", fresh), lambda: counted(gate, fresh), entries,
             lambda: lean("lake", "lint", says="Lean's linter objects", timeout=1200)]
 

@@ -12,9 +12,9 @@ hypothesis is stated and every step is checked by Lean's kernel. It covers stoch
 no-arbitrage theory, derivative pricing, fixed income, portfolio choice, risk measures and
 actuarial mathematics.
 
-The [corpus](docs/glossary.md#corpus) records 1548 results in [`benchmarks/`](benchmarks), each
-with a Lean statement, proof and literature references. Of these, 1509 are proved in
-full, 19 restate a lemma from Mathlib or BrownianMotion, and 20 are
+The [corpus](docs/glossary.md#corpus) records 1578 results in [`benchmarks/`](benchmarks), each
+with a Lean statement, proof and literature references. Of these, 1540 are proved in
+full, 19 restate a lemma from Mathlib or BrownianMotion, and 19 are
 [reduced cores](docs/glossary.md#status) that prove less than the result they are named after,
 and say so. The library contains no `sorry`, and a build-time audit checks that every library
 theorem the corpus cites depends only on the axioms `propext`, `Classical.choice` and
@@ -42,14 +42,15 @@ shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) prints
 the Lean statements of selected results below and describes the scope of each.
 
-- **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
+- **Brownian motion.** The reflection principle, the law of the iterated logarithm, and almost
+  surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
   their left limits do not leave; Lévy's characterization; Girsanov's theorem under
-  Novikov's condition; martingale representation for finitely many independent Brownian motions; for
-  Lipschitz coefficients, a stochastic differential equation in several dimensions has exactly one
-  solution, path by path.
+  Novikov's condition; martingale representation for finitely many independent Brownian motions, of
+  integrable variables and of every local martingale; for Lipschitz coefficients, a stochastic
+  differential equation in several dimensions has exactly one solution, path by path.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
   many assets and trading dates on a general probability space. For continuous paths, no free
   lunch with vanishing risk for limits of localized gains is equivalent to the existence of an
@@ -62,7 +63,8 @@ the Lean statements of selected results below and describes the scope of each.
   the sharp bound on price changes per unit of L² change in the pricing density.
   When prices have no drift under the pricing law, and there are as many assets as independent
   Brownian motions with an invertible loading matrix, every square-integrable claim on the
-  information of those Brownian motions is replicated, and the holdings are unique.
+  information of those Brownian motions is replicated, and the holdings are unique. A claim that
+  is only integrable is replicated by holdings whose value is a martingale, and these are unique.
 - **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
   For positive spot, strike, volatility and maturity, all pricing measures give the canonical
   call and put values. The call price equals the terminal superreplication cost for holdings
@@ -78,7 +80,9 @@ the Lean statements of selected results below and describes the scope of each.
   if its total discounted payoff is square-integrable. Its initial cost is the contract value.
   For the European call the holding agrees with Φ(d₁) almost everywhere for the stock's bracket
   measure. An autocall redeems at the first scheduled barrier hit or at maturity.
-- **Trees and the limit.** Cox–Ross–Rubinstein converges to Black–Scholes.
+- **Trees and the limit.** Cox–Ross–Rubinstein converges to Black–Scholes: the call price, the
+  American put price with the premium for early exercise, and by Donsker's invariance principle the
+  law of the whole path of the log-price.
 - **The smile.** An exact polynomial-sign certificate for butterfly-free raw SVI; calendar
   arbitrage as monotone total variance; Dupire's equation in the sense of distributions, with no
   smoothness assumed of the call surface.
@@ -104,13 +108,13 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty of the results prove less than the theorem they are named after.
+- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
-  and assumptions for every one, including the Brownian iterated-logarithm projection.
+  and assumptions for every one.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
-  (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+  (Clark–Ocone, [#886](https://github.com/formal-applied-math/mathfinlib/issues/886)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the

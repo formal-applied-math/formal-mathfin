@@ -663,8 +663,9 @@ theorem HasPredictableRate.doleans_eq_sqWeight (h : HasPredictableRate 𝓕 P z 
         have hx' : x ∈ D := ⟨⟨zero_le.trans_lt hx.1.1, hx.1.2.trans hbT⟩, mem_univ _⟩
         rw [indicator_of_mem hx', ← sq_abs, ENNReal.ofReal_pow (abs_nonneg _),
           Real.eNorm_eq_ofReal_abs]
-  refine ext_of_generate_finite (predictableRect 𝓕) (generateFrom_predictableRect 𝓕).symm
-    (isPiSystem_predictableRect 𝓕) (fun R hR ↦ ?_) ?_
+  refine ext_of_generate_finite 𝓕.predictableRectangles
+    (generateFrom_predictableRectangles 𝓕).symm
+    𝓕.isSetSemiring_predictableRectangles.isPiSystem (fun R hR ↦ ?_) ?_
   · rw [← measure_inter_conull h1, ← measure_inter_conull h2]
     rcases hR with ⟨F, hF, rfl⟩ | ⟨a, b, hab, F, hF, rfl⟩
     · have : {(⊥ : ℝ≥0)} ×ˢ F ∩ D = ∅ := by
@@ -737,7 +738,7 @@ theorem IsIntegralMap.map_eq_integralCLM (hJ : IsIntegralMap z S J)
     refine Lp.ext (EventuallyEq.trans ?_ (hA.integralCLM_simple hM hL2 T _).symm)
     have h1 : SimpleProcess.integral (ContinuousLinearMap.mul ℝ ℝ) (iocSPT 𝓕 hab hbT hF).val M T
         = F.indicator fun ω ↦ M b ω - M a ω := by
-      rw [← CommonL2.itoSimple_iocSPT 𝓕 hMm hab hbT hF]
+      rw [← CommonL2.itoSimple_iocSPT 𝓕 hab hbT hF]
       exact funext fun ω ↦ simpleIntegral_horizon _ M ω
     rw [h1]
     filter_upwards [coeFn_indicatorLpTwoCLM (𝓕.le a F hF) (z i b - z i a),

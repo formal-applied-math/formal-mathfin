@@ -48,7 +48,7 @@ sign it does not belong yet. That is a conversation with the maintainer, not a m
 The next rungs, each carried by an open issue; the blueprint's
 [frontier](glossary.md#frontier) states them as results.
 
-* **The spine's open seams.** Clark–Ocone ([#182](https://github.com/formal-applied-math/mathfinlib/issues/182)),
+* **The spine's open seams.** Clark–Ocone ([#886](https://github.com/formal-applied-math/mathfinlib/issues/886)),
   and the bridges between the Wiener and Itô integrals ([#366](https://github.com/formal-applied-math/mathfinlib/issues/366), partly blocked on Doob–Meyer
   upstream).
 * **Continuous trading.** [Both fundamental theorems](ftap.md) hold for continuous paths, with
@@ -134,12 +134,11 @@ auctions and the Poisson random measure.
 * Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
 
 Some planned results stood alone because a definition or a theorem below them was missing. Those are
-on the frontier too: the derivative of a solution in its starting point,
-Donsker's theorem, viscosity solutions, and the tails of random sums and perpetuities. The integral
-of integrands that are not locally bounded and the optional decomposition for continuous prices were
-among them and are proved (`def:stochastic-integral-general`,
-`thm:optional-decomposition-continuous`), and so is the Malliavin derivative on Brownian paths
-(`def:malliavin-derivative`).
+on the frontier too: the derivative of a solution in its starting point, viscosity solutions, and
+the tails of random sums and perpetuities. The integral of integrands that are not locally bounded,
+the optional decomposition for continuous prices, Donsker's theorem and the Malliavin derivative on
+Brownian paths were among them and are proved (`def:stochastic-integral-general`,
+`thm:optional-decomposition-continuous`, `thm:donsker-invariance`, `def:malliavin-derivative`).
 
 ## What stays out
 

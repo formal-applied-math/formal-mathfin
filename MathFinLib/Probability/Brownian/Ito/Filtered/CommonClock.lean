@@ -62,11 +62,11 @@ lemma contProcess_of_predictable {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} (hX 
 lemma itoContinuousMod_zero_kernel [IsProbabilityMeasure μ] (hW : IsFilteredPreBrownian W ℱ μ)
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (T : ℝ≥0) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
-      itoContinuousMod T hW.measurable_eval (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
+      itoContinuousMod T W (0 : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) t ω = 0 := by
   refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn _ (Y := fun _ _ ↦ (0 : ℝ))
-    (itoContinuousMod_continuousOn hW T hW.measurable_eval hWc _)
+    (itoContinuousMod_continuousOn hW T hWc _)
     (Eventually.of_forall fun _ => continuousOn_const) fun t ht => ?_
-  filter_upwards [itoContinuousMod_modification hW T hW.measurable_eval hWc 0 ht,
+  filter_upwards [itoContinuousMod_modification hW T hWc 0 ht,
     Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, map_zero, e2, Pi.zero_apply]
 

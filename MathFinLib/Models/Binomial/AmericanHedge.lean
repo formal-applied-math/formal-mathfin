@@ -24,10 +24,6 @@ The schedule specifies steps remaining to maturity. The terminal payoff is manda
 including for a signed reward. For an exercise right with a zero alternative at maturity,
 use the positive part there. The American put payoff is already nonnegative.
 
-## Main definitions
-
-* `binomialExerciseReward`: the discounted exercise payoff along a binomial path.
-
 ## Main results
 
 * `isCompleteMarket_discountedSpot_flipFiltration`: replication of every terminal claim
@@ -56,16 +52,6 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal
-
-/-- The payoff from exercise at a tree date, in initial money-market units. -/
-noncomputable def binomialExerciseReward (S₀ u d r : ℝ) (g : ℝ → ℝ)
-    (n : ℕ) (ω : ℕ → Bool) : ℝ := Real.exp (-r * n) * g (spotPath S₀ u d n ω)
-
-/-- The discounted exercise reward at a tree date depends only on the observed flips. -/
-theorem binomialExerciseReward_pathAdaptedAt (S₀ u d r : ℝ) (g : ℝ → ℝ) (n : ℕ) :
-    PathAdaptedAt n (binomialExerciseReward S₀ u d r g n) := by
-  intro ω ω' h
-  simp only [binomialExerciseReward, pathAdaptedAt_spotPath S₀ u d n ω ω' h]
 
 private theorem exists_binomial_holding_bound {φ : ℕ → (ℕ → Bool) → ℝ} {N : ℕ}
     (hφ₀ : φ 0 = 0) (hφ : ∀ n < N, StronglyMeasurable[flipFiltration n] (φ (n + 1))) :
@@ -201,8 +187,7 @@ theorem exerciseValue_europeanPutPayoff_at_gridDate {u d r h : ℝ} (hh : 0 ≤ 
     (P : Measure (ℕ → Bool)) (S₀ K : ℝ) {t : ℝ≥0} {n : ℕ} (ht : (t : ℝ) / h = n) :
     (market P S₀ u d r hh).exerciseValue (europeanPutPayoff K) t =
       binomialExerciseReward S₀ u d r (fun S ↦ max (K - S) 0) n := by
-  simp only [exerciseValue_market_europeanPutPayoff, ht, Nat.floor_natCast]
-  rfl
+  rw [exerciseValue_market P S₀ hh (G := fun S ↦ max (K - S) 0) fun _ ↦ rfl, ht, Nat.floor_natCast]
 
 /-- The American put price in the binomial market is the cost of the least grid hedge
 that covers the discounted put at every exercise date. -/

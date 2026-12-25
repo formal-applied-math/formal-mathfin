@@ -45,14 +45,14 @@ version of the integrator used by the library's stochastic integral. -/
 theorem lifted_modification_ae_eq_integrator (hB : IsFilteredPreBrownian B ℱ μ)
     (hpath : ∀ ω, Continuous (fun t ↦ B t ω)) (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable_eval))) :
-    CommonContinuous.itoContinuousMod T hB.measurable_eval (lpLift (natural_le hB) T φ) (min t T)
-      =ᵐ[μ] integrator T hB.measurable_eval φ hB.toIsPreBrownianReal t := by
-  have h := CommonContinuous.itoContinuousMod_modification hB T hB.measurable_eval hpath
+    CommonContinuous.itoContinuousMod T B (lpLift (natural_le hB) T φ) (min t T)
+      =ᵐ[μ] integrator T φ
+        (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval) t := by
+  have h := CommonContinuous.itoContinuousMod_modification hB T hpath
     (lpLift (natural_le hB) T φ) (min_le_right t T)
   have e := process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
         hB.measurable_eval) hB T (min t T) φ
   exact h.trans (Filter.Eventually.of_forall fun ω ↦ congrArg (fun z : Lp ℝ 2 μ ↦ z ω) e)
-
 
 /-- BrownianMotion's stochastic-integral predicate for the continuous common-filtration
 version of a lifted kernel, on the library's natural-filtration domain. -/
@@ -60,11 +60,13 @@ theorem lifted_modification_isStochasticIntegral (hB : IsFilteredPreBrownian B �
     (hpath : ∀ ω, Continuous (fun t ↦ B t ω)) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable_eval))) :
     IsStochasticIntegral μ
-      (fun t ↦ CommonContinuous.itoContinuousMod T hB.measurable_eval
+      (fun t ↦ CommonContinuous.itoContinuousMod T B
         (lpLift (natural_le hB) T φ) (min t T))
-      (MathFinLib.ItoIntegralL2.natFiltration hB.measurable_eval)
-      (sIntegral T hB.measurable_eval φ hB.toIsPreBrownianReal) (domain T hB.measurable_eval φ) :=
-  isStochasticIntegral_of_modification hB.toIsPreBrownianReal
+      (natFiltration hB.measurable_eval)
+      (sIntegral T φ (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval))
+      (domain T φ) :=
+  isStochasticIntegral_of_modification
+    (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval)
     (fun t ↦ lifted_modification_ae_eq_integrator hB hpath T t φ)
 
 end MathFinLib.FilteredIto.CommonLift

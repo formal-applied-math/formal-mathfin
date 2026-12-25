@@ -71,7 +71,7 @@ drift-corrected Brownian motion, MSC 60H05, MSC 60J65, MSC 91G20
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT TBoundedSP simpleAssemblyT
     memLp_prod_of_lp memLp_slice integral_setIntegral_sq_simple_sub
     integrable_sq_simple_sub)
@@ -81,11 +81,11 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
 open MathFinLib.FilteredIto.CommonL2 (itoSimple)
 open ItoIntegralRiemannBridge SimpleDoleansMoments
 
-variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
+variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- The Doléans density in `exp`-form `exp(−W − ½∫₀ᵀθ²ds)`, parameterized by the Itô integral
 `W = ∫₀ᵀθ dB` (a chosen `Lp`-representative). The stochastic exponential of any semimartingale,
@@ -105,48 +105,48 @@ lemma contDoleansExp_pos (W : Ω → ℝ) (θ : ℝ≥0 → Ω → ℝ) (T : ℝ
 produced by `isExpQMartingale_BthetaSimple` on the marshalled partition
 `(marshalPart, clampM∘marshalMult)` is the drift path `∫₀ᵘ ⇑(marshalStepSP)(s,ω) ds` of the clamped
 step process `marshalStepSP`. -/
-lemma simpleDrift_marshalStepSP_eq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
+lemma simpleDrift_marshalStepSP_eq (T : ℝ≥0)
+    (V : SimpleProcess ℝ ℱ) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
     {C : ℝ} (hC : 0 ≤ C) (N : ℕ) (u : ℝ≥0) (ω : Ω) :
-    simpleDrift (marshalPart hBmeas T V) (fun i ω ↦ clampM C (marshalMult hBmeas T V i ω)) N u ω
-      = driftPath (⇑(marshalStepSP hBmeas T V hle hC N).val) u ω := by
+    simpleDrift (marshalPart T V) (fun i ω ↦ clampM C (marshalMult T V i ω)) N u ω
+      = driftPath (⇑(marshalStepSP T V hle hC N).val) u ω := by
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) u)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
   rw [driftPath]
-  have htoReal : ∀ i : ℕ, marshalPart hBmeas T V i ≤ marshalPart hBmeas T V (i + 1) →
+  have htoReal : ∀ i : ℕ, marshalPart T V i ≤ marshalPart T V (i + 1) →
       (timeMeasure (Set.Ioc (0 : ℝ≥0) u ∩
-          Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1)))).toReal
-        = NNReal.toReal (min (marshalPart hBmeas T V (i + 1)) u)
-          - NNReal.toReal (min (marshalPart hBmeas T V i) u) := by
+          Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1)))).toReal
+        = NNReal.toReal (min (marshalPart T V (i + 1)) u)
+          - NNReal.toReal (min (marshalPart T V i) u) := by
     intro i hi12
     rw [Set.inter_comm, timeMeasure_Ioc_inter, NNReal.coe_zero,
-      max_eq_left (marshalPart hBmeas T V i).coe_nonneg, NNReal.coe_min, NNReal.coe_min]
-    by_cases hiu : marshalPart hBmeas T V i ≤ u
+      max_eq_left (marshalPart T V i).coe_nonneg, NNReal.coe_min, NNReal.coe_min]
+    by_cases hiu : marshalPart T V i ≤ u
     · rw [ENNReal.toReal_ofReal (by
-            have : (marshalPart hBmeas T V i : ℝ) ≤ min (marshalPart hBmeas T V (i + 1) : ℝ) u :=
+            have : (marshalPart T V i : ℝ) ≤ min (marshalPart T V (i + 1) : ℝ) u :=
               le_min (by exact_mod_cast hi12) (by exact_mod_cast hiu)
             linarith),
-        min_eq_left (by exact_mod_cast hiu : (marshalPart hBmeas T V i : ℝ) ≤ u)]
+        min_eq_left (by exact_mod_cast hiu : (marshalPart T V i : ℝ) ≤ u)]
     · rw [not_le] at hiu
-      have h1 : (u : ℝ) ≤ marshalPart hBmeas T V i := le_of_lt (by exact_mod_cast hiu)
-      have h2 : (u : ℝ) ≤ marshalPart hBmeas T V (i + 1) := h1.trans (by exact_mod_cast hi12)
+      have h1 : (u : ℝ) ≤ marshalPart T V i := le_of_lt (by exact_mod_cast hiu)
+      have h2 : (u : ℝ) ≤ marshalPart T V (i + 1) := h1.trans (by exact_mod_cast hi12)
       rw [min_eq_right h2, min_eq_right h1, sub_self,
         ENNReal.ofReal_eq_zero.mpr (by linarith), ENNReal.toReal_zero]
-  have hV_eq : Set.EqOn (fun s ↦ ⇑(marshalStepSP hBmeas T V hle hC N).val s ω)
+  have hV_eq : Set.EqOn (fun s ↦ ⇑(marshalStepSP T V hle hC N).val s ω)
       (fun s ↦ ∑ i ∈ Finset.range N,
-        (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
-          (fun _ ↦ clampM C (marshalMult hBmeas T V i ω)) s) (Set.Ioc (0 : ℝ≥0) u) :=
-    fun s _ ↦ uncurry_marshalStepSP hBmeas T V hle hC N s ω
+        (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
+          (fun _ ↦ clampM C (marshalMult T V i ω)) s) (Set.Ioc (0 : ℝ≥0) u) :=
+    fun s _ ↦ uncurry_marshalStepSP T V hle hC N s ω
   have hint : ∀ i ∈ Finset.range N,
       Integrable
-          (fun s ↦ (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
-        (fun _ ↦ clampM C (marshalMult hBmeas T V i ω)) s)
+          (fun s ↦ (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
+        (fun _ ↦ clampM C (marshalMult T V i ω)) s)
         (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) u)) :=
     fun i _ ↦ (integrable_const _).indicator measurableSet_Ioc
   rw [setIntegral_congr_fun measurableSet_Ioc hV_eq, integral_finsetSum _ hint, simpleDrift]
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   rw [setIntegral_indicator measurableSet_Ioc, setIntegral_const, smul_eq_mul, measureReal_def,
-    htoReal i (marshalPart_mono hBmeas T V hle (Nat.le_succ i)), mul_comm]
+    htoReal i (marshalPart_mono T V hle (Nat.le_succ i)), mul_comm]
 
 /-- **Bridge: the marshalled quadratic variation is the honest `∫₀ᵀ(step)²`.** The discrete
 quadratic variation `∑ cᵢ²·Δτ` (the drift half of the marshalled Doléans exponent) equals the
@@ -154,80 +154,80 @@ time-integral of the *squared* clamped step process. On `(0,T]` the cells partit
 `(⇑(marshalStepSP))² = ∑ᵢ 𝟙_{cellᵢ}·cᵢ²` (the squared cell-constancy), and integrating the disjoint
 indicators recovers the discrete sum. This routes the quadratic variation, like the drift, into the
 `L²`-slice machinery. -/
-lemma simpleQuadVar_marshalStepSP_eq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
-    {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart hBmeas T V N = T) (ω : Ω) :
-    simpleQuadVar (marshalPart hBmeas T V)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T V i ω)) N T ω
+lemma simpleQuadVar_marshalStepSP_eq (T : ℝ≥0)
+    (V : SimpleProcess ℝ ℱ) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
+    {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart T V N = T) (ω : Ω) :
+    simpleQuadVar (marshalPart T V)
+        (fun i ω ↦ clampM C (marshalMult T V i ω)) N T ω
       = ∫ s in Set.Ioc (0 : ℝ≥0) T,
-          (⇑(marshalStepSP hBmeas T V hle hC N).val s ω) ^ 2 ∂timeMeasure := by
+          (⇑(marshalStepSP T V hle hC N).val s ω) ^ 2 ∂timeMeasure := by
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
-  have htoReal : ∀ i : ℕ, marshalPart hBmeas T V i ≤ marshalPart hBmeas T V (i + 1) →
+  have htoReal : ∀ i : ℕ, marshalPart T V i ≤ marshalPart T V (i + 1) →
       (timeMeasure (Set.Ioc (0 : ℝ≥0) T ∩
-          Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1)))).toReal
-        = NNReal.toReal (min (marshalPart hBmeas T V (i + 1)) T)
-          - NNReal.toReal (min (marshalPart hBmeas T V i) T) := by
+          Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1)))).toReal
+        = NNReal.toReal (min (marshalPart T V (i + 1)) T)
+          - NNReal.toReal (min (marshalPart T V i) T) := by
     intro i hi12
     rw [Set.inter_comm, timeMeasure_Ioc_inter, NNReal.coe_zero,
-      max_eq_left (marshalPart hBmeas T V i).coe_nonneg, NNReal.coe_min, NNReal.coe_min]
-    by_cases hiT : marshalPart hBmeas T V i ≤ T
+      max_eq_left (marshalPart T V i).coe_nonneg, NNReal.coe_min, NNReal.coe_min]
+    by_cases hiT : marshalPart T V i ≤ T
     · rw [ENNReal.toReal_ofReal (by
-            have : (marshalPart hBmeas T V i : ℝ) ≤ min (marshalPart hBmeas T V (i + 1) : ℝ) T :=
+            have : (marshalPart T V i : ℝ) ≤ min (marshalPart T V (i + 1) : ℝ) T :=
               le_min (by exact_mod_cast hi12) (by exact_mod_cast hiT)
             linarith),
-        min_eq_left (by exact_mod_cast hiT : (marshalPart hBmeas T V i : ℝ) ≤ T)]
+        min_eq_left (by exact_mod_cast hiT : (marshalPart T V i : ℝ) ≤ T)]
     · rw [not_le] at hiT
-      have h1 : (T : ℝ) ≤ marshalPart hBmeas T V i := le_of_lt (by exact_mod_cast hiT)
-      have h2 : (T : ℝ) ≤ marshalPart hBmeas T V (i + 1) := h1.trans (by exact_mod_cast hi12)
+      have h1 : (T : ℝ) ≤ marshalPart T V i := le_of_lt (by exact_mod_cast hiT)
+      have h2 : (T : ℝ) ≤ marshalPart T V (i + 1) := h1.trans (by exact_mod_cast hi12)
       rw [min_eq_right h2, min_eq_right h1, sub_self,
         ENNReal.ofReal_eq_zero.mpr (by linarith), ENNReal.toReal_zero]
-  have hsq_eq : Set.EqOn (fun s ↦ (⇑(marshalStepSP hBmeas T V hle hC N).val s ω) ^ 2)
+  have hsq_eq : Set.EqOn (fun s ↦ (⇑(marshalStepSP T V hle hC N).val s ω) ^ 2)
       (fun s ↦ ∑ i ∈ Finset.range N,
-        (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
-          (fun _ ↦ (clampM C (marshalMult hBmeas T V i ω)) ^ 2) s) (Set.Ioc (0 : ℝ≥0) T) := by
+        (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
+          (fun _ ↦ (clampM C (marshalMult T V i ω)) ^ 2) s) (Set.Ioc (0 : ℝ≥0) T) := by
     intro s hs
     dsimp only
-    have hlhs : (⇑(marshalStepSP hBmeas T V hle hC N).val s ω) ^ 2 = (clampM C (⇑V s ω)) ^ 2 := by
-      rw [show ⇑(marshalStepSP hBmeas T V hle hC N).val s ω
-          = Function.uncurry ⇑(marshalStepSP hBmeas T V hle hC N).val (s, ω) from rfl,
-        uncurry_marshalStepSP_eq_clamp hBmeas T V hle hC hmpN hs.1 hs.2 ω]
+    have hlhs : (⇑(marshalStepSP T V hle hC N).val s ω) ^ 2 = (clampM C (⇑V s ω)) ^ 2 := by
+      rw [show ⇑(marshalStepSP T V hle hC N).val s ω
+          = Function.uncurry ⇑(marshalStepSP T V hle hC N).val (s, ω) from rfl,
+        uncurry_marshalStepSP_eq_clamp T V hle hC hmpN hs.1 hs.2 ω]
     rw [hlhs]
     have hstep : ∀ i ∈ Finset.range N,
-        (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
-            (fun _ ↦ (clampM C (marshalMult hBmeas T V i ω)) ^ 2) s
-        = (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
+        (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
+            (fun _ ↦ (clampM C (marshalMult T V i ω)) ^ 2) s
+        = (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
             (fun _ ↦ (clampM C (⇑V s ω)) ^ 2) s := by
       intro i _
       rw [Set.indicator_apply, Set.indicator_apply]
-      by_cases hmem : s ∈ Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))
+      by_cases hmem : s ∈ Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))
       · rw [ite_eq_left hmem, ite_eq_left hmem,
-          marshalMult_eq_uncurry hBmeas T V hle hmem.1 hmem.2 ω]
+          marshalMult_eq_uncurry T V hle hmem.1 hmem.2 ω]
       · rw [ite_eq_right hmem, ite_eq_right hmem]
     have hconst : ∀ i,
-        (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
+        (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
             (fun _ ↦ (clampM C (⇑V s ω)) ^ 2) s
         = (clampM C (⇑V s ω)) ^ 2 *
-            (Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))).indicator
+            (Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))).indicator
               (fun _ ↦ (1 : ℝ)) s := by
       intro i
       rw [Set.indicator_apply, Set.indicator_apply]
-      by_cases hmem : s ∈ Set.Ioc (marshalPart hBmeas T V i) (marshalPart hBmeas T V (i + 1))
+      by_cases hmem : s ∈ Set.Ioc (marshalPart T V i) (marshalPart T V (i + 1))
       · rw [ite_eq_left hmem, ite_eq_left hmem, mul_one]
       · rw [ite_eq_right hmem, ite_eq_right hmem, mul_zero]
     rw [Finset.sum_congr rfl hstep]
     simp_rw [hconst]
-    rw [← Finset.mul_sum, sum_cell_indicator_eq_one hBmeas T V hle hmpN hs.1 hs.2, mul_one]
+    rw [← Finset.mul_sum, sum_cell_indicator_eq_one T V hle hmpN hs.1 hs.2, mul_one]
   have hint : ∀ i ∈ Finset.range N,
-      Integrable (fun s ↦ (Set.Ioc (marshalPart hBmeas T V i)
-          (marshalPart hBmeas T V (i + 1))).indicator
-        (fun _ ↦ (clampM C (marshalMult hBmeas T V i ω)) ^ 2) s)
+      Integrable (fun s ↦ (Set.Ioc (marshalPart T V i)
+          (marshalPart T V (i + 1))).indicator
+        (fun _ ↦ (clampM C (marshalMult T V i ω)) ^ 2) s)
         (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
     fun i _ ↦ (integrable_const _).indicator measurableSet_Ioc
   rw [setIntegral_congr_fun measurableSet_Ioc hsq_eq, integral_finsetSum _ hint, simpleQuadVar]
   refine Finset.sum_congr rfl (fun i _ ↦ ?_)
   rw [setIntegral_indicator measurableSet_Ioc, setIntegral_const, smul_eq_mul, measureReal_def,
-    htoReal i (marshalPart_mono hBmeas T V hle (Nat.le_succ i)), mul_comm]
+    htoReal i (marshalPart_mono T V hle (Nat.le_succ i)), mul_comm]
 
 section Convergence
 
@@ -345,20 +345,19 @@ Cauchy–Schwarz
 `|∫₀ᵘ(⇑Ṽⁿ − ⇑θ̂)|² ≤ u·∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` dominates the drift difference by `√(u·Dₙ)`, and the ω-slice
 energy `Dₙ = ∫₀ᵀ(⇑Ṽⁿ − ⇑θ̂)²` decays in `L¹(μ)` (`= ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0`), hence in
 measure. -/
-lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
-    (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
+lemma tendstoInMeasure_marshalDrift (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hC : 0 ≤ C)
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd)))
     {u : ℝ≥0} (huT : u ≤ T) :
     TendstoInMeasure μ (fun n ↦ driftPath
-        (⇑(marshalStepSP hBmeas T (V n).val (V n).property hC
-          ((marshalEndpoints hBmeas T (V n).val).card - 1)).val) u) atTop (driftPath θ u) := by
-  set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
-  set W : ℕ → TBoundedSP T (natFiltration hBmeas) := fun n ↦ marshalStepSP hBmeas T (V n).val
+        (⇑(marshalStepSP T (V n).val (V n).property hC
+          ((marshalEndpoints T (V n).val).card - 1)).val) u) atTop (driftPath θ u) := by
+  set θhat := processToLpPredictable (μ := μ) T hpred hbdd with hθhat
+  set W : ℕ → TBoundedSP T ℱ := fun n ↦ marshalStepSP T (V n).val
       (V n).property hC
-    ((marshalEndpoints hBmeas T (V n).val).card - 1) with hW
+    ((marshalEndpoints T (V n).val).card - 1) with hW
   have : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) u)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
   -- ω-slice energy `Dₙ` and its `L¹(μ)` decay
@@ -368,19 +367,19 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
   have hDint : ∀ n, Integrable (D n) μ :=
     fun n ↦ (integrable_sq_simple_sub T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
-    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
+    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T ℱ (W n) -
         θhat‖ ^ 2 :=
       fun n ↦ integral_setIntegral_sq_simple_sub T θhat (W n)
     simp_rw [heq]
-    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
+    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T ℱ (W n) - θhat‖)
         atTop
         (𝓝 0) :=
       tendsto_iff_norm_sub_tendsto_zero.mp
-        (tendsto_simpleAssembly_marshalStepSP T hBmeas hpred hC hbdd V hV)
+        (tendsto_simpleAssembly_marshalStepSP T hpred hC hbdd V hV)
     simpa using h0.pow 2
   -- `θ̂` sliced is `L²` a.e.
   have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
-      (natFiltration hBmeas) θhat
+      ℱ θhat
   have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureT T) := by
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
@@ -388,7 +387,7 @@ lemma tendstoInMeasure_marshalDrift (T : ℝ≥0)
   -- the drift path of `θ` is that of the slice of its class
   have hlim_eq : ∀ᵐ ω ∂μ, driftPath θ u ω
       = ∫ s in Set.Ioc (0 : ℝ≥0) u, ⇑θhat (s, ω) ∂timeMeasure := by
-    filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hBmeas hpred hbdd] with ω hω
+    filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hpred hbdd] with ω hω
     exact integral_congr_ae (ae_restrict_of_ae_restrict_of_subset
       (Set.Ioc_subset_Ioc_right huT) (hω.mono fun s hs ↦ hs.symm))
   -- pathwise domination of the drift difference by `√(u·Dₙ)`
@@ -428,22 +427,22 @@ marshalled approximants (the drift half of the marshalled Doléans exponent) con
 to `∫₀ᵀ(⇑θ̂)² ds`. Writing `Q − L = 2∫step·(step − θ̂) − Dₙ` and using the deterministic bound
 `|step| ≤ C` on `(0,T]`, `|Q − L| ≤ 2C√T·√(Dₙ) + Dₙ` (finite-measure `L¹ ≤ L²`), which vanishes in
 `L¹(μ)` since `∫Dₙ = ‖simpleAssemblyT Ṽⁿ − θ̂‖² → 0` and `∫√Dₙ ≤ √(∫Dₙ)`. -/
-lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hC : 0 ≤ C)
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
+lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hC : 0 ≤ C)
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
     TendstoInMeasure μ
-      (fun n ↦ simpleQuadVar (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T)
+      (fun n ↦ simpleQuadVar (marshalPart T (V n).val)
+        (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+        ((marshalEndpoints T (V n).val).card - 1) T)
       atTop
       (fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T,
-        (⇑(processToLpPredictable (μ := μ) T hBmeas hpred hbdd) (s, ω)) ^ 2 ∂timeMeasure) := by
-  set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
-  set W : ℕ → TBoundedSP T (natFiltration hBmeas) := fun n ↦ marshalStepSP hBmeas T (V n).val
+        (⇑(processToLpPredictable (μ := μ) T hpred hbdd) (s, ω)) ^ 2 ∂timeMeasure) := by
+  set θhat := processToLpPredictable (μ := μ) T hpred hbdd with hθhat
+  set W : ℕ → TBoundedSP T ℱ := fun n ↦ marshalStepSP T (V n).val
       (V n).property hC
-    ((marshalEndpoints hBmeas T (V n).val).card - 1) with hW
+    ((marshalEndpoints T (V n).val).card - 1) with hW
   have hfin : IsFiniteMeasure (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
     ⟨by rw [Measure.restrict_apply_univ, timeMeasure_Ioc]; exact ENNReal.ofReal_lt_top⟩
   set D : ℕ → Ω → ℝ := fun n ω ↦
@@ -452,61 +451,61 @@ lemma tendstoInMeasure_marshalQuadVar (T : ℝ≥0) (hBmeas : ∀ t, Measurable 
   have hDint : ∀ n, Integrable (D n) μ :=
     fun n ↦ (integrable_sq_simple_sub T θhat (W n)).integral_prod_right
   have hD0 : Tendsto (fun n ↦ ∫ ω, D n ω ∂μ) atTop (𝓝 0) := by
-    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) -
+    have heq : ∀ n, (∫ ω, D n ω ∂μ) = ‖simpleAssemblyT (μ := μ) T ℱ (W n) -
         θhat‖ ^ 2 :=
       fun n ↦ integral_setIntegral_sq_simple_sub T θhat (W n)
     simp_rw [heq]
-    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (W n) - θhat‖)
+    have h0 : Tendsto (fun n ↦ ‖simpleAssemblyT (μ := μ) T ℱ (W n) - θhat‖)
         atTop (𝓝 0)
         :=
       tendsto_iff_norm_sub_tendsto_zero.mp
-        (tendsto_simpleAssembly_marshalStepSP T hBmeas hpred hC hbdd V hV)
+        (tendsto_simpleAssembly_marshalStepSP T hpred hC hbdd V hV)
     simpa using h0.pow 2
   have hg_prod : MemLp (⇑θhat) 2 ((timeMeasureT T).prod μ) := memLp_prod_of_lp T
-      (natFiltration hBmeas) θhat
+      ℱ θhat
   have hg_slice : ∀ᵐ ω ∂μ, MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasureT T) := by
     filter_upwards [hg_prod.aestronglyMeasurable.prodMk_right,
       hg_prod.integrable_sq.prod_left_ae] with ω hω1 hω2
     exact (memLp_two_iff_integrable_sq hω1).mpr hω2
   have hQmeas : ∀ n, AEStronglyMeasurable
-      (fun ω ↦ simpleQuadVar (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω) μ := by
+      (fun ω ↦ simpleQuadVar (marshalPart T (V n).val)
+        (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+        ((marshalEndpoints T (V n).val).card - 1) T ω) μ := by
     intro n
     refine Measurable.aestronglyMeasurable ?_
     unfold SimpleDoleansMoments.simpleQuadVar
     refine Finset.measurable_sum _ fun i _ ↦ ?_
-    exact (((measurable_clampM_comp hBmeas
-      (stronglyMeasurable_marshalMult hBmeas T (V n).val i).measurable).pow_const 2).mul_const
+    exact (((measurable_clampM_comp
+      (stronglyMeasurable_marshalMult T (V n).val i).measurable).pow_const 2).mul_const
           _).mono
-      ((natFiltration hBmeas).le _) le_rfl
+      (ℱ.le _) le_rfl
   have hLmeas : AEStronglyMeasurable
       (fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑θhat (s, ω)) ^ 2 ∂timeMeasure) μ :=
     hg_prod.integrable_sq.swap.aestronglyMeasurable.integral_prod_right'
   -- the pointwise `|Q − L| ≤ 2C√T·√Dₙ + Dₙ` domination
   have hdom : ∀ n, ∀ᵐ ω ∂μ,
-      dist (simpleQuadVar (marshalPart hBmeas T (V n).val)
-          (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-          ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω)
+      dist (simpleQuadVar (marshalPart T (V n).val)
+          (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+          ((marshalEndpoints T (V n).val).card - 1) T ω)
         (∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑θhat (s, ω)) ^ 2 ∂timeMeasure)
         ≤ 2 * C * Real.sqrt (T : ℝ) * Real.sqrt (D n ω) + D n ω := by
     intro n
     filter_upwards [hg_slice] with ω hωg
-    have hmpN : marshalPart hBmeas T (V n).val
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) = T :=
-      marshalPart_card_sub_one hBmeas T (V n).val (V n).property
-    have hQeq : simpleQuadVar (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω
+    have hmpN : marshalPart T (V n).val
+        ((marshalEndpoints T (V n).val).card - 1) = T :=
+      marshalPart_card_sub_one T (V n).val (V n).property
+    have hQeq : simpleQuadVar (marshalPart T (V n).val)
+        (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+        ((marshalEndpoints T (V n).val).card - 1) T ω
         = ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑(W n).val s ω) ^ 2 ∂timeMeasure :=
-      simpleQuadVar_marshalStepSP_eq hBmeas T (V n).val (V n).property hC hmpN ω
+      simpleQuadVar_marshalStepSP_eq T (V n).val (V n).property hC hmpN ω
     have hVt : MemLp (fun s ↦ ⇑(W n).val s ω) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) :=
       memLp_slice T (W n).val ω
     have hgt : MemLp (fun s ↦ ⇑θhat (s, ω)) 2 (timeMeasure.restrict (Set.Ioc (0 : ℝ≥0) T)) := hωg
     have hstepbnd : ∀ s ∈ Set.Ioc (0 : ℝ≥0) T, |⇑(W n).val s ω| ≤ C := by
       intro s hs
       rw [show ⇑(W n).val s ω = Function.uncurry ⇑(W n).val (s, ω) from rfl,
-        uncurry_marshalStepSP_eq_clamp hBmeas T (V n).val (V n).property hC hmpN hs.1 hs.2 ω]
+        uncurry_marshalStepSP_eq_clamp T (V n).val (V n).property hC hmpN hs.1 hs.2 ω]
       exact clampM_abs_le hC _
     -- decompose `∫(step² − θ̂²) = 2∫step·(step − θ̂) − ∫(step − θ̂)²`
     rw [Real.dist_eq, hQeq]
@@ -628,35 +627,35 @@ end Convergence
 
 section Assembly
 
-variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
+variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsFilteredPreBrownian B ℱ μ)
 
 /-- The predictable Itô integral `∫₀ᵀ θ dB` as a genuine function — a chosen `Lp`-representative of
 the CLM value `itoIntegralCLM θ̂`. Predictable counterpart of `itoIntCont` (they agree:
 `itoIntPred_eq_itoIntCont`). -/
-noncomputable def itoIntPred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
+noncomputable def itoIntPred (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
     Ω → ℝ :=
-  ⇑(itoIntegralCLM hB T hBmeas (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))
+  ⇑(itoIntegralCLM hB T (processToLpPredictable (μ := μ) T hpred hbdd))
 
 /-- The predictable limit Doléans density `Z_T = exp(−∫₀ᵀθdB − ½∫₀ᵀθ̂²ds)` — the `contDoleansExp` of
 the predictable Itô integral and the sliced `L²` integrand realization `θ̂`. -/
-noncomputable def ZTpred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
+noncomputable def ZTpred (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C) :
     Ω → ℝ :=
-  contDoleansExp (itoIntPred hB T hBmeas hpred hbdd)
-    (fun s ω ↦ ⇑(processToLpPredictable (μ := μ) T hBmeas hpred hbdd) (s, ω)) T
+  contDoleansExp (itoIntPred hB T hpred hbdd)
+    (fun s ω ↦ ⇑(processToLpPredictable (μ := μ) T hpred hbdd) (s, ω)) T
 
 include hB in
 /-- **The bounded density is the Doléans density of `θ` itself**, `μ`-a.e.: the representative `θ̂`
 in the quadratic variation of `ZTpred` is `θ` on almost every `ω`-slice. -/
-theorem ZTpred_ae_eq_contDoleansExp_itoIntPred (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+theorem ZTpred_ae_eq_contDoleansExp_itoIntPred (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) :
-    ZTpred hB T hBmeas hpred hbdd
-      =ᵐ[μ] contDoleansExp (itoIntPred hB T hBmeas hpred hbdd) θ T := by
-  filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hBmeas hpred hbdd] with ω hω
+    ZTpred hB T hpred hbdd
+      =ᵐ[μ] contDoleansExp (itoIntPred hB T hpred hbdd) θ T := by
+  filter_upwards [processToLpPredictable_ae_slice (μ := μ) T hpred hbdd] with ω hω
   have h : ∫ s in Set.Ioc (0 : ℝ≥0) T,
-        (processToLpPredictable (μ := μ) T hBmeas hpred hbdd (s, ω)) ^ 2 ∂timeMeasure
+        (processToLpPredictable (μ := μ) T hpred hbdd (s, ω)) ^ 2 ∂timeMeasure
       = ∫ s in Set.Ioc (0 : ℝ≥0) T, θ s ω ^ 2 ∂timeMeasure :=
     integral_congr_ae (hω.mono fun s hs ↦ by simp only [hs])
   simp only [ZTpred, contDoleansExp, h]
@@ -690,15 +689,15 @@ omit hB in
 all marshalled partition points `≤ T`, the clamps `min(sⱼ,T)` in `simpleStochSum` drop, so it equals
 `itoSimple (marshalStepSP)` (`∑ clampM·ΔB`). This routes the stochastic exponent into the marshalled
 Itô convergence `tendstoInMeasure_marshalStochSum`. -/
-lemma simpleStochSum_marshalStepSP_eq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (V : SimpleProcess ℝ (natFiltration (mΩ := mΩ) hBmeas)) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
-    {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart hBmeas T V N = T) (ω : Ω) :
-    simpleStochSum (X := B) (marshalPart hBmeas T V)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T V i ω)) N T ω
-      = itoSimple hBmeas (marshalStepSP hBmeas T V hle hC N).val ω := by
+lemma simpleStochSum_marshalStepSP_eq (T : ℝ≥0)
+    (V : SimpleProcess ℝ ℱ) (hle : ∀ p ∈ V.value.support, p.2 ≤ T)
+    {C : ℝ} (hC : 0 ≤ C) {N : ℕ} (hmpN : marshalPart T V N = T) (ω : Ω) :
+    simpleStochSum (X := B) (marshalPart T V)
+        (fun i ω ↦ clampM C (marshalMult T V i ω)) N T ω
+      = itoSimple B (marshalStepSP T V hle hC N).val ω := by
   rw [itoSimple_marshalStepSP, simpleStochSum]
   refine Finset.sum_congr rfl fun i hi ↦ ?_
-  have hmono := marshalPart_mono hBmeas T V hle
+  have hmono := marshalPart_mono T V hle
   rw [min_eq_left (le_trans (hmono (Finset.mem_range.mp hi)) hmpN.le),
     min_eq_left (le_trans (hmono (le_of_lt (Finset.mem_range.mp hi))) hmpN.le)]
 
@@ -707,41 +706,41 @@ lemma simpleStochSum_marshalStepSP_eq (hBmeas : ∀ t, Measurable (B t)) (T : �
 stochastic exponent's convergence (`tendstoInMeasure_marshalStochSum`, bridged to `simpleStochSum`)
 with the quadratic variation's (`tendstoInMeasure_marshalQuadVar`), and `exp(−· − ½·)`
 (`simpleDoleansExp_neg_eq`) is pushed to the common a.e. limit. -/
-lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
+lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd)))
     (ns : ℕ → ℕ) (hns : Tendsto ns atTop atTop) :
     ∃ ms : ℕ → ℕ, StrictMono ms ∧ ∀ᵐ ω ∂μ, Tendsto (fun k ↦
-        simpleDoleansExp (X := B) (marshalPart hBmeas T (V (ns (ms k))).val)
-          (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V (ns (ms k))).val i ω)))
-          ((marshalEndpoints hBmeas T (V (ns (ms k))).val).card - 1) T ω) atTop
-      (𝓝 (ZTpred hB T hBmeas hpred hbdd ω)) := by
+        simpleDoleansExp (X := B) (marshalPart T (V (ns (ms k))).val)
+          (fun i ω ↦ -(clampM C (marshalMult T (V (ns (ms k))).val i ω)))
+          ((marshalEndpoints T (V (ns (ms k))).val).card - 1) T ω) atTop
+      (𝓝 (ZTpred hB T hpred hbdd ω)) := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  set θhat := processToLpPredictable (μ := μ) T hBmeas hpred hbdd with hθhat
-  set N : ℕ → ℕ := fun n ↦ (marshalEndpoints hBmeas T (V n).val).card - 1
-  have hmpN : ∀ n, marshalPart hBmeas T (V n).val (N n) = T :=
-    fun n ↦ marshalPart_card_sub_one hBmeas T (V n).val (V n).property
+  set θhat := processToLpPredictable (μ := μ) T hpred hbdd with hθhat
+  set N : ℕ → ℕ := fun n ↦ (marshalEndpoints T (V n).val).card - 1
+  have hmpN : ∀ n, marshalPart T (V n).val (N n) = T :=
+    fun n ↦ marshalPart_card_sub_one T (V n).val (V n).property
   -- stochastic exponent → `∫θdB` in measure (bridged from `itoSimple`)
   have hstoch : TendstoInMeasure μ (fun n ↦ simpleStochSum (X := B)
-      (marshalPart hBmeas T (V n).val)
-      (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω)) (N n) T) atTop
-      (⇑(itoIntegralCLM hB T hBmeas θhat)) := by
+      (marshalPart T (V n).val)
+      (fun i ω ↦ clampM C (marshalMult T (V n).val i ω)) (N n) T) atTop
+      (⇑(itoIntegralCLM hB T θhat)) := by
     refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
-      (tendstoInMeasure_marshalStochSum hB T hBmeas hpred hC hbdd V hV)
+      (tendstoInMeasure_marshalStochSum hB T hpred hC hbdd V hV)
     exact ae_of_all _ fun ω ↦
-      (simpleStochSum_marshalStepSP_eq hBmeas T (V n).val (V n).property hC (hmpN n) ω).symm
+      (simpleStochSum_marshalStepSP_eq T (V n).val (V n).property hC (hmpN n) ω).symm
   -- quadratic variation → `∫θ̂²` in measure
-  have hquad : TendstoInMeasure μ (fun n ↦ simpleQuadVar (marshalPart hBmeas T (V n).val)
-      (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω)) (N n) T) atTop
+  have hquad : TendstoInMeasure μ (fun n ↦ simpleQuadVar (marshalPart T (V n).val)
+      (fun i ω ↦ clampM C (marshalMult T (V n).val i ω)) (N n) T) atTop
       (fun ω ↦ ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑θhat (s, ω)) ^ 2 ∂timeMeasure) :=
-    tendstoInMeasure_marshalQuadVar T hBmeas hpred hC hbdd V hV
+    tendstoInMeasure_marshalQuadVar T hpred hC hbdd V hV
   obtain ⟨ms, hms, hstochae, hquadae⟩ := exists_subseq_tendsto_ae₂ hstoch hquad ns hns
   refine ⟨ms, hms, ?_⟩
   filter_upwards [hstochae, hquadae] with ω hωs hωq
-  have hZeq : ZTpred hB T hBmeas hpred hbdd ω
-      = Real.exp (-(⇑(itoIntegralCLM hB T hBmeas θhat) ω)
+  have hZeq : ZTpred hB T hpred hbdd ω
+      = Real.exp (-(⇑(itoIntegralCLM hB T θhat) ω)
         - 2⁻¹ * ∫ s in Set.Ioc (0 : ℝ≥0) T, (⇑θhat (s, ω)) ^ 2 ∂timeMeasure) := by
     simp only [ZTpred, contDoleansExp, itoIntPred, ← hθhat]
   rw [hZeq]
@@ -749,8 +748,8 @@ lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) 
     (fun k ↦ ?_)
   simp only [Function.comp_def]
   exact (SimpleDoleansMoments.simpleDoleansExp_neg_eq (X := B)
-    (marshalPart hBmeas T (V (ns (ms k))).val)
-    (fun i ω ↦ clampM C (marshalMult hBmeas T (V (ns (ms k))).val i ω))
+    (marshalPart T (V (ns (ms k))).val)
+    (fun i ω ↦ clampM C (marshalMult T (V (ns (ms k))).val i ω))
     (N (ns (ms k))) T ω).symm
 
 /-! ### The clamped-multiplier side conditions and the limit-density `L²`/`L¹`/mean facts -/
@@ -758,66 +757,65 @@ lemma tendsto_ZTpred_ae_subseq (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) 
 omit hB in
 /-- The clamped marshalled multiplier `clampM C ∘ (marshalMult V)ᵢ` is `𝓕_{sᵢ}`-adapted (`clampM C`
 continuous, `marshalMult` adapted) — the `hc` side condition of the simple-Doléans moment bounds. -/
-lemma stronglyMeasurable_clampM_marshalMult (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0) {C : ℝ}
-    (V : TBoundedSP T (natFiltration hBmeas)) (i : ℕ) :
-    StronglyMeasurable[(natFiltration hBmeas (marshalPart hBmeas T V.val i) : MeasurableSpace Ω)]
-      (fun ω ↦ clampM C (marshalMult hBmeas T V.val i ω)) :=
+lemma stronglyMeasurable_clampM_marshalMult (T : ℝ≥0) {C : ℝ}
+    (V : TBoundedSP T ℱ) (i : ℕ) :
+    StronglyMeasurable[(ℱ (marshalPart T V.val i) : MeasurableSpace Ω)]
+      (fun ω ↦ clampM C (marshalMult T V.val i ω)) :=
   (continuous_clampM C).comp_stronglyMeasurable
-    (stronglyMeasurable_marshalMult hBmeas T V.val i)
+    (stronglyMeasurable_marshalMult T V.val i)
 
 omit hB in
 /-- `|clampM C ∘ (marshalMult V)ᵢ| ≤ C`, the `hc_bdd` side condition. -/
-lemma clampM_marshalMult_abs_le {C : ℝ} (hC : 0 ≤ C) (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    (V : TBoundedSP T (natFiltration hBmeas)) (i : ℕ) (ω : Ω) :
-    |clampM C (marshalMult hBmeas T V.val i ω)| ≤ C := clampM_abs_le hC _
+lemma clampM_marshalMult_abs_le {C : ℝ} (hC : 0 ≤ C) (T : ℝ≥0)
+    (V : TBoundedSP T ℱ) (i : ℕ) (ω : Ω) :
+    |clampM C (marshalMult T V.val i ω)| ≤ C := clampM_abs_le hC _
 
 include hB in
 /-- **The predictable limit density is in `L²`.** Fatou (`memLp_two_of_subseq_ae_of_sq_bound`) on
 the approximant densities: each `Zⁿ ∈ L²` (`memLp_simpleDoleans_two`), `∫(Zⁿ)² ≤ exp(C²T)`
 (`sq_integral_simpleDoleans_le`), and `Zⁿ → Z_T` a.e. along a subsequence
 (`tendsto_ZTpred_ae_subseq`). -/
-lemma memLp_ZTpred_two (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    MemLp (ZTpred hB T hBmeas hpred hbdd) 2 μ := by
+lemma memLp_ZTpred_two (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
+    MemLp (ZTpred hB T hpred hbdd) 2 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   refine memLp_two_of_subseq_ae_of_sq_bound (f := fun n ω ↦
-      simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω)
+      simpleDoleansExp (X := B) (marshalPart T (V n).val)
+        (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+        ((marshalEndpoints T (V n).val).card - 1) T ω)
     (fun n ↦ SimpleDoleansMoments.memLp_simpleDoleans_two (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      _ (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      _ (marshalPart_card_sub_one T (V n).val (V n).property).ge)
     (fun n ↦ SimpleDoleansMoments.measurable_simpleDoleans (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n)) _ T)
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n)) _ T)
     (M := Real.exp (C ^ 2 * (T : ℝ)))
     (fun n ↦ SimpleDoleansMoments.sq_integral_simpleDoleans_le (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      _ (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge) ?_
-  obtain ⟨ms, _, hae⟩ := tendsto_ZTpred_ae_subseq hB T hBmeas hpred hbdd V hV id tendsto_id
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      _ (marshalPart_card_sub_one T (V n).val (V n).property).ge) ?_
+  obtain ⟨ms, _, hae⟩ := tendsto_ZTpred_ae_subseq hB T hpred hbdd V hV id tendsto_id
   simp only [id_eq] at hae
   exact ⟨ms, hae⟩
 
 include hB in
 /-- **The predictable limit density is in `L¹`** (`L² ⊆ L¹` on the probability measure). -/
-lemma memLp_ZTpred_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    MemLp (ZTpred hB T hBmeas hpred hbdd) 1 μ :=
-  (memLp_ZTpred_two hB hBmeas T hpred hbdd V hV).mono_exponent (by norm_num)
+lemma memLp_ZTpred_one (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
+    MemLp (ZTpred hB T hpred hbdd) 1 μ :=
+  (memLp_ZTpred_two hB T hpred hbdd V hV).mono_exponent (by norm_num)
 
 include hB in
 /-- **The mixed-time product converges to `g = D_u·Z_T` a.e. along a subsequence (the engine's
@@ -825,40 +823,40 @@ include hB in
 drift's convergence in measure (`tendstoInMeasure_marshalDrift`, bridged to `simpleDrift`): a
 further subsequence makes the drift converge a.e. too, then `exp(a·(B + drift) − ½a²·)·Zⁿ` converges
 to `exp(a·B^θ − ½a²·)·Z_T` a.e. -/
-lemma tendsto_fnPred_ae_subseq (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
+lemma tendsto_fnPred_ae_subseq (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd)))
     (a : ℝ) {u : ℝ≥0} (huT : u ≤ T) (ns : ℕ → ℕ) (hns : Tendsto ns atTop atTop) :
     ∃ ms : ℕ → ℕ, ∀ᵐ ω ∂μ, Tendsto (fun k ↦
-        Real.exp (a * (B u ω + simpleDrift (marshalPart hBmeas T (V (ns (ms k))).val)
-          (fun i ω ↦ clampM C (marshalMult hBmeas T (V (ns (ms k))).val i ω))
-          ((marshalEndpoints hBmeas T (V (ns (ms k))).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
-        * simpleDoleansExp (X := B) (marshalPart hBmeas T (V (ns (ms k))).val)
-          (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V (ns (ms k))).val i ω)))
-          ((marshalEndpoints hBmeas T (V (ns (ms k))).val).card - 1) T ω) atTop
+        Real.exp (a * (B u ω + simpleDrift (marshalPart T (V (ns (ms k))).val)
+          (fun i ω ↦ clampM C (marshalMult T (V (ns (ms k))).val i ω))
+          ((marshalEndpoints T (V (ns (ms k))).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
+        * simpleDoleansExp (X := B) (marshalPart T (V (ns (ms k))).val)
+          (fun i ω ↦ -(clampM C (marshalMult T (V (ns (ms k))).val i ω)))
+          ((marshalEndpoints T (V (ns (ms k))).val).card - 1) T ω) atTop
       (𝓝 (Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
-        * ZTpred hB T hBmeas hpred hbdd ω)) := by
+        * ZTpred hB T hpred hbdd ω)) := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  obtain ⟨ms', hms', hZae⟩ := tendsto_ZTpred_ae_subseq hB T hBmeas hpred hbdd V hV ns hns
-  have hdrift : TendstoInMeasure μ (fun n ↦ simpleDrift (marshalPart hBmeas T (V n).val)
-      (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-      ((marshalEndpoints hBmeas T (V n).val).card - 1) u) atTop
+  obtain ⟨ms', hms', hZae⟩ := tendsto_ZTpred_ae_subseq hB T hpred hbdd V hV ns hns
+  have hdrift : TendstoInMeasure μ (fun n ↦ simpleDrift (marshalPart T (V n).val)
+      (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+      ((marshalEndpoints T (V n).val).card - 1) u) atTop
       (driftPath θ u) := by
     refine TendstoInMeasure.congr (fun n ↦ ?_) EventuallyEq.rfl
-      (tendstoInMeasure_marshalDrift T hBmeas hpred hC hbdd V hV huT)
-    exact ae_of_all _ fun ω ↦ (simpleDrift_marshalStepSP_eq hBmeas T (V n).val (V n).property hC
-      ((marshalEndpoints hBmeas T (V n).val).card - 1) u ω).symm
+      (tendstoInMeasure_marshalDrift T hpred hC hbdd V hV huT)
+    exact ae_of_all _ fun ω ↦ (simpleDrift_marshalStepSP_eq T (V n).val (V n).property hC
+      ((marshalEndpoints T (V n).val).card - 1) u ω).symm
   obtain ⟨b, hb, hDae⟩ :=
     LocalisationInMeasure.exists_seq_tendsto_ae_comp hdrift (hns.comp hms'.tendsto_atTop)
   refine ⟨fun k ↦ ms' (b k), ?_⟩
   filter_upwards [hZae, hDae] with ω hZω hDω
   have hZ := hZω.comp hb.tendsto_atTop
   have hD : Tendsto (fun k ↦ Real.exp (a * (B u ω
-      + simpleDrift (marshalPart hBmeas T (V (ns (ms' (b k)))).val)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V (ns (ms' (b k)))).val i ω))
-        ((marshalEndpoints hBmeas T (V (ns (ms' (b k)))).val).card - 1) u ω)
+      + simpleDrift (marshalPart T (V (ns (ms' (b k)))).val)
+        (fun i ω ↦ clampM C (marshalMult T (V (ns (ms' (b k)))).val i ω))
+        ((marshalEndpoints T (V (ns (ms' (b k)))).val).card - 1) u ω)
       - a ^ 2 * (u : ℝ) / 2)) atTop
       (𝓝 (Real.exp (a * (B u ω + driftPath θ u ω) - a ^ 2 * (u : ℝ) / 2))) :=
     (Real.continuous_exp.tendsto _).comp (((hDω.const_add (B u ω)).const_mul a).sub_const _)
@@ -870,86 +868,84 @@ include hB in
 `g ∈ L²` from the mixed-product `L²` membership + uniform second moment (`memLp_mixedProduct_two`,
 `sq_integral_mixedProduct_le`) and the product a.e.-subsequence (`tendsto_fnPred_ae_subseq`), then
 `L² ⊆ L¹`. -/
-lemma memLp_gpred_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd)))
+lemma memLp_gpred_one (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd)))
     (a : ℝ) {u : ℝ≥0} (huT : u ≤ T) :
     MemLp (fun ω ↦ Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
-      * ZTpred hB T hBmeas hpred hbdd ω) 1 μ := by
+      * ZTpred hB T hpred hbdd ω) 1 μ := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   refine (memLp_two_of_subseq_ae_of_sq_bound (f := fun n ω ↦
-      Real.exp (a * (B u ω + simpleDrift (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
-      * simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω)
+      Real.exp (a * (B u ω + simpleDrift (marshalPart T (V n).val)
+        (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+        ((marshalEndpoints T (V n).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
+      * simpleDoleansExp (X := B) (marshalPart T (V n).val)
+        (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+        ((marshalEndpoints T (V n).val).card - 1) T ω)
     (fun n ↦ SimpleDoleansMoments.memLp_mixedProduct_two (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      a _ huT (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
-    (fun n ↦ (SimpleDoleansMoments.measurable_driftExp (X := B) (P := μ) (𝓕 := natFiltration hBmeas)
-      (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n)) a _ u).mul
-      (SimpleDoleansMoments.measurable_simpleDoleans (X := B) (P := μ) (𝓕 := natFiltration hBmeas)
-        (marshalPart_mono hBmeas T (V n).val (V n).property)
-        (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-            (clampM_marshalMult_abs_le hC hBmeas T (V n)) _ T))
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      a _ huT (marshalPart_card_sub_one T (V n).val (V n).property).ge)
+    (fun n ↦ (SimpleDoleansMoments.measurable_driftExp (X := B) (P := μ) (𝓕 := ℱ)
+      (marshalPart_mono T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n)) a _ u).mul
+      (SimpleDoleansMoments.measurable_simpleDoleans (X := B) (P := μ) (𝓕 := ℱ)
+        (marshalPart_mono T (V n).val (V n).property)
+        (stronglyMeasurable_clampM_marshalMult T (V n))
+            (clampM_marshalMult_abs_le hC T (V n)) _ T))
     (M := 2⁻¹ * (Real.exp (4 * |a| * C * (T : ℝ)) * (∫ ω, Real.exp (4 * a * B u ω) ∂μ)
         + Real.exp (6 * C ^ 2 * (T : ℝ))))
     (fun n ↦ SimpleDoleansMoments.sq_integral_mixedProduct_le (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      a _ huT (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
-    (tendsto_fnPred_ae_subseq hB hBmeas T hpred hbdd V hV a huT id tendsto_id
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      a _ huT (marshalPart_card_sub_one T (V n).val (V n).property).ge)
+    (tendsto_fnPred_ae_subseq hB T hpred hbdd V hV a huT id tendsto_id
       |>.imp fun ms hms ↦ by simpa only [id_eq] using hms)).mono_exponent (by norm_num)
 
 include hB in
 /-- **Unit mean of the predictable limit density: `∫ Z_T = 1`.** The a.e.-subsequence engine gives
 `∫ Zⁿ → ∫ Z_T`, and `∫ Zⁿ = 1` (`simpleDoleansExp_integral_eq_one`), so the limit is `1`. -/
-lemma integral_ZTpred_eq_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    ∫ ω, ZTpred hB T hBmeas hpred hbdd ω ∂μ = 1 := by
+lemma integral_ZTpred_eq_one (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
+    ∫ ω, ZTpred hB T hpred hbdd ω ∂μ = 1 := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
-  have hone : ∀ n, ∫ ω, simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-      (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-      ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω ∂μ = 1 := fun n ↦
+  have hone : ∀ n, ∫ ω, simpleDoleansExp (X := B) (marshalPart T (V n).val)
+      (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+      ((marshalEndpoints T (V n).val).card - 1) T ω ∂μ = 1 := fun n ↦
     simpleDoleansExp_integral_eq_one (X := B)
-      (marshalPart hBmeas T (V n).val) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-      (fun i ↦ (stronglyMeasurable_clampM_marshalMult hBmeas T (V n) i).neg)
-      (fun i ω ↦ by rw [abs_neg]; exact clampM_marshalMult_abs_le hC hBmeas T (V n) i ω)
-      ((marshalEndpoints hBmeas T (V n).val).card - 1) T
+      (marshalPart T (V n).val) (marshalPart_mono T (V n).val (V n).property)
+      (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+      (fun i ↦ (stronglyMeasurable_clampM_marshalMult T (V n) i).neg)
+      (fun i ω ↦ by rw [abs_neg]; exact clampM_marshalMult_abs_le hC T (V n) i ω)
+      ((marshalEndpoints T (V n).val).card - 1) T
   have hlim := tendsto_setIntegral_of_subseq_ae_of_sq_bound (f := fun n ω ↦
-      simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-        (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω)
+      simpleDoleansExp (X := B) (marshalPart T (V n).val)
+        (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+        ((marshalEndpoints T (V n).val).card - 1) T ω)
     (fun n ↦ SimpleDoleansMoments.memLp_simpleDoleans_two (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      _ (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      _ (marshalPart_card_sub_one T (V n).val (V n).property).ge)
     (M := Real.exp (C ^ 2 * (T : ℝ)))
     (fun n ↦ SimpleDoleansMoments.sq_integral_simpleDoleans_le (X := B) (P := μ)
-      (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-      (marshalPart_zero hBmeas T (V n).val (V n).property)
-      (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-          (clampM_marshalMult_abs_le hC hBmeas T (V n))
-      _ (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
-    (memLp_ZTpred_one hB hBmeas T hpred hbdd V hV)
-    (fun ns hns ↦ (tendsto_ZTpred_ae_subseq hB T hBmeas hpred hbdd V hV ns hns).imp
+      (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+      (marshalPart_zero T (V n).val (V n).property)
+      (stronglyMeasurable_clampM_marshalMult T (V n))
+          (clampM_marshalMult_abs_le hC T (V n))
+      _ (marshalPart_card_sub_one T (V n).val (V n).property).ge)
+    (memLp_ZTpred_one hB T hpred hbdd V hV)
+    (fun ns hns ↦ (tendsto_ZTpred_ae_subseq hB T hpred hbdd V hV ns hns).imp
       fun ms h ↦ h.2) Set.univ
   simp only [setIntegral_univ, hone] at hlim
   exact tendsto_nhds_unique hlim tendsto_const_nhds
@@ -957,19 +953,19 @@ lemma integral_ZTpred_eq_one (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
 include hB in
 /-- **The predictable Girsanov measure is a probability measure.** `Q = μ.withDensity(Z_T)` with the
 positive, unit-mean, `L¹` density `Z_T`. -/
-lemma isProbabilityMeasure_predGirsanov (hBmeas : ∀ t, Measurable (B t)) (T : ℝ≥0)
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
+lemma isProbabilityMeasure_predGirsanov (T : ℝ≥0)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
     IsProbabilityMeasure (μ.withDensity fun ω ↦
-      ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) := by
+      ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) := by
   refine ⟨?_⟩
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal
-        ((memLp_ZTpred_one hB hBmeas T hpred hbdd V hV).integrable le_rfl)
+        ((memLp_ZTpred_one hB T hpred hbdd V hV).integrable le_rfl)
       (ae_of_all _ fun ω ↦ (contDoleansExp_pos _ _ _ _).le),
-    integral_ZTpred_eq_one hB hBmeas T hpred hbdd V hV, ENNReal.ofReal_one]
+    integral_ZTpred_eq_one hB T hpred hbdd V hV, ENNReal.ofReal_one]
 
 /-! ### The exponential-martingale data and the increment laws under `Q` -/
 
@@ -983,91 +979,91 @@ of the simple-θ identity (`isExpQMartingale_BthetaSimple` on the clamped marsha
 `Ṽⁿ`): transported to `μ`, both sides pass through the a.e.-subsequence engine
 (`tendsto_setIntegral_of_subseq_ae_of_sq_bound`), and the simple identity forces the limits equal.
 The front half is the marshalled density approximation of a predictable `θ` by simple integrands. -/
-theorem isExpQMartingale_BthetaPredictable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω))
-      (natFiltration hBmeas) (BthetaPred B θ T) T := by
+theorem isExpQMartingale_BthetaPredictable {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
+    IsExpQMartingale (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω))
+      ℱ (BthetaPred B θ T) T := by
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
-  have hZTaesm : AEStronglyMeasurable (ZTpred hB T hBmeas hpred hbdd) μ :=
-    (memLp_ZTpred_one hB hBmeas T hpred hbdd V hV).aestronglyMeasurable
-  have hZTpos : ∀ ω, 0 ≤ ZTpred hB T hBmeas hpred hbdd ω := fun ω ↦ (contDoleansExp_pos _ _ _ _).le
+  have hZTaesm : AEStronglyMeasurable (ZTpred hB T hpred hbdd) μ :=
+    (memLp_ZTpred_one hB T hpred hbdd V hV).aestronglyMeasurable
+  have hZTpos : ∀ ω, 0 ≤ ZTpred hB T hpred hbdd ω := fun ω ↦ (contDoleansExp_pos _ _ _ _).le
   have hB0 : ∀ᵐ ω ∂μ, B 0 ω = 0 := by
-    have hmap := Measure.map_apply (μ := μ) (hBmeas 0) (measurableSet_singleton (0 : ℝ)).compl
-    rw [(hFB.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
+    have hmap := Measure.map_apply (μ := μ) (hB.measurable_eval 0)
+        (measurableSet_singleton (0 : ℝ)).compl
+    rw [(hB.hasLaw_eval 0).map_eq, gaussianReal_zero_var,
       Measure.dirac_apply' _ (measurableSet_singleton (0 : ℝ)).compl] at hmap
     rw [show B 0 ⁻¹' {(0 : ℝ)}ᶜ = {ω | B 0 ω ≠ 0} from by ext ω; simp [Set.mem_preimage]] at hmap
     exact ae_iff.mpr (by simpa using hmap.symm)
-  refine ⟨stronglyAdapted_BthetaPred hFB.stronglyAdapted hpred T, ?_, ?_⟩
+  refine ⟨stronglyAdapted_BthetaPred hB.stronglyAdapted hpred T, ?_, ?_⟩
   · filter_upwards [(withDensity_absolutelyContinuous _ _).ae_le hB0] with ω hω
     simp only [BthetaPred, Pi.zero_apply, hω, zero_min, driftPath_zero, add_zero]
   · intro a s' t' hst' ht'T A hA
-    have hAmΩ : MeasurableSet A := (natFiltration hBmeas).le s' A hA
+    have hAmΩ : MeasurableSet A := ℱ.le s' A hA
     have engine : ∀ (u : ℝ≥0), u ≤ T →
         Tendsto (fun n ↦ ∫ ω in A, (Real.exp (a * (B u ω
-            + simpleDrift (marshalPart hBmeas T (V n).val)
-              (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-              ((marshalEndpoints hBmeas T (V n).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
-          * simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-              (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-              ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω) ∂μ) atTop
+            + simpleDrift (marshalPart T (V n).val)
+              (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+              ((marshalEndpoints T (V n).val).card - 1) u ω) - a ^ 2 * (u : ℝ) / 2)
+          * simpleDoleansExp (X := B) (marshalPart T (V n).val)
+              (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+              ((marshalEndpoints T (V n).val).card - 1) T ω) ∂μ) atTop
           (𝓝 (∫ ω in A,
               (Real.exp (a * BthetaPred B θ T u ω - a ^ 2 * (u : ℝ) / 2)
-            * ZTpred hB T hBmeas hpred hbdd ω) ∂μ)) := fun u huT ↦
+            * ZTpred hB T hpred hbdd ω) ∂μ)) := fun u huT ↦
       tendsto_setIntegral_of_subseq_ae_of_sq_bound
         (fun n ↦ SimpleDoleansMoments.memLp_mixedProduct_two (X := B) (P := μ)
-          (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-          (marshalPart_zero hBmeas T (V n).val (V n).property)
-          (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-              (clampM_marshalMult_abs_le hC hBmeas T (V n))
-          a _ huT (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
+          (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+          (marshalPart_zero T (V n).val (V n).property)
+          (stronglyMeasurable_clampM_marshalMult T (V n))
+              (clampM_marshalMult_abs_le hC T (V n))
+          a _ huT (marshalPart_card_sub_one T (V n).val (V n).property).ge)
         (M := 2⁻¹ * (Real.exp (4 * |a| * C * (T : ℝ)) * (∫ ω, Real.exp (4 * a * B u ω) ∂μ)
             + Real.exp (6 * C ^ 2 * (T : ℝ))))
         (fun n ↦ SimpleDoleansMoments.sq_integral_mixedProduct_le (X := B) (P := μ)
-          (𝓕 := natFiltration hBmeas) (marshalPart_mono hBmeas T (V n).val (V n).property)
-          (marshalPart_zero hBmeas T (V n).val (V n).property)
-          (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-              (clampM_marshalMult_abs_le hC hBmeas T (V n))
-          a _ huT (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge)
-        (memLp_gpred_one hB hBmeas T hpred hbdd V hV a huT)
-        (fun ns hns ↦ tendsto_fnPred_ae_subseq hB hBmeas T hpred hbdd V hV a huT ns hns) A
+          (𝓕 := ℱ) (marshalPart_mono T (V n).val (V n).property)
+          (marshalPart_zero T (V n).val (V n).property)
+          (stronglyMeasurable_clampM_marshalMult T (V n))
+              (clampM_marshalMult_abs_le hC T (V n))
+          a _ huT (marshalPart_card_sub_one T (V n).val (V n).property).ge)
+        (memLp_gpred_one hB T hpred hbdd V hV a huT)
+        (fun ns hns ↦ tendsto_fnPred_ae_subseq hB T hpred hbdd V hV a huT ns hns) A
     have hsimple : ∀ n, ∫ ω in A, (Real.exp (a * (B t' ω
-          + simpleDrift (marshalPart hBmeas T (V n).val)
-            (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-            ((marshalEndpoints hBmeas T (V n).val).card - 1) t' ω) - a ^ 2 * (t' : ℝ) / 2)
-        * simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-            (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-            ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω) ∂μ
+          + simpleDrift (marshalPart T (V n).val)
+            (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+            ((marshalEndpoints T (V n).val).card - 1) t' ω) - a ^ 2 * (t' : ℝ) / 2)
+        * simpleDoleansExp (X := B) (marshalPart T (V n).val)
+            (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+            ((marshalEndpoints T (V n).val).card - 1) T ω) ∂μ
         = ∫ ω in A, (Real.exp (a * (B s' ω
-            + simpleDrift (marshalPart hBmeas T (V n).val)
-              (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-              ((marshalEndpoints hBmeas T (V n).val).card - 1) s' ω) - a ^ 2 * (s' : ℝ) / 2)
-          * simpleDoleansExp (X := B) (marshalPart hBmeas T (V n).val)
-              (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V n).val i ω)))
-              ((marshalEndpoints hBmeas T (V n).val).card - 1) T ω) ∂μ := by
+            + simpleDrift (marshalPart T (V n).val)
+              (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+              ((marshalEndpoints T (V n).val).card - 1) s' ω) - a ^ 2 * (s' : ℝ) / 2)
+          * simpleDoleansExp (X := B) (marshalPart T (V n).val)
+              (fun i ω ↦ -(clampM C (marshalMult T (V n).val i ω)))
+              ((marshalEndpoints T (V n).val).card - 1) T ω) ∂μ := by
       intro n
-      have hfield := (isExpQMartingale_BthetaSimple (X := B) (𝓕 := natFiltration hBmeas) (P := μ)
-        (marshalPart hBmeas T (V n).val) (marshalPart_mono hBmeas T (V n).val (V n).property)
-        (marshalPart_zero hBmeas T (V n).val (V n).property)
-        (fun i ω ↦ clampM C (marshalMult hBmeas T (V n).val i ω))
-        (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-        (clampM_marshalMult_abs_le hC hBmeas T (V n))
-        ((marshalEndpoints hBmeas T (V n).val).card - 1)
-        (marshalPart_card_sub_one hBmeas T (V n).val (V n).property).ge).martingale a hst' ht'T hA
+      have hfield := (isExpQMartingale_BthetaSimple (X := B) (𝓕 := ℱ) (P := μ)
+        (marshalPart T (V n).val) (marshalPart_mono T (V n).val (V n).property)
+        (marshalPart_zero T (V n).val (V n).property)
+        (fun i ω ↦ clampM C (marshalMult T (V n).val i ω))
+        (stronglyMeasurable_clampM_marshalMult T (V n))
+        (clampM_marshalMult_abs_le hC T (V n))
+        ((marshalEndpoints T (V n).val).card - 1)
+        (marshalPart_card_sub_one T (V n).val (V n).property).ge).martingale a hst' ht'T hA
       rwa [setIntegral_withDensity_ofReal (SimpleDoleansMoments.measurable_simpleDoleans (X := B)
-            (P := μ) (𝓕 := natFiltration hBmeas)
-                (marshalPart_mono hBmeas T (V n).val (V n).property)
-            (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-            (clampM_marshalMult_abs_le hC hBmeas T (V n)) _ T).aestronglyMeasurable
+            (P := μ) (𝓕 := ℱ)
+                (marshalPart_mono T (V n).val (V n).property)
+            (stronglyMeasurable_clampM_marshalMult T (V n))
+            (clampM_marshalMult_abs_le hC T (V n)) _ T).aestronglyMeasurable
           (fun ω ↦ (simpleDoleansExp_pos _ _ _ _ ω).le) _ hAmΩ,
         setIntegral_withDensity_ofReal (SimpleDoleansMoments.measurable_simpleDoleans (X := B)
-            (P := μ) (𝓕 := natFiltration hBmeas)
-                (marshalPart_mono hBmeas T (V n).val (V n).property)
-            (stronglyMeasurable_clampM_marshalMult hBmeas T (V n))
-            (clampM_marshalMult_abs_le hC hBmeas T (V n)) _ T).aestronglyMeasurable
+            (P := μ) (𝓕 := ℱ)
+                (marshalPart_mono T (V n).val (V n).property)
+            (stronglyMeasurable_clampM_marshalMult T (V n))
+            (clampM_marshalMult_abs_le hC T (V n)) _ T).aestronglyMeasurable
           (fun ω ↦ (simpleDoleansExp_pos _ _ _ _ ω).le) _ hAmΩ] at hfield
     rw [setIntegral_withDensity_ofReal hZTaesm hZTpos _ hAmΩ,
       setIntegral_withDensity_ofReal hZTaesm hZTpos _ hAmΩ]
@@ -1086,18 +1082,18 @@ stated. One application of the exponential
 characterization `isBrownianOn_of_expMartingale` to `isExpQMartingale_BthetaPredictable` — the
 bounded-predictable case (Rung 1), strengthening the bounded-adapted-continuous
 `Btheta_isBrownianOn_adapted` to the full honest Itô-integrand domain. -/
-theorem Btheta_isBrownianOn_predictable (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T (natFiltration hBmeas))
-    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T (natFiltration hBmeas) (V n)) atTop
-      (𝓝 (processToLpPredictable (μ := μ) T hBmeas hpred hbdd))) :
-    IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) T
+theorem Btheta_isBrownianOn_predictable {θ : ℝ≥0 → Ω → ℝ}
+    (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
+    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) (V : ℕ → TBoundedSP T ℱ)
+    (hV : Tendsto (fun n ↦ simpleAssemblyT (μ := μ) T ℱ (V n)) atTop
+      (𝓝 (processToLpPredictable (μ := μ) T hpred hbdd))) :
+    IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) T
       (BthetaPred B θ T) := by
   have : IsProbabilityMeasure (μ.withDensity fun ω ↦
-      ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) :=
-    isProbabilityMeasure_predGirsanov hB hBmeas T hpred hbdd V hV
+      ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) :=
+    isProbabilityMeasure_predGirsanov hB T hpred hbdd V hV
   exact isBrownianOn_of_expMartingale
-    (isExpQMartingale_BthetaPredictable hB hBmeas hpred hbdd T V hV)
+    (isExpQMartingale_BthetaPredictable hB hpred hbdd T V hV)
 
 include hB in
 /-- **Bounded-predictable-θ Girsanov, clean form.** For a bounded predictable market price of risk
@@ -1107,13 +1103,13 @@ include hB in
 `B^θ_u = B_u + ∫₀^{u∧T} θ ds` starts at `0`, has `𝒩(0,t−s)` increments, and has
 independent increments, on `[0,T]`. The benchmark-facing form of
 `Btheta_isBrownianOn_predictable`. -/
-theorem Btheta_isBrownianOn_predictable_of_bdd (hBmeas : ∀ t, Measurable (B t))
-    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
+theorem Btheta_isBrownianOn_predictable_of_bdd
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ}
     (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hBmeas hpred hbdd ω)) T
+    IsBrownianOn (μ.withDensity fun ω ↦ ENNReal.ofReal (ZTpred hB T hpred hbdd ω)) T
       (BthetaPred B θ T) := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hBmeas T hpred hbdd
-  exact Btheta_isBrownianOn_predictable hB hBmeas hpred hbdd T V hV
+  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T hpred hbdd
+  exact Btheta_isBrownianOn_predictable hB hpred hbdd T V hV
 
 end Assembly
 

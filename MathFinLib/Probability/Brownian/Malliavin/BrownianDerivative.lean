@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Probability.Analysis.JointVersion
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CommonLift
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
 public import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto
 public import MathFinLib.Probability.Gaussian.MalliavinDerivative
@@ -72,8 +71,8 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
 open FilteredIto.CommonNoise FilteredIto.CommonPredictable
-open FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm
-  itoIntegralCLMT_simpleAssembly)
+open FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
+  itoIntegralCLM_simpleAssembly)
 open ItoIntegralL2 (natFiltration)
 open WienerIntegralIto (timeEmbed coeFn_timeEmbed)
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -144,7 +143,7 @@ def wienerIsometry (h : IsBrownianFamily B ℱ μ) (T : ℝ≥0) :
 
 theorem wienerIsometry_apply (h : IsBrownianFamily B ℱ μ)
     (f : PiLp 2 fun _ : J ↦ Lp ℝ 2 (timeMeasureT T)) :
-    wienerIsometry h T f = ∑ j, itoIntegralCLMT (h.filtered j) T (timeEmbed T ℱ (f j)) := rfl
+    wienerIsometry h T f = ∑ j, itoIntegralCLM (h.filtered j) T (timeEmbed T ℱ (f j)) := rfl
 
 /-- The integral of the indicator of `(a, b]` against `Bʲ` is the increment `Bʲ_b - Bʲ_a`. -/
 theorem wienerIsometry_single_timeIndicator [DecidableEq J] (h : IsBrownianFamily B ℱ μ) (j : J)
@@ -152,13 +151,13 @@ theorem wienerIsometry_single_timeIndicator [DecidableEq J] (h : IsBrownianFamil
     wienerIsometry h T (PiLp.single 2 j (timeIndicator T a b))
       =ᵐ[μ] fun ω ↦ B j b ω - B j a ω := by
   have h1 : wienerIsometry h T (PiLp.single 2 j (timeIndicator T a b))
-      = itoIntegralCLMT (h.filtered j) T (timeEmbed T ℱ (timeIndicator T a b)) := by
+      = itoIntegralCLM (h.filtered j) T (timeEmbed T ℱ (timeIndicator T a b)) := by
     rw [wienerIsometry_apply, Finset.sum_eq_single j]
     · simp
     · intro i _ hij
       simp [hij]
     · simp
-  rw [h1, timeEmbed_timeIndicator hab hbT, itoIntegralCLMT_simpleAssembly]
+  rw [h1, timeEmbed_timeIndicator hab hbT, itoIntegralCLM_simpleAssembly]
   refine (MemLp.coeFn_toLp _).trans (.of_eq ?_)
   rw [FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_univ]
 
@@ -226,8 +225,8 @@ theorem wienerIsometry_eq_sum_wienerIntegralLp (h : IsBrownianFamily B ℱ μ)
         (.of_eq ?_)))
     ext t
     simp
-  rw [WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLMT (h.law j) T hBm]
-  change _ = itoIntegralCLMT ((h.law j).isFilteredPreBrownian hBm) T (timeEmbed T
+  rw [WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM (h.law j) T hBm]
+  change _ = itoIntegralCLM ((h.law j).isFilteredPreBrownian hBm) T (timeEmbed T
     (natFiltration hBm) (Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe _))
   rw [h1, ← lpLift_timeEmbed (FilteredIto.CommonLift.natural_le (h.filtered j))]
   exact FilteredIto.CommonLift.integral_commutes _ ((h.law j).isFilteredPreBrownian hBm)
@@ -509,12 +508,12 @@ theorem setIntegral_Ioc (hD : HasMalliavinDerivProcess h T F D) (j : J) {a b : �
 square-integrable integrand `φ`. -/
 theorem integral_mul_itoIntegral (hD : HasMalliavinDerivProcess h T F D) (j : J)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    ∫ ω, F ω * itoIntegralCLMT (h.filtered j) T φ ω ∂μ
+    ∫ ω, F ω * itoIntegralCLM (h.filtered j) T φ ω ∂μ
       = ∫ z, D j z * φ z ∂(timeMeasureT T).prod μ := by
   classical
   let ν := (timeMeasureT T).prod μ
   let L₁ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] ℝ :=
-    (innerSL ℝ (hD.memLp_fst.toLp F)).comp (itoIntegralCLMT (h.filtered j) T)
+    (innerSL ℝ (hD.memLp_fst.toLp F)).comp (itoIntegralCLM (h.filtered j) T)
   let E : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] Lp ℝ 2 ν :=
     ((lpMeas ℝ ℝ ℱ.predictable 2 ν).subtypeL.comp (lpMeasToLpTrimLie ℝ ℝ 2 ν
       ℱ.predictable_le_prod).symm.toLinearIsometry.toContinuousLinearMap :
@@ -523,8 +522,8 @@ theorem integral_mul_itoIntegral (hD : HasMalliavinDerivProcess h T F D) (j : J)
     lpTrimToLpMeas_ae_eq (𝕜 := ℝ) ℱ.predictable_le_prod φ
   let L₂ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) →L[ℝ] ℝ :=
     (innerSL ℝ ((hD.memLp j).toLp (D j))).comp E
-  have h1 (φ) : L₁ φ = ∫ ω, F ω * itoIntegralCLMT (h.filtered j) T φ ω ∂μ := by
-    change ⟪hD.memLp_fst.toLp F, itoIntegralCLMT (h.filtered j) T φ⟫_ℝ = _
+  have h1 (φ) : L₁ φ = ∫ ω, F ω * itoIntegralCLM (h.filtered j) T φ ω ∂μ := by
+    change ⟪hD.memLp_fst.toLp F, itoIntegralCLM (h.filtered j) T φ⟫_ℝ = _
     rw [L2.inner_def]
     refine integral_congr_ae (hD.memLp_fst.coeFn_toLp.mono fun ω hω ↦ ?_)
     simp only [hω, RCLike.inner_apply, conj_trivial, mul_comm]
@@ -538,12 +537,12 @@ theorem integral_mul_itoIntegral (hD : HasMalliavinDerivProcess h T F D) (j : J)
   refine ext_rectangleIndicators ?_
   rintro _ ⟨a, b, hab, hbT, A, hA, rfl⟩
   have hA' := ℱ.le a A hA
-  rw [h1, h2, itoIntegralCLMT_simpleAssembly]
+  rw [h1, h2, itoIntegralCLM_simpleAssembly]
   have e1 : ∫ ω, F ω * FilteredIto.CommonL2.itoSimpleLp (h.filtered j)
-      (h.filtered j).measurable_eval (iocSPT ℱ hab hbT hA).val ω ∂μ
+      (iocSPT ℱ hab hbT hA).val ω ∂μ
         = ∫ ω in A, F ω * (B j b ω - B j a ω) ∂μ := by
     rw [← integral_indicator hA']
-    have hs := (FilteredIto.CommonL2.memLp_itoSimple (h.filtered j) (h.filtered j).measurable_eval
+    have hs := (FilteredIto.CommonL2.memLp_itoSimple (h.filtered j)
       (iocSPT ℱ hab hbT hA).val).coeFn_toLp
     refine integral_congr_ae (hs.mono fun ω hω ↦ ?_)
     dsimp only
@@ -578,12 +577,12 @@ theorem integral_mul_vectorItoIsometry (hD : HasMalliavinDerivProcess h T F D)
     ∫ ω, F ω * vectorItoIsometry h T φ ω ∂μ
       = ∑ j, ∫ z, D j z * φ j z ∂(timeMeasureT T).prod μ := by
   have h1 : ∀ᵐ ω ∂μ, F ω * vectorItoIsometry h T φ ω
-      = ∑ j, F ω * itoIntegralCLMT (h.filtered j) T (φ j) ω := by
+      = ∑ j, F ω * itoIntegralCLM (h.filtered j) T (φ j) ω := by
     rw [vectorItoIsometry_apply]
     filter_upwards [Lp.coeFn_finsetSum Finset.univ fun j ↦
-      itoIntegralCLMT (h.filtered j) T (φ j)] with ω hω
+      itoIntegralCLM (h.filtered j) T (φ j)] with ω hω
     rw [hω, Finset.sum_apply, Finset.mul_sum]
-  have hi (j : J) : Integrable (fun ω ↦ F ω * itoIntegralCLMT (h.filtered j) T (φ j) ω) μ :=
+  have hi (j : J) : Integrable (fun ω ↦ F ω * itoIntegralCLM (h.filtered j) T (φ j) ω) μ :=
     hD.memLp_fst.integrable_mul (Lp.memLp _)
   rw [integral_congr_ae h1, integral_finsetSum _ fun j _ ↦ hi j]
   exact Finset.sum_congr rfl fun j _ ↦ hD.integral_mul_itoIntegral j (φ j)

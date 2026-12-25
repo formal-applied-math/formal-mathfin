@@ -37,7 +37,8 @@ probability. The proof has three steps.
 The theorem asks for the usual conditions. The last part of the file removes them. Let each event
 of `𝓖 t` be almost surely an event of `𝓕 t`, for a law `R`. Then a stopping time of `𝓖₊` is almost
 surely a stopping time of `𝓕₊`, and an optional set of `𝓖₊` has a section that is a stopping time
-of `𝓕₊`. No null set has to be added to `𝓕`.
+of `𝓕₊`. No null set has to be added to `𝓕`. In the same way a predictable process of `𝓖` is
+indistinguishable from one of `𝓕`.
 
 ## Main definitions
 
@@ -57,6 +58,8 @@ of `𝓕₊`. No null set has to be added to `𝓕`.
 * `exists_isStoppingTime_section`: the optional section theorem under the usual conditions.
 * `exists_isStoppingTime_rightCont_section`: the section theorem without the usual conditions.
 * `exists_isStoppingTime_rightCont_ae_eq`: a stopping time of `𝓖₊` is almost surely one of `𝓕₊`.
+* `exists_isStronglyPredictable_ae_forall_eq`: a predictable process of `𝓖` is indistinguishable
+  from one of `𝓕`.
 * `ae_forall_le_of_stoppingTimes`: an inequality between optional processes that holds almost surely
   at each stopping time holds almost surely at all times.
 
@@ -638,6 +641,30 @@ theorem exists_measurable_eventuallyEq {𝓐 𝓑 : MeasurableSpace Ω} {l : Fil
   · split_ifs with hq
     · exact EReal.coe_le_coe_iff.2 (le_of_lt ((hω q).2 hq))
     · exact le_top
+
+/-- **Predictable versions on the smaller filtration.** A process that is predictable for `𝓖` is
+indistinguishable from one that is predictable for `𝓕`, if each event of `𝓖 t` is almost surely an
+event of `𝓕 t`. -/
+theorem exists_isStronglyPredictable_ae_forall_eq
+    (h : ∀ t, 𝓖 t ≤ eventuallyMeasurableSpace (𝓕 t) (ae R)) {u : ℝ≥0 → Ω → ℝ}
+    (hu : IsStronglyPredictable 𝓖 u) :
+    ∃ v : ℝ≥0 → Ω → ℝ, IsStronglyPredictable 𝓕 v ∧ ∀ᵐ ω ∂R, ∀ t, u t ω = v t ω := by
+  have hle : 𝓖.predictable ≤ eventuallyMeasurableSpace 𝓕.predictable (comap Prod.snd (ae R)) := by
+    refine MeasurableSpace.generateFrom_le ?_
+    have key {t : ℝ≥0} {S : Set ℝ≥0} {A : Set Ω} (hA : MeasurableSet[𝓖 t] A)
+        (hS : ∀ A', MeasurableSet[𝓕 t] A' → MeasurableSet[𝓕.predictable] (S ×ˢ A')) :
+        MeasurableSet[eventuallyMeasurableSpace 𝓕.predictable (comap Prod.snd (ae R))]
+          (S ×ˢ A) := by
+      obtain ⟨A', hA', he⟩ := h t A hA
+      refine ⟨S ×ˢ A', hS A' hA', ?_⟩
+      filter_upwards [he.mem_iff.comap Prod.snd] with q hq
+      exact and_congr_right fun _ ↦ hq
+    rintro _ (⟨A, hA, rfl⟩ | ⟨i, A, hA, rfl⟩)
+    · exact key hA fun _ ↦ measurableSet_predictable_singleton_bot_prod
+    · exact key hA fun _ ↦ measurableSet_predictable_Ioi_prod
+  obtain ⟨v, hv, he⟩ := exists_measurable_eventuallyEq hle hu.measurable
+  exact ⟨fun t ω ↦ v (t, ω), hv.stronglyMeasurable,
+    (eventually_comap.1 he).mono fun ω h t ↦ h (t, ω) rfl⟩
 
 /-- The value of a `𝓖₊`-optional process at a stopping time of `𝓕₊` has a version that is known to
 `𝓕₊` at that time. -/

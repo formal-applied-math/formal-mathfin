@@ -71,9 +71,9 @@ namespace MathFinLib
 open Filter MeasureTheory ProbabilityTheory Real
 open scoped NNReal ENNReal Topology
 
-/-- **Vega is strictly positive** for `S > 0, T > 0` and any `σ > 0`. -/
-lemma bsCallFormula_vega_pos {K r : ℝ} (_hK : 0 < K)
-    {S σ T : ℝ} (hS : 0 < S) (_hσ : 0 < σ) (hT : 0 < T) :
+/-- **The Black–Scholes vega expression is strictly positive** for `S > 0`, `T > 0`; the strike
+and volatility need no sign. -/
+lemma bsCallFormula_vega_pos {K r S σ T : ℝ} (hS : 0 < S) (hT : 0 < T) :
     0 < S * gaussianPDFReal 0 1 (bsd1 S K r σ T) * Real.sqrt T := by
   have h_pdf_pos : 0 < gaussianPDFReal 0 1 (bsd1 S K r σ T) :=
     gaussianPDFReal_pos 0 1 _ (one_ne_zero : (1 : ℝ≥0) ≠ 0)
@@ -99,7 +99,7 @@ theorem strictMonoOn_bsCallFormula_sigma {K r T : ℝ} (hK : 0 < K) (hT : 0 < T)
     have hσ_pos : 0 < σ := hσ_int
     have h_deriv := hasDerivAt_bsCallFormula_sigma (r := r) hK hS hσ_pos hT
     rw [h_deriv.deriv]
-    exact bsCallFormula_vega_pos hK hS hσ_pos hT
+    exact bsCallFormula_vega_pos hS hT
 
 /-- **Uniqueness of implied volatility.** If two volatilities `σ₁, σ₂ ∈ (0, ∞)`
 give the same BS call price, then `σ₁ = σ₂`. Direct consequence of strict

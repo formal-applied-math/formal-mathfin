@@ -18,8 +18,8 @@ of one band, so no continuity of paths is needed.
 
 ## Main results
 
-* `itoIntegralCLMT_const_one`: `∫₀ᵀ 1 dW = W_T` almost surely.
-* `itoIntegralCLMT_const`: `∫₀ᵀ c dW = c W_T` almost surely.
+* `itoIntegralCLM_const_one`: `∫₀ᵀ 1 dW = W_T` almost surely.
+* `itoIntegralCLM_const`: `∫₀ᵀ c dW = c W_T` almost surely.
 * `norm_sq_const_one`: the constant integrand has squared norm `T`.
 
 ## References
@@ -40,16 +40,16 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory
 open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm
-  itoIntegralCLMT_simpleAssembly)
+open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
+  itoIntegralCLM_simpleAssembly)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {W : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
 /-- A filtered Brownian motion at time `T` is the integral of the constant kernel `1`. -/
-theorem itoIntegralCLMT_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) :
-    W T =ᵐ[μ] ⇑(itoIntegralCLMT hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) 1)) := by
+theorem itoIntegralCLM_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) :
+    W T =ᵐ[μ] ⇑(itoIntegralCLM hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) 1)) := by
   set V : TBoundedSP T ℱ :=
     iocSPT ℱ (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (F := Set.univ) MeasurableSet.univ with hV
   have hconst : simpleAssemblyT (μ := μ) T ℱ V
@@ -60,16 +60,16 @@ theorem itoIntegralCLMT_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ
       Lp.coeFn_const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ)] with z h1 h2 h3
     rw [hV, h1, h3, Set.indicator_of_mem (show z ∈ Set.Ioc 0 T ×ˢ Set.univ from
       ⟨h2, Set.mem_univ _⟩), Function.const_apply]
-  rw [← hconst, itoIntegralCLMT_simpleAssembly]
-  filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW hW.measurable_eval V.val).coeFn_toLp,
+  rw [← hconst, itoIntegralCLM_simpleAssembly]
+  filter_upwards [(FilteredIto.CommonL2.memLp_itoSimple hW V.val).coeFn_toLp,
     hW.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω h1 h2
   refine Eq.trans ?_ h1.symm
   rw [hV, FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_of_mem (Set.mem_univ ω),
     h2, sub_zero]
 
 /-- The integral of a constant `c` is `c W_T`. -/
-theorem itoIntegralCLMT_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T : ℝ≥0) :
-    ⇑(itoIntegralCLMT hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) c))
+theorem itoIntegralCLM_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T : ℝ≥0) :
+    ⇑(itoIntegralCLM hW T (Lp.const 2 (trimMeasureT (μ := μ) T ℱ) c))
       =ᵐ[μ] fun ω ↦ c * W T ω := by
   set one := Lp.const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ) with hone
   have h : Lp.const 2 (trimMeasureT (μ := μ) T ℱ) c = c • one := by
@@ -79,7 +79,7 @@ theorem itoIntegralCLMT_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T
     rw [h1, h2, Pi.smul_apply, hone, h3]
     simp
   rw [h, map_smul]
-  filter_upwards [Lp.coeFn_smul c (itoIntegralCLMT hW T one), itoIntegralCLMT_const_one hW T]
+  filter_upwards [Lp.coeFn_smul c (itoIntegralCLM hW T one), itoIntegralCLM_const_one hW T]
     with ω h1 h2
   rw [h1, Pi.smul_apply, ← h2, smul_eq_mul]
 
@@ -87,9 +87,9 @@ theorem itoIntegralCLMT_const (hW : IsFilteredPreBrownian W ℱ μ) (c : ℝ) (T
 theorem norm_sq_const_one (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥0) :
     ‖Lp.const 2 (trimMeasureT (μ := μ) T ℱ) (1 : ℝ)‖ ^ 2 = T := by
   have hW₀ : IsPreBrownianReal W μ := hW.toIsPreBrownianReal
-  rw [← itoIntegralCLMT_norm hW T, MathFinLib.lp_two_norm_sq,
+  rw [← itoIntegralCLM_norm hW T, MathFinLib.lp_two_norm_sq,
     integral_congr_ae (g := fun ω ↦ W T ω ^ 2)
-      (by filter_upwards [itoIntegralCLMT_const_one hW T] with ω hω; rw [hω])]
+      (by filter_upwards [itoIntegralCLM_const_one hW T] with ω hω; rw [hω])]
   have hvar := (hW₀.hasLaw_eval T).variance_eq
   rwa [variance_id_gaussianReal, variance_of_integral_eq_zero
     (hW₀.hasLaw_eval T).aemeasurable (hW₀.integral_eval T)] at hvar

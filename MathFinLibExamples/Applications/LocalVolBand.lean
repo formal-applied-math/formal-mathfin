@@ -125,7 +125,7 @@ theorem ito_adapted (t : ℝ≥0) :
   have hF : Continuous fun x : ℝ ↦ 15 * x + 10 * Real.sin x := by fun_prop
   exact ((hF.comp_stronglyMeasurable (hB _ (min_le_left t 2))).sub
       (hF.comp_stronglyMeasurable (hB 0 zero_le))).add
-    ((AdaptedDrift.stronglyMeasurable_driftPath measurable_brownian correction_adapted
+    ((AdaptedDrift.stronglyAdapted_driftPath correction_adapted
       correction_continuous abs_correction_le (min t 2)).mono
         ((natFiltration measurable_brownian).mono (min_le_left t 2)))
 

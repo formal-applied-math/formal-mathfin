@@ -69,12 +69,6 @@ theorem measurable_increment (hB : BrownianQuadraticVariation μ B)
     (s t : ℝ) : Measurable (fun ω ↦ B t ω - B s ω) :=
   (hB.measurable t).sub (hB.measurable s)
 
-/-- Integrability of `x²` under any centered real Gaussian. -/
-lemma integrable_sq_gaussianReal_zero (v : ℝ≥0) :
-    Integrable (fun x : ℝ ↦ x ^ 2) (gaussianReal 0 v) := by
-  have h_lp : MemLp (id : ℝ → ℝ) 2 (gaussianReal 0 v) := memLp_id_gaussianReal 2
-  exact h_lp.integrable_sq
-
 /-- For `s ≤ t`, the squared increment `(B t − B s)²` has expectation `t − s`. -/
 theorem integral_sq_increment (hB : BrownianQuadraticVariation μ B)
     {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
@@ -97,7 +91,7 @@ theorem integrable_sq_increment (hB : BrownianQuadraticVariation μ B)
   refine (show Integrable ((fun x : ℝ ↦ x ^ 2) ∘ (fun ω ↦ B t ω - B s ω)) μ from
     Integrable.comp_aemeasurable ?_ h_aem)
   rw [h_map]
-  exact integrable_sq_gaussianReal_zero _
+  exact (memLp_id_gaussianReal 2).integrable_sq
 
 /-- **Mean of BM increment is zero**: `E[B_t − B_s] = 0` for `s ≤ t`.
 Pushforward law is `gaussianReal 0 v` with `v = t − s`; the first moment of

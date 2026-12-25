@@ -66,11 +66,11 @@ theorem portfolioTrackingError {J : Type*} [Fintype J] {B : J → ℝ≥0 → Ω
     (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (f g : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     let gains := fun v : J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) ↦
-      ∑ j, itoIntegralCLMT (hB.filtered j) T (v j)
+      ∑ j, itoIntegralCLM (hB.filtered j) T (v j)
     ‖gains f - gains g‖ ^ 2 = ∑ j, ‖f j - g j‖ ^ 2 := by
   dsimp only
   rw [← Finset.sum_sub_distrib]
-  simpa only [Pi.sub_apply, map_sub] using hB.norm_sum_itoIntegralCLMT_sq T (f - g)
+  simpa only [Pi.sub_apply, map_sub] using hB.norm_sum_itoIntegralCLM_sq T (f - g)
 
 /-- Independent time-zero information does not alter a gain-barrier event for a strategy from
 the original filtration. The strategy and the traded Brownian driver are the same in both. -/
@@ -79,12 +79,11 @@ theorem gainBarrier_initialInformation {J : Type*} {B : J → ℝ≥0 → Ω →
     (hIndep : Indep (m₀ : MeasurableSpace Ω) (⨆ t, ℱ t) μ) (j : J)
     (hBc : ∀ ω, Continuous fun t ↦ B j t ω) (T : ℝ≥0) (barrier : ℝ)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
-    let hB' := hB.sup_const m₀.property hIndep
     let hle : ∀ t, ℱ t ≤ (ℱ ⊔ Filtration.const ℝ≥0 m₀ m₀.property) t := fun _ ↦ le_sup_left
     ∀ᵐ ω ∂μ,
-      (∃ t ≤ T, barrier ≤ itoContinuousMod T (hB'.filtered j).measurable_eval
+      (∃ t ≤ T, barrier ≤ itoContinuousMod T (B j)
         (lpLift hle T f) t ω) ↔
-      ∃ t ≤ T, barrier ≤ itoContinuousMod T (hB.filtered j).measurable_eval f t ω := by
+      ∃ t ≤ T, barrier ≤ itoContinuousMod T (B j) f t ω := by
   dsimp only
   filter_upwards [continuousMod_commutes (fun _ ↦ le_sup_left) (hB.filtered j)
     ((hB.sup_const m₀.property hIndep).filtered j) hBc T f] with ω hω
@@ -170,7 +169,7 @@ theorem martingale_boundedHeatPayoff (hW : IsPreBrownianReal W μ)
   have hle (t : ℝ≥0) : natFiltration hWmeas t ≤ nullAugmentation (natFiltration hWmeas) μ t :=
     le_sup_left
   have hB := (IsBrownianFamily.singleton
-    (hW.isFilteredPreBrownian_natFiltration hWmeas)).nullAugmentation (μ := μ)
+    (hW.isFilteredPreBrownian hWmeas)).nullAugmentation (μ := μ)
   have hBc : ∀ (_ : Unit) ω, Continuous fun t ↦ W t ω := fun _ ↦ hWcont
   -- on each horizon `[0, n]` the payoff has no drift, so its change is a local martingale
   have hLoc : IsLocalMartingale H (nullAugmentation (natFiltration hWmeas) μ) μ := by

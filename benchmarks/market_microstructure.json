@@ -239,7 +239,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.covariance_rollPriceChange and MathFinLib.rollSpread_eq_two_mul_sqrt (MathFinLib/Markets/Microstructure/RollSpread.lean), built on Mathlib's covariance bilinearity and IndepFun.covariance_eq_zero and the Rademacher law of MathFinLib/Probability/Dependence/CorrelationFallacies.lean. SCOPE: Roll's implicit assumptions are explicit hypotheses (Rademacher signs, square-integrable increments, the eight cross-change pairwise independences); three signs and two increments, no time-indexed process; the sample autocovariance and any property of the estimator are NOT formalized."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.covariance_rollPriceChange and MathFinLib.rollSpread_eq_two_mul_sqrt (MathFinLib/Markets/Microstructure/RollSpread.lean), built on Mathlib's covariance bilinearity and IndepFun.covariance_eq_zero and the Rademacher law of MathFinLib/Probability/Laws/Rademacher.lean. SCOPE: Roll's implicit assumptions are explicit hypotheses (Rademacher signs, square-integrable increments, the eight cross-change pairwise independences); three signs and two increments, no time-indexed process; the sample autocovariance and any property of the estimator are NOT formalized."
       }
     },
     {
