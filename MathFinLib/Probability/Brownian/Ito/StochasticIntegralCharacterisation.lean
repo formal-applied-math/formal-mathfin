@@ -746,7 +746,7 @@ variable (hB : IsFilteredPreBrownian B ℱ μ) (I' : (ℝ≥0 → Ω → ℝ) �
 variable (T φ) in
 /-- The processes in both domains on which the integral against `M` and `I'` agree. -/
 def Agree (Z : ℝ≥0 → Ω → ℝ) : Prop :=
-  Z ∈ domain T hB.measurable_eval φ ∧ Z ∈ S' ∧ sIntegral T φ hB Z =ᵐ[μ] I' Z
+  Z ∈ domain T φ ∧ Z ∈ S' ∧ sIntegral T φ hB Z =ᵐ[μ] I' Z
 
 variable {hB I' S'}
 

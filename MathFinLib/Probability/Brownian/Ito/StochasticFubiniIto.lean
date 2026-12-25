@@ -78,16 +78,15 @@ omit [IsProbabilityMeasure μ] in
 /-- **Stochastic Fubini for the Wiener integral on `[0,T]`**: the parameter integral of the
 Wiener integrals `∫ u, wienerIntegralLp (φ u) ∂ν` is the Wiener integral of any `g ∈ L²(Ioc 0 T)`
 representing `s ↦ ∫ u, ψ u s ∂ν`. -/
-theorem stochFubini_wiener (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
+theorem stochFubini_wiener (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (φ : A → Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ)))) (hφ : Integrable φ ν)
     (ψ : A → ℝ → ℝ)
     (hψ : JointIntegrable ψ ν (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hφψ : ∀ᵐ u ∂ν, ⇑(φ u) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] ψ u)
     (g : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))))
     (hg : ⇑g =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))] fun s ↦ ∫ u, ψ u s ∂ν) :
-    ∫ u, wienerIntegralLp B hB.toIsPreBrownianReal T (φ u) ∂ν =
-      wienerIntegralLp B hB.toIsPreBrownianReal T g :=
-  stochFubini_ofCLM (wienerIntegralLp B hB.toIsPreBrownianReal T) φ hφ ψ hψ hφψ g hg
+    ∫ u, wienerIntegralLp B hB T (φ u) ∂ν = wienerIntegralLp B hB T g :=
+  stochFubini_ofCLM (wienerIntegralLp B hB T) φ hφ ψ hψ hφψ g hg
 
 end Wiener
 

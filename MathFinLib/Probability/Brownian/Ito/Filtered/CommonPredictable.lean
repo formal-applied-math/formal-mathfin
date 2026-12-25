@@ -134,8 +134,8 @@ theorem generateFrom_predictableRect (ℱ : Filtration ℝ≥0 mΩ) :
     apply MeasurableSpace.generateFrom_le
     rintro S (⟨F₀, hF₀, rfl⟩ | ⟨a, b, _hab, F, hF, rfl⟩)
     ·
-      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (ℱ := ℱ) hF₀
-    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (ℱ := ℱ) a b hF
+      exact MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := ℱ) hF₀
+    · exact MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) a b hF
   ·
     apply MeasureTheory.measurableSpace_le_predictable_of_measurableSet
     · intro A hA
@@ -164,7 +164,7 @@ lemma trimMeasureT_eq_restrict (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
   unfold timeMeasureT
   rw [Measure.restrict_prod_eq_prod_univ,
       ← MeasureTheory.restrict_trim ℱ.predictable_le_prod _
-        (MeasureTheory.measurableSet_predictable_Ioc_prod (ℱ := ℱ) 0 T MeasurableSet.univ)]
+        (MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ)]
 
 lemma ae_fst_mem_Ioc_trimMeasureT (T : ℝ≥0) (ℱ : Filtration ℝ≥0 mΩ) :
     ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), z.1 ∈ Set.Ioc 0 T := by
@@ -378,7 +378,7 @@ lemma setIntegral_eq_setIntegral_inter_supp {T : ℝ≥0}
 
   letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
   have hS_pred : MeasurableSet (Set.Ioc 0 T ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_Ioc_prod (ℱ := ℱ) 0 T MeasurableSet.univ
+    MeasureTheory.measurableSet_predictable_Ioc_prod (𝓕 := ℱ) 0 T MeasurableSet.univ
 
   have h1 : (trimMeasureT (μ := μ) T ℱ).restrict R
       = (trimMeasureT (μ := μ) T ℱ).restrict (R ∩ Set.Ioc 0 T ×ˢ Set.univ) := by

@@ -161,7 +161,7 @@ noncomputable def callCellLossLp (hB : IsPreBrownianReal B Q)
   let Δ := hedgeDelta K r σ T (pathAssets S₀ r σ B ()) s
   have hΔ : StronglyMeasurable[natFiltration hBm s] Δ :=
     stronglyMeasurable_hedgeDelta (measurable_pathAssets_natFiltration hBm S₀ r σ () s)
-  bandRestrict T s u hBm (deltaHedgeLp hB hBm hBc T K r σ S₀) -
+  bandRestrict T s u (deltaHedgeLp hB hBm hBc T K r σ S₀) -
     smulAdapted T s Δ hΔ.measurable 1
       (norm_hedgeDelta_le_one s)
       (bandRestrict T s u (stockVol hB hBm hBc T S₀ σ))

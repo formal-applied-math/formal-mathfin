@@ -102,9 +102,9 @@ lemma measurable_afterFactor {a : ℝ≥0} {Z : Ω → ℝ}
     Measurable[ℱ.predictable] (afterFactor a Z) := by
   intro S hS
   have hIoi : MeasurableSet[ℱ.predictable] (Set.Ioi a ×ˢ (Z ⁻¹' S)) :=
-    MeasureTheory.measurableSet_predictable_Ioi_prod (ℱ := ℱ) (hZm hS)
+    MeasureTheory.measurableSet_predictable_Ioi_prod (𝓕 := ℱ) (hZm hS)
   have hoff : MeasurableSet[ℱ.predictable] ((Set.Ioi a ×ˢ (Set.univ : Set Ω))ᶜ) :=
-    (MeasureTheory.measurableSet_predictable_Ioi_prod (ℱ := ℱ) (i := a)
+    (MeasureTheory.measurableSet_predictable_Ioi_prod (𝓕 := ℱ) (i := a)
       MeasurableSet.univ).compl
   by_cases h0 : (0 : ℝ) ∈ S
   · have hset : afterFactor a Z ⁻¹' S
@@ -210,7 +210,7 @@ theorem coeFn_restrictAfterCLM (T a : ℝ≥0)
 lemma ae_fst_ne_zero (T : ℝ≥0) :
     ∀ᵐ p ∂(trimMeasureT (μ := μ) T ℱ), p.1 ≠ 0 := by
   have hbot : MeasurableSet[ℱ.predictable] (({(⊥ : ℝ≥0)} : Set ℝ≥0) ×ˢ (Set.univ : Set Ω)) :=
-    MeasureTheory.measurableSet_predictable_singleton_bot_prod (ℱ := ℱ) MeasurableSet.univ
+    MeasureTheory.measurableSet_predictable_singleton_bot_prod (𝓕 := ℱ) MeasurableSet.univ
   have htime : timeMeasureT T ({(⊥ : ℝ≥0)} : Set ℝ≥0) = 0 :=
     nonpos_iff_eq_zero.mp
       ((Measure.restrict_apply_le _ _).trans

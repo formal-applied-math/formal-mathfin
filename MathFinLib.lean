@@ -1722,6 +1722,7 @@ public import MathFinLib.Models.ModelFree.LargeStrike.PiterbargConjecture
 -- integration by parts for an Itô process and a path of finite variation, jumps included
 public import MathFinLib.Probability.Analysis.VectorMeasurePrimitive
 public import MathFinLib.Probability.Analysis.BoundedVariationPath
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.FiniteMeanEnergy
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment

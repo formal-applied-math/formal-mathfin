@@ -61,7 +61,8 @@ continuous modification, Itô integral, MSC 60G44, MSC 60G07, MSC 60H05
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonContinuous (itoContinuousMod_modification)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
+open MathFinLib.FilteredIto.CommonProcessGeneral
+  (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Filter Topology
@@ -206,19 +207,14 @@ theorem condExp_itoLocalMod (T : ℝ≥0)
     _ =ᵐ[μ] (fun ω ↦ itoLocalMod G T i B φ ω) :=
         (itoLocalMod_ae_eq hB T hBcont hG φ i).symm
 
-/-- **The general-integrand Itô process has an everywhere-continuous local-martingale
-representative.** There is a process `X : ℝ≥0 → Ω → ℝ` that (i) is a **modification** of
-the `L²` Itô process on the horizon — `X t =ᵐ itoProcessCLM T t φ` for every `t ≤ T`;
-(ii) has **everywhere**-continuous paths; (iii) is a genuine `IsLocalMartingale` for the
-**null augmentation** of the filtration (the martingale property holds globally
-on `ℝ≥0`, the clamp `min · T` freezing it past `T`; only the modification clause (i) is
-horizon-scoped); and (iv) is `StronglyMeasurable[nullAugmentation ℱ μ i]` at each `i` — the per-horizon
-adaptedness, exposed explicitly so the `[0,∞)` gluing arc can consume it. This upgrades the gate
-(`exists_continuous_modification_itoProcess`, an
-a.e.-continuous *modification*) to Degenne's local-martingale interface, whose `∀ ω, IsCadlag`
-hypothesis forces the everywhere-continuous representative: its **adaptedness** the null
-augmentation supplies (the repaired good set `G ∈ 𝓝`), its **martingale property** transferring
-across the augmentation via `condExp_sup_nulls`. -/
+/-- **The Itô process of a general integrand has a version with every path continuous, which is a
+local martingale.** There is a process `X` such that (i) `X t = itoProcessCLM T t φ` almost surely
+for every `t ≤ T`; (ii) every path is continuous on the half-line, frozen after `T`; (iii) `X` is a
+local martingale of the filtration completed by the null sets; (iv) `X` is adapted to it.
+
+The null sets are needed because `IsLocalMartingale` asks for a càdlàg path at every `ω`, so the
+paths are repaired on a null set. The martingale property passes to the completed filtration by
+`condExp_sup_nulls`. The half-line case is `exists_continuous_martingale_itoProcessL2Inf`. -/
 theorem exists_continuous_localMartingale_modification (T : ℝ≥0)
     (hBcont : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :

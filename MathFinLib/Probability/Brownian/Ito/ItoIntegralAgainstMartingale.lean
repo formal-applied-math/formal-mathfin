@@ -117,7 +117,8 @@ quadratic variation, Itô isometry, Riemann–Stieltjes sums, MSC 60H05, MSC 60G
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm)
-open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLMT_restrictAfterCLM itoIntegralCLMT_smulAdapted)
+open MathFinLib.FilteredIto.CommonLocality
+  (itoIntegralCLMT_restrictAfterCLM itoIntegralCLMT_smulAdapted)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (measurable_afterFactor smulAdapted coeFn_smulAdapted

@@ -74,7 +74,8 @@ Doob–Meyer, MSC 60G44, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
+open MathFinLib.FilteredIto.CommonProcessGeneral
+  (itoIntegralProcessGen_isMartingale itoProcessCLM itoProcessCLM_aeStronglyMeasurable)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT generateFrom_predictableRect)
 namespace MathFinLib

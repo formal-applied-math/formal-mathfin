@@ -318,7 +318,7 @@ theorem itoIntegralL2_norm (hB : IsFilteredPreBrownian B ℱ μ)
   rw [itoIntegralL2]
   exact LinearMap.norm_extendOfNorm_eq_of_isometry
     (simpleAssembly_denseRange (μ := μ))
-    (assembly_isometry hB hB.measurable_eval) f
+    (assembly_isometry hB) f
 
 /-- **The `[0,∞)` integral of a simple process is its explicit simple integral**
 `itoSimpleLp V` (`extendOfNorm` on the dense embedding). -/
@@ -327,7 +327,7 @@ lemma itoIntegralL2_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ)
     itoIntegralL2 hB (simpleAssembly V) =
       itoSimpleLp hB V := by
   exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ))
-    ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry hB hB.measurable_eval W).le⟩ V
+    ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry hB W).le⟩ V
 
 end FilteredIto.CommonIntegral
 

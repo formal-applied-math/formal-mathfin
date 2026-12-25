@@ -54,7 +54,8 @@ second fundamental theorem, martingale representation, market completeness, JEL 
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLMT itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq)
+open MathFinLib.FilteredIto.CommonProcessGeneral
+  (integral_itoIntegralCLMT itoProcessCLM_aeStronglyMeasurable itoProcessCLM_terminal_eq)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)

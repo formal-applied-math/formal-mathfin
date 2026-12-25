@@ -77,7 +77,8 @@ truncation, MSC 60H05, MSC 60J65
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
+open MathFinLib.FilteredIto.CommonIntegral
+  (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT)
 open MeasureTheory ProbabilityTheory Filter Topology NNReal ENNReal MathFinLib.QuadraticVariationL2

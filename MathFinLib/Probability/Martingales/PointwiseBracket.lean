@@ -112,8 +112,11 @@ conditional isometry, Brownian increments, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
-open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after itoIntegralCLMT_smulAdapted itoProcessCLM_eq_zero_of_vanishes_before)
+open MathFinLib.FilteredIto.CommonIntegral
+  (itoIntegralCLMT itoIntegralCLMT_norm itoIntegralCLMT_simpleAssembly)
+open MathFinLib.FilteredIto.CommonLocality
+  (itoIntegralCLMT_eq_itoProcessCLM_of_vanishes_after itoIntegralCLMT_smulAdapted
+    itoProcessCLM_eq_zero_of_vanishes_before)
 open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted stepSP itoSimple_stepSP)

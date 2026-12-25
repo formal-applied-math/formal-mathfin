@@ -59,7 +59,8 @@ MSC 60G44
 @[expose] public section
 
 open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLMT itoIntegralCLMT_simpleAssembly)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
+open MathFinLib.FilteredIto.CommonProcessGeneral
+  (itoProcessCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.FilteredIto.CommonLocality (stepSP itoSimple_stepSP)
 open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyT
