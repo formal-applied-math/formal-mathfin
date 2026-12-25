@@ -193,7 +193,7 @@ theorem exists_isReflectedSDESolution
     (hy0 : ∀ᵐ ω ∂μ, 0 ≤ y ω) : ∃ X L, IsReflectedSDESolution hB b σ T y X L := by
   have hcp := hc.pathIntegrableCoeff
   let v (ω : Ω) (_ : Unit) : ℝ := y ω
-  have hv : Measurable[ℱ 0] v := .of_eval fun _ ↦ hy
+  have hv : Measurable[ℱ 0] v := @Measurable.of_eval _ _ _ (ℱ 0) _ _ fun _ ↦ hy
   -- the reflection of a process
   let Γ (Z : ℝ≥0 → Ω → Unit → ℝ) (t : ℝ≥0) (ω : Ω) (_ : Unit) : ℝ :=
     Z t ω () + runMax (fun s ↦ Z s ω ()) t

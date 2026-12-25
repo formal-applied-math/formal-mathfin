@@ -553,8 +553,7 @@ theorem hasPredictableRepresentation_iff_forall_integrable
           (hγ j).predictable.measurable
       exact ae_trimMeasureT_of_ae_ae hm ((hve j).mono fun ω h2 ↦ ae_of_all _ fun s ↦ (h2 s).symm)
     filter_upwards [localItoMod_eq_continuousMod (hB.nullAugmentation.filtered j) (hBc j) (hγ j) _
-      h1, CommonContinuous.itoContinuousMod_modification (hB.nullAugmentation.filtered j) T
-        (hB.nullAugmentation.filtered j).measurable_eval (hBc j)
+      h1, CommonContinuous.itoContinuousMod_modification (hB.nullAugmentation.filtered j) T (hBc j)
         (CommonLift.lpLift hle T (hvL j).toLp) le_rfl] with ω h2 h3
     rw [h2 T le_rfl, h3, CommonProcessGeneral.itoProcessCLM_terminal_eq,
       CommonLift.integral_commutes hle (hB.filtered j)]
