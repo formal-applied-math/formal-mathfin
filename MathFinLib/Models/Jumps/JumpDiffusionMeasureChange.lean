@@ -59,13 +59,17 @@ claim on the jumps.
 `θ` and `φ` do not depend on time or on the state, so not every equivalent measure is covered. The
 law of the drivers for `Q` is given by its Laplace functional, not as a statement
 `JumpDiffusionDrivers` for `Q`. That structure asks for one law of all the sizes `J_i`, and under
-`Q` the sizes of the jumps after `T` keep the law `ν`. The laws of Merton and Esscher for one date
-(`Models/Jumps/Market.lean`) are not identified with the laws of the price under these measures.
+`Q` the sizes of the jumps after `T` keep the law `ν`. The Esscher measure is one of these measures
+(`JumpDiffusionDrivers.tilted_eq_withDensity`), and the law of the path under it is known
+(`JumpDiffusionProcess.map_path_tilted`). The law of Merton for one date
+(`Models/Jumps/Market.lean`) is not identified with a law of the price under these measures.
 
 ## Main definitions
 
 * `jumpDiffusionDensityProcess`: the density process for `θ` and `φ`.
-* `JumpDiffusionDrivers.market`: the market of the stock with the money account as numéraire.
+* `JumpDiffusionProcess.market`: the market of the stock `S₀ e^{X_t}` for a jump-diffusion `X`, with
+  the money account as numéraire.
+* `JumpDiffusionDrivers.market`: the same for the log-return built from the drivers.
 
 ## Main results
 
@@ -336,22 +340,30 @@ noncomputable def jumpDiffusionDensityProcess (θ : ℝ) (φ : ℝ → ℝ) (Λ 
   Real.exp ((-(Λ * ∫ x, φ x ∂ν) - θ ^ 2 / 2) * t - θ * W t ω)
     * ∏ i ∈ Finset.range (N t ω), (1 + φ (J i ω))
 
-/-- **The market of a stock with jumps**: the stock at the price `jumpDiffusionPrice S₀ r σ k`, in
-units of the money account `e^{r t}`. Its expected excess return per unit of time is
-`Λ ∫ (eˣ - 1) dν - k`. -/
-noncomputable def JumpDiffusionDrivers.market (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν)
-    (S₀ r σ k : ℝ) : Market Unit Ω where
+/-- **The market of a stock with a jump-diffusion log-return**: the stock at the price `S₀ e^{X_t}`
+and the money account `e^{r t}` as numéraire. -/
+noncomputable def JumpDiffusionProcess.market {b σ : ℝ}
+    (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) (S₀ r : ℝ) : Market Unit Ω where
   P := P
   𝓕 := 𝓕
-  asset _ := jumpDiffusionPrice S₀ r σ k W N J
+  asset _ t ω := S₀ * Real.exp (X t ω)
   numeraire t _ := Real.exp (r * t)
   numeraire_pos _ _ := Real.exp_pos _
-  asset_adapted _ t := by
-    have h1 := h.brownian.stronglyAdapted t
-    have h2 := h.stronglyAdapted_compoundSum measurable_id t
-    exact (Real.continuous_exp.comp_stronglyMeasurable
-      ((stronglyMeasurable_const.add (h1.const_mul σ)).add h2)).const_mul S₀
+  asset_adapted _ t := (Real.continuous_exp.comp_stronglyMeasurable (h.adapted t)).const_mul S₀
   numeraire_adapted _ := stronglyMeasurable_const
+
+/-- The numéraire is the money account at the rate `r`. -/
+lemma JumpDiffusionProcess.isMoneyMarket_market {b σ : ℝ}
+    (h : JumpDiffusionProcess P 𝓕 X b σ Λ ν) (S₀ r : ℝ) :
+    (h.market S₀ r).IsMoneyMarket r :=
+  ⟨fun _ _ ↦ rfl⟩
+
+/-- **The market of a stock with jumps**: the stock at the price `jumpDiffusionPrice S₀ r σ k`, in
+units of the money account `e^{r t}`. It is the market of the log-return of the drivers with the
+drift `r - σ² / 2 - k`. Its expected excess return per unit of time is `Λ ∫ (eˣ - 1) dν - k`. -/
+noncomputable def JumpDiffusionDrivers.market [IsProbabilityMeasure ν]
+    (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) (S₀ r σ k : ℝ) : Market Unit Ω :=
+  (h.jumpDiffusionProcess (r - σ ^ 2 / 2 - k) σ).market S₀ r
 
 section Density
 
@@ -801,7 +813,7 @@ theorem isPricingMeasure_market_iff_integral_mul [𝓕.IsComplete P] (hT : 0 < T
     ext t ω
     rw [stoppedProcess_coe _ fun _ ↦ T, Market.deflated, neg_mul, Real.exp_neg, mul_comm,
       ← div_eq_mul_inv]
-    rfl
+    simp only [market, JumpDiffusionProcess.market, jumpDiffusionPrice, sub_mul]
   exact ⟨fun h1 ↦ e ▸ h1.martingale (), fun h1 ↦ ⟨hQp, hQP.trim _, hPQ.trim _, fun _ ↦ e ▸ h1⟩⟩
 
 /-- **The premia of a pricing measure.** Let `𝓕` be complete, `φ > -1` measurable with

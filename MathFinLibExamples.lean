@@ -147,6 +147,7 @@ public import MathFinLibExamples.Applications.OutageNews
 public import MathFinLibExamples.Applications.QuotedClaim
 public import MathFinLibExamples.Applications.SameTargetSameWealth
 public import MathFinLibExamples.Applications.TwoFunds
+public import MathFinLibExamples.Applications.TickPriceEsscher
 public import MathFinLibExamples.Applications.TwoModels
 public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
@@ -488,6 +489,9 @@ Each application states what the library supplies and what it does not.
   risk are the conditional means of its payoff under one pricing law.
 * `Applications.SameTargetSameWealth`: two investors whose final wealths approach the same maximal
   target hold nearly the same wealth at all times before.
+* `Applications.TickPriceEsscher`: a price that moves only by ticks. Under the Esscher measure one
+  tick is a fair game, and a trend makes the ticks come less often than without one, by 40% if nine
+  of ten go up.
 * `Applications.TwoModels`: an investor who trusts neither of two models gets the value of the
   market under one mixture of them.
 * `Applications.UnlistedClaim`: a payment that depends on an unlisted company, hedged with a listed

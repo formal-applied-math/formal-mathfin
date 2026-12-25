@@ -1438,10 +1438,51 @@ the filtration satisfies the usual conditions; for the jump-diffusion completene
 Not proved: that an adapted càdlàg version of `M − ∫ Z⁻¹ d[M, Z] + C` exists when `Z` can reach zero
 continuously; the form in semimartingale characteristics; when a stochastic exponential with jumps
 is a martingale; prices of jump risk which depend on time or on the state; the market price of risk
-for several assets at once; that the one-date laws of Merton and Esscher in `Models/Jumps/Market`
-are the laws of the log-return under such measures of the process (Merton's would be `φ = 0`).
+for several assets at once; that the one-date law of Merton in `Models/Jumps/Market` is the law of
+the log-return under such a measure of the process (it would be `φ = 0`). For the law of Esscher see
+the next section.
 
 Worked example: [CrashInsurance](../MathFinLibExamples/Applications/CrashInsurance.lean).
+
+### The Esscher measure of a jump-diffusion process (2026-12-25)
+
+Three `full` entries in benchmarks/jumps_and_variance_swaps.json: `mf-esscher-path-law`,
+`mf-esscher-pricing-measure-unique` and `mf-jump-diffusion-pricing-measure-iff`. Modules
+`JumpDiffusionEsscherParameter` and `JumpDiffusionEsscherProcess` in `Models/Jumps`,
+`Probability/Jumps/EsscherIncrements` and `Probability/Dependence/PathLaw`. The transform is due to
+Gerber and Shiu (1994). `X` is a jump-diffusion process with drift `b`, volatility `σ`, jump rate `Λ`
+and jump law `ν`, and `κ` is its Laplace exponent.
+
+- If `∫ e^{θx} dν < ∞`, the law of the path on `[0, T]`, tilted by `e^{θ x_T}`, is the law of the
+  path of a jump-diffusion with drift `b + θσ²`, volatility `σ`, jump rate `Λ ∫ e^{θx} dν` and the
+  jump law `ν` tilted by `e^{θx}` (`MathFinLib.JumpDiffusionProcess.map_path_tilted`). The tilted
+  increments are treated for every process with independent increments
+  (`MathFinLib.indep_increment_tilted`), and the laws of independent increments determine the law of
+  the path, also without stationarity (`MathFinLib.map_path_eq_of_hasIndepIncrements`).
+- If also `∫ e^{(1+θ)x} dν < ∞`, `P` tilted by `e^{θ X_T}` is a pricing measure up to `T > 0` for the
+  stock `S₀e^{X_t}`, `S₀ ≠ 0`, if and only if `κ(1 + θ) − κ(θ) = r`
+  (`MathFinLib.JumpDiffusionProcess.isPricingMeasure_tilted_iff`).
+- For jumps with exponential moments of every order, every rate has exactly one such `θ` if and only
+  if `σ ≠ 0` or there are jumps of both signs (`MathFinLib.forall_existsUnique_esscher_iff`). For one
+  rate `r` there are criteria for one parameter and for exactly one
+  (`MathFinLib.exists_esscher_iff`, `MathFinLib.existsUnique_esscher_iff`). For `σ ≠ 0`, `Λ > 0` and
+  `∫ e^{ux} dν` finite on `(α, β)`, `β − α > 1`, with the limit `+∞` at both ends, there is exactly
+  one such `θ` in `(α, β − 1)` (`MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted_of_steep`).
+- For jumps with exponential moments of every order, the market has a pricing measure if and only if
+  one of the Esscher measures is one
+  (`MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`), and the condition is
+  given in `b`, `σ`, `Λ`, `ν` and `r` (`MathFinLib.JumpDiffusionProcess.exists_isPricingMeasure_iff`).
+- For a process built from its drivers the Esscher measure is the measure of Girsanov and Meyer with
+  the price `−θσ` of diffusion risk and `φ x = e^{θx} − 1`
+  (`MathFinLib.JumpDiffusionDrivers.tilted_eq_withDensity`).
+
+The one-date results below now hold at every `θ` with `∫ e^{θx} dν < ∞`.
+
+Not proved: a statement on the times after `T`; when there is a parameter for jumps without
+exponential moments of every order and `σ = 0`; the law of the process under the other measures of
+Girsanov and Meyer; that the Esscher measure is optimal in any sense; jumps with infinite activity.
+
+Worked example: [TickPriceEsscher](../MathFinLibExamples/Applications/TickPriceEsscher.lean).
 
 ### The fundamental theorem for prices with unbounded jumps (2026-12-24)
 
@@ -6516,11 +6557,11 @@ file has the unnormalized Esscher transform `(∫ e^f dμ)·μ.tilted f = e^f·�
   to it. This is static Girsanov on the Gaussian factor (`Models/BlackScholes/GaussianGirsanov.lean`).
 - Incompleteness at one date. The Esscher transform multiplies the Lévy measure by `e^{θx}`
   (`smul_tilted_eq_withDensity`). Suppose `σ ≠ 0`, the jumps are nontrivial (`Λ > 0`, `ν` not the
-  point mass at `0`), the jump law's moment-generating function is finite near `θ`
-  with finite exponential moments `∫ eˣ dν` and `∫ e^{(1+θ)x} dν`, and the physical drift is off the
-  compensated one. Then the Esscher law and the Merton measure's law (the same `σ`, `Λ`, `ν` and
-  the compensated drift) are both equivalent to the physical law and both have the forward
-  `∫ eʸ = e^{rτ}`, yet at some strike their call prices differ (`exists_call_esscher_ne_merton`).
+  point mass at `0`), the exponential moments `∫ eˣ dν`, `∫ e^{θx} dν` and `∫ e^{(1+θ)x} dν` are
+  finite, and the physical drift is off the compensated one. Then the Esscher law and the Merton
+  measure's law (the same `σ`, `Λ`, `ν` and the compensated drift) are both equivalent to the
+  physical law and both have the forward `∫ eʸ = e^{rτ}`, yet at some strike their call prices
+  differ (`exists_call_esscher_ne_merton`).
   Equal prices at every strike would make the two laws equal, hence their Lévy measures, but
   `θ ≠ 0` and `e^{θx} ≠ 1` off `0`.
 
@@ -6530,8 +6571,9 @@ date of a jump-diffusion determines its drift, its Gaussian variance and its Lé
 `σ ≠ 0`, nontrivial jumps and a physical drift off the compensated one, the Esscher law and the
 Merton measure's law are two compensated laws, both equivalent to the physical law at one date,
 that price some call differently". Not covered:
-- that the two laws are laws under two pricing measures of the process (such measures are in
-  `MathFinLib.JumpDiffusionDrivers.exists_isPricingMeasure`); for `σ = 0` the Merton law need not be
+- that the Merton law is the law under a pricing measure of the process (such measures are in
+  `MathFinLib.JumpDiffusionDrivers.exists_isPricingMeasure`; for the Esscher law see "The Esscher
+  measure of a jump-diffusion process"); for `σ = 0` the Merton law need not be
   equivalent to the physical one (the physical law has an atom at `bτ`, which a change of drift
   moves);
 - the set of all arbitrage-free call prices, or superreplication bounds.
@@ -6559,10 +6601,10 @@ Corpus 490 → 496. The tilt lives in `Probability/Laws/Esscher.lean`, the jump-
   exponential-martingale characterization of Brownian motion (`ExpMartingaleQBrownian`)
   identifies the Gaussian increment law with `measure_eq_of_mgf_id_eq` instead of its own copy of
   the complex-MGF argument. The jump layer is the third user.
-- The jump-diffusion law. When the moment-generating function of the jump law `ν` is finite near
-  `θ`, the tilted log-return law over `τ` is the jump-diffusion law with drift `b + θσ²`, the same
-  `σ`, rate `Λ·∫e^{θx}dν` and the tilted jump law (`jumpDiffusionIncrementLaw_tilted`). Near
-  `0`, both laws have the moment-generating function `u ↦ e^{(κ(u + θ) − κ(θ))τ}`
+- The jump-diffusion law. When `∫ e^{θx} dν` is finite for the jump law `ν`, the tilted log-return
+  law over `τ` is the jump-diffusion law with drift `b + θσ²`, the same `σ`, rate `Λ·∫e^{θx}dν` and
+  the tilted jump law (`jumpDiffusionIncrementLaw_tilted`). The two laws have the same characteristic
+  function, and the Laplace exponent of the tilted characteristics is `u ↦ κ(u + θ) − κ(θ)`
   (`jumpDiffusionExponent_tilted`). This covers jump laws whose moment-generating function is
   finite only on an interval, such as Kou's double-exponential jumps.
 - Esscher pricing. The tilted characteristics are at their compensated drift exactly when
@@ -6583,7 +6625,7 @@ Corpus 490 → 496. The tilt lives in `Probability/Laws/Esscher.lean`, the jump-
   The tilt there gives the risk-neutral law and the Black–Scholes price for every drift
   (`integral_call_tilted_zero_eq_bsCallFormula`, through `jumpDiffusionIncrementLaw_zero_tilted`).
 
-Safe wording: "where the jump law's moment-generating function is finite near `θ`, the Esscher
+Safe wording: "where the jump law's moment-generating function is finite at `θ`, the Esscher
 transform of the log-return law at one date is again a jump-diffusion law, and at an Esscher
 parameter with a finite moment of order `1 + θ` the call against it is Merton's formula for the
 tilted jumps". The Esscher law is equivalent to the physical law at one date, but with
@@ -6591,10 +6633,9 @@ nontrivial jumps and `σ ≠ 0` it is not the only compensated law that is: when
 not already compensated, the Merton measure's law is another, and the two price some call
 differently (`exists_call_esscher_ne_merton`, section above, under its moment conditions); without
 jumps the model is Black–Scholes. Not covered:
-- the existence of an Esscher parameter without a Gaussian part (`σ = 0`), or when the jump law's
-  moment-generating function is finite only on an interval;
-- the Esscher measure on the process, a change of measure on `Ω` under which `X` is again a
-  jump-diffusion;
+- the existence of an Esscher parameter without a Gaussian part (`σ = 0`), when the jump law's
+  moment-generating function is finite only on an interval; with every exponential moment see "The
+  Esscher measure of a jump-diffusion process";
 - optimality properties of the Esscher measure.
 
 ### The Laplace exponent: the moment-generating function, exponential martingales, power claims (2026-10-08)
@@ -6636,8 +6677,7 @@ the power claim holds only when `P` is a martingale measure for the discounted p
 (`κ(1) = r`), and then it is an arbitrage-free price. With jumps it is in general not the
 only one, which is not formalized for the process; at one date, compensated laws are already not
 unique (`exists_call_esscher_ne_merton`). Not covered: `θ` with
-`∫ e^{θx} dν = ∞`; the Esscher change of measure on the process (the transform of the law at
-one date is in the section above); the convolution semigroup `μ_s ∗ μ_t = μ_{s+t}`; the existence of the process with
+`∫ e^{θx} dν = ∞`; the convolution semigroup `μ_s ∗ μ_t = μ_{s+t}`; the existence of the process with
 jumps.
 
 ### One conditional freezing lemma; European payoffs at every date (2026-10-08)

@@ -487,6 +487,7 @@ import MathFinLib.Probability.Brownian.Girsanov.GirsanovDensityProcess
 import MathFinLib.Pricing.MarketPriceOfRisk
 import MathFinLib.Probability.Martingales.Semimartingale.PredictableDensity
 import MathFinLib.Models.Jumps.JumpDiffusionMeasureChange
+import MathFinLib.Models.Jumps.JumpDiffusionEsscherProcess
 import MathFinLib.Pricing.FTAP.Continuous.IntegralCompleteness
 import MathFinLib.Pricing.FTAP.Continuous.OptionalDecomposition
 import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
@@ -3521,7 +3522,7 @@ attribute [blueprint "thm:jump-diffusion-market"
   reference measure and the asset $Se^y$ at $\tau$ against the money market $e^{rt}$, is a
   market, and the Esscher law of an Esscher parameter $\theta$ (the physical law tilted by
   $e^{\theta y}$, with $\kappa(1 + \theta) - \kappa(\theta) = r$, for a jump law with
-  exponential moments near $\theta$ and at $1 + \theta$) is a pricing measure of it. So is the
+  exponential moments of the orders $\theta$ and $1 + \theta$) is a pricing measure of it. So is the
   Merton measure's law for $\sigma \ne 0$ and $\tau > 0$, which moves the drift to the compensated
   drift. -/)]
   MathFinLib.JumpDiffusion.isPricingMeasure_esscher
@@ -3541,6 +3542,25 @@ attribute [blueprint "thm:jump-diffusion-market-incomplete"
   are two pricing measures of the one-date jump-diffusion market at every date $\tau > 0$, and
   at positive spot there is a positive strike with different European call prices. -/)]
   MathFinLib.JumpDiffusion.exists_isPricingMeasure_price_call_ne
+
+attribute [blueprint "thm:esscher-emm-levy"
+  (title := "The Esscher measure of a jump-diffusion process")
+  (statement := /-- Let $X$ be a jump-diffusion process with drift $b$, volatility $\sigma$, jump
+  rate $\Lambda$, jump law $\nu$ and Laplace exponent $\kappa$, and let
+  $\int e^{\theta x}\,d\nu < \infty$. The law of the path of $X$ on $[0, T]$, tilted by
+  $e^{\theta x_T}$, is the law of the path of a jump-diffusion with drift $b + \theta\sigma^2$,
+  volatility $\sigma$, jump rate $\Lambda\int e^{\theta x}\,d\nu$ and jump law $\nu$ tilted by
+  $e^{\theta x}$ (`JumpDiffusionProcess.map_path_tilted`). If also
+  $\int e^{(1 + \theta)x}\,d\nu < \infty$, the probability tilted by $e^{\theta X_T}$ is a pricing
+  measure up to $T > 0$ for the stock $S_0e^{X_t}$, $S_0 \ne 0$, and the interest rate $r$ if and
+  only if $\kappa(1 + \theta) - \kappa(\theta) = r$
+  (`JumpDiffusionProcess.isPricingMeasure_tilted_iff`). Let $\nu$ have exponential moments of every
+  order. If $\sigma \ne 0$, or if there are jumps of both signs, exactly one $\theta$ has this
+  property for each $r$; this is the tagged declaration. Under the same hypothesis on the moments,
+  for every $\sigma$ and jumps of any sign, the market has a pricing measure if and only if one of
+  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). Nothing
+  is said about the times after $T$. -/)]
+  MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted
 
 attribute [blueprint "def:jump-diffusion-log-return"
   (title := "Jump-diffusion log-return")

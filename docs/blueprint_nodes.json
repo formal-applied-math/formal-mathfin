@@ -11872,4 +11872,21 @@
   "latexEnv": "theorem",
   "label": "thm:hjb-verification-infinite-horizon",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HJBVerificationDiscounted.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/HJBVerificationDiscounted.lean"},
+ {"uses":
+  ["def:market",
+   "def:jump-diffusion-log-return",
+   "def:pricing-measure",
+   "thm:compound-poisson-mgf"],
+  "title": "The Esscher measure of a jump-diffusion process",
+  "text":
+  "Let $X$ be a jump-diffusion process with drift $b$, volatility $\\sigma$, jump\n  rate $\\Lambda$, jump law $\\nu$ and Laplace exponent $\\kappa$, and let\n  $\\int e^{\\theta x}\\,d\\nu < \\infty$. The law of the path of $X$ on $[0, T]$, tilted by\n  $e^{\\theta x_T}$, is the law of the path of a jump-diffusion with drift $b + \\theta\\sigma^2$,\n  volatility $\\sigma$, jump rate $\\Lambda\\int e^{\\theta x}\\,d\\nu$ and jump law $\\nu$ tilted by\n  $e^{\\theta x}$ (`JumpDiffusionProcess.map_path_tilted`). If also\n  $\\int e^{(1 + \\theta)x}\\,d\\nu < \\infty$, the probability tilted by $e^{\\theta X_T}$ is a pricing\n  measure up to $T > 0$ for the stock $S_0e^{X_t}$, $S_0 \\ne 0$, and the interest rate $r$ if and\n  only if $\\kappa(1 + \\theta) - \\kappa(\\theta) = r$\n  (`JumpDiffusionProcess.isPricingMeasure_tilted_iff`). Let $\\nu$ have exponential moments of every\n  order. If $\\sigma \\ne 0$, or if there are jumps of both signs, exactly one $\\theta$ has this\n  property for each $r$; this is the tagged declaration. Under the same hypothesis on the moments,\n  for every $\\sigma$ and jumps of any sign, the market has a pricing measure if and only if one of\n  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). Nothing\n  is said about the times after $T$.",
+  "name":
+  "MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted",
+  "module": "MathFinLib.Models.Jumps.JumpDiffusionEsscherProcess",
+  "line": 276,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:esscher-emm-levy",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionEsscherProcess.lean"}]

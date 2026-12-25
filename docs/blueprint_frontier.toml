@@ -140,14 +140,6 @@ uses = ["thm:girsanov-brownian-characterisation", "def:continuous-doleans-expone
 area = "probability/brownian"
 
 [[node]]
-label = "thm:esscher-emm-levy"
-title = "The Esscher measure of a jump-diffusion process"
-statement = "Tilting the law of a jump-diffusion process on [0, T] by exp(θX_T) gives a jump-diffusion with the tilted characteristics. At the Esscher parameter the discounted exponential is a martingale, so the tilted law is an equivalent martingale measure. When the jumps have exponential moments of every order, the parameter exists and is unique for σ ≠ 0, and for σ = 0 when the jumps take both signs. The one-date law and the case σ ≠ 0 of the parameter are proved."
-uses = ["thm:esscher-tilt", "thm:jump-diffusion-law", "thm:jump-diffusion-market"]
-area = "valuation/jumps"
-family = "jumps"
-
-[[node]]
 label = "thm:feynman-kac-variable-coefficient"
 title = "Feynman–Kac: the expectation solves the equation"
 statement = "For coefficients b, σ and terminal data g with bounded continuous derivatives up to second order, u(t,x) = E[g(X_T) | X_t = x] for the solution X of dX = b(X)dt + σ(X)dB is once differentiable in t and twice in x and solves the backward equation. The converse, that a bounded classical solution is this expectation, is proved."
