@@ -66,9 +66,10 @@ the [bibliography](references.bib) credits the mathematical sources.
   the chain ladder with its exact rational evaluation.
 - [axknxla](https://github.com/axknxla): hitting times of closed sets by continuous paths, the
   Black–Cox default time as a stopping time with its law, the strong Markov property of Brownian
-  motion with a first application to its first-passage times, complete mixability of the uniform
-  laws on a parallelotope and on a triangle, the closed form for the perpetual American put, the
-  worst-case value-at-risk of a sum attained by complete mixability, the formalization of Strassen's
+  motion with a first application to its first-passage times, its law of the iterated logarithm,
+  complete mixability of the uniform laws on a parallelotope and on a triangle, the closed form for
+  the perpetual American put, the worst-case value-at-risk of a sum attained by complete mixability,
+  the formalization of Strassen's
   theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
   duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
   tail, optimal portfolios and no arbitrage in one period, the representation of convex risk

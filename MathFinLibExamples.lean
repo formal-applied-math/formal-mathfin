@@ -98,6 +98,7 @@ public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.StopLossTarget
 public import MathFinLibExamples.Applications.SwitchingPosition
@@ -371,6 +372,10 @@ Each application states what the library supplies and what it does not.
 * `Applications.StopLossTarget`: a position without drift, closed at a loss of `L` or a gain of `G`,
   gains with probability `L / (L + G)`; the mean holding time, over both outcomes, is `L G / σ²`.
   Without the stop, the loss passes every credit line with positive probability.
+
+* `Applications.SquareRootStop`: a stop at the distance `c √t` below the median path of a
+  Black–Scholes stock is met at once and at arbitrarily late dates, for every `c`. The distance
+  `σ √(2 t log log t)` separates the stops that are crossed again and again from those that are not.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,

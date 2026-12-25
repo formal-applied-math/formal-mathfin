@@ -43,6 +43,7 @@ public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import MathFinLib.Probability.Martingales.OptionalStopping
 public import MathFinLib.Probability.Brownian.ExitInterval
+public import MathFinLib.Probability.Brownian.IteratedLogarithm
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
 public import MathFinLib.Probability.Brownian.TiltedBrownianMaximum

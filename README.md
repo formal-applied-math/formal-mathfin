@@ -42,7 +42,8 @@ shows it holds whenever $`|r|\sqrt{T} < \sigma`$.
 The [landmarks page](https://formal-applied-math.github.io/mathfinlib/landmarks.html) prints
 the Lean statements of selected results below and describes the scope of each.
 
-- **Brownian motion.** The reflection principle, and almost surely no derivative at any time.
+- **Brownian motion.** The reflection principle, the law of the iterated logarithm, and almost
+  surely no derivative at any time.
 - **Stochastic calculus.** Itô's formula for f(t, B_t) with no growth condition, and for
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
@@ -102,9 +103,9 @@ the Lean statements of selected results below and describes the scope of each.
 
 - **Every entry has a status**, and only `full` and `library_wrapper` entries may be cited as the
   named theorem. Each entry also publishes, beside its description, what it leaves out.
-- **Reduced cores.** Twenty of the results prove less than the theorem they are named after.
+- **Reduced cores.** Nineteen of the results prove less than the theorem they are named after.
   The [coverage table](docs/coverage.md#remaining-reduced-cores) lists the missing conclusions
-  and assumptions for every one, including the Brownian iterated-logarithm projection.
+  and assumptions for every one.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open

@@ -325,11 +325,11 @@
     },
     {
       "id": "bm-thm-5.3.5",
-      "name": "BM Strong Law (limsup B_t / sqrt(2t log log t) = 1)",
-      "description": "Theorem 5.3.5 (law of the iterated logarithm), STRUCTURE SPECIFICATION: a structure records the Brownian axioms for B (zero start, Gaussian independent increments, a.s. continuous paths) together with limsup_{t→∞} B_t / √(2t log log t) = 1 a.s. as a field; the theorem reads that field off by projection. The law of the iterated logarithm is not derived from the Brownian axioms here.",
+      "name": "Law of the Iterated Logarithm",
+      "description": "Theorem 5.3.5 (law of the iterated logarithm): for a Brownian motion B (IsBrownianReal: Brownian finite-dimensional laws and almost surely continuous paths), almost surely limsup_{t→∞} B_t / √(2t log log t) = 1. Derived from the independent Gaussian increments, the reflection principle and the Borel–Cantelli lemmas, not assumed.",
       "domain": "brownian_motion",
       "code": {
-        "lean": "import Mathlib\n\nopen MeasureTheory ProbabilityTheory Real Filter\n\n/-- Statement-level specification for Theorem 5.3.5 (law of the iterated\n    logarithm): the Brownian axioms for `B` together with\n    `limsup_{t → ∞} B_t / √(2 t log log t) = 1` almost surely, as a field. The\n    LIL is not derived here. -/\nstructure BrownianLIL {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (B : ℝ → Ω → ℝ) : Prop where\n  zero_start : ∀ᵐ ω ∂μ, B 0 ω = 0\n  gaussian_increments : ∀ ⦃s t : ℝ⦄, s ≤ t →\n    ∃ v : NNReal, (v : ℝ) = t - s ∧\n      Measure.map (fun ω => B t ω - B s ω) μ = gaussianReal 0 v\n  independent_increments : HasIndepIncrements B μ\n  continuous_paths : ∀ᵐ ω ∂μ, Continuous fun t => B t ω\n  /-- The textbook conclusion, assumed: the LIL identity holds almost surely. -/\n  lil :\n    ∀ᵐ ω ∂μ,\n      Filter.limsup\n        (fun t : ℝ => B t ω / Real.sqrt (2 * t * Real.log (Real.log t)))\n        Filter.atTop = 1\n\n/-- Theorem 5.3.5, read off the structure: the LIL identity, by projection —\n    not derived. -/\ntheorem BrownianLIL.law_of_iterated_logarithm\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}\n    (hB : BrownianLIL μ B) :\n    ∀ᵐ ω ∂μ,\n      Filter.limsup\n        (fun t : ℝ => B t ω / Real.sqrt (2 * t * Real.log (Real.log t)))\n        Filter.atTop = 1 :=\n  hB.lil\n"
+        "lean": "import MathFinLib.Probability.Brownian.IteratedLogarithm\n\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped NNReal\n\n/-- Theorem 5.3.5 (law of the iterated logarithm): for a Brownian motion `B`, almost surely\n    `limsup_{t → ∞} B_t / √(2 t log log t) = 1`. -/\ntheorem brownian_law_of_iterated_logarithm {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P, limsup (fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log t))) atTop = 1 :=\n  ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log hB\n"
       },
       "metadata": {
         "chapter": 5,
@@ -337,12 +337,45 @@
         "citations": [
           {
             "key": "Saporito",
-            "locator": "Theorem 5.3.5"
+            "locator": "Theorem 5.3.5; cited for the subject, the notes were not read"
+          },
+          {
+            "key": "MortersPeres2010",
+            "locator": "Theorem 5.1"
           }
         ],
         "difficulty": "advanced",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Lean specification: the structure encodes the textbook hypotheses and the textbook conclusion as fields, so any inhabitant satisfies the textbook statement by construction; the theorem reads off the conclusion via a structural projection. This is statement-level encoding, not a derivation of the textbook conclusion from foundational primitives. Marked `reduced_core` to remain honest: a real proof requires the underlying process / measure-theoretic infrastructure currently outside Mathlib at the pinned toolchain."
+        "formalization_status": "full",
+        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.IteratedLogarithm for every IsBrownianReal process, indexed by ℝ≥0. The limsup is taken in ℝ, where Lean gives the value 0 to a function that is not eventually bounded above (and to one that tends to −∞), so the value 1 includes that the quotient is bounded above for large t. Upper bound, c > 1: the reflection principle and the Chernoff bound give P(∃ s ≤ t, a ≤ B_s) ≤ 2 exp(−a²/(2t)); with t = cⁿ⁺¹ and a = c √(2 cⁿ log log cⁿ) this is 2 (n log c)^(−c), which is summable. Lower bound, γ² < 1 − 1/q: the increments over [qⁿ, qⁿ⁺¹] are independent, and by the lower Mills bound for the normal tail each is at least γ √(2 qⁿ⁺¹ log log qⁿ⁺¹) with probability at least 1/((n+1) log q) for large n; the upper bound for −B controls the path at time qⁿ. SCOPE: nothing is said about how often the path exceeds the boundary √(2t log log t) itself, about Strassen's functional law or about random walks. The lecture notes whose Theorem 5.3.5 this is were not read; the statement is the one this entry has always named.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "bm-iterated-logarithm-cluster-set",
+      "name": "Cluster Set in the Law of the Iterated Logarithm",
+      "description": "For a Brownian motion B (IsBrownianReal), almost surely the set of cluster points of B_t / √(2t log log t) as t → ∞, and that of B_t / √(2t log log(1/t)) as t → 0 with t > 0, is the interval [−1, 1].",
+      "domain": "brownian_motion",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.IteratedLogarithm\n\nopen MeasureTheory ProbabilityTheory Filter Topology\nopen scoped NNReal\n\n/-- The cluster set in the law of the iterated logarithm: almost surely the cluster points of\n    `B_t / √(2 t log log t)` as `t → ∞`, and those of `B_t / √(2 t log log (1/t))` as `t → 0`,\n    are exactly the numbers in `[-1, 1]`. -/\ntheorem brownian_iterated_logarithm_cluster_set {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {P : Measure Ω} {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B P) :\n    ∀ᵐ ω ∂P,\n      {x : ℝ | MapClusterPt x atTop\n        fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log t))} = Set.Icc (-1) 1 ∧\n      {x : ℝ | MapClusterPt x (𝓝[>] 0)\n        fun t : ℝ≥0 ↦ B t ω / √(2 * t * Real.log (Real.log (1 / t)))} = Set.Icc (-1) 1 := by\n  filter_upwards [ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log hB,\n    ProbabilityTheory.IsBrownianReal.ae_setOf_mapClusterPt_div_sqrt_log_log_nhdsGT_zero hB]\n    with ω h1 h2\n  exact ⟨h1, h2⟩\n"
+      },
+      "metadata": {
+        "reference": "Consequence of Mörters and Peres, Brownian Motion, Theorem 5.1 and Remark 5.2, by continuity of the paths",
+        "citations": [
+          {
+            "key": "MortersPeres2010",
+            "locator": "Theorem 5.1 and Remark 5.2 (the limsup and the liminf; the interval is not stated there)"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Derived in MathFinLib.Probability.Brownian.IteratedLogarithm. For x in (−1, 1) the continuous path meets x √(2t log log t) at arbitrarily large times, by the intermediate value theorem between a time when it is above |x| √(2t log log t) and a time when it is below −|x| √(2t log log t); the set of cluster points is closed, and the upper bound for B and −B excludes every other real number. The source states the limsup and the liminf; the set of cluster points is not stated there. Small times follow because t B_{1/t} is a Brownian motion. SCOPE: cluster points in ℝ of the quotient, not of the rescaled paths (Strassen's functional law). The law at small times is the one at time 0; it is not claimed at all times of a path at once.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {

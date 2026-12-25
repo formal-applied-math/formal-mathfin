@@ -45,6 +45,13 @@
       "input_hash": "f15965469a3a85f4c6794066abd36119b215a2bc1438f13505a31a5a20b23683",
       "verified_at_commit": "97efd05"
     },
+    "bm-iterated-logarithm-cluster-set": {
+      "benchmark_file": "brownian_motion.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.1,
+      "input_hash": "f751e6175ab38007adbccd7af5332529b1410417399f8574b3dae6827048bc8f",
+      "verified_at_commit": "531f820b9"
+    },
     "bm-joint-reflection-identity": {
       "benchmark_file": "brownian_motion.json",
       "date": "2026-12-22",
@@ -106,13 +113,6 @@
       "date": "2026-12-22",
       "elapsed_s": 5.7,
       "input_hash": "e03f63eb137d1c40310d3cc13d114bf1f4871b87a5f2903aeb623b999e7b2fe3",
-      "verified_at_commit": "4323d24"
-    },
-    "bm-thm-5.3.5": {
-      "benchmark_file": "brownian_motion.json",
-      "date": "2026-12-22",
-      "elapsed_s": 6.1,
-      "input_hash": "7f7488225c9f115518e765d1e2ddcd50116e0b300be85322d462abca5621eaf3",
       "verified_at_commit": "4323d24"
     },
     "ce-conditional-freezing-lemma": {

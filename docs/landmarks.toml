@@ -388,9 +388,11 @@ decl = "ProbabilityTheory.IsBrownianReal.reflection_principle"
 title = "The reflection principle"
 summary = """For a Brownian motion, t ≥ 0 and a > 0, the probability that the path reaches a by \
 time t is twice the probability that its value at t is at least a. Almost surely, the path has no \
-derivative, not even a right derivative, at any time."""
+derivative, not even a right derivative, at any time, and the limsup of B_t / √(2t log log t) as \
+t → ∞ is 1."""
 scope = """Proved without a strong Markov property, from first passages on finite grids and path \
 continuity, so the joint law of the maximum and the endpoint is not stated."""
 also = [
   "ProbabilityTheory.IsPreBrownianReal.ae_not_hasDerivWithinAt_Ici",
+  "ProbabilityTheory.IsBrownianReal.ae_limsup_div_sqrt_log_log",
 ]
