@@ -6649,8 +6649,8 @@ in place of inline copies.
   `JumpDiffusionProcess` the expected realized variance is
   `(σ² + ΛE[J²])T + (b + ΛE[J])²T²/(n + 1)`
   (`JumpDiffusionProcess.integral_sum_sq_increment_equipartition`), which tends to `(σ² + ΛE[J²])T`
-  whatever the drift (`tendsto_integral_sum_sq_increment_equipartition`), the jump-diffusion
-  counterparts of `VarianceSwapEquipartition` and `VarianceSwapLimit`. So the log contract minus the
+  whatever the drift (`tendsto_integral_sum_sq_increment_equipartition`). Black–Scholes is the case
+  without jumps, from the same first identity (`VarianceSwapEquivalence`). So the log contract minus the
   expected realized variance per unit time tends to the jump bias, where Black–Scholes has `0`
   (`VarianceSwapEquivalence`); since corpus 535 this is stated on the process under one measure
   (the section above).
