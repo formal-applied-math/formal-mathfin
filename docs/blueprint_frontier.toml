@@ -78,7 +78,7 @@ family = "jumps"
 [[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
-statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
+statement = "MF-OP-002 (Blore and Hambly 2026; resolution reported, not in Lean): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
 uses = ["def:supercooled-stefan-solution"]
 area = "valuation/default"
 family = "default"

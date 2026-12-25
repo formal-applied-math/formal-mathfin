@@ -106,7 +106,7 @@
       "statement": "Let $g\\geq0$ be a bounded integrable density on $(0,\\infty)$ and $B$ a standard Brownian motion. Define\n\n$$X_t^x=x+B_t-\\Lambda_t,\\qquad \\tau^x=\\inf\\{t\\geq0:X_t^x\\leq0\\},\\qquad\n\\Lambda_t=\\int_0^\\infty\\mathbb P(\\tau^x\\leq t)g(x)\\,dx.$$\n\nRequire $\\Lambda$ to be nondecreasing and càdlàg and to obey the physical minimal-jump rule. Writing\n$\\mu_{t-}(A)=\\int_0^\\infty\\mathbb P(\\tau^x\\geq t,\\,X_{t-}^x\\in A)g(x)\\,dx$, this rule is\n$\\Delta\\Lambda_t=\\inf\\{z>0:\\mu_{t-}((0,z])<z\\}$, with the corresponding initial rule.\n\nAssume the initial rule gives no jump at zero and a finite global minimal physical solution $\\underline\\Lambda$ exists. In the remaining regime where $\\Delta\\underline\\Lambda_{t_n}>0$ for some $t_n\\downarrow0$, is the physical solution unique? Prove uniqueness in this regime or construct one admissible $g$ with two distinct physical solutions.",
       "statement_origin": "scoped_residual_of_theorem",
       "background": "The loss process models contagious defaults in a mean-field system; uniqueness determines whether the same initial balance-sheet distribution determines a single loss evolution.",
-      "mathematical_status": "open",
+      "mathematical_status": "resolution_reported",
       "difficulty": "unassessed",
       "formalization": {
         "status": "not_started",
@@ -154,21 +154,33 @@
           "locator": "Abstract and maximal-weak-solution formulation",
           "role": "nearby_result",
           "finding": "A uniqueness result for a different specified solution class; not evidence that the stated physical-solution question is closed."
+        },
+        {
+          "id": "liu-cascades-2026",
+          "title": "Zhouding Liu, Well-Posedness and Stability of Endogenous Default Cascades Via the Supercooled Stefan Problem (Zenodo preprint)",
+          "url": "https://doi.org/10.5281/zenodo.25305555",
+          "date": "2026-12-16",
+          "locator": "Theorem 2.1",
+          "role": "resolution_claim",
+          "finding": "States that for every α > 0 and every probability law on the line there is exactly one physical front, equal to the minimal weak fixed point. With α = ∫ g and the law g / α this includes jumps that accumulate at time zero. The statement was compared with this question; its proof is not checked here."
         }
       ],
       "review": {
-        "checked_at": "2026-10-21",
+        "checked_at": "2026-12-25",
         "evidence_type": "residual_identified_by_author",
         "latest_openness_evidence_date": "2026-09-21",
         "resolution_searches": [
           "\"supercooled Stefan\" \"uniqueness\" 2026",
-          "\"supercooled Stefan\" \"accumulating\" \"uniqueness\" 2026"
+          "\"supercooled Stefan\" \"accumulating\" \"uniqueness\" 2026",
+          "Web, 2026-12-25: 'site:github.com OR zenodo supercooled Stefan non-uniqueness physical solutions counterexample 2026'",
+          "arXiv API, 2026-12-25: 'all:supercooled AND all:stability AND all:minimal' (newest 8)",
+          "Zenodo record 25305555 and its repository, 2026-12-25"
         ],
         "nearby_results_checked": [
           "The September 2026 transform result substantially narrows the older survey question.",
           "Jump accumulation is necessary for possible nonuniqueness here, not a demonstrated counterexample."
         ],
-        "conclusion": "No resolution of this scoped question was located. This is a dated literature assessment, not a proof of openness."
+        "conclusion": "A preprint of Zhouding Liu (16 December 2026) states uniqueness of the physical solution for every initial law, which includes this regime. The preprint is not refereed and its proof has not been checked in this catalogue, so the status is resolution_reported. Before it, no resolution of this scoped question was located."
       },
       "related_problems": [],
       "issue_number": 327,
@@ -178,6 +190,11 @@
           "date": "2026-10-21",
           "status": "open",
           "reason": "Added after source and resolution-search review."
+        },
+        {
+          "date": "2026-12-25",
+          "status": "resolution_reported",
+          "reason": "Source added: a preprint of Zhouding Liu (16 December 2026) states an answer to this question."
         }
       ]
     },
