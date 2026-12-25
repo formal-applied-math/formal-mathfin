@@ -1679,7 +1679,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1714,7 +1714,7 @@
         "provenance": {
           "source": "model-assisted proof",
           "upstream": "none",
-          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example.",
+          "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
           "model": "ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6"
         }
       }
@@ -1744,6 +1744,38 @@
           "upstream": "none",
           "note": "A first version of the statements, proofs and corpus text was drafted by ZCode/GLM-5.3, GLM-5.4 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated the results on MathFinLib, rewrote the proofs, added the law and the cases ρ ≥ 1/2, and drafted the worked example. claude-sonnet-5-6 made the review fixes, including proof-line changes.",
           "model": "ZCode/GLM-5.3; ZCode/GLM-5.4; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
+        }
+      }
+    },
+    {
+      "id": "mf-student-t-copula-tail-dependence",
+      "name": "The Student-t Copula and Its Tail Dependence",
+      "description": "For ρ² < 1 and ν > 0, let C be the copula of the bivariate Student-t law with density (1 + (x² − 2ρxy + y²)/(ν(1−ρ²)))^(−(ν+2)/2)/(2π√(1−ρ²)). (1) C is a copula, and for u, v in (0, 1) C(u, v) is the probability under that law that the coordinates are at most t_ν⁻¹(u) and t_ν⁻¹(v). (2) P(U > q, V > q)/(1−q) as q → 1⁻ and P(U ≤ q, V ≤ q)/q as q → 0⁺ both tend to λ = 2 t_{ν+1}(−√((ν+1)(1−ρ)/(1+ρ))), where t_{ν+1} is the distribution function of the Student-t law, and λ > 0, also for negative ρ. (3) The bivariate law is the law of (ρY + √((1−ρ²)(ν+Y²)/(ν+1)) W, Y) for independent Y ~ t_ν and W ~ t_{ν+1}.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Dependence.StudentTCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen MathFinLib\n\n/-- The Student-t copula is a copula, with the joint Student-t law at the quantiles as its\ndistribution function. -/\ntheorem student_t_copula {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    IsCopula (studentTCopula ρ ν) ∧\n    ∀ u ∈ Ioo (0 : ℝ) 1, ∀ v ∈ Ioo (0 : ℝ) 1, (studentTCopula ρ ν).real (Iic ![u, v]) =\n      (studentTPair ρ ν).real\n        {p | p.1 ≤ quantile (studentT ν) u ∧ p.2 ≤ quantile (studentT ν) v} :=\n  ⟨MathFinLib.isCopula_studentTCopula hρ hν,\n    fun _ hu _ hv ↦ MathFinLib.studentTCopula_real_Iic hρ hν hu hv⟩\n\n/-- Its upper and lower tail dependence coefficients, in closed form, and their sign. -/\ntheorem student_t_copula_tail_dependence {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | q < u 0 ∧ q < u 1} / (1 - q)) (𝓝[<] 1)\n      (𝓝 (2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))))) ∧\n    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | u 0 ≤ q ∧ u 1 ≤ q} / q) (𝓝[>] 0)\n      (𝓝 (2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))))) ∧\n    0 < 2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ))) :=\n  ⟨MathFinLib.tendsto_studentTCopula_upperTail hρ hν,\n    MathFinLib.tendsto_studentTCopula_lowerTail hρ hν,\n    MathFinLib.studentTTailDependence_pos ρ hν⟩\n\n/-- The regression form of the bivariate Student-t law. -/\ntheorem student_t_pair_regression {ρ ν : ℝ} (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :\n    studentTPair ρ ν = ((studentT ν).prod (studentT (ν + 1))).map\n      fun p ↦ (ρ * p.1 + √((1 - ρ ^ 2) * (ν + p.1 ^ 2) / (ν + 1)) * p.2, p.1) :=\n  MathFinLib.studentTPair_eq_map hρ hν\n"
+      },
+      "metadata": {
+        "chapter": 18,
+        "reference": "Bagaria, Notes on Fixed Income Derivative Pricing, ch. 18, Thm 18.4 (the Student-t half); Embrechts, McNeil and Straumann (2002), §4.4",
+        "citations": [
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 18, Def 18.3 and Thm 18.4 (the Student-t half), eq. (18.6)"
+          },
+          {
+            "key": "EmbrechtsMcNeilStraumann2002",
+            "locator": "§4.4"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Re-export of theorems of MathFinLib/Probability/Dependence/StudentTCopula.lean. The sources take the limit by L'Hôpital's rule; here the joint tail is twice the integral of the conditional probability P(X ≤ y | Y = y) over the tail of Y, by exchangeability, and the average of a convergent function converges. The degrees of freedom ν are any positive real. Two names only; the ends ρ = ±1 are excluded, and no rate is stated for the limits. The bivariate law is defined by its density; its representation as a normal pair divided by a common random scale is not proved.",
+        "provenance": {
+          "source": "model-assisted proof",
+          "upstream": "none",
+          "note": "A first version with the copula and its distribution function was drafted by ZCode/GLM-5.3 and GLM-5.3-Flash under Yang Ye. claude-opus-5-6 restated and proved the results on MathFinLib, added the tail dependence limits and drafted the worked example. claude-sonnet-5-6 made the last wording and bibliography fixes.",
+          "model": "ZCode/GLM-5.3; ZCode/GLM-5.3-Flash; claude-opus-5-6; claude-sonnet-5-6"
         }
       }
     },

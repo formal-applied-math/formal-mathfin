@@ -63,8 +63,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   and GARCH and EWMA; the vanna–volga price with the broker strangle, the premium-included delta,
   the explicit finite-difference step as a trinomial step, the exit of a Brownian motion from an
   interval, the limits and the tail dependence of the Gaussian copula with Li's default times, the
-  density and the mode of the large-pool loss, and the forward equation of the Ornstein–Uhlenbeck
-  density.
+  density and the mode of the large-pool loss, the Student-t copula with its tail dependence, and
+  the forward equation of the Ornstein–Uhlenbeck density.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and

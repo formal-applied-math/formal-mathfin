@@ -2474,6 +2474,13 @@
       "input_hash": "9bd23273848aadeed97ce07acb0c907c62877ad1fbea13bafcf919f9bcec331b",
       "verified_at_commit": "3de8f00"
     },
+    "mf-student-t-copula-tail-dependence": {
+      "benchmark_file": "credit.json",
+      "date": "2026-12-25",
+      "elapsed_s": 3.2,
+      "input_hash": "e432e002bca4d9349df31075b196276b33cd074e51659c7f83e327e8edc95647",
+      "verified_at_commit": "c1620975a"
+    },
     "mf-survival-at-zero": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
@@ -3110,20 +3117,6 @@
       "elapsed_s": 2.4,
       "input_hash": "f0048eed4095b0a3626fad5d16d22333bf29e938958bacf54761c1782a4b359d",
       "verified_at_commit": "3de8f00"
-    },
-    "qrm-student-t-cauchy": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 2.4,
-      "input_hash": "df20f0354958c909aacddcc5dfa8e79e4dd3a49fba9118d3235a6d8ca54ba5b7",
-      "verified_at_commit": "4323d24"
-    },
-    "qrm-student-t-density": {
-      "benchmark_file": "quantitative_risk_management.json",
-      "date": "2026-12-22",
-      "elapsed_s": 1.9,
-      "input_hash": "ef7c0ee2f54e51654e7b29d63bc63363c0d98f402fac1f058e2e1ccad6907c9b",
-      "verified_at_commit": "4323d24"
     },
     "qrm-systematic-floor": {
       "benchmark_file": "quantitative_risk_management.json",

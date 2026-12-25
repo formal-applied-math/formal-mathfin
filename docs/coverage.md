@@ -867,6 +867,31 @@ instalment never less than the price of the call: the excess is the price of the
 Not proved: that an underlying put has a critical price, which needs a first strike below the
 discounted second one, and the identification with `Market.priceAt` when there are dividends.
 
+### The Student-t copula and its tail dependence (2026-12-25)
+
+`mf-student-t-copula-tail-dependence` (`full`), in
+[StudentTCopula](../MathFinLib/Probability/Dependence/StudentTCopula.lean), for `ρ² < 1` and `ν > 0`:
+
+- The bivariate Student-t law, defined by its density, is the law of `(ρY + s(Y) W, Y)` for
+  independent `Y ~ t_ν` and `W ~ t_{ν+1}`, with `s(y) = √((1 − ρ²)(ν + y²)/(ν + 1))`
+  (`studentTPair_eq_map`). Its margins are `t_ν`.
+- Its copula is a copula, has the joint law at the quantiles as its distribution function, and is
+  unchanged by reflecting both coordinates (`isCopula_studentTCopula`, `studentTCopula_real_Iic`,
+  `studentTCopula_map_one_sub`).
+- Its upper and its lower tail dependence coefficients both equal
+  `λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ)))` (`tendsto_studentTCopula_upperTail`,
+  `tendsto_studentTCopula_lowerTail`), and `λ > 0` (`studentTTailDependence_pos`). The coefficient of
+  the Gaussian copula is `0` for a loading with `ρ² < 1`.
+
+Not proved: a rate for the tail limits, the copula of more
+than two names, the ends `ρ = ±1`, and the representation of the pair as a normal pair divided by a
+common random scale.
+
+In the [worked example](../MathFinLibExamples/Applications/JointDefaultStudentT.lean) two names
+default with probability `p` each. For every `M` the joint default probability under a Student-t
+copula is more than `M` times the one under a Gaussian copula once `p` is small enough, for every
+Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
