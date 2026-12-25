@@ -8,7 +8,7 @@ module
 public import MathFinLib.Probability.Analysis.RightContinuousModification
 public import MathFinLib.Probability.Analysis.TimeClamp
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferentialLocalisation
-public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 public import MathFinLib.Probability.Brownian.PredictableRepresentation
 public import MathFinLib.Probability.Brownian.SDE.ItoExpectation
 public import MathFinLib.Probability.Martingales.ContinuousMartingaleLimit
@@ -56,9 +56,10 @@ bounded and has integrands up to the stop. These agree before both of two stops 
 This module shows that an adapted integral with càdlàg paths is a local martingale. It is a
 martingale under the conditions of `exists_martingale_sum_localItoMod` and
 `HasItoDifferential.exists_martingale`; no example of an integral that is not a martingale is given.
-For a martingale with a square-integrable value at `T` the integrands are square integrable in time
-and outcome (`HasItoDifferential.lintegral_sq_ne_top_of_martingale`). Other moments are not treated;
-in particular nothing is said about the martingales with an integrable maximum (`H¹`).
+Moments are in `ItoMoments`: a martingale with a `p`-th moment at `T`, `p > 1`, has integrands with
+the same moment (`HasItoDifferential.lintegral_rpow_add_le_terminal`), and for `p = 2` they are
+square integrable in time and outcome (`HasItoDifferential.lintegral_sq_ne_top_of_martingale`). The
+representation of the martingales with an integrable maximum (`H¹`) is not refined here.
 
 ## Main results
 
@@ -526,8 +527,7 @@ theorem hasPredictableRepresentation_iff_forall_integrable
     hd.congr (hZ.mono fun ω h1 t ht ↦ by simp only [X, min_eq_left ht, h1 t ht])
       (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
-  have hφ2 := hXd.lintegral_sq_ne_top_of_martingale hBc hX
-    (fun ω ↦ (hZc ω).comp (continuous_id.min continuous_const)) ((memLp_congr_ae hXT).2 hF)
+  have hφ2 := hXd.lintegral_sq_ne_top_of_martingale hBc hX ((memLp_congr_ae hXT).2 hF)
   -- the integrands as elements of the predictable `L²` space of `ℱ`
   choose γ hγ hγe using fun j ↦ (hXd.noise j).exists_pathwiseSquareIntegrable
   choose v hv hve using fun j ↦ exists_isStronglyPredictable_ae_forall_eq

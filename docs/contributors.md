@@ -38,8 +38,9 @@ the [bibliography](references.bib) credits the mathematical sources.
   Brownian drawup, ported from
   [MindFormal](https://github.com/anoopmenon9/mindformal) (what each port took is in
   [`sources.md`](sources.md)).
-- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements and downside
-  performance metrics.
+- [Aleksey Salkutsan](https://github.com/kernelpanic888): forward rate agreements, downside
+  performance metrics, and first-order stochastic dominance of any two laws on the line as the order
+  of the expectations of bounded nondecreasing utilities.
 - [Mert Unsal](https://github.com/mertunsall): the Black–Scholes charm and speed, the Black-76
   speed, and the Black-76 caplet and floorlet with their parity.
 - [WorldianAI](https://github.com/WorldianAI): the time-zero Ho–Lee bond price, the security policy and the
@@ -59,7 +60,11 @@ the [bibliography](references.bib) credits the mathematical sources.
   call, the strict American put premium, contango and basis convergence, the Balancer
   constant-mean pool, the numéraire density as a Radon–Nikodym derivative, the Ho–Lee limit of
   Vasicek, Monte Carlo variance reduction, credit recovery conventions, swap cash-flow formulas,
-  and GARCH and EWMA.
+  and GARCH and EWMA; the vanna–volga price with the broker strangle, the premium-included delta,
+  the explicit finite-difference step as a trinomial step, the exit of a Brownian motion from an
+  interval, the limits and the tail dependence of the Gaussian copula with Li's default times, the
+  density and the mode of the large-pool loss, and the forward equation of the Ornstein–Uhlenbeck
+  density.
 - [Adam Kiezun](https://github.com/akiezun): whole-life insurance on the survival function, the
   life table, two-life annuities, Thiele's reserve equation, Bühlmann credibility, sampled stopping
   rules, CDS recovery timing, the stop-loss recursion, discrete Almgren–Chriss liquidation, and

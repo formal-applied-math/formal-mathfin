@@ -34,8 +34,10 @@ conclusions follow.
   a filtered pre-Brownian motion are independent of the past, with the laws `N(β t, σ² t)`.
 * `tendsto_walkStoppingValue_logState`: so the value of stopping the log state is the limit of
   recursions with Gaussian increments.
-* `americanPutValue_eq_brownianAmericanPut`: the American put value is the same for every filtered
-  pre-Brownian motion with continuous paths.
+* `stoppingValue_logState_eq`: the value of stopping a bounded continuous reward of the log state is
+  the same for any two filtered pre-Brownian motions with continuous paths.
+* `americanPutValue_eq_brownianAmericanPut`: so the American put value is the same for every
+  filtered pre-Brownian motion with continuous paths.
 
 ## References
 
@@ -222,11 +224,26 @@ theorem tendsto_walkStoppingValue_logState (hW : IsFilteredPreBrownian W 𝓕 P)
     (fun _ _ ↦ hasLaw_logState_sub hW.toIsPreBrownianReal β σ 0) hF hC hδ hlim x
   simpa only [logState, zero_add, ← add_assoc] using h
 
+/-- **Law invariance of the value of stopping Brownian motion with drift.** Let `W` and `W'` be
+filtered pre-Brownian motions with almost surely continuous paths, each on its own probability
+space, and let the reward `F t x` be bounded and continuous on `[0, T] × ℝ`. Stopping the reward of
+the log state `x + β t + σ W_t` before `T` is worth the same for both: the two values are the limit
+of the same Gaussian recursions (`tendsto_walkStoppingValue_logState`). -/
+theorem stoppingValue_logState_eq {Ω' : Type*} {mΩ' : MeasurableSpace Ω'} {P' : Measure Ω'}
+    {𝓕' : Filtration ℝ≥0 mΩ'} {W' : ℝ≥0 → Ω' → ℝ} (hW : IsFilteredPreBrownian W 𝓕 P)
+    (hpath : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω) (hW' : IsFilteredPreBrownian W' 𝓕' P')
+    (hpath' : ∀ᵐ ω ∂P', Continuous fun t ↦ W' t ω) (β σ x : ℝ) {F : ℝ≥0 → ℝ → ℝ} {T : ℝ≥0} {C : ℝ}
+    (hF : ContinuousOn (Function.uncurry F) (Iic T ×ˢ univ)) (hC : ∀ t ≤ T, ∀ x, |F t x| ≤ C) :
+    stoppingValue P 𝓕 (fun t ω ↦ F t (logState W β σ x t ω)) T =
+      stoppingValue P' 𝓕' (fun t ω ↦ F t (logState W' β σ x t ω)) T :=
+  tendsto_nhds_unique
+    (tendsto_walkStoppingValue_logState hW hpath β σ x hF hC gridStep_pos gridStep_tendsto_zero)
+    (tendsto_walkStoppingValue_logState hW' hpath' β σ x hF hC gridStep_pos gridStep_tendsto_zero)
+
 /-- **Law invariance of the American put value.** In any filtered probability space carrying a
 filtered pre-Brownian motion `W` with continuous paths, the American put value is the one computed
 on path space, `brownianAmericanPut`, for every positive spot and every real strike, rate, dividend
-yield and volatility: both are the limit of the same Gaussian recursions
-(`tendsto_walkStoppingValue_logState`). -/
+yield and volatility. This is `stoppingValue_logState_eq` for the discounted payoff of the put. -/
 theorem americanPutValue_eq_brownianAmericanPut (hW : IsFilteredPreBrownian W 𝓕 P)
     (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {K r q σ S : ℝ} (hS : 0 < S) (T : ℝ≥0) :
     americanPutValue P 𝓕 W K r q σ S T = brownianAmericanPut K r q σ S T := by
@@ -239,13 +256,10 @@ theorem americanPutValue_eq_brownianAmericanPut (hW : IsFilteredPreBrownian W �
       rw [discountedLogPayoff, abs_mul, abs_of_pos (Real.exp_pos _)]
       exact mul_le_mul (exp_neg_mul_le_exp_abs_mul r ht) (abs_put_payoff_le K (Real.exp_pos x).le)
         (abs_nonneg _) (Real.exp_pos _).le
-  have h1 := tendsto_walkStoppingValue_logState hW (ae_of_all _ hpaths) (r - q - σ ^ 2 / 2) σ x
-    hc.continuousOn hb gridStep_pos gridStep_tendsto_zero
-  have h2 := tendsto_walkStoppingValue_logState brownian_filtered (ae_of_all _ continuous_brownian)
-    (r - q - σ ^ 2 / 2) σ x hc.continuousOn hb gridStep_pos gridStep_tendsto_zero
+  have h := stoppingValue_logState_eq hW (ae_of_all _ hpaths) brownian_filtered
+    (ae_of_all _ continuous_brownian) (r - q - σ ^ 2 / 2) σ x hc.continuousOn hb
   rw [brownianAmericanPut, americanPutValue, americanPutValue]
-  refine (stoppingValue_congr fun t _ ω ↦ ?_).trans ((tendsto_nhds_unique h1 h2).trans
-    (stoppingValue_congr fun t _ ω ↦ ?_))
+  refine (stoppingValue_congr fun t _ ω ↦ ?_).trans (h.trans (stoppingValue_congr fun t _ ω ↦ ?_))
   · rw [putRewardAt_eq_discountedLogPayoff]
   · rw [putRewardAt_eq_discountedLogPayoff]
 

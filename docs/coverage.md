@@ -920,8 +920,9 @@ One `full` entry, `mf-explicit-finite-differences`, in `benchmarks/binomial.json
   `|ν| dx ≤ σ²` and `σ² Δt ≤ dx²` (`trinomialWeights_fdExplicitStep_nonneg_iff`,
   `monotone_fdExplicitStep_iff`). The step then takes values bounded by `s` to values bounded by
   `D s` (`abs_fdExplicitStep_le`).
-- As `Δt` and `dx` tend to zero, the rate of change of a twice differentiable function in one step
-  tends to `(σ²/2) u'' + ν u' − r u` (`tendsto_fdExplicitStep_sub_div`). From the Black–Scholes
+- Let the discount factor `D` of a step have `D(0) = 1` and `D'(0) = −r`. As `Δt` and `dx` tend to
+  zero, the rate of change of a twice differentiable function in one step tends to
+  `(σ²/2) u'' + ν u' − r u` (`tendsto_fdExplicitStep_sub_div`). From the Black–Scholes
   call prices, one step therefore makes an error of `o(Δt)` (`tendsto_fdExplicitStep_bsCallPrice`).
 
 The [application](../MathFinLibExamples/Applications/GridTimeSteps.lean) finds the number of time

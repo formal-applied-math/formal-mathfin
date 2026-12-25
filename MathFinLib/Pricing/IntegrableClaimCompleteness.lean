@@ -101,7 +101,7 @@ theorem exists_replicating_holdings_of_integrable (h : HasPredictableRepresentat
       hdet.mono fun ω h1 ↦ h1.mono fun s hs ↦
         ((hΔ (s, ω) hs fun i ↦ Δ i s ω).2 (fun _ ↦ rfl) j).symm
   refine ⟨V, Δ, hV, hVc, hVT, hVe, fun i ↦ (hΔm i).stronglyMeasurable, hdV, fun hF2 ↦
-    hdV.lintegral_sq_ne_top_of_martingale hBc hV hVc ((memLp_congr_ae hVT).2 hF2),
+    hdV.lintegral_sq_ne_top_of_martingale hBc hV ((memLp_congr_ae hVT).2 hF2),
     fun V' Δ₁ hV' hVT' hd' ↦ ?_⟩
   have heq (t : ℝ≥0) (ht : t ≤ T) : V' t =ᵐ[μ] V t :=
     (hV'.condExp_ae_eq ht).symm.trans

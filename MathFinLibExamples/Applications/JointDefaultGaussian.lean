@@ -76,16 +76,6 @@ noncomputable def defaultProb (lam T : ℝ) : ℝ := 1 - Real.exp (-(lam * T))
 noncomputable def jointDefault (lam T ρ : ℝ) : ℝ :=
   (stdNormalFactors 2).real (Default lam T ρ 0 ∩ Default lam T ρ 1)
 
-private lemma tendsto_cumHazard_const (hlam : 0 < lam) :
-    Tendsto (cumHazard fun _ ↦ lam) atTop atTop := by
-  rw [show cumHazard (fun _ ↦ lam) = fun t ↦ lam * t from funext (cumHazard_const lam)]
-  exact tendsto_id.const_mul_atTop hlam
-
-private lemma hazardSurvival_const (lam T : ℝ) :
-    hazardSurvival (fun _ ↦ lam) T = Real.exp (-(lam * T)) := by
-  rw [← cumHazard_const lam T]
-  rfl
-
 private lemma default_eq (hlam : 0 < lam) (T ρ : ℝ) (i : Fin 2) :
     Default lam T ρ i = {z | Phi (gaussianFactorVec ρ z i) ≤ defaultProb lam T} := by
   ext z

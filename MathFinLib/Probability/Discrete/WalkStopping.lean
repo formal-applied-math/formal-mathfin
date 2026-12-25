@@ -237,7 +237,7 @@ end Basic
 
 section Grid
 
-variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {Z : ℕ → ℝ → ℝ} {C ω : ℝ}
+variable {ν : Measure ℝ} [IsProbabilityMeasure ν] {Z : ℕ → ℝ → ℝ} {C ε : ℝ}
 
 /-- **Waiting is allowed.** The expected value after `j` further steps is at most the value now. -/
 theorem integral_walkStoppingValue_convPow_le (hZ : ∀ i, Measurable (Z i))
@@ -254,15 +254,15 @@ theorem integral_walkStoppingValue_convPow_le (hZ : ∀ i, Measurable (Z i))
         (abs_walkStoppingValue_le hC r _) j x)
       (integrable_walkStoppingValue hZ hC _ _ x ν) fun y ↦ ih (l + 1) (x + y))
 
-/-- **Waiting for one fixed date.** Let `W` bound the value at the date `l + j` up to `ω`, and at
+/-- **Waiting for one fixed date.** Let `W` bound the value at the date `l + j` up to `ε`, and at
 each date from `l` to `l + j` let the reward be at most the expectation of `W` at the date `l + j`,
-plus `ω`. Then the value at the date `l` is at most the expectation of `W` at the date `l + j`, plus
-the same `ω`. -/
+plus `ε`. Then the value at the date `l` is at most the expectation of `W` at the date `l + j`, plus
+the same `ε`. -/
 theorem walkStoppingValue_le_integral_convPow_add (hZ : ∀ i, Measurable (Z i))
     (hC : ∀ i x, |Z i x| ≤ C) {W : ℝ → ℝ} {D : ℝ} (hWm : Measurable W) (hWD : ∀ x, |W x| ≤ D)
-    {j r l : ℕ} (hW : ∀ x, walkStoppingValue (fun _ ↦ ν) Z r (l + j) x ≤ W x + ω)
-    (hwait : ∀ i ≤ j, ∀ x, Z (l + i) x ≤ ∫ y, W (x + y) ∂convPow ν (j - i) + ω) (x : ℝ) :
-    walkStoppingValue (fun _ ↦ ν) Z (j + r) l x ≤ ∫ y, W (x + y) ∂convPow ν j + ω := by
+    {j r l : ℕ} (hW : ∀ x, walkStoppingValue (fun _ ↦ ν) Z r (l + j) x ≤ W x + ε)
+    (hwait : ∀ i ≤ j, ∀ x, Z (l + i) x ≤ ∫ y, W (x + y) ∂convPow ν (j - i) + ε) (x : ℝ) :
+    walkStoppingValue (fun _ ↦ ν) Z (j + r) l x ≤ ∫ y, W (x + y) ∂convPow ν j + ε := by
   induction j generalizing l x with
   | zero => simpa [convPow] using hW x
   | succ j ih =>
@@ -274,8 +274,8 @@ theorem walkStoppingValue_le_integral_convPow_add (hZ : ∀ i, Measurable (Z i))
     rw [integral_convPow_succ hWm hWD]
     have h2 := integrable_integral_convPow (ν := ν) hWm hWD j x
     refine (integral_mono (integrable_walkStoppingValue hZ hC _ _ x ν)
-      (h2.add (integrable_const ω)) h1).trans_eq ?_
-    simp [integral_add h2 (integrable_const ω)]
+      (h2.add (integrable_const ε)) h1).trans_eq ?_
+    simp [integral_add h2 (integrable_const ε)]
 
 variable {k : ℕ → ℕ}
 
@@ -301,23 +301,23 @@ theorem walkStoppingValue_convPow_le (hk : Monotone k) (hZ : ∀ i, Measurable (
       (integrable_walkStoppingValue hZ hC _ _ x _) fun y ↦ ih (i + 1) (x + y)).trans h3
 
 /-- **The loss from stopping only on a grid.** Let `k` be a nondecreasing sequence of dates, and let
-waiting until the next date `k (i + 1)` cost at most `ω` in expectation. Then the value is at most
-the value of stopping only at the dates `k i, …, k (i + m)`, plus `ω`. The number of dates does not
+waiting until the next date `k (i + 1)` cost at most `ε` in expectation. Then the value is at most
+the value of stopping only at the dates `k i, …, k (i + m)`, plus `ε`. The number of dates does not
 enter. -/
 theorem walkStoppingValue_le_convPow_add (hk : Monotone k) (hZ : ∀ i, Measurable (Z i))
     (hC : ∀ i x, |Z i x| ≤ C) (hwait : ∀ i l, k i ≤ l → l ≤ k (i + 1) → ∀ x,
-      Z l x ≤ ∫ y, Z (k (i + 1)) (x + y) ∂convPow ν (k (i + 1) - l) + ω) (m i : ℕ) (x : ℝ) :
+      Z l x ≤ ∫ y, Z (k (i + 1)) (x + y) ∂convPow ν (k (i + 1) - l) + ε) (m i : ℕ) (x : ℝ) :
     walkStoppingValue (fun _ ↦ ν) Z (k (i + m) - k i) (k i) x ≤
-      walkStoppingValue (fun i ↦ convPow ν (k (i + 1) - k i)) (fun i ↦ Z (k i)) m i x + ω := by
-  have hω : 0 ≤ ω := by simpa [convPow] using hwait 0 (k 1) (hk zero_le_one) le_rfl 0
+      walkStoppingValue (fun i ↦ convPow ν (k (i + 1) - k i)) (fun i ↦ Z (k i)) m i x + ε := by
+  have hε : 0 ≤ ε := by simpa [convPow] using hwait 0 (k 1) (hk zero_le_one) le_rfl 0
   induction m generalizing i x with
-  | zero => simpa [walkStoppingValue] using hω
+  | zero => simpa [walkStoppingValue] using hε
   | succ m ih =>
     have h1 := hk (show i ≤ i + 1 by omega)
     have h2 := hk (show i + 1 ≤ i + 1 + m by omega)
     have hZk (i : ℕ) : Measurable (Z (k i)) := hZ (k i)
     have hCk (i : ℕ) : ∀ x, |Z (k i) x| ≤ C := hC (k i)
-    have h3 := walkStoppingValue_le_integral_convPow_add (ν := ν) (ω := ω) hZ hC
+    have h3 := walkStoppingValue_le_integral_convPow_add (ν := ν) (ε := ε) hZ hC
       (measurable_walkStoppingValue (κ := fun i ↦ convPow ν (k (i + 1) - k i)) hZk m (i + 1))
       (abs_walkStoppingValue_le hCk m (i + 1)) (j := k (i + 1) - k i)
       (r := k (i + 1 + m) - k (i + 1)) (l := k i)
@@ -325,7 +325,7 @@ theorem walkStoppingValue_le_convPow_add (hk : Monotone k) (hZ : ∀ i, Measurab
       (fun j hj x ↦ by
         refine (hwait i (k i + j) (by omega) (by omega) x).trans ?_
         rw [show k (i + 1) - (k i + j) = k (i + 1) - k i - j by omega]
-        gcongr ?_ + ω
+        gcongr ?_ + ε
         exact integral_mono (.of_bound ((hZk (i + 1)).comp
           (measurable_const_add x)).aestronglyMeasurable C (ae_of_all _ fun y ↦ hCk _ _))
           (integrable_walkStoppingValue hZk hCk _ _ x _) fun y ↦

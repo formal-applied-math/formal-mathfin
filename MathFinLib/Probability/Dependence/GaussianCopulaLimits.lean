@@ -323,17 +323,6 @@ theorem eq_map_gaussianFactorVec_of_equicorrelated {μ : Measure (Fin n → ℝ)
         hvar i, variance_gaussianFactorVec hρ i]
     · rw [hcov i j hij, covariance_gaussianFactorVec _ hij, Real.sq_sqrt hr.1]
 
-/-- The copula of a random vector depends only on its law. -/
-private lemma copulaOf_eq_copulaOf_map {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {X : Ω → Fin n → ℝ} (hX : AEMeasurable X P) :
-    copulaOf X P = copulaOf (fun x : Fin n → ℝ ↦ x) (P.map X) := by
-  have hi (i : Fin n) : (P.map X).map (fun x ↦ x i) = P.map fun ω ↦ X ω i :=
-    AEMeasurable.map_map_of_aemeasurable (measurable_pi_apply i).aemeasurable hX
-  have hF : Measurable fun (x : Fin n → ℝ) i ↦ cdf (P.map fun ω ↦ X ω i) (x i) :=
-    .of_eval fun i ↦ (monotone_cdf _).measurable.comp (measurable_pi_apply i)
-  simp only [copulaOf, hi]
-  exact (AEMeasurable.map_map_of_aemeasurable hF.aemeasurable hX).symm
-
 /-- **The copula of an equicorrelated Gaussian vector is the one-factor copula** at loading `√r`,
 for a random vector on any probability space whose coordinates are jointly Gaussian, centred with
 unit variance, and have one common correlation `r ∈ [0, 1]`. -/

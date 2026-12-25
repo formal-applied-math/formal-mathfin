@@ -3146,7 +3146,8 @@ attribute [blueprint "thm:binomial-american-market"
 
 attribute [blueprint "thm:crr-american-put-limit"
   (title := "The binomial American put converges to the American put")
-  (uses := ["thm:binomial-american-market", "thm:bs-american-market"])
+  (uses := ["thm:binomial-american-market", "thm:bs-american-market",
+    "thm:bermudan-approximation"])
   (statement := /-- For positive spot, volatility and maturity and any real strike and interest
   rate, the American put price of the Cox–Ross–Rubinstein market with $n$ steps converges, as
   $n \to \infty$, to the American put price of the Black–Scholes market. On both sides any pricing

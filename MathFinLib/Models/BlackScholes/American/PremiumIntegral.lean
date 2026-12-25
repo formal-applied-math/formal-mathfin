@@ -567,7 +567,7 @@ theorem americanPutValue_eq_bsDivPutPrice_add_carry (hW : IsFilteredPreBrownian 
         fun _ ↦ americanPutValue P 𝓕 W K r q σ S T := by
       filter_upwards [hzero] with ω hω
       rw [americanPutValue_eq_brownianAmericanPut hW hpaths hS T,
-        ← brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hS T]
+        ← brownianUsualAmericanPut_eq_raw_of_pos hS T]
       simp [gbmValue, hω]
     rw [integral_congr_ae this]
     simp
@@ -657,7 +657,7 @@ theorem exerciseThreshold_eq_brownianUsualExerciseBoundary (hW : IsFilteredPreBr
       let : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
       exact (value_at_zero_spot (P := μ) brownian_completed_measurable hz hK hr).symm
     · rw [americanPutValue_eq_brownianAmericanPut hW hpaths hS,
-        brownianUsualAmericanPut_eq_raw_of_pos hK hr hS]
+        brownianUsualAmericanPut_eq_raw_of_pos hS]
   have hset : exerciseSet P 𝓕 W K r q σ T = {S | 0 ≤ S ∧ S ≤ K ∧
       brownianUsualAmericanPut K r q σ S T = K - S} := by
     ext S
@@ -1076,7 +1076,7 @@ theorem brownianUsualExerciseBoundary_integral_equation_dividend {K r q σ : ℝ
   have hb := brownianUsualExerciseBoundary_pos hK hr hσ h τ
   rw [← americanPutValue_eq_bsDivPutFormula_add_integral brownian_filtered continuous_brownian hK hr
     hσ h hb hτ, ← brownianUsualAmericanPut_boundary hK.le hr τ,
-    brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hb, brownianAmericanPut]
+    brownianUsualAmericanPut_eq_raw_of_pos hb, brownianAmericanPut]
 
 /-- **The integral equation of the exercise boundary.** For `K, r, σ > 0` and every time to maturity
 `τ > 0`, the exercise boundary `b` of the American put without dividends satisfies
