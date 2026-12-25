@@ -765,7 +765,8 @@ end Process
 
 section Jump
 
-variable {V Y V' Y' : ℝ≥0 → Ω → ℝ} {I K I' K' : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
+  {V Y V' Y' : ℝ≥0 → Ω → ℝ} {I K I' K' : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}
 
 namespace IsPureJumpProcess
 

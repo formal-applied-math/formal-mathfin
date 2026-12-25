@@ -550,7 +550,7 @@ theorem setIntegral_eq_zero_of_orthogonal_exp {X : ι → Ω → ℝ} {k : ι �
       (fun i ↦ MeasurableSpace.comap (X i) inferInstance) Set.univ]
     simp
   obtain ⟨s, -, u, hu, rfl⟩ := ht
-  rw [integral_zero]
+  simp only [Pi.zero_apply, integral_zero]
   refine setIntegral_eq_zero_of_orthogonal_exp_linear (X := fun i : s ↦ X i) (fun i ↦ hXm i)
     (fun a ↦ ?_) hf (fun a ↦ ?_) ?_
   · exact MemLp.ae_eq (hexp s a).symm (hW.memLp_comp (ι := Unit)
