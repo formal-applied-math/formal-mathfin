@@ -261,8 +261,8 @@ private theorem locallyBoundedVariationOn_markIntegral_referenceIntensity
       (h0 : ∀ p, 0 ≤ F p) :
       Monotone (markIntegral (fun _ ↦ referenceIntensity ν) F · ω) := fun s t hst ↦
     setIntegral_mono_set (hF t) (ae_of_all _ fun _ ↦ h0 _)
-      (HasSubset.Subset.eventuallyLE
-        (prod_mono (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 hst)) le_rfl))
+      (ae_of_all _ fun _ hz ↦
+        prod_mono (Ioc_subset_Ioc_right (NNReal.coe_le_coe.2 hst)) subset_rfl hz)
   have hp : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) (fun p ↦ max (G p) 0) ω :=
     fun t ↦ (h t).pos_part
   have hn : IsMarkIntegrable (fun _ ↦ referenceIntensity ν) (fun p ↦ max (-G p) 0) ω :=

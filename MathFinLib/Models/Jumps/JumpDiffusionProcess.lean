@@ -218,7 +218,9 @@ lemma integrable_exp_mul_of_jumpDiffusionIncrementLaw (b σ : ℝ) {Λ : ℝ≥0
     refine (h1.const_mul (rexp (θ * (b * τ + σ * Real.sqrt τ * z)))⁻¹).congr
       (.of_forall fun J ↦ ?_)
     simp only [Function.comp_apply, jumpDiffusionLogReturn, Finset.sum_range_one]
-    rw [mul_add θ, Real.exp_add, inv_mul_cancel_left₀ (Real.exp_pos _).ne']
+    rw [← Real.exp_neg, ← Real.exp_add]
+    congr 1
+    ring
   exact ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) 0).integrable_comp
     (g := fun x ↦ rexp (θ * x)) (by fun_prop)).1 h2
 
