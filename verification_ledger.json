@@ -8473,6 +8473,13 @@
       "input_hash": "d6447ff1d5be3999900be1f99b693b2f65b9441747fd15f47aa08e23a24903f2",
       "verified_at_commit": "3de8f00"
     },
+    "mf-stableswap-invariant": {
+      "benchmark_file": "defi.json",
+      "date": "2026-12-25",
+      "elapsed_s": 4.1,
+      "input_hash": "002b04e8441c560edc545ef5fb86b27d6f0708a6eb78f795bf3849d3f8196894",
+      "verified_at_commit": "5f791cd"
+    },
     "mf-state-price-pricing-linear": {
       "benchmark_file": "no_arbitrage.json",
       "date": "2026-12-22",
