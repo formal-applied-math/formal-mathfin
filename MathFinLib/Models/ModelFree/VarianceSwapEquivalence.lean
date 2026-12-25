@@ -121,8 +121,8 @@ theorem varianceSwap_log_eq_QV_limit_value (hB : IsPreBrownianReal B P) {S₀ : 
       Real.log_mul hS.ne' (Real.exp_pos _).ne', Real.log_exp, Real.log_exp, bsLogPrice]
     ring
   simp only [hlog]
-  rw [integral_sub (integrable_const _) ((hB.integrable_eval T).const_mul σ), integral_const_mul,
-    hB.integral_eval, integral_const, probReal_univ, one_smul]
+  rw [integral_sub (integrable_const _) ((hB.integrable_eval T).const_mul σ), integral_const,
+    probReal_univ, one_smul, integral_const_mul, hB.integral_eval]
   field_simp
   ring
 
