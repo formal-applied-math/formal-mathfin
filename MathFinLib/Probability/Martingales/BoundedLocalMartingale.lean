@@ -229,16 +229,7 @@ theorem isLocalMartingale_min_const {M : ℝ≥0 → Ω → ℝ} (hM : IsLocalMa
   have h : stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M (min i S))) (τ n)
       = fun t ↦ stoppedProcess (fun i ↦ {ω | ⊥ < τ n ω}.indicator (M i)) (τ n) (min t S) := by
     funext t ω
-    have e : min (min (t : WithTop ℝ≥0) (τ n ω)).untopA S
-        = (min ((min t S : ℝ≥0) : WithTop ℝ≥0) (τ n ω)).untopA := by
-      cases τ n ω using WithTop.recTopCoe with
-      | top =>
-        rw [min_eq_left (le_top : ((min t S : ℝ≥0) : WithTop ℝ≥0) ≤ ⊤)]
-        rfl
-      | coe u =>
-        simp only [← WithTop.coe_min]
-        exact min_right_comm t u S
-    exact congrArg (fun s ↦ {ω | ⊥ < τ n ω}.indicator (M s) ω) e
+    exact congrArg (fun s ↦ {ω | ⊥ < τ n ω}.indicator (M s) ω) (min_untopA_min t S (τ n ω))
   rw [h]
   exact martingale_min_of_martingale (hloc n).1 S
 

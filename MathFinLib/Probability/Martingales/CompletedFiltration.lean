@@ -42,6 +42,8 @@ give the usual conditions.
 * `hasLaw_completion`, `indep_completion`: a law, and an independence of two σ-algebras, holding
   under `P` also hold under the completed measure.
 * `supermartingale_completion`: a supermartingale stays one on the completed space.
+* `ItoLocalMartingale.nullAugmentation_le_eventuallyMeasurableSpace`: an event of the null
+  augmentation is almost surely an event of the filtration.
 * `ItoLocalMartingale.isComplete_nullAugmentation`, `isComplete_rightCont`: the null augmentation
   for a complete measure is complete, and so is the right-continuous version of a complete
   filtration.
@@ -79,6 +81,11 @@ noncomputable def nullAugmentation (𝓕 : Filtration ι m0) (μ : Measure Ω) :
 
 @[simp] lemma nullAugmentation_apply (𝓕 : Filtration ι m0) (i : ι) :
     nullAugmentation 𝓕 μ i = 𝓕 i ⊔ nullsAlg m0 μ := rfl
+
+/-- An event of the null augmentation is almost surely an event of the filtration. -/
+theorem nullAugmentation_le_eventuallyMeasurableSpace (𝓕 : Filtration ι m0) (i : ι) :
+    nullAugmentation 𝓕 μ i ≤ eventuallyMeasurableSpace (𝓕 i) (ae μ) :=
+  fun _ ↦ exists_ae_eq_of_sup_nulls
 
 /-- For a complete measure the null augmentation of a filtration is complete. -/
 theorem isComplete_nullAugmentation [μ.IsComplete] (𝓕 : Filtration ι m0) :

@@ -11,6 +11,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoSecondMoment
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoLinear
 public import MathFinLib.Probability.Martingales.DriftUniqueness
+public import MathFinLib.Probability.Martingales.StoppedMartingaleTests
 
 /-!
 # Itô processes with square integrable integrands, and the other forms of an Itô process
@@ -59,6 +60,10 @@ finite variation is the integral of the drift.
 * `HasItoDifferential.exists_isLocalMartingale`: the noise is a continuous local martingale.
 * `HasItoDifferential.isLocalMartingale_iff`: a process with an Itô differential is a local
   martingale if and only if its drift vanishes.
+* `HasItoDifferential.isLocalMartingale`: a process with a differential without drift on every
+  horizon is a local martingale on `[0, ∞)`.
+* `HasItoDifferential.lintegral_sq_ne_top_of_martingale`: the integrands of a square-integrable
+  martingale are square integrable in time and outcome.
 * `HasItoDifferential.exists_isSemimartingaleDecomposition`: a process with an Itô differential
   agrees on the horizon with a continuous semimartingale.
 
@@ -436,6 +441,110 @@ theorem HasItoDifferential.isLocalMartingale_iff (h0 : nullsAlg mΩ P ≤ ℱ 0)
         filter_upwards [h2, h3] with s h5 h6 using h6.trans h5) (min_le_right t T)]
       simp [driftPath]
     rw [h1 t, h4, zero_add]
+
+/-- **Integrals against a Brownian family are local martingales.** An adapted càdlàg process that
+has an Itô differential without drift on every `[0, T]` is a local martingale. The coefficients may
+depend on `T`. The filtration contains the null sets. -/
+theorem HasItoDifferential.isLocalMartingale (h0 : nullsAlg mΩ P ≤ ℱ 0)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hXa : StronglyAdapted ℱ X)
+    (hXc : ∀ ω, IsCadlag (X · ω)) (h : ∀ T, ∃ σ, HasItoDifferential hB T X (fun _ _ ↦ 0) σ) :
+    IsLocalMartingale X ℱ P := by
+  choose σ hσ using h
+  have hc : ∀ᵐ ω ∂P, Continuous fun t ↦ X t ω := by
+    filter_upwards [ae_all_iff.2 fun n : ℕ ↦ (hσ n).ae_continuousOn hBc] with ω h1
+    refine continuous_iff_continuousAt.2 fun t ↦ ?_
+    obtain ⟨n, hn⟩ := exists_nat_gt t
+    exact (h1 n).continuousAt (mem_of_superset (Iio_mem_nhds hn) fun s hs ↦ ⟨zero_le, hs.le⟩)
+  -- a version with every path continuous
+  obtain ⟨G, hG, hGc, hGood⟩ := exists_nullsAlg_of_ae (μ := P) hc
+  let Y (t : ℝ≥0) : Ω → ℝ := G.indicator (X t)
+  have hYa : StronglyAdapted ℱ Y := fun t ↦ (hXa t).indicator (ℱ.mono zero_le _ (h0 _ hG))
+  have hYc (ω : Ω) : Continuous fun t ↦ Y t ω := by
+    by_cases hω : ω ∈ G
+    · simpa only [Y, indicator_of_mem hω] using hGood ω hω
+    · simpa only [Y, indicator_of_notMem hω] using continuous_const
+  have hYX : ∀ᵐ ω ∂P, ∀ t, Y t ω = X t ω := by
+    filter_upwards [ae_iff.2 hGc] with ω hω t
+    exact indicator_of_mem hω _
+  refine isLocalMartingale_congr_ae
+    ((isLocalMartingale_iff_forall_min hYa hYc).2 fun n ↦ ?_) hXa hXc hYX
+  obtain ⟨M, hM, -, -, -, -, hXM⟩ := (hσ n).exists_isLocalMartingale h0 hBc
+  refine isLocalMartingale_congr_ae (isLocalMartingale_add (isLocalMartingale_const (hYa 0)) hM)
+    (fun t ↦ (hYa (min t n)).mono (ℱ.mono (min_le_left _ _)))
+    (fun ω ↦ ((hYc ω).comp (continuous_id.min continuous_const)).isCadlag) ?_
+  filter_upwards [hXM, hYX] with ω h1 h2 t
+  rw [h2, h2, h1, driftPath, integral_zero, add_zero]
+
+/-- **The integrand of a square-integrable martingale** is square integrable in time and outcome: if
+a continuous martingale has the differential `dX = ∑ⱼ σⱼ dBʲ` on `[0, T]` and `X_T` is square
+integrable, then `E ∫₀ᵀ σⱼ² ds < ∞`. -/
+theorem HasItoDifferential.lintegral_sq_ne_top_of_martingale
+    (hd : HasItoDifferential hB T X (fun _ _ ↦ 0) σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hX : Martingale X ℱ P) (hXc : ∀ ω, Continuous fun t ↦ X t ω) (hX2 : MemLp (X T) 2 P) (j : J) :
+    ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ j s ω‖ₑ ^ 2 ∂timeMeasure ∂P ≠ ∞ := by
+  have hsq (x : ℝ) : ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := by
+    rw [← sq_abs, ENNReal.ofReal_pow (abs_nonneg _), Real.eNorm_eq_ofReal_abs]
+  choose γ hγ hγe using fun j ↦ (hd.noise j).exists_pathwiseSquareIntegrable
+  choose ρ hρ hρT hρn hρm using fun n ↦ exists_common_energyStop hγ n Finset.univ
+  let D (t : ℝ≥0) (ω : Ω) : ℝ := X t ω - X 0 ω
+  have hD : Martingale D ℱ P :=
+    hX.sub (martingale_const_fun ℱ P (hX.stronglyAdapted 0) (hX.integrable 0))
+  -- Doob's inequality bounds the energy up to each stop
+  have hdoob := hD.lintegral_iSup_le_enorm_rpow_le T
+    (fun ω ↦ ((hXc ω).sub continuous_const).isRightContinuous) (p := 2) one_lt_two
+  set C : ℝ≥0∞ := ENNReal.ofReal ((2 / (2 - 1)) ^ (2 : ℝ)) * ∫⁻ ω, ‖D T ω‖ₑ ^ (2 : ℝ) ∂P
+  have hC : C ≠ ∞ := by
+    have h1 : MemLp (X 0) 2 P :=
+      (memLp_congr_ae (hX.condExp_ae_eq (zero_le (a := T)))).1 (hX2.condExp one_le_two)
+    exact ENNReal.mul_ne_top ENNReal.ofReal_ne_top
+      (lintegral_rpow_eNorm_lt_top_of_eLpNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top
+        (hX2.sub h1).eLpNorm_lt_top).ne
+  have hle (n : ℕ) :
+      ∫⁻ ω, ∫⁻ s in Ioc 0 (ρ n ω), ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure ∂P ≤ C := by
+    have h1 := lintegral_sq_add_sum_localItoMod hB hBc hγ n (hρ n) (hρT n)
+      (fun j ↦ hρn n j (Finset.mem_univ j)) 0
+    simp only [zero_add, zero_pow two_ne_zero, ENNReal.ofReal_zero] at h1
+    refine (Finset.single_le_sum (f := fun j ↦ ∫⁻ ω, ∫⁻ s in Ioc 0 (ρ n ω),
+      ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure ∂P) (fun _ _ ↦ zero_le)
+      (Finset.mem_univ j)).trans (h1.symm.trans_le (le_trans (lintegral_mono_ae ?_) hdoob))
+    filter_upwards [hd.ae_forall_eq hBc hγ hγe] with ω h2
+    have h3 : ∑ j, localItoMod (hB.filtered j) (hγ j) (ρ n ω) ω = D (ρ n ω) ω := by
+      simp only [D, h2 _ (hρT n ω), driftPath, integral_zero]
+      ring
+    rw [h3, hsq, ENNReal.rpow_two]
+    gcongr
+    exact le_iSup₂ (f := fun t (_ : t ≤ T) ↦ ‖D t ω‖ₑ) (ρ n ω) (hρT n ω)
+  -- the stops reach the horizon
+  let E (ω : Ω) : ℝ≥0∞ := ∫⁻ s in Ioc 0 T, ENNReal.ofReal (γ j s ω ^ 2) ∂timeMeasure
+  have hE : Measurable E := Measurable.lintegral_prod_left'
+    (f := fun p : ℝ≥0 × Ω ↦ ENNReal.ofReal (γ j p.1 p.2 ^ 2))
+    (((hγ j).predictable.mono ℱ.predictable_le_prod).measurable.pow_const 2).ennreal_ofReal
+  have hA (n : ℕ) : MeasurableSet {ω | T ≤ ρ n ω} := measurableSet_le measurable_const
+    (measurable_of_Iic fun r ↦ ℱ.le r _ (hρ n r))
+  have hlim (ω : Ω) : E ω ≤ liminf (fun n ↦ {ω | T ≤ ρ n ω}.indicator E ω) atTop := by
+    refine le_liminf_of_le (by isBoundedDefault) ?_
+    have h1 : ∀ᶠ n : ℕ in atTop, ∀ i, energy T (γ i) T ω < n + 1 := by
+      refine eventually_all.2 fun i ↦ ?_
+      filter_upwards [tendsto_natCast_atTop_atTop.eventually_gt_atTop (energy T (γ i) T ω)]
+        with n hn
+      exact hn.trans (lt_add_one _)
+    filter_upwards [h1] with n hn
+    rw [indicator_of_mem]
+    exact hρm n ω T le_rfl fun i _ ↦ le_energyStop_of_lt (hγ i) n le_rfl (hn i)
+  refine ne_top_of_le_ne_top hC ?_
+  calc ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ j s ω‖ₑ ^ 2 ∂timeMeasure ∂P
+      = ∫⁻ ω, E ω ∂P := lintegral_congr_ae ((hγe j).mono fun ω h1 ↦
+        lintegral_congr_ae (h1.mono fun s h2 ↦ by simp only [hsq, h2]))
+    _ ≤ ∫⁻ ω, liminf (fun n ↦ {ω | T ≤ ρ n ω}.indicator E ω) atTop ∂P := lintegral_mono hlim
+    _ ≤ liminf (fun n ↦ ∫⁻ ω, {ω | T ≤ ρ n ω}.indicator E ω ∂P) atTop :=
+        lintegral_liminf_le fun n ↦ hE.indicator (hA n)
+    _ ≤ liminf (fun _ : ℕ ↦ C) atTop := by
+        refine liminf_le_liminf (.of_forall fun n ↦ (lintegral_mono fun ω ↦ ?_).trans (hle n))
+        by_cases hω : T ≤ ρ n ω
+        · rw [indicator_of_mem hω, le_antisymm (hρT n ω) hω]
+        · rw [indicator_of_notMem hω]
+          exact zero_le
+    _ = C := liminf_const _
 
 /-- **A process with an Itô differential is a continuous semimartingale.** Let
 `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, for Brownian motions with continuous paths and a filtration
