@@ -1025,10 +1025,6 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
     pathAdaptedAt_gameProcess r b.recovery hf n
   have hX := hXa _ (pathAdaptedAt_nodeConversion (S₀ := S₀) (u := u) (d := d) b N)
   have hY := hXa _ (pathAdaptedAt_nodeCall (S₀ := S₀) (u := u) (d := d) b)
-  have hXm : Adapted flipFiltration (gameProcess r b.recovery (nodeConversion S₀ u d b N)) :=
-    fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hX n)).measurable
-  have hYm : Adapted flipFiltration (gameProcess r b.recovery (nodeCall S₀ u d b)) :=
-    fun n ↦ (stronglyMeasurable_flipFiltration_iff.2 (hY n)).measurable
   have hXi (n : ℕ) : Integrable (gameProcess r b.recovery (nodeConversion S₀ u d b N) n)
       (creditPathLaw u d r lam) := (hX n).integrable _
   have hYi (n : ℕ) : Integrable (gameProcess r b.recovery (nodeCall S₀ u d b) n)
@@ -1079,7 +1075,7 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
     have hτ := isStoppingTime_conversionTime b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       (N := N)
     rw [convertibleGameValue_eq_dynkinPayoff, ← h0]
-    refine hgame.integral_le_payoff hXm hYm hXi hYi (fun i _ ω ↦ ?_)
+    refine hgame.integral_le_payoff hXi hYi (fun i _ ω ↦ ?_)
       (isStoppingTime_capped hτ) (isStoppingTime_capped hσ) capped_le capped_le
       (fun n hn ↦ ?_) (.of_forall fun ω ↦ ?_)
     · simp only [gameProcess, nodeConversion, nodeCall]
@@ -1127,7 +1123,7 @@ theorem convertibleBondPrice_saddle (hna : BinomialNoArb u d (r + lam)) (hlam : 
     have hσ := isStoppingTime_callTime b (S₀ := S₀) (u := u) (d := d) (r := r) (lam := lam)
       (N := N)
     rw [convertibleGameValue_eq_dynkinPayoff, ← h0]
-    refine hgame.integral_payoff_le hXm hYm hXi hYi
+    refine hgame.integral_payoff_le hXi hYi
       (isStoppingTime_capped hτ) (isStoppingTime_capped hσ) capped_le capped_le
       (fun n hn ↦ ?_) (.of_forall fun ω hlt ↦ ?_)
     · filter_upwards [hstep n hn, hdflt n] with ω h1 h2 hlt
