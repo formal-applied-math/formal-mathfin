@@ -9,8 +9,11 @@ public import MathFinLib.Init
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Calculus.Deriv.AffineMap
 public import Mathlib.Analysis.Calculus.Deriv.Comp
+public import Mathlib.Analysis.Convex.Continuous
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.LocallyConvex.Separation
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-!
@@ -30,6 +33,9 @@ is strict: the gap `f(X) − line(X)` is nonnegative and positive with positive 
 * `ConvexOn.add_apply_sub_le_of_hasFDerivAt`: a convex function on a normed space lies above its
   tangent plane at a point of differentiability. `ConvexOn.add_deriv_mul_sub_le` is the case of the
   real line.
+* `ConvexOn.exists_forall_add_inner_le_of_continuousOn`: a continuous convex function on an open
+  convex set of a Hilbert space has a supporting plane at every point of the set. In finite
+  dimension every convex function is continuous there (`ConvexOn.exists_forall_add_inner_le`).
 * `ConcaveOn.le_add_deriv_mul_sub`: a concave function lies below its tangent line at a point of
   differentiability, so the tangent supplies the line in the concave case.
 * `le_integral_of_affine_le`: `f(m) ≤ 𝔼[f(X)]` from an affine minorant through `(m, f m)`.
@@ -49,6 +55,7 @@ MSC 28A25
 namespace MathFinLib
 
 open MeasureTheory
+open scoped RealInnerProductSpace
 
 /-- **A convex function lies above its tangent plane.** If `u` is convex on a set `D` of a normed
 space and has the derivative `u'` at `x ∈ D`, then on `D` its graph is above the plane through
@@ -62,6 +69,49 @@ theorem _root_.ConvexOn.add_apply_sub_le_of_hasFDerivAt {E : Type*} [NormedAddCo
     (by simpa using hx) (by simpa using hy) zero_lt_one h1
   rw [slope_def_field] at h2
   simpa [le_sub_iff_add_le'] using h2
+
+/-- **A continuous convex function has a supporting plane** at every point of an open convex set of
+a real Hilbert space. The function need not be differentiable there. -/
+theorem _root_.ConvexOn.exists_forall_add_inner_le_of_continuousOn {E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] {s : Set E} (hs : IsOpen s)
+    {f : E → ℝ} (hf : ConvexOn ℝ s f) (hfc : ContinuousOn f s) {x : E} (hx : x ∈ s) :
+    ∃ p, ∀ y ∈ s, f x + ⟪p, y - x⟫ ≤ f y := by
+  have hopen : IsOpen {z : E × ℝ | z.1 ∈ s ∧ f z.1 < z.2} := by
+    have hc : ContinuousOn (fun z : E × ℝ ↦ z.2 - f z.1) (s ×ˢ Set.univ) :=
+      continuousOn_snd.sub (hfc.comp continuousOn_fst fun z hz ↦ hz.1)
+    convert hc.isOpen_inter_preimage (hs.prod isOpen_univ) (isOpen_Ioi (a := (0 : ℝ))) using 1
+    ext z
+    simp
+  obtain ⟨L, hL⟩ := geometric_hahn_banach_open_point hf.convex_strict_epigraph hopen
+    (x := (x, f x)) (by simp)
+  have hsplit (v : E) (t : ℝ) : L (v, t) = L (v, 0) + t * L (0, 1) := by
+    rw [← smul_eq_mul, ← map_smul, ← map_add]
+    simp
+  have hβ : L (0, 1) < 0 := by
+    have := hL (x, f x + 1) ⟨hx, by simp⟩
+    rw [hsplit x (f x + 1), hsplit x (f x)] at this
+    linarith
+  have hle (y : E) (hy : y ∈ s) : L (y, 0) + f y * L (0, 1) ≤ L (x, 0) + f x * L (0, 1) := by
+    refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    have := hL (y, f y + ε / -L (0, 1)) ⟨hy, by simpa using div_pos hε (neg_pos.2 hβ)⟩
+    rw [hsplit, hsplit x, add_mul, div_mul_eq_mul_div, div_neg, mul_div_cancel_right₀ _ hβ.ne]
+      at this
+    linarith
+  refine ⟨(InnerProductSpace.toDual ℝ E).symm ((-L (0, 1))⁻¹ • L.comp (.inl ℝ E ℝ)), fun y hy ↦ ?_⟩
+  have h1 := hle y hy
+  have h2 : L (y - x, 0) = L (y, 0) - L (x, 0) := by rw [← map_sub]; simp
+  rw [InnerProductSpace.toDual_symm_apply]
+  simp only [smul_apply, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.inl_apply, smul_eq_mul, h2]
+  rw [← le_sub_iff_add_le', inv_mul_le_iff₀ (neg_pos.2 hβ)]
+  linarith
+
+/-- **A convex function has a supporting plane** at every point of an open convex set of a
+finite-dimensional real inner product space, where it is continuous. -/
+theorem _root_.ConvexOn.exists_forall_add_inner_le {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {s : Set E} (hs : IsOpen s) {f : E → ℝ}
+    (hf : ConvexOn ℝ s f) {x : E} (hx : x ∈ s) : ∃ p, ∀ y ∈ s, f x + ⟪p, y - x⟫ ≤ f y :=
+  hf.exists_forall_add_inner_le_of_continuousOn hs (hf.continuousOn hs) hx
 
 /-- **A convex function lies above its tangent line**, on the real line. -/
 theorem _root_.ConvexOn.add_deriv_mul_sub_le {D : Set ℝ} {u : ℝ → ℝ} (hu : ConvexOn ℝ D u)
