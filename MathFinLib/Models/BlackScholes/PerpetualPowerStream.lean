@@ -98,9 +98,11 @@ theorem integral_discounted_rpow_geometricBrownian (hB : IsPreBrownianReal B μ)
     mul_nonneg (Real.exp_pos _).le (Real.rpow_nonneg (mul_nonneg hx.le (Real.exp_pos _).le) _)
   have hFi : Integrable F ((timeMeasure.restrict (Ioi 0)).prod μ) := by
     refine (integrable_prod_iff hFm.aestronglyMeasurable).2
-      ⟨ae_of_all _ fun t ↦ (integrable_rpow_gbmValue hB hx m σ p t).const_mul _, ?_⟩
-    simp only [Real.norm_of_nonneg (hF0 _), hE]
-    exact hexp.const_mul _
+      ⟨ae_of_all _ fun t ↦ ?_, ?_⟩
+    · simp only [hF]
+      exact (integrable_rpow_gbmValue hB hx m σ p t).const_mul _
+    · simp only [Real.norm_of_nonneg (hF0 _), hE]
+      exact hexp.const_mul _
   refine ⟨hFi, (integral_prod_symm F hFi).symm.trans ((integral_prod F hFi).trans ?_)⟩
   simp only [hE]
   rw [integral_const_mul, hint, mul_one_div]
