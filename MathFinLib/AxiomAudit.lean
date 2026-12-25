@@ -142,6 +142,11 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.Contracts.BlackScholes.price_gapOption_of_isPricingMeasure
 
+/-- info: 'MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Contracts.BlackScholes.price_gapCall_of_isPricingMeasure
+
 /-- info: 'MathFinLib.Contracts.BlackScholes.price_compoundOption_of_isPricingMeasure' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

@@ -515,7 +515,8 @@ Black–Scholes market under every pricing measure, with a constant dividend yie
 
 The gap call and put are worth the Black–Scholes formula with `d₁` and `d₂` at the trigger and the
 cash leg at the strike (`price_gapOption_of_isPricingMeasure`). The gap call is the contract
-`gapCall` (`pathPV_gapOption_call`).
+`gapCall` (`pathPV_gapOption_call`), which therefore has that price
+(`price_gapCall_of_isPricingMeasure`).
 
 A compound option is a call or put on a European call or put. One formula with two signs prices the
 four of them at a given critical price (`price_compoundOption_of_isPricingMeasure`). For a call on a
@@ -523,10 +524,11 @@ call the critical price is constructed, and the result is Geske's formula
 (`price_callOnCall_of_isPricingMeasure`). The payoff at the first date contains the Black–Scholes
 price of the underlying option. That price is its conditional value
 (`condExp_max_eq_bsDivOptionFormula`), and without dividends it is `Market.priceAt` of the European
-option (`compoundOption_payoff_ae_eq_priceAt`).
+option (`compoundOption_payoff_ae_eq_priceAt`), under a pricing measure up to `T₂`.
 
 The [instalment example](../MathFinLibExamples/Applications/InstalmentCall.lean) shows that a call
-paid in two instalments, the second optional, costs more than the call by the price of the put on it.
+paid in two instalments, the second optional, never costs less than the call:
+the excess is the price of the put on it.
 
 Not proved: that an underlying put has a critical price, which needs a first strike below the
 discounted second one, and the identification with `Market.priceAt` when there are dividends.

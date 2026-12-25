@@ -15,17 +15,17 @@ instalments. The first is due today. The second, `K₁`, is due at `T₁`, and t
 instead of paying it. What the client buys today is a call on the call, so the first instalment is
 the price of a compound option.
 
-The two instalments together cost more than the call. The excess of the first instalment plus the
-discounted second over the price of the call is exactly the price of the right to sell the call at
-`T₁` for `K₁` (`first_add_second`). That right is worth at least nothing, so the client never pays
-less in instalments than at once (`call_le_instalments`). The difference is the price of walking
-away.
+The two instalments together never cost less than the call. The excess of the
+first instalment plus the discounted second over the price of the call is exactly the price of the
+right to sell the call at `T₁` for `K₁` (`first_add_second`). That right is worth at least nothing,
+so the client never pays less in instalments than at once (`call_le_instalments`). The difference is
+the price of walking away.
 
 ## What the library supplies
 
 * `price_compoundOption_of_isPricingMeasure`, `existsUnique_criticalPrice`: the prices of the call
   and of the put on the call, at one critical price.
-* `price_gapOption_of_isPricingMeasure`: the price of the call, which is the gap call with the
+* `price_gapCall_of_isPricingMeasure`: the price of the call, which is the gap call with the
   trigger at the strike (`gapCall_self_equiv`).
 * `bivariateNormalCDF_flip_snd`: the two bivariate probabilities add up to a univariate one.
 
@@ -67,9 +67,9 @@ theorem first_add_second (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (
   obtain ⟨L, ⟨hL, hLK⟩, -⟩ := existsUnique_criticalPrice r q hK₁ hK₂ hσ
     (sub_pos.2 (NNReal.coe_lt_coe.2 hT))
   have hc : (market μ hW S m r σ).price R (ExDividendClaim.mk q (europeanCall K₂ T₂)) =
-      (market μ hW S m r σ).price R (ExDividendClaim.mk q (gapOption true K₂ K₂ T₂)) := by
+      (market μ hW S m r σ).price R (ExDividendClaim.mk q (gapCall K₂ K₂ T₂)) := by
     refine integral_congr_ae (.of_forall fun ω ↦ ?_)
-    simp only [ExDividendClaim.pathPV_eq, pathPV_gapOption_call, HasCashflows.pathPV_contract]
+    simp only [ExDividendClaim.pathPV_eq, HasCashflows.pathPV_contract]
     exact (gapCall_self_equiv K₂ T₂ _ _).symm
   have hρ : √((T₁ : ℝ) / T₂) ^ 2 ≤ 1 := by
     rw [Real.sq_sqrt (by positivity)]
@@ -78,7 +78,7 @@ theorem first_add_second (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (
       bivariateNormalCDF (-a) b (-√((T₁ : ℝ) / T₂)) = Phi b := by
     rw [bivariateNormalCDF_comm a b hρ, bivariateNormalCDF_comm (-a) b (by rwa [neg_sq]),
       bivariateNormalCDF_flip_snd b a hρ]
-  rw [hc, price_gapOption_of_isPricingMeasure hB hW hWc hR true K₂ q hS hK₂ hσ (hT₁.trans hT) hU,
+  rw [hc, price_gapCall_of_isPricingMeasure hB hW hWc hR K₂ q hS hK₂ hσ (hT₁.trans hT) hU,
     price_compoundOption_of_isPricingMeasure hB hW hWc hR true true hS hK₂ hσ hT₁ hT
       (hT.le.trans hU) hL hLK,
     price_compoundOption_of_isPricingMeasure hB hW hWc hR false true hS hK₂ hσ hT₁ hT

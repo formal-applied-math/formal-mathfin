@@ -2814,8 +2814,8 @@
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-25",
       "elapsed_s": 3.4,
-      "input_hash": "fbd206054766fcb6f2b34c3351462a3e5b1487da98897c991a06ce8837ae50ca",
-      "verified_at_commit": "8661d74e4"
+      "input_hash": "46891694a726d8739fdec2013b8e6e3201af1b635a55db5da54d7190b0cfa6a3",
+      "verified_at_commit": "50669e1f5"
     },
     "mf-compound-poisson-aggregate-law": {
       "benchmark_file": "actuarial.json",
@@ -4928,8 +4928,8 @@
       "benchmark_file": "exotic_options.json",
       "date": "2026-12-25",
       "elapsed_s": 3.4,
-      "input_hash": "f27f12fe7374f14f955f170fc13f4cfd9bc07b85e31f5702fa9bdd7682bff9cf",
-      "verified_at_commit": "8661d74e4"
+      "input_hash": "7b24958ed7984487ad4e1a711d80cead08322deb031218d7681059ac0efefa6e",
+      "verified_at_commit": "50669e1f5"
     },
     "mf-garch-ewma-recursion": {
       "benchmark_file": "quantitative_risk_management.json",

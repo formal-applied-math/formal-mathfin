@@ -53,7 +53,8 @@ is not proved here.
   discounted payoff.
 * `value_gapOption`, `value_compoundOption`: the values on the asset with the carry `r - q`.
 * `pathPV_gapOption_call`: the gap call is the contract `gapCall`.
-* `price_gapOption_of_isPricingMeasure`: the gap option in the market.
+* `price_gapOption_of_isPricingMeasure`, `price_gapCall_of_isPricingMeasure`: the gap option and the
+  contract `gapCall` in the market.
 * `price_compoundOption_of_isPricingMeasure`: the four compound options in the market.
 * `existsUnique_criticalPrice`: the critical price of an option on a call.
 * `price_callOnCall_of_isPricingMeasure`: Geske's formula for a call on a call.
@@ -63,12 +64,16 @@ is not proved here.
 ## References
 
 * [J. C. Hull, *Options, Futures, and Other Derivatives*][Hull], 11th ed., §§26.4 and 26.7
+* [J. C. Hull, lecture slides to the 11th ed.][HullOFOD11eSlides], ch. 26, slide 7 for the gap call
+  and put and slide 10 for the four compound options (§26.7)
 * [R. Geske, *The valuation of compound options*][Geske1979]
-* [J. L. Teall, *Beyond Plain Vanilla Options on Stock*][TeallCompoundOptions], part A, for the
-  formula of the call on a call without dividends and the critical price
+* [J. L. Teall, *Beyond Plain Vanilla Options on Stock*][TeallCompoundOptions], part A, pp. 8-9, for
+  the four compound formulas without dividends. The call on a put is misprinted there: its asset leg
+  reads `M(−d₂, −y₂; ·)` where `M(−d₁, −y₁; ·)` belongs.
 * [M. Čudina, *Black–Scholes: Gap options*][CudinaGapOptions], for the formula of the gap put
 
-The printed text of Hull and of Geske was not consulted. The formulas were read in the last two.
+The printed text of Hull and of Geske was not consulted. The formulas were read in the slides, in
+Teall's notes and in Čudina's problem set.
 
 ## Tags
 
@@ -362,6 +367,21 @@ theorem price_gapOption_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
   exact value_gapOption (isPreBrownianReal_girsanovDriver hW hWmeas _ U)
     (measurable_girsanovDriver hWmeas _ U) isCall K₁ r q hS hK₂ hσ hT
 
+/-- **The price of the contract `gapCall`** under every pricing measure up to a horizon `U ≥ T`. -/
+theorem price_gapCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
+    (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {K₂ : ℝ}
+    {T U : ℝ≥0} {R : Measure Ω} (hR : (market μ hWmeas S m r σ).IsPricingMeasure U R) (K₁ q : ℝ)
+    (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :
+    (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q (gapCall K₁ K₂ T)) =
+      S * Real.exp (-q * T) * Phi (bsd1 S K₂ (r - q) σ T) -
+        K₁ * Real.exp (-r * T) * Phi (bsd2 S K₂ (r - q) σ T) := by
+  have h : (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q (gapCall K₁ K₂ T)) =
+      (market μ hWmeas S m r σ).price R (ExDividendClaim.mk q (gapOption true K₁ K₂ T)) := by
+    refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+    simp only [ExDividendClaim.pathPV_eq, pathPV_gapOption_call, HasCashflows.pathPV_contract]
+  rw [h, price_gapOption_of_isPricingMeasure hW hWmeas hWcont hR true K₁ q hS hK₂ hσ hT hU]
+  simp only [exerciseSide, Bool.cond_true, BarrierDirection.eta_down, one_mul]
+
 /-- **The four compound options under every pricing measure** up to a horizon `U ≥ T₁`, on an asset
 with the dividend yield `q`: the formula of `value_compoundOption`. The critical price `L` is a
 hypothesis. For a call on a call and a put on a call it exists for every `K₁ > 0`
@@ -442,7 +462,8 @@ theorem price_callOnCall_of_isPricingMeasure (hW : IsPreBrownianReal W μ)
 
 /-- **The payoff of the compound option is an option on the market price of the underlying
 option.** Without dividends, at `T₁` the claim pays the call or put with strike `K₁` on
-`Market.priceAt` of the European call or put, almost surely under every pricing measure. -/
+`Market.priceAt` of the European call or put, almost surely under every pricing measure up to
+`T₂`. -/
 theorem compoundOption_payoff_ae_eq_priceAt (hW : IsPreBrownianReal W μ)
     (hWmeas : ∀ t, Measurable (W t)) (hWcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)
     {K₂ : ℝ} {T₁ T₂ : ℝ≥0} {R : Measure Ω}
