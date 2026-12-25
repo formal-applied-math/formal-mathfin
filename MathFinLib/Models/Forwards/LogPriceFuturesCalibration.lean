@@ -166,7 +166,7 @@ theorem expectedSpot_eq_futures (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ)
     (hL : ContDiff ℝ 1 L) (a s : ℝ) (ha : 0 < a) (𝕋 : ℝ≥0) :
     ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) 𝕋 ω) ∂μ
       = Real.exp (L 𝕋) := by
-  have hlaw := HullWhite.shortRate_hasLaw_gaussian hB (levelTheta L a s) a s (L 0) ha 𝕋
+  have hlaw := HullWhite.shortRate_hasLaw_gaussian hB (levelTheta L a s) a s (L 0) ha.ne' 𝕋
   have hmom := integral_exp_mul_of_hasLaw_gaussianReal hlaw 1
   simp only [one_mul, mul_one, one_pow] at hmom
   rw [hmom, level_mean_eq_logFutures L hL a s ha.ne',

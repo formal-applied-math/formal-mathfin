@@ -66,7 +66,7 @@ theorem hasLaw_cirVariance_div (hB : ∀ i, IsPreBrownianReal (B i) μ) {k s : �
   have hX (i : Fin 2) : HasLaw (fun ω ↦ ouProcess (hB i) k s (x i) hk t ω / √(scale k s t))
       (gaussianReal (x i * Real.exp (-(k / 2 * t)) / √(scale k s t)) 1) μ := by
     have h := gaussianReal_div_const
-      (vasicekShortRate_hasLaw_gaussian (hB i) (x i) 0 s (half_pos hk) t) √(scale k s t)
+      (vasicekShortRate_hasLaw_gaussian (hB i) (x i) 0 s (half_pos hk).ne' t) √(scale k s t)
     convert! h using 2
     · simp [vasicekSDEMean]
     · ext

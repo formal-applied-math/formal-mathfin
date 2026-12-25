@@ -86,11 +86,13 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 
 noncomputable def vasicekBankAccount (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (μ[vasicekIntegratedRate hB r₀ θ σ hκ t | natFiltration hBm t] ω)
 
+variable (κ) in
 /-- **The short rate** `r_t = m_t + σ ∫₀ᵗ e^{−κ(t−u)} dB_u`, through the `𝓕_t`-measurable
 representative of the Wiener integral. -/
 noncomputable def vasicekShortRate (t : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekSDEMean r₀ θ κ t + μ[vasicekDiffusionTerm hB κ σ t | natFiltration hBm t] ω
 
+variable (κ) in
 /-- **The Vasicek bond price at `t ≤ T`**, `A(T − t) exp(−B(T − t) r_t)`. -/
 noncomputable def vasicekBondPriceRep (T t : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)

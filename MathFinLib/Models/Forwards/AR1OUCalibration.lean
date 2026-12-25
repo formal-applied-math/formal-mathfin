@@ -148,7 +148,7 @@ theorem ouStepResidual_hasLaw (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {
     (hk : 0 < k) (Δt : ℝ≥0) :
     HasLaw (ouStepResidual hB r₀ θ σ hk Δt)
       (gaussianReal 0 (vasicekSDEVariance σ k Δt).toNNReal) μ := by
-  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hk Δt)
+  have h := gaussianReal_sub_const (vasicekShortRate_hasLaw_gaussian hB r₀ θ σ hk.ne' Δt)
     (vasicekSDEMean r₀ θ k Δt)
   rw [sub_self] at h
   convert h using 1

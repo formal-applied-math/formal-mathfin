@@ -81,7 +81,7 @@ theorem ouProcess_integral_sq (hB : IsPreBrownianReal B μ) {k : ℝ} (hk : 0 < 
       = x0 ^ 2 * Real.exp (-(k * (t : ℝ)))
         + s ^ 2 / k * (1 - Real.exp (-(k * (t : ℝ)))) := by
   have hlaw : HasLaw (fun ω ↦ ouProcess hB k s x0 hk t ω) _ μ :=
-    vasicekShortRate_hasLaw_gaussian hB x0 0 s (half_pos hk) t
+    vasicekShortRate_hasLaw_gaussian hB x0 0 s (half_pos hk).ne' t
   rw [integral_sq_of_hasLaw_gaussianReal hlaw, Real.coe_toNNReal _
     (vasicekSDEVariance_nonneg s _ (NNReal.coe_nonneg t))]
   have he : Real.exp (-(k / 2 * (t : ℝ))) ^ 2 = Real.exp (-(k * (t : ℝ))) := by

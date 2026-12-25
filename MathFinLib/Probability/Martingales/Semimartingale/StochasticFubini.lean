@@ -215,7 +215,7 @@ theorem exists_measurable_version_of_tendstoUcp [SFinite P] {Yn : ℕ → α →
 
 /-- The integrand `H` is measurable and bounded, and its integrals have a version which is
 measurable in the parameter and right-continuous in time. -/
-private def HasMeasurableVersion [MeasurableSpace (ℝ≥0 × Ω)] (P : Measure Ω)
+private def HasMeasurableVersion [MeasurableSpace α] [MeasurableSpace (ℝ≥0 × Ω)] (P : Measure Ω)
     (I : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ) (H : α × (ℝ≥0 × Ω) → ℝ) : Prop :=
   Measurable H ∧ (∃ c, ∀ p, |H p| ≤ c) ∧ ∃ Y : α → ℝ≥0 → Ω → ℝ,
     (∀ t, Measurable fun p : α × Ω ↦ Y p.1 t p.2) ∧ (∀ a ω, IsRightContinuous (Y a · ω)) ∧

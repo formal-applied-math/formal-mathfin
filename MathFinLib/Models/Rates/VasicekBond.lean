@@ -65,6 +65,6 @@ theorem bondPrice_vasicek (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable
     simp only [shortRateDiscount, HullWhite.integratedRate_const]
   rw [hD]
   filter_upwards [bondPrice_hullWhite hB hBm continuous_const κ σ r₀ hκ htT] with ω h
-  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const, vasicekBondFormula]
+  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const hB r₀ θ σ hκ.ne', vasicekBondFormula]
 
 end MathFinLib.Contracts

@@ -51,6 +51,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
 /-! ### Derivatives of functions of the one coordinate -/

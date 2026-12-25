@@ -179,11 +179,11 @@ lemma bondFormula_const (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T t r : ℝ) 
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate at constant forcing is Vasicek's**: with `θ ≡ κ·θ_v` the short rate
 `α(t) + σ∫₀ᵗ e^{−κ(t−u)} dB_u` is the Vasicek one, `vasicekSDEMean + vasicekDiffusionTerm`. -/
-lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
+lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
     (t : ℝ≥0) (ω : Ω) :
     shortRate hB (fun _ ↦ κ * θ) κ σ r₀ t ω
       = vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ t ω := by
-  rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
-    mul_div_cancel_left₀ _ hκ.ne', vasicekSDEMean_eq_deterministic]
+  rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ,
+    mul_div_cancel_left₀ _ hκ, vasicekSDEMean_eq_deterministic]
 
 end MathFinLib.HullWhite

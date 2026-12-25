@@ -435,9 +435,9 @@ theorem IsTangentFlow.hasFDerivAt_integral_transitionKernel {s : ℝ≥0}
   refine (hY.hasFDerivAt_integral_comp hX hX0 hc' hBc hg hgL (t - s) x).2.congr_of_eventuallyEq
     (.of_forall fun y ↦ ?_)
   dsimp only
-  rw [← (hX y).map_eq_transitionKernel hc.isLipschitzCoeff hBc (hX0 y) t, integral_map
-    ((ContinuousMap.measurable_eval _).comp (hX y).measurable).aemeasurable
-    hg.continuous.aestronglyMeasurable]
+  rw [← (hX y).map_eq_transitionKernel hc.isLipschitzCoeff hBc (hX0 y) t]
+  exact integral_map ((ContinuousMap.measurable_eval _).comp (hX y).measurable).aemeasurable
+    hg.continuous.aestronglyMeasurable
 
 /-- **The mean of a function of the solution is `C²` in the start**, with bounds that hold for all
 starting times. If the coefficients have continuous derivatives of the orders one and two in the
