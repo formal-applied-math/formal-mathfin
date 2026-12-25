@@ -36,9 +36,12 @@ public import MathFinLib.Probability.Discrete.SnellEnvelope
 public import MathFinLib.Probability.Discrete.ScheduledSnellContact
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz
 public import MathFinLib.Probability.Discrete.LongstaffSchwartz.Empirical
+public import MathFinLib.Probability.Discrete.OttavianiInequality
 public import MathFinLib.Probability.Discrete.L2MartingaleConvergence
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Brownian.BrownianStrongMarkov
+public import MathFinLib.Probability.Brownian.Donsker
+public import MathFinLib.Probability.Brownian.DonskerMaximum
 public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.NowhereDifferentiable
 public import MathFinLib.Probability.Brownian.ReflectionPrinciple
@@ -62,6 +65,8 @@ public import MathFinLib.Probability.Laws.ChoquetDeny
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
+public import MathFinLib.Probability.Laws.LindebergCLT
+public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
 public import MathFinLib.Probability.Laws.ErlangSum
@@ -115,6 +120,7 @@ public import MathFinLib.Probability.Gaussian.PolynomialStein
 public import MathFinLib.Probability.Gaussian.GaussianSmallBall
 public import MathFinLib.Probability.Gaussian.BivariateGaussian
 public import MathFinLib.Probability.Gaussian.BivariateNormalCDF
+public import MathFinLib.Probability.Gaussian.GaussianProcess
 public import MathFinLib.Probability.Gaussian.GaussianCDFDeriv
 -- The Esscher transform of a law on ℝ (Mathlib's `Measure.tilted`): tilted moments, a law with
 -- every exponential moment is fixed by its MGF, and the Gaussian tilt N(m, v) ↦ N(m + θv, v)
@@ -1306,6 +1312,7 @@ public import MathFinLib.Models.BlackScholes.ArbitrageFreePrice
 public import MathFinLib.Models.Binomial.Binomial
 public import MathFinLib.Models.Binomial.BinomialCompleteMarket
 public import MathFinLib.Models.Binomial.BinomialLimit
+public import MathFinLib.Models.Binomial.CRRInvariance
 public import MathFinLib.Models.Binomial.Market
 public import MathFinLib.Models.LocalVol.TimeDependentVol
 public import MathFinLib.Models.Rates.Caplet
