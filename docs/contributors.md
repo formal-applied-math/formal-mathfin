@@ -74,8 +74,9 @@ the [bibliography](references.bib) credits the mathematical sources.
   tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
   measures with the least penalty, superhedging and the optional decomposition in discrete time on
   any probability space, the stochastic integral of semimartingales with jumps with its covariation,
-  Itô's formula and the stochastic exponential, the vector stochastic integral of integrands that
-  are not locally bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
+  Itô's formula and the stochastic exponential, the local time of a continuous semimartingale with
+  the Itô–Tanaka–Meyer formula, the vector stochastic integral of integrands that are not locally
+  bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
   predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the
   decomposition of Galtchouk, Kunita and Watanabe, stochastic differential equations driven by
   semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for

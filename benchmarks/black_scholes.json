@@ -2566,6 +2566,35 @@
       }
     },
     {
+      "id": "mf-call-time-value-local-time",
+      "name": "The Time Value of a Call Is Half the Mean Local Time at the Strike",
+      "description": "Take a market with unit numéraire and one asset S with continuous paths, a pricing measure Q up to T, and let the filtration be complete for Q. The asset frozen at T, t ↦ S_{min(t, T)}, has a local time L under Q, and for every strike K the price under Q of the European call with maturity T, less the mean E_Q[(S_0 − K)⁺] of the intrinsic value, is ½ E_Q[L^K_T].",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.LocalVol.CallTimeValue\n\nopen MathFinLib MathFinLib.Contracts MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem call_time_value_eq_half_local_time {Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket 0)\n    [M.𝓕.IsComplete Q] (hSc : ∀ ω, Continuous (M.asset () · ω)) :\n    ∃ L : ℝ → ℝ≥0 → Ω → ℝ, IsLocalTime M.𝓕 Q (fun t ↦ M.asset () (min t T)) L ∧\n      ∀ K : ℝ, M.price Q (europeanCall K T) - ∫ ω, max (M.asset () 0 ω - K) 0 ∂Q\n        = (∫ ω, L K T ω ∂Q) / 2 := by\n  obtain ⟨L, hL⟩ := Market.IsPricingMeasure.exists_isLocalTime hQ hN hSc\n  exact ⟨L, hL,\n    Market.IsPricingMeasure.price_europeanCall_sub_eq_integral_localTime hQ hN hSc hL⟩\n"
+      },
+      "metadata": {
+        "reference": "Carr and Jarrow, The stop-loss start-gain paradox and option valuation: a new decomposition into intrinsic and time value (Review of Financial Studies 3, 1990); Karatzas and Shreve, Brownian Motion and Stochastic Calculus (2nd ed.), chapter 3",
+        "citations": [
+          {
+            "key": "CarrJarrow1990",
+            "locator": "cited for the subject, the source was not read"
+          },
+          {
+            "key": "KaratzasShreve1991",
+            "locator": "chapter 3; cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. There is no interest: the numéraire is constant and equal to one. The local time is IsLocalTime, the right local time of Tanaka's formula, taken under Q. The value S_0 may be random. The equation holds for every pricing measure up to T; that one exists is a hypothesis. No volatility is assumed. The same for any continuous martingale and the call surface E[(F_T − K)⁺], and the time value of a convex payoff as the integral of these time values, are Dupire.callSurface_sub_eq_integral_localTime and Dupire.integral_convex_sub_eq in the same file. Lives in MathFinLib/Models/LocalVol/CallTimeValue.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-heston-affine-pde",
       "name": "Heston Affine-Transform Pricing PDE",
       "description": "The 2D exponential-affine ansatz for the Heston model satisfies the pricing PDE: with Bx constant and Bv, A the explicit rho-shifted Riccati closed forms, d/ds Phi(s,x,v) + L Phi(s,x,v) = 0 at every (s,x,v), where L is the Heston generator (r - v/2) d_x + kappa(theta - v) d_v + (v/2) d_xx + rho xi v d_xv + (xi^2 v/2) d_vv. Strip: 0 < u < 1, xi != 0. This entry proves a PDE for a deterministic real-strip profile. The separate stochastic characteristic-function theorem identifies the terminal law at imaginary exponents.",
