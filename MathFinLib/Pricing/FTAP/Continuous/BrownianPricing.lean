@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Pricing.VectorMarketCompleteness
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Probability.Martingales.CompletedFiltration

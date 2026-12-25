@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.MarketCompletenessInPrice
+public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Probability.Discrete.MartingaleTransform
 
 /-! # The pricing measure, from a square-integrable density
