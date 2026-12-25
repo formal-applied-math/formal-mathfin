@@ -38,7 +38,8 @@ Dupire formula, local volatility, discounting, interest rates, MSC 91G20, MSC 60
 namespace MathFinLib.Dupire
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib ItoIntegralL2 ItoIntegralProcessGeneral MathFinLib.GyongyMimicry
+open MathFinLib MathFinLib.GyongyMimicry
+open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open scoped NNReal
 
 /-- **Dupire's formula on the discounted call surface.** In the setting of
@@ -56,16 +57,9 @@ strike derivatives of `C̃` are `e^{-rt}` times those of `C`, its time derivativ
 outside the class. -/
 theorem dupire_pointwise_discounted
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBmeas : ∀ t, Measurable (B t))
-    {T : ℝ≥0} {β : ℝ≥0 → Ω → ℝ}
-    (hβadap : ∀ t, StronglyMeasurable[natFiltration hBmeas t] (β t))
-    (hβcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ β s ω)
-    {Db : ℝ} (hβbdd : ∀ t ω, |β t ω| ≤ Db)
-    {δ : ℝ≥0 → Ω → ℝ}
-    {Dd : ℝ} {M : ℝ≥0 → Ω → ℝ} (hD : ItoDriftConditional.IsAdaptedItoDrift hB hBmeas T δ Dd M)
-    {X : ℝ≥0 → Ω → ℝ} (c : ℝ)
-    (hXcont : ∀ ω, Continuous fun s : ℝ≥0 ↦ X s ω)
-    (hXrel : ∀ t : ℝ≥0, X t = fun ω : Ω ↦ c + AdaptedDrift.driftPath β t ω + M t ω)
+    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
+    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}
+    (h : IsBoundedCoeffItoProcess hB T X β δ)
     {afn : ℝ → ℝ → ℝ}
     (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω
       = afn s (X (Real.toNNReal s) ω))
@@ -80,7 +74,7 @@ theorem dupire_pointwise_discounted
     {r : ℝ} (hlin : ∀ x, a < x → afn t x = r * x)
     {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))
     (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →
-      diffCoeffSq μ (reindexed X) (reindexed δ) t ω
+      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω
         = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :
     ∀ K ∈ Ioo a b, 0 < CKK K →
       σloc K ^ 2 =
@@ -89,8 +83,8 @@ theorem dupire_pointwise_discounted
         / (1 / 2 * K ^ 2 * deriv (fun K' ↦
             deriv (fun K'' ↦ Real.exp (-(r * t)) * callSurface μ X t K'') K') K) := by
   intro K hK hpos
-  have h := dupire_pointwise_linearDrift hB hBmeas hβadap hβcont hβbdd hD c hXcont hXrel hafn t ht
-    htT ha hε hCK hCKK hCKKc hCt hCtc hlin hσc hσrep K hK hpos
+  have key := dupire_pointwise_linearDrift h hafn t ht htT ha hε hCK hCKK hCKKc hCt hCtc hlin
+    hσc hσrep K hK hpos
   set e := Real.exp (-(r * t)) with he
   have hT : HasDerivAt (fun s ↦ Real.exp (-(r * s)) * callSurface μ X s K)
       (e * (-r) * callSurface μ X t K + e * Ct t K) t := by
@@ -103,7 +97,7 @@ theorem dupire_pointwise_discounted
   have hK2 : deriv (fun K' ↦ deriv (fun K'' ↦ e * callSurface μ X t K'') K') K = e * CKK K := by
     rw [(Filter.eventuallyEq_of_mem (Ioo_mem_nhds hK.1 hK.2) hK1).deriv_eq]
     exact ((hCKK K hK).const_mul e).deriv
-  rw [hT.deriv, hK1 K hK, hK2, h]
+  rw [hT.deriv, hK1 K hK, hK2, key]
   have hepos : 0 < e := Real.exp_pos _
   have hK0 : K ≠ 0 := by linarith [hK.1]
   have : CKK K ≠ 0 := hpos.ne'

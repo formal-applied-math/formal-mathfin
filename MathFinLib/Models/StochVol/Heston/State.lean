@@ -124,7 +124,8 @@ theorem sum_hestonDiffusion_mul {p : Parameters} (hρ : |p.rho| ≤ 1) {z : Fin 
 /-- The coefficients can be integrated along every continuous path. -/
 theorem isPathIntegrableCoeff_heston (p : Parameters) :
     IsPathIntegrableCoeff (fun _ ↦ hestonDrift p) fun _ ↦ hestonDiffusion p :=
-  .of_continuous (continuous_hestonDrift p) (continuous_hestonDiffusion p)
+  .of_continuous ((continuous_hestonDrift p).comp continuous_snd)
+    ((continuous_hestonDiffusion p).comp continuous_snd)
 
 /-! ### Existence and uniqueness -/
 

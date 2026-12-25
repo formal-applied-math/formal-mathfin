@@ -166,7 +166,7 @@ theorem exists_drift_weight (hπ : Measurable π) (hf : Measurable f) (hf0 : ∀
     rw [PiLp.inner_apply, Fintype.sum_option]
     simp [mul_comm]
   -- there is no arbitrage
-  obtain ⟨Z, hZm, hZ1, hZ0, hZ⟩ := exists_onePeriodWeight
+  obtain ⟨Z, hZm, hZ1, hZ0, -, hZ⟩ := exists_onePeriodWeight
     (m := MeasurableSpace.comap q inferInstance) hq.comap_le le_rfl (ν := ρ)
     hXs.stronglyMeasurable (fun θ hθ hθ0 ↦ by
       obtain ⟨θ', hθ', rfl⟩ := hθ.exists_eq_measurable_comp

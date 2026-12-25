@@ -27,7 +27,7 @@ proves the interior martingale properties from the PDE and Ito's formula.
   `brownianClassicalContactRule`.
 * `brownian_contact_martingale_of_interior_localMartingales`: under the same hypotheses and
   `0 ≤ r`, if the candidate stopped at each interior rule is a local martingale in
-  `brownianAugFiltration`, then the candidate stopped at the classical contact rule is a
+  `brownianFiltration`, then the candidate stopped at the classical contact rule is a
   martingale in `brownianFiltration` under `gaussianLimit`.
 
 ## Tags
@@ -68,7 +68,7 @@ theorem brownian_contact_martingale_of_interior_localMartingales
     (hp : DividendPutSolution (normalizedRate r σ) (normalizedRate q σ) p b)
     (hK : 0 < K) (hr : 0 ≤ r) (hS : 0 < S) (T : ℝ≥0)
     (hlocal : ∀ n, IsLocalMartingale (fun t ω => classicalCandidate brownian K r q σ S p T
-      (min t ((brownianInteriorRule (K := K) (S := S) hp T n).time ω)) ω) brownianAugFiltration
+      (min t ((brownianInteriorRule (K := K) (S := S) hp T n).time ω)) ω) brownianFiltration
           gaussianLimit) :
     Martingale (fun t ω => classicalCandidate brownian K r q σ S p T
       (min t ((brownianClassicalContactRule K S hp T).time ω)) ω) brownianFiltration

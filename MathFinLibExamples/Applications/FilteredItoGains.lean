@@ -36,7 +36,7 @@ open MathFinLib MathFinLib.FilteredIto
 open CommonNoise CommonIntegral CommonLift CommonPredictable CommonContinuous CommonIto
   CommonOptional CommonCovariation
 open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration stronglyAdapted_natFiltration)
-open MathFinLib.ItoIntegralProcessLocalMartingaleGeneral (augFiltration augFiltration_apply)
+open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -159,36 +159,43 @@ theorem martingale_boundedHeatPayoff (hW : IsPreBrownianReal W μ)
     {C : ℝ} (hC : ∀ t x, ‖f t x‖ ≤ C) :
     Martingale (fun (t : ℝ≥0) ω ↦ f (t : ℝ) (W t ω) - f 0 (W 0 ω))
       (natFiltration hWmeas) μ := by
-  obtain ⟨M, hMc, hMloc, hEq⟩ :=
-    ito_formula_unrestricted hW hWmeas hWcont hf_t hf_x hf_xx hf hft hfx hfxx
   let H : ℝ≥0 → Ω → ℝ := fun t ω ↦ f (t : ℝ) (W t ω) - f 0 (W 0 ω)
   have hHc (ω : Ω) : Continuous fun t ↦ H t ω :=
     (hf.comp (NNReal.continuous_coe.prodMk (hWcont ω))).sub continuous_const
-  have hHad (t : ℝ≥0) : StronglyMeasurable[natFiltration hWmeas t] (H t) := by
-    exact StronglyMeasurable.sub
-      ((hf.comp (continuous_const.prodMk continuous_id)).comp_stronglyMeasurable
-        (stronglyAdapted_natFiltration hWmeas t))
+  have hHad : StronglyAdapted (natFiltration hWmeas) H := fun t ↦
+    ((hf.comp (continuous_const.prodMk continuous_id)).comp_stronglyMeasurable
+      (stronglyAdapted_natFiltration hWmeas t)).sub
       ((hf.comp (continuous_const.prodMk continuous_id)).comp_stronglyMeasurable
         ((stronglyAdapted_natFiltration hWmeas 0).mono ((natFiltration hWmeas).mono zero_le)))
-  have hle : natFiltration hWmeas ≤ augFiltration (μ := μ) hWmeas := fun t ↦ by
-    rw [augFiltration_apply]
-    exact le_sup_left
-  have hAgree (t : ℝ≥0) : M t =ᵐ[μ] H t := by
-    have ht := hEq t
-    simp only [hHeat, integral_zero, add_zero] at ht
-    exact ht.symm
-  have hAll (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), M t ω = H t ω :=
-    ae_forall_eq_of_continuousOn _ (ae_of_all _ fun ω ↦ (hMc ω).continuousOn)
-      (ae_of_all _ fun ω ↦ (hHc ω).continuousOn) (fun t _ ↦ hAgree t)
-  have hInd : M ≡ᵐ[μ] H := by
-    filter_upwards [ae_all_iff.mpr hAll] with ω hω t
-    obtain ⟨n, hn⟩ := exists_nat_ge t
-    exact hω n t hn
-  have hLoc := isLocalMartingale_congr_ae hMloc (fun t ↦ (hHad t).mono (hle t))
-    (fun ω ↦ (hHc ω).isCadlag) hInd
-  refine martingale_smaller_filtration hle
-    (bounded_localMartingale_is_martingale hLoc (fun t ↦ (hHad t).mono (hle t))
-      (C := C + C) ?_) hHad
-  exact fun t ω ↦ (norm_sub_le _ _).trans (add_le_add (hC _ _) (hC _ _))
+  have hle (t : ℝ≥0) : natFiltration hWmeas t ≤ nullAugmentation (natFiltration hWmeas) μ t :=
+    le_sup_left
+  have hB := (IsBrownianFamily.singleton
+    (hW.isFilteredPreBrownian_natFiltration hWmeas)).nullAugmentation (μ := μ)
+  have hBc : ∀ (_ : Unit) ω, Continuous fun t ↦ W t ω := fun _ ↦ hWcont
+  -- on each horizon `[0, n]` the payoff has no drift, so its change is a local martingale
+  have hLoc : IsLocalMartingale H (nullAugmentation (natFiltration hWmeas) μ) μ := by
+    refine isLocalMartingale_of_forall_min (fun t ↦ (hHad t).mono (hle t)) hHc
+      (fun ω ↦ by simp [H]) fun n ↦ ?_
+    have hWd : HasItoDifferential hB n W (fun _ _ ↦ 0) fun _ _ _ ↦ 1 := .single_brownian hB hBc n
+    have h : HasItoDifferential hB n (fun t ω ↦ f t (W t ω)) (fun _ _ ↦ 0)
+        fun _ s ω ↦ f_x s (W s ω) :=
+      (HasItoDifferential.comp_time_of_isOpen hBc le_sup_right (fun _ : Unit ↦ hWd) isOpen_univ
+        (HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t _ _) (fun p _ ↦ hf_x _ _)
+          (fun p _ ↦ hf_xx _ _) hf.continuousOn hft.continuousOn hfx.continuousOn
+          hfxx.continuousOn) (ae_of_all _ fun _ _ _ ↦ Set.mem_univ _)).congr
+        (ae_of_all _ fun _ _ _ ↦ rfl)
+        (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simpa [itoDriftND] using hHeat _ _)
+        fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ by simp
+    obtain ⟨N, hN, -, -, -, -, he⟩ := h.exists_isLocalMartingale le_sup_right hBc
+    refine isLocalMartingale_congr_ae hN
+      (fun t ↦ (hHad _).mono (((natFiltration hWmeas).mono (min_le_left _ _)).trans (hle t)))
+      (fun ω ↦ ((hHc ω).comp (continuous_id.min continuous_const)).isCadlag)
+      (he.mono fun ω h t ↦ ?_)
+    simp only [H]
+    rw [h t]
+    simp [AdaptedDrift.driftPath]
+  exact martingale_smaller_filtration hle
+    (bounded_localMartingale_is_martingale hLoc (fun t ↦ (hHad t).mono (hle t)) (C := C + C)
+      fun t ω ↦ (norm_sub_le _ _).trans (add_le_add (hC _ _) (hC _ _))) hHad
 
 end MathFinLibExamples.FilteredItoGains

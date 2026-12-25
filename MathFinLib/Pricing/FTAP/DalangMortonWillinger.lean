@@ -132,7 +132,8 @@ theorem exists_isEMM_le_smul_of_noArbitrage [IsProbabilityMeasure P]
             (Measure.absolutelyContinuous_of_le hP'P)) (hPP'.trans hP'ν))) T le_rfl
   have : IsFiniteMeasure ν := isFiniteMeasure_of_le P' hνP'
   exact exists_isEMM_of_fair_measure (hνP'.trans hP'P)
-    (hPP'.trans hP'ν) hS (fun t ht ↦ (hint t ht).mono_measure hνP') fun s hs ↦ hν s (by omega) hs
+    (hPP'.trans hP'ν) hS (fun t ht ↦ (hint t ht).mono_measure hνP')
+    fun s hs ↦ (hν s (by omega) hs).2
 
 /-- **The fundamental theorem of asset pricing on a general probability space**
 (Dalang–Morton–Willinger): an adapted price valued in a finite-dimensional inner product space has

@@ -399,7 +399,8 @@ Under `Q^S` the deviation `r_S − f(0,S)` is `N(0, V)` (`HullWhite.shortRate_ha
 and `HullWhite.calibMean`), so `D = −½b²V` cancels its exponential moment. This is the identity
 that makes the reconstitution formula `P(S,T) = (P(0,T)/P(0,S))·exp(D − B(S,T)(r_S − f(0,S)))`
 consistent with `𝔼^{Q^S}[P(S,T)] = P(0,T)/P(0,S)`. The formula itself is not derived, and the
-short rate is the Hull–White Wiener representation (that it solves the SDE is cited, not proved). -/
+short rate is the Hull–White Wiener representation, for continuous Brownian paths almost surely the
+solution of its equation (`Rates.shortRate_ae_eq_gaussRatePath`). -/
 theorem integral_exp_hwD_forwardMeasure [IsProbabilityMeasure μ] {B : NNReal → Ω → ℝ}
     (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (S : NNReal) (b : ℝ) :
