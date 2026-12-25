@@ -3499,9 +3499,9 @@
     "mf-convertible-bond-tree": {
       "benchmark_file": "credit.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.6,
-      "input_hash": "45532168e5f699844f36466052d105fec995cdd90a5610e85ae3494e5df9fbc3",
-      "verified_at_commit": "98a5d2042"
+      "elapsed_s": 3.7,
+      "input_hash": "bc73cb51fa5911514f50655dd03dee6ab98aa864ef1c46945aa0a4af04dae8bc",
+      "verified_at_commit": "04c88419f"
     },
     "mf-convex-duality-root": {
       "benchmark_file": "no_arbitrage.json",
