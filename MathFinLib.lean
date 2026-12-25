@@ -356,6 +356,8 @@ public import MathFinLib.Probability.Brownian.SDE.FeynmanKac
 public import MathFinLib.Probability.Brownian.SDE.ExponentialAffine
 public import MathFinLib.Probability.Brownian.SDE.YamadaWatanabe
 public import MathFinLib.Probability.Brownian.SDE.LipschitzMarkov
+-- Stochastic Volterra equations
+public import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
