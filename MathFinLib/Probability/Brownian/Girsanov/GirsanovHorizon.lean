@@ -37,13 +37,12 @@ MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.ItoIntegralL2 (natFiltration)
 open MathFinLib.AdaptedDrift (driftPath)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology NNReal
 open scoped NNReal ENNReal
-open ItoIntegralL2 ItoIntegralCLM ItoIsometryAdapted ItoIntegralBrownian
+open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
 open ItoIntegralRiemannBridge SimpleDoleansMoments
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
@@ -52,37 +51,34 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {B : ℝ≥0 → Ω → ℝ}
 
 section Assembly
 
-variable {μ : Measure Ω} [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B μ)
+variable {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-include hB in
 /-- **`Z_T` is a.e. `𝓕_T`-measurable.** It is the a.e. limit along a subsequence
 (`tendsto_ZTpred_ae_subseq`) of the simple Doléans densities of the marshalled approximants, each of
 which is `𝓕_T`-measurable (`simpleDoleansExp_isMartingale`, adaptedness at `T`). -/
-theorem aestronglyMeasurable_ZTpred (hBmeas : ∀ t, Measurable (B t)) {θ : ℝ≥0 → Ω → ℝ}
-    (hpred : IsStronglyPredictable (natFiltration hBmeas) θ) {C : ℝ}
-    (hbdd : ∀ t ω, |θ t ω| ≤ C) (T : ℝ≥0) :
-    AEStronglyMeasurable[natFiltration hBmeas T] (ZTpred hB T hBmeas hpred hbdd) μ := by
-  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) hBmeas T hpred hbdd
+theorem aestronglyMeasurable_ZTpred {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
+    {θ : ℝ≥0 → Ω → ℝ} (hpred : IsStronglyPredictable ℱ θ) {C : ℝ} (hbdd : ∀ t ω, |θ t ω| ≤ C)
+    (T : ℝ≥0) : AEStronglyMeasurable[ℱ T] (ZTpred hB T hpred hbdd) μ := by
+  obtain ⟨V, hV⟩ := exists_approxSeq (μ := μ) T hpred hbdd
   have hC : 0 ≤ C := nonneg_of_bdd μ hbdd
-  have hFB : IsFilteredPreBrownian B (natFiltration hBmeas) μ := hB.isFilteredPreBrownian hBmeas
   obtain ⟨ms, -, hms⟩ :=
-    tendsto_ZTpred_ae_subseq hB T hBmeas hpred hbdd V hV (fun n ↦ n) tendsto_id
+    tendsto_ZTpred_ae_subseq hB T hpred hbdd V hV (fun n ↦ n) tendsto_id
   let Zn : ℕ → Ω → ℝ := fun k ω ↦ simpleDoleansExp (X := B)
-    (marshalPart hBmeas T (V (ms k)).val)
-    (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V (ms k)).val i ω)))
-    ((marshalEndpoints hBmeas T (V (ms k)).val).card - 1) T ω
-  have hZn (k : ℕ) : StronglyMeasurable[natFiltration hBmeas T] (Zn k) :=
-    (simpleDoleansExp_isMartingale (X := B) (P := μ) (𝓕 := natFiltration hBmeas)
-      (marshalPart hBmeas T (V (ms k)).val)
-      (marshalPart_mono hBmeas T (V (ms k)).val (V (ms k)).property)
-      (fun i ω ↦ -(clampM C (marshalMult hBmeas T (V (ms k)).val i ω)))
-      (fun i ↦ (stronglyMeasurable_clampM_marshalMult hBmeas T (V (ms k)) i).neg)
+    (marshalPart T (V (ms k)).val)
+    (fun i ω ↦ -(clampM C (marshalMult T (V (ms k)).val i ω)))
+    ((marshalEndpoints T (V (ms k)).val).card - 1) T ω
+  have hZn (k : ℕ) : StronglyMeasurable[ℱ T] (Zn k) :=
+    (simpleDoleansExp_isMartingale (X := B) (P := μ) (𝓕 := ℱ)
+      (marshalPart T (V (ms k)).val)
+      (marshalPart_mono T (V (ms k)).val (V (ms k)).property)
+      (fun i ω ↦ -(clampM C (marshalMult T (V (ms k)).val i ω)))
+      (fun i ↦ (stronglyMeasurable_clampM_marshalMult T (V (ms k)) i).neg)
       (K := C) (fun i ω ↦ by
-        rw [abs_neg]; exact clampM_marshalMult_abs_le hC hBmeas T (V (ms k)) i ω)
-      ((marshalEndpoints hBmeas T (V (ms k)).val).card - 1)).1 T
-  have hmeas : StronglyMeasurable[natFiltration hBmeas T]
+        rw [abs_neg]; exact clampM_marshalMult_abs_le hC T (V (ms k)) i ω)
+      ((marshalEndpoints T (V (ms k)).val).card - 1)).1 T
+  have hmeas : StronglyMeasurable[ℱ T]
       (fun ω ↦ limUnder atTop (fun k ↦ Zn k ω)) := by
-    let _ : MeasurableSpace Ω := natFiltration hBmeas T
+    let _ : MeasurableSpace Ω := ℱ T
     exact StronglyMeasurable.limUnder hZn
   refine ⟨_, hmeas, ?_⟩
   filter_upwards [hms] with ω hω

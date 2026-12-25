@@ -114,15 +114,6 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 noncomputable def ConvexQP.obj (c : ι → ℝ) (C : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ :=
   c ⬝ᵥ x + (1 / 2) * (x ⬝ᵥ (C *ᵥ x))
 
-/-- A symmetric matrix's quadratic form is self-adjoint across the dot product:
-`u ⬝ᵥ (C *ᵥ v) = v ⬝ᵥ (C *ᵥ u)`. -/
-lemma dotProduct_mulVec_symm_comm {C : Matrix ι ι ℝ} (hC : C.IsSymm) (u v : ι → ℝ) :
-    u ⬝ᵥ (C *ᵥ v) = v ⬝ᵥ (C *ᵥ u) := by
-  calc u ⬝ᵥ (C *ᵥ v) = u ᵥ* C ⬝ᵥ v := dotProduct_mulVec u C v
-    _ = u ᵥ* Cᵀ ⬝ᵥ v := by rw [hC.eq]
-    _ = (C *ᵥ u) ⬝ᵥ v := by rw [vecMul_transpose]
-    _ = v ⬝ᵥ (C *ᵥ u) := dotProduct_comm _ _
-
 /-- **Exact quadratic expansion**: for symmetric `C`,
 `f(y) - f(x) = (y-x) ⬝ᵥ (c + C *ᵥ x) + ½ (y-x) ⬝ᵥ (C *ᵥ (y-x))`.
 
@@ -136,7 +127,7 @@ theorem qp_grad_expansion (c : ι → ℝ) {C : Matrix ι ι ℝ} (hC : C.IsSymm
   have hCy : C *ᵥ y = C *ᵥ x + C *ᵥ (y - x) := by
     rw [← mulVec_add]; congr 1; abel
   have hxy : x ⬝ᵥ (C *ᵥ (y - x)) = (y - x) ⬝ᵥ (C *ᵥ x) :=
-    dotProduct_mulVec_symm_comm hC x (y - x)
+    hC.dotProduct_mulVec_comm
   have step2 : y ⬝ᵥ (C *ᵥ x) = x ⬝ᵥ (C *ᵥ x) + (y - x) ⬝ᵥ (C *ᵥ x) := by
     rw [← add_dotProduct]; congr 1; abel
   have step3 : y ⬝ᵥ (C *ᵥ (y - x)) =

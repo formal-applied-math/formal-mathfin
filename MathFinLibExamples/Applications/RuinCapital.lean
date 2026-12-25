@@ -62,7 +62,7 @@ def wait (k : ℕ) (ω : ℕ → ℝ × ℝ) : ℝ := max (ω k).1 0
 def size (k : ℕ) (ω : ℕ → ℝ × ℝ) : ℝ := max (ω k).2 0
 
 /-- The number of claims that have arrived by time `t`. -/
-noncomputable def count (t : ℝ≥0) (ω : ℕ → ℝ × ℝ) : ℕ := sSup {n | arrivalTime wait n ω ≤ t}
+noncomputable def count : ℝ≥0 → (ℕ → ℝ × ℝ) → ℕ := arrivalCount wait
 
 theorem measurable_wait (k : ℕ) : Measurable (wait k) := by unfold wait; fun_prop
 
@@ -114,26 +114,9 @@ theorem indepFun_wait_size : IndepFun (wait 0) (size 0) law := by
 
 /-- Almost surely the claims keep arriving without accumulating in finite time, so `count` counts
 them: at least `n` claims have arrived by `t` exactly when the `n`-th arrival is at most `t`. -/
-theorem isArrivalCount_count : IsArrivalCount wait count law := by
-  have hmean : ∫ ω, wait 0 ω ∂law = 1 / 50 := by
-    rw [(hasLaw_wait 0).integral_eq]
-    exact integral_id_expMeasure (by norm_num)
-  have hint : Integrable (wait 0) law := Integrable.of_integral_ne_zero (by rw [hmean]; norm_num)
-  have hiid := iid_of_claim (f := fun p ↦ max p.1 0) (by fun_prop)
-  filter_upwards [strong_law_ae_real wait hint (fun _ _ h ↦ hiid.1.indepFun h) hiid.2] with ω hω
-  rw [hmean] at hω
-  have htop : Tendsto (fun n ↦ arrivalTime wait n ω) atTop atTop := by
-    refine Tendsto.congr' ?_ (hω.pos_mul_atTop (by norm_num) tendsto_natCast_atTop_atTop)
-    filter_upwards [eventually_ne_atTop 0] with n hn
-    exact div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)
-  have hmono : Monotone fun n ↦ arrivalTime wait n ω := fun a b h ↦
-    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h) fun _ _ _ ↦ le_max_right _ _
-  intro t n
-  have hbdd : BddAbove {n | arrivalTime wait n ω ≤ t} := by
-    obtain ⟨N, hN⟩ := eventually_atTop.1 (htop.eventually_gt_atTop (t : ℝ))
-    exact ⟨N, fun k hk ↦ le_of_not_ge fun h ↦ (hN k h).not_ge hk⟩
-  have hne : {n | arrivalTime wait n ω ≤ t}.Nonempty := ⟨0, by simp [arrivalTime]⟩
-  exact ⟨fun h ↦ (hmono h).trans (Nat.sSup_mem hne hbdd), fun h ↦ le_csSup hbdd h⟩
+theorem isArrivalCount_count : IsArrivalCount wait count law :=
+  isArrivalCount_arrivalCount (r := 50) (by norm_num)
+    (iid_of_claim (f := fun p ↦ max p.1 0) (by fun_prop)).1 fun i ↦ by simpa using hasLaw_wait i
 
 /-- `R = 0.1` solves the Cramér–Lundberg equation `50 (M(R) - 1) - 125 R = 0`. -/
 theorem adjustment :

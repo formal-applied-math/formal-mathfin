@@ -465,7 +465,7 @@ theorem ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation
           ENNReal.ofReal_le_ofReal (hbound n _ ω (hstop n t ω)).2
   have hzero (n : ℕ) (t : ℝ≥0) : stoppedProcess M (exitTime B (n + 1)) t =ᵐ[P] 0 :=
     ae_eq_zero_of_martingale_of_variation_le (hmart n)
-      (fun t ω ↦ (hbound n _ ω (hstop n t ω)).1) (continuous_stoppedProcess hcont _)
+      (fun t ω ↦ (hbound n _ ω (hstop n t ω)).1) (fun ω ↦ (hcont ω).stoppedProcess _)
       (fun ω ↦ by
         change M (min ((0 : ℝ≥0) : WithTop ℝ≥0) (exitTime B (n + 1) ω)).untopA ω = 0
         rw [untopA_min_zero]

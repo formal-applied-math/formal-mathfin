@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -36,10 +36,10 @@ PDE solution is needed here.
 * `maturity_mem_exerciseGrid`: for `0 < δ`, the maturity `T` is an exercise-grid time.
 * `StoppingRule.roundUp_mem_grid`, `StoppingRule.le_roundUp`: for `0 < δ`, the rounded-up rule
   takes values in the grid and is never earlier than `θ`.
-* `StoppingRule.roundUp_time_tendsto`: as the step `gridStep n` shrinks, the rounded-up time of
-  each path tends to `θ.time ω`.
-* `expectedReward_roundUp_tendsto`: for measurable `W` with continuous paths, `0 ≤ K`, `0 ≤ r`,
-  `0 ≤ S`, the expected put reward at the rounded-up rules tends to that at `θ`.
+* `StoppingRule.roundUp_time_tendsto`: for positive meshes `δ n → 0`, the rounded-up time of each
+  path tends to `θ.time ω`.
+* `integral_roundUp_tendsto`: for bounded rewards which are right-continuous in time, the expected
+  reward at the rounded-up rules tends to that at `θ`.
 
 ## Tags
 
@@ -125,29 +125,48 @@ theorem _root_.MathFinLib.StoppingRule.roundUp_mem_grid (θ : StoppingRule 𝓕 
     (θ.roundUp hδ).time ω ∈ exerciseGrid T δ :=
   ((θ.toGridIndexRule hδ).toPhysicalRule_mem_grid hδ) ω
 
-theorem _root_.MathFinLib.StoppingRule.roundUp_time_tendsto (θ : StoppingRule 𝓕 T) (ω : Ω) :
-    Tendsto (fun n => (θ.roundUp (gridStep_pos n)).time ω) atTop (𝓝 (θ.time ω)) := by
-  have hh := (gridValue_time_tendsto θ ω).min (tendsto_const_nhds (x := T))
-  simpa only [StoppingRule.roundUp_time,min_eq_left (θ.le_horizon ω)] using hh
+theorem gridStep_tendsto_zero : Tendsto gridStep atTop (𝓝 0) := by
+  apply NNReal.tendsto_coe.mp
+  simpa only [gridStep,NNReal.coe_inv,NNReal.coe_add,NNReal.coe_natCast,NNReal.coe_one,
+    NNReal.coe_zero,Function.comp_def] using
+    (tendsto_inv_atTop_zero.comp
+      (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop))
 
-theorem expectedReward_roundUp_tendsto {P : Measure Ω} [IsProbabilityMeasure P]
-    {W : ℝ≥0 → Ω → ℝ} (hW : Measurable W.uncurry)
-    (hpaths : ∀ ω, Continuous (fun t => W t ω))
-    {K r q σ S : ℝ} (hK : 0 ≤ K) (hr : 0 ≤ r) (hS : 0 ≤ S) (θ : StoppingRule 𝓕 T) :
-    Tendsto (fun n => ∫ ω, putReward W K r q σ S (θ.roundUp (gridStep_pos n)).time ω ∂P)
-      atTop (𝓝 (∫ ω, putReward W K r q σ S θ.time ω ∂P)) := by
-  apply tendsto_integral_of_dominated_convergence (fun _ => K)
-  · intro n
-    exact (putReward_measurable hW K r q σ S
-        (θ.roundUp (gridStep_pos n)).measurable_time).aestronglyMeasurable
-  · exact integrable_const K
-  · intro n
-    apply Eventually.of_forall
-    intro ω
-    rw [Real.norm_eq_abs,abs_of_nonneg (putReward_nonneg W K r q σ S _ ω)]
-    exact putReward_le_strike W hK hr hS _ ω
-  · exact Eventually.of_forall (fun ω =>
-      ((putReward_time_continuous hpaths K r q σ S ω).tendsto (θ.time ω)).comp
-        (θ.roundUp_time_tendsto ω))
+theorem _root_.MathFinLib.StoppingRule.roundUp_time_tendsto (θ : StoppingRule 𝓕 T)
+    {δ : ℕ → ℝ≥0} (hδ : ∀ n, 0 < δ n) (hlim : Tendsto δ atTop (𝓝 0)) (ω : Ω) :
+    Tendsto (fun n => (θ.roundUp (hδ n)).time ω) atTop (𝓝 (θ.time ω)) := by
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds
+    (show Tendsto (fun n => θ.time ω+δ n) atTop (𝓝 (θ.time ω)) by
+      simpa only [add_zero] using tendsto_const_nhds.add hlim)
+    (fun n => θ.le_roundUp (hδ n) ω)
+  intro n
+  have hceil := mul_le_mul_of_nonneg_right
+    (Nat.ceil_lt_add_one (show (0 : ℝ≥0) ≤ θ.time ω/δ n from zero_le)).le
+    (show (0 : ℝ≥0) ≤ δ n from zero_le)
+  rw [add_mul,div_mul_cancel₀ _ (hδ n).ne',one_mul] at hceil
+  exact (min_le_left _ _).trans hceil
+
+/-- **Rounding a stopping rule up to a fine grid costs little.** Let the rewards `Z t`, `t ≤ T`, be
+measurable and bounded by `C`, and let `t ↦ Z t ω` be right-continuous on `[0, T]` for almost every
+`ω`. For positive meshes `δ n → 0` the expected reward of the rounded-up rules converges to that of
+the rule. -/
+theorem integral_roundUp_tendsto {P : Measure Ω} [IsProbabilityMeasure P] {Z : ℝ≥0 → Ω → ℝ} {C : ℝ}
+    (hZ : ∀ t ≤ T, Measurable (Z t)) (hC : ∀ t ≤ T, ∀ ω, |Z t ω| ≤ C)
+    (hpath : ∀ᵐ ω ∂P, ∀ t ≤ T, ContinuousWithinAt (fun s ↦ Z s ω) (Icc t T) t)
+    (θ : StoppingRule 𝓕 T) {δ : ℕ → ℝ≥0} (hδ : ∀ n, 0 < δ n) (hlim : Tendsto δ atTop (𝓝 0)) :
+    Tendsto (fun n ↦ ∫ ω, Z ((θ.roundUp (hδ n)).time ω) ω ∂P) atTop
+      (𝓝 (∫ ω, Z (θ.time ω) ω ∂P)) := by
+  refine tendsto_integral_of_dominated_convergence (fun _ ↦ C) (fun n ↦ ?_) (integrable_const C)
+    (fun n ↦ ae_of_all _ fun ω ↦
+      (Real.norm_eq_abs _).trans_le (hC _ ((θ.roundUp (hδ n)).le_horizon ω) _)) ?_
+  · have hm : Measurable fun p : ℕ × Ω ↦ Z (cappedGridTime T (δ n) p.1) p.2 :=
+      measurable_from_prod_countable_right fun i ↦
+        show Measurable (Z (cappedGridTime T (δ n) i)) from hZ _ (min_le_right _ _)
+    exact (hm.comp ((θ.toGridIndexRule (hδ n)).measurable_time.prodMk
+      measurable_id)).aestronglyMeasurable
+  · filter_upwards [hpath] with ω hω
+    exact (hω _ (θ.le_horizon ω)).tendsto.comp (tendsto_nhdsWithin_iff.2
+      ⟨θ.roundUp_time_tendsto hδ hlim ω, Eventually.of_forall fun n ↦
+        ⟨θ.le_roundUp (hδ n) ω, (θ.roundUp (hδ n)).le_horizon ω⟩⟩)
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

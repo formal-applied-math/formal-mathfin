@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Robert Martin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Robert Martin
+Authors: Robert Martin, axknxla
 -/
 module
 
@@ -22,8 +22,9 @@ exercise time. The possibly shorter last interval and maturity zero are included
   multiple of `δ` and capping at `T` returns `t`.
 * `StoppingRule.toGridIndexRule_time`: for `0 < δ` and a rule `θ` valued in the exercise grid,
   reading `θ` as a grid-index rule and back gives `θ.time`.
-* `gridValue_eq_discreteValue`: for `0 < δ`, the grid American put value is the discrete
-  `stoppingValue` of the grid reward on `cappedGridFiltration` with horizon `⌈T/δ⌉₊`.
+* `stoppingValue_valuedIn_exerciseGrid`: for `0 < δ` and any reward, the value over the rules valued
+  in the exercise grid is the discrete `stoppingValue` of the sampled reward on
+  `cappedGridFiltration` with horizon `⌈T/δ⌉₊`; `gridValue_eq_discreteValue` is the put.
 
 ## Tags
 
@@ -55,16 +56,14 @@ theorem _root_.MathFinLib.StoppingRule.toGridIndexRule_time (θ : StoppingRule �
     cappedGridTime T δ ((θ.toGridIndexRule hδ).time ω) = θ.time ω :=
   rounded_grid_time_eq hδ (hθ ω)
 
-/-- The put reward collected at the deterministic capped grid time `min (i*δ) T`. -/
-noncomputable def gridReward (W : ℝ≥0 → Ω → ℝ) (K r q σ S : ℝ) (T δ : ℝ≥0)
-    (i : ℕ) : Ω → ℝ :=
-  putRewardAt W K r q σ S (cappedGridTime T δ i)
-
-theorem gridValue_eq_discreteValue (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
-    (K r q σ S : ℝ) (hδ : 0 < δ) :
-    gridAmericanPutValue P 𝓕 W K r q σ S T δ =
-      stoppingValue P (cappedGridFiltration 𝓕 T δ) (gridReward W K r q σ S T δ) ⌈T/δ⌉₊ := by
-  unfold gridAmericanPutValue stoppingValue
+/-- **Stopping at the dates of the grid is stopping in discrete time.** For any reward `Z` and
+`0 < δ`, the value over the rules valued in `exerciseGrid T δ` is the discrete `stoppingValue` of
+the reward sampled at the capped grid times, for `cappedGridFiltration` and the horizon
+`⌈T/δ⌉₊`. -/
+theorem stoppingValue_valuedIn_exerciseGrid (P : Measure Ω) (Z : ℝ≥0 → Ω → ℝ) (hδ : 0 < δ) :
+    stoppingValue P 𝓕 Z T (StoppingRule.valuedIn 𝓕 T (exerciseGrid T δ)) =
+      stoppingValue P (cappedGridFiltration 𝓕 T δ) (fun i => Z (cappedGridTime T δ i)) ⌈T/δ⌉₊ := by
+  unfold stoppingValue
   congr 1
   ext v
   constructor
@@ -73,8 +72,19 @@ theorem gridValue_eq_discreteValue (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
     apply integral_congr_ae
     apply Eventually.of_forall
     intro ω
-    simp only [gridReward,← θ.toGridIndexRule_time hθ hδ ω]
+    simp only [θ.toGridIndexRule_time hθ hδ ω]
   · rintro ⟨η,-,rfl⟩
     exact ⟨η.toPhysicalRule hδ,η.toPhysicalRule_mem_grid hδ,rfl⟩
+
+/-- The put reward collected at the deterministic capped grid time `min (i*δ) T`. -/
+noncomputable def gridReward (W : ℝ≥0 → Ω → ℝ) (K r q σ S : ℝ) (T δ : ℝ≥0)
+    (i : ℕ) : Ω → ℝ :=
+  putRewardAt W K r q σ S (cappedGridTime T δ i)
+
+theorem gridValue_eq_discreteValue (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
+    (K r q σ S : ℝ) (hδ : 0 < δ) :
+    gridAmericanPutValue P 𝓕 W K r q σ S T δ =
+      stoppingValue P (cappedGridFiltration 𝓕 T δ) (gridReward W K r q σ S T δ) ⌈T/δ⌉₊ :=
+  stoppingValue_valuedIn_exerciseGrid P _ hδ
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

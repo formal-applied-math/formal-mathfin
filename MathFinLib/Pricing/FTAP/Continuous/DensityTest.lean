@@ -6,7 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLib.Pricing.FTAP.Continuous.PricingLaw
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 
 /-!
 # Testing uniqueness of a martingale law on densities
@@ -70,7 +70,7 @@ theorem trim_eq_of_martingales_of_continuous_versions
   have liftLaw {R : Measure Ω} [IsProbabilityMeasure R] (hr : R ≪ μ)
       (h : ∀ j, Martingale (fun t ↦ X j (min t T)) 𝓕 R) (i : J) :
       Martingale (fun t ↦ M.deflated i (min t T)) M.𝓕 R :=
-    (martingale_nullAugmentation_of_ac hr (h i)).congr_ae
+    (martingale_nullAugmentation_of_ac hr (h i)).congr
       (fun t ↦ (M.stronglyAdapted_deflated i _).mono (M.𝓕.mono (min_le_left _ _)))
       (fun t ↦ hr.ae_eq (hev i t).symm)
   have hxT (i) := martingale_min_of_martingale (hx i) T
@@ -86,7 +86,7 @@ theorem trim_eq_of_martingales_of_continuous_versions
   have hle : 𝓕 ≤ M.𝓕 := le_sup_left
   apply hu R hR.isProb D hD hRD
   intro i
-  exact martingale_smaller_filtration hle ((hR.martingale i).congr_ae
+  exact martingale_smaller_filtration hle ((hR.martingale i).congr
     (fun t ↦ ((hxT i).stronglyAdapted t).mono (hle t)) (fun t ↦ hr.ae_eq (hev i t)))
     (hxT i).stronglyAdapted
 

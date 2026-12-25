@@ -48,6 +48,10 @@ positive times up to the `n`-th one its norm is at most `n`.
   norm form a localizing sequence.
 * `norm_stoppedIndicator_hittingAfter_le`: the process stopped at such a time, and set to zero when
   it starts beyond the level, is bounded by the level.
+* `norm_stoppedProcess_hittingAfter_le`: the stopped process itself is bounded by the level, if it
+  starts there.
+* `le_hittingAfter_norm_of_forall_lt`: the hitting time of a level is at least `T` if the norm stays
+  below the level up to `T`.
 
 ## Tags
 
@@ -271,5 +275,30 @@ theorem norm_stoppedIndicator_hittingAfter_le {Ω ι E : Type*}
       exact mem_of_le_hittingAfter (isClosed_le continuous_norm continuous_const) hs (hc ω) h0 hu
   · rw [indicator_of_notMem h, norm_zero]
     exact hc₀
+
+/-- A continuous process stopped when its norm reaches the level `c` stays in the ball of radius
+`c`, if it starts there. -/
+theorem norm_stoppedProcess_hittingAfter_le {Ω ι E : Type*} [ConditionallyCompleteLinearOrderBot ι]
+    [TopologicalSpace ι] [OrderTopology ι] [DenselyOrdered ι] [SeminormedAddCommGroup E]
+    {S : ι → Ω → E} (hc : ∀ ω, Continuous fun t ↦ S t ω) {c : ℝ} {ω : Ω} (h0 : ‖S ⊥ ω‖ ≤ c)
+    (t : ι) : ‖stoppedProcess S (hittingAfter S {x | c ≤ ‖x‖} ⊥) t ω‖ ≤ c := by
+  have h := norm_stoppedIndicator_hittingAfter_le hc ((norm_nonneg _).trans h0) t ω
+  dsimp only at h
+  rw [stoppedProcess_indicator_comm] at h
+  by_cases hω : ω ∈ {ω | ⊥ < hittingAfter S {x | c ≤ ‖x‖} ⊥ ω}
+  · rwa [indicator_of_mem hω] at h
+  · have h1 : hittingAfter S {x | c ≤ ‖x‖} ⊥ ω = ⊥ := le_bot_iff.1 (not_lt.1 hω)
+    rwa [stoppedProcess, h1, min_eq_right bot_le]
+
+/-- If the norm of a continuous path is below the level `c` at all times up to `T`, the path does
+not reach the level before `T`. -/
+theorem le_hittingAfter_norm_of_forall_lt {Ω ι E : Type*} [ConditionallyCompleteLinearOrderBot ι]
+    [TopologicalSpace ι] [OrderTopology ι] [SeminormedAddCommGroup E] {S : ι → Ω → E} {ω : Ω}
+    (hc : Continuous fun t ↦ S t ω) {c : ℝ} {T : ι} (h : ∀ t ≤ T, ‖S t ω‖ < c) :
+    (T : WithTop ι) ≤ hittingAfter S {x | c ≤ ‖x‖} ⊥ ω := by
+  by_contra h1
+  obtain ⟨t, ht, hct⟩ := (hittingAfter_le_iff_of_isClosed
+    (isClosed_le continuous_const continuous_norm) hc _ _).1 (not_le.1 h1).le
+  exact (h t ht.2).not_ge hct
 
 end MeasureTheory

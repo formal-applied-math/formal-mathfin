@@ -347,7 +347,7 @@ private lemma IsGridSequence.tendsto_sum_time [NormedAddCommGroup E] [ProperSpac
         (hg.tendsto_min_cell_right (Real.toNNReal_pos.2 hr.1) (Real.toNNReal_le_iff_le_coe.2 hr.2))
       exact (hhc.tendsto (r, x r.toNNReal)).comp (tendsto_const_nhds.prodMk_nhds h1)
   have he : ∫ s in Ioc 0 t, f_t (s, x s) ∂timeMeasure = ∫ r in (0 : ℝ)..t, h (r, x r.toNNReal) := by
-    rw [ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval (g := fun s ↦ f_t (s, x s))]
+    rw [ItoIntegralL2.timeMeasure_Ioc_eq_interval (g := fun s ↦ f_t (s, x s))]
     refine intervalIntegral.integral_congr fun r hr ↦ ?_
     rw [uIcc_of_le t.coe_nonneg] at hr
     simp only [hht hr, Real.coe_toNNReal _ hr.1]

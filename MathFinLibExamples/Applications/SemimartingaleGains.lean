@@ -65,7 +65,7 @@ theorem stock_decomposition (hBm : Martingale B 𝓕 P) (hBc : ∀ ω, Continuou
       (fun t _ ↦ μ * t) := by
   have hm := martingale_stoppedProcess_of_zero hBm hBc hB0 hτ
   have hc (ω : Ω) : Continuous fun t ↦ (σ • stoppedProcess B τ) t ω :=
-    (continuous_stoppedProcess hBc τ ω).const_smul σ
+    ((hBc ω).stoppedProcess τ).const_smul σ
   have h0 (ω : Ω) : (σ • stoppedProcess B τ) 0 ω = 0 := by
     simp only [Pi.smul_apply, stoppedProcess, untopA_min_zero, hB0, smul_zero]
   have hinc (a : ℝ) (ha : 0 ≤ a) : IsIncreasingProcess 𝓕 fun t (_ : Ω) ↦ a * (t : ℝ) :=

@@ -83,7 +83,7 @@ theorem posSemidef_cauchySchwarz (hpsd : Sig.PosSemidef) (x y : ι → ℝ) :
     rw [hB]; simpa using hpsd.dotProduct_mulVec_nonneg u
   have hCS := LinearMap.BilinForm.apply_mul_apply_le_of_forall_zero_le (Matrix.toBilin' Sig) hs x y
   rw [hB, hB, hB, hB,
-    dotProduct_mulVec_symm_comm (isHermitian_iff_isSymm.mp hpsd.isHermitian) y x] at hCS
+    (isHermitian_iff_isSymm.mp hpsd.isHermitian).dotProduct_mulVec_comm (x := y) (y := x)] at hCS
   rw [← Real.sqrt_mul (hs x |>.trans_eq (hB x x)), ← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (by nlinarith [hCS])
 
@@ -130,7 +130,7 @@ theorem pricedReturn_le_of_kkt {κ : Type*} [Fintype κ]
     intro z
     have h2 : z ⬝ᵥ (-μ + t₁ • Sig *ᵥ x1) = z ⬝ᵥ (-∑ k, u k • a k) := by rw [hstat]
     rw [dotProduct_add, dotProduct_neg, dotProduct_comm z μ, dotProduct_smul,
-      dotProduct_mulVec_symm_comm hC z x1, dotProduct_neg, dotProduct_sum] at h2
+      hC.dotProduct_mulVec_comm (x := z) (y := x1), dotProduct_neg, dotProduct_sum] at h2
     have h3 : ∀ k, z ⬝ᵥ (u k • a k) = u k * (a k ⬝ᵥ z) := by
       intro k
       rw [dotProduct_smul, dotProduct_comm z (a k)]

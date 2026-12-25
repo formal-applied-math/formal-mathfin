@@ -193,7 +193,7 @@ theorem setIntegral_stopped_exp_eq (hadapt : StronglyAdapted 𝓕 M)
   setIntegral_exp_eq (isSlowClock_stoppedProcess _)
     (martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2 n).1
     (martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2 n).2
-    (abs_stoppedProcess_exitTime_le hcont hM0 n) (continuous_stoppedProcess hcont _) a hst hS
+    (abs_stoppedProcess_exitTime_le hcont hM0 n) (fun ω ↦ (hcont ω).stoppedProcess _) a hst hS
 
 /-! ### The limit `n → ∞` -/
 
@@ -222,7 +222,7 @@ theorem integral_sq_stopped_exp_le (hadapt : StronglyAdapted 𝓕 M)
           Real.exp (2 * a * (Mρ n) r ω - (2 * a) ^ 2 * (Aρ n) r ω / 2) ∂P := by
         refine integral_mono_of_nonneg (.of_forall fun ω ↦ sq_nonneg _)
           (((martingale_exp (isSlowClock_stoppedProcess (exitTime M (n + 1))) hmart.1 hmart.2
-            (abs_stoppedProcess_exitTime_le hcont hM0 n) (continuous_stoppedProcess hcont _)
+            (abs_stoppedProcess_exitTime_le hcont hM0 n) (fun ω ↦ (hcont ω).stoppedProcess _)
             (2 * a)).integrable r).const_mul _) (.of_forall fun ω ↦ ?_)
         beta_reduce
         rw [sq, ← Real.exp_add, ← Real.exp_add]
@@ -246,7 +246,7 @@ theorem tendsto_setIntegral_stopped_exp (hadapt : StronglyAdapted 𝓕 M)
   have hmart := martingale_stoppedProcess_exitTime hadapt hcont hM0 hM hM2
   have hexp (n : ℕ) (b : ℝ) := martingale_exp (isSlowClock_stoppedProcess
     (exitTime M (n + 1))) (hmart n).1 (hmart n).2 (abs_stoppedProcess_exitTime_le hcont hM0 n)
-    (continuous_stoppedProcess hcont _) b
+    (fun ω ↦ (hcont ω).stoppedProcess _) b
   have hf (n : ℕ) : Measurable fun ω ↦ Real.exp (a * (Mρ n) r ω - a ^ 2 * (Aρ n) r ω / 2) :=
     (((hexp n a).stronglyAdapted r).mono (𝓕.le r)).measurable
   have hbd (n : ℕ) (ω : Ω) : |Real.exp (a * (Mρ n) r ω - a ^ 2 * (Aρ n) r ω / 2)|
