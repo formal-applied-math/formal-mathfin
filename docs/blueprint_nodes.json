@@ -11889,4 +11889,34 @@
   "latexEnv": "theorem",
   "label": "thm:esscher-emm-levy",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionEsscherProcess.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/Jumps/JumpDiffusionEsscherProcess.lean"},
+ {"uses":
+  ["thm:burkholder-davis-gundy",
+   "def:brownian-motion",
+   "def:filtered-brownian-motion",
+   "def:ito-differential",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:sde-solution-map",
+   "thm:sde-lipschitz-solution",
+   "def:brownian-family",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "thm:ito-process-local-martingale-iff-zero-drift",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:full-horizon-ito-integral",
+   "thm:ito-product-rule",
+   "def:ito-integral-clm",
+   "thm:stopped-local-ito-energy"],
+  "title": "The solution of an SDE is differentiable in its starting point",
+  "text":
+  "Let $b(t,x)$ and $\\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,\n  bounded at $x = 0$, Lipschitz and twice differentiable in $x$ with Lipschitz first derivatives.\n  Bounded continuous derivatives of the orders one and two are enough\n  (`isTwiceDifferentiableCoeff_of_contDiff`). There are finitely many states and a finite Brownian\n  family $B$ with continuous paths, on a filtration that contains the null sets at time zero. Then\n  $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ has solutions $X^x$ from all points $x$ such that, on every\n  path and for every $t$, $x \\mapsto X^x_t$ is continuously differentiable. The derivative $Y^x$\n  solves $dY = b'(t,X^x)Y\\,dt + \\sigma'(t,X^x)Y\\,dB$, $Y_0 = 1$, and\n  $E\\sup_{t\\le T}\\|Y^x_t\\|^p$ is bounded uniformly in $x$ for every $p > 0$\n  (`IsTangentFlow.exists_lintegral_runningSup_rpow_le`). In every $L^p$, uniformly on $[0,T]$,\n  $x \\mapsto Y^x$ is differentiable, and its derivative solves the twice linearised equation. The\n  second derivative is not a derivative on paths, and no flow in two times is stated.",
+  "name":
+  "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow",
+  "module": "MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative",
+  "line": 628,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:sde-flow-derivative",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FlowSecondDerivative.lean"}]

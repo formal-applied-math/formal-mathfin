@@ -560,6 +560,49 @@ dividends of a firm that is closed when its surplus is used up, if the cap on th
 compared with the risk. It also has the value of every constant rate, and a firm for which the full
 rate is not the best. The best policy for a large cap is not proved.
 
+### The solution of an equation is differentiable in its starting point (2026-12-25)
+
+Two new `full` entries in benchmarks/stochastic_calculus.json, `sc-sde-flow-derivative` and
+`sc-sde-mean-derivative-start`. Modules:
+[`ContinuousFlow`](../MathFinLib/Probability/Brownian/SDE/ContinuousFlow.lean),
+[`FlowDerivative`](../MathFinLib/Probability/Brownian/SDE/FlowDerivative.lean),
+[`FlowSecondDerivative`](../MathFinLib/Probability/Brownian/SDE/FlowSecondDerivative.lean) and
+[`ScalarFlow`](../MathFinLib/Probability/Brownian/SDE/ScalarFlow.lean) for one real state, on the
+moments in [`LpEstimate`](../MathFinLib/Probability/Brownian/SDE/LpEstimate.lean) and the calculus in
+[`EveryLp`](../MathFinLib/Probability/Analysis/EveryLp.lean) and
+[`FiniteDimensionalCalculus`](../MathFinLib/Probability/Analysis/FiniteDimensionalCalculus.lean).
+Blueprint: `thm:sde-flow-derivative`, which was a frontier node.
+
+Proved for `dX = b(t,X) dt + σ(t,X) dB` with finitely many states and a finite Brownian family with
+continuous paths, the coefficients jointly measurable and bounded at `x = 0` on each `[0, T]`. Where
+solutions are constructed, the filtration contains the null sets at time zero.
+
+- If the coefficients are Lipschitz in the state, there are solutions `X^x` from all points `x` such
+  that `x ↦ X^x` is continuous on every path
+  (`MathFinLib.FilteredIto.IsLipschitzCoeff.exists_continuous_solutions`).
+- If they are moreover differentiable in the state with Hölder continuous derivatives, `x ↦ X^x_t` is
+  continuously differentiable on every path, and the derivative `Y^x` solves the linearised equation
+  (`MathFinLib.FilteredIto.IsHolderDifferentiableCoeff.exists_isSDEFlow_hasFDerivAt`). Its moments of
+  every order are bounded uniformly in `x`
+  (`MathFinLib.FilteredIto.IsTangentFlow.exists_lintegral_runningSup_rpow_le`).
+- If the derivatives of the coefficients are differentiable and Lipschitz, `x ↦ Y^x` is
+  differentiable in every `Lᵖ`, uniformly on `[0, T]`, and the derivative solves the twice linearised
+  equation
+  (`MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow`).
+  Bounded continuous derivatives of the orders one and two are enough
+  (`MathFinLib.FilteredIto.isTwiceDifferentiableCoeff_of_contDiff`).
+- For Lipschitz coefficients that are differentiable in the state, and `g` differentiable and
+  Lipschitz, the derivative of `x ↦ E g(X^x_T)` is `E g'(X^x_T) ∘ Y^x_T`
+  (`MathFinLib.FilteredIto.IsTangentFlow.hasFDerivAt_integral_comp`). For one real state it is the
+  number `E g'(X^x_T) Y^x_T` (`MathFinLib.FilteredIto.IsTangentFlow.hasDerivAt_integral_comp`).
+
+The example `PathwiseDelta` gives the delta of a smooth payoff in a local volatility model without a
+closed formula, as a mean along the same simulated paths as the price.
+
+Not proved: that the second derivative exists on every path, the composition property of the flow in
+two times, that the flow is invertible, the case of derivatives that are Hölder continuous only on
+compact sets, and the delta of a payoff with a kink.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration

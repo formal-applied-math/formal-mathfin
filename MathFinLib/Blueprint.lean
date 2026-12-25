@@ -443,6 +443,7 @@ import MathFinLib.Models.StochVol.SABR.RightTail
 import MathFinLib.Probability.Brownian.SDE.LipschitzSolution
 import MathFinLib.Probability.Brownian.SDE.HolderSolution
 import MathFinLib.Probability.Brownian.SDE.FeynmanKac
+import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Probability.Brownian.SDE.VolterraEquation
 import MathFinLib.Pricing.DiffusionMarket
@@ -6343,7 +6344,8 @@ attribute [blueprint "thm:sde-solution-map"
   on every space of a given universe, for every filtration and from every start.
   For every start $y$ known at time zero, $F(y, B)$ is almost surely the path of a solution from
   $y$, on the filtration with the null sets added. No moment of the starts is assumed. Continuity
-  of $F$ in the start is not claimed. -/)]
+  of $F$ in the start is not claimed. Solutions from all points that are continuous in the point on
+  every path are given by `IsLipschitzCoeff.exists_continuous_solutions`. -/)]
   MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap
 
 attribute [blueprint "def:sde-transition-kernel"
@@ -6372,6 +6374,24 @@ attribute [blueprint "thm:sde-markov"
   of paths depends continuously on a deterministic start (`continuous_integral_solutionKernel`).
   The times are fixed; the strong Markov property is not part of it. -/)]
   MathFinLib.FilteredIto.SolvesSDE.condExp_eq
+
+attribute [blueprint "thm:sde-flow-derivative"
+  (title := "The solution of an SDE is differentiable in its starting point")
+  (uses := ["def:ito-differential", "thm:sde-solution-map", "thm:sde-lipschitz-solution",
+    "thm:burkholder-davis-gundy"])
+  (statement := /-- Let $b(t,x)$ and $\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,
+  bounded at $x = 0$, Lipschitz and twice differentiable in $x$ with Lipschitz first derivatives.
+  Bounded continuous derivatives of the orders one and two are enough
+  (`isTwiceDifferentiableCoeff_of_contDiff`). There are finitely many states and a finite Brownian
+  family $B$ with continuous paths, on a filtration that contains the null sets at time zero. Then
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ has solutions $X^x$ from all points $x$ such that, on every
+  path and for every $t$, $x \mapsto X^x_t$ is continuously differentiable. The derivative $Y^x$
+  solves $dY = b'(t,X^x)Y\,dt + \sigma'(t,X^x)Y\,dB$, $Y_0 = 1$, and
+  $E\sup_{t\le T}\|Y^x_t\|^p$ is bounded uniformly in $x$ for every $p > 0$
+  (`IsTangentFlow.exists_lintegral_runningSup_rpow_le`). In every $L^p$, uniformly on $[0,T]$,
+  $x \mapsto Y^x$ is differentiable, and its derivative solves the twice linearised equation. The
+  second derivative is not a derivative on paths, and no flow in two times is stated. -/)]
+  MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow
 
 attribute [blueprint "thm:markov-state-price"
   (title := "The price is a function of the state")

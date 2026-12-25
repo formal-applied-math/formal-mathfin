@@ -74,31 +74,31 @@ the [bibliography](references.bib) credits the mathematical sources.
   motion with a first application to its first-passage times, its law of the iterated logarithm,
   complete mixability of the uniform laws on a parallelotope and on a triangle, the closed form for
   the perpetual American put, the worst-case value-at-risk of a sum attained by complete mixability,
-  the formalization of Strassen's
-  theorem and of Liu's Kellerer theorem for the raw filtration in finite dimension, the L¹-L^∞
-  duality for the robust multi-period binomial model, the SABR model absorbed at zero with its right
-  tail, optimal portfolios and no arbitrage in one period, the representation of convex risk
-  measures with the least penalty, superhedging and the optional decomposition in discrete time on
-  any probability space, the stochastic integral of semimartingales with jumps with its covariation,
-  Itô's formula and the stochastic exponential, the vector stochastic integral of integrands that
-  are not locally bounded with the theorems of Émery, Mémin, and Bichteler and Dellacherie,
-  predictable compensators, projections and brackets, the theorem of Girsanov and Meyer, the Esscher
-  measure of a jump-diffusion process, the decomposition of Galtchouk, Kunita and Watanabe,
-  stochastic differential equations driven by semimartingales with their stability, the fundamental theorem of Delbaen and Schachermayer for
-  prices with jumps of any size with its superhedging duality, the optional decomposition and the
-  second fundamental theorem through stochastic integrals for the same prices, utility maximisation
-  by duality in incomplete markets (Kramkov and Schachermayer) and its robust version (Schied and
-  Wu), exponential hedging by duality with relative entropy and the local martingale law of least
-  entropy, Lipschitz backward stochastic differential equations with their comparison theorem and
-  stochastic differential utility, backward equations of quadratic growth with exponential utility
-  under trading constraints, the representation of integrable claims and local martingales as
-  Brownian integrals, Itô's formula for predictable coefficients with the change of numéraire
-  for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation on
-  a finite and on an infinite horizon, with Merton's portfolio problem, the early-exercise premium
-  of the American put with the integral equation of its boundary, the limit of the American put
-  price on the binomial tree, the equilibrium of Kyle's model with several auctions, the
-  Rubinstein–Reiner and Heynen–Kat barrier formulas as prices, default times with a random intensity
-  and the Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
+  the formalization of Strassen's theorem and of Liu's Kellerer theorem for the raw filtration in
+  finite dimension, the L¹-L^∞ duality for the robust multi-period binomial model, the SABR model
+  absorbed at zero with its right tail, optimal portfolios and no arbitrage in one period, the
+  representation of convex risk measures with the least penalty, superhedging and the optional
+  decomposition in discrete time on any probability space, the stochastic integral of
+  semimartingales with jumps with its covariation, Itô's formula and the stochastic exponential, the
+  vector stochastic integral of integrands that are not locally bounded with the theorems of Émery,
+  Mémin, and Bichteler and Dellacherie, predictable compensators, projections and brackets, the
+  theorem of Girsanov and Meyer, the Esscher measure of a jump-diffusion process, the decomposition
+  of Galtchouk, Kunita and Watanabe, stochastic differential equations driven by semimartingales
+  with their stability, the fundamental theorem of Delbaen and Schachermayer for prices with jumps
+  of any size with its superhedging duality, the optional decomposition and the second fundamental
+  theorem through stochastic integrals for the same prices, utility maximisation by duality in
+  incomplete markets (Kramkov and Schachermayer) and its robust version (Schied and Wu), exponential
+  hedging by duality with relative entropy and the local martingale law of least entropy, Lipschitz
+  backward stochastic differential equations with their comparison theorem and stochastic
+  differential utility, backward equations of quadratic growth with exponential utility under
+  trading constraints, the representation of integrable claims and local martingales as Brownian
+  integrals, Itô's formula for predictable coefficients with the change of numéraire for
+  self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation on a
+  finite and on an infinite horizon, with Merton's portfolio problem, the early-exercise premium of
+  the American put with the integral equation of its boundary, the limit of the American put price
+  on the binomial tree, the equilibrium of Kyle's model with several auctions, the Rubinstein–Reiner
+  and Heynen–Kat barrier formulas as prices, default times with a random intensity and the
+  Cox–Ingersoll–Ross bond price as an expectation, Doob's representation of continuous local
   martingales with Lévy's characterization of a Brownian family, Lipschitz stochastic equations on a
   filtered space, the Yamada–Watanabe theorem, the Markov property of Lipschitz stochastic
   equations, the solution notion of a stochastic Volterra equation, the exponential ruin bound for
@@ -108,10 +108,11 @@ the [bibliography](references.bib) credits the mathematical sources.
   with the limit of the path of the binomial tree, the optimal dividend problem of several insurers
   with a free boundary on which waiting is the only optimal control, pathwise uniqueness for
   diffusions in the unit ball with any mean reversion, the Burkholder–Davis–Gundy inequalities for
-  continuous local martingales with the moments of Itô integrals, Poisson processes from exponential
-  waiting times, the existence of Poisson random measures with their Laplace functional and jump
-  counts, and Lean proofs of uniqueness for the Zakai equation with a singular control, of one Snell
-  envelope for a nondominated family of laws, and of Schrödinger potentials for the joint
+  continuous local martingales with the moments of Itô integrals, the differentiability of the
+  solution of a stochastic differential equation in its starting point, Poisson processes from
+  exponential waiting times, the existence of Poisson random measures with their Laplace functional
+  and jump counts, and Lean proofs of uniqueness for the Zakai equation with a singular control, of
+  one Snell envelope for a nondominated family of laws, and of Schrödinger potentials for the joint
   calibration to SPX and VIX (the first public written accounts of these three are Zhouding Liu's).
 
 Each module's header names its authors.

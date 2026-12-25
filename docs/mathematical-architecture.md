@@ -184,6 +184,10 @@ Lipschitz equation are Markov, with a transition law that is a Mathlib kernel
 (`SolvesSDE.condExp_eq`, `transitionKernel`, `Probability/Brownian/SDE/LipschitzMarkov.lean`). So
 when assets and rate are functions of time and state, the price at a date `s` of a contract with
 integrable cash flows that pays at fixed dates and observes from `s` on is a function of the state at `s` (`Pricing/MarkovMarket.lean`).
+If the coefficients of a Lipschitz equation also have bounded continuous derivatives of the orders one
+and two in the state, it has solutions that are continuously differentiable in the starting point on
+every path and twice differentiable in every `Lᵖ`, and the derivatives solve the linearised equations
+(`Probability/Brownian/SDE/FlowSecondDerivative.lean`).
 
 A stochastic Volterra equation, in which the coefficients also depend on the time at which the
 equation is read, has its solution notion in `IsVolterraSolution`
