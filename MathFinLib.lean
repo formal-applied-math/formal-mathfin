@@ -369,6 +369,8 @@ public import MathFinLib.Probability.Brownian.SDE.ScalarFlow
 -- The solution of the Feynman–Kac equation is constructed
 public import MathFinLib.Probability.Analysis.EveryLpLimit
 public import MathFinLib.Probability.Brownian.SDE.FlowDependence
+public import MathFinLib.Probability.Brownian.SDE.SolutionMean
+public import MathFinLib.Probability.Brownian.SDE.KolmogorovBackward
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood
