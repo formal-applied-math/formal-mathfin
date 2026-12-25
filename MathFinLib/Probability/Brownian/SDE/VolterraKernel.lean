@@ -158,7 +158,8 @@ theorem isVolterraKernel_rpow {H : ℝ} (hH : 0 < H) (hH2 : H ≤ 1 / 2) :
   simp only [hsq]
   rw [← ofReal_integral_eq_lintegral_ofReal hint (ae_of_all _ fun _ ↦ sq_nonneg _),
     integral_sq_rpow_kernel hH h, div_eq_inv_mul, ENNReal.ofReal_mul (by positivity),
-    ← ENNReal.ofReal_rpow_of_nonneg h.2 (by linarith), ENNReal.ofReal_coe_nnreal]
+    ← ENNReal.ofReal_rpow_of_nonneg (NNReal.coe_nonneg h) (by linarith : (0 : ℝ) ≤ 2 * H),
+    ENNReal.ofReal_coe_nnreal]
   rfl
 
 end MathFinLib.FilteredIto
