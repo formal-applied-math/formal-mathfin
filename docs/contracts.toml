@@ -169,8 +169,8 @@ class = "linear"
 pays = "S_T − F at T"
 status = ["W"]
 lean = ["MathFinLib.Contracts.forward"]
-library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.Market.price_forward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula"]
-have = "Forward value under the martingale law, storage carry, Schwartz futures and bond-forward cash-and-carry"
+library = ["MathFinLib.Contracts.value_forward_of_martingale", "MathFinLib.storageForward_from_no_arbitrage", "MathFinLib.schwartzFuturesPrice_eq_integral", "MathFinLib.Market.price_forward_eq_zero_iff", "MathFinLib.bondForwardDeliveryPrice_eq_formula", "MathFinLib.Contracts.value_forward_eq_zero_iff_of_integral"]
+have = "Forward value under the martingale law, storage carry, Schwartz futures and bond-forward cash-and-carry; the forward strike read from one call–put pair"
 targets = "F = S₀e^{(r−q)T} as a market theorem with the carry leg; the Schwartz forward curve"
 nodes = ["thm:put-call-parity", "thm:schwartz-commodity-futures"]
 
@@ -228,8 +228,8 @@ class = "european"
 pays = "(K − S_T)⁺"
 status = ["W"]
 lean = ["MathFinLib.Contracts.europeanPut", "MathFinLib.Contracts.europeanPutPayoff", "MathFinLib.cumDividendPut"]
-library = ["MathFinLib.Contracts.value_europeanCall_eq_put_add_forward"]
-have = "`value_europeanCall_eq_put_add_forward`"
+library = ["MathFinLib.Contracts.value_europeanCall_eq_put_add_forward", "MathFinLib.Contracts.value_europeanPut_ge_of_integral", "MathFinLib.Contracts.value_europeanPut_ge_of_yield_martingale"]
+have = "`value_europeanCall_eq_put_add_forward`; the lower bounds, with and without a dividend yield"
 targets = "—"
 nodes = ["thm:put-call-parity"]
 
@@ -636,9 +636,9 @@ name = "American put"
 class = "exercise"
 pays = "(K − S_t)⁺ at a chosen t ≤ T"
 status = ["X"]
-library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money", "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff"]
+library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money", "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff", "MathFinLib.americanPrice_call_sub_put_mem_Icc"]
 modules = ["MathFinLib.Probability.Discrete.SnellDuality"]
-have = "`americanPutValue` and its boundary tower, the total-return market price, the early-exercise premium as an integral, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`; the price in the Cox–Ross–Rubinstein trees converges to the Black–Scholes price"
+have = "`americanPutValue` and its boundary tower, the total-return market price, the early-exercise premium as an integral, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`; the price in the Cox–Ross–Rubinstein trees converges to the Black–Scholes price; American put–call parity bounds in the binomial tree"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
 nodes = ["thm:binomial-american-market", "thm:crr-american-put-limit", "frontier:thm:american-put-superhedging-price"]
 
@@ -649,8 +649,8 @@ name = "American call"
 class = "exercise"
 pays = "(S_t − K)⁺"
 status = ["X"]
-library = ["MathFinLib.americanCallPrice_eq_binomialPrice"]
-have = "`americanCallPrice_eq_binomialPrice` (binomial)"
+library = ["MathFinLib.americanCallPrice_eq_binomialPrice", "MathFinLib.americanPrice_call_sub_put_mem_Icc"]
+have = "`americanCallPrice_eq_binomialPrice` (binomial); American put–call parity bounds (binomial)"
 targets = "Merton 1973: no early exercise in every market whose deflated stock is a martingale and whose rate is ≥ 0 (a trunk theorem, not a tree fact)"
 nodes = ["def:american-price"]
 
@@ -661,8 +661,8 @@ name = "Bermudan option"
 class = "exercise"
 pays = "exercise at t₁ < … < tₙ"
 status = ["V"]
-library = ["MathFinLib.bermudanPrice", "MathFinLib.binomialPrice_le_bermudanPrice_le_americanPrice", "MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_stoppingValue_exerciseGrid"]
-have = "`bermudanPrice`, `binomialPrice_le_bermudanPrice_le_americanPrice`; Bermudan → American as the grid refines, for bounded discounted payoffs with right-continuous paths (`tendsto_stoppingValue_exerciseGrid`)"
+library = ["MathFinLib.bermudanPrice", "MathFinLib.binomialPrice_le_bermudanPrice_le_americanPrice", "MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_stoppingValue_exerciseGrid", "MathFinLib.bermudanPrice_call_sub_put_mem_Icc"]
+have = "`bermudanPrice`, `binomialPrice_le_bermudanPrice_le_americanPrice`; Bermudan → American as the grid refines, for bounded discounted payoffs with right-continuous paths (`tendsto_stoppingValue_exerciseGrid`); put–call parity bounds in the binomial tree"
 targets = "European ≤ Bermudan ≤ American in every market"
 nodes = ["def:snell-envelope", "thm:bermudan-approximation"]
 
