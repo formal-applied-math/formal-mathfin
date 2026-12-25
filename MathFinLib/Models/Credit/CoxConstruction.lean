@@ -230,21 +230,16 @@ theorem defaultTime_eq_coxDefaultTime {h : ℝ → ℝ} (hh : Continuous h) (hpo
     (hdiv : Tendsto (cumHazard h) atTop atTop) (hξ : 0 ≤ ξ ω) :
     defaultTime (fun t _ ↦ cumHazard h t) ξ ω
       = ((coxDefaultTime h ξ ω).toNNReal : WithTop ℝ≥0) := by
-  have hinj := cumHazard_strictMono hh hpos
-  obtain ⟨s, hs, hsξ⟩ := cumHazard_surjOn_Ici hh hpos hdiv _ hξ
-  have hinv : coxDefaultTime h ξ ω = s := by
-    rw [coxDefaultTime, ← hsξ]
-    exact Function.leftInverse_invFun hinj.injective s
   have hc := cumHazard_continuous hh
   have hτ (t : ℝ≥0) := lt_defaultTime_iff (Λ := fun t _ ↦ cumHazard h t) (ξ := ξ) (ω := ω)
-    (fun a b hab ↦ hinj.monotone (NNReal.coe_le_coe.2 hab))
+    (fun a b hab ↦ (cumHazard_strictMono hh hpos).monotone (NNReal.coe_le_coe.2 hab))
     (fun t ↦ (hc.comp NNReal.continuous_coe).continuousWithinAt) t
-  rw [hinv]
   refine eq_of_forall_lt_iff fun a ↦ ?_
   induction a with
   | top => exact iff_of_false not_top_lt not_top_lt
   | coe t =>
-    rw [hτ, ← hsξ, hinj.lt_iff_lt, WithTop.coe_lt_coe, Real.lt_toNNReal_iff_coe_lt]
+    rw [hτ, WithTop.coe_lt_coe, Real.lt_toNNReal_iff_coe_lt, ← not_le, ← not_le,
+      coxDefaultTime_le_iff hh hpos hdiv hξ]
 
 end DefaultTime
 

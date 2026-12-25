@@ -106,6 +106,7 @@ quotes = [
   "MathFinLib.DeFi.internalPrice",
   "MathFinLib.DeFi.spotPrice",
   "MathFinLib.DeFi.tickPrice",
+  "MathFinLib.VannaVolga.price",  # a dealer's mark by the vanna-volga rule
   "MathFinLib.quoteConstA",
   "MathFinLib.quoteConstB",
 ]
@@ -174,6 +175,11 @@ risk_exposures = [
 # Early exercise premium above the unclipped payoff.
 difference = [
   "MathFinLib.BlackScholes.AmericanPut.Stopping.canonicalIntrinsicPremium",
+]
+
+# A spot derivative, less the premium in units of the foreign currency.
+sensitivities = [
+  "MathFinLib.fxPremiumIncludedDelta",
 ]
 
 # Premium cash flows and their accrued balance before valuation.
@@ -302,6 +308,12 @@ target = "MathFinLib.Market.americanPrice"
 [[device]]
 name = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue"
 instance = "MathFinLib.BlackScholes.AmericanPut.Stopping.aeStoppingValue_eq"
+target = "MathFinLib.stoppingValue"
+
+# The backward recursion of a walk with independent increments.
+[[device]]
+name = "MathFinLib.walkStoppingValue"
+instance = "MathFinLib.stoppingValue_eq_walkStoppingValue"
 target = "MathFinLib.stoppingValue"
 
 [[device]]

@@ -593,8 +593,11 @@ name = "One-touch and no-touch"
 class = "continuous-path"
 pays = "1 at τ_B; 1{τ_B > T} at T"
 status = ["E", "H", "P"]
-targets = "the first-passage law; at zero rates the one-touch is twice the digital"
-nodes = ["thm:reflection-principle"]
+library = ["MathFinLib.Contracts.BlackScholes.value_noTouch", "MathFinLib.Contracts.BlackScholes.value_oneTouch", "MathFinLib.Contracts.BlackScholes.price_exDividend_oneTouch_of_isPricingMeasure", "MathFinLib.Contracts.Binomial.price_oneTouch_of_isPricingMeasure", "MathFinLib.Contracts.Binomial.tendsto_crr_price_oneTouch"]
+modules = ["MathFinLib.Models.BlackScholes.BarrierClaimPrice", "MathFinLib.Models.Binomial.BarrierMarket", "MathFinLib.Models.Binomial.CRRInvariance"]
+have = "One unit at `T` if the barrier is reached, or is not reached, on `[0, t₁]`, `t₁ ≤ T`, as a `BarrierClaim` on an asset with constant volatility and rate: closed forms in both directions, the one-touch under every pricing measure, also with a constant dividend yield. In the binomial market the one-touch with an upper barrier is `upAndIn` on the payoff 1, and its prices in the Cox–Ross–Rubinstein trees converge to the Black–Scholes price"
+targets = "Payment when the barrier is hit; the price of the no-touch under every pricing measure"
+nodes = ["thm:reflection-principle", "thm:barrier-image-payoff", "thm:crr-one-touch-limit"]
 
 [[contract]]
 n = 44
@@ -633,11 +636,11 @@ name = "American put"
 class = "exercise"
 pays = "(K − S_t)⁺ at a chosen t ≤ T"
 status = ["X"]
-library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money"]
+library = ["MathFinLib.BlackScholes.AmericanPut.Stopping.americanPutValue", "MathFinLib.Contracts.BlackScholes.americanPrice_eq_price_europeanPut_add_premium", "MathFinLib.americanPrice_eq_snellEnvelope", "MathFinLib.Contracts.Binomial.price_europeanPut_lt_americanPrice_of_deep_in_the_money", "MathFinLib.Contracts.tendsto_americanPrice_crrMarket_europeanPutPayoff"]
 modules = ["MathFinLib.Probability.Discrete.SnellDuality"]
-have = "`americanPutValue` and its boundary tower, the total-return market price, the early-exercise premium as an integral, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`"
+have = "`americanPutValue` and its boundary tower, the total-return market price, the early-exercise premium as an integral, `americanPrice_eq_snellEnvelope`, `price_europeanPut_lt_americanPrice_of_deep_in_the_money`, `SnellDuality`; the price in the Cox–Ross–Rubinstein trees converges to the Black–Scholes price"
 targets = "price = Snell envelope = superhedging price; one object for the four American prices"
-nodes = ["thm:binomial-american-market", "frontier:thm:american-put-superhedging-price"]
+nodes = ["thm:binomial-american-market", "thm:crr-american-put-limit", "frontier:thm:american-put-superhedging-price"]
 
 [[contract]]
 n = 48
@@ -658,10 +661,10 @@ name = "Bermudan option"
 class = "exercise"
 pays = "exercise at t₁ < … < tₙ"
 status = ["V"]
-library = ["MathFinLib.bermudanPrice", "MathFinLib.binomialPrice_le_bermudanPrice_le_americanPrice"]
-have = "`bermudanPrice`, `binomialPrice_le_bermudanPrice_le_americanPrice`"
-targets = "European ≤ Bermudan ≤ American in every market; Bermudan → American as the grid refines"
-nodes = ["def:snell-envelope"]
+library = ["MathFinLib.bermudanPrice", "MathFinLib.binomialPrice_le_bermudanPrice_le_americanPrice", "MathFinLib.BlackScholes.AmericanPut.Stopping.tendsto_stoppingValue_exerciseGrid"]
+have = "`bermudanPrice`, `binomialPrice_le_bermudanPrice_le_americanPrice`; Bermudan → American as the grid refines, for bounded discounted payoffs with right-continuous paths (`tendsto_stoppingValue_exerciseGrid`)"
+targets = "European ≤ Bermudan ≤ American in every market"
+nodes = ["def:snell-envelope", "thm:bermudan-approximation"]
 
 [[contract]]
 n = 50

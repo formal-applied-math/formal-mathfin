@@ -93,7 +93,7 @@ says the continuous linear map `I` sends the indicator of each predictable recta
 - `existsUnique_isItoIntegral`: exactly one such map exists. Without uniqueness the other two
   theorems would quantify over a family of candidates; with it they are about the Itô integral.
   The Solution shows the library's
-  [`itoIntegralCLM`](../MathFinLib/Probability/Brownian/Ito/ItoIntegralCLM.lean) qualifies, and that
+  [`itoIntegralCLM`](../MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean) qualifies, and that
   any map that qualifies equals it, by
   [`ext_rectangleIndicators`](../MathFinLib/Probability/Brownian/Ito/Filtered/CommonPredictable.lean)
   (the rectangles span a dense subspace of the integrands).

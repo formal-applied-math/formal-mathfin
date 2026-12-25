@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
 public import MathFinLib.Probability.Laws.ErlangSum
 public import Mathlib.Probability.Distributions.Poisson.Basic
+public import Mathlib.Probability.StrongLaw
 
 /-!
 # The Poisson marginal law from the arrival-time construction
@@ -21,6 +22,8 @@ The count is tied to the interarrival times by `IsArrivalCount ξ N μ`: almost 
 time `t ≥ 0`, `n ≤ N t` exactly when the `n`-th arrival time is at most `t`. A Poisson process
 counts the arrivals of its own interarrival times (`IsPoissonProcess.isArrivalCount`,
 `Probability/Jumps/PoissonInterarrivalIID.lean`), so the hypotheses below can be met at every rate.
+Conversely the waiting times have a count as soon as their arrivals do not accumulate, for example
+if they are nonnegative and i.i.d. with a finite positive mean, whatever their law.
 
 This file derives the marginal from the construction:
 
@@ -41,12 +44,18 @@ This file derives the marginal from the construction:
 
 * `arrivalTime ξ n`: the `n`-th arrival time `∑_{k<n} ξₖ` of the waiting times `ξ`.
 * `IsArrivalCount ξ N μ`: `N` counts the arrivals of the waiting times `ξ`.
+* `arrivalCount ξ t`: the number of arrivals by time `t`, as a function of the waiting times.
 
 ## Main results
 
+* `isArrivalCount_arrivalCount_of_tendsto`, `isArrivalCount_arrivalCount_of_iid`: nonnegative
+  waiting times whose arrival times tend to infinity are counted by `arrivalCount ξ`; this holds for
+  identically distributed, pairwise independent waiting times with a finite positive mean.
 * `PoissonCounting.map_count_eq_poissonMeasure` — for iid `Exp(r)`
   interarrivals and the counting process they generate,
-  `N t ∼ Poisson(r·t)` (Theorem 3.3.5, fully derived).
+  `N t ∼ Poisson(r·t)` (Theorem 3.3.5, fully derived). That the count is a Poisson process, with
+  independent increments, is `IsArrivalCount.exists_isPoissonProcess`
+  (`Probability/Jumps/PoissonWaitingTimes`).
 
 ## References
 
@@ -62,7 +71,7 @@ Poisson marginal law, MSC 60G55, MSC 60E05
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory Real
+open MeasureTheory ProbabilityTheory Real Filter
 open scoped NNReal ENNReal Nat
 
 /-! ### Counting arrivals -/
@@ -84,6 +93,57 @@ lemma measurable_arrivalTime_of_measurable (hξ : ∀ i, Measurable (ξ i)) (n :
     Measurable (arrivalTime ξ n) :=
   Finset.measurable_fun_sum _ fun i _ ↦ hξ i
 
+/-- **The number of arrivals by time `t`** of the waiting times `ξ`: the largest `n` whose arrival
+time `∑_{k<n} ξₖ` is at most `t`. It is `0` if there are infinitely many arrivals by time `t`. -/
+noncomputable def arrivalCount (ξ : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℕ :=
+  sSup {n | arrivalTime ξ n ω ≤ t}
+
+/-- The number of arrivals by time `t` of measurable waiting times is measurable. -/
+theorem measurable_arrivalCount (hξ : ∀ i, Measurable (ξ i)) (t : ℝ≥0) :
+    Measurable (arrivalCount ξ t) := by
+  classical
+  have h : arrivalCount ξ t = fun ω ↦ ⨆ n, if arrivalTime ξ n ω ≤ t then n else 0 := by
+    refine funext fun ω ↦ congrArg sSup (Set.ext fun n ↦ ⟨fun hn ↦ ⟨n, ite_eq_left hn⟩, ?_⟩)
+    rintro ⟨m, rfl⟩
+    by_cases hm : arrivalTime ξ m ω ≤ t
+    · simp [hm]
+    · simp only [hm, ite_false]
+      simp [arrivalTime]
+  rw [h]
+  exact Measurable.iSup fun n ↦ Measurable.ite
+    (measurableSet_le (measurable_arrivalTime_of_measurable hξ n) measurable_const)
+    measurable_const measurable_const
+
+/-- **Arrivals which do not accumulate have a count**: if the waiting times are almost surely
+nonnegative and the arrival times almost surely tend to infinity, then `arrivalCount ξ` counts the
+arrivals of `ξ`. -/
+theorem isArrivalCount_arrivalCount_of_tendsto (h0 : ∀ᵐ ω ∂μ, ∀ i, 0 ≤ ξ i ω)
+    (htop : ∀ᵐ ω ∂μ, Tendsto (fun n ↦ arrivalTime ξ n ω) atTop atTop) :
+    IsArrivalCount ξ (arrivalCount ξ) μ := by
+  filter_upwards [h0, htop] with ω h1 h2 t n
+  have hmono : Monotone fun n ↦ arrivalTime ξ n ω := fun a b h ↦
+    Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono h) fun i _ _ ↦ h1 i
+  have hbdd : BddAbove {n | arrivalTime ξ n ω ≤ t} := by
+    obtain ⟨m, hm⟩ := eventually_atTop.1 (h2.eventually_gt_atTop (t : ℝ))
+    exact ⟨m, fun k hk ↦ le_of_not_ge fun h ↦ (hm k h).not_ge hk⟩
+  have hne : {n | arrivalTime ξ n ω ≤ t}.Nonempty := ⟨0, by simp [arrivalTime]⟩
+  exact ⟨fun h ↦ (hmono h).trans (Nat.sSup_mem hne hbdd), fun h ↦ le_csSup hbdd h⟩
+
+/-- **The count of a renewal process**: pairwise independent, identically distributed waiting times
+which are almost surely nonnegative and integrable with a positive mean are counted by
+`arrivalCount ξ`. By the strong law of large numbers the `n`-th arrival time grows like `n` times
+the mean. -/
+theorem isArrivalCount_arrivalCount_of_iid (hint : Integrable (ξ 0) μ)
+    (hpos : 0 < ∫ ω, ξ 0 ω ∂μ) (hind : Pairwise fun i j ↦ IndepFun (ξ i) (ξ j) μ)
+    (hid : ∀ i, IdentDistrib (ξ i) (ξ 0) μ μ) (h0 : ∀ᵐ ω ∂μ, 0 ≤ ξ 0 ω) :
+    IsArrivalCount ξ (arrivalCount ξ) μ := by
+  refine isArrivalCount_arrivalCount_of_tendsto
+    (ae_all_iff.2 fun i ↦ (hid i).symm.ae_mem_snd measurableSet_Ici h0) ?_
+  filter_upwards [strong_law_ae_real ξ hint hind hid] with ω hω
+  refine Tendsto.congr' ?_ (hω.pos_mul_atTop hpos tendsto_natCast_atTop_atTop)
+  filter_upwards [eventually_ne_atTop 0] with n hn
+  exact div_mul_cancel₀ _ (Nat.cast_ne_zero.2 hn)
+
 namespace IsArrivalCount
 
 /-- Almost surely the count at time `t` is `k` exactly when `t` lies between the `k`-th arrival
@@ -94,45 +154,32 @@ theorem ae_eq_iff (hN : IsArrivalCount ξ N μ) (t : ℝ≥0) :
   rw [← h t k, ← not_le, ← h t (k + 1)]
   lia
 
-/-- The count at time `t` is almost surely a measurable function of the waiting times. -/
-theorem exists_measurable_ae_eq (hN : IsArrivalCount ξ N μ) (t : ℝ≥0) :
-    ∃ g : (ℕ → ℝ) → ℕ, Measurable g ∧ N t =ᵐ[μ] fun ω ↦ g fun i ↦ ξ i ω := by
-  classical
-  -- the waiting times for which `t` lies between the `k`-th arrival and the next
-  let S (k : ℕ) : Set (ℕ → ℝ) :=
-    {x | arrivalTime (fun i (y : ℕ → ℝ) ↦ y i) k x ≤ t
-      ∧ (t : ℝ) < arrivalTime (fun i (y : ℕ → ℝ) ↦ y i) (k + 1) x}
-  have hT (k : ℕ) : Measurable (arrivalTime (fun i (y : ℕ → ℝ) ↦ y i) k) :=
-    measurable_arrivalTime_of_measurable (fun i ↦ measurable_pi_apply i) k
-  have hS (k : ℕ) : MeasurableSet (S k) :=
-    (measurableSet_le (hT k) measurable_const).inter
-      (measurableSet_lt measurable_const (hT (k + 1)))
-  have hp (x : ℕ → ℝ) : ∃ k, x ∈ S k ∪ (⋃ j, S j)ᶜ := by
-    by_cases h : x ∈ ⋃ j, S j
-    · obtain ⟨k, hk⟩ := Set.mem_iUnion.1 h
-      exact ⟨k, Or.inl hk⟩
-    · exact ⟨0, Or.inr h⟩
-  refine ⟨fun x ↦ Nat.find (hp x), measurable_find hp fun k ↦
-    (hS k).union (MeasurableSet.iUnion hS).compl, ?_⟩
-  filter_upwards [hN.ae_eq_iff t] with ω h
-  have hmem (k : ℕ) : (fun i ↦ ξ i ω) ∈ S k ∪ (⋃ j, S j)ᶜ ↔ N t ω = k := by
-    rw [Set.mem_union]
-    refine ⟨fun hk ↦ hk.elim (h k).2 fun hk ↦ ?_, fun hk ↦ Or.inl ((h k).1 hk)⟩
-    exact absurd (Set.mem_iUnion.2 ⟨N t ω, (h _).1 rfl⟩) hk
-  exact ((Nat.find_eq_iff _).2 ⟨(hmem _).2 rfl, fun k hk ↦ fun hk' ↦
-    hk.ne' ((hmem k).1 hk')⟩).symm
+/-- A process that counts the arrivals of `ξ` is almost surely `arrivalCount ξ`, for all times at
+once. -/
+theorem ae_eq_arrivalCount (hN : IsArrivalCount ξ N μ) :
+    ∀ᵐ ω ∂μ, ∀ t, N t ω = arrivalCount ξ t ω := by
+  filter_upwards [hN] with ω h t
+  have : {n | arrivalTime ξ n ω ≤ t} = Set.Iic (N t ω) := Set.ext fun n ↦ (h t n).symm
+  rw [arrivalCount, this, csSup_Iic]
 
 /-- The count at a time is a random variable up to a null set. -/
 theorem aemeasurable_count (hN : IsArrivalCount ξ N μ) (hξ : ∀ i, Measurable (ξ i)) (t : ℝ≥0) :
-    AEMeasurable (N t) μ := by
-  obtain ⟨g, hg, h⟩ := hN.exists_measurable_ae_eq t
-  exact ⟨_, hg.comp (measurable_pi_iff.2 hξ), h⟩
+    AEMeasurable (N t) μ :=
+  ⟨_, measurable_arrivalCount hξ t, hN.ae_eq_arrivalCount.mono fun _ h ↦ h t⟩
+
+/-- What is independent of the waiting times is independent of the whole path of the count. -/
+theorem indepFun_path (hN : IsArrivalCount ξ N μ) {E : Type*} [MeasurableSpace E] {X : Ω → E}
+    (hind : IndepFun (fun ω i ↦ ξ i ω) X μ) : IndepFun (fun ω t ↦ N t ω) X μ := by
+  have h : Measurable fun (x : ℕ → ℝ) t ↦ arrivalCount (fun i (y : ℕ → ℝ) ↦ y i) t x :=
+    measurable_pi_iff.2 fun t ↦ measurable_arrivalCount (fun i ↦ measurable_pi_apply i) t
+  refine (hind.comp h measurable_id).congr ?_ .rfl
+  filter_upwards [hN.ae_eq_arrivalCount] with ω h1
+  exact funext fun t ↦ (h1 t).symm
 
 /-- What is independent of the waiting times is independent of the count at each time. -/
 theorem indepFun (hN : IsArrivalCount ξ N μ) (t : ℝ≥0) {E : Type*} [MeasurableSpace E] {X : Ω → E}
-    (hind : IndepFun (fun ω i ↦ ξ i ω) X μ) : IndepFun (N t) X μ := by
-  obtain ⟨g, hg, h⟩ := hN.exists_measurable_ae_eq t
-  exact (hind.comp hg measurable_id).congr h.symm .rfl
+    (hind : IndepFun (fun ω i ↦ ξ i ω) X μ) : IndepFun (N t) X μ :=
+  (hN.indepFun_path hind).comp (measurable_pi_apply t) measurable_id
 
 end IsArrivalCount
 

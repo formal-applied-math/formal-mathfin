@@ -73,7 +73,7 @@ theorem brownianAmericanPut_normalization {K r q σ S : ℝ}
     brownianAmericanPut K r q σ S T =
       K*canonicalPrice (normalizedRate r σ) (normalizedRate q σ)
         (Real.log (S/K)) (σ^2/2*(T : ℝ)) := by
-  rw [← brownianUsualAmericanPut_eq_raw_of_pos hK.le hr hS T]
+  rw [← brownianUsualAmericanPut_eq_raw_of_pos hS T]
   exact brownianUsualAmericanPut_normalization hK hr hσ hS T
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

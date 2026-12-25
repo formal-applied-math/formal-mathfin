@@ -7,7 +7,7 @@ module
 
 public import MathFinLib.Probability.Martingales.BoundedLocalMartingale
 public import MathFinLib.Models.BlackScholes.American.Stopping.Localization.BrownianVerification
-public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Martingales.CompletedFiltration
 
 /-!
 # Bounded stopped-candidate promotion and raw-filtration transfer

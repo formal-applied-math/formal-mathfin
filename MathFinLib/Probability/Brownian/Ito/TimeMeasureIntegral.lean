@@ -17,7 +17,7 @@ public import MathFinLib.Probability.Brownian.Ito.IntegralBase
 * `MathFinLib.ItoIntegralL2.exp_setIntegral_Ioc_eq_one_add`: the bank account at a continuous rate.
 * `MathFinLib.ItoIntegralL2.exp_mul_eq_one_add_setIntegral_Ioc`: the bank account at a constant
   rate.
-* `MathFinLib.ItoIntegralProcessGeneral.timeMeasure_Ioc_eq_interval`: the zero-anchored version
+* `MathFinLib.ItoIntegralL2.timeMeasure_Ioc_eq_interval`: the zero-anchored version
   for a function on `ℝ≥0`.
 * `MathFinLib.ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_clamp`: the same for `f : ℝ≥0 → ℝ`, with
   the argument clamped at the lower limit.
@@ -262,9 +262,7 @@ lemma continuous_timeMeasure_primitive {h : ℝ≥0 → ℝ} (hh : Continuous h)
   ItoIntegralL2.continuous_setIntegral_timeMeasure_Ioc (F := fun _ s ↦ h s) (a := fun _ ↦ 0)
     (hh.comp continuous_snd) continuous_const continuous_id
 
-namespace ItoIntegralProcessGeneral
-
-open ItoIntegralL2
+namespace ItoIntegralL2
 
 /-- A `timeMeasure` integral on `(0, T]` is the real interval integral of the integrand
 extended to `ℝ` by `Real.toNNReal`. -/
@@ -273,5 +271,5 @@ theorem timeMeasure_Ioc_eq_interval {g : ℝ≥0 → ℝ} (T : ℝ≥0) :
   simpa only [NNReal.coe_zero, Real.toNNReal_coe] using
     setIntegral_timeMeasure_Ioc_eq_intervalIntegral (a := 0) (b := T) zero_le (fun x ↦ g x.toNNReal)
 
-end ItoIntegralProcessGeneral
+end ItoIntegralL2
 end MathFinLib
