@@ -150,8 +150,7 @@ theorem gaussianFactorCopula_real_pair_le (hρ : ρ ∈ Icc (-1) 1) {i j : Fin n
 /-- **No lower tail dependence**: for `ρ² < 1` and two distinct names,
 `P(Uᵢ ≤ q, Uⱼ ≤ q)/q → 0` as `q → 0⁺`. -/
 theorem tendsto_gaussianFactorCopula_lowerTail (hρ : ρ ^ 2 < 1) {i j : Fin n} (hij : i ≠ j) :
-    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | u i ≤ q ∧ u j ≤ q} / q)
-      (𝓝[>] 0) (𝓝 0) := by
+    HasLowerTailDependence (gaussianFactorCopula n ρ) i j 0 := by
   have hρ' : ρ ∈ Icc (-1) 1 := abs_le.1 ((sq_lt_one_iff_abs_lt_one ρ).1 hρ).le
   refine ((tendsto_bivariateNormalCDF_diag_div_Phi (r := ρ ^ 2) (by nlinarith [sq_nonneg ρ])).comp
     tendsto_PhiInv_nhdsGT_zero).congr' ?_
@@ -162,8 +161,7 @@ theorem tendsto_gaussianFactorCopula_lowerTail (hρ : ρ ^ 2 < 1) {i j : Fin n} 
 `ρ² < 1` and two distinct names, `P(Uᵢ > q, Uⱼ > q)/(1 − q) → 0` as `q → 1⁻`. At `ρ = ±1` the copula
 is comonotone and the coefficient is `1`. -/
 theorem tendsto_gaussianFactorCopula_upperTail (hρ : ρ ^ 2 < 1) {i j : Fin n} (hij : i ≠ j) :
-    Tendsto (fun q ↦ (gaussianFactorCopula n ρ).real {u | q < u i ∧ q < u j} / (1 - q))
-      (𝓝[<] 1) (𝓝 0) := by
+    HasUpperTailDependence (gaussianFactorCopula n ρ) i j 0 := by
   have hρ' : ρ ∈ Icc (-1) 1 := abs_le.1 ((sq_lt_one_iff_abs_lt_one ρ).1 hρ).le
   have hC := isCopula_gaussianFactorCopula (n := n) hρ'
   have := hC.isProbabilityMeasure

@@ -487,9 +487,9 @@
       "id": "mf-creditriskplus-sector-loss-mgf",
       "name": "CreditRisk+ Sector Loss MGF (Mixture Form)",
       "domain": "mathematical_finance",
-      "description": "For i.i.d. losses Xᵢ with common MGF M_X(t) = E[exp(tX₀)] finite at t, and a Poisson default count whose intensity is mixed against Gamma(a, r), a, r > 0: if M_X(t) < r + 1, the compound-Poisson MGF of the n-loss sum integrated against Poisson(λ) and then against Gamma(a, r) equals (r / (r − (M_X(t) − 1)))^a. Stated as the iterated mixture integral; the mixed count and the sector loss are not constructed as random variables.",
+      "description": "For a severity law ν and a, r > 0: if M_ν(t) = ∫ exp(tx) dν(x) is finite with M_ν(t) < r + 1, the moment-generating function at t of the compound-Poisson law with intensity λ and severity ν, integrated against Gamma(a, r) in λ, equals (r / (r − (M_ν(t) − 1)))^a. Stated as the iterated mixture integral; the sector loss is not constructed as a random variable.",
       "code": {
-        "lean": "import MathFinLib.Risk.Credit.CreditRiskPlus\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\n/-- The CreditRisk+ sector loss MGF, as the Poisson–Gamma mixture of the compound-Poisson MGF. -/\ntheorem creditRiskPlus_sector_loss_mgf {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {a r t : ℝ} (ha : 0 < a) (hr : 0 < r) (X : ℕ → Ω → ℝ) (hindep : iIndepFun X μ)\n    (hident : ∀ i, IdentDistrib (X i) (X 0) μ μ)\n    (_hint : Integrable (fun ω ↦ Real.exp (t * X 0 ω)) μ) (hM : mgf (X 0) μ t < r + 1) :\n    ∫ lam, (∫ n, mgf (fun ω ↦ ∑ i ∈ Finset.range n, X i ω) μ t ∂poissonMeasure lam.toNNReal)\n        ∂gammaMeasure a r =\n      (r / (r - (mgf (X 0) μ t - 1))) ^ a :=\n  MathFinLib.integral_compoundPoisson_mgf_gammaMeasure ha hr X hindep hident hM\n\n"
+        "lean": "import MathFinLib.Risk.Credit.CreditRiskPlus\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- The CreditRisk+ sector loss MGF: the Gamma mixture of the compound-Poisson law. -/\ntheorem creditRiskPlus_sector_loss_mgf {a r t : ℝ} (ha : 0 < a) (hr : 0 < r) (ν : Measure ℝ)\n    [IsProbabilityMeasure ν] (ht : Integrable (fun x ↦ Real.exp (t * x)) ν)\n    (hM : ∫ x, Real.exp (t * x) ∂ν < r + 1) :\n    ∫ lam, (∫ y, Real.exp (t * y) ∂compoundPoissonMeasure lam.toNNReal ν) ∂gammaMeasure a r =\n      (r / (r - (∫ x, Real.exp (t * x) ∂ν - 1))) ^ a :=\n  MathFinLib.integral_exp_mul_compoundPoissonMeasure_gammaMeasure ha hr ν ht hM\n"
       },
       "metadata": {
         "chapter": 11,
@@ -501,7 +501,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in mixture form. Re-export of MathFinLib.integral_compoundPoisson_mgf_gammaMeasure (MathFinLib/Risk/Credit/CreditRiskPlus.lean). SCOPE: the n-loss MGF is M_X(t)ⁿ (mgf_range_sum_of_iid, MathFinLib/Probability/Jumps/CompoundPoissonMGF.lean) and the Poisson–Gamma sector pgf (integral_integral_pow_poissonMeasure_gammaMeasure, MathFinLib/Probability/Laws/GammaPoissonMixturePgf.lean) is evaluated at z = M_X(t). The random sector count with this conditional law, the sector loss as a random variable, the portfolio across sectors and the loss-banding recursion are not constructed."
+        "formalization_scope": "Full formal proof in mixture form. Re-export of MathFinLib.integral_exp_mul_compoundPoissonMeasure_gammaMeasure (MathFinLib/Risk/Credit/CreditRiskPlus.lean): the compound-Poisson MGF (integral_exp_mul_compoundPoissonMeasure) is exp(λ (M_ν(t) − 1)), and its integral against Gamma(a, r) is the Gamma MGF (mgf_id_gammaMeasure) at M_ν(t) − 1. SCOPE: the random sector count, the sector loss as a random variable, the portfolio across sectors and the loss-banding recursion are not constructed."
       }
     },
     {

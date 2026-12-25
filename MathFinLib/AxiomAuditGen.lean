@@ -7649,10 +7649,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.indexVar_impliedCorrelation
 
-/-- info: 'MathFinLib.informationRatio_scale_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.informationRatio_scale_invariant
-
 /-- info: 'MathFinLib.injOn_integral_posPart_oneFactorPD' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.injOn_integral_posPart_oneFactorPD
@@ -7728,10 +7724,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.integral_comp_prodMk_of_indepFun' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_comp_prodMk_of_indepFun
-
-/-- info: 'MathFinLib.integral_compoundPoisson_mgf_gammaMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.integral_compoundPoisson_mgf_gammaMeasure
 
 /-- info: 'MathFinLib.integral_compoundSum_of_poissonCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -9636,14 +9628,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.snell_ae_eq_snellEnvelope' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.snell_ae_eq_snellEnvelope
-
-/-- info: 'MathFinLib.sortinoRatio_scale_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.sortinoRatio_scale_invariant
-
-/-- info: 'MathFinLib.sortinoRatio_translation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.sortinoRatio_translation
 
 /-- info: 'MathFinLib.spearmanRho_fgmCopula' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

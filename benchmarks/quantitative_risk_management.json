@@ -992,10 +992,10 @@
     {
       "id": "qrm-clayton-copula",
       "name": "The Clayton Copula Is a Copula",
-      "description": "For θ > 0 the measure claytonCopula θ is a bivariate copula, and its distribution function equals the closed form C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. claytonCopula θ is defined as the law of ![x, t(x, y)], where (x, y) are independent uniforms on (0, 1) and t(x, y) = ((y·x^(θ+1))^(−θ/(θ+1)) + 1 − x^(−θ))^(−1/θ). The agreement leaves out the zero coordinates, where the closed form in real powers can differ from the copula: C_θ(0, v) > 0 for 0 < v < 1, while a copula gives 0.",
+      "description": "For θ > 0 the measure claytonCopula θ is a bivariate copula, and its distribution function equals the closed form C_θ(u, v) = (u^(−θ) + v^(−θ) − 1)^(−1/θ) for u, v ∈ (0, 1]. claytonCopula θ is defined as the law of ![x, t(x, y)], where (x, y) are independent uniforms on (0, 1) and t(x, y) = ((y·x^(θ+1))^(−θ/(θ+1)) + 1 − x^(−θ))^(−1/θ). The agreement leaves out the zero coordinates, where the closed form in real powers can differ from the copula: C_θ(0, v) > 0 for 0 < v < 1, while a copula gives 0. Its two names have lower tail dependence 2^(−1/θ): C(q, q)/q tends to 2^(−1/θ) as q → 0⁺.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Probability.Dependence.ClaytonCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem claytonCopula_thm {θ : ℝ} (hθ : 0 < θ) :\n    IsCopula (claytonCopula θ) ∧\n    (∀ u : Fin 2 → ℝ, (∀ i, u i ∈ Ioc (0 : ℝ) 1) →\n      (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1)) ∧\n    ∀ v : ℝ, 0 < v → v < 1 → 0 < claytonCopulaFun θ 0 v :=\n  ⟨MathFinLib.isCopula_claytonCopula hθ, MathFinLib.claytonCopula_real_Iic hθ,\n    fun _ hv hv1 ↦ MathFinLib.claytonCopulaFun_zero_coord hθ hv hv1⟩\n\n"
+        "lean": "import MathFinLib.Probability.Dependence.ClaytonCopula\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem claytonCopula_thm {θ : ℝ} (hθ : 0 < θ) :\n    IsCopula (claytonCopula θ) ∧\n    (∀ u : Fin 2 → ℝ, (∀ i, u i ∈ Ioc (0 : ℝ) 1) →\n      (claytonCopula θ).real (Iic u) = claytonCopulaFun θ (u 0) (u 1)) ∧\n    (∀ v : ℝ, 0 < v → v < 1 → 0 < claytonCopulaFun θ 0 v) ∧\n    HasLowerTailDependence (claytonCopula θ) 0 1 (2 ^ (-1 / θ)) :=\n  ⟨MathFinLib.isCopula_claytonCopula hθ, MathFinLib.claytonCopula_real_Iic hθ,\n    fun _ hv hv1 ↦ MathFinLib.claytonCopulaFun_zero_coord hθ hv hv1,\n    MathFinLib.hasLowerTailDependence_claytonCopula hθ⟩\n\n"
       },
       "metadata": {
         "chapter": 7,
@@ -1780,11 +1780,11 @@
     },
     {
       "id": "qrm-creditmetrics-default-absorbing-monotone",
-      "name": "CreditMetrics: Cumulative Default Probability Is Nondecreasing",
-      "description": "For a row-stochastic transition matrix P whose state d is absorbing (P d d = 1), the k-period probability (P^k) i d of being in d starting from i is monotone in k.",
+      "name": "CreditMetrics: The Default Time of a Rating Chain",
+      "description": "For a row-stochastic transition matrix P whose state d is absorbing (P d d = 1), the k-period probability (P^k) i d of being in d starting from i is monotone in k. For a rating i ≠ d and a horizon n, the law of the life table k ↦ 1 − (P^k) i d has at every date m ≤ n the survival function 1 − (P^m) i d.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.Credit.CreditMetrics\n\nopen MeasureTheory ProbabilityTheory Set Filter Topology Matrix\nopen scoped NNReal ENNReal\nopen MathFinLib\n\ntheorem monotone_pow_apply_absorbing_thm {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P ∈ rowStochastic ℝ ι) {d : ι} (hd : P d d = 1) (i : ι) :\n    Monotone fun k : ℕ ↦ (P ^ k) i d :=\n  MathFinLib.monotone_pow_apply_absorbing hP hd i\n\n"
+        "lean": "import MathFinLib.Insurance.RatingSurvival\n\nopen Matrix MathFinLib MathFinLib.SurvivalModel\n\ntheorem monotone_pow_apply_absorbing_thm {ι : Type*} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P ∈ rowStochastic ℝ ι) {d : ι} (hd : P d d = 1) (i : ι) :\n    Monotone fun k : ℕ ↦ (P ^ k) i d :=\n  MathFinLib.monotone_pow_apply_absorbing hP hd i\n\ntheorem survivalFunction_lifeTable_rating_thm {ι : Type*} [Fintype ι] [DecidableEq ι]\n    {P : Matrix ι ι ℝ} (hP : P ∈ rowStochastic ℝ ι) {d : ι} (hd : P d d = 1) {i : ι}\n    (hi : i ≠ d) {n m : ℕ} (hm : m ≤ n) :\n    survivalFunction (lifeTableMeasure n fun k ↦ 1 - (P ^ k) i d) (lifeTableLifetime n) m\n      = 1 - (P ^ m) i d :=\n  MathFinLib.survivalFunction_lifeTable_rating hP hd hi hm\n"
       },
       "metadata": {
         "chapter": 11,
@@ -1797,7 +1797,7 @@
         ],
         "difficulty": "basic",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. P^k row-stochastic via Mathlib's rowStochastic submonoid; (P^(k+1)) i d ≥ (P^k) i d · P d d. Lives in MathFinLib/Risk/Credit/CreditMetrics.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. monotone_pow_apply_absorbing (MathFinLib/Risk/Credit/CreditMetrics.lean): (P^(k+1)) i d ≥ (P^k) i d · P d d. survivalFunction_lifeTable_rating (MathFinLib/Insurance/RatingSurvival.lean) applies the life-table law of SurvivalModel to the survival probabilities of the chain. SCOPE: the survival function is stated at the dates m ≤ n of the table; the life table puts the remaining mass at the horizon, and the chain itself is not constructed as a process."
       }
     },
     {
@@ -1826,9 +1826,9 @@
       "id": "qrm-student-t-density",
       "name": "Student-t Density in Closed Form",
       "domain": "mathematical_finance",
-      "description": "The Student-t law studentT ν (built in MathFinLib as Lebesgue measure with density k_ν/∫k_ν, k_ν(x) = (1 + x²/ν)^(-(ν+1)/2)) has, for ν > 0, the textbook density g_ν(x) = Γ((ν+1)/2)/(√(νπ)Γ(ν/2))·(1 + x²/ν)^(-(ν+1)/2): the normalizing integral ∫k_ν equals √(νπ)Γ(ν/2)/Γ((ν+1)/2).",
+      "description": "For ν > 0 the Student-t law studentT ν is a probability measure equal to Lebesgue measure with the textbook density g_ν(x) = Γ((ν+1)/2)/(√(νπ)Γ(ν/2))·(1 + x²/ν)^(-(ν+1)/2): the normalizing integral ∫(1 + x²/ν)^(-(ν+1)/2) dx equals √(νπ)Γ(ν/2)/Γ((ν+1)/2).",
       "code": {
-        "lean": "import MathFinLib.Probability.Laws.StudentT\n\nopen MeasureTheory ProbabilityTheory Set\n\ntheorem studentTPDFReal_eq_thm {ν : ℝ} (hν : 0 < ν) (x : ℝ) :\n    studentTPDFReal ν x = Real.Gamma ((ν + 1) / 2) / (√(ν * Real.pi) * Real.Gamma (ν / 2)) *\n      (1 + x ^ 2 / ν) ^ (-(ν + 1) / 2) :=\n  ProbabilityTheory.studentTPDFReal_eq hν x\n"
+        "lean": "import MathFinLib.Probability.Laws.StudentT\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem studentTPDFReal_eq_thm {ν : ℝ} (hν : 0 < ν) :\n    IsProbabilityMeasure (studentT ν) ∧\n    studentT ν = volume.withDensity (fun x ↦ ENNReal.ofReal\n      (Real.Gamma ((ν + 1) / 2) / (√(ν * Real.pi) * Real.Gamma (ν / 2)) *\n        (1 + x ^ 2 / ν) ^ (-(ν + 1) / 2))) ∧\n    ∀ x : ℝ, studentTPDFReal ν x = Real.Gamma ((ν + 1) / 2) / (√(ν * Real.pi) * Real.Gamma (ν / 2)) *\n      (1 + x ^ 2 / ν) ^ (-(ν + 1) / 2) :=\n  ⟨isProbabilityMeasure_studentT hν, studentT_eq_withDensity hν,\n    ProbabilityTheory.studentTPDFReal_eq hν⟩\n"
       },
       "metadata": {
         "chapter": 2,

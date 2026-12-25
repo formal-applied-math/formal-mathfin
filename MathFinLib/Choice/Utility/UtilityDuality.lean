@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Choice.Utility.InadaUtility
+public import MathFinLib.Probability.Analysis.AffineMinorant
 public import MathFinLib.Probability.Analysis.BipolarL0
 public import MathFinLib.Probability.Analysis.FatouLowerBound
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
@@ -231,9 +232,12 @@ private theorem exists_isSupergradient_hasDerivWithinAt {f : ℝ → ℝ} (hf : 
 
 /-- A concave function on `(0, ∞)` has a supergradient at every `x > 0`. -/
 theorem exists_isSupergradient {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Ioi 0) f) (hx : 0 < x) :
-    ∃ p, IsSupergradient f x p :=
-  let ⟨_, r, _, hr, _⟩ := exists_isSupergradient_hasDerivWithinAt hf hx
-  ⟨r, hr⟩
+    ∃ p, IsSupergradient f x p := by
+  obtain ⟨p, hp⟩ := hf.neg.exists_forall_add_inner_le isOpen_Ioi hx
+  refine ⟨-p, fun z hz ↦ ?_⟩
+  have := hp z hz
+  simp only [Pi.neg_apply, RCLike.inner_apply, conj_trivial] at this
+  linarith
 
 /-- A concave function with only one supergradient at `x` is differentiable there. -/
 theorem differentiableAt_of_forall_isSupergradient_eq {f : ℝ → ℝ} (hf : ConcaveOn ℝ (Ioi 0) f)

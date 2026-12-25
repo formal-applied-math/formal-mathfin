@@ -36,7 +36,7 @@ pgf across independent sectors.
 
 ## Main results
 
-* `integral_exp_mul_gammaMeasure`, `mgf_id_gammaMeasure`: the Gamma(`a`, `r`)
+* `mgf_id_gammaMeasure`: the Gamma(`a`, `r`)
   moment-generating function, `∫ λ, exp(s·λ) ∂Gamma(a,r) = (r / (r − s)) ^ a`
   for `s < r` (Mathlib has the Gamma law but no Gamma MGF).
 * `integral_integral_pow_poissonMeasure_gammaMeasure`: the Poisson–Gamma
@@ -67,13 +67,14 @@ open scoped NNReal ENNReal
 
 namespace GammaPoissonMixturePgf
 
-/-- **Gamma moment-generating function.** For `Λ ∼ Gamma(a, r)` (shape `a`,
-rate `r`) and `s < r`, `E[exp(s·Λ)] = (r / (r − s)) ^ a`. Proved the same way
-Mathlib normalises the Gamma pdf (`lintegral_gammaPDF_eq_one`): factor the
-pdf's `exp(−r·λ)` against `exp(s·λ)` into `exp(−(r−s)·λ)` and apply the Gamma
-integral `integral_rpow_mul_exp_neg_mul_Ioi` at rate `r − s`. -/
-theorem integral_exp_mul_gammaMeasure {a r s : ℝ} (ha : 0 < a) (hr : 0 < r) (hs : s < r) :
-    ∫ lam, rexp (s * lam) ∂(gammaMeasure a r) = (r / (r - s)) ^ a := by
+/-- **Gamma moment-generating function.** For `Λ ∼ Gamma(a, r)` (shape `a`, rate `r`) and `s < r`,
+`mgf id (gammaMeasure a r) s = (r / (r − s)) ^ a`, the sibling of `mgf_id_gaussianReal`. Proved the
+same way Mathlib normalises the Gamma pdf (`lintegral_gammaPDF_eq_one`): factor the pdf's
+`exp(−r·λ)` against `exp(s·λ)` into `exp(−(r−s)·λ)` and apply the Gamma integral
+`integral_rpow_mul_exp_neg_mul_Ioi` at rate `r − s`. -/
+theorem mgf_id_gammaMeasure {a r s : ℝ} (ha : 0 < a) (hr : 0 < r) (hs : s < r) :
+    mgf id (gammaMeasure a r) s = (r / (r - s)) ^ a := by
+  change ∫ lam, rexp (s * lam) ∂(gammaMeasure a r) = (r / (r - s)) ^ a
   have hrs : 0 < r - s := by linarith
   have hmeasg : Measurable (fun lam : ℝ ↦ ENNReal.ofReal (rexp (s * lam))) :=
     ((measurable_id'.const_mul s).exp).ennreal_ofReal
@@ -120,12 +121,6 @@ theorem integral_exp_mul_gammaMeasure {a r s : ℝ} (ha : 0 < a) (hr : 0 < r) (h
   rw [mul_comm ((1 / (r - s)) ^ a) (Gamma a), ← mul_assoc, div_mul_cancel₀ _ hGpos.ne',
     ← Real.mul_rpow hr.le (by positivity), mul_one_div]
 
-/-- The Gamma moment-generating function in Mathlib's `mgf` form, the sibling of
-`mgf_id_gaussianReal`: `mgf id (gammaMeasure a r) s = (r / (r − s)) ^ a` for `s < r`. -/
-theorem mgf_id_gammaMeasure {a r s : ℝ} (ha : 0 < a) (hr : 0 < r) (hs : s < r) :
-    mgf id (gammaMeasure a r) s = (r / (r - s)) ^ a :=
-  integral_exp_mul_gammaMeasure ha hr hs
-
 /-- **CreditRisk+ sector pgf** (Poisson–Gamma mixture, exact, before loss-banding): for
 `z < r + 1`, the Poisson pgf `E[z^N | Λ = λ] = ∫ n, z ^ n ∂Poisson(λ)` integrated against
 `Λ ∼ Gamma(a, r)` is `(r / (r − (z − 1))) ^ a`. This is the tower property
@@ -140,10 +135,10 @@ theorem integral_integral_pow_poissonMeasure_gammaMeasure {a r z : ℝ} (ha : 0 
   have hpos : ∀ᵐ lam ∂gammaMeasure a r, 0 ≤ lam := by
     rw [gammaMeasure, ae_withDensity_iff hmeasf]
     exact ae_of_all _ fun lam hlam ↦ not_lt.1 fun hneg ↦ hlam (gammaPDF_of_neg hneg)
-  rw [← integral_exp_mul_gammaMeasure ha hr (show z - 1 < r by linarith)]
+  rw [← mgf_id_gammaMeasure ha hr (show z - 1 < r by linarith)]
   refine integral_congr_ae ?_
   filter_upwards [hpos] with lam hlam
-  rw [PoissonPgf.integral_pow_poissonMeasure, Real.coe_toNNReal _ hlam, mul_comm lam]
+  rw [PoissonPgf.integral_pow_poissonMeasure, Real.coe_toNNReal _ hlam, id_eq, mul_comm lam]
 
 /-- **Sector pgf, negative-binomial-style `p`-form.** With `β > 0` the mixture scale and
 `p = β / (1 + β)`, the sector pgf is `((1 − p) / (1 − p·z)) ^ a`, matching the CreditRisk+

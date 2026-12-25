@@ -43,6 +43,8 @@ covers the structure every copula shares.
 * `independenceCopula`: the law `Π` of a vector of independent uniforms.
 * `comonotoneCopula`: the law `M` of `(U, …, U)` for a single uniform `U`.
 * `countermonotoneCopula`: the law `W` of `(U, 1 − U)`, in dimension two.
+* `HasLowerTailDependence`, `HasUpperTailDependence`: the tail dependence coefficients of two names
+  of a copula.
 
 ## Main results
 
@@ -70,6 +72,7 @@ dependence modelling, MSC 62H05, MSC 91G70, JEL C02
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
+open scoped Topology
 
 /-! ### The uniform law on `(0, 1)` -/
 
@@ -176,6 +179,18 @@ theorem ext_of_measure_Iic_pi {ι : Type*} [Finite ι] {μ ν : Measure (ι → 
   exact h u
 
 /-! ### The independence, comonotonicity and countermonotonicity copulas -/
+
+/-! ### Tail dependence of two names -/
+
+/-- **Lower tail dependence** `l` of the names `i` and `j` of a copula:
+`P(Uᵢ ≤ q, Uⱼ ≤ q) / q → l` as `q → 0⁺` (McNeil–Frey–Embrechts, Definition 7.36). -/
+def HasLowerTailDependence {ι : Type*} (C : Measure (ι → ℝ)) (i j : ι) (l : ℝ) : Prop :=
+  Filter.Tendsto (fun q ↦ C.real {u | u i ≤ q ∧ u j ≤ q} / q) (𝓝[>] 0) (𝓝 l)
+
+/-- **Upper tail dependence** `l` of the names `i` and `j` of a copula:
+`P(Uᵢ > q, Uⱼ > q) / (1 − q) → l` as `q → 1⁻`. -/
+def HasUpperTailDependence {ι : Type*} (C : Measure (ι → ℝ)) (i j : ι) (l : ℝ) : Prop :=
+  Filter.Tendsto (fun q ↦ C.real {u | q < u i ∧ q < u j} / (1 - q)) (𝓝[<] 1) (𝓝 l)
 
 section Fundamental
 
