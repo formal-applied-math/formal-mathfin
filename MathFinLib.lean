@@ -1206,6 +1206,8 @@ public import MathFinLib.Models.Credit.DefaultDensity
 public import MathFinLib.Models.Credit.HazardBootstrap
 -- Jensen's inequality for the mixed survival: a random intensity survives better than its mean
 public import MathFinLib.Models.Credit.MixedHazardJensen
+-- Callable convertible bond on the binomial tree with default, as the value of a game
+public import MathFinLib.Models.Credit.ConvertibleBond
 -- CVA under exposure independent of default (Fubini reduction; Gaussian expected exposure in
 -- closed form)
 public import MathFinLib.Models.Credit.CVA
