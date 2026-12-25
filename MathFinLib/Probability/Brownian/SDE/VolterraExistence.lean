@@ -59,7 +59,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurePreserving_sub_left_timeMeasure)
-open MathFinLib.ItoLocalMartingale (nullsAlg)
+open MathFinLib.ItoLocalMartingale (nullsAlg stronglyAdapted_of_ae_eq)
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping

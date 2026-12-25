@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2739 MathFinLib constants, 30 upstream). Citations
+corpus (2741 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -4869,6 +4869,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution
 
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.eq_of_isViscositySolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.eq_of_isViscositySolution
+
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.expectedReward_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.expectedReward_le
@@ -4880,6 +4884,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest
+
+/-- info: 'MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution
 
 /-- info: 'MathFinLib.StochasticControl.ControlProblem.IsSupersolution.isGreatest' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
