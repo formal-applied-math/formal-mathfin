@@ -585,21 +585,6 @@ area = "choice/dynamic"
 family = "diffusions"
 
 [[node]]
-label = "def:proportional-cost-market"
-title = "Markets with proportional transaction costs and consistent price systems"
-statement = "A market with a strictly positive adapted càdlàg ask price S and bid price (1 − λ)S, 0 < λ < 1, self-financing trading by predictable processes of finite variation that buy at the ask and sell at the bid, the liquidation value, admissibility as a nonnegative liquidation value at all times, and λ-consistent price systems: a martingale Z⁰ > 0 and a local martingale Z¹ with Z¹/Z⁰ between bid and ask."
-uses = ["def:market", "def:local-martingale"]
-area = "market"
-
-[[node]]
-label = "thm:shadow-price-finite"
-title = "Shadow prices exist on a finite probability space"
-statement = "On a finite probability space with finitely many dates, adapted prices with ask ≥ bid > 0 and nonnegative initial holdings, let concave upper semicontinuous utilities of consumption, nondecreasing, and strictly increasing at the last date, have an optimal portfolio and consumption with expected utility above −∞ under self-financing trading with these prices that liquidates at the last date. Then some adapted price between bid and ask gives a frictionless market in which the same plan is optimal, with the same value."
-uses = ["def:proportional-cost-market"]
-area = "choice/dynamic"
-ground = "Mathlib: convex functions and separation; Lagrange multipliers for linear constraints"
-
-[[node]]
 label = "thm:transaction-cost-duality"
 title = "Utility duality under proportional transaction costs"
 statement = "Let the strictly positive adapted càdlàg price S admit locally a consistent price system for every cost level below λ, let U on (0, ∞) be an Inada utility with AE(U) < 1, and let the largest expected utility of liquidation wealth be finite for some initial wealth. Then the primal and dual value functions are conjugate and continuously differentiable, both optimisers exist and are unique for every initial wealth and dual variable, the primal one is I of the dual one at y = u'(x), and the expectation of their product is xy."
