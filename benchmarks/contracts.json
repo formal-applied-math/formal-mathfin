@@ -457,6 +457,36 @@
       }
     },
     {
+      "id": "mf-parity-corollaries",
+      "name": "Corollaries of Put–Call Parity: Lower Bounds, Implied Forward and Discount Factor, American Bounds",
+      "domain": "mathematical_finance",
+      "description": "Two statements. First, in any model where the discounted price with dividends reinvested at the yield q, t ↦ e^{qt} D(t) X(t), is a martingale under a probability measure from the constant S₀, with D(0) = 1 and D(T) > 0, the values C(K) and P(K) of the European call and put with maturity T satisfy C(K) ≥ max(S₀ e^{−qT} − K D(T), 0) and P(K) ≥ max(K D(T) − S₀ e^{−qT}, 0); the forward struck at F is worth zero exactly at F = K + (C(K) − P(K))/D(T), for every K; and D(T) = ((C(K₁) − P(K₁)) − (C(K₂) − P(K₂)))/(K₂ − K₁) for any two different strikes. Second, in the binomial tree without arbitrage or dividends, with rate r ≥ 0 per step and strike K ≥ 0, the American call and put after n steps satisfy S − K ≤ C − P ≤ S − K e^{−nr}.",
+      "code": {
+        "lean": "import MathFinLib.Models.Binomial.AmericanParity\nimport MathFinLib.Pricing.ParityBounds\n\nopen MeasureTheory\nopen scoped NNReal\nopen MathFinLib MathFinLib.Contracts\n\n/-- **Corollaries of put–call parity, in every model with a dividend yield `q`**: the lower bounds\nof the call and the put, the forward from one strike and the discount factor from two. -/\ntheorem parity_corollaries {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}\n    [IsProbabilityMeasure Q] {𝓕 : Filtration ℝ≥0 mΩ} {D : ℝ≥0 → ℝ} {X : Unit → ℝ≥0 → Ω → ℝ}\n    {S₀ q : ℝ} {T : ℝ≥0} (hD : 0 < D T) (hD₀ : D 0 = 1) (hX₀ : ∀ ω, X () 0 ω = S₀)\n    (hM : Martingale (fun (t : ℝ≥0) ω ↦ Real.exp (q * t) * D t * X () t ω) 𝓕 Q)\n    (C P : ℝ → ℝ) (hC : ∀ K, C K = (europeanCall K T).value Q (fun t _ ↦ D t) X)\n    (hP : ∀ K, P K = (europeanPut K T).value Q (fun t _ ↦ D t) X) :\n    (∀ K, max (S₀ * Real.exp (-(q * T)) - K * D T) 0 ≤ C K) ∧\n    (∀ K, max (K * D T - S₀ * Real.exp (-(q * T))) 0 ≤ P K) ∧\n    (∀ K F, (forward F T).value Q (fun t _ ↦ D t) X = 0 ↔ F = K + (C K - P K) / D T) ∧\n    ∀ K₁ K₂, K₁ ≠ K₂ → D T = ((C K₁ - P K₁) - (C K₂ - P K₂)) / (K₂ - K₁) := by\n  have hX := (integrable_integral_discounted_of_yield_martingale (T := T) hM hD₀ hX₀).1\n  simp only [hC, hP]\n  exact ⟨fun _ ↦ value_europeanCall_ge_of_yield_martingale hD.le hM hD₀ hX₀,\n    fun _ ↦ value_europeanPut_ge_of_yield_martingale hD.le hM hD₀ hX₀,\n    value_forward_eq_zero_iff_of_integral hD.ne' hX, fun _ _ ↦ discount_eq_of_two_strikes hX⟩\n\n/-- **American put–call parity bounds in the binomial tree**: `S − K ≤ C − P ≤ S − K e^{−nr}`. -/\ntheorem american_parity_bounds {u d r K : ℝ} (h : BinomialNoArb u d r) (hr : 0 ≤ r) (hK : 0 ≤ K)\n    (n : ℕ) (S : ℝ) :\n    S - K ≤ americanPrice u d r (fun x ↦ max (x - K) 0) n S\n        - americanPrice u d r (fun x ↦ max (K - x) 0) n S ∧\n      americanPrice u d r (fun x ↦ max (x - K) 0) n S\n        - americanPrice u d r (fun x ↦ max (K - x) 0) n S ≤ S - K * Real.exp (-(n : ℝ) * r) :=\n  americanPrice_call_sub_put_mem_Icc h hr hK n S\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "J. C. Hull, Options, Futures, and Other Derivatives, ch. 11, eqs. (11.4), (11.5) and (11.7); S. Bagaria, Notes on Fixed Income Derivative Pricing, ch. 5 (put–call parity and the forward read out of option prices)",
+        "citations": [
+          {
+            "key": "Hull",
+            "locator": "ch. 11, eqs. (11.4), (11.5), (11.7)"
+          },
+          {
+            "key": "BagariaFIDP",
+            "locator": "ch. 5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "The first statement is about contract values under a deterministic discount curve; q = 0 is the underlying without dividends. The bounds are parity together with the nonnegative value of the other option. The martingale condition stands for no-arbitrage pricing: the statement does not derive it from the absence of arbitrage. The discount factor comes from exact values at two strikes, not from a least-squares fit to quotes. The second statement is proved in the binomial tree only: the call is worth the European call and the put at least the European put (upper bound), and the European call plus K less the stock dominates the put at every node and is a supermartingale (lower bound). It is not proved for American options in a general or continuous-time market, nor with dividends.",
+        "provenance": {
+          "model": "Claude Opus 5.6",
+          "note": "Statements and proofs drafted by Claude Opus 5.6 under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-contract-coupon-bond-yield",
       "name": "A Coupon Bond as a Contract Is Worth bondPriceDisc at Its Yield",
       "domain": "mathematical_finance",

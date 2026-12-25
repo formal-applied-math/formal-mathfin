@@ -506,6 +506,29 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Corollaries of put–call parity (2026-12-25)
+
+One new `full` entry in benchmarks/contracts.json, `mf-parity-corollaries`, on two modules.
+
+[`ParityBounds.lean`](../MathFinLib/Pricing/ParityBounds.lean) works in every model where the
+discounted underlying at `T` is integrable with mean `S₀`. With a nonnegative discount factor the
+call is worth at least `max (S₀ − K D(T)) 0` and the put at least `max (K D(T) − S₀) 0`
+(`value_europeanCall_ge_of_integral`, `value_europeanPut_ge_of_integral`); with a dividend yield `q`
+the same holds with `S₀ e^{−qT}` in place of `S₀` (`value_europeanCall_ge_of_yield_martingale`,
+`value_europeanPut_ge_of_yield_martingale`). The forward is worth zero exactly at
+`F = K + (C(K) − P(K)) / D(T)` (`value_forward_eq_zero_iff_of_integral`), and two strikes give `D(T)`
+(`discount_eq_of_two_strikes`). The lower bounds with discrete dividends in
+[`DividendProcess.lean`](../MathFinLib/Models/BlackScholes/DividendProcess.lean) now follow from the
+model-free ones, with unchanged statements.
+
+[`AmericanParity.lean`](../MathFinLib/Models/Binomial/AmericanParity.lean) proves
+`S − K ≤ C − P ≤ S − K e^{−nr}` in the binomial tree without dividends, for `r ≥ 0` and `K ≥ 0`:
+for the call and the put with the same early-exercise dates (`bermudanPrice_call_sub_put_mem_Icc`)
+and in particular for American options (`americanPrice_call_sub_put_mem_Icc`).
+
+Not proved: the American bounds outside the tree or with dividends, and a least-squares fit of the
+forward and the discount factor to many quotes.
+
 ### Rho from the payoff (2026-12-25)
 
 One new `full` entry in benchmarks/black_scholes.json, `mf-bs-pathwise-rho-lipschitz`
