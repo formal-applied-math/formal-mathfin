@@ -5,7 +5,7 @@ Authors: Robert Martin
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.ItoLemma2D
+public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
 public import Mathlib.MeasureTheory.Function.L1Space.Integrable
 
 /-!

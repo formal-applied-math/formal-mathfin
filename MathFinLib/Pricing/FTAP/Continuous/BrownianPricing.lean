@@ -9,6 +9,7 @@ public import MathFinLib.Pricing.MarketCompletenessInPrice
 public import MathFinLib.Probability.Brownian.MartingaleMeasureUniqueness
 public import MathFinLib.Pricing.FTAP.Continuous.DensityTest
 public import MathFinLib.Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleGeneral
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 
 /-!
 # A nondegenerate Brownian price determines the terminal law
@@ -30,6 +31,8 @@ original filtration before applying the Brownian argument.
 * `trim_eq_of_martingales_of_orthogonal_eq_zero` treats common martingale laws when
   no nonzero Brownian exposure vanishes against every volatility.
 * `trim_eq_of_martingale_of_pricePath` identifies the terminal Brownian law.
+* `trim_eq_of_martingale_of_hasItoDifferential`: the same for a price with the Itô differential
+  `dS = ψ dB`, `ψ ≠ 0`. The Black–Scholes and Bachelier markets are instances.
 * `pricesGainsAtZero_of_martingale_of_pricePath` derives the gains condition.
 * `martingale_iff_pricesGainsAtZero_of_pricePath` characterizes martingale laws
   for this stock among dominated probabilities.
@@ -139,6 +142,31 @@ theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
   exact hm.congr_ae (fun t ↦ ((vectorPrice_martingale _ T _ _ ()).stronglyAdapted _).mono
       ((natFiltration hBmeas).mono (min_le_left _ _)))
     fun t ↦ hQ.ae_eq ((hs _ (min_le_right t T)).trans (hprice _).symm)
+
+omit hσ hs in
+/-- **A nondegenerate differential fixes the terminal law.** Let the price have the Itô differential
+`dS = ψ dB` on `[0, T]`, on the filtration of `B` with the null sets, with a constant `S_0` and `ψ`
+in `L²(dt ⊗ μ)`, nonzero almost everywhere. Every `Q ≪ μ` under which `S`, stopped at `T`, is a
+martingale agrees with `μ` on the information at `T`. -/
+theorem trim_eq_of_martingale_of_hasItoDifferential {ψ : ℝ≥0 → Ω → ℝ}
+    (hS : HasItoDifferential (FilteredIto.CommonNoise.IsBrownianFamily.singleton
+      (hB.isFilteredPreBrownian hBmeas)).nullAugmentation T S (fun _ _ ↦ 0) fun _ ↦ ψ)
+    (hS0 : S 0 =ᵐ[μ] fun _ ↦ S₀)
+    (hψ : MemLp (Function.uncurry ψ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))
+    (hψ0 : ∀ᵐ z ∂(trimMeasureT (μ := μ) T (natFiltration hBmeas)), ψ z.1 z.2 ≠ 0)
+    (hQ : Q ≪ μ) (hm : Martingale (fun t ↦ S (min t T)) (natFiltration hBmeas) Q) :
+    Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
+  have h0 : Measurable[natFiltration hBmeas 0] (S 0) := by
+    simpa only [zero_min] using (hm.stronglyAdapted 0).measurable
+  refine trim_eq_of_martingale_of_pricePath hB hBmeas hBc (S₀ := S₀) (hψ.toLp _) ?_
+    (fun t ht ↦ ?_) hQ hm
+  · filter_upwards [hψ.coeFn_toLp, hψ0] with z h1 h2
+    rw [h1]
+    exact h2
+  · filter_upwards [hS.ae_eq_add_itoProcessCLM (hB.isFilteredPreBrownian hBmeas) hBc h0 hψ ht,
+      hS0] with ω h1 h2
+    rw [h1, h2]
+    rfl
 
 /-- All Brownian Itô gains have zero value under any dominated law making
 the nondegenerate price a martingale through maturity. -/

@@ -9,7 +9,6 @@ public import Mathlib.Analysis.Matrix.Order
 public import MathFinLib.Probability.Brownian.Ito.Filtered.CorrelatedNoise
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndep
 public import MathFinLib.Models.Rates.GaussianShortRateSDE
-public import MathFinLib.Probability.Brownian.Ito.ItoFormulaUnrestrictedLocMart
 public import MathFinLib.Models.Rates.JarrowYildirim
 public import MathFinLib.Models.Rates.JarrowYildirimDrift
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralFiltration
@@ -43,7 +42,7 @@ Tilting by the nominal discount changes the mean by a covariance term.
 * `exists_jyLoadings`: derive all six covariances from a correlation factor.
 * `jyBondRatio_gaussian`: the two-date bond ratio under the exchange tilt.
 * `jyPath_equations`: the joint path equations with logarithmic index dynamics.
-* `jyAccount_integral`: identify the integrated SDE solution with its Gaussian kernel.
+* `JYChannel.account`: the account along the short-rate path is the Gaussian account.
 * `JYDrivers.zcCaplet` and `JYDrivers.yoyCaplet`: price options on the pathwise index.
 * `jyDrivers_of_independent`: build the model drivers from independent Brownian paths.
 
@@ -547,7 +546,7 @@ theorem jyBondRatio_gaussian (r n : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ)
   unfold k z d
   ring_nf
 
-open Rates ItoIntegralL2 ItoIntegralLocalised
+open Rates ItoIntegralL2
 
 /-- Index as the exchange stochastic exponential times the ratio of the two
 accumulated money-market accounts. -/
@@ -556,34 +555,35 @@ noncomputable def jyPathIndex (n r X : ℝ≥0 → Ω → ℝ) (I σ : ℝ) (t :
     Real.exp (∫ s in Set.Ioc 0 t, n s ω ∂timeMeasure) /
     Real.exp (∫ s in Set.Ioc 0 t, r s ω ∂timeMeasure)
 
+omit [IsProbabilityMeasure P] in
 /-- Simultaneous nominal-measure integral equations on a common filtered space.
 The index equation is in logarithmic form. The drivers may be correlated.
-The real forcing includes the correction identified by `jyRealRate_drift`. -/
+The real forcing includes the correction identified by `jyRealRate_drift`. The noise of each
+short rate is additive, so its equation holds on each path without a stochastic integral. -/
 theorem jyPath_equations {N R X : ℝ≥0 → Ω → ℝ}
     (hN : IsFilteredPreBrownian N 𝓕 P) (hR : IsFilteredPreBrownian R 𝓕 P)
     (hX : IsFilteredPreBrownian X 𝓕 P)
     (cn : ∀ ω, Continuous fun t ↦ N t ω) (cr : ∀ ω, Continuous fun t ↦ R t ω)
     (θn θr : ℝ → ℝ) (hn : Continuous θn) (hr : Continuous θr)
-    (an ar σn σr σI ρ n₀ r₀ I : ℝ) (hI : 0 < I) (U : ℝ≥0) :
-    let mn := fun s ↦ ((hN.stronglyAdapted s).mono (𝓕.le s)).measurable
-    let mr := fun s ↦ ((hR.stronglyAdapted s).mono (𝓕.le s)).measurable
-    let n := gaussRatePath θn an σn n₀ P mn U
-    let r := gaussRatePath (fun s ↦ θr s - ρ * σr * σI) ar σr r₀ P mr U
+    (an ar σn σr σI ρ n₀ r₀ I : ℝ) (hI : 0 < I) :
+    let n := gaussRatePath θn an σn n₀ N
+    let r := gaussRatePath (fun s ↦ θr s - ρ * σr * σI) ar σr r₀ R
     let Y := jyPathIndex n r X I σI
-    ∀ᵐ ω ∂P, Y 0 ω = I ∧ ∀ u ∈ Set.Icc (0 : ℝ≥0) U,
-      n u ω = n₀ + (∫ s in Set.Ioc 0 u, θn s - an * n s ω ∂timeMeasure) +
-        predItoIntegral (μ := P) U mn (isStronglyPredictable_const mn σn) u ω ∧
-      r u ω = r₀ + (∫ s in Set.Ioc 0 u, θr s - ρ * σr * σI - ar * r s ω ∂timeMeasure) +
-        predItoIntegral (μ := P) U mr (isStronglyPredictable_const mr σr) u ω ∧
+    ∀ᵐ ω ∂P, Y 0 ω = I ∧ ∀ u : ℝ≥0,
+      n u ω = n₀ + (∫ s in Set.Ioc 0 u, θn s - an * n s ω ∂timeMeasure) + σn * N u ω ∧
+      r u ω = r₀ + (∫ s in Set.Ioc 0 u, θr s - ρ * σr * σI - ar * r s ω ∂timeMeasure)
+        + σr * R u ω ∧
       0 < Y u ω ∧
       Real.log (Y u ω) = Real.log I + (∫ s in Set.Ioc 0 u, n s ω ∂timeMeasure) -
         (∫ s in Set.Ioc 0 u, r s ω ∂timeMeasure) - σI ^ 2 * u / 2 + σI * X u ω := by
-  intro mn mr n r Y
-  filter_upwards [gaussRatePath_solves_sde hN.toIsPreBrownianReal mn cn U θn hn an σn n₀,
-    gaussRatePath_solves_sde hR.toIsPreBrownianReal mr cr U
-      (fun s ↦ θr s - ρ * σr * σI) (hr.sub continuous_const) ar σr r₀,
-    hX.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hnω hrω hx
-  refine ⟨by simp [Y, jyPathIndex, hx], fun u hu ↦ ⟨hnω u hu, hrω u hu, ?_, ?_⟩⟩
+  intro n r Y
+  filter_upwards [hN.toIsPreBrownianReal.eval_zero_ae_eq_zero,
+    hR.toIsPreBrownianReal.eval_zero_ae_eq_zero,
+    hX.toIsPreBrownianReal.eval_zero_ae_eq_zero] with ω hn0 hr0 hx
+  refine ⟨by simp [Y, jyPathIndex, hx], fun u ↦ ⟨?_, ?_, ?_, ?_⟩⟩
+  · exact (gaussRatePath_eq_add_integral hn an σn n₀ (cn ω) u).trans (by rw [hn0, sub_zero])
+  · exact (gaussRatePath_eq_add_integral (hr.sub continuous_const) ar σr r₀ (cr ω) u).trans
+      (by rw [hr0, sub_zero]; rfl)
   · unfold Y jyPathIndex
     positivity
   · unfold Y jyPathIndex
@@ -593,99 +593,11 @@ theorem jyPath_equations {N R X : ℝ≥0 → Ω → ℝ}
 
 end Forward
 
-open ItoFormulaAdapted Rates ItoIntegralL2 ItoIntegralLocalised
+open Rates ItoIntegralL2
 
 variable {Ω : Type*} {m : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
-  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P) (hBm : ∀ s, Measurable (B s))
+  {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B P)
 local notation "W" => wienerIntegralLp B hB
-omit [IsProbabilityMeasure P] in
-/-- The integrated loading is the difference between the constant shock
-and the terminal short-rate shock, divided by the speed of mean reversion. -/
-theorem jyAccount_kernel {κ : ℝ} (hκ : 0 < κ) (u : ℝ≥0) :
-    ∀ᵐ ω ∂P, κ * W u (vasicekIntegratedKernelLp hκ u) ω =
-      W u (expKernelLp 0 u) ω - W u (vasicekKernelLp κ hκ.le u) ω := by
-  have he : κ • vasicekIntegratedKernelLp hκ u =
-      expKernelLp 0 u - vasicekKernelLp κ hκ.le u := by
-    apply Lp.ext
-    filter_upwards [Lp.coeFn_smul κ (vasicekIntegratedKernelLp hκ u),
-      Lp.coeFn_sub (expKernelLp 0 u) (vasicekKernelLp κ hκ.le u),
-      (vasicekIntegratedKernel_memLp hκ u).coeFn_toLp, (expKernel_memLp 0 u).coeFn_toLp,
-      (vasicekKernel_memLp κ hκ.le u).coeFn_toLp] with x hs hd hi hz hk
-    rw [hs, hd, Pi.smul_apply, smul_eq_mul, Pi.sub_apply, vasicekIntegratedKernelLp,
-      expKernelLp, vasicekKernelLp, hi, hz, hk, vasicekIntegratedKernel, vasicekKernel,
-      zero_mul, Real.exp_zero, mul_div_cancel₀ _ hκ.ne']
-  filter_upwards [wienerIntegralLp_smul_ae hB u κ (vasicekIntegratedKernelLp hκ u),
-    Lp.coeFn_sub (W u (expKernelLp 0 u)) (W u (vasicekKernelLp κ hκ.le u))] with ω hs hd
-  rw [← hs, he, map_sub, hd, Pi.sub_apply]
-
-/-- The path integral of the actual Hull–White SDE solution is the Gaussian
-log account, at each fixed date up to the construction horizon. -/
-theorem jyAccount_integral (hc : ∀ ω, Continuous fun s ↦ B s ω)
-    (θ : ℝ → ℝ) (hθ : Continuous θ) {κ : ℝ} (hκ : 0 < κ) (σ r₀ : ℝ)
-    {u U : ℝ≥0} (hu : u ≤ U) :
-    (fun ω ↦ ∫ s in Set.Ioc 0 u, gaussRatePath θ κ σ r₀ P hBm U s ω ∂timeMeasure)
-      =ᵐ[P] HullWhite.integratedRate hB θ κ σ r₀ hκ u := by
-  have hpath : ∀ᵐ ω ∂P, ContinuousOn (fun s ↦ gaussDriver P hBm κ U s ω)
-      (Set.Icc 0 U) :=
-    ItoFormulaAdapted.ae_continuousOn_localItoProcess hB U hBm hc
-      (σ := fun s _ ↦ Real.exp (κ * (s : ℝ))) (fun _ ↦ stronglyMeasurable_const)
-      (fun _ ↦ by fun_prop) (b := fun _ _ ↦ (0 : ℝ)) (fun _ ↦ continuous_const) 0
-  have hd : Continuous (HullWhite.deterministic θ κ r₀) :=
-    continuous_iff_continuousAt.mpr fun s ↦
-      (HullWhite.deterministic_solves_ODE θ hθ κ r₀ s).continuousAt
-  filter_upwards [hpath, gaussRatePath_solves_sde hB hBm hc U (fun _ ↦ 0)
-    continuous_const κ σ 0, gaussRatePath_solves_sde hB hBm hc U (fun _ ↦ 0)
-    continuous_const 0 σ 0, gaussDriver_ae_eq_wienerIntegralLp hB hBm hc hκ.le hu,
-    gaussDriver_ae_eq_wienerIntegralLp hB hBm hc (le_refl 0) hu,
-    jyAccount_kernel hB hκ u, wienerIntegralLp_kernel_eq hB hκ.le u]
-    with ω hp hs hz hw hw₀ hk hwk
-  let Y := fun s : ℝ≥0 ↦ σ * Real.exp (-(κ * s)) * gaussDriver P hBm κ U s ω
-  have hy : ContinuousOn Y (Set.Icc 0 u) :=
-    (by fun_prop : Continuous fun s : ℝ≥0 ↦ σ * Real.exp (-(κ * s))).continuousOn.mul
-      (hp.mono (Set.Icc_subset_Icc_right hu))
-  have hs' := hs u ⟨bot_le, hu⟩
-  have hz' := hz u ⟨bot_le, hu⟩
-  have hzero (k x : ℝ) : HullWhite.deterministic (fun _ ↦ 0) k 0 x = 0 := by
-    simp [HullWhite.deterministic]
-  simp only [gaussRatePath, hzero, zero_add, zero_mul, neg_zero, Real.exp_zero,
-    mul_one, sub_zero, integral_zero, hw₀] at hz'
-  simp only [gaussRatePath, hzero, zero_add, zero_sub, integral_neg, integral_const_mul,
-    hw, ← hz'] at hs'
-  have hi : (∫ s in Set.Ioc 0 u, Y s ∂timeMeasure) =
-      σ * W u (vasicekIntegratedKernelLp hκ u) ω := by
-    rw [hwk] at hk
-    apply mul_left_cancel₀ hκ.ne'
-    unfold Y
-    linear_combination hs' - σ * hk
-  have ht := (hd.comp NNReal.continuous_coe).integrableOn_Icc
-    (μ := timeMeasure) (a := 0) (b := u)
-  unfold gaussRatePath HullWhite.integratedRate HullWhite.integratedMean
-  erw [integral_add (ht.mono_set Set.Ioc_subset_Icc_self)
-    (hy.integrableOn_Icc.mono_set Set.Ioc_subset_Icc_self), hi,
-    ItoIntegralL2.setIntegral_timeMeasure_Ioc_eq_intervalIntegral (show (0 : ℝ≥0) ≤ u from bot_le)
-      (HullWhite.deterministic θ κ r₀), NNReal.coe_zero]
-
-include hBm in
-/-- The zero-speed driver has constant loading and recovers the original Brownian motion. -/
-theorem jyIndex_driver (hc : ∀ ω, Continuous fun s ↦ B s ω) (u : ℝ≥0) :
-    ⇑(W u (expKernelLp 0 u)) =ᵐ[P] B u := by
-  refine (gaussDriver_ae_eq_wienerIntegralLp hB hBm hc (le_refl 0) (le_refl u)).symm.trans ?_
-  filter_upwards [ae_localItoIntegral_one_eq hB u hBm hc] with ω h
-  simpa [gaussDriver, localItoProcess, AdaptedDrift.driftPath] using h u ⟨bot_le, le_rfl⟩
-
-/-- The exchange variance equals elapsed time times squared index volatility. -/
-theorem jyIndex_kernel_variance (σ : ℝ) (u : ℝ≥0) :
-    ‖σ • expKernelLp 0 u‖ ^ 2 = σ ^ 2 * u := by
-  rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, lp_two_norm_sq]
-  have he : (∫ x in Set.Ioc (0 : ℝ) u, expKernelLp 0 u x ^ 2) =
-      ∫ _ in Set.Ioc (0 : ℝ) u, (1 : ℝ) := by
-    apply integral_congr_ae
-    filter_upwards [(expKernel_memLp 0 u).coeFn_toLp] with x hx
-    rw [expKernelLp, hx]
-    simp
-  rw [he, ← intervalIntegral.integral_of_le u.coe_nonneg, intervalIntegral.integral_const]
-  simp
-
 local notation "K(" s ")" => Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (s : ℝ)))
 
 /-- Realize a driver's deterministic Wiener integrals in the common terminal
@@ -698,12 +610,12 @@ def JYChannel {C : ℝ≥0 → Ω → ℝ} (hC : IsPreBrownianReal C P) (u T : �
 the Gaussian account used by the pricing theorem. -/
 theorem JYChannel.account {C : ℝ≥0 → Ω → ℝ} (hC : IsPreBrownianReal C P)
     (hm : ∀ s, Measurable (C s)) (hc : ∀ ω, Continuous fun s ↦ C s ω)
-    {u T : ℝ≥0} (hu : u ≤ T) {J : K(u) →ₗᵢ[ℝ] K(T)} (hj : JYChannel hB hC u T J)
+    {u T : ℝ≥0} {J : K(u) →ₗᵢ[ℝ] K(T)} (hj : JYChannel hB hC u T J)
     (θ : ℝ → ℝ) (hθ : Continuous θ) {κ : ℝ} (hκ : 0 < κ) (σ r₀ : ℝ) :
-    (fun ω ↦ Real.exp (∫ s in Set.Ioc 0 u, gaussRatePath θ κ σ r₀ P hm T s ω ∂timeMeasure))
+    (fun ω ↦ Real.exp (∫ s in Set.Ioc 0 u, gaussRatePath θ κ σ r₀ C s ω ∂timeMeasure))
       =ᵐ[P] jyAccount hB T (HullWhite.integratedMean θ κ r₀ u)
         (J (σ • vasicekIntegratedKernelLp hκ u)) := by
-  filter_upwards [jyAccount_integral hC hm hc θ hθ hκ σ r₀ hu,
+  filter_upwards [setIntegral_gaussRatePath_ae_eq_integratedRate hC hm hc hθ κ σ r₀ hκ u,
     wienerIntegralLp_smul_ae hC u σ (vasicekIntegratedKernelLp hκ u),
     hj (σ • vasicekIntegratedKernelLp hκ u)] with ω he hs hj
   rw [he, HullWhite.integratedRate, jyAccount, ← hj, hs]
@@ -739,12 +651,12 @@ omit [IsProbabilityMeasure P] in
 theorem meas (i : Fin 3) (s : ℝ≥0) : Measurable (d.X i s) :=
   (((d.law i).stronglyAdapted s).mono (d.filtration.le s)).measurable
 
-local notation "G₀" u:arg h:arg => d.J u h 0 (σI • expKernelLp 0 u)
+local notation "G₀" u:arg h:arg => d.J u h 0 (σI • stepIndicatorLp u (StepIndex.whole u))
 local notation "N₀" u:arg h:arg => d.J u h 2 (σn • vasicekIntegratedKernelLp hn u)
 local notation "R₀" u:arg h:arg => d.J u h 1 (σr • vasicekIntegratedKernelLp hr u)
 local notation "θᵣ" => (fun s ↦ θr s - ρrI * σr * σI)
-local notation "nPath" => gaussRatePath θn an σn n₀ P (d.meas 2) T
-local notation "rPath" => gaussRatePath θᵣ ar σr r₀ P (d.meas 1) T
+local notation "nPath" => gaussRatePath θn an σn n₀ (d.X 2)
+local notation "rPath" => gaussRatePath θᵣ ar σr r₀ (d.X 1)
 local notation "Y" => jyPathIndex nPath rPath (d.X 0) I σI
 local notation "Mn" => HullWhite.integratedMean θn an n₀
 local notation "Mr" => HullWhite.integratedMean θᵣ ar r₀
@@ -759,10 +671,10 @@ theorem loadings :
       real_inner_smul_right, inner_eq_integral_mul, intervalIntegral.integral_of_le T.coe_nonneg,
       ← integral_const_mul] <;>
     apply integral_congr_ae <;>
-    filter_upwards [(expKernel_memLp 0 T).coeFn_toLp,
+    filter_upwards [stepIndicatorLp_whole_ae_eq_one T,
       (vasicekIntegratedKernel_memLp hn T).coeFn_toLp,
       (vasicekIntegratedKernel_memLp hr T).coeFn_toLp] with s h₀ h₁ h₂ <;>
-    simp only [expKernelLp, vasicekIntegratedKernelLp, h₀, h₁, h₂] <;>
+    simp only [vasicekIntegratedKernelLp, h₀, h₁, h₂] <;>
     simp [jyCorrMatrix, vasicekBondB, vasicekIntegratedKernel] <;> ring
 
 include hθn hθr in
@@ -771,14 +683,16 @@ with the common Gaussian representation at each fixing date. -/
 theorem index_eq {u : ℝ≥0} (hu : u ≤ T) :
     Y u =ᵐ[P] jyIndexTerminal hB T (G₀ u hu) I
       (jyAccount hB T (Mn u) (N₀ u hu)) (jyAccount hB T (Mr u) (R₀ u hu)) := by
-  filter_upwards [JYChannel.account hB _ (d.meas 2) (d.cont 2) hu (d.channel u hu 2)
-    θn hθn hn σn n₀, JYChannel.account hB _ (d.meas 1) (d.cont 1) hu (d.channel u hu 1)
+  filter_upwards [JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel u hu 2)
+    θn hθn hn σn n₀, JYChannel.account hB _ (d.meas 1) (d.cont 1) (d.channel u hu 1)
     θᵣ (hθr.sub continuous_const) hr σr r₀,
-    jyIndex_driver (d.law 0).toIsPreBrownianReal (d.meas 0) (d.cont 0) u,
-    wienerIntegralLp_smul_ae (d.law 0).toIsPreBrownianReal u σI (expKernelLp 0 u),
-    d.channel u hu 0 (σI • expKernelLp 0 u)] with ω h₁ h₂ h₃ h₄ h₅
-  rw [jyPathIndex, jyIndexTerminal, h₁, h₂, ← h₅, h₄, h₃, real_inner_self_eq_norm_sq,
-    LinearIsometry.norm_map, jyIndex_kernel_variance]
+    eval_ae_eq_wienerIntegralLp_stepIndicator (d.law 0).toIsPreBrownianReal u,
+    wienerIntegralLp_smul_ae (d.law 0).toIsPreBrownianReal u σI
+      (stepIndicatorLp u (StepIndex.whole u)),
+    d.channel u hu 0 (σI • stepIndicatorLp u (StepIndex.whole u))] with ω h₁ h₂ h₃ h₄ h₅
+  rw [jyPathIndex, jyIndexTerminal, h₁, h₂, ← h₅, h₄, ← h₃, real_inner_self_eq_norm_sq,
+    LinearIsometry.norm_map, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs,
+    norm_stepIndicatorLp_whole_sq]
 
 include hθn hθr in
 /-- Discounted call on the terminal index from the two short-rate paths.
@@ -802,7 +716,7 @@ theorem zcCaplet (K : ℝ) (hI : 0 < I) (hK : 0 < K)
     Contracts.Payoff.eval, Contracts.scenarioAt, Contracts.shortRateDiscount, Real.exp_neg]
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
-    JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
+    JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω hx ha
   rw [hx, ha, div_eq_mul_inv, mul_comm]
 
@@ -830,7 +744,7 @@ theorem yoyCaplet {S : ℝ≥0} (hs : S ≤ T) (K : ℝ) (hI : 0 < I) (hK : 0 < 
   apply integral_congr_ae
   filter_upwards [d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I le_rfl,
     d.index_eq hr hn σI σr σn θn θr hθn hθr n₀ r₀ I hs,
-    JYChannel.account hB _ (d.meas 2) (d.cont 2) le_rfl (d.channel T le_rfl 2)
+    JYChannel.account hB _ (d.meas 2) (d.cont 2) (d.channel T le_rfl 2)
       θn hθn hn σn n₀] with ω hTidx hSidx ha
   rw [min_eq_left hs, hTidx, hSidx, ha, div_eq_mul_inv (max _ _) _]
   exact mul_comm _ _
