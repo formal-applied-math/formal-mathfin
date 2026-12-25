@@ -506,6 +506,21 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### One Itô integral (2026-12-25)
+
+The Itô integral is defined once, for a Brownian motion relative to a filtration
+([`CommonIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/CommonIntegral.lean)); the
+general construction is Granville Gu's. The second construction, for a Brownian motion on its own
+filtration, is deleted, and that case is the instance `IsPreBrownianReal.isFilteredPreBrownian`. The
+corpus entries on the integral, its brackets, Riemann sums, the characterisation of the stochastic
+integral, stochastic Fubini and Girsanov's theorem hold for any such filtration. Entries that rest on
+martingale representation keep the Brownian filtration, which they need.
+
+`sc-ito-infinite-local-martingale` is now
+[`ItoHalfLine.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoHalfLine.lean): for a
+square-integrable predictable integrand on the half-line, the integral has a version with every path
+continuous, a martingale of the filtration completed by the null sets.
+
 ### One Itô formula (2026-12-24)
 
 The corpus entries on Itô's formula are stated on the general theory: a Brownian motion, or a finite
