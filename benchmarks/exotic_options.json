@@ -1016,6 +1016,77 @@
         "formalization_status": "full",
         "formalization_scope": "The pricing measure, regression, positive variance, root and crossing are proved for the discrete fixing schedule. The estimate controls the gap in L¹. It gives no uniform accuracy guarantee or conditional-variance formula."
       }
+    },
+    {
+      "id": "mf-gap-option-price",
+      "name": "Gap Options in the Black–Scholes Market",
+      "domain": "mathematical_finance",
+      "description": "In the Black–Scholes market driven by a Brownian motion all of whose paths are continuous, on an asset with a constant dividend yield q, the gap call that pays S_T − K₁ when S_T > K₂ and the gap put that pays K₁ − S_T when S_T < K₂ are worth the Black–Scholes call and put formulas with d₁ and d₂ at the trigger K₂ and the cash leg at the strike K₁, under every pricing measure up to a horizon at or after maturity, for any real K₁ and positive K₂, spot, volatility and maturity. The two claims pay the same as the library's contracts gapCall and gapPut on every scenario.",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.CompoundOption\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- **The gap option in the Black–Scholes market**, under every pricing measure up to a horizon\n`U ≥ T` and with a dividend yield `q`: the call (`η = 1`) or put (`η = −1`) formula with `d₁, d₂` at\nthe trigger `K₂` and the cash leg at the strike `K₁`. Re-exports\n`price_gapOption_of_isPricingMeasure`. -/\ntheorem gap_option_price {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (W t))\n    (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {S K₂ m r σ : ℝ} {T U : ℝ≥0} {R : Measure Ω}\n    (hR : (market μ hW S m r σ).IsPricingMeasure U R) (isCall : Bool) (K₁ q : ℝ) (hS : 0 < S)\n    (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : 0 < T) (hU : T ≤ U) :\n    (market μ hW S m r σ).price R (ExDividendClaim.mk q (gapOption isCall K₁ K₂ T)) =\n      (exerciseSide isCall).eta *\n        (S * Real.exp (-q * T) * Phi ((exerciseSide isCall).eta * bsd1 S K₂ (r - q) σ T) -\n          K₁ * Real.exp (-r * T) * Phi ((exerciseSide isCall).eta * bsd2 S K₂ (r - q) σ T)) :=\n  price_gapOption_of_isPricingMeasure hB hW hWc hR isCall K₁ q hS hK₂ hσ hT hU\n\n/-- **The gap call is the contract `gapCall`** on every scenario. Re-exports\n`pathPV_gapOption_call`. -/\ntheorem gap_call_contract (K₁ K₂ : ℝ) (T : ℝ≥0) (D : ℝ≥0 → ℝ) (s : Scenario Unit) :\n    HasCashflows.pathPV D s (gapOption true K₁ K₂ T) = (gapCall K₁ K₂ T).pathPV D s :=\n  pathPV_gapOption_call K₁ K₂ T D s\n\n/-- **The gap put is the contract `gapPut`** on every scenario. Re-exports\n`pathPV_gapOption_put`. -/\ntheorem gap_put_contract (K₁ K₂ : ℝ) (T : ℝ≥0) (D : ℝ≥0 → ℝ) (s : Scenario Unit) :\n    HasCashflows.pathPV D s (gapOption false K₁ K₂ T) = (gapPut K₁ K₂ T).pathPV D s :=\n  pathPV_gapOption_put K₁ K₂ T D s\n"
+      },
+      "metadata": {
+        "chapter": 26,
+        "reference": "Hull, Options, Futures, and Other Derivatives, ch. 26 sec. 4 (11th ed.); Čudina, Problem Set #5, Black–Scholes: Gap options",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 26 slide 7"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 26 sec. 4"
+          },
+          {
+            "key": "CudinaGapOptions",
+            "locator": "Problem 5.1"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation of both prices from the lognormal law of the terminal price, as discounted expectations under any pricing measure of the market. Both formulas were read on slide 7 of Hull's ch. 26 lecture slides, the put also in Čudina's problem set; the printed text of Hull was not consulted. The library trades one asset, with the dividends reinvested, and the claim reads the price without them. Constant rate, yield and volatility.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction; review fixes by Claude (Sonnet 5.6 and Opus 5.6)."
+        }
+      }
+    },
+    {
+      "id": "mf-compound-option-geske",
+      "name": "Compound Options in the Black–Scholes Market (Geske)",
+      "domain": "mathematical_finance",
+      "description": "In the Black–Scholes market driven by a Brownian motion all of whose paths are continuous, on an asset with a constant dividend yield q, the call with strike K₁ and maturity T₁ on the European call with strike K₂ and maturity T₂ > T₁ is worth Geske's formula, S e^{−qT₂} N₂(a₁, b₁; √(T₁/T₂)) − K₂ e^{−rT₂} N₂(a₂, b₂; √(T₁/T₂)) − e^{−rT₁} K₁ N(a₂), under every pricing measure up to a horizon at or after T₁, for positive spot S, strikes K₁ and K₂, volatility and T₁, for some critical price L at which the underlying call is worth K₁ at T₁. Here a₁ and a₂ are d₁ and d₂ at (L, T₁), b₁ and b₂ are d₁ and d₂ at (K₂, T₂), all with carry r − q, so L enters through a₁ and a₂. The signed form of the formula prices the call and the put on a call or a put when such an L is given. The payoff at T₁ is written with the Black–Scholes price of the underlying option. Without dividends that price is proved equal to the market's conditional price of the European option at T₁, almost surely under a pricing measure up to T₂.",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.CompoundOption\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Contracts\nopen MathFinLib.Contracts.BlackScholes\nopen scoped NNReal\n\n/-- **Geske's formula for a call on a call** under every pricing measure, with a dividend yield `q`,\nat the critical price `L` where the underlying call is worth `K₁`. Re-exports\n`price_callOnCall_of_isPricingMeasure`. -/\ntheorem geske_call_on_call {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {W : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal W μ) (hW : ∀ t, Measurable (W t))\n    (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {S K₁ K₂ m r σ : ℝ} {T₁ T₂ U : ℝ≥0}\n    {R : Measure Ω} (hR : (market μ hW S m r σ).IsPricingMeasure U R) (q : ℝ) (hS : 0 < S)\n    (hK₁ : 0 < K₁) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT₁ : 0 < T₁) (hT : T₁ < T₂) (hU : T₁ ≤ U) :\n    ∃ L, 0 < L ∧ bsDivCallFormula K₂ r q σ L (T₂ - T₁) = K₁ ∧\n      (market μ hW S m r σ).price R\n          (ExDividendClaim.mk q (compoundOption true true K₁ K₂ r q σ T₁ T₂)) =\n        S * Real.exp (-q * T₂) * bivariateNormalCDF (bsd1 S L (r - q) σ T₁)\n            (bsd1 S K₂ (r - q) σ T₂) √(T₁ / T₂) -\n          K₂ * Real.exp (-r * T₂) * bivariateNormalCDF (bsd2 S L (r - q) σ T₁)\n            (bsd2 S K₂ (r - q) σ T₂) √(T₁ / T₂) -\n          Real.exp (-r * T₁) * K₁ * Phi (bsd2 S L (r - q) σ T₁) :=\n  price_callOnCall_of_isPricingMeasure hB hW hWc hR q hS hK₁ hK₂ hσ hT₁ hT hU\n\n/-- **The four compound options**, at a given critical price `L`: `φ = 1` buys and `φ = −1` sells\nthe underlying option, which is a call for `ψ = 1` and a put for `ψ = −1`. Re-exports\n`price_compoundOption_of_isPricingMeasure`. -/\ntheorem compound_option_price {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal W μ)\n    (hW : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω)\n    {S K₁ K₂ m r q σ L : ℝ} {T₁ T₂ U : ℝ≥0} {R : Measure Ω}\n    (hR : (market μ hW S m r σ).IsPricingMeasure U R) (isCall₁ isCall₂ : Bool) (hS : 0 < S)\n    (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT₁ : 0 < T₁) (hT : T₁ < T₂) (hU : T₁ ≤ U) (hL : 0 < L)\n    (hLK : bsDivOptionFormula isCall₂ K₂ r q σ L (T₂ - T₁) = K₁) :\n    (market μ hW S m r σ).price R\n        (ExDividendClaim.mk q (compoundOption isCall₁ isCall₂ K₁ K₂ r q σ T₁ T₂)) =\n      let φ := (exerciseSide isCall₁).eta\n      let ψ := (exerciseSide isCall₂).eta\n      φ * ψ * (S * Real.exp (-q * T₂) * bivariateNormalCDF (φ * ψ * bsd1 S L (r - q) σ T₁)\n            (ψ * bsd1 S K₂ (r - q) σ T₂) (φ * √(T₁ / T₂)) -\n          K₂ * Real.exp (-r * T₂) * bivariateNormalCDF (φ * ψ * bsd2 S L (r - q) σ T₁)\n            (ψ * bsd2 S K₂ (r - q) σ T₂) (φ * √(T₁ / T₂))) -\n        φ * K₁ * Real.exp (-r * T₁) * Phi (φ * ψ * bsd2 S L (r - q) σ T₁) :=\n  price_compoundOption_of_isPricingMeasure hB hW hWc hR isCall₁ isCall₂ hS hK₂ hσ hT₁ hT hU hL hLK\n\n/-- **The payoff is an option on the market price of the underlying option.** Without dividends, at\n`T₁` the claim pays the call or put struck at `K₁` on `Market.priceAt` of the European option, almost\nsurely under every pricing measure. Re-exports `compoundOption_payoff_ae_eq_priceAt`. -/\ntheorem compound_option_payoff {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {W : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal W μ)\n    (hW : ∀ t, Measurable (W t)) (hWc : ∀ ω, Continuous fun s : ℝ≥0 ↦ W s ω) {S K₂ m r σ : ℝ}\n    {T₁ T₂ : ℝ≥0} {R : Measure Ω} (hR : (market μ hW S m r σ).IsPricingMeasure T₂ R)\n    (isCall₁ isCall₂ : Bool) (K₁ : ℝ) (hS : 0 < S) (hK₂ : 0 < K₂) (hσ : 0 < σ) (hT : T₁ < T₂) :\n    (fun ω ↦ (compoundOption isCall₁ isCall₂ K₁ K₂ r 0 σ T₁ T₂).payoff\n        fun i ↦ (market μ hW S m r σ).asset i T₁ ω) =ᵐ[R]\n      fun ω ↦ max ((exerciseSide isCall₁).eta * ((market μ hW S m r σ).priceAt R T₁\n        (bif isCall₂ then europeanCall K₂ T₂ else europeanPut K₂ T₂) ω - K₁)) 0 :=\n  compoundOption_payoff_ae_eq_priceAt hB hW hWc hR isCall₁ isCall₂ K₁ hS hK₂ hσ hT\n"
+      },
+      "metadata": {
+        "chapter": 26,
+        "reference": "Geske, The valuation of compound options, Journal of Financial Economics 7(1) (1979); Hull, Options, Futures, and Other Derivatives, ch. 26 sec. 7 (11th ed.); Teall, Beyond Plain Vanilla Options on Stock, part A",
+        "citations": [
+          {
+            "key": "HullOFOD11eSlides",
+            "locator": "ch. 26 slide 10"
+          },
+          {
+            "key": "Geske1979"
+          },
+          {
+            "key": "Hull",
+            "locator": "ch. 26 sec. 7"
+          },
+          {
+            "key": "TeallCompoundOptions",
+            "locator": "part A, pp. 8-9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full derivation from the conditional price of the underlying option and the joint law of the asset price at T₁ and T₂. The four formulas without dividends were read in Teall's notes (part A, pp. 8-9), where the call on a put is misprinted (its asset leg reads M(−d₂, −y₂) for M(−d₁, −y₁)); slide 10 of Hull's ch. 26 lists the four options without formulas; the printed texts of Geske and Hull were not consulted. The existence of the critical price is proved for an underlying call and every K₁ > 0, and its uniqueness is in the library (existsUnique_criticalPrice). For an underlying put the critical price is a hypothesis of the second theorem. With a dividend yield the value of the underlying option at T₁ is a conditional expectation in the library (condExp_max_eq_bsDivOptionFormula) but is not stated as Market.priceAt. Constant rate, yield and volatility; exercise at T₁ and T₂ only.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction; review fixes by Claude (Sonnet 5.6 and Opus 5.6)."
+        }
+      }
     }
   ]
 }

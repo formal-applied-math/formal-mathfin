@@ -74,6 +74,7 @@ public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
 public import MathFinLibExamples.Applications.InsiderLiquidity
+public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JointDefaultGaussian
 public import MathFinLibExamples.Applications.JumpGains
@@ -328,6 +329,9 @@ Each application states what the library supplies and what it does not.
   constant-product pool must earn to match holding the deposit, at a volatility of 80%.
 * `Applications.InsiderLiquidity`: the insider's trade, the price impact and the expected profit
   in every equilibrium of a Kyle market, as functions of the noise volume.
+* `Applications.InstalmentCall`: a call paid in two instalments, the second optional.
+  The first instalment plus the discounted second is never less than the price of the call; the
+  excess is the price of the right to walk away.
 * `Applications.JointDefaultClayton`: the joint default probability of two loans under a Clayton
   copula, and the chance of the second default given the first as the loans get safer.
 * `Applications.JointDefaultGaussian`: Li's one-factor Gaussian copula model for two names with

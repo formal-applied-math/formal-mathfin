@@ -88,6 +88,7 @@ forward and an approximation in general.
   continuous yield for Europeans.
 * `MathFinLib.escrowedCallValue_eq_formula`: call value at the reduced spot on the positive domain.
 * `MathFinLib.escrowedCallValue_exDate_eq`: value continuity across an ex-date.
+* `MathFinLib.strictMonoOn_bsCallFormula_S`: the call price is strictly monotone in the spot.
 * `MathFinLib.impliedVol_exDate_gt`: the implied volatility marked on the same value at the
   post-ex-date spot strictly exceeds the pre-ex-date volatility when the value stays in the
   no-arbitrage range at the reduced spot.
@@ -541,7 +542,7 @@ theorem escrowedCallValue_exDate_eq (d I K r σ T S : ℝ) :
 
 /-- **The call price is strictly monotone in the spot** on `(0, ∞)` for `K, σ, T > 0`: the
 delta `∂_S V = Φ(d₁)` is strictly positive (`hasDerivAt_bsCallFormula_S`, `Phi_pos`). -/
-private lemma strictMonoOn_bsCallFormula_S {K r σ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
+lemma strictMonoOn_bsCallFormula_S {K r σ T : ℝ} (hK : 0 < K) (hσ : 0 < σ) (hT : 0 < T) :
     StrictMonoOn (fun S ↦ bsCallFormula K r σ S T) (Set.Ioi 0) := by
   apply strictMonoOn_of_deriv_pos (convex_Ioi 0)
     (fun S hS ↦ (hasDerivAt_bsCallFormula_S hK hσ hS hT).continuousAt.continuousWithinAt)

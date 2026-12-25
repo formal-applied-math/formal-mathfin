@@ -839,6 +839,34 @@ Not proved: coupons, dividends, a holder's put, a notice period, a default inten
 the stock price, the general Dynkin game for adapted payoff processes, and the limit in the step
 length.
 
+### Gap options and compound options (2026-12-25)
+
+Two new `full` entries in benchmarks/exotic_options.json, `mf-gap-option-price` and
+`mf-compound-option-geske`
+([`CompoundOption.lean`](../MathFinLib/Models/BlackScholes/CompoundOption.lean)). Both hold in the
+Black–Scholes market under every pricing measure, with a constant dividend yield.
+
+The gap call and put are worth the Black–Scholes formula with `d₁` and `d₂` at the trigger and the
+cash leg at the strike. The claims are the contracts `gapCall` and `gapPut`
+(`price_gapCall_of_isPricingMeasure`, `price_gapPut_of_isPricingMeasure`). Both prices come from one
+signed form, `gapOption` (`price_gapOption_of_isPricingMeasure`), which pays what the contracts pay
+on every scenario (`pathPV_gapOption_call`, `pathPV_gapOption_put`).
+
+A compound option is a call or put on a European call or put. One formula with two signs prices the
+four of them at a given critical price (`price_compoundOption_of_isPricingMeasure`). For a call on a
+call the critical price is constructed, and the result is Geske's formula
+(`price_callOnCall_of_isPricingMeasure`). The payoff at the first date contains the Black–Scholes
+price of the underlying option. That price is its conditional value
+(`condExp_max_eq_bsDivOptionFormula`), and without dividends it is `Market.priceAt` of the European
+option (`compoundOption_payoff_ae_eq_priceAt`), under a pricing measure up to `T₂`.
+
+The [instalment example](../MathFinLibExamples/Applications/InstalmentCall.lean) shows that a call
+paid in two instalments, the second optional, has a first instalment plus discounted second
+instalment never less than the price of the call: the excess is the price of the put on it.
+
+Not proved: that an underlying put has a critical price, which needs a first strike below the
+discounted second one, and the identification with `Market.priceAt` when there are dividends.
+
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
