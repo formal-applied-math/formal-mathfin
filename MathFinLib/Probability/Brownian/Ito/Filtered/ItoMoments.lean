@@ -350,7 +350,7 @@ private theorem exists_martingale_of_ae_eq_condExp (hd : HasItoDifferential hB T
   obtain ⟨Z, hZa, hZc, hZ⟩ := (hd.nullAugmentation hBc).exists_version hBc le_sup_right
   have hMT : Integrable (M T) μ := (integrable_congr (hM T le_rfl)).2 integrable_condExp
   refine ⟨fun t ↦ Z (min t T), (martingale_min_of_martingale (martingale_condExp (M T)
-    (ItoLocalMartingale.nullAugmentation ℱ μ) μ) T).congr_ae
+    (ItoLocalMartingale.nullAugmentation ℱ μ) μ) T).congr
       (fun t ↦ (hZa _).mono (Filtration.mono _ (min_le_left _ _))) fun t ↦ ?_,
     fun ω ↦ (hZc ω).comp (continuous_id.min continuous_const),
     hZ.mono fun ω h t ↦ h _ (min_le_right _ _)⟩

@@ -377,7 +377,7 @@ theorem exists_continuous_martingale_forall (h : ∀ T, HasPredictableRepresenta
       rw [h1, h2]
   have he (t : ℝ≥0) : (fun ω ↦ M 0 ω + N t ω) =ᵐ[μ] M t := (hN t).mono fun ω h1 ↦ by
     simp only [h1, add_sub_cancel]
-  exact ⟨fun t ω ↦ M 0 ω + N t ω, hM.congr_ae
+  exact ⟨fun t ω ↦ M 0 ω + N t ω, hM.congr
     (fun t ↦ ((hM.stronglyAdapted 0).mono (ℱ.mono zero_le)).add (hNa t)) fun t ↦ (he t).symm,
     fun ω ↦ continuous_const.add (hNc ω), he⟩
 
@@ -515,7 +515,7 @@ theorem hasPredictableRepresentation_iff_forall_integrable
   -- a continuous martingale with the terminal value `F`
   let X (t : ℝ≥0) : Ω → ℝ := Z (min t T)
   have hX : Martingale X (ItoLocalMartingale.nullAugmentation ℱ μ) μ := by
-    refine (martingale_condExp F _ μ).congr_ae
+    refine (martingale_condExp F _ μ).congr
       (fun t ↦ (hZa _).mono (Filtration.mono _ (min_le_left _ _))) fun t ↦
         (ItoLocalMartingale.condExp_sup_nulls (ℱ.le t) hFi).trans ?_
     rcases le_total t T with ht | ht
