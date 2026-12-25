@@ -363,6 +363,9 @@ public import MathFinLib.Probability.Analysis.FiniteDimensionalCalculus
 public import MathFinLib.Probability.Analysis.EveryLp
 public import MathFinLib.Probability.Brownian.SDE.LpEstimate
 public import MathFinLib.Probability.Brownian.SDE.ContinuousFlow
+public import MathFinLib.Probability.Brownian.SDE.FlowDerivative
+public import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
+public import MathFinLib.Probability.Brownian.SDE.ScalarFlow
 
 -- Pathwise uniqueness for diffusions in the unit ball, with Osgood's lemma and Dynkin's formula
 public import MathFinLib.Probability.Analysis.Osgood

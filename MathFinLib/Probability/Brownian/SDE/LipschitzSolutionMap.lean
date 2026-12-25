@@ -22,8 +22,11 @@ starts, the maps for the points of a dense sequence are pasted: with starts at d
 `2 ^ (-n)` from `X₀`, taken from the sequence, the solutions converge almost surely to `X`, by the
 stability bound `IsSDESolution.lintegral_iSup_sub_sq_le`.
 
-`F (x, w)` is not claimed to be continuous in `x` for a fixed `w`. For the continuity of the law in
-`x` see `continuous_integral_solutionKernel` in `Probability/Brownian/SDE/LipschitzMarkov.lean`.
+`F (x, w)` is not claimed to be continuous in `x` for a fixed `w`. Solutions that are continuous in
+the point they start from, on every path, are in `Probability/Brownian/SDE/ContinuousFlow.lean`
+(`IsLipschitzCoeff.exists_continuous_solutions`), and their derivative in the point is in
+`Probability/Brownian/SDE/FlowDerivative.lean`. For the continuity of the law in `x` see
+`continuous_integral_solutionKernel` in `Probability/Brownian/SDE/LipschitzMarkov.lean`.
 
 ## Main results
 
