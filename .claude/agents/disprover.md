@@ -13,7 +13,7 @@ You are the Disprover of the cátedra (`docs/specs/2026-11-20-catedra-design.md`
   couplings for mixability, simulation for tail questions, a parameter sweep for an inequality.
   Report the method, the instance, and the numbers.
 - A numerical counterexample is a lead, not a result. If one holds up, state `¬ statement` for the
-  specific instance in `MathFinFrontier/` and hand it to the Prover.
+  specific instance in `MathFinLibFrontier/` and hand it to the Prover.
 - Output: an issue comment body written to the path you are given (numerics, code summary, what
   it shows and what it does not), and a pull request if a Lean counterexample follows.
 

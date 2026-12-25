@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def _modules() -> list[str]:
     return sorted(".".join(p.relative_to(ROOT).with_suffix("").parts)
-                  for p in (ROOT / "MathFin").rglob("*.lean"))
+                  for p in (ROOT / "MathFinLib").rglob("*.lean"))
 
 
 def test_every_module_is_in_exactly_one_cell():
@@ -31,8 +31,8 @@ def test_module_prefixes_are_not_dead_and_match_by_component():
     dead = [(k, p) for k, p in prefixes if not any(m == p or m.startswith(p + ".") for m in mods)]
     assert not dead, f"prefixes matching no module: {dead}"
     # a prefix is a dotted component, never a string prefix
-    assert taxonomy.cell_of("MathFin.Choice.Performance.KellyNumeraire") == "choice/dynamic"
-    assert taxonomy.cell_of("MathFin.Choice.Performance.KellyX") == "statistics"
+    assert taxonomy.cell_of("MathFinLib.Choice.Performance.KellyNumeraire") == "choice/dynamic"
+    assert taxonomy.cell_of("MathFinLib.Choice.Performance.KellyX") == "statistics"
 
 
 def test_cells_and_families_are_well_formed():
@@ -61,9 +61,9 @@ _TAG = re.compile(r'attribute \[blueprint "([^"]+)".*?-/\)\]\s*([\w.\']+)', re.S
 
 
 def _lean_tags() -> dict[str, str]:
-    """label -> declaration, from the `attribute [blueprint …]` lines of MathFin/Blueprint.lean
+    """label -> declaration, from the `attribute [blueprint …]` lines of MathFinLib/Blueprint.lean
     (read from the source, so it is current before docs/blueprint_nodes.json is re-exported)."""
-    text = (ROOT / "MathFin/Blueprint.lean").read_text("utf-8")
+    text = (ROOT / "MathFinLib/Blueprint.lean").read_text("utf-8")
     return {label: decl for label, decl in _TAG.findall(text)}
 
 
@@ -72,7 +72,7 @@ def _frontier() -> list[dict]:
 
 
 def test_tag_parser_sees_every_tag():
-    text = (ROOT / "MathFin/Blueprint.lean").read_text("utf-8")
+    text = (ROOT / "MathFinLib/Blueprint.lean").read_text("utf-8")
     assert len(_lean_tags()) == len(re.findall(r'^attribute \[blueprint "', text, re.M))
 
 

@@ -9,28 +9,28 @@
 #
 # Usage (from the main repo root):
 #   docker compose -f docker/docker-compose.yml -f docker/docker-compose.lean-lsp.yml up -d lean-lsp
-#   docker exec -i mathfin-lean-lsp lean-lsp-mcp --lean-project-path /app   # stdio MCP (what vibe spawns)
+#   docker exec -i mathfinlib-lean-lsp lean-lsp-mcp --lean-project-path /app   # stdio MCP (what vibe spawns)
 #   docker compose -f docker/docker-compose.yml -f docker/docker-compose.lean-lsp.yml down lean-lsp
 services:
   lean-lsp:
-    image: ghcr.io/formal-applied-math/mathfin-verify:latest
-    container_name: mathfin-lean-lsp
+    image: ghcr.io/formal-applied-math/mathfinlib-verify:latest
+    container_name: mathfinlib-lean-lsp
     cpuset: "${VERIFY_CPUSET:-0-3}"
     mem_limit: 6g
     volumes:
       - ../tools:/app/tools:ro
-      - ../MathFin:/app/MathFin
-      - ../MathFin.lean:/app/MathFin.lean
+      - ../MathFinLib:/app/MathFinLib
+      - ../MathFinLib.lean:/app/MathFinLib.lean
       - ../lakefile.lean:/app/lakefile.lean
       - ../lake-manifest.json:/app/lake-manifest.json
       - ../lean-toolchain:/app/lean-toolchain
-      - ../mathfin.toml:/app/mathfin.toml:ro
+      - ../mathfinlib.toml:/app/mathfinlib.toml:ro
       - lake_build_cache:/app/.lake
     working_dir: /app
     # lean-lsp-mcp is not in the image; install it once at start, then idle.
     # docker exec spawns the actual stdio MCP per vibe session.
     #
-    # PINNED: this container holds RW mounts on MathFin/ and the lakefile, so an
+    # PINNED: this container holds RW mounts on MathFinLib/ and the lakefile, so an
     # unpinned install would give whatever PyPI serves that day write access to
     # the Lean sources. 0.28.1 is the version the harness was validated against.
     # Bump deliberately, after a vibe session against the new version.

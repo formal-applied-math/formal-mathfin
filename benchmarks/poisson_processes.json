@@ -4,10 +4,10 @@
     {
       "id": "pp-thm-3.3.5",
       "name": "Poisson Process Marginal Distribution",
-      "description": "Theorem 3.3.5: For a Poisson process (N_t) with rate λ, N_t ~ Poisson(λt), i.e. P(N_t = j) = e^{-λt} (λt)^j / j!",
+      "description": "Theorem 3.3.5: if N counts the arrivals of i.i.d. Exp(λ) waiting times (at least n arrivals have happened by time t exactly when the sum of the first n waiting times is at most t), then N_t ~ Poisson(λt) for every t ≥ 0, that is P(N_t = j) = e^{-λt}(λt)^j/j!. The law of N_t is derived from the waiting times, not assumed.",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonCounting\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Arrival-time construction of the homogeneous Poisson process: iid\n    Exp(rate) interarrival times `ξ` and the counting process `N` they\n    generate (`N t = k` iff the k-th arrival has happened by `t` but the\n    (k+1)-st has not). The marginal law is NOT a hypothesis. -/\nstructure PoissonArrivalConstruction {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (rate : NNReal) where\n  prob : IsProbabilityMeasure μ\n  rate_pos : 0 < rate\n  /-- Interarrival times. -/\n  ξ : ℕ → Ω → ℝ\n  ξ_meas : ∀ i, Measurable (ξ i)\n  ξ_nonneg : ∀ i ω, 0 ≤ ξ i ω\n  ξ_law : ∀ i, Measure.map (ξ i) μ = expMeasure rate\n  ξ_indep : iIndepFun ξ μ\n  /-- The counting process. -/\n  N : ℝ → Ω → ℕ\n  count_eq : ∀ t k ω, N t ω = k ↔\n    (∑ i ∈ Finset.range k, ξ i ω) ≤ t ∧ t < ∑ i ∈ Finset.range (k + 1), ξ i ω\n\n/-- Theorem 3.3.5 (Poisson marginal law): the one-time marginal of the\n    counting process is Poisson(rate·t) — DERIVED from the construction via\n    the Erlang law of the arrival times (the Gamma convolution identity) and\n    the Gamma-CDF difference identity (`∫₀ᵗ γ_k − ∫₀ᵗ γ_{k+1} =\n    e^{−rt}(rt)ᵏ/k!`, an FTC telescope). -/\ntheorem PoissonArrivalConstruction.marginal_poisson\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {rate : NNReal}\n    (P : PoissonArrivalConstruction μ rate) {t : ℝ} (ht : 0 ≤ t) :\n    Measure.map (P.N t) μ = poissonMeasure (rate * ⟨t, ht⟩) :=\n  have := P.prob\n  MathFin.PoissonCounting.map_count_eq_poissonMeasure P.rate_pos P.ξ_meas\n    P.ξ_nonneg P.ξ_law P.ξ_indep P.count_eq ht\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonCounting\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\n/-- **Theorem 3.3.5 (law of the Poisson count).** Let `ξ` be i.i.d. `Exp(rate)` waiting times and\nlet `N` count their arrivals: almost surely, at every time `t`, `n ≤ N t` exactly when the `n`-th\narrival time `ξ 0 + ⋯ + ξ (n - 1)` is at most `t`. Then `N t` has the law `Poisson(rate · t)`. -/\ntheorem poisson_count_law {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {rate : ℝ≥0} (hrate : 0 < rate) {ξ : ℕ → Ω → ℝ}\n    (hmeas : ∀ i, Measurable (ξ i)) (hlaw : ∀ i, μ.map (ξ i) = expMeasure rate)\n    (hindep : iIndepFun ξ μ) {N : ℝ≥0 → Ω → ℕ} (hcount : IsArrivalCount ξ N μ) (t : ℝ≥0) :\n    μ.map (N t) = poissonMeasure (rate * t) :=\n  PoissonCounting.map_count_eq_poissonMeasure hrate hmeas hlaw hindep hcount t"
       },
       "metadata": {
         "chapter": 3,
@@ -20,16 +20,16 @@
         ],
         "difficulty": "foundational",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation via the interarrival construction (the route coverage.md flagged as re-earnable): hypotheses are the textbook construction (iid Exp(rate) interarrivals + the counting relation); the Poisson(rate*t) marginal is DERIVED in MathFin.Probability.Jumps.PoissonCounting by composing the Erlang arrival-time law (ErlangSum Gamma-convolution identity) with the new Gamma-CDF difference identity (FTC telescope, absent from Mathlib). Upgraded reduced_core -> full 2026-06-05."
+        "formalization_scope": "Full formal proof. PoissonCounting.map_count_eq_poissonMeasure in MathFinLib/Probability/Jumps/PoissonCounting.lean: the arrival times have Erlang laws (Gamma convolution, ErlangSum), and P(N_t = k) is a difference of two Gamma distribution functions (integral_gammaPDFReal_sub_succ). The counting relation IsArrivalCount holds almost surely, at all times at once, and every Poisson process satisfies it for its own interarrival times (IsPoissonProcess.isArrivalCount in PoissonInterarrivalIID.lean), so the hypotheses describe an existing object. SCOPE: the law at one time, for a rate λ > 0. Axioms-clean."
       }
     },
     {
       "id": "pp-prop-3.3.6",
-      "name": "Interarrival Times: the First Arrival is Exponential",
-      "description": "Proposition 3.3.6, FIRST-ARRIVAL form: for a counting process with rate λ > 0, Poisson(λ(t−s)) increments and independent increments, the first arrival time has law Exp(λ), and the no-arrival probabilities factorise, P(N_t = 0) = P(N_s = 0)·P(N_t − N_s = 0) for 0 ≤ s ≤ t. Both are derived from the counting-process axioms. That the whole interarrival sequence is iid Exp(λ) is not delivered: it needs the strong Markov property of the process.",
+      "name": "Interarrival Times of a Poisson Process are iid Exponential",
+      "description": "Proposition 3.3.6: for a Poisson process N of rate λ > 0 (a counting process N : ℝ≥0 → Ω → ℕ with N 0 = 0, nondecreasing right-continuous paths, Mathlib's HasIndepIncrements, and N_t − N_s ∼ Poisson(λ(t−s))), the interarrival times T_k = S_{k+1} − S_k of the arrival times S_k = inf{t : N_t ≥ k} (S_0 = 0) are independent and each T_k has the Exp(λ) law. Proved from the law of the arrival vector (S_1, …, S_n), identified with the partial sums of n iid Exp(λ) variables on boxes of separated windows; no strong Markov property and no joint density is used, and jumps of size one are not assumed. The arrival times are read through ENNReal.toReal (junk value 0 when an arrival time is infinite, a null event for the process).",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonInterarrival\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Axiomatic homogeneous Poisson counting process carrying its first\n    arrival time `τ` (characterised by `τ > t ↔ N t = 0`). -/\nstructure PoissonProcessWithFirstArrival {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (rate : NNReal) where\n  prob : IsProbabilityMeasure μ\n  rate_pos : 0 < rate\n  N : ℝ → Ω → ℕ\n  N_meas : ∀ t, Measurable (N t)\n  zero_at_zero : ∀ ω, N 0 ω = 0\n  mono : ∀ ⦃s t : ℝ⦄, s ≤ t → ∀ ω, N s ω ≤ N t ω\n  poisson_increments : ∀ ⦃s t : ℝ⦄, 0 ≤ s → (hst : s ≤ t) →\n    Measure.map (fun ω => N t ω - N s ω) μ\n      = poissonMeasure (rate * ⟨t - s, sub_nonneg.mpr hst⟩)\n  independent_increments : ∀ ⦃s t u v : ℝ⦄, 0 ≤ s → s ≤ t → t ≤ u → u ≤ v →\n    IndepFun (fun ω => N t ω - N s ω) (fun ω => N v ω - N u ω) μ\n  /-- First arrival time. -/\n  τ : Ω → ℝ\n  τ_meas : Measurable τ\n  τ_nonneg : ∀ ω, 0 ≤ τ ω\n  τ_first : ∀ ⦃t : ℝ⦄, 0 ≤ t → {ω | t < τ ω} = {ω | N t ω = 0}\n\n/-- Proposition 3.3.6, first interarrival: `τ ∼ Exp(rate)` — DERIVED from\n    the counting axioms (survival law `P(N_t = 0) = e^{−rate·t}` + CDF\n    identification). The iid statement for the full interarrival sequence\n    needs the strong Markov property (upstream-gated). -/\ntheorem PoissonProcessWithFirstArrival.first_interarrival_exponential\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {rate : NNReal}\n    (P : PoissonProcessWithFirstArrival μ rate) :\n    Measure.map P.τ μ = expMeasure rate :=\n  have := P.prob\n  MathFin.PoissonInterarrival.map_firstArrival_eq_expMeasure P.rate_pos\n    P.N_meas P.zero_at_zero P.poisson_increments P.τ_meas P.τ_nonneg P.τ_first\n\n/-- Memorylessness (the exponential signature), DERIVED from independent\n    increments: survival of the first arrival factorises over disjoint\n    windows. -/\ntheorem PoissonProcessWithFirstArrival.survival_memoryless\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {rate : NNReal}\n    (P : PoissonProcessWithFirstArrival μ rate)\n    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :\n    μ {ω | P.N t ω = 0}\n      = μ {ω | P.N s ω = 0} * μ {ω | P.N t ω - P.N s ω = 0} :=\n  MathFin.PoissonInterarrival.survival_factorizes P.zero_at_zero P.mono\n    P.independent_increments hs hst\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonInterarrivalIID\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Proposition 3.3.6: the interarrival times `S_{k+1} − S_k` of a Poisson process of rate\n    `rate > 0` are independent and `Exp(rate)`. -/\ntheorem poisson_interarrival_iid {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {N : NNReal → Ω → ℕ} {rate : NNReal}\n    (hP : IsPoissonProcess N rate μ) (hr : 0 < rate) :\n    iIndepFun (fun k ω => (countArrivalTime N (k + 1) ω).toReal - (countArrivalTime N k ω).toReal) μ ∧\n      ∀ k, μ.map (fun ω => (countArrivalTime N (k + 1) ω).toReal - (countArrivalTime N k ω).toReal)\n        = expMeasure (rate : ℝ) :=\n  hP.interarrival_iid hr\n"
       },
       "metadata": {
         "chapter": 3,
@@ -41,17 +41,46 @@
           }
         ],
         "difficulty": "foundational",
-        "formalization_status": "reduced_core",
-        "formalization_scope": "Derived core (upgraded 2026-06-05, stays reduced_core honestly): the first interarrival time is PROVED exponential from the counting axioms (MathFin.Probability.Jumps.PoissonInterarrival: survival law P(N_t=0)=e^{-rt} read off the increment law, CDF identified against Mathlib cdf_expMeasure_eq), and the memoryless survival factorisation is PROVED from independent increments. What remains assumed-out-of-scope is the textbook claim for the WHOLE interarrival sequence (iid of all ξ_n), which requires the strong Markov property of the process - upstream-gated. Previous version was a pure statement-level spec with the conclusion as a structure field; now the named conclusions are theorems."
+        "formalization_status": "full",
+        "formalization_scope": "Full for the textbook statement on a general probability space, with the Poisson process stated as MathFinLib.IsPoissonProcess: N 0 = 0 on every path, nondecreasing and right-continuous integer paths, increments independent in Mathlib's sense (HasIndepIncrements), and N_t − N_s ∼ Poisson(rate (t − s)). Paths are not assumed to have unit jumps and arrival times are not assumed finite; both follow from the theorem's law identity. The interarrival times are the real differences of toReal arrival times (S_0 = 0), so on the null event where an arrival time is infinite they take a junk value. Proof: the law of (S_1, …, S_n) and the law of the partial sums of n iid Exp(rate) variables agree on every box of separated windows (counts at the window endpoints, multiplied through independent increments; and an induction on the exponential side peeling off the last variable), such boxes determine a law carried by the arrival cone, and the inverse of the partial-sum matrix gives the iid interarrival law."
+      }
+    },
+    {
+      "id": "pp-poisson-process-from-waiting-times",
+      "name": "Independent Exponential Waiting Times Give a Poisson Process",
+      "description": "Let r > 0. A process N counts the arrivals of some i.i.d. Exp(r) waiting times (almost surely, for all t and n, n ≤ N_t exactly when the first n waiting times sum to at most t) if and only if it is almost surely equal, for all times at once, to a Poisson process of rate r, that is, to a process that starts at 0, has nondecreasing right-continuous paths and independent increments, with N_t − N_s ~ Poisson(r(t − s)) for s ≤ t. All i.i.d. Exp(r) waiting times have such a count: almost surely only finitely many arrivals happen by each time.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonWaitingTimes\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {r : ℝ≥0}\n\n/-- **Poisson processes are the counts of independent exponential waiting times.** -/\ntheorem poisson_process_iff_waiting_times (hr : 0 < r) (N : ℝ≥0 → Ω → ℕ) :\n    (∃ ξ : ℕ → Ω → ℝ, iIndepFun ξ μ ∧ (∀ i, HasLaw (ξ i) (expMeasure r) μ) ∧\n      ∀ᵐ ω ∂μ, ∀ (t : ℝ≥0) n, n ≤ N t ω ↔ ∑ k ∈ Finset.range n, ξ k ω ≤ t) ↔\n    ∃ K : ℝ≥0 → Ω → ℕ, IsPoissonProcess K r μ ∧ ∀ᵐ ω ∂μ, ∀ t, N t ω = K t ω :=\n  exists_isArrivalCount_iff hr\n\n/-- Independent exponential waiting times have such a count, the largest `n` with\n`ξ 0 + ⋯ + ξ (n - 1) ≤ t`. -/\ntheorem exists_count_of_waiting_times (hr : 0 < r) {ξ : ℕ → Ω → ℝ} (hind : iIndepFun ξ μ)\n    (hlaw : ∀ i, HasLaw (ξ i) (expMeasure r) μ) :\n    ∀ᵐ ω ∂μ, ∀ (t : ℝ≥0) n, n ≤ arrivalCount ξ t ω ↔ ∑ k ∈ Finset.range n, ξ k ω ≤ t :=\n  isArrivalCount_arrivalCount hr hind hlaw"
+      },
+      "metadata": {
+        "reference": "Last and Penrose, Lectures on the Poisson Process, Theorem 7.2",
+        "citations": [
+          {
+            "key": "LastPenrose2017",
+            "locator": "Theorem 7.2"
+          },
+          {
+            "key": "Saporito",
+            "locator": "Theorem 3.3.5 and Proposition 3.3.6"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. exists_isArrivalCount_iff and isArrivalCount_arrivalCount in MathFinLib/Probability/Jumps/PoissonWaitingTimes.lean. The Poisson process K is measurable for the given σ-algebra, which need not be complete, and N itself need not be measurable. If each N_t is measurable and every path has the three properties, then N itself is a Poisson process (IsArrivalCount.isPoissonProcess). The proof compares the law of the path with that of a Poisson process which exists by another construction; no integral over a simplex is computed. That the arrivals have a count follows from the strong law of large numbers, for all pairwise independent, identically distributed, nonnegative waiting times with a finite positive mean (isArrivalCount_arrivalCount_of_iid in PoissonCounting.lean). SCOPE: a constant rate r > 0. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     },
     {
       "id": "pp-thm-3.3.9",
-      "name": "Superposition of Poisson Processes",
-      "description": "Theorem 3.3.9, TWO-COMPONENT increment form: for two independent Poisson streams with rates summing to λ, the increment (N¹_t − N¹_s) + (N²_t − N²_s) of the superposition has law Poisson(λ(t−s)). Delivered as the increment LAW for a pair of streams; the general finite family, and 'the superposition is a Poisson process' as a process-level statement, are not delivered.",
+      "name": "Superposition of Independent Poisson Processes",
+      "description": "Theorem 3.3.9: the sum of two Poisson processes of rates r1 and r2 whose paths are independent is a Poisson process of rate r1 + r2. The same for arrival times: for two independent families of i.i.d. Exp(r1) and Exp(r2) waiting times, r1, r2 > 0, and the processes N1, N2 that count their arrivals, the merged count N1 + N2 is almost surely equal, for all times at once, to a Poisson process of rate r1 + r2. That each count is a Poisson process is derived from the waiting times, not assumed.",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonSuperposition\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Specification of two independent Poisson streams: components N1, N2 have\n    Poisson(r1·(t−s)) / Poisson(r2·(t−s)) increments (as `HasLaw`: measurable with that\n    law) and cross-independence between the two streams. The superposition law is NOT a\n    hypothesis: it is derived below from the Poisson convolution identity. -/\nstructure SuperposedPoissonSpec {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (rate : NNReal) where\n  r1 : NNReal\n  r2 : NNReal\n  rate_decomp : r1 + r2 = rate\n  N1 : ℝ → Ω → ℕ\n  N2 : ℝ → Ω → ℕ\n  N1_zero : ∀ ω, N1 0 ω = 0\n  N2_zero : ∀ ω, N2 0 ω = 0\n  N1_increments : ∀ ⦃s t : ℝ⦄, (hs0 : 0 ≤ s) → (hst : s ≤ t) →\n    HasLaw (fun ω => N1 t ω - N1 s ω) (poissonMeasure (r1 * ⟨t - s, sub_nonneg.mpr hst⟩)) μ\n  N2_increments : ∀ ⦃s t : ℝ⦄, (hs0 : 0 ≤ s) → (hst : s ≤ t) →\n    HasLaw (fun ω => N2 t ω - N2 s ω) (poissonMeasure (r2 * ⟨t - s, sub_nonneg.mpr hst⟩)) μ\n  cross_indep : ∀ ⦃s t : ℝ⦄, 0 ≤ s → s ≤ t →\n    IndepFun (fun ω => N1 t ω - N1 s ω) (fun ω => N2 t ω - N2 s ω) μ\n\n/-- Theorem 3.3.9: the superposition of two independent Poisson processes\n    with rates r1, r2 is a Poisson process with rate r1 + r2. Derived (not\n    assumed) via Mathlib's `IndepFun.hasLaw_add_poissonMeasure`: the sum of independent\n    Poisson counts is Poisson at the summed rate. -/\ntheorem SuperposedPoissonSpec.is_poisson_at_summed_rate\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {rate : NNReal}\n    (S : SuperposedPoissonSpec μ rate)\n    {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :\n    HasLaw (fun ω => (S.N1 t ω - S.N1 s ω) + (S.N2 t ω - S.N2 s ω))\n      (poissonMeasure (rate * ⟨t - s, sub_nonneg.mpr hst⟩)) μ := by\n  obtain ⟨r1, r2, rfl, N1, N2, -, -, h1, h2, h12⟩ := S\n  convert (h12 hs hst).hasLaw_add_poissonMeasure (h1 hs hst) (h2 hs hst) using 2\n  exact add_mul r1 r2 _\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonSuperposition\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {r₁ r₂ : ℝ≥0} {N₁ N₂ : ℝ≥0 → Ω → ℕ}\n\n/-- **Superposition (Theorem 3.3.9).** The sum of two independent Poisson processes is a Poisson\nprocess, and the rates add. Independent means that the whole paths are independent. -/\ntheorem superposed_poisson_process (h₁ : IsPoissonProcess N₁ r₁ μ) (h₂ : IsPoissonProcess N₂ r₂ μ)\n    (hind : IndepFun (fun ω t ↦ N₁ t ω) (fun ω t ↦ N₂ t ω) μ) :\n    IsPoissonProcess (fun t ω ↦ N₁ t ω + N₂ t ω) (r₁ + r₂) μ :=\n  h₁.add h₂ hind\n\n/-- The same for the counts of the arrivals of two independent families of independent exponential\nwaiting times. -/\ntheorem superposed_poisson_arrivals (hr₁ : 0 < r₁) (hr₂ : 0 < r₂) {ξ η : ℕ → Ω → ℝ}\n    (hξlaw : ∀ i, HasLaw (ξ i) (expMeasure r₁) μ) (hηlaw : ∀ i, HasLaw (η i) (expMeasure r₂) μ)\n    (hξind : iIndepFun ξ μ) (hηind : iIndepFun η μ)\n    (hξη : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ η i ω) μ)\n    (hN₁ : IsArrivalCount ξ N₁ μ) (hN₂ : IsArrivalCount η N₂ μ) :\n    ∃ K : ℝ≥0 → Ω → ℕ, IsPoissonProcess K (r₁ + r₂) μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, N₁ t ω + N₂ t ω = K t ω :=\n  PoissonSuperposition.exists_isPoissonProcess_add_count hr₁ hr₂ hξlaw hηlaw hξind hηind hξη hN₁ hN₂"
       },
       "metadata": {
         "chapter": 3,
@@ -60,20 +89,24 @@
           {
             "key": "Saporito",
             "locator": "Theorem 3.3.9"
+          },
+          {
+            "key": "LastPenrose2017",
+            "locator": "Theorem 3.3"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation at increment level: the structure encodes only the textbook hypotheses (component increment laws + cross-independence); the superposition conclusion is DERIVED from Mathlib's ProbabilityTheory.IndepFun.hasLaw_add_poissonMeasure (the sum of independent Poisson variables is Poisson, itself from poissonMeasure_conv_poissonMeasure). The component increment laws are stated as HasLaw (measurable with the Poisson law): since Mathlib e91b128 a pushforward equality no longer forces measurability, so the earlier map-form hypotheses are strengthened to HasLaw and the conclusion is HasLaw too. Upgraded reduced_core -> full 2026-06-05."
+        "formalization_scope": "Full formal proof. IsPoissonProcess.add and PoissonSuperposition.exists_isPoissonProcess_add_count in MathFinLib/Probability/Jumps/PoissonSuperposition.lean: each process has increments independent of its own past and the paths are independent, so the two increments together are independent of the two pasts together, and the sum of independent Poisson variables is Poisson (Mathlib's IndepFun.hasLaw_add_poissonMeasure). A count of i.i.d. exponential waiting times is a Poisson process by IsArrivalCount.exists_isPoissonProcess (entry pp-poisson-process-from-waiting-times). SCOPE: two processes here; the same for finitely many is IsPoissonProcess.sum in the same file, and infinitely many processes are not covered. The first part allows the rate 0. Axioms-clean."
       }
     },
     {
       "id": "pp-thm-3.3.10",
-      "name": "Splitting (Thinning) of a Poisson Process",
-      "description": "Theorem 3.3.10, TWO-TYPE increment form: thinning a rate-λ Poisson stream with probability p gives increments with laws Poisson(pλ(t−s)) and Poisson((1−p)λ(t−s)), and the two increments are independent. Delivered as increment LAWS plus their independence for two types; the general finite type set, and process-level independence of the whole streams, are not delivered.",
+      "name": "Thinning of a Poisson Process",
+      "description": "Theorem 3.3.10: let N be a Poisson process of rate r and let Y_0, Y_1, ... be i.i.d. marks which are independent of the path of N. For a measurable set A of marks and p = P(Y_0 in A), the events with a mark in A and the events with a mark in the complement of A are counted by Poisson processes of rates p r and (1-p) r, and the two processes are independent. The same for arrival times: if N counts the arrivals of i.i.d. Exp(r) waiting times, r > 0, independent of the marks, the two counts are almost surely equal, for all times at once, to independent Poisson processes of these rates. The binomial splitting is derived from the marks, not assumed.",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.PoissonThinning\n\nopen MeasureTheory ProbabilityTheory\n\n/-- Specification of a thinned (split) homogeneous Poisson process: the\n    process decomposes as N = N1 + N2, and the textbook marking mechanism\n    holds per increment — the joint pmf of the two type counts is the\n    binomial marking of the Poisson(rate·(t−s)) count\n    (`P(ΔN1 = j, ΔN2 = k) = P(ΔN = j+k)·C(j+k,j)pʲ(1−p)ᵏ`). The thinned\n    marginal laws and the independence of the streams are NOT hypotheses:\n    they are derived below. -/\nstructure ThinnedPoissonSpec {Ω : Type*} [MeasurableSpace Ω]\n    (μ : Measure Ω) (rate : NNReal) where\n  /-- Probability of marking each event as type-1. -/\n  p : NNReal\n  p_le_one : p ≤ 1\n  /-- Original Poisson process. -/\n  N : ℝ → Ω → ℕ\n  /-- Type-1 thinned counting process. -/\n  N1 : ℝ → Ω → ℕ\n  /-- Type-2 thinned counting process. -/\n  N2 : ℝ → Ω → ℕ\n  N1_meas : ∀ t, Measurable (N1 t)\n  N2_meas : ∀ t, Measurable (N2 t)\n  /-- Decomposition: N = N1 + N2 pointwise. -/\n  decomposition : ∀ t ω, N t ω = N1 t ω + N2 t ω\n  /-- The binomial marking mechanism per increment. -/\n  marking : ∀ ⦃s t : ℝ⦄, 0 ≤ s → (hst : s ≤ t) → ∀ j k : ℕ,\n    μ {ω | N1 t ω - N1 s ω = j ∧ N2 t ω - N2 s ω = k}\n      = ENNReal.ofReal (MathFin.PoissonThinning.markedWeight\n          (rate * ⟨t - s, sub_nonneg.mpr hst⟩) p (j, k))\n\n/-- Theorem 3.3.10: thinning by `p` gives an independent Poisson(p·rate)\n    type-1 stream and Poisson((1−p)·rate) type-2 stream. All three\n    conclusions are DERIVED from the marking mechanism via the\n    binomial-marking factorisation `markedPoissonMeasure_eq_prod`. -/\ntheorem ThinnedPoissonSpec.thinned_streams_are_independent_poisson\n    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {rate : NNReal}\n    (S : ThinnedPoissonSpec μ rate) {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :\n    Measure.map (fun ω => S.N1 t ω - S.N1 s ω) μ\n        = poissonMeasure (S.p * (rate * ⟨t - s, sub_nonneg.mpr hst⟩)) ∧\n    Measure.map (fun ω => S.N2 t ω - S.N2 s ω) μ\n        = poissonMeasure ((1 - S.p) * (rate * ⟨t - s, sub_nonneg.mpr hst⟩)) ∧\n    IndepFun (fun ω => S.N1 t ω - S.N1 s ω) (fun ω => S.N2 t ω - S.N2 s ω) μ := by\n  have h := MathFin.PoissonThinning.thinned_streams\n    ((S.N1_meas t).sub (S.N1_meas s)) ((S.N2_meas t).sub (S.N2_meas s))\n    S.p_le_one (S.marking hs hst)\n  exact h\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonThinning\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.PoissonThinning (marksIn)\nopen scoped NNReal\n\nvariable {Ω α : Type*} {mΩ : MeasurableSpace Ω} {mα : MeasurableSpace α} {μ : Measure Ω} {r : ℝ≥0}\n  {N : ℝ≥0 → Ω → ℕ} {Y : ℕ → Ω → α} {A : Set α}\n\n/-- **Thinning (Theorem 3.3.10).** `marksIn Y A (N t ω) ω` is the number of the first `N t` marks in\n`A`. The two streams are independent Poisson processes of rates `p·r` and `(1 − p)·r`. -/\ntheorem thinned_poisson_process (hN : IsPoissonProcess N r μ) (hY : ∀ i, Measurable (Y i))\n    (hind : iIndepFun Y μ) (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)\n    (hNY : IndepFun (fun ω t ↦ N t ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) :\n    IsPoissonProcess (fun t ω ↦ marksIn Y A (N t ω) ω) ((μ (Y 0 ⁻¹' A)).toNNReal * r) μ ∧\n      IsPoissonProcess (fun t ω ↦ marksIn Y Aᶜ (N t ω) ω) ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) μ ∧\n      IndepFun (fun ω t ↦ marksIn Y A (N t ω) ω) (fun ω t ↦ marksIn Y Aᶜ (N t ω) ω) μ :=\n  IsPoissonProcess.thinned_streams hN hY hind hid hNY hA\n\n/-- The same for the count of the arrivals of independent exponential waiting times. -/\ntheorem thinned_poisson_arrivals (hr : 0 < r) {ξ : ℕ → Ω → ℝ}\n    (hξlaw : ∀ i, HasLaw (ξ i) (expMeasure r) μ) (hξind : iIndepFun ξ μ)\n    (hN : IsArrivalCount ξ N μ) (hY : ∀ i, Measurable (Y i)) (hind : iIndepFun Y μ)\n    (hid : ∀ i, IdentDistrib (Y i) (Y 0) μ μ)\n    (hξY : IndepFun (fun ω i ↦ ξ i ω) (fun ω i ↦ Y i ω) μ) (hA : MeasurableSet A) :\n    ∃ K₁ K₂ : ℝ≥0 → Ω → ℕ, IsPoissonProcess K₁ ((μ (Y 0 ⁻¹' A)).toNNReal * r) μ ∧\n      IsPoissonProcess K₂ ((1 - (μ (Y 0 ⁻¹' A)).toNNReal) * r) μ ∧\n      IndepFun (fun ω t ↦ K₁ t ω) (fun ω t ↦ K₂ t ω) μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, marksIn Y A (N t ω) ω = K₁ t ω ∧ marksIn Y Aᶜ (N t ω) ω = K₂ t ω :=\n  PoissonThinning.exists_thinned_streams_of_arrival_times hr hξlaw hξind hN hY hind hid hξY hA"
       },
       "metadata": {
         "chapter": 3,
@@ -82,11 +115,15 @@
           {
             "key": "Saporito",
             "locator": "Theorem 3.3.10"
+          },
+          {
+            "key": "LastPenrose2017",
+            "locator": "Corollary 5.9"
           }
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation at increment level: the structure encodes only the textbook marking mechanism (joint pmf of the type counts = binomial marking of the Poisson count, the first line of the textbook proof); the thinned marginal laws AND the independence of the streams are DERIVED via MathFin.Probability.Jumps.PoissonThinning (markedPoissonMeasure_eq_prod: the binomial-marking factorisation into Poisson(p r) x Poisson((1-p) r), proved pointwise from C(j+k,j)/(j+k)! = 1/(j! k!), absent from Mathlib). Upgraded reduced_core -> full 2026-06-05."
+        "formalization_scope": "Full formal proof. IsPoissonProcess.thinned_streams and PoissonThinning.exists_thinned_streams_of_arrival_times in MathFinLib/Probability/Jumps/PoissonThinning.lean: the marks after the first N_s are new i.i.d. marks, independent of the past at s, although N_s is random; at one date the joint law of the counts factorises; and independence from date to date gives independence of the whole paths. SCOPE: one set of marks A and its complement; for any family of pairwise disjoint sets the independence is IsPoissonProcess.iIndepFun_marksIn in the same file. The probability p does not depend on the time of the event. Axioms-clean."
       }
     },
     {
@@ -95,7 +132,7 @@
       "description": "The n-th arrival time of a Poisson(rate) process — the sum of n iid Exp(rate) interarrival times — has the Erlang(n, rate) = Gamma(n, rate) distribution. Proved from the densities up via the Gamma convolution identity (absent from Mathlib).",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Laws.ErlangSum\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem sum_iid_exponentials_is_erlang {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 < r)\n    {n : ℕ} (hn : n ≠ 0) {X : Fin n → Ω → ℝ} (hmeas : ∀ i, Measurable (X i))\n    (hlaw : ∀ i, Measure.map (X i) μ = expMeasure r)\n    (hindep : iIndepFun X μ) :\n    Measure.map (fun ω => ∑ i, X i ω) μ = gammaMeasure n r :=\n  MathFin.ErlangSum.sum_iidExp_law_gammaMeasure hr hn hmeas hlaw hindep\n"
+        "lean": "import MathFinLib.Probability.Laws.ErlangSum\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem sum_iid_exponentials_is_erlang {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 < r)\n    {n : ℕ} (hn : n ≠ 0) {X : Fin n → Ω → ℝ} (hmeas : ∀ i, Measurable (X i))\n    (hlaw : ∀ i, Measure.map (X i) μ = expMeasure r)\n    (hindep : iIndepFun X μ) :\n    Measure.map (fun ω => ∑ i, X i ω) μ = gammaMeasure n r :=\n  MathFinLib.ErlangSum.sum_iidExp_law_gammaMeasure hr hn hmeas hlaw hindep\n"
       },
       "metadata": {
         "chapter": 3,
@@ -108,7 +145,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation from primitives in MathFin.Probability.Laws.ErlangSum: the Gamma-exponential convolution identity gammaMeasure_conv_expMeasure (gammaMeasure a r ∗ expMeasure r = gammaMeasure (a+1) r — no Gamma convolution exists in Mathlib; the exponential factors merge so the Beta integral degenerates to ∫x^(a−1) = z^a/a, normalised by Γ(a+1) = a·Γ(a)), then induction over the index finset via IndepFun.map_add_eq_map_conv_map. The previous entry carried the conclusion as a structure field (hypothesis-smuggled); nothing is assumed now. Axioms-clean."
+        "formalization_scope": "Full derivation from primitives in MathFinLib.Probability.Laws.ErlangSum: the Gamma-exponential convolution identity gammaMeasure_conv_expMeasure (gammaMeasure a r ∗ expMeasure r = gammaMeasure (a+1) r — no Gamma convolution exists in Mathlib; the exponential factors merge so the Beta integral degenerates to ∫x^(a−1) = z^a/a, normalised by Γ(a+1) = a·Γ(a)), then induction over the index finset via IndepFun.map_add_eq_map_conv_map. Axioms-clean."
       }
     },
     {
@@ -117,7 +154,7 @@
       "description": "The law compoundPoissonMeasure Λ ν of the sum of a Poisson(Λ) number of i.i.d. summands of law ν (the image of Poisson(Λ) ⊗ ν^ℕ under (n, x) ↦ Σ_{i<n} x_i) has characteristic function exp(Λ(φ_ν(t) − 1)) for every probability law ν on the reals and every rate Λ ≥ 0, and the laws form a convolution semigroup in the rate: CP(Λ₁, ν) ∗ CP(Λ₂, ν) = CP(Λ₁ + Λ₂, ν). No moment assumption on ν; the law is constructed, not assumed.",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFin.Probability.Jumps.CompoundPoissonLaw\n\nopen MeasureTheory ProbabilityTheory MathFin\nopen scoped NNReal\n\ntheorem compound_poisson_charFun (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] (t : ℝ) :\n    charFun (compoundPoissonMeasure Λ ν) t = Complex.exp (Λ * (charFun ν t - 1)) :=\n  charFun_compoundPoissonMeasure Λ ν t\n\ntheorem compound_poisson_semigroup (Λ₁ Λ₂ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :\n    compoundPoissonMeasure Λ₁ ν ∗ compoundPoissonMeasure Λ₂ ν\n      = compoundPoissonMeasure (Λ₁ + Λ₂) ν :=\n  compoundPoissonMeasure_conv Λ₁ Λ₂ ν\n"
+        "lean": "import MathFinLib.Probability.Jumps.CompoundPoissonLaw\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped NNReal\n\ntheorem compound_poisson_charFun (Λ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] (t : ℝ) :\n    charFun (compoundPoissonMeasure Λ ν) t = Complex.exp (Λ * (charFun ν t - 1)) :=\n  charFun_compoundPoissonMeasure Λ ν t\n\ntheorem compound_poisson_semigroup (Λ₁ Λ₂ : ℝ≥0) (ν : Measure ℝ) [IsProbabilityMeasure ν] :\n    compoundPoissonMeasure Λ₁ ν ∗ compoundPoissonMeasure Λ₂ ν\n      = compoundPoissonMeasure (Λ₁ + Λ₂) ν :=\n  compoundPoissonMeasure_conv Λ₁ Λ₂ ν\n"
       },
       "metadata": {
         "chapter": 3,
@@ -132,7 +169,114 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof in MathFin/Probability/Jumps/CompoundPoissonLaw.lean: the characteristic function is computed count by count (independent summands, charFun of an i.i.d. sum) and integrated against the complex Poisson generating function; the semigroup follows because a law is determined by its characteristic function. The law is the image of a product measure, so it is constructed, not assumed. No stochastic process with these increments is built here."
+        "formalization_scope": "Full formal proof in MathFinLib/Probability/Jumps/CompoundPoissonLaw.lean: the transform ∫ exp(zy) at a complex argument is computed count by count (independent summands) and integrated against the complex Poisson generating function (complexMGF_compoundPoissonMeasure), and the characteristic function is its value at z = it, where no moment is needed; the semigroup follows because a law is determined by its characteristic function. The law is the image of a product measure, so it is constructed, not assumed. No stochastic process with these increments is built here."
+      }
+    },
+    {
+      "id": "mf-key-renewal-density",
+      "name": "The Key Renewal Theorem for a Law with a Density",
+      "description": "Let ν be a probability law on [0, ∞) with a density and a finite mean, z measurable, bounded and integrable with z(t) → 0, and Z a measurable solution of Z(t) = z(t) + ∫_{[0,t]} Z(t − y) ν(dy) bounded on bounded intervals. Then Z(t) → ∫₀^∞ z / ∫ y ν(dy).",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.KeyRenewal\n\nopen MeasureTheory MathFinLib Filter Set\nopen scoped Topology\n\ntheorem key_renewal {ν : Measure ℝ} [IsProbabilityMeasure ν] (hν : ν (Iio 0) = 0)\n    (hac : ν ≪ volume) (hmean : Integrable id ν) {z Z : ℝ → ℝ} (hz : Measurable z)\n    (hzb : ∃ C, ∀ t, 0 ≤ t → |z t| ≤ C) (hzi : IntegrableOn z (Ioi 0))\n    (hz0 : Tendsto z atTop (𝓝 0)) (hZ : Measurable Z)\n    (hZb : ∀ T, ∃ B, ∀ t ∈ Icc 0 T, |Z t| ≤ B)\n    (heq : ∀ t, 0 ≤ t → Z t = z t + ∫ y in Icc 0 t, Z (t - y) ∂ν) :\n    Tendsto Z atTop (𝓝 ((∫ x in Ioi 0, z x) / ∫ y, y ∂ν)) :=\n  tendsto_of_renewal hν hac hmean hz hzb hzi hz0 hZ hZb heq\n"
+      },
+      "metadata": {
+        "chapter": 11,
+        "reference": "Key renewal theorem (Feller, An Introduction to Probability Theory and Its Applications, vol. II, Ch. XI)",
+        "citations": [
+          {
+            "key": "Feller1971"
+          },
+          {
+            "key": "AsmussenAlbrecher2010"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "MathFinLib/Probability/Laws/KeyRenewal.lean, for absolutely continuous laws only: nonarithmetic laws without a density are not covered. The hypothesis on z (bounded, integrable, tending to 0) holds for every Borel measurable directly Riemann integrable z; that implication is not formalized. Existence of Z is not part of the entry."
+      }
+    },
+    {
+      "id": "pp-poisson-random-measure-exists",
+      "name": "Poisson Random Measures Exist",
+      "description": "For every σ-finite measure m on a measurable space S there are a probability space and on it a Poisson random measure N of intensity m: each N(B) is measurable, N(B) has the Poisson law of mean m(B) if m(B) is finite and is almost surely infinite if m(B) = ∞, and for each measurable D the numbers N(C) for all measurable C disjoint from D are jointly independent of N(D), which is equivalent to the independence of the numbers of points in finitely many pairwise disjoint sets. In particular, for every σ-finite ν on E there is one on time × marks with the intensity dt ν(dx) on [0, ∞) × E. The measures N(ω, ·) are not shown to be sums of point masses.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\nuniverse u\n\n/-- **Poisson random measures exist**, for every countable sum of finite measures as intensity, so\nfor every σ-finite one. -/\ntheorem poisson_random_measure_exists {S : Type u} [MeasurableSpace S] (m : Measure S) [SFinite m] :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)\n      (N : Ω → Measure S), IsPoissonRandomMeasure N m P :=\n  exists_isPoissonRandomMeasure m\n\n/-- **The jump object of the compensated-Poisson integral exists**: a Poisson random measure on\ntime × marks with the intensity `Leb[0,∞) ⊗ ν`. -/\ntheorem jump_measure_exists {E : Type u} [MeasurableSpace E] (ν : Measure E) [SigmaFinite ν] :\n    ∃ (Ω : Type u) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P),\n      Nonempty (PoissonRandomMeasure P ν) :=\n  exists_poissonRandomMeasure ν"
+      },
+      "metadata": {
+        "reference": "Last and Penrose, Lectures on the Poisson Process, Theorem 3.6",
+        "citations": [
+          {
+            "key": "LastPenrose2017",
+            "locator": "Definition 3.1 and Theorem 3.6"
+          },
+          {
+            "key": "Applebaum2009",
+            "locator": "cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. exists_isPoissonRandomMeasure and exists_poissonRandomMeasure in MathFinLib/Probability/Jumps/PoissonRandomMeasureExistence.lean. S is any measurable space, without a topology. For a finite intensity N is a Poisson number of i.i.d. points (isPoissonRandomMeasure_sum_dirac); in general it is a countable sum of independent such measures (IsPoissonRandomMeasure.sum). SCOPE: some probability space is given, not a Poisson random measure on a space chosen in advance. The definition is equivalent to the one with independent counts of finitely many pairwise disjoint sets (isPoissonRandomMeasure_iff_iIndepFun_count in PoissonRandomMeasureLaplace.lean). It asks for a random measure with these laws and does not contain that N is a sum of point masses, which the book asks for; known is that a set of finite intensity has almost surely a whole number of points. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "pp-poisson-random-measure-laplace",
+      "name": "The Laplace Functional of a Poisson Random Measure",
+      "description": "Let N be a Poisson random measure of intensity m on a measurable space S and let f : S → [0, ∞] be measurable. Then E[exp(−∫ f dN)] = exp(−∫ (1 − exp(−f)) dm), with exp(−∞) = 0. No finiteness is assumed: if the integral on the right is infinite, both sides are 0. That the Laplace functional determines the law of N is not stated.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonRandomMeasureLaplace\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen scoped ENNReal\n\n/-- **The Laplace functional of a Poisson random measure** of any intensity `m`. Here `EReal.exp` is\nthe exponential from `[-∞, ∞]` to `[0, ∞]`. -/\ntheorem poisson_random_measure_laplace {Ω S : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace S]\n    {P : Measure Ω} {N : Ω → Measure S} {m : Measure S} (hN : IsPoissonRandomMeasure N m P)\n    {f : S → ℝ≥0∞} (hf : Measurable f) :\n    ∫⁻ ω, EReal.exp (-(∫⁻ z, f z ∂N ω : ℝ≥0∞)) ∂P\n      = EReal.exp (-(∫⁻ z, (1 - EReal.exp (-(f z))) ∂m : ℝ≥0∞)) :=\n  hN.lintegral_exp_neg_lintegral hf"
+      },
+      "metadata": {
+        "reference": "Last and Penrose, Lectures on the Poisson Process, Theorem 3.9",
+        "citations": [
+          {
+            "key": "LastPenrose2017",
+            "locator": "Theorem 3.9"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for any intensity m; the book has a countable sum of finite measures. IsPoissonRandomMeasure.lintegral_exp_neg_lintegral in MathFinLib/Probability/Jumps/PoissonRandomMeasureLaplace.lean: the generating function of a Poisson variable for an indicator, the product for functions with disjoint supports by independence, and monotone limits. SCOPE: one direction only. The converse, that a random measure with this Laplace functional is a Poisson random measure, and uniqueness in law are not stated, and f takes no negative or complex values. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "pp-poisson-random-measure-counts",
+      "name": "The Jump Counts of a Poisson Random Measure Are Independent Poisson Processes",
+      "description": "Let N be a Poisson random measure on [0, ∞) × E with the intensity dt ν(dx), ν σ-finite, and let the measurable sets A_k be pairwise disjoint with ν(A_k) finite. There are independent Poisson processes K_k of rates ν(A_k) such that for each k, almost surely, N((0, t] × A_k) = K_k(t) for all t ≥ 0 at once. Moreover, almost surely, every instant carries no jump or exactly one, for all marks together, also if ν(E) is infinite.",
+      "domain": "poisson_processes",
+      "code": {
+        "lean": "import MathFinLib.Probability.Jumps.PoissonRandomMeasureCounts\n\nopen MeasureTheory ProbabilityTheory MathFinLib Set Function\nopen scoped NNReal\n\nvariable {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E] {P : Measure Ω}\n  [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]\n\n/-- **The jumps with marks in disjoint sets are independent Poisson processes.** -/\ntheorem jump_counts_poisson_processes (N : PoissonRandomMeasure P ν) {κ : Type*} {A : κ → Set E}\n    (hA : ∀ k, MeasurableSet (A k)) (hd : Pairwise (Disjoint on A)) (hν : ∀ k, ν (A k) ≠ ⊤) :\n    ∃ K : κ → ℝ≥0 → Ω → ℕ,\n      (∀ k, IsPoissonProcess (K k) (ν (A k)).toNNReal P) ∧ iIndepFun (fun k ω t ↦ K k t ω) P ∧\n      ∀ k, ∀ᵐ ω ∂P, ∀ t : ℝ≥0, N.N ω (Ioc (0 : ℝ) t ×ˢ A k) = K k t ω :=\n  N.exists_iIndepFun_isPoissonProcess hA hd hν\n\n/-- **Almost surely no two jumps share an instant.** -/\ntheorem jump_times_distinct (N : PoissonRandomMeasure P ν) :\n    ∀ᵐ ω ∂P, ∀ s : ℝ, N.N ω ({s} ×ˢ univ) = 0 ∨ N.N ω ({s} ×ˢ univ) = 1 :=\n  N.ae_count_instant .univ"
+      },
+      "metadata": {
+        "reference": "Applebaum, Lévy Processes and Stochastic Calculus; Last and Penrose, Lectures on the Poisson Process, Proposition 6.9",
+        "citations": [
+          {
+            "key": "Applebaum2009",
+            "locator": "cited for the subject, the book was not read"
+          },
+          {
+            "key": "LastPenrose2017",
+            "locator": "Proposition 6.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess and PoissonRandomMeasure.ae_count_instant in MathFinLib/Probability/Jumps/PoissonRandomMeasureCounts.lean. The processes K_k are measurable for the given σ-algebra, which need not be complete, and independent means that the whole paths are independent. The index set of the family may be infinite; the null set may depend on k. SCOPE: sets of marks of infinite intensity have no Poisson process, since they have almost surely infinitely many jumps in each interval of positive length; the second part covers them. The jumps are not enumerated as a sequence of times and marks. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
       }
     }
   ]

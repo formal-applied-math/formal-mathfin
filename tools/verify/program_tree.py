@@ -1,15 +1,15 @@
 """Where the corpus sits on the blueprint: the data behind the program tree.
 
 The blueprint (``docs/blueprint.md``) is the program's map: proved nodes tagged in
-``MathFin/Blueprint.lean`` and frontier nodes in ``docs/blueprint_frontier.toml``. The corpus is
+``MathFinLib/Blueprint.lean`` and frontier nodes in ``docs/blueprint_frontier.toml``. The corpus is
 what the library delivers. This module places every corpus entry relative to the map, using the
-declaration index (``lake exe mathfin_index``):
+declaration index (``lake exe mathfinlib_index``):
 
-* an entry **rests on** a node when a MathFin constant its proof cites depends on the node's
+* an entry **rests on** a node when a MathFinLib constant its proof cites depends on the node's
   declaration, through the index's ``uses`` (the same proof-term walk that draws the
   blueprint's edges, ``Architect.collectUsed``, stopping at tagged constants);
 * it **feeds** a node when the node's declaration depends on a constant the entry cites;
-* it is **upstream only** when its proof cites no MathFin constant (a ``library_wrapper``);
+* it is **upstream only** when its proof cites no MathFinLib constant (a ``library_wrapper``);
 * otherwise it is **off the map**: proved, and connected to the library by imports, but in no
   relation the program map records.
 
@@ -24,9 +24,12 @@ Height on the tree is measured, not ordered: a node on a limb sits at its **hop*
 in statements from the trunk that ``chain_reach`` computes from the same index (a theorem's hop;
 for a definition, its concept distance plus one). A node of infinite hop is an **island**, drawn
 beside its limb under its cluster's name (a declared ``[[standalone]]`` of the taxonomy, else its
-cell) and ringed when nothing reaches it. A ``[[tower]]`` of the taxonomy is one node. A
-**connector** (a frontier node with a ``lean`` field) is a phantom: placed between the nodes its
-statement mentions, at the hop it would have if proved, sized by ``connector_gains``.
+cell) and ringed when nothing reaches it. A record of the research-problem catalogue
+(``docs/research-problems/problems.json``) is a node of its own, hung on its blueprint node
+(``problems``), and a frontier node is an open-problem node (``op``) exactly when an unsolved
+record names it. A **connector** (a frontier node with a ``lean`` field)
+is a phantom: placed between the nodes its statement mentions, at the hop it would have if
+proved, sized by ``connector_gains``.
 
     python3 -m tools.verify.program_tree decl-index.json                    # summary by cell
     python3 -m tools.verify.program_tree decl-index.json --off risk/credit  # a cell's off-map
@@ -42,9 +45,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .corpus import iter_entries
-from . import atlas, chain_reach, taxonomy
+from . import atlas, catedra, chain_reach, research_problems, taxonomy
 from .decl_index import DeclIndex
-from .mathfin_index import cited_constants, declaration_index
+from .mathfinlib_index import cited_constants, declaration_index
 
 NODES_JSON = Path("docs/blueprint_nodes.json")
 TREE_MAP = Path(__file__).with_name("tree_map.toml")
@@ -52,7 +55,7 @@ FRONTIER_TOML = Path("docs/blueprint_frontier.toml")
 
 KINDS = ("rests-on-node", "feeds-node", "upstream-only", "off-map")
 
-UPSTREAM = "upstream"  # the cell of an entry that cites no MathFin module
+UPSTREAM = "upstream"  # the cell of an entry that cites no MathFinLib module
 
 
 def load_map(path: Path = TREE_MAP) -> dict[str, str]:
@@ -61,7 +64,7 @@ def load_map(path: Path = TREE_MAP) -> dict[str, str]:
 
 
 def cell_of_module(module: str) -> str:
-    """The taxonomy cell of a MathFin module (the trunk for the library's own machinery)."""
+    """The taxonomy cell of a MathFinLib module (the trunk for the library's own machinery)."""
     return taxonomy.cell_of(module) or "market"
 
 
@@ -237,7 +240,7 @@ def islands(nodes: list[dict]) -> list[list[str]]:
 
 
 def off_map_count(index_path: str | Path) -> int:
-    """The ratchet count: corpus entries that cite MathFin but sit off the program map."""
+    """The ratchet count: corpus entries that cite MathFinLib but sit off the program map."""
     places = place_corpus(DeclIndex.load(index_path), load_nodes())
     return sum(p.kind == "off-map" for p in places)
 
@@ -256,15 +259,45 @@ def _statement(text: str, limit: int = 480) -> str:
     return cut + " …"
 
 
+def problem_data(records: list[dict], log: list[dict]) -> list[dict]:
+    """The catalogue's records as the tree draws them: each hangs on its blueprint node, coloured
+    by its mathematical status, with the chair that works it next."""
+    out = []
+    for r in records:
+        ls = r["formalization"]["lean_statement"]
+        out.append(dict(id=r["id"], title=r["title"], mathematical_status=r["mathematical_status"],
+                        lean_status=ls["status"], blueprint=ls.get("blueprint"),
+                        needs=ls.get("needs", []), next=catedra.next_chair(r, log)[0],
+                        issue=r.get("issue_number"), credit=research_problems.credit_text(r)))
+    return out
+
+
+def open_problem_nodes(problems: list[dict]) -> set[str]:
+    """The nodes the tree marks as open problems: those an unsolved record names."""
+    return {p["blueprint"] for p in problems
+            if p["blueprint"] and p["mathematical_status"] not in ("solved", "disproved")}
+
+
+def hang_problems(problems: list[dict], nodes: list[dict]) -> None:
+    """Set ``node`` on each problem: its blueprint node when that is on the tree, else ``None``."""
+    on_tree = {n["l"] for n in nodes}
+    for p in problems:
+        p["node"] = p["blueprint"] if p["blueprint"] in on_tree else None
+
+
 def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
-              issues: list[dict] | None = None, connectors: list[dict] = ()) -> dict:
+              issues: list[dict] | None = None, connectors: list[dict] = (),
+              catalogue: list[dict] | None = None, log: list[dict] | None = None) -> dict:
     """Everything the tree page draws, as one JSON-ready dict. ``connectors`` are the records
-    of the connector library's index (``MathFinFrontier.*``)."""
+    of the connector library's index (``MathFinLibFrontier.*``); ``catalogue`` and ``log`` are the
+    research-problem catalogue and the attempt log (read from the repository when omitted)."""
+    problems = problem_data(research_problems.load() if catalogue is None else catalogue,
+                            catedra.load_attempts() if log is None else log)
+    open_problem = open_problem_nodes(problems)
     places = place_corpus(idx, nodes)
     exceptions = load_map()
     nearest = Counter(p.nearest for p in places if p.nearest)
     named: dict[str, list[list]] = defaultdict(list)
-    open_problem: set[str] = set()  # nodes an open `open-problem` issue carries
     for i in issues or ():
         from .blueprint_issues import named_nodes
 
@@ -272,11 +305,9 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
             status = [x.split(":", 1)[1] for x in i.get("labels", ()) if x.startswith("status:")]
             named[label].append([i["number"], i["state"][0], int(bool(i.get("is_pr"))),
                                  i["title"][:120], status[:1]])
-            if i["state"][0] == "o" and "open-problem" in i.get("labels", ()):
-                open_problem.add(label)
     out_nodes = []
     for n in nodes:
-        status = ("upstream" if not n.get("module", "").startswith("MathFin")
+        status = ("upstream" if not n.get("module", "").startswith("MathFinLib")
                   else "proved" if n.get("leanOk", True) else "partial")
         out_nodes.append(dict(
             l=n["label"], t=n.get("title") or n["label"], s=status, u=n.get("uses", []),
@@ -300,15 +331,12 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
         n.pop("area", None)
         n.pop("family", None)
     node_cells = [(n["p"] + ("/" + n["b"] if n["b"] else ""), n["s"]) for n in out_nodes]
-    # the measure: heights, towers, islands, phantoms
+    # the measure: heights, islands, phantoms
     records = chain_reach.records(idx)
     reach = chain_reach.compute(records)
-    by_rec = {r["name"]: r for r in records}
     hops = {r["name"]: reach.hop_of(r) for r in records}
     part_kind = {p["key"]: p["kind"] for p in taxonomy.parts()}
     assign_hops(out_nodes, hops)
-    out_nodes = collapse_towers(out_nodes, sorted({r["module"] for r in records}),
-                                taxonomy.towers())
     by_conn = {c["name"]: c for c in connectors}
     gains = chain_reach.connector_gains(records, list(connectors)) if connectors else {}
     conn_nodes = [(n["l"], by_conn[n["ln"]]) for n in out_nodes if n.get("ln") in by_conn]
@@ -325,6 +353,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
             n["ph"] = dict(gain=0)
     reached = {e for ph in phantom.values() for e in ph["ends"]}
     island_list = float_islands(out_nodes, part_kind, reached)
+    hang_problems(problems, out_nodes)
     metric = metrics(reach, len(taxonomy.families()), island_list)
     by_cell: dict[str, Counter] = defaultdict(Counter)
     off: dict[str, list[list[str]]] = defaultdict(list)
@@ -338,7 +367,7 @@ def tree_data(idx: DeclIndex, nodes: list[dict], frontier: list[dict],
         Counter(c for c, st in node_cells if st == "proved"),
         Counter(c for c, st in node_cells if st == "frontier"),
         Counter(taxonomy.cell_of(m) for m in {r["module"] for r in records}))
-    return dict(nodes=out_nodes, areas={a: dict(c) for a, c in by_cell.items()},
+    return dict(nodes=out_nodes, problems=problems, areas={a: dict(c) for a, c in by_cell.items()},
                 literature=lit and dict(cells=lit, corpus=field["corpus"],
                                         classifier=field["classifier"],
                                         generated=field["generated"], limits=field["limits"]),
@@ -379,42 +408,6 @@ def assign_hops(nodes: list[dict], hops: dict[str, float]) -> None:
     for n in nodes:
         if n["s"] == "frontier" and not n.get("d"):
             n["hp"] = frontier_hop(n["l"])
-
-
-def collapse_towers(nodes: list[dict], modules: list[str], towers: list[dict]) -> list[dict]:
-    """Each tower of the taxonomy becomes one node. Its members' modules are counted in
-    ``modules`` (every module of the index), its hop is the best of its members', its summit
-    (the member whose statement it shows) the taxonomy's ``summit`` or else the member of best hop,
-    its corpus count the sum, its issues the union, and every ``uses`` edge into a member points
-    at the tower. A tower with no blueprint node stays absent."""
-    out = list(nodes)
-    for t in towers:
-        mem = [n for n in out if n["s"] != "frontier" and n.get("m")
-               and taxonomy.in_prefixes(n["m"], t["modules"])]
-        if not mem:
-            continue
-        gone = {n["l"] for n in mem}
-        hs = [n["hp"] for n in mem if n["hp"] is not None]
-        named = [n for n in mem if n["l"] == t.get("summit")]
-        summit = named[0] if named else min(
-            mem, key=lambda n: (n["hp"] is None, n["hp"] or 0, n["l"]))
-        label = "tower:" + t["key"]
-        count = sum(taxonomy.in_prefixes(m, t["modules"]) for m in modules)
-        uses = list(dict.fromkeys(label if u in gone else u for n in mem for u in n["u"]
-                                  if u not in gone))
-        tower = dict(
-            summit, l=label, t=f"{t['title']} tower", tw=count, u=uses,
-            s="partial" if any(n["s"] == "partial" for n in mem) else "proved",
-            hp=min(hs) if hs else None, e=sum(n["e"] for n in mem),
-            i=[x for n in mem for x in n["i"]],
-            x=f"{len(mem)} blueprint nodes in {count} modules under "
-              f"{', '.join(t['modules'])}; the summit is {summit['t']}.")
-        out = [n for n in out if n["l"] not in gone]
-        for n in out:
-            if gone & set(n["u"]):
-                n["u"] = list(dict.fromkeys(label if u in gone else u for u in n["u"]))
-        out.append(tower)
-    return out
 
 
 def float_islands(nodes: list[dict], part_kind: dict[str, str], reached: set[str],
@@ -501,10 +494,18 @@ def crown_order(parts: list[dict]) -> list[dict]:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python3 -m tools.verify.program_tree")
-    ap.add_argument("index", help="decl-index.json (lake exe mathfin_index)")
+    ap.add_argument("index", help="decl-index.json (lake exe mathfinlib_index)")
     ap.add_argument("--off", metavar="CELL", help="list the off-map entries of a taxonomy cell")
+    ap.add_argument("--without", metavar="LABEL",
+                    help="how many more corpus entries, and islands, are off the map without this node")
     args = ap.parse_args(argv)
-    places = place_corpus(DeclIndex.load(args.index), load_nodes())
+    idx, nodes = DeclIndex.load(args.index), load_nodes()
+    places = place_corpus(idx, nodes)
+    if args.without:
+        rest = [n for n in nodes if n["label"] != args.without]
+        off = [sum(p.kind == "off-map" for p in x) for x in (places, place_corpus(idx, rest))]
+        print(off[1] - off[0], len(islands(rest)) - len(islands(nodes)))
+        return 0
     if args.off:
         for p in places:
             if p.kind == "off-map" and p.cell == args.off:
