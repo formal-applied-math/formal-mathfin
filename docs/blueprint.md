@@ -699,6 +699,7 @@ graph TD
   discountedPricingEquation["A solution of the pricing equation discounts to a local martingale"]:::proved
   gbmSdeSolution["Geometric Brownian motion is the solution of its equation"]:::proved
   hestonLaw["The Heston equation has one law for each start"]:::proved
+  hjbVerificationInfiniteHorizon["Verification for a discounted problem on an infinite horizon"]:::proved
   hjmBondMarket["The HJM bond market has a pricing measure"]:::proved
   hjmDriftCondition["HJM drift condition"]:::proved
   marketDupire["Dupire's formula for a market's call prices, at zero rates"]:::proved
@@ -750,7 +751,6 @@ graph TD
     davisNorman["Davis-Norman: the no-transaction wedge"]:::frontier
     discreteUtilityMaximisation["Utility maximisation in discrete time on any probability space"]:::frontier
     drawdownConstraint["Long-run growth under a drawdown constraint (Grossman-Zhou)"]:::frontier
-    hjbVerificationInfiniteHorizon["Verification for a discounted problem on an infinite horizon"]:::frontier
     kimOmberg["Portfolio choice with a mean-reverting price of risk (Kim-Omberg)"]:::frontier
     logOptimalNumeraire["Log-optimal portfolio is the numéraire in continuous time"]:::frontier
     meanVarianceContinuous["Continuous-time mean-variance selection (Zhou-Li)"]:::frontier
@@ -3753,6 +3753,15 @@ graph TD
   sdeHolderSolution --> hestonLaw
   stoppedLocalItoEnergy --> hestonLaw
   yamadaWatanabe --> hestonLaw
+  brownianFamily --> hjbVerificationInfiniteHorizon
+  brownianMotion --> hjbVerificationInfiniteHorizon
+  commonFiltrationItoIntegral --> hjbVerificationInfiniteHorizon
+  fullHorizonItoIntegral --> hjbVerificationInfiniteHorizon
+  localItoPathwiseSquareIntegrable --> hjbVerificationInfiniteHorizon
+  doobMaximalInequality --> hjbVerificationInfiniteHorizon
+  hjbVerification --> hjbVerificationInfiniteHorizon
+  isometryExtension --> hjbVerificationInfiniteHorizon
+  itoFormulaFamilyC12 --> hjbVerificationInfiniteHorizon
   brownianFamily --> hjmBondMarket
   brownianMotion --> hjmBondMarket
   brownianNaturalFiltration --> hjmBondMarket
@@ -4418,8 +4427,6 @@ graph TD
   yamadaWatanabeStrong --> hawkesNearlyUnstable
   hestonCf --> hestonMarket
   pricingMeasure --> hestonMarket
-  hjbVerification --> hjbVerificationInfiniteHorizon
-  itoFormulaPredictableCoefficients --> hjbVerificationInfiniteHorizon
   hjmModel --> hjmMusiela
   stochasticFubiniProcess --> hjmMusiela
   hjmModel --> hjmShortRate
@@ -5196,6 +5203,7 @@ graph TD
 | `thm:discounted-pricing-equation` A solution of the pricing equation discounts to a local martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscounted-pricing-equation%22%20in%3Abody) |
 | `thm:gbm-sde-solution` Geometric Brownian motion is the solution of its equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agbm-sde-solution%22%20in%3Abody) |
 | `thm:heston-law` The Heston equation has one law for each start | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-law%22%20in%3Abody) |
+| `thm:hjb-verification-infinite-horizon` Verification for a discounted problem on an infinite horizon | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification-infinite-horizon%22%20in%3Abody) |
 | `thm:hjm-bond-market` The HJM bond market has a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-bond-market%22%20in%3Abody) |
 | `thm:hjm-drift-condition` HJM drift condition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-drift-condition%22%20in%3Abody) |
 | `thm:market-dupire` Dupire's formula for a market's call prices, at zero rates | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-dupire%22%20in%3Abody) |
@@ -5295,7 +5303,6 @@ graph TD
 | `thm:goldie-implicit-renewal` The power tail of a perpetuity (Kesten-Goldie) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agoldie-implicit-renewal%22%20in%3Abody) |
 | `thm:hawkes-nearly-unstable` Nearly unstable Hawkes processes tend to a CIR process (Jaisson-Rosenbaum) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahawkes-nearly-unstable%22%20in%3Abody) |
 | `thm:heston-market` Heston is a market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aheston-market%22%20in%3Abody) |
-| `thm:hjb-verification-infinite-horizon` Verification for a discounted problem on an infinite horizon | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjb-verification-infinite-horizon%22%20in%3Abody) |
 | `thm:hjm-musiela` HJM Musiela parametrization | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-musiela%22%20in%3Abody) |
 | `thm:hjm-short-rate` HJM induces a short-rate model | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-short-rate%22%20in%3Abody) |
 | `thm:ito-integral-horizon-free` The Itô integral of a continuous integrand on every horizon at once | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-integral-horizon-free%22%20in%3Abody) |
