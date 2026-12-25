@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2495 MathFinLib constants, 30 upstream). Citations
+corpus (2504 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -2785,6 +2785,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPeacock.exists_isMarkovMartingale
 
+/-- info: 'MathFinLib.IsPoissonProcess.add' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.add
+
 /-- info: 'MathFinLib.IsPoissonProcess.embedded_ruin_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.embedded_ruin_le
@@ -2812,6 +2816,14 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonProcess.tendsto_exp_mul_ruin
+
+/-- info: 'MathFinLib.IsPoissonProcess.thinned_streams' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonProcess.thinned_streams
+
+/-- info: 'MathFinLib.IsPoissonRandomMeasure.lintegral_exp_neg_lintegral' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsPoissonRandomMeasure.lintegral_exp_neg_lintegral
 
 /-- info: 'MathFinLib.IsPredictableBracket.exists_isVectorIntegral_isLocallySquareIntegrable_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -3973,6 +3985,14 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonPgf.integral_pow_poissonMeasure
 
+/-- info: 'MathFinLib.PoissonRandomMeasure.ae_count_instant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.ae_count_instant
+
+/-- info: 'MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.PoissonRandomMeasure.exists_iIndepFun_isPoissonProcess
+
 /-- info: 'MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonRandomMeasure.exists_itoLevyIntegralL2_ae_eq_stochInt
@@ -3993,13 +4013,13 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.PoissonRandomMeasure.stochInt_compensatedProcess_ae_eq
 
-/-- info: 'MathFinLib.PoissonSuperposition.map_add_count_eq_poissonMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.PoissonSuperposition.exists_isPoissonProcess_add_count' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.PoissonSuperposition.map_add_count_eq_poissonMeasure
+#print axioms MathFinLib.PoissonSuperposition.exists_isPoissonProcess_add_count
 
-/-- info: 'MathFinLib.PoissonThinning.thinned_streams_of_arrival_times' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'MathFinLib.PoissonThinning.exists_thinned_streams_of_arrival_times' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.PoissonThinning.thinned_streams_of_arrival_times
+#print axioms MathFinLib.PoissonThinning.exists_thinned_streams_of_arrival_times
 
 /-- info: 'MathFinLib.PoissonThinning.thinned_streams_of_iid_marks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -5857,6 +5877,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_integral_contDoleansExp_eq_one_of_novikov
 
+/-- info: 'MathFinLib.exists_isArrivalCount_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isArrivalCount_iff
+
 /-- info: 'MathFinLib.exists_isCopula_fgm_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isCopula_fgm_iff
@@ -5944,6 +5968,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_isMinOn_variance' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isMinOn_variance
+
+/-- info: 'MathFinLib.exists_isPoissonRandomMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isPoissonRandomMeasure
 
 /-- info: 'MathFinLib.exists_isPredictableBracket_self_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -6052,6 +6080,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.exists_optionalDecomposition' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_optionalDecomposition
+
+/-- info: 'MathFinLib.exists_poissonRandomMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_poissonRandomMeasure
 
 /-- info: 'MathFinLib.exists_pos_price_le_superReplication' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7316,6 +7348,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.inverseMarginal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.inverseMarginal
+
+/-- info: 'MathFinLib.isArrivalCount_arrivalCount' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isArrivalCount_arrivalCount
 
 /-- info: 'MathFinLib.isBrownianFamily_iff_isLocalMartingale' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

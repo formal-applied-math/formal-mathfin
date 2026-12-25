@@ -278,6 +278,8 @@ graph TD
   pathwiseItoFormula["Föllmer's Itô formula for one path"]:::proved
   poissonInterarrivalIid["Poisson interarrivals are iid exponential"]:::proved
   poissonProcessWald["Wald's identity along a Poisson process"]:::proved
+  poissonRandomMeasureCounts["The jumps with marks in disjoint sets are independent Poisson processes"]:::proved
+  poissonRandomMeasureExists["Poisson random measures exist"]:::proved
   premiumIsPrice["The life annuity-due is a contract value"]:::proved
   purgedCvIndependence["Purged cross-validation: σ-algebra independence"]:::proved
   putCallParity["Put-call parity"]:::proved
@@ -407,6 +409,7 @@ graph TD
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
   numeraireInvariance["Numéraire invariance of the pricing measure"]:::proved
   oneLawReplication["Testing exact admissible replication at a single price"]:::proved
+  poissonProcessFromWaitingTimes["Independent exponential waiting times give a Poisson process"]:::proved
   poissonRuin["Lundberg's inequality from Poisson arrivals"]:::proved
   productRuleJumps["The product rule for processes with jumps"]:::proved
   quadraticCovariation["Quadratic covariation as the limit of products of increments"]:::proved
@@ -810,7 +813,6 @@ graph TD
     scaleFunction["The scale functions of a Lévy process without positive jumps"]:::frontier
     hawkesNearlyUnstable["Nearly unstable Hawkes processes tend to a CIR process (Jaisson-Rosenbaum)"]:::frontier
     itoLevyFormula["Itô–Lévy change of variables"]:::frontier
-    poissonProcessFromWaitingTimes["Independent exponential waiting times give a Poisson process"]:::frontier
     stochasticFubiniLevy["Stochastic Fubini for Itô–Lévy integrals"]:::frontier
   end
   subgraph frontier_probabilityLaws["⏳ frontier · Probability · Laws"]
@@ -1095,6 +1097,10 @@ graph TD
   poissonProcess --> poissonInterarrivalIid
   poissonProcess --> poissonProcessWald
   compoundPoissonWald --> poissonProcessWald
+  poissonProcess --> poissonRandomMeasureCounts
+  poissonRandomMeasure --> poissonRandomMeasureCounts
+  poissonRandomMeasure --> poissonRandomMeasureExists
+  compoundPoissonMgf --> poissonRandomMeasureExists
   contract --> premiumIsPrice
   contractValue --> premiumIsPrice
   survivalFunction --> premiumIsPrice
@@ -1540,6 +1546,8 @@ graph TD
   localMartingale --> oneLawReplication
   nflvr --> oneLawReplication
   continuousNflvr --> oneLawReplication
+  poissonProcess --> poissonProcessFromWaitingTimes
+  poissonInterarrivalIid --> poissonProcessFromWaitingTimes
   brownianMotion --> poissonRuin
   jumpDiffusionDrivers --> poissonRuin
   jumpDiffusionLogReturn --> poissonRuin
@@ -4490,8 +4498,6 @@ graph TD
   propagatorNoArbitrage --> obizhaevaWang
   expectedUtility --> paretoRiskSharing
   marginalUtilityIsSdf --> paretoRiskSharing
-  poissonProcess --> poissonProcessFromWaitingTimes
-  poissonInterarrivalIid --> poissonProcessFromWaitingTimes
   sdeLipschitzSolution --> reflectedSdeSolution
   brownianFamily --> reflectedSdeSolution
   riskMeasureFamilies --> reinsuranceLayers
@@ -4775,6 +4781,8 @@ graph TD
 | `thm:pathwise-ito-formula` Föllmer's Itô formula for one path | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apathwise-ito-formula%22%20in%3Abody) |
 | `thm:poisson-interarrival-iid` Poisson interarrivals are iid exponential | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-interarrival-iid%22%20in%3Abody) |
 | `thm:poisson-process-wald` Wald's identity along a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-wald%22%20in%3Abody) |
+| `thm:poisson-random-measure-counts` The jumps with marks in disjoint sets are independent Poisson processes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-random-measure-counts%22%20in%3Abody) |
+| `thm:poisson-random-measure-exists` Poisson random measures exist | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-random-measure-exists%22%20in%3Abody) |
 | `thm:premium-is-price` The life annuity-due is a contract value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apremium-is-price%22%20in%3Abody) |
 | `thm:purged-cv-independence` Purged cross-validation: σ-algebra independence | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apurged-cv-independence%22%20in%3Abody) |
 | `thm:put-call-parity` Put-call parity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aput-call-parity%22%20in%3Abody) |
@@ -4904,6 +4912,7 @@ graph TD
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
 | `thm:numeraire-invariance` Numéraire invariance of the pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Anumeraire-invariance%22%20in%3Abody) |
 | `thm:one-law-replication` Testing exact admissible replication at a single price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-law-replication%22%20in%3Abody) |
+| `thm:poisson-process-from-waiting-times` Independent exponential waiting times give a Poisson process | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-from-waiting-times%22%20in%3Abody) |
 | `thm:poisson-ruin` Lundberg's inequality from Poisson arrivals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-ruin%22%20in%3Abody) |
 | `thm:product-rule-jumps` The product rule for processes with jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aproduct-rule-jumps%22%20in%3Abody) |
 | `thm:quadratic-covariation` Quadratic covariation as the limit of products of increments | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aquadratic-covariation%22%20in%3Abody) |
@@ -5328,7 +5337,6 @@ graph TD
 | `thm:order-book-up-move` The probability that the next price move is up (Cont-de Larrard) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aorder-book-up-move%22%20in%3Abody) |
 | `thm:pareto-risk-sharing` Borch's theorem: efficient risk sharing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apareto-risk-sharing%22%20in%3Abody) |
 | `thm:permanent-impact-linear` Without price manipulation permanent impact is linear (Huberman-Stanzl) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apermanent-impact-linear%22%20in%3Abody) |
-| `thm:poisson-process-from-waiting-times` Independent exponential waiting times give a Poisson process | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Apoisson-process-from-waiting-times%22%20in%3Abody) |
 | `thm:reflected-sde-solution` Reflected SDEs: existence and uniqueness | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areflected-sde-solution%22%20in%3Abody) |
 | `thm:reinsurance-layers` Optimal reinsurance under distortion risk measures, layer by layer | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Areinsurance-layers%22%20in%3Abody) |
 | `thm:robust-american-irregular-duality` Robust American hedging with irregular payoffs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Arobust-american-irregular-duality%22%20in%3Abody) |
