@@ -5980,6 +5980,53 @@ Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.OUSemigroup.eval_ouGen_X_pow
 
+/-! ## The callable convertible bond on the binomial tree with default -/
+
+/-- info: 'MathFinLib.creditOnePeriodPrice_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.creditOnePeriodPrice_eq
+
+/-- info: 'MathFinLib.ratio_mul_le_convertibleBondPrice' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.ratio_mul_le_convertibleBondPrice
+
+/-- info: 'MathFinLib.convertibleBondPrice_succ_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleBondPrice_succ_le
+
+/-- info: 'MathFinLib.defaultableBondPrice_succ' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.defaultableBondPrice_succ
+
+/-- info: 'MathFinLib.isPricingMeasure_creditPathLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isPricingMeasure_creditPathLaw
+
+/-- info: 'MathFinLib.convertibleBondPrice_saddle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleBondPrice_saddle
+
+/-- info: 'MathFinLib.convertibleGameValue_optimal' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleGameValue_optimal
+
+/-- info: 'MathFinLib.convertibleBondPrice_eq_bond_add_americanCall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleBondPrice_eq_bond_add_americanCall
+
+/-- info: 'MathFinLib.convertibleBondPrice_le_bond_add_americanCall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convertibleBondPrice_le_bond_add_americanCall
+
 /-! ## CDS accrual convention: the risky annuity, CS01 and jump to default -/
 
 /-- info: 'MathFinLib.Contracts.value_cdsBuyerAccrual' depends on axioms: [propext, Classical.choice, Quot.sound] -/

@@ -8,6 +8,7 @@ module
 public import MathFinLib.Contracts.Instruments.FixedIncome
 public import MathFinLib.Models.Binomial.MertonAmericanCallTree
 public import MathFinLib.Models.Credit.HazardCurve
+public import MathFinLib.Models.Rates.ZCB
 public import MathFinLib.Pricing.DiscreteMarket
 public import MathFinLib.Probability.Martingales.TimeChange
 public import Mathlib.Probability.Process.HittingTime
@@ -104,11 +105,14 @@ inductive CreditMove
   | down
   /-- The issuer defaults and the stock falls to zero. -/
   | default
-  deriving DecidableEq, Inhabited
 
 namespace CreditMove
 
-instance : Fintype CreditMove := ⟨{up, down, default}, by rintro (_ | _ | _) <;> simp⟩
+instance : Inhabited CreditMove := ⟨up⟩
+
+noncomputable instance : DecidableEq CreditMove := Classical.decEq _
+
+noncomputable instance : Fintype CreditMove := ⟨{up, down, default}, by rintro (_ | _ | _) <;> simp⟩
 
 instance : MeasurableSpace CreditMove := ⊤
 
@@ -135,13 +139,11 @@ noncomputable def prob (u d r lam : ℝ) : CreditMove → ℝ
 
 variable {u d r lam : ℝ}
 
-private lemma exp_neg_mul_exp_add : Real.exp (-lam) * Real.exp (r + lam) = Real.exp r := by
-  rw [← Real.exp_add]; ring_nf
-
 /-- **Survival times the default-free tree at the rate `r + λ`**, up move:
 `p_u = e^{−λ} · crrUpProb u d (r + λ)`. -/
 lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) := by
-  rw [prob, crrUpProb, ← exp_neg_mul_exp_add (r := r) (lam := lam)]
+  rw [prob, crrUpProb,
+    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf]
   ring
 
 /-- Survival times the default-free tree at the rate `r + λ`, down move:
@@ -149,7 +151,8 @@ lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) :=
 lemma prob_down (hud : d < u) :
     prob u d r lam down = Real.exp (-lam) * (1 - crrUpProb u d (r + lam)) := by
   have : u - d ≠ 0 := (sub_pos.2 hud).ne'
-  rw [prob, crrUpProb, ← exp_neg_mul_exp_add (r := r) (lam := lam)]
+  rw [prob, crrUpProb,
+    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf]
   field_simp
   ring
 
@@ -161,7 +164,8 @@ private lemma sum_prob (hud : d < u) : ∑ m, prob u d r lam m = 1 := by
 /-- The expected growth of the stock over one step is `e^r`, defaults included. -/
 private lemma sum_prob_mul_factor (hud : d < u) :
     ∑ m, prob u d r lam m * factor u d m = Real.exp r := by
-  rw [sum_eq, prob_up, prob_down hud, ← exp_neg_mul_exp_add (r := r) (lam := lam),
+  rw [sum_eq, prob_up, prob_down hud,
+    show Real.exp r = Real.exp (-lam) * Real.exp (r + lam) by rw [← Real.exp_add]; ring_nf,
     ← crrUpProb_mul_up_add_of_lt u d (r + lam) hud]
   simp only [factor]
   ring
@@ -263,15 +267,19 @@ theorem convertibleBondPrice_succ_le (n : ℕ) (S : ℝ) :
 /-! ### The straight bond, and the bond that is never called -/
 
 /-- The straight defaultable bond with `n` steps to go: face on survival, recovery at the end of the
-step of default, with the survival probabilities `hazardSurvival` of the constant hazard `lam`. -/
+step of default, at the discount factors `zcbPrice` of the rate `r` and the survival probabilities
+`hazardSurvival` of the constant hazard `lam`. -/
 noncomputable def defaultableBondPrice (r lam face recovery : ℝ) (n : ℕ) : ℝ :=
-  Real.exp (-(r * n)) * hazardSurvival (fun _ ↦ lam) n * face
-    + recovery * ∑ i ∈ range n, Real.exp (-(r * (i + 1)))
+  zcbPrice r 0 n * hazardSurvival (fun _ ↦ lam) n * face
+    + recovery * ∑ i ∈ range n, zcbPrice r 0 (i + 1)
         * (hazardSurvival (fun _ ↦ lam) i - hazardSurvival (fun _ ↦ lam) (i + 1))
 
 private lemma hazardSurvival_const (t : ℝ) :
     hazardSurvival (fun _ ↦ lam) t = Real.exp (-(lam * t)) := by
   rw [hazardSurvival_eq_const_survival, survivalProbability, constantRateFactor, sub_zero]
+
+private lemma zcbPrice_from_zero (t : ℝ) : zcbPrice r 0 t = Real.exp (-(r * t)) := by
+  rw [zcbPrice_eq_formula, constantRateFactor, sub_zero]
 
 /-- The straight bond satisfies the same one-period recursion, with no option in it. -/
 theorem defaultableBondPrice_succ (hud : d < u) (face recovery : ℝ) (n : ℕ) :
@@ -291,8 +299,8 @@ theorem defaultableBondPrice_succ (hud : d < u) (face recovery : ℝ) (n : ℕ) 
     simp only [← Real.exp_add]
     push_cast
     ring_nf
-  simp only [defaultableBondPrice, hazardSurvival_const, sum_range_succ' _ n, hterm, hface,
-    ← mul_sum]
+  simp only [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero,
+    sum_range_succ' _ n, hterm, hface, ← mul_sum]
   simp only [Nat.cast_zero, zero_add, mul_one, mul_zero, neg_zero, Real.exp_zero]
   ring
 
@@ -307,7 +315,7 @@ private lemma bondPlusCall_zero (hκ : 0 < b.ratio) (S : ℝ) :
     bondPlusCall u d r lam b 0 S = max (b.ratio * S) b.face := by
   have h : b.ratio * (S - b.face / b.ratio) = b.ratio * S - b.face := by field_simp
   simp only [bondPlusCall, defaultableBondPrice, americanPrice_zero, hazardSurvival_const,
-    mul_max_of_nonneg _ _ hκ.le, h, mul_zero]
+    zcbPrice_from_zero, mul_max_of_nonneg _ _ hκ.le, h, mul_zero]
   rw [← max_add_add_left]
   simp
 
@@ -373,7 +381,7 @@ private lemma bondPlusCall_le (hna : BinomialNoArb u d (r + lam)) (hr : 0 ≤ r 
   | zero =>
     rw [bondPlusCall_zero b hκ]
     have : 0 ≤ b.ratio * S := mul_nonneg hκ.le hS
-    simp only [defaultableBondPrice, hazardSurvival_const]
+    simp only [defaultableBondPrice, hazardSurvival_const, zcbPrice_from_zero]
     simp [hF, this]
   | succ n ih =>
     rw [bondPlusCall_succ b hna hr hκ hF, defaultableBondPrice_succ hna.d_lt_u]
@@ -441,7 +449,7 @@ noncomputable def creditMarket (P : Measure (ℕ → CreditMove)) (S₀ u d r : 
 noncomputable def creditPathLaw (u d r lam : ℝ) : Measure (ℕ → CreditMove) :=
   Measure.infinitePi fun _ ↦ CreditMove.stepLaw u d r lam
 
-private lemma map_flips_absolutelyContinuous (μ ν : Measure CreditMove) [IsProbabilityMeasure μ]
+private lemma map_flips_absolutelyContinuous (μ ν : Measure CreditMove)
     [IsProbabilityMeasure ν] (hν : ∀ m, 0 < ν {m}) (n : ℕ) :
     (Measure.infinitePi fun _ : ℕ ↦ μ).map (flips n)
       ≪ (Measure.infinitePi fun _ : ℕ ↦ ν).map (flips n) := by
