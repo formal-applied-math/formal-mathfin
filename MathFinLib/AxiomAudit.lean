@@ -598,8 +598,6 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.portfolioVarTwo_ge_min
 
-/-- info: 'MathFinLib.gaussianVaR_translation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
 /-- info: 'MathFinLib.sharpeRatio_affine_invariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.sharpeRatio_affine_invariant
@@ -670,10 +668,6 @@ namespace MathFinLib.AxiomAudit
 
 /-! ## CRR → Black–Scholes characteristic-function convergence (the distributional CLT heart) -/
 
-/-- info: 'MathFinLib.crr_charFun_pow_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-/-- info: 'MathFinLib.crr_charFun_pow_tendsto_gaussian' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
 /-- info: 'MathFinLib.crr_tendsto_gaussian_inDistribution' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.crr_tendsto_gaussian_inDistribution
@@ -9402,9 +9396,6 @@ depends on axioms:
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_isLocalMartingale_localItoMod_ae_eq
 
-/-- info: 'MathFinLib.FilteredIto.CommonIto.ito_formula_localState_of_isC12On' depends on axioms:
-[propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
 /-- info: 'MathFinLib.Market.value_sub_holdingGain_ae_eq' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

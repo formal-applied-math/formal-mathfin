@@ -137,7 +137,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 (`r_Δt = vasicekSDEMean r₀ θ k Δt + σ ∫₀^Δt e^{−k(Δt−s)} dB_s`). -/
 noncomputable def ouStepResidual (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {k : ℝ}
     (hk : 0 < k) (Δt : ℝ≥0) (ω : Ω) : ℝ :=
-  (vasicekSDEMean r₀ θ k Δt + σ * wienerIntegralLp B hB Δt (vasicekKernelLp k hk.le Δt) ω - θ)
+  (vasicekSDEMean r₀ θ k Δt + σ * wienerIntegralLp B hB Δt (ouKernelLp k hk.le Δt) ω - θ)
     - ouPhiFromK k Δt * (r₀ - θ)
 
 /-- **One OU step is an AR(1) step.** The residual `(r_Δt − θ) − φ·(r₀ − θ)` of one OU step

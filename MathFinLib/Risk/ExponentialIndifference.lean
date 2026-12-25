@@ -340,8 +340,8 @@ theorem tendsto_exponentialSellerPrice_atTop
     Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) atTop
       (𝓝 (superhedgingPriceForGains G H)) := by
   obtain ⟨R₀, _, hmin, h⟩ := exists_isGreatest_exponentialSellerPrice_of_finite hP hq hpos
-  refine tendsto_exponentialSellerPrice_atTop_of_isGreatest (fun γ hγ ↦ h H γ hγ) hmin
-    ⟨?_, fun b hb ↦ ?_⟩
+  refine tendsto_atTop_of_isGreatest_sub_inv_mul (fun γ hγ ↦ h H γ hγ)
+    (fun Q hQ ↦ sub_nonneg.2 (hmin Q hQ)) ⟨?_, fun b hb ↦ ?_⟩
   -- no pricing law has a mean above the superhedging capital
   · rintro _ ⟨Q, hQ, rfl⟩
     have hlim : Tendsto (fun γ : ℝ ↦

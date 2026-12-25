@@ -430,10 +430,10 @@
     {
       "id": "mf-second-FTAP-single-period",
       "name": "Second FTAP (Single-Period Binomial): Unique Measure and Completeness",
-      "description": "In the one-period binomial model with S0 > 0 and 0 < d < e^r < u, there is exactly one q in (0,1) with q·u + (1−q)·d = e^r; for it every claim (V_u, V_d) has exactly one replicating portfolio of stock and cash, costing e^{−r}(q V_u + (1−q) V_d). Completeness and uniqueness both hold under no-arbitrage; their equivalence in general markets is not stated here.",
+      "description": "In the one-period binomial model with S0 > 0 and 0 < d < e^r < u, there is exactly one q in (0,1) with q·u + (1−q)·d = e^r, and for it every claim (V_u, V_d) has exactly one replicating portfolio of stock and cash, costing e^{−r}(q V_u + (1−q) V_d). Completeness and uniqueness both hold under no-arbitrage; their equivalence in general markets is not stated here.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Binomial.ReplicatingUniqueness\n\nopen MathFinLib\n\n/-- One-period binomial model: a unique fair probability, under which every claim is replicated at\nits discounted expectation. -/\ntheorem second_FTAP_single_period_thm {S₀ u d r : ℝ} (hS₀ : 0 < S₀) (h : BinomialNoArb u d r) :\n    ∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ q * u + (1 - q) * d = Real.exp r ∧\n      ∀ V_u V_d : ℝ, ∃! x : ℝ × ℝ, x.1 * (S₀ * u) + x.2 * Real.exp r = V_u ∧\n        x.1 * (S₀ * d) + x.2 * Real.exp r = V_d ∧\n        x.1 * S₀ + x.2 = Real.exp (-r) * (q * V_u + (1 - q) * V_d) :=\n  MathFinLib.second_FTAP_single_period_complete hS₀ h\n"
+        "lean": "import MathFinLib.Models.Binomial.ReplicatingUniqueness\n\nopen MathFinLib\n\n/-- One-period binomial model: a unique fair probability, under which every claim is replicated at\nits discounted expectation. -/\ntheorem second_FTAP_single_period_thm {S₀ u d r : ℝ} (hS₀ : 0 < S₀) (h : BinomialNoArb u d r) :\n    (∃! q : ℝ, q ∈ Set.Ioo 0 1 ∧ q * u + (1 - q) * d = Real.exp r) ∧\n      ∀ q : ℝ, q * u + (1 - q) * d = Real.exp r → ∀ V_u V_d : ℝ, ∃! x : ℝ × ℝ,\n        x.1 * (S₀ * u) + x.2 * Real.exp r = V_u ∧ x.1 * (S₀ * d) + x.2 * Real.exp r = V_d ∧\n        x.1 * S₀ + x.2 = Real.exp (-r) * (q * V_u + (1 - q) * V_d) :=\n  MathFinLib.second_FTAP_single_period_complete hS₀ h\n"
       },
       "metadata": {
         "chapter": 7,

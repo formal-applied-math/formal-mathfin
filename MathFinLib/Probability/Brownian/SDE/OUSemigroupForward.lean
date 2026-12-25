@@ -8,8 +8,9 @@ module
 public import MathFinLib.Probability.Brownian.Ito.Filtered.LocalItoFormulaScalar
 public import MathFinLib.Probability.Brownian.SDE.OUSemigroupGenerator
 public import MathFinLib.Probability.Brownian.SDE.WeakSolution
+public import MathFinLib.Probability.Brownian.Wiener.OUKernel
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralByParts
-public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Gaussian.StandardNormal
 public import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
@@ -399,11 +400,8 @@ theorem map_prod_gaussianReal_eq_withDensity_ouMarginalDensity {σ κ t : ℝ} (
       ((continuous_ouDensity_uncurry σ κ t).comp
         (continuous_id.prodMk continuous_const)).aestronglyMeasurable (ae_of_all _ fun x ↦ ?_)
     have h0 : 0 ≤ ouDensity σ κ x t y := heatKernel_nonneg hv _
-    rw [Real.norm_of_nonneg h0, ouDensity_eq_gaussianPDFReal hσ hκ ht, gaussianPDFReal_def]
-    refine (mul_le_of_le_one_right (inv_nonneg.2 (Real.sqrt_nonneg _)) ?_).trans_eq ?_
-    · exact Real.exp_le_one_iff.2
-        (div_nonpos_of_nonpos_of_nonneg (neg_nonpos.2 (sq_nonneg _)) (by positivity))
-    · rw [Real.coe_toNNReal _ hv.le]
+    rw [Real.norm_of_nonneg h0, ouDensity_eq_gaussianPDFReal hσ hκ ht]
+    exact (gaussianPDFReal_le_inv_sqrt _ _ _).trans_eq (by rw [Real.coe_toNNReal _ hv.le])
   refine Measure.ext fun A hA ↦ ?_
   rw [Measure.map_apply hm hA, Measure.prod_apply (hm hA), withDensity_apply _ hA]
   have hsec (x : ℝ) : gaussianReal 0 (ouVar σ κ t).toNNReal
@@ -523,12 +521,10 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
       (volume.withDensity fun y ↦ ENNReal.ofReal (ouMarginalDensity σ κ μ t y)) P := by
   have htr : (0 : ℝ) < t := NNReal.coe_pos.2 ht
   have : IsProbabilityMeasure μ := h0.isProbabilityMeasure_iff.1 inferInstance
-  obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ, g = fun s ↦ Real.exp (-(κ * (t - s))) := ⟨_, rfl⟩
-  have hgc : Continuous g := by
-    simp only [hg]
-    fun_prop
+  obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ, g = ouKernel κ t := ⟨_, rfl⟩
+  have hgc : Continuous g := hg ▸ continuous_ouKernel κ t
   have hgd (s : ℝ) : HasDerivAt g (κ * g s) s := by
-    simp only [hg]
+    simp only [hg, ouKernel]
     refine (((hasDerivAt_id' s).const_sub (t : ℝ)).const_mul κ).fun_neg.exp.congr_deriv ?_
     ring
   have hWm (s : ℝ≥0) : Measurable (W s) :=
@@ -563,30 +559,13 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
   have hFW : (fun ω ↦ F (V ω)) =ᵐ[P] fun ω ↦ wienerIntegralLp W hpre t (kernelLp hgc t) ω := by
     filter_upwards [wienerIntegralLp_kernelLp_ae_eq hpre hWm hWc hgc hgd (hgc.const_mul κ) t,
       hpre.eval_zero_ae_eq_zero] with ω h h00
-    have hg1 : g t = 1 := by simp [hg]
+    have hg1 : g t = 1 := by simp [hg, ouKernel]
     rw [h, hg1, one_mul]
     simp only [F, V, ContinuousMap.coe_mk, h00, Pi.zero_apply, sub_zero]
   have hvar : ∫ u in Set.Ioc (0 : ℝ) t, (kernelLp hgc t u) ^ 2 = ouHeatTime κ t := by
-    have hae : (fun u ↦ (kernelLp hgc t u) ^ 2) =ᵐ[volume.restrict (Set.Ioc (0 : ℝ) t)]
-        fun u ↦ g u ^ 2 := by
-      filter_upwards [(memLp_kernel hgc t).coeFn_toLp] with u hu
-      dsimp only
-      rw [kernelLp, hu]
-    have hd (u : ℝ) : HasDerivAt (fun u ↦ Real.exp (-(2 * κ * (t - u))) / (2 * κ)) (g u ^ 2) u := by
-      have h := ((((hasDerivAt_id' u).const_sub (t : ℝ)).const_mul (2 * κ)).fun_neg.exp).div_const
-        (2 * κ)
-      refine h.congr_deriv ?_
-      have hsq : g u ^ 2 = Real.exp (-(2 * κ * (t - u))) := by
-        simp only [hg]
-        rw [sq, ← Real.exp_add]
-        congr 1
-        ring
-      rw [hsq, show -(2 * κ * (-1)) = 2 * κ by ring, mul_div_assoc,
-        div_self (mul_ne_zero two_ne_zero hκ.ne'), mul_one]
-    rw [integral_congr_ae hae, ← intervalIntegral.integral_of_le t.coe_nonneg,
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun u _ ↦ hd u)
-        ((hgc.pow 2).intervalIntegrable _ _), ouHeatTime, sub_self, mul_zero, neg_zero,
-      Real.exp_zero, sub_zero, sub_div]
+    refine (memLp_kernel hgc t).integral_sq_toLp.trans ?_
+    rw [hg]
+    exact ouKernel_integral_sq κ hκ.ne' t
   have hN : HasLaw (fun ω ↦ σ * F (V ω)) (gaussianReal 0 (ouVar σ κ t).toNNReal) P := by
     have h := gaussianReal_const_mul
       ((wienerIntegralLp_hasLaw_gaussian_of_integral_sq hpre t (kernelLp hgc t) hvar).congr hFW) σ
@@ -601,7 +580,8 @@ theorem hasLaw_of_solvesSDE_ou (hσ : σ ≠ 0) (hκ : 0 < κ) (hW : IsFilteredP
       (fun q : ℝ × ℝ ↦ Real.exp (-(κ * t)) * q.1 + q.2) ∘ fun ω ↦ (X ω 0 (), σ * F (V ω)) := by
     filter_upwards [ae_eq_of_solvesSDE_ou hW hWc hX t, hW.eval_zero_ae_eq_zero] with ω h h00
     rw [h]
-    simp only [Function.comp_apply, F, V, ContinuousMap.coe_mk, h00, Pi.zero_apply, sub_zero, hg]
+    simp only [Function.comp_apply, F, V, ContinuousMap.coe_mk, h00, Pi.zero_apply, sub_zero, hg,
+      ouKernel]
   have hpair : HasLaw (fun ω ↦ (X ω 0 (), σ * F (V ω)))
       (μ.prod (gaussianReal 0 (ouVar σ κ t).toNNReal)) P := by
     refine ⟨h0.aemeasurable.prodMk hN.aemeasurable, ?_⟩

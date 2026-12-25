@@ -451,13 +451,13 @@ lemma gsrIntegratedRateN_two (hB : IsPreBrownianReal B μ) (r₀ θ : ℝ) {κ :
 /-- The **n-piece GSR short-rate kernel** `u ↦ σN(u)·e^{−κ(t−u)}`: the Vasicek kernel weighted by
 the `n`-piece volatility, the integrand of the diffusion part of the short rate `r_t`. -/
 noncomputable def gsrShortKernelN (σ ts : List ℝ) (κ t : ℝ) : ℝ → ℝ :=
-  fun u ↦ gsrSigmaN σ ts u * vasicekKernel κ t u
+  fun u ↦ gsrSigmaN σ ts u * ouKernel κ t u
 
 /-- The pointwise bound tying the n-piece short-rate kernel to the largest absolute piece
 (`κ ≥ 0`, on a window ending at `t`). -/
 private lemma abs_gsrShortKernelN_le {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t u : ℝ) (hut : u ≤ t) :
     |gsrShortKernelN σ ts κ t u| ≤ (σ.map abs).foldr max 0 := by
-  rw [gsrShortKernelN, abs_mul, vasicekKernel,
+  rw [gsrShortKernelN, abs_mul, ouKernel,
     abs_of_pos (Real.exp_pos _)]
   have he : Real.exp (-(κ * (t - u))) ≤ 1 :=
     Real.exp_le_one_iff.mpr (by nlinarith [mul_nonneg hκ (sub_nonneg.2 hut)])
@@ -473,7 +473,7 @@ lemma gsrShortKernelN_memLp {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t : 
   refine (memLp_top_of_bound
     (by unfold gsrShortKernelN
         exact ((gsrSigmaN_measurable σ ts).mul (by
-          unfold vasicekKernel; fun_prop)).aestronglyMeasurable)
+          unfold ouKernel; fun_prop)).aestronglyMeasurable)
     ((σ.map abs).foldr max 0) ?_).mono_exponent le_top
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
   exact abs_gsrShortKernelN_le hκ σ ts (t : ℝ) u hu.2
@@ -491,15 +491,15 @@ lemma gsrShortKernelNLp_coeFn {κ : ℝ} (hκ : 0 ≤ κ) (σ ts : List ℝ) (t 
 /-! ### The short-rate variance -/
 
 /-- **The `n`-piece closed-form short-rate variance over a window `(a, t]`**: `stepVariance` at
-`G = vasicekKernelSqAntideriv κ t`, the antiderivative of `e^{−2κ(t−·)}`. Read the value only under
+`G = ouKernelSqAntideriv κ t`, the antiderivative of `e^{−2κ(t−·)}`. Read the value only under
 `a ≤ t`. -/
 noncomputable def gsrShortRateVN (κ t a : ℝ) (σ ts : List ℝ) : ℝ :=
-  stepVariance (vasicekKernelSqAntideriv κ t) t a σ ts
+  stepVariance (ouKernelSqAntideriv κ t) t a σ ts
 
 /-- The squared short-rate kernel's antiderivative is strictly increasing. -/
-private lemma strictMono_vasicekKernelSqAntideriv {κ : ℝ} (hκ : 0 < κ) (T : ℝ) :
-    StrictMono (vasicekKernelSqAntideriv κ T) := fun a b hab ↦ by
-  unfold vasicekKernelSqAntideriv
+private lemma strictMono_ouKernelSqAntideriv {κ : ℝ} (hκ : 0 < κ) (T : ℝ) :
+    StrictMono (ouKernelSqAntideriv κ T) := fun a b hab ↦ by
+  unfold ouKernelSqAntideriv
   exact div_lt_div_of_pos_right
     (Real.exp_lt_exp.2 (by nlinarith [hκ, (show T - b < T - a by linarith)])) (by positivity)
 
@@ -509,16 +509,16 @@ positive length. The later pieces may vanish. -/
 lemma gsrShortRateVN_pos {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ} (hspec : GsrVolSpec σ ts)
     (hpos : ∀ u ∈ ts, 0 < u) (hσ : σ.headD 0 ≠ 0) {t : ℝ} (ht : 0 < t) :
     0 < gsrShortRateVN κ t 0 σ ts :=
-  stepVariance_pos (strictMono_vasicekKernelSqAntideriv hκ t) hspec.len hσ ht hpos
+  stepVariance_pos (strictMono_ouKernelSqAntideriv hκ t) hspec.len hσ ht hpos
 
 /-- **The short-rate variance integral over a window**: for a `GsrVolSpec` volatility and `a ≤ t`,
 the squared `L²` norm of the n-piece short-rate kernel over `(a, t]` is the closed form
-`gsrShortRateVN` (`integral_sq_gsrSigmaN_mul`, each piece by `integral_vasicekKernel_sq_eq_sub`). -/
+`gsrShortRateVN` (`integral_sq_gsrSigmaN_mul`, each piece by `integral_ouKernel_sq_eq_sub`). -/
 theorem gsrShortKernelN_integral_sq_eq {κ : ℝ} (hκ : 0 < κ) {σ ts : List ℝ}
     (hspec : GsrVolSpec σ ts) {a t : ℝ} (ha : a ≤ t) :
     ∫ u in Set.Ioc a t, (gsrShortKernelN σ ts κ t u) ^ 2 = gsrShortRateVN κ t a σ ts :=
-  integral_sq_gsrSigmaN_mul (by unfold vasicekKernel; fun_prop)
-    (fun x y ↦ integral_vasicekKernel_sq_eq_sub κ t x y hκ.ne') hspec.len ha
+  integral_sq_gsrSigmaN_mul (by unfold ouKernel; fun_prop)
+    (fun x y ↦ integral_ouKernel_sq_eq_sub κ t x y hκ.ne') hspec.len ha
 
 /-! ### The bridge to the two-piece short-rate side -/
 
@@ -624,7 +624,7 @@ lemma kernelRestrict_gsrKernelNLp {κ : ℝ} (hκ : 0 < κ) (σ ts : List ℝ) {
     gsrKernelNLp_coeFn hκ σ ts t, gsrShortKernelNLp_coeFn hκ.le σ ts t]
     with u h1 h2 h3 h4 h5 h6
   rw [h3, Pi.add_apply, h1, h4, Pi.smul_apply, h5, h6, h2]
-  simp only [gsrKernelN, gsrShortKernelN, vasicekIntegratedKernel, vasicekKernel, vasicekBondB,
+  simp only [gsrKernelN, gsrShortKernelN, vasicekIntegratedKernel, ouKernel, vasicekBondB,
     smul_eq_mul, NNReal.coe_sub htT]
   have : Real.exp (-(κ * ((T : ℝ) - u)))
       = Real.exp (-(κ * ((t : ℝ) - u))) * Real.exp (-(κ * ((T : ℝ) - t))) := by

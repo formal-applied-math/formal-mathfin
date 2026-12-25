@@ -10,9 +10,11 @@ public import MathFinLib
 /-!
 # The rate models hold together
 
-`BondModel` and `SwapModel` are the lists of assumptions of the caplet, swaption and CMS theorems.
-Here both are proved for the prices of any positive discount curve, on any probability space and
-for any information: the model in which rates are not random.
+`BondModel` and `SwapModel` are the assumptions of the caplet, swaption and CMS theorems on the
+bonds and the rates. Here both are proved for the prices of any positive discount curve, on any
+probability space and for any information: the model in which rates are not random. The lognormal
+laws that Black's formulas ask for as well are not shown here; rates that are not random do not have
+them.
 -/
 
 @[expose] public section

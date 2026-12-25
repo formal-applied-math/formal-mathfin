@@ -104,7 +104,7 @@ schwartzFuturesPrice`, the expectation taken under the given probability measure
 theorem schwartzFuturesPrice_eq_integral (hB : IsPreBrownianReal B μ)
     (x₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
     ∫ ω, Real.exp (vasicekSDEMean x₀ θ κ (T : ℝ)
-        + σ * (wienerIntegralLp B hB T (vasicekKernelLp κ hκ.le T) ω)) ∂μ
+        + σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω)) ∂μ
       = schwartzFuturesPrice x₀ θ κ σ T := by
   have h := integral_exp_mul_of_hasLaw_gaussianReal
     (vasicekShortRate_hasLaw_gaussian hB x₀ θ σ hκ T) 1

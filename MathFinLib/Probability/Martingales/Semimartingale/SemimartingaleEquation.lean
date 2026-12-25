@@ -263,15 +263,20 @@ end LeftLimits
 /-! ### Existence and uniqueness -/
 
 /-- `X` **solves the equation** `X i = J i + ∑ k, ∫ F(X) i k₋ dZ k`: the drivers `Z k` are
-integrators, the processes `X i` are adapted and càdlàg, and almost surely the equation holds at all
-times. The integrand is the process of the left limits of the coefficient. The integral is
-`stochInt`. If the left limits of `F X i k` are not predictable and locally bounded (they are if
-`F X i k` is adapted and càdlàg), that term is the process `0`; the theorems ask for such
+integrators with an integral, the processes `X i` are adapted and càdlàg, and almost surely the
+equation holds at all times. The integrand is the process of the left limits of the coefficient.
+
+The integral is `stochInt`. It is part of the definition that each driver has an integral operator:
+for a finite measure and a complete filtration every integrator has one
+(`IsIntegrator.exists_isIntegralOperator`), but in general it need not, and `stochInt` is then the
+process `0`. If the left limits of `F X i k` are not predictable and locally bounded (they are if
+`F X i k` is adapted and càdlàg), that term is the process `0` too; the theorems ask for such
 coefficients. -/
 structure IsSemimartingaleEquationSolution [Fintype κ] (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω)
     (Z : κ → ℝ≥0 → Ω → ℝ) (J : ι → ℝ≥0 → Ω → ℝ)
     (F : (ι → ℝ≥0 → Ω → ℝ) → ι → κ → ℝ≥0 → Ω → ℝ) (X : ι → ℝ≥0 → Ω → ℝ) : Prop where
   integrator : ∀ k, IsIntegrator 𝓕 P (Z k)
+  exists_integral : ∀ k, ∃ I, IsIntegralOperator 𝓕 P (Z k) I
   adapted : ∀ i, StronglyAdapted 𝓕 (X i)
   cadlag : ∀ i ω, IsCadlag (X i · ω)
   eq : ∀ i, ∀ᵐ ω ∂P, ∀ t,
@@ -469,15 +474,17 @@ theorem isFunctionalLipschitz_of_lipschitzWith [Fintype ι] {L : ℝ≥0} {g : �
 
 /-! ### One unknown and one driver -/
 
-/-- The equation for one unknown and one driver, an integrator, is `X = J + ∫ G(X)₋ dZ`. -/
-theorem isSemimartingaleEquationSolution_unit_iff {Z J X : ℝ≥0 → Ω → ℝ} (hZ : IsIntegrator 𝓕 P Z)
+/-- The equation for one unknown and one driver is `X = J + ∫ G(X)₋ dZ`. The driver is an
+integrator, the measure is finite and the filtration is complete, so the integral exists. -/
+theorem isSemimartingaleEquationSolution_unit_iff [IsFiniteMeasure P] [𝓕.IsComplete P]
+    {Z J X : ℝ≥0 → Ω → ℝ} (hZ : IsIntegrator 𝓕 P Z)
     {G : (ℝ≥0 → Ω → ℝ) → ℝ≥0 → Ω → ℝ} :
     IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ Z) (fun _ : Unit ↦ J)
         (fun X _ _ ↦ G (X ())) (fun _ ↦ X) ↔
       StronglyAdapted 𝓕 X ∧ (∀ ω, IsCadlag (X · ω)) ∧
         ∀ᵐ ω ∂P, ∀ t, X t ω = J t ω + stochInt 𝓕 P Z (leftProcess (G X)) t ω := by
-  refine ⟨fun h ↦ ⟨h.adapted (), h.cadlag (), ?_⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨fun _ ↦ hZ, fun _ ↦ h1,
-    fun _ ↦ h2, fun _ ↦ ?_⟩⟩
+  refine ⟨fun h ↦ ⟨h.adapted (), h.cadlag (), ?_⟩, fun ⟨h1, h2, h3⟩ ↦ ⟨fun _ ↦ hZ,
+    fun _ ↦ hZ.exists_isIntegralOperator, fun _ ↦ h1, fun _ ↦ h2, fun _ ↦ ?_⟩⟩
   · simpa [sumInt] using h.eq ()
   · simpa [sumInt] using h3
 

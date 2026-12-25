@@ -69,7 +69,7 @@ comparable to `1` at all.
 * `trackingErrorSq_eq_variance_sub`.
 * `variance_sub_eq_zero_iff`: the variance of the active return vanishes exactly when the portfolio
   is the benchmark plus a constant.
-* `trackingVariance_mem_bounds`: sharp bounds on that variance from the two volatilities.
+* `trackingVariance_mem_bounds`: bounds on that variance from the two volatilities.
 * `gainToPain_nonneg`, `one_le_gainToPain_iff`.
 * `upCapture_smul`.
 
@@ -232,7 +232,8 @@ theorem variance_sub_eq_zero_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Me
       ring
     rw [variance_congr he, ← covariance_self aemeasurable_const, covariance_const_left]
 
-/-- Sharp bounds on tracking variance from the two volatilities. -/
+/-- **Bounds on the tracking variance** from the two volatilities: it lies between the squares of
+their difference and of their sum. -/
 theorem trackingVariance_mem_bounds {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     [IsFiniteMeasure P] {R_p R_b : Ω → ℝ} (hp : MemLp R_p 2 P) (hb : MemLp R_b 2 P) :
     (Real.sqrt Var[R_p; P] - Real.sqrt Var[R_b; P]) ^ 2 ≤ Var[fun ω ↦ R_p ω - R_b ω; P] ∧

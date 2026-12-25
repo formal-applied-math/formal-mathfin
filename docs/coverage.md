@@ -901,7 +901,7 @@ Student-t correlation in `(−1, 1)` and every Gaussian correlation in `[0, 1)`.
 ### One Itô integral (2026-12-25)
 
 The Itô integral is defined once, for a Brownian motion relative to a filtration
-([`CommonIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean)); the
+([`ItoIntegral.lean`](../MathFinLib/Probability/Brownian/Ito/Filtered/ItoIntegral.lean)); the
 general construction is Granville Gu's. The second construction, for a Brownian motion on its own
 filtration, is deleted, and that case is the instance `IsPreBrownianReal.isFilteredPreBrownian`. The
 corpus entries on the integral, its brackets, Riemann sums, the characterisation of the stochastic
@@ -4338,8 +4338,9 @@ intercept of `ln E[S_T] - nu T - sigma_xi^2 T / 2`, `log_schwartzSmithSpotMean_d
 the log-spot mean on real time `schwartzSmithLogSpotMean` (all of `R`; integral identity
 `schwartzSmithLogSpot_mean` at `t >= 0`) and the Gibson–Schwartz drift reading
 `schwartzSmithGsDrift` (the derivative of `t ↦ E[ln S_t]` at every `t > 0`). The covariance and the
-log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel lemmas `vasicekKernelLp_integral_sq` and `norm_vasicekKernelLp_sq`
-are public in `VasicekSDEGaussian.lean`. The zero-rate market corollary is proved:
+log-spot variance are written through `vasicekBondB κ t = (1 − e^{−κt})/κ`; the kernel is
+`ouKernel` (`Probability/Brownian/Wiener/OUKernel.lean`), and the lemmas `ouKernelLp_integral_sq` and
+`norm_ouKernelLp_sq` in `VasicekSDEGaussian.lean` give its norm. The zero-rate market corollary is proved:
 `schwartzSmithMarket` is the one-date market on the log-spot law, `schwartzSmithMarket_isPricingMeasure`
 proves that law a pricing measure, and `schwartzSmithFuturesPrice` is defined as that
 `Market.price` (listed in `trunk.toml` prices), with `schwartzSmithFuturesPrice_eq_spotMean`

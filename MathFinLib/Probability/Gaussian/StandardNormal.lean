@@ -40,7 +40,8 @@ pricing-free base.
 * `setIntegral_gaussianPDFReal_eq_toReal` — the `∫ pdf = N(s).toReal` bridge
   every closed-form Gaussian integral factors through.
 * `gaussianPDFReal_zero_one_neg` — evenness of the standard-normal density
-  `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous.
+  `ϕ(-z) = ϕ(z)`; `continuous_gaussianPDFReal` — a Gaussian density is continuous;
+  `gaussianPDFReal_le_inv_sqrt` — it is at most `1/√(2πv)`.
 * `gaussianReal_Ioi_toReal` — the right tail `Q(Ioi a) = Φ(-a)`.
 * `gaussianReal_Ioi_eq_ofReal_Phi`, `gaussianReal_Ici_eq_ofReal_Phi` — the tails of `N(c, T)`,
   `N(c, T)((b, ∞)) = Φ((c − b)/√T)`.
@@ -118,6 +119,14 @@ lemma gaussianPDFReal_zero_one_neg (z : ℝ) :
 lemma continuous_gaussianPDFReal (μ : ℝ) (v : ℝ≥0) : Continuous (gaussianPDFReal μ v) := by
   rw [gaussianPDFReal_def]
   fun_prop
+
+/-- A Gaussian density is at most `1/√(2πv)`. -/
+lemma gaussianPDFReal_le_inv_sqrt (μ : ℝ) (v : ℝ≥0) (x : ℝ) :
+    gaussianPDFReal μ v x ≤ (√(2 * π * v))⁻¹ := by
+  rw [gaussianPDFReal]
+  refine mul_le_of_le_one_right (inv_nonneg.2 (Real.sqrt_nonneg _)) (Real.exp_le_one_iff.2 ?_)
+  rw [neg_div]
+  exact neg_nonpos.2 (by positivity)
 
 /-! ### Tail probabilities of the standard normal -/
 

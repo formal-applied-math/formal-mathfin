@@ -26,8 +26,8 @@ asks for no integrability of the price.
 
 ## References
 
-* [J. M. Harrison and S. R. Pliska, *Martingales and stochastic integrals in the theory of
-  continuous trading*][HarrisonPliska1981]
+* [R. C. Dalang, A. Morton and W. Willinger, *Equivalent martingale measures and no-arbitrage in
+  stochastic securities market models*][DalangMortonWillinger1990]
 
 ## Tags
 

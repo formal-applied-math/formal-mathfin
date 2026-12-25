@@ -154,10 +154,8 @@ theorem neg_log_priceAt_zeroCouponBond_div {M : Market ι Ω} {r : ℝ → ℝ} 
 /-- The average of a continuous short rate over `[t, T]` tends to the short rate at `t`. -/
 theorem tendsto_integral_div_sub {r : ℝ → ℝ} (hr : Continuous r) (t : ℝ) :
     Filter.Tendsto (fun T ↦ (∫ u in t..T, r u) / (T - t)) (nhdsWithin t {t}ᶜ) (nhds (r t)) := by
-  have h : HasDerivAt (fun T ↦ ∫ u in t..T, r u) (r t) t :=
-    intervalIntegral.integral_hasDerivAt_right (hr.intervalIntegrable t t)
-      (hr.stronglyMeasurableAtFilter _ _) hr.continuousAt
-  refine (hasDerivAt_iff_tendsto_slope.1 h).congr fun T ↦ ?_
+  refine (hasDerivAt_iff_tendsto_slope.1 (hr.integral_hasStrictDerivAt t t).hasDerivAt).congr
+    fun T ↦ ?_
   rw [slope_def_field, intervalIntegral.integral_same, sub_zero]
 
 end MathFinLib.Market

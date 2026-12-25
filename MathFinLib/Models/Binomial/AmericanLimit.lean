@@ -44,9 +44,8 @@ jump. For the call without dividends see `crr_americanCall_tendsto_bs`.
   Cox–Ross–Rubinstein market converges to that of the Black–Scholes market; the put. The two prices
   themselves are in `Contracts.Binomial.americanPrice_eq_of_isPricingMeasure` and
   `Contracts.BlackScholes.americanPrice_eq_stoppingValue_of_isPricingMeasure`.
-* `Contracts.tendsto_crr_price_europeanPut`,
-  `Contracts.tendsto_americanPrice_sub_price_crrMarket_put`: the European put and the early-exercise
-  premium converge.
+* `Contracts.tendsto_americanPrice_sub_price_crrMarket_put`: the early-exercise premium of the put
+  converges.
 
 ## References
 

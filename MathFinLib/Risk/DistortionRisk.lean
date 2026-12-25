@@ -26,9 +26,12 @@ A **distortion risk measure** reweights the loss distribution by a **distortion 
 
 summed over the outcomes sorted by loss, `A_k` the outcomes from the `k`-th on
 (`distortionRisk`, via `choquet` of `Risk/Choquet.lean`). Value-at-risk and expected shortfall at
-level `α` are, in the literature, the distortions `g = 1_{u > 1-α}` and `g(u) = min (u / (1-α), 1)`;
-that identification is not proved here, so the expected shortfall of `Risk/ExpectedShortfall.lean`
-is not yet an instance of `distortionRisk`.
+level `α` are the distortions `g = 1_{u > 1-α}` and `g(u) = min (u / (1-α), 1)`
+(`distortionRisk_varDistortion`, `distortionRisk_esDistortion`). For the first, the differences
+`g (P A_k) − g (P A_{k+1})` are `0` except at one outcome, whose loss is the `α`-quantile. For the
+second, the difference is, up to the factor `1 / (1-α)`, the length in `(α, 1)` of the interval of
+levels at which the `k`-th loss is the quantile, so the sum is the mean of the quantile over
+`(α, 1)`.
 
 When `g` is **concave** the capacity `g ∘ P` is submodular (`isSubmodular_distortedCapacity`: the
 measure is modular and `g` concave), so by the greedy-algorithm theorem of `Risk/Choquet.lean` the

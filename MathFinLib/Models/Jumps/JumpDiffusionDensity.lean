@@ -85,14 +85,6 @@ namespace MathFinLib
 open MeasureTheory ProbabilityTheory Real Filter Set
 open scoped NNReal ENNReal Topology
 
-/-- A Gaussian density is at most `1/√(2πv)`. -/
-lemma gaussianPDFReal_le_inv_sqrt (μ : ℝ) (v : ℝ≥0) (x : ℝ) :
-    gaussianPDFReal μ v x ≤ (√(2 * π * v))⁻¹ := by
-  rw [gaussianPDFReal]
-  refine mul_le_of_le_one_right (inv_nonneg.2 (Real.sqrt_nonneg _)) (Real.exp_le_one_iff.2 ?_)
-  rw [neg_div]
-  exact neg_nonpos.2 (by positivity)
-
 /-- **The density of the jump-diffusion log-return** over `τ`: the mixture, over the jump count `n`
 and the jump sizes `j` (law `Poisson(Λτ) ⊗ ν^ℕ`), of the Gaussian densities
 `φ(y; bτ + ∑_{i<n} jᵢ, σ²τ)`. For `σ ≠ 0` and `τ > 0` it is the density of the log-return law

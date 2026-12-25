@@ -140,7 +140,8 @@ lemma measurableSet_lt_of_isStop {τ : Ω → ℝ≥0} (hτ : IsStop ℱ τ) (r 
   ext ω
   simp [not_le]
 
-/-- The indicator `𝟙_{s ≤ τ ω}` of the stochastic interval. -/
+/-- The indicator `𝟙_{s ≤ τ ω}` of the stochastic interval `⟦0, τ⟧`, the time `0` included. The
+cut-off `cutIoc` of the general integral is the one to `⟧0, τ⟧`; the two agree at positive times. -/
 def stopFactor (τ : Ω → ℝ≥0) : ℝ≥0 × Ω → ℝ :=
   (stochIcc 0 fun ω ↦ (τ ω : WithTop ℝ≥0)).indicator (fun _ ↦ (1 : ℝ))
 

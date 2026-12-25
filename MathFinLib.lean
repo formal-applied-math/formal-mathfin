@@ -227,6 +227,7 @@ public import MathFinLib.Probability.Analysis.ExtendOfNormIsometry
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralL2
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralProcess
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralGaussian
+public import MathFinLib.Probability.Brownian.Wiener.OUKernel
 -- Wiener integral of a step indicator is the increment (∫𝟙_{(s,t]} dB = B_t − B_s)
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIndicator
 public import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto

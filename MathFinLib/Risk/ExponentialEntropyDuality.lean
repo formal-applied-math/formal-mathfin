@@ -660,10 +660,10 @@ theorem exponentialSellerPrice_le_of_le (hγ : 0 < γ) {γ' : ℝ} (hγ' : γ �
     (hHδ : Integrable (fun ω ↦ Real.exp (-δ * H ω)) P) :
     exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ
       ≤ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ' :=
-  exponentialSellerPrice_mono_of_isGreatest
-    (fun Q hQ ↦ ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ)) hγ hγ'
+  le_of_isGreatest_sub_inv_mul hγ hγ'
     (isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ (hγ'.trans_lt hβ) hδ hHβ hHδ)
     (isGreatest_exponentialSellerPrice hS hb hne hQ₀ (hγ.trans_le hγ') hβ hδ hHβ hHδ)
+    fun Q hQ ↦ sub_nonneg.2 (ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ))
 
 /-- **The price for small risk aversion.** Let the claim have exponential moments of both signs
 under `P` and under the local martingale law `Q₀` of least entropy. As the risk aversion tends to
@@ -699,10 +699,10 @@ theorem tendsto_exponentialSellerPrice_atTop_of_isLUB
     (hs : IsLUB ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q) '' finiteEntropyMartingaleLaws 𝓕 P S T) s) :
     Tendsto (fun γ ↦ exponentialSellerPrice P (entropyMartingaleGainsSubmodule hS T) H γ) atTop
       (𝓝 s) :=
-  tendsto_exponentialSellerPrice_atTop_of_isGreatest
+  tendsto_atTop_of_isGreatest_sub_inv_mul
     (fun γ hγ ↦ isGreatest_exponentialSellerPrice hS hb hne hQ₀ hγ (lt_add_one γ) one_pos
       (hP _) (hP _))
-    (fun Q hQ ↦ ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ)) hs
+    (fun Q hQ ↦ sub_nonneg.2 (ENNReal.toReal_mono hQ.2.1 (hQ₀.klDiv_le Q hQ))) hs
 
 end Price
 

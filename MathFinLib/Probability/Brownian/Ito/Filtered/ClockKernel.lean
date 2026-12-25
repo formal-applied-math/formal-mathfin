@@ -44,15 +44,8 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
 
 lemma measurable_time_predictable :
-    Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ (p.1 : ℝ)) := by
-  have hfst : Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ p.1) := by
-    letI : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
-    refine measurable_of_Ioi fun x => ?_
-    have h : (fun p : ℝ≥0 × Ω ↦ p.1) ⁻¹' Set.Ioi x = Set.Ioi x ×ˢ Set.univ := by
-      ext p; simp
-    rw [h]
-    exact measurableSet_predictable_Ioi_prod (@MeasurableSet.univ Ω (ℱ x))
-  exact measurable_coe_nnreal_real.comp hfst
+    Measurable[ℱ.predictable] (fun p : ℝ≥0 × Ω ↦ (p.1 : ℝ)) :=
+  (isStronglyPredictable_of_time ℱ NNReal.continuous_coe.stronglyMeasurable).measurable
 
 /-- A predictable process with a.s. continuous paths on `[0, T]` is a `ContProcess`. -/
 lemma contProcess_of_predictable {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} (hX : IsStronglyPredictable ℱ X)

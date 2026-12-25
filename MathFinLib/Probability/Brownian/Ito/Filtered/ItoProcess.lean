@@ -390,7 +390,9 @@ theorem HasItoDifferential.exists_isLocalMartingale (h0 : nullsAlg mΩ P ≤ ℱ
 `dX = a dt + ∑ⱼ σⱼ dBʲ` on `[0, T]`, for a process `X` that is adapted with every path continuous.
 Then `X - X_0`, stopped at `T`, is a local martingale if and only if, for almost every path,
 `a_s = 0` for almost every `s ≤ T`. The integral of the drift would be a continuous local martingale
-of finite variation. -/
+of finite variation. The filtration only has to contain the null sets at time `0`. For a complete
+filtration, `isLocalMartingale_iff_drift_eq_zero` states this on the half-line, with any local
+martingale in place of the Itô integrals and a drift with continuous density. -/
 theorem HasItoDifferential.isLocalMartingale_iff (h0 : nullsAlg mΩ P ≤ ℱ 0)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hX : HasItoDifferential hB T X a σ)
     (hXa : StronglyAdapted ℱ X) (hXc : ∀ ω, Continuous fun t ↦ X t ω) :

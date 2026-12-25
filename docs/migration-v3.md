@@ -951,5 +951,14 @@ Only the module names change; the declarations keep theirs.
 
 | Earlier API | Current API |
 |---|---|
-| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the field `integrator`: the drivers are integrators. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take this as hypotheses, and `isSemimartingaleEquationSolution_unit_iff` takes it. |
+| `IsSemimartingaleEquationSolution`, which allowed any drivers | It has the fields `integrator` and `exists_integral`: the drivers are integrators and have an integral. `ae_eq`, `isIntegrator_iff`, `tendstoUcp` and `tendstoEmery` no longer take the first as a hypothesis. `isSemimartingaleEquationSolution_unit_iff` takes it, a finite measure and a complete filtration. |
 | `Phi x` as `(gaussianReal 0 1 (Set.Iic x)).toReal` | `Phi x` is `cdf (gaussianReal 0 1) x`. The earlier form is `Phi_def`, no longer by `rfl`. |
+
+### The Ornstein–Uhlenbeck kernel and other lemmas
+
+| Earlier API | Current API |
+|---|---|
+| `vasicekKernel`, `vasicekKernelLp`, `vasicekKernelSqAntideriv` and the lemmas named after them, in `Models.Rates.VasicekSDEGaussian` | `ouKernel`, `ouKernelLp`, `ouKernelSqAntideriv` and the lemmas named after them, in `Probability.Brownian.Wiener.OUKernel`. `ouKernelLp_integral_sq` and `norm_ouKernelLp_sq`, about the variance of the short rate, stay in `VasicekSDEGaussian`. |
+| `gaussianPDFReal_le_inv_sqrt` in `Models.Jumps.JumpDiffusionDensity` | The same name in `Probability.Gaussian.StandardNormal`. |
+| `exists_isLocalMartingale_localItoMod_ae_eq`, with almost surely continuous paths | The same name; every path is continuous. |
+| `second_FTAP_single_period_complete` | The same name; uniqueness of the fair probability and replication are two statements. |

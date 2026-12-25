@@ -15,7 +15,7 @@ multiplies by `√10`. It is right when the daily losses are independent, Gaussi
 here with a standard deviation of `2` million. With an expected gain of `0.1` million a day the rule
 overstates the ten-day figure. With independent daily losses of the heavy-tailed law
 `P(L ≤ x) = 1 − x^(−1/2)`, `x ≥ 1`, it understates already over two days: the two-day value at risk
-is more than `√2` times the one-day value at risk.
+is more than twice the one-day value at risk, where the rule says `√2` times.
 
 ## Main results
 
@@ -68,12 +68,12 @@ theorem ten_day_var_lt_of_expected_gain {L : ℕ → Ω → ℝ}
   linarith
 
 /-- Independent daily losses with `P(L ≤ x) = 1 − x^(−1/2)` for `x ≥ 1`: the two-day 99 % value at
-risk exceeds `√2` times the one-day value at risk. -/
+risk exceeds twice the one-day value at risk, and so `√2` times it. -/
 theorem two_day_var_heavy_tail {L₁ L₂ : Ω → ℝ}
     (h₁ : HasLaw L₁ (paretoMeasure 1 (1 / 2)) P) (h₂ : HasLaw L₂ (paretoMeasure 1 (1 / 2)) P)
     (hind : IndepFun L₁ L₂ P) :
-    √2 * valueAtRisk L₁ P (99 / 100)
-      < valueAtRisk (fun ω ↦ L₁ ω + L₂ ω) P (99 / 100) := by
+    √2 * valueAtRisk L₁ P (99 / 100) < 2 * valueAtRisk L₁ P (99 / 100) ∧
+      2 * valueAtRisk L₁ P (99 / 100) < valueAtRisk (fun ω ↦ L₁ ω + L₂ ω) P (99 / 100) := by
   have hV (L : Ω → ℝ) (h : HasLaw L (paretoMeasure 1 (1 / 2)) P) :
       valueAtRisk L P (99 / 100) = 10000 := by
     rw [valueAtRisk_eq_quantile h,
@@ -84,6 +84,6 @@ theorem two_day_var_heavy_tail {L₁ L₂ : Ω → ℝ}
   rw [hV L₁ h₁, hV L₂ h₂] at h
   rw [hV L₁ h₁]
   have hs : √(2 : ℝ) < 2 := (Real.sqrt_lt' two_pos).2 (by norm_num)
-  linarith
+  constructor <;> linarith
 
 end MathFinLib.Examples.TenDayValueAtRisk

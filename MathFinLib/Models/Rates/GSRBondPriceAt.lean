@@ -79,18 +79,18 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 
 /-- The **GSR short-rate kernel** `u ↦ σ(u)·e^{−κ(t−u)}`: the Vasicek kernel weighted by the
 piecewise volatility, the integrand of the diffusion part of the short rate `r_t`. -/
 noncomputable def gsrShortKernel (σ1 σ2 Tstar κ t : ℝ) : ℝ → ℝ :=
-  fun u ↦ gsrSigma σ1 σ2 Tstar u * vasicekKernel κ t u
+  fun u ↦ gsrSigma σ1 σ2 Tstar u * ouKernel κ t u
 
 /-- The GSR short-rate kernel is in `L²((0, t])`: `|σ(u)| ≤ max |σ₁| |σ₂|` and
 `0 < e^{−κ(t−u)} ≤ 1` on the window. -/
 lemma gsrShortKernel_memLp {κ : ℝ} (hκ : 0 ≤ κ) (σ1 σ2 Tstar : ℝ) (t : ℝ≥0) :
     MemLp (gsrShortKernel σ1 σ2 Tstar κ t) 2 (volume.restrict (Set.Ioc (0 : ℝ) t)) := by
   refine (memLp_top_of_bound
-    (by unfold gsrShortKernel vasicekKernel
+    (by unfold gsrShortKernel ouKernel
         exact ((gsrSigma_measurable σ1 σ2 Tstar).mul (by fun_prop)).aestronglyMeasurable)
     (max |σ1| |σ2|) ?_).mono_exponent le_top
   refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ fun u hu ↦ ?_)
-  rw [gsrShortKernel, Real.norm_eq_abs, abs_mul, vasicekKernel,
+  rw [gsrShortKernel, Real.norm_eq_abs, abs_mul, ouKernel,
     abs_of_pos (Real.exp_pos _)]
   have hσ : |gsrSigma σ1 σ2 Tstar u| ≤ max |σ1| |σ2| := by
     unfold gsrSigma; split
@@ -147,7 +147,7 @@ lemma kernelRestrict_gsrKernelLp {κ : ℝ} (hκ : 0 < κ) (σ1 σ2 Tstar : ℝ)
     gsrKernelLp_coeFn hκ σ1 σ2 Tstar t, gsrShortKernelLp_coeFn hκ.le σ1 σ2 Tstar t]
     with u h1 h2 h3 h4 h5 h6
   rw [h3, Pi.add_apply, h1, h4, Pi.smul_apply, h5, h6, h2]
-  simp only [gsrKernel, gsrShortKernel, vasicekIntegratedKernel, vasicekKernel, vasicekBondB,
+  simp only [gsrKernel, gsrShortKernel, vasicekIntegratedKernel, ouKernel, vasicekBondB,
     smul_eq_mul, NNReal.coe_sub htT]
   have : Real.exp (-(κ * ((T : ℝ) - u)))
       = Real.exp (-(κ * ((t : ℝ) - u))) * Real.exp (-(κ * ((T : ℝ) - t))) := by
@@ -209,11 +209,11 @@ theorem gsrBondPrice_condExp [IsProbabilityMeasure μ] (hB : IsPreBrownianReal B
 `σ₁²·(G(m) − G(0)) + σ₂²·(G(t) − G(m))`, with `G(u) = e^{−2κ(t−u)}/(2κ)` and `m = min(T*, t)` the
 end of the part of `(0, t]` before the breakpoint. -/
 noncomputable def gsrShortRateV (κ σ1 σ2 Tstar t : ℝ) : ℝ :=
-  σ1 ^ 2 * (vasicekKernelSqAntideriv κ t (min Tstar t) - vasicekKernelSqAntideriv κ t 0)
-    + σ2 ^ 2 * (vasicekKernelSqAntideriv κ t t - vasicekKernelSqAntideriv κ t (min Tstar t))
+  σ1 ^ 2 * (ouKernelSqAntideriv κ t (min Tstar t) - ouKernelSqAntideriv κ t 0)
+    + σ2 ^ 2 * (ouKernelSqAntideriv κ t t - ouKernelSqAntideriv κ t (min Tstar t))
 
 /-- **The squared `L²` norm of the GSR short-rate kernel**: splitting `(0, t]` at `min T* t`, where
-`gsrSigma` is `σ₁` before and `σ₂` after, and applying `integral_vasicekKernel_sq_eq_sub` on each
+`gsrSigma` is `σ₁` before and `σ₂` after, and applying `integral_ouKernel_sq_eq_sub` on each
 piece. -/
 theorem gsrShortKernel_integral_sq_eq {κ : ℝ} (hκ : κ ≠ 0) (σ1 σ2 : ℝ) {Tstar t : ℝ}
     (hTstar : 0 ≤ Tstar) (ht : 0 ≤ t) :
@@ -223,17 +223,17 @@ theorem gsrShortKernel_integral_sq_eq {κ : ℝ} (hκ : κ ≠ 0) (σ1 σ2 : ℝ
   have hm0 : 0 ≤ m := le_min hTstar ht
   have hmt : m ≤ t := min_le_right _ _
   have heq1 : Set.EqOn (fun u ↦ (gsrShortKernel σ1 σ2 Tstar κ t u) ^ 2)
-      (fun u ↦ σ1 ^ 2 * vasicekKernel κ t u ^ 2) (Set.Ioc 0 m) := fun u hu ↦ by
+      (fun u ↦ σ1 ^ 2 * ouKernel κ t u ^ 2) (Set.Ioc 0 m) := fun u hu ↦ by
     simp only [gsrShortKernel, gsrSigma, ite_eq_left (hu.2.trans (min_le_left _ _))]
     ring
   have heq2 : Set.EqOn (fun u ↦ (gsrShortKernel σ1 σ2 Tstar κ t u) ^ 2)
-      (fun u ↦ σ2 ^ 2 * vasicekKernel κ t u ^ 2) (Set.Ioc m t) := fun u hu ↦ by
+      (fun u ↦ σ2 ^ 2 * ouKernel κ t u ^ 2) (Set.Ioc m t) := fun u hu ↦ by
     simp only [gsrShortKernel, gsrSigma, ite_eq_right fun h ↦ (not_le.2 hu.1) (le_min h hu.2)]
     ring
   have hcont (c : ℝ) {x y : ℝ} (hxy : x ≤ y) : IntegrableOn
-      (fun u ↦ c * vasicekKernel κ t u ^ 2) (Set.Ioc x y) volume :=
+      (fun u ↦ c * ouKernel κ t u ^ 2) (Set.Ioc x y) volume :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hxy).mp
-      (by apply Continuous.intervalIntegrable; unfold vasicekKernel; fun_prop)
+      (by apply Continuous.intervalIntegrable; unfold ouKernel; fun_prop)
   have hdisj : Disjoint (Set.Ioc 0 m) (Set.Ioc m t) :=
     Set.disjoint_left.mpr fun x hx1 hx2 ↦ absurd hx2.1 (not_lt.mpr hx1.2)
   rw [← Set.Ioc_union_Ioc_eq_Ioc hm0 hmt, setIntegral_union hdisj measurableSet_Ioc
@@ -241,16 +241,16 @@ theorem gsrShortKernel_integral_sq_eq {κ : ℝ} (hκ : κ ≠ 0) (σ1 σ2 : ℝ
       ((hcont (σ2 ^ 2) hmt).congr_fun heq2.symm measurableSet_Ioc),
     setIntegral_congr_fun measurableSet_Ioc heq1, setIntegral_congr_fun measurableSet_Ioc heq2,
     integral_const_mul, integral_const_mul, ← intervalIntegral.integral_of_le hm0,
-    ← intervalIntegral.integral_of_le hmt, integral_vasicekKernel_sq_eq_sub κ t 0 m hκ,
-    integral_vasicekKernel_sq_eq_sub κ t m t hκ, gsrShortRateV]
+    ← intervalIntegral.integral_of_le hmt, integral_ouKernel_sq_eq_sub κ t 0 m hκ,
+    integral_ouKernel_sq_eq_sub κ t m t hκ, gsrShortRateV]
 
 /-- **The GSR short-rate variance is positive** for `t > 0` and nonzero volatilities: the two
 pieces of `(0, t]` are weighted by `σ₁², σ₂² > 0` and one of them is nonempty. -/
 lemma gsrShortRateV_pos {κ : ℝ} (hκ : 0 < κ) {σ1 σ2 : ℝ} (hσ1 : σ1 ≠ 0) (hσ2 : σ2 ≠ 0)
     {Tstar t : ℝ} (hTstar : 0 ≤ Tstar) (ht : 0 < t) : 0 < gsrShortRateV κ σ1 σ2 Tstar t := by
   have hG {a b : ℝ} (hab : a < b) :
-      vasicekKernelSqAntideriv κ t a < vasicekKernelSqAntideriv κ t b := by
-    unfold vasicekKernelSqAntideriv
+      ouKernelSqAntideriv κ t a < ouKernelSqAntideriv κ t b := by
+    unfold ouKernelSqAntideriv
     exact div_lt_div_of_pos_right (Real.exp_lt_exp.2 (by nlinarith)) (by positivity)
   have hm0 : 0 ≤ min Tstar t := le_min hTstar ht.le
   have hmt : min Tstar t ≤ t := min_le_right _ _
@@ -261,7 +261,7 @@ lemma gsrShortRateV_pos {κ : ℝ} (hκ : 0 < κ) {σ1 σ2 : ℝ} (hσ1 : σ1 �
   rcases hm0.eq_or_lt with h | h
   · rw [← h]
     linarith [mul_pos h2 (sub_pos.2 (hG ht))]
-  · have hle : vasicekKernelSqAntideriv κ t (min Tstar t) ≤ vasicekKernelSqAntideriv κ t t := by
+  · have hle : ouKernelSqAntideriv κ t (min Tstar t) ≤ ouKernelSqAntideriv κ t t := by
       rcases hmt.eq_or_lt with h | h
       · rw [h]
       · exact (hG h).le
@@ -271,7 +271,7 @@ lemma gsrShortRateV_pos {κ : ℝ} (hκ : 0 < κ) {σ1 σ2 : ℝ} (hσ1 : σ1 �
 `gsrShortRateV` is the Vasicek variance `σ²(1 − e^{−2κt})/(2κ)`. -/
 lemma gsrShortRateV_self (κ σ Tstar t : ℝ) :
     gsrShortRateV κ σ σ Tstar t = vasicekSDEVariance σ κ t := by
-  simp only [gsrShortRateV, vasicekKernelSqAntideriv, vasicekSDEVariance, sub_self, sub_zero,
+  simp only [gsrShortRateV, ouKernelSqAntideriv, vasicekSDEVariance, sub_self, sub_zero,
     mul_zero, neg_zero, Real.exp_zero]
   ring
 

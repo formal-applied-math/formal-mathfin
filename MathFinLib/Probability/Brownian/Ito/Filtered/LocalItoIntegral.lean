@@ -166,7 +166,9 @@ theorem energy_energyStop_le (hσ : PathwiseSquareIntegrable ℱ T σ) (n : ℕ)
   mem_Iic.1 <| mem_of_le_exitCap (energy_continuous hσ ω) isClosed_Iic Iio_subset_Iic_self
     (mem_Iic.2 (by rw [energy_zero]; positivity)) le_rfl
 
-/-- The integrand switched off after its `n`th energy stop. -/
+/-- The integrand switched off after its `n`th energy stop: it is kept on `⟦0, τ⟧`, the time `0`
+included, so that the cut-off integrand starts at the value of `σ`; the cut-off `cutIoc` of the
+general integral is the one to `⟧0, τ⟧`. -/
 def energyTrunc (T : ℝ≥0) (σ : ℝ≥0 → Ω → ℝ) (n : ℕ) : ℝ≥0 × Ω → ℝ :=
   (stochIcc 0 fun ω ↦ (energyStop T σ n ω : WithTop ℝ≥0)).indicator (Function.uncurry σ)
 

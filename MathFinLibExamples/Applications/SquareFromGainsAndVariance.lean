@@ -13,7 +13,8 @@ public import MathFinLib
 A contract pays `S_N²`, the square of the price after `N` days. Holding `2 S_k` shares over day `k`
 gains `∑ 2 S_k (S_{k+1} − S_k)`. What is left of `S_N² − S_0²` is the realised variance
 `∑ (S_{k+1} − S_k)²`, on every path, with no model: the discrete Itô formula for `x²`, whose
-remainder is zero. So the contract less its trading gains is a variance swap. On the path
+remainder is zero. So the contract less its trading gains is `S_0²` plus the floating leg of a
+variance swap on the price changes (not on the log returns). On the path
 `100, 102, 99, 101` the square grows by `201`, the gains are `184` and the variance is `17`.
 
 ## Main results

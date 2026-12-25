@@ -6,6 +6,7 @@ Authors: axknxla, Raphael Coelho
 module
 
 public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableItoFormula
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHalfLine
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoHorizon
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
@@ -197,28 +198,27 @@ theorem IsLocallyBounded.exists_pathwiseSquareIntegrable [𝓕.IsComplete P]
 
 /-- **The Itô integral on every horizon at once.** Let `B` be a Brownian motion with continuous
 paths for a complete filtration, and let `σ` be predictable and locally bounded. There is one local
-martingale `Y` on the half-line, with almost surely continuous paths, which on every horizon is the
-Itô integral of every version of `σ` that is square integrable in time on every path. There is such
-a version by `IsLocallyBounded.exists_pathwiseSquareIntegrable`. -/
+martingale `Y` on the half-line, with continuous paths, which on every horizon is the Itô integral of
+every version of `σ` that is square integrable in time on every path. There is such a version by
+`IsLocallyBounded.exists_pathwiseSquareIntegrable`, and `Y` is its integral on the half-line,
+`exists_isLocalMartingale_forall_sum_localItoMod` with one Brownian motion. -/
 theorem exists_isLocalMartingale_localItoMod_ae_eq [𝓕.IsComplete P]
     (hB : IsFilteredPreBrownian B 𝓕 P) (hBc : ∀ ω, Continuous (B · ω))
     (hσ : IsStronglyPredictable 𝓕 σ) (hb : IsLocallyBounded 𝓕 P (Function.uncurry σ)) :
-    ∃ Y, IsLocalMartingale Y 𝓕 P ∧ StronglyAdapted 𝓕 Y ∧ (∀ᵐ ω ∂P, Continuous (Y · ω)) ∧
+    ∃ Y, IsLocalMartingale Y 𝓕 P ∧ StronglyAdapted 𝓕 Y ∧ (∀ ω, Continuous (Y · ω)) ∧
       ∀ (T : ℝ≥0) (v : ℝ≥0 → Ω → ℝ) (h : PathwiseSquareIntegrable 𝓕 T v),
         (∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, v s ω = σ s ω) →
           ∀ᵐ ω ∂P, ∀ t ≤ T, localItoMod hB h t ω = Y t ω := by
-  have hBl := isLocalMartingale_brownian hB hBc
-  obtain ⟨I, hI⟩ := (isIntegrator_brownian hB hBc).exists_isIntegralOperator
-  obtain ⟨w, hw, hwb, hwσ⟩ := hb.exists_pathwiseSquareIntegrable hσ
-  refine ⟨_, hI.isLocalMartingale hBl hσ hb, hI.adapted _ hσ hb,
-    hI.ae_continuous (.of_forall hBc) hσ hb, fun T v h hv ↦ ?_⟩
+  obtain ⟨w, hw, -, hwσ⟩ := hb.exists_pathwiseSquareIntegrable hσ
+  obtain ⟨Y, hY, hYa, hYc, -, hYe⟩ := exists_isLocalMartingale_forall_sum_localItoMod (κ := Unit)
+    (ItoLocalMartingale.nullsAlg_le_of_isComplete 0) (W := fun _ ↦ B) (σ := fun _ ↦ w)
+    (fun _ ↦ hB) (fun _ ↦ hBc) fun T _ ↦ hw T
+  refine ⟨Y, hY, hYa, hYc, fun T v h hv ↦ ?_⟩
   have hvw : ∀ᵐ ω ∂P, ∀ᵐ s ∂timeMeasureT T, v s ω = w s ω := by
     filter_upwards [hv, hwσ] with ω h1 h2
     exact h1.mono fun s h3 ↦ h3.trans (h2 s).symm
-  filter_upwards [localItoMod_congr hB hBc (hw T) h hvw, hI.localItoMod_ae_eq hB hBc hwb (hw T),
-    hI.ae_eq_of_indistinguishable (hw T).predictable hwb hσ hb (hwσ.mono fun ω h t _ ↦ h t)]
-    with ω h1 h2 h3 t ht
-  rw [h1 t ht, h2 t ht, h3 t]
+  filter_upwards [localItoMod_congr hB hBc (hw T) h hvw, hYe T] with ω h1 h2 t ht
+  exact (h1 t ht).trans ((h2 t ht).trans (Fintype.sum_unique _)).symm
 
 /-- **Left-point Riemann sums converge to the Itô integral**, uniformly on `[0, T]` in probability.
 The integrand is adapted, left-continuous and locally bounded, the filtration is complete, and the

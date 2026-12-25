@@ -182,7 +182,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.exists_condExp_stoppedValue_eq_snellEnvelope (MathFinLib/Probability/Discrete/SnellAttainment.lean); the equality is condExp_stoppedValue_snellContactAfter. Proof: Doob decomposition U = M + A; the compensator A does not move across the continuation region (predictablePart_snellEnvelope_succ_of_lt), so A_τ = A_σ, which is F_σ-measurable; E[M_τ | F_σ] = M_σ by optional sampling for the martingale M (Martingale.stoppedValue_ae_eq_condExp_of_le); Z_τ = U_τ at the contact. The upper bound is condExp_stoppedValue_le_snellEnvelope. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set, stopping times valued in ℕ∞ and bounded by N; the maximiser is the explicit first contact snellContactAfter, which at σ = 0 is snellContact."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.exists_condExp_stoppedValue_eq_snellEnvelope (MathFinLib/Probability/Discrete/SnellAttainment.lean); the equality is condExp_stoppedValue_snellContactAfter. Proof: Doob decomposition U = M + A; the compensator A does not move across the continuation region (predictablePart_snellEnvelope_succ_of_lt), so A_τ = A_σ, which is F_σ-measurable; E[M_τ | F_σ] = M_σ by optional sampling for the martingale M (Martingale.stoppedValue_ae_eq_condExp_of_le); Z_τ = U_τ at the contact. The upper bound is condExp_stoppedValue_le_snellEnvelope. SCOPE: ℕ-indexed filtration, finite horizon N, full exercise set, stopping times valued in ℕ∞ and bounded by N; the maximiser is the explicit first contact snellContactAfter, which at σ = 0 is snellContactOn with every date exercisable."
       }
     },
     {

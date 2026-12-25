@@ -208,7 +208,7 @@ theorem futuresForwardBasis_gaussian (m s n u ρ : ℝ)
 `∫₀ˢ r = ∫₀ˢ α + σ∫₀ˢ g dB` (`HullWhite.integratedRate`) are both Wiener integrals against the same
 `B`,
 so their covariance is `σ²⟪e^{−κ(S−·)}, g⟫ = σ²B(S)²/2` (`covariance_wienerIntegralLp`,
-`inner_vasicekKernelLp_vasicekIntegratedKernelLp`). -/
+`inner_ouKernelLp_vasicekIntegratedKernelLp`). -/
 
 namespace HullWhite
 
@@ -218,13 +218,13 @@ open scoped NNReal InnerProductSpace
 /-- `∫₀ˢ e^{−κ(S−u)}·g(u) du = B(S)²/2` (`κ ≠ 0`): the product `e·g = (e − e²)/κ` is a combination
 of the kernels `e^{−κ(S−u)}` and `e^{−2κ(S−u)}`, so the integral is two instances of
 `integral_exp_neg_mul_sub`. -/
-lemma integral_vasicekKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ ≠ 0) :
-    ∫ u in (0 : ℝ)..S, vasicekKernel κ S u * vasicekIntegratedKernel κ S u
+lemma integral_ouKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ ≠ 0) :
+    ∫ u in (0 : ℝ)..S, ouKernel κ S u * vasicekIntegratedKernel κ S u
       = vasicekBondB κ S ^ 2 / 2 := by
   have hc (m : ℝ) : Continuous fun u : ℝ ↦ Real.exp (-(m * (S - u))) := by fun_prop
-  have hprod (u : ℝ) : vasicekKernel κ S u * vasicekIntegratedKernel κ S u
+  have hprod (u : ℝ) : ouKernel κ S u * vasicekIntegratedKernel κ S u
       = (Real.exp (-(κ * (S - u))) - Real.exp (-(2 * κ * (S - u)))) / κ := by
-    simp only [vasicekKernel, vasicekIntegratedKernel]
+    simp only [ouKernel, vasicekIntegratedKernel]
     rw [show -(2 * κ * (S - u)) = -(κ * (S - u)) + -(κ * (S - u)) by ring, Real.exp_add]
     ring
   simp only [hprod]
@@ -237,14 +237,14 @@ lemma integral_vasicekKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ 
 
 /-- **The covariance of the HW short rate with its integral, per unit `σ²`**:
 `⟪e^{−κ(S−·)}, g⟫_{L²((0,S])} = B(S)²/2`. -/
-lemma inner_vasicekKernelLp_vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) (S : ℝ≥0) :
-    ⟪vasicekKernelLp κ hκ.le S, vasicekIntegratedKernelLp hκ S⟫_ℝ = vasicekBondB κ S ^ 2 / 2 := by
-  rw [L2.inner_def, ← integral_vasicekKernel_mul_vasicekIntegratedKernel κ S hκ.ne',
+lemma inner_ouKernelLp_vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) (S : ℝ≥0) :
+    ⟪ouKernelLp κ hκ.le S, vasicekIntegratedKernelLp hκ S⟫_ℝ = vasicekBondB κ S ^ 2 / 2 := by
+  rw [L2.inner_def, ← integral_ouKernel_mul_vasicekIntegratedKernel κ S hκ.ne',
     intervalIntegral.integral_of_le S.coe_nonneg]
   refine integral_congr_ae ?_
-  filter_upwards [(vasicekKernel_memLp κ hκ.le S).coeFn_toLp,
+  filter_upwards [(ouKernel_memLp κ hκ.le S).coeFn_toLp,
     (vasicekIntegratedKernel_memLp hκ S).coeFn_toLp] with u h₁ h₂
-  simp only [vasicekKernelLp, vasicekIntegratedKernelLp, RCLike.inner_apply, conj_trivial, h₁, h₂]
+  simp only [ouKernelLp, vasicekIntegratedKernelLp, RCLike.inner_apply, conj_trivial, h₁, h₂]
   ring
 
 variable [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ}
@@ -263,9 +263,9 @@ theorem shortRate_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ 
         (vasicekSDEVariance σ κ S).toNNReal)
       (forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω)) := by
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB S (deterministic θ κ r₀ S)
-    (integratedMean θ κ r₀ S) σ σ (deterministic θ κ r₀ S) (vasicekKernelLp κ hκ.le S)
+    (integratedMean θ κ r₀ S) σ σ (deterministic θ κ r₀ S) (ouKernelLp κ hκ.le S)
     (vasicekIntegratedKernelLp hκ S) (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ S)
-  rwa [inner_vasicekKernelLp_vasicekIntegratedKernelLp hκ S,
+  rwa [inner_ouKernelLp_vasicekIntegratedKernelLp hκ S,
     show σ * σ * (vasicekBondB κ S ^ 2 / 2) = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 by ring] at h
 
 /-- **The `S`-forward mean of the Hull–White short rate**:

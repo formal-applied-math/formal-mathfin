@@ -115,7 +115,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtra
 
 /-- `V` is the **wealth of the insured fund** with the multiplier `m`, the cap `b`, the floor `F`
 and the initial wealth `v₀`, if the discounted stock has the returns `R`, an integrator: an adapted
-process with càdlàg paths and `V_t = v₀ + ∫₀ᵗ e(V₋) dR` for all `t`, almost surely. -/
+process with càdlàg paths and `V_t = v₀ + ∫₀ᵗ e(V₋) dR` for all `t`, almost surely. The integral
+exists for a finite measure and a complete filtration, which the theorems ask for. -/
 structure IsFund (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (R : ℝ≥0 → Ω → ℝ) (m b : ℝ≥0) (F v₀ : ℝ)
     (V : ℝ≥0 → Ω → ℝ) : Prop where
   integrator : IsIntegrator 𝓕 P R
@@ -123,6 +124,16 @@ structure IsFund (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (R : ℝ≥0 �
   cadlag : ∀ ω, IsCadlag (V · ω)
   equation : ∀ᵐ ω ∂P, ∀ t,
     V t ω = v₀ + stochInt 𝓕 P R (fun z ↦ exposure m b F (leftProcess V z)) t ω
+
+private lemma isLipschitz {g : ℝ → ℝ} {L : ℝ≥0} (hg : LipschitzWith L g) :
+    IsFunctionalLipschitz 𝓕 P (fun _ _ ↦ L)
+      fun (V : Unit → ℝ≥0 → Ω → ℝ) (_ _ : Unit) t ω ↦ g (V () t ω) :=
+  isFunctionalLipschitz_of_lipschitzWith (g := fun _ _ x ↦ g (x ())) fun _ _ ↦
+    (hg.comp (LipschitzWith.eval ())).weaken (mul_one L).le
+
+section
+
+variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
 /-- A rule `g` for the amount in the stock gives a stochastic differential equation. -/
 private lemma solution_iff (hR : IsIntegrator 𝓕 P R) {g : ℝ → ℝ} {L : ℝ≥0}
@@ -135,12 +146,6 @@ private lemma solution_iff (hR : IsIntegrator 𝓕 P R) {g : ℝ → ℝ} {L : �
     (and_congr_right fun _ ↦ and_congr_right fun hc ↦ ?_)
   rw [leftProcess_comp hc hg.continuous]
 
-private lemma isLipschitz {g : ℝ → ℝ} {L : ℝ≥0} (hg : LipschitzWith L g) :
-    IsFunctionalLipschitz 𝓕 P (fun _ _ ↦ L)
-      fun (V : Unit → ℝ≥0 → Ω → ℝ) (_ _ : Unit) t ω ↦ g (V () t ω) :=
-  isFunctionalLipschitz_of_lipschitzWith (g := fun _ _ x ↦ g (x ())) fun _ _ ↦
-    (hg.comp (LipschitzWith.eval ())).weaken (mul_one L).le
-
 /-- The wealth of the fund solves a stochastic differential equation. -/
 theorem isFund_iff : IsFund 𝓕 P R m b F v₀ V ↔
     IsSemimartingaleEquationSolution 𝓕 P (fun _ : Unit ↦ R) (fun _ : Unit ↦ fun _ _ ↦ v₀)
@@ -148,10 +153,6 @@ theorem isFund_iff : IsFund 𝓕 P R m b F v₀ V ↔
   ⟨fun h ↦ (solution_iff h.integrator (lipschitzWith_exposure m b F)).2
     ⟨h.adapted, h.cadlag, h.equation⟩, fun h ↦
       ⟨h.integrator (), (solution_iff (h.integrator ()) (lipschitzWith_exposure m b F)).1 h⟩⟩
-
-section
-
-variable [IsFiniteMeasure P] [𝓕.IsComplete P]
 
 /-- **The strategy is well defined**: for a finite measure, a complete filtration, every integrator
 `R`, jumps allowed, and all `m`, `b`, `F` and `v₀` there is a wealth process for all times. -/

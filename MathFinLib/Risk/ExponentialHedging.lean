@@ -44,10 +44,9 @@ and sets their expectations to zero. The Gibbs identity then supplies a dual cer
   gives the maximum expected exponential utility at any initial capital.
 * `eq_exponentialSellerPrice_iff`: the seller's price is the cash payment that makes
   the two maximized expected utilities equal.
-* `exponentialSellerPrice_mono_of_isGreatest`,
-  `tendsto_exponentialSellerPrice_atTop_of_isGreatest`: for any gains whose price is an attained
-  maximum over pricing laws with the entropy penalty, the price grows with the risk aversion and
-  tends to the supremum of the means of the claim.
+* `le_of_isGreatest_sub_inv_mul`, `tendsto_atTop_of_isGreatest_sub_inv_mul`: a price which is an
+  attained maximum over pricing laws with a nonnegative penalty, divided by the risk aversion, grows
+  with the risk aversion and tends to the supremum of the values without penalty.
 
 ## References
 
@@ -321,53 +320,40 @@ theorem eq_exponentialSellerPrice_iff [IsProbabilityMeasure P] (hγ : 0 < γ) {x
     unfold exponentialSellerPrice
     linarith
 
-/-! ### The price as an attained maximum over pricing laws
+/-! ### Prices that are attained maxima with a penalty
 
 On a finite state space and in continuous time the seller's price is the greatest value of
 `E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over a set of pricing laws `Q`, where `Q₀` has the least entropy.
-The statements of this section use nothing else. -/
+The dependence on the risk aversion `γ` uses nothing else: it is that of the greatest value of
+`a - d / γ` over a set on which the penalty `d` is nonnegative. -/
 
-/-- **The seller's price grows with the risk aversion**, if at both risk aversions it is the
-greatest value of `E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over the laws `Q` in `𝒬`, and no law in `𝒬` has
-a smaller entropy than `Q₀`. -/
-theorem exponentialSellerPrice_mono_of_isGreatest {𝒬 : Set (Measure Ω)} {Q₀ : Measure Ω} {γ' : ℝ}
-    (hmin : ∀ Q ∈ 𝒬, (klDiv Q₀ P).toReal ≤ (klDiv Q P).toReal) (hγ : 0 < γ) (hγ' : γ ≤ γ')
-    (h : IsGreatest ((fun Q : Measure Ω ↦
-        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
-      (exponentialSellerPrice P G H γ))
-    (h' : IsGreatest ((fun Q : Measure Ω ↦
-        ∫ ω, H ω ∂Q - γ'⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
-      (exponentialSellerPrice P G H γ')) :
-    exponentialSellerPrice P G H γ ≤ exponentialSellerPrice P G H γ' := by
-  obtain ⟨Q, hQ, h1⟩ := h.1
-  have h2 := h'.2 ⟨Q, hQ, rfl⟩
+/-- **An attained maximum with a penalty grows with the risk aversion**: if `m` and `m'` are the
+greatest values of `a - d / γ` and of `a - d / γ'` over `s`, with `0 < γ ≤ γ'` and `d ≥ 0` on `s`,
+then `m ≤ m'`. -/
+theorem le_of_isGreatest_sub_inv_mul {ι : Type*} {s : Set ι} {a d : ι → ℝ} {γ γ' m m' : ℝ}
+    (hγ : 0 < γ) (hγ' : γ ≤ γ') (h : IsGreatest ((fun i ↦ a i - γ⁻¹ * d i) '' s) m)
+    (h' : IsGreatest ((fun i ↦ a i - γ'⁻¹ * d i) '' s) m') (hd : ∀ i ∈ s, 0 ≤ d i) : m ≤ m' := by
+  obtain ⟨i, hi, h1⟩ := h.1
   rw [← h1]
-  exact le_trans (sub_le_sub_left (mul_le_mul_of_nonneg_right (inv_anti₀ hγ hγ')
-    (sub_nonneg.2 (hmin Q hQ))) _) h2
+  exact (sub_le_sub_left (mul_le_mul_of_nonneg_right (inv_anti₀ hγ hγ') (hd i hi)) _).trans
+    (h'.2 ⟨i, hi, rfl⟩)
 
-/-- **The price for large risk aversion.** Let the seller's price be, at each risk aversion, the
-greatest value of `E_Q[H] - (H(Q|P) - H(Q₀|P)) / γ` over the laws `Q` in `𝒬`, where no law in `𝒬`
-has a smaller entropy than `Q₀`, and let `L` be the supremum of the means `E_Q[H]` over `𝒬`. Then
-the price tends to `L` as the risk aversion tends to infinity. -/
-theorem tendsto_exponentialSellerPrice_atTop_of_isGreatest {𝒬 : Set (Measure Ω)} {Q₀ : Measure Ω}
-    {L : ℝ} (h : ∀ γ : ℝ, 0 < γ → IsGreatest ((fun Q : Measure Ω ↦
-        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) '' 𝒬)
-      (exponentialSellerPrice P G H γ))
-    (hmin : ∀ Q ∈ 𝒬, (klDiv Q₀ P).toReal ≤ (klDiv Q P).toReal)
-    (hL : IsLUB ((fun Q : Measure Ω ↦ ∫ ω, H ω ∂Q) '' 𝒬) L) :
-    Tendsto (fun γ ↦ exponentialSellerPrice P G H γ) atTop (𝓝 L) := by
-  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb ↦ ?_⟩
-  · obtain ⟨_, ⟨Q, hQ, rfl⟩, haQ, -⟩ := hL.exists_between ha
-    have hlim : Tendsto (fun γ : ℝ ↦
-        ∫ ω, H ω ∂Q - γ⁻¹ * ((klDiv Q P).toReal - (klDiv Q₀ P).toReal)) atTop
-        (𝓝 (∫ ω, H ω ∂Q)) := by
-      simpa using (tendsto_inv_atTop_zero.mul_const _).const_sub (∫ ω, H ω ∂Q)
-    filter_upwards [hlim.eventually (lt_mem_nhds haQ), eventually_gt_atTop 0] with γ h1 hγ
-    exact h1.trans_le ((h γ hγ).2 ⟨Q, hQ, rfl⟩)
+/-- **The limit for large risk aversion**: if `p γ` is the greatest value of `a - d / γ` over `s`
+for every `γ > 0`, with `d ≥ 0` on `s`, then `p γ` tends to the supremum `L` of `a` over `s` as
+`γ → ∞`. -/
+theorem tendsto_atTop_of_isGreatest_sub_inv_mul {ι : Type*} {s : Set ι} {a d : ι → ℝ} {p : ℝ → ℝ}
+    {L : ℝ} (h : ∀ γ, 0 < γ → IsGreatest ((fun i ↦ a i - γ⁻¹ * d i) '' s) (p γ))
+    (hd : ∀ i ∈ s, 0 ≤ d i) (hL : IsLUB (a '' s) L) : Tendsto p atTop (𝓝 L) := by
+  refine tendsto_order.2 ⟨fun b hb ↦ ?_, fun b hb ↦ ?_⟩
+  · obtain ⟨_, ⟨i, hi, rfl⟩, hbi, -⟩ := hL.exists_between hb
+    have hlim : Tendsto (fun γ : ℝ ↦ a i - γ⁻¹ * d i) atTop (𝓝 (a i)) := by
+      simpa using (tendsto_inv_atTop_zero.mul_const (d i)).const_sub (a i)
+    filter_upwards [hlim.eventually (lt_mem_nhds hbi), eventually_gt_atTop 0] with γ h1 hγ
+    exact h1.trans_le ((h γ hγ).2 ⟨i, hi, rfl⟩)
   · filter_upwards [eventually_gt_atTop 0] with γ hγ
-    obtain ⟨Q, hQ, h1⟩ := (h γ hγ).1
+    obtain ⟨i, hi, h1⟩ := (h γ hγ).1
     rw [← h1]
-    exact lt_of_le_of_lt (sub_le_self _ (mul_nonneg (inv_nonneg.2 hγ.le)
-      (sub_nonneg.2 (hmin Q hQ)))) ((hL.1 ⟨Q, hQ, rfl⟩).trans_lt hb)
+    exact (sub_le_self _ (mul_nonneg (inv_nonneg.2 hγ.le) (hd i hi))).trans_lt
+      ((hL.1 ⟨i, hi, rfl⟩).trans_lt hb)
 
 end MathFinLib

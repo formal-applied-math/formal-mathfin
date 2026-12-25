@@ -17,7 +17,8 @@ martingale for `P`.
 
 For a price `S_t = 100 + 5 t + 20 W_t` driven by a Brownian motion, a change of measure moves the
 drift and nothing else: `B = W − [W, L]` is a Brownian motion for `Q`, and `S` is `100 + 20 B` plus
-the drift `5 t + 20 [W, L]_t`. So the volatility stays `20` under every equivalent measure.
+the drift `5 t + 20 [W, L]_t`, whose paths have finite variation on bounded intervals. So the
+volatility stays `20` under every equivalent measure.
 
 ## Main results
 
@@ -55,8 +56,9 @@ theorem test_under_physical_measure [IsFiniteMeasure P] [IsFiniteMeasure Q] [�
   obtain ⟨L, K, hK, hL, hLc, -, h⟩ := hZ.exists_eq_mul_stochasticExp hPQ
   exact ⟨L, K, hK, h, hZ.isLocalMartingale_iff_add_covariation hPQ hX hXc hI hK hL hLc h⟩
 
-/-- **The Brownian price under the new measure.** `W − [W, L]` is a Brownian motion for `Q`, and the
-price `100 + 5 t + 20 W_t` is `100` plus `20` times it plus the drift `5 t + 20 [W, L]_t`. -/
+/-- **The Brownian price under the new measure.** `W − [W, L]` is a Brownian motion for `Q`, the
+bracket `[W, L]` has paths of finite variation on bounded intervals, almost surely, and the price
+`100 + 5 t + 20 W_t` is `100` plus `20` times the new Brownian motion plus `5 t + 20 [W, L]_t`. -/
 theorem price_under_new_measure [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     [𝓕.IsComplete P] [𝓕.IsRightContinuous] (hZ : IsDensityProcess 𝓕 P Q Z) (hPQ : P ≪ Q)
     (hW : IsFilteredPreBrownian W 𝓕 P) (hWc : ∀ ω, Continuous (W · ω))
@@ -64,9 +66,13 @@ theorem price_under_new_measure [IsProbabilityMeasure P] [IsProbabilityMeasure Q
     (hL : StronglyAdapted 𝓕 L) (hLc : ∀ ω, IsCadlag (L · ω))
     (h : ∀ᵐ ω ∂P, ∀ t, Z t ω = Z 0 ω * stochasticExp K L t ω) :
     IsFilteredPreBrownian (W - covariation I K W L) 𝓕 Q ∧
+      (∀ᵐ ω ∂Q, LocallyBoundedVariationOn (covariation I K W L · ω) Set.univ) ∧
       ∀ t ω, 100 + 5 * (t : ℝ) + 20 * W t ω = 100 + 20 * (W - covariation I K W L) t ω
         + (5 * (t : ℝ) + 20 * covariation I K W L t ω) := by
-  refine ⟨hZ.isFilteredPreBrownian_sub_covariation hPQ hW hWc hI hK hL hLc h, fun t ω ↦ ?_⟩
+  refine ⟨hZ.isFilteredPreBrownian_sub_covariation hPQ hW hWc hI hK hL hLc h,
+    hZ.absolutelyContinuous.ae_le
+      (ae_locallyBoundedVariationOn_covariation hI hK hW.stronglyAdapted (fun ω ↦ (hWc ω).isCadlag) hL hLc),
+    fun t ω ↦ ?_⟩
   simp only [Pi.sub_apply]
   ring
 

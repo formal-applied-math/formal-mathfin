@@ -14,7 +14,10 @@ public import Mathlib.Probability.Process.HittingTime
 
 One first contact serves every case: the first date at or after a starting time `σ` at which the
 Snell envelope of the exercise set `E` meets the reward, a date being eligible when it is in `E` or
-is the horizon.
+is the horizon. Before the first contact the envelope is strictly above the reward at every eligible
+date, so the maximum in its recursion is the conditional continuation. The envelope stopped at the
+contact is then a martingale, not only a supermartingale, and it ends at the reward: the expected
+reward at the contact is the initial value of the envelope, which no stopping time exceeds.
 
 ## Main definitions
 
