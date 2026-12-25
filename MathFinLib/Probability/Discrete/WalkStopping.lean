@@ -27,7 +27,7 @@ not give this at once, because a stopping rule may use all that is known. The pr
 recursions.
 
 * **The walk and the walk on a coarse grid.** Allow stopping only at the dates of a coarse grid. The
-  value falls by at most `ω`, the largest expected loss from waiting until the next date of the
+  value falls by at most `ε`, the largest expected loss from waiting until the next date of the
   grid. The losses at different dates do not add up, since the walk is stopped once.
 * **One grid, `n → ∞`.** The recursion on the grid has a fixed number of steps, and in each step the
   law of the increment converges weakly. This is uniform in the state
@@ -342,6 +342,17 @@ section Limit
 
 variable {α : Type*} {l : Filter α}
 
+/-- The translates of a uniformly continuous reward, at any dates and from any states, are uniformly
+equicontinuous. -/
+theorem uniformEquicontinuous_reward_add {T κ : Type*} [PseudoMetricSpace T] {F : T → ℝ → ℝ}
+    (hF : UniformContinuous (Function.uncurry F)) (t : κ → T) (x : κ → ℝ) :
+    UniformEquicontinuous fun k y ↦ F (t k) (x k + y) := by
+  rw [Metric.uniformEquicontinuous_iff]
+  intro ε hε
+  obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuous_iff.1 hF ε hε
+  exact ⟨δ, hδ, fun y y' hy k ↦ h (a := (t k, x k + y)) (b := (t k, x k + y'))
+    (by simpa [Prod.dist_eq] using hy)⟩
+
 /-- **A fixed number of dates.** Let the laws of the increments converge weakly at each date and the
 rewards uniformly in the state. If the rewards are measurable with a common bound, and the limits
 are uniformly equicontinuous, then the values converge uniformly in the state. -/
@@ -358,11 +369,9 @@ theorem tendstoUniformly_walkStoppingValue {κ : α → ℕ → ProbabilityMeasu
     set V := walkStoppingValue (fun i ↦ (κ₀ i : Measure ℝ)) Z₀ m (i + 1) with hV
     have hVc : UniformContinuous V := uniformContinuous_walkStoppingValue hZ₀ hC₀ m (i + 1)
     have hVb : ∀ x, |V x| ≤ C := abs_walkStoppingValue_le hC₀ m (i + 1)
-    have hVt : UniformEquicontinuous fun x y : ℝ ↦ V (x + y) := by
-      rw [Metric.uniformEquicontinuous_iff]
-      intro ε hε
-      obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuous_iff.1 hVc ε hε
-      exact ⟨δ, hδ, fun y y' hy x ↦ h (by simpa using hy)⟩
+    have hVt : UniformEquicontinuous fun x y : ℝ ↦ V (x + y) :=
+      uniformEquicontinuous_reward_add (F := fun _ : Unit ↦ V) (hVc.comp uniformContinuous_snd)
+        (fun _ ↦ ()) fun x ↦ x
     have h1 := tendstoUniformly_integral_of_uniformEquicontinuous (hκ i) hVt fun x y ↦ hVb (x + y)
     rw [Metric.tendstoUniformly_iff] at h1 ⊢
     intro ε hε
@@ -409,12 +418,8 @@ private lemma exists_le_integral_convPow_add
     (h := fun p ↦ h p.1) (j := Prod.snd) hμ (hfst.eventually hpos) (h0.comp hfst)
     (fun ξ ↦ (hν ξ).comp hfst) hsnd
   obtain ⟨η, hη, hη'⟩ := Metric.uniformContinuous_iff.1 hF (ε / 2) (by positivity)
-  have hFe : UniformEquicontinuous fun (q : ℝ≥0 × ℝ) y ↦ F q.1 (q.2 + y) := by
-    rw [Metric.uniformEquicontinuous_iff]
-    intro ε hε
-    obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuous_iff.1 hF ε hε
-    exact ⟨δ, hδ, fun y y' hy q ↦ h (a := (q.1, q.2 + y)) (b := (q.1, q.2 + y'))
-      (by simpa [Prod.dist_eq] using hy)⟩
+  have hFe : UniformEquicontinuous fun (q : ℝ≥0 × ℝ) y ↦ F q.1 (q.2 + y) :=
+    uniformEquicontinuous_reward_add hF Prod.fst Prod.snd
   have h2 := (Metric.tendstoUniformly_iff.1 (tendstoUniformly_integral_of_uniformEquicontinuous h1
     hFe fun q y ↦ hC _ _) (ε / 2) (by positivity)).and (Metric.tendsto_nhds.1 hsnd η hη)
   rw [eventually_comap, eventually_prod_iff] at h2
@@ -473,12 +478,8 @@ private lemma exists_abs_walkStoppingValue_sub_le
     simp only [Nat.cast_tsub, tsub_mul]
     exact (hkt (i + 1)).sub (hkt i)
   have hcoarse := tendstoUniformly_walkStoppingValue hκ (Z := fun n i ↦ F (k n i * h n))
-    (Z₀ := fun i ↦ F (s i)) (fun n i ↦ hFm _) (fun n i x ↦ hC _ x) (fun i x ↦ hC _ x) (by
-      rw [Metric.uniformEquicontinuous_iff]
-      intro ε hε
-      obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuous_iff.1 hF ε hε
-      exact ⟨δ, hδ, fun y y' hy i ↦ h (a := (s i, y)) (b := (s i, y'))
-        (by simpa [Prod.dist_eq] using hy)⟩) (fun i ↦ by
+    (Z₀ := fun i ↦ F (s i)) (fun n i ↦ hFm _) (fun n i x ↦ hC _ x) (fun i x ↦ hC _ x)
+    (by simpa only [zero_add] using uniformEquicontinuous_reward_add hF s fun _ ↦ 0) (fun i ↦ by
       rw [Metric.tendstoUniformly_iff]
       intro ε hε
       obtain ⟨δ, hδ, h'⟩ := Metric.uniformContinuous_iff.1 hF ε hε
@@ -491,7 +492,7 @@ private lemma exists_abs_walkStoppingValue_sub_le
   have hZC (i : ℕ) (x : ℝ) : |F (i * h n) x| ≤ C := hC _ x
   have hk0 : k n 0 = 0 := by simp [hk, hs0]
   have h1 := walkStoppingValue_convPow_le (ν := ν n) (hkm n) hZm hZC m 0 x
-  have h2 := walkStoppingValue_le_convPow_add (ν := ν n) (ω := ε / 2) (hkm n) hZm hZC
+  have h2 := walkStoppingValue_le_convPow_add (ν := ν n) (ε := ε / 2) (hkm n) hZm hZC
     (fun i j hj hj' x ↦ by
       have h3 := hw (k n (i + 1) - j) j ?_ x
       · rwa [Nat.add_sub_cancel' hj'] at h3
