@@ -56,23 +56,19 @@ lemma continuous_ouKernel (κ T : ℝ) : Continuous (ouKernel κ T) := by
   unfold ouKernel
   fun_prop
 
-/-- The kernel is in `L²((0, T])` (continuous, bounded by `1` on the support
-for `κ ≥ 0`). -/
-lemma ouKernel_memLp (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
+/-- The kernel is in `L²((0, T])`, at every `κ`: it is continuous, so bounded on `[0, T]`. -/
+lemma ouKernel_memLp (κ : ℝ) (T : ℝ≥0) :
     MemLp (ouKernel κ T) 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) := by
-  refine (memLp_top_of_bound (continuous_ouKernel κ T).aestronglyMeasurable 1 ?_).mono_exponent
-    le_top
-  refine (ae_restrict_iff' measurableSet_Ioc).mpr (ae_of_all _ ?_)
-  intro s hs
-  rw [ouKernel, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
-  refine Real.exp_le_one_iff.mpr ?_
-  have hTs : 0 ≤ (T : ℝ) - s := by linarith [hs.2]
-  nlinarith [mul_nonneg hκ hTs]
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (s := Set.Icc (0 : ℝ) T) (continuous_ouKernel κ T).continuousOn
+  exact MemLp.of_bound (continuous_ouKernel κ T).aestronglyMeasurable C
+    ((ae_restrict_iff' measurableSet_Ioc).mpr
+      (ae_of_all _ fun s hs ↦ hC s (Set.Ioc_subset_Icc_self hs)))
 
 /-- The kernel as an element of `L²((0, T])`. -/
-noncomputable def ouKernelLp (κ : ℝ) (hκ : 0 ≤ κ) (T : ℝ≥0) :
+noncomputable def ouKernelLp (κ : ℝ) (T : ℝ≥0) :
     Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))) :=
-  (ouKernel_memLp κ hκ T).toLp _
+  (ouKernel_memLp κ T).toLp _
 
 /-! ### The integral of the squared kernel -/
 

@@ -58,13 +58,14 @@ theorem bondPrice_vasicek (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurable
     bondPrice μ (Filtration.natural B fun s ↦ (hBm s).stronglyMeasurable)
         (shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)) t T
       =ᵐ[μ] fun ω ↦ vasicekBondFormula θ σ κ ((T - t : ℝ≥0) : ℝ)
-        (vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω) := by
+        (vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ t ω) := by
   have hD : shortRateDiscount (vasicekIntegratedRate hB r₀ θ σ hκ)
       = shortRateDiscount (HullWhite.integratedRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ) := by
     funext T ω
     simp only [shortRateDiscount, HullWhite.integratedRate_const]
   rw [hD]
   filter_upwards [bondPrice_hullWhite hB hBm continuous_const κ σ r₀ hκ htT] with ω h
-  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const, vasicekBondFormula]
+  rw [h, HullWhite.bondA_const θ σ hκ.ne', HullWhite.shortRate_const hB r₀ θ σ hκ.ne',
+    vasicekBondFormula]
 
 end MathFinLib.Contracts

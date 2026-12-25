@@ -369,9 +369,7 @@ theorem ito_formula_cadlag_time_real [IsFiniteMeasure P] (hI : IsIntegralOperato
     (hX : StronglyAdapted 𝓕 X) (hXc : ∀ ω, IsCadlag (X · ω))
     (hL : IsIntegralOperator 𝓕 P (covariationContinuousPart I I X X) L) (hD : IsOpen D)
     {f f_t f_x f_xx : ℝ → ℝ → ℝ}
-    (hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
-      ((fun p ↦ (p.1, p.2 ())) ⁻¹' (Icc 0 (T : ℝ) ×ˢ D)))
+    (hf : HasC12OnReal f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     (hXD : ∀ t ω, X t ω ∈ D ∧ leftProcess X (t, ω) ∈ D) : ∀ᵐ ω ∂P, ∀ t ≤ T,
       Summable (fun s : Ioc 0 t ↦ f (s : ℝ≥0) (X s ω) - f (s : ℝ≥0) (leftProcess X (s, ω))
         - f_x (s : ℝ≥0) (leftProcess X (s, ω)) * (X s ω - leftProcess X (s, ω))) ∧

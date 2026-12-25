@@ -21,8 +21,10 @@ each time, such that `M² − A` is a martingale. For a complete probability mea
 squared increments of `M` along the dyadic grids of `[0, S]` converge to `A`, uniformly on
 `[0, S]` in probability.
 
-At a fixed time they also converge in `L¹`. The grids are the dyadic ones;
-arbitrary partitions of vanishing mesh are not treated.
+At a fixed time they also converge in `L¹`. The grids here are the dyadic ones. For grid sequences
+of vanishing mesh, `tendstoUcp_productSum` and `IsLocalBracket.covariation_ae_eq` of
+`Semimartingale/QuadraticCovariation` give the convergence for a continuous local martingale that
+has an integral operator.
 
 ## Main results
 

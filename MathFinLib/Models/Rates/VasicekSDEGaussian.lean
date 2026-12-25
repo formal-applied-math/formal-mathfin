@@ -68,17 +68,17 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 /-! ### The variance of the short rate is the `L²`-norm of the kernel -/
 
 /-- `∫₀ᵀ (e^{−κ(T−s)})² ds = vasicekSDEVariance 1 κ T` for the `L²` element of the kernel. -/
-theorem ouKernelLp_integral_sq {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (ouKernelLp κ hκ.le T u) ^ 2
+theorem ouKernelLp_integral_sq {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) :
+    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), (ouKernelLp κ T u) ^ 2
       = vasicekSDEVariance 1 κ T := by
-  rw [vasicekSDEVariance, one_pow, one_mul, ← ouKernel_integral_sq κ hκ.ne' T]
-  exact (ouKernel_memLp κ hκ.le T).integral_sq_toLp
+  rw [vasicekSDEVariance, one_pow, one_mul, ← ouKernel_integral_sq κ hκ T]
+  exact (ouKernel_memLp κ T).integral_sq_toLp
 
 /-- The `L²`-norm square of the Vasicek kernel element is the unit-volatility short-rate
 variance: `‖e^{−κ(T−·)}‖²₂ = vasicekSDEVariance 1 κ T`, the variance the kernel's Wiener
 integral carries. -/
-theorem norm_ouKernelLp_sq {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
-    ‖(ouKernelLp κ hκ.le t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
+theorem norm_ouKernelLp_sq {κ : ℝ} (hκ : κ ≠ 0) (t : ℝ≥0) :
+    ‖(ouKernelLp κ t : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))))‖ ^ 2
       = vasicekSDEVariance 1 κ (t : ℝ) :=
   lp_two_norm_sq _ ▸ ouKernelLp_integral_sq hκ t
 
@@ -86,8 +86,8 @@ theorem norm_ouKernelLp_sq {κ : ℝ} (hκ : 0 < κ) (t : ℝ≥0) :
 
 /-- The genuine Vasicek diffusion term `σ ∫₀ᵀ e^{−κ(T−s)} dB_s`. -/
 noncomputable def vasicekDiffusionTerm (hB : IsPreBrownianReal B μ) (κ σ : ℝ)
-    (hκ : 0 ≤ κ) (T : ℝ≥0) (ω : Ω) : ℝ :=
-  σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ T) ω)
+    (T : ℝ≥0) (ω : Ω) : ℝ :=
+  σ * (wienerIntegralLp B hB T (ouKernelLp κ T) ω)
 
 /-- **Vasicek terminal law, derived.** The short rate in its Wiener representation
 `r_T = vasicekSDEMean + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` (the solution of the Vasicek SDE:
@@ -95,20 +95,20 @@ noncomputable def vasicekDiffusionTerm (hB : IsPreBrownianReal B μ) (κ σ : �
 Gaussian law `N(vasicekSDEMean, vasicekSDEVariance)` — the closed form `VasicekSDE.lean`
 posited is now a theorem. -/
 theorem vasicekShortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ)
-    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
+    (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) :
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ (T : ℝ)
-        + σ * (wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω))
+        + σ * (wienerIntegralLp B hB T (ouKernelLp κ T) ω))
       (gaussianReal (vasicekSDEMean r₀ θ κ (T : ℝ)) (vasicekSDEVariance σ κ (T : ℝ)).toNNReal)
           μ := by
   -- The Wiener integral of the kernel is Gaussian, centred, variance = ∫ kernel².
-  have hW := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T (ouKernelLp κ hκ.le T)
-    ((ouKernel_memLp κ hκ.le T).integral_sq_toLp.trans
-      (ouKernel_integral_sq κ hκ.ne' T))
+  have hW := wienerIntegralLp_hasLaw_gaussian_of_integral_sq hB T (ouKernelLp κ T)
+    ((ouKernel_memLp κ T).integral_sq_toLp.trans
+      (ouKernel_integral_sq κ hκ T))
   -- Scale by σ then shift by the mean; the affine map sends N(0, ∫kernel²) to N(mean, σ²·∫kernel²).
   have hkernel_nonneg : (0 : ℝ) ≤ (1 - Real.exp (-(2 * κ * (T : ℝ)))) / (2 * κ) := by
-    simpa [vasicekSDEVariance] using vasicekSDEVariance_nonneg 1 hκ (NNReal.coe_nonneg T)
+    simpa [vasicekSDEVariance] using vasicekSDEVariance_nonneg 1 _ (NNReal.coe_nonneg T)
   have hvar_nonneg : (0 : ℝ) ≤ vasicekSDEVariance σ κ (T : ℝ) :=
-    vasicekSDEVariance_nonneg σ hκ (NNReal.coe_nonneg T)
+    vasicekSDEVariance_nonneg σ _ (NNReal.coe_nonneg T)
   have hShift := gaussianReal_const_add (gaussianReal_const_mul hW σ)
     (vasicekSDEMean r₀ θ κ (T : ℝ))
   convert hShift using 2

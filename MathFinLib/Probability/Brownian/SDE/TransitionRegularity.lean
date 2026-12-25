@@ -35,6 +35,9 @@ not here.
 ## Main results
 
 * `FilteredIto.continuous_integral_transitionKernel_of_growth`: the joint continuity of `w`.
+* `FilteredIto.IsTangentFlow.hasFDerivAt_integral_transitionKernel`: for differentiable
+  coefficients and a differentiable Lipschitz `g`, the derivative of `x ↦ ∫ g d(transition
+  kernel)` through the linearised flow.
 * `FilteredIto.IsTwiceDifferentiableCoeff.exists_hasBoundedSpaceDerivs`: its derivatives in the
   state.
 
@@ -411,6 +414,30 @@ theorem continuous_integral_transitionKernel_of_growth (hc : IsLipschitzCoeff b 
   refine continuousOn_univ.1 ((h1.union_of_isClosed h2 (isClosed_le continuous_fst
     continuous_const) (isClosed_le continuous_const continuous_fst)).mono fun q _ ↦ ?_)
   exact le_total q.1 T
+
+/-- **The derivative of the transition expectation in the place of the start.** Let `X x` solve the
+equation with the coefficients from the time `s` on, from `x`, and let `Y x` be its derivative in
+`x`. For differentiable coefficients and a differentiable Lipschitz `g`, the map
+`x ↦ ∫ g d(transitionKernel s t x)` is differentiable, with derivative
+`∫ Dg(X x (t - s)) ∘ Y x (t - s) dμ`. -/
+theorem IsTangentFlow.hasFDerivAt_integral_transitionKernel {s : ℝ≥0}
+    {X : (ι → ℝ) → Ω → C(ℝ≥0, ι → ℝ)} {Y : (ι → ℝ) → Ω → C(ℝ≥0, (ι → ℝ) →L[ℝ] (ι → ℝ))}
+    (hY : IsTangentFlow hB (fun t ↦ b (s + t)) (fun t ↦ σ (s + t)) X Y)
+    (hX : ∀ x, SolvesSDE hB (fun t ↦ b (s + t)) (fun t ↦ σ (s + t)) (X x))
+    (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x) (hc : IsDifferentiableCoeff b σ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hg : Differentiable ℝ g) (hgL : LipschitzWith L g)
+    (t : ℝ≥0) (x : ι → ℝ) :
+    HasFDerivAt (fun y ↦ ∫ z, g z ∂transitionKernel hc.isLipschitzCoeff s t y)
+      (∫ ω, (fderiv ℝ g (X x ω (t - s))).comp (Y x ω (t - s)) ∂μ) x := by
+  have hc' : IsDifferentiableCoeff (fun t ↦ b (s + t)) fun t ↦ σ (s + t) :=
+    ⟨hc.isLipschitzCoeff.shift s, fun _ ↦ hc.differentiable_drift _,
+      fun _ ↦ hc.differentiable_diffusion _⟩
+  refine (hY.hasFDerivAt_integral_comp hX hX0 hc' hBc hgL (t - s) x
+    (.of_forall fun _ ↦ hg _)).2.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)
+  dsimp only
+  rw [← (hX y).map_eq_transitionKernel hc.isLipschitzCoeff hBc (hX0 y) t]
+  exact integral_map ((ContinuousMap.measurable_eval _).comp (hX y).measurable).aemeasurable
+    hg.continuous.aestronglyMeasurable
 
 /-- **The mean of a function of the solution is `C²` in the start**, with bounds that hold for all
 starting times. If the coefficients have continuous derivatives of the orders one and two in the

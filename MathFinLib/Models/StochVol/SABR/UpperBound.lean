@@ -42,6 +42,8 @@ SABR model, tail asymptotics, supersolution, Markov inequality, MSC 60J60, MSC 9
 noncomputable section
 namespace MathFinLib.SABR
 
+open MathFinLib.PowerDiffusion
+
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal

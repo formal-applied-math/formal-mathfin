@@ -87,15 +87,17 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ≥0 
 noncomputable def vasicekBankAccount (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (μ[vasicekIntegratedRate hB r₀ θ σ hκ t | natFiltration hBm t] ω)
 
+variable (κ) in
 /-- **The short rate** `r_t = m_t + σ ∫₀ᵗ e^{−κ(t−u)} dB_u`, through the `𝓕_t`-measurable
 representative of the Wiener integral. -/
 noncomputable def vasicekShortRate (t : ℝ≥0) (ω : Ω) : ℝ :=
-  vasicekSDEMean r₀ θ κ t + μ[vasicekDiffusionTerm hB κ σ hκ.le t | natFiltration hBm t] ω
+  vasicekSDEMean r₀ θ κ t + μ[vasicekDiffusionTerm hB κ σ t | natFiltration hBm t] ω
 
+variable (κ) in
 /-- **The Vasicek bond price at `t ≤ T`**, `A(T − t) exp(−B(T − t) r_t)`. -/
 noncomputable def vasicekBondPriceRep (T t : ℝ≥0) (ω : Ω) : ℝ :=
   vasicekBondA θ σ κ ((T - t : ℝ≥0) : ℝ)
-    * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ) * vasicekShortRate hB hBm r₀ θ σ hκ t ω))
+    * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ) * vasicekShortRate hB hBm r₀ θ σ κ t ω))
 
 lemma aestronglyMeasurable_vasicekIntegratedRate (t : ℝ≥0) :
     AEStronglyMeasurable[natFiltration hBm t] (vasicekIntegratedRate hB r₀ θ σ hκ t) μ :=
@@ -104,17 +106,17 @@ lemma aestronglyMeasurable_vasicekIntegratedRate (t : ℝ≥0) :
       (vasicekIntegratedKernelLp hκ t))).const_mul σ).const_add _
 
 lemma aestronglyMeasurable_vasicekDiffusionTerm (t : ℝ≥0) :
-    AEStronglyMeasurable[natFiltration hBm t] (vasicekDiffusionTerm hB κ σ hκ.le t) μ :=
+    AEStronglyMeasurable[natFiltration hBm t] (vasicekDiffusionTerm hB κ σ t) μ :=
   (mem_lpMeas_iff_aestronglyMeasurable.1
     (wienerIntegralLp_mem_lpMeas hB hBm (t := t)
-      (ouKernelLp κ hκ.le t))).const_mul σ
+      (ouKernelLp κ t))).const_mul σ
 
 lemma integrable_vasicekIntegratedRate (t : ℝ≥0) :
     Integrable (vasicekIntegratedRate hB r₀ θ σ hκ t) μ :=
   (integrable_const _).add (((Lp.memLp _).integrable one_le_two).const_mul σ)
 
 lemma integrable_vasicekDiffusionTerm (t : ℝ≥0) :
-    Integrable (vasicekDiffusionTerm hB κ σ hκ.le t) μ :=
+    Integrable (vasicekDiffusionTerm hB κ σ t) μ :=
   ((Lp.memLp _).integrable one_le_two).const_mul σ
 
 
@@ -140,11 +142,11 @@ lemma vasicekBankAccount_ae_eq (t : ℝ≥0) :
 
 /-- The short rate is almost surely `m_t + σ ∫₀ᵗ e^{−κ(t−u)} dB_u`. -/
 lemma vasicekShortRate_ae_eq (t : ℝ≥0) :
-    vasicekShortRate hB hBm r₀ θ σ hκ t
-      =ᵐ[μ] fun ω ↦ vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω :=
+    vasicekShortRate hB hBm r₀ θ σ κ t
+      =ᵐ[μ] fun ω ↦ vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ t ω :=
   (condExp_of_aestronglyMeasurable' ((natFiltration hBm).le t)
-    (aestronglyMeasurable_vasicekDiffusionTerm hB hBm σ hκ t)
-    (integrable_vasicekDiffusionTerm hB σ hκ t)).fun_comp (vasicekSDEMean r₀ θ κ t + ·)
+    (aestronglyMeasurable_vasicekDiffusionTerm hB hBm σ t)
+    (integrable_vasicekDiffusionTerm hB σ t)).fun_comp (vasicekSDEMean r₀ θ κ t + ·)
 
 /-- **The expected short rate is the Vasicek mean** `m_t = θ + (r₀ − θ) e^{−κt}`: the Wiener
 integral has mean zero. -/
@@ -172,11 +174,11 @@ proceeds held in the bank account after. It is the conditional discount factor
 theorem vasicekMarket_asset_ae_eq (T t : ℝ≥0) :
     (vasicekMarket hB hBm r₀ θ σ hκ T).asset () t =ᵐ[μ] fun ω ↦
       vasicekBankAccount hB hBm r₀ θ σ hκ t ω
-        * (vasicekBondPriceRep hB hBm r₀ θ σ hκ T (min t T) ω
+        * (vasicekBondPriceRep hB hBm r₀ θ σ κ T (min t T) ω
           / vasicekBankAccount hB hBm r₀ θ σ hκ (min t T) ω) := by
   filter_upwards [vasicekBondPrice_condExp hB hBm r₀ θ σ hκ (min_le_right t T),
     vasicekBankAccount_ae_eq hB hBm r₀ θ σ hκ (min t T),
-    vasicekShortRate_ae_eq hB hBm r₀ θ σ hκ (min t T)] with ω h₁ h₂ h₃
+    vasicekShortRate_ae_eq hB hBm r₀ θ σ (κ := κ) (min t T)] with ω h₁ h₂ h₃
   refine congrArg (vasicekBankAccount hB hBm r₀ θ σ hκ t ω * ·) (h₁.trans ?_)
   rw [vasicekBondPriceRep, h₃, h₂]
   simp only [div_eq_mul_inv, ← Real.exp_neg]

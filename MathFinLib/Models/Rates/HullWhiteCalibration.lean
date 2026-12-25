@@ -82,7 +82,7 @@ reflection.
 * `deterministic_solves_ODE`, `deterministic_eq_of_solves_ODE`: for continuous `θ`, the
   deterministic part solves `α' = θ − κα`, and any everywhere-differentiable solution `α` of that
   ODE coincides with `deterministic θ κ (α 0)`.
-* `shortRate_hasLaw_gaussian`: for `κ > 0`, the integrated short rate at time `t` has the
+* `shortRate_hasLaw_gaussian`: for `κ ≠ 0`, the short rate at time `t` has the
   Gaussian law with mean `deterministic θ κ r₀ t` and the Vasicek variance.
 * `bondPrice_eq`, `bondPrice_affine`: for `κ > 0`, `𝔼[exp(−integratedRate T)]` equals
   `exp(−integratedMean T + σ²·vasicekBondV κ T/2)`, which for continuous `θ` is the affine form
@@ -262,16 +262,16 @@ Vasicek `ouKernelLp` reused verbatim. At each time it is almost surely the path 
 the HW SDE (`Rates.shortRate_ae_eq_gaussRatePath` and
 `Rates.isScalarSDESolution_gaussRatePath`, in `GaussianShortRateSDE.lean`). -/
 noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
-    (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+    (κ σ r₀ : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)
-    + σ * (wienerIntegralLp B hB t (ouKernelLp κ hκ.le t) ω)
+    + σ * (wienerIntegralLp B hB t (ouKernelLp κ t) ω)
 
 /-- **The HW short rate is Gaussian**: `r_t ~ N(α(t), σ²(1 − e^{−2κt})/(2κ))` —
 θ(t) shifted the mean and left the Vasicek variance untouched: the zero-mean Vasicek law
 (`vasicekShortRate_hasLaw_gaussian` at `r₀ = θ = 0`) shifted by `α(t)`. -/
 theorem shortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
-    (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    HasLaw (shortRate hB θ κ σ r₀ hκ t)
+    (κ σ r₀ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) :
+    HasLaw (shortRate hB θ κ σ r₀ t)
       (gaussianReal (deterministic θ κ r₀ (t : ℝ))
         ((vasicekSDEVariance σ κ (t : ℝ)).toNNReal)) μ := by
   unfold shortRate
@@ -578,9 +578,9 @@ contributes zero: `shortRate_hasLaw_gaussian` +
 `integral_id_gaussianReal`). -/
 theorem calibMean_eq_forward (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) hκ t ω ∂μ
+    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) t ω ∂μ
       = f0 (t : ℝ) + (σ ^ 2 / (2 * κ ^ 2)) * (1 - Real.exp (-(κ * (t : ℝ)))) ^ 2 := by
-  have hlaw := shortRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ t
+  have hlaw := shortRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ.ne' t
   rw [hlaw.integral_eq, integral_id_gaussianReal,
     calibMean f0 hf0 κ σ hκ (t : ℝ)]
 

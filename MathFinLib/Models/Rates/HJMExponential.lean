@@ -100,12 +100,12 @@ the exponential loading from observation to maturity. -/
 theorem forward_eq {t u : ℝ≥0} (htu : t ≤ u) (htH : t ≤ H) :
     M.fwd t u =ᵐ[μ] fun ω ↦ HullWhite.deterministic θ κ r₀ u -
       σ ^ 2 / (2 * κ ^ 2) * (1 - Real.exp (-(κ * ((u : ℝ) - t)))) ^ 2 +
-      Real.exp (-(κ * ((u : ℝ) - t))) * vasicekDiffusionTerm hB κ σ hκ.le t ω := by
+      Real.exp (-(κ * ((u : ℝ) - t))) * vasicekDiffusionTerm hB κ σ t ω := by
   let c := Real.exp (-(κ * ((u : ℝ) - t))) * σ
-  let f := ouKernelLp κ hκ.le t
+  let f := ouKernelLp κ t
   have hf : ⇑(c • f) =ᵐ[volume.restrict (Ioc (0 : ℝ) t)]
       fun s ↦ c * ouKernel κ t s := by
-    filter_upwards [Lp.coeFn_smul c f, ouKernelLp_coeFn κ hκ.le t] with s hs he
+    filter_upwards [Lp.coeFn_smul c f, ouKernelLp_coeFn κ t] with s hs he
     rw [hs, Pi.smul_apply, smul_eq_mul, show f s = _ from he]
   have hI := WienerIntegralIto.itoProcessCLM_eq_wiener_of_det hB hBm htH (M.volLp u)
     (c • f) _ hf (by
@@ -125,7 +125,7 @@ theorem forward_eq {t u : ℝ≥0} (htu : t ≤ u) (htH : t ≤ H) :
 
 /-- The diagonal forward equals the Hull–White short rate almost surely at each fixed time. -/
 theorem shortRate_eq {t : ℝ≥0} (ht : t ≤ H) :
-    M.shortRate t =ᵐ[μ] HullWhite.shortRate hB θ κ σ r₀ hκ t := by
+    M.shortRate t =ᵐ[μ] HullWhite.shortRate hB θ κ σ r₀ t := by
   filter_upwards [h.forward_eq hκ le_rfl ht] with ω he
   simpa [shortRate, HullWhite.shortRate, vasicekDiffusionTerm] using he
 
@@ -136,7 +136,7 @@ theorem shortRate_sde (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hθ : Continu
       IsScalarSDESolution (.singleton (hB.isFilteredPreBrownian hBm)) (fun t r ↦ θ t - κ * r)
         (fun _ _ _ ↦ σ) H (fun _ ↦ r₀) (Rates.gaussRatePath θ κ σ r₀ B) :=
   ⟨fun t ht ↦ (h.shortRate_eq hκ ht).trans
-    (Rates.shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ t),
+    (Rates.shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ t),
     Rates.isScalarSDESolution_gaussRatePath (hB.isFilteredPreBrownian hBm) hBc hθ κ σ r₀ H⟩
 
 omit h in
@@ -174,11 +174,11 @@ theorem bond_affine (hθ : Continuous θ) {t T : ℝ≥0} (ht : t ≤ T) (htH : 
     (hm : Measurable fun p : ℝ≥0 × Ω ↦ M.fwd t p.1 p.2) :
     M.bond t T =ᵐ[μ] fun ω ↦ HullWhite.bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ ((T - t : ℝ≥0) : ℝ)
       * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ) *
-        HullWhite.shortRate hB θ κ σ r₀ hκ t ω)) := by
+        HullWhite.shortRate hB θ κ σ r₀ t ω)) := by
   let G := fun (u z : ℝ) ↦ HullWhite.deterministic θ κ r₀ u -
     σ ^ 2 / (2 * κ ^ 2) * (1 - Real.exp (-(κ * (u - t)))) ^ 2 +
     Real.exp (-(κ * (u - t))) * z
-  let Z := vasicekDiffusionTerm hB κ σ hκ.le t
+  let Z := vasicekDiffusionTerm hB κ σ t
   have hz : Measurable Z := measurable_const.mul (Lp.stronglyMeasurable _).measurable
   have hG : Measurable (fun p : ℝ≥0 × Ω ↦ G p.1 (Z p.2)) := by
     have hd := (HullWhite.continuous_deterministic θ hθ κ r₀).measurable

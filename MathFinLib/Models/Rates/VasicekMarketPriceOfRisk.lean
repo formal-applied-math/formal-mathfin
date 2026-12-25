@@ -100,11 +100,11 @@ lemma integral_ouKernel (κ T : ℝ) (hκ : κ ≠ 0) :
   integral_exp_neg_mul_sub κ T hκ
 
 /-- `∫₀ᵀ e^{−κ(T−s)} ds = B(T)` for the `L²` element of the kernel. -/
-lemma integral_ouKernelLp {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) :
-    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), ouKernelLp κ hκ.le T u = vasicekBondB κ T := by
-  rw [← integral_ouKernel κ T hκ.ne', intervalIntegral.integral_of_le T.coe_nonneg]
+lemma integral_ouKernelLp {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) :
+    ∫ u in Set.Ioc (0 : ℝ) (T : ℝ), ouKernelLp κ T u = vasicekBondB κ T := by
+  rw [← integral_ouKernel κ T hκ, intervalIntegral.integral_of_le T.coe_nonneg]
   refine integral_congr_ae ?_
-  filter_upwards [(ouKernel_memLp κ hκ.le T).coeFn_toLp] with u hu
+  filter_upwards [(ouKernel_memLp κ T).coeFn_toLp] with u hu
   rw [ouKernelLp, hu]
 
 /-! ### The short rate and the bond under the Girsanov measure -/
@@ -122,19 +122,19 @@ of the Vasicek short rate at the risk-adjusted level. For continuous paths the r
 almost surely the solution of the rate equation under `P` (`Rates.shortRate_ae_eq_gaussRatePath`);
 the equation under `Q_λ`, driven by `B^λ`, is not stated. -/
 theorem vasicekShortRate_hasLaw_girsanov (hB : IsPreBrownianReal B μ) (r₀ θ σ lam : ℝ) {κ : ℝ}
-    (hκ : 0 < κ) (T : ℝ≥0) :
+    (hκ : κ ≠ 0) (T : ℝ≥0) :
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ T
-        + σ * wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω)
+        + σ * wienerIntegralLp B hB T (ouKernelLp κ T) ω)
       (gaussianReal (vasicekSDEMean r₀ θ κ T - lam * σ * vasicekBondB κ T)
         (vasicekSDEVariance σ κ T).toNNReal)
       (μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (-lam * B T ω - lam ^ 2 * (T : ℝ) / 2))) := by
-  have hW := wienerIntegralLp_hasLaw_girsanov hB lam T (ouKernelLp κ hκ.le T)
+  have hW := wienerIntegralLp_hasLaw_girsanov hB lam T (ouKernelLp κ T)
   rw [integral_ouKernelLp hκ T, ouKernelLp_integral_sq hκ T] at hW
-  have hv : (0 : ℝ) ≤ vasicekSDEVariance 1 κ T := vasicekSDEVariance_nonneg 1 hκ T.coe_nonneg
+  have hv : (0 : ℝ) ≤ vasicekSDEVariance 1 κ T := vasicekSDEVariance_nonneg 1 _ T.coe_nonneg
   convert gaussianReal_const_add (gaussianReal_const_mul hW σ) (vasicekSDEMean r₀ θ κ T) using 2
   · ring
   · refine NNReal.coe_injective ?_
-    rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ T.coe_nonneg), NNReal.coe_mul,
+    rw [Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ _ T.coe_nonneg), NNReal.coe_mul,
       NNReal.coe_mk, Real.coe_toNNReal _ hv]
     unfold vasicekSDEVariance
     ring
@@ -202,7 +202,7 @@ theorem value_zeroCouponBond_vasicek_girsanov {ι : Type*} (hB : IsPreBrownianRe
   simp [Contracts.shortRateDiscount, Contracts.Payoff.eval]
 
 /-- **Vasicek terminal law with the risk-adjusted mean, under a static Esscher tilt of the
-terminal driver.** For `κ > 0` and `T > 0`, let `r_T = mean_θ + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` be the
+terminal driver.** For `κ ≠ 0` and `T > 0`, let `r_T = mean_θ + σ ∫₀ᵀ e^{−κ(T−s)} dB_s` be the
 terminal short rate in its Wiener representation, and
 `Z = (∫₀ᵀ e^{−κ(T−s)} dB_s)/√v` its standard-normal driver (`v = (1 − e^{−2κT})/(2κ)`).
 Under the Esscher tilt `μ.withDensity(exp(cZ − c²/2))` with `c = −lam·B(T)/√v`, the same `r_T`
@@ -215,8 +215,8 @@ pricing statements are `vasicekShortRate_hasLaw_girsanov` and `vasicekBondPrice_
 the Girsanov measure `μ.withDensity(exp(−lam·B_T − lam²T/2))`. That measure gives `r_T` the same
 law as this tilt (`vasicekShortRate_map_esscherTilt_eq_map_girsanov`). -/
 theorem vasicekShortRate_hasLaw_esscherTilt (hB : IsPreBrownianReal B μ)
-    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) (hT : 0 < T) :
-    let I : Ω → ℝ := fun ω ↦ wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω
+    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) (hT : 0 < T) :
+    let I : Ω → ℝ := fun ω ↦ wienerIntegralLp B hB T (ouKernelLp κ T) ω
     let s : ℝ := Real.sqrt (vasicekSDEVariance 1 κ T)
     let c : ℝ := -(lam * vasicekBondB κ T) / s
     HasLaw (fun ω ↦ vasicekSDEMean r₀ θ κ T + σ * I ω)
@@ -247,7 +247,7 @@ theorem vasicekShortRate_hasLaw_esscherTilt (hB : IsPreBrownianReal B μ)
   · field_simp
   · simp only [c, vasicekBondB]; field_simp; ring
   · ext
-    have hvσ : 0 ≤ vasicekSDEVariance σ κ T := vasicekSDEVariance_nonneg σ hκ T.2
+    have hvσ : 0 ≤ vasicekSDEVariance σ κ T := vasicekSDEVariance_nonneg σ _ T.2
     simp only [Real.coe_toNNReal _ hvσ, NNReal.coe_mk, mul_one]
     rw [mul_pow, hss]
     unfold vasicekSDEVariance
@@ -258,8 +258,8 @@ theorem vasicekShortRate_hasLaw_esscherTilt (hB : IsPreBrownianReal B μ)
 `vasicekShortRate_hasLaw_girsanov`). Only this terminal marginal is shared. The Girsanov measure
 also prices the bond (`vasicekBondPrice_girsanov`); the tilt does not. -/
 theorem vasicekShortRate_map_esscherTilt_eq_map_girsanov (hB : IsPreBrownianReal B μ)
-    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : 0 < κ) (T : ℝ≥0) (hT : 0 < T) :
-    let I : Ω → ℝ := fun ω ↦ wienerIntegralLp B hB T (ouKernelLp κ hκ.le T) ω
+    (r₀ θ σ lam : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T : ℝ≥0) (hT : 0 < T) :
+    let I : Ω → ℝ := fun ω ↦ wienerIntegralLp B hB T (ouKernelLp κ T) ω
     let s : ℝ := Real.sqrt (vasicekSDEVariance 1 κ T)
     let c : ℝ := -(lam * vasicekBondB κ T) / s
     (μ.withDensity fun ω ↦ ENNReal.ofReal (Real.exp (c * (I ω / s) - c ^ 2 / 2))).map

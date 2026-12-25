@@ -16,7 +16,8 @@ or continuous), and a **density process**
 `Z` that is a `P`-martingale with `Z_T ≥ 0`. Let `Q := P.withDensity Z_T` be the
 tilted measure. For a `Z` with càdlàg paths in continuous time the predicate is `IsDensityProcess`
 (`Semimartingale/DensityProcess.lean`). Then a process `D` is a **`Q`-martingale on `[0, T]`** when
-the product `Z · D` is a `P`-martingale (one direction; the set-integral form is proved):
+the product `Z · D` agrees up to `T` with a `P`-martingale (one direction). For `Z · D` itself a
+martingale:
 
   `∫_A D_t dQ = ∫_A Z_t D_t dP = ∫_A Z_s D_s dP = ∫_A D_s dQ`  for `A ∈ 𝓕_s`.
 
@@ -35,7 +36,6 @@ instance — supply `Z`, `D`, and the two martingale facts.
 
 * `MathFinLib.changeOfMeasure_setIntegral_eq_of_ae_martingale`: the `Q`-integrals of `D` over
   `𝓕 s`-sets agree at `s ≤ t ≤ T` when `Z · D` agrees a.e. with a `P`-martingale up to `T`.
-* `MathFinLib.changeOfMeasure_setIntegral_eq`: the same when `Z · D` is a `P`-martingale.
 * `MathFinLib.martingale_min_withDensity_of_ae_martingale`: over a linearly ordered index, `D`
   frozen at `T` is a `Q`-martingale.
 * `MathFinLib.setIntegral_withDensity_ofReal`: `∫_A h dQ = ∫_A h·Z dμ` for `Q = μ.withDensity Z`,
@@ -67,10 +67,10 @@ open scoped NNReal ENNReal
 under `Q := P.withDensity (Z_T)` on `[0, T]`: for `s ≤ t ≤ T` and `A ∈ 𝓕_s`, the `Q`-integrals of
 `D_t` and `D_s` over `A` agree.
 
-The generality over the full-martingale form `changeOfMeasure_setIntegral_eq` is that `Z · D` itself
-need **not** be a martingale — only its `[0,T]`-restriction need agree with an honest martingale
-`M`. This is exactly the simple-θ Girsanov situation, where the tilted-density identity
-`Z · D =ᵐ E^{a−c}` (`simple_spine_ae`) holds only on `[0,T]` (beyond the last partition point
+`Z · D` itself need **not** be a martingale — only its `[0,T]`-restriction need agree with an
+honest martingale `M`. This is exactly the simple-θ Girsanov situation, where the tilted-density
+identity `Z · D =ᵐ E^{a−c}` (`simple_spine_ae`) holds only on `[0,T]` (beyond the last partition
+point
 `Z · D` diverges from the Doléans martingale `E^{a−c}` by a forward Wald factor). The mechanism is
 unchanged: `∫_A D_u dQ = ∫_A Z_u D_u dP` (withDensity conversion + Bayes pull-out, using `hmix`,
 `hZ`, `hDsm`, none of which touch `M`), then `Z_u D_u =ᵐ M_u` and `M`'s martingale property close
@@ -112,27 +112,6 @@ theorem changeOfMeasure_setIntegral_eq_of_ae_martingale
     setIntegral_congr_ae hAmΩ ((hZDM t htT).mono fun ω h _ ↦ h),
     setIntegral_congr_ae hAmΩ ((hZDM s (hst.trans htT)).mono fun ω h _ ↦ h)]
   exact (hM.setIntegral_eq hst hA).symm
-
-/-- **Bayes change-of-measure engine (full-martingale form).** The special case of
-`changeOfMeasure_setIntegral_eq_of_ae_martingale` where the product `Z · D` is itself a
-`P`-martingale (take `M := Z · D`, so the `=ᵐ` hypothesis is reflexivity): then `D` is a martingale
-under `Q := P.withDensity (Z_T)` on `[0,T]`. This is the constant-θ Girsanov situation, where
-`Z · D = Wald(a−θ)` is a genuine martingale everywhere. -/
-theorem changeOfMeasure_setIntegral_eq
-    {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    {ι : Type*} [Preorder ι] {𝓕 : Filtration ι mΩ} [SigmaFiniteFiltration P 𝓕]
-    {Z D : ι → Ω → ℝ} (T : ι)
-    (hZmeasT : Measurable (Z T)) (hZpos : ∀ ω, 0 ≤ Z T ω)
-    (hDsm : ∀ u, StronglyMeasurable[𝓕 u] (D u))
-    (hZ : Martingale Z 𝓕 P)
-    (hZD : Martingale (fun t ω ↦ Z t ω * D t ω) 𝓕 P)
-    (hmix : ∀ u, u ≤ T → Integrable (fun ω ↦ D u ω * Z T ω) P)
-    {s t : ι} (hst : s ≤ t) (htT : t ≤ T)
-    {A : Set Ω} (hA : MeasurableSet[𝓕 s] A) :
-    ∫ ω in A, D t ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω)))
-      = ∫ ω in A, D s ω ∂(P.withDensity (fun ω ↦ ENNReal.ofReal (Z T ω))) :=
-  changeOfMeasure_setIntegral_eq_of_ae_martingale T hZmeasT hZpos hDsm hZ hZD
-    (fun _ _ ↦ Filter.EventuallyEq.rfl) hmix hst htT hA
 
 /-- **Bayes change-of-measure engine (martingale form).** Under the hypotheses of
 `changeOfMeasure_setIntegral_eq_of_ae_martingale`, over a linearly ordered index, `D` frozen at

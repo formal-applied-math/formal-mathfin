@@ -18,8 +18,8 @@ the sum of squared Brownian increments converges to `t` **in L²**,
 
   `‖∑ₖ (B_{s_{k+1}} − B_{s_k})² − t‖²_{L²} = 2 t² / n → 0`.
 
-This is strictly stronger than the L¹/expectation form (`BrownianQuadraticVariation`,
-`E[∑ₖ (ΔB_k)²] → t`), which holds from the marginal second moment alone. The L² statement
+This is strictly stronger than convergence of the mean, `E[∑ₖ (ΔB_k)²] → t`, which holds from the
+marginal second moment alone. The L² statement
 is what makes the second-order term in Itô's lemma deterministic: the *fluctuations* of the
 squared increments vanish, so `(ΔB_k)² ≈ Δt_k` is exact in the mean-square limit.
 

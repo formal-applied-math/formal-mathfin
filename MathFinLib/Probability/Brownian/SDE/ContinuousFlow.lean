@@ -321,24 +321,13 @@ theorem HasLpFDerivAt.ae_forall_hasFDerivAt {V F Ω : Type*} [NormedAddCommGroup
 
 namespace FilteredIto
 
-open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae
+  stronglyAdapted_of_ae_eq)
 open MathFinLib.FilteredIto.CommonNoise
 
 variable {ι J Ω : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
   {hB : IsBrownianFamily B ℱ μ} {b : ℝ≥0 → (ι → ℝ) → ι → ℝ} {σ : ℝ≥0 → (ι → ℝ) → ι → J → ℝ}
-
-omit [IsProbabilityMeasure μ] in
-/-- A measurable process that agrees almost surely at each time with an adapted one is adapted, if
-the filtration contains the null sets at time zero. -/
-theorem stronglyAdapted_of_ae_eq {E : Type*} [TopologicalSpace E]
-    [TopologicalSpace.PseudoMetrizableSpace E] [SecondCountableTopology E] [MeasurableSpace E]
-    [BorelSpace E] (h0 : nullsAlg mΩ μ ≤ ℱ 0) {X Y : ℝ≥0 → Ω → E} (hX : StronglyAdapted ℱ X)
-    (hY : ∀ t, Measurable (Y t)) (h : ∀ t, Y t =ᵐ[μ] X t) : StronglyAdapted ℱ Y := fun t ↦ by
-  refine Measurable.stronglyMeasurable fun A hA ↦ ?_
-  have h1 := measurableSet_sup_nullsAlg_of_ae_eq (ℱ.le t) (hY t hA) ((hX t).measurable hA)
-    ((h t).mono fun ω hω ↦ iff_of_eq (congrArg (· ∈ A) hω))
-  exact sup_le le_rfl (h0.trans (ℱ.mono zero_le)) _ h1
 
 /-- A random path that agrees almost surely with a solution is a solution, if the filtration
 contains the null sets at time zero and the coefficients are integrable along continuous paths. -/

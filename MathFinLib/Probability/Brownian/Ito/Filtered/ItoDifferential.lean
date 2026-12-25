@@ -716,10 +716,6 @@ theorem comp_of_isOpen (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nul
       (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
   simp only [itoDriftND, generator, zero_add]
-  congr 2
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by
-    simp only [mul_comm (σ k _ s ω)]
 
 /-- **Itô's formula for processes with predictable coefficients**, `comp_of_isOpen` for a function
 that is `C²` everywhere. -/

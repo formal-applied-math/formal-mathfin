@@ -26,6 +26,8 @@ functions of a real variable.
   coefficients with bounded continuous derivatives of the orders one and two in the real state.
 * `IsTangentFlow.hasDerivAt_integral_comp`: the derivative of `x ↦ E g(X x T)` is
   `E (g'(X x T) Y x T)`, the pathwise delta of one asset.
+* `exists_isScalarSDESolution_hasDerivAt_integral_comp`: the same with solutions, linearised
+  equation and derivative all written for real processes.
 * `fderiv_comp_unit`, `hasLineDerivAt_unit_iff`: the derivative of a function of the one coordinate,
   and the derivative along it.
 
@@ -49,6 +51,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
 /-! ### Derivatives of functions of the one coordinate -/
@@ -203,5 +206,63 @@ theorem IsTangentFlow.hasDerivAt_integral_comp {b : ℝ≥0 → (Unit → ℝ) �
   rw [h3.fderiv, h2]
   change fderiv ℝ g (X (fun _ ↦ x) ω T ()) (Y (fun _ ↦ x) ω T 1 ()) = _
   rw [fderiv_eq_smul_deriv, smul_eq_mul, mul_comm]
+
+/-- **The pathwise derivative in real variables.** On a filtration that contains the null sets at
+time zero there are solutions `X x` of `dX = b(t, X) dt + ∑ⱼ σⱼ(t, X) dBʲ` from all starts `x`,
+continuous in `x`, and processes `Y x` from `1` that solve the linearised equation
+`dY = b'(t, X x) Y dt + ∑ⱼ σⱼ'(t, X x) Y dBʲ`, such that the derivative of `x ↦ E g(X x T)` is
+`E (g'(X x T) Y x T)` for every Lipschitz `g` that is differentiable at `X x T` almost surely. -/
+theorem exists_isScalarSDESolution_hasDerivAt_integral_comp {b : ℝ≥0 → ℝ → ℝ}
+    {σ : ℝ≥0 → ℝ → J → ℝ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (hb : Measurable (Function.uncurry b)) (hσ : Measurable (Function.uncurry σ))
+    (hb1 : ∀ t, Differentiable ℝ (b t)) (hσ1 : ∀ t, Differentiable ℝ (σ t))
+    (hz : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ‖b t 0‖ ≤ K ∧ ‖σ t 0‖ ≤ K)
+    (h1 : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ x, ‖deriv (b t) x‖ ≤ K ∧ ‖deriv (σ t) x‖ ≤ K) :
+    ∃ X Y : ℝ → Ω → C(ℝ≥0, ℝ),
+      (∀ x T, IsScalarSDESolution hB b σ T (fun _ ↦ x) fun t ω ↦ X x ω t) ∧
+      (∀ x ω, X x ω 0 = x) ∧ (∀ ω, Continuous fun x ↦ X x ω) ∧
+      (∀ x, StronglyAdapted ℱ fun t ω ↦ Y x ω t) ∧ (∀ x ω, Y x ω 0 = 1) ∧
+      (∀ x T, HasItoDifferential hB T (fun t ω ↦ Y x ω t)
+        (fun s ω ↦ deriv (b s) (X x ω s) * Y x ω s)
+        fun j s ω ↦ deriv (fun z ↦ σ s z j) (X x ω s) * Y x ω s) ∧
+      ∀ (g : ℝ → ℝ) (L : ℝ≥0), LipschitzWith L g → ∀ T x,
+        (∀ᵐ ω ∂μ, DifferentiableAt ℝ g (X x ω T)) →
+        HasDerivAt (fun x ↦ ∫ ω, g (X x ω T) ∂μ) (∫ ω, deriv g (X x ω T) * Y x ω T ∂μ) x := by
+  have hc := isDifferentiableCoeff_scalar hb hσ hb1 hσ1 hz h1
+  obtain ⟨X, hXs, hX0, hXc⟩ := hc.isLipschitzCoeff.exists_continuous_solutions h0 hB hBc
+  obtain ⟨Y, hY⟩ := hc.exists_isTangentFlow h0 hBc hXs
+  let p : C(Unit → ℝ, ℝ) := ⟨fun z ↦ z (), continuous_apply ()⟩
+  let V (x : ℝ) (ω : Ω) : C(ℝ≥0, Unit → ℝ) :=
+    ⟨fun t ↦ Y (fun _ ↦ x) ω t 1, (Y (fun _ ↦ x) ω).continuous.clm_apply continuous_const⟩
+  have ht (x : ℝ) (T : ℝ≥0) := hY.isTangentProcess (fun _ ↦ x) 1 T
+  refine ⟨fun x ω ↦ p.comp (X (fun _ ↦ x) ω), fun x ω ↦ p.comp (V x ω),
+    fun x T ↦ SolvesSDE.isScalarSDESolution hBc (y := fun _ ↦ x) (hXs fun _ ↦ x)
+      (ae_of_all _ fun ω ↦ hX0 (fun _ ↦ x) ω) T,
+    fun x ω ↦ congrFun (hX0 (fun _ ↦ x) ω) (),
+    fun ω ↦ p.continuous_postcomp.comp ((hXc ω).comp (continuous_pi fun _ ↦ continuous_id)),
+    fun x t ↦ ((measurable_pi_apply ()).comp ((ht x t).adapted t).measurable).stronglyMeasurable,
+    fun x ω ↦ ?_, fun x T ↦ ?_, fun g L hg T x hd ↦
+      hY.hasDerivAt_integral_comp hXs (fun x ↦ ae_of_all _ (hX0 x)) hc hBc hg T x hd⟩
+  · change Y (fun _ ↦ x) ω 0 1 () = 1
+    rw [hY.start]
+    rfl
+  · have hbd (s : ℝ≥0) (z v : Unit → ℝ) :
+        fderiv ℝ (fun (x : Unit → ℝ) (_ : Unit) ↦ b s (x ())) z v ()
+          = deriv (b s) (z ()) * v () := by
+      rw [fderiv_comp_unit (f := fun u (_ : Unit) ↦ b s u) (differentiable_pi.2 fun _ ↦ hb1 s),
+        deriv_const_unit (hb1 s)]
+      simp [mul_comm]
+    have hσd (s : ℝ≥0) (z v : Unit → ℝ) (j : J) :
+        fderiv ℝ (fun (x : Unit → ℝ) (_ : Unit) ↦ σ s (x ())) z v () j
+          = deriv (fun u ↦ σ s u j) (z ()) * v () := by
+      rw [fderiv_comp_unit (f := fun u (_ : Unit) ↦ σ s u) (differentiable_pi.2 fun _ ↦ hσ1 s),
+        deriv_const_unit (hσ1 s),
+        show deriv (σ s) = fun u j ↦ deriv (fun u ↦ σ s u j) u from
+          funext fun u ↦ deriv_pi fun j ↦ differentiableAt_pi.1 (hσ1 s u) j]
+      simp [mul_comm]
+    exact ((ht x T).differential ()).congr (ae_of_all _ fun _ _ _ ↦ rfl)
+      (ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ hbd _ _ _)
+      fun j ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ hσd _ _ _ j
 
 end MathFinLib.FilteredIto

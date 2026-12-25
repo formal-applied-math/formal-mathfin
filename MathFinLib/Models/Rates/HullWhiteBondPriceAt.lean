@@ -149,7 +149,7 @@ theorem integratedRate_condExp (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measu
       =ᵐ[μ] fun ω ↦ Real.exp (-integratedRate hB θ κ σ r₀ hκ t ω)
         * (bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ (((T - t : ℝ≥0) : ℝ))
           * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-            * shortRate hB θ κ σ r₀ hκ t ω))) := by
+            * shortRate hB θ κ σ r₀ t ω))) := by
   have hm := integratedMean_sub θ hθ κ r₀ t T hκ.ne'
   have key := condExp_exp_neg_integratedRate hB hBm σ hκ htT
     (M_t := integratedMean θ κ r₀ t) (M_T := integratedMean θ κ r₀ T)
@@ -179,11 +179,11 @@ lemma bondFormula_const (θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0) (T t r : ℝ) 
 omit [IsProbabilityMeasure μ] in
 /-- **The Hull–White short rate at constant forcing is Vasicek's**: with `θ ≡ κ·θ_v` the short rate
 `α(t) + σ∫₀ᵗ e^{−κ(t−u)} dB_u` is the Vasicek one, `vasicekSDEMean + vasicekDiffusionTerm`. -/
-lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : 0 < κ)
+lemma shortRate_const (hB : IsPreBrownianReal B μ) (r₀ θ σ : ℝ) {κ : ℝ} (hκ : κ ≠ 0)
     (t : ℝ≥0) (ω : Ω) :
-    shortRate hB (fun _ ↦ κ * θ) κ σ r₀ hκ t ω
-      = vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ hκ.le t ω := by
-  rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ.ne',
-    mul_div_cancel_left₀ _ hκ.ne']
+    shortRate hB (fun _ ↦ κ * θ) κ σ r₀ t ω
+      = vasicekSDEMean r₀ θ κ t + vasicekDiffusionTerm hB κ σ t ω := by
+  rw [shortRate, vasicekDiffusionTerm, deterministic_const _ _ _ _ hκ,
+    mul_div_cancel_left₀ _ hκ]
 
 end MathFinLib.HullWhite

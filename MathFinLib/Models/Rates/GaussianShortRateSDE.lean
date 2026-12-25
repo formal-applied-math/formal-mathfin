@@ -237,19 +237,19 @@ include hBm hBc
 /-- **`HullWhite.shortRate` is the value of the solution.** At each time `t` the Wiener
 representation `α(t) + σ ∫₀ᵗ e^{−κ(t−u)} dB_u` is almost surely the solution of the short-rate
 equation at `t`. -/
-theorem shortRate_ae_eq_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    HullWhite.shortRate hB θ κ σ r₀ hκ t =ᵐ[μ] gaussRatePath θ κ σ r₀ B t := by
+theorem shortRate_ae_eq_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (t : ℝ≥0) :
+    HullWhite.shortRate hB θ κ σ r₀ t =ᵐ[μ] gaussRatePath θ κ σ r₀ B t := by
   filter_upwards [exp_neg_mul_expWienerIntegral_ae_eq hB hBm hBc κ σ t] with ω h
   exact congrArg (HullWhite.deterministic θ κ r₀ t + ·) h.symm
 
 include hB in
 /-- **The law of the solution**: `r_t` is normal with mean `α(t)` and variance
-`σ² (1 − e^{−2κt}) / (2κ)`, for `κ > 0`. -/
-theorem hasLaw_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
+`σ² (1 − e^{−2κt}) / (2κ)`, for `κ ≠ 0`. -/
+theorem hasLaw_gaussRatePath (θ : ℝ → ℝ) (κ σ r₀ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) :
     HasLaw (gaussRatePath θ κ σ r₀ B t)
       (gaussianReal (HullWhite.deterministic θ κ r₀ t) (vasicekSDEVariance σ κ t).toNNReal) μ :=
   (HullWhite.shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ t).congr
-    (shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ t).symm
+    (shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ t).symm
 
 /-- **`HullWhite.integratedRate` is the integral of the short rate**: for `κ > 0`, almost surely
 `∫₀ᵀ r_s ds = ∫₀ᵀ α + σ ∫₀ᵀ (1 − e^{−κ(T−u)})/κ dB_u`. This is the exchange of the time integral
@@ -297,7 +297,7 @@ theorem bondPrice_gaussRatePath (hθ : Continuous θ) (κ σ r₀ : ℝ) (hκ : 
       congrArg (fun x ↦ Real.exp (-x)) h
   filter_upwards [Contracts.bondPrice_congr (𝓕 := natFiltration hBm) (hD t) (hD T),
     Contracts.bondPrice_hullWhite hB hBm hθ κ σ r₀ hκ htT,
-    shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ hκ t] with ω h1 h2 h3
+    shortRate_ae_eq_gaussRatePath hB hBm hBc θ κ σ r₀ t] with ω h1 h2 h3
   rw [h1, HullWhite.bondFormula, ← h3, ← NNReal.coe_sub htT]
   exact h2
 

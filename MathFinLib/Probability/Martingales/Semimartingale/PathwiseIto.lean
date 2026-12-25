@@ -156,18 +156,22 @@ theorem continuousOn_pd2 {D : Set (ι → ℝ)} (hD : IsOpen D) {f : (ι → ℝ
 theorem HasC12On.of_contDiffOn {f : (ι → ℝ) → ℝ} {V : Set (ι → ℝ)} (hV : IsOpen V)
     (hf : ContDiffOn ℝ 2 f V) :
     HasC12On (fun p : ℝ × (ι → ℝ) ↦ f p.2) (fun _ ↦ 0) (fun i p ↦ pd f i p.2)
-      (fun i k p ↦ pd2 f k i p.2) (Prod.snd ⁻¹' V) := by
+      (fun i k p ↦ pd2 f i k p.2) (Prod.snd ⁻¹' V) := by
   have hf' : ContDiffOn ℝ 1 (fderiv ℝ f) V := hf.fderiv_of_isOpen hV one_add_one_eq_two.le
   have hs : ContinuousOn (Prod.snd : ℝ × (ι → ℝ) → ι → ℝ) (Prod.snd ⁻¹' V) :=
     continuous_snd.continuousOn
+  -- the two orders of differentiation agree on `V`
+  have hsymm {p : ℝ × (ι → ℝ)} (hp : p.2 ∈ V) (i k : ι) : pd2 f i k p.2 = pd2 f k i p.2 :=
+    (hf.contDiffAt (hV.mem_nhds hp)).isSymmSndFDerivAt (by simp) _ _
   refine ⟨fun p _ ↦ ?_, fun i p hp ↦ ?_, fun i k p hp ↦ ?_, hf.continuousOn.comp hs fun _ h ↦ h,
     continuousOn_const,
     fun i ↦ (MathFinLib.continuousOn_pd hV hf i).comp hs fun _ h ↦ h,
-    fun i k ↦ (MathFinLib.continuousOn_pd2 hV hf k i).comp hs fun _ h ↦ h⟩
+    fun i k ↦ (MathFinLib.continuousOn_pd2 hV hf i k).comp hs fun _ h ↦ h⟩
   · simpa [HasLineDerivAt] using hasDerivAt_const (0 : ℝ) (f p.2)
   · exact (((hf.contDiffAt (hV.mem_nhds hp)).differentiableAt two_ne_zero).hasFDerivAt.comp p
       hasFDerivAt_snd).hasLineDerivAt _
-  · exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
+  · rw [hsymm hp]
+    exact (((ContinuousLinearMap.apply ℝ ℝ (Pi.single i (1 : ℝ))).hasFDerivAt.comp p.2
       ((hf'.contDiffAt (hV.mem_nhds hp)).differentiableAt one_ne_zero).hasFDerivAt).comp p
         hasFDerivAt_snd).hasLineDerivAt (0, Pi.single k 1)
 

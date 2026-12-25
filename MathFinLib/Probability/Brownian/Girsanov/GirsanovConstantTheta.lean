@@ -21,7 +21,7 @@ process is `B^θ_t = X_t + θ t`.
 
 The key exponential-characterization brick: for **every** `a : ℝ`,
 `exp(a·B^θ_t − ½a² t)` is a `Q`-martingale on `[0,T]`. The mechanism is the reusable
-Bayes change-of-measure engine (`changeOfMeasure_setIntegral_eq`) fed two Wald
+Bayes change-of-measure engine (`changeOfMeasure_setIntegral_eq_of_ae_martingale`) fed two Wald
 exponentials —
 
   `Z_t   = exp(−θ X_t − ½θ² t)`            (Wald at `−θ`),
@@ -68,7 +68,7 @@ the exponential `exp(a·(X_t + θ t) − ½a² t)` of the drift-corrected proces
 `B^θ_t = X_t + θ t` is a martingale on `[0,T]`: for `s ≤ t ≤ T` and `A ∈ 𝓕_s`, the
 `Q`-integrals over `A` at `t` and `s` agree. Proof: `Z = exp(−θX − ½θ²·)` and
 `Z·D = exp((a−θ)X − ½(a−θ)²·)` are the Wald `P`-martingales at `−θ` and `a−θ`; the
-Bayes engine `changeOfMeasure_setIntegral_eq` does the rest. -/
+Bayes engine `changeOfMeasure_setIntegral_eq_of_ae_martingale` does the rest. -/
 theorem expBtheta_isQMartingale
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]
     {𝓕 : Filtration ℝ≥0 mΩ} [SigmaFiniteFiltration P 𝓕]
@@ -145,7 +145,8 @@ theorem expBtheta_isQMartingale
       congr 1
       ring
     rw [hrw]; exact hcore.const_mul _
-  exact changeOfMeasure_setIntegral_eq T hZmeasT hZpos hDsm hZ hZD hmix hst htT hA
+  exact changeOfMeasure_setIntegral_eq_of_ae_martingale T hZmeasT hZpos hDsm hZ hZD
+    (fun _ _ ↦ Filter.EventuallyEq.rfl) hmix hst htT hA
 
 /-- **The constant-θ Girsanov measure is a probability measure.** `Q = P.withDensity Z_T`
 with the Wald density `Z_T = exp(−θ X_T − ½θ² T)`: the density is strictly

@@ -224,8 +224,8 @@ theorem IsLipschitzCoeff.exists_solvesSDE (hc : IsLipschitzCoeff b σ) (h0 : nul
         .rfl
 
 /-- **Existence from a point, on every path.** From a deterministic start the solution can be taken
-to start there on every path. The comparison theorems up to an exit time ask for such a solution
-(`SolvesSDE.isSolutionIn`). -/
+to start there on every path. The comparison theorems up to an exit time (`IsSolutionIn`) ask for a
+start on every path. -/
 theorem IsLipschitzCoeff.exists_solvesSDE_forall_start (hc : IsLipschitzCoeff b σ)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0) (hB : IsBrownianFamily B ℱ μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (x : ι → ℝ) :

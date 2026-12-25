@@ -51,7 +51,7 @@ is not shown either.
 ## Main results
 
 * `price_eq_localVolPrice`: `V` at the time zero is the market price of the claim.
-* `exists_hasDerivAt_discounted_mean`: the delta along the path.
+* `exists_hasDerivAt_discounted_mean`: the delta along the path, with real processes.
 * `exists_pricing_equation`: `V` solves the pricing equation.
 * `eq_localVolPrice`: a solution of polynomial growth is `V`.
 * `hasDerivAt_localVolPrice`: the delta of the price at the time zero, along the path.
@@ -128,55 +128,52 @@ theorem IsSmoothLocalVol.isTwiceDifferentiableCoeff (ha : IsSmoothLocalVol a) (r
     rw [h2, h3, pi_norm_const]
     exact (hK t ht x).2.trans (le_max_right _ _)
 
-/-- With a bounded derivative in `S` of the order one, the equation of the asset has coefficients
-to which the theorems on the first derivative in the start apply. -/
-theorem isDifferentiableCoeff_localVol (r : ℝ) (hac : Continuous (Function.uncurry a))
-    (had : ∀ t, Differentiable ℝ (a t)) (haK : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ S, |deriv (a t) S| ≤ K) :
-    IsDifferentiableCoeff (assetDrift r) (assetDiffusion a) := by
-  have h1 : deriv (fun s ↦ r * s) = fun _ ↦ r := by ext; simp
-  have h2 (t : ℝ≥0) : (deriv fun s (_ : Unit) ↦ a t s) = fun s _ ↦ deriv (a t) s :=
-    deriv_const_unit (had t)
-  refine isDifferentiableCoeff_scalar (b := fun _ s ↦ r * s) (σ := fun t s _ ↦ a t s)
-    (by unfold Function.uncurry; fun_prop) (.of_eval fun _ ↦ hac.measurable)
-    (fun _ ↦ by fun_prop) (fun t ↦ differentiable_pi.2 fun _ ↦ had t) (fun T ↦ ?_) fun T ↦ ?_
-  · obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc 0 T)
-      (f := fun t ↦ a t 0) (hac.comp (by fun_prop :
-        Continuous fun t : ℝ≥0 ↦ (t, (0 : ℝ)))).continuousOn
-    refine ⟨max 0 K, fun t ht ↦ ⟨by simp, ?_⟩⟩
-    rw [pi_norm_const]
-    exact (hK t ⟨zero_le, ht⟩).trans (le_max_right _ _)
-  · obtain ⟨K, hK⟩ := haK T
-    refine ⟨max |r| K, fun t ht x ↦ ⟨?_, ?_⟩⟩
-    · rw [h1]
-      exact le_max_left _ _
-    · rw [h2, pi_norm_const]
-      exact (hK t ht x).trans (le_max_right _ _)
-
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {B : Unit → ℝ≥0 → Ω → ℝ}
 
 /-- **The delta along the path.** On every space with a Brownian motion whose filtration contains
-the null sets there are a flow `X` of asset prices, `X S` starting at `S`, and its linearised flow
-`Y`, such that the derivative of `e^{-r T} E[g (X_T)]` in the start is `E[e^{-r T} g' (X_T) Y_T]`,
-at every start `S`. Of `a` only continuity and a bounded derivative in `S` are used. -/
+the null sets there are asset prices `X S`, `X S` starting at `S`, and processes `Y S` from `1` that
+solve the linearised equation `dY = r Y dt + a'(t, X S) Y dB`, such that the derivative of
+`e^{-r T} E[g (X_T)]` in the start is `E[e^{-r T} g' (X_T) Y_T]`, at every start `S`. Of `a` only
+continuity and a bounded derivative in `S` are used. -/
 theorem exists_hasDerivAt_discounted_mean (hac : Continuous (Function.uncurry a))
     (had : ∀ t, Differentiable ℝ (a t)) (haK : ∀ T, ∃ K : ℝ, ∀ t ≤ T, ∀ S, |deriv (a t) S| ≤ K)
     (r : ℝ) (T : ℝ≥0) (hg : Differentiable ℝ g) {A : ℝ} (hgA : ∀ s, |deriv g s| ≤ A)
     (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
-    ∃ X Y, IsSDEFlow hB (assetDrift r) (assetDiffusion a) X ∧
-      IsTangentFlow hB (assetDrift r) (assetDiffusion a) X Y ∧ ∀ S,
-        HasDerivAt (fun s ↦ Real.exp (-(r * T)) * ∫ ω, g (X (fun _ ↦ s) ω T ()) ∂μ)
-          (∫ ω, Real.exp (-(r * T))
-            * (deriv g (X (fun _ ↦ S) ω T ()) * Y (fun _ ↦ S) ω T 1 ()) ∂μ) S := by
-  have hc := isDifferentiableCoeff_localVol r hac had haK
-  obtain ⟨X, hXs, hX0, hXc⟩ := hc.isLipschitzCoeff.exists_continuous_solutions h0 hB hBc
-  obtain ⟨Y, hY⟩ := hc.exists_isTangentFlow h0 hBc hXs
-  refine ⟨X, Y, ⟨hXs, hX0, hXc⟩, hY, fun S ↦ ?_⟩
+    ∃ X Y : ℝ → Ω → C(ℝ≥0, ℝ),
+      (∀ S T, IsScalarSDESolution hB (fun _ s ↦ r * s) (fun t s _ ↦ a t s) T (fun _ ↦ S)
+        fun t ω ↦ X S ω t) ∧
+      (∀ S ω, Y S ω 0 = 1) ∧
+      (∀ S T, HasItoDifferential hB T (fun t ω ↦ Y S ω t) (fun t ω ↦ r * Y S ω t)
+        fun _ t ω ↦ deriv (a t) (X S ω t) * Y S ω t) ∧
+      ∀ S, HasDerivAt (fun s ↦ Real.exp (-(r * T)) * ∫ ω, g (X s ω T) ∂μ)
+        (∫ ω, Real.exp (-(r * T)) * (deriv g (X S ω T) * Y S ω T) ∂μ) S := by
+  obtain ⟨X, Y, hX, -, -, -, hY0, hY, hD⟩ :=
+    exists_isScalarSDESolution_hasDerivAt_integral_comp (b := fun _ s ↦ r * s)
+      (σ := fun t s _ ↦ a t s) h0 hB hBc (by unfold Function.uncurry; fun_prop)
+      (.of_eval fun _ ↦ hac.measurable) (fun _ ↦ by fun_prop)
+      (fun t ↦ differentiable_pi.2 fun _ ↦ had t)
+      (fun T ↦ by
+        obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc 0 T)
+          (f := fun t ↦ a t 0) (hac.comp (by fun_prop :
+            Continuous fun t : ℝ≥0 ↦ (t, (0 : ℝ)))).continuousOn
+        refine ⟨max 0 K, fun t ht ↦ ⟨by simp, ?_⟩⟩
+        rw [pi_norm_const]
+        exact (hK t ⟨zero_le, ht⟩).trans (le_max_right _ _))
+      fun T ↦ by
+        obtain ⟨K, hK⟩ := haK T
+        refine ⟨max |r| K, fun t ht x ↦ ⟨?_, ?_⟩⟩
+        · have h1 : deriv (fun s ↦ r * s) = fun _ ↦ r := by ext; simp
+          rw [h1]
+          exact le_max_left _ _
+        · rw [deriv_const_unit (had t), pi_norm_const]
+          exact (hK t ht x).trans (le_max_right _ _)
+  have h1 : deriv (fun s ↦ r * s) = fun _ ↦ r := by ext; simp
+  refine ⟨X, Y, hX, hY0, fun S T ↦ by simpa only [h1] using hY S T, fun S ↦ ?_⟩
   rw [integral_const_mul]
-  exact (hY.hasDerivAt_integral_comp hXs (fun x ↦ ae_of_all _ (hX0 x)) hc hBc
-    (lipschitzWith_of_nnNorm_deriv_le hg fun s ↦ NNReal.le_toNNReal_of_coe_le (hgA s)) T S
-    (ae_of_all _ fun _ ↦ hg _)).const_mul _
+  exact (hD g _ (lipschitzWith_of_nnNorm_deriv_le hg fun s ↦ NNReal.le_toNNReal_of_coe_le (hgA s))
+    T S (ae_of_all _ fun _ ↦ hg _)).const_mul _
 
 /-- The coefficient `2 + sin S` satisfies the assumption. It does not vanish at `S = 0`, so the
 price may become negative, as in the model of Bachelier. -/
@@ -191,13 +188,17 @@ theorem isSmoothLocalVol_two_add_sin : IsSmoothLocalVol fun _ S ↦ 2 + Real.sin
 /-- The delta along the path for `a (t, S) = 2 + sin S` and the payoff `sin S`. -/
 theorem exists_hasDerivAt_discounted_mean_sin (r : ℝ) (T : ℝ≥0) (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) :
-    ∃ X Y, IsSDEFlow hB (assetDrift r) (assetDiffusion fun _ S ↦ 2 + Real.sin S) X ∧
-      IsTangentFlow hB (assetDrift r) (assetDiffusion fun _ S ↦ 2 + Real.sin S) X Y ∧ ∀ S,
-        HasDerivAt (fun s ↦ Real.exp (-(r * T)) * ∫ ω, Real.sin (X (fun _ ↦ s) ω T ()) ∂μ)
-          (∫ ω, Real.exp (-(r * T))
-            * (Real.cos (X (fun _ ↦ S) ω T ()) * Y (fun _ ↦ S) ω T 1 ()) ∂μ) S := by
+    ∃ X Y : ℝ → Ω → C(ℝ≥0, ℝ),
+      (∀ S T, IsScalarSDESolution hB (fun _ s ↦ r * s) (fun _ s _ ↦ 2 + Real.sin s) T (fun _ ↦ S)
+        fun t ω ↦ X S ω t) ∧
+      (∀ S ω, Y S ω 0 = 1) ∧
+      (∀ S T, HasItoDifferential hB T (fun t ω ↦ Y S ω t) (fun t ω ↦ r * Y S ω t)
+        fun _ t ω ↦ Real.cos (X S ω t) * Y S ω t) ∧
+      ∀ S, HasDerivAt (fun s ↦ Real.exp (-(r * T)) * ∫ ω, Real.sin (X s ω T) ∂μ)
+        (∫ ω, Real.exp (-(r * T)) * (Real.cos (X S ω T) * Y S ω T) ∂μ) S := by
   have ha := isSmoothLocalVol_two_add_sin
-  simpa only [Real.deriv_sin] using exists_hasDerivAt_discounted_mean ha.continuous
+  have h1 : deriv (fun S : ℝ ↦ 2 + Real.sin S) = Real.cos := by ext; simp
+  simpa only [Real.deriv_sin, h1] using exists_hasDerivAt_discounted_mean ha.continuous
     (fun t ↦ (ha.contDiff t).differentiable two_ne_zero)
     (fun T ↦ (ha.abs_deriv_le T).imp fun _ h t ht S ↦ (h t ht S).1) r T Real.differentiable_sin
     (A := 1) (fun s ↦ by simpa using Real.abs_cos_le_one s) h0 hB hBc
@@ -281,7 +282,8 @@ theorem price_eq_localVolPrice (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥0)
 
 /-- **The delta of the price at the time zero, along the path.** Let `X S` be the asset price that
 starts at `S`, on any space with a Brownian motion, and let `Y S` be its derivative in the start,
-the solution of the linearised equation (`exists_hasDerivAt_discounted_mean` gives such fields).
+the solution of the linearised equation (`IsDifferentiableCoeff.exists_isTangentFlow` gives such a
+field).
 Then the delta `∂V/∂S` at the time zero is `E[e^{-r T} g'(X_T) Y_T]`. -/
 theorem hasDerivAt_localVolPrice (ha : IsSmoothLocalVol a) (r : ℝ) (T : ℝ≥0)
     (hg : Differentiable ℝ g) (hgA : ∀ s, |deriv g s| ≤ A) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)

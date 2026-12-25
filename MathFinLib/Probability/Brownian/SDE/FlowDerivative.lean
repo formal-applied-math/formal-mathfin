@@ -94,7 +94,8 @@ open scoped NNReal ENNReal
 namespace FilteredIto
 
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae)
+open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae
+  stronglyAdapted_of_ae_eq)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
   MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping

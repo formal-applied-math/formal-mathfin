@@ -28,8 +28,8 @@ if they are nonnegative and i.i.d. with a finite positive mean, whatever their l
 This file derives the marginal from the construction:
 
 * the `k`-th arrival time `T k = ξ₀ + ⋯ + ξ_{k−1}` has the `Erlang(k, r) =
-  gammaMeasure k r` law (`ErlangSum.map_sum_iidExp`, our Gamma convolution
-  identity);
+  gammaMeasure k r` law (`map_arrivalTime_eq_gammaMeasure`, from the Gamma
+  convolution identity);
 * the counting event `{N t = k}` is, almost surely, the difference
   `{T k ≤ t} \ {T (k+1) ≤ t}`;
 * the analytic heart: the **Gamma-CDF difference identity**
@@ -49,6 +49,9 @@ This file derives the marginal from the construction:
 
 ## Main results
 
+* `map_arrivalTime_eq_gammaMeasure`: for i.i.d. `Exp(r)` waiting times the `n`-th arrival time,
+  `n ≥ 1`, has the Erlang law `gammaMeasure n r`.
+* `IsArrivalCount.measure_le_count`: `P(n ≤ N t) = P(Sₙ ≤ t)` for the `n`-th arrival time `Sₙ`.
 * `isArrivalCount_arrivalCount_of_tendsto`, `isArrivalCount_arrivalCount_of_iid`: nonnegative
   waiting times whose arrival times tend to infinity are counted by `arrivalCount ξ`; this holds for
   identically distributed, pairwise independent waiting times with a finite positive mean.
@@ -186,6 +189,32 @@ end IsArrivalCount
 
 end ArrivalCount
 
+section ArrivalLaw
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {ξ : ℕ → Ω → ℝ} {N : ℝ≥0 → Ω → ℕ}
+
+namespace IsArrivalCount
+
+/-- At least `n` arrivals by time `t` has the probability that the `n`-th arrival time is at most
+`t`: `P(n ≤ N t) = P(Sₙ ≤ t)`. -/
+theorem measure_le_count (hN : IsArrivalCount ξ N μ) (t : ℝ≥0) (n : ℕ) :
+    μ {ω | n ≤ N t ω} = μ {ω | arrivalTime ξ n ω ≤ t} :=
+  measure_congr (Filter.eventuallyEqSet_iff.2 (hN.mono fun _ h ↦ h t n))
+
+end IsArrivalCount
+
+/-- **The `n`-th arrival time of independent exponential waiting times is Erlang**: for i.i.d.
+`Exp(r)` waiting times and `n ≥ 1` it has the law `gammaMeasure n r`. -/
+theorem map_arrivalTime_eq_gammaMeasure [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 < r)
+    (hξ : ∀ i, Measurable (ξ i)) (hlaw : ∀ i, μ.map (ξ i) = expMeasure r) (hind : iIndepFun ξ μ)
+    {n : ℕ} (hn : n ≠ 0) : μ.map (arrivalTime ξ n) = gammaMeasure n r := by
+  have h := ErlangSum.map_sum_iidExp hr hξ hlaw hind (Finset.range n)
+    (Finset.nonempty_range_iff.mpr hn)
+  rwa [show (∑ i ∈ Finset.range n, ξ i) = arrivalTime ξ n from
+      funext fun ω ↦ Finset.sum_apply ω (Finset.range n) ξ, Finset.card_range] at h
+
+end ArrivalLaw
+
 namespace PoissonCounting
 
 variable {r t : ℝ}
@@ -286,14 +315,6 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
   have hr : (0 : ℝ) < rate := NNReal.coe_pos.mpr hrate
   have ht : (0 : ℝ) ≤ t := t.2
   have hTmeas : ∀ k, Measurable (arrivalTime ξ k) := measurable_arrivalTime_of_measurable hmeas
-  -- the Erlang law of the k-th arrival
-  have hTlaw : ∀ k : ℕ, k ≠ 0 → μ.map (arrivalTime ξ k) = gammaMeasure k rate := by
-    intro k hk
-    have h := ErlangSum.map_sum_iidExp hr hmeas hlaw hindep (Finset.range k)
-      (Finset.nonempty_range_iff.mpr hk)
-    rwa [show (∑ i ∈ Finset.range k, ξ i) = arrivalTime ξ k from
-        funext fun ω ↦ Finset.sum_apply ω (Finset.range k) ξ,
-      Finset.card_range] at h
   -- arrival events and their measures
   have hF : ∀ k : ℕ, k ≠ 0 → μ {ω | arrivalTime ξ k ω ≤ t}
       = ENNReal.ofReal (∫ s in (0:ℝ)..t, gammaPDFReal k rate s) := by
@@ -301,7 +322,8 @@ theorem map_count_eq_poissonMeasure [IsProbabilityMeasure μ]
     have hmap : μ {ω | arrivalTime ξ k ω ≤ t} = μ.map (arrivalTime ξ k) (Set.Iic (t : ℝ)) := by
       rw [Measure.map_apply (hTmeas k) measurableSet_Iic]
       rfl
-    rw [hmap, hTlaw k hk, gammaMeasure_Iic (by positivity) hr ht]
+    rw [hmap, map_arrivalTime_eq_gammaMeasure hr hmeas hlaw hindep hk,
+      gammaMeasure_Iic (by positivity) hr ht]
   -- at least `k` arrivals by time `t` is the `k`-th arrival event, up to a null set
   have hge : ∀ k : ℕ, {ω | k ≤ N t ω} =ᵐ[μ] {ω | arrivalTime ξ k ω ≤ t} := fun k ↦
     Filter.eventuallyEqSet_iff.2 (hcount.mono fun ω h ↦ h t k)
