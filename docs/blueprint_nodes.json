@@ -8254,10 +8254,10 @@
    "def:sde-pathwise-uniqueness"],
   "title": "One solution map for all starts of a Lipschitz equation",
   "text":
-  "Let $b(t,x)$ and $\\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,\n  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. There is one measurable map $F$ such\n  that $X = F(X_0, B)$ almost surely for every solution $X$ of\n  $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ driven by a finite Brownian family $B$ with continuous paths,\n  on every space of a given universe, for every filtration and from every start.\n  For every start $y$ known at time zero, $F(y, B)$ is almost surely the path of a solution from\n  $y$, on the filtration with the null sets added. No moment of the starts is assumed. Continuity\n  of $F$ in the start is not claimed.",
+  "Let $b(t,x)$ and $\\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,\n  Lipschitz in $x$ uniformly in $t$ and bounded at $x = 0$. There is one measurable map $F$ such\n  that $X = F(X_0, B)$ almost surely for every solution $X$ of\n  $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ driven by a finite Brownian family $B$ with continuous paths,\n  on every space of a given universe, for every filtration and from every start.\n  For every start $y$ known at time zero, $F(y, B)$ is almost surely the path of a solution from\n  $y$, on the filtration with the null sets added. No moment of the starts is assumed. Continuity\n  of $F$ in the start is not claimed. Solutions from all points that are continuous in the point on\n  every path are given by `IsLipschitzCoeff.exists_continuous_solutions`.",
   "name": "MathFinLib.FilteredIto.IsLipschitzCoeff.exists_solutionMap",
   "module": "MathFinLib.Probability.Brownian.SDE.LipschitzSolutionMap",
-  "line": 98,
+  "line": 101,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:sde-solution-map",
@@ -11327,4 +11327,32 @@
   "latexEnv": "theorem",
   "label": "thm:burkholder-davis-gundy",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"},
+ {"uses":
+  ["thm:burkholder-davis-gundy",
+   "def:brownian-motion",
+   "def:ito-differential",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:sde-solution-map",
+   "thm:sde-lipschitz-solution",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "thm:ito-process-local-martingale-iff-zero-drift",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "thm:ito-product-rule",
+   "thm:stopped-local-ito-energy"],
+  "title": "The solution of an SDE is differentiable in its starting point",
+  "text":
+  "Let $b(t,x)$ and $\\sigma(t,x)$ be jointly measurable and, on each $[0,T]$,\n  bounded at $x = 0$, Lipschitz and twice differentiable in $x$ with Lipschitz first derivatives.\n  Bounded continuous derivatives of the orders one and two are enough\n  (`isTwiceDifferentiableCoeff_of_contDiff`). There are finitely many states and a finite Brownian\n  family $B$ with continuous paths, on a filtration that contains the null sets at time zero. Then\n  $dX = b(t,X)\\,dt + \\sigma(t,X)\\,dB$ has solutions $X^x$ from all points $x$ such that, on every\n  path and for every $t$, $x \\mapsto X^x_t$ is continuously differentiable. The derivative $Y^x$\n  solves $dY = b'(t,X^x)Y\\,dt + \\sigma'(t,X^x)Y\\,dB$, $Y_0 = 1$, and\n  $E\\sup_{t\\le T}\\|Y^x_t\\|^p$ is bounded uniformly in $x$ for every $p > 0$\n  (`IsTangentFlow.exists_lintegral_runningSup_rpow_le`). In every $L^p$, uniformly on $[0,T]$,\n  $x \\mapsto Y^x$ is differentiable, and its derivative solves the twice linearised equation. The\n  second derivative is not a derivative on paths, and no flow in two times is stated.",
+  "name":
+  "MathFinLib.FilteredIto.IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow",
+  "module": "MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative",
+  "line": 628,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:sde-flow-derivative",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/FlowSecondDerivative.lean"}]
