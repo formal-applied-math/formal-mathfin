@@ -198,7 +198,7 @@ private lemma stepLaw_singleton (m : CreditMove) :
 
 private lemma isProbabilityMeasure_stepLaw (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam) :
     IsProbabilityMeasure (stepLaw u d r lam) := ⟨by
-  simp [stepLaw, 
+  simp [stepLaw,
     ← ENNReal.ofReal_sum_of_nonneg fun m _ ↦ prob_nonneg hna hlam m, sum_prob hna.d_lt_u]⟩
 
 private lemma stepLaw_real_singleton (hna : BinomialNoArb u d (r + lam)) (hlam : 0 ≤ lam)
