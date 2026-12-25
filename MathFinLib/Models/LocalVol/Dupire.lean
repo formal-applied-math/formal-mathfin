@@ -46,6 +46,9 @@ Together, `dupire_weak` and `breedenLitzenberger_weak` say `∂_T C = ½·b̂²(
 `D'(ℝ_K)`, `b̂² = 𝔼[∑ⱼ δⱼ² | X_T = ·]` the Gyöngy coefficient: Thm 9.5 ∘ Thm 9.7 in
 distributional form, with no density, no Tanaka formula, and no regularity hypothesis. With
 a drift, `dupire_weak_drift` adds the tail term `K ↦ 𝔼[â(T, X_T)1{X_T > K}]` to the right side.
+With the local time `L` of a continuous martingale, Tanaka's formula gives
+`C(T, K) − C(0, K) = ½·𝔼 L^K_T` at every strike (`callSurface_sub_eq_integral_localTime` in
+`Models/LocalVol/CallTimeValue`).
 
 ## What the formalization revealed
 

@@ -475,6 +475,7 @@ public import MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.CadlagGrid
 public import MathFinLib.Probability.Martingales.Semimartingale.LeftPointSums
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralRules
+public import MathFinLib.Probability.Martingales.Semimartingale.StochasticFubini
 public import MathFinLib.Probability.Martingales.Semimartingale.QuadraticCovariation
 public import MathFinLib.Probability.Analysis.PartialDerivatives
 public import MathFinLib.Probability.Martingales.Semimartingale.PathCovariation
@@ -482,6 +483,10 @@ public import MathFinLib.Probability.Martingales.Semimartingale.PathwiseIto
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormula
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaComplete
 public import MathFinLib.Probability.Martingales.Semimartingale.ItoFormulaContinuous
+-- local time of a continuous semimartingale: Tanaka's formula, the Itô–Tanaka–Meyer formula and
+-- occupation times
+public import MathFinLib.Probability.Martingales.LocalTime.Tanaka
+public import MathFinLib.Probability.Martingales.LocalTime.ItoTanaka
 public import MathFinLib.Probability.Martingales.Semimartingale.LocalMartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.BurkholderInequality
 public import MathFinLib.Probability.Martingales.Semimartingale.CovariationOfIntegral
@@ -856,6 +861,8 @@ public import MathFinLib.Models.BlackScholes.SpotStrikeProxy
 public import MathFinLib.Models.LocalVol.ForwardSmile
 public import MathFinLib.Models.LocalVol.SVIComparison
 public import MathFinLib.Models.LocalVol.MarketCallSurface
+-- The time value of a call is half the mean local time of the price at the strike
+public import MathFinLib.Models.LocalVol.CallTimeValue
 public import MathFinLib.Models.BlackScholes.PutStrikeConvexity
 public import MathFinLib.Models.BlackScholes.AsianInequality
 public import MathFinLib.Models.BlackScholes.AsianMarket
