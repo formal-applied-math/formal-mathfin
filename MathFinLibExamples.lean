@@ -97,6 +97,7 @@ public import MathFinLibExamples.Applications.SharedNoiseWeights
 public import MathFinLibExamples.Applications.ShortSaleBan
 public import MathFinLibExamples.Applications.SmileView
 public import MathFinLibExamples.Applications.SpreadFromCovariance
+public import MathFinLibExamples.Applications.SquareRootStop
 public import MathFinLibExamples.Applications.SquareRootTransition
 public import MathFinLibExamples.Applications.SwitchingPosition
 public import MathFinLibExamples.Applications.ThreeAuctionInsider
@@ -358,6 +359,9 @@ Each application states what the library supplies and what it does not.
 
 * `Applications.SpreadFromCovariance`: an option on the spread of two shares priced from a singular
   covariance matrix of the shares and a fund that holds both.
+* `Applications.SquareRootStop`: a stop at the distance `c √t` below the median path of a
+  Black–Scholes stock is met at once and at arbitrarily late dates, for every `c`. The distance
+  `σ √(2 t log log t)` separates the stops that are crossed again and again from those that are not.
 * `Applications.SwitchingPosition`: a trader who turns short when the price has fallen still has
   gains with the law `N(0, T)`.
 * `Applications.ThreeAuctionInsider`: how an informed trader spreads a trade over three auctions,
