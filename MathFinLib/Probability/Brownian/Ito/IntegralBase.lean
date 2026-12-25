@@ -10,6 +10,7 @@ public import BrownianMotion.StochasticIntegral.SimpleProcess
 public import MathFinLib.Probability.Brownian.Ito.ItoIsometryAdapted
 public import MathFinLib.Probability.Analysis.LpMulIsometry
 public import BrownianMotion.StochasticIntegral.Predictable
+public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.RingTheory.PiTensorProduct
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.ReduceModChar

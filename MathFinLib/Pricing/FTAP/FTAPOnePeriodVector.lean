@@ -231,6 +231,7 @@ lemma hasDerivAt_softplus (u : ℝ) : HasDerivAt softplus (Real.sigmoid u) u := 
   refine (((Real.hasDerivAt_exp u).const_add 1).log (by positivity)).congr_deriv ?_
   rw [Real.sigmoid_def, Real.exp_neg]
   field_simp
+  ring
 
 lemma continuous_softplus : Continuous softplus := by
   have hpos : ∀ u : ℝ, (0 : ℝ) < 1 + Real.exp u := fun u ↦ by positivity
