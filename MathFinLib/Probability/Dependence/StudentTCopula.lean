@@ -13,8 +13,8 @@ public import MathFinLib.Probability.Laws.StudentT
 
 The **Student-t copula** with correlation `ρ` and `ν` degrees of freedom is the copula of the
 bivariate Student-t law, the law on `ℝ × ℝ` with density
-`(1 + (x² − 2ρxy + y²)/(ν(1 − ρ²)))^(−(ν+2)/2) / (2π√(1 − ρ²))`. Its two coordinates are extreme
-together with a probability that does not vanish:
+`(1 + (x² − 2ρxy + y²)/(ν(1 − ρ²)))^(−(ν+2)/2) / (2π√(1 − ρ²))`. Given that one coordinate is
+extreme, the probability that the other is too does not vanish:
 
   `lim_{q → 1⁻} P(U > q | V > q) = λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ))) > 0`
 
@@ -231,9 +231,6 @@ bivariate Student-t law. -/
 noncomputable def studentTCopula (ρ ν : ℝ) : Measure (Fin 2 → ℝ) :=
   copulaOf (fun p : ℝ × ℝ ↦ ![p.1, p.2]) (studentTPair ρ ν)
 
-private lemma measurable_vec : Measurable fun p : ℝ × ℝ ↦ (![p.1, p.2] : Fin 2 → ℝ) := by
-  fun_prop
-
 private lemma studentTPair_map_coord (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (i : Fin 2) :
     (studentTPair ρ ν).map (fun p : ℝ × ℝ ↦ (![p.1, p.2] : Fin 2 → ℝ) i) = studentT ν := by
   fin_cases i
@@ -244,7 +241,7 @@ private lemma studentTPair_map_coord (hρ : ρ ^ 2 < 1) (hν : 0 < ν) (i : Fin 
 theorem isCopula_studentTCopula (hρ : ρ ^ 2 < 1) (hν : 0 < ν) : IsCopula (studentTCopula ρ ν) := by
   have := isProbabilityMeasure_studentTPair hρ hν
   have := isProbabilityMeasure_studentT hν
-  refine isCopula_copulaOf measurable_vec.aemeasurable fun i ↦ ?_
+  refine isCopula_copulaOf (by fun_prop) fun i ↦ ?_
   rw [studentTPair_map_coord hρ hν i]
   exact continuous_cdf
 
@@ -258,7 +255,8 @@ theorem studentTCopula_real_Iic (hρ : ρ ^ 2 < 1) (hν : 0 < ν) {u v : ℝ} (h
         {p | p.1 ≤ quantile (studentT ν) u ∧ p.2 ≤ quantile (studentT ν) v} := by
   have := isProbabilityMeasure_studentTPair hρ hν
   have := isProbabilityMeasure_studentT hν
-  have h := measureReal_le_eq_copulaOf (P := studentTPair ρ ν) measurable_vec.aemeasurable
+  have h := measureReal_le_eq_copulaOf (P := studentTPair ρ ν)
+    (X := fun p : ℝ × ℝ ↦ ![p.1, p.2]) (by fun_prop)
     (fun i ↦ by rw [studentTPair_map_coord hρ hν i]; exact continuous_cdf)
     ![quantile (studentT ν) u, quantile (studentT ν) v]
   simp only [studentTPair_map_coord hρ hν] at h
@@ -304,7 +302,7 @@ theorem studentTCopula_map_one_sub (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
 
 /-- The **tail dependence coefficient of the Student-t copula**, `BagariaFIDP` eq. (18.6):
 `λ = 2 t_{ν+1}(−√((ν + 1)(1 − ρ)/(1 + ρ)))`, with `t_{ν+1}` the distribution function. That it is
-the coefficient of the copula is `tendsto_studentTCopula_upperTail`. -/
+the coefficient of the copula for `ρ² < 1` and `ν > 0` is `tendsto_studentTCopula_upperTail`. -/
 noncomputable def studentTTailDependence (ρ ν : ℝ) : ℝ :=
   2 * cdf (studentT (ν + 1)) (-√((ν + 1) * (1 - ρ) / (1 + ρ)))
 
