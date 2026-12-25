@@ -4392,8 +4392,8 @@ for the start and the sign of the revealed asset.
   smaller of the two (`tailExpMomentIndex_expSpreadLaw_eq_min`); and positive widths that are
   eventually below `exp(−c·w(x_n))` for every `c`, under the same conditions on the scale, keep
   the tail index of the atoms
-  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). The single general
-  statement is `tailExpMomentIndex_expSpreadLaw_eq_liminf`: under the same conditions on the
+  (`tailExpMomentIndex_expSpreadLaw_eq_of_forall_eventually_le_exp`). The general statement at both
+  bounds together is `tailExpMomentIndex_expSpreadLaw_eq_liminf`: under the same conditions on the
   scale, with positive widths eventually at most `1`, the tail index is the smaller of the atoms'
   and `1 + λ`, with `λ` the liminf of `−log(δ_n)/w(x_n)`; the exact-positive-rate and
   infinite-rate statements are its cases. For widths frequently above a
