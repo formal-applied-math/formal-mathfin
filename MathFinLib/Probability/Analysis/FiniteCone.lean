@@ -45,7 +45,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **A finitely generated cone is closed**: the image of the nonnegative orthant of `κ → ℝ`,
 `κ` finite, under a linear map is a closed set. -/
-theorem isClosed_image_Ici_zero [FiniteDimensional ℝ E] {κ : Type*} [Finite κ]
+theorem isClosed_image_Ici_zero {κ : Type*} [Finite κ]
     (L : (κ → ℝ) →ₗ[ℝ] E) : IsClosed (L '' Ici 0) := by
   classical
   have := Fintype.ofFinite κ

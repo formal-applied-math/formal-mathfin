@@ -68,7 +68,7 @@ theorem FiltrationAtom.rep_mem (a : FiltrationAtom 𝓕 t) : a.rep ∈ a.1 := by
   rwa [atomOf_rep] at h
 
 /-- A state of the atom of `ω` has the same atom. -/
-theorem atomOf_eq_of_mem [Countable Ω] (h : ω' ∈ (atomOf 𝓕 t ω).1) :
+theorem atomOf_eq_of_mem (h : ω' ∈ (atomOf 𝓕 t ω).1) :
     atomOf 𝓕 t ω' = atomOf 𝓕 t ω :=
   Subtype.ext (@measurableAtom_eq_of_mem Ω (𝓕 t) ω' ω h)
 
@@ -86,7 +86,7 @@ theorem apply_rep {E : Type*} [TopologicalSpace E] [T1Space E] [MeasurableSpace 
   apply_eq_of_mem_atomOf (hf t) (FiltrationAtom.rep_mem _)
 
 /-- Membership in an atom. -/
-theorem mem_iff_atomOf_eq [Countable Ω] (a : FiltrationAtom 𝓕 t) : ω ∈ a.1 ↔ atomOf 𝓕 t ω = a := by
+theorem mem_iff_atomOf_eq (a : FiltrationAtom 𝓕 t) : ω ∈ a.1 ↔ atomOf 𝓕 t ω = a := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ mem_atomOf⟩
   rw [← atomOf_rep a] at h ⊢
   exact atomOf_eq_of_mem h
