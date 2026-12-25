@@ -534,6 +534,16 @@ attribute [blueprint "def:brownian-motion"
   versions. -/)]
   ProbabilityTheory.IsPreBrownianReal
 
+attribute [blueprint "def:filtered-brownian-motion"
+  (title := "Brownian motion of a filtration (BrownianMotion, upstream)")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- A Brownian motion $B$ is a Brownian motion of the filtration $\mathcal F$ when
+  it is adapted to $\mathcal F$ and $B_t-B_s$ is independent of $\mathcal F_s$ for $s \le t$:
+  `IsFilteredPreBrownian`, from Rémy Degenne's `brownian-motion` package. The filtration may carry
+  more information than $B$ alone, such as other Brownian motions or a random starting point; every
+  measurable Brownian motion is one of its own filtration. -/)]
+  ProbabilityTheory.IsFilteredPreBrownian
+
 attribute [blueprint "def:local-martingale"
   (title := "Local martingale (BrownianMotion, upstream)")
   (statement := /-- A process $M$ is a local martingale for a filtration $\mathbb{F}$ when a

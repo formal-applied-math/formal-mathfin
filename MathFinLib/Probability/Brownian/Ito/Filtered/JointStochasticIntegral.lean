@@ -43,7 +43,7 @@ open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
       MathFinLib.FilteredIto.CommonLocality
 open MathFinLib (tendsto_eLpNorm_sub_of_dominated_convergence)
 open MathFinLib.StochasticIntegralCharacterisation (PredictableL2Version predictableL2Domain
-      predictableL2Class)
+      predictableL2Class measurable_bottomBand)
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -133,22 +133,6 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
     rw [hc,map_zero]
     filter_upwards [Lp.coeFn_zero ℝ 2 μ] with ω hω
     simp [min_eq_right (le_of_not_ge hi), min_eq_right ((le_of_not_ge hi).trans hij)]
-
-/-- The initial band, with an `𝓕_0`-measurable coefficient, is predictable. Unlike the later bands
-it charges the time origin, through `{0} × Ω`. -/
-theorem measurable_bottomBand (i : ℝ≥0) {X : Ω → ℝ}
-    (hXm : Measurable[ℱ ⊥] X) :
-    Measurable[ℱ.predictable]
-      (Function.uncurry (fun k ω ↦ if k ∈ Set.Iic i then X ω else 0)) := by
-  have hX : Measurable[ℱ.predictable] fun z : ℝ≥0 × Ω ↦ X z.2 :=
-    fun S hS ↦ by
-      have h := measurableSet_predictable_univ_prod (𝓕 := ℱ) (hXm hS)
-      rw [Set.univ_prod] at h
-      exact h
-  convert hX.indicator
-    (measurableSet_predictable_Iic_prod (i := i) (s := Set.univ) MeasurableSet.univ) using 1
-  funext z
-  by_cases hz : z.1 ≤ i <;> simp [Function.uncurry, hz]
 
 /-- The initial band with a bounded `𝓕_0`-measurable coefficient is its own predictable
 version. -/
