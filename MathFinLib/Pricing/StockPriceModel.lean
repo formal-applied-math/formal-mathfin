@@ -12,7 +12,7 @@ public import MathFinLib.Pricing.Market
 
 `Market.IsStockPriceModel` bundles the standing assumptions on a stock price in Gulisashvili's
 study of implied volatility at large strikes: one asset under the money-market numéraire `e^{rt}`,
-a measure that prices it up to every horizon, an initial price `x₀ > 0` at which the asset starts
+a measure that prices it up to every horizon, an initial price `x₀` at which the asset starts
 almost surely, a nonnegative asset, and calls of positive maturity that are worth something at
 every strike (his class `PF_∞`, without his `r ≥ 0`). It removes a block of hypotheses that nine
 statements of `Models/ModelFree/LargeStrike/` and `Pricing/RevealedMarket.lean` repeated.
@@ -58,7 +58,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- **A stock-price model at the rate `r` with the initial price `x₀`**: a market with one asset
 and the money-market numéraire `e^{rt}`, and a measure `Q` that prices it up to every horizon,
-such that the asset starts at the constant `x₀ > 0`, `Q`-almost surely, is nonnegative at every
+such that the asset starts at the constant `x₀`, `Q`-almost surely, is nonnegative at every
 date and in every scenario, and every call of positive maturity, at every strike, has a positive
 price under `Q`.
 

@@ -633,6 +633,19 @@ the versions for a square-integrable density are gone.
 | `market_asset_eq_girsanovDriver` | `Contracts.BlackScholes.pathAssets_eq_girsanovDriver` |
 | `itoIntegralCLM_processToLpPredictable_const_ae`, `ae_integral_sq_processToLpPredictable_const` | `itoIntegralCLMT_const`; the energy of a constant is `setIntegral_const`. |
 
+### Implied volatility at large strikes
+
+| Earlier API | Current API |
+|---|---|
+| Module `Models.ModelFree.LargeStrike.PiterbargConjecture` | `Models.ModelFree.LargeStrike.PiterbargFormula` |
+| Module `Probability.Laws.ExpMoment.TriplingScale` | `Models.ModelFree.LargeStrike.TriplingScale` |
+| `exists_not_piterbargFormula`, a conjunction under `∃` | Same name, `Nonempty PiterbargCounterexample`: the conjuncts are the fields of the structure. |
+| The field `initial_pos` of `Market.IsStockPriceModel` | A theorem with the same name; the constructor does not take it. |
+| `rademacher` and its lemmas in `Probability.Dependence.CorrelationFallacies` | Same names in `Probability.Laws.Rademacher`. |
+| `eventually_le_one_add_mul_of_le_add`, `eventually_le_exp_of_eventually_le_mul_exp`, `frequently_exp_le_of_frequently_mul_exp_le` in `Probability.Laws.ExpMoment.SpreadAtoms` | Same names in `Probability.Laws.ExpMoment.Indices`. |
+| `isProbabilityMeasure_cond_Ioc` | Mathlib's `cond_isProbabilityMeasure_of_finite` |
+| `tendsto_atTop_of_natCast_add_one_le` | Mathlib's `tendsto_atTop_mono` |
+
 ### Geometric Brownian motion
 
 | Earlier API | Current API |
