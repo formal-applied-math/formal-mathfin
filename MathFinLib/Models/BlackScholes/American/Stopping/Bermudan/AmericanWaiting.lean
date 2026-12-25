@@ -108,7 +108,7 @@ theorem canonicalPrice_wait {k h : ℝ} (hk : 0 ≤ k) (u T : ℝ≥0) (x : ℝ)
 /-- The canonical price waits: dynamic programming (`canonicalPrice_wait`) in the form
 `PutWaiting` takes. -/
 theorem canonicalPrice_putWaiting {k h : ℝ} (hk : 0 ≤ k) :
-    PutWaiting k h (fun x t => canonicalPrice k h x t.toNNReal) where
+    PutWaiting k h (canonicalSurface k h) where
   evolution_le {a t} ha hat x := by
     have he := canonicalPrice_wait (h := h) hk (t-a).toNNReal a.toNNReal x
     rwa [Real.coe_toNNReal _ (sub_nonneg.mpr hat),

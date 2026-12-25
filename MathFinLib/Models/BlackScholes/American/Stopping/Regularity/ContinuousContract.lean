@@ -34,7 +34,7 @@ open scoped Topology ContDiff
 
 theorem canonicalPrice_continuousBoundaryPutSolution {k h : ℝ}
     (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) :
-    ContinuousBoundaryPutSolution k h (fun x t => canonicalPrice k h x t.toNNReal)
+    ContinuousBoundaryPutSolution k h (canonicalSurface k h)
       (canonicalLogBoundary k h) := by
   have hregion : canonicalContinuationRegion k h = continuationRegion (canonicalLogBoundary k h) :=
     canonicalContinuationRegion_eq_logBoundary hk hh hhk

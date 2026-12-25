@@ -8,7 +8,6 @@ module
 public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailClock
 public import MathFinLib.Models.BlackScholes.American.LateMaturity.StrictLogConvexity
 public import MathFinLib.Models.BlackScholes.American.LateMaturity.TailUsual
-public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # Strict convexity of the put exercise boundary beyond an explicit maturity
@@ -24,8 +23,6 @@ The deadline is zero when the dividend yield is at most the rate.
 ## Main results
 
 * `physical_strict_recovery`: both physical boundaries are strictly convex after the deadline.
-* `brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline`: the same result for
-  the market's exercise boundary.
 
 ## References
 
@@ -107,18 +104,6 @@ theorem physical_strict_recovery (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ :
     ((convex_Ioi _).linear_image (LinearMap.mul ℝ ℝ (σ^2/2)))
   rintro _ ⟨t, ht, rfl⟩
   exact (div_lt_iff₀' ha).mp ht
-
-/-- The exercise boundary and its normalized logarithm in the usual-filtration market
-are strictly convex beyond the sufficient physical maturity deadline. -/
-theorem brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
-    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :
-    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))
-      (fun τ : ℝ ↦ Real.log (brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal / K)) ∧
-    StrictConvexOn ℝ (Ioi (physicalDeadline r q σ))
-      (fun τ : ℝ ↦ brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal) := by
-  have h := physical_strict_recovery hK hr hq hσ
-  unfold physicalLog physicalStock at h
-  simpa only [brownianUsualMarketExerciseBoundary_eq] using h
 
 end
 

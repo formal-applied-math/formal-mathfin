@@ -23,13 +23,11 @@ the market, and the market's American price equals the usual-filtration stopping
 * `brownianUsualTotalReturnMarket`: the reinvested stock and money account on the usual filtration.
 * `TotalReturnMarket.instPathMeasurableSpace`: the completed Wiener σ-algebra on paths.
 * `dividendPutExercisePayoff`: the put payoff on the ex-dividend spot.
-* `brownianUsualMarketExerciseBoundary`: the exercise threshold of the market price.
 
 ## Main results
 
 * `isMoneyMarket_brownianUsualTotalReturnMarket`: the market is the money market at the rate `r`.
 * `brownianUsualAmericanPut_market`: pricing-measure validity and identification of the price.
-* `brownianUsualMarketExerciseBoundary_eq`: the market and stopping boundaries agree.
 
 ## References
 
@@ -123,23 +121,6 @@ theorem brownianUsualAmericanPut_market (K r q σ S : ℝ) (T : ℝ≥0) :
     rw [Market.exerciseValue, hdef]
     simp only [dividendPutExercisePayoff, Payoff.put, Payoff.eval, scenarioAt, putRewardAt,
       putReward, M, brownianUsualTotalReturnMarket, hspot]
-
-/-- The in-the-money contact boundary of the dividend put in the total-return market. -/
-noncomputable def brownianUsualMarketExerciseBoundary (K r q σ : ℝ) (T : ℝ≥0) : ℝ :=
-  sSup {S | 0 ≤ S ∧ S ≤ K ∧
-    (brownianUsualTotalReturnMarket S r σ).americanPrice
-      (brownianUsualTotalReturnMarket S r σ).P (dividendPutExercisePayoff K q) T = K - S}
-
-/-- The contact sets of the usual-filtration market price and stopping value agree. -/
-theorem brownianUsualMarketExerciseBoundary_eq (K r q σ : ℝ) (T : ℝ≥0) :
-    brownianUsualMarketExerciseBoundary K r q σ T = brownianUsualExerciseBoundary K r q σ T := by
-  unfold brownianUsualMarketExerciseBoundary brownianUsualExerciseBoundary exerciseThreshold
-    exerciseSet
-  congr 1
-  ext S
-  simp only [Set.mem_ofPred_eq]
-  rw [(brownianUsualAmericanPut_market K r q σ S T).2]
-  rfl
 
 end
 end MathFinLib.BlackScholes.AmericanPut.Stopping
