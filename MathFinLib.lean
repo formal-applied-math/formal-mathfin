@@ -105,6 +105,8 @@ public import MathFinLib.Probability.Analysis.ConvolutionMoments
 -- Jensen's inequality through a supporting line (no closed domain needed)
 public import MathFinLib.Probability.Analysis.AffineMinorant
 public import MathFinLib.Probability.Analysis.ConcaveDeriv
+-- A convex function has a second-order expansion at almost every point
+public import MathFinLib.Probability.Analysis.AlexandrovTheorem
 public import MathFinLib.Probability.Analysis.AeTrim
 public import MathFinLib.Probability.Analysis.AtomlessEvents
 public import MathFinLib.Probability.Analysis.Sublinear
@@ -1500,6 +1502,8 @@ public import MathFinLib.Risk.PositionsConvention
 -- Phase 1 (convex-duality unification): coherent-risk ADEH representation — acceptance cone
 -- separation giving the representing probability measures (risk-side Hahn–Banach)
 public import MathFinLib.Risk.AcceptanceSet
+-- Subgradients are worst-case scenarios: almost everywhere the Euler contributions are unique
+public import MathFinLib.Risk.ScenarioGradient
 public import MathFinLib.Risk.Superhedging
 public import MathFinLib.Risk.SuperhedgingForGains
 public import MathFinLib.Risk.DynamicSuperhedging

@@ -584,6 +584,10 @@ UNRESOLVED_ALLOWLIST: dict[tuple[str, str], str] = {
     ("mf-merton-equity-dynamics", "hW.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, not the one of `JumpDiffusionProcess`",
     ("sc-hjb-verification-infinite-horizon", ".restrict"): "Mathlib's `Measure.restrict`, in a `let` of the statement",
+    ("mf-bs-spot-derivative-ladder", ".congr_of_eventuallyEq"):
+        "Mathlib's `HasDerivAt.congr_of_eventuallyEq`, by dot notation on a term",
+    ("mf-breeden-litzenberger", ".congr_of_eventuallyEq"):
+        "Mathlib's `HasDerivAt.congr_of_eventuallyEq`, by dot notation on a term",
     ("mf-bs-call-arbitrage-free-price", "hB.isFilteredPreBrownian"):
         "BrownianMotion's `IsPreBrownianReal.isFilteredPreBrownian`, `hB` being a `let` of the statement",
     ("mf-seller-price-process", "hB.aestronglyMeasurable"):

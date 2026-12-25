@@ -131,6 +131,7 @@ graph TD
   utilityConjugate["Inada utility functions, their conjugates and asymptotic elasticity"]:::proved
   v3PositionValue["Value of a concentrated-liquidity position"]:::proved
   affineBondPde["Affine bond prices solve the term-structure equation"]:::proved
+  alexandrov["Alexandrov's theorem"]:::proved
   bipolarL0["The bipolar theorem for nonnegative random variables"]:::proved
   boundedSmoothingHasDensity["A finite measure with bounded smoothings has a square integrable density"]:::proved
   carrMadan["Carr–Madan spanning identity"]:::proved
@@ -456,6 +457,7 @@ graph TD
   cashflowDeflatedGains["Deflated gains of a dated claim"]:::proved
   cashflowExDividendNumeraire["Change of numéraire for an ex-dividend schedule"]:::proved
   cashflowPriceAtDecomposition["Conditional price of the whole cashflow claim"]:::proved
+  coherentRiskContributions["Risk contributions are unique at almost every portfolio"]:::proved
   compensatedPoissonStochasticIntegral["The compensated-Poisson integral is the stochastic integral"]:::proved
   continuousGridCompleteness["When a finite grid in a continuous market is complete"]:::proved
   dcfFundamentalLimit["The conditional cashflow sums converge to fundamental value"]:::proved
@@ -1712,6 +1714,10 @@ graph TD
   exDividendPrice --> cashflowPriceAtDecomposition
   market --> cashflowPriceAtDecomposition
   pricingFunctional --> cashflowPriceAtDecomposition
+  coherentRiskMeasure --> coherentRiskContributions
+  convexRiskMeasure --> coherentRiskContributions
+  alexandrov --> coherentRiskContributions
+  coherentRiskRepresentation --> coherentRiskContributions
   integralOperator --> compensatedPoissonStochasticIntegral
   poissonRandomMeasure --> compensatedPoissonStochasticIntegral
   compensatedPoissonIntegral --> compensatedPoissonStochasticIntegral
@@ -4992,6 +4998,7 @@ graph TD
 | `def:utility-conjugate` Inada utility functions, their conjugates and asymptotic elasticity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Autility-conjugate%22%20in%3Abody) |
 | `def:v3-position-value` Value of a concentrated-liquidity position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Av3-position-value%22%20in%3Abody) |
 | `thm:affine-bond-pde` Affine bond prices solve the term-structure equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-bond-pde%22%20in%3Abody) |
+| `thm:alexandrov` Alexandrov's theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aalexandrov%22%20in%3Abody) |
 | `thm:bipolar-l0` The bipolar theorem for nonnegative random variables | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abipolar-l0%22%20in%3Abody) |
 | `thm:bounded-smoothing-has-density` A finite measure with bounded smoothings has a square integrable density | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-smoothing-has-density%22%20in%3Abody) |
 | `thm:carr-madan` Carr–Madan spanning identity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acarr-madan%22%20in%3Abody) |
@@ -5317,6 +5324,7 @@ graph TD
 | `thm:cashflow-deflated-gains` Deflated gains of a dated claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-deflated-gains%22%20in%3Abody) |
 | `thm:cashflow-ex-dividend-numeraire` Change of numéraire for an ex-dividend schedule | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-ex-dividend-numeraire%22%20in%3Abody) |
 | `thm:cashflow-price-at-decomposition` Conditional price of the whole cashflow claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-price-at-decomposition%22%20in%3Abody) |
+| `thm:coherent-risk-contributions` Risk contributions are unique at almost every portfolio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acoherent-risk-contributions%22%20in%3Abody) |
 | `thm:compensated-poisson-stochastic-integral` The compensated-Poisson integral is the stochastic integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acompensated-poisson-stochastic-integral%22%20in%3Abody) |
 | `thm:continuous-grid-completeness` When a finite grid in a continuous market is complete | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-grid-completeness%22%20in%3Abody) |
 | `thm:dcf-fundamental-limit` The conditional cashflow sums converge to fundamental value | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-fundamental-limit%22%20in%3Abody) |

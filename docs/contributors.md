@@ -111,9 +111,10 @@ the [bibliography](references.bib) credits the mathematical sources.
   continuous local martingales with the moments of Itô integrals, the differentiability of the
   solution of a stochastic differential equation in its starting point with the construction of the
   solution of the Feynman–Kac equation, Poisson processes from exponential waiting times, the
-  existence of Poisson random measures with their Laplace functional and jump counts, and Lean
-  proofs of uniqueness for the Zakai equation with a singular control, of one Snell envelope for a
-  nondominated family of laws, and of Schrödinger potentials for the joint calibration to SPX and
-  VIX (the first public written accounts of these three are Zhouding Liu's).
+  existence of Poisson random measures with their Laplace functional and jump counts, Alexandrov's
+  theorem on the second-order expansion of convex functions, and Lean proofs of uniqueness for the
+  Zakai equation with a singular control, of one Snell envelope for a nondominated family of laws,
+  and of Schrödinger potentials for the joint calibration to SPX and VIX (the first public written
+  accounts of these three are Zhouding Liu's).
 
 Each module's header names its authors.
