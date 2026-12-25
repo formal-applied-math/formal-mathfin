@@ -755,14 +755,6 @@ area = "probability/laws"
 ground = "Mathlib: convolution of measures, independent sums, asymptotic equivalence"
 
 [[node]]
-label = "def:viscosity-solution"
-title = "Viscosity solutions and comparison for Hamilton-Jacobi-Bellman equations"
-statement = "Viscosity sub- and supersolutions of degenerate elliptic equations, their stability under locally uniform limits, and comparison for δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0 on ℝⁿ with δ > 0 and b_a, σ_a, f_a bounded and Lipschitz uniformly in a: a bounded upper semicontinuous subsolution lies below a bounded lower semicontinuous supersolution."
-uses = []
-area = "probability/analysis"
-ground = "Mathlib: semicontinuity, convex analysis in finite dimensions"
-
-[[node]]
 label = "thm:marchenko-pastur-limit"
 title = "The Marchenko-Pastur theorem"
 statement = "Let X be p × n with independent, identically distributed entries of mean 0 and variance σ², and let p/n → c > 0. Almost surely the empirical distribution of the eigenvalues of XXᵀ/n converges weakly to the Marchenko-Pastur law of parameters σ and c."
@@ -843,7 +835,7 @@ family = "insurance"
 label = "thm:dividend-value-viscosity"
 title = "The value of the dividend problem as the smallest supersolution"
 statement = "In the Cramér–Lundberg model with premium rate p, claim rate β and claims of finite mean, the value V of paying dividends until ruin, discounted at c > 0, is finite, satisfies x + p/(β + c) ≤ V(x), and is the smallest viscosity supersolution of max{1 − V', p V' − (c + β)V + β∫_{[0,x]} V(x − y) F(dy)} = 0 among the functions of linear growth that vanish on the negative half-line. So a supersolution that is a limit of values of admissible strategies is V."
-uses = ["def:optimal-dividend-problem", "thm:cramer-lundberg-claims"]
+uses = ["def:optimal-dividend-problem", "thm:cramer-lundberg-claims", "def:viscosity-solution"]
 area = "risk/insurance"
 family = "insurance"
 

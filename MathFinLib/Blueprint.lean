@@ -454,6 +454,7 @@ import MathFinLib.Pricing.Fourier.FourierCallPrice
 import MathFinLib.Models.Jumps.JumpDiffusionMerton
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 import MathFinLib.Probability.Analysis.AlexandrovTheorem
+import MathFinLib.Probability.Analysis.Viscosity.ViscosityComparison
 import MathFinLib.Probability.Brownian.Ito.Filtered.ItoMoments
 import MathFinLib.Probability.Analysis.SemianalyticIntegral
 import MathFinLib.Probability.Laws.Entropy.MomentConstraints
@@ -1419,6 +1420,51 @@ attribute [blueprint "thm:alexandrov"
   differentiable with the derivative $A$. The proof applies Rademacher's theorem to the proximal
   map. The second-order step of the theory of viscosity solutions rests on it. -/)]
   ConvexOn.ae_exists_hasFDerivAt_subgradient
+
+attribute [blueprint "thm:ishii-lemma"
+  (title := "Ishii's lemma")
+  (uses := ["thm:alexandrov"])
+  (statement := /-- Let $u$ be upper semicontinuous on $O$ and $v$ lower semicontinuous on $O'$,
+  both sets locally closed in a finite-dimensional real inner product space, and let $\alpha>0$. If
+  $u(x)-v(y)-\tfrac\alpha2\|x-y\|^2$ has a local maximum at $(\hat x,\hat y)$ relative to $O\times
+  O'$, there are symmetric operators $X\le Y$ such that $(\alpha(\hat x-\hat y),X)$ is in the closed
+  second-order superjet of $u$ at $\hat x$, $(\alpha(\hat x-\hat y),Y)$ is in the closed subjet of
+  $v$ at $\hat y$, and $-3\alpha(\|h\|^2+\|k\|^2)\le\langle Xh,h\rangle-\langle
+  Yk,k\rangle\le3\alpha\|h-k\|^2$ for all $h$, $k$. It replaces the second derivative test for
+  functions without derivatives. It is a case of the theorem on sums of Crandall and Ishii, for
+  finitely many functions and a $C^2$ test function
+  (`exists_mem_closedSuperjet_of_isLocalMaxOn_sum`). -/)]
+  MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn
+
+attribute [blueprint "def:viscosity-solution"
+  (title := "Viscosity solutions of second-order equations")
+  (statement := /-- Let $F(x,r,p,X)$ be a real function of a point, a value, a vector and an
+  operator of a real Hilbert space, and let $O$ be a set. An upper semicontinuous function $u$ on
+  $O$ is a viscosity subsolution of $F(x,u,Du,D^2u)=0$ in $O$ if
+  $F(x,u(x),D\varphi(x),D^2\varphi(x))\le0$ whenever $\varphi$ is $C^2$ and $u-\varphi$ has a local
+  maximum at $x\in O$ relative to $O$. A lower semicontinuous $v$ is a supersolution if the opposite
+  inequality holds at the local minima of $v-\varphi$. A solution is both (`IsViscositySolution`).
+  If $F$ is antitone in $X$, a $C^2$ function on an open set is a viscosity solution exactly when it
+  solves the equation at every point (`isViscositySolution_iff_of_contDiffOn`). On a locally closed
+  set in finite dimension a locally uniform limit of viscosity solutions solves the limit equation,
+  if the operators converge locally uniformly to a continuous one
+  (`IsViscositySolution.of_tendstoLocallyUniformlyOn`). -/)]
+  MathFinLib.IsViscositySubsolution
+
+attribute [blueprint "thm:hjb-viscosity-comparison"
+  (title := "Comparison of viscosity solutions of a Hamilton–Jacobi–Bellman equation")
+  (uses := ["def:viscosity-solution", "thm:ishii-lemma"])
+  (statement := /-- Consider $\delta u-\sup_a(b_a\cdot Du+\tfrac12\mathrm{tr}(\sigma_a\sigma_a^\top
+  D^2u)+f_a)=0$ on a finite-dimensional real inner product space, with $\delta>0$ and a nonempty set
+  of controls $a$. Let $b_a$ and $\sigma_a$ be Lipschitz with one constant and bounded in $a$ at the
+  point $0$, and let $f_a$ be uniformly equicontinuous and bounded above in $a$ at every point. Then
+  a viscosity subsolution that is bounded above lies below every viscosity supersolution that is
+  bounded below. So the equation has at most one bounded viscosity solution
+  (`IsViscositySolution.eq_of_hjbOperator`). The volatility may be degenerate or zero. On an open
+  set the comparison holds for given boundary values, and the discount rate may depend on state and
+  control (`IsViscositySubsolution.le_of_hjbOperator`). That a solution exists, or that the value
+  function of the control problem is one, is not proved here. -/)]
+  MathFinLib.IsViscositySubsolution.le_of_discounted_hjb
 
 attribute [blueprint "thm:isometry-extension"
   (title := "An isometry on a dense subspace extends to the closure")

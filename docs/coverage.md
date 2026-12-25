@@ -650,6 +650,45 @@ Not proved: that the second derivative exists on every path, the composition pro
 two times, that the flow is invertible, the case of derivatives that are Hölder continuous only on
 compact sets, and the delta of a payoff with a kink.
 
+### Viscosity solutions and comparison (2026-12-25)
+
+Three new `full` entries. `mf-ishii-theorem-on-sums`
+([TheoremOnSums](../MathFinLib/Probability/Analysis/Viscosity/TheoremOnSums.lean)): for finitely
+many upper semicontinuous functions on locally closed sets whose sum minus a function `φ`, `C²` at
+the point, has a local maximum there, the closed superjets contain the components of the gradient of
+`φ` together with operators bounded by the Hessian of `φ`. The proof takes sup-convolutions and uses
+Jensen's lemma and Alexandrov's theorem. The case of two functions and the penalty `α‖x − y‖²/2` is
+Ishii's lemma.
+
+`mf-viscosity-stability-locally-uniform`
+([ViscositySolution](../MathFinLib/Probability/Analysis/Viscosity/ViscositySolution.lean)): a
+locally uniform limit of viscosity solutions solves the limit equation, without convergence of a
+derivative. The module defines sub- and supersolutions of `F (x, u, Du, D²u) = 0` by `C²` test
+functions, gives the form with jets, and shows that a `C²` function on an open set is a viscosity
+solution of a degenerate elliptic equation exactly when it is a classical one.
+
+`mf-viscosity-comparison-discounted-hjb`
+([ViscosityComparison](../MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean)): for
+`δu − sup_a (b_a·Du + ½ tr(σ_aσ_aᵀD²u) + f_a) = 0` on the whole space, with `δ > 0` and drifts and
+volatilities that are Lipschitz uniformly in the control, a subsolution bounded above lies below
+every supersolution bounded below. So there is at most one bounded viscosity solution
+(`IsViscositySolution.eq_of_hjbOperator`). The module has the comparison on open sets with boundary
+values, for a discount rate that depends on state and control, and for operators that satisfy the
+structure condition of the User's Guide. At the derivatives of a `C²` function, without discount and
+reward, the operator of one diffusion is the generator that the library uses for the Zakai equation
+and in Itô's formula (`diffusionOperator_eq_zakaiGenerator`).
+
+The [worked example](../MathFinLibExamples/Applications/PriceLevelTarget.lean) is a contract on a
+price index when only a bound on inflation is known. The largest cost has a kink at the target. It
+is the only bounded viscosity solution of its equation, which has no bounded classical solution if
+inflation can move, and has unbounded classical solutions if inflation can exceed the discount rate.
+There is no noise in it, so the equation is of first order.
+
+Not proved: the existence of a viscosity solution (Perron's method); equations with a finite
+horizon; comparison without the bounds, for example for solutions of linear growth; that the value
+function of a control problem with noise solves its equation; equations with jumps; boundary
+conditions in the viscosity sense.
+
 ### Alexandrov's theorem and unique risk contributions (2026-12-25)
 
 Three new `full` entries. `mf-alexandrov-second-order-expansion`

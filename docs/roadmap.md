@@ -135,11 +135,13 @@ auctions and the Poisson random measure.
 * Order flow: `def:hawkes-process` → `thm:hawkes-nearly-unstable`.
 
 Some planned results stood alone because a definition or a theorem below them was missing. Those are
-on the frontier too: the Malliavin derivative, viscosity solutions, and the tails of random sums and
-perpetuities. The integral of integrands that are not locally bounded, the optional decomposition for
-continuous prices, Donsker's theorem and the derivative of a solution in its starting point were
-among them and are proved (`def:stochastic-integral-general`,
-`thm:optional-decomposition-continuous`, `thm:donsker-invariance`, `thm:sde-flow-derivative`).
+on the frontier too: the Malliavin derivative, and the tails of random sums and perpetuities. The
+integral of integrands that are not locally bounded, the optional decomposition for continuous
+prices, Donsker's theorem and the derivative of a solution in its starting point, and viscosity
+solutions with their comparison theorem were among them and are proved
+(`def:stochastic-integral-general`, `thm:optional-decomposition-continuous`,
+`thm:donsker-invariance`, `thm:sde-flow-derivative`, `def:viscosity-solution`,
+`thm:hjb-viscosity-comparison`).
 
 ## What stays out
 

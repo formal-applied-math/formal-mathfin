@@ -8749,7 +8749,7 @@
   "A signal in a finite-dimensional space with drift $b$ and volatility $\\sigma$\n  is moved by a control $\\nu$, an adapted right-continuous process with paths of finite variation.\n  It is seen through an observation with drift $g$, which is a Brownian family $B$ under the\n  reference measure. An adapted family $\\zeta$ of measures, right-continuous with left limits\n  against bounded continuous functions, solves the Zakai equation if $\\zeta_0$ is the initial law\n  moved by $\\nu_0$ and if for every $C^2$ test function $\\varphi$, bounded with its first two\n  derivatives, almost surely for all $t\\le T$,\n  $\\zeta_t(\\varphi)=\\zeta_0(\\varphi)+\\int_0^t\\zeta_s(A_s\\varphi)\\,ds\n  +\\sum_j\\int_0^t\\zeta_{s-}(\\varphi g_j)\\,dB^j_s+C_t(\\varphi)$.\n  Here $C_t$ is the integral of $\\zeta_{s-}(D\\varphi)$ against $d\\nu$ off the jump times plus the\n  sum of $\\zeta_{s-}(\\varphi(\\cdot+\\Delta\\nu_s)-\\varphi)$ over the jump times. The jump times may\n  accumulate. This is the equation of Calvia and Ferrari, here with coefficients that may depend on\n  the outcome. The integrands $\\zeta_{s-}(\\varphi g_j)$ are assumed predictable with square\n  integrable paths, which holds when $g$ does not depend on the outcome and $\\zeta_{0-}$ is taken\n  to be $\\zeta_0$. The filter is not defined, and that it solves the equation is not proved.",
   "name": "MathFinLib.IsZakaiSolution",
   "module": "MathFinLib.Probability.Filtering.ZakaiEquation",
-  "line": 380,
+  "line": 396,
   "leanOk": true,
   "latexEnv": "definition",
   "label": "def:zakai-equation-singular-control",
@@ -11833,6 +11833,18 @@
   "label": "def:simple-ito-integral",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/Ito/Filtered/CommonProcess.lean"},
+ {"uses": [],
+  "title": "Viscosity solutions of second-order equations",
+  "text":
+  "Let $F(x,r,p,X)$ be a real function of a point, a value, a vector and an\n  operator of a real Hilbert space, and let $O$ be a set. An upper semicontinuous function $u$ on\n  $O$ is a viscosity subsolution of $F(x,u,Du,D^2u)=0$ in $O$ if\n  $F(x,u(x),D\\varphi(x),D^2\\varphi(x))\\le0$ whenever $\\varphi$ is $C^2$ and $u-\\varphi$ has a local\n  maximum at $x\\in O$ relative to $O$. A lower semicontinuous $v$ is a supersolution if the opposite\n  inequality holds at the local minima of $v-\\varphi$. A solution is both (`IsViscositySolution`).\n  If $F$ is antitone in $X$, a $C^2$ function on an open set is a viscosity solution exactly when it\n  solves the equation at every point (`isViscositySolution_iff_of_contDiffOn`). On a locally closed\n  set in finite dimension a locally uniform limit of viscosity solutions solves the limit equation,\n  if the operators converge locally uniformly to a continuous one\n  (`IsViscositySolution.of_tendstoLocallyUniformlyOn`).",
+  "name": "MathFinLib.IsViscositySubsolution",
+  "module": "MathFinLib.Probability.Analysis.Viscosity.ViscositySolution",
+  "line": 78,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:viscosity-solution",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/ViscositySolution.lean"},
  {"uses":
   ["def:brownian-motion",
    "def:filtered-brownian-motion",
@@ -11974,6 +11986,18 @@
   "label": "thm:coherent-risk-contributions",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/ScenarioGradient.lean"},
+ {"uses": ["thm:alexandrov"],
+  "title": "Ishii's lemma",
+  "text":
+  "Let $u$ be upper semicontinuous on $O$ and $v$ lower semicontinuous on $O'$,\n  both sets locally closed in a finite-dimensional real inner product space, and let $\\alpha>0$. If\n  $u(x)-v(y)-\\tfrac\\alpha2\\|x-y\\|^2$ has a local maximum at $(\\hat x,\\hat y)$ relative to $O\\times\n  O'$, there are symmetric operators $X\\le Y$ such that $(\\alpha(\\hat x-\\hat y),X)$ is in the closed\n  second-order superjet of $u$ at $\\hat x$, $(\\alpha(\\hat x-\\hat y),Y)$ is in the closed subjet of\n  $v$ at $\\hat y$, and $-3\\alpha(\\|h\\|^2+\\|k\\|^2)\\le\\langle Xh,h\\rangle-\\langle\n  Yk,k\\rangle\\le3\\alpha\\|h-k\\|^2$ for all $h$, $k$. It replaces the second derivative test for\n  functions without derivatives. It is a case of the theorem on sums of Crandall and Ishii, for\n  finitely many functions and a $C^2$ test function\n  (`exists_mem_closedSuperjet_of_isLocalMaxOn_sum`).",
+  "name": "MathFinLib.exists_mem_closedSuperjet_closedSubjet_of_isLocalMaxOn",
+  "module": "MathFinLib.Probability.Analysis.Viscosity.TheoremOnSums",
+  "line": 632,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:ishii-lemma",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/TheoremOnSums.lean"},
  {"uses": [],
   "title": "Alexandrov's theorem",
   "text":
@@ -11985,4 +12009,17 @@
   "latexEnv": "theorem",
   "label": "thm:alexandrov",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AlexandrovTheorem.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/AlexandrovTheorem.lean"},
+ {"uses": ["thm:ishii-lemma", "def:viscosity-solution"],
+  "title":
+  "Comparison of viscosity solutions of a Hamilton–Jacobi–Bellman equation",
+  "text":
+  "Consider $\\delta u-\\sup_a(b_a\\cdot Du+\\tfrac12\\mathrm{tr}(\\sigma_a\\sigma_a^\\top\n  D^2u)+f_a)=0$ on a finite-dimensional real inner product space, with $\\delta>0$ and a nonempty set\n  of controls $a$. Let $b_a$ and $\\sigma_a$ be Lipschitz with one constant and bounded in $a$ at the\n  point $0$, and let $f_a$ be uniformly equicontinuous and bounded above in $a$ at every point. Then\n  a viscosity subsolution that is bounded above lies below every viscosity supersolution that is\n  bounded below. So the equation has at most one bounded viscosity solution\n  (`IsViscositySolution.eq_of_hjbOperator`). The volatility may be degenerate or zero. On an open\n  set the comparison holds for given boundary values, and the discount rate may depend on state and\n  control (`IsViscositySubsolution.le_of_hjbOperator`). That a solution exists, or that the value\n  function of the control problem is one, is not proved here.",
+  "name": "MathFinLib.IsViscositySubsolution.le_of_discounted_hjb",
+  "module": "MathFinLib.Probability.Analysis.Viscosity.ViscosityComparison",
+  "line": 932,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:hjb-viscosity-comparison",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Analysis/Viscosity/ViscosityComparison.lean"}]
