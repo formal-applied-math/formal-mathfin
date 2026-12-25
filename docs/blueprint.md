@@ -327,7 +327,7 @@ graph TD
   attainableClaim["Attainability of a claim in a finite-state market"]:::proved
   bachelierCall["Bachelier call price formula"]:::proved
   balancerInvariant["Balancer constant-mean AMM"]:::proved
-  binomialAmericanMarket["The binomial American put is the market's American price"]:::proved
+  binomialAmericanMarket["The binomial American price is the market's American price"]:::proved
   binomialKnockInMarket["The binomial market prices the knock-in by reflection"]:::proved
   black76Caplet["Black's caplet formula, given a lognormal forward rate"]:::proved
   boundedLawCompleteMixability["Complete mixability of bounded absolutely continuous laws"]:::proved
@@ -607,7 +607,6 @@ graph TD
   brownianPriceSensitivity["Minimum hedging error as a sharp bound on changes of price"]:::proved
   brownianSecondFtap["Second fundamental theorem for prices driven by one Brownian motion"]:::proved
   brownianStockPricingLaw["A Brownian stock determines the terminal law"]:::proved
-  bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsPricingMeasureUniqueGeneral["Black–Scholes uniqueness for every pricing measure"]:::proved
   cashflowStoppingCutoffRecursion["Dated cashflow valuation through a stopping time"]:::proved
   cdsSpreadExposureCorrection["One-period CDS spread and the dependence correction"]:::proved
@@ -665,12 +664,12 @@ graph TD
   americanPutBoundaryConvex["Convexity of the American put exercise boundary"]:::proved
   americanPutBoundaryHypertranscendental["Hypertranscendence of the American put exercise boundary"]:::proved
   americanPutBoundaryIntegralEquation["The integral equation of the American put exercise boundary"]:::proved
-  americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
   americanPutSmoothBoundary["The American put price solves the free-boundary problem with a smooth boundary"]:::proved
   basketCallFromCovariance["A basket call priced from the covariance matrix"]:::proved
   binaryBarrierPrices["The Rubinstein–Reiner binary barrier formulas are prices"]:::proved
   blackScholesFundedCallStrip["The funded hedge of a strip of Black-Scholes calls"]:::proved
   brownianClaimReplication["Replication at a proposed price"]:::proved
+  bsAmericanMarket["The Black–Scholes market's American put is the canonical American put"]:::proved
   bsCallWealth["The admissible wealth process for a Black–Scholes call"]:::proved
   continuousDownOutCall["The continuously monitored down-and-out Black–Scholes call"]:::proved
   dcfMilesEzzellContinuation["The Miles–Ezzell correction on the discounted continuation"]:::proved
@@ -690,6 +689,8 @@ graph TD
   sdeSolutionMap["One solution map for all starts of a Lipschitz equation"]:::proved
   specialSemimartingale["Special semimartingales and their canonical decomposition"]:::proved
   yamadaWatanabe["Pathwise uniqueness implies uniqueness in law"]:::proved
+  americanPutLateMaturityConvexity["Strict convexity of the American put boundary beyond an explicit maturity"]:::proved
+  crrAmericanPutLimit["The binomial American put converges to the American put"]:::proved
   delbaenSchachermayerSigma["Delbaen–Schachermayer for prices with unbounded jumps"]:::proved
   exponentialEntropyDuality["Exponential hedging and the minimal entropy martingale measure"]:::proved
   girsanovCanonicalDecomposition["The canonical decomposition after a change of measure"]:::proved
@@ -851,7 +852,6 @@ graph TD
   end
   subgraph frontier_valuationAmerican["⏳ frontier · Valuation · American options and optimal stopping"]
     americanPutSuperhedgingPrice["The American put value is the superhedging price"]:::frontier
-    crrAmericanPutLimit["The binomial American put converges to the American put"]:::frontier
     longstaffSchwartz["Longstaff–Schwartz regression for American options"]:::frontier
     robustAmericanIrregularDuality["Robust American hedging with irregular payoffs"]:::frontier
     shoutFloorValue["The shout floor is the at-the-money put when r ≤ q"]:::frontier
@@ -1218,7 +1218,6 @@ graph TD
   snellEnvelope --> binomialAmericanMarket
   statePricePricing --> binomialAmericanMarket
   productPathConditioning --> binomialAmericanMarket
-  snellEnvelope --> binomialAmericanMarket
   coinFlipMeasure --> binomialKnockInMarket
   contract --> binomialKnockInMarket
   contractValue --> binomialKnockInMarket
@@ -2689,23 +2688,6 @@ graph TD
   itoIntegralMartingale --> brownianStockPricingLaw
   martingaleRepresentation --> brownianStockPricingLaw
   vectorMartingaleLawUnique --> brownianStockPricingLaw
-  americanPrice --> bsAmericanMarket
-  americanPutValue --> bsAmericanMarket
-  brownianMotion --> bsAmericanMarket
-  brownianNaturalFiltration --> bsAmericanMarket
-  commonFiltrationItoIntegral --> bsAmericanMarket
-  continuousDoleansExponential --> bsAmericanMarket
-  contract --> bsAmericanMarket
-  contractValue --> bsAmericanMarket
-  fullHorizonItoIntegral --> bsAmericanMarket
-  gbm --> bsAmericanMarket
-  market --> bsAmericanMarket
-  pricingMeasure --> bsAmericanMarket
-  snellEnvelope --> bsAmericanMarket
-  bermudanApproximation --> bsAmericanMarket
-  blackScholesMarket --> bsAmericanMarket
-  exponentialMartingaleIndependentIncrements --> bsAmericanMarket
-  girsanovBrownianCharacterisation --> bsAmericanMarket
   admissibleGain --> bsPricingMeasureUniqueGeneral
   boundedReplication --> bsPricingMeasureUniqueGeneral
   brownianFamily --> bsPricingMeasureUniqueGeneral
@@ -3258,27 +3240,6 @@ graph TD
   feynmanKacHeatEq --> americanPutBoundaryIntegralEquation
   isometryExtension --> americanPutBoundaryIntegralEquation
   itoFormulaC2 --> americanPutBoundaryIntegralEquation
-  americanPrice --> americanPutLateMaturityConvexity
-  americanPutFreeBoundaryProblem --> americanPutLateMaturityConvexity
-  americanPutValue --> americanPutLateMaturityConvexity
-  brownianMotion --> americanPutLateMaturityConvexity
-  brownianNaturalFiltration --> americanPutLateMaturityConvexity
-  commonFiltrationItoIntegral --> americanPutLateMaturityConvexity
-  contract --> americanPutLateMaturityConvexity
-  contractValue --> americanPutLateMaturityConvexity
-  fullHorizonItoIntegral --> americanPutLateMaturityConvexity
-  localMartingale --> americanPutLateMaturityConvexity
-  market --> americanPutLateMaturityConvexity
-  pricingMeasure --> americanPutLateMaturityConvexity
-  snellEnvelope --> americanPutLateMaturityConvexity
-  americanPutBoundaryContinuous --> americanPutLateMaturityConvexity
-  americanPutOptimalExercise --> americanPutLateMaturityConvexity
-  bermudanApproximation --> americanPutLateMaturityConvexity
-  bsAmericanMarket --> americanPutLateMaturityConvexity
-  exponentialMartingaleIndependentIncrements --> americanPutLateMaturityConvexity
-  feynmanKacHeatEq --> americanPutLateMaturityConvexity
-  isometryExtension --> americanPutLateMaturityConvexity
-  itoFormulaC2 --> americanPutLateMaturityConvexity
   americanPrice --> americanPutSmoothBoundary
   americanPutFreeBoundaryProblem --> americanPutSmoothBoundary
   americanPutValue --> americanPutSmoothBoundary
@@ -3364,6 +3325,23 @@ graph TD
   fullHorizonItoIntegral --> brownianClaimReplication
   brownianClaimDisagreement --> brownianClaimReplication
   isometryExtension --> brownianClaimReplication
+  americanPrice --> bsAmericanMarket
+  americanPutValue --> bsAmericanMarket
+  brownianMotion --> bsAmericanMarket
+  brownianNaturalFiltration --> bsAmericanMarket
+  commonFiltrationItoIntegral --> bsAmericanMarket
+  continuousDoleansExponential --> bsAmericanMarket
+  contract --> bsAmericanMarket
+  contractValue --> bsAmericanMarket
+  gbm --> bsAmericanMarket
+  market --> bsAmericanMarket
+  pricingMeasure --> bsAmericanMarket
+  snellEnvelope --> bsAmericanMarket
+  bermudanApproximation --> bsAmericanMarket
+  blackScholesMarket --> bsAmericanMarket
+  bsPricingMeasureUniqueGeneral --> bsAmericanMarket
+  exponentialMartingaleIndependentIncrements --> bsAmericanMarket
+  girsanovBrownianCharacterisation --> bsAmericanMarket
   admissibleGain --> bsCallWealth
   blackScholesLaw --> bsCallWealth
   boundedReplication --> bsCallWealth
@@ -3569,6 +3547,46 @@ graph TD
   sdeUniquenessInLaw --> yamadaWatanabe
   sdeWeakSolution --> yamadaWatanabe
   isometryExtension --> yamadaWatanabe
+  americanPrice --> americanPutLateMaturityConvexity
+  americanPutFreeBoundaryProblem --> americanPutLateMaturityConvexity
+  americanPutValue --> americanPutLateMaturityConvexity
+  brownianMotion --> americanPutLateMaturityConvexity
+  brownianNaturalFiltration --> americanPutLateMaturityConvexity
+  commonFiltrationItoIntegral --> americanPutLateMaturityConvexity
+  contract --> americanPutLateMaturityConvexity
+  contractValue --> americanPutLateMaturityConvexity
+  fullHorizonItoIntegral --> americanPutLateMaturityConvexity
+  localMartingale --> americanPutLateMaturityConvexity
+  market --> americanPutLateMaturityConvexity
+  pricingMeasure --> americanPutLateMaturityConvexity
+  snellEnvelope --> americanPutLateMaturityConvexity
+  americanPutBoundaryContinuous --> americanPutLateMaturityConvexity
+  americanPutOptimalExercise --> americanPutLateMaturityConvexity
+  bermudanApproximation --> americanPutLateMaturityConvexity
+  bsAmericanMarket --> americanPutLateMaturityConvexity
+  exponentialMartingaleIndependentIncrements --> americanPutLateMaturityConvexity
+  feynmanKacHeatEq --> americanPutLateMaturityConvexity
+  isometryExtension --> americanPutLateMaturityConvexity
+  itoFormulaC2 --> americanPutLateMaturityConvexity
+  americanPrice --> crrAmericanPutLimit
+  brownianMotion --> crrAmericanPutLimit
+  brownianNaturalFiltration --> crrAmericanPutLimit
+  coinFlipMeasure --> crrAmericanPutLimit
+  commonFiltrationItoIntegral --> crrAmericanPutLimit
+  continuousDoleansExponential --> crrAmericanPutLimit
+  contract --> crrAmericanPutLimit
+  contractValue --> crrAmericanPutLimit
+  crrRiskNeutralProbability --> crrAmericanPutLimit
+  emm --> crrAmericanPutLimit
+  gbm --> crrAmericanPutLimit
+  market --> crrAmericanPutLimit
+  pricingMeasure --> crrAmericanPutLimit
+  snellEnvelope --> crrAmericanPutLimit
+  statePricePricing --> crrAmericanPutLimit
+  binomialAmericanMarket --> crrAmericanPutLimit
+  bsAmericanMarket --> crrAmericanPutLimit
+  bsPricingMeasureUniqueGeneral --> crrAmericanPutLimit
+  girsanovBrownianCharacterisation --> crrAmericanPutLimit
   compensator --> delbaenSchachermayerSigma
   densityProcess --> delbaenSchachermayerSigma
   emeryTopology --> delbaenSchachermayerSigma
@@ -4301,10 +4319,6 @@ graph TD
   propagatorNoArbitrage --> convexDecayNoManipulation
   convexOrder --> convexOrderMinimalSum
   frechetHoeffding --> convexOrderMinimalSum
-  binomialAmericanMarket --> crrAmericanPutLimit
-  bsAmericanMarket --> crrAmericanPutLimit
-  crrMarketCallLimit --> crrAmericanPutLimit
-  donskerInvariance --> crrAmericanPutLimit
   proportionalCostMarket --> davisNorman
   hjbVerificationInfiniteHorizon --> davisNorman
   mertonConsumption --> davisNorman
@@ -4764,7 +4778,7 @@ graph TD
 | `thm:attainable-claim` Attainability of a claim in a finite-state market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aattainable-claim%22%20in%3Abody) |
 | `thm:bachelier-call` Bachelier call price formula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-call%22%20in%3Abody) |
 | `thm:balancer-invariant` Balancer constant-mean AMM | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abalancer-invariant%22%20in%3Abody) |
-| `thm:binomial-american-market` The binomial American put is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
+| `thm:binomial-american-market` The binomial American price is the market's American price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-american-market%22%20in%3Abody) |
 | `thm:binomial-knock-in-market` The binomial market prices the knock-in by reflection | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinomial-knock-in-market%22%20in%3Abody) |
 | `thm:black76-caplet` Black's caplet formula, given a lognormal forward rate | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack76-caplet%22%20in%3Abody) |
 | `thm:bounded-law-complete-mixability` Complete mixability of bounded absolutely continuous laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abounded-law-complete-mixability%22%20in%3Abody) |
@@ -5044,7 +5058,6 @@ graph TD
 | `thm:brownian-price-sensitivity` Minimum hedging error as a sharp bound on changes of price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-price-sensitivity%22%20in%3Abody) |
 | `thm:brownian-second-ftap` Second fundamental theorem for prices driven by one Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-second-ftap%22%20in%3Abody) |
 | `thm:brownian-stock-pricing-law` A Brownian stock determines the terminal law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-stock-pricing-law%22%20in%3Abody) |
-| `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-pricing-measure-unique-general` Black–Scholes uniqueness for every pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-pricing-measure-unique-general%22%20in%3Abody) |
 | `thm:cashflow-stopping-cutoff-recursion` Dated cashflow valuation through a stopping time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-stopping-cutoff-recursion%22%20in%3Abody) |
 | `thm:cds-spread-exposure-correction` One-period CDS spread and the dependence correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acds-spread-exposure-correction%22%20in%3Abody) |
@@ -5102,12 +5115,12 @@ graph TD
 | `thm:american-put-boundary-convex` Convexity of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-convex%22%20in%3Abody) |
 | `thm:american-put-boundary-hypertranscendental` Hypertranscendence of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-hypertranscendental%22%20in%3Abody) |
 | `thm:american-put-boundary-integral-equation` The integral equation of the American put exercise boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-boundary-integral-equation%22%20in%3Abody) |
-| `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
 | `thm:american-put-smooth-boundary` The American put price solves the free-boundary problem with a smooth boundary | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-smooth-boundary%22%20in%3Abody) |
 | `thm:basket-call-from-covariance` A basket call priced from the covariance matrix | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abasket-call-from-covariance%22%20in%3Abody) |
 | `thm:binary-barrier-prices` The Rubinstein–Reiner binary barrier formulas are prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abinary-barrier-prices%22%20in%3Abody) |
 | `thm:black-scholes-funded-call-strip` The funded hedge of a strip of Black-Scholes calls | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-funded-call-strip%22%20in%3Abody) |
 | `thm:brownian-claim-replication` Replication at a proposed price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-claim-replication%22%20in%3Abody) |
+| `thm:bs-american-market` The Black–Scholes market's American put is the canonical American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-american-market%22%20in%3Abody) |
 | `thm:bs-call-wealth` The admissible wealth process for a Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call-wealth%22%20in%3Abody) |
 | `thm:continuous-down-out-call` The continuously monitored down-and-out Black–Scholes call | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acontinuous-down-out-call%22%20in%3Abody) |
 | `thm:dcf-miles-ezzell-continuation` The Miles–Ezzell correction on the discounted continuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adcf-miles-ezzell-continuation%22%20in%3Abody) |
@@ -5127,6 +5140,8 @@ graph TD
 | `thm:sde-solution-map` One solution map for all starts of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asde-solution-map%22%20in%3Abody) |
 | `thm:special-semimartingale` Special semimartingales and their canonical decomposition | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aspecial-semimartingale%22%20in%3Abody) |
 | `thm:yamada-watanabe` Pathwise uniqueness implies uniqueness in law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ayamada-watanabe%22%20in%3Abody) |
+| `thm:american-put-late-maturity-convexity` Strict convexity of the American put boundary beyond an explicit maturity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-late-maturity-convexity%22%20in%3Abody) |
+| `thm:crr-american-put-limit` The binomial American put converges to the American put | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
 | `thm:delbaen-schachermayer-sigma` Delbaen–Schachermayer for prices with unbounded jumps | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adelbaen-schachermayer-sigma%22%20in%3Abody) |
 | `thm:exponential-entropy-duality` Exponential hedging and the minimal entropy martingale measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aexponential-entropy-duality%22%20in%3Abody) |
 | `thm:girsanov-canonical-decomposition` The canonical decomposition after a change of measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Agirsanov-canonical-decomposition%22%20in%3Abody) |
@@ -5210,7 +5225,6 @@ graph TD
 | `thm:constrained-auxiliary-market` Portfolio constraints through auxiliary markets (Cvitanić-Karatzas) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconstrained-auxiliary-market%22%20in%3Abody) |
 | `thm:convex-decay-no-manipulation` Convex decay kernels admit no transaction-triggered manipulation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-decay-no-manipulation%22%20in%3Abody) |
 | `thm:convex-order-minimal-sum` Convex-order minimal sums | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aconvex-order-minimal-sum%22%20in%3Abody) |
-| `thm:crr-american-put-limit` The binomial American put converges to the American put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acrr-american-put-limit%22%20in%3Abody) |
 | `thm:davis-norman` Davis-Norman: the no-transaction wedge | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adavis-norman%22%20in%3Abody) |
 | `thm:deductible-optimal` Arrow's theorem: a deductible is the best contract for its price | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adeductible-optimal%22%20in%3Abody) |
 | `thm:discrete-utility-maximisation` Utility maximisation in discrete time on any probability space | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Adiscrete-utility-maximisation%22%20in%3Abody) |
