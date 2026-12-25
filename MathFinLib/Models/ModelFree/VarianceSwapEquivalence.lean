@@ -5,7 +5,6 @@ Authors: Raphael Coelho
 -/
 module
 
-public import MathFinLib.Probability.Brownian.BrownianQuadraticVariation
 public import MathFinLib.Models.Jumps.JumpDiffusionVarianceSwap
 
 /-!
@@ -23,6 +22,8 @@ values are shown to agree.
 
 ## Main definitions
 
+* `BrownianQuadraticVariation`: the hypotheses on a process `B` on real time: measurable sections
+  and Gaussian increments `B t − B s ∼ N(0, t − s)`.
 * `bsLogPrice`: the log-price `X_t = log S₀ + (r − σ²/2)t + σB_t`.
 
 ## Main results
@@ -52,6 +53,16 @@ open scoped NNReal Topology
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {B : ℝ → Ω → ℝ}
 
+/-- A process on real time with measurable sections and Gaussian increments
+`B t − B s ∼ N(0, t − s)` for `0 ≤ s ≤ t`. Neither independence of the increments nor continuity of
+the paths is asked. -/
+structure BrownianQuadraticVariation {Ω : Type*} [MeasurableSpace Ω]
+    (μ : Measure Ω) (B : ℝ → Ω → ℝ) : Prop where
+  measurable : ∀ t : ℝ, Measurable (B t)
+  gaussian_increments : ∀ ⦃s t : ℝ⦄, 0 ≤ s → s ≤ t →
+    ∃ v : NNReal, (v : ℝ) = t - s ∧
+      Measure.map (fun ω ↦ B t ω - B s ω) μ = gaussianReal 0 v
+
 /-- BS log-price process: `X_t(ω) = log S_0 + (r − σ²/2)·t + σ · B_t(ω)`. -/
 noncomputable def bsLogPrice (S_0 r σ : ℝ) (B : ℝ → Ω → ℝ) (t : ℝ) (ω : Ω) : ℝ :=
   Real.log S_0 + (r - σ ^ 2 / 2) * t + σ * B t ω
@@ -70,7 +81,7 @@ theorem expected_bsLogPrice_equipartition_sum
     obtain ⟨v, hv, hmap⟩ := hB.gaussian_increments s.coe_nonneg (NNReal.coe_le_coe.2 hst)
     have hv' : v = t - s := NNReal.eq (by rw [hv, NNReal.coe_sub hst])
     have hinc : HasLaw (fun ω ↦ B t ω - B s ω) (gaussianReal 0 v) μ :=
-      ⟨(hB.measurable_increment s t).aemeasurable, hmap⟩
+      ⟨((hB.measurable t).sub (hB.measurable s)).aemeasurable, hmap⟩
     have h := gaussianReal_const_add (gaussianReal_const_mul hinc σ)
       ((r - σ ^ 2 / 2) * ((t : ℝ) - s))
     rw [mul_zero, zero_add, hv'] at h

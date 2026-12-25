@@ -73,9 +73,9 @@ choosing `B`, `N` and reading off the density.
 * `MathFinLib.changeOfNumeraire_setIntegral_eq` — the **dynamic** change of numéraire: if
   `t ↦ (B₀/N₀)(X_t/B_t)` and `t ↦ (B₀/N₀)(N_t/B_t)` are `Q`-martingales (and the mixed product is
   integrable) then `X/N` has the set-integral martingale property under `Q^N`. Obtained by
-  instantiating the Bayes engine `changeOfMeasure_setIntegral_eq` at density process
-  `Z_t = (N_t·B₀)/(N₀·B_t)` and payoff `D_t = X_t/N_t` — wiring the numéraire seam to the Girsanov
-  engine.
+  instantiating the Bayes engine `changeOfMeasure_setIntegral_eq_of_ae_martingale` at density
+  process `Z_t = (N_t·B₀)/(N₀·B_t)` and payoff `D_t = X_t/N_t` — wiring the numéraire seam to the
+  Girsanov engine.
 
 ## References
 
@@ -273,7 +273,7 @@ claim `t ↦ (B₀/N₀)(X_t/B_t)` is a `Q`-martingale (`hXB`), then `X/N` has t
 `Q^N = Q.withDensity((N_T·B₀)/(N₀·B_T))`: for `s ≤ t ≤ T` and `A ∈ 𝓕_s`, the
 `Q^N`-integrals of `X_t/N_t` and `X_s/N_s` over `A` agree.
 
-This is the **Bayes engine** `changeOfMeasure_setIntegral_eq` instantiated at the
+This is the **Bayes engine** `changeOfMeasure_setIntegral_eq_of_ae_martingale` instantiated at the
 density process `Z_t = (N_t·B₀)/(N₀·B_t)` and payoff process `D_t = X_t/N_t`, whose
 product `Z_t·D_t = (B₀/N₀)(X_t/B_t)` is exactly `hXB` (the `N_t` cancels). It wires the
 change-of-numéraire seam to the Girsanov change-of-measure engine. The tilted measure
@@ -313,8 +313,9 @@ theorem changeOfNumeraire_setIntegral_eq (T : ℝ≥0)
       field_simp [hN0.ne', (hNpos u ω).ne', (hBpos u ω).ne']
     rw [hfeq]; exact hXB
   -- Instantiate the Bayes engine at `Z_t = (N_t·B₀)/(N₀·B_t)`, `D_t = X_t/N_t`.
-  exact changeOfMeasure_setIntegral_eq (Z := fun u ω ↦ N u ω * B0 / (N0 * B u ω))
-    (D := fun u ω ↦ X u ω / N u ω) T hZmeasT hZpos hDsm hZ hZD hmix hst htT hA
+  exact changeOfMeasure_setIntegral_eq_of_ae_martingale
+    (Z := fun u ω ↦ N u ω * B0 / (N0 * B u ω)) (D := fun u ω ↦ X u ω / N u ω) T hZmeasT hZpos
+    hDsm hZ hZD (fun _ _ ↦ Filter.EventuallyEq.rfl) hmix hst htT hA
 
 end Dynamic
 

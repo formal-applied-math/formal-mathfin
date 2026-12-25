@@ -204,7 +204,6 @@ public import MathFinLib.Probability.Brownian.LevyCharacterization
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovConstantTheta
 public import MathFinLib.Probability.Brownian.Girsanov.SimpleDoleansExponential
 public import MathFinLib.Probability.Brownian.Girsanov.GirsanovSimpleTheta
-public import MathFinLib.Probability.Brownian.BrownianQuadraticVariation
 -- The uniform partition of [0, T] (and [s, t]): the one equipartition of the Itô stack
 public import MathFinLib.Probability.Brownian.UnifPart
 public import MathFinLib.Probability.Brownian.QuadraticVariationL2
