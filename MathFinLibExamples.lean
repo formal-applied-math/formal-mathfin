@@ -6,6 +6,7 @@ Authors: Raphael Coelho
 module
 
 public import MathFinLibExamples.Applications.AmericanPutHedge
+public import MathFinLibExamples.Applications.AmericanPutOnTree
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
@@ -148,6 +149,8 @@ Each application states what the library supplies and what it does not.
   Kelly, variance swap) restated in a few lines each.
 * `Applications.AmericanPutHedge`: least hedging capital for a two-step put with early exercise
   and the value of restricting the exercise dates.
+* `Applications.AmericanPutOnTree`: the value of early exercise of a put read from a fine
+  Cox–Ross–Rubinstein tree is positive and hardly more than the interest on the strike.
 * `Applications.Attainability`: prices a call on a three-state stock and recovers replication of
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
