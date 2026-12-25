@@ -5073,10 +5073,6 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.almgrenChrissPath_satisfies_EL
 
-/-- info: 'MathFinLib.am_gm_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.am_gm_two
-
 /-- info: 'MathFinLib.americanCallPrice_eq_binomialPrice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.americanCallPrice_eq_binomialPrice
@@ -5108,10 +5104,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.asianGeom_driver_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.asianGeom_driver_hasLaw
-
-/-- info: 'MathFinLib.asian_payoff_geom_le_arith_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.asian_payoff_geom_le_arith_two
 
 /-- info: 'MathFinLib.asrfQuantile_tendsto_pi_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
@@ -7100,10 +7092,6 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.geomAsianN_driver_hasLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.geomAsianN_driver_hasLaw
-
-/-- info: 'MathFinLib.geom_mean_le_arith_mean_n' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms MathFinLib.geom_mean_le_arith_mean_n
 
 /-- info: 'MathFinLib.gevCDF_max_stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
