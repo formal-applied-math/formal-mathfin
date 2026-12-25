@@ -21,9 +21,9 @@ different level, the trigger `K₂`. A compound option is the right to buy or se
 of maturity `T₂` for `K₁` at an earlier date `T₁`. This file prices both in the Black–Scholes market
 under every pricing measure, on an asset with a constant dividend yield.
 
-The gap option is an asset-or-nothing digital less `K₁` cash-or-nothing digitals, both at the
-trigger, so its price is the Black–Scholes formula with `d₁` and `d₂` at `K₂` and the cash leg at
-`K₁`.
+The gap call is an asset-or-nothing digital less `K₁` cash-or-nothing digitals, and the gap put is
+the opposite difference of the put digitals, all at the trigger. So each price is the Black–Scholes
+formula with `d₁` and `d₂` at `K₂` and the cash leg at `K₁`.
 
 The compound option is exercised when the price at `T₁` is on one side of the critical price `L`, at
 which the underlying option is worth `K₁`. On that event, which is known at `T₁`, the value of the

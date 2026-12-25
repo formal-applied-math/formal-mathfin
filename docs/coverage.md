@@ -527,8 +527,8 @@ price of the underlying option. That price is its conditional value
 option (`compoundOption_payoff_ae_eq_priceAt`), under a pricing measure up to `T₂`.
 
 The [instalment example](../MathFinLibExamples/Applications/InstalmentCall.lean) shows that a call
-paid in two instalments, the second optional, never costs less than the call:
-the excess is the price of the put on it.
+paid in two instalments, the second optional, has a first instalment plus discounted second
+instalment never less than the price of the call: the excess is the price of the put on it.
 
 Not proved: that an underlying put has a critical price, which needs a first strike below the
 discounted second one, and the identification with `Market.priceAt` when there are dividends.
