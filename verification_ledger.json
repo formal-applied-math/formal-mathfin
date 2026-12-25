@@ -4899,9 +4899,9 @@
     "mf-fx-premium-included-delta": {
       "benchmark_file": "volatility_smile.json",
       "date": "2026-12-25",
-      "elapsed_s": 2.3,
-      "input_hash": "3adbbee25ac533ed9ae31675ed4f0c79674d991d88161da5d63fca8f4c8b0112",
-      "verified_at_commit": "2a56b0927"
+      "elapsed_s": 2.4,
+      "input_hash": "b21e15063ba544fd296e6099e3641c380d5327049b017f2c4255668ae365350e",
+      "verified_at_commit": "4a7fc9c7e"
     },
     "mf-fx-smile-quotes": {
       "benchmark_file": "volatility_smile.json",
