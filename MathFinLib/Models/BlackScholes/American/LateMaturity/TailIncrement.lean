@@ -107,7 +107,8 @@ private theorem tailTimeIncrement_equation {k h δ x t : ℝ} (hk : 0 < k)
   rw [hsecond]
   unfold canonicalTimeIncrement
   rw [deriv_fun_sub (Hyper.weak_differentiable hk hh
-    (add_pos_of_pos_of_nonneg ht hδ) x) (Hyper.weak_differentiable hk hh ht x)]
+    (Real.toNNReal_pos.mpr (add_pos_of_pos_of_nonneg ht hδ)) x)
+    (Hyper.weak_differentiable hk hh (Real.toNNReal_pos.mpr ht) x)]
   rw [deriv_fun_sub hdt hd0,
     deriv_comp_add_const (f := fun s : ℝ => canonicalPrice k h x s.toNNReal),
     canonicalPrice_continuation_pde hk.le hz1,canonicalPrice_continuation_pde hk.le hz0]

@@ -14,8 +14,7 @@ The deficit `exp (m (x - d)) (P∞ x - P x t)` compares the canonical put price 
 stationary put tail `P∞ = stationaryPutTail m d`. When `m` solves
 `k + (k - h - 1) m - m² = 0`, multiplication by `exp (m (x - d))` removes the killing term: in
 the continuation region the deficit solves a heat equation with drift `k - h - 1 - 2 m` and no
-zeroth-order term. Under the perpetual-put conditions on `m` and `d` it is nonnegative for all
-`t ≥ 0`.
+zeroth-order term. Under the perpetual-put conditions on `m` and `d` it is nonnegative.
 
 ## Main definitions
 
@@ -25,7 +24,7 @@ zeroth-order term. Under the perpetual-put conditions on `m` and `d` it is nonne
 
 * `deficit_continuous`: the deficit is jointly continuous.
 * `deficit_nonneg`: for `k > 0`, `h ≥ 0`, `m > 0` with `k + (k - h - 1) m - m² = 0`, `d < 0`
-  with `exp d = m / (1 + m)`, and `t ≥ 0`, the deficit is nonnegative.
+  and `exp d = m / (1 + m)`, the deficit is nonnegative.
 * `deficit_smooth`: the deficit is `C²` at each point of the continuation region.
 * `deficit_eq`: the deficit equals `(1 - exp d) - exp (m (x - d)) P x t`.
 * `deficit_pde`: in the continuation region, `∂ₜ D = ∂ₓₓ D + (k - h - 1 - 2 m) ∂ₓ D`.
@@ -58,11 +57,12 @@ theorem deficit_continuous {k h m d : ℝ} (hk : 0 < k) :
     (Continuous.sub (by fun_prop) (canonicalPrice_clamped_continuous hk.le))
 
 theorem deficit_nonneg {k h m d x t : ℝ} (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < m)
-    (he : k+(k-h-1)*m-m^2=0) (hd0 : d < 0) (hd : Real.exp d = m/(1+m)) (ht : 0 ≤ t) :
+    (he : k+(k-h-1)*m-m^2=0) (hd0 : d < 0) (hd : Real.exp d = m/(1+m)) :
     0 ≤ deficit k h m d x t := by
   apply mul_nonneg (Real.exp_pos _).le
-  exact sub_nonneg.mpr ((canonicalPrice_le_stationaryPutCap hk hh hm hd0 hd he.ge x ht).trans
-    (stationaryPutCap_le_tail hm hd x))
+  exact sub_nonneg.mpr
+    ((canonicalPrice_le_stationaryPutCap hk hh hm hd0 hd he.ge x t.toNNReal).trans
+      (stationaryPutCap_le_tail hm hd x))
 
 theorem deficit_smooth {k h m d x t : ℝ} (hk : 0 < k)
     (hz : (x,t) ∈ canonicalContinuationRegion k h) :

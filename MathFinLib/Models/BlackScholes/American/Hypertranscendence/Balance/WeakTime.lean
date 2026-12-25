@@ -27,7 +27,7 @@ smoothness of the boundary.
   `Real.exp (-s * T) * premium(T) - premium(0)`, where the premium is
   `canonicalIntrinsicPremium k h x`.
 * `weak_time_unweighted`: the integral over `[0, T]` of the time derivative of
-  `canonicalPrice k h x` equals its increment.
+  `t ↦ canonicalPrice k h x t.toNNReal` equals its increment.
 
 ## References
 
@@ -48,9 +48,10 @@ open scoped Topology
 
 variable {k h T : ℝ}
 
-/-- For `k > 0` and `T > 0`, the time derivative of `canonicalPrice k h x` minus `s` times the
-intrinsic premium, integrated over `[0, T]` against `Real.exp (-s * t)`, equals the weighted
-premium increment `Real.exp (-s * T) * premium(T) - premium(0)`. -/
+/-- For `k > 0` and `T > 0`, the time derivative of
+`t ↦ canonicalPrice k h x t.toNNReal` minus `s` times the intrinsic premium, integrated over
+`[0, T]` against `Real.exp (-s * t)`, equals the weighted premium increment
+`Real.exp (-s * T) * premium(T) - premium(0)`. -/
 theorem weak_time (hk : 0 < k) (hT : 0 < T) (x s : ℝ) :
     (∫ t in (0:ℝ)..T, Real.exp (-s*t) *
       (deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t -
@@ -68,8 +69,9 @@ theorem weak_time (hk : 0 < k) (hT : 0 < T) (x s : ℝ) :
     (f := fun u : ℝ => (x,u)) t (by fun_prop)
 
 /-- For `k > 0` and `T > 0`, the integral over `[0, T]` of the time derivative of
-`canonicalPrice k h x` equals `canonicalPrice k h x T.toNNReal - canonicalPrice k h x 0`,
-including at log-spots that move from exercise into continuation. -/
+`t ↦ canonicalPrice k h x t.toNNReal` equals
+`canonicalPrice k h x T.toNNReal - canonicalPrice k h x 0`, including at log-spots that move
+from exercise into continuation. -/
 theorem weak_time_unweighted (hk : 0 < k) (hT : 0 < T) (x : ℝ) :
     (∫ t in (0:ℝ)..T, deriv (fun t : ℝ => canonicalPrice k h x t.toNNReal) t) =
       canonicalPrice k h x T.toNNReal - canonicalPrice k h x 0 := by

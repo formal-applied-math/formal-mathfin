@@ -13,7 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Prod
 /-! # Fubini step for the weighted balance identity
 
 For `k > 0`, `T > 0` and `d ≤ L`, suppose that for every log-spot `x` the time derivative of
-`canonicalPrice k h x` integrates over `[0, T]` to its increment, and that the
+`t ↦ canonicalPrice k h x t.toNNReal` integrates over `[0, T]` to its increment, and that the
 `Real.exp (-s * t)`-weighted identity for the intrinsic premium holds on `[0, T]`. This module
 integrates these one-dimensional identities over the strip `[d, L] × [0, T]` with the weight
 `Real.exp (-l * x)` and exchanges the order of integration. The time derivative of the price is

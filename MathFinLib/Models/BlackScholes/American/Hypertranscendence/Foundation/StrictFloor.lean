@@ -46,7 +46,7 @@ variable {k h m d a t : ℝ}
 
 private theorem deficit_spread (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < m)
     (he : k+(k-h-1)*m-m^2=0) (hd0 : d < 0) (hd : Real.exp d = m/(1+m))
-    (ha : 0 ≤ a) (hat : a < t) {l y : ℝ} (hl : l < 1) (hy : l < y)
+    (hat : a < t) {l y : ℝ} (hl : l < 1) (hy : l < y)
     (hstrip : ∀ x s, l < x → a < s → (x,s) ∈ canonicalContinuationRegion k h)
     (hseed : 0 < deficit k h m d 1 a) : 0 < deficit k h m d y t :=
   positive_later_of_positive_point (U := deficit k h m d) (D := fun _ _ => k-h-1-2*m)
@@ -54,7 +54,7 @@ private theorem deficit_spread (hk : 0 < k) (hh : 0 ≤ h) (hm : 0 < m)
     (fun x s hx hs _ => deficit_smooth hk (hstrip x s hx hs))
     (fun x s hx hs _ => deficit_pde hk he (hstrip x s hx hs))
     (fun _ _ _ _ _ => le_refl _)
-    (fun _ _ _ hs _ => deficit_nonneg hk hh hm he hd0 hd (ha.trans hs)) hseed
+    (fun _ _ _ _ _ => deficit_nonneg hk hh hm he hd0 hd) hseed
 
 theorem stock_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     floorBoundary k h < canonicalStockBoundary k h t := by
@@ -70,7 +70,7 @@ theorem stock_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
       max_eq_right (sub_nonpos.mpr (Real.one_le_exp_iff.mpr zero_le_one)),mul_zero,sub_zero]
     exact sub_pos.mpr (Real.exp_lt_one_iff.mpr hd0)
   have hpos : 0 < deficit k h m d 1 t := by
-    apply deficit_spread hk hh hm he hd0 hd le_rfl ht one_pos one_pos _ hseed
+    apply deficit_spread hk hh hm he hd0 hd ht one_pos one_pos _ hseed
     intro x s hx hs
     rw [canonicalContinuationRegion_eq hk.le]
     exact ⟨hs,(canonicalStockBoundary_lt_one hk.le hs).trans (Real.one_lt_exp_iff.mpr hx)⟩
@@ -81,14 +81,14 @@ theorem stock_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     refine ⟨ht.trans hs, ((canonicalStockBoundary_antitone hk.le hs.le).trans hle).trans_lt ?_⟩
     exact (Real.exp_log (floor_pos hk h)).symm.trans_lt (Real.exp_lt_exp.mpr hx)
   have hpositive (x s : ℝ) (hx : d < x) (hs : t < s) : 0 < deficit k h m d x s :=
-    deficit_spread hk hh hm he hd0 hd ht.le hs (hd0.trans one_pos) hx hstrip hpos
+    deficit_spread hk hh hm he hd0 hd hs (hd0.trans one_pos) hx hstrip hpos
   obtain ⟨c,hc,hl⟩ := slanted_hopf (U := deficit k h m d) (d := d) (D := k-h-1-2*m)
     (show t+1 < t+2 by linarith) (deficit_continuous hk)
     (fun x s hx hs _ => deficit_smooth hk (hstrip x s hx (by linarith)))
     (fun x s hx hs _ => deficit_pde hk he (hstrip x s hx (by linarith)))
     (fun x s hx hs _ => hpositive x s hx (by linarith))
-    (deficit_nonneg hk hh hm he hd0 hd (by linarith))
-  exact no_linear_deficit (h := h) (t := t+2) hk hm hd hc hl
+    (deficit_nonneg hk hh hm he hd0 hd)
+  exact no_linear_deficit (h := h) (T := (t+2).toNNReal) hk hm hd hc hl
 
 theorem log_floor_strict (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     Real.log (floorBoundary k h) < canonicalLogBoundary k h t :=

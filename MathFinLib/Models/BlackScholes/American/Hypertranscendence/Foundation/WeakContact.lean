@@ -232,19 +232,21 @@ theorem weak_deriv_exercise {k h x t : ℝ} (hk : 0 < k)
     filter_upwards [Iio_mem_nhds hx] with y hy
     exact weak_exercise_value hk hh ht (le_of_lt hy)
 
-theorem weak_differentiable {k h t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (ht : 0 < t) (x : ℝ) :
-    DifferentiableAt ℝ (fun y => canonicalPrice k h y t.toNNReal) x := by
-  rcases le_or_gt x (canonicalLogBoundary k h t) with hx | hx
+theorem weak_differentiable {k h : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hT : 0 < T) (x : ℝ) :
+    DifferentiableAt ℝ (fun y => canonicalPrice k h y T) x := by
+  have ht : (0 : ℝ) < T := hT
+  rw [← Real.toNNReal_coe (r := T)]
+  rcases le_or_gt x (canonicalLogBoundary k h T) with hx | hx
   · exact (weak_deriv_exercise hk hh ht hx).differentiableAt
   · apply canonicalPrice_differentiableAt_continuation hk.le ht
     rw [← weak_exp_boundary hk hh ht]
     exact Real.exp_lt_exp.mpr hx
 
-private theorem weak_stock_differentiable {k h S t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (ht : 0 < t) (hS : 0 < S) :
-    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R t.toNNReal) S := by
-  have hc := (weak_differentiable hk hh ht (Real.log S)).hasDerivAt.comp S
+private theorem weak_stock_differentiable {k h S : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hT : 0 < T) (hS : 0 < S) :
+    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R T) S := by
+  have hc := (weak_differentiable hk hh hT (Real.log S)).hasDerivAt.comp S
     (Real.hasDerivAt_log hS.ne')
   apply (hc.congr_of_eventuallyEq ?_).differentiableAt
   filter_upwards [Ioi_mem_nhds hS] with R hR
@@ -256,14 +258,14 @@ private theorem weak_stock_gradient {k h S t : ℝ} (hk : 0 < k)
       (S,t) :=
   continuousAt_deriv_convex_slices
     (fun t _ => canonicalStockPrice_convexOn hk.le t.toNNReal)
-    (fun _ _ hS ht => weak_stock_differentiable hk hh ht hS)
+    (fun _ _ hS ht => weak_stock_differentiable hk hh (Real.toNNReal_pos.mpr ht) hS)
     (fun _ _ hS _ => canonicalStockPrice_continuousAt hk.le hS) hS ht
 
-private theorem weak_stock_chain {k h x t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (ht : 0 < t) :
-    deriv (fun y => canonicalPrice k h y t.toNNReal) x =
-      deriv (fun S => canonicalStockPrice k h S t.toNNReal) (Real.exp x)*Real.exp x :=
-  ((weak_stock_differentiable hk hh ht (Real.exp_pos x)).hasDerivAt.comp x
+private theorem weak_stock_chain {k h x : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hT : 0 < T) :
+    deriv (fun y => canonicalPrice k h y T) x =
+      deriv (fun S => canonicalStockPrice k h S T) (Real.exp x)*Real.exp x :=
+  ((weak_stock_differentiable hk hh hT (Real.exp_pos x)).hasDerivAt.comp x
     (Real.hasDerivAt_exp x)).deriv
 
 private theorem weak_price_gradient {k h x t : ℝ} (hk : 0 < k)
@@ -276,14 +278,14 @@ private theorem weak_price_gradient {k h x t : ℝ} (hk : 0 < k)
   have he : ContinuousAt (fun z : ℝ × ℝ => Real.exp z.1) (x,t) := by fun_prop
   apply (hg.mul he).congr_of_eventuallyEq
   filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz
-  exact weak_stock_chain hk hh hz
+  exact weak_stock_chain hk hh (Real.toNNReal_pos.mpr hz)
 
 theorem weak_premium_deriv {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (ht : 0 < t) :
     deriv (fun y => canonicalIntrinsicPremium k h y t) x =
       deriv (fun y => canonicalPrice k h y t.toNNReal) x + Real.exp x := by
   unfold canonicalIntrinsicPremium
-  rw [deriv_fun_sub (weak_differentiable hk hh ht x)
+  rw [deriv_fun_sub (weak_differentiable hk hh (Real.toNNReal_pos.mpr ht) x)
     ((Real.hasDerivAt_exp x).const_sub 1).differentiableAt]
   simp only [deriv_const_sub',Real.deriv_exp,sub_neg_eq_add]
 
@@ -320,12 +322,13 @@ theorem weak_continuation_slope {k h x t : ℝ} (hk : 0 < k)
   have hstrict : 1-Real.exp x < canonicalStockPrice k h (Real.exp x) t.toNNReal :=
     (le_max_left _ _).trans_lt ((canonicalPrice_strict_continuation_iff hk.le x ht).mpr hBS)
   have hsec := (canonicalStockPrice_convexOn (h := h) hk.le t.toNNReal).slope_le_deriv hB.le
-    (Real.exp_pos x).le hBS (weak_stock_differentiable hk hh ht (Real.exp_pos x))
+    (Real.exp_pos x).le hBS
+    (weak_stock_differentiable hk hh (Real.toNNReal_pos.mpr ht) (Real.exp_pos x))
   have hsecpos : -1 < slope (fun S => canonicalStockPrice k h S t.toNNReal) B (Real.exp x) := by
     simp only [slope,vsub_eq_sub,smul_eq_mul,← div_eq_inv_mul,hcontact]
     apply (lt_div_iff₀ (sub_pos.mpr hBS)).mpr
     linarith
-  rw [weak_stock_chain hk hh ht]
+  rw [weak_stock_chain hk hh (Real.toNNReal_pos.mpr ht)]
   have he := mul_lt_mul_of_pos_right (hsecpos.trans_le hsec) (Real.exp_pos x)
   simpa only [neg_one_mul] using he
 
@@ -339,7 +342,7 @@ theorem weak_gradient_bounds (hk : 0 < k) (hh : 0 ≤ h) (ht : 0 < t) :
     0 ≤ deriv (fun y => canonicalIntrinsicPremium k h y t) x ∧
       deriv (fun y => canonicalIntrinsicPremium k h y t) x ≤ Real.exp x := by
   rw [weak_premium_deriv hk hh ht]
-  refine ⟨?_,add_le_of_nonpos_left (canonicalPrice_antitone_spatial hk.le t).deriv_nonpos⟩
+  refine ⟨?_,add_le_of_nonpos_left (canonicalPrice_antitone_spatial hk.le t.toNNReal).deriv_nonpos⟩
   rcases le_or_gt x (canonicalLogBoundary k h t) with hx | hx
   · rw [(weak_deriv_exercise hk hh ht hx).deriv,neg_add_cancel]
   · linarith only [weak_continuation_slope hk hh ht hx]

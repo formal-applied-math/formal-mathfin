@@ -41,7 +41,8 @@ theorem canonicalIntrinsicPremium_spatial_deriv {k h x t : ℝ} (hk : 0 < k)
     deriv (fun y ↦ canonicalIntrinsicPremium k h y t) x =
       deriv (fun y ↦ canonicalPrice k h y t.toNNReal) x + Real.exp x := by
   unfold canonicalIntrinsicPremium
-  rw [deriv_fun_sub (canonicalPrice_differentiableAt_spatial hk hh hhk ht x)
+  rw [deriv_fun_sub
+    (canonicalPrice_differentiableAt_spatial hk hh hhk (Real.toNNReal_pos.mpr ht) x)
     ((Real.hasDerivAt_exp x).const_sub 1).differentiableAt]
   simp only [deriv_const_sub',Real.deriv_exp,sub_neg_eq_add]
 
@@ -86,7 +87,7 @@ theorem canonicalIntrinsicPremium_hasFDerivAt_contact {k h t : ℝ} (hk : 0 < k)
     exact canonicalIntrinsicPremium_boundary_zero hk hh hhk hs
   · filter_upwards [Ioi_mem_nhds ht] with s hs
     intro x
-    exact (canonicalPrice_differentiableAt_spatial hk hh hhk hs x).sub
+    exact (canonicalPrice_differentiableAt_spatial hk hh hhk (Real.toNNReal_pos.mpr hs) x).sub
       ((Real.hasDerivAt_exp x).const_sub 1).differentiableAt
   · exact canonicalIntrinsicPremium_gradient_continuousAt hk hh hhk ht
   · exact canonicalIntrinsicPremium_boundary_deriv_zero hk hh hhk ht

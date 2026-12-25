@@ -11,7 +11,7 @@ public import MathFinLib.Models.BlackScholes.American.Stopping.Smoothness.TimeIn
 /-!
 # Spatial monotonicity of the actual stopping price
 
-For the normalized American put with `0 ≤ k`, the price at a fixed time is antitone in the
+For the normalized American put with `0 ≤ k`, the price at a fixed horizon is antitone in the
 log-spot.
 
 ## Main results
@@ -36,14 +36,14 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped Topology NNReal
 
-theorem canonicalPrice_antitone_spatial {k h : ℝ} (hk : 0 ≤ k) (t : ℝ) :
-    Antitone (fun x => canonicalPrice k h x t.toNNReal) := by
+theorem canonicalPrice_antitone_spatial {k h : ℝ} (hk : 0 ≤ k) (T : ℝ≥0) :
+    Antitone (fun x => canonicalPrice k h x T) := by
   let μ := completedMeasure gaussianLimit
   letI : MeasurableSpace (ℝ≥0 → ℝ) := completedMeasurableSpace gaussianLimit
   intro x y hxy
   simp only [canonicalPrice_eq_brownianUsualAmericanPut]
   exact value_antitone_spot (P := μ) (𝓕 := brownianUsualFiltration) (q := h) (σ := Real.sqrt 2)
-    (T := t.toNNReal) brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk
+    (T := T) brownian_completed_measurable (by norm_num : (0 : ℝ) ≤ 1) hk
     (Real.exp_pos x).le (Real.exp_pos y).le (Real.exp_le_exp.mpr hxy)
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

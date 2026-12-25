@@ -22,8 +22,9 @@ differentiability of the free boundary.
 * `canonicalPrice_hasDerivAt_boundary`, `canonicalPrice_hasDerivAt_exercise`: under the same
   hypotheses, the price has spatial derivative `-exp x` at the log boundary and at every point of
   the exercise side.
-* `canonicalPrice_differentiableAt_spatial`, `canonicalStockPrice_differentiableAt_spatial`: under
-  the same hypotheses, the price is spatially differentiable at every `x` (every `S > 0`).
+* `canonicalPrice_differentiableAt_spatial`, `canonicalStockPrice_differentiableAt_spatial`: for
+  `0 < k`, `0 ≤ h ≤ k` and a horizon `T > 0`, the price is spatially differentiable at every `x`
+  (every `S > 0`).
 * `canonicalStockPrice_continuousAt`: for `0 ≤ k` and `S > 0`, the stock price is jointly
   continuous at `(S, t)`.
 * `canonicalPrice_spatial_deriv_eq_stock`: the log derivative is the stock derivative at `exp x`
@@ -43,7 +44,7 @@ MSC 91G20, JEL G13
 namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter Boundary
-open scoped Topology
+open scoped NNReal Topology
 
 theorem canonicalPrice_exercise_value {k h x t : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t)
@@ -79,19 +80,21 @@ theorem canonicalPrice_hasDerivAt_exercise {k h x t : ℝ} (hk : 0 < k)
     filter_upwards [Iio_mem_nhds hx] with y hy
     exact canonicalPrice_exercise_value hk hh hhk ht (le_of_lt hy)
 
-theorem canonicalPrice_differentiableAt_spatial {k h t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) (x : ℝ) :
-    DifferentiableAt ℝ (fun y => canonicalPrice k h y t.toNNReal) x := by
-  rcases le_or_gt x (canonicalLogBoundary k h t) with hx | hx
+theorem canonicalPrice_differentiableAt_spatial {k h : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hhk : h ≤ k) (hT : 0 < T) (x : ℝ) :
+    DifferentiableAt ℝ (fun y => canonicalPrice k h y T) x := by
+  have ht : (0 : ℝ) < T := hT
+  rw [← Real.toNNReal_coe (r := T)]
+  rcases le_or_gt x (canonicalLogBoundary k h T) with hx | hx
   · exact (canonicalPrice_hasDerivAt_exercise hk hh hhk ht hx).differentiableAt
   · apply canonicalPrice_differentiableAt_continuation hk.le ht
     rw [← exp_canonicalLogBoundary hk hh hhk ht.le]
     exact Real.exp_lt_exp.mpr hx
 
-theorem canonicalStockPrice_differentiableAt_spatial {k h S t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) (hS : 0 < S) :
-    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R t.toNNReal) S := by
-  have hc := (canonicalPrice_differentiableAt_spatial hk hh hhk ht (Real.log S)).hasDerivAt.comp S
+theorem canonicalStockPrice_differentiableAt_spatial {k h S : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hhk : h ≤ k) (hT : 0 < T) (hS : 0 < S) :
+    DifferentiableAt ℝ (fun R => canonicalStockPrice k h R T) S := by
+  have hc := (canonicalPrice_differentiableAt_spatial hk hh hhk hT (Real.log S)).hasDerivAt.comp S
     (Real.hasDerivAt_log hS.ne')
   apply (hc.congr_of_eventuallyEq ?_).differentiableAt
   filter_upwards [Ioi_mem_nhds hS] with R hR
@@ -113,14 +116,15 @@ theorem canonicalStockPrice_gradient_continuousAt {k h S t : ℝ} (hk : 0 < k)
       (S,t) :=
   continuousAt_deriv_convex_slices
     (fun t _ => canonicalStockPrice_convexOn hk.le t.toNNReal)
-    (fun _ _ hS ht => canonicalStockPrice_differentiableAt_spatial hk hh hhk ht hS)
+    (fun _ _ hS ht =>
+      canonicalStockPrice_differentiableAt_spatial hk hh hhk (Real.toNNReal_pos.mpr ht) hS)
     (fun _ _ hS _ => canonicalStockPrice_continuousAt hk.le hS) hS ht
 
-theorem canonicalPrice_spatial_deriv_eq_stock {k h x t : ℝ} (hk : 0 < k)
-    (hh : 0 ≤ h) (hhk : h ≤ k) (ht : 0 < t) :
-    deriv (fun y => canonicalPrice k h y t.toNNReal) x =
-      deriv (fun S => canonicalStockPrice k h S t.toNNReal) (Real.exp x)*Real.exp x :=
-  ((canonicalStockPrice_differentiableAt_spatial hk hh hhk ht (Real.exp_pos x)).hasDerivAt.comp x
+theorem canonicalPrice_spatial_deriv_eq_stock {k h x : ℝ} {T : ℝ≥0} (hk : 0 < k)
+    (hh : 0 ≤ h) (hhk : h ≤ k) (hT : 0 < T) :
+    deriv (fun y => canonicalPrice k h y T) x =
+      deriv (fun S => canonicalStockPrice k h S T) (Real.exp x)*Real.exp x :=
+  ((canonicalStockPrice_differentiableAt_spatial hk hh hhk hT (Real.exp_pos x)).hasDerivAt.comp x
     (Real.hasDerivAt_exp x)).deriv
 
 /-- Joint continuity holds across the free boundary, not just along a fixed
@@ -135,6 +139,6 @@ theorem canonicalPrice_gradient_continuousAt {k h x t : ℝ} (hk : 0 < k)
   have he : ContinuousAt (fun z : ℝ × ℝ => Real.exp z.1) (x,t) := by fun_prop
   apply (hg.mul he).congr_of_eventuallyEq
   filter_upwards [continuousAt_snd.preimage_mem_nhds (Ioi_mem_nhds ht)] with z hz
-  exact canonicalPrice_spatial_deriv_eq_stock hk hh hhk hz
+  exact canonicalPrice_spatial_deriv_eq_stock hk hh hhk (Real.toNNReal_pos.mpr hz)
 
 end MathFinLib.BlackScholes.AmericanPut.Stopping

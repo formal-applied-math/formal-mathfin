@@ -73,7 +73,7 @@ private theorem dilation_deriv {k h ρ x t : ℝ} (hk : 0 < k)
         deriv (fun y => canonicalIntrinsicPremium k h y t) x := by
   have hd (y s : ℝ) (hs : 0 < s) : DifferentiableAt ℝ
       (fun z => canonicalIntrinsicPremium k h z s) y :=
-    (weak_differentiable hk hh hs y).sub
+    (weak_differentiable hk hh (Real.toNNReal_pos.mpr hs) y).sub
       ((Real.hasDerivAt_exp y).const_sub 1).differentiableAt
   have hscaled := (hd (ρ*x) (ρ^2*t) (by positivity)).hasDerivAt.comp x
     ((hasDerivAt_id x).const_mul ρ)
@@ -105,7 +105,7 @@ private theorem dilation_max_continuation {k h ρ x t : ℝ}
   have hx : x < 0 := he.trans_lt (weak_log_neg hk hh ht)
   have hd (s : ℝ) (hs : 0 < s) (y : ℝ) : DifferentiableAt ℝ
       (fun z => canonicalIntrinsicPremium k h z s) y :=
-    (weak_differentiable hk hh hs y).sub
+    (weak_differentiable hk hh (Real.toNNReal_pos.mpr hs) y).sub
       ((Real.hasDerivAt_exp y).const_sub 1).differentiableAt
   have hW : DifferentiableAt ℝ (fun y => canonicalPremiumDilation k h ρ y t) x :=
     ((hd (ρ^2*t) htρ (ρ*x)).comp x (differentiableAt_id.const_mul ρ)).sub (hd t ht x)
