@@ -37,9 +37,12 @@ steps are close in mean square only, is in `PicardIteration.lean`.
 * `eq_of_volterra`: uniqueness on `[0, R]`.
 * `exists_volterra`: existence on `[0, ∞)`, as the limit of the iterates.
 * `stronglyAdapted_picardIter`: the iterates of an equation with adapted data are adapted.
+* `exists_stronglyAdapted_volterra`: with an adapted forcing the solution is adapted.
 
 ## References
 
+* [E. Abi Jaber, M. Larsson and S. Pulido, *Affine Volterra processes*][AbiJaberLarssonPulido2019],
+  equation (1.1)
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   §5.2
 
