@@ -110,7 +110,7 @@ private theorem uniformEquicontinuous_rewardField :
     UniformEquicontinuous (problem.rewardField 0) :=
   uniformEquicontinuous_unique.2 (uniformContinuous_const.add
     (Real.lipschitzWith_cos.uniformContinuous.comp
-      (PiLp.proj 2 (fun _ : Unit ↦ ℝ) ()).uniformContinuous))
+      (PiLp.proj (𝕜 := ℝ) 2 (fun _ : Unit ↦ ℝ) ()).uniformContinuous))
 
 /-- **The only bounded viscosity solution.** -/
 theorem eq_value (hδ : 0 < δ) {w : EuclideanSpace ℝ Unit → ℝ}
