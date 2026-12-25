@@ -71,6 +71,7 @@ public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.JointDefaultClayton
 public import MathFinLibExamples.Applications.JumpGains
 public import MathFinLibExamples.Applications.JumpRiskHedge
+public import MathFinLibExamples.Applications.NoiseSpectrum
 public import MathFinLibExamples.Applications.PositionLimit
 public import MathFinLibExamples.Applications.PortfolioInsurance
 public import MathFinLibExamples.Applications.LeveragedCrash
@@ -426,6 +427,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.RegimeAlarm`: the market is calm or turbulent and nobody sees which. One large loss
   moves the probability of another on the next day from 2.5% to 6.46%.
 
+* `Applications.NoiseSpectrum`: with twice as many assets as days, the Marchenko-Pastur law of pure
+  noise has half its mass at `0` and none above the upper edge used as the noise cut.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
 -/

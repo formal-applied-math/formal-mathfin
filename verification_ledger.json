@@ -6508,10 +6508,17 @@
     },
     "mf-marchenko-pastur-edges": {
       "benchmark_file": "portfolio_and_performance.json",
-      "date": "2026-12-22",
-      "elapsed_s": 3.3,
-      "input_hash": "ebd320fa32b4fcaf0db19726a45b3935456a07e50aaccfc47dd74c4131d32ffa",
-      "verified_at_commit": "4323d24"
+      "date": "2026-12-24",
+      "elapsed_s": 2.8,
+      "input_hash": "2b4163edc1b84a59cb55d432857d53576847868a1432e6a57d58c98ff6d49476",
+      "verified_at_commit": "cb9a0800f"
+    },
+    "mf-marchenko-pastur-law": {
+      "benchmark_file": "portfolio_and_performance.json",
+      "date": "2026-12-24",
+      "elapsed_s": 2.8,
+      "input_hash": "21e82d81035447352b25eb9cae149040744fe2a018f1f0e62db72ce04595694c",
+      "verified_at_commit": "cb9a0800f"
     },
     "mf-marginal-utility-is-sdf": {
       "benchmark_file": "portfolio_and_performance.json",
