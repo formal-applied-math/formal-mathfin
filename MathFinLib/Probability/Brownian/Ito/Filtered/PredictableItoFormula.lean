@@ -440,8 +440,7 @@ theorem isStronglyPredictable_mul_indicator_Ioi (hσ : IsStronglyPredictable ℱ
     {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
     IsStronglyPredictable ℱ fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s := by
   refine (congrArg StronglyMeasurable[ℱ.predictable] (funext fun p ↦ ?_)).mp
-    ((CommonLocality.measurable_afterFactor (B := fun _ _ ↦ (0 : ℝ))
-      hZ).stronglyMeasurable.mul hσ)
+    ((CommonLocality.measurable_afterFactor hZ).stronglyMeasurable.mul hσ)
   by_cases h : a < p.1 <;> simp [afterFactor, h, Function.uncurry]
 
 omit [IsProbabilityMeasure μ] in

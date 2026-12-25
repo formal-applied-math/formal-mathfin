@@ -310,7 +310,8 @@ theorem numeraireMeasure_wiener_isBrownianOn
       ring
     rw [integral_congr_ae (ae_of_all _ hEq)]
     exact integral_timeMeasure_sq_eq_norm hmem
-  have hito : (itoIntCont hW (θ := θ) (fun t ↦ stronglyMeasurable_const)
+  have hito : (itoIntCont (hW.isFilteredPreBrownian hWmeas) (θ := θ)
+        (fun t ↦ stronglyMeasurable_const)
         (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
         (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T)
       =ᵐ[μ] (fun ω ↦ -wienerIntegralLp W hW T (MemLp.toLp h hmem) ω) := by
@@ -338,7 +339,7 @@ theorem numeraireMeasure_wiener_isBrownianOn
     refine (congrFun h1 ω).trans ?_
     rw [← h2ω, ← neg_one_smul ℝ (MemLp.toLp h hmem), h2', neg_one_mul]
   have hZ : (fun ω ↦ ENNReal.ofReal (contDoleansExp
-        (itoIntCont hW (θ := θ) (fun t ↦ stronglyMeasurable_const)
+        (itoIntCont (hW.isFilteredPreBrownian hWmeas) (θ := θ) (fun t ↦ stronglyMeasurable_const)
           (fun _ ↦ (hcont.comp NNReal.continuous_coe).neg)
           (fun t _ ↦ by simp only [hθdef, abs_neg]; exact hbdd (t : ℝ)) T) θ T ω))
       =ᵐ[μ] (fun ω ↦ ENNReal.ofReal (Real.exp

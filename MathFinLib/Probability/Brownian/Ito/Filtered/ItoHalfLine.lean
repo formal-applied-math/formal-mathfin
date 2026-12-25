@@ -57,8 +57,8 @@ open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
 
-omit [IsProbabilityMeasure μ] in
-theorem trimMeasureT_le [SFinite μ] (T : ℝ≥0) :
+/-- The predictable reference measure of `(0, T]` is at most the one of the half-line. -/
+theorem trimMeasureT_le (T : ℝ≥0) :
     trimMeasureT (μ := μ) T ℱ ≤ (timeMeasure.prod μ).trim ℱ.predictable_le_prod := by
   rw [trimMeasureT_eq_restrict T ℱ]
   exact Measure.restrict_le_self
@@ -121,7 +121,9 @@ theorem exists_continuous_martingale_itoProcessL2Inf (hB : IsFilteredPreBrownian
       exists_continuous_version_itoContinuousMod hB hBc (restrictToBand (n : ℝ≥0) f)
     have hZt (t : ℝ≥0) (ht : t ≤ n) : Z t =ᵐ[μ] itoProcessL2Inf hB t f := by
       rw [itoProcessL2Inf_eq_itoProcessCLM hB ht]
-      exact (hZ.mono fun ω h ↦ h t ht).trans (itoContinuousMod_modification hB n hBc _ ht)
+      have h1 : Z t =ᵐ[μ] fun ω ↦ itoContinuousMod (n : ℝ≥0) B (restrictToBand (n : ℝ≥0) f) t ω :=
+        hZ.mono fun ω h ↦ h t ht
+      exact h1.trans (itoContinuousMod_modification hB n hBc _ ht)
     have h0 : itoProcessL2Inf hB 0 f = 0 := by
       rw [itoProcessL2Inf_eq_itoProcessCLM hB le_rfl, itoProcessCLM_zero_time]
     refine ⟨fun t ω ↦ Z t ω - Z 0 ω, fun t ↦ (hZa t).sub
