@@ -39,7 +39,8 @@ everywhere-continuous local-martingale upgrade in
 * `condExp_sup_nulls`: conditioning on `m₁ ⊔ 𝓝` agrees `μ`-almost everywhere with conditioning on
   `m₁`.
 * `martingale_nullAugmentation_of_ac` allows the martingale law to be absolutely continuous
-  with respect to the law used to augment the filtration.
+  with respect to the law used to augment the filtration, and
+  `isLocalMartingale_nullAugmentation_of_ac` is the same for local martingales.
 * `supermartingale_nullAugmentation`: a supermartingale stays one under the null augmentation of
   its filtration.
 * `condExp_itoProcessCLM_min`: the `L²` Itô process frozen at `T` satisfies the martingale
@@ -105,6 +106,17 @@ theorem martingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
   have he' : A =ᵐ[Q] B := hQ.ae_le he
   rw [setIntegral_congr_set he', setIntegral_congr_set he']
   exact hX.setIntegral_eq hij hB
+
+/-- Adding the null events of `μ` preserves every local martingale whose law is absolutely
+continuous with respect to `μ`. -/
+theorem isLocalMartingale_nullAugmentation_of_ac {Q : Measure Ω} [IsFiniteMeasure Q]
+    {𝓕 : Filtration ℝ≥0 m0} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] {X : ℝ≥0 → Ω → E} (hQ : Q ≪ μ) (hX : IsLocalMartingale X 𝓕 Q) :
+    IsLocalMartingale X (nullAugmentation 𝓕 μ) Q := by
+  obtain ⟨σ, hσ, hm⟩ := hX
+  have hle (t : ℝ≥0) : 𝓕 t ≤ nullAugmentation 𝓕 μ t := le_sup_left
+  exact ⟨σ, ⟨⟨fun n t ↦ hle t _ (hσ.isStoppingTime n t), hσ.tendsto_top⟩, hσ.mono⟩,
+    fun n ↦ ⟨martingale_nullAugmentation_of_ac hQ (hm n).1, (hm n).2⟩⟩
 
 /-- **A supermartingale stays one under the null augmentation**: adaptedness is inherited, and
 conditioning on `𝓕 i ⊔ 𝓝` agrees a.e. with conditioning on `𝓕 i` (`condExp_sup_nulls`). -/

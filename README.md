@@ -48,9 +48,9 @@ the Lean statements of selected results below and describes the scope of each.
   finitely many Itô processes driven by finitely many independent Brownian motions with continuous
   adapted coefficients; for finitely many semimartingales with jumps, on an open set which they and
   their left limits do not leave; Lévy's characterization; Girsanov's theorem under
-  Novikov's condition; martingale representation for finitely many independent Brownian motions; for
-  Lipschitz coefficients, a stochastic differential equation in several dimensions has exactly one
-  solution, path by path.
+  Novikov's condition; martingale representation for finitely many independent Brownian motions, of
+  integrable variables and of every local martingale; for Lipschitz coefficients, a stochastic
+  differential equation in several dimensions has exactly one solution, path by path.
 - **No arbitrage.** Both [fundamental theorems of asset pricing](docs/ftap.md) for finitely
   many assets and trading dates on a general probability space. For continuous paths, no free
   lunch with vanishing risk for limits of localized gains is equivalent to the existence of an
@@ -63,7 +63,8 @@ the Lean statements of selected results below and describes the scope of each.
   the sharp bound on price changes per unit of L² change in the pricing density.
   When prices have no drift under the pricing law, and there are as many assets as independent
   Brownian motions with an invertible loading matrix, every square-integrable claim on the
-  information of those Brownian motions is replicated, and the holdings are unique.
+  information of those Brownian motions is replicated, and the holdings are unique. A claim that
+  is only integrable is replicated by holdings whose value is a martingale, and these are unique.
 - **Black–Scholes.** The PDE from Feynman–Kac and a unique pricing law on terminal information.
   For positive spot, strike, volatility and maturity, all pricing measures give the canonical
   call and put values. The call price equals the terminal superreplication cost for holdings
@@ -109,7 +110,7 @@ the Lean statements of selected results below and describes the scope of each.
 - **Known gaps.** Girsanov is proved for predictable θ under Novikov's condition at the horizon.
   The martingale property of the density process is still open in that generality.
   A formula for the integrand of a general Brownian claim remains open
-  (Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+  (Clark–Ocone, [#886](https://github.com/formal-applied-math/mathfinlib/issues/886)).
   In continuous time the [first fundamental theorem](docs/ftap.md) covers finitely many
   semimartingale prices with jumps, on a finite horizon. If the jumps are not locally bounded, the
   pricing laws make the prices σ-martingales. The second theorem and the

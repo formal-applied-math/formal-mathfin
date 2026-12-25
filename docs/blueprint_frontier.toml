@@ -133,13 +133,6 @@ uses = ["thm:martingale-representation", "def:malliavin-derivative"]
 area = "probability/brownian"
 
 [[node]]
-label = "thm:martingale-representation-l1"
-title = "Martingale representation for integrable claims"
-statement = "Every martingale on the Brownian filtration is almost surely its initial value plus the Itô integral of a predictable integrand whose square is almost surely integrable on every horizon."
-uses = ["thm:martingale-representation", "def:local-ito-pathwise-square-integrable"]
-area = "probability/brownian"
-
-[[node]]
 label = "thm:novikov-density-martingale"
 title = "The Novikov density process is a martingale"
 statement = "For a predictable θ with E exp(½∫₀ᵀθ²) finite, the exponential density process Z satisfies E[Z_t | 𝓕_s] = Z_s for s ≤ t ≤ T."

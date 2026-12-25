@@ -86,7 +86,8 @@ the [bibliography](references.bib) credits the mathematical sources.
   Wu), exponential hedging by duality with relative entropy and the local martingale law of least
   entropy, Lipschitz backward stochastic differential equations with their comparison theorem and
   stochastic differential utility, backward equations of quadratic growth with exponential utility
-  under trading constraints, Itô's formula for predictable coefficients with the change of numéraire
+  under trading constraints, the representation of integrable claims and local martingales as
+  Brownian integrals, Itô's formula for predictable coefficients with the change of numéraire
   for self-financing holdings, the verification theorem for the Hamilton–Jacobi–Bellman equation
   with Merton's portfolio problem, the early-exercise premium of the American put with the integral
   equation of its boundary, the equilibrium of Kyle's model with several auctions, the

@@ -7667,10 +7667,40 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.existsUnique_sum_itoIntegral_representation
 
+/-- info: 'MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration
+
+/-- info: 'MathFinLib.FilteredIto.isLocalMartingale_iff_exists_hasItoDifferential_jointNatFiltration' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.isLocalMartingale_iff_exists_hasItoDifferential_jointNatFiltration
+
+/-- info: 'MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.exists_ae_eq_integral_add_sum_localItoMod
+
+/-- info: 'MathFinLib.FilteredIto.hasPredictableRepresentation_iff_forall_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.FilteredIto.hasPredictableRepresentation_iff_forall_integrable
+
 /-- info: 'MathFinLib.exists_replicating_holdings_ae_unique' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_replicating_holdings_ae_unique
+
+/-- info: 'MathFinLib.exists_replicating_holdings_of_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_replicating_holdings_of_integrable
+
+/-- info: 'MathFinLib.exists_isSelfFinancingPortfolio_of_integrable' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isSelfFinancingPortfolio_of_integrable
 
 /-- info: 'MathFinLib.trim_eq_of_vectorMartingales_of_orthogonal_eq_zero' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/

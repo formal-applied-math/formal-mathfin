@@ -194,17 +194,6 @@ theorem hasItoDifferential_prices (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Me
   · exact .exp_mul (isBrownianFamily hW hWm) (fun _ ↦ hWc) T r
   · exact .exp_mul (isBrownianFamily hW hWm) (fun _ ↦ hWc) T R
 
-/-- The representation property on the information of the Brownian motion. -/
-theorem hasPredictableRepresentation (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurable (W t))
-    (hWc : ∀ ω, Continuous fun t ↦ W t ω) (T : ℝ≥0) :
-    HasPredictableRepresentation (isBrownianFamily hW hWm) T := by
-  have h1 := IsBrownianFamily.singleton (hW.isFilteredPreBrownian hWm)
-  have key : ∀ (𝓖 : Filtration ℝ≥0 mΩ) (_ : jointNatFiltration (fun _ : Unit ↦ hWm) = 𝓖)
-      (h : IsBrownianFamily (fun _ : Unit ↦ W) 𝓖 μ), HasPredictableRepresentation h T := by
-    rintro 𝓖 rfl h
-    exact hasPredictableRepresentation_jointNatFiltration h (fun _ ↦ hWc) T
-  exact (key _ (jointNatFiltration_of_unique _) h1).nullAugmentation
-
 /-! ### The hedge from the backward equation -/
 
 /-- The hedge with the wealth `y` and the amount `z / σ` in the stock: what is left of the wealth
@@ -496,7 +485,7 @@ theorem exists_least_hedge (hW : IsPreBrownianReal W μ) (hWm : ∀ t, Measurabl
       (∀ φ, IsHedge hW hWm T S₀ m σ r R ξ φ →
         ∀ᵐ ω ∂μ, ∀ t ≤ T, Y t ω ≤ value S₀ m σ r R W φ t ω) ∧
       ∀ ρ ∈ Icc r R, ∀ t ≤ T, singleRatePrice μ hWm T m σ ρ ξ t ≤ᵐ[μ] Y t := by
-  have hrep := hasPredictableRepresentation hW hWm hWc T
+  have hrep := (hasPredictableRepresentation_natFiltration hW hWm hWc T).nullAugmentation
   have h0 : nullsAlg mΩ μ ≤ nullAugmentation (natFiltration hWm) μ 0 := le_sup_right
   obtain ⟨K, hK⟩ := exists_isLipschitzDriver (nullAugmentation (natFiltration hWm) μ) μ T m σ r R
   obtain ⟨Y, Z, h, -⟩ :=

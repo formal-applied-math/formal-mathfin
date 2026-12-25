@@ -407,6 +407,7 @@ import MathFinLib.Models.Rates.HJMBondDynamics
 import MathFinLib.Models.Rates.HJMDiscountedBond
 import MathFinLib.Models.Rates.HJMTrading
 import MathFinLib.Probability.Brownian.VectorMartingaleRepresentation
+import MathFinLib.Probability.Brownian.LocalMartingaleRepresentation
 import MathFinLib.Pricing.VectorMarketCompleteness
 import MathFinLib.Pricing.FundedHedge
 import MathFinLib.Pricing.DCF.ScheduleValue
@@ -875,7 +876,8 @@ attribute [blueprint "thm:martingale-representation"
   unique predictable $L^2$ integrand $\varphi$: the range of the Itô isometry is closed, and
   Wiener-exponential totality kills the orthogonal remainder. In martingale form
   (`martingale_representation`), every square-integrable martingale $M$ of $\mathbb{F}^B$ satisfies
-  $M_t = M_0 + (\varphi\cdot B)_t$ almost surely for $t \le T$. One dimension, $L^2$ only. -/)]
+  $M_t = M_0 + (\varphi\cdot B)_t$ almost surely for $t \le T$. One dimension, $L^2$ only; the
+  local martingales are in `exists_hasItoDifferential_jointNatFiltration`. -/)]
   MathFinLib.exists_itoIntegral_representation
 
 attribute [blueprint "def:continuous-doleans-exponential"
@@ -5744,6 +5746,22 @@ attribute [blueprint "thm:martingale-representation-vector"
   integrable at $T$ is its initial value plus the sum of the integral processes up to $T$. -/)]
   MathFinLib.existsUnique_sum_itoIntegral_representation
 
+attribute [blueprint "thm:martingale-representation-l1"
+  (title := "Martingale representation without a second moment")
+  (uses := ["thm:martingale-representation-vector", "def:local-ito-pathwise-square-integrable",
+    "def:brownian-family", "def:local-martingale"])
+  (statement := /-- Let $B^j$, $j\in J$ finite, be independent Brownian motions with continuous
+  paths and $\mathcal G$ their joint natural filtration. Every local martingale $M$ of
+  $\mathcal G$ is almost surely, for all $t$ at once, $M_t=M_0+\sum_j\int_0^t\varphi_j\,dB^j$, with
+  $\varphi_j$ predictable for $\mathcal G$ and $\int_0^T\varphi_j^2\,ds<\infty$ almost surely for
+  every $T$. The null sets are used only to define the integral. Among the adapted processes with
+  continuous paths these integrals are exactly the local martingales
+  (`isLocalMartingale_iff_exists_hasItoDifferential_jointNatFiltration`). An integrable $F$ known at
+  $T$ is $E[F]+\sum_j\int_0^T\varphi_j\,dB^j$, with
+  $E[F\mid\mathcal G_t]=E[F]+\sum_j\int_0^t\varphi_j\,dB^j$ for $t\le T$
+  (`exists_ae_eq_integral_add_sum_localItoMod`). -/)]
+  MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration
+
 attribute [blueprint "thm:vector-martingale-law-unique"
   (title := "Martingales that span the drivers have one law")
   (uses := ["thm:martingale-representation-vector"])
@@ -5772,7 +5790,8 @@ attribute [blueprint "thm:vector-brownian-market-completeness"
   everywhere, every square-integrable claim known at $T$ from the continuous drivers is almost
   surely its mean plus the gains of predictable holdings, whose exposures to the drivers are
   square integrable. The constant and the holdings are unique, the holdings up to a null set of
-  times and paths. -/)]
+  times and paths. A claim that is only integrable has a hedge whose value is a martingale
+  (`exists_replicating_holdings_of_integrable`). -/)]
   MathFinLib.exists_replicating_holdings_ae_unique
 
 attribute [blueprint "thm:ito-formula-family-random-start"

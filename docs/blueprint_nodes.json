@@ -11358,4 +11358,28 @@
   "latexEnv": "theorem",
   "label": "thm:burkholder-davis-gundy",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/BurkholderDavisGundy.lean"},
+ {"uses":
+  ["def:brownian-natural-filtration",
+   "def:local-martingale",
+   "def:brownian-motion",
+   "def:local-ito-pathwise-square-integrable",
+   "thm:martingale-representation-vector",
+   "def:brownian-family",
+   "def:common-filtration-ito-integral",
+   "thm:doob-maximal-inequality",
+   "thm:ito-formula-predictable-coefficients",
+   "thm:isometry-extension",
+   "def:full-horizon-ito-integral",
+   "thm:stopped-local-ito-energy"],
+  "title": "Martingale representation without a second moment",
+  "text":
+  "Let $B^j$, $j\\in J$ finite, be independent Brownian motions with continuous\n  paths and $\\mathcal G$ their joint natural filtration. Every local martingale $M$ of\n  $\\mathcal G$ is almost surely, for all $t$ at once, $M_t=M_0+\\sum_j\\int_0^t\\varphi_j\\,dB^j$, with\n  $\\varphi_j$ predictable for $\\mathcal G$ and $\\int_0^T\\varphi_j^2\\,ds<\\infty$ almost surely for\n  every $T$. The null sets are used only to define the integral. Among the adapted processes with\n  continuous paths these integrals are exactly the local martingales\n  (`isLocalMartingale_iff_exists_hasItoDifferential_jointNatFiltration`). An integrable $F$ known at\n  $T$ is $E[F]+\\sum_j\\int_0^T\\varphi_j\\,dB^j$, with\n  $E[F\\mid\\mathcal G_t]=E[F]+\\sum_j\\int_0^t\\varphi_j\\,dB^j$ for $t\\le T$\n  (`exists_ae_eq_integral_add_sum_localItoMod`).",
+  "name": "MathFinLib.FilteredIto.exists_hasItoDifferential_jointNatFiltration",
+  "module": "MathFinLib.Probability.Brownian.LocalMartingaleRepresentation",
+  "line": 574,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:martingale-representation-l1",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/LocalMartingaleRepresentation.lean"}]

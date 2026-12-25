@@ -96,6 +96,10 @@ filtration is an Itô integral, which is completeness.
   `existsUnique_sum_itoIntegral_representation`
   (`Probability/Brownian/VectorMartingaleRepresentation.lean`) and
   `exists_replicating_holdings_ae_unique` (`Pricing/VectorMarketCompleteness.lean`).
+  Without a second moment, `exists_hasItoDifferential_jointNatFiltration`
+  (`Probability/Brownian/LocalMartingaleRepresentation.lean`) for local martingales and
+  `exists_replicating_holdings_of_integrable` (`Pricing/IntegrableClaimCompleteness.lean`) for
+  integrable claims.
 * Bracket: `condExp_band_second_moment` (`Probability/Martingales/PointwiseBracket.lean`) for an Itô
   integral, and `exists_isLocalBracket` (`Probability/Martingales/LocalBracket.lean`) for any
   continuous local martingale, as the limit of sums of squared increments. Its moments and those of
@@ -142,7 +146,7 @@ Girsanov's theorem is proved for predictable `θ`, for the natural filtration of
 motion, under Novikov's condition (`isFilteredPreBrownian_of_novikov`). Not proved: that the
 density is a martingale under weaker conditions. Itô's formula is proved for C² functions, not for
 convex ones. In the Brownian market the hedge is not identified with an explicit integrand
-(Clark–Ocone, [#182](https://github.com/formal-applied-math/mathfinlib/issues/182)).
+(Clark–Ocone, [#886](https://github.com/formal-applied-math/mathfinlib/issues/886)).
 
 The linear equation `Z = Z₀ + ∫ Z₋ dX` is solved for every adapted càdlàg `X` with an integral, jumps
 included, for a finite measure and a complete filtration: up to indistinguishability its one solution
