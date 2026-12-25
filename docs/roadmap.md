@@ -147,6 +147,61 @@ viscosity solutions with their comparison theorem were among them and are proved
 `thm:donsker-invariance`, `thm:sde-flow-derivative`, `def:malliavin-derivative`,
 `def:viscosity-solution`, `thm:hjb-viscosity-comparison`).
 
+## Four more roads (2026-12-25)
+
+Seventy planned results, each with a statement checked against its source or derived again, and an
+issue that says what is there and what is missing. An arrow means that the second result is proved
+with the first.
+
+**Insurance.** Starts from the reserves, the Cox construction of a lifetime and the layers of a
+reinsurance contract.
+
+* Reinsurance and retirement as control problems: `thm:excess-of-loss-optimal`,
+  `thm:lifetime-ruin-investment`, `thm:merton-life-insurance`.
+* Between insurers: `thm:reinsurance-layers` → `thm:bowley-reinsurance`, and
+  `thm:conditional-mean-sharing`.
+* Premiums, reserves and lifetimes: `thm:additive-premium-principles`, `thm:exact-credibility`,
+  `thm:chain-ladder-poisson-likelihood`, `thm:forward-mortality-drift`, `thm:optimal-tontine`.
+* Liabilities in a market: `thm:risk-minimising-payment-processes`,
+  `thm:indifference-price-independent-risk`.
+
+**Rates and credit.** Starts from the drift condition of forward rates and the Cox default time.
+
+* What forces a model: `thm:affine-term-structure-necessary`, `thm:nelson-siegel-inconsistent`,
+  `thm:long-rates-never-fall`, `thm:positive-rates-potential`.
+* Existence: `thm:affine-diffusion-canonical`, `thm:hjmm-existence`.
+* A general default time: `thm:hazard-process-pricing` → `thm:immersion-hypothesis` →
+  `thm:default-density`, and → `thm:incomplete-information-intensity`.
+* Many names: `thm:granular-portfolio`, `thm:default-clustering-limit`,
+  `thm:eisenberg-noe-clearing`.
+
+**Volatility and exercise.** Starts from Heston's characteristic function, the American put and the
+embedding of laws in Brownian motion.
+
+* Rough and explosive volatility: `thm:stochastic-volterra-existence` → `thm:rough-heston-cf`, and
+  `thm:stochastic-vol-martingality`, `thm:heston-moment-explosion`.
+* American claims in continuous time: `thm:snell-envelope-continuous` →
+  `thm:american-superhedging-duality` → `thm:american-put-superhedging-price`, and
+  `thm:american-obstacle-viscosity`.
+* Bounds from the law at maturity: `thm:azema-yor-lookback-bound`,
+  `thm:root-rost-variance-bound`, `thm:martingale-transport-duality`.
+* Simulation: `thm:euler-maruyama-rates`, `thm:bismut-elworthy-li`,
+  `thm:binomial-american-put-rate`.
+
+**Risk, statistics and portfolios.** Starts from convex risk measures, the central limit theorem and
+the integral against a semimartingale.
+
+* What the axioms force: `thm:law-invariant-fatou` → `thm:kusuoka` →
+  `thm:coherent-elicitable-expectile`, and `thm:schmeidler-representation`.
+* Extremes: `def:regular-variation` → `thm:fisher-tippett-gnedenko` →
+  `thm:pickands-balkema-de-haan`, and → `thm:hill-estimator`.
+* Volatility from data: `thm:realised-variance-clt` → `thm:realised-variance-two-scales`.
+* Portfolios without a model: `thm:functionally-generated-portfolios` →
+  `thm:relative-arbitrage-volatility`, and `thm:universal-portfolio`.
+
+One more closes a gap in the control part: `thm:hjb-value-viscosity`, the value function as the
+viscosity solution of its equation, where the verification theorem needs a smooth one.
+
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library
