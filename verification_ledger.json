@@ -8476,9 +8476,9 @@
     "mf-stableswap-invariant": {
       "benchmark_file": "defi.json",
       "date": "2026-12-25",
-      "elapsed_s": 4.1,
-      "input_hash": "002b04e8441c560edc545ef5fb86b27d6f0708a6eb78f795bf3849d3f8196894",
-      "verified_at_commit": "5f791cd"
+      "elapsed_s": 4.8,
+      "input_hash": "e26eb380b4f4d22a3acb2baf6d1ab60f3b36bf9168db841821ef2389969c81a9",
+      "verified_at_commit": "043b94c"
     },
     "mf-state-price-pricing-linear": {
       "benchmark_file": "no_arbitrage.json",
