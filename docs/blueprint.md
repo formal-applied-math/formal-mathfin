@@ -840,6 +840,7 @@ graph TD
   vectorMartingaleLawUnique["Martingales that span the drivers have one law"]:::proved
   sdeTransitionKernel["The transition kernel of a Lipschitz equation"]:::proved
   bachelierPricingLaw["Uniqueness of the terminal pricing law in Bachelier"]:::proved
+  bassMartingale["The Bass martingale: the greatest mean exposure between two given marginals"]:::proved
   brownianClaimDisagreement["Two prices for a given unspanned Brownian claim"]:::proved
   brownianPriceSensitivity["Minimum hedging error as a sharp bound on changes of price"]:::proved
   brownianSecondFtap["Second fundamental theorem for prices driven by one Brownian motion"]:::proved
@@ -1422,7 +1423,6 @@ graph TD
     asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
     bassFlowExponentialRate["Exponential rate of the Bass gradient flow"]:::frontier
-    bassMartingale["The Bass martingale: the martingale with given marginals closest to Brownian motion"]:::frontier
     bidAskSurfaceConsistency["Consistency of call quotes under bid-ask spreads"]:::frontier
     cMonotoneImpliesOptimalUsc["C-monotonicity for upper semicontinuous weak costs"]:::frontier
     lookbackAdjusterSuperhedging["Model-free price of an American claim on the running maximum"]:::frontier
@@ -5190,6 +5190,20 @@ graph TD
   simpleItoIntegral --> bachelierPricingLaw
   isometryExtension --> bachelierPricingLaw
   vectorMartingaleLawUnique --> bachelierPricingLaw
+  brownianFamily --> bassMartingale
+  brownianMotion --> bassMartingale
+  brownianNaturalFiltration --> bassMartingale
+  convexOrder --> bassMartingale
+  filteredBrownianMotion --> bassMartingale
+  fullHorizonItoIntegral --> bassMartingale
+  itoIntegralClm --> bassMartingale
+  simpleItoIntegral --> bassMartingale
+  upperSemianalytic --> bassMartingale
+  analyticSelection --> bassMartingale
+  isometryExtension --> bassMartingale
+  itoIntegralMartingale --> bassMartingale
+  martingaleRepresentation --> bassMartingale
+  weakTransportDuality --> bassMartingale
   brownianFamily --> brownianClaimDisagreement
   brownianMotion --> brownianClaimDisagreement
   brownianNaturalFiltration --> brownianClaimDisagreement
@@ -5928,10 +5942,6 @@ graph TD
   bsCall --> barrierLookbackClosedForms
   bassFunctional --> bassFlowExponentialRate
   convexOrder --> bassFlowExponentialRate
-  brownianMotion --> bassMartingale
-  itoIntegralMartingale --> bassMartingale
-  weakTransportDuality --> bassMartingale
-  convexOrder --> bassMartingale
   batesTerminalCf --> batesCf
   fourierCallPrice --> batesCf
   hestonMarket --> batesCf
@@ -7635,6 +7645,7 @@ graph TD
 | `thm:vector-martingale-law-unique` Martingales that span the drivers have one law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-martingale-law-unique%22%20in%3Abody) |
 | `def:sde-transition-kernel` The transition kernel of a Lipschitz equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-transition-kernel%22%20in%3Abody) |
 | `thm:bachelier-pricing-law` Uniqueness of the terminal pricing law in Bachelier | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abachelier-pricing-law%22%20in%3Abody) |
+| `thm:bass-martingale` The Bass martingale: the greatest mean exposure between two given marginals | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abass-martingale%22%20in%3Abody) |
 | `thm:brownian-claim-disagreement` Two prices for a given unspanned Brownian claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-claim-disagreement%22%20in%3Abody) |
 | `thm:brownian-price-sensitivity` Minimum hedging error as a sharp bound on changes of price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-price-sensitivity%22%20in%3Abody) |
 | `thm:brownian-second-ftap` Second fundamental theorem for prices driven by one Brownian motion | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrownian-second-ftap%22%20in%3Abody) |
@@ -7796,7 +7807,6 @@ graph TD
 | `thm:bailout-negligible-with-contagion` A bounded bailout budget in an interconnected economy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abailout-negligible-with-contagion%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` The floating-strike lookback call in closed form | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |
 | `thm:bass-flow-exponential-rate` Exponential rate of the Bass gradient flow | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abass-flow-exponential-rate%22%20in%3Abody) |
-| `thm:bass-martingale` The Bass martingale: the martingale with given marginals closest to Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abass-martingale%22%20in%3Abody) |
 | `thm:bates-cf` Bates European call pricing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-cf%22%20in%3Abody) |
 | `thm:bayesian-dividend-threshold` Optimality of belief-dependent dividend thresholds | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abayesian-dividend-threshold%22%20in%3Abody) |
 | `thm:bid-ask-ftap` No arbitrage with bid and ask prices: consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abid-ask-ftap%22%20in%3Abody) |

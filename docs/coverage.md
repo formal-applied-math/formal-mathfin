@@ -605,6 +605,38 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### The Bass martingale (2026-12-26)
+
+One `full` entry, `mf-bass-martingale` in benchmarks/stochastic_foundations.json. Modules
+`Probability/Laws/WeakTransport/BassPlan` and `BassPlanShape`, `Probability/Brownian/BassMartingale`,
+and `Probability/Analysis/ConvexSequences` for limits of convex functions.
+
+Let `μ` be below `ν` in convex order, both with second moments, and let the pair be irreducible: an
+interval of full `μ`-measure on which the potential of `μ` is below that of `ν`.
+
+- Among the martingales `M₀ + ∫ σ dW` on `[0, 1]` from law `μ` to law `ν`, one has the greatest `E ∫ σ dt`. It is `E[f(B₁) | 𝓕ₜ]` for a nondecreasing `f` and a Brownian motion `B`
+  with initial value `a(M₀)`. It exists on every filtered space with a Brownian motion and an initial
+  value of law `μ`. The martingales with the same value are exactly those of the same form, and they
+  have the same finite-dimensional laws on `[0, 1]` (`bass_martingale`).
+- The problem has a static form. Among the laws of `(X, Y, Z)` with `X ~ μ`, `Y ~ ν`, `Z` standard
+  normal and independent of `X`, and `E[Y | X] = X`, exactly one has the least `E (Y - Z)²`, and
+  there `Y = f(a(X) + Z)` (`exists_isOptimalBassPlan`, `IsOptimalBassPlan.exists_monotone_eq`,
+  `IsOptimalBassPlan.unique`).
+
+The theorem is due to Backhoff-Veraguas, Beiglböck, Huesmann and Källblad (2020). The proof here is
+different: the shape of the optimal plan comes from nearly optimal functions of the dual problem of
+weak optimal transport, and uniqueness from the shape, since the mean of two optimal plans is
+optimal.
+
+Not proved: existence and uniqueness for pairs that are not irreducible and in higher dimensions
+(Theorem 1.5 of the source), that every nondecreasing `f` and every law of `B₀` give an optimal
+martingale (Theorem 1.10), and that the martingale is closest to Brownian motion in a transport
+distance (Proposition 6.4). For the static plan without irreducibility only existence is proved.
+
+The [worked example](../MathFinLibExamples/Applications/BinaryPayoffMartingale.lean) takes a claim
+that pays 1 or -1 with probability one half each. Its price process has at most the mean exposure
+`√(2/π)`, attained by `E[sign W₁ | 𝓕ₜ]`.
+
 ### The adapted Wasserstein distance (2026-12-26)
 
 Two `full` entries: `mf-adapted-wasserstein-metric` in benchmarks/stochastic_foundations.json and

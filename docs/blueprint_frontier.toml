@@ -1259,14 +1259,6 @@ uses = ["thm:martingale-transport-duality", "def:convex-order"]
 area = "valuation/model-free"
 family = "model-free"
 
-[[node]]
-label = "thm:bass-martingale"
-title = "The Bass martingale: the martingale with given marginals closest to Brownian motion"
-statement = "Let μ and ν be laws on ℝ with second moments, μ below ν in convex order, such that the set of z with ∫|x − z| μ(dx) < ∫|x − z| ν(dx) is an open interval I with μ(I) = 1. There are a law α on ℝ and a nondecreasing f such that, for a Brownian motion B started from the law α, M_t = E[f(B₁) | B_t] is a martingale on [0, 1] with M₀ of law μ and M₁ of law ν. It attains the greatest value of E∫₀¹ σ_t dt over the martingales M_t = M₀ + ∫₀ᵗ σ dW, W a Brownian motion on some filtered space, with M₀ of law μ and M₁ of law ν, and every martingale that attains it has the law of M."
-uses = ["def:brownian-motion", "thm:ito-integral-martingale", "thm:weak-transport-duality", "def:convex-order"]
-area = "valuation/model-free"
-family = "model-free"
-
 # ---- Risk measures and statistics
 
 [[node]]

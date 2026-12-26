@@ -562,6 +562,31 @@
       }
     },
     {
+      "id": "mf-bass-martingale",
+      "name": "The Bass Martingale Between Two Laws",
+      "description": "Let μ and ν be laws on the line with second moments, μ below ν in convex order, and let ∫|x - z| μ(dx) < ∫|x - z| ν(dx) for all z in an interval of full μ-measure. There are a nondecreasing f and a Borel function a such that, on every filtered space with a Brownian motion W and an initial value M_0 of law μ known at time 0, the martingale M_t = E[f(a(M_0) + W_1) | F_t] on [0, 1] starts at M_0, ends with law ν and is a stochastic integral M_0 + ∫σ dW with σ predictable and square-integrable. It has the greatest E∫σ dt among all martingales of this form between μ and ν, on all filtered spaces with a Brownian motion. A martingale M' = M'_0 + ∫σ' dW' of this form has the same value exactly when M'_1 = f(a(M'_0) + W'_1), and then it has the same finite-dimensional laws on [0, 1].",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Brownian.BassMartingale\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\nuniverse u v\n\ntheorem bass_martingale_between_laws {μ ν : Measure ℝ} [IsProbabilityMeasure μ]\n    [IsProbabilityMeasure ν] (hμ : MemLp id 2 μ) (hν : MemLp id 2 ν) (hcx : ConvexOrder μ ν)\n    (hirr : IsIrreduciblePair μ ν) :\n    ∃ f a : ℝ → ℝ, Monotone f ∧ Measurable a ∧\n      (∀ᵐ x ∂μ, ∫ z, f (a x + z) ∂gaussianReal 0 1 = x) ∧\n      ∀ (Ω : Type u) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]\n        (W : ℝ≥0 → Ω → ℝ) (ℱ : Filtration ℝ≥0 ‹MeasurableSpace Ω›)\n        (hW : IsFilteredPreBrownian W ℱ P) (X : Ω → ℝ), Measurable[ℱ 0] X → P.map X = μ →\n        ∃ φ, IsItoMartingaleBetween hW μ ν X φ ∧\n          (fun ω ↦ X ω + itoIntegralCLM hW 1 φ ω) =ᵐ[P] (fun ω ↦ f (a (X ω) + W 1 ω)) ∧\n          (∀ t ≤ 1, P[fun ω ↦ X ω + itoIntegralCLM hW 1 φ ω | ℱ t] =ᵐ[P]\n            fun ω ↦ X ω + itoProcessCLM hW 1 t φ ω) ∧\n          (∀ t ≤ 1, P[fun ω ↦ X ω + itoIntegralCLM hW 1 φ ω | ℱ t] =ᵐ[P]\n            fun ω ↦ ∫ z, f (a (X ω) + W t ω + Real.sqrt (1 - t) * z) ∂gaussianReal 0 1) ∧\n          ∀ (Ω' : Type v) [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']\n            (W' : ℝ≥0 → Ω' → ℝ) (ℱ' : Filtration ℝ≥0 ‹MeasurableSpace Ω'›)\n            (hW' : IsFilteredPreBrownian W' ℱ' P') (X' : Ω' → ℝ) φ',\n            IsItoMartingaleBetween hW' μ ν X' φ' →\n            ∫ p, φ' p ∂trimMeasureT (μ := P') 1 ℱ' ≤ ∫ p, φ p ∂trimMeasureT (μ := P) 1 ℱ ∧\n            (∫ p, φ' p ∂trimMeasureT (μ := P') 1 ℱ' = ∫ p, φ p ∂trimMeasureT (μ := P) 1 ℱ ↔\n              (fun ω ↦ X' ω + itoIntegralCLM hW' 1 φ' ω) =ᵐ[P']\n                (fun ω ↦ f (a (X' ω) + W' 1 ω))) ∧\n            (∫ p, φ' p ∂trimMeasureT (μ := P') 1 ℱ' = ∫ p, φ p ∂trimMeasureT (μ := P) 1 ℱ →\n              ∀ (n : ℕ) (τ : Fin n → ℝ≥0), (∀ i, τ i ≤ 1) →\n                P'.map (fun ω i ↦ P'[fun ω ↦ X' ω + itoIntegralCLM hW' 1 φ' ω | ℱ' (τ i)] ω)\n                  = P.map (fun ω i ↦\n                      P[fun ω ↦ X ω + itoIntegralCLM hW 1 φ ω | ℱ (τ i)] ω)) :=\n  bass_martingale hμ hν hcx hirr\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, Martingale Benamou-Brenier: a probabilistic perspective, Ann. Probab. 48 (2020), 2258-2289, Theorem 3.1 and Remark 3.16, for one irreducible component",
+        "citations": [
+          {
+            "key": "BackhoffBeiglbockHuesmannKallblad2020",
+            "locator": "Theorem 3.1 and Remark 3.16, for one irreducible component; Theorem 1.5 in that case"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, on the line and for an irreducible pair of laws (IsIrreduciblePair). Not included: existence and uniqueness without irreducibility and in higher dimensions (Theorem 1.5 of the source), and the optimality of the martingale for an arbitrary nondecreasing f (Theorem 1.10). The competitors have a predictable square-integrable σ; the source takes progressive σ for which the integral is a martingale, which is the same class of martingales when ν has a second moment. The proof is not the one of the source: near-optimal dual functions of a weak transport problem give the form of the optimal plan, and the mean of two optimal plans gives uniqueness. W is a pre-Brownian motion for the filtration, so its paths need not be continuous; the uniqueness is for finite-dimensional laws. Lives in MathFinLib/Probability/Brownian/BassMartingale.lean and in BassPlan.lean and BassPlanShape.lean of MathFinLib/Probability/Laws/WeakTransport. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-brownian-markov-martingale",
       "name": "Brownian Motion Is a Markov Martingale",
       "description": "Let X be a pre-Brownian motion adapted to a filtration (F_t), t >= 0, on a probability space, with X_t - X_s independent of F_s for s <= t. Then X is a martingale for (F_t), and it is Markov for the same filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration need not be the natural one, nor satisfy the usual conditions.",

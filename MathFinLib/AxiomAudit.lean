@@ -8329,6 +8329,26 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_gradient_map_convexOrder
 
+/-- info: 'MathFinLib.exists_isOptimalBassPlan' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isOptimalBassPlan
+
+/-- info: 'MathFinLib.IsOptimalBassPlan.exists_monotone_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalBassPlan.exists_monotone_eq
+
+/-- info: 'MathFinLib.IsOptimalBassPlan.unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalBassPlan.unique
+
+/-- info: 'MathFinLib.bass_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bass_martingale
+
 /-- info: 'MathFinLib.adaptedDist_triangle' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

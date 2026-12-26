@@ -27,6 +27,7 @@ public import MathFinLib.Init
 
 -- Probability
 public import MathFinLib.Probability.Analysis.Pythagoras
+public import MathFinLib.Probability.Brownian.BassMartingale
 public import MathFinLib.Probability.Gaussian.StandardNormal
 public import MathFinLib.Probability.Discrete.DoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellAttainment
@@ -294,6 +295,8 @@ public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
 public import MathFinLib.Probability.Laws.WeakConvergenceBorel
+public import MathFinLib.Probability.Laws.WeakTransport.BassPlan
+public import MathFinLib.Probability.Laws.WeakTransport.BassPlanShape
 public import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
 public import MathFinLib.Probability.Laws.WeakTransport.Compactness
 public import MathFinLib.Probability.Laws.WeakTransport.Coupling
@@ -1434,6 +1437,7 @@ public import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
 public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
 public import MathFinLib.Probability.Analysis.RealRoots.Companion
 public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Probability.Analysis.ConvexSequences
 public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
 public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram
 public import MathFinLib.Models.ModelFree.SVI.Certificate.Denominators

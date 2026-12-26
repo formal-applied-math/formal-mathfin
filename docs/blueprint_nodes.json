@@ -12679,7 +12679,7 @@
   "Let $B$ have the finite-dimensional laws of Brownian motion. For every $t_0 \\ge\n  0$ the process $t \\mapsto B_{t_0+t} - B_{t_0}$ has them too, and it is independent of $\\sigma(B_u\n  : u \\le t_0)$. The time $t_0$ is not random: this is the simple Markov property.",
   "name": "MathFinLib.brownian_markov_property",
   "module": "MathFinLib.Probability.Brownian.BrownianMarkov",
-  "line": 90,
+  "line": 92,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-simple-markov",
@@ -12828,7 +12828,7 @@
   "A real process $B$ is a Brownian motion in Mathlib's sense exactly when $B_0 =\n  0$ almost surely, $B_t - B_s \\sim N(0, t-s)$ for $s \\le t$, its increments are independent, and\n  almost every path is continuous.",
   "name": "MathFinLib.isBrownianReal_iff",
   "module": "MathFinLib.Probability.Brownian.BrownianMarkov",
-  "line": 133,
+  "line": 135,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:brownian-characterisation",
@@ -13622,4 +13622,31 @@
   "latexEnv": "theorem",
   "label": "thm:adapted-wasserstein-hedging",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/AdaptedHedging.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/AdaptedHedging.lean"},
+ {"uses":
+  ["thm:ito-integral-martingale",
+   "thm:weak-transport-duality",
+   "def:filtered-brownian-motion",
+   "def:full-horizon-ito-integral",
+   "def:convex-order",
+   "def:ito-integral-clm",
+   "def:upper-semianalytic",
+   "thm:martingale-representation",
+   "def:brownian-natural-filtration",
+   "def:brownian-motion",
+   "thm:analytic-selection",
+   "thm:isometry-extension",
+   "def:simple-ito-integral",
+   "def:brownian-family"],
+  "title":
+  "The Bass martingale: the greatest mean exposure between two given marginals",
+  "text":
+  "Let $\\mu$, $\\nu$ be laws on $\\mathbb{R}$ with second moments, $\\mu$ below $\\nu$ in\n  convex order, and $I$ an interval with $\\mu(I) = 1$ and\n  $\\int |x - z|\\,\\mu(dx) < \\int |x - z|\\,\\nu(dx)$ for all $z \\in I$. There are a nondecreasing $f$ and a\n  Borel function $a$ with the following properties. On every filtered space with a Brownian motion\n  $W$ and an initial value $M_0 \\sim \\mu$ known at time $0$, let $B_t = a(M_0) + W_t$. Then\n  $M_t = E[f(B_1) \\mid \\mathcal{F}_t]$, $t \\in [0, 1]$, is a martingale from $M_0$ to $\\nu$, it is\n  $M_0 + \\int_0^t \\sigma\\,dW$ for a predictable square-integrable $\\sigma$, and\n  $M_t = \\int f(B_t + \\sqrt{1 - t}\\,z)\\,\\gamma(dz)$ with the standard normal law $\\gamma$. No martingale\n  $M_0' + \\int_0^t \\sigma'\\,dW'$ from $\\mu$ to $\\nu$, on any filtered space with a Brownian motion, has\n  a greater $E \\int_0^1 \\sigma'_t\\,dt$. The value is the same exactly when\n  $M_1' = f(a(M_0') + W_1')$, and then $M'$ has the finite-dimensional laws of $M$.",
+  "name": "MathFinLib.bass_martingale",
+  "module": "MathFinLib.Probability.Brownian.BassMartingale",
+  "line": 608,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:bass-martingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/BassMartingale.lean"}]

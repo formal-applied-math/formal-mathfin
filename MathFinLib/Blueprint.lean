@@ -566,6 +566,7 @@ import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
 import MathFinLib.Risk.SystemicRiskSets
 import MathFinLib.Risk.LambdaValueAtRisk
+import MathFinLib.Probability.Brownian.BassMartingale
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -1569,6 +1570,23 @@ attribute [blueprint "thm:adapted-wasserstein-hedging"
   $E_P (C - m - \sum_{i<N} H_i(x_1, \dots, x_i)(x_{i+1} - x_i))^+$ over Borel holdings with
   $\|H_i\| \le k$. If $P$ and $Q$ have first moments, then $|e(P) - e(Q)| \le (L + 2k)\,AW(P, Q)$. -/)]
   MathFinLib.abs_hedgingError_sub_le
+
+attribute [blueprint "thm:bass-martingale"
+  (title := "The Bass martingale: the greatest mean exposure between two given marginals")
+  (uses := ["def:filtered-brownian-motion", "thm:ito-integral-martingale",
+    "thm:weak-transport-duality", "def:convex-order"])
+  (statement := /-- Let $\mu$, $\nu$ be laws on $\mathbb{R}$ with second moments, $\mu$ below $\nu$ in
+  convex order, and $I$ an interval with $\mu(I) = 1$ and
+  $\int |x - z|\,\mu(dx) < \int |x - z|\,\nu(dx)$ for all $z \in I$. There are a nondecreasing $f$ and a
+  Borel function $a$ with the following properties. On every filtered space with a Brownian motion
+  $W$ and an initial value $M_0 \sim \mu$ known at time $0$, let $B_t = a(M_0) + W_t$. Then
+  $M_t = E[f(B_1) \mid \mathcal{F}_t]$, $t \in [0, 1]$, is a martingale from $M_0$ to $\nu$, it is
+  $M_0 + \int_0^t \sigma\,dW$ for a predictable square-integrable $\sigma$, and
+  $M_t = \int f(B_t + \sqrt{1 - t}\,z)\,\gamma(dz)$ with the standard normal law $\gamma$. No martingale
+  $M_0' + \int_0^t \sigma'\,dW'$ from $\mu$ to $\nu$, on any filtered space with a Brownian motion, has
+  a greater $E \int_0^1 \sigma'_t\,dt$. The value is the same exactly when
+  $M_1' = f(a(M_0') + W_1')$, and then $M'$ has the finite-dimensional laws of $M$. -/)]
+  MathFinLib.bass_martingale
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")
