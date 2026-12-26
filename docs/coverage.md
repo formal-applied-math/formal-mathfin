@@ -586,7 +586,9 @@ are instances of it at their unchanged signatures, and through
 available. One curated guard in `MathFinLib/AxiomAudit.lean`; axioms
 `[propext, Classical.choice, Quot.sound]`. The general theorem carries no corpus entry of its
 own yet; the entry that cites the per-order cumulants
-(`mf-jump-diffusion-realized-variance-fluctuation`) keeps citing the instances.
+(`mf-jump-diffusion-realized-variance-fluctuation`) keeps citing the instances, and a signature
+check in `MathFinLibTest/JumpCumulants.lean` applies the general theorem at `n = 5`, the order
+the instances do not reach.
 
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 
