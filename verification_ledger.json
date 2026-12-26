@@ -1805,9 +1805,9 @@
     "mf-bounded-law-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.1,
-      "input_hash": "d0987101705d7979054d4477b45817152455f8683de4fc7e2f238de42e3df6c8",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.9,
+      "input_hash": "d24ecf85fd1cc1e41a2424ceb6df1786deed7e3d75ad53c6ebc03bc100404980",
+      "verified_at_commit": "38141dc"
     },
     "mf-box-spread-identity": {
       "benchmark_file": "black_scholes.json",
@@ -2883,9 +2883,9 @@
     "mf-complete-mix-convex-order-minimum": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 1.8,
-      "input_hash": "5646ba3f1a69c8ccd932c686be0ee7608b486aa386cf19428fc55b74211b4e75",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 5.6,
+      "input_hash": "6f1a693e0b31b5c983075eaecfdf4a81ce04b861c14ff1d795e8df4d11d139e4",
+      "verified_at_commit": "38141dc"
     },
     "mf-component-var-gaussian-euler": {
       "benchmark_file": "risk_measures.json",
@@ -7692,9 +7692,9 @@
     "mf-parallelotope-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.2,
-      "input_hash": "d314626ac9b0584ff5ba545f302b064689dd362959b1bef5ae51ab97b083c775",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.8,
+      "input_hash": "1eb1c136a36bdb85982685128220bce56a6db941f0846dbc083007b204944b89",
+      "verified_at_commit": "38141dc"
     },
     "mf-parity-corollaries": {
       "benchmark_file": "contracts.json",
@@ -8442,8 +8442,8 @@
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
       "elapsed_s": 1.9,
-      "input_hash": "8b841e90329e7bf30cd5861eff3618c5ed353ab75ff439137466859980c529cd",
-      "verified_at_commit": "9995805"
+      "input_hash": "0d2f1e76a6d273196df34929de139226e47c8295c7ca444818581ba681636f35",
+      "verified_at_commit": "38141dc"
     },
     "mf-single-index-beta-capm": {
       "benchmark_file": "portfolio_and_performance.json",
@@ -8917,9 +8917,9 @@
     "mf-symmetric-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.7,
-      "input_hash": "c89393980693e09e396a3507772b2521f2021bc07f7ac854b6bf8cf5d4b89897",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.9,
+      "input_hash": "d464e0dd6785c0bd74c3c58882877f3cb0b353b6bff9100cf0152aac95952e8e",
+      "verified_at_commit": "38141dc"
     },
     "mf-systemic-var-es-level-sets": {
       "benchmark_file": "risk_measures.json",
@@ -9029,9 +9029,9 @@
     "mf-triangle-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.0,
-      "input_hash": "b60badc0ddfa39385520c99603a9d6e5d76d33a76b93debadd6584c3938453d2",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.9,
+      "input_hash": "cc149a64680ec3a5e8675db973404d5c21a117678f2cc14319c31947d0b22f35",
+      "verified_at_commit": "38141dc"
     },
     "mf-trinomial-moment-matching": {
       "benchmark_file": "binomial.json",
@@ -9456,16 +9456,16 @@
     "mf-worst-var-sum-complete-mixability": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.1,
-      "input_hash": "550fe43d94836e264e92ecd9f6996ae52704ed7b54372b55f9ba38c4964d0e44",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.9,
+      "input_hash": "d12dbf31c2e6e795678d29faad89b635f615360f7c270ca7fe70ff943d38a4bb",
+      "verified_at_commit": "38141dc"
     },
     "mf-worst-var-sum-uniform": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.7,
-      "input_hash": "d758691fce63f39c4af1b84571f7ceb895eb4794ce523e395c6a225e0a2a5553",
-      "verified_at_commit": "9995805"
+      "elapsed_s": 1.8,
+      "input_hash": "966723a9b3eb4a77e14e75d6b49de61ef423d03d2e39820abbf5996e141a8fea",
+      "verified_at_commit": "38141dc"
     },
     "mf-worstcase-risk-representation": {
       "benchmark_file": "risk_measures.json",
