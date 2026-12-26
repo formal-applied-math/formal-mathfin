@@ -574,6 +574,22 @@ time-dependent two-factor Itô result has its own entry, `sc-thm-7.5.2`.
 
 ## Current Audit
 
+### Every cumulant of a jump diffusion from the third on (2026-12-27)
+
+No corpus entry added or changed. `iteratedDeriv_jumpDiffusionExponent_zero`
+(`MathFinLib/Models/Jumps/JumpDiffusionMoments.lean`): for a jump law with exponential moments
+near `0`, `κ⁽ⁿ⁾(0) = Λ𝔼[Jⁿ]` for every `n ≥ 3`, proved by one induction on the jump part's
+derivative chain after the two polynomial steps of the exponent. The third and fourth cumulants
+(`iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`)
+are instances of it at their unchanged signatures, and through
+`iteratedDeriv_cgf_jumpDiffusionIncrementLaw` every cumulant of the log-return over `τ` is
+available. One curated guard in `MathFinLib/AxiomAudit.lean`; axioms
+`[propext, Classical.choice, Quot.sound]`. The general theorem carries no corpus entry of its
+own yet; the entry that cites the per-order cumulants
+(`mf-jump-diffusion-realized-variance-fluctuation`) keeps citing the instances, and a signature
+check in `MathFinLibTest/JumpCumulants.lean` applies the general theorem at `n = 5`, the order
+the instances do not reach.
+
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 
 All `full`. Twenty entries that were a lemma of a stronger one are folded into it

@@ -41,8 +41,11 @@ needs. The mean itself needs only `𝔼|J| < ∞` and the variance `𝔼[J²] < 
 * `variance_id_jumpDiffusionIncrementLaw`: the variance of the log-return is `(σ² + Λ𝔼[J²])τ`.
 * `integral_sq_jumpDiffusionIncrementLaw`: the second moment is the variance plus the squared mean,
   `(σ² + Λ𝔼[J²])τ + ((b + Λ𝔼[J])τ)²`.
+* `iteratedDeriv_jumpDiffusionExponent_zero`: every cumulant per unit time from the third on,
+  `κ⁽ⁿ⁾(0) = Λ𝔼[Jⁿ]` for every `n ≥ 3`.
 * `iteratedDeriv_three_jumpDiffusionExponent_zero`, `iteratedDeriv_four_jumpDiffusionExponent_zero`:
-  the third and fourth cumulants per unit time are `Λ𝔼[J³]` and `Λ𝔼[J⁴]`.
+  the third and fourth cumulants per unit time, `Λ𝔼[J³]` and `Λ𝔼[J⁴]`, instances of the general
+  result.
 * `integral_pow_succ_eq_sum_iteratedDeriv_cgf`: moments from cumulants, for any random variable
   with exponential moments near `0`.
 * `variance_sq_jumpDiffusionIncrementLaw`: `Var[Y²] = κ₄τ + (4κ₁κ₃ + 2κ₂²)τ² + 4κ₁²κ₂τ³`, with
@@ -166,65 +169,77 @@ lemma integral_pow_succ_eq_sum_iteratedDeriv_cgf {Ω : Type*} {mΩ : MeasurableS
     _ = _ := Finset.sum_congr rfl fun i _ ↦ by
         rw [← iteratedDeriv_succ', iteratedDeriv_mgf_zero h]
 
+/-- **Every cumulant per unit time from the third on**: `κ⁽ⁿ⁾(0) = Λ𝔼[Jⁿ]` for every `n ≥ 3`,
+for a jump law with exponential moments near `0`: the Gaussian part of the exponent is a
+quadratic, so it has no derivatives beyond the second, and the constant drops out from the third
+derivative on. -/
+theorem iteratedDeriv_jumpDiffusionExponent_zero (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
+    (hν : 0 ∈ interior (integrableExpSet id ν)) {n : ℕ} (hn : 3 ≤ n) :
+    iteratedDeriv n (jumpDiffusionExponent b σ Λ ν) 0 = Λ * ∫ x, x ^ n ∂ν := by
+  have hU : interior (integrableExpSet id ν) ∈ 𝓝 (0 : ℝ) := isOpen_interior.mem_nhds hν
+  have hM (k : ℕ) {θ : ℝ} (hθ : θ ∈ interior (integrableExpSet id ν)) :
+      HasDerivAt (iteratedDeriv k (mgf id ν)) (iteratedDeriv (k + 1) (mgf id ν) θ) θ := by
+    rw [iteratedDeriv_succ]
+    exact (differentiableAt_iteratedDeriv_mgf hθ k).hasDerivAt
+  have h1 : ∀ θ ∈ interior (integrableExpSet id ν), HasDerivAt (jumpDiffusionExponent b σ Λ ν)
+      (b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ) θ := fun θ hθ ↦ by
+    simpa only [iteratedDeriv_one] using hasDerivAt_jumpDiffusionExponent b σ Λ hθ
+  have h2 : ∀ θ ∈ interior (integrableExpSet id ν),
+      HasDerivAt (fun θ ↦ b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ)
+        (σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ) θ := fun θ hθ ↦
+    ((((hasDerivAt_id' θ).const_mul (σ ^ 2)).const_add b).add
+      ((hM 1 hθ).const_mul (Λ : ℝ))).congr_deriv (by simp)
+  have h3 : ∀ θ ∈ interior (integrableExpSet id ν),
+      HasDerivAt (fun θ ↦ σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ)
+        (Λ * iteratedDeriv 3 (mgf id ν) θ) θ := fun θ hθ ↦
+    ((hM 2 hθ).const_mul (Λ : ℝ)).const_add (σ ^ 2)
+  have step : ∀ m k : ℕ, iteratedDeriv m (fun θ ↦ Λ * iteratedDeriv k (mgf id ν) θ) 0
+      = Λ * iteratedDeriv (m + k) (mgf id ν) 0 := by
+    intro m
+    induction m with
+    | zero => intro k; simp [iteratedDeriv_zero]
+    | succ m ih =>
+      intro k
+      have hd : deriv (fun θ ↦ Λ * iteratedDeriv k (mgf id ν) θ)
+          =ᶠ[𝓝 0] fun θ ↦ Λ * iteratedDeriv (k + 1) (mgf id ν) θ :=
+        eventuallyEq_of_mem hU fun θ hθ ↦ ((hM k hθ).const_mul (Λ : ℝ)).deriv
+      rw [iteratedDeriv_succ', hd.iteratedDeriv_eq, ih (k + 1),
+        show m + 1 + k = m + (k + 1) from by omega]
+  have e1 : (n - 1 : ℕ) + 1 = n := by omega
+  have e2 : (n - 2 : ℕ) + 1 = n - 1 := by omega
+  have e3 : (n - 3 : ℕ) + 1 = n - 2 := by omega
+  calc iteratedDeriv n (jumpDiffusionExponent b σ Λ ν) 0
+      = iteratedDeriv (n - 1 + 1) (jumpDiffusionExponent b σ Λ ν) 0 := by rw [e1]
+    _ = iteratedDeriv (n - 1) (fun θ ↦ b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ) 0 :=
+        iteratedDeriv_succ_of_hasDerivAt hU h1 (n - 1)
+    _ = iteratedDeriv (n - 2 + 1)
+        (fun θ ↦ b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ) 0 := by rw [e2]
+    _ = iteratedDeriv (n - 2) (fun θ ↦ σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ) 0 :=
+        iteratedDeriv_succ_of_hasDerivAt hU h2 (n - 2)
+    _ = iteratedDeriv (n - 3 + 1) (fun θ ↦ σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ) 0 := by
+        rw [e3]
+    _ = iteratedDeriv (n - 3) (fun θ ↦ Λ * iteratedDeriv 3 (mgf id ν) θ) 0 :=
+        iteratedDeriv_succ_of_hasDerivAt hU h3 (n - 3)
+    _ = Λ * iteratedDeriv (n - 3 + 3) (mgf id ν) 0 := step (n - 3) 3
+    _ = Λ * ∫ x, x ^ n ∂ν := by
+        rw [show n - 3 + 3 = n from by omega]
+        simp [iteratedDeriv_mgf_zero hν]
+
 /-- **The third cumulant per unit time**: `κ‴(0) = Λ𝔼[J³]` for a jump law with exponential
-moments near `0`: only the jump part of the Laplace exponent survives three derivatives. -/
+moments near `0`: only the jump part of the Laplace exponent survives three derivatives. An
+instance of `iteratedDeriv_jumpDiffusionExponent_zero`. -/
 lemma iteratedDeriv_three_jumpDiffusionExponent_zero (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
     (hν : 0 ∈ interior (integrableExpSet id ν)) :
-    iteratedDeriv 3 (jumpDiffusionExponent b σ Λ ν) 0 = Λ * ∫ x, x ^ 3 ∂ν := by
-  have hU : interior (integrableExpSet id ν) ∈ 𝓝 (0 : ℝ) := isOpen_interior.mem_nhds hν
-  have hM (k : ℕ) {θ : ℝ} (hθ : θ ∈ interior (integrableExpSet id ν)) :
-      HasDerivAt (iteratedDeriv k (mgf id ν)) (iteratedDeriv (k + 1) (mgf id ν) θ) θ := by
-    rw [iteratedDeriv_succ]
-    exact (differentiableAt_iteratedDeriv_mgf hθ k).hasDerivAt
-  have h1 : ∀ θ ∈ interior (integrableExpSet id ν), HasDerivAt (jumpDiffusionExponent b σ Λ ν)
-      (b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ) θ := fun θ hθ ↦ by
-    simpa only [iteratedDeriv_one] using hasDerivAt_jumpDiffusionExponent b σ Λ hθ
-  have h2 : ∀ θ ∈ interior (integrableExpSet id ν),
-      HasDerivAt (fun θ ↦ b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ)
-        (σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ) θ := fun θ hθ ↦
-    ((((hasDerivAt_id' θ).const_mul (σ ^ 2)).const_add b).add
-      ((hM 1 hθ).const_mul (Λ : ℝ))).congr_deriv (by simp)
-  have h3 : ∀ θ ∈ interior (integrableExpSet id ν),
-      HasDerivAt (fun θ ↦ σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ)
-        (Λ * iteratedDeriv 3 (mgf id ν) θ) θ := fun θ hθ ↦
-    ((hM 2 hθ).const_mul (Λ : ℝ)).const_add (σ ^ 2)
-  calc iteratedDeriv 3 (jumpDiffusionExponent b σ Λ ν) 0
-      = iteratedDeriv 2 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h1 2
-    _ = iteratedDeriv 1 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h2 1
-    _ = iteratedDeriv 0 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h3 0
-    _ = Λ * ∫ x, x ^ 3 ∂ν := by simp [iteratedDeriv_mgf_zero hν]
+    iteratedDeriv 3 (jumpDiffusionExponent b σ Λ ν) 0 = Λ * ∫ x, x ^ 3 ∂ν :=
+  iteratedDeriv_jumpDiffusionExponent_zero b σ Λ hν (by omega)
 
 /-- **The fourth cumulant per unit time**: `κ⁗(0) = Λ𝔼[J⁴]` for a jump law with exponential
-moments near `0`: the Gaussian part has no cumulant beyond the second. -/
+moments near `0`: the Gaussian part has no cumulant beyond the second. An instance of
+`iteratedDeriv_jumpDiffusionExponent_zero`. -/
 lemma iteratedDeriv_four_jumpDiffusionExponent_zero (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}
     (hν : 0 ∈ interior (integrableExpSet id ν)) :
-    iteratedDeriv 4 (jumpDiffusionExponent b σ Λ ν) 0 = Λ * ∫ x, x ^ 4 ∂ν := by
-  have hU : interior (integrableExpSet id ν) ∈ 𝓝 (0 : ℝ) := isOpen_interior.mem_nhds hν
-  have hM (k : ℕ) {θ : ℝ} (hθ : θ ∈ interior (integrableExpSet id ν)) :
-      HasDerivAt (iteratedDeriv k (mgf id ν)) (iteratedDeriv (k + 1) (mgf id ν) θ) θ := by
-    rw [iteratedDeriv_succ]
-    exact (differentiableAt_iteratedDeriv_mgf hθ k).hasDerivAt
-  have h1 : ∀ θ ∈ interior (integrableExpSet id ν), HasDerivAt (jumpDiffusionExponent b σ Λ ν)
-      (b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ) θ := fun θ hθ ↦ by
-    simpa only [iteratedDeriv_one] using hasDerivAt_jumpDiffusionExponent b σ Λ hθ
-  have h2 : ∀ θ ∈ interior (integrableExpSet id ν),
-      HasDerivAt (fun θ ↦ b + σ ^ 2 * θ + Λ * iteratedDeriv 1 (mgf id ν) θ)
-        (σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ) θ := fun θ hθ ↦
-    ((((hasDerivAt_id' θ).const_mul (σ ^ 2)).const_add b).add
-      ((hM 1 hθ).const_mul (Λ : ℝ))).congr_deriv (by simp)
-  have h3 : ∀ θ ∈ interior (integrableExpSet id ν),
-      HasDerivAt (fun θ ↦ σ ^ 2 + Λ * iteratedDeriv 2 (mgf id ν) θ)
-        (Λ * iteratedDeriv 3 (mgf id ν) θ) θ := fun θ hθ ↦
-    ((hM 2 hθ).const_mul (Λ : ℝ)).const_add (σ ^ 2)
-  have h4 : ∀ θ ∈ interior (integrableExpSet id ν),
-      HasDerivAt (fun θ ↦ Λ * iteratedDeriv 3 (mgf id ν) θ)
-        (Λ * iteratedDeriv 4 (mgf id ν) θ) θ := fun θ hθ ↦ (hM 3 hθ).const_mul (Λ : ℝ)
-  calc iteratedDeriv 4 (jumpDiffusionExponent b σ Λ ν) 0
-      = iteratedDeriv 3 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h1 3
-    _ = iteratedDeriv 2 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h2 2
-    _ = iteratedDeriv 1 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h3 1
-    _ = iteratedDeriv 0 _ 0 := iteratedDeriv_succ_of_hasDerivAt hU h4 0
-    _ = Λ * ∫ x, x ^ 4 ∂ν := by simp [iteratedDeriv_mgf_zero hν]
+    iteratedDeriv 4 (jumpDiffusionExponent b σ Λ ν) 0 = Λ * ∫ x, x ^ 4 ∂ν :=
+  iteratedDeriv_jumpDiffusionExponent_zero b σ Λ hν (by omega)
 
 /-- **The cumulants of the log-return** are the Laplace exponent's, times the time:
 `κⱼ(Y_τ) = κⱼτ`, from `cgf = κ(θ)τ` near `0`. -/
