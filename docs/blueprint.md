@@ -556,6 +556,7 @@ graph TD
   glostenMilgromQuote["Glosten–Milgrom bid and ask quotes"]:::proved
   hedgedCoherentRiskDuality["Coherent risk after hedging is a supremum over pricing scenarios"]:::proved
   hedgedPositionRisk["Risk of a hedged position"]:::proved
+  hoeffdingCovarianceCopula["The covariance as an integral of the copula"]:::proved
   hullWhiteBondOption["Hull–White bond options and caplets"]:::proved
   impermanentLoss["Impermanent loss"]:::proved
   integrableSuperhedging["Finite superhedging cost for claims bounded below"]:::proved
@@ -2372,6 +2373,12 @@ graph TD
   valueAtRisk --> hedgedPositionRisk
   binomialRepresentation --> hedgedPositionRisk
   productPathConditioning --> hedgedPositionRisk
+  copula --> hoeffdingCovarianceCopula
+  copulaOfVector --> hoeffdingCovarianceCopula
+  quantile --> hoeffdingCovarianceCopula
+  hoeffdingCovariance --> hoeffdingCovarianceCopula
+  quantileTransform --> hoeffdingCovarianceCopula
+  sklar --> hoeffdingCovarianceCopula
   blackScholesLaw --> hullWhiteBondOption
   brownianMotion --> hullWhiteBondOption
   contract --> hullWhiteBondOption
@@ -6829,6 +6836,7 @@ graph TD
 | `thm:glosten-milgrom-quote` Glosten–Milgrom bid and ask quotes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aglosten-milgrom-quote%22%20in%3Abody) |
 | `thm:hedged-coherent-risk-duality` Coherent risk after hedging is a supremum over pricing scenarios | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-coherent-risk-duality%22%20in%3Abody) |
 | `thm:hedged-position-risk` Risk of a hedged position | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-position-risk%22%20in%3Abody) |
+| `thm:hoeffding-covariance-copula` The covariance as an integral of the copula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahoeffding-covariance-copula%22%20in%3Abody) |
 | `thm:hull-white-bond-option` Hull–White bond options and caplets | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahull-white-bond-option%22%20in%3Abody) |
 | `thm:impermanent-loss` Impermanent loss | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aimpermanent-loss%22%20in%3Abody) |
 | `thm:integrable-superhedging` Finite superhedging cost for claims bounded below | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintegrable-superhedging%22%20in%3Abody) |
