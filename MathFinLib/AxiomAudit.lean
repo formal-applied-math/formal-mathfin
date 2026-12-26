@@ -8329,6 +8329,41 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_gradient_map_convexOrder
 
+/-- info: 'MathFinLib.adaptedDist_triangle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_triangle
+
+/-- info: 'MathFinLib.adaptedDist_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_eq_zero_iff
+
+/-- info: 'MathFinLib.adaptedDist_ne_top' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_ne_top
+
+/-- info: 'MathFinLib.transportCost_le_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.transportCost_le_adaptedDist
+
+/-- info: 'MathFinLib.tendsto_of_tendsto_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_of_tendsto_adaptedDist
+
+/-- info: 'MathFinLib.tendsto_lintegral_edist_of_tendsto_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_lintegral_edist_of_tendsto_adaptedDist
+
+/-- info: 'MathFinLib.abs_hedgingError_sub_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_hedgingError_sub_le
+
 /-- info: 'MathFinLib.MartingaleTransport.isGreatest_erealIntegral_callPortfolios' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

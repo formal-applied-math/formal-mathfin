@@ -479,6 +479,7 @@ import MathFinLib.Pricing.RobustAmericanPrice
 import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.AdaptedHedging
 import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
@@ -1552,6 +1553,22 @@ attribute [blueprint "thm:martingale-transport-duality"
   finite-dimensional space with continuous $u_i$ of linear growth
   (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`). -/)]
   MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios
+
+attribute [blueprint "thm:adapted-wasserstein-hedging"
+  (title := "The adapted Wasserstein distance and the stability of hedging")
+  (uses := ["thm:weak-transport-duality"])
+  (statement := /-- Let $P$, $Q$ be laws of paths $(x_1, \dots, x_N)$ in a Polish metric space. A
+  coupling of $x \sim P$ and $y \sim Q$ is bicausal if for every $i$ the path $(y_1, \dots, y_i)$ is
+  independent of $x$ given $(x_1, \dots, x_i)$, and the same with $x$ and $y$ exchanged. Let
+  $AW(P, Q)$ be the infimum of $E \sum_i d(x_i, y_i)$ over the bicausal couplings. It is a metric on
+  the laws with first moments (`adaptedMetricSpace`) and at least the Wasserstein distance for the
+  same cost (`transportCost_le_adaptedDist`), and convergence in it implies weak convergence with
+  convergence of the first moments (`tendsto_of_tendsto_adaptedDist`,
+  `tendsto_lintegral_edist_of_tendsto_adaptedDist`). For prices in a finite-dimensional space let
+  $|C(x) - C(y)| \le L \sum_i \|x_i - y_i\|$, let $m$ be real, and let $e(P)$ be the infimum of
+  $E_P (C - m - \sum_{i<N} H_i(x_1, \dots, x_i)(x_{i+1} - x_i))^+$ over Borel holdings with
+  $\|H_i\| \le k$. If $P$ and $Q$ have first moments, then $|e(P) - e(Q)| \le (L + 2k)\,AW(P, Q)$. -/)]
+  MathFinLib.abs_hedgingError_sub_le
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

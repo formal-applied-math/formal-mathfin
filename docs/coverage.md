@@ -605,6 +605,36 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### The adapted Wasserstein distance (2026-12-26)
+
+Two `full` entries: `mf-adapted-wasserstein-metric` in benchmarks/stochastic_foundations.json and
+`mf-adapted-hedging-stability` in benchmarks/no_arbitrage.json. Modules
+`Probability/Laws/AdaptedWasserstein` and `Models/ModelFree/AdaptedHedging`.
+
+- A coupling of two laws of paths with finitely many dates is bicausal if neither path looks into the
+  future of the other. The least mean of `∑ᵢ d(xᵢ, yᵢ)` over these couplings (`adaptedDist`) is a
+  metric on the laws with first moments (`adaptedMetricSpace`). It is at least the Wasserstein
+  distance for the same cost, and convergence in it implies weak convergence with the first moments.
+- The hedging error of a model is the least mean shortfall of a hedge with given capital and holdings
+  of norm at most `k` (`hedgingError`). For a claim that is `L`-Lipschitz in the path, the hedging
+  errors of two models with first moments differ by at most `L + 2 k` times their adapted distance
+  (`abs_hedgingError_sub_le`), for prices in any finite dimension.
+
+The distance is the nested distance of Pflug (2009) and Pflug and Pichler (2012). Glanzer, Pflug and
+Pichler used it before for prices in discrete time. The stability of hedging is Theorem 1.5 of
+Backhoff-Veraguas, Bartl, Beiglböck and Eder (2020) for another adapted distance, which compares the
+martingale parts by their quadratic variation and the other parts by their total variation. Its
+bound has a constant that does not depend on the number of dates and holds in continuous time. The
+cost here adds up the differences of the prices, so the bound becomes weaker with more dates.
+
+Not proved: that an optimal bicausal coupling exists, the distance of the source
+(planned as `thm:adapted-wasserstein-semimartingale`), and stability of a fixed strategy.
+
+The [worked example](../MathFinLibExamples/Applications/InformationLeak.lean) has two models with
+nearly the same prices. In one of them the first move announces the second, and the hedging errors
+stay apart. The same models show that the metric is not complete: as `ε` tends to `0` the models
+`leak ε` are a Cauchy sequence without a limit. This last remark is not formalised.
+
 ### Weak optimal transport (2026-12-26)
 
 Five `full` entries in benchmarks/stochastic_foundations.json: `mf-weak-transport-duality`,

@@ -2961,6 +2961,35 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-adapted-hedging-stability",
+      "name": "Hedging Errors Are Stable in the Adapted Wasserstein Distance",
+      "description": "Let P and Q be laws with first moments of price paths (x_0, ..., x_n) in a finite-dimensional real normed space E. Let the claim C satisfy |C(x) - C(y)| <= L Σ ‖x_i - y_i‖, and let m be real and k >= 0. The hedging error e(P) is the infimum of E_P (C - m - Σ H_j(x_0, ..., x_j)(x_{j+1} - x_j))^+ over Borel holdings H_j with values in the dual space and norm at most k. Then |e(P) - e(Q)| <= (L + 2k) AW(P, Q), where AW is the adapted Wasserstein distance with the cost Σ ‖x_i - y_i‖.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.AdaptedHedging\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped NNReal\n\ntheorem adapted_hedging_stability {n : ℕ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {P Q : ProbabilityMeasure (Fin (n + 1) → E)}\n    (hP : Integrable id (P : Measure (Fin (n + 1) → E)))\n    (hQ : Integrable id (Q : Measure (Fin (n + 1) → E))) {C : (Fin (n + 1) → E) → ℝ} {L : ℝ≥0}\n    (hC : ∀ x y, |C x - C y| ≤ L * ∑ i, ‖x i - y i‖) (m : ℝ) (k : ℝ≥0) :\n    |hedgingError P C m k - hedgingError Q C m k| ≤ (L + 2 * k) * (adaptedDist P Q).toReal :=\n  abs_hedgingError_sub_le hP hQ hC m k\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, D. Bartl, M. Beiglböck and M. Eder, Adapted Wasserstein distances and stability in mathematical finance, Finance and Stochastics 24 (2020), 601-632, Theorem 1.5",
+        "citations": [
+          {
+            "key": "BackhoffBartlBeiglbockEder2020",
+            "locator": "Theorem 1.5, for another adapted distance"
+          },
+          {
+            "key": "PflugPichler2012",
+            "locator": "the distance used here"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The statement is not Theorem 1.5 of the first source: that theorem uses an adapted distance that compares the martingale parts by their quadratic variation and the other parts by their total variation, holds in continuous time too, and has the constant b(L + k) with the Burkholder-Davis-Gundy constant b, whatever the number of dates. Here the cost adds up the differences of the prices, and the proof needs no martingale inequality. The idea is the one of the source: a bicausal coupling turns a strategy for one model into one for the other, the conditional mean of the holding given the own past. Lives in MathFinLib/Models/ModelFree/AdaptedHedging.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

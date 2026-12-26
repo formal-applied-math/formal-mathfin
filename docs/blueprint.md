@@ -608,6 +608,7 @@ graph TD
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   localItoPathwiseSquareIntegrable["Predictable Brownian integral by energy localization"]:::proved
   spxVixCalibratingWeights["A test on the smiles of SPX and VIX"]:::proved
+  adaptedWassersteinHedging["The adapted Wasserstein distance and the stability of hedging"]:::proved
   admissibleReplication["The value process of an integrable contract bounded below"]:::proved
   americanPutDominatesEuropean["The American put value dominates the Black–Scholes European price"]:::proved
   anselStricker["Admissible gains are supermartingales (Ansel–Stricker)"]:::proved
@@ -1416,7 +1417,6 @@ graph TD
     martingaleSchrodingerBridge["Martingale Schrödinger bridge"]:::frontier
     nondominatedModel["Nondominated models"]:::frontier
     twoDateAmericanTransportValue["Robust value of a two-date American option"]:::frontier
-    adaptedWassersteinHedging["The adapted Wasserstein distance and the stability of hedging"]:::frontier
     adaptedWassersteinSemimartingale["The adapted Wasserstein distance between continuous semimartingales"]:::frontier
     americanExerciseMeasureUniqueness["Uniqueness of the worst-case exercise measure"]:::frontier
     asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::frontier
@@ -2780,6 +2780,7 @@ graph TD
   itoIntegralClm --> localItoPathwiseSquareIntegrable
   simpleItoIntegral --> localItoPathwiseSquareIntegrable
   spxVixPotentials --> spxVixCalibratingWeights
+  weakTransportDuality --> adaptedWassersteinHedging
   admissibleGain --> admissibleReplication
   boundedReplication --> admissibleReplication
   contract --> admissibleReplication
@@ -5829,8 +5830,6 @@ graph TD
   delbaenRepresentation --> acceptabilityIndexRepresentation
   coherentRiskMeasure --> acceptabilityIndexRepresentation
   fatouProperty --> acceptabilityIndexRepresentation
-  strassenMartingaleKernel --> adaptedWassersteinHedging
-  martingaleTransportDuality --> adaptedWassersteinHedging
   adaptedWassersteinHedging --> adaptedWassersteinSemimartingale
   burkholderDavisGundy --> adaptedWassersteinSemimartingale
   semimartingaleIntegral --> adaptedWassersteinSemimartingale
@@ -7404,6 +7403,7 @@ graph TD
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `def:local-ito-pathwise-square-integrable` Predictable Brownian integral by energy localization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-ito-pathwise-square-integrable%22%20in%3Abody) |
 | `def:spx-vix-calibrating-weights` A test on the smiles of SPX and VIX | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aspx-vix-calibrating-weights%22%20in%3Abody) |
+| `thm:adapted-wasserstein-hedging` The adapted Wasserstein distance and the stability of hedging | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-hedging%22%20in%3Abody) |
 | `thm:admissible-replication` The value process of an integrable contract bounded below | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadmissible-replication%22%20in%3Abody) |
 | `thm:american-put-dominates-european` The American put value dominates the Black–Scholes European price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aamerican-put-dominates-european%22%20in%3Abody) |
 | `thm:ansel-stricker` Admissible gains are supermartingales (Ansel–Stricker) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aansel-stricker%22%20in%3Abody) |
@@ -7755,7 +7755,6 @@ graph TD
 | `thm:absolute-one-stable-diversification` Diversification order for absolute skewed one-stable risks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolute-one-stable-diversification%22%20in%3Abody) |
 | `thm:absolutely-continuous-change-arbitrage` An absolutely continuous change of measure keeps NUPBR and can create arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolutely-continuous-change-arbitrage%22%20in%3Abody) |
 | `thm:acceptability-index-representation` Coherent acceptability indices are increasing families of coherent risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aacceptability-index-representation%22%20in%3Abody) |
-| `thm:adapted-wasserstein-hedging` The adapted Wasserstein distance and the stability of hedging | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-hedging%22%20in%3Abody) |
 | `thm:adapted-wasserstein-semimartingale` The adapted Wasserstein distance between continuous semimartingales | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-semimartingale%22%20in%3Abody) |
 | `thm:adaptive-sobolev-drift-lower-bound` Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadaptive-sobolev-drift-lower-bound%22%20in%3Abody) |
 | `thm:additive-premium-principles` Monotone premium principles additive for independent risks are mixtures of entropic ones | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadditive-premium-principles%22%20in%3Abody) |

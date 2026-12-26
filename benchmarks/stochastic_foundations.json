@@ -537,6 +537,31 @@
       }
     },
     {
+      "id": "mf-adapted-wasserstein-metric",
+      "name": "The Adapted Wasserstein Distance Is a Metric",
+      "description": "Let P and Q be laws of paths x = (x_1, ..., x_N) in a Polish metric space E. A coupling of x ~ P and y ~ Q is bicausal if for every i the path (y_1, ..., y_i) is independent of x given (x_1, ..., x_i), and the same with x and y exchanged. Let AW(P, Q) be the infimum of the mean of Σ d(x_i, y_i) over the bicausal couplings. Then AW is symmetric, satisfies the triangle inequality, is zero exactly when P = Q, and is finite for laws with first moments. It is at least the Wasserstein distance for the same cost. If AW(P_n, P) tends to 0, then P_n converges weakly to P and the first moments converge.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.AdaptedWasserstein\n\nopen MeasureTheory ProbabilityTheory Filter Topology\nopen MathFinLib\nopen scoped ENNReal\n\ntheorem adapted_wasserstein_metric {N : ℕ} {E : Type*} [MetricSpace E] [PolishSpace E]\n    [MeasurableSpace E] [BorelSpace E] :\n    (∀ P Q : ProbabilityMeasure (Fin N → E), adaptedDist P Q = adaptedDist Q P) ∧\n    (∀ P Q R : ProbabilityMeasure (Fin N → E),\n      adaptedDist P R ≤ adaptedDist P Q + adaptedDist Q R) ∧\n    (∀ P Q : ProbabilityMeasure (Fin N → E), adaptedDist P Q = 0 ↔ P = Q) ∧\n    (∀ (P Q : ProbabilityMeasure (Fin N → E)) (a : E),\n      (∀ i, ∫⁻ x, edist (x i) a ∂P.toMeasure ≠ ∞) → (∀ i, ∫⁻ x, edist (x i) a ∂Q.toMeasure ≠ ∞) →\n        adaptedDist P Q ≠ ∞) ∧\n    (∀ P Q : ProbabilityMeasure (Fin N → E),\n      transportCost (fun x y : Fin N → E ↦ ∑ i, edist (x i) (y i)) P.toMeasure Q.toMeasure ≤\n        adaptedDist P Q) ∧\n    ∀ (Ps : ℕ → ProbabilityMeasure (Fin N → E)) (P : ProbabilityMeasure (Fin N → E)),\n      Tendsto (fun n ↦ adaptedDist (Ps n) P) atTop (𝓝 0) → Tendsto Ps atTop (𝓝 P) ∧\n        ∀ (i : Fin N) (a : E), Tendsto (fun n ↦ ∫⁻ x, edist (x i) a ∂(Ps n).toMeasure) atTop\n          (𝓝 (∫⁻ x, edist (x i) a ∂P.toMeasure)) :=\n  ⟨adaptedDist_comm, adaptedDist_triangle, fun _ _ ↦ adaptedDist_eq_zero_iff,\n    fun _ _ _ ↦ adaptedDist_ne_top, transportCost_le_adaptedDist, fun _ _ h ↦\n      ⟨tendsto_of_tendsto_adaptedDist h, tendsto_lintegral_edist_of_tendsto_adaptedDist h⟩⟩\n"
+      },
+      "metadata": {
+        "reference": "G. Ch. Pflug and A. Pichler, A distance for multistage stochastic optimization models, SIAM J. Optim. 22 (2012), 1-23",
+        "citations": [
+          {
+            "key": "PflugPichler2012",
+            "locator": "the nested distance and its properties"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The distance has values in [0, ∞]; on the laws with first moments it gives a metric space (adaptedMetricSpace). The triangle inequality glues two bicausal couplings along the common path. That the infimum is attained is not claimed. Lives in MathFinLib/Probability/Laws/AdaptedWasserstein.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-brownian-markov-martingale",
       "name": "Brownian Motion Is a Markov Martingale",
       "description": "Let X be a pre-Brownian motion adapted to a filtration (F_t), t >= 0, on a probability space, with X_t - X_s independent of F_s for s <= t. Then X is a martingale for (F_t), and it is Markov for the same filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration need not be the natural one, nor satisfy the usual conditions.",

@@ -1244,14 +1244,6 @@ family = "model-free"
 # ---- Transport with memory and the stability of model-free bounds
 
 [[node]]
-label = "thm:adapted-wasserstein-hedging"
-title = "The adapted Wasserstein distance and the stability of hedging"
-statement = "For laws P, Q on ℝ^N with first moments, a coupling π of x ~ P and y ~ Q is bicausal if for every i the vector (y₁, …, yᵢ) is independent of x given (x₁, …, xᵢ), and the same with x and y exchanged. Let AW(P, Q) be the infimum of E_π Σᵢ|xᵢ − yᵢ| over the bicausal couplings. AW is a metric on these laws and is at least the Wasserstein distance W₁ for the same cost, so convergence in AW implies weak convergence with convergence of the first moments. Let C : ℝ^N → ℝ satisfy |C(x) − C(y)| ≤ L Σᵢ|xᵢ − yᵢ|, let m be real, and let e(P) be the infimum of E_P (C − m − Σ_{i<N} Hᵢ(x₁, …, xᵢ)(xᵢ₊₁ − xᵢ))⁺ over Borel holdings with |Hᵢ| ≤ k. Then |e(P) − e(Q)| ≤ (L + 2k) AW(P, Q)."
-uses = ["thm:strassen-martingale-kernel", "thm:martingale-transport-duality"]
-area = "valuation/model-free"
-family = "model-free"
-
-[[node]]
 label = "thm:adapted-wasserstein-semimartingale"
 title = "The adapted Wasserstein distance between continuous semimartingales"
 statement = "Let P, Q be laws on C([0, T]) under which the coordinate process, for the right-continuous filtration it generates, is X = X₀ + M + A with M a continuous local martingale and A continuous of finite variation, both null at 0, and E(|X₀| + [M]_T^{1/2} + |A|_T) < ∞ for the variation |A|_T. A coupling π of x ~ P and y ~ Q is bicausal if for every t the path of y up to t is independent of x given the path of x up to t, and the same with x and y exchanged. Let AW(P, Q) be the infimum over the bicausal couplings of E_π(|x₀ − y₀| + [M^x − M^y]_T^{1/2} + |A^x − A^y|_T). AW is a metric on these laws. Let C be L-Lipschitz for the maximum norm, m real, and let e(P) be the infimum of E_P (C − m − ∫₀ᵀ H dX)⁺ over predictable H with |H| ≤ k. Then |e(P) − e(Q)| ≤ c(L + k) AW(P, Q), where c ≥ 1 is a constant with E sup|N| ≤ c E [N]_T^{1/2} for continuous local martingales N from 0."

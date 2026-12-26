@@ -13610,4 +13610,16 @@
   "latexEnv": "theorem",
   "label": "thm:martingale-transport-duality",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemistaticDuality.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemistaticDuality.lean"},
+ {"uses": ["thm:weak-transport-duality"],
+  "title": "The adapted Wasserstein distance and the stability of hedging",
+  "text":
+  "Let $P$, $Q$ be laws of paths $(x_1, \\dots, x_N)$ in a Polish metric space. A\n  coupling of $x \\sim P$ and $y \\sim Q$ is bicausal if for every $i$ the path $(y_1, \\dots, y_i)$ is\n  independent of $x$ given $(x_1, \\dots, x_i)$, and the same with $x$ and $y$ exchanged. Let\n  $AW(P, Q)$ be the infimum of $E \\sum_i d(x_i, y_i)$ over the bicausal couplings. It is a metric on\n  the laws with first moments (`adaptedMetricSpace`) and at least the Wasserstein distance for the\n  same cost (`transportCost_le_adaptedDist`), and convergence in it implies weak convergence with\n  convergence of the first moments (`tendsto_of_tendsto_adaptedDist`,\n  `tendsto_lintegral_edist_of_tendsto_adaptedDist`). For prices in a finite-dimensional space let\n  $|C(x) - C(y)| \\le L \\sum_i \\|x_i - y_i\\|$, let $m$ be real, and let $e(P)$ be the infimum of\n  $E_P (C - m - \\sum_{i<N} H_i(x_1, \\dots, x_i)(x_{i+1} - x_i))^+$ over Borel holdings with\n  $\\|H_i\\| \\le k$. If $P$ and $Q$ have first moments, then $|e(P) - e(Q)| \\le (L + 2k)\\,AW(P, Q)$.",
+  "name": "MathFinLib.abs_hedgingError_sub_le",
+  "module": "MathFinLib.Models.ModelFree.AdaptedHedging",
+  "line": 301,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:adapted-wasserstein-hedging",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/AdaptedHedging.lean"}]
