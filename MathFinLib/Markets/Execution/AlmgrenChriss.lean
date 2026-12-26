@@ -202,34 +202,34 @@ theorem mul_deriv_deriv_executionPath {η c : ℝ} (hη : 0 < η) (hc : 0 ≤ c)
       Real.sq_sqrt (div_nonneg hc hη.le)]
     field_simp
 
-private lemma memLp_two_of_continuous {f : ℝ → ℝ} (hf : Continuous f) (T : ℝ) :
-    MemLp f 2 (volume.restrict (Ioc 0 T)) :=
-  (memLp_two_iff_integrable_sq hf.aestronglyMeasurable).2 (hf.pow 2).integrableOn_Ioc
-
-private lemma intervalIntegrable_executionCost {T : ℝ} (hT : 0 ≤ T) (η c : ℝ) {y : ℝ → ℝ}
-    (hy : AbsolutelyContinuousOnInterval y 0 T)
-    (hy' : MemLp (deriv y) 2 (volume.restrict (Ioc 0 T))) :
+/-- The cost density of an admissible trajectory is integrable. -/
+private lemma intervalIntegrable_executionCost {T X₀ : ℝ} (hT : 0 ≤ T) (η c : ℝ) {y : ℝ → ℝ}
+    (hy : y ∈ executionPaths T X₀) :
     IntervalIntegrable (fun t ↦ η * deriv y t ^ 2 + c * y t ^ 2) volume 0 T :=
-  (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hy'.integrable_sq).const_mul η).add
-    ((hy.continuousOn.pow 2).intervalIntegrable.const_mul c)
+  (((intervalIntegrable_iff_integrableOn_Ioc_of_le hT).2 hy.2.1.integrable_sq).const_mul η).add
+    ((hy.1.continuousOn.pow 2).intervalIntegrable.const_mul c)
 
 /-- The optimal trajectory is admissible. -/
 theorem executionPath_mem_executionPaths {η c T : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T)
     (X₀ : ℝ) : executionPath η c T X₀ ∈ executionPaths T X₀ := by
+  have hd := (contDiff_executionPath η c T X₀).continuous_deriv_one
   refine ⟨(contDiff_executionPath η c T X₀).contDiffOn.absolutelyContinuousOnInterval,
-    memLp_two_of_continuous (contDiff_executionPath η c T X₀).continuous_deriv_one T, ?_⟩
+    (memLp_two_iff_integrable_sq hd.aestronglyMeasurable).2 (hd.pow 2).integrableOn_Ioc, ?_⟩
   rcases hc.eq_or_lt with rfl | hc0
   · simp [executionPath_zero, hT.ne']
   · rw [executionPath_of_ne_zero hc0.ne']
     exact ⟨almgrenChrissPath_at_zero X₀ _ T (Real.sinh_pos_iff.2
       (mul_pos (Real.sqrt_pos.2 (div_pos hc0 hη)) hT)).ne', almgrenChrissPath_at_terminal X₀ _ T⟩
 
-private lemma deriv_sub_ae_eq {T : ℝ} (hT : 0 ≤ T) {x y : ℝ → ℝ}
-    (hy : AbsolutelyContinuousOnInterval y 0 T) (hx : Differentiable ℝ x) :
-    (deriv fun t ↦ y t - x t) =ᵐ[volume.restrict (Ioc 0 T)] fun t ↦ deriv y t - deriv x t := by
+/-- The velocity of an admissible trajectory relative to the optimal one. -/
+private lemma deriv_sub_executionPath_ae_eq (η c : ℝ) {T X₀ : ℝ} (hT : 0 ≤ T) {y : ℝ → ℝ}
+    (hy : y ∈ executionPaths T X₀) :
+    (deriv fun t ↦ y t - executionPath η c T X₀ t) =ᵐ[volume.restrict (Ioc 0 T)]
+      fun t ↦ deriv y t - deriv (executionPath η c T X₀) t := by
   rw [Filter.EventuallyEq, ae_restrict_iff' measurableSet_Ioc]
-  filter_upwards [hy.ae_differentiableAt] with t ht hmem
-  exact deriv_fun_sub (ht (by rw [uIcc_of_le hT]; exact Ioc_subset_Icc_self hmem)) (hx t)
+  filter_upwards [hy.1.ae_differentiableAt] with t ht hmem
+  exact deriv_fun_sub (ht (by rw [uIcc_of_le hT]; exact Ioc_subset_Icc_self hmem))
+    ((contDiff_executionPath (n := 1) η c T X₀).differentiable one_ne_zero t)
 
 /-- **Completing the square.** The cost of every admissible trajectory `y` is the cost of the
 optimal trajectory `x` plus the cost of `y − x`: by `η x'' = c x` the cross term is the integral of
@@ -243,18 +243,18 @@ theorem executionCost_eq_add {η c T X₀ : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (
   have hx1 : ContDiff ℝ 1 (executionPath η c T X₀) := contDiff_executionPath η c T X₀
   have hx2 : ContDiff ℝ 1 (deriv (executionPath η c T X₀)) :=
     (contDiff_executionPath (n := 1 + 1) η c T X₀).deriv'
+  have hdy := deriv_sub_executionPath_ae_eq η c hT.le hy
   obtain ⟨hyac, hy', hy0, hyT⟩ := hy
   set x := executionPath η c T X₀
   set w : ℝ → ℝ := fun t ↦ y t - x t with hw
   have hwac : AbsolutelyContinuousOnInterval w 0 T := hyac.sub hxac
-  have hderiv : deriv w =ᵐ[volume.restrict (Ioc 0 T)] fun t ↦ deriv y t - deriv x t :=
-    deriv_sub_ae_eq hT.le hyac (hx1.differentiable one_ne_zero)
+  have hderiv : deriv w =ᵐ[volume.restrict (Ioc 0 T)] fun t ↦ deriv y t - deriv x t := hdy
   have hw' : MemLp (deriv w) 2 (volume.restrict (Ioc 0 T)) := (hy'.sub hx').ae_eq hderiv.symm
+  have hw0 : w 0 = 0 := by simp only [hw, hy0, hx0, sub_self]
+  have hwT : w T = 0 := by simp only [hw, hyT, hxT, sub_self]
   have hcross : ∫ t in (0 : ℝ)..T, (η * deriv x t * deriv w t + c * x t * w t) = 0 := by
     have hparts := (hx2.contDiffOn.absolutelyContinuousOnInterval (a := 0) (b := T)
       ).integral_deriv_mul_eq_sub hwac
-    have hw0 : w 0 = 0 := by simp only [hw, hy0, hx0, sub_self]
-    have hwT : w T = 0 := by simp only [hw, hyT, hxT, sub_self]
     rw [hw0, hwT, mul_zero, mul_zero, sub_self] at hparts
     have hint : (fun t ↦ η * deriv x t * deriv w t + c * x t * w t)
         = fun t ↦ η * (deriv (deriv x) t * w t + deriv x t * deriv w t) := by
@@ -262,8 +262,8 @@ theorem executionCost_eq_add {η c T X₀ : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (
       rw [← hEL t]
       ring
     rw [hint, intervalIntegral.integral_const_mul, hparts, mul_zero]
-  have hIx := intervalIntegrable_executionCost hT.le η c hxac hx'
-  have hIw := intervalIntegrable_executionCost hT.le η c hwac hw'
+  have hIx := intervalIntegrable_executionCost (y := x) hT.le η c ⟨hxac, hx', hx0, hxT⟩
+  have hIw := intervalIntegrable_executionCost (y := w) hT.le η c ⟨hwac, hw', hw0, hwT⟩
   have hIc : IntervalIntegrable (fun t ↦ η * deriv x t * deriv w t + c * x t * w t)
       volume 0 T :=
     (hwac.intervalIntegrable_deriv.continuousOn_mul
@@ -300,20 +300,22 @@ theorem eqOn_of_executionCost_le {η c T X₀ : ℝ} (hη : 0 < η) (hc : 0 ≤ 
     EqOn y (executionPath η c T X₀) (Icc 0 T) := by
   rw [executionCost_eq_add hη hc hT hy] at hle
   have hx := executionPath_mem_executionPaths hη hc hT X₀
-  have hxd : Differentiable ℝ (executionPath η c T X₀) :=
-    (contDiff_executionPath (n := 1) η c T X₀).differentiable one_ne_zero
+  have hdy := deriv_sub_executionPath_ae_eq η c hT.le hy
   set x := executionPath η c T X₀
   set w : ℝ → ℝ := fun t ↦ y t - x t with hw
   have hwac : AbsolutelyContinuousOnInterval w 0 T := hy.1.sub hx.1
   have hw' : MemLp (deriv w) 2 (volume.restrict (Ioc 0 T)) :=
-    (hy.2.1.sub hx.2.1).ae_eq (deriv_sub_ae_eq hT.le hy.1 hxd).symm
+    (hy.2.1.sub hx.2.1).ae_eq hdy.symm
+  have hwm : w ∈ executionPaths T 0 := ⟨hwac, hw',
+    by simp only [hw, hy.2.2.1, hx.2.2.1, sub_self],
+    by simp only [hw, hy.2.2.2, hx.2.2.2, sub_self]⟩
   have hsq : ∫ t in Ioc 0 T, η * deriv w t ^ 2 = 0 := by
     refine le_antisymm (le_trans ?_ (add_le_iff_nonpos_right _ |>.1 hle))
       (integral_nonneg fun t ↦ by positivity)
     rw [executionCost, intervalIntegral.integral_of_le hT.le]
     refine integral_mono (hw'.integrable_sq.const_mul η)
       ((intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le).1
-        (intervalIntegrable_executionCost hT.le η c hwac hw')) fun t ↦ ?_
+        (intervalIntegrable_executionCost hT.le η c hwm)) fun t ↦ ?_
     exact le_add_of_nonneg_right (by positivity)
   rw [integral_eq_zero_iff_of_nonneg (fun t ↦ by positivity)
     (hw'.integrable_sq.const_mul η), Filter.EventuallyEq,

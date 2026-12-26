@@ -28,6 +28,8 @@ When the second player's payoff never binds, `V` is the Snell envelope of `X`.
 ## Main results
 
 * `isDynkinValue_dynkinValue`: the recursion has a solution.
+* `integral_stopped_le_of_condExp_le`: a process with supermartingale steps before a bounded
+  stopping time has at that time a mean of at most its initial mean.
 * `IsDynkinValue.integral_le_payoff`, `IsDynkinValue.integral_payoff_le`: a stopping time at which
   the value meets `X`, with `V` a submartingale step before it, secures the value for the first
   player, and the same with `Y` for the second.
@@ -137,7 +139,7 @@ private theorem integrable_dynkinPayoff (hX : ∀ i, Integrable (X i) P)
 
 /-- The mean of an integrable adapted process at a bounded stopping time is at most its initial
 mean, when each step before the stopping time is a supermartingale step. -/
-private theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ → Ω → ℝ}
+theorem integral_stopped_le_of_condExp_le [IsFiniteMeasure P] {U : ℕ → Ω → ℝ}
     (hUi : ∀ i, Integrable (U i) P) {κ : Ω → ℕ}
     (hκ : IsStoppingTime 𝓕 fun ω ↦ (κ ω : WithTop ℕ)) (hκN : ∀ ω, κ ω ≤ N)
     (h : ∀ i < N, ∀ᵐ ω ∂P, i < κ ω → P[U (i + 1) | 𝓕 i] ω ≤ U i ω) :

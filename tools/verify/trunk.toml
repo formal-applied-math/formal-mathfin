@@ -132,7 +132,13 @@ loading = [
 # A quantile and a large-strike asymptotic coefficient.
 statistics = [
   "MathFinLib.valueAtRisk",
+  "MathFinLib.lambdaValueAtRisk",
   "MathFinLib.piterbargValue",
+]
+# The value of a zero-sum stopping game on given payoffs, under any law.
+game_values = [
+  "MathFinLib.dynkinValue",
+  "MathFinLib.dynkinValueAux",
 ]
 # Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
 conditional_values = [

@@ -334,7 +334,7 @@ theorem bondRatio_eq (k : Fin n) (t : ℝ≥0) (ω : Ω) :
     d.bondRatio hB k t ω = (1 + d.accrual k * d.rate hB k t ω) * d.bondRatio hB (k + 1) t ω := by
   rw [bondRatio, bondRatio, filter_le_eq_insert, Finset.prod_insert (notMem_filter_succ k)]
 
-private theorem filter_last (i : ℕ) (hi : n ≤ i) :
+theorem filter_last (i : ℕ) (hi : n ≤ i) :
     Finset.univ.filter (fun j : Fin n ↦ i ≤ (j : ℕ)) = ∅ := by
   ext j
   simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false,

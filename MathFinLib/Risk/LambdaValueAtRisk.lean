@@ -231,19 +231,19 @@ instance (a b c d : ℝ≥0) : IsFiniteMeasure (blockLaw a b c d) := by
   unfold blockLaw
   infer_instance
 
-lemma blockLaw_real (a b c d : ℝ≥0) {S : Set ℝ} (hS : MeasurableSet S) :
+private lemma blockLaw_real (a b c d : ℝ≥0) {S : Set ℝ} (hS : MeasurableSet S) :
     (blockLaw a b c d).real S = a * volume.real (S ∩ Ioc 0 1) + b * volume.real (S ∩ Ioc 1 2) +
       c * volume.real (S ∩ Ioc 2 3) + d * volume.real (S ∩ Ioc 3 4) := by
   rw [blockLaw, measureReal_add_apply, measureReal_add_apply, measureReal_add_apply]
   simp [measureReal_restrict_apply hS]
 
-lemma isProbabilityMeasure_blockLaw {a b c d : ℝ≥0} (h : (a + b + c + d : ℝ) = 1) :
+private lemma isProbabilityMeasure_blockLaw {a b c d : ℝ≥0} (h : (a + b + c + d : ℝ) = 1) :
     IsProbabilityMeasure (blockLaw a b c d) := by
   rw [isProbabilityMeasure_iff_real, blockLaw_real _ _ _ _ .univ]
   simp only [univ_inter, Real.volume_real_Ioc]
   norm_num [h]
 
-lemma blockLaw_absolutelyContinuous (a b c d : ℝ≥0) : blockLaw a b c d ≪ volume := by
+private lemma blockLaw_absolutelyContinuous (a b c d : ℝ≥0) : blockLaw a b c d ≪ volume := by
   have h (e : ℝ≥0) (S : Set ℝ) : e • volume.restrict S ≪ (volume : Measure ℝ) :=
     Measure.restrict_le_self.absolutelyContinuous.smul_left e
   exact (((h _ _).add_left (h _ _)).add_left (h _ _)).add_left (h _ _)
@@ -266,11 +266,11 @@ noncomputable def tolerance₁ (x : ℝ) : ℝ :=
 noncomputable def tolerance₂ (x : ℝ) : ℝ :=
   if x ∈ Ico 0 1 then 1 / 5 else if x ∈ Ico (-1) 0 then 1 / 10 else 1 / 20
 
-lemma tolerance₁_mem (x : ℝ) : tolerance₁ x ∈ Icc (1 / 20) (1 / 5) := by
+private lemma tolerance₁_mem (x : ℝ) : tolerance₁ x ∈ Icc (1 / 20) (1 / 5) := by
   unfold tolerance₁
   split_ifs <;> norm_num
 
-lemma tolerance₂_mem (x : ℝ) : tolerance₂ x ∈ Icc (1 / 20) (1 / 5) := by
+private lemma tolerance₂_mem (x : ℝ) : tolerance₂ x ∈ Icc (1 / 20) (1 / 5) := by
   unfold tolerance₂
   split_ifs <;> norm_num
 
@@ -290,7 +290,8 @@ variable {C D : Set ℝ} {x y : ℝ}
 
 /-- The agents cover `(0, 2]` with the levels `p` and `q` only if `p + 2 q ≥ 1/2`: the second needs
 a high level, and the first at least a middle one. -/
-lemma half_le_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D) (h : Ioc 0 2 ⊆ C ∪ D) :
+private lemma half_le_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D)
+    (h : Ioc 0 2 ⊆ C ∪ D) :
     1 / 2 ≤ belief₁.real C + 2 * belief₂.real D := by
   rw [belief₁, belief₂, blockLaw_real _ _ _ _ hC, blockLaw_real _ _ _ _ hD]
   have h₀ := one_le_volume_add (a := 0) (b := 1) (by norm_num)
@@ -306,7 +307,8 @@ lemma half_le_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D) (h : I
     measureReal_nonneg (μ := volume) (s := D ∩ Ioc 3 4)]
 
 /-- The agents cover `(2, 4]` with the levels `p` and `q` only if `2 p + q ≥ 1/2`. -/
-lemma half_le_of_cover_right (hC : MeasurableSet C) (hD : MeasurableSet D) (h : Ioc 2 4 ⊆ C ∪ D) :
+private lemma half_le_of_cover_right (hC : MeasurableSet C) (hD : MeasurableSet D)
+    (h : Ioc 2 4 ⊆ C ∪ D) :
     1 / 2 ≤ 2 * belief₁.real C + belief₂.real D := by
   rw [belief₁, belief₂, blockLaw_real _ _ _ _ hC, blockLaw_real _ _ _ _ hD]
   have h₀ := one_le_volume_add (a := 2) (b := 3) (by norm_num)
@@ -322,7 +324,7 @@ lemma half_le_of_cover_right (hC : MeasurableSet C) (hD : MeasurableSet D) (h : 
     measureReal_nonneg (μ := volume) (s := D ∩ Ioc 2 3)]
 
 /-- The agents never cover the whole line. -/
-lemma not_univ_subset (hC : MeasurableSet C) (hD : MeasurableSet D)
+private lemma not_univ_subset (hC : MeasurableSet C) (hD : MeasurableSet D)
     (hx : belief₁.real C ≤ tolerance₁ x) (hy : belief₂.real D ≤ tolerance₂ y) :
     ¬ univ ⊆ C ∪ D := by
   intro h
@@ -347,7 +349,7 @@ lemma not_univ_subset (hC : MeasurableSet C) (hD : MeasurableSet D)
     measureReal_nonneg (μ := volume) (s := D ∩ Ioc 3 4)]
 
 /-- The agents cover `(0, 2]` only at amounts of capital with a nonnegative sum. -/
-lemma nonneg_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D)
+private lemma nonneg_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D)
     (hx : belief₁.real C ≤ tolerance₁ x) (hy : belief₂.real D ≤ tolerance₂ y)
     (h : Ioc 0 2 ⊆ C ∪ D) : 0 ≤ x + y := by
   have := half_le_of_cover_left hC hD h
@@ -356,7 +358,7 @@ lemma nonneg_of_cover_left (hC : MeasurableSet C) (hD : MeasurableSet D)
   split_ifs at hx hy with h₁ h₂ h₂ h₃ h₄ h₅ h₆ <;> simp only [mem_Ico] at * <;> linarith
 
 /-- The agents cover `(2, 4]` only at amounts of capital that add to less than `2`. -/
-lemma lt_two_of_cover_right (hC : MeasurableSet C) (hD : MeasurableSet D)
+private lemma lt_two_of_cover_right (hC : MeasurableSet C) (hD : MeasurableSet D)
     (hx : belief₁.real C ≤ tolerance₁ x) (hy : belief₂.real D ≤ tolerance₂ y)
     (h : Ioc 2 4 ⊆ C ∪ D) : x + y < 2 := by
   have := half_le_of_cover_right hC hD h
@@ -368,7 +370,7 @@ end Cover
 
 /-- The total risk of the two agents when the first takes the loss `x + 𝟙_C` and the second the loss
 `y + 𝟙_D`, and the capitals `x` and `y` are acceptable for them. -/
-lemma infConvolution_belief_le {𝒳 : Set (ℝ → ℝ)}
+private lemma infConvolution_belief_le {𝒳 : Set (ℝ → ℝ)}
     (h𝒳 : ∀ X, Measurable X → (∃ C, ∀ ω, |X ω| ≤ C) → X ∈ 𝒳) {C D : Set ℝ} (hC : MeasurableSet C)
     (hD : MeasurableSet D) (hCD : Disjoint C D) {x y : ℝ} (hx : belief₁.real C ≤ tolerance₁ x)
     (hy : belief₂.real D ≤ tolerance₂ y) :
