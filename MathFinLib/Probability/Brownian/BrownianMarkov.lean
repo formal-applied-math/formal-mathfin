@@ -1,12 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import BrownianMotion.Gaussian.BrownianMotion
 public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Gaussian.StandardNormal
 
 /-!
 # Brownian Markov property at the σ-algebra level
@@ -40,6 +41,10 @@ independence lemma) turns the σ-algebra independence into
 for every `𝓕ᵉ_{t₀}`-measurable `Y`. This is the simple Markov property at a fixed time
 `t₀` for the natural (unaugmented) filtration, not the strong Markov property.
 
+For a filtered pre-Brownian motion under any `𝓕`, the closed form of the same freeze for the
+upper tail is `condExp_brownian_upperTail`: given `𝓕 s`, the conditional expectation of the
+indicator of `{C T > k}` is the Gaussian tail `Phi ((C s ω − k) / √(T − s))`.
+
 ## Main results
 
 * `shift_indep_natural` — σ(increments after `t₀`) is independent of the
@@ -49,6 +54,8 @@ for every `𝓕ᵉ_{t₀}`-measurable `Y`. This is the simple Markov property at
 * `condExp_shift_eq_integral_gaussianLimit` — the Markov property in conditional-expectation
   form: given `𝓕ᵉ_{t₀}`, a functional of the past and the future increment path is
   integrated against `gaussianLimit` in its future argument.
+* `condExp_brownian_upperTail` — the conditional expectation of the upper-tail indicator of a
+  filtered pre-Brownian motion, given the past: the Gaussian tail of the frozen present value.
 * `isBrownianReal_iff`: the textbook definition of Brownian motion.
 
 ## References
@@ -69,7 +76,7 @@ MSC 60J65, MSC 60J60
 
 namespace MathFinLib
 
-open MeasureTheory ProbabilityTheory
+open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
@@ -129,6 +136,43 @@ theorem condExp_shift_eq_integral_gaussianLimit (h : IsPreBrownianReal X P)
   exact condExp_comp_prodMk_of_indep
     ((Filtration.natural X fun t ↦ (hX t).stronglyMeasurable).le t₀) hY hshift.aemeasurable
     (shift_indep_natural h hX t₀) hg hgi
+
+/-- **The conditional expectation of a Brownian upper tail.** For a filtered pre-Brownian
+motion `C` under `R` and `s < T`, the conditional expectation given `𝓕 s` of the indicator of
+the upper-tail event `{C T > k}` is the Gaussian tail of the present value: almost surely,
+`ω ↦ Phi ((C s ω - k) / Real.sqrt ((T : ℝ) - s))`. The freezing lemma
+`condExp_comp_prodMk_of_indep` freezes `C s` against the independent increment, and the
+increment law `hasLaw_increment` evaluates the half-line probability to `Phi`. -/
+theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
+    {C : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} {s T : ℝ≥0} (hC : IsFilteredPreBrownian C 𝓕 R)
+    (hs : s < T) (k : ℝ) :
+    R[(C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ)) | 𝓕 s] =ᵐ[R]
+      fun ω ↦ Phi ((C s ω - k) / Real.sqrt ((T : ℝ) - s)) := by
+  let g : ℝ × ℝ → ℝ := {p | k < p.1 + p.2}.indicator (fun _ ↦ 1)
+  have hg : Measurable g := measurable_const.indicator
+    (measurableSet_lt measurable_const (measurable_fst.add measurable_snd))
+  have hY := MathFinLib.hasLaw_increment hC.toIsPreBrownianReal hs.le
+  have heq : (C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ))
+      = fun ω ↦ g (C s ω, C T ω - C s ω) := by
+    funext ω
+    simp [g, Set.indicator, add_sub_cancel]
+  have hCT := ((hC.stronglyAdapted T).mono (𝓕.le T)).measurable
+  have hi : Integrable ((C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ))) R :=
+    (integrable_const 1).indicator (hCT measurableSet_Ioi)
+  have h := condExp_comp_prodMk_of_indep (𝓕.le s) (hC.stronglyAdapted s).measurable
+    hY.aemeasurable (hC.indep s T hs.le) hg.stronglyMeasurable (heq ▸ hi)
+  rw [← heq, hY.map_eq] at h
+  filter_upwards [h] with ω hw
+  rw [hw]
+  have hf : (fun y ↦ g (C s ω, y)) = (Ioi (k - C s ω)).indicator (fun _ ↦ 1) := by
+    funext y
+    simp [g, Set.indicator, sub_lt_iff_lt_add']
+  rw [hf]
+  change ∫ y, (Ioi (k - C s ω)).indicator (1 : ℝ → ℝ) y ∂(gaussianReal 0 (T - s)) = _
+  rw [integral_indicator_one measurableSet_Ioi, measureReal_def,
+    gaussianReal_Ioi_eq_ofReal_Phi (ne_of_gt (tsub_pos_of_lt hs)) 0,
+    ENNReal.toReal_ofReal (Phi_nonneg _),
+    zero_sub, neg_sub, NNReal.coe_sub hs.le]
 
 /-- The textbook definition of Brownian motion is Mathlib's `IsBrownianReal`: start at `0`,
 Gaussian increments, independent increments and continuous paths. -/
