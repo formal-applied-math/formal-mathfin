@@ -173,6 +173,7 @@ public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
 public import MathFinLibExamples.Applications.PriceWithoutMean
 public import MathFinLibExamples.Applications.RecursiveUtility
+public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
@@ -576,6 +577,8 @@ Each application states what the library supplies and what it does not.
   martingale measure when it can move both ways.
 * `Applications.RecursiveUtility`: the recursive utility of a constant consumption plan, and a plan
   which consumes at least as much is worth at least as much.
+* `Applications.RepairedCallQuotes`: call quotes of two dates that admit arbitrage, and the one law
+  below the later one in convex order that is closest to the earlier one.
 * `Applications.SquareFromGainsAndVariance`: a squared price is trading gains plus realised variance
   on every path.
 * `Applications.TenDayValueAtRisk`: when ten-day value at risk is `√10` times one-day value at risk,

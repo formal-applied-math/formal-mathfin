@@ -12,6 +12,8 @@ public import Mathlib.MeasureTheory.Function.Holder
 public import Mathlib.MeasureTheory.Function.L2Space
 
 import BrownianMotion.StochasticIntegral.Komlos
+import Mathlib.Analysis.Normed.Module.Convex
+import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
@@ -47,6 +49,9 @@ convex combinations of the tails converge almost everywhere.
   of subspaces.
 * `exists_convexCombination_ae_tendsto_of_norm_le`: convex combinations of the tails of a bounded
   sequence of functions that converge almost everywhere.
+* `exists_convexCombination_ae_tendsto_of_countable_abs_le_one`: common convex combinations for
+  countably many bounded sequences.
+* `tendsto_sum_mul_of_forall_le`: convex combinations of later terms keep the limit.
 
 ## References
 
@@ -343,5 +348,62 @@ theorem exists_convexCombination_ae_tendsto_of_norm_le [IsFiniteMeasure ν] {E :
     rw [hW, Finsupp.sum, h3]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [h4, Pi.smul_apply, h2]
+
+/-- Convex weights on ever later indices keep the limit of a sequence. -/
+theorem tendsto_sum_mul_of_forall_le {u : ℕ → ℝ} {l : ℝ} (hu : Tendsto u atTop (𝓝 l))
+    {s : ℕ → Finset ℕ} {a : ℕ → ℕ → ℝ} (hs : ∀ n, ∀ k ∈ s n, n ≤ k ∧ 0 ≤ a n k)
+    (ha : ∀ n, ∑ k ∈ s n, a n k = 1) :
+    Tendsto (fun n ↦ ∑ k ∈ s n, a n k * u k) atTop (𝓝 l) := by
+  refine Metric.tendsto_atTop.2 fun ε hε ↦ ?_
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hu ε hε
+  exact ⟨N, fun n hn ↦ (convex_ball l ε).sum_mem (fun k hk ↦ (hs n k hk).2) (ha n)
+    fun k hk ↦ hN k (hn.trans (hs n k hk).1)⟩
+
+/-- Countably many sequences of functions with values in `[-1, 1]` have common convex combinations
+of later terms that converge almost everywhere. -/
+theorem exists_convexCombination_ae_tendsto_of_countable_abs_le_one {X : Type*}
+    [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ] {f : ℕ → ℕ → X → ℝ}
+    (hf : ∀ j k, Measurable (f j k)) (hf1 : ∀ j k x, |f j k x| ≤ 1) :
+    ∃ (s : ℕ → Finset ℕ) (a : ℕ → ℕ → ℝ), (∀ n, ∀ k ∈ s n, n ≤ k ∧ 0 ≤ a n k) ∧
+      (∀ n, ∑ k ∈ s n, a n k = 1) ∧
+      ∀ᵐ x ∂μ, ∀ j, ∃ l, Tendsto (fun n ↦ ∑ k ∈ s n, a n k * f j k x) atTop (𝓝 l) := by
+  set c : ℕ → ℕ → X → ℝ := fun k j x ↦ (1 / 2) ^ j * f j k x
+  have hc (k j x) : ‖c k j x‖ ≤ (1 / 2) ^ j := by
+    have h : (0 : ℝ) ≤ (1 / 2) ^ j := pow_nonneg (by norm_num) j
+    simpa [c, abs_mul] using mul_le_of_le_one_right h (hf1 j k x)
+  have hsq : Summable fun j : ℕ ↦ ((1 / 2 : ℝ) ^ j) ^ (2 : ℝ≥0∞).toReal := by
+    refine (summable_geometric_of_lt_one (r := 1 / 4) (by norm_num) (by norm_num)).congr
+      fun j ↦ ?_
+    rw [ENNReal.toReal_ofNat, Real.rpow_two, ← pow_mul, mul_comm, pow_mul]
+    norm_num
+  have hmem (k x) : Memℓp (fun j ↦ c k j x) 2 :=
+    memℓp_gen (hsq.of_nonneg_of_le (fun _ ↦ by positivity)
+      fun j ↦ Real.rpow_le_rpow (norm_nonneg _) (hc k j x) ENNReal.toReal_nonneg)
+  set F : ℕ → X → lp (fun _ : ℕ ↦ ℝ) 2 := fun k x ↦ ⟨_, hmem k x⟩
+  have hF (k) : StronglyMeasurable (F k) := by
+    refine stronglyMeasurable_of_tendsto atTop
+      (f := fun N x ↦ ∑ j ∈ Finset.range N, lp.single 2 j (c k j x)) (fun N ↦ ?_)
+      (tendsto_pi_nhds.2 fun x ↦ (lp.hasSum_single (by simp) (F k x)).tendsto_sum_nat)
+    exact Finset.stronglyMeasurable_fun_sum _ fun j _ ↦
+      (lp.isometry_single j).continuous.comp_stronglyMeasurable
+        ((hf j k).const_mul _).stronglyMeasurable
+  set e : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun j ↦ (1 / 2) ^ j, memℓp_gen (hsq.congr fun j ↦ by
+    rw [Real.norm_of_nonneg (by positivity)])⟩
+  have hFe (k x) : ‖F k x‖ ≤ ‖e‖ :=
+    lp.norm_mono two_ne_zero fun j ↦
+      (hc k j x).trans_eq (Real.norm_of_nonneg (by positivity : (0 : ℝ) ≤ (1 / 2) ^ j)).symm
+  obtain ⟨s, a, g, hs, ha, -, hlim⟩ := exists_convexCombination_ae_tendsto_of_norm_le
+    (ν := μ) (f := F) (c := ‖e‖) (fun k ↦ (hF k).aestronglyMeasurable)
+    (fun k ↦ ae_of_all _ (hFe k))
+  refine ⟨s, a, hs, ha, ?_⟩
+  filter_upwards [hlim] with x hx j
+  refine ⟨2 ^ j * g x j, ?_⟩
+  have h := ((lp.evalCLM ℝ (fun _ : ℕ ↦ ℝ) 2 j).continuous.tendsto _).comp hx
+  refine (h.const_mul (2 ^ j)).congr fun n ↦ ?_
+  simp only [Function.comp_apply, map_sum, map_smul, Finset.mul_sum, smul_eq_mul]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  change 2 ^ j * (a n k * ((1 / 2) ^ j * f j k x)) = a n k * f j k x
+  rw [one_div, inv_pow]
+  field_simp
 
 end MathFinLib

@@ -292,6 +292,15 @@ public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Laws.WeakConvergenceBorel
+public import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
+public import MathFinLib.Probability.Laws.WeakTransport.Compactness
+public import MathFinLib.Probability.Laws.WeakTransport.Coupling
+public import MathFinLib.Probability.Laws.WeakTransport.Duality
+public import MathFinLib.Probability.Laws.WeakTransport.Monotonicity
+public import MathFinLib.Probability.Laws.WeakTransport.Semicontinuity
+public import MathFinLib.Probability.Laws.WeakTransport.Tightness
+public import MathFinLib.Probability.Laws.WeakTransport.WeightedLaw
 public import MathFinLib.Probability.Laws.UniformWeakConvergence
 public import MathFinLib.Probability.Martingales.MarkovMartingale
 public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
@@ -1888,6 +1897,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Analysis.AnalyticSelection
 public import MathFinLib.Probability.Analysis.UpperSemianalytic
 public import MathFinLib.Probability.Analysis.LawsStandardBorel
+public import MathFinLib.Probability.Analysis.CyclicMonotonicity
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
 
 -- laws of least relative entropy, and moment constraints
