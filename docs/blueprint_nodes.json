@@ -13475,4 +13475,17 @@
   "latexEnv": "theorem",
   "label": "thm:hoeffding-covariance-copula",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Dependence/HoeffdingCovariance.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Dependence/HoeffdingCovariance.lean"},
+ {"uses":
+  ["thm:strassen-martingale-kernel", "def:convex-order", "def:call-transform"],
+  "title": "Duality of martingale optimal transport",
+  "text":
+  "Let $\\mu_0, \\dots, \\mu_n$ be laws on $\\mathbb{R}$ with first moments,\n  increasing in convex order, and let $\\Phi : \\mathbb{R}^{n+1} \\to [-\\infty, \\infty]$ be lower\n  semicontinuous with $\\Phi(s) \\ge -C(1 + \\|s\\|)$. The infimum of $E_Q \\Phi$ over the laws $Q$\n  with marginals $\\mu_i$ under which the coordinates are a martingale in their own filtration is\n  attained. It equals the supremum of $\\sum_i \\int u_i\\,d\\mu_i$ over functions $u_i$ that are\n  affine plus finitely many call payoffs for which there are bounded continuous\n  $\\Delta_j(s_0, \\dots, s_j)$ with\n  $\\sum_i u_i(s_i) + \\sum_j \\Delta_j(s_0, \\dots, s_j)(s_{j+1} - s_j) \\le \\Phi(s)$ everywhere.\n  For an upper semicontinuous $\\Phi$ with $\\Phi(s) \\le C(1 + \\|s\\|)$ the supremum of $E_Q \\Phi$\n  is attained and equals the infimum over the superhedges\n  (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`). The same holds for prices in a\n  finite-dimensional space with continuous $u_i$ of linear growth\n  (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`).",
+  "name": "MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios",
+  "module": "MathFinLib.Models.ModelFree.SemistaticDuality",
+  "line": 263,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:martingale-transport-duality",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemistaticDuality.lean"}]
