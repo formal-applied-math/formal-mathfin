@@ -4221,7 +4221,7 @@
   "For $\\alpha \\in (0,1)$ the pinball loss strictly elicits the\n  $\\alpha$-quantile on the laws with finite mean and a unique $\\alpha$-quantile: there the\n  quantile is the unique minimiser of the expected pinball loss.",
   "name": "MathFinLib.strictlyElicits_pinballLoss",
   "module": "MathFinLib.Risk.Elicitability",
-  "line": 305,
+  "line": 311,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:quantile-elicitability",
@@ -4858,7 +4858,7 @@
   "For every $\\alpha \\in (0,1)$, no scoring function elicits\n  $\\mathrm{ES}_\\alpha$ on a class of laws containing $\\delta_0$, the witness law\n  `esLevelWitness` and their mixture `esLevelMixture` (Gneiting 2011).",
   "name": "MathFinLib.not_isElicitable_expectedShortfall",
   "module": "MathFinLib.Risk.Elicitability",
-  "line": 461,
+  "line": 467,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:expected-shortfall-not-elicitable",
@@ -13156,4 +13156,29 @@
   "latexEnv": "theorem",
   "label": "thm:signed-graph-conditioning-balance",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SignedNetworkBalance.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SignedNetworkBalance.lean"},
+ {"uses": [],
+  "title": "Systemic risk as a set of capital vectors",
+  "text":
+  "For a system of firms with random gains $Y$, a nondecreasing aggregation\n  $\\Lambda$ of the gains and a scalar risk measure $\\rho$ of laws of gains, the systemic risk is the\n  set of capital vectors that make the aggregated system acceptable,\n  $R^\\rho(Y) = \\{k : \\rho(\\Lambda(Y + k)) \\le 0\\}$.",
+  "name": "MathFinLib.systemicRiskSet",
+  "module": "MathFinLib.Risk.SystemicRiskSets",
+  "line": 91,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:systemic-risk-set",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"},
+ {"uses": ["def:quantile", "def:systemic-risk-set"],
+  "title":
+  "The sets of systemic value at risk and expected shortfall have no convex level sets",
+  "text":
+  "For every $\\alpha \\in (0,1)$ and every system with two firms or more there are a\n  nondecreasing aggregation and two laws of the gains with the same pair\n  $(R^{\\mathrm{VaR}_\\alpha}, R^{\\mathrm{ES}_\\alpha})$ of closed sets, and no mixture of the two laws\n  has that pair. So no scoring function elicits the pair on all probability laws. This proves a\n  conjecture of Fissler, Hlavinová and Rudloff (MF-OP-105). The aggregation is a step function and\n  the laws have atoms; continuous aggregations and laws with densities are not treated.",
+  "name": "MathFinLib.exists_systemicRiskSet_pair_mixture_ne",
+  "module": "MathFinLib.Risk.SystemicRiskSets",
+  "line": 427,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:systemic-var-es-level-sets",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"}]
