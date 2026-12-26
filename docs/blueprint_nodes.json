@@ -13457,4 +13457,22 @@
   "latexEnv": "theorem",
   "label": "thm:stochastic-volterra-lipschitz",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Brownian/SDE/VolterraExistence.lean"},
+ {"uses":
+  ["def:copula-of-vector",
+   "def:copula",
+   "thm:quantile-transform",
+   "def:quantile",
+   "thm:hoeffding-covariance",
+   "thm:sklar"],
+  "title": "The covariance as an integral of the copula",
+  "text":
+  "For square-integrable $X, Y$ with continuous distribution functions\n  $F_X, F_Y$, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a copula (Sklar) and\n  $\\mathrm{Cov}(X,Y) = \\iint \\bigl(C(F_X(x), F_Y(y)) - F_X(x)F_Y(y)\\bigr)\\,dx\\,dy$, with $C(u, v)$\n  its distribution function.",
+  "name": "MathFinLib.covariance_eq_integral_copulaOf",
+  "module": "MathFinLib.Probability.Dependence.HoeffdingCovariance",
+  "line": 467,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:hoeffding-covariance-copula",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Dependence/HoeffdingCovariance.lean"}]

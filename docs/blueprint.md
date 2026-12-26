@@ -634,6 +634,7 @@ graph TD
   hedgedExpectedShortfall["Hedged expected shortfall is a good-deal price"]:::proved
   hjmAffineModels["HJM with exponential volatility gives the Hull–White bond"]:::proved
   hoLeeHjm["The Ho–Lee model in HJM form"]:::proved
+  hoeffdingCovarianceCopula["The covariance as an integral of the copula"]:::proved
   insuredMarket["The insured market and its Esscher pricing measure"]:::proved
   integralGainsNoArbitrage["No arbitrage for predictable integral gains"]:::proved
   itoFormulaContinuousSemimartingales["Itô's formula for continuous semimartingales"]:::proved
@@ -2981,6 +2982,12 @@ graph TD
   fullHorizonItoIntegral --> hoLeeHjm
   hjmModel --> hoLeeHjm
   itoIntegralClm --> hoLeeHjm
+  copula --> hoeffdingCovarianceCopula
+  copulaOfVector --> hoeffdingCovarianceCopula
+  quantile --> hoeffdingCovarianceCopula
+  hoeffdingCovariance --> hoeffdingCovarianceCopula
+  quantileTransform --> hoeffdingCovarianceCopula
+  sklar --> hoeffdingCovarianceCopula
   market --> insuredMarket
   pricingMeasure --> insuredMarket
   oneDateMarket --> insuredMarket
@@ -7362,6 +7369,7 @@ graph TD
 | `thm:hedged-expected-shortfall` Hedged expected shortfall is a good-deal price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahedged-expected-shortfall%22%20in%3Abody) |
 | `thm:hjm-affine-models` HJM with exponential volatility gives the Hull–White bond | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahjm-affine-models%22%20in%3Abody) |
 | `thm:ho-lee-hjm` The Ho–Lee model in HJM form | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aho-lee-hjm%22%20in%3Abody) |
+| `thm:hoeffding-covariance-copula` The covariance as an integral of the copula | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ahoeffding-covariance-copula%22%20in%3Abody) |
 | `thm:insured-market` The insured market and its Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ainsured-market%22%20in%3Abody) |
 | `thm:integral-gains-no-arbitrage` No arbitrage for predictable integral gains | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aintegral-gains-no-arbitrage%22%20in%3Abody) |
 | `thm:ito-formula-continuous-semimartingales` Itô's formula for continuous semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aito-formula-continuous-semimartingales%22%20in%3Abody) |
