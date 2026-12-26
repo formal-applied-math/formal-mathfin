@@ -39,8 +39,14 @@ in the dual.
 * The Riesz-Markov-Kakutani theorem represents it by a measure. Its marginals are `μ` and `ν`, so
   no mass escapes and no first moment is lost. Its disintegration along `x` is the kernel.
 
+## Main definitions
+
+* `IsMartingaleCoupling`: a coupling under which the second variable is a fair gamble on the first.
+
 ## Main results
 
+* `convexOrder_iff_exists_isMartingaleCoupling`, `ConvexOrder.exists_isMartingaleCoupling`,
+  `IsMartingaleCoupling.exists_kernel`: the coupling form and its disintegration.
 * `convexOrder_iff_exists_martingaleKernel`: `μ ≤cx ν` if and only if a Markov kernel moves `μ` to
   `ν` and keeps the barycentre of `μ`-almost every point.
 * `ConvexOrder.exists_martingaleKernel`, `ConvexOrder.of_martingaleKernel`: the two directions.
@@ -124,7 +130,149 @@ private def testMap (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :
     simp
     ring
 
-variable [MeasurableSpace E] [BorelSpace E] {μ ν : Measure E}
+end Coupling
+
+/-! ### Martingale kernels raise the law -/
+
+section Jensen
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- **Moving each point to a law with that barycentre raises the law in convex order**: Jensen's
+inequality for `κ x`, integrated over `μ`. -/
+theorem ConvexOrder.of_martingaleKernel {μ : Measure E} [IsProbabilityMeasure μ]
+    {κ : Kernel E E} [IsMarkovKernel κ]
+    (hκ : ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) : ConvexOrder μ (κ ∘ₘ μ) := by
+  intro φ hφ hφμ hφν
+  rw [← Measure.snd_compProd] at hφν ⊢
+  have hF : Integrable (fun z : E × E ↦ φ z.2) (μ ⊗ₘ κ) := hφν.comp_measurable measurable_snd
+  rw [Measure.snd, integral_map measurable_snd.aemeasurable hφν.1, Measure.integral_compProd hF]
+  refine integral_mono_ae hφμ hF.integral_compProd ?_
+  filter_upwards [hκ, ((Measure.integrable_compProd_iff hF.1).1 hF).1] with x ⟨hx, hbar⟩ hφx
+  have := ConvexOrder.dirac_integral_le (κ x) hx hφ (integrable_dirac (by simp)) hφx
+  rwa [integral_dirac, hbar] at this
+
+end Jensen
+
+/-! ### Martingale couplings -/
+
+section MartingaleCoupling
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+
+/-- A martingale coupling of `μ` and `ν`: a coupling under which every bounded continuous position
+in the first variable has mean zero gain. It is meant for laws with first moments, where it says
+`E[Y | X] = X`; without them the integral may be the junk value `0`. -/
+structure IsMartingaleCoupling (μ ν : Measure E) (π : Measure (E × E)) : Prop where
+  /-- The first marginal. -/
+  fst : π.fst = μ
+  /-- The second marginal. -/
+  snd : π.snd = ν
+  /-- The martingale property. -/
+  integral_apply_sub : ∀ h : E →ᵇ StrongDual ℝ E, ∫ z, h z.1 (z.2 - z.1) ∂π = 0
+
+namespace IsMartingaleCoupling
+
+variable {μ ν : Measure E} {π : Measure (E × E)}
+
+/-- A martingale coupling of a probability law is a probability measure. -/
+lemma isProbabilityMeasure [IsProbabilityMeasure μ] (h : IsMartingaleCoupling μ ν π) :
+    IsProbabilityMeasure π :=
+  ⟨by rw [← Measure.fst_univ, h.fst, measure_univ]⟩
+
+/-- The first variable of a martingale coupling is integrable. -/
+lemma integrable_fst (h : IsMartingaleCoupling μ ν π) (hμ : Integrable id μ) :
+    Integrable (fun z : E × E ↦ z.1) π := by
+  rw [← h.fst] at hμ
+  exact hμ.comp_measurable measurable_fst
+
+/-- The second variable of a martingale coupling is integrable. -/
+lemma integrable_snd (h : IsMartingaleCoupling μ ν π) (hν : Integrable id ν) :
+    Integrable (fun z : E × E ↦ z.2) π := by
+  rw [← h.snd] at hν
+  exact hν.comp_measurable measurable_snd
+
+variable [BorelSpace E] [FiniteDimensional ℝ E]
+
+/-- A martingale coupling disintegrates into a martingale kernel. -/
+theorem exists_kernel [IsProbabilityMeasure μ] (h : IsMartingaleCoupling μ ν π)
+    (hμ : Integrable id μ) (hν : Integrable id ν) :
+    ∃ κ : Kernel E E, IsMarkovKernel κ ∧ μ ⊗ₘ κ = π ∧ κ ∘ₘ μ = ν ∧
+      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : ProperSpace E := FiniteDimensional.proper_real E
+  have := h.isProbabilityMeasure
+  have hfst := h.integrable_fst hμ
+  have hsnd := h.integrable_snd hν
+  have hdis : μ ⊗ₘ π.condKernel = π := by rw [← h.fst]; exact π.disintegrate π.condKernel
+  have hsnd' : Integrable (fun z : E × E ↦ z.2) (μ ⊗ₘ π.condKernel) := by rwa [hdis]
+  have hκ := (Measure.integrable_compProd_iff hsnd'.aestronglyMeasurable).1 hsnd'
+  have hbar : Integrable (fun x ↦ ∫ y, y ∂(π.condKernel x)) μ := hsnd'.integral_compProd
+  refine ⟨π.condKernel, inferInstance, hdis, by rw [← Measure.snd_compProd, hdis, h.snd], ?_⟩
+  have hzero : ∀ᵐ x ∂μ, ∫ y, y ∂(π.condKernel x) - x = 0 := by
+    refine ae_eq_zero_of_integral_contDiff_smul_eq_zero (hbar.sub hμ).locallyIntegrable
+      fun c hc hcs ↦ ?_
+    obtain ⟨C, hC⟩ := hcs.exists_bound_of_continuous hc.continuous
+    have hcm : AEStronglyMeasurable c μ := hc.continuous.measurable.aestronglyMeasurable
+    have hdiff : Integrable (fun z : E × E ↦ c z.1 • (z.2 - z.1)) π :=
+      (hsnd.sub hfst).bdd_smul C (hc.continuous.comp continuous_fst).aestronglyMeasurable
+        (ae_of_all _ fun z ↦ hC z.1)
+    refine SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℝ) fun l ↦ ?_
+    let b : E →ᵇ StrongDual ℝ E := .ofNormedAddCommGroup (fun x ↦ c x • l)
+      (hc.continuous.smul continuous_const) (C * ‖l‖) fun x ↦ by
+        rw [norm_smul]
+        exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg l)
+    have h0 : ∫ z, c z.1 • (z.2 - z.1) ∂π = ∫ x, c x • (∫ y, y ∂(π.condKernel x) - x) ∂μ := by
+      conv_lhs => rw [← hdis]
+      rw [Measure.integral_compProd (by rwa [hdis])]
+      refine integral_congr_ae (hκ.1.mono fun x hx ↦ ?_)
+      simp [integral_smul, integral_sub hx (integrable_const x)]
+    rw [← h0, ← l.integral_comp_comm hdiff, ← h.integral_apply_sub b]
+    exact integral_congr_ae (ae_of_all _ fun z ↦ by simp [b])
+  filter_upwards [hκ.1, hzero] with x hx hx'
+  exact ⟨hx, sub_eq_zero.1 hx'⟩
+
+/-- The marginals of a martingale coupling are in convex order. -/
+theorem convexOrder [IsProbabilityMeasure μ] (h : IsMartingaleCoupling μ ν π)
+    (hμ : Integrable id μ) (hν : Integrable id ν) : ConvexOrder μ ν := by
+  obtain ⟨κ, _, -, rfl, hκ⟩ := h.exists_kernel hμ hν
+  exact .of_martingaleKernel hκ
+
+end IsMartingaleCoupling
+
+/-- A martingale kernel composed with a probability law gives a martingale coupling. -/
+lemma isMartingaleCoupling_compProd [BorelSpace E] [FiniteDimensional ℝ E] {μ ν : Measure E}
+    [IsProbabilityMeasure μ] {κ : Kernel E E} [IsMarkovKernel κ] (hμ : Integrable id μ)
+    (hν : Integrable id ν) (h : κ ∘ₘ μ = ν)
+    (hκ : ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) :
+    IsMartingaleCoupling μ ν (μ ⊗ₘ κ) := by
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
+  have : ProperSpace E := FiniteDimensional.proper_real E
+  refine ⟨Measure.fst_compProd _ _, h ▸ Measure.snd_compProd _ _, fun b ↦ ?_⟩
+  have h1 : Integrable (fun z : E × E ↦ z.1) (μ ⊗ₘ κ) := by
+    rw [← Measure.fst_compProd μ κ] at hμ
+    exact hμ.comp_measurable measurable_fst
+  have h2 : Integrable (fun z : E × E ↦ z.2) (μ ⊗ₘ κ) := by
+    rw [← h, ← Measure.snd_compProd μ κ] at hν
+    exact hν.comp_measurable measurable_snd
+  have hi : Integrable (fun z : E × E ↦ b z.1 (z.2 - z.1)) (μ ⊗ₘ κ) :=
+    ((h2.sub h1).norm.const_mul ‖b‖).mono'
+      (by fun_prop : Continuous fun z : E × E ↦ b z.1 (z.2 - z.1)).aestronglyMeasurable
+      (ae_of_all _ fun z ↦ (b z.1).le_of_opNorm_le (b.norm_coe_le_norm _) _)
+  rw [Measure.integral_compProd hi]
+  refine integral_eq_zero_of_ae (hκ.mono fun x ⟨hx, hb⟩ ↦ ?_)
+  have h3 : ∫ y, (y - x) ∂(κ x) = 0 := by
+    rw [integral_sub (f := fun y ↦ y) hx (integrable_const x), hb]; simp
+  have h4 := (b x).integral_comp_comm (φ := fun y ↦ y - x) (μ := κ x) (hx.sub (integrable_const x))
+  simpa [h3] using h4
+
+end MartingaleCoupling
+
+section Existence
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {μ ν : Measure E}
 
 /-- **Weak duality.** This is the only place where convex order is used: the supremum over `x` of
 the affine functions `y ↦ -f x - h x (y - x)` is convex and lies between `-f` and `g`. -/
@@ -198,13 +346,13 @@ private lemma ConvexOrder.exists_functional [FiniteDimensional ℝ E] [IsFiniteM
       linarith
   exact ⟨L, hL, hLa⟩
 
-/-- **A martingale coupling exists**, as a law on the product. -/
-private lemma ConvexOrder.exists_coupling [FiniteDimensional ℝ E] [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (hμ : Integrable (fun x ↦ ‖x‖) μ)
-    (hν : Integrable (fun x ↦ ‖x‖) ν) (hcx : ConvexOrder μ ν) :
-    ∃ π : Measure (E × E), IsProbabilityMeasure π ∧ π.fst = μ ∧ π.snd = ν ∧
-      ∀ h : E →ᵇ StrongDual ℝ E, ∫ z, h z.1 (z.2 - z.1) ∂π = 0 := by
+/-- **A martingale coupling exists** between two laws with first moments in convex order. -/
+theorem ConvexOrder.exists_isMartingaleCoupling [FiniteDimensional ℝ E] [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : Integrable id μ) (hν : Integrable id ν)
+    (hcx : ConvexOrder μ ν) : ∃ π : Measure (E × E), IsMartingaleCoupling μ ν π := by
   have : ProperSpace E := FiniteDimensional.proper_real E
+  replace hμ := hμ.norm
+  replace hν := hν.norm
   obtain ⟨L, hL, hLa⟩ := hcx.exists_functional hμ hν
   obtain ⟨π, hπ⟩ := exists_measure_of_positive L hL <|
     squeeze_zero (fun n ↦ hL _ (tail_nonneg n))
@@ -224,10 +372,9 @@ private lemma ConvexOrder.exists_coupling [FiniteDimensional ℝ E] [IsProbabili
   have hsnd : π.snd = ν := ext_of_forall_integral_eq_of_IsFiniteMeasure fun f ↦ by
     rw [Measure.snd, integral_map (by fun_prop) (by fun_prop)]
     simpa [b] using key (0, b f, 0)
-  refine ⟨π, ⟨?_⟩, hfst, hsnd, fun h ↦ by simpa using key (0, 0, h)⟩
-  rw [← Measure.fst_univ, hfst, measure_univ]
+  exact ⟨π, hfst, hsnd, fun h ↦ by simpa using key (0, 0, h)⟩
 
-end Coupling
+end Existence
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -240,54 +387,9 @@ theorem ConvexOrder.exists_martingaleKernel {μ ν : Measure E} [IsProbabilityMe
     (h : ConvexOrder μ ν) :
     ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧
       ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x := by
-  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
-  have : ProperSpace E := FiniteDimensional.proper_real E
-  obtain ⟨π, hπ, rfl, rfl, hmart⟩ := h.exists_coupling hμ.norm hν.norm
-  have hdis : π.fst ⊗ₘ π.condKernel = π := π.disintegrate π.condKernel
-  have hsnd : Integrable (fun z : E × E ↦ z.2) π := hν.comp_measurable measurable_snd
-  have hsnd' : Integrable (fun z : E × E ↦ z.2) (π.fst ⊗ₘ π.condKernel) := by rwa [hdis]
-  have hκ := (Measure.integrable_compProd_iff hsnd'.aestronglyMeasurable).1 hsnd'
-  have hbar : Integrable (fun x ↦ ∫ y, y ∂(π.condKernel x)) π.fst :=
-    Integrable.integral_compProd hsnd'
-  refine ⟨π.condKernel, inferInstance, ?_, ?_⟩
-  · rw [← Measure.snd_compProd, hdis]
-  have hzero : ∀ᵐ x ∂π.fst, ∫ y, y ∂(π.condKernel x) - x = 0 := by
-    refine ae_eq_zero_of_integral_contDiff_smul_eq_zero (hbar.sub hμ).locallyIntegrable
-      fun c hc hcs ↦ ?_
-    obtain ⟨C, hC⟩ := hcs.exists_bound_of_continuous hc.continuous
-    have hcm : AEStronglyMeasurable c π.fst := hc.continuous.measurable.aestronglyMeasurable
-    have hfst : Integrable (fun z : E × E ↦ z.1) π := hμ.comp_measurable measurable_fst
-    have hdiff : Integrable (fun z : E × E ↦ c z.1 • (z.2 - z.1)) π :=
-      (hsnd.sub hfst).bdd_smul C (hcm.comp_measurable measurable_fst) (ae_of_all _ fun z ↦ hC z.1)
-    refine SeparatingDual.eq_zero_of_forall_dual_eq_zero (R := ℝ) fun l ↦ ?_
-    let b : E →ᵇ StrongDual ℝ E := .ofNormedAddCommGroup (fun x ↦ c x • l)
-      (hc.continuous.smul continuous_const) (C * ‖l‖) fun x ↦ by
-        rw [norm_smul]
-        exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg l)
-    have h0 : ∫ z, c z.1 • (z.2 - z.1) ∂π
-        = ∫ x, c x • (∫ y, y ∂(π.condKernel x) - x) ∂π.fst := by
-      conv_lhs => rw [← hdis]
-      rw [Measure.integral_compProd (by rwa [hdis])]
-      refine integral_congr_ae (hκ.1.mono fun x hx ↦ ?_)
-      simp [integral_smul, integral_sub hx (integrable_const x)]
-    rw [← h0, ← l.integral_comp_comm hdiff, ← hmart b]
-    exact integral_congr_ae (ae_of_all _ fun z ↦ by simp [b])
-  filter_upwards [hκ.1, hzero] with x hx hx'
-  exact ⟨hx, sub_eq_zero.1 hx'⟩
-
-/-- **Moving each point to a law with that barycentre raises the law in convex order**: Jensen's
-inequality for `κ x`, integrated over `μ`. -/
-theorem ConvexOrder.of_martingaleKernel {μ : Measure E} [IsProbabilityMeasure μ]
-    {κ : Kernel E E} [IsMarkovKernel κ]
-    (hκ : ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) : ConvexOrder μ (κ ∘ₘ μ) := by
-  intro φ hφ hφμ hφν
-  rw [← Measure.snd_compProd] at hφν ⊢
-  have hF : Integrable (fun z : E × E ↦ φ z.2) (μ ⊗ₘ κ) := hφν.comp_measurable measurable_snd
-  rw [Measure.snd, integral_map measurable_snd.aemeasurable hφν.1, Measure.integral_compProd hF]
-  refine integral_mono_ae hφμ hF.integral_compProd ?_
-  filter_upwards [hκ, ((Measure.integrable_compProd_iff hF.1).1 hF).1] with x ⟨hx, hbar⟩ hφx
-  have := ConvexOrder.dirac_integral_le (κ x) hx hφ (integrable_dirac (by simp)) hφx
-  rwa [integral_dirac, hbar] at this
+  obtain ⟨π, hπ⟩ := h.exists_isMartingaleCoupling hμ hν
+  obtain ⟨κ, hκ, -, h'⟩ := hπ.exists_kernel hμ hν
+  exact ⟨κ, hκ, h'⟩
 
 /-- **Strassen's theorem.** Two laws with a first moment on a finite-dimensional space are in convex
 order if and only if some Markov kernel moves the first to the second and keeps the barycentre of
@@ -297,5 +399,12 @@ theorem convexOrder_iff_exists_martingaleKernel {μ ν : Measure E} [IsProbabili
     ConvexOrder μ ν ↔ ∃ κ : Kernel E E, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧
       ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x :=
   ⟨ConvexOrder.exists_martingaleKernel hμ hν, fun ⟨_, _, h, hκ⟩ ↦ h ▸ .of_martingaleKernel hκ⟩
+
+/-- **Strassen's theorem, for couplings.** Two laws with a first moment on a finite-dimensional
+space are in convex order if and only if they have a martingale coupling. -/
+theorem convexOrder_iff_exists_isMartingaleCoupling {μ ν : Measure E} [IsProbabilityMeasure μ]
+    [IsProbabilityMeasure ν] (hμ : Integrable id μ) (hν : Integrable id ν) :
+    ConvexOrder μ ν ↔ ∃ π : Measure (E × E), IsMartingaleCoupling μ ν π :=
+  ⟨ConvexOrder.exists_isMartingaleCoupling hμ hν, fun ⟨_, h⟩ ↦ h.convexOrder hμ hν⟩
 
 end MathFinLib
