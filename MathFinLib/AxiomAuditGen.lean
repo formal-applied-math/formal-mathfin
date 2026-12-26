@@ -27,7 +27,7 @@ pick up `sorryAx` (a `sorry`) or a non-standard axiom without breaking
 
 The curated, storied audit is MathFinLib/AxiomAudit.lean (headliners + dated
 narrative); THIS file is its machine-written closure over the benchmark
-corpus (2686 MathFinLib constants, 30 upstream). Citations
+corpus (2688 MathFinLib constants, 30 upstream). Citations
 are resolved by declaration (tools/verify/mathfinlib_index.py), so a name cited
 unqualified under `open`, by dot notation on a hypothesis, or declared
 outside the MathFinLib namespace is pinned like any other. Statement-position
@@ -6653,6 +6653,10 @@ namespace MathFinLib.AxiomAuditGen
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_premia_of_isPricingMeasure
 
+/-- info: 'MathFinLib.exists_primaryExcessCorrelation_not_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_primaryExcessCorrelation_not_monotone
+
 /-- info: 'MathFinLib.exists_quotedSuperhedge_at_price' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.exists_quotedSuperhedge_at_price
@@ -8200,6 +8204,10 @@ namespace MathFinLib.AxiomAuditGen
 /-- info: 'MathFinLib.isPriorSet_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.isPriorSet_iff
+
+/-- info: 'MathFinLib.isProbabilityMeasure_mixtureLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isProbabilityMeasure_mixtureLaw
 
 /-- info: 'MathFinLib.isProbabilityMeasure_mpMeasure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

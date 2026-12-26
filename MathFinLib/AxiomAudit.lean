@@ -11329,6 +11329,23 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonRandomMeasure
 
+/-! ### Primary and excess losses (2026-12-25) -/
+
+/-- info: 'MathFinLib.mixtureLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mixtureLaw
+
+/-- info: 'MathFinLib.excessLoss' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.excessLoss
+
+/-- info: 'MathFinLib.exists_primaryExcessCorrelation_not_monotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_primaryExcessCorrelation_not_monotone
+
 /-! ### Lambda value at risk (2026-12-25) -/
 
 /-- info: 'MathFinLib.lambdaValueAtRisk' depends on axioms:

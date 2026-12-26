@@ -9775,17 +9775,20 @@
       "tags": [
         "split-credibility",
         "experience-rating",
-        "correlation"
+        "correlation",
+        "solved",
+        "lean"
       ],
       "statement": "Claims $X_1,X_2,\\dots\\ge0$ are independent and identically distributed given a risk parameter $\\theta$, and the claim number $N$ is independent of $\\theta$ and of the claims. For $0\\le K\\le C$ let $X_i^p=\\min(X_i,K)$, $X_i^e=\\min(X_i,C)-\\min(X_i,K)$, $A^p=\\sum_{i\\le N}X_i^p$ and $A^e=\\sum_{i\\le N}X_i^e$. Whenever the correlations are defined, are all of the following true: $\\mathrm{Corr}(X_i^p,X_j^e)$, $i\\ne j$, is nonnegative and nondecreasing in $K$ and in $C$, and $\\mathrm{Corr}(A^p,A^e)$ is nondecreasing in $C$? Prove it, or give a model in which one of these fails.",
       "statement_origin": "source_question",
       "background": "The NCCI experience rating plan for workers' compensation splits each claim into a primary and an excess part and weights them by credibility.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "known_results": [
         "Within one claim the primary and excess losses are nonnegatively correlated (Hong, Theorem 4.1).",
         "Within one claim their correlation is nonincreasing in $C$ (Hong, Theorem 4.3).",
-        "The correlation of the aggregate primary and excess losses need not be monotonic in $K$ (Hong, Examples 4.1 and 4.3)."
+        "The correlation of the aggregate primary and excess losses need not be monotonic in $K$ (Hong, Examples 4.1 and 4.3).",
+        "No, the correlation of one claim's primary loss with another claim's excess loss is not monotone: with two equally likely classes of risk and a claim that is 10 with probability 1/10 in both, and otherwise 0 in one class and 2 in the other, it falls from 9/11 to below 1/5 when $C$ goes from 2 to 10 at $K=1$, and to 0 when $K$ then goes from 1 to 2 (Lean proof in this repository). The claims take three values. Claims with a density, the sign of the correlation, and the aggregate losses of Conjecture 5.2 are not treated here."
       ],
       "sources": [
         {
@@ -9796,48 +9799,73 @@
           "locator": "Conjectures 5.1 and 5.2, Theorems 4.1 and 4.3",
           "role": "openness",
           "finding": "Poses the two conjectures."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.exists_primaryExcessCorrelation_not_monotone",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/SplitCredibility.lean",
+          "date": "2026-12-25",
+          "locator": "MathFinLib/Insurance/SplitCredibility.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement: the correlation is monotone neither in K nor in C."
         }
       ],
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "exists_primaryExcessCorrelation_not_monotone",
+          "primaryExcessCorrelation",
+          "excessLoss",
+          "covariance_apply_apply_mixtureLaw",
+          "mixtureLaw"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:split-loss-correlation",
-          "needs": [
-            "def:split-loss"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs the split of a loss into primary and excess parts."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 294676babd3610ab592ca8c144fa6c494935bbe9, before the proof was recorded, and is Catedra/MF_OP_117/Challenge.lean; lake comparator checks the solution against it."
         }
       },
       "review": {
         "checked_at": "2026-12-25",
-        "evidence_type": "explicit_open_statement",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2019",
         "resolution_searches": [
           "web: split credibility primary excess correlation conjecture, comment, erratum",
           "Crossref: SSRN 2015 and Variance 2019 versions",
           "arXiv API: abs:\"split credibility\"",
           "Zenodo and DataCite: NCCI primary excess correlation",
-          "GitHub"
+          "GitHub",
+          "Again on 2026-12-25, before the proof was recorded: web, and GitHub repositories, code and issues (\"split credibility primary excess loss correlation\", \"Hong primary loss excess loss Variance conjecture\"). The citation list of the source could not be read (Semantic Scholar and OpenAlex limits)."
         ],
         "nearby_results_checked": [
           "Robbin 2013, The theory of split credibility: credibilities can be negative."
         ],
-        "conclusion": "No resolution of this scoped question was located. Discussions published by the journal were not browsed. A second search on 2026-12-25 could not walk the citation lists of the source (OpenAlex daily limit)."
+        "conclusion": "The answer is no: the monotonicity of Conjecture 5.1 fails in K and in C, by a kernel-checked example with three claim sizes. No earlier resolution was located. Discussions published by the journal were not browsed."
       },
       "history": [
         {
           "date": "2026-12-25",
           "status": "open",
           "reason": "Added after a source and resolution search."
+        },
+        {
+          "date": "2026-12-25",
+          "status": "solved",
+          "reason": "A model with two classes of risk in which the correlation falls when the cap rises and when the split point rises, proved in Lean from the pinned statement."
         }
       ],
       "related_problems": [],
       "issue_number": null,
-      "issue_url": null
+      "issue_url": null,
+      "credit": {
+        "lean": {
+          "by": "Raphael Coelho",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/SplitCredibility.lean"
+        }
+      }
     },
     {
       "id": "MF-OP-118",

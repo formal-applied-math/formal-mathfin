@@ -3630,14 +3630,6 @@ uses = ["def:copula", "def:copula-of-vector"]
 area = "probability/dependence"
 
 [[node]]
-label = "def:split-loss"
-title = "Primary and excess loss"
-statement = "For a claim X ≥ 0, a split point K and a limit C ≥ K, the primary loss is min(X, K) and the excess loss is min(X, C) − min(X, K)."
-uses = []
-ground = "Mathlib's measurable functions and conditional independence."
-area = "risk/insurance"
-
-[[node]]
 label = "def:comonotonic-annuity-bounds"
 title = "Comonotonic bounds of a lognormal annuity"
 statement = "For S = ∫α(t) exp(−δt − σB_t) dt (or the finite sum at discrete dates) with α ≥ 0 and a Gaussian Λ built from B, the lower bound is E[S | Λ] and the upper bound is ∫α(t) exp(−δt + σ√t Z) dt with Z standard normal."
@@ -4444,14 +4436,6 @@ title = "Singular copulas invariant under lower-tail conditioning"
 statement = "Open (MF-OP-116, Charpentier and Juri 2006): whether the upper Fréchet bound is the only copula that is invariant under lower-tail conditioning and not absolutely continuous."
 uses = ["def:copula", "def:truncation-invariant-copula"]
 area = "probability/dependence"
-
-[[node]]
-label = "thm:split-loss-correlation"
-title = "Primary-excess correlations in split credibility"
-statement = "Open (MF-OP-117, Hong 2019): whether, with claims i.i.d. given a risk parameter, the correlation of one claim's primary loss with another claim's excess loss is nonnegative and nondecreasing in the split point and the limit, and the correlation of the aggregate primary and excess losses is nondecreasing in the limit."
-uses = ["def:split-loss"]
-area = "risk/insurance"
-family = "insurance"
 
 [[node]]
 label = "thm:annuity-bounds-single-crossing"

@@ -1172,7 +1172,6 @@ graph TD
   end
   subgraph frontier_riskInsurance["⏳ frontier · Risk · Collective risk theory"]
     dualDividendProblem["The dividend problem in the dual risk model"]:::frontier
-    splitLoss["Primary and excess loss"]:::frontier
     bayesianDividendThreshold["Optimality of belief-dependent dividend thresholds"]:::frontier
     bowleyReinsurance["The Bowley solution of the reinsurance game"]:::frontier
     comonotoneImprovement["Every split of a risk is improved by a comonotone one"]:::frontier
@@ -1200,7 +1199,6 @@ graph TD
     ruinInterestReinsurance["Ruin with interest and reinsurance"]:::frontier
     ruinRiskyInvestment["Ruin when the reserve is in a risky asset"]:::frontier
     scaleFunctionExit["Exit from an interval and ruin through the scale function"]:::frontier
-    splitLossCorrelation["Primary-excess correlations in split credibility"]:::frontier
     subexponentialRuin["Ruin with subexponential claims"]:::frontier
     timeOfRuinTransform["The Laplace transform and the mean of the time of ruin"]:::frontier
   end
@@ -6584,7 +6582,6 @@ graph TD
   marketCallPriceNormalized --> smileWingsAndCalendar
   convexOrder --> smileWingsAndCalendar
   compensator --> snellEnvelopeContinuous
-  splitLoss --> splitLossCorrelation
   usualStochasticOrder --> stPetersburgDominance
   branchingDensitySpde --> stableBranchingSpdeThreshold
   sdePathwiseUniqueness --> stableBranchingSpdeThreshold
@@ -7558,7 +7555,6 @@ graph TD
 | `def:scale-function` The scale functions of a Lévy process without positive jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ascale-function%22%20in%3Abody) |
 | `def:set-valued-risk-measure` Set-valued risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aset-valued-risk-measure%22%20in%3Abody) |
 | `def:shout-put-value` The shout put value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ashout-put-value%22%20in%3Abody) |
-| `def:split-loss` Primary and excess loss | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asplit-loss%22%20in%3Abody) |
 | `def:stable-law` Stable law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astable-law%22%20in%3Abody) |
 | `def:stigler-luckock-model` The Stigler–Luckock order book | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astigler-luckock-model%22%20in%3Abody) |
 | `def:stopping-equilibria` Mild, optimal and strong stopping equilibria | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astopping-equilibria%22%20in%3Abody) |
@@ -8001,7 +7997,6 @@ graph TD
 | `thm:smile-tail-limit` Lee's formula is a limit for regularly varying tails (Benaim-Friz) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-tail-limit%22%20in%3Abody) |
 | `thm:smile-wings-and-calendar` The left wing and calendar spreads of an arbitrage-free smile | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asmile-wings-and-calendar%22%20in%3Abody) |
 | `thm:snell-envelope-continuous` The Snell envelope in continuous time and its martingale dual | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope-continuous%22%20in%3Abody) |
-| `thm:split-loss-correlation` Primary-excess correlations in split credibility | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asplit-loss-correlation%22%20in%3Abody) |
 | `thm:square-root-impact-law` Unit invariance and leverage neutrality force the square-root impact law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asquare-root-impact-law%22%20in%3Abody) |
 | `thm:st-petersburg-dominance` Which St. Petersburg portfolios dominate one lottery | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ast-petersburg-dominance%22%20in%3Abody) |
 | `thm:stable-branching-spde-threshold` Sharp range of pathwise uniqueness for the stochastic heat equation with stable branching | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Astable-branching-spde-threshold%22%20in%3Abody) |

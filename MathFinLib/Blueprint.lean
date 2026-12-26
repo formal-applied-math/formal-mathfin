@@ -140,6 +140,7 @@ import MathFinLib.Choice.Portfolio.RiskParityFOC
 import MathFinLib.Choice.Portfolio.Markowitz
 import MathFinLib.Choice.Portfolio.CAPM
 import MathFinLib.Insurance.BuhlmannCredibility
+import MathFinLib.Insurance.SplitCredibility
 import MathFinLib.Insurance.ChainLadder
 import MathFinLib.Choice.Utility.StatePriceDensity
 import MathFinLib.Choice.Utility.CertaintyEquivalent
@@ -5013,6 +5014,29 @@ attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   portfolio minimizes expected shortfall among fully invested portfolios at every
   $\alpha\in(0,1)$. -/)]
   MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
+
+attribute [blueprint "def:latent-mixture"
+  (title := "Claims that are independent given a risk parameter")
+  (statement := /-- The law on $\Theta \times \Xi^n$ with the weight $p(\theta)\prod_i w_\theta(x_i)$:
+  the parameter $\Theta$ has the weights $p$, and given $\Theta = \theta$ the $n$ observations are
+  independent with the weights $w_\theta$. Both $\Theta$ and $\Xi$ are finite. -/)]
+  MathFinLib.mixtureLaw
+
+attribute [blueprint "def:split-loss"
+  (title := "The excess loss of a claim")
+  (statement := /-- For a split point $K$ and a cap $C$, the excess loss of the claim $x$ is
+  $\min(x, C) - \min(x, K)$. What is left of the capped claim, $\min(x, K)$, is its primary loss.
+  For $K < C$ the excess loss is the loss of the tranche $[K, C]$. -/)]
+  MathFinLib.excessLoss
+
+attribute [blueprint "thm:split-loss-correlation"
+  (title := "The primary loss of one claim and the excess loss of another")
+  (statement := /-- For claims that are independent given a risk parameter, the correlation of the
+  primary loss of one claim with the excess loss of another is in general monotone neither in the cap
+  $C$ nor in the split point $K$. With two classes of risk and three sizes of a claim it is $9/11$ at
+  $(K, C) = (1, 2)$, below $1/5$ at $(1, 10)$ and $0$ at $(2, 10)$. This refutes the monotonicity in
+  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)]
+  MathFinLib.exists_primaryExcessCorrelation_not_monotone
 
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
