@@ -52,6 +52,8 @@ expansion are defined through an inner product. Its Lebesgue measure is the one 
 
 ## Main results
 
+* `eq_zero_of_hasFDerivAt_of_finite_range`: a function with finitely many values has derivative `0`
+  wherever it is differentiable.
 * `IsConvexRiskMeasure.isSubgradientAt_iff`: the subgradients of a convex risk measure are the
   maximisers in its penalty representation.
 * `IsCoherentRiskMeasure.isSubgradientAt_iff`: the subgradients of `ρ` at `L` are the worst-case
@@ -151,6 +153,16 @@ theorem isSubgradientAt_iff (hρ : IsConvexRiskMeasure P ρ) {q L : EuclideanSpa
     linarith
 
 end IsConvexRiskMeasure
+
+/-- A function with finitely many values has derivative `0` wherever it is differentiable. -/
+theorem eq_zero_of_hasFDerivAt_of_finite_range {E F : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {A : E →L[ℝ] F} {x : E}
+    (hf : HasFDerivAt f A x) (hfin : (range f).Finite) : A = 0 := by
+  have hcl : IsClosed (range f \ {f x}) := (hfin.sdiff).isClosed
+  have hev : f =ᶠ[nhds x] fun _ ↦ f x :=
+    (hf.continuousAt.eventually_mem (hcl.isOpen_compl.mem_nhds fun h ↦ h.2 rfl)).mono
+      fun y hy ↦ by_contra fun h ↦ hy ⟨mem_range_self y, h⟩
+  exact hf.unique ((hasFDerivAt_const (f x) x).congr_of_eventuallyEq hev)
 
 namespace IsCoherentRiskMeasure
 
@@ -267,15 +279,6 @@ theorem ae_exists_worstScenarios_eq (hρ : IsCoherentRiskMeasure P ρ) :
   filter_upwards [hρ.ae_exists_contribution_eq (1 : Matrix ι ι ℝ)] with L ⟨q, A, hA, hexp, hq, hs⟩
   simp only [vecMul_one, one_mulVec] at hexp hq hs
   exact ⟨q, A, hA, hexp, (hρ.worstScenarios_nonempty L).subset_singleton_iff.1 hq, hs⟩
-
-private lemma eq_zero_of_hasFDerivAt_of_finite_range {E F : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [NormedAddCommGroup F] [NormedSpace ℝ F] {f : E → F} {A : E →L[ℝ] F} {x : E}
-    (hf : HasFDerivAt f A x) (hfin : (range f).Finite) : A = 0 := by
-  have hcl : IsClosed (range f \ {f x}) := (hfin.sdiff).isClosed
-  have hev : f =ᶠ[nhds x] fun _ ↦ f x :=
-    (hf.continuousAt.eventually_mem (hcl.isOpen_compl.mem_nhds fun h ↦ h.2 rfl)).mono
-      fun y hy ↦ by_contra fun h ↦ hy ⟨mem_range_self y, h⟩
-  exact hf.unique ((hasFDerivAt_const (f x) x).congr_of_eventuallyEq hev)
 
 /-- **With finitely many worst-case scenarios to choose from, the contributions are locally
 constant.** Let the worst-case scenarios of every loss meet one finite set `S`. Then at almost every

@@ -163,23 +163,21 @@ noncomputable def prob (u d r lam : ℝ) : CreditMove → ℝ
 
 variable {u d r lam : ℝ}
 
-private lemma exp_eq_mul (r lam : ℝ) :
-    Real.exp r = Real.exp (-lam) * Real.exp (r + lam) := by
-  rw [← Real.exp_add, neg_add_cancel_comm_assoc]
-
 /-- **Survival times the default-free tree at the rate `r + λ`**, up move:
 `p_u = e^{−λ} · crrUpProb u d (r + λ)`. -/
 lemma prob_up : prob u d r lam up = Real.exp (-lam) * crrUpProb u d (r + lam) := by
-  rw [prob, crrUpProb, exp_eq_mul r lam]
+  have h : Real.exp r = Real.exp (-lam) * Real.exp (r + lam) := by
+    rw [← Real.exp_add, neg_add_cancel_comm_assoc]
+  rw [prob, crrUpProb, h]
   ring
 
 /-- Survival times the default-free tree at the rate `r + λ`, down move:
 `p_d = e^{−λ} · (1 − crrUpProb u d (r + λ))`. -/
 lemma prob_down (hud : u ≠ d) :
     prob u d r lam down = Real.exp (-lam) * (1 - crrUpProb u d (r + lam)) := by
-  have : u - d ≠ 0 := sub_ne_zero.2 hud
-  rw [prob, crrUpProb, exp_eq_mul r lam]
-  field_simp
+  rw [mul_sub, mul_one, ← prob_up]
+  simp only [prob]
+  rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff (sub_ne_zero.2 hud)]
   ring
 
 /-- The three probabilities sum to one. -/
@@ -190,9 +188,10 @@ private lemma sum_prob (hud : d < u) : ∑ m, prob u d r lam m = 1 := by
 /-- The expected growth of the stock over one step is `e^r`, defaults included. -/
 private lemma sum_prob_mul_factor (hud : d < u) :
     ∑ m, prob u d r lam m * factor u d m = Real.exp r := by
-  rw [sum_eq, prob_up, prob_down hud.ne', exp_eq_mul r lam,
-    ← crrUpProb_mul_up_add_of_lt u d (r + lam) hud]
-  simp only [factor]
+  rw [sum_eq]
+  simp only [prob, factor]
+  rw [mul_zero, add_zero, div_mul_eq_mul_div, div_mul_eq_mul_div, ← add_div,
+    div_eq_iff (sub_ne_zero.2 hud.ne')]
   ring
 
 /-- Under no-arbitrage at the rate `r + λ` and `λ ≥ 0` the three numbers are non-negative. -/

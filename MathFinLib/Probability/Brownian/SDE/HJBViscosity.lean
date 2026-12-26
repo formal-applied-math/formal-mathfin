@@ -220,9 +220,9 @@ private theorem hjbOperator_comp_ofLp [Nonempty A] (hv : ContDiffOn ℝ 2 v P.do
     (hb y) (hσ y) (hf y) δ (v y.ofLp)
 
 omit [DecidableEq ι] in
-/-- A `C²` function of the coordinates is `C²` on `EuclideanSpace`. -/
-private theorem contDiffOn_comp_ofLp {v : (ι → ℝ) → ℝ} {D : Set (ι → ℝ)} (hv : ContDiffOn ℝ 2 v D) :
-    ContDiffOn ℝ 2 (fun y : EuclideanSpace ℝ ι ↦ v y.ofLp) (WithLp.ofLp ⁻¹' D) :=
+/-- A `C²` function on the domain of the problem is `C²` on it as a set of `EuclideanSpace`. -/
+private theorem contDiffOn_comp_ofLp (hv : ContDiffOn ℝ 2 v P.domain) :
+    ContDiffOn ℝ 2 (fun y : EuclideanSpace ℝ ι ↦ v y.ofLp) (WithLp.ofLp ⁻¹' P.domain) :=
   hv.comp_continuousLinearMap (PiLp.continuousLinearEquiv 2 ℝ fun _ : ι ↦ ℝ).toContinuousLinearMap
 
 omit [DecidableEq ι] in
