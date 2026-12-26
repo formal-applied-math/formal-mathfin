@@ -2015,30 +2015,30 @@
     "mf-bs-discrete-hedge-es-bound": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 3.1,
-      "input_hash": "dfdd6525876000d5a92a00fb86992b04689aecf6f0d822ce3702cb3e0af2f54d",
-      "verified_at_commit": "38fdf8a"
+      "elapsed_s": 2.4,
+      "input_hash": "7f5d895a1c0593e93a503c2ec3e20b605602a169451d8b90f091ffa24781c2c5",
+      "verified_at_commit": "bc18264"
     },
     "mf-bs-discrete-hedge-es-limit": {
       "benchmark_file": "risk_measures.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.0,
-      "input_hash": "89a7b564e6be95e7799c85e382f4b127768e8a9dc5fa67f923043d1550d289b6",
-      "verified_at_commit": "38fdf8a"
+      "elapsed_s": 2.4,
+      "input_hash": "2574a5310353eabc579922f0d04c22aeae22baa9b3aee3f95965e6a7fe733c47",
+      "verified_at_commit": "bc18264"
     },
     "mf-bs-discrete-hedge-gamma-expansion": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-26",
-      "elapsed_s": 2.6,
-      "input_hash": "526d163a526e0b7de36d01878e85f96b6d53bae2632d1e24c95b5de4982468c0",
-      "verified_at_commit": "38fdf8a"
+      "elapsed_s": 6.6,
+      "input_hash": "1247f5ae2fa4438d57bd2348d1e934296a745674bf75e8854dead26c10c97a38",
+      "verified_at_commit": "bc18264"
     },
     "mf-bs-discrete-hedge-second-moment": {
       "benchmark_file": "black_scholes.json",
       "date": "2026-12-26",
-      "elapsed_s": 3.1,
-      "input_hash": "272e7f7c4d4a93dcb79318dfac97413335679fe1c041e1f5dffa4e4ef1045eab",
-      "verified_at_commit": "38fdf8a"
+      "elapsed_s": 2.4,
+      "input_hash": "c76acd2a581af51179500e9eb70c8d665c0433a30f0422f6a77295d2189b6d76",
+      "verified_at_commit": "bc18264"
     },
     "mf-bs-dividends-call": {
       "benchmark_file": "black_scholes.json",
