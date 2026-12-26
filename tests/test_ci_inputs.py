@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -88,3 +90,30 @@ def test_image_paths_cover_what_the_dockerfile_copies() -> None:
     copied = {src.rstrip("/") for line in re.findall(r"^COPY (?!--)(.+)$", text, re.M)
               for src in line.split()[:-1]}
     assert copied | {"docker/Dockerfile.verify", ".dockerignore"} <= set(ci_inputs.IMAGE_PATHS)
+
+
+@pytest.mark.parametrize("event", ["workflow_run", "workflow_dispatch"])
+@pytest.mark.parametrize("conclusion", ["success", "failure", "", None])
+def test_publication_requires_the_exact_main_push_build(tmp_path, monkeypatch, event, conclusion):
+    root = Path(__file__).resolve().parents[1]
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+    gh = tmp_path / "gh"
+    gh.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "$QUERY"\njq -r "${!#}" <<< "$RUNS"\n')
+    gh.chmod(0o755)
+    rows = [] if conclusion is None else [{"conclusion": conclusion, "databaseId": 123}]
+    outputs, query = tmp_path / "out", tmp_path / "query"
+    outputs.touch()
+    monkeypatch.setenv("PATH", str(tmp_path) + os.pathsep + os.environ["PATH"])
+    env = dict(os.environ, GITHUB_EVENT_NAME=event, GITHUB_REPOSITORY="owner/repo",
+               GITHUB_OUTPUT=str(outputs), QUERY=str(query), RUNS=json.dumps(rows))
+    result = subprocess.run(["bash", ".github/actions/verified-main/check.sh"], cwd=root, env=env)
+    args = query.read_text().splitlines()
+    for option, value in {"--workflow": "build.yml", "--branch": "main", "--event": "push",
+                          "--commit": revision, "--repo": "owner/repo"}.items():
+        assert args[args.index(option) + 1] == value
+    if conclusion == "success":
+        assert result.returncode == 0
+        assert outputs.read_text().splitlines() == [f"revision={revision}", "run_id=123"]
+    else:
+        assert result.returncode == (1 if event == "workflow_dispatch" else 0)
+        assert not outputs.read_text()

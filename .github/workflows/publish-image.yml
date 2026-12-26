@@ -28,7 +28,7 @@ on:
 
 # Resolve current main inside the queue so a late build cannot republish an older revision.
 concurrency:
-  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.latest && github.ref || 'main' }}
+  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.latest && github.ref || 'main' }}-${{ github.event.workflow_run.event || 'push' }}-${{ github.event.workflow_run.conclusion || 'success' }}
   cancel-in-progress: false
 
 permissions:
@@ -39,6 +39,9 @@ permissions:
 jobs:
   source:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
