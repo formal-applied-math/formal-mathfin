@@ -118,6 +118,7 @@ import MathFinLib.Insurance.AggregateClaims
 import MathFinLib.Probability.Discrete.MartingaleTransform
 import MathFinLib.Probability.Discrete.ScheduledSnellContact
 import MathFinLib.Probability.Dependence.GaussianCopula
+import MathFinLib.Probability.Martingales.MartingaleTransportStability
 import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
 import MathFinLib.Risk.ConvexRepresentation
@@ -396,6 +397,7 @@ import MathFinLib.Risk.CompleteMixability.LargeN
 import MathFinLib.Risk.CompleteMixability.WorstValueAtRisk
 import MathFinLib.Risk.ConvexOrderSums
 import MathFinLib.Probability.Laws.Strassen
+import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
 import MathFinLib.Probability.Martingales.MarkovMartingale
 import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 import MathFinLib.Risk.CounterpartyRisk
@@ -478,6 +480,8 @@ import MathFinLib.Pricing.RobustAmericanPrice
 import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.AdaptedHedging
+import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
@@ -563,6 +567,8 @@ import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
 import MathFinLib.Risk.SystemicRiskSets
 import MathFinLib.Risk.LambdaValueAtRisk
+import MathFinLib.Probability.Brownian.BassMartingale
+import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -1484,12 +1490,136 @@ attribute [blueprint "thm:strassen-martingale-kernel"
   M. Riesz's theorem and represents it by a measure. -/)]
   MathFinLib.convexOrder_iff_exists_martingaleKernel
 
+attribute [blueprint "thm:weak-transport-duality"
+  (title := "Existence and duality for weak optimal transport")
+  (uses := ["thm:robust-dynamic-programming-step"])
+  (statement := /-- Let $X$ be a measurable space, $Y$ a Polish space, $w \ge 1$ a continuous
+  weight on $Y$ and $\mathcal P_w(Y)$ the laws with finite mean of $w$, with weak convergence and
+  convergence of this mean; $w = 1 + d(y_0, \cdot)^t$ gives the laws with a finite $t$-th moment.
+  Let $C : X \times \mathcal P_w(Y) \to (-\infty, \infty]$ be measurable, bounded below, and lower
+  semicontinuous and convex in the law. For $\mu$ on $X$ and $\nu \in \mathcal P_w(Y)$ a coupling
+  $\pi(dx, dy) = \mu(dx)\,\pi_x(dy)$ attains the least value of $\int C(x, \pi_x)\,\mu(dx)$. This
+  value is the supremum of $\int R_\psi\,d\mu - \int \psi\,d\nu$ over the continuous $\psi$ that are
+  bounded below and at most $a\,w$ for some $a$, where $R_\psi(x)$ is the infimum of
+  $\int \psi\,dp + C(x, p)$ over $p \in \mathcal P_w(Y)$. If $X$ is Polish and $C \ge 0$ is lower
+  semicontinuous in both variables, the least value is lower semicontinuous in $(\mu, \nu)$
+  (`lowerSemicontinuous_uncurry_weakTransportCost`). For a cost $c(x, y)$ this is Kantorovich's
+  duality (`isLeast_lintegral_coupling`). -/)]
+  MathFinLib.isLeast_erealIntegral_isTransportPlan
+
+attribute [blueprint "thm:weak-transport-monotonicity"
+  (title := "Optimal plans of weak transport are monotone, and the converse")
+  (uses := ["thm:weak-transport-duality"])
+  (statement := /-- In the setting of the duality for weak optimal transport with $C \ge 0$, call a
+  plan $x \mapsto \pi_x$ monotone if there is a measurable set $\Gamma$ with $\mu(\Gamma) = 1$ such
+  that $\sum_i C(x_i, \pi_{x_i}) \le \sum_i C(x_i, m_i)$ for all finitely many
+  $x_1, \dots, x_N \in \Gamma$ and laws $m_i$ with $\sum_i m_i = \sum_i \pi_{x_i}$. An optimal plan
+  of finite cost is monotone. Conversely, let $w = 1 + d(y_0, \cdot)$ and let $C$ be measurable with
+  $C(x, p) \le C(x, q) + L\,W_1(p, q)$. Then a monotone plan is optimal
+  (`lintegral_eq_of_isCostMonotone`); if $C$ is also convex in the law and the least cost is finite,
+  the two are equivalent (`isCostMonotone_iff_lintegral_eq`). -/)]
+  MathFinLib.isCostMonotone_of_lintegral_eq
+
+attribute [blueprint "thm:brenier-strassen"
+  (title := "The Brenier–Strassen theorem")
+  (uses := ["thm:weak-transport-monotonicity", "thm:strassen-martingale-kernel"])
+  (statement := /-- Let $\mu$ have a second moment and $\nu$ a first moment on a finite-dimensional
+  inner product space. Among the laws with a first moment below $\nu$ in convex order exactly one is
+  closest to $\mu$ in the Wasserstein distance $W_2$. It is the image of $\mu$ under a map $\nabla\varphi$ with
+  $\varphi$ convex and $\nabla\varphi$ nonexpansive. The squared distance is the least value of
+  $\int |x - \int y\,\pi_x(dy)|^2\,\mu(dx)$ over the couplings $\pi$ of $\mu$ and $\nu$, and a
+  coupling attains it if and only if $\int y\,\pi_x(dy) = \nabla\varphi(x)$ for $\mu$-almost every
+  $x$. -/)]
+  MathFinLib.exists_gradient_map_convexOrder
+
 attribute [blueprint "def:call-transform"
   (title := "Call prices of a law")
   (statement := /-- The function $K \mapsto \int (x-K)^+\,d\rho(x)$ of a law $\rho$ on the reals:
   the undiscounted prices of the calls on a variable with law $\rho$, and the stop-loss transform of
   a loss. It is meant for a law with a first moment. -/)]
   MathFinLib.callTransform
+
+attribute [blueprint "thm:martingale-transport-duality"
+  (title := "Duality of martingale optimal transport")
+  (uses := ["thm:strassen-martingale-kernel", "def:convex-order"])
+  (statement := /-- Let $\mu_0, \dots, \mu_n$ be laws on $\mathbb{R}$ with first moments,
+  increasing in convex order, and let $\Phi : \mathbb{R}^{n+1} \to [-\infty, \infty]$ be lower
+  semicontinuous with $\Phi(s) \ge -C(1 + \|s\|)$. The infimum of $E_Q \Phi$ over the laws $Q$
+  with marginals $\mu_i$ under which the coordinates are a martingale in their own filtration is
+  attained. It equals the supremum of $\sum_i \int u_i\,d\mu_i$ over functions $u_i$ that are
+  affine plus finitely many call payoffs for which there are bounded continuous
+  $\Delta_j(s_0, \dots, s_j)$ with
+  $\sum_i u_i(s_i) + \sum_j \Delta_j(s_0, \dots, s_j)(s_{j+1} - s_j) \le \Phi(s)$ everywhere.
+  For an upper semicontinuous $\Phi$ with $\Phi(s) \le C(1 + \|s\|)$ the supremum of $E_Q \Phi$
+  is attained and equals the infimum over the superhedges
+  (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`). The same holds for prices in a
+  finite-dimensional space with continuous $u_i$ of linear growth
+  (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`). -/)]
+  MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios
+
+attribute [blueprint "thm:adapted-wasserstein-hedging"
+  (title := "The adapted Wasserstein distance and the stability of hedging")
+  (uses := ["thm:weak-transport-duality"])
+  (statement := /-- Let $P$, $Q$ be laws of paths $(x_1, \dots, x_N)$ in a Polish metric space. A
+  coupling of $x \sim P$ and $y \sim Q$ is bicausal if for every $i$ the path $(y_1, \dots, y_i)$ is
+  independent of $x$ given $(x_1, \dots, x_i)$, and the same with $x$ and $y$ exchanged. Let
+  $AW(P, Q)$ be the infimum of $E \sum_i d(x_i, y_i)$ over the bicausal couplings. It is a metric on
+  the laws with first moments (`adaptedMetricSpace`) and at least the Wasserstein distance for the
+  same cost (`transportCost_le_adaptedDist`), and convergence in it implies weak convergence with
+  convergence of the first moments (`tendsto_of_tendsto_adaptedDist`,
+  `tendsto_lintegral_edist_of_tendsto_adaptedDist`). For prices in a finite-dimensional space let
+  $|C(x) - C(y)| \le L \sum_i \|x_i - y_i\|$, let $m$ be real, and let $e(P)$ be the infimum of
+  $E_P (C - m - \sum_{i<N} H_i(x_1, \dots, x_i)(x_{i+1} - x_i))^+$ over Borel holdings with
+  $\|H_i\| \le k$. If $P$ and $Q$ have first moments, then $|e(P) - e(Q)| \le (L + 2k)\,AW(P, Q)$. -/)]
+  MathFinLib.abs_hedgingError_sub_le
+
+attribute [blueprint "thm:bass-martingale"
+  (title := "The Bass martingale: the greatest mean exposure between two given marginals")
+  (uses := ["def:filtered-brownian-motion", "thm:ito-integral-martingale",
+    "thm:weak-transport-duality", "def:convex-order"])
+  (statement := /-- Let $\mu$, $\nu$ be laws on $\mathbb{R}$ with second moments, $\mu$ below $\nu$ in
+  convex order, and $I$ an interval with $\mu(I) = 1$ and
+  $\int |x - z|\,\mu(dx) < \int |x - z|\,\nu(dx)$ for all $z \in I$. There are a nondecreasing $f$ and a
+  Borel function $a$ with the following properties. On every filtered space with a Brownian motion
+  $W$ and an initial value $M_0 \sim \mu$ known at time $0$, let $B_t = a(M_0) + W_t$. Then
+  $M_t = E[f(B_1) \mid \mathcal{F}_t]$, $t \in [0, 1]$, is a martingale from $M_0$ to $\nu$, it is
+  $M_0 + \int_0^t \sigma\,dW$ for a predictable square-integrable $\sigma$, and
+  $M_t = \int f(B_t + \sqrt{1 - t}\,z)\,\gamma(dz)$ with the standard normal law $\gamma$. No martingale
+  $M_0' + \int_0^t \sigma'\,dW'$ from $\mu$ to $\nu$, on any filtered space with a Brownian motion, has
+  a greater $E \int_0^1 \sigma'_t\,dt$. The value is the same exactly when
+  $M_1' = f(a(M_0') + W_1')$, and then $M'$ has the finite-dimensional laws of $M$. -/)]
+  MathFinLib.bass_martingale
+
+attribute [blueprint "thm:adapted-wasserstein-semimartingale"
+  (title := "The adapted Wasserstein distance between continuous semimartingales")
+  (uses := ["thm:adapted-wasserstein-hedging", "thm:burkholder-davis-gundy",
+    "thm:semimartingale-integral"])
+  (statement := /-- A law $P$ on $C([0, T])$ is a semimartingale law if, for its usual filtration, the
+  coordinate process is $x_0 + M + A$ with $M$ a continuous local martingale and $A$ continuous of
+  finite variation, both null at $0$, and $E(|x_0| + [M]_T^{1/2} + \mathrm{Var}_T A) < \infty$. Let
+  $\mathcal{F}_{t+}$ be the right-continuous filtration of the path. A coupling of $x \sim P$ and
+  $y \sim Q$ is bicausal if for every $t$ the events of $\mathcal{F}_{t+}$ for $y$ are independent of
+  $x$ given $\mathcal{F}_{t+}$ for $x$, and the same with $x$ and $y$ exchanged. Let
+  $AW(P, Q)$ be the infimum over the bicausal couplings of
+  $E(|x_0 - y_0| + [M^x - M^y]_T^{1/2} + \mathrm{Var}_T(A^x - A^y))$. It is a metric on the
+  semimartingale laws (`semimartingaleMetricSpace`). Let $C$ be $L$-Lipschitz for the maximum norm,
+  $m$ real, and $e(P)$ the infimum of $E_P (C - m - \int_0^T H\,dx)^+$ over the predictable $H$ with
+  $|H| \le k$. Then $|e(P) - e(Q)| \le 16\,(L + k)\,AW(P, Q)$ for semimartingale laws $P$, $Q$.
+  Here $16$ is the library's constant $c$ in $E \sup |N| \le c\,E [N]_T^{1/2}$ for continuous local
+  martingales $N$ from $0$ (`bdgConst 1`). -/)]
+  MathFinLib.abs_pathHedgingError_sub_le
+
+attribute [blueprint "thm:martingale-transport-stability"
+  (title := "Stability of martingale optimal transport on the line")
+  (uses := ["thm:martingale-transport-duality", "def:convex-order"])
+  (statement := /-- Let $\mu_k$, $\nu_k$ be laws on $\mathbb{R}$ with first moments, $\mu_k$ below
+  $\nu_k$ in convex order, that converge weakly to laws $\mu$, $\nu$ with first moments, and let
+  their first absolute moments converge too. Let $c$ be continuous with
+  $|c(x, y)| \le K(1 + |x| + |y|)$. Then the least expectation of $c$ over the martingale couplings
+  of $\mu_k$ and $\nu_k$ converges to the least expectation over those of $\mu$ and $\nu$. Every
+  limit of a subsequence of optimal couplings of $\mu_k$ and $\nu_k$ is an optimal coupling of
+  $\mu$ and $\nu$ (`integral_eq_martingaleTransportCost_of_tendsto`). -/)]
+  MathFinLib.tendsto_martingaleTransportCost
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

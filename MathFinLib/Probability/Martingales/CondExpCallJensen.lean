@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye, Raphael Coelho
+Authors: Yang Ye, Raphael Coelho, axknxla
 -/
 module
 
@@ -27,6 +27,8 @@ formalise that identification.
 
 * `two_mul_integral_max_sub_le` bounds the difference at equal means by half the L¹ error.
 * `integral_posPart_sub_condExp_le`: `E[(E[X | m] − L)⁺] ≤ E[(X − L)⁺]`.
+* `lintegral_ofReal_sub_condExp_le`: `E (a - E[H | m])⁺ ≤ E (a - H)⁺` for `a` measurable for
+  `m`, with no integrability of `a`.
 
 ## References
 
@@ -46,6 +48,7 @@ MSC 60G42, MSC 91G20
 namespace MathFinLib
 
 open MeasureTheory Set
+open scoped ENNReal
 
 /-- **Conditional Jensen for the call payoff.** For an integrable `X` on a finite measure space
 and a sub-σ-algebra `m`, `E[(E[X | m] − L)⁺] ≤ E[(X − L)⁺]`: the level-`L` call on the
@@ -66,6 +69,48 @@ theorem integral_posPart_sub_condExp_le {Ω : Type*} {mΩ : MeasurableSpace Ω} 
         integral_mono_ae (((integrable_condExp (m := m)).sub (integrable_const L)).pos_part)
           integrable_condExp hJ
     _ = ∫ ω, (X ω - L)⁺ ∂μ := integral_condExp hm
+
+/-- **Conditioning decreases the mean shortfall**: for `a` measurable with respect to `m`,
+`E (a - E[H | m])⁺ ≤ E (a - H)⁺`. No integrability of `a` is needed. -/
+theorem lintegral_ofReal_sub_condExp_le {Ω : Type*} {m mΩ : MeasurableSpace Ω} {μ : @Measure Ω mΩ}
+    [IsFiniteMeasure μ] (hm : m ≤ mΩ) {a H : Ω → ℝ} (ha : Measurable[m] a)
+    (hH : Integrable H μ) :
+    ∫⁻ ω, ENNReal.ofReal (a ω - μ[H | m] ω) ∂μ ≤ ∫⁻ ω, ENNReal.ofReal (a ω - H ω) ∂μ := by
+  set E := μ[H | m]
+  have hEm : Measurable[m] E := stronglyMeasurable_condExp.measurable
+  set S : ℕ → Set Ω := fun n ↦ {ω | E ω < a ω ∧ |a ω| ≤ n}
+  have hSm (n : ℕ) : MeasurableSet[m] (S n) := by
+    let : MeasurableSpace Ω := m
+    exact (measurableSet_lt hEm ha).inter (measurableSet_le ha.norm measurable_const)
+  have hSmono : Monotone S := fun i j hij ω h ↦ ⟨h.1, h.2.trans (Nat.cast_le.2 hij)⟩
+  have hbound (n : ℕ) :
+      ∫⁻ ω in S n, ENNReal.ofReal (a ω - E ω) ∂μ ≤ ∫⁻ ω, ENNReal.ofReal (a ω - H ω) ∂μ := by
+    have hai : Integrable a (μ.restrict (S n)) :=
+      .of_bound (ha.mono hm le_rfl).aestronglyMeasurable n
+        ((ae_restrict_mem (hm _ (hSm n))).mono fun ω h ↦ h.2)
+    have haE : Integrable (fun ω ↦ a ω - E ω) (μ.restrict (S n)) :=
+      hai.sub integrable_condExp.integrableOn
+    have haH : Integrable (fun ω ↦ a ω - H ω) (μ.restrict (S n)) := hai.sub hH.integrableOn
+    have e : ∫ ω in S n, (a ω - E ω) ∂μ = ∫ ω in S n, (a ω - H ω) ∂μ := by
+      rw [integral_sub hai integrable_condExp.integrableOn, integral_sub hai hH.integrableOn,
+        setIntegral_condExp hm hH (hSm n)]
+    rw [← ofReal_integral_eq_lintegral_ofReal haE
+      ((ae_restrict_mem (hm _ (hSm n))).mono fun ω h ↦ sub_nonneg.2 h.1.le), e]
+    calc ENNReal.ofReal (∫ ω in S n, (a ω - H ω) ∂μ)
+        ≤ ENNReal.ofReal (∫ ω in S n, max (a ω - H ω) 0 ∂μ) :=
+          ENNReal.ofReal_le_ofReal (integral_mono haH haH.pos_part fun ω ↦ le_max_left _ _)
+      _ = ∫⁻ ω in S n, ENNReal.ofReal (a ω - H ω) ∂μ := by
+          rw [ofReal_integral_eq_lintegral_ofReal haH.pos_part
+            (.of_forall fun ω ↦ le_max_right _ _)]
+          simp [ENNReal.ofReal_max]
+      _ ≤ _ := setLIntegral_le_lintegral _ _
+  have hU : ∫⁻ ω, ENNReal.ofReal (a ω - E ω) ∂μ
+      = ∫⁻ ω in ⋃ n, S n, ENNReal.ofReal (a ω - E ω) ∂μ := by
+    refine (setLIntegral_eq_of_support_subset fun ω h ↦ mem_iUnion.2 ?_).symm
+    obtain ⟨n, hn⟩ := exists_nat_ge |a ω|
+    exact ⟨n, sub_pos.1 (ENNReal.ofReal_pos.1 (pos_iff_ne_zero.2 h)), hn⟩
+  rw [hU, setLIntegral_iUnion_of_directed _ hSmono.directed_le]
+  exact iSup_le hbound
 
 /-- At equal means only the absolute-value term of `2x⁺ = |x| + x` contributes to
 the difference of expected positive parts. -/

@@ -184,7 +184,8 @@ embedding of laws in Brownian motion.
   `thm:american-superhedging-duality` → `thm:american-put-superhedging-price`, and
   `thm:american-obstacle-viscosity`.
 * Bounds from the law at maturity: `thm:azema-yor-lookback-bound`,
-  `thm:root-rost-variance-bound`, `thm:martingale-transport-duality`.
+  `thm:root-rost-variance-bound`. The duality for marginals at several dates is proved
+  (`thm:martingale-transport-duality`).
 * Simulation: `thm:euler-maruyama-rates`, `thm:bismut-elworthy-li`,
   `thm:binomial-american-put-rate`.
 
@@ -278,6 +279,24 @@ issues of their own, one for each area.
   `thm:price-limit-markov-renewal`, `thm:order-book-ergodicity`,
   `def:multivariate-hawkes-process` → `thm:hawkes-covariance`, `thm:hawkes-limit-theorems`,
   `thm:kyle-dynamic-information`, `thm:glosten-milgrom-insider-equilibrium`.
+
+## Transport and the stability of model-free bounds (2026-12-26)
+
+The duality for marginals at several dates (`thm:martingale-transport-duality`) gives the price
+bounds when the calls are known exactly. The results below say what happens around it.
+
+* Slightly wrong call prices: on the line the bounds change little
+  (`thm:martingale-transport-stability`, proved). In two or more dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
+* A slightly wrong model: a distance between laws of price paths that respects what is known at each
+  date bounds the change of the hedging error, for finitely many dates
+  (`thm:adapted-wasserstein-hedging`, proved). It adds up the differences of the prices, so the bound
+  gets worse with more trading dates. The version that compares martingale
+  parts by their quadratic variation holds in continuous time
+  (`thm:adapted-wasserstein-semimartingale`, proved).
+* Costs that depend on the conditional law of the next price: existence and duality are proved
+  (`thm:weak-transport-duality`). They give the martingale with given laws at two dates
+  that has the greatest mean exposure `E ∫ σ dt` to a Brownian motion
+  (`thm:bass-martingale`, proved).
 
 ## What stays out
 

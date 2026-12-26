@@ -605,6 +605,218 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### Stability of martingale optimal transport on the line (2026-12-26)
+
+One `full` entry, `mf-martingale-transport-stability` in benchmarks/no_arbitrage.json. Modules
+`Probability/Martingales/MartingaleTransportStability`, and `AbsPotential`, `ClampedKernel` and
+`MartingaleCouplingApproximation` in `Probability/Laws`.
+
+- If the two marginal laws converge weakly with their first absolute moments, the least cost of a
+  martingale coupling converges, for a continuous cost of linear growth
+  (`tendsto_martingaleTransportCost`). Limits of optimal couplings are optimal
+  (`integral_eq_martingaleTransportCost_of_tendsto`). The value is the least price over the laws of
+  the duality with two dates (`martingaleTransportCost_eq_sInf_martingaleLaws`), and the theorem for `-c` treats the greatest one. The costs
+  may vary too, if they converge uniformly (`tendsto_martingaleTransportCost_of_tendstoUniformly`).
+- The reason: every martingale coupling of the limit laws is a limit of martingale couplings of the
+  approximating laws (`IsMartingaleCoupling.exists_tendsto`). Beiglböck, Jourdain, Margheriti and
+  Pammer (2022, Theorem 2.6) prove this in the stronger adapted topology; here the limits are weak.
+
+The stability was first shown by Backhoff-Veraguas and Pammer (2022), and independently by Wiesel
+(2023). Their moments may also be higher than the first.
+
+The [worked example](../MathFinLibExamples/Applications/StableStraddleBound.lean) starts from call
+prices: if they converge at every strike and the means converge, the least price of a forward-start
+straddle converges.
+
+Not proved: rates, more than two dates, and costs that depend on the conditional law of the second
+price. In dimension two and higher the theorem is false (Brückerhoff and Juillet, 2022).
+
+### The Bass martingale (2026-12-26)
+
+One `full` entry, `mf-bass-martingale` in benchmarks/stochastic_foundations.json. Modules
+`Probability/Laws/WeakTransport/BassPlan` and `BassPlanShape`, `Probability/Brownian/BassMartingale`,
+and `Probability/Analysis/ConvexSequences` for limits of convex functions.
+
+Let `μ` be below `ν` in convex order, both with second moments, and let the pair be irreducible: an
+interval of full `μ`-measure on which the potential of `μ` is below that of `ν`.
+
+- Among the martingales `M₀ + ∫ σ dW` on `[0, 1]` from law `μ` to law `ν`, one has the greatest `E ∫ σ dt`. It is `E[f(B₁) | 𝓕ₜ]` for a nondecreasing `f` and a Brownian motion `B`
+  with initial value `a(M₀)`. It exists on every filtered space with a Brownian motion and an initial
+  value of law `μ`. The martingales with the same value are exactly those of the same form, and they
+  have the same finite-dimensional laws on `[0, 1]` (`bass_martingale`).
+- The problem has a static form. Among the laws of `(X, Y, Z)` with `X ~ μ`, `Y ~ ν`, `Z` standard
+  normal and independent of `X`, and `E[Y | X] = X`, exactly one has the least `E (Y - Z)²`, and
+  there `Y = f(a(X) + Z)` (`exists_isOptimalBassPlan`, `IsOptimalBassPlan.exists_monotone_eq`,
+  `IsOptimalBassPlan.unique`).
+
+The theorem is due to Backhoff-Veraguas, Beiglböck, Huesmann and Källblad (2020). The proof here is
+different: the shape of the optimal plan comes from nearly optimal functions of the dual problem of
+weak optimal transport, and uniqueness from the shape, since the mean of two optimal plans is
+optimal.
+
+Not proved: existence and uniqueness for pairs that are not irreducible and in higher dimensions
+(Theorem 1.5 of the source), that every nondecreasing `f` and every law of `B₀` give an optimal
+martingale (Theorem 1.10), and that the martingale is closest to Brownian motion in a transport
+distance (Proposition 6.4). For the static plan without irreducibility only existence is proved.
+
+The [worked example](../MathFinLibExamples/Applications/BinaryPayoffMartingale.lean) takes a claim
+that pays 1 or -1 with probability one half each. Its price process has at most the mean exposure
+`√(2/π)`, attained by `E[sign W₁ | 𝓕ₜ]`.
+
+### The adapted Wasserstein distance (2026-12-26)
+
+Two `full` entries: `mf-adapted-wasserstein-metric` in benchmarks/stochastic_foundations.json and
+`mf-adapted-hedging-stability` in benchmarks/no_arbitrage.json. Modules
+`Probability/Laws/AdaptedWasserstein` and `Models/ModelFree/AdaptedHedging`.
+
+- A coupling of two laws of paths with finitely many dates is bicausal if neither path looks into the
+  future of the other. The least mean of `∑ᵢ d(xᵢ, yᵢ)` over these couplings (`adaptedDist`) is a
+  metric on the laws with first moments (`adaptedMetricSpace`). It is at least the Wasserstein
+  distance for the same cost, and convergence in it implies weak convergence with the first moments.
+- The hedging error of a model is the least mean shortfall of a hedge with given capital and holdings
+  of norm at most `k` (`hedgingError`). For a claim that is `L`-Lipschitz in the path, the hedging
+  errors of two models with first moments differ by at most `L + 2 k` times their adapted distance
+  (`abs_hedgingError_sub_le`), for prices in any finite dimension.
+
+The distance is the nested distance of Pflug (2009) and Pflug and Pichler (2012). Glanzer, Pflug and
+Pichler used it before for prices in discrete time. The stability of hedging is Theorem 1.5 of
+Backhoff-Veraguas, Bartl, Beiglböck and Eder (2020) for another adapted distance, which compares the
+martingale parts by their quadratic variation and the other parts by their total variation. Its
+bound has a constant that does not depend on the number of dates and holds in continuous time. The
+cost here adds up the differences of the prices, so the bound becomes weaker with more dates.
+
+Not proved: that an optimal bicausal coupling exists, and stability of a fixed strategy. The
+distance of the source, for continuous semimartingales, is in the next section.
+
+The [worked example](../MathFinLibExamples/Applications/InformationLeak.lean) has two models with
+nearly the same prices. In one of them the first move announces the second, and the hedging errors
+stay apart. The same models show that the metric is not complete: as `ε` tends to `0` the models
+`leak ε` are a Cauchy sequence without a limit. This last remark is not formalised.
+
+### The adapted distance between continuous semimartingales (2026-12-26)
+
+Two `full` entries: `mf-semimartingale-distance-metric` in benchmarks/stochastic_foundations.json and
+`mf-semimartingale-hedging-stability` in benchmarks/no_arbitrage.json. Modules: `Immersion` and
+`Semimartingale/IntegralMoments` in `Probability/Martingales`, `CausalCoupling` and
+`SemimartingaleWasserstein` in `Probability/Laws`, and `SemimartingaleHedging`, `HedgingComparison`
+and `SemimartingaleHedgingStability` in `Models/ModelFree`.
+
+- The distance between two laws of continuous semimartingales on `[0, T]` is the least mean of
+  `|x₀ - y₀| + [Mˣ - Mʸ]_T^{1/2} + Var(Aˣ - Aʸ)` over the bicausal couplings (`semimartingaleDist`).
+  It is a metric on the laws with finite `E(|x₀| + [M]_T^{1/2} + Var A)`
+  (`semimartingaleMetricSpace`). The Wasserstein distance for the maximum norm is at most 16 times it.
+- For a claim that is `L`-Lipschitz in the maximum norm, the least mean shortfalls of two models over
+  predictable holdings of size at most `k` differ by at most `16 (L + k)` times their distance
+  (`abs_pathHedgingError_sub_le`). The number 16 is the library's constant of the
+  Burkholder–Davis–Gundy inequality for the first moment (`bdgConst 1`). The source has at most 6.
+- If no trading is allowed (`k = 0`), the hedging error of the price at `T` with capital `K` is the
+  undiscounted value of the European call with strike `K` (`pathHedgingError_terminal_zero`).
+- For a continuous semimartingale with `E([M]_T^{1/2} + Var A)` finite on a complete filtration,
+  simple strategies give the same least shortfall as predictable ones
+  (`semimartingaleHedgingError_eq_simpleShortfall`).
+
+The distance is that of Backhoff-Veraguas, Bartl, Beiglböck and Eder (2020) for the exponent 1,
+with the same causality for right-continuous filtrations. The source has no term for the initial
+prices; its proofs take the martingale parts from a common start. Here the mean of `|x₀ - y₀|` is
+added. The theorem is their weak hedging inequality for the two infima. The proof transfers simple strategies by
+conditional means at their finitely many trading dates, so it needs no predictable projection. A
+bicausal coupling is used through one property: both paths are immersions, that is, the larger
+filtration tells nothing new about the future of either (`IsImmersion`).
+
+Not proved: exponents above one, jumps, that for each strategy in one model there is one in the other
+that attains the bound (here it does up to any `ε > 0`), stability of a fixed Lipschitz strategy, and
+the closed form of the distance between two diffusions.
+
+The [worked example](../MathFinLibExamples/Applications/VolatilityMisspecification.lean) compares the
+prices `σ₁ W` and `σ₂ W` for volatilities other than zero. Their distance is at most `|σ₁ - σ₂| √T`, so a wrong volatility changes the
+hedging error of an `L`-Lipschitz claim by at most `16 (L + k) |σ₁ - σ₂| √T`.
+
+### Weak optimal transport (2026-12-26)
+
+Five `full` entries in benchmarks/stochastic_foundations.json: `mf-weak-transport-duality`,
+`mf-weak-transport-semicontinuity`, `mf-kantorovich-duality`, `mf-weak-transport-monotonicity` and
+`mf-brenier-strassen`. Modules `Probability/Laws/WeakTransport/` and
+`Probability/Analysis/CyclicMonotonicity`.
+
+- The cost `C x p` of a plan depends on the conditional law `p` of the target given the source. It
+  is measurable, bounded below, and convex and lower semicontinuous in `p`. An optimal plan exists,
+  and the least cost is the supremum of `∫ R_ψ dμ - ∫ ψ dν`
+  (`isLeast_erealIntegral_isTransportPlan`). The laws of the target have a finite mean of a
+  continuous weight `w ≥ 1`; the weight `1 + d(y₀, y)^t` gives a finite `t`-th moment.
+- Transport plans and couplings are the same (`IsTransportPlan.compProd_kernel`,
+  `exists_isTransportPlan_compProd_eq`).
+- For a nonnegative cost that is lower semicontinuous in both variables and convex in the law, on
+  Polish spaces, the least cost is lower semicontinuous in both laws
+  (`lowerSemicontinuous_uncurry_weakTransportCost`). The cost of a coupling is lower semicontinuous
+  when the couplings converge weakly and the mean of `w` under their targets converges
+  (`lintegral_le_liminf_of_tendsto_compProd`).
+- A cost `c x y` gives Kantorovich's duality with an optimal coupling
+  (`isLeast_lintegral_coupling`).
+- An optimal plan of finite cost is monotone if the cost is convex and lower semicontinuous in the
+  law: on a set of full measure no exchange of mass between finitely many sources lowers the total
+  cost (`isCostMonotone_of_lintegral_eq`). If the cost is Lipschitz in the law for the Wasserstein
+  distance, a monotone plan is optimal (`lintegral_eq_of_isCostMonotone`). For such a cost that is
+  also convex in the law, and a finite least cost, the two are equivalent
+  (`isCostMonotone_iff_lintegral_eq`). For a convex cost an optimal plan of finite cost stays
+  optimal on a part of the source
+  (`IsTransportPlan.exists_lintegral_eq_weakTransportCost_of_smul_le`).
+- Let `μ` have a second and `ν` a first moment, in finite dimension. Of the laws below `ν` in convex
+  order exactly one is closest to `μ` in the squared distance. It is the image of `μ` under a
+  nonexpansive map that is the gradient of a convex function (`exists_gradient_map_convexOrder`, the
+  Brenier–Strassen theorem).
+
+The weak transport theorems are due to Backhoff-Veraguas, Beiglböck and Pammer (2019). In the last
+one the closest law and its distance were known before: from Gozlan, Roberto, Samson, Shu and Tetali
+on the line, and from Alfonsi, Corbetta and Jourdain in every dimension. Gozlan and Juillet (2020)
+proved the rest, first for laws with compact support. The source asks for joint lower semicontinuity
+of the cost and uses laws on the space of laws. The proof of existence and duality here takes convex
+combinations of plans that converge at almost every source point, so it needs no topology on the
+source. The other results follow from the duality: semicontinuity after a penalty that keeps the
+laws in a compact set, and monotonicity from dual functions that are nearly optimal. That monotone
+plans are optimal is shown with the law of large numbers, without convexity of the cost. The
+gradient in the last theorem comes from the proximal map of a convex function, not from Brenier's
+theorem.
+
+Not proved: the version of the existence theorem for other sets of plans (Theorem 2.9 of the
+source), attainment in the dual problem, and Lemma 6.1 of the source for convex functions other than
+the squared norm.
+
+The [worked example](../MathFinLibExamples/Applications/RepairedCallQuotes.lean) finds the law
+closest to the quotes of the first date that is consistent with the quotes of the second.
+
+### Martingale optimal transport: the duality (2026-12-26)
+
+Two `full` entries in benchmarks/no_arbitrage.json: `mf-martingale-transport-duality` and
+`mf-martingale-transport-duality-vector`. Modules `Probability/Martingales/MartingaleTransport`,
+`Models/ModelFree/SemistaticDuality` and `Probability/Laws/LinearGrowth`,
+`Probability/Laws/LinearGrowthApproximation`.
+
+- The calls of the dates `0, …, n` give the laws of the prices at these dates. Let these laws have
+  first moments and increase in convex order. For a path payoff that is lower semicontinuous and at
+  least `-C (1 + ‖s‖)`, the least expectation over the martingale laws with these marginals is
+  attained. It equals the supremum of the prices of static
+  positions in cash, the asset and finitely many calls which, with a trading strategy, stay below
+  the payoff on every path (`MartingaleTransport.isLeast_erealIntegral_callPortfolios`). The upper
+  bound is the statement for superhedges, for payoffs that are upper semicontinuous and at most
+  `C (1 + ‖s‖)` (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`).
+- A pricing measure of a market with unit numéraire that gives the quoted calls their prices puts
+  the payoff between the two bounds
+  (`Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall`).
+- For prices in a finite-dimensional space the static claims are the continuous functions of linear
+  growth, or any class of them that satisfies `MartingaleTransport.IsHedgingClass`.
+
+The theorem is due to Beiglböck, Henry-Labordère and Penkner (2013) for one asset; Zaev (2015) has a
+duality for transport under general linear constraints, martingales included. The proof here is
+another one: M. Riesz's extension theorem along the hedges and the payoff, as in the proof of Strassen's theorem,
+then compactness of the martingale laws. It uses no transport duality without the martingale
+constraint.
+
+Not proved: that a best hedge exists, the shape of an optimal law (the left-curtain
+coupling, monotonicity), stability in the marginals for more than two dates, and payoffs of a path in continuous time.
+
+The [worked example](../MathFinLibExamples/Applications/ForwardStartBounds.lean) bounds a
+forward-start call when only the calls of two dates are quoted.
+
 ### Stochastic Volterra equations: the solution notion (2026-12-25)
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, from

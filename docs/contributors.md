@@ -77,7 +77,11 @@ the [bibliography](references.bib) credits the mathematical sources.
   complete mixability of the uniform laws on a parallelotope and on a triangle, the closed form for
   the perpetual American put, the worst-case value-at-risk of a sum attained by complete mixability,
   the formalization of Strassen's theorem and of Liu's Kellerer theorem for the raw filtration in
-  finite dimension, the L¹-L^∞ duality for the robust multi-period binomial model, the SABR model
+  finite dimension, the duality of martingale optimal transport with static hedges in calls,
+  weak optimal transport with its duality, monotone plans and the Brenier–Strassen theorem,
+  the stability of martingale optimal transport on the line,
+  the adapted Wasserstein distance with the stability of hedging errors, also for continuous
+  semimartingales, the Bass martingale, the L¹-L^∞ duality for the robust multi-period binomial model, the SABR model
   absorbed at zero with its right tail, optimal portfolios and no arbitrage in one period, the
   representation of convex risk measures with the least penalty, superhedging and the optional
   decomposition in discrete time on any probability space, the stochastic integral of
