@@ -2488,6 +2488,31 @@
       }
     },
     {
+      "id": "mf-lambda-var-inf-convolution",
+      "name": "The Inf-Convolution of Two Lambda Values at Risk Need Not Be a Lambda Value at Risk",
+      "description": "Lambda value at risk is the least capital x with w(X > x) at most Λ(x), for a capacity w and a function Λ of levels. Two agents with such risk measures who share a loss as well as they can need the least total capital over the ways to split it, the inf-convolution. There are two probabilities on the line with bounded densities and two functions with values between 1/20 and 1/5 for which this least total capital is not a Lambda value at risk, for any set function and any function of levels, on any class of losses that contains the bounded ones. This answers a question of Liu and Schied in the negative. The two agents hold different beliefs, and each function of levels goes up and comes down again. For agents with one common belief nothing is proved.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.LambdaValueAtRisk\n\nopen MeasureTheory Set MathFinLib\n\n/-- For a set function `w` and a function `Λ` of levels, `VaR w Λ X = inf {x | w(X > x) ≤ Λ x}` in the\nextended reals. Two agents with the beliefs `P₁` and `P₂` and the levels `Λ₁` and `Λ₂` share a loss `X`\nfrom a class `𝒳` that contains the bounded losses. Their least total risk is not `VaR w Λ X` for all\n`X`, whatever `w` and `Λ` are. -/\ntheorem lambda_var_inf_convolution_not_lambda_var :\n    let VaR (w : Set ℝ → ℝ) (Λ : ℝ → ℝ) (X : ℝ → ℝ) : EReal :=\n      sInf {r | ∃ x : ℝ, w {ω | x < X ω} ≤ Λ x ∧ r = x}\n    ∃ P₁ P₂ : Measure ℝ, IsProbabilityMeasure P₁ ∧ IsProbabilityMeasure P₂ ∧ P₁ ≪ volume ∧\n      P₂ ≪ volume ∧ ∃ Λ₁ Λ₂ : ℝ → ℝ, (∀ x, Λ₁ x ∈ Icc (1 / 20) (1 / 5)) ∧\n        (∀ x, Λ₂ x ∈ Icc (1 / 20) (1 / 5)) ∧\n        ∀ 𝒳 : Set (ℝ → ℝ), (∀ X ∈ 𝒳, Measurable X) →\n          (∀ X, Measurable X → (∃ C, ∀ ω, |X ω| ≤ C) → X ∈ 𝒳) →\n          ∀ (w : Set ℝ → ℝ) (Λ : ℝ → ℝ), ∃ X ∈ 𝒳,\n            sInf {r | ∃ X₁ ∈ 𝒳, ∃ X₂ ∈ 𝒳, X₁ + X₂ = X ∧ r = VaR P₁.real Λ₁ X₁ + VaR P₂.real Λ₂ X₂} ≠\n              VaR w Λ X :=\n  exists_infConvolution_lambdaValueAtRisk_ne\n"
+      },
+      "metadata": {
+        "reference": "P. Liu and A. Schied, Lambda Value-at-Risk under ambiguity and risk sharing (arXiv:2511.00717v1), the question after Proposition 8",
+        "citations": [
+          {
+            "key": "LiuSchied2025",
+            "locator": "Proposition 8, the paragraph after it, and the conclusion"
+          },
+          {
+            "key": "LiuTsanakasWei2026",
+            "locator": "Theorem 2, agents with a common belief"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-101, whose pinned statement is Catedra/MF_OP_101/Challenge.lean. Lives in MathFinLib/Risk/LambdaValueAtRisk.lean. A Lambda value at risk orders the losses a + 1_A and a + 1_B in the same way for every cash amount a, by w(A) and w(B) (lambdaValueAtRisk_const_add_indicator_mono). The two agents can cover (0, 2] at the capital 2 and not (2, 4], and they can cover (2, 4] at the capital -1 and not (0, 2], so the least total capital orders the two losses in opposite ways at a = 2 and at a = -1. A probability measure is a continuous capacity (isContinuousCapacity_real), so the example satisfies the hypotheses of Proposition 8 of the source. LIMITS: the two beliefs differ; for one common belief, or for functions of levels that are monotone in opposite directions, nothing is proved here."
+      }
+    },
+    {
       "id": "mf-systemic-var-es-level-sets",
       "name": "The Sets of Systemic Value at Risk and Expected Shortfall Have No Convex Level Sets",
       "description": "A system of firms has a random vector Y of gains, and Λ counts which of two given firms have a negative position: Λ is 5 if neither has, 1 if one has and -3 if both have. For a law F of Y let T(F) be the pair of the sets of capital vectors k for which value at risk, respectively expected shortfall, of Λ(Y + k) at level α is at most 0. For every α in (0,1) there are two laws of the gains with the same pair of sets, and no mixture of the two laws has that pair. All these sets are closed upper sets other than the whole space. Convex level sets are necessary for a strictly consistent scoring function, so this confirms the conjecture that the pair of systemic risk sets is in general not elicitable. The aggregation is a step function and the laws have atoms; continuous aggregations and laws with densities are not treated.",

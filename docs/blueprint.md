@@ -1206,14 +1206,12 @@ graph TD
   end
   subgraph frontier_riskLawInvariant["⏳ frontier · Risk · Value at risk and expected shortfall"]
     distortionRiskmetric["Distortion riskmetrics (signed Choquet integrals)"]:::frontier
-    lambdaValueAtRisk["Lambda value at risk for a capacity, and inf-convolution"]:::frontier
     pelve["Probability equivalent level of VaR and ES"]:::frontier
     coherentElicitableExpectile["The only coherent elicitable law-invariant risk measures are expectiles"]:::frontier
     conditionalElicitabilityComponent["Conditional elicitability and joint elicitability"]:::frontier
     convexLevelSetsShortfall["Law-invariant convex risk measures with convex level sets are shortfall risk measures"]:::frontier
     expectileDualRepresentation["The scenario densities of an expectile"]:::frontier
     foldingScoreLawInvariant["Long and short capital and the absolute value"]:::frontier
-    lambdaVarInfConvolution["Risk sharing between Lambda value-at-risk rules"]:::frontier
     osbandPrinciple["Osband's principle for consistent scores"]:::frontier
     pelveDeterminesTail["The PELVE curve and the tail"]:::frontier
     plugInRateQRegular["The optimal rate of the plug-in estimator"]:::frontier
@@ -5618,7 +5616,6 @@ graph TD
   completeMixability --> jointMix
   filteredBrownianMotion --> kyleDepthDual
   backEquilibrium --> kyleDepthDual
-  valueAtRisk --> lambdaValueAtRisk
   brownianMotion --> liquidationGame
   convexOrder --> martingaleSchrodingerBridge
   entropyProjection --> martingaleSchrodingerBridge
@@ -6178,7 +6175,6 @@ graph TD
   itoFormulaC2 --> kyleRandomHorizon
   kyleEquilibrium --> kyleSeveralInsiders
   kyleEquilibriumUnique --> kyleSeveralInsiders
-  lambdaValueAtRisk --> lambdaVarInfConvolution
   secondFtapIntegral --> largeMarketContiguity
   secondFtapJumps --> largeMarketContiguity
   unboundedJumpSuperhedging --> largeMarketContiguity
@@ -7532,7 +7528,6 @@ graph TD
 | `def:jacobi-volatility` The Jacobi stochastic volatility variance process | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajacobi-volatility%22%20in%3Abody) |
 | `def:joint-mix` Joint mix | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajoint-mix%22%20in%3Abody) |
 | `def:kyle-depth-dual` The depth problem of Kyle with stochastic liquidity | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Akyle-depth-dual%22%20in%3Abody) |
-| `def:lambda-value-at-risk` Lambda value at risk for a capacity, and inf-convolution | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alambda-value-at-risk%22%20in%3Abody) |
 | `def:large-deviation-principle` Large deviation principle | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alarge-deviation-principle%22%20in%3Abody) |
 | `def:law-determined-norm` Law-determined norm | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alaw-determined-norm%22%20in%3Abody) |
 | `def:liquidation-game` The n-trader liquidation game | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aliquidation-game%22%20in%3Abody) |
@@ -7812,7 +7807,6 @@ graph TD
 | `thm:kyle-multiasset-depth-martingale` Martingale property of the dual market depth | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-multiasset-depth-martingale%22%20in%3Abody) |
 | `thm:kyle-random-horizon` The Kyle model with an announcement at a random time (Back-Baruch) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-random-horizon%22%20in%3Abody) |
 | `thm:kyle-several-insiders` Kyle's auction with several informed traders | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-several-insiders%22%20in%3Abody) |
-| `thm:lambda-var-inf-convolution` Risk sharing between Lambda value-at-risk rules | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alambda-var-inf-convolution%22%20in%3Abody) |
 | `thm:large-market-contiguity` Asymptotic arbitrage in large markets and contiguity (Kabanov–Kramkov) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alarge-market-contiguity%22%20in%3Abody) |
 | `thm:large-market-ftap` Fundamental theorem for infinitely many assets (Cuchiero–Klein–Teichmann) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alarge-market-ftap%22%20in%3Abody) |
 | `thm:large-position-indifference-price` Large positions when the market becomes complete | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alarge-position-indifference-price%22%20in%3Abody) |

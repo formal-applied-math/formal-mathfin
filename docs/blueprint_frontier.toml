@@ -3533,13 +3533,6 @@ uses = ["def:quantile"]
 area = "risk/law-invariant"
 
 [[node]]
-label = "def:lambda-value-at-risk"
-title = "Lambda value at risk for a capacity, and inf-convolution"
-statement = "For a capacity w (a nondecreasing set function with w(∅) = 0 and w(Ω) = 1) and Λ : ℝ → [0,1], ΛVaR^w(X) = inf{x : w(X > x) ≤ Λ(x)}. The inf-convolution of ρ₁,…,ρ_n at X is inf{Σ ρᵢ(Xᵢ) : Σ Xᵢ = X}."
-uses = ["def:value-at-risk"]
-area = "risk/law-invariant"
-
-[[node]]
 label = "def:haezendonck-goovaerts-premium"
 title = "Haezendonck–Goovaerts premium on an Orlicz space"
 statement = "For a finite convex nondecreasing Φ with Φ(0) = 0 and Φ(1) = 1 and α ∈ (0,1): N_α(Y) = inf{k > 0 : E Φ(Y/k) ≤ 1 − α} and π_α(X) = inf_m (m + N_α((X − m)⁺))."
@@ -4317,13 +4310,6 @@ title = "Pooling of the whole asset pool and of its senior tranches"
 statement = "Open (MF-OP-100, Guo, Wang, Xia and Yang 2025): whether, for a Choquet integral of g(P₁,…,P_s) over disjoint scenarios, monotonicity under pooling of conditionally iid losses is equivalent to the same monotonicity of every senior tranche, with no continuity of g."
 uses = ["def:distortion-riskmetric", "def:convex-order"]
 area = "risk/aggregation"
-
-[[node]]
-label = "thm:lambda-var-inf-convolution"
-title = "Risk sharing between Lambda value-at-risk rules"
-statement = "Open (MF-OP-101, Liu and Schied 2025): whether the inf-convolution of Lambda values at risk for continuous capacities and Λ functions that are not monotone is again ΛVaR^w for some capacity w and some Λ."
-uses = ["def:lambda-value-at-risk"]
-area = "risk/law-invariant"
 
 [[node]]
 label = "thm:law-invariant-fatou-dual"

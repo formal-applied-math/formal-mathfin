@@ -550,6 +550,7 @@ import MathFinLib.Risk.SACCRExposure
 import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
 import MathFinLib.Risk.SystemicRiskSets
+import MathFinLib.Risk.LambdaValueAtRisk
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5970,6 +5971,29 @@ attribute [blueprint "def:value-at-risk"
   (statement := /-- $\mathrm{VaR}_\alpha(X) = \inf\{x \mid \alpha \le P(X \le x)\}$, the
   $\alpha$-quantile of the law of the loss $X$. -/)]
   MathFinLib.valueAtRisk
+
+attribute [blueprint "def:lambda-value-at-risk"
+  (title := "Lambda value at risk for a capacity")
+  (statement := /-- For a set function $w$ (a capacity) and $\Lambda : \mathbb{R} \to [0,1]$,
+  $\Lambda\mathrm{VaR}^w(X) = \inf\{x \mid w(X > x) \le \Lambda(x)\}$, an infimum in the extended
+  reals. -/)]
+  MathFinLib.lambdaValueAtRisk
+
+attribute [blueprint "thm:lambda-var-constant-level"
+  (title := "Lambda value at risk with a constant level is value at risk")
+  (statement := /-- For a probability $P$ and $\alpha \in (0,1)$,
+  $\Lambda\mathrm{VaR}^P(X) = \mathrm{VaR}_\alpha(X)$ when $\Lambda = 1 - \alpha$. -/)]
+  MathFinLib.lambdaValueAtRisk_const
+
+attribute [blueprint "thm:lambda-var-inf-convolution"
+  (title := "Sharing a loss between two Lambda values at risk need not give a third")
+  (statement := /-- The inf-convolution of $\rho_1$ and $\rho_2$ at $X$ is
+  $\inf\{\rho_1(X_1) + \rho_2(X_2) \mid X_1 + X_2 = X\}$. There are two probabilities with bounded
+  densities and two functions $\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution
+  of the two Lambda values at risk is $\Lambda\mathrm{VaR}^w$ for no set function $w$ and no $\Lambda$.
+  This answers a question of Liu and Schied (MF-OP-101): they prove that it is one when both
+  $\Lambda_i$ are increasing, or both decreasing. -/)]
+  MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne
 
 attribute [blueprint "def:expected-shortfall"
   (title := "Expected shortfall")

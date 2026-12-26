@@ -24,6 +24,18 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## Sharing a loss between two Lambda values at risk (2026-12-25)
+
+`mf-lambda-var-inf-convolution` (`benchmarks/risk_measures.json`, `full`). Lambda value at risk accepts
+the capital `x` when the capacity of the event that the loss exceeds `x` is at most `Λ(x)`. Liu and
+Schied prove that the least total risk of two agents who share a loss is again of this form when both
+functions `Λ` are increasing, or both decreasing, and ask about general functions (arXiv:2511.00717v1,
+after Proposition 8). The entry shows that it need not be: two agents with different beliefs, whose
+functions go up and come down again, have a least total risk that is a Lambda value at risk for no set
+function and no `Λ`. This solves MF-OP-101, whose statement was pinned before the proof was recorded
+(`Catedra/MF_OP_101/`). Limits: the beliefs differ; for one common belief, or for functions that are
+monotone in opposite directions, nothing is proved.
+
 ## Systemic risk sets of value at risk and expected shortfall (2026-12-25)
 
 `mf-systemic-var-es-level-sets` (`benchmarks/risk_measures.json`, `full`). The systemic risk of a

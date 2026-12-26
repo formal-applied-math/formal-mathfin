@@ -8465,31 +8465,38 @@
         "risk-sharing",
         "lambda-value-at-risk",
         "capacities",
-        "inf-convolution"
+        "inf-convolution",
+        "solved",
+        "lean"
       ],
       "statement": "Let $(\\Omega,\\mathcal F)$ be a measurable space and $\\mathcal X$ the bounded measurable functions. A capacity is a nondecreasing set function $w:\\mathcal F\\to[0,1]$ with $w(\\emptyset)=0$ and $w(\\Omega)=1$. It is continuous if $w(A_n)\\to0$ whenever $A_n\\downarrow\\emptyset$. For $\\Lambda:\\mathbb R\\to[0,1]$ let $\\Lambda\\mathrm{VaR}^w(X)=\\inf\\{x:w(X>x)\\le\\Lambda(x)\\}$. Take continuous capacities $w_1,\\dots,w_n$ and functions $\\Lambda_i:\\mathbb R\\to(0,1)$ with $\\inf\\Lambda_i>0$, not assumed monotone, and put $R(X)=\\inf\\{\\sum_i\\Lambda_i\\mathrm{VaR}^{w_i}(X_i):X_i\\in\\mathcal X,\\ \\sum_iX_i=X\\}$. Is there always a capacity $w$ and a function $\\Lambda:\\mathbb R\\to[0,1]$ with $R=\\Lambda\\mathrm{VaR}^w$ on $\\mathcal X$? Prove it, or give a counterexample.",
       "statement_origin": "source_question",
       "background": "Participants who set capital by Lambda value at risk share a loss between them. The question is whether the group then behaves like a single participant of the same kind.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "exists_infConvolution_lambdaValueAtRisk_ne",
+          "lambdaValueAtRisk_const_add_indicator_mono",
+          "lambdaValueAtRisk",
+          "infConvolution",
+          "isContinuousCapacity_real"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:lambda-var-inf-convolution",
-          "needs": [
-            "def:lambda-value-at-risk"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Lambda value at risk for a capacity and the inf-convolution are short definitions."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 3660b5ea2adba6b9783ad0ebbf75d08da220f973, before the proof was recorded, and is Catedra/MF_OP_101/Challenge.lean; lake comparator checks the solution against it."
         }
       },
       "known_results": [
         "Liu and Schied (2025), Proposition 8: under these hypotheses R(X) is the infimum of x such that {X > x} is a union of sets A_i with w_i(A_i) at most Λ_i(y_i), where the y_i add to x.",
         "Liu and Schied (2025), Proposition 8: if all Λ_i are increasing, or all decreasing, then R is again of the form ΛVaR^w.",
-        "Liu, Tsanakas and Wei (2025), Theorem 2: if every participant uses the same atomless probability, then R is a Lambda value at risk for general Λ_i under an attainability condition on the aggregated function."
+        "Liu, Tsanakas and Wei (2025), Theorem 2: if every participant uses the same atomless probability, then R is a Lambda value at risk for general Λ_i under an attainability condition on the aggregated function.",
+        "No: two probabilities on the line with bounded densities and two step functions $\\Lambda_i$ with values in $\\{1/20,1/10,1/5\\}$ have an inf-convolution that is $\\Lambda\\mathrm{VaR}^w$ for no set function $w$ and no $\\Lambda$ (Lean proof in this repository). The two probabilities differ, and both step functions go up and come down again. For a common probability, or for functions that are monotone in opposite directions, nothing is proved here."
       ],
       "sources": [
         {
@@ -8518,24 +8525,34 @@
           "locator": "Proposition 4.1",
           "role": "nearby_result",
           "finding": "Aggregates Lambda quantiles of one law by pointwise infimum, not by inf-convolution across participants."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/LambdaValueAtRisk.lean",
+          "date": "2026-12-25",
+          "locator": "MathFinLib/Risk/LambdaValueAtRisk.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement: the answer is no."
         }
       ],
       "review": {
         "checked_at": "2026-12-25",
-        "evidence_type": "explicit_open_statement",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2025-11-01",
         "resolution_searches": [
           "inf-convolution Lambda Value-at-Risk non-monotone Lambda capacity",
           "inf-convolution of Lambda VaR capacities non-monotone counterexample 2026",
           "arXiv API abstract search: Lambda VaR inf-convolution",
-          "OpenAlex citations of the source"
+          "OpenAlex citations of the source",
+          "Again on 2026-12-25, before the proof was recorded: web, arXiv listing for Lambda value-at-risk, the papers that cite the source, and GitHub repositories, code and issues (\"lambda value at risk inf-convolution\", \"Lambda VaR capacity risk sharing\"). The 2026 paper on attainment and recession, not found before, is Zenodo 10.5281/zenodo.25034770; its text was searched and it does not treat the question. Liu, Tsanakas and Wei (arXiv 2408.03147v3, sections 1 to 6 read) leave general heterogeneous beliefs open; the journal version could not be read."
         ],
         "nearby_results_checked": [
           "Liu, Tsanakas and Wei, common and heterogeneous beliefs.",
           "Bellini and Liebrich, aggregation under one law.",
           "Choquet quantiles, arXiv 2612.33680 (abstract): constant levels only."
         ],
-        "conclusion": "No resolution of this scoped question was located. A 2026 paper on attainment and recession in Lambda value-at-risk sharing that cites the source could not be found or read."
+        "conclusion": "The answer is no, by a kernel-checked example with two agents who hold different beliefs. No earlier resolution was located."
       },
       "related_problems": [],
       "issue_number": null,
@@ -8545,8 +8562,19 @@
           "date": "2026-12-25",
           "status": "open",
           "reason": "Added after a source and resolution search."
+        },
+        {
+          "date": "2026-12-25",
+          "status": "solved",
+          "reason": "Two agents whose least total risk orders two losses in opposite ways at two cash amounts, proved in Lean from the pinned statement."
         }
-      ]
+      ],
+      "credit": {
+        "lean": {
+          "by": "Raphael Coelho",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/LambdaValueAtRisk.lean"
+        }
+      }
     },
     {
       "id": "MF-OP-102",

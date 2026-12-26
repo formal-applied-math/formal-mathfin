@@ -1597,6 +1597,8 @@ public import MathFinLib.Risk.Elicitability
 public import MathFinLib.Risk.JointElicitability
 -- Systemic risk as a set of capital vectors: the pair of VaR and ES sets, MF-OP-105
 public import MathFinLib.Risk.SystemicRiskSets
+-- Lambda value at risk, and an inf-convolution that is not one, MF-OP-101
+public import MathFinLib.Risk.LambdaValueAtRisk
 public import MathFinLib.Risk.Expectile
 public import MathFinLib.Probability.Analysis.ConcaveAddLe
 public import MathFinLib.Risk.Choquet
