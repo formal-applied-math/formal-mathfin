@@ -17,7 +17,7 @@ The statement of `Catedra/MF_OP_012/Challenge.lean`, repeated verbatim and prove
 @[expose] public section
 
 open MeasureTheory Set MathFinLib
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped ENNReal NNReal
 
 /-- **MF-OP-012: the Zakai equation of a singularly controlled signal has at most one solution**

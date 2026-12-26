@@ -36,7 +36,7 @@ Girsanov theorem, Wald density, exponential martingale, Brownian motion, MSC 60H
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT)
 open ItoIntegralL2
 open scoped NNReal ENNReal
 

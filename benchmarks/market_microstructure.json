@@ -4,11 +4,11 @@
   "theorems": [
     {
       "id": "mf-almgren-chriss-EL",
-      "name": "Almgren-Chriss Trajectory Satisfies EL Equation",
-      "description": "The closed-form Almgren-Chriss trajectory X(t) = X_0 · sinh(κ(T-t))/sinh(κT) satisfies the Euler-Lagrange equation X''(t) = κ² · X(t) at every t. No condition on sinh(κT) is needed: under Lean's x/0 = 0 the degenerate closed form is the zero path, which satisfies the equation too.",
+      "name": "The Almgren-Chriss Schedule Is Optimal",
+      "description": "The closed-form Almgren-Chriss trajectory X(t) = X_0 · sinh(κ(T-t))/sinh(κT) satisfies the Euler-Lagrange equation X'' = κ² X for every κ and T. For impact η > 0, risk weight c ≥ 0, T > 0 and κ = √(c/η), take this trajectory, or the straight line X_0 (T-t)/T when c = 0. It is admissible (absolutely continuous on [0, T] with square-integrable velocity, from X_0 to 0), it minimizes ∫(η y'² + c y²) dt over the admissible trajectories, and every admissible trajectory that costs no more agrees with it on [0, T]. For a deterministic schedule y against a price σB with B a Brownian motion, the implementation shortfall η∫y'² dt − σ∫y dB has mean plus λ times variance equal to ∫(η y'² + λσ² y²) dt. So for λ ≥ 0 the trajectory with c = λσ² has the smallest mean plus λ times variance of the shortfall among the deterministic admissible schedules, and a schedule that does as well agrees with it on [0, T]. Adapted schedules are not compared.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Markets.Execution.AlmgrenChriss\n\nopen Real\nopen MathFinLib\n\ntheorem almgrenChrissPath_satisfies_EL_thm (X_0 κ T t : ℝ) :\n    HasDerivAt (deriv (MathFinLib.almgrenChrissPath X_0 κ T))\n      (κ^2 * MathFinLib.almgrenChrissPath X_0 κ T t) t :=\n  MathFinLib.almgrenChrissPath_satisfies_EL X_0 κ T t\n"
+        "lean": "import MathFinLib.Markets.Execution.AlmgrenChriss\n\nopen Real MeasureTheory ProbabilityTheory Set MathFinLib\nopen scoped NNReal\n\ntheorem almgrenChrissPath_satisfies_EL_thm (X_0 κ T t : ℝ) :\n    HasDerivAt (deriv (MathFinLib.almgrenChrissPath X_0 κ T))\n      (κ^2 * MathFinLib.almgrenChrissPath X_0 κ T t) t :=\n  MathFinLib.almgrenChrissPath_satisfies_EL X_0 κ T t\n\n/-- The closed form, or the straight line when `c = 0`, is the unique cost-minimizing schedule. -/\ntheorem almgrenChriss_optimal_schedule {η c T : ℝ} (hη : 0 < η) (hc : 0 ≤ c) (hT : 0 < T)\n    (X_0 : ℝ) :\n    let x : ℝ → ℝ := fun t ↦\n      if c = 0 then X_0 * (T - t) / T else almgrenChrissPath X_0 (√(c / η)) T t\n    x ∈ executionPaths T X_0 ∧ IsMinOn (executionCost η c T) (executionPaths T X_0) x ∧\n      ∀ y ∈ executionPaths T X_0, executionCost η c T y ≤ executionCost η c T x →\n        EqOn y x (Icc 0 T) :=\n  ⟨executionPath_mem_executionPaths hη hc hT X_0, isMinOn_executionPath hη hc hT X_0,\n    fun _ hy hle ↦ eqOn_of_executionCost_le hη hc hT hy hle⟩\n\n/-- The cost is the mean plus λ times the variance of the implementation shortfall. -/\ntheorem almgrenChriss_mean_variance_cost {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (T : ℝ≥0)\n    (η σ lam : ℝ) {y : ℝ → ℝ} (hy' : MemLp (deriv y) 2 (volume.restrict (Ioc 0 (T : ℝ))))\n    (f : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) (T : ℝ))))\n    (hf : f =ᵐ[volume.restrict (Ioc 0 (T : ℝ))] y) :\n    let C : Ω → ℝ := fun ω ↦ η * (∫ t in (0 : ℝ)..T, deriv y t ^ 2)\n      - σ * WienerIntegralL2.wienerIntegralLp B hB T f ω\n    μ[C] + lam * Var[C; μ] = executionCost η (lam * σ ^ 2) T y :=\n  integral_add_mul_variance_shortfall hB T η σ lam hy' f hf\n\n/-- So the optimal schedule has the smallest mean plus λ times variance, and it is the only one. -/\ntheorem almgrenChriss_mean_variance_optimal {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) {T : ℝ≥0} (hT : 0 < T)\n    {η σ lam X₀ : ℝ} (hη : 0 < η) (hlam : 0 ≤ lam) {y : ℝ → ℝ} (hy : y ∈ executionPaths T X₀)\n    {f g : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) (T : ℝ)))}\n    (hf : f =ᵐ[volume.restrict (Ioc 0 (T : ℝ))] y)\n    (hg : g =ᵐ[volume.restrict (Ioc 0 (T : ℝ))] executionPath η (lam * σ ^ 2) T X₀) :\n    let C (z : ℝ → ℝ) (h : Lp ℝ 2 (volume.restrict (Ioc (0 : ℝ) (T : ℝ)))) : Ω → ℝ :=\n      fun ω ↦ η * (∫ t in (0 : ℝ)..T, deriv z t ^ 2)\n        - σ * WienerIntegralL2.wienerIntegralLp B hB T h ω\n    let x : ℝ → ℝ := executionPath η (lam * σ ^ 2) T X₀\n    μ[C x g] + lam * Var[C x g; μ] ≤ μ[C y f] + lam * Var[C y f; μ] ∧\n      (μ[C y f] + lam * Var[C y f; μ] ≤ μ[C x g] + lam * Var[C x g; μ] →\n        EqOn y x (Icc 0 (T : ℝ))) :=\n  mean_add_mul_variance_shortfall_executionPath_le hB hT hη hlam hy hf hg\n"
       },
       "metadata": {
         "chapter": 16,
@@ -20,7 +20,7 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, stated for the trajectory itself: the t-derivative of the first-derivative formula X'(t) = −X_0·κ·cosh(κ(T-t))/sinh(κT) is κ²·X(t) (chain rule on cosh), transported to `deriv` of X by hasDerivAt_deriv_of_eventually (Probability/Analysis/DerivOfDeriv.lean), since that formula is X' at every t (hasDerivAt_almgrenChrissPath). Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Full formal proof. Lives in MathFinLib/Markets/Execution/AlmgrenChriss.lean. The Euler-Lagrange equation is checked on the closed form. Optimality and uniqueness are by completing the square (executionCost_eq_add): the cross term is the integral of the derivative of η x' (y − x), which vanishes at both ends. The mean-variance identity uses the Wiener integral of the schedule, whose variance is ∫y² dt. SCOPE: deterministic schedules, linear temporary impact and no permanent impact; adapted (random) strategies are not compared."
       }
     },
     {
@@ -47,27 +47,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof of the discrete-time statement in MathFinLib/Markets/Execution/PropagatorNoManipulation.lean. The cost is derived from the transient impact I(s) = sum over earlier trades of G(s - t_j) x_j with trades executed at the unaffected price plus I(t_i-) plus half the own instantaneous impact G(0) x_i/2 (a convention, stated in the docstring), and equals half the quadratic form for pairwise distinct times (impactCost_eq_half_quadForm). The unaffected price is a martingale of which only the mean enters, so round trips (sum x = 0) pay no unaffected-price term. 'No manipulation' is quantified over all schedules, not only round trips; PSD implies no round-trip manipulation, and the converse (round trips only give PSD on sum x = 0) is not claimed. Not proved: the continuous-time Bochner/Fourier form, the Alfonsi-Schied theorem that a nonincreasing convex kernel admits no transaction-triggered manipulation, and the nonlinear and cross-impact cases. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-mm-riccati",
-      "name": "Market-Making Riccati Coefficient — Closed Form",
-      "domain": "mathematical_finance",
-      "description": "The scalar Riccati coefficient a(t)=Â·tanh(Â(T−t)) solves a'=a²−Â² (single-asset LQ approximation of multi-asset market making).",
-      "code": {
-        "lean": "import MathFinLib.Markets.Microstructure.MarketMakingRiccati\n\n/-- **Market-making Riccati coefficient — closed form.** The scalar coefficient\n`a(t) = Â · tanh (Â (T − t))` solves the Riccati ODE `a' = a² − Â²`\n(Bergault–Evangelista–Guéant–Vieira, single-asset LQ approximation). Re-exports\n`MathFinLib.hasDerivAt_riccatiCoeff`. -/\ntheorem mm_riccati_closed_form (Â T t : ℝ) :\n    HasDerivAt (MathFinLib.riccatiCoeff Â T) (MathFinLib.riccatiCoeff Â T t ^ 2 - Â ^ 2) t :=\n  MathFinLib.hasDerivAt_riccatiCoeff Â T t\n"
-      },
-      "metadata": {
-        "chapter": 16,
-        "reference": "Bergault, Evangelista, Guéant, Vieira — Closed-form approximations in multi-asset market making (arXiv:1810.04383), single-asset case",
-        "citations": [
-          {
-            "key": "BergaultEtAlMarketMaking"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof re-exported from MathFinLib/Markets/Microstructure/MarketMakingRiccati.lean. Verifies the closed-form scalar Riccati coefficient solves its ODE (a'=a²−Â²). The stochastic optimal-control substrate (existence of the true value function, verification theorem) is out of scope, mirroring the Almgren–Chriss entry. Axioms-clean."
       }
     },
     {
@@ -115,28 +94,6 @@
         "difficulty": "advanced",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. Re-export of MathFinLib.objective_lt_at_expIntensityQuote_cara, MathFinLib.objective_lt_at_expIntensityQuote_riskNeutral, MathFinLib.mmHalfSpread_const and MathFinLib.mmSkew_linear (Markets/Microstructure/MarketMakingRiccati.lean). A and B are arbitrary functions of time."
-      }
-    },
-    {
-      "id": "mf-mm-matrix-riccati",
-      "name": "Matrix Riccati Coefficient — Multi-Asset Closed Form",
-      "description": "The matrix analogue of the scalar market-making Riccati: the spectral closed form a(t)=U·diag(riccatiCoeff(λᵢ))·Uᴴ solves the matrix Riccati ODE a'=a·a−Â·Â for any Hermitian Â (no matrix tanh required).",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Markets.Microstructure.MatrixMarketMakingRiccati\n\n/-- **Matrix Riccati coefficient — multi-asset closed form (BEGV Prop. 2).** For a Hermitian\n`Â` with eigendecomposition `Â = U·diag(λ)·Uᴴ`, the spectral closed form\n`matrixRiccatiCoeff hÂ T t = U·diag(riccatiCoeff (λᵢ) T t)·Uᴴ` solves the matrix Riccati ODE\n`a'(t) = a(t)·a(t) − Â·Â` — no matrix `tanh` required. Re-exports\n`MathFinLib.hasDerivAt_matrixRiccatiCoeff`. -/\ntheorem mm_matrix_riccati_closed_form {n : Type*} [Fintype n] [DecidableEq n]\n    {Â : Matrix n n ℝ} (hÂ : Â.IsHermitian) (T t : ℝ) :\n    HasDerivAt (MathFinLib.matrixRiccatiCoeff hÂ T)\n      (MathFinLib.matrixRiccatiCoeff hÂ T t * MathFinLib.matrixRiccatiCoeff hÂ T t - Â * Â) t :=\n  MathFinLib.hasDerivAt_matrixRiccatiCoeff hÂ T t"
-      },
-      "metadata": {
-        "chapter": 16,
-        "reference": "Bergault, Evangelista, Guéant, Vieira — Closed-form approximations in multi-asset market making (arXiv:1810.04383), Proposition 2 (matrix Riccati)",
-        "citations": [
-          {
-            "key": "BergaultEtAlMarketMaking",
-            "locator": "Proposition 2"
-          }
-        ],
-        "difficulty": "advanced",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof re-exported from MathFinLib/Markets/Microstructure/MatrixMarketMakingRiccati.lean. Verifies the multi-asset matrix Riccati closed form (spectral reduction: a=U·diag(riccatiCoeff λ)·Uᴴ) solves the matrix ODE a'=a·a−Â·Â for any Hermitian Â, with the matrix-valued derivative taken under the L∞ operator norm. The stochastic optimal-control substrate (true value function, verification theorem) is out of scope, mirroring the single-asset entry. Axioms-clean."
       }
     },
     {

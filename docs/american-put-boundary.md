@@ -191,14 +191,14 @@ market price through its equality with the stopping value.
 
 ## Late-maturity convexity and complete monotonicity
 
-`brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline` gives a strict chord
+`physical_strict_recovery` gives a strict chord
 inequality for the exercise boundary and its logarithm relative to the strike at times
 `τ > physicalDeadline r q σ`. It assumes `K,r,σ > 0` and `q ≥ 0`. The deadline is zero
 for `q ≤ r`. For larger yields the secant comparison uses the exponential gap bound and
 the perpetual floor. Analyticity excludes equality on any affine segment.
 [Martin’s explicit deadline theorem](https://github.com/robertmartin8/AmericanPutConvexity/blob/5dabcb0a3c4988d05079d1fe40fc4634218ac69e/AmericanPutConvexity/Geometry/TailUsual.lean#L53-L63)
 
-In the normalized market, `brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`
+In the normalized problem, `realBoundaryGaps_not_completelyMonotoneFrom_lowRate`
 subtracts the perpetual boundary and its logarithm from the corresponding stock and log
 boundaries. If `0 < k ≤ 1/529` and `0 ≤ h ≤ k`, each gap fails complete monotonicity on
 every closed tail starting at `T ≥ 0`. A sequence of finite positive exponential sums

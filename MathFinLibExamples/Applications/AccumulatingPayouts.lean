@@ -51,8 +51,7 @@ zero.
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set Filter Topology MathFinLib
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonIto (localItoMod_eq_zero)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal BoundedContinuousFunction
 
 namespace MathFinLib.Examples.AccumulatingPayouts

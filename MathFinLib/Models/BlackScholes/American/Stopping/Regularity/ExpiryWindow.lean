@@ -71,7 +71,7 @@ theorem canonicalPrice_exists_expiryBarrier_window {k h : ℝ} (hk : 0 < k)
     (hh : 0 ≤ h) (hhk : h ≤ k) :
     ∃ T : ℝ, 0 < T ∧ ∀ z ∈ twoSidedStrip (fun t => -Real.sqrt t) Real.sqrt T,
       expiryBarrier z.1 z.2 ≤ canonicalPrice k h z.1 z.2.toNNReal :=
-  exists_expiryBarrier_window_of_le (p := fun x t => canonicalPrice k h x t.toNNReal)
+  exists_expiryBarrier_window_of_le (p := canonicalSurface k h)
     fun _ hT1 hsmall =>
     expiryBarrier_le_canonicalPrice hk hh hhk hT1 hsmall
 

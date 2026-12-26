@@ -36,6 +36,7 @@ mixture of Gaussian kernels and exchanging the integrals, so the density is the 
 ## Main results
 
 * `isProbabilityMeasure_studentT`: the Student-t law is a probability measure for `ν > 0`.
+* `studentT_eq_withDensity`: the law is Lebesgue measure with the textbook density.
 * `studentTNormConst_eq`, `studentTPDFReal_eq`: the normalizing constant and the density in
   closed form, `g_ν(x) = Γ((ν+1)/2) / (√(νπ) Γ(ν/2)) · (1 + x²/ν)^(-(ν+1)/2)`.
 * `cdf_studentT_neg`, `cdf_studentT_pos`: the distribution function satisfies
@@ -208,6 +209,17 @@ lemma isProbabilityMeasure_studentT (hν : 0 < ν) :
     IsProbabilityMeasure (studentT ν) :=
   ⟨by rw [studentT, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     lintegral_studentTPDF hν]⟩
+
+/-- **The Student-t law with its textbook density**: for `ν > 0`, `studentT ν` is Lebesgue measure
+with density `Γ((ν+1)/2) / (√(νπ) Γ(ν/2)) · (1 + x²/ν)^(-(ν+1)/2)`. -/
+theorem studentT_eq_withDensity (hν : 0 < ν) :
+    studentT ν = volume.withDensity fun x ↦ ENNReal.ofReal
+      (Gamma ((ν + 1) / 2) / (√(ν * π) * Gamma (ν / 2)) *
+        (1 + x ^ 2 / ν) ^ (-(ν + 1) / 2)) := by
+  rw [studentT]
+  congr 1
+  funext x
+  rw [studentTPDF, studentTPDFReal_eq hν]
 
 @[fun_prop]
 lemma measurable_studentTPDFReal (ν : ℝ) : Measurable (studentTPDFReal ν) := by

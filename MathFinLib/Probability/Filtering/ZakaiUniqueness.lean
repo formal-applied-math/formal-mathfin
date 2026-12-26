@@ -101,8 +101,7 @@ MSC 60G35, MSC 60H15, MSC 93E11
 open MeasureTheory Real Set Filter Topology ProbabilityTheory
 open Function (leftLim)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonIto (localItoMod_eq_zero)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped RealInnerProductSpace ENNReal NNReal BoundedContinuousFunction
 
 namespace MathFinLib

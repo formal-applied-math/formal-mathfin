@@ -32,12 +32,8 @@ Brownian motion, stochastic integration, predictable process, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonClock
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonCovariation
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -62,6 +58,4 @@ lemma itoContinuousMod_zero_kernel [IsProbabilityMeasure μ] (hW : IsFilteredPre
   filter_upwards [itoContinuousMod_modification hW T hWc 0 ht,
     Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, map_zero, e2, Pi.zero_apply]
-
-end CommonClock
 end MathFinLib.FilteredIto

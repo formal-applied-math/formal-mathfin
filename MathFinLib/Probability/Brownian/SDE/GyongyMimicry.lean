@@ -70,7 +70,6 @@ namespace MathFinLib.GyongyMimicry
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
 open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 

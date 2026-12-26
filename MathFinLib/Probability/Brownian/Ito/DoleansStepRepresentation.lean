@@ -40,8 +40,7 @@ telescoping, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonLocality (restrictAfterCLM coeFn_restrictAfterCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (restrictAfterCLM coeFn_restrictAfterCLM trimMeasureT)
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralL2
@@ -52,8 +51,7 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilit
 
 /-! ### The Doléans exponential of a constant integrand -/
 
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto
-  MathFinLib.FilteredIto.LocalIto in
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto in
 /-- **The Doléans exponential of a constant integrand is an Itô integral.** Let `B` be a Brownian
 motion of a filtration `ℱ` with continuous paths. Then
 `exp(σB_T − σ²T/2) − 1 = ∫₀ᵀ σ·exp(σB_s − σ²s/2) dB_s`, the integral of a predictable integrand
@@ -64,7 +62,7 @@ theorem constDoleans_sub_one_mem_range {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFi
       (⇑φ =ᵐ[trimMeasureT (μ := μ) T ℱ]
         fun z ↦ σ * Real.exp (σ * B z.1 z.2 - σ ^ 2 * (z.1 : ℝ) / 2)) ∧
       (fun ω ↦ Real.exp (σ * B T ω - σ ^ 2 * (T : ℝ) / 2) - 1)
-        =ᵐ[μ] ⇑(FilteredIto.CommonIntegral.itoIntegralCLM hB T φ) := by
+        =ᵐ[μ] ⇑(FilteredIto.itoIntegralCLM hB T φ) := by
   have hf_t (t x : ℝ) : HasDerivAt (fun s ↦ Real.exp (σ * x - σ ^ 2 * s / 2))
       (-(σ ^ 2 / 2) * Real.exp (σ * x - σ ^ 2 * t / 2)) t := by
     have h := ((((hasDerivAt_id t).const_mul (σ ^ 2)).div_const 2).const_sub (σ * x)).exp
@@ -92,7 +90,7 @@ theorem constDoleans_sub_one_mem_range {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFi
   have hdrift : ∫ s in Set.Ioc 0 T, (-(σ ^ 2 / 2) * Real.exp (σ * B s ω - σ ^ 2 * (s : ℝ) / 2)
       + 1 / 2 * (σ * σ * Real.exp (σ * B s ω - σ ^ 2 * (s : ℝ) / 2))) ∂timeMeasure = 0 :=
     integral_eq_zero_of_ae (ae_of_all _ fun s ↦ by simp only [Pi.zero_apply]; ring)
-  rw [hdrift, add_zero, FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq, h0] at h1
+  rw [hdrift, add_zero, FilteredIto.itoProcessCLM_terminal_eq, h0] at h1
   simpa using h1
 
 /-! ### The step Doléans exponential -/

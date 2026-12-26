@@ -56,7 +56,6 @@ namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 /-! ### Functions of a real state as functions of a state with one coordinate -/

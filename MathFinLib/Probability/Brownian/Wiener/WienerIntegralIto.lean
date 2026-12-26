@@ -14,7 +14,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableModificati
 /-!
 # The Wiener integral is the Itô integral of a deterministic integrand
 
-`WienerIntegralL2.wienerIntegralLp` (on `L²((0, T])`) and `CommonIntegral.itoIntegralCLM` (on the
+`WienerIntegralL2.wienerIntegralLp` (on `L²((0, T])`) and `FilteredIto.itoIntegralCLM` (on the
 predictable `L²` space `Lp ℝ 2 (trimMeasureT T)`) are built by the same `extendOfNorm`
 construction. This file identifies them: embedding `f ∈ L²((0, T])` as the deterministic process
 `(s, ω) ↦ f s` (`detEmbed`, an isometry), the Wiener integral is the Itô integral of that process,
@@ -55,9 +55,6 @@ MSC 60H05, MSC 60J65
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT simpleAssemblyT iocSPT
-    ae_simpleAssemblyT_iocSPT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal InnerProductSpace
 
@@ -181,11 +178,11 @@ open WienerIntegralL2 in
 lemma itoSimpleLp_iocSPHorizon (hB : IsPreBrownianReal B μ) (T : ℝ≥0)
     (hBmeas : ∀ t, Measurable (B t))
     (i : StepIndex T) :
-    FilteredIto.CommonL2.itoSimpleLp (hB.isFilteredPreBrownian hBmeas)
+    FilteredIto.itoSimpleLp (hB.isFilteredPreBrownian hBmeas)
       (iocSPT (natFiltration hBmeas) i.2.1 i.2.2 (F := Set.univ) MeasurableSet.univ).val =
         wienerIncrementLp B hB i :=
   MemLp.toLp_congr _ _ (Filter.Eventually.of_forall fun ω ↦
-    (congrFun (FilteredIto.CommonL2.itoSimple_iocSPT (natFiltration hBmeas) i.2.1 i.2.2
+    (congrFun (FilteredIto.itoSimple_iocSPT (natFiltration hBmeas) i.2.1 i.2.2
       (F := Set.univ) MeasurableSet.univ) ω).trans (by rw [Set.indicator_univ]))
 
 open WienerIntegralL2 in
@@ -202,7 +199,7 @@ theorem wienerIntegralLp_eq_itoIntegralCLM (hB : IsPreBrownianReal B μ) (T : �
       itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T
           (detEmbed (μ := μ) T hBmeas (stepIndicatorLp T i)) := by
     rw [wienerIntegralLp_stepIndicator, detEmbed_stepIndicatorLp]
-    erw [CommonIntegral.itoIntegralCLM_simpleAssembly, itoSimpleLp_iocSPHorizon]
+    erw [FilteredIto.itoIntegralCLM_simpleAssembly, itoSimpleLp_iocSPHorizon]
   refine DFunLike.coe_injective <| (stepAssembly_denseRange T).equalizer
     (wienerIntegralLp B hB T).continuous
     ((itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp

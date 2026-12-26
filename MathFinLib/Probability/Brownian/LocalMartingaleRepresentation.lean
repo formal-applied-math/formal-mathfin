@@ -106,9 +106,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoLocalMartingale (nullsAlg exists_nullsAlg_of_ae
   martingale_nullAugmentation_of_ac isLocalMartingale_nullAugmentation_of_ac
   nullAugmentation_le_eventuallyMeasurableSpace)
@@ -367,7 +365,7 @@ theorem exists_continuous_martingale_forall (h : ∀ T, HasPredictableRepresenta
     (hM : Martingale M ℱ μ) :
     ∃ N : ℝ≥0 → Ω → ℝ, Martingale N ℱ μ ∧ (∀ ω, Continuous fun t ↦ N t ω) ∧
       ∀ t, N t =ᵐ[μ] M t := by
-  obtain ⟨N, hNa, hNc, -, hN⟩ := CommonIto.exists_continuous_version_of_forall h0
+  obtain ⟨N, hNa, hNc, -, hN⟩ := exists_continuous_version_of_forall h0
     (Y := fun t ω ↦ M t ω - M 0 ω) fun n ↦ by
       obtain ⟨N, hN, hNc, hNe⟩ := (h n).exists_continuous_martingale h0 hBc hM
       refine ⟨fun t ω ↦ N t ω - N 0 ω, fun t ↦ (hN.stronglyAdapted t).sub
@@ -541,22 +539,22 @@ theorem hasPredictableRepresentation_iff_forall_integrable
   have hle (t : ℝ≥0) : ℱ t ≤ ItoLocalMartingale.nullAugmentation ℱ μ t := le_sup_left
   have hint (j : J) : localItoMod (hB.nullAugmentation.filtered j) (hγ j) T
       =ᵐ[μ] itoIntegralCLM (hB.filtered j) T (hvL j).toLp := by
-    have h1 : ⇑(CommonLift.lpLift hle T (hvL j).toLp)
+    have h1 : ⇑(lpLift hle T (hvL j).toLp)
         =ᵐ[trimMeasureT (μ := μ) T (ItoLocalMartingale.nullAugmentation ℱ μ)]
           Function.uncurry (γ j) := by
-      refine (CommonLift.coeFn_lpLift hle T _).trans ((CommonLift.ae_lift hle T
+      refine (coeFn_lpLift hle T _).trans ((ae_lift hle T
         (Lp.stronglyMeasurable _) (hv j) (hvL j).coeFn_toLp).trans ?_)
       have hm : MeasurableSet[(ItoLocalMartingale.nullAugmentation ℱ μ).predictable]
           {z : ℝ≥0 × Ω | v j z.1 z.2 = γ j z.1 z.2} := by
         let : MeasurableSpace (ℝ≥0 × Ω) := (ItoLocalMartingale.nullAugmentation ℱ μ).predictable
-        exact measurableSet_eq_fun (CommonLift.predictable_mono hle (hv j)).measurable
+        exact measurableSet_eq_fun (predictable_mono hle (hv j)).measurable
           (hγ j).predictable.measurable
       exact ae_trimMeasureT_of_ae_ae hm ((hve j).mono fun ω h2 ↦ ae_of_all _ fun s ↦ (h2 s).symm)
     filter_upwards [localItoMod_eq_continuousMod (hB.nullAugmentation.filtered j) (hBc j) (hγ j) _
-      h1, CommonContinuous.itoContinuousMod_modification (hB.nullAugmentation.filtered j) T (hBc j)
-        (CommonLift.lpLift hle T (hvL j).toLp) le_rfl] with ω h2 h3
-    rw [h2 T le_rfl, h3, CommonProcessGeneral.itoProcessCLM_terminal_eq,
-      CommonLift.integral_commutes hle (hB.filtered j)]
+      h1, itoContinuousMod_modification (hB.nullAugmentation.filtered j) T (hBc j)
+        (lpLift hle T (hvL j).toLp) le_rfl] with ω h2 h3
+    rw [h2 T le_rfl, h3, itoProcessCLM_terminal_eq,
+      integral_commutes hle (hB.filtered j)]
   refine ⟨μ[F | ℱ 0], fun j ↦ (hvL j).toLp, stronglyMeasurable_condExp, ?_⟩
   filter_upwards [hXd.ae_forall_eq hBc hγ hγe, hXT, hZe zero_le, ae_all_iff.2 hint,
     Lp.coeFn_finsetSum Finset.univ fun j ↦ itoIntegralCLM (hB.filtered j) T (hvL j).toLp]

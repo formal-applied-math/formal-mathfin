@@ -46,7 +46,7 @@ correlation, covariation, martingale, exchange rate, Bachelier model, MSC 60G44,
 
 namespace MathFinLib.Examples.CorrelatedProductGain
 
-open MeasureTheory ProbabilityTheory MathFinLib.Bachelier MathFinLib.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory MathFinLib.Bachelier MathFinLib.FilteredIto
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]

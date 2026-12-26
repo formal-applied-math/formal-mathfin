@@ -18,7 +18,7 @@ The statement of `Catedra/MF_OP_015/Challenge.lean`, repeated verbatim and prove
 @[expose] public section
 
 open MeasureTheory Filter Asymptotics
-open MathFinLib.SABR MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.SABR MathFinLib.FilteredIto
 open scoped NNReal
 
 /-- **MF-OP-015: the `k ^ (3 / 2)` correction to the right tail of absorbed SABR** (Conjecture 8.1

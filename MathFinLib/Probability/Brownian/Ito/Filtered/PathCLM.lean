@@ -13,7 +13,7 @@ public import MathFinLib.Probability.Martingales.DoobLp
 /-!
 # The Itô integral as a path-valued continuous linear map
 
-`CommonContinuous.itoContinuousMod φ` is a continuous modification of the Itô integral process of
+`FilteredIto.itoContinuousMod φ` is a continuous modification of the Itô integral process of
 `φ ∈ L²(trim_T)`, chosen separately for each `φ`. This module packages the choice into a single
 object: a **continuous linear map** `itoPathCLM` from `L²(trim_T)` into
 `Lp C([0, T], ℝ) 2 μ`, the `L²` random elements with values in the continuous functions on
@@ -64,13 +64,11 @@ MSC 60H05, MSC 60G44
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto
-namespace CommonPathCLM
 
-open CommonL2 CommonPredictable CommonIntegral CommonProcess CommonProcessGeneral CommonContinuous
 
 /-! ### Norm bookkeeping in `Lp` -/
 
@@ -385,6 +383,4 @@ theorem norm_itoPathCLM_apply_le (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
   norm_itoPathLp_le hB T hBcont φ
 
 end Path
-
-end CommonPathCLM
 end MathFinLib.FilteredIto

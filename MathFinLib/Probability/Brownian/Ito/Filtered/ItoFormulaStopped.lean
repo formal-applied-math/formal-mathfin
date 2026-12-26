@@ -15,7 +15,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.PredictableVersion
 /-!
 # Itô's formula at all times, at random times and for stopped processes
 
-The terminal-time formula `CommonIto.ito_formula` is transported to every `t ≤ T` through the
+The terminal-time formula `FilteredIto.ito_formula` is transported to every `t ≤ T` through the
 cross-horizon identity of `HorizonConsistency`: an Itô process on `[0, T]` restricts to an Itô
 process on `[0, t]` with restricted kernels, and the horizon-`t` integrals of the restricted
 kernels are the horizon-`T` continuous Itô processes at time `t`. Continuity in `t` then gives
@@ -44,16 +44,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-        MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
-        MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
-  MathFinLib.FilteredIto.CommonHorizon
 open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
@@ -132,15 +124,15 @@ theorem ItoProc.lift {ι : Type*} [Countable ι] {ℱ' : Filtration ℝ≥0 mΩ}
     {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)}
     (hY : ItoProc hB T Y y a b φ) (hle : ∀ t, ℱ t ≤ ℱ' t)
     (hB' : IsBrownianFamily B ℱ' μ) (hBc : ∀ j ω, Continuous fun u : ℝ≥0 ↦ B j u ω) :
-    ItoProc hB' T Y y a b (fun i j ↦ CommonLift.lpLift hle T (φ i j)) := by
+    ItoProc hB' T Y y a b (fun i j ↦ lpLift hle T (φ i j)) := by
   have contLift {Z : ℝ≥0 → Ω → ℝ} (hZ : ContProcess ℱ μ T Z) : ContProcess ℱ' μ T Z :=
     ⟨fun t ↦ (hZ.adapted t).mono (hle t) le_rfl,
-      hZ.pred.mono (CommonLift.predictable_le hle) le_rfl, hZ.cont⟩
+      hZ.pred.mono (predictable_le hle) le_rfl, hZ.cont⟩
   refine ⟨fun i ↦ contLift (hY.proc i), hY.drift, fun i j ↦ contLift (hY.diff i j),
-    fun i j ↦ (CommonLift.coeFn_lpLift hle T (φ i j)).trans (CommonLift.ae_lift hle T
+    fun i j ↦ (coeFn_lpLift hle T (φ i j)).trans (ae_lift hle T
       (Lp.stronglyMeasurable (φ i j)) (hY.diff i j).pred.stronglyMeasurable (hY.ker i j)), ?_⟩
   have h := ae_all_iff.mpr fun i ↦ ae_all_iff.mpr fun j ↦
-    CommonLift.continuousMod_commutes hle (hB.filtered j) (hB'.filtered j) (hBc j) T (φ i j)
+    continuousMod_commutes hle (hB.filtered j) (hB'.filtered j) (hBc j) T (φ i j)
   filter_upwards [hY.eq, h] with ω hYω hω i t ht
   rw [hYω i t ht]
   congr 1
@@ -276,6 +268,4 @@ theorem ito_formula_stopped {ι : Type*} [Fintype ι] [DecidableEq ι]
   filter_upwards [ito_formula_all hB hBc hY hf, hI] with ω hω e1 t ht
   rw [hω (min t (τ ω)) ((min_le_left _ _).trans ht),
     Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun m _ ↦ e1 i m t ht]
-
-end CommonIto
 end MathFinLib.FilteredIto

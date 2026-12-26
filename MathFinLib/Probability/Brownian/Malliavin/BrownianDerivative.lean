@@ -70,9 +70,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
-open FilteredIto.CommonNoise FilteredIto.CommonPredictable
-open FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
-  itoIntegralCLM_simpleAssembly)
+open FilteredIto
 open ItoIntegralL2 (natFiltration)
 open WienerIntegralIto (timeEmbed coeFn_timeEmbed)
 open scoped NNReal ENNReal Topology InnerProductSpace
@@ -159,7 +157,7 @@ theorem wienerIsometry_single_timeIndicator [DecidableEq J] (h : IsBrownianFamil
     · simp
   rw [h1, timeEmbed_timeIndicator hab hbT, itoIntegralCLM_simpleAssembly]
   refine (MemLp.coeFn_toLp _).trans (.of_eq ?_)
-  rw [FilteredIto.CommonL2.itoSimple_iocSPT, Set.indicator_univ]
+  rw [FilteredIto.itoSimple_iocSPT, Set.indicator_univ]
 
 /-- The value `Bʲ_t` is the Wiener integral of the indicator of `(0, t]`. -/
 theorem wienerIsometry_single_timeIndicator_zero [DecidableEq J] (h : IsBrownianFamily B ℱ μ)
@@ -191,11 +189,11 @@ omit [Fintype J] in
 /-- The embedding of the functions of time does not depend on the filtration. -/
 theorem lpLift_timeEmbed {ℱ' : Filtration ℝ≥0 mΩ} (hle : ∀ t, ℱ' t ≤ ℱ t)
     (g : Lp ℝ 2 (timeMeasureT T)) :
-    FilteredIto.CommonLift.lpLift hle T (timeEmbed (μ := μ) T ℱ' g) = timeEmbed T ℱ g := by
+    FilteredIto.lpLift hle T (timeEmbed (μ := μ) T ℱ' g) = timeEmbed T ℱ g := by
   let : MeasurableSpace (ℝ≥0 × Ω) := ℱ'.predictable
   refine Lp.ext (EventuallyEq.trans ?_ (coeFn_timeEmbed g).symm)
-  refine (FilteredIto.CommonLift.coeFn_lpLift hle T _).trans ?_
-  exact FilteredIto.CommonLift.ae_lift hle T (Lp.stronglyMeasurable _)
+  refine (FilteredIto.coeFn_lpLift hle T _).trans ?_
+  exact FilteredIto.ae_lift hle T (Lp.stronglyMeasurable _)
     ((Lp.stronglyMeasurable g).comp_measurable
       (WienerIntegralIto.measurable_fst_predictable _)) (coeFn_timeEmbed g)
 
@@ -228,8 +226,8 @@ theorem wienerIsometry_eq_sum_wienerIntegralLp (h : IsBrownianFamily B ℱ μ)
   rw [WienerIntegralIto.wienerIntegralLp_eq_itoIntegralCLM (h.law j) T hBm]
   change _ = itoIntegralCLM ((h.law j).isFilteredPreBrownian hBm) T (timeEmbed T
     (natFiltration hBm) (Lp.compMeasurePreserving ((↑) : ℝ≥0 → ℝ) hcoe _))
-  rw [h1, ← lpLift_timeEmbed (FilteredIto.CommonLift.natural_le (h.filtered j))]
-  exact FilteredIto.CommonLift.integral_commutes _ ((h.law j).isFilteredPreBrownian hBm)
+  rw [h1, ← lpLift_timeEmbed (FilteredIto.natural_le (h.filtered j))]
+  exact FilteredIto.integral_commutes _ ((h.law j).isFilteredPreBrownian hBm)
     (h.filtered j) T _
 
 /-- The Wiener integral is measurable for the filtration of the paths. -/
@@ -241,7 +239,7 @@ theorem aestronglyMeasurable_wienerIsometry (h : IsBrownianFamily B ℱ μ)
     rw [wienerIsometry_apply, wienerIsometry_apply]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [← lpLift_timeEmbed (h.jointNatFiltration_le hBmeas),
-      FilteredIto.CommonLift.integral_commutes _ (h'.filtered j) (h.filtered j)]
+      FilteredIto.integral_commutes _ (h'.filtered j) (h.filtered j)]
   rw [h1]
   exact mem_lpMeas_iff_aestronglyMeasurable.1 (vectorItoIsometry_mem_lpMeas h' T _)
 
@@ -538,16 +536,16 @@ theorem integral_mul_itoIntegral (hD : HasMalliavinDerivProcess h T F D) (j : J)
   rintro _ ⟨a, b, hab, hbT, A, hA, rfl⟩
   have hA' := ℱ.le a A hA
   rw [h1, h2, itoIntegralCLM_simpleAssembly]
-  have e1 : ∫ ω, F ω * FilteredIto.CommonL2.itoSimpleLp (h.filtered j)
+  have e1 : ∫ ω, F ω * FilteredIto.itoSimpleLp (h.filtered j)
       (iocSPT ℱ hab hbT hA).val ω ∂μ
         = ∫ ω in A, F ω * (B j b ω - B j a ω) ∂μ := by
     rw [← integral_indicator hA']
-    have hs := (FilteredIto.CommonL2.memLp_itoSimple (h.filtered j)
+    have hs := (FilteredIto.memLp_itoSimple (h.filtered j)
       (iocSPT ℱ hab hbT hA).val).coeFn_toLp
     refine integral_congr_ae (hs.mono fun ω hω ↦ ?_)
     dsimp only
     refine (congr_arg (F ω * ·) hω).trans ?_
-    rw [FilteredIto.CommonL2.itoSimple_iocSPT]
+    rw [FilteredIto.itoSimple_iocSPT]
     by_cases hω' : ω ∈ A <;> simp [hω']
   have hR : MeasurableSet (Set.Ioc a b ×ˢ A) := measurableSet_Ioc.prod hA'
   have hDi : Integrable (D j) ν := (hD.memLp j).integrable one_le_two

@@ -56,13 +56,12 @@ market price of risk, trading gains, MSC 60H05, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT timeMeasureT itoProcessCLM)
 namespace MathFinLib
 namespace PricePathDrift
 
 open MeasureTheory ProbabilityTheory Filter ItoIntegralAgainstMartingale
   AdaptedDrift MarketCompletenessInPrice
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

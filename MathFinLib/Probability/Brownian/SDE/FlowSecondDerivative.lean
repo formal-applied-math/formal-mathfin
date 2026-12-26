@@ -49,6 +49,7 @@ bounded, but they need not be continuous.
 * `IsSecondTangentFlow.lintegral_runningSup_apply_rpow_le`: the moments of `Z`, of every order
   `p ≥ 2`.
 * `IsSecondTangentFlow.hasLpFDerivAt`: `Z` is the derivative of `Y` in every `Lᵖ`.
+* `IsSecondTangentFlow.ae_forall_apply_comm`: `Z` is symmetric in its two directions.
 * `IsTwiceDifferentiableCoeff.exists_isSDEFlow_isTangentFlow_isSecondTangentFlow`: there are
   solutions that are continuously differentiable in the start on every path, and their derivative is
   differentiable in the start in every `Lᵖ`.
@@ -78,7 +79,6 @@ namespace FilteredIto
 
 open MathFinLib.ItoLocalMartingale (nullsAlg nullsAlg_le exists_nullsAlg_of_ae)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
 
 variable {ι J Ω : Type*} [Fintype J] {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}
@@ -425,6 +425,29 @@ theorem IsTwiceDifferentiableCoeff.exists_isSecondTangentFlow
       conv_rhs => rw [pi_eq_sum_univ' v, map_sum]
       simp only [map_smul]
     simpa only [h2, columnPath_apply, sum_apply, smul_apply] using h1
+
+/-- **The second derivative in the start is symmetric**: almost surely `Z x t h k = Z x t k h` at
+all times. Both sides solve the twice linearised equation along `(Y x h, Y x k)` from zero, because
+the second derivatives of the coefficients are symmetric. -/
+theorem IsSecondTangentFlow.ae_forall_apply_comm (hZ : IsSecondTangentFlow hB b σ X Y Z)
+    (hc : IsTwiceDifferentiableCoeff b σ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
+    (x h k : ι → ℝ) : ∀ᵐ ω ∂μ, ∀ t, Z x ω t h k = Z x ω t k h := by
+  have hT (n : ℕ) : ∀ᵐ ω ∂μ, ∀ t ≤ (n : ℝ≥0), Z x ω t h k = Z x ω t k h := by
+    have h2 := hZ.isSecondTangentProcess x k h n
+    have h3 : IsSecondTangentProcess hB b σ n (fun t ω ↦ X x ω t) (fun t ω ↦ Y x ω t h)
+        (fun t ω ↦ Y x ω t k) fun t ω ↦ Z x ω t k h := by
+      refine ⟨h2.adapted, h2.continuous, fun i ↦ (h2.differential i).congr
+        (ae_of_all _ fun _ _ _ ↦ rfl) (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
+        fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_⟩
+      · rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_drift s y).hasFDerivAt)
+          (hc.differentiable_fderiv_drift s _).hasFDerivAt]
+      · rw [second_derivative_symmetric (fun y ↦ (hc.differentiable_diffusion s y).hasFDerivAt)
+          (hc.differentiable_fderiv_diffusion s _).hasFDerivAt]
+    exact (hZ.isSecondTangentProcess x h k n).ae_forall_eq hc.isLipschitzCoeff hBc h3
+      (ae_of_all _ fun ω ↦ by simp [hZ.start])
+  filter_upwards [ae_all_iff.2 hT] with ω hω t
+  obtain ⟨n, hn⟩ := exists_nat_ge t
+  exact hω n t hn
 
 /-- The constant in `IsSecondTangentFlow.lintegral_runningSup_apply_rpow_le`. -/
 def lpConstTwo (ι J : Type*) [Fintype ι] [Fintype J] (T K L : ℝ≥0) (p : ℝ) : ℝ≥0 :=

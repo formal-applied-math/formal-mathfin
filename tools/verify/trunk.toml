@@ -417,11 +417,8 @@ members = ["MathFinLib.zcbPrice", "MathFinLib.bondPriceDisc", "MathFinLib.bondPr
 
 [[duplicate]]
 concept = "survival function"
-# Mortality.survivalFromForce specializes the shared intensity definition.
-via = { "MathFinLib.survivalFromIntensity" = "MathFinLib.survivalFromForce" }
 canonical = "MathFinLib.SurvivalModel.survivalFunction"
-members = ["MathFinLib.survivalProbability", "MathFinLib.hazardSurvival",
-           "MathFinLib.survivalFromIntensity", "MathFinLib.survivalFromForce"]
+members = ["MathFinLib.survivalProbability", "MathFinLib.survivalFromIntensity"]
 
 [[duplicate]]
 concept = "Black–Scholes call price and formula"

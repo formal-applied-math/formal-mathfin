@@ -37,10 +37,8 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIntegral
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-      MathFinLib.FilteredIto.CommonLocality
 open MathFinLib (tendsto_eLpNorm_sub_of_dominated_convergence)
 open MathFinLib.StochasticIntegralCharacterisation (PredictableL2Version predictableL2Domain
       predictableL2Class measurable_bottomBand)
@@ -120,8 +118,8 @@ private theorem sIntegral_band (hB : IsFilteredPreBrownian B ℱ μ) {i j : ℝ�
       rw [hz, hz']
       simp [V, Function.uncurry, coe_stepSP, Set.indicator, Set.mem_Ioc, ht.2]
     rw [hc, itoIntegralCLM_simpleAssembly]
-    filter_upwards [(CommonL2.memLp_itoSimple hB V.val).coeFn_toLp] with ω hω
-    change (CommonL2.memLp_itoSimple hB V.val).toLp _ ω = _
+    filter_upwards [(memLp_itoSimple hB V.val).coeFn_toLp] with ω hω
+    change (memLp_itoSimple hB V.val).toLp _ ω = _
     rw [hω, itoSimple_stepSP, min_eq_left hi]
     rfl
   · have hc : hv.2.1.toLp _ = 0 := by
@@ -349,9 +347,9 @@ is a version of the BrownianMotion stochastic integral. -/
 theorem sIntegral_curry_ae_eq_continuousMod (hB : IsFilteredPreBrownian B ℱ μ)
     (hc : ∀ ω, Continuous (fun s ↦ B s ω)) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     sIntegral T ℱ hB (Function.curry (⇑φ)) =ᵐ[μ]
-      CommonContinuous.itoContinuousMod T B φ T := by
-  have hh := CommonContinuous.itoContinuousMod_modification hB T hc φ (le_refl T)
-  rw [sIntegral_curry, ← CommonProcessGeneral.itoProcessCLM_terminal_eq hB T]
+      itoContinuousMod T B φ T := by
+  have hh := itoContinuousMod_modification hB T hc φ (le_refl T)
+  rw [sIntegral_curry, ← itoProcessCLM_terminal_eq hB T]
   exact hh.symm
 
-end MathFinLib.FilteredIto.CommonIntegral
+end MathFinLib.FilteredIto

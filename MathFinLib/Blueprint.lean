@@ -5,6 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
+import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Probability.Brownian.SDE.HJBViscosity
+import MathFinLib.Probability.Discrete.DynkinGame
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
 import MathFinLib.Probability.Laws.LindebergCLT
@@ -181,6 +184,7 @@ import MathFinLib.Markets.DeFi.LiquidationFirstPassage
 import MathFinLib.Markets.DeFi.ConstantMeanAMM
 import MathFinLib.Markets.DeFi.ConstantMeanLPContract
 import MathFinLib.Markets.DeFi.UniswapMechanics
+import MathFinLib.Markets.Execution.AlmgrenChriss
 import MathFinLib.Markets.Execution.PropagatorNoManipulation
 import MathFinLib.Markets.Microstructure.GlostenMilgromCondExp
 import MathFinLib.Markets.Microstructure.GlostenMilgromMarket
@@ -263,6 +267,7 @@ import MathFinLib.Models.BlackScholes.American.Boundary.Speed.StockConclusion
 import MathFinLib.Models.Rates.BermudanClaims
 import MathFinLib.Models.Rates.Caplet
 import MathFinLib.Models.Rates.LiborMartingale
+import MathFinLib.Models.Rates.LiborMarketCaplet
 import MathFinLib.Models.Rates.DeterministicMarket
 import MathFinLib.Models.Rates.VasicekMarket
 import MathFinLib.Models.StochVol.Heston
@@ -322,6 +327,10 @@ import MathFinLib.Probability.Brownian.SDE.HJBVerification
 import MathFinLib.Probability.Brownian.SDE.HJBVerificationDiscounted
 import MathFinLib.Probability.Dependence.Copula
 import MathFinLib.Probability.Dependence.HoeffdingCovariance
+import MathFinLib.Probability.Dependence.GaussianCopulaLimits
+import MathFinLib.Probability.Dependence.StudentTCopula
+import MathFinLib.Risk.Credit.BernoulliMixture
+import MathFinLib.Models.Credit.FirstToDefault
 import MathFinLib.Insurance.SurvivalUnification
 import MathFinLib.Probability.Dependence.Sklar
 import MathFinLib.Probability.Discrete.DoobDecomposition
@@ -454,6 +463,7 @@ import MathFinLib.Probability.Brownian.SDE.FeynmanKacConstruction
 import MathFinLib.Probability.Brownian.SDE.FlowSecondDerivative
 import MathFinLib.Probability.Brownian.SDE.UnitBallUniqueness
 import MathFinLib.Probability.Brownian.SDE.VolterraEquation
+import MathFinLib.Probability.Brownian.SDE.VolterraExistence
 import MathFinLib.Pricing.DiffusionMarket
 import MathFinLib.Pricing.MarkovMarket
 import MathFinLib.Pricing.Fourier.FourierCallPrice
@@ -505,6 +515,7 @@ import MathFinLib.Pricing.FTAP.Continuous.OptionalDecompositionJumps
 import MathFinLib.Pricing.FTAP.Continuous.SellerPriceProcess
 import MathFinLib.Pricing.FTAP.Continuous.CompletenessJumps
 import MathFinLib.Probability.Analysis.BipolarL0
+import MathFinLib.Probability.Analysis.KrepsYan
 import MathFinLib.Pricing.FTAP.SuperhedgingPolar
 import MathFinLib.Choice.Utility.InadaUtility
 import MathFinLib.Choice.Utility.UtilityDualityOptimisers
@@ -726,6 +737,31 @@ attribute [blueprint "thm:snell-envelope"
   -/)]
   MathFinLib.snellEnvelope_optimalStopping
 
+attribute [blueprint "thm:dynkin-game-saddle"
+  (title := "A stopping game in discrete time has a saddle point")
+  (uses := ["def:snell-envelope"])
+  (statement := /-- Two players stop a game with the horizon $N$. If the first stops no later than the
+  second, at $\tau\le\sigma$, the payment is $X_\tau$, otherwise it is $Y_\sigma$, for adapted
+  integrable $X$ and $Y$ with $X_i\le Y_i$ before $N$. Let $V_N=X_N$ and
+  $V_i=\max(X_i,\min(Y_i,E[V_{i+1}\mid\mathcal F_i]))$. Then there are stopping times
+  $\tau',\sigma'\le N$ such that $\tau'$ earns at least $E[V_0]$ against every $\sigma$, and
+  $\sigma'$ pays at most $E[V_0]$ against every $\tau$. If the second player can never gain by
+  stopping, $V$ is the Snell envelope of $X$ (`isDynkinValue_snellEnvelope`). -/)]
+  MathFinLib.IsDynkinValue.exists_saddle
+
+attribute [blueprint "thm:convertible-bond-game"
+  (title := "A callable convertible bond is a game between holder and issuer")
+  (uses := ["thm:dynkin-game-saddle"])
+  (statement := /-- On a binomial tree with a constant default intensity $\lambda\ge0$ and
+  $0<d<e^{r+\lambda}<u$, take the bond that is worth $\max(\kappa S,F)$ at maturity and
+  $\max(\min(Q,C),\kappa S)$ before, with $Q$ the discounted expected value one step later, recovery
+  on default included, $C$ the call price and $\kappa S$ the conversion value. This is the value of the
+  game in which the holder chooses when to convert and the issuer when to call: converting at the
+  first date at which conversion is worth the bond gives at least that value against every call time,
+  and calling at the first date at which the call price is at most the bond gives at most that value
+  against every conversion time. -/)]
+  MathFinLib.convertibleBondPrice_saddle
+
 attribute [blueprint "thm:exponential-martingale-independent-increments"
   (title := "Exponential martingale from independent increments")
   (statement := /-- Let $X$ be adapted with integrable $e^{X_t}$. If each increment $X_t-X_s$
@@ -936,7 +972,7 @@ attribute [blueprint "def:simple-ito-integral"
   sum makes sense for any process $B$; when $B$ is a Brownian motion of $\mathcal F$, it is a
   martingale of $\mathcal F$, and the integral of a square-integrable predictable integrand is the
   $L^2$ limit of such sums. -/)]
-  MathFinLib.FilteredIto.CommonProcess.itoSimpleProcess
+  MathFinLib.FilteredIto.itoSimpleProcess
 
 attribute [blueprint "def:full-horizon-ito-integral"
   (title := "Itô integral on the half-line")
@@ -944,7 +980,7 @@ attribute [blueprint "def:full-horizon-ito-integral"
   increments independent of the past. The integral of a simple process is
   $\sum_i \xi_i (B_{t_{i+1}}-B_{t_i})$. It extends by density to a linear isometry from the
   predictable square-integrable integrands on $[0,\infty)$ into $L^2(P)$. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralL2
+  MathFinLib.FilteredIto.itoIntegralL2
 
 attribute [blueprint "def:ito-integral-clm"
   (title := "Itô integral and Itô isometry")
@@ -954,7 +990,7 @@ attribute [blueprint "def:ito-integral-clm"
   the half-line of the integrand extended by zero. On simple integrands the cross terms of the
   isometry vanish because the increments of $B$ are independent of the past, and the Wiener
   integral of a deterministic integrand is a special case. -/)]
-  MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM
+  MathFinLib.FilteredIto.itoIntegralCLM
 
 attribute [blueprint "thm:ito-formula-c2"
   (title := "Itô's formula for Brownian motion")
@@ -964,7 +1000,7 @@ attribute [blueprint "thm:ito-formula-c2"
   $f(t,B_t) = f(0,B_0) + \int_0^t (f_t + \tfrac12 f_{xx})(s,B_s)\,ds + \int_0^t f_x(s,B_s)\,dB_s$,
   the stochastic integral being the local Itô integral. Several states and predictable coefficients
   are `thm:ito-formula-predictable-coefficients`. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_brownian_localItoMod
+  MathFinLib.FilteredIto.ito_formula_brownian_localItoMod
 
 attribute [blueprint "thm:martingale-representation"
   (title := "Martingale representation theorem")
@@ -1015,7 +1051,7 @@ attribute [blueprint "thm:ito-integral-martingale"
   guard of the Brownian market is stated: `pricesGainsAtZero_self` is derived through it. Paths
   are not claimed continuous here; a version with every path continuous is
   `exists_continuous_martingale_itoProcessCLM`. -/)]
-  MathFinLib.FilteredIto.CommonProcessGeneral.itoProcess_martingale
+  MathFinLib.FilteredIto.itoProcess_martingale
 
 attribute [blueprint "thm:bracket-quadratic-variation"
   (title := "The bracket is the quadratic variation of an Itô integral")
@@ -1441,7 +1477,9 @@ attribute [blueprint "thm:strassen-martingale-kernel"
   (statement := /-- Let $\mu$ and $\nu$ be laws with a first moment on a finite-dimensional
   space. Then $\mu \le_{cx} \nu$ if and only if some Markov kernel $\kappa$ has
   $\mu\kappa = \nu$ and $\int y\,\kappa(x, dy) = x$ for $\mu$-almost every $x$. A kernel gives
-  the order by Jensen's inequality. For the other direction the proof extends the functional
+  the order by Jensen's inequality. On the line the condition is that the means agree and the call
+  prices are ordered at every strike (`exists_martingaleKernel_iff_callTransform_le`). For the other
+  direction the proof extends the functional
   $f(x) + g(y) + h(x)(y - x) \mapsto \int f\,d\mu + \int g\,d\nu$ to a positive functional by
   M. Riesz's theorem and represents it by a measure. -/)]
   MathFinLib.convexOrder_iff_exists_martingaleKernel
@@ -1493,14 +1531,25 @@ attribute [blueprint "thm:gpd-mean-excess"
 
 -- ===== probability/dependence: Dependence =====
 
+attribute [blueprint "thm:first-to-default-spread"
+  (title := "First to default: the hazard curves of independent names add")
+  (uses := ["def:hazard-survival"])
+  (statement := /-- If the names of a basket default independently and name $i$ survives $t$ with
+  probability $e^{-\int_0^th_i}$, for hazard curves $h_i$ integrable on $[0,t]$, then the first
+  default survives $t$ with probability $e^{-\int_0^t\sum_ih_i}$. At constant hazards the spread
+  $-\log P(\min_i\tau_i>t)/t$ of the first default is the sum of the hazards
+  (`firstToDefault_spread_eq_sum_hazards`). -/)]
+  MathFinLib.firstToDefault_survivalFromIntensity
+
 attribute [blueprint "thm:marshall-olkin"
   (title := "Marshall–Olkin first-to-default")
   (statement := /-- With independent exponential clocks $T_0, T_1, T_2$ of positive rates and
   default times $\min(T_0,T_2)$, $\min(T_1,T_2)$ (a common shock $T_2$), the first default
   survives past $t \ge 0$ with probability $e^{-(\lambda_0+\lambda_1+\lambda_2)t}$: its
   survival function is the credit survival curve of the constant hazard
-  $\lambda_0+\lambda_1+\lambda_2$. The default-indicator covariance is
-  `covariance_indicator_marshallOlkin`; it is not normalised to a correlation. -/)]
+  $\lambda_0+\lambda_1+\lambda_2$. Both names survive with probability $P(\tau_1>s,\tau_2>t)=
+  e^{-\lambda_0s-\lambda_1t-\lambda_2\max(s,t)}$ (`marshallOlkin_survival`). The default-indicator
+  covariance is `covariance_indicator_marshallOlkin`; it is not normalised to a correlation. -/)]
   MathFinLib.marshallOlkin_firstToDefault_survivalFunction
 
 attribute [blueprint "def:gaussian-factor-copula"
@@ -1551,10 +1600,15 @@ attribute [blueprint "thm:sklar-general"
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
   (statement := /-- For square-integrable $X, Y$, $\mathrm{Cov}(X,Y) = \iint \bigl(P(X \le x,
-  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$ (`covariance_eq_integral_cdf`). When the
-  distribution functions $F_X, F_Y$ are continuous, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a
-  copula (Sklar) and $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) -
-  F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$ its distribution function. -/)]
+  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$. -/)]
+  MathFinLib.covariance_eq_integral_cdf
+
+attribute [blueprint "thm:hoeffding-covariance-copula"
+  (title := "The covariance as an integral of the copula")
+  (statement := /-- For square-integrable $X, Y$ with continuous distribution functions
+  $F_X, F_Y$, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a copula (Sklar) and
+  $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) - F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$
+  its distribution function. -/)]
   MathFinLib.covariance_eq_integral_copulaOf
 
 attribute [blueprint "def:copula-of-vector"
@@ -1568,6 +1622,31 @@ attribute [blueprint "def:clayton-copula"
   (statement := /-- $C_\theta(u,v) = (u^{-\theta} + v^{-\theta} - 1)^{-1/\theta}$, read on $(0,1]^2$
   for $\theta > 0$. -/)]
   MathFinLib.claytonCopulaFun
+
+attribute [blueprint "def:tail-dependence"
+  (title := "Tail dependence")
+  (statement := /-- Two names $i,j$ of a copula have lower tail dependence $\ell$ if
+  $P(U_i\le q,U_j\le q)/q\to\ell$ as $q\to0^+$, and upper tail dependence $\ell$ if
+  $P(U_i>q,U_j>q)/(1-q)\to\ell$ as $q\to1^-$ (`HasUpperTailDependence`): the chance that one name is
+  extreme when the other is. For the Clayton copula the lower one is $2^{-1/\theta}$
+  (`hasLowerTailDependence_claytonCopula`). -/)]
+  MathFinLib.HasLowerTailDependence
+
+attribute [blueprint "thm:gaussian-tail-independence"
+  (title := "The Gaussian copula has no tail dependence")
+  (uses := ["def:tail-dependence", "def:gaussian-factor-copula"])
+  (statement := /-- For a loading $\rho$ with $\rho^2<1$ two different names of the one-factor Gaussian
+  copula have tail dependence $0$, in the upper tail and in the lower one
+  (`tendsto_gaussianFactorCopula_lowerTail`): joint extremes are rare, for every such loading. -/)]
+  MathFinLib.tendsto_gaussianFactorCopula_upperTail
+
+attribute [blueprint "thm:student-t-tail-dependence"
+  (title := "The Student-t copula has tail dependence")
+  (uses := ["def:tail-dependence", "def:student-t"])
+  (statement := /-- For $\rho^2<1$ and $\nu>0$ the two names of the Student-t copula have in both tails
+  the tail dependence $2t_{\nu+1}\bigl(-\sqrt{(\nu+1)(1-\rho)/(1+\rho)}\bigr)$, with $t_{\nu+1}$ the
+  distribution function of the Student-t law. It is positive (`studentTTailDependence_pos`). -/)]
+  MathFinLib.tendsto_studentTCopula_upperTail
 
 attribute [blueprint "thm:clayton-is-copula"
   (title := "The Clayton function is a copula")
@@ -3422,7 +3501,7 @@ attribute [blueprint "thm:american-put-boundary-hypertranscendental"
   is the boundary assertion of Yan's Conjecture 8.2; Robert Martin's proof, not yet refereed. A
   related obstruction: in normalised rates $0 < k \le 1/529$, $0 \le h \le k$, the boundary gaps
   above the perpetual level are not completely monotone on any closed tail
-  (`brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`). -/)]
+  (`realBoundaryGaps_not_completelyMonotoneFrom_lowRate`). -/)]
   MathFinLib.BlackScholes.AmericanPut.Hyper.brownianUsualExerciseBoundary_hypertranscendental
 
 attribute [blueprint "thm:american-put-dominates-european"
@@ -3570,7 +3649,7 @@ attribute [blueprint "thm:american-put-late-maturity-convexity"
   (statement := /-- For $K,r,\sigma>0$ and $q\ge0$, the market exercise boundary and its logarithm
   relative to the strike are strictly convex on the open ray of times to expiry above
   `physicalDeadline r q σ`. The deadline depends on the rate, yield and volatility. -/)]
-  MathFinLib.BlackScholes.AmericanPut.Geometry.brownianUsualMarketExerciseBoundary_strictConvexOn_afterDeadline
+  MathFinLib.BlackScholes.AmericanPut.Geometry.physical_strict_recovery
 
 attribute [blueprint "thm:american-put-near-expiry"
   (title := "Near-expiry behaviour of the exercise boundary")
@@ -3909,7 +3988,10 @@ attribute [blueprint "thm:esscher-emm-levy"
   order. If $\sigma \ne 0$, or if there are jumps of both signs, exactly one $\theta$ has this
   property for each $r$; this is the tagged declaration. Under the same hypothesis on the moments,
   for every $\sigma$ and jumps of any sign, the market has a pricing measure if and only if one of
-  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). Nothing
+  these measures is one (`JumpDiffusionProcess.exists_isPricingMeasure_iff_exists_tilted`). In Kou's
+  model the moments are finite only on $(-\eta_2,\eta_1)$. With $\Lambda>0$, jumps of both signs and
+  $\eta_1>1$, still exactly one $\theta$ has the property for each $r$
+  (`JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted_kou`). Nothing
   is said about the times after $T$. -/)]
   MathFinLib.JumpDiffusionProcess.existsUnique_isPricingMeasure_tilted
 
@@ -4142,6 +4224,24 @@ attribute [blueprint "thm:lmm-forward-martingale"
   payment discount is integrable. Lognormality is not required. -/)]
   MathFinLib.Contracts.martingale_forwardLibor
 
+attribute [blueprint "thm:lmm-construction"
+  (title := "Existence of a LIBOR market model")
+  (uses := ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure",
+    "thm:girsanov-brownian-characterisation", "thm:ito-formula-family-c12"])
+  (statement := /-- Let $B$ be a Brownian motion with continuous paths of a filtration whose
+  time-zero $\sigma$-algebra contains the null sets. Given tenor dates $T_0<\dots<T_n$, positive
+  accruals $\delta_k$, positive initial rates $L_k(0)$ and continuous deterministic volatilities
+  $\sigma_k(t)$, there are a positive adapted deflator $D$ with $D(0)=1$, bond prices
+  $P(t,T)=E[D(T)\mid\mathcal F_t]/D(t)$ and, for each rate, a Brownian motion $W_k$ of the same
+  filtration under the forward measure of the payment date $T_{k+1}$, such that the bond-implied
+  forward rate over $(T_k,T_{k+1}]$ is a martingale of that measure, equal before fixing to
+  $L_k(0)\exp(\int_0^t\sigma_k\,dW_k-\tfrac12\int_0^t\sigma_k^2\,ds)$, and, if $\int_0^{T_k}\sigma_k^2\,ds>0$, the
+  caplet on it with a positive strike is worth $P(0,T_{k+1})$ times Black's formula with total
+  volatility $(\int_0^{T_k}\sigma_k^2\,ds)^{1/2}$, for every $k$ at once. The rates are built under the terminal measure by backward induction, each
+  log rate an integral with a bounded drift that depends only on the later rates. One Brownian
+  factor drives all rates. -/)]
+  MathFinLib.Contracts.LiborMarketData.exists_liborMarketModel
+
 attribute [blueprint "thm:black76-caplet"
   (title := "Black's caplet formula, given a lognormal forward rate")
   (statement := /-- If the simple rate $L(T_0,T_1)$ is lognormal under the $T_1$-forward
@@ -4308,6 +4408,14 @@ attribute [blueprint "def:net-ex-dividend-value"
   payments when the individual deflated remainders are integrable. -/)]
   MathFinLib.Market.netExDividendValue
 
+attribute [blueprint "thm:netting-exposure"
+  (title := "Netting does not raise expected exposure")
+  (uses := ["def:net-ex-dividend-value"])
+  (statement := /-- If the ex-dividend marks of the trades of a finite book are integrable at a date
+  under the scenario law, the expected exposure of the net mark at that date is at most the sum of
+  the expected exposures of the trades. -/)]
+  MathFinLib.Market.expectedExposure_netExDividendValue_le
+
 attribute [blueprint "thm:contract-exposure-scenario-version"
   (title := "Scenario exposure is invariant across conditional pricing versions")
   (uses := ["def:net-ex-dividend-value"])
@@ -4424,7 +4532,7 @@ attribute [blueprint "def:hazard-survival"
   (statement := /-- The survival probability $S(t) = e^{-\int_0^t h}$ of a deterministic hazard
   rate $h$: the credit curve that discounts the premium and protection legs of a default swap and
   the exposure of a counterparty. -/)]
-  MathFinLib.hazardSurvival
+  MathFinLib.survivalFromIntensity
 
 attribute [blueprint "thm:intensity-default-model"
   (title := "Intensity model of default")
@@ -5471,10 +5579,24 @@ attribute [blueprint "thm:hjb-verification-infinite-horizon"
   controls $v(x)$ is the greatest reward if one of them attains equality at almost all times, has
   $v\leq g$ at its exit, a transversal positive part and a reward that is not $-\infty$. For
   $\delta>0$ and a bounded $v$ both parts are transversal along every control
-  (`isGreatest_of_bounded`). If a control attains equality at almost all times and $v=g$ at its
+  (`isGreatest_of_bounded`). They also are if a majorant of $|v|$ stays, up to each time, below an
+  integrable variable along the control and its mean there grows at a rate below $\delta$
+  (`isTransversal_discount_of_moment`). If a control attains equality at almost all times
+  and $v=g$ at its
   exit, both parts are transversal and its reward is not $-\infty$, then the reward is $v(x)$,
   optimal or not (`expectedReward_discount_eq`). -/)]
   MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest
+
+attribute [blueprint "thm:hjb-stationary-viscosity"
+  (title := "The value of a discounted problem is the only bounded viscosity solution")
+  (uses := ["thm:hjb-verification-infinite-horizon", "thm:hjb-viscosity-comparison"])
+  (statement := /-- Let $v$ be a bounded $C^2$ solution on $\mathbb R^n$ of
+  $\delta v=\sup_a(b_a\cdot\nabla v+\tfrac12\mathrm{tr}(\sigma_a\sigma_a^\top\nabla^2v)+f_a)$ with
+  $\delta>0$, for coefficients that satisfy the hypotheses of \ref{thm:hjb-viscosity-comparison}.
+  Then every bounded viscosity solution of the equation is $v$. If an admissible control from $x$
+  attains the maximum along its path and its reward is not $-\infty$, then $v(x)$ is the greatest
+  expected discounted reward. That a $C^2$ solution exists is a hypothesis. -/)]
+  MathFinLib.StochasticControl.ControlProblem.IsStationarySupersolution.isGreatest_of_isViscositySolution
 
 attribute [blueprint "thm:merton-portfolio-fraction"
   (title := "The Merton fraction")
@@ -6038,8 +6160,11 @@ attribute [blueprint "def:convex-order"
   (title := "Convex order")
   (statement := /-- $\mu \le_{cx} \nu$ when $\int \varphi\,d\mu \le \int \varphi\,d\nu$ for every
   convex $\varphi$ integrable under both laws, on any real vector space. Ordered laws with a first
-  moment have equal means. On the line they have ordered call and put prices, and, when the call or put at $t$ is integrable under both laws, $\mu$ lives in
-  every half-line bounded by $t$ that $\nu$ lives in (`ConvexOrder.ae_le_of_ae_le`). -/)]
+  moment have equal means. On the line, for laws of the same mass with a first moment, the order says
+  that the means agree and the call prices are ordered at every strike
+  (`convexOrder_iff_callTransform_le`). When the call or put at $t$ is integrable under both laws,
+  $\mu$ lives in every half-line bounded by $t$ that $\nu$ lives in
+  (`ConvexOrder.ae_le_of_ae_le`). -/)]
   MathFinLib.ConvexOrder
 
 attribute [blueprint "thm:es-convex-order"
@@ -6288,6 +6413,14 @@ attribute [blueprint "thm:large-pool-loss"
   the leg. Zero recovery here; convergence of the loss fraction is almost sure, not stated as
   weak convergence of the laws. -/)]
   MathFinLib.measureReal_oneFactorPD_le
+
+attribute [blueprint "thm:bernoulli-mixture"
+  (title := "Joint default in a Bernoulli mixture")
+  (statement := /-- Obligor $i$ defaults when $U_i\le Q_i$, where the $U_i$ are independent uniforms on
+  $(0,1)$ and independent of the mixing variables $Q_i\in[0,1]$. A group $s$ of obligors defaults
+  jointly with probability $E\bigl[\prod_{i\in s}Q_i\bigr]$. With one mixing variable $Q$ this is the
+  moment $E[Q^{|s|}]$ (`measureReal_iInter_default_eq_integral_pow`). -/)]
+  MathFinLib.measureReal_iInter_default_eq_integral_prod
 
 attribute [blueprint "thm:one-factor-copula-default"
   (title := "One-factor Gaussian copula default")
@@ -6579,7 +6712,7 @@ attribute [blueprint "def:brownian-family"
   paths, whose increments after any time $s$, all members at once, are independent of
   $\mathcal F_s$. Each member is then a filtered Brownian motion, and the independent pair of the
   correlated-noise and Heston modules is the family on two members. -/)]
-  MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily
+  MathFinLib.FilteredIto.IsBrownianFamily
 
 attribute [blueprint "thm:martingale-representation-vector"
   (title := "Martingale representation for several Brownian motions")
@@ -6648,7 +6781,7 @@ attribute [blueprint "thm:ito-formula-family-random-start"
   and second derivatives must be bounded and the Hessian uniformly continuous. The
   Brownian drivers share a filtration, and the covariance correction sums the diffusion
   coefficient products over the driver index. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_all
+  MathFinLib.FilteredIto.ito_formula_all
 
 attribute [blueprint "def:local-ito-pathwise-square-integrable"
   (title := "Predictable Brownian integral by energy localization")
@@ -6680,7 +6813,7 @@ attribute [blueprint "thm:ito-formula-family-local-energy"
   a spatial $C^2$ test with bounded first and second derivatives and uniformly continuous
   Hessian, the change-of-variables formula holds almost surely at all times on the finite
   horizon, with the diffusion products summed over the drivers. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState
+  MathFinLib.FilteredIto.ito_formula_localState
 
 attribute [blueprint "thm:stopped-local-ito-energy"
   (title := "Energy stops give true Brownian integral martingales")
@@ -6699,7 +6832,7 @@ attribute [blueprint "thm:ito-formula-local-contdiff"
   filtration. For a spatial $C^2$ test the formula holds almost surely for all times on a
   finite horizon. The stochastic term is a predictable limit of cutoff integrals that
   eventually agree throughout that horizon along almost every path. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_contDiff
+  MathFinLib.FilteredIto.ito_formula_localState_contDiff
 
 attribute [blueprint "thm:ito-formula-family-c12"
   (title := "Itô's formula for $C^{1,2}$ functions of a family state")
@@ -6711,7 +6844,7 @@ attribute [blueprint "thm:ito-formula-family-c12"
   a finite horizon. The stochastic term is $\sum_{i,j}\int\partial_i f(s,Y_s)\,b_{ij}\,dB^j$, a
   sum of local integrals. The function may be given on an open set only, if almost every path of
   the state stays there. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12
+  MathFinLib.FilteredIto.ito_formula_localState_c12
 
 attribute [blueprint "thm:ito-formula-predictable-coefficients"
   (title := "Itô's formula for predictable coefficients on an open set")
@@ -6729,7 +6862,7 @@ attribute [blueprint "thm:ito-formula-predictable-coefficients"
   finite energy along every path. Where that energy is infinite, as it can be near the boundary of
   $U$, the formula holds up to stopping times (`exists_localized_ito_formula`). The filtration need
   not contain the null sets. -/)]
-  MathFinLib.FilteredIto.CommonIto.ito_formula_predictable
+  MathFinLib.FilteredIto.ito_formula_predictable
 
 attribute [blueprint "thm:state-equation-comparison"
   (title := "Sub- and supersolutions bound the law of a diffusion in an open set")
@@ -6742,7 +6875,7 @@ attribute [blueprint "thm:state-equation-comparison"
   direction (`IsSolutionIn.lintegral_le`), if $y \in U$ and $g \ge 0$ has a nonpositive drift on
   $U$, then $E[g(X_T); X \in U \text{ on } [0,T]] \le g(y)$. Nothing is assumed after the exit from
   $U$. -/)]
-  MathFinLib.FilteredIto.CommonIto.IsSolutionIn.le_mul_measureReal
+  MathFinLib.FilteredIto.IsSolutionIn.le_mul_measureReal
 
 attribute [blueprint "def:sabr-model"
   (title := "The SABR model absorbed at zero")
@@ -6930,7 +7063,7 @@ attribute [blueprint "thm:dynkin-formula-bounded-ito-process"
   $E f(X_T)=E f(X_0)+E\int_0^T\bigl(\sum_i a^i\,\partial_if
   +\tfrac12\sum_{i,k}\sum_jb^{ij}b^{kj}\,\partial_{ik}f\bigr)(X_s)\,ds$, and the integrand is
   integrable for the product of time and probability. The coefficients may depend on the past. -/)]
-  MathFinLib.FilteredIto.CommonIto.IsItoProcessUntil.integral_comp_eq
+  MathFinLib.FilteredIto.IsItoProcessUntil.integral_comp_eq
 
 attribute [blueprint "thm:unit-ball-pathwise-uniqueness"
   (title := "Pathwise uniqueness for a diffusion in the unit ball")
@@ -7082,9 +7215,22 @@ attribute [blueprint "def:stochastic-volterra-equation"
   on bounded sets of states, uniformly on $[0,T]$, a solution is an adapted process with continuous
   paths that satisfies the equation (`isVolterraSolution_convCoeff_iff`); $K$ may be singular at $0$.
   For $K = 1$ and $g_t = y$ for all $t$ the solutions are those of
-  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). Existence
-  and uniqueness are not part of it. -/)]
+  $dX = b(t,X)\,dt + \sigma(t,X)\,dB$ from $y$ (`isVolterraSolution_convCoeff_one_iff`). For
+  Lipschitz coefficients, a continuous deterministic $g$, a kernel with Hölder increments in $L^2$ and
+  a filtration containing the null sets at time zero there is exactly one
+  (`thm:stochastic-volterra-lipschitz`). -/)]
   MathFinLib.FilteredIto.IsVolterraSolution
+
+attribute [blueprint "thm:stochastic-volterra-lipschitz"
+  (title := "Lipschitz stochastic Volterra equations with a singular kernel")
+  (uses := ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"])
+  (statement := /-- For $X_t=g(t)+\int_0^tK(t-s)b(s,X_s)\,ds+\int_0^tK(t-s)\sigma(s,X_s)\,dB_s$ with $b,\sigma$
+  Lipschitz in the state, $g$ continuous and $\int_0^hK^2$ and $\int_0^T(K(t+h)-K(t))^2dt$ at most
+  $Ch^\gamma$ for some $\gamma>0$, there is a continuous adapted solution on $[0,\infty)$ with all
+  moments, on a filtration that contains the null sets at time zero. The kernel $t^{H-1/2}$ with
+  $0<H\le1/2$ is one of these (`isVolterraKernel_rpow`). Two solutions agree at all times
+  (`IsVolterraSolution.ae_forall_eq_of_lipschitzWith`), with no condition on their moments. -/)]
+  MathFinLib.FilteredIto.exists_isVolterraSolution_of_isLipschitzCoeff
 
 attribute [blueprint "thm:ito-process-by-parts-finite-variation"
   (title := "Integration by parts for an Itô process and a path of finite variation")
@@ -7126,6 +7272,19 @@ attribute [blueprint "thm:discounted-pricing-equation-martingale"
   (`FilteredIto.IsSDESolution.condExp_discounted_eq`), and so are the affine models
   (`HasItoDifferential.condExp_exp_affine`). -/)]
   MathFinLib.HasItoDifferential.condExp_discounted_eq
+
+attribute [blueprint "thm:almgren-chriss-continuous"
+  (title := "The Almgren–Chriss schedule is the mean–variance optimal liquidation")
+  (uses := ["def:brownian-motion"])
+  (statement := /-- For $\eta>0$ and $c\ge0$, among the absolutely continuous inventories on $[0,T]$ with
+  square-integrable velocity from $X_0$ to $0$, the cost $\int_0^T(\eta y'^2+cy^2)\,dt$ has exactly one
+  minimiser: $X_0\sinh(\kappa(T-t))/\sinh(\kappa T)$ with $\kappa^2=c/\eta$, and the straight line when
+  $c=0$ (`isMinOn_executionPath`, `eqOn_of_executionCost_le`). Against a price $\sigma B$ with $B$ a
+  Brownian motion the schedule $y$ has the implementation shortfall
+  $\eta\int y'^2dt-\sigma\int y\,dB$. For $\lambda\ge0$ and $c=\lambda\sigma^2$ the minimiser is the
+  only deterministic schedule with the smallest mean plus $\lambda$ times variance of the
+  shortfall. Adapted schedules are not compared. -/)]
+  MathFinLib.mean_add_mul_variance_shortfall_executionPath_le
 
 attribute [blueprint "thm:propagator-no-arbitrage"
   (title := "Transient-impact propagator: no price manipulation iff positive semidefinite")
@@ -7993,7 +8152,9 @@ attribute [blueprint "thm:ito-levy-formula"
   (`JumpDiffusionDrivers.isItoLevyProcess`). For a Poisson random measure on standard Borel marks
   such processes with constant $b$ and $\sigma$ exist for every $\sigma$-finite $\nu$ and every
   $\gamma$ which depends on the mark alone, with $\int\min(|\gamma|,1)\,d\nu$ finite
-  (`exists_isItoLevyProcess_poissonRandomMeasure`). -/)]
+  (`exists_isItoLevyProcess_poissonRandomMeasure`). The continuous part
+  $X-\int\!\int\gamma\,dm$ has a version with the Itô differential $b\,dt+\sigma\,dW$
+  (`IsItoLevyProcess.exists_hasItoDifferential`). -/)]
   MathFinLib.IsItoLevyProcess.ito_levy_formula
 
 attribute [blueprint "thm:jump-ruin-probability"
@@ -8103,6 +8264,17 @@ attribute [blueprint "thm:compensator"
   $E\int_{(0,T]}H\,dA=E\int_{(0,T]}H\,dB$ for all $T$ and all predictable $H\ge0$, that is, if both
   have the same Doléans measures (`isCompensator_iff_doleans_eq`). -/)]
   MathFinLib.IsCadlagFiniteVariation.exists_isCompensator_iff
+
+attribute [blueprint "thm:jump-compensator"
+  (title := "The compensator of a jump integral")
+  (uses := ["def:compensator", "def:poisson-random-measure"])
+  (statement := /-- Let the measure be finite and the filtration complete for it, and let the random
+  measure $m$ have the intensity $dt\otimes\nu$. For a predictable $G$ which is almost surely
+  integrable against $dt\otimes\nu$ over bounded times, $\int_0^t\!\int G\,d\nu\,ds$ is the
+  predictable compensator of $\int_{(0,t]}\!\int G\,dm$, up to versions. If $\nu(K)<\infty$, then
+  $t\,\nu(K)$ is the compensator of $m((0,t]\times K)$
+  (`HasJumpIntensity.exists_isCompensator_count`). -/)]
+  MathFinLib.HasJumpIntensity.exists_isCompensator
 
 attribute [blueprint "thm:special-semimartingale"
   (title := "Special semimartingales and their canonical decomposition")
@@ -8492,6 +8664,16 @@ attribute [blueprint "thm:optional-decomposition-continuous"
   compensator in the Doob–Meyer decomposition is. For continuous prices the gain $H\cdot S$ and $C$
   are unique up to $T$ (`Market.optionalDecomposition_unique`). -/)]
   MathFinLib.Market.forall_supermartingale_iff_exists_optionalDecomposition
+
+attribute [blueprint "thm:kreps-yan"
+  (title := "The Kreps–Yan theorem")
+  (uses := ["def:emm"])
+  (statement := /-- Let $C$ be a convex cone of bounded random variables on a probability space which
+  contains with each claim all smaller ones. Some equivalent probability gives no member of $C$ a
+  positive mean if and only if the weak-star closure of $C$ contains no nonnegative claim other than
+  $0$. For the bounded claims dominated by a member of a linear space of gains, the condition is
+  that the gains have mean zero (`exists_equivalent_probability_iff_weakStarClosure`). -/)]
+  MeasureTheory.exists_equivalent_probability_iff_of_isLowerSet
 
 attribute [blueprint "thm:bipolar-l0"
   (title := "The bipolar theorem for nonnegative random variables")

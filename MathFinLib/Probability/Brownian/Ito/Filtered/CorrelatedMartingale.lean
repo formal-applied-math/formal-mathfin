@@ -32,7 +32,7 @@ correlated Brownian motions, covariation, martingale, MSC 60J65, MSC 60G44
 
 @[expose] public section
 
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
@@ -78,4 +78,4 @@ theorem IsBrownianFamily.martingale_mul {J : Type*} {W : J → ℝ≥0 → Ω �
   simpa [correlatedNoise, linearNoise, orthogonalWeight] using
     (h.pair hjk).martingale_mul_correlatedNoise 0
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

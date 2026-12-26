@@ -129,10 +129,10 @@
     {
       "id": "pp-thm-3.3.8",
       "name": "Sum of n Exponentials is Erlang(n, λ)",
-      "description": "The n-th arrival time of a Poisson(rate) process — the sum of n iid Exp(rate) interarrival times — has the Erlang(n, rate) = Gamma(n, rate) distribution. Proved from the densities up via the Gamma convolution identity (absent from Mathlib).",
+      "description": "For n ≥ 1, the sum of n iid Exp(r) variables has the Erlang(n, r) = Gamma(n, r) distribution; hence the n-th arrival time S_n of a Poisson process of rate r > 0, the sum of its first n interarrival times, has that distribution, and P(N_t ≥ n) = P(S_n ≤ t).",
       "domain": "poisson_processes",
       "code": {
-        "lean": "import MathFinLib.Probability.Laws.ErlangSum\n\nopen MeasureTheory ProbabilityTheory\n\ntheorem sum_iid_exponentials_is_erlang {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 < r)\n    {n : ℕ} (hn : n ≠ 0) {X : Fin n → Ω → ℝ} (hmeas : ∀ i, Measurable (X i))\n    (hlaw : ∀ i, Measure.map (X i) μ = expMeasure r)\n    (hindep : iIndepFun X μ) :\n    Measure.map (fun ω => ∑ i, X i ω) μ = gammaMeasure n r :=\n  MathFinLib.ErlangSum.sum_iidExp_law_gammaMeasure hr hn hmeas hlaw hindep\n"
+        "lean": "import MathFinLib.Probability.Jumps.PoissonInterarrivalIID\n\nopen MeasureTheory ProbabilityTheory\nopen scoped NNReal\n\ntheorem sum_iid_exponentials_is_erlang {Ω : Type*} {mΩ : MeasurableSpace Ω}\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {r : ℝ} (hr : 0 < r)\n    {n : ℕ} (hn : n ≠ 0) {X : Fin n → Ω → ℝ} (hmeas : ∀ i, Measurable (X i))\n    (hlaw : ∀ i, Measure.map (X i) μ = expMeasure r)\n    (hindep : iIndepFun X μ) :\n    Measure.map (fun ω => ∑ i, X i ω) μ = gammaMeasure n r :=\n  MathFinLib.ErlangSum.sum_iidExp_law_gammaMeasure hr hn hmeas hlaw hindep\n\n/-- The `n`-th arrival time of a Poisson process of rate `rate > 0`, `n ≥ 1`, is\n`Erlang(n, rate)`, and `P(n ≤ N t)` is the probability that this law gives to `(-∞, t]`. -/\ntheorem poisson_arrival_time_is_erlang {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    {N : ℝ≥0 → Ω → ℕ} {rate : ℝ≥0} (hP : MathFinLib.IsPoissonProcess N rate μ) (hr : 0 < rate)\n    {n : ℕ} (hn : n ≠ 0) :\n    μ.map (MathFinLib.arrivalTime (MathFinLib.interarrival N) n) = gammaMeasure n rate ∧\n      ∀ t : ℝ≥0, μ {ω | n ≤ N t ω} = gammaMeasure n rate (Set.Iic (t : ℝ)) :=\n  hP.map_arrivalTime_interarrival hr hn\n"
       },
       "metadata": {
         "chapter": 3,
@@ -145,7 +145,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation from primitives in MathFinLib.Probability.Laws.ErlangSum: the Gamma-exponential convolution identity gammaMeasure_conv_expMeasure (gammaMeasure a r ∗ expMeasure r = gammaMeasure (a+1) r — no Gamma convolution exists in Mathlib; the exponential factors merge so the Beta integral degenerates to ∫x^(a−1) = z^a/a, normalised by Γ(a+1) = a·Γ(a)), then induction over the index finset via IndepFun.map_add_eq_map_conv_map. Axioms-clean."
+        "formalization_scope": "Full proof. The iid sum is MathFinLib.ErlangSum.sum_iidExp_law_gammaMeasure (Gamma-exponential convolution and induction over the index set). The Poisson process statement is MathFinLib.IsPoissonProcess.map_arrivalTime_interarrival: the interarrival times are iid exponential and the process counts their arrivals."
       }
     },
     {

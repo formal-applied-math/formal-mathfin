@@ -57,13 +57,7 @@ noncomputable section
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonLocality (smulAdapted coeFn_smulAdapted restrictAfterCLM
-  coeFn_restrictAfterCLM itoIntegralCLM_restrictAfterCLM itoIntegralCLM_smulAdapted)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT
-  setIntegral_eq_zero_of_orthogonal_pred setIntegral_eq_setIntegral_inter_supp)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal InnerProductSpace
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

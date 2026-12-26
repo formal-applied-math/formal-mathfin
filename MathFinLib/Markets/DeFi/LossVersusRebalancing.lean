@@ -97,8 +97,7 @@ open MathFinLib.ContinuousMarket (IsSelfFinancingPortfolio
   isSelfFinancingPortfolio_pair_residual_iff)
 open MathFinLib.Contracts.BlackScholes (pathAssets hasItoDifferential_pathAssets
   isStronglyPredictable_pathAssets)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto (IsBrownianFamily timeMeasureT)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal

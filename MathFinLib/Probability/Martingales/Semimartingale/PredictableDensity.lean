@@ -293,7 +293,7 @@ theorem absolutelyContinuous_iff_exists_density (hA : IsCadlagFiniteVariation �
   -- the density of the interval `(n - 1, n]` is `H n`
   have hK : StronglyMeasurable[𝓕.predictable] fun z ↦ H ⌈z.1⌉₊ z := by
     have h2 : Measurable[𝓕.predictable] fun z : ℝ≥0 × Ω ↦ z.1 := by
-      simpa using (FilteredIto.CommonClock.measurable_time_predictable (ℱ := 𝓕)).real_toNNReal
+      simpa using (FilteredIto.measurable_time_predictable (ℱ := 𝓕)).real_toNNReal
     let : MeasurableSpace (ℝ≥0 × Ω) := 𝓕.predictable
     exact ((measurable_from_prod_countable_right (f := fun p : ℕ × (ℝ≥0 × Ω) ↦ H p.1 p.2)
       fun n ↦ (hH n).measurable).comp

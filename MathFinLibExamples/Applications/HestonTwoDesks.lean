@@ -37,7 +37,7 @@ mean has the value `0` on both desks.
   rests on uniqueness in law for the equation (`MathFinLib.Heston.sdeUniqueInLaw`).
 * `MathFinLib.Heston.exists_solvesSDE`: the model exists on every filtration that contains the null
   sets at time zero.
-* `MathFinLib.FilteredIto.CommonNoise.exists_isBrownianFamily`: a space with two independent
+* `MathFinLib.FilteredIto.exists_isBrownianFamily`: a space with two independent
   Brownian motions.
 
 ## References
@@ -52,7 +52,7 @@ noncomputable section
 namespace MathFinLib.Examples.HestonTwoDesks
 
 open MeasureTheory ProbabilityTheory MathFinLib.Contracts MathFinLib.Heston
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 /-- The parameters on which the desks agree. -/

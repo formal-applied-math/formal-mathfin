@@ -48,7 +48,7 @@ stochastic integral, continuous martingale, Itô isometry, predictable process, 
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal Topology InnerProductSpace
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {𝓕 : Filtration ℝ≥0 mΩ}
@@ -380,27 +380,27 @@ theorem integralCLM_brownian [IsProbabilityMeasure P] (hB : IsFilteredPreBrownia
     (H : Lp ℝ 2 ((isBracket_brownian hB).doleans T P))
     (H' : Lp ℝ 2 (trimMeasureT (μ := P) T 𝓕)) (h : ⇑H =ᵐ[(isBracket_brownian hB).doleans T P] ⇑H') :
     (isBracket_brownian hB).integralCLM hL2 T H
-      = FilteredIto.CommonIntegral.itoIntegralCLM hB T H' := by
+      = FilteredIto.itoIntegralCLM hB T H' := by
   have hν : (isBracket_brownian hB).doleans T P = trimMeasureT (μ := P) T 𝓕 :=
     (isBracket_brownian hB).doleans_eq_trimMeasureT T fun _ _ ↦ rfl
   have key : ∀ (ν : @Measure (ℝ≥0 × Ω) 𝓕.predictable) (e : ν = trimMeasureT (μ := P) T 𝓕)
       (I : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 P) [IsFiniteMeasure ν],
       (∀ V : TBoundedSP T 𝓕, I (simpleAssemblyOfMeasure T 𝓕 ν V)
-        = FilteredIto.CommonIntegral.itoIntegralCLM hB T (simpleAssemblyT (μ := P) T 𝓕 V)) →
+        = FilteredIto.itoIntegralCLM hB T (simpleAssemblyT (μ := P) T 𝓕 V)) →
       DenseRange (simpleAssemblyOfMeasure T 𝓕 ν) → ∀ (G : Lp ℝ 2 ν), ⇑G =ᵐ[ν] ⇑H' →
-      I G = FilteredIto.CommonIntegral.itoIntegralCLM hB T H' := by
+      I G = FilteredIto.itoIntegralCLM hB T H' := by
     rintro ν rfl I _ hI hd G hG
     obtain rfl : G = H' := Lp.ext hG
-    have : I = FilteredIto.CommonIntegral.itoIntegralCLM hB T :=
+    have : I = FilteredIto.itoIntegralCLM hB T :=
       ContinuousLinearMap.coeFn_injective
-        (hd.equalizer I.continuous (FilteredIto.CommonIntegral.itoIntegralCLM hB T).continuous
+        (hd.equalizer I.continuous (FilteredIto.itoIntegralCLM hB T).continuous
           (funext hI))
     rw [this]
   have := (isBracket_brownian hB).isFiniteMeasure_doleans_of_memLp T hL2
   refine key _ hν _ (fun V ↦ ?_) ((isBracket_brownian hB).denseRange_simple T) H h
   refine Lp.ext (((isBracket_brownian hB).integralCLM_simple hBm hL2 T V).trans ?_)
-  rw [FilteredIto.CommonIntegral.itoIntegralCLM_simpleAssembly]
-  refine (EventuallyEq.trans ?_ (FilteredIto.CommonL2.memLp_itoSimple hB
+  rw [FilteredIto.itoIntegralCLM_simpleAssembly]
+  refine (EventuallyEq.trans ?_ (FilteredIto.memLp_itoSimple hB
     V.val).coeFn_toLp.symm)
   refine .of_forall fun ω ↦ ?_
   rw [simpleIntegral_horizon]

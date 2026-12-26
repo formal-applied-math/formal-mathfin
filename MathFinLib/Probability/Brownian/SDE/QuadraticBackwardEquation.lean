@@ -74,8 +74,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib
@@ -1031,7 +1030,7 @@ theorem IsQuadraticDriver.exists_unique_isScalarBSDESolution (h0 : nullsAlg mΩ 
           ∀ᵐ ω ∂μ, ∀ᵐ t ∂timeMeasureT T, Z' t ω = Z t ω := by
   let S : Set (ℝ≥0 × Ω) := {p | p.1 ≤ T}
   have hS : MeasurableSet[ℱ.predictable] S :=
-    CommonClock.measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
+    measurable_time_predictable (ℱ := ℱ) measurableSet_Iic
   let f₀ (t : ℝ≥0) (ω : Ω) (y : ℝ) (z : J → ℝ) : ℝ := S.indicator (fun p ↦ f p.1 p.2 y z) (t, ω)
   have hf₀ {t : ℝ≥0} (ht : t ≤ T) (ω : Ω) (y : ℝ) (z : J → ℝ) : f₀ t ω y z = f t ω y z :=
     indicator_of_mem (s := S) ht _

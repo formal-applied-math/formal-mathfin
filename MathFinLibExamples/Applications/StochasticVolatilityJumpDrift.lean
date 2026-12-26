@@ -59,7 +59,7 @@ MSC 91G20, MSC 60H05, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
+open MathFinLib.FilteredIto MathFinLib.ItoIntegralL2
 open scoped NNReal ENNReal
 
 namespace MathFinLib.Examples.StochasticVolatilityJumpDrift

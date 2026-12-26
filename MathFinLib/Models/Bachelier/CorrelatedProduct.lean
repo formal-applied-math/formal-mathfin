@@ -46,7 +46,7 @@ Bachelier model, correlation, covariation, local martingale, MSC 60G44, MSC 91G2
 
 namespace MathFinLib.Bachelier
 
-open MeasureTheory ProbabilityTheory MathFinLib.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory MathFinLib.FilteredIto
 open scoped NNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]

@@ -155,7 +155,7 @@ the flat-rate discount `zcbPrice r 0`, of the contract paying one at each date `
 default indicator `1{τ ≤ k}` is still zero. The value is under the law of `τ`; the survival
 probabilities at the other dates are not used. -/
 theorem lifeAnnuityDue_eq_value (hτ : Measurable τ) (r : ℝ) (μ : ℝ → ℝ) (n : ℕ)
-    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromForce μ k) :
+    (hS : ∀ k < n, SurvivalModel.survivalFunction Q τ k = survivalFromIntensity μ k) :
     lifeAnnuityDue r μ n =
       (payFlows (fun k ↦ (k : ℝ≥0)) (fun k ↦ (.sub (.const 1) (.obs () k) : Payoff Unit)) n).value
         Q (fun t _ ↦ zcbPrice r 0 t) (defaultIndicator τ) :=

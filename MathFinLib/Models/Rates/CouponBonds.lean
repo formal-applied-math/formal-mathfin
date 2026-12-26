@@ -17,10 +17,9 @@ Extensions of the deterministic-short-rate framework in `ZCB.lean`:
 * **Forward / spot rate consistency under a flat curve**:
   `f(t, T) = -∂_T log B(t, T) = r` when `B(t, T) = e^{-r(T - t)}`. Under a flat
   curve the instantaneous forward rate equals the spot rate at every horizon.
-* **Coupon bond strict-monotonicity in `r`**: for positive coupons paid at
-  future times, the bond price is a strictly decreasing function of the yield,
-  giving the standard YTM-uniqueness property at the parameter-monotonicity
-  level.
+
+The price of a coupon bond falls with the yield (`strictAnti_bondPortfolioValue`, in
+`Immunization.lean`).
 
 ## Main definitions
 
@@ -35,8 +34,6 @@ Extensions of the deterministic-short-rate framework in `ZCB.lean`:
   `A_{m+1}·e^{rΔt} - A = A_m`.
 * `hasDerivAt_neg_log_zcbPrice_T`: `-∂_T log B(t, T) = r` (forward = spot under flat
   curve).
-* `couponBondPrice_strictAnti`: bond price strictly decreasing in `r`, for
-  positive coupons at future times.
 
 ## References
 
@@ -110,28 +107,5 @@ lemma hasDerivAt_neg_log_zcbPrice_T (r t T : ℝ) :
     have h := ((hasDerivAt_id T).sub_const t).const_mul r
     simpa using h
   exact h_lin.congr_of_eventuallyEq (Filter.Eventually.of_forall h_eq)
-
-/-- **Coupon bond strict-monotonicity in `r`** at a fixed cash-flow schedule:
-if all coupons are positive and all payment times are strictly in the future,
-the bond price is strictly decreasing in the yield. This is the parameter
-form of the YTM-uniqueness property — any positive price corresponds to at
-most one yield. -/
-lemma couponBondPrice_strictAnti
-    {ι : Type*} (s : Finset ι) (c T : ι → ℝ) (t : ℝ)
-    (h_pos : ∀ i ∈ s, 0 < c i)
-    (h_future : ∀ i ∈ s, t < T i)
-    (h_nonempty : s.Nonempty) :
-    StrictAnti (fun r ↦ ∑ i ∈ s, c i * Real.exp (-(r * (T i - t)))) := by
-  intro r₁ r₂ hr
-  apply Finset.sum_lt_sum_of_nonempty h_nonempty
-  intro i hi
-  have h_diff : 0 < T i - t := sub_pos.mpr (h_future i hi)
-  have h_arg : -(r₂ * (T i - t)) < -(r₁ * (T i - t)) := by
-    have : r₁ * (T i - t) < r₂ * (T i - t) := by
-      exact mul_lt_mul_of_pos_right hr h_diff
-    linarith
-  have h_exp_lt : Real.exp (-(r₂ * (T i - t))) < Real.exp (-(r₁ * (T i - t))) :=
-    Real.exp_lt_exp.mpr h_arg
-  exact mul_lt_mul_of_pos_left h_exp_lt (h_pos i hi)
 
 end MathFinLib

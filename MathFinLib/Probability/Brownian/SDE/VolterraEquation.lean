@@ -39,7 +39,8 @@ If the coefficients do not depend on the first time, and so for the kernel `K = 
 the forcing `g t = y` is a solution of the stochastic differential equation with the start `y`, in
 the sense of `IsSDESolution`, and conversely.
 
-Whether a solution exists, and whether there is only one, is not treated here.
+Existence and uniqueness for Lipschitz coefficients are in
+`MathFinLib.Probability.Brownian.SDE.VolterraExistence`.
 
 ## Conventions
 
@@ -97,7 +98,7 @@ namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc measurableEmbedding_nnrealCoe
   measurePreserving_sub_left_timeMeasure)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 /-! ### Solutions -/

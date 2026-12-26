@@ -16,12 +16,12 @@ Bagaria ch. 16, Calculation 16.2 (eq. 16.2): the protection leg is
 the loss integrated against the density of the default time". Survival is (16.1),
 `Q(t) = P(τ > t) = exp(−∫₀ᵗ λ_s ds)`, taken with `λ` deterministic as in §16.1.
 
-Here `Q = hazardSurvival h` (`Models/Credit/HazardCurve.lean`) and the density is
-`defaultDensity h t = h t · hazardSurvival h t`.
+Here `Q = survivalFromIntensity h` (`Models/Credit/HazardCurve.lean`) and the density is
+`defaultDensity h t = h t · survivalFromIntensity h t`.
 
 ## Calculus layer (no probability)
 
-* `hasDerivAt_hazardSurvival` — `Q' = −λ·Q` at `t`, for `h` locally integrable and
+* `hasDerivAt_survivalFromIntensity` — `Q' = −λ·Q` at `t`, for `h` locally integrable and
   continuous at `t`.
 * `defaultDensity_nonneg` — `λ ≥ 0 ⇒ f ≥ 0`.
 * `integral_defaultDensity` — `∫ₐᵇ f = Q(a) − Q(b)` for continuous `h`;
@@ -53,8 +53,8 @@ mixing) density is not treated.
 
 ## Main results
 
-* `hasDerivAt_hazardSurvival`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h` continuous at
-  `t`.
+* `hasDerivAt_survivalFromIntensity`: `−dQ/dt = λ·Q`, for a locally integrable hazard `h`
+  continuous at `t`.
 * `integral_defaultDensity`, `integral_defaultDensity_zero`: `∫ₐᵇ f = Q(a) − Q(b)` and
   `∫₀ᵀ f = 1 − Q(T)` for a continuous hazard.
 * `map_eq_withDensity`: for a continuous nonnegative hazard `h` and an a.e.-measurable `τ` with CDF
@@ -88,14 +88,14 @@ open MeasureTheory Real
 /-- The **default-time density** `f(t) = λ(t)·Q(t) = λ(t)·exp(−∫₀ᵗ λ)` of a deterministic
 hazard curve `h` (Bagaria ch. 16, Calculation 16.2). As a function on all of `ℝ`; the law
 of `τ` uses its restriction to `[0, ∞)` (see `map_eq_withDensity`). -/
-noncomputable def defaultDensity (h : ℝ → ℝ) (t : ℝ) : ℝ := h t * hazardSurvival h t
+noncomputable def defaultDensity (h : ℝ → ℝ) (t : ℝ) : ℝ := h t * survivalFromIntensity h t
 
 /-- **`−dQ/dt = λ·Q`** (Bagaria ch. 16, Calc. 16.2): for a locally integrable hazard `h`
 continuous at `t`, the survival curve has derivative `−f(t)` at `t`. FTC for
 `∫₀ᵗ h` composed with `exp`. -/
-theorem hasDerivAt_hazardSurvival {h : ℝ → ℝ} (hloc : LocallyIntegrable h) {t : ℝ}
+theorem hasDerivAt_survivalFromIntensity {h : ℝ → ℝ} (hloc : LocallyIntegrable h) {t : ℝ}
     (ht : ContinuousAt h t) :
-    HasDerivAt (hazardSurvival h) (-defaultDensity h t) t := by
+    HasDerivAt (survivalFromIntensity h) (-defaultDensity h t) t := by
   have hH : HasDerivAt (cumHazard h) (h t) t :=
     intervalIntegral.integral_hasDerivAt_right
       ((hloc.integrableOn_isCompact isCompact_uIcc).intervalIntegrable)
@@ -104,25 +104,26 @@ theorem hasDerivAt_hazardSurvival {h : ℝ → ℝ} (hloc : LocallyIntegrable h)
     hH.neg.exp
   convert h2 using 1
   · rfl
-  · simp only [defaultDensity, hazardSurvival, survivalFromIntensity, cumHazard]
+  · simp only [defaultDensity, survivalFromIntensity, cumHazard]
     ring
 
 /-- The density is nonnegative under a nonnegative hazard (`Q > 0` always). -/
 theorem defaultDensity_nonneg {h : ℝ → ℝ} (hnn : ∀ s, 0 ≤ h s) (t : ℝ) :
     0 ≤ defaultDensity h t :=
-  mul_nonneg (hnn t) (hazardSurvival_pos h t).le
+  mul_nonneg (hnn t) (survivalFromIntensity_pos h t).le
 
 /-- The density is continuous for a continuous hazard. -/
 theorem continuous_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) :
     Continuous (defaultDensity h) :=
   hh.mul (continuous_iff_continuousAt.2 fun _ ↦
-    (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt)
+    (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt)
 
 /-- **Interval default probability**: `∫ₐᵇ f = Q(a) − Q(b)` for a continuous hazard. -/
 theorem integral_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) (a b : ℝ) :
-    ∫ s in a..b, defaultDensity h s = hazardSurvival h a - hazardSurvival h b := by
-  have hd : ∀ s, HasDerivAt (fun u ↦ -hazardSurvival h u) (defaultDensity h s) s := fun s ↦ by
-    have := (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt (t := s)).neg
+    ∫ s in a..b, defaultDensity h s = survivalFromIntensity h a - survivalFromIntensity h b := by
+  have hd : ∀ s, HasDerivAt (fun u ↦ -survivalFromIntensity h u) (defaultDensity h s) s := fun s ↦
+      by
+    have := (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt (t := s)).neg
     rw [neg_neg] at this
     exact this
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ hd s)
@@ -131,9 +132,9 @@ theorem integral_defaultDensity {h : ℝ → ℝ} (hh : Continuous h) (a b : ℝ
 
 /-- **Default probability by `T`**: `∫₀ᵀ f = 1 − Q(T)` (calculus identity; no `τ`). This is
 `MathFinLib.Cox.defaultDensity_antideriv`, restated through `defaultDensity` and
-`hazardSurvival`. -/
+`survivalFromIntensity`. -/
 theorem integral_defaultDensity_zero {h : ℝ → ℝ} (hh : Continuous h) (T : ℝ) :
-    ∫ s in (0:ℝ)..T, defaultDensity h s = 1 - hazardSurvival h T :=
+    ∫ s in (0:ℝ)..T, defaultDensity h s = 1 - survivalFromIntensity h T :=
   MathFinLib.Cox.defaultDensity_antideriv hh T
 
 /-! ### Measure-theoretic layer: `f` is the Lebesgue density of the law of `τ` -/
@@ -156,7 +157,8 @@ theorem measurable_lawDensity {h : ℝ → ℝ} (hh : Continuous h) : Measurable
 /-- Mass of `(−∞, a]` under `Leb.withDensity (lawDensity h)`, for `a ≥ 0`: `1 − Q(a)`. -/
 theorem withDensity_Iic {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s) {a : ℝ}
     (ha : 0 ≤ a) :
-    volume.withDensity (lawDensity h) (Set.Iic a) = ENNReal.ofReal (1 - hazardSurvival h a) := by
+    volume.withDensity (lawDensity h) (Set.Iic a) = ENNReal.ofReal (1 - survivalFromIntensity h a)
+        := by
   rw [withDensity_apply _ measurableSet_Iic, lawDensity,
     lintegral_indicator measurableSet_Ici, Measure.restrict_restrict measurableSet_Ici,
     Set.Ici_inter_Iic, ← integral_defaultDensity_zero hh a, intervalIntegral.integral_of_le ha,
@@ -174,7 +176,7 @@ theorem withDensity_Iic_neg (h : ℝ → ℝ) {a : ℝ} (ha : a < 0) :
 
 /-- **The default-time density, measure-theoretically.** Let `h` be a continuous,
 nonnegative hazard curve and `τ` an a.e.-measurable random time on a finite measure space
-whose CDF on `[0, ∞)` is `P(τ ≤ a) = 1 − Q(a)` (`Q = hazardSurvival h`). Then the law of
+whose CDF on `[0, ∞)` is `P(τ ≤ a) = 1 − Q(a)` (`Q = survivalFromIntensity h`). Then the law of
 `τ` is absolutely continuous with Lebesgue density `f = λ·Q` on `[0, ∞)` (zero on
 `(−∞, 0)`):
 
@@ -185,7 +187,7 @@ The CDF hypothesis has exactly the shape of the Cox-construction CDF identity
 not constructed, here. -/
 theorem map_eq_withDensity [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h)
     (hnn : ∀ s, 0 ≤ h s) {τ : Ω → ℝ} (hτ : AEMeasurable τ μ)
-    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a)) :
+    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a)) :
     μ.map τ = volume.withDensity (lawDensity h) := by
   refine Measure.ext_of_Iic _ _ fun a ↦ ?_
   rw [Measure.map_apply_of_aemeasurable hτ measurableSet_Iic]
@@ -194,16 +196,16 @@ theorem map_eq_withDensity [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuo
     refine nonpos_iff_eq_zero.mp ?_
     calc μ (τ ⁻¹' Set.Iic a) ≤ μ {ω | τ ω ≤ 0} :=
           measure_mono fun ω (hω : τ ω ≤ a) ↦ show τ ω ≤ 0 by linarith
-      _ = 0 := by rw [hcdf 0 le_rfl, hazardSurvival_at_zero, ENNReal.ofReal_one, tsub_self]
+      _ = 0 := by rw [hcdf 0 le_rfl, survivalFromIntensity_zero, ENNReal.ofReal_one, tsub_self]
   · rw [withDensity_Iic hh hnn ha, show τ ⁻¹' Set.Iic a = {ω | τ ω ≤ a} from rfl, hcdf a ha,
-      ENNReal.ofReal_sub _ (hazardSurvival_pos h a).le, ENNReal.ofReal_one]
+      ENNReal.ofReal_sub _ (survivalFromIntensity_pos h a).le, ENNReal.ofReal_one]
 
 /-- **Expectations against the default time** (change of variables through the law):
 for measurable `g`, `E[g(τ)] = ∫_{[0,∞)} f(s)·g(s) ds` — no integrability needed (both
 sides are Bochner integrals, `0` together when non-integrable). -/
 theorem integral_comp_eq [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h)
     (hnn : ∀ s, 0 ≤ h s) {τ : Ω → ℝ} (hτ : AEMeasurable τ μ)
-    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))
+    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a))
     {g : ℝ → ℝ} (hg : Measurable g) :
     ∫ ω, g (τ ω) ∂μ = ∫ s in Set.Ici 0, defaultDensity h s * g s := by
   rw [← integral_map hτ hg.aestronglyMeasurable, map_eq_withDensity hh hnn hτ hcdf,
@@ -224,7 +226,7 @@ undiscounted loss `1 − R` factored out): for any measurable discount curve `D`
   `E[D(τ)·1{τ ≤ T}] = ∫₀ᵀ D(s)·λ(s)·Q(s) ds`. -/
 theorem integral_indicator_Iic_eq [IsFiniteMeasure μ] {h : ℝ → ℝ} (hh : Continuous h)
     (hnn : ∀ s, 0 ≤ h s) {τ : Ω → ℝ} (hτ : AEMeasurable τ μ)
-    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))
+    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a))
     {D : ℝ → ℝ} (hD : Measurable D) {T : ℝ} (hT : 0 ≤ T) :
     ∫ ω, (Set.Iic T).indicator D (τ ω) ∂μ = ∫ s in (0:ℝ)..T, D s * defaultDensity h s := by
   rw [integral_comp_eq hh hnn hτ hcdf (hD.indicator measurableSet_Iic),
@@ -245,8 +247,8 @@ process. Obtained from `map_eq_withDensity` with `τ = id`. -/
 theorem expMeasure_eq_withDensity {r : ℝ} (hr : 0 < r) :
     ProbabilityTheory.expMeasure r = volume.withDensity (lawDensity fun _ ↦ r) := by
   have := ProbabilityTheory.isProbabilityMeasure_expMeasure hr
-  have hS : ∀ a, hazardSurvival (fun _ ↦ r) a = rexp (-(r * a)) := fun a ↦ by
-    unfold hazardSurvival survivalFromIntensity
+  have hS : ∀ a, survivalFromIntensity (fun _ ↦ r) a = rexp (-(r * a)) := fun a ↦ by
+    unfold survivalFromIntensity
     rw [show cumulativeIntensity (fun _ ↦ r) a = r * a from cumHazard_const r a]
   have := map_eq_withDensity (μ := ProbabilityTheory.expMeasure r) (τ := id) continuous_const
     (fun _ ↦ hr.le) aemeasurable_id fun a ha ↦ by
@@ -262,10 +264,10 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 /-- A default time whose CDF at zero is the hazard curve's default probability is
 nonnegative almost surely. -/
 theorem ae_nonneg_of_cdf_zero {h : ℝ → ℝ} {τ : Ω → ℝ}
-    (h0 : μ {ω | τ ω ≤ 0} = 1 - ENNReal.ofReal (hazardSurvival h 0)) :
+    (h0 : μ {ω | τ ω ≤ 0} = 1 - ENNReal.ofReal (survivalFromIntensity h 0)) :
     ∀ᵐ ω ∂μ, 0 ≤ τ ω := by
   have hnull : μ {ω | τ ω ≤ 0} = 0 := by
-    simpa [hazardSurvival_at_zero] using h0
+    simpa [survivalFromIntensity_zero] using h0
   exact ae_iff.2 (measure_mono_null (fun _ hω ↦ (lt_of_not_ge hω).le) hnull)
 
 /-- **The Cox protection leg is an expectation over the constructed default time.** For `h`

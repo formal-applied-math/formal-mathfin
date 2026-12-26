@@ -44,7 +44,8 @@ Mathlib has the corresponding statement for functions of two variables,
   `f_x` and `f_xx` are the entries of its first and second Fréchet derivative.
 * `MathFinLib.HasC12On.mul_time`, `MathFinLib.HasC12On.neg`: the function times a factor that
   depends on time, and the function with the opposite sign.
-* `MathFinLib.HasC12On.of_scalar`: one state, with the ordinary partial derivatives.
+* `MathFinLib.HasC12OnReal`, `MathFinLib.HasC12On.of_scalar`: one state, with the ordinary partial
+  derivatives.
 * `MathFinLib.HasC12On.congr_of_eqOn`, `MathFinLib.HasC12On.comp_const_add`: another function with
   the same values, and a shift in time.
 * `MathFinLib.HasC12On.of_forall_lt`: from `[a, c] × D` for all `c < b` to `[a, b) × D`.
@@ -297,6 +298,14 @@ theorem HasC12On.mul_time (h : HasC12On f f_t f_x f_xx U) {φ φ' : ℝ → ℝ}
     HasDerivAt.comp_const_add p.1 0 (by simpa using hφ p.1)
   simpa [HasLineDerivAt] using h1.fun_mul (h.time p hp)
 
+/-- **Class `C^{1,2}` for one real state**: `HasC12On` for `f t x` with the derivatives `f_t`,
+`f_x`, `f_xx` on the set `U` of pairs `(t, x)`, read on a state with one coordinate.
+`HasC12On.of_scalar` gives it from ordinary derivatives. -/
+abbrev HasC12OnReal (f f_t f_x f_xx : ℝ → ℝ → ℝ) (U : Set (ℝ × ℝ)) : Prop :=
+  HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
+    (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
+    ((fun p ↦ (p.1, p.2 ())) ⁻¹' U)
+
 /-- A function of time and one real state, with the ordinary partial derivatives, as a function of
 time and a state with one coordinate. -/
 theorem HasC12On.of_scalar {f f_t f_x f_xx : ℝ → ℝ → ℝ} {U : Set (ℝ × ℝ)}
@@ -307,9 +316,7 @@ theorem HasC12On.of_scalar {f f_t f_x f_xx : ℝ → ℝ → ℝ} {U : Set (ℝ 
     (hct : ContinuousOn (fun p : ℝ × ℝ ↦ f_t p.1 p.2) U)
     (hcx : ContinuousOn (fun p : ℝ × ℝ ↦ f_x p.1 p.2) U)
     (hcxx : ContinuousOn (fun p : ℝ × ℝ ↦ f_xx p.1 p.2) U) :
-    HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ()))
-      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U) := by
+    HasC12OnReal f f_t f_x f_xx U := by
   have hP : Continuous fun p : ℝ × (Unit → ℝ) ↦ (p.1, p.2 ()) := by fun_prop
   have hline {v v' : ℝ → ℝ → ℝ} (hv : ∀ p ∈ U, HasDerivAt (fun z ↦ v p.1 z) (v' p.1 p.2) p.2)
       (p : ℝ × (Unit → ℝ)) (hp : (p.1, p.2 ()) ∈ U) :

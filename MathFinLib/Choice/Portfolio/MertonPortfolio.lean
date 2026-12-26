@@ -90,9 +90,7 @@ noncomputable section
 namespace MathFinLib.MertonPortfolio
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonIto MathFinLib.StochasticControl
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto MathFinLib.StochasticControl
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton)
 open MathFinLib.ItoIntegralL2 (exp_mul_eq_one_add_setIntegral_Ioc)
 open MathFinLib.AdaptedDrift (driftPath)

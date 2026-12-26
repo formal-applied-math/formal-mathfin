@@ -151,7 +151,7 @@ implied volatility surface, MSC 91G20, MSC 60J60, JEL G13
 
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib ItoIntegralL2
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open scoped NNReal Interval
 
 -- the `C^∞` smoothness index of `ContDiff` (Mathlib's `ContDiff`-scoped `∞`, restated locally

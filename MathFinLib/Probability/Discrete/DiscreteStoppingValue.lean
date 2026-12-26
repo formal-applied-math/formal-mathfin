@@ -59,9 +59,10 @@ theorem stoppingValue_eq_integral_snellEnvelope {P : Measure Ω} [IsProbabilityM
   have hle (θ : StoppingRule 𝓕 N) :
       (∫ ω, Z (θ.time ω) ω ∂P) ≤ ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P :=
     expected_discrete_payoff_le_snellEnvelope ha hi θ.stopping θ.le_horizon
+      fun _ ↦ .inl (mem_univ _)
   apply le_antisymm
   · exact stoppingValue_le univ_nonempty fun θ _ ↦ hle θ
-  · rw [← snellContactOn_univ_expected_payoff ha hi N]
+  · rw [← snellContactOn_expected_payoff ha hi N]
     exact integral_le_stoppingValue (fun θ _ ↦ hle θ) (mem_univ (snellRule ha N))
 
 theorem snellRule_attains_value {P : Measure Ω} [IsProbabilityMeasure P]
@@ -69,7 +70,7 @@ theorem snellRule_attains_value {P : Measure Ω} [IsProbabilityMeasure P]
     (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :
     (∫ ω, Z ((snellRule (P := P) ha N).time ω) ω ∂P) = stoppingValue P 𝓕 Z N := by
   rw [stoppingValue_eq_integral_snellEnvelope ha hi N]
-  exact snellContactOn_univ_expected_payoff ha hi N
+  exact snellContactOn_expected_payoff ha hi N
 
 /-- **Snell's theorem.** For an adapted integrable reward `Z` with horizon `N`, exercisable at every
 date, the Snell envelope is a supermartingale, it lies almost surely below every supermartingale

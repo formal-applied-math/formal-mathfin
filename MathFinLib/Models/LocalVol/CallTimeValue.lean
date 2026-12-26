@@ -1,12 +1,14 @@
 /-
 Copyright (c) 2026 axknxla. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: axknxla
+Authors: axknxla, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Models.LocalVol.MarketCallSurface
+public import MathFinLib.Probability.Laws.ConvexOrderCalls
 public import MathFinLib.Probability.Martingales.LocalTime.ItoTanaka
+public import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 
 /-!
 # The time value of a call is half the mean local time at the strike
@@ -28,10 +30,11 @@ no volatility.
 `F ≤ K`, and starts with the intrinsic value `(F_0 - K)⁺`. Its value is short of the payoff
 `(F_T - K)⁺` by `½ L^K_T`, and the mean of the shortfall is the time value.
 
-**Convex payoffs.** For a convex payoff `f` with `f (F_T)` integrable, the time value
-`E f (F_T) - E f (F_0)` is the integral of the time values of the calls against the second
-derivative measure of `f`. This is an identity of means, the expected form of the
-static replication by calls; `f` need not be differentiable.
+**Convex payoffs.** The time value `E f (F_T) - E f (F_0)` of a convex payoff `f` with `f (F_T)`
+integrable is the integral of the time values of the calls against the second derivative measure of
+`f`. This is an identity of means, the expected form of the static replication by calls; `f` need
+not be differentiable. It is the case of the laws of `F_0` and `F_T` in
+`integral_convex_sub_integral_convex`.
 
 **In a market** with unit numéraire, a continuous asset and a pricing measure `Q` up to `T`, the
 price of the call less the mean of its intrinsic value is half the mean local time at the strike of
@@ -60,6 +63,8 @@ Prices are forward prices: there is no interest. The measure is finite and the f
   decomposition into intrinsic and time value*][CarrJarrow1990]
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991],
   chapter 3
+* [P. Carr and D. Madan, *Towards a theory of volatility trading*][CarrMadan1998], for convex
+  payoffs as mixtures of calls
 
 ## Tags
 
@@ -115,28 +120,49 @@ theorem integral_payoff_sub_stopLossWealth (hF : Martingale F 𝓕 P)
   rw [callSurface_sub_eq_integral_localTime hL hF hFc, ← integral_div]
   exact integral_congr_ae ((payoff_sub_stopLossWealth hL K).mono fun ω hω ↦ hω T)
 
+omit [𝓕.IsComplete P] in
 /-- **The time value of a convex payoff** is the integral of the time values of the calls against
-its second derivative measure: for a continuous martingale `F`, a finite measure, a complete
-filtration and a convex `f` with `f (F_T)` integrable,
-`E f (F_T) - E f (F_0) = ∫ (C (T, K) - C (0, K)) f'' (dK)`. -/
-theorem integral_convex_sub_eq (hF : Martingale F 𝓕 P) (hFc : ∀ ω, Continuous (F · ω))
-    {f : ℝ → ℝ} (hf : ConvexOn ℝ univ f) {T : ℝ≥0} (hi : Integrable (fun ω ↦ f (F T ω)) P) :
+its second derivative measure: for a martingale `F`, a finite measure and a convex `f` with
+`f (F_T)` integrable, `E f (F_T) - E f (F_0) = ∫ (C (T, K) - C (0, K)) f'' (dK)`. -/
+theorem integral_convex_sub_eq (hF : Martingale F 𝓕 P) {f : ℝ → ℝ}
+    (hf : ConvexOn ℝ univ f) {T : ℝ≥0} (hi : Integrable (fun ω ↦ f (F T ω)) P) :
     Integrable (fun K ↦ callSurface P F T K - callSurface P F 0 K) hf.secondDerivMeasure ∧
       ∫ ω, f (F T ω) ∂P - ∫ ω, f (F 0 ω) ∂P
         = ∫ K, (callSurface P F T K - callSurface P F 0 K) ∂hf.secondDerivMeasure := by
-  have hc (ω : Ω) := (hFc ω).isCadlag
-  have hFs := isSemimartingale_of_isLocalMartingale (.of_prop ⟨hF, hc⟩) hF.stronglyAdapted hc
-  obtain ⟨L, hL, -⟩ := hFs.exists_isLocalTime hFc
-  obtain ⟨h1, h2⟩ := hL.integral_integral_eq_of_martingale hF hFc hf hi
-  have hp : Integrable (fun p : Ω × ℝ ↦ L p.2 T p.1) (P.prod hf.secondDerivMeasure) := by
-    refine (integrable_prod_iff ((hL.measurable T).comp measurable_swap).aestronglyMeasurable).2
-      ⟨(hL.ito_tanaka_meyer hFs hFc hf).mono fun ω hω ↦ (hω T).1, ?_⟩
-    refine h1.congr (.of_forall fun ω ↦ integral_congr_ae (.of_forall fun K ↦ ?_))
-    exact (Real.norm_of_nonneg ((hL.increasing K).nonneg T ω)).symm
-  simp only [callSurface_sub_eq_integral_localTime hL hF hFc]
-  refine ⟨hp.swap.integral_prod_left.div_const 2, ?_⟩
-  rw [integral_div, ← integral_integral_swap hp, h2]
-  ring
+  have hfc : Continuous f :=
+    continuousOn_univ.1 (hf.continuousOn isOpen_univ)
+  have hm (t : ℝ≥0) : AEMeasurable (F t) P := (hF.integrable t).aemeasurable
+  have h0 : F 0 =ᵐ[P] P[F T | 𝓕 0] := (hF.condExp_ae_eq zero_le).symm
+  have hi0 : Integrable (fun ω ↦ f (F 0 ω)) P := by
+    refine integrable_of_le_of_le (hfc.comp_aestronglyMeasurable (hF.integrable 0).1)
+      (g₁ := fun ω ↦ f 0 + derivWithin f (Iio 0) 0 * F 0 ω)
+      (g₂ := P[fun ω ↦ f (F T ω) | 𝓕 0]) (.of_forall fun ω ↦ hf.add_leftDeriv_zero_mul_le _) ?_
+      ((integrable_const _).add ((hF.integrable 0).const_mul _)) integrable_condExp
+    filter_upwards [hf.map_condExp_le_univ (𝓕.le 0) hfc.lowerSemicontinuous (hF.integrable T) hi,
+      h0] with ω h1 h2
+    rw [h2]
+    exact h1
+  have hmap (t : ℝ≥0) (g : ℝ → ℝ) (hg : Continuous g) :
+      ∫ x, g x ∂P.map (F t) = ∫ ω, g (F t ω) ∂P :=
+    integral_map (hm t) hg.aestronglyMeasurable
+  have hint (t : ℝ≥0) (g : ℝ → ℝ) (hg : Continuous g) (h : Integrable (fun ω ↦ g (F t ω)) P) :
+      Integrable g (P.map (F t)) :=
+    (integrable_map_measure hg.aestronglyMeasurable (hm t)).2 h
+  have hmass : (P.map (F 0)).real univ = (P.map (F T)).real univ := by
+    simp only [measureReal_def, Measure.map_apply_of_aemeasurable (hm _) MeasurableSet.univ,
+      preimage_univ]
+  have hmean : ∫ x, x ∂P.map (F 0) = ∫ x, x ∂P.map (F T) := by
+    rw [hmap 0 (fun x ↦ x) continuous_id, hmap T (fun x ↦ x) continuous_id, integral_congr_ae h0,
+      integral_condExp (𝓕.le 0)]
+  have h := integral_convex_sub_integral_convex (hint 0 (fun x ↦ x) continuous_id (hF.integrable 0))
+    (hint T (fun x ↦ x) continuous_id (hF.integrable T)) hmass hmean hf (hint 0 f hfc hi0)
+    (hint T f hfc hi)
+  have hc (t : ℝ≥0) (K : ℝ) : ∫ x, max (x - K) 0 ∂P.map (F t) = callSurface P F t K := by
+    rw [hmap t (fun x ↦ max (x - K) 0) (by fun_prop)]
+    simp only [callSurface, Real.toNNReal_coe]
+  simp only [hc] at h
+  rw [hmap T f hfc, hmap 0 f hfc] at h
+  exact h
 
 end MathFinLib.Dupire
 

@@ -82,14 +82,11 @@ This file formalises:
   `y / x`.
 * `internalPrice` / `arbitragePresent`: the internal price `y / x` and the
   predicate for it diverging from an external oracle price `P`.
-* `exists_profitable_swap_iff`, `exists_profitable_reverse_swap_iff`,
-  `arbitragePresent_iff`: **the arbitrage meaning of `arbitragePresent`,
+* `arbitragePresent_iff`: **the arbitrage meaning of `arbitragePresent`,
   derived**. Some single swap against the pool earns a riskless profit,
-  valued at `P`, if and only if `y / x ≠ P`: selling X to the pool pays
-  exactly when `P < y / x`, buying X from it exactly when `y / x < P`. So a
-  pool whose internal price equals the oracle price admits no profitable
-  swap of any size, the fee-free case of the no-arbitrage band of
-  Angeris et al. (2021).
+  valued at `P`, if and only if `y / x ≠ P`. So a pool whose internal price
+  equals the oracle price admits no profitable swap of any size, the fee-free
+  case of the no-arbitrage band of Angeris et al. (2021).
 
 ## Why this is quant finance
 
@@ -117,8 +114,7 @@ made here).
 * `marginal_exchange_rate`: the average rate `Δy / Δx = y / (x + Δx)`.
 * `hasDerivAt_swapOutput`, `hasDerivAt_swapOutput_zero`: the marginal rate,
   and the internal price as the marginal rate at zero size (from `hasDerivAt_swapOut_zero`).
-* `exists_profitable_swap_iff`, `exists_profitable_reverse_swap_iff`,
-  `arbitragePresent_iff`: price divergence is equivalent to the existence of a
+* `arbitragePresent_iff`: price divergence is equivalent to the existence of a
   profitable swap at oracle prices.
 
 ## References
@@ -281,53 +277,24 @@ theorem hasDerivAt_swapOutput_zero (y : ℝ) {x : ℝ} (hx : 0 < x) :
       (by simpa using hx)
   exact hev.mono fun Δ hΔ ↦ (swapOut_two_eq_swapOutput x y Δ hΔ).symm
 
-/-- **Selling X to the pool pays exactly when the pool overprices X.** Buy
-`Δx` of X at the oracle price `P` and sell it to the pool: for some size
-`Δx > 0` the proceeds `swapOutput x y Δx` exceed the cost `P · Δx` if and only
-if `P < y / x`. -/
-theorem exists_profitable_swap_iff {x y P : ℝ} (hx : 0 < x) (hP : 0 < P) :
-    (∃ Δx > 0, P * Δx < swapOutput x y Δx) ↔ P < internalPrice x y := by
-  have key (Δx : ℝ) (hΔx : 0 < Δx) : P * Δx < swapOutput x y Δx ↔ P * (x + Δx) < y := by
-    rw [swapOutput, lt_div_iff₀ (by linarith)]
-    constructor <;> intro h <;> nlinarith
-  rw [internalPrice, lt_div_iff₀ hx]
-  constructor
-  · rintro ⟨Δx, hΔx, h⟩
-    linarith [(key Δx hΔx).mp h, mul_pos hP hΔx]
-  · intro h
-    have hΔ : 0 < (y - P * x) / (2 * P) := div_pos (by linarith) (by positivity)
-    have hPΔ : P * ((y - P * x) / (2 * P)) = (y - P * x) / 2 := by
-      rw [mul_div_assoc', mul_comm 2 P, mul_div_mul_left _ _ hP.ne']
-    exact ⟨_, hΔ, (key _ hΔ).mpr (by linarith)⟩
-
-/-- **Buying X from the pool pays exactly when the pool underprices X.** Sell
-`Δy` of Y to the pool and the X received at the oracle price `P`: for some size
-`Δy > 0` the proceeds `P · swapOutput y x Δy` exceed `Δy` if and only if
-`y / x < P`. -/
-theorem exists_profitable_reverse_swap_iff {x y P : ℝ} (hx : 0 < x) (hy : 0 < y) :
-    (∃ Δy > 0, Δy < P * swapOutput y x Δy) ↔ internalPrice x y < P := by
-  have key (Δy : ℝ) (hΔy : 0 < Δy) : Δy < P * swapOutput y x Δy ↔ y + Δy < P * x := by
-    rw [swapOutput, mul_div_assoc', lt_div_iff₀ (by linarith)]
-    constructor <;> intro h <;> nlinarith
-  rw [internalPrice, div_lt_iff₀ hx]
-  constructor
-  · rintro ⟨Δy, hΔy, h⟩
-    linarith [(key Δy hΔy).mp h]
-  · intro h
-    have hΔ : 0 < (P * x - y) / 2 := by linarith
-    exact ⟨_, hΔ, (key _ hΔ).mpr (by linarith)⟩
-
 /-- **`arbitragePresent` means what it says.** For positive reserves and a
 positive oracle price `P`, the pool price differs from `P` if and only if some
 single fee-free swap against the pool, valued at `P`, earns a riskless profit:
-selling X to the pool when it overprices X, or buying X from it when it
-underprices X. Equivalently, a pool at the oracle price admits no profitable
-swap of any size. -/
+selling X to the pool or buying X from it. Equivalently, a pool at the oracle
+price admits no profitable swap of any size. It is the constant-mean theorem
+`ne_spotPrice_iff_exists_profitable_swapOut` at two tokens of weight `1/2`. -/
 theorem arbitragePresent_iff {x y P : ℝ} (hx : 0 < x) (hy : 0 < y) (hP : 0 < P) :
     arbitragePresent x y P ↔
       (∃ Δx > 0, P * Δx < swapOutput x y Δx) ∨ (∃ Δy > 0, Δy < P * swapOutput y x Δy) := by
-  rw [exists_profitable_swap_iff hx hP, exists_profitable_reverse_swap_iff hx hy,
-    arbitragePresent, ne_comm, ne_iff_lt_or_gt]
+  rw [arbitragePresent, ne_comm, ← spotPrice_two_eq_internalPrice x y,
+    ne_spotPrice_iff_exists_profitable_swapOut (![x, y] : Fin 2 → ℝ) ![1 / 2, 1 / 2] 0 1
+      hx hy (by norm_num) (by norm_num) hP]
+  refine or_congr (exists_congr fun Δ ↦ and_congr_right fun hΔ ↦ ?_)
+    (exists_congr fun Δ ↦ and_congr_right fun hΔ ↦ ?_)
+  · rw [swapOut_two_eq_swapOutput x y Δ (by linarith)]
+  · rw [show swapOut (![x, y] : Fin 2 → ℝ) ![1 / 2, 1 / 2] 1 0 Δ
+        = swapOut (![y, x] : Fin 2 → ℝ) ![1 / 2, 1 / 2] 0 1 Δ from rfl,
+      swapOut_two_eq_swapOutput y x Δ (by linarith)]
 
 end DeFi
 

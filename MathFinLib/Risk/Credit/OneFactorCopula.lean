@@ -227,39 +227,26 @@ theorem oneFactor_measureReal_iInter_default_of_thresholds {Ω : Type*} {mΩ : M
     (hεind : iIndepFun ε P) (hFε : F ⟂ᵢ[P] fun ω i ↦ ε i ω) (hρ : ρ < 1) (c : Fin n → ℝ) :
     P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})
       = ∫ x, ∏ i, Phi ((c i - √ρ * x) / √(1 - ρ)) ∂gaussianReal 0 1 := by
-  set S : Set (ℝ × (Fin n → ℝ)) := {z | ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i}
-  have hS : MeasurableSet S := by
-    have : S = ⋂ i, {z : ℝ × (Fin n → ℝ) | √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i} := by
-      ext z
-      simp [S]
-    rw [this]
-    exact MeasurableSet.iInter fun i ↦ measurableSet_le (by fun_prop) measurable_const
-  have h1 : P.real (⋂ i, {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i})
-      = (stdNormalFactors n).real S := by
-    rw [← (hasLaw_factors_stdNormalFactors hF hε hεind hFε).measureReal_eq
-      (p := fun z ↦ ∀ i, √ρ * z.1 + √(1 - ρ) * z.2 i ≤ c i) hS]
-    congr 1
+  -- the model is a Bernoulli mixture with one mixing variable for each name
+  obtain ⟨-, -, hU, hUind, -⟩ := oneFactor_bernoulliMixture (π := 0) (ρ := ρ) hF hε hεind hFε
+  have hq (i : Fin n) : Measurable fun x ↦ Phi ((c i - √ρ * x) / √(1 - ρ)) :=
+    continuous_Phi.measurable.comp (by fun_prop)
+  have hev (i : Fin n) : {ω | √ρ * F ω + √(1 - ρ) * ε i ω ≤ c i}
+      = {ω | Phi (ε i ω) ≤ Phi ((c i - √ρ * F ω) / √(1 - ρ))} := by
     ext ω
-    simp
-  -- Fubini on `N(0,1) ⊗ N(0,1)ⁿ`
-  have hfub : (stdNormalFactors n).real S
-      = ∫ x, (stdNormalVec (Fin n)).real (Prod.mk x ⁻¹' S) ∂gaussianReal 0 1 := by
-    rw [measureReal_def, Measure.prod_apply hS, integral_eq_lintegral_of_nonneg_ae
-      (ae_of_all _ fun _ ↦ measureReal_nonneg)
-      (measurable_measure_prodMk_left hS).ennreal_toReal.aestronglyMeasurable]
-    congr 1
-    exact lintegral_congr fun x ↦ (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
-  rw [h1, hfub]
-  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-  have hbox : Prod.mk x ⁻¹' S
-      = Set.pi univ fun i ↦ Iic ((c i - √ρ * x) / √(1 - ρ)) := by
-    ext y
-    simp only [S, mem_preimage, mem_setOf_eq, Set.mem_pi, mem_univ, mem_Iic, true_implies]
-    refine forall_congr' fun i ↦ ?_
-    rw [le_div_iff₀ (Real.sqrt_pos.2 (sub_pos.2 hρ))]
+    simp only [mem_ofPred_eq, strictMono_Phi.le_iff_le,
+      le_div_iff₀ (Real.sqrt_pos.2 (sub_pos.2 hρ))]
     constructor <;> intro <;> linarith
-  beta_reduce
-  rw [hbox, measureReal_def, stdNormalVec, Measure.pi_pi, ENNReal.toReal_prod]
-  exact Finset.prod_congr rfl fun i _ ↦ (Phi_def _).symm
+  have h := measureReal_iInter_default_eq_integral_prod
+    (Q := fun i ω ↦ Phi ((c i - √ρ * F ω) / √(1 - ρ)))
+    (fun i ↦ (hq i).comp_aemeasurable hF.aemeasurable)
+    (fun _ ↦ ae_of_all _ fun _ ↦ Ioo_subset_Icc_self (Phi_mem_Ioo _)) hU hUind
+    (hFε.comp (φ := fun x i ↦ Phi ((c i - √ρ * x) / √(1 - ρ)))
+      (ψ := fun (e : Fin n → ℝ) (i : Fin n) ↦ Phi (e i)) (.of_eval hq)
+      (.of_eval fun i ↦ by fun_prop)) Finset.univ
+  simp only [Finset.mem_univ, iInter_true] at h
+  simp_rw [hev]
+  exact h.trans (hF.integral_comp
+    (Finset.measurable_prod _ fun i _ ↦ hq i).aestronglyMeasurable)
 
 end MathFinLib

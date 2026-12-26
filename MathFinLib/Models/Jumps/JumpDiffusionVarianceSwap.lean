@@ -38,7 +38,7 @@ function is finite near `0` and at `1`, `S > 0` and `τ > 0`:
   bias per unit of `2Λ`, is a fact about the jump law: `≤ 0` for jumps `≤ 0`, as
   `e^x ≤ 1 + x + x²/2` for `x ≤ 0`, and `< 0` if moreover the jumps are negative with positive
   probability and the moment-generating function is finite near `0`, as the inequality is strict
-  for `x < 0` (`Real.exp_le_quadratic_of_nonpos`, `Real.exp_lt_quadratic_of_neg`);
+  for `x < 0` (`MathFinLib.exp_le_quadratic_of_nonpos`, `MathFinLib.exp_lt_quadratic_of_neg`);
 * `jumpDiffusion_logContract_le_variance`, `jumpDiffusion_logContract_lt_variance`: so for jumps
   `≤ 0` the log contract is at most the variance, and strictly below it if `Λ > 0` and the jumps
   are negative with positive probability;
@@ -140,10 +140,12 @@ MSC 91G20, JEL G13
 open MeasureTheory ProbabilityTheory Real Filter Set
 open scoped NNReal Topology
 
+namespace MathFinLib
+
 /-- `eˣ < 1 + x + x²/2` for `x < 0`, the strict reverse of Mathlib's
 `Real.quadratic_le_exp_of_nonneg`: `eˣ − (1 + x + x²/2)` is strictly increasing on `(−∞, 0]`, its
 derivative `eˣ − (1 + x)` being positive off `0` (`Real.add_one_lt_exp`), and it vanishes at `0`. -/
-theorem Real.exp_lt_quadratic_of_neg {x : ℝ} (hx : x < 0) : rexp x < 1 + x + x ^ 2 / 2 := by
+theorem exp_lt_quadratic_of_neg {x : ℝ} (hx : x < 0) : rexp x < 1 + x + x ^ 2 / 2 := by
   have hsq (y : ℝ) : HasDerivAt (fun y : ℝ ↦ y ^ 2 / 2) y y := by
     simpa using (hasDerivAt_pow 2 y).div_const 2
   have hd (y : ℝ) : HasDerivAt (fun y ↦ rexp y - (1 + y + y ^ 2 / 2)) (rexp y - (1 + y)) y :=
@@ -157,13 +159,11 @@ theorem Real.exp_lt_quadratic_of_neg {x : ℝ} (hx : x < 0) : rexp x < 1 + x + x
   simpa using hmono (mem_Iic.2 hx.le) (mem_Iic.2 le_rfl) hx
 
 /-- `eˣ ≤ 1 + x + x²/2` for `x ≤ 0`, the reverse of Mathlib's `Real.quadratic_le_exp_of_nonneg`
-(`Real.exp_lt_quadratic_of_neg`, with equality at `0`). -/
-theorem Real.exp_le_quadratic_of_nonpos {x : ℝ} (hx : x ≤ 0) : rexp x ≤ 1 + x + x ^ 2 / 2 := by
+(`MathFinLib.exp_lt_quadratic_of_neg`, with equality at `0`). -/
+theorem exp_le_quadratic_of_nonpos {x : ℝ} (hx : x ≤ 0) : rexp x ≤ 1 + x + x ^ 2 / 2 := by
   rcases hx.lt_or_eq with hx | rfl
-  · exact (Real.exp_lt_quadratic_of_neg hx).le
+  · exact (MathFinLib.exp_lt_quadratic_of_neg hx).le
   · simp
-
-namespace MathFinLib
 
 /-- With jumps `≤ 0` almost surely, `e^J ≤ 1`, so the jump law has a finite exponential moment. -/
 lemma integrable_exp_of_ae_nonpos {ν : Measure ℝ} [IsFiniteMeasure ν] (hJ : ∀ᵐ x ∂ν, x ≤ 0) :
@@ -173,17 +173,17 @@ lemma integrable_exp_of_ae_nonpos {ν : Measure ℝ} [IsFiniteMeasure ν] (hJ : 
 
 /-- **The jump-bias integral is `≤ 0` for downward jumps**: if `J ≤ 0` almost surely,
 `𝔼[e^J − 1 − J − J²/2] ≤ 0`, since `e^x ≤ 1 + x + x²/2` for `x ≤ 0`
-(`Real.exp_le_quadratic_of_nonpos`). -/
+(`MathFinLib.exp_le_quadratic_of_nonpos`). -/
 lemma integral_jumpBias_nonpos {ν : Measure ℝ} (hJ : ∀ᵐ x ∂ν, x ≤ 0) :
     ∫ x, (rexp x - 1 - x - x ^ 2 / 2) ∂ν ≤ 0 := by
   have hle : ∀ᵐ x ∂ν, rexp x - 1 - x - x ^ 2 / 2 ≤ 0 :=
-    hJ.mono fun x hx ↦ by linarith [Real.exp_le_quadratic_of_nonpos hx]
+    hJ.mono fun x hx ↦ by linarith [MathFinLib.exp_le_quadratic_of_nonpos hx]
   exact integral_nonpos_of_ae hle
 
 /-- **The jump-bias integral is `< 0` for crash jumps**: if `J ≤ 0` almost surely and moreover
 the jumps are negative with positive probability, for a jump law with exponential moments near `0`
 (so that `J` and `J²` are integrable), `𝔼[e^J − 1 − J − J²/2] < 0`: the integrand is `< 0` where
-`J < 0` (`Real.exp_lt_quadratic_of_neg`). -/
+`J < 0` (`MathFinLib.exp_lt_quadratic_of_neg`). -/
 lemma integral_jumpBias_neg {ν : Measure ℝ} [IsFiniteMeasure ν]
     (hν : 0 ∈ interior (integrableExpSet id ν)) (hJ : ∀ᵐ x ∂ν, x ≤ 0) (hJ' : ν {x | x < 0} ≠ 0) :
     ∫ x, (rexp x - 1 - x - x ^ 2 / 2) ∂ν < 0 := by
@@ -193,12 +193,12 @@ lemma integral_jumpBias_neg {ν : Measure ℝ} [IsFiniteMeasure ν]
     ((((integrable_exp_of_ae_nonpos hJ).sub (integrable_const 1)).sub hJ1).sub
       (hJ2.div_const 2)).neg
   have hle : ∀ᵐ x ∂ν, 0 ≤ -(rexp x - 1 - x - x ^ 2 / 2) :=
-    hJ.mono fun x hx ↦ by linarith [Real.exp_le_quadratic_of_nonpos hx]
+    hJ.mono fun x hx ↦ by linarith [MathFinLib.exp_le_quadratic_of_nonpos hx]
   -- the negated integrand is positive where the jumps are negative
   have hpos : 0 < ∫ x, -(rexp x - 1 - x - x ^ 2 / 2) ∂ν := by
     refine (integral_pos_iff_support_of_nonneg_ae hle hg).2 (pos_iff_ne_zero.2 fun h0 ↦
       hJ' (measure_mono_null (fun x (hx : x < 0) ↦ ?_) h0))
-    exact Function.mem_support.2 (ne_of_gt (by linarith [Real.exp_lt_quadratic_of_neg hx]))
+    exact Function.mem_support.2 (ne_of_gt (by linarith [MathFinLib.exp_lt_quadratic_of_neg hx]))
   rwa [integral_neg, neg_pos] at hpos
 
 /-! ### The log contract -/
@@ -791,8 +791,8 @@ it is `−(r − σ²/2)²T/(n + 1)`: no jump bias, only the discrete-sampling t
 `Λ = 0` of `JumpDiffusionProcess.integral_logContract_of_martingale` and
 `JumpDiffusionProcess.logContract_sub_realizedVariance_of_martingale`, through
 `IsFilteredPreBrownian.jumpDiffusionProcess`. The expected realized variance it implies,
-`σ²T + (r − σ²/2)²T²/(n + 1)`, is the formula that `expected_bsLogPrice_equipartition_sum` proves
-separately on `ℝ` time. -/
+`σ²T + (r − σ²/2)²T²/(n + 1)`, is `expected_bsLogPrice_equipartition_sum`, which asks for no
+filtration. -/
 theorem logContract_realizedVariance {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     (𝓕 : Filtration ℝ≥0 mΩ) {B : ℝ≥0 → Ω → ℝ} [hB : IsFilteredPreBrownian B 𝓕 P] {S r σ : ℝ}
     (hS : 0 < S) {T : ℝ≥0} (hT : 0 < T) :

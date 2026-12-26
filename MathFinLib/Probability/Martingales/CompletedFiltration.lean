@@ -50,6 +50,8 @@ give the usual conditions.
   martingale or a supermartingale stays one when the null sets are added. The null sets may be those
   of a law that dominates the martingale's.
 * `ItoLocalMartingale.isLocalMartingale_nullAugmentation_of_ac`: the same for a local martingale.
+* `ItoLocalMartingale.stronglyAdapted_of_ae_eq`: a modification of an adapted process is adapted if
+  the filtration contains the null sets at time zero.
 * `ItoLocalMartingale.exists_nullsAlg_of_ae`, `continuous_indicator_min`: the repair of the paths of
   a process on a null set.
 * `ItoLocalMartingale.nullAugmentation_le_eventuallyMeasurableSpace`: an event of the null
@@ -174,6 +176,18 @@ theorem continuous_indicator_min {G : Set Ω} {T : ℝ≥0} {X : ℝ≥0 → Ω 
     exact (hX ω hω).comp_continuous (continuous_id.min continuous_const)
       fun t ↦ ⟨zero_le, min_le_right _ _⟩
   · simpa only [Set.indicator_of_notMem hω] using continuous_const
+
+/-- A measurable process that agrees almost surely at each time with an adapted one is adapted, if
+the filtration contains the null sets at time zero. -/
+theorem stronglyAdapted_of_ae_eq {E : Type*} [TopologicalSpace E]
+    [TopologicalSpace.PseudoMetrizableSpace E] [SecondCountableTopology E] [MeasurableSpace E]
+    [BorelSpace E] {ℱ : Filtration ℝ≥0 m0} (h0 : nullsAlg m0 μ ≤ ℱ 0) {X Y : ℝ≥0 → Ω → E}
+    (hX : StronglyAdapted ℱ X) (hY : ∀ t, Measurable (Y t)) (h : ∀ t, Y t =ᵐ[μ] X t) :
+    StronglyAdapted ℱ Y := fun t ↦ by
+  refine Measurable.stronglyMeasurable fun A hA ↦ ?_
+  have h1 := measurableSet_sup_nullsAlg_of_ae_eq (ℱ.le t) (hY t hA) ((hX t).measurable hA)
+    ((h t).mono fun ω hω ↦ iff_of_eq (congrArg (· ∈ A) hω))
+  exact sup_le le_rfl (h0.trans (ℱ.mono zero_le)) _ h1
 
 end ItoLocalMartingale
 

@@ -5,6 +5,7 @@ Authors: axknxla
 -/
 module
 
+public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoDifferential
 public import MathFinLib.Probability.Jumps.ItoLevyFormula
 public import MathFinLib.Probability.Jumps.JumpMeasure
 public import MathFinLib.Probability.Martingales.Semimartingale.BrownianIntegral
@@ -43,6 +44,7 @@ no first moment, `f (X_t)` need not be integrable. The theorems ask for a finite
   `∫ |f (x + g) - f x| dν` has a bound which does not depend on `x`, for a finite and for an
   infinite `ν`.
 * `HasJumpIntensity.hasSum_jump_ae_eq`: compensation of the sum over the jumps.
+* `IsItoLevyProcess.exists_hasItoDifferential`: the continuous part has an Itô differential.
 * `IsItoLevyProcess.ito_levy_formula_jumps`: the Itô–Lévy formula with the sum over the jumps.
 * `IsItoLevyProcess.ito_levy_formula`, `IsItoLevyProcess.ito_levy_formula_time`: the Itô–Lévy
   formula with its compensator, for `f` of class `C²` on an open set and for `f (t, x)` of class
@@ -74,7 +76,7 @@ MSC 60H05, MSC 60G51, MSC 60G57
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Function
-open MathFinLib.FilteredIto.CommonIto MathFinLib.ItoIntegralL2
+open MathFinLib.FilteredIto MathFinLib.ItoIntegralL2
 open scoped NNReal ENNReal Topology
 
 variable {Ω E : Type*} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E}
@@ -351,6 +353,40 @@ theorem jump_ae_eq [IsProbabilityMeasure P] [𝓕.IsComplete P]
   refine ⟨fun t ↦ X 0 ω + ∫ s in Ioc 0 t, b (s, ω) ∂timeMeasure + stochInt 𝓕 P W σ t ω, ?_, h1⟩
   simp only [← h2]
   exact (continuous_const.add (hRb.continuous ω)).add h3
+
+/-- **The continuous part of an Itô–Lévy process has an Itô differential.** There is an adapted
+process `Y` with continuous paths such that almost surely `X_t = Y_t + ∫_{(0, t]} ∫ γ dm` for all
+`t`, and `dY = b dt + σ dW` on every horizon. So the rules of `HasItoDifferential` apply to `Y`. -/
+theorem exists_hasItoDifferential [IsProbabilityMeasure P] [𝓕.IsComplete P]
+    (h : IsItoLevyProcess 𝓕 P W m ν b σ γ X) :
+    ∃ Y : ℝ≥0 → Ω → ℝ, StronglyAdapted 𝓕 Y ∧ (∀ ω, Continuous (Y · ω)) ∧
+      (∀ᵐ ω ∂P, ∀ t, X t ω = Y t ω + markIntegral m γ t ω) ∧
+      ∀ T, HasItoDifferential (.singleton h.brownian) T Y (fun s ω ↦ b (s, ω))
+        fun _ s ω ↦ σ (s, ω) := by
+  obtain ⟨Y, -, -, hY, hYc, hYe, -⟩ := exists_isIntegralOperator_itoProcess h.brownian
+    h.continuous h.isIntegralOperator h.predictable_drift h.isLocallyBounded_drift
+    h.predictable_volatility h.isLocallyBounded_volatility (h.adapted 0)
+  obtain ⟨β, hβ, -, hβe⟩ := IsLocallyBounded.exists_pathwiseSquareIntegrable
+    (σ := fun s ω ↦ b (s, ω)) h.isLocallyBounded_drift h.predictable_drift
+  obtain ⟨s, hs, hsb, hse⟩ := IsLocallyBounded.exists_pathwiseSquareIntegrable
+    (σ := fun s ω ↦ σ (s, ω)) h.isLocallyBounded_volatility h.predictable_volatility
+  have hsσ : ∀ᵐ ω ∂P, ∀ t, stochInt 𝓕 P W (Function.uncurry s) t ω = stochInt 𝓕 P W σ t ω :=
+    h.isIntegralOperator.ae_eq_of_indistinguishable (hs 0).predictable hsb
+      h.predictable_volatility h.isLocallyBounded_volatility (hse.mono fun ω h t _ ↦ h t)
+  refine ⟨Y, hY, hYc, ?_, fun T ↦ ?_⟩
+  · filter_upwards [h.eq_add, hYe] with ω h1 h2 t
+    rw [h1 t, h2 t]
+  · refine HasItoDifferential.of_eq (x := X 0) (h.adapted 0).measurable
+      ⟨β, (hβ T).predictable, fun ω ↦ ?_, hβe.mono fun ω h ↦ ae_of_all _ h⟩
+      (σ' := fun _ ↦ s) (fun _ ↦ hs T) (fun _ ↦ hse.mono fun ω h ↦ ae_of_all _ h) ?_
+    · have hm : Measurable fun t ↦ β t ω :=
+        ((hβ T).predictable.mono 𝓕.predictable_le_prod).measurable.comp measurable_prodMk_right
+      exact ((memLp_two_iff_integrable_sq hm.aestronglyMeasurable).2
+        ((hβ T).integrable_sq ω)).mono_exponent one_le_two
+    · filter_upwards [hYe, hsσ, h.isIntegralOperator.localItoMod_ae_eq h.brownian h.continuous
+        hsb (hs T)] with ω h1 h2 h3 t ht
+      rw [h1 t, Fintype.sum_unique, h3 t ht, h2 t]
+      rfl
 
 variable [IsProbabilityMeasure P] [SigmaFinite ν] [𝓕.IsComplete P]
 

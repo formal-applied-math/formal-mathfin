@@ -56,7 +56,7 @@ SABR model, digital call, far strikes, tail asymptotics, MSC 91G20, JEL G13
 @[expose] public section
 
 open MeasureTheory Filter Asymptotics
-open MathFinLib MathFinLib.Contracts MathFinLib.SABR MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.Contracts MathFinLib.SABR MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.Examples.FarStrikeDigital

@@ -55,7 +55,7 @@ MSC 91G20, MSC 60H05, JEL G13
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

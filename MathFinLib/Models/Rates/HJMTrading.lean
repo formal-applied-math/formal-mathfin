@@ -56,8 +56,7 @@ pricing measure, MSC 91G30, MSC 60H05, JEL G13
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ContinuousMarket MathFinLib.ItoIntegralL2 MathFinLib.WienerByParts
   MathFinLib.WienerIntegralL2
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
+open MathFinLib.FilteredIto (itoProcessCLM isBrownianFamily_natFiltration)
 open scoped NNReal
 
 namespace MathFinLib.HJM

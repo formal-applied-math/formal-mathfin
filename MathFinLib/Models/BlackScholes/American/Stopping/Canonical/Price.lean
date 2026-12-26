@@ -22,6 +22,7 @@ postulated.
 * `canonicalStockPrice`: the `Market.americanPrice` at strike `1`, rate `k`, dividend `h`,
   volatility `√2`, spot `S` and horizon `T : ℝ≥0`.
 * `canonicalPrice`: the same price at the spot `exp x`.
+* `canonicalSurface`: `canonicalPrice` read at a real time to expiry.
 
 ## Main results
 
@@ -56,6 +57,11 @@ noncomputable def canonicalStockPrice (k h S : ℝ) (T : ℝ≥0) : ℝ :=
 /-- The normalized American market price in log spot coordinates. -/
 noncomputable def canonicalPrice (k h x : ℝ) (T : ℝ≥0) : ℝ :=
   canonicalStockPrice k h (Real.exp x) T
+
+/-- The normalized price as a function of log spot and real time to expiry. The price is read at
+`t.toNNReal`, so a negative time is read as expiry. -/
+noncomputable abbrev canonicalSurface (k h x t : ℝ) : ℝ :=
+  canonicalPrice k h x t.toNNReal
 
 /-- The market price at any spot equals the Brownian stopping value. -/
 theorem canonicalStockPrice_eq_brownianUsualAmericanPut (k h S : ℝ) (T : ℝ≥0) :
@@ -149,9 +155,11 @@ theorem canonicalPrice_clamped_continuous {k h : ℝ} (hk : 0 ≤ k) :
 and verification arguments apply to it at strike `1`, volatility `Real.sqrt 2` and spot
 `Real.exp x`. -/
 theorem canonicalPrice_putEnvelope {k h : ℝ} (hk : 0 ≤ k) :
-    PutEnvelope (fun x t => canonicalPrice k h x t.toNNReal) where
+    PutEnvelope (canonicalSurface k h) where
   price_continuous := (canonicalPrice_clamped_continuous hk).continuousOn
-  initial x := by simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk x
+  initial x := by
+    change canonicalPrice k h x (0 : ℝ).toNNReal = putPayoff x
+    simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk x
   dominates x t _ := (canonicalPrice_bounds hk x t.toNNReal).1
   bounded x t _ := (canonicalPrice_bounds hk x t.toNNReal).2
 

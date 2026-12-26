@@ -67,15 +67,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-        MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
-        MathFinLib.FilteredIto.CommonRiemann MathFinLib.FilteredIto.CommonCovariation
 open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
@@ -805,7 +798,7 @@ lemma itoContinuousMod_zero_ae (hW : IsFilteredPreBrownian W ℱ μ) (T : ℝ≥
     (hWc : ∀ ω, Continuous fun u : ℝ≥0 ↦ W u ω) (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, itoContinuousMod T W φ 0 ω = 0 := by
   have h1 := itoContinuousMod_modification hW T hWc φ (zero_le : (0 : ℝ≥0) ≤ T)
-  rw [CommonProcessGeneral.itoProcessCLM_zero_time hW T φ] at h1
+  rw [itoProcessCLM_zero_time hW T φ] at h1
   filter_upwards [h1, Lp.coeFn_zero (E := ℝ) (p := 2) (μ := μ)] with ω e1 e2
   rw [e1, e2, Pi.zero_apply]
 
@@ -1217,6 +1210,4 @@ theorem ito_formula {ι : Type*} [Fintype ι] [DecidableEq ι]
   linear_combination key
 
 end Main
-
-end CommonIto
 end MathFinLib.FilteredIto

@@ -34,6 +34,8 @@ the null events at time zero, which the natural filtration does not contain.
 * `BlackScholes.portfolioValue_hedge`: the hedge is worth the call price.
 * `BlackScholes.europeanCall_isSelfFinancing`, `BlackScholes.europeanCall_admissible`: the hedge is
   self-financing and admissible on `[0, T]`.
+* `BlackScholes.europeanCall_isSelfFinancing_stockNumeraire`: the same holdings are self-financing
+  in the market with the stock as numéraire.
 * `BlackScholes.longStock_isSelfFinancing`: one share is self-financing and admissible, and its
   discounted value earns the premium of the stock.
 
@@ -53,7 +55,7 @@ MSC 91G20, MSC 60H05, JEL G13
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.ContinuousMarket
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 
@@ -102,7 +104,7 @@ theorem europeanCall_isSelfFinancing (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ�
         (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp)
     ac := Measure.AbsolutelyContinuous.rfl
     ac' := Measure.AbsolutelyContinuous.rfl
-    le_filtration := FilteredIto.CommonLift.natural_le hB }
+    le_filtration := FilteredIto.natural_le hB }
 
 /-- **One share of the stock.** Holding one share and nothing in the bank account is self-financing
 and, for a nonnegative spot, admissible. Its value in units of the bank account is the discounted
@@ -121,7 +123,7 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
         (fun _ ↦ hasItoDifferential_pathAssets hB hBcont T S_0 m σ) 0 fun _ ↦ 1
       ac := Measure.AbsolutelyContinuous.rfl
       ac' := Measure.AbsolutelyContinuous.rfl
-      le_filtration := FilteredIto.CommonLift.natural_le hB },
+      le_filtration := FilteredIto.natural_le hB },
     ⟨0, ae_of_all _ fun ω t _ ↦ ?_⟩, ?_⟩
   · simpa [portfolioValue, market] using
       div_nonneg (pathAssets_nonneg B hS₀ m σ t ω) (Real.exp_pos (r * t)).le
@@ -130,5 +132,24 @@ theorem longStock_isSelfFinancing (T : ℝ≥0) {S_0 : ℝ} (hS₀ : 0 ≤ S_0) 
       funext t ω
       exact deflated_market μ hB.measurable_eval S_0 m r σ t ω
     simpa only [h] using hasItoDifferential_pathAssets hB hBcont T S_0 (m - r) σ
+
+/-- **The hedge stays self-financing when the stock is the unit of account.** In the market with
+the stock as numéraire and the bank account as the traded asset, `ψ_t` units of the bank account
+and `Φ(d₁(S_t, T − t))` units of the numéraire are self-financing on `[0, T]`. -/
+theorem europeanCall_isSelfFinancing_stockNumeraire (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}
+    (hT : 0 < T) {S_0 K σ : ℝ} (hS₀ : 0 < S_0) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :
+    IsSelfFinancing
+      ((market μ hB.measurable_eval S_0 m r σ).exchangeNumeraire ()
+        fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)) (.singleton hB) T
+      (fun _ ↦ hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()))
+      (hedgeDelta K r σ T (pathAssets S_0 m σ B ())) := by
+  have h := (isSelfFinancing_exchangeNumeraire_iff (i₀ := ())
+    (M := market μ hB.measurable_eval S_0 m r σ) fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)).mpr
+    (europeanCall_isSelfFinancing hB hBcont h0 hT hS₀ hK hσ m r)
+  have e : Function.update (fun _ : Unit ↦ hedgeDelta K r σ T (pathAssets S_0 m σ B ())) ()
+      (hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()))
+      = fun _ ↦ hedgeBankUnits K r σ T (pathAssets S_0 m σ B ()) :=
+    funext fun _ ↦ Function.update_self ..
+  rwa [e] at h
 
 end MathFinLib.Contracts.BlackScholes

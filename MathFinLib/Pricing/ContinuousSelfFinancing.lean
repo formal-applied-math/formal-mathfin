@@ -58,7 +58,7 @@ JEL G13
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket
@@ -249,14 +249,15 @@ variable {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 m
 numéraire, as holdings in finitely many Itô prices, read with a noise of the market. The Brownian
 family has its own measure `μ` and its own filtration `ℱ`, so that the null events may be added to
 the information of the market, and so that the prices may be read under a pricing measure. The two
-are tied to the market: `μ` has the same null events as `M.P`, and `ℱ` contains the information of
-the market. -/
+are tied to the market up to the horizon: among the events known to the market at `T`, `μ` and
+`M.P` have the same null events, as a pricing measure does (`Market.IsPricingMeasure`), and `ℱ`
+contains the information of the market. -/
 structure IsSelfFinancing (M : Market ι Ω) (hB : IsBrownianFamily B ℱ μ) (T : ℝ≥0)
     (φ : ι → ℝ≥0 → Ω → ℝ) (ψ : ℝ≥0 → Ω → ℝ) : Prop
     extends IsSelfFinancingPortfolio hB T (fun k : Option ι ↦ k.elim M.numeraire M.asset)
       (fun k ↦ k.elim ψ φ) where
-  ac : μ ≪ M.P
-  ac' : M.P ≪ μ
+  ac : μ.trim (M.𝓕.le T) ≪ M.P.trim (M.𝓕.le T)
+  ac' : M.P.trim (M.𝓕.le T) ≪ μ.trim (M.𝓕.le T)
   le_filtration : M.𝓕 ≤ ℱ
 
 omit [Fintype ι] in

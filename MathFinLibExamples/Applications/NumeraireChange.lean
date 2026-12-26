@@ -47,8 +47,7 @@ numéraire, self-financing strategy, delta hedging, integrability, MSC 91G20, MS
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib MathFinLib.Contracts.BlackScholes MathFinLib.ContinuousMarket
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily isBrownianFamily_natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto (IsBrownianFamily isBrownianFamily_natFiltration timeMeasureT)
 open scoped NNReal
 
 namespace MathFinLib.Examples.NumeraireChange

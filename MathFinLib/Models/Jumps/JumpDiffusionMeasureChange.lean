@@ -74,6 +74,8 @@ law of the drivers for `Q` is given by its Laplace functional, not as a statemen
 ## Main results
 
 * `covariation_jumpDiffusion_ae_eq`: the covariation of two jump-diffusions with the same drivers.
+* `JumpDiffusionDrivers.isCompensator_compoundSum`: the compensator of a compound sum, and so of the
+  jump count.
 * `JumpDiffusionDrivers.isLocalMartingale_stoppedProcess_iff`,
   `JumpDiffusionDrivers.martingale_exp_iff`: when a jump-diffusion is a local martingale, and when
   its exponential is a martingale.
@@ -97,6 +99,8 @@ law of the drivers for `Q` is given by its Laplace functional, not as a statemen
 * [Cont and Tankov, *Financial Modelling with Jump Processes*][ContTankov2004]
 * [P. Protter, *Stochastic Integration and Differential Equations*][Protter2005], chapter III
 * [R. C. Merton, *Option pricing when underlying stock returns are discontinuous*][Merton1976]
+* [J. Jacod and A. N. Shiryaev, *Limit Theorems for Stochastic Processes*][JacodShiryaev2003],
+  chapter II, for compensators
 
 ## Tags
 
@@ -269,6 +273,24 @@ theorem martingale_sub_mean (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) {u : �
     ((integrable_map_measure aestronglyMeasurable_id hu.aemeasurable).2 hui)
   rwa [show ∫ x, x ∂(ν.map u) = ∫ x, u x ∂ν from
     integral_map hu.aemeasurable aestronglyMeasurable_id] at h1
+
+/-- **The compensator of a compound sum of the drivers.** For a measurable `u` with
+`∫ |u| dν < ∞` the deterministic process `Λ (∫ u dν) t` is the predictable compensator of
+`∑_{i < N_t} u (J_i)`. With `u = 1` it says that `Λ t` is the compensator of the count `N_t`. -/
+theorem isCompensator_compoundSum (h : JumpDiffusionDrivers P 𝓕 W N J Λ ν) {u : ℝ → ℝ}
+    (hu : Measurable u) (hui : Integrable u ν) :
+    IsCompensator 𝓕 P (fun t ω ↦ compoundSum (N t) (fun i ω ↦ u (J i ω)) ω)
+      (fun (t : ℝ≥0) _ ↦ Λ * (∫ x, u x ∂ν) * t) := by
+  have : IsProbabilityMeasure P := h.isProbabilityMeasure
+  have hA := isCadlagFiniteVariation_compoundSum h.poisson (h.stronglyAdapted_compoundSum hu)
+  have hB := isFiniteVariationProcess_const_mul_time (𝓕 := 𝓕) (Λ * ∫ x, u x ∂ν)
+  have h1 := h.martingale_sub_mean hu hui 0 0
+  simp only [zero_mul, zero_add] at h1
+  exact ⟨hB.toIsCadlagFiniteVariation,
+    StronglyAdapted.isStronglyPredictable_of_leftContinuous hB.adapted
+      fun ω _ ↦ (hB.continuous ω).continuousWithinAt,
+    ProbabilityTheory.Martingale.IsLocalMartingale h1
+      fun ω ↦ (hA.cadlag ω).sub (hB.continuous ω).isCadlag⟩
 
 /-- **When a jump-diffusion is a local martingale.** Let `𝓕` be complete, `u` measurable with `∫ |u|
 dν < ∞` and `T > 0`. Then `X_t = b t + σ W_t + ∑_{i < N_t} u (J_i)`, stopped at `T`, is a local

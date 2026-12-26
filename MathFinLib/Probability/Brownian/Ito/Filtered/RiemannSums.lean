@@ -43,18 +43,12 @@ Brownian motion, stochastic integration, MSC 60H05
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto (itoProcessCLM)
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonRiemann
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonContinuous
-        MathFinLib.FilteredIto.CommonLocality
-  MathFinLib.FilteredIto.CommonStopping
 open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
@@ -123,8 +117,8 @@ lemma measurable_frozenFactor (T : ℝ≥0) (n : ℕ)
     Measurable[ℱ.predictable] (frozenFactor T n w) := by
   unfold frozenFactor
   refine Finset.measurable_sum _ fun k _ => ?_
-  exact (CommonLocality.measurable_afterFactor (hw _)).sub
-    (CommonLocality.measurable_afterFactor ((hw _).mono (ℱ.mono (upart_mono T n
+  exact (measurable_afterFactor (hw _)).sub
+    (measurable_afterFactor ((hw _).mono (ℱ.mono (upart_mono T n
         (Nat.le_succ k))) le_rfl))
 
 omit mΩ in
@@ -220,7 +214,7 @@ lemma tendsto_frozenFactor (T : ℝ≥0) {w : ℝ≥0 → Ω → ℝ} {s : ℝ�
 noncomputable def frozenKernel (T : ℝ≥0) (n : ℕ)
     (w : ℝ≥0 → Ω → ℝ) (hw : ∀ t, Measurable[ℱ t] (w t)) (C : ℝ) (hC : ∀ t ω, |w t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
-  ∑ k ∈ Finset.range n, CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
+  ∑ k ∈ Finset.range n, smulAdapted T (unifPart T n k) (w (unifPart T n k))
     (hw _) C (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)
 
 omit [IsProbabilityMeasure μ] in
@@ -230,7 +224,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
     ⇑(frozenKernel T n w hw C hC φ) =ᵐ[trimMeasureT (μ := μ) T ℱ]
       fun p ↦ frozenFactor T n w p * φ p := by
   have hterm : ∀ k ∈ Finset.range n,
-      ⇑(CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
+      ⇑(smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
           (fun ω ↦ hC _ ω)
         (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))
       =ᵐ[trimMeasureT (μ := μ) T ℱ] fun p ↦
@@ -238,7 +232,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
           - MathFinLib.afterFactor (unifPart T n (k + 1)) (w (unifPart T n k)) p) * φ p := by
     intro k _
     have hmono := upart_mono T n (Nat.le_succ k)
-    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n k)
+    filter_upwards [coeFn_smulAdapted_afterFactor T (unifPart T n k)
       (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
       (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ),
       coeFn_bandRestrict_sub T (unifPart T n k) (unifPart T n (k + 1)) φ] with p h1 h2
@@ -251,7 +245,7 @@ lemma coeFn_frozenKernel (T : ℝ≥0) (n : ℕ)
     · have hb : ¬ unifPart T n (k + 1) < p.1 := fun hb => ha (lt_of_le_of_lt hmono hb)
       simp only [ha, hb, ite_false]; ring
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
-  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ CommonLocality.smulAdapted T
+  filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ smulAdapted T
       (unifPart T n k) (w (unifPart T n k)) (hw _) C (fun ω ↦ hC _ ω)
       (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)), hall] with p h1 h2
   rw [frozenKernel, h1, Finset.sum_apply, frozenFactor, Finset.sum_mul]
@@ -346,7 +340,7 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
           - itoProcessCLM hB T (unifPart T n k) φ ω) := by
   rw [← itoProcessCLM_terminal_eq hB T, frozenKernel, map_sum]
   have hterm : ∀ k ∈ Finset.range n,
-      (itoProcessCLM hB T T (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k))
+      (itoProcessCLM hB T T (smulAdapted T (unifPart T n k) (w (unifPart T n k))
         (hw _) C (fun ω ↦ hC _ ω)
         (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ)) : Ω → ℝ)
       =ᵐ[μ] fun ω ↦ w (unifPart T n k) ω *
@@ -361,7 +355,7 @@ theorem itoIntegralCLM_frozenKernel (T : ℝ≥0) (n : ℕ)
     rwa [min_eq_left hbT, min_eq_left (hab.trans hbT)] at h
   have hall := (Filter.eventually_all_finset (Finset.range n)).mpr hterm
   filter_upwards [Lp.coeFn_finsetSum (Finset.range n) (fun k ↦ itoProcessCLM hB T T
-      (CommonLocality.smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
+      (smulAdapted T (unifPart T n k) (w (unifPart T n k)) (hw _) C
         (fun ω ↦ hC _ ω) (bandRestrict T (unifPart T n k) (unifPart T n (k + 1)) φ))), hall]
     with ω h1 h2
   rw [h1, Finset.sum_apply]
@@ -416,6 +410,4 @@ theorem tendsto_riemannStieltjes (T : ℝ≥0)
       (itoIntegralCLM hB T (mulKernel T hwP hC φ)),
     frozenSum_eq_itoIntegral hB T n hBcont w hw C hC φ] with ω h1 h2
   rw [h1, Pi.sub_apply, ← h2]
-
-end CommonRiemann
 end MathFinLib.FilteredIto

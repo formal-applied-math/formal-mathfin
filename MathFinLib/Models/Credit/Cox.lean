@@ -201,9 +201,9 @@ section TimeVarying
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- The survival function of the time-varying-hazard model is the exponential
-of the (negative) cumulative hazard — `hazardSurvival` unfolds to it. -/
-private lemma hazardSurvival_eq_exp (h : ℝ → ℝ) (t : ℝ) :
-    hazardSurvival h t = rexp (-(cumHazard h t)) := rfl
+of the (negative) cumulative hazard — `survivalFromIntensity` unfolds to it. -/
+private lemma survivalFromIntensity_eq_exp (h : ℝ → ℝ) (t : ℝ) :
+    survivalFromIntensity h t = rexp (-(cumHazard h t)) := rfl
 
 /-- The cumulative hazard vanishes at 0. -/
 private lemma cumHazard_zero (h : ℝ → ℝ) : cumHazard h 0 = 0 := by
@@ -324,13 +324,13 @@ private theorem coxDefaultTime_cdfSet {h : ℝ → ℝ} (hh : Continuous h)
 /-- **The Cox survival identity, deterministic-intensity layer.** With `h`
 continuous, strictly positive, and `∫₀ᵗ h → ∞`, the default time built by
 inverting a unit-exponential clock through `Λ = cumHazard h` satisfies, for
-`t ≥ 0`, `P(τ > t) = e^{−Λ(t)} = hazardSurvival h t` — the first-arrival survival
+`t ≥ 0`, `P(τ > t) = e^{−Λ(t)} = survivalFromIntensity h t` — the first-arrival survival
 law at a deterministic time-varying intensity. -/
 theorem cox_survival_timeVarying {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s, 0 < h s)
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop)
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
     {t : ℝ} (ht : 0 ≤ t) :
-    μ {ω | coxDefaultTime h ξ ω > t} = ENNReal.ofReal (hazardSurvival h t) := by
+    μ {ω | coxDefaultTime h ξ ω > t} = ENNReal.ofReal (survivalFromIntensity h t) := by
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   have hΛt : 0 ≤ cumHazard h t := cumHazard_nonneg hpos ht
   rw [measure_congr (coxDefaultTime_survSet hh hpos hdiv hξmeas hξlaw t),
@@ -344,14 +344,14 @@ theorem cox_cdf_timeVarying {h : ℝ → ℝ} (hh : Continuous h) (hpos : ∀ s,
     (hdiv : Filter.Tendsto (cumHazard h) Filter.atTop Filter.atTop)
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
     {a : ℝ} (ha : 0 ≤ a) :
-    μ {ω | coxDefaultTime h ξ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a) := by
+    μ {ω | coxDefaultTime h ξ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a) := by
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   have hΛa : 0 ≤ cumHazard h a := cumHazard_nonneg hpos ha
   rw [measure_congr (coxDefaultTime_cdfSet hh hpos hdiv hξmeas hξlaw a),
     show {ω | ξ ω ≤ cumHazard h a} = ξ ⁻¹' Set.Iic (cumHazard h a) from rfl,
     ← Measure.map_apply hξmeas measurableSet_Iic, hξlaw, expClock_Iic hΛa,
     show ((1:ℝ≥0∞)) = ENNReal.ofReal 1 from ENNReal.ofReal_one.symm,
-    ← ENNReal.ofReal_sub 1 (le_of_lt (hazardSurvival_pos h a))]
+    ← ENNReal.ofReal_sub 1 (le_of_lt (survivalFromIntensity_pos h a))]
   rfl
 
 end TimeVarying
@@ -363,19 +363,19 @@ section CDSUpgrade
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
 /-- Continuity of the time-varying survival function (h continuous). -/
-private theorem hazardSurvival_continuous {h : ℝ → ℝ} (hh : Continuous h) :
-    Continuous (hazardSurvival h) :=
+private theorem survivalFromIntensity_continuous {h : ℝ → ℝ} (hh : Continuous h) :
+    Continuous (survivalFromIntensity h) :=
   (cumHazard_continuous hh).neg.rexp
 
 /-- The **risky annuity** (premium-leg kernel) under deterministic intensity
-`h`: `∫₀ᵀ e^{−rs} S(s) ds` with `S = hazardSurvival h`. -/
+`h`: `∫₀ᵀ e^{−rs} S(s) ds` with `S = survivalFromIntensity h`. -/
 noncomputable def cdsAnnuity (r : ℝ) (h : ℝ → ℝ) (T : ℝ) : ℝ :=
-  ∫ s in (0:ℝ)..T, rexp (-(r * s)) * hazardSurvival h s
+  ∫ s in (0:ℝ)..T, rexp (-(r * s)) * survivalFromIntensity h s
 
 /-- The **default-density integral** (protection-leg kernel) under
 deterministic intensity `h`: `∫₀ᵀ e^{−rs} h(s) S(s) ds`. -/
 noncomputable def cdsLosses (r : ℝ) (h : ℝ → ℝ) (T : ℝ) : ℝ :=
-  ∫ s in (0:ℝ)..T, rexp (-(r * s)) * h s * hazardSurvival h s
+  ∫ s in (0:ℝ)..T, rexp (-(r * s)) * h s * survivalFromIntensity h s
 
 /-- The **premium leg** at spread `c`. -/
 noncomputable def premiumLeg (c r : ℝ) (h : ℝ → ℝ) (T : ℝ) : ℝ := c * cdsAnnuity r h T
@@ -389,17 +389,17 @@ noncomputable def cdsFairSpreadTV (r : ℝ) (h : ℝ → ℝ) (R T : ℝ) : ℝ 
   (1 - R) * cdsLosses r h T / cdsAnnuity r h T
 
 /-- For continuous `h`, the risky annuity is positive for `T > 0` (discount ×
-survival is strictly positive; `S > 0` unconditionally by `hazardSurvival_pos`). -/
+survival is strictly positive; `S > 0` unconditionally by `survivalFromIntensity_pos`). -/
 theorem cdsAnnuity_pos {r : ℝ} {h : ℝ → ℝ} (hh : Continuous h) {T : ℝ} (hT : 0 < T) :
     0 < cdsAnnuity r h T := by
-  have hfc : ContinuousOn (fun s : ℝ ↦ rexp (-(r * s)) * hazardSurvival h s)
+  have hfc : ContinuousOn (fun s : ℝ ↦ rexp (-(r * s)) * survivalFromIntensity h s)
       (Set.Icc 0 T) :=
     (((continuous_const.mul continuous_id).neg.rexp).mul
-      (hazardSurvival_continuous hh)).continuousOn
+      (survivalFromIntensity_continuous hh)).continuousOn
   rw [cdsAnnuity]
   exact intervalIntegral.integral_pos hT hfc
-    (fun x _ ↦ mul_nonneg (le_of_lt (Real.exp_pos _)) (le_of_lt (hazardSurvival_pos h x)))
-    ⟨0, ⟨le_refl 0, hT.le⟩, by rw [hazardSurvival_at_zero]; norm_num⟩
+    (fun x _ ↦ mul_nonneg (le_of_lt (Real.exp_pos _)) (le_of_lt (survivalFromIntensity_pos h x)))
+    ⟨0, ⟨le_refl 0, hT.le⟩, by rw [survivalFromIntensity_zero]; norm_num⟩
 
 /-- **The default density integrates to the default probability** (pure
 calculus): `∫₀^a h·S = 1 − S(a)` — the antiderivative of `h·S` is `−S`. -/
@@ -415,7 +415,7 @@ theorem defaultDensity_antideriv {h : ℝ → ℝ} (hh : Continuous h) (a : ℝ)
         = h s * rexp (-(cumHazard h s)) := by ring
     rwa [h4] at h3
   have hint : IntervalIntegrable (fun s : ℝ ↦ h s * rexp (-(cumHazard h s))) volume 0 a :=
-    (hh.mul (hazardSurvival_continuous hh)).intervalIntegrable 0 a
+    (hh.mul (survivalFromIntensity_continuous hh)).intervalIntegrable 0 a
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ ↦ key s) hint, cumHazard_zero]
   norm_num [Real.exp_zero]
   ring
@@ -455,31 +455,32 @@ theorem cdsFairSpreadTV_balances {r : ℝ} {h : ℝ → ℝ} (hh : Continuous h)
   exact cdsFairSpread_TV_cash_flow_balance c R _ _ (ne_of_gt (cdsAnnuity_pos hh hT))
 
 /-- At constant intensity the time-varying annuity is the constant-intensity
-risky annuity (the survival curve specializes via `hazardSurvival_eq_const_survival`). -/
+risky annuity (the survival curve specializes via
+`survivalFromIntensity_const_eq_survivalProbability`). -/
 theorem cdsAnnuity_eq_riskyAnnuity (r lam T : ℝ) :
     cdsAnnuity r (fun _ ↦ lam) T = riskyAnnuity r lam T := by
-  have hpt : ∀ s : ℝ, rexp (-(r * s)) * hazardSurvival (fun _ ↦ lam) s
+  have hpt : ∀ s : ℝ, rexp (-(r * s)) * survivalFromIntensity (fun _ ↦ lam) s
       = rexp (-((r + lam) * s)) := by
     intro s
-    have hS : hazardSurvival (fun _ ↦ lam) s = rexp (-(lam * (s - 0))) := by
-      rw [hazardSurvival_eq_const_survival]
+    have hS : survivalFromIntensity (fun _ ↦ lam) s = rexp (-(lam * (s - 0))) := by
+      rw [survivalFromIntensity_const_eq_survivalProbability]
       rfl
     rw [hS, sub_zero, ← Real.exp_add]
     congr 1
     ring
   rw [cdsAnnuity, riskyAnnuity, intervalIntegral.integral_congr
-    (f := fun s : ℝ ↦ rexp (-(r * s)) * hazardSurvival (fun _ ↦ lam) s)
+    (f := fun s : ℝ ↦ rexp (-(r * s)) * survivalFromIntensity (fun _ ↦ lam) s)
     (g := fun s : ℝ ↦ rexp (-((r + lam) * s))) (fun s _ ↦ hpt s)]
 
 /-- At constant intensity the default-density integral is the hazard times the
 annuity — the constant-intensity protection-leg closed form. -/
 theorem cdsLosses_eq_riskyAnnuity_mul (r lam T : ℝ) :
     cdsLosses r (fun _ ↦ lam) T = lam * riskyAnnuity r lam T := by
-  have hpt : ∀ s : ℝ, rexp (-(r * s)) * (fun _ ↦ lam) s * hazardSurvival (fun _ ↦ lam) s
+  have hpt : ∀ s : ℝ, rexp (-(r * s)) * (fun _ ↦ lam) s * survivalFromIntensity (fun _ ↦ lam) s
       = lam * rexp (-((r + lam) * s)) := by
     intro s
-    have hS : hazardSurvival (fun _ ↦ lam) s = rexp (-(lam * (s - 0))) := by
-      rw [hazardSurvival_eq_const_survival]
+    have hS : survivalFromIntensity (fun _ ↦ lam) s = rexp (-(lam * (s - 0))) := by
+      rw [survivalFromIntensity_const_eq_survivalProbability]
       rfl
     rw [hS, sub_zero]
     change rexp (-(r * s)) * lam * rexp (-(lam * s)) = lam * rexp (-((r + lam) * s))
@@ -487,7 +488,7 @@ theorem cdsLosses_eq_riskyAnnuity_mul (r lam T : ℝ) :
     congr 1
     ring_nf
   rw [cdsLosses, riskyAnnuity, intervalIntegral.integral_congr
-    (f := fun s : ℝ ↦ rexp (-(r * s)) * (fun _ ↦ lam) s * hazardSurvival (fun _ ↦ lam) s)
+    (f := fun s : ℝ ↦ rexp (-(r * s)) * (fun _ ↦ lam) s * survivalFromIntensity (fun _ ↦ lam) s)
     (g := fun s : ℝ ↦ lam * rexp (-((r + lam) * s))) (fun s _ ↦ hpt s),
     intervalIntegral.integral_const_mul]
 
@@ -527,11 +528,11 @@ theorem cox_defaultProb_density {h : ℝ → ℝ} (hh : Continuous h) (hpos : �
     {ξ : Ω → ℝ} (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1)
     {a : ℝ} (ha : 0 ≤ a) :
     μ {ω | coxDefaultTime h ξ ω ≤ a}
-      = ENNReal.ofReal (∫ s in (0:ℝ)..a, h s * hazardSurvival h s) := by
+      = ENNReal.ofReal (∫ s in (0:ℝ)..a, h s * survivalFromIntensity h s) := by
   have : IsProbabilityMeasure (expMeasure 1) := isProbabilityMeasure_expMeasure one_pos
   rw [cox_cdf_timeVarying hh hpos hdiv hξmeas hξlaw ha,
     show ((1:ℝ≥0∞)) = ENNReal.ofReal 1 from ENNReal.ofReal_one.symm,
-    ← ENNReal.ofReal_sub 1 (le_of_lt (hazardSurvival_pos h a))]
+    ← ENNReal.ofReal_sub 1 (le_of_lt (survivalFromIntensity_pos h a))]
   congr 1
   exact (defaultDensity_antideriv hh a).symm
 

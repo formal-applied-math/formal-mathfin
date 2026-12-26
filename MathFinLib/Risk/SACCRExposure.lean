@@ -75,6 +75,7 @@ not part of the Basel formula; the theorem says which variance the formula compu
 
 * `saccrEAD_mono_rc`, `saccrEAD_mono_pfe`: `EAD` is monotone in `RC` and in `PFE` for `α ≥ 0`.
 * `saccrEAD_mono`: `EAD` is jointly monotone in `(RC, PFE)` for `α ≥ 0`.
+* `saccrEAD_netted_le_sum`: netting one position of each maturity bucket does not raise `EAD`.
 * `effNotionalPair_nonneg`: the aggregated notional is nonnegative.
 * `effNotionalPair_eq_abs_add_of_corr_one`: at `ρ = 1`, `effNotionalPair = |d₁ + d₂|`.
 * `effNotionalPair_eq_hypot_of_corr_zero`: at `ρ = 0`, `effNotionalPair = √(d₁² + d₂²)`.
@@ -317,5 +318,25 @@ theorem effNotionalIR_sq (D₁ D₂ D₃ : ℝ) :
     effNotionalIR D₁ D₂ D₃ ^ 2 =
       D₁ ^ 2 + D₂ ^ 2 + D₃ ^ 2 + 7 / 5 * D₁ * D₂ + 7 / 5 * D₂ * D₃ + 3 / 5 * D₁ * D₃ :=
   Real.sq_sqrt (effNotionalIR_radicand_nonneg D₁ D₂ D₃)
+
+/-! ## Netting in the exposure at default -/
+
+/-- **Netting three maturity buckets does not raise the exposure at default.** Take one position in
+each bucket, with market value `V i` and effective notional `D i`, an add-on equal to a factor
+`sf ≥ 0` times the effective notional, and `α ≥ 0`. The exposure at default of the netted hedging
+set, with replacement cost `max(∑ V, 0)` and effective notional `effNotionalIR`, is at most the sum
+of the exposures of the three positions taken separately, with replacement costs `max(V i, 0)` and
+effective notionals `|D i|`. -/
+theorem saccrEAD_netted_le_sum {α sf : ℝ} (hα : 0 ≤ α) (hsf : 0 ≤ sf) (V D : Fin 3 → ℝ) :
+    saccrEAD α (max (∑ i, V i) 0) (sf * effNotionalIR (D 0) (D 1) (D 2))
+      ≤ ∑ i, saccrEAD α (max (V i) 0) (sf * |D i|) := by
+  have hRC : max (∑ i, V i) 0 ≤ ∑ i, max (V i) 0 :=
+    max_le (Finset.sum_le_sum fun i _ ↦ le_max_left _ _)
+      (Finset.sum_nonneg fun i _ ↦ le_max_right _ _)
+  have hPFE : sf * effNotionalIR (D 0) (D 1) (D 2) ≤ ∑ i, sf * |D i| := by
+    rw [← Finset.mul_sum, Fin.sum_univ_three]
+    exact mul_le_mul_of_nonneg_left (effNotionalIR_le_abs_add _ _ _) hsf
+  refine (saccrEAD_mono hα hRC hPFE).trans_eq ?_
+  simp only [saccrEAD, Finset.mul_sum, Finset.sum_add_distrib, mul_add]
 
 end MathFinLib

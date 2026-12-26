@@ -35,6 +35,9 @@ not here.
 ## Main results
 
 * `FilteredIto.continuous_integral_transitionKernel_of_growth`: the joint continuity of `w`.
+* `FilteredIto.IsTangentFlow.hasFDerivAt_integral_transitionKernel`: for differentiable
+  coefficients and a differentiable Lipschitz `g`, the derivative of `x ↦ ∫ g d(transition
+  kernel)` through the linearised flow.
 * `FilteredIto.IsTwiceDifferentiableCoeff.exists_hasBoundedSpaceDerivs`: its derivatives in the
   state.
 
@@ -43,6 +46,8 @@ not here.
 * [A. Friedman, *Stochastic Differential Equations and Applications*, Volume 1][Friedman1975SDE],
   chapter 5
 * [P. E. Protter, *Stochastic Integration and Differential Equations*][Protter2005], §V.7
+* [H. Kunita, *Stochastic differential equations and stochastic flows of
+  diffeomorphisms*][Kunita1984], chapter II
 
 ## Tags
 
@@ -57,8 +62,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto
@@ -412,6 +416,30 @@ theorem continuous_integral_transitionKernel_of_growth (hc : IsLipschitzCoeff b 
     continuous_const) (isClosed_le continuous_const continuous_fst)).mono fun q _ ↦ ?_)
   exact le_total q.1 T
 
+/-- **The derivative of the transition expectation in the place of the start.** Let `X x` solve the
+equation with the coefficients from the time `s` on, from `x`, and let `Y x` be its derivative in
+`x`. For differentiable coefficients and a differentiable Lipschitz `g`, the map
+`x ↦ ∫ g d(transitionKernel s t x)` is differentiable, with derivative
+`∫ Dg(X x (t - s)) ∘ Y x (t - s) dμ`. -/
+theorem IsTangentFlow.hasFDerivAt_integral_transitionKernel {s : ℝ≥0}
+    {X : (ι → ℝ) → Ω → C(ℝ≥0, ι → ℝ)} {Y : (ι → ℝ) → Ω → C(ℝ≥0, (ι → ℝ) →L[ℝ] (ι → ℝ))}
+    (hY : IsTangentFlow hB (fun t ↦ b (s + t)) (fun t ↦ σ (s + t)) X Y)
+    (hX : ∀ x, SolvesSDE hB (fun t ↦ b (s + t)) (fun t ↦ σ (s + t)) (X x))
+    (hX0 : ∀ x, ∀ᵐ ω ∂μ, X x ω 0 = x) (hc : IsDifferentiableCoeff b σ)
+    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hg : Differentiable ℝ g) (hgL : LipschitzWith L g)
+    (t : ℝ≥0) (x : ι → ℝ) :
+    HasFDerivAt (fun y ↦ ∫ z, g z ∂transitionKernel hc.isLipschitzCoeff s t y)
+      (∫ ω, (fderiv ℝ g (X x ω (t - s))).comp (Y x ω (t - s)) ∂μ) x := by
+  have hc' : IsDifferentiableCoeff (fun t ↦ b (s + t)) fun t ↦ σ (s + t) :=
+    ⟨hc.isLipschitzCoeff.shift s, fun _ ↦ hc.differentiable_drift _,
+      fun _ ↦ hc.differentiable_diffusion _⟩
+  refine (hY.hasFDerivAt_integral_comp hX hX0 hc' hBc hgL (t - s) x
+    (.of_forall fun _ ↦ hg _)).2.congr_of_eventuallyEq (.of_forall fun y ↦ ?_)
+  dsimp only
+  rw [← (hX y).map_eq_transitionKernel hc.isLipschitzCoeff hBc (hX0 y) t]
+  exact integral_map ((ContinuousMap.measurable_eval _).comp (hX y).measurable).aemeasurable
+    hg.continuous.aestronglyMeasurable
+
 /-- **The mean of a function of the solution is `C²` in the start**, with bounds that hold for all
 starting times. If the coefficients have continuous derivatives of the orders one and two in the
 state, bounded on each `[0, T] × ℝ^ι`, and `g` has bounded continuous ones, then
@@ -479,7 +507,8 @@ theorem IsTwiceDifferentiableCoeff.exists_hasBoundedSpaceDerivs [DecidableEq ι]
           (he i)).trans (NNReal.coe_le_coe.2 (le_max_right _ _)) }⟩
   · rintro i ⟨s, x⟩ ⟨hs, -⟩
     have h1 := (hY s.toNNReal).hasLineDerivAt_integral_comp (hX' _) (hX0 _)
-      (hc.lateStart _).toIsDifferentiableCoeff hBc hgd hgL T x (Pi.single i 1)
+      (hc.lateStart _).toIsDifferentiableCoeff hBc hgL T x (Pi.single i 1)
+      (ae_of_all _ fun _ ↦ hgd _)
     simp only [← hw hs] at h1
     simpa [HasLineDerivAt] using h1
   · rintro i k ⟨s, x⟩ ⟨hs, -⟩

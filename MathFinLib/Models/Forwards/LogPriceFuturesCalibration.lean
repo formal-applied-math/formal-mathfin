@@ -164,14 +164,14 @@ variance, and the exponential moment cancels the convexity correction exactly:
 futures curve repriced. -/
 theorem expectedSpot_eq_futures (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ)
     (hL : ContDiff ℝ 1 L) (a s : ℝ) (ha : 0 < a) (𝕋 : ℝ≥0) :
-    ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω) ∂μ
+    ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) 𝕋 ω) ∂μ
       = Real.exp (L 𝕋) := by
-  have hlaw := HullWhite.shortRate_hasLaw_gaussian hB (levelTheta L a s) a s (L 0) ha 𝕋
+  have hlaw := HullWhite.shortRate_hasLaw_gaussian hB (levelTheta L a s) a s (L 0) ha.ne' 𝕋
   have hmom := integral_exp_mul_of_hasLaw_gaussianReal hlaw 1
   simp only [one_mul, mul_one, one_pow] at hmom
   rw [hmom, level_mean_eq_logFutures L hL a s ha.ne',
     Real.coe_toNNReal (vasicekSDEVariance s a (𝕋 : ℝ))
-      (vasicekSDEVariance_nonneg s ha 𝕋.coe_nonneg)]
+      (vasicekSDEVariance_nonneg s _ 𝕋.coe_nonneg)]
   congr 1
   simp only [calibLevel, vasicekSDEVariance]
   field_simp
@@ -189,13 +189,13 @@ identity needs the joint law of the spot and the bank account and is not formali
 here. -/
 theorem futures_repriced_by_forwardMeasure (hB : IsPreBrownianReal B μ) (L : ℝ → ℝ)
     (hL : ContDiff ℝ 1 L) (a s ρ : ℝ) (ha : 0 < a) (𝕋 : ℝ≥0) :
-    ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω)
+    ∫ ω, Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) 𝕋 ω)
         ∂(forwardMeasure μ (fun _ ↦ Real.exp (ρ * (𝕋 : ℝ))))
       = Real.exp (L 𝕋) := by
   have hM := expectedSpot_eq_futures hB L hL a s ha 𝕋
   have h := forwardMeasure_expected_spot (Q := μ)
     (S_0 := Real.exp (L 𝕋) * Real.exp (-(ρ * (𝕋 : ℝ)))) (r := ρ) (T := (𝕋 : ℝ))
-    (fun ω ↦ Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) ha 𝕋 ω))
+    (fun ω ↦ Real.exp (HullWhite.shortRate hB (levelTheta L a s) a s (L 0) 𝕋 ω))
     (by rw [integral_const_mul, hM, mul_comm])
   rwa [mul_assoc, Real.exp_neg, inv_mul_cancel₀ (Real.exp_ne_zero _), mul_one] at h
 

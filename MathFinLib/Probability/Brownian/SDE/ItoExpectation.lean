@@ -79,9 +79,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation condExp_sup_nulls)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -293,7 +291,7 @@ theorem HasItoDifferential.lintegral_comp_add_eq (h0 : nullsAlg mΩ μ ≤ ℱ 0
     hψ.continuous.measurable.comp ((hXa s).measurable.mono (ℱ.le s) le_rfl)
   refine ⟨hw, hψfin T le_rfl, hwp, ?_⟩
   obtain ⟨x, w', σ', hσ', hx, hw', hwi, hwe, -, he⟩ := hY
-  obtain ⟨M, hMc, hMa, hMl, hMe⟩ := CommonIto.exists_isLocalMartingale_sum_localItoMod h0
+  obtain ⟨M, hMc, hMa, hMl, hMe⟩ := FilteredIto.exists_isLocalMartingale_sum_localItoMod h0
     (fun j ↦ hB.filtered j) hBc hσ'
   let W (ω : Ω) : ℝ≥0∞ := ∫⁻ s in Ioc 0 T, ‖w s ω‖ₑ ∂timeMeasure
   have hWm : AEMeasurable W μ := hwp.aemeasurable_setLIntegral measurable_eNorm 0
@@ -816,7 +814,7 @@ theorem exists_martingale_sum_localItoMod (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hσ2 : ∀ j, ∫⁻ ω, ∫⁻ s in Ioc 0 T, ‖σ j s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞) :
     ∃ M : ℝ≥0 → Ω → ℝ, (∀ ω, Continuous fun t ↦ M t ω) ∧ Martingale M ℱ μ ∧
       ∀ᵐ ω ∂μ, ∀ t, M t ω = ∑ j, localItoMod (hB.filtered j) (hσ j) (min t T) ω := by
-  obtain ⟨M, hMc, hMa, hMl, hMe⟩ := CommonIto.exists_isLocalMartingale_sum_localItoMod h0
+  obtain ⟨M, hMc, hMa, hMl, hMe⟩ := FilteredIto.exists_isLocalMartingale_sum_localItoMod h0
     (fun j ↦ hB.filtered j) hBc hσ
   refine ⟨M, hMc, ?_, hMe⟩
   let N (j : J) (ω : Ω) : ℝ≥0∞ :=
@@ -871,9 +869,9 @@ theorem exists_localItoMod_eq_itoIntegralCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0) {W
     filter_upwards [ae_trimMeasureT_of_ae_ae hm hwe] with z h1 using h1.symm
   refine ⟨w, hw, ?_, ?_⟩
   · filter_upwards [localItoMod_eq_continuousMod hW hWc hw φ hφ,
-      CommonContinuous.itoContinuousMod_modification hW T hWc φ le_rfl]
+      FilteredIto.itoContinuousMod_modification hW T hWc φ le_rfl]
       with ω h1 h2
-    rw [h1 T le_rfl, h2, CommonProcessGeneral.itoProcessCLM_terminal_eq hW T φ]
+    rw [h1 T le_rfl, h2, FilteredIto.itoProcessCLM_terminal_eq hW T φ]
   · have hL : MemLp (Function.uncurry w) 2 (trimMeasureT (μ := μ) T ℱ) :=
       (memLp_congr_ae hφ).1 (Lp.memLp φ)
     have h1 := enorm_toLp_sq (f := Function.uncurry w) hw.predictable hL
@@ -923,7 +921,7 @@ theorem HasItoDifferential.exists_martingale (hBc : ∀ j ω, Continuous fun t �
   let W (ω : Ω) : ℝ≥0∞ := ∫⁻ s in Ioc 0 T, ‖a s ω‖ₑ ∂timeMeasure
   have hWm : AEMeasurable W μ := hX.drift.aemeasurable_setLIntegral measurable_eNorm 0
   obtain ⟨x, a', σ', hσ', -, -, hai, hae, -, he⟩ := hX
-  obtain ⟨M, -, hMa, hMl, hMe⟩ := CommonIto.exists_isLocalMartingale_sum_localItoMod le_sup_right
+  obtain ⟨M, -, hMa, hMl, hMe⟩ := FilteredIto.exists_isLocalMartingale_sum_localItoMod le_sup_right
     (fun j ↦ hB.nullAugmentation.filtered j) hBc hσ'
   have hM : ∀ᵐ ω ∂μ, ∀ s, M s ω = X (min s T) ω - X 0 ω - driftPath a' (min s T) ω := by
     filter_upwards [hMe, he, ae_all_iff.2 fun j ↦ localItoMod_zero_ae

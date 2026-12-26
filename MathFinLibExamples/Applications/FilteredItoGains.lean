@@ -33,8 +33,6 @@ namespace MathFinLib.Examples.FilteredItoGains
 
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib MathFinLib.FilteredIto
-open CommonNoise CommonIntegral CommonLift CommonPredictable CommonContinuous CommonIto
-  CommonOptional CommonCovariation
 open MathFinLib.ItoIntegralL2 (timeMeasure natFiltration stronglyAdapted_natFiltration)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal ENNReal

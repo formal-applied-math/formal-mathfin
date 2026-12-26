@@ -48,8 +48,7 @@ namespace MathFinLib.Examples.PutPricingEquation
 
 open MeasureTheory ProbabilityTheory Filter Topology Set MathFinLib
 open MathFinLib.AdaptedDrift (driftPath driftPath_const)
-open MathFinLib.FilteredIto.CommonIto (itoDriftND)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (itoDriftND IsBrownianFamily)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal Topology
 

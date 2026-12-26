@@ -7,6 +7,7 @@ module
 
 public import MathFinLib.Probability.Analysis.InnerApproximation
 public import MathFinLib.Probability.Martingales.CompletedFiltration
+public import MathFinLib.Probability.Martingales.ContinuousExit
 public import MathFinLib.Probability.Martingales.RightContinuousStopping
 public import BrownianMotion.Choquet.Debut
 public import Mathlib.Topology.Order.Cadlag
@@ -356,23 +357,12 @@ theorem measurableSet_lt_of_isCadlag [𝓗.IsRightContinuous] (hX : Adapted 𝓗
       {p : ℝ≥0 × Ω | a < X p.1 p.2} := by
   obtain ⟨S, hS, hSd⟩ := TopologicalSpace.exists_countable_dense ℝ≥0
   -- the first time from `q` on at which `X` exceeds `b`
-  let U (q : ℝ≥0) (b : ℚ) : Set (ℝ≥0 × Ω) := {p | q ≤ p.1 ∧ (b : ℝ) < X p.1 p.2}
-  let σ (q : ℝ≥0) (b : ℚ) : Ω → WithTop ℝ≥0 := debut (U q b) 0
+  let σ (q : ℝ≥0) (b : ℚ) : Ω → WithTop ℝ≥0 := hittingAfter X (Ioi (b : ℝ)) q
   -- the first time after it at which `X` is below `c`
   let L (q : ℝ≥0) (b c : ℚ) : Set (ℝ≥0 × Ω) := {p | σ q b p.2 < p.1 ∧ X p.1 p.2 < c}
   let τ (q : ℝ≥0) (b c : ℚ) : Ω → WithTop ℝ≥0 := debut (L q b c) 0
-  have hσ (q : ℝ≥0) (b : ℚ) : IsStoppingTime 𝓗 (σ q b) := by
-    refine isStoppingTime_debut_of_eventually (fun t ↦ ?_) fun t ω h ↦ ?_
-    · by_cases hq : q ≤ t
-      · have : {ω | (t, ω) ∈ U q b} = X t ⁻¹' Ioi (b : ℝ) := by
-          ext ω
-          exact and_iff_right hq
-        rw [this]
-        exact hX t measurableSet_Ioi
-      · simp only [U, mem_ofPred_eq, hq, false_and]
-        exact @MeasurableSet.empty _ (𝓗 t)
-    · filter_upwards [((hX' ω).isRightContinuous t).eventually_const_lt h.2, self_mem_nhdsWithin]
-        with r hr htr using ⟨h.1.trans (le_of_lt htr), hr⟩
+  have hσ (q : ℝ≥0) (b : ℚ) : IsStoppingTime 𝓗 (σ q b) :=
+    isStoppingTime_hittingAfter_of_open hX (fun ω ↦ (hX' ω).isRightContinuous) isOpen_Ioi q
   have hτ (q : ℝ≥0) (b c : ℚ) : IsStoppingTime 𝓗 (τ q b c) := by
     refine isStoppingTime_debut_of_eventually (fun t ↦ ?_) fun t ω h ↦ ?_
     · exact ((hσ q b).measurableSet_lt t).inter (hX t measurableSet_Iio)
@@ -398,7 +388,7 @@ theorem measurableSet_lt_of_isCadlag [𝓗.IsRightContinuous] (hX : Adapted 𝓗
       suffices H : ∃ q ∈ insert 0 S, ∃ b c : ℚ, (a < c ∧ (c : ℝ) < b) ∧ (b : ℝ) < X t ω ∧ q ≤ t ∧
           ∀ r : ℝ≥0, σ q b ω < r → r ≤ t → (c : ℝ) ≤ X r ω by
         obtain ⟨q, hq, b, c, hac, hb, hqt, hr⟩ := H
-        refine ⟨q, hq, b, c, hac, debut_le_of_mem zero_le ⟨hqt, hb⟩, ?_⟩
+        refine ⟨q, hq, b, c, hac, hittingAfter_le_of_mem hqt hb, ?_⟩
         obtain ⟨u, hu, hut⟩ := (nhdsGT_basis t).eventually_iff.1
           (((hX' ω).isRightContinuous t).eventually_const_lt (hac.2.trans hb))
         by_contra hτt
@@ -414,16 +404,16 @@ theorem measurableSet_lt_of_isCadlag [𝓗.IsRightContinuous] (hX : Adapted 𝓗
         obtain ⟨q, hq, hqt, hqr⟩ := hleft (hl.eventually_const_lt (hb.trans_le (min_le_left _ _)))
         have hbt := hb.trans_le (min_le_right _ _)
         refine ⟨q, hq, b, c, ⟨hac, hcb⟩, hbt, hqt, fun r hσr hrt ↦ hcb.le.trans ?_⟩
-        obtain ⟨r', hr', hqr', -⟩ := debut_lt_iff.1 hσr
+        obtain ⟨r', hr', -⟩ := hittingAfter_lt_iff.1 hσr
         rcases hrt.eq_or_lt with rfl | hrt
         · exact hbt.le
-        · exact (hqr r (hqr'.trans hr'.2.le) hrt).le
+        · exact (hqr r (hr'.1.trans hr'.2.le) hrt).le
       · obtain ⟨b, hab, hb⟩ := exists_rat_btwn h
         obtain ⟨c, hac, hcb⟩ := exists_rat_btwn hab
         obtain ⟨q, hq, hqt, hqr⟩ := hleft (hl.eventually_lt_const (hla.trans_lt hab))
         refine ⟨q, hq, b, c, ⟨hac, hcb⟩, hb, hqt, fun r hσr hrt ↦ ?_⟩
-        obtain ⟨r', hr', hqr', hbr'⟩ := debut_lt_iff.1 hσr
-        exact absurd hbr' (hqr r' hqr' (hr'.2.trans_le hrt)).not_gt
+        obtain ⟨r', hr', hbr'⟩ := hittingAfter_lt_iff.1 hσr
+        exact absurd hbr' (hqr r' hr'.1 (hr'.2.trans_le hrt)).not_gt
     · rintro ⟨q, -, b, c, hac, h1, h2⟩
       by_contra ha
       have hlt : ∀ᶠ r : ℝ≥0 in 𝓝[>] t, (r : WithTop ℝ≥0) < τ q b c ω :=

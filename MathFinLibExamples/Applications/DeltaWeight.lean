@@ -51,7 +51,7 @@ to Monte Carlo methods in finance* (1999), for weights of this kind. The contrac
 
 namespace MathFinLib.Examples.DeltaWeight
 
-open MathFinLib MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.FilteredIto
 open MathFinLib.BlackScholes.AmericanPut.Stopping (bsTerminal_eq_gbmValue)
 open MathFinLib.Contracts.BlackScholes (pathAssets)
 open MeasureTheory ProbabilityTheory

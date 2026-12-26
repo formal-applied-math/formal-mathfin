@@ -247,7 +247,7 @@ prices by integrating expected exposure against the default density. -/
 theorem valueOfDefaultLoss_prod_eq_density [IsProbabilityMeasure ν] [IsProbabilityMeasure μ]
     {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     {τ : Ω₂ → ℝ} (hτ : Measurable τ)
-    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (hazardSurvival h a))
+    (hcdf : ∀ a, 0 ≤ a → μ {ω | τ ω ≤ a} = 1 - ENNReal.ofReal (survivalFromIntensity h a))
     {D : ℝ → ℝ} (hD : Measurable D) {V : ℝ → Ω₁ → ℝ}
     (hV : Measurable (Function.uncurry V)) (T : ℝ≥0) (LGD : ℝ)
     (hint : Integrable

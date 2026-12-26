@@ -53,8 +53,8 @@ pricing measure, Brownian filtration, martingale representation, JEL G13, MSC 60
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM_terminal_eq itoProcessCLM_zero_time)
+open MathFinLib.FilteredIto (itoIntegralCLM itoProcessCLM_terminal_eq itoProcessCLM_zero_time
+  trimMeasureT)
 
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
@@ -66,7 +66,6 @@ open ItoLocalMartingale
 variable {Ω : Type*} {m : MeasurableSpace Ω} {μ Q : Measure Ω}
     [IsProbabilityMeasure μ] [IsProbabilityMeasure Q] {T : ℝ≥0}
 
-open FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 (natFiltration)
 open MarketCompletenessInPrice
 
@@ -88,7 +87,7 @@ theorem trim_eq_of_martingales_of_orthogonal_eq_zero
       φ = 0)
     (hQ : Q ≪ μ) (hm : ∀ j, Martingale (fun t ↦ X j (min t T)) (natFiltration hBmeas) Q) :
     Q.trim ((natFiltration hBmeas).le T) = μ.trim ((natFiltration hBmeas).le T) := by
-  have h : FilteredIto.CommonNoise.IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ :=
+  have h : FilteredIto.IsBrownianFamily (fun _ : Unit ↦ B) (natFiltration hBmeas) μ :=
     .singleton (hB.isFilteredPreBrownian hBmeas)
   refine trim_eq_of_vectorMartingales_of_orthogonal_eq_zero (hBmeas := fun _ ↦ hBmeas) h T
     (jointNatFiltration_of_unique (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas).symm (fun _ ↦ hBc) hx
@@ -128,7 +127,7 @@ theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
       (hℱ : ℱ = jointNatFiltration (B := fun _ : Unit ↦ B) fun _ ↦ hBmeas)
       (hW : IsFilteredPreBrownian B ℱ μ) (v : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ))
       (hv : ∀ᵐ z ∂(trimMeasureT (μ := μ) T ℱ), v z ≠ 0)
-      (hm' : Martingale (fun t ↦ vectorPrice (FilteredIto.CommonNoise.IsBrownianFamily.singleton
+      (hm' : Martingale (fun t ↦ vectorPrice (FilteredIto.IsBrownianFamily.singleton
         hW) T (fun _ _ ↦ v) (fun _ ↦ S₀) () (min t T)) ℱ Q) :
       Q.trim (ℱ.le T) = μ.trim (ℱ.le T) :=
     trim_eq_of_martingale_vectorPrice _ T _ _ hℱ (fun _ ↦ hBc)
@@ -137,10 +136,10 @@ theorem trim_eq_of_martingale_of_pricePath (hQ : Q ≪ μ)
   have hW := hB.isFilteredPreBrownian hBmeas
   refine key _ hunique.symm hW σ hσ ?_
   -- the market's price is a version of `S`
-  have hprice (t : ℝ≥0) : vectorPrice (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
+  have hprice (t : ℝ≥0) : vectorPrice (FilteredIto.IsBrownianFamily.singleton hW) T
       (fun _ _ ↦ σ) (fun _ ↦ S₀) () t =ᵐ[μ] pricePath
         (hB.isFilteredPreBrownian hBmeas) T S₀ σ t := by
-    filter_upwards [vectorPrice_ae_eq (FilteredIto.CommonNoise.IsBrownianFamily.singleton hW) T
+    filter_upwards [vectorPrice_ae_eq (FilteredIto.IsBrownianFamily.singleton hW) T
       (fun _ _ ↦ σ) (fun _ ↦ S₀) () t] with ω hω
     rw [hω, Finset.univ_unique, Finset.sum_singleton]
     rfl
@@ -154,7 +153,7 @@ omit hσ hs in
 in `L²(dt ⊗ μ)`, nonzero almost everywhere. Every `Q ≪ μ` under which `S`, stopped at `T`, is a
 martingale agrees with `μ` on the information at `T`. -/
 theorem trim_eq_of_martingale_of_hasItoDifferential {ψ : ℝ≥0 → Ω → ℝ}
-    (hS : HasItoDifferential (FilteredIto.CommonNoise.IsBrownianFamily.singleton
+    (hS : HasItoDifferential (FilteredIto.IsBrownianFamily.singleton
       (hB.isFilteredPreBrownian hBmeas)).nullAugmentation T S (fun _ _ ↦ 0) fun _ ↦ ψ)
     (hS0 : S 0 =ᵐ[μ] fun _ ↦ S₀)
     (hψ : MemLp (Function.uncurry ψ) 2 (trimMeasureT (μ := μ) T (natFiltration hBmeas)))

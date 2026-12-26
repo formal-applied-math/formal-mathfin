@@ -94,10 +94,9 @@ MSC 60G44, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP simpleAssemblyOfMeasure)
 namespace MathFinLib
 namespace PricingMeasureL2Density
 

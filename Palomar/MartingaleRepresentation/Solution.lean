@@ -13,7 +13,7 @@ public import MathFinLib.Probability.Brownian.MartingaleRepresentation
 The declarations of `Palomar.MartingaleRepresentation.Challenge`, repeated verbatim, discharged
 against the library. The Challenge's objects are the library's up to unfolding:
 `brownianFiltration` is `MathFinLib.ItoIntegralL2.natFiltration`, `integrandMeasure` is
-`MathFinLib.FilteredIto.CommonPredictable.trimMeasureT` at the natural filtration. The library's Itô
+`MathFinLib.FilteredIto.trimMeasureT` at the natural filtration. The library's Itô
 integral `itoIntegralCLM`, at the natural filtration, is an Itô integral in the Challenge's sense
 (`isItoIntegral_itoIntegralCLM`, by `itoSimple_iocSPT`), and it is the only one
 (`eq_itoIntegralCLM`, by `ext_rectangleIndicators`: the rectangles span a
@@ -25,10 +25,8 @@ dense subspace). The isometry is then `itoIntegralCLM_norm` and the representati
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (simpleAssemblyT iocSPT ae_simpleAssemblyT_iocSPT
-  ext_rectangleIndicators)
-open MathFinLib.FilteredIto.CommonL2 (itoSimple_iocSPT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm
+open MathFinLib.FilteredIto (simpleAssemblyT iocSPT ae_simpleAssemblyT_iocSPT
+  ext_rectangleIndicators itoSimple_iocSPT itoIntegralCLM itoIntegralCLM_norm
   itoIntegralCLM_simpleAssembly)
 open scoped NNReal
 

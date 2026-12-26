@@ -139,6 +139,53 @@ area. An unrelated call, a copied statement or an API test does not demonstrate 
 
 ## Review log
 
+## 2026-12-25 — corpus 1586, modules 1886 — the entries without a place on the tree, and the follow-ups of the review
+
+The branch carries out the follow-ups of the last two reviews (#1102) and gives a place on the tree to
+the corpus entries that had none, by a theorem that uses them or by folding them into the entry that
+contains them. It includes the LIBOR market model of Huishu Xue (#1340). Three reviewers split the
+eight lenses on the joined branch: prose, first principles and clarity; coherence, slop and register;
+inspired and beautiful mathematics, architecture and use. No statement is contradictory. The findings
+below were fixed on the branch unless they appear under next work.
+
+- **Inspired math.** Convex order on the line is the order of the call prices at a common mean. With
+  Strassen's theorem, two laws are the marginals of a martingale step exactly when the calls are
+  ordered (`exists_martingaleKernel_iff_callTransform_le`). The identity behind it had been proved for
+  Dupire's formula and used there only.
+- **Beautiful math.** The first default of independent names adds the hazard curves, whatever the
+  curves are. The entry had assumed exponential times. A callable convertible bond is worth the value of
+  the game between its holder and its issuer, with the two stopping rules named.
+- **Architectural ingenuity.** The verification theorems and the comparison of viscosity solutions speak
+  of one equation, so a smooth value is the only bounded viscosity solution. A stochastic Volterra
+  equation with a singular kernel has a solution, for Lipschitz coefficients. An intensity gives a
+  compensator, and the Snell envelope of a scheduled exercise has one.
+- **Coherence.** The survival curve had two definitions and has one, `survivalFromIntensity`. The log
+  contract had its own notion of Brownian motion, on real time and without independence; it uses
+  Mathlib's now. The namespaces `FilteredIto.Common…`, named after files that are gone, are one
+  namespace.
+- **First principles.** The ratios of performance ask for square-integrable returns. For others Mathlib's
+  variance is zero by convention, and their invariance would say nothing.
+- **Prose against statement.** The tree said that the LIBOR model prices every caplet by Black's formula;
+  the theorem asks for a positive variance and strike, and the tree says so. Weights on states were
+  called a pricing measure without being one. Two texts left out the condition under which the
+  convertible bond is a game.
+- **Zero slop.** Two parallel branches had changed one signature and one lemma's place, and the joined
+  tree did not compile; a reviewer found the first by reading. Every joined branch is compiled as a whole
+  before its review from now on.
+- **Credit.** The LIBOR files keep their author's commits and headers. A lemma of axknxla moved to a file
+  whose header names them. All folded entries were the maintainer's.
+
+### Next work in order
+
+1. Worked examples for execution, Volterra equations, Kou prices and the LIBOR model. [#1344]
+2. The Esscher tilt of a Kou law is a Kou law. [#1345]
+3. Volterra equations: more kernels, a random forcing, a shorter existence proof. [#1343]
+4. The LIBOR model as a market, and game options in a finite complete market. [#1349]
+5. Adapted schedules for the mean cost of execution, and the limit of the discrete optimum. [#1347]
+6. Netting any finite family of trades lowers the SA-CCR exposure. [#1346]
+7. Payoffs with a kink, stochastic Fubini at all times, local time continuous in the level. [#1348]
+8. Shared steps that still have two proofs, and general lemmas in model files. [#1342]
+
 ## 2026-12-25 — corpus 1584, modules 1870 — the clean-up of the calculus, and entries that prove their name
 
 The branch finishes the clean-up of the stochastic calculus and raises the standard of the corpus, the

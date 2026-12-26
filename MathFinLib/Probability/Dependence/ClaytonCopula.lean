@@ -40,6 +40,7 @@ positive value instead of the copula value `0` (`claytonCopulaFun_zero_coord` in
 * `isCopula_claytonCopula`: `claytonCopula θ` is a copula for `θ > 0`.
 * `claytonCopula_real_Iic`: its distribution function agrees with `claytonCopulaFun θ` on
   `(0, 1]²`.
+* `hasLowerTailDependence_claytonCopula`: its lower tail dependence is `2^{−1/θ}`.
 * `exists_isCopula_claytonCopulaFun`: some copula has distribution function `claytonCopulaFun θ`
   on `(0, 1]²`.
 
@@ -525,6 +526,17 @@ theorem claytonCopula_real_Iic (hθ : 0 < θ) (u : Fin 2 → ℝ) (hu : ∀ i, u
         · exact h.1
         · exact h.2]
   exact claytonCopula_mass hθ (hu 0).1 (hu 0).2 (hu 1).1 (hu 1).2
+
+/-- **Lower tail dependence of the Clayton copula**: for `θ > 0` the two names of
+`claytonCopula θ` have lower tail dependence `2^{−1/θ}`. -/
+theorem hasLowerTailDependence_claytonCopula (hθ : 0 < θ) :
+    HasLowerTailDependence (claytonCopula θ) 0 1 (2 ^ (-1 / θ)) := by
+  refine (tendsto_claytonCopulaFun_diag_div hθ).congr' ?_
+  filter_upwards [Ioo_mem_nhdsGT one_pos] with q hq
+  have h : {u : Fin 2 → ℝ | u 0 ≤ q ∧ u 1 ≤ q} = Iic fun _ ↦ q := by
+    ext u
+    simp [Pi.le_def, Fin.forall_fin_two]
+  rw [h, claytonCopula_real_Iic hθ _ fun _ ↦ ⟨hq.1, hq.2.le⟩]
 
 /-- Some copula has the Clayton distribution function: for `θ > 0` some copula on `Fin 2 → ℝ`
 has distribution function `claytonCopulaFun θ` on the nondegenerate square `(0, 1]²`. -/

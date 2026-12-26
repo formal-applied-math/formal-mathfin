@@ -55,9 +55,7 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure measurePreserving_add_left_timeMeasure)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonProcess
-  MathFinLib.FilteredIto.CommonProcessGeneral
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto.LocalIto
@@ -155,9 +153,9 @@ theorem itoSimpleProcess_iocSPT {a b : ℝ≥0} (hab : a ≤ b)
     (hbT : b ≤ T) {F : Set Ω} (hF : MeasurableSet[ℱ a] F) (t : ℝ≥0) :
     itoSimpleProcess B (iocSPT ℱ hab hbT hF).val t
       = F.indicator fun ω ↦ B (min b t) ω - B (min a t) ω := by
-  rw [← CommonL2.itoSimple_iocSPT (B := fun s ↦ B (min s t)) ℱ hab hbT hF]
+  rw [← itoSimple_iocSPT (B := fun s ↦ B (min s t)) ℱ hab hbT hF]
   funext ω
-  rw [itoSimpleProcess_apply, CommonL2.itoSimple_apply]
+  rw [itoSimpleProcess_apply, itoSimple_apply]
 
 /-- The integral of a composed kernel, at one time. -/
 theorem itoProcessCLM_composeKernel (hB : IsFilteredPreBrownian B ℱ μ)

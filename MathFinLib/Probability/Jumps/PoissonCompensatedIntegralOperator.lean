@@ -15,7 +15,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.SimpleIntegralL2
 # The compensated-Poisson integral operator on marked simple integrands
 
 The two linear maps out of the marked simple-integrand module `levySimpleModule`, mirroring the
-continuous `FilteredIto.CommonL2.itoAssembly` / `simpleAssembly`:
+continuous `FilteredIto.itoAssembly` / `simpleAssembly`:
 
 * `intAssembly : levySimpleModule N →ₗ[ℝ] Lp ℝ 2 P` — the elementary compensated integral
   `∑_b φ_b · Ñ(box b)`, viewed in `L²(P)`;

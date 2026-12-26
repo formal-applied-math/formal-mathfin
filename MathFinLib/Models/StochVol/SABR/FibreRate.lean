@@ -59,6 +59,8 @@ SABR model, tail asymptotics, supersolution, MSC 60J60, MSC 91G20
 
 namespace MathFinLib.SABR
 
+open MathFinLib.PowerDiffusion
+
 /-- The coefficient `(1 - β)² / (2 ν² T (1 - ρ²))` of `k²` in `-log P(F_T > f₀ eᵏ)`, for `ρ ≤ 0`.
 For `ρ > 0` the tail is heavier: the coefficient there is `(1 - β)² / (2 ν² T)` (Cao and Huang,
 Theorem 1.1). -/

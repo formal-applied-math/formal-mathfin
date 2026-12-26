@@ -68,7 +68,7 @@ Burkholder-Davis-Gundy inequality, MSC 91G10, MSC 60G44, JEL G11
 noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter Set
-open MathFinLib MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.FilteredIto
 open MathFinLib.FilteredIto.LocalIto MathFinLib.ContinuousMarket MathFinLib.Contracts.BlackScholes
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure timeMeasure_Ioc)
 open scoped NNReal ENNReal

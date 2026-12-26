@@ -59,7 +59,8 @@ identity as `rate_eq_neg_log_deriv` below.
 * `rate_eq_neg_log_deriv`: if `H` has derivative `H'(t)` at `t`, then
   `-d/dt log(exp(-H(t))) = H'(t)` at `t`. This is the universal
   "rate from quantity" recovery.
-* `survivalFromIntensity_zero`, `hasDerivAt_neg_log_survivalFromIntensity`: the survival of an
+* `survivalFromIntensity_zero`, `survivalFromIntensity_pos`,
+  `hasDerivAt_neg_log_survivalFromIntensity`: the survival of an
   intensity starts at `1` and the intensity is its negative log-derivative.
 * `constantRateFactor_self`, `constantRateFactor_pos`, `neg_log_constantRateFactor_div`: the
   constant-rate factor is `1` over no time, positive, and has yield (spread) equal to its rate;
@@ -127,15 +128,18 @@ lemma neg_log_constantRateFactor_div {r t T : ℝ} (htT : t < T) :
   exact mul_div_cancel_right₀ r (sub_ne_zero.mpr htT.ne')
 
 /-- **Survival from an intensity** `S(t) = exp(−∫₀ᵗ r(u) du)` — the domain-neutral
-survival function. The single definition shared by the actuarial survival
-(`Mortality.survivalFromForce`) and the credit survival
-(`FixedIncome.HazardCurve.hazardSurvival`): one calculus, two domains. -/
+survival function: a force of mortality in insurance, a hazard rate in credit. -/
 noncomputable def survivalFromIntensity (r : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-(cumulativeIntensity r t))
 
 /-- `S(0) = 1`: nothing accrues before time `0`. -/
 lemma survivalFromIntensity_zero (r : ℝ → ℝ) : survivalFromIntensity r 0 = 1 := by
   rw [survivalFromIntensity, cumulativeIntensity, integral_same, neg_zero, Real.exp_zero]
+
+/-- Survival from an intensity is positive, whatever the sign or the integrability of the
+intensity. -/
+lemma survivalFromIntensity_pos (r : ℝ → ℝ) (t : ℝ) : 0 < survivalFromIntensity r t :=
+  Real.exp_pos _
 
 /-- **The accumulated exponential at a constant rate**: `∫₀ᵗ e^{−κs} ds = (1 − e^{−κt})/κ` for
 `κ ≠ 0`, the discounted-annuity integral of a flat rate. The Vasicek coefficient `B`

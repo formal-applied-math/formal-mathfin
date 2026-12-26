@@ -48,15 +48,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonCovariation
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-        MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
-        MathFinLib.FilteredIto.CommonRiemann
 open MathFinLib (unifPart)
 open scoped NNReal ENNReal
 
@@ -122,7 +115,7 @@ lemma oneKernel_eq (T : ℝ≥0) :
   rw [h2]
   show (1 : ℝ) = ⇑(stepSP (zero_le : (0 : ℝ≥0) ≤ T) le_rfl (φ := fun _ ↦ (1 : ℝ))
       measurable_const (M := 1) (fun _ ↦ by simp) : TBoundedSP T ℱ).val p.1 p.2
-  rw [CommonLocality.coe_stepSP, Set.indicator_of_mem h3]
+  rw [coe_stepSP, Set.indicator_of_mem h3]
 
 /-- `∫₀ᵗ 1 dW = W_t − W_0`. -/
 theorem itoProcessCLM_oneKernel (hW : IsFilteredPreBrownian W ℱ μ) (T t : ℝ≥0) (htT : t ≤ T) :
@@ -145,7 +138,7 @@ noncomputable def defectKernel (T : ℝ≥0) (n j : ℕ)
     (h : ℝ≥0 → Ω → ℝ) (hha : ∀ t, Measurable[ℱ t] (h t)) (C : ℝ) (hhb : ∀ t ω, |h t ω| ≤ C)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ) :=
   bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) φ
-    - CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
+    - smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
         (fun ω ↦ hhb _ ω)
       (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T))
 
@@ -156,11 +149,11 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ)
       fun p ↦ bandInd (gridPt T n j) (gridPt T n (j + 1)) p.1 * (φ p - h (unifPart T n j) p.2) := by
   have hmono := upart_mono T n (Nat.le_succ j)
   have e1 := Lp.coeFn_sub (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) φ)
-      (CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
+      (smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
           (fun ω ↦ hhb _ ω)
         (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ := ℱ) T)))
   have e2 := coeFn_bandRestrict_sub T (unifPart T n j) (unifPart T n (j + 1)) φ
-  have e3 := CommonLocality.coeFn_smulAdapted_afterFactor T (unifPart T n j) (h
+  have e3 := coeFn_smulAdapted_afterFactor T (unifPart T n j) (h
       (unifPart T n j)) (hha _) C
       (fun ω ↦ hhb _ ω) (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ :=
             μ) (ℱ := ℱ) T))
@@ -169,7 +162,7 @@ lemma coeFn_defectKernel (T : ℝ≥0) (n j : ℕ)
   have e5 := coeFn_oneKernel (μ := μ) (ℱ := ℱ) T
   filter_upwards [e1, e2, e3, e4, e5] with p h1 h2 h3 h4 h5
   show ⇑(bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) φ
-    - CommonLocality.smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
+    - smulAdapted T (unifPart T n j) (h (unifPart T n j)) (hha _) C
         (fun ω ↦ hhb _ ω)
       (bandRestrict T (unifPart T n j) (unifPart T n (j + 1))
         (oneKernel (μ := μ) (ℱ := ℱ) T))) p = _
@@ -200,7 +193,7 @@ theorem itoIntegralCLM_defectKernel (hW : IsFilteredPreBrownian W ℱ μ)
   rw [min_eq_left hbT, min_eq_left haT, itoProcessCLM_terminal_eq] at hsm
   filter_upwards [Lp.coeFn_sub (itoIntegralCLM hW T
       (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) φ))
-      (itoIntegralCLM hW T (CommonLocality.smulAdapted T (unifPart T n j) (h
+      (itoIntegralCLM hW T (smulAdapted T (unifPart T n j) (h
           (unifPart T n j))
         (hha _) C (fun ω ↦ hhb _ ω)
         (bandRestrict T (unifPart T n j) (unifPart T n (j + 1)) (oneKernel (μ := μ) (ℱ :=
@@ -710,6 +703,4 @@ theorem tendsto_covariation_cross {B Z : ℝ≥0 → Ω → ℝ} (hP : IsBrownia
     rw [weightedCrossSum, sub_zero]
     congr 1
     exact Finset.sum_congr rfl fun j _ => by ring
-
-end CommonCovariation
 end MathFinLib.FilteredIto

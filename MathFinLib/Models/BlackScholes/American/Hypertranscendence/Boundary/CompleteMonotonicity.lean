@@ -9,7 +9,6 @@ public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickRange
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Balance.PickBoundary
 public import MathFinLib.Probability.Analysis.CompleteMonotonicity.PickExtension
-public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
 # Failure of complete monotonicity at low rates
@@ -24,7 +23,6 @@ gap above its perpetual value is completely monotone on a nonnegative tail.
 ## Main results
 
 * `realBoundaryGaps_not_completelyMonotoneFrom_lowRate`
-* `brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom`: the market statement.
 
 ## References
 
@@ -99,20 +97,6 @@ theorem realBoundaryGaps_not_completelyMonotoneFrom_lowRate (hk : 0 < k) (hh : 0
     (¬ CompletelyMonotoneFrom (realLogGap k h) T) ∧
     (¬ CompletelyMonotoneFrom (realStockGap k h) T) :=
   realBoundaryGaps_not_completelyMonotoneFrom hk hh hhk (pick_low_rate_uniform hk hh hsmall) hT
-
-/-- The normalized market boundary gaps above their perpetual levels both fail complete
-monotonicity on every nonnegative tail in the low-rate range. -/
-theorem brownianUsualMarketExerciseBoundary_gaps_not_completelyMonotoneFrom
-    (hk : 0 < k) (hh : 0 ≤ h) (hhk : h ≤ k) (hsmall : k ≤ 1 / 529) (hT : 0 ≤ T) :
-    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦
-      Real.log (brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal) -
-        Real.log (floorBoundary k h)) T) ∧
-    (¬ CompletelyMonotoneFrom (fun t : ℝ ↦
-      brownianUsualMarketExerciseBoundary 1 k h (Real.sqrt 2) t.toNNReal -
-        floorBoundary k h) T) := by
-  have h := realBoundaryGaps_not_completelyMonotoneFrom_lowRate hk hh hhk hsmall hT
-  unfold realLogGap realStockGap canonicalLogBoundary canonicalStockBoundary at h
-  simpa only [brownianUsualMarketExerciseBoundary_eq] using h
 
 end
 

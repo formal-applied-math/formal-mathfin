@@ -601,17 +601,12 @@ theorem marshallOlkin_firstToDefault_survival (hrate : ∀ i, 0 < rate i)
     P.real {ω | t < min (min (T 0 ω) (T 2 ω)) (min (T 1 ω) (T 2 ω))}
       = Real.exp (-((rate 0 + rate 1 + rate 2) * t)) := by
   have hset : {ω | t < min (min (T 0 ω) (T 2 ω)) (min (T 1 ω) (T 2 ω))}
-      = ⋂ i, T i ⁻¹' Ioi t := by
+      = {ω | t < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)} := by
     ext ω
-    simp only [mem_ofPred_eq, mem_iInter, mem_preimage, mem_Ioi, lt_min_iff]
-    constructor
-    · rintro ⟨⟨h0, h2⟩, h1, -⟩ i
-      fin_cases i
-      exacts [h0, h1, h2]
-    · intro h
-      exact ⟨⟨h 0, h 2⟩, h 1, h 2⟩
-  rw [hset, measureReal_iInter_Ioi_of_hasLaw_expMeasure hrate hT hind (fun _ ↦ t),
-    Fin.prod_univ_three, ← Real.exp_add, ← Real.exp_add, max_eq_left ht]
+    change t < min (min (T 0 ω) (T 2 ω)) (min (T 1 ω) (T 2 ω))
+      ↔ t < min (T 0 ω) (T 2 ω) ∧ t < min (T 1 ω) (T 2 ω)
+    exact lt_min_iff
+  rw [hset, marshallOlkin_survival hrate hT hind ht ht, max_self]
   congr 1
   ring
 

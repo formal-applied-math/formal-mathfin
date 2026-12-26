@@ -26,7 +26,7 @@ integral over `[0, T]`, almost surely. Everything below is derived from the repr
 
 * **The deterministic part** — `deterministic` is the particular solution
   `α(t) = e^{−κt}·(r₀ + ∫₀ᵗ e^{κs}·θ(s) ds)` with `α(0) = r₀`. The ODE lemma
-  `deterministic_solves_ODE` generalizes `vasicekDeterministic_solves_ODE`; constant `θ`
+  `deterministic_solves_ODE` generalizes `hasDerivAt_vasicekSDEMean`; constant `θ`
   reduces to Vasicek verbatim (`deterministic_const`); uniqueness of the ODE solution
   (`deterministic_eq_of_solves_ODE`) writes the deterministic part through any other
   solution `α` as `α(t) + (r₀ − α(0))·e^{−κt}` (`deterministic_eq_add_exp_of_solves_ODE`). It
@@ -82,7 +82,7 @@ reflection.
 * `deterministic_solves_ODE`, `deterministic_eq_of_solves_ODE`: for continuous `θ`, the
   deterministic part solves `α' = θ − κα`, and any everywhere-differentiable solution `α` of that
   ODE coincides with `deterministic θ κ (α 0)`.
-* `shortRate_hasLaw_gaussian`: for `κ > 0`, the integrated short rate at time `t` has the
+* `shortRate_hasLaw_gaussian`: for `κ ≠ 0`, the short rate at time `t` has the
   Gaussian law with mean `deterministic θ κ r₀ t` and the Vasicek variance.
 * `bondPrice_eq`, `bondPrice_affine`: for `κ > 0`, `𝔼[exp(−integratedRate T)]` equals
   `exp(−integratedMean T + σ²·vasicekBondV κ T/2)`, which for continuous `θ` is the affine form
@@ -167,38 +167,24 @@ lemma integral_exp_pos_const (Θ κ t : ℝ) (hκ : κ ≠ 0) :
   field_simp
 
 /-- **Constant θ reduces to Vasicek**: `deterministic (fun _ ↦ Θ) κ r₀ t =
-vasicekDeterministic r₀ (Θ/κ) κ t` — the HW drift `Θ − κr` is Vasicek's
-`κ(θ_v − r)` with `θ_v = Θ/κ`, so every proved Vasicek result transfers. -/
+vasicekSDEMean r₀ (Θ/κ) κ t` — the HW drift `Θ − κr` is Vasicek's `κ(θ_v − r)` with long-run mean
+`θ_v = Θ/κ`, not `Θ`. -/
 lemma deterministic_const (Θ κ r₀ t : ℝ) (hκ : κ ≠ 0) :
-    deterministic (fun _ ↦ Θ) κ r₀ t = vasicekDeterministic r₀ (Θ / κ) κ t := by
+    deterministic (fun _ ↦ Θ) κ r₀ t = vasicekSDEMean r₀ (Θ / κ) κ t := by
   have hint : ∫ s in (0 : ℝ)..t, Real.exp (κ * s) * Θ
       = Θ * (Real.exp (κ * t) - 1) / κ := integral_exp_pos_const Θ κ t hκ
   have hexpmul : Real.exp (-(κ * t)) * Real.exp (κ * t) = 1 := by
     rw [← Real.exp_add]; simp
-  simp only [deterministic, hint, vasicekDeterministic]
+  simp only [deterministic, hint, vasicekSDEMean]
   field_simp [hexpmul]
   linear_combination Θ * hexpmul
 
-/-- **Vasicek's closed form for constant θ**: `deterministic (fun _ ↦ Θ) κ r₀ t
-= Θ/κ + (r₀ − Θ/κ)·e^{−κt}` — the mean-reversion solution to level `θ_v = Θ/κ`
-in explicit form (reached through the bridge `deterministic_const`;
-`vasicekDeterministic`'s definition body): constant HW forcing `Θ` is Vasicek
-with long-run mean `Θ/κ` — *not* HW forcing `Θ/κ`, which would be Vasicek with
-mean `Θ/κ²`. -/
-theorem deterministic_const_closed_form (Θ κ r₀ t : ℝ) (hκ : κ ≠ 0) :
-    deterministic (fun _ ↦ Θ) κ r₀ t = Θ / κ + (r₀ - Θ / κ) * Real.exp (-(κ * t)) := by
-  rw [deterministic_const Θ κ r₀ t hκ]
-  rfl
-
-/-- **Mean reversion for constant θ**: the deterministic part tends to `Θ/κ`,
-mirroring `vasicekDeterministic_tendsto_mean`. -/
+/-- **Mean reversion for constant θ**: the deterministic part tends to `Θ/κ`
+(`tendsto_vasicekSDEMean_atTop`). -/
 theorem deterministic_const_tendsto (Θ κ r₀ : ℝ) (hκ : 0 < κ) :
     Filter.Tendsto (deterministic (fun _ ↦ Θ) κ r₀) Filter.atTop (nhds (Θ / κ)) := by
-  have h : deterministic (fun _ ↦ Θ) κ r₀ = vasicekDeterministic r₀ (Θ / κ) κ := by
-    funext t
-    exact deterministic_const Θ κ r₀ t hκ.ne'
-  rw [h]
-  exact vasicekDeterministic_tendsto_mean r₀ (Θ / κ) κ hκ
+  rw [funext fun t ↦ deterministic_const Θ κ r₀ t hκ.ne']
+  exact tendsto_vasicekSDEMean_atTop r₀ (Θ / κ) hκ
 
 /-- Linearity of the particular solution in the initial condition: raising the
 initial rate by `a` shifts `α(t)` by `a·e^{−κt}` for every `t`. -/
@@ -276,16 +262,16 @@ Vasicek `ouKernelLp` reused verbatim. At each time it is almost surely the path 
 the HW SDE (`Rates.shortRate_ae_eq_gaussRatePath` and
 `Rates.isScalarSDESolution_gaussRatePath`, in `GaussianShortRateSDE.lean`). -/
 noncomputable def shortRate (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
-    (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) : ℝ :=
+    (κ σ r₀ : ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   deterministic θ κ r₀ (t : ℝ)
-    + σ * (wienerIntegralLp B hB t (ouKernelLp κ hκ.le t) ω)
+    + σ * (wienerIntegralLp B hB t (ouKernelLp κ t) ω)
 
 /-- **The HW short rate is Gaussian**: `r_t ~ N(α(t), σ²(1 − e^{−2κt})/(2κ))` —
 θ(t) shifted the mean and left the Vasicek variance untouched: the zero-mean Vasicek law
 (`vasicekShortRate_hasLaw_gaussian` at `r₀ = θ = 0`) shifted by `α(t)`. -/
 theorem shortRate_hasLaw_gaussian (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
-    (κ σ r₀ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    HasLaw (shortRate hB θ κ σ r₀ hκ t)
+    (κ σ r₀ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) :
+    HasLaw (shortRate hB θ κ σ r₀ t)
       (gaussianReal (deterministic θ κ r₀ (t : ℝ))
         ((vasicekSDEVariance σ κ (t : ℝ)).toNNReal)) μ := by
   unfold shortRate
@@ -592,9 +578,9 @@ contributes zero: `shortRate_hasLaw_gaussian` +
 `integral_id_gaussianReal`). -/
 theorem calibMean_eq_forward (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) hκ t ω ∂μ
+    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) t ω ∂μ
       = f0 (t : ℝ) + (σ ^ 2 / (2 * κ ^ 2)) * (1 - Real.exp (-(κ * (t : ℝ)))) ^ 2 := by
-  have hlaw := shortRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ t
+  have hlaw := shortRate_hasLaw_gaussian hB (theta f0 κ σ) κ σ (f0 0) hκ.ne' t
   rw [hlaw.integral_eq, integral_id_gaussianReal,
     calibMean f0 hf0 κ σ hκ (t : ℝ)]
 

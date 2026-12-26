@@ -94,7 +94,7 @@ theorem mgf_id_noncentralChiSquaredMeasure (hδ : 0 < δ) (lam : ℝ≥0) {t : �
     ring
   have hgamma {a : ℝ} (ha : 0 < a) :
       ∫ x, rexp (t * x) ∂gammaMeasure a (1 / 2) = (1 - 2 * t)⁻¹ ^ a := by
-    rw [integral_exp_mul_gammaMeasure ha hr ht, hM]
+    exact (mgf_id_gammaMeasure ha hr ht).trans (by rw [hM])
   have hcomp (n : ℕ) : ∫⁻ x, ENNReal.ofReal (rexp (t * x)) ∂gammaMeasure (δ / 2 + n) (1 / 2)
       = ENNReal.ofReal ((1 - 2 * t)⁻¹ ^ (δ / 2) * (1 - 2 * t)⁻¹ ^ n) := by
     have h := hgamma (a := δ / 2 + n) (by positivity)

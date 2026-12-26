@@ -54,12 +54,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonOptional
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonProcessGeneral
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonStopping
 open scoped NNReal ENNReal MeasureTheory.Filtration
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -344,6 +340,4 @@ theorem exists_bounded_integral (hB : IsFilteredPreBrownian B ℱ μ)
   · filter_upwards [hu n, hc, h0] with ω hw hω hz
     rw [hw]
     exact le_of_le_ratExitTime (g := Y) hω (show Y 0 ω < n by simp [Y, hz, hn]) le_rfl
-
-end CommonOptional
 end MathFinLib.FilteredIto

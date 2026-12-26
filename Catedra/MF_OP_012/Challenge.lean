@@ -36,7 +36,7 @@ limits starts at the value of the solution at time zero.
 @[expose] public section
 
 open MeasureTheory Set MathFinLib
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped ENNReal NNReal
 
 /-- **MF-OP-012: the Zakai equation of a singularly controlled signal has at most one solution**

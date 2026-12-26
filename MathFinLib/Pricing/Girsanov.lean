@@ -71,7 +71,7 @@ equivalent martingale measure, Doléans exponential, JEL G13, MSC 91G20, MSC 60G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT)
 
 namespace MathFinLib
 
@@ -161,7 +161,6 @@ theorem bs_discounted_isEMM
 section Novikov
 
 open Filter Topology
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open ItoIntegralL2 ItoIsometryAdapted ItoIntegralBrownian
   ItoIntegralRiemannBridge SimpleDoleansMoments
 

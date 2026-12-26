@@ -52,7 +52,7 @@ namespace MathFinLib.Cox
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.AdaptedDrift MathFinLib.Rates
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

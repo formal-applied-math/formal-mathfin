@@ -24,16 +24,13 @@ integrable the term-structure of credit spreads is the time-averaged hazard:
 ## Main definitions
 
 * `cumHazard`: the cumulative hazard `H(t) = ∫₀^t h(u) du` of a deterministic hazard function `h`.
-* `hazardSurvival`: the survival probability `S(t) = exp(-H(t))` under a time-varying hazard.
 
 ## Main results
 
-* `hazardSurvival_at_zero`: `S(0) = 1`.
-* `hazardSurvival_pos`: positive.
-* `cumHazard_const`, `hazardSurvival_const`: `H(t) = h₀ · t` and `S(t) = exp(-h₀ t)` for constant
-  `h`.
+* `cumHazard_const`, `survivalFromIntensity_const_exp`: `H(t) = h₀ · t` and
+  `S(t) = exp(-h₀ t)` for constant `h`.
 * `tendsto_cumHazard_const`: a positive constant hazard accumulates without bound.
-* `hazardSurvival_eq_const_survival`: matches `survivalProbability` for
+* `survivalFromIntensity_const_eq_survivalProbability`: matches `survivalProbability` for
   constant `h`.
 * `creditSpread_eq_time_avg_hazard`: `c(T) = H(T) / T`.
 
@@ -58,30 +55,6 @@ function `h`. -/
 noncomputable def cumHazard (h : ℝ → ℝ) (t : ℝ) : ℝ :=
   cumulativeIntensity h t
 
-/-- Survival probability with time-varying hazard `S(t) = exp(-H(t))` — the credit
-instance of the shared `survivalFromIntensity` (`Probability/Analysis/ExponentialDiscount`).
-The same calculus as `Actuarial.survivalFromForce`. -/
-noncomputable def hazardSurvival (h : ℝ → ℝ) (t : ℝ) : ℝ :=
-  survivalFromIntensity h t
-
-/-- `S(0) = 1`. -/
-lemma hazardSurvival_at_zero (h : ℝ → ℝ) : hazardSurvival h 0 = 1 :=
-  survivalFromIntensity_zero h
-
-/-- Hazard survival is strictly positive, whatever the sign or the integrability of the
-hazard. -/
-lemma hazardSurvival_pos (h : ℝ → ℝ) (t : ℝ) : 0 < hazardSurvival h t :=
-  Real.exp_pos _
-
-/-- **Hazard intensity as the negative log-derivative of survival** — the
-recovery direction `h(t) = −d/dt log S(t)`: for continuous `h`, the credit instance of
-`hasDerivAt_neg_log_survivalFromIntensity`, as `force_eq_neg_log_deriv_survival` in
-`Insurance/Mortality.lean` is the actuarial one. -/
-theorem hazard_eq_neg_log_deriv_survival {h : ℝ → ℝ} (t : ℝ)
-    (hh : Continuous h) :
-    HasDerivAt (fun s ↦ -(Real.log (hazardSurvival h s))) (h t) t :=
-  hasDerivAt_neg_log_survivalFromIntensity hh t
-
 /-- For a constant hazard `h_0`, `H(t) = h_0 · t`. -/
 lemma cumHazard_const (h_0 t : ℝ) :
     cumHazard (fun _ ↦ h_0) t = h_0 * t := by
@@ -96,24 +69,24 @@ lemma tendsto_cumHazard_const {h_0 : ℝ} (h : 0 < h_0) :
   exact Filter.tendsto_id.const_mul_atTop h
 
 /-- Survival at a constant hazard is exponential: `S(t) = exp(-h_0 t)`. -/
-lemma hazardSurvival_const (h_0 t : ℝ) :
-    hazardSurvival (fun _ ↦ h_0) t = Real.exp (-(h_0 * t)) := by
+lemma survivalFromIntensity_const_exp (h_0 t : ℝ) :
+    survivalFromIntensity (fun _ ↦ h_0) t = Real.exp (-(h_0 * t)) := by
   rw [← cumHazard_const h_0 t]
   rfl
 
 /-- The time-varying model collapses to the constant-hazard `survivalProbability`
 under `t = 0` and constant hazard. -/
-lemma hazardSurvival_eq_const_survival (h_0 T : ℝ) :
-    hazardSurvival (fun _ ↦ h_0) T = survivalProbability h_0 0 T := by
-  unfold hazardSurvival survivalFromIntensity survivalProbability constantRateFactor
+lemma survivalFromIntensity_const_eq_survivalProbability (h_0 T : ℝ) :
+    survivalFromIntensity (fun _ ↦ h_0) T = survivalProbability h_0 0 T := by
+  unfold survivalFromIntensity survivalProbability constantRateFactor
   rw [show cumulativeIntensity (fun _ ↦ h_0) T = h_0 * T from cumHazard_const h_0 T]
   congr 1; ring
 
 /-- **Credit spread as time-averaged hazard**: for `T > 0`,
 `c(T) = -log(S(T)) / T = H(T) / T = (1/T) · ∫₀^T h(u) du`. -/
 lemma creditSpread_eq_time_avg_hazard {h : ℝ → ℝ} {T : ℝ} (_hT : 0 < T) :
-    -Real.log (hazardSurvival h T) / T = cumHazard h T / T := by
-  unfold hazardSurvival survivalFromIntensity cumHazard
+    -Real.log (survivalFromIntensity h T) / T = cumHazard h T / T := by
+  unfold survivalFromIntensity cumHazard
   rw [Real.log_exp, neg_neg]
 
 end MathFinLib

@@ -52,7 +52,6 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open TopologicalSpace (denseSeq denseRange_denseSeq)
-open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 universe u v w

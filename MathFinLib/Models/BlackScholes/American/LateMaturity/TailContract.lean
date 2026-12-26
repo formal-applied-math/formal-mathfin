@@ -39,7 +39,7 @@ open scoped Topology ContDiff
 /-- The stopping solution with its positive-time boundary extended to the
 right expiry limit, in the regime where the dividend exceeds the rate. -/
 theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
-    TailSolution k h (fun x t => canonicalPrice k h x t.toNNReal) (rightBoundary k h) := by
+    TailSolution k h (canonicalSurface k h) (rightBoundary k h) := by
   have hh := (hk.trans hkh).le
   have hcontinue (x t : ℝ) (ht : 0 < t) (hx : rightBoundary k h t < x) :
       putPayoff x < canonicalPrice k h x t.toNNReal := by
@@ -57,6 +57,7 @@ theorem canonicalPrice_tailSolution {k h : ℝ} (hk : 0 < k) (hkh : k < h) :
     price_smooth := (canonicalPrice_contDiffOn hk.le).mono
       (fun z hz => ⟨hz.1, hcontinue z.1 z.2 hz.1 hz.2⟩)
     initial := fun x => by
+      change canonicalPrice k h x (0 : ℝ).toNNReal = putPayoff x
       simpa only [Real.toNNReal_zero] using canonicalPrice_initial hk.le x
     dominates := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).1
     bounded := fun x t _ => (canonicalPrice_bounds hk.le x t.toNNReal).2

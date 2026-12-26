@@ -42,7 +42,7 @@ Itô formula, infinitesimal generator, product rule, chain rule, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open Filter Topology
 
@@ -230,4 +230,4 @@ theorem log_comp (hg : HasIto A S g x d n) (h0 : 0 < g x) :
   · ring
 
 end HasIto
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

@@ -36,9 +36,8 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonPredictable
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -59,24 +58,24 @@ theorem IsBrownianFamily.itoIntegralCLM_linearCombination {J : Type*} [Fintype J
     simp only [Function.comp_apply, FunLike.coe_sum, Finset.sum_apply,
       FunLike.coe_smul, Pi.smul_apply, itoIntegralCLM_simpleAssembly]
     have hsimple (ω : Ω) :
-        CommonL2.itoSimple (fun t ω ↦ ∑ j, c j * B j t ω) V.val ω
-          = ∑ j, c j * CommonL2.itoSimple (B j) V.val ω := by
-      simp only [CommonL2.itoSimple, Finsupp.sum, Finset.mul_sum]
+        itoSimple (fun t ω ↦ ∑ j, c j * B j t ω) V.val ω
+          = ∑ j, c j * itoSimple (B j) V.val ω := by
+      simp only [itoSimple, Finsupp.sum, Finset.mul_sum]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun p _ ↦ ?_
       rw [← Finset.sum_sub_distrib, Finset.mul_sum]
       exact Finset.sum_congr rfl fun j _ ↦ by ring
     refine Lp.ext ?_
     have hterm : ∀ᵐ ω ∂μ, ∀ j,
-        (c j • CommonL2.itoSimpleLp (h.filtered j) V.val) ω
-          = c j * CommonL2.itoSimple (B j) V.val ω := by
+        (c j • itoSimpleLp (h.filtered j) V.val) ω
+          = c j * itoSimple (B j) V.val ω := by
       refine ae_all_iff.mpr fun j ↦ ?_
-      filter_upwards [Lp.coeFn_smul (c j) (CommonL2.itoSimpleLp (h.filtered j) V.val),
-        (CommonL2.memLp_itoSimple (h.filtered j) V.val).coeFn_toLp] with ω h1 h2
+      filter_upwards [Lp.coeFn_smul (c j) (itoSimpleLp (h.filtered j) V.val),
+        (memLp_itoSimple (h.filtered j) V.val).coeFn_toLp] with ω h1 h2
       rw [h1, Pi.smul_apply, smul_eq_mul]
       exact congrArg _ h2
-    filter_upwards [(CommonL2.memLp_itoSimple (h.linearCombination c hc) V.val).coeFn_toLp, hterm,
-      Lp.coeFn_finsetSum Finset.univ fun j ↦ c j • CommonL2.itoSimpleLp
+    filter_upwards [(memLp_itoSimple (h.linearCombination c hc) V.val).coeFn_toLp, hterm,
+      Lp.coeFn_finsetSum Finset.univ fun j ↦ c j • itoSimpleLp
         (h.filtered j) V.val] with ω h1 h2 h3
     rw [h3, Finset.sum_apply]
     simp only [h2]
@@ -109,4 +108,4 @@ theorem IsBrownianFamily.itoIntegral_correlated (h : IsBrownianFamily ![B, Z] �
       orthogonalWeight ρ • itoIntegralCLM h.right T f :=
   h.itoIntegral_rotation ρ (orthogonalWeight ρ) (sq_add_orthogonalWeight_sq hρ) T f
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

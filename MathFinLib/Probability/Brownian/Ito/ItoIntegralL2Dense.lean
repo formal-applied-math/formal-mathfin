@@ -27,7 +27,7 @@ argument cannot use the finite-measure complement shortcut.
 ## The mathematical content
 
 The embedding and the Itô isometry on simple processes are already built
-(`FilteredIto.CommonL2.simpleAssembly` / `assembly_isometry`). The one remaining step is
+(`FilteredIto.simpleAssembly` / `assembly_isometry`). The one remaining step is
 **density** of the simple-process embedding in the predictable `L²`. We obtain it
 from the *finite-horizon* density machinery (`Filtered/PredictableKernel`) by a σ-finite
 exhaustion of the time axis:
@@ -56,7 +56,7 @@ the unbounded-horizon gap recorded in `docs/archive/ito-integral-clm-deferred.md
 
 ## Main definitions
 
-* `FilteredIto.CommonIntegral.itoIntegralL2`: the unbounded-horizon Itô integral, defined by
+* `FilteredIto.itoIntegralL2`: the unbounded-horizon Itô integral, defined by
   extending `itoAssembly` along the dense `simpleAssembly`.
 
 ## Main results
@@ -80,16 +80,15 @@ predictable integrands, MSC 60H05, MSC 60G07
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure timeMeasure_singleton)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT trimMeasureT_eq_restrict
-    generateFrom_predictableRectangles
-    setIntegral_eq_zero_of_orthogonal_pred iocSPT trim_singleton_zero_prod_eq_zero)
+open MathFinLib.FilteredIto (trimMeasureT trimMeasureT_eq_restrict
+  generateFrom_predictableRectangles setIntegral_eq_zero_of_orthogonal_pred iocSPT
+  trim_singleton_zero_prod_eq_zero assembly_isometry itoAssembly itoSimpleLp memLp_uncurry_trim
+  simpleAssembly)
 open MeasureTheory Filter Topology NNReal ENNReal ProbabilityTheory
 open scoped MeasureTheory NNReal ENNReal InnerProductSpace
 
 namespace MathFinLib
-open MathFinLib.FilteredIto.CommonL2 (assembly_isometry itoAssembly itoSimpleLp memLp_uncurry_trim
-    simpleAssembly)
-namespace FilteredIto.CommonIntegral
+namespace FilteredIto
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} [IsProbabilityMeasure μ]
@@ -329,6 +328,6 @@ lemma itoIntegralL2_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ)
   exact LinearMap.extendOfNorm_eq (simpleAssembly_denseRange (μ := μ))
     ⟨1, fun W ↦ by rw [one_mul]; exact (assembly_isometry hB W).le⟩ V
 
-end FilteredIto.CommonIntegral
+end FilteredIto
 
 end MathFinLib

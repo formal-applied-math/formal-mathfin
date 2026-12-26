@@ -38,7 +38,7 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib MathFinLib.QuadraticVariationL2
 open scoped NNReal ENNReal Topology
@@ -216,4 +216,4 @@ theorem IsBrownianFamily.correlated_crossVariation_L2 (h : IsBrownianFamily ![B,
       nlinarith [sq_nonneg (ρ * eB n ω - orthogonalWeight ρ * Q n ω)]
     _ = _ := by rw [integral_add (hib n) (hiq n), integral_const_mul, integral_const_mul]
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

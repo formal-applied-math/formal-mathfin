@@ -75,7 +75,7 @@ MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib
@@ -83,7 +83,7 @@ namespace StochasticFubini
 
 section Process
 
-open CommonL2 CommonPredictable CommonProcessGeneral
+open FilteredIto
 
 variable {A Ω : Type*} {mA : MeasurableSpace A} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} {ν : Measure A} [SFinite ν]
@@ -183,10 +183,10 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
       (∀ u ω, ContinuousOn (fun t ↦ X u t ω) (Icc 0 T)) ∧
       (∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t (φ u)) ∧
       ∀ᵐ ω ∂μ, ∀ t, t ≤ T →
-        ∫ u, X u t ω ∂ν = CommonContinuous.itoContinuousMod T B g t ω := by
+        ∫ u, X u t ω ∂ν = FilteredIto.itoContinuousMod T B g t ω := by
   obtain ⟨f, hfm, hfF⟩ := Lp.exists_jointVersion_ae (μ := μ) (ν := ν)
-    (F := fun u ↦ CommonPathCLM.itoPathCLM hB T hBcont (φ u))
-    ((CommonPathCLM.itoPathCLM hB T hBcont).continuous.comp_aestronglyMeasurable
+    (F := fun u ↦ FilteredIto.itoPathCLM hB T hBcont (φ u))
+    ((FilteredIto.itoPathCLM hB T hBcont).continuous.comp_aestronglyMeasurable
       hφ.aestronglyMeasurable)
   obtain ⟨X, hXdef⟩ : ∃ X : A → ℝ≥0 → Ω → ℝ,
       ∀ u t ω, X u t ω = f (u, ω) (Set.projIcc (0 : ℝ≥0) T zero_le t) := ⟨_, fun _ _ _ ↦ rfl⟩
@@ -198,8 +198,8 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
     exact ((f (u, ω)).continuous.comp continuous_projIcc).continuousOn
   have hX : ∀ᵐ u ∂ν, ∀ t ≤ T, X u t =ᵐ[μ] itoProcessCLM hB T t (φ u) := by
     filter_upwards [hfF] with u hu t ht
-    filter_upwards [hu, CommonPathCLM.itoPathCLM_apply_ae hB T hBcont (φ u),
-      CommonContinuous.itoContinuousMod_modification hB T hBcont (φ u) ht]
+    filter_upwards [hu, FilteredIto.itoPathCLM_apply_ae hB T hBcont (φ u),
+      FilteredIto.itoContinuousMod_modification hB T hBcont (φ u) ht]
       with ω h1 h2 h3
     rw [hXdef, h1, Set.projIcc_of_mem _ (show t ∈ Icc (0 : ℝ≥0) T from ⟨zero_le, ht⟩)]
     exact (h2 ⟨t, ⟨zero_le, ht⟩⟩).trans h3
@@ -207,15 +207,15 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
   have hnorm : ∀ᵐ u ∂ν, ∫ ω, ‖f (u, ω)‖ ∂μ ≤ 2 * ‖φ u‖ := by
     filter_upwards [hfF] with u hu
     calc ∫ ω, ‖f (u, ω)‖ ∂μ
-        = ∫ ω, ‖CommonPathCLM.itoPathCLM hB T hBcont (φ u) ω‖ ∂μ :=
+        = ∫ ω, ‖FilteredIto.itoPathCLM hB T hBcont (φ u) ω‖ ∂μ :=
           integral_congr_ae (hu.mono fun ω h ↦ congrArg (‖·‖) h)
-      _ ≤ ‖CommonPathCLM.itoPathCLM hB T hBcont (φ u)‖ :=
-          CommonPathCLM.integral_norm_le_norm_lp_two _
-      _ ≤ 2 * ‖φ u‖ := CommonPathCLM.norm_itoPathCLM_apply_le hB T hBcont (φ u)
+      _ ≤ ‖FilteredIto.itoPathCLM hB T hBcont (φ u)‖ :=
+          FilteredIto.integral_norm_le_norm_lp_two _
+      _ ≤ 2 * ‖φ u‖ := FilteredIto.norm_itoPathCLM_apply_le hB T hBcont (φ u)
   have hfint : Integrable (fun p : A × Ω ↦ ‖f p‖) (ν.prod μ) := by
     refine (integrable_prod_iff hfm.norm.aestronglyMeasurable).2 ⟨?_, ?_⟩
     · filter_upwards [hfF] with u hu
-      exact ((Lp.memLp (CommonPathCLM.itoPathCLM hB T hBcont (φ u))).integrable
+      exact ((Lp.memLp (FilteredIto.itoPathCLM hB T hBcont (φ u))).integrable
         one_le_two).norm.congr (hu.mono fun ω h ↦ congrArg (‖·‖) h.symm)
     · refine Integrable.mono' (hφ.norm.const_mul 2)
         (hfm.norm.norm.integral_prod_right').aestronglyMeasurable ?_
@@ -230,9 +230,9 @@ theorem stochFubini_exists_versions (hB : IsFilteredPreBrownian B ℱ μ) {T : �
       exact ContinuousMap.norm_coe_le_norm (f p) _
   refine ⟨X, hXm, hXcont, hX, ?_⟩
   exact stochFubini_process hB hT0 φ hφ ψ hψ hφψ g hg X
-    (CommonContinuous.itoContinuousMod T B g) hX
-    (fun t ht ↦ CommonContinuous.itoContinuousMod_modification hB T hBcont g ht)
-    (CommonContinuous.itoContinuousMod_continuousOn hB T hBcont g) hXm (fun t _ ↦ hXint t)
+    (FilteredIto.itoContinuousMod T B g) hX
+    (fun t ht ↦ FilteredIto.itoContinuousMod_modification hB T hBcont g ht)
+    (FilteredIto.itoContinuousMod_continuousOn hB T hBcont g) hXm (fun t _ ↦ hXint t)
     (ae_of_all _ fun ω ↦ ae_of_all _ fun u ↦ hXcont u ω) (fun u ω ↦ ‖f (u, ω)‖)
     hfint.prod_left_ae
     (ae_of_all _ fun ω ↦ ae_of_all _ fun u t _ ↦ by

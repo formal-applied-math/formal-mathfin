@@ -45,9 +45,9 @@ family = "diffusions"
 [[node]]
 label = "thm:kou-jump-diffusion"
 title = "Kou double-exponential jump-diffusion"
-statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the European call price is given in closed form: a Poisson mixture of Black–Scholes-type values whose terms involve the Hh function. The moment generating function of the jump law and the risk-neutral drift are proved."
+statement = "For a jump-diffusion with i.i.d. double-exponential jump sizes (Kou), the European call price is given in closed form: a Poisson mixture of Black–Scholes-type values whose terms involve the Hh function. The moment generating function of the jump law, the risk-neutral drift and the one Esscher measure that prices the stock are proved."
 uses = ["thm:jump-diffusion-law", "thm:bs-call"]
-core = ["mf-kou-jump-mgf-compensator"]
+core = ["mf-kou-jump-mgf-compensator", "mf-kou-esscher-parameter"]
 area = "valuation/jumps"
 family = "jumps"
 
@@ -104,14 +104,6 @@ label = "thm:hjm-musiela"
 title = "HJM Musiela parametrization"
 statement = "With r(t,x) = f(t,t+x) in the HJM model under the drift condition, r satisfies the mild equation r(t,x) = r(0,t+x) + ∫₀ᵗ α(s,t+x)ds + ∫₀ᵗ σ(s,t+x)dW_s. When the initial curve and the coefficients are continuously differentiable in the maturity it solves dr(t,x) = (∂ₓr(t,x) + σ(t,t+x)∫₀ˣσ(t,t+y)dy)dt + σ(t,t+x)dW_t for each x."
 uses = ["def:hjm-model", "thm:stochastic-fubini-process"]
-area = "valuation/term"
-family = "term"
-
-[[node]]
-label = "thm:lmm-construction"
-title = "Existence of a LIBOR market model"
-statement = "On a Brownian filtration, given positive initial forward rates and deterministic volatilities, there are bond prices on a finite tenor grid whose forward rates are each a lognormal martingale under the forward measure of their payment date, so that every caplet is worth Black's formula at once."
-uses = ["thm:lmm-forward-martingale", "thm:black76-caplet", "thm:forward-measure", "thm:sde-lipschitz-solution", "thm:girsanov-brownian-characterisation"]
 area = "valuation/term"
 family = "term"
 
@@ -573,16 +565,6 @@ uses = []
 area = "choice/trading"
 family = "mechanisms"
 ground = "Mathlib: interval integrals; continuity and a two-block round trip"
-
-[[node]]
-label = "thm:almgren-chriss-continuous"
-title = "The Almgren-Chriss trajectory is the unique optimum in continuous time"
-statement = "For η > 0 and c ≥ 0, among the absolutely continuous inventories on [0, T] with square-integrable derivative that start at x and end at 0, the cost ∫₀ᵀ (η X'² + c X²) dt has exactly one minimiser: x sinh(κ(T − t))/sinh(κT) with κ² = c/η, and the straight line when c = 0."
-uses = []
-area = "choice/trading"
-family = "mechanisms"
-ground = "Mathlib: absolutely continuous functions and integration by parts"
-core = ["mf-almgren-chriss-EL"]
 
 [[node]]
 label = "thm:execution-nonlinear-impact"
@@ -1138,9 +1120,9 @@ ground = "Mathlib: tightness and weak convergence of processes"
 
 [[node]]
 label = "thm:stochastic-volterra-existence"
-title = "Stochastic Volterra equations have solutions"
-statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the kernel K satisfies ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are Lipschitz, there is exactly one continuous adapted solution on any given Brownian motion. If K is scalar, completely monotone and not zero, b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
-uses = ["def:stochastic-volterra-equation", "thm:burkholder-davis-gundy"]
+title = "Nonnegative solutions of stochastic Volterra equations"
+statement = "Consider X_t = x + ∫₀ᵗ K(t − s)b(X_s) ds + ∫₀ᵗ K(t − s)σ(X_s) dW_s in ℝᵈ, where the scalar kernel K is completely monotone and not zero, and ∫₀ʰ K² = O(h^γ) and ∫₀ᵀ (K(t + h) − K(t))² dt = O(h^γ) for some γ in (0, 2] and every T. If b and σ are continuous with linear growth, and x_i = 0 implies b_i(x) ≥ 0 and that the i-th row of σ(x) vanishes (for every x in ℝᵈ), then from every x in the closed orthant ℝ₊ᵈ there is a continuous weak solution that stays in ℝ₊ᵈ."
+uses = ["thm:stochastic-volterra-lipschitz"]
 area = "probability/brownian"
 
 [[node]]

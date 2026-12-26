@@ -38,10 +38,8 @@ left-endpoint sums, MSC 60H05, MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonLocality (stepSP)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT TBoundedSP memLp_uncurry_trimMeasureT
-    ae_fst_mem_Ioc_trimMeasureT)
+open MathFinLib.FilteredIto (itoIntegralCLM stepSP trimMeasureT TBoundedSP
+  memLp_uncurry_trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
 namespace MathFinLib
 namespace ItoIntegralRiemannBridge
 

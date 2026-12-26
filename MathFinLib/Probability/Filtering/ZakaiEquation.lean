@@ -115,9 +115,7 @@ localisation, MSC 60G35, MSC 60H15, MSC 60G57, MSC 93E11
 
 open MeasureTheory Real Set Filter Topology ProbabilityTheory
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonStopping
-open MathFinLib.FilteredIto.CommonIto (generator pd pd2)
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped RealInnerProductSpace ENNReal NNReal BoundedContinuousFunction
 
 namespace MathFinLib
@@ -353,7 +351,7 @@ lemma pathwiseSquareIntegrable_integral_leftLimit {T : ℝ≥0} {ζ ζm : ℝ≥
   have hm : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦ ζm p.1 p.2 := by
     let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     refine measurable_measure_of_forall_integral fun f ↦ ?_
-    have h := FilteredIto.CommonRiemann.isStronglyPredictable_leftLim (ℱ := ℱ)
+    have h := FilteredIto.isStronglyPredictable_leftLim (ℱ := ℱ)
       (v := fun s ω ↦ ∫ x, f x ∂ζ s ω)
       (fun s ↦ by
         let : MeasurableSpace Ω := ℱ s
@@ -366,7 +364,7 @@ lemma pathwiseSquareIntegrable_integral_leftLimit {T : ℝ≥0} {ζ ζm : ℝ≥
     exact h.measurable
   have ht : Measurable[ℱ.predictable] fun p : ℝ≥0 × Ω ↦ p.1 := by
     simpa only [Real.toNNReal_coe] using
-      (FilteredIto.CommonClock.measurable_time_predictable (ℱ := ℱ)).real_toNNReal
+      (FilteredIto.measurable_time_predictable (ℱ := ℱ)).real_toNNReal
   have hP : IsStronglyPredictable ℱ fun s ω ↦ ∫ x, φ x * g s x j ∂ζm s ω := by
     rw [IsStronglyPredictable]
     let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable

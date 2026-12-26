@@ -1,11 +1,12 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
 public import MathFinLib.Models.StochVol.SABR.WellPosedness
+public import MathFinLib.Probability.Brownian.ExitTime
 public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoExpMul
 public import MathFinLib.Probability.Martingales.LowerBoundedLimit
 
@@ -22,7 +23,8 @@ measure: the drift is the rate. For `β = 1` the equation is geometric Brownian 
 treated here.
 
 The price discounted at the rate `r` solves the equation without drift, with the deterministic
-volatility `σ e^{−r(1−β)t}`. So the model exists by the construction for the absorbed SABR process,
+volatility `σ e^{−r(1−β)t}`. So the model exists by the construction for absorbed power diffusions
+(`PowerDiffusion.exists_absorbed_of_version`),
 and the discounted price, stopped at the exit from `(1/(n+1), ∞)` and while the integral of the
 square of its coefficient is at most `n + 1`, is a martingale. In the limit it is a
 supermartingale. That it is a martingale needs its mean, which comes from the transition law
@@ -37,6 +39,10 @@ supermartingale. That it is a martingale needs its mean, which comes from the tr
 * `exists_isAbsorbedCEV`: existence when `ℱ 0` contains the null sets.
 * `exists_space_isAbsorbedCEV`: some filtered probability space carries the process.
 * `IsAbsorbedCEV.supermartingale_discounted`: the discounted price is a supermartingale.
+* `IsAbsorbedCEV.equation_all`: for `0 < β` the equation holds at all times, not only up to the
+  first zero.
+* `isAbsorbedSABR_zero_iff_isAbsorbedCEV`: the SABR forward without volatility of volatility is the
+  CEV process at the rate zero.
 
 ## References
 
@@ -58,8 +64,7 @@ namespace MathFinLib.CEV
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.AbsorbedPath (cutLevel cutLevel_pos cutLevel_anti exists_cutLevel_lt)
 open MathFinLib.AdaptedDrift (driftPath stronglyAdapted_driftPath_of_continuous)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
@@ -108,7 +113,7 @@ theorem exists_isAbsorbedCEV (hW : IsFilteredPreBrownian W ℱ μ)
     (localItoMod_isStronglyPredictable hW hWc hvS).stronglyAdapted
     (localItoMod_continuousOn hW hWc hvS)
   obtain ⟨F, hF, hFc, hF0, hFi, hFa, hH, hFe⟩ :=
-    SABR.exists_absorbed_of_version hW hWc hv hvc hβ hβ1 hs₀ T hM hMc hMI
+    PowerDiffusion.exists_absorbed_of_version hW hWc hv hvc hβ hβ1 hs₀ T hM hMc hMI
   have hS : StronglyAdapted ℱ fun t ω ↦ Real.exp (r * t) * F t ω := fun t ↦ (hF t).const_mul _
   have hSc (ω : Ω) : Continuous fun t : ℝ≥0 ↦ Real.exp (r * t) * F t ω := by
     have := hFc ω
@@ -278,5 +283,76 @@ theorem supermartingale_discounted (h : IsAbsorbedCEV hW hβ r σ s₀ T S)
       NNReal.coe_le_coe.2 ((min_le_right _ _).trans (hρn.trans_le (exitCap_le _ _ _)))
     exact mul_le_mul (neg_le_abs r) hT (NNReal.coe_nonneg _) (abs_nonneg r)
 
+/-! ### The equation after the first zero -/
+
+/-- **The equation at all times.** For `0 < β` the absorbed process solves
+`S_t = s₀ + ∫₀ᵗ r S_s ds + ∫₀ᵗ σ S_s ^ β dW_s` for all `t ≤ T`: after the first zero the drift and
+the noise coefficient vanish. -/
+theorem equation_all (h : IsAbsorbedCEV hW hβ r σ s₀ T S) (hβ0 : 0 < β)
+    (hWc : ∀ ω, Continuous fun t ↦ W t ω) :
+    ∀ᵐ ω ∂μ, ∀ t ≤ T, S t ω = s₀ + driftPath (fun s ω ↦ r * S s ω) t ω
+      + localItoMod hW
+        (pathwiseSquareIntegrable_cev (T := T) hβ σ h.adapted h.continuous) t ω := by
+  set τ : Ω → ℝ≥0 := exitCap T S (Set.Ioi 0) with hτdef
+  have hτ : IsStop ℱ τ := isStop_exitCap isOpen_Ioi h.adapted h.continuous
+  have hz (ω : Ω) (s : ℝ≥0) (hsT : s ≤ T) (hs : τ ω < s) : S s ω = 0 := by
+    by_contra hne
+    exact hs.not_ge (le_exitCap isOpen_Ioi (h.continuous ω) hsT fun u hu ↦
+      (h.nonneg u ω).lt_of_ne fun h0 ↦ hne (h.absorbed ω u s hu h0.symm))
+  have hG := pathwiseSquareIntegrable_cev (T := T) hβ σ h.adapted h.continuous
+  have h1 := localItoMod_stop hW hWc hG hG hτ (ae_of_all _ fun ω ↦
+    (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦ by
+      rw [stopFactor_apply]
+      split_ifs with hle
+      · rw [one_mul]
+      · simp [hz ω s hs.2 (not_le.1 hle), Real.zero_rpow hβ0.ne'])
+  filter_upwards [h.equation, h1] with ω he hs t ht
+  have h2 := he (min t (τ ω)) ((min_le_left _ _).trans ht) fun s hs' ↦
+    mem_of_lt_exitCap (hs'.trans_le (min_le_right _ _))
+  rcases le_or_gt t (τ ω) with hle | hlt
+  · rwa [min_eq_left hle] at h2
+  have hτ0 : S (τ ω) ω = 0 := le_antisymm (not_lt.1 (notMem_exitCap isOpen_Ioi (h.continuous ω)
+    (by rw [hz ω T le_rfl (hlt.trans_le ht)]; exact lt_irrefl (0 : ℝ)))) (h.nonneg _ _)
+  have hd : driftPath (fun s ω ↦ r * S s ω) t ω = driftPath (fun s ω ↦ r * S s ω) (τ ω) ω := by
+    refine setIntegral_eq_of_subset_of_forall_sdiff_eq_zero measurableSet_Ioc
+      (Set.Ioc_subset_Ioc_right hlt.le) fun s hs ↦ ?_
+    have hτs : τ ω < s := lt_of_not_ge fun h' ↦ hs.2 ⟨hs.1.1, h'⟩
+    simp [hz ω s (hs.1.2.trans ht) hτs]
+  rw [min_eq_right hlt.le, hτ0] at h2
+  rw [hz ω t ht hlt, hd, hs t ht, min_eq_right hlt.le]
+  exact h2
+
 end IsAbsorbedCEV
+
+/-! ### SABR without volatility of volatility -/
+
+/-- **The SABR forward at `ν = 0` is the CEV process at the rate zero**, with the volatility `α`. -/
+theorem isAbsorbedSABR_zero_iff_isAbsorbedCEV {Z Z' : ℝ≥0 → Ω → ℝ} {ρ α : ℝ}
+    {h : IsBrownianFamily ![Z, Z'] ℱ μ} {hZc : ∀ ω, Continuous fun t ↦ Z t ω} {hβ : 0 ≤ β}
+    {hρ : |ρ| ≤ 1} :
+    SABR.IsAbsorbedSABR h hZc hβ hρ 0 α s₀ T S
+      ↔ IsAbsorbedCEV (h.correlated_brownian hρ) hβ 0 α s₀ T S := by
+  have e : (fun t ω ↦ SABR.sabrVol α 0 Z t ω * S t ω ^ β) = fun t ω ↦ α * S t ω ^ β := by
+    funext t ω
+    simp [SABR.sabrVol_eq]
+  have hI {G G' : ℝ≥0 → Ω → ℝ} (hG : PathwiseSquareIntegrable ℱ T G)
+      (hG' : PathwiseSquareIntegrable ℱ T G') (hGG : G = G') (t : ℝ≥0) (ω : Ω) :
+      localItoMod (h.correlated_brownian hρ) hG t ω
+        = localItoMod (h.correlated_brownian hρ) hG' t ω := by
+    subst hGG
+    rfl
+  have hd (t : ℝ≥0) (ω : Ω) : driftPath (fun s ω ↦ 0 * S s ω) t ω = 0 := by simp [driftPath]
+  constructor
+  · intro hF
+    refine ⟨hF.adapted, hF.continuous, hF.nonneg, hF.initial, hF.absorbed, ?_⟩
+    filter_upwards [hF.equation] with ω hω t ht hpos
+    rw [hω t ht hpos, hd, add_zero,
+      hI _ (pathwiseSquareIntegrable_cev (T := T) hβ α hF.adapted hF.continuous) e]
+  · intro hS
+    refine ⟨hS.adapted, hS.continuous, hS.nonneg, hS.initial, hS.absorbed, ?_⟩
+    filter_upwards [hS.equation] with ω hω t ht hpos
+    rw [hω t ht hpos, hd, add_zero,
+      hI _ (SABR.pathwiseSquareIntegrable_sabr (T := T) (α := α) (ν := 0) hβ h.left_adapted hZc
+        hS.adapted hS.continuous) e.symm]
+
 end MathFinLib.CEV

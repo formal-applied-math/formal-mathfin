@@ -71,7 +71,7 @@ Black–Scholes PDE, MSC 91G20, MSC 60H05, JEL G13
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open FilteredIto FilteredIto.CommonIto FilteredIto.CommonNoise FilteredIto.CommonPredictable
+open FilteredIto
 open ContinuousMarket (IsSelfFinancingPortfolio isSelfFinancingPortfolio_pair_residual_iff
   hasItoDifferential_of_pricingEquation_of_lt)
 open ItoLocalMartingale (nullsAlg)
@@ -326,7 +326,7 @@ theorem hasItoDifferential_bsCallPrice :
     fun j ↦ ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ by simp only [Fintype.sum_unique]
   · -- the Black–Scholes equation along the path, before `T`
     filter_upwards [hpos, hvol] with ω h1 h2
-    filter_upwards [h2, FilteredIto.CommonPredictable.ae_lt_timeMeasureT T] with s h3 hs
+    filter_upwards [h2, FilteredIto.ae_lt_timeMeasureT T] with s h3 hs
     have hs' : (s : ℝ) < T := NNReal.coe_lt_coe.2 hs
     have h4 : ∑ j, η j s ω * η j s ω = (σ * S s ω) ^ 2 := by simpa only [← sq] using h3
     have h5 := bs_pde_holds (K := K) (r := r) hσ (h1 s hs.le) hs'

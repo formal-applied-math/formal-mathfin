@@ -83,9 +83,7 @@ noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation exists_nullsAlg_of_ae)
 open scoped NNReal ENNReal
 
@@ -380,7 +378,7 @@ theorem of_driftPath (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuou
     ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
   refine of_eq hx ha (fun _ ↦ hz) (fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl) ?_
   filter_upwards [hX, ae_all_iff.mpr fun j ↦
-    FilteredIto.CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz] with ω h1 h2 t ht
+    FilteredIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz] with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
 
 /-- A process that does not move. -/
@@ -480,7 +478,7 @@ theorem nullAugmentation (h : HasItoDifferential hB T X a σ)
   obtain ⟨x, a', σ', hσ', hx, ha', hai, hae, hσe, he⟩ := h
   have hle (t : ℝ≥0) : ℱ t ≤ ItoLocalMartingale.nullAugmentation ℱ μ t := le_sup_left
   refine ⟨x, a', σ', fun j ↦ (hσ' j).mono_filtration hle, hx.mono (hle 0) le_rfl,
-    FilteredIto.CommonLift.predictable_mono hle ha', hai, hae, hσe, ?_⟩
+    FilteredIto.predictable_mono hle ha', hai, hae, hσe, ?_⟩
   filter_upwards [he, ae_all_iff.mpr fun j ↦ localItoMod_eq_of_le_filtration hle (hB.filtered j)
     (hB.nullAugmentation.filtered j) (hBc j) (hσ' j) ((hσ' j).mono_filtration hle)]
     with ω h1 h2 t ht
@@ -716,10 +714,6 @@ theorem comp_of_isOpen (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nul
       (ae_of_all _ fun ω ↦ ae_of_all _ fun s ↦ ?_)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl
   simp only [itoDriftND, generator, zero_add]
-  congr 2
-  rw [Finset.sum_comm]
-  exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by
-    simp only [mul_comm (σ k _ s ω)]
 
 /-- **Itô's formula for processes with predictable coefficients**, `comp_of_isOpen` for a function
 that is `C²` everywhere. -/
@@ -1052,7 +1046,7 @@ theorem ae_forall_eq_driftPath (h : HasItoDifferential hB T X a fun _ _ _ ↦ 0)
     ⟨IsStronglyPredictable.const, fun _ ↦ by simp⟩
   filter_upwards [h.ae_forall_eq hBc (fun _ ↦ hz)
       fun _ ↦ ae_of_all _ fun _ ↦ ae_of_all _ fun _ ↦ rfl,
-    ae_all_iff.2 fun j ↦ FilteredIto.CommonIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz]
+    ae_all_iff.2 fun j ↦ FilteredIto.localItoMod_eq_zero (hB.filtered j) (hBc j) hz]
     with ω h1 h2 t ht
   rw [h1 t ht, Finset.sum_eq_zero fun j _ ↦ h2 j t ht, add_zero]
 
@@ -1145,7 +1139,7 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
     filter_upwards [h1.prod_left_ae] with ω h2
     exact (memLp_two_iff_integrable_sq ((hv.mono ℱ.predictable_le_prod).comp_measurable
       measurable_prodMk_right).aestronglyMeasurable).mpr h2
-  obtain ⟨w, hw, hwe⟩ := (PredictableMemLp.of_ae h0 (FilteredIto.CommonLift.predictable_mono hle hv)
+  obtain ⟨w, hw, hwe⟩ := (PredictableMemLp.of_ae h0 (FilteredIto.predictable_mono hle hv)
     hvL).exists_pathwiseSquareIntegrable
   have hwσ : ∀ᵐ ω ∂μ, ∀ᵐ s ∂timeMeasureT T, w s ω = σ s ω := by
     filter_upwards [hwe, hvσ] with ω h1 h2
@@ -1153,7 +1147,7 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
   -- the local integral of the version is the `L²` integral
   have hint : ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod (hW'.filtered ()) hw t ω
       = itoContinuousMod T W φ t ω := by
-    have hφ : ⇑(FilteredIto.CommonLift.lpLift hle T φ)
+    have hφ : ⇑(FilteredIto.lpLift hle T φ)
         =ᵐ[trimMeasureT (μ := μ) T (nullAugmentation ℱ μ)]
           Function.uncurry w := by
       have hm : MeasurableSet[(nullAugmentation ℱ μ).predictable]
@@ -1161,17 +1155,17 @@ theorem hasItoDifferential_iff_itoContinuousMod {W X a σ : ℝ≥0 → Ω → �
         let : MeasurableSpace (ℝ≥0 × Ω) :=
           (nullAugmentation ℱ μ).predictable
         exact measurableSet_eq_fun hw.predictable.measurable
-          (FilteredIto.CommonLift.predictable_mono hle hv).measurable
-      filter_upwards [FilteredIto.CommonLift.coeFn_lpLift hle T φ,
+          (FilteredIto.predictable_mono hle hv).measurable
+      filter_upwards [FilteredIto.coeFn_lpLift hle T φ,
         ae_trimMeasureT_of_ae_ae hm hwe] with z h1 h2
       exact h1.trans h2.symm
     filter_upwards [localItoMod_eq_continuousMod (hW'.filtered ()) hWc hw _ hφ,
-      FilteredIto.CommonLift.continuousMod_commutes hle hW (hW'.filtered ()) hWc T φ]
+      FilteredIto.continuousMod_commutes hle hW (hW'.filtered ()) hWc T φ]
       with ω h1 h2 t ht
     rw [h1 t ht]
     exact h2 t ht
   have haL : PredictableMemLp (nullAugmentation ℱ μ) μ T 1 a :=
-    PredictableMemLp.of_ae h0 (FilteredIto.CommonLift.predictable_mono hle ha)
+    PredictableMemLp.of_ae h0 (FilteredIto.predictable_mono hle ha)
       (hai.mono fun ω h ↦ memLp_one_iff_integrable.mpr h)
   have hrepr : HasItoDifferential hW' T (fun t ω ↦ X 0 ω + driftPath a t ω
       + ∑ _j : Unit, localItoMod (hW'.filtered ()) hw t ω) a fun _ ↦ σ :=
@@ -1210,14 +1204,14 @@ theorem HasItoDifferential.of_ae_eq_add_itoProcessCLM {W X a σ : ℝ≥0 → Ω
     (hσ : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ))
     (hXc : ∀ᵐ ω ∂μ, ContinuousOn (fun t ↦ X t ω) (Icc 0 S))
     (h : ∀ t ≤ S, X t =ᵐ[μ] fun ω ↦ X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure
-      + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω) :
+      + (FilteredIto.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω) :
     HasItoDifferential (IsBrownianFamily.singleton hW).nullAugmentation S X a fun _ ↦ σ := by
   let N := itoContinuousMod T W (hσ.toLp _)
   have hN {t : ℝ≥0} (ht : t ≤ T) := itoContinuousMod_modification hW T hWc
     (hσ.toLp _) ht
   have hN0 : ∀ᵐ ω ∂μ, N 0 ω = 0 := by
     have h1 := hN zero_le
-    rw [FilteredIto.CommonProcessGeneral.itoProcessCLM_zero_time] at h1
+    rw [FilteredIto.itoProcessCLM_zero_time] at h1
     filter_upwards [h1, Lp.coeFn_zero ℝ 2 μ] with ω h2 h3 using h2.trans h3
   -- the process of the equation, started exactly at `X_0`
   let Y (t : ℝ≥0) (ω : Ω) : ℝ := X 0 ω + ∫ s in Ioc 0 t, a s ω ∂timeMeasure + (N t ω - N 0 ω)
@@ -1249,7 +1243,7 @@ theorem HasItoDifferential.ae_eq_add_itoProcessCLM {W X σ : ℝ≥0 → Ω → 
     (hX : Measurable[ℱ 0] (X 0)) (hσ : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ))
     {t : ℝ≥0} (ht : t ≤ T) :
     X t =ᵐ[μ] fun ω ↦ X 0 ω
-      + (FilteredIto.CommonProcessGeneral.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω := by
+      + (FilteredIto.itoProcessCLM hW T t (hσ.toLp _) : Ω → ℝ) ω := by
   filter_upwards [(hasItoDifferential_iff_itoContinuousMod hW hWc hX IsStronglyPredictable.const
       (ae_of_all _ fun _ ↦ integrableOn_zero) hσ).mp h,
     itoContinuousMod_modification hW T hWc (hσ.toLp _) ht] with ω h1 h2

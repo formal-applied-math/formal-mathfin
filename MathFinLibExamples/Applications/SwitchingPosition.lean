@@ -33,12 +33,10 @@ Lévy characterisation, trading strategy, gains, reflection, worked example, MSC
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM_terminal_eq)
+open MathFinLib.FilteredIto (itoIntegralCLM itoProcessCLM_terminal_eq trimMeasureT)
 
 open MeasureTheory ProbabilityTheory MathFinLib
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal
 
 namespace MathFinLib.Examples.SwitchingPosition

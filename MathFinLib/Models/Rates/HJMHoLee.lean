@@ -73,10 +73,9 @@ JEL E43, MSC 91G30
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto (itoProcessCLM trimMeasureT itoIntegralCLM)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -84,8 +83,6 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 WienerIntegralL2 WienerIntegralIto
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open FilteredIto.CommonIntegral (itoIntegralCLM)
 
 section Constant
 
@@ -122,7 +119,7 @@ theorem itoProcessCLM_detEmbed_constKernel (hB : IsPreBrownianReal B μ)
       (Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ)) =ᵐ[μ] σ • B H :=
     itoIntegralCLM_const this σ H
   rw [hφ]
-  filter_upwards [FilteredIto.CommonProcessGeneral.itoProcessCLM_ae_eq_condExp this H t
+  filter_upwards [FilteredIto.itoProcessCLM_ae_eq_condExp this H t
       (Lp.const 2 (trimMeasureT (μ := μ) H (natFiltration hBmeas)) σ),
     condExp_congr_ae (m := natFiltration hBmeas t) hint,
     condExp_smul (μ := μ) σ (B H) (natFiltration hBmeas t),

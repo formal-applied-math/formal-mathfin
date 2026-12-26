@@ -30,11 +30,11 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-namespace MathFinLib.FilteredIto.CommonLift
+open MathFinLib.FilteredIto (trimMeasureT)
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.StochasticIntegralCharacterisation
+open MathFinLib.StochasticIntegralCharacterisation
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -45,10 +45,10 @@ version of the integrator used by the library's stochastic integral. -/
 theorem lifted_modification_ae_eq_integrator (hB : IsFilteredPreBrownian B ℱ μ)
     (hpath : ∀ ω, Continuous (fun t ↦ B t ω)) (T t : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable_eval))) :
-    CommonContinuous.itoContinuousMod T B (lpLift (natural_le hB) T φ) (min t T)
+    itoContinuousMod T B (lpLift (natural_le hB) T φ) (min t T)
       =ᵐ[μ] integrator T φ
         (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval) t := by
-  have h := CommonContinuous.itoContinuousMod_modification hB T hpath
+  have h := itoContinuousMod_modification hB T hpath
     (lpLift (natural_le hB) T φ) (min_le_right t T)
   have e := process_commutes (natural_le hB) (hB.toIsPreBrownianReal.isFilteredPreBrownian
         hB.measurable_eval) hB T (min t T) φ
@@ -60,7 +60,7 @@ theorem lifted_modification_isStochasticIntegral (hB : IsFilteredPreBrownian B �
     (hpath : ∀ ω, Continuous (fun t ↦ B t ω)) (T : ℝ≥0)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T (natFiltration hB.measurable_eval))) :
     IsStochasticIntegral μ
-      (fun t ↦ CommonContinuous.itoContinuousMod T B
+      (fun t ↦ itoContinuousMod T B
         (lpLift (natural_le hB) T φ) (min t T))
       (natFiltration hB.measurable_eval)
       (sIntegral T φ (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval))
@@ -69,4 +69,4 @@ theorem lifted_modification_isStochasticIntegral (hB : IsFilteredPreBrownian B �
     (hB.toIsPreBrownianReal.isFilteredPreBrownian hB.measurable_eval)
     (fun t ↦ lifted_modification_ae_eq_integrator hB hpath T t φ)
 
-end MathFinLib.FilteredIto.CommonLift
+end MathFinLib.FilteredIto

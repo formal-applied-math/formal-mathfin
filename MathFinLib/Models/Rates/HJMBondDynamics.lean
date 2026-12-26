@@ -62,9 +62,8 @@ JEL E43, MSC 60H05, MSC 91G30
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
-open MathFinLib.FilteredIto.CommonNoise (isBrownianFamily_natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto (isBrownianFamily_natFiltration trimMeasureT
+  ae_fst_mem_Ioc_trimMeasureT itoProcessCLM)
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped NNReal
 

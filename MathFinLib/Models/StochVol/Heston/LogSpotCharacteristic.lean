@@ -63,7 +63,7 @@ namespace MathFinLib.Heston
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift (driftPath_const)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open scoped NNReal
 

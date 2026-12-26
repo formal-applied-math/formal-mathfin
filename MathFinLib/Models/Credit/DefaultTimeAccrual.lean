@@ -227,8 +227,8 @@ theorem value_cdsBuyerAccrual_coxDefaultTime (hh : Continuous h) (hpos : ∀ s, 
     (hξmeas : Measurable ξ) (hξlaw : Measure.map ξ μ = expMeasure 1) (D : ℝ≥0 → ℝ)
     (t : ℕ → ℝ≥0) (s R : ℝ) (n : ℕ) :
     (cdsBuyerAccrual t s R n).value μ (fun t _ ↦ D t) (defaultIndicator (coxDefaultTime h ξ))
-      = (1 - R) * cdsLossesGrid D (hazardSurvival h) t n
-        - s * cdsRiskyAnnuityGrid D (hazardSurvival h) t n :=
+      = (1 - R) * cdsLossesGrid D (survivalFromIntensity h) t n
+        - s * cdsRiskyAnnuityGrid D (survivalFromIntensity h) t n :=
   value_cdsBuyerAccrual (measurable_coxDefaultTime hh hpos hξmeas)
     (measureReal_coxDefaultTime_le hh hpos hdiv hξmeas hξlaw) D t s R n
 
@@ -321,8 +321,8 @@ open Cox DefaultDensity
 variable {h : ℝ → ℝ}
 
 /-- The hazard survival function is nonincreasing for a continuous nonnegative hazard. -/
-theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
-    {u v : ℝ} (huv : u ≤ v) : hazardSurvival h v ≤ hazardSurvival h u := by
+theorem survivalFromIntensity_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
+    {u v : ℝ} (huv : u ≤ v) : survivalFromIntensity h v ≤ survivalFromIntensity h u := by
   have hint : IntervalIntegrable h volume u v := hh.intervalIntegrable u v
   have hint0 : IntervalIntegrable h volume 0 u := hh.intervalIntegrable 0 u
   have hsplit : cumulativeIntensity h u + ∫ x in u..v, h x = cumulativeIntensity h v := by
@@ -334,7 +334,7 @@ theorem hazardSurvival_antitone {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀
     have hpos : 0 ≤ ∫ x in u..v, h x :=
       intervalIntegral.integral_nonneg (by linarith) fun s _ ↦ hnn s
     linarith
-  have hform : hazardSurvival h = fun t ↦ Real.exp (-(cumulativeIntensity h t)) := rfl
+  have hform : survivalFromIntensity h = fun t ↦ Real.exp (-(cumulativeIntensity h t)) := rfl
   rw [hform]
   change Real.exp (-cumulativeIntensity h v) ≤ Real.exp (-cumulativeIntensity h u)
   exact Real.exp_monotone (neg_le_neg_iff.2 hge)
@@ -345,23 +345,25 @@ the accrual correction is first order in the mesh, one half-period's spread on t
 path. -/
 theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     (r T δ : ℝ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ) :
-    |cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n|
-      ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
-  have hSneg : ∀ i < n, 0 ≤ hazardSurvival h (t i : ℝ) - hazardSurvival h (t (i + 1) : ℝ) :=
-    fun i hi ↦ sub_nonneg.2 (hazardSurvival_antitone hh hnn
+    |cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n|
+      ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n :=
+          by
+  have hSneg : ∀ i < n, 0 ≤ survivalFromIntensity h (t i : ℝ) - survivalFromIntensity h (t (i + 1) :
+      ℝ) :=
+    fun i hi ↦ sub_nonneg.2 (survivalFromIntensity_antitone hh hnn
       (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i))))
   have hD0 : ∀ i, 0 ≤ (t (i + 1) : ℝ) - t i :=
     fun i ↦ sub_nonneg.2 (NNReal.coe_le_coe.2 (hgrid.1 (Nat.le_succ i)))
   have hnonneg : 0 ≤ cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u)))
-      (hazardSurvival h) t n :=
+      (survivalFromIntensity h) t n :=
     Finset.sum_nonneg fun i hi ↦ mul_nonneg (Real.exp_pos _).le
       (mul_nonneg (div_nonneg (hD0 i) (by norm_num : (0 : ℝ) ≤ 2))
         (hSneg i (Finset.mem_range.1 hi)))
   have hterm : ∀ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
-      * (((t (i + 1) : ℝ) - t i) / 2 * (hazardSurvival h (t i : ℝ)
-        - hazardSurvival h (t (i + 1) : ℝ)))
+      * (((t (i + 1) : ℝ) - t i) / 2 * (survivalFromIntensity h (t i : ℝ)
+        - survivalFromIntensity h (t (i + 1) : ℝ)))
       ≤ (δ / 2) * (Real.exp (-(r * (t (i + 1) : ℝ)))
-        * (hazardSurvival h (t i : ℝ) - hazardSurvival h (t (i + 1) : ℝ))) := by
+        * (survivalFromIntensity h (t i : ℝ) - survivalFromIntensity h (t (i + 1) : ℝ))) := by
     intro i hi
     have hin : i < n := Finset.mem_range.1 hi
     rw [← mul_assoc, mul_comm (Real.exp (-(r * (t (i + 1) : ℝ))))
@@ -370,17 +372,18 @@ theorem abs_cdsAccrualGrid_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s
       ((div_le_div_iff₀ (by norm_num : (0 : ℝ) < 2) (by norm_num : (0 : ℝ) < 2)).2
         (mul_le_mul_of_nonneg_right (hgrid.2.2.2 i hin) (by norm_num : (0 : ℝ) ≤ 2)))
       (mul_nonneg (Real.exp_pos _).le (hSneg i hin))
-  have hle : cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
-      ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
+  have hle : cdsAccrualGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
+      ≤ δ / 2 * cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n :=
+          by
     rw [cdsAccrualGrid, cdsLossesGrid]
     calc ∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
-          * (((t (i + 1) : ℝ) - t i) / 2 * (hazardSurvival h (t i : ℝ)
-            - hazardSurvival h (t (i + 1) : ℝ)))
+          * (((t (i + 1) : ℝ) - t i) / 2 * (survivalFromIntensity h (t i : ℝ)
+            - survivalFromIntensity h (t (i + 1) : ℝ)))
         ≤ ∑ i ∈ Finset.range n, (δ / 2) * (Real.exp (-(r * (t (i + 1) : ℝ)))
-          * (hazardSurvival h (t i : ℝ) - hazardSurvival h (t (i + 1) : ℝ))) :=
+          * (survivalFromIntensity h (t i : ℝ) - survivalFromIntensity h (t (i + 1) : ℝ))) :=
           Finset.sum_le_sum hterm
       _ = δ / 2 * ∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
-          * (hazardSurvival h (t i : ℝ) - hazardSurvival h (t (i + 1) : ℝ)) := by
+          * (survivalFromIntensity h (t i : ℝ) - survivalFromIntensity h (t (i + 1) : ℝ)) := by
           rw [Finset.mul_sum]
   rw [abs_of_nonneg hnonneg]
   exact hle

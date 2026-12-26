@@ -44,11 +44,10 @@ Itô formula, exit time, localisation, MSC 60H05, MSC 60G40
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
@@ -151,4 +150,4 @@ theorem ito_until {W V a b H : ℝ≥0 → Ω → ℝ} {c δ : ℝ} {f f' f'' : 
   simp only [itoDriftND, Finset.univ_unique, PUnit.default_eq_unit, Finset.sum_singleton, zero_add]
   ring
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

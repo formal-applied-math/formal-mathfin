@@ -84,8 +84,7 @@ Itô process, integration by parts, second moment, MSC 60H05
 open MeasureTheory Set Filter Topology ProbabilityTheory
 open Function (leftLim)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped ENNReal NNReal
 
 namespace MathFinLib
@@ -184,7 +183,7 @@ theorem isItoProcess_mul_sub_integral (hBc : ∀ j ω, Continuous fun t ↦ B j 
   have hvl (ω : Ω) (s : ℝ≥0) := (hv ω).tendsto_leftLim s
   have hvC' (s : ℝ≥0) (ω : Ω) := abs_leftLim_le (s := s) fun r ↦ hvC r ω
   have hvγ (j : J) : PathwiseSquareIntegrable ℱ T fun s ω ↦ leftLim (fun r ↦ v r ω) s * γ j s ω :=
-    (hγ j).bdd_mul (FilteredIto.CommonRiemann.isStronglyPredictable_leftLim
+    (hγ j).bdd_mul (FilteredIto.isStronglyPredictable_leftLim
       (fun s ↦ (hva s).stronglyMeasurable) hvl) hvC'
   refine ⟨hα.bdd_mul hvj hva hvC, hvγ, fun j ↦ energy_bdd_mul_lt_top hvC' (hE j), fun t ht ↦ ?_⟩
   -- integration by parts on the horizon `t`, then the change of horizon in both integrals
@@ -282,9 +281,9 @@ variable {ι : Type*} {X a : ι → ℝ≥0 → Ω → ℝ} {y : ι → Ω → �
 /-- **An Itô process with continuous coefficients and `L²` kernels has an Itô differential.** The
 structure `ItoProc` asks for a drift with continuous paths and does not say that it is predictable,
 so this is a hypothesis. The filtration contains the null sets at time zero. -/
-theorem FilteredIto.CommonIto.ItoProc.hasItoDifferential
+theorem FilteredIto.ItoProc.hasItoDifferential
     {φ : ι → J → Lp ℝ 2 (trimMeasureT (μ := P) T ℱ)}
-    (hX : FilteredIto.CommonIto.ItoProc hB T X y a σ φ)
+    (hX : FilteredIto.ItoProc hB T X y a σ φ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ P ≤ ℱ 0) {i : ι}
     (hap : IsStronglyPredictable ℱ (a i)) : HasItoDifferential hB T (X i) (a i) (σ i) := by
   have ha : PredictableMemLp ℱ P T 1 (a i) := .of_ae h0 hap (hX.drift.mono fun ω h ↦
@@ -310,8 +309,8 @@ theorem FilteredIto.CommonIto.ItoProc.hasItoDifferential
 
 /-- **An Itô process up to the horizon has an Itô differential**, for a filtration that contains the
 null sets at time zero. -/
-theorem FilteredIto.CommonIto.IsItoProcessUntil.hasItoDifferential
-    (hX : FilteredIto.CommonIto.IsItoProcessUntil hB T (fun _ ↦ T) y a σ X)
+theorem FilteredIto.IsItoProcessUntil.hasItoDifferential
+    (hX : FilteredIto.IsItoProcessUntil hB T (fun _ ↦ T) y a σ X)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : nullsAlg mΩ P ≤ ℱ 0) (i : ι) :
     HasItoDifferential hB T (X i) (a i) (σ i) := by
   have ha : PredictableMemLp ℱ P T 1 (a i) := .of_ae h0 (hX.drift i)
@@ -360,7 +359,7 @@ theorem HasItoDifferential.exists_isLocalMartingale (h0 : nullsAlg mΩ P ≤ ℱ
       (HasItoDifferential hB T M (fun _ _ ↦ 0) σ) ∧
       ∀ᵐ ω ∂P, ∀ t, X (min t T) ω = X 0 ω + driftPath a (min t T) ω + M t ω := by
   obtain ⟨x, a', σ', hσ', -, -, -, hae, hσe, he⟩ := hX
-  obtain ⟨N, hNc, hNa, hN, hNe⟩ := FilteredIto.CommonIto.exists_isLocalMartingale_sum_localItoMod h0
+  obtain ⟨N, hNc, hNa, hN, hNe⟩ := FilteredIto.exists_isLocalMartingale_sum_localItoMod h0
     (fun j ↦ hB.filtered j) hBc hσ'
   have hN0 : ∀ᵐ ω ∂P, N 0 ω = 0 := by
     filter_upwards [hNe, ae_all_iff.2 fun j ↦ localItoMod_zero_ae (hB.filtered j) (hBc j) (hσ' j)]
