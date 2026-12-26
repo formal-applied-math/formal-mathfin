@@ -14,7 +14,7 @@ public import Mathlib.Probability.Process.HittingTime
 
 For an adapted integrable reward `Z` with horizon `N` and `U = snellEnvelope P 𝓕 Set.univ Z N`,
 `condExp_stoppedValue_le_snellEnvelope` bounds the conditional expected reward of every stopping
-time `τ ≥ σ` by `U_σ`, and `snellContactOn_univ_optimal` attains the bound at `σ = 0` in
+time `τ ≥ σ` by `U_σ`, and `snellContactOn_optimal` attains the bound at `σ = 0` in
 expectation. Here the bound is attained conditionally, and the optimal times are located.
 
 * **Conditional attainment.** For a stopping time `σ ≤ N`, the first contact `snellContactAfter`

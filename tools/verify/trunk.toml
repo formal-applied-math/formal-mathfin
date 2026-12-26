@@ -134,6 +134,11 @@ statistics = [
   "MathFinLib.valueAtRisk",
   "MathFinLib.piterbargValue",
 ]
+# The value of a zero-sum stopping game on given payoffs, under any law.
+game_values = [
+  "MathFinLib.dynkinValue",
+  "MathFinLib.dynkinValueAux",
+]
 # Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
 conditional_values = [
   "MathFinLib.ConditionalLaws.condValue",
@@ -417,11 +422,8 @@ members = ["MathFinLib.zcbPrice", "MathFinLib.bondPriceDisc", "MathFinLib.bondPr
 
 [[duplicate]]
 concept = "survival function"
-# Mortality.survivalFromForce specializes the shared intensity definition.
-via = { "MathFinLib.survivalFromIntensity" = "MathFinLib.survivalFromForce" }
 canonical = "MathFinLib.SurvivalModel.survivalFunction"
-members = ["MathFinLib.survivalProbability", "MathFinLib.hazardSurvival",
-           "MathFinLib.survivalFromIntensity", "MathFinLib.survivalFromForce"]
+members = ["MathFinLib.survivalProbability", "MathFinLib.survivalFromIntensity"]
 
 [[duplicate]]
 concept = "Black–Scholes call price and formula"

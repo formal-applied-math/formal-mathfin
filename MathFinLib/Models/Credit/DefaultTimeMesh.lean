@@ -13,7 +13,8 @@ public import MathFinLib.Models.Credit.ContinuousPremium
 `Models/Credit/DefaultTime.lean` prices the CDS on a payment grid against a default time: the
 legs are the grid annuity `∑ D(tᵢ₊₁)(tᵢ₊₁ − tᵢ) S(tᵢ₊₁)` and the grid losses
 `∑ D(tᵢ₊₁)(S tᵢ − S tᵢ₊₁)`. Here the grid is refined. For a continuous positive hazard rate `h`
-(survival `S = hazardSurvival h`) and a flat rate `r`, `D u = e^{−ru}`, the grid legs converge to
+(survival `S = survivalFromIntensity h`) and a flat rate `r`, `D u = e^{−ru}`, the grid legs
+converge to
 the continuous legs of `Models/Credit/Cox.lean` as the mesh `max (tᵢ₊₁ − tᵢ)` goes to zero:
 
   `cdsAnnuityGrid D S t n → Cox.cdsAnnuity r h T`,   `cdsLossesGrid D S t n → Cox.cdsLosses r h T`,
@@ -162,7 +163,7 @@ of the Riemann–Stieltjes sum is first order in the mesh (Bagaria ch. 16, Calc.
 theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : ∀ s, 0 ≤ h s)
     (r T δ K : ℝ) (hT : 0 ≤ T) (hδ : 0 ≤ δ) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
     (hb : ∀ z ∈ Set.Icc (0 : ℝ) T, |r| * Real.exp (-(r * z)) ≤ K) :
-    |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+    |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
       - Cox.cdsLosses r h T| ≤ K * δ := by
   have hb' (z : ℝ) (hz : z ∈ Set.Icc (0 : ℝ) T) : |Real.exp (-(r * z)) * -(r * 1)| ≤ K := by
     rw [abs_mul, abs_neg, mul_one, abs_of_pos (Real.exp_pos _)]
@@ -181,7 +182,7 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
   rw [hgrid.2.1, hgrid.2.2.1, NNReal.coe_zero] at key
   have hsum : ∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
       * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), DefaultDensity.defaultDensity h s
-      = cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
+      = cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n := by
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [DefaultDensity.integral_defaultDensity hh]
   have hint : ∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * DefaultDensity.defaultDensity h s
@@ -193,9 +194,9 @@ theorem abs_cdsLossesGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h) (hnn : �
     rw [intervalIntegral.integral_congr (g := DefaultDensity.defaultDensity h) fun s _ ↦
         abs_of_nonneg (DefaultDensity.defaultDensity_nonneg hnn s),
       DefaultDensity.integral_defaultDensity_zero hh]
-    linarith [hazardSurvival_pos h T]
+    linarith [survivalFromIntensity_pos h T]
   have hK0 : 0 ≤ K := le_trans (by positivity) (hb 0 ⟨le_rfl, hT⟩)
-  calc |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+  calc |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
       - Cox.cdsLosses r h T|
       = |(∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
           * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), DefaultDensity.defaultDensity h s)
@@ -215,48 +216,48 @@ is `|cdsAnnuityGrid − Cox.cdsAnnuity| ≤ (|r| + h̄) e^{|r| T} δ T`. -/
 theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
     (r T δ K : ℝ) (hT : 0 ≤ T) {t : ℕ → ℝ≥0} {n : ℕ} (hgrid : IsGridOfMesh t n T δ)
     (hb : ∀ z ∈ Set.Icc (0 : ℝ) T,
-      |r + h z| * Real.exp (-(r * z)) * hazardSurvival h z ≤ K) :
-    |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+      |r + h z| * Real.exp (-(r * z)) * survivalFromIntensity h z ≤ K) :
+    |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
       - Cox.cdsAnnuity r h T| ≤ K * δ * T := by
   have hTend : ∀ i < n, (t (i + 1) : ℝ) ≤ T := fun i hi ↦
     hgrid.2.2.1 ▸ NNReal.coe_le_coe.2 (hgrid.1 (Nat.succ_le_of_lt hi))
   have key := abs_sum_mul_integral_sub_integral_le
-    (g := fun s : ℝ ↦ Real.exp (-(r * s)) * hazardSurvival h s) (f := fun _ : ℝ ↦ (1 : ℝ))
+    (g := fun s : ℝ ↦ Real.exp (-(r * s)) * survivalFromIntensity h s) (f := fun _ : ℝ ↦ (1 : ℝ))
     ((by fun_prop : Continuous fun s : ℝ ↦ Real.exp (-(r * s))).mul
       (continuous_iff_continuousAt.2 fun _ ↦
-        (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt))
+        (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt))
     continuous_const
     (t := fun i ↦ (t i : ℝ)) (fun i j hij ↦ NNReal.coe_le_coe.2 (hgrid.1 hij)) n
     (fun i hi s hs ↦
       abs_sub_le_of_osc hgrid hi
-        (g' := fun z ↦ -(r + h z) * Real.exp (-(r * z)) * hazardSurvival h z)
+        (g' := fun z ↦ -(r + h z) * Real.exp (-(r * z)) * survivalFromIntensity h z)
         (fun z _ ↦ (HasDerivAt.mul (((hasDerivAt_id z).const_mul r).neg).exp
-          (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt)).congr_deriv
+          (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt)).congr_deriv
             (by dsimp [defaultDensity]; ring))
         (fun z hz ↦ by
           simpa only [abs_mul, abs_neg, abs_of_pos (Real.exp_pos _),
-            abs_of_pos (hazardSurvival_pos h z)] using
+            abs_of_pos (survivalFromIntensity_pos h z)] using
             hb z ⟨(NNReal.coe_nonneg (t i)).trans hz.1, hz.2.trans (hTend i hi)⟩)
         s hs)
   beta_reduce at key
   rw [hgrid.2.1, hgrid.2.2.1, NNReal.coe_zero] at key
   have hsum : ∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
-      * hazardSurvival h (t (i + 1) : ℝ) * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), (1 : ℝ)
-      = cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n := by
+      * survivalFromIntensity h (t (i + 1) : ℝ) * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), (1 : ℝ)
+      = cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n := by
     refine Finset.sum_congr rfl fun i _ ↦ ?_
     rw [intervalIntegral.integral_const, smul_eq_mul, mul_one]
     ring
-  have hint : ∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * hazardSurvival h s * (1 : ℝ)
+  have hint : ∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * survivalFromIntensity h s * (1 : ℝ)
       = Cox.cdsAnnuity r h T := by
     simp only [mul_one, Cox.cdsAnnuity]
   have hone : ∫ s in (0 : ℝ)..T, |(1 : ℝ)| = T := by
     rw [intervalIntegral.integral_of_le hT]
     simp [hT]
-  calc |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+  calc |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
       - Cox.cdsAnnuity r h T|
       = |(∑ i ∈ Finset.range n, Real.exp (-(r * (t (i + 1) : ℝ)))
-          * hazardSurvival h (t (i + 1) : ℝ) * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), (1 : ℝ))
-        - (∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * hazardSurvival h s * (1 : ℝ))| := by
+          * survivalFromIntensity h (t (i + 1) : ℝ) * ∫ s in (t i : ℝ)..(t (i + 1) : ℝ), (1 : ℝ))
+        - (∫ s in (0 : ℝ)..T, Real.exp (-(r * s)) * survivalFromIntensity h s * (1 : ℝ))| := by
         rw [hsum, hint]
     _ ≤ K * δ * ∫ s in (0:ℝ)..T, |(1 : ℝ)| := key
     _ = K * δ * T := by rw [hone]
@@ -264,13 +265,13 @@ theorem abs_cdsAnnuityGrid_sub_le {h : ℝ → ℝ} (hh : Continuous h)
 /-- **The grid losses are close to the continuous losses.** For a continuous positive hazard `h`, a
 rate `r` and a horizon `T`, every `ε > 0` has a mesh bound `δ > 0` such that every grid of `[0, T]`
 of mesh at most `δ` has `|cdsLossesGrid D S t n − Cox.cdsLosses r h T| ≤ ε`, with `D u = e^{−ru}`
-and `S = hazardSurvival h`. A compact derivative bound `C > 0` and mesh `ε/C` give the
+and `S = survivalFromIntensity h`. A compact derivative bound `C > 0` and mesh `ε/C` give the
 result through `abs_cdsLossesGrid_sub_le`. Negative horizons admit no grid with nonnegative
 payment dates, so the statement retains arbitrary real `T`. -/
 theorem exists_cdsLossesGrid_close (hh : Continuous h) (hpos : ∀ s, 0 < h s) (r T : ℝ)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ (t : ℕ → ℝ≥0) (n : ℕ), IsGridOfMesh t n T δ →
-      |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+      |cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
         - Cox.cdsLosses r h T| ≤ ε := by
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
     (show ContinuousOn (fun z : ℝ ↦ |r| * Real.exp (-(r * z))) (Set.Icc 0 T) from
@@ -291,11 +292,11 @@ kernel's absolute derivative and mesh `ε/(C*(T + 1))` give the result through
 theorem exists_cdsAnnuityGrid_close (hh : Continuous h) (r : ℝ) {T : ℝ} (hT : 0 ≤ T)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ (t : ℕ → ℝ≥0) (n : ℕ), IsGridOfMesh t n T δ →
-      |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n
+      |cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n
         - Cox.cdsAnnuity r h T| ≤ ε := by
-  have hS : Continuous (hazardSurvival h) := continuous_iff_continuousAt.2 fun _ ↦
-    (hasDerivAt_hazardSurvival hh.locallyIntegrable hh.continuousAt).continuousAt
-  have hc : Continuous fun z : ℝ ↦ |r + h z| * Real.exp (-(r * z)) * hazardSurvival h z :=
+  have hS : Continuous (survivalFromIntensity h) := continuous_iff_continuousAt.2 fun _ ↦
+    (hasDerivAt_survivalFromIntensity hh.locallyIntegrable hh.continuousAt).continuousAt
+  have hc : Continuous fun z : ℝ ↦ |r + h z| * Real.exp (-(r * z)) * survivalFromIntensity h z :=
     ((continuous_const.add hh).abs.mul (by fun_prop)).mul hS
   obtain ⟨K, hK⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := T)).exists_bound_of_continuousOn
     hc.continuousOn
@@ -315,10 +316,10 @@ tends to zero: `cdsLossesGrid D S (t k) (n k) → Cox.cdsLosses r h T`, `D u = e
 theorem tendsto_cdsLossesGrid (hh : Continuous h) (hpos : ∀ s, 0 < h s) (r T : ℝ)
     {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ} (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k))
     (hδ : Tendsto δ atTop (𝓝 0)) :
-    Tendsto (fun k ↦ cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h)
+    Tendsto (fun k ↦ cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h)
       (t k) (n k)) atTop (𝓝 (Cox.cdsLosses r h T)) :=
   tendsto_of_close
-      (fun t n ↦ cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n)
+      (fun t n ↦ cdsLossesGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n)
     _ T (fun _ hε ↦ exists_cdsLossesGrid_close hh hpos r T hε) hgrid hδ
 
 /-- **The grid annuity converges to the continuous annuity** along grids of `[0, T]` whose mesh
@@ -326,10 +327,10 @@ tends to zero: `cdsAnnuityGrid D S (t k) (n k) → Cox.cdsAnnuity r h T`. -/
 theorem tendsto_cdsAnnuityGrid (hh : Continuous h) (r : ℝ) {T : ℝ} (hT : 0 ≤ T)
     {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ} (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k))
     (hδ : Tendsto δ atTop (𝓝 0)) :
-    Tendsto (fun k ↦ cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h)
+    Tendsto (fun k ↦ cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h)
       (t k) (n k)) atTop (𝓝 (Cox.cdsAnnuity r h T)) :=
   tendsto_of_close
-      (fun t n ↦ cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h) t n)
+      (fun t n ↦ cdsAnnuityGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h) t n)
     _ T (fun _ hε ↦ exists_cdsAnnuityGrid_close hh r hT hε) hgrid hδ
 
 /-- **The grid par spread converges to the continuous fair spread** `Cox.cdsFairSpreadTV` along
@@ -338,7 +339,7 @@ grids of `(0, T]` whose mesh tends to zero: the ratio of the two limits, whose d
 theorem tendsto_cdsParSpreadGrid (hh : Continuous h) (hpos : ∀ s, 0 < h s) (r R : ℝ) {T : ℝ}
     (hT : 0 < T) {t : ℕ → ℕ → ℝ≥0} {n : ℕ → ℕ} {δ : ℕ → ℝ}
     (hgrid : ∀ k, IsGridOfMesh (t k) (n k) T (δ k)) (hδ : Tendsto δ atTop (𝓝 0)) :
-    Tendsto (fun k ↦ cdsParSpreadGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (hazardSurvival h)
+    Tendsto (fun k ↦ cdsParSpreadGrid (fun u : ℝ≥0 ↦ Real.exp (-(r * u))) (survivalFromIntensity h)
       (t k) R (n k)) atTop (𝓝 (Cox.cdsFairSpreadTV r h R T)) :=
   (((tendsto_cdsLossesGrid hh hpos r T hgrid hδ).const_mul (1 - R)).div
     (tendsto_cdsAnnuityGrid hh r hT.le hgrid hδ) (Cox.cdsAnnuity_pos hh hT).ne')

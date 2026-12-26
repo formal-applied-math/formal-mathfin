@@ -59,7 +59,7 @@ namespace MathFinLib.Examples.ShadowRateBond
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.Contracts MathFinLib.ItoIntegralL2
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal BoundedContinuousFunction
 

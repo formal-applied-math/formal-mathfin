@@ -42,7 +42,7 @@ MSC 60H05
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set
-open MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.ContinuousMarket.SimpleStrategy
@@ -142,9 +142,10 @@ theorem isSelfFinancingPortfolio (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     - afterFactor_value M (A.hold i) (A.time i.castSucc) t ω
 
 /-- **A simple strategy is self-financing in its market**, read with a noise of the market: the
-measure of the Brownian family has the null events of `M.P`
+measure of the Brownian family has the null events of `M.P` among the events known at `T`
 (`isSelfFinancingPortfolio`). -/
-theorem isSelfFinancing (hac : μ ≪ M.P) (hac' : M.P ≪ μ)
+theorem isSelfFinancing (hac : μ.trim (M.𝓕.le T) ≪ M.P.trim (M.𝓕.le T))
+    (hac' : M.P.trim (M.𝓕.le T) ≪ μ.trim (M.𝓕.le T))
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (hle : ∀ t, M.𝓕 t ≤ ℱ t)
     (hS : HasItoDifferential hB T (M.asset ()) a σ) (hN : HasItoDifferential hB T M.numeraire ν η)
     (p : ℝ) : IsSelfFinancing M hB T (fun _ ↦ A.shares) (A.bankUnits p) :=

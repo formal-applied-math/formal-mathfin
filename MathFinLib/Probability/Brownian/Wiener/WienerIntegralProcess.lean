@@ -31,11 +31,8 @@ Wiener integral, Itô process, deterministic kernel, MSC 60H05, MSC 60J65
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT ae_fst_mem_Ioc_trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonHorizon (restrictKernel coeFn_restrictKernel trimMeasureT_mono
-  itoIntegralCLM_restrictKernel)
+open MathFinLib.FilteredIto (trimMeasureT ae_fst_mem_Ioc_trimMeasureT itoIntegralCLM itoProcessCLM
+  restrictKernel coeFn_restrictKernel trimMeasureT_mono itoIntegralCLM_restrictKernel)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 

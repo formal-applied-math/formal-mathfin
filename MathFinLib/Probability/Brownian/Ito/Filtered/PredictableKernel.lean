@@ -54,7 +54,7 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonPredictable
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib LpMulIsometry
 open scoped NNReal ENNReal InnerProductSpace
@@ -534,4 +534,4 @@ theorem integral_setIntegral_sq_simple_sub (T : ℝ≥0) {ℱ : Filtration ℝ�
   rw [lp_two_norm_sq, htrim, integral_congr_ae hsq, integral_prod _ hint]
   exact integral_integral_swap hint.swap
 
-end MathFinLib.FilteredIto.CommonPredictable
+end MathFinLib.FilteredIto

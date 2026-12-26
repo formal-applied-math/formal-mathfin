@@ -9,6 +9,7 @@ public import MathFinLib.Contracts.Instruments.Options
 public import MathFinLib.Models.Bachelier.Bachelier
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
 public import MathFinLib.Pricing.MarketCompleteness
+public import MathFinLib.Probability.Laws.Estimation
 public import MathFinLib.Probability.Martingales.MartingaleFrozen
 
 /-!
@@ -48,6 +49,8 @@ For `σ ≠ 0` and a Brownian motion with continuous paths, every pricing measur
   market at every horizon `T`.
 * `MathFinLib.Bachelier.price_europeanCall`: for `K, σ, T > 0` the market's price (`Market.price`)
   of the European call under `μ` is `(S₀ - K) Φ(d) + σ √T ϕ(d)`, `d = (S₀ - K) / (σ √T)`.
+* `MathFinLib.Bachelier.price_straddle_atm`: for `σ ≥ 0` the straddle struck at the spot is worth
+  `σ √(2T/π)`.
 * `MathFinLib.Bachelier.superReplicationPrice_europeanCall`: for a Brownian motion with continuous
   paths, the superreplication price of the call is that formula.
 
@@ -58,6 +61,8 @@ For `σ ≠ 0` and a Brownian motion with continuous paths, every pricing measur
 * [S. E. Shreve, *Stochastic Calculus for Finance II: Continuous-Time Models*][ShreveSCFII], 5.3
 * [Y. F. Saporito, *Stochastic Processes*][Saporito], Ch 9
 * [I. Karatzas and S. E. Shreve, *Brownian Motion and Stochastic Calculus*][KaratzasShreve1991], 3.4
+* [N. L. Johnson, S. Kotz and N. Balakrishnan, *Continuous Univariate Distributions*,
+  Vol. 1][JohnsonKotzBalakrishnan1994], ch. 13, for the mean deviation of the normal law
 
 ## Tags
 
@@ -151,6 +156,21 @@ theorem price_europeanCall {K : ℝ} {T : ℝ≥0} (hK : 0 < K) (hσ : 0 < σ) (
     unfold bachelierTerminal
     field_simp
   simp [europeanCallPayoff, Payoff.eval, scenarioAt, hterm]
+
+include hW in
+omit [IsProbabilityMeasure μ] in
+/-- **The at-the-money straddle in the Bachelier market** is worth `σ √(2T/π)`, for `σ ≥ 0`: it
+pays `|S_T − S₀| = σ |W_T|` and the deflator is `1`, so its price is `σ` times the mean absolute
+value of a centred Gaussian of variance `T` (`integral_abs_gaussianReal`). -/
+theorem price_straddle_atm (hσ : 0 ≤ σ) (T : ℝ≥0) :
+    (market μ hWmeas S_0 σ).price μ (straddle S_0 T) = σ * Real.sqrt (2 * T / π) := by
+  rw [Market.price_eq_of_equiv _ _ (straddle_equiv S_0 T), price_market, Contract.value_pay,
+    ← integral_abs_gaussianReal T,
+    ← (hW.hasLaw_eval T).integral_comp (f := fun x ↦ |x|) continuous_abs.aestronglyMeasurable,
+    ← integral_const_mul]
+  refine integral_congr_ae (.of_forall fun ω ↦ ?_)
+  simp only [Payoff.eval, scenarioAt, one_mul, Function.comp_apply, add_sub_cancel_left,
+    sub_add_cancel_left, ← abs_eq_max_neg, abs_mul, abs_of_nonneg hσ]
 
 include hW in
 /-- **The superreplication price of the European call in the Bachelier market is the Bachelier

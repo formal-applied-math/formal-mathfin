@@ -80,8 +80,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT)
 open scoped NNReal ENNReal BoundedContinuousFunction
 
 universe u v w

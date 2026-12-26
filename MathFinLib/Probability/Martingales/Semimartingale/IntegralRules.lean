@@ -66,7 +66,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set Function
 open scoped NNReal ENNReal Topology
-open FilteredIto.CommonLift (predictable_le simpleLift)
+open FilteredIto (predictable_le simpleLift)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 𝓖 : Filtration ℝ≥0 mΩ}
   {X Y : ℝ≥0 → Ω → ℝ} {H G : ℝ≥0 × Ω → ℝ} {I J : (ℝ≥0 × Ω → ℝ) → ℝ≥0 → Ω → ℝ}

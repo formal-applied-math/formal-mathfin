@@ -40,8 +40,7 @@ Itô process, localisation, stopping time, predictable process, MSC 60H05
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal
 
@@ -189,7 +188,7 @@ theorem exists_forall_horizon (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
       IsStronglyPredictable ℱ fun s ω ↦ u ⌈(s : ℝ)⌉₊ s ω := by
     let : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
     have hceil : Measurable fun q : ℝ≥0 × Ω ↦ ⌈(q.1 : ℝ)⌉₊ :=
-      Nat.measurable_ceil.comp FilteredIto.CommonClock.measurable_time_predictable
+      Nat.measurable_ceil.comp FilteredIto.measurable_time_predictable
     exact (LocalisationInMeasure.measurable_apply_countable (fun n ↦ (hu n).measurable)
       hceil).stronglyMeasurable
   have hglue {T : ℝ≥0} {n : ℕ} (hn : T ≤ n) {u u' : ℕ → ℝ≥0 → Ω → ℝ}

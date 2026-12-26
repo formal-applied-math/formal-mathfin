@@ -74,7 +74,7 @@ namespace MathFinLib.Rates
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.AdaptedDrift MathFinLib.Contracts
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

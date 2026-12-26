@@ -128,9 +128,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilit
 /-- **The short-term deviation** `χ_t` of the Schwartz–Smith model: the Ornstein–Uhlenbeck
 integral `HullWhite.shortRate` at zero forcing, with speed `κ`, volatility `σ_χ` and
 initial value `χ₀`. -/
-noncomputable def schwartzSmithChi (hB : IsPreBrownianReal B μ) (κ σ x₀ : ℝ) (hκ : 0 < κ)
+noncomputable def schwartzSmithChi (hB : IsPreBrownianReal B μ) (κ σ x₀ : ℝ)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
-  HullWhite.shortRate hB (fun _ ↦ 0) κ σ x₀ hκ t ω
+  HullWhite.shortRate hB (fun _ ↦ 0) κ σ x₀ t ω
 
 /-- **The equilibrium level** `ξ_t` of the Schwartz–Smith model: the drifted Brownian motion
 `ξ₀ + νt` with volatility `σ_ξ`, correlated with the `χ`-driver through `ρ`:
@@ -147,9 +147,9 @@ noncomputable def schwartzSmithXi (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
 
 /-- **The log spot** of the Schwartz–Smith model: `ln S_t = χ_t + ξ_t`. -/
 noncomputable def schwartzSmithLogSpot (hB₁ : IsPreBrownianReal B₁ μ)
-    (hB₂ : IsPreBrownianReal B₂ μ) (κ σ₁ x₀ ξ₀ ν ρ σ₂ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (ω : Ω) :
+    (hB₂ : IsPreBrownianReal B₂ μ) (κ σ₁ x₀ ξ₀ ν ρ σ₂ : ℝ) (t : ℝ≥0) (ω : Ω) :
     ℝ :=
-  schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω + schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω
+  schwartzSmithChi hB₁ κ σ₁ x₀ t ω + schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω
 
 /-! ### The kernel integrals the variance formula needs -/
 
@@ -164,19 +164,19 @@ private lemma integral_ouKernel_eq (κ : ℝ) (hκ : κ ≠ 0) (T : ℝ≥0) :
   rw [← intervalIntegral.integral_of_le T.coe_nonneg]
   exact integral_exp_neg_mul_sub κ T hκ
 
-private lemma inner_kernel_stepIndicator (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) :
-    ⟪ouKernelLp κ hκ.le t, stepIndicatorLp t (StepIndex.whole t)⟫_ℝ
+private lemma inner_kernel_stepIndicator (κ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) :
+    ⟪ouKernelLp κ t, stepIndicatorLp t (StepIndex.whole t)⟫_ℝ
       = vasicekBondB κ (t : ℝ) := by
   rw [real_inner_comm, inner_stepIndicatorLp_whole, ouKernelLp,
-    MeasureTheory.integral_congr_ae (MemLp.coeFn_toLp (ouKernel_memLp κ hκ.le t))]
-  exact integral_ouKernel_eq κ hκ.ne' t
+    MeasureTheory.integral_congr_ae (MemLp.coeFn_toLp (ouKernel_memLp κ t))]
+  exact integral_ouKernel_eq κ hκ t
 
 /-- The variance quadratic form at the kernel level: `A²‖k‖² + 2AB⟪k,w⟫ + B²‖w‖²` is the norm
 square of `A•k + B•w`, so it is nonnegative. -/
-private lemma kernelQuad_nonneg (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (A B : ℝ) :
+private lemma kernelQuad_nonneg (κ : ℝ) (hκ : κ ≠ 0) (t : ℝ≥0) (A B : ℝ) :
     0 ≤ A ^ 2 * vasicekSDEVariance 1 κ (t : ℝ)
       + 2 * (A * B) * (vasicekBondB κ (t : ℝ)) + B ^ 2 * (t : ℝ) := by
-  have h := norm_smul_add_smul_sq_real A B (ouKernelLp κ hκ.le t)
+  have h := norm_smul_add_smul_sq_real A B (ouKernelLp κ t)
     (stepIndicatorLp t (StepIndex.whole t))
   rw [norm_ouKernelLp_sq hκ t, inner_kernel_stepIndicator κ hκ t,
     norm_stepIndicatorLp_whole_sq t] at h
@@ -185,7 +185,7 @@ private lemma kernelQuad_nonneg (κ : ℝ) (hκ : 0 < κ) (t : ℝ≥0) (A B : �
 
 /-- The variance quadratic form of `a·χ_t + b·ξ_t` splits along the two motions: the `B¹`-leg
 `A = aσ_χ`, `B = bρσ_ξ` (the kernel quadratic form) plus the `B²`-leg `C = b√(1−ρ²)σ_ξ`. -/
-private lemma ssQuadratic_eq (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : 0 < κ) (t : ℝ) (hρ : ρ ^ 2 ≤ 1) :
+private lemma ssQuadratic_eq (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : κ ≠ 0) (t : ℝ) (hρ : ρ ^ 2 ≤ 1) :
     a ^ 2 * vasicekSDEVariance σ₁ κ t
         + 2 * (a * b) * (ρ * σ₁ * σ₂ * vasicekBondB κ t) + b ^ 2 * σ₂ ^ 2 * t
       = ((a * σ₁) ^ 2 * vasicekSDEVariance 1 κ t
@@ -200,7 +200,7 @@ private lemma ssQuadratic_eq (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : 0 < κ
 
 /-- The quadratic form of the log-spot variance is nonnegative: the covariance matrix of
 `(χ_t, ξ_t)` is positive semidefinite, by the Gram form `ssQuadratic_eq`. -/
-private lemma ssQuadratic_nonneg (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : 0 < κ) (t : ℝ≥0)
+private lemma ssQuadratic_nonneg (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : κ ≠ 0) (t : ℝ≥0)
     (hρ : ρ ^ 2 ≤ 1) :
     0 ≤ a ^ 2 * vasicekSDEVariance σ₁ κ (t : ℝ)
       + 2 * (a * b) * (ρ * σ₁ * σ₂ * vasicekBondB κ (t : ℝ))
@@ -216,8 +216,8 @@ private lemma ssQuadratic_nonneg (a b : ℝ) {κ σ₁ σ₂ ρ : ℝ} (hκ : 0 
 private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) (a b : ℝ) :
-    HasLaw (fun ω ↦ a * schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) (a b : ℝ) :
+    HasLaw (fun ω ↦ a * schwartzSmithChi hB₁ κ σ₁ x₀ t ω
         + b * schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)
       (gaussianReal
         (a * (x₀ * Real.exp (-(κ * (t : ℝ)))) + b * (ξ₀ + ν * (t : ℝ)))
@@ -225,7 +225,7 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
             + 2 * (a * b) * (ρ * σ₁ * σ₂ * vasicekBondB κ (t : ℝ))
             + b ^ 2 * σ₂ ^ 2 * (t : ℝ)).toNNReal)) μ := by
   set k : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))) :=
-    ouKernelLp κ hκ.le t with hkeq
+    ouKernelLp κ t with hkeq
   set w : Lp ℝ 2 (volume.restrict (Set.Ioc (0 : ℝ) ((t : ℝ)))) :=
     stepIndicatorLp t (StepIndex.whole t) with hweq
   set A : ℝ := a * σ₁
@@ -253,13 +253,13 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
       + (wienerIntegralLp B₂ hB₂ t (C • w)) ω) _ μ :=
     ⟨by fun_prop, gaussianReal_add_gaussianReal_of_indepFun hinds hIu hIv⟩
   have hshift := gaussianReal_const_add hsum c₀
-  have hae : (fun ω ↦ a * schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω
+  have hae : (fun ω ↦ a * schwartzSmithChi hB₁ κ σ₁ x₀ t ω
       + b * schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)
       =ᵐ[μ] (fun ω ↦ c₀ + ((wienerIntegralLp B₁ hB₁ t (A • k + Bc • w)) ω
         + (wienerIntegralLp B₂ hB₂ t (C • w)) ω)) := by
     filter_upwards [wienerIntegralLp_smul_add_smul_ae hB₁ t A Bc k w,
       wienerIntegralLp_smul_ae hB₂ t C w] with ω h1 h2
-    have hchi : schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω
+    have hchi : schwartzSmithChi hB₁ κ σ₁ x₀ t ω
         = x₀ * Real.exp (-(κ * (t : ℝ))) + σ₁ * (wienerIntegralLp B₁ hB₁ t k) ω := by
       rw [schwartzSmithChi, HullWhite.shortRate, deterministic_zero_eq]
     rw [hchi, hkeq]
@@ -302,9 +302,9 @@ private theorem hasLaw_linearCombination (hB₁ : IsPreBrownianReal B₁ μ)
 
 /-- **The law of the short-term deviation**: `χ_t ~ N(χ₀e^{−κt}, vasicekSDEVariance σ_χ κ t)` —
 `HullWhite.shortRate` at zero forcing, by `shortRate_hasLaw_gaussian`. -/
-theorem schwartzSmithChi_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) {κ σ₁ x₀ : ℝ} (hκ : 0 < κ)
+theorem schwartzSmithChi_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) {κ σ₁ x₀ : ℝ} (hκ : κ ≠ 0)
     (t : ℝ≥0) :
-    HasLaw (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t)
+    HasLaw (schwartzSmithChi hB₁ κ σ₁ x₀ t)
       (gaussianReal (x₀ * Real.exp (-(κ * (t : ℝ)))) (vasicekSDEVariance σ₁ κ (t : ℝ)).toNNReal)
       μ := by
   have h := HullWhite.shortRate_hasLaw_gaussian hB₁ (fun _ ↦ 0) κ σ₁ x₀ hκ t
@@ -316,7 +316,7 @@ motion, from the linear-combination workhorse at `a = 0, b = 1`. -/
 theorem schwartzSmithXi_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
     HasLaw (schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t)
       (gaussianReal (ξ₀ + ν * (t : ℝ)) ((σ₂ ^ 2 * (t : ℝ)).toNNReal)) μ := by
   have h := hasLaw_linearCombination hB₁ hB₂ h₁m h₂m hind hκ hρ t
@@ -343,8 +343,8 @@ variance — the workhorse at `a = b = 1`. -/
 theorem schwartzSmithLogSpot_hasLaw (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    HasLaw (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t)
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    HasLaw (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t)
       (gaussianReal (x₀ * Real.exp (-(κ * (t : ℝ))) + (ξ₀ + ν * (t : ℝ)))
         ((vasicekSDEVariance σ₁ κ (t : ℝ)
             + 2 * (ρ * σ₁ * σ₂ * vasicekBondB κ (t : ℝ))
@@ -389,8 +389,8 @@ noncomputable def schwartzSmithTotalVariance (κ σ₁ σ₂ ρ : ℝ) (t : ℝ�
 theorem schwartzSmithLogSpot_variance (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    Var[schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t; μ]
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    Var[schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t; μ]
       = schwartzSmithTotalVariance κ σ₁ σ₂ ρ t := by
   rw [(schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t
     (σ₁ := σ₁) (σ₂ := σ₂) (x₀ := x₀) (ξ₀ := ξ₀) (ν := ν)).variance_eq,
@@ -406,36 +406,36 @@ theorem schwartzSmithLogSpot_variance (hB₁ : IsPreBrownianReal B₁ μ)
 theorem schwartzSmithChiXi_covariance (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    cov[schwartzSmithChi hB₁ κ σ₁ x₀ hκ t, schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t; μ]
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    cov[schwartzSmithChi hB₁ κ σ₁ x₀ t, schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t; μ]
       = ρ * σ₁ * σ₂ * vasicekBondB κ (t : ℝ) := by
   have hχlaw := schwartzSmithChi_hasLaw (σ₁ := σ₁) (x₀ := x₀) hB₁ hκ t
   have hξlaw := schwartzSmithXi_hasLaw
     (σ₂ := σ₂) (ξ₀ := ξ₀) (ν := ν) (σ₁ := σ₁) (x₀ := x₀) hB₁ hB₂ h₁m h₂m hind hκ hρ t
   have hVSlaw := schwartzSmithLogSpot_hasLaw
     (σ₁ := σ₁) (σ₂ := σ₂) (x₀ := x₀) (ξ₀ := ξ₀) (ν := ν) hB₁ hB₂ h₁m h₂m hind hκ hρ t
-  have hmemχ : MemLp (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t) 2 μ :=
+  have hmemχ : MemLp (schwartzSmithChi hB₁ κ σ₁ x₀ t) 2 μ :=
     (⟨hχlaw.aemeasurable, by rw [hχlaw.map_eq]; infer_instance⟩ :
-      HasGaussianLaw (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t) μ).memLp_two
+      HasGaussianLaw (schwartzSmithChi hB₁ κ σ₁ x₀ t) μ).memLp_two
   have hmemξ : MemLp (schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t) 2 μ :=
     (⟨hξlaw.aemeasurable, by rw [hξlaw.map_eq]; infer_instance⟩ :
       HasGaussianLaw (schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t) μ).memLp_two
-  have hVχ : Var[schwartzSmithChi hB₁ κ σ₁ x₀ hκ t; μ]
+  have hVχ : Var[schwartzSmithChi hB₁ κ σ₁ x₀ t; μ]
       = vasicekSDEVariance σ₁ κ (t : ℝ) := by
     rw [hχlaw.variance_eq, variance_id_gaussianReal,
-      Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ₁ hκ t.coe_nonneg)]
+      Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ₁ _ t.coe_nonneg)]
   have hVξ : Var[schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t; μ] = σ₂ ^ 2 * (t : ℝ) := by
     rw [hξlaw.variance_eq, variance_id_gaussianReal,
       Real.coe_toNNReal _ (mul_nonneg (sq_nonneg σ₂) t.coe_nonneg)]
-  have hVS : Var[schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t; μ]
+  have hVS : Var[schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t; μ]
       = schwartzSmithTotalVariance κ σ₁ σ₂ ρ t := by
     rw [hVSlaw.variance_eq, variance_id_gaussianReal, Real.coe_toNNReal _ (by
       have hq := ssQuadratic_nonneg 1 1 (σ₁ := σ₁) (σ₂ := σ₂) hκ t hρ
       simpa using hq)]
     rfl
   have hvaradd := variance_add hmemχ hmemξ
-  rw [show (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t + schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t)
-      = schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t from rfl] at hvaradd
+  rw [show (schwartzSmithChi hB₁ κ σ₁ x₀ t + schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t)
+      = schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t from rfl] at hvaradd
   rw [hVχ, hVS, hVξ] at hvaradd
   simp only [schwartzSmithTotalVariance] at hvaradd
   linear_combination -(hvaradd / 2)
@@ -445,8 +445,8 @@ functional `a·χ_t + b·ξ_t` is Gaussian (the workhorse). -/
 theorem schwartzSmithChiXi_hasGaussianLaw (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    HasGaussianLaw (fun ω ↦ (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω,
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    HasGaussianLaw (fun ω ↦ (schwartzSmithChi hB₁ κ σ₁ x₀ t ω,
       schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)) μ := by
   have hχlaw := schwartzSmithChi_hasLaw (σ₁ := σ₁) (x₀ := x₀) hB₁ hκ t
   have hξlaw := schwartzSmithXi_hasLaw
@@ -463,20 +463,20 @@ theorem schwartzSmithChiXi_hasGaussianLaw (hB₁ : IsPreBrownianReal B₁ μ)
     simp
   rw [AEMeasurable.map_map_of_aemeasurable (by
       exact (by fun_prop : Measurable L).aemeasurable : AEMeasurable L (μ.map fun ω ↦
-        (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω, schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)))
+        (schwartzSmithChi hB₁ κ σ₁ x₀ t ω, schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)))
     (AEMeasurable.prodMk hχmeas hξmeas)]
-  rw [show (L ∘ (fun ω ↦ (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω,
+  rw [show (L ∘ (fun ω ↦ (schwartzSmithChi hB₁ κ σ₁ x₀ t ω,
         schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)))
-    = fun ω ↦ L (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω,
+    = fun ω ↦ L (schwartzSmithChi hB₁ κ σ₁ x₀ t ω,
       schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω) from rfl]
   rw [Measure.map_congr
-    (g := fun ω ↦ schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω * L (1, 0)
+    (g := fun ω ↦ schwartzSmithChi hB₁ κ σ₁ x₀ t ω * L (1, 0)
       + schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω * L (0, 1))
     (Filter.Eventually.of_forall (fun ω ↦ by
-      rw [hLap (schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω,
+      rw [hLap (schwartzSmithChi hB₁ κ σ₁ x₀ t ω,
         schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)]))]
   rw [Measure.map_congr
-    (g := fun ω ↦ L (1, 0) * schwartzSmithChi hB₁ κ σ₁ x₀ hκ t ω
+    (g := fun ω ↦ L (1, 0) * schwartzSmithChi hB₁ κ σ₁ x₀ t ω
       + L (0, 1) * schwartzSmithXi hB₁ hB₂ ξ₀ ν ρ σ₂ t ω)
     (Filter.Eventually.of_forall (fun ω ↦ by ring))]
   exact ⟨L (1, 0) * (x₀ * Real.exp (-(κ * (t : ℝ)))) + L (0, 1) * (ξ₀ + ν * (t : ℝ)),
@@ -492,8 +492,8 @@ moment-generating function at 1, with the total variance nonnegative. -/
 theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    ∫ ω, Real.exp (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t ω) ∂μ
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    ∫ ω, Real.exp (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t ω) ∂μ
       = Real.exp (x₀ * Real.exp (-(κ * (t : ℝ))) + (ξ₀ + ν * (t : ℝ))
         + schwartzSmithTotalVariance κ σ₁ σ₂ ρ t / 2) := by
   have hL := schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t
@@ -510,7 +510,7 @@ theorem schwartzSmithExpectedSpot (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : I
   exact hL.integral_comp (f := Real.exp) Real.continuous_exp.aestronglyMeasurable
 
 /-- **The spot mean** `exp(χ₀e^{−κT} + ξ₀ + νT + v_T/2)`, meaningful on the model's parameter
-region `κ > 0, ρ² ≤ 1` where `v_T` is a variance. `schwartzSmithSpotMean_eq_integral` shows it
+region `κ ≠ 0, ρ² ≤ 1` where `v_T` is a variance. `schwartzSmithSpotMean_eq_integral` shows it
 is `𝔼[S_T]`. The model reads this expectation as the zero-interest-rate futures price; that
 market reading is the price definition `schwartzSmithFuturesPrice` (its closed form is the
 corollary `schwartzSmithFuturesPrice_eq_spotMean`). -/
@@ -522,8 +522,8 @@ noncomputable def schwartzSmithSpotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) 
 theorem schwartzSmithSpotMean_eq_integral (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
-    ∫ ω, Real.exp (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ T ω) ∂μ
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
+    ∫ ω, Real.exp (schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ T ω) ∂μ
       = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T :=
   schwartzSmithExpectedSpot hB₁ hB₂ h₁m h₂m hind hκ hρ T
 
@@ -586,8 +586,8 @@ equals the real-time closed form, stated over `ℝ`. -/
 theorem schwartzSmithLogSpot_mean (hB₁ : IsPreBrownianReal B₁ μ)
     (hB₂ : IsPreBrownianReal B₂ μ) (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
-    ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ t ω ∂μ
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) (t : ℝ≥0) :
+    ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ t ω ∂μ
       = schwartzSmithLogSpotMean κ x₀ ξ₀ ν (t : ℝ) :=
   (schwartzSmithLogSpot_hasLaw hB₁ hB₂ h₁m h₂m hind hκ hρ t).integral_eq.trans
     integral_id_gaussianReal
@@ -613,8 +613,8 @@ variables itself, `ξ_t = ln S_t − χ_t`, holds by `schwartzSmithLogSpot`. -/
 theorem schwartzSmithGsDrift (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreBrownianReal B₂ μ)
     (h₁m : ∀ s, Measurable (B₁ s)) (h₂m : ∀ s, Measurable (B₂ s))
     (hind : IndepFun (fun ω s ↦ B₁ s ω) (fun ω s ↦ B₂ s ω) μ)
-    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : 0 < κ) (hρ : ρ ^ 2 ≤ 1) {t : ℝ} (ht : 0 < t) :
-    HasDerivAt (fun s : ℝ ↦ ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ hκ s.toNNReal ω ∂μ)
+    {κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ} (hκ : κ ≠ 0) (hρ : ρ ^ 2 ≤ 1) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun s : ℝ ↦ ∫ ω, schwartzSmithLogSpot hB₁ hB₂ κ σ₁ x₀ ξ₀ ν ρ σ₂ s.toNNReal ω ∂μ)
       (ν - κ * (x₀ * Real.exp (-(κ * t)))) t := by
   refine (hasDerivAt_schwartzSmithLogSpotMean (κ := κ) (x₀ := x₀) (ξ₀ := ξ₀) t)
     |>.congr_of_eventuallyEq ?_
@@ -626,7 +626,7 @@ theorem schwartzSmithGsDrift (hB₁ : IsPreBrownianReal B₁ μ) (hB₂ : IsPreB
 
 /-- **The Schwartz–Smith market at `T`**: the one-date market whose reference measure is the
 law of the log spot at `T` (`schwartzSmithLogSpot_hasLaw`'s Gaussian — the law reading exact
-on the model's parameter region `κ > 0, ρ² ≤ 1`, where the total variance is a variance),
+on the model's parameter region `κ ≠ 0, ρ² ≤ 1`, where the total variance is a variance),
 whose traded asset delivers the spot `exp(ln S_T)` at `T`, and whose numéraire is the unit
 account — the zero-rate reading. The initial asset price is the spot mean
 `schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T`, which makes the law itself a pricing measure
@@ -638,7 +638,7 @@ noncomputable def schwartzSmithMarket (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (T
     Real.measurable_exp (schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T) 0 T
 
 /-- The terminal asset mean follows from the Gaussian exponential moment at one. -/
-private theorem integral_exp_schwartzSmithLaw (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+private theorem integral_exp_schwartzSmithLaw (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : κ ≠ 0)
     (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
     ∫ x, Real.exp x ∂(gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν T)
       (schwartzSmithTotalVariance κ σ₁ σ₂ ρ T).toNNReal)
@@ -653,7 +653,7 @@ private theorem integral_exp_schwartzSmithLaw (κ σ₁ σ₂ x₀ ξ₀ ν ρ :
 /-- **The log-spot law is a pricing measure of the Schwartz–Smith market**: the delivered
 spot is integrable under it (`integrable_exp_gaussianReal`), and its mean is the initial
 asset price — the spot mean — so the one-date market's pricing condition holds with `r = 0`. -/
-theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : κ ≠ 0)
     (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
     (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).IsPricingMeasure T
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
@@ -671,7 +671,7 @@ theorem schwartzSmithMarket_isPricingMeasure (κ σ₁ σ₂ x₀ ξ₀ ν ρ : 
 
 /-- The price of the spot delivered at `T` is its expected value under the log-spot law:
 with the numéraire the unit account, the deflator is `1`. -/
-private theorem schwartzSmithMarket_price_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+private theorem schwartzSmithMarket_price_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : κ ≠ 0)
     (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
     (schwartzSmithMarket κ σ₁ σ₂ x₀ ξ₀ ν ρ T).price
       (gaussianReal (schwartzSmithLogSpotMean κ x₀ ξ₀ ν (T : ℝ))
@@ -696,7 +696,7 @@ the `Market.price` of the spot delivered at `T` equals its expected value under 
 law, a pricing measure of the Schwartz–Smith market
 (`schwartzSmithMarket_isPricingMeasure`), with the numéraire the unit account, the deflator
 is `1` and the price is the mean, by the MGF. -/
-theorem schwartzSmithFuturesPrice_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : 0 < κ)
+theorem schwartzSmithFuturesPrice_eq_spotMean (κ σ₁ σ₂ x₀ ξ₀ ν ρ : ℝ) (hκ : κ ≠ 0)
     (hρ : ρ ^ 2 ≤ 1) (T : ℝ≥0) :
     schwartzSmithFuturesPrice κ σ₁ σ₂ x₀ ξ₀ ν ρ T
       = schwartzSmithSpotMean κ σ₁ σ₂ x₀ ξ₀ ν ρ T :=

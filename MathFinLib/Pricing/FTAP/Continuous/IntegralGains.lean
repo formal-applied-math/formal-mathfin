@@ -119,7 +119,7 @@ JEL G13, MSC 60H05
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory Set Filter MathFinLib.FilteredIto.CommonIto
+open MeasureTheory ProbabilityTheory Set Filter MathFinLib.FilteredIto
 open scoped NNReal ENNReal Topology
 
 namespace MathFinLib.Market

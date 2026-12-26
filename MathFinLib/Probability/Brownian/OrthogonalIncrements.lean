@@ -44,9 +44,7 @@ Brownian motion, orthogonality, uniqueness, optional stopping, MSC 60H05, MSC 60
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (itoIntegralCLM integral_itoIntegralCLM trimMeasureT)
 
 namespace MathFinLib
 
@@ -76,7 +74,7 @@ theorem exists_bounded_orthogonal_integral (hBc : ∀ ω, Continuous fun t ↦ B
       r < ‖itoIntegralCLM hB T ψ‖ ∧
       ⟪itoIntegralCLM hB T ψ, itoIntegralCLM hB T φ⟫_ℝ =
         ‖itoIntegralCLM hB T ψ‖ ^ 2 := by
-  obtain ⟨ψ, c, hp, hb, hn⟩ := FilteredIto.CommonOptional.exists_bounded_integral
+  obtain ⟨ψ, c, hp, hb, hn⟩ := FilteredIto.exists_bounded_integral
     (ℱ := ℱ) hB hBc hr hne
   have he (j) : (fun z ↦ ψ z * σ j z) =ᵐ[trimMeasureT (μ := μ) T ℱ] 0 := by
     filter_upwards [hp, ho j] with z hz h

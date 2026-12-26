@@ -895,3 +895,83 @@ column says where their results are now. The names are relative to `MathFinLib`.
 | `Probability.Brownian.Ito.ItoDriftBlock`, `ItoDriftExpectation`, `ItoDriftGapDecay`, `ItoDriftIncrementEnergy`, `ItoDriftMomentBounds`, `ItoDriftQuadraticCorrections`, `ItoDriftTaylorRemainder`, `ItoDriftWeightedIsometry` | `Probability.Brownian.SDE.ItoExpectation` |
 | `Probability.Brownian.Ito.ItoFormulaAdaptedDriftConstructed`, `ItoFormulaAdaptedTD`, `ItoFormulaAdaptedUnbounded`, `ItoFormulaTwoFactorCutoff`, `ItoFormulaTwoFactorLocal`, `ItoFormulaTwoFactorTaylor`; `Probability.Brownian.Ito.Filtered.ContAdaptedDensity`, `DriftContinuous`, `ItoFormulaL2`, `ItoFormulaTime` | `Probability.Brownian.Ito.Filtered.PredictableItoFormula`, `LocalItoFormulaScalar` and `ItoDifferential` |
 | `Probability.Brownian.Ito.ItoIntegralProcessLocalMartingaleInfinite`, `ItoProcessLocalMartingale` | `Probability.Brownian.Ito.Filtered.ItoHalfLine` and `HasItoDifferential.isLocalMartingale_iff` |
+
+# Changes after v4.0.0
+
+The left column is the name in v4.0.0.
+
+## One namespace for the filtered Itô calculus
+
+The namespaces `FilteredIto.CommonClock`, `CommonContinuous`, `CommonCovariation`, `CommonHorizon`,
+`CommonIntegral`, `CommonIto`, `CommonL2`, `CommonLift`, `CommonLocality`, `CommonNoise`,
+`CommonOptional`, `CommonPathCLM`, `CommonPredictable`, `CommonProcess`, `CommonProcessGeneral`,
+`CommonRiemann` and `CommonStopping` kept the names of files that are gone. Their declarations are
+now in `MathFinLib.FilteredIto`, under the same names. The rows below and above that name one of these
+namespaces are read with this change.
+
+| v4.0.0 | Now |
+|---|---|
+| `MathFinLib.FilteredIto.CommonNoise.IsBrownianFamily` | `MathFinLib.FilteredIto.IsBrownianFamily` |
+| `MathFinLib.FilteredIto.CommonIto.ito_formula_all` | `MathFinLib.FilteredIto.ito_formula_all` |
+| `open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonIto` | `open MathFinLib.FilteredIto` |
+| every other `MathFinLib.FilteredIto.Common….x` | `MathFinLib.FilteredIto.x` |
+
+## One survival curve, and other copies
+
+| v4.0.0 | Now |
+|---|---|
+| `hazardSurvival`, `survivalFromForce` | `survivalFromIntensity`: `exp(−∫₀ᵗ h)` for a hazard rate and for a force of mortality. |
+| `hazardSurvival_zero`, `hazardSurvival_pos`, `hazardSurvival_const_exp`, `hazardSurvival_const_eq_survivalProbability`, `hazardSurvival_antitone`, `hazardSurvival_piecewise_const`, `hazardSurvival_segment_mul`, `hazardSurvival_twoSegments`, `hazardSurvival_lossHazard_split`, `hazardSurvival_const_lossHazard`, `hasDerivAt_hazardSurvival`, `survivalFunction_eq_hazardSurvival` | The same names with `survivalFromIntensity`. |
+| `survivalFunction_eq_survivalFromForce` | `survivalFunction_eq_survivalFromIntensity_forceOfMortality` |
+| `force_eq_neg_log_deriv_survival`, `hazard_eq_neg_log_deriv_survival` | `hasDerivAt_neg_log_survivalFromIntensity` |
+| `bull_call_spread_payoff_le` | `antitone_call_payoff` |
+| `am_gm_two`, `geom_mean_le_arith_mean_n` | Mathlib's `Real.geom_mean_le_arith_mean_weighted` |
+| `asian_payoff_geom_le_arith_two` | `asian_payoff_geom_le_arith_n` |
+| `couponBondPrice_strictAnti` | `strictAnti_bondPortfolioValue`, for any positive payments. |
+| `bootstrap_solve_second` | `existsUnique_discount_of_couponBonds`, for bonds at `n` dates. |
+| module `Models.Rates.Vasicek` (`vasicekDeterministic` and its lemmas) | `Models.Rates.VasicekSDE` (`vasicekSDEMean`), the mean of the short rate itself. |
+| `integral_exp_mul_gammaMeasure` | `mgf_id_gammaMeasure` |
+| `integral_compoundPoisson_mgf_gammaMeasure` | `integral_exp_mul_compoundPoissonMeasure_gammaMeasure` |
+| `exists_profitable_swap_iff`, `exists_profitable_reverse_swap_iff` | `exists_profitable_swapOut_iff`, for either direction. |
+| `sortinoRatio_scale_invariant`, `sortinoRatio_translation`, `informationRatio_scale_invariant` | `performanceRatios_leverage` |
+| `almgrenChrissPath_mem_executionPaths`, `isMinOn_almgrenChrissPath` | `executionPath_mem_executionPaths`, `isMinOn_executionPath`, for every `c ≥ 0`; with `c = 0` the path is the straight line. |
+
+## Equations, stopping and the American put
+
+| v4.0.0 | Now |
+|---|---|
+| `brownianUsualMarketExerciseBoundary` and the results on it (`_hypertranscendental`, `_strictConvexOn_afterDeadline`, `_gaps_not_completelyMonotoneFrom`) | `brownianUsualExerciseBoundary`: `brownianUsualExerciseBoundary_hypertranscendental`, `physical_strict_recovery`, `realBoundaryGaps_not_completelyMonotoneFrom_lowRate`. `brownianUsualAmericanPut_market` says that the price in the market is the stopping value behind it. |
+| `fun x t ↦ canonicalPrice k h x t.toNNReal` | `canonicalSurface k h` |
+| `snellContactOn_univ_martingale`, `snellContactOn_univ_expected_payoff`, `snellContactOn_univ_optimal` | `snellContactOn_martingale`, `snellContactOn_expected_payoff`, `snellContactOn_optimal`, for every set of exercise dates. |
+| `isStoppingTime_hittingAfter_of_open` in `Probability.Brownian.BrownianMartingale` | The same name in `Probability.Martingales.ContinuousExit`, for right-continuous paths, any index with a countable dense set and any start of the search. The start is an explicit argument. |
+| module `Probability.Brownian.BrownianQuadraticVariation` (`qv_equals_t`, convergence of the mean) | `QuadraticVariationL2.tendsto_qv` and `tendstoInMeasure_qv`. The structure `BrownianQuadraticVariation` is gone: `bsLogPrice` and the results on it take Mathlib's `IsPreBrownianReal` and a time in `ℝ≥0`, and `varianceSwap_log_eq_QV_limit_value` states the log contract on the same price. |
+| `integral_max_sub_max_eq` in `Probability.Martingales.LocalTime.ItoTanaka` | The same name in `Probability.Laws.CallTransform`. |
+| `changeOfMeasure_setIntegral_eq` | `changeOfMeasure_setIntegral_eq_of_ae_martingale`, or `martingale_min_withDensity_of_ae_martingale` for the martingale itself. |
+| `SABR.exists_absorbed_of_version`, `SABR.stateOfFwd`, `SABR.fwdOfState`, `SABR.singularDrift` | The same names in `PowerDiffusion`, for the CEV process too. |
+| `ItoFormula` results on `HasC12On` for one real state | The same results with `HasC12OnReal`; `ito_formula_localState_scalar` is stated on an open set `D`. |
+| `IsTangentFlow.hasFDerivAt_integral_comp`, `IsTangentFlow.hasDerivAt_integral_comp` with `Differentiable ℝ g` | `g` is Lipschitz and differentiable almost surely at the end point, given after the start. |
+| `abs_integral_sub_le` in `Volterra` | `abs_integral_sub_le_half`; the results of the module take a kernel `k`, and `k = 1` is the old case. |
+| `SolvesSDE.isSolutionIn` | Removed: nothing used it. |
+| `Real.exp_lt_quadratic_of_neg`, `Real.exp_le_quadratic_of_nonpos` | `MathFinLib.exp_lt_quadratic_of_neg`, `MathFinLib.exp_le_quadratic_of_nonpos` |
+| `ouKernelLp κ hκ t`, `vasicekDiffusionTerm hB κ σ hκ t`, `HullWhite.shortRate … hκ t`, `schwartzSmithChi … hκ t` and the like | The same names without the sign of the mean reversion; the laws ask for `κ ≠ 0`. |
+
+## Corpus entries that are part of another one
+
+Each was a lemma of a stronger entry, which now states it or uses it.
+
+| Entry | Now |
+|---|---|
+| `mf-am-gm-two`, `mf-geom-mean-arith-mean-n` | Mathlib's `Real.geom_mean_le_arith_mean_weighted`, used in `mf-asian-geom-price-le-arith`. |
+| `mf-asian-geom-le-arith-two` | `mf-asian-geom-price-le-arith`, which states the payoff bound for any number of dates. |
+| `mf-annuity-due-closed-form` | `mf-life-annuity-due-constant-force` |
+| `mf-bsd1-K-deriv`, `mf-bsd2-K-deriv` | `mf-cash-digital-strike` |
+| `mf-butterfly-payoff-nonneg` | `mf-contract-butterfly-price-nonneg`, for the price in a market. |
+| `mf-capped-call-bull-spread` | `mf-contract-capped-call` |
+| `mf-lookback-payoff-ge-vanilla` | `mf-lookback-call-ge-bs-call`, for the price. |
+| `mf-impliedvol-bracket` | `mf-impliedvol-bisection` |
+| `mf-integral-log-forward`, `mf-log-forward-bsTerminal`, `mf-variance-swap-log` | `mf-variance-swap-equivalence` |
+| `mf-price-law-change-of-variables` | `mf-jump-diffusion-price-law` |
+| `mf-markowitz-n-scaling` | Removed: a lemma of the library, `MathFinLib.smul_dotProduct_mulVec_smul`. |
+| `mf-tracking-error-cauchy-bound` | `mf-tracking-error-self` |
+| `mf-sortino-scale-invariant`, `mf-sortino-translation` | `mf-information-ratio-scale-invariant`, on all the performance ratios. |
+| `mf-mm-riccati`, `mf-mm-matrix-riccati` | `mf-mm-matrix-value` |

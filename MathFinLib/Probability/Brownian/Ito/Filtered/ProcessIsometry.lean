@@ -38,11 +38,9 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonProcessGeneral
 
 open MathFinLib.ItoIntegralL2 (timeMeasure_Ioc timeMeasure elemIntegrand)
-open MeasureTheory ProbabilityTheory CommonL2 CommonPredictable CommonIntegral CommonProcess
-open MathFinLib.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
@@ -179,6 +177,4 @@ theorem itoProcessCLM_norm_sq {t T : ℝ≥0} (htT : t ≤ T)
   filter_upwards [ae_restrict_of_ae (memLp_uncurry_trimMeasureT T ℱ V.val).coeFn_toLp] with z hz
   rw [show (simpleAssemblyT (μ := μ) T ℱ V : ℝ≥0 × Ω → ℝ) z
         = Function.uncurry ⇑V.val z from hz]
-
-end CommonProcessGeneral
 end MathFinLib.FilteredIto

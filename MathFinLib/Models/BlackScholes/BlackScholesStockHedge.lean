@@ -66,7 +66,7 @@ contract value, MSC 91G20, MSC 60H05, JEL G13
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT)
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib ItoIntegralAgainstMartingale ItoIntegralL2
 open scoped NNReal

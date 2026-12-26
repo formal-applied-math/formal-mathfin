@@ -92,7 +92,7 @@ convergence, completeness, control measure, MSC 60H05, MSC 60G48
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open FilteredIto.CommonLift (predictable_le simpleLift)
+open FilteredIto (predictable_le simpleLift)
 open scoped NNReal ENNReal Topology
 
 variable {Ω κ : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 𝓖 : Filtration ℝ≥0 mΩ}

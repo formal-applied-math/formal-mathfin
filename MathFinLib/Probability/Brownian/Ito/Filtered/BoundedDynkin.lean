@@ -47,12 +47,11 @@ Dynkin formula, Itô formula, Itô process, generator, MSC 60H05, MSC 60J60
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -187,10 +186,6 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
     congr 2
     refine integral_congr_ae (ae_of_all _ fun s ↦ ?_)
     simp only [itoDriftND, generator, zero_add]
-    congr 2
-    rw [Finset.sum_comm]
-    exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun k _ ↦ by
-      simp only [mul_comm (b k _ s ω)]
   have hG : Integrable (fun ω ↦ ∫ s, generator (fun i ↦ a i s ω)
       (fun i k ↦ ∑ m, b i m s ω * b k m s ω) F (fun i ↦ X i s ω) ∂timeMeasureT T) μ :=
     hint.integral_prod_right
@@ -202,4 +197,4 @@ theorem IsItoProcessUntil.integral_comp_eq {hB : IsBrownianFamily B ℱ μ}
     integral_sum_localItoMod_eq_zero hB.filtered hBc hg hL2, add_zero,
     integral_add (hFi 0 zero_le) hG]
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

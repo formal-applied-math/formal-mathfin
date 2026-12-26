@@ -49,11 +49,10 @@ price agreement, incomplete markets, martingale representation, JEL G13, MSC 91G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM itoIntegralCLM_norm)
-open MathFinLib.FilteredIto.CommonProcessGeneral (integral_itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM itoIntegralCLM_norm integral_itoIntegralCLM
+  trimMeasureT)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 
 namespace MathFinLib
 

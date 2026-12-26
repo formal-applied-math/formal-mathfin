@@ -8,6 +8,7 @@ module
 public import MathFinLib.Init
 public import Mathlib.Probability.Process.HittingTime
 public import Mathlib.Probability.Process.LocalProperty
+public import Mathlib.Topology.Order.Cadlag
 
 import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Order.DenselyOrdered
@@ -15,7 +16,7 @@ import Mathlib.Topology.Order.Monotone
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 /-!
-# Hitting a closed set along a continuous path
+# Hitting times of closed and open sets
 
 A continuous path is in a closed set `s` at the first time it hits it, so the hitting time is at
 most `i` exactly when the path is in `s` at some time up to `i`. Mathlib's `hittingAfter_le_iff`
@@ -25,9 +26,8 @@ the path take its place.
 The event that a continuous path meets `s` during `[n, i]` can be read from countably many of its
 values in `[n, i]`: for every `m` one of them is within `1 / (m + 1)` of `s`. So the hitting time
 of a closed set by a continuous adapted process is a stopping time for any filtration, with no right
-continuity. For an open set such as `{x | N < ‖x‖}` only `{τ < i}` is described this way, which
-gives a stopping time when the filtration is right-continuous (Mathlib's
-`isStoppingTime_hittingAfter_of_open`).
+continuity. For an open set only `{τ < i}` is described by countably many values, which needs right
+continuity of the paths alone and gives a stopping time when the filtration is right-continuous.
 
 The hitting times of `{x | n ≤ ‖x‖}` for `n = 0, 1, …` localise a continuous adapted process: at
 positive times up to the `n`-th one its norm is at most `n`.
@@ -38,6 +38,8 @@ positive times up to the `n`-th one its norm is at most `n`.
   set is attained.
 * `mem_of_le_hittingAfter`: at the times after `n` up to the hitting time of `s` after `n`, that
   time included, the path is in every closed set that contains the complement of `s`.
+* `isStoppingTime_hittingAfter_of_open`: the hitting time of an open set by an adapted process with
+  right-continuous paths is a stopping time of a right-continuous filtration.
 * `exists_measurableSet_iff_exists_mem_of_isClosed`: meeting a closed set during `[n, i]` is an
   event of the values in `[n, i]`.
 * `isStoppingTime_hittingAfter_of_isClosed`: the hitting time of a closed set by a continuous
@@ -52,6 +54,10 @@ positive times up to the `n`-th one its norm is at most `n`.
   starts there.
 * `le_hittingAfter_norm_of_forall_lt`: the hitting time of a level is at least `T` if the norm stays
   below the level up to `T`.
+
+## References
+
+* [Y. F. Saporito, *Stochastic Processes*][Saporito], Proposition 4.3.6
 
 ## Tags
 
@@ -199,6 +205,32 @@ lemma nullMeasurableSet_hittingAfter_le (hXm : ∀ t, Measurable (X t))
   exact (hAi ω hω.continuousOn).trans (hittingAfter_le_iff_of_isClosed hs hω n i).symm
 
 end Event
+
+/-- **The hitting time of an open set is a stopping time** of a right-continuous filtration, for an
+adapted process with right-continuous paths: `{τ < i}` is the union of the events `{X q ∈ s}` over
+the times `q ∈ [n, i)` of a countable dense set. -/
+theorem isStoppingTime_hittingAfter_of_open [SecondCountableTopology ι] [DenselyOrdered ι]
+    [NoMaxOrder ι] [TopologicalSpace β] [MeasurableSpace β] [OpensMeasurableSpace β]
+    {m₀ : MeasurableSpace Ω} {𝓕 : Filtration ι m₀} [𝓕.IsRightContinuous] (hXa : Adapted 𝓕 X)
+    (hXr : ∀ ω, IsRightContinuous fun t ↦ X t ω) (hs : IsOpen s) (n : ι) :
+    IsStoppingTime 𝓕 (hittingAfter X s n) := by
+  obtain ⟨D, hD, hd⟩ := exists_countable_dense ι
+  refine isStoppingTime_of_measurableSet_lt_of_isRightContinuous fun i ↦ ?_
+  have : {ω | hittingAfter X s n ω < i} = ⋃ q ∈ {q ∈ D | n ≤ q ∧ q < i}, X q ⁻¹' s := by
+    ext ω
+    simp only [mem_ofPred_eq, mem_iUnion, mem_preimage, exists_prop, hittingAfter_lt_iff]
+    constructor
+    · rintro ⟨r, hr, hrs⟩
+      obtain ⟨b, hb, hbs⟩ := (nhdsGT_basis_of_exists_gt ⟨i, hr.2⟩).eventually_iff.1
+        ((hXr ω r).eventually (hs.mem_nhds hrs))
+      obtain ⟨q, hqD, hq⟩ := hd.exists_between (lt_min hb hr.2)
+      exact ⟨q, ⟨hqD, hr.1.trans hq.1.le, hq.2.trans_le (min_le_right _ _)⟩,
+        hbs ⟨hq.1, hq.2.trans_le (min_le_left _ _)⟩⟩
+    · rintro ⟨q, hq, hqs⟩
+      exact ⟨q, hq.2, hqs⟩
+  rw [this]
+  exact MeasurableSet.biUnion (hD.mono fun q hq ↦ hq.1) fun q hq ↦
+    𝓕.mono hq.2.2.le _ (hXa q hs.measurableSet)
 
 /-- **Touching a closed set by time `t` is known at time `t`, up to a null event.** For an adapted
 process with almost surely continuous paths and a closed set `s`, the event `{∃ u ≤ t, X u ∈ s}`

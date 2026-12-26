@@ -69,10 +69,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]

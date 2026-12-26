@@ -55,8 +55,6 @@ noncomputable section
 namespace MathFinLib.FilteredIto.LocalIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton)
 open MathFinLib.LocalisationInMeasure (measurable_apply_countable)
 open scoped NNReal ENNReal Topology
@@ -297,7 +295,7 @@ theorem localItoMod_zero_ae (hB : IsFilteredPreBrownian B ℱ μ)
     localItoMod hB hσ 0 =ᵐ[μ] 0 := by
   have hMod := itoContinuousMod_modification hB T hBc
     (energyKernel (μ := μ) hσ 0) (t := 0) zero_le
-  rw [CommonProcessGeneral.itoProcessCLM_zero_time] at hMod
+  rw [itoProcessCLM_zero_time] at hMod
   filter_upwards [hMod, Lp.coeFn_zero ℝ 2 μ, localItoMod_eq_energyMod hB hBc hσ]
     with ω hRep hZero hLoc
   exact (hLoc 0 0 zero_le zero_le).trans (hRep.trans hZero)
@@ -311,13 +309,13 @@ theorem martingale_stoppedLocalItoMod_of_le_energyStop (hB : IsFilteredPreBrowni
   let φ := energyKernel (μ := μ) hσ n
   let ψ := stopKernel T hτ φ
   have hMart := martingale_min_of_martingale
-    (CommonProcessGeneral.itoProcess_martingale hB T ψ) T
+    (itoProcess_martingale hB T ψ) T
   refine hMart.congr (IsStronglyProgressive.stronglyAdapted_stoppedProcess
     (localItoMod_isStronglyPredictable hB hBc hσ).isStronglyProgressive hτ.isStoppingTime)
     fun t ↦ ?_
   let r := min t T
   have hr : r ≤ T := min_le_right _ _
-  filter_upwards [CommonProcessGeneral.itoProcess_ae_eq hB T ψ r,
+  filter_upwards [itoProcess_ae_eq hB T ψ r,
     itoContinuousMod_modification hB T hBc ψ hr,
     itoContinuousMod_stopKernel hB T hBc hτ φ,
     localItoMod_eq_energyMod hB hBc hσ] with ω hRep hVer hStop hLoc

@@ -560,11 +560,11 @@
     },
     {
       "id": "mf-saccr-ead-mono",
-      "name": "SA-CCR Exposure at Default Is Jointly Monotone",
-      "description": "Basel SA-CCR's EAD = alpha * (RC + PFE) is jointly nondecreasing in the replacement cost RC and the PFE add-on, for any fixed alpha >= 0 -- raising either component never lowers the capital exposure.",
+      "name": "SA-CCR Exposure at Default: Monotonicity and Netting",
+      "description": "Basel SA-CCR's EAD = alpha * (RC + PFE) is jointly nondecreasing in the replacement cost RC and the PFE add-on, for any fixed alpha >= 0. Consequently netting does not raise it, in this case: take one position in each of the three maturity buckets, with value V_i and effective notional D_i, and an add-on equal to a factor sf >= 0 times the effective notional; the EAD of the netted set, with RC = max(sum V_i, 0) and the three-bucket aggregated notional, is at most the sum of the EADs of the positions taken separately.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Risk.SACCRExposure\n\nopen MathFinLib\n\ntheorem saccrEAD_mono_thm {α : ℝ} (hα : 0 ≤ α) {RC₁ RC₂ PFE₁ PFE₂ : ℝ}\n    (hRC : RC₁ ≤ RC₂) (hPFE : PFE₁ ≤ PFE₂) :\n    MathFinLib.saccrEAD α RC₁ PFE₁ ≤ MathFinLib.saccrEAD α RC₂ PFE₂ :=\n  MathFinLib.saccrEAD_mono hα hRC hPFE\n"
+        "lean": "import MathFinLib.Risk.SACCRExposure\n\nopen MathFinLib\n\ntheorem saccrEAD_mono_thm {α : ℝ} (hα : 0 ≤ α) {RC₁ RC₂ PFE₁ PFE₂ : ℝ}\n    (hRC : RC₁ ≤ RC₂) (hPFE : PFE₁ ≤ PFE₂) :\n    MathFinLib.saccrEAD α RC₁ PFE₁ ≤ MathFinLib.saccrEAD α RC₂ PFE₂ :=\n  MathFinLib.saccrEAD_mono hα hRC hPFE\n\ntheorem saccrEAD_netted_le_sum_thm {α sf : ℝ} (hα : 0 ≤ α) (hsf : 0 ≤ sf) (V D : Fin 3 → ℝ) :\n    saccrEAD α (max (∑ i, V i) 0) (sf * effNotionalIR (D 0) (D 1) (D 2))\n      ≤ ∑ i, saccrEAD α (max (V i) 0) (sf * |D i|) :=\n  MathFinLib.saccrEAD_netted_le_sum hα hsf V D\n"
       },
       "metadata": {
         "chapter": 13,
@@ -576,7 +576,7 @@
         ],
         "difficulty": "beginner",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof, via gcongr, that EAD = alpha * (RC + PFE) is jointly nondecreasing in (RC, PFE) for alpha >= 0. RC and PFE enter as free real numbers; their construction (replacement cost, PFE multiplier, asset-class add-ons) is not formalized; the regulatory constant alpha = 1.4 is kept as a free parameter since only alpha >= 0 is used. No claim beyond monotonicity is formalized."
+        "formalization_scope": "Full formal proof. EAD = alpha * (RC + PFE) is jointly nondecreasing in (RC, PFE) for alpha >= 0 (saccrEAD_mono), and the netting bound follows from it, the triangle inequality for the replacement cost and effNotionalIR_le_abs_add (MathFinLib/Risk/SACCRExposure.lean). SCOPE: the PFE multiplier is 1, the add-on is a supervisory factor times the effective notional, and there is one position per maturity bucket; asset-class aggregation and the regulatory parameters are not formalized."
       }
     },
     {
@@ -2480,11 +2480,32 @@
         ],
         "difficulty": "advanced",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Lives in MathFinLib/Risk/ScenarioGradient.lean, from ConvexOn.ae_exists_hasFDerivAt_subgradient. That the contributions times the sizes add up to the risk is dotProduct_mulVec_of_mem_worstScenarios there; the case X = 1 says that almost every loss has only one worst-case scenario (ae_exists_worstScenarios_eq). SCOPE: finite state space; almost every vector of sizes and not a given one, so a tie at particular sizes is not excluded. For expected shortfall on a finite state space, which is piecewise linear in the sizes, the derivative is 0 almost everywhere and the content is the uniqueness; that it is 0 is not proved.",
+        "formalization_scope": "Full formal proof. Lives in MathFinLib/Risk/ScenarioGradient.lean, from ConvexOn.ae_exists_hasFDerivAt_subgradient. That the contributions times the sizes add up to the risk is dotProduct_mulVec_of_mem_worstScenarios there; the case X = 1 says that almost every loss has only one worst-case scenario (ae_exists_worstScenarios_eq). SCOPE: finite state space; almost every vector of sizes and not a given one, so a tie at particular sizes is not excluded. For expected shortfall on a finite state space the derivative is 0 almost everywhere (entry mf-es-contribution-derivative-zero).",
         "provenance": {
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "mf-es-contribution-derivative-zero",
+      "name": "The Derivative of Expected-Shortfall Contributions Vanishes Almost Everywhere",
+      "description": "On a finite state space with a probability P and a level α in (0, 1), let X k i be the loss of one unit of line k in state i. For almost every vector w of sizes there is a vector c of risk contributions such that expected shortfall of the firm's loss has at w a second-order expansion with slope c and second-order operator 0, every worst-case scenario of the loss gives the contributions c, and the contributions under any choice of worst-case scenarios have derivative 0 at w.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.ScenarioGradient\n\nopen MeasureTheory MathFinLib Matrix Set WithLp\n\n/-- The derivative of the expected-shortfall contributions is zero almost everywhere. -/\ntheorem es_contribution_derivative_zero {ι κ : Type*} [Fintype ι] [Fintype κ] [MeasurableSpace ι]\n    [MeasurableSingletonClass ι] (P : Measure ι) [IsProbabilityMeasure P] {α : ℝ}\n    (hα : α ∈ Ioo 0 1) (X : Matrix κ ι ℝ) :\n    ∀ᵐ w : EuclideanSpace ℝ κ, ∃ c : EuclideanSpace ℝ κ,\n      HasSecondOrderExpansionAt\n        (fun v : EuclideanSpace ℝ κ ↦ expectedShortfall (v ᵥ* X) P α) c 0 w ∧\n      (∀ q ∈ worstScenarios (fun L ↦ expectedShortfall L P α) (w ᵥ* X), X *ᵥ q = c) ∧\n      ∀ s : EuclideanSpace ℝ κ → ι → ℝ,\n        (∀ v : EuclideanSpace ℝ κ,\n          s v ∈ worstScenarios (fun L ↦ expectedShortfall L P α) (v ᵥ* X)) →\n        HasFDerivAt\n          (fun v : EuclideanSpace ℝ κ ↦ (toLp 2 (X *ᵥ s v) : EuclideanSpace ℝ κ))\n          (0 : EuclideanSpace ℝ κ →L[ℝ] EuclideanSpace ℝ κ) w :=\n  ae_exists_contribution_eq_expectedShortfall P hα X\n"
+      },
+      "metadata": {
+        "reference": "Alexandrov's theorem applied to the dual representation of expected shortfall; D. Tasche, Capital allocation to business units and sub-portfolios: the Euler principle, arXiv:0708.2542 (2008), for the Euler allocation",
+        "citations": [
+          {
+            "key": "Tasche2008",
+            "locator": "cited for the Euler allocation"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof. Lives in MathFinLib/Risk/ScenarioGradient.lean: every loss has a worst-case scenario with at most one weight strictly between 0 and the cap (1 − α)⁻¹ P{i}, so the scenarios can be chosen in a finite set, and a differentiable map with finitely many values has derivative 0. SCOPE: finite state space; almost every vector of sizes and not a given one."
       }
     }
   ]

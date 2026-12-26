@@ -45,14 +45,11 @@ hedging error, MSC 91G20, MSC 60H05, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonLocality (itoIntegralCLM_smulAdapted)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.ContinuousMarket MathFinLib.ItoIntegralAgainstMartingale
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open scoped NNReal
 
 namespace MathFinLib.Contracts.BlackScholes
@@ -82,7 +79,7 @@ theorem uniformCallStrategy_isSelfFinancing [IsProbabilityMeasure Q] {ℱ : Filt
   SimpleStrategy.isSelfFinancing (μ := Q) (M := market Q hB.measurable_eval S₀ r r σ)
     (uniformCallStrategy hB.measurable_eval K r σ S₀ T n)
     Measure.AbsolutelyContinuous.rfl Measure.AbsolutelyContinuous.rfl (fun _ ↦ hBc)
-    (FilteredIto.CommonLift.natural_le hB) (hasItoDifferential_pathAssets hB hBc T S₀ r σ)
+    (FilteredIto.natural_le hB) (hasItoDifferential_pathAssets hB hBc T S₀ r σ)
     (HasItoDifferential.exp_mul (.singleton hB) (fun _ ↦ hBc) T r) _
 
 /-- The increment of the discounted call liability less the discounted gain in the

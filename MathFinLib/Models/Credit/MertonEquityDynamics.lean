@@ -63,8 +63,7 @@ MSC 91G40, MSC 91G20, JEL G12, JEL G33
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
-open MathFinLib.FilteredIto.CommonPredictable (ae_lt_timeMeasureT)
+open MathFinLib.FilteredIto (IsBrownianFamily ae_lt_timeMeasureT)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

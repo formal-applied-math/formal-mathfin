@@ -87,8 +87,8 @@ theorem gammaMeasure_Iic_eq_tsum (hs : 0 < s) (hr : 0 < r) (ht : 0 ≤ t) :
         ≤ ENNReal.ofReal (rexp (r * t) * (1 / 2) ^ s * (1 / 2) ^ n) := by
       have hsn : 0 < s + n := by positivity
       have := isProbabilityMeasure_gammaMeasure hsn hr
-      have hm := GammaPoissonMixturePgf.integral_exp_mul_gammaMeasure hsn hr (s := -r)
-        (by linarith)
+      have hm : ∫ x, rexp (-r * x) ∂gammaMeasure (s + n) r = (r / (r - -r)) ^ (s + n) :=
+        GammaPoissonMixturePgf.mgf_id_gammaMeasure hsn hr (by linarith)
       have hq : r / (r - -r) = 1 / 2 := by field_simp; ring
       rw [hq] at hm
       have h := measure_le_le_exp_mul_mgf (μ := gammaMeasure (s + n) r) (X := id) t (t := -r)

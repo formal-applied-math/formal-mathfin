@@ -49,13 +49,10 @@ Itô formula, localisation, Brownian family, predictable integrands, MSC 60H05, 
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.CommonClock
-  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonRiemann
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath stronglyAdapted_driftPath_of_continuous)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal Topology
@@ -277,4 +274,4 @@ theorem ito_formula_localState_contDiff (hB : IsBrownianFamily B ℱ μ)
   exact (hEq N le_rfl t ht).trans (congrArg (_ + ·) (hLim t ht).symm)
 
 end Formula
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

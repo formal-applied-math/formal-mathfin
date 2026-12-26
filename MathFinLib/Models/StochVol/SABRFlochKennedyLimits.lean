@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Yang Ye. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Yang Ye
+Authors: Yang Ye, Raphael Coelho
 -/
 module
 
@@ -40,6 +40,10 @@ The `ν → 0` limit reuses Hagan's `x(z)` (`sabrX`, `Models/StochVol/SABRImplie
 Hagan counterpart (Hagan's `z` uses the geometric-mean approximation `(Fk)^((1-β)/2) log(F/k)`
 in place of the exact integral `y`).
 
+Two joins with Hagan's formula follow. As `β → 1`, `ω₀` tends to Hagan's lognormal-SABR
+volatility with its time correction dropped (`sabrImpliedVol` at `β = 1`, `t_ex = 0`); and the
+`ν → 0` limit of `ω₀`, as the strike tends to the forward, is Hagan's backbone `α/F^(1−β)`.
+
 What is *not* formalized: the full Le Floc'h–Kennedy vol (the `ω₀` correction terms in
 `log ω₀`, `D(F)`, `D(k)` and the `(k^β - F^β)/(k - F)` factor) and its limit; the derivation of
 the expansion from the SABR dynamics; and how well it approximates the true SABR implied vol.
@@ -59,6 +63,10 @@ junk values (`x / 0 = 0`); the theorems are about the limits, not those values.
 * `tendsto_sabrFKDint_nu_zero`: for `ρ ≠ 1`, `Dint → −y/α` as `ν → 0` with `ν ≠ 0`.
 * `tendsto_sabrFKOmega0_nu_zero`: for `α ≠ 0`, `ρ ≠ 1` and `y ≠ 0`, `ω₀ → −α·log(F/k)/y` as
   `ν → 0` with `ν ≠ 0`.
+* `tendsto_sabrFKOmega0_beta_one`: for `F ≠ k`, `ω₀` at `y(k)` tends to Hagan's lognormal-SABR
+  volatility as `β → 1`.
+* `tendsto_sabrFKOmega0_nu_zero_atm`: the limit `−α·log(F/k)/y(k)` tends to `sabrBackbone` as
+  `k → F`.
 
 ## References
 
@@ -170,5 +178,70 @@ theorem tendsto_sabrFKOmega0_nu_zero {F k α ρ y : ℝ} (hα : α ≠ 0) (hρ :
     field_simp
   rw [e]
   exact h.congr fun ν ↦ rfl
+
+/-- **At `β → 1` the leading-order vol is Hagan's lognormal-SABR volatility**: for `F, k > 0`,
+`F ≠ k`, `α ≠ 0`, `ν ≠ 0` and `|ρ| < 1`, `ω₀` at `y = y(k)` tends, as `β → 1` with `β ≠ 1`, to
+`sabrImpliedVol k F α 1 ρ ν 0 = α · z/x(z)` with `z = (ν/α) log(F/k)`: Hagan's formula at `β = 1`
+with the time correction dropped. -/
+theorem tendsto_sabrFKOmega0_beta_one {F k α ρ ν : ℝ} (hF : 0 < F) (hk : 0 < k) (hFk : F ≠ k)
+    (hα : α ≠ 0) (hρ : |ρ| < 1) (hν : ν ≠ 0) :
+    Tendsto (fun β ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 1)
+      (𝓝 (sabrImpliedVol k F α 1 ρ ν 0)) := by
+  have hL : Real.log (F / k) ≠ 0 :=
+    Real.log_ne_zero_of_pos_of_ne_one (div_pos hF hk) (by rwa [Ne, div_eq_one_iff_eq hk.ne'])
+  have harg : -(-Real.log (F / k) / α) * ν = ν / α * Real.log (F / k) := by ring
+  have hX : sabrX ρ (ν / α * Real.log (F / k)) ≠ 0 :=
+    sabrX_ne_zero hρ (mul_ne_zero (div_ne_zero hν hα) hL)
+  have hD : ContinuousAt (sabrFKDint α ρ ν) (-Real.log (F / k)) := by
+    have h : sabrFKDint α ρ ν = fun y ↦ ν⁻¹ * sabrX ρ (-(y / α) * ν) :=
+      funext (sabrFKDint_eq_sabrX α ρ ν)
+    rw [h]
+    exact continuousAt_const.mul ((differentiableAt_sabrX hρ _).continuousAt.comp
+      (f := fun y ↦ -(y / α) * ν) (by fun_prop))
+  have hD0 : sabrFKDint α ρ ν (-Real.log (F / k)) ≠ 0 := by
+    rw [sabrFKDint_eq_sabrX, harg]
+    exact mul_ne_zero (inv_ne_zero hν) hX
+  have hω : ContinuousAt (fun y ↦ sabrFKOmega0 F k α ρ ν y) (-Real.log (F / k)) :=
+    continuousAt_const.div hD hD0
+  have hz : sabrZ k F α 1 ν = ν / α * Real.log (F / k) := by simp [sabrZ]
+  have halg (X : ℝ) (hX : X ≠ 0) :
+      Real.log (F / k) / (ν⁻¹ * X) = α * (ν / α * Real.log (F / k) / X) := by
+    field_simp
+  have hval : sabrFKOmega0 F k α ρ ν (-Real.log (F / k)) = sabrImpliedVol k F α 1 ρ ν 0 := by
+    rw [sabrFKOmega0, sabrFKDint_eq_sabrX, harg, halg _ hX]
+    simp [sabrImpliedVol, hz]
+  rw [← hval]
+  exact hω.tendsto.comp (tendsto_sabrFKY_beta_one hF hk)
+
+/-- **At the money the zero-vol-of-vol limit is Hagan's backbone**: for `F > 0` and `β ≠ 1`, the
+limit `−α · log(F/k) / y(k)` of `ω₀` as `ν → 0` (`tendsto_sabrFKOmega0_nu_zero`) tends to
+`sabrBackbone F α β = α/F^(1−β)` as `k → F` with `k ≠ F`. -/
+theorem tendsto_sabrFKOmega0_nu_zero_atm {F β : ℝ} (hF : 0 < F) (hβ : β ≠ 1) (α : ℝ) :
+    Tendsto (fun k ↦ -α * Real.log (F / k) / sabrFKY F k β) (𝓝[≠] F)
+      (𝓝 (sabrBackbone F α β)) := by
+  have hg : HasDerivAt (fun k ↦ Real.log (F / k)) (-F⁻¹) F := by
+    have h : HasDerivAt (fun k ↦ Real.log F - Real.log k) (-F⁻¹) F :=
+      (Real.hasDerivAt_log hF.ne').const_sub _
+    refine h.congr_of_eventuallyEq ?_
+    filter_upwards [eventually_ne_nhds hF.ne'] with k hk
+    exact Real.log_div hF.ne' hk
+  have hy : HasDerivAt (fun k ↦ sabrFKY F k β) (F ^ (-β)) F := by
+    have h := (((Real.hasDerivAt_rpow_const (p := 1 - β) (Or.inl hF.ne')).const_sub
+      (F ^ (1 - β))).neg).div_const (1 - β)
+    refine h.congr_deriv ?_
+    rw [neg_neg, mul_div_cancel_left₀ _ (sub_ne_zero.2 hβ.symm)]
+    congr 1
+    ring
+  have h := (hg.tendsto_slope.div hy.tendsto_slope (Real.rpow_pos_of_pos hF _).ne').const_mul (-α)
+  have hlim : -α * (-F⁻¹ / F ^ (-β)) = sabrBackbone F α β := by
+    rw [sabrBackbone, Real.rpow_sub hF, Real.rpow_one, Real.rpow_neg hF.le]
+    field_simp
+  rw [hlim] at h
+  refine h.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with k hk
+  have hg0 : Real.log (F / F) = 0 := by rw [div_self hF.ne', Real.log_one]
+  have hy0 : sabrFKY F F β = 0 := by rw [sabrFKY, sub_self, neg_zero, zero_div]
+  rw [Pi.div_apply, slope_def_field, slope_def_field, hg0, hy0, sub_zero, sub_zero,
+    div_div_div_cancel_right₀ (sub_ne_zero.2 hk), mul_div_assoc]
 
 end MathFinLib

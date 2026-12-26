@@ -104,6 +104,11 @@ theorem cutDrift_lipschitz (hq : Continuous q) (hε : 0 < ε) (R : ℝ≥0) :
   gcongr
   nlinarith
 
+/-- The constant kernel `1` is integrable on every `(0, T]`. -/
+private lemma integrableOn_one (T : ℝ≥0) :
+    MeasureTheory.IntegrableOn (1 : ℝ≥0 → ℝ) (Set.Ioc 0 T) timeMeasure :=
+  MathFinLib.ItoIntegralL2.integrableOn_Ioc_of_continuousOn continuousOn_const
+
 /-- Two solutions of equations cut off at possibly different levels `ε` and `δ` agree on `[0, R]`
 if the first stays above both levels. -/
 theorem eq_of_cutDrift {δ : ℝ} (hq : Continuous q) (hδ : 0 < δ) (hy : Continuous y)
@@ -112,7 +117,9 @@ theorem eq_of_cutDrift {δ : ℝ} (hq : Continuous q) (hδ : 0 < δ) (hy : Conti
     (h2 : ∀ t ≤ R, z t = p t + ∫ s in Set.Ioc 0 t, cutDrift q δ s (z s) ∂timeMeasure)
     (hyε : ∀ t ≤ R, ε ≤ y t) (hyδ : ∀ t ≤ R, δ ≤ y t) : ∀ t ≤ R, y t = z t := by
   obtain ⟨K, hK, hKL⟩ := cutDrift_lipschitz hq hδ R
-  refine eq_of_volterra (continuous_cutDrift hq hδ) hK hKL hy hz (fun t ht ↦ ?_) h2
+  refine eq_of_volterra (k := 1) measurable_one integrableOn_one (continuous_cutDrift hq hδ) hK hKL
+    hy hz (fun t ht ↦ ?_) fun t ht ↦ by simpa only [Pi.one_apply, one_mul] using h2 t ht
+  simp only [Pi.one_apply, one_mul]
   rw [h1 t ht]
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
@@ -322,10 +329,10 @@ end IsCutoffFamily
 /-- The cut-off equations have solutions, each the limit of its Picard iterates. -/
 theorem exists_isCutoffFamily (hp : Continuous p) (hq : Continuous q) :
     ∃ x, IsCutoffFamily p q x ∧ ∀ n t,
-      Tendsto (fun k ↦ picardIter p (cutDrift q (cutLevel n)) k t) atTop (𝓝 (x n t)) := by
-  choose x h1 h2 h3 using fun n ↦ exists_volterra hp (continuous_cutDrift hq (cutLevel_pos n))
-    (cutDrift_lipschitz hq (cutLevel_pos n))
-  exact ⟨x, ⟨h1, h2⟩, h3⟩
+      Tendsto (fun k ↦ picardIter 1 p (cutDrift q (cutLevel n)) k t) atTop (𝓝 (x n t)) := by
+  choose x h1 h2 h3 using fun n ↦ exists_volterra (k := 1) measurable_one integrableOn_one hp
+    (continuous_cutDrift hq (cutLevel_pos n)) (cutDrift_lipschitz hq (cutLevel_pos n))
+  exact ⟨x, ⟨h1, fun n t ↦ by simpa only [Pi.one_apply, one_mul] using h2 n t⟩, h3⟩
 
 /-- If two paths agree as long as both are positive, the second cannot reach zero before the
 first. -/
@@ -377,13 +384,13 @@ theorem stronglyAdapted_absorbedPath (hp : StronglyAdapted ℱ p) (hpc : ∀ ω,
     (hq : StronglyAdapted ℱ q) (hqc : ∀ ω, Continuous (q · ω))
     (hx : ∀ ω, IsCutoffFamily (p · ω) (q · ω) (x ω))
     (hlim : ∀ ω n t, Tendsto
-      (fun k ↦ picardIter (p · ω) (cutDrift (q · ω) (cutLevel n)) k t) atTop (𝓝 (x ω n t))) :
+      (fun k ↦ picardIter 1 (p · ω) (cutDrift (q · ω) (cutLevel n)) k t) atTop (𝓝 (x ω n t))) :
     (∀ n, StronglyAdapted ℱ fun t ω ↦ x ω n t) ∧
       StronglyAdapted ℱ fun t ω ↦ absorbedPath (x ω) t := by
   classical
   have hX (n : ℕ) : StronglyAdapted ℱ fun t ω ↦ x ω n t := fun t ↦
     stronglyMeasurable_of_tendsto atTop
-      (fun k ↦ stronglyAdapted_picardIter hp hpc
+      (fun k ↦ stronglyAdapted_picardIter (k := 1) measurable_one integrableOn_one hp hpc
         (fun ω ↦ continuous_cutDrift (hqc ω) (cutLevel_pos n)) (measurable_cutDrift hq _) k t)
       (tendsto_pi_nhds.2 fun ω ↦ hlim ω n t)
   refine ⟨hX, fun t ↦ ?_⟩

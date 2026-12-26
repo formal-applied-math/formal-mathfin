@@ -72,9 +72,6 @@ namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.AdaptedDrift MathFinLib.ItoLocalMartingale
 open MathFinLib.ItoIntegralL2 (timeMeasure)
-open MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonIntegral
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonProcessGeneral MathFinLib.FilteredIto.CommonStopping
 open MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.MartingaleIsometry
 open scoped NNReal ENNReal InnerProductSpace
 

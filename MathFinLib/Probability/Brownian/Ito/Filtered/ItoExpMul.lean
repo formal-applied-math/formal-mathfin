@@ -43,7 +43,7 @@ open scoped NNReal
 
 namespace MathFinLib.FilteredIto
 
-open CommonIto CommonNoise LocalIto
+open LocalIto
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {T : ℝ≥0}

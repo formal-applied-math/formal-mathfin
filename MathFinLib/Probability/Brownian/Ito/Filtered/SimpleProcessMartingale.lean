@@ -37,13 +37,11 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 namespace MathFinLib.FilteredIto
-namespace CommonProcess
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
@@ -350,6 +348,4 @@ theorem itoSimpleProcessLp_l2_continuous
     simpa [dist_self] using hcont.tendsto s
   exact (tendsto_iff_norm_sub_tendsto_zero).mpr
     (squeeze_zero (fun t ↦ norm_nonneg _) hbound htendsto)
-
-end CommonProcess
 end MathFinLib.FilteredIto

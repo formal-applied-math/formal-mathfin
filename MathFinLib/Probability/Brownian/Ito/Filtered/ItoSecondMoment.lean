@@ -54,11 +54,8 @@ Itô process, second moment, Itô isometry, localisation, Brownian family, MSC 6
 
 open MeasureTheory Set Filter Topology ProbabilityTheory
 open MathFinLib.ItoIntegralL2 (timeMeasure sq_setIntegral_eq)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonContinuous MathFinLib.FilteredIto.CommonProcessGeneral
-open MathFinLib.FilteredIto.CommonIntegral MathFinLib.FilteredIto.CommonHorizon
-open MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto
+open MathFinLib.FilteredIto.LocalIto
 open scoped ENNReal NNReal
 
 namespace MathFinLib

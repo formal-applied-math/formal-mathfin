@@ -57,9 +57,7 @@ Black–Scholes model, Itô formula, MSC 60H10, MSC 91G20, JEL G13
 
 @[expose] public section
 
-open MathFinLib.FilteredIto (IsScalarSDESolution)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
+open MathFinLib.FilteredIto (IsScalarSDESolution IsBrownianFamily trimMeasureT)
 open MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.ItoIntegralL2
 open scoped NNReal
 

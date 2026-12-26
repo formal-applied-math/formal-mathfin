@@ -48,10 +48,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonLocality
 
-open MeasureTheory ProbabilityTheory Filter CommonL2 CommonPredictable CommonIntegral
-open MathFinLib.FilteredIto.CommonNoise
+open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -325,7 +323,7 @@ private lemma simpleAssemblyT_afterStepSP (T a : ℝ≥0)
 private lemma itoSimple_afterStepSP_eq (T a : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T ℱ) (ω : Ω) :
-    CommonL2.itoSimple B (afterStepSP T a Z hZm C hZb V).val ω
+    itoSimple B (afterStepSP T a Z hZm C hZb V).val ω
       = ∑ p ∈ V.val.value.support.attach,
           if _h : a ⊔ p.val.1 ≤ p.val.2 then
             Z ω * V.val.value p.val ω * (B p.val.2 ω - B (a ⊔ p.val.1) ω) else 0 := by
@@ -335,13 +333,13 @@ private lemma itoSimple_afterStepSP_eq (T a : ℝ≥0)
   by_cases hle : a ⊔ p.val.1 ≤ p.val.2
   · rw [dite_eq_left hle, dite_eq_left hle, itoSimple_stepSP]
   · rw [dite_eq_right hle, dite_eq_right hle]
-    simp [CommonL2.itoSimple]
+    simp [itoSimple]
 
 private lemma itoSimple_afterStepSP_smul (T a : ℝ≥0)
     (Z : Ω → ℝ) (hZm : Measurable[ℱ a] Z)
     (C : ℝ) (hZb : ∀ ω, |Z ω| ≤ C) (V : TBoundedSP T ℱ) (ω : Ω) :
-    CommonL2.itoSimple B (afterStepSP T a Z hZm C hZb V).val ω
-      = Z ω * CommonL2.itoSimple B
+    itoSimple B (afterStepSP T a Z hZm C hZb V).val ω
+      = Z ω * itoSimple B
           (afterStepSP T a (fun _ ↦ (1 : ℝ)) measurable_const 1
             (fun _ ↦ abs_one.le) V).val ω := by
   rw [itoSimple_afterStepSP_eq, itoSimple_afterStepSP_eq, Finset.mul_sum]
@@ -379,15 +377,15 @@ theorem itoIntegralCLM_smulAdapted (T a : ℝ≥0)
           (fun _ ↦ abs_one.le) V).symm,
       itoIntegralCLM_simpleAssembly, itoIntegralCLM_simpleAssembly]
     refine Lp.ext ?_
-    filter_upwards [(CommonL2.memLp_itoSimple hB
+    filter_upwards [(memLp_itoSimple hB
         (afterStepSP T a Z hZm C hZb V).val).coeFn_toLp,
-      coeFn_mulBddCLM μ hZmΩ hZb (CommonL2.itoSimpleLp hB U.val),
-      (CommonL2.memLp_itoSimple hB U.val).coeFn_toLp] with ω f1 f2 f3
-    rw [show (CommonL2.itoSimpleLp hB
+      coeFn_mulBddCLM μ hZmΩ hZb (itoSimpleLp hB U.val),
+      (memLp_itoSimple hB U.val).coeFn_toLp] with ω f1 f2 f3
+    rw [show (itoSimpleLp hB
           (afterStepSP T a Z hZm C hZb V).val : Ω → ℝ) ω
-        = CommonL2.itoSimple B (afterStepSP T a Z hZm C hZb V).val ω from f1,
-      f2, show (CommonL2.itoSimpleLp hB U.val : Ω → ℝ) ω
-        = CommonL2.itoSimple B U.val ω from f3]
+        = itoSimple B (afterStepSP T a Z hZm C hZb V).val ω from f1,
+      f2, show (itoSimpleLp hB U.val : Ω → ℝ) ω
+        = itoSimple B U.val ω from f3]
     exact itoSimple_afterStepSP_smul T a Z hZm C hZb V ω
   have h1 := DFunLike.congr_fun hEq φ
   simp only [ContinuousLinearMap.comp_apply, restrictAfterCLM_eq T a φ hφ] at h1
@@ -542,7 +540,6 @@ theorem itoIntegralCLM_smul_of_memLp (T a : ℝ≥0)
 
 section TimeLocality
 
-open CommonProcessGeneral
 
 /-- **An integrand switched on only after `u` has not yet moved at `u`.** By the time-indexed Itô
 isometry the energy of `(φ●B)_u` is `∫_{(0,u]} φ²`, which vanishes when `φ` does. -/
@@ -680,6 +677,4 @@ theorem itoIntegralCLM_bandRestrict (T : ℝ≥0) (φ : Lp ℝ 2 (trimMeasureT (
   abel
 
 end TimeLocality
-
-end CommonLocality
 end MathFinLib.FilteredIto

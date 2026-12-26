@@ -562,7 +562,7 @@ theorem exists_itoLevyIntegralL2_ae_eq_stochInt [𝓕.IsComplete P] (h𝓕 : ∀
   obtain ⟨c, hc⟩ := hb
   refine ⟨G, h1, h2.trans ?_⟩
   filter_upwards [stochInt_compensatedProcess_ae_eq h𝓕 hA hν
-    (hH.mono (FilteredIto.CommonLift.predictable_le h𝓕)) (isLocallyBounded_of_bounded hc)] with ω h
+    (hH.mono (FilteredIto.predictable_le h𝓕)) (isLocallyBounded_of_bounded hc)] with ω h
   rw [h T, compensatedMarkIntegral_indicator_fst hA]
 
 /-- The integral of a bounded predictable process against the compensated process is

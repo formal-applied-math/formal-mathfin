@@ -57,7 +57,6 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib.AdaptedDrift MathFinLib.FilteredIto
-open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal ENNReal

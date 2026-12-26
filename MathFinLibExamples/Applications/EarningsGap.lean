@@ -41,7 +41,7 @@ noncomputable section
 namespace MathFinLib.Examples.EarningsGap
 
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open scoped NNReal
 

@@ -58,15 +58,15 @@ lemma scale_pos {k s t : ℝ} (hk : 0 < k) (hs : s ≠ 0) (ht : 0 < t) : 0 < sca
 freedom and noncentrality `v₀ e^{−kt} / c`. -/
 theorem hasLaw_cirVariance_div (hB : ∀ i, IsPreBrownianReal (B i) μ) {k s : ℝ} (hk : 0 < k)
     (hs : s ≠ 0) (x : Fin 2 → ℝ) {t : ℝ≥0} (ht : t ≠ 0)
-    (hind : iIndepFun (fun i ↦ ouProcess (hB i) k s (x i) hk t) μ) :
-    HasLaw (fun ω ↦ cirVariance (hB 0) (hB 1) k s (x 0) (x 1) hk t ω / scale k s t)
+    (hind : iIndepFun (fun i ↦ ouProcess (hB i) k s (x i) t) μ) :
+    HasLaw (fun ω ↦ cirVariance (hB 0) (hB 1) k s (x 0) (x 1) t ω / scale k s t)
       (noncentralChiSquaredMeasure 2
         ((x 0 ^ 2 + x 1 ^ 2) * Real.exp (-(k * t)) / scale k s t).toNNReal) μ := by
   have hc : 0 < scale k s t := scale_pos hk hs (by positivity)
-  have hX (i : Fin 2) : HasLaw (fun ω ↦ ouProcess (hB i) k s (x i) hk t ω / √(scale k s t))
+  have hX (i : Fin 2) : HasLaw (fun ω ↦ ouProcess (hB i) k s (x i) t ω / √(scale k s t))
       (gaussianReal (x i * Real.exp (-(k / 2 * t)) / √(scale k s t)) 1) μ := by
     have h := gaussianReal_div_const
-      (vasicekShortRate_hasLaw_gaussian (hB i) (x i) 0 s (half_pos hk) t) √(scale k s t)
+      (vasicekShortRate_hasLaw_gaussian (hB i) (x i) 0 s (half_pos hk).ne' t) √(scale k s t)
     convert! h using 2
     · simp [vasicekSDEMean]
     · ext
@@ -84,8 +84,8 @@ theorem hasLaw_cirVariance_div (hB : ∀ i, IsPreBrownianReal (B i) μ) {k s : �
 `E[e^{−uV_t}] = exp(−u v₀ e^{−kt} / (1 + 2uc)) / (1 + 2uc)`. -/
 theorem integral_exp_neg_mul_cirVariance (hB : ∀ i, IsPreBrownianReal (B i) μ) {k s : ℝ}
     (hk : 0 < k) (hs : s ≠ 0) (x : Fin 2 → ℝ) {t : ℝ≥0} (ht : t ≠ 0)
-    (hind : iIndepFun (fun i ↦ ouProcess (hB i) k s (x i) hk t) μ) {u : ℝ} (hu : 0 ≤ u) :
-    ∫ ω, Real.exp (-(u * cirVariance (hB 0) (hB 1) k s (x 0) (x 1) hk t ω)) ∂μ
+    (hind : iIndepFun (fun i ↦ ouProcess (hB i) k s (x i) t) μ) {u : ℝ} (hu : 0 ≤ u) :
+    ∫ ω, Real.exp (-(u * cirVariance (hB 0) (hB 1) k s (x 0) (x 1) t ω)) ∂μ
       = Real.exp (-(u * ((x 0 ^ 2 + x 1 ^ 2) * Real.exp (-(k * t))))
           / (1 + 2 * u * scale k s t)) / (1 + 2 * u * scale k s t) := by
   have hc : 0 < scale k s t := scale_pos hk hs (by positivity)

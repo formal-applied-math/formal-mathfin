@@ -999,7 +999,7 @@ the definition. The unconditional a.e. form is `coeFn_smulAdapted_afterFactor`.
 
 Extracted along the way: `mulBddCLM` — multiplication by a bounded measurable function as a CLM on
 `Lp ℝ 2 ν`, for an arbitrary measure and σ-algebra. Mathlib has no such operator; both scalings in
-`CommonLocality.lean` are instances of it.
+`Filtered/AdaptedMultiplier.lean` are instances of it.
 
 ### An unbounded multiplier, without truncation machinery
 

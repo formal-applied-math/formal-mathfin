@@ -79,9 +79,7 @@ namespace MathFinLib.FilteredIto.LocalIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc timeMeasure_singleton
   measurableEmbedding_nnrealCoe)
-open MathFinLib.FilteredIto.CommonLocality (bandRestrict coeFn_bandRestrict_sub)
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
-  MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto (bandRestrict coeFn_bandRestrict_sub)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ}
@@ -277,20 +275,20 @@ theorem exists_subseq_tendstoUniformlyOn_localItoMod {κ : Type*} [Finite κ]
   have := Fintype.ofFinite κ
   choose h h₀ hL using fun k ↦ exists_memLp_tendsto_toLp (fun n ↦ (hσ k n).predictable)
     (hσ₀ k).predictable hG (fun n ↦ ae_of_all _ fun p ↦ hσG k n p.1 p.2) (hlim k)
-  let Φ (k : κ) := CommonPathCLM.itoPathCLM (hW k) T (hWc k)
+  let Φ (k : κ) := itoPathCLM (hW k) T (hWc k)
   let F (k : κ) (n : ℕ) (ω : Ω) : ℝ := ‖(Φ k ((h k n).toLp _) - Φ k ((h₀ k).toLp _)) ω‖
   have hF (k : κ) : Tendsto (fun n ↦ ∫ ω, |F k n ω| ∂μ) atTop (𝓝 0) := by
     have h1 : Tendsto (fun n ↦ ‖Φ k ((h k n).toLp _) - Φ k ((h₀ k).toLp _)‖) atTop (𝓝 0) :=
       tendsto_iff_norm_sub_tendsto_zero.1 (((Φ k).continuous.tendsto _).comp (hL k))
     refine squeeze_zero (fun n ↦ integral_nonneg fun ω ↦ abs_nonneg _) (fun n ↦ ?_) h1
     simp only [F, abs_norm]
-    exact CommonPathCLM.integral_norm_le_norm_lp_two _
-  obtain ⟨ns, hns, hae⟩ := CommonIto.exists_subseq_ae_of_integral_abs_fintype
+    exact integral_norm_le_norm_lp_two _
+  obtain ⟨ns, hns, hae⟩ := exists_subseq_ae_of_integral_abs_fintype
     (fun k n ↦ ((Lp.memLp _).integrable one_le_two).norm) hF
   have hrep (k : κ) {u : ℝ≥0 → Ω → ℝ} (hu : PathwiseSquareIntegrable ℱ T u)
       (hm : MemLp (Function.uncurry u) 2 (trimMeasureT (μ := μ) T ℱ)) :
       ∀ᵐ ω ∂μ, ∀ s : Icc (0 : ℝ≥0) T, Φ k (hm.toLp _) ω s = localItoMod (hW k) hu s ω := by
-    filter_upwards [CommonPathCLM.itoPathCLM_apply_ae (hW k) T (hWc k)
+    filter_upwards [itoPathCLM_apply_ae (hW k) T (hWc k)
       (hm.toLp _), localItoMod_eq_continuousMod (hW k) (hWc k) hu _ hm.coeFn_toLp] with ω h1 h2 s
     rw [h1 s, h2 s s.2.2]
   refine ⟨ns, hns, ?_⟩
@@ -313,7 +311,7 @@ integral. -/
 theorem localItoMod_ae_eq_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hσ : PathwiseSquareIntegrable ℱ T σ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) {t : ℝ≥0} (ht : t ≤ T) :
-    localItoMod hB hσ t =ᵐ[μ] CommonProcessGeneral.itoProcessCLM hB T t (h.toLp _) := by
+    localItoMod hB hσ t =ᵐ[μ] itoProcessCLM hB T t (h.toLp _) := by
   filter_upwards [localItoMod_eq_continuousMod hB hBc hσ _ h.coeFn_toLp,
     itoContinuousMod_modification hB T hBc (h.toLp _) ht] with ω h1 h2
   rw [h1 t ht, h2]
@@ -332,7 +330,7 @@ theorem integral_localItoMod_eq_zero (hB : IsFilteredPreBrownian B ℱ μ)
     (h : MemLp (Function.uncurry σ) 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∫ ω, localItoMod hB hσ T ω ∂μ = 0 :=
   (integral_congr_ae (localItoMod_ae_eq_itoProcessCLM hB hBc hσ h le_rfl)).trans
-    (CommonProcessGeneral.integral_itoProcessCLM hB T T _)
+    (integral_itoProcessCLM hB T T _)
 
 section Sum
 
@@ -377,7 +375,7 @@ theorem exists_subseq_tendsto_sum_localItoMod {κ : Type*} [Fintype κ]
       ∀ᵐ ω ∂μ, Tendsto (fun n ↦ ∑ k, localItoMod (hW k) (hσ k (ns n)) T ω) atTop (𝓝 (I ω)) := by
   choose h h₀ hL using fun k ↦ exists_memLp_tendsto_toLp (fun n ↦ (hσ k n).predictable)
     (hσ₀ k) (hG k) (hσG k) (hlim k)
-  let Φ (k : κ) := CommonProcessGeneral.itoProcessCLM (hW k) T T
+  let Φ (k : κ) := itoProcessCLM (hW k) T T
   have hS : Tendsto (fun n ↦ ∑ k, Φ k ((h k n).toLp _)) atTop (𝓝 (∑ k, Φ k ((h₀ k).toLp _))) :=
     tendsto_finsetSum _ fun k _ ↦ ((Φ k).continuous.tendsto _).comp (hL k)
   have hsum (φ : κ → Lp ℝ 2 μ) : ⇑(∑ k, φ k) =ᵐ[μ] fun ω ↦ ∑ k, φ k ω := by
@@ -387,7 +385,7 @@ theorem exists_subseq_tendsto_sum_localItoMod {κ : Type*} [Fintype κ]
   refine ⟨⇑(∑ k, Φ k ((h₀ k).toLp _)), (Lp.memLp _).integrable one_le_two, ?_, ns, hns, ?_⟩
   · rw [integral_congr_ae (hsum _),
       integral_finsetSum _ fun k _ ↦ (Lp.memLp _).integrable one_le_two]
-    exact Finset.sum_eq_zero fun k _ ↦ CommonProcessGeneral.integral_itoProcessCLM (hW k) T T _
+    exact Finset.sum_eq_zero fun k _ ↦ integral_itoProcessCLM (hW k) T T _
   · filter_upwards [hae, ae_all_iff.2 fun n ↦ hsum fun k ↦ Φ k ((h k n).toLp _),
       ae_all_iff.2 fun k ↦ ae_all_iff.2 fun n ↦
         localItoMod_ae_eq_itoProcessCLM (hW k) (hWc k) (hσ k n) (h k n) le_rfl] with ω h1 h2 h3
@@ -440,7 +438,7 @@ theorem isStronglyPredictable_mul_indicator_Ioi (hσ : IsStronglyPredictable ℱ
     {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) :
     IsStronglyPredictable ℱ fun s ω ↦ (Ioi a).indicator (fun r ↦ Z ω * σ r ω) s := by
   refine (congrArg StronglyMeasurable[ℱ.predictable] (funext fun p ↦ ?_)).mp
-    ((CommonLocality.measurable_afterFactor hZ).stronglyMeasurable.mul hσ)
+    ((measurable_afterFactor hZ).stronglyMeasurable.mul hσ)
   by_cases h : a < p.1 <;> simp [afterFactor, h, Function.uncurry]
 
 omit [IsProbabilityMeasure μ] in
@@ -462,7 +460,7 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
     (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K)
     (φ : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, itoContinuousMod T B
-      (CommonLocality.smulAdapted T a Z hZ K hK φ) t ω
+      (smulAdapted T a Z hZ K hK φ) t ω
         = Z ω * (itoContinuousMod T B φ t ω
           - itoContinuousMod T B φ (min t a) ω) := by
   have hc := itoContinuousMod_continuousOn hB T hBc (μ := μ)
@@ -473,12 +471,12 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
       (WienerIntegralIto.measurable_fst_predictable ℱ measurableSet_Iic)
       (ae_of_all _ fun _ ↦ (ae_restrict_mem measurableSet_Ioc).mono fun _ h ↦ h.2)
   -- the factor already cuts the kernel to the band `(a, T]`
-  have hφ : CommonLocality.smulAdapted T a Z hZ K hK (bandRestrict T a T φ)
-      = CommonLocality.smulAdapted T a Z hZ K hK φ := by
+  have hφ : smulAdapted T a Z hZ K hK (bandRestrict T a T φ)
+      = smulAdapted T a Z hZ K hK φ := by
     refine Lp.ext ?_
-    filter_upwards [CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
+    filter_upwards [coeFn_smulAdapted_afterFactor T a Z hZ K hK
         (bandRestrict T a T φ),
-      CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK φ,
+      coeFn_smulAdapted_afterFactor T a Z hZ K hK φ,
       coeFn_bandRestrict_sub T a T φ, hT] with p h1 h2 h3 h4
     rw [h1, h2, h3, ite_eq_right (not_lt.2 h4), sub_zero]
     by_cases h : a < p.1 <;> simp [afterFactor, h]
@@ -488,7 +486,7 @@ private theorem itoContinuousMod_smulAdapted (hB : IsFilteredPreBrownian B ℱ �
       (continuous_id.min continuous_const).continuousOn
       fun t ht ↦ ⟨zero_le, (min_le_left t a).trans ht.2⟩))
   · filter_upwards [itoProcessCLM_smulAdapted_band hB T a T t ha le_rfl ht Z hZ K
-        hK φ, hm (CommonLocality.smulAdapted T a Z hZ K hK φ) ht, hm φ ht,
+        hK φ, hm (smulAdapted T a Z hZ K hK φ) ht, hm φ ht,
       hm φ ((min_le_right a t).trans ht)] with ω h1 h2 h3 h4
     simp only [hφ, min_eq_right ht] at h1
     rw [h2, h3, min_comm t a, h4, h1]
@@ -509,7 +507,7 @@ theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
     filter_upwards [localItoMod_congr hB hBc h0 hψ (ae_of_all _ fun ω ↦
         (ae_restrict_mem measurableSet_Ioc).mono fun s hs ↦
           indicator_of_notMem (notMem_Ioi.2 (hs.2.trans ha.le)) _),
-      CommonIto.localItoMod_eq_zero hB hBc h0] with ω h1 h2 t ht
+      localItoMod_eq_zero hB hBc h0] with ω h1 h2 t ht
     rw [h1 t ht, h2 t ht, min_eq_left (ht.trans ha.le), sub_self, mul_zero]
   -- a bounded factor, at a level of the energies
   have key {Z : Ω → ℝ} (hZ : Measurable[ℱ a] Z) {K : ℝ} (hK : ∀ ω, |Z ω| ≤ K) {ψ : ℝ≥0 → Ω → ℝ}
@@ -524,10 +522,10 @@ theorem localItoMod_mul_indicator_Ioi (hB : IsFilteredPreBrownian B ℱ μ)
       have hρ := (isStop_energyStop hσ n).min_of_isStop (isStop_energyStop hψ n)
       have hKer : ∀ᵐ p ∂trimMeasureT (μ := μ) T ℱ,
           p.1 ≤ min (energyStop T σ n p.2) (energyStop T ψ n p.2) →
-          energyKernel (μ := μ) hψ n p = CommonLocality.smulAdapted T a Z hZ K hK
+          energyKernel (μ := μ) hψ n p = smulAdapted T a Z hZ K hK
             (energyKernel (μ := μ) hσ n) p := by
         filter_upwards [coe_energyKernel (μ := μ) hσ n, coe_energyKernel (μ := μ) hψ n,
-          CommonLocality.coeFn_smulAdapted_afterFactor T a Z hZ K hK
+          coeFn_smulAdapted_afterFactor T a Z hZ K hK
             (energyKernel (μ := μ) hσ n)] with p h1 h2 h3 hle
         rw [le_min_iff] at hle
         rw [h2, h3, h1, energyTrunc_apply, energyTrunc_apply, ite_eq_left hle.1, ite_eq_left hle.2]
@@ -595,13 +593,13 @@ theorem localItoMod_eq_of_le_filtration {𝒢 : Filtration ℝ≥0 mΩ} (hle : �
     (hσ' : PathwiseSquareIntegrable 𝒢 T σ) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T, localItoMod hB' hσ' t ω = localItoMod hB hσ t ω := by
   have hK (n : ℕ) : energyKernel (μ := μ) hσ' n
-      = CommonLift.lpLift hle T (energyKernel (μ := μ) hσ n) := by
+      = lpLift hle T (energyKernel (μ := μ) hσ n) := by
     refine Lp.ext ?_
     have h1 : ⇑(energyKernel (μ := μ) hσ n) =ᵐ[trimMeasureT (μ := μ) T 𝒢] energyTrunc T σ n :=
-      CommonLift.ae_lift hle T (Lp.stronglyMeasurable _)
+      ae_lift hle T (Lp.stronglyMeasurable _)
         (stronglyMeasurable_energyTrunc hσ n) (coe_energyKernel hσ n)
-    exact (coe_energyKernel hσ' n).trans (h1.symm.trans (CommonLift.coeFn_lpLift hle T _).symm)
-  filter_upwards [ae_all_iff.2 fun n ↦ CommonLift.continuousMod_commutes hle hB hB' hBc T
+    exact (coe_energyKernel hσ' n).trans (h1.symm.trans (coeFn_lpLift hle T _).symm)
+  filter_upwards [ae_all_iff.2 fun n ↦ continuousMod_commutes hle hB hB' hBc T
     (energyKernel (μ := μ) hσ n)] with ω h t ht
   rw [localItoMod, hK, h _ t ht, localItoMod]
 
@@ -610,16 +608,14 @@ omit [IsProbabilityMeasure μ] in
 theorem PathwiseSquareIntegrable.mono_filtration
     {𝒢 : Filtration ℝ≥0 mΩ} (hle : ∀ t, ℱ t ≤ 𝒢 t)
     (hσ : PathwiseSquareIntegrable ℱ T σ) : PathwiseSquareIntegrable 𝒢 T σ :=
-  ⟨CommonLift.predictable_mono hle hσ.predictable, hσ.integrable_sq⟩
+  ⟨predictable_mono hle hσ.predictable, hσ.integrable_sq⟩
 
 end MathFinLib.FilteredIto.LocalIto
 
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonStopping MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonCovariation MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
@@ -931,8 +927,8 @@ private theorem IsItoSystem.mono_filtration {𝒢 : Filtration ℝ≥0 mΩ} (hle
     {hB : IsBrownianFamily B ℱ μ} (hB' : IsBrownianFamily B 𝒢 μ)
     (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h : IsItoSystem hB T y a b X) [Countable ι] :
     IsItoSystem hB' T y a b X where
-  predictable i := CommonLift.predictable_mono hle (h.predictable i)
-  drift i := CommonLift.predictable_mono hle (h.drift i)
+  predictable i := predictable_mono hle (h.predictable i)
+  drift i := predictable_mono hle (h.drift i)
   integrableOn_drift := h.integrableOn_drift
   noise i j := (h.noise i j).mono_filtration hle
   eq_integral := by
@@ -958,7 +954,7 @@ private theorem formula_of_memLp (hB : IsBrownianFamily B ℱ μ)
       (trimMeasureT (μ := μ) T (nullAugmentation ℱ μ)) :=
     by
     have hp := (h.noise i j).predictable
-    have hp' := CommonLift.predictable_mono hle hp
+    have hp' := predictable_mono hle hp
     have := memLp_iff.1 (hb i j)
     rw [trimMeasureT, eLpNorm_trim _ hp] at this
     rwa [memLp_iff, trimMeasureT, eLpNorm_trim _ hp']
@@ -1388,4 +1384,4 @@ theorem ito_formula_predictable (hB : IsBrownianFamily B ℱ μ)
 
 end Until
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

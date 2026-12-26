@@ -167,7 +167,7 @@ theorem tendsto_remainderRatio {x : V} (hf : DifferentiableAt ℝ f x) :
 theorem measurable_remainderRatio {α : Type*} [MeasurableSpace α] [FiniteDimensional ℝ V]
     [MeasurableSpace V] [BorelSpace V] [MeasurableSpace W] [BorelSpace W]
     [SecondCountableTopology W] {f : α → V → W} (hf : Measurable (Function.uncurry f))
-    (hd : ∀ a, Differentiable ℝ (f a)) :
+    (hd : Measurable (Function.uncurry fun a x ↦ fderiv ℝ (f a) x)) :
     Measurable fun p : α × V × V ↦ remainderRatio (f p.1) p.2.1 p.2.2 := by
   have := FiniteDimensional.proper_real V
   have h1 : Measurable fun p : α × V × V ↦ f p.1 (p.2.1 + p.2.2) :=
@@ -175,7 +175,7 @@ theorem measurable_remainderRatio {α : Type*} [MeasurableSpace α] [FiniteDimen
   have h2 : Measurable fun p : α × V × V ↦ f p.1 p.2.1 :=
     hf.comp (measurable_fst.prodMk measurable_snd.fst)
   have h3 : Measurable fun p : α × V × V ↦ fderiv ℝ (f p.1) p.2.1 p.2.2 :=
-    isBoundedBilinearMap_apply.continuous.measurable.comp (((measurable_fderiv_uncurry hf hd).comp
+    isBoundedBilinearMap_apply.continuous.measurable.comp ((hd.comp
       (measurable_fst.prodMk measurable_snd.fst)).prodMk measurable_snd.snd)
   exact ((h1.sub h2).sub h3).eNorm.div measurable_snd.snd.eNorm
 

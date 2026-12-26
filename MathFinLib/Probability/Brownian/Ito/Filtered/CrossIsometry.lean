@@ -33,9 +33,8 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonNoise
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {B Z : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -128,8 +127,8 @@ variable [IsProbabilityMeasure μ]
 
 theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    (∫ ω, CommonL2.itoSimple B V ω *
-      CommonL2.itoSimple Z W ω ∂μ) = 0 := by
+    (∫ ω, itoSimple B V ω *
+      itoSimple Z W ω ∂μ) = 0 := by
   let a := fun p ω => V.value p ω * (B p.2 ω - B p.1 ω)
   let b := fun p ω => W.value p ω * (Z p.2 ω - Z p.1 ω)
   have ha : ∀ p ∈ V.value.support, MemLp (a p) 2 μ := by
@@ -162,20 +161,20 @@ theorem IsBrownianFamily.integral_itoSimple_mul (h : IsBrownianFamily ![B, Z] �
 
 theorem IsBrownianFamily.inner_itoSimpleLp (h : IsBrownianFamily ![B, Z] ℱ μ)
     (V W : SimpleProcess ℝ ℱ) :
-    ⟪CommonL2.itoSimpleLp h.left V,
-      CommonL2.itoSimpleLp h.right W⟫_ℝ = 0 := by
+    ⟪itoSimpleLp h.left V,
+      itoSimpleLp h.right W⟫_ℝ = 0 := by
   rw [L2.inner_def]
   calc
-    _ = ∫ ω, CommonL2.itoSimple B V ω * CommonL2.itoSimple
+    _ = ∫ ω, itoSimple B V ω * itoSimple
           Z W
           ω ∂μ := by
       apply integral_congr_ae
-      filter_upwards [(CommonL2.memLp_itoSimple h.left V).coeFn_toLp,
-        (CommonL2.memLp_itoSimple h.right W).coeFn_toLp] with ω hb hz
-      change (CommonL2.itoSimpleLp h.right W ω) *
-        (CommonL2.itoSimpleLp h.left V ω) = _
-      rw [show CommonL2.itoSimpleLp h.left V ω = _ from hb,
-        show CommonL2.itoSimpleLp h.right W ω = _ from hz]
+      filter_upwards [(memLp_itoSimple h.left V).coeFn_toLp,
+        (memLp_itoSimple h.right W).coeFn_toLp] with ω hb hz
+      change (itoSimpleLp h.right W ω) *
+        (itoSimpleLp h.left V ω) = _
+      rw [show itoSimpleLp h.left V ω = _ from hb,
+        show itoSimpleLp h.right W ω = _ from hz]
       ring
     _ = 0 := h.integral_itoSimple_mul V W
 
@@ -214,4 +213,4 @@ theorem IsBrownianFamily.norm_sum_itoIntegralCLM_sq {J : Type*} [Fintype J]
   · intro k _ hkj
     exact (h.pair hkj.symm).inner_itoIntegral T (f j) (f k)
 
-end MathFinLib.FilteredIto.CommonNoise
+end MathFinLib.FilteredIto

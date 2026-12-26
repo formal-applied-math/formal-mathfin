@@ -28,11 +28,11 @@ no path and no left limit leaves."""
 also = [
   "MathFinLib.IsFilteredPreBrownian.isLocalMartingale_ito",
   "MathFinLib.ito_formula_cadlag",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localState_c12",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
+  "MathFinLib.FilteredIto.ito_formula_localState_c12",
+  "MathFinLib.FilteredIto.ito_formula_predictable",
   "MathFinLib.FilteredIto.LocalIto.martingale_stoppedLocalItoMod",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_all",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_localised",
+  "MathFinLib.FilteredIto.ito_formula_all",
+  "MathFinLib.FilteredIto.ito_formula_localised",
 ]
 
 [[landmark]]

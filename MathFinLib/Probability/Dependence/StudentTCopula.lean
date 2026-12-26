@@ -431,8 +431,7 @@ theorem tendsto_studentTPair_corner_div (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
 /-- **Lower tail dependence of the Student-t copula**: for `ρ² < 1` and `ν > 0`,
 `P(U ≤ q, V ≤ q)/q → λ` as `q → 0⁺`. -/
 theorem tendsto_studentTCopula_lowerTail (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
-    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | u 0 ≤ q ∧ u 1 ≤ q} / q) (𝓝[>] 0)
-      (𝓝 (studentTTailDependence ρ ν)) := by
+    HasLowerTailDependence (studentTCopula ρ ν) 0 1 (studentTTailDependence ρ ν) := by
   have := isProbabilityMeasure_studentT hν
   have hQ : Tendsto (quantile (studentT ν)) (𝓝[>] 0) atBot := by
     refine tendsto_atBot.2 fun b ↦ ?_
@@ -451,8 +450,7 @@ Theorem 18.4): for `ρ² < 1` and `ν > 0`,
 positive (`studentTTailDependence_pos`), where the Gaussian copula's is `0` for a loading with
 `ρ² < 1`. -/
 theorem tendsto_studentTCopula_upperTail (hρ : ρ ^ 2 < 1) (hν : 0 < ν) :
-    Tendsto (fun q ↦ (studentTCopula ρ ν).real {u | q < u 0 ∧ q < u 1} / (1 - q)) (𝓝[<] 1)
-      (𝓝 (studentTTailDependence ρ ν)) := by
+    HasUpperTailDependence (studentTCopula ρ ν) 0 1 (studentTTailDependence ρ ν) := by
   have hC := isCopula_studentTCopula hρ hν
   have hr : Tendsto (fun q : ℝ ↦ 1 - q) (𝓝[<] 1) (𝓝[>] 0) := by
     refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩

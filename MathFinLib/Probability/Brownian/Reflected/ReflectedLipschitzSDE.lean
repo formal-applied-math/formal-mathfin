@@ -57,7 +57,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.FilteredIto MathFinLib.ReflectedProcess
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 variable {Ω J : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]

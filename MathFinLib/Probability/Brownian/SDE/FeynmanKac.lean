@@ -75,9 +75,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
 open MathFinLib.AdaptedDrift (driftPath driftPath_zero driftPath_const)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonIto (itoDriftND)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib
@@ -233,7 +231,7 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     have hle : timeMeasureT S ≤ timeMeasureT T :=
       Measure.restrict_mono_set _ (Ioc_subset_Ioc_right hST.le)
     have hρS : PredictableMemLp (ItoLocalMartingale.nullAugmentation ℱ μ) μ S 1 ρ :=
-      .of_ae h0 (FilteredIto.CommonLift.predictable_mono (fun _ ↦ le_sup_left) hρ)
+      .of_ae h0 (FilteredIto.predictable_mono (fun _ ↦ le_sup_left) hρ)
         (hρi.mono fun ω h ↦ memLp_one_iff_integrable.2 (Integrable.mono_measure h hle))
     have hV := discounted_of_pde hBc h0
       (fun i ↦ ((hX i).nullAugmentation hBc).mono_horizon hBc hST.le) hρS hU hu
@@ -389,9 +387,7 @@ theorem condExp_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : Measurable (Function.uncurry c))
     (hci : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ c s (X s ω)) (Ioc 0 T) timeMeasure)
     (hD : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ∈ D) (hU : IsOpen U)
-    (hu : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ())) (fun p ↦ u_t p.1 (p.2 ()))
-      (fun _ p ↦ u_x p.1 (p.2 ())) (fun _ _ p ↦ u_xx p.1 (p.2 ()))
-      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U))
+    (hu : HasC12OnReal u u_t u_x u_xx U)
     (hDU : ∀ t : ℝ≥0, t < T → ∀ x ∈ D, ((t : ℝ), x) ∈ U)
     (huc : ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ D))
     (hum : ∀ t : ℝ≥0, t ≤ T → Measurable (u t))
@@ -422,9 +418,7 @@ theorem integral_discounted_eq (hBc : ∀ j ω, Continuous fun t ↦ B j t ω)
     (hc : Measurable (Function.uncurry c))
     (hci : ∀ᵐ ω ∂μ, IntegrableOn (fun s ↦ c s (X s ω)) (Ioc 0 T) timeMeasure)
     (hD : ∀ᵐ ω ∂μ, ∀ t ≤ T, X t ω ∈ D) (hU : IsOpen U)
-    (hu : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ u p.1 (p.2 ())) (fun p ↦ u_t p.1 (p.2 ()))
-      (fun _ p ↦ u_x p.1 (p.2 ())) (fun _ _ p ↦ u_xx p.1 (p.2 ()))
-      ((fun p ↦ (p.1, p.2 ())) ⁻¹' U))
+    (hu : HasC12OnReal u u_t u_x u_xx U)
     (hDU : ∀ t : ℝ≥0, t < T → ∀ x ∈ D, ((t : ℝ), x) ∈ U)
     (huc : ContinuousOn (Function.uncurry u) (Icc 0 (T : ℝ) ×ˢ D))
     (hum : ∀ t : ℝ≥0, t ≤ T → Measurable (u t))

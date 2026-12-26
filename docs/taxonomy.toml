@@ -84,8 +84,8 @@ blurb = "integration against Brownian motion: the Itô integral and formula, Gir
 modules = ["MathFinLib.Probability.Brownian"]
 subjects = ["MSC 60H05", "MSC 60H10", "MSC 60J65"]
 landmarks = [
-  "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.FilteredIto.CommonIntegral.itoIntegralCLM",
-  "MathFinLib.FilteredIto.CommonIto.ito_formula_predictable",
+  "MathFinLib.QuadraticVariationL2.tendsto_qv", "MathFinLib.FilteredIto.itoIntegralCLM",
+  "MathFinLib.FilteredIto.ito_formula_predictable",
   "MathFinLib.HasItoDifferential.mul",
   "MathFinLib.isFilteredPreBrownian_of_novikov",
   "MathFinLib.exists_itoIntegral_representation",
@@ -126,7 +126,7 @@ modules = ["MathFinLib.Probability.Dependence"]
 subjects = ["MSC 62H05"]
 landmarks = [
   "MathFinLib.IsCopula", "MathFinLib.IsCopula.measureReal_Iic_le", "MathFinLib.measureReal_le_eq_copulaOf",
-  "MathFinLib.covariance_eq_integral_copulaOf", "MathFinLib.isCopula_gaussianFactorCopula",
+  "MathFinLib.covariance_eq_integral_cdf", "MathFinLib.isCopula_gaussianFactorCopula",
   "MathFinLib.marshallOlkin_firstToDefault_survivalFunction",
 ]
 

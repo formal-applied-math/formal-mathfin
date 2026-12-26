@@ -102,7 +102,7 @@ theorem value_cdsPremiumAccount_coxDefaultTime {Q : Measure Ω} [IsProbabilityMe
   refine integral_congr_ae ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioc] with s hs
   rw [measureReal_def, cox_survival_timeVarying hh hpos hdiv hξmeas hξlaw hs.1.le,
-    ENNReal.toReal_ofReal (hazardSurvival_pos h s).le]
+    ENNReal.toReal_ofReal (survivalFromIntensity_pos h s).le]
 
 open MathFinLib.Cox in
 /-- The continuous protection and premium cashflows have equal present value exactly at the par

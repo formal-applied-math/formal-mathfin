@@ -1248,9 +1248,9 @@
       "id": "mf-cash-digital-strike",
       "name": "Cash-or-Nothing Digital Strike Derivative",
       "domain": "mathematical_finance",
-      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ).",
+      "description": "Cash digital strike derivative of the Black–Scholes contract value: ∂_K V_cash = −e^{-rτ}·ϕ(d₂)/(K σ √τ), minus the discounted lognormal density formula at K (lognormalTerminalPDF, mf-breeden-litzenberger). Chain rule on Φ(d₂(K)) with ∂_K d₂ = −1/(K σ √τ). The entry also states the step: ∂_K d₁ = ∂_K d₂ = −1/(K σ √τ).",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib ProbabilityTheory\n\ntheorem cash_digital_strike_thm {S r σ : ℝ} (hS : 0 < S) (hσ : 0 < σ)\n    {K τ : ℝ} (hK : 0 < K) (hτ : 0 < τ) :\n    HasDerivAt (fun k => MathFinLib.bsCashDigitalPrice k r σ S τ)\n      (-(Real.exp (-(r * τ)) * gaussianPDFReal 0 1 (MathFinLib.bsd2 S K r σ τ) /\n        (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsCashDigitalPrice_K hS hσ hK hτ\n\n/-- The chain-rule steps: `d₁` and `d₂` have the same derivative in the strike. -/\ntheorem bsd_strike_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K ∧\n      HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ) (-(1 / (K * σ * Real.sqrt τ))) K :=\n  ⟨MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK,\n    MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK⟩"
       },
       "metadata": {
         "chapter": 9,
@@ -1400,50 +1400,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Two applications of canonical put–call parity price the box spread. The payoff-level result is Contracts.value_boxSpread, which applies to any measure, deflator and asset process."
-      }
-    },
-    {
-      "id": "mf-bsd1-K-deriv",
-      "name": "Strike Derivative of d_1",
-      "description": "∂_K d_1(S, K, r, σ, τ) = -1/(K·σ·√τ). Mirror of the ∂_S d_1 result.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd1_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd1 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd1_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_1 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof via Real.log_div + HasDerivAt.congr_of_eventuallyEq on a (k ≠ 0)-neighborhood. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-bsd2-K-deriv",
-      "name": "Strike Derivative of d_2",
-      "description": "∂_K d_2(S, K, r, σ, τ) = -1/(K·σ·√τ), same as ∂_K d_1 since d_2 - d_1 = -σ√τ is K-independent.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.StrikeGreeks\n\nopen MathFinLib\n\ntheorem bsd2_K_deriv_thm (S r σ τ : ℝ) (hS : 0 < S) (hσ : 0 < σ) (hτ : 0 < τ)\n    {K : ℝ} (hK : 0 < K) :\n    HasDerivAt (fun k => MathFinLib.bsd2 S k r σ τ)\n      (-(1 / (K * σ * Real.sqrt τ))) K :=\n  MathFinLib.hasDerivAt_bsd2_K S r σ τ hS hσ hτ hK\n"
-      },
-      "metadata": {
-        "chapter": 9,
-        "reference": "Black-Scholes K-derivative of d_2 (Hull Ch 17)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "Ch 17"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof: bsd2 = bsd1 - σ√τ, so K-derivative is same as bsd1's. Lives in MathFinLib/Models/BlackScholes/StrikeGreeks.lean. Axioms-clean."
       }
     },
     {
@@ -1607,34 +1563,12 @@
       }
     },
     {
-      "id": "mf-capped-call-bull-spread",
-      "name": "Capped Call equals Bull Call Spread",
-      "description": "min(max(S - K₁, 0), K₂ - K₁) = max(S - K₁, 0) - max(S - K₂, 0). Pure pointwise algebra via case split on S.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Contracts.Instruments.CallPayoff\n\nopen Real\nopen MathFinLib\n\ntheorem capped_call_eq_bull_spread_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    min (max (S - K₁) 0) (K₂ - K₁) = max (S - K₁) 0 - max (S - K₂) 0 :=\n  MathFinLib.cappedCall_eq_bull_spread S K₁ K₂ h\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Capped call decomposition (Hull 11.2)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.2"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
       "id": "mf-bull-call-spread-payoff-le",
-      "name": "Bull-Call Spread Payoff Non-Negativity",
-      "description": "For K₁ ≤ K₂, max(S - K₂, 0) ≤ max(S - K₁, 0): the bull-call spread payoff is non-negative everywhere.",
+      "name": "A Call Price Falls with the Strike",
+      "description": "In a one-asset market with the money-market numéraire at rate r, under a pricing measure up to T, the price of the European call paid at T is nonincreasing in the strike: for K₁ ≤ K₂ the call struck at K₂ is worth at most the call struck at K₁, so a bull-call spread has a nonnegative price.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem bull_call_spread_payoff_le_thm (S K₁ K₂ : ℝ) (h : K₁ ≤ K₂) :\n    max (S - K₂) 0 ≤ max (S - K₁) 0 :=\n  MathFinLib.bull_call_spread_payoff_le S K₁ K₂ h\n"
+        "lean": "import MathFinLib.Pricing.Market\n\nopen MeasureTheory MathFinLib MathFinLib.Contracts\nopen scoped NNReal\n\ntheorem bull_call_spread_price_nonneg_thm {Ω : Type*} [MeasurableSpace Ω] {M : Market Unit Ω}\n    {T : ℝ≥0} {Q : Measure Ω} {r : ℝ} (hQ : M.IsPricingMeasure T Q) (hN : M.IsMoneyMarket r)\n    {K₁ K₂ : ℝ} (h : K₁ ≤ K₂) :\n    M.price Q (europeanCall K₂ T) ≤ M.price Q (europeanCall K₁ T) :=\n  MathFinLib.Market.IsPricingMeasure.antitone_price_europeanCall hQ hN h\n"
       },
       "metadata": {
         "chapter": 14,
@@ -1647,29 +1581,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-butterfly-payoff-nonneg",
-      "name": "Butterfly Spread Payoff Non-Negativity",
-      "description": "For any strikes K₁, K₃ with midpoint K₂ = (K₁+K₃)/2, max(S-K₁, 0) - 2·max(S-K₂, 0) + max(S-K₃, 0) ≥ 0. The butterfly payoff is non-negative — the foundation for Breeden-Litzenberger's implied PDF.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Models.ModelFree.Spreads\n\nopen MeasureTheory ProbabilityTheory Real\nopen scoped NNReal\nopen MathFinLib\n\ntheorem butterfly_payoff_nonneg_thm (S K₁ K₃ : ℝ) :\n    0 ≤ max (S - K₁) 0 - 2 * max (S - (K₁ + K₃) / 2) 0 + max (S - K₃) 0 :=\n  MathFinLib.butterfly_payoff_nonneg S K₁ K₃\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Butterfly spread (Hull 11.5)",
-        "citations": [
-          {
-            "key": "Hull",
-            "locator": "11.5"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
+        "formalization_scope": "Re-export of Market.IsPricingMeasure.antitone_price_europeanCall (MathFinLib/Pricing/Market.lean): the call payoff is antitone in the strike and integrable under the pricing measure. The pricing measure and the money-market numéraire are hypotheses."
       }
     },
     {
@@ -1760,7 +1672,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (bull_call_spread_payoff_le, mf-bull-call-spread-payoff-le), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
+        "formalization_scope": "Full formal proof. The spread is stated on the call transform of the law of X, the undiscounted call price function (callTransform_map). For h > 0 the spread payoff ((X − K)⁺ − (X − K − h)⁺)/h has absolute value at most 1, because the call payoff is 1-Lipschitz in the strike (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs); it is also nonnegative (antitone_call_payoff), which the bound does not need. It tends pointwise to the indicator of {X > K}: it equals 1 once h < X − K, and 0 when X ≤ K. Mathlib's tendsto_integral_filter_of_dominated_convergence along 𝓝[>] 0 with the constant bound 1, then integral_indicator_one. Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
       }
     },
     {
@@ -1824,28 +1736,6 @@
         "difficulty": "intermediate",
         "formalization_status": "full",
         "formalization_scope": "Full formal proof. The spread limit is stated on the call transform of the law of X, the undiscounted call price (callTransform_map); the differentiability iff reads the same function of the strike in its integral form. The left spread: dominated convergence, as for mf-call-spread-digital; the spread payoff ((X − K + h)⁺ − (X − K)⁺)/h is at most 1 in absolute value (abs_call_payoff_sub_le, from Mathlib's abs_max_sub_max_le_abs), equal to 1 when X ≥ K and to 0 once h < K − X. Off an atom C is differentiable (hasDerivAt_integral_call, mf-call-strike-derivative). Conversely, if C is differentiable at K its right and left slopes both tend to C'(K) (Mathlib's HasDerivAt.tendsto_slope_zero_right and tendsto_slope_zero_left, the latter composed with h ↦ −h), so tendsto_nhds_unique gives C'(K) = −μ{X > K} = −μ{X ≥ K}; and μ{X ≥ K} = μ{X > K} + μ{X = K} (measureReal_union). Lives in MathFinLib/Models/ModelFree/CallSpreadDigital.lean. Axioms-clean."
-      }
-    },
-    {
-      "id": "mf-impliedvol-bracket",
-      "name": "Unique Root in a Bracket for a Continuous Strictly Increasing Function",
-      "description": "For f continuous and strictly increasing on [a, b], any level c strictly between f(a) and f(b) is attained at a unique x in (a, b): the intermediate value theorem gives existence, strict monotonicity gives uniqueness. This is the existence half of the bisection method, for example for the implied volatility. It says a root exists in the bracket, not that the bisection iterates converge to it; convergence, and the Black-Scholes instantiation, are mf-impliedvol-bisection.",
-      "domain": "mathematical_finance",
-      "code": {
-        "lean": "import MathFinLib.Probability.Analysis.BisectionStraddle\n\nopen Set\nopen MathFinLib\n\ntheorem existsUnique_root_Ioo_of_strictMonoOn_thm {f : ℝ → ℝ} {a b c : ℝ} (hab : a < b)\n    (hcont : ContinuousOn f (Icc a b)) (hmono : StrictMonoOn f (Icc a b))\n    (hc : f a < c ∧ c < f b) : ∃! x : ℝ, x ∈ Ioo a b ∧ f x = c :=\n  MathFinLib.existsUnique_root_Ioo_of_strictMonoOn hab hcont hmono hc\n"
-      },
-      "metadata": {
-        "chapter": 14,
-        "reference": "Intermediate value theorem; bracketing for bisection (Press et al., Numerical Recipes, 3rd ed. (Cambridge University Press, 2007), section 9.1)",
-        "citations": [
-          {
-            "key": "PressEtAlNumericalRecipes",
-            "locator": "§9.1"
-          }
-        ],
-        "difficulty": "intermediate",
-        "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export from MathFinLib. Axioms-clean."
       }
     },
     {
@@ -2035,11 +1925,11 @@
     },
     {
       "id": "mf-newton-raphson-fixed-at-root",
-      "name": "Newton-Raphson Iteration: Local Quadratic Convergence",
-      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement.",
+      "name": "Newton-Raphson: Local Quadratic Convergence, and the Implied Volatility",
+      "description": "Local quadratic convergence of Newton–Raphson at a simple root r: under HasDerivAt f, an L-Lipschitz f' and |f'| ≥ m > 0 on [r − δ, r + δ], one step contracts quadratically at the sharp Newton–Kantorovich constant, |newtonStep f f' x − r| ≤ (L/(2m))·(x − r)² for x in that interval; and from any x₀ with |x₀ − r| ≤ δ and L·δ ≤ m, newtonSeq → r. The (1/2)ⁿ error bound behind that convergence is proved in the source module (newtonSeq_error_le_geometric) but is not part of this entry's statement. For the implied volatility: if C is the Black-Scholes call price at a volatility σ > 0, with K, S, T > 0, there are ε > 0 and M ≥ 0 such that from every start within ε of σ the Newton iterates with the vega converge to σ, and each error is at most M times the square of the one before. ε and M are not explicit.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.NewtonConvergence\n\nopen Filter Topology MathFinLib\n\ntheorem newton_quadratic_error_and_tendsto_thm {f f' : ℝ → ℝ} {r δ m L x₀ : ℝ}\n    (hroot : f r = 0) (hm0 : 0 < m) (hL : 0 ≤ L)\n    (hd : ∀ y ∈ Set.Icc (r - δ) (r + δ), HasDerivAt f (f' y) y)\n    (hlip : ∀ y ∈ Set.Icc (r - δ) (r + δ), ∀ w ∈ Set.Icc (r - δ) (r + δ),\n      |f' y - f' w| ≤ L * |y - w|)\n    (hm : ∀ y ∈ Set.Icc (r - δ) (r + δ), m ≤ |f' y|)\n    (hx₀ : |x₀ - r| ≤ δ) (hbasin : L * δ ≤ m) :\n    (∀ x ∈ Set.Icc (r - δ) (r + δ),\n        |MathFinLib.newtonStep f f' x - r| ≤ L / (2 * m) * (x - r) ^ 2) ∧\n      Tendsto (MathFinLib.newtonSeq f f' x₀) atTop (𝓝 r) ∧\n      ∀ (K rate S σ T C : ℝ), 0 < K → 0 < S → 0 < σ → 0 < T → bsCallFormula K rate σ S T = C →\n        ∃ ε > 0, ∃ M ≥ 0, ∀ y₀, |y₀ - σ| ≤ ε →\n          Tendsto (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C) (bsVega K rate S T) y₀)\n            atTop (𝓝 σ) ∧\n          ∀ n, |newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ (n + 1) - σ|\n            ≤ M * (newtonSeq (fun v ↦ bsCallFormula K rate v S T - C)\n                (bsVega K rate S T) y₀ n - σ) ^ 2 :=\n  ⟨fun _ hx => MathFinLib.newtonStep_quadratic_error hroot hm0 hL hd hlip hm hx,\n    MathFinLib.newtonSeq_tendsto_root hroot hm0 hL hd hlip hm hx₀ hbasin,\n    fun _ _ _ _ _ _ hK hS hσ hT hC => impliedVol_newton_converges hK hS hσ hT hC⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -2047,7 +1937,7 @@
         "citations": [],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). In the implied-vol application f' = vega > 0 (bsCallFormula_vega_pos) discharges the simple-root hypothesis. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
+        "formalization_scope": "Full derivation of Newton-Raphson convergence. (i) One-step quadratic error |newtonStep x - r| <= (L/(2m))(x-r)^2 — the sharp Newton-Kantorovich constant — under HasDerivAt + L-Lipschitz f' + |f'| >= m > 0 on [r-d, r+d], proved via the integral form of the Taylor remainder: the FTC for the linearization-subtracted auxiliary w ↦ f w - f'(x)w turns the remainder into ∫(f'(t) - f'(x))dt, and the Lipschitz bound, linear in |t - x|, integrates to (L/2)(x-r)^2 (no second derivative anywhere); (ii) basin convergence: |x0 - r| <= d with L*d <= m gives the halving invariant and (1/2)^n geometric decay, hence newtonSeq → r (Models/BlackScholes/NewtonConvergence.lean). The implied-volatility statement is impliedVol_newton_converges: the vega is positive and the volga bounded on [σ/2, 3σ/2], which gives the lower bound and the Lipschitz constant; floating-point error and stopping rules are not modelled. The fixed-point identity at a root is the lemma newtonStep_fixed_at_root in ImpliedVolatility.lean. Axioms-clean."
       }
     },
     {
@@ -2422,9 +2312,9 @@
       "id": "mf-sabr-fk-y-beta-one-limit",
       "name": "Le Floc'h-Kennedy SABR Normalizing Transform Tends to -log(F/k) as beta -> 1",
       "domain": "mathematical_finance",
-      "description": "Le Floc'h & Kennedy's normalizing transform y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta), one of the two building blocks of their SABR implied-vol expansion, is 0/0 at the lognormal case beta = 1. The removable singularity resolves to y(k) -> -log(F/k) as beta -> 1, beta != 1, for F, k > 0. The full Le Floc'h-Kennedy expansion and its approximation quality against the true SABR implied vol are not formalized here.",
+      "description": "Le Floc'h & Kennedy's normalizing transform y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta), one of the two building blocks of their SABR implied-vol expansion, is 0/0 at the lognormal case beta = 1. The removable singularity resolves to y(k) -> -log(F/k) as beta -> 1, beta != 1, for F, k > 0. Consequently, for F != k, alpha != 0, |rho| < 1 and nu != 0, the leading-order vol omega_0 at y(k) tends as beta -> 1 to alpha*z/x(z) with z = (nu/alpha) log(F/k), Hagan's lognormal-SABR implied volatility (beta = 1) with its time-to-expiry correction dropped. The full Le Floc'h-Kennedy expansion and its approximation quality against the true SABR implied vol are not formalized here.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_y_beta_one_thm {F k : ℝ} (hF : 0 < F) (hk : 0 < k) :\n    Tendsto (fun β ↦ sabrFKY F k β) (𝓝[≠] 1) (𝓝 (-Real.log (F / k))) :=\n  tendsto_sabrFKY_beta_one hF hk\n"
+        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_y_beta_one_thm {F k : ℝ} (hF : 0 < F) (hk : 0 < k) :\n    Tendsto (fun β ↦ sabrFKY F k β) (𝓝[≠] 1) (𝓝 (-Real.log (F / k))) ∧\n      ∀ α ρ ν : ℝ, F ≠ k → α ≠ 0 → |ρ| < 1 → ν ≠ 0 →\n        Tendsto (fun β ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 1)\n          (𝓝 (sabrImpliedVol k F α 1 ρ ν 0)) :=\n  ⟨tendsto_sabrFKY_beta_one hF hk, fun _ _ _ hFk hα hρ hν ↦\n    tendsto_sabrFKOmega0_beta_one hF hk hFk hα hρ hν⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2443,16 +2333,16 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the beta -> 1 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKY_beta_one, via a difference-quotient argument on the derivative of ε ↦ k^ε - F^ε at ε = 0). Axioms-clean. LIMITS: only the normalizing transform y's own limit is covered, not the full Le Floc'h-Kennedy vol (the ω0 correction terms, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
+        "formalization_scope": "Full formal proof of the beta -> 1 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKY_beta_one, via a difference-quotient argument on the derivative of ε ↦ k^ε - F^ε at ε = 0). Axioms-clean. LIMITS: the limits of the transform y and of the leading-order vol omega_0 (tendsto_sabrFKOmega0_beta_one, against sabrImpliedVol at beta = 1 and expiry correction t_ex = 0) are covered, not the full Le Floc'h-Kennedy vol (the ω0 correction terms, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
       }
     },
     {
       "id": "mf-sabr-fk-omega0-nu-zero-limit",
       "name": "Le Floc'h-Kennedy Leading-Order SABR Vol's nu -> 0 Limit",
       "domain": "mathematical_finance",
-      "description": "Le Floc'h & Kennedy's leading-order vol omega_0(k) = log(F/k)/Dint(k) is an infinity-times-zero indeterminate form at zero vol-of-vol nu = 0, since their distance Dint(k) = (1/nu)*log(1) there. The removable singularity resolves to omega_0(k) -> -alpha*log(F/k)/y as nu -> 0, nu != 0, for alpha != 0, rho != 1 and y = y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta) (the printed transform, sabrFKY F k beta) with y != 0. The limit is obtained via Dint = nu^-1 * x(-nu*y/alpha), reusing Hagan's x(z) building block and its known slope x'(0) = 1 at the origin.",
+      "description": "Le Floc'h & Kennedy's leading-order vol omega_0(k) = log(F/k)/Dint(k) is an infinity-times-zero indeterminate form at zero vol-of-vol nu = 0, since their distance Dint(k) = (1/nu)*log(1) there. The removable singularity resolves to omega_0(k) -> -alpha*log(F/k)/y as nu -> 0, nu != 0, for alpha != 0, rho != 1 and y = y(k) = -(F^(1-beta) - k^(1-beta))/(1-beta) (the printed transform, sabrFKY F k beta) with y != 0. The limit is obtained via Dint = nu^-1 * x(-nu*y/alpha), reusing Hagan's x(z) building block and its known slope x'(0) = 1 at the origin. For F > 0 and beta != 1, this limit, as a function of the strike, tends at the money (k -> F) to Hagan's backbone alpha/F^(1-beta). The two limits are taken one after the other (nu -> 0, then k -> F); no joint limit is claimed.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_omega0_nu_zero_thm {F k α ρ β : ℝ} (hα : α ≠ 0) (hρ : ρ ≠ 1)\n    (hy : sabrFKY F k β ≠ 0) :\n    Tendsto (fun ν ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 0)\n      (𝓝 (-α * Real.log (F / k) / sabrFKY F k β)) :=\n  tendsto_sabrFKOmega0_nu_zero hα hρ hy\n"
+        "lean": "import MathFinLib.Models.StochVol.SABRFlochKennedyLimits\n\nopen MathFinLib Filter Topology\n\ntheorem sabr_fk_omega0_nu_zero_thm {F k α ρ β : ℝ} (hα : α ≠ 0) (hρ : ρ ≠ 1)\n    (hy : sabrFKY F k β ≠ 0) :\n    Tendsto (fun ν ↦ sabrFKOmega0 F k α ρ ν (sabrFKY F k β)) (𝓝[≠] 0)\n      (𝓝 (-α * Real.log (F / k) / sabrFKY F k β)) ∧\n      (0 < F → β ≠ 1 →\n        Tendsto (fun k' ↦ -α * Real.log (F / k') / sabrFKY F k' β) (𝓝[≠] F)\n          (𝓝 (sabrBackbone F α β))) :=\n  ⟨tendsto_sabrFKOmega0_nu_zero hα hρ hy, fun hF hβ ↦\n    tendsto_sabrFKOmega0_nu_zero_atm hF hβ α⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2471,7 +2361,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof of the nu -> 0 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKOmega0_nu_zero, built on tendsto_sabrFKDint_nu_zero and the identity sabrFKDint_eq_sabrX relating Dint to Hagan's sabrX via hasDerivAt_sabrX_zero from SABRImpliedVol.lean). Axioms-clean. The statement is for the printed closed forms sabrFKOmega0 and sabrFKY (the underlying lemma takes y as a free real argument); that these closed forms are the integrals y = int_F^k x^(-beta) dx and Dint = int_k^F dx/D(x) is not proved here. LIMITS: only the leading-order vol omega_0's own limit is covered, not the full Le Floc'h-Kennedy expansion (the correction terms in log omega_0, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
+        "formalization_scope": "Full formal proof of the nu -> 0 limit of the printed closed form. Lives in MathFinLib/Models/StochVol/SABRFlochKennedyLimits.lean (tendsto_sabrFKOmega0_nu_zero, built on tendsto_sabrFKDint_nu_zero and the identity sabrFKDint_eq_sabrX relating Dint to Hagan's sabrX via hasDerivAt_sabrX_zero from SABRImpliedVol.lean). Axioms-clean. The statement is for the printed closed forms sabrFKOmega0 and sabrFKY (the underlying lemma takes y as a free real argument); that these closed forms are the integrals y = int_F^k x^(-beta) dx and Dint = int_k^F dx/D(x) is not proved here. The at-the-money statement is tendsto_sabrFKOmega0_nu_zero_atm, against sabrBackbone. LIMITS: only the leading-order vol omega_0's own limit is covered, not the full Le Floc'h-Kennedy expansion (the correction terms in log omega_0, D(F), D(k), or the (k^β - F^β)/(k - F) factor), its derivation from the SABR dynamics, or its approximation quality against the true SABR implied vol."
       }
     },
     {
@@ -2480,7 +2370,7 @@
       "description": "Dupire's local-vol formula at zero rates, for a driftless X with Itô differential dX = Σⱼ δⱼ dBʲ on [0,T], for finitely many Brownian motions with continuous paths on any filtration, with X path-continuous, the δⱼ bounded and path-continuous and X_0 integrable (so lognormal models are outside the class): if σ_loc(K)²K² is a continuous version of E[Σⱼ δⱼ(t)² | X_t = K] on a strike window and the call surface C(t,K) = E[(X_t − K)⁺] is C² in strike (continuous C_KK) and C¹ in time (jointly continuous C_T), these regularity conditions being assumed, then σ_loc(K)² = 2C_T/(K²C_KK) at every strike of the window with C_KK > 0. Existence of a local-vol diffusion reproducing C is not proved.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.LocalVol.Dupire\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nnamespace MathFinLib\nopen Dupire GyongyMimicry\nopen FilteredIto.CommonNoise (IsBrownianFamily)\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Dupire's local-volatility formula (Bagaria ch. 9 Thm 9.5, zero rates): on a strike\nwindow where the call surface is `C²` in strike and `C¹` in calendar time and `C_KK > 0`,\na lognormal-convention local volatility satisfies\n`σloc(K)² = 2·∂_T C(t, K) / (K²·∂²_K C(t, K))` at every strike of the window with\n`C_KK > 0`. -/\ntheorem dupire_local_vol_ratio\n    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}\n    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)\n    (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)\n    {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}\n    (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)\n    (hCKK : ∀ K ∈ Ioo a b, HasDerivAt CK (CKK K) K)\n    (hCKKc : ContinuousOn CKK (Ioo a b))\n    (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,\n      HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)\n    (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))\n    {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))\n    (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →\n      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω\n        = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :\n    ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) :=\n  MathFinLib.Dupire.dupire_pointwise h t ht htT ha hε hCK hCKK hCKKc hCt hCtc hσc hσrep\n\nend MathFinLib\n"
+        "lean": "import MathFinLib.Models.LocalVol.Dupire\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nnamespace MathFinLib\nopen Dupire GyongyMimicry\nopen FilteredIto (IsBrownianFamily)\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Dupire's local-volatility formula (Bagaria ch. 9 Thm 9.5, zero rates): on a strike\nwindow where the call surface is `C²` in strike and `C¹` in calendar time and `C_KK > 0`,\na lognormal-convention local volatility satisfies\n`σloc(K)² = 2·∂_T C(t, K) / (K²·∂²_K C(t, K))` at every strike of the window with\n`C_KK > 0`. -/\ntheorem dupire_local_vol_ratio\n    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}\n    (h : IsBoundedCoeffItoProcess hB T X (fun _ _ ↦ 0) δ)\n    (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)\n    {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}\n    (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)\n    (hCKK : ∀ K ∈ Ioo a b, HasDerivAt CK (CKK K) K)\n    (hCKKc : ContinuousOn CKK (Ioo a b))\n    (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,\n      HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)\n    (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))\n    {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))\n    (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →\n      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω\n        = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :\n    ∀ K ∈ Ioo a b, 0 < CKK K → σloc K ^ 2 = 2 * Ct t K / (K ^ 2 * CKK K) :=\n  MathFinLib.Dupire.dupire_pointwise h t ht htT ha hε hCK hCKK hCKKc hCt hCtc hσc hσrep\n\nend MathFinLib\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2505,7 +2395,7 @@
       "description": "Dupire's local-vol formula in the rates form σ_loc(K)² = (∂_T C̃ + rK ∂_K C̃)/(½K² ∂²_K C̃), on the discounted call surface C̃(s,K) = e^{-rs} E[(X_s − K)⁺], with the actual derivatives of C̃. The process has Itô differential dX = β dt + Σⱼ δⱼ dBʲ on [0,T], for finitely many Brownian motions with continuous paths on any filtration, with X path-continuous, β and the δⱼ bounded and path-continuous and X_0 integrable; its Gyöngy drift E[β_t | X_t = x] is r·x for every x above the lower end of the strike window (the window included); σ_loc(K)²K² is a continuous version of E[Σⱼ δⱼ(t)² | X_t = K] on the window, and the undiscounted surface is C² in strike and C¹ in time there (assumed). The identity holds at every strike of the window with ∂²_K C > 0. Since the drift is bounded, for r ≠ 0 the linear-drift hypothesis can hold only if X_t is bounded above: lognormal models are outside the class, and the general Dupire theorem is not proved.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.LocalVol.DupireDiscounted\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nnamespace MathFinLib\nopen Dupire GyongyMimicry\nopen FilteredIto.CommonNoise (IsBrownianFamily)\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Dupire's formula in the rates form, on the discounted call surface\n`C̃(s, K) = e^{-rs} 𝔼[(X_s − K)⁺]`, for a process whose Gyöngy drift is `r·x` above the window:\n`σloc(K)² = (∂_T C̃ + r K ∂_K C̃) / (½ K² ∂²_K C̃)` at every strike of the window with\n`C_KK > 0`. -/\ntheorem dupire_local_vol_discounted\n    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}\n    (h : IsBoundedCoeffItoProcess hB T X β δ)\n    {afn : ℝ → ℝ → ℝ}\n    (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω\n      = afn s (X (Real.toNNReal s) ω))\n    (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)\n    {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}\n    (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)\n    (hCKK : ∀ K ∈ Ioo a b, HasDerivAt CK (CKK K) K)\n    (hCKKc : ContinuousOn CKK (Ioo a b))\n    (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,\n      HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)\n    (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))\n    {r : ℝ} (hlin : ∀ x, a < x → afn t x = r * x)\n    {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))\n    (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →\n      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω\n        = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :\n    ∀ K ∈ Ioo a b, 0 < CKK K →\n      σloc K ^ 2 =\n        (deriv (fun s ↦ Real.exp (-(r * s)) * callSurface μ X s K) t\n          + r * K * deriv (fun K' ↦ Real.exp (-(r * t)) * callSurface μ X t K') K)\n        / (1 / 2 * K ^ 2 * deriv (fun K' ↦\n            deriv (fun K'' ↦ Real.exp (-(r * t)) * callSurface μ X t K'') K') K) :=\n  MathFinLib.Dupire.dupire_pointwise_discounted h hafn t ht htT ha hε hCK hCKK hCKKc hCt hCtc\n    hlin hσc hσrep\n\nend MathFinLib\n"
+        "lean": "import MathFinLib.Models.LocalVol.DupireDiscounted\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped NNReal\n\nnamespace MathFinLib\nopen Dupire GyongyMimicry\nopen FilteredIto (IsBrownianFamily)\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n\n/-- Dupire's formula in the rates form, on the discounted call surface\n`C̃(s, K) = e^{-rs} 𝔼[(X_s − K)⁺]`, for a process whose Gyöngy drift is `r·x` above the window:\n`σloc(K)² = (∂_T C̃ + r K ∂_K C̃) / (½ K² ∂²_K C̃)` at every strike of the window with\n`C_KK > 0`. -/\ntheorem dupire_local_vol_discounted\n    {J : Type*} [Fintype J] {ℱ : Filtration ℝ≥0 mΩ} {B : J → ℝ≥0 → Ω → ℝ}\n    {hB : IsBrownianFamily B ℱ μ} {T : ℝ≥0} {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ}\n    (h : IsBoundedCoeffItoProcess hB T X β δ)\n    {afn : ℝ → ℝ → ℝ}\n    (hafn : ∀ s, Measurable (afn s) ∧ ∀ ω, driftCoeff μ (reindexed X) (reindexed β) s ω\n      = afn s (X (Real.toNNReal s) ω))\n    (t : ℝ) (ht : 0 < t) (htT : Real.toNNReal t < T)\n    {a b ε : ℝ} (ha : 0 ≤ a) (hε : 0 < ε) {CK CKK : ℝ → ℝ} {Ct : ℝ → ℝ → ℝ}\n    (hCK : ∀ K ∈ Ioo a b, HasDerivAt (callSurface μ X t) (CK K) K)\n    (hCKK : ∀ K ∈ Ioo a b, HasDerivAt CK (CKK K) K)\n    (hCKKc : ContinuousOn CKK (Ioo a b))\n    (hCt : ∀ s ∈ Ioo (t - ε) (t + ε), ∀ K ∈ Ioo a b,\n      HasDerivAt (fun s' => callSurface μ X s' K) (Ct s K) s)\n    (hCtc : ContinuousOn (Function.uncurry Ct) (Ioo (t - ε) (t + ε) ×ˢ Ioo a b))\n    {r : ℝ} (hlin : ∀ x, a < x → afn t x = r * x)\n    {σloc : ℝ → ℝ} (hσc : ContinuousOn σloc (Ioo a b))\n    (hσrep : ∀ᵐ ω ∂μ, X (Real.toNNReal t) ω ∈ Ioo a b →\n      diffCoeffSq μ (reindexed X) (fun j ↦ reindexed (δ j)) t ω\n        = σloc (X (Real.toNNReal t) ω) ^ 2 * X (Real.toNNReal t) ω ^ 2) :\n    ∀ K ∈ Ioo a b, 0 < CKK K →\n      σloc K ^ 2 =\n        (deriv (fun s ↦ Real.exp (-(r * s)) * callSurface μ X s K) t\n          + r * K * deriv (fun K' ↦ Real.exp (-(r * t)) * callSurface μ X t K') K)\n        / (1 / 2 * K ^ 2 * deriv (fun K' ↦\n            deriv (fun K'' ↦ Real.exp (-(r * t)) * callSurface μ X t K'') K') K) :=\n  MathFinLib.Dupire.dupire_pointwise_discounted h hafn t ht htT ha hε hCK hCKK hCKKc hCt hCtc\n    hlin hσc hσrep\n\nend MathFinLib\n"
       },
       "metadata": {
         "chapter": 9,
@@ -2654,7 +2544,7 @@
       "description": "Let S be a predictable price process, positive on [0, T], with dS = a dt + Σⱼ ηⱼ dBʲ for a finite Brownian family with continuous paths, on a filtration that contains the null sets at time zero, and with Σⱼ ηⱼ² = σ² S² for a constant σ > 0. The drift a is any coefficient that is integrable in time along almost every path. Let K, T > 0, let C(S, τ) = bsCallPrice K r σ S τ be the Black–Scholes call price, and let Δ_t = Φ(d₁(S_t, T − t)). Then the discounted call price e^{−rt} C(S_t, T − t) has on the whole of [0, T] the differential Δ_t d(e^{−rt} S_t): the drift is Δ e^{−rt} (a − r S) and the noise coefficients are Δ e^{−rt} ηⱼ. At t = T the discounted price is the discounted payoff e^{−rT} (S_T − K)⁺. So the delta hedge, started with the call price, delivers the payoff.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)\nopen scoped NNReal\n\n/-- For a positive price with constant volatility `σ` and any drift, the discounted call price has\nthe differential `Φ(d₁) d(e^{−rt} S)` on `[0, T]`, and at `T` it is the discounted payoff. -/\ntheorem verify_discounted_call_price_differential {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0)\n    {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {S a : ℝ≥0 → Ω → ℝ}\n    {η : J → ℝ≥0 → Ω → ℝ} (hSp : IsStronglyPredictable ℱ S) (hS : HasItoDifferential hB T S a η)\n    (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < S t ω)\n    (hvol : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ * S s ω) ^ 2) :\n    HasItoDifferential hB T (fun t ω ↦ Real.exp (-r * t) * bsCallPrice K r σ (S t ω) (T - t))\n        (fun s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * (a s ω - r * S s ω)))\n        (fun j s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * η j s ω)) ∧\n      ∀ ω, Real.exp (-r * T) * bsCallPrice K r σ (S T ω) (T - T)\n        = Real.exp (-r * T) * max (S T ω - K) 0 :=\n  ⟨hasItoDifferential_discounted_bsCallPrice hBc h0 hT hK hσ hSp hS hpos hvol,\n    fun ω ↦ by rw [sub_self, bsCallPrice_zero_tau]⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.DeltaHedge\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto (IsBrownianFamily)\nopen MathFinLib.FilteredIto (timeMeasureT)\nopen scoped NNReal\n\n/-- For a positive price with constant volatility `σ` and any drift, the discounted call price has\nthe differential `Φ(d₁) d(e^{−rt} S)` on `[0, T]`, and at `T` it is the discounted payoff. -/\ntheorem verify_discounted_call_price_differential {Ω : Type*} [mΩ : MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0)\n    {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) {S a : ℝ≥0 → Ω → ℝ}\n    {η : J → ℝ≥0 → Ω → ℝ} (hSp : IsStronglyPredictable ℱ S) (hS : HasItoDifferential hB T S a η)\n    (hpos : ∀ᵐ ω ∂μ, ∀ t ≤ T, 0 < S t ω)\n    (hvol : ∀ᵐ ω ∂μ, ∀ᵐ (s : ℝ≥0) ∂timeMeasureT T, ∑ j, η j s ω ^ 2 = (σ * S s ω) ^ 2) :\n    HasItoDifferential hB T (fun t ω ↦ Real.exp (-r * t) * bsCallPrice K r σ (S t ω) (T - t))\n        (fun s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * (a s ω - r * S s ω)))\n        (fun j s ω ↦ Phi (bsd1 (S s ω) K r σ (T - s)) * (Real.exp (-r * s) * η j s ω)) ∧\n      ∀ ω, Real.exp (-r * T) * bsCallPrice K r σ (S T ω) (T - T)\n        = Real.exp (-r * T) * max (S T ω - K) 0 :=\n  ⟨hasItoDifferential_discounted_bsCallPrice hBc h0 hT hK hσ hSp hS hpos hvol,\n    fun ω ↦ by rw [sub_self, bsCallPrice_zero_tau]⟩\n"
       },
       "metadata": {
         "chapter": 9,
@@ -3074,7 +2964,7 @@
       "domain": "mathematical_finance",
       "description": "On a filtration that contains the null sets at time zero, driven by two independent Brownian motions with continuous paths, there are processes X and V, the Heston log-price and variance from (x₀, v₀), that solve the Heston equations on every horizon, and for every horizon T and every real k the characteristic function of X_T at k is the little-Heston-trap formula, with the principal square root and the principal logarithms. Here κ, θ, v₀ ≥ 0, ξ > 0 and |ρ| ≤ 1. The Feller condition is not assumed.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\n/-- **The characteristic function of the Heston log-price** is the little-Heston-trap formula, at\nevery horizon, for the Heston state that exists on any filtration with the null sets at time zero. -/\ntheorem exists_hestonState_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) {B : Fin 2 → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (p : Parameters)\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (x₀ : ℝ) {v₀ : ℝ}\n    (hv₀ : 0 ≤ v₀) :\n    ∃ X V : ℝ≥0 → Ω → ℝ, ∀ T : ℝ≥0, IsHestonState hB T p x₀ v₀ X V ∧\n      ∀ k : ℝ, let u := Complex.I * (k : ℂ)\n        charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u\n          (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ :=\n  have ⟨X, V, h⟩ := exists_isHestonState h0 hB hBc p x₀ v₀\n  ⟨X, V, fun T ↦ ⟨h T, IsHestonState.charFun_logSpot_trap hBc (h T) hξ hρ hκ hθ hv₀⟩⟩\n"
+        "lean": "import MathFinLib.Models.StochVol.Heston.LogSpotCharacteristic\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston\nopen MathFinLib.FilteredIto\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\n/-- **The characteristic function of the Heston log-price** is the little-Heston-trap formula, at\nevery horizon, for the Heston state that exists on any filtration with the null sets at time zero. -/\ntheorem exists_hestonState_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]\n    {ℱ : Filtration ℝ≥0 mΩ} (h0 : nullsAlg mΩ μ ≤ ℱ 0) {B : Fin 2 → ℝ≥0 → Ω → ℝ}\n    (hB : IsBrownianFamily B ℱ μ) (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) (p : Parameters)\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1) (x₀ : ℝ) {v₀ : ℝ}\n    (hv₀ : 0 ≤ v₀) :\n    ∃ X V : ℝ≥0 → Ω → ℝ, ∀ T : ℝ≥0, IsHestonState hB T p x₀ v₀ X V ∧\n      ∀ k : ℝ, let u := Complex.I * (k : ℂ)\n        charFun (μ.map (X T)) k = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho u\n          (hestonDisc p.kappa p.xi p.rho u).sqrt T 0 x₀ v₀ :=\n  have ⟨X, V, h⟩ := exists_isHestonState h0 hB hBc p x₀ v₀\n  ⟨X, V, fun T ↦ ⟨h T, IsHestonState.charFun_logSpot_trap hBc (h T) hξ hρ hκ hθ hv₀⟩⟩\n"
       },
       "metadata": {
         "chapter": 14,
@@ -3095,7 +2985,7 @@
       "domain": "mathematical_finance",
       "description": "For an actual Heston state at a fixed deterministic maturity, adding an independent compound-Poisson sum of Gaussian log-jumps and subtracting its exponential compensator gives the principal-root Heston characteristic function times the explicit compensated Gaussian jump factor at every real frequency. This is a terminal-law formula; joint process construction, discounted-price martingality and Fourier option pricing are not asserted.",
       "code": {
-        "lean": "import MathFinLib.Models.StochVol.Bates\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston\nopen MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\n/-- **The characteristic function of the Bates log-price at a maturity**: the Heston one times the\nfactor of the compensated Gaussian jumps. Re-exports `Heston.IsHestonState.charFun_bates`. -/\ntheorem bates_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ Q}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0} {p : Parameters} {x₀ v₀ : ℝ}\n    {X V : ℝ≥0 → Ω → ℝ} (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1)\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀)\n    {intensity : ℝ≥0} {m : ℝ} {v : ℝ≥0} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}\n    (hJ : IsCompoundPoisson Q (intensity * T) N J) (hJlaw : HasLaw (J 0) (gaussianReal m v) Q)\n    (hind : IndepFun (X T) (compoundSum N J) Q) (u : ℝ) :\n    charFun (Q.map (fun ω ↦ X T ω + compoundSum N J ω\n      - (intensity * T : ℝ≥0) * (Real.exp (m + v / 2) - 1))) u\n      = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho (Complex.I * u)\n          (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀\n        * Bates.jumpFactor (intensity * T) m v u :=\n  Heston.IsHestonState.charFun_bates hBc h hξ hρ hκ hθ hv₀ hJ hJlaw hind u\n"
+        "lean": "import MathFinLib.Models.StochVol.Bates\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.Heston\nopen MathFinLib.FilteredIto\nopen scoped NNReal\n\n/-- **The characteristic function of the Bates log-price at a maturity**: the Heston one times the\nfactor of the compensated Gaussian jumps. Re-exports `Heston.IsHestonState.charFun_bates`. -/\ntheorem bates_charFun\n    {Ω : Type*} [mΩ : MeasurableSpace Ω] {Q : Measure Ω} [IsProbabilityMeasure Q]\n    {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 2 → ℝ≥0 → Ω → ℝ} {hB : IsBrownianFamily B ℱ Q}\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0} {p : Parameters} {x₀ v₀ : ℝ}\n    {X V : ℝ≥0 → Ω → ℝ} (h : IsHestonState hB T p x₀ v₀ X V) (hξ : 0 < p.xi) (hρ : |p.rho| ≤ 1)\n    (hκ : 0 ≤ p.kappa) (hθ : 0 ≤ p.theta) (hv₀ : 0 ≤ v₀)\n    {intensity : ℝ≥0} {m : ℝ} {v : ℝ≥0} {N : Ω → ℕ} {J : ℕ → Ω → ℝ}\n    (hJ : IsCompoundPoisson Q (intensity * T) N J) (hJlaw : HasLaw (J 0) (gaussianReal m v) Q)\n    (hind : IndepFun (X T) (compoundSum N J) Q) (u : ℝ) :\n    charFun (Q.map (fun ω ↦ X T ω + compoundSum N J ω\n      - (intensity * T : ℝ≥0) * (Real.exp (m + v / 2) - 1))) u\n      = hestonTrapTransform (p.r - p.q) p.kappa p.theta p.xi p.rho (Complex.I * u)\n          (hestonDisc p.kappa p.xi p.rho (Complex.I * u)).sqrt T 0 x₀ v₀\n        * Bates.jumpFactor (intensity * T) m v u :=\n  Heston.IsHestonState.charFun_bates hBc h hξ hρ hκ hθ hv₀ hJ hJlaw hind u\n"
       },
       "metadata": {
         "chapter": 14,
@@ -3555,7 +3445,7 @@
       "description": "In the Black–Scholes market with physical drift m, bank rate r and volatility σ, one share and no bank units form a self-financing portfolio, which is admissible for a nonnegative spot. Its value in units of the bank account is the discounted stock S̃, with dS̃ = (m − r) S̃ dt + σ S̃ dB on every horizon: under the physical law it earns the premium m − r.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_long_stock_premium {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)\n    {S₀ : ℝ} (hS₀ : 0 ≤ S₀) (m r σ : ℝ) :\n    let M := market μ hB.measurable_eval S₀ m r σ\n    IsSelfFinancing M (IsBrownianFamily.singleton hB) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      Admissible M T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      HasItoDifferential (IsBrownianFamily.singleton hB) T (M.deflated ())\n        (fun s ω ↦ (m - r) * M.deflated () s ω) fun _ s ω ↦ σ * M.deflated () s ω :=\n  MathFinLib.Contracts.BlackScholes.longStock_isSelfFinancing hB hBc T hS₀ m r σ\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market)\nopen MathFinLib.FilteredIto (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_long_stock_premium {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω) (T : ℝ≥0)\n    {S₀ : ℝ} (hS₀ : 0 ≤ S₀) (m r σ : ℝ) :\n    let M := market μ hB.measurable_eval S₀ m r σ\n    IsSelfFinancing M (IsBrownianFamily.singleton hB) T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      Admissible M T (fun _ _ _ ↦ 1) (fun _ _ ↦ 0) ∧\n      HasItoDifferential (IsBrownianFamily.singleton hB) T (M.deflated ())\n        (fun s ω ↦ (m - r) * M.deflated () s ω) fun _ s ω ↦ σ * M.deflated () s ω :=\n  MathFinLib.Contracts.BlackScholes.longStock_isSelfFinancing hB hBc T hS₀ m r σ\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3576,7 +3466,7 @@
       "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0: Φ(d₁(S_t, T − t)) shares and ψ_t units of the bank account e^{rt} are worth the Black–Scholes price of the call at every date and in every scenario, so at the maturity they are worth the payoff, and they are self-financing on [0, T], the maturity included: the value V satisfies dV = Δ dS + ψ d(e^{rt}).",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)\nopen scoped NNReal\n\n/-- The delta hedge is worth the call price and is self-financing on `[0, T]`, for any drift. -/\ntheorem verify_delta_hedge_self_financing {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    let M := market μ hB.measurable_eval S₀ m r σ\n    let Δ := hedgeDelta K r σ T (pathAssets S₀ m σ B ())\n    let ψ := hedgeBankUnits K r σ T (pathAssets S₀ m σ B ())\n    (∀ t ω, portfolioValue M (fun _ ↦ Δ) ψ t ω\n        = bsCallPrice K r σ (M.asset () t ω) ((T : ℝ) - t)) ∧\n      (∀ ω, portfolioValue M (fun _ ↦ Δ) ψ T ω = max (M.asset () T ω - K) 0) ∧\n      IsSelfFinancing M (IsBrownianFamily.singleton hB) T (fun _ ↦ Δ) ψ :=\n  have hV := MathFinLib.Contracts.BlackScholes.portfolioValue_hedge\n      (μ := μ) hB.measurable_eval K S₀ m r σ T\n  ⟨hV, fun ω ↦ (hV T ω).trans (by rw [sub_self, bsCallPrice_zero_tau]; rfl),\n    MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing hB hBc h0 hT hS₀ hK hσ m r⟩\n"
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen MathFinLib.FilteredIto (IsBrownianFamily)\nopen scoped NNReal\n\n/-- The delta hedge is worth the call price and is self-financing on `[0, T]`, for any drift. -/\ntheorem verify_delta_hedge_self_financing {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    let M := market μ hB.measurable_eval S₀ m r σ\n    let Δ := hedgeDelta K r σ T (pathAssets S₀ m σ B ())\n    let ψ := hedgeBankUnits K r σ T (pathAssets S₀ m σ B ())\n    (∀ t ω, portfolioValue M (fun _ ↦ Δ) ψ t ω\n        = bsCallPrice K r σ (M.asset () t ω) ((T : ℝ) - t)) ∧\n      (∀ ω, portfolioValue M (fun _ ↦ Δ) ψ T ω = max (M.asset () T ω - K) 0) ∧\n      IsSelfFinancing M (IsBrownianFamily.singleton hB) T (fun _ ↦ Δ) ψ :=\n  have hV := MathFinLib.Contracts.BlackScholes.portfolioValue_hedge\n      (μ := μ) hB.measurable_eval K S₀ m r σ T\n  ⟨hV, fun ω ↦ (hV T ω).trans (by rw [sub_self, bsCallPrice_zero_tau]; rfl),\n    MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing hB hBc h0 hT hS₀ hK hσ m r⟩\n"
       },
       "metadata": {
         "reference": "ShreveSCFII, §4.5",
@@ -3668,7 +3558,7 @@
       "description": "Let two prices follow driftless Bachelier dynamics with normal volatilities sigma and tau and drivers of correlation rho, |rho| <= 1. With constant starting prices x and y, the product less rho sigma tau t is a martingale, so the expected product at T is x y + rho sigma tau T. If rho sigma tau is not zero and T > 0, the product stopped at T, less its initial value, has no local martingale version, also when the starting prices are random and known at time zero.",
       "domain": "mathematical_finance",
       "code": {
-        "lean": "import MathFinLib.Models.Bachelier.CorrelatedProduct\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto.CommonNoise\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_correlated_product (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (x y σ τ : ℝ) {ρ : ℝ} (hρ : |ρ| ≤ 1) (T : ℝ≥0) :\n    Martingale (fun t ω ↦ (x + σ * B t ω) * (y + τ * correlatedNoise ρ B Z t ω)\n      - ρ * σ * τ * t) ℱ μ ∧\n    ∫ ω, (x + σ * B T ω) * (y + τ * correlatedNoise ρ B Z T ω) ∂μ = x * y + ρ * σ * τ * T :=\n  ⟨MathFinLib.Bachelier.martingale_correlatedProduct h x y σ τ hρ,\n    MathFinLib.Bachelier.integral_correlatedProduct h x y σ τ hρ T⟩\n\ntheorem verify_correlated_product_not_localMartingale (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)\n    {U V : Ω → ℝ} (hU : Measurable[ℱ 0] U) (hV : Measurable[ℱ 0] V)\n    {σ τ ρ : ℝ} (hρ : |ρ| ≤ 1) (hc : ρ * σ * τ ≠ 0) {T : ℝ≥0} (hT : 0 < T) :\n    ¬ ∃ N : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ N ∧ IsLocalMartingale N ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, N t ω = (U ω + σ * B (min t T) ω)\n        * (V ω + τ * correlatedNoise ρ B Z (min t T) ω) - U ω * V ω :=\n  MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct h hBc hZc hU hV hρ hc hT\n"
+        "lean": "import MathFinLib.Models.Bachelier.CorrelatedProduct\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.FilteredIto\nopen scoped NNReal\n\nvariable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]\n  {ℱ : Filtration ℝ≥0 mΩ} {B Z : ℝ≥0 → Ω → ℝ}\n\ntheorem verify_correlated_product (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (x y σ τ : ℝ) {ρ : ℝ} (hρ : |ρ| ≤ 1) (T : ℝ≥0) :\n    Martingale (fun t ω ↦ (x + σ * B t ω) * (y + τ * correlatedNoise ρ B Z t ω)\n      - ρ * σ * τ * t) ℱ μ ∧\n    ∫ ω, (x + σ * B T ω) * (y + τ * correlatedNoise ρ B Z T ω) ∂μ = x * y + ρ * σ * τ * T :=\n  ⟨MathFinLib.Bachelier.martingale_correlatedProduct h x y σ τ hρ,\n    MathFinLib.Bachelier.integral_correlatedProduct h x y σ τ hρ T⟩\n\ntheorem verify_correlated_product_not_localMartingale (h : IsBrownianFamily ![B, Z] ℱ μ)\n    (hBc : ∀ ω, Continuous fun t ↦ B t ω) (hZc : ∀ ω, Continuous fun t ↦ Z t ω)\n    {U V : Ω → ℝ} (hU : Measurable[ℱ 0] U) (hV : Measurable[ℱ 0] V)\n    {σ τ ρ : ℝ} (hρ : |ρ| ≤ 1) (hc : ρ * σ * τ ≠ 0) {T : ℝ≥0} (hT : 0 < T) :\n    ¬ ∃ N : ℝ≥0 → Ω → ℝ, StronglyAdapted ℱ N ∧ IsLocalMartingale N ℱ μ ∧\n      ∀ᵐ ω ∂μ, ∀ t, N t ω = (U ω + σ * B (min t T) ω)\n        * (V ω + τ * correlatedNoise ρ B Z (min t T) ω) - U ω * V ω :=\n  MathFinLib.Bachelier.not_exists_isLocalMartingale_correlatedProduct h hBc hZc hU hV hρ hc hT\n"
       },
       "metadata": {
         "reference": "Karatzas and Shreve, Brownian Motion and Stochastic Calculus",
@@ -3729,6 +3619,90 @@
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "mf-bs-delta-hedge-stock-numeraire",
+      "name": "The Black–Scholes Delta Hedge with the Stock as Numéraire",
+      "description": "In the Black–Scholes market with any stock drift m, bank rate r and volatility σ > 0, for S₀, K, T > 0, exchange the numéraire with the stock: the bank account e^{rt} is then the traded asset and the stock the unit of account. The holdings of the call's delta hedge, ψ_t units of the bank account and Φ(d₁(S_t, T − t)) units of the stock, are self-financing on [0, T] in this market.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesSelfFinancing\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.ContinuousMarket\nopen MathFinLib.Contracts.BlackScholes (market pathAssets)\nopen MathFinLib.FilteredIto (IsBrownianFamily)\nopen scoped NNReal\n\ntheorem verify_delta_hedge_stock_numeraire {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : ItoLocalMartingale.nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0}\n    (hT : 0 < T) {S₀ K σ : ℝ} (hS₀ : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (m r : ℝ) :\n    IsSelfFinancing\n      ((market μ hB.measurable_eval S₀ m r σ).exchangeNumeraire ()\n        fun _ _ ↦ mul_pos hS₀ (Real.exp_pos _)) (IsBrownianFamily.singleton hB) T\n      (fun _ ↦ hedgeBankUnits K r σ T (pathAssets S₀ m σ B ()))\n      (hedgeDelta K r σ T (pathAssets S₀ m σ B ())) :=\n  MathFinLib.Contracts.BlackScholes.europeanCall_isSelfFinancing_stockNumeraire hB hBc h0 hT hS₀ hK\n    hσ m r\n"
+      },
+      "metadata": {
+        "reference": "ShreveSCFII, §9.2",
+        "citations": [
+          {
+            "key": "ShreveSCFII",
+            "locator": "§9.2"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Self-financing is the library's predicate for finitely many Itô prices. The Brownian motion has continuous paths and its filtration contains the null sets at time zero. The statement is the change of numéraire of the hedge; no price under the stock measure is computed here."
+      }
+    },
+    {
+      "id": "mf-bs-call-time-value-local-time",
+      "name": "The Time Value of a Black–Scholes Call Is Half the Mean Local Time at the Strike",
+      "description": "On the completed Wiener space with the usual filtration of Brownian motion, in the Black–Scholes market with rate zero, spot S and volatility σ, the Wiener measure is a pricing measure up to T, the stock frozen at T has a local time L, and the price of the call with strike K and maturity T less the intrinsic value (S − K)⁺ is half the mean of the local time L^K_T at the strike.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.BlackScholesTimeValue\n\nopen MathFinLib MathFinLib.Contracts MathFinLib.BlackScholes.AmericanPut.Stopping MeasureTheory\nopen scoped NNReal MathFinLib.BlackScholes.AmericanPut.Stopping.TotalReturnMarket\n\ntheorem verify_bs_call_time_value (S σ K : ℝ) (T : ℝ≥0) :\n    let M := brownianUsualTotalReturnMarket S 0 σ\n    M.IsPricingMeasure T M.P ∧ ∃ L, IsLocalTime M.𝓕 M.P (fun t ↦ M.asset () (min t T)) L ∧\n      Integrable (L K T) M.P ∧\n      M.price M.P (europeanCall K T) - max (S - K) 0 = (∫ ω, L K T ω ∂M.P) / 2 :=\n  MathFinLib.Contracts.BlackScholes.brownianUsualMarket_price_europeanCall_sub_eq_integral_localTime\n    S σ K T\n"
+      },
+      "metadata": {
+        "reference": "Carr and Jarrow (1990)",
+        "citations": [
+          {
+            "key": "CarrJarrow1990",
+            "locator": "cited for the subject, the source was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Rate zero, so the price is a forward price. The market is brownianUsualTotalReturnMarket on the canonical path space with the completed Wiener measure. The parameters S and σ have any sign."
+      }
+    },
+    {
+      "id": "mf-bs-pathwise-delta-along-the-flow",
+      "name": "Black-Scholes call and put deltas along the paths of the SDE",
+      "description": "For a Brownian motion with continuous paths on a filtration containing the null sets at time zero, dS = r S dt + σ S dB has a flow of solutions X with a linearised flow Y, and for T, K, σ > 0 and every spot s > 0 the derivative in the spot of e^{-rT} E[g(X_T)] is e^{-rT} E[g'(X_T) Y_T] for the call and the put payoff g, equal to Φ(d1) for the call and Φ(d1) - 1 for the put.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.BlackScholes.PathwiseDeltaFlow\n\nopen MeasureTheory ProbabilityTheory MathFinLib Real\nopen MathFinLib.FilteredIto\nopen MathFinLib.ItoLocalMartingale (nullsAlg)\nopen scoped NNReal\n\ntheorem bs_delta_along_the_flow {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ}\n    (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t : ℝ≥0 ↦ B t ω)\n    (h0 : nullsAlg mΩ μ ≤ ℱ 0) {T : ℝ≥0} (hT : 0 < T) {K r σ : ℝ} (hK : 0 < K) (hσ : 0 < σ) :\n    ∃ X Y, IsSDEFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X ∧\n      IsTangentFlow (.singleton hB) (fun _ x _ ↦ r * x ()) (fun _ x _ _ ↦ σ * x ()) X Y ∧\n      ∀ s : ℝ, 0 < s →\n        (HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (X (fun _ ↦ s) ω T () - K) 0 ∂μ)\n          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧\n        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (z - K) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T)) ∧\n        HasDerivAt (fun s ↦ exp (-r * T) * ∫ ω, max (K - X (fun _ ↦ s) ω T ()) 0 ∂μ)\n          (exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ) s ∧\n        exp (-r * T) * ∫ ω, deriv (fun z ↦ max (K - z) 0) (X (fun _ ↦ s) ω T ())\n            * Y (fun _ ↦ s) ω T 1 () ∂μ = Phi (bsd1 s K r σ T) - 1 :=\n  Contracts.BlackScholes.exists_hasDerivAt_europeanCall_europeanPut_of_tangentFlow\n    hB hBc h0 hT hK hσ\n"
+      },
+      "metadata": {
+        "reference": "Glasserman, Monte Carlo Methods in Financial Engineering, chapter 7",
+        "citations": [
+          {
+            "key": "Glasserman2003",
+            "locator": "chapter 7; cited for the subject, the book was not read"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The interchange of derivative and mean is proved for these two payoffs, which are not differentiable at the strike; the stock at T has no atom there. Nothing is said about the variance of an estimator or the error of a discretised path, and that the discounted mean is the price of a claim is not part of the statement."
+      }
+    },
+    {
+      "id": "mf-convex-payoff-two-laws-call-prices",
+      "name": "Convex payoffs under two laws with the same mass and mean, by call prices",
+      "description": "For two finite measures on the line with finite first moments, the same mass and the same mean, and a convex f integrable under both, the difference of the integrals of f is the integral of the differences of the call prices E(x - K)+ against the second derivative measure of f.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.ConvexOrderCalls\n\nopen MeasureTheory MathFinLib Set\n\ntheorem convex_means_of_two_laws {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)\n    (hmass : μ.real univ = ν.real univ) (hmean : ∫ x, x ∂μ = ∫ x, x ∂ν) {f : ℝ → ℝ}\n    (hf : ConvexOn ℝ univ f) (hfμ : Integrable f μ) (hfν : Integrable f ν) :\n    Integrable (fun K ↦ ∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) hf.secondDerivMeasure ∧\n      ∫ x, f x ∂ν - ∫ x, f x ∂μ\n        = ∫ K, (∫ x, max (x - K) 0 ∂ν - ∫ x, max (x - K) 0 ∂μ) ∂hf.secondDerivMeasure :=\n  integral_convex_sub_integral_convex hμ hν hmass hmean hf hfμ hfν\n"
+      },
+      "metadata": {
+        "reference": "Carr and Madan, Towards a theory of volatility trading (static replication by options)",
+        "citations": [
+          {
+            "key": "CarrMadan1998",
+            "locator": "static replication by options"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The measures are given: that they are the laws of a price under a pricing measure is not part of the statement."
       }
     }
   ]

@@ -238,11 +238,11 @@ lemma integral_ouKernel_mul_vasicekIntegratedKernel (κ S : ℝ) (hκ : κ ≠ 0
 /-- **The covariance of the HW short rate with its integral, per unit `σ²`**:
 `⟪e^{−κ(S−·)}, g⟫_{L²((0,S])} = B(S)²/2`. -/
 lemma inner_ouKernelLp_vasicekIntegratedKernelLp {κ : ℝ} (hκ : 0 < κ) (S : ℝ≥0) :
-    ⟪ouKernelLp κ hκ.le S, vasicekIntegratedKernelLp hκ S⟫_ℝ = vasicekBondB κ S ^ 2 / 2 := by
+    ⟪ouKernelLp κ S, vasicekIntegratedKernelLp hκ S⟫_ℝ = vasicekBondB κ S ^ 2 / 2 := by
   rw [L2.inner_def, ← integral_ouKernel_mul_vasicekIntegratedKernel κ S hκ.ne',
     intervalIntegral.integral_of_le S.coe_nonneg]
   refine integral_congr_ae ?_
-  filter_upwards [(ouKernel_memLp κ hκ.le S).coeFn_toLp,
+  filter_upwards [(ouKernel_memLp κ S).coeFn_toLp,
     (vasicekIntegratedKernel_memLp hκ S).coeFn_toLp] with u h₁ h₂
   simp only [ouKernelLp, vasicekIntegratedKernelLp, RCLike.inner_apply, conj_trivial, h₁, h₂]
   ring
@@ -258,13 +258,13 @@ Under `μ` the law is `N(α(S), var)` (`shortRate_hasLaw_gaussian`); the change 
 (`hasLaw_forwardMeasure_wienerIntegralLp`, with `Cov = σ²⟪e^{−κ(S−·)}, g⟫`). -/
 theorem shortRate_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    HasLaw (shortRate hB θ κ σ r₀ hκ S)
+    HasLaw (shortRate hB θ κ σ r₀ S)
       (gaussianReal (deterministic θ κ r₀ S - σ ^ 2 * vasicekBondB κ S ^ 2 / 2)
         (vasicekSDEVariance σ κ S).toNNReal)
       (forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω)) := by
   have h := hasLaw_forwardMeasure_wienerIntegralLp hB S (deterministic θ κ r₀ S)
-    (integratedMean θ κ r₀ S) σ σ (deterministic θ κ r₀ S) (ouKernelLp κ hκ.le S)
-    (vasicekIntegratedKernelLp hκ S) (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ S)
+    (integratedMean θ κ r₀ S) σ σ (deterministic θ κ r₀ S) (ouKernelLp κ S)
+    (vasicekIntegratedKernelLp hκ S) (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ.ne' S)
   rwa [inner_ouKernelLp_vasicekIntegratedKernelLp hκ S,
     show σ * σ * (vasicekBondB κ S ^ 2 / 2) = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 by ring] at h
 
@@ -272,7 +272,7 @@ theorem shortRate_hasLaw_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ 
 `𝔼^S[r_S] = α(S) − σ²B(S)²/2`. -/
 theorem integral_shortRate_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, shortRate hB θ κ σ r₀ hκ S ω
+    ∫ ω, shortRate hB θ κ σ r₀ S ω
         ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω))
       = deterministic θ κ r₀ S - σ ^ 2 * vasicekBondB κ S ^ 2 / 2 := by
   rw [(shortRate_hasLaw_forwardMeasure hB θ κ σ r₀ hκ S).integral_eq, integral_id_gaussianReal]
@@ -285,12 +285,12 @@ the mean of `r_S` under the measure `μ` carrying the driver minus its mean unde
 measure. It holds for every deterministic forcing `θ`. -/
 theorem integral_shortRate_sub_forwardMeasure (hB : IsPreBrownianReal B μ) (θ : ℝ → ℝ)
     (κ σ r₀ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, shortRate hB θ κ σ r₀ hκ S ω ∂μ
-        - ∫ ω, shortRate hB θ κ σ r₀ hκ S ω
+    ∫ ω, shortRate hB θ κ σ r₀ S ω ∂μ
+        - ∫ ω, shortRate hB θ κ σ r₀ S ω
             ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB θ κ σ r₀ hκ S ω))
       = σ ^ 2 * vasicekBondB κ S ^ 2 / 2 := by
   rw [integral_shortRate_forwardMeasure,
-    (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ S).integral_eq, integral_id_gaussianReal]
+    (shortRate_hasLaw_gaussian hB θ κ σ r₀ hκ.ne' S).integral_eq, integral_id_gaussianReal]
   ring
 
 /-- **The forward curve is the `S`-forward mean of the calibrated short rate**: with the
@@ -302,7 +302,7 @@ The calibrated deterministic part is `f(0,S) + σ²B(S)²/2` (`calibMean`), and 
 removes exactly `σ²B(S)²/2` (`integral_shortRate_forwardMeasure`). -/
 theorem forwardMeasure_shortRate_mean_eq_forwardCurve (hB : IsPreBrownianReal B μ)
     (f0 : ℝ → ℝ) (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (S : ℝ≥0) :
-    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω
+    ∫ ω, shortRate hB (theta f0 κ σ) κ σ (f0 0) S ω
         ∂(forwardMeasure μ fun ω ↦ Real.exp (integratedRate hB (theta f0 κ σ) κ σ (f0 0) hκ S ω))
       = f0 S := by
   rw [integral_shortRate_forwardMeasure, calibMean f0 hf0 κ σ hκ S, vasicekBondB]

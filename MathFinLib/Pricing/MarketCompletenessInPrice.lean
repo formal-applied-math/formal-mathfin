@@ -84,11 +84,9 @@ discounted price, stochastic integral against price, MSC 91G20, MSC 60H05, JEL G
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM itoProcessCLM_ae_eq_condExp)
+open MathFinLib.FilteredIto (itoIntegralCLM itoProcessCLM itoProcessCLM_ae_eq_condExp trimMeasureT)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 namespace MathFinLib
 namespace MarketCompletenessInPrice
 

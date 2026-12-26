@@ -53,12 +53,10 @@ Itô formula, time-dependent, Brownian motion, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIto
+namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-  MathFinLib.FilteredIto.CommonClock MathFinLib.FilteredIto.CommonCovariation
-  MathFinLib.FilteredIto.LocalIto MathFinLib.FilteredIto.CommonContinuous
+open MathFinLib.FilteredIto.LocalIto
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
@@ -77,36 +75,35 @@ private lemma hasC12On_univ
     (hf_tc : Continuous fun p : ℝ × ℝ ↦ f_t p.1 p.2)
     (hf_xc : Continuous fun p : ℝ × ℝ ↦ f_x p.1 p.2)
     (hf_xxc : Continuous fun p : ℝ × ℝ ↦ f_xx p.1 p.2) :
-    HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ())) univ :=
+    HasC12OnReal f f_t f_x f_xx univ :=
   HasC12On.of_scalar (U := Set.univ) (fun p _ ↦ hf_t p.1 p.2) (fun p _ ↦ hf_x p.1 p.2)
     (fun p _ ↦ hf_xx p.1 p.2) hfc.continuousOn hf_tc.continuousOn hf_xc.continuousOn
     hf_xxc.continuousOn
 
 /-- **The scalar formula.** One state `X = x + ∫ a ds + ∫ σ dB` with a random start and continuous
-adapted coefficients, and `f` of class `C^{1,2}` with the derivatives `f_t`, `f_x`, `f_xx`
-(`HasC12On`, which `HasC12On.of_scalar` gives from ordinary derivatives):
+adapted coefficients, `D` open with `X` in `D` on `[0, T]`, and `f` of class `C^{1,2}` on
+`[0, T] × D` with the derivatives `f_t`, `f_x`, `f_xx` (`HasC12OnReal`, which `HasC12On.of_scalar`
+gives from ordinary derivatives):
 `f(t,X_t) = f(0,x) + ∫₀ᵗ (f_t + f_x a + ½ f_xx σ²) ds + ∫₀ᵗ f_x σ dB`. -/
 theorem ito_formula_localState_scalar (h0 : nullsAlg mΩ μ ≤ ℱ 0)
     (hB : IsFilteredPreBrownian B ℱ μ) (hBc : ∀ ω, Continuous fun t ↦ B t ω)
     (hx : Measurable[ℱ 0] x) (ha : StronglyAdapted ℱ a) (haCont : ∀ ω, Continuous fun t ↦ a t ω)
     (hσ : StronglyAdapted ℱ σ) (hσCont : ∀ ω, Continuous fun t ↦ σ t ω)
-    (hf : HasC12On (fun p : ℝ × (Unit → ℝ) ↦ f p.1 (p.2 ())) (fun p ↦ f_t p.1 (p.2 ()))
-      (fun _ p ↦ f_x p.1 (p.2 ())) (fun _ _ p ↦ f_xx p.1 (p.2 ())) univ)
+    {D : Set ℝ} (hD : IsOpen D) (hf : HasC12OnReal f f_t f_x f_xx (Icc 0 (T : ℝ) ×ˢ D))
     {g : ℝ≥0 → Ω → ℝ} (hg : PathwiseSquareIntegrable ℱ T g) :
     let X := localState (IsBrownianFamily.singleton hB) (fun _ : Unit ↦ x) (fun _ ↦ a)
       (T := T) (b := fun _ _ ↦ σ) (fun _ _ ↦ PathwiseSquareIntegrable.ofContinuous hσ hσCont) ()
-    (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →
+    (∀ᵐ ω ∂μ, ∀ s ≤ T, X s ω ∈ D) → (∀ᵐ ω ∂μ, ∀ s ≤ T, g s ω = f_x s (X s ω) * σ s ω) →
       ∀ᵐ ω ∂μ, ∀ t ≤ T, f t (X t ω) = f 0 (x ω)
         + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω
             + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
         + localItoMod hB hg t ω := by
-  intro X hgEq
+  intro X hXD hgEq
   filter_upwards [ito_formula_localState_c12 (ι := Unit) (J := Unit) h0
     (IsBrownianFamily.singleton hB) (fun _ ↦ hBc) (y := fun _ ↦ x) (fun _ ↦ hx) (a := fun _ ↦ a)
     (fun _ ↦ ha) (fun _ ↦ haCont) (b := fun _ _ ↦ σ) (fun _ _ ↦ hσ) (fun _ _ ↦ hσCont)
-    isOpen_univ (hf.mono (subset_univ _)) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
-    (.of_forall fun _ _ _ ↦ mem_univ _) (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
+    (hD.preimage (continuous_apply ())) (hf.mono fun _ hp ↦ hp) (g := fun _ _ ↦ g) (fun _ _ ↦ hg)
+    (hXD.mono fun _ h s hs ↦ h s hs) (hgEq.mono fun ω h _ _ s hs ↦ h s hs)] with ω h t htT
   simpa [pow_two, X] using h t htT
 
 /-- **The local integral of the constant `1`** is the increment `B_t - B_0` of the driver, at
@@ -237,7 +234,7 @@ theorem ito_formula_brownian_itoProcessCLM (hB : IsFilteredPreBrownian B ℱ μ)
     ∃ gfx : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ),
       (⇑gfx =ᵐ[trimMeasureT (μ := μ) T ℱ] fun z ↦ f_x z.1 (B z.1 z.2)) ∧
       ∀ t ≤ T, (fun ω ↦ f t (B t ω) - f 0 (B 0 ω)) =ᵐ[μ] fun ω ↦
-        FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t gfx ω
+        FilteredIto.itoProcessCLM hB T t gfx ω
         + ∫ s in Set.Ioc 0 t, (f_t s (B s ω) + 1 / 2 * f_xx s (B s ω)) ∂timeMeasure := by
   have hg := pathwiseSquareIntegrable_comp hB.stronglyAdapted hBc hf_xc T
   have h2 : MemLp (Function.uncurry fun (s : ℝ≥0) ω ↦ f_x s (B s ω)) 2
@@ -271,10 +268,11 @@ theorem ito_formula_localState_itoProcessCLM (h0 : nullsAlg mΩ μ ≤ ℱ 0)
       ∀ t ≤ T, (fun ω ↦ f t (X t ω)) =ᵐ[μ] fun ω ↦ f 0 (x ω)
         + ∫ s in Set.Ioc 0 t, (f_t s (X s ω) + f_x s (X s ω) * a s ω
             + 1 / 2 * (f_xx s (X s ω) * σ s ω ^ 2)) ∂timeMeasure
-        + FilteredIto.CommonProcessGeneral.itoProcessCLM hB T t (h2.toLp _) ω := by
+        + FilteredIto.itoProcessCLM hB T t (h2.toLp _) ω := by
   intro X hgX t ht
-  filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont
-    (hasC12On_univ hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc) hg hgX,
+  filter_upwards [ito_formula_localState_scalar h0 hB hBc hx ha haCont hσ hσCont isOpen_univ
+    ((hasC12On_univ hf_t hf_x hf_xx hfc hf_tc hf_xc hf_xxc).mono (subset_univ _)) hg
+    (.of_forall fun _ _ _ ↦ mem_univ _) hgX,
     localItoMod_ae_eq_itoProcessCLM hB hBc hg h2 ht] with ω h1 h3
   rw [h1 t ht, h3]
 
@@ -339,7 +337,7 @@ theorem tendstoInMeasure_riemannσ_localItoMod (hB : IsFilteredPreBrownian B ℱ
       (fun s hs ↦ (clampM_eq_self (hω s ⟨zero_le, hs⟩)).symm) _
   filter_upwards [h1, localItoMod_eq_of_le_horizon hB hBc (hθL.mono_horizon ht) hθL ht,
     localItoMod_ae_eq_itoProcessCLM hB hBc (hθL.mono_horizon ht) hm le_rfl] with ω h2 h3 h4 hω
-  rw [h2 hω, ← h3 t le_rfl, h4, FilteredIto.CommonProcessGeneral.itoProcessCLM_terminal_eq]
+  rw [h2 hω, ← h3 t le_rfl, h4, FilteredIto.itoProcessCLM_terminal_eq]
   rfl
 
 /-- **Left-point sums of an integrand with almost surely continuous paths**, on a complete
@@ -380,4 +378,4 @@ theorem exists_tendstoInMeasure_pathLeftSum_brownian [ℱ.IsComplete μ]
     filter_upwards [heq] with ω h
     exact pathLeftSum_congr (fun i j hij ↦ by gcongr) (fun s hs ↦ (h s (hs.trans ht)).symm) _
 
-end MathFinLib.FilteredIto.CommonIto
+end MathFinLib.FilteredIto

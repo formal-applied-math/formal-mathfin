@@ -45,7 +45,7 @@ Itô integral, square integrable process, predictable process, MSC 60H05
 
 open MeasureTheory ProbabilityTheory Filter Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonPredictable
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto.LocalIto

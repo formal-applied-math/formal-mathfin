@@ -43,7 +43,7 @@ MSC 91G30
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
+open MathFinLib.FilteredIto (itoProcessCLM)
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
 open MeasureTheory ProbabilityTheory Set Filter
@@ -54,7 +54,6 @@ namespace HJM
 
 open ItoIntegralL2
   StochasticFubini WienerByParts AdaptedDrift WienerIntegralL2
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ) (hBm : ∀ t, Measurable (B t))

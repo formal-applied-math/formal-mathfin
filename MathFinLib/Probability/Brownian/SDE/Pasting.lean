@@ -52,8 +52,7 @@ namespace MathFinLib.FilteredIto
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoLocalMartingale (nullsAlg exists_nullsAlg_of_ae)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 universe u v

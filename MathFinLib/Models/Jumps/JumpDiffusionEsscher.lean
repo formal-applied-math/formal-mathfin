@@ -31,10 +31,10 @@ law `ν` (`jumpDiffusionIncrementLaw`), whose Laplace exponent is `κ` (`jumpDif
   (`compensated_iff_exponent_one`) for the tilted Laplace exponent `u ↦ κ(u + θ) − κ(θ)`.
 * `existsUnique_esscher`: with a Gaussian part (`σ ≠ 0`) and every exponential moment of `ν`, the
   Esscher condition has exactly one solution, the Esscher parameter.
-* `existsUnique_esscher_of_steep`: with a Gaussian part and a positive jump rate, a jump law with
-  exponential moments on an interval `(α, β)`, `1 < β − α`, that blow up at both ends has exactly
-  one Esscher parameter in `(α, β − 1)`. Kou's double-exponential jumps are the case in mind; that
-  they meet the hypotheses is not proved here.
+* `existsUnique_esscher_of_steep`: with a positive jump rate, a jump law with exponential moments
+  on an interval `(α, β)`, `1 < β − α`, that blow up at both ends has exactly one Esscher parameter
+  in `(α, β − 1)`. Kou's double-exponential jumps are such a law
+  (`Models/Jumps/KouEsscher.lean`).
 * `integral_call_tilted_eq_jumpDiffusionCallPrice`: the call integrated against the tilted law is
   the call price function of the tilted characteristics, so results about price functions apply.
 * `integral_call_tilted_eq_merton`: at an Esscher parameter it is Merton's formula for the tilted
@@ -76,7 +76,7 @@ parameter without a Gaussian part (`σ = 0`) is in `Models/Jumps/JumpDiffusionEs
   strictly increasing if there are jumps other than `0`.
 * `existsUnique_esscher`: for `σ ≠ 0` and a jump law with every exponential moment, exactly one
   `θ` satisfies `κ(1 + θ) − κ(θ) = r`.
-* `existsUnique_esscher_of_steep`: for `σ ≠ 0`, `Λ > 0` and a jump law whose exponential moments
+* `existsUnique_esscher_of_steep`: for `Λ > 0`, any `σ`, and a jump law whose exponential moments
   are finite on `(α, β)`, `1 < β − α`, and tend to `+∞` at both ends, exactly one
   `θ ∈ (α, β − 1)` satisfies `κ(1 + θ) − κ(θ) = r`.
 * `existsUnique_mem_Ioo_eq_of_strictMonoOn`: a continuous strictly increasing real function on
@@ -289,26 +289,33 @@ theorem existsUnique_esscher (b σ r : ℝ) (hσ : σ ≠ 0) (Λ : ℝ≥0) {ν 
 
 open Filter Topology Set in
 /-- **The Esscher parameter for jump laws with exponential moments on an interval.** With a
-Gaussian part, `σ ≠ 0`, and a positive jump rate, suppose `ν` has the exponential moments
-`∫ e^{ux} dν < ∞` for `u ∈ (α, β)`, with `1 < β − α`, and that the moment map is steep:
-it tends to `+∞` at both ends of the interval, as for Kou's double-exponential jumps (not proved
-here). Then exactly one `θ ∈ (α, β − 1)` satisfies `κ(1 + θ) − κ(θ) = r`. On `(α, β − 1)` both
-`θ` and `1 + θ` lie in `(α, β)`, where the moment map is continuous (Mathlib's
-`continuousOn_mgf`); the Esscher map is the strictly increasing line `b + σ²/2 + σ²θ` plus `Λ`
-times a nondecreasing jump part (`monotoneOn_integral_exp_one_add_sub`). At `β − 1` the moment
-of order `1 + θ` blows up while that of order `θ` stays bounded, so the map tends to `+∞`; at
-`α` the moment of order `θ` blows up while that of order `1 + θ` stays bounded, so it tends to
-`−∞`. The intermediate value theorem
+positive jump rate, suppose `ν` has the exponential moments `∫ e^{ux} dν < ∞` for `u ∈ (α, β)`,
+with `1 < β − α`, and that the moment map is steep: it tends to `+∞` at both ends of the interval,
+as for Kou's double-exponential jumps (`tendsto_integral_exp_mul_kouJumpLaw_nhdsLT`). Then exactly
+one `θ ∈ (α, β − 1)` satisfies `κ(1 + θ) − κ(θ) = r`, with or without a Gaussian part. On
+`(α, β − 1)` both `θ` and `1 + θ` lie in `(α, β)`, where the moment map is continuous (Mathlib's
+`continuousOn_mgf`). A steep law does not sit at `0`, so the jump part of the Esscher map is
+strictly increasing (`strictMonoOn_integral_exp_one_add_sub`), and the Gaussian part adds the
+nondecreasing line `b + σ²/2 + σ²θ`. At `β − 1` the moment of order `1 + θ` blows up while that of
+order `θ` stays bounded, so the map tends to `+∞`; at `α` the moment of order `θ` blows up while
+that of order `1 + θ` stays bounded, so it tends to `−∞`. The intermediate value theorem
 (`existsUnique_mem_Ioo_eq_of_strictMonoOn`) gives the unique parameter. Uniqueness is within
 `(α, β − 1)` only, the interval where both moments are known to be finite. -/
-theorem existsUnique_esscher_of_steep (b σ r : ℝ) (hσ : σ ≠ 0) {Λ : ℝ≥0} (hΛ : 0 < Λ)
+theorem existsUnique_esscher_of_steep (b σ r : ℝ) {Λ : ℝ≥0} (hΛ : 0 < Λ)
     {ν : Measure ℝ} {α β : ℝ} (hαβ : 1 < β - α)
     (hI : ∀ u ∈ Ioo α β, Integrable (fun x ↦ rexp (u * x)) ν)
     (hα : Tendsto (fun u ↦ ∫ x, rexp (u * x) ∂ν) (𝓝[>] α) atTop)
     (hβ : Tendsto (fun u ↦ ∫ x, rexp (u * x) ∂ν) (𝓝[<] β) atTop) :
     ∃! θ, θ ∈ Ioo α (β - 1) ∧
       jumpDiffusionExponent b σ Λ ν (1 + θ) - jumpDiffusionExponent b σ Λ ν θ = r := by
-  have hσ2 : 0 < σ ^ 2 := sq_pos_iff.2 hσ
+  have h0 : ν {0}ᶜ ≠ 0 := fun h0 ↦ by
+    have hc (u : ℝ) : ∫ x, rexp (u * x) ∂ν = ∫ _, (1 : ℝ) ∂ν := by
+      refine integral_congr_ae ?_
+      filter_upwards [measure_eq_zero_iff_ae_notMem.1 h0] with x hx
+      have hx' : x = 0 := by simpa using hx
+      simp [hx']
+    simp only [hc] at hβ
+    exact not_tendsto_const_atTop _ _ hβ
   have hΛ' : (0 : ℝ) < Λ := NNReal.coe_pos.2 hΛ
   have hlt : α < β - 1 := by linarith
   have hm : ContinuousOn (fun u ↦ ∫ x, rexp (u * x) ∂ν) (Ioo α β) :=
@@ -327,11 +334,11 @@ theorem existsUnique_esscher_of_steep (b σ r : ℝ) (hσ : σ ≠ 0) {Λ : ℝ�
       (continuousOn_const.mul (h1.sub (hm.mono fun θ hθ ↦ (hD θ hθ).1)))
   · intro θ hθ θ' hθ' hθθ'
     have hg : ∫ x, rexp ((1 + θ) * x) ∂ν - ∫ x, rexp (θ * x) ∂ν
-        ≤ ∫ x, rexp ((1 + θ') * x) ∂ν - ∫ x, rexp (θ' * x) ∂ν :=
-      monotoneOn_integral_exp_one_add_sub ⟨hI _ (hD θ hθ).1, hI _ (hD θ hθ).2⟩
-        ⟨hI _ (hD θ' hθ').1, hI _ (hD θ' hθ').2⟩ hθθ'.le
-    have := mul_le_mul_of_nonneg_left hg hΛ'.le
-    have := mul_lt_mul_of_pos_left hθθ' hσ2
+        < ∫ x, rexp ((1 + θ') * x) ∂ν - ∫ x, rexp (θ' * x) ∂ν :=
+      strictMonoOn_integral_exp_one_add_sub h0 ⟨hI _ (hD θ hθ).1, hI _ (hD θ hθ).2⟩
+        ⟨hI _ (hD θ' hθ').1, hI _ (hD θ' hθ').2⟩ hθθ'
+    have := mul_lt_mul_of_pos_left hg hΛ'
+    have := mul_le_mul_of_nonneg_left hθθ'.le (sq_nonneg σ)
     simp only [f]
     linarith
   · -- at `α`, the moment of order `θ` blows up and that of order `1 + θ` stays bounded

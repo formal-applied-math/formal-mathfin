@@ -44,14 +44,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 namespace MathFinLib.FilteredIto
-namespace CommonHorizon
 
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonL2
-      MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonIntegral
-  MathFinLib.FilteredIto.CommonProcess MathFinLib.FilteredIto.CommonProcessGeneral
-        MathFinLib.FilteredIto.CommonContinuous
-  MathFinLib.FilteredIto.CommonLocality MathFinLib.FilteredIto.CommonStopping
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
@@ -207,7 +201,7 @@ theorem itoIntegralCLM_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ) {s T
       ae_fst_mem_Ioc_trimMeasureT (μ := μ) T ℱ] with p h1 h2 h3 h4 hps
     have hmem : p ∈ band0 s := ⟨⟨h4.1, hps⟩, Set.mem_univ _⟩
     rw [h1, Pi.sub_apply, h2, h3, Set.indicator_of_mem hmem, sub_self]
-  have h0 := CommonLocality.itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT _ hbefore
+  have h0 := itoProcessCLM_eq_zero_of_vanishes_before hB T s hsT _ hbefore
   rw [map_sub, sub_eq_zero] at h0
   exact h0.symm
 
@@ -231,6 +225,4 @@ theorem itoContinuousMod_restrictKernel (hB : IsFilteredPreBrownian B ℱ μ)
       restrictKernel_restrictKernel]
   rw [e3] at e1
   exact e1.trans e2.symm
-
-end CommonHorizon
 end MathFinLib.FilteredIto

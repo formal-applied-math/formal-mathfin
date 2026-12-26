@@ -65,7 +65,7 @@ The `BrownianFiltration` of MindFormal (independent Brownian motions on one filt
 increments independent of the past) is ported as `IsBrownianFamily`
 (`MathFinLib/Probability/Brownian/Ito/Filtered/BrownianFamily.lean`): it replaces `IndependentPair`,
 and the independent pair is the family on `Fin 2`. Its finite-state Itô formula
-(`finiteRowIto_boundedGradient`) is the model of `CommonIto.ito_formula`, Itô's formula for a
+(`finiteRowIto_boundedGradient`) is the model of `FilteredIto.ito_formula`, Itô's formula for a
 finite state driven by the family (drift plus `∑ⱼ ∫ bⁱʲ dBⱼ`, correction
 `½ ∑ ∂ᵢₖf ∑ⱼ bⁱʲ bᵏʲ`), and its `localizedRowIto`, a cutoff of the test function stopped where the
 state leaves a ball, is the model of `ito_formula_localised` (`CommonItoLocal.lean`). Argument

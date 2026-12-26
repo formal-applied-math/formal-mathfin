@@ -200,6 +200,30 @@ lemma integrable_exp_mul_jumpDiffusionIncrementLaw (b σ : ℝ) (Λ : ℝ≥0) {
     rw [integral_exp_const_mul_jumpDiffusionIncrementLaw b σ Λ hν τ]
     exact (Real.exp_pos _).ne')
 
+/-- **The exponential moments of the log-return law come from the jumps.** With a positive jump rate
+and a positive time, `∫ e^{θy} < ∞` under the log-return law only if `∫ e^{θx} dν < ∞`: with
+positive probability there is exactly one jump. -/
+lemma integrable_exp_mul_of_jumpDiffusionIncrementLaw (b σ : ℝ) {Λ : ℝ≥0} {ν : Measure ℝ}
+    [IsProbabilityMeasure ν] {θ : ℝ} {τ : ℝ≥0} (hΛ : 0 < Λ) (hτ : 0 < τ)
+    (h : Integrable (fun y ↦ rexp (θ * y)) (jumpDiffusionIncrementLaw b σ Λ ν τ)) :
+    Integrable (fun x ↦ rexp (θ * x)) ν := by
+  rw [jumpDiffusionIncrementLaw, integrable_map_measure (by fun_prop)
+    (measurable_jumpDiffusionLogReturn b σ τ).aemeasurable, jumpDiffusionMeasure] at h
+  obtain ⟨z, hz⟩ := h.prod_right_ae.exists
+  have hpos : poissonMeasure (Λ * τ) {1} ≠ 0 := fun h0 ↦ by
+    have h1 := poissonMeasure_real_singleton_pos 1 (mul_pos hΛ hτ)
+    simp [measureReal_def, h0] at h1
+  have h1 := (ae_iff_of_countable.1 hz.prod_right_ae) 1 hpos
+  have h2 : Integrable (fun J : ℕ → ℝ ↦ rexp (θ * J 0)) (Measure.infinitePi fun _ ↦ ν) := by
+    refine (h1.const_mul (rexp (θ * (b * τ + σ * Real.sqrt τ * z)))⁻¹).congr
+      (.of_forall fun J ↦ ?_)
+    simp only [Function.comp_apply, jumpDiffusionLogReturn, Finset.sum_range_one]
+    rw [← Real.exp_neg, ← Real.exp_add]
+    congr 1
+    ring
+  exact ((measurePreserving_eval_infinitePi (fun _ : ℕ ↦ ν) 0).integrable_comp
+    (g := fun x ↦ rexp (θ * x)) (by fun_prop)).1 h2
+
 /-- The moment-generating function of the log-return law, in Mathlib's terms:
 `mgf id μ_τ θ = e^{κ(θ)τ}`. -/
 lemma mgf_id_jumpDiffusionIncrementLaw (b σ : ℝ) (Λ : ℝ≥0) {ν : Measure ℝ}

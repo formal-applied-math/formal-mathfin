@@ -45,11 +45,10 @@ Brownian motion, stochastic integration, MSC 60H05
 @[expose] public section
 
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonIntegral
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_singleton)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-open MathFinLib.FilteredIto.CommonL2 (memLp_uncurry_trim simpleAssembly)
+open MathFinLib.FilteredIto (memLp_uncurry_trim simpleAssembly)
 open scoped NNReal ENNReal InnerProductSpace
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ}
@@ -154,12 +153,12 @@ lemma bandExtend_simpleAssembly (T : ℝ≥0)
 /-- Linear map taking a horizon-bounded simple integrand to its terminal integral. -/
 def itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) :
     TBoundedSP T ℱ →ₗ[ℝ] Lp ℝ 2 μ :=
-  (CommonL2.itoAssembly hB).comp (TBoundedSP T ℱ).subtype
+  (itoAssembly hB).comp (TBoundedSP T ℱ).subtype
 
 theorem norm_itoAssemblyT (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0) (V : TBoundedSP T ℱ) :
     ‖itoAssemblyT hB T V‖ = ‖simpleAssemblyT (μ := μ) T ℱ V‖ := by
-  change ‖CommonL2.itoAssembly hB V.val‖ = _
-  rw [CommonL2.assembly_isometry, ← bandExtend_simpleAssembly T V,
+  change ‖itoAssembly hB V.val‖ = _
+  rw [FilteredIto.assembly_isometry, ← bandExtend_simpleAssembly T V,
     LinearIsometry.norm_map]
 
 /-- The terminal Itô integral on `(0,T]`, evaluated after extension by zero. -/
@@ -175,7 +174,7 @@ theorem itoIntegralCLM_apply (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
 theorem itoIntegralCLM_simpleAssembly (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     (V : TBoundedSP T ℱ) :
     itoIntegralCLM hB T (simpleAssemblyT (μ := μ) T ℱ V) =
-      CommonL2.itoSimpleLp hB V.val := by
+      itoSimpleLp hB V.val := by
   rw [itoIntegralCLM_apply, bandExtend_simpleAssembly T,
     itoIntegralL2_simpleAssembly]
 
@@ -184,4 +183,4 @@ theorem itoIntegralCLM_norm (hB : IsFilteredPreBrownian B ℱ μ) (T : ℝ≥0)
     ‖itoIntegralCLM hB T f‖ = ‖f‖ := by
   rw [itoIntegralCLM_apply, itoIntegralL2_norm, LinearIsometry.norm_map]
 
-end MathFinLib.FilteredIto.CommonIntegral
+end MathFinLib.FilteredIto

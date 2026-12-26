@@ -73,7 +73,7 @@ localisation, MSC 60H05, MSC 60G48
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Filter Set
-open FilteredIto.CommonLift (predictable_le simpleLift)
+open FilteredIto (predictable_le simpleLift)
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P Q : Measure Ω} {𝓕 𝓖 : Filtration ℝ≥0 mΩ}
@@ -135,7 +135,7 @@ theorem predictable_induction_of_bounded {C : (ℝ≥0 × Ω → ℝ) → Prop}
   have hset (A : Set (ℝ≥0 × Ω)) (hA : MeasurableSet A) : C (A.indicator fun _ ↦ 1) := by
     refine MeasurableSpace.induction_on_inter
       (C := fun A _ ↦ C (A.indicator fun _ ↦ 1))
-      (FilteredIto.CommonPredictable.generateFrom_predictableRectangles 𝓕).symm
+      (FilteredIto.generateFrom_predictableRectangles 𝓕).symm
       𝓕.isSetSemiring_predictableRectangles.isPiSystem ?_ ?_ ?_ ?_ A hA
     · change C ((∅ : Set (ℝ≥0 × Ω)).indicator fun _ ↦ (1 : ℝ))
       rwa [indicator_empty (M := ℝ)]

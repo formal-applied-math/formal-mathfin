@@ -47,8 +47,7 @@ MSC 60H10, MSC 91G20, JEL G13
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib MathFinLib.Contracts MathFinLib.Contracts.BlackScholes
-open MathFinLib.FilteredIto (IsScalarSDESolution)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsScalarSDESolution IsBrownianFamily)
 open scoped NNReal
 
 namespace MathFinLib.Examples.EquationOnlyCall

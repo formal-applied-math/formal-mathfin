@@ -75,9 +75,8 @@ namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonStopping
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
+open MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto (timeMeasureT)
 open scoped NNReal ENNReal
 
 universe v

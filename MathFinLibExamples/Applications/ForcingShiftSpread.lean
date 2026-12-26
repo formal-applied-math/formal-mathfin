@@ -66,8 +66,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω} {B : ℝ≥0 
 /-- **The shift of the short rate.** On every path the shifted scenario's short rate at `t` is the
 baseline rate plus `0.002·B(t)`. -/
 theorem shortRate_shift (hB : IsPreBrownianReal B μ) (t : ℝ≥0) (ω : Ω) :
-    HullWhite.shortRate hB shifted 0.2 0.01 0.03 (by norm_num) t ω
-      = HullWhite.shortRate hB forcing 0.2 0.01 0.03 (by norm_num) t ω
+    HullWhite.shortRate hB shifted 0.2 0.01 0.03 t ω
+      = HullWhite.shortRate hB forcing 0.2 0.01 0.03 t ω
         + 0.002 * vasicekBondB 0.2 t := by
   have hexp : ∫ s in (0 : ℝ)..t, rexp (0.2 * s) = (rexp (0.2 * t) - 1) / 0.2 := by
     rw [intervalIntegral.integral_comp_mul_left (f := rexp) (by norm_num), integral_exp]

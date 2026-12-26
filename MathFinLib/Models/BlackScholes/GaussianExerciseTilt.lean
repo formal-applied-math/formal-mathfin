@@ -48,7 +48,7 @@ MSC 91G20, JEL G13
 namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory Real
-open FilteredIto.CommonNoise
+open FilteredIto
 open scoped NNReal
 
 /-- The normalized exponential tilt of the rotated Gaussian driver at time `T`. -/

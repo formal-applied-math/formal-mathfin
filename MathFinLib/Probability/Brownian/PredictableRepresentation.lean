@@ -46,9 +46,7 @@ noncomputable section
 
 open MeasureTheory ProbabilityTheory Filter
 open MathFinLib.ItoLocalMartingale (condExp_sup_nulls)
-open MathFinLib.FilteredIto.CommonNoise
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 
 namespace MathFinLib.FilteredIto
@@ -97,8 +95,8 @@ theorem HasPredictableRepresentation.nullAugmentation (h : HasPredictableReprese
       ((ItoLocalMartingale.nullAugmentation ℱ μ).le T) hFm hFi
     exact (Eq.eventuallyEq h1.symm).trans (condExp_sup_nulls (ℱ.le T) hFi)
   obtain ⟨x, φ, hx, hφ⟩ := h _ ((memLp_congr_ae he).1 hF) stronglyMeasurable_condExp
-  refine ⟨x, fun j ↦ CommonLift.lpLift hle T (φ j), hx.mono (hle 0), ?_⟩
-  simp only [fun j ↦ CommonLift.integral_commutes hle (hB.filtered j)
+  refine ⟨x, fun j ↦ lpLift hle T (φ j), hx.mono (hle 0), ?_⟩
+  simp only [fun j ↦ integral_commutes hle (hB.filtered j)
     (hB.nullAugmentation.filtered j) T (φ j)]
   exact he.trans hφ
 

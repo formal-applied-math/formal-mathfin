@@ -503,7 +503,7 @@ theorem exists_slices_eLpNorm_supBefore_le [Fintype κ] [Countable ι] [IsFinite
     eLpNorm_le_mul_eLpNorm_of_ae_le_mul'' 2 ((hxm i).const_mul _).aestronglyMeasurable
       (.of_forall fun ω ↦ le_rfl)
   have hGm' (k : κ) : StronglyMeasurable[𝓕₊.predictable] (G k) :=
-    (hGm k).mono (FilteredIto.CommonLift.predictable_le 𝓕.le_rightCont)
+    (hGm k).mono (FilteredIto.predictable_le 𝓕.le_rightCont)
   have hGb' (k : κ) : IsLocallyBounded 𝓕₊ P (G k) := (hGb k).of_filtration_le 𝓕.le_rightCont
   have hk (k : κ) : eLpNorm (supBefore (fun _ : Unit ↦ stochInt 𝓕₊ P (Z k) (G k))
       fun ω ↦ (s (j + 1) ω : WithTop ℝ≥0)) 2 P

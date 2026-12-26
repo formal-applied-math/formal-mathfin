@@ -16,7 +16,7 @@ public import Mathlib.Topology.UniformSpace.Uniformizable
 # Gaussian moments
 
 Small, shared moment facts for real Gaussians used across the Brownian-motion
-foundations (`BrownianMartingale`, `BrownianQuadraticVariation`, the L² quadratic
+foundations (`BrownianMartingale`, the L² quadratic
 variation). Kept in one place so each identity is proved exactly once.
 
 The even moments reuse Degenne's `(2n)`-th central-moment formula

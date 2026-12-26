@@ -49,9 +49,7 @@ MSC 60G44
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
-open MathFinLib.FilteredIto.CommonProcessGeneral (itoProcessCLM)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT simpleAssemblyOfMeasure
+open MathFinLib.FilteredIto (itoIntegralCLM itoProcessCLM trimMeasureT simpleAssemblyOfMeasure
   coeFn_simpleAssemblyOfMeasure memLp_uncurry_of_isFiniteMeasure)
 namespace MathFinLib
 namespace AdaptedRiemannStieltjes

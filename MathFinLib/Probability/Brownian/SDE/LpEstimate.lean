@@ -66,8 +66,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.AdaptedDrift (driftPath)
 open MathFinLib.ItoLocalMartingale (nullsAlg nullAugmentation)
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
-  MathFinLib.FilteredIto.CommonPredictable MathFinLib.FilteredIto.CommonStopping
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 /-! ### The estimate -/

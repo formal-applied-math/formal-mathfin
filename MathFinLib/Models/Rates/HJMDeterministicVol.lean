@@ -69,7 +69,7 @@ JEL E43, MSC 91G30, MSC 60H05
 @[expose] public section
 
 open MathFinLib.ItoIntegralL2 (natFiltration)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT timeMeasureT)
+open MathFinLib.FilteredIto (trimMeasureT timeMeasureT itoProcessCLM)
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 
@@ -77,7 +77,6 @@ namespace MathFinLib
 namespace HJM
 
 open ItoIntegralL2 StochasticFubini
-open FilteredIto.CommonProcessGeneral (itoProcessCLM)
 
 /-- **The volatility of maturity `w`, switched off after `w`, as a kernel in the time variable**:
 `v ↦ 𝟙_{v ≤ w} σ(v,w)`. For a deterministic volatility it is the kernel of `volTrunc w`. -/

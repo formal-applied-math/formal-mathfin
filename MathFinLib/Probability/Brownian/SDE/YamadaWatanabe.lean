@@ -89,7 +89,7 @@ open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib.ItoIntegralL2 (timeMeasure measurePreserving_add_left_timeMeasure
   setIntegral_timeMeasure_add_left)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 universe u v w w'

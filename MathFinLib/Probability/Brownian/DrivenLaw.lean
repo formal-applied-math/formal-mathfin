@@ -64,7 +64,7 @@ path space, MSC 60H10, MSC 60J65
 
 open MeasureTheory ProbabilityTheory Set Filter
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open scoped NNReal ENNReal
 
 namespace MathFinLib

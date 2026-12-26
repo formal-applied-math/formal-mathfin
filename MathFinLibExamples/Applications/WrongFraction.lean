@@ -53,7 +53,7 @@ noncomputable section
 
 namespace MathFinLib.Examples.WrongFraction
 
-open MathFinLib MathFinLib.MertonPortfolio MathFinLib.FilteredIto.CommonNoise
+open MathFinLib MathFinLib.MertonPortfolio MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
 open scoped NNReal
 

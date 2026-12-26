@@ -160,7 +160,7 @@
         ],
         "difficulty": "intermediate",
         "formalization_status": "full",
-        "formalization_scope": "Full formal proof. Re-export of MathFinLib.snellEnvelope_optimalStopping (MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean), assembled from snellEnvelope_supermartingale, the minimality of the envelope among dominating supermartingales, stoppingValue_eq_integral_snellEnvelope and snellContactOn_univ_optimal. SCOPE: time set ℕ with a finite horizon N, the full exercise set (snellEnvelope with X = univ), real-valued integrable reward on a probability space; the value is the supremum of E[Z_τ] over StoppingRule 𝓕 N (stopping times bounded by N). The conditional statement at a stopping time and the largest optimal time are mf-snell-conditional-attainment and mf-snell-largest-optimal-time."
+        "formalization_scope": "Full formal proof. Re-export of MathFinLib.snellEnvelope_optimalStopping (MathFinLib/Probability/Discrete/DiscreteStoppingValue.lean), assembled from snellEnvelope_supermartingale, the minimality of the envelope among dominating supermartingales, stoppingValue_eq_integral_snellEnvelope and snellContactOn_optimal. SCOPE: time set ℕ with a finite horizon N, the full exercise set (snellEnvelope with X = univ), real-valued integrable reward on a probability space; the value is the supremum of E[Z_τ] over StoppingRule 𝓕 N (stopping times bounded by N). The conditional statement at a stopping time and the largest optimal time are mf-snell-conditional-attainment and mf-snell-largest-optimal-time."
       }
     },
     {
@@ -189,7 +189,7 @@
       "id": "mf-snell-largest-optimal-time",
       "name": "Snell Envelope: the Largest Optimal Stopping Time",
       "domain": "stopping_times",
-      "description": "For an adapted integrable reward Z and a horizon N, with A the predictable part of the Doob decomposition of the Snell envelope U, the first index at which A decreases (N if none) is a stopping time bounded by N whose expected reward equals E[U_0], the value of the optimal stopping problem, and every stopping time τ ≤ N with E[Z_τ] = E[U_0] satisfies τ ≤ that index almost surely. The first contact time is also optimal (snellContactOn_univ_optimal).",
+      "description": "For an adapted integrable reward Z and a horizon N, with A the predictable part of the Doob decomposition of the Snell envelope U, the first index at which A decreases (N if none) is a stopping time bounded by N whose expected reward equals E[U_0], the value of the optimal stopping problem, and every stopping time τ ≤ N with E[Z_τ] = E[U_0] satisfies τ ≤ that index almost surely. The first contact time is also optimal (snellContactOn_optimal).",
       "code": {
         "lean": "import MathFinLib.Probability.Discrete.SnellAttainment\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- **The largest optimal stopping time.** The first index at which the compensator of the Snell\nenvelope decreases is a stopping time with values in `[0, N]` that attains the value `𝔼[U_0]` of\nthe optimal stopping problem, and every stopping time `τ ≤ N` that attains it is a.s. at most\nthat index. Re-export of `snellLargestTime_stopping`, `integral_stoppedValue_snellLargestTime`\nand `ae_le_snellLargestTime`. -/\ntheorem snell_largest_optimal_time {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {Z : ℕ → Ω → ℝ}\n    (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) (N : ℕ) :\n    IsStoppingTime 𝓕 (fun ω ↦ ((snellLargestTime P 𝓕 Z N ω : ℕ) : ℕ∞)) ∧\n      (∀ ω, snellLargestTime P 𝓕 Z N ω ≤ N) ∧\n      ∫ ω, Z (snellLargestTime P 𝓕 Z N ω) ω ∂P =\n        ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P ∧\n      ∀ τ : Ω → ℕ, IsStoppingTime 𝓕 (fun ω ↦ ((τ ω : ℕ) : ℕ∞)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, Z (τ ω) ω ∂P = ∫ ω, snellEnvelope P 𝓕 Set.univ Z N 0 ω ∂P →\n        ∀ᵐ ω ∂P, τ ω ≤ snellLargestTime P 𝓕 Z N ω :=\n  ⟨snellLargestTime_stopping N, snellLargestTime_le N, integral_stoppedValue_snellLargestTime ha hi N,\n    fun _ hτ hb hopt ↦ ae_le_snellLargestTime ha hi hτ hb hopt⟩\n"
       },
@@ -235,7 +235,7 @@
       "domain": "stochastic_calculus",
       "description": "Let X have the Itô differential dX = β dt + Σⱼ δⱼ dBʲ on [0, T], for a finite family of independent Brownian motions with continuous paths on any filtration, with X, β and δ jointly measurable in time and outcome, β integrable and each δⱼ square integrable over time and outcome. Let f be twice continuously differentiable with f' and f'' bounded, and f(X_0) integrable. Then for every τ ≤ T, f(X_τ) is integrable and E[f(X_τ)] = E[f(X_0)] + ∫₀^τ E[f'(X_s) β_s + ½ f''(X_s) Σⱼ δⱼ(s)²] ds.",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.SDE.ItoExpectation\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto.CommonNoise\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\n/-- **The integrated Itô–drift identity**\n`E f(X_τ) = E f(X_0) + ∫₀^τ E[f′(X_s) β_s + ½ f″(X_s) ∑ⱼ δⱼ²] ds` for `dX = β dt + ∑ⱼ δⱼ dBʲ`\nwith `β` in `L¹(dt ⊗ P)` and each `δⱼ` in `L²(dt ⊗ P)`. -/\ntheorem ito_drift_expectation {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}\n    {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X β δ)\n    (hXm : Measurable (Function.uncurry X)) (hβ : Measurable (Function.uncurry β))\n    (hδ : ∀ j, Measurable (Function.uncurry (δ j)))\n    (hβ1 : ∫⁻ ω, ∫⁻ s in Set.Ioc 0 T, ‖β s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞)\n    (hδ2 : ∀ j, ∫⁻ ω, ∫⁻ s in Set.Ioc 0 T, ‖δ j s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞)\n    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C1 C2 : ℝ}\n    (h1 : ∀ x, |deriv f x| ≤ C1) (h2 : ∀ x, |deriv (deriv f) x| ≤ C2)\n    (hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :\n    Integrable (fun ω ↦ f (X τ ω)) μ ∧ ∫ ω, f (X τ ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ\n      + ∫ s in Set.Ioc 0 τ, ∫ ω, (deriv f (X s ω) * β s ω\n          + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, δ j s ω * δ j s ω)) ∂μ ∂timeMeasure :=\n  HasItoDifferential.integral_comp_eq hBc hX hXm hβ hδ hβ1 hδ2 hf h1 h2 hX0 hτ\n"
+        "lean": "import MathFinLib.Probability.Brownian.SDE.ItoExpectation\n\nopen MeasureTheory ProbabilityTheory MathFinLib\nopen MathFinLib.FilteredIto\nopen MathFinLib.ItoIntegralL2 (timeMeasure)\nopen scoped NNReal ENNReal\n\n/-- **The integrated Itô–drift identity**\n`E f(X_τ) = E f(X_0) + ∫₀^τ E[f′(X_s) β_s + ½ f″(X_s) ∑ⱼ δⱼ²] ds` for `dX = β dt + ∑ⱼ δⱼ dBʲ`\nwith `β` in `L¹(dt ⊗ P)` and each `δⱼ` in `L²(dt ⊗ P)`. -/\ntheorem ito_drift_expectation {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}\n    [IsProbabilityMeasure μ] {ℱ : Filtration ℝ≥0 mΩ} {J : Type*} [Fintype J]\n    {B : J → ℝ≥0 → Ω → ℝ} (hB : IsBrownianFamily B ℱ μ)\n    (hBc : ∀ j ω, Continuous fun t ↦ B j t ω) {T : ℝ≥0}\n    {X β : ℝ≥0 → Ω → ℝ} {δ : J → ℝ≥0 → Ω → ℝ} (hX : HasItoDifferential hB T X β δ)\n    (hXm : Measurable (Function.uncurry X)) (hβ : Measurable (Function.uncurry β))\n    (hδ : ∀ j, Measurable (Function.uncurry (δ j)))\n    (hβ1 : ∫⁻ ω, ∫⁻ s in Set.Ioc 0 T, ‖β s ω‖ₑ ∂timeMeasure ∂μ ≠ ∞)\n    (hδ2 : ∀ j, ∫⁻ ω, ∫⁻ s in Set.Ioc 0 T, ‖δ j s ω‖ₑ ^ 2 ∂timeMeasure ∂μ ≠ ∞)\n    {f : ℝ → ℝ} (hf : ContDiff ℝ 2 f) {C1 C2 : ℝ}\n    (h1 : ∀ x, |deriv f x| ≤ C1) (h2 : ∀ x, |deriv (deriv f) x| ≤ C2)\n    (hX0 : Integrable (fun ω ↦ f (X 0 ω)) μ) {τ : ℝ≥0} (hτ : τ ≤ T) :\n    Integrable (fun ω ↦ f (X τ ω)) μ ∧ ∫ ω, f (X τ ω) ∂μ = ∫ ω, f (X 0 ω) ∂μ\n      + ∫ s in Set.Ioc 0 τ, ∫ ω, (deriv f (X s ω) * β s ω\n          + 1 / 2 * (deriv (deriv f) (X s ω) * ∑ j, δ j s ω * δ j s ω)) ∂μ ∂timeMeasure :=\n  HasItoDifferential.integral_comp_eq hBc hX hXm hβ hδ hβ1 hδ2 hf h1 h2 hX0 hτ\n"
       },
       "metadata": {
         "chapter": 7,
@@ -261,7 +261,7 @@
       "domain": "stochastic_calculus",
       "description": "For a pre-Brownian motion B with measurable sections on a probability space and T ≥ 0, the Wiener integral wienerIntegralLp B hB T : L²((0, T]) →L[ℝ] L²(μ) equals the Itô integral itoIntegralCLM of the natural filtration composed with detEmbed, the isometric embedding of f ∈ L²((0, T]) as the deterministic process (s, ω) ↦ f s into the predictable L² space. An identity of the two continuous linear maps on L²((0, T]); it does not construct a pathwise or process-level integral, and it needs the measurability hypothesis that the Wiener integral alone does not.",
       "code": {
-        "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto\n\nopen MeasureTheory ProbabilityTheory MathFinLib.WienerIntegralL2\n  MathFinLib.WienerIntegralIto MathFinLib.FilteredIto.CommonIntegral\nopen scoped NNReal\n\n/-- The Wiener integral `L²((0, T]) →L[ℝ] L²(μ)` is the Itô integral `itoIntegralCLM` composed with\nthe embedding `detEmbed` of `f` as the deterministic process `(s, ω) ↦ f s`. Re-export of\n`wienerIntegralLp_eq_itoIntegralCLM`. -/\ntheorem wiener_integral_eq_ito_integral_deterministic {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :\n    wienerIntegralLp B hB T =\n      (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp\n        (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap :=\n  wienerIntegralLp_eq_itoIntegralCLM hB T hBmeas\n"
+        "lean": "import MathFinLib.Probability.Brownian.Wiener.WienerIntegralIto\n\nopen MeasureTheory ProbabilityTheory MathFinLib.WienerIntegralL2 MathFinLib.WienerIntegralIto\n  MathFinLib.FilteredIto\nopen scoped NNReal\n\n/-- The Wiener integral `L²((0, T]) →L[ℝ] L²(μ)` is the Itô integral `itoIntegralCLM` composed with\nthe embedding `detEmbed` of `f` as the deterministic process `(s, ω) ↦ f s`. Re-export of\n`wienerIntegralLp_eq_itoIntegralCLM`. -/\ntheorem wiener_integral_eq_ito_integral_deterministic {Ω : Type*} [MeasurableSpace Ω]\n    {μ : Measure Ω} [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} (hB : IsPreBrownianReal B μ)\n    (T : ℝ≥0) (hBmeas : ∀ t, Measurable (B t)) :\n    wienerIntegralLp B hB T =\n      (itoIntegralCLM (hB.isFilteredPreBrownian hBmeas) T).comp\n        (detEmbed (μ := μ) T hBmeas).toContinuousLinearMap :=\n  wienerIntegralLp_eq_itoIntegralCLM hB T hBmeas\n"
       },
       "metadata": {
         "chapter": 7,
@@ -355,6 +355,31 @@
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "mf-convex-order-call-prices",
+      "name": "Convex order on the line is the order of the call prices",
+      "description": "Two finite measures on the line with finite first moments and the same mass are in convex order exactly when their means agree and the call price ∫(x − K)⁺ of the first is at most that of the second at every strike K. For probability laws the same condition holds exactly when some Markov kernel with barycentre x at almost every x carries the first law to the second: the two laws are the marginals of one martingale step.",
+      "domain": "martingales",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.ConvexOrderCalls\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- Convex order is the order of the call prices at a common mean. -/\ntheorem convex_order_iff_calls {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFiniteMeasure ν]\n    (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν)\n    (hmass : μ.real Set.univ = ν.real Set.univ) :\n    (∀ φ : ℝ → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →\n      ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν) ↔\n      ∫ x, x ∂μ = ∫ x, x ∂ν ∧ ∀ K : ℝ, ∫ x, max (x - K) 0 ∂μ ≤ ∫ x, max (x - K) 0 ∂ν :=\n  convexOrder_iff_callTransform_le hμ hν hmass\n\n/-- Ordered call prices are the condition for a martingale step between two laws. -/\ntheorem martingale_step_iff_calls {μ ν : Measure ℝ} [IsProbabilityMeasure μ]\n    [IsProbabilityMeasure ν] (hμ : Integrable (fun x ↦ x) μ) (hν : Integrable (fun x ↦ x) ν) :\n    (∃ κ : Kernel ℝ ℝ, IsMarkovKernel κ ∧ κ ∘ₘ μ = ν ∧\n      ∀ᵐ x ∂μ, Integrable id (κ x) ∧ ∫ y, y ∂(κ x) = x) ↔\n      ∫ x, x ∂μ = ∫ x, x ∂ν ∧ ∀ K : ℝ, ∫ x, max (x - K) 0 ∂μ ≤ ∫ x, max (x - K) 0 ∂ν :=\n  exists_martingaleKernel_iff_callTransform_le hμ hν\n"
+      },
+      "metadata": {
+        "reference": "M. Shaked and J. G. Shanthikumar, Stochastic Orders (2007), Theorem 3.A.1; V. Strassen (1965) for the martingale step",
+        "citations": [
+          {
+            "key": "ShakedShanthikumar2007",
+            "locator": "Theorem 3.A.1"
+          },
+          {
+            "key": "Strassen1965",
+            "locator": "Theorem 8"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. A convex function less its tangent at 0 is a mixture of out-of-the-money calls and puts, so the difference of its means under the two laws is the integral of the differences of the call prices (integral_convex_sub_integral_convex). The martingale step is Strassen's theorem (convexOrder_iff_exists_martingaleKernel). Lives in MathFinLib/Probability/Laws/ConvexOrderCalls.lean. Axioms-clean."
       }
     },
     {
@@ -816,6 +841,72 @@
           "model": "claude-opus-5-6",
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
+      }
+    },
+    {
+      "id": "mf-snell-first-contact-optimal-exercise-dates",
+      "name": "Snell envelope: the first contact is optimal for every set of exercise dates",
+      "domain": "stopping_times",
+      "description": "For an adapted integrable reward Z, a horizon N and a set E of exercise dates, every stopping time bounded by N that stops at a date of E or at N has expected reward at most that of the first date of E, or N, at which the Snell envelope of E meets the reward.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.FiniteBellmanOptimality\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem first_contact_optimal_exercise_dates {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsProbabilityMeasure P] {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {E : Set ℕ}\n    {Z : ℕ → Ω → ℝ} (ha : Adapted 𝓕 Z) (hi : ∀ i, Integrable (Z i) P) {N : ℕ} {τ : Ω → ℕ}\n    (hτ : IsStoppingTime 𝓕 (fun ω ↦ (τ ω : WithTop ℕ))) (hb : ∀ ω, τ ω ≤ N)\n    (hE : ∀ ω, τ ω ∈ E ∨ τ ω = N) :\n    ∫ ω, Z (τ ω) ω ∂P ≤ ∫ ω, Z (snellContactOn P 𝓕 E Z N ω) ω ∂P :=\n  snellContactOn_optimal ha hi hτ hb hE\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "H. Föllmer and A. Schied, Stochastic Finance: An Introduction in Discrete Time, §6.2 and §7.3",
+        "citations": [
+          {
+            "key": "FollmerSchied",
+            "locator": "§6.2, §7.3; cited for the subject"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon. That the first contact is itself a stopping time is snellContactOn_stopping, not restated here."
+      }
+    },
+    {
+      "id": "mf-dynkin-game-saddle-point",
+      "name": "The Dynkin game of two adapted payoffs has a saddle point",
+      "domain": "stopping_times",
+      "description": "For adapted integrable payoffs X ≤ Y and a horizon N in discrete time, on a finite measure space, the game in which the first player receives X at its stopping time τ if τ ≤ σ and Y at σ otherwise has stopping times τ' and σ' with E R(τ, σ') ≤ E V_0 ≤ E R(τ', σ) for all stopping times τ, σ ≤ N, where V is the backward recursion V_N = X_N, V_i = max(X_i, min(Y_i, E[V_{i+1} | F_i])).",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.DynkinGame\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem dynkin_game_value {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]\n    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} (hX : Adapted 𝓕 X)\n    (hY : Adapted 𝓕 Y) (hXi : ∀ i, Integrable (X i) P) (hYi : ∀ i, Integrable (Y i) P) {N : ℕ}\n    (hXY : ∀ i < N, ∀ ω, X i ω ≤ Y i ω) :\n    ∃ τ' σ' : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ' ω : WithTop ℕ)) ∧\n      (IsStoppingTime 𝓕 fun ω ↦ (σ' ω : WithTop ℕ)) ∧ (∀ ω, τ' ω ≤ N) ∧ (∀ ω, σ' ω ≤ N) ∧\n      (∀ σ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (σ ω : WithTop ℕ)) → (∀ ω, σ ω ≤ N) →\n        ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P ≤ ∫ ω, dynkinPayoff X Y τ' σ ω ∂P) ∧\n      ∀ τ : Ω → ℕ, (IsStoppingTime 𝓕 fun ω ↦ (τ ω : WithTop ℕ)) → (∀ ω, τ ω ≤ N) →\n        ∫ ω, dynkinPayoff X Y τ σ' ω ∂P ≤ ∫ ω, dynkinValue P 𝓕 X Y N 0 ω ∂P :=\n  IsDynkinValue.exists_saddle (isDynkinValue_dynkinValue hX hY hXi hYi N) hX hY hXi hYi hXY\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "Y. Kifer, Dynkin's games and Israeli options",
+        "citations": [
+          {
+            "key": "Kifer2013",
+            "locator": "cited for the subject"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon. On ties the first player's payoff is paid. That the game value is a price of a game option in a market is not part of the statement."
+      }
+    },
+    {
+      "id": "mf-dynkin-game-snell-envelope",
+      "name": "The Snell envelope is the value of a Dynkin game whose upper payoff never binds",
+      "domain": "stopping_times",
+      "description": "If the second player's payoff Y is at least the Snell envelope of X before the horizon, the Snell envelope solves the recursion of the value of the Dynkin game of X and Y.",
+      "code": {
+        "lean": "import MathFinLib.Probability.Discrete.DynkinGame\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\ntheorem dynkin_game_value_snell {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    {𝓕 : Filtration ℕ ‹MeasurableSpace Ω›} {X Y : ℕ → Ω → ℝ} {N : ℕ} (hX : Adapted 𝓕 X)\n    (hXi : ∀ i, Integrable (X i) P)\n    (hY : ∀ i < N, ∀ᵐ ω ∂P, snellEnvelope P 𝓕 Set.univ X N i ω ≤ Y i ω) :\n    IsDynkinValue P 𝓕 X Y (snellEnvelope P 𝓕 Set.univ X N) N :=\n  isDynkinValue_snellEnvelope hX hXi hY\n"
+      },
+      "metadata": {
+        "chapter": 2,
+        "reference": "Y. Kifer, Dynkin's games and Israeli options",
+        "citations": [
+          {
+            "key": "Kifer2013",
+            "locator": "cited for the subject"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, in discrete time with a finite horizon."
       }
     }
   ]

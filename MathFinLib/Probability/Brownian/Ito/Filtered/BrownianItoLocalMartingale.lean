@@ -40,7 +40,7 @@ namespace MathFinLib
 
 open MeasureTheory ProbabilityTheory
 open MathFinLib.AdaptedDrift (driftPath)
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullAugmentation)
 open scoped NNReal

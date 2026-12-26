@@ -78,7 +78,6 @@ noncomputable section
 
 namespace MathFinLib.FilteredIto.UnitBall
 
-open MathFinLib.FilteredIto.CommonIto
 
 /-! ### Inequalities between real numbers
 

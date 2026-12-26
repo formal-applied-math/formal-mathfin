@@ -555,11 +555,12 @@ variable {α 𝒜 V W E F : Type*} {mα : MeasurableSpace α} {ν : Measure α} 
 /-- **The first-order formula in every `Lᵖ`**, on a finite measure space and for a countably
 generated filter. Let the vectors `x a z` of a finite-dimensional space converge to `x₀ z` in every
 `Lᵖ`, let `(x a - x₀) / r a` be bounded and let `(x a - x₀ - v a) / r a` be null in every `Lᵖ`, for
-numbers `r a`. If `φ z v` is jointly measurable, differentiable in `v` for every `z` and
-`K`-Lipschitz in `v` for almost every `z`, then `(φ (x a) - φ x₀ - φ' x₀ (v a)) / r a` is null in
-every `Lᵖ`. -/
+numbers `r a`. If `φ z v` and its derivative in `v` are jointly measurable, `φ z` is
+`K`-Lipschitz for almost every `z`, and `φ z` is differentiable at `x₀ z` for almost every `z`,
+then `(φ (x a) - φ x₀ - φ' x₀ (v a)) / r a` is null in every `Lᵖ`. -/
 theorem IsLpNull.sub_sub_fderiv {φ : α → V → W} (hφ : Measurable (Function.uncurry φ))
-    (hd : ∀ z, Differentiable ℝ (φ z)) (hK : ∀ᵐ z ∂ν, LipschitzWith K (φ z))
+    (hdm : Measurable (Function.uncurry fun z y ↦ fderiv ℝ (φ z) y))
+    (hd : ∀ᵐ z ∂ν, DifferentiableAt ℝ (φ z) (x₀ z)) (hK : ∀ᵐ z ∂ν, LipschitzWith K (φ z))
     (hx : TendstoInEveryLp ν x l x₀)
     (hxr : IsLpBounded ν l fun a z ↦ ‖x a z - x₀ z‖ₑ / r a) (hv : ∀ a, AEStronglyMeasurable (v a) ν)
     (hxv : IsLpNull ν l fun a z ↦ ‖x a z - x₀ z - v a z‖ₑ / r a) :
@@ -570,13 +571,13 @@ theorem IsLpNull.sub_sub_fderiv {φ : α → V → W} (hφ : Measurable (Functio
   have hφm {y : α → V} (hy : AEMeasurable y ν) : AEMeasurable (fun z ↦ φ z (y z)) ν :=
     hφ.comp_aemeasurable (aemeasurable_id.prodMk hy)
   have hd1 : AEMeasurable (fun z ↦ fderiv ℝ (φ z) (x₀ z)) ν :=
-    (measurable_fderiv_uncurry hφ hd).comp_aemeasurable (aemeasurable_id.prodMk hx₀)
+    hdm.comp_aemeasurable (aemeasurable_id.prodMk hx₀)
   have hρ : IsLpNull ν l fun a z ↦ remainderRatio (φ z) (x₀ z) (x a z - x₀ z) := by
     refine .of_tendsto hx.isLpNull (D := fun _ ↦ ((2 * K : ℝ≥0) : ℝ≥0∞)) (fun p hp ↦ ?_)
-      (fun a ↦ (measurable_remainderRatio hφ hd).comp_aemeasurable (aemeasurable_id.prodMk
+      (fun a ↦ (measurable_remainderRatio hφ hdm).comp_aemeasurable (aemeasurable_id.prodMk
         (hx₀.prodMk ((hx.aestronglyMeasurable a).aemeasurable.sub hx₀))))
       (Eventually.of_forall fun a ↦ hK.mono fun z hz ↦ remainderRatio_le hz _ _)
-      (ae_of_all _ fun z ↦ (tendsto_remainderRatio (hd z (x₀ z))).comp ?_)
+      (hd.mono fun z hz ↦ (tendsto_remainderRatio hz).comp ?_)
     · rw [lintegral_const]
       finiteness
     · rw [tendsto_zero_iff_eNorm_tendsto_zero]
@@ -621,7 +622,8 @@ theorem IsLpNull.sub_apply_sub_fderiv_apply {φ : α → V → E →L[ℝ] F}
   have hKb : IsLpBounded ν l fun _ _ ↦ (K : ℝ≥0∞) :=
     isLpBounded_of_le (C := K) (fun _ ↦ aemeasurable_const) (Eventually.of_forall fun _ ↦
       ae_of_all _ fun _ ↦ le_rfl)
-  refine (((IsLpNull.sub_sub_fderiv hφ hd hK hx hxr hv hxv).mul hy.isLpBounded).add
+  refine (((IsLpNull.sub_sub_fderiv hφ (measurable_fderiv_uncurry hφ hd)
+      (ae_of_all _ fun z ↦ hd z (x₀ z)) hK hx hxr hv hxv).mul hy.isLpBounded).add
     (hy.isLpNull.mul (hKb.mul hvr))).mono (fun a ↦ ?_) (Eventually.of_forall fun a ↦ ?_)
   · exact ((isBoundedBilinearMap_apply.continuous.measurable.comp_aemeasurable
       (((hφm (hx.aestronglyMeasurable a).aemeasurable).sub (hφm hx₀)).prodMk

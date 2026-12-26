@@ -46,7 +46,7 @@ stochastic integral, discrete rebalancing, semimartingale, trading gains, JEL G1
 namespace MathFinLib.Examples.SemimartingaleGains
 
 open MeasureTheory ProbabilityTheory Filter Set MathFinLib
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal Topology
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbabilityMeasure P]

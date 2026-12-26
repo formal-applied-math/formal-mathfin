@@ -405,23 +405,23 @@ theorem integral_exp_hwD_forwardMeasure [IsProbabilityMeasure μ] {B : NNReal �
     (hB : IsPreBrownianReal B μ) (f0 : ℝ → ℝ)
     (hf0 : ContDiff ℝ 1 f0) (κ σ : ℝ) (hκ : 0 < κ) (S : NNReal) (b : ℝ) :
     ∫ ω, Real.exp (hwD b (vasicekSDEVariance σ κ S)
-        - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
+        - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) S ω - f0 S))
       ∂forwardMeasure μ (fun ω ↦ Real.exp
         (HullWhite.integratedRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω)) = 1 := by
   have hlaw := gaussianReal_sub_const
     (HullWhite.shortRate_hasLaw_forwardMeasure hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S) (f0 S)
   have hm := integral_exp_mul_of_hasLaw_gaussianReal hlaw (-b)
   have hfac (ω : Ω) : Real.exp (hwD b (vasicekSDEVariance σ κ S)
-      - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω - f0 S))
+      - b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) S ω - f0 S))
       = Real.exp (hwD b (vasicekSDEVariance σ κ S))
-        * Real.exp (-b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) hκ S ω
+        * Real.exp (-b * (HullWhite.shortRate hB (HullWhite.theta f0 κ σ) κ σ (f0 0) S ω
           - f0 S)) := by
     rw [← Real.exp_add]
     congr 1
     ring
   simp_rw [hfac]
   rw [integral_const_mul, hm, ← Real.exp_add, Real.exp_eq_one_iff,
-    Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ hκ S.coe_nonneg),
+    Real.coe_toNNReal _ (vasicekSDEVariance_nonneg σ _ S.coe_nonneg),
     HullWhite.calibMean f0 hf0 κ σ hκ S, hwD, vasicekBondB]
   ring
 

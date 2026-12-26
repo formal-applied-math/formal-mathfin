@@ -36,11 +36,9 @@ stochastic differential utility, recursive utility, consumption, discounting, MS
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Set MathFinLib MathFinLib.FilteredIto
-open MathFinLib.FilteredIto.CommonNoise
 open MathFinLib.ItoIntegralL2 (timeMeasure timeMeasure_Ioc
   setIntegral_timeMeasure_Ioc_eq_intervalIntegral integrableOn_Ioc_of_continuousOn)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto.CommonPredictable (timeMeasureT)
 open scoped NNReal ENNReal
 
 namespace MathFinLib.Examples.RecursiveUtility

@@ -74,8 +74,7 @@ namespace MathFinLib.CEV
 open MeasureTheory ProbabilityTheory Filter Topology
 open MathFinLib.AbsorbedPath (cutLevel cutLevel_pos cutLevel_anti exists_cutLevel_lt)
 open MathFinLib.AdaptedDrift (driftPath driftPath_one)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonIto MathFinLib.FilteredIto.CommonNoise
-  MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal
 
 /-! ### The clock and the exponents -/

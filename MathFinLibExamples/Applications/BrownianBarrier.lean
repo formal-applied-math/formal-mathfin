@@ -23,14 +23,13 @@ calculation concerns the drift-corrected process under the tilted measure.
 
 @[expose] public section
 
-open MathFinLib.FilteredIto.CommonIntegral (itoIntegralCLM)
+open MathFinLib.FilteredIto (itoIntegralCLM trimMeasureT)
 
 namespace MathFinLib.Examples.BrownianBarrier
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
-open MathFinLib.FilteredIto.CommonPredictable (trimMeasureT)
 open scoped NNReal ENNReal
 
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {P : Measure Ω}

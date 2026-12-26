@@ -100,7 +100,7 @@ theorem IsPricingMeasure.integral_deriv_deriv_mul_price_europeanCall
 section Dupire
 
 open ProbabilityTheory MathFinLib.GyongyMimicry
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 
 /-- **Dupire's formula for the market's call prices (zero rates).** In a market with unit numéraire
 whose asset is, under a probability measure `Q`, a driftless Itô process

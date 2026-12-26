@@ -46,10 +46,8 @@ Brownian motion, stochastic integration, MSC 60H05
 
 open MathFinLib.ItoIntegralL2 (natFiltration timeMeasure)
 noncomputable section
-namespace MathFinLib.FilteredIto.CommonLift
+namespace MathFinLib.FilteredIto
 open MeasureTheory ProbabilityTheory
-open MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.CommonPredictable
-      MathFinLib.FilteredIto.CommonIntegral
 open scoped NNReal ENNReal
 variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {μ : Measure Ω}
   {ℱ₁ ℱ₂ : Filtration ℝ≥0 mΩ}
@@ -170,15 +168,15 @@ theorem lpLift_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) (T : ℝ≥0)
 
 private theorem lpLiftOfMeasureLI_simpleAssembly (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t)
     (V : SimpleProcess ℝ ℱ₁) :
-    lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V) =
-      CommonL2.simpleAssembly (simpleLift hle V) := by
-  have he : CommonL2.simpleAssembly (μ := μ) V
+    lpLiftOfMeasureLI hle timeMeasure (simpleAssembly (μ := μ) V) =
+      simpleAssembly (simpleLift hle V) := by
+  have he : simpleAssembly (μ := μ) V
       =ᵐ[(timeMeasure.prod μ).trim ℱ₂.predictable_le_prod] Function.uncurry V :=
     ae_trim_of_ae_trim (predictable_le hle) ℱ₂.predictable_le_prod
-      (CommonL2.memLp_uncurry_trim (μ := μ) V).coeFn_toLp
+      (memLp_uncurry_trim (μ := μ) V).coeFn_toLp
   apply Lp.ext
-  exact (coeFn_lpLiftOfMeasureLI hle timeMeasure (CommonL2.simpleAssembly (μ := μ) V)).trans
-    (he.trans (CommonL2.memLp_uncurry_trim (simpleLift hle V)).coeFn_toLp.symm)
+  exact (coeFn_lpLiftOfMeasureLI hle timeMeasure (simpleAssembly (μ := μ) V)).trans
+    (he.trans (memLp_uncurry_trim (simpleLift hle V)).coeFn_toLp.symm)
 
 /-- A kernel predictable on the smaller filtration has the same full-horizon integral
 on either filtration when the driver is Brownian in both. -/
@@ -190,8 +188,8 @@ theorem integralL2_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 �
     ((itoIntegralL2 hB₂).continuous.comp (lpLiftOfMeasureLI hle timeMeasure).continuous)
     (itoIntegralL2 hB₁).continuous (funext fun V ↦ ?_)) f
   change itoIntegralL2 hB₂ (lpLiftOfMeasureLI hle timeMeasure
-    (CommonL2.simpleAssembly V)) =
-      itoIntegralL2 hB₁ (CommonL2.simpleAssembly V)
+    (simpleAssembly V)) =
+      itoIntegralL2 hB₁ (simpleAssembly V)
   rw [lpLiftOfMeasureLI_simpleAssembly, itoIntegralL2_simpleAssembly, itoIntegralL2_simpleAssembly]
   rfl
 
@@ -214,20 +212,20 @@ theorem integral_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → 
 theorem process_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0 → Ω → ℝ}
     (hB₁ : IsFilteredPreBrownian B ℱ₁ μ) (hB₂ : IsFilteredPreBrownian B ℱ₂ μ) (T t : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
-    CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T f) =
-      CommonProcessGeneral.itoProcessCLM hB₁ T t f := by
-  have he : (fun g => CommonProcessGeneral.itoProcessCLM hB₂ T t (lpLift hle T g)) =
-      (fun g => CommonProcessGeneral.itoProcessCLM hB₁ T t g) := by
+    itoProcessCLM hB₂ T t (lpLift hle T f) =
+      itoProcessCLM hB₁ T t f := by
+  have he : (fun g => itoProcessCLM hB₂ T t (lpLift hle T g)) =
+      (fun g => itoProcessCLM hB₁ T t g) := by
     apply (simpleAssemblyT_denseRange (μ := μ) T ℱ₁).equalizer
-      ((CommonProcessGeneral.itoProcessCLM hB₂ T t).continuous.comp
+      ((itoProcessCLM hB₂ T t).continuous.comp
             (lpLiftLI hle T).continuous)
-      (CommonProcessGeneral.itoProcessCLM hB₁ T t).continuous
+      (itoProcessCLM hB₁ T t).continuous
     funext V
-    change CommonProcessGeneral.itoProcessCLM hB₂ T t
+    change itoProcessCLM hB₂ T t
       (lpLift hle T (simpleAssemblyT T ℱ₁ V)) =
-        CommonProcessGeneral.itoProcessCLM hB₁ T t (simpleAssemblyT T ℱ₁ V)
-    rw [lpLift_simpleAssembly, CommonProcessGeneral.itoProcessCLM_simpleAssemblyT,
-      CommonProcessGeneral.itoProcessCLM_simpleAssemblyT]
+        itoProcessCLM hB₁ T t (simpleAssemblyT T ℱ₁ V)
+    rw [lpLift_simpleAssembly, itoProcessCLM_simpleAssemblyT,
+      itoProcessCLM_simpleAssemblyT]
     rfl
   exact congrFun he f
 
@@ -238,14 +236,14 @@ theorem continuousMod_commutes (hle : ∀ t, ℱ₁ t ≤ ℱ₂ t) {B : ℝ≥0
     (hBc : ∀ ω, Continuous fun t ↦ B t ω) (T : ℝ≥0)
     (f : Lp ℝ 2 (trimMeasureT (μ := μ) T ℱ₁)) :
     ∀ᵐ ω ∂μ, ∀ t ≤ T,
-      CommonContinuous.itoContinuousMod T B (lpLift hle T f) t ω =
-        CommonContinuous.itoContinuousMod T B f t ω := by
+      itoContinuousMod T B (lpLift hle T f) t ω =
+        itoContinuousMod T B f t ω := by
   refine MathFinLib.FilteredIto.ae_forall_eq_of_continuousOn T
-    (CommonContinuous.itoContinuousMod_continuousOn hB₂ T hBc _)
-    (CommonContinuous.itoContinuousMod_continuousOn hB₁ T hBc _) ?_
+    (itoContinuousMod_continuousOn hB₂ T hBc _)
+    (itoContinuousMod_continuousOn hB₁ T hBc _) ?_
   intro t ht
-  filter_upwards [CommonContinuous.itoContinuousMod_modification hB₂ T hBc
-    (lpLift hle T f) ht, CommonContinuous.itoContinuousMod_modification hB₁ T hBc f ht] with ω h₂ h₁
+  filter_upwards [itoContinuousMod_modification hB₂ T hBc
+    (lpLift hle T f) ht, itoContinuousMod_modification hB₁ T hBc f ht] with ω h₂ h₁
   rw [h₂, h₁, process_commutes hle hB₁ hB₂]
 
-end MathFinLib.FilteredIto.CommonLift
+end MathFinLib.FilteredIto

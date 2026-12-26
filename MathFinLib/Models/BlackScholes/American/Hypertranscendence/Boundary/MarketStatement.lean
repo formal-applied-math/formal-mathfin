@@ -5,32 +5,36 @@ Authors: Raphael Coelho
 -/
 module
 
+public import MathFinLib.Models.BlackScholes.American.AmericanMarketPrice
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.DividendSolution
 public import MathFinLib.Models.BlackScholes.American.Hypertranscendence.Boundary.Statement
 public import MathFinLib.Models.BlackScholes.American.Stopping.UsualFiltration.MarketPrice
 
 /-!
-# The American put boundary and price in the total-return market
+# The market price of the American put solves the free-boundary problem
 
-The usual-filtration market price equals the canonical stopping price. This identifies the
-market's exercise threshold with the boundary in Robert Martin's hypertranscendence theorem
-and places the normalized market price in the existing classical-solution contract.
+The usual-filtration market price equals the canonical stopping price. So the boundary of Robert
+Martin's hypertranscendence theorem (`brownianUsualExerciseBoundary_hypertranscendental`) is the
+exercise threshold of the market price, and the normalized market price and that boundary satisfy
+the classical-solution contract. Without dividends the same holds for the put in
+`BlackScholes.market`, priced under the Girsanov measure of the physical drift.
 
 ## Main results
 
-* `brownianUsualMarketExerciseBoundary_hypertranscendental`: the boundary and normalized
-  logarithm in the market satisfy the positive-time analyticity and finite-zero conclusions.
 * `canonicalMarketPrice_dividendPutSolution`: the normalized market price and boundary
   form a classical solution when `0 ≤ h ≤ k`.
+* `americanPrice_market_dividendPutSolution`: for `r, σ, K > 0`, one classical solution of the
+  dividend-free problem gives the price of the put in `BlackScholes.market` at every spot and every
+  maturity up to the horizon.
 
 ## References
 
 * [R. Martin, *Hypertranscendence of the American put exercise
-  boundary*][MartinAmericanPutHypertranscendence] supplies the boundary theorem.
+  boundary*][MartinAmericanPutHypertranscendence], for the boundary and its analyticity.
 * [C. Yan, *The American Put Boundary as a Fixed Point of Inverse First
   Passage*][YanInverseFirstPassage], Conjecture 8.2.
-* [H. Hedenmalm, *On the asymptotic free boundary for the American put
-  option problem*][Hedenmalm2006] gives late-time asymptotic context.
+* [H. Hedenmalm, *On the asymptotic free boundary for the American put option
+  problem*][Hedenmalm2006], for the late-time asymptotics.
 
 ## Tags
 
@@ -42,24 +46,11 @@ JEL G13
 
 namespace MathFinLib.BlackScholes.AmericanPut.Hyper
 
-open Set MvPolynomial MeasureTheory ProbabilityTheory Stopping Boundary
+open Stopping Boundary MeasureTheory ProbabilityTheory
+open Contracts Contracts.BlackScholes
 open scoped NNReal Stopping.TotalReturnMarket
 
 noncomputable section
-
-/-- Robert Martin's boundary theorem applied to the market price of the dividend put. -/
-theorem brownianUsualMarketExerciseBoundary_hypertranscendental {K r q σ : ℝ}
-    (hK : 0 < K) (hr : 0 < r) (hq : 0 ≤ q) (hσ : 0 < σ) :
-    (∀ τ : ℝ, 0 < τ → 0 < brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal ∧
-      brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal < K) ∧
-    ∀ f : ℝ → ℝ, (f = (fun τ ↦ brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal) ∨
-        f = fun τ ↦ Real.log (brownianUsualMarketExerciseBoundary K r q σ τ.toNNReal / K)) →
-      AnalyticOnNhd ℝ f (Ioi 0) ∧
-      ∀ (n : ℕ) (P : MvPolynomial (Option (Fin (n + 1))) ℂ), P ≠ 0 →
-        ∀ S : Set ℝ, IsCompact S → S ⊆ Ioi 0 →
-          {t ∈ S | eval (derivativeJet n f t) P = 0}.Finite := by
-  simpa only [brownianUsualMarketExerciseBoundary_eq] using
-    brownianUsualExerciseBoundary_hypertranscendental hK hr hq hσ
 
 /-- The normalized market price satisfies the classical contract with the canonical boundary. -/
 theorem canonicalMarketPrice_dividendPutSolution {k h : ℝ}
@@ -69,6 +60,28 @@ theorem canonicalMarketPrice_dividendPutSolution {k h : ℝ}
       M.americanPrice M.P (dividendPutExercisePayoff 1 h) t.toNNReal)
       (canonicalLogBoundary k h) :=
   canonicalPrice_dividendPutSolution hk hh hhk
+
+/-- **The American put of the Black–Scholes market solves the free-boundary problem.** Let
+`r, σ, K > 0` and `k = 2r/σ²`. The price surface `canonicalSurface k 0` and the boundary
+`canonicalLogBoundary k 0` form a classical solution of the put problem without dividends. For any
+spot `S₀ > 0` and maturity `T ≤ H`, the American price of the put in `BlackScholes.market`, under
+the Girsanov measure of the drift `m`, is `K` times that surface at log-moneyness `log(S₀/K)` and
+normalized time `σ²T/2`. -/
+theorem americanPrice_market_dividendPutSolution {Ω : Type*} [MeasurableSpace Ω] {W : ℝ≥0 → Ω → ℝ}
+    {μ : Measure Ω} [IsProbabilityMeasure μ] (hWmeas : ∀ t, Measurable (W t))
+    (hW : IsPreBrownianReal W μ) (hpaths : ∀ ω, Continuous fun t ↦ W t ω) {m r σ K : ℝ} {H : ℝ≥0}
+    (hr : 0 < r) (hσ : 0 < σ) (hK : 0 < K) :
+    DividendPutSolution (normalizedRate r σ) 0 (canonicalSurface (normalizedRate r σ) 0)
+        (canonicalLogBoundary (normalizedRate r σ) 0) ∧
+      ∀ S₀ : ℝ, 0 < S₀ → ∀ T ≤ H,
+        (market μ hWmeas S₀ m r σ).americanPrice (constGirsanovMeasure hW hWmeas ((m - r) / σ) H)
+            (europeanPutPayoff K) T =
+          K * canonicalSurface (normalizedRate r σ) 0 (Real.log (S₀ / K)) (σ ^ 2 / 2 * T) := by
+  have hk := normalizedRate_pos hr hσ
+  refine ⟨canonicalPrice_dividendPutSolution hk le_rfl hk.le, fun S₀ hS T hT ↦ ?_⟩
+  have h := (americanPrice_market_europeanPutPayoff_eq_canonicalPrice (m := m) hWmeas hW hpaths hσ
+    hT hK hr.le hS).2
+  rwa [show normalizedRate 0 σ = 0 by simp [normalizedRate]] at h
 
 end
 end MathFinLib.BlackScholes.AmericanPut.Hyper

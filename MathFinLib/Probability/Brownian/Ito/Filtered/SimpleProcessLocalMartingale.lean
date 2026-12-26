@@ -35,10 +35,9 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 namespace MathFinLib.FilteredIto
-namespace CommonProcess
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian B ℱ μ)
@@ -63,6 +62,4 @@ theorem itoSimpleProcess_isLocalMartingale
       ℱ μ :=
   Martingale.IsLocalMartingale (itoSimpleProcess_isMartingale hB V)
     (fun ω ↦ (itoSimpleProcess_pathContinuous hBcont V ω).isCadlag)
-
-end CommonProcess
 end MathFinLib.FilteredIto

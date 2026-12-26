@@ -1019,8 +1019,8 @@ name = "First- and nth-to-default baskets"
 class = "credit"
 pays = "protection on the n-th default"
 status = ["U"]
-library = ["MathFinLib.firstToDefault_spread_eq_sum_hazards"]
-have = "`firstToDefault_spread_eq_sum_hazards`"
+library = ["MathFinLib.firstToDefault_survivalFromIntensity", "MathFinLib.firstToDefault_spread_eq_sum_hazards"]
+have = "`firstToDefault_survivalFromIntensity`, `firstToDefault_spread_eq_sum_hazards`"
 targets = "first-to-default spread = Σ hazards under independence; copula dependence"
 nodes = ["thm:one-factor-copula-default"]
 

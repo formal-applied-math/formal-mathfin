@@ -5,7 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamily
+public import MathFinLib.Probability.Brownian.Ito.Filtered.BrownianFamilySpace
 public import MathFinLib.Probability.Jumps.ItoLevyGenerator
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasureAtoms
 public import MathFinLib.Probability.Jumps.PoissonRandomMeasureExistence
@@ -70,48 +70,33 @@ theorem exists_brownian_poissonRandomMeasure (ν : Measure E) [SigmaFinite ν] :
         IndepFun (fun ω t ↦ W t ω) N.N P ∧ HasJumpIntensity 𝓕 P N.N ν ∧
         ∀ᵐ ω ∂P, IsJumpMeasure (N.N ω) := by
   obtain ⟨Ω₂, mΩ₂, P₂, hP₂, ⟨N₀⟩⟩ := exists_poissonRandomMeasure ν
-  -- the completion of the product space
-  set Q : Measure ((ℝ≥0 → ℝ) × Ω₂) := gaussianLimit.prod P₂
-  set P := Q.completion
-  have hP : IsProbabilityMeasure P := ⟨measure_univ (μ := Q)⟩
-  set φ : NullMeasurableSpace ((ℝ≥0 → ℝ) × Ω₂) Q → (ℝ≥0 → ℝ) × Ω₂ := id
-  have hφ : MeasurePreserving φ P Q := by
-    have hm : Measurable φ := fun s hs ↦ hs.nullMeasurableSet
-    exact ⟨hm, Measure.ext fun s hs ↦ Measure.map_apply hm hs⟩
-  have hφ1 : MeasurePreserving (fun ω ↦ (φ ω).1) P gaussianLimit := measurePreserving_fst.comp hφ
-  have hφ2 : MeasurePreserving (fun ω ↦ (φ ω).2) P P₂ := measurePreserving_snd.comp hφ
-  have hφi : IndepFun (fun ω ↦ (φ ω).1) (fun ω ↦ (φ ω).2) P :=
-    (indepFun_iff_hasLaw_prodMk_prod hφ1.hasLaw hφ2.hasLaw).2 hφ.hasLaw
-  let W (t : ℝ≥0) (ω : NullMeasurableSpace ((ℝ≥0 → ℝ) × Ω₂) Q) : ℝ := brownian t (φ ω).1
-  have hWm (t : ℝ≥0) : Measurable (W t) := (measurable_brownian t).comp hφ1.measurable
-  have hW : IsPreBrownianReal W P := ⟨fun I ↦ (isBrownianReal_brownian.hasLaw I).comp hφ1.hasLaw⟩
+  obtain ⟨Ω, mΩ, P, hP, hPc, W, ξ, hW, hWm, hWc, hξ, hWξ⟩ :=
+    exists_isPreBrownianReal_indepFun P₂
   let N : PoissonRandomMeasure P ν :=
-    ⟨fun ω ↦ N₀.N (φ ω).2, N₀.isPoissonRandomMeasure.comp_measurePreserving hφ2⟩
+    ⟨fun ω ↦ N₀.N (ξ ω), N₀.isPoissonRandomMeasure.comp_measurePreserving hξ⟩
   -- the filtrations of `W` and of `N` are independent
   set 𝓖 := Filtration.natural W fun t ↦ (hWm t).stronglyMeasurable
   have hB : IsFilteredPreBrownian W 𝓖 P := hW.isFilteredPreBrownian hWm
-  have h𝓖 : ⨆ t, 𝓖 t ≤ MeasurableSpace.comap (fun ω ↦ (φ ω).1) inferInstance :=
+  have h𝓖 : ⨆ t, 𝓖 t ≤ MeasurableSpace.comap (fun ω t ↦ W t ω) inferInstance :=
     iSup_le fun t ↦ iSup₂_le fun s _ ↦
-      ((measurable_brownian s).comp (comap_measurable _)).comap_le
-  have hN : ⨆ t, N.history t ≤ MeasurableSpace.comap (fun ω ↦ (φ ω).2) inferInstance :=
+      ((measurable_pi_apply s).comp (comap_measurable fun ω t ↦ W t ω)).comap_le
+  have hN : ⨆ t, N.history t ≤ MeasurableSpace.comap ξ inferInstance :=
     iSup_le fun t ↦ iSup₂_le fun C hC ↦
       ((N₀.measurable_eval hC.2).comp (comap_measurable _)).comap_le
   have hind : Indep (⨆ t, 𝓖 t) (⨆ t, N.history t) P :=
-    indep_of_indep_of_le_left (indep_of_indep_of_le_right ((IndepFun_iff_Indep _ _ _).1 hφi) hN) h𝓖
+    indep_of_indep_of_le_left (indep_of_indep_of_le_right ((IndepFun_iff_Indep _ _ _).1 hWξ) hN) h𝓖
   have hB' : IsFilteredPreBrownian W (𝓖 ⊔ N.history) P := by
-    have h := ((FilteredIto.CommonNoise.IsBrownianFamily.singleton hB).sup_const
+    have h := ((FilteredIto.IsBrownianFamily.singleton hB).sup_const
       (iSup_le N.history.le) hind.symm).filtered ()
     exact ⟨hW, fun t ↦ (hB.stronglyAdapted t).mono (le_sup_left (b := N.history t)),
       fun s t hst ↦ indep_of_indep_of_le_right (h.indep s t hst)
         (sup_le_sup le_rfl (le_iSup (fun t ↦ N.history t) s))⟩
   have hNi : HasJumpIntensity (𝓖 ⊔ N.history) P N.N ν :=
     sup_comm 𝓖 N.history ▸ N.hasJumpIntensity.sup hind.symm
-  exact ⟨_, _, P, hP, ItoLocalMartingale.nullAugmentation (𝓖 ⊔ N.history) P, W, N,
+  exact ⟨Ω, mΩ, P, hP, ItoLocalMartingale.nullAugmentation (𝓖 ⊔ N.history) P, W, N,
     ItoLocalMartingale.isComplete_nullAugmentation _,
-    (FilteredIto.CommonNoise.IsBrownianFamily.singleton hB').nullAugmentation.filtered (),
-    fun ω ↦ continuous_brownian _,
-    hφi.comp (φ := fun f t ↦ brownian t f) (ψ := N₀.N) (Measurable.of_eval measurable_brownian)
-      N₀.isPoissonRandomMeasure.measurable,
+    (FilteredIto.IsBrownianFamily.singleton hB').nullAugmentation.filtered (), hWc,
+    hWξ.comp (φ := id) (ψ := N₀.N) measurable_id N₀.isPoissonRandomMeasure.measurable,
     hNi.nullAugmentation, N.isPoissonRandomMeasure.ae_isJumpMeasure⟩
 
 /-- **Itô–Lévy processes exist for every σ-finite intensity, also an infinite one.** Let `ν` be a

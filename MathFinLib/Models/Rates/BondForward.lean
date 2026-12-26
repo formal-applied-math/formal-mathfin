@@ -95,14 +95,16 @@ theorem bondForwardDeliveryPrice_eq_formula {Ω : Type*} (states : Finset Ω) (q
   rw [bondForwardDeliveryPrice, bondForwardPrice, h_zcb, h_bond, add_sub_cancel_left]
 
 /-- In a market, the forward on a bond has value zero exactly at the textbook forward price:
-spot less the value of the coupons before delivery, in units of the zero-coupon bond. -/
+spot less the value of the coupons before delivery, in units of the zero-coupon bond. The coupons
+before delivery enter through their value on the zero curve, so nothing is asked of the deflator at
+their dates. -/
 theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω} {M : Market κ Ω}
     {Q : Measure Ω} [IsFiniteMeasure Q] {T : ℝ≥0} {i : κ} (s' : ℕ → ℝ≥0) (a : ℕ → ℝ) (m : ℕ)
     (t : ℕ → ℝ≥0) (c : ℕ → ℝ) (n : ℕ)
     (hV : ∀ᵐ ω ∂Q, M.asset i T ω = M.priceAt Q T (fixedFlows s' a m) ω)
-    (ht : ∀ k < n, Integrable (M.deflator (t k)) Q) (hD : Integrable (M.deflator T) Q)
+    (hD : Integrable (M.deflator T) Q)
     (h0 : zeroCurve Q M.deflator T ≠ 0) (P0 X : ℝ)
-    (hP0 : P0 = M.price Q (fixedFlows t c n : Contract κ)
+    (hP0 : P0 = (∑ k ∈ Finset.range n, zeroCurve Q M.deflator (t k) * c k)
       + M.price Q (fixedFlows s' a m : Contract κ)) :
     M.price Q (.pay T (.sub (.obs i T) (.const X))) = 0 ↔
       X = bondForwardPrice (Finset.range n) (fun k ↦ zeroCurve Q M.deflator (t k)) c P0
@@ -113,9 +115,8 @@ theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω
         (scenarioAt M.asset ω'))).congr ?_
     filter_upwards [hV] with ω h
     rw [h, M.deflator_mul_priceAt]
-  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T := by
-    rw [M.price_contract, Contract.value_pay]
-    simp [zeroCurve, Payoff.eval]
+  have hZ : M.price Q (zeroCouponBond T) = zeroCurve Q M.deflator T :=
+    M.price_zeroCouponBond Q T
   have hS : M.price Q (.pay T (.obs i T))
       = M.price Q (fixedFlows s' a m : Contract κ) := by
     rw [← M.integral_deflator_mul_priceAt Q T (fixedFlows s' a m), M.price_contract,
@@ -123,10 +124,7 @@ theorem price_bond_forward_eq_zero_iff {κ Ω : Type*} {mΩ : MeasurableSpace Ω
     refine integral_congr_ae ?_
     filter_upwards [hV] with ω h
     simp only [Payoff.eval, scenarioAt, h]
-  have hC : M.price Q (fixedFlows t c n : Contract κ)
-      = ∑ k ∈ Finset.range n, zeroCurve Q M.deflator (t k) * c k := by
-    rw [M.price_contract, value_fixedFlows M.asset t c n ht]
-  rw [Market.price_forward_eq_zero_iff hD hX (by rw [hZ]; exact h0) X, hS, hZ, hP0, hC,
+  rw [Market.price_forward_eq_zero_iff hD hX (by rw [hZ]; exact h0) X, hS, hZ, hP0,
     bondForwardPrice, add_sub_cancel_left]
 
 end MathFinLib

@@ -48,7 +48,7 @@ namespace MathFinLib.Examples.BlockTradeExecution
 
 open MeasureTheory ProbabilityTheory Set
 open MathFinLib MathFinLib.FilteredIto
-open CommonNoise LocalIto CommonPredictable
+open LocalIto
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open scoped NNReal ENNReal
 

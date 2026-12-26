@@ -39,7 +39,7 @@ namespace MathFinLib.Dupire
 
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open MathFinLib MathFinLib.GyongyMimicry
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 open scoped NNReal
 
 /-- **Dupire's formula on the discounted call surface.** In the setting of

@@ -62,7 +62,7 @@ Black–Scholes, Girsanov, unique pricing law, replication, JEL G13, MSC 91G20
 open MeasureTheory ProbabilityTheory Set
 open scoped NNReal ENNReal
 open MathFinLib MathFinLib.Market MathFinLib.ItoIntegralL2
-open MathFinLib.FilteredIto.CommonNoise (IsBrownianFamily)
+open MathFinLib.FilteredIto (IsBrownianFamily)
 
 namespace MathFinLib.Contracts.BlackScholes
 

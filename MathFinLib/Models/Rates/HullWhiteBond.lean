@@ -63,7 +63,7 @@ theorem bondPrice_hullWhite (hB : IsPreBrownianReal B μ) (hBm : ∀ s, Measurab
         (shortRateDiscount (HullWhite.integratedRate hB θ κ σ r₀ hκ)) t T
       =ᵐ[μ] fun ω ↦ HullWhite.bondA (fun s ↦ θ ((t : ℝ) + s)) σ κ ((T - t : ℝ≥0) : ℝ)
         * Real.exp (-(vasicekBondB κ ((T - t : ℝ≥0) : ℝ)
-          * HullWhite.shortRate hB θ κ σ r₀ hκ t ω)) := by
+          * HullWhite.shortRate hB θ κ σ r₀ t ω)) := by
   filter_upwards [HullWhite.integratedRate_condExp hB hBm hθ κ σ r₀ hκ htT] with ω h
   change (μ[fun ω ↦ Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ T ω) | _]) ω
     / Real.exp (-HullWhite.integratedRate hB θ κ σ r₀ hκ t ω) = _

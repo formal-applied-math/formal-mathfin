@@ -69,12 +69,11 @@ Brownian motion, stochastic integration, MSC 60H05
 
 noncomputable section
 open MeasureTheory ProbabilityTheory Filter Topology
-open MathFinLib.FilteredIto.CommonNoise
+open MathFinLib.FilteredIto
 open scoped NNReal ENNReal
 namespace MathFinLib.FilteredIto
-namespace CommonContinuous
+section
 
-open CommonL2 CommonPredictable CommonIntegral CommonProcess CommonProcessGeneral
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {μ : Measure Ω}
   [IsProbabilityMeasure μ] {B : ℝ≥0 → Ω → ℝ} {ℱ : Filtration ℝ≥0 mΩ} (hB : IsFilteredPreBrownian
@@ -344,7 +343,7 @@ theorem exists_continuous_modification_itoProcess (T : ℝ≥0)
     fun _ ht ↦ itoContinuousMod_modification hB T hBcont φ ht,
     itoContinuousMod_continuousOn hB T hBcont φ⟩
 
-end CommonContinuous
+end
 
 /-- Processes with a.s. continuous paths on `[0,T]` that agree a.s. at each time of `[0,T]` agree
 a.s. at all times of `[0,T]` simultaneously. -/

@@ -88,7 +88,7 @@ open MeasureTheory ProbabilityTheory
 open MathFinLib.AdaptedDrift MathFinLib.Contracts
 open MathFinLib.ItoIntegralL2 (timeMeasure)
 open MathFinLib.ItoLocalMartingale (nullsAlg)
-open MathFinLib.FilteredIto MathFinLib.FilteredIto.CommonNoise MathFinLib.FilteredIto.LocalIto
+open MathFinLib.FilteredIto MathFinLib.FilteredIto.LocalIto
 open scoped NNReal ENNReal Matrix
 
 universe u v
@@ -251,7 +251,7 @@ theorem HasCovarianceRate.exists_brownianFamily_const [Countable ι] {L : Type v
     have hmul : PathwiseSquareIntegrable 𝓕₁ T fun _ _ ↦ σ i k * (1 : ℝ) := by
       simpa only [mul_one] using hσ i k
     filter_upwards [localItoMod_const_mul (hB.filtered k) (hBc k) (σ i k) hone hmul,
-      CommonIto.localItoMod_one (hB.filtered k) (hBc k) hone, (hB.law k).eval_zero_ae_eq_zero]
+      FilteredIto.localItoMod_one (hB.filtered k) (hBc k) hone, (hB.law k).eval_zero_ae_eq_zero]
       with z h1 h2 h3 t ht
     have h4 := h1 t ht
     rw [h2 t ht, h3, sub_zero] at h4
