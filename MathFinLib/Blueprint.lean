@@ -5,6 +5,9 @@ Authors: Raphael Coelho, Yang Ye
 -/
 module
 
+import MathFinLib.Models.Credit.ConvertibleBond
+import MathFinLib.Probability.Brownian.SDE.HJBViscosity
+import MathFinLib.Probability.Discrete.DynkinGame
 import MathFinLib.Probability.Discrete.LongstaffSchwartz
 
 import MathFinLib.Probability.Laws.LindebergCLT
