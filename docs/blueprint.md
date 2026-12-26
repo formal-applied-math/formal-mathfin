@@ -150,7 +150,9 @@ graph TD
   saccrEffectiveNotional["SA-CCR effective notional of an interest-rate hedging set"]:::proved
   semistaticStrategy["Two-date semistatic trading"]:::proved
   sharpeRatio["Sharpe ratio"]:::proved
+  signedGraphBalance["Balanced signed graph"]:::proved
   simpleForwardRate["Simple forward rate"]:::proved
+  singleIndexCovariance["Covariance of the single-index model"]:::proved
   snellEnvelope["Snell envelope"]:::proved
   stableswapInvariant["The StableSwap invariant"]:::proved
   standardDeviationPrinciple["The standard-deviation premium principle"]:::proved
@@ -348,6 +350,8 @@ graph TD
   sdfCapmHansenJagannathan["CAPM from a discount factor affine in the market return"]:::proved
   secondOrderImmunization["Second-order immunization"]:::proved
   shadowPriceFinite["Shadow prices exist on a finite probability space"]:::proved
+  signedGraphConditioningBalance["Equal conditioning of a signed network does not force balance"]:::proved
+  singleIndexNetworkBalanced["The correlation network of a one-factor market is balanced"]:::proved
   singleIndexVarianceByBeta["Single-index variance decomposition by portfolio beta"]:::proved
   snellDoobDecomposition["Doob decomposition of the Snell envelope"]:::proved
   snellEnvelope["Snell's theorem: the envelope is the value of optimal stopping"]:::proved
@@ -1131,10 +1135,6 @@ graph TD
     jeulinProgressiveEnlargement["Semimartingales in a progressively enlarged filtration (Jeulin)"]:::frontier
     matrixReverseHolderFails["No reverse Hölder inequality for matrix stochastic exponentials with BMO coefficients"]:::frontier
   end
-  subgraph frontier_risk["⏳ frontier · Risk"]
-    signedGraphBalance["Balanced signed graph"]:::frontier
-    signedGraphConditioningBalance["The conditioning ratio and balance of signed graphs"]:::frontier
-  end
   subgraph frontier_riskAggregation["⏳ frontier · Risk · Aggregation and diversification"]
     aggregationSet["Aggregation set"]:::frontier
     jointMix["Joint mix"]:::frontier
@@ -1552,6 +1552,7 @@ graph TD
   standardNormalCdf --> bsPde
   marketBeta --> buhlmannCredibility
   portfolioVariance --> buhlmannCredibility
+  singleIndexCovariance --> buhlmannCredibility
   marketBeta --> capmEquilibrium
   portfolioVariance --> capmEquilibrium
   kktSufficiency --> capmEquilibrium
@@ -1748,8 +1749,12 @@ graph TD
   contractValue --> secondOrderImmunization
   localMartingale --> shadowPriceFinite
   optimalPlanBidAsk --> shadowPriceFinite
+  signedGraphBalance --> signedGraphConditioningBalance
+  signedGraphBalance --> singleIndexNetworkBalanced
+  singleIndexCovariance --> singleIndexNetworkBalanced
   marketBeta --> singleIndexVarianceByBeta
   portfolioVariance --> singleIndexVarianceByBeta
+  singleIndexCovariance --> singleIndexVarianceByBeta
   snellEnvelope --> snellDoobDecomposition
   doobDecomposition --> snellDoobDecomposition
   snellEnvelope --> snellEnvelope
@@ -6553,7 +6558,6 @@ graph TD
   stoppingRule --> shoutPutBoundaryMonotone
   changeOfNumeraire --> siegelParadox
   pathSignature --> signatureLengthConjecture
-  signedGraphBalance --> signedGraphConditioningBalance
   continuousFtap --> simpleStrategyArbitrage
   snellEnvelopeContinuous --> singularControlOptimalStopping
   reflectedSdeSolution --> singularTrackingBand
@@ -6791,7 +6795,9 @@ graph TD
 | `def:saccr-effective-notional` SA-CCR effective notional of an interest-rate hedging set | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asaccr-effective-notional%22%20in%3Abody) |
 | `def:semistatic-strategy` Two-date semistatic trading | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asemistatic-strategy%22%20in%3Abody) |
 | `def:sharpe-ratio` Sharpe ratio | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asharpe-ratio%22%20in%3Abody) |
+| `def:signed-graph-balance` Balanced signed graph | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asigned-graph-balance%22%20in%3Abody) |
 | `def:simple-forward-rate` Simple forward rate | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asimple-forward-rate%22%20in%3Abody) |
+| `def:single-index-covariance` Covariance of the single-index model | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asingle-index-covariance%22%20in%3Abody) |
 | `def:snell-envelope` Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asnell-envelope%22%20in%3Abody) |
 | `def:stableswap-invariant` The StableSwap invariant | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astableswap-invariant%22%20in%3Abody) |
 | `def:standard-deviation-principle` The standard-deviation premium principle | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astandard-deviation-principle%22%20in%3Abody) |
@@ -6989,6 +6995,8 @@ graph TD
 | `thm:sdf-capm-hansen-jagannathan` CAPM from a discount factor affine in the market return | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asdf-capm-hansen-jagannathan%22%20in%3Abody) |
 | `thm:second-order-immunization` Second-order immunization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asecond-order-immunization%22%20in%3Abody) |
 | `thm:shadow-price-finite` Shadow prices exist on a finite probability space | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashadow-price-finite%22%20in%3Abody) |
+| `thm:signed-graph-conditioning-balance` Equal conditioning of a signed network does not force balance | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asigned-graph-conditioning-balance%22%20in%3Abody) |
+| `thm:single-index-network-balanced` The correlation network of a one-factor market is balanced | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingle-index-network-balanced%22%20in%3Abody) |
 | `thm:single-index-variance-by-beta` Single-index variance decomposition by portfolio beta | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingle-index-variance-by-beta%22%20in%3Abody) |
 | `thm:snell-doob-decomposition` Doob decomposition of the Snell envelope | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-doob-decomposition%22%20in%3Abody) |
 | `thm:snell-envelope` Snell's theorem: the envelope is the value of optimal stopping | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asnell-envelope%22%20in%3Abody) |
@@ -7553,7 +7561,6 @@ graph TD
 | `def:scale-function` The scale functions of a Lévy process without positive jumps | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ascale-function%22%20in%3Abody) |
 | `def:set-valued-risk-measure` Set-valued risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aset-valued-risk-measure%22%20in%3Abody) |
 | `def:shout-put-value` The shout put value | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ashout-put-value%22%20in%3Abody) |
-| `def:signed-graph-balance` Balanced signed graph | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asigned-graph-balance%22%20in%3Abody) |
 | `def:split-loss` Primary and excess loss | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asplit-loss%22%20in%3Abody) |
 | `def:stable-law` Stable law | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astable-law%22%20in%3Abody) |
 | `def:stigler-luckock-model` The Stigler–Luckock order book | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astigler-luckock-model%22%20in%3Abody) |
@@ -7987,7 +7994,6 @@ graph TD
 | `thm:shout-put-boundary-monotone` Monotonicity of the shouting boundary of the shout put | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ashout-put-boundary-monotone%22%20in%3Abody) |
 | `thm:siegel-paradox` Siegel's paradox | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asiegel-paradox%22%20in%3Abody) |
 | `thm:signature-length-conjecture` Signature asymptotics recover the length of a tree-reduced path | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asignature-length-conjecture%22%20in%3Abody) |
-| `thm:signed-graph-conditioning-balance` The conditioning ratio and balance of signed graphs | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asigned-graph-conditioning-balance%22%20in%3Abody) |
 | `thm:simple-strategy-arbitrage` No arbitrage with finitely many trades: two-way crossing and no obvious arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asimple-strategy-arbitrage%22%20in%3Abody) |
 | `thm:singular-control-optimal-stopping` The derivative of a convex singular control problem is an optimal stopping problem | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingular-control-optimal-stopping%22%20in%3Abody) |
 | `thm:singular-tracking-band` Keeping a Brownian deviation small with proportional costs: reflect in a band | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asingular-tracking-band%22%20in%3Abody) |

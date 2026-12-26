@@ -3652,14 +3652,6 @@ uses = ["def:brownian-motion"]
 area = "valuation/insurance"
 
 [[node]]
-label = "def:signed-graph-balance"
-title = "Balanced signed graph"
-statement = "A signed graph is balanced if every cycle has positive sign product, and antibalanced if it is balanced after all signs are reversed."
-uses = []
-ground = "Mathlib's simple graphs, walks and adjacency matrices."
-area = "risk"
-
-[[node]]
 label = "def:credit-network"
 title = "Credit network"
 statement = "A graph whose edges carry mutual credit limits. A unit payment moves credit along a path with remaining capacity, and random payment requests make the credit state a finite Markov chain."
@@ -4489,13 +4481,6 @@ statement = "Open (MF-OP-118, Vanduffel, Dhaene and Valdez 2005): whether the di
 uses = ["def:comonotonic-annuity-bounds", "def:brownian-motion", "def:convex-order"]
 area = "valuation/insurance"
 family = "insurance"
-
-[[node]]
-label = "thm:signed-graph-conditioning-balance"
-title = "The conditioning ratio and balance of signed graphs"
-statement = "Open (MF-OP-119, Bartesaghi, Diaz-Diaz, Grassi and Uberti 2024): whether a connected signed graph whose conditioning ratio R(A) equals 1 is balanced or antibalanced."
-uses = ["def:signed-graph-balance"]
-area = "risk"
 
 [[node]]
 label = "thm:credit-network-liquidity"

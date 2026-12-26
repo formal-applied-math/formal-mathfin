@@ -2486,6 +2486,52 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-signed-network-conditioning-unbalanced",
+      "name": "Equal Conditioning of a Signed Correlation Network Does Not Force Balance",
+      "description": "Join two assets when the covariance of their returns is not zero, let A be the matrix of the signs of the covariances, and let R(A) = tr(e^A) tr(e^{-A}) / (tr(e^{|A|}) tr(e^{-|A|})) with |A| the entrywise absolute value. There are nine square-integrable returns whose network is connected and has R(A) = 1, and it is neither balanced nor antibalanced: some cycle has a negative product of signs, and some cycle has one after all signs are reversed. This refutes the conjecture that R(A) = 1 implies balance or antibalance. Some pairs of these returns are uncorrelated; the case where all pairs are correlated is not settled.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SignedNetworkBalance\n\nopen MeasureTheory ProbabilityTheory Matrix NormedSpace MathFinLib MathFinLib.SignedGraph\n\n/-- Nine square-integrable returns. Two assets are joined when the covariance of their returns is not\nzero, and `A` holds the signs. The network is connected, `R(A) = 1`, some cycle has a negative product\nof signs, and some cycle has a negative product after all signs are reversed. -/\ntheorem signed_network_conditioning_one_unbalanced :\n    ∃ (P : Measure (EuclideanSpace ℝ (Fin 3 × Fin 3))) (_ : IsProbabilityMeasure P)\n      (R : Fin 3 × Fin 3 → EuclideanSpace ℝ (Fin 3 × Fin 3) → ℝ)\n      (G : SimpleGraph (Fin 3 × Fin 3)) (A : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℝ),\n      (∀ i, MemLp (R i) 2 P) ∧ (∀ i j, G.Adj i j ↔ i ≠ j ∧ cov[R i, R j; P] ≠ 0) ∧\n      (∀ i j, A i j = if i = j then 0 else Real.sign cov[R i, R j; P]) ∧ G.Connected ∧\n      (trace (exp A) * trace (exp (-A))) /\n        (trace (exp (A.map abs)) * trace (exp (-A.map abs))) = 1 ∧\n      (¬ ∀ v (p : G.Walk v v), p.IsCycle → 0 < (p.darts.map fun d ↦ A d.fst d.snd).prod) ∧\n      ¬ ∀ v (p : G.Walk v v), p.IsCycle →\n        0 < (p.darts.map fun d ↦ (-A) d.fst d.snd).prod := by\n  obtain ⟨P, hP, R, hR, h⟩ := exists_returns_conditioningRatio_eq_one_not_isBalanced\n  exact ⟨P, hP, R, correlationGraph R P, correlationSigns R P, hR, fun _ _ ↦ Iff.rfl,\n    fun _ _ ↦ rfl, h⟩\n"
+      },
+      "metadata": {
+        "reference": "P. Bartesaghi, F. Diaz-Diaz, R. Grassi and P. Uberti, Global balance and systemic risk in financial correlation networks, arXiv:2407.14272v2 (2025), the conjecture after Proposition 1",
+        "citations": [
+          {
+            "key": "BartesaghiEtAl2025",
+            "locator": "arXiv v2, the ratio R(A) in (15), Proposition 1 and the conjecture after it"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-119, whose pinned statement is Catedra/MF_OP_119/Challenge.lean. Lives in MathFinLib/Risk/SignedNetworkBalance.lean: the ratio is multiplicative on products of signed graphs (conditioningRatio_prodAdjacency), a triangle with positive edges and one with negative edges have ratio one, and every signed graph is the correlation network of the coordinates of a Gaussian vector (exists_returns_of_isSignedAdjacency). LIMITS: the network is not a complete graph; that R(A) = 1 for every balanced network, Proposition 1 of the source, is not proved here."
+      }
+    },
+    {
+      "id": "mf-single-index-network-balanced",
+      "name": "The Correlation Network of a One-Factor Market Is Balanced",
+      "description": "Let R_i = β_i R_M + ε_i with square-integrable market return and shocks, the shocks uncorrelated with the market return and with one another. Join two different assets when the covariance of their returns is not zero. Along every cycle of this network the product of the signs of the covariances is positive: the signed network is balanced.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SignedNetworkBalance\n\nopen MeasureTheory ProbabilityTheory MathFinLib MathFinLib.SignedGraph\n\n/-- In a one-factor market join two assets when the covariance of their returns is not zero. Along\nevery cycle of this network the product of the signs of the covariances is positive. -/\ntheorem one_factor_network_balanced {Ω V : Type*} [MeasurableSpace Ω] {P : Measure Ω}\n    [IsFiniteMeasure P] [DecidableEq V] {RM : Ω → ℝ} {ε : V → Ω → ℝ} (β : V → ℝ)\n    (hRM : MemLp RM 2 P) (hε : ∀ i, MemLp (ε i) 2 P) (hRMε : ∀ i, cov[RM, ε i; P] = 0)\n    (hεε : ∀ i j, i ≠ j → cov[ε i, ε j; P] = 0) (G : SimpleGraph V)\n    (hG : ∀ i j, G.Adj i j ↔ i ≠ j ∧ cov[β i • RM + ε i, β j • RM + ε j; P] ≠ 0) (v : V)\n    (p : G.Walk v v) (hp : p.IsCycle) :\n    0 < (p.darts.map fun d ↦\n      if d.fst = d.snd then 0\n      else Real.sign cov[β d.fst • RM + ε d.fst, β d.snd • RM + ε d.snd; P]).prod := by\n  obtain rfl : G = correlationGraph (fun i ↦ β i • RM + ε i) P :=\n    SimpleGraph.adj_inj.1 (funext₂ fun i j ↦ propext (hG i j))\n  exact isBalanced_correlationSigns_singleIndex β hRM hε hRMε hεε v p hp\n"
+      },
+      "metadata": {
+        "reference": "W. F. Sharpe, A simplified model for portfolio analysis, Management Science 9 (1963), for the model; P. Bartesaghi, F. Diaz-Diaz, R. Grassi and P. Uberti, arXiv:2407.14272v2 (2025), for balance of correlation networks",
+        "citations": [
+          {
+            "key": "Sharpe1963",
+            "locator": "for the single-index model"
+          },
+          {
+            "key": "BartesaghiEtAl2025",
+            "locator": "arXiv v2, for the balance of a signed correlation network"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The covariance of two returns is β_i β_j Var(R_M) (covariance_singleIndex), so its sign is a product of a sign for each asset, and along a cycle each asset appears twice (isBalanced_of_factor). Lives in MathFinLib/Risk/SignedNetworkBalance.lean. A loading may be zero; the asset is then isolated."
+      }
     }
   ]
 }

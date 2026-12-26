@@ -111,8 +111,8 @@ updated together.
 Last literature review: 2026-12-25 (round 7, [audit](audit-2026-12-25.md)), which added MF-OP-020 to
 MF-OP-119 from the questions that papers call open. MF-OP-001 to MF-OP-018 were reviewed on
 2026-11-19 ([audit](audit-2026-11-19.md)), and MF-OP-002, MF-OP-004, MF-OP-010 and MF-OP-012 again in
-December 2026. Of the 119 records 81 are open questions, 28 have a reported resolution that is not
-checked here, and ten have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
+December 2026. Of the 119 records 80 are open questions, 28 have a reported resolution that is not
+checked here, and eleven have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
 One is stated in Lean, closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open`
 status records a sourced assessment as of its review date. The [first audit](audit-2026-10-21.md)
 explains the first batch.
@@ -239,7 +239,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-116 | Is the comonotone copula the only singular copula invariant under lower-tail conditioning? | open | blocked | `def:truncation-invariant-copula` | — |
 | MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | open | blocked | `def:split-loss` | — |
 | MF-OP-118 | Do the comonotonic bounds of a lognormal annuity cross only once? | open | blocked | `def:comonotonic-annuity-bounds` | — |
-| MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | open | blocked | `def:signed-graph-balance` | — |
+| MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | solved | proved | — | — |
 
 ### Who solved what
 
@@ -253,10 +253,11 @@ calibrated equivalent martingale measure has infinite entropy.
 - MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
 - MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
+- MF-OP-119: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean). The answer is negative, by an example.
 
 The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
-were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014 and MF-OP-019 the
-searches found no earlier proof.
+were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014, MF-OP-019 and
+MF-OP-119 the searches found no earlier proof.
 
 ## Record conventions
 

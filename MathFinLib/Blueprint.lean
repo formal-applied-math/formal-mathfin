@@ -547,6 +547,7 @@ import MathFinLib.Probability.Laws.StudentT
 import MathFinLib.Probability.Martingales.StoppingRule
 import MathFinLib.Risk.Credit.CreditMetrics
 import MathFinLib.Risk.SACCRExposure
+import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
 
 /-!
@@ -5315,6 +5316,12 @@ attribute [blueprint "thm:capm-equilibrium"
   $\Sigma w_M/\sum_k t_k$. -/)]
   MathFinLib.capm_of_market_clearing
 
+attribute [blueprint "def:single-index-covariance"
+  (title := "Covariance of the single-index model")
+  (statement := /-- In Sharpe's single-index model $R_i = \beta_i R_M + \epsilon_i$ the covariance of
+  two returns is $\beta_i\beta_j\sigma_M^2$, plus $\operatorname{Var}(\epsilon_i)$ when $i = j$. -/)]
+  MathFinLib.covariance_singleIndex
+
 attribute [blueprint "thm:single-index-variance-by-beta"
   (title := "Single-index variance decomposition by portfolio beta")
   (statement := /-- In a single-index model $R_i = b_iR_M + \epsilon_i$ with square-integrable
@@ -6165,6 +6172,31 @@ attribute [blueprint "thm:variance-var-risk-parity"
   centered component VaRs are equal if and only if the variance contributions $w_i(\Sigma w)_i$
   are equal. -/)]
   MathFinLib.isRiskParity_iff_componentVaR_eq
+
+attribute [blueprint "def:signed-graph-balance"
+  (title := "Balanced signed graph")
+  (statement := /-- A signed graph is a graph whose edges carry a sign $\pm1$. It is balanced if the
+  product of the signs along every cycle is positive, and antibalanced if it is balanced after all
+  signs are reversed. -/)]
+  MathFinLib.SignedGraph.IsBalanced
+
+attribute [blueprint "thm:single-index-network-balanced"
+  (title := "The correlation network of a one-factor market is balanced")
+  (statement := /-- Let $R_i = \beta_i R_M + \epsilon_i$ with square-integrable returns and shocks
+  uncorrelated with the market return and with one another. Join two assets when the covariance of
+  their returns is not zero, with its sign. The signed graph is balanced: the sign of an edge is
+  that of $\beta_i\beta_j$. -/)]
+  MathFinLib.SignedGraph.isBalanced_correlationSigns_singleIndex
+
+attribute [blueprint "thm:signed-graph-conditioning-balance"
+  (title := "Equal conditioning of a signed network does not force balance")
+  (statement := /-- For a matrix $A$ of signs let $R(A) = \operatorname{tr} e^{A}
+  \operatorname{tr} e^{-A} / (\operatorname{tr} e^{|A|} \operatorname{tr} e^{-|A|})$. There are nine
+  square-integrable returns whose correlation network is connected and has $R(A) = 1$, and which is
+  neither balanced nor antibalanced: the product of a positive and a negative triangle. This refutes
+  a conjecture of Bartesaghi, Diaz-Diaz, Grassi and Uberti (MF-OP-119). For complete graphs, where
+  every pair of returns is correlated, the question is not settled here. -/)]
+  MathFinLib.SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced
 
 -- ===== risk/credit: Credit portfolio risk =====
 

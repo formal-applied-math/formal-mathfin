@@ -9856,16 +9856,19 @@
       "tags": [
         "signed-graphs",
         "systemic-risk",
-        "correlation-networks"
+        "correlation-networks",
+        "solved",
+        "lean"
       ],
       "statement": "Let $A$ be the adjacency matrix, with entries $0,\\pm1$, of a connected simple signed graph $G$, let $|A|$ be its entrywise absolute value, and let $R(A)=\\frac{\\mathrm{tr}(e^{A})\\,\\mathrm{tr}(e^{-A})}{\\mathrm{tr}(e^{|A|})\\,\\mathrm{tr}(e^{-|A|})}$. A signed graph is balanced if every cycle has positive sign product, and antibalanced if it is balanced after all signs are reversed. If $R(A)=1$, must $G$ be balanced or antibalanced? (The source does not say that $G$ is connected; this is added here.) Prove it, or give a counterexample.",
       "statement_origin": "source_question",
       "background": "The global balance of signed correlation networks was proposed as a measure of systemic risk, and the ratio compares the conditioning of the signed and unsigned networks.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "known_results": [
         "If $G$ is balanced or antibalanced then $R(A)=1$ (Bartesaghi et al., Proposition 1).",
-        "The authors report a numerical check of the converse on complete signed graphs up to a certain order."
+        "The authors report a numerical check of the converse on complete signed graphs up to a certain order.",
+        "The converse is false: the product of a triangle with positive edges and a triangle with negative edges is a connected signed graph on nine vertices with $R(A)=1$ that is neither balanced nor antibalanced (Lean proof in this repository). More generally $R$ is multiplicative on products of signed graphs, so any two connected graphs with an odd cycle each give an example. For complete signed graphs, which the authors checked numerically, the converse is not settled here."
       ],
       "sources": [
         {
@@ -9876,48 +9879,74 @@
           "locator": "Proposition 1 and the conjecture after it",
           "role": "openness",
           "finding": "Conjectures the converse."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.SignedGraph.exists_connected_not_isBalanced",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean",
+          "date": "2026-12-25",
+          "locator": "MathFinLib/Risk/SignedNetworkBalance.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement, the negation of the conjecture as printed in arXiv v2. The example is also the correlation network of nine square-integrable returns (exists_returns_conditioningRatio_eq_one_not_isBalanced). It is not a complete graph."
         }
       ],
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "SignedGraph.exists_connected_not_isBalanced",
+          "SignedGraph.conditioningRatio_eq_one_not_isBalanced",
+          "SignedGraph.conditioningRatio_prodAdjacency",
+          "SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced",
+          "SignedGraph.exists_returns_of_isSignedAdjacency",
+          "SignedGraph.isBalanced_correlationSigns_singleIndex"
+        ],
         "lean_statement": {
-          "status": "blocked",
+          "status": "proved",
           "blueprint": "thm:signed-graph-conditioning-balance",
-          "needs": [
-            "def:signed-graph-balance"
-          ],
+          "needs": [],
           "lean": null,
-          "note": "Needs balance of signed graphs."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 78c087ee67057ac034319b04cd003aceb0d5739d, before the proof, and is Catedra/MF_OP_119/Challenge.lean; lake comparator checks the solution against it. It is the negation of the conjecture."
         }
       },
       "review": {
         "checked_at": "2026-12-25",
-        "evidence_type": "explicit_open_statement",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2025-06-03",
         "resolution_searches": [
           "web: signed graph exp trace ratio balance conjecture counterexample",
           "arXiv: au:Diaz-Diaz, au:Bartesaghi, and full text of 2512.10606, 2612.20267 and 2511.17247",
           "Crossref (journal version in Physica A, text not read)",
           "Zenodo and DataCite",
-          "GitHub"
+          "GitHub",
+          "Again on 2026-12-25, before the proof was recorded: web, arXiv (the papers that cite the source), GitHub repositories, code and issues (\"signed graph balanced antibalanced trace exponential\", \"2407.14272\", \"IsAntibalanced\"), and the page of this question on emergentmind.com, which lists it as open. No proof and no counterexample found."
         ],
         "nearby_results_checked": [
           "Balance maximises the Estrada index among signatures of a connected graph (note in Commun. Comb. Optim., search summary only)."
         ],
-        "conclusion": "No resolution of this scoped question was located. The published journal wording was not read. A second search on 2026-12-25 could not walk the citation lists of the source (OpenAlex daily limit)."
+        "conclusion": "The conjecture as printed in arXiv v2 is false, by a kernel-checked example. No earlier resolution was located. The published journal version could not be read, so whether it states the conjecture for the same class of networks is not known here."
       },
       "history": [
         {
           "date": "2026-12-25",
           "status": "open",
           "reason": "Added after a source and resolution search."
+        },
+        {
+          "date": "2026-12-25",
+          "status": "solved",
+          "reason": "A connected signed graph on nine vertices with R(A) = 1 that is neither balanced nor antibalanced, proved in Lean from the pinned statement."
         }
       ],
       "related_problems": [],
       "issue_number": null,
-      "issue_url": null
+      "issue_url": null,
+      "credit": {
+        "lean": {
+          "by": "Raphael Coelho",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean"
+        }
+      }
     }
   ]
 }
