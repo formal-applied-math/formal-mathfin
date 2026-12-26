@@ -1422,6 +1422,10 @@ namespace MathFinLib.AxiomAudit
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.iteratedDeriv_two_jumpDiffusionExponent_zero
 
+/-- info: 'MathFinLib.iteratedDeriv_jumpDiffusionExponent_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.iteratedDeriv_jumpDiffusionExponent_zero
+
 /-- info: 'MathFinLib.integral_id_jumpDiffusionIncrementLaw' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.integral_id_jumpDiffusionIncrementLaw
