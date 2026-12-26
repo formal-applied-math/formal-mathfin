@@ -111,8 +111,8 @@ updated together.
 Last literature review: 2026-12-25 (round 7, [audit](audit-2026-12-25.md)), which added MF-OP-020 to
 MF-OP-119 from the questions that papers call open. MF-OP-001 to MF-OP-018 were reviewed on
 2026-11-19 ([audit](audit-2026-11-19.md)), and MF-OP-002, MF-OP-004, MF-OP-010 and MF-OP-012 again in
-December 2026. Of the 119 records 78 are open questions, 28 have a reported resolution that is not
-checked here, and thirteen have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
+December 2026. Of the 119 records 77 are open questions, 28 have a reported resolution that is not
+checked here, and fourteen have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
 One is stated in Lean, closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open`
 status records a sourced assessment as of its review date. The [first audit](audit-2026-10-21.md)
 explains the first batch.
@@ -237,7 +237,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-114 | Does the PELVE curve determine the tail? | resolution reported | blocked | `def:pelve`, `def:regular-variation` | — |
 | MF-OP-115 | Asymptotic independence: from the uniform law on a star-shaped set to the homothetic density | open | blocked | `def:asymptotic-independence`, `def:homothetic-density` | — |
 | MF-OP-116 | Is the comonotone copula the only singular copula invariant under lower-tail conditioning? | open | blocked | `def:truncation-invariant-copula` | — |
-| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | open | blocked | `def:split-loss` | — |
+| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | solved | proved | — | — |
 | MF-OP-118 | Do the comonotonic bounds of a lognormal annuity cross only once? | open | blocked | `def:comonotonic-annuity-bounds` | — |
 | MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | solved | proved | — | — |
 
@@ -255,11 +255,12 @@ calibrated equivalent martingale measure has infinite entropy.
 - MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
 - MF-OP-101: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/LambdaValueAtRisk.lean). The answer is no, when the agents hold different beliefs.
 - MF-OP-105: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean). The answer is yes: the conjecture holds, with an aggregation that counts failures.
+- MF-OP-117: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/SplitCredibility.lean). The answer is no: the correlation is monotone neither in the split point nor in the cap. Its sign, and aggregate losses, are not treated.
 - MF-OP-119: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean). The answer is negative, by an example.
 
 The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
 were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014, MF-OP-019,
-MF-OP-101, MF-OP-105 and MF-OP-119 the searches found no earlier proof.
+MF-OP-101, MF-OP-105, MF-OP-117 and MF-OP-119 the searches found no earlier proof.
 
 ## Record conventions
 

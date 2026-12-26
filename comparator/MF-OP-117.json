@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_117.Challenge",
+  "solution_module": "Catedra.MF_OP_117.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.exists_primary_excess_correlation_not_monotone"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
