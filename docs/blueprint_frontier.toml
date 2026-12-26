@@ -1244,13 +1244,6 @@ family = "model-free"
 # ---- Transport with memory and the stability of model-free bounds
 
 [[node]]
-label = "thm:weak-transport-duality"
-title = "Existence and duality for weak optimal transport"
-statement = "Let X, Y be Polish spaces, d a compatible metric on Y, t ≥ 1, 𝒫_t(Y) the laws on Y with finite t-th moment and the topology of weak convergence with convergence of the t-th moment, μ a law on X and ν in 𝒫_t(Y). Let C : X × 𝒫_t(Y) → (−∞, ∞] be bounded below, lower semicontinuous for the product topology and convex in the law. Among the couplings π(dx, dy) = μ(dx) π_x(dy) of μ and ν one attains the least value of ∫C(x, π_x) μ(dx). This value is the supremum of ∫R_ψ dμ − ∫ψ dν over the continuous ψ : Y → ℝ that are bounded below and at most a + b d(y₀, y)^t for some a and b, where R_ψ(x) is the infimum over p in 𝒫_t(Y) of ∫ψ dp + C(x, p)."
-uses = ["thm:strassen-martingale-kernel", "thm:robust-dynamic-programming-step"]
-area = "probability/laws"
-
-[[node]]
 label = "thm:adapted-wasserstein-hedging"
 title = "The adapted Wasserstein distance and the stability of hedging"
 statement = "For laws P, Q on ℝ^N with first moments, a coupling π of x ~ P and y ~ Q is bicausal if for every i the vector (y₁, …, yᵢ) is independent of x given (x₁, …, xᵢ), and the same with x and y exchanged. Let AW(P, Q) be the infimum of E_π Σᵢ|xᵢ − yᵢ| over the bicausal couplings. AW is a metric on these laws and is at least the Wasserstein distance W₁ for the same cost, so convergence in AW implies weak convergence with convergence of the first moments. Let C : ℝ^N → ℝ satisfy |C(x) − C(y)| ≤ L Σᵢ|xᵢ − yᵢ|, let m be real, and let e(P) be the infimum of E_P (C − m − Σ_{i<N} Hᵢ(x₁, …, xᵢ)(xᵢ₊₁ − xᵢ))⁺ over Borel holdings with |Hᵢ| ≤ k. Then |e(P) − e(Q)| ≤ (L + 2k) AW(P, Q)."

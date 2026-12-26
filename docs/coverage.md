@@ -605,6 +605,59 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### Weak optimal transport (2026-12-26)
+
+Five `full` entries in benchmarks/stochastic_foundations.json: `mf-weak-transport-duality`,
+`mf-weak-transport-semicontinuity`, `mf-kantorovich-duality`, `mf-weak-transport-monotonicity` and
+`mf-brenier-strassen`. Modules `Probability/Laws/WeakTransport/` and
+`Probability/Analysis/CyclicMonotonicity`.
+
+- The cost `C x p` of a plan depends on the conditional law `p` of the target given the source. It
+  is measurable, bounded below, and convex and lower semicontinuous in `p`. An optimal plan exists,
+  and the least cost is the supremum of `∫ R_ψ dμ - ∫ ψ dν`
+  (`isLeast_erealIntegral_isTransportPlan`). The laws of the target have a finite mean of a
+  continuous weight `w ≥ 1`; the weight `1 + d(y₀, y)^t` gives a finite `t`-th moment.
+- Transport plans and couplings are the same (`IsTransportPlan.compProd_kernel`,
+  `exists_isTransportPlan_compProd_eq`).
+- For a nonnegative cost that is lower semicontinuous in both variables and convex in the law, on
+  Polish spaces, the least cost is lower semicontinuous in both laws
+  (`lowerSemicontinuous_uncurry_weakTransportCost`). The cost of a coupling is lower semicontinuous
+  when the couplings converge weakly and the mean of `w` under their targets converges
+  (`lintegral_le_liminf_of_tendsto_compProd`).
+- A cost `c x y` gives Kantorovich's duality with an optimal coupling
+  (`isLeast_lintegral_coupling`).
+- An optimal plan of finite cost is monotone if the cost is convex and lower semicontinuous in the
+  law: on a set of full measure no exchange of mass between finitely many sources lowers the total
+  cost (`isCostMonotone_of_lintegral_eq`). If the cost is Lipschitz in the law for the Wasserstein
+  distance, a monotone plan is optimal (`lintegral_eq_of_isCostMonotone`). For such a cost that is
+  also convex in the law, and a finite least cost, the two are equivalent
+  (`isCostMonotone_iff_lintegral_eq`). For a convex cost an optimal plan of finite cost stays
+  optimal on a part of the source
+  (`IsTransportPlan.exists_lintegral_eq_weakTransportCost_of_smul_le`).
+- Let `μ` have a second and `ν` a first moment, in finite dimension. Of the laws below `ν` in convex
+  order exactly one is closest to `μ` in the squared distance. It is the image of `μ` under a
+  nonexpansive map that is the gradient of a convex function (`exists_gradient_map_convexOrder`, the
+  Brenier–Strassen theorem).
+
+The weak transport theorems are due to Backhoff-Veraguas, Beiglböck and Pammer (2019). In the last
+one the closest law and its distance were known before: from Gozlan, Roberto, Samson, Shu and Tetali
+on the line, and from Alfonsi, Corbetta and Jourdain in every dimension. Gozlan and Juillet (2020)
+proved the rest, first for laws with compact support. The source asks for joint lower semicontinuity
+of the cost and uses laws on the space of laws. The proof of existence and duality here takes convex
+combinations of plans that converge at almost every source point, so it needs no topology on the
+source. The other results follow from the duality: semicontinuity after a penalty that keeps the
+laws in a compact set, and monotonicity from dual functions that are nearly optimal. That monotone
+plans are optimal is shown with the law of large numbers, without convexity of the cost. The
+gradient in the last theorem comes from the proximal map of a convex function, not from Brenier's
+theorem.
+
+Not proved: the version of the existence theorem for other sets of plans (Theorem 2.9 of the
+source), attainment in the dual problem, and Lemma 6.1 of the source for convex functions other than
+the squared norm.
+
+The [worked example](../MathFinLibExamples/Applications/RepairedCallQuotes.lean) finds the law
+closest to the quotes of the first date that is consistent with the quotes of the second.
+
 ### Martingale optimal transport: the duality (2026-12-26)
 
 Two `full` entries in benchmarks/no_arbitrage.json: `mf-martingale-transport-duality` and

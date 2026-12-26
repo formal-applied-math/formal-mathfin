@@ -408,6 +408,135 @@
       }
     },
     {
+      "id": "mf-weak-transport-duality",
+      "name": "Existence and Duality for Weak Optimal Transport",
+      "description": "Let μ be a law on a measurable space X, Y a Polish space, w >= 1 a continuous weight on Y, P_w(Y) the laws on Y with a finite mean of w, with weak convergence and convergence of the mean of w, and ν in P_w(Y). Let C : X × P_w(Y) -> (-∞, ∞] be measurable, bounded below, and lower semicontinuous and convex in the law. Among the couplings π(dx, dy) = μ(dx) π_x(dy) of μ and ν one attains the least value of ∫ C(x, π_x) μ(dx). This value is the supremum of ∫ R_ψ dμ - ∫ ψ dν over the continuous ψ that are bounded below and at most a·w for some a, where R_ψ(x) is the infimum of ∫ ψ dp + C(x, p) over p in P_w(Y).",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.WeakTransport.Coupling\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal BoundedContinuousFunction\n\ntheorem weak_transport_duality {X : Type*} [MeasurableSpace X] {Y : Type*} [TopologicalSpace Y]\n    [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y] {w : C(Y, ℝ)} (hw : ∀ y, 1 ≤ w y)\n    {μ : Measure X} [IsProbabilityMeasure μ] {C : X → WeightedLaw w → EReal}\n    (hCm : Measurable (Function.uncurry C)) (hC : ∀ x, LowerSemicontinuous (C x)) {ℓ : ℝ}\n    (hℓ : ∀ x p, (ℓ : EReal) ≤ C x p)\n    (hCc : ∀ x (p q r : WeightedLaw w) (a b : ℝ≥0), a + b = 1 →\n      r.toMeasure = a • p.toMeasure + b • q.toMeasure →\n        C x r ≤ ((a : ℝ) : EReal) * C x p + ((b : ℝ) : EReal) * C x q)\n    (ν : WeightedLaw w) :\n    IsLeast ((fun q ↦ erealIntegral μ fun x ↦ C x (q x)) '' {q | IsTransportPlan μ ν q})\n      (⨆ (ψ : C(Y, ℝ)) (_ : (∃ m, ∀ y, m ≤ ψ y) ∧ ∃ a, ∀ y, ψ y ≤ a * w y),\n        erealIntegral μ (fun x ↦ ⨅ p : WeightedLaw w, ((∫ y, ψ y ∂p.toMeasure : ℝ) : EReal) + C x p)\n          - ((∫ y, ψ y ∂ν.toMeasure : ℝ) : EReal)) ∧\n    (∀ (q : X → WeightedLaw w) (hq : IsTransportPlan μ ν q),\n      (μ ⊗ₘ hq.kernel).fst = μ ∧ (μ ⊗ₘ hq.kernel).snd = ν.toMeasure) ∧\n    ∀ π : Measure (X × Y), π.fst = μ → π.snd = ν.toMeasure →\n      ∃ (q : X → WeightedLaw w) (hq : IsTransportPlan μ ν q), μ ⊗ₘ hq.kernel = π :=\n  ⟨isLeast_erealIntegral_isTransportPlan hw hCm hC hℓ hCc ν, fun _ hq ↦ hq.compProd_kernel,\n    fun _ h₁ h₂ ↦ exists_isTransportPlan_compProd_eq h₁ h₂⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, M. Beiglböck and G. Pammer, Existence, duality, and cyclical monotonicity for weak transport costs, Calc. Var. Partial Differential Equations 58 (2019), 203, Theorems 1.2 and 1.3",
+        "citations": [
+          {
+            "key": "BackhoffBeiglbockPammer2019",
+            "locator": "Theorems 1.2, 1.3"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The minimum is over transport plans: measurable choices x ↦ π_x of laws in P_w(Y) that mix to ν. The second and third part say that these are the couplings of μ and ν. The source has the weight 1 + d(y_0, y)^t with t >= 1 and a cost that is lower semicontinuous on X × P_t(Y), which is measurable (LowerSemicontinuous.measurable); here the weight is any continuous function >= 1, and X needs no topology. The integral is erealIntegral, the integral of the positive part minus that of the negative part; the lower bound makes the second one finite. The proof is not the one of the source, which works with laws on the space of laws. Here convex combinations of a minimising sequence of plans converge at almost every x; the least cost is then convex and lower semicontinuous in ν, hence a supremum of affine functions by the separation theorem, and a measurable selection takes the infimum inside the integral. Attainment in the dual problem is not claimed. Lives in MathFinLib/Probability/Laws/WeakTransport/. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-weak-transport-semicontinuity",
+      "name": "The Weak Transport Cost Is Lower Semicontinuous in Both Laws",
+      "description": "Let X and Y be Polish spaces, w >= 1 a continuous weight on Y, P_w(Y) the laws on Y with a finite mean of w, with weak convergence and convergence of the mean of w, and let C : X × P_w(Y) -> [0, ∞] be lower semicontinuous in both variables and convex in the law. Then the least cost of a coupling of μ and ν is a lower semicontinuous function of (μ, ν) in P(X) × P_w(Y).",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.WeakTransport.Semicontinuity\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal BoundedContinuousFunction\n\ntheorem weak_transport_semicontinuity {X : Type*} [TopologicalSpace X] [PolishSpace X]\n    [MeasurableSpace X] [BorelSpace X] {Y : Type*} [TopologicalSpace Y] [PolishSpace Y]\n    [MeasurableSpace Y] [BorelSpace Y] {w : C(Y, ℝ)} (hw : ∀ y, 1 ≤ w y)\n    {C : X → WeightedLaw w → ℝ≥0∞} (hC : LowerSemicontinuous (Function.uncurry C))\n    (hCc : ∀ x, WeightedLaw.IsConvex (C x)) :\n    LowerSemicontinuous fun z : ProbabilityMeasure X × WeightedLaw w ↦\n      weakTransportCost (z.1 : Measure X) C z.2 :=\n  lowerSemicontinuous_uncurry_weakTransportCost hw hC hCc\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, M. Beiglböck and G. Pammer, Existence, duality, and cyclical monotonicity for weak transport costs, Calc. Var. Partial Differential Equations 58 (2019), 203, Theorem 2.9",
+        "citations": [
+          {
+            "key": "BackhoffBeiglbockPammer2019",
+            "locator": "Theorem 2.9"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The cost is nonnegative; the source has a lower bound, and a constant added to the cost gives that case. Theorem 2.9 of the source is about a relaxed problem over laws on X × P_t(Y), without convexity and with other sets of constraints; under convexity its value is the one here (Lemma 2.1 of the source). The relaxed problem is not covered. The proof adds a small multiple of ∫ φ dp to the cost, where φ has mean at most 1 under the laws of a convergent sequence and the laws with bounded mean of φ are compact. The dual functions of the new cost are lower semicontinuous in x, and the duality gives the claim. For couplings that converge weakly and whose targets converge in P_w(Y), semicontinuity of the cost (Proposition 2.8 of the source) is lintegral_le_liminf_of_tendsto_compProd. Lives in MathFinLib/Probability/Laws/WeakTransport/Semicontinuity.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-kantorovich-duality",
+      "name": "Kantorovich's Duality",
+      "description": "Let μ be a law on a measurable space X, ν a law on a Polish space Y, and c : X × Y -> [0, ∞] measurable and lower semicontinuous in y. The least value of ∫ c dπ over the couplings π of μ and ν is attained, and it is the supremum of ∫ inf_y (c(x, y) + ψ(y)) μ(dx) - ∫ ψ dν over the bounded continuous ψ >= 0.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.WeakTransport.Coupling\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal BoundedContinuousFunction\n\ntheorem kantorovich_duality {X : Type*} [MeasurableSpace X] {Y : Type*} [TopologicalSpace Y]\n    [PolishSpace Y] [MeasurableSpace Y] [BorelSpace Y] {μ : Measure X} [IsProbabilityMeasure μ]\n    {c : X → Y → ℝ≥0∞} (hcm : Measurable (Function.uncurry c))\n    (hc : ∀ x, LowerSemicontinuous (c x)) (ν : ProbabilityMeasure Y) :\n    IsLeast ((fun π : Measure (X × Y) ↦ ((∫⁻ z, c z.1 z.2 ∂π : ℝ≥0∞) : EReal)) ''\n        {π | π.fst = μ ∧ π.snd = ν})\n      (⨆ (ψ : Y →ᵇ ℝ) (_ : ∀ y, 0 ≤ ψ y),\n        ((∫⁻ x, ⨅ y, (c x y + ENNReal.ofReal (ψ y)) ∂μ : ℝ≥0∞) : EReal) -\n          ((∫ y, ψ y ∂(ν : Measure Y) : ℝ) : EReal)) :=\n  isLeast_lintegral_coupling hcm hc ν\n"
+      },
+      "metadata": {
+        "reference": "C. Villani, Optimal Transport: Old and New, Springer (2009), Theorem 5.10",
+        "citations": [
+          {
+            "key": "Villani2009",
+            "locator": "Theorem 5.10"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written: the case of weak optimal transport in which the cost is ∫ c(x, y) p(dy). The source takes a cost that is lower semicontinuous in both variables on Polish spaces, bounded below by a sum of integrable functions of one variable, and states the dual over pairs of potentials; here the cost is nonnegative, X needs no topology, and the potential of x is the best one for ψ. That potential is only measurable up to a null set, so the dual over pairs of bounded continuous functions is not claimed, nor are the shape of an optimal coupling and attainment in the dual problem. Lives in MathFinLib/Probability/Laws/WeakTransport/Coupling.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-weak-transport-monotonicity",
+      "name": "Optimal Plans of Weak Transport Are Monotone, and the Converse",
+      "description": "Let μ be a law on a measurable space X, Y a Polish space, w >= 1 a continuous weight on Y, P_w(Y) the laws with a finite mean of w, ν in P_w(Y), and C : X × P_w(Y) -> [0, ∞] measurable. A plan x ↦ π_x from μ to ν is monotone if there is a measurable set Γ with μ(Γ) = 1 such that Σ C(x_i, π_{x_i}) <= Σ C(x_i, m_i) for all finitely many x_1, ..., x_N in Γ and laws m_i with Σ m_i = Σ π_{x_i}. If C is convex and lower semicontinuous in the law, an optimal plan of finite cost is monotone. If w = 1 + d(y_0, ·) for a metric d of Y and C(x, p) <= C(x, q) + L W_1(p, q), a monotone plan is optimal. If C is convex in the law, an optimal plan of finite cost is also optimal between its marginals when μ is replaced by a law μ' with c μ' <= μ for some c > 0.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.WeakTransport.Monotonicity\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal\n\ntheorem weak_transport_monotonicity {X : Type*} [MeasurableSpace X] {μ : Measure X}\n    [IsProbabilityMeasure μ] {Y : Type*} [MetricSpace Y] [PolishSpace Y] [MeasurableSpace Y]\n    [BorelSpace Y] {w : C(Y, ℝ)} {C : X → WeightedLaw w → ℝ≥0∞}\n    (hCm : Measurable (Function.uncurry C)) {ν : WeightedLaw w} {q : X → WeightedLaw w}\n    (hq : IsTransportPlan μ ν q) :\n    ((∀ y, 1 ≤ w y) → (∀ x, LowerSemicontinuous (C x)) → (∀ x, WeightedLaw.IsConvex (C x)) →\n      ∫⁻ x, C x (q x) ∂μ = weakTransportCost μ C ν → weakTransportCost μ C ν ≠ ∞ →\n        IsCostMonotone μ C q) ∧\n    (∀ (y₀ : Y) (L : ℝ≥0), (∀ y, w y = 1 + dist y₀ y) →\n      (∀ x p q, C x p ≤ C x q + L * transportCost edist p.toMeasure q.toMeasure) →\n        IsCostMonotone μ C q → ∫⁻ x, C x (q x) ∂μ = weakTransportCost μ C ν) ∧\n    ((∀ x, WeightedLaw.IsConvex (C x)) → ∫⁻ x, C x (q x) ∂μ = weakTransportCost μ C ν →\n      weakTransportCost μ C ν ≠ ∞ → ∀ (μ' : Measure X) (c : ℝ≥0), IsProbabilityMeasure μ' → 0 < c →\n        c • μ' ≤ μ → ∃ ν' : WeightedLaw w, IsTransportPlan μ' ν' q ∧\n          ∫⁻ x, C x (q x) ∂μ' = weakTransportCost μ' C ν') :=\n  ⟨fun hw hC hCc ho hf ↦ isCostMonotone_of_lintegral_eq hw hCm hC hCc hq ho hf,\n    fun _ _ hw hL hm ↦ lintegral_eq_of_isCostMonotone hw hCm hL hq hm,\n    fun hCc ho hf _ _ _ hc hle ↦\n      hq.exists_lintegral_eq_weakTransportCost_of_smul_le hCm hCc ho hf hc hle⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, M. Beiglböck and G. Pammer, Existence, duality, and cyclical monotonicity for weak transport costs, Calc. Var. Partial Differential Equations 58 (2019), 203, Proposition 4.2, Definition 5.1 and Theorems 5.3 and 5.6",
+        "citations": [
+          {
+            "key": "BackhoffBeiglbockPammer2019",
+            "locator": "Proposition 4.2, Definition 5.1, Theorems 5.3, 5.6"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The cost is nonnegative; a constant added to a cost with a lower bound gives that case. W_1 is transportCost edist, the least mean distance over the couplings. The source asks in the second part for a real cost that is also convex and lower semicontinuous in both variables; here it is only measurable in both. The proofs are not those of the source. For the first part, dual functions that are nearly optimal show the inequality on one set of full measure; no selection of the competing laws and no lemma on null sets of products is needed. For the second part, the law of large numbers for a sample from μ compares the plan with any other plan. Under the assumptions of both parts the two are equivalent (isCostMonotone_iff_lintegral_eq). Lives in MathFinLib/Probability/Laws/WeakTransport/Monotonicity.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-brenier-strassen",
+      "name": "The Brenier–Strassen Theorem",
+      "description": "Let μ be a law with a second moment and ν a law with a first moment on a finite-dimensional real inner product space E. Let V be the least value of ∫ |x - ∫ y π_x(dy)|² μ(dx) over the couplings π(dx, dy) = μ(dx) π_x(dy) of μ and ν. Then V is the least value of W_2(μ, η)² over the laws η with a first moment that are below ν in convex order. There is a convex function φ on E with a gradient P that is nonexpansive such that the image of μ under P is the only η that attains it. A coupling π attains V if and only if ∫ y π_x(dy) = P(x) for μ-almost every x.",
+      "domain": "measure_theory",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal\n\ntheorem brenier_strassen {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {μ : Measure E}\n    [IsProbabilityMeasure μ] (hμ : MemLp id 2 μ) (ν : WeightedLaw (normWeight E)) :\n    (weakTransportCost μ barycentreCost ν = ⨅ (η : Measure E) (_ : IsProbabilityMeasure η ∧\n      Integrable id η ∧ ConvexOrder η ν.toMeasure), transportCost (fun x z ↦ ‖x - z‖ₑ ^ 2) μ η) ∧\n    ∃ (φ : E → ℝ) (P : E → E), ConvexOn ℝ Set.univ φ ∧ LipschitzWith 1 P ∧\n      (∀ x, HasFDerivAt φ (innerSL ℝ (P x)) x) ∧ Integrable id (μ.map P) ∧\n      ConvexOrder (μ.map P) ν.toMeasure ∧\n      transportCost (fun x z ↦ ‖x - z‖ₑ ^ 2) μ (μ.map P) = weakTransportCost μ barycentreCost ν ∧\n      (∀ η : Measure E, IsProbabilityMeasure η → Integrable id η → ConvexOrder η ν.toMeasure →\n        transportCost (fun x z ↦ ‖x - z‖ₑ ^ 2) μ η = weakTransportCost μ barycentreCost ν →\n          η = μ.map P) ∧\n      ∀ q, IsTransportPlan μ ν q →\n        (∫⁻ x, barycentreCost x (q x) ∂μ = weakTransportCost μ barycentreCost ν ↔\n          ∀ᵐ x ∂μ, ∫ y, y ∂(q x).toMeasure = P x) :=\n  ⟨weakTransportCost_barycentreCost_eq_iInf ν, exists_gradient_map_convexOrder hμ ν⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, M. Beiglböck and G. Pammer, Existence, duality, and cyclical monotonicity for weak transport costs, Calc. Var. Partial Differential Equations 58 (2019), 203, Theorem 1.4; N. Gozlan and N. Juillet, On a mixture of Brenier and Strassen theorems, Proc. London Math. Soc. 120 (2020), 434-463",
+        "citations": [
+          {
+            "key": "BackhoffBeiglbockPammer2019",
+            "locator": "Theorem 1.4"
+          },
+          {
+            "key": "GozlanJuillet2020",
+            "locator": "Theorem 1.2: the gradient map, uniqueness and the optimal couplings"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The closest law and its distance were known before, from Gozlan, Roberto, Samson, Shu and Tetali on the line and from Alfonsi, Corbetta and Jourdain in every dimension; Gozlan and Juillet proved the rest, first for laws with compact support (see the first source, after Theorem 1.4). The convex order here tests only convex functions that are integrable under both laws, so the first moment of η is a separate condition. WeightedLaw (normWeight E) is the type of laws with a first moment, barycentreCost x p is |x - ∫ y dp|², and transportCost of the squared distance is W_2². The derivative of φ at x is the inner product with P(x), and P is continuous, so φ is continuously differentiable. The gradient is not obtained from Brenier's theorem and an approximation of μ, as in the first source: monotonicity of the optimal plan makes the pairs (P(x), x - P(x)) cyclically monotone, and P is then the proximal map of a convex function (exists_convexOn_gradient_eq). Lives in MathFinLib/Probability/Laws/WeakTransport/BrenierStrassen.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-brownian-markov-martingale",
       "name": "Brownian Motion Is a Markov Martingale",
       "description": "Let X be a pre-Brownian motion adapted to a filtration (F_t), t >= 0, on a probability space, with X_t - X_s independent of F_s for s <= t. Then X is a martingale for (F_t), and it is Markov for the same filtration: E[f(X_t) | F_s] = E[f(X_t) | X_s] almost surely for s <= t and bounded measurable f. The filtration need not be the natural one, nor satisfy the usual conditions.",

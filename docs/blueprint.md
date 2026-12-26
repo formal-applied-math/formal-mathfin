@@ -604,6 +604,7 @@ graph TD
   sviSigmaZeroCertificate["Convexity of the SVI call including the zero-scale slice"]:::proved
   unattainablePriceInterval["Open price interval of an unattainable claim"]:::proved
   valuationEquivalence["Termwise equivalence of subjective and risk-neutral valuation"]:::proved
+  weakTransportDuality["Existence and duality for weak optimal transport"]:::proved
   worstCaseVarCompleteMixability["The worst-case value at risk of a sum with completely mixable tails"]:::proved
   localItoPathwiseSquareIntegrable["Predictable Brownian integral by energy localization"]:::proved
   spxVixCalibratingWeights["A test on the smiles of SPX and VIX"]:::proved
@@ -669,6 +670,7 @@ graph TD
   trinomialMomentMatching["Trinomial lattice step as a pricing measure"]:::proved
   vasicekIntegratedRate["The integral of the Gaussian short rate"]:::proved
   vectorIntegralClosed["The integrals against a vector of semimartingales are closed (Mémin, Jacod)"]:::proved
+  weakTransportMonotonicity["Optimal plans of weak transport are monotone, and the converse"]:::proved
   wealthProcessesEmery["Wealth processes with a maximal limit converge in the semimartingale topology"]:::proved
   wrongWayGridCva["Wrong-way risk correction on a default grid"]:::proved
   itoDifferential["Itô process: $dX = a\,dt + \sum_j \sigma_j\,dB^j$"]:::proved
@@ -682,6 +684,7 @@ graph TD
   blackScholesMarket["Black–Scholes is a market"]:::proved
   bracketQuadraticVariation["The bracket is the quadratic variation of an Itô integral"]:::proved
   bracketsIffItoIntegrals["Brackets $\int\sigma\sigma^\top ds$ and Itô integrals of $\sigma$"]:::proved
+  brenierStrassen["The Brenier–Strassen theorem"]:::proved
   bsCall["The Black–Scholes price of a call in the Black–Scholes market"]:::proved
   cashflowStoppingCutoffRecursion["Dated cashflow valuation through a stopping time"]:::proved
   cdsSpreadExposureCorrection["One-period CDS spread and the dependence correction"]:::proved
@@ -1151,7 +1154,6 @@ graph TD
     positiveStableSuperCauchy["Which positive stable laws are super-Cauchy"]:::frontier
     quasiOuLogMomentExistence["Stationary solutions of the Langevin equation when the noise has only finite log-moments"]:::frontier
     subexponentialRandomSum["The tail of a random sum of subexponential variables"]:::frontier
-    weakTransportDuality["Existence and duality for weak optimal transport"]:::frontier
   end
   subgraph frontier_probabilityMartingales["⏳ frontier · Probability · Continuous martingales"]
     convolutionContinuityFiniteVariation["Continuity of all stochastic convolutions and finite variation of the integrator"]:::frontier
@@ -2763,6 +2765,9 @@ graph TD
   generalAttainableClaim --> unattainablePriceInterval
   dcfDiscountDenominator --> valuationEquivalence
   gordonGrowthTransversality --> valuationEquivalence
+  upperSemianalytic --> weakTransportDuality
+  analyticSelection --> weakTransportDuality
+  robustDynamicProgrammingStep --> weakTransportDuality
   callTransform --> worstCaseVarCompleteMixability
   coherentRiskMeasure --> worstCaseVarCompleteMixability
   completeMixability --> worstCaseVarCompleteMixability
@@ -3209,6 +3214,9 @@ graph TD
   integralOperator --> vectorIntegralClosed
   stochasticIntegralGeneral --> vectorIntegralClosed
   emeryComplete --> vectorIntegralClosed
+  upperSemianalytic --> weakTransportMonotonicity
+  analyticSelection --> weakTransportMonotonicity
+  weakTransportDuality --> weakTransportMonotonicity
   emeryTopology --> wealthProcessesEmery
   emeryComplete --> wealthProcessesEmery
   contractValue --> wrongWayGridCva
@@ -3289,6 +3297,11 @@ graph TD
   doobMaximalInequality --> bracketsIffItoIntegrals
   isometryExtension --> bracketsIffItoIntegrals
   levyCharacterizationFamily --> bracketsIffItoIntegrals
+  convexOrder --> brenierStrassen
+  upperSemianalytic --> brenierStrassen
+  analyticSelection --> brenierStrassen
+  strassenMartingaleKernel --> brenierStrassen
+  weakTransportMonotonicity --> brenierStrassen
   blackScholesLaw --> bsCall
   brownianMotion --> bsCall
   brownianNaturalFiltration --> bsCall
@@ -6816,8 +6829,6 @@ graph TD
   modelFreeVariance --> vixFutureBounds
   sdeHolderSolution --> vixFutureBounds
   almgrenChrissContinuous --> vwapOptimalExecution
-  strassenMartingaleKernel --> weakTransportDuality
-  robustDynamicProgrammingStep --> weakTransportDuality
   feynmanKacHeatEq --> widderBackwardHeat
   impliedVolExistence --> wingExpansionDensityTail
   impliedVolLargeStrike --> wingExpansionDensityTail
@@ -7389,6 +7400,7 @@ graph TD
 | `thm:svi-sigma-zero-certificate` Convexity of the SVI call including the zero-scale slice | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asvi-sigma-zero-certificate%22%20in%3Abody) |
 | `thm:unattainable-price-interval` Open price interval of an unattainable claim | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aunattainable-price-interval%22%20in%3Abody) |
 | `thm:valuation-equivalence` Termwise equivalence of subjective and risk-neutral valuation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avaluation-equivalence%22%20in%3Abody) |
+| `thm:weak-transport-duality` Existence and duality for weak optimal transport | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-transport-duality%22%20in%3Abody) |
 | `thm:worst-case-var-complete-mixability` The worst-case value at risk of a sum with completely mixable tails | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aworst-case-var-complete-mixability%22%20in%3Abody) |
 | `def:local-ito-pathwise-square-integrable` Predictable Brownian integral by energy localization | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alocal-ito-pathwise-square-integrable%22%20in%3Abody) |
 | `def:spx-vix-calibrating-weights` A test on the smiles of SPX and VIX | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aspx-vix-calibrating-weights%22%20in%3Abody) |
@@ -7454,6 +7466,7 @@ graph TD
 | `thm:trinomial-moment-matching` Trinomial lattice step as a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atrinomial-moment-matching%22%20in%3Abody) |
 | `thm:vasicek-integrated-rate` The integral of the Gaussian short rate | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avasicek-integrated-rate%22%20in%3Abody) |
 | `thm:vector-integral-closed` The integrals against a vector of semimartingales are closed (Mémin, Jacod) | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avector-integral-closed%22%20in%3Abody) |
+| `thm:weak-transport-monotonicity` Optimal plans of weak transport are monotone, and the converse | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-transport-monotonicity%22%20in%3Abody) |
 | `thm:wealth-processes-emery` Wealth processes with a maximal limit converge in the semimartingale topology | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awealth-processes-emery%22%20in%3Abody) |
 | `thm:wrong-way-grid-cva` Wrong-way risk correction on a default grid | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awrong-way-grid-cva%22%20in%3Abody) |
 | `def:ito-differential` Itô process: $dX = a\,dt + \sum_j \sigma_j\,dB^j$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aito-differential%22%20in%3Abody) |
@@ -7467,6 +7480,7 @@ graph TD
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
 | `thm:bracket-quadratic-variation` The bracket is the quadratic variation of an Itô integral | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abracket-quadratic-variation%22%20in%3Abody) |
 | `thm:brackets-iff-ito-integrals` Brackets $\int\sigma\sigma^\top ds$ and Itô integrals of $\sigma$ | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrackets-iff-ito-integrals%22%20in%3Abody) |
+| `thm:brenier-strassen` The Brenier–Strassen theorem | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abrenier-strassen%22%20in%3Abody) |
 | `thm:bs-call` The Black–Scholes price of a call in the Black–Scholes market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abs-call%22%20in%3Abody) |
 | `thm:cashflow-stopping-cutoff-recursion` Dated cashflow valuation through a stopping time | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acashflow-stopping-cutoff-recursion%22%20in%3Abody) |
 | `thm:cds-spread-exposure-correction` One-period CDS spread and the dependence correction | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Acds-spread-exposure-correction%22%20in%3Abody) |
@@ -8220,7 +8234,6 @@ graph TD
 | `thm:vix-future-bounds` VIX futures lie between forward volatility and forward variance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avix-future-bounds%22%20in%3Abody) |
 | `thm:vwap-optimal-execution` With temporary impact relative to market volume, trading in proportion to volume is optimal | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avwap-optimal-execution%22%20in%3Abody) |
 | `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
-| `thm:weak-transport-duality` Existence and duality for weak optimal transport | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-transport-duality%22%20in%3Abody) |
 | `thm:widder-backward-heat` Widder's representation of positive solutions of the backward heat equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awidder-backward-heat%22%20in%3Abody) |
 | `thm:wing-expansion-density-tail` The wing of the smile from the tail of the density | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awing-expansion-density-tail%22%20in%3Abody) |
 | `thm:wishart-laplace-transform` Laplace transform of a Wishart process and its integral | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awishart-laplace-transform%22%20in%3Abody) |
