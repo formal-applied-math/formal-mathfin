@@ -605,6 +605,39 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### Martingale optimal transport: the duality (2026-12-26)
+
+Two `full` entries in benchmarks/no_arbitrage.json: `mf-martingale-transport-duality` and
+`mf-martingale-transport-duality-vector`. Modules `Probability/Martingales/MartingaleTransport`,
+`Models/ModelFree/SemistaticDuality` and `Probability/Laws/LinearGrowth`,
+`Probability/Laws/LinearGrowthApproximation`.
+
+- The calls of the dates `0, …, n` give the laws of the prices at these dates. Let these laws have
+  first moments and increase in convex order. For a path payoff that is lower semicontinuous and at
+  least `-C (1 + ‖s‖)`, the least expectation over the martingale laws with these marginals is
+  attained. It equals the supremum of the prices of static
+  positions in cash, the asset and finitely many calls which, with a trading strategy, stay below
+  the payoff on every path (`MartingaleTransport.isLeast_erealIntegral_callPortfolios`). The upper
+  bound is the statement for superhedges, for payoffs that are upper semicontinuous and at most
+  `C (1 + ‖s‖)` (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`).
+- A pricing measure of a market with unit numéraire that gives the quoted calls their prices puts
+  the payoff between the two bounds
+  (`Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall`).
+- For prices in a finite-dimensional space the static claims are the continuous functions of linear
+  growth, or any class of them that satisfies `MartingaleTransport.IsHedgingClass`.
+
+The theorem is due to Beiglböck, Henry-Labordère and Penkner (2013) for one asset; Zaev (2015) has a
+duality for transport under general linear constraints, martingales included. The proof here is
+another one: M. Riesz's extension theorem along the hedges and the payoff, as in the proof of Strassen's theorem,
+then compactness of the martingale laws. It uses no transport duality without the martingale
+constraint.
+
+Not proved: that a best hedge exists, the shape of an optimal law (the left-curtain
+coupling, monotonicity), stability in the marginals, and payoffs of a path in continuous time.
+
+The [worked example](../MathFinLibExamples/Applications/ForwardStartBounds.lean) bounds a
+forward-start call when only the calls of two dates are quoted.
+
 ### Stochastic Volterra equations: the solution notion (2026-12-25)
 
 Two new `full` entries in benchmarks/stochastic_calculus.json, from

@@ -485,6 +485,7 @@ graph TD
   marketPriceProcess["A common continuous version of the deflated contract price"]:::proved
   marketSdfCapm["The security market line for a market with a pricing measure"]:::proved
   marketStaticCalibration["Simultaneous calibration of cashflow prices"]:::proved
+  martingaleTransportDuality["Duality of martingale optimal transport"]:::proved
   mertonStructuralDefault["Merton's structural model of default"]:::proved
   modelFreeVariance["Model-free implied variance as a $1/K^2$ strip of options"]:::proved
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
@@ -1150,6 +1151,7 @@ graph TD
     positiveStableSuperCauchy["Which positive stable laws are super-Cauchy"]:::frontier
     quasiOuLogMomentExistence["Stationary solutions of the Langevin equation when the noise has only finite log-moments"]:::frontier
     subexponentialRandomSum["The tail of a random sum of subexponential variables"]:::frontier
+    weakTransportDuality["Existence and duality for weak optimal transport"]:::frontier
   end
   subgraph frontier_probabilityMartingales["⏳ frontier · Probability · Continuous martingales"]
     convolutionContinuityFiniteVariation["Continuity of all stochastic convolutions and finite variation of the integrator"]:::frontier
@@ -1412,15 +1414,18 @@ graph TD
     martingaleSchrodingerBridge["Martingale Schrödinger bridge"]:::frontier
     nondominatedModel["Nondominated models"]:::frontier
     twoDateAmericanTransportValue["Robust value of a two-date American option"]:::frontier
+    adaptedWassersteinHedging["The adapted Wasserstein distance and the stability of hedging"]:::frontier
+    adaptedWassersteinSemimartingale["The adapted Wasserstein distance between continuous semimartingales"]:::frontier
     americanExerciseMeasureUniqueness["Uniqueness of the worst-case exercise measure"]:::frontier
     asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
     bassFlowExponentialRate["Exponential rate of the Bass gradient flow"]:::frontier
+    bassMartingale["The Bass martingale: the martingale with given marginals closest to Brownian motion"]:::frontier
     bidAskSurfaceConsistency["Consistency of call quotes under bid-ask spreads"]:::frontier
     cMonotoneImpliesOptimalUsc["C-monotonicity for upper semicontinuous weak costs"]:::frontier
     lookbackAdjusterSuperhedging["Model-free price of an American claim on the running maximum"]:::frontier
     martingaleSchrodingerPotentials["Integrable potentials of the martingale Schrödinger bridge"]:::frontier
-    martingaleTransportDuality["Duality of martingale optimal transport"]:::frontier
+    martingaleTransportStability["Stability of martingale optimal transport on the line"]:::frontier
     multiassetBreedenLitzenberger["The joint law of several assets from multi-asset option prices"]:::frontier
     pathwiseSuperhedgingDuality["Pathwise superhedging duality for continuous price paths"]:::frontier
     pointwiseSuperhedgingDuality["Superhedging duality without a reference measure"]:::frontier
@@ -2220,6 +2225,9 @@ graph TD
   pricingFunctional --> marketStaticCalibration
   pricingMeasure --> marketStaticCalibration
   krepsYan --> marketStaticCalibration
+  callTransform --> martingaleTransportDuality
+  convexOrder --> martingaleTransportDuality
+  strassenMartingaleKernel --> martingaleTransportDuality
   blackScholesLaw --> mertonStructuralDefault
   mertonDefaultProbability --> mertonStructuralDefault
   standardNormalCdf --> mertonStructuralDefault
@@ -5808,6 +5816,11 @@ graph TD
   delbaenRepresentation --> acceptabilityIndexRepresentation
   coherentRiskMeasure --> acceptabilityIndexRepresentation
   fatouProperty --> acceptabilityIndexRepresentation
+  strassenMartingaleKernel --> adaptedWassersteinHedging
+  martingaleTransportDuality --> adaptedWassersteinHedging
+  adaptedWassersteinHedging --> adaptedWassersteinSemimartingale
+  burkholderDavisGundy --> adaptedWassersteinSemimartingale
+  semimartingaleIntegral --> adaptedWassersteinSemimartingale
   adaptiveBrownianApproximation --> adaptiveSobolevDriftLowerBound
   sdeWeakSolution --> adaptiveSobolevDriftLowerBound
   lawInvariant --> additivePremiumPrinciples
@@ -5903,6 +5916,10 @@ graph TD
   bsCall --> barrierLookbackClosedForms
   bassFunctional --> bassFlowExponentialRate
   convexOrder --> bassFlowExponentialRate
+  brownianMotion --> bassMartingale
+  itoIntegralMartingale --> bassMartingale
+  weakTransportDuality --> bassMartingale
+  convexOrder --> bassMartingale
   batesTerminalCf --> batesCf
   fourierCallPrice --> batesCf
   hestonMarket --> batesCf
@@ -6390,8 +6407,8 @@ graph TD
   dynamicRiskConsistency --> markovRiskDynamicProgramming
   martingaleSchrodingerBridge --> martingaleSchrodingerPotentials
   convexOrder --> martingaleSchrodingerPotentials
-  strassenMartingaleKernel --> martingaleTransportDuality
-  convexOrder --> martingaleTransportDuality
+  martingaleTransportDuality --> martingaleTransportStability
+  convexOrder --> martingaleTransportStability
   kazamakiBmo --> matrixReverseHolderFails
   sdeWeakSolution --> matrixReverseHolderFails
   onePeriodUtilityMaximisation --> maxminNoTrade
@@ -6799,6 +6816,8 @@ graph TD
   modelFreeVariance --> vixFutureBounds
   sdeHolderSolution --> vixFutureBounds
   almgrenChrissContinuous --> vwapOptimalExecution
+  strassenMartingaleKernel --> weakTransportDuality
+  robustDynamicProgrammingStep --> weakTransportDuality
   feynmanKacHeatEq --> widderBackwardHeat
   impliedVolExistence --> wingExpansionDensityTail
   impliedVolLargeStrike --> wingExpansionDensityTail
@@ -7251,6 +7270,7 @@ graph TD
 | `thm:market-price-process` A common continuous version of the deflated contract price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-price-process%22%20in%3Abody) |
 | `thm:market-sdf-capm` The security market line for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-sdf-capm%22%20in%3Abody) |
 | `thm:market-static-calibration` Simultaneous calibration of cashflow prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-static-calibration%22%20in%3Abody) |
+| `thm:martingale-transport-duality` Duality of martingale optimal transport | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-duality%22%20in%3Abody) |
 | `thm:merton-structural-default` Merton's structural model of default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-structural-default%22%20in%3Abody) |
 | `thm:model-free-variance` Model-free implied variance as a $1/K^2$ strip of options | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amodel-free-variance%22%20in%3Abody) |
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
@@ -7721,6 +7741,8 @@ graph TD
 | `thm:absolute-one-stable-diversification` Diversification order for absolute skewed one-stable risks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolute-one-stable-diversification%22%20in%3Abody) |
 | `thm:absolutely-continuous-change-arbitrage` An absolutely continuous change of measure keeps NUPBR and can create arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolutely-continuous-change-arbitrage%22%20in%3Abody) |
 | `thm:acceptability-index-representation` Coherent acceptability indices are increasing families of coherent risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aacceptability-index-representation%22%20in%3Abody) |
+| `thm:adapted-wasserstein-hedging` The adapted Wasserstein distance and the stability of hedging | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-hedging%22%20in%3Abody) |
+| `thm:adapted-wasserstein-semimartingale` The adapted Wasserstein distance between continuous semimartingales | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-semimartingale%22%20in%3Abody) |
 | `thm:adaptive-sobolev-drift-lower-bound` Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadaptive-sobolev-drift-lower-bound%22%20in%3Abody) |
 | `thm:additive-premium-principles` Monotone premium principles additive for independent risks are mixtures of entropic ones | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadditive-premium-principles%22%20in%3Abody) |
 | `thm:affine-diffusion-canonical` Affine diffusions on the canonical state space (Duffie-Filipović-Schachermayer) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-diffusion-canonical%22%20in%3Abody) |
@@ -7761,6 +7783,7 @@ graph TD
 | `thm:bailout-negligible-with-contagion` A bounded bailout budget in an interconnected economy | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abailout-negligible-with-contagion%22%20in%3Abody) |
 | `thm:barrier-lookback-closed-forms` The floating-strike lookback call in closed form | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-lookback-closed-forms%22%20in%3Abody) |
 | `thm:bass-flow-exponential-rate` Exponential rate of the Bass gradient flow | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abass-flow-exponential-rate%22%20in%3Abody) |
+| `thm:bass-martingale` The Bass martingale: the martingale with given marginals closest to Brownian motion | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abass-martingale%22%20in%3Abody) |
 | `thm:bates-cf` Bates European call pricing | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abates-cf%22%20in%3Abody) |
 | `thm:bayesian-dividend-threshold` Optimality of belief-dependent dividend thresholds | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abayesian-dividend-threshold%22%20in%3Abody) |
 | `thm:bid-ask-ftap` No arbitrage with bid and ask prices: consistent price systems | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abid-ask-ftap%22%20in%3Abody) |
@@ -7991,7 +8014,7 @@ graph TD
 | `thm:market-making-stationary-quotes` The stationary quotes of the Avellaneda-Stoikov market maker | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-making-stationary-quotes%22%20in%3Abody) |
 | `thm:markov-risk-dynamic-programming` Dynamic programming for nested Markov risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-risk-dynamic-programming%22%20in%3Abody) |
 | `thm:martingale-schrodinger-potentials` Integrable potentials of the martingale Schrödinger bridge | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-schrodinger-potentials%22%20in%3Abody) |
-| `thm:martingale-transport-duality` Duality of martingale optimal transport | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-duality%22%20in%3Abody) |
+| `thm:martingale-transport-stability` Stability of martingale optimal transport on the line | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-stability%22%20in%3Abody) |
 | `thm:matrix-reverse-holder-fails` No reverse Hölder inequality for matrix stochastic exponentials with BMO coefficients | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amatrix-reverse-holder-fails%22%20in%3Abody) |
 | `thm:maxmin-no-trade` A maxmin investor stays out exactly when a prior prices the asset fairly (Dow–Werlang) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amaxmin-no-trade%22%20in%3Abody) |
 | `thm:mean-field-additive-noise` Uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-field-additive-noise%22%20in%3Abody) |
@@ -8197,6 +8220,7 @@ graph TD
 | `thm:vix-future-bounds` VIX futures lie between forward volatility and forward variance | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avix-future-bounds%22%20in%3Abody) |
 | `thm:vwap-optimal-execution` With temporary impact relative to market volume, trading in proportion to volume is optimal | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Avwap-optimal-execution%22%20in%3Abody) |
 | `thm:weak-forward-flow-gaussian` A constant-coefficient weak forward flow is the initial law convolved with a Gaussian | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-forward-flow-gaussian%22%20in%3Abody) |
+| `thm:weak-transport-duality` Existence and duality for weak optimal transport | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aweak-transport-duality%22%20in%3Abody) |
 | `thm:widder-backward-heat` Widder's representation of positive solutions of the backward heat equation | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awidder-backward-heat%22%20in%3Abody) |
 | `thm:wing-expansion-density-tail` The wing of the smile from the tail of the density | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awing-expansion-density-tail%22%20in%3Abody) |
 | `thm:wishart-laplace-transform` Laplace transform of a Wishart process and its integral | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Awishart-laplace-transform%22%20in%3Abody) |

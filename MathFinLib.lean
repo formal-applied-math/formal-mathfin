@@ -71,6 +71,8 @@ public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
+public import MathFinLib.Probability.Laws.LinearGrowth
+public import MathFinLib.Probability.Laws.LinearGrowthApproximation
 public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
@@ -212,6 +214,7 @@ public import MathFinLib.Probability.Laws.ExponentialMGF
 public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.MartingaleTransport
 -- The drift of a process from its conditional rate, without Itô's formula
 public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements
@@ -1086,6 +1089,7 @@ public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Models.Bachelier.Completeness
 public import MathFinLib.Models.Bachelier.CorrelatedProduct
 public import MathFinLib.Models.BlackScholes.Chooser
+public import MathFinLib.Models.ModelFree.SemistaticDuality
 public import MathFinLib.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-
 -- order Breeden–Litzenberger, for any law with a finite mean); the call price is differentiable

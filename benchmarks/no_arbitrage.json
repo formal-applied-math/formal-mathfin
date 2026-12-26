@@ -2907,6 +2907,60 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-martingale-transport-duality",
+      "name": "Duality of Martingale Optimal Transport with Calls",
+      "description": "Let μ_0, ..., μ_n be laws on the reals with first moments, increasing in convex order: the laws that the call prices of the dates give. Let Φ be a payoff of the path with values in [-∞, ∞]. If Φ is lower semicontinuous and Φ(s) >= -C(1 + ‖s‖), the least value of E_Q Φ over the laws Q with these marginals under which the coordinates are a martingale in their own filtration is attained, and it equals the supremum of Σ ∫ u_i dμ_i over u_i that are affine plus finitely many calls and bounded continuous Δ_j(s_0, ..., s_j) with Σ u_i(s_i) + Σ Δ_j(s_0, ..., s_j)(s_{j+1} - s_j) <= Φ(s) for every path s. If Φ is upper semicontinuous and Φ(s) <= C(1 + ‖s‖), the greatest value is attained and equals the infimum over the superhedges.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SemistaticDuality\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.MartingaleTransport\n\ntheorem martingale_transport_duality {n : ℕ} {μ : Fin (n + 1) → ProbabilityMeasure ℝ}\n    (hμ : IsPeacock μ) {Φ : (Fin (n + 1) → ℝ) → EReal} {C : ℝ} :\n    (LowerSemicontinuous Φ → (∀ s, ((-(C * (1 + ‖s‖)) : ℝ) : EReal) ≤ Φ s) →\n      IsLeast ((fun P : ProcessLaw (Fin (n + 1)) ℝ ↦ erealIntegral P.toMeasure Φ) ''\n        ProcessLaw.martingaleLaws μ) (⨆ p ∈ subhedgePrices callPortfolios μ Φ, (p : EReal))) ∧\n    (UpperSemicontinuous Φ → (∀ s, Φ s ≤ ((C * (1 + ‖s‖) : ℝ) : EReal)) →\n      IsGreatest ((fun P : ProcessLaw (Fin (n + 1)) ℝ ↦ erealIntegral P.toMeasure Φ) ''\n        ProcessLaw.martingaleLaws μ) (⨅ p ∈ superhedgePrices callPortfolios μ Φ, (p : EReal))) :=\n  ⟨fun hΦ hC ↦ isLeast_erealIntegral_callPortfolios hμ hΦ hC,\n    fun hΦ hC ↦ isGreatest_erealIntegral_callPortfolios hμ hΦ hC⟩\n"
+      },
+      "metadata": {
+        "reference": "M. Beiglböck, P. Henry-Labordère and F. Penkner, Model-independent bounds for option prices: a mass transport approach, Finance and Stochastics 17 (2013), 477-501, Theorem 1 and Corollary 1.1",
+        "citations": [
+          {
+            "key": "BeiglbockHenryLaborderePenkner2013",
+            "locator": "Theorem 1, Corollary 1.1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. IsPeacock contains the first moments and the convex order; ‖s‖ is the maximum of the |s_i|, which is equivalent to their sum. The static claims are the span of cash, the asset and the calls, that is affine functions plus finite sums of calls (MartingaleTransport.mem_callPortfolios_iff). E_Q Φ is erealIntegral, the integral of the positive part minus that of the negative part, and the bound on Φ makes one of them finite. The proof is not the one of the source: M. Riesz's extension theorem along the hedges and the payoff gives a positive functional, Riesz-Markov-Kakutani represents it by a martingale law, and compactness of the martingale laws passes to semicontinuous payoffs. In the source the price today is a number and the marginals start at the first later date; here the law at date 0 is any law, and a point mass gives that case. Attainment of the best hedge is not claimed. Lives in MathFinLib/Models/ModelFree/SemistaticDuality.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
+      "id": "mf-martingale-transport-duality-vector",
+      "name": "Duality of Martingale Optimal Transport for Several Assets",
+      "description": "Let μ_0, ..., μ_n be laws with first moments on a finite-dimensional real normed space E, increasing in convex order, and let Φ : E^(n+1) -> [-∞, ∞] be lower semicontinuous with Φ(s) >= -C(1 + ‖s‖). The least value of E_Q Φ over the laws Q with these marginals under which the coordinates are a martingale in their own filtration is attained. It equals the supremum of Σ ∫ u_i dμ_i over continuous u_i of linear growth and bounded continuous Δ_j(s_0, ..., s_j) in the dual space with Σ u_i(s_i) + Σ Δ_j(s_0, ..., s_j)(s_{j+1} - s_j) <= Φ(s) for every path s.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.MartingaleTransport\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib MathFinLib.MartingaleTransport\n\ntheorem martingale_transport_duality_vector {n : ℕ} {E : Type*} [NormedAddCommGroup E]\n    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {μ : Fin (n + 1) → ProbabilityMeasure E} (hμ : IsPeacock μ)\n    {Φ : (Fin (n + 1) → E) → EReal} (hΦ : LowerSemicontinuous Φ) {C : ℝ}\n    (hC : ∀ s, ((-(C * (1 + ‖s‖)) : ℝ) : EReal) ≤ Φ s) :\n    IsLeast ((fun P : ProcessLaw (Fin (n + 1)) E ↦ erealIntegral P.toMeasure Φ) ''\n      ProcessLaw.martingaleLaws μ) (⨆ p ∈ subhedgePrices ⊤ μ Φ, (p : EReal)) :=\n  isLeast_erealIntegral_martingaleLaws hμ (isHedgingClass_top hμ.integrable_id) hΦ hC\n"
+      },
+      "metadata": {
+        "reference": "M. Beiglböck, P. Henry-Labordère and F. Penkner, Model-independent bounds for option prices: a mass transport approach, Finance and Stochastics 17 (2013), 477-501, Theorem 1 and Corollary 1.1",
+        "citations": [
+          {
+            "key": "BeiglbockHenryLaborderePenkner2013",
+            "locator": "Theorem 1, Corollary 1.1"
+          },
+          {
+            "key": "Zaev2015",
+            "locator": "abstract: duality for transport under linear constraints, martingales included"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. The first source treats one asset; the second proves a duality for transport under general linear constraints, martingales included, and was read in its abstract only. Here the price is a vector and the static claims are all continuous functions of linear growth of the price vector at one date. The Lean theorem allows any class of claims that satisfies IsHedgingClass: it contains cash, dominates 1 + ‖x‖, bounds the tails by claims whose prices tend to zero, and determines the marginals. The upper bound is MartingaleTransport.isGreatest_erealIntegral_martingaleLaws. Lives in MathFinLib/Probability/Martingales/MartingaleTransport.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

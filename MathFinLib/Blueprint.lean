@@ -478,6 +478,7 @@ import MathFinLib.Pricing.RobustAmericanPrice
 import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
@@ -1490,6 +1491,24 @@ attribute [blueprint "def:call-transform"
   the undiscounted prices of the calls on a variable with law $\rho$, and the stop-loss transform of
   a loss. It is meant for a law with a first moment. -/)]
   MathFinLib.callTransform
+
+attribute [blueprint "thm:martingale-transport-duality"
+  (title := "Duality of martingale optimal transport")
+  (uses := ["thm:strassen-martingale-kernel", "def:convex-order"])
+  (statement := /-- Let $\mu_0, \dots, \mu_n$ be laws on $\mathbb{R}$ with first moments,
+  increasing in convex order, and let $\Phi : \mathbb{R}^{n+1} \to [-\infty, \infty]$ be lower
+  semicontinuous with $\Phi(s) \ge -C(1 + \|s\|)$. The infimum of $E_Q \Phi$ over the laws $Q$
+  with marginals $\mu_i$ under which the coordinates are a martingale in their own filtration is
+  attained. It equals the supremum of $\sum_i \int u_i\,d\mu_i$ over functions $u_i$ that are
+  affine plus finitely many call payoffs for which there are bounded continuous
+  $\Delta_j(s_0, \dots, s_j)$ with
+  $\sum_i u_i(s_i) + \sum_j \Delta_j(s_0, \dots, s_j)(s_{j+1} - s_j) \le \Phi(s)$ everywhere.
+  For an upper semicontinuous $\Phi$ with $\Phi(s) \le C(1 + \|s\|)$ the supremum of $E_Q \Phi$
+  is attained and equals the infimum over the superhedges
+  (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`). The same holds for prices in a
+  finite-dimensional space with continuous $u_i$ of linear growth
+  (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`). -/)]
+  MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")
