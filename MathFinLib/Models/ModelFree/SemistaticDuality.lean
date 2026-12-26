@@ -14,9 +14,11 @@ public import MathFinLib.Probability.Martingales.MartingaleTransport
 /-!
 # Model-free price bounds and semistatic hedges with calls
 
-The calls quoted at the dates `0, …, n` give the law of the price at each date and nothing else. The
-lowest price of a path payoff over all martingale models that fit these quotes is then the supremum
-of the prices of its subhedges, and the highest one is the infimum of the prices of its superhedges.
+The calls quoted at the dates `0, …, n` give the law of the price at each date and nothing else. Let
+these laws have first moments and increase in convex order. The lowest price of a path payoff over
+all martingale models that fit the quotes is then the supremum of the prices of its subhedges, if
+the payoff is lower semicontinuous and at least `-C (1 + ‖s‖)`. The highest one is the infimum of
+the prices of its superhedges, if it is upper semicontinuous and at most `C (1 + ‖s‖)`.
 A hedge holds cash, the asset and finitely many calls of each date, and trades the asset between the
 dates.
 

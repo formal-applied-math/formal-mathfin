@@ -15,9 +15,11 @@ import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 /-!
 # Duality of martingale optimal transport
 
-Fix the law `μᵢ` of a price vector at each of the dates `0, …, n`. The least expectation of a path
-payoff over the martingale laws with these marginals is the supremum of the prices of the semistatic
-subhedges: a static claim at each date plus the gain of a trading strategy. M. Riesz's extension
+Fix the law `μᵢ` of a price vector at each of the dates `0, …, n`, with first moments and increasing
+in convex order. For a path payoff `Φ` that is lower semicontinuous and at least `-C (1 + ‖s‖)`, the
+least expectation over the martingale laws with these marginals is the supremum of the prices of the
+semistatic subhedges: a static claim at each date plus the gain of a trading strategy. The upper
+bound is for upper semicontinuous payoffs that are at most `C (1 + ‖s‖)`. M. Riesz's extension
 theorem along the test functions and a continuous payoff gives a positive functional, the
 Riesz-Markov-Kakutani theorem represents it by a martingale law, and compactness passes to lower
 semicontinuous payoffs.
