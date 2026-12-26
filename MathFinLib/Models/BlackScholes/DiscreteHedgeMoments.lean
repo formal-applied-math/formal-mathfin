@@ -7,7 +7,6 @@ module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.GirsanovDriver
-public import MathFinLib.Probability.Analysis.IndepFreezing
 public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Martingales.CondExpSquare
 
