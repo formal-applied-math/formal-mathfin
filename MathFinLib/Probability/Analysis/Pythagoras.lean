@@ -29,6 +29,7 @@ of `X` to a variable known to a σ-algebra `m` is the distance to `E[X | m]` plu
 * `integral_norm_add_sq_of_integral_inner_eq_zero`, `integral_add_sq_of_integral_mul_eq_zero`:
   `E‖a + b‖² = E‖a‖² + E‖b‖²` for orthogonal `a` and `b` in `L²`.
 * `integral_sq_sub_eq_add_condExp`: the case of the conditional expectation.
+* `lintegral_enorm_sub_sq_eq`: the bias-variance decomposition around the mean.
 
 ## References
 
@@ -43,7 +44,7 @@ Pythagorean theorem, orthogonal family, inner product space, conditional expecta
 @[expose] public section
 
 open MeasureTheory
-open scoped InnerProductSpace
+open scoped InnerProductSpace ENNReal
 
 namespace MathFinLib
 
@@ -99,5 +100,54 @@ theorem integral_sq_sub_eq_add_condExp [IsFiniteMeasure P] {m : MeasurableSpace 
       (sub_eq_zero.2 h3))
     exact integral_congr_ae (.of_forall fun ω ↦ by simp only [Pi.sub_apply, Pi.mul_apply]; ring)
   simpa using integral_add_sq_of_integral_mul_eq_zero (hX.sub hE) h2 h4
+
+/-- The mean squared distance from `x` is the squared distance from `x` to the mean plus the mean
+squared distance from the mean. -/
+theorem lintegral_enorm_sub_sq_eq [CompleteSpace E] [MeasurableSpace E]
+    (ρ : Measure E) [IsProbabilityMeasure ρ]
+    (hρ : Integrable id ρ) (x : E) :
+    ∫⁻ z, ‖x - z‖ₑ ^ 2 ∂ρ =
+      ‖x - ∫ z, z ∂ρ‖ₑ ^ 2 + ∫⁻ z, ‖z - ∫ y, y ∂ρ‖ₑ ^ 2 ∂ρ := by
+  have hρ' : Integrable (fun z : E ↦ z) ρ := hρ
+  set m := ∫ z, z ∂ρ with hm
+  have htop {f : E → E} (hf : AEStronglyMeasurable f ρ) (h : ¬MemLp f 2 ρ) :
+      ∫⁻ z, ‖f z‖ₑ ^ 2 ∂ρ = ∞ := by
+    by_contra hne
+    refine h ?_
+    rw [memLp_iff,
+      eLpNorm_lt_top_iff_lintegral_rpow_eNorm_lt_top two_ne_zero ENNReal.ofNat_ne_top hf]
+    simpa [lt_top_iff_ne_top] using hne
+  by_cases h2 : MemLp (fun z ↦ z - m) 2 ρ
+  · have h2x : MemLp (fun z ↦ x - z) 2 ρ :=
+      ((memLp_const (x - m)).sub h2).ae_eq (.of_forall fun z ↦ by simp)
+    have hsq {f : E → E} (hf : MemLp f 2 ρ) :
+        ∫⁻ z, ‖f z‖ₑ ^ 2 ∂ρ = ENNReal.ofReal (∫ z, ‖f z‖ ^ 2 ∂ρ) := by
+      rw [ofReal_integral_eq_lintegral_ofReal (hf.integrable_norm_pow two_ne_zero)
+        (.of_forall fun _ ↦ sq_nonneg _)]
+      simp only [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _)]
+    rw [hsq h2x, hsq h2, ← ofReal_norm (x - m), ← ENNReal.ofReal_pow (norm_nonneg _),
+      ← ENNReal.ofReal_add (sq_nonneg _)
+      (integral_nonneg fun _ ↦ sq_nonneg _)]
+    congr 1
+    have hi : Integrable (fun z ↦ z - m) ρ := hρ'.sub (integrable_const m)
+    have hin : Integrable (fun z ↦ 2 * inner ℝ (x - m) (z - m)) ρ :=
+      (hi.const_inner (x - m)).const_mul 2
+    have h0 : ∫ z, (z - m) ∂ρ = 0 := by
+      rw [integral_sub hρ' (integrable_const m), ← hm]
+      simp
+    calc ∫ z, ‖x - z‖ ^ 2 ∂ρ
+        = ∫ z, (‖x - m‖ ^ 2 - 2 * inner ℝ (x - m) (z - m) + ‖z - m‖ ^ 2) ∂ρ := by
+          refine integral_congr_ae (.of_forall fun z ↦ ?_)
+          simp only [← norm_sub_sq_real, sub_sub_sub_cancel_right]
+      _ = ‖x - m‖ ^ 2 + ∫ z, ‖z - m‖ ^ 2 ∂ρ := by
+          have h1 : Integrable (fun z ↦ ‖x - m‖ ^ 2 - 2 * inner ℝ (x - m) (z - m)) ρ :=
+            (integrable_const _).sub hin
+          rw [integral_add h1 (h2.integrable_norm_pow two_ne_zero),
+            integral_sub (integrable_const _) hin, integral_const_mul, integral_inner hi, h0]
+          simp
+  · have h2x : ¬MemLp (fun z ↦ x - z) 2 ρ := fun h ↦
+      h2 (((memLp_const (x - m)).sub h).ae_eq (.of_forall fun z ↦ by simp))
+    rw [htop (f := fun z ↦ x - z) (aestronglyMeasurable_const.sub hρ'.1) h2x,
+      htop (f := fun z ↦ z - m) (hρ'.1.sub aestronglyMeasurable_const) h2, add_top]
 
 end MathFinLib

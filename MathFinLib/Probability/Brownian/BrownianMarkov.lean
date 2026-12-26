@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, axknxla
 -/
 module
 
@@ -49,6 +49,8 @@ for every `𝓕ᵉ_{t₀}`-measurable `Y`. This is the simple Markov property at
 * `condExp_shift_eq_integral_gaussianLimit` — the Markov property in conditional-expectation
   form: given `𝓕ᵉ_{t₀}`, a functional of the past and the future increment path is
   integrated against `gaussianLimit` in its future argument.
+* `condExp_comp_add_brownian`: the value at an earlier time of a function of a known variable
+  plus the Brownian motion, as a Gaussian integral.
 * `isBrownianReal_iff`: the textbook definition of Brownian motion.
 
 ## References
@@ -152,5 +154,38 @@ theorem isBrownianReal_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure 
       filter_upwards [h0] with ω hω
       simp [hω]
     exact ⟨hind.isPreBrownianReal_of_hasLaw law, hc⟩
+
+/-- **The heat semigroup as a conditional expectation.** For `Y` known at time `s ≤ t`, the
+value at time `s` of `f (Y + W t)` is the average of `f (Y + W s + √(t - s) z)` over a standard
+normal `z`. -/
+theorem condExp_comp_add_brownian [IsProbabilityMeasure P] {W : ℝ≥0 → Ω → ℝ}
+    {ℱ : Filtration ℝ≥0 mΩ} (hW : IsFilteredPreBrownian W ℱ P) {s t : ℝ≥0} (hst : s ≤ t)
+    {Y : Ω → ℝ} (hY : Measurable[ℱ s] Y) {f : ℝ → ℝ} (hf : Measurable f)
+    (hi : Integrable (fun ω ↦ f (Y ω + W t ω)) P) :
+    P[fun ω ↦ f (Y ω + W t ω) | ℱ s] =ᵐ[P]
+      fun ω ↦ ∫ z, f (Y ω + W s ω + Real.sqrt (t - s) * z) ∂gaussianReal 0 1 := by
+  have hYW : Measurable[ℱ s] fun ω ↦ Y ω + W s ω := hY.add (hW.stronglyAdapted s).measurable
+  have hlaw := hW.toIsPreBrownianReal.hasLaw_sub t s
+  have he : (fun ω ↦ f (Y ω + W t ω)) = fun ω ↦ f ((Y ω + W s ω) + (W t - W s) ω) := by
+    funext ω
+    rw [Pi.sub_apply]
+    congr 1
+    ring
+  have hg : StronglyMeasurable fun p : ℝ × ℝ ↦ f (p.1 + p.2) :=
+    (hf.comp (measurable_fst.add measurable_snd)).stronglyMeasurable
+  have h := condExp_comp_prodMk_of_indep (P := P) (ℱ.le s) hYW hlaw.aemeasurable
+    (hW.indep s t hst) hg (he ▸ hi)
+  rw [he]
+  refine h.trans (Filter.Eventually.of_forall fun ω ↦ ?_)
+  have hv : (gaussianReal 0 1).map (Real.sqrt (t - s) * ·) = gaussianReal 0 (nndist t.1 s.1) := by
+    rw [gaussianReal_map_const_mul, mul_zero, mul_one]
+    congr 1
+    refine NNReal.eq ?_
+    have h' : (s : ℝ) ≤ t := hst
+    change Real.sqrt (t - s) ^ 2 = dist (t : ℝ) s
+    rw [Real.sq_sqrt (sub_nonneg.2 h'), Real.dist_eq, abs_of_nonneg (sub_nonneg.2 h')]
+  change ∫ y, f (Y ω + W s ω + y) ∂P.map (W t - W s) = _
+  have hfm : Measurable fun y ↦ f (Y ω + W s ω + y) := hf.comp (by fun_prop)
+  rw [hlaw.map_eq, ← hv, integral_map (by fun_prop) hfm.aestronglyMeasurable]
 
 end MathFinLib
