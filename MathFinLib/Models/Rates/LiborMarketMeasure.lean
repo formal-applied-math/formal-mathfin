@@ -116,7 +116,7 @@ theorem condExp_exp_wienerIntegralLp_sub {Ω : Type*} {m : MeasurableSpace Ω} {
   ring
 
 /-- Along a subsequence, a sequence converging in measure still converges in measure. -/
-private theorem tendstoInMeasure_comp {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
+theorem tendstoInMeasure_comp {Ω : Type*} {m : MeasurableSpace Ω} {μ : Measure Ω}
     {f : ℕ → Ω → ℝ} {g : Ω → ℝ} (h : TendstoInMeasure μ f atTop g) {ns : ℕ → ℕ}
     (hns : StrictMono ns) : TendstoInMeasure μ (fun i ↦ f (ns i)) atTop g :=
   fun ε hε ↦ (h ε hε).comp hns.tendsto_atTop

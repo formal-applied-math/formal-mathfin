@@ -36,6 +36,7 @@ Gronwall inequality for a singular kernel is needed. With `k` the difference of 
 
 ## Main results
 
+* `rpow_lintegral_mul_le`: Hölder's inequality for a weighted integral.
 * `IsVolterraSolution.ae_forall_eq_of_lipschitzWith`: pathwise uniqueness.
 * `exists_isVolterraSolution_of_isLipschitzCoeff`: existence, with all moments.
 
@@ -66,8 +67,9 @@ open scoped NNReal ENNReal
 
 /-! ### The estimate -/
 
-/-- Hölder's inequality for a weighted integral. -/
-private lemma rpow_lintegral_mul_le {ν : Measure ℝ≥0} {w f : ℝ≥0 → ℝ≥0∞} (hw : Measurable w)
+/-- **Hölder's inequality for a weighted integral**: `(∫ w f)^q ≤ (∫ w)^(q − 1) ∫ w f^q` for
+`q ≥ 1`. -/
+theorem rpow_lintegral_mul_le {ν : Measure ℝ≥0} {w f : ℝ≥0 → ℝ≥0∞} (hw : Measurable w)
     (hf : Measurable f) {q : ℝ} (hq : 1 ≤ q) :
     (∫⁻ s, w s * f s ∂ν) ^ q ≤ (∫⁻ s, w s ∂ν) ^ (q - 1) * ∫⁻ s, w s * f s ^ q ∂ν := by
   have h := rpow_lintegral_le_measure_univ_rpow_mul (ν.withDensity w) f hq

@@ -45,7 +45,8 @@ the values of all the drivers on the dyadic grids of `[0,T]`.
 * `iSup_cylinderSigma_eq_jointNatFiltration`: countable generation of `𝒢_T`.
 * `memLp_exp_mul_sum`: square integrability of the exponential of a finite sum.
 * `setIntegral_eq_zero_of_orthogonal_exp_linear`: totality of the exponentials of any family of
-  measurable random variables.
+  measurable random variables; `setIntegral_eq_zero_of_orthogonal_exp_fintype` is the case of
+  finitely many.
 * `eq_zero_of_orthogonal_prod_stepDoleans`: totality for the joint filtration.
 
 ## References
@@ -256,7 +257,7 @@ lemma memLp_exp_mul_sum [IsFiniteMeasure μ] {ι : Type*} {X : ι → Ω → ℝ
     exact (haS (2 * c)).integrable_mul (ihS (2 * c))
 
 /-- `setIntegral_eq_zero_of_orthogonal_exp_linear` for finitely many variables. -/
-private theorem setIntegral_eq_zero_of_orthogonal_exp_fintype [IsFiniteMeasure μ] {ι : Type*}
+theorem setIntegral_eq_zero_of_orthogonal_exp_fintype [IsFiniteMeasure μ] {ι : Type*}
     [Fintype ι] {X : ι → Ω → ℝ} (hXm : ∀ i, Measurable (X i))
     (hexp : ∀ lam : ι → ℝ, MemLp (fun ω ↦ Real.exp (∑ i, lam i * X i ω)) 2 μ)
     {f : Ω → ℝ} (hfL2 : MemLp f 2 μ)

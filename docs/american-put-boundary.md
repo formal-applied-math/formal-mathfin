@@ -170,7 +170,9 @@ The proof combines the canonical stopping price with late-maturity estimates.
 In the market interpretation, the traded stock reinvests dividends. The put payoff evaluates
 the ex-dividend spot by multiplying the traded stock by `exp (-q * t)`. The completed Brownian
 measure is a pricing measure for that market, and the market's American price equals the
-stopping value. The market boundary therefore satisfies the same theorem.
+stopping value. The market boundary therefore satisfies the same theorem. Without dividends,
+`americanPrice_market_dividendPutSolution` says that the put in `BlackScholes.market`, at any
+physical drift, is priced by the same classical solution.
 [`Boundary/MarketStatement.lean`](../MathFinLib/Models/BlackScholes/American/Hypertranscendence/Boundary/MarketStatement.lean)
 
 The first spectral singularity and its large-time expansion have antecedents in
