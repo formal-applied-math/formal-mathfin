@@ -283,13 +283,16 @@ issues of their own, one for each area.
 ## Transport and the stability of model-free bounds (2026-12-26)
 
 The duality for marginals at several dates (`thm:martingale-transport-duality`) gives the price
-bounds when the calls are known exactly. Four planned results say what happens around it. An arrow
+bounds when the calls are known exactly. Five planned results say what happens around it. An arrow
 means that the second result is proved with the first.
 
 * Slightly wrong call prices: `thm:martingale-transport-stability`, on the line. In two or more
   dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
-* A slightly wrong model: `thm:adapted-wasserstein-hedging`, a distance between laws of price paths
-  that respects what is known at each date.
+* A slightly wrong model: `thm:adapted-wasserstein-hedging` →
+  `thm:adapted-wasserstein-semimartingale`, a distance between laws of price paths that respects
+  what is known at each date. The first adds up the differences of the prices, so its bound gets
+  worse with more trading dates. The second compares martingale parts by their quadratic variation
+  and holds in continuous time.
 * Costs that depend on the conditional law of the next price: `thm:weak-transport-duality` →
   `thm:bass-martingale`, the martingale with given laws at two dates that is closest to Brownian
   motion.
