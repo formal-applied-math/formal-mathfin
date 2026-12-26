@@ -35,7 +35,8 @@ IMAGE_PATHS = (
     "MathFinLib", "MathFinLib.lean", "MathFinLibExamples", "MathFinLibExamples.lean",
     "MathFinLibTest", "MathFinLibTest.lean", "MathFinLibFrontier", "MathFinLibFrontier.lean",
     "MathFinLibTools", "Palomar", "Catedra", "lakefile.lean", "lake-manifest.json",
-    "lean-toolchain", "docker/Dockerfile.verify", "pyproject.toml", "mathfinlib.toml",
+    "lean-toolchain", "docker/Dockerfile.verify", ".dockerignore", "pyproject.toml", "mathfinlib.toml",
+    "tools", "benchmarks",
 )
 
 
@@ -70,6 +71,8 @@ def comparator_entries(root: Path = REPO) -> list[dict[str, str]]:
         cfg = json.loads(text)
         challenge, solution = cfg["challenge_module"], cfg["solution_module"]
         if not library.module_path(solution, root).is_file():
+            if not challenge.startswith("MathFinLibFrontier.") or not library.module_path(challenge, root).is_file():
+                raise FileNotFoundError(f"{path.relative_to(root)}: no solution module {solution}")
             print(f"{path.relative_to(root)}: no solution yet ({solution})", file=sys.stderr)
             continue
         modules = closure([challenge, solution], root)

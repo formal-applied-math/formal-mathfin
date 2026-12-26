@@ -9,8 +9,6 @@ import subprocess
 from tools.verify import blueprint_issues as bi
 from . import solve, verifier, workspace
 
-ROOM = 4.0  # USD an accepted result may still spend on a conflict, whatever its limit was
-
 
 def newest() -> str:
     """The last commit of main whose build passed."""
@@ -58,7 +56,7 @@ def move(root: Path, state: dict, base: str) -> None:
              "\nResolve each so that what main gained and what you added both stand. A count in a text counts the whole.")
     solve.save(root, state, base=base, context=str(context), container=solve.fresh(state["issue"]),
                moves=state.get("moves", 0) + 1, before=dict(checks=state["checks"], readings=state["readings"]),
-               limit_usd=max(state["limit_usd"], state["usd"] + ROOM), phase="check" if clashes == [] else "work",
+               phase="check" if clashes == [] else "work",
                note=f"main moved to {base[:8]}, " + (
                    "no conflict" if clashes == [] else "conflicts in " + (", ".join(clashes or []) or "every file")),
                news=(f"Your change was accepted on {old[:12]}. Main has moved to {base[:12]} since, and this checkout is now that "

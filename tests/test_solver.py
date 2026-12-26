@@ -121,8 +121,10 @@ def test_an_issue_is_settled_when_it_is_closed_or_a_pull_request_will_close_it(m
     """A merged pull request is no longer open, so the issue itself has to be asked too."""
     pulls = [dict(number=924, body="Closes #873"), dict(number=930, body="Refs #891")]
     monkeypatch.setattr(solve.subprocess, "check_output", lambda cmd, **k: json.dumps(
-        dict(state="CLOSED" if cmd[3] == "890" else "OPEN") if cmd[1] == "issue" else pulls))
+        dict(state="CLOSED" if cmd[3] == "890" else "OPEN", assignees=[],
+             author=dict(login="other" if cmd[3] == "892" else pick.MAINTAINER)) if cmd[1] == "issue" else pulls))
     assert [solve.settled(n) for n in (873, 890, 891)] == ["closed by #924", "the issue is closed", ""]
+    assert "opened by the maintainer" in solve.settled(892)
 
 
 @pytest.mark.parametrize("pull, wrong", [("", "missing"), ("only a title", "missing"), ("t" * 101 + "\nbody", "at most 100"),
@@ -186,7 +188,7 @@ def events(calls=1, tool="Read", **result):
 
 def test_a_turn_counts_only_when_it_ran_and_answered():
     done = client.receipt(events(), 0)
-    assert (done["state"], done["report"], done["commands"], done["cost_usd"]) == ("turn_completed", "Proved it.", 1, 0.1235)
+    assert (done["state"], done["report"], done["commands"], done["cost_usd"]) == ("turn_completed", "Proved it.", 1, 0.12345)
     assert json.loads(client.receipt(events(structured_output=dict(delivers="all")), 0)["report"]) == dict(delivers="all")
     for broken in (events(calls=0), events(result=""), events(tool="StructuredOutput"), "", '{"cut'):
         assert client.receipt(broken, 0)["state"] == "failed"
@@ -243,12 +245,13 @@ def test_the_picker_offers_open_unclaimed_issues_that_stand_on_proved_nodes():
 
 
 def test_the_picker_never_takes_an_issue_a_stranger_opened(monkeypatch):
-    rows = [dict(number=n, assignees=[], author=dict(login=who)) for n, who in ((1, pick.MAINTAINER), (2, "somebody"))]
-    monkeypatch.setattr(pick.subprocess, "check_output", lambda *a, **k: json.dumps(rows))
-    monkeypatch.setattr(bi, "fetch_issues", lambda: [])
+    rows = [bi._issue(dict(number=n, title="x", state="open", author=author, assigned=assigned))
+            for n, author, assigned in ((1, pick.MAINTAINER, False), (2, "somebody", False),
+                                        (501, pick.MAINTAINER, True), (502, "", False))]
+    monkeypatch.setattr(bi, "fetch_issues", lambda: rows)
     monkeypatch.setattr(bi, "load_nodes", lambda: {})
     monkeypatch.setattr(pick, "ready", lambda issues, nodes, away: away)
-    assert pick.free() == {2}
+    assert pick.free() == {2, 501, 502}
 
 
 def test_the_lab_shows_what_was_said_and_nothing_private(tmp_path):

@@ -1,0 +1,26 @@
+name: Check the main revision for publication
+description: Return the checked-out main revision once its own push build succeeds
+outputs:
+  revision:
+    description: Verified commit to publish
+    value: ${{ steps.build.outputs.revision }}
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        revision=$(git rev-parse HEAD)
+        verdict=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow build.yml --branch main \
+          --event push --commit "$revision" --limit 1 --json conclusion --jq '.[0].conclusion // empty')
+        if [[ "$verdict" != success ]]; then
+          echo "Waiting for a successful main build of $revision."
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            exit 1
+          fi
+          exit 0
+        fi
+        echo "revision=$revision" >> "$GITHUB_OUTPUT"

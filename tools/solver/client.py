@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -60,8 +61,11 @@ def receipt(events: str, exit_code: int) -> dict:
         raise RuntimeError(f"This session ran on {', '.join(other)}, which nobody asked for")
     said = last.get("structured_output")
     said = json.dumps(said, ensure_ascii=False) if said is not None else (last.get("result") or "").strip()
+    cost = last.get("total_cost_usd")
+    if not isinstance(cost, (int, float)) or not math.isfinite(cost) or cost < 0:
+        cost = None
     out = dict(state="turn_completed", exit_code=exit_code, commands=calls, report=said,
-               cost_usd=round(last.get("total_cost_usd") or 0, 4))
+               cost_usd=cost)
     if exit_code in (124, 137):
         return out | dict(state="timeout")
     if not exit_code and len(results) == 1 and not last.get("is_error") and said and calls:

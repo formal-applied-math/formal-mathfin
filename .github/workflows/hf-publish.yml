@@ -10,58 +10,64 @@ name: hf-publish
 # Publish the table, card and sources in one Hub commit so a failed upload
 # cannot leave a mixture of source revisions.
 #
-# Deliberately push-to-main only (never pull_request): the job carries a
-# write secret and publishes externally.
-
+# Reconcile the current main after its push build passes. Runs can finish out
+# of order, so each publisher checks the current revision inside the queue.
 on:
-  push:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
     branches: [main]
-    paths:
-      - 'benchmarks/**'
-      - 'MathFinLib/**'
-      - 'MathFinLib.lean'
-      - 'lean-toolchain'
-      - 'lakefile.lean'
-      - 'lake-manifest.json'
-      - 'LICENSE'
-      - 'CITATION.cff'
-      - 'docs/references.bib'
-      - 'tools/verify/hf_dataset.py'
-      - '.github/workflows/hf-publish.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: hf-publish
-  cancel-in-progress: true
+  actions: read
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.event == 'push' && github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    concurrency:
+      group: hf-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Require a successful push build of the checked-out main
+        id: verified
+        uses: ./.github/actions/verified-main
 
       - name: Stage the theorem table and the matching Lean sources
+        if: steps.verified.outputs.revision != ''
+        env:
+          REVISION: ${{ steps.verified.outputs.revision }}
         shell: bash
         run: |
-          python3 -m tools.verify.hf_dataset --out dist/hf --source-commit "$GITHUB_SHA"
-          git archive "$GITHUB_SHA" MathFinLib MathFinLib.lean lean-toolchain lakefile.lean \
+          python3 -m tools.verify.hf_dataset --out dist/hf --source-commit "$REVISION"
+          git archive "$REVISION" MathFinLib MathFinLib.lean lean-toolchain lakefile.lean \
             lake-manifest.json LICENSE CITATION.cff docs/references.bib | tar -xf - -C dist/hf
 
       - name: Upload to Hugging Face
+        if: steps.verified.outputs.revision != ''
         env:
+          REVISION: ${{ steps.verified.outputs.revision }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
           pip install --quiet huggingface_hub
           python3 - <<'EOF'
           import os
+          import re
+          import subprocess
           from pathlib import Path
 
-          from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi
+          from huggingface_hub import CommitOperationAdd, CommitOperationDelete, HfApi, hf_hub_download
 
           from tools.verify.migrate_mathfinlib import LEGACY_HUB_FILES, MOVES
 
@@ -69,6 +75,21 @@ jobs:
           repo_id = "formal-applied-math/mathfinlib-theorems"
           parent = api.repo_info(repo_id, repo_type="dataset", revision="main").sha
           remote_files = api.list_repo_files(repo_id, repo_type="dataset", revision=parent)
+          # Compare with the last published tree. A green docs-only commit can
+          # therefore deliver data changed by a previous unsuccessful build.
+          if os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch" and "README.md" in remote_files:
+              card = hf_hub_download(repo_id, "README.md", repo_type="dataset", revision=parent)
+              match = re.search(r"github\.com/formal-applied-math/mathfinlib/tree/([0-9a-f]{40})\b",
+                                Path(card).read_text(encoding="utf-8"))
+              if match:
+                  inputs = ["benchmarks", "MathFinLib", "MathFinLib.lean", "lean-toolchain",
+                            "lakefile.lean", "lake-manifest.json", "LICENSE", "CITATION.cff",
+                            "docs/references.bib", "docs/subjects.toml", "docs/taxonomy.toml",
+                            "tools/verify", ".github/workflows/hf-publish.yml"]
+                  diff = subprocess.run(["git", "diff", "--quiet", match[1], "HEAD", "--", *inputs])
+                  if diff.returncode == 0:
+                      print("The Hub already holds these verified inputs.")
+                      raise SystemExit(0)
           root = Path("dist/hf")
           files = {path.relative_to(root).as_posix(): path
                    for path in sorted(root.rglob("*")) if path.is_file()}
@@ -93,7 +114,7 @@ jobs:
               parent_commit=parent,
               operations=operations,
               commit_message="ci: refresh theorem table and Lean sources",
-              commit_description=f"GitHub source commit: {os.environ['GITHUB_SHA']}",
+              commit_description=f"GitHub source commit: {os.environ['REVISION']}",
           )
           print(f"Published {commit.commit_url}")
           EOF

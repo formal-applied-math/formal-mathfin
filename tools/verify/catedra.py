@@ -51,11 +51,14 @@ from pathlib import Path
 
 from . import blueprint_issues as bi
 from . import research_problems as rp
+from .library import module_path
 
 CHAIRS = ("scout", "formalizer", "referee", "prover", "disprover", "builder")
 VERDICTS = frozenset({"faithful", "faithful_with_narrowing", "not_faithful"})
 FRONTIER = Path("MathFinLibFrontier")
 COMPARATOR = Path("comparator")
+# These two solved records predate the archived Challenge/Solution convention.
+PRE_COMPARATOR_SOLUTIONS = {"MF-OP-006", "MF-OP-007"}
 ATTEMPTS = Path("docs/research-problems/attempts.jsonl")
 # statement: a Lean statement drafted; verdict: a Referee judgment; plan: a lemma plan;
 # proof: a kernel-checked proof; partial: a conditional theorem or a reduction; numerics: a
@@ -338,6 +341,25 @@ def ready_issues() -> list[dict]:
     return json.loads(out)
 
 
+def solved_comparator_problems(rid: str, comparator: Path) -> list[str]:
+    """A solved catalogue problem must still appear in the comparator matrix."""
+    path = comparator / f"{rid}.json"
+    if not path.is_file():
+        return [] if rid in PRE_COMPARATOR_SOLUTIONS else [f"{rid}: solved, but missing {path}"]
+    cfg = json.loads(path.read_text(encoding="utf-8"))
+    errors = []
+    for key, suffix in (("challenge_module", "Challenge"), ("solution_module", "Solution")):
+        name = f"Catedra.{rid.replace('-', '_')}.{suffix}"
+        if cfg.get(key) != name or not module_path(name, comparator.parent).is_file():
+            errors.append(f"{rid}: the comparator needs the archived {suffix} at {name}")
+    if not cfg.get("theorem_names"):
+        errors.append(f"{rid}: the comparator names no theorem")
+    allowed = {"propext", "Quot.sound", "Classical.choice"}
+    if "permitted_axioms" not in cfg or set(cfg["permitted_axioms"]) - allowed:
+        errors.append(f"{rid}: the comparator must restrict the permitted axioms")
+    return errors
+
+
 def problems(records: list[dict], root: Path = FRONTIER,
              comparator: Path = COMPARATOR) -> list[str]:
     """What is wrong with the records' cátedra fields, as messages."""
@@ -356,6 +378,8 @@ def problems(records: list[dict], root: Path = FRONTIER,
                                 or not ref.get("date")):
             out.append(f"{rid}: review.referee needs a verdict in {sorted(VERDICTS)}, "
                        "a date and a comment URL")
+        if ls["status"] == "proved":
+            out.extend(solved_comparator_problems(rid, comparator))
         if ls["status"] != "stated":
             if pin:
                 out.append(f"{rid}: pinned, but the lean status is {ls['status']}")

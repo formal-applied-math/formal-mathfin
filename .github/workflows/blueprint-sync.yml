@@ -3,7 +3,7 @@ name: blueprint-sync
 # The blueprint and the issue tracker stay connected (tools/verify/blueprint_issues.py).
 # The link lives in each issue's body (`Blueprint: <node label>`), so it can break without
 # a push: an issue opened without a node, a node's last open issue closed. This workflow
-# checks on every issue event and nightly; build.yml checks on every push. On an issue
+# checks on issue events, pushes to main and nightly. build.yml checks pull requests. On an issue
 # event the bot leaves one comment on that issue naming what is missing, and edits the
 # same comment once it is fixed; it says nothing while an open pull request adds the node.
 # It also writes the issue's area:/family: labels, derived from the nodes it names and
@@ -15,9 +15,6 @@ on:
   # A merge that moves a node changes the labels of the issues naming it.
   push:
     branches: [main]
-    paths:
-      - docs/blueprint_nodes.json
-      - docs/blueprint_frontier.toml
   schedule:
     - cron: "17 6 * * *"
   workflow_dispatch:
@@ -25,6 +22,7 @@ on:
 permissions:
   contents: read
   issues: write
+  pull-requests: read
 
 concurrency:
   group: blueprint-sync-${{ github.event.issue.number || 'all' }}
@@ -53,5 +51,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           python3 -m tools.verify.blueprint_issues labels --apply
           python3 -m tools.verify.blueprint_issues check | tee -a "$GITHUB_STEP_SUMMARY"

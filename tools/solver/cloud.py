@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -147,10 +148,17 @@ def follow(root: Path, state: dict) -> None:
 def draft(root: Path, state: dict) -> str:
     """Push the change as one commit, and open the draft or bring it up to date. The commit that GitHub now builds."""
     title, body = land.words(root, state)
+    if run_id := os.environ.get("GITHUB_RUN_ID"):
+        body += f"\n\n[Solver run](https://github.com/{bi.REPO}/actions/runs/{run_id})"
     tree, env = root / "pull", write_token()
-    subprocess.run(["git", "-c", "credential.helper=!gh auth git-credential", "push", "--quiet", "--force",
-                    f"https://github.com/{bi.REPO}.git", f"HEAD:refs/heads/{state['branch']}"], cwd=tree, check=True,
+    ref = f"refs/heads/{state['branch']}"
+    sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tree, timeout=30).decode().strip()
+    # The first push creates the branch. Only replace a revision this run published itself.
+    subprocess.run(["git", "-c", "credential.helper=!gh auth git-credential", "push", "--quiet",
+                    f"--force-with-lease={ref}:{state.get('published_head', '')}",
+                    f"https://github.com/{bi.REPO}.git", f"HEAD:{ref}"], cwd=tree, check=True,
                    timeout=600, env=env)
+    solve.save(root, state, published_head=sha)
     if state.get("pull"):
         subprocess.run(["gh", "api", "--silent", "-X", "PATCH", f"repos/{bi.REPO}/pulls/{state['pull'].rpartition('/')[2]}",
                         "-f", f"title={title}", "-f", f"body={body}"], check=True, timeout=300, env=env)
@@ -159,7 +167,7 @@ def draft(root: Path, state: dict) -> str:
             ["gh", "pr", "create", "--draft", "--repo", bi.REPO, "--base", "main", "--head", state["branch"], "--title",
              title, "--body-file", "-"], input=body.encode(), timeout=300, env=env).decode().strip()
         solve.save(root, state, pull=url, note=f"draft {url}")
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=tree, timeout=30).decode().strip()
+    return sha
 
 
 def built(sha: str, minutes: int = 60) -> str:
@@ -173,7 +181,10 @@ def built(sha: str, minutes: int = 60) -> str:
                  "databaseId,name,status,conclusion"], timeout=120))
         except subprocess.SubprocessError:
             continue  # GitHub is out of reach for a moment
-        if bad := [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("success", "skipped", "neutral")]:
+        finished = [r for r in runs if r["status"] == "completed"]
+        bad = [r for r in finished if r["conclusion"] not in ("success", "skipped", "neutral")
+               or (r["name"] == "build" and r["conclusion"] != "success")]
+        if bad:
             log = subprocess.run(["gh", "run", "view", str(bad[0]["databaseId"]), "--repo", bi.REPO, "--log-failed"],
                                  capture_output=True, timeout=300).stdout.decode(errors="replace")
             lines = [x.split("\t")[-1].partition(" ")[2] for x in log.splitlines()]
@@ -233,22 +244,27 @@ def deliver(root: Path, state: dict, word: str) -> str:
 
 def work(root: Path, state: dict, minutes: float) -> str:
     """The whole way of one issue. It ends with a green draft, or with a report that says why not."""
-    end, limit, seen, idle = time.time() + 60 * minutes, state["limit_usd"] - solve.HANDOVER, set(), 0
+    end, seen, idle = time.time() + 60 * minutes, set(), 0
     state.update(phase="statement", pending=f"{state['pending']}\n{STATEMENT}\n")
     while True:
+        remaining = solve.remaining_usd(state)
+        if remaining <= 0:
+            return "exhausted"
         if state["phase"] != "check":
-            if time.time() > end or state["usd"] >= limit or state["checks"] >= CHECKS or state["readings"] >= READINGS:
+            if time.time() > end or remaining <= solve.HANDOVER or state["checks"] >= CHECKS or state["readings"] >= READINGS:
                 state["pending"] = ("Stop the work now. Update REPORT.md for whoever continues: what is proved, what is left, "
                                     "what you tried and why it failed.")
                 room(root, state)
-                timed(state, "agent", solve.turn, root, state, state["usd"] + solve.HANDOVER, 600)
+                timed(state, "agent", solve.turn, root, state, min(remaining, solve.HANDOVER), 600)
                 return "exhausted"
             room(root, state)
-            timed(state, "agent", solve.turn, root, state, limit, max(60, end - time.time()))
+            timed(state, "agent", solve.turn, root, state, remaining - solve.HANDOVER, max(60, end - time.time()))
             idle = 0 if ran(root, state) else idle + 1
             if idle == 3:
                 raise RuntimeError("Three turns in a row did no work. The client or the provider is at fault")
         word = solve.ending(root)
+        if word != "blocked" and solve.remaining_usd(state) <= 0:
+            return "exhausted"
         if state["phase"] == "statement" and not word:
             if (root / "src" / DRAFT).is_file():
                 verdict = timed(state, "reader", statement, root, state)
@@ -383,6 +399,8 @@ def main() -> int:
     cli.add_argument("--minutes", type=float, default=100.0, help="when to stop proving and hand over")
     cli.add_argument("--replay", metavar="COMMIT", help="run the gates on a merged change instead, without a model")
     args = cli.parse_args()
+    if not math.isfinite(args.usd) or args.usd <= 0:
+        cli.error("--usd must be a finite positive amount")
     verifier.equipped()
     home = args.home.resolve()
     home.mkdir(parents=True, exist_ok=True)

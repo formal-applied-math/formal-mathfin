@@ -52,8 +52,10 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tomllib
 from dataclasses import dataclass, field
+from functools import cache
 from pathlib import Path
 
 from . import taxonomy
@@ -106,6 +108,8 @@ class Issue:
     body: str
     is_pr: bool = False
     nodes: list[str] = field(default_factory=list)
+    author: str = ""
+    assigned: bool = False
 
     def __post_init__(self) -> None:
         self.nodes = named_nodes(self.body)
@@ -283,7 +287,7 @@ def fetch_issue(repo: str, number: int) -> list[Issue]:
 
 
 _FIELDS = ("{number, title, state, body, labels: [.labels[].name], "
-           "is_pr: (.pull_request != null)}")
+           "is_pr: (.pull_request != null), author: .user.login, assigned: (.assignees | length > 0)}")
 
 
 def _fetch(*args: str) -> list[Issue]:
@@ -296,7 +300,7 @@ def _fetch(*args: str) -> list[Issue]:
 def _issue(r: dict) -> Issue:
     return Issue(number=r["number"], title=r["title"], state=r["state"],
                  labels=frozenset(r.get("labels", ())), body=r.get("body") or "",
-                 is_pr=r.get("is_pr", False))
+                 is_pr=r.get("is_pr", False), author=r.get("author") or "", assigned=r.get("assigned", False))
 
 
 def load_issues(path: str | Path) -> list[Issue]:
@@ -400,7 +404,7 @@ def check(issues: list[Issue], nodes: dict[str, Node],
             if label not in nodes:
                 if i.is_pr and i.state == "open" and i.number != own_pr:
                     continue  # a node the PR itself adds: its own build checks it on its branch
-                if i.state == "open" and waits_for_pr(i, nodes, planned):
+                if not i.is_pr and i.state == "open" and waits_for_pr(i, nodes, planned):
                     continue  # the node reaches this tree when that pull request merges
                 problems.append(Problem(
                     f"#{i.number} names `{label}`, which is not a blueprint node", i.number))
@@ -459,28 +463,39 @@ def comment_body(issue: Issue, problems: list[Problem]) -> str:
 
 
 def planned_in_open_prs(repo: str) -> set[str]:
-    """The labels that the open pull requests' frontier files plan. An issue may be opened next to
-    the pull request that adds its node; the node reaches main when that merges."""
-    numbers = subprocess.run(
-        ["gh", "api", "--paginate", f"repos/{repo}/pulls?state=open&per_page=100", "--jq",
-         ".[].number"], check=True, capture_output=True, text=True).stdout.split()
-    out: set[str] = set()
-    for n in numbers:
-        got = subprocess.run(
-            ["gh", "api", "-H", "Accept: application/vnd.github.raw+json",
-             f"repos/{repo}/contents/{FRONTIER_TOML}?ref=refs/pull/{n}/head"],
-            capture_output=True, text=True)
-        if got.returncode == 0:
-            out |= frontier_labels(got.stdout)
-    return out
+    """New frontier and proved labels in open PRs against main, relative to each merge base."""
+    def api(*args: str) -> str:
+        return subprocess.run(["gh", "api", *args], check=True, capture_output=True, text=True).stdout
+
+    @cache
+    def labels_at(revision: str) -> set[str]:
+        def raw(path: Path) -> str:
+            return api("-H", "Accept: application/vnd.github.raw+json",
+                       f"repos/{repo}/contents/{path}?ref={revision}")
+        compiled = json.loads(raw(NODES_JSON))
+        return {n["label"] for n in compiled} | frontier_labels(raw(FRONTIER_TOML))
+
+    refs = api("--paginate", f"repos/{repo}/pulls?state=open&base=main&per_page=100",
+               "--jq", ".[] | [.base.sha, .head.sha] | @tsv")
+    added: set[str] = set()
+    for row in refs.splitlines():
+        base, head = row.split("\t")
+        try:
+            common = api(f"repos/{repo}/compare/{base}...{head}?per_page=1",
+                         "--jq", ".merge_base_commit.sha").strip()
+            added.update(labels_at(head) - labels_at(common))
+        except (ValueError, KeyError, TypeError):
+            print(f"Ignoring incomplete blueprint data on the PR at {head}.", file=sys.stderr)
+        except subprocess.CalledProcessError as exc:
+            if "HTTP 404" not in (exc.stderr or ""):
+                raise
+            print(f"No comparable blueprint files on the PR at {head}.", file=sys.stderr)
+    return added
 
 
 def frontier_labels(text: str) -> set[str]:
-    """The node labels of a frontier file; none when the text is not one."""
-    try:
-        return {n["label"] for n in tomllib.loads(text).get("node", []) if "label" in n}
-    except (tomllib.TOMLDecodeError, TypeError):
-        return set()
+    """The node labels in a comparable frontier snapshot."""
+    return {n["label"] for n in tomllib.loads(text).get("node", [])}
 
 
 def waits_for_pr(issue: Issue, nodes: dict[str, Node], planned: set[str]) -> bool:

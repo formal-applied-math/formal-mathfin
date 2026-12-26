@@ -11,8 +11,10 @@ it has not tried. Name one yourself with `gh workflow run solver.yml -f issue=60
 4. **Draft.** The pull request goes up. Its own build judges it on another machine, under a workflow the agent cannot
    change, while the reader compares the result with the issue. What either finds goes back to the session.
 
-The run's page gives the outcome, the cost and where the time went. It keeps no transcript, because it is public. It spends
-at most 10 USD, on Claude Sonnet only: a session that ran on another model stops the run. You merge, or nobody does.
+Each draft links to the workflow run with its outcome, estimated cost and elapsed time. The default budget
+is 10 USD across the author and readers. Each call receives the remaining allowance for its work.
+The CLI checks estimated spend between responses, so the last response can exceed the allowance.
+Only the maintainer merges a draft. [CLI budget and resume behavior](https://code.claude.com/docs/en/cli-reference)
 
 ```bash
 python3 -m tools.solver.pick        # the issues it could take now, best first

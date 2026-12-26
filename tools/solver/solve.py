@@ -102,6 +102,11 @@ def start(root: Path, number: int, base: str, cfg: dict) -> dict:
     return state
 
 
+def remaining_usd(state: dict) -> float:
+    """Unspent estimate across the resumed author session and the separate readers."""
+    return max(0.0, state["limit_usd"] - state["usd"] - state["reader_usd"])
+
+
 def command(root: Path, state: dict, limit: float) -> list[str]:
     """File tools on the checkout and the container's shell."""
     src = root / "src"
@@ -109,7 +114,7 @@ def command(root: Path, state: dict, limit: float) -> list[str]:
                  env=dict(SHELL_LOG=str(root / "shell.log")))
     return [*client.command(state["author"], [src, root / "tools", Path(state["context"])], edit=src,
                             closed=(".git", ".claude", "tools", "tests", ".github"), server=dict(box=shell)),
-            "--max-budget-usd", f"{limit:.2f}", "--resume" if state["opened"] else "--session-id", state["session"]]
+            "--max-budget-usd", str(limit), "--resume" if state["opened"] else "--session-id", state["session"]]
 
 
 def turn(root: Path, state: dict, limit: float, seconds: float) -> None:
@@ -130,7 +135,9 @@ def turn(root: Path, state: dict, limit: float, seconds: float) -> None:
     write(root / f"turns/{n}.json", json.dumps(receipt, indent=2, ensure_ascii=False))
     state.pop("news", None)
     # The client reports the cost of the whole session, not of this turn.
-    save(root, state, turns=n, opened=True, usd=round(receipt["cost_usd"] or state["usd"], 2),
+    if receipt["cost_usd"] is None or receipt["cost_usd"] < state["usd"]:
+        raise RuntimeError("No reliable cumulative author cost. Stopping before another paid call.")
+    save(root, state, turns=n, opened=True, usd=receipt["cost_usd"],
          note=f"turn {n}: {receipt['state']}, {receipt['commands']} commands")
 
 
@@ -248,6 +255,9 @@ def statements(old: Path, new: Path) -> str:
 
 def consult(root: Path, state: dict, out: Path, patch: bytes, question: str) -> dict:
     """A second agent with no shell looks at one checkout and answers in the form of ``VERDICT``."""
+    budget = remaining_usd(state)
+    if budget <= 0:
+        raise RuntimeError("No budget remains for the reader.")
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         src = Path(tmp) / "src"
         workspace.snapshot(state["base"], src)
@@ -260,15 +270,18 @@ BrownianMotion.
         with (out / "reading.events").open("wb") as events, (out / "reading.log").open("wb") as log:
             r = subprocess.run(["timeout", "--kill-after=10s", "1800s",
                                 *client.command(state["reader"], [src, Path(state["context"])]),
-                                "--no-session-persistence", "--json-schema", json.dumps(VERDICT)],
+                                "--max-budget-usd", str(budget), "--no-session-persistence",
+                                "--json-schema", json.dumps(VERDICT)],
                                cwd=src, env=client.environment(), input=prompt.encode(), stdout=events, stderr=log)
     receipt = client.receipt((out / "reading.events").read_text(), r.returncode)
+    if receipt["cost_usd"] is None:
+        raise RuntimeError("No reader cost receipt. Stopping before another paid call.")
+    save(root, state, reader_usd=state["reader_usd"] + receipt["cost_usd"])
     if receipt["state"] != "turn_completed":
         raise RuntimeError(f"The reading did not finish, see {out}/reading.events")
     verdict = json.loads(receipt["report"])
     write(out / "reading.json", json.dumps(verdict, indent=2, ensure_ascii=False))
-    save(root, state, reader_usd=round(state["reader_usd"] + (receipt["cost_usd"] or 0), 2),
-         readings=state["readings"] + 1,
+    save(root, state, readings=state["readings"] + 1,
          note=f"delivers {verdict['delivers']}, {len(verdict['gaps'])} gaps, {len(verdict['overstated'])} overstated")
     return verdict
 
@@ -315,8 +328,11 @@ def settled(number: int) -> str:
     """Why nobody should work on this issue now, if so. Others may have solved it meanwhile."""
     def ask(*cmd):
         return json.loads(subprocess.check_output(["gh", *cmd, "--repo", bi.REPO], timeout=120))
-    if ask("issue", "view", str(number), "--json", "state")["state"] != "OPEN":
+    issue = ask("issue", "view", str(number), "--json", "state,assignees,author")
+    if issue["state"] != "OPEN":
         return "the issue is closed"
+    if (issue.get("author") or {}).get("login") != pick.MAINTAINER or issue["assignees"]:
+        return "the issue must be unassigned and opened by the maintainer"
     raw = ask("pr", "list", "--state", "open", "--limit", "500", "--json", "number,body")
     rivals = sorted(p["number"] for p in raw if number in pick.closes(p["body"]))
     return "closed by " + ", ".join(f"#{n}" for n in rivals) if rivals else ""

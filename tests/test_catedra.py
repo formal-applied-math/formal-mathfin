@@ -68,6 +68,26 @@ def test_shapes_and_missing_config(tmp_path, monkeypatch):
         assert any(fragment in e for e in errs), (fragment, errs)
 
 
+def test_a_solved_record_keeps_its_comparator_and_sources(tmp_path):
+    rec = _record(status="proved", lean=None)
+    comp = tmp_path / "comparator"
+    comp.mkdir()
+    assert any("missing" in e for e in c.problems([rec], comparator=comp))
+    prefix = "Catedra.MF_OP_999."
+    cfg = {"challenge_module": prefix + "Challenge", "solution_module": prefix + "Solution",
+           "theorem_names": ["q"], "permitted_axioms": ["propext"]}
+    path = comp / "MF-OP-999.json"
+    path.write_text(json.dumps(cfg))
+    for suffix in ("Challenge", "Solution"):
+        assert any(suffix in e for e in c.problems([rec], comparator=comp))
+        module = c.module_path(prefix + suffix, tmp_path)
+        module.parent.mkdir(parents=True, exist_ok=True)
+        module.touch()
+    assert c.problems([rec], comparator=comp) == []
+    path.write_text(json.dumps(cfg | {"theorem_names": [], "permitted_axioms": ["sorryAx"]}))
+    assert len(c.problems([rec], comparator=comp)) == 2
+
+
 def _row(**kw):
     row = {"date": "2026-12-09", "chair": "referee", "model": None, "target": "MF-OP-999",
            "issue": None, "outcome": "verdict", "tokens": None, "link": None, "note": "a pass"}

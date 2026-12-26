@@ -30,6 +30,13 @@ on:
       - MathFinLib/**
       - lean-toolchain
       - lake-manifest.json
+      - lakefile.lean
+      - MathFinLib.lean
+      - tools/verify/ci_inputs.py
+      - tools/verify/ledger.py
+      - tools/verify/library.py
+      - .github/workflows/comparator.yml
+      - .github/actions/lean-setup/**
   pull_request:
     paths:
       - comparator/**
@@ -39,6 +46,11 @@ on:
       - MathFinLib/**
       - lean-toolchain
       - lake-manifest.json
+      - lakefile.lean
+      - MathFinLib.lean
+      - tools/verify/ci_inputs.py
+      - tools/verify/ledger.py
+      - tools/verify/library.py
       - .github/workflows/comparator.yml
       - .github/actions/lean-setup/**
 
