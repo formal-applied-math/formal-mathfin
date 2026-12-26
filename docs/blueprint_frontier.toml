@@ -1240,15 +1240,32 @@ uses = ["def:brownian-motion", "thm:strong-markov", "def:viscosity-solution"]
 area = "valuation/model-free"
 family = "model-free"
 
+
+# ---- Transport with memory and the stability of model-free bounds
+
 [[node]]
-label = "thm:martingale-transport-duality"
-title = "Duality of martingale optimal transport"
-statement = "Let μ₁, …, μₙ be laws on ℝ with first moments, increasing in convex order, and Φ : ℝⁿ → (−∞, ∞] lower semicontinuous with Φ(s) ≥ −C(1 + |s₁| + … + |sₙ|). The infimum of E_Q Φ over the laws Q on ℝⁿ with marginals μᵢ under which the coordinates are a martingale in their own filtration is attained, and it equals the supremum of Σᵢ∫uᵢ dμᵢ over functions uᵢ that are affine plus finitely many call payoffs for which there are bounded continuous Δⱼ(s₁, …, sⱼ) with Σᵢuᵢ(sᵢ) + Σⱼ Δⱼ(s₁, …, sⱼ)(sⱼ₊₁ − sⱼ) ≤ Φ(s) everywhere."
-uses = ["thm:strassen-martingale-kernel", "def:convex-order"]
+label = "thm:adapted-wasserstein-semimartingale"
+title = "The adapted Wasserstein distance between continuous semimartingales"
+statement = "Let P, Q be laws on C([0, T]) under which the coordinate process, for the right-continuous filtration it generates, is X = X₀ + M + A with M a continuous local martingale and A continuous of finite variation, both null at 0, and E(|X₀| + [M]_T^{1/2} + |A|_T) < ∞ for the variation |A|_T. A coupling π of x ~ P and y ~ Q is bicausal if for every t the path of y up to t is independent of x given the path of x up to t, and the same with x and y exchanged. Let AW(P, Q) be the infimum over the bicausal couplings of E_π(|x₀ − y₀| + [M^x − M^y]_T^{1/2} + |A^x − A^y|_T). AW is a metric on these laws. Let C be L-Lipschitz for the maximum norm, m real, and let e(P) be the infimum of E_P (C − m − ∫₀ᵀ H dX)⁺ over predictable H with |H| ≤ k. Then |e(P) − e(Q)| ≤ c(L + k) AW(P, Q), where c ≥ 1 is a constant with E sup|N| ≤ c E [N]_T^{1/2} for continuous local martingales N from 0."
+uses = ["thm:adapted-wasserstein-hedging", "thm:burkholder-davis-gundy", "thm:semimartingale-integral"]
 area = "valuation/model-free"
 family = "model-free"
-ground = "Mathlib: Prokhorov compactness and Sion's minimax theorem; transport duality is not there"
 
+[[node]]
+label = "thm:martingale-transport-stability"
+title = "Stability of martingale optimal transport on the line"
+statement = "Let μ_k, ν_k be laws on ℝ with first moments, μ_k below ν_k in convex order, that converge to μ and ν weakly and with their first absolute moments, and let c : ℝ² → ℝ be continuous with |c(x, y)| ≤ K(1 + |x| + |y|). The least expectation of c over the martingale couplings of μ_k and ν_k converges to the least expectation over the martingale couplings of μ and ν, and every weak limit point of optimal couplings for (μ_k, ν_k) is an optimal coupling for (μ, ν)."
+uses = ["thm:martingale-transport-duality", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:bass-martingale"
+title = "The Bass martingale: the martingale with given marginals closest to Brownian motion"
+statement = "Let μ and ν be laws on ℝ with second moments, μ below ν in convex order, such that the set of z with ∫|x − z| μ(dx) < ∫|x − z| ν(dx) is an open interval I with μ(I) = 1. There are a law α on ℝ and a nondecreasing f such that, for a Brownian motion B started from the law α, M_t = E[f(B₁) | B_t] is a martingale on [0, 1] with M₀ of law μ and M₁ of law ν. It attains the greatest value of E∫₀¹ σ_t dt over the martingales M_t = M₀ + ∫₀ᵗ σ dW, W a Brownian motion on some filtered space, with M₀ of law μ and M₁ of law ν, and every martingale that attains it has the law of M."
+uses = ["def:brownian-motion", "thm:ito-integral-martingale", "thm:weak-transport-duality", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
 
 # ---- Risk measures and statistics
 

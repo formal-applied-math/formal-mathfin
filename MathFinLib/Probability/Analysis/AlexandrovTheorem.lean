@@ -6,6 +6,7 @@ Authors: axknxla
 module
 
 public import MathFinLib.Probability.Analysis.AffineMinorant
+public import MathFinLib.Probability.Analysis.CyclicMonotonicity
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.OfCompLeft
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
@@ -403,44 +404,22 @@ noncomputable def proximalMap (f : E → ℝ) (y : E) : E :=
   Classical.epsilon fun z ↦ IsSubgradientAt f (y - z) z
 
 /-- **Minty's theorem for a finite convex function**: every `y` is `z + p` with a subgradient `p` of
-`f` at `z`. The point `z` minimises `f z + ‖z - y‖ ^ 2 / 2`. -/
+`f` at `z`. This is `exists_convexOn_gradient_of_epigraph` for the epigraph of `f`; that theorem
+also allows the value `+∞`. -/
 theorem exists_isSubgradientAt_sub [FiniteDimensional ℝ E] (hf : ConvexOn ℝ univ f)
     (y : E) : ∃ z, IsSubgradientAt f (y - z) z := by
   obtain ⟨p, hp⟩ := hf.exists_forall_add_inner_le isOpen_univ (mem_univ (0 : E))
-  have hc : Continuous fun z ↦ f z + ‖z - y‖ ^ 2 / 2 :=
-    (continuousOn_univ.1 (hf.continuousOn isOpen_univ)).add (by fun_prop)
-  have hlim : Tendsto (fun z ↦ f z + ‖z - y‖ ^ 2 / 2) (cocompact E) atTop := by
-    have h1 : Tendsto (fun z : E ↦ ‖z‖ * (‖z‖ / 2 - (‖y‖ + ‖p‖)) + f 0) (cocompact E) atTop := by
-      refine tendsto_atTop_add_const_right _ _ ?_
-      refine (tendsto_norm_cocompact_atTop (E := E)).atTop_mul_atTop₀ ?_
-      exact tendsto_atTop_add_const_right _ _
-        ((tendsto_norm_cocompact_atTop (E := E)).atTop_div_const two_pos)
-    refine tendsto_atTop_mono (fun z ↦ ?_) h1
-    have h2 := hp z (mem_univ z)
-    rw [sub_zero] at h2
-    have h3 := neg_le_of_abs_le (abs_real_inner_le_norm p z)
-    have h4 := real_inner_le_norm z y
-    have h5 := norm_sub_sq_real z y
-    nlinarith [sq_nonneg ‖y‖]
-  obtain ⟨z, hz⟩ := hc.exists_forall_le hlim
-  refine ⟨z, fun w ↦ ?_⟩
-  refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-  obtain ⟨t, ht0, ht1, ht⟩ : ∃ t : ℝ, 0 < t ∧ t ≤ 1 ∧ t * (‖w - z‖ ^ 2 / 2) ≤ ε := by
-    refine ⟨min 1 (ε / (‖w - z‖ ^ 2 / 2 + 1)), by positivity, min_le_left _ _, ?_⟩
-    calc _ ≤ ε / (‖w - z‖ ^ 2 / 2 + 1) * (‖w - z‖ ^ 2 / 2 + 1) := by
-          gcongr
-          · exact min_le_right _ _
-          · linarith
-      _ = ε := div_mul_cancel₀ _ (by positivity)
-  have h1 := hz ((1 - t) • z + t • w)
-  have h2 := hf.2 (mem_univ z) (mem_univ w) (sub_nonneg.2 ht1) ht0.le (by ring)
-  have h3 : (1 - t) • z + t • w - y = (z - y) + t • (w - z) := by module
-  rw [h3, norm_add_sq_real, inner_smul_right, norm_smul, mul_pow, Real.norm_eq_abs, sq_abs] at h1
-  simp only [smul_eq_mul] at h2
-  have h4 : ⟪y - z, w - z⟫ = -⟪z - y, w - z⟫ := by rw [← inner_neg_left, neg_sub]
-  rw [h4]
-  have h5 : t * (f z - ⟪z - y, w - z⟫) ≤ t * (f w + t * (‖w - z‖ ^ 2 / 2)) := by nlinarith
-  linarith [le_of_mul_le_mul_left h5 ht0]
+  have hc : Continuous f := continuousOn_univ.1 (hf.continuousOn isOpen_univ)
+  obtain ⟨-, P, -, -, -, hP, -⟩ := exists_convexOn_gradient_of_epigraph
+    (K := {q : E × ℝ | f q.1 ≤ q.2}) (a := p) (b := f 0) ⟨(0, f 0), by simp⟩
+    (isClosed_le (hc.comp continuous_fst) continuous_snd)
+    (by simpa using hf.convex_epigraph)
+    fun q hq ↦ by
+      have h := hp q.1 (mem_univ _)
+      rw [sub_zero] at h
+      exact (add_comm _ _).trans_le (h.trans hq)
+  obtain ⟨t, ht, h⟩ := hP y
+  exact ⟨P y, fun w ↦ (add_le_add_left ht _).trans (h (w, f w) (show f w ≤ f w from le_rfl))⟩
 
 /-- `y - proximalMap f y` is a subgradient of `f` at `proximalMap f y`. -/
 theorem isSubgradientAt_proximalMap [FiniteDimensional ℝ E] (hf : ConvexOn ℝ univ f) (y : E) :

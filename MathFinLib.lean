@@ -67,10 +67,13 @@ public import MathFinLib.Probability.Discrete.MarkovErgodic
 public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
 public import MathFinLib.Probability.Laws.ChoquetDeny
+public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
+public import MathFinLib.Probability.Laws.LinearGrowth
+public import MathFinLib.Probability.Laws.LinearGrowthApproximation
 public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
@@ -212,6 +215,7 @@ public import MathFinLib.Probability.Laws.ExponentialMGF
 public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.MartingaleTransport
 -- The drift of a process from its conditional rate, without Itô's formula
 public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements
@@ -289,6 +293,15 @@ public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Laws.WeakConvergenceBorel
+public import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
+public import MathFinLib.Probability.Laws.WeakTransport.Compactness
+public import MathFinLib.Probability.Laws.WeakTransport.Coupling
+public import MathFinLib.Probability.Laws.WeakTransport.Duality
+public import MathFinLib.Probability.Laws.WeakTransport.Monotonicity
+public import MathFinLib.Probability.Laws.WeakTransport.Semicontinuity
+public import MathFinLib.Probability.Laws.WeakTransport.Tightness
+public import MathFinLib.Probability.Laws.WeakTransport.WeightedLaw
 public import MathFinLib.Probability.Laws.UniformWeakConvergence
 public import MathFinLib.Probability.Martingales.MarkovMartingale
 public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
@@ -1086,6 +1099,8 @@ public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Models.Bachelier.Completeness
 public import MathFinLib.Models.Bachelier.CorrelatedProduct
 public import MathFinLib.Models.BlackScholes.Chooser
+public import MathFinLib.Models.ModelFree.AdaptedHedging
+public import MathFinLib.Models.ModelFree.SemistaticDuality
 public import MathFinLib.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-
 -- order Breeden–Litzenberger, for any law with a finite mean); the call price is differentiable
@@ -1884,6 +1899,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Analysis.AnalyticSelection
 public import MathFinLib.Probability.Analysis.UpperSemianalytic
 public import MathFinLib.Probability.Analysis.LawsStandardBorel
+public import MathFinLib.Probability.Analysis.CyclicMonotonicity
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
 
 -- laws of least relative entropy, and moment constraints

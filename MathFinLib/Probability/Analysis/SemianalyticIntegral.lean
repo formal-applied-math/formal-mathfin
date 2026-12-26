@@ -323,6 +323,21 @@ theorem exists_integrable_of_erealIntegral {μ : Measure Y} {f : Y → EReal} (h
     · rw [max_eq_right h, max_eq_left (neg_nonneg.2 h)]; ring
     · rw [max_eq_left h, max_eq_right (neg_nonpos.2 h)]; ring
 
+/-- The integral in `EReal` of `-f` is minus the integral of `f` if the positive part of `f` has a
+finite integral. If both parts have an infinite integral, both integrals are `-∞`. -/
+theorem erealIntegral_neg {μ : Measure Y} {f : Y → EReal} (h : ∫⁻ y, (f y).toENNReal ∂μ ≠ ∞) :
+    erealIntegral μ (fun y ↦ -f y) = -erealIntegral μ f := by
+  simp only [erealIntegral, neg_neg]
+  rw [EReal.neg_sub (.inl (EReal.coe_ennreal_ne_bot _)) (.inl (by simpa using h))]
+  exact (sub_eq_add_neg _ _).trans (add_comm _ _)
+
+/-- The integral in `EReal` of `-f` is at most minus the integral of `f`. -/
+theorem erealIntegral_neg_le (μ : Measure Y) (f : Y → EReal) :
+    erealIntegral μ (fun y ↦ -f y) ≤ -erealIntegral μ f := by
+  by_cases h : ∫⁻ y, (f y).toENNReal ∂μ = ∞
+  · simp [erealIntegral, h]
+  · exact (erealIntegral_neg h).le
+
 /-- The integral in `EReal` does not see a null set. -/
 theorem erealIntegral_congr {μ : Measure Y} {f g : Y → EReal} (h : f =ᵐ[μ] g) :
     erealIntegral μ f = erealIntegral μ g :=
