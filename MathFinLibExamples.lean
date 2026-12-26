@@ -10,6 +10,7 @@ public import MathFinLibExamples.Applications.AmericanPutOnTree
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
+public import MathFinLibExamples.Applications.BinaryPayoffMartingale
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket
@@ -197,6 +198,8 @@ Each application states what the library supplies and what it does not.
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
   equal to the rate: its price at every volatility, and what a shorter monitoring window adds.
+* `Applications.BinaryPayoffMartingale`: the price process of a claim that pays 1 or -1 with
+  probability one half each has at most the mean exposure `√(2/π)` to its Brownian motion.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
 * `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
