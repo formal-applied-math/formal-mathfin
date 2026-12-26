@@ -146,17 +146,16 @@ private lemma IsThreeValued.quantile_eq (h : IsThreeValued μ a u) (hau : a ≤ 
   · exact hlow x h
   · rw [h2 x ⟨h, by linarith⟩]; exact not_le.1 hu
 
-private lemma integral_ite_le {c : ℝ} (hc : 0 ≤ c) (hα : 0 ≤ α) :
-    ∫ p in Ioc 0 α, (if p ≤ c then (1 : ℝ) else 0) = min c α := by
-  have h : (fun p : ℝ ↦ if p ≤ c then (1 : ℝ) else 0) = (Iic c).indicator fun _ ↦ 1 := by
-    ext p; simp [indicator]
-  rw [h, integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
-    setIntegral_const, inter_comm, Ioc_inter_Iic, smul_eq_mul, mul_one,
-    Real.volume_real_Ioc_of_le (le_min hα hc), sub_zero, min_comm]
-
 private lemma IsThreeValued.lowerExpectedShortfall_eq (h : IsThreeValued μ a u) (ha : 0 ≤ a)
     (hau : a ≤ u) (hα : α ∈ Ioo 0 1) :
     lowerExpectedShortfall μ α = α⁻¹ * (5 * α - 4 * min u α - 4 * min a α) := by
+  have hite {c : ℝ} (hc : 0 ≤ c) :
+      ∫ p in Ioc 0 α, (if p ≤ c then (1 : ℝ) else 0) = min c α := by
+    have h : (fun p : ℝ ↦ if p ≤ c then (1 : ℝ) else 0) = (Iic c).indicator fun _ ↦ 1 := by
+      ext p; simp [indicator]
+    rw [h, integral_indicator measurableSet_Iic, Measure.restrict_restrict measurableSet_Iic,
+      setIntegral_const, inter_comm, Ioc_inter_Iic, smul_eq_mul, mul_one,
+      Real.volume_real_Ioc_of_le (le_min hα.1.le hc), sub_zero, min_comm]
   have hint (c : ℝ) : IntegrableOn (fun p : ℝ ↦ if p ≤ c then (1 : ℝ) else 0) (Ioc 0 α) := by
     refine Integrable.mono' (integrable_const (1 : ℝ))
       (Measurable.ite measurableSet_Iic measurable_const measurable_const).aestronglyMeasurable
@@ -169,7 +168,7 @@ private lemma IsThreeValued.lowerExpectedShortfall_eq (h : IsThreeValued μ a u)
     integral_sub (f := fun p ↦ 5 - 4 * (if p ≤ u then (1 : ℝ) else 0))
       ((integrable_const _).sub ((hint u).const_mul 4)) ((hint a).const_mul 4),
     integral_sub (integrable_const _) ((hint u).const_mul 4), integral_const_mul,
-    integral_const_mul, integral_ite_le (ha.trans hau) hα.1.le, integral_ite_le ha hα.1.le,
+    integral_const_mul, hite (ha.trans hau), hite ha,
     setIntegral_const, Real.volume_real_Ioc_of_le hα.1.le, smul_eq_mul]
   ring
 
@@ -208,9 +207,15 @@ def bothFail (k : ι → ℝ) : Set (ι → ℝ) := {y | y i₀ + k i₀ < 0 ∧
 /-- The event that at least one of the firms has a negative position with the capital `k`. -/
 def someFail (k : ι → ℝ) : Set (ι → ℝ) := {y | y i₀ + k i₀ < 0 ∨ y i₁ + k i₁ < 0}
 
-private lemma measurableSet_fail (i : ι) (k : ι → ℝ) :
-    MeasurableSet {y : ι → ℝ | y i + k i < 0} :=
-  measurableSet_lt ((measurable_pi_apply i).add_const _) measurable_const
+private lemma measurableSet_bothFail (k : ι → ℝ) : MeasurableSet (bothFail i₀ i₁ k) := by
+  have h (i : ι) : MeasurableSet {y : ι → ℝ | y i + k i < 0} :=
+    measurableSet_lt ((measurable_pi_apply i).add_const _) measurable_const
+  exact (h i₀).inter (h i₁)
+
+private lemma measurableSet_someFail (k : ι → ℝ) : MeasurableSet (someFail i₀ i₁ k) := by
+  have h (i : ι) : MeasurableSet {y : ι → ℝ | y i + k i < 0} :=
+    measurableSet_lt ((measurable_pi_apply i).add_const _) measurable_const
+  exact (h i₀).union (h i₁)
 
 variable {i₀ i₁} (F : Measure (ι → ℝ)) [IsProbabilityMeasure F] (k : ι → ℝ) {α : ℝ}
 
@@ -355,7 +360,7 @@ private lemma real_bothFail (h : i₀ ≠ i₁) (hr : 0 ≤ r) (hrp : r ≤ p) (
       (p - r) * (if 1 + k i₀ < 0 ∧ k i₁ < 0 then 1 else 0) +
       (1 - 2 * p + r) * (if 1 + k i₀ < 0 ∧ 1 + k i₁ < 0 then 1 else 0) := by
   rw [twoFirmLaw_real hr hrp hp (s := bothFail i₀ i₁ k)
-    ((measurableSet_fail i₀ k).inter (measurableSet_fail i₁ k))]
+    (measurableSet_bothFail i₀ i₁ k)]
   simp [bothFail, twoFirmGains, h.symm, indicator_apply]
 
 private lemma real_someFail (h : i₀ ≠ i₁) (hr : 0 ≤ r) (hrp : r ≤ p) (hp : 2 * p ≤ 1 + r)
@@ -365,7 +370,7 @@ private lemma real_someFail (h : i₀ ≠ i₁) (hr : 0 ≤ r) (hrp : r ≤ p) (
       (p - r) * (if 1 + k i₀ < 0 ∨ k i₁ < 0 then 1 else 0) +
       (1 - 2 * p + r) * (if 1 + k i₀ < 0 ∨ 1 + k i₁ < 0 then 1 else 0) := by
   rw [twoFirmLaw_real hr hrp hp (s := someFail i₀ i₁ k)
-    ((measurableSet_fail i₀ k).union (measurableSet_fail i₁ k))]
+    (measurableSet_someFail i₀ i₁ k)]
   simp [someFail, twoFirmGains, h.symm, indicator_apply]
 
 /-- **The value-at-risk set of two firms.** If each firm gains `0` with probability less than `α`,

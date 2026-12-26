@@ -132,6 +132,7 @@ loading = [
 # A quantile and a large-strike asymptotic coefficient.
 statistics = [
   "MathFinLib.valueAtRisk",
+  "MathFinLib.lambdaValueAtRisk",
   "MathFinLib.piterbargValue",
 ]
 # Conditional values of a stopping problem over a family of laws, from which its Snell envelope is built.
