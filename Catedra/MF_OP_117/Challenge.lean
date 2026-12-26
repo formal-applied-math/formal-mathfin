@@ -21,8 +21,10 @@ and the excess loss of another is a nonnegative and nondecreasing function of `K
 The statement says that it is nondecreasing in neither. In the model the parameter `θ` takes two
 values with the probabilities `p θ`. Given `θ`, each of `n` claims has the size `v ξ` with the
 probability `w θ ξ`, independently of the others. All the variances are positive, so the
-correlations are defined. The sign of the correlation, and Conjecture 5.2 on aggregate losses, are
-not treated.
+correlations are defined. A claim has finitely many sizes, one of which is `0`. Section 2 of the
+paper assumes an absolutely continuous distribution and its Section 3 does not repeat the
+assumption: that case, the sign of the correlation, and Conjecture 5.2 on aggregate losses are not
+treated.
 -/
 
 @[expose] public section
