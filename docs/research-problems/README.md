@@ -92,6 +92,12 @@ Lean declarations listed, its `history` gains the date and reason, and the recor
 removed. A solution that arrives as a paper without a Lean proof is recorded as
 `resolution_reported` until it is checked.
 
+MF-OP-006 and MF-OP-007 predate the comparator convention. Their library theorems are listed
+below. Each subsequent solved record has an `archive_sha256` for the archived Lean source and the
+named comparator goals. The catalogue gate checks it and both files. Run
+`python3 -m tools.verify.catedra hash <ID>` to display the archive digest when reviewing a change.
+The record’s history describes whether a pin existed before the proof.
+
 Who proved what is part of the record:
 
 - Before a record becomes `solved`, the search for earlier proofs is run again, GitHub included
@@ -237,7 +243,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-114 | Does the PELVE curve determine the tail? | resolution reported | blocked | `def:pelve`, `def:regular-variation` | [#1464](https://github.com/formal-applied-math/mathfinlib/issues/1464) |
 | MF-OP-115 | Asymptotic independence: from the uniform law on a star-shaped set to the homothetic density | open | blocked | `def:asymptotic-independence`, `def:homothetic-density` | [#1466](https://github.com/formal-applied-math/mathfinlib/issues/1466) |
 | MF-OP-116 | Is the comonotone copula the only singular copula invariant under lower-tail conditioning? | open | blocked | `def:truncation-invariant-copula` | [#1465](https://github.com/formal-applied-math/mathfinlib/issues/1465) |
-| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | solved | proved | — | [#1467](https://github.com/formal-applied-math/mathfinlib/issues/1467) |
+| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | solved (finite counterexample to monotonicity) | proved | — | [#1467](https://github.com/formal-applied-math/mathfinlib/issues/1467) |
 | MF-OP-118 | Do the comonotonic bounds of a lognormal annuity cross only once? | open | blocked | `def:comonotonic-annuity-bounds` | [#1468](https://github.com/formal-applied-math/mathfinlib/issues/1468) |
 | MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | solved | proved | — | [#1469](https://github.com/formal-applied-math/mathfinlib/issues/1469) |
 
@@ -255,7 +261,7 @@ calibrated equivalent martingale measure has infinite entropy.
 - MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
 - MF-OP-101: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/LambdaValueAtRisk.lean). The answer is no, when the agents hold different beliefs.
 - MF-OP-105: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean). The answer is yes: the conjecture holds, with an aggregation that counts failures.
-- MF-OP-117: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/SplitCredibility.lean). The answer is no: the correlation is monotone neither in the split point nor in the cap. Its sign, and aggregate losses, are not treated.
+- MF-OP-117: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Insurance/SplitCredibility.lean). The counterexample uses three claim sizes and two risk classes. It settles monotonicity for distinct claims in this model. The density case, the sign and Hong’s separate conjecture on aggregate losses remain outside the proof.
 - MF-OP-119: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean). The answer is negative, by an example.
 
 The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they

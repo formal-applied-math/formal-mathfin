@@ -24,13 +24,15 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: docs-site
-  cancel-in-progress: true
-
 jobs:
   site:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    concurrency:
+      group: docs-site
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -38,26 +40,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: main
+          persist-credentials: false
+
+      - id: verified
+        uses: ./.github/actions/verified-main
 
       - name: The declaration index of that build
+        if: steps.verified.outputs.revision != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-        run: |
-          set -euo pipefail
-          if [ -z "$RUN_ID" ]; then
-            REVISION=$(git rev-parse HEAD)
-            RUN_ID=$(gh run list --workflow build.yml --commit "$REVISION" --status success --limit 1 \
-              --json databaseId --jq '.[0].databaseId // empty')
-            if [ -z "$RUN_ID" ]; then
-              echo "::error::No successful build found for $REVISION."
-              exit 1
-            fi
-          fi
-          gh run download "$RUN_ID" --name decl-index --dir .
+          RUN_ID: ${{ steps.verified.outputs.run_id }}
+        run: gh run download "$RUN_ID" --name decl-index --dir .
 
       - name: The issues and pull requests (the tree's buds and delivery records)
+        if: steps.verified.outputs.revision != ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -66,14 +63,18 @@ jobs:
             > issues.jsonl
 
       - name: Generate
+        if: steps.verified.outputs.revision != ''
         run: |
           python3 -m tools.verify.docs_site decl-index.json --out site --issues issues.jsonl \
             --frontier frontier-index.json --examples examples-index.json \
             --require-landmarks --revision "$(git rev-parse HEAD)"
 
       - uses: actions/configure-pages@v5
+        if: steps.verified.outputs.revision != ''
       - uses: actions/upload-pages-artifact@v3
+        if: steps.verified.outputs.revision != ''
         with:
           path: site
       - id: deploy
+        if: steps.verified.outputs.revision != ''
         uses: actions/deploy-pages@v4

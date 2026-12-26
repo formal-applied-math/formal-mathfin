@@ -1,0 +1,17 @@
+name: Check the main revision for publication
+description: Return the checked-out main revision once its own push build succeeds
+outputs:
+  revision:
+    description: Verified commit to publish
+    value: ${{ steps.build.outputs.revision }}
+  run_id:
+    description: Successful main push build that produced the declaration index
+    value: ${{ steps.build.outputs.run_id }}
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: bash "$GITHUB_ACTION_PATH/check.sh"

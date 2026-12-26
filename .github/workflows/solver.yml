@@ -54,7 +54,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      # Both secrets are tried before anything is built, so a bad one fails the run in seconds and says which.
+      # Validate credentials before the build. The first paid model call belongs to the tracked session.
       - name: Secrets work
         if: env.REPLAY != 'true'
         env:
@@ -64,10 +64,8 @@ jobs:
           [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .permissions.push)" = true ] ||
             { echo "::error::MAIN_PR_TOKEN cannot push"; exit 1; }
           npm install -g --silent "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION}"
-          claude -p "Reply with the single word ok." --model claude-sonnet-5-6 --max-turns 1 --output-format json \
-            > "$RUNNER_TEMP/ping.json" 2> /dev/null || true
-          jq -e '.is_error == false' "$RUNNER_TEMP/ping.json" > /dev/null ||
-            { echo "::error::CLAUDE_CODE_OAUTH_TOKEN did not run a turn"; exit 1; }
+          test -n "$CLAUDE_CODE_OAUTH_TOKEN" ||
+            { echo "::error::CLAUDE_CODE_OAUTH_TOKEN is missing"; exit 1; }
 
       - name: Lean, Mathlib and the compiled library
         uses: ./.github/actions/lean-setup

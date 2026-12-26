@@ -12,8 +12,7 @@ name: publish-verify-image
 # library that build compiled: on its own the image compiled everything again, 40 minutes on
 # 2026-12-23. An image is tagged with a hash of the files it is made of
 # (tools/verify/ci_inputs.py), and a commit that changes none of them only moves the tags.
-# Python deps are BAKED into the image (unlike tools/, which compose bind-mounts at runtime), so
-# pyproject.toml is one of those files.
+# The standalone image includes its Python tools and benchmarks as well as the compiled library.
 
 on:
   workflow_run:
@@ -27,32 +26,54 @@ on:
         type: boolean
         default: true
 
-# One republish at a time; cancel any superseded in-flight build.
+# Resolve current main inside the queue so a late build cannot republish an older revision.
 concurrency:
-  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.latest && github.ref || 'main' }}
-  cancel-in-progress: true
+  group: publish-verify-image-${{ github.event_name == 'workflow_dispatch' && !inputs.latest && github.ref || 'main' }}-${{ github.event.workflow_run.event || 'push' }}-${{ github.event.workflow_run.conclusion || 'success' }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
+  actions: read
   packages: write
 
 jobs:
+  source:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    outputs:
+      revision: ${{ steps.verified.outputs.revision || steps.test.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ (github.event_name == 'workflow_run' || inputs.latest) && 'main' || github.sha }}
+          persist-credentials: false
+      - id: verified
+        if: github.event_name == 'workflow_run' || inputs.latest
+        uses: ./.github/actions/verified-main
+      - id: test
+        if: github.event_name == 'workflow_dispatch' && !inputs.latest
+        run: echo "revision=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
   publish:
     name: build + push verify image
-    # `branches: [main]` also matches a fork's branch called main; a push to main is ours.
-    if: >-
-      github.event_name == 'workflow_dispatch'
-      || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    needs: source
+    if: needs.source.outputs.revision != ''
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/formal-applied-math/mathfinlib-verify
-      REVISION: ${{ github.event.workflow_run.head_sha || github.sha }}
+      REVISION: ${{ needs.source.outputs.revision }}
       LATEST: ${{ github.event_name == 'workflow_run' || inputs.latest }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           ref: ${{ env.REVISION }}
+          persist-credentials: false
 
       - name: Log in to GHCR
         uses: docker/login-action@v3
@@ -80,6 +101,10 @@ jobs:
       - name: Restore the compiled library
         if: steps.image.outputs.exists != 'true'
         uses: ./.github/actions/library-cache-restore
+
+      - name: Provide an empty prebuilt context on a cache miss
+        if: steps.image.outputs.exists != 'true'
+        run: mkdir -p .lake
 
       - name: Build and push (Dockerfile.verify bakes `lake build` of MathFinLib)
         if: steps.image.outputs.exists != 'true'

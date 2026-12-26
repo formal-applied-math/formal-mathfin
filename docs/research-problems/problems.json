@@ -325,7 +325,8 @@
           "blueprint": "thm:schrodinger-spx-vix",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The gains from Delta and from Gamma are proved to be integrable together, with conditional mean zero under every calibrated law of finite entropy; that each of them is integrable is not proved. Catedra/MF_OP_004/Challenge.lean states the theorem with the test, the existence of smiles that pass it, the theorem for a given calibrated law and the two examples with the definitions of the library, and lake comparator checks the solution against them."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The gains from Delta and from Gamma are proved to be integrable together, with conditional mean zero under every calibrated law of finite entropy; that each of them is integrable is not proved. Catedra/MF_OP_004/Challenge.lean states the theorem with the test, the existence of smiles that pass it, the theorem for a given calibrated law and the two examples with the definitions of the library, and lake comparator checks the solution against them.",
+          "archive_sha256": "e884d5664574aecbe729997146e9aa629f32627b39680a8384988b0e739afbdb"
         }
       },
       "known_results": [
@@ -719,7 +720,8 @@
           "blueprint": "thm:kyle-equilibrium-unique",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898) is Catedra/MF_OP_008/Challenge.lean, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 c3ba738d5c32dc0da7f44caa6283cf46443e9193abe5ad8ff0fe5670f7364898) is Catedra/MF_OP_008/Challenge.lean, and lake comparator checks the solution against it.",
+          "archive_sha256": "6cd5c4e0b0cf3a0304d7776f0e682857e373a15d2ac611b542c479c2087db7db"
         }
       },
       "known_results": [
@@ -1153,7 +1155,8 @@
           "blueprint": "thm:raw-filtration-mimicking-martingale",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_011/Challenge.lean states it with Mathlib's objects only, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. Catedra/MF_OP_011/Challenge.lean states it with Mathlib's objects only, and lake comparator checks the solution against it.",
+          "archive_sha256": "f5d7834584c97d4ac7c39d2f86c2a4950b114b69adb1068a8729b0620d625350"
         }
       }
     },
@@ -1267,7 +1270,8 @@
           "blueprint": "thm:zakai-uniqueness-singular-control",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The question is uniqueness when the jump times accumulate, and the theorem gives it among all solutions with values in the finite measures, those with a density included. That the unnormalised filter is one of them is Theorem 3.4 of Calvia and Ferrari and is not formalised. Catedra/MF_OP_012/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. The question is uniqueness when the jump times accumulate, and the theorem gives it among all solutions with values in the finite measures, those with a density included. That the unnormalised filter is one of them is Theorem 3.4 of Calvia and Ferrari and is not formalised. Catedra/MF_OP_012/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it.",
+          "archive_sha256": "9f7ce7e8ed6d011bd00544788356ad063cb5b53e7f8c1769ecc1b87016a675e7"
         }
       },
       "credit": {
@@ -1537,7 +1541,8 @@
           "blueprint": "thm:robust-binomial-duality",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. A referee reading against the sources on 23 December 2026 found that it asks the authors' question; the one-step priors are the convex hull of Blanchard and Carassus, not its σ-convex version. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof. A referee reading against the sources on 23 December 2026 found that it asks the authors' question; the one-step priors are the convex hull of Blanchard and Carassus, not its σ-convex version. Catedra/MF_OP_014/Challenge.lean states it with the definitions of the library, and lake comparator checks the solution against it.",
+          "archive_sha256": "613443981557c5c53afad1bca356e503b777f6edfa269d7b8aa62b9a71134aff"
         }
       }
     },
@@ -1666,7 +1671,8 @@
           "blueprint": "thm:sabr-right-tail-correction",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof."
+          "note": "Proved in MathFinLib/; see declarations. The statement was not pinned before the proof.",
+          "archive_sha256": "a2853df6aa41889c497ba6d7b23cabb1d8e7743445e7e88deccb26f22b426e96"
         }
       }
     },
@@ -1949,7 +1955,8 @@
           "blueprint": "thm:bounded-law-complete-mixability",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d) is Catedra/MF_OP_017/Challenge.lean, and lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#555, merge commit 09f0f85ebf5afcbbe8badf166f136603bbc92834, statement sha256 d3d62c34577fa72f5e143e7ea4fd488476e78e8309920d8695690692c64cf22d) is Catedra/MF_OP_017/Challenge.lean, and lake comparator checks the solution against it.",
+          "archive_sha256": "04264016bcf6cc1cd8346e484235990babbdc0d1550a357229f293a75ef6bf65"
         }
       }
     },
@@ -2088,7 +2095,8 @@
           "blueprint": "thm:unit-ball-pathwise-uniqueness",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#972, merge commit fc76a8d08929897baa998478dd2cf141284c60fc, statement sha256 36e0cdb34632d5411d66490b6ce6f92901fd60db764532d9a83d893742d4d251) is Catedra/MF_OP_019/Challenge.lean, and lake comparator checks the solution against it. The theorem in the library holds in every finite dimension and for every real c; for c < 0 and n ≥ 1 no solution stays in the ball, so its content is c ≥ 0."
+          "note": "Proved in MathFinLib/; see declarations. The pinned statement (#972, merge commit fc76a8d08929897baa998478dd2cf141284c60fc, statement sha256 36e0cdb34632d5411d66490b6ce6f92901fd60db764532d9a83d893742d4d251) is Catedra/MF_OP_019/Challenge.lean, and lake comparator checks the solution against it. The theorem in the library holds in every finite dimension and for every real c; for c < 0 and n ≥ 1 no solution stays in the ball, so its content is c ≥ 0.",
+          "archive_sha256": "aaa3aaa5528cba5ccdde34751b952db053f807a1c9d75dbfa3c48971f149b962"
         }
       },
       "known_results": [
@@ -8489,7 +8497,8 @@
           "blueprint": "thm:lambda-var-inf-convolution",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 3660b5ea2adba6b9783ad0ebbf75d08da220f973, before the proof was recorded, and is Catedra/MF_OP_101/Challenge.lean; lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 3660b5ea2adba6b9783ad0ebbf75d08da220f973, before the proof was recorded, and is Catedra/MF_OP_101/Challenge.lean; lake comparator checks the solution against it.",
+          "archive_sha256": "a36f2f006204127379ffeaa91971c6006a5372c36aeeb4a4a4888c292b17ce91"
         }
       },
       "known_results": [
@@ -8821,7 +8830,8 @@
           "blueprint": "thm:systemic-var-es-level-sets",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit f14b98754d7dacfa4dcd7a95293efd33b3ea1b38, before the proof was recorded and after a review of a first version asked for a bounded aggregation, and is Catedra/MF_OP_105/Challenge.lean; lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit f14b98754d7dacfa4dcd7a95293efd33b3ea1b38, before the proof was recorded and after a review of a first version asked for a bounded aggregation, and is Catedra/MF_OP_105/Challenge.lean; lake comparator checks the solution against it.",
+          "archive_sha256": "044b06100e72debb5bc2c7da4a6b1a93730d28af79f7d795941d3f2f71032865"
         }
       },
       "known_results": [
@@ -9825,7 +9835,8 @@
           "blueprint": "thm:split-loss-correlation",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 294676babd3610ab592ca8c144fa6c494935bbe9, before the proof was recorded, and is Catedra/MF_OP_117/Challenge.lean; lake comparator checks the solution against it."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 294676babd3610ab592ca8c144fa6c494935bbe9, before the proof was recorded, and is Catedra/MF_OP_117/Challenge.lean; lake comparator checks the solution against it.",
+          "archive_sha256": "2b610891ad1859875e30c74c06e3e85aceeffd8901f3569a2b5916334a878873"
         }
       },
       "review": {
@@ -9993,7 +10004,8 @@
           "blueprint": "thm:signed-graph-conditioning-balance",
           "needs": [],
           "lean": null,
-          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 78c087ee67057ac034319b04cd003aceb0d5739d, before the proof, and is Catedra/MF_OP_119/Challenge.lean; lake comparator checks the solution against it. It is the negation of the conjecture."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit 78c087ee67057ac034319b04cd003aceb0d5739d, before the proof, and is Catedra/MF_OP_119/Challenge.lean; lake comparator checks the solution against it. It is the negation of the conjecture.",
+          "archive_sha256": "10f5261c6d33ced73ed624ae8e39b3f30ee53f2c3ea2cb09f007bcb4c24d47eb"
         }
       },
       "review": {

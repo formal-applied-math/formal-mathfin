@@ -76,7 +76,7 @@ def test_a_conflict_returns_to_the_agent_with_both_sides_in_the_file(world):
     text = (world.root / "src/All.lean").read_text()
     assert "<<<<<<<" in text and "import Mine" in text and "import Theirs" in text
     assert state["phase"] == "work" and "All.lean" in state["pending"] and new[:12] in state["news"]
-    assert state["limit_usd"] == 19.0 + land.ROOM and (world.root / "src/Mine.lean").is_file()
+    assert state["limit_usd"] == 20.0 and (world.root / "src/Mine.lean").is_file()
 
 
 def test_a_change_git_cannot_place_is_handed_over_as_a_patch(world):

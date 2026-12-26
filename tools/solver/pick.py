@@ -1,8 +1,6 @@
 """List the issues an agent can take now, best first."""
 from __future__ import annotations
 
-import json
-import subprocess
 import sys
 
 from tools.verify import blueprint_issues as bi
@@ -36,10 +34,9 @@ def ready(issues: list[bi.Issue], nodes: dict[str, bi.Node], claimed: set[int]) 
 
 def free() -> list[tuple[bi.Issue, int]]:
     """Only the maintainer's own issues. Anybody can open one, and its text goes to an agent."""
-    raw = json.loads(subprocess.check_output(["gh", "issue", "list", "--repo", bi.REPO, "--limit", "500", "--json",
-                                              "number,assignees,author"], timeout=300))
-    away = {r["number"] for r in raw if r["assignees"] or r["author"]["login"] != MAINTAINER}
-    return ready(bi.fetch_issues(), bi.load_nodes(), away)
+    issues = bi.fetch_issues()
+    away = {i.number for i in issues if i.assigned or i.author != MAINTAINER}
+    return ready(issues, bi.load_nodes(), away)
 
 
 def main() -> int:

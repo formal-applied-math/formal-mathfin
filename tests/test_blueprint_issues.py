@@ -49,7 +49,8 @@ def test_named_nodes_parses_the_line() -> None:
 def test_an_issue_may_wait_for_the_pull_request_that_adds_its_node() -> None:
     planned = bi.frontier_labels('[[node]]\nlabel = "thm:new"\ntitle = "New"\n')
     assert planned == {"thm:new"}
-    assert bi.frontier_labels("not a frontier file") == set()
+    with pytest.raises(ValueError):
+        bi.frontier_labels("not a frontier file")
     assert bi.waits_for_pr(_issue(1, "Blueprint: thm:f, thm:new"), NODES, planned)
     assert not bi.waits_for_pr(_issue(2, "Blueprint: thm:f"), NODES, planned)  # nothing missing
     assert not bi.waits_for_pr(_issue(3, "Blueprint: thm:new, thm:nope"), NODES, planned)
@@ -57,6 +58,39 @@ def test_an_issue_may_wait_for_the_pull_request_that_adds_its_node() -> None:
     issues = [_issue(1, "Blueprint: thm:f, thm:new"), _issue(2, "Blueprint: thm:a", state="closed")]
     assert bi.check(issues, NODES, planned=planned) == []
     assert ["`thm:new`" in p.message for p in bi.check(issues, NODES)] == [True]
+
+
+def test_planned_labels_include_new_proofs_and_exclude_old_branch_content(monkeypatch):
+    raw = {"base": {"compiled": ["thm:old"], "frontier": ["thm:promoted"]},
+           "head": {"compiled": ["thm:old", "thm:promoted", "thm:new-proof"],
+                    "frontier": ["def:new"]}}
+
+    def gh(cmd, **kwargs):
+        endpoint = next(a for a in cmd if a.startswith("repos/"))
+        if "/pulls?" in endpoint:
+            value = "main\tunfinished\nmain\thead\n"
+        elif "/compare/" in endpoint:
+            value = "base\n"
+        elif endpoint.endswith("?ref=unfinished"):
+            value = "unfinished edit"
+        else:
+            path, revision = endpoint.split("?ref=")
+            content = raw[revision]
+            if path.endswith(str(bi.NODES_JSON)):
+                value = json.dumps([{"label": n} for n in content["compiled"]])
+            else:
+                value = "".join(f'[[node]]\nlabel = "{n}"\n' for n in content["frontier"])
+        return subprocess.CompletedProcess(cmd, 0, value, "")
+
+    monkeypatch.setattr(bi.subprocess, "run", gh)
+    assert bi.planned_in_open_prs("o/r") == {"thm:new-proof", "def:new"}
+
+
+def test_a_pr_cannot_claim_a_node_another_branch_plans() -> None:
+    issue = _issue(1, "Blueprint: thm:new")
+    own = _issue(3, "Blueprint: thm:new", is_pr=True)
+    problems = bi.check([issue, own], {}, own_pr=3, planned={"thm:new"})
+    assert [p.issue for p in problems] == [3]
 
 
 def test_connected_program_has_no_problems() -> None:
@@ -164,6 +198,7 @@ def test_core_names_corpus_proofs() -> None:
 def test_frontier_file_is_well_formed() -> None:
     nodes = bi.load_nodes(REPO / bi.NODES_JSON, REPO / bi.FRONTIER_TOML, REPO / bi.RETIRED_TOML)
     assert bi.frontier_problems(nodes) == []
+    assert bi.retired_problems(bi.load_retired(REPO / bi.RETIRED_TOML), nodes) == []
     assert bi.connector_problems(nodes, bi.connector_names(REPO / bi.CONNECTORS_DIR)) == []
 
 
