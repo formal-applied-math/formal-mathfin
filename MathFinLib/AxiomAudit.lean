@@ -11307,6 +11307,84 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonRandomMeasure
 
+/-! ### Primary and excess losses (2026-12-25) -/
+
+/-- info: 'MathFinLib.mixtureLaw' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.mixtureLaw
+
+/-- info: 'MathFinLib.excessLoss' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.excessLoss
+
+/-- info: 'MathFinLib.exists_primaryExcessCorrelation_not_monotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_primaryExcessCorrelation_not_monotone
+
+/-! ### Lambda value at risk (2026-12-25) -/
+
+/-- info: 'MathFinLib.lambdaValueAtRisk' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lambdaValueAtRisk
+
+/-- info: 'MathFinLib.lambdaValueAtRisk_const' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lambdaValueAtRisk_const
+
+/-- info: 'MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne
+
+/-! ### Systemic risk sets (2026-12-25) -/
+
+/-- info: 'MathFinLib.systemicRiskSet' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.systemicRiskSet
+
+/-- info: 'MathFinLib.exists_systemicRiskSet_pair_mixture_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_systemicRiskSet_pair_mixture_ne
+
+/-- info: 'MathFinLib.not_isElicitable_systemicRiskSet_pair' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.not_isElicitable_systemicRiskSet_pair
+
+/-! ### Balance of signed correlation networks (2026-12-25) -/
+
+/-- info: 'MathFinLib.SignedGraph.IsBalanced' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SignedGraph.IsBalanced
+
+/-- info: 'MathFinLib.SignedGraph.isBalanced_correlationSigns_singleIndex' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SignedGraph.isBalanced_correlationSigns_singleIndex
+
+/-- info: 'MathFinLib.SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced
+
+/-- info: 'MathFinLib.covariance_singleIndex' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.covariance_singleIndex
+
+/-- info: 'MathFinLib.SignedGraph.conditioningRatio_eq_one_not_isBalanced' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.SignedGraph.conditioningRatio_eq_one_not_isBalanced
+
 /-- info: 'MathFinLib.HasJumpIntensity.exists_isCompensator' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

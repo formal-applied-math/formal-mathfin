@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_119.Challenge",
+  "solution_module": "Catedra.MF_OP_119.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.exists_signedGraph_conditioning_eq_one_not_balanced"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -1608,6 +1608,10 @@ public import MathFinLib.Risk.RiskClosedForms
 public import MathFinLib.Risk.StudentTValueAtRisk
 public import MathFinLib.Risk.Elicitability
 public import MathFinLib.Risk.JointElicitability
+-- Systemic risk as a set of capital vectors: the pair of VaR and ES sets, MF-OP-105
+public import MathFinLib.Risk.SystemicRiskSets
+-- Lambda value at risk, and an inf-convolution that is not one, MF-OP-101
+public import MathFinLib.Risk.LambdaValueAtRisk
 public import MathFinLib.Risk.Expectile
 public import MathFinLib.Probability.Analysis.ConcaveAddLe
 public import MathFinLib.Risk.Choquet
@@ -1637,6 +1641,8 @@ public import MathFinLib.Risk.Credit.CorrelationMonotonicity
 -- The loss distribution implied by the tranche strip: equal leg values give one loss law
 public import MathFinLib.Risk.Credit.TrancheStrip
 public import MathFinLib.Risk.SACCRExposure
+-- Balance of signed correlation networks: one factor, and the refuted conjecture MF-OP-119
+public import MathFinLib.Risk.SignedNetworkBalance
 -- Bridges (certified cross-domain unifications)
 public import MathFinLib.Risk.ConcentrationVariance
 public import MathFinLib.Risk.ContractRisk
@@ -1751,6 +1757,8 @@ public import MathFinLib.Insurance.PanjerRecursion
 public import MathFinLib.Insurance.ActuarialInsurance
 public import MathFinLib.Insurance.AnnuityValue
 public import MathFinLib.Insurance.BuhlmannCredibility
+-- Primary and excess losses given a risk parameter: a correlation that is not monotone, MF-OP-117
+public import MathFinLib.Insurance.SplitCredibility
 -- The chain ladder and Mack's model: the completion is the prediction by the selected factors,
 -- and under Mack's model the predictions of the ultimate are a martingale
 public import MathFinLib.Insurance.ChainLadder

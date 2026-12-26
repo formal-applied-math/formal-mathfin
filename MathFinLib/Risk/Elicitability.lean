@@ -11,12 +11,13 @@ public import MathFinLib.Risk.ExpectedShortfall
 /-!
 # Elicitability: value-at-risk is elicitable, expected shortfall is not
 
-A functional `T` of laws on `ℝ`, with values in any type `V`, is **elicitable** on a class `C` of
-laws if it is the unique minimizer of an expected score: some scoring function `S(x, y)` makes
-`T μ` the unique minimizer of `x ↦ ∫ S(x, y) dμ(y)` for every `μ ∈ C` (Gneiting 2011;
-McNeil–Frey–Embrechts (2015), §9.3). Real-valued functionals (`V = ℝ`) are the single-valued case;
-a **jointly** elicitable pair `(T₁, T₂)` is elicitability at `V = ℝ × ℝ`
-(`Risk/JointElicitability.lean`).
+A functional `T` of laws on a measurable space of outcomes, with values in any type `V`, is
+**elicitable** on a class `C` of laws if it is the unique minimizer of an expected score: some
+scoring function `S(x, y)` makes `T μ` the unique minimizer of `x ↦ ∫ S(x, y) dμ(y)` for every
+`μ ∈ C` (Gneiting 2011; McNeil–Frey–Embrechts (2015), §9.3). Real outcomes and real values are the
+textbook case; a **jointly** elicitable pair `(T₁, T₂)` is elicitability at `V = ℝ × ℝ`
+(`Risk/JointElicitability.lean`), and set-valued functionals of vectors of gains are
+`Risk/SystemicRiskSets.lean`.
 Elicitability is what makes a risk forecast comparable with realized losses: competing forecasts
 are ranked by their average realized scores (QRM Exercise Book, Exercises 9.5 and 9.16).
 
@@ -92,20 +93,24 @@ open scoped NNReal ENNReal
 /-! ### Elicitability and convex level sets -/
 
 /-- The scoring function `S` **strictly elicits** the functional `T` on the class `C` of laws on
-`ℝ`, with values in `V`: for every `μ ∈ C` each expected score `∫ S x y dμ(y)` is finite, and
-`T μ` is the unique minimizer of `x ↦ ∫ S x y dμ(y)` over `x : V`. -/
-def StrictlyElicits {V : Type*} (S : V → ℝ → ℝ) (T : Measure ℝ → V) (C : Set (Measure ℝ)) :
-    Prop :=
+the outcome space `E`, with values in `V`: for every `μ ∈ C` each expected score `∫ S x y dμ(y)` is
+finite, and `T μ` is the unique minimizer of `x ↦ ∫ S x y dμ(y)` over `x : V`. -/
+def StrictlyElicits {E V : Type*} [MeasurableSpace E] (S : V → E → ℝ) (T : Measure E → V)
+    (C : Set (Measure E)) : Prop :=
   ∀ μ ∈ C, (∀ x, Integrable (S x) μ) ∧ ∀ x, x ≠ T μ → ∫ y, S (T μ) y ∂μ < ∫ y, S x y ∂μ
 
 /-- A functional of laws is **elicitable** on `C` if some scoring function strictly elicits it. -/
-def IsElicitable {V : Type*} (T : Measure ℝ → V) (C : Set (Measure ℝ)) : Prop :=
+def IsElicitable {E V : Type*} [MeasurableSpace E] (T : Measure E → V) (C : Set (Measure E)) :
+    Prop :=
   ∃ S, StrictlyElicits S T C
 
-variable {V : Type*} {S : V → ℝ → ℝ} {T : Measure ℝ → V} {C : Set (Measure ℝ)}
+section Mixture
+
+variable {E V : Type*} [MeasurableSpace E] {S : V → E → ℝ} {T : Measure E → V}
+  {C : Set (Measure E)} {μ ν : Measure E}
 
 /-- The integral against a mixture of laws is the mixture of the integrals. -/
-lemma integral_mixture {f : ℝ → ℝ} {μ ν : Measure ℝ} (hμ : Integrable f μ)
+lemma integral_mixture {f : E → ℝ} (hμ : Integrable f μ)
     (hν : Integrable f ν) {c : ℝ≥0} (hc : c ≤ 1) :
     ∫ y, f y ∂(c • μ + (1 - c) • ν) = c * ∫ y, f y ∂μ + (1 - c : ℝ) * ∫ y, f y ∂ν := by
   rw [integral_add_measure hμ.smul_measure_nnreal hν.smul_measure_nnreal,
@@ -113,17 +118,16 @@ lemma integral_mixture {f : ℝ → ℝ} {μ ν : Measure ℝ} (hμ : Integrable
     smul_eq_mul, smul_eq_mul, NNReal.coe_sub hc, NNReal.coe_one]
 
 /-- A mixture of two probability measures is a probability measure. -/
-lemma isProbabilityMeasure_mixture {μ ν : Measure ℝ} [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] {c : ℝ≥0} (hc : c ≤ 1) :
-    IsProbabilityMeasure (c • μ + (1 - c) • ν) :=
+lemma isProbabilityMeasure_mixture [IsProbabilityMeasure μ] [IsProbabilityMeasure ν] {c : ℝ≥0}
+    (hc : c ≤ 1) : IsProbabilityMeasure (c • μ + (1 - c) • ν) :=
   ⟨by simpa using add_tsub_cancel_of_le (show (c : ℝ≥0∞) ≤ 1 by exact_mod_cast hc)⟩
 
 /-- **Elicitable functionals have convex level sets** (Osband 1985; Gneiting 2011, Theorem 6).
 If `T μ = T ν` and the mixture `c μ + (1 − c) ν` lies in `C`, then `T` takes the same value on the
 mixture: the common minimizer of the two expected scores minimizes their mixture, and the
 minimizer of the mixed expected score is unique. -/
-theorem StrictlyElicits.apply_mixture (hS : StrictlyElicits S T C) {μ ν : Measure ℝ}
-    (hμ : μ ∈ C) (hν : ν ∈ C) {c : ℝ≥0} (hc : c ≤ 1) (hm : c • μ + (1 - c) • ν ∈ C)
+theorem StrictlyElicits.apply_mixture (hS : StrictlyElicits S T C) (hμ : μ ∈ C) (hν : ν ∈ C)
+    {c : ℝ≥0} (hc : c ≤ 1) (hm : c • μ + (1 - c) • ν ∈ C)
     (hμν : T μ = T ν) : T (c • μ + (1 - c) • ν) = T μ := by
   by_contra hne
   obtain ⟨hμi, hμlt⟩ := hS μ hμ
@@ -137,10 +141,12 @@ theorem StrictlyElicits.apply_mixture (hS : StrictlyElicits S T C) {μ ν : Meas
   nlinarith [mul_le_mul_of_nonneg_left h1 c.coe_nonneg, mul_le_mul_of_nonneg_left h2 hc1]
 
 /-- An elicitable functional has convex level sets. -/
-theorem IsElicitable.apply_mixture (hT : IsElicitable T C) {μ ν : Measure ℝ} (hμ : μ ∈ C)
-    (hν : ν ∈ C) {c : ℝ≥0} (hc : c ≤ 1) (hm : c • μ + (1 - c) • ν ∈ C) (hμν : T μ = T ν) :
+theorem IsElicitable.apply_mixture (hT : IsElicitable T C) (hμ : μ ∈ C) (hν : ν ∈ C)
+    {c : ℝ≥0} (hc : c ≤ 1) (hm : c • μ + (1 - c) • ν ∈ C) (hμν : T μ = T ν) :
     T (c • μ + (1 - c) • ν) = T μ :=
   hT.choose_spec.apply_mixture hμ hν hc hm hμν
+
+end Mixture
 
 /-! ### The pinball loss and the Rockafellar–Uryasev objective -/
 

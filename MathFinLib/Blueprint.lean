@@ -143,6 +143,7 @@ import MathFinLib.Choice.Portfolio.RiskParityFOC
 import MathFinLib.Choice.Portfolio.Markowitz
 import MathFinLib.Choice.Portfolio.CAPM
 import MathFinLib.Insurance.BuhlmannCredibility
+import MathFinLib.Insurance.SplitCredibility
 import MathFinLib.Insurance.ChainLadder
 import MathFinLib.Choice.Utility.StatePriceDensity
 import MathFinLib.Choice.Utility.CertaintyEquivalent
@@ -558,7 +559,10 @@ import MathFinLib.Probability.Laws.StudentT
 import MathFinLib.Probability.Martingales.StoppingRule
 import MathFinLib.Risk.Credit.CreditMetrics
 import MathFinLib.Risk.SACCRExposure
+import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
+import MathFinLib.Risk.SystemicRiskSets
+import MathFinLib.Risk.LambdaValueAtRisk
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5119,6 +5123,29 @@ attribute [blueprint "thm:equicorrelated-gaussian-es-minimum"
   $\alpha\in(0,1)$. -/)]
   MathFinLib.isMinOn_expectedShortfall_equal_weight_equicorrelated
 
+attribute [blueprint "def:latent-mixture"
+  (title := "Claims that are independent given a risk parameter")
+  (statement := /-- The law on $\Theta \times \Xi^n$ with the weight $p(\theta)\prod_i w_\theta(x_i)$:
+  the parameter $\Theta$ has the weights $p$, and given $\Theta = \theta$ the $n$ observations are
+  independent with the weights $w_\theta$. Both $\Theta$ and $\Xi$ are finite. -/)]
+  MathFinLib.mixtureLaw
+
+attribute [blueprint "def:split-loss"
+  (title := "The excess loss of a claim")
+  (statement := /-- For a split point $K$ and a cap $C$, the excess loss of the claim $x$ is
+  $\min(x, C) - \min(x, K)$. What is left of the capped claim, $\min(x, K)$, is its primary loss.
+  For $K < C$ the excess loss is the loss of the tranche $[K, C]$. -/)]
+  MathFinLib.excessLoss
+
+attribute [blueprint "thm:split-loss-correlation"
+  (title := "The primary loss of one claim and the excess loss of another")
+  (statement := /-- For claims that are independent given a risk parameter, the correlation of the
+  primary loss of one claim with the excess loss of another is in general monotone neither in the cap
+  $C$ nor in the split point $K$. With two classes of risk and three sizes of a claim it is $9/11$ at
+  $(K, C) = (1, 2)$, below $1/5$ at $(1, 10)$ and $0$ at $(2, 10)$. This refutes the monotonicity in
+  Conjecture 5.1 of Hong (MF-OP-117). The sign of the correlation is not treated. -/)]
+  MathFinLib.exists_primaryExcessCorrelation_not_monotone
+
 attribute [blueprint "thm:buhlmann-credibility"
   (title := "Bühlmann credibility")
   (statement := /-- In the finite latent mixture, with observations $X_1,\dots,X_n$ iid given a latent
@@ -5422,6 +5449,12 @@ attribute [blueprint "thm:capm-equilibrium"
   $\beta_i=\mathrm{Cov}(R_i,R_M)/\mathrm{Var}(R_M)$; the excess returns are
   $\Sigma w_M/\sum_k t_k$. -/)]
   MathFinLib.capm_of_market_clearing
+
+attribute [blueprint "def:single-index-covariance"
+  (title := "Covariance of the single-index model")
+  (statement := /-- In Sharpe's single-index model $R_i = \beta_i R_M + \epsilon_i$ the covariance of
+  two returns is $\beta_i\beta_j\sigma_M^2$, plus $\operatorname{Var}(\epsilon_i)$ when $i = j$. -/)]
+  MathFinLib.covariance_singleIndex
 
 attribute [blueprint "thm:single-index-variance-by-beta"
   (title := "Single-index variance decomposition by portfolio beta")
@@ -5900,6 +5933,24 @@ attribute [blueprint "thm:fissler-ziegel"
   strictly consistent, and the loss-convention pair is not treated. -/)]
   MathFinLib.isElicitable_quantile_lowerExpectedShortfall
 
+attribute [blueprint "def:systemic-risk-set"
+  (title := "Systemic risk as a set of capital vectors")
+  (statement := /-- For a system of firms with random gains $Y$, a nondecreasing aggregation
+  $\Lambda$ of the gains and a scalar risk measure $\rho$ of laws of gains, the systemic risk is the
+  set of capital vectors that make the aggregated system acceptable,
+  $R^\rho(Y) = \{k : \rho(\Lambda(Y + k)) \le 0\}$. -/)]
+  MathFinLib.systemicRiskSet
+
+attribute [blueprint "thm:systemic-var-es-level-sets"
+  (title := "The sets of systemic value at risk and expected shortfall have no convex level sets")
+  (statement := /-- For every $\alpha \in (0,1)$ and every system with two firms or more there are a
+  nondecreasing aggregation and two laws of the gains with the same pair
+  $(R^{\mathrm{VaR}_\alpha}, R^{\mathrm{ES}_\alpha})$ of closed sets, and no mixture of the two laws
+  has that pair. So no scoring function elicits the pair on all probability laws. This proves a
+  conjecture of Fissler, Hlavinová and Rudloff (MF-OP-105). The aggregation is a step function and
+  the laws have atoms; continuous aggregations and laws with densities are not treated. -/)]
+  MathFinLib.exists_systemicRiskSet_pair_mixture_ne
+
 attribute [blueprint "thm:log-utility-acceptance"
   (title := "Acceptance sets from expected utility")
   (statement := /-- On a fair two-state coin at unit wealth, no coherent risk measure has the
@@ -6066,6 +6117,29 @@ attribute [blueprint "def:value-at-risk"
   (statement := /-- $\mathrm{VaR}_\alpha(X) = \inf\{x \mid \alpha \le P(X \le x)\}$, the
   $\alpha$-quantile of the law of the loss $X$. -/)]
   MathFinLib.valueAtRisk
+
+attribute [blueprint "def:lambda-value-at-risk"
+  (title := "Lambda value at risk for a capacity")
+  (statement := /-- For a set function $w$ (a capacity) and $\Lambda : \mathbb{R} \to [0,1]$,
+  $\Lambda\mathrm{VaR}^w(X) = \inf\{x \mid w(X > x) \le \Lambda(x)\}$, an infimum in the extended
+  reals. -/)]
+  MathFinLib.lambdaValueAtRisk
+
+attribute [blueprint "thm:lambda-var-constant-level"
+  (title := "Lambda value at risk with a constant level is value at risk")
+  (statement := /-- For a probability $P$ and $\alpha \in (0,1)$,
+  $\Lambda\mathrm{VaR}^P(X) = \mathrm{VaR}_\alpha(X)$ when $\Lambda = 1 - \alpha$. -/)]
+  MathFinLib.lambdaValueAtRisk_const
+
+attribute [blueprint "thm:lambda-var-inf-convolution"
+  (title := "Sharing a loss between two Lambda values at risk need not give a third")
+  (statement := /-- The inf-convolution of $\rho_1$ and $\rho_2$ at $X$ is
+  $\inf\{\rho_1(X_1) + \rho_2(X_2) \mid X_1 + X_2 = X\}$. There are two probabilities with bounded
+  densities and two functions $\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution
+  of the two Lambda values at risk is $\Lambda\mathrm{VaR}^w$ for no set function $w$ and no $\Lambda$.
+  This answers a question of Liu and Schied (MF-OP-101): they prove that it is one when both
+  $\Lambda_i$ are increasing, or both decreasing. -/)]
+  MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne
 
 attribute [blueprint "def:expected-shortfall"
   (title := "Expected shortfall")
@@ -6290,6 +6364,31 @@ attribute [blueprint "thm:variance-var-risk-parity"
   centered component VaRs are equal if and only if the variance contributions $w_i(\Sigma w)_i$
   are equal. -/)]
   MathFinLib.isRiskParity_iff_componentVaR_eq
+
+attribute [blueprint "def:signed-graph-balance"
+  (title := "Balanced signed graph")
+  (statement := /-- A signed graph is a graph whose edges carry a sign $\pm1$. It is balanced if the
+  product of the signs along every cycle is positive, and antibalanced if it is balanced after all
+  signs are reversed. -/)]
+  MathFinLib.SignedGraph.IsBalanced
+
+attribute [blueprint "thm:single-index-network-balanced"
+  (title := "The correlation network of a one-factor market is balanced")
+  (statement := /-- Let $R_i = \beta_i R_M + \epsilon_i$ with square-integrable returns and shocks
+  uncorrelated with the market return and with one another. Join two assets when the covariance of
+  their returns is not zero, with its sign. The signed graph is balanced: the sign of an edge is
+  that of $\beta_i\beta_j$. -/)]
+  MathFinLib.SignedGraph.isBalanced_correlationSigns_singleIndex
+
+attribute [blueprint "thm:signed-graph-conditioning-balance"
+  (title := "Equal conditioning of a signed network does not force balance")
+  (statement := /-- For a matrix $A$ of signs let $R(A) = \operatorname{tr} e^{A}
+  \operatorname{tr} e^{-A} / (\operatorname{tr} e^{|A|} \operatorname{tr} e^{-|A|})$. There are nine
+  square-integrable returns whose correlation network is connected and has $R(A) = 1$, and which is
+  neither balanced nor antibalanced: the product of a positive and a negative triangle. This refutes
+  a conjecture of Bartesaghi, Diaz-Diaz, Grassi and Uberti (MF-OP-119). For complete graphs, where
+  every pair of returns is correlated, the question is not settled here. -/)]
+  MathFinLib.SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced
 
 -- ===== risk/credit: Credit portfolio risk =====
 

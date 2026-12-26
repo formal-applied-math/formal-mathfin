@@ -760,6 +760,31 @@
       }
     },
     {
+      "id": "mf-split-loss-correlation",
+      "name": "The Correlation of One Claim's Primary Loss with Another Claim's Excess Loss Is Not Monotone",
+      "domain": "mathematical_finance",
+      "description": "Experience rating splits a claim X at a point K into the primary loss min(X, K) and the excess loss min(X, C) − min(X, K), where C caps the claim. Take claims that are independent given the class of risk. There is a model with two classes and three claim sizes in which the correlation between the primary loss of one claim and the excess loss of another falls when the cap C goes from 2 to 10 with K = 1, and falls again when the split point K goes from 1 to 2 with C = 10. All the variances are positive, and the number of claims is arbitrary. This refutes the monotonicity in a conjecture of Hong. The sign of the correlation, claims with a density, and the losses summed over a random number of claims are not treated.",
+      "code": {
+        "lean": "import MathFinLib.Insurance.SplitCredibility\n\nopen MeasureTheory ProbabilityTheory MathFinLib\n\n/-- `n` claims have the sizes `v ξ` with the probabilities `w θ ξ`, independently given a class of risk\n`θ` with the probability `p θ`. The correlation of the primary loss `min X K` of one claim with the\nexcess loss `min X C - min X K` of another falls when the cap `C` goes from `2` to `10`, and again when\nthe split point `K` goes from `1` to `2`. -/\ntheorem split_loss_correlation_not_monotone :\n    ∃ (p : Fin 2 → ℝ) (w : Fin 2 → Fin 3 → ℝ) (v : Fin 3 → ℝ),\n      (∀ θ, 0 ≤ p θ) ∧ ∑ θ, p θ = 1 ∧ (∀ θ ξ, 0 ≤ w θ ξ) ∧ (∀ θ, ∑ ξ, w θ ξ = 1) ∧\n      (∀ ξ, 0 ≤ v ξ) ∧ ∀ (n : ℕ) (i j : Fin n), i ≠ j →\n        let P : Measure (Fin 2 × (Fin n → Fin 3)) :=\n          ∑ ω, ENNReal.ofReal (p ω.1 * ∏ k, w ω.1 (ω.2 k)) • Measure.dirac ω\n        let X (k : Fin n) (ω : Fin 2 × (Fin n → Fin 3)) : ℝ := v (ω.2 k)\n        let primary (K : ℝ) (ω : Fin 2 × (Fin n → Fin 3)) : ℝ := min (X i ω) K\n        let excess (K C : ℝ) (ω : Fin 2 × (Fin n → Fin 3)) : ℝ := min (X j ω) C - min (X j ω) K\n        let corr (K C : ℝ) : ℝ :=\n          cov[primary K, excess K C; P] / (√Var[primary K; P] * √Var[excess K C; P])\n        IsProbabilityMeasure P ∧ 0 < Var[primary 1; P] ∧ 0 < Var[primary 2; P] ∧\n          0 < Var[excess 1 2; P] ∧ 0 < Var[excess 1 10; P] ∧ 0 < Var[excess 2 10; P] ∧\n          corr 1 10 < corr 1 2 ∧ corr 2 10 < corr 1 10 := by\n  obtain ⟨p, w, v, hm, hv, h⟩ := exists_primaryExcessCorrelation_not_monotone\n  refine ⟨p, w, v, hm.p_nonneg, hm.p_sum, hm.w_nonneg, hm.w_sum, hv, fun n i j hij ↦ ?_⟩\n  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆, h₇, h₈⟩ := h n i j hij\n  exact ⟨isProbabilityMeasure_mixtureLaw hm, h₁, h₂, h₃, h₄, h₅,\n    (h₇.2.trans (by norm_num)).trans_eq h₆.symm, h₈.trans_lt h₇.1⟩"
+      },
+      "metadata": {
+        "reference": "L. Hong, On the Properties of the Primary Loss and the Excess Loss in NCCI's Experience Rating Plan, Variance 12(2) (2019), Conjecture 5.1",
+        "citations": [
+          {
+            "key": "Hong2019",
+            "locator": "Conjecture 5.1"
+          },
+          {
+            "key": "BuhlmannGisler2005",
+            "locator": "§3.1, the model"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-117, whose pinned statement is Catedra/MF_OP_117/Challenge.lean. Lives in MathFinLib/Insurance/SplitCredibility.lean, on the finite latent mixture of the Bühlmann model (mixtureLaw). Two claims covary through the conditional means given the class only (covariance_apply_apply_mixtureLaw). A claim is 10 with probability 1/10 in both classes, and otherwise 0 in one class and 2 in the other. A higher cap adds the rare claim to the excess loss, which raises its variance and not the covariance; a split point of 2 moves all that the class decides into the primary loss. The correlations are 9/11 at (K, C) = (1, 2), below 1/5 at (1, 10) and 0 at (2, 10). LIMITS: the claims take three values. Section 2 of the source assumes an absolutely continuous distribution, and its Section 3, where the claims are independent given a parameter, does not repeat it. The sign of the correlation and Conjecture 5.2 on aggregate losses are not treated."
+      }
+    },
+    {
       "id": "mf-chain-ladder-completion-prediction",
       "name": "Chain-Ladder Completion by the Selected Factors",
       "domain": "mathematical_finance",

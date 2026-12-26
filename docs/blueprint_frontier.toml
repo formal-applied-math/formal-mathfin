@@ -78,7 +78,7 @@ family = "jumps"
 [[node]]
 label = "thm:stefan-uniqueness"
 title = "Stefan uniqueness with accumulating jumps"
-statement = "Open (MF-OP-002): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
+statement = "MF-OP-002 (Blore and Hambly 2026; resolution reported, not in Lean): whether the physical solution of the supercooled Stefan problem is unique when the jumps of the loss process accumulate at time zero."
 uses = ["def:supercooled-stefan-solution"]
 area = "valuation/default"
 family = "default"
@@ -3174,3 +3174,1262 @@ statement = "Let X be the absorbed SABR process dX = Y X^β dW, dY = νY dZ with
 uses = ["def:sabr-model", "thm:sabr-absorbed-uniqueness", "thm:cev-call"]
 area = "valuation/volatility"
 family = "volatility"
+
+[[node]]
+label = "def:branching-density-spde"
+title = "Density equation of one-dimensional super-Brownian motion"
+statement = "Nonnegative solutions of ∂ₜu = ½∂ₓₓu + u^{1/α} L̇ on ℝ₊×ℝ with 1 < α ≤ 2, where L̇ is space-time white noise for α = 2 and a spectrally positive α-stable noise for α < 2, in weak form against test functions."
+uses = ["def:brownian-motion", "def:poisson-random-measure"]
+area = "probability/jumps"
+
+[[node]]
+label = "def:mean-field-sde"
+title = "Mean-field stochastic differential equation"
+statement = "A solution of dXₜ = b(t, Xₜ, Law(Xₜ)) dt + σ dWₜ with X₀ = ξ independent of the Brownian motion W and the drift integrable along the solution."
+uses = ["def:brownian-motion", "def:sde-weak-solution"]
+area = "probability/brownian"
+
+[[node]]
+label = "def:quasi-ou-process"
+title = "Quasi Ornstein–Uhlenbeck process"
+statement = "For λ > 0 and a measurable process N with stationary increments, a stationary process X with Xₜ − Xₛ = −λ∫ₛᵗ Xᵤ du + Nₜ − Nₛ for all s < t."
+uses = []
+ground = "Mathlib's measurable processes, equality of laws and interval integrals."
+area = "probability/laws"
+
+[[node]]
+label = "def:adaptive-brownian-approximation"
+title = "Adaptive methods for strong approximation"
+statement = "A method that samples a Brownian motion at sequentially chosen times, each a measurable function of the earlier values, stops after a data-dependent number of samples, and returns a measurable function of the data; its cost is the expected number of samples."
+uses = ["def:brownian-motion"]
+area = "probability/brownian"
+
+[[node]]
+label = "def:calibrated-lsv-solution"
+title = "Weak solutions of the calibrated local-stochastic volatility equation"
+statement = "For a local volatility σ(t,x), a factor process Y and a multiplier f>0, a weak solution is (X,Y) on a filtered space with dX = σ(t,X) f(Y)/√h(t,X) dW (log-price drift −½σ²f²/h dt added when X is a logarithm), h(t,x)=E[f(Y_t)² | X_t=x], Y an autonomous diffusion or finite Markov chain driven by noise that may be correlated with W."
+uses = ["def:sde-weak-solution", "def:brownian-motion", "def:filtered-brownian-motion"]
+area = "valuation/volatility"
+
+[[node]]
+label = "def:rough-bergomi-model"
+title = "The rough Bergomi model"
+statement = "σ_t = m(t) exp(ν ∫₀ᵗ (t−s)^{H−1/2} dB_s) with m continuous positive, H ∈ (0,1/2], and price S = exp(∫σ dW − ½∫σ² ds) with d⟨B,W⟩ = ρ dt."
+uses = ["def:wiener-integral", "def:full-horizon-ito-integral", "def:brownian-motion"]
+area = "valuation/volatility"
+
+[[node]]
+label = "def:gaussian-volterra-process"
+title = "Gaussian Volterra processes"
+statement = "B̂_t = ∫₀ᵗ K(t,s) dB_s for a Brownian motion B and a kernel with K(t,·) ∈ L²(0,t), taken in a continuous version."
+uses = ["def:wiener-integral", "def:brownian-motion"]
+area = "probability/brownian"
+
+[[node]]
+label = "def:rough-lognormal-sv"
+title = "Rough log-normal volatility with quadratic drift"
+statement = "For the fractional kernel K(t)=t^{H−1/2}/Γ(H+1/2), H ∈ (0,1/2), the volatility σ_t = σ₀ + ∫₀ᵗK(t−s)(κ₁+κ₂σ_s)(θ−σ_s)ds + ∫₀ᵗK(t−s)σ_s(β dW⁰_s + ε dW¹_s) with independent Brownian motions W⁰, W¹ and the price dS = σ S dW⁰."
+uses = ["def:stochastic-volterra-equation", "def:brownian-family"]
+area = "valuation/volatility"
+
+[[node]]
+label = "def:four-factor-pdv"
+title = "The four-factor path-dependent volatility model"
+statement = "σ = β₀ + β₁R₁ + β₂√R₂ with R_i = (1−θ_i)R_{i0} + θ_i R_{i1}, dR_{1j} = λ_{1j}(σ dW − R_{1j} dt), dR_{2j} = λ_{2j}(σ² − R_{2j}) dt, θ_i ∈ [0,1], λ_{ij} ≥ 0, β₀,β₂ ≥ 0, β₁ ≤ 0."
+uses = ["def:full-horizon-ito-integral", "def:brownian-motion"]
+area = "valuation/volatility"
+
+[[node]]
+label = "def:jacobi-volatility"
+title = "The Jacobi stochastic volatility variance process"
+statement = "For 0 ≤ v_min < v_max, Q(v) = (v−v_min)(v_max−v)/(√v_max−√v_min)² and dV = κ(θ−V)dt + σ√Q(V) dW in [v_min,v_max]; C_T = ∫₀ᵀ (V_t − ρ²Q(V_t)) dt."
+uses = ["def:sde-weak-solution", "def:brownian-motion"]
+area = "valuation/volatility"
+
+[[node]]
+label = "def:feller-random-measure"
+title = "Feller random measures"
+statement = "For ρ a positive geometric infinitely divisible probability on R₊ and a locally finite measure μ, a random measure ξ with E exp(−⟨ξ,f⟩) = exp(−⟨μ,v⟩) for bounded compactly supported f ≥ 0, where v ≥ 0 solves v(t) = ∫(f(t+s) − ½v²(t+s)) ρ(ds)."
+uses = ["def:poisson-random-measure"]
+area = "probability/jumps"
+
+[[node]]
+label = "def:rank-based-diffusion"
+title = "Rank-based and hybrid Atlas diffusions"
+statement = "A system of n particles dX_i = b dt + s dW_i with independent Brownian motions W_i, where the coefficients b and s of particle i depend on its current rank among X_1(t),…,X_n(t), with ties broken by a fixed rule, and possibly also on its name i or on a scalar function of the whole state."
+uses = ["def:sde-weak-solution"]
+area = "probability/brownian"
+
+[[node]]
+label = "def:fork-convex-wealth-family"
+title = "Fork-convex wealth families and their deflators"
+statement = "A convex set of nonnegative adapted right-continuous processes started at 1 that is closed under switching from one member to another at any time on any event known at that time. A supermartingale deflator for it is an adapted process Y > 0 such that YX is a supermartingale for every member X."
+uses = ["def:local-martingale"]
+area = "market"
+
+[[node]]
+label = "def:bass-functional"
+title = "The Bass functional of two marginals"
+statement = "For laws μ ≤cx ν on ℝᵈ with finite second moments, X ∼ μ and Γ a standard Gaussian vector independent of X, V(Z) = sup E[(Z+Γ)·Y − Z·X] over all Y ∼ ν measurable in (X, Γ), for Z ∈ L² measurable in X."
+uses = ["def:convex-order"]
+area = "valuation/model-free"
+
+[[node]]
+label = "def:martingale-schrodinger-bridge"
+title = "Martingale Schrödinger bridge"
+statement = "For laws μ ≤cx ν on ℝ with finite first moments, the martingale coupling of μ and ν with least relative entropy with respect to μ⊗ν."
+uses = ["def:convex-order", "def:entropy-projection"]
+area = "valuation/model-free"
+
+[[node]]
+label = "def:weak-transport-c-monotone"
+title = "Weak transport and C-monotonicity"
+statement = "For a cost C(x,p) of a point and a law, the weak transport problem minimises ∫C(x,π_x)dμ over couplings π of μ and ν with conditional laws π_x. π is C-monotone when on a μ-full set no redistribution of finitely many conditional laws π_{x_i} with the same sum lowers Σ C(x_i,·)."
+uses = []
+ground = "Mathlib's probability measures on Polish spaces, their weak convergence and regular conditional distributions"
+area = "probability/analysis"
+
+[[node]]
+label = "def:drift-controlled-stefan-solution"
+title = "Drift-controlled supercooled Stefan solutions"
+statement = "For a progressively measurable drift β with 0 ≤ β ≤ b, a nondecreasing càdlàg Λ solves X_t = X_0 + ∫₀ᵗβ_s ds + B_t − Λ_t, Λ_t = α P(inf_{s≤t} X_s ≤ 0). The minimal solution is the smallest such Λ."
+uses = ["def:supercooled-stefan-solution", "def:brownian-motion"]
+area = "valuation/default"
+
+[[node]]
+label = "def:common-noise-stefan-solution"
+title = "Physical solutions with common noise"
+statement = "X_t = X_0 + √(1−ρ²) B_t + ρ B⁰_t − α L_t with L_t = P(τ ≤ t | B⁰), τ the first time X ≤ 0, and L nondecreasing càdlàg, adapted to B⁰, with jumps given by the minimal-jump rule for the conditional law of the survivors."
+uses = ["def:supercooled-stefan-solution", "def:brownian-motion"]
+area = "valuation/default"
+
+[[node]]
+label = "def:bailout-particle-system"
+title = "Contagion particle system with bailout"
+statement = "N reserves X^i = Z^i + βt + B^i − αL + ∫φ^i, where B^i are independent Brownian motions, a bank defaults when its reserve first reaches 0, L is the defaulted fraction, and φ^i is progressively measurable in [0,1] with Σφ^i ≤ 1. The minimal solution has the smallest L."
+uses = ["def:brownian-family"]
+area = "risk/credit"
+
+[[node]]
+label = "def:continuously-affine-transition"
+title = "Continuously affine transition functions"
+statement = "A Markov transition function (P_{t,T}) on E ⊂ ℝᵈ with ∫e^{u·y} P_{t,T}(x,dy) = Φ_{t,T}(u)·e^{ψ_{t,T}(u)·x} for all u with x ↦ e^{u·x} bounded on E, where Φ, ψ and the left side are continuous in (t,T,u) on their domains."
+uses = []
+ground = "Mathlib's Markov kernels and the integrals of complex exponentials"
+area = "valuation/term"
+
+[[node]]
+label = "def:generic-short-rate-model"
+title = "Generic short rate models and their Lie algebra"
+statement = "A Musiela forward-curve equation whose short rate r_t(0) is Markov for every initial curve in an open set, with the Lie algebra generated by its Stratonovich drift and volatility vector fields."
+uses = ["def:hjm-model", "thm:hjm-musiela"]
+area = "valuation/term"
+
+[[node]]
+label = "def:two-date-american-transport-value"
+title = "Robust value of a two-date American option"
+statement = "For laws μ ≤cx ν on ℝ and payoffs c1(x), c2(x,y): the supremum, over martingale couplings π of (μ,ν) and measures μ1 ≤ μ, of ∫c1 dμ1 + ∫∫c2(x,y) π_x(dy)(μ−μ1)(dx). The pair (π,μ1) chooses a model and the mass exercised at the first date."
+uses = ["def:convex-order"]
+area = "valuation/model-free"
+
+[[node]]
+label = "def:american-floating-asian-value"
+title = "American floating-strike Asian call"
+statement = "In the Black–Scholes model, the supremum over stopping times υ ≤ T−t of E e^{−rυ}(S_{t+υ} − A_{t+υ})⁺, where A is a running arithmetic, geometric or exponentially weighted average of S from time 0; with its early exercise boundary in the ratio x = S/A."
+uses = ["def:stopping-rule", "def:brownian-motion"]
+area = "valuation/american"
+
+[[node]]
+label = "def:annuity-purchase-problem"
+title = "The annuity purchase timing problem"
+statement = "The value v(t,x) = sup over stopping times τ ≤ T−t of E∫₀^τ e^{−∫₀^s r(t+u)du} (g(t+s) X_s + K ℓ(t+s)) ds, where X is a geometric Brownian fund started at x, K is a fee or incentive, and r, g, ℓ are deterministic functions built from the subjective and pricing mortality forces."
+uses = ["def:stopping-rule", "def:brownian-motion", "def:survival-function"]
+area = "valuation/insurance"
+
+[[node]]
+label = "def:dual-dividend-problem"
+title = "The dividend problem in the dual risk model"
+statement = "A surplus that falls at a rate p(R) depending on its level and jumps up by i.i.d. gains at Poisson times; the value is the supremum, over nondecreasing adapted dividend processes L not exceeding the surplus, of E∫ e^{−qt} dL_t up to ruin."
+uses = ["def:stopping-rule"]
+area = "risk/insurance"
+
+[[node]]
+label = "def:game-option-shortfall"
+title = "Shortfall risk of a game option"
+statement = "For a self-financing wealth V ≥ 0 and a cancellation time σ of the seller: the supremum over exercise times τ of E(H(σ,τ) − V_{σ∧τ})⁺, where H = X_σ if σ < τ and Y_τ otherwise."
+uses = ["def:stopping-rule", "def:self-financing-portfolio"]
+area = "valuation/american"
+
+[[node]]
+label = "def:stopping-equilibria"
+title = "Mild, optimal and strong stopping equilibria"
+statement = "For a Markov process, a payoff and a rule that values continuing until a set of states is entered: a set is a mild equilibrium if stopping on it is a fixed point of the stop-or-continue comparison, optimal if its value dominates that of every mild equilibrium at every state, and strong if at each of its states no deviation that postpones stopping by a short time is profitable."
+uses = ["def:stopping-rule"]
+area = "choice/dynamic"
+
+[[node]]
+label = "def:representable-american-payoff"
+title = "Representable American payoff"
+statement = "An American payoff g is representable up to a horizon T if some nonnegative European payoff, possibly a measure, has a Black–Scholes price that dominates g for all times to maturity up to T and equals the American price of g on its continuation region."
+uses = ["def:american-price", "def:black-scholes-law"]
+area = "valuation/american"
+
+[[node]]
+label = "def:shout-put-value"
+title = "The shout put value"
+statement = "The supremum over one shouting time τ ≤ T of E e^{−rT} max(K − X_T, K − X_τ, 0) for a Black–Scholes price X."
+uses = ["def:stopping-rule", "def:black-scholes-law"]
+area = "valuation/american"
+
+[[node]]
+label = "def:two-asset-american-value"
+title = "Two-asset American value"
+statement = "The supremum over stopping times of E e^{−rτ} G(S1_τ, S2_τ) for two geometric Brownian motions with correlation ρ."
+uses = ["def:stopping-rule", "def:brownian-motion"]
+area = "valuation/american"
+
+[[node]]
+label = "def:refracted-swing-value"
+title = "Swing put with a refraction period"
+statement = "The supremum over ordered stopping times τ1,…,τm, at least δ apart, with rights allowed to lapse at T, of Σ E e^{−rτi}(K − X_{τi})⁺ for a Black–Scholes price X."
+uses = ["def:stopping-rule", "def:black-scholes-law"]
+area = "valuation/american"
+
+[[node]]
+label = "def:bid-ask-market"
+title = "Bid-ask markets and solvency cones"
+statement = "Dates 0, …, T on a filtered probability space, d assets and an adapted bid-ask process π: each π_t is a d×d matrix with π^{ij} > 0, π^{ii} = 1 and π^{ij}π^{jk} ≥ π^{ik}, where π^{ij} units of asset i buy one unit of asset j. The solvency cone K_t is the cone spanned by the unit vectors e_i and the vectors π_t^{ij} e_i − e_j, and the cone of claims attainable from zero is A = Σ_{t ≤ T} L⁰(−K_t; F_t)."
+uses = ["def:market"]
+area = "market"
+
+[[node]]
+label = "def:fractional-brownian-motion"
+title = "Fractional Brownian motion"
+statement = "For H in (0,1), fractional Brownian motion B^H is the centred Gaussian process with continuous paths, B^H_0 = 0 and E[B^H_s B^H_t] = (s^{2H} + t^{2H} − |t − s|^{2H})/2."
+uses = ["def:brownian-motion"]
+area = "probability/brownian"
+
+[[node]]
+label = "def:superlinear-friction-market"
+title = "Markets with superlinear frictions"
+statement = "An adapted price S, trading rates φ (optional processes with ∫₀ᵀ |φ| dt < ∞), shares X_t = ∫₀ᵗ φ du and cash V_t = −∫₀ᵗ (φ_u S_u + G_u(φ_u)) du, where G_t(·) ≥ 0 is convex with G_t(x) ≥ G_t(0) and G_t(x) ≥ h|x|^α for some α > 1 and h > 0."
+uses = ["def:market"]
+area = "market"
+
+[[node]]
+label = "def:consistent-quotes-with-spread"
+title = "ε-consistent call quotes"
+statement = "Bid and ask prices of the stock today and of finitely many calls at dates 1, …, T (rates zero) are ε-consistent if a finite filtered probability space carries adapted S_bid ≤ S_ref ≤ S_ask at dates 1, …, T with S_ask − S_bid ≤ ε (today's quotes included) and S_ref ≥ ε, a martingale lying between bid and ask at every date, and E[(S_ref,t − K)⁺] within the quotes of each call."
+uses = ["def:call-transform"]
+area = "valuation/model-free"
+
+[[node]]
+label = "def:advance-information-filtration"
+title = "The filtration of progressive advance information"
+statement = "For a Brownian motion B with filtration (F_t) and ε_t > 0 with t + ε_t > T decreasing to T as t ↑ T, the filtration H_t = F_t ∨ σ(B_u : t + ε_t ≤ u ≤ ε_0), t < T."
+uses = ["def:brownian-motion"]
+area = "choice/dynamic"
+
+[[node]]
+label = "def:nonlinear-propagator-cost"
+title = "Cost in the nonlinear propagator model"
+statement = "For a bounded trading rate v on [0, T], an impact function f and a decay kernel G, the expected impact cost is C(v) = ∫₀ᵀ v_t ∫₀ᵗ G(t − s) f(v_s) ds dt. A round trip has ∫₀ᵀ v dt = 0, and it is a price manipulation if C(v) < 0."
+uses = ["thm:propagator-no-arbitrage"]
+area = "choice/trading"
+
+[[node]]
+label = "def:liquidation-game"
+title = "The n-trader liquidation game"
+statement = "n traders close positions x_i by time T with adapted, absolutely continuous, bounded inventories X_i with square-integrable rates, at the common price S⁰_t + γ Σ_j (X_j(t) − x_j) + λ Σ_j X_j′(t), where S⁰ is a Brownian motion with a deterministic drift. A Nash equilibrium is a profile in which each strategy maximises its trader's expected utility of revenue given the others."
+uses = ["def:brownian-motion"]
+area = "choice/trading"
+
+[[node]]
+label = "def:transient-impact-game"
+title = "The discrete-time market impact game"
+statement = "n traders trade at the times of a finite or infinite grid t_0 < t_1 < …; trader i sends adapted orders ξ_{i,k} that sum to the position to be closed. The price is a martingale minus Σ_{t_k < t} G(t − t_k) Σ_i ξ_{i,k} for a decay kernel G, orders sent at the same time are executed in a random order with equal chances, and each order ξ costs a further θξ². Each trader minimises the expected cost, or its mean plus γ/2 times its variance, and a Nash equilibrium is a profile of strategies each optimal given the others."
+uses = ["thm:propagator-no-arbitrage"]
+area = "choice/trading"
+
+[[node]]
+label = "def:risk-sharing-game"
+title = "The risk-sharing game"
+statement = "Participants with tolerances δ_i and beliefs P_i each report a probability R_i; the contracts and the valuation measure are the Arrow–Debreu allocation of exponential utilities with beliefs R_i, and a profile is a Nash equilibrium if nobody raises their certainty equivalent under P_i by another report."
+uses = ["thm:entropic-risk-sharing"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "def:risk-taking-contest"
+title = "Rank-rewarded stopping contests"
+statement = "n players each stop an independent drifted Brownian motion absorbed at zero and receive the reward attached to their rank from a nonincreasing vector; an equilibrium is a stopping law from which no player gains by deviating."
+uses = ["def:brownian-motion", "def:stopping-rule"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "def:finite-horizon-consumption-with-costs"
+title = "Finite-horizon consumption with proportional costs"
+statement = "An investor in a bank account and a geometric Brownian stock, paying proportional costs λ on purchases and μ on sales and not selling short, maximises expected discounted power or logarithmic utility of consumption and of liquidated wealth at T; the sell and buy boundaries of the no-trade region are read in the ratio of bank holdings to stock holdings."
+uses = ["def:proportional-cost-market", "def:gbm"]
+area = "choice/dynamic"
+
+[[node]]
+label = "def:mixed-cohort-tontine"
+title = "Mixed-cohort tontines and equitable prices"
+statement = "Cohorts with their own survival functions buy shares at price π_i; survivors split a payout d(t) in proportion to the shares held, and the prices are equitable if every cohort has the same expected discounted payment per unit invested."
+uses = ["thm:optimal-tontine"]
+area = "valuation/insurance"
+
+[[node]]
+label = "def:glosten-insider-equilibrium"
+title = "Order-book equilibrium with informed traders"
+statement = "A nondecreasing non-constant quote function h equal to the tail conditional expectation of the value given total demand, together with the symmetric best response of N informed traders to h under Gaussian noise demand."
+uses = ["thm:glosten-milgrom-quote"]
+area = "choice/trading"
+
+[[node]]
+label = "def:kyle-depth-dual"
+title = "The depth problem of Kyle with stochastic liquidity"
+statement = "Over positive definite matrix martingales M of the noise-volatility filtration, minimise tr(C M₀)/2 + E∫₀ᵀ tr(σ_t² M_t⁻¹) dt/2."
+uses = ["def:filtered-brownian-motion", "thm:back-equilibrium"]
+area = "choice/trading"
+
+[[node]]
+label = "def:radner-equilibrium"
+title = "Radner equilibrium in a continuous-time market"
+statement = "A price for the traded asset and a strategy for each investor such that every strategy maximises that investor's expected utility of trading gains plus endowment and the strategies add up to the supply."
+uses = ["def:filtered-brownian-motion", "thm:arrow-debreu-equilibrium"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "def:stigler-luckock-model"
+title = "The Stigler–Luckock order book"
+statement = "The Markov process of counting measures of buy and sell limit orders in which Poisson arrivals with prices drawn from demand and supply measures are matched with the best opposite quote when prices cross and stored otherwise."
+uses = ["def:poisson-random-measure"]
+area = "market"
+
+[[node]]
+label = "def:distortion-riskmetric"
+title = "Distortion riskmetrics (signed Choquet integrals)"
+statement = "For h : [0,1] → ℝ of bounded variation with h(0) = 0 and a bounded random variable X, ρ_h(X) = ∫₀^∞ h(P(X > x)) dx + ∫_{−∞}^0 (h(P(X > x)) − h(1)) dx. More generally, a bounded set function c with c(∅) = 0 takes the place of h∘P."
+uses = ["def:quantile"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "def:haezendonck-goovaerts-premium"
+title = "Haezendonck–Goovaerts premium on an Orlicz space"
+statement = "For a finite convex nondecreasing Φ with Φ(0) = 0 and Φ(1) = 1 and α ∈ (0,1): N_α(Y) = inf{k > 0 : E Φ(Y/k) ≤ 1 − α} and π_α(X) = inf_m (m + N_α((X − m)⁺))."
+uses = ["def:expected-shortfall"]
+area = "valuation/insurance"
+
+[[node]]
+label = "def:risk-measure-for-processes"
+title = "Convex risk measures for bounded càdlàg processes"
+statement = "R^∞ is the space of adapted càdlàg processes with essentially bounded supremum. A monetary convex risk measure on it is antitone, convex, zero at zero, and satisfies ρ(X + m) = ρ(X) − m for constants m. Z¹ is the set of adapted right-continuous nondecreasing a with a_{0−} = 0 and E[a_T] = 1, paired by a(X) = E∫ X da."
+uses = ["def:convex-risk-measure"]
+area = "risk/measures"
+
+[[node]]
+label = "def:aggregation-set"
+title = "Aggregation set"
+statement = "For laws F₁, …, Fₙ on ℝ, Dₙ(F₁, …, Fₙ) is the set of laws of X₁+…+Xₙ over all random vectors with Xᵢ ∼ Fᵢ."
+uses = ["def:copula"]
+area = "risk/aggregation"
+
+[[node]]
+label = "def:law-determined-norm"
+title = "Law-determined norm"
+statement = "A map ‖·‖ from the random variables to [0, ∞] with ‖aX‖ = |a|·‖X‖ for real a, ‖X+Y‖ ≤ ‖X‖+‖Y‖, ‖X‖ = 0 only if X = 0 a.s., ‖X‖ = ‖Y‖ when X and Y have the same law, and ‖X‖ ≤ ‖Y‖ when 0 ≤ X ≤ Y a.s."
+uses = []
+ground = "Mathlib's measurable functions, laws of random variables and extended nonnegative reals."
+area = "risk/aggregation"
+
+[[node]]
+label = "def:joint-mix"
+title = "Joint mix"
+statement = "A random vector with given marginal laws whose coordinate sum is almost surely constant."
+uses = ["def:complete-mixability"]
+area = "risk/aggregation"
+
+[[node]]
+label = "def:negative-association"
+title = "Negative association"
+statement = "A random vector X is negatively associated if Cov(f(X_A), g(X_B)) ≤ 0 for all disjoint index sets A and B and all coordinatewise nondecreasing f and g for which the covariance exists."
+uses = []
+ground = "Mathlib's covariance and monotone functions on finite products."
+area = "probability/dependence"
+
+[[node]]
+label = "def:stable-law"
+title = "Stable law"
+statement = "S_α(σ, β, μ), with α in (0,2], σ > 0, β in [−1,1] and μ real, is the law with characteristic function exp(iμt − σ^α|t|^α(1 − iβ sgn(t) tan(πα/2))) for α ≠ 1 and exp(iμt − σ|t|(1 + iβ(2/π) sgn(t) log|t|)) for α = 1."
+uses = []
+ground = "Mathlib's characteristic functions of measures."
+area = "probability/laws"
+
+[[node]]
+label = "def:usual-stochastic-order"
+title = "Usual stochastic order"
+statement = "For real random variables X and Y, X ≤st Y when P(X > x) ≤ P(Y > x) for every real x."
+uses = []
+ground = "Mathlib's laws and cumulative distribution functions."
+area = "probability/laws"
+
+[[node]]
+label = "def:super-cauchy"
+title = "Super-Cauchy law"
+statement = "The law of h(C), with C standard Cauchy and h : ℝ → ℝ increasing and convex."
+uses = []
+ground = "Mathlib's Cauchy distribution and convex functions."
+area = "probability/laws"
+
+[[node]]
+label = "def:pelve"
+title = "Probability equivalent level of VaR and ES"
+statement = "For an integrable loss X and a tail probability p in (0,1), with VaR_p and ES_p read at tail-probability level p, Π_X(p) = inf{c in [1, 1/p] : ES_{cp}(X) ≤ VaR_p(X)}."
+uses = ["def:value-at-risk", "def:expected-shortfall"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "def:asymptotic-independence"
+title = "Asymptotic independence of maxima"
+statement = "A random vector is asymptotically independent if suitably normalised coordinatewise maxima of i.i.d. copies converge in law to a max-stable law with independent components."
+uses = ["def:gev"]
+area = "probability/dependence"
+
+[[node]]
+label = "def:homothetic-density"
+title = "Homothetic density"
+statement = "A density f₀(n_D(x)) on ℝᵈ, where D is a bounded open star-shaped set containing 0, n_D(x) = inf{t > 0 : x in tD} is its gauge and f₀ is decreasing, so that the level sets are scaled copies of D."
+uses = []
+ground = "Mathlib's gauge of a set and densities with respect to Lebesgue measure."
+area = "probability/dependence"
+
+[[node]]
+label = "def:truncation-invariant-copula"
+title = "Copula invariant under lower-tail conditioning"
+statement = "An n-copula C with C(u) > 0 for u in (0,1]ⁿ is invariant if for every such u the copula of U ∼ C conditioned on U ≤ u (componentwise) is C."
+uses = ["def:copula", "def:copula-of-vector"]
+area = "probability/dependence"
+
+[[node]]
+label = "def:comonotonic-annuity-bounds"
+title = "Comonotonic bounds of a lognormal annuity"
+statement = "For S = ∫α(t) exp(−δt − σB_t) dt (or the finite sum at discrete dates) with α ≥ 0 and a Gaussian Λ built from B, the lower bound is E[S | Λ] and the upper bound is ∫α(t) exp(−δt + σ√t Z) dt with Z standard normal."
+uses = ["def:brownian-motion"]
+area = "valuation/insurance"
+
+[[node]]
+label = "def:credit-network"
+title = "Credit network"
+statement = "A graph whose edges carry mutual credit limits. A unit payment moves credit along a path with remaining capacity, and random payment requests make the credit state a finite Markov chain."
+uses = ["def:finite-stationary-distribution"]
+area = "risk/credit"
+
+[[node]]
+label = "def:random-forest-connectivity"
+title = "Random-forest connectivity"
+statement = "For a finite multigraph, the probability that two vertices lie in the same tree of a forest drawn uniformly from all its forests (acyclic edge sets)."
+uses = []
+ground = "Mathlib's finite graphs, acyclicity and uniform measures on finite sets."
+area = "risk/credit"
+
+[[node]]
+label = "thm:super-brownian-density-pathwise-uniqueness"
+title = "Pathwise uniqueness for the density SPDE of one-dimensional super-Brownian motion"
+statement = "MF-OP-020 (Li and Sun 2026; resolution reported, not in Lean): whether two nonnegative solutions of ∂ₜu = ½∂ₓₓu + √u Ẇ with the same white noise and the same initial function are always indistinguishable."
+uses = ["def:branching-density-spde", "def:sde-pathwise-uniqueness"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:stable-branching-spde-threshold"
+title = "Sharp range of pathwise uniqueness for the stochastic heat equation with stable branching"
+statement = "MF-OP-021 (Ji, Yang, Zhang and Zhou 2026; resolution reported, not in Lean): whether the set of α ∈ (1,2) for which ∂ₜu = ½Δu + u^{1/α} L̇ has pathwise uniqueness can be determined exactly."
+uses = ["def:branching-density-spde", "def:sde-pathwise-uniqueness"]
+area = "probability/jumps"
+
+[[node]]
+label = "thm:convolution-continuity-finite-variation"
+title = "Continuity of all stochastic convolutions and finite variation of the integrator"
+statement = "Open (MF-OP-022, Kwapień, Marcus and Rosiński 2006): whether a semimartingale Z whose convolutions ∫₀ᵗ f(t−s) dZₛ have continuous versions for every continuous f with f(0) = 0 must have paths of finite variation."
+uses = ["def:stochastic-integral-general"]
+area = "probability/martingales"
+
+[[node]]
+label = "thm:iterated-integrals-stochastic-exponential"
+title = "Iterated integrals of a semimartingale sum to its stochastic exponential"
+statement = "Theorem (Solé and Utzet 2008): let X be a semimartingale with X₀ = 0, X^{0} = 1 and X^{n+1} = ∫X^{n}₋ dX. Outside an evanescent set, Σₙ X^{n}ₜ converges absolutely to the stochastic exponential ℰ(X)ₜ."
+uses = ["def:stochastic-exponential", "def:stochastic-integral-general"]
+area = "probability/jumps"
+
+[[node]]
+label = "thm:mean-field-additive-noise"
+title = "Uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h"
+statement = "Open (MF-OP-023, Scheutzow 1987): whether, in dimension d, there are a locally bounded (or locally Lipschitz) unbounded h and an initial variable ξ for which dXₜ = E[h(Xₜ)] dt + dWₜ, X₀ = ξ, has two different solutions."
+uses = ["def:mean-field-sde", "def:brownian-motion", "def:sde-pathwise-uniqueness"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:quasi-ou-log-moment-existence"
+title = "Stationary solutions of the Langevin equation when the noise has only finite log-moments"
+statement = "Open (MF-OP-024, Barndorff-Nielsen and Basse-O'Connor 2011): whether, for every λ > 0 and every measurable process N with stationary increments, N₀ = 0 and E log⁺|Nₜ| finite, the equation dX = −λX dt + dN has a stationary solution."
+uses = ["def:quasi-ou-process"]
+area = "probability/laws"
+
+[[node]]
+label = "thm:efficient-coupling-gbm"
+title = "Efficient couplings of geometric Brownian motions with positive relative drift"
+statement = "Open (MF-OP-025, Jacka, Mijatović and Širaj 2013): whether, for two geometric Brownian motions with positive relative drift μ, synchronous coupling is exponentially efficient for minimising P(τ > T) and mirror coupling for maximising it."
+uses = ["def:gbm", "def:brownian-family"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:adaptive-sobolev-drift-lower-bound"
+title = "Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift"
+statement = "Open (MF-OP-026, Ellinger, Müller-Gronbach and Yaroslavtseva 2024): whether, for every s ∈ (½, 1), there is a bounded integrable Wˢ'² drift for which no adaptive method using on average n evaluations of W approximates X₁ with L² error of polynomial order better than n^{−(1+s)/2}."
+uses = ["def:adaptive-brownian-approximation", "def:sde-weak-solution"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:bsde-l1-logarithmic-growth"
+title = "Integrable solutions of BSDEs with logarithmically sublinear growth"
+statement = "Open (MF-OP-027, Fan, Hu and Tang 2023): whether a scalar backward equation with integrable data whose generator grows in z at most like |z| divided by the iterated-logarithm factor to a power λ ∈ (0, ½] always has a solution of class (D)."
+uses = ["thm:bsde-lipschitz", "thm:bsde-comparison"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:matrix-reverse-holder-fails"
+title = "No reverse Hölder inequality for matrix stochastic exponentials with BMO coefficients"
+statement = "Theorem (Émery 1989; Jackson 2023): there is a 2×2 matrix martingale in BMO whose stochastic exponential satisfies no reverse Hölder inequality."
+uses = ["thm:kazamaki-bmo", "def:sde-weak-solution"]
+area = "probability/martingales"
+
+[[node]]
+label = "thm:sde-lpq-weak-nonuniqueness"
+title = "Weak uniqueness fails for SDEs with drift in L_{p,q}, d/p + 1/q = 1"
+statement = "Theorem (Galeati and Gerencsér 2025): for d ≥ 2, p, q with d/p + 1/q = 1 and q < ∞, there is a drift b with integrability p in space and q in time for which dX = b(t,X) dt + dW has two weak solutions with different laws."
+uses = ["def:sde-weak-solution", "def:sde-uniqueness-in-law"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:discounted-square-root-pathwise-uniqueness"
+title = "Pathwise uniqueness for Filipović's discounted square-root model"
+statement = "MF-OP-028 (Liu 2026; resolution reported, not in Lean): whether Filipović's system dUⁱ = (κᵢUⁱ + θᵢV) dt + qᵢ√(UⁱV) dWⁱ, V = 1 + ΣUʲ, has pathwise uniqueness on the orthant."
+uses = ["def:sde-pathwise-uniqueness", "thm:sde-holder-solution"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:elliptic-planar-martingale-hits-points"
+title = "A uniformly elliptic planar martingale can hit a given point"
+statement = "Theorem (after Gilbarg and Serrin 1956; DeBlassie 1999): there is an adapted uniformly elliptic planar martingale Y₀ + ∫σ dW with Y₀ ≠ 0 that hits the origin with positive probability."
+uses = ["def:brownian-family", "def:stochastic-integral-general"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:signature-length-conjecture"
+title = "Signature asymptotics recover the length of a tree-reduced path"
+statement = "MF-OP-029 (Medwed 2026; resolution reported, not in Lean): whether, for a tree-reduced path of bounded variation, (n!‖Sₙ‖)^{1/n} tends to the length of the path."
+uses = ["def:path-signature"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:lsv-calibrated-uniqueness"
+title = "Uniqueness of the calibrated LSV model"
+statement = "Open (MF-OP-030, Rubtsov 2026): whether the calibrated local-stochastic volatility equation dX = σ(t,X) f(Y)/√E[f(Y)²|X] dW (log-price drift included), with a uniformly elliptic diffusion factor Y, smooth bounded elliptic σ, bounded elliptic f and a deterministic start, has at most one weak solution in law also when sup f/inf f > 27/4."
+uses = ["def:calibrated-lsv-solution", "def:sde-uniqueness-in-law"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:two-regime-lsv-uniqueness"
+title = "Uniqueness of the two-regime calibrated model"
+statement = "MF-OP-031 (Rubtsov 2026; resolution reported, not in Lean): whether, for a two-valued factor Y independent of W, the calibrated equation dS = σ₀ S Y/√E[Y²|S] dW has a unique weak solution in law at every ratio of the two values."
+uses = ["def:calibrated-lsv-solution", "def:sde-uniqueness-in-law"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:rough-bergomi-moments"
+title = "Moments of the rough Bergomi price under positive correlation"
+statement = "Open (MF-OP-032, Bonesini, Jacquier and Pannier 2023): whether, in the rough Bergomi model with ρ ∈ (0,1], E S_T^p is finite for some or all p > 1 with p(1−ρ²) ≤ 1."
+uses = ["def:rough-bergomi-model", "def:wiener-integral", "def:full-horizon-ito-integral"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:gaussian-volatility-exponential-moments"
+title = "Exponential moments of the log price under superlinear Gaussian volatility"
+statement = "Open (MF-OP-033, Gulisashvili 2018): whether E exp(γ|∫₀ᵗσ(B̂) dZ|) = ∞ for all γ, t > 0 when B̂ is a nondegenerate continuous Gaussian process adapted to the filtration of the Brownian motion Z and σ(x) grows faster than x."
+uses = ["def:full-horizon-ito-integral", "def:local-martingale"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:fou-volatility-martingale"
+title = "Martingality and moments under exponential Volterra volatility"
+statement = "Open (MF-OP-034, Giorgio, Pacchiarotti and Pigato 2022): whether, for volatility e^{cV} with V either a Volterra process with a self-similar kernel times a slowly varying factor or a fractional Ornstein-Uhlenbeck process, the price is a true martingale with a finite moment of some order p > 1, and for which ρ."
+uses = ["def:gaussian-volterra-process", "def:local-martingale", "def:full-horizon-ito-integral"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:rough-lognormal-strict-local"
+title = "Positive correlation beyond the damping gives a strict local martingale"
+statement = "MF-OP-035 (Wu 2026; resolution reported, not in Lean): whether, in the rough log-normal model with quadratic drift and fractional kernel, β > κ₂ implies E S_T < S₀ for every T > 0."
+uses = ["def:rough-lognormal-sv", "def:local-martingale"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:rough-lognormal-positivity"
+title = "Strict positivity of rough log-normal volatility"
+statement = "Open (MF-OP-036, Sepp and Rakhmonov 2026): whether, for H ∈ (0,1/2) and σ₀ > 0, the solution of the rough log-normal Volterra equation with drift (κ₁+κ₂σ)(θ−σ) and noise proportional to σ is almost surely strictly positive at all times."
+uses = ["def:rough-lognormal-sv"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:four-factor-pdv-martingale"
+title = "The stopped four-factor path-dependent volatility price is a martingale"
+statement = "Open (MF-OP-037, Nutz and Riveros Valdevenito 2023): whether in the four-factor Guyon-Lekeufack model the price driven by the volatility stopped when it first falls below −C is a true martingale for all parameters."
+uses = ["def:four-factor-pdv", "def:local-martingale", "def:emm"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:jacobi-negative-moments"
+title = "Negative moments in the Jacobi model"
+statement = "Open (MF-OP-038, Ackerer, Filipović and Pulido 2016): whether in the Jacobi stochastic volatility model with v_min = 0 or ρ² = 1 every negative moment of C_T = ∫₀ᵀ(V − ρ²Q(V)) dt is finite."
+uses = ["def:jacobi-volatility", "def:ito-differential"]
+area = "valuation/volatility"
+family = "volatility"
+
+[[node]]
+label = "thm:feller-measure-density"
+title = "Feller random measures with a density have square-integrable kernels"
+statement = "Open (MF-OP-039, Žitković 2026): whether a (ρ,μ)-Feller random measure with μ ≠ 0 that almost surely has a density forces ρ to have a locally square-integrable density."
+uses = ["def:feller-random-measure"]
+area = "probability/jumps"
+family = "volatility"
+
+[[node]]
+label = "thm:realized-variance-order-asymmetric"
+title = "Realized variance order under asymmetric jumps"
+statement = "Open (MF-OP-040, Keller-Ressel and Griessler 2012): whether for every square-integrable exponential Lévy martingale and partition, E f(RV) ≥ E f([X,X]_T) for all increasing convex f, also when the jumps are not symmetric."
+uses = ["def:poisson-process", "def:convex-order"]
+area = "valuation/jumps"
+family = "jumps"
+
+[[node]]
+label = "thm:svi-fukasawa-strict"
+title = "The Fukasawa threshold is strictly above the positivity boundary"
+statement = "MF-OP-041 (Gusev 2026; resolution reported, not in Lean): whether for raw SVI with b > 0, |ρ| < 1 and b(1+|ρ|) < 2 the Fukasawa threshold F(b,ρ) of Martini and Mingone is strictly above −b√(1−ρ²)."
+uses = ["def:raw-svi", "def:svi-durrleman-function"]
+area = "valuation/smile"
+
+[[node]]
+label = "thm:optimal-relative-arbitrage-eigenvalue-bound"
+title = "The eigenvalue ceiling in the relative arbitrage problem"
+statement = "Open (MF-OP-042, Lai, Shkolnikov and Soner 2025): whether, on the simplex and for ranks 2 ≤ k ≤ n−2, the value of the relative arbitrage problem under eigenvalue lower bounds is the same for every upper bound L ≥ 1 on the largest eigenvalue."
+uses = ["thm:optimal-relative-arbitrage"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:arbitrage-horizon-three-assets"
+title = "Sharp horizon for relative arbitrage with three stocks"
+statement = "Larsson and Ruf (2021): with three stocks and the trace condition tr[μ,μ](t) ≥ t, from the barycentre there is a market with no relative arbitrage up to time √3/(2π), and every market admits it beyond that time."
+uses = ["thm:relative-arbitrage-volatility", "thm:optimal-relative-arbitrage"]
+area = "choice/portfolio"
+
+[[node]]
+label = "thm:entropy-volatile-arbitrage-horizon"
+title = "Critical horizon in entropy-volatile markets"
+statement = "MF-OP-043 (Larsson and Ruf 2021; resolution reported, not in Lean): whether the critical time for relative arbitrage in entropy-volatile markets admits an explicit characterisation in terms of the initial weights and the number of stocks."
+uses = ["thm:relative-arbitrage-volatility", "thm:functionally-generated-portfolios"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:universal-arbitrage-three-stocks"
+title = "A common arbitrage strategy for volatile three-stock markets"
+statement = "MF-OP-044 (Larsson and Ruf 2021; resolution reported, not in Lean): whether for every T in (√3/(2π), 2/3] one non-anticipating strategy is a relative arbitrage over [0,T] in every sufficiently volatile three-stock market started at the barycentre."
+uses = ["thm:relative-arbitrage-volatility", "thm:functionally-generated-portfolios"]
+area = "choice/portfolio"
+
+[[node]]
+label = "thm:finite-horizon-arbitrage-limit"
+title = "Long-horizon limit of the optimal arbitrage"
+statement = "Open (MF-OP-045, Kardaras and Robertson 2012): whether, under the standing regularity assumption and non-explosion under the eigenfunction measure, the finite-horizon optimal arbitrage wealth converges to the robust growth-optimal wealth as the horizon grows."
+uses = ["thm:robust-asymptotic-growth"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:eigen-measure-robust-class"
+title = "The eigenfunction measure and the robust class"
+statement = "Open (MF-OP-046, Kardaras and Robertson 2012): whether, when λ* > 0 and η* is a positive eigenfunction whose measure P* does not explode, P* satisfies liminf t⁻¹ log η*(X_t) ≥ 0 in probability."
+uses = ["thm:robust-asymptotic-growth"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:concave-gamma-covariation"
+title = "The drift of a concave generating function as a covariation"
+statement = "Open (MF-OP-047, Karatzas and Ruf 2017): whether, for concave G and market weights with a deflator, Γ^G equals minus one half of the sum of the covariations of the holdings DG(μ) and the weights whenever these exist."
+uses = ["thm:functionally-generated-portfolios", "def:local-time", "def:path-covariation"]
+area = "choice/portfolio"
+
+[[node]]
+label = "thm:rank-volatility-stabilized-uniqueness"
+title = "Uniqueness in law for rank volatility stabilized models"
+statement = "Open (MF-OP-048, Itkin and Larsson 2024): whether the equations for the capitalisations and for the market weights in the rank volatility stabilized model have unique weak solutions in law."
+uses = ["def:rank-based-diffusion", "def:sde-uniqueness-in-law"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:rank-diffusion-strong-after-triple-collision"
+title = "Strong solutions after a triple collision"
+statement = "Open (MF-OP-049, Ichiba, Karatzas and Shkolnikov 2013): whether the three-particle rank-based diffusion with triple collisions has a strong solution for all time."
+uses = ["def:rank-based-diffusion", "def:sde-pathwise-uniqueness"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:pure-hybrid-curve-convexity"
+title = "Convexity of the capital distribution curve in the pure hybrid market"
+statement = "Open (MF-OP-050, Ichiba, Papathanakos, Banner, Karatzas and Fernholz 2011): whether the expected capital distribution curve of the pure hybrid market is convex in the logarithm of the rank under the invariant law."
+uses = ["def:rank-based-diffusion"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:deflator-without-numeraire"
+title = "Supermartingale deflators without a numéraire"
+statement = "Bálint (2022): a convex set of nonnegative adapted right-continuous processes started at 1, closed under switching and with 0 absorbing, is bounded in probability at every time if and only if it has a strictly positive adapted supermartingale deflator."
+uses = ["def:fork-convex-wealth-family"]
+area = "market"
+
+[[node]]
+label = "thm:prospect-theory-discrete-well-posedness"
+title = "Well-posedness of behavioural portfolio choice in discrete time"
+statement = "Open (MF-OP-051, Rásonyi and Rodríguez-Villarreal 2014): whether, in a discrete-time market with uniform no-arbitrage, α < β and α/γ ≤ β/δ suffice for the behavioural value to be finite."
+uses = ["def:prospect-theory-value", "thm:prospect-theory-well-posedness"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:delayed-feedback-positivity"
+title = "Positivity of delayed linear-feedback trading"
+statement = "MF-OP-052 (Hsieh, Barmish and Gubner 2019; resolution reported, not in Lean): whether the delayed feedback account stays positive on every bounded return path for every gain up to the necessary threshold."
+uses = ["def:self-financing-portfolio"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:bass-flow-exponential-rate"
+title = "Exponential rate of the Bass gradient flow"
+statement = "MF-OP-053 (Backhoff-Veraguas, Pammer, Schachermayer 2024; resolution reported, not in Lean): whether in every dimension d ≥ 2, under irreducibility, compact nested supports and a density of ν bounded above and below, the L² gradient flow of the Bass functional from a bounded start converges exponentially to its minimiser."
+uses = ["def:bass-functional", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:gaussian-mixture-projection-test"
+title = "Projection test against a mixture of Gaussians"
+statement = "MF-OP-054 (Guéant 2026; resolution reported, not in Lean): whether a centred Gaussian vector that is below a mixture of at least three centred Gaussians in convex order along every one-dimensional projection is below it in convex order."
+uses = ["def:convex-order"]
+area = "probability/gaussian"
+
+[[node]]
+label = "thm:asian-two-date-optimiser-dominates"
+title = "The two-date Asian optimiser and earlier averaging dates"
+statement = "Open (MF-OP-055, Stebegg 2014): whether for a martingale X, t ≤ t₁ < T and convex φ, E φ(t₁X_t + (T−t₁)X_T) is at most the maximum of ∫φ(t₁x + (T−t₁)y)dπ over martingale couplings π of the laws of X_{t₁} and X_T."
+uses = ["def:convex-order", "thm:strassen-martingale-kernel"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:martingale-schrodinger-potentials"
+title = "Integrable potentials of the martingale Schrödinger bridge"
+statement = "Open (MF-OP-056, Nutz–Wiesel 2024): whether for μ ≤cx ν on the line with an equivalent martingale coupling of finite entropy, the martingale Schrödinger bridge has density exp(f(x)+g(y)−h(x)(y−x)) with f ∈ L¹(μ) and g ∈ L¹(ν), without assuming that ν charges both sides beyond the support of μ."
+uses = ["def:martingale-schrodinger-bridge", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:c-monotone-implies-optimal-usc"
+title = "C-monotonicity for upper semicontinuous weak costs"
+statement = "Open (MF-OP-057, Backhoff-Veraguas–Pammer 2019): whether for a jointly measurable weak transport cost that is upper semicontinuous in the conditional law, every C-monotone coupling of finite cost is optimal."
+uses = ["def:weak-transport-c-monotone"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:controlled-stefan-minimal-stability"
+title = "Stability of minimal solutions under drift control"
+statement = "Open (MF-OP-058, Cuchiero–Reisinger–Rigger 2021): whether, when bounded drift controls converge in law and the minimal loss processes of the controlled supercooled Stefan problem converge, the limit is the minimal loss process of the limit control."
+uses = ["def:drift-controlled-stefan-solution", "def:brownian-motion"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:stefan-minimal-shift-stability"
+title = "Minimal Stefan solutions under shifts of the initial law"
+statement = "MF-OP-059 (Cuchiero–Rigger–Svaluto-Ferro 2020; resolution reported, not in Lean): whether the minimal loss process of the supercooled Stefan problem started from X₀ − x depends continuously on x, in the Lévy metric, for every integrable X₀ ≥ 0."
+uses = ["def:supercooled-stefan-solution"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:common-noise-stefan-uniqueness"
+title = "Uniqueness with common noise"
+statement = "Open (MF-OP-060, Ledger–Søjmark 2018): whether, for every bounded initial density meeting the source's moment and boundary conditions and every correlation ρ ∈ (0,1), the physical solution of the supercooled Stefan problem with common noise is unique."
+uses = ["def:common-noise-stefan-solution", "def:brownian-motion"]
+area = "valuation/default"
+family = "default"
+
+[[node]]
+label = "thm:bailout-negligible-with-contagion"
+title = "A bounded bailout budget in an interconnected economy"
+statement = "Open (MF-OP-061, Bayraktar–Guo–Tang–Zhang 2022): whether with positive drift and contagion, the largest expected fraction of never-defaulting banks over injections with bounded total rate differs in the N → ∞ limit from the fraction without injection."
+uses = ["def:bailout-particle-system", "def:brownian-family"]
+area = "risk/credit"
+family = "default"
+
+[[node]]
+label = "thm:continuously-affine-finite-variation"
+title = "Finite variation of continuously affine transform coefficients"
+statement = "Open (MF-OP-062, Waldenberger 2015): whether, if a Markov semimartingale on a state space containing an affine basis has a continuously affine transition function, t ↦ Φ_{t,T}(u) and t ↦ ψ_{t,T}(u)·x have finite variation on compact intervals after the last zero of Φ."
+uses = ["def:continuously-affine-transition"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:continuous-convolution-meager"
+title = "Category of the functions with a continuous stochastic convolution"
+statement = "Open (MF-OP-063, Brzeźniak–Peszat–Zabczyk 2001): whether the set of continuous 1-periodic f for which ∫₀ᵗ f(t−s) dB_s has a continuous modification is of first Baire category."
+uses = ["def:wiener-integral"]
+area = "probability/brownian"
+
+[[node]]
+label = "thm:generic-short-rate-dimension-two"
+title = "A random generic short rate model has dimension two"
+statement = "Conjectured by Björk and Svensson, proved by Filipović and Teichmann (2004): under their regularity and non-degeneracy hypotheses, an HJM model with one Brownian driver, nonzero volatility and a generically Markov short rate has a Lie algebra of dimension two, not one."
+uses = ["def:generic-short-rate-model", "thm:hjmm-existence"]
+area = "valuation/term"
+family = "term"
+
+[[node]]
+label = "thm:american-exercise-measure-uniqueness"
+title = "Uniqueness of the worst-case exercise measure"
+statement = "Open (MF-OP-064, Lim 2023): whether, under suitable conditions, any two optimal pairs of a martingale coupling and an exercise measure for a two-date American option have the same exercise measure."
+uses = ["def:two-date-american-transport-value", "thm:strassen-martingale-kernel", "def:convex-order"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:american-asian-boundary-ordering"
+title = "Ordering of American Asian exercise boundaries"
+statement = "Open (MF-OP-065, Ševčovič and Takáč 2011): whether the exercise boundaries of American floating-strike Asian calls are ordered, exponentially weighted below arithmetic below geometric averaging, at every time to expiry."
+uses = ["def:american-floating-asian-value", "def:stopping-rule"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:annuity-stopping-region-shape"
+title = "Shape of the annuity-purchase stopping region before the sign change"
+statement = "Open (MF-OP-066, De Angelis and Stabile 2017): whether, for a positive fee and an increasing drift coefficient that changes sign, the time sections of the annuity-purchase stopping region before the sign change can be described, with finite or infinite endpoints that are regular in time."
+uses = ["def:annuity-purchase-problem", "def:stopping-rule"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:dual-dividend-barrier-optimality"
+title = "Barrier strategies with a surplus-dependent cost in the dual model"
+statement = "Open (MF-OP-067, Marciniak and Palmowski 2016): whether there is a level-dependent cost rate for which the candidate barrier exists and no barrier dividend strategy is optimal in the dual risk model."
+uses = ["def:dual-dividend-problem", "thm:dividend-barrier-levy"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:game-option-shortfall-hedge"
+title = "Existence of shortfall-minimising hedges of game options"
+statement = "Open (MF-OP-068, Dolinsky and Kifer 2008): whether in the frictionless Black–Scholes model with continuous payoffs a seller of a game option with less than the superhedging capital always has a hedge that minimises the shortfall risk."
+uses = ["def:game-option-shortfall", "thm:black-scholes-market"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:ambiguity-optimal-equilibrium-strong"
+title = "Optimal stopping equilibria under ambiguity and the strong property"
+statement = "Open (MF-OP-069, Huang and Yu 2019): whether in a one-dimensional diffusion model with drift and volatility ambiguity and α-maxmin preferences every optimal equilibrium stopping region is a strong equilibrium."
+uses = ["def:stopping-equilibria", "def:stopping-rule"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:american-put-representable"
+title = "Representability of the American put"
+statement = "Open (MF-OP-070, Jourdain and Martini 2001): whether there is a European payoff, possibly a measure, whose price dominates the put payoff and equals the American put price on the continuation region."
+uses = ["def:representable-american-payoff", "def:american-put-value", "def:black-scholes-law"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:shout-put-boundary-monotone"
+title = "Monotonicity of the shouting boundary of the shout put"
+statement = "Open (MF-OP-071, 2014): whether in the Black–Scholes model the optimal shouting boundary of the shout put is nondecreasing in time for all rates, volatilities and maturities."
+uses = ["def:shout-put-value", "def:stopping-rule"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:american-rainbow-correlation-monotone"
+title = "Correlation monotonicity of American rainbow options"
+statement = "Open (MF-OP-072, Jiang 2002): whether the American put on the maximum and call on the minimum of two lognormal assets are nondecreasing in the correlation, as their European counterparts are."
+uses = ["def:two-asset-american-value", "def:american-price"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:american-boundary-picard-convergence"
+title = "Picard iteration for the American put boundary"
+statement = "Open (MF-OP-073, 2023): whether iterating the integral equation of the American put exercise boundary from the constant K converges uniformly to the boundary."
+uses = ["thm:american-put-boundary-integral-equation", "def:american-put-value"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:swing-put-boundary-monotone"
+title = "Monotonicity of swing-put exercise boundaries"
+statement = "Open (MF-OP-074, Ano 2026): whether the exercise boundary of a Black–Scholes put with several exercise rights and a refraction period is nondecreasing between consecutive feasibility deadlines."
+uses = ["def:refracted-swing-value", "def:american-put-value"]
+area = "valuation/american"
+family = "diffusions"
+
+[[node]]
+label = "thm:integrable-trade-decomposition"
+title = "Integrable decomposition of claims under transaction costs"
+statement = "Open (MF-OP-075, Jacka, Berkaoui and Warren 2006): whether in a discrete-time bid-ask market with a closed arbitrage-free cone of claims A, one has A ∩ L¹_φ = Σ_t (C_t ∩ L¹_φ) for every weight φ with values in (0, 1], or at least equality of the closures."
+uses = ["def:bid-ask-market"]
+area = "market"
+
+[[node]]
+label = "thm:fbm-friction-arbitrage"
+title = "Arbitrage of the first kind under superlinear frictions"
+statement = "Open (MF-OP-076, Guasoni and Rásonyi 2015): whether the market with price exp(B^H), H ≠ 1/2, and execution cost λ|φ|^α, α > 1, has an arbitrage of the first kind."
+uses = ["def:fractional-brownian-motion", "def:superlinear-friction-market"]
+area = "market"
+
+[[node]]
+label = "thm:bid-ask-liquidation-closedness"
+title = "Closedness of bid-ask liquidation values"
+statement = "Open (MF-OP-077, Zhao and Lépinette 2018): whether in discrete time with one stock quoted at bid and ask, weak no-arbitrage alone implies that the set of terminal cash liquidation values from zero capital is closed in probability."
+uses = ["def:bid-ask-market"]
+area = "market"
+
+[[node]]
+label = "thm:long-only-arbitrage-exclusion"
+title = "Excluding arbitrage without borrowing or short selling"
+statement = "Open (MF-OP-078, Lukkarinen and Pakkanen 2016): which conditions on a positive continuous price S, not assumed to be a semimartingale, exclude an adapted finite-variation strategy φ ≥ 0 with φ₀ = 0, nonnegative cash ∫φ dS − φS at all times and positive wealth with positive probability."
+uses = ["def:market"]
+area = "market"
+
+[[node]]
+label = "thm:bid-ask-surface-consistency"
+title = "Consistency of call quotes under bid-ask spreads"
+statement = "Open (MF-OP-079, Gerhold and Gülüm 2016): which explicit conditions on multi-maturity call bid and ask quotes are necessary and sufficient for them to be ε-consistent with a model in which the underlying has a spread of at most ε."
+uses = ["def:consistent-quotes-with-spread"]
+area = "valuation/model-free"
+family = "model-free"
+
+[[node]]
+label = "thm:nontradable-numeraire-completeness"
+title = "Completeness from a non-tradable numéraire"
+statement = "Open (MF-OP-080, Herdegen and Schweizer 2018): whether the existence of a numéraire D, not necessarily tradable, for which S/D has exactly one equivalent local martingale measure implies that every payoff with finite superreplication price is attainable by a maximal nonnegative self-financing strategy."
+uses = ["def:market", "thm:continuous-second-ftap"]
+area = "market"
+
+[[node]]
+label = "thm:cadlag-sticky-approximation"
+title = "Martingale approximation of càdlàg sticky processes"
+statement = "Open (MF-OP-081, Rásonyi and Sayit 2015): whether every càdlàg sticky process S is, under an equivalent measure and for the same filtration, arbitrarily close in E g(sup |S − M|), with g convex and g(0) = 0, to a martingale M started at S₀."
+uses = ["def:conditional-full-support"]
+area = "market"
+
+[[node]]
+label = "thm:progressive-insider-viability"
+title = "Viability of an insider with progressive advance information"
+statement = "Open (MF-OP-082, Draouil and Øksendal 2018): whether an insider who at time t also knows the Brownian motion from t + ε_t on has a finite logarithmic-utility value if and only if ∫₀ᵀ dt/ε_t < ∞."
+uses = ["def:advance-information-filtration", "thm:jacod-initial-enlargement", "thm:insider-log-utility", "def:brownian-bridge"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:power-law-propagator-manipulation"
+title = "Price manipulation with power-law impact and decay"
+statement = "MF-OP-083 (Schneider and Lillo 2016; resolution reported, not in Lean): whether, and for which exponents, the propagator model with impact sgn(v)|v|^δ and decay τ^(−γ), 0 < γ < 1, is free of price manipulation. A preprint (Lee 2026) states an answer; its proof is not checked here."
+uses = ["def:nonlinear-propagator-cost", "thm:execution-nonlinear-impact"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:cara-liquidation-game-uniqueness"
+title = "Uniqueness of the exponential-utility liquidation equilibrium"
+statement = "Open (MF-OP-084, Schied and Zhang 2013): whether the n-trader Almgren–Chriss liquidation game with exponential utilities has only one Nash equilibrium among adapted strategies."
+uses = ["def:liquidation-game", "thm:cara-liquidation-deterministic"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:impact-game-critical-cost"
+title = "Critical transaction cost in the two-trader impact game"
+statement = "MF-OP-085 (Schied and Zhang 2013; resolution reported, not in Lean): whether, for every strictly positive definite decay kernel, θ ≥ G(0)/4 is equivalent to nonnegativity of each of the two equilibrium vectors on all equidistant grids."
+uses = ["def:transient-impact-game", "thm:impact-game-equilibrium", "thm:convex-decay-no-manipulation"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:infinite-horizon-impact-equilibrium"
+title = "Infinite-horizon impact equilibria and the critical cost"
+statement = "Open (MF-OP-086, Luo and Schied 2018): whether in the infinite-horizon impact game with exponential decay, positive risk aversion and equal nonzero initial positions, a Nash equilibrium exists only when θ = (n−1)/4."
+uses = ["def:transient-impact-game"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:thin-market-nash-unique"
+title = "Uniqueness of the equilibrium of the thin risk-sharing market"
+statement = "Open (MF-OP-087, Anthropelos, Kardaras and Vichos 2017): whether traders with tolerances δ_i > 0 and betas β_i summing to one, each reporting a tolerance by the best response of the thin-market game, have exactly one equilibrium with positive total tolerance when several betas exceed one."
+uses = ["thm:entropic-risk-sharing"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "thm:risk-sharing-game-uniqueness"
+title = "Uniqueness of the risk-sharing equilibrium with three or more participants"
+statement = "Open (MF-OP-088, Anthropelos and Kardaras 2014): whether three or more participants with exponential utilities who report beliefs strategically into the Arrow–Debreu sharing rule always have a unique Nash equilibrium."
+uses = ["def:risk-sharing-game"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "thm:liquidation-value-decreasing-volatility"
+title = "Volatility and the value of selling under drift uncertainty"
+statement = "Open (MF-OP-089, Ekström and Vaicenavicius 2015): whether, for a geometric Brownian price with an unobserved random drift, the supremum of E[S_τ] over price-stopping times τ ≤ T is nonincreasing in the volatility."
+uses = ["def:brownian-motion", "def:stopping-rule"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:contest-cutoff-above-rank"
+title = "Number of prizes and target rank in drifted contests"
+statement = "Open (MF-OP-090, Nutz and Zhang 2021): whether, in the stopping contest with positive drift, a cut-off reward maximising the expected k-th best performance always pays at least k ranks."
+uses = ["def:risk-taking-contest"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "thm:transaction-cost-boundary-comparative-statics"
+title = "Cost monotonicity of trading boundaries with consumption"
+statement = "Open (MF-OP-091, Li 2026): whether, in the finite-horizon consumption problem with proportional costs, the cost-adjusted sell boundary for relative risk aversion below one and the cost-adjusted buy boundary for relative risk aversion above one are monotone in the ratio of ask to bid price."
+uses = ["def:finite-horizon-consumption-with-costs"]
+area = "choice/dynamic"
+
+[[node]]
+label = "thm:natural-tontine-equitable-unique"
+title = "Uniqueness of the equitable prices of the natural mixed-cohort tontine"
+statement = "Open (MF-OP-092, Milevsky and Salisbury 2016): whether the natural tontine shared by several age cohorts has at most one vector of share prices, up to scale, giving every cohort the same expected present value per unit invested."
+uses = ["def:mixed-cohort-tontine"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:insider-competition-necessary"
+title = "Competition among insiders and existence of an order-book equilibrium"
+statement = "Open (MF-OP-093, Çetin and Waelbroeck 2020): whether, for a value unbounded above, existence of an equilibrium with N informed traders and Gaussian noise forces N > ρ or ρ = 1, where ρ is the limit at infinity of the derivative of E[V | V > x]."
+uses = ["def:glosten-insider-equilibrium"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:de-vylder-goovaerts"
+title = "Equalised claims and the finite-time ruin probability"
+statement = "MF-OP-094 (Kim, Kim and Kim 2026; resolution reported, not in Lean): whether replacing every claim of a compound Poisson surplus before T by their average never raises the probability of ruin before T."
+uses = ["def:poisson-process"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:bayesian-dividend-threshold"
+title = "Optimality of belief-dependent dividend thresholds"
+statement = "Open (MF-OP-095, Leobacher, Szölgyenyi and Thonhauser 2016): whether, for a Brownian surplus with an unobserved two-valued drift and dividend rates bounded by K, paying at rate K exactly when the surplus is above a function of the posterior mean is optimal."
+uses = ["thm:wonham-filter", "thm:dividend-barrier-brownian", "def:filtered-brownian-motion"]
+area = "risk/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:kyle-multiasset-depth-martingale"
+title = "Martingale property of the dual market depth"
+statement = "MF-OP-096 (Liu 2026; resolution reported, not in Lean): whether, for every uniformly elliptic matrix noise volatility adapted to a Brownian filtration and every prior covariance C, the depth problem tr(C M₀)/2 + E∫tr(σ² M⁻¹)/2 is minimised by a positive definite martingale bounded below."
+uses = ["def:kyle-depth-dual"]
+area = "choice/trading"
+
+[[node]]
+label = "thm:radner-uniqueness-cara"
+title = "Uniqueness of incomplete exponential-utility equilibrium"
+statement = "Open (MF-OP-097, Escauriaza, Schwarz and Xing 2021): whether, in a Markovian Brownian economy with bounded smooth endowments and dividend and investors with exponential utilities, there is at most one Radner equilibrium stock price with nondegenerate volatility."
+uses = ["def:radner-equilibrium", "thm:bsde-quadratic"]
+area = "choice/equilibrium"
+
+[[node]]
+label = "thm:stigler-luckock-critical-invariant-law"
+title = "Invariant law of the Stigler–Luckock book on its competitive window"
+statement = "Open (MF-OP-098, Peržina and Swart 2018): whether the Stigler–Luckock limit order book restricted to its competitive window, at the critical volume of trade, has a unique invariant law."
+uses = ["def:stigler-luckock-model"]
+area = "market"
+
+[[node]]
+label = "thm:folding-score-law-invariant"
+title = "Long and short capital and the absolute value"
+statement = "Open (MF-OP-099, Huang and Wang 2024): whether, on an atomless space, every law-invariant coherent risk measure ρ on L^∞ other than the mean satisfies ρ(|X|) ≤ C max(|ρ(X)|, |ρ(−X)|) for a constant C."
+uses = ["def:coherent-risk-measure", "def:law-invariant", "thm:kusuoka", "def:expected-shortfall"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "thm:scenario-pooling-equivalence"
+title = "Pooling of the whole asset pool and of its senior tranches"
+statement = "Open (MF-OP-100, Guo, Wang, Xia and Yang 2025): whether, for a Choquet integral of g(P₁,…,P_s) over disjoint scenarios, monotonicity under pooling of conditionally iid losses is equivalent to the same monotonicity of every senior tranche, with no continuity of g."
+uses = ["def:distortion-riskmetric", "def:convex-order"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:law-invariant-fatou-dual"
+title = "Fatou property and weak lower semicontinuity under law invariance"
+statement = "Tantrawan and Leung (2019): let X be a rearrangement-invariant Banach function space over an atomless probability space and ρ : X → (−∞,∞] proper, quasiconvex and law invariant. Then ρ has the Fatou property if and only if it is σ(X, L^∞) lower semicontinuous."
+uses = ["def:fatou-property", "def:law-invariant"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:fatou-dual-orlicz"
+title = "When the Fatou property gives a dual representation on Orlicz spaces"
+statement = "Gao, Leung and Xanthos (2019): on an Orlicz space L^Φ over an atomless probability space, every coherent risk measure with the Fatou property is a supremum of expectations over densities in the conjugate space L^Ψ if and only if Φ or Ψ satisfies the Δ₂ condition."
+uses = ["def:fatou-property", "def:coherent-risk-measure"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:plug-in-rate-q-regular"
+title = "The optimal rate of the plug-in estimator"
+statement = "Open (MF-OP-102, Bartl and Tangpi 2020): what the best exponent r is such that the plug-in estimator of a q-regular law-invariant convex risk measure of a bounded loss has mean error at most C N^(−r)."
+uses = ["def:convex-risk-measure", "def:law-invariant", "def:expected-shortfall", "thm:kusuoka"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "thm:conditional-expectation-order-approximation"
+title = "Finite partitions approximate in order"
+statement = "Rahsepar and Xanthos (2020): on an atomless probability space, for every X ∈ L¹ there are finite measurable partitions π_n and a constant k with E[X|π_n] → X almost surely and |E[X|π_n]| ≤ |X| + k for all n."
+uses = []
+ground = "Mathlib's conditional expectation and atomless measures."
+area = "risk/measures"
+
+[[node]]
+label = "thm:pareto-weighted-sum-riskmetrics"
+title = "Pareto allocations and weighted-sum optima"
+statement = "Open (MF-OP-103, Lauzier, Lin and Wang 2023): whether, for signed Choquet integrals with hᵢ(1) = 0, every Pareto-optimal allocation of a bounded risk minimises some nonnegative nonzero weighted sum of the values."
+uses = ["def:distortion-riskmetric", "thm:comonotone-improvement"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:haezendonck-goovaerts-distribution-lsc"
+title = "Haezendonck–Goovaerts premia under convergence in distribution"
+statement = "Amarante and Liebrich (2024), with a second proof by Gao, Leung and Xanthos (2026): the Haezendonck–Goovaerts premium π_α is lower semicontinuous for convergence in distribution, that is π_α(X) ≤ liminf π_α(X_n) whenever X_n → X in distribution in the Orlicz space."
+uses = ["def:haezendonck-goovaerts-premium"]
+area = "valuation/insurance"
+
+[[node]]
+label = "thm:process-risk-single-process"
+title = "Continuity in probability and a single discounting process"
+statement = "Open (MF-OP-104, Penner and Réveillac 2015): whether a convex risk measure of bounded càdlàg processes that is continuous from above for convergence in probability at each time is a supremum over single discounting processes a ∈ Z¹ of a(−X) − γ(a)."
+uses = ["def:risk-measure-for-processes", "def:fatou-property"]
+area = "risk/measures"
+
+[[node]]
+label = "thm:conditional-elicitability-component"
+title = "Conditional elicitability and joint elicitability"
+statement = "Open (MF-OP-106, Fissler and Ziegel 2016): whether every conditionally elicitable and identifiable functional of order k ≥ 2 on a convex class of laws is a component of an elicitable ℝ^k-valued functional."
+uses = ["thm:quantile-elicitability", "thm:expected-shortfall-not-elicitable", "thm:fissler-ziegel"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "thm:asymptotic-mixability"
+title = "Every law with finite mean is asymptotically mixable"
+statement = "B. Wang and R. Wang (2015): for every law F on ℝ with finite mean μ, the infimum of P(X₁+…+Xₙ < nμ) over all random vectors with each Xᵢ ∼ F tends to 0 as n grows."
+uses = ["def:complete-mixability", "def:quantile"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:quantile-mixture-aggregation"
+title = "Quantile mixtures and aggregation sets"
+statement = "MF-OP-107 (Chen, Liu, Liu and Wang 2020; resolution reported, not in Lean): whether the set of laws of sums with marginals Fᵢ that have decreasing densities is contained in the set for their quantile mixtures by any doubly stochastic matrix."
+uses = ["def:aggregation-set", "def:quantile"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:norm-inequalities-complete-mixability"
+title = "Norm inequalities and complete mixability"
+statement = "MF-OP-108 (R. Wang 2015; resolution reported, not in Lean): whether a law that satisfies Wang's norm inequalities for every law-determined norm is n-completely mixable, for n ≥ 3."
+uses = ["def:complete-mixability", "def:law-determined-norm"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:exchangeable-na-joint-mix"
+title = "Exchangeable negatively associated joint mixes"
+statement = "MF-OP-109 (Koike, Lin and Wang 2022; resolution reported, not in Lean): whether every law that is the margin of a negatively associated n-joint mix is the margin of an exchangeable negatively associated one."
+uses = ["def:joint-mix", "def:negative-association"]
+area = "probability/dependence"
+
+[[node]]
+label = "thm:absolute-one-stable-diversification"
+title = "Diversification order for absolute skewed one-stable risks"
+statement = "Open (MF-OP-110, Egozcue and Elton 2026): whether, for i.i.d. stable variables of index one with nonzero skewness, the more balanced weighted sum of the absolute values is stochastically larger."
+uses = ["def:stable-law", "def:usual-stochastic-order"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:pareto-var-superadditivity"
+title = "Value-at-Risk of independent infinite-mean Pareto losses"
+statement = "MF-OP-111 (Chen, Embrechts and Wang 2024; resolution reported, not in Lean): whether Value-at-Risk of a convex combination of independent Pareto losses with different tail indices in (0,1] is at least the same combination of their Values-at-Risk, at every level."
+uses = ["def:value-at-risk", "def:quantile", "def:generalized-pareto"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:st-petersburg-dominance"
+title = "Which St. Petersburg portfolios dominate one lottery"
+statement = "MF-OP-112 (Vincent 2025; resolution reported, not in Lean): whether, and for which weights, a weighted sum of independent St. Petersburg lotteries stochastically dominates one lottery, and for which pairs of sample sizes their averages are ordered."
+uses = ["def:usual-stochastic-order"]
+area = "risk/aggregation"
+
+[[node]]
+label = "thm:positive-stable-super-cauchy"
+title = "Which positive stable laws are super-Cauchy"
+statement = "Open (MF-OP-113, Müller 2024): whether, and for which indices α in (0,1), the positive α-stable law is an increasing convex transform of a standard Cauchy variable."
+uses = ["def:stable-law", "def:super-cauchy"]
+area = "probability/laws"
+
+[[node]]
+label = "thm:pelve-determines-tail"
+title = "The PELVE curve and the tail"
+statement = "MF-OP-114 (Assa, Lin and Wang 2022; resolution reported, not in Lean): whether two integrable losses with the same PELVE curve near zero, with values above one, have the same tail index."
+uses = ["def:value-at-risk", "def:expected-shortfall", "def:pelve", "def:regular-variation"]
+area = "risk/law-invariant"
+
+[[node]]
+label = "thm:homothetic-asymptotic-independence"
+title = "Asymptotic independence of a shape set and its homothetic density"
+statement = "Open (MF-OP-115, Balkema and Nolde 2012): whether asymptotic independence of the coordinates of a uniform vector on a star-shaped planar set D implies it for the density proportional to exp(−gauge of D)."
+uses = ["def:asymptotic-independence", "def:homothetic-density"]
+area = "probability/dependence"
+
+[[node]]
+label = "thm:invariant-copula-singular"
+title = "Singular copulas invariant under lower-tail conditioning"
+statement = "Open (MF-OP-116, Charpentier and Juri 2006): whether the upper Fréchet bound is the only copula that is invariant under lower-tail conditioning and not absolutely continuous."
+uses = ["def:copula", "def:truncation-invariant-copula"]
+area = "probability/dependence"
+
+[[node]]
+label = "thm:annuity-bounds-single-crossing"
+title = "Crossing of the comonotonic annuity bounds"
+statement = "Open (MF-OP-118, Vanduffel, Dhaene and Valdez 2005): whether the distribution functions of the comonotonic lower bound with maximal variance conditioning and of the comonotonic upper bound of a lognormal annuity cross exactly once."
+uses = ["def:comonotonic-annuity-bounds", "def:brownian-motion", "def:convex-order"]
+area = "valuation/insurance"
+family = "insurance"
+
+[[node]]
+label = "thm:credit-network-liquidity"
+title = "Liquidity of credit networks through random forests"
+statement = "Goel, Khanna, Raghvendra and Zhang (2015): for a finite multigraph G and a set S of at least two vertices, the average over pairs of distinct vertices of S of the probability that they lie in the same tree of a uniformly random forest of G is at least 1 − 2/h(G_S), where h(G_S) is the edge expansion of the subgraph induced by S."
+uses = ["def:random-forest-connectivity", "def:credit-network"]
+area = "risk/credit"

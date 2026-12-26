@@ -24,6 +24,57 @@ full + library_wrapper
 
 Report `reduced_core` and `placeholder` separately. **Spec-with-axiomatized-conclusion is `reduced_core`, not `full`.**
 
+## The primary loss of one claim and the excess loss of another (2026-12-25)
+
+`mf-split-loss-correlation` (`benchmarks/actuarial.json`, `full`). Experience rating splits a claim at a
+point `K` into the primary loss `min X K` and the excess loss `min X C - min X K`. Hong conjectures that
+the correlation between the primary loss of one claim and the excess loss of another, for claims that are
+independent given a risk parameter, is nondecreasing in `K` and in `C` (Variance 12(2), 2019,
+Conjecture 5.1). The entry gives a model with two classes of risk and three sizes of a claim in which it
+is neither. This solves MF-OP-117, whose statement was pinned before the proof was recorded
+(`Catedra/MF_OP_117/`). Limits: claims with a density, the sign of the correlation, and the aggregate
+losses of Conjecture 5.2 are not treated.
+
+## Sharing a loss between two Lambda values at risk (2026-12-25)
+
+`mf-lambda-var-inf-convolution` (`benchmarks/risk_measures.json`, `full`). Lambda value at risk accepts
+the capital `x` when the capacity of the event that the loss exceeds `x` is at most `Λ(x)`. Liu and
+Schied prove that the least total risk of two agents who share a loss is again of this form when both
+functions `Λ` are increasing, or both decreasing, and ask about general functions (arXiv:2511.00717v1,
+after Proposition 8). The entry shows that it need not be: two agents with different beliefs, whose
+functions go up and come down again, have a least total risk that is a Lambda value at risk for no set
+function and no `Λ`. This solves MF-OP-101, whose statement was pinned before the proof was recorded
+(`Catedra/MF_OP_101/`). Limits: the beliefs differ; for one common belief, or for functions that are
+monotone in opposite directions, nothing is proved.
+
+## Systemic risk sets of value at risk and expected shortfall (2026-12-25)
+
+`mf-systemic-var-es-level-sets` (`benchmarks/risk_measures.json`, `full`). The systemic risk of a
+system of firms is the set of capital vectors that make the aggregated system acceptable. For one
+position the pair of value at risk and expected shortfall is elicitable. Fissler, Hlavinová and Rudloff
+conjecture that the pair of the two sets in general has no convex level sets for two or more firms, so
+that no scoring function elicits it (arXiv:1907.01306v2, Section 5). The entry proves it at every level:
+with an aggregation that counts the failures of two firms, two laws of the gains have the same pair of
+sets and none of their mixtures has it. This solves MF-OP-105, whose statement was pinned before the
+proof (`Catedra/MF_OP_105/`). Limits: the aggregation is a step function and the laws have four atoms,
+both allowed by the definitions of the paper; for a continuous aggregation, or for laws with continuous
+distribution functions, nothing is proved.
+
+## Balance of signed correlation networks (2026-12-25)
+
+`mf-signed-network-conditioning-unbalanced` and `mf-single-index-network-balanced`
+(`benchmarks/risk_measures.json`, `full`). Join two assets when the covariance of their returns is not
+zero, with its sign. In a one-factor market every cycle of this network has a positive product of
+signs. Bartesaghi, Diaz-Diaz, Grassi and Uberti compare the condition numbers of the signed and of the
+unsigned network by a ratio `R(A)`, prove that it is one for a balanced or antibalanced network, and
+conjecture the converse (arXiv:2407.14272v2). The converse is false: the ratio is multiplicative on
+products of signed graphs, and the product of a positive and a negative triangle has the ratio one
+and is neither. Every signed graph is the correlation network of some square-integrable returns, so
+nine returns give the example. This solves MF-OP-119, whose statement was pinned before the proof
+(`Catedra/MF_OP_119/`). Limits: the example is not a complete graph, so the case where every pair of
+returns is correlated is not settled, and the authors' own direction is proved only for signs that are
+all equal.
+
 ## A LIBOR market model, constructed (2026-12-25)
 
 `mf-lmm-existence` and `mf-lmm-caplet-black` (`benchmarks/interest_rates.json`, `full`) deliver

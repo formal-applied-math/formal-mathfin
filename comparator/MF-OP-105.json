@@ -1,0 +1,13 @@
+{
+  "challenge_module": "Catedra.MF_OP_105.Challenge",
+  "solution_module": "Catedra.MF_OP_105.Solution",
+  "theorem_names": [
+    "MathFinLibFrontier.exists_systemicVaR_systemicES_not_convexLevelSets"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
