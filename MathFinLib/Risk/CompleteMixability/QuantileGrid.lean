@@ -45,73 +45,43 @@ variable {T : Measure ℝ} [IsProbabilityMeasure T]
 
 /-! ### The rotation of the circle -/
 
-/-- A set squeezed between `Y` and `Y` plus one point has the measure of `Y`. -/
-lemma volume_eq_of_subset_insert {X Y : Set ℝ} {a : ℝ} (h : X ⊆ insert a Y) (h' : Y ⊆ X) :
-    volume X = volume Y :=
-  le_antisymm ((measure_mono h).trans
-    (by rw [insert_eq]; exact (measure_union_le _ _).trans (by simp))) (measure_mono h')
+/-- Off `x + c = 1`, the fractional part `Int.fract (x + c)` is the representative in `(0, 1]`
+of the point the rotation `x ↦ x + c` sends `x` to on the circle. -/
+private lemma fract_eq_circleVal {x c : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hc0 : 0 ≤ c)
+    (hc1 : c < 1) (hne : x + c ≠ 1) :
+    Int.fract (x + c) = circleVal ((x : UnitAddCircle) + ((c : ℝ) : UnitAddCircle)) := by
+  rw [← AddCircle.coe_add]
+  rcases lt_or_gt_of_ne hne with h | h
+  · rw [Int.fract_eq_self.2 ⟨by linarith, by linarith⟩,
+      circleVal_eq (y := x + c) ⟨by linarith, by linarith⟩ rfl]
+  · rw [← Int.fract_sub_one (x + c), Int.fract_eq_self.2 ⟨by linarith, by linarith⟩,
+      circleVal_eq (y := x + c - 1) ⟨by linarith, by linarith⟩
+        (by rw [AddCircle.coe_sub, AddCircle.coe_period, sub_zero])]
 
 /-- The rotation `w ↦ frac (w + c)` of the unit circle preserves Lebesgue measure on `(0, 1)`. -/
 theorem measurePreserving_fract_add {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) :
     MeasurePreserving (fun w : ℝ ↦ Int.fract (w + c)) (volume.restrict (Ioo 0 1))
       (volume.restrict (Ioo 0 1)) := by
-  have hr : Measurable fun w : ℝ ↦ Int.fract (w + c) :=
-    measurable_fract.comp (measurable_add_const c)
-  refine ⟨hr, Measure.ext fun s hs ↦ ?_⟩
-  rw [Measure.map_apply hr hs, Measure.restrict_apply (hr hs), Measure.restrict_apply hs]
-  have hfr1 {w : ℝ} (h0 : 0 ≤ w + c - 1) (h1 : w + c - 1 < 1) :
-      Int.fract (w + c) = w + c - 1 := by
-    rw [← Int.fract_sub_one, Int.fract_eq_self.2 ⟨h0, h1⟩]
-  have hA : MeasurableSet ((fun w : ℝ ↦ w + c) ⁻¹' (s ∩ Ioo c 1)) :=
-    measurable_add_const c (hs.inter measurableSet_Ioo)
-  have hB : MeasurableSet ((fun w : ℝ ↦ w + (c - 1)) ⁻¹' (s ∩ Ioo 0 c)) :=
-    measurable_add_const (c - 1) (hs.inter measurableSet_Ioo)
-  have hdisj : Disjoint ((fun w : ℝ ↦ w + c) ⁻¹' (s ∩ Ioo c 1))
-      ((fun w : ℝ ↦ w + (c - 1)) ⁻¹' (s ∩ Ioo 0 c)) :=
-    Set.disjoint_left.2 fun w hwA hwB ↦ by
-      simp only [mem_preimage, mem_inter_iff, mem_Ioo] at hwA hwB
-      linarith [hwA.2.2, hwB.2.1]
-  have hdisj' : Disjoint (s ∩ Ioo c 1) (s ∩ Ioo 0 c) :=
-    Set.disjoint_left.2 fun w hw1 hw2 ↦ by
-      simp only [mem_inter_iff, mem_Ioo] at hw1 hw2
-      linarith [hw1.2.1, hw2.2.2]
-  calc volume ((fun w : ℝ ↦ Int.fract (w + c)) ⁻¹' s ∩ Ioo 0 1)
-      = volume ((fun w : ℝ ↦ w + c) ⁻¹' (s ∩ Ioo c 1) ∪
-          (fun w : ℝ ↦ w + (c - 1)) ⁻¹' (s ∩ Ioo 0 c)) := by
-        refine volume_eq_of_subset_insert (a := 1 - c) ?_ ?_
-        · rintro w ⟨hws, hw0, hw1⟩
-          by_cases hlt : w + c < 1
-          · refine Or.inr (Or.inl ⟨?_, by linarith, hlt⟩)
-            rwa [mem_preimage, Int.fract_eq_self.2 ⟨by linarith, hlt⟩] at hws
-          · by_cases heq : w = 1 - c
-            · exact Or.inl heq
-            · have h1 : 1 < w + c :=
-                lt_of_le_of_ne (not_lt.1 hlt) fun h ↦ heq (by linarith)
-              rw [mem_preimage, hfr1 (by linarith) (by linarith)] at hws
-              refine Or.inr (Or.inr ⟨?_, by show 0 < w + (c - 1); linarith,
-                by show w + (c - 1) < c; linarith⟩)
-              show w + (c - 1) ∈ s
-              rwa [show w + (c - 1) = w + c - 1 by ring]
-        · rintro w (⟨hws, hw0, hw1⟩ | ⟨hws, hw0, hw1⟩)
-          · refine ⟨?_, by linarith, by linarith⟩
-            rwa [mem_preimage, Int.fract_eq_self.2 ⟨by linarith, hw1⟩]
-          · refine ⟨?_, by linarith, by linarith⟩
-            rw [mem_preimage, hfr1 (by linarith) (by linarith),
-              show w + c - 1 = w + (c - 1) by ring]
-            exact hws
-    _ = volume (s ∩ Ioo c 1) + volume (s ∩ Ioo 0 c) := by
-        rw [measure_union hdisj hB, measure_preimage_add_right, measure_preimage_add_right]
-    _ = volume (s ∩ Ioo 0 1) := by
-        rw [← measure_union hdisj' (hs.inter measurableSet_Ioo)]
-        refine (volume_eq_of_subset_insert (a := c) ?_ ?_).symm
-        · rintro w ⟨hws, hw0, hw1⟩
-          rcases lt_trichotomy w c with h | h | h
-          · exact Or.inr (Or.inr ⟨hws, hw0, h⟩)
-          · exact Or.inl h
-          · exact Or.inr (Or.inl ⟨hws, h, hw1⟩)
-        · rintro w (⟨hws, hw0, hw1⟩ | ⟨hws, hw0, hw1⟩)
-          · exact ⟨hws, by linarith, hw1⟩
-          · exact ⟨hws, hw0, by linarith⟩
+  have hIoc : volume.restrict (Ioc (0 : ℝ) 1) = volume.restrict (Ioo (0 : ℝ) 1) :=
+    Measure.restrict_congr_set Ioo_ae_eq_Ioc.symm
+  have hmk : MeasurePreserving ((↑) : ℝ → UnitAddCircle)
+      (volume.restrict (Ioo (0 : ℝ) 1)) volume := by
+    have h : MeasurePreserving ((↑) : ℝ → UnitAddCircle)
+        (volume.restrict (Ioc (0 : ℝ) 1)) volume := by
+      simpa using UnitAddCircle.measurePreserving_mk 0
+    rwa [hIoc] at h
+  have hrot := (measurePreserving_circleVal.comp
+    (measurePreserving_add_right (volume : Measure UnitAddCircle)
+      ((c : ℝ) : UnitAddCircle))).comp hmk
+  have hae : ∀ᵐ w ∂(volume.restrict (Ioo (0 : ℝ) 1)),
+      Int.fract (w + c) = circleVal ((w : UnitAddCircle) + ((c : ℝ) : UnitAddCircle)) := by
+    rw [ae_restrict_iff' measurableSet_Ioo]
+    filter_upwards [(countable_singleton (1 - c)).ae_notMem volume] with w hwc hwmem
+    have hw : w ≠ 1 - c := hwc
+    exact fract_eq_circleVal hwmem.1 hwmem.2 hc0 hc1 fun h ↦ hw (by linarith)
+  refine ⟨measurable_fract.comp (measurable_add_const c), ?_⟩
+  rw [Measure.map_congr hae]
+  exact hrot.2.trans hIoc
 
 /-- Each copy of the rotated quantile grid has law `T`. -/
 theorem hasLaw_quantile_fract (k j : ℕ) :
@@ -306,10 +276,10 @@ theorem measurable_quantile_param {β : Type*} [MeasurableSpace β] (μ : β →
         {p | p.2 ∉ Ioo (0 : ℝ) 1 ∧ 0 ≤ x} := by
     ext p
     by_cases h : p.2 ∈ Ioo (0 : ℝ) 1
-    · simp only [mem_preimage, mem_Iic, mem_union, mem_setOf_eq, if_pos h]
+    · simp only [mem_preimage, mem_Iic, mem_union, mem_ofPred_eq, ite_eq_left h]
       rw [quantile_le_iff h]
       exact ⟨fun h1 ↦ Or.inl ⟨h, h1⟩, fun h1 ↦ h1.elim (fun h2 ↦ h2.2) fun h2 ↦ absurd h h2.1⟩
-    · simp only [mem_preimage, mem_Iic, mem_union, mem_setOf_eq, if_neg h]
+    · simp only [mem_preimage, mem_Iic, mem_union, mem_ofPred_eq, ite_eq_right h]
       exact ⟨fun h1 ↦ Or.inr ⟨h, h1⟩, fun h1 ↦ h1.elim (fun h2 ↦ absurd h2.1 h) fun h2 ↦ h2.2⟩
   rw [hset]
   exact ((measurable_snd measurableSet_Ioo).inter (measurableSet_le measurable_snd hc)).union

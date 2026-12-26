@@ -52,6 +52,7 @@ case for every `n ≥ 2` (`CompleteMixability/Parallelotope.lean`).
 * `JointlyMixable μ`: there is a coupling of the laws `μ i` with an a.s. constant sum.
 * `CompletelyMixable n μ`: there is a coupling of `n` copies of `μ` with an a.s. constant sum.
 * `simplexShift b k`: the affine map of an affine basis `b` sending `b j` to `b (j + k)`.
+* `circleVal z`: the representative in `(0, 1]` of the point `z` of the circle `ℝ/ℤ`.
 
 ## Main results
 
@@ -61,6 +62,9 @@ case for every `n ≥ 2` (`CompleteMixability/Parallelotope.lean`).
 * `CompletelyMixable.of_measurePreserving`: measure-preserving maps with a constant sum give a
   complete mix.
 * `CompletelyMixable.add`, `CompletelyMixable.mul`: mixes concatenate.
+* `measurePreserving_circleVal`, `circleVal_eq`: the Haar measure of the circle `ℝ/ℤ`, read in
+  the interval `(0, 1]` through `circleVal`, is Lebesgue measure, and a value in `(0, 1]` is
+  read back off its class.
 * `map_affineEquiv_cond_addHaar`: an affine bijection carries the uniform law on a set to the
   uniform law on its image; `measurePreserving_cond_of_image_eq`: so one mapping a set onto itself
   preserves the uniform law on it.
@@ -368,7 +372,7 @@ end Uniform
 section UniformInterval
 
 /-- The representative in `(0, 1]` of a point of the circle `ℝ/ℤ`. -/
-private noncomputable def circleVal (z : UnitAddCircle) : ℝ :=
+noncomputable def circleVal (z : UnitAddCircle) : ℝ :=
   (AddCircle.equivIoc 1 0 z : Ioc (0 : ℝ) (0 + 1))
 
 private lemma circleVal_mem (z : UnitAddCircle) : circleVal z ∈ Ioc (0 : ℝ) 1 := by
@@ -377,7 +381,9 @@ private lemma circleVal_mem (z : UnitAddCircle) : circleVal z ∈ Ioc (0 : ℝ) 
 private lemma coe_circleVal (z : UnitAddCircle) : ((circleVal z : ℝ) : UnitAddCircle) = z :=
   AddCircle.coe_equivIoc
 
-private lemma circleVal_eq {y : ℝ} {z : UnitAddCircle} (hy : y ∈ Ioc (0 : ℝ) 1)
+/-- A real number in `(0, 1]` is the representative of its own class: if `y` lies in `(0, 1]`
+and its class is `z`, then `circleVal z = y`. -/
+lemma circleVal_eq {y : ℝ} {z : UnitAddCircle} (hy : y ∈ Ioc (0 : ℝ) 1)
     (h : (y : UnitAddCircle) = z) : circleVal z = y :=
   (AddCircle.coe_eq_coe_iff_of_mem_Ioc (p := 1) (a := 0) (by simpa using circleVal_mem z)
     (by simpa using hy)).1 ((coe_circleVal z).trans h.symm)
@@ -407,7 +413,9 @@ lemma map_affine_uniform {a b : ℝ} (hab : a < b) :
     Measure.restrict_smul, ProbabilityTheory.cond, Real.volume_Icc, abs_of_pos (inv_pos.2 hp),
     ENNReal.ofReal_inv_of_pos hp]
 
-private lemma measurePreserving_circleVal :
+/-- Reading the Haar measure of the circle `ℝ/ℤ` in the interval `(0, 1]` gives Lebesgue
+measure: the representative map `circleVal` is measure preserving. -/
+lemma measurePreserving_circleVal :
     MeasurePreserving circleVal volume (volume.restrict (Ioc (0 : ℝ) 1)) := by
   have := (measurePreserving_subtype_coe (μa := volume) measurableSet_Ioc).comp
     (AddCircle.measurePreserving_equivIoc (T := 1) (a := 0))
