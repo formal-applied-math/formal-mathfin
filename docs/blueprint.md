@@ -1240,6 +1240,7 @@ graph TD
   subgraph frontier_valuationModelFree["⏳ frontier · Valuation · Static replication and model-free bounds"]
     nondominatedModel["Nondominated models"]:::frontier
     adaptedWassersteinHedging["The adapted Wasserstein distance and the stability of hedging"]:::frontier
+    adaptedWassersteinSemimartingale["The adapted Wasserstein distance between continuous semimartingales"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
     bassMartingale["The Bass martingale: the martingale with given marginals closest to Brownian motion"]:::frontier
     lookbackAdjusterSuperhedging["Model-free price of an American claim on the running maximum"]:::frontier
@@ -5411,6 +5412,9 @@ graph TD
   fatouProperty --> acceptabilityIndexRepresentation
   strassenMartingaleKernel --> adaptedWassersteinHedging
   martingaleTransportDuality --> adaptedWassersteinHedging
+  adaptedWassersteinHedging --> adaptedWassersteinSemimartingale
+  burkholderDavisGundy --> adaptedWassersteinSemimartingale
+  semimartingaleIntegral --> adaptedWassersteinSemimartingale
   lawInvariant --> additivePremiumPrinciples
   filteredBrownianMotion --> affineDiffusionCanonical
   sdeHolderSolution --> affineDiffusionCanonical
@@ -7045,6 +7049,7 @@ graph TD
 | `thm:absolutely-continuous-change-arbitrage` An absolutely continuous change of measure keeps NUPBR and can create arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolutely-continuous-change-arbitrage%22%20in%3Abody) |
 | `thm:acceptability-index-representation` Coherent acceptability indices are increasing families of coherent risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aacceptability-index-representation%22%20in%3Abody) |
 | `thm:adapted-wasserstein-hedging` The adapted Wasserstein distance and the stability of hedging | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-hedging%22%20in%3Abody) |
+| `thm:adapted-wasserstein-semimartingale` The adapted Wasserstein distance between continuous semimartingales | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-semimartingale%22%20in%3Abody) |
 | `thm:additive-premium-principles` Monotone premium principles additive for independent risks are mixtures of entropic ones | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadditive-premium-principles%22%20in%3Abody) |
 | `thm:affine-diffusion-canonical` Affine diffusions on the canonical state space (Duffie-Filipović-Schachermayer) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-diffusion-canonical%22%20in%3Abody) |
 | `thm:affine-sv-moment-explosion` Martingale property and moment explosion in affine stochastic volatility models (Keller-Ressel) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-sv-moment-explosion%22%20in%3Abody) |
