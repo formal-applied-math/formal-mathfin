@@ -13181,4 +13181,41 @@
   "latexEnv": "theorem",
   "label": "thm:systemic-var-es-level-sets",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SystemicRiskSets.lean"},
+ {"uses": [],
+  "title": "Lambda value at risk for a capacity",
+  "text":
+  "For a set function $w$ (a capacity) and $\\Lambda : \\mathbb{R} \\to [0,1]$,\n  $\\Lambda\\mathrm{VaR}^w(X) = \\inf\\{x \\mid w(X > x) \\le \\Lambda(x)\\}$, an infimum in the extended\n  reals.",
+  "name": "MathFinLib.lambdaValueAtRisk",
+  "module": "MathFinLib.Risk.LambdaValueAtRisk",
+  "line": 118,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:lambda-value-at-risk",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/LambdaValueAtRisk.lean"},
+ {"uses": ["def:value-at-risk", "def:lambda-value-at-risk", "def:quantile"],
+  "title": "Lambda value at risk with a constant level is value at risk",
+  "text":
+  "For a probability $P$ and $\\alpha \\in (0,1)$,\n  $\\Lambda\\mathrm{VaR}^P(X) = \\mathrm{VaR}_\\alpha(X)$ when $\\Lambda = 1 - \\alpha$.",
+  "name": "MathFinLib.lambdaValueAtRisk_const",
+  "module": "MathFinLib.Risk.LambdaValueAtRisk",
+  "line": 132,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:lambda-var-constant-level",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/LambdaValueAtRisk.lean"},
+ {"uses": ["def:lambda-value-at-risk"],
+  "title":
+  "Sharing a loss between two Lambda values at risk need not give a third",
+  "text":
+  "The inf-convolution of $\\rho_1$ and $\\rho_2$ at $X$ is\n  $\\inf\\{\\rho_1(X_1) + \\rho_2(X_2) \\mid X_1 + X_2 = X\\}$. There are two probabilities with bounded\n  densities and two functions $\\Lambda_i$ with values in $[1/20, 1/5]$ such that the inf-convolution\n  of the two Lambda values at risk is $\\Lambda\\mathrm{VaR}^w$ for no set function $w$ and no $\\Lambda$.\n  This answers a question of Liu and Schied (MF-OP-101): they prove that it is one when both\n  $\\Lambda_i$ are increasing, or both decreasing.",
+  "name": "MathFinLib.exists_infConvolution_lambdaValueAtRisk_ne",
+  "module": "MathFinLib.Risk.LambdaValueAtRisk",
+  "line": 394,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:lambda-var-inf-convolution",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/LambdaValueAtRisk.lean"}]

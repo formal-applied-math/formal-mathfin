@@ -112,6 +112,7 @@ graph TD
   integralOperator["Integral of the locally bounded predictable processes"]:::proved
   interpolationKnots["Quotes at finitely many strikes"]:::proved
   jumpDiffusionLogReturn["Jump-diffusion log-return"]:::proved
+  lambdaValueAtRisk["Lambda value at risk for a capacity"]:::proved
   lawInvariant["Law-invariant risk functional"]:::proved
   lendingExchangeRate["Exchange rate of a lending pool"]:::proved
   levelAnnuity["Level annuity"]:::proved
@@ -305,6 +306,7 @@ graph TD
   kellyEvenMoneySigmoidPricing["The sigmoid Kelly stake makes the even-money bet fair"]:::proved
   kellyFixedFractionHorizon["The Kelly fraction maximizes log growth across iid repetitions"]:::proved
   keyRateDuration["Key-rate durations"]:::proved
+  lambdaVarInfConvolution["Sharing a loss between two Lambda values at risk need not give a third"]:::proved
   largePoolLoss["Large homogeneous pool loss law"]:::proved
   lawInvariantGaussianPortfolio["Gaussian losses: a law-invariant, cash-additive, homogeneous risk measure is mean plus deviation"]:::proved
   lawInvariantHedgeRatio["One hedge ratio for every law-invariant risk measure"]:::proved
@@ -459,6 +461,7 @@ graph TD
   jumpDiffusionPrice["Jump-diffusion prices under the Esscher pricing measure"]:::proved
   keyRateGridInterpolation["Interpolation between key-rate tenors"]:::proved
   kyleEquilibrium["Kyle single-period equilibrium"]:::proved
+  lambdaVarConstantLevel["Lambda value at risk with a constant level is value at risk"]:::proved
   lawIteratedLogarithm["Law of the iterated logarithm"]:::proved
   levyCharacterizationFamily["Lévy's characterization for a family"]:::proved
   lmmForwardMartingale["LIBOR market model forward martingale"]:::proved
@@ -1656,6 +1659,7 @@ graph TD
   kellyCriterion --> kellyFixedFractionHorizon
   contract --> keyRateDuration
   contractValue --> keyRateDuration
+  lambdaValueAtRisk --> lambdaVarInfConvolution
   quantile --> largePoolLoss
   standardNormalCdf --> largePoolLoss
   lawInvariant --> lawInvariantGaussianPortfolio
@@ -2113,6 +2117,9 @@ graph TD
   emm --> kyleEquilibrium
   market --> kyleEquilibrium
   pricingMeasure --> kyleEquilibrium
+  lambdaValueAtRisk --> lambdaVarConstantLevel
+  quantile --> lambdaVarConstantLevel
+  valueAtRisk --> lambdaVarConstantLevel
   brownianMotion --> lawIteratedLogarithm
   standardNormalCdf --> lawIteratedLogarithm
   reflectionPrinciple --> lawIteratedLogarithm
@@ -6753,6 +6760,7 @@ graph TD
 | `def:integral-operator` Integral of the locally bounded predictable processes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Aintegral-operator%22%20in%3Abody) |
 | `def:interpolation-knots` Quotes at finitely many strikes | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ainterpolation-knots%22%20in%3Abody) |
 | `def:jump-diffusion-log-return` Jump-diffusion log-return | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Ajump-diffusion-log-return%22%20in%3Abody) |
+| `def:lambda-value-at-risk` Lambda value at risk for a capacity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alambda-value-at-risk%22%20in%3Abody) |
 | `def:law-invariant` Law-invariant risk functional | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alaw-invariant%22%20in%3Abody) |
 | `def:lending-exchange-rate` Exchange rate of a lending pool | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alending-exchange-rate%22%20in%3Abody) |
 | `def:level-annuity` Level annuity | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Alevel-annuity%22%20in%3Abody) |
@@ -6946,6 +6954,7 @@ graph TD
 | `thm:kelly-even-money-sigmoid-pricing` The sigmoid Kelly stake makes the even-money bet fair | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akelly-even-money-sigmoid-pricing%22%20in%3Abody) |
 | `thm:kelly-fixed-fraction-horizon` The Kelly fraction maximizes log growth across iid repetitions | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akelly-fixed-fraction-horizon%22%20in%3Abody) |
 | `thm:key-rate-duration` Key-rate durations | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akey-rate-duration%22%20in%3Abody) |
+| `thm:lambda-var-inf-convolution` Sharing a loss between two Lambda values at risk need not give a third | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alambda-var-inf-convolution%22%20in%3Abody) |
 | `thm:large-pool-loss` Large homogeneous pool loss law | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alarge-pool-loss%22%20in%3Abody) |
 | `thm:law-invariant-gaussian-portfolio` Gaussian losses: a law-invariant, cash-additive, homogeneous risk measure is mean plus deviation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alaw-invariant-gaussian-portfolio%22%20in%3Abody) |
 | `thm:law-invariant-hedge-ratio` One hedge ratio for every law-invariant risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alaw-invariant-hedge-ratio%22%20in%3Abody) |
@@ -7100,6 +7109,7 @@ graph TD
 | `thm:jump-diffusion-price` Jump-diffusion prices under the Esscher pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ajump-diffusion-price%22%20in%3Abody) |
 | `thm:key-rate-grid-interpolation` Interpolation between key-rate tenors | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akey-rate-grid-interpolation%22%20in%3Abody) |
 | `thm:kyle-equilibrium` Kyle single-period equilibrium | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Akyle-equilibrium%22%20in%3Abody) |
+| `thm:lambda-var-constant-level` Lambda value at risk with a constant level is value at risk | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alambda-var-constant-level%22%20in%3Abody) |
 | `thm:law-iterated-logarithm` Law of the iterated logarithm | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alaw-iterated-logarithm%22%20in%3Abody) |
 | `thm:levy-characterization-family` Lévy's characterization for a family | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Alevy-characterization-family%22%20in%3Abody) |
 | `thm:lmm-forward-martingale` LIBOR market model forward martingale | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Almm-forward-martingale%22%20in%3Abody) |
