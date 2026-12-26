@@ -45,8 +45,9 @@ variable {T : Measure ℝ} [IsProbabilityMeasure T]
 
 /-! ### The rotation of the circle -/
 
-/-- Off `x + c = 1`, the fractional part `Int.fract (x + c)` is the representative in `(0, 1]`
-of the point the rotation `x ↦ x + c` sends `x` to on the circle. -/
+/-- For `x ∈ (0, 1)` and `c ∈ [0, 1)`, off `x + c = 1`, the fractional part `Int.fract (x + c)`
+is the representative in `(0, 1]` of the point the rotation `x ↦ x + c` sends `x` to on the
+circle. -/
 private lemma fract_eq_circleVal {x c : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hc0 : 0 ≤ c)
     (hc1 : c < 1) (hne : x + c ≠ 1) :
     Int.fract (x + c) = circleVal ((x : UnitAddCircle) + ((c : ℝ) : UnitAddCircle)) := by
