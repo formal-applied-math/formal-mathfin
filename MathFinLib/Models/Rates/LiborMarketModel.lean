@@ -506,16 +506,17 @@ theorem log_bondRatio_eq (i : ℕ) :
   have hIto := ito_formula_localState_scalar (T := d.horizon) h0 hB hBc (x := fun _ ↦ 0)
     measurable_const (d.stronglyAdapted_logDrift hB h0 hBc k) (d.continuous_logDrift hB k) hσ hσc
     (f := fun _ z ↦ Real.log (1 + d.weight k * Real.exp z)) (f_t := fun _ _ ↦ 0)
-    (f_x := fun _ z ↦ d.share k z) (f_xx := fun _ z ↦ d.share k z * (1 - d.share k z))
-    (fun _ _ ↦ hasDerivAt_const _ _) (fun _ z ↦ d.hasDerivAt_log_one_add k z)
-    (fun _ z ↦ d.hasDerivAt_share k z)
-    ((continuous_const.add (continuous_const.mul (Real.continuous_exp.comp continuous_snd))).log
-      fun p ↦ (show 0 < 1 + d.weight k * Real.exp p.2 by
-        have := d.weight_pos k; positivity).ne')
-    continuous_const ((d.continuous_share k).comp continuous_snd)
-    (((d.continuous_share k).mul (continuous_const.sub (d.continuous_share k))).comp
-      continuous_snd) hg
-  have hIto' := hIto (by
+    (f_x := fun _ z ↦ d.share k z) (f_xx := fun _ z ↦ d.share k z * (1 - d.share k z)) isOpen_univ
+    (HasC12On.of_scalar (fun _ _ ↦ hasDerivAt_const _ _)
+      (fun p _ ↦ d.hasDerivAt_log_one_add k p.2)
+      (fun p _ ↦ d.hasDerivAt_share k p.2)
+      ((continuous_const.add (continuous_const.mul (Real.continuous_exp.comp continuous_snd))).log
+        fun p ↦ (show 0 < 1 + d.weight k * Real.exp p.2 by
+          have := d.weight_pos k; positivity).ne').continuousOn
+      continuousOn_const ((d.continuous_share k).comp continuous_snd).continuousOn
+      (((d.continuous_share k).mul (continuous_const.sub (d.continuous_share k))).comp
+        continuous_snd).continuousOn) hg
+  have hIto' := hIto (.of_forall fun _ _ _ ↦ mem_univ _) (by
     filter_upwards [hX] with ω hω s hs
     simp only [g]
     rw [hω s hs])
