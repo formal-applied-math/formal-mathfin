@@ -567,6 +567,7 @@ import MathFinLib.Risk.StudentTValueAtRisk
 import MathFinLib.Risk.SystemicRiskSets
 import MathFinLib.Risk.LambdaValueAtRisk
 import MathFinLib.Probability.Brownian.BassMartingale
+import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -1587,6 +1588,25 @@ attribute [blueprint "thm:bass-martingale"
   a greater $E \int_0^1 \sigma'_t\,dt$. The value is the same exactly when
   $M_1' = f(a(M_0') + W_1')$, and then $M'$ has the finite-dimensional laws of $M$. -/)]
   MathFinLib.bass_martingale
+
+attribute [blueprint "thm:adapted-wasserstein-semimartingale"
+  (title := "The adapted Wasserstein distance between continuous semimartingales")
+  (uses := ["thm:adapted-wasserstein-hedging", "thm:burkholder-davis-gundy",
+    "thm:semimartingale-integral"])
+  (statement := /-- A law $P$ on $C([0, T])$ is a semimartingale law if, for its usual filtration, the
+  coordinate process is $x_0 + M + A$ with $M$ a continuous local martingale and $A$ continuous of
+  finite variation, both null at $0$, and $E(|x_0| + [M]_T^{1/2} + \mathrm{Var}_T A) < \infty$. Let
+  $\mathcal{F}_{t+}$ be the right-continuous filtration of the path. A coupling of $x \sim P$ and
+  $y \sim Q$ is bicausal if for every $t$ the events of $\mathcal{F}_{t+}$ for $y$ are independent of
+  $x$ given $\mathcal{F}_{t+}$ for $x$, and the same with $x$ and $y$ exchanged. Let
+  $AW(P, Q)$ be the infimum over the bicausal couplings of
+  $E(|x_0 - y_0| + [M^x - M^y]_T^{1/2} + \mathrm{Var}_T(A^x - A^y))$. It is a metric on the
+  semimartingale laws (`semimartingaleMetricSpace`). Let $C$ be $L$-Lipschitz for the maximum norm,
+  $m$ real, and $e(P)$ the infimum of $E_P (C - m - \int_0^T H\,dx)^+$ over the predictable $H$ with
+  $|H| \le k$. Then $|e(P) - e(Q)| \le 16\,(L + k)\,AW(P, Q)$ for semimartingale laws $P$, $Q$.
+  Here $16$ is the library's constant $c$ in $E \sup |N| \le c\,E [N]_T^{1/2}$ for continuous local
+  martingales $N$ from $0$ (`bdgConst 1`). -/)]
+  MathFinLib.abs_pathHedgingError_sub_le
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

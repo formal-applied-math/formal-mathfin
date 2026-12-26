@@ -4320,7 +4320,7 @@
   "name":
   "MathFinLib.ae_forall_eq_zero_of_isLocalMartingale_of_locallyBoundedVariation",
   "module": "MathFinLib.Probability.Martingales.FiniteVariationLocalMartingale",
-  "line": 405,
+  "line": 404,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:finite-variation-local-martingale",
@@ -13566,6 +13566,32 @@
   "label": "thm:weak-transport-monotonicity",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/WeakTransport/Monotonicity.lean"},
+ {"uses":
+  ["thm:burkholder-davis-gundy",
+   "thm:semimartingale-integral",
+   "thm:doob-maximal-inequality",
+   "def:local-martingale",
+   "thm:adapted-wasserstein-hedging",
+   "thm:finite-variation-local-martingale",
+   "thm:continuous-martingale-bracket",
+   "thm:quadratic-covariation",
+   "def:quadratic-covariation",
+   "def:integral-operator",
+   "thm:local-martingale-integral",
+   "thm:isometry-extension",
+   "thm:local-martingale-integrator"],
+  "title":
+  "The adapted Wasserstein distance between continuous semimartingales",
+  "text":
+  "A law $P$ on $C([0, T])$ is a semimartingale law if, for its usual filtration, the\n  coordinate process is $x_0 + M + A$ with $M$ a continuous local martingale and $A$ continuous of\n  finite variation, both null at $0$, and $E(|x_0| + [M]_T^{1/2} + \\mathrm{Var}_T A) < \\infty$. Let\n  $\\mathcal{F}_{t+}$ be the right-continuous filtration of the path. A coupling of $x \\sim P$ and\n  $y \\sim Q$ is bicausal if for every $t$ the events of $\\mathcal{F}_{t+}$ for $y$ are independent of\n  $x$ given $\\mathcal{F}_{t+}$ for $x$, and the same with $x$ and $y$ exchanged. Let\n  $AW(P, Q)$ be the infimum over the bicausal couplings of\n  $E(|x_0 - y_0| + [M^x - M^y]_T^{1/2} + \\mathrm{Var}_T(A^x - A^y))$. It is a metric on the\n  semimartingale laws (`semimartingaleMetricSpace`). Let $C$ be $L$-Lipschitz for the maximum norm,\n  $m$ real, and $e(P)$ the infimum of $E_P (C - m - \\int_0^T H\\,dx)^+$ over the predictable $H$ with\n  $|H| \\le k$. Then $|e(P) - e(Q)| \\le 16\\,(L + k)\\,AW(P, Q)$ for semimartingale laws $P$, $Q$.\n  Here $16$ is the library's constant $c$ in $E \\sup |N| \\le c\\,E [N]_T^{1/2}$ for continuous local\n  martingales $N$ from $0$ (`bdgConst 1`).",
+  "name": "MathFinLib.abs_pathHedgingError_sub_le",
+  "module": "MathFinLib.Models.ModelFree.SemimartingaleHedgingStability",
+  "line": 209,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:adapted-wasserstein-semimartingale",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Models/ModelFree/SemimartingaleHedgingStability.lean"},
  {"uses":
   ["thm:weak-transport-monotonicity",
    "thm:strassen-martingale-kernel",

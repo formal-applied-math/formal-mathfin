@@ -2990,6 +2990,31 @@
           "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
         }
       }
+    },
+    {
+      "id": "mf-semimartingale-hedging-stability",
+      "name": "Hedging Errors of Continuous Semimartingale Models Are Stable in the Adapted Wasserstein Distance",
+      "description": "Let P and Q be laws on C([0, T]) of continuous semimartingales x_0 + M + A with E(|x_0| + [M]_T^(1/2) + Var_T A) finite. Let the claim C satisfy |C(x) - C(y)| <= L max|x - y|, and let m be real and k >= 0. The hedging error e(P) is the infimum of E_P (C - m - ∫_0^T H dx)^+ over the predictable H with |H| <= k. Then |e(P) - e(Q)| <= 16 (L + k) AW(P, Q), where AW is the adapted Wasserstein distance, the least mean of |x_0 - y_0| + [M^x - M^y]_T^(1/2) + Var_T(A^x - A^y) over the couplings that are causal in both directions for the right-continuous filtrations of the paths. The number 16 is the library's constant bdgConst 1 in the Burkholder-Davis-Gundy inequality for the first moment.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped NNReal\n\ntheorem semimartingale_hedging_stability {T L : ℝ≥0} {P Q : ProbabilityMeasure (HorizonPath T)}\n    (hP : IsSemimartingaleLaw P) (hQ : IsSemimartingaleLaw Q) {C : HorizonPath T → ℝ}\n    (hC : LipschitzWith L C) (m : ℝ) (k : ℝ≥0) :\n    |(pathHedgingError P C m k).toReal - (pathHedgingError Q C m k).toReal| ≤\n      bdgConst 1 * (L + k) * (semimartingaleDist P Q).toReal :=\n  abs_pathHedgingError_sub_le hP hQ hC m k\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, D. Bartl, M. Beiglböck and M. Eder, Adapted Wasserstein distances and stability in mathematical finance, Finance and Stochastics 24 (2020), 601-632, Theorem 1.5",
+        "citations": [
+          {
+            "key": "BackhoffBartlBeiglbockEder2020",
+            "locator": "Theorem 1.5, inequality (WHI), in continuous time"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written. It is the weak hedging inequality of the source in continuous time, for the two infima: the source finds for each strategy in one model one in the other, here this holds up to any positive error. The constant is bdgConst 1 = 16; the source has at most 6. The source has no term for the initial prices, and its proofs take the martingale parts from a common start; here the mean of |x_0 - y_0| is added and E|x_0| is required to be finite. Both hedging errors are finite (pathHedgingError_ne_top). The proof is different: simple strategies give the same error, and a simple strategy is transferred by conditional means at its trading dates. The strong inequality for a fixed Lipschitz strategy and discrete time are not included. Lives in MathFinLib/Models/ModelFree/SemimartingaleHedgingStability.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
     }
   ]
 }

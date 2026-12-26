@@ -562,6 +562,31 @@
       }
     },
     {
+      "id": "mf-semimartingale-distance-metric",
+      "name": "The Adapted Wasserstein Distance Between Continuous Semimartingales Is a Metric",
+      "description": "A law P on C([0, T]) is a semimartingale law if, for the usual augmentation of the path filtration, the coordinate process is x_0 + M + A with M a continuous local martingale and A continuous of finite variation, both null at 0, and E(|x_0| + [M]_T^(1/2) + Var_T A) is finite. Let AW(P, Q) be the infimum of E(|x_0 - y_0| + [M^x - M^y]_T^(1/2) + Var_T(A^x - A^y)) over the couplings of x ~ P and y ~ Q that are causal in both directions for the right-continuous filtrations of the paths. AW is symmetric and satisfies the triangle inequality. For semimartingale laws it is finite, and it is zero exactly when P = Q. The Wasserstein distance for the maximum norm is at most 16 times AW, where 16 is the library's constant in the Burkholder-Davis-Gundy inequality for the first moment.",
+      "domain": "stochastic_calculus",
+      "code": {
+        "lean": "import MathFinLib.Probability.Laws.SemimartingaleWasserstein\n\nopen MeasureTheory ProbabilityTheory\nopen MathFinLib\nopen scoped ENNReal NNReal\n\ntheorem semimartingale_distance_metric (T : ℝ≥0) :\n    (∀ P Q : ProbabilityMeasure (HorizonPath T),\n      semimartingaleDist P Q = semimartingaleDist Q P) ∧\n    (∀ P Q R : ProbabilityMeasure (HorizonPath T),\n      semimartingaleDist P R ≤ semimartingaleDist P Q + semimartingaleDist Q R) ∧\n    (∀ P Q : ProbabilityMeasure (HorizonPath T), IsSemimartingaleLaw P → IsSemimartingaleLaw Q →\n      semimartingaleDist P Q ≠ ∞ ∧ (semimartingaleDist P Q = 0 ↔ P = Q)) ∧\n    ∀ P Q : ProbabilityMeasure (HorizonPath T),\n      transportCost (fun x y : HorizonPath T ↦ edist x y) P.toMeasure Q.toMeasure ≤\n        bdgConst 1 * semimartingaleDist P Q :=\n  ⟨semimartingaleDist_comm, semimartingaleDist_triangle, fun _ _ hP hQ ↦\n    ⟨semimartingaleDist_ne_top hP hQ, semimartingaleDist_eq_zero_iff hP⟩,\n    transportCost_le_semimartingaleDist⟩\n"
+      },
+      "metadata": {
+        "reference": "J. Backhoff-Veraguas, D. Bartl, M. Beiglböck and M. Eder, Adapted Wasserstein distances and stability in mathematical finance, Finance and Stochastics 24 (2020), 601-632, Lemmas 3.1 and 3.2",
+        "citations": [
+          {
+            "key": "BackhoffBartlBeiglbockEder2020",
+            "locator": "Definitions 1.2 and 1.3, Lemmas 3.1 and 3.2, for the exponent 1"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, for the exponent 1 of the source. The source has no term for the initial prices, and its proofs take the martingale parts from a common start; here the mean of |x_0 - y_0| is added and E|x_0| is required to be finite. The bracket is taken for the usual augmentation of the filtration of the pair. The triangle inequality uses the bracket as the limit in probability of sums of squares, so it is Minkowski's inequality on each grid. Lives in MathFinLib/Probability/Laws/SemimartingaleWasserstein.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-bass-martingale",
       "name": "The Bass Martingale Between Two Laws",
       "description": "Let μ and ν be laws on the line with second moments, μ below ν in convex order, and let ∫|x - z| μ(dx) < ∫|x - z| ν(dx) for all z in an interval of full μ-measure. There are a nondecreasing f and a Borel function a such that, on every filtered space with a Brownian motion W and an initial value M_0 of law μ known at time 0, the martingale M_t = E[f(a(M_0) + W_1) | F_t] on [0, 1] starts at M_0, ends with law ν and is a stochastic integral M_0 + ∫σ dW with σ predictable and square-integrable. It has the greatest E∫σ dt among all martingales of this form between μ and ν, on all filtered spaces with a Brownian motion. A martingale M' = M'_0 + ∫σ' dW' of this form has the same value exactly when M'_1 = f(a(M'_0) + W'_1), and then it has the same finite-dimensional laws on [0, 1].",

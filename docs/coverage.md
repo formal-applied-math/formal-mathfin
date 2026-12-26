@@ -659,13 +659,51 @@ martingale parts by their quadratic variation and the other parts by their total
 bound has a constant that does not depend on the number of dates and holds in continuous time. The
 cost here adds up the differences of the prices, so the bound becomes weaker with more dates.
 
-Not proved: that an optimal bicausal coupling exists, the distance of the source
-(planned as `thm:adapted-wasserstein-semimartingale`), and stability of a fixed strategy.
+Not proved: that an optimal bicausal coupling exists, and stability of a fixed strategy. The
+distance of the source, for continuous semimartingales, is in the next section.
 
 The [worked example](../MathFinLibExamples/Applications/InformationLeak.lean) has two models with
 nearly the same prices. In one of them the first move announces the second, and the hedging errors
 stay apart. The same models show that the metric is not complete: as `ε` tends to `0` the models
 `leak ε` are a Cauchy sequence without a limit. This last remark is not formalised.
+
+### The adapted distance between continuous semimartingales (2026-12-26)
+
+Two `full` entries: `mf-semimartingale-distance-metric` in benchmarks/stochastic_foundations.json and
+`mf-semimartingale-hedging-stability` in benchmarks/no_arbitrage.json. Modules: `Immersion` and
+`Semimartingale/IntegralMoments` in `Probability/Martingales`, `CausalCoupling` and
+`SemimartingaleWasserstein` in `Probability/Laws`, and `SemimartingaleHedging`, `HedgingComparison`
+and `SemimartingaleHedgingStability` in `Models/ModelFree`.
+
+- The distance between two laws of continuous semimartingales on `[0, T]` is the least mean of
+  `|x₀ - y₀| + [Mˣ - Mʸ]_T^{1/2} + Var(Aˣ - Aʸ)` over the bicausal couplings (`semimartingaleDist`).
+  It is a metric on the laws with finite `E(|x₀| + [M]_T^{1/2} + Var A)`
+  (`semimartingaleMetricSpace`). The Wasserstein distance for the maximum norm is at most 16 times it.
+- For a claim that is `L`-Lipschitz in the maximum norm, the least mean shortfalls of two models over
+  predictable holdings of size at most `k` differ by at most `16 (L + k)` times their distance
+  (`abs_pathHedgingError_sub_le`). The number 16 is the library's constant of the
+  Burkholder–Davis–Gundy inequality for the first moment (`bdgConst 1`). The source has at most 6.
+- If no trading is allowed (`k = 0`), the hedging error of the price at `T` with capital `K` is the
+  undiscounted value of the European call with strike `K` (`pathHedgingError_terminal_zero`).
+- For a continuous semimartingale with `E([M]_T^{1/2} + Var A)` finite on a complete filtration,
+  simple strategies give the same least shortfall as predictable ones
+  (`semimartingaleHedgingError_eq_simpleShortfall`).
+
+The distance is that of Backhoff-Veraguas, Bartl, Beiglböck and Eder (2020) for the exponent 1,
+with the same causality for right-continuous filtrations. The source has no term for the initial
+prices; its proofs take the martingale parts from a common start. Here the mean of `|x₀ - y₀|` is
+added. The theorem is their weak hedging inequality for the two infima. The proof transfers simple strategies by
+conditional means at their finitely many trading dates, so it needs no predictable projection. A
+bicausal coupling is used through one property: both paths are immersions, that is, the larger
+filtration tells nothing new about the future of either (`IsImmersion`).
+
+Not proved: exponents above one, jumps, that for each strategy in one model there is one in the other
+that attains the bound (here it does up to any `ε > 0`), stability of a fixed Lipschitz strategy, and
+the closed form of the distance between two diffusions.
+
+The [worked example](../MathFinLibExamples/Applications/VolatilityMisspecification.lean) compares the
+prices `σ₁ W` and `σ₂ W` for volatilities other than zero. Their distance is at most `|σ₁ - σ₂| √T`, so a wrong volatility changes the
+hedging error of an `L`-Lipschitz claim by at most `16 (L + k) |σ₁ - σ₂| √T`.
 
 ### Weak optimal transport (2026-12-26)
 

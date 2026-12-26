@@ -680,6 +680,7 @@ graph TD
   sdeWeakSolution["Weak solutions of a stochastic differential equation"]:::proved
   stochasticVolterraEquation["Stochastic Volterra equations"]:::proved
   zakaiEquationSingularControl["Solutions of the Zakai equation with a singular control"]:::proved
+  adaptedWassersteinSemimartingale["The adapted Wasserstein distance between continuous semimartingales"]:::proved
   barrierImagePayoff["The image formula for a knocked-out payoff"]:::proved
   bichtelerDellacherie["Bichteler–Dellacherie: integrators are semimartingales"]:::proved
   blackScholesMarket["Black–Scholes is a market"]:::proved
@@ -1418,7 +1419,6 @@ graph TD
     martingaleSchrodingerBridge["Martingale Schrödinger bridge"]:::frontier
     nondominatedModel["Nondominated models"]:::frontier
     twoDateAmericanTransportValue["Robust value of a two-date American option"]:::frontier
-    adaptedWassersteinSemimartingale["The adapted Wasserstein distance between continuous semimartingales"]:::frontier
     americanExerciseMeasureUniqueness["Uniqueness of the worst-case exercise measure"]:::frontier
     asianTwoDateOptimiserDominates["The two-date Asian optimiser and earlier averaging dates"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
@@ -3246,6 +3246,19 @@ graph TD
   brownianMotion --> zakaiEquationSingularControl
   filteredBrownianMotion --> zakaiEquationSingularControl
   localItoPathwiseSquareIntegrable --> zakaiEquationSingularControl
+  integralOperator --> adaptedWassersteinSemimartingale
+  localMartingale --> adaptedWassersteinSemimartingale
+  quadraticCovariation --> adaptedWassersteinSemimartingale
+  adaptedWassersteinHedging --> adaptedWassersteinSemimartingale
+  burkholderDavisGundy --> adaptedWassersteinSemimartingale
+  continuousMartingaleBracket --> adaptedWassersteinSemimartingale
+  doobMaximalInequality --> adaptedWassersteinSemimartingale
+  finiteVariationLocalMartingale --> adaptedWassersteinSemimartingale
+  isometryExtension --> adaptedWassersteinSemimartingale
+  localMartingaleIntegral --> adaptedWassersteinSemimartingale
+  localMartingaleIntegrator --> adaptedWassersteinSemimartingale
+  quadraticCovariation --> adaptedWassersteinSemimartingale
+  semimartingaleIntegral --> adaptedWassersteinSemimartingale
   brownianMotion --> barrierImagePayoff
   brownianNaturalFiltration --> barrierImagePayoff
   continuousDoleansExponential --> barrierImagePayoff
@@ -5844,9 +5857,6 @@ graph TD
   delbaenRepresentation --> acceptabilityIndexRepresentation
   coherentRiskMeasure --> acceptabilityIndexRepresentation
   fatouProperty --> acceptabilityIndexRepresentation
-  adaptedWassersteinHedging --> adaptedWassersteinSemimartingale
-  burkholderDavisGundy --> adaptedWassersteinSemimartingale
-  semimartingaleIntegral --> adaptedWassersteinSemimartingale
   adaptiveBrownianApproximation --> adaptiveSobolevDriftLowerBound
   sdeWeakSolution --> adaptiveSobolevDriftLowerBound
   lawInvariant --> additivePremiumPrinciples
@@ -7485,6 +7495,7 @@ graph TD
 | `def:sde-weak-solution` Weak solutions of a stochastic differential equation | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Asde-weak-solution%22%20in%3Abody) |
 | `def:stochastic-volterra-equation` Stochastic Volterra equations | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Astochastic-volterra-equation%22%20in%3Abody) |
 | `def:zakai-equation-singular-control` Solutions of the Zakai equation with a singular control | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22def%3Azakai-equation-singular-control%22%20in%3Abody) |
+| `thm:adapted-wasserstein-semimartingale` The adapted Wasserstein distance between continuous semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-semimartingale%22%20in%3Abody) |
 | `thm:barrier-image-payoff` The image formula for a knocked-out payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abarrier-image-payoff%22%20in%3Abody) |
 | `thm:bichteler-dellacherie` Bichteler–Dellacherie: integrators are semimartingales | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Abichteler-dellacherie%22%20in%3Abody) |
 | `thm:black-scholes-market` Black–Scholes is a market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ablack-scholes-market%22%20in%3Abody) |
@@ -7766,7 +7777,6 @@ graph TD
 | `thm:absolute-one-stable-diversification` Diversification order for absolute skewed one-stable risks | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolute-one-stable-diversification%22%20in%3Abody) |
 | `thm:absolutely-continuous-change-arbitrage` An absolutely continuous change of measure keeps NUPBR and can create arbitrage | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aabsolutely-continuous-change-arbitrage%22%20in%3Abody) |
 | `thm:acceptability-index-representation` Coherent acceptability indices are increasing families of coherent risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aacceptability-index-representation%22%20in%3Abody) |
-| `thm:adapted-wasserstein-semimartingale` The adapted Wasserstein distance between continuous semimartingales | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadapted-wasserstein-semimartingale%22%20in%3Abody) |
 | `thm:adaptive-sobolev-drift-lower-bound` Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadaptive-sobolev-drift-lower-bound%22%20in%3Abody) |
 | `thm:additive-premium-principles` Monotone premium principles additive for independent risks are mixtures of entropic ones | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aadditive-premium-principles%22%20in%3Abody) |
 | `thm:affine-diffusion-canonical` Affine diffusions on the canonical state space (Duffie-Filipović-Schachermayer) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aaffine-diffusion-canonical%22%20in%3Abody) |

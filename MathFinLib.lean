@@ -46,6 +46,9 @@ public import MathFinLib.Probability.Brownian.Donsker
 public import MathFinLib.Probability.Brownian.DonskerMaximum
 public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
+public import MathFinLib.Probability.Laws.CausalCoupling
+public import MathFinLib.Probability.Laws.SemimartingaleWasserstein
+public import MathFinLib.Probability.Martingales.Immersion
 public import MathFinLib.Probability.Martingales.OptionalStopping
 public import MathFinLib.Probability.Brownian.ExitInterval
 public import MathFinLib.Probability.Brownian.IteratedLogarithm
@@ -554,6 +557,7 @@ public import MathFinLib.Probability.Martingales.QuadraticSums
 public import MathFinLib.Probability.Martingales.StochasticInterval
 public import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.IntegralMoments
 public import MathFinLib.Probability.Martingales.Semimartingale.Integrator
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
@@ -908,8 +912,11 @@ public import MathFinLib.Models.BlackScholes.GaussianGirsanov
 public import MathFinLib.Models.Forwards.TriangleArbitrage
 public import MathFinLib.Models.ModelFree.CarrMadan
 public import MathFinLib.Models.ModelFree.CarrMadanMarket
+public import MathFinLib.Models.ModelFree.HedgingComparison
 public import MathFinLib.Models.ModelFree.ModelFreeVariance
 public import MathFinLib.Models.ModelFree.CarrMadanLaw
+public import MathFinLib.Models.ModelFree.SemimartingaleHedging
+public import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability
 public import MathFinLib.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
