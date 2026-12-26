@@ -11,8 +11,8 @@ public import MathFinLib
 # The cumulant theorem applies at an order the instances do not cover
 
 The general cumulant theorem covers every order from the third on; the named per-order results
-stop at the fourth. A check at the fifth order exercises the induction that the instances at
-`n = 3, 4` do not reach.
+stop at the fourth. A check at the fifth order applies the general theorem at an order the
+instances do not reach.
 -/
 
 @[expose] public section
