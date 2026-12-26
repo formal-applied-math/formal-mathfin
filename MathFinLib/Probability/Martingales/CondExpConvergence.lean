@@ -30,6 +30,8 @@ conditional expectations.
 * `condExp_le_of_setIntegral_le`: a bound for a conditional expectation from bounds for integrals.
 * `uniformIntegrable_of_reverse_supermartingale`: a reverse supermartingale with bounded
   expectations is uniformly integrable.
+* `exists_subseq_tendsto_ae_condExp_iInf`: conditional expectations along a decreasing sequence
+  of σ-algebras converge almost surely along a subsequence.
 
 ## References
 
@@ -209,5 +211,95 @@ theorem uniformIntegrable_of_reverse_supermartingale {𝓜 : ℕ → MeasurableS
       _ ≤ _ := add_le_add (eLpNorm_condExp_le_eLpNorm _ le_rfl) (hD 0 k k.zero_le)
 
 end Reverse
+
+/-- **Backward martingale convergence**, along a subsequence: for a bounded `U` and decreasing
+σ-algebras `𝓜 n`, the conditional expectations `P[U | 𝓜 n]` approach `P[U | ⨅ n, 𝓜 n]`. -/
+theorem exists_subseq_tendsto_ae_condExp_iInf {Ω : Type*} {mΩ : MeasurableSpace Ω}
+    {P : Measure Ω} [IsFiniteMeasure P] {𝓜 : ℕ → MeasurableSpace Ω} (h𝓜 : Antitone 𝓜)
+    (hle : ∀ n, 𝓜 n ≤ mΩ) {U : Ω → ℝ} (hU : StronglyMeasurable U) {C : ℝ}
+    (hb : ∀ ω, |U ω| ≤ C) :
+    ∃ ns : ℕ → ℕ, StrictMono ns ∧
+      ∀ᵐ ω ∂P, Tendsto (fun k ↦ P[U | 𝓜 (ns k)] ω) atTop (𝓝 (P[U | ⨅ n, 𝓜 n] ω)) := by
+  set Z : ℕ → Ω → ℝ := fun n ↦ P[U | 𝓜 n]
+  have hZb (n : ℕ) : ∀ᵐ ω ∂P, |Z n ω| ≤ C.toNNReal :=
+    ae_bdd_abs_condExp_of_ae_bdd_abs (.of_forall fun ω ↦ (hb ω).trans (Real.le_coe_toNNReal C))
+  have hZm (n : ℕ) : AEStronglyMeasurable (Z n) P :=
+    (stronglyMeasurable_condExp.mono (hle n)).aestronglyMeasurable
+  have hZ (n : ℕ) : MemLp (Z n) 2 P := MemLp.of_bound (hZm n) _ (hZb n)
+  have hmul (n k : ℕ) : Integrable (fun ω ↦ Z n ω * Z k ω) P := (hZ n).integrable_mul (hZ k)
+  set a : ℕ → ℝ := fun n ↦ ∫ ω, Z n ω * Z n ω ∂P
+  have hdist {n k : ℕ} (hnk : n ≤ k) : ∫ ω, (Z n ω - Z k ω) * (Z n ω - Z k ω) ∂P = a n - a k := by
+    have hcross : ∫ ω, Z k ω * Z n ω ∂P = a k := by
+      rw [← integral_condExp (hle k)]
+      refine integral_congr_ae ?_
+      filter_upwards [condExp_mul_of_stronglyMeasurable_left (μ := P) (m := 𝓜 k)
+        (f := Z k) (g := Z n) stronglyMeasurable_condExp (hmul k n)
+        ((hZ n).integrable one_le_two),
+        condExp_condExp_of_le (μ := P) (f := U) (h𝓜 hnk) (hle n)] with ω h1 h2
+      exact h1.trans (congrArg (Z k ω * ·) h2)
+    have e : (fun ω ↦ (Z n ω - Z k ω) * (Z n ω - Z k ω))
+        = fun ω ↦ Z n ω * Z n ω - 2 * (Z k ω * Z n ω) + Z k ω * Z k ω := by
+      ext ω; ring
+    rw [e, integral_add, integral_sub, integral_const_mul, hcross]
+    · ring
+    exacts [hmul n n, (hmul k n).const_mul 2, (hmul n n).sub ((hmul k n).const_mul 2), hmul k k]
+  have ha : Antitone a := fun n k hnk ↦ sub_nonneg.1 <|
+    (hdist hnk) ▸ integral_nonneg fun ω ↦ mul_self_nonneg _
+  have hlim : Tendsto a atTop (𝓝 (⨅ n, a n)) := tendsto_atTop_ciInf ha
+    ⟨0, Set.forall_mem_range.2 fun n ↦ integral_nonneg fun ω ↦ mul_self_nonneg _⟩
+  set f : ℕ → Lp ℝ 2 P := fun n ↦ (hZ n).toLp (Z n)
+  have hf {n k : ℕ} (hnk : n ≤ k) : dist (f n) (f k) ^ 2 = a n - a k := by
+    rw [dist_eq_norm, ← real_inner_self_eq_norm_sq, L2.inner_def, ← hdist hnk]
+    refine integral_congr_ae ?_
+    filter_upwards [Lp.coeFn_sub (f n) (f k), (hZ n).coeFn_toLp, (hZ k).coeFn_toLp]
+      with ω h1 h2 h3
+    simp only [f, RCLike.inner_apply, conj_trivial]
+    rw [h1, Pi.sub_apply, h2, h3]
+  have hcau : CauchySeq f := by
+    refine Metric.cauchySeq_iff'.2 fun ε hε ↦ ?_
+    obtain ⟨N, hN⟩ := (hlim.eventually (gt_mem_nhds
+      (lt_add_of_pos_right _ (pow_pos hε 2)))).exists
+    refine ⟨N, fun n hn ↦ (sq_lt_sq₀ dist_nonneg hε.le).1 ?_⟩
+    rw [dist_comm, hf hn]
+    have : ⨅ n, a n ≤ a n :=
+      ciInf_le ⟨0, Set.forall_mem_range.2 fun n ↦ integral_nonneg fun ω ↦ mul_self_nonneg _⟩ n
+    linarith
+  obtain ⟨g, hg⟩ := cauchySeq_tendsto_of_complete hcau
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hg).exists_seq_tendsto_ae
+  have haeZ : ∀ᵐ ω ∂P, Tendsto (fun k ↦ Z (ns k) ω) atTop (𝓝 (g ω)) := by
+    filter_upwards [hae, ae_all_iff.2 fun n ↦ (hZ n).coeFn_toLp] with ω h1 h2
+    exact h1.congr fun k ↦ h2 (ns k)
+  set V : Ω → ℝ := fun ω ↦ limsup (fun k ↦ Z (ns k) ω) atTop
+  have hVg : V =ᵐ[P] g := haeZ.mono fun ω h ↦ h.limsup_eq
+  have hVm : StronglyMeasurable[⨅ n, 𝓜 n] V := by
+    refine Measurable.stronglyMeasurable fun s hs ↦ MeasurableSpace.measurableSet_iInf.2 fun N ↦ ?_
+    have e : V = fun ω ↦ limsup (fun k ↦ Z (ns (k + N)) ω) atTop :=
+      funext fun ω ↦ (limsup_nat_add (fun k ↦ Z (ns k) ω) N).symm
+    have hN : Measurable[𝓜 N] V := by
+      rw [e]
+      let : MeasurableSpace Ω := 𝓜 N
+      exact Measurable.limsup fun k ↦ stronglyMeasurable_condExp.measurable.mono
+        (h𝓜 ((Nat.le_add_left N k).trans hns.le_apply)) le_rfl
+    exact hN hs
+  have hinf : ⨅ n, 𝓜 n ≤ mΩ := (iInf_le _ 0).trans (hle 0)
+  have hUint : Integrable U P :=
+    .of_bound hU.aestronglyMeasurable C (.of_forall hb)
+  have hgint : Integrable g P := (Lp.memLp g).integrable one_le_two
+  have hVU : V =ᵐ[P] P[U | ⨅ n, 𝓜 n] := by
+    refine ae_eq_condExp_of_forall_setIntegral_eq hinf hUint
+      (fun _ _ _ ↦ (hgint.congr hVg.symm).integrableOn) (fun S hS _ ↦ ?_)
+      hVm.aestronglyMeasurable
+    have h1 : Tendsto (fun k ↦ ∫ ω in S, Z (ns k) ω ∂P) atTop (𝓝 (∫ ω in S, V ω ∂P)) := by
+      refine tendsto_integral_of_dominated_convergence (fun _ ↦ (C.toNNReal : ℝ))
+        (fun k ↦ (hZm (ns k)).restrict) (integrable_const _)
+        (fun k ↦ ae_restrict_of_ae (hZb (ns k))) (ae_restrict_of_ae ?_)
+      filter_upwards [haeZ, hVg] with ω h1 h2
+      rwa [h2]
+    have h2 (k : ℕ) : ∫ ω in S, Z (ns k) ω ∂P = ∫ ω in S, U ω ∂P :=
+      setIntegral_condExp (hle _) hUint (MeasurableSpace.measurableSet_iInf.1 hS (ns k))
+    exact tendsto_nhds_unique h1 (by simp only [h2, tendsto_const_nhds])
+  refine ⟨ns, hns, ?_⟩
+  filter_upwards [haeZ, hVg, hVU] with ω h1 h2 h3
+  rwa [← h3, h2]
 
 end MathFinLib

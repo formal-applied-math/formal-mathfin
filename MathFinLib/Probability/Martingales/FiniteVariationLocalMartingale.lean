@@ -48,6 +48,7 @@ adaptedly, and the statement is not claimed.
 
 ## Main results
 
+* `eVariationOn_add_le`: the variation of a sum is at most the sum of the variations.
 * `locallyBoundedVariationOn_sub`, `locallyBoundedVariationOn_add`,
   `locallyBoundedVariationOn_finset_sum`: differences and finite sums of functions of locally
   bounded variation have locally bounded variation.
@@ -90,26 +91,24 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
 /-! ### Variation of continuous paths -/
 
+/-- The variation of a sum is at most the sum of the variations. -/
+theorem eVariationOn_add_le {α E : Type*} [LinearOrder α] [SeminormedAddCommGroup E]
+    (f g : α → E) (s : Set α) :
+    eVariationOn (fun x ↦ f x + g x) s ≤ eVariationOn f s + eVariationOn g s := by
+  refine iSup_le fun p ↦ le_trans ?_ (add_le_add (le_iSup _ p) (le_iSup _ p))
+  rw [← Finset.sum_add_distrib]
+  exact Finset.sum_le_sum fun i _ ↦ edist_add_add_le _ _ _ _
+
 /-- **A difference of functions of locally bounded variation has locally bounded variation**: the
 variation over any set is at most the sum of the two variations. -/
 theorem locallyBoundedVariationOn_sub {α : Type*} [LinearOrder α] {s : Set α} {f g : α → ℝ}
     (hf : LocallyBoundedVariationOn f s) (hg : LocallyBoundedVariationOn g s) :
     LocallyBoundedVariationOn (fun x ↦ f x - g x) s := fun a b ha hb ↦ by
   change eVariationOn _ _ ≠ ⊤
-  refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hf a b ha hb, hg a b ha hb⟩)
-    (iSup_le fun p ↦ ?_)
-  calc ∑ i ∈ Finset.range p.1, edist (f (p.2.1 (i + 1)) - g (p.2.1 (i + 1)))
-        (f (p.2.1 i) - g (p.2.1 i))
-      ≤ ∑ i ∈ Finset.range p.1, (edist (f (p.2.1 (i + 1))) (f (p.2.1 i))
-        + edist (g (p.2.1 (i + 1))) (g (p.2.1 i))) :=
-        Finset.sum_le_sum fun i _ ↦ by
-          simpa only [sub_eq_add_neg, edist_neg_neg] using
-            edist_add_add_le (f (p.2.1 (i + 1))) (-g (p.2.1 (i + 1))) (f (p.2.1 i)) (-g (p.2.1 i))
-    _ = ∑ i ∈ Finset.range p.1, edist (f (p.2.1 (i + 1))) (f (p.2.1 i))
-        + ∑ i ∈ Finset.range p.1, edist (g (p.2.1 (i + 1))) (g (p.2.1 i)) :=
-        Finset.sum_add_distrib
-    _ ≤ eVariationOn f (s ∩ Icc a b) + eVariationOn g (s ∩ Icc a b) :=
-        add_le_add (eVariationOn.sum_le p.2.2.1 p.2.2.2) (eVariationOn.sum_le p.2.2.1 p.2.2.2)
+  have hneg : eVariationOn (fun x ↦ -g x) (s ∩ Icc a b) = eVariationOn g (s ∩ Icc a b) := by
+    simp only [eVariationOn, edist_neg_neg]
+  refine ne_top_of_le_ne_top (ENNReal.add_ne_top.2 ⟨hf a b ha hb, hg a b ha hb⟩) ?_
+  simpa only [sub_eq_add_neg, hneg] using eVariationOn_add_le f (fun x ↦ -g x) (s ∩ Icc a b)
 
 /-- A sum of two functions of locally bounded variation has locally bounded variation. -/
 theorem locallyBoundedVariationOn_add {α : Type*} [LinearOrder α] {s : Set α} {f g : α → ℝ}

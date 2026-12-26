@@ -5,9 +5,7 @@ Authors: axknxla
 -/
 module
 
-public import MathFinLib.Probability.Laws.WeakTransport.Coupling
-public import Mathlib.MeasureTheory.Function.FactorsThrough
-public import Mathlib.Probability.Independence.Conditional
+public import MathFinLib.Probability.Laws.CausalCoupling
 
 /-!
 # The adapted Wasserstein distance
@@ -25,6 +23,8 @@ convergence of the first moments.
 
 ## Main results
 
+* `isCausal_iff_isCausalCoupling`: causality is that of `IsCausalCoupling` for the canonical
+  filtrations.
 * `IsCausal.condExp_eq`, `isCausal_of_condExp_indicator_eq`: causality by conditional
   expectations.
 * `adaptedDist_comm`, `adaptedDist_triangle`, `adaptedDist_eq_zero_iff`, `adaptedDist_ne_top`:
@@ -102,6 +102,20 @@ noncomputable def adaptedDist (P Q : ProbabilityMeasure (Fin N → E)) : ℝ≥0
   ⨅ (π : ProbabilityMeasure (PathPair N E)) (_ : IsBicausalCoupling P Q π),
     ∫⁻ z : PathPair N E, ∑ i, edist (z.1 i) (z.2 i) ∂π.toMeasure
 
+/-- Causality of a coupling of two paths is causality for the canonical filtrations. -/
+theorem isCausal_iff_isCausalCoupling [Nonempty (Fin N → E)]
+    (π : ProbabilityMeasure (PathPair N E)) :
+    IsCausal π ↔ IsCausalCoupling (Filtration.piLE (X := fun _ : Fin N ↦ E))
+      (Filtration.piLE (X := fun _ : Fin N ↦ E)) π.toMeasure := by
+  rw [isCausalCoupling_iff_condIndep]
+  refine forall_congr' fun i ↦ ?_
+  rw [condIndepFun_iff_condIndep]
+  simp only [comap_piLE_eq_sourcePast]
+  have e : (Filtration.piLE (X := fun _ : Fin N ↦ E) i).comap (Prod.snd : PathPair N E → _)
+      = MeasurableSpace.comap (fun (z : PathPair N E) (j : Iic i) ↦ z.2 j) inferInstance :=
+    MeasurableSpace.comap_comp
+  simp only [e]
+
 /-- Under a causal law the mean of a function of the second path up to date `i`, given the whole
 first path, depends only on the first path up to date `i`. -/
 theorem IsCausal.condExp_eq {π : ProbabilityMeasure (PathPair N E)} (hπ : IsCausal π)
@@ -142,154 +156,22 @@ theorem isCausal_of_condExp_indicator_eq {π : ProbabilityMeasure (PathPair N E)
     exact (h.comp (comap_measurable Prod.fst)).comap_le
   have hle' : sourcePath N E ≤ (inferInstance : MeasurableSpace (PathPair N E)) :=
     measurable_fst.comap_le
-  rw [condIndepFun_iff_condExp_inter_preimage_eq_mul hg measurable_fst]
-  intro s t hs ht
+  rw [condIndepFun_iff_condIndep, condIndep_iff_condExp_indicator_eq hle hg.comap_le hle']
+  rintro _ ⟨s, hs, rfl⟩
   obtain ⟨g, hgm, hge⟩ := h i s hs
-  set A := (fun (z : PathPair N E) (j : Iic i) ↦ z.2 j) ⁻¹' s
-  set B := (Prod.fst : PathPair N E → Fin N → E) ⁻¹' t
-  set a : PathPair N E → ℝ := A.indicator fun _ ↦ 1
-  set b : PathPair N E → ℝ := B.indicator fun _ ↦ 1
-  have ha : Integrable a π.toMeasure := (integrable_const 1).indicator (hg hs)
-  have hb : Integrable b π.toMeasure := (integrable_const 1).indicator (measurable_fst ht)
-  have hab : (A ∩ B).indicator (fun _ ↦ (1 : ℝ)) = b * a := by
-    ext z
-    rw [Set.inter_comm, Pi.mul_apply, ← Set.inter_indicator_mul]
-    simp
-  have hga : g =ᵐ[π.toMeasure] π.toMeasure[a | sourcePath N E] := hge.symm
-  have hgi : Integrable g π.toMeasure := integrable_condExp.congr hge
-  have hA : π.toMeasure[a | sourcePast E i] =ᵐ[π.toMeasure] g := by
-    refine (condExp_condExp_of_le hle hle').symm.trans ((condExp_congr_ae hge).trans ?_)
-    rw [condExp_of_stronglyMeasurable (sourcePast_le i) hgm hgi]
-  have hbm : StronglyMeasurable[sourcePath N E] b :=
-    stronglyMeasurable_const.indicator ⟨t, ht, rfl⟩
-  have hint : Integrable (b * a) π.toMeasure := by
-    rw [← hab]
-    exact (integrable_const 1).indicator ((hg hs).inter (measurable_fst ht))
-  have hpull := condExp_mul_of_stronglyMeasurable_left hbm hint ha
-  have hgb : g * b = b * g := mul_comm _ _
-  have hint' : Integrable (g * b) π.toMeasure := by
-    rw [hgb]
-    exact (integrable_condExp.congr hpull).congr (EventuallyEq.rfl.mul hge)
-  have hAB : π.toMeasure[b * a | sourcePast E i]
-      =ᵐ[π.toMeasure] g * π.toMeasure[b | sourcePast E i] := by
-    refine (condExp_condExp_of_le hle hle').symm.trans ((condExp_congr_ae ?_).trans
-      (condExp_mul_of_stronglyMeasurable_left hgm hint' hb))
-    rw [hgb]
-    exact hpull.trans (EventuallyEq.rfl.mul hge)
-  change π.toMeasure[(A ∩ B).indicator fun _ ↦ (1 : ℝ) | sourcePast E i] =ᵐ[π.toMeasure]
-    fun z ↦ π.toMeasure[a | sourcePast E i] z * π.toMeasure[b | sourcePast E i] z
-  rw [hab]
-  filter_upwards [hAB, hA] with z h₁ h₂
-  rw [h₁, h₂, Pi.mul_apply]
+  refine hge.trans (EventuallyEq.symm ?_)
+  refine (condExp_condExp_of_le hle hle').symm.trans ((condExp_congr_ae hge).trans ?_)
+  rw [condExp_of_stronglyMeasurable (sourcePast_le i) hgm (integrable_condExp.congr hge)]
 
-omit [MetricSpace E] [PolishSpace E] [BorelSpace E] in
-/-- Under `P ⊗ₘ κ`, the conditional expectation of a function of the second path, given the first
-path, is its integral against `κ`. -/
-private theorem condExp_compProd_path [StandardBorelSpace E] [Nonempty E]
-    {P : Measure (Fin N → E)} [IsFiniteMeasure P] {κ : Kernel (Fin N → E) (Fin N → E)}
-    [IsMarkovKernel κ] {f : (Fin N → E) → ℝ} (hf : StronglyMeasurable f)
-    (hfi : Integrable (fun z : PathPair N E ↦ f z.2) (P ⊗ₘ κ)) :
-    (P ⊗ₘ κ)[fun z : PathPair N E ↦ f z.2 | sourcePath N E]
-      =ᵐ[P ⊗ₘ κ] fun z ↦ ∫ y, f y ∂κ z.1 := by
-  refine (condExp_ae_eq_integral_condDistrib measurable_fst measurable_snd.aemeasurable
-    hf hfi).trans ?_
-  have h : condDistrib Prod.snd Prod.fst (P ⊗ₘ κ) =ᵐ[(P ⊗ₘ κ).map Prod.fst] κ := by
-    refine condDistrib_ae_eq_of_measure_eq_compProd measurable_fst.aemeasurable
-      measurable_snd.aemeasurable ?_
-    change (P ⊗ₘ κ).map id = (P ⊗ₘ κ).fst ⊗ₘ κ
-    rw [Measure.map_id, Measure.fst_compProd]
-  filter_upwards [ae_of_ae_map measurable_fst.aemeasurable h] with z hz
-  rw [hz]
-
-/-- A causal law `P ⊗ₘ κ`: the integral against `κ x` of a function of the second path up to date
-`i` depends only on `x` up to date `i`. -/
-private theorem IsCausal.exists_integral_ae_eq {π : ProbabilityMeasure (PathPair N E)}
-    (hπ : IsCausal π) [Nonempty E] {P : Measure (Fin N → E)} [IsFiniteMeasure P]
-    {κ : Kernel (Fin N → E) (Fin N → E)} [IsMarkovKernel κ] (hκ : π.toMeasure = P ⊗ₘ κ)
-    (i : Fin N) {f : (Iic i → E) → ℝ} (hf : StronglyMeasurable f)
-    (hfi : Integrable (fun z : PathPair N E ↦ f fun j ↦ z.2 j) π.toMeasure) :
-    ∃ g : (Iic i → E) → ℝ, StronglyMeasurable g ∧
-      (fun x ↦ ∫ y, f (fun j ↦ y j) ∂κ x) =ᵐ[P] fun x ↦ g fun j ↦ x j := by
-  have hp : Measurable fun (x : Fin N → E) (j : Iic i) ↦ x j := by fun_prop
-  have hf' : StronglyMeasurable fun y : Fin N → E ↦ f fun j ↦ y j := hf.comp_measurable hp
-  have h₁ := condExp_compProd_path (P := P) (κ := κ) hf' (hκ ▸ hfi)
-  rw [← hκ] at h₁
-  have hm : StronglyMeasurable[MeasurableSpace.comap
-      (fun (z : PathPair N E) (j : Iic i) ↦ z.1 j) inferInstance]
-      (π.toMeasure[fun z : PathPair N E ↦ f fun j ↦ z.2 j | sourcePast E i]) :=
-    stronglyMeasurable_condExp
-  obtain ⟨g, hg, hge⟩ := hm.exists_eq_measurable_comp
-  refine ⟨g, hg, ?_⟩
-  have h : ∀ᵐ z ∂π.toMeasure, ∫ y, f (fun j ↦ y j) ∂κ z.1 = g fun j ↦ z.1 j := by
-    filter_upwards [h₁, hπ.condExp_eq i hf hfi] with z hz hz'
-    rw [← hz, hz', hge]
-    rfl
-  have hfst : π.toMeasure.map Prod.fst = P := by
-    rw [hκ]
-    exact Measure.fst_compProd P κ
-  rw [← hfst]
-  refine (ae_map_iff measurable_fst.aemeasurable ?_).2 h
-  exact (hf'.integral_kernel (κ := κ)).measurableSet_eq_fun (hg.comp_measurable hp)
-
-/-- A law `P ⊗ₘ κ` is causal if the probability under `κ x` of an event of the second path up to
-date `i` depends only on `x` up to date `i`. -/
-private theorem isCausal_of_compProd {π : ProbabilityMeasure (PathPair N E)} [Nonempty E]
-    {P : Measure (Fin N → E)} [IsFiniteMeasure P] {κ : Kernel (Fin N → E) (Fin N → E)}
-    [IsMarkovKernel κ] (hκ : π.toMeasure = P ⊗ₘ κ)
-    (h : ∀ (i : Fin N) (s : Set (Iic i → E)), MeasurableSet s →
-      ∃ g : (Iic i → E) → ℝ, StronglyMeasurable g ∧
-        (fun x ↦ (κ x).real ((fun y (j : Iic i) ↦ y j) ⁻¹' s)) =ᵐ[P] fun x ↦ g fun j ↦ x j) :
-    IsCausal π := by
-  refine isCausal_of_condExp_indicator_eq fun i s hs ↦ ?_
-  obtain ⟨g, hg, hge⟩ := h i s hs
-  have hp : Measurable fun (x : Fin N → E) (j : Iic i) ↦ x j := by fun_prop
-  refine ⟨fun z ↦ g fun j ↦ z.1 j, hg.comp_measurable (comap_measurable _), ?_⟩
-  set A := (fun (y : Fin N → E) (j : Iic i) ↦ y j) ⁻¹' s
-  have hA : MeasurableSet A := hp hs
-  have h₁ := condExp_compProd_path (P := P) (κ := κ) (f := A.indicator fun _ ↦ 1)
-    (stronglyMeasurable_const.indicator hA)
-    ((integrable_const (1 : ℝ)).indicator (measurable_snd hA))
-  rw [← hκ] at h₁
-  have hfst : π.toMeasure.map Prod.fst = P := by
-    rw [hκ]
-    exact Measure.fst_compProd P κ
-  rw [← hfst] at hge
-  filter_upwards [h₁, ae_of_ae_map measurable_fst.aemeasurable hge] with z hz hz'
-  refine hz.trans (Eq.trans ?_ hz')
-  exact integral_indicator_one hA
-
-/-- Causality is preserved by composing the conditional laws of two causal couplings. -/
-private theorem isCausal_comp {π₁ π₂ π₃ : ProbabilityMeasure (PathPair N E)} [Nonempty E]
-    (h₁ : IsCausal π₁) (h₂ : IsCausal π₂) {P Q : Measure (Fin N → E)} [IsProbabilityMeasure P]
-    [IsProbabilityMeasure Q] {η κ : Kernel (Fin N → E) (Fin N → E)} [IsMarkovKernel η]
-    [IsMarkovKernel κ] (e₁ : π₁.toMeasure = P ⊗ₘ η) (e₂ : π₂.toMeasure = Q ⊗ₘ κ)
-    (hQ : η ∘ₘ P = Q) (e₃ : π₃.toMeasure = P ⊗ₘ (κ ∘ₖ η)) : IsCausal π₃ := by
-  refine isCausal_of_compProd e₃ fun i s hs ↦ ?_
-  have hp : Measurable fun (x : Fin N → E) (j : Iic i) ↦ x j := by fun_prop
-  set A := (fun (y : Fin N → E) (j : Iic i) ↦ y j) ⁻¹' s
-  have hA : MeasurableSet A := hp hs
-  have hi : Integrable (fun z : PathPair N E ↦ A.indicator (fun _ ↦ (1 : ℝ)) z.2) π₂.toMeasure :=
-    (integrable_const (1 : ℝ)).indicator (measurable_snd hA)
-  obtain ⟨g, hg, hge⟩ := h₂.exists_integral_ae_eq e₂ i (f := s.indicator fun _ ↦ 1)
-    (stronglyMeasurable_const.indicator hs) hi
-  replace hge : (fun y ↦ (κ y).real A) =ᵐ[Q] fun y ↦ g fun j ↦ y j :=
-    EventuallyEq.trans (.of_forall fun y ↦ (integral_indicator_one hA).symm) hge
-  have hsnd : π₁.toMeasure.map Prod.snd = Q := by
-    rw [e₁, ← hQ]
-    exact Measure.snd_compProd P η
-  have hgi : Integrable (fun y : Fin N → E ↦ g fun j ↦ y j) Q := by
-    refine Integrable.of_bound (hg.comp_measurable hp).aestronglyMeasurable 1 ?_
-    filter_upwards [hge] with y hy
-    rw [← hy, Real.norm_of_nonneg measureReal_nonneg]
-    exact measureReal_le_one
-  obtain ⟨g', hg', hge'⟩ := h₁.exists_integral_ae_eq e₁ i hg
-    ((hsnd ▸ hgi).comp_measurable measurable_snd)
-  refine ⟨g', hg', ?_⟩
-  rw [← hQ] at hge
-  filter_upwards [hge', Measure.ae_ae_of_ae_comp hge] with x hx hx'
-  rw [← hx, ← integral_congr_ae hx', measureReal_def, Kernel.comp_apply' _ _ _ hA]
-  exact (integral_toReal (κ.measurable_coe hA).aemeasurable
-    (.of_forall fun _ ↦ measure_lt_top _ _)).symm
+/-- A bicausal coupling is bicausal for the canonical filtrations. -/
+theorem IsBicausalCoupling.isBicausal [Nonempty (Fin N → E)]
+    {P Q : ProbabilityMeasure (Fin N → E)} {π : ProbabilityMeasure (PathPair N E)}
+    (h : IsBicausalCoupling P Q π) :
+    IsBicausal (Filtration.piLE (X := fun _ : Fin N ↦ E))
+      (Filtration.piLE (X := fun _ : Fin N ↦ E)) P.toMeasure Q.toMeasure π.toMeasure := by
+  refine ⟨h.fst_eq, h.snd_eq, (isCausal_iff_isCausalCoupling π).1 h.causal, ?_⟩
+  have h' := (isCausal_iff_isCausalCoupling _).1 h.causal_swap
+  simpa only [π.toMeasure_map] using h'
 
 /-- **The distance is symmetric.** -/
 theorem adaptedDist_comm (P Q : ProbabilityMeasure (Fin N → E)) :
@@ -318,87 +200,21 @@ theorem adaptedDist_triangle (P Q R : ProbabilityMeasure (Fin N → E)) :
   refine le_iInf₂ fun π₂ h₂ ↦ le_iInf₂ fun π₁ h₁ ↦ ?_
   have := nonempty_of_isProbabilityMeasure π₁.toMeasure
   have : Nonempty (Fin N → E) := this.map Prod.fst
-  rcases isEmpty_or_nonempty (Fin N) with hN | hN
-  · have e : Q.toMeasure = R.toMeasure := Measure.ext fun s _ ↦ by
-      rcases Subsingleton.set_cases (p := fun s ↦ Q.toMeasure s = R.toMeasure s) (by simp)
-        (by simp) s with h
-      exact h
-    have hd : IsBicausalCoupling P R π₁ :=
-      ⟨h₁.fst_eq, h₁.snd_eq.trans e, fun i ↦ isEmptyElim i, fun i ↦ isEmptyElim i⟩
-    exact (iInf₂_le π₁ hd).trans (by simp)
-  have : Nonempty E := this.map fun x ↦ x (Classical.choice hN)
-  set μ₁ := π₁.toMeasure with hμ₁
-  set μ₂ := π₂.toMeasure with hμ₂
-  set κ := (μ₁.map Prod.swap).condKernel
-  set ρ := μ₂.condKernel
-  set μ := Q.toMeasure
-  have hsw : ∀ π : ProbabilityMeasure (PathPair N E),
-      (π.map Prod.swap).toMeasure = π.toMeasure.map Prod.swap :=
-    fun π ↦ π.toMeasure_map
-  have hss : ∀ ν : Measure (PathPair N E), (ν.map Prod.swap).map Prod.swap = ν := fun ν ↦ by
-    rw [Measure.map_map measurable_swap measurable_swap, Prod.swap_swap_eq, Measure.map_id]
-  have hμ₂Q : μ₂.fst = μ := h₂.fst_eq
-  have hμ₁Q : μ₁.snd = μ := h₁.snd_eq
-  have hκ : μ ⊗ₘ κ = μ₁.map Prod.swap := by
-    have := (μ₁.map Prod.swap).disintegrate (μ₁.map Prod.swap).condKernel
-    rwa [Measure.fst_map_swap, hμ₁Q] at this
-  have hρ : μ ⊗ₘ ρ = μ₂ := hμ₂Q ▸ μ₂.disintegrate μ₂.condKernel
-  set G := (κ ×ₖ ρ) ∘ₘ μ with hG
-  have hGs : G.map Prod.swap = (ρ ×ₖ κ) ∘ₘ μ := by
-    rw [hG, Measure.map_comp _ _ measurable_swap, Kernel.map_prod_swap]
-  have hG₁ : G = μ₁.fst ⊗ₘ (ρ ∘ₖ μ₁.condKernel) := by
-    rw [hG, ← hμ₂Q]
-    exact glue_eq_compProd μ₁ μ₂ (hμ₁Q.trans hμ₂Q.symm)
-  have hG₂ : G.map Prod.swap =
-      (μ₂.map Prod.swap).fst ⊗ₘ (κ ∘ₖ (μ₂.map Prod.swap).condKernel) := by
-    have := (Measure.isProbabilityMeasure_map_iff (μ := μ₁)
-      measurable_swap.aemeasurable).2 inferInstance
-    have := (Measure.isProbabilityMeasure_map_iff (μ := μ₂)
-      measurable_swap.aemeasurable).2 inferInstance
-    have h := glue_eq_compProd (μ₂.map Prod.swap) (μ₁.map Prod.swap)
-      (by rw [Measure.snd_map_swap, Measure.fst_map_swap, hμ₂Q, hμ₁Q])
-    simp only [hss] at h
-    rw [Measure.fst_map_swap, hμ₁Q] at h
-    rw [hGs]
-    exact h
-  let π₃ : ProbabilityMeasure (PathPair N E) := ⟨G, inferInstance⟩
-  have hfst : G.fst = P.toMeasure := by
-    rw [hG₁, Measure.fst_compProd]
-    exact h₁.fst_eq
-  have hsnd : G.snd = R.toMeasure := by
-    rw [← Measure.fst_map_swap, hG₂, Measure.fst_compProd, Measure.fst_map_swap]
-    exact h₂.snd_eq
+  obtain ⟨μ₃, _, Λ, _, g, p₁, p₂, p₃⟩ := h₁.isBicausal.exists_glue h₂.isBicausal
+  set π₃ : ProbabilityMeasure (PathPair N E) := ⟨μ₃, inferInstance⟩
   have h₃ : IsBicausalCoupling P R π₃ := by
-    refine ⟨hfst, hsnd, ?_, ?_⟩
-    · refine isCausal_comp h₁.causal h₂.causal (P := μ₁.fst) (Q := μ) (η := μ₁.condKernel)
-        (κ := ρ) (μ₁.disintegrate μ₁.condKernel).symm hρ.symm ?_ hG₁
-      rw [← Measure.snd_compProd, μ₁.disintegrate μ₁.condKernel, hμ₁Q]
-    · have := (Measure.isProbabilityMeasure_map_iff (μ := μ₂)
-      measurable_swap.aemeasurable).2 inferInstance
-      have hd := (μ₂.map Prod.swap).disintegrate (μ₂.map Prod.swap).condKernel
-      refine isCausal_comp h₂.causal_swap h₁.causal_swap (P := (μ₂.map Prod.swap).fst) (Q := μ)
-        (η := (μ₂.map Prod.swap).condKernel) (κ := κ) ((hsw π₂).trans hd.symm)
-        ((hsw π₁).trans hκ.symm) ?_ ((hsw π₃).trans hG₂)
-      rw [← Measure.snd_compProd, hd, Measure.snd_map_swap, hμ₂Q]
+    refine ⟨g.fst_eq, g.snd_eq, (isCausal_iff_isCausalCoupling _).2 g.causal,
+      (isCausal_iff_isCausalCoupling _).2 ?_⟩
+    simp only [π₃.toMeasure_map]
+    exact g.causal_swap
   refine (iInf₂_le π₃ h₃).trans ?_
-  set c : (Fin N → E) → (Fin N → E) → ℝ≥0∞ := fun x y ↦ ∑ i, edist (x i) (y i)
-  have hc : Measurable fun z : PathPair N E ↦ c z.1 z.2 := by fun_prop
-  have hint : ∀ F : (Fin N → E) × PathPair N E → ℝ≥0∞, Measurable F →
-      ∫⁻ w, F w ∂μ ⊗ₘ (κ ×ₖ ρ) = ∫⁻ y, ∫⁻ x, ∫⁻ z, F (y, x, z) ∂ρ y ∂κ y ∂μ := by
-    intro F hF
-    rw [Measure.lintegral_compProd hF]
-    refine lintegral_congr fun y ↦ ?_
-    rw [Kernel.prod_apply, lintegral_prod _ (by fun_prop)]
-  have e₁ : ∫⁻ z, c z.1 z.2 ∂μ₁ = ∫⁻ w, c w.2.1 w.1 ∂μ ⊗ₘ (κ ×ₖ ρ) := by
-    rw [← hss μ₁, ← hκ, lintegral_map hc measurable_swap, Measure.lintegral_compProd (by fun_prop),
-      hint _ (by fun_prop)]
-    simp
-  have e₂ : ∫⁻ z, c z.1 z.2 ∂μ₂ = ∫⁻ w, c w.1 w.2.2 ∂μ ⊗ₘ (κ ×ₖ ρ) := by
-    rw [← hρ, Measure.lintegral_compProd hc, hint _ (by fun_prop)]
-    simp
-  change ∫⁻ z, c z.1 z.2 ∂G ≤ ∫⁻ z, c z.1 z.2 ∂μ₁ + ∫⁻ z, c z.1 z.2 ∂μ₂
-  rw [e₁, e₂, ← lintegral_add_left (by fun_prop), hG, ← Measure.snd_compProd, Measure.snd,
-    lintegral_map hc measurable_snd]
+  set c : PathPair N E → ℝ≥0∞ := fun z ↦ ∑ i, edist (z.1 i) (z.2 i)
+  have hc : Measurable c := by fun_prop
+  change ∫⁻ z, c z ∂μ₃ ≤ ∫⁻ z, c z ∂π₁.toMeasure + ∫⁻ z, c z ∂π₂.toMeasure
+  rw [← p₁.map_eq, ← p₂.map_eq, ← p₃.map_eq, lintegral_map hc p₁.measurable,
+    lintegral_map hc p₂.measurable, lintegral_map hc p₃.measurable]
+  refine le_trans ?_ (lintegral_add_left (show Measurable fun w : (Fin N → E) × PathPair N E ↦
+    c (w.2.1, w.1) from hc.comp p₁.measurable) _).le
   refine lintegral_mono fun w ↦ ?_
   simp only [c, ← Finset.sum_add_distrib]
   exact Finset.sum_le_sum fun i _ ↦ edist_triangle _ _ _
@@ -428,9 +244,6 @@ theorem adaptedDist_eq_zero_iff {P Q : ProbabilityMeasure (Fin N → E)} :
     rw [← h₁, ← h₂]
     exact Measure.map_congr he
   · rintro rfl
-    have : Nonempty E ∨ IsEmpty (Fin N) := by
-      rcases isEmpty_or_nonempty (Fin N) with h | ⟨⟨i⟩⟩
-      exacts [.inr h, .inl (this.map fun x ↦ x i)]
     have hm : Measurable fun x : Fin N → E ↦ (x, x) := by fun_prop
     set π : ProbabilityMeasure (PathPair N E) := P.map fun x ↦ (x, x)
     have hπ : π.toMeasure = P.toMeasure.map fun x ↦ (x, x) := P.toMeasure_map
@@ -439,16 +252,14 @@ theorem adaptedDist_eq_zero_iff {P Q : ProbabilityMeasure (Fin N → E)} :
       rw [π.toMeasure_map, hπ, Measure.map_map measurable_swap hm]
       rfl
     have hc : IsCausal π := by
-      rcases this with hE | hN
-      swap
-      · exact fun i ↦ isEmptyElim i
-      refine isCausal_of_compProd (P := P.toMeasure) (κ := Kernel.id)
-        (hπ.trans Measure.compProd_id.symm) fun i s hs ↦ ?_
-      have hp : Measurable fun (x : Fin N → E) (j : Iic i) ↦ x j := by fun_prop
-      refine ⟨s.indicator fun _ ↦ 1, stronglyMeasurable_const.indicator hs, .of_forall fun x ↦ ?_⟩
-      change (Kernel.id x).real ((fun y (j : Iic i) ↦ y j) ⁻¹' s) = s.indicator (fun _ ↦ 1) _
-      rw [Kernel.id_apply, measureReal_def, Measure.dirac_apply' _ (hp hs)]
-      by_cases hx : (fun j : Iic i ↦ x j) ∈ s <;> simp [hx]
+      refine (isCausal_iff_isCausalCoupling π).2 ?_
+      have key (ρ : Measure (PathPair N E)) [IsFiniteMeasure ρ]
+          (hρ : ρ = P.toMeasure.map fun x ↦ (x, x)) :
+          IsCausalCoupling (Filtration.piLE (X := fun _ : Fin N ↦ E))
+            (Filtration.piLE (X := fun _ : Fin N ↦ E)) ρ := by
+        subst hρ
+        exact isCausalCoupling_diag _
+      exact key _ hπ
     have h : IsBicausalCoupling P P π :=
       ⟨by rw [hπ]; exact (Measure.fst_map_prodMk measurable_id measurable_id).trans Measure.map_id,
         by rw [hπ]; exact (Measure.snd_map_prodMk measurable_id measurable_id).trans Measure.map_id,
@@ -462,19 +273,19 @@ theorem adaptedDist_ne_top {P Q : ProbabilityMeasure (Fin N → E)} {a : E}
     (hP : ∀ i, ∫⁻ x : Fin N → E, edist (x i) a ∂P.toMeasure ≠ ∞)
     (hQ : ∀ i, ∫⁻ x : Fin N → E, edist (x i) a ∂Q.toMeasure ≠ ∞) : adaptedDist P Q ≠ ∞ := by
   have := nonempty_of_isProbabilityMeasure P.toMeasure
+  have := nonempty_of_isProbabilityMeasure Q.toMeasure
   set π : ProbabilityMeasure (PathPair N E) := ⟨P.toMeasure.prod Q.toMeasure, inferInstance⟩
   have hs : (π.map Prod.swap).toMeasure = Q.toMeasure.prod P.toMeasure :=
     π.toMeasure_map.trans Measure.prod_swap
-  have key : ∀ (μ ν : Measure (Fin N → E)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-      (ρ : ProbabilityMeasure (PathPair N E)), ρ.toMeasure = μ.prod ν → IsCausal ρ := by
-    intro μ ν _ _ ρ hρ
-    rcases isEmpty_or_nonempty (Fin N) with hN | ⟨⟨i₀⟩⟩
-    · exact fun i ↦ isEmptyElim i
-    have : Nonempty E := this.map fun x ↦ x i₀
-    refine isCausal_of_compProd (P := μ) (κ := Kernel.const _ ν)
-      (hρ.trans Measure.compProd_const.symm) fun i s _ ↦ ?_
-    exact ⟨fun _ ↦ ν.real ((fun y (j : Iic i) ↦ y j) ⁻¹' s), stronglyMeasurable_const,
-      .of_forall fun _ ↦ rfl⟩
+  have key (μ ν : Measure (Fin N → E)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+      (ρ : ProbabilityMeasure (PathPair N E)) (hρ : ρ.toMeasure = μ.prod ν) : IsCausal ρ := by
+    refine (isCausal_iff_isCausalCoupling ρ).2 ?_
+    have key (σ : Measure (PathPair N E)) [IsFiniteMeasure σ] (hσ : σ = μ.prod ν) :
+        IsCausalCoupling (Filtration.piLE (X := fun _ : Fin N ↦ E))
+          (Filtration.piLE (X := fun _ : Fin N ↦ E)) σ := by
+      subst hσ
+      exact isCausalCoupling_prod _ _
+    exact key _ hρ
   have h : IsBicausalCoupling P Q π :=
     ⟨by simp [π], by simp [π], key _ _ π rfl, key _ _ _ hs⟩
   refine ne_top_of_le_ne_top ?_ (iInf₂_le π h)

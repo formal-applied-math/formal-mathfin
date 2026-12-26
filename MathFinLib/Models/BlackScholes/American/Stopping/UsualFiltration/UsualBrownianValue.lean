@@ -58,16 +58,14 @@ namespace MathFinLib.BlackScholes.AmericanPut.Stopping
 
 open Set Filter MeasureTheory ProbabilityTheory Boundary
 open scoped NNReal Topology
-open MathFinLib.ItoLocalMartingale (isComplete_nullAugmentation nullAugmentation
+open MathFinLib.ItoLocalMartingale (nullAugmentation
   supermartingale_nullAugmentation)
 
 /-- The usual filtration of `brownian`: the completed raw filtration, null-augmented and then
 made right-continuous. -/
 noncomputable def brownianUsualFiltration :
     Filtration ℝ≥0 (completedMeasurableSpace gaussianLimit) :=
-  (nullAugmentation (m0 := completedMeasurableSpace gaussianLimit)
-    (completedAmbientFiltration gaussianLimit brownianFiltration)
-    (completedMeasure gaussianLimit)).rightCont
+  usualFiltration brownianFiltration gaussianLimit
 
 theorem brownian_completedRaw_le_usual :
     completedAmbientFiltration gaussianLimit brownianFiltration ≤ brownianUsualFiltration :=
@@ -82,9 +80,7 @@ instance brownianUsualFiltration_isRightContinuous : brownianUsualFiltration.IsR
 
 instance brownianUsualFiltration_isComplete :
     brownianUsualFiltration.IsComplete (completedMeasure gaussianLimit) :=
-  have := isComplete_nullAugmentation (μ := completedMeasure gaussianLimit)
-    (completedAmbientFiltration gaussianLimit brownianFiltration)
-  isComplete_rightCont
+  usualFiltration_isComplete brownianFiltration gaussianLimit
 
 theorem brownian_completed_measurable :
     @Measurable (ℝ≥0 × (ℝ≥0 → ℝ)) ℝ

@@ -168,6 +168,7 @@ public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
 public import MathFinLibExamples.Applications.VolatilitySampleBias
+public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LogReturnWithJumps
 public import MathFinLibExamples.Applications.MeasureChangeTest
@@ -571,6 +572,8 @@ Each application states what the library supplies and what it does not.
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
+* `Applications.VolatilityMisspecification`: the price is `σ₁ W` and the hedge uses `σ₂ W`; the
+  hedging errors of a Lipschitz claim differ by at most `16 (L + k) |σ₁ - σ₂| √T`.
 * `Applications.LogReturnWithJumps`: the log-return of a positive price with jumps as the return of
   the price, a correction for the continuous variation and a sum over the jumps.
 * `Applications.MeasureChangeTest`: how to check under the physical measure that a price is a local
