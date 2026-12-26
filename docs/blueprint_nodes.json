@@ -4632,7 +4632,8 @@
   "label": "thm:finite-complete-superhedging",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/Superhedging.lean"},
- {"uses": ["def:market-beta", "def:portfolio-variance"],
+ {"uses":
+  ["def:market-beta", "def:single-index-covariance", "def:portfolio-variance"],
   "title": "Bühlmann credibility",
   "text":
   "In the finite latent mixture, with observations $X_1,\\dots,X_n$ iid given a latent\n  parameter $\\Theta$, hypothetical mean $m(\\Theta)$ with variance $a\\ne0$, expected process\n  variance $s^2$ and $\\kappa=s^2/a$: the credibility premium $\\mu+Z(\\bar X-\\mu)$ with\n  $Z=n/(n+\\kappa)$ (the regression coefficient $\\mathrm{Cov}(m,\\bar X)/\\mathrm{Var}\\,\\bar X$) has the\n  least mean squared error, as a predictor of $m(\\Theta)$, among all affine functions of the sample\n  mean $\\bar X$. The model is Sharpe's single-index model, with $m(\\Theta)$ the factor and\n  $X_i-m(\\Theta)$ the shocks, and $\\mathrm{Var}\\,\\bar X=a+s^2/n$ is its equal-weight portfolio\n  variance. Finite alphabet and finite parameter set only; companion results show the credibility\n  factor lies in $[0,1]$ and $n/(n+\\kappa)\\to1$.",
@@ -5400,7 +5401,8 @@
   "latexEnv": "theorem",
   "label": "thm:kelly-fixed-fraction-horizon",
   "file": "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Performance/KellyNumeraire.lean"},
- {"uses": ["def:market-beta", "def:portfolio-variance"],
+ {"uses":
+  ["def:market-beta", "def:single-index-covariance", "def:portfolio-variance"],
   "title": "Single-index variance decomposition by portfolio beta",
   "text":
   "In a single-index model $R_i = b_iR_M + \\epsilon_i$ with square-integrable\n  returns and shocks, let the shocks be uncorrelated with the market and with one another, and\n  let $\\mathrm{Var}(R_M) \\ne 0$. Then for $R_p = \\sum_i w_i R_i$,\n  $\\mathrm{Var}(R_p) = \\beta(R_p,R_M)^2\\mathrm{Var}(R_M) + \\sum_i w_i^2\\mathrm{Var}(\\epsilon_i)$,\n  where $\\beta(R_p,R_M)=\\mathrm{Cov}(R_p,R_M)/\\mathrm{Var}(R_M)$. The proof evaluates the\n  portfolio beta from `beta_covariance_finset` and `beta_singleIndex`.",
@@ -13105,4 +13107,53 @@
   "latexEnv": "definition",
   "label": "def:heat-solution",
   "file":
-  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/FeynmanKacHeatEquation.lean"}]
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Gaussian/FeynmanKacHeatEquation.lean"},
+ {"uses": [],
+  "title": "Balanced signed graph",
+  "text":
+  "A signed graph is a graph whose edges carry a sign $\\pm1$. It is balanced if the\n  product of the signs along every cycle is positive, and antibalanced if it is balanced after all\n  signs are reversed.",
+  "name": "MathFinLib.SignedGraph.IsBalanced",
+  "module": "MathFinLib.Risk.SignedNetworkBalance",
+  "line": 110,
+  "leanOk": true,
+  "latexEnv": "definition",
+  "label": "def:signed-graph-balance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SignedNetworkBalance.lean"},
+ {"uses": [],
+  "title": "Covariance of the single-index model",
+  "text":
+  "In Sharpe's single-index model $R_i = \\beta_i R_M + \\epsilon_i$ the covariance of\n  two returns is $\\beta_i\\beta_j\\sigma_M^2$, plus $\\operatorname{Var}(\\epsilon_i)$ when $i = j$.",
+  "name": "MathFinLib.covariance_singleIndex",
+  "module": "MathFinLib.Choice.Portfolio.SingleIndexModel",
+  "line": 144,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "def:single-index-covariance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Choice/Portfolio/SingleIndexModel.lean"},
+ {"uses": ["def:signed-graph-balance", "def:single-index-covariance"],
+  "title": "The correlation network of a one-factor market is balanced",
+  "text":
+  "Let $R_i = \\beta_i R_M + \\epsilon_i$ with square-integrable returns and shocks\n  uncorrelated with the market return and with one another. Join two assets when the covariance of\n  their returns is not zero, with its sign. The signed graph is balanced: the sign of an edge is\n  that of $\\beta_i\\beta_j$.",
+  "name": "MathFinLib.SignedGraph.isBalanced_correlationSigns_singleIndex",
+  "module": "MathFinLib.Risk.SignedNetworkBalance",
+  "line": 172,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:single-index-network-balanced",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SignedNetworkBalance.lean"},
+ {"uses": ["def:signed-graph-balance"],
+  "title": "Equal conditioning of a signed network does not force balance",
+  "text":
+  "For a matrix $A$ of signs let $R(A) = \\operatorname{tr} e^{A}\n  \\operatorname{tr} e^{-A} / (\\operatorname{tr} e^{|A|} \\operatorname{tr} e^{-|A|})$. There are nine\n  square-integrable returns whose correlation network is connected and has $R(A) = 1$, and which is\n  neither balanced nor antibalanced: the product of a positive and a negative triangle. This refutes\n  a conjecture of Bartesaghi, Diaz-Diaz, Grassi and Uberti (MF-OP-119). For complete graphs, where\n  every pair of returns is correlated, the question is not settled here.",
+  "name":
+  "MathFinLib.SignedGraph.exists_returns_conditioningRatio_eq_one_not_isBalanced",
+  "module": "MathFinLib.Risk.SignedNetworkBalance",
+  "line": 467,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:signed-graph-conditioning-balance",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Risk/SignedNetworkBalance.lean"}]
