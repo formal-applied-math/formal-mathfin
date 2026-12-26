@@ -67,6 +67,7 @@ public import MathFinLib.Probability.Discrete.MarkovErgodic
 public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
 public import MathFinLib.Probability.Laws.ChoquetDeny
+public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
@@ -1098,6 +1099,7 @@ public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Models.Bachelier.Completeness
 public import MathFinLib.Models.Bachelier.CorrelatedProduct
 public import MathFinLib.Models.BlackScholes.Chooser
+public import MathFinLib.Models.ModelFree.AdaptedHedging
 public import MathFinLib.Models.ModelFree.SemistaticDuality
 public import MathFinLib.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-

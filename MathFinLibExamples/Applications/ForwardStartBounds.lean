@@ -74,7 +74,7 @@ theorem forwardStart_mem_Icc (hμ : IsPeacock μ) {P : ProcessLaw (Fin 2) ℝ}
     · rw [max_eq_right (by linarith), max_eq_left (by linarith)]; ring
     · rw [max_eq_left (by linarith), max_eq_right (by linarith)]; ring
   have hsum (f : Fin (1 + 1) → ℝ) : ∑ i, f i = f 0 + f 1 := Fin.sum_univ_two f
-  have hgain (s : Fin (1 + 1) → ℝ) : gain (0 : Strategy 1 ℝ) s = 0 := by simp [gain]
+  have hgain (s : Fin (1 + 1) → ℝ) : gain ((0 : Strategy 1 ℝ) ·) s = 0 := by simp [gain]
   have hlow : ∫ x, max (x - K) 0 ∂(μ 1 : Measure ℝ) - ∫ x, max (x - K) 0 ∂(μ 0 : Measure ℝ) ∈
       subhedgePrices callPortfolios μ fun s ↦ (payoff s : EReal) := by
     refine ⟨![-callClaim K, callClaim K], 0, fun i ↦ ?_, fun s ↦ EReal.coe_le_coe_iff.2 ?_, ?_⟩

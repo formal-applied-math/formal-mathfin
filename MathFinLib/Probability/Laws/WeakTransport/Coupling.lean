@@ -412,4 +412,41 @@ theorem exists_lintegral_eq_transportCost {c : X → Y → ℝ≥0∞}
   rw [← EReal.coe_ennreal_eq_coe_ennreal_iff, coe_transportCost_eq_iSup hcm hc]
   exact hπ
 
+/-- Gluing two couplings along their common marginal is the composition of the conditional
+laws. -/
+theorem glue_eq_compProd {X : Type*} [MeasurableSpace X] [StandardBorelSpace X]
+    [Nonempty X] (π₁ π₂ : Measure (X × X)) [IsProbabilityMeasure π₁] [IsProbabilityMeasure π₂]
+    (h : π₁.snd = π₂.fst) :
+    ((π₁.map Prod.swap).condKernel ×ₖ π₂.condKernel) ∘ₘ π₂.fst
+      = π₁.fst ⊗ₘ (π₂.condKernel ∘ₖ π₁.condKernel) := by
+  set κ := (π₁.map Prod.swap).condKernel
+  have hκ : π₂.fst ⊗ₘ κ = π₁.map Prod.swap := by
+    have := (π₁.map Prod.swap).disintegrate (π₁.map Prod.swap).condKernel
+    rwa [Measure.fst_map_swap, h] at this
+  refine Measure.ext_prod fun {s t} hs ht ↦ ?_
+  have hm : Measurable fun y ↦ π₂.condKernel y t := π₂.condKernel.measurable_coe ht
+  have hF : Measurable fun w : X × X ↦ s.indicator 1 w.2 * π₂.condKernel w.1 t :=
+    ((measurable_one.indicator hs).comp measurable_snd).mul (hm.comp measurable_fst)
+  calc ((κ ×ₖ π₂.condKernel) ∘ₘ π₂.fst) (s ×ˢ t)
+      = ∫⁻ y, κ y s * π₂.condKernel y t ∂π₂.fst := by
+        rw [Measure.bind_apply (hs.prod ht) (Kernel.aemeasurable _)]
+        simp_rw [Kernel.prod_apply_prod]
+    _ = ∫⁻ w, s.indicator 1 w.2 * π₂.condKernel w.1 t ∂π₂.fst ⊗ₘ κ := by
+        rw [Measure.lintegral_compProd hF]
+        refine lintegral_congr fun y ↦ ?_
+        change _ = ∫⁻ x, s.indicator 1 x * π₂.condKernel y t ∂κ y
+        rw [lintegral_mul_const _ (measurable_one.indicator hs), lintegral_indicator_one hs]
+    _ = ∫⁻ z, s.indicator 1 z.1 * π₂.condKernel z.2 t ∂π₁.fst ⊗ₘ π₁.condKernel := by
+        rw [hκ, lintegral_map hF measurable_swap, π₁.disintegrate π₁.condKernel]
+        rfl
+    _ = ∫⁻ x in s, (π₂.condKernel ∘ₖ π₁.condKernel) x t ∂π₁.fst := by
+        rw [Measure.lintegral_compProd (by exact hF.comp measurable_swap),
+          ← lintegral_indicator hs]
+        refine lintegral_congr fun x ↦ ?_
+        change ∫⁻ y, s.indicator 1 x * π₂.condKernel y t ∂π₁.condKernel x = _
+        rw [lintegral_const_mul _ hm]
+        by_cases hx : x ∈ s <;> simp [hx, Kernel.comp_apply' _ _ _ ht]
+    _ = (π₁.fst ⊗ₘ (π₂.condKernel ∘ₖ π₁.condKernel)) (s ×ˢ t) :=
+        (Measure.compProd_apply_prod hs ht).symm
+
 end MathFinLib

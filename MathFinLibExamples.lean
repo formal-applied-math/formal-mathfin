@@ -75,6 +75,7 @@ public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
+public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
@@ -283,6 +284,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
   two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
   each on the event that its level is the open.
+* `Applications.InformationLeak`: two models with almost the same prices, one of which announces
+  the next move, stay apart in adapted Wasserstein distance.
 * `Applications.LeastFavourablePrice`: with a positive bid at date 0 and nonnegative
   holdings, a logarithmic investor's value with transaction costs is the least frictionless value
   over the prices between bid and ask.

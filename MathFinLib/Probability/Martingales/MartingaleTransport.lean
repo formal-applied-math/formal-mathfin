@@ -70,8 +70,10 @@ continuous function of the prices up to `j`, with values in the dual space. -/
 abbrev Strategy (n : ℕ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :=
   (j : Fin n) → (Iic j.castSucc → E) →ᵇ StrongDual ℝ E
 
-/-- The gain `∑ⱼ Δⱼ(s₀, …, sⱼ)(sⱼ₊₁ - sⱼ)` of a strategy along the path `s`. -/
-noncomputable def gain (Δ : Strategy n E) (s : Fin (n + 1) → E) : ℝ :=
+/-- The gain `∑ⱼ Δⱼ(s₀, …, sⱼ)(sⱼ₊₁ - sⱼ)` along the path `s` of holdings `Δⱼ` that depend on the
+prices up to `j`. -/
+noncomputable def gain (Δ : (j : Fin n) → (Iic j.castSucc → E) → StrongDual ℝ E)
+    (s : Fin (n + 1) → E) : ℝ :=
   ∑ j : Fin n, Δ j (fun i ↦ s i) (s j.succ - s j.castSucc)
 
 variable [MeasurableSpace E]
@@ -81,7 +83,7 @@ the gain of some strategy stay below the payoff `Φ` on every path. -/
 def subhedgePrices (S : Submodule ℝ (linGrowth E)) (μ : Fin (n + 1) → ProbabilityMeasure E)
     (Φ : (Fin (n + 1) → E) → EReal) : Set ℝ :=
   {p | ∃ (u : Fin (n + 1) → linGrowth E) (Δ : Strategy n E), (∀ i, u i ∈ S) ∧
-    (∀ s, ((∑ i, (u i).1 (s i) + gain Δ s : ℝ) : EReal) ≤ Φ s) ∧
+    (∀ s, ((∑ i, (u i).1 (s i) + gain (Δ ·) s : ℝ) : EReal) ≤ Φ s) ∧
       p = ∑ i, ∫ x, (u i).1 x ∂(μ i : Measure E)}
 
 /-- The prices of the static claims in `S`, one for each date, that together with the gain of some
@@ -89,7 +91,7 @@ strategy stay above the payoff `Φ` on every path. -/
 def superhedgePrices (S : Submodule ℝ (linGrowth E)) (μ : Fin (n + 1) → ProbabilityMeasure E)
     (Φ : (Fin (n + 1) → E) → EReal) : Set ℝ :=
   {p | ∃ (u : Fin (n + 1) → linGrowth E) (Δ : Strategy n E), (∀ i, u i ∈ S) ∧
-    (∀ s, Φ s ≤ ((∑ i, (u i).1 (s i) + gain Δ s : ℝ) : EReal)) ∧
+    (∀ s, Φ s ≤ ((∑ i, (u i).1 (s i) + gain (Δ ·) s : ℝ) : EReal)) ∧
       p = ∑ i, ∫ x, (u i).1 x ∂(μ i : Measure E)}
 
 /-- A space of static claims that is rich enough for the marginals `μ`: it contains cash and a claim
@@ -153,7 +155,7 @@ private lemma integrable_norm_of_mem_withMarginals [SecondCountableTopology E]
 /-- Under a martingale law trading has mean zero. -/
 theorem integrable_and_integral_gain (hμ : ∀ t, Integrable id (μ t : Measure E))
     {P : ProcessLaw (Fin (n + 1)) E} (hP : P ∈ ProcessLaw.martingaleLaws μ) (Δ : Strategy n E) :
-    Integrable (gain Δ) P.toMeasure ∧ ∫ s, gain Δ s ∂P.toMeasure = 0 := by
+    Integrable (gain (Δ ·)) P.toMeasure ∧ ∫ s, gain (Δ ·) s ∂P.toMeasure = 0 := by
   have : SecondCountableTopology E :=
     have := FiniteDimensional.proper_real E; inferInstance
   let b := Module.finBasis ℝ E
@@ -169,7 +171,7 @@ theorem integrable_and_integral_gain (hμ : ∀ t, Integrable id (μ t : Measure
       Integrable (fun s ↦ G j k s * c k (s i)) P.toMeasure :=
     ((c k).integrable_comp (integrable_eval_of_withMarginals hP.1 i (f := id) (hμ i))).bdd_mul
       ((hG j k).mono cylinderEvents_le_pi le_rfl).aestronglyMeasurable (ae_of_all _ (hb j k))
-  have hgain : gain Δ = fun s ↦
+  have hgain : gain (Δ ·) = fun s ↦
       ∑ j, ∑ k, (G j k s * c k (s j.succ) - G j k s * c k (s j.castSucc)) := by
     ext s
     refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -193,7 +195,7 @@ theorem integrable_and_integral_gain (hμ : ∀ t, Integrable id (μ t : Measure
 /-- The test functions `s ↦ ∑ᵢ uᵢ(sᵢ) + gain Δ s`, linear in the claims and the strategy. -/
 private noncomputable def testMap (S : Submodule ℝ (linGrowth E)) :
     (Fin (n + 1) → S) × Strategy n E →ₗ[ℝ] linGrowth (Fin (n + 1) → E) where
-  toFun a := ⟨⟨fun s ↦ ∑ i, (a.1 i).1.1 (s i) + gain a.2 s, by unfold gain; fun_prop⟩, by
+  toFun a := ⟨⟨fun s ↦ ∑ i, (a.1 i).1.1 (s i) + gain (a.2 ·) s, by unfold gain; fun_prop⟩, by
     choose C hC using fun i ↦ (a.1 i).1.2
     refine ⟨∑ i, |C i| + ∑ j, 2 * ‖a.2 j‖, fun s ↦ ?_⟩
     rw [add_mul, Finset.sum_mul, Finset.sum_mul]
@@ -247,7 +249,7 @@ private lemma integral_testMap (hμ : ∀ t, Integrable id (μ t : Measure E))
   have hΔ := integrable_and_integral_gain hμ hP a.2
   have hsum := integrable_finsetSum Finset.univ fun i _ ↦ hu i
   refine ⟨hsum.add hΔ.1, ?_⟩
-  change ∫ s, (∑ i, (a.1 i).1.1 (s i) + gain a.2 s) ∂P.toMeasure = _
+  change ∫ s, (∑ i, (a.1 i).1.1 (s i) + gain (a.2 ·) s) ∂P.toMeasure = _
   rw [integral_add hsum hΔ.1, hΔ.2, add_zero, integral_finsetSum _ fun i _ ↦ hu i]
   exact Finset.sum_congr rfl fun i _ ↦ integral_eval_of_withMarginals hP.1 i _
 
@@ -308,7 +310,7 @@ strategy. -/
 private lemma exists_gain_eq_prod_mul (F : Finset (Fin (n + 1))) {s t : Fin (n + 1)} (hst : s ≤ t)
     (hF : ∀ i ∈ F, i ≤ s) (g : Fin (n + 1) → E →ᵇ ℝ) (l : E →L[ℝ] ℝ) :
     ∃ Δ : Strategy n E, ∀ x,
-      gain Δ x = (∏ i ∈ F, g i (x i)) * l (x t) - (∏ i ∈ F, g i (x i)) * l (x s) := by
+      gain (Δ ·) x = (∏ i ∈ F, g i (x i)) * l (x t) - (∏ i ∈ F, g i (x i)) * l (x s) := by
   have h (j : Fin n) : ∃ D : (Iic j.castSucc → E) →ᵇ StrongDual ℝ E, ∀ x : Fin (n + 1) → E,
       D (fun i ↦ x i) =
         if s ≤ j.castSucc ∧ j.castSucc < t then (∏ i ∈ F, g i (x i)) • l else 0 := by
@@ -326,6 +328,7 @@ private lemma exists_gain_eq_prod_mul (F : Finset (Fin (n + 1))) {s t : Fin (n +
   refine ⟨Δ, fun x ↦ ?_⟩
   rw [← mul_sub, ← sum_ite_succ_sub (fun i ↦ l (x i)) hst, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
+  beta_reduce
   rw [hΔ j x]
   split_ifs <;> simp [mul_sub]
 
@@ -450,8 +453,8 @@ private lemma mem_martingaleLaws_of_integral_testMap (hμ : ∀ t, Integrable id
   have hint (r : Fin (n + 1)) : Integrable (fun x ↦ (∏ i ∈ G, g i (x i)) * l (x r)) π :=
     integrable_prod_mul G g (l.integrable_comp
       (integrable_eval_of_withMarginals hmarg r (f := id) (hμ r)))
-  have h0 : ∫ x, gain Δ x ∂π = 0 := by
-    have h1 (x) : (testMap S (0, Δ)).1 x = gain Δ x := by simp [testMap]
+  have h0 : ∫ x, gain (Δ ·) x ∂π = 0 := by
+    have h1 (x) : (testMap S (0, Δ)).1 x = gain (Δ ·) x := by simp [testMap]
     have h2 : price S hμ (0, Δ) = 0 := by simp [price]
     simpa only [h1, h2] using key (0, Δ)
   simp_rw [hΔ] at h0
@@ -632,13 +635,13 @@ omit [FiniteDimensional ℝ E] [BorelSpace E] in
 /-- A position superhedges `Φ` exactly when the opposite position subhedges `-Φ`. -/
 theorem mem_superhedgePrices_iff {p : ℝ} :
     p ∈ superhedgePrices S μ Φ ↔ -p ∈ subhedgePrices S μ fun s ↦ -Φ s := by
-  have hneg (Δ : Strategy n E) (s : Fin (n + 1) → E) : gain (-Δ) s = -gain Δ s := by
+  have hneg (Δ : Strategy n E) (s : Fin (n + 1) → E) : gain ((-Δ) ·) s = -gain (Δ ·) s := by
     simp [gain]
   have key {q : ℝ} {Ψ : (Fin (n + 1) → E) → EReal} {u : Fin (n + 1) → linGrowth E}
       {Δ : Strategy n E} (hu : ∀ i, u i ∈ S)
       (hq : q = ∑ i, ∫ x, (u i).1 x ∂(μ i : Measure E)) :
       (∀ i, (-u) i ∈ S) ∧ -q = ∑ i, ∫ x, ((-u) i).1 x ∂(μ i : Measure E) ∧
-        ∀ s, ∑ i, ((-u) i).1 (s i) + gain (-Δ) s = -(∑ i, (u i).1 (s i) + gain Δ s) :=
+        ∀ s, ∑ i, ((-u) i).1 (s i) + gain ((-Δ) ·) s = -(∑ i, (u i).1 (s i) + gain (Δ ·) s) :=
     ⟨fun i ↦ S.neg_mem (hu i), by simp [hq, integral_neg, Finset.sum_neg_distrib], fun s ↦ by
       rw [hneg]; simp [Finset.sum_neg_distrib]; ring⟩
   constructor
