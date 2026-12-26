@@ -230,6 +230,55 @@ in the issue of that result. An arrow means that the second result is proved wit
   `thm:optimal-switching`, and `def:irreversible-investment-problem` →
   `thm:irreversible-investment-first-order` → `thm:irreversible-investment-base-capacity`.
 
+## Six more areas, from the papers (2026-12-25)
+
+The same reading for the 625 arXiv papers on volatility models, no-arbitrage, general pricing,
+American options, risk measures and trading: 159 planned results in 130 issues. Papers that vary a
+planned result are listed in its issue; more general forms of theorems already proved are in five
+issues of their own, one for each area.
+
+* The smile at its edges: `def:large-deviation-principle` → `thm:freidlin-wentzell` →
+  `thm:short-maturity-stochastic-vol`, `thm:rough-volatility-short-time-ldp` →
+  `thm:short-maturity-atm-skew`; `thm:gartner-ellis` → `thm:long-maturity-smile`; all through
+  `thm:implied-vol-price-asymptotics`.
+* Volatility models: `thm:stochastic-volatility-mixing`, `thm:option-price-decomposition`,
+  `thm:fast-mean-reversion-price`, `thm:hawkes-rough-heston-limit`,
+  `thm:affine-sv-moment-explosion`.
+* Between arbitrage and none: `def:no-arbitrage-first-kind` →
+  `thm:nupbr-sigma-martingale-deflator` → `thm:numeraire-portfolio-existence`,
+  `thm:absolutely-continuous-change-arbitrage`; with a random time,
+  `thm:jeulin-progressive-enlargement` → `thm:nupbr-before-random-time`,
+  `thm:honest-time-arbitrage`; with infinitely many assets, `thm:large-market-contiguity` and
+  `thm:large-market-ftap`; without short sales, `thm:short-sale-ftap`.
+* Costs in the fundamental theorem: `def:convex-trading-costs` → `thm:convex-cost-ftap`,
+  `thm:convex-cost-superhedging`; `thm:bid-ask-ftap` → `thm:bid-ask-second-kind`;
+  `def:conditional-full-support` → `thm:sticky-consistent-price-system`,
+  `thm:fixed-cost-buy-and-hold`.
+* Pricing without one model: `thm:robust-ftap-nondominated`,
+  `thm:pointwise-superhedging-duality` → `thm:pointwise-ftap`,
+  `thm:pathwise-superhedging-duality`, `thm:skorokhod-embedding-duality`,
+  `thm:uncertain-volatility-superhedging`.
+* Incomplete markets: `thm:good-deal-bounds`, `thm:indifference-price-nontraded-asset` →
+  `thm:large-position-indifference-price`, `thm:facelift-superreplication`.
+* Stopping: `thm:diffusion-stopping-concave-majorant`, `thm:levy-perpetual-stopping`,
+  `thm:dynkin-game-value` → `thm:binomial-game-option`, `thm:multiple-stopping-snell` →
+  `thm:multiple-stopping-dual`, `thm:lower-snell-envelope`.
+* Risk functionals: `thm:lebesgue-property` → `thm:inf-convolution-penalty`,
+  `thm:monotone-convex-continuity` → `thm:law-invariant-lp-continuity`,
+  `def:utility-shortfall-risk` → `thm:convex-level-sets-shortfall`,
+  `thm:comonotone-additive-coherent-risk`, `thm:osband-principle`.
+* Capital, time and systems: `def:capital-requirement` → `thm:capital-requirement-duality`,
+  `def:set-valued-risk-measure` → `thm:multiportfolio-time-consistency`,
+  `thm:systemic-risk-aggregation` → `thm:systemic-risk-duality`,
+  `thm:markov-risk-dynamic-programming`.
+* Execution: `thm:impact-game-equilibrium` → `thm:impact-game-continuous-time`,
+  `thm:execution-time-varying-resilience`, `thm:execution-with-price-drift`,
+  `thm:dark-pool-liquidation`, `thm:trade-crowding-mean-field`.
+* The order book and the informed trader: `thm:queue-depletion-time`,
+  `thm:price-limit-markov-renewal`, `thm:order-book-ergodicity`,
+  `def:multivariate-hawkes-process` → `thm:hawkes-covariance`, `thm:hawkes-limit-theorems`,
+  `thm:kyle-dynamic-information`, `thm:glosten-milgrom-insider-equilibrium`.
+
 ## What stays out
 
 Results that need mathematics Mathlib or BrownianMotion does not yet have, and that the library

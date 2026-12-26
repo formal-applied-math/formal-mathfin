@@ -18,7 +18,8 @@ The invariants, checked by ``check``:
    ``frontier`` names at least one node (``tracking`` umbrellas are exempt);
 2. every name in a ``Blueprint:`` line is a node. An open pull request may name a node it
    adds: that node exists only on its branch, so the pull request's own build checks the name
-   (``--pr``);
+   (``--pr``). An open issue may name a node that the frontier of an open pull request plans: the
+   node arrives when that pull request merges;
 3. every frontier node is named by at least one open issue — a frontier result nobody is
    working towards is not on the program, and one whose issues all closed has either been
    delivered (tag it in ``MathFinLib/Blueprint.lean`` and delete the frontier entry) or dropped;
@@ -371,10 +372,12 @@ class Problem:
 def check(issues: list[Issue], nodes: dict[str, Node],
           corpus_status: dict[str, str] | None = None,
           retired: dict[str, Retired] | None = None,
-          connectors: set[str] | None = None, own_pr: int | None = None) -> list[Problem]:
+          connectors: set[str] | None = None, own_pr: int | None = None,
+          planned: set[str] = frozenset()) -> list[Problem]:
     """``connectors``: the theorems of the connector library (``connector_names()``); none when
     omitted, like ``retired``, so a fixture is not read against the repository's files.
-    ``own_pr``: the open pull request whose tree this is, so the names it uses are checked here."""
+    ``own_pr``: the open pull request whose tree this is, so the names it uses are checked here.
+    ``planned``: the frontier labels of the open pull requests (``planned_in_open_prs``)."""
     retired = retired or {}
     problems = [Problem(m) for m in frontier_problems(nodes, corpus_status)]
     problems += [Problem(m) for m in connector_problems(nodes, connectors or set())]
@@ -397,6 +400,8 @@ def check(issues: list[Issue], nodes: dict[str, Node],
             if label not in nodes:
                 if i.is_pr and i.state == "open" and i.number != own_pr:
                     continue  # a node the PR itself adds: its own build checks it on its branch
+                if i.state == "open" and waits_for_pr(i, nodes, planned):
+                    continue  # the node reaches this tree when that pull request merges
                 problems.append(Problem(
                     f"#{i.number} names `{label}`, which is not a blueprint node", i.number))
                 continue
@@ -572,8 +577,12 @@ def main(argv: list[str] | None = None) -> int:
         apply_labels(args.repo, issues, nodes, dry_run=not args.apply)
         return 0
 
-    problems = check(issues, nodes, retired=load_retired(), connectors=connector_names(),
-                     own_pr=args.pr)
+    retired = load_retired()
+    unknown = any(label not in nodes and label not in retired
+                  for i in issues if i.state == "open" and not i.is_pr for label in i.nodes)
+    planned = planned_in_open_prs(args.repo) if unknown and not args.issues else set()
+    problems = check(issues, nodes, retired=retired, connectors=connector_names(),
+                     own_pr=args.pr, planned=planned)
 
     if args.cmd == "comment":
         if args.number is None:
@@ -582,8 +591,7 @@ def main(argv: list[str] | None = None) -> int:
         if issue is None or issue.is_pr:
             return 0
         mine = [p for p in problems if p.issue == issue.number]
-        if any(label not in nodes for label in issue.nodes) and waits_for_pr(
-                issue, nodes, planned_in_open_prs(args.repo)):
+        if waits_for_pr(issue, nodes, planned):
             print(f"#{issue.number} names a node that an open pull request adds")
             return 0
         if issue.must_name_node or issue.nodes or mine:
