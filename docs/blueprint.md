@@ -1252,7 +1252,6 @@ graph TD
     riskDeviationCorrespondence["Averse risk measures and deviation measures are in bijection"]:::frontier
     setValuedRiskDuality["Dual representation of set-valued convex risk measures"]:::frontier
     shortfallRiskPenalty["The least penalty of shortfall risk"]:::frontier
-    systemicVarEsLevelSets["Joint elicitability of systemic value at risk and expected shortfall sets"]:::frontier
   end
   subgraph frontier_statistics["⏳ frontier · Statistics"]
     regularVariation["Regular variation"]:::frontier
@@ -6626,9 +6625,6 @@ graph TD
   convexRiskMeasure --> systemicRiskAggregation
   convexRiskRepresentation --> systemicRiskDuality
   systemicRiskAggregation --> systemicRiskDuality
-  valueAtRisk --> systemicVarEsLevelSets
-  expectedShortfall --> systemicVarEsLevelSets
-  expectedShortfallNotElicitable --> systemicVarEsLevelSets
   coherentRiskContributions --> tascheAllocationSuitability
   eulerAllocation --> tascheAllocationSuitability
   entropicRiskSharing --> thinMarketNashUnique
@@ -8030,7 +8026,6 @@ graph TD
 | `thm:swing-single-martingale-dual` One martingale prices the volume limit of a swing option | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aswing-single-martingale-dual%22%20in%3Abody) |
 | `thm:systemic-risk-aggregation` A systemic risk measure that respects states factors through an aggregation function | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asystemic-risk-aggregation%22%20in%3Abody) |
 | `thm:systemic-risk-duality` Dual representation of the risk of an aggregated system | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asystemic-risk-duality%22%20in%3Abody) |
-| `thm:systemic-var-es-level-sets` Joint elicitability of systemic value at risk and expected shortfall sets | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Asystemic-var-es-level-sets%22%20in%3Abody) |
 | `thm:tasche-allocation-suitability` Only the gradient allocation gives the right performance signals (Tasche) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atasche-allocation-suitability%22%20in%3Abody) |
 | `thm:thin-market-nash-unique` Uniqueness of the equilibrium of the thin risk-sharing market | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Athin-market-nash-unique%22%20in%3Abody) |
 | `thm:time-inconsistent-equilibrium` Relaxed equilibria under time inconsistency | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Atime-inconsistent-equilibrium%22%20in%3Abody) |

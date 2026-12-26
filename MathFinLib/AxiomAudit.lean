@@ -11329,6 +11329,23 @@ Schroder's identity between noncentral chi-squared laws. -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.IsPoissonRandomMeasure
 
+/-! ### Systemic risk sets (2026-12-25) -/
+
+/-- info: 'MathFinLib.systemicRiskSet' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.systemicRiskSet
+
+/-- info: 'MathFinLib.exists_systemicRiskSet_pair_mixture_ne' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_systemicRiskSet_pair_mixture_ne
+
+/-- info: 'MathFinLib.not_isElicitable_systemicRiskSet_pair' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.not_isElicitable_systemicRiskSet_pair
+
 /-! ### Balance of signed correlation networks (2026-12-25) -/
 
 /-- info: 'MathFinLib.SignedGraph.IsBalanced' depends on axioms:

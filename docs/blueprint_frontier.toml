@@ -4376,13 +4376,6 @@ uses = ["def:risk-measure-for-processes", "def:fatou-property"]
 area = "risk/measures"
 
 [[node]]
-label = "thm:systemic-var-es-level-sets"
-title = "Joint elicitability of systemic value at risk and expected shortfall sets"
-statement = "Open (MF-OP-105, Fissler, Hlavinová and Rudloff 2021): whether for every d ≥ 2 there is a nondecreasing aggregation on ℝ^d for which the pair of set-valued systemic value at risk and expected shortfall does not have convex level sets."
-uses = ["def:value-at-risk", "def:expected-shortfall", "thm:expected-shortfall-not-elicitable"]
-area = "risk/measures"
-
-[[node]]
 label = "thm:conditional-elicitability-component"
 title = "Conditional elicitability and joint elicitability"
 statement = "Open (MF-OP-106, Fissler and Ziegel 2016): whether every conditionally elicitable and identifiable functional of order k ≥ 2 on a convex class of laws is a component of an elicitable ℝ^k-valued functional."

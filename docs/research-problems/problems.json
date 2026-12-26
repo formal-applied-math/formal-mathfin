@@ -8768,29 +8768,39 @@
         "systemic-risk",
         "elicitability",
         "expected-shortfall",
-        "set-valued"
+        "set-valued",
+        "solved",
+        "lean"
       ],
       "statement": "For a random variable $Z$ of gains with distribution function $F$ and $\\alpha\\in(0,1)$ let $\\mathrm{VaR}_\\alpha(Z)=-\\inf\\{x:\\alpha\\le F(x)\\}$ and $\\mathrm{ES}_\\alpha(Z)=\\alpha^{-1}\\int_0^\\alpha\\mathrm{VaR}_\\beta(Z)\\,d\\beta$. For $d\\ge2$, a nondecreasing $\\Lambda:\\mathbb R^d\\to\\mathbb R$ and a random vector $Y$ of gains on an atomless space let $R^{\\rho}(Y)=\\{k\\in\\mathbb R^d:\\rho(\\Lambda(Y+k))\\le0\\}$ for $\\rho\\in\\{\\mathrm{VaR}_\\alpha,\\mathrm{ES}_\\alpha\\}$. The pair $T=(R^{\\mathrm{VaR}_\\alpha},R^{\\mathrm{ES}_\\alpha})$, a function of the law of $Y$, has convex level sets if $T(F_0)=T(F_1)$ implies $T((1-t)F_0+tF_1)=T(F_0)$ for all $t\\in(0,1)$. Is it true that for every $d\\ge2$ there are $\\alpha$ and $\\Lambda$ for which $T$ does not have convex level sets, so that the pair is not exhaustively elicitable?",
       "statement_origin": "source_question",
       "background": "Comparing forecasts of systemic capital requirements needs a scoring function, and convex level sets are necessary for one to exist.",
-      "mathematical_status": "open",
+      "mathematical_status": "solved",
       "difficulty": "unassessed",
       "formalization": {
-        "status": "not_started",
+        "status": "proved",
         "scope": "this repository",
-        "declarations": [],
+        "declarations": [
+          "exists_systemicRiskSet_pair_mixture_ne",
+          "not_isElicitable_systemicRiskSet_pair",
+          "systemicRiskSet_valueAtRisk_twoFirmLaw",
+          "systemicRiskSet_expectedShortfall_twoFirmLaw",
+          "mem_systemicRiskSet_expectedShortfall",
+          "systemicRiskSet"
+        ],
         "lean_statement": {
-          "status": "statable",
+          "status": "proved",
           "blueprint": "thm:systemic-var-es-level-sets",
           "needs": [],
           "lean": null,
-          "note": "The library has value at risk, expected shortfall and elicitability. The set-valued pair is defined directly from them."
+          "note": "Proved in MathFinLib/; see declarations. The statement was pinned in commit f14b98754d7dacfa4dcd7a95293efd33b3ea1b38, before the proof was recorded and after a review of a first version asked for a bounded aggregation, and is Catedra/MF_OP_105/Challenge.lean; lake comparator checks the solution against it."
         }
       },
       "known_results": [
         "Fissler and Ziegel (2016): for a single position the pair of value at risk and expected shortfall is elicitable under weak regularity conditions.",
         "Fissler, Hlavinová and Rudloff (2021), Section 4: under weak regularity conditions the systemic set built from expected shortfall alone is in general not elicitable.",
-        "Fissler, Hlavinová and Rudloff (2021): adding the values of value at risk at every allocation k, not only its sign, makes a pair with the expected shortfall set elicitable."
+        "Fissler, Hlavinová and Rudloff (2021): adding the values of value at risk at every allocation k, not only its sign, makes a pair with the expected shortfall set elicitable.",
+        "The pair fails to have convex level sets for every $d\\ge2$ and every $\\alpha\\in(0,1)$ (Lean proof in this repository). The aggregation is $5-4\\cdot1_{y_1<0}-4\\cdot1_{y_2<0}$, and two laws on $\\{0,1\\}^2$ have the same pair of sets, closed upper sets other than the whole space, while no mixture of them has it. The aggregation is bounded, so expected shortfall is finite. It is discontinuous, the laws have atoms, and the boundary condition of the paper's Assumption (2) is not claimed. For a continuous aggregation, or under the paper's Assumption (3) that the aggregated laws have continuous and strictly increasing distribution functions, the question is not settled here."
       ],
       "sources": [
         {
@@ -8801,21 +8811,31 @@
           "locator": "Section 4, p. 153 (Section 5 of arXiv 1907.01306)",
           "role": "openness",
           "finding": "Conjectures that the pair in general lacks the exhaustive convex level sets property for d at least 2."
+        },
+        {
+          "id": "repository-proof",
+          "title": "MathFinLib.exists_systemicRiskSet_pair_mixture_ne",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean",
+          "date": "2026-12-25",
+          "locator": "MathFinLib/Risk/SystemicRiskSets.lean",
+          "role": "resolution",
+          "finding": "Kernel-checked proof of the pinned statement, which confirms the conjecture. The module also derives that the pair is not elicitable on the class of all probability laws (not_isElicitable_systemicRiskSet_pair)."
         }
       ],
       "review": {
         "checked_at": "2026-12-25",
-        "evidence_type": "explicit_open_statement",
+        "evidence_type": "repository_formal_proof",
         "latest_openness_evidence_date": "2021-01-01",
         "resolution_searches": [
           "systemic value-at-risk expected shortfall set-valued exhaustive convex level sets counterexample conjecture",
           "OpenAlex citations of both versions",
-          "GitHub repository search: Fissler Hlavinova Rudloff conjecture"
+          "GitHub repository search: Fissler Hlavinova Rudloff conjecture",
+          "Again on 2026-12-25, before the proof was recorded: web, the papers that cite the source (Semantic Scholar), the text of arXiv 1910.07912 and 2504.20413, and GitHub repositories, code and issues (\"systemic risk elicitability set-valued\", \"Fissler Hlavinova Rudloff\", \"exhaustive convex level sets\"). No proof and no counterexample found; arXiv v2 is the latest version of the source and still states the conjecture."
         ],
         "nearby_results_checked": [
           "The published version was read and proves nothing about the conjecture."
         ],
-        "conclusion": "No resolution of this scoped question was located."
+        "conclusion": "The conjecture is proved, by a kernel-checked example in every dimension d ≥ 2 and at every level. No earlier resolution was located."
       },
       "related_problems": [],
       "issue_number": null,
@@ -8825,8 +8845,19 @@
           "date": "2026-12-25",
           "status": "open",
           "reason": "Added after a source and resolution search."
+        },
+        {
+          "date": "2026-12-25",
+          "status": "solved",
+          "reason": "Two laws of the gains with the same pair of sets, none of whose mixtures has it, proved in Lean from the pinned statement."
         }
-      ]
+      ],
+      "credit": {
+        "lean": {
+          "by": "Raphael Coelho",
+          "url": "https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean"
+        }
+      }
     },
     {
       "id": "MF-OP-106",

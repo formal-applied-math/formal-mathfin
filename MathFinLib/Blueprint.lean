@@ -549,6 +549,7 @@ import MathFinLib.Risk.Credit.CreditMetrics
 import MathFinLib.Risk.SACCRExposure
 import MathFinLib.Risk.SignedNetworkBalance
 import MathFinLib.Risk.StudentTValueAtRisk
+import MathFinLib.Risk.SystemicRiskSets
 
 /-!
 # The blueprint: a map of the field's landmarks
@@ -5784,6 +5785,24 @@ attribute [blueprint "thm:fissler-ziegel"
   (`lowerExpectedShortfall_eq_neg_expectedShortfall`). Only this member of the family is proved
   strictly consistent, and the loss-convention pair is not treated. -/)]
   MathFinLib.isElicitable_quantile_lowerExpectedShortfall
+
+attribute [blueprint "def:systemic-risk-set"
+  (title := "Systemic risk as a set of capital vectors")
+  (statement := /-- For a system of firms with random gains $Y$, a nondecreasing aggregation
+  $\Lambda$ of the gains and a scalar risk measure $\rho$ of laws of gains, the systemic risk is the
+  set of capital vectors that make the aggregated system acceptable,
+  $R^\rho(Y) = \{k : \rho(\Lambda(Y + k)) \le 0\}$. -/)]
+  MathFinLib.systemicRiskSet
+
+attribute [blueprint "thm:systemic-var-es-level-sets"
+  (title := "The sets of systemic value at risk and expected shortfall have no convex level sets")
+  (statement := /-- For every $\alpha \in (0,1)$ and every system with two firms or more there are a
+  nondecreasing aggregation and two laws of the gains with the same pair
+  $(R^{\mathrm{VaR}_\alpha}, R^{\mathrm{ES}_\alpha})$ of closed sets, and no mixture of the two laws
+  has that pair. So no scoring function elicits the pair on all probability laws. This proves a
+  conjecture of Fissler, Hlavinová and Rudloff (MF-OP-105). The aggregation is a step function and
+  the laws have atoms; continuous aggregations and laws with densities are not treated. -/)]
+  MathFinLib.exists_systemicRiskSet_pair_mixture_ne
 
 attribute [blueprint "thm:log-utility-acceptance"
   (title := "Acceptance sets from expected utility")

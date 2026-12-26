@@ -2488,6 +2488,27 @@
       }
     },
     {
+      "id": "mf-systemic-var-es-level-sets",
+      "name": "The Sets of Systemic Value at Risk and Expected Shortfall Have No Convex Level Sets",
+      "description": "A system of firms has a random vector Y of gains, and Λ counts which of two given firms have a negative position: Λ is 5 if neither has, 1 if one has and -3 if both have. For a law F of Y let T(F) be the pair of the sets of capital vectors k for which value at risk, respectively expected shortfall, of Λ(Y + k) at level α is at most 0. For every α in (0,1) there are two laws of the gains with the same pair of sets, and no mixture of the two laws has that pair. All these sets are closed upper sets other than the whole space. Convex level sets are necessary for a strictly consistent scoring function, so this confirms the conjecture that the pair of systemic risk sets is in general not elicitable. The aggregation is a step function and the laws have atoms; continuous aggregations and laws with densities are not treated.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Risk.SystemicRiskSets\n\nopen MeasureTheory Set MathFinLib\nopen scoped NNReal\n\n/-- A system of firms `ι` with two firms `i₀ ≠ i₁`. The aggregation `Λ` counts which of the two have\na negative position. For a law `F` of the gains, `T F` is the pair of the sets of capital vectors that\nmake the aggregated system acceptable for value-at-risk and for expected shortfall at level `α`. Two\nlaws have the same pair, and none of their mixtures has it. All these sets are closed upper sets other\nthan the whole space. -/\ntheorem systemic_var_es_no_convex_level_sets {ι : Type*} {i₀ i₁ : ι} (h : i₀ ≠ i₁) {α : ℝ}\n    (hα : α ∈ Ioo 0 1) :\n    let Λ (y : ι → ℝ) : ℝ := 5 - 4 * (if y i₀ < 0 then 1 else 0) - 4 * (if y i₁ < 0 then 1 else 0)\n    let VaR (μ : Measure ℝ) : ℝ := -quantile μ α\n    let ES (μ : Measure ℝ) : ℝ := -(α⁻¹ * ∫ u in Ioc 0 α, quantile μ u)\n    let T (F : Measure (ι → ℝ)) : Set (ι → ℝ) × Set (ι → ℝ) :=\n      ({k | VaR (Measure.map (fun y ↦ Λ (y + k)) F) ≤ 0},\n        {k | ES (Measure.map (fun y ↦ Λ (y + k)) F) ≤ 0})\n    let 𝓕 : Set (Set (ι → ℝ)) := {A | IsClosed A ∧ IsUpperSet A ∧ A ≠ univ}\n    ∃ F₀ F₁ : Measure (ι → ℝ), IsProbabilityMeasure F₀ ∧ IsProbabilityMeasure F₁ ∧ T F₀ = T F₁ ∧\n      T F₀ ∈ 𝓕 ×ˢ 𝓕 ∧ ∀ c : ℝ≥0, 0 < c → c < 1 →\n        T (c • F₀ + (1 - c) • F₁) ∈ 𝓕 ×ˢ 𝓕 ∧ T (c • F₀ + (1 - c) • F₁) ≠ T F₀ :=\n  exists_systemicRiskSet_pair_mixture_ne h hα\n"
+      },
+      "metadata": {
+        "reference": "T. Fissler, J. Hlavinová and B. Rudloff, Elicitability and identifiability of set-valued measures of systemic risk, Finance and Stochastics 25 (2021), 133-165 (arXiv:1907.01306v2), the conjecture on the pair of systemic value at risk and expected shortfall",
+        "citations": [
+          {
+            "key": "FisslerHlavinovaRudloff2021",
+            "locator": "arXiv v2, the sets (2.1) and the conjecture in the introduction of Section 5"
+          }
+        ],
+        "difficulty": "intermediate",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written; it solves MF-OP-105, whose pinned statement is Catedra/MF_OP_105/Challenge.lean. Lives in MathFinLib/Risk/SystemicRiskSets.lean. Two firms gain 0 or 1, each 0 with probability p and both 0 with probability r. For α/4 < p < α both sets are explicit, and the expected shortfall set contains the square where both capitals are at least -1 exactly when r ≤ α/4 or p ≤ 5α/8 (systemicRiskSet_expectedShortfall_twoFirmLaw). Each of the two laws satisfies one of the two conditions and their mixtures satisfy neither. That the pair is not elicitable on all probability laws is not_isElicitable_systemicRiskSet_pair. LIMITS: the aggregation is a step function and the laws have four atoms; for a continuous aggregation, or for laws with continuous distribution functions, nothing is proved here."
+      }
+    },
+    {
       "id": "mf-signed-network-conditioning-unbalanced",
       "name": "Equal Conditioning of a Signed Correlation Network Does Not Force Balance",
       "description": "Join two assets when the covariance of their returns is not zero, let A be the matrix of the signs of the covariances, and let R(A) = tr(e^A) tr(e^{-A}) / (tr(e^{|A|}) tr(e^{-|A|})) with |A| the entrywise absolute value. There are nine square-integrable returns whose network is connected and has R(A) = 1, and it is neither balanced nor antibalanced: some cycle has a negative product of signs, and some cycle has one after all signs are reversed. This refutes the conjecture that R(A) = 1 implies balance or antibalance. Some pairs of these returns are uncorrelated; the case where all pairs are correlated is not settled.",

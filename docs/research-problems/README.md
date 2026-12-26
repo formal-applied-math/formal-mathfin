@@ -111,8 +111,8 @@ updated together.
 Last literature review: 2026-12-25 (round 7, [audit](audit-2026-12-25.md)), which added MF-OP-020 to
 MF-OP-119 from the questions that papers call open. MF-OP-001 to MF-OP-018 were reviewed on
 2026-11-19 ([audit](audit-2026-11-19.md)), and MF-OP-002, MF-OP-004, MF-OP-010 and MF-OP-012 again in
-December 2026. Of the 119 records 80 are open questions, 28 have a reported resolution that is not
-checked here, and eleven have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
+December 2026. Of the 119 records 79 are open questions, 28 have a reported resolution that is not
+checked here, and twelve have a proof in this library. Of MF-OP-010 the aggregation half is proved here.
 One is stated in Lean, closed by `sorry`, in `MathFinLibFrontier/OpenProblems/`: MF-OP-016. An `open`
 status records a sourced assessment as of its review date. The [first audit](audit-2026-10-21.md)
 explains the first batch.
@@ -225,7 +225,7 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-102 | What is the optimal rate of the plug-in estimator of a q-regular risk measure? | open | statable | — | — |
 | MF-OP-103 | Does every Pareto optimal allocation minimise a weighted sum of signed Choquet integrals? | open | blocked | `def:distortion-riskmetric` | — |
 | MF-OP-104 | Is continuity in probability at each time enough for a risk measure with one discounting process? | open | blocked | `def:risk-measure-for-processes` | — |
-| MF-OP-105 | Do set-valued systemic value at risk and expected shortfall fail to be jointly elicitable? | open | statable | — | — |
+| MF-OP-105 | Do set-valued systemic value at risk and expected shortfall fail to be jointly elicitable? | solved | proved | — | — |
 | MF-OP-106 | Is every conditionally elicitable functional a component of an elicitable vector? | open | statable | — | — |
 | MF-OP-107 | Do quantile mixtures enlarge the aggregation set for decreasing densities? | resolution reported | blocked | `def:aggregation-set` | — |
 | MF-OP-108 | Do the law-determined norm inequalities imply complete mixability? | resolution reported | blocked | `def:law-determined-norm` | — |
@@ -253,11 +253,12 @@ calibrated equivalent martingale measure has infinite entropy.
 - MF-OP-015: first public written account by [Zhouding Liu](https://github.com/ffxrqyzby954-create/Absorbed-SABR-Right-Tail/blob/ad7f69ca31f19b5b78493f81362445575390a37e/SABR.pdf); Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/pull/910).
 - MF-OP-017: first public written account by [Shmalo](https://zenodo.org/records/24070253); Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/CompleteMixability/LargeN.lean).
 - MF-OP-019: Lean proof by [axknxla](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Probability/Brownian/SDE/UnitBallUniqueness.lean).
+- MF-OP-105: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SystemicRiskSets.lean). The answer is yes: the conjecture holds, with an aggregation that counts failures.
 - MF-OP-119: Lean proof by [Raphael Coelho](https://github.com/formal-applied-math/mathfinlib/blob/main/MathFinLib/Risk/SignedNetworkBalance.lean). The answer is negative, by an example.
 
 The searches of MF-OP-006, 007, 008 and 017 were extended to GitHub on 23 December 2026, after they
-were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014, MF-OP-019 and
-MF-OP-119 the searches found no earlier proof.
+were marked solved. That is how Ali Shehral's proof was found. For MF-OP-014, MF-OP-019,
+MF-OP-105 and MF-OP-119 the searches found no earlier proof.
 
 ## Record conventions
 

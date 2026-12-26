@@ -1595,6 +1595,8 @@ public import MathFinLib.Risk.RiskClosedForms
 public import MathFinLib.Risk.StudentTValueAtRisk
 public import MathFinLib.Risk.Elicitability
 public import MathFinLib.Risk.JointElicitability
+-- Systemic risk as a set of capital vectors: the pair of VaR and ES sets, MF-OP-105
+public import MathFinLib.Risk.SystemicRiskSets
 public import MathFinLib.Risk.Expectile
 public import MathFinLib.Probability.Analysis.ConcaveAddLe
 public import MathFinLib.Risk.Choquet
