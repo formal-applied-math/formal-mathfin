@@ -1596,12 +1596,16 @@ attribute [blueprint "thm:sklar-general"
 attribute [blueprint "thm:hoeffding-covariance"
   (title := "Hoeffding's covariance identity")
   (statement := /-- For square-integrable $X, Y$, $\mathrm{Cov}(X,Y) = \iint \bigl(P(X \le x,
-  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$. When the
-  distribution functions $F_X, F_Y$ are continuous, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a
-  copula (Sklar) and $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) -
-  F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$ its distribution function
-  (`covariance_eq_integral_copulaOf`). -/)]
+  Y \le y) - P(X \le x)P(Y \le y)\bigr)\,dx\,dy$. -/)]
   MathFinLib.covariance_eq_integral_cdf
+
+attribute [blueprint "thm:hoeffding-covariance-copula"
+  (title := "The covariance as an integral of the copula")
+  (statement := /-- For square-integrable $X, Y$ with continuous distribution functions
+  $F_X, F_Y$, the joint law $C$ of $(F_X(X), F_Y(Y))$ is a copula (Sklar) and
+  $\mathrm{Cov}(X,Y) = \iint \bigl(C(F_X(x), F_Y(y)) - F_X(x)F_Y(y)\bigr)\,dx\,dy$, with $C(u, v)$
+  its distribution function. -/)]
+  MathFinLib.covariance_eq_integral_copulaOf
 
 attribute [blueprint "def:copula-of-vector"
   (title := "The copula of a random vector")
