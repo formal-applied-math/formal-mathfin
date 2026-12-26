@@ -585,8 +585,8 @@ are instances of it at their unchanged signatures, and through
 `iteratedDeriv_cgf_jumpDiffusionIncrementLaw` every cumulant of the log-return over `τ` is
 available. One curated guard in `MathFinLib/AxiomAudit.lean`; axioms
 `[propext, Classical.choice, Quot.sound]`. The general theorem carries no corpus entry of its
-own yet; the entries that cite the per-order cumulants (the realized-variance entries above)
-keep citing the instances.
+own yet; the entry that cites the per-order cumulants
+(`mf-jump-diffusion-realized-variance-fluctuation`) keeps citing the instances.
 
 ### The follow-ups of the review, and the entries without a place on the tree (2026-12-25)
 
