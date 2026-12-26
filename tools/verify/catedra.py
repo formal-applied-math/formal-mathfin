@@ -51,7 +51,9 @@ from pathlib import Path
 
 from . import blueprint_issues as bi
 from . import research_problems as rp
+from .ledger import module_digest
 from .library import module_path
+from .mathfinlib_index import DECL_START_RE, strip_comments
 
 CHAIRS = ("scout", "formalizer", "referee", "prover", "disprover", "builder")
 VERDICTS = frozenset({"faithful", "faithful_with_narrowing", "not_faithful"})
@@ -77,12 +79,20 @@ COMMENT = Path("catedra-comment.md")      # the chair's comment for the issue
 
 
 def declaration(name: str, root: Path = FRONTIER) -> tuple[Path, str] | None:
-    """The file stating `theorem <name>`, and the declaration's text up to its `:=`."""
-    pat = re.compile(rf"^theorem {re.escape(name)}\b(.*?):=", re.S | re.M)
+    """Read the entire type of a sorry-closed frontier theorem, including any let bindings."""
+    pat = re.compile(rf"^theorem[ \t]+{re.escape(name)}(?![\w'.])", re.M)
     for p in sorted(root.rglob("*.lean")):
-        m = pat.search(p.read_text(encoding="utf-8"))
+        source = p.read_text(encoding="utf-8")
+        code = strip_comments(source, keep_columns=True)
+        m = pat.search(code)
         if m:
-            return p, m.group(0)
+            following = DECL_START_RE.search(code, m.end())
+            end = following.start() if following else len(code)
+            # Frontier declarations end in a placeholder. The type itself may contain `:=`.
+            proof = re.search(r":=(?=\s*(?:by\s+)?sorry\s*(?:\Z|^\S))",
+                              code[m.end():end], re.M)
+            if proof:
+                return p, source[m.start():m.end() + proof.end()]
     return None
 
 
@@ -341,7 +351,13 @@ def ready_issues() -> list[dict]:
     return json.loads(out)
 
 
-def solved_comparator_problems(rid: str, comparator: Path) -> list[str]:
+def archive_hash(challenge: Path, targets: list[str]) -> str:
+    """Bind the archived mathematical source and the set of goals the comparator judges."""
+    source = module_digest(challenge.read_text(encoding="utf-8"))
+    return hashlib.sha256(json.dumps([source, sorted(targets)]).encode()).hexdigest()
+
+
+def solved_comparator_problems(rid: str, comparator: Path, recorded_hash: str | None) -> list[str]:
     """A solved catalogue problem must still appear in the comparator matrix."""
     path = comparator / f"{rid}.json"
     if not path.is_file():
@@ -352,8 +368,13 @@ def solved_comparator_problems(rid: str, comparator: Path) -> list[str]:
         name = f"Catedra.{rid.replace('-', '_')}.{suffix}"
         if cfg.get(key) != name or not module_path(name, comparator.parent).is_file():
             errors.append(f"{rid}: the comparator needs the archived {suffix} at {name}")
-    if not cfg.get("theorem_names"):
+    targets = cfg.get("theorem_names")
+    if not targets:
         errors.append(f"{rid}: the comparator names no theorem")
+    elif not errors:
+        challenge = module_path(cfg["challenge_module"], comparator.parent)
+        if archive_hash(challenge, targets) != recorded_hash:
+            errors.append(f"{rid}: the archived challenge or comparator goals differ from archive_sha256")
     allowed = {"propext", "Quot.sound", "Classical.choice"}
     if "permitted_axioms" not in cfg or set(cfg["permitted_axioms"]) - allowed:
         errors.append(f"{rid}: the comparator must restrict the permitted axioms")
@@ -379,14 +400,15 @@ def problems(records: list[dict], root: Path = FRONTIER,
             out.append(f"{rid}: review.referee needs a verdict in {sorted(VERDICTS)}, "
                        "a date and a comment URL")
         if ls["status"] == "proved":
-            out.extend(solved_comparator_problems(rid, comparator))
+            out.extend(solved_comparator_problems(rid, comparator, ls.get("archive_sha256")))
         if ls["status"] != "stated":
             if pin:
                 out.append(f"{rid}: pinned, but the lean status is {ls['status']}")
             continue
         found = declaration(ls["lean"], root)
         if found is None:
-            continue  # research_problems.problems reports a missing statement
+            out.append(f"{rid}: no sorry-closed frontier statement for {ls['lean']}")
+            continue
         path, text = found
         if pin:
             if not re.fullmatch(r"[0-9a-f]{40}", pin.get("commit", "")) or \
@@ -496,6 +518,11 @@ def main(argv: list[str] | None = None) -> int:
     ls = r["formalization"]["lean_statement"]
     found = ls.get("lean") and declaration(ls["lean"])
     if args.cmd == "hash":
+        cfg_path = COMPARATOR / f"{args.id}.json"
+        if ls["status"] == "proved" and cfg_path.is_file():
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            print(archive_hash(module_path(cfg["challenge_module"]), cfg["theorem_names"]))
+            return 0
         if not found:
             ap.error(f"{args.id} has no statement in {FRONTIER}/")
         print(statement_hash(found[1]))

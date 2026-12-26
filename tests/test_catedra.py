@@ -68,6 +68,15 @@ def test_shapes_and_missing_config(tmp_path, monkeypatch):
         assert any(fragment in e for e in errs), (fragment, errs)
 
 
+def test_statement_pin_includes_the_type_after_a_let(tmp_path):
+    statement = "theorem MathFinLibFrontier.q :\n  let x : ℕ := 1\n  x ≤ 2 :="
+    root, _ = _tree(tmp_path, statement)
+    path, original = c.declaration("MathFinLibFrontier.q", root)
+    assert original == statement
+    path.write_text(path.read_text().replace("x ≤ 2", "x = 2"))
+    assert c.statement_hash(c.declaration("MathFinLibFrontier.q", root)[1]) != c.statement_hash(original)
+
+
 def test_a_solved_record_keeps_its_comparator_and_sources(tmp_path):
     rec = _record(status="proved", lean=None)
     comp = tmp_path / "comparator"
@@ -83,7 +92,16 @@ def test_a_solved_record_keeps_its_comparator_and_sources(tmp_path):
         module = c.module_path(prefix + suffix, tmp_path)
         module.parent.mkdir(parents=True, exist_ok=True)
         module.touch()
+    challenge = c.module_path(cfg["challenge_module"], tmp_path)
+    challenge.write_text("theorem q : True := by sorry\n")
+    rec["formalization"]["lean_statement"]["archive_sha256"] = c.archive_hash(challenge, ["q"])
     assert c.problems([rec], comparator=comp) == []
+    challenge.write_text("theorem q : False := by sorry\n")
+    assert any("archive_sha256" in e for e in c.problems([rec], comparator=comp))
+    challenge.write_text("/-- The question. -/\ntheorem q : True := by sorry\n")
+    assert c.problems([rec], comparator=comp) == []
+    path.write_text(json.dumps(cfg | {"theorem_names": ["other"]}))
+    assert any("archive_sha256" in e for e in c.problems([rec], comparator=comp))
     path.write_text(json.dumps(cfg | {"theorem_names": [], "permitted_axioms": ["sorryAx"]}))
     assert len(c.problems([rec], comparator=comp)) == 2
 

@@ -92,8 +92,11 @@ Lean declarations listed, its `history` gains the date and reason, and the recor
 removed. A solution that arrives as a paper without a Lean proof is recorded as
 `resolution_reported` until it is checked.
 
-MF-OP-006 and MF-OP-007 predate the comparator convention. Their library theorems are listed below. The catalogue gate
-checks that every later solved record keeps its comparator configuration and both Lean files.
+MF-OP-006 and MF-OP-007 predate the comparator convention. Their library theorems are listed
+below. Each subsequent solved record has an `archive_sha256` for the archived Lean source and the
+named comparator goals. The catalogue gate checks it and both files. Run
+`python3 -m tools.verify.catedra hash <ID>` to display the archive digest when reviewing a change.
+The record’s history describes whether a pin existed before the proof.
 
 Who proved what is part of the record:
 
