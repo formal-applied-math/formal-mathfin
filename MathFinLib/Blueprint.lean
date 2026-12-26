@@ -396,6 +396,7 @@ import MathFinLib.Risk.CompleteMixability.LargeN
 import MathFinLib.Risk.CompleteMixability.WorstValueAtRisk
 import MathFinLib.Risk.ConvexOrderSums
 import MathFinLib.Probability.Laws.Strassen
+import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
 import MathFinLib.Probability.Martingales.MarkovMartingale
 import MathFinLib.Probability.Martingales.Kellerer.RawFiltration
 import MathFinLib.Risk.CounterpartyRisk
@@ -478,6 +479,7 @@ import MathFinLib.Pricing.RobustAmericanPrice
 import MathFinLib.Probability.Martingales.RobustSnell.MartingaleLaws
 import MathFinLib.Probability.Filtering.ZakaiUniqueness
 import MathFinLib.Probability.Analysis.SeparatedLimits
+import MathFinLib.Models.ModelFree.SemistaticDuality
 import MathFinLib.Models.ModelFree.SpxVix.Counterexamples
 import MathFinLib.Models.Credit.CIRIntensity
 import MathFinLib.Pricing.CovarianceMarket
@@ -1484,12 +1486,72 @@ attribute [blueprint "thm:strassen-martingale-kernel"
   M. Riesz's theorem and represents it by a measure. -/)]
   MathFinLib.convexOrder_iff_exists_martingaleKernel
 
+attribute [blueprint "thm:weak-transport-duality"
+  (title := "Existence and duality for weak optimal transport")
+  (uses := ["thm:robust-dynamic-programming-step"])
+  (statement := /-- Let $X$ be a measurable space, $Y$ a Polish space, $w \ge 1$ a continuous
+  weight on $Y$ and $\mathcal P_w(Y)$ the laws with finite mean of $w$, with weak convergence and
+  convergence of this mean; $w = 1 + d(y_0, \cdot)^t$ gives the laws with a finite $t$-th moment.
+  Let $C : X \times \mathcal P_w(Y) \to (-\infty, \infty]$ be measurable, bounded below, and lower
+  semicontinuous and convex in the law. For $\mu$ on $X$ and $\nu \in \mathcal P_w(Y)$ a coupling
+  $\pi(dx, dy) = \mu(dx)\,\pi_x(dy)$ attains the least value of $\int C(x, \pi_x)\,\mu(dx)$. This
+  value is the supremum of $\int R_\psi\,d\mu - \int \psi\,d\nu$ over the continuous $\psi$ that are
+  bounded below and at most $a\,w$ for some $a$, where $R_\psi(x)$ is the infimum of
+  $\int \psi\,dp + C(x, p)$ over $p \in \mathcal P_w(Y)$. If $X$ is Polish and $C \ge 0$ is lower
+  semicontinuous in both variables, the least value is lower semicontinuous in $(\mu, \nu)$
+  (`lowerSemicontinuous_uncurry_weakTransportCost`). For a cost $c(x, y)$ this is Kantorovich's
+  duality (`isLeast_lintegral_coupling`). -/)]
+  MathFinLib.isLeast_erealIntegral_isTransportPlan
+
+attribute [blueprint "thm:weak-transport-monotonicity"
+  (title := "Optimal plans of weak transport are monotone, and the converse")
+  (uses := ["thm:weak-transport-duality"])
+  (statement := /-- In the setting of the duality for weak optimal transport with $C \ge 0$, call a
+  plan $x \mapsto \pi_x$ monotone if there is a measurable set $\Gamma$ with $\mu(\Gamma) = 1$ such
+  that $\sum_i C(x_i, \pi_{x_i}) \le \sum_i C(x_i, m_i)$ for all finitely many
+  $x_1, \dots, x_N \in \Gamma$ and laws $m_i$ with $\sum_i m_i = \sum_i \pi_{x_i}$. An optimal plan
+  of finite cost is monotone. Conversely, let $w = 1 + d(y_0, \cdot)$ and let $C$ be measurable with
+  $C(x, p) \le C(x, q) + L\,W_1(p, q)$. Then a monotone plan is optimal
+  (`lintegral_eq_of_isCostMonotone`); if $C$ is also convex in the law and the least cost is finite,
+  the two are equivalent (`isCostMonotone_iff_lintegral_eq`). -/)]
+  MathFinLib.isCostMonotone_of_lintegral_eq
+
+attribute [blueprint "thm:brenier-strassen"
+  (title := "The Brenier–Strassen theorem")
+  (uses := ["thm:weak-transport-monotonicity", "thm:strassen-martingale-kernel"])
+  (statement := /-- Let $\mu$ have a second moment and $\nu$ a first moment on a finite-dimensional
+  inner product space. Among the laws with a first moment below $\nu$ in convex order exactly one is
+  closest to $\mu$ in the Wasserstein distance $W_2$. It is the image of $\mu$ under a map $\nabla\varphi$ with
+  $\varphi$ convex and $\nabla\varphi$ nonexpansive. The squared distance is the least value of
+  $\int |x - \int y\,\pi_x(dy)|^2\,\mu(dx)$ over the couplings $\pi$ of $\mu$ and $\nu$, and a
+  coupling attains it if and only if $\int y\,\pi_x(dy) = \nabla\varphi(x)$ for $\mu$-almost every
+  $x$. -/)]
+  MathFinLib.exists_gradient_map_convexOrder
+
 attribute [blueprint "def:call-transform"
   (title := "Call prices of a law")
   (statement := /-- The function $K \mapsto \int (x-K)^+\,d\rho(x)$ of a law $\rho$ on the reals:
   the undiscounted prices of the calls on a variable with law $\rho$, and the stop-loss transform of
   a loss. It is meant for a law with a first moment. -/)]
   MathFinLib.callTransform
+
+attribute [blueprint "thm:martingale-transport-duality"
+  (title := "Duality of martingale optimal transport")
+  (uses := ["thm:strassen-martingale-kernel", "def:convex-order"])
+  (statement := /-- Let $\mu_0, \dots, \mu_n$ be laws on $\mathbb{R}$ with first moments,
+  increasing in convex order, and let $\Phi : \mathbb{R}^{n+1} \to [-\infty, \infty]$ be lower
+  semicontinuous with $\Phi(s) \ge -C(1 + \|s\|)$. The infimum of $E_Q \Phi$ over the laws $Q$
+  with marginals $\mu_i$ under which the coordinates are a martingale in their own filtration is
+  attained. It equals the supremum of $\sum_i \int u_i\,d\mu_i$ over functions $u_i$ that are
+  affine plus finitely many call payoffs for which there are bounded continuous
+  $\Delta_j(s_0, \dots, s_j)$ with
+  $\sum_i u_i(s_i) + \sum_j \Delta_j(s_0, \dots, s_j)(s_{j+1} - s_j) \le \Phi(s)$ everywhere.
+  For an upper semicontinuous $\Phi$ with $\Phi(s) \le C(1 + \|s\|)$ the supremum of $E_Q \Phi$
+  is attained and equals the infimum over the superhedges
+  (`MartingaleTransport.isGreatest_erealIntegral_callPortfolios`). The same holds for prices in a
+  finite-dimensional space with continuous $u_i$ of linear growth
+  (`MartingaleTransport.isLeast_erealIntegral_martingaleLaws`). -/)]
+  MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

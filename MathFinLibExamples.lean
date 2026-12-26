@@ -65,6 +65,7 @@ public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.FlooredRate
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
@@ -172,6 +173,7 @@ public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
 public import MathFinLibExamples.Applications.PriceWithoutMean
 public import MathFinLibExamples.Applications.RecursiveUtility
+public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
@@ -324,6 +326,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.ForeignRateParity`: in the Garman-Kohlhagen family no volatility reproduces an
   illustrative quoted call-less-put, and the euro rate the quote implies is above the deposit rate
   by more than 50 basis points.
+* `Applications.ForwardStartBounds`: the cheapest and the dearest martingale model for a
+  forward-start call when only calls are quoted, and two hedges with one strike.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.
@@ -573,6 +577,8 @@ Each application states what the library supplies and what it does not.
   martingale measure when it can move both ways.
 * `Applications.RecursiveUtility`: the recursive utility of a constant consumption plan, and a plan
   which consumes at least as much is worth at least as much.
+* `Applications.RepairedCallQuotes`: call quotes of two dates that admit arbitrage, and the one law
+  below the later one in convex order that is closest to the earlier one.
 * `Applications.SquareFromGainsAndVariance`: a squared price is trading gains plus realised variance
   on every path.
 * `Applications.TenDayValueAtRisk`: when ten-day value at risk is `√10` times one-day value at risk,

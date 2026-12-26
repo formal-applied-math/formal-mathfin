@@ -39,6 +39,8 @@ order, the last law has the largest tails.
 
 ## Main results
 
+* `ProcessLaw.map_mem_martingaleLaws`: the law of a martingale, for any filtration, is a martingale
+  law.
 * `ProcessLaw.isCompact_martingaleLaws`: with integrable marginals the martingale laws form a
   compact set.
 * `ProcessLaw.nonempty_martingaleLaws`: every peacock is mimicked by a martingale, on any linearly
@@ -102,7 +104,7 @@ private lemma integral_eval {μ : T → ProbabilityMeasure E} {P : ProcessLaw T 
 variable [NormedSpace ℝ E]
 
 /-- Given the values at the dates in `F`, holding any position from `s` to `t` has mean zero. -/
-private def IsFair (P : ProcessLaw T E) (F : Finset T) (s t : T) : Prop :=
+def IsFair (P : ProcessLaw T E) (F : Finset T) (s t : T) : Prop :=
   ∀ (g : T → E →ᵇ ℝ) (l : E →L[ℝ] ℝ),
     ∫ ω, (∏ i ∈ F, g i (ω i)) * l (ω t) ∂P.toMeasure =
       ∫ ω, (∏ i ∈ F, g i (ω i)) * l (ω s) ∂P.toMeasure
@@ -113,7 +115,7 @@ variable [FiniteDimensional ℝ E] [BorelSpace E] {μ : T → ProbabilityMeasure
 omit [BorelSpace E] in
 /-- Under a martingale law, holding from `s` to `t` any bounded position known at `s` has mean
 zero. -/
-private lemma integral_mul_eq_of_martingale [Preorder T]
+lemma integral_mul_eq_of_martingale [Preorder T]
     (h : Martingale (fun t (ω : T → E) ↦ ω t) Filtration.piLE P.toMeasure) {s t : T}
     (hst : s ≤ t) {G : (T → E) → ℝ} (hG : Measurable[cylinderEvents (Iic s)] G)
     {C : ℝ} (hb : ∀ ω, |G ω| ≤ C) (l : E →L[ℝ] ℝ) :
@@ -126,7 +128,7 @@ private lemma integral_mul_eq_of_martingale [Preorder T]
 
 /-- **A martingale law is one under which every position is fair given finitely many past
 values.** -/
-private lemma mem_martingaleLaws_iff [Preorder T] (hμ : ∀ t, Integrable id (μ t : Measure E)) :
+lemma mem_martingaleLaws_iff [Preorder T] (hμ : ∀ t, Integrable id (μ t : Measure E)) :
     P ∈ martingaleLaws μ ↔ P ∈ withMarginals μ ∧
       ∀ ⦃s t : T⦄, s ≤ t → ∀ F : Finset T, (F : Set T) ⊆ Iic s → IsFair P F s t := by
   refine and_congr_right fun hP ↦ ?_
@@ -148,6 +150,35 @@ private lemma mem_martingaleLaws_iff [Preorder T] (hμ : ∀ t, Integrable id (�
     simp_rw [map_sub, mul_sub]
     rw [integral_sub (integrable_prod_mul F g (l.integrable_comp (hi s)))
       (integrable_prod_mul F g (l.integrable_comp (hi t))), h hst F hF g l, sub_self]
+
+/-- **The law of a martingale is a martingale law**, whatever filtration the martingale has. -/
+theorem map_mem_martingaleLaws [Preorder T] {Ω : Type*} {mΩ : MeasurableSpace Ω} {Q : Measure Ω}
+    [IsProbabilityMeasure Q] {𝓕 : Filtration T mΩ} {X : T → Ω → E} (hX : Martingale X 𝓕 Q)
+    (hμ : ∀ t, HasLaw (X t) (μ t) Q) (hP : P.toMeasure = Q.map fun ω t ↦ X t ω) :
+    P ∈ martingaleLaws μ := by
+  have hm (t : T) : Measurable (X t) := (hX.1 t).measurable.mono (𝓕.le t) le_rfl
+  have hY : Measurable fun ω t ↦ X t ω := Measurable.of_eval hm
+  refine (mem_martingaleLaws_iff fun t ↦ ?_).2 ⟨fun t ↦ Subtype.ext ?_, fun s t hst F hF g l ↦ ?_⟩
+  · rw [← (hμ t).map_eq, integrable_map_measure aestronglyMeasurable_id (hμ t).aemeasurable]
+    exact hX.integrable t
+  · change P.toMeasure.map (fun ω ↦ ω t) = (μ t : Measure E)
+    rw [hP, Measure.map_map (measurable_pi_apply t) hY]
+    exact (hμ t).map_eq
+  · have hf (u : T) : Measurable fun ω : T → E ↦ (∏ i ∈ F, g i (ω i)) * l (ω u) :=
+      (Finset.measurable_prod F fun i _ ↦
+        (g i).continuous.measurable.comp (measurable_pi_apply i)).mul
+        (l.continuous.measurable.comp (measurable_pi_apply u))
+    have hG : Measurable[𝓕 s] fun ω ↦ ∏ i ∈ F, g i (X i ω) :=
+      Finset.measurable_prod F fun i hi ↦
+        (g i).continuous.measurable.comp ((hX.1 i).measurable.mono (𝓕.mono (hF hi)) le_rfl)
+    rw [hP, integral_map hY.aemeasurable (hf t).aestronglyMeasurable,
+      integral_map hY.aemeasurable (hf s).aestronglyMeasurable,
+      ← integral_mul_condExp (𝓕.le s) (l.integrable_comp (hX.integrable t)) hG
+        fun ω ↦ abs_prod_le F g fun i ↦ X i ω]
+    refine integral_congr_ae ?_
+    filter_upwards [l.comp_condExp_comm (m := 𝓕 s) (hX.integrable t),
+      hX.condExp_ae_eq hst] with ω h₁ h₂
+    exact congrArg _ (h₁.symm.trans (congrArg l h₂))
 
 end Characterisation
 
