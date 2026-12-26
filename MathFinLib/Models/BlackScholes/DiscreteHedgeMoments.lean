@@ -1,13 +1,13 @@
 /-
 Copyright (c) 2026 Raphael Coelho. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
-Authors: Raphael Coelho
+Authors: Raphael Coelho, Yang Ye
 -/
 module
 
 public import MathFinLib.Models.BlackScholes.BlackScholesStockDelta
 public import MathFinLib.Models.BlackScholes.GirsanovDriver
-public import MathFinLib.Probability.Analysis.IndepFreezing
+public import MathFinLib.Probability.Brownian.BrownianMarkov
 public import MathFinLib.Probability.Martingales.CondExpSquare
 
 /-!
@@ -62,37 +62,6 @@ private theorem memLp_delta (hBm : ∀ t, Measurable (B t)) (R : Measure Ω) [Is
     (t : ℝ≥0) : MemLp (δ t) 2 R :=
   .of_bound ((stronglyMeasurable_delta hBm t).mono
     ((natFiltration hBm).le t)).aestronglyMeasurable 1 (ae_of_all _ (norm_hedgeDelta_le_one t))
-
-private theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
-    {C : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} (hC : IsFilteredPreBrownian C 𝓕 R)
-    (hs : s < T) (k : ℝ) :
-    R[(C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ)) | 𝓕 s] =ᵐ[R]
-      fun ω ↦ Phi ((C s ω - k) / Real.sqrt ((T : ℝ) - s)) := by
-  let g : ℝ × ℝ → ℝ := {p | k < p.1 + p.2}.indicator (fun _ ↦ 1)
-  have hg : Measurable g := measurable_const.indicator
-    (measurableSet_lt measurable_const (measurable_fst.add measurable_snd))
-  have hY := MathFinLib.hasLaw_increment hC.toIsPreBrownianReal hs.le
-  have heq : (C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ))
-      = fun ω ↦ g (C s ω, C T ω - C s ω) := by
-    funext ω
-    simp [g, Set.indicator, add_sub_cancel]
-  have hCT := ((hC.stronglyAdapted T).mono (𝓕.le T)).measurable
-  have hi : Integrable ((C T ⁻¹' Ioi k).indicator (fun _ ↦ (1 : ℝ))) R :=
-    (integrable_const 1).indicator (hCT measurableSet_Ioi)
-  have h := condExp_comp_prodMk_of_indep (𝓕.le s) (hC.stronglyAdapted s).measurable
-    hY.aemeasurable (hC.indep s T hs.le) hg.stronglyMeasurable (heq ▸ hi)
-  rw [← heq, hY.map_eq] at h
-  filter_upwards [h] with ω hw
-  rw [hw]
-  have hf : (fun y ↦ g (C s ω, y)) = (Ioi (k - C s ω)).indicator (fun _ ↦ 1) := by
-    funext y
-    simp [g, Set.indicator, sub_lt_iff_lt_add']
-  rw [hf]
-  change ∫ y, (Ioi (k - C s ω)).indicator (1 : ℝ → ℝ) y ∂(gaussianReal 0 (T - s)) = _
-  rw [integral_indicator_one measurableSet_Ioi, measureReal_def,
-    gaussianReal_Ioi_eq_ofReal_Phi (ne_of_gt (tsub_pos_of_lt hs)) 0,
-    ENNReal.toReal_ofReal (Phi_nonneg _),
-    zero_sub, neg_sub, NNReal.coe_sub hs.le]
 
 omit mΩ in
 private theorem delta_eq_tiltedTail (hS : 0 < S₀) (hK : 0 < K) (hσ : 0 < σ) (hs : s < T)
