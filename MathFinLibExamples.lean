@@ -10,6 +10,7 @@ public import MathFinLibExamples.Applications.AmericanPutOnTree
 public import MathFinLibExamples.Applications.Attainability
 public import MathFinLibExamples.Applications.BarrierAtStrike
 public import MathFinLibExamples.Applications.BasketSurface
+public import MathFinLibExamples.Applications.BinaryPayoffMartingale
 public import MathFinLibExamples.Applications.BinomialTree
 public import MathFinLibExamples.Applications.BlackScholesCalculus
 public import MathFinLibExamples.Applications.BlackScholesMarket
@@ -65,6 +66,7 @@ public import MathFinLibExamples.Applications.FiniteUtilityMarket
 public import MathFinLibExamples.Applications.ForcingShiftSpread
 public import MathFinLibExamples.Applications.FlooredRate
 public import MathFinLibExamples.Applications.ForeignRateParity
+public import MathFinLibExamples.Applications.ForwardStartBounds
 public import MathFinLibExamples.Applications.FundedDividendHedge
 public import MathFinLibExamples.Applications.GarchDiffusion
 public import MathFinLibExamples.Applications.GaussianExponentialHedge
@@ -74,6 +76,7 @@ public import MathFinLibExamples.Applications.HeavyTailedClaims
 public import MathFinLibExamples.Applications.HedgedShortfallCapital
 public import MathFinLibExamples.Applications.HestonTwoDesks
 public import MathFinLibExamples.Applications.ImpermanentLoss
+public import MathFinLibExamples.Applications.InformationLeak
 public import MathFinLibExamples.Applications.InsiderLiquidity
 public import MathFinLibExamples.Applications.InstalmentCall
 public import MathFinLibExamples.Applications.JointDefaultClayton
@@ -165,6 +168,7 @@ public import MathFinLibExamples.Applications.UnlistedClaim
 public import MathFinLibExamples.Applications.VarianceBudget
 public import MathFinLibExamples.Applications.RegimeAlarm
 public import MathFinLibExamples.Applications.VolatilitySampleBias
+public import MathFinLibExamples.Applications.VolatilityMisspecification
 public import MathFinLibExamples.Tour
 public import MathFinLibExamples.Applications.LogReturnWithJumps
 public import MathFinLibExamples.Applications.MeasureChangeTest
@@ -172,6 +176,7 @@ public import MathFinLibExamples.Applications.MergedClaims
 public import MathFinLibExamples.Applications.PerfectCorrelationVaR
 public import MathFinLibExamples.Applications.PriceWithoutMean
 public import MathFinLibExamples.Applications.RecursiveUtility
+public import MathFinLibExamples.Applications.RepairedCallQuotes
 public import MathFinLibExamples.Applications.SquareFromGainsAndVariance
 public import MathFinLibExamples.Applications.TenDayValueAtRisk
 public import MathFinLibExamples.Applications.UnboundedPriceOfRisk
@@ -194,6 +199,8 @@ Each application states what the library supplies and what it does not.
   every terminal claim after a straddle is listed.
 * `Applications.BarrierAtStrike`: a knock-out call with the barrier at the strike and a dividend yield
   equal to the rate: its price at every volatility, and what a shorter monitoring window adds.
+* `Applications.BinaryPayoffMartingale`: the price process of a claim that pays 1 or -1 with
+  probability one half each has at most the mean exposure `√(2/π)` to its Brownian motion.
 * `Applications.BinomialTree`: a binomial tree checked for no-arbitrage, hedge, put–call parity
   and the Cox–Ross–Rubinstein limit.
 * `Applications.BlackScholesCalculus`: compare spot and futures option quotes, compute a synthetic
@@ -281,6 +288,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.EarningsGap`: a stock that follows a local volatility equation and opens at one of
   two levels after its earnings; the value of a path-dependent claim is the sum of the two runs,
   each on the event that its level is the open.
+* `Applications.InformationLeak`: two models with almost the same prices, one of which announces
+  the next move, stay apart in adapted Wasserstein distance.
 * `Applications.LeastFavourablePrice`: with a positive bid at date 0 and nonnegative
   holdings, a logarithmic investor's value with transaction costs is the least frictionless value
   over the prices between bid and ask.
@@ -324,6 +333,8 @@ Each application states what the library supplies and what it does not.
 * `Applications.ForeignRateParity`: in the Garman-Kohlhagen family no volatility reproduces an
   illustrative quoted call-less-put, and the euro rate the quote implies is above the deposit rate
   by more than 50 basis points.
+* `Applications.ForwardStartBounds`: the cheapest and the dearest martingale model for a
+  forward-start call when only calls are quoted, and two hedges with one strike.
 * `Applications.FundedDividendHedge`: the holdings that fund a two-date dividend stream with a
   terminal value, the same claim valued with the stock as numéraire and up to a stopping date, and
   its exposure netted against a debt.
@@ -561,6 +572,8 @@ Each application states what the library supplies and what it does not.
   noise has half its mass at `0` and none above the upper edge used as the noise cut.
 * `Applications.VolatilitySampleBias`: a 20% volatility estimated from four daily returns is
   reported as 18.8% on average; the correction, and the size of the error.
+* `Applications.VolatilityMisspecification`: the price is `σ₁ W` and the hedge uses `σ₂ W`; the
+  hedging errors of a Lipschitz claim differ by at most `16 (L + k) |σ₁ - σ₂| √T`.
 * `Applications.LogReturnWithJumps`: the log-return of a positive price with jumps as the return of
   the price, a correction for the continuous variation and a sum over the jumps.
 * `Applications.MeasureChangeTest`: how to check under the physical measure that a price is a local
@@ -573,6 +586,8 @@ Each application states what the library supplies and what it does not.
   martingale measure when it can move both ways.
 * `Applications.RecursiveUtility`: the recursive utility of a constant consumption plan, and a plan
   which consumes at least as much is worth at least as much.
+* `Applications.RepairedCallQuotes`: call quotes of two dates that admit arbitrage, and the one law
+  below the later one in convex order that is closest to the earlier one.
 * `Applications.SquareFromGainsAndVariance`: a squared price is trading gains plus realised variance
   on every path.
 * `Applications.TenDayValueAtRisk`: when ten-day value at risk is `√10` times one-day value at risk,

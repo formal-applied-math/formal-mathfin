@@ -8269,6 +8269,186 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.convexOrder_iff_exists_martingaleKernel
 
+/-- info: 'MathFinLib.isLeast_erealIntegral_isTransportPlan' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLeast_erealIntegral_isTransportPlan
+
+/-- info: 'MathFinLib.exists_isTransportPlan_compProd_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isTransportPlan_compProd_eq
+
+/-- info: 'MathFinLib.isLeast_lintegral_coupling' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLeast_lintegral_coupling
+
+/-- info: 'MathFinLib.lowerSemicontinuous_uncurry_weakTransportCost' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lowerSemicontinuous_uncurry_weakTransportCost
+
+/-- info: 'MathFinLib.lintegral_le_liminf_of_tendsto_compProd' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lintegral_le_liminf_of_tendsto_compProd
+
+/-- info: 'MathFinLib.isCostMonotone_of_lintegral_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCostMonotone_of_lintegral_eq
+
+/-- info: 'MathFinLib.isCostMonotone_iff_lintegral_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isCostMonotone_iff_lintegral_eq
+
+/-- info: 'MathFinLib.lintegral_eq_of_isCostMonotone' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.lintegral_eq_of_isCostMonotone
+
+/-- info: 'MathFinLib.IsTransportPlan.exists_lintegral_eq_weakTransportCost_of_smul_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsTransportPlan.exists_lintegral_eq_weakTransportCost_of_smul_le
+
+/-- info: 'MathFinLib.exists_convexOn_gradient_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_convexOn_gradient_eq
+
+/-- info: 'MathFinLib.weakTransportCost_barycentreCost_eq_iInf' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.weakTransportCost_barycentreCost_eq_iInf
+
+/-- info: 'MathFinLib.exists_gradient_map_convexOrder' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_gradient_map_convexOrder
+
+/-- info: 'MathFinLib.exists_isOptimalBassPlan' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.exists_isOptimalBassPlan
+
+/-- info: 'MathFinLib.IsOptimalBassPlan.exists_monotone_eq' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalBassPlan.exists_monotone_eq
+
+/-- info: 'MathFinLib.IsOptimalBassPlan.unique' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsOptimalBassPlan.unique
+
+/-- info: 'MathFinLib.bass_martingale' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.bass_martingale
+
+/-- info: 'MathFinLib.semimartingaleDist_triangle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semimartingaleDist_triangle
+
+/-- info: 'MathFinLib.semimartingaleDist_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semimartingaleDist_eq_zero_iff
+
+/-- info: 'MathFinLib.semimartingaleDist_ne_top' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semimartingaleDist_ne_top
+
+/-- info: 'MathFinLib.transportCost_le_semimartingaleDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.transportCost_le_semimartingaleDist
+
+/-- info: 'MathFinLib.isPathCausal_iff_condIndep' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isPathCausal_iff_condIndep
+
+/-- info: 'MathFinLib.semimartingaleHedgingError_eq_simpleShortfall' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.semimartingaleHedgingError_eq_simpleShortfall
+
+/-- info: 'MathFinLib.simpleShortfall_le_of_immersion' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.simpleShortfall_le_of_immersion
+
+/-- info: 'MathFinLib.abs_pathHedgingError_sub_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_pathHedgingError_sub_le
+
+/-- info: 'MathFinLib.adaptedDist_triangle' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_triangle
+
+/-- info: 'MathFinLib.adaptedDist_eq_zero_iff' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_eq_zero_iff
+
+/-- info: 'MathFinLib.adaptedDist_ne_top' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.adaptedDist_ne_top
+
+/-- info: 'MathFinLib.transportCost_le_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.transportCost_le_adaptedDist
+
+/-- info: 'MathFinLib.tendsto_of_tendsto_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_of_tendsto_adaptedDist
+
+/-- info: 'MathFinLib.tendsto_lintegral_edist_of_tendsto_adaptedDist' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_lintegral_edist_of_tendsto_adaptedDist
+
+/-- info: 'MathFinLib.abs_hedgingError_sub_le' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.abs_hedgingError_sub_le
+
+/-- info: 'MathFinLib.MartingaleTransport.isGreatest_erealIntegral_callPortfolios' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleTransport.isGreatest_erealIntegral_callPortfolios
+
+/-- info: 'MathFinLib.Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall' depends on
+axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.Market.IsPricingMeasure.erealIntegral_mem_Icc_of_price_europeanCall
+
+/-- info: 'MathFinLib.MartingaleTransport.isGreatest_erealIntegral_martingaleLaws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleTransport.isGreatest_erealIntegral_martingaleLaws
+
+/-- info: 'MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleTransport.isLeast_erealIntegral_callPortfolios
+
+/-- info: 'MathFinLib.MartingaleTransport.isLeast_erealIntegral_martingaleLaws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.MartingaleTransport.isLeast_erealIntegral_martingaleLaws
+
 /-- info: 'MathFinLib.IsPeacock.exists_isMarkovMartingale' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

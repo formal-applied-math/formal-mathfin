@@ -27,6 +27,7 @@ public import MathFinLib.Init
 
 -- Probability
 public import MathFinLib.Probability.Analysis.Pythagoras
+public import MathFinLib.Probability.Brownian.BassMartingale
 public import MathFinLib.Probability.Gaussian.StandardNormal
 public import MathFinLib.Probability.Discrete.DoobDecomposition
 public import MathFinLib.Probability.Discrete.SnellAttainment
@@ -45,6 +46,9 @@ public import MathFinLib.Probability.Brownian.Donsker
 public import MathFinLib.Probability.Brownian.DonskerMaximum
 public import MathFinLib.Probability.Brownian.FirstPassage
 public import MathFinLib.Probability.Brownian.GeometricBrownianMotion
+public import MathFinLib.Probability.Laws.CausalCoupling
+public import MathFinLib.Probability.Laws.SemimartingaleWasserstein
+public import MathFinLib.Probability.Martingales.Immersion
 public import MathFinLib.Probability.Martingales.OptionalStopping
 public import MathFinLib.Probability.Brownian.ExitInterval
 public import MathFinLib.Probability.Brownian.IteratedLogarithm
@@ -67,10 +71,13 @@ public import MathFinLib.Probability.Discrete.MarkovErgodic
 public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
 public import MathFinLib.Probability.Laws.ChoquetDeny
+public import MathFinLib.Probability.Laws.AdaptedWasserstein
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
+public import MathFinLib.Probability.Laws.LinearGrowth
+public import MathFinLib.Probability.Laws.LinearGrowthApproximation
 public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
@@ -212,6 +219,7 @@ public import MathFinLib.Probability.Laws.ExponentialMGF
 public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
+public import MathFinLib.Probability.Martingales.MartingaleTransport
 -- The drift of a process from its conditional rate, without Itô's formula
 public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements
@@ -289,6 +297,17 @@ public import MathFinLib.Probability.Analysis.CondExpAgree
 public import MathFinLib.Probability.Analysis.CylinderApproximation
 public import MathFinLib.Probability.Analysis.CylinderEvents
 public import MathFinLib.Probability.Laws.Strassen
+public import MathFinLib.Probability.Laws.WeakConvergenceBorel
+public import MathFinLib.Probability.Laws.WeakTransport.BassPlan
+public import MathFinLib.Probability.Laws.WeakTransport.BassPlanShape
+public import MathFinLib.Probability.Laws.WeakTransport.BrenierStrassen
+public import MathFinLib.Probability.Laws.WeakTransport.Compactness
+public import MathFinLib.Probability.Laws.WeakTransport.Coupling
+public import MathFinLib.Probability.Laws.WeakTransport.Duality
+public import MathFinLib.Probability.Laws.WeakTransport.Monotonicity
+public import MathFinLib.Probability.Laws.WeakTransport.Semicontinuity
+public import MathFinLib.Probability.Laws.WeakTransport.Tightness
+public import MathFinLib.Probability.Laws.WeakTransport.WeightedLaw
 public import MathFinLib.Probability.Laws.UniformWeakConvergence
 public import MathFinLib.Probability.Martingales.MarkovMartingale
 public import MathFinLib.Probability.Martingales.Kellerer.ProcessLaw
@@ -538,6 +557,7 @@ public import MathFinLib.Probability.Martingales.QuadraticSums
 public import MathFinLib.Probability.Martingales.StochasticInterval
 public import MathFinLib.Probability.Martingales.SemimartingaleIntegral
 public import MathFinLib.Probability.Martingales.Semimartingale.ElementaryIntegral
+public import MathFinLib.Probability.Martingales.Semimartingale.IntegralMoments
 public import MathFinLib.Probability.Martingales.Semimartingale.Integrator
 public import MathFinLib.Probability.Martingales.Semimartingale.IntegralOperator
 public import MathFinLib.Probability.Martingales.Semimartingale.SubmartingaleDoleans
@@ -892,8 +912,11 @@ public import MathFinLib.Models.BlackScholes.GaussianGirsanov
 public import MathFinLib.Models.Forwards.TriangleArbitrage
 public import MathFinLib.Models.ModelFree.CarrMadan
 public import MathFinLib.Models.ModelFree.CarrMadanMarket
+public import MathFinLib.Models.ModelFree.HedgingComparison
 public import MathFinLib.Models.ModelFree.ModelFreeVariance
 public import MathFinLib.Models.ModelFree.CarrMadanLaw
+public import MathFinLib.Models.ModelFree.SemimartingaleHedging
+public import MathFinLib.Models.ModelFree.SemimartingaleHedgingStability
 public import MathFinLib.Models.ModelFree.StrikeStripTail
 -- Phase 30 (Bridge A): BSCallHyp / BachelierHyp from IsPreBrownian
 public import MathFinLib.Models.BlackScholes.BSCallHypFromBrownian
@@ -1086,6 +1109,8 @@ public import MathFinLib.Models.Bachelier.BachelierMarket
 public import MathFinLib.Models.Bachelier.Completeness
 public import MathFinLib.Models.Bachelier.CorrelatedProduct
 public import MathFinLib.Models.BlackScholes.Chooser
+public import MathFinLib.Models.ModelFree.AdaptedHedging
+public import MathFinLib.Models.ModelFree.SemistaticDuality
 public import MathFinLib.Models.ModelFree.Spreads
 -- Call spreads tend to the digital, so call prices at every strike determine the law (the first-
 -- order Breeden–Litzenberger, for any law with a finite mean); the call price is differentiable
@@ -1419,6 +1444,7 @@ public import MathFinLib.Models.ModelFree.SVI.Durrleman.CallConvexity
 public import MathFinLib.Models.ModelFree.SVI.Certificate.ClearedSignature
 public import MathFinLib.Probability.Analysis.RealRoots.Companion
 public import MathFinLib.Probability.Analysis.ConvexKink
+public import MathFinLib.Probability.Analysis.ConvexSequences
 public import MathFinLib.Probability.Analysis.RealRoots.CriticalPoints
 public import MathFinLib.Models.ModelFree.SVI.Certificate.DegreeProgram
 public import MathFinLib.Models.ModelFree.SVI.Certificate.Denominators
@@ -1884,6 +1910,7 @@ public import MathFinLib.Probability.Brownian.Ito.Filtered.ItoProcess
 public import MathFinLib.Probability.Analysis.AnalyticSelection
 public import MathFinLib.Probability.Analysis.UpperSemianalytic
 public import MathFinLib.Probability.Analysis.LawsStandardBorel
+public import MathFinLib.Probability.Analysis.CyclicMonotonicity
 public import MathFinLib.Probability.Analysis.SemianalyticIntegral
 
 -- laws of least relative entropy, and moment constraints

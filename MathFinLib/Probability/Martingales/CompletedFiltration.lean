@@ -59,6 +59,11 @@ give the usual conditions.
 * `ItoLocalMartingale.isComplete_nullAugmentation`: the null augmentation for a complete measure is
   complete.
 * `isComplete_rightCont`: the right-continuous version of a complete filtration is complete.
+* `usualFiltration`, `usualFiltration_rightCont`: the usual augmentation of a filtration.
+* `lintegral_completedMeasure`, `condExp_completedMeasure`: the lower integral and the
+  conditional expectation do not change when the measure is completed.
+* `measurePreserving_completion`, `comap_nullAugmentation_le`, `comap_usualFiltration_le`: maps
+  which carry one measure and filtration to another do so after the augmentations.
 * `nullAugmentation_completedAmbientFiltration_apply`: the null augmentation on the completed space.
 
 ## References
@@ -78,7 +83,7 @@ namespace MathFinLib
 
 open Set Filter MeasureTheory ProbabilityTheory
 open ItoLocalMartingale (nullsAlg nullsAlg_le)
-open scoped NNReal
+open scoped NNReal ENNReal
 
 /-! ### Complete filtrations -/
 
@@ -292,5 +297,139 @@ theorem nullAugmentation_completedAmbientFiltration_apply {ι : Type*} [Preorder
   rintro s ⟨B, hB, h⟩
   exact measurableSet_sup_nullsAlg_of_ae_eq (mΩ := completedMeasurableSpace P)
     ((𝓕.le t).trans (ambient_le_completion P)) ⟨B, 𝓕.le t _ hB, h⟩ hB h
+
+/-- The usual augmentation of a filtration, on the completed probability space: the null sets are
+added and the filtration is made right-continuous. -/
+noncomputable def usualFiltration (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
+    Filtration ℝ≥0 (completedMeasurableSpace P) :=
+  (ItoLocalMartingale.nullAugmentation (completedAmbientFiltration P 𝓕)
+    (completedMeasure P)).rightCont
+
+/-- The usual augmentation is complete. -/
+instance usualFiltration_isComplete (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
+    (usualFiltration 𝓕 P).IsComplete (completedMeasure P) :=
+  have := ItoLocalMartingale.isComplete_nullAugmentation (μ := completedMeasure P)
+    (completedAmbientFiltration P 𝓕)
+  isComplete_rightCont
+
+/-- Making the filtration right-continuous first does not change its usual augmentation. -/
+theorem usualFiltration_rightCont (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) :
+    usualFiltration 𝓕.rightCont P = usualFiltration 𝓕 P := by
+  have mono {𝓖 𝓗 : Filtration ℝ≥0 (completedMeasurableSpace P)} (h : 𝓖 ≤ 𝓗) :
+      𝓖.rightCont ≤ 𝓗.rightCont := fun t ↦ by
+    rw [Filtration.rightCont_eq, Filtration.rightCont_eq]
+    exact iInf₂_mono fun j _ ↦ h j
+  set N := fun 𝓖 : Filtration ℝ≥0 mΩ ↦ ItoLocalMartingale.nullAugmentation
+    (completedAmbientFiltration P 𝓖) (completedMeasure P)
+  have hN {𝓖 𝓗 : Filtration ℝ≥0 mΩ} (h : ∀ t, 𝓖 t ≤ 𝓗 t) : N 𝓖 ≤ N 𝓗 := fun t ↦ by
+    simp only [N, ItoLocalMartingale.nullAugmentation_apply]
+    exact sup_le_sup_right (h t) _
+  have h : N 𝓕.rightCont ≤ (N 𝓕).rightCont := fun t ↦ by
+    rw [Filtration.rightCont_eq]
+    refine le_iInf₂ fun j hj ↦ ?_
+    simp only [N, ItoLocalMartingale.nullAugmentation_apply]
+    refine sup_le_sup_right ?_ _
+    change 𝓕.rightCont t ≤ 𝓕 j
+    rw [Filtration.rightCont_eq]
+    exact iInf₂_le j hj
+  exact le_antisymm ((mono h).trans_eq (Filtration.rightCont_self _))
+    (mono (hN fun t ↦ 𝓕.le_rightCont t))
+
+/-- The integral against the completed measure is the integral against the measure, for every
+function. -/
+theorem lintegral_completedMeasure (P : Measure Ω) (f : Ω → ℝ≥0∞) :
+    ∫⁻ ω, f ω ∂completedMeasure P = ∫⁻ ω, f ω ∂P := by
+  have key (g : Ω → ℝ≥0∞) (hg : Measurable g) :
+      ∫⁻ ω, g ω ∂completedMeasure P = ∫⁻ ω, g ω ∂P := by
+    conv_rhs => rw [← completion_trim_original P]
+    rw [lintegral_trim _ hg]
+  refine le_antisymm ?_ ?_
+  · obtain ⟨g, hg, hgf, e⟩ :=
+      @exists_measurable_le_lintegral_eq Ω (completedMeasurableSpace P) (completedMeasure P) f
+    have hgP : AEMeasurable g P := NullMeasurable.aemeasurable fun s hs ↦ hg hs
+    have h1 : ∫⁻ ω, g ω ∂completedMeasure P = ∫⁻ ω, hgP.mk g ω ∂completedMeasure P :=
+      lintegral_congr_ae (show ∀ᵐ ω ∂completedMeasure P, g ω = hgP.mk g ω from hgP.ae_eq_mk)
+    rw [e, h1, key _ hgP.measurable_mk, ← lintegral_congr_ae hgP.ae_eq_mk]
+    exact lintegral_mono hgf
+  · obtain ⟨g, hg, hgf, e⟩ := exists_measurable_le_lintegral_eq P f
+    rw [e, ← key g hg]
+    exact lintegral_mono hgf
+
+/-- A map which carries `π` to `P` also carries the completion of `π` to that of `P`. -/
+theorem measurePreserving_completion {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω}
+    {mΩ' : MeasurableSpace Ω'} {p : Ω' → Ω} {π : Measure Ω'} {P : Measure Ω}
+    (h : MeasurePreserving p π P) :
+    @MeasurePreserving Ω' Ω (completedMeasurableSpace π) (completedMeasurableSpace P) p
+      (completedMeasure π) (completedMeasure P) := by
+  have hnull {s : Set Ω} (hs : @MeasurableSet Ω (completedMeasurableSpace P) s) :
+      NullMeasurableSet s P := by
+    obtain ⟨t, ht, hst⟩ := hs
+    exact ⟨t, ht, hst⟩
+  have hm : @Measurable Ω' Ω (completedMeasurableSpace π) (completedMeasurableSpace P) p := by
+    intro s hs
+    obtain ⟨t, ht, hst⟩ := (hnull hs).preimage h.quasiMeasurePreserving
+    exact ⟨t, ht, hst⟩
+  refine @MeasurePreserving.mk Ω' Ω (completedMeasurableSpace π) (completedMeasurableSpace P) p
+    (completedMeasure π) (completedMeasure P) hm
+    (@Measure.ext Ω (completedMeasurableSpace P) _ _ fun s hs ↦ ?_)
+  rw [Measure.map_apply hm hs, completedMeasure_apply, completedMeasure_apply,
+    h.measure_preimage (hnull hs)]
+
+/-- A map which carries `π` to `P` and `𝓕` into `𝓗` does so for the filtrations with the null
+sets added. -/
+theorem comap_nullAugmentation_le {ι Ω Ω' : Type*} [Preorder ι] {mΩ : MeasurableSpace Ω}
+    {mΩ' : MeasurableSpace Ω'} {p : Ω' → Ω} {π : Measure Ω'} {P : Measure Ω}
+    {𝓕 : Filtration ι mΩ} {𝓗 : Filtration ι mΩ'} (hp : MeasurePreserving p π P)
+    (h : ∀ t, (𝓕 t).comap p ≤ 𝓗 t) (t : ι) :
+    (ItoLocalMartingale.nullAugmentation 𝓕 P t).comap p
+      ≤ ItoLocalMartingale.nullAugmentation 𝓗 π t := by
+  simp only [ItoLocalMartingale.nullAugmentation_apply, MeasurableSpace.comap_sup]
+  refine sup_le_sup (h t) ?_
+  rw [ItoLocalMartingale.nullsAlg, MeasurableSpace.comap_generateFrom]
+  refine MeasurableSpace.generateFrom_le ?_
+  rintro _ ⟨s, ⟨hs, h0⟩, rfl⟩
+  exact MeasurableSpace.measurableSet_generateFrom ⟨hp.measurable hs,
+    (hp.measure_preimage hs.nullMeasurableSet).trans h0⟩
+
+/-- A filtration is contained in its usual augmentation. -/
+theorem le_usualFiltration (𝓕 : Filtration ℝ≥0 mΩ) (P : Measure Ω) (t : ℝ≥0) :
+    𝓕 t ≤ usualFiltration 𝓕 P t :=
+  le_trans (le_sup_left (a := completedAmbientFiltration P 𝓕 t))
+    ((ItoLocalMartingale.nullAugmentation (completedAmbientFiltration P 𝓕)
+      (completedMeasure P)).le_rightCont t)
+
+/-- A map which carries `π` to `P` and `𝓕` into `𝓗` does so for the usual augmentations. -/
+theorem comap_usualFiltration_le {Ω Ω' : Type*} {mΩ : MeasurableSpace Ω}
+    {mΩ' : MeasurableSpace Ω'} {p : Ω' → Ω} {π : Measure Ω'} {P : Measure Ω}
+    {𝓕 : Filtration ℝ≥0 mΩ} {𝓗 : Filtration ℝ≥0 mΩ'} (hp : MeasurePreserving p π P)
+    (h : ∀ t, (𝓕 t).comap p ≤ 𝓗 t) (t : ℝ≥0) :
+    (usualFiltration 𝓕 P t).comap p ≤ usualFiltration 𝓗 π t := by
+  have hn := comap_nullAugmentation_le (measurePreserving_completion hp)
+    (𝓕 := completedAmbientFiltration P 𝓕) (𝓗 := completedAmbientFiltration π 𝓗) h
+  rw [usualFiltration, usualFiltration, Filtration.rightCont_eq_of_not_isMax _ (not_isMax t),
+    Filtration.rightCont_eq_of_not_isMax _ (not_isMax t)]
+  exact le_iInf₂ fun j hj ↦ (MeasurableSpace.comap_mono (iInf₂_le j hj)).trans (hn j)
+
+/-- Conditioning under the completed measure is conditioning under the measure. -/
+theorem condExp_completedMeasure {Ω : Type*} {m mΩ : MeasurableSpace Ω} (P : Measure Ω)
+    [IsFiniteMeasure P] (hm : m ≤ mΩ) {f : Ω → ℝ} (hf : Integrable f P) :
+    (completedMeasure P)[f | m] =ᵐ[P] P[f | m] := by
+  have hmc := hm.trans (ambient_le_completion P)
+  have hint {g : Ω → ℝ} (hg : Integrable g P) : Integrable g (completedMeasure P) :=
+    integrable_of_integrable_trim (ambient_le_completion P)
+      ((completion_trim_original P).symm ▸ hg)
+  have hset {g : Ω → ℝ} (hg : StronglyMeasurable g) {s : Set Ω} (hs : MeasurableSet s) :
+      ∫ ω in s, g ω ∂completedMeasure P = ∫ ω in s, g ω ∂P := by
+    rw [setIntegral_trim (ambient_le_completion P) hg hs, completion_trim_original]
+  have hsm : StronglyMeasurable (P[f | m]) := stronglyMeasurable_condExp.mono hm
+  have hf' : StronglyMeasurable (hf.1.mk f) := hf.1.stronglyMeasurable_mk
+  refine (ae_eq_condExp_of_forall_setIntegral_eq (μ := completedMeasure P) hmc (hint hf)
+    (fun _ _ _ ↦ (hint integrable_condExp).integrableOn) (fun s hs _ ↦ ?_)
+    stronglyMeasurable_condExp.aestronglyMeasurable).symm
+  have e : ∫ ω in s, f ω ∂completedMeasure P = ∫ ω in s, hf.1.mk f ω ∂completedMeasure P :=
+    integral_congr_ae (ae_restrict_of_ae (show ∀ᵐ ω ∂completedMeasure P, f ω = hf.1.mk f ω from
+      hf.1.ae_eq_mk))
+  rw [e, hset hsm (hm _ hs), hset hf' (hm _ hs), setIntegral_condExp hm hf hs]
+  exact integral_congr_ae (ae_restrict_of_ae hf.1.ae_eq_mk)
 
 end MathFinLib
