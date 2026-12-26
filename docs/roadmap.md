@@ -184,7 +184,8 @@ embedding of laws in Brownian motion.
   `thm:american-superhedging-duality` → `thm:american-put-superhedging-price`, and
   `thm:american-obstacle-viscosity`.
 * Bounds from the law at maturity: `thm:azema-yor-lookback-bound`,
-  `thm:root-rost-variance-bound`, `thm:martingale-transport-duality`.
+  `thm:root-rost-variance-bound`. The duality for marginals at several dates is proved
+  (`thm:martingale-transport-duality`).
 * Simulation: `thm:euler-maruyama-rates`, `thm:bismut-elworthy-li`,
   `thm:binomial-american-put-rate`.
 

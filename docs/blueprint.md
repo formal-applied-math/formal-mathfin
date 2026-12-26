@@ -471,6 +471,7 @@ graph TD
   marketPriceProcess["A common continuous version of the deflated contract price"]:::proved
   marketSdfCapm["The security market line for a market with a pricing measure"]:::proved
   marketStaticCalibration["Simultaneous calibration of cashflow prices"]:::proved
+  martingaleTransportDuality["Duality of martingale optimal transport"]:::proved
   mertonStructuralDefault["Merton's structural model of default"]:::proved
   modelFreeVariance["Model-free implied variance as a $1/K^2$ strip of options"]:::proved
   monteCarloPricing["Monte Carlo pricing of a measurable European payoff"]:::proved
@@ -1239,7 +1240,6 @@ graph TD
     nondominatedModel["Nondominated models"]:::frontier
     azemaYorLookbackBound["The sharp bound on the maximum given the law at maturity (Azéma-Yor, Hobson)"]:::frontier
     lookbackAdjusterSuperhedging["Model-free price of an American claim on the running maximum"]:::frontier
-    martingaleTransportDuality["Duality of martingale optimal transport"]:::frontier
     multiassetBreedenLitzenberger["The joint law of several assets from multi-asset option prices"]:::frontier
     pathwiseSuperhedgingDuality["Pathwise superhedging duality for continuous price paths"]:::frontier
     pointwiseSuperhedgingDuality["Superhedging duality without a reference measure"]:::frontier
@@ -2012,6 +2012,9 @@ graph TD
   market --> marketStaticCalibration
   pricingFunctional --> marketStaticCalibration
   pricingMeasure --> marketStaticCalibration
+  callTransform --> martingaleTransportDuality
+  convexOrder --> martingaleTransportDuality
+  strassenMartingaleKernel --> martingaleTransportDuality
   blackScholesLaw --> mertonStructuralDefault
   mertonDefaultProbability --> mertonStructuralDefault
   standardNormalCdf --> mertonStructuralDefault
@@ -5867,8 +5870,6 @@ graph TD
   avellanedaStoikovSolution --> marketMakingStationaryQuotes
   dynamicProgrammingMeasurableSelection --> markovRiskDynamicProgramming
   dynamicRiskConsistency --> markovRiskDynamicProgramming
-  strassenMartingaleKernel --> martingaleTransportDuality
-  convexOrder --> martingaleTransportDuality
   onePeriodUtilityMaximisation --> maxminNoTrade
   meanVarianceContinuous --> meanVarianceCone
   continuousSelfFinancing --> meanVarianceContinuous
@@ -6636,6 +6637,7 @@ graph TD
 | `thm:market-price-process` A common continuous version of the deflated contract price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-price-process%22%20in%3Abody) |
 | `thm:market-sdf-capm` The security market line for a market with a pricing measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-sdf-capm%22%20in%3Abody) |
 | `thm:market-static-calibration` Simultaneous calibration of cashflow prices | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-static-calibration%22%20in%3Abody) |
+| `thm:martingale-transport-duality` Duality of martingale optimal transport | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-duality%22%20in%3Abody) |
 | `thm:merton-structural-default` Merton's structural model of default | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amerton-structural-default%22%20in%3Abody) |
 | `thm:model-free-variance` Model-free implied variance as a $1/K^2$ strip of options | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amodel-free-variance%22%20in%3Abody) |
 | `thm:monte-carlo-pricing` Monte Carlo pricing of a measurable European payoff | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amonte-carlo-pricing%22%20in%3Abody) |
@@ -7233,7 +7235,6 @@ graph TD
 | `thm:market-making-general-intensity` The inventory-bounded market maker with general fill intensities | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-making-general-intensity%22%20in%3Abody) |
 | `thm:market-making-stationary-quotes` The stationary quotes of the Avellaneda-Stoikov market maker | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-making-stationary-quotes%22%20in%3Abody) |
 | `thm:markov-risk-dynamic-programming` Dynamic programming for nested Markov risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-risk-dynamic-programming%22%20in%3Abody) |
-| `thm:martingale-transport-duality` Duality of martingale optimal transport | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-duality%22%20in%3Abody) |
 | `thm:maxmin-no-trade` A maxmin investor stays out exactly when a prior prices the asset fairly (Dow–Werlang) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amaxmin-no-trade%22%20in%3Abody) |
 | `thm:mean-variance-cone` Mean-variance selection with holdings in a cone | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-variance-cone%22%20in%3Abody) |
 | `thm:mean-variance-continuous` Continuous-time mean-variance selection (Zhou-Li) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-variance-continuous%22%20in%3Abody) |

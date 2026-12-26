@@ -1258,15 +1258,6 @@ uses = ["def:brownian-motion", "thm:strong-markov", "def:viscosity-solution"]
 area = "valuation/model-free"
 family = "model-free"
 
-[[node]]
-label = "thm:martingale-transport-duality"
-title = "Duality of martingale optimal transport"
-statement = "Let μ₁, …, μₙ be laws on ℝ with first moments, increasing in convex order, and Φ : ℝⁿ → (−∞, ∞] lower semicontinuous with Φ(s) ≥ −C(1 + |s₁| + … + |sₙ|). The infimum of E_Q Φ over the laws Q on ℝⁿ with marginals μᵢ under which the coordinates are a martingale in their own filtration is attained, and it equals the supremum of Σᵢ∫uᵢ dμᵢ over functions uᵢ that are affine plus finitely many call payoffs for which there are bounded continuous Δⱼ(s₁, …, sⱼ) with Σᵢuᵢ(sᵢ) + Σⱼ Δⱼ(s₁, …, sⱼ)(sⱼ₊₁ − sⱼ) ≤ Φ(s) everywhere."
-uses = ["thm:strassen-martingale-kernel", "def:convex-order"]
-area = "valuation/model-free"
-family = "model-free"
-ground = "Mathlib: Prokhorov compactness and Sion's minimax theorem; transport duality is not there"
-
 
 # ---- Risk measures and statistics
 
