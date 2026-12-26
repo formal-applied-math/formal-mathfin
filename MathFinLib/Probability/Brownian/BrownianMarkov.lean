@@ -141,8 +141,9 @@ theorem condExp_shift_eq_integral_gaussianLimit (h : IsPreBrownianReal X P)
 motion `C` under `R` and `s < T`, the conditional expectation given `𝓕 s` of the indicator of
 the upper-tail event `{C T > k}` is the Gaussian tail of the present value: almost surely,
 `ω ↦ Phi ((C s ω - k) / Real.sqrt ((T : ℝ) - s))`. The freezing lemma
-`condExp_comp_prodMk_of_indep` freezes `C s` against the independent increment, and the
-increment law `hasLaw_increment` evaluates the half-line probability to `Phi`. -/
+`condExp_comp_prodMk_of_indep` freezes `C s` against the independent increment;
+`hasLaw_increment` identifies the increment as `gaussianReal 0 (T - s)`, whose half-line
+probability `gaussianReal_Ioi_eq_ofReal_Phi` evaluates to `Phi`. -/
 theorem condExp_brownian_upperTail {R : Measure Ω} [IsProbabilityMeasure R]
     {C : ℝ≥0 → Ω → ℝ} {𝓕 : Filtration ℝ≥0 mΩ} {s T : ℝ≥0} (hC : IsFilteredPreBrownian C 𝓕 R)
     (hs : s < T) (k : ℝ) :
