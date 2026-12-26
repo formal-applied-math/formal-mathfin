@@ -140,106 +140,106 @@ calibrated equivalent martingale measure has infinite entropy.
 | MF-OP-017 | Complete mixability of absolutely continuous laws on a bounded interval for all large n | solved | proved | — | [#553](https://github.com/formal-applied-math/mathfinlib/issues/553) |
 | MF-OP-018 | When do the sums with given marginals have a smallest element in convex order? | resolution reported | not one proposition | — | [#554](https://github.com/formal-applied-math/mathfinlib/issues/554) |
 | MF-OP-019 | Pathwise uniqueness for a diffusion in the unit ball with weak mean reversion | solved | proved | — | [#1012](https://github.com/formal-applied-math/mathfinlib/issues/1012) |
-| MF-OP-020 | Pathwise uniqueness for the density SPDE of one-dimensional super-Brownian motion | resolution reported | blocked | `def:branching-density-spde` | — |
-| MF-OP-021 | Sharp range of pathwise uniqueness for the stochastic heat equation with stable branching | resolution reported | blocked | `def:branching-density-spde` | — |
-| MF-OP-022 | Continuity of all stochastic convolutions and finite variation of the integrator | open | statable | — | — |
-| MF-OP-023 | Non-uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h | open | statable | — | — |
-| MF-OP-024 | Stationary solutions of the Langevin equation when the noise has only finite log-moments | open | statable | — | — |
-| MF-OP-025 | Efficient couplings of geometric Brownian motions with positive relative drift | open | statable | — | — |
-| MF-OP-026 | Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift | open | blocked | `def:adaptive-brownian-approximation` | — |
-| MF-OP-027 | Integrable solutions of backward equations whose generator is almost linear in z | open | statable | — | — |
-| MF-OP-028 | Pathwise uniqueness for Filipović's discounted square-root model | resolution reported | statable | — | — |
-| MF-OP-029 | Signature asymptotics recover the length of a tree-reduced path | resolution reported | blocked | `def:path-signature` | — |
-| MF-OP-030 | Uniqueness of the calibrated local-stochastic volatility model from a deterministic spot at large volatility ratios | open | blocked | `def:calibrated-lsv-solution` | — |
-| MF-OP-031 | Uniqueness for the calibrated model with a two-valued volatility factor | resolution reported | blocked | `def:calibrated-lsv-solution` | — |
-| MF-OP-032 | Moments of the rough Bergomi price under positive spot-volatility correlation | open | blocked | `def:rough-bergomi-model` | — |
-| MF-OP-033 | Exponential moments of the log price under faster than linear Gaussian volatility | open | statable | — | — |
-| MF-OP-034 | Martingale property and price moments under Volterra volatility with exponential growth | open | blocked | `def:gaussian-volterra-process` | — |
-| MF-OP-035 | Strict local martingality in rough log-normal volatility with quadratic drift | resolution reported | blocked | `def:rough-lognormal-sv` | — |
-| MF-OP-036 | Strict positivity of rough log-normal volatility | open | blocked | `def:rough-lognormal-sv` | — |
-| MF-OP-037 | Martingale property of the four-factor path-dependent volatility price | open | blocked | `def:four-factor-pdv` | — |
-| MF-OP-038 | Negative moments of the integrated conditional variance in the Jacobi model | open | blocked | `def:jacobi-volatility` | — |
-| MF-OP-039 | Densities of Feller random measures and square-integrable kernels | open | blocked | `def:feller-random-measure` | — |
-| MF-OP-040 | Convex order of realized variance for Lévy processes with asymmetric jumps | open | statable | — | — |
-| MF-OP-041 | The Fukasawa threshold of raw SVI lies strictly above the positivity boundary | resolution reported | statable | — | — |
-| MF-OP-042 | Does a ceiling on the eigenvalues change the horizon for relative arbitrage on the simplex? | open | statable | — | — |
-| MF-OP-043 | What is the critical horizon for relative arbitrage in entropy-volatile markets? | resolution reported | statable | — | — |
-| MF-OP-044 | Is there one arbitrage strategy for all volatile three-stock markets below the quadratic horizon? | resolution reported | statable | — | — |
-| MF-OP-045 | Do finite-horizon optimal arbitrages converge to the robust growth-optimal wealth without extra conditions? | open | statable | — | — |
-| MF-OP-046 | Does every non-exploding principal eigenfunction measure belong to the robust growth class? | open | statable | — | — |
-| MF-OP-047 | Is the drift term of a concave portfolio generating function a covariation when the market has a deflator? | open | statable | — | — |
-| MF-OP-048 | Is the law of the rank volatility stabilized market model unique? | open | blocked | `def:rank-based-diffusion` | — |
-| MF-OP-049 | Can a rank-based diffusion have a strong solution after three particles collide? | open | blocked | `def:rank-based-diffusion` | — |
-| MF-OP-050 | Is the capital distribution curve of the pure hybrid market always convex? | open | blocked | `def:rank-based-diffusion` | — |
-| MF-OP-051 | Are the necessary conditions on the behavioural parameters also sufficient in discrete time? | open | blocked | `def:prospect-theory-value` | — |
-| MF-OP-052 | Does delayed linear-feedback trading stay solvent up to the necessary gain threshold? | resolution reported | statable | — | — |
-| MF-OP-053 | Exponential convergence of the Bass gradient flow in dimension two and higher | resolution reported | blocked | `def:bass-functional` | — |
-| MF-OP-054 | Do projections decide convex order between a Gaussian and a mixture of three or more Gaussians? | resolution reported | statable | — | — |
-| MF-OP-055 | Does the best two-date martingale coupling also dominate earlier averaging dates? | open | statable | — | — |
-| MF-OP-056 | Integrable potentials for the martingale Schrödinger bridge without the separation assumption | open | blocked | `def:martingale-schrodinger-bridge` | — |
-| MF-OP-057 | Is C-monotonicity sufficient for optimality when the weak transport cost is upper semicontinuous? | open | blocked | `def:weak-transport-c-monotone` | — |
-| MF-OP-058 | Stability of minimal solutions of the drift-controlled supercooled Stefan problem | open | blocked | `def:drift-controlled-stefan-solution` | — |
-| MF-OP-059 | Continuity of the minimal supercooled Stefan solution under shifts of the initial capital | resolution reported | blocked | `def:supercooled-stefan-solution` | — |
-| MF-OP-060 | Uniqueness of physical solutions of the supercooled Stefan problem with common noise | open | blocked | `def:common-noise-stefan-solution` | — |
-| MF-OP-061 | Does a bounded bailout budget matter in the large-system limit when banks are interconnected? | open | blocked | `def:bailout-particle-system` | — |
-| MF-OP-062 | Do continuously affine transition functions of semimartingales have finite variation? | open | blocked | `def:continuously-affine-transition` | — |
-| MF-OP-063 | Is the set of periodic functions with a continuous stochastic convolution of first Baire category? | open | statable | — | — |
-| MF-OP-064 | Is the worst-case exercise measure of a two-date American option unique under martingale transport? | open | blocked | `def:two-date-american-transport-value` | — |
-| MF-OP-065 | Are the exercise boundaries of American Asian calls ordered across averaging methods? | open | blocked | `def:american-floating-asian-value` | — |
-| MF-OP-066 | What is the shape of the annuity-purchase stopping region before the sign change? | open | blocked | `def:annuity-purchase-problem` | — |
-| MF-OP-067 | Can every dividend barrier fail to be optimal in the dual model with a level-dependent cost? | open | blocked | `def:dual-dividend-problem` | — |
-| MF-OP-068 | Does a shortfall-minimising hedge of a game option exist in the Black–Scholes model? | open | blocked | `def:game-option-shortfall` | — |
-| MF-OP-069 | Is an optimal stopping equilibrium of a diffusion under model ambiguity a strong equilibrium? | open | blocked | `def:stopping-equilibria` | — |
-| MF-OP-070 | Is the American put represented by a European payoff? | open | blocked | `def:representable-american-payoff` | — |
-| MF-OP-071 | Is the optimal shouting boundary of the shout put monotone in time? | open | blocked | `def:shout-put-value` | — |
-| MF-OP-072 | Are the American put on the maximum and call on the minimum monotone in correlation? | open | blocked | `def:two-asset-american-value` | — |
-| MF-OP-073 | Does Picard iteration converge to the American put exercise boundary? | open | statable | — | — |
-| MF-OP-074 | Is the exercise boundary of a swing put with refraction monotone between deadlines? | open | blocked | `def:refracted-swing-value` | — |
-| MF-OP-075 | Integrable decomposition of the claim cone under transaction costs | open | blocked | `def:bid-ask-market` | — |
-| MF-OP-076 | Arbitrage of the first kind for fractional Brownian motion with superlinear frictions | open | blocked | `def:fractional-brownian-motion`, `def:superlinear-friction-market` | — |
-| MF-OP-077 | Closedness of liquidation values in the bid-ask model without condition (E) | open | blocked | `def:bid-ask-market` | — |
-| MF-OP-078 | Which price processes exclude arbitrage without borrowing or short selling? | open | not one proposition | — | — |
-| MF-OP-079 | Consistency of multi-maturity call quotes under a bounded bid-ask spread | open | not one proposition | `def:consistent-quotes-with-spread` | — |
-| MF-OP-080 | Completeness from a unique local martingale measure for a non-tradable numéraire | open | statable | — | — |
-| MF-OP-081 | Martingale approximation of càdlàg sticky processes without enlarging the space | open | blocked | `def:conditional-full-support` | — |
-| MF-OP-082 | Finite logarithmic utility of an insider with progressive advance information | open | blocked | `def:advance-information-filtration` | — |
-| MF-OP-083 | Which power-law impact and power-law decay admit no price manipulation? | resolution reported | not one proposition | `def:nonlinear-propagator-cost` | — |
-| MF-OP-084 | Uniqueness of the exponential-utility Nash equilibrium in the liquidation game | open | blocked | `def:liquidation-game` | — |
-| MF-OP-085 | Critical transaction cost in the two-trader impact game for positive definite kernels | resolution reported | blocked | `def:transient-impact-game` | — |
-| MF-OP-086 | Infinite-horizon market impact equilibria away from the critical transaction cost | open | blocked | `def:transient-impact-game` | — |
-| MF-OP-087 | Is the equilibrium of the thin risk-sharing market unique when several betas exceed one? | open | statable | — | — |
-| MF-OP-088 | Is the Nash equilibrium of the risk-sharing game unique with three or more participants? | open | blocked | `def:risk-sharing-game` | — |
-| MF-OP-089 | Does more volatility lower the value of optimal selling when the drift is unknown? | open | statable | — | — |
-| MF-OP-090 | Does a positive drift keep the optimal number of contest prizes at least the target rank? | open | blocked | `def:risk-taking-contest` | — |
-| MF-OP-091 | Are the trading boundaries with consumption monotone in transaction costs on both sides? | open | blocked | `def:finite-horizon-consumption-with-costs` | — |
-| MF-OP-092 | Are the equitable share prices of a natural tontine with mixed cohorts unique? | open | blocked | `def:mixed-cohort-tontine` | — |
-| MF-OP-093 | Does a limit-order-book equilibrium with fat-tailed values need enough competing insiders? | open | blocked | `def:glosten-insider-equilibrium` | — |
-| MF-OP-094 | Does equalising the claims lower the finite-time ruin probability? | resolution reported | statable | — | — |
-| MF-OP-095 | Is a belief-dependent threshold optimal for bounded-rate dividends with an unknown drift? | open | statable | — | — |
-| MF-OP-096 | Is the market depth in Kyle's model with stochastic liquidity a true martingale? | resolution reported | blocked | `def:kyle-depth-dual` | — |
-| MF-OP-097 | Is the incomplete Radner equilibrium with exponential utilities unique? | open | blocked | `def:radner-equilibrium` | — |
-| MF-OP-098 | Does the Stigler-Luckock order book have an invariant law on its competitive window? | open | blocked | `def:stigler-luckock-model` | — |
-| MF-OP-099 | Do the risk of a position and of its negative bound the risk of its absolute value? | open | statable | — | — |
-| MF-OP-100 | Does scenario-based pooling monotonicity imply the same for senior tranches without continuity? | open | blocked | `def:distortion-riskmetric` | — |
-| MF-OP-101 | Is the inf-convolution of Lambda values at risk under capacities again a Lambda value at risk? | solved | proved | — | — |
-| MF-OP-102 | What is the optimal rate of the plug-in estimator of a q-regular risk measure? | open | statable | — | — |
-| MF-OP-103 | Does every Pareto optimal allocation minimise a weighted sum of signed Choquet integrals? | open | blocked | `def:distortion-riskmetric` | — |
-| MF-OP-104 | Is continuity in probability at each time enough for a risk measure with one discounting process? | open | blocked | `def:risk-measure-for-processes` | — |
-| MF-OP-105 | Do set-valued systemic value at risk and expected shortfall fail to be jointly elicitable? | solved | proved | — | — |
-| MF-OP-106 | Is every conditionally elicitable functional a component of an elicitable vector? | open | statable | — | — |
-| MF-OP-107 | Do quantile mixtures enlarge the aggregation set for decreasing densities? | resolution reported | blocked | `def:aggregation-set` | — |
-| MF-OP-108 | Do the law-determined norm inequalities imply complete mixability? | resolution reported | blocked | `def:law-determined-norm` | — |
-| MF-OP-109 | Do negatively associated joint mixes have exchangeable versions? | resolution reported | blocked | `def:joint-mix`, `def:negative-association` | — |
-| MF-OP-110 | Diversification order for absolute values of skewed one-stable risks | open | blocked | `def:stable-law`, `def:usual-stochastic-order` | — |
-| MF-OP-111 | Value-at-Risk superadditivity for independent infinite-mean Pareto losses with different tail indices | resolution reported | statable | — | — |
-| MF-OP-112 | Stochastic dominance of St. Petersburg portfolios | resolution reported | blocked | `def:usual-stochastic-order` | — |
-| MF-OP-113 | Which positive stable laws are convex transforms of a Cauchy variable? | open | blocked | `def:stable-law`, `def:super-cauchy` | — |
-| MF-OP-114 | Does the PELVE curve determine the tail? | resolution reported | blocked | `def:pelve`, `def:regular-variation` | — |
-| MF-OP-115 | Asymptotic independence: from the uniform law on a star-shaped set to the homothetic density | open | blocked | `def:asymptotic-independence`, `def:homothetic-density` | — |
-| MF-OP-116 | Is the comonotone copula the only singular copula invariant under lower-tail conditioning? | open | blocked | `def:truncation-invariant-copula` | — |
-| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | solved | proved | — | — |
-| MF-OP-118 | Do the comonotonic bounds of a lognormal annuity cross only once? | open | blocked | `def:comonotonic-annuity-bounds` | — |
-| MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | solved | proved | — | — |
+| MF-OP-020 | Pathwise uniqueness for the density SPDE of one-dimensional super-Brownian motion | resolution reported | blocked | `def:branching-density-spde` | [#1360](https://github.com/formal-applied-math/mathfinlib/issues/1360) |
+| MF-OP-021 | Sharp range of pathwise uniqueness for the stochastic heat equation with stable branching | resolution reported | blocked | `def:branching-density-spde` | [#1358](https://github.com/formal-applied-math/mathfinlib/issues/1358) |
+| MF-OP-022 | Continuity of all stochastic convolutions and finite variation of the integrator | open | statable | — | [#1359](https://github.com/formal-applied-math/mathfinlib/issues/1359) |
+| MF-OP-023 | Non-uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h | open | statable | — | [#1362](https://github.com/formal-applied-math/mathfinlib/issues/1362) |
+| MF-OP-024 | Stationary solutions of the Langevin equation when the noise has only finite log-moments | open | statable | — | [#1363](https://github.com/formal-applied-math/mathfinlib/issues/1363) |
+| MF-OP-025 | Efficient couplings of geometric Brownian motions with positive relative drift | open | statable | — | [#1364](https://github.com/formal-applied-math/mathfinlib/issues/1364) |
+| MF-OP-026 | Lower bounds for adaptive strong approximation of SDEs with fractional Sobolev drift | open | blocked | `def:adaptive-brownian-approximation` | [#1365](https://github.com/formal-applied-math/mathfinlib/issues/1365) |
+| MF-OP-027 | Integrable solutions of backward equations whose generator is almost linear in z | open | statable | — | [#1366](https://github.com/formal-applied-math/mathfinlib/issues/1366) |
+| MF-OP-028 | Pathwise uniqueness for Filipović's discounted square-root model | resolution reported | statable | — | [#1369](https://github.com/formal-applied-math/mathfinlib/issues/1369) |
+| MF-OP-029 | Signature asymptotics recover the length of a tree-reduced path | resolution reported | blocked | `def:path-signature` | [#1371](https://github.com/formal-applied-math/mathfinlib/issues/1371) |
+| MF-OP-030 | Uniqueness of the calibrated local-stochastic volatility model from a deterministic spot at large volatility ratios | open | blocked | `def:calibrated-lsv-solution` | [#1372](https://github.com/formal-applied-math/mathfinlib/issues/1372) |
+| MF-OP-031 | Uniqueness for the calibrated model with a two-valued volatility factor | resolution reported | blocked | `def:calibrated-lsv-solution` | [#1373](https://github.com/formal-applied-math/mathfinlib/issues/1373) |
+| MF-OP-032 | Moments of the rough Bergomi price under positive spot-volatility correlation | open | blocked | `def:rough-bergomi-model` | [#1374](https://github.com/formal-applied-math/mathfinlib/issues/1374) |
+| MF-OP-033 | Exponential moments of the log price under faster than linear Gaussian volatility | open | statable | — | [#1375](https://github.com/formal-applied-math/mathfinlib/issues/1375) |
+| MF-OP-034 | Martingale property and price moments under Volterra volatility with exponential growth | open | blocked | `def:gaussian-volterra-process` | [#1376](https://github.com/formal-applied-math/mathfinlib/issues/1376) |
+| MF-OP-035 | Strict local martingality in rough log-normal volatility with quadratic drift | resolution reported | blocked | `def:rough-lognormal-sv` | [#1377](https://github.com/formal-applied-math/mathfinlib/issues/1377) |
+| MF-OP-036 | Strict positivity of rough log-normal volatility | open | blocked | `def:rough-lognormal-sv` | [#1378](https://github.com/formal-applied-math/mathfinlib/issues/1378) |
+| MF-OP-037 | Martingale property of the four-factor path-dependent volatility price | open | blocked | `def:four-factor-pdv` | [#1379](https://github.com/formal-applied-math/mathfinlib/issues/1379) |
+| MF-OP-038 | Negative moments of the integrated conditional variance in the Jacobi model | open | blocked | `def:jacobi-volatility` | [#1380](https://github.com/formal-applied-math/mathfinlib/issues/1380) |
+| MF-OP-039 | Densities of Feller random measures and square-integrable kernels | open | blocked | `def:feller-random-measure` | [#1381](https://github.com/formal-applied-math/mathfinlib/issues/1381) |
+| MF-OP-040 | Convex order of realized variance for Lévy processes with asymmetric jumps | open | statable | — | [#1382](https://github.com/formal-applied-math/mathfinlib/issues/1382) |
+| MF-OP-041 | The Fukasawa threshold of raw SVI lies strictly above the positivity boundary | resolution reported | statable | — | [#1383](https://github.com/formal-applied-math/mathfinlib/issues/1383) |
+| MF-OP-042 | Does a ceiling on the eigenvalues change the horizon for relative arbitrage on the simplex? | open | statable | — | [#1384](https://github.com/formal-applied-math/mathfinlib/issues/1384) |
+| MF-OP-043 | What is the critical horizon for relative arbitrage in entropy-volatile markets? | resolution reported | statable | — | [#1386](https://github.com/formal-applied-math/mathfinlib/issues/1386) |
+| MF-OP-044 | Is there one arbitrage strategy for all volatile three-stock markets below the quadratic horizon? | resolution reported | statable | — | [#1387](https://github.com/formal-applied-math/mathfinlib/issues/1387) |
+| MF-OP-045 | Do finite-horizon optimal arbitrages converge to the robust growth-optimal wealth without extra conditions? | open | statable | — | [#1388](https://github.com/formal-applied-math/mathfinlib/issues/1388) |
+| MF-OP-046 | Does every non-exploding principal eigenfunction measure belong to the robust growth class? | open | statable | — | [#1389](https://github.com/formal-applied-math/mathfinlib/issues/1389) |
+| MF-OP-047 | Is the drift term of a concave portfolio generating function a covariation when the market has a deflator? | open | statable | — | [#1390](https://github.com/formal-applied-math/mathfinlib/issues/1390) |
+| MF-OP-048 | Is the law of the rank volatility stabilized market model unique? | open | blocked | `def:rank-based-diffusion` | [#1391](https://github.com/formal-applied-math/mathfinlib/issues/1391) |
+| MF-OP-049 | Can a rank-based diffusion have a strong solution after three particles collide? | open | blocked | `def:rank-based-diffusion` | [#1392](https://github.com/formal-applied-math/mathfinlib/issues/1392) |
+| MF-OP-050 | Is the capital distribution curve of the pure hybrid market always convex? | open | blocked | `def:rank-based-diffusion` | [#1393](https://github.com/formal-applied-math/mathfinlib/issues/1393) |
+| MF-OP-051 | Are the necessary conditions on the behavioural parameters also sufficient in discrete time? | open | blocked | `def:prospect-theory-value` | [#1395](https://github.com/formal-applied-math/mathfinlib/issues/1395) |
+| MF-OP-052 | Does delayed linear-feedback trading stay solvent up to the necessary gain threshold? | resolution reported | statable | — | [#1397](https://github.com/formal-applied-math/mathfinlib/issues/1397) |
+| MF-OP-053 | Exponential convergence of the Bass gradient flow in dimension two and higher | resolution reported | blocked | `def:bass-functional` | [#1396](https://github.com/formal-applied-math/mathfinlib/issues/1396) |
+| MF-OP-054 | Do projections decide convex order between a Gaussian and a mixture of three or more Gaussians? | resolution reported | statable | — | [#1398](https://github.com/formal-applied-math/mathfinlib/issues/1398) |
+| MF-OP-055 | Does the best two-date martingale coupling also dominate earlier averaging dates? | open | statable | — | [#1399](https://github.com/formal-applied-math/mathfinlib/issues/1399) |
+| MF-OP-056 | Integrable potentials for the martingale Schrödinger bridge without the separation assumption | open | blocked | `def:martingale-schrodinger-bridge` | [#1400](https://github.com/formal-applied-math/mathfinlib/issues/1400) |
+| MF-OP-057 | Is C-monotonicity sufficient for optimality when the weak transport cost is upper semicontinuous? | open | blocked | `def:weak-transport-c-monotone` | [#1402](https://github.com/formal-applied-math/mathfinlib/issues/1402) |
+| MF-OP-058 | Stability of minimal solutions of the drift-controlled supercooled Stefan problem | open | blocked | `def:drift-controlled-stefan-solution` | [#1401](https://github.com/formal-applied-math/mathfinlib/issues/1401) |
+| MF-OP-059 | Continuity of the minimal supercooled Stefan solution under shifts of the initial capital | resolution reported | blocked | `def:supercooled-stefan-solution` | [#1403](https://github.com/formal-applied-math/mathfinlib/issues/1403) |
+| MF-OP-060 | Uniqueness of physical solutions of the supercooled Stefan problem with common noise | open | blocked | `def:common-noise-stefan-solution` | [#1404](https://github.com/formal-applied-math/mathfinlib/issues/1404) |
+| MF-OP-061 | Does a bounded bailout budget matter in the large-system limit when banks are interconnected? | open | blocked | `def:bailout-particle-system` | [#1405](https://github.com/formal-applied-math/mathfinlib/issues/1405) |
+| MF-OP-062 | Do continuously affine transition functions of semimartingales have finite variation? | open | blocked | `def:continuously-affine-transition` | [#1406](https://github.com/formal-applied-math/mathfinlib/issues/1406) |
+| MF-OP-063 | Is the set of periodic functions with a continuous stochastic convolution of first Baire category? | open | statable | — | [#1407](https://github.com/formal-applied-math/mathfinlib/issues/1407) |
+| MF-OP-064 | Is the worst-case exercise measure of a two-date American option unique under martingale transport? | open | blocked | `def:two-date-american-transport-value` | [#1409](https://github.com/formal-applied-math/mathfinlib/issues/1409) |
+| MF-OP-065 | Are the exercise boundaries of American Asian calls ordered across averaging methods? | open | blocked | `def:american-floating-asian-value` | [#1410](https://github.com/formal-applied-math/mathfinlib/issues/1410) |
+| MF-OP-066 | What is the shape of the annuity-purchase stopping region before the sign change? | open | blocked | `def:annuity-purchase-problem` | [#1411](https://github.com/formal-applied-math/mathfinlib/issues/1411) |
+| MF-OP-067 | Can every dividend barrier fail to be optimal in the dual model with a level-dependent cost? | open | blocked | `def:dual-dividend-problem` | [#1412](https://github.com/formal-applied-math/mathfinlib/issues/1412) |
+| MF-OP-068 | Does a shortfall-minimising hedge of a game option exist in the Black–Scholes model? | open | blocked | `def:game-option-shortfall` | [#1413](https://github.com/formal-applied-math/mathfinlib/issues/1413) |
+| MF-OP-069 | Is an optimal stopping equilibrium of a diffusion under model ambiguity a strong equilibrium? | open | blocked | `def:stopping-equilibria` | [#1414](https://github.com/formal-applied-math/mathfinlib/issues/1414) |
+| MF-OP-070 | Is the American put represented by a European payoff? | open | blocked | `def:representable-american-payoff` | [#1415](https://github.com/formal-applied-math/mathfinlib/issues/1415) |
+| MF-OP-071 | Is the optimal shouting boundary of the shout put monotone in time? | open | blocked | `def:shout-put-value` | [#1416](https://github.com/formal-applied-math/mathfinlib/issues/1416) |
+| MF-OP-072 | Are the American put on the maximum and call on the minimum monotone in correlation? | open | blocked | `def:two-asset-american-value` | [#1417](https://github.com/formal-applied-math/mathfinlib/issues/1417) |
+| MF-OP-073 | Does Picard iteration converge to the American put exercise boundary? | open | statable | — | [#1418](https://github.com/formal-applied-math/mathfinlib/issues/1418) |
+| MF-OP-074 | Is the exercise boundary of a swing put with refraction monotone between deadlines? | open | blocked | `def:refracted-swing-value` | [#1420](https://github.com/formal-applied-math/mathfinlib/issues/1420) |
+| MF-OP-075 | Integrable decomposition of the claim cone under transaction costs | open | blocked | `def:bid-ask-market` | [#1419](https://github.com/formal-applied-math/mathfinlib/issues/1419) |
+| MF-OP-076 | Arbitrage of the first kind for fractional Brownian motion with superlinear frictions | open | blocked | `def:fractional-brownian-motion`, `def:superlinear-friction-market` | [#1421](https://github.com/formal-applied-math/mathfinlib/issues/1421) |
+| MF-OP-077 | Closedness of liquidation values in the bid-ask model without condition (E) | open | blocked | `def:bid-ask-market` | [#1422](https://github.com/formal-applied-math/mathfinlib/issues/1422) |
+| MF-OP-078 | Which price processes exclude arbitrage without borrowing or short selling? | open | not one proposition | — | [#1423](https://github.com/formal-applied-math/mathfinlib/issues/1423) |
+| MF-OP-079 | Consistency of multi-maturity call quotes under a bounded bid-ask spread | open | not one proposition | `def:consistent-quotes-with-spread` | [#1424](https://github.com/formal-applied-math/mathfinlib/issues/1424) |
+| MF-OP-080 | Completeness from a unique local martingale measure for a non-tradable numéraire | open | statable | — | [#1426](https://github.com/formal-applied-math/mathfinlib/issues/1426) |
+| MF-OP-081 | Martingale approximation of càdlàg sticky processes without enlarging the space | open | blocked | `def:conditional-full-support` | [#1425](https://github.com/formal-applied-math/mathfinlib/issues/1425) |
+| MF-OP-082 | Finite logarithmic utility of an insider with progressive advance information | open | blocked | `def:advance-information-filtration` | [#1427](https://github.com/formal-applied-math/mathfinlib/issues/1427) |
+| MF-OP-083 | Which power-law impact and power-law decay admit no price manipulation? | resolution reported | not one proposition | `def:nonlinear-propagator-cost` | [#1428](https://github.com/formal-applied-math/mathfinlib/issues/1428) |
+| MF-OP-084 | Uniqueness of the exponential-utility Nash equilibrium in the liquidation game | open | blocked | `def:liquidation-game` | [#1429](https://github.com/formal-applied-math/mathfinlib/issues/1429) |
+| MF-OP-085 | Critical transaction cost in the two-trader impact game for positive definite kernels | resolution reported | blocked | `def:transient-impact-game` | [#1430](https://github.com/formal-applied-math/mathfinlib/issues/1430) |
+| MF-OP-086 | Infinite-horizon market impact equilibria away from the critical transaction cost | open | blocked | `def:transient-impact-game` | [#1431](https://github.com/formal-applied-math/mathfinlib/issues/1431) |
+| MF-OP-087 | Is the equilibrium of the thin risk-sharing market unique when several betas exceed one? | open | statable | — | [#1432](https://github.com/formal-applied-math/mathfinlib/issues/1432) |
+| MF-OP-088 | Is the Nash equilibrium of the risk-sharing game unique with three or more participants? | open | blocked | `def:risk-sharing-game` | [#1433](https://github.com/formal-applied-math/mathfinlib/issues/1433) |
+| MF-OP-089 | Does more volatility lower the value of optimal selling when the drift is unknown? | open | statable | — | [#1434](https://github.com/formal-applied-math/mathfinlib/issues/1434) |
+| MF-OP-090 | Does a positive drift keep the optimal number of contest prizes at least the target rank? | open | blocked | `def:risk-taking-contest` | [#1435](https://github.com/formal-applied-math/mathfinlib/issues/1435) |
+| MF-OP-091 | Are the trading boundaries with consumption monotone in transaction costs on both sides? | open | blocked | `def:finite-horizon-consumption-with-costs` | [#1436](https://github.com/formal-applied-math/mathfinlib/issues/1436) |
+| MF-OP-092 | Are the equitable share prices of a natural tontine with mixed cohorts unique? | open | blocked | `def:mixed-cohort-tontine` | [#1437](https://github.com/formal-applied-math/mathfinlib/issues/1437) |
+| MF-OP-093 | Does a limit-order-book equilibrium with fat-tailed values need enough competing insiders? | open | blocked | `def:glosten-insider-equilibrium` | [#1438](https://github.com/formal-applied-math/mathfinlib/issues/1438) |
+| MF-OP-094 | Does equalising the claims lower the finite-time ruin probability? | resolution reported | statable | — | [#1439](https://github.com/formal-applied-math/mathfinlib/issues/1439) |
+| MF-OP-095 | Is a belief-dependent threshold optimal for bounded-rate dividends with an unknown drift? | open | statable | — | [#1440](https://github.com/formal-applied-math/mathfinlib/issues/1440) |
+| MF-OP-096 | Is the market depth in Kyle's model with stochastic liquidity a true martingale? | resolution reported | blocked | `def:kyle-depth-dual` | [#1441](https://github.com/formal-applied-math/mathfinlib/issues/1441) |
+| MF-OP-097 | Is the incomplete Radner equilibrium with exponential utilities unique? | open | blocked | `def:radner-equilibrium` | [#1442](https://github.com/formal-applied-math/mathfinlib/issues/1442) |
+| MF-OP-098 | Does the Stigler-Luckock order book have an invariant law on its competitive window? | open | blocked | `def:stigler-luckock-model` | [#1443](https://github.com/formal-applied-math/mathfinlib/issues/1443) |
+| MF-OP-099 | Do the risk of a position and of its negative bound the risk of its absolute value? | open | statable | — | [#1444](https://github.com/formal-applied-math/mathfinlib/issues/1444) |
+| MF-OP-100 | Does scenario-based pooling monotonicity imply the same for senior tranches without continuity? | open | blocked | `def:distortion-riskmetric` | [#1445](https://github.com/formal-applied-math/mathfinlib/issues/1445) |
+| MF-OP-101 | Is the inf-convolution of Lambda values at risk under capacities again a Lambda value at risk? | solved | proved | — | [#1446](https://github.com/formal-applied-math/mathfinlib/issues/1446) |
+| MF-OP-102 | What is the optimal rate of the plug-in estimator of a q-regular risk measure? | open | statable | — | [#1449](https://github.com/formal-applied-math/mathfinlib/issues/1449) |
+| MF-OP-103 | Does every Pareto optimal allocation minimise a weighted sum of signed Choquet integrals? | open | blocked | `def:distortion-riskmetric` | [#1451](https://github.com/formal-applied-math/mathfinlib/issues/1451) |
+| MF-OP-104 | Is continuity in probability at each time enough for a risk measure with one discounting process? | open | blocked | `def:risk-measure-for-processes` | [#1454](https://github.com/formal-applied-math/mathfinlib/issues/1454) |
+| MF-OP-105 | Do set-valued systemic value at risk and expected shortfall fail to be jointly elicitable? | solved | proved | — | [#1453](https://github.com/formal-applied-math/mathfinlib/issues/1453) |
+| MF-OP-106 | Is every conditionally elicitable functional a component of an elicitable vector? | open | statable | — | [#1455](https://github.com/formal-applied-math/mathfinlib/issues/1455) |
+| MF-OP-107 | Do quantile mixtures enlarge the aggregation set for decreasing densities? | resolution reported | blocked | `def:aggregation-set` | [#1456](https://github.com/formal-applied-math/mathfinlib/issues/1456) |
+| MF-OP-108 | Do the law-determined norm inequalities imply complete mixability? | resolution reported | blocked | `def:law-determined-norm` | [#1458](https://github.com/formal-applied-math/mathfinlib/issues/1458) |
+| MF-OP-109 | Do negatively associated joint mixes have exchangeable versions? | resolution reported | blocked | `def:joint-mix`, `def:negative-association` | [#1460](https://github.com/formal-applied-math/mathfinlib/issues/1460) |
+| MF-OP-110 | Diversification order for absolute values of skewed one-stable risks | open | blocked | `def:stable-law`, `def:usual-stochastic-order` | [#1459](https://github.com/formal-applied-math/mathfinlib/issues/1459) |
+| MF-OP-111 | Value-at-Risk superadditivity for independent infinite-mean Pareto losses with different tail indices | resolution reported | statable | — | [#1461](https://github.com/formal-applied-math/mathfinlib/issues/1461) |
+| MF-OP-112 | Stochastic dominance of St. Petersburg portfolios | resolution reported | blocked | `def:usual-stochastic-order` | [#1463](https://github.com/formal-applied-math/mathfinlib/issues/1463) |
+| MF-OP-113 | Which positive stable laws are convex transforms of a Cauchy variable? | open | blocked | `def:stable-law`, `def:super-cauchy` | [#1462](https://github.com/formal-applied-math/mathfinlib/issues/1462) |
+| MF-OP-114 | Does the PELVE curve determine the tail? | resolution reported | blocked | `def:pelve`, `def:regular-variation` | [#1464](https://github.com/formal-applied-math/mathfinlib/issues/1464) |
+| MF-OP-115 | Asymptotic independence: from the uniform law on a star-shaped set to the homothetic density | open | blocked | `def:asymptotic-independence`, `def:homothetic-density` | [#1466](https://github.com/formal-applied-math/mathfinlib/issues/1466) |
+| MF-OP-116 | Is the comonotone copula the only singular copula invariant under lower-tail conditioning? | open | blocked | `def:truncation-invariant-copula` | [#1465](https://github.com/formal-applied-math/mathfinlib/issues/1465) |
+| MF-OP-117 | Sign and monotonicity of primary-excess correlations in split credibility | solved | proved | — | [#1467](https://github.com/formal-applied-math/mathfinlib/issues/1467) |
+| MF-OP-118 | Do the comonotonic bounds of a lognormal annuity cross only once? | open | blocked | `def:comonotonic-annuity-bounds` | [#1468](https://github.com/formal-applied-math/mathfinlib/issues/1468) |
+| MF-OP-119 | Does equal conditioning of signed and unsigned networks characterise balance? | solved | proved | — | [#1469](https://github.com/formal-applied-math/mathfinlib/issues/1469) |
 
 ### Who solved what
 
