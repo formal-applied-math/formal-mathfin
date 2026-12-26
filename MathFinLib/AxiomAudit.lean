@@ -8389,6 +8389,46 @@ axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms MathFinLib.abs_pathHedgingError_sub_le
 
+/-- info: 'MathFinLib.IsMartingaleCoupling.exists_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.IsMartingaleCoupling.exists_tendsto
+
+/-- info: 'MathFinLib.isMartingaleCoupling_iff_condExp' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isMartingaleCoupling_iff_condExp
+
+/-- info: 'MathFinLib.isLeast_martingaleTransportCost' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.isLeast_martingaleTransportCost
+
+/-- info: 'MathFinLib.tendsto_martingaleTransportCost' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_martingaleTransportCost
+
+/-- info: 'MathFinLib.integral_eq_martingaleTransportCost_of_tendsto' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.integral_eq_martingaleTransportCost_of_tendsto
+
+/-- info: 'MathFinLib.tendsto_martingaleTransportCost_of_tendstoUniformly' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.tendsto_martingaleTransportCost_of_tendstoUniformly
+
+/-- info: 'MathFinLib.martingaleTransportCost_eq_sInf_martingaleLaws' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.martingaleTransportCost_eq_sInf_martingaleLaws
+
+/-- info: 'MathFinLib.convexOrder_iff_exists_isMartingaleCoupling' depends on axioms:
+[propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms MathFinLib.convexOrder_iff_exists_isMartingaleCoupling
+
 /-- info: 'MathFinLib.adaptedDist_triangle' depends on axioms:
 [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

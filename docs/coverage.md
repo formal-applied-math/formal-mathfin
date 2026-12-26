@@ -605,6 +605,32 @@ All `full`. Twenty entries that were a lemma of a stronger one are folded into i
 - **Risk** (`mf-es-contribution-derivative-zero`). On finitely many states the risk contributions of
   expected shortfall have derivative zero at almost every portfolio.
 
+### Stability of martingale optimal transport on the line (2026-12-26)
+
+One `full` entry, `mf-martingale-transport-stability` in benchmarks/no_arbitrage.json. Modules
+`Probability/Martingales/MartingaleTransportStability`, and `AbsPotential`, `ClampedKernel` and
+`MartingaleCouplingApproximation` in `Probability/Laws`.
+
+- If the two marginal laws converge weakly with their first absolute moments, the least cost of a
+  martingale coupling converges, for a continuous cost of linear growth
+  (`tendsto_martingaleTransportCost`). Limits of optimal couplings are optimal
+  (`integral_eq_martingaleTransportCost_of_tendsto`). The value is the least price over the laws of
+  the duality with two dates (`martingaleTransportCost_eq_sInf_martingaleLaws`), and the theorem for `-c` treats the greatest one. The costs
+  may vary too, if they converge uniformly (`tendsto_martingaleTransportCost_of_tendstoUniformly`).
+- The reason: every martingale coupling of the limit laws is a limit of martingale couplings of the
+  approximating laws (`IsMartingaleCoupling.exists_tendsto`). Beiglböck, Jourdain, Margheriti and
+  Pammer (2022, Theorem 2.6) prove this in the stronger adapted topology; here the limits are weak.
+
+The stability was first shown by Backhoff-Veraguas and Pammer (2022), and independently by Wiesel
+(2023). Their moments may also be higher than the first.
+
+The [worked example](../MathFinLibExamples/Applications/StableStraddleBound.lean) starts from call
+prices: if they converge at every strike and the means converge, the least price of a forward-start
+straddle converges.
+
+Not proved: rates, more than two dates, and costs that depend on the conditional law of the second
+price. In dimension two and higher the theorem is false (Brückerhoff and Juillet, 2022).
+
 ### The Bass martingale (2026-12-26)
 
 One `full` entry, `mf-bass-martingale` in benchmarks/stochastic_foundations.json. Modules
@@ -786,7 +812,7 @@ then compactness of the martingale laws. It uses no transport duality without th
 constraint.
 
 Not proved: that a best hedge exists, the shape of an optimal law (the left-curtain
-coupling, monotonicity), stability in the marginals, and payoffs of a path in continuous time.
+coupling, monotonicity), stability in the marginals for more than two dates, and payoffs of a path in continuous time.
 
 The [worked example](../MathFinLibExamples/Applications/ForwardStartBounds.lean) bounds a
 forward-start call when only the calls of two dates are quoted.

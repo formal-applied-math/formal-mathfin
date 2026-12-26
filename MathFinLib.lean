@@ -70,14 +70,17 @@ public import MathFinLib.Probability.Discrete.MarkovErgodic
 -- renewal theory: convolution powers, the renewal equation, the key renewal theorem
 public import MathFinLib.Probability.Analysis.SqrtProductIntegral
 public import MathFinLib.Probability.Analysis.TranslationContinuity
+public import MathFinLib.Probability.Laws.AbsPotential
 public import MathFinLib.Probability.Laws.ChoquetDeny
 public import MathFinLib.Probability.Laws.AdaptedWasserstein
+public import MathFinLib.Probability.Laws.ClampedKernel
 public import MathFinLib.Probability.Laws.ConvolutionPower
 public import MathFinLib.Probability.Laws.EquilibriumLaw
 public import MathFinLib.Probability.Laws.KeyRenewal
 public import MathFinLib.Probability.Laws.LindebergCLT
 public import MathFinLib.Probability.Laws.LinearGrowth
 public import MathFinLib.Probability.Laws.LinearGrowthApproximation
+public import MathFinLib.Probability.Laws.MartingaleCouplingApproximation
 public import MathFinLib.Probability.Laws.PathSpaceConvergence
 public import MathFinLib.Probability.Laws.ProductShift
 public import MathFinLib.Probability.Laws.RenewalEquation
@@ -220,6 +223,7 @@ public import MathFinLib.Probability.Laws.ExponentialClock
 public import MathFinLib.Probability.Martingales.LpContinuousMartingaleConvergence
 public import MathFinLib.Probability.Martingales.MartingaleSetIntegral
 public import MathFinLib.Probability.Martingales.MartingaleTransport
+public import MathFinLib.Probability.Martingales.MartingaleTransportStability
 -- The drift of a process from its conditional rate, without Itô's formula
 public import MathFinLib.Probability.Martingales.ConditionalRate
 public import MathFinLib.Probability.Martingales.DensityIncrements

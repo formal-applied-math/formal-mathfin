@@ -1243,14 +1243,6 @@ family = "model-free"
 
 # ---- Transport with memory and the stability of model-free bounds
 
-[[node]]
-label = "thm:martingale-transport-stability"
-title = "Stability of martingale optimal transport on the line"
-statement = "Let μ_k, ν_k be laws on ℝ with first moments, μ_k below ν_k in convex order, that converge to μ and ν weakly and with their first absolute moments, and let c : ℝ² → ℝ be continuous with |c(x, y)| ≤ K(1 + |x| + |y|). The least expectation of c over the martingale couplings of μ_k and ν_k converges to the least expectation over the martingale couplings of μ and ν, and every weak limit point of optimal couplings for (μ_k, ν_k) is an optimal coupling for (μ, ν)."
-uses = ["thm:martingale-transport-duality", "def:convex-order"]
-area = "valuation/model-free"
-family = "model-free"
-
 # ---- Risk measures and statistics
 
 [[node]]

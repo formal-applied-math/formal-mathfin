@@ -8197,7 +8197,7 @@
   "Let $\\mu$ and $\\nu$ be laws with a first moment on a finite-dimensional\n  space. Then $\\mu \\le_{cx} \\nu$ if and only if some Markov kernel $\\kappa$ has\n  $\\mu\\kappa = \\nu$ and $\\int y\\,\\kappa(x, dy) = x$ for $\\mu$-almost every $x$. A kernel gives\n  the order by Jensen's inequality. On the line the condition is that the means agree and the call\n  prices are ordered at every strike (`exists_martingaleKernel_iff_callTransform_le`). For the other\n  direction the proof extends the functional\n  $f(x) + g(y) + h(x)(y - x) \\mapsto \\int f\\,d\\mu + \\int g\\,d\\nu$ to a positive functional by\n  M. Riesz's theorem and represents it by a measure.",
   "name": "MathFinLib.convexOrder_iff_exists_martingaleKernel",
   "module": "MathFinLib.Probability.Laws.Strassen",
-  "line": 292,
+  "line": 394,
   "leanOk": true,
   "latexEnv": "theorem",
   "label": "thm:strassen-martingale-kernel",
@@ -13566,6 +13566,23 @@
   "label": "thm:weak-transport-monotonicity",
   "file":
   "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Laws/WeakTransport/Monotonicity.lean"},
+ {"uses":
+  ["thm:martingale-transport-duality",
+   "def:convex-order",
+   "def:call-transform",
+   "def:upper-semianalytic",
+   "thm:analytic-selection"],
+  "title": "Stability of martingale optimal transport on the line",
+  "text":
+  "Let $\\mu_k$, $\\nu_k$ be laws on $\\mathbb{R}$ with first moments, $\\mu_k$ below\n  $\\nu_k$ in convex order, that converge weakly to laws $\\mu$, $\\nu$ with first moments, and let\n  their first absolute moments converge too. Let $c$ be continuous with\n  $|c(x, y)| \\le K(1 + |x| + |y|)$. Then the least expectation of $c$ over the martingale couplings\n  of $\\mu_k$ and $\\nu_k$ converges to the least expectation over those of $\\mu$ and $\\nu$. Every\n  limit of a subsequence of optimal couplings of $\\mu_k$ and $\\nu_k$ is an optimal coupling of\n  $\\mu$ and $\\nu$ (`integral_eq_martingaleTransportCost_of_tendsto`).",
+  "name": "MathFinLib.tendsto_martingaleTransportCost",
+  "module": "MathFinLib.Probability.Martingales.MartingaleTransportStability",
+  "line": 176,
+  "leanOk": true,
+  "latexEnv": "theorem",
+  "label": "thm:martingale-transport-stability",
+  "file":
+  "/home/runner/work/mathfinlib/mathfinlib/MathFinLib/Probability/Martingales/MartingaleTransportStability.lean"},
  {"uses":
   ["thm:burkholder-davis-gundy",
    "thm:semimartingale-integral",

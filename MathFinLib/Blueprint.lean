@@ -118,6 +118,7 @@ import MathFinLib.Insurance.AggregateClaims
 import MathFinLib.Probability.Discrete.MartingaleTransform
 import MathFinLib.Probability.Discrete.ScheduledSnellContact
 import MathFinLib.Probability.Dependence.GaussianCopula
+import MathFinLib.Probability.Martingales.MartingaleTransportStability
 import MathFinLib.Risk.ValueAtRisk
 import MathFinLib.Risk.Coherent
 import MathFinLib.Risk.ConvexRepresentation
@@ -1607,6 +1608,18 @@ attribute [blueprint "thm:adapted-wasserstein-semimartingale"
   Here $16$ is the library's constant $c$ in $E \sup |N| \le c\,E [N]_T^{1/2}$ for continuous local
   martingales $N$ from $0$ (`bdgConst 1`). -/)]
   MathFinLib.abs_pathHedgingError_sub_le
+
+attribute [blueprint "thm:martingale-transport-stability"
+  (title := "Stability of martingale optimal transport on the line")
+  (uses := ["thm:martingale-transport-duality", "def:convex-order"])
+  (statement := /-- Let $\mu_k$, $\nu_k$ be laws on $\mathbb{R}$ with first moments, $\mu_k$ below
+  $\nu_k$ in convex order, that converge weakly to laws $\mu$, $\nu$ with first moments, and let
+  their first absolute moments converge too. Let $c$ be continuous with
+  $|c(x, y)| \le K(1 + |x| + |y|)$. Then the least expectation of $c$ over the martingale couplings
+  of $\mu_k$ and $\nu_k$ converges to the least expectation over those of $\mu$ and $\nu$. Every
+  limit of a subsequence of optimal couplings of $\mu_k$ and $\nu_k$ is an optimal coupling of
+  $\mu$ and $\nu$ (`integral_eq_martingaleTransportCost_of_tendsto`). -/)]
+  MathFinLib.tendsto_martingaleTransportCost
 
 attribute [blueprint "def:random-sign"
   (title := "The law of a fair sign")

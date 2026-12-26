@@ -587,6 +587,7 @@ graph TD
   marketContinuousFtap["Pricing measures for a continuous market"]:::proved
   marketOfLaw["Integrable laws on the nonnegative reals with unbounded support are terminal laws"]:::proved
   marketUpperPriceCoherent["The upper market price is a coherent risk measure"]:::proved
+  martingaleTransportStability["Stability of martingale optimal transport on the line"]:::proved
   noArbitrageJumps["A local pricing law excludes arbitrage when prices jump"]:::proved
   oneDateMarket["The one-date market and its pricing measures"]:::proved
   oneLawReplication["Testing exact admissible replication at a single price"]:::proved
@@ -1427,7 +1428,6 @@ graph TD
     cMonotoneImpliesOptimalUsc["C-monotonicity for upper semicontinuous weak costs"]:::frontier
     lookbackAdjusterSuperhedging["Model-free price of an American claim on the running maximum"]:::frontier
     martingaleSchrodingerPotentials["Integrable potentials of the martingale Schrödinger bridge"]:::frontier
-    martingaleTransportStability["Stability of martingale optimal transport on the line"]:::frontier
     multiassetBreedenLitzenberger["The joint law of several assets from multi-asset option prices"]:::frontier
     pathwiseSuperhedgingDuality["Pathwise superhedging duality for continuous price paths"]:::frontier
     pointwiseSuperhedgingDuality["Superhedging duality without a reference measure"]:::frontier
@@ -2674,6 +2674,11 @@ graph TD
   market --> marketUpperPriceCoherent
   marketUpperPrice --> marketUpperPriceCoherent
   pricingMeasure --> marketUpperPriceCoherent
+  callTransform --> martingaleTransportStability
+  convexOrder --> martingaleTransportStability
+  upperSemianalytic --> martingaleTransportStability
+  analyticSelection --> martingaleTransportStability
+  martingaleTransportDuality --> martingaleTransportStability
   integralOperator --> noArbitrageJumps
   localMartingale --> noArbitrageJumps
   market --> noArbitrageJumps
@@ -6439,8 +6444,6 @@ graph TD
   dynamicRiskConsistency --> markovRiskDynamicProgramming
   martingaleSchrodingerBridge --> martingaleSchrodingerPotentials
   convexOrder --> martingaleSchrodingerPotentials
-  martingaleTransportDuality --> martingaleTransportStability
-  convexOrder --> martingaleTransportStability
   kazamakiBmo --> matrixReverseHolderFails
   sdeWeakSolution --> matrixReverseHolderFails
   onePeriodUtilityMaximisation --> maxminNoTrade
@@ -7402,6 +7405,7 @@ graph TD
 | `thm:market-continuous-ftap` Pricing measures for a continuous market | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-continuous-ftap%22%20in%3Abody) |
 | `thm:market-of-law` Integrable laws on the nonnegative reals with unbounded support are terminal laws | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-of-law%22%20in%3Abody) |
 | `thm:market-upper-price-coherent` The upper market price is a coherent risk measure | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-upper-price-coherent%22%20in%3Abody) |
+| `thm:martingale-transport-stability` Stability of martingale optimal transport on the line | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-stability%22%20in%3Abody) |
 | `thm:no-arbitrage-jumps` A local pricing law excludes arbitrage when prices jump | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Ano-arbitrage-jumps%22%20in%3Abody) |
 | `thm:one-date-market` The one-date market and its pricing measures | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-date-market%22%20in%3Abody) |
 | `thm:one-law-replication` Testing exact admissible replication at a single price | ✅ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Aone-law-replication%22%20in%3Abody) |
@@ -8047,7 +8051,6 @@ graph TD
 | `thm:market-making-stationary-quotes` The stationary quotes of the Avellaneda-Stoikov market maker | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarket-making-stationary-quotes%22%20in%3Abody) |
 | `thm:markov-risk-dynamic-programming` Dynamic programming for nested Markov risk measures | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amarkov-risk-dynamic-programming%22%20in%3Abody) |
 | `thm:martingale-schrodinger-potentials` Integrable potentials of the martingale Schrödinger bridge | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-schrodinger-potentials%22%20in%3Abody) |
-| `thm:martingale-transport-stability` Stability of martingale optimal transport on the line | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amartingale-transport-stability%22%20in%3Abody) |
 | `thm:matrix-reverse-holder-fails` No reverse Hölder inequality for matrix stochastic exponentials with BMO coefficients | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amatrix-reverse-holder-fails%22%20in%3Abody) |
 | `thm:maxmin-no-trade` A maxmin investor stays out exactly when a prior prices the asset fairly (Dow–Werlang) | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amaxmin-no-trade%22%20in%3Abody) |
 | `thm:mean-field-additive-noise` Uniqueness for Brownian mean-field equations with drift E h(X_t) and unbounded h | ⏳ | [issues](https://github.com/formal-applied-math/mathfinlib/issues?q=%22thm%3Amean-field-additive-noise%22%20in%3Abody) |

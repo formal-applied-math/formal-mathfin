@@ -285,8 +285,8 @@ issues of their own, one for each area.
 The duality for marginals at several dates (`thm:martingale-transport-duality`) gives the price
 bounds when the calls are known exactly. The results below say what happens around it.
 
-* Slightly wrong call prices: `thm:martingale-transport-stability`, on the line. In two or more
-  dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
+* Slightly wrong call prices: on the line the bounds change little
+  (`thm:martingale-transport-stability`, proved). In two or more dimensions the statement is false (Brückerhoff and Juillet, arXiv:2101.06964).
 * A slightly wrong model: a distance between laws of price paths that respects what is known at each
   date bounds the change of the hedging error, for finitely many dates
   (`thm:adapted-wasserstein-hedging`, proved). It adds up the differences of the prices, so the bound

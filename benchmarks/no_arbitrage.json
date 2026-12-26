@@ -2963,6 +2963,42 @@
       }
     },
     {
+      "id": "mf-martingale-transport-stability",
+      "name": "Martingale Optimal Transport on the Line Is Stable in the Marginal Laws",
+      "description": "Let mu_k <= nu_k in convex order be laws on the line with first moments that converge weakly, together with their first absolute moments, to laws mu and nu with first moments. Let c be continuous with |c(x, y)| <= K (1 + |x| + |y|). Then the least expectation of c over the martingale couplings of mu_k and nu_k converges to the least expectation of c over the martingale couplings of mu and nu. If pi_k is an optimal martingale coupling of mu_k and nu_k and a subsequence of (pi_k) converges weakly to pi, then pi is an optimal martingale coupling of mu and nu.",
+      "domain": "mathematical_finance",
+      "code": {
+        "lean": "import MathFinLib.Probability.Martingales.MartingaleTransportStability\n\nopen MeasureTheory Filter\nopen MathFinLib\nopen scoped Topology\n\ntheorem martingale_transport_stability {μs νs : ℕ → ProbabilityMeasure ℝ}\n    {μ ν : ProbabilityMeasure ℝ}\n    (hμs : ∀ k, Integrable id (μs k : Measure ℝ)) (hνs : ∀ k, Integrable id (νs k : Measure ℝ))\n    (hμ : Integrable id (μ : Measure ℝ)) (hν : Integrable id (ν : Measure ℝ))\n    (hμt : Tendsto μs atTop (𝓝 μ)) (hνt : Tendsto νs atTop (𝓝 ν))\n    (hμa : Tendsto (fun k ↦ ∫ x, |x| ∂(μs k : Measure ℝ)) atTop (𝓝 (∫ x, |x| ∂(μ : Measure ℝ))))\n    (hνa : Tendsto (fun k ↦ ∫ x, |x| ∂(νs k : Measure ℝ)) atTop (𝓝 (∫ x, |x| ∂(ν : Measure ℝ))))\n    (hcx : ∀ k, ConvexOrder (μs k : Measure ℝ) (νs k))\n    {c : ℝ × ℝ → ℝ} (hc : Continuous c) {K : ℝ} (hK : ∀ z, |c z| ≤ K * (1 + |z.1| + |z.2|)) :\n    Tendsto (fun k ↦ martingaleTransportCost c (μs k) (νs k)) atTop\n      (𝓝 (martingaleTransportCost c μ ν)) ∧\n    ∀ πs : ℕ → ProbabilityMeasure (ℝ × ℝ),\n      (∀ k, IsMartingaleCoupling (μs k : Measure ℝ) (νs k) (πs k)) →\n      (∀ k, ∫ z, c z ∂(πs k : Measure (ℝ × ℝ)) = martingaleTransportCost c (μs k) (νs k)) →\n      ∀ φ : ℕ → ℕ, Tendsto φ atTop atTop → ∀ π : ProbabilityMeasure (ℝ × ℝ),\n        Tendsto (fun k ↦ πs (φ k)) atTop (𝓝 π) →\n        IsMartingaleCoupling (μ : Measure ℝ) ν π ∧\n          ∫ z, c z ∂(π : Measure (ℝ × ℝ)) = martingaleTransportCost c μ ν :=\n  ⟨tendsto_martingaleTransportCost hμs hνs hμ hν hμt hνt hμa hνa hcx hc hK,\n    fun _ h hopt _ hφ _ hπ ↦ integral_eq_martingaleTransportCost_of_tendsto\n      hμs hνs hμ hν hμt hνt hμa hνa hc hK\n      h hopt hφ hπ⟩\n"
+      },
+      "metadata": {
+        "reference": "M. Beiglböck, B. Jourdain, W. Margheriti and G. Pammer, Stability of the weak martingale optimal transport problem, Annals of Applied Probability 33 (2023), 5382-5412; J. Backhoff-Veraguas and G. Pammer, Stability of martingale optimal transport and weak optimal transport, Annals of Applied Probability 32 (2022), 721-752",
+        "citations": [
+          {
+            "key": "BeiglbockJourdainMargheritiPammer2023",
+            "locator": "Theorem 1.1, for a cost that is linear in the conditional law"
+          },
+          {
+            "key": "BackhoffPammer2022",
+            "locator": "Theorem 1.1 and Corollary 1.2, for first moments"
+          },
+          {
+            "key": "BeiglbockJourdainMargheritiPammer2022",
+            "locator": "Theorem 2.6"
+          },
+          {
+            "key": "Wiesel2023"
+          }
+        ],
+        "difficulty": "advanced",
+        "formalization_status": "full",
+        "formalization_scope": "Full formal proof of the statement as written, on the line and for two dates. A minimiser exists for every pair in convex order (isLeast_martingaleTransportCost), so the least expectation is attained. The library also has the version for costs that converge uniformly (tendsto_martingaleTransportCost_of_tendstoUniformly). The growth bound is two-sided and the cost may be negative; the second source has nonnegative costs and also higher moments. The first source also treats costs that depend on the conditional law of the second price; these are not included. Lives in MathFinLib/Probability/Martingales/MartingaleTransportStability.lean. Axioms-clean.",
+        "provenance": {
+          "model": "claude-opus-5-6",
+          "note": "Drafted by Claude (Opus 5.6) under the contributor's direction."
+        }
+      }
+    },
+    {
       "id": "mf-adapted-hedging-stability",
       "name": "Hedging Errors Are Stable in the Adapted Wasserstein Distance",
       "description": "Let P and Q be laws with first moments of price paths (x_0, ..., x_n) in a finite-dimensional real normed space E. Let the claim C satisfy |C(x) - C(y)| <= L Σ ‖x_i - y_i‖, and let m be real and k >= 0. The hedging error e(P) is the infimum of E_P (C - m - Σ H_j(x_0, ..., x_j)(x_{j+1} - x_j))^+ over Borel holdings H_j with values in the dual space and norm at most k. Then |e(P) - e(Q)| <= (L + 2k) AW(P, Q), where AW is the adapted Wasserstein distance with the cost Σ ‖x_i - y_i‖.",
